@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// <see cref="HullGraph"/>, rebuilt only when its topology changes (checked once a second by the board's tick). The
     /// one travel estimate every 2.21 feature uses instead of its own (Gunnery.Distance, Dispatch's, MedicDuty's).
     /// </summary>
-    internal static class HullChart
+    internal static partial class HullChart
     {
         /// <summary>Seconds added for a plain traveller whose start or end room has a known hostile in it (a query cost, not topology).</summary>
         public const float HostileSeconds = 10f;
@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The graph in use.</summary>
         private static HullGraph graph = HullGraph.Empty;
-        /// <summary>The rooms the graph knows (entity ids).</summary>
+        /// <summary>The rooms the graph knows (their chart keys, <see cref="KeyOf"/>: entity ids, or 8S-3's own keys).</summary>
         private static readonly HashSet<int> known = new HashSet<int>();
         /// <summary>The subs in the chart (the main sub and what is docked to it), refreshed every check.</summary>
         private static readonly List<Submarine> subs = new List<Submarine>();
@@ -110,7 +110,8 @@ namespace CrewWorkPriorities
             if (who == null || to == null) { return float.PositiveInfinity; }
             var from = who.CurrentHull;
             bool suited = who.IsProtectedFromPressure;
-            float s = Fixes.Paths.On ? PathCache.Seconds(who, to.ID, running) : float.NaN;
+            // 2.22.8 (8S-3, dockhulls): the path cache is keyed by entity ids; a room whose id vanilla freed is the graph's.
+            float s = Fixes.Paths.On && CacheKnows(to) && CacheKnows(from) ? PathCache.Seconds(who, to.ID, running) : float.NaN;
             if (float.IsNaN(s)) { s = Query(from, who.WorldPosition, to, to.WorldPosition, suited); }
             else { exact = true; }
             return suited ? s : s + HostileCost(from, to);
@@ -173,9 +174,9 @@ namespace CrewWorkPriorities
                 b = Hull.FindHull(to, a, useWorldCoordinates: true);
             }
             var main = Submarine.MainSub;
-            if (main == null || avoid == null || a == null || b == null || !known.Contains(a.ID) || !known.Contains(b.ID)) { return Query(a, from, b, to, suited); }
+            if (main == null || avoid == null || a == null || b == null || !known.Contains(KeyOf(a)) || !known.Contains(KeyOf(b))) { return Query(a, from, b, to, suited); }
             var o = main.WorldPosition;
-            return graph.SecondsAvoiding(a.ID, from.X - o.X, from.Y - o.Y, b.ID, to.X - o.X, to.Y - o.Y, avoid.ID, suited);
+            return graph.SecondsAvoiding(KeyOf(a), from.X - o.X, from.Y - o.Y, KeyOf(b), to.X - o.X, to.Y - o.Y, KeyOf(avoid), suited);
         }
 
         /// <summary>Forgets the graph (round start; the next round tries the chart again).</summary>
@@ -190,16 +191,17 @@ namespace CrewWorkPriorities
             version = 0;
             announced = false;
             dockedSignature = 0;
+            ResetKeys();
         }
 
         /// <summary>The graph's answer when it knows both rooms (positions relative to the main sub, which moves as one), else straight.</summary>
         private static float Query(Hull fromHull, Vector2 from, Hull toHull, Vector2 to, bool suited)
         {
             var main = Submarine.MainSub;
-            if (main != null && fromHull != null && toHull != null && known.Contains(fromHull.ID) && known.Contains(toHull.ID))
+            if (main != null && fromHull != null && toHull != null && known.Contains(KeyOf(fromHull)) && known.Contains(KeyOf(toHull)))
             {
                 var o = main.WorldPosition;
-                return graph.Seconds(fromHull.ID, from.X - o.X, from.Y - o.Y, toHull.ID, to.X - o.X, to.Y - o.Y, suited);
+                return graph.Seconds(KeyOf(fromHull), from.X - o.X, from.Y - o.Y, KeyOf(toHull), to.X - o.X, to.Y - o.Y, suited);
             }
             return HullGraph.Inside(to.X - from.X, to.Y - from.Y) / HullGraph.DefaultSpeed;
         }
@@ -267,7 +269,7 @@ namespace CrewWorkPriorities
                 {
                     if (!InChart(hull)) { continue; }
                     int flags = (DeadlyPlain(hull) ? 1 : 0) | (Burning(hull) ? 2 : 0) | (hull.WaterPercentage > 60f ? 4 : 0);
-                    h = h * 31 + hull.ID * 8 + flags;
+                    h = h * 31 + KeyOf(hull) * 8 + flags;
                 }
                 foreach (var gap in Gap.GapList)
                 {
@@ -294,8 +296,8 @@ namespace CrewWorkPriorities
                 if (!InChart(hull)) { continue; }
                 var p = hull.WorldPosition;
                 bool burning = Burning(hull);
-                rooms.Add(new RoomRow(hull.ID, p.X - o.X, p.Y - o.Y, MathHelper.Clamp(hull.WaterPercentage / 100f, 0f, 1f), DeadlyPlain(hull), burning));
-                known.Add(hull.ID);
+                rooms.Add(new RoomRow(KeyOf(hull), p.X - o.X, p.Y - o.Y, MathHelper.Clamp(hull.WaterPercentage / 100f, 0f, 1f), DeadlyPlain(hull), burning));
+                known.Add(KeyOf(hull));
             }
             foreach (var gap in Gap.GapList)
             {
@@ -303,8 +305,9 @@ namespace CrewWorkPriorities
                 var p = gap.WorldPosition;
                 bool passable = Passable(gap);
                 int sides = Sides(gap, a, b, passable);
-                portals.Add(new PortalRow(a.ID, b.ID, p.X - o.X, p.Y - o.Y, gap.ConnectedDoor != null, passable, passable && (sides & 1) == 0, passable && (sides & 2) == 0));
+                portals.Add(new PortalRow(KeyOf(a), KeyOf(b), p.X - o.X, p.Y - o.Y, gap.ConnectedDoor != null, passable, passable && (sides & 1) == 0, passable && (sides & 2) == 0));
             }
+            CheckKeys();
             builtSignature = signature;
             lastBuild = now;
             version++;
@@ -329,9 +332,9 @@ namespace CrewWorkPriorities
             }
             foreach (var hull in Hull.HullList)
             {
-                if (hull.Submarine != main || !known.Contains(hull.ID)) { continue; }
-                int d = degree.TryGetValue(hull.ID, out int n) ? n : 0;
-                if (d > most) { most = d; from = hull.ID; }
+                if (hull.Submarine != main || !known.Contains(KeyOf(hull))) { continue; }
+                int d = degree.TryGetValue(KeyOf(hull), out int n) ? n : 0;
+                if (d > most) { most = d; from = KeyOf(hull); }
             }
             var lost = from == 0 ? new List<int>() : graph.Unreachable(from);
             if (lost.Count == 0) { return $"海圖：房間 {roomCount}、通道 {portalCount}，船內每間都走得到"; }
@@ -339,7 +342,7 @@ namespace CrewWorkPriorities
             foreach (int id in lost)
             {
                 if (names.Count >= 5) { break; }
-                names.Add(Leases.HullOf(id) is Hull h ? RoomName(h) : $"#{id}");
+                names.Add(HullOfKey(id) is Hull h ? RoomName(h) : $"#{id}");
             }
             return $"海圖：房間 {roomCount}、通道 {portalCount}；走不到的 {lost.Count} 間：{string.Join("、", names)}{(lost.Count > names.Count ? "…" : "")}";
         }

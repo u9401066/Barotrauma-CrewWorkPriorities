@@ -142,9 +142,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Nothing aboard that comes before medicine: no fight, no boarders, no damage control, no fire. A job under way
         /// is put down when this ends (<see cref="Follow"/>); a fire below the damage-control threshold used to let a
-        /// new step start.
+        /// new step start. 2.22.8 arrestfirst (8M-13): nor anyone of the crew in arrest (the crisis craft, which saves a life, is not this).
         /// </summary>
-        private static bool Quiet() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
+        private static bool Quiet() => Calm() && !(Fixes.CareArrestFirst.On && Resuscitation.AnyCrewArrest());
+
+        /// <summary><see cref="Quiet"/> without the arrest (the 2.22.7 test: the crisis craft's words).</summary>
+        private static bool Calm() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
 
         /// <summary>
         /// 2.22.2 §21.6 (&lt;CareFixes postbattlecare&gt;): the enemy vessel is held off or beaten (Contained, Recovered, or

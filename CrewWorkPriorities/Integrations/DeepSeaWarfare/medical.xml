@@ -15,5 +15,14 @@
     <!-- 2.21.1 -->
     <Ignore affliction="thermiteburning,smokeblindness" why="燒夷彈還在燒（水裡會滅，每秒加一般燒傷 0.3：要治的是 burn）、煙霧遮眼（自己退）；type 是 burn／damage，不要拿藥" />
     <Treat item="antihazardpillbottle" affliction="organdamage" from="30" effect="35" kit="false" note="一劑 120 秒內 type organdamage 每秒 −0.75" />
+    <!-- 2.22.8（8M-3，<CareFixes opiateguard>；它的 Items/Medical/medicalitems.xml：enrichedfentanyl :186（宣告 damage 75，醫療 70，
+         一劑 6 秒內 damage −108、oxygenlow +33、opiateoverdose +30，:216-223）、enrichedmorphine :253（宣告 damage 40，醫療 50，
+         20 秒內 damage −65、oxygenlow +22、opiateoverdose +20，:283-291））：強效鴉片類只在傷勢 30 以上、由夠格的醫官打，
+         呼吸停止、心跳停止、缺氧血症 20 以上或鴉片類藥物中毒 10 以上時不打（12-18：心跳停止時還說「缺 Enriched Morphine」）。
+         開關關掉時沒有這兩行（回到照宣告）。 -->
+    <Treat fix="opiateguard" item="enrichedfentanyl" type="damage" from="30" forbids="respiratoryarrest,cardiacarrest,hypoxemia:20,opiateoverdose:10" skill="medical:70" strict="true" medic="true" effect="75" kit="false"
+           note="一劑 damage −108，但缺氧 +33、鴉片類藥物中毒 +30；傷勢 30 以上、醫療 70 以上才打；呼吸或心跳停止、缺氧血症 20、中毒 10 以上不打" />
+    <Treat fix="opiateguard" item="enrichedmorphine" type="damage" from="30" forbids="respiratoryarrest,cardiacarrest,hypoxemia:20,opiateoverdose:10" skill="medical:50" strict="true" medic="true" effect="40" kit="false"
+           note="20 秒內 damage −65，但缺氧 +22、鴉片類藥物中毒 +20；傷勢 30 以上、醫療 50 以上才打；呼吸或心跳停止、缺氧血症 20、中毒 10 以上不打" />
   </Pack>
 </Medical>

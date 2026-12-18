@@ -40,9 +40,13 @@ namespace CrewWorkPriorities
             return obtainRanks[item] = rank;
         }
 
-        /// <summary>Worth naming as missing for this patient: not ruled out (<see cref="NoUse"/>), not &lt;Avoid&gt;ed anywhere, not banned.</summary>
+        /// <summary>
+        /// Worth naming as missing for this patient: not ruled out (<see cref="NoUse"/>), not &lt;Avoid&gt;ed anywhere, not
+        /// banned, and (2.22.8 opiateguard, FIXPLAN-1218 8M-3) not an opiate the patient may not have now (FirstAidRules.OpiateBar).
+        /// </summary>
         private static bool Askable(Identifier item, Identifier affliction, Character medic, Character patient) =>
-            !NoUse(item, affliction, medic, patient) && Avoided(item, null) == null && !ItemBans.Banned(item);
+            !NoUse(item, affliction, medic, patient) && Avoided(item, null) == null && !ItemBans.Banned(item) &&
+            !(Fixes.CareOpiateGuard.On && FirstAidRules.OpiateBlocked(patient?.CharacterHealth, item));
 
         /// <summary>The missing ones in the order to name them: easiest to get first, then the best.</summary>
         private static IEnumerable<Remedy> MissingOrder(IEnumerable<Remedy> missing, Affliction a, Character medic, Character patient) =>

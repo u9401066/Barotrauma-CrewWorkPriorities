@@ -82,10 +82,17 @@
          2.20.5（NTAfflictionsToAdd.cs pneumothorax、tamponade；Lungs.xml）：Neurotrauma 給 bot 的氣胸治療門檻是 30，針其實 15 就有效：
          氣胸 15 起、心包填塞 5 起就插（以前等到 30 和 10）。醫療 20 的檢定失敗（機率 1 − 技能/20）會器官損傷 +10、軀幹出血 +10，
          針還在手上、2 秒後再試一次，所以 strict：醫療 20 以上的人才插。 -->
-    <Treat item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="!needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；15 起才有效，只能壓在 15 上下；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
-    <Treat item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="!needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；只能壓在 5 上下；失敗會器官損傷與出血" />
+    <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰）：
+         針快退掉時就再插：needlec 低於 15（約 100 秒後退光）就補一針，不等它退光讓氣胸、心包填塞再漲上去（12-18：心包填塞 5 → 42）。
+         開關關掉時用上面兩行（還插著就不再插）。 -->
+    <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:15" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+           note="只能用在軀幹；15 起才有效，只能壓在 15 上下；針效低於 15 就再插；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
+    <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:15" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+           note="只能用在軀幹；只能壓在 5 上下；針效低於 15 就再插；失敗會器官損傷與出血" />
     <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
     <!-- 失血：30 以下又止住血就讓它自己恢復（血每秒回 0.1）；30 起先打食鹽水／林格氏液撐血壓；40 以上（或心室顫動、心跳停止）輸血。
          2.20.5（NTAfflictionsToAdd.cs bloodpressure、increasedheartrate）：血壓目標是「100 − 失血」，低於 76.5 心跳就一路加快到心室顫動。
@@ -100,6 +107,11 @@
     <Treat item="ringerssolution" affliction="bloodloss" from="30" given="afringerssolution" forbids="bloodpressure:110,alkalosis:20" skill="medical:20" temporary="true" then="止血，等自然恢復或輸血" effect="35" kit="2"
            note="血壓再撐一段；會鹼中毒（一袋約 +20），已經鹼中毒 20 以上時改用食鹽水；血壓超過 110 不打" />
     <Treat item="antibloodloss2" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" effect="100" note="O- 血袋：失血 40 以上才用（一袋 −30）" />
+    <!-- 2.22.8（8M-6，<CareFixes deusizine>；NT Override.xml deusizine：宣告 type bloodloss 適用 30，成功 20 秒內失血每秒 −2.5、血壓每秒 +2，醫療 72）：
+         神效劑治失血只在輸血的門檻（40 以上，或心室顫動、心跳停止）才算，血壓超過 110 不打。以前沒有這一行，宣告值讓失血 20 多就喊「缺神效劑」。
+         開關關掉時沒有這一行（回到照宣告）。 -->
+    <Treat fix="deusizine" item="deusizine" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" forbids="bloodpressure:110" skill="medical:72" strict="true" medic="true" effect="30" kit="false"
+           note="20 秒內失血 −50、血壓 +40；失血 40 以上（或心室顫動、心跳停止）才用；醫療 72 以上的醫官才打；血壓超過 110 不打" />
     <!-- 酸鹼（2.20.5；NTAfflictionsToAdd.cs acidosis、alkalosis、afsaline、afringerssolution）：兩者各自每秒只退 0.03，同時有就一比一互相抵銷。
          酸中毒來自心跳或呼吸停止（每秒 +0.18）、鴉片類讓呼吸變淺（+0.09）、食鹽水（一袋約 +20）、腎損傷 80 以上；鹼中毒來自過度換氣、林格氏液。
          20 以上昏迷退得慢、心跳加快，60 以上每次更新 5% 以上機率昏迷、癲癇。治法就是打另一種補液：酸中毒打林格氏液、鹼中毒打食鹽水（一袋抵掉約 20）。

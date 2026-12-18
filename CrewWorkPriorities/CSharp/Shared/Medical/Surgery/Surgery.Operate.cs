@@ -68,6 +68,8 @@ namespace CrewWorkPriorities
             opNotes.Clear();
             ResetPlayerNotes();
             toldNoOp.Clear();
+            promises.Clear();
+            ResetStationCare();
             handoffs.Clear();
             bedPulls.Clear();
             opStarted = opDone = opAborted = opClosedUp = 0;

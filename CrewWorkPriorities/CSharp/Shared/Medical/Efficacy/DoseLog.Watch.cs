@@ -1,0 +1,165 @@
+// 2.22.8 K6 (FIXPLAN-1218 §3.3 8M-2 (7), (8), 8M-5): the dose checks that need time. Every 5 s over our crew aboard (our sub
+// or our station): (7) a temporary measure (a tourniquet, a chest needle) on for longer than it should be with nothing definitive
+// planned, and the needle wearing off (needlec under 15) with its tamponade or pneumothorax there (a warning: 8M-5's renewal
+// should have come); (8) with <CareFixes arrestfirst>, someone in arrest and the best medic still on other work after a grace.
+// Print only when wrong. Neurotrauma CS ids (workshop 3744761298): XML/Afflictions/ItemDerived.xml:19 needlec, Extremities.xml:6
+// tourniqueted, Heart.xml:5 tamponade, Lungs.xml:25 pneumothorax.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The dose checks watched over time (8M-2 (7), (8)).</summary>
+    internal static partial class DoseLog
+    {
+        /// <summary>Seconds between the looks.</summary>
+        private const double WatchStep = 5.0;
+        /// <summary>
+        /// How long a temporary measure may stay on with no definitive care planned: a tourniquet 5 min (Neurotrauma's gangrene
+        /// starts after it; medical.xml's own note), a needle 10 min (one lasts about 11: needlec 100 at −0.15 a second).
+        /// </summary>
+        private const double TourniquetFor = 300.0, NeedleFor = 600.0;
+        /// <summary>The needle is wearing off below this (medical.xml's needlerenew rows renew it from here).</summary>
+        private const float NeedleLow = 15f;
+        /// <summary>Seconds a worn needle with its affliction there is let be before the warning (a medic on the way).</summary>
+        private const double NeedleGrace = 60.0;
+        /// <summary>Seconds after an arrest begins the best medic may still be on other work (the board's next solve, the walk off a gun).</summary>
+        private const double ArrestGrace = 20.0;
+
+        private static readonly Identifier Tourniqueted = "tourniqueted".ToIdentifier(), NeedleC = "needlec".ToIdentifier(),
+            Tamponade = "tamponade".ToIdentifier(), Pneumothorax = "pneumothorax".ToIdentifier(),
+            TourniquetItem = "tourniquet".ToIdentifier(), NeedleItem = "needle".ToIdentifier();
+
+        private static double nextWatch;
+        /// <summary>Since when each (patient, state) has been on or wearing off (NaN-free: removed when it ends).</summary>
+        private static readonly Dictionary<(Character, Identifier), double> since = new Dictionary<(Character, Identifier), double>();
+        /// <summary>The (patient, state) episodes already reported (one line per episode).</summary>
+        private static readonly HashSet<(Character, Identifier)> said = new HashSet<(Character, Identifier)>();
+        /// <summary>Since when someone of the crew has been in arrest (NaN: nobody), and whether (8) spoke for this arrest.</summary>
+        private static double arrestSince = double.NaN;
+        private static bool arrestSaid;
+
+        /// <summary>Worn-needle warnings this round (not violations).</summary>
+        internal static int Warnings { get; private set; }
+
+        private static void ResetWatch()
+        {
+            nextWatch = 0.0;
+            since.Clear();
+            said.Clear();
+            arrestSince = double.NaN;
+            arrestSaid = false;
+            Warnings = 0;
+        }
+
+        /// <summary>From Efficacy's module tick (each managed bot's update): every <see cref="WatchStep"/> s, the checks over time.</summary>
+        internal static void Tick()
+        {
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (!Cadence.Due(ref nextWatch, now, WatchStep)) { return; }
+            try
+            {
+                if (NtBridge.Present) { WatchTemporary(now); }
+                WatchArrest(now);
+            }
+            catch (System.Exception e) { ModLog.Error("DoseLog.Tick", e); }
+        }
+
+        /// <summary>(7) and the worn needle, for each of our crew aboard.</summary>
+        private static void WatchTemporary(double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Patients.IsCrew(c) || !c.IsHuman || c.IsDead || c.Removed || c.CharacterHealth == null) { continue; }
+                var place = Sides.PlaceOf(c);
+                if (place != Place.Home && place != Place.Station) { Forget(c); continue; }
+                var health = c.CharacterHealth;
+                bool planned = Definitive(c);
+                Temporary(c, Tourniqueted, TourniquetItem, MedicalKnowledge.StrengthAt(health, Tourniqueted, null) > 0f, TourniquetFor, planned, now, "止血帶");
+                float needle = MedicalKnowledge.StrengthAt(health, NeedleC, null);
+                Temporary(c, NeedleC, NeedleItem, needle > 0f, NeedleFor, planned, now, "胸針");
+                bool chest = MedicalKnowledge.StrengthAt(health, Tamponade, null) >= 5f || MedicalKnowledge.StrengthAt(health, Pneumothorax, null) >= NeedleLow;
+                WornNeedle(c, chest && needle < NeedleLow, needle, now);
+            }
+        }
+
+        /// <summary>One temporary measure on one patient: on longer than <paramref name="limit"/> with nothing definitive planned → (7).</summary>
+        private static void Temporary(Character c, Identifier state, Identifier item, bool on, double limit, bool planned, double now, string word)
+        {
+            var key = (c, state);
+            if (!on)
+            {
+                since.Remove(key);
+                said.Remove(key);
+                return;
+            }
+            if (!since.TryGetValue(key, out double from)) { since[key] = from = now; }
+            if (planned || now - from < limit || !said.Add(key)) { return; }
+            Violation(7, c, item, $"{c.Name} 的{word}已經 {(now - from) / 60.0:0} 分鐘，沒有手術或後續處置的計畫", LastLineFor(c));
+        }
+
+        /// <summary>The needle wears off with its tamponade or pneumothorax there for longer than the grace: a warning (8M-5).</summary>
+        private static void WornNeedle(Character c, bool worn, float needle, double now)
+        {
+            var key = (c, Tamponade);
+            if (!worn)
+            {
+                since.Remove(key);
+                said.Remove(key);
+                return;
+            }
+            if (!since.TryGetValue(key, out double from)) { since[key] = from = now; }
+            if (now - from < NeedleGrace || !said.Add(key)) { return; }
+            Warnings++;
+            Log.Problem(LogArea.Medical, $"[CWP 給藥] 提醒：{c.Name} 的胸針快沒了（{needle:0}），心包填塞或氣胸還在，{(now - from):0} 秒沒有人換 ← {LastLineFor(c) ?? "（這個病人沒有給藥紀錄）"}", Color.Orange);
+        }
+
+        /// <summary>The definitive care is under way or planned: an operation, a bed job, or the care plan's operate step.</summary>
+        private static bool Definitive(Character c)
+        {
+            if (!Surgery.Settings.Operate || Surgery.Operating(c) || Surgery.JobOf(c) != null) { return true; }
+            if (CarePlan.Of(c) is not CarePlan.Plan plan) { return false; }
+            if (plan.Next == CareStep.Operate) { return true; }
+            foreach (var row in plan.Steps) { if (row.Step == CareStep.Operate) { return true; } }
+            return false;
+        }
+
+        private static void Forget(Character c)
+        {
+            since.Remove((c, Tourniqueted));
+            since.Remove((c, NeedleC));
+            since.Remove((c, Tamponade));
+        }
+
+        /// <summary>
+        /// (8) With arrestfirst: someone of the crew aboard is in arrest, and after <see cref="ArrestGrace"/> s the best medic
+        /// (Resuscitation.TopMedic) holds work below Life and Ship (a gun, a watch, a craft, a chore) without a player's order.
+        /// Once per arrest.
+        /// </summary>
+        private static void WatchArrest(double now)
+        {
+            if (!Fixes.CareArrestFirst.On || !Resuscitation.AnyCrewArrest())
+            {
+                arrestSince = double.NaN;
+                arrestSaid = false;
+                return;
+            }
+            if (double.IsNaN(arrestSince)) { arrestSince = now; }
+            if (arrestSaid || now - arrestSince < ArrestGrace) { return; }
+            Character patient = null;
+            foreach (var c in Character.CharacterList)
+            {
+                if (Patients.IsCrew(c) && c.IsHuman && Resuscitation.InArrest(c)) { patient = c; break; }
+            }
+            var medic = Resuscitation.TopMedic(patient);
+            if (patient == null || medic?.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null) { return; }
+            var lease = Leases.Of(medic);
+            if (lease == null || lease.Class == WorkClass.Life || lease.Class == WorkClass.Ship) { return; }
+            arrestSaid = true;
+            Violation(8, patient, Identifier.Empty, $"{patient.Name} {Resuscitation.ArrestOf(patient) ?? "心跳停止"} {now - arrestSince:0} 秒，醫療最高的 {medic.Name}（醫療 {medic.GetSkillLevel(Tags.MedicalSkill):0}）還在做 {lease.Key.Kind}",
+                LastLineFor(patient));
+        }
+    }
+}

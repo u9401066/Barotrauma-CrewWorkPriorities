@@ -40,8 +40,11 @@ namespace CrewWorkPriorities
         /// <summary>The walk's priority: the bot's second profile task's level (59 − 3 by default), under the first and every order.</summary>
         internal static float WalkPriority => Math.Max(Config.MinPriority, Config.TopPriority - Config.Step);
 
-        /// <summary>The bot is off the main sub, or farther than the leash from the post.</summary>
-        public bool Away => !WorldState.IsAboard(character, Submarine.MainSub) || !(HullChart.Seconds(character, post) <= SubWatch.Leash);
+        /// <summary>
+        /// The bot is off the main sub, or farther than the leash from the post (2.22.8 stationpatient: the leash in force,
+        /// SubWatch.LeashNow, widened while a player is hurt in our station; the station counts then).
+        /// </summary>
+        public bool Away => !(WorldState.IsAboard(character, Submarine.MainSub) || character == HomeScope.KeepYielding) || !(HullChart.Seconds(character, post) <= SubWatch.LeashNow);
 
         /// <summary>Its own priority: <see cref="WalkPriority"/> while away from the post, else 0 (the bot's ordinary work and idle).</summary>
         public override float GetPriority()

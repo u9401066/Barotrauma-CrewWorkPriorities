@@ -1,0 +1,121 @@
+// 2.22.8 K6 (FIXPLAN-1218 §3.1 8S-2, <HomeFixes stationpatient>): a player hurt at our station. The 12-18 outpost rounds left a
+// player in Serious state in the station for minutes with neither a medic at a bed nor a word why. The policy: which medic and
+// which bed stay the existing ones (the treat lease for the medic, BedFor's nearest usable bed of the ship or the station
+// medbay, the same-place bonus favouring the station's own; surgery at a station bed under H1's player gates), the keep-watch
+// tether yields for him (SubWatch.Keep.cs), and this watch makes sure that within 30 s he has a medic with him at a bed, an
+// operation, a medic on its way (the treat lease, the walk job) or a stated reason on the console and the radio.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>8S-2: a hurt player at the station gets care or a stated reason within <see cref="StationReasonAfter"/> s.</summary>
+    internal static partial class Surgery
+    {
+        /// <summary>Per hurt player at the station: since when he has waited without care, and whether the reason was given.</summary>
+        private sealed class StationWait
+        {
+            public double Since;
+            public bool Told;
+        }
+
+        private static readonly Dictionary<Character, StationWait> stationWaits = new Dictionary<Character, StationWait>();
+        /// <summary>The acceptance's 30 s: a hurt player at the station without care this long gets the reason.</summary>
+        private const double StationReasonAfter = 30.0;
+        /// <summary>Players whose wait ended this pass (reused, no allocation per pass).</summary>
+        private static readonly List<Character> stationDone = new List<Character>();
+
+        /// <summary>The self-check count: reasons given to hurt players at the station (F3 / round line).</summary>
+        internal static int StationReasons { get; private set; }
+
+        /// <summary>
+        /// Once a second from <see cref="Update"/>: each player of ours in the station who is hurt (a surgical need the crew
+        /// can see, Serious, Critical or down) and not cared for starts a 30 s clock; when it runs out the reason goes to the
+        /// console and, once per episode, to the radio. Care ends the episode.
+        /// </summary>
+        private static void StationPatients(double now)
+        {
+            if (!Fixes.HomeStationPatient.On || HomeScope.Station is not Submarine station)
+            {
+                if (stationWaits.Count > 0) { stationWaits.Clear(); }
+                return;
+            }
+            stationDone.Clear();
+            foreach (var p in stationWaits.Keys) { stationDone.Add(p); }
+            foreach (var p in Character.CharacterList)
+            {
+                if (!Patients.IsPlayerPatient(p) || !Patients.IsCrew(p) || p.IsDead || p.CurrentHull?.Submarine != station) { continue; }
+                var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
+                bool hurt = need?.Surgical == true || p.IsIncapacitated || Triage.Serious(p) || Triage.Critical(p);
+                if (!hurt || StationCared(p)) { continue; }
+                stationDone.Remove(p);
+                if (!stationWaits.TryGetValue(p, out var wait))
+                {
+                    if (stationWaits.Count > 32) { stationWaits.Clear(); }
+                    stationWaits[p] = new StationWait { Since = now };
+                    continue;
+                }
+                if (wait.Told || now - wait.Since < StationReasonAfter) { continue; }
+                wait.Told = true;
+                TellStationReason(p, need, now - wait.Since);
+            }
+            foreach (var p in stationDone) { stationWaits.Remove(p); }
+        }
+
+        /// <summary>
+        /// Cared for: being operated on, on a walk or bed job, held by a treat lease (a medic is on the way), or by a bed
+        /// with a caregiver of ours in the same room.
+        /// </summary>
+        private static bool StationCared(Character p)
+        {
+            if (Operating(p) || JobOf(p) != null || Leases.Holder(Patients.TreatKey(p)) != null) { return true; }
+            if (!InZone(p)) { return false; }
+            foreach (var m in Character.CharacterList)
+            {
+                if (m != p && Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && !m.IsIncapacitated && m.CurrentHull == p.CurrentHull) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The stated reason, in this order: the surgery call is held back (a fight, 0 % life, no surgeon), no usable bed,
+        /// the care plan's own reason, else all medics are on more urgent work.
+        /// </summary>
+        private static string StationWhy(Character p, Need need)
+        {
+            if (need?.Surgical == true && CallTooEarly(p) is string early) { return early; }
+            if (BedFor(p, null, out string noBed, need) == null) { return string.IsNullOrEmpty(noBed) ? "沒有能用的病床" : noBed; }
+            if (CarePlan.Of(p)?.Reason is string plan && plan.Length > 0) { return plan; }
+            return "醫護都在做更急的事";
+        }
+
+        /// <summary>The console line (Key) and one radio line from the nearest caregiver who can speak (else anyone).</summary>
+        private static void TellStationReason(Character p, Need need, double waited)
+        {
+            string why = StationWhy(p, need);
+            StationReasons++;
+            Log.Key(LogArea.Home, $"[CWP 哨站] {p.Name} 在哨站受傷 {waited:0} 秒沒人照顧：{why}", Color.Orange);
+            Character speaker = null;
+            float best = float.MaxValue;
+            foreach (var m in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !Speech.CanSpeak(m)) { continue; }
+                float d = Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition);
+                if (d < best) { (speaker, best) = (m, d); }
+            }
+            speaker ??= Speech.Anyone();
+            if (speaker == null) { return; }
+            string text = Lines.Get("care.station.reason", "[player]，你在哨站受傷了：[why]。", ("player", p.DisplayName), ("why", why));
+            Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpstationhurt{p.ID}", 120f);
+        }
+
+        /// <summary>Round start: the station waits (with ResetOps).</summary>
+        private static void ResetStationCare()
+        {
+            stationWaits.Clear();
+            stationDone.Clear();
+            StationReasons = 0;
+        }
+    }
+}

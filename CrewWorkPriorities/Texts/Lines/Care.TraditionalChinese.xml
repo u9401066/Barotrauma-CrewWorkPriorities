@@ -38,4 +38,7 @@
   <cwpline.outside.why.room>船裡沒有安全的房間</cwpline.outside.why.room>
   <cwpline.outside.why.lost>救援出了狀況</cwpline.outside.why.lost>
   <cwpline.evac.carry>[room]快撐不住了，我帶著[patient]一起撤！</cwpline.evac.carry>
+  <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
+  <cwpline.care.bed.surgeonwill>[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。</cwpline.care.bed.surgeonwill>
+  <cwpline.care.station.reason>[player]，你在哨站受傷了：[why]。</cwpline.care.station.reason>
 </infotexts>

@@ -193,6 +193,8 @@ namespace CrewWorkPriorities
                 foreach (var p in makers)
                 {
                     if (!MakerAllowed(p, user, health, place)) { continue; }
+                    // 2.22.8 castbandage (8M-7): a plain bandage first when one can be had (MedicalKnowledge.DoseAudit.cs).
+                    if (PlainerAt(p, state, makers, user, health, place)) { continue; }
                     var fit = FitAt(p, on, place?.type, health);
                     if (fit == Fit.Open && MakerSure(p, user, health))
                     {
@@ -252,7 +254,7 @@ namespace CrewWorkPriorities
             {
                 // Not for what is being watched (Watch): no bandage for a small cut that heals by itself. Nor while the
                 // patient is in arrest (2.20.7): the life-savers come first, the bandage for a cast waits.
-                if (Watch.Watched(health.Character, s.For, user) || Resuscitation.PausesSteps(health.Character, s.For.Identifier) || !done.Add((s.Item, s.For))) { continue; }
+                if (Watch.Watched(health.Character, s.For, user) || Resuscitation.PausesSteps(health.Character, s.For.Identifier, user) || !done.Add((s.Item, s.For))) { continue; }
                 suitability[s.Item] = suitability.GetValueOrDefault(s.Item) + s.Value;
                 stepped.Add((health.Character, s.Item));
                 NoteStep(health.Character, s);

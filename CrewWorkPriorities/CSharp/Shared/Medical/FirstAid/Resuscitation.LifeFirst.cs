@@ -89,10 +89,12 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void LifeFirst(Character patient, Character user, Dictionary<Identifier, float> list)
         {
-            if (!Settings.LifeFirst || patient == null || user == null || patient == user || list.Count == 0 || !InArrest(patient)) { return; }
+            if (!Settings.LifeFirst || patient == null || user == null || patient == user || list.Count == 0 || !LifeCase(patient)) { return; }
             var savers = new HashSet<Identifier>();
             foreach (var id in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(id)); }
             var life = list.Where(p => p.Value > 0f && savers.Contains(p.Key)).Select(p => p.Key).ToList();
+            // 2.22.8 lifefirst (8M-4): outside an arrest, bleeding control stays allowed beside the life-savers (it is one).
+            if (!InArrest(patient)) { savers.UnionWith(SaversFor(BleedingId)); }
             // 2.21.0 g2 (<Resuscitation runner>): out of breath, vanilla does CPR instead of anything scoring below
             // −oxygen × 100, so a life-saver the runner brought could stay in the pocket: each one beats CPR (BeatsCpr).
             if (Settings.Runner && patient.Oxygen < 0f)
@@ -143,8 +145,58 @@ namespace CrewWorkPriorities
         /// The step engine waits with its preparations (a bandage before a cast) while the patient is in arrest and the
         /// life-savers come first: in play the broken leg's bandage was given before the adrenaline.
         /// </summary>
-        internal static bool PausesSteps(Character patient, Identifier forAffliction) =>
-            Settings.LifeFirst && patient != null && InArrest(patient) && !LifeAfflictions(patient).Contains(forAffliction);
+        internal static bool PausesSteps(Character patient, Identifier forAffliction) => PausesSteps(patient, forAffliction, null);
+
+        /// <summary>
+        /// <see cref="PausesSteps(Character, Identifier)"/> for one rescuer. 2.22.8 lifefirst (8M-4): also while the patient's
+        /// signs are acute or the life is gone (<see cref="LifeCase"/>), but then only when the rescuer can have one of the
+        /// life-savers (otherwise the cast's bandage is still worth giving). In arrest the steps always wait, as before.
+        /// </summary>
+        internal static bool PausesSteps(Character patient, Identifier forAffliction, Character user)
+        {
+            if (!Settings.LifeFirst || patient == null) { return false; }
+            if (InArrest(patient)) { return !LifeAfflictions(patient).Contains(forAffliction); }
+            if (user == null || !LifeCase(patient)) { return false; }
+            var life = LifeAfflictions(patient);
+            if (life.Contains(forAffliction)) { return false; }
+            double now = Timing.TotalTime;
+            if (saverSeen.TryGetValue((patient, user), out var seen) && now - seen.At < 1.0 && now >= seen.At) { return seen.Can; }
+            bool can = false;
+            foreach (var id in life)
+            {
+                foreach (var item in SaversFor(id)) { if (Obtainable(item, user, patient)) { can = true; break; } }
+                if (can) { break; }
+            }
+            if (saverSeen.Count > 64) { saverSeen.Clear(); }
+            saverSeen[(patient, user)] = (now, can);
+            return can;
+        }
+
+        /// <summary>
+        /// A life-saver for this patient the rescuer can have (carried, on the downed patient, or aboard where it may take it), or
+        /// null: for the dose check (2) (DoseLog.Checks.cs, 8M-2), which names it.
+        /// </summary>
+        internal static Identifier? SaverObtainable(Character patient, Character rescuer)
+        {
+            if (patient == null || rescuer == null) { return null; }
+            foreach (var id in LifeAfflictions(patient))
+            {
+                foreach (var item in SaversFor(id)) { if (Obtainable(item, rescuer, patient)) { return item; } }
+            }
+            return null;
+        }
+
+        /// <summary>Whether a rescuer could have a life-saver for a patient (kept a second: the step engine asks per step).</summary>
+        private static readonly Dictionary<(Character, Character), (double At, bool Can)> saverSeen = new Dictionary<(Character, Character), (double, bool)>();
+
+        private static readonly Identifier BleedingId = "bleeding".ToIdentifier();
+
+        /// <summary>
+        /// The life-savers' case: an arrest (2.20.7), and with &lt;CareFixes lifefirst&gt; (2.22.8, FIXPLAN-1218 8M-4) also
+        /// acute vital signs (Triage: rising hypoxemia, a growing tamponade…) or no life left while down.
+        /// </summary>
+        internal static bool LifeCase(Character p) =>
+            p != null && (InArrest(p) || (Fixes.CareLifeFirst.On && (Triage.VitalsOf(p).Acute || (p.Vitality <= 0f && p.IsIncapacitated))));
 
         private static readonly Dictionary<Character, double> lifeNoted = new Dictionary<Character, double>();
 
@@ -158,7 +210,7 @@ namespace CrewWorkPriorities
             if (lifeNoted.TryGetValue(patient, out double last) && now - last < 30.0) { return; }
             if (lifeNoted.Count > 64) { lifeNoted.Clear(); }
             lifeNoted[patient] = now;
-            CrewWorkPriorities.Log.Line($"[CWP 急救] {patient.Name} {ArrestOf(patient)}：{user.Name} 先用救命的（{string.Join("、", life.Take(4).Select(ItemName))}），其他傷先放著" +
+            CrewWorkPriorities.Log.Line($"[CWP 急救] {patient.Name} {ArrestOf(patient) ?? "危急"}：{user.Name} 先用救命的（{string.Join("、", life.Take(4).Select(ItemName))}），其他傷先放著" +
                 $"{(life.Any(id => AIObjectiveRescue.FindMedicalItem(user.Inventory, id) != null) ? "" : "；身上沒有，去拿")}", Microsoft.Xna.Framework.Color.LightGreen);
         }
     }
