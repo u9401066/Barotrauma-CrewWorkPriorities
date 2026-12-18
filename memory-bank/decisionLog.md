@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,21 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G14 - 2026-12-19 - 2.22.7 second recheck: how a stopped run is judged
+
+- Context: the second recheck found that jobs-2 recorded every actuator stop as Preempted, so a feature's own time-out
+  or a stall lost its back-off (r2a-1), and that a sidearm fetch's interruption was still penalised (r2b-1). It also
+  found the wave-2 caps could starve Life/Ship chores (r2b-2, r2a-3) and seven smaller items.
+- Decision: an actuator stop is Preempted only for an interruption (outranked, order, reflex, hand-over, rule, unfit,
+  no-show, done, the board's revoke); a stall is TimedOut; the actuation's own Abort, a failure or an unknown cause stay
+  Abandoned. Offers in the Life or Ship layer are exempt from the wave-2 caps; those and offers that prevent lives never
+  rest. A legacy claim's lapse is the owner's time-out (Stalled), with the owner's own 2.22.6 lapse where it had one
+  (`BoardJob.LegacyLapse`: the upkeep round). Partly used welding fuel counts by its fuel (APPROX: 50 % = one tank).
+  No new switch: each fix stays under the 2.22.7 switch of its feature.
+- Consequences: features' back-offs and three-strike rules work again on board runs; the wave-2 total can exceed 48 by
+  the Life/Ship offers (few by construction).
+- Status: decided (2.22.7).
 
 ## G12 - 2026-12-18 - 2.22.7 keeps the outside rescue off
 

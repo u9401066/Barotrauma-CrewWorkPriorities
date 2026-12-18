@@ -426,7 +426,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A62 and A-7.1–A-7.17:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A62 and A-7.1–A-7.18:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -606,7 +606,9 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     (`Storage.SaleCandidate`, Ref R97);
     A-7.16 (review) "the medic can make it" is a known recipe with its materials aboard (`MedicalCrafting.MakesAboard`);
     A-7.17 (review) a salvager sets out with at least half a tank in its worn suit and turns home under 30 %
-    (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98).
+    (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98);
+    A-7.18 (recheck 2) partly used welding fuel tanks (above the recycle line, under half) count by their fuel, every
+    50 % together one usable tank (`StockTargets.PartlyFull`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

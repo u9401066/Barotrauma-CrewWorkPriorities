@@ -50,8 +50,8 @@ namespace CrewWorkPriorities
             public bool BackSaid;
             /// <summary>When salvage.stop was last said (at most once per 60 s per site).</summary>
             public double StopSaidAt = double.NegativeInfinity;
-            /// <summary>Items brought home from it, by WreckSalvage's role order.</summary>
-            public readonly int[] Brought = new int[5];
+            /// <summary>Items brought home from it, by WreckSalvage's role order (the last slot: other items, 2.22.7 recheck 2 r2a-7).</summary>
+            public readonly int[] Brought = new int[WreckSalvage.RoleCount];
             /// <summary>Salvage runs stopped by a hostile.</summary>
             public int Aborts;
             /// <summary>The last reason it was not salvageable (the detail line prints on change).</summary>

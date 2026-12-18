@@ -15,6 +15,7 @@
   <cwpline.salvage.role.medical>藥品</cwpline.salvage.role.medical>
   <cwpline.salvage.role.suit>潛水衣</cwpline.salvage.role.suit>
   <cwpline.salvage.role.valuable>貴重品</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>其他物品</cwpline.salvage.role.other>
   <cwpline.salvage.kind.wreck>沉船</cwpline.salvage.kind.wreck>
   <cwpline.salvage.kind.ruin>遺跡</cwpline.salvage.kind.ruin>
   <cwpline.salvage.kind.vessel>敵船</cwpline.salvage.kind.vessel>

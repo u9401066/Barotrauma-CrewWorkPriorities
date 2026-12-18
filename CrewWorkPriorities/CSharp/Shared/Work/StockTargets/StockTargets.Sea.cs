@@ -148,6 +148,26 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// 2.22.7 recheck 2 (r2a-6): welding fuel can't be refilled, and a tank between Empties' recycle line and half full is
+        /// neither usable (<see cref="Usable"/>, ledger on) nor spent (<see cref="Spent"/>). Such tanks on our sub (stocked, loose
+        /// or on a crewmate) count by the fuel they hold: every 50 % together is one usable tank (APPROX A-7.18: the usable line), so
+        /// partly used tanks cover the row instead of sending it to a craft or the purchase list. 0 for any other row, ledger off.
+        /// </summary>
+        private static int PartlyFull(StockTarget t, List<Item> candidates)
+        {
+            if (!Fixes.StockLedger.On || t.Kind != StockKind.WeldFuel || t.Variant.Length > 0 || t.Side != HomeSide.Sub) { return 0; }
+            float fuel = 0f;
+            foreach (var item in candidates)
+            {
+                if (item == null || item.Removed || item.Illegitimate || !PrefabMay(t, item.Prefab)) { continue; }
+                float percent = item.ConditionPercentage;
+                if (percent >= 50f || percent <= Empties.RecycleLine * 100f) { continue; }
+                if (SpotOf(t, item, anyCondition: true) is Spot.SubStocked or Spot.SubLoose) { fuel += percent; }
+            }
+            return (int)(fuel / 50f);
+        }
+
         /// <summary>The managed bots aboard who could take a craft now (the last plan's; empty before one).</summary>
         internal static IReadOnlyList<Character> SeaCrafters => craftPass?.Crafters ?? (IReadOnlyList<Character>)System.Array.Empty<Character>();
     }

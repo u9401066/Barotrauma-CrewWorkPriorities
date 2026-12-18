@@ -56,6 +56,8 @@ namespace CrewWorkPriorities
         {
             Offer = BoardJobs.ChoreOffer(1, RoundSource, "保養巡檢", "Upkeep", Settings.RoundPriority, WorkClass.Upkeep, null),
             ClaimWhenLegacy = true,
+            // 2.22.7 recheck 2 (r2a-5): the 2.22.6 lapse (jobswave2 off): the round is closed by its own rules (StepRound).
+            LegacyLapse = bot => { if (walk != null && walk.Walker == bot) { walk.Lapsed = true; } },
             Appraise = (bot, offer) => RoundAppraise(bot),
             ActFor = RoundActFor,
             // Off the board (jobswave2 off) the old pick asks only when a round is due (Upkeep.StepRound).

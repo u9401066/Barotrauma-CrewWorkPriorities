@@ -114,6 +114,10 @@ shipped; the owner tests in play.
     removed). Static checks only (the pre-commit hook's selected checks); never run in game.
   - [x] Outside rescue: **stays off** (G12): this review found rescue-1 (important), fixed with rescue-2/3; 2.22.8
     decides again.
+  - [x] Second recheck (2026-12-19, `fix(2.22.7): recheck 2: ...`): 10 findings fixed (actuator stops keep the
+    features' back-offs, sidearm interruptions unpenalised, Life/Ship chores never capped, salvage air stop not Done,
+    partly used welding fuel counted, role-less salvage tallied, salvage jobs cached, legacy lapses as 2.22.6, round
+    length at round end). Same switches; one new line id. Static checks only.
   - [ ] Release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree, tag `v2.22.7`, GitHub Release.
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).

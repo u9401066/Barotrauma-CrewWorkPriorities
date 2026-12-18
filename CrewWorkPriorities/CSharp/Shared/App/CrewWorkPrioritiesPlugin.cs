@@ -79,6 +79,8 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("roundEnd", "cwp.roundEnd", (object[] args) =>
             {
                 Outcomes.RoundEnded();
+                // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
+                Executor.Trips.RoundEnded();
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).
                 try { TripLedger.Close(); }
                 catch (System.Exception e) { ModLog.Error("航程帳", e); }

@@ -72,8 +72,11 @@ namespace CrewWorkPriorities
                 Lines.Get("salvage.back", "[site]能拿的都拿回來了：[summary]。", ("site", SpokenName(s.Sub)), ("summary", SpokenWords(s.Brought))), $"cwpsalvageback{s.Sub.ID}", 60f);
         }
 
-        /// <summary>The role words' line ids (WreckSalvage's Roles order: weapon, ammunition, medicine, suit, valuable).</summary>
-        private static readonly string[] RoleLines = { "salvage.role.weapon", "salvage.role.ammo", "salvage.role.medical", "salvage.role.suit", "salvage.role.valuable" };
+        /// <summary>The role words' line ids (WreckSalvage's slot order: weapon, ammunition, medicine, suit, valuable, other).</summary>
+        private static readonly string[] RoleLines =
+        {
+            "salvage.role.weapon", "salvage.role.ammo", "salvage.role.medical", "salvage.role.suit", "salvage.role.valuable", "salvage.role.other",
+        };
 
         /// <summary>
         /// 2.22.7 review (salvage-8): the counts by role in the players' language ("weapons 2, ammunition 5"), joined the

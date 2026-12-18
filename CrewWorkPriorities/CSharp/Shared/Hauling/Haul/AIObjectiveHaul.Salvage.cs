@@ -74,8 +74,16 @@ namespace CrewWorkPriorities
         {
             if (queue.Count == 0 || !SalvageAirLow(out float air)) { return; }
             queue.Clear();
+            if (Aboard && carried.Count == 0 && stowed == 0) { SalvageAirOut = $"潛水裝氧氣只剩 {air:0}%"; }
             Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 不再拿，{(carried.Count > 0 ? $"帶著 {carried.Count} 件回船" : "回船")}", Microsoft.Xna.Framework.Color.Orange);
         }
+
+        /// <summary>
+        /// 2.22.7 recheck 2 (r2a-2): set when the air check stopped the haul aboard before anything was brought (a suit taken
+        /// with a half-empty tank): the haul does not complete (it would count as done), the site job's Abort ends the run
+        /// instead (WreckSalvage.ActSite: revoked, not done; the appraisal then keeps this bot off until its tank is topped up).
+        /// </summary>
+        internal string SalvageAirOut { get; private set; }
 
         /// <summary>A salvage item still to fetch: not gone, not on this bot.</summary>
         private bool SalvageFetchable(Item item) => !SalvageGone(item) && item.GetRootInventoryOwner() != character;

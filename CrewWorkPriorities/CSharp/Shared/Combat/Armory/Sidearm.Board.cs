@@ -243,12 +243,15 @@ namespace CrewWorkPriorities
             return w.Live && Calm();
         }
 
-        /// <summary>A trip's lease ended: settled now (its objective is out of the doer's list: done, failed or interrupted).</summary>
+        /// <summary>
+        /// A trip's lease ended: settled now (its objective is out of the doer's list: done, failed or interrupted). 2.22.7
+        /// recheck 2 (r2b-1): an end for something else (BoardJobs.Interrupted) passes the weapon over for nothing.
+        /// </summary>
         private static void Ended(Character bot, BoardLease lease)
         {
             if (!jobs.TryGetValue(bot, out var job) || job.Lease != lease) { return; }
             job.Lease = null;
-            if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, Timing.TotalTime); }
+            if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, Timing.TotalTime, BoardJobs.Interrupted(lease.EndCause)); }
             else { jobs.Remove(bot); }
         }
 

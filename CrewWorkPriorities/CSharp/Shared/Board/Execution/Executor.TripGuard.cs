@@ -175,13 +175,24 @@ namespace CrewWorkPriorities
             /// The actuator stopped the objective's run itself (an abort, a lease's end: Actuator.Stop marks the run before it
             /// sets Abandon, which fires the objective's Abandoned): a decision, not a placing failure.
             /// </summary>
-            private static bool StoppedByActuator(AIObjective objective)
+            private static bool StoppedByActuator(AIObjective objective) => StopOf(objective, out _, out _);
+
+            /// <summary>
+            /// 2.22.7 recheck 2 (r2a-1): the actuator stopped the objective's run; <paramref name="cause"/> its recorded cause,
+            /// <paramref name="aborted"/> stopped by its actuation's own Abort (a feature's timeout or stop). False: not stopped by it.
+            /// </summary>
+            private static bool StopOf(AIObjective objective, out EndCause cause, out bool aborted)
             {
                 var runs = Actuator.Runs;
                 for (int i = 0; i < runs.Count; i++)
                 {
-                    if (runs[i].Objective == objective) { return runs[i].Stopped; }
+                    if (runs[i].Objective != objective) { continue; }
+                    cause = runs[i].Cause;
+                    aborted = runs[i].Aborted;
+                    return runs[i].Stopped;
                 }
+                cause = EndCause.Unknown;
+                aborted = false;
                 return false;
             }
 
@@ -224,6 +235,17 @@ namespace CrewWorkPriorities
 
             /// <summary>When this round started and how long the last one ran (hours), for <see cref="PlaceFailuresBaseline"/>.</summary>
             private static double roundStartedAt, lastRoundHours;
+            /// <summary>When the round last ended (NaN: not since it started), so the lobby's time is not the round's.</summary>
+            private static double roundEndedAt = double.NaN;
+
+            /// <summary>
+            /// 2.22.7 recheck 2 (r2a-4): the round ended (App's LuaCs "roundEnd"): its length is taken now, not at the next start
+            /// (Timing.TotalTime runs on in the lobby and on the campaign map).
+            /// </summary>
+            internal static void RoundEnded()
+            {
+                if (roundSeen && double.IsNaN(roundEndedAt)) { roundEndedAt = Timing.TotalTime; }
+            }
 
             /// <summary>Round start (ResetEndings): the counters start again, the placing failures kept as the next baseline.</summary>
             private static void ResetGuard()
@@ -231,8 +253,10 @@ namespace CrewWorkPriorities
                 if (roundSeen)
                 {
                     PlaceFailuresLast = PlaceFailures;
-                    lastRoundHours = (Timing.TotalTime - roundStartedAt) / 3600.0;
+                    double ended = double.IsNaN(roundEndedAt) ? Timing.TotalTime : roundEndedAt;
+                    lastRoundHours = (ended - roundStartedAt) / 3600.0;
                 }
+                roundEndedAt = double.NaN;
                 roundStartedAt = Timing.TotalTime;
                 roundSeen = true;
                 Refused = 0;

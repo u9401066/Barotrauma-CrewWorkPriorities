@@ -7,7 +7,8 @@
 1. **2.22.7 release** on `dev-2.22`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2) with
    one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code. The packages K2, K1, K4, K3 are
    merged; the review round's findings are fixed or recorded in the settle commit `fix(2.22.7): review fixes, version
-   and docs`. Static checks only; never run in game.
+   and docs`, and the second recheck's ten findings in `fix(2.22.7): recheck 2: ...` (G14). Static checks only; never
+   run in game.
 2. **Outside rescue stays off** (G12): `<CareFixes outsideretry>` remains false; 2.22.8 decides again after a clean
    review round.
 

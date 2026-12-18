@@ -172,6 +172,29 @@ installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on th
   not shorten the trip length (experience-11); the placing-failure check scales to the round's length and prints "—"
   before a first round (experience-12); the 全自主 preset's text names wreck salvage (experience-6).
 
+### Second recheck (same switches; one new line id, no new switch)
+- **Feature time-outs count again.** A chore that the actuator stops because the feature's own time-out or abort ran out
+  (for example an empty tank that stays out of reach), or because it stalled, is no longer recorded as "taken back by the
+  board". The feature's back-off applies again, so the same unreachable item is not re-offered every minute. A combat
+  gear change-back that keeps stalling reaches its three-strike hand-over again (r2a-1).
+- **Sidearms:** when a fetch or hand-over is interrupted by more urgent work, a player's order or the board, the weapon is
+  no longer marked "route blocked" and skipped for 5 minutes (r2b-1).
+- **Life and ship chores are never capped.** A critical refuel, a husk cure, a fire-room extinguisher or a quartermaster
+  hand-over always gets onto the board, even while 48 routine chores are live. A refill that closes a life-critical gap
+  never rests behind routine empties (r2b-2, r2a-3).
+- **Salvage:** a bot that put on a suit with a half-empty tank and stopped aboard no longer counts as a finished salvage
+  run. It ends as taken back, and that bot is not sent again until its tank is refilled (r2a-2). Items without a role that
+  close a ledger gap (oxygen tanks, welding fuel, extinguishers) are counted as "other items" in the site's tally and in
+  the `salvage.back` line (new line id `salvage.role.other`, three languages) (r2a-7). The salvage jobs are built once per
+  item and reused every second (r2b-3).
+- **Welding fuel:** partly used tanks (above the recycle line and under half) count by the fuel they hold. Every 50 %
+  together counts as one usable tank, so four tanks at 30 % no longer send the crew to craft or buy new ones (r2a-6,
+  A-7.18).
+- **jobswave2 off:** the upkeep round's lapse closes the round as in 2.22.6, and a legacy claim's lapse is recorded as the
+  owner's time-out, not as a hand-over (r2a-5).
+- **Self-check 執行器 (c):** the last round's length is taken when the round ends, so lobby and campaign-map time no longer
+  inflate it (r2a-4).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,

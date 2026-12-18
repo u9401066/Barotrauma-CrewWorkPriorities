@@ -34,6 +34,11 @@ namespace CrewWorkPriorities
             public double Spent;
             public float Looked;
             public double Started, LastWorked;
+            /// <summary>
+            /// 2.21 (back in 2.22.7 recheck 2, r2a-5; jobswave2 off): its Errand lease expired (the walker hasn't been at it for the
+            /// class's limit): closed like a stalled round.
+            /// </summary>
+            public bool Lapsed;
             public int SubRooms, StationRooms, Worn, Leaks, Empties;
             public readonly List<string> Broken = new List<string>();
             public readonly List<string> LowMachines = new List<string>();
@@ -158,7 +163,7 @@ namespace CrewWorkPriorities
                     if (walk.Spent > RoomLimit && walk.Target != null) { RoundUnreachable(c, walk.Target); }
                 }
             }
-            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax))
+            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax || walk.Lapsed))
             {
                 CloseRound(roundBusy ?? $"{c.Name} 一直在做別的：{Executor.Trips.Describe(manager.CurrentObjective)}");
             }

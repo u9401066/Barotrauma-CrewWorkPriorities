@@ -1412,7 +1412,7 @@ Used by: App, App/Reports, Dev, Logistics/Departure, Logistics/Harbor, Logistics
 |---|---|---|
 | `PostBattle` | The post-battle checklist (ADDENDUM §23.1): its line, and what it raises while the battle is over. |  |
 | `SalvageSites` (2 files) | 沉船遺跡拾回的地點 (2.22.7 §3.9, \<IncidentFixes salvagewrecks>): which wrecks and ruins the crew has stood in this round (known, I3), which are dead, clear of able hostiles for Hysteresis.SalvageClear and still near our sub (Hysteresis.SubStill), and each site's hands and bot-seconds budget. Bots never explore for salvage; never an outpost, a friendly or neutral sub. |  |
-| `WreckSalvage` (5 files) | What may be salvaged from a cleared enemy vessel, and the round's tally (the jobs are in WreckSalvage.Jobs.cs). |  |
+| `WreckSalvage` (6 files) | What may be salvaged from a cleared enemy vessel, and the round's tally (the jobs are in WreckSalvage.Jobs.cs). |  |
 
 Uses: Board/Chart, Board/Execution, Board/Incidents, Board/Jobs, Board/Journal, Board/Leases, Board/Risk, Board/Roster, Combat/AmmoStock, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Machines, Domain/Recovery, Domain/Scheduling, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Profiles, Hauling/Haul, Logistics/CombatGear, Logistics/DivingGear, Logistics/Stock, Logistics/Storage, Medical/Briefing, Work/RosterSweep
 

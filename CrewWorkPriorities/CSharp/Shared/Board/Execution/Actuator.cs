@@ -51,6 +51,8 @@ namespace CrewWorkPriorities
             public bool Stopped;
             /// <summary>How it ended (for the report).</summary>
             public EndCause Cause;
+            /// <summary>2.22.7 recheck 2 (r2a-1): ended by its actuation's own Abort (a feature's timeout or stop), not by the board.</summary>
+            public bool Aborted;
             /// <summary>An un-leased run its owner let go while in hand: it finishes, and stops once it isn't current any more.</summary>
             public bool Finishing;
         }
@@ -172,9 +174,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Stops an un-leased run now (its owner let it go). <paramref name="stopHands"/> false leaves one the bot is working at
-        /// on site to finish (the watch ends it when it completes). A leased run is stopped by its lease's end.
+        /// on site to finish (the watch ends it when it completes). A leased run is stopped by its lease's end. 2.22.7 recheck 2
+        /// (r2a-5): <paramref name="cause"/> how it is recorded (Handed: let go; Stalled: the owner's timeout, a legacy claim's lapse).
         /// </summary>
-        internal static void Cancel(AIObjective objective, bool stopHands, string why)
+        internal static void Cancel(AIObjective objective, bool stopHands, string why, EndCause cause = EndCause.Handed)
         {
             if (objective == null || !byObjective.TryGetValue(objective, out var run) || run.Lease != null || run.Stopped) { return; }
             if (!stopHands && Executor.InCurrent(run.Bot, objective) && objective.CurrentSubObjective is not AIObjectiveGoTo)
@@ -182,7 +185,7 @@ namespace CrewWorkPriorities
                 run.Finishing = true;
                 return;
             }
-            Stop(run, EndCause.Handed, why);
+            Stop(run, cause, why);
         }
 
         /// <summary>

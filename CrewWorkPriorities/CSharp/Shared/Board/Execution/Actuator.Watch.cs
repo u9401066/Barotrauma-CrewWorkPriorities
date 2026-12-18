@@ -125,7 +125,12 @@ namespace CrewWorkPriorities
             if (run.Finishing && !Executor.InCurrent(bot, o)) { Stop(run, EndCause.Handed, "放手了"); return; }
             var act = run.Act;
             if (act.Done != null && act.Done(lease)) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
-            if (act.Abort?.Invoke(lease) is string abort) { Finish(run, LeaseEnd.Expired, EndCause.Revoked, abort); return; }
+            if (act.Abort?.Invoke(lease) is string abort)
+            {
+                run.Aborted = true;
+                Finish(run, LeaseEnd.Expired, EndCause.Revoked, abort);
+                return;
+            }
             if (lease != null && TooDangerous(run, now, out string term))
             {
                 Count(run.Group, RiskCount);

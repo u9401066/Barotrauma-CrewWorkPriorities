@@ -50,6 +50,12 @@ namespace CrewWorkPriorities
         /// run. Set by the features whose 2.22.6 pick claimed an errand and whose legacy branch no longer does it itself.
         /// </summary>
         public bool ClaimWhenLegacy;
+        /// <summary>
+        /// 2.22.7 recheck 2 (r2a-5): with &lt;BoardFixes jobswave2="false"&gt;, the owner's own 2.22.6 lapse of the legacy claim
+        /// (the bot given; e.g. the upkeep round's Lapsed flag, so its own rules close the round as in 2.22.6). Null: the
+        /// legacy run is stopped as the owner's timeout (EndCause.Stalled).
+        /// </summary>
+        public Action<Character> LegacyLapse;
     }
 
     /// <summary>
@@ -89,7 +95,7 @@ namespace CrewWorkPriorities
             if (job.Wanted != null && !job.Wanted()) { return false; }
             var key = job.Offer.Key;
             // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
-            if (job.Closed != null && !heard.Contains(key) && !Admit(key)) { return false; }
+            if (job.Closed != null && !heard.Contains(key) && !Admit(job.Offer)) { return false; }
             if (!jobs.ContainsKey(key)) { Published++; }
             jobs[key] = job;
             heard.Add(key);

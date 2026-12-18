@@ -109,23 +109,28 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A wave-2 job may be published this second: its source below <see cref="Weights.MaxLivePerSource"/> and the wave below
-        /// <see cref="Weights.Wave2MaxLive"/>, or its key carried out now (always kept). Counted when admitted.
+        /// <see cref="Weights.Wave2MaxLive"/>, or its key carried out now (always kept). Counted when admitted. 2.22.7 recheck 2
+        /// (r2b-2): an offer in the Life or Ship layer is never capped (it would lose its slot to the Rest chores published before
+        /// it); (r2a-3) it, or one that prevents lives (a ledger gap), never rests for starving either.
         /// </summary>
-        private static bool Admit(WorkKey key)
+        private static bool Admit(in WorkOffer offer)
         {
+            var key = offer.Key;
             var w = Weights.Default;
             double now = Timing.TotalTime;
             bool busy = Busy(key);
+            bool vital = offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f;
+            bool rests = !vital && offer.Stake.Prevented <= 0f;
             // 2.22.7 review (jobs-5): a key that held a slot untaken while others of its source waited rests, so the rest are offered.
-            if (!busy && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
+            if (!busy && rests && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
             admittedBySource.TryGetValue(key.Sub, out int mine);
-            if (!busy && (mine >= w.MaxLivePerSource || admitted >= w.Wave2MaxLive))
+            if (!busy && !vital && (mine >= w.MaxLivePerSource || admitted >= w.Wave2MaxLive))
             {
                 if (cappedKeys.Count < CappedKeysMax) { cappedKeys.Add(key); }
                 cappedNow.Add(key.Sub);
                 return false;
             }
-            if (busy) { liveSince.Remove(key); }
+            if (busy || !rests) { liveSince.Remove(key); }
             else if (!liveSince.TryGetValue(key, out var live)) { liveSince[key] = (now, now); }
             else if (now - live.Since >= StarveAfter && cappedLast.Contains(key.Sub))
             {

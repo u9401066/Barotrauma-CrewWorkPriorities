@@ -75,8 +75,16 @@ namespace CrewWorkPriorities
             legacyRuns.Add(new LegacyRun { Job = job, Bot = bot, Objective = objective });
             LegacyRuns++;
             // 2.22.7 review (jobs-3): the 2.22.6 errand claim for the owners that had one (the roster sees the bot busy; a lapse
-            // for the class's limit stops the run, as the old lapse closed it). // R34 legacy jobswave2
-            if (job.ClaimWhenLegacy && LegacyClaim != null) { LegacyClaim(bot, job, objective, () => Actuator.Cancel(objective, stopHands: true, "差事逾時")); }
+            // for the class's limit stops the run, as the old lapse closed it). 2.22.7 recheck 2 (r2a-5): the owner's own 2.22.6
+            // lapse when it has one (BoardJob.LegacyLapse), else the run stopped as the owner's timeout (Stalled, not Handed).
+            // R34 legacy jobswave2
+            if (job.ClaimWhenLegacy && LegacyClaim != null)
+            {
+                var own = job.LegacyLapse;
+                Action lapse = () => Actuator.Cancel(objective, stopHands: true, "差事逾時", EndCause.Stalled);
+                if (own != null) { lapse = () => own(bot); }
+                LegacyClaim(bot, job, objective, lapse);
+            }
             NoteGranted(job, bot);
             return true;
         }

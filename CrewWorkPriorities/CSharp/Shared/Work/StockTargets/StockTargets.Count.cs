@@ -162,6 +162,7 @@ namespace CrewWorkPriorities
                         break;
                 }
             }
+            have += PartlyFull(t, countScratch); // 2.22.7 recheck 2 (r2a-6): partly used welding fuel tanks (StockTargets.Sea.cs).
             int want = t.CountFor(crew, suits, reactors);
             int reserve = StationReserve(t, station);
             int left = row.Spares.Count;
@@ -293,10 +294,10 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>Where the item is for its target (<see cref="Spot"/>); a usable one only.</summary>
-        internal static Spot SpotOf(StockTarget t, Item item)
+        /// <summary>Where the item is for its target (<see cref="Spot"/>); a usable one only (<paramref name="anyCondition"/>: any).</summary>
+        internal static Spot SpotOf(StockTarget t, Item item, bool anyCondition = false)
         {
-            if (!Usable(t, item) || item.Container?.GetComponent<Reactor>() != null) { return Spot.None; }
+            if ((!anyCondition && !Usable(t, item)) || item.Container?.GetComponent<Reactor>() != null) { return Spot.None; }
             if (item.GetRootInventoryOwner() is Character c)
             {
                 if (c.IsDead || !c.OnOurTeam() || HomeScope.IsDweller(c)) { return Spot.None; }

@@ -152,6 +152,8 @@ namespace CrewWorkPriorities
             }
             if (next == null)
             {
+                // 2.22.7 recheck 2 (r2a-2): stopped aboard for air before anything was brought: the site job's Abort ends it.
+                if (SalvageAirOut != null) { return; }
                 Finish();
                 return;
             }

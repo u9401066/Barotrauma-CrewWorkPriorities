@@ -4,7 +4,6 @@
 // dry room the bot stands in, where the floor sweep shelves it; small items in pockets are the tidy pass's (Storage.Tidy).
 // The smallest part of the spec's "carriers come home"; a return-only haul is left for later (ROADMAP 2.22.8).
 using Barotrauma;
-using System;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -56,9 +55,10 @@ namespace CrewWorkPriorities
         private static void Count(Item item, SalvageSites.Site site)
         {
             SiteBrought++;
-            int i = Array.IndexOf(Roles, RoleOf(item));
-            if (i >= 0 && site != null) { site.Brought[i]++; }
-            StockLedger.Salvaged(i >= 0 ? RoleWord(i) : "其他", 1); // 2.22.7 K3 merge (NOTES-K1 §5)
+            // 2.22.7 recheck 2 (r2a-7): an item without a role (a ledger gap's) is tallied in the last slot, "other".
+            int i = SlotOf(item);
+            if (site != null) { site.Brought[i]++; }
+            StockLedger.Salvaged(RoleWord(i), 1); // 2.22.7 K3 merge (NOTES-K1 §5)
         }
 
         /// <summary>

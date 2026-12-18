@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.7 (K3): the wrecks and ruins first (<IncidentFixes salvagewrecks>, WreckSalvage.Sites.cs), then 2.22.2's vessels.
             PublishSites(now);
+            itemOffers.Trim(now);
             if (!On) { return; }
             incidents.Clear();
             IncidentBook.Of(IncidentKind.EnemyVessel, incidents);
@@ -128,25 +129,6 @@ namespace CrewWorkPriorities
             var role = RoleOf(item);
             bool short_ = (role == ItemRole.Medical && MedBrief.MissingNow.Count > 0) || (role == ItemRole.Ammunition && AmmoStock.ShortageText != null);
             return Math.Max(Price(item), 1) * PointsPerPrice * (short_ ? ShortWeight : 1f);
-        }
-
-        /// <summary>One item's job.</summary>
-        private static void Offer(Item item, int vessel)
-        {
-            var key = new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.WreckSalvage);
-            float value = LeaseRules.ClassValue(WorkClass.Upkeep);
-            var stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: value + Points(item));
-            var offer = new WorkOffer(key, $"拾回：{item.Name}", "WreckSalvage", value, siteHull: (item.GetRootInventoryOwner() as Character)?.CurrentHull?.ID ?? item.CurrentHull?.ID ?? 0,
-                cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            BoardJobs.Publish(new BoardJob
-            {
-                Offer = offer,
-                Appraise = (bot, o) => Appraise(bot, item),
-                Act = lease => Act(lease, item, vessel),
-                Wanted = () => On && IncidentBook.State(IncidentKind.EnemyVessel, vessel) == IncidentState.Closed && !item.Removed,
-                Ended = (lease, end, why) => Ended(lease, item, vessel, end, why),
-                Group = Group,
-            });
         }
 
         /// <summary>
@@ -322,9 +304,9 @@ namespace CrewWorkPriorities
             if (lease.Bot == null) { return; }
             if (!item.Removed && WorldState.IsCrewSub(item.Submarine) && !item.IsOwnedBy(lease.Bot))
             {
-                int i = Array.IndexOf(Roles, RoleOf(item));
-                if (i >= 0) { brought[i]++; }
-                StockLedger.Salvaged(i >= 0 ? RoleWord(i) : "其他", 1); // 2.22.7 K3 merge (NOTES-K1 §5): the ledger's 補回 and D8's trip line
+                int i = SlotOf(item);
+                brought[i]++;
+                StockLedger.Salvaged(RoleWord(i), 1); // 2.22.7 K3 merge (NOTES-K1 §5): the ledger's 補回 and D8's trip line
                 var at = item.Container;
                 Log.Key(LogArea.Logistics, $"[CWP 拾回] {lease.Bot.Name} 帶回 {item.Name} → {(at != null ? $"{at.Name} @{at.CurrentHull?.DisplayName?.Value ?? "?"}" : "船上")}");
                 return;

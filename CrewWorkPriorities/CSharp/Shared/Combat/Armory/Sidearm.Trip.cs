@@ -239,9 +239,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot's trip is over (done, failed, too long, called away; 2.22.7: or its board lease ended): its weapon locked in
-        /// as the sidearm, the weapon passed over for a while, or the ammo retried later; a live board lease let go.
+        /// as the sidearm, the weapon passed over for a while, or the ammo retried later; a live board lease let go. 2.22.7 recheck 2
+        /// (r2b-1): <paramref name="interrupted"/>: its lease ended for something else (BoardJobs.Interrupted: outranked, an order,
+        /// revoked…); the actuator has abandoned the objective by then, so that is not the weapon's fault either.
         /// </summary>
-        private static void Settle(AIObjectiveManager manager, Character bot, double now)
+        private static void Settle(AIObjectiveManager manager, Character bot, double now, bool interrupted = false)
         {
             if (!jobs.TryGetValue(bot, out var job)) { return; }
             // A hand-over runs in the keyholder's list.
@@ -263,7 +265,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 // Interrupted by something more urgent (peace over, a crisis): not the weapon's fault.
-                if (!job.Objective.Abandon && !timedOut) { return; }
+                if ((!job.Objective.Abandon || interrupted) && !timedOut) { return; }
                 failed[(bot, job.Gun)] = now + RetryDelay;
                 Log.Line($"[CWP 常備] {bot.Name} 沒拿到 {job.Gun.Name}（路線不通或被拿走）→ 先找別把", Color.Orange);
                 return;

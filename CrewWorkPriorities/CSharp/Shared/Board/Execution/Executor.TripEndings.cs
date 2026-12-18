@@ -109,14 +109,18 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// 2.22.7 review (jobs-2): an abandoned trip. Stopped by the actuator (a lease's end, an outranking, a revoke, a player's
-            /// order: Actuator.Stop marks the run before it sets Abandon) it was taken away, not given up: recorded as preempted,
-            /// no TaskFailed for the bot's mind. Only the bot's own abandon is a failure.
+            /// 2.22.7 review (jobs-2): an abandoned trip. Stopped by the actuator for something else (an outranking, a player's
+            /// order, a reflex, a hand-over, a rule, the bot unfit or never there, the work done, the board's revoke) it was taken
+            /// away, not given up: recorded as preempted, no TaskFailed for the bot's mind. 2.22.7 recheck 2 (r2a-1): a stall is
+            /// timed out, and the actuation's own Abort (a feature's timeout), a failure or an unknown cause stay abandoned, so the
+            /// features keep their back-offs. Only those and the bot's own abandon count as failures.
             /// </summary>
             private static void MarkAbandoned(AIObjective objective)
             {
-                if (StoppedByActuator(objective)) { Mark(objective, TripEnd.Preempted, "工作板收回"); }
-                else { Mark(objective, TripEnd.Abandoned, null); }
+                if (!StopOf(objective, out var cause, out bool aborted)) { Mark(objective, TripEnd.Abandoned, null); }
+                else if (cause == EndCause.Stalled) { Mark(objective, TripEnd.TimedOut, "沒有進展"); }
+                else if (aborted || cause is EndCause.Failed or EndCause.Unknown or EndCause.Unreachable) { Mark(objective, TripEnd.Abandoned, null); }
+                else { Mark(objective, TripEnd.Preempted, "工作板收回"); }
             }
 
             /// <summary>Records how a managed objective ended (the first record stands).</summary>

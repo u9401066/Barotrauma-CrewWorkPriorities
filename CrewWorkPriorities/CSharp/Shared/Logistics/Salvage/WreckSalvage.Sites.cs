@@ -82,6 +82,7 @@ namespace CrewWorkPriorities
         private static void PublishSites(double now)
         {
             StepAfter(now);
+            siteOffers.Trim(now);
             if (!SitesOn || SalvageSites.All.Count == 0) { return; }
             long started = Perf.Begin();
             busy.Clear();
@@ -117,37 +118,13 @@ namespace CrewWorkPriorities
                     var lead = siteFound[i];
                     if (busy.Contains(lead) || !AnyoneCanTake(lead, now)) { continue; }
                     Bundle(lead, siteFound, busy, bundle);
-                    var items = new List<Item>(bundle);
-                    foreach (var item in items) { busy.Add(item); }
-                    OfferSite(site.Sub, items);
+                    foreach (var item in bundle) { busy.Add(item); }
+                    // 2.22.7 recheck 2 (r2b-3): the cached job takes the bundle over in place (WreckSalvage.Offers.cs).
+                    OfferSite(site.Sub, bundle);
                     free--;
                 }
             }
             Perf.End(sitePerf, started);
-        }
-
-        /// <summary>One bundle's job (keyed by its lead item).</summary>
-        private static void OfferSite(Submarine site, List<Item> items)
-        {
-            var lead = items[0];
-            var key = new WorkKey(WorkKind.Job, lead.ID, (int)ErrandSource.WreckSalvage);
-            float value = LeaseRules.ClassValue(WorkClass.Upkeep);
-            // 2.22.7 review (ledger-7): the price points per item, the ledger's lives once per missing unit of the bundle.
-            float points = 0f;
-            foreach (var item in items) { points += Points(item); }
-            float lives = GapLives(items);
-            var stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, prevented: lives, points: value + points + lives * PointsPerLife);
-            var offer = new WorkOffer(key, $"拾回：{lead.Name}{(items.Count > 1 ? $" 等 {items.Count} 件" : "")}", "WreckSalvage", value,
-                siteHull: HullOf(lead)?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            BoardJobs.Publish(new BoardJob
-            {
-                Offer = offer,
-                Appraise = (bot, o) => AppraiseSite(bot, site, items),
-                Act = lease => ActSite(lease, site, items),
-                Wanted = () => SitesOn && !lead.Removed && SalvageSites.Visited(site),
-                Ended = (lease, end, why) => SiteEnded(lease, end, why),
-                Group = Group,
-            });
         }
 
         /// <summary>
@@ -265,7 +242,8 @@ namespace CrewWorkPriorities
                 Make = (l, m) => objective,
                 Measure = l => Progress(l.Bot, run),
                 Done = l => objective.IsCompleted || AllHome(run, l.Bot),
-                Abort = l => SalvageSites.Halt(site),
+                // 2.22.7 recheck 2 (r2a-2): a haul stopped aboard for air ends revoked, not done (AIObjectiveHaul.SalvageAirOut).
+                Abort = l => SalvageSites.Halt(site) ?? (objective as AIObjectiveHaul)?.SalvageAirOut,
                 StallAfter = Weights.Default.DefaultWork * 6f,
             };
         }
@@ -384,6 +362,8 @@ namespace CrewWorkPriorities
             stacks.Clear();
             valueOf.Clear();
             afters.Clear();
+            siteOffers.Clear();
+            itemOffers.Clear();
             SiteBrought = 0;
         }
     }

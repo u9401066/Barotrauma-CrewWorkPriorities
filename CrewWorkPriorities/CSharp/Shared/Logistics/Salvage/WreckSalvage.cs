@@ -25,8 +25,8 @@ namespace CrewWorkPriorities
         private static readonly Identifier AmmoBoxTag = "ammobox".ToIdentifier();
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
         private static readonly Identifier DivingTag = "diving".ToIdentifier();
-        /// <summary>Items brought home this round by role (Roles' order).</summary>
-        private static readonly int[] brought = new int[5];
+        /// <summary>Items brought home this round by role (Roles' order; the last slot: other items).</summary>
+        private static readonly int[] brought = new int[RoleCount];
         /// <summary>Salvage trips cut short because the vessel was no longer Closed (an enemy again).</summary>
         private static int interrupted;
         /// <summary>Scratch: one vessel's candidates.</summary>
@@ -97,18 +97,25 @@ namespace CrewWorkPriorities
             ItemRole.Ammunition => "彈藥",
             ItemRole.Medical => "藥品",
             ItemRole.Suit => "潛水衣",
-            _ => "貴重",
+            ItemRole.Valuable => "貴重",
+            _ => "其他",
         };
+
+        /// <summary>
+        /// 2.22.7 recheck 2 (r2a-7): the item's tally slot: its role's (Roles' order), or the last slot for an item without one
+        /// (a ledger gap's oxygen tank, welding fuel or extinguisher a site bundle took along).
+        /// </summary>
+        internal static int SlotOf(Item item)
+        {
+            int i = System.Array.IndexOf(Roles, RoleOf(item));
+            return i >= 0 ? i : Roles.Length;
+        }
 
         /// <summary>"武器 4、彈藥 6、藥品 9、潛水衣 2、貴重 1" of a list of items.</summary>
         internal static string Tally(List<Item> items)
         {
-            var n = new int[Roles.Length];
-            foreach (var item in items)
-            {
-                int i = System.Array.IndexOf(Roles, RoleOf(item));
-                if (i >= 0) { n[i]++; }
-            }
+            var n = new int[RoleCount];
+            foreach (var item in items) { n[SlotOf(item)]++; }
             return Words(n);
         }
 
@@ -116,9 +123,9 @@ namespace CrewWorkPriorities
         private static string Words(int[] n)
         {
             var parts = new List<string>();
-            for (int i = 0; i < Roles.Length; i++)
+            for (int i = 0; i < n.Length && i < RoleCount; i++)
             {
-                if (n[i] > 0) { parts.Add($"{Word(Roles[i])} {n[i]}"); }
+                if (n[i] > 0) { parts.Add($"{RoleWord(i)} {n[i]}"); }
             }
             return parts.Count == 0 ? "沒有" : string.Join("、", parts);
         }
@@ -141,11 +148,11 @@ namespace CrewWorkPriorities
         /// <summary>2.22.7 (K3, the round line 拾回): enemy-vessel trips cut short by the enemy.</summary>
         internal static int Interrupted => interrupted;
 
-        /// <summary>2.22.7 (K3): the roles' words in the lines' order (the round line counts them).</summary>
-        internal static int RoleCount => Roles.Length;
+        /// <summary>2.22.7 (K3): the tally's slots in the lines' order (the round line counts them): the roles, then other items (r2a-7).</summary>
+        internal const int RoleCount = 6;
 
-        /// <summary>2.22.7 (K3): one role's word by its slot.</summary>
-        internal static string RoleWord(int role) => Word(Roles[role]);
+        /// <summary>2.22.7 (K3): one slot's word (the last: other items).</summary>
+        internal static string RoleWord(int role) => role < Roles.Length ? Word(Roles[role]) : Word(ItemRole.None);
 
         /// <summary>Round start.</summary>
         internal static void Reset()

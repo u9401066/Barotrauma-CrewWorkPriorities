@@ -15,6 +15,7 @@
   <cwpline.salvage.role.medical>medicine</cwpline.salvage.role.medical>
   <cwpline.salvage.role.suit>diving suits</cwpline.salvage.role.suit>
   <cwpline.salvage.role.valuable>valuables</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>other items</cwpline.salvage.role.other>
   <cwpline.salvage.kind.wreck>the wreck</cwpline.salvage.kind.wreck>
   <cwpline.salvage.kind.ruin>the ruins</cwpline.salvage.kind.ruin>
   <cwpline.salvage.kind.vessel>the enemy ship</cwpline.salvage.kind.vessel>
