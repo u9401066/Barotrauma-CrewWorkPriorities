@@ -518,7 +518,12 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     is said. Consolidation review: a knocked-down rescuer's end is taken by the run's next second (its frozen AI would delay
     it 2+ s while the board granted the next one into the hostile), a rescuer knocked down with the water party's cover out
     holds its spot even with the cover out (a parked guard is no cover), and the Bringing limit does not count the seconds
-    held with nobody holding.
+    held with nobody holding. Final review: Bringing's hold has its own limit on the held seconds and I2 excuses the state's
+    seconds past its horizon by them; a clear by the cover keeps the spot; a hostile near the rescuer records its place
+    whichever 8 m check tripped; a knocked-down rescuer holds the run at Waiting's berth (of it or of the patient), and a
+    crewmate knocked down while out under the cover or as it holds its own run even under the cover; the rescuer holding
+    the lease is not handed over for grant-time rules (tank, wounds; its risk read as the risk watch reads it); leaving the
+    failed exit the rescuer stood in is no reuse for self-check (c).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

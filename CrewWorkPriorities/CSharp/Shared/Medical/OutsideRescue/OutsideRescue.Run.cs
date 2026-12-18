@@ -98,6 +98,8 @@ namespace CrewWorkPriorities
             /// fresh-3): the cover did not keep the hostile off, so the spot holds the run even with the cover out.
             /// </summary>
             public bool CoverBeaten;
+            /// <summary>How far a hostile holds the spot: <see cref="HoldFloor"/>, a knocked-down rescuer's a patient's berth (final review fresh-3).</summary>
+            public float SpotBand = HoldFloor;
             /// <summary>
             /// The Bringing clock (consolidation review walk-3): when the current Bringing stint began (the tracker's Since),
             /// the seconds of it held with nobody holding, and since when it is held now (NaN: not held).
@@ -155,7 +157,7 @@ namespace CrewWorkPriorities
             float wait = Fixes.CoverWait.Value;
             if (runMachine != null && runWait == wait) { return runMachine; }
             var old = runMachine;
-            runMachine = new Tracked<RescueRunState, RescueRunEvent>(RescueRunMachine.Spec(wait), RunGroup);
+            runMachine = new Tracked<RescueRunState, RescueRunEvent>(RescueRunMachine.Spec(wait), RunGroup) { Excused = BringingExcused };
             runWait = wait;
             if (old == null) { return runMachine; }
             foreach (var run in runList)
@@ -201,6 +203,7 @@ namespace CrewWorkPriorities
                 run.ThreatAt = q.Spot;
                 run.SpotSub = q.SpotSub;
                 run.CoverBeaten = q.Spot != null && q.CoverBeaten;
+                run.SpotBand = q.Spot != null ? q.Band : HoldFloor;
             }
             if (machine)
             {
@@ -282,7 +285,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Waiting → Going: the wait so far is kept (coverwait is per run), the episode ends (the hostile left or cover came:
-        /// the spot and the quiet registry are forgotten). A quiet run becomes a run of its own (consolidation: counted as a run
+        /// the quiet registry is forgotten). The let-go spot is kept (final review walk-3): a clear by the cover leaves its
+        /// hostile there, and Going's abort gap at it must still send the run back if the cover lapses; <see cref="Held"/>
+        /// forgets it once no hostile is within its band. A quiet run becomes a run of its own (consolidation: counted as a run
         /// that waited, and a later wait in it is a new episode, said once).
         /// </summary>
         private static void Cleared(Run run, double now, string why)
@@ -298,7 +303,6 @@ namespace CrewWorkPriorities
             }
             run.Quiet = false;
             QuietEpisode(run.Patient, null);
-            ClearSpot(run);
             // 2.22.6 recheck 8 (rescue8-3): a refusal from before or during the wait ("等掩護") is no reason now.
             run.LastBlock = null;
             Fire(run, RescueRunEvent.Clear, now, why);
@@ -374,6 +378,7 @@ namespace CrewWorkPriorities
             stepping.Clear();
             giveUpWhy.Clear();
             quiet.Clear();
+            outUnderCover.Clear();
             runMachine?.Reset();
             RunCount = 0;
             Brought = 0;

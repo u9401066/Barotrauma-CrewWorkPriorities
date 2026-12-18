@@ -153,17 +153,19 @@ namespace CrewWorkPriorities
                 float gap = 0f;
                 bool spot = false;
                 bool held = !live && Held(run, state, out enemy, out gap, out spot, out _);
-                // Consolidation review walk-3: held at the limit of the state's seconds is the cover give-up; otherwise the
-                // limit counts only the seconds not held with nobody holding.
-                double working = BringingSeconds(run, held, now);
-                if (held ? InState(run, now) >= Hysteresis.RescueBringing : working >= Hysteresis.RescueBringing)
+                // Consolidation review walk-3, final review walk-2: two clocks. Held, the cover give-up at the limit of the held
+                // seconds (a hold that begins after a long working stint gets its own wait); not held, the "time" give-up at
+                // the limit of the seconds not held. I2 excuses the state's seconds past its horizon by the held ones
+                // (BringingExcused, walk-1).
+                double working = BringingSeconds(run, held, now, out double heldFor);
+                if (held ? heldFor >= Hysteresis.RescueBringing : working >= Hysteresis.RescueBringing)
                 {
                     // Recheck 8 (rounds8-1): a give-up for want of cover, so the follow-up is quiet and keeps the spot (GiveUp's quiet).
                     if (held)
                     {
                         run.Cause = HostileCause;
                         run.CauseEnemy = enemy;
-                        GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）", SayWhy("cover", enemy.DisplayName), now, cover: true);
+                        GiveUp(run, RescueRunEvent.Lost, $"帶回途中等掩護 {Hysteresis.RescueBringing:0} 秒（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）", SayWhy("cover", enemy.DisplayName), now, cover: true);
                     }
                     else { GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", SayWhy("time"), now); }
                     return;
@@ -255,18 +257,24 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal Appraise(Run run, Character bot)
         {
-            string why = Unfit(run, bot, out bool suited, out bool home);
+            // Final review fresh-2: the bot holding this run's live lease is not held to the grant-time rules (the tank, its
+            // wounds; the objective's own limits end it) and its risk is read as the risk watch reads a holder's (the cap ×
+            // Actuator.AbortMargin), so a working rescuer is not handed over to the next bot (a Life offer keeps no tenure).
+            bool holder = run.Lease != null && run.Lease.Live && run.Lease.Bot == bot;
+            string why = Unfit(run, bot, holder, out bool suited, out bool home);
             if (why == null)
             {
                 var patient = run.Patient;
                 int exit = 0;
                 float seconds = home ? ExitSeconds(run, bot, out exit) : HullChart.Seconds(bot.WorldPosition, patient.WorldPosition, suited: true);
+                if (holder && (float.IsInfinity(seconds) || float.IsNaN(seconds))) { seconds = 0f; }
                 if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { why = "走不到"; }
                 else
                 {
                     if (!suited) { seconds += SuitUpSeconds; }
                     var parts = HazardMap.AppraiseOutside(bot, exit, patient.WorldPosition, Weights.Default.WorkCarry, out string block);
                     float risk = Risk.Combine(parts);
+                    if (holder) { risk /= Actuator.AbortMargin; }
                     if (block != null) { why = block; }
                     else if (!Risk.WithinCap(WorkClass.Life, risk, run.Stake.Lives * run.Stake.Q, Weights.Default, out string over)) { why = over ?? "自身風險太高"; }
                     else
@@ -282,8 +290,12 @@ namespace CrewWorkPriorities
             return Appraisal.Blocked(why);
         }
 
-        /// <summary>Why this bot can't take the run now (null: it can); <paramref name="suited"/>: a suit with air worn.</summary>
-        private static string Unfit(Run run, Character bot, out bool suited, out bool home)
+        /// <summary>
+        /// Why this bot can't take the run now (null: it can); <paramref name="suited"/>: a suit with air worn. <paramref name="holder"/>:
+        /// the bot holds the run's live lease (fresh-2): not refused for being hurt, nor for a suit or tank the objective
+        /// still accepts (its own tank and air limits end it).
+        /// </summary>
+        private static string Unfit(Run run, Character bot, bool holder, out bool suited, out bool home)
         {
             suited = false;
             home = false;
@@ -293,14 +305,14 @@ namespace CrewWorkPriorities
             if (run.Machine && (Covering(run) || Pending(run))) { return CoverBlock; }
             if (bot == null || bot == patient || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (bot.IsIncapacitated || !WorldState.HasHands(bot, both: true)) { return "雙手不能用"; }
-            if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }
+            if (!holder && (Casualty.IsWounded(bot) || Triage.OffDuty(bot))) { return "自己受傷"; }
             if (Escort.HasActiveOrders(ai.ObjectiveManager)) { return "有護送命令"; }
             if (patient.SelectedBy != null && patient.SelectedBy != bot) { return $"{patient.SelectedBy.Name} 抓著人"; }
             home = HomeScope.IsAtHome(bot);
             bool outside = bot.Submarine == null && bot.CurrentHull == null;
             if (!home && !outside) { return "不在船上，也不在船外"; }
-            suited = HumanAIController.HasDivingSuit(bot, MinTank, true, true);
-            if (suited) { return null; }
+            suited = HumanAIController.HasDivingSuit(bot, MinTank, true, true) || (holder && HumanAIController.HasDivingSuit(bot, 0f, false, false));
+            if (suited || holder) { return null; }
             if (outside) { return "在船外，潛水衣的氧氣不夠"; }
             if (HumanAIController.HasDivingSuit(bot, 0f, false, false)) { return "穿著的潛水衣不夠用"; }
             return SuitObtainable(bot) ? null : "沒有潛水衣";

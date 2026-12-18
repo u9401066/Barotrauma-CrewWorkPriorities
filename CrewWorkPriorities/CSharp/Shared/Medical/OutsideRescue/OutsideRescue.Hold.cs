@@ -39,10 +39,19 @@ namespace CrewWorkPriorities
         /// waited for, the hostile it waited for and the let-go spot while a hostile is still there. Written only by
         /// <see cref="QuietEpisode"/>.
         /// </summary>
-        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten)> quiet =
-            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten)>();
+        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten, float Band)> quiet =
+            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten, float Band)>();
         /// <summary>The registry's patients whose episode ended with no run to end it (reused each second).</summary>
         private static readonly List<Character> quietGone = new List<Character>();
+        /// <summary>
+        /// Crew out under the water party's cover or as it (final review fresh-1): its guards out or at an exit, and rescuers
+        /// granted or out while it was out. One knocked down in the water gets a run of its own whose own cover would let the
+        /// next rescuer out into the same hostile; <see cref="Held"/> makes its place a cover-beaten spot. Forgotten once the
+        /// bot is back aboard and able (or gone), and with the machine off.
+        /// </summary>
+        private static readonly HashSet<Character> outUnderCover = new HashSet<Character>();
+        /// <summary><see cref="BackAboard"/> as a delegate built once.</summary>
+        private static readonly Predicate<Character> backAboard = BackAboard;
 
         /// <summary>Waiting's hold at the patient: hostilegap (a bleeding patient's shorter one), never under <see cref="HoldFloor"/>.</summary>
         private static float WaitFloor(bool bleeding) => Math.Max(WaitHold(bleeding), HoldFloor);
@@ -51,10 +60,11 @@ namespace CrewWorkPriorities
         /// THE hold of a run nobody is out on: a hostile within the state's distance of the patient, else of the let-go spot,
         /// and the water party's cover not out (<paramref name="guard"/>: its guard when it is out; then nothing holds).
         /// Waiting and Bringing (nobody holding; consolidation review fresh-2: the same berth as Waiting, hostilegap included):
-        /// <see cref="WaitFloor"/> at the patient, <see cref="HoldFloor"/> at the spot; Going and Retry: the abort gap at both
-        /// (Threat back to Waiting). A spot where a rescuer was knocked down under the cover holds even with the cover out
-        /// (<see cref="Run.CoverBeaten"/>, fresh-3). The spot is forgotten
-        /// in every state once no hostile is within <see cref="HoldFloor"/> of it; the run's Enemy, Gap and SpotOnly become the
+        /// <see cref="WaitFloor"/> at the patient, the spot's band at the spot (<see cref="Run.SpotBand"/>: <see cref="HoldFloor"/>,
+        /// a knocked-down rescuer's a patient's berth); Going and Retry: the abort gap at both (Threat back to Waiting). A spot
+        /// where a rescuer was knocked down under the cover holds even with the cover out (<see cref="Run.CoverBeaten"/>,
+        /// fresh-3), and so does the place of a run's own patient knocked down out there under it (final review fresh-1).
+        /// The spot is forgotten in every state once no hostile is within its band; the run's Enemy, Gap and SpotOnly become the
         /// hold's (the status, the plan, self-check (b)), and a stale <see cref="CoverBlock"/> refusal is dropped when nothing holds.
         /// </summary>
         private static bool Held(Run run, RescueRunState state, out Character enemy, out float gap, out bool spot, out Character guard)
@@ -68,8 +78,16 @@ namespace CrewWorkPriorities
                     break;
                 default:
                     atPatient = WaitFloor(BleedingOut(run.Patient));
-                    atSpot = HoldFloor;
+                    atSpot = run.SpotBand;
                     break;
+            }
+            // Final review fresh-1: a crewmate knocked down out there under the cover (a rescuer it let out, or its guard) is
+            // a run of its own; the place it went down is where the cover was beaten (held at a patient's berth, as a downed
+            // rescuer's spot, fresh-3) while a hostile is still there.
+            if (outUnderCover.Remove(run.Patient) && !run.CoverBeaten)
+            {
+                float berth = WaitFloor(BleedingOut(run.Patient));
+                if (NearestHostile(run.Patient.WorldPosition, berth, out _, out _)) { RecordSpot(run, run.Patient.WorldPosition, run.Patient.Submarine, true, berth); }
             }
             guard = null;
             spot = false;
@@ -109,6 +127,8 @@ namespace CrewWorkPriorities
                 if (!HomeScope.IsAtHome(bot) || (bot.CurrentHull is Hull h && Escort.IsExit(h)))
                 {
                     guard = bot;
+                    // Final review fresh-1: a guard knocked down out there is where the cover was beaten (Held).
+                    if (!parked) { outUnderCover.Add(bot); }
                     return true;
                 }
             }
@@ -120,7 +140,7 @@ namespace CrewWorkPriorities
         {
             if (c == null || c.Removed || c.IsDead || !c.Enabled || !HomeScope.HostileHere(c)) { return false; }
             if (Vector2.Distance(c.WorldPosition, run.Patient.WorldPosition) < hold) { return true; }
-            return Spot(run, out var at) && Vector2.Distance(c.WorldPosition, at) < HoldFloor;
+            return Spot(run, out var at) && Vector2.Distance(c.WorldPosition, at) < run.SpotBand;
         }
 
         /// <summary>The let-go spot in world coordinates now (false: none, or its sub is gone; recheck 5, r5a-2).</summary>
@@ -134,18 +154,20 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A hostile within the band of the let-go spot (recheck 5, r5a-2; recheck 6, rescue-3).</summary>
-        private static bool SpotHostile(Run run) => Spot(run, out var at) && NearestHostile(at, HoldFloor, out _, out _);
+        /// <summary>A hostile within the band of the let-go spot (recheck 5, r5a-2; recheck 6, rescue-3; <see cref="Run.SpotBand"/>).</summary>
+        private static bool SpotHostile(Run run) => Spot(run, out var at) && NearestHostile(at, run.SpotBand, out _, out _);
 
         /// <summary>
         /// The let-go spot is <paramref name="world"/>, kept relative to <paramref name="sub"/> (else the main sub) as it moves
-        /// (r5a-2); <paramref name="coverBeaten"/>: a rescuer was knocked down there with the cover out (fresh-3).
+        /// (r5a-2); <paramref name="coverBeaten"/>: a rescuer was knocked down there with the cover out (fresh-3);
+        /// <paramref name="band"/>: how far a hostile holds it (never under <see cref="HoldFloor"/>; final review fresh-3).
         /// </summary>
-        private static void RecordSpot(Run run, Vector2 world, Submarine sub, bool coverBeaten = false)
+        private static void RecordSpot(Run run, Vector2 world, Submarine sub, bool coverBeaten = false, float band = HoldFloor)
         {
             run.SpotSub = sub ?? Submarine.MainSub;
             run.ThreatAt = world - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
             run.CoverBeaten = coverBeaten;
+            run.SpotBand = Math.Max(band, HoldFloor);
         }
 
         /// <summary>Forgets the let-go spot (no hostile there any more, or the wait cleared; recheck 5, r5a-2).</summary>
@@ -155,6 +177,7 @@ namespace CrewWorkPriorities
             run.SpotSub = null;
             run.SpotOnly = false;
             run.CoverBeaten = false;
+            run.SpotBand = HoldFloor;
         }
 
         /// <summary>
@@ -172,7 +195,7 @@ namespace CrewWorkPriorities
                 return;
             }
             bool there = SpotHostile(from);
-            quiet[patient] = (from.Cause, from.CauseEnemy, there ? from.ThreatAt : null, there ? from.SpotSub : null, there && from.CoverBeaten);
+            quiet[patient] = (from.Cause, from.CauseEnemy, there ? from.ThreatAt : null, there ? from.SpotSub : null, there && from.CoverBeaten, there ? from.SpotBand : HoldFloor);
         }
 
         /// <summary>
@@ -199,11 +222,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Bringing clock (consolidation review walk-3): the seconds of this Bringing stint less those held with nobody
-        /// holding (that hold has its own give-up at the limit, on the state's seconds), so a rescuer sent once the hold lets go
-        /// gets the time the hold took and does not give up "拖太久了" seconds after setting out.
+        /// The Bringing clocks (consolidation review walk-3; final review walk-1/2): the seconds of this Bringing stint less
+        /// those held with nobody holding (the "time" limit), and the held seconds alone (<paramref name="heldFor"/>, the cover
+        /// give-up's limit), so a rescuer sent once the hold lets go gets the time the hold took and a later hold gets its own
+        /// wait, not a give-up in its first second.
         /// </summary>
-        private static double BringingSeconds(Run run, bool held, double now)
+        private static double BringingSeconds(Run run, bool held, double now, out double heldFor)
         {
             double inState = InState(run, now);
             double since = now - inState;
@@ -219,7 +243,29 @@ namespace CrewWorkPriorities
                 run.HeldSpent += now - run.HeldFrom;
                 run.HeldFrom = double.NaN;
             }
-            return inState - run.HeldSpent - (double.IsNaN(run.HeldFrom) ? 0.0 : now - run.HeldFrom);
+            heldFor = HeldFor(run, now);
+            return inState - heldFor;
+        }
+
+        /// <summary>The seconds of the current Bringing stint held with nobody holding, the hold now included.</summary>
+        private static double HeldFor(Run run, double now) => run.HeldSpent + (double.IsNaN(run.HeldFrom) ? 0.0 : now - run.HeldFrom);
+
+        /// <summary>
+        /// The machine's I2 excuse (final review walk-1): a Bringing run past the state's horizon only by its held seconds, its
+        /// two clocks (<see cref="BringingSeconds"/>) both under the limit, is not late: its own give-ups are still to come.
+        /// </summary>
+        private static bool BringingExcused(int key)
+        {
+            foreach (var run in runList)
+            {
+                if (run.Ended || !run.Machine || run.Patient.ID != key) { continue; }
+                double now = Timing.TotalTime;
+                double inState = InState(run, now);
+                if (StateOf(run) != RescueRunState.Bringing || double.IsNaN(run.BringSince) || Math.Abs(now - inState - run.BringSince) > 0.01) { return false; }
+                double held = HeldFor(run, now);
+                return inState - held < Hysteresis.RescueBringing && held < Hysteresis.RescueBringing;
+            }
+            return false;
         }
 
         /// <summary>
@@ -228,6 +274,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void PruneQuiet(bool machine)
         {
+            if (!machine) { outUnderCover.Clear(); }
+            else if (outUnderCover.Count > 0) { outUnderCover.RemoveWhere(backAboard); }
             if (quiet.Count == 0) { return; }
             foreach (var patient in quiet.Keys)
             {
@@ -235,6 +283,21 @@ namespace CrewWorkPriorities
             }
             foreach (var patient in quietGone) { QuietEpisode(patient, null); }
             quietGone.Clear();
+        }
+
+        /// <summary>No longer out under the cover (<see cref="outUnderCover"/>): gone, dead, or aboard, able and not at an exit.</summary>
+        private static bool BackAboard(Character c) =>
+            c == null || c.Removed || c.IsDead || (WorldState.IsAble(c) && HomeScope.IsAtHome(c) && !(c.CurrentHull is Hull h && Escort.IsExit(h)));
+
+        /// <summary>
+        /// The rescuer's cover (its objective's Covered: no 8 m abort while it is out); a rescuer let out by it is out under
+        /// the cover (fresh-1).
+        /// </summary>
+        private static bool CoveredBy(Character rescuer, Character patient)
+        {
+            if (!CoverOut(patient, out _)) { return false; }
+            if (rescuer != null) { outUnderCover.Add(rescuer); }
+            return true;
         }
     }
 }

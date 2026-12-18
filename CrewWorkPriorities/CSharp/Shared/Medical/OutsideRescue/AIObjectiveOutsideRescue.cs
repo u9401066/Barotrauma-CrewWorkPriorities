@@ -130,17 +130,22 @@ namespace CrewWorkPriorities
             {
                 // 2.22.6 recheck 3 (r3a-1): always the abort gap (SPEC §3.6 Threat: 800 px of the rescuer or the patient), never
                 // the patient's bleeding hold or hostilegap. Recheck 4 (r4a-1): a hostile near the rescuer also records the rescuer's
-                // place in ThreatAt, which the run's wait then holds on too (no grant, abort, grant loop).
-                if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap))
-                {
-                    Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
-                }
-                else if (OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
+                // place in ThreatAt, which the run's wait then holds on too (no grant, abort, grant loop). 2.22.6 final review
+                // walk-4: whichever check trips, a hostile near the rescuer records its place (a hostile near both would
+                // otherwise leave only the patient's hold, and the next rescuer would go the same way into it).
+                bool atPatient = OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap);
+                if (OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out var near, out float nearGap))
                 {
                     ThreatAt = character.WorldPosition;
                     ThreatSub = character.Submarine ?? Submarine.MainSub;
-                    Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
+                    if (!atPatient)
+                    {
+                        enemy = near;
+                        gap = nearGap;
+                    }
                 }
+                else if (!atPatient) { return; }
+                Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
             }
         }
 

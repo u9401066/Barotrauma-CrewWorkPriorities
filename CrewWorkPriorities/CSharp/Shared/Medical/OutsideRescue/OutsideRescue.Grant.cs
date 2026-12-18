@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             // Consolidation review walk-1/fresh-1: nor while the last rescuer lies knocked down with its end not run yet (the
             // run's next second takes it and records where it went down).
             if (run.Machine && (Pending(run) || Held(run, state, out _, out _, out _, out _))) { return null; }
+            // Final review fresh-1: let out by the cover (Held found it out), so out under it.
+            if (run.Machine && CoverOut(patient, out _)) { outUnderCover.Add(bot); }
             AIObjectiveOutsideRescue objective = null;
             string text = Lines.Get("outside.go", "我出去把[patient]帶回來！", ("patient", patient.DisplayName));
             Speech.Say(bot, Talk.Report, Topic.Rescue, text, $"cwpoutsiderescue{patient.ID}", $"outside:{patient.ID}", run.Stake, 60f);
@@ -48,7 +50,7 @@ namespace CrewWorkPriorities
                         Exit = run.Exit,
                         Avoid = run.Failed,
                         Blocked = Rerouted,
-                        Covered = () => CoverOut(patient, out _),
+                        Covered = () => CoveredBy(l.Bot, patient),
                     };
                     var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
                     jobs[patient] = job;
@@ -161,7 +163,10 @@ namespace CrewWorkPriorities
         /// or other work (a reflex or absence park is part of the moment), and when able only when vanilla removed the objective
         /// or the risk watch revoked it (a hand-over, preemption, order or stall is no hostile's doing, and its place by the
         /// time the lease ends is unrelated). Fresh-3: a rescuer knocked down with the cover out records the spot too (the cover
-        /// did not keep the hostile off; <see cref="Run.CoverBeaten"/>). True: held.
+        /// did not keep the hostile off; <see cref="Run.CoverBeaten"/>). Final review fresh-3: a knocked-down rescuer holds
+        /// the run with a hostile within a patient's berth of it or of the patient (a ranged attacker, or one that fell back
+        /// after its bite), and its spot holds at that berth. Walk-5: a run already back in Waiting (Step's Threat ran before
+        /// this end) records the spot too, without the Fire.
         /// </summary>
         private static bool LetGo(Run run, Character rescuer, BoardLease lease, bool own, double now)
         {
@@ -171,13 +176,17 @@ namespace CrewWorkPriorities
             if (lease != null && lease.State == LeaseState.Parked && lease.Cause is not (Leases.ParkCause.Reflex or Leases.ParkCause.Absent)) { return false; }
             if (!own && !down && lease != null && lease.EndCause is not (EndCause.Failed or EndCause.Revoked)) { return false; }
             var state = StateOf(run);
-            if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing) { return false; }
+            if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing && state != RescueRunState.Waiting) { return false; }
             bool cover = CoverOut(run.Patient, out _);
-            if ((cover && !down) || !NearestHostile(rescuer.WorldPosition, HoldFloor, out var enemy, out float gap)) { return false; }
-            RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine, cover);
+            if (cover && !down) { return false; }
+            float reach = down ? WaitFloor(BleedingOut(run.Patient)) : HoldFloor;
+            if (!NearestHostile(rescuer.WorldPosition, reach, out var enemy, out float gap) && !(down && NearestHostile(run.Patient.WorldPosition, reach, out enemy, out gap))) { return false; }
+            RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine, cover, reach);
+            // Fresh-1: knocked down under the cover, its own run (it is down out there) holds on its place too.
+            if (down && cover) { outUnderCover.Add(rescuer); }
             string what = down ? "倒下了" : "被叫走了";
             Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時{what}（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
-            if (state != RescueRunState.Bringing) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} {what}（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
+            if (state == RescueRunState.Going || state == RescueRunState.Retry) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} {what}（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
             return true;
         }
 

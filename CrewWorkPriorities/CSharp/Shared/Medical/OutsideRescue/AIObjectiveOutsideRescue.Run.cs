@@ -71,6 +71,11 @@ namespace CrewWorkPriorities
         private Hull pathExit;
         /// <summary>The first check has run (<see cref="lastHull"/> is set).</summary>
         private bool tracked;
+        /// <summary>
+        /// A failed exit the rescuer was standing in when it failed (2.22.6 final review fresh-4: the inner route from it was
+        /// shut): leaving it once for the water is the only way to another exit, not a reuse (null: none).
+        /// </summary>
+        private Hull standingIn;
 
         /// <summary>The rescuer is holding the patient now.</summary>
         internal bool Holding => character.SelectedCharacter == Patient;
@@ -85,10 +90,13 @@ namespace CrewWorkPriorities
         private void TrackWay()
         {
             var hull = character.CurrentHull;
+            // Gone on inward from it: a later passage through it is a reuse again.
+            if (hull != null && hull != standingIn) { standingIn = null; }
             if (tracked && hull != lastHull && (hull == null) != (lastHull == null))
             {
                 var passed = hull ?? lastHull;
-                if (Avoid != null && Avoid.Contains(passed)) { OutsideRescue.NoteReused(this, passed); }
+                if (hull == null && passed == standingIn) { standingIn = null; }
+                else if (Avoid != null && Avoid.Contains(passed)) { OutsideRescue.NoteReused(this, passed); }
             }
             tracked = true;
             lastHull = hull;
@@ -113,6 +121,7 @@ namespace CrewWorkPriorities
         private bool Reroute(string reason, bool wayOut = true, Hull failed = null)
         {
             if (wayOut) { failed ??= leave?.Exit ?? pathExit ?? Exit; }
+            if (failed != null && character.CurrentHull == failed) { standingIn = failed; }
             bool next = Blocked != null && Blocked(this, reason, failed);
             if (!next)
             {
