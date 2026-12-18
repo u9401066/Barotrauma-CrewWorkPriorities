@@ -179,6 +179,8 @@
   <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；留船值班、看守和召回照旧。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>哨站搬运换手不砍新的人</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>哨站搬运换手给别人时，旧的人只收好自己身上的，不再把新的人刚接的工作砍掉；换手不搁置 5 分钟，玩家刚放的东西不派，留船值班的人不接。关：照 2.22.6。</cwp.setting.homefixes.handover.desc>
+  <cwp.setting.homefixes.endtags>停靠中换轮也记原处</cwp.setting.homefixes.endtags>
+  <cwp.setting.homefixes.endtags.desc>还停靠在自家哨站时结束回合，也像离港时一样把放在另一边的东西记在物品上（要开 Empties 的原处记号）；船员身上的算船上。下一回合会记回来，哨站的东西在口袋里不会被当成船上的收走。关：照 2.22.6（只有离港时记）。</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>超过目标量多留几个</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>停靠时照价值做家里的事</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>停靠在家时，闲着的 bot 照价值做家里的事，不四处乱晃。</cwp.setting.homefixes.loop.desc>
@@ -285,6 +287,8 @@
   <cwp.setting.homefixes.playerfirst.desc>bot 不拿玩家拿着、开着、刚放或刚做好的东西。</cwp.setting.homefixes.playerfirst.desc>
   <cwp.setting.homefixes.fabseen>看得到玩家在加工台</cwp.setting.homefixes.fabseen>
   <cwp.setting.homefixes.fabseen.desc>在加工台或解构仪的玩家被看成在那里，不会因为线路算成在炮塔。</cwp.setting.homefixes.fabseen.desc>
+  <cwp.setting.homefixes.widthfold>聊天指令全角转半角</cwp.setting.homefixes.widthfold>
+  <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全角字母、数字和标点（！拿 钢 ５、Brady；拿 钢）转成半角：专用服务器不做一般的转换。关：照 2.22.6（专用服务器读不懂）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>送东西给玩家的优先级</cwp.setting.homefixes.deliverpriority>
   <cwp.setting.homefixes.playerhold>玩家动过的东西多久不碰（秒）</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>配方要停留多久才算缺料（秒）</cwp.setting.homefixes.fabdwell>

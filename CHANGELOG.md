@@ -80,6 +80,7 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - `<IncidentFixes salvagewrecks="false">` (with `salvagehands`, `salvagetime`, `salvageminprice` of 2.22.2).
 - `<HomeFixes craft>` keeps its default and now also governs the ledger's crafts at sea (D-7.4).
 - `<CareFixes outsideretry="true">` (was false in 2.22.6; false = the 2.22.5 wait, give-up and retry).
+- `<HomeFixes widthfold="true" endtags="true">` (from the 12-18 rounds; both apply at once).
 - `cwp_board legacy` turns all of them off (and `persist` too: a legacy round never changes the rates).
 
 ### What to watch in F3
@@ -233,6 +234,24 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
   in 2.22.6 (r5b-1).
 - **Consumption history:** turning `<StockFixes persist>` on mid-round takes effect the next round, so the round end can no
   longer replace the campaign's history with that one round (r5b-2).
+
+### From the 12-18 rounds
+- **Full-width chat commands on the dedicated server (`<HomeFixes widthfold>`, new, default true):** the chat grammar
+  turns full-width letters, digits and punctuation (U+FF01-U+FF5E) and the ideographic space into ASCII itself. The
+  dedicated server runs with invariant globalization, where the NFKC normalisation it relied on changes nothing, so
+  「！bring steel x3」, 「Brady；拿 鋼」 and 「５」 were not read (the self-check "P2 聊天指令文法" failed in every 12-18 round).
+  The self-check now also tries 「！拿 鋼 ５」 and 「Brady；拿 鋼」 and names each failing case with what it read.
+  false = 2.22.6 (NFKC only) (S7-13).
+- **Origins kept across a docked round change (`<HomeFixes endtags>`, new, default true):** a round that ends while still
+  docked at our station writes the saved origin tags (`cwporigin_*`, with `<Empties origintags>`) as the undock does;
+  what a crew member carries counts as aboard. In 12-18 a station Gel Pack in a bot's pocket lost its record when the
+  round changed in port and was then stowed in a sub cabinet. F3: `[CWP 回收] 回合結束時還停靠在 …`; live check
+  "endtags 停靠中結束回合：放錯邊的東西都帶著原處記號". false = 2.22.6 (tags only at the undock) (analysis-b cold-3).
+- **Executor words (with `<BoardFixes jobswave2>`):** harbor carries, the station restock and the stock targets' draw
+  from the station show as `母港搬運(…)` and the operating table's prep as `手術台整備(…)` in F3, not `整理彈藥(…)`. They
+  stay ammo-stock trips for damage control's deferral (S7-11).
+- **Not done here:** the power-2 note (a stopped power source handed to refuelling or the reactor's keeper) stays in
+  2.22.8; it is a new dispatch, not a small fix.
 
 ## [2.22.6.1] - 2026-12-18
 

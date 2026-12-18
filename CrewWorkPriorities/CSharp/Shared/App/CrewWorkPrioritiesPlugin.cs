@@ -78,6 +78,10 @@ namespace CrewWorkPriorities
             // 2.21.1: the round's closing report ([CWP 回合], [CWP RESULT]).
             LuaCsSetup.Instance.Hook.Add("roundEnd", "cwp.roundEnd", (object[] args) =>
             {
+                // 2.22.7 cold-3 (<HomeFixes endtags>): a round ending docked writes the origin tags before the save and before
+                // the end's live check reads them.
+                try { HomeScope.RoundEnding(); }
+                catch (System.Exception e) { ModLog.Error("回合結束記原處", e); }
                 Outcomes.RoundEnded();
                 // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
                 Executor.Trips.RoundEnded();

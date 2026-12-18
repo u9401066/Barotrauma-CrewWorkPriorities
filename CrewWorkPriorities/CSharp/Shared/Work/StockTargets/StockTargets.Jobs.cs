@@ -214,7 +214,8 @@ namespace CrewWorkPriorities
             }
             var manager = ai.ObjectiveManager;
             var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
-            Executor.Trips.Add(manager, move, new TripInfo(job.Draw ? GearKind.Stock : GearKind.Stow, $"{(job.Draw ? "從哨站補" : "補庫存")}→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+            // 2.22.7 S7-11: a draw from the station is shown as 母港搬運(…), not 整理彈藥(…); still Stock (damage control defers it).
+            Executor.Trips.Add(manager, move, new TripInfo(job.Draw ? GearKind.Stock : GearKind.Stow, $"{(job.Draw ? "從哨站補" : "補庫存")}→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace) { Word = job.Draw ? TripInfo.HarborWord : null });
             if (!manager.Objectives.Contains(move)) { return null; }
             Note($"{bot.Name} {(job.Draw ? "從哨站拿" : "收好")} {item.Name} → {container.Item.Name} @ {Storage.HullName(container.Item.CurrentHull)}（{job.Target.Label} 不夠）");
             return move;

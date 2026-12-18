@@ -34,6 +34,18 @@ namespace CrewWorkPriorities
         /// duties at 57 (review of 2.20.5).
         /// </summary>
         public bool Errand;
+        /// <summary>
+        /// 2.22.7 (FIXPLAN-1218 S7-11, W2): the trip's own word in place of its kind's (<see cref="HarborWord"/>,
+        /// <see cref="TablePrepWord"/>). A home-port, upkeep or table-prep move keeps <see cref="GearKind.Stock"/> (damage control
+        /// still defers it, PriorityRules) but is no longer shown as "整理彈藥". Read only while the executor's trip guard is on
+        /// (&lt;BoardFixes jobswave2&gt;, not a legacy round: <see cref="Executor.Trips.Guarded"/>); null: the kind's word.
+        /// </summary>
+        public string Word;
+
+        /// <summary>2.22.7 S7-11: the word of a move between the sub and our station (harbor carries, upkeep, the stock targets' draw).</summary>
+        public const string HarborWord = "母港搬運";
+        /// <summary>2.22.7 S7-11: the word of the operating table's prep.</summary>
+        public const string TablePrepWord = "手術台整備";
 
         /// <summary>Builds the record of a trip.</summary>
         public TripInfo(GearKind kind, string label, float priority, Cond when)
@@ -47,7 +59,7 @@ namespace CrewWorkPriorities
         /// <summary>The trip in the crew's words ("補給(繃帶)").</summary>
         public string Describe()
         {
-            string kind = Kind switch
+            string kind = Word != null && Executor.Trips.Guarded ? Word : Kind switch
             {
                 GearKind.Carry => "補給",
                 GearKind.Wear => "穿戴",
@@ -119,7 +131,7 @@ namespace CrewWorkPriorities
             {
                 if (!table.TryGetValue(objective, out var info) || info.Priority == priority) { return; }
                 table.Remove(objective);
-                table.Add(objective, new TripInfo(info.Kind, info.Label, priority, info.When) { Medical = info.Medical, Errand = info.Errand });
+                table.Add(objective, new TripInfo(info.Kind, info.Label, priority, info.When) { Medical = info.Medical, Errand = info.Errand, Word = info.Word });
             }
 
             /// <summary>What a bot is doing, in words (logs and reports).</summary>

@@ -57,6 +57,7 @@ Domain 有改時的狀態機檢查器），整個版本再跑一次範圍檢查�
 - `<IncidentFixes salvagewrecks="false">`（搭配 2.22.2 的 `salvagehands`、`salvagetime`、`salvageminprice`）。
 - `<HomeFixes craft>` 預設不變，現在也管庫存帳在海上的製作（D-7.4）。
 - `<CareFixes outsideretry="true">`（2.22.6 是 false；false＝2.22.5 的等待、放棄與重試）。
+- `<HomeFixes widthfold="true" endtags="true">`（12-18 遊戲紀錄；都馬上生效）。
 - `cwp_board legacy` 全部關掉（`persist` 也關：舊版回合不改用量）。
 
 ### F3 要看的
@@ -159,6 +160,19 @@ Domain 有改時的狀態機檢查器），整個版本再跑一次範圍檢查�
   剛搬完的待售不會被扣兩次，待售櫃這個辦法不會因此空掉一輪（r5a-4）。
 - **`cwp_board legacy`**：這一回合不再因為同類的 CWP 行程還在跑就拒絕新的行程，照 2.22.6 加上去（r5b-1）。
 - **消耗紀錄**：回合中途才打開 `<StockFixes persist>` 時下一回合才生效，回合結束不會再用這一回合的資料蓋掉整個戰役的紀錄（r5b-2）。
+
+### 12-18 遊戲紀錄
+- **專用伺服器讀得懂全形聊天指令（`<HomeFixes widthfold>`，新開關，預設 true）**：聊天指令自己把全形字母、數字、標點（U+FF01–U+FF5E）
+  和全形空白轉成半形。專用伺服器用 invariant 文化執行，原本靠的 NFKC 正規化在那裡什麼都不做，所以「！bring steel x3」「Brady；拿 鋼」「５」
+  都讀不懂（12-18 每一輪自檢「P2 聊天指令文法」都失敗）。自檢多測「！拿 鋼 ５」「Brady；拿 鋼」，失敗時逐例寫出讀成什麼。
+  false＝2.22.6（只靠 NFKC）（S7-13）。
+- **停靠中換輪也記原處（`<HomeFixes endtags>`，新開關，預設 true）**：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西
+  記在物品上（`cwporigin_*`，要 `<Empties origintags>`）；船員身上帶著的算船上。12-18 哨站的 Gel Pack 在 bot 口袋裡，停靠中換輪後
+  失去來源紀錄，被收進船上的櫃子。F3：`[CWP 回收] 回合結束時還停靠在 …`；自檢「endtags 停靠中結束回合：放錯邊的東西都帶著原處記號」。
+  false＝2.22.6（只在離港時記）（analysis-b cold-3）。
+- **執行器的字樣（跟著 `<BoardFixes jobswave2>`）**：哨站搬運、補貨到哨站、從哨站補在 F3 寫成 `母港搬運(…)`，手術台整備寫成
+  `手術台整備(…)`，不再叫 `整理彈藥(…)`；損管時照樣延後（S7-11）。
+- **這裡沒做**：power-2（電源停了交給換燃料或反應爐的負責人）留在 2.22.8，它是新的派工，不是小修正。
 
 ## [2.22.6.1] - 2026-12-18
 

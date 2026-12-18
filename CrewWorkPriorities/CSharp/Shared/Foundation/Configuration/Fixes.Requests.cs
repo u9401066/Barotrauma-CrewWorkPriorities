@@ -14,6 +14,13 @@ namespace CrewWorkPriorities
         public static readonly Switch PlayerFirst = Add("HomeFixes", "playerfirst", true, "不拿玩家剛放、剛做好的東西");
         /// <summary>fabseen (P2): a player at a fabricator or deconstructor is seen there, not "at a turret" through its wiring to a searchlight.</summary>
         public static readonly Switch FabSeen = Add("HomeFixes", "fabseen", true, "看得到玩家在加工台");
+        /// <summary>
+        /// widthfold (2.22.7, FIXPLAN-1218 S7-13): the chat grammar turns full-width letters, digits and punctuation
+        /// (U+FF01-U+FF5E) and the ideographic space into ASCII itself (ChatGrammar.FoldWidth): the dedicated server runs with
+        /// invariant globalization, where NFKC changes nothing. Off: 2.22.6 (NFKC only; on the dedicated server 「！拿」,
+        /// 「Brady；拿」 and 「５」 are not read).
+        /// </summary>
+        public static readonly Switch WidthFold = Add("HomeFixes", "widthfold", true, "聊天指令全形轉半形");
         /// <summary>deliverpriority (P2): the priority of a delivery to a player (above home jobs, under first aid and the fight loop).</summary>
         public static readonly Number DeliverPriority = AddNumber("HomeFixes", "deliverpriority", 45f, 5f, 55f);
         /// <summary>playerhold (P2): seconds a thing a player moved or made is left alone.</summary>

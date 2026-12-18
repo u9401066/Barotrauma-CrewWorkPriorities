@@ -155,7 +155,8 @@ namespace CrewWorkPriorities
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveHarborCarry(bot, manager, items, box, carry.Reown ? HomePlace.Station : (HomePlace?)null);
             carry.Objective = objective;
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, carry.Label, Fixes.HomeJobPriority.Value, Cond.None));
+            // 2.22.7 S7-11: shown as 母港搬運(…), not 整理彈藥(…); still Stock (damage control defers it).
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, carry.Label, Fixes.HomeJobPriority.Value, Cond.None) { Word = TripInfo.HarborWord });
             Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} {Names(items)} → {to.Name} @ {Storage.HullName(to.CurrentHull)}", Color.LightBlue);
             return objective;
         }

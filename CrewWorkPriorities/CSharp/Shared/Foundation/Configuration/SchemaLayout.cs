@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
             // behaviour; salvagewrecks sits beside salvage (IncidentFixes' Combat tab). jobswave2 stays Restore (Advanced).
             // triphours goes with ledger and keeptrips with persist (no "applies with" link in the layout: each is read at use).
             "stockfixes.ledger", "stockfixes.advisebuy", "stockfixes.storage", "incidentfixes.salvagewrecks",
+            // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): homefixes.widthfold and homefixes.endtags stay Restore (Advanced; false is
+            // the 2.22.6 path) and apply at once (widthfold is read per chat line, endtags at the round's end).
         };
 
         /// <summary>

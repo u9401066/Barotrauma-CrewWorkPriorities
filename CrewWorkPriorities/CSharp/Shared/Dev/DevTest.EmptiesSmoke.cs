@@ -126,6 +126,17 @@ namespace CrewWorkPriorities
                 }
                 Check("哨站氧氣瓶：離港後每件放錯邊的東西都帶著原處記號", untagged.Count == 0, Few(untagged));
             }
+            // 2.22.7 cold-3 (<HomeFixes endtags>): the round ended docked (the end's live check runs after HomeScope.RoundEnding):
+            // every recorded thing that will start the next round on the other side (carried: aboard) carries its tag.
+            if (HomeScope.EndTagged && HomeScope.Settings.OriginTags)
+            {
+                var endUntagged = new List<string>();
+                foreach (var pair in HomeScope.RecordList())
+                {
+                    if (!pair.Key.Removed && HomeScope.Lent(pair.Value, HomeScope.EndPlace(pair.Key)) && !pair.Key.HasTag(HomeScope.OriginTag(pair.Value))) { endUntagged.Add($"{EmptyLabel(pair.Key)}（{HomeScope.PlaceName(pair.Value)}的）"); }
+                }
+                Check("endtags 停靠中結束回合：放錯邊的東西都帶著原處記號（身上的算船上）", endUntagged.Count == 0, Few(endUntagged));
+            }
             var unrecorded = new List<string>();
             int tagged = 0;
             foreach (var item in Item.ItemList)

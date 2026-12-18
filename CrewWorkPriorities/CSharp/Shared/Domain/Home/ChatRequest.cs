@@ -92,13 +92,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Parses one chat line. False (and <paramref name="request"/> None) for anything that is not a command, so ordinary
-        /// chat is never touched. Full-width letters, digits and punctuation count as their ASCII forms (NFKC).
+        /// chat is never touched. Full-width letters, digits and punctuation count as their ASCII forms (NFKC; with
+        /// <paramref name="foldWidth"/>, &lt;HomeFixes widthfold&gt;, folded here first: <see cref="FoldWidth"/>).
         /// </summary>
-        public static bool TryParse(string text, out ChatRequest request)
+        public static bool TryParse(string text, out ChatRequest request, bool foldWidth)
         {
             request = default;
             if (string.IsNullOrWhiteSpace(text)) { return false; }
-            string line = text.Normalize(NormalizationForm.FormKC).Trim();
+            string line = (foldWidth ? FoldWidth(text) : text).Normalize(NormalizationForm.FormKC).Trim();
             // Vanilla's radio prefix ("r; …", "radio; …") is a channel, not a name.
             int semi = line.IndexOf(';');
             if (semi > 0 && IsRadioPrefix(line.Substring(0, semi).Trim())) { line = line.Substring(semi + 1).Trim(); semi = line.IndexOf(';'); }
@@ -112,6 +113,34 @@ namespace CrewWorkPriorities
             }
             return Body(line, "", bangRequired: true, out request);
         }
+
+        /// <summary>
+        /// 2.22.7 (FIXPLAN-1218 S7-13): the full-width ASCII forms U+FF01-U+FF5E become their ASCII characters (minus 0xFEE0)
+        /// and the ideographic space U+3000 a space. Done by hand because the dedicated server runs with
+        /// System.Globalization.Invariant=true (DedicatedServer.runtimeconfig.json), where string.Normalize(FormKC) leaves them
+        /// as they are: 12-18, 「！bring steel x3」 was not read there. Anything else is unchanged; no new string when nothing folds.
+        /// </summary>
+        public static string FoldWidth(string text)
+        {
+            if (string.IsNullOrEmpty(text)) { return text ?? ""; }
+            int first = -1;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (IsWide(text[i])) { first = i; break; }
+            }
+            if (first < 0) { return text; }
+            var sb = new StringBuilder(text.Length);
+            sb.Append(text, 0, first);
+            for (int i = first; i < text.Length; i++)
+            {
+                char c = text[i];
+                sb.Append(c == '\u3000' ? ' ' : c >= '\uFF01' && c <= '\uFF5E' ? (char)(c - 0xFEE0) : c);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>A full-width ASCII form or the ideographic space (what <see cref="FoldWidth"/> changes).</summary>
+        private static bool IsWide(char c) => c == '\u3000' || (c >= '\uFF01' && c <= '\uFF5E');
 
         /// <summary>"Name;" form: the vanilla radio channel words.</summary>
         private static bool IsRadioPrefix(string head) =>

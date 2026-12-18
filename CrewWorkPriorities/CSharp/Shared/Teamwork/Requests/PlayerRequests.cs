@@ -54,11 +54,12 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Fixes.Requests.On || !Config.Enabled || !Config.IsAuthority || sender == null || string.IsNullOrEmpty(text)) { return null; }
-                if (!ChatGrammar.TryParse(text, out var req)) { return null; }
+                // 2.22.7 S7-13 (<HomeFixes widthfold>): the grammar folds full-width itself (NFKC does nothing on the dedicated server).
+                if (!ChatGrammar.TryParse(text, out var req, Fixes.WidthFold.On)) { return null; }
                 bool vanillaNamed = VanillaNamed(text, req.Addressee);
                 var named = BotNamed(req.Addressee);
                 if (vanillaNamed && named == null) { return null; }
-                // Without "!" only "OurBot；…" is a command: 「好；要先補氧氣」 (NFKC reads "；" as ";") is ordinary chat.
+                // Without "!" only "OurBot；…" is a command: 「好；要先補氧氣」 (the width fold or NFKC reads "；" as ";") is ordinary chat.
                 if (!req.Bang && named == null) { return null; }
                 Handle(req, sender.Character, sender, named);
                 return vanillaNamed ? Compat.LuaTrue : null;
@@ -78,7 +79,7 @@ namespace CrewWorkPriorities
             string line = (args ?? "").Trim();
             if (line.Length == 0) { return "[CWP 玩家要求] " + HelpText(); }
             string command = line[0] == '!' || line[0] == '！' ? line : "!拿 " + line;
-            if (!ChatGrammar.TryParse(command, out var req)) { return $"[CWP 玩家要求] 看不懂：{line}"; }
+            if (!ChatGrammar.TryParse(command, out var req, Fixes.WidthFold.On)) { return $"[CWP 玩家要求] 看不懂：{line}"; }
             try { Handle(req, host, null, BotNamed(req.Addressee)); }
             catch (Exception e)
             {

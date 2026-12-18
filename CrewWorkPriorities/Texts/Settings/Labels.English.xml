@@ -179,6 +179,8 @@
   <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
+  <cwp.setting.homefixes.endtags>Docked round change keeps origins</cwp.setting.homefixes.endtags>
+  <cwp.setting.homefixes.endtags.desc>A round that ends while still docked at your outpost writes the origin marks on lent items, as undocking does (needs Empties origin tags); what the crew carries counts as aboard. The next round gets them back, so an outpost item in a pocket is not stored as the sub's. Off: 2.22.6 (marks only at undocking).</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
@@ -285,6 +287,8 @@
   <cwp.setting.homefixes.playerfirst.desc>No bot takes what a player holds, has open, or recently moved or made.</cwp.setting.homefixes.playerfirst.desc>
   <cwp.setting.homefixes.fabseen>See players at fabricators</cwp.setting.homefixes.fabseen>
   <cwp.setting.homefixes.fabseen.desc>A player at a fabricator or deconstructor is seen there, not at a turret through its wiring.</cwp.setting.homefixes.fabseen.desc>
+  <cwp.setting.homefixes.widthfold>Read full-width chat commands</cwp.setting.homefixes.widthfold>
+  <cwp.setting.homefixes.widthfold.desc>The chat commands turn full-width letters, digits and punctuation (！拿 鋼 ５, Brady；拿 鋼) into plain ones themselves: the dedicated server skips the usual conversion. Off: 2.22.6 (the dedicated server does not read them).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Delivery priority</cwp.setting.homefixes.deliverpriority>
   <cwp.setting.homefixes.playerhold>Leave players' things (s)</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>Recipe dwell (s)</cwp.setting.homefixes.fabdwell>
