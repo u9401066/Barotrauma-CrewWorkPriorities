@@ -71,7 +71,9 @@ namespace CrewWorkPriorities
                 // 2.22.5 (C0, SPEC-2.22.5 §4.4): 收尾 (recovery; an enemy vessel's checklist logs under Combat by its explicit area).
                 "收尾");
             Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
-                "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥");
+                "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥",
+                // 2.22.6 (K4 merge, NOTES-K4 §3; K2): 醫藥 (crisis crafting, the medical self-checks), 醫療補丁 (the merged patches).
+                "醫藥", "醫療補丁");
             Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出");
             Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",

@@ -9,7 +9,13 @@ namespace CrewWorkPriorities
     internal static partial class Outcomes
     {
         /// <summary>"醫療：病人 N、計畫 M、死信 d（最常見原因：…）｜做藥（危機中）k｜延後治療 x（完成 y）｜選藥快取命中 h%" ("" none this round).</summary>
-        internal static string CareReport() => MemoPart();
+        internal static string CareReport() => Join(CraftPart(), MemoPart());
+
+        /// <summary>K4's part (NOTES-K4 §1): "做藥（危機中）k", the crisis craft grants this round ("" none).</summary>
+        private static string CraftPart() => MedicalCrafting.CrisisCrafts > 0 ? $"做藥（危機中）{MedicalCrafting.CrisisCrafts}" : "";
+
+        /// <summary>The non-empty parts joined by "｜".</summary>
+        private static string Join(string a, string b) => a.Length == 0 ? b : b.Length == 0 ? a : a + "｜" + b;
 
         /// <summary>K2's part (NOTES-K2 §3.5): "選藥快取命中 h%（抽查 s、不符 m）｜急救判定快取命中 g%" ("" nothing asked this round).</summary>
         private static string MemoPart()
@@ -18,7 +24,7 @@ namespace CrewWorkPriorities
                 ? $"選藥快取命中 {MemoSuitable.HitPercent}%（抽查 {MemoSuitable.Samples}、不符 {MemoSuitable.Mismatches}）" : "";
             if (RescueGate.CacheAsks == 0) { return memo; }
             string gate = $"急救判定快取命中 {100.0 * RescueGate.CacheHits / RescueGate.CacheAsks:0}%";
-            return memo.Length == 0 ? gate : memo + "｜" + gate;
+            return Join(memo, gate);
         }
 
         /// <summary>"出艙救援：N 次，帶回 a、換路 r、等掩護 w、放棄 g（最常見原因：…）；沉默放棄 0" ("" none this round). C0: "".</summary>
@@ -29,6 +35,7 @@ namespace CrewWorkPriorities
         /// care_deferred=… care_memo_hit=… out_retry=… out_giveup=… out_silent=… evac_kept=… evac_dropped_intime=…").
         /// </summary>
         internal static string CareResultFields() =>
-            string.Format(CultureInfo.InvariantCulture, " care_memo_hit={0}", MemoSuitable.HitPercent);
+            string.Format(CultureInfo.InvariantCulture, " care_craft_crisis={0} care_memo_hit={1} evac_kept={2} evac_dropped_intime={3}",
+                MedicalCrafting.CrisisCrafts, MemoSuitable.HitPercent, SuitRun.CarriesKept, SuitRun.DroppedInTime);
     }
 }
