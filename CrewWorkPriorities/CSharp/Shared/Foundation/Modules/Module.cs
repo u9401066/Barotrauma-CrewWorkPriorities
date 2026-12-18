@@ -28,6 +28,11 @@ namespace CrewWorkPriorities
         /// switch can be turned back on; and the content fixes' (2.22.3 review, settings-6), which repair other mods' definitions.
         /// </summary>
         public bool KeepWhenDisabled;
+        /// <summary>
+        /// 2.22.6 C0 (SPEC-2.22.6 §3.9 rule 2): the last <see cref="Modules.PatchAll"/> pass that took this module ran its
+        /// Patches without a throw (a missing target is counted in <see cref="Failed"/>, not here). Read through <see cref="Modules.Patched"/>.
+        /// </summary>
+        public bool Installed;
 
         public Module(string name) { Name = name; }
     }

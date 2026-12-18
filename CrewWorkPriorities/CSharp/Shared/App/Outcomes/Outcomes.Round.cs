@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
                 InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "",
                 FrameResultFields() + MachineResultFields() + IncidentResultFields() + OldPathMeter.ResultFields()
-                + WaterResultFields() + RecoveryResultFields() + SurveyResultFields());
+                + WaterResultFields() + RecoveryResultFields() + SurveyResultFields() + CareResultFields());
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

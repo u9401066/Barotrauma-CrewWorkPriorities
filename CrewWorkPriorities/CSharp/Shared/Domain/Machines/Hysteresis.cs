@@ -120,5 +120,19 @@ namespace CrewWorkPriorities
         public const float WardenHoldHorizon = 900f;
         /// <summary>2.22.5 (C0; K3: the reactor fuel decides within its 1 s tick): Swapped's I2 horizon. Near has none: it is the warden mirror's Ground state (D10).</summary>
         public const float WardenSwappedHorizon = 60f;
+
+        /// <summary>
+        /// 2.22.6 (C0, SPEC-2.22.6 §3.4, APPROX A46): the casualty incident's times: 5 s without anyone on a life is worth a
+        /// line; Unstaffed and Assigned watched 60 s; Working 900 s (long Neurotrauma care, surgery); then 30 / 30 / 5 s.
+        /// </summary>
+        public static readonly HazardTimes Casualty = new HazardTimes(5f, 60f, 60f, 900f, 30f, 30f, 5f);
+        /// <summary>2.22.6 (C0, §3.6): the outside rescue run's Going (出艙) I2 horizon (Watched, seconds).</summary>
+        public const float RescueGoing = 180f;
+        /// <summary>2.22.6 (C0, §3.6): the run's Retry (換路) timeout, then Going again by the other way.</summary>
+        public const float RescueRetry = 20f;
+        /// <summary>2.22.6 (C0, §3.6): the run's Bringing (帶回) I2 horizon (Watched, seconds).</summary>
+        public const float RescueBringing = 240f;
+        /// <summary>2.22.6 (C0, §3.6, D-6.10): retries (another exit, or an approach from outside) before the run gives up (NoWay).</summary>
+        public const int RescueRetries = 2;
     }
 }

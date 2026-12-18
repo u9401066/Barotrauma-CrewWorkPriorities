@@ -6,6 +6,10 @@
 // (Wiring: += EnemyVessel.Feed, Breach.Feed, Fire.Feed). Owner after fan-out: K3 (ObserveHazard's body, Enabled/MachineOf per
 // kind, Tick no longer returning early on the enemy-vessel switch alone, chained events, Calm over every kind).
 // 2.22.4 K3: done; the hazard half (ObserveHazard, Deferred, the counts, the invariants) is IncidentBook.Hazard.cs.
+// 2.22.6 C0 (SPEC-2.22.6 §3.4, §4.2): IncidentKind.Casualty on the hazard half (ObserveHazard, its own tracked machine excused
+// while the plan's Deferred reason is set, SpeechKey "casualty:<id>", Enabled = <CareFixes careplan>). VoicesFor stays false for
+// it (HazardOf names only a fire team or a seal duty: the medical lines speak), Calm() and the ship mode do not read it (F32),
+// and RecoveryBook observes only the enemy vessel, breaches and fires (its Kinds), so it never opens a casualty checklist.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -74,6 +78,8 @@ namespace CrewWorkPriorities
         private static Tracked<IncidentState, IncidentEvent> breach;
         /// <summary>2.22.4: the fire incidents' tracked machine (built at first use, with its invariant).</summary>
         private static Tracked<IncidentState, IncidentEvent> fire;
+        /// <summary>2.22.6 (C0): the casualty incidents' tracked machine (built at first use; excused while the plan gives a reason).</summary>
+        private static Tracked<IncidentState, IncidentEvent> casualty;
         /// <summary>The live incidents by (kind, key).</summary>
         private static readonly Dictionary<(IncidentKind, int), Run> runs = new Dictionary<(IncidentKind, int), Run>();
         /// <summary>Scratch for the runs that retire this tick.</summary>
@@ -121,6 +127,7 @@ namespace CrewWorkPriorities
         {
             IncidentKind.Breach => "breach:" + key,
             IncidentKind.Fire => "fire:" + key,
+            IncidentKind.Casualty => "casualty:" + key,
             _ => "vessel:" + key,
         };
 
@@ -132,7 +139,7 @@ namespace CrewWorkPriorities
         public static void Tick()
         {
             tick++;
-            if (!Enabled(IncidentKind.EnemyVessel) && !Enabled(IncidentKind.Breach) && !Enabled(IncidentKind.Fire))
+            if (!Enabled(IncidentKind.EnemyVessel) && !Enabled(IncidentKind.Breach) && !Enabled(IncidentKind.Fire) && !Enabled(IncidentKind.Casualty))
             {
                 if (runs.Count > 0) { Reset(); }
                 return;
@@ -212,12 +219,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The kind is decisive (its switch: &lt;IncidentFixes enemyvessel&gt;, 2.22.4 &lt;IncidentFixes breach&gt;, &lt;IncidentFixes fire&gt;).</summary>
+        /// <summary>The kind is decisive (its switch: &lt;IncidentFixes enemyvessel&gt;, 2.22.4 &lt;IncidentFixes breach&gt;, &lt;IncidentFixes fire&gt;, 2.22.6 &lt;CareFixes careplan&gt;).</summary>
         internal static bool Enabled(IncidentKind kind) => kind switch
         {
             IncidentKind.EnemyVessel => Fixes.IncidentEnemyVessel.On,
             IncidentKind.Breach => Fixes.IncidentBreach.On,
             IncidentKind.Fire => Fixes.IncidentFire.On,
+            // 2.22.6 (C0, SPEC-2.22.6 §3.4): the casualty incident runs with the care plan (its feed is K1's Casualty.Feed).
+            IncidentKind.Casualty => Fixes.CareCarePlan.On,
             _ => false,
         };
 
@@ -229,6 +238,7 @@ namespace CrewWorkPriorities
         {
             IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = BreachCheck, Excused = BreachExcused },
             IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = FireCheck, Excused = FireExcused },
+            IncidentKind.Casualty => casualty ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Casualty(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Excused = CasualtyExcused },
             _ => enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true },
         };
 
@@ -253,6 +263,7 @@ namespace CrewWorkPriorities
             enemy?.Reset();
             breach?.Reset();
             fire?.Reset();
+            casualty?.Reset();
             runs.Clear();
             ResetHazards();
         }

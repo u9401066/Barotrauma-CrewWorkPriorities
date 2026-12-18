@@ -13,12 +13,14 @@ namespace CrewWorkPriorities
     {
         /// <summary>Events chained in one second for one hazard run at most (§3.4: a fire found and put out within it).</summary>
         private const int MaxChain = 3;
+        /// <summary>The kinds counted (2.22.6 C0: the casualty incident is kind 3, so four).</summary>
+        private const int KindCount = 4;
         /// <summary>Runs begun this round, by kind.</summary>
-        private static readonly int[] begun = new int[3];
+        private static readonly int[] begun = new int[KindCount];
         /// <summary>Runs contained this round (once per run), by kind.</summary>
-        private static readonly int[] contained = new int[3];
+        private static readonly int[] contained = new int[KindCount];
         /// <summary>Runs ever unstaffed this round (once per run), by kind.</summary>
-        private static readonly int[] unstaffed = new int[3];
+        private static readonly int[] unstaffed = new int[KindCount];
 
         /// <summary>
         /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick: a run begins when it is present and none
@@ -174,6 +176,9 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4 review: a fire run with a declared reason nobody is sent; I2 leaves it alone (I1's rule).</summary>
         private static bool FireExcused(int key) => Deferred(IncidentKind.Fire, key) != null;
+
+        /// <summary>2.22.6 (C0, SPEC-2.22.6 §3.4): a casualty run whose care plan gives the one reason nobody comes; I2 leaves it alone.</summary>
+        private static bool CasualtyExcused(int key) => Deferred(IncidentKind.Casualty, key) != null;
 
         /// <summary>
         /// 2.22.4 review (experience-5): a breach's or fire's change printed as a key line: into Unstaffed (nobody is on it)

@@ -36,6 +36,15 @@ namespace CrewWorkPriorities
         Unreachable,
         /// <summary>2.22.2 (C0, set by K4's actuator): the owner took it back (seal guard, fire range) or the risk rose above its cap (§4.7): not the holder's fault.</summary>
         Revoked,
+        /// <summary>
+        /// 2.22.6 (C0, SPEC-2.22.6 §3.11; K2 notes it with &lt;CareFixes rescueboard&gt; on): RescueGate's pause, the rescuer gave
+        /// up on a downed patient with nothing usable (Cooldowns.RescuePause, or &lt;RescueGate wait&gt;). Never a lease's end.
+        /// </summary>
+        RescuePause,
+        /// <summary>2.22.6 (C0, §3.11; K2): Resuscitation's failed fetch for a patient in arrest: CPR instead of the same fetch (Cooldowns.FetchFailed). Never a lease's end.</summary>
+        FetchFailed,
+        /// <summary>2.22.6 (C0, §3.11; K1): the Treat back-off, took the patient and didn't come (Cooldowns.TreatBackOff). Never a lease's end.</summary>
+        TreatBackOff,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
@@ -62,6 +71,9 @@ namespace CrewWorkPriorities
             EndCause.Ruled => "規則不讓做",
             EndCause.Unreachable => "走不到",
             EndCause.Revoked => "收回（太危險或不該做了）",
+            EndCause.RescuePause => "沒有能用的東西，等藥或情況變",
+            EndCause.FetchFailed => "拿東西失敗，先做 CPR",
+            EndCause.TreatBackOff => "剛才拿了沒去",
             _ => "原因未分類",
         };
     }

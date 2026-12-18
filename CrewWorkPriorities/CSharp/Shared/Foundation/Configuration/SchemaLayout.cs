@@ -46,6 +46,11 @@ namespace CrewWorkPriorities
             // 2.22.5 (C0, SPEC-2.22.5 §4.4, §8): recovery, the door restore and the departure devices are new behaviour (vanilla
             // has none of them); waterparty, survey and suitdeadline stay Restore (their false is the 2.22.4 path).
             "incidentfixes.recovery", "incidentfixes.recoverydoors", "shipfixes.readydevices",
+            // 2.22.6 (C0, SPEC-2.22.6 §4.4, §8): crafting the missing remedy in a crisis is new behaviour (Medical tab, CareFixes'
+            // section); careplan, explicitstakes, rescueboard, outsideretry and evaccarry stay Restore (Advanced). Every 2.22.6
+            // key applies at once (each is read at use time, once a second); coverwait is a number on CareFixes' Medical tab, as
+            // 2.22.5's waterrange stays on its section's tab beside a Restore switch (the layout has no "applies with" link).
+            "carefixes.craftincrisis",
         };
 
         /// <summary>

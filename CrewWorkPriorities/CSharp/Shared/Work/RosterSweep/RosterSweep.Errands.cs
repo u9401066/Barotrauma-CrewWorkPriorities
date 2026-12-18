@@ -71,6 +71,11 @@ namespace CrewWorkPriorities
         PressureDoor = 32,
         /// <summary>2.22.5 (C0; K2, SPEC-2.22.5 §3.3): opening again a door the crew shut for water or fire, in recovery (Recovery.PublishJobs).</summary>
         DoorRestore = 33,
+        /// <summary>
+        /// 2.22.6 (C0; K1, SPEC-2.22.6 §3.1 B9, D-6.24): a deferred definitive treatment with no clock, done in the next calm (a
+        /// Rest BoardJob of the care plan, CarePlan; its executor is the patient's Treat path).
+        /// </summary>
+        CareFollowUp = 34,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

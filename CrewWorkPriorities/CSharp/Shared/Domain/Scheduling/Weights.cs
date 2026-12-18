@@ -192,6 +192,20 @@ namespace CrewWorkPriorities
         public readonly float SurveyQ = 0.3f;
         /// <summary>2.22.5 (C0, §3.4; K4): a Ship-layer survey's clock, seconds (APPROX A32).</summary>
         public readonly float SurveyClock = 120f;
+        /// <summary>2.22.6 (C0, SPEC-2.22.6 §3.2; K1): q of a death forecast from the vitality trend alone (APPROX A41).</summary>
+        public readonly float CareTrendQ = 0.7f;
+        /// <summary>2.22.6 (C0, §3.2; K1): q of an acute Neurotrauma sign with no forecast (APPROX A42).</summary>
+        public readonly float CareAcuteQ = 0.5f;
+        /// <summary>2.22.6 (C0, §3.2; K1): the clock of an acute Neurotrauma sign with no forecast, seconds (APPROX A42).</summary>
+        public readonly float CareAcuteClock = 60f;
+        /// <summary>2.22.6 (C0, §3.2; K1): the floor of one use's success chance in the Treat appraisal (APPROX A43).</summary>
+        public readonly float CareSkillFloor = 0.25f;
+        /// <summary>2.22.6 (C0, §3.1 B9; K1): Rest points of a deferred definitive treatment with no clock, in calm (APPROX A45).</summary>
+        public readonly float CareFollowUpPoints = 30f;
+        /// <summary>2.22.6 (C0, §3.7 D4; K4): the share of a life a crisis craft of the missing remedy is worth (APPROX A47).</summary>
+        public readonly float CraftShare = 0.5f;
+        /// <summary>2.22.6 (C0, §3.5; K4): Rest points of a blood bank draw, in calm only (D-6.12).</summary>
+        public readonly float BloodDrawPoints = 20f;
 
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch

@@ -91,11 +91,16 @@ namespace CrewWorkPriorities
             // 2.22.4 (§3.4): the breach and fire incidents' sources (K3), after the enemy vessel's.
             IncidentBook.Sources += Breach.Feed;
             IncidentBook.Sources += Fire.Feed;
+            // 2.22.6 (C0, SPEC-2.22.6 §3.4): the casualty incident's source (K1), after the hazards'; it checks <CareFixes careplan>.
+            IncidentBook.Sources += Casualty.Feed;
             // 2.22.5 (C0, SPEC-2.22.5 §3.2, §6): recovery's checklists (K2): an item builder per incident kind, the probe, the
             // quiet gate (ShipMode-based, §3.2; the old flags with shipmode off) and the merged completion line.
             RecoveryBook.Builders[IncidentKind.EnemyVessel] = (key, since, into) => Recovery.Build(IncidentKind.EnemyVessel, key, since, into);
             RecoveryBook.Builders[IncidentKind.Breach] = (key, since, into) => Recovery.Build(IncidentKind.Breach, key, since, into);
             RecoveryBook.Builders[IncidentKind.Fire] = (key, since, into) => Recovery.Build(IncidentKind.Fire, key, since, into);
+            // 2.22.6 (C0, SPEC-2.22.6 §3.4, D-6.7): a casualty adds no recovery items (its follow-up is the plan's Deferred step);
+            // RecoveryBook observes only the enemy vessel, breaches and fires, so it never opens an empty casualty checklist.
+            RecoveryBook.Builders[IncidentKind.Casualty] = (key, since, into) => { };
             RecoveryBook.Probe = Recovery.Probe;
             RecoveryBook.Quiet = ShipSignalSource.RecoveryQuiet;
             RecoveryBook.SayDone = Recovery.SayDone;

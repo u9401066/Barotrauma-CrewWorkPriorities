@@ -18,6 +18,11 @@ namespace CrewWorkPriorities
             Executor.Define(Patients.SeekCareSpec());
             Executor.Define(Patients.SelfCareSpec());
             Executor.Define(Patients.HelpSpec());
+            // 2.22.6 (C0, SPEC-2.22.6 §3.3; K1): Treat, Carry and SeekCare board-solved, each defined after its owner spec so it
+            // is asked first and holds only while its When does (K1: <CareFixes rescueboard>; C0: never, the owner specs stand).
+            Executor.Define(Patients.TreatBoardSpec());
+            Executor.Define(Patients.CarryBoardSpec());
+            Executor.Define(Patients.SeekCareBoardSpec());
             Executor.Define(Gunnery.GunSpec());
             Executor.Define(Gunnery.WatchSpec());
             Executor.Define(Gunnery.StandbySpec());
@@ -44,6 +49,9 @@ namespace CrewWorkPriorities
             // ErrandSource.Investigation), after the pressure doors. Each checks its own switch (recoverydoors, survey).
             // 2.22.5 review (spec-5): both under one own perf slot, so §11's budget (≤ 0.2 ms a second) reads on the 效能 line.
             BoardJobs.Sources += RecoveryJobs;
+            // 2.22.6 (C0, SPEC-2.22.6 §6, §11): the medical board jobs (K3: the outside rescue, buddy aid, the ward round,
+            // Teamwork; K4: medical crafting, the blood bank, blood typing), after recovery's, timed together.
+            BoardJobs.Sources += MedicalJobs;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.
@@ -81,6 +89,30 @@ namespace CrewWorkPriorities
             finally { Perf.End(recoveryJobsPerf, started); }
         }
 
+        /// <summary>2.22.6 (SPEC-2.22.6 §11: the seven medical publishers ≤ 0.3 ms a second together): their perf slot (phase 6).</summary>
+        private static readonly Perf.Slot medicalJobsPerf = Perf.Own("醫療工作");
+
+        /// <summary>
+        /// 2.22.6 (C0): the medical board jobs, once a second, each in its own try (one failing costs only its own jobs this
+        /// second) and timed together. Each publisher checks its own switch (&lt;CareFixes rescueboard&gt;, outsideretry,
+        /// craftincrisis).
+        /// </summary>
+        private static void MedicalJobs(double now)
+        {
+            long started = Perf.Begin();
+            try
+            {
+                try { OutsideRescue.Publish(now); } catch (System.Exception e) { ModLog.Error("出艙救援工作", e); }
+                try { BuddyAid.Publish(now); } catch (System.Exception e) { ModLog.Error("同伴互助工作", e); }
+                try { Rounds.Publish(now); } catch (System.Exception e) { ModLog.Error("巡房工作", e); }
+                try { Teamwork.Publish(now); } catch (System.Exception e) { ModLog.Error("協同醫療工作", e); }
+                try { MedicalCrafting.Publish(now); } catch (System.Exception e) { ModLog.Error("醫療用品工作", e); }
+                try { BloodBank.Publish(now); } catch (System.Exception e) { ModLog.Error("血庫工作", e); }
+                try { BloodTypes.Publish(now); } catch (System.Exception e) { ModLog.Error("驗血型工作", e); }
+            }
+            finally { Perf.End(medicalJobsPerf, started); }
+        }
+
         /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist and the misses.</summary>
         private static void Monitors(double now)
         {
@@ -93,6 +125,8 @@ namespace CrewWorkPriorities
         {
             PostBattle.Reset();
             WreckSalvage.Reset();
+            // 2.22.6 (C0): the care plans start again each round.
+            CarePlan.Reset();
             Outcomes.ResetMisses();
         }
 

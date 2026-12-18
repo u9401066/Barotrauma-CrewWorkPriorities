@@ -16,8 +16,26 @@ namespace CrewWorkPriorities
         /// <summary>Every feature; the per-bot hooks run in this order.</summary>
         public static IReadOnlyList<Module> All { get; private set; } = Array.Empty<Module>();
 
+        /// <summary>2.22.6 C0: the modules by name (built in <see cref="Use"/>; <see cref="Patched"/> asks it from patch bodies).</summary>
+        private static Dictionary<string, Module> byName = new Dictionary<string, Module>(StringComparer.Ordinal);
+
         /// <summary>Once, before anything else here.</summary>
-        public static void Use(IReadOnlyList<Module> modules) => All = modules;
+        public static void Use(IReadOnlyList<Module> modules)
+        {
+            All = modules;
+            var names = new Dictionary<string, Module>(StringComparer.Ordinal);
+            foreach (var m in modules) { names.TryAdd(m.Name, m); }
+            byName = names;
+        }
+
+        /// <summary>
+        /// 2.22.6 C0 (SPEC-2.22.6 §3.9 rule 2): the module named <paramref name="module"/> would be patched now: the last
+        /// <see cref="PatchAll"/> pass that took it ran its Patches without a throw, and the master gate has not removed it
+        /// (gated: only <see cref="Module.KeepWhenDisabled"/> ones). A merged patch runs an old module's body only then, so a
+        /// body whose module failed to install, or that the gate took off, stays off. Unknown name: false. No allocation.
+        /// </summary>
+        internal static bool Patched(string module) =>
+            module != null && byName.TryGetValue(module, out var m) && m.Patches != null && m.Installed && (!Gated || m.KeepWhenDisabled);
 
         /// <summary>
         /// 2.22.3 C0 (§3.7): the master gate removed CWP's patches for this round (enabled="false"); only the modules that
@@ -36,8 +54,13 @@ namespace CrewWorkPriorities
             {
                 if (module.Patches == null || (only != null && !only(module))) { continue; }
                 module.Failed = 0;
+                module.Installed = false;
                 patcher.Current = module;
-                try { module.Patches(patcher); }
+                try
+                {
+                    module.Patches(patcher);
+                    module.Installed = true;
+                }
                 catch (Exception e) { Fail(module, "安裝", e); }
             }
             patcher.Current = null;

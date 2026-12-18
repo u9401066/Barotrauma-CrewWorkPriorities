@@ -59,6 +59,20 @@
   <cwp.setting.carefixes.casualtymachine.desc>受傷的 bot 退下和回去工作照清楚的狀態走，不會一秒內來回。</cwp.setting.carefixes.casualtymachine.desc>
   <cwp.setting.carefixes.casualtysettle>恢復後多久才回去工作（秒）</cwp.setting.carefixes.casualtysettle>
   <cwp.setting.carefixes.casualtymargin>恢復要高出受傷門檻幾點</cwp.setting.carefixes.casualtymargin>
+  <!-- 2.22.6：醫療上工作板 -->
+  <cwp.setting.carefixes.careplan>一個病人一張計畫</cwp.setting.carefixes.careplan>
+  <cwp.setting.carefixes.careplan.desc>每個傷患一張治療計畫：下一步做什麼，為什麼沒人來只有一個原因；暫時處置後的確定治療排進計畫。</cwp.setting.carefixes.careplan.desc>
+  <cwp.setting.carefixes.explicitstakes>醫療明訂人命</cwp.setting.carefixes.explicitstakes>
+  <cwp.setting.carefixes.explicitstakes.desc>救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限。</cwp.setting.carefixes.explicitstakes.desc>
+  <cwp.setting.carefixes.rescueboard>救治交給工作板</cwp.setting.carefixes.rescueboard>
+  <cwp.setting.carefixes.rescueboard.desc>誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）。</cwp.setting.carefixes.rescueboard.desc>
+  <cwp.setting.carefixes.outsideretry>出艙救援換路</cwp.setting.carefixes.outsideretry>
+  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.coverwait>出艙救援等掩護（秒）</cwp.setting.carefixes.coverwait>
+  <cwp.setting.carefixes.evaccarry>撤離帶著傷患</cwp.setting.carefixes.evaccarry>
+  <cwp.setting.carefixes.evaccarry.desc>撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤。</cwp.setting.carefixes.evaccarry.desc>
+  <cwp.setting.carefixes.craftincrisis>急救中做缺的藥</cwp.setting.carefixes.craftincrisis>
+  <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣。</cwp.setting.carefixes.craftincrisis.desc>
   <cwp.setting.combatfixes.standaside>非戰鬥職務退開</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>非戰鬥職務在有人開槍打登艦敵人時，不上去肉搏。</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>對所有敵人都退開</cwp.setting.combatfixes.standasideall>

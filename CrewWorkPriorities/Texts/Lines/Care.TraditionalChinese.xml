@@ -9,4 +9,15 @@
   <!-- 2.21.1（7a，<CareFixes surgeryroster>）：顧爐的人因為沒有別人能開刀而去開刀。[who] 接手顧爐的人。 -->
   <cwpline.care.surgery.handoff>先去開刀，反應爐交給[who]。</cwpline.care.surgery.handoff>
   <cwpline.care.surgery.handoff.none>先去開刀，反應爐先交出去。</cwpline.care.surgery.handoff.none>
+  <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
+  <cwpline.care.nobody>[player]，現在沒人能過去治你（[why]），[advice]</cwpline.care.nobody>
+  <cwpline.care.advice.come>能走的話往醫務室來。</cwpline.care.advice.come>
+  <cwpline.care.advice.self>你身上有[item]，先自己用。</cwpline.care.advice.self>
+  <cwpline.care.deferred>我來幫[patient]做之前延後的[then]。</cwpline.care.deferred>
+  <cwpline.care.craft.crisis>船上沒有[item]，[patient]等著用，我去做！</cwpline.care.craft.crisis>
+  <cwpline.outside.go>我出去把[patient]帶回來！</cwpline.outside.go>
+  <cwpline.outside.wait>[patient]附近有[enemy]，等掩護一起出去！</cwpline.outside.wait>
+  <cwpline.outside.retry>這條路過不去，我改從[exit]出去接[patient]！</cwpline.outside.retry>
+  <cwpline.outside.giveup>我沒辦法把[patient]帶回來（[why]），需要別人幫忙！</cwpline.outside.giveup>
+  <cwpline.evac.carry>[room]快撐不住了，我帶著[patient]一起撤！</cwpline.evac.carry>
 </infotexts>

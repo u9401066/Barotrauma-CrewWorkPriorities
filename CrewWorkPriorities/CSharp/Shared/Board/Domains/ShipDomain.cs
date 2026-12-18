@@ -3,7 +3,7 @@ using System;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The decisions a domain declares itself the only writer of (invariant I7; CWP120 checks it from 2.22.6).</summary>
+    /// <summary>The decisions a domain declares itself the only writer of (invariant I7; CWP120 checks it from 2.22.8).</summary>
     [Flags]
     internal enum ShipWrites
     {

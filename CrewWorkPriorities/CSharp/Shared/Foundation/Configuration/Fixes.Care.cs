@@ -33,5 +33,28 @@ namespace CrewWorkPriorities
         public static readonly Switch NoBedCall = Add("CareFixes", "nobedcall", true, "不合時宜的話不說");
         /// <summary>postbattlecare (K1, §21.6): after a battle (the vessel steadied or cleared) everyone's watched small wounds are treated once.</summary>
         public static readonly Switch PostBattleCare = Add("CareFixes", "postbattlecare", true, "戰後治小傷");
+
+        // 2.22.6 C0 (SPEC-2.22.6 §4.4, §8): new keys on <CareFixes>, frozen after C0. Off: 2.22.5. All off in a legacy round.
+        /// <summary>
+        /// careplan (2.22.6, K1; Restore): one care plan per patient (the next step, one block reason with its source), the
+        /// deferred definitive treatment as a plan step, and the casualty incident. Off: the old per-gate texts, no incident.
+        /// </summary>
+        public static readonly Switch CareCarePlan = Add("CareFixes", "careplan", true, "一個病人一張計畫");
+        /// <summary>explicitstakes (2.22.6, K1; Restore): Treat, Carry and SeekCare state their stake (S = 1 for every life, q and clock from Triage). Off: Stakes.Default.</summary>
+        public static readonly Switch CareExplicitStakes = Add("CareFixes", "explicitstakes", true, "醫療明訂人命");
+        /// <summary>
+        /// rescueboard (2.22.6, K1-K4; Restore): Treat, Carry and SeekCare are board-solved, and BuddyAid, the ward round, the
+        /// blood jobs, Teamwork and medical crafting are board jobs; the medical back-offs go through FailMemory. Off: the
+        /// caregiver order, the features' own picks and the private back-off tables (2.22.5).
+        /// </summary>
+        public static readonly Switch CareRescueBoard = Add("CareFixes", "rescueboard", true, "救治交給工作板");
+        /// <summary>outsideretry (2.22.6, K3; Restore): the outside rescue's run machine (wait for cover, another exit, a give-up always said). Off: 2.22.5's wait, give up, 30 s, the same way again.</summary>
+        public static readonly Switch CareOutsideRetry = Add("CareFixes", "outsideretry", true, "出艙救援換路");
+        /// <summary>evaccarry (2.22.6, K4; Restore): an evacuating bot dragging a casualty keeps it when it can still get out, timed at drag speed. Off: the casualty is released (2.22.3).</summary>
+        public static readonly Switch CareEvacCarry = Add("CareFixes", "evaccarry", true, "撤離帶著傷患");
+        /// <summary>craftincrisis (2.22.6, K4; Feature, D4): in a crisis one craft job for the one missing remedy that blocks a life step. Off: no crafting in a crisis.</summary>
+        public static readonly Switch CareCraftInCrisis = Add("CareFixes", "craftincrisis", true, "急救中做缺的藥");
+        /// <summary>coverwait (2.22.6, with outsideretry; K3): seconds an outside rescue waits for cover before it gives up with the reason.</summary>
+        public static readonly Number CoverWait = AddNumber("CareFixes", "coverwait", 60f, 30f, 180f);
     }
 }

@@ -77,7 +77,8 @@ namespace CrewWorkPriorities
             int count = 0;
             foreach (IncidentKind kind in Enum.GetValues(typeof(IncidentKind)))
             {
-                if (!IncidentBook.Enabled(kind)) { continue; }
+                // 2.22.6 C0: a casualty is never a recovery incident (RecoveryBook.Lists.Kinds has no Casualty; its builder is empty).
+                if (kind == IncidentKind.Casualty || !IncidentBook.Enabled(kind)) { continue; }
                 live.Clear();
                 IncidentBook.Of(kind, live);
                 foreach (var (key, state) in live)

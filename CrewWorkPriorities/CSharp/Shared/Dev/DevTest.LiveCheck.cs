@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             Group("顧爐", FuelWardenSmoke, none, failed);
             Group("安全拆解", EmptiesLiveSmoke, none, failed);
             Group("2.21.3 修正", FixesSmoke, none, failed);
-            Group("醫藥", MedicineSmoke, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
+            Group("醫藥", () => { MedicineSmoke(); CareBoardSmoke(); }, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke); 2.22.6: care on the board (DevTest.CareBoardSmoke)
             Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
             Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
             Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             Group("敵我、補丁與敵船", PatchSmoke, none, failed); // 2.22.2 K3: patch diet, Sides, the enemy vessel (DevTest.PatchSmoke)
             Group("執行器與戰後", ActuatorSmoke, none, failed); // 2.22.2 K4: actuator, labels, jobs, checklist, salvage (DevTest.ActuatorSmoke)
             Group("設定選單", SettingsSmoke, none, failed); // 2.22.3 K2: labels, tabs, presets, round trip, access, master gate, wire (DevTest.SettingsSmoke)
-            Group("撤離", EvacSmoke, none, failed); // 2.22.3 K3: evacuation plans and routes, pressure door jobs, held-open doors (DevTest.EvacSmoke)
+            Group("撤離", () => { EvacSmoke(); EvacCarrySmoke(); }, none, failed); // 2.22.3 K3: evacuation plans and routes, pressure door jobs, held-open doors (DevTest.EvacSmoke); 2.22.6: the kept carry (DevTest.CareBoardSmoke)
             Group("電力", PowerSmoke, none, failed); // 2.22.3 K4: one cause per starved important load, consistent with the grid (DevTest.PowerSmoke)
             Group("效能", PerfSmoke, none, failed); // 2.22.4 K1: phases, no lazy run, the sliced scan, the frame mark (DevTest.PerfSmoke)
             Group("狀態機", StateMachineSmoke, none, failed); // 2.22.4 K2: specs, crew machines, lease mirrors, the monotone rule (DevTest.StateMachineSmoke)
@@ -107,6 +107,7 @@ namespace CrewWorkPriorities
             Group("開放水域", WaterSmoke, none, failed); // 2.22.5 K1: open-water calls through the board, shadow diff, danger (DevTest.WaterSmoke)
             Group("收尾", RecoverySmoke, none, failed); // 2.22.5 K2: recovery machines, checklists, door restore (DevTest.RecoverySmoke)
             Group("查看", ClueSmoke, none, failed); // 2.22.5 K4: clue machine, survey jobs, readiness reports (DevTest.ClueSmoke)
+            Group("出艙救援", OutsideRescueSmoke, none, failed); // 2.22.6: rescue runs end with a line and a reason (DevTest.CareBoardSmoke)
         }
 
         /// <summary>

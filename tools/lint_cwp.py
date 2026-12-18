@@ -91,6 +91,10 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                DamageControl/Dispatch/, Legacy( in Dispatch.Rank.cs. K4 deletes it: target 0.
   R32 error    Random or Rand. in Foundation/Modules/ (the frame driver, the phases, the spread jobs and Cadence's offsets
                are deterministic: rates stay exact).
+2.22.6 (SPEC-2.22.6 §4, C0; the spec calls it R32, which was already this file's Random rule):
+  R33 ratchet  a medical owner pick: RosterSweep.Claim( or Leases.Request( in Medical/ or Teamwork/Assistance/ on a line
+               not tagged "// R23 legacy rescueboard" (on the same line or the line before). The board picks the bot; the
+               old paths stay only behind rescueboard=false, tagged. Target 0 by the K3/K4/K1 merges.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
 the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
@@ -374,8 +378,10 @@ R31_ANY = re.compile(r'\bDispatch\.Settings\.Enabled\b')
 R31_DISPATCH = re.compile(r'(?<![\w.])Settings\.Enabled\b')
 R31_RANK = re.compile(r'\bLegacy\(')
 R32_RANDOM = re.compile(r'\bRandom\b|\bRand\.')
+R33_PICK = re.compile(r'\bRosterSweep\.Claim\(|\bLeases\.Request\(')
+R33_TAG = '// R23 legacy rescueboard'
 
-counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31')}
+counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33')}
 idents = mod_identifiers()
 hot = {}
 try:
@@ -435,6 +441,9 @@ for path, name in files:
             counts['R22'] += len(R22_LINE.findall(bare))
         if R23_REQUEST.search(bare) and not r.startswith('Board/'):
             counts['R23'] += 1
+        if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) \
+                and R33_TAG not in line and (n < 2 or R33_TAG not in lines[n - 2]):
+            counts['R33'] += 1
         if R24_OVERRIDE.search(code) and name != 'Weights.cs':
             findings.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
         if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):

@@ -9,6 +9,8 @@
 // 2.22.4 recheck r2a-6 undid the review's Held, which D10 does not cover: its holders are a player's order, downed and
 // docked). The hazard states follow the fire-service incident phases (dispatched, on scene, under control, overhaul,
 // cleared; idea only, Ref R46).
+// 2.22.6 C0 (SPEC-2.22.6 §3.4, §4.1): IncidentKind.Casualty = 3, CasualtyName and Casualty() (the hazard table, Hysteresis.Casualty)
+// are frozen surface. Owner after fan-out: K1 (its feed; a table change is reported in NOTES-K1).
 namespace CrewWorkPriorities
 {
     /// <summary>What an incident is about (2.22.2: the enemy vessel; 2.22.4: breaches and fires, keyed by hull).</summary>
@@ -20,6 +22,11 @@ namespace CrewWorkPriorities
         Breach = 1,
         /// <summary>2.22.4: a hull with a known fire (key: the hull's ID).</summary>
         Fire = 2,
+        /// <summary>
+        /// 2.22.6 (C0, SPEC-2.22.6 §3.4): a patient whose care is a life (key: the patient's ID), on the hazard table with its own
+        /// times; fed by the care plan (K1, &lt;CareFixes careplan&gt;). Not an input of the ship mode and never a recovery list.
+        /// </summary>
+        Casualty = 3,
     }
 
     /// <summary>Where an incident is (ADDENDUM §19.1, the names used for the enemy vessel).</summary>
@@ -159,6 +166,8 @@ namespace CrewWorkPriorities
         public const string BreachName = "破洞";
         /// <summary>2.22.4: the fire incident's machine name in the journal ("[CWP 事故] 火災 廚房：…").</summary>
         public const string FireName = "火災";
+        /// <summary>2.22.6 (C0, §3.4): the casualty incident's machine name in the journal ("[CWP 事故] 傷患 Lindy：…").</summary>
+        public const string CasualtyName = "傷患";
         /// <summary>2.22.4: the reason the hazard events are ignored by the enemy vessel.</summary>
         private const string HazardOnly = "破洞與火災專用";
         /// <summary>2.22.4: the reason the enemy-vessel events are ignored by the hazards (§3.4).</summary>
@@ -171,6 +180,12 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4 (§3.4): the fire incident's spec, its times from <see cref="Hysteresis.Fire"/> (APPROX A22).</summary>
         public static MachineSpec<IncidentState, IncidentEvent> Fire() => Hazard(FireName, Hysteresis.Fire);
+
+        /// <summary>
+        /// 2.22.6 (C0, SPEC-2.22.6 §3.4, D-6.6): the casualty incident's spec: the hazard table with
+        /// <see cref="Hysteresis.Casualty"/>'s times (APPROX A46); its Deferred is the care plan's one reason.
+        /// </summary>
+        public static MachineSpec<IncidentState, IncidentEvent> Casualty() => Hazard(CasualtyName, Hysteresis.Casualty);
 
         /// <summary>
         /// The §3.4 table, the same for both kinds: Detected (Timed) and Unstaffed (Watched) —Assign→ Assigned (Watched)

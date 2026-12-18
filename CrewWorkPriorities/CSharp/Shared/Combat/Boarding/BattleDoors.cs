@@ -52,6 +52,13 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Door, bool> shut = new Dictionary<Door, bool>();
         /// <summary>Doors still to shut (someone was in the way).</summary>
         private static readonly HashSet<Door> pending = new HashSet<Door>();
+        /// <summary>
+        /// 2.22.6 C0 (ROADMAP §5.y, A38): doors left shut after the all-clear (water or fire on a side, or reopen="false"),
+        /// remembered until seen open or removed, for <see cref="KeptShut"/>. Bookkeeping only: nothing here acts on them.
+        /// </summary>
+        private static readonly HashSet<Door> kept = new HashSet<Door>();
+        /// <summary>Scratch for the doors <see cref="kept"/> forgets.</summary>
+        private static readonly List<Door> keptGone = new List<Door>();
         private static bool active;
         private static double fightSince = double.NaN, quietSince = double.NaN, nextUpdate;
         private static int closedTotal, reopenedTotal;
@@ -60,6 +67,7 @@ namespace CrewWorkPriorities
         {
             shut.Clear();
             pending.Clear();
+            kept.Clear();
             active = false;
             fightSince = quietSince = double.NaN;
             nextUpdate = 0;
@@ -74,6 +82,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
+            ForgetOpened();
             // A fight from outside: combat with nothing aboard, under way.
             bool outsideFight = WorldState.InCombat && !WorldState.Boarded && !WorldState.Docked && !WorldState.AtOutpost;
             if (!active)
@@ -147,11 +156,16 @@ namespace CrewWorkPriorities
             pending.Clear();
             if (!Settings.Reopen)
             {
+                // 2.22.6 C0 (A38): with reopen="false" every door still shut for the fight stays shut by this rule.
+                foreach (var pair in shut)
+                {
+                    if (pair.Value && !pair.Key.Item.Removed && pair.Key.IsClosed) { kept.Add(pair.Key); }
+                }
                 shut.Clear();
                 return;
             }
             int opened = 0;
-            var kept = new List<string>();
+            var keptNames = new List<string>();
             foreach (var pair in shut)
             {
                 var door = pair.Key;
@@ -160,7 +174,8 @@ namespace CrewWorkPriorities
                 if (hulls == null || hulls.Count != 2) { continue; }
                 if (DoorControl.HoldsWater(door) || hulls.Any(h => h.FireSources.Count > 0 || h.WaterPercentage > 30f))
                 {
-                    kept.Add($"{Name(hulls[0])}|{Name(hulls[1])}");
+                    keptNames.Add($"{Name(hulls[0])}|{Name(hulls[1])}");
+                    kept.Add(door);
                     continue;
                 }
                 door.TrySetState(true, isNetworkMessage: false, sendNetworkMessage: true);
@@ -168,11 +183,11 @@ namespace CrewWorkPriorities
             }
             reopenedTotal += opened;
             shut.Clear();
-            Log.Line($"[CWP 水密門] 戰鬥結束 → 打開 {opened} 扇{(kept.Count > 0 ? $"；{kept.Count} 扇有進水/火保持關閉（{string.Join("、", kept.Take(4))}）" : "")}", Color.LightGreen);
+            Log.Line($"[CWP 水密門] 戰鬥結束 → 打開 {opened} 扇{(keptNames.Count > 0 ? $"；{keptNames.Count} 扇有進水/火保持關閉（{string.Join("、", keptNames.Take(4))}）" : "")}", Color.LightGreen);
             if (opened > 0)
             {
                 Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain") || Speech.IsJob(c, "securityofficer")), Talk.Report, Topic.Doors,
-                    kept.Count > 0 ? $"解除戰備，水密門打開了，{kept.Count} 扇有進水先關著。" : "解除戰備，水密門打開了。", "cwpbattledoorsoff", 120f, crew: true);
+                    keptNames.Count > 0 ? $"解除戰備，水密門打開了，{keptNames.Count} 扇有進水先關著。" : "解除戰備，水密門打開了。", "cwpbattledoorsoff", 120f, crew: true);
             }
         }
 
@@ -219,6 +234,37 @@ namespace CrewWorkPriorities
         }
 
         private static string Name(Hull hull) => hull.DisplayName?.Value ?? hull.ToString();
+
+        /// <summary>
+        /// 2.22.6 C0 (ROADMAP §5.y, retires A38 once Recovery reads it): adds the doors this rule keeps shut now to
+        /// <paramref name="into"/>: in a fight, those it shut and nobody opened since; after the all-clear, those it left shut
+        /// (water or fire on a side, or reopen="false") and not seen open since. Read-only; no allocation.
+        /// </summary>
+        internal static void KeptShut(List<Door> into)
+        {
+            if (into == null) { return; }
+            foreach (var pair in shut)
+            {
+                if (pair.Value && pair.Key?.Item != null && !pair.Key.Item.Removed && pair.Key.IsClosed) { into.Add(pair.Key); }
+            }
+            foreach (var door in kept)
+            {
+                if (door?.Item != null && !door.Item.Removed && door.IsClosed && !shut.ContainsKey(door)) { into.Add(door); }
+            }
+        }
+
+        /// <summary>2.22.6 C0 (A38): forgets the kept doors seen open or removed (once a second, from <see cref="Update"/>).</summary>
+        private static void ForgetOpened()
+        {
+            if (kept.Count == 0) { return; }
+            keptGone.Clear();
+            foreach (var door in kept)
+            {
+                if (door?.Item == null || door.Item.Removed || door.IsOpen) { keptGone.Add(door); }
+            }
+            foreach (var door in keptGone) { kept.Remove(door); }
+            keptGone.Clear();
+        }
 
         public static string Summary()
         {

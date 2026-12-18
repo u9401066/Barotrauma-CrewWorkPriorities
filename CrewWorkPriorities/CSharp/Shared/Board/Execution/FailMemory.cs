@@ -75,13 +75,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Remembers that <paramref name="bot"/>'s lease on <paramref name="key"/> ended with <paramref name="cause"/> for
         /// <see cref="Cooldowns.Of"/> seconds (the risk abort: <see cref="Cooldowns.TooDangerous"/>); a cause without a
-        /// cool-down (done, handed, outranked, ordered…) forgets an earlier one.
+        /// cool-down (done, handed, outranked, ordered…) forgets an earlier one. 2.22.6 (C0, SPEC-2.22.6 §3.11): a feature whose
+        /// old back-off was a setting passes its <paramref name="seconds"/> (NaN: the cause's; 0 or less forgets), so the
+        /// medical back-offs keep their configured length (&lt;RescueGate wait&gt;).
         /// </summary>
-        public static void Note(Character bot, WorkKey key, EndCause cause, double now, string why = null)
+        public static void Note(Character bot, WorkKey key, EndCause cause, double now, string why = null, float seconds = float.NaN)
         {
             if (bot == null || key.IsEmpty) { return; }
             bool danger = cause == EndCause.Revoked && why != null && why.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal);
-            float seconds = danger ? Cooldowns.TooDangerous : Cooldowns.Of(cause);
+            if (float.IsNaN(seconds)) { seconds = danger ? Cooldowns.TooDangerous : Cooldowns.Of(cause); }
             var k = (bot.ID, Norm(key));
             if (seconds <= 0f)
             {

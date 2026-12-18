@@ -45,3 +45,9 @@ Investigation.Publish
 Recovery.PublishJobs
 Recovery.PublishDoors
 Recovery.Offer
+# 2.22.6 (C0, SPEC-2.22.6 §4, §11): the care plan's tick (K1), the Treat appraisal (K1), the cached rescue gate (K2) and the
+# casualty feed (K1). The suitable-treatments memo joins at the K2 merge (its class is K2's new file).
+CarePlan.Tick
+Patients.Appraise
+RescueGate.AllowsCached
+Casualty.Feed

@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
         private const float RecoveryDeadline = 600f;
         /// <summary>2.22.5: default &lt;IncidentFixes cluehorizon&gt; for the clue spec's check (seconds).</summary>
         private const float ClueHorizon = 600f;
+        /// <summary>2.22.6: default &lt;CareFixes coverwait&gt; for the outside rescue run's check (seconds).</summary>
+        private const float CoverWait = 60f;
 
         /// <summary>Every spec: its name, its validation (null or empty: fine), and its states, edges and ignore entries.</summary>
         public static IEnumerable<(string Name, Func<string> Validate, int States, int Edges, int Ignored)> All()
@@ -40,6 +42,9 @@ namespace CrewWorkPriorities
             yield return Entry(ClueMachine.Spec(ClueHorizon));
             yield return Entry(EscortMirror.Spec());
             yield return Entry(WardenMirror.Spec());
+            // 2.22.6 (C0, SPEC-2.22.6 §4.1, A2): the casualty incident (K1's feed) and the outside rescue run (K3). 11 → 13.
+            yield return Entry(IncidentMachine.Casualty());
+            yield return Entry(RescueRunMachine.Spec(CoverWait));
         }
 
         /// <summary>The spec's problem (null: it holds), by every rule of §3.1 (MachineSpec.Validate).</summary>

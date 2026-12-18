@@ -70,7 +70,11 @@ namespace CrewWorkPriorities
                 "破洞與火災事故、戰鬥崗位份量、破洞放棄記在失敗記憶關；" +
                 // 2.22.5 (C0, SPEC-2.22.5 §8): every 2.22.5 switch is a plain switch (off with Fixes.LegacyRound); the escort
                 // and warden mirrors are <MachineFixes mirrors>, already named off with the 2.22.4 switches' round.
-                "2.22.5：船外增援經工作板、事故收尾清單、收尾重開門、線索查看經工作板（含沒人能去的查看不算危機）、潛水衣收好期限、出港列出低狀況裝置、陪同與看守的狀態鏡像關" +
+                "2.22.5：船外增援經工作板、事故收尾清單、收尾重開門、線索查看經工作板（含沒人能去的查看不算危機）、潛水衣收好期限、出港列出低狀況裝置、陪同與看守的狀態鏡像關；" +
+                // 2.22.6 (C0, SPEC-2.22.6 §4.4, §8): every 2.22.6 switch is a plain switch (off with Fixes.LegacyRound); the
+                // patch merges, caches, brief steps and readers have no switch (behaviour-equal).
+                "2.22.6：careplan（一個病人一張計畫）、explicitstakes（醫療明訂人命）、rescueboard（救治交給工作板）、" +
+                "outsideretry（出艙救援換路）、evaccarry（撤離帶著傷患）、craftincrisis（急救中做缺的藥）關" +
                 "（下一回合照 priorities.xml）";
         }
 

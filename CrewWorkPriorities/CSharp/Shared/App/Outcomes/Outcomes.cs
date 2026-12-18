@@ -73,6 +73,9 @@ namespace CrewWorkPriorities
             Audit.Report("開放水域", WaterReport);
             Audit.Report("收尾", RecoveryReport);
             Audit.Report("查看", SurveyReport);
+            // 2.22.6 (C0): the medical and outside rescue lines (each "" until its package's merge writes it).
+            Audit.Report("醫療", CareReport);
+            Audit.Report("出艙救援", OutsideReport);
             return new Module("結果監看")
             {
                 Reset = Reset,

@@ -9,4 +9,15 @@
   <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
   <cwpline.care.surgery.handoff>Off to operate. [who] has the reactor.</cwpline.care.surgery.handoff>
   <cwpline.care.surgery.handoff.none>Off to operate. I'm handing the reactor over.</cwpline.care.surgery.handoff.none>
+  <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
+  <cwpline.care.nobody>[player], nobody can get to you right now ([why]). [advice]</cwpline.care.nobody>
+  <cwpline.care.advice.come>Come to the medbay if you can walk.</cwpline.care.advice.come>
+  <cwpline.care.advice.self>You have [item] on you, use it yourself first.</cwpline.care.advice.self>
+  <cwpline.care.deferred>I'll do [patient]'s [then] now, we put it off earlier.</cwpline.care.deferred>
+  <cwpline.care.craft.crisis>We're out of [item] and [patient] needs it, I'll make some!</cwpline.care.craft.crisis>
+  <cwpline.outside.go>I'm going out to bring [patient] back!</cwpline.outside.go>
+  <cwpline.outside.wait>There's [enemy] near [patient], waiting for cover before I go out!</cwpline.outside.wait>
+  <cwpline.outside.retry>Can't get through this way, going out via [exit] to reach [patient]!</cwpline.outside.retry>
+  <cwpline.outside.giveup>I can't bring [patient] back ([why]), I need help!</cwpline.outside.giveup>
+  <cwpline.evac.carry>[room] won't hold much longer, I'm taking [patient] out with me!</cwpline.evac.carry>
 </infotexts>

@@ -3059,8 +3059,15 @@
        effectcheck：宣告能治的藥，真的會降低那個傷勢才選（看藥用在病人身上或自己用時的效果）；
        missingwhy：「沒有能用的東西」會逐項說原因（船上沒有、留給重傷的、正在看守、在某人口袋、鎖著、不安全…）；
        nobedcall：叫玩家「躺上病床」之類的話，只在玩家在家或在我方站點、房間裡沒有敵人、而且不是剛受傷時才說；
-       postbattlecare：戰鬥結束（敵船穩住或肅清）後，大家被記著的小傷各處理一次。false＝2.22.1。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" />
+       postbattlecare：戰鬥結束（敵船穩住或肅清）後，大家被記著的小傷各處理一次。false＝2.22.1。
+       （2.22.6，醫療上工作板）careplan：每個傷患一張治療計畫（下一步做什麼、為什麼沒人來只有一個原因）；暫時處置後的確定治療排進計畫；false＝舊的各自說原因。
+       explicitstakes：救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限；false＝舊的預設計價。
+       rescueboard：誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）；false＝舊的照護順序和各功能自己挑人。
+       outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；false＝舊的等待與重試。
+       coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因。
+       evaccarry：撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤，並用拖人的速度算時間；false＝舊的放下傷患先撤。
+       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣；false＝事故中不做藥。 -->
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true" craftincrisis="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
        coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；
