@@ -15,6 +15,22 @@ namespace CrewWorkPriorities
     {
         /// <summary>A room counts as flooded (grown into, never a dry side) from this much water, in % as the crew knows it.</summary>
         private const float WetPercent = 70f;
+        /// <summary>Recheck r5b-1: the missing forecast was said this round.</summary>
+        private static bool noForecastSaid;
+
+        /// <summary>
+        /// 2.22.3 recheck (r5b-1): evacuate and the doorhorizon seeds read the suit run's pressure forecast (SuitRun's Sample,
+        /// SPEC §3.8/§3.9); with &lt;SuitRun enabled="false"&gt; there is none: no bot leaves early, and compartments are seeded
+        /// only from rooms known to be full and under pressure. Said once a round, at the first flooding second.
+        /// </summary>
+        private static void NoForecast()
+        {
+            if (noForecastSaid || SuitRun.On || !(Fixes.Evacuate.On || Fixes.PressureDoors.On)) { return; }
+            noForecastSaid = true;
+            string what = (Fixes.Evacuate.On ? "不會提早撤離" : "") + (Fixes.Evacuate.On && Fixes.PressureDoors.On ? "，" : "") +
+                (Fixes.PressureDoors.On ? "關門保乾只關已經淹滿受壓的那一區（不看 doorhorizon 預測）" : "");
+            Log.Key(LogArea.Damage, $"[CWP 撤離] 潛水衣路線（<SuitRun enabled>）關著，沒有水壓預測 → {what}", Microsoft.Xna.Framework.Color.Orange);
+        }
 
         /// <summary>One flooding compartment this second.</summary>
         private sealed class Compartment

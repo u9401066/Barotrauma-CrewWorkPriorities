@@ -32,7 +32,7 @@
   <cwpmenu.preset.autonomy>全自动</cwpmenu.preset.autonomy>
   <cwpmenu.preset.prev>上一份</cwpmenu.preset.prev>
   <cwpmenu.preset.confirm>应用「[name]」会取代当前的设置，旧文件保留在 settings.prev.xml（当前是没改过的预设组合时，保留原来的上一份）。[what]</cwpmenu.preset.confirm>
-  <cwpmenu.vanilla.what>下一回合起 CWP 的行为补丁全部拿掉，bot 照原版；其他模组的物品定义修正照常，其他模组的转接仍挂着但不动作（重开游戏才完全消失）。</cwpmenu.vanilla.what>
+  <cwpmenu.vanilla.what>CWP 的动作立刻停下；下一回合起 CWP 的行为补丁全部拿掉，bot 照原版；其他模组的物品定义修正照常，其他模组的转接仍挂着但不动作（重开游戏才完全消失）。</cwpmenu.vanilla.what>
   <cwpmenu.balanced.what>CWP 的出厂设置。</cwpmenu.balanced.what>
   <cwpmenu.autonomy.what>平衡，再加上：清空敌船后去搬物资、听到怪物警报会换装。</cwpmenu.autonomy.what>
   <cwpmenu.prev.what>换回上一份设置文件；当前的这份会变成上一份。</cwpmenu.prev.what>

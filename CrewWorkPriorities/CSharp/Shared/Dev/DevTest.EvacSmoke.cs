@@ -69,10 +69,11 @@ namespace CrewWorkPriorities
                 Check($"撤離：保持開著的 {Doorways.Label(door)} 沒有人去關", !DoorControl.Assigned(door) && !board, board ? "工作板的關門工作" : "DoorControl 的關門工作");
             }
             // 6. Recheck r3a-1/r4a-3: a door handed to the flood rule after its doorway wait is closed or has the flood rule's job.
-            foreach (var door in PressureDoors.UnclosedReleased(PressureDoors.DoorwayWait + EvacSettle))
+            // Recheck r5a-3: only once the rule would have taken it (water high enough, a free bot) for EvacSettle s; "not yet" is
+            // the module's own log line, not a failure.
+            foreach (var door in PressureDoors.UnclosedReleased(EvacSettle))
             {
-                Check($"撤離：{Doorways.Label(door)} 等門口超過 {PressureDoors.DoorwayWait:0} 秒後有人去關", false,
-                    DoorControl.NeedsClosing(door, out _, out _) ? "隔艙規則沒派人" : "隔艙規則不關（水還不夠多）");
+                Check($"撤離：{Doorways.Label(door)} 等門口超過 {PressureDoors.DoorwayWait:0} 秒後有人去關", false, "隔艙規則該關、也有空的 bot，卻沒派人");
             }
             // 7. Recheck r4a-2: no closer of a pressure close job stands at the button waiting for the doorway longer than DoorwayWait.
             foreach (var job in PressureDoors.JobDoors())

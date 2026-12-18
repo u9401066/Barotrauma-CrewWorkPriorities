@@ -257,10 +257,10 @@
   <cwp.setting.shipfixes.outsideedge.desc>A spot outside the hull where a bot got stuck is avoided by everyone's paths for a while.</cwp.setting.shipfixes.outsideedge.desc>
   <cwp.setting.shipfixes.edgememory>Avoid stuck spot for (s)</cwp.setting.shipfixes.edgememory>
   <cwp.setting.shipfixes.evacuate>Evacuate before lethal pressure</cwp.setting.shipfixes.evacuate>
-  <cwp.setting.shipfixes.evacuate.desc>An unprotected bot leaves a room before lethal pressure arrives.</cwp.setting.shipfixes.evacuate.desc>
+  <cwp.setting.shipfixes.evacuate.desc>An unprotected bot leaves a room before lethal pressure arrives. Needs the suit run (its pressure forecast).</cwp.setting.shipfixes.evacuate.desc>
   <cwp.setting.shipfixes.evacmargin>Evacuation margin (s)</cwp.setting.shipfixes.evacmargin>
   <cwp.setting.shipfixes.pressuredoors>Close doors to keep rooms dry</cwp.setting.shipfixes.pressuredoors>
-  <cwp.setting.shipfixes.pressuredoors.desc>A flooding area empty of unprotected people has its doors to dry rooms closed. A player there only gets a shout.</cwp.setting.shipfixes.pressuredoors.desc>
+  <cwp.setting.shipfixes.pressuredoors.desc>A flooding area empty of unprotected people has its doors to dry rooms closed. A player there only gets a shout. Without the suit run only areas already full and under pressure count.</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>Door horizon (s)</cwp.setting.shipfixes.doorhorizon>
   <cwp.setting.shipfixes.starvedwhy>Power shortage diagnosis</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only, no work is sent.</cwp.setting.shipfixes.starvedwhy.desc>
@@ -289,7 +289,7 @@
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>
-  <cwp.setting.root.enabled.desc>The master switch of CWP. Off: from the next round none of CWP's behaviour patches are applied (the settings window and the content fixes stay; adapters for other mods stay bound but idle). On: from the next round.</cwp.setting.root.enabled.desc>
+  <cwp.setting.root.enabled.desc>The master switch of CWP. Off: CWP's bots stop CWP's work at once (they go back to vanilla behaviour); from the next round none of CWP's behaviour patches are applied (the settings window and the content fixes stay; adapters for other mods stay bound but idle). On: from the next round.</cwp.setting.root.enabled.desc>
   <cwp.setting.root.disableunlisted>Turn off unlisted jobs</cwp.setting.root.disableunlisted>
   <cwp.setting.root.disableunlisted.desc>Vanilla jobs not listed in the priority list are turned off.</cwp.setting.root.disableunlisted.desc>
   <cwp.setting.root.toppriority>Top job priority</cwp.setting.root.toppriority>
@@ -728,7 +728,7 @@
   <cwp.setting.suitchoice.enabled.desc>The closest suit that holds the depth and has oxygen is picked.</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>Keep the chosen suit</cwp.setting.suitchoice.keep>
   <cwp.setting.suitrun.enabled>Enabled</cwp.setting.suitrun.enabled>
-  <cwp.setting.suitrun.enabled.desc>When flooding, each bot gets a suit it can reach in time, or hides from pressure.</cwp.setting.suitrun.enabled.desc>
+  <cwp.setting.suitrun.enabled.desc>When flooding, each bot gets a suit it can reach in time, or hides from pressure. Evacuation and keeping dry rooms dry use its pressure forecast.</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>Margin (s)</cwp.setting.suitrun.margin>
   <cwp.setting.suitrun.avoid>Avoid crushing rooms</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>Paths go round a room under crushing pressure when there is another way.</cwp.setting.suitrun.avoid.desc>

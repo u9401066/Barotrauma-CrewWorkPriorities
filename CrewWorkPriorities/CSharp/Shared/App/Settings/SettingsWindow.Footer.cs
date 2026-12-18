@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         /// <summary>What a preset does, in one line (the overview and the confirm).</summary>
         private static string PresetWhat(string name) => name switch
         {
-            "vanilla" => Text("cwpmenu.vanilla.what", "下一回合起 CWP 的行為修補全部拿掉，bot 照原版；其他模組的物品定義修正照常，其他模組的轉接仍掛著但不動作（重開遊戲才完全消失）。"),
+            "vanilla" => Text("cwpmenu.vanilla.what", "CWP 的動作立刻停下；下一回合起 CWP 的行為修補全部拿掉，bot 照原版；其他模組的物品定義修正照常，其他模組的轉接仍掛著但不動作（重開遊戲才完全消失）。"),
             "balanced" => Text("cwpmenu.balanced.what", "CWP 的出廠設定。"),
             "autonomy" => Text("cwpmenu.autonomy.what", "平衡，再加上：清空敵船後去搬物資、聽到怪物警報會換裝。"),
             _ => Text("cwpmenu.prev.what", "換回上一份設定檔；目前的這份會變成上一份。"),

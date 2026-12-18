@@ -452,7 +452,9 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   `KeepWhenDisabled` are patched again: the settings menu (so CWP can be turned back on) and the content fixes (other
   mods' definitions). `Config.Enabled` stays false until the gate patches again at a later round start, so the Lua-hook
   entry points (chat requests) take no work the unpatched round would never run. Integrations bindings made at load stay
-  bound but idle. While gated, `Bindings` and `cwp_compat` say the patches are off.
+  bound but idle. While gated, `Bindings` and `cwp_compat` say the patches are off. A mid-round off sets `Config.Enabled`
+  false at once (SPEC §2.6: the board releases every lease, every rule goes quiet); only the unpatching waits for the next
+  round start (recheck 5 dropped recheck 4's hold until the round's end).
 - **Evacuation** (`Logistics/DivingGear/SuitRun.Evac`): each second, after the suit run's plan, a bot without a suit is
   due when its room's crew-known time to lethal pressure is less than the walk out plus `evacmargin` (or the pressure
   already runs). A due bot's pinned SuitUp offer carries a Life stake (`DivingGear.Board`), every other lease but its own
@@ -467,7 +469,10 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   to the button doesn't cross the compartment; not while someone the shutting door would push into the wet side stands in
   the doorway (a player, or a human not on its dry side: vanilla pushes a body to the side its centre is on), and for
   at most 12 s (A19), after which the flood rule may close it; an unprotected life on the wet side, or anyone in a hatch's
-  opening (the closer's courtesy rule would wait at the button), is waited for as long as they are there (recheck 4).
+  opening (the closer's courtesy rule would wait at the button), is waited for as long as they are there (recheck 4);
+  not someone the push can't harm: protected from the pressure, or down on the dry side (recheck 5; the closer presses
+  for them too). The `doorhorizon` forecast is the suit run's: with `<SuitRun enabled="false">` only rooms known full and
+  under pressure seed a compartment, and evacuation doesn't run (one F3 line at the first flood; recheck 5).
   `AIObjectiveCloseDoor` carries it
   out and stops in the frame anyone comes into the doorway or a player comes near. `DoorControl`'s flood rule leaves every
   held door, every door waiting for someone to leave its doorway (board jobs on) and every door of a compartment someone is
@@ -476,8 +481,8 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   withdraws on held doors only, as §3.9 says, so the two rules never hand a door back and forth. A door the crew shut and
   somebody reopened is respected 45 s (a player at the door or a button, or an unknown "set_state" user such as a remote
   panel) or shut again after 5 s (a bot whose path goes through the door: a path it follows, the door's node from two behind
-  to one ahead; a finished path, the door as its last node or the path it had at the shut count only once the bot is on
-  the other side of the door). A fire-rule closer is not sent to a door under a pressure close lease (recheck 4).
+  to one ahead; a finished path, the door as its last node, a door node behind the current one (recheck 5) or the path it
+  had at the shut count only once the bot is on the other side of the door). A fire-rule closer is not sent to a door under a pressure close lease (recheck 4).
 - **Starved loads** (`DamageControl/Assessment/DamageControl.Starved*`): an important device that is on and below its
   minimum voltage gets one cause, from the grid it is in and a walk of its power wires to the first blocker: no source,
   source down, overload (A18), broken link, relay open, unknown. A cause is said once it has held 2 s, never in a round's

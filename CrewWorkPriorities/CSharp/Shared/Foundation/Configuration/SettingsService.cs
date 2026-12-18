@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
             var changes = Commit(root, console);
             presets++;
             // 2.22.3 review (settings-6, experience-12): what the master gate leaves (said in the window's confirm too).
-            string vanilla = name == "vanilla" ? "｜下一回合起 CWP 停用（其他模組的物品定義修正照常；其他模組的轉接仍掛著但不動作）" : "";
+            string vanilla = name == "vanilla" ? "｜CWP 的動作立刻停下，下一回合起拿掉修補（其他模組的物品定義修正照常；其他模組的轉接仍掛著但不動作）" : "";
             return Done($"[CWP 設定] {Who(who)} 套用預設組合「{Display(name)}」{Kept(saved)}{Summary(changes)}{vanilla}{Tail()}", 0, "preset" + KeptCode(saved), name, changes.Count);
         }
 

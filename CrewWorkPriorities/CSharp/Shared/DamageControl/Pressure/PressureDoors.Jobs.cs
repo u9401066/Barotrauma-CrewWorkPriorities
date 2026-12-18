@@ -114,7 +114,8 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = "cwpdoor".ToIdentifier(),
-                Make = (l, m) => new AIObjectiveCloseDoor(l.Bot, door, dry, m, stillNeeded: () => StillClose(door, l.Bot), priority: () => DoorControl.Priority, button: button),
+                Make = (l, m) => new AIObjectiveCloseDoor(l.Bot, door, dry, m, stillNeeded: () => StillClose(door, l.Bot), priority: () => DoorControl.Priority, button: button,
+                    pushHarmless: c => PushHarmless(door, c)),
                 Done = l => door.IsClosed,
                 Abort = l => AbortWhy(door),
             };

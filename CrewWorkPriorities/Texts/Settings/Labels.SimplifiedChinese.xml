@@ -257,10 +257,10 @@
   <cwp.setting.shipfixes.outsideedge.desc>bot 在船外卡住的地方，大家的路线一段时间内绕开。</cwp.setting.shipfixes.outsideedge.desc>
   <cwp.setting.shipfixes.edgememory>卡点绕开多久（秒）</cwp.setting.shipfixes.edgememory>
   <cwp.setting.shipfixes.evacuate>致命水压前先撤离</cwp.setting.shipfixes.evacuate>
-  <cwp.setting.shipfixes.evacuate.desc>没有防护的 bot 在致命水压来之前离开房间。</cwp.setting.shipfixes.evacuate.desc>
+  <cwp.setting.shipfixes.evacuate.desc>没有防护的 bot 在致命水压来之前离开房间。要开着潜水服路线（用它的水压预测）。</cwp.setting.shipfixes.evacuate.desc>
   <cwp.setting.shipfixes.evacmargin>撤离提前量（秒）</cwp.setting.shipfixes.evacmargin>
   <cwp.setting.shipfixes.pressuredoors>净空后关门保干</cwp.setting.shipfixes.pressuredoors>
-  <cwp.setting.shipfixes.pressuredoors.desc>淹水区没有无防护的人以后，关上通往干房间的门；有玩家在就只喊一声。</cwp.setting.shipfixes.pressuredoors.desc>
+  <cwp.setting.shipfixes.pressuredoors.desc>淹水区没有无防护的人以后，关上通往干房间的门；有玩家在就只喊一声。潜水服路线关着时，只算已经淹满受压的区域。</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>多久内会致命才算淹水区（秒）</cwp.setting.shipfixes.doorhorizon>
   <cwp.setting.shipfixes.starvedwhy>缺电原因诊断</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>开着但没电的重要装置各找一个原因，只印在控制台，不派工作。</cwp.setting.shipfixes.starvedwhy.desc>
@@ -289,7 +289,7 @@
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
-  <cwp.setting.root.enabled.desc>整个 CWP 的开关。关：下一回合起不挂 CWP 的行为补丁（设置窗口和兼容修正保留；其他模组的转接仍挂着但不动作）。开：下一回合起生效。</cwp.setting.root.enabled.desc>
+  <cwp.setting.root.enabled.desc>整个 CWP 的开关。关：CWP 的动作立刻停下（bot 照原版做事），下一回合起不挂 CWP 的行为补丁（设置窗口和兼容修正保留；其他模组的转接仍挂着但不动作）。开：下一回合起生效。</cwp.setting.root.enabled.desc>
   <cwp.setting.root.disableunlisted>没列出的工作关掉</cwp.setting.root.disableunlisted>
   <cwp.setting.root.disableunlisted.desc>优先级清单没列出的原版工作关掉。</cwp.setting.root.disableunlisted.desc>
   <cwp.setting.root.toppriority>最高工作优先级</cwp.setting.root.toppriority>
@@ -728,7 +728,7 @@
   <cwp.setting.suitchoice.enabled.desc>挑撑得住深度、有氧气、最近的潜水服。</cwp.setting.suitchoice.enabled.desc>
   <cwp.setting.suitchoice.keep>维持选定的比例</cwp.setting.suitchoice.keep>
   <cwp.setting.suitrun.enabled>启用</cwp.setting.suitrun.enabled>
-  <cwp.setting.suitrun.enabled.desc>进水时每人分一件来得及拿到的潜水服，来不及就先躲水压。</cwp.setting.suitrun.enabled.desc>
+  <cwp.setting.suitrun.enabled.desc>进水时每人分一件来得及拿到的潜水服，来不及就先躲水压。撤离和关门保干也用它的水压预测。</cwp.setting.suitrun.enabled.desc>
   <cwp.setting.suitrun.margin>保留时间（秒）</cwp.setting.suitrun.margin>
   <cwp.setting.suitrun.avoid>绕开受压的房间</cwp.setting.suitrun.avoid>
   <cwp.setting.suitrun.avoid.desc>有别的路时绕开有致命水压的房间。</cwp.setting.suitrun.avoid.desc>

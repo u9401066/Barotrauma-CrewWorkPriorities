@@ -198,7 +198,8 @@ namespace CrewWorkPriorities
         /// Recheck r4a-4: the poll comes up to a second late, so the window is <see cref="PathBehind"/> nodes behind; a finished
         /// path, the door as the path's last node, or the path it had at the shut (the shut is seen up to a second late, so it
         /// may already be the next one) count only when the bot is now on the other side of the door from <paramref name="side"/>
-        /// (it went through: the door was shut, so it opened it).
+        /// (it went through: the door was shut, so it opened it). Recheck r5a-4: so does a door node behind the current one (a
+        /// new path starting at the door's waypoint and leading away from it is not a pass).
         /// Ref R1: SteeringPath.cs (Nodes, CurrentIndex, Finished), IndoorsSteeringManager.cs (CheckDoorsInPath: NextNode's door;
         /// currentPath replaced only when a new path is found; Reset doesn't clear it), WayPoint.ConnectedDoor @ v1.15.40.0.
         /// </summary>
@@ -215,7 +216,7 @@ namespace CrewWorkPriorities
             }
             if (at < 0) { return false; }
             bool crossed = side != 0 && SideOf(door, bot) == -side;
-            bool doubtful = path.Finished || at == last || ReferenceEquals(stale, path);
+            bool doubtful = path.Finished || at == last || at < path.CurrentIndex || ReferenceEquals(stale, path);
             return !doubtful || crossed;
         }
 

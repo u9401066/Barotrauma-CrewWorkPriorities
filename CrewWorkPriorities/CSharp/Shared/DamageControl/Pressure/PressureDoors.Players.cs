@@ -130,6 +130,31 @@ namespace CrewWorkPriorities
         /// <summary>Within <paramref name="range"/> px of the door.</summary>
         private static bool Near(Character c, Door door, float range) => Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < range * range;
 
+        /// <summary>
+        /// 2.22.3 recheck (r5a-1): vanilla's push can't harm this one, so a pressure close doesn't wait for it in a hatch's
+        /// opening: never a player (D3); someone protected from the pressure (either side), or someone down on the dry side
+        /// (pushed to the side its centre is on: Ref R27, Door.PushCharactersAway :725 @ v1.15.40.0).
+        /// </summary>
+        private static bool PushHarmless(Character c, Boundary b) =>
+            c != null && !c.IsPlayer && (c.IsProtectedFromPressure || c.IsImmuneToPressure || (c.IsIncapacitated && DrySide(c, b)));
+
+        /// <summary>For the pressure close's objective (recheck r5a-1): <see cref="PushHarmless(Character, Boundary)"/> at this boundary door; false for any other door.</summary>
+        internal static bool PushHarmless(Door door, Character c) => door != null && boundaries.TryGetValue(door, out var b) && PushHarmless(c, b);
+
+        /// <summary>Recheck r5a-1: someone the closer's courtesy rule would wait for in the opening but the push can't harm: one detail line per door and person.</summary>
+        private static void NoteHarmless(Boundary b, Character closer, double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == closer || !Doorways.InTheWay(b.Door, c) || !PushHarmless(c, b)) { continue; }
+                if (Note("pushok", b.Door.Item.ID, c.ID, now, null))
+                {
+                    Log.Detail(LogArea.Damage, $"[CWP 撤離] {Name(b)} 照關：{c.Name} 在門口，但門推開他也不會有事（有防護，或倒在乾的那一側）");
+                }
+                return;
+            }
+        }
+
         /// <summary>On the door's wet side: the same side of it as its compartment room (by x for a door, by y for a hatch).</summary>
         private static bool WetSide(Character c, Boundary b)
         {

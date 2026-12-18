@@ -184,12 +184,21 @@ self-test, the replay tool build, the HarmonyX version check.
 - A bot that goes back through a door it shut is recognised more often (5 s before it is shut again, not 45 s).
 - A bot due to evacuate whose way out was too dangerous checks the way again every 3 s, so it still leaves early once
   the fire is out or the creature is gone.
-- Turning CWP off (or the Vanilla preset) mid-round now really waits for the next round, as the window says; until
-  then CWP keeps running as before. The settings load line says 「本回合照常、下一回合起停用」.
 - The fire rule no longer sends a second bot to a door a pressure close job is already closing.
 - `cwp_reload` now updates open settings windows like an edit of the file does.
 - 上一份 (Previous): a `settings.prev.xml` that can't be read (locked, no access) is reported as a read failure, not as
   missing.
+
+### Recheck fixes, round 5 (same switches)
+- Turning CWP off mid-round (or the Vanilla preset) stops CWP's work at once again, as in 2.22.2; only the removal of
+  its patches waits for the next round. The load line says 「CWP 的動作已經停下，修補下一回合拿掉」.
+- A door or hatch is no longer held open by someone its closing can't hurt: a crewman in a diving suit (either side),
+  or one lying downed on the dry side. The close job goes ahead and the closer presses (F3 「照關：…」).
+- A bot walking away from a door it just shut is no longer taken for the one who reopened it (a remote panel's opening
+  is respected 45 s again).
+- Evacuation and the forecast for closing doors come from the suit run: with `<SuitRun enabled="false">` F3 now says so
+  once at the first flood, and the settings texts mention it.
+- The live check no longer reports a door the flood rule leaves open on purpose (water not high enough yet, no free bot).
 
 ## [2.22.2] - 2026-12-18
 

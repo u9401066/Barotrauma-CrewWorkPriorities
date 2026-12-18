@@ -279,15 +279,18 @@ namespace CrewWorkPriorities
         private static bool Elsewhere(Submarine sub, Character user) =>
             sub != user.Submarine && !(sub != null && user.Submarine != null && HomeScope.IsHome(sub) && HomeScope.IsHome(user.Submarine) && sub.IsConnectedTo(user.Submarine));
 
-        /// <summary>Why <paramref name="closer"/> shouldn't close this door right now; null: go ahead.</summary>
-        internal static string HoldOpen(Door door, Character closer, bool onPurpose = false)
+        /// <summary>
+        /// Why <paramref name="closer"/> shouldn't close this door right now; null: go ahead. <paramref name="harmless"/>
+        /// (2.22.3 recheck r5a-1, a pressure close): someone in the doorway it says the push can't harm isn't waited for.
+        /// </summary>
+        internal static string HoldOpen(Door door, Character closer, bool onPurpose = false, Func<Character, bool> harmless = null)
         {
             onPurpose |= direct;
             if (!Settings.Enabled || !Settings.Courtesy || door.IsBroken || !Narrow(door)) { return null; }
             double now = Timing.TotalTime;
             foreach (var c in Character.CharacterList)
             {
-                if (c != closer && Counts(c) && InDoorway(door, c)) { return $"{c.Name} 在門口"; }
+                if (c != closer && Counts(c) && InDoorway(door, c) && harmless?.Invoke(c) != true) { return $"{c.Name} 在門口"; }
             }
             if (InOwnHatch(door, closer)) { return "自己還在艙口裡"; }
             if (!onPurpose && Path(closer) is SteeringPath path && Between(door, closer.WorldPosition, path.CurrentNode.WorldPosition)) { return "自己還沒過去"; }

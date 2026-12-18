@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
         private readonly Item preferred;
         /// <summary>The door shuts in a fire (DoorControl.Fire).</summary>
         private readonly bool fire;
+        /// <summary>2.22.3 recheck (r5a-1): for a pressure close, someone in the opening the door's push can't harm (not waited for); null: everyone is.</summary>
+        private readonly Func<Character, bool> pushHarmless;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
@@ -53,7 +55,7 @@ namespace CrewWorkPriorities
         private float pressTimer;
 
         public AIObjectiveCloseDoor(Character character, Door door, Hull dry, AIObjectiveManager objectiveManager,
-            Func<bool> stillNeeded = null, Func<float> priority = null, Item button = null, bool fire = false)
+            Func<bool> stillNeeded = null, Func<float> priority = null, Item button = null, bool fire = false, Func<Character, bool> pushHarmless = null)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
@@ -63,6 +65,7 @@ namespace CrewWorkPriorities
             this.priority = priority;
             preferred = button;
             this.fire = fire;
+            this.pushHarmless = pushHarmless;
         }
 
         public override float GetPriority()
@@ -111,7 +114,7 @@ namespace CrewWorkPriorities
                 pressTimer -= deltaTime;
                 if (pressTimer > 0f) { return; }
                 // Someone in the doorway (or about to come through): wait, without using up the tries.
-                if (Doorways.HoldOpen(Door, character, onPurpose: true) is string wait)
+                if (Doorways.HoldOpen(Door, character, onPurpose: true, harmless: pushHarmless) is string wait)
                 {
                     if (double.IsNaN(WaitingSince)) { WaitingSince = Timing.TotalTime; }
                     WaitingFor = wait;

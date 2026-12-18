@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// evacuate (2.22.3 C0, SPEC §3.8; K3): an unprotected bot leaves a room before the crew-known ETA to lethal pressure
         /// (ETA &lt; walk-out + evacmargin), as a Life stake on the pinned SuitUp offer. Off: 2.22.2's suit run (danger under 60 s).
+        /// Runs inside the suit run (SPEC §3.8): with &lt;SuitRun enabled="false"&gt; nobody leaves early (recheck r5b-1: said in F3).
         /// </summary>
         public static readonly Switch Evacuate = Add("ShipFixes", "evacuate", true, "致命水壓前先撤離");
         /// <summary>evacmargin: seconds (5-60) added to the walk-out time at which evacuation starts (APPROX A16).</summary>
@@ -42,6 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// pressuredoors (2.22.3 C0, SPEC §3.9; K3): a flooding compartment empty of unprotected people has its boundary doors
         /// to dry rooms closed by board jobs (Ship layer); a player there or at the door: never closed, a bot only shouts (D3).
+        /// The doorhorizon seeds read the suit run's forecast: with &lt;SuitRun enabled="false"&gt; only rooms known full and under
+        /// pressure seed (recheck r5b-1: said in F3).
         /// </summary>
         public static readonly Switch PressureDoors = Add("ShipFixes", "pressuredoors", true, "淨空後關門保乾");
         /// <summary>doorhorizon: seconds (30-600) within which a room must turn lethal to count as part of a compartment.</summary>

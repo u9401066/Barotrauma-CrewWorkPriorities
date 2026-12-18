@@ -224,6 +224,13 @@ namespace CrewWorkPriorities
             pressureShut.Add(door);
         }
 
+        /// <summary>
+        /// 2.22.3 recheck (r5a-3): the flood rule would give this door a job now if PressureDoors left it (no job out, not
+        /// cooling, the water high enough, no player in the doorway, a free bot): for the live check's released doors.
+        /// </summary>
+        internal static bool WouldTake(Door door, double now) =>
+            door?.Item != null && Config.Enabled && !Assigned(door) && !Cooling(door, now) && NeedsClosing(door, out var wet, out _) && !PlayerInDoorway(door) && PickBot(door, wet) != null;
+
         private static bool PlayerInDoorway(Door door) => Character.CharacterList.Any(c =>
             !c.IsBot && !c.IsDead && !c.IsIncapacitated &&
             Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < DoorwayRange * DoorwayRange);

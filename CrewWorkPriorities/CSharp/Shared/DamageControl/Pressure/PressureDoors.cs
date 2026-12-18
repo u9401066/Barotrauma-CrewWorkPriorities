@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Door> released = new HashSet<Door>();
         /// <summary>Since when each door has waited for someone to leave its doorway without a break (recheck r3a-1: capped at <see cref="DoorwayWait"/>).</summary>
         private static readonly Dictionary<Door, double> doorwaySince = new Dictionary<Door, double>();
+        /// <summary>Recheck r5a-3: since when each released door has been one the flood rule would take and hasn't (its own clock, not the doorway's).</summary>
+        private static readonly Dictionary<Door, double> untakenSince = new Dictionary<Door, double>();
         /// <summary>The doors held open this round (counted once each for the round line; 2.22.3 review, experience-10).</summary>
         private static readonly HashSet<int> heldDoors = new HashSet<int>();
         /// <summary>Lines said once per state, with when each state was last seen.</summary>
@@ -76,6 +78,7 @@ namespace CrewWorkPriorities
             heldSince.Clear();
             heldDoors.Clear();
             closedCount = shoutCount = 0;
+            noForecastSaid = false;
         }
 
         /// <summary>The rules stopped (the switch off, damage control over): this second's sets and the holds' times emptied.</summary>
@@ -84,6 +87,7 @@ namespace CrewWorkPriorities
             ClearSecond();
             heldSince.Clear();
             doorwaySince.Clear();
+            untakenSince.Clear();
         }
 
         /// <summary>This second's sets emptied before they are worked out again.</summary>
@@ -110,6 +114,7 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             if (Fixes.PressureDoors.On && Config.Enabled && Config.IsAuthority) { Touches(now); }
+            if (Config.Enabled && Config.IsAuthority && DamageControl.Flooding) { NoForecast(); }
             if (!Active)
             {
                 if (compartments.Count > 0 || held.Count > 0 || d3.Count > 0 || closeable.Count > 0) { Clear(); }
@@ -175,6 +180,7 @@ namespace CrewWorkPriorities
                             Note("doorwaycap", b.Door.Item.ID, standing.ID, now, $"[CWP 撤離] {Name(b)} 等 {standing.Name} 離開門口超過 {DoorwayWait:0} 秒 → " +
                                 (taken ? "交給隔艙規則" : "隔艙規則現在不關（水還不夠多），先開著"));
                             released.Add(b.Door);
+                            Untaken(b.Door, now);
                             continue;
                         }
                         // 2.22.3 recheck (r2b-2): still this module's door, so DoorControl's flood rule doesn't shut it on them.
@@ -185,10 +191,12 @@ namespace CrewWorkPriorities
                         }
                         continue;
                     }
+                    NoteHarmless(b, closer, now);
                     closeable.Add(b.Door);
                 }
             }
             foreach (var door in new List<Door>(doorwaySince.Keys)) { if (!waiting.Contains(door)) { doorwaySince.Remove(door); } }
+            foreach (var door in new List<Door>(untakenSince.Keys)) { if (!released.Contains(door)) { untakenSince.Remove(door); } }
             foreach (var door in new List<Door>(heldSince.Keys)) { if (!HoldsOpen(door)) { heldSince.Remove(door); } }
             foreach (var door in held.Keys) { if (!heldSince.ContainsKey(door)) { heldSince[door] = now; } }
             foreach (var door in d3.Keys) { if (!heldSince.ContainsKey(door)) { heldSince[door] = now; } }
@@ -232,12 +240,13 @@ namespace CrewWorkPriorities
         /// is on, so a human on the dry side (awake or not) ends up dry and a creature is no life to protect: neither holds
         /// the door (a free bot idling there, or a downed crewman, kept it open with no limit). Recheck r4a-2: also anyone the
         /// closer's courtesy rule waits for in a hatch's or other narrow door's opening, either side (Doorways.InTheWay: the
-        /// closer would stand at the button and never press).
+        /// closer would stand at the button and never press); recheck r5a-1: never one the push can't harm (<see cref="PushHarmless(Character, Boundary)"/>:
+        /// protected, either side; down on the dry side), so a suited swimmer in the shaft doesn't hand the door to the flood rule.
         /// Ref R27: Door.cs PushCharactersAway :725 (dir from the character's position) @ v1.15.40.0.
         /// </summary>
         private static bool Blocks(Character c, Boundary b)
         {
-            if (c == null || c.Removed || c.IsDead || !c.Enabled) { return false; }
+            if (c == null || c.Removed || c.IsDead || !c.Enabled || PushHarmless(c, b)) { return false; }
             if (Doorways.InTheWay(b.Door, c)) { return true; }
             return Near(c, b.Door, DoorwayRange) && (c.IsPlayer || (c.IsHuman && !DrySide(c, b)));
         }
@@ -246,11 +255,12 @@ namespace CrewWorkPriorities
         /// 2.22.3 recheck (r4a-1/r4a-2): a blocker the door waits for as long as it is there, past <see cref="DoorwayWait"/>:
         /// an unprotected life (<see cref="Counts"/>) the push would leave on the wet side (its room may still say the dry one:
         /// vanilla keeps the last room in a doorway's gap), or one the closer's courtesy rule waits for (the flood rule's
-        /// closer would wait at the button just the same).
+        /// closer would wait at the button just the same), unless the push can't harm it (recheck r5a-1: a downed crewman by a
+        /// floor hatch on the dry side, a suited swimmer in the shaft held the hatch open with no limit).
         /// Ref R27: Ragdoll.FindHull (keeps CurrentHull near a room-to-room gap), Door.PushCharactersAway @ v1.15.40.0.
         /// </summary>
         private static bool Waits(Character c, Boundary b) =>
-            Doorways.InTheWay(b.Door, c) || (Counts(c) && Near(c, b.Door, DoorwayRange) && !DrySide(c, b));
+            (Doorways.InTheWay(b.Door, c) && !PushHarmless(c, b)) || (Counts(c) && Near(c, b.Door, DoorwayRange) && !DrySide(c, b));
 
         /// <summary>Clearly on the door's dry side (the opposite side of it from its compartment room; by x for a door, by y for a hatch).</summary>
         private static bool DrySide(Character c, Boundary b)
@@ -308,8 +318,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// For the live check (recheck r4a-3): the doors handed to DoorControl's flood rule after waiting over
-        /// <paramref name="seconds"/> for their doorway that are still open with no close job (the flood rule didn't take them).
+        /// For the live check (recheck r4a-3): the doors handed to DoorControl's flood rule that are still open with no close
+        /// job although for over <paramref name="seconds"/> the rule would have taken them (recheck r5a-3: water high enough,
+        /// no cooldown, a free bot; "not yet" is no failure, and the doorway's wait doesn't count).
         /// </summary>
         internal static List<Door> UnclosedReleased(double seconds)
         {
@@ -318,9 +329,16 @@ namespace CrewWorkPriorities
             foreach (var door in released)
             {
                 if (door?.Item == null || door.Item.Removed || !door.IsOpen || DoorControl.Assigned(door) || leasedDoors.ContainsKey(door)) { continue; }
-                if (doorwaySince.TryGetValue(door, out double since) && now - since > seconds) { doors.Add(door); }
+                if (untakenSince.TryGetValue(door, out double since) && now - since > seconds) { doors.Add(door); }
             }
             return doors;
+        }
+
+        /// <summary>Recheck r5a-3: a released door's clock while the flood rule would take it (<see cref="DoorControl.WouldTake"/>) and hasn't.</summary>
+        private static void Untaken(Door door, double now)
+        {
+            if (!DoorControl.WouldTake(door, now)) { untakenSince.Remove(door); }
+            else if (!untakenSince.ContainsKey(door)) { untakenSince[door] = now; }
         }
 
         /// <summary>The door in words for the log: "壓載艙↔走廊的門".</summary>
