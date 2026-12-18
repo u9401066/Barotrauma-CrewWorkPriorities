@@ -66,6 +66,7 @@ namespace CrewWorkPriorities
             air.Clear();
             jobs.Clear();
             badSpares.Clear();
+            ResetPower();
             spares.Clear();
             fitCache.Clear();
             ResetAirWarn();

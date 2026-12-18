@@ -350,7 +350,12 @@ namespace CrewWorkPriorities
             double wait = Math.Min((objective.Critical ? CriticalCooldown : FailCooldown) * Math.Pow(2, machine.Fails - 1), MaxCooldown);
             machine.CooldownUntil = now + wait;
             var spare = objective.Spare;
-            if (spare != null && !spare.IsOwnedBy(job.Bot)) { badSpares[spare] = now + BadSpareTime; }
+            if (spare != null && !spare.IsOwnedBy(job.Bot))
+            {
+                // 2.22.8 (K3, W5): with the wave-2 jobs the failure memory keeps this bot off the spare (the same 30 s).
+                if (BoardOn) { FailMemory.Note(job.Bot, SpareKey(spare), EndCause.BadSpare, now, $"拿不到 {spare.Name}", (float)BadSpareTime); }
+                else { badSpares[spare] = now + BadSpareTime; }
+            }
             // The spare it had already fetched goes back into a cabinet of its own place.
             if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot && job.Bot.AIController is HumanAIController ai) { ai.StoreItem(spare); }
             Log(machine.Place, $"{Label(machine.Item)}：{job.Bot.Name} 沒換成（{why}）→ {wait:0} 秒後再看", Color.Orange);

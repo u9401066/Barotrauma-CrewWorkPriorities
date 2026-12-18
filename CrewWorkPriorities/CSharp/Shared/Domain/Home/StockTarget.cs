@@ -169,6 +169,8 @@ namespace CrewWorkPriorities
         private static readonly RemedyKind[] cells = { RemedyKind.Refill, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
         private static readonly RemedyKind[] turretAmmo = { RemedyKind.Load, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Salvage, RemedyKind.Advise };
         private static readonly RemedyKind[] announce = { RemedyKind.Announce };
+        /// <summary>2.22.8 (K3, SPEC-2.22.8 §3.8 P2): the battery is charged by PowerFeed's jobs (with reactor headroom), else announced.</summary>
+        private static readonly RemedyKind[] battery = { RemedyKind.Charge, RemedyKind.Announce };
         private static readonly RemedyKind[] advise = { RemedyKind.Advise };
         /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with nothing to move, bin or pile the row announces.</summary>
         private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
@@ -179,8 +181,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.7 (C0, SPEC-2.22.7 §3.1, contract for K1's ledger): a row's remedies, best first (the ledger tries them in this
         /// order and publishes the first one possible now through its owner, §3.2). Oxygen tanks are never crafted (D5: vanilla
-        /// makes them empty); medicine is report-only (MedicalCrafting stays its crafter, D-7.22); the battery only announces
-        /// (2.22.8's power owner acts); the station's rows take from the sub's surplus. Never null; empty for a kind with no row.
+        /// makes them empty); medicine is report-only (MedicalCrafting stays its crafter, D-7.22); the battery is charged by
+        /// 2.22.8's PowerFeed jobs, else announced; the station's rows take from the sub's surplus. Never null; empty for a kind with no row.
         /// </summary>
         public static IReadOnlyList<RemedyKind> Remedies(StockKind kind, HomeSide side) => side == HomeSide.Station
             ? (kind is StockKind.O2Tanks or StockKind.ReactorFuel ? move : none)
@@ -193,7 +195,7 @@ namespace CrewWorkPriorities
                 StockKind.FuelRods => rods,
                 StockKind.Cells => cells,
                 StockKind.TurretAmmo => turretAmmo,
-                StockKind.Battery => announce,
+                StockKind.Battery => battery,
                 StockKind.Medicine => advise,
                 StockKind.Blood => announce,
                 StockKind.Storage => storage,

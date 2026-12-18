@@ -1,4 +1,4 @@
-// contract 2.22.8 C0 (SPEC-2.22.8 §3.7, §4.1, D-8.27). Owner after fan-out: K3 (the reactor's single owner) fills Mode; the
+// contract 2.22.8 C0 (SPEC-2.22.8 §3.7, §4.1, D-8.27); K3 filled Mode (with Wanted and Urgency). The
 // shapes of ReactorMode, ReactorReading and OwnerState are frozen (fields may be added at the end, none renamed). Pure: BCL
 // only, no game type, the time is a field.
 namespace CrewWorkPriorities
@@ -96,9 +96,44 @@ namespace CrewWorkPriorities
     internal static class ReactorRules
     {
         /// <summary>
-        /// The mode for <paramref name="r"/> given the owner's state <paramref name="s"/> (Leave, Cool, PowerUp, Swap, Auto, else
-        /// Ward; a change waits Hysteresis.OwnerHold unless the new mode is more urgent). C0 stub: Ward (K3 fills it).
+        /// The mode for <paramref name="r"/> given the owner's state <paramref name="s"/>: the wanted mode (<see cref="Wanted"/>)
+        /// at once when it is the same or more urgent (<see cref="Urgency"/>); a less urgent one only after the current mode has
+        /// gone <see cref="Hysteresis.OwnerHold"/> seconds unwanted. <see cref="OwnerState.Since"/> is the last second the
+        /// current mode was still wanted (the caller refreshes it while it is), so the dwell is counted from when its need
+        /// went, not from when it began (D-8.27: a rule with a dwell, not a tracked machine).
         /// </summary>
-        public static ReactorMode Mode(in ReactorReading r, in OwnerState s) => ReactorMode.Ward;
+        public static ReactorMode Mode(in ReactorReading r, in OwnerState s)
+        {
+            var wanted = Wanted(r);
+            if (wanted == s.Mode || Urgency(wanted) > Urgency(s.Mode)) { return wanted; }
+            return s.Now - s.Since >= Hysteresis.OwnerHold ? wanted : s.Mode;
+        }
+
+        /// <summary>
+        /// The mode the reading asks for now, the most urgent first: Leave (the meltdown blast is coming: a finite
+        /// <see cref="ReactorReading.MeltdownSeconds"/>), Cool (overheating), PowerUp (no power, or the source is down), Swap
+        /// (a spent rod, or the early swap in danger), Auto (on manual, no player its last user: also the Overload answer),
+        /// else Ward (watch the fuel; the caller offers it only while the warden's own rule wants one).
+        /// </summary>
+        public static ReactorMode Wanted(in ReactorReading r)
+        {
+            if (!float.IsInfinity(r.MeltdownSeconds) && !float.IsNaN(r.MeltdownSeconds)) { return ReactorMode.Leave; }
+            if (r.Overheat) { return ReactorMode.Cool; }
+            if (r.NoPower) { return ReactorMode.PowerUp; }
+            if (r.RodsSpent > 0 || r.EarlySwap) { return ReactorMode.Swap; }
+            if (!r.AutoTemp && !r.LastUserWasPlayer) { return ReactorMode.Auto; }
+            return ReactorMode.Ward;
+        }
+
+        /// <summary>How urgent a mode is (higher first): Leave 5, Cool 4, PowerUp 3, Swap 2, Auto 1, Ward 0.</summary>
+        public static int Urgency(ReactorMode mode) => mode switch
+        {
+            ReactorMode.Leave => 5,
+            ReactorMode.Cool => 4,
+            ReactorMode.PowerUp => 3,
+            ReactorMode.Swap => 2,
+            ReactorMode.Auto => 1,
+            _ => 0,
+        };
     }
 }

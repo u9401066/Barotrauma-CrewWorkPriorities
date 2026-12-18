@@ -98,6 +98,8 @@ namespace CrewWorkPriorities
             /// <summary>2.21.0: the rods in it last second (a player handling the inventory changes them) and when they last changed not by the warden.</summary>
             public int Contents;
             public double ContentsChangedAt = double.NegativeInfinity;
+            /// <summary>2.22.8 (K3): the reactor's single owner (&lt;BoardFixes reactorowner&gt;).</summary>
+            public readonly Seat Seat = new Seat();
         }
 
         private sealed class Job
@@ -107,9 +109,12 @@ namespace CrewWorkPriorities
             public double Started;
             /// <summary>The wait for the recycle line was logged (once per swap).</summary>
             public bool HoldSaid;
-            /// <summary>2.21.0: its Errand lease on the work board (claims on), and why that lease expired (the job then ends as on its timeout).</summary>
-            public BoardLease Lease;
+            /// <summary>2.21.0: why its Errand lease on the work board expired (the job then ends as on its timeout).</summary>
             public string LeaseWhy;
+            /// <summary>2.22.8 (K3): run by the reactor's owner on its own lease (the owner's Swap mode; no errand claim).</summary>
+            public bool Owned;
+            /// <summary>2.22.8 (K3): the legacy errand claim's latch is cleared (the job ended).</summary>
+            public bool ErrandDone;
         }
 
         private static readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
@@ -141,6 +146,7 @@ namespace CrewWorkPriorities
             ResetWarden();
             ResetContent();
             ResetShadow();
+            ResetOwner();
         }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
