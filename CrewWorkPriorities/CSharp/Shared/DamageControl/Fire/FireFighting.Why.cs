@@ -49,7 +49,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.4 recheck (r2a-2): some other burning room holds more fire-team leases than its share (<see cref="TeamFor"/>;
-        /// TeamHull sends a member to its nearest burning room whatever the share). No allocation of its own.
+        /// TeamHull sends a member to its nearest burning room whatever the share). No allocation (2.22.4 recheck r3a-3:
+        /// ClaimBook.Holders is the struct-enumerated key collection).
         /// </summary>
         private static bool OverShareElsewhere(Hull hull)
         {

@@ -39,9 +39,8 @@ namespace CrewWorkPriorities
                 // board's tick, which may read them. Only decisions and records, like the rest of Refresh.
                 DomainHost.Tick();
                 // 2.22.2: the incident book (L1) from its sources' signals, after the domains and before the board reads it.
-                IncidentBook.Tick();
                 // 2.22.4: the ship mode (L0) from this second's signals and incidents (it ticks in both slicer modes).
-                ShipMode.Tick();
+                IncidentsAndShipMode();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
                 // 2.22.4: the roster half, the crew members' machines (L3) from it, then the solve half (phases 5 and 6).
@@ -60,7 +59,7 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.World, WorldState.Situation, 2f, false);
             Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
             Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); }, 2f, false);
-            Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentBook.Tick(); ShipMode.Tick(); }, 2f, false);
+            Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentsAndShipMode(); }, 2f, false);
             Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
             Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);
@@ -120,6 +119,19 @@ namespace CrewWorkPriorities
             // The journal names CWP's own trips by what they are ("拿 繃帶 給 Carlton"), vanilla's objectives as before.
             var vanillaWords = Journal.Describe;
             Journal.Describe = o => o != null && Managed.TryGet(o, out var trip) ? trip.Describe() : vanillaWords(o);
+        }
+
+        /// <summary>
+        /// 2.22.4 recheck (r3b-1): the incident book and the ship mode, each in its own try, so a fault in one (a feed on a
+        /// half-removed hull) neither stops the ship mode (which would go stale and fall back) nor, in the lazy chain, the
+        /// board's roster, solve, actuator and outcome monitors after it. Each fault is named ("[CWP 例外] 事故簿", "船的模式").
+        /// </summary>
+        private static void IncidentsAndShipMode()
+        {
+            try { IncidentBook.Tick(); }
+            catch (System.Exception e) { ModLog.Error("事故簿", e); }
+            try { ShipMode.Tick(); }
+            catch (System.Exception e) { ModLog.Error("船的模式", e); }
         }
     }
 }

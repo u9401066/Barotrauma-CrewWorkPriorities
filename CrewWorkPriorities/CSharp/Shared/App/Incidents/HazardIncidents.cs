@@ -135,14 +135,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// §9: once per run (until the radio delivers it), while the incident is unstaffed with no declared reason and nobody is free for it (or
-        /// <paramref name="blocker"/> says why nobody can: no welding fuel), the nearest bot that knows of it says so on the
-        /// radio with its event key ("breach:&lt;hull&gt;", "fire:&lt;hull&gt;"), so one bot says it.
+        /// §9: once per run (until the radio delivers it), while nobody is on the incident (Detected or Unstaffed) with no
+        /// declared reason and nobody is free for it (or <paramref name="blocker"/> says why nobody can: no welding fuel),
+        /// the nearest bot that knows of it says so on the radio with its event key ("breach:&lt;hull&gt;",
+        /// "fire:&lt;hull&gt;"), so one bot says it. 2.22.4 recheck (r3a-1): Detected too, so it speaks before the board's
+        /// 「沒人走得開」 (the feeds run before the board's solve) and replaces it; not in a spell whose board line was
+        /// already delivered (IncidentBook.Spoken: one line per event).
         /// </summary>
         internal static void MaybeSay(IncidentKind kind, Hull hull, Entity known, string blocker)
         {
             int key = hull.ID;
-            if (IncidentBook.State(kind, key) != IncidentState.Unstaffed || IncidentBook.Said(kind, key) || IncidentBook.Deferred(kind, key) != null) { return; }
+            var state = IncidentBook.State(kind, key);
+            if ((state != IncidentState.Detected && state != IncidentState.Unstaffed) || IncidentBook.Said(kind, key)
+                || IncidentBook.Spoken(kind, key) || IncidentBook.Deferred(kind, key) != null) { return; }
             if (blocker == null && FreeFor(kind, hull).Count > 0) { return; }
             var speaker = Speaker(kind, hull, known);
             if (speaker == null) { return; }
@@ -153,8 +158,8 @@ namespace CrewWorkPriorities
                 : Lines.Get("incident.breach.nobody", "[room]破了洞，現在沒人能去補（[why]）！", ("room", room), ("why", why));
             var stake = kind == IncidentKind.Fire && PeopleNear(hull) ? Speech.LifeWarning : ShipWarning;
             // 2.22.4 review (experience-3): said once the radio delivered it; a line the crisis caps (D7) dropped is tried again
-            // next second (the board's own "nobody can get away" line speaks meanwhile, IncidentBook.VoicesFor). 2.22.4 recheck
-            // (r2a-1, r2a-7): once the board's line was delivered it counts as said (IncidentBook.BoardSaid), so not both.
+            // next second unless the board's own "nobody can get away" line, free to speak meanwhile (IncidentBook.VoicesFor),
+            // was delivered in this spell (IncidentBook.BoardSaid, r3a-1): then not both.
             if (Speech.Say(speaker, Talk.Help, Topic.Damage, text, $"cwpincident{(int)kind}.{key}", IncidentBook.SpeechKey(kind, key), stake, LineCooldown))
             {
                 IncidentBook.MarkSaid(kind, key);

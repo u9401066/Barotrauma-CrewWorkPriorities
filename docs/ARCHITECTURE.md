@@ -557,8 +557,9 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   home hull on fire (`Breach.Feed`, `Fire.Feed`): Detected → Unstaffed or Assigned → Working → Contained → Recovered →
   Closed → Retired. A run nobody is sent to carries its owner's declared reason (`Dispatch.WhyUnstaffed`,
   `FireFighting.WhyUnstaffed`, `Deferred`); a run with no reason past 30 s (fire 15 s) is the red I1 line
-  「沒人派也沒說原因」, and I2 leaves runs with a reason alone. The radio line 「[room]破了洞，現在沒人能去補」 replaces the
-  board's 「沒人走得開」 only once it was really said. Key lines: begin, →Unstaffed, →Contained (at most 3 a run); the rest is
+  「沒人派也沒說原因」, and I2 leaves runs with a reason alone. The radio line 「[room]破了洞，現在沒人能去補」 speaks as soon
+  as nobody is free (Detected too, before the board's solve) and, once really said, replaces the board's 「沒人走得開」;
+  the board's line is the fallback where it could not speak. One line per spell with nobody on it. Key lines: begin, →Unstaffed, →Contained (at most 3 a run); the rest is
   Board detail.
 - **The frame driver (`<RuntimeFixes slicer framecap slicedms phasebudget patchclock>`).** See "While playing". A phase
   over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still

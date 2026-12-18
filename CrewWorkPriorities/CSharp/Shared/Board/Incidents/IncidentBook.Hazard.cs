@@ -53,7 +53,12 @@ namespace CrewWorkPriorities
                 ShipEvents.Publish(ShipEventKind.IncidentChanged, key, key);
                 if (to == IncidentState.Retired) { break; }
             }
+            // 2.22.4 recheck (r3a-2): someone is on it (or it is out): the next spell with nobody on it gets its own line.
+            if (!Unmanned(State(kind, key))) { run.Line = SpellLine.None; }
         }
+
+        /// <summary>2.22.4 recheck (r3a-1, r3a-2): a state with nobody on the hazard (Detected or Unstaffed: its "nobody" line may speak).</summary>
+        private static bool Unmanned(IncidentState? state) => state == IncidentState.Detected || state == IncidentState.Unstaffed;
 
         /// <summary>
         /// The round's counts of one change: contained (it reached Contained, or it went with the hull's outer gaps closed or
@@ -86,10 +91,18 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4: the incident's "nobody can get to it" line was said this run (true too when there is no such incident).</summary>
         public static bool Said(IncidentKind kind, int key) => !runs.TryGetValue((kind, key), out var run) || run.Said;
 
+        /// <summary>
+        /// 2.22.4 recheck (r3a-1, r3a-2): a "nobody" line (the incident's or the board's) was delivered in the current spell
+        /// with nobody on it (true too when there is no such incident), so the incident's line waits for the next spell.
+        /// </summary>
+        public static bool Spoken(IncidentKind kind, int key) => !runs.TryGetValue((kind, key), out var run) || run.Line != SpellLine.None;
+
         /// <summary>2.22.4: the incident's line was said (once per run; 2.22.4 review: only when the radio delivered it).</summary>
         public static void MarkSaid(IncidentKind kind, int key)
         {
-            if (runs.TryGetValue((kind, key), out var run)) { run.Said = true; }
+            if (!runs.TryGetValue((kind, key), out var run)) { return; }
+            run.Said = true;
+            run.Line = SpellLine.Incident;
         }
 
         /// <summary>2.22.4: how many runs of this kind are in this state now (no allocation).</summary>
@@ -117,30 +130,27 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.4 (§9): the incident line spoke for this offer (a seal duty or a fire team on a hull whose breach or fire
-        /// incident is unstaffed and whose "nobody can get to it" line the radio delivered this run), so the board's own
-        /// "nobody can get away" line is not said too (one line per event). 2.22.4 review (incidents-4, experience-3): only
-        /// then; in every other case (detected, a declared reason or a dead letter, extra hands for an assigned hull, a line
-        /// the crisis caps dropped) the board's line speaks as in 2.22.3, and once delivered it stands for the incident's
-        /// line (<see cref="BoardSaid"/>).
+        /// incident has nobody on it and whose "nobody can get to it" line the radio delivered in this spell), so the board's
+        /// own "nobody can get away" line is not said too (the incident line replaces it). 2.22.4 recheck (r3a-1): the
+        /// incident line now speaks first (as soon as nobody is free, Detected too, in the same second before the board's
+        /// solve); the board's line speaks only where it could not (a declared reason or a dead letter, someone still free
+        /// for it, nobody who knows of it able to speak, a line the crisis caps dropped, or a later spell of the same run).
         /// </summary>
         public static bool VoicesFor(in WorkOffer offer) =>
             HazardOf(offer, out var kind, out int key) && Enabled(kind) && Spoke(kind, key);
 
         /// <summary>
-        /// 2.22.4 recheck (r2a-1, r2a-7; §9 "one line per event, not two"): the board's own "nobody can get away" line was
-        /// delivered for this offer. A breach or fire incident on its hull that is still open with no declared reason
-        /// (Detected or Unstaffed, where the incident line would speak next) counts its line as said this run, so the incident
-        /// line is not said after it (the board said it first: in the incident's first seconds, or while a crisis cap had
-        /// dropped the incident line). Journal line 「工作板那句已說」.
+        /// 2.22.4 recheck (r2a-1, r2a-7; r3a-1, r3a-2: §9 "one line per event, not two"): the board's own "nobody can get
+        /// away" line was delivered for this offer, the incident's not. A breach or fire incident on its hull with nobody on
+        /// it and no declared reason records it for this spell only (not <see cref="Said"/>): the incident's line is not said
+        /// after it until someone is on the hazard, and a later spell gets a line again. Journal line 「工作板那句已說」.
         /// </summary>
         public static void BoardSaid(in WorkOffer offer)
         {
             if (!HazardOf(offer, out var kind, out int key) || !Enabled(kind) || !runs.TryGetValue((kind, key), out var run)) { return; }
-            if (run.Said || run.Deferred != null) { return; }
-            var state = State(kind, key);
-            if (state != IncidentState.Detected && state != IncidentState.Unstaffed) { return; }
-            run.Said = true;
-            Journal.Note("事故", $"{(kind == IncidentKind.Fire ? IncidentMachine.FireName : IncidentMachine.BreachName)} {run.Who}：工作板那句已說（沒人走得開），事故那句這次不再說");
+            if (run.Line != SpellLine.None || run.Deferred != null || !Unmanned(State(kind, key))) { return; }
+            run.Line = SpellLine.Board;
+            Journal.Note("事故", $"{(kind == IncidentKind.Fire ? IncidentMachine.FireName : IncidentMachine.BreachName)} {run.Who}：工作板那句已說（沒人走得開），有人去之前事故那句不再說");
         }
 
         /// <summary>The breach or fire incident an offer is about (a fire team: its target hull; a seal duty: its site hull); false: neither.</summary>
@@ -155,9 +165,9 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>The incident of this kind and key is unstaffed and its line was delivered this run.</summary>
+        /// <summary>The incident of this kind and key has nobody on it and its own line was delivered in this spell.</summary>
         private static bool Spoke(IncidentKind kind, int key) =>
-            runs.TryGetValue((kind, key), out var run) && run.Said && State(kind, key) == IncidentState.Unstaffed;
+            runs.TryGetValue((kind, key), out var run) && run.Line == SpellLine.Incident && Unmanned(State(kind, key));
 
         /// <summary>2.22.4 review (machines-2, incidents-3): a breach run with a declared reason nobody is sent; I2 leaves it alone (I1's rule).</summary>
         private static bool BreachExcused(int key) => Deferred(IncidentKind.Breach, key) != null;

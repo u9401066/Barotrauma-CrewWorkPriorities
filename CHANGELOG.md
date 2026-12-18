@@ -174,6 +174,15 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
   enemy that lingers past that prints the I2 line); D10's held states stay a player's order, downed and docked.
 - **Second gunner:** in combat only the manned gun carries the ship stake; the second gunner stays a standby hand.
 
+### Third recheck (same switches)
+- **Breach and fire radio line comes first:** 「…現在沒人能去補／滅（why）」 is said as soon as nobody is free, before the
+  board's 「…沒人走得開，誰能去？」, so you hear the reason (a fire with people near keeps its life-stake priority). The
+  board's line only stands in when the incident's line could not be said. Each spell with nobody on it gets one line: a
+  fire-team member downed later is reported again instead of going silent.
+- **Robustness:** one incident feed that fails no longer stops the others, the ship mode or (with the slicer off) the
+  board's decisions that second; the failing feed is named in the `[CWP 例外]` line.
+- **Performance:** the fire team's "why nobody" reads no longer allocate every second.
+
 ## [2.22.3] - 2026-12-18
 
 An in-game settings window, pressure evacuation that starts before a room turns deadly, closing the doors of a

@@ -43,10 +43,30 @@ namespace CrewWorkPriorities
             public bool Unstaffed;
             /// <summary>2.22.4: its "nobody can get to it" line was said (once per run).</summary>
             public bool Said;
+            /// <summary>
+            /// 2.22.4 recheck (r3a-1, r3a-2): which "nobody" line the radio delivered in this spell with nobody on it (Detected or
+            /// Unstaffed); back to none once someone is on it, so the next spell gets its own line.
+            /// </summary>
+            public SpellLine Line;
+        }
+
+        /// <summary>2.22.4 recheck (r3a-1, r3a-2): the "nobody" line delivered in a hazard's current spell with nobody on it.</summary>
+        private enum SpellLine
+        {
+            /// <summary>None yet.</summary>
+            None,
+            /// <summary>The incident's own line (「…現在沒人能去補／滅（why）」).</summary>
+            Incident,
+            /// <summary>The board's line (「…沒人走得開，誰能去？」), said because the incident's could not be.</summary>
+            Board,
         }
 
         /// <summary>The sources, called once a tick before the timeouts (App connects them with +=; null: no source).</summary>
         public static Action<double> Sources;
+        /// <summary>2.22.4 recheck (r3b-1): the <see cref="Sources"/> value <see cref="feeds"/> was split from.</summary>
+        private static Action<double> feedsOf;
+        /// <summary>2.22.4 recheck (r3b-1): the sources one by one (split again only when Sources changes: no allocation per second).</summary>
+        private static Delegate[] feeds = Array.Empty<Delegate>();
 
         /// <summary>The enemy vessel's tracked machine (built at its first incident, then kept: built once per process).</summary>
         private static Tracked<IncidentState, IncidentEvent> enemy;
@@ -119,7 +139,7 @@ namespace CrewWorkPriorities
             }
             EndDisabled();
             double now = Timing.TotalTime;
-            Sources?.Invoke(now);
+            RunSources(now);
             retiring.Clear();
             foreach (var pair in runs)
             {
@@ -131,6 +151,25 @@ namespace CrewWorkPriorities
             {
                 MachineOf(k.Item1).End(k.Item2);
                 runs.Remove(k);
+            }
+        }
+
+        /// <summary>
+        /// 2.22.4 recheck (r3b-1): each source in its own try, so one that throws (a hull or gap half removed while docking,
+        /// a modded sub's odd gap) costs only its own kind this second: the other feeds, the timeouts and the retirements
+        /// still run. The failing feed is named ("[CWP 例外] 事故來源 Breach.Feed"; ModLog prints the first three, then every 100th).
+        /// </summary>
+        private static void RunSources(double now)
+        {
+            if (!ReferenceEquals(Sources, feedsOf))
+            {
+                feedsOf = Sources;
+                feeds = Sources?.GetInvocationList() ?? Array.Empty<Delegate>();
+            }
+            foreach (var feed in feeds)
+            {
+                try { ((Action<double>)feed)(now); }
+                catch (Exception e) { ModLog.Error($"事故來源 {feed.Method.DeclaringType?.Name}.{feed.Method.Name}", e); }
             }
         }
 

@@ -40,7 +40,8 @@ namespace CrewWorkPriorities
             {
                 // 2.22.4 (§9): a breach's or fire's own line ("[room]破了洞，現在沒人能去補…", IncidentBook.VoicesFor) replaces
                 // this one: one line per event. Not marked said, so the board speaks again once the incident is closed.
-                // 2.22.4 review: only once the radio delivered that line and while the incident is still unstaffed.
+                // 2.22.4 review: only once the radio delivered that line and while nobody is on the incident (r3a-1: the
+                // incident line now speaks first, Detected too; the board's line is the fallback where it could not).
                 if (firstUnstaffed && IncidentBook.VoicesFor(first)) { return; }
                 // "Nobody can get away, who can go?" is untrue from a bot that could take the task itself: an open offer or a
                 // large crew's unplanned row was never checked for who can do it (the small crew's sequencer did), so there
@@ -86,11 +87,13 @@ namespace CrewWorkPriorities
             Audit.Count(Audit.Mechanism.Backlog, "說話的人：" + by);
             float gap = Settings.BacklogGap;
             var who = speaker;
-            // 2.22.4 recheck (r2a-1, r2a-7): a delivered "nobody can get away" line for a breach or fire stands for that
-            // incident's own line this run (IncidentBook.BoardSaid), so one event gets one line.
+            // 2.22.4 recheck (r2a-1, r2a-7; r3a-1, r3a-2): a delivered "nobody can get away" line for a breach or fire stands for
+            // that incident's own line in this spell with nobody on it (IncidentBook.BoardSaid, not its once-per-run mark), so
+            // one event gets one line; and the incident's line delivered before this deferred one is not followed by it.
             var said = first;
             Defer(who, () =>
             {
+                if (nobody && firstUnstaffed && IncidentBook.VoicesFor(said)) { return; }
                 if (Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true) && nobody) { IncidentBook.BoardSaid(said); }
             });
         }

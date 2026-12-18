@@ -55,8 +55,11 @@ namespace CrewWorkPriorities
         /// <summary>The lease the bot holds through this owner (null: none).</summary>
         public BoardLease Of(Character bot) => bot != null && held.TryGetValue(bot, out var lease) ? lease : null;
 
-        /// <summary>The bots that hold a lease through this owner.</summary>
-        public IEnumerable<Character> Holders => held.Keys;
+        /// <summary>
+        /// The bots that hold a lease through this owner. 2.22.4 recheck (r3a-3): the concrete key collection, so a foreach
+        /// uses its struct enumerator (no allocation; IEnumerable boxed one per loop on the once-a-second fire reads).
+        /// </summary>
+        public Dictionary<Character, BoardLease>.KeyCollection Holders => held.Keys;
 
         /// <summary>The bot's last request was refused (the owner kept it on its 2.20.7 claim): the reason, null: not refused.</summary>
         public string RefusedWhy(Character bot) => bot != null && refused.TryGetValue(bot, out string why) ? why : null;
