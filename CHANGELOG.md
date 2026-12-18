@@ -25,7 +25,7 @@ and one review round on the whole (see "Review fixes"). Checks were the pre-comm
 (XML, A4/A8 greps, lint with its ratchets, the settings keys and labels, the server build, the structure and binding
 checks, the patch check, the machine checker where Domain changed) and a range run over the version; the client build
 was run by hand. No full check-all run (the owner's rule: only after a game or LuaCs update), no build against the
-installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on the server, 90 on the client).
+installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.6.1 hotfix merged in there are 90 on the server and 91 on the client.
 
 ### What you notice
 - **One stock ledger, at sea and in port** (`<StockFixes ledger>`). Targets follow D5: diving suits = crew + 1, two oxygen
