@@ -67,7 +67,17 @@ namespace CrewWorkPriorities
                 TryChores(mainSub, watch, now);
                 return;
             }
-            var bot = PickBot(mainSub, watch, weakest);
+            // 2.22.8 (K3): with the reactor's owner the swap is the owner's Swap mode (errand 28's rules, its own PickBot gone):
+            // the ask is noted and the owner goes once its lease is in Swap mode; until then nobody else is sent.
+            // No rod aboard at all: the 2.20.7 "none" line and radio below (no swap asked of the owner).
+            bool owner = OwnerOn;
+            bool noRod = owner && !AnySpare();
+            var bot = !owner ? PickBot(mainSub, watch, weakest) : noRod ? null : TakeSwap(watch, now);
+            if (owner && bot == null && !noRod)
+            {
+                Once(watch, "owner", $"[CWP 燃料] {Label(watch.Item)} {left} → 等反應爐主人來換（{level}）", Color.LightGray);
+                return;
+            }
             var spare = bot == null ? null : ChooseRod(watch, bot, plan);
             if (bot == null || spare == null)
             {

@@ -64,12 +64,13 @@ namespace CrewWorkPriorities
             {
                 // 2.22.7 (12-18, S7-10, <HomeFixes stationfuel>): an empty station fuel machine with no station spare draws what
                 // the sub holds above its keep (12-18: both ethanol generators of the station at 0 % for two rounds).
-                if (!FuelDrawDue(machine, level, topUp)) { return own; }
+                // 2.22.8 (K3, power-2, G16, <ShipFixes powerfeed>): a fuel generator whose stop starves an important load draws the same way.
+                if (!FuelDrawDue(machine, level, topUp) && !PowerDrawDue(machine, topUp, now)) { return own; }
                 need = DrawNeed.Restock;
             }
             foreach (var source in new[] { HomePlace.Sub, HomePlace.Station }.Where(p => p != machine.Place))
             {
-                var fromThere = spares.Where(s => s.Place == source && Reachable(machine, s.Item) && Usable(machine, s.Item, level, now, topUp)).ToList();
+                var fromThere = spares.Where(s => s.Place == source && Reachable(machine, s.Item) && Usable(machine, bot, s.Item, level, now, topUp)).ToList();
                 if (fromThere.Count == 0) { continue; }
                 int reserve = Reserve(source, machine, fromThere[0].Item);
                 // 2.22.7 review (canisters-3): the same keep as the harbor's spares carry (the sub's stock-ledger top-up too).
@@ -101,7 +102,7 @@ namespace CrewWorkPriorities
             foreach (var spare in spares)
             {
                 var item = spare.Item;
-                if (!among(spare) || !Reachable(machine, item) || !Usable(machine, item, level, now, topUp)) { continue; }
+                if (!among(spare) || !Reachable(machine, item) || !Usable(machine, bot, item, level, now, topUp)) { continue; }
                 if (bot != null && (!item.IsInteractable(bot) || Armory.IsLocked(item, bot) || (item.Container != null && !item.Container.HasAccess(bot)))) { continue; }
                 float distance = Vector2.Distance(item.WorldPosition, machine.Item.WorldPosition);
                 float score = useUp ? FuelSpareScore(item.ConditionPercentage, distance) : SpareScore(item.ConditionPercentage, distance);
@@ -119,14 +120,21 @@ namespace CrewWorkPriorities
             return sub != null && machine.Sub != null && (sub == machine.Sub || sub.IsConnectedTo(machine.Sub));
         }
 
-        /// <summary>Still where it was listed, fits, worth it, and nobody is on the way with it.</summary>
-        private static bool Usable(Machine machine, Item item, float level, double now, bool topUp = false)
+        /// <summary>
+        /// Still where it was listed, fits, worth it, and nobody is on the way with it. 2.22.8 (K3, W5): with the wave-2 jobs a
+        /// spare <paramref name="bot"/> couldn't get is passed over by that bot (FailMemory, EndCause.BadSpare); without them, by
+        /// everyone (2.22.7's badSpares). <paramref name="bot"/> null: any bot (the offer's pickup; the appraisal checks the bot).
+        /// </summary>
+        private static bool Usable(Machine machine, Character bot, Item item, float level, double now, bool topUp = false)
         {
             if (item.Removed || item.GetRootInventoryOwner() is Character || !Fits(machine, item.Prefab)) { return false; }
-            if (badSpares.TryGetValue(item, out double until) && now < until) { return false; }
+            if (BoardOn ? bot != null && FailMemory.IsHeld(bot, SpareKey(item), now) : badSpares.TryGetValue(item, out double until) && now < until) { return false; }
             if (jobs.Values.Any(j => j.Objective.Spare == item)) { return false; }
             return Worth(machine, item.ConditionPercentage, level, topUp);
         }
+
+        /// <summary>2.22.8 (K3, W5): the failure memory's key of a spare (kind Job, the spare, source Refuel).</summary>
+        private static WorkKey SpareKey(Item spare) => new WorkKey(WorkKind.Job, spare.ID, (int)ErrandSource.Refuel);
 
         /// <summary>
         /// A spare of this condition counts as one for an empty machine of the kind (the reports, the restock): the swap rules'

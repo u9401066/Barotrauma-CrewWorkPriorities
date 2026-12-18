@@ -192,6 +192,8 @@ namespace CrewWorkPriorities
         private static void Release(Warden w, LeaseEnd end, string why)
         {
             if (w == null) { return; }
+            // 2.22.8 (K3): the owner has another mode to serve: the warden's state goes, the lease stays the owner's.
+            if (LeaseLive(w) && OwnerKeeps(w, why)) { return; }
             w.Ending ??= why;
             if (LeaseLive(w)) { Leases.Release(w.Lease, end, why); }
             else { Forget(w, why); }

@@ -1,0 +1,290 @@
+// 2.22.8 (K3, SPEC-2.22.8 §3.7 R1-R3, D-8.9, D-8.10, D-8.27; <BoardFixes reactorowner>, latched at round start): the reactor's
+// single owner. The Fuel kind is the owner kind: one key per reactor (FuelKey), re-priced every second by its most urgent
+// need and never re-keyed, one lease kept across the modes (ReactorRules.Mode with the OwnerHold dwell), one objective at a
+// time: Ward the 2.21.0 warden (AIObjectiveFuelWatch, unchanged), Cool/PowerUp/Auto vanilla's AIObjectiveOperateItem with
+// option "powerup" and Override false (Ref R103, R102), Swap the 2.20.7 rod job run by the owner (errand 28's rules, the
+// early swap in danger kept; AIObjectiveSwapRod stays its executor: cut item D-8.29), Leave no objective (Meltdown's
+// AIObjectiveLeaveBlast takes everyone out). The objectives are managed here, not by the actuator (one run per lease, no
+// mode change). Off: the 2.22.7 warden spec exactly (every callback below hands over to the warden's).
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>2.22.8 (K3): the reactor owner's seat, its spec and the lease callbacks.</summary>
+    internal static partial class ReactorFuel
+    {
+        /// <summary>No executor yet (a mode value outside the enum).</summary>
+        private const ReactorMode NoExec = (ReactorMode)255;
+        /// <summary>The writer's name in the I7 record (DeviceWrites) for the owner and its take-over clear.</summary>
+        internal const string OwnerWriter = "反應爐主人";
+
+        /// <summary>One reactor's owner: its mode, its lease and executor, its offer, and what was said.</summary>
+        private sealed class Seat
+        {
+            /// <summary>The mode the owner is in.</summary>
+            public ReactorMode Mode = ReactorMode.Ward;
+            /// <summary>The last second the current mode was still wanted (the dwell's start, ReactorRules.Mode).</summary>
+            public double Since;
+            /// <summary>The owner lease (null: none held).</summary>
+            public BoardLease Lease;
+            /// <summary>The mode the lease's executor serves now (<see cref="NoExec"/>: none started).</summary>
+            public ReactorMode Exec = NoExec;
+            /// <summary>A switch of executor queued for the holder's safe point (<see cref="NoExec"/>: none).</summary>
+            public ReactorMode Pending = NoExec;
+            /// <summary>The Cool/PowerUp/Auto objective (null: none).</summary>
+            public AIObjectiveReactorOwner Operate;
+            /// <summary>The owner's offer stands this second.</summary>
+            public bool Published;
+            /// <summary>The 2.20.7 swap path asked for a rod swap at this time (errand 28's rule).</summary>
+            public double SwapAsk = double.NegativeInfinity;
+            /// <summary>The asked swap was in danger (the early swap: combat, boarders, a crisis, fire or water at the reactor).</summary>
+            public bool SwapDanger;
+            /// <summary>When the owner's last one-for-one swap finished (self-check 反應爐 (c)).</summary>
+            public double SwapDoneAt = double.NegativeInfinity;
+            /// <summary>The offer's label (made on a mode change only).</summary>
+            public string Label;
+            /// <summary>The mode <see cref="Label"/> was made for.</summary>
+            public ReactorMode LabelMode = NoExec;
+            /// <summary>The bot the "我來顧" line and the 唯一主人 line were last said for.</summary>
+            public Character Said;
+            /// <summary>A player's manual setting was kept (counted once per stretch).</summary>
+            public bool PlayerKept;
+            /// <summary>Why no offer stands (the last words logged), so it is said once.</summary>
+            public string Idle;
+            /// <summary>When the warden's assessment last ran for this reactor (its Needs is this second's).</summary>
+            public double AssessedAt = double.NegativeInfinity;
+            /// <summary>The Auto chore's end is queued for the holder's safe point.</summary>
+            public bool Ending;
+        }
+
+        /// <summary>&lt;BoardFixes reactorowner&gt; as read at round start (D-7.13: a change applies next round).</summary>
+        private static bool? ownerSwitch;
+
+        /// <summary>
+        /// The single owner runs: &lt;BoardFixes reactorowner&gt; (latched) on top of the warden's own conditions (fuel management
+        /// on, the warden on and not in a legacy round, the Fuel kind on the board), on the server.
+        /// </summary>
+        internal static bool OwnerOn => Config.IsAuthority && Fixes && (ownerSwitch ??= CrewWorkPriorities.Fixes.BoardReactorOwner.On);
+
+        /// <summary>The Fuel kind's spec: the owner's, which is the 2.22.7 warden's whenever the owner is off or minds the fuel.</summary>
+        internal static KindSpec OwnerSpec() => new KindSpec(WorkKind.Fuel)
+        {
+            Solver = KindSolver.Board,
+            ParkCap = true,
+            NeedOf = WardenNeed,
+            Cost = OwnerCost,
+            Leash = () => Settings.Leash,
+            Band = OwnerBand,
+            Present = OwnerPresent,
+            OnGrant = OwnerGranted,
+            OnPark = OwnerParked,
+            OnResume = OwnerResumed,
+            OnEnd = OwnerEnded,
+            OnRelief = WardenRelief,
+        };
+
+        /// <summary>The seat of a lease's reactor while the owner runs (null: off, or not a reactor we watch).</summary>
+        private static Seat SeatOf(BoardLease lease) => lease != null && OwnerOn && WatchOfKey(lease.Key) is Watch w ? w.Seat : null;
+
+        /// <summary>The seat serves an operate mode or a swap now (not the warden): its callbacks are the owner's own.</summary>
+        private static bool OwnMode(Seat seat) => seat != null && seat.Mode != ReactorMode.Ward;
+
+        /// <summary>
+        /// A bot's cost: the warden's (the walk to the next rod and on, an engineer's 10 s, the way from its work) while the
+        /// owner minds the fuel or swaps a rod; for the controls the walk to them, 10 s less for an engineer and up to 10 s less
+        /// for skill (PickHand's skill first, APPROX), +infinity when it can't use them, is leaving a fire or a blast, or is a
+        /// surgeon at work.
+        /// </summary>
+        private static float OwnerCost(Character bot, WorkOffer offer)
+        {
+            var watch = WatchOfKey(offer.Key);
+            var seat = watch == null || !OwnerOn ? null : watch.Seat;
+            if (seat == null || seat.Mode is ReactorMode.Ward or ReactorMode.Swap) { return WardenCost(bot, offer); }
+            var hull = watch.Item.CurrentHull;
+            if (hull == null || !MayWard(watch, bot) || Meltdown.Evacuating(bot) || (FireSafety.On && FireSafety.Escaping(bot))) { return float.PositiveInfinity; }
+            if (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot)) { return float.PositiveInfinity; }
+            float walk = HullChart.Seconds(bot, hull);
+            if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
+            float skill = Math.Min(watch.Reactor.DegreeOfSuccess(bot), 1f);
+            float cost = walk - 10f * skill - (Speech.IsJob(bot, "engineer") ? 10f : 0f);
+            return Math.Max(0f, cost);
+        }
+
+        /// <summary>
+        /// The band of the lease's objective: the warden's for its FuelWatch; the owner's operate objective by mode (Cool through
+        /// FireSafety.OverheatPriority at <see cref="Bands.ReactorCool"/>, PowerUp <see cref="Bands.ReactorPowerUp"/>, Auto the
+        /// Cool band, as the Bands note says), and FireSafety.RunsReactor for a hand given the controls (PriorityRules' rule for
+        /// the hand); anything else (the rod job's trip) keeps its value. A badly hurt bot's deferral stands.
+        /// </summary>
+        private static float OwnerBand(BoardLease lease, AIObjective objective, float ruled)
+        {
+            if (objective is AIObjectiveFuelWatch) { return WardenBand(lease, objective, ruled); }
+            var seat = SeatOf(lease);
+            if (seat == null || objective != seat.Operate || Casualty.Defers(lease.Bot, objective)) { return ruled; }
+            var reactor = seat.Operate.Component as Reactor;
+            if (reactor == null) { return ruled; }
+            float band = seat.Exec == ReactorMode.Cool ? FireSafety.OverheatPriority(lease.Bot, reactor, Bands.ReactorCool)
+                : seat.Exec == ReactorMode.PowerUp ? Bands.ReactorPowerUp : Bands.ReactorCool;
+            if (band > 0f) { FireSafety.RunsReactor(lease.Bot, reactor); }
+            return band;
+        }
+
+        /// <summary>Presence: the warden's while it minds the fuel; the operate objective alive; a swap the 2.20.7 path still wants or the owner runs.</summary>
+        private static bool OwnerPresent(BoardLease lease)
+        {
+            var w = WardenOf(lease);
+            if (w != null) { return WardenPresent(lease); }
+            var watch = WatchOfKey(lease.Key);
+            var seat = watch == null || !OwnerOn ? null : watch.Seat;
+            if (seat == null || seat.Lease != lease) { return false; }
+            switch (seat.Exec)
+            {
+                case ReactorMode.Cool:
+                case ReactorMode.PowerUp:
+                case ReactorMode.Auto:
+                    return Executor.Alive(ManagerOf(lease.Bot), seat.Operate);
+                case ReactorMode.Swap:
+                    return (jobs.TryGetValue(watch.Item, out var job) && job.Bot == lease.Bot) || Timing.TotalTime - seat.SwapAsk < SwapAskHold;
+                default:
+                    // Between two executors (the switch waits for the holder's safe point): present.
+                    return seat.Pending != NoExec || seat.Exec == NoExec;
+            }
+        }
+
+        /// <summary>Granted: the warden's grant while the owner is off or minds the fuel; else the seat takes the lease and its mode's executor starts.</summary>
+        private static void OwnerGranted(BoardLease lease)
+        {
+            var watch = WatchOfKey(lease.Key);
+            var seat = watch == null || !OwnerOn ? null : watch.Seat;
+            if (seat == null)
+            {
+                WardenGranted(lease);
+                return;
+            }
+            seat.Lease = lease;
+            seat.Exec = seat.Pending = NoExec;
+            ownerGrants++;
+            SayOwner(watch, seat, lease.Bot);
+            Begin(watch, seat, lease, seat.Mode);
+        }
+
+        /// <summary>
+        /// Starts <paramref name="mode"/>'s executor on the held lease (at the holder's safe point): Ward the warden's grant;
+        /// Cool, PowerUp and Auto the operate objective; Swap waits for the 2.20.7 swap path, which runs it with this bot; Leave
+        /// lets the lease go (nobody goes to a reactor about to blow).
+        /// </summary>
+        private static void Begin(Watch watch, Seat seat, BoardLease lease, ReactorMode mode)
+        {
+            if (lease == null || !lease.Live || lease.Bot == null) { return; }
+            seat.Exec = mode;
+            seat.Pending = NoExec;
+            seat.Ending = false;
+            modeStarts[(int)mode]++;
+            // The warden's leash (a stretch of minding the fuel) doesn't bind the owner's other work: the controls are the reactor's.
+            if (mode != ReactorMode.Ward) { Leases.SetTether(lease, watch.Item.CurrentHull, float.PositiveInfinity, "反應爐主人"); }
+            switch (mode)
+            {
+                case ReactorMode.Ward:
+                    WardenGranted(lease);
+                    break;
+                case ReactorMode.Cool:
+                case ReactorMode.PowerUp:
+                case ReactorMode.Auto:
+                    StartOperate(watch, seat, lease, mode);
+                    break;
+                case ReactorMode.Swap:
+                    // The 2.20.7 swap path starts the rod job with this bot at its next check (TakeSwap).
+                    break;
+                case ReactorMode.Leave:
+                    Leases.Release(lease, LeaseEnd.Released, "熔毀撤離：主人也離開");
+                    break;
+            }
+            OwnerLine(watch, seat, lease.Bot, mode);
+        }
+
+        /// <summary>
+        /// The operate objective (AIObjectiveReactorOwner: vanilla's operate, option "powerup", Override false, Ref R103: the
+        /// default true overrides a player's settings, D-8.10), its priority the mode's band (OverridePriority skips the
+        /// autonomous 0 of a running reactor, Ref R103; vanilla's other zeros stay), bound to the lease.
+        /// </summary>
+        private static void StartOperate(Watch watch, Seat seat, BoardLease lease, ReactorMode mode)
+        {
+            var bot = lease.Bot;
+            var manager = ManagerOf(bot);
+            if (manager == null) { return; }
+            if (seat.Operate != null && Executor.Alive(manager, seat.Operate))
+            {
+                Executor.Bind(lease, seat.Operate);
+                return;
+            }
+            var op = new AIObjectiveReactorOwner(watch.Reactor, bot, manager, mode == ReactorMode.PowerUp ? Bands.ReactorPowerUp : Bands.ReactorCool);
+            seat.Operate = op;
+            manager.AddObjective(op);
+            Executor.Bind(lease, op);
+            WorkBoard.Rerank(bot);
+        }
+
+        /// <summary>The operate objective out of the bot's list (at its safe point) and the reactor let go: vanilla then turns automatic control back on (Ref R102, V9).</summary>
+        private static void StopOperate(Seat seat, Character bot)
+        {
+            var op = seat.Operate;
+            seat.Operate = null;
+            if (op == null) { return; }
+            op.Abandon = true;
+            ManagerOf(bot)?.Objectives.Remove(op);
+            if (bot != null && op.Component?.Item is Item item && bot.SelectedItem == item) { bot.SelectedItem = null; }
+        }
+
+        /// <summary>Parked: the warden's park; for the owner's own modes a yield to more urgent work is counted and said.</summary>
+        private static void OwnerParked(BoardLease lease, string why)
+        {
+            if (WardenOf(lease) != null) { WardenParked(lease, why); }
+            var watch = WatchOfKey(lease.Key);
+            if (watch == null || !OwnerOn || lease.Cause != Leases.ParkCause.Preempted) { return; }
+            Yielded(watch, lease.Bot, why);
+        }
+
+        /// <summary>Resumed: the warden's resume (the operate objective was only capped meanwhile).</summary>
+        private static void OwnerResumed(BoardLease lease)
+        {
+            if (WardenOf(lease) != null) { WardenResumed(lease); }
+        }
+
+        /// <summary>Ended: the warden's end; the owner's objective removed, the seat freed; outranked counts as a yield.</summary>
+        private static void OwnerEnded(BoardLease lease, LeaseEnd end, string why)
+        {
+            if (WardenOf(lease) != null) { WardenEnded(lease, end, why); }
+            var watch = WatchOfKey(lease.Key);
+            if (watch == null) { return; }
+            var seat = watch.Seat;
+            if (seat.Lease != lease) { return; }
+            StopOperate(seat, lease.Bot);
+            seat.Lease = null;
+            seat.Exec = seat.Pending = NoExec;
+            if (lease.EndCause == EndCause.Outranked) { Yielded(watch, lease.Bot, why); }
+        }
+
+        /// <summary>
+        /// The warden would end its lease (no more need, danger, relief…) while the owner still has another mode to serve: the
+        /// warden's state goes (its objective, its staged rod put away) and the lease stays for the owner. True: kept.
+        /// </summary>
+        private static bool OwnerKeeps(Warden w, string why)
+        {
+            if (w?.Lease == null || !OwnerOn) { return false; }
+            var seat = w.Watch.Seat;
+            if (seat.Lease != w.Lease || !OwnMode(seat) || seat.Mode == ReactorMode.Leave) { return false; }
+            Forget(w, why);
+            seat.Exec = NoExec;
+            return true;
+        }
+
+        /// <summary>Round start: the switch read again, the seats and counts forgotten (the watches go with ReactorFuel.Reset).</summary>
+        private static void ResetOwner()
+        {
+            ownerSwitch = null;
+            ResetOwnerReport();
+        }
+    }
+}

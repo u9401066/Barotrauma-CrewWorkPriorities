@@ -74,6 +74,8 @@ namespace CrewWorkPriorities
             public string Detail = "";
             /// <summary>The blocker named for BrokenLink, RelayOpen or a broken source (null for the other causes).</summary>
             public Item Blocker;
+            /// <summary>2.22.8 (K3): the reactor among the live grids' sources (SourceDown, Overload), or the dead reactor at the walk's end (null: none).</summary>
+            public Item Source;
         }
 
         /// <summary>The important loads starved now or within <see cref="StarvedForget"/> seconds.</summary>
@@ -139,7 +141,7 @@ namespace CrewWorkPriorities
             {
                 starvedLoads[item] = load = new StarvedLoad { Since = now, CauseSince = now };
             }
-            var cause = Classify(item, signature, now, out string detail, out var blocker);
+            var cause = Classify(item, signature, now, out string detail, out var blocker, out var source);
             if (cause != load.Cause)
             {
                 load.Cause = cause;
@@ -147,6 +149,7 @@ namespace CrewWorkPriorities
             }
             load.Detail = detail;
             load.Blocker = blocker;
+            load.Source = source;
             load.LastSeen = now;
             if (load.Cause == load.Said || now - load.CauseSince < StarvedSettleCause || now - WorldState.RoundStart < StarvedSettleRound) { return; }
             load.Said = load.Cause;
@@ -236,22 +239,24 @@ namespace CrewWorkPriorities
         /// (BrokenLink, RelayOpen; a dead reactor is SourceDown) or none reachable at all (NoSource); live sources giving under
         /// 1 kW (SourceDown); load above power × 1.02 (Overload); else Unknown.
         /// </summary>
-        private static StarvedCause Classify(Item item, int signature, double now, out string detail, out Item blocker)
+        private static StarvedCause Classify(Item item, int signature, double now, out string detail, out Item blocker, out Item source)
         {
             detail = "";
             blocker = null;
+            source = null;
             var input = PowerInput(item);
             var grid = input?.Grid;
             bool reactor = false, battery = false;
             float sourcePower = 0f;
             Item fuelGenerator = null;
-            bool live = grid != null && SupplyHasSource(grid, out reactor, out battery, out sourcePower, out fuelGenerator);
+            bool live = grid != null && SupplyHasSource(grid, out reactor, out battery, out sourcePower, out fuelGenerator, out source);
             if (!live)
             {
                 var walk = WalkFrom(item, input, signature, now);
                 if (walk.Reached)
                 {
                     var cause = FirstBlocker(walk.Path, out blocker, out detail);
+                    if (cause == StarvedCause.SourceDown && blocker?.GetComponent<Reactor>() != null) { source = blocker; }
                     if (cause != StarvedCause.None) { return cause; }
                     detail = "接得到電源，路上沒有壞掉或開著的";
                     return StarvedCause.Unknown;
@@ -286,12 +291,14 @@ namespace CrewWorkPriorities
         /// its output as a source in vanilla, so relays don't count; vanilla's PowerSourceGroups membership counts too.
         /// <paramref name="sourcePower"/>: the most power any grid with a source has (kW). <paramref name="fuelGenerator"/>
         /// (2.22.6.1, power-3): the first fuel generator among the sources (<see cref="IsFuelGenerator"/>; not a battery then).
+        /// <paramref name="reactorItem"/> (2.22.8, K3): the first reactor among them (null: none).
         /// </summary>
-        private static bool SupplyHasSource(GridInfo start, out bool reactor, out bool battery, out float sourcePower, out Item fuelGenerator)
+        private static bool SupplyHasSource(GridInfo start, out bool reactor, out bool battery, out float sourcePower, out Item fuelGenerator, out Item reactorItem)
         {
             reactor = battery = false;
             sourcePower = 0f;
             fuelGenerator = null;
+            reactorItem = null;
             bool found = false;
             supplyGrids.Clear();
             supplyQueue.Clear();
@@ -308,7 +315,11 @@ namespace CrewWorkPriorities
                     if (IsSource(owner))
                     {
                         here = true;
-                        reactor |= owner.GetComponent<Reactor>() != null;
+                        if (owner.GetComponent<Reactor>() != null)
+                        {
+                            reactor = true;
+                            reactorItem ??= owner;
+                        }
                         if (IsFuelGenerator(owner)) { fuelGenerator ??= owner; }
                         else { battery |= owner.GetComponent<PowerContainer>() != null; }
                     }

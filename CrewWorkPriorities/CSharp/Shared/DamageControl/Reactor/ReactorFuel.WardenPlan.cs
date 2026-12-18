@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
         private static void StandDown(Watch watch, string why)
         {
             var v = watch.View;
-            if (v.Published)
+            if (v.Published && !OwnerOn)
             {
                 v.Published = false;
                 try { WorkFeed.Resolve(FuelKey(watch.Item), WorkOutcome.Gone, why); }
@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
         {
             var v = watch.View;
             var container = watch.Container;
+            watch.Seat.AssessedAt = now;
             v.Reading = ReadingOf(watch, v.RodItems);
             v.Needed = Needed(watch);
             int critical = FuelClock.Critical(v.Reading, v.Needed, out v.Expected, out v.Safe);
@@ -281,9 +282,10 @@ namespace CrewWorkPriorities
             return 2f * walk + Settings.Margin;
         }
 
-        /// <summary>The offer on the board, or its resolution when no warden is wanted.</summary>
+        /// <summary>The offer on the board, or its resolution when no warden is wanted (2.22.8: the owner's step publishes it).</summary>
         private static void PublishOrResolve(Watch watch)
         {
+            if (OwnerOn) { return; }
             var v = watch.View;
             if (v.Needs)
             {

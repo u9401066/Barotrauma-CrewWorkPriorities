@@ -8,43 +8,34 @@ namespace CrewWorkPriorities
     /// 2.20.7's rod jobs on the work board (2.21.0): a swap or a rod put in beside is registered as an Errand lease (source
     /// 28) while the board keeps the 2.20 claims, so the board sees who is on it; its expiry ends the job as its own timeout
     /// does. The job and its picker stay 2.20.7's. Also D3: a fuel trip that can't wait isn't deferred by damage control.
+    /// 2.22.8 (K3): the legacy path of &lt;BoardFixes reactorowner="false"&gt; (with it on the owner runs the swap on its lease).
     /// </summary>
     internal static partial class ReactorFuel
     {
 
-        /// <summary>Registers a rod job as an Errand lease (claims on): a Ship task with the rod's seconds as its clock, so no mind declines it.</summary>
+        /// <summary>
+        /// Registers a rod job as an Errand lease (claims on): a Ship task pinned to its bot, held while the job runs; its
+        /// expiry ends the job as its own timeout does. 2.22.8 (K3): through RosterSweep.Claim (the one errand claim API; R23
+        /// one less), and only with &lt;BoardFixes reactorowner="false"&gt;: with the owner on, the owner's lease carries the swap.
+        /// </summary>
         private static void RegisterErrand(Watch watch, Job job)
         {
-            WorkBoard.Guard(WorkKind.Errand, () =>
-            {
-                var hull = watch.Item.CurrentHull;
-                var objective = job.Objective;
-                var bot = job.Bot;
-                var manager = ManagerOf(bot);
-                float clock = SafeNow(watch, out _);
-                if (float.IsInfinity(clock)) { clock = Settings.Lead; }
-                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, watch.Item.ID, (int)ErrandSource.ReactorRod), $"{objective.What}{watch.Item.Name}", "燃料管理",
-                    LeaseRules.ClassValue(WorkClass.Ship), clock, hull?.ID ?? 0, WorkClass.Ship, WorkNeeds.BothHands);
-                var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.None);
-                var verdict = Leases.Request(bot, offer, need, "2.20.7 的換燃料棒", objective, () => Executor.Alive(manager, objective), out var lease, out _,
-                    ended: (l, end, why) =>
-                    {
-                        if (end == LeaseEnd.Expired && jobs.TryGetValue(watch.Item, out var running) && running == job) { running.LeaseWhy = why; }
-                    });
-                if (verdict != AdmitVerdict.Refuse) { job.Lease = lease; }
-            }, null);
+            var objective = job.Objective;
+            var bot = job.Bot;
+            var manager = ManagerOf(bot);
+            var item = watch.Item;
+            RosterSweep.Claim(bot, ErrandSource.ReactorRod, item.ID, $"{objective.What}{item.Name}", "燃料管理", WorkClass.Ship, item.CurrentHull, objective, // R35 legacy reactorowner
+                held: () => !job.ErrandDone && Executor.Alive(manager, objective),
+                lapse: () =>
+                {
+                    if (jobs.TryGetValue(item, out var running) && running == job) { running.LeaseWhy = "租約到期"; }
+                });
         }
 
-        /// <summary>The rod job ended: its Errand lease goes.</summary>
+        /// <summary>The rod job ended: its Errand claim's latch is cleared (RosterSweep releases the lease at the next safe point).</summary>
         private static void EndErrand(Job job, string why)
         {
-            var lease = job.Lease;
-            job.Lease = null;
-            if (lease == null) { return; }
-            WorkBoard.Guard(WorkKind.Errand, () =>
-            {
-                if (Leases.Holder(lease.Key) == lease) { Leases.Release(lease, LeaseEnd.Released, why); }
-            }, null);
+            job.ErrandDone = true;
         }
 
         /// <summary>

@@ -85,7 +85,16 @@ namespace CrewWorkPriorities
             var job = new Job { Bot = bot, Objective = objective, Started = now };
             jobs[watch.Item] = job;
             watch.Note = null;
-            if (kind == RodJob.Swap || kind == RodJob.Beside) { RegisterErrand(watch, job); }
+            if (kind == RodJob.Swap || kind == RodJob.Beside)
+            {
+                // 2.22.8 (K3): the owner's Swap mode runs the job on the owner lease (errand 28's rules, no claim of its own).
+                if (OwnerOn && OwnerLease(watch.Item) is BoardLease owned && owned.Bot == bot)
+                {
+                    job.Owned = true;
+                    Executor.Bind(owned, objective);
+                }
+                else { RegisterErrand(watch, job); }
+            }
             Log($"[CWP 燃料] {Label(watch.Item)} {text}", Color.LightBlue);
         }
 
@@ -107,12 +116,13 @@ namespace CrewWorkPriorities
                     case RodJob.Clear: cleared++; break;
                     default: swapped++; break;
                 }
+                if (job.Owned && objective.Job == RodJob.Swap) { watch.Seat.SwapDoneAt = now; }
                 Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒，溫度 {watch.Reactor.Temperature:0}）", Color.LightGreen);
                 if (Settings.PutAway) { QueueStow(job.Bot, objective.TakenOut, now); }
                 return;
             }
             // 2.21.0: the Errand lease's heartbeat (asking again for the key it holds), while it hasn't expired.
-            if (job.LeaseWhy == null && (objective.Job == RodJob.Swap || objective.Job == RodJob.Beside)) { RegisterErrand(watch, job); }
+            if (!job.Owned && job.LeaseWhy == null && (objective.Job == RodJob.Swap || objective.Job == RodJob.Beside)) { RegisterErrand(watch, job); }
             // Waiting at the reactor for the recycle line: said once per swap.
             if (objective.Holding != null && !job.HoldSaid)
             {

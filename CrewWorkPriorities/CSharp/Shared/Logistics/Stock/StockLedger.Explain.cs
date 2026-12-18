@@ -80,6 +80,7 @@ namespace CrewWorkPriorities
             RemedyKind.Recycle => $"回收 {row.Missing}",
             RemedyKind.Craft => $"做 {row.Missing}",
             RemedyKind.Load => "裝填",
+            RemedyKind.Charge => "調高充電",
             RemedyKind.DeconBin => "送拆解",
             RemedyKind.SalePile => "放待售櫃",
             RemedyKind.Advise => $"建議買 {row.Missing}",
@@ -96,6 +97,7 @@ namespace CrewWorkPriorities
             RemedyKind.Craft => "做",
             RemedyKind.Load => "裝填",
             RemedyKind.Salvage => "拾回",
+            RemedyKind.Charge => "充電",
             RemedyKind.DeconBin => "拆解箱",
             RemedyKind.SalePile => "待售櫃",
             RemedyKind.Advise => "建議購買",
@@ -220,6 +222,9 @@ namespace CrewWorkPriorities
                 case RemedyKind.Refill:
                 case RemedyKind.Recycle:
                     return !BoardJobs.On || BoardJobs.CountOf((int)ErrandSource.EmptiesTrip) > 0 ? null : "空罐沒有工作";
+                case RemedyKind.Charge:
+                    // 2.22.8 (K3): a charge gap has PowerFeed's job on the board.
+                    return !BoardJobs.On || BoardJobs.CountOf((int)ErrandSource.BatteryCharge) > 0 ? null : "充電沒有工作";
                 case RemedyKind.SalePile:
                     // 2.22.7 review (ledger-1): a sale-pile gap has a move to the pile lately.
                     return now - Storage.SaleWantAt <= GapGrace ? null : "待售櫃沒有搬運";

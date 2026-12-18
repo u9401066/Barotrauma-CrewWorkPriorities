@@ -54,7 +54,8 @@ namespace CrewWorkPriorities
         /// empty unit and a working refiller with room), Recycle (Empties through Fabrication: an empty tank, the recipe's other
         /// ingredients, an idle fabricator and someone who can run it), Craft (D5: StockTargets docked, the ledger's plan at sea,
         /// &lt;HomeFixes craft&gt;), Load (AmmoStock), DeconBin (the bin holds something), SalePile (a designated pile, in port),
-        /// Advise and Announce (always). Salvage is never chosen here: the salvage publisher prices its finds by GapLives (S4).
+        /// Charge (2.22.8 K3: PowerFeed published a battery charge job this second: &lt;ShipFixes powerfeed&gt; on, reactor headroom,
+        /// no overload), Advise and Announce (always). Salvage is never chosen here: the salvage publisher prices its finds by GapLives (S4).
         /// </summary>
         private static string Possible(Row row, RemedyKind kind, double now)
         {
@@ -70,6 +71,7 @@ namespace CrewWorkPriorities
                     return r == null || r.Empty <= 0 || !Empties.Settings.Enabled ? null : StockTargets.RecyclePossible(r, now);
                 case RemedyKind.Craft: return CraftWhy(row);
                 case RemedyKind.Load: return row.Id.Kind == StockKind.TurretAmmo && AmmoStock.Settings.Enabled ? "砲彈庫存去裝" : null;
+                case RemedyKind.Charge: return row.Id.Kind == StockKind.Battery && PowerFeed.On && PowerFeed.ChargeJobs > 0 ? $"充電工作 {PowerFeed.ChargeJobs} 個" : null;
                 case RemedyKind.DeconBin: return DeconBins.Waiting > 0 ? $"拆解箱有 {DeconBins.Waiting} 件" : null;
                 // 2.22.7 review (ledger-1): only with a surplus item the pile may take and the pile's moves running.
                 case RemedyKind.SalePile:
@@ -80,7 +82,7 @@ namespace CrewWorkPriorities
                     // 2.22.7 review (ledger-2): free cabinet room is not bought (the storage line says what to do).
                     return row.Id.Kind == StockKind.Storage ? null : "船上補不到也做不出：建議購買";
                 case RemedyKind.Announce:
-                    return row.Id.Kind == StockKind.Battery ? "電力負責人在 2.22.8（現在只報）"
+                    return row.Id.Kind == StockKind.Battery ? "充電工作做不了（反應爐沒有餘量、過載、玩家剛動過，或 powerfeed 關）"
                         : row.Id.Kind == StockKind.Blood ? "血庫自己抽血（整備清單會說缺多少）"
                         : row.Id.Kind == StockKind.Storage ? "收納滿了：賣掉或拆掉多的（見 [CWP 收納]）" : "沒有人能補";
                 default: return null;

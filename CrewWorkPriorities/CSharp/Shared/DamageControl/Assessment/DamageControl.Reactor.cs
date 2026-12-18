@@ -71,7 +71,9 @@ namespace CrewWorkPriorities
                 if (need == ReactorNeed.None || !Config.IsAuthority) { continue; }
                 // The player is at the controls.
                 if (Character.CharacterList.Any(c => c.IsPlayer && !c.IsDead && c.SelectedItem == item)) { continue; }
-                var hand = PickHand(item, reactor, previous);
+                // 2.22.8 (K3, <BoardFixes reactorowner>): the hand is the reactor's single owner (or a bot ordered to run it);
+                // PickHand's own pick is the legacy path.
+                var hand = ReactorOwner.On ? OwnerHand(reactor) : PickHand(item, reactor, previous);
                 if (hand == null) { continue; }
                 if (hand != previous) { handSince[item] = Timing.TotalTime; }
                 reactorHands[item] = hand;
@@ -82,7 +84,7 @@ namespace CrewWorkPriorities
                     // 70) until the hand reached the controls.
                     WasPlayerSetter.Invoke(reactor, new object[] { false });
                     // 2.22.8 (C0, SPEC-2.22.8 §3.10): the I7 record of the reactor's writes (the hand took the controls over).
-                    DeviceWrites.Record(item, ShipWrites.Reactor, "接手", hand, true, Timing.TotalTime);
+                    DeviceWrites.Record(item, ShipWrites.Reactor, ReactorOwner.On ? ReactorFuel.OwnerWriter : "接手", hand, true, Timing.TotalTime);
                     string why = need == ReactorNeed.Overheat ? $"過熱（溫度 {reactor.Temperature:0}）" : "沒有供電";
                     string range = OptimalRange(reactor) is Vector2 optimal ? $"，保留 {reactor.LastUser?.Name ?? "上一位"} 的溫度範圍（最佳 {optimal.X:0}–{optimal.Y:0}）" : "";
                     Log.Line($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);
@@ -90,6 +92,26 @@ namespace CrewWorkPriorities
                 }
             }
         }
+
+        /// <summary>
+        /// 2.22.8 (K3): the reactor's hand with the single owner on: a bot ordered to run it (a player's order always wins),
+        /// else the owner lease's holder (null: no owner yet; the owner's offer is on the board).
+        /// </summary>
+        private static Character OwnerHand(Reactor reactor)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
+                foreach (var order in ai.ObjectiveManager.CurrentOrders)
+                {
+                    if (order.Objective is AIObjectiveOperateItem op && op.Component == reactor) { return c; }
+                }
+            }
+            return ReactorOwner.Of(reactor.Item);
+        }
+
+        /// <summary>A fuel rod is aboard (the last scan's answer).</summary>
+        internal static bool FuelAboard => fuelAboard;
 
         private static readonly FieldInfo OptimalField = AccessTools.Field(typeof(Reactor), "optimalTemperature");
         private static readonly FieldInfo AllowedField = AccessTools.Field(typeof(Reactor), "allowedTemperature");

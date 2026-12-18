@@ -1,0 +1,32 @@
+// 2.22.8 (K3, SPEC-2.22.8 §3.8, ROADMAP §2.22.8 power-2 / G16; <ShipFixes powerfeed>): a fuel generator whose stop starves an
+// important load (PowerFeed's SourceDown answer names it) may draw its fuel the way the station's empty fuel machines do
+// (<HomeFixes stationfuel>, FuelDrawDue): from the other place's spares above its keep (DrawNeed.Restock). The mark is fresh
+// for a few seconds (the dispatch renews it once a second while the load starves).
+using Barotrauma;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>2.22.8 (K3): fuel generators marked by PowerFeed.</summary>
+    internal static partial class Refuel
+    {
+        /// <summary>A mark counts this long after the dispatch's last renewal (s).</summary>
+        private const double PowerMarkFresh = 3.0;
+        /// <summary>When each fuel generator was last marked as the stopped source of a starved load.</summary>
+        private static readonly Dictionary<Item, double> powerMarks = new Dictionary<Item, double>();
+
+        /// <summary>PowerFeed (Dispatch.PublishPowerFeed): <paramref name="generator"/> stopped and an important load starves for it.</summary>
+        internal static void PowerStarved(Item generator, double now)
+        {
+            if (generator == null || generator.Removed) { return; }
+            powerMarks[generator] = now;
+        }
+
+        /// <summary>The machine is a marked fuel generator (not oxygen, not a top-up): it may draw from the other place (DrawNeed.Restock).</summary>
+        private static bool PowerDrawDue(Machine machine, bool topUp, double now) =>
+            Fixes.ShipPowerFeed.On && !topUp && !machine.Oxygen && powerMarks.TryGetValue(machine.Item, out double at) && now - at <= PowerMarkFresh;
+
+        /// <summary>Round start: no marks.</summary>
+        private static void ResetPower() => powerMarks.Clear();
+    }
+}
