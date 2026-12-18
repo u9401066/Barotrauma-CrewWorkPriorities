@@ -171,6 +171,10 @@ machine checker (`MACHINES specs=11 states=72 edges=223 problems=0`), the Harmon
     fight that used the spares); the Suits gate no longer waits for a suit the crew keeps on on purpose (a wounded,
     off-duty, unconscious or low-oxygen bot, or a station suit with no way back); the extinguisher refill during recovery
     ranks one priority step above its setting instead of adding board points (it no longer pulls bots off repairs).
+  - recheck 3: the Reload gate is waived for a shortage only after 4 minutes with no loader servable and the ammo keeper
+    idle (a box being made, a top-up or a merge under way keeps it open), so 「收尾完成，回到備戰」 no longer comes while the
+    keeper is still refilling; that waive is checked again when the enemy comes back or the next fight's list starts; an
+    early upkeep round for the asked rooms goes to a walker that can enter them (not one kept out by its own hazards).
 - **Wraps and mirrors:** `CwpGoHold.GoToward` passes the completion handler as given: StandBy and EscortReach drop the
   go-to as before, TestGo keeps its repeating go-to (a repeating go-to does complete through `IsDoneFollowing`; R62 and
   VANILLA-NOTES corrected). The mirrors' illegal writes and the most runs past their horizon are on the 狀態機 round line

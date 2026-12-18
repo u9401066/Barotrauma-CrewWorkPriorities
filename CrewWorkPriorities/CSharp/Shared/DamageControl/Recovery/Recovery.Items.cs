@@ -34,6 +34,12 @@ namespace CrewWorkPriorities
         private static int suitsWant;
         /// <summary>Reload: the most needy loaders seen (the item's want).</summary>
         private static int reloadWant;
+        /// <summary>Reload (r3a-1): since when no needy loader was servable and the keeper idle (NaN: not so now).</summary>
+        private static double reloadIdleSince = double.NaN;
+        /// <summary>Reload (r3a-1): the last probe (a gap, the list held, starts the shortage wait again).</summary>
+        private static double reloadProbedAt = double.NegativeInfinity;
+        /// <summary>Reload (r3a-1): a probe gap longer than this (s) restarts the shortage wait (the probe runs once a second).</summary>
+        private const double ReloadProbeGap = 5.0;
         /// <summary>The incident kinds on a room (their hulls are surveyed after a fight).</summary>
         private static readonly IncidentKind[] HazardKinds = { IncidentKind.Breach, IncidentKind.Fire };
         /// <summary>Scratch: rooms.</summary>
@@ -215,20 +221,34 @@ namespace CrewWorkPriorities
         /// Reload: Done when no loader needs ammunition (AmmoStock.NeedyLoaders); Waived with the ammo keeper off. 2.22.5
         /// recheck 2 (r2b-1): Waived "n 座沒有可換的滿箱" when loaders still need ammunition but none of them can be served
         /// (no full spare that fits, no swap under way, no box being made: AmmoStock.ServableLoaders), so a fight that used up
-        /// the spares is said in the completion line instead of holding the list until it gives up.
+        /// the spares is said in the completion line instead of holding the list until it gives up. 2.22.5 recheck 3 (r3a-1):
+        /// the shortage is given up only after <see cref="AmmoStock.ShortageSettle"/> s with nothing servable and the keeper
+        /// idle (<see cref="AmmoStock.Working"/>: a make, top-up or merge under way waits), and (r3a-2) as a passing waive.
         /// </summary>
         private static ItemProbe ProbeReload()
         {
             if (!AmmoStock.Settings.Enabled) { return Waive("補彈關閉"); }
+            double now = Timing.TotalTime;
+            if (now - reloadProbedAt > ReloadProbeGap) { reloadIdleSince = double.NaN; }
+            reloadProbedAt = now;
             int needy = AmmoStock.NeedyLoaders();
             reloadWant = Math.Max(reloadWant, needy);
             if (needy > 0)
             {
                 int servable = AmmoStock.ServableLoaders();
-                if (servable > 0) { return Wait($"還有 {servable} 座要補", reloadWant - needy, reloadWant); }
+                if (servable > 0 || AmmoStock.Working)
+                {
+                    reloadIdleSince = double.NaN;
+                    return Wait($"還有 {(servable > 0 ? servable : needy)} 座要補", reloadWant - needy, reloadWant);
+                }
+                if (double.IsNaN(reloadIdleSince)) { reloadIdleSince = now; }
+                bool givenUp = now - reloadIdleSince >= AmmoStock.ShortageSettle;
+                if (!givenUp) { return Wait($"{needy} 座沒有可換的滿箱，等補彈", reloadWant - needy, reloadWant); }
                 reloadWant = 0;
-                return Waive($"{needy} 座沒有可換的滿箱");
+                reloadIdleSince = double.NaN;
+                return Waive($"{needy} 座沒有可換的滿箱", transient: true);
             }
+            reloadIdleSince = double.NaN;
             int want = reloadWant;
             reloadWant = 0;
             return Done(want, want);

@@ -74,6 +74,11 @@ namespace CrewWorkPriorities
         public int Have;
         /// <summary>How many are wanted (5 of "門 3/5").</summary>
         public int Want;
+        /// <summary>
+        /// 2.22.5 recheck 3 (r3a-2): Waived for a passing reason (a shortage, not a switch): a relapse or a list newly taking
+        /// the item asks it again (RecoveryBook.Reopen, Rebuild).
+        /// </summary>
+        public bool Transient;
     }
 
     /// <summary>A probe's answer for one item (RecoveryBook.Probe, once a second per open checklist, Pending/Raised items only).</summary>
@@ -87,14 +92,17 @@ namespace CrewWorkPriorities
         public readonly int Have;
         /// <summary>How many are wanted.</summary>
         public readonly int Want;
+        /// <summary>2.22.5 recheck 3 (r3a-2): a Waived answer for a passing reason (<see cref="ChecklistItem.Transient"/>).</summary>
+        public readonly bool Transient;
 
         /// <summary>Builds an answer.</summary>
-        public ItemProbe(ItemStatus status, string why, int have, int want)
+        public ItemProbe(ItemStatus status, string why, int have, int want, bool transient = false)
         {
             Status = status;
             Why = why ?? "";
             Have = have;
             Want = want;
+            Transient = transient;
         }
     }
 

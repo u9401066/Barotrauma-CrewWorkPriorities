@@ -62,8 +62,30 @@ namespace CrewWorkPriorities
             public string Missing;
 
             public float Target => Settings.Reserve * Slots;
-            public bool Takes(Item item) => item.HasIdentifierOrTags(Containable);
-            public bool Takes(ItemPrefab prefab) => Containable.Contains(prefab.Identifier) || prefab.Tags.Any(Containable.Contains);
+            /// <summary>
+            /// The loaders take this box (its identifier or one of its tags). 2.22.5 recheck 3 (r3a-4): plain loops, no
+            /// allocation (vanilla's HasIdentifierOrTags enumerates through IEnumerable; same answer).
+            /// </summary>
+            public bool Takes(Item item)
+            {
+                if (Containable.Contains(item.Prefab.Identifier)) { return true; }
+                foreach (var tag in Containable)
+                {
+                    if (item.HasTag(tag)) { return true; }
+                }
+                return false;
+            }
+
+            /// <summary>The loaders take boxes of this prefab (its identifier or one of its tags); no allocation (r3a-4).</summary>
+            public bool Takes(ItemPrefab prefab)
+            {
+                if (Containable.Contains(prefab.Identifier)) { return true; }
+                foreach (var tag in prefab.Tags)
+                {
+                    if (Containable.Contains(tag)) { return true; }
+                }
+                return false;
+            }
         }
 
         private sealed class Job

@@ -136,16 +136,24 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.5 review (recovery-3): a relapse (the incident open again, or a new one of its kind on a hull of the list) is a
         /// new round of the same trouble: the gate items already Done are checked again (Pending; the probes re-ask the survey,
-        /// the stow deadline and the brackets once the list runs again). Waived items stay waived (their reason still holds).
+        /// the stow deadline and the brackets once the list runs again). Waived items stay waived (their reason still holds),
+        /// except one Waived for a passing reason (2.22.5 recheck 3, r3a-2: a shortage, <see cref="ChecklistItem.Transient"/>).
         /// </summary>
         private static void Reopen(Checklist list)
         {
             foreach (var k in list.Items)
             {
-                if (!shared.TryGetValue(k, out var s) || s.Item.Class != ItemClass.Gate || s.Item.Status != ItemStatus.Done) { continue; }
-                s.Item.Status = ItemStatus.Pending;
-                s.Item.Why = "事故又起，再確認";
+                if (!shared.TryGetValue(k, out var s) || s.Item.Class != ItemClass.Gate) { continue; }
+                if (s.Item.Status == ItemStatus.Done || (s.Item.Status == ItemStatus.Waived && s.Item.Transient)) { Retry(s, "事故又起，再確認"); }
             }
+        }
+
+        /// <summary>A settled gate item is asked again (Pending, with <paramref name="why"/>; no longer a passing waive).</summary>
+        private static void Retry(SharedItem s, string why)
+        {
+            s.Item.Status = ItemStatus.Pending;
+            s.Item.Why = why;
+            s.Item.Transient = false;
         }
 
         /// <summary>

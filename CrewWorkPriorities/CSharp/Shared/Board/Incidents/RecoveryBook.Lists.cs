@@ -197,8 +197,9 @@ namespace CrewWorkPriorities
             Rebuild(list);
         }
 
-        /// <summary>The list's items from its builder, merged into the shared items (status kept; a door shut again is Pending again).</summary>
-        private static void Rebuild(Checklist list)
+        /// <summary>The list's items from its builder, merged into the shared items (status kept; a door shut again is Pending again;
+        /// r3a-2: a passing waive is asked again when this list newly takes it or is <paramref name="ready"/> to run).</summary>
+        private static void Rebuild(Checklist list, bool ready = false)
         {
             built.Clear();
             if (Builders.TryGetValue(list.Kind, out var builder) && builder != null) { builder(list.Key, list.Since, built); }
@@ -210,11 +211,13 @@ namespace CrewWorkPriorities
                     s = new SharedItem { Item = item };
                     shared[k] = s;
                 }
-                else if (item.Status == ItemStatus.Waived && !RecoveryItems.Settled(s.Item.Status))
+                else if (item.Status == ItemStatus.Waived && (!RecoveryItems.Settled(s.Item.Status) || s.Item.Transient))
                 {
                     s.Item.Status = ItemStatus.Waived;
                     s.Item.Why = item.Why;
+                    s.Item.Transient = false;
                 }
+                else if (s.Item.Transient && s.Item.Status == ItemStatus.Waived && (ready || !list.Items.Contains(k))) { Retry(s, "再確認"); }
                 else if (item.Kind == RecoveryItemKind.Doors && s.Item.Status == ItemStatus.Done && item.Status == ItemStatus.Pending)
                 {
                     s.Item.Status = ItemStatus.Pending;
@@ -249,7 +252,7 @@ namespace CrewWorkPriorities
             var ev = RecoveryMachine.Next(list.Signals, run.State);
             if (ev == RecoveryEvent.Ready)
             {
-                Rebuild(list);
+                Rebuild(list, ready: true);
                 list.Signals = Signals(list, state, quiet);
             }
             var (to, changed, timedOut) = machine.Step(list.Run, ev, now, EventWhy(ev, list.Signals));
@@ -319,6 +322,7 @@ namespace CrewWorkPriorities
                     s.Item.Why = p.Why;
                     s.Item.Have = p.Have;
                     s.Item.Want = p.Want;
+                    s.Item.Transient = p.Transient;
                 }
                 if (s.Item.Class == ItemClass.Gate && !RecoveryItems.Settled(s.Item.Status)) { activeKinds[(int)k.Kind]++; }
             }

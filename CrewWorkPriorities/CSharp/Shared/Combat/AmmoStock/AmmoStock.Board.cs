@@ -87,7 +87,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.5 recheck 2 (r2b-1): the needy loaders (<see cref="NeedyLoaders"/>) the keeper can still serve: a full spare
         /// that fits (<see cref="Spare"/>), a swap under way to it (a board lease, or the keeper's own job), or a box of its
-        /// kind being made or waiting in a fabricator. Recovery's Reload item waits for these only. No allocation.
+        /// kind being made or waiting in a fabricator. Recovery's Reload item waits for these (and for <see cref="Working"/>).
+        /// No allocation (2.22.5 recheck 3, r3a-4: Kind.Takes loops instead of LINQ).
         /// </summary>
         internal static int ServableLoaders()
         {
@@ -103,6 +104,18 @@ namespace CrewWorkPriorities
             }
             return n;
         }
+
+        /// <summary>
+        /// 2.22.5 recheck 3 (r3a-1): the keeper is at something now (a job of its own: a top-up, a merge, a box to be made or
+        /// collected; or a batch in a fabricator) that may make a loader servable a moment later.
+        /// </summary>
+        internal static bool Working => job != null || running != null;
+
+        /// <summary>
+        /// 2.22.5 recheck 3 (r3a-1): how long nothing is servable and the keeper idle before recovery's Reload item gives the
+        /// shortage up (two of the keeper's make retries: a make attempt in between restarts it).
+        /// </summary>
+        internal const double ShortageSettle = 2 * MakeRetry;
 
         /// <summary>2.22.5 recheck 2: a box of this kind is being made, or one we made waits in a fabricator.</summary>
         private static bool Coming(Kind kind)

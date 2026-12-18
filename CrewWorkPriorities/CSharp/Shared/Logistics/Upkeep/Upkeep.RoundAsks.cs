@@ -81,6 +81,50 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>
+        /// 2.22.5 recheck 3 (r3a-3): who walks the round (<see cref="MayWalk"/>, the one whose last round is longest ago). While
+        /// rooms asked first wait (&lt;IncidentFixes survey&gt;), only among the bots that could walk into one of them now
+        /// (<see cref="WalksAsked"/>, per-bot hazards included), so an early round is not given to one kept out of them; none
+        /// such: no early round (the regular one, when due, as before). Survey off: as before.
+        /// </summary>
+        private static Character PickWalker(double now)
+        {
+            FillWalkable();
+            bool asked = Fixes.IncidentSurvey.On && askedFirst.Count > 0 && now - askedAt <= AskKeep;
+            if (asked)
+            {
+                var first = Oldest(now, true);
+                if (first != null || now - lastRoundStart < Settings.Interval) { return first; }
+            }
+            return Oldest(now, false);
+        }
+
+        /// <summary>The <see cref="MayWalk"/> bot whose last round is longest ago (then the lowest id); <paramref name="asked"/>: one that <see cref="WalksAsked"/>.</summary>
+        private static Character Oldest(double now, bool asked)
+        {
+            Character best = null;
+            double bestAt = 0;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!MayWalk(c) || (asked && !WalksAsked(c, now))) { continue; }
+                double at = lastWalked.TryGetValue(c, out double w) ? w : double.NegativeInfinity;
+                if (best != null && (at > bestAt || (at == bestAt && c.ID >= best.ID))) { continue; }
+                best = c;
+                bestAt = at;
+            }
+            return best;
+        }
+
+        /// <summary>2.22.5 recheck 3 (r3a-3): <paramref name="c"/> could walk into a room asked first now (<see cref="TakeAsked"/>'s test).</summary>
+        private static bool WalksAsked(Character c, double now)
+        {
+            foreach (var h in askedFirst)
+            {
+                if (!h.Removed && !RecentlySeen(h, now) && WorldState.IsCrewSub(h.Submarine) && Walkable(c, h)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The rooms with a waypoint inside, listed once per round of the game (the first round or the first ask).</summary>
         private static void FillWalkable()
         {

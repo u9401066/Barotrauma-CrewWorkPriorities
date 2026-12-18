@@ -165,10 +165,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void TryStartRound(double now)
         {
-            var walker = Character.CharacterList.Where(MayWalk)
-                .OrderBy(c => lastWalked.TryGetValue(c, out double at) ? at : double.NegativeInfinity).ThenBy(c => c.ID).FirstOrDefault();
+            var walker = PickWalker(now);
             if (walker == null) { return; }
-            FillWalkable();
             var rooms = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Walkable(walker, h)).ToList();
             int subRooms = rooms.Count;
             var station = HomeScope.Station;

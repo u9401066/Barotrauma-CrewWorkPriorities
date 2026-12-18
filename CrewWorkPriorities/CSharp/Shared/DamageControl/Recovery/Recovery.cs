@@ -108,6 +108,9 @@ namespace CrewWorkPriorities
             extSince.Clear();
             suitsSince = double.NaN;
             suitsWant = 0;
+            reloadWant = 0;
+            reloadIdleSince = double.NaN;
+            reloadProbedAt = double.NegativeInfinity;
             mayRestore.Clear();
             published.Clear();
             doorSaid.Clear();
@@ -121,8 +124,8 @@ namespace CrewWorkPriorities
         /// <summary>Done, with how many of how many.</summary>
         private static ItemProbe Done(int have = 1, int want = 1) => new ItemProbe(ItemStatus.Done, "", have, want);
 
-        /// <summary>Waived, with its reason.</summary>
-        private static ItemProbe Waive(string why) => new ItemProbe(ItemStatus.Waived, why, 0, 0);
+        /// <summary>Waived, with its reason (<paramref name="transient"/>: a passing one, asked again on a relapse; r3a-2).</summary>
+        private static ItemProbe Waive(string why, bool transient = false) => new ItemProbe(ItemStatus.Waived, why, 0, 0, transient);
 
         /// <summary>Pending, with what it waits for.</summary>
         private static ItemProbe Wait(string why, int have = 0, int want = 0) => new ItemProbe(ItemStatus.Pending, why, have, want);
