@@ -89,7 +89,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// laneshoo (2.22.6.1 H5): a managed bot that holds a shot is told at once to get out of the lane (one line, 30 s
         /// apart; plans its way again, comes in unless out there for a reason), and a held turret keeps its lane. Off: only the
-        /// once-a-second crew check, and a held turret's lane lapses 3 s after its last real shot (2.22.6).
+        /// once-a-second crew check, and a held turret's lane lapses 3 s after its last real shot (2.22.6). The shoo follows
+        /// muzzlelanes (the crew's lane handling): with muzzlelanes off no bot is shooed, re-planned or sent home; the lane
+        /// still lasts.
         /// </summary>
         public static readonly Switch LaneShoo = Add("CombatFixes", "laneshoo", true, "叫擋砲口的人讓開");
         /// <summary>

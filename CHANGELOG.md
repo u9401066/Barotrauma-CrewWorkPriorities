@@ -52,7 +52,8 @@ members, none missing; 91 patches found) and linted the whole source (no finding
   counts 1.5 m of a gap as inside) with an intact wall or door between them and the lane is not counted.
 - **Whoever blocks a gun is told to move** (`<CombatFixes laneshoo>`). One line, and for a player's gun the radio
   「[player]，我擋到你的砲口了，馬上讓開！」 (once per 30 s per bot); the bot re-plans and, outside without a reason, goes
-  back in. A turret held a moment ago keeps its lane for 3 s.
+  back in. A turret held a moment ago keeps its lane for 3 s. The move follows `<CombatFixes muzzlelanes>`: with
+  muzzlelanes="false" no bot is told to move, re-planned or sent in (the 3 s lane stays).
 - **An escort in a fight steps out of your line of fire** (`<CombatFixes combataside>`), then fires as vanilla does.
 - **Boarding cover in the water** (`<IncidentFixes boardwater>`). A player in the water within 30 m of an enemy
   vessel's hull, or already covered, keeps the cover whatever is in his hands (on 12-18 a plasma cutter). Next to a

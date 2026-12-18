@@ -3190,6 +3190,7 @@
          lanewall：人的中心超出房間範圍（原版在缺口 1.5 公尺內仍算在房間裡）、但和射線之間有完整的牆或門，就是在牆後，不算在船外；打穿的牆段不擋。
          laneshoo：擋住砲擊的 bot 馬上被叫開：一行 [CWP 砲口]「X 擋住 Y → 叫他讓開」，玩家的砲時說「[玩家]，我擋到你的砲口了，馬上讓開！」
            （每人 30 秒一次），重新規劃路線，在船外又不是有理由出去的就回船內；被擋住的砲 3 秒內仍算在用（射線不會因為沒開成而消失）。
+           叫開這一步跟著 muzzlelanes：muzzlelanes="false"（不要船員處理射線）時不叫開、不改路、不回船，只保留砲 3 秒內仍算在用。
          combataside：護衛交戰時（原版的戰鬥接手移動）也先讓開陪同對象的射線，再照原版開火；[CWP 陪同]「X：交戰中讓開 Y 的射線」每 10 秒一行。
          沒有開關（只改紀錄）：「擋下玩家 N 砲」改成算扳機次數（同一座砲 0.5 秒內的連續嘗試算一次），不再每一格加一。 -->
   <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" />

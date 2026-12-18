@@ -136,7 +136,9 @@ namespace CrewWorkPriorities
                 if (player) { heldPlayer++; } else { heldBot++; }
                 Audit.Count(Mechanism, player ? "擋下玩家的砲" : "擋下 bot 的砲");
             }
-            if (Fixes.LaneShoo.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, now); }
+            // 2.22.6.1 review: the shoo is the crew check's move made at once, so it follows <CombatFixes muzzlelanes> as
+            // Crew.Tick does (muzzlelanes="false": no bot is moved off a lane).
+            if (Fixes.LaneShoo.On && Fixes.MuzzleLanes.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, now); }
             if (!holdNoted.TryGetValue(gun.Item, out double noted) || now - noted >= HoldNote)
             {
                 holdNoted[gun.Item] = now;
