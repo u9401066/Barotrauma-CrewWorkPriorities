@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
 
         /// <summary>For cwp_status (RescueGate.Summary): "選藥快取命中 h%（抽查 n、不符 m）", with "已停用" after a difference.</summary>
         internal static string Summary() =>
-            Lookups == 0 ? "選藥快取：還沒用到" : $"選藥快取命中 {HitPercent}%（{Hits}/{Lookups}，抽查 {Samples}、不符 {Mismatches}{(Off ? "，本回合已停用" : "")}）";
+            Lookups == 0 ? "選藥快取：還沒用到" : $"選藥快取命中 {HitPercent}%（{Hits}/{Lookups}，抽查 {Samples}、不符 {Mismatches}{(Skipped > 0 ? $"、略過 {Skipped}" : "")}{(Off ? "，本回合已停用" : "")}）";
 
         /// <summary>The kept answers (reused objects: no allocation after the first second that fills them).</summary>
         private static readonly Answer[] answers = new Answer[Capacity];
@@ -78,7 +78,8 @@ namespace CrewWorkPriorities
             bool ignoreHidden, bool checkThreshold, bool checkSuggestion, float predictFuture)
         {
             Lookups++;
-            if (Off || suitability == null || health == null)
+            // 2.22.8 memokey (8M-11): an opened-up or just-dosed patient is computed fresh (MemoSuitable.Stamp.cs).
+            if (Off || suitability == null || health == null || Unsettled(health))
             {
                 FirstAidRules.TreatmentRules(health, suitability, user, limb, ignoreHidden, predictFuture);
                 return;
@@ -168,7 +169,10 @@ namespace CrewWorkPriorities
             Off = true;
             Clear();
             if (FirstMismatch != null) { return; }
-            FirstMismatch = $"{user?.Name ?? "（無人）"} → {health.Character?.Name ?? "?"}：快取 {expected.Count} 項{(askedThen ? "（有 Asked）" : "")}，" +
+            // 2.22.8 memokey (8M-11): the differing items first.
+            string differ = Differences(expected, fresh);
+            FirstMismatch = (differ != null ? $"不同的是 {differ}；" : "") +
+                $"{user?.Name ?? "（無人）"} → {health.Character?.Name ?? "?"}：快取 {expected.Count} 項{(askedThen ? "（有 Asked）" : "")}，" +
                 $"重算 {fresh.Count} 項{(askedNow ? "（有 Asked）" : "")}";
             Log.Problem(LogArea.Medical, $"[CWP 醫藥] 選藥快取抽查不一致（本回合停用快取，照常每次重算）：{FirstMismatch}", Color.Orange);
         }
@@ -183,7 +187,7 @@ namespace CrewWorkPriorities
                 if (answers[i] != null) { answers[i].Key = default; }
             }
             second = long.MinValue;
-            Lookups = Hits = AskedHits = AskedReplays = Samples = Mismatches = 0;
+            Lookups = Hits = AskedHits = AskedReplays = Samples = Mismatches = Skipped = 0;
             FirstMismatch = null;
             Off = false;
             sampleTick = 0;

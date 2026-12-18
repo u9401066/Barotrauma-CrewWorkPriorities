@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The VeryHigh prefixes in their old order: what a treatment was for, before the item acts (Efficacy); a treatment with
+        /// The VeryHigh prefixes in their old order (2.22.8: after the dose log, DoseLog.Note): what a treatment was for, before the item acts (Efficacy); a treatment with
         /// no limb goes to the torso (NeurotraumaCare: changes <paramref name="targetLimb"/> for everything after it); the
         /// blood bank's draw (BloodBank).
         /// </summary>
@@ -44,6 +44,9 @@ namespace CrewWorkPriorities
         {
             __state.Bank = false;
             __state.Draw = new Vector4(-1f, 0f, 0f, 0f);
+            // 2.22.8 (FIXPLAN-1218 8M-1): the dose log first, with the limb as vanilla gave it (no switch: diagnostics only).
+            try { DoseLog.Note(__instance, user, character, targetLimb); }
+            catch (Exception e) { ModLog.Error("醫療補丁 ApplyTreatment：給藥紀錄", e); }
             if (RescuePatches.OwnerOn(RescuePatches.Owner.Efficacy))
             {
                 try { Efficacy.TreatmentPrefix(__instance, user, character, targetLimb); }

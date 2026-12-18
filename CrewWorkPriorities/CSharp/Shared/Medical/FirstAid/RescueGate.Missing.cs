@@ -56,9 +56,23 @@ namespace CrewWorkPriorities
         /// The "nothing usable" text for <paramref name="bot"/> and <paramref name="patient"/>: with missingwhy the reason per
         /// remedy, else the base text.
         /// </summary>
-        internal static string Explain(Character bot, Character patient) =>
-            Fixes.MissingWhy.On && Reasons(bot, patient, count: false) is string why ? why
-                : $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}";
+        internal static string Explain(Character bot, Character patient) => Explain(bot, patient, out _);
+
+        /// <summary>
+        /// <see cref="Explain(Character, Character)"/>, and (2.22.8 missingnow, 8M-9) whether every remedy it names is aboard and
+        /// within reach but not usable now (given already and waiting to work, a temporary measure on, too early): nothing is
+        /// missing then, and CarePlan says the surgery's or the board's reason instead of 「缺藥」.
+        /// </summary>
+        internal static string Explain(Character bot, Character patient, out bool aboardOnly)
+        {
+            aboardOnly = false;
+            if (!Fixes.MissingWhy.On || Reasons(bot, patient, count: false, out aboardOnly) is not string why)
+            {
+                aboardOnly = false;
+                return $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}";
+            }
+            return why;
+        }
 
         /// <summary>Clears the round's counts (Outcomes at the round start).</summary>
         internal static void ResetMissing()
@@ -71,32 +85,60 @@ namespace CrewWorkPriorities
         /// 「撕裂傷 14 → 繃帶 船上 6（觀察中，剛受傷）｜High-Grade Medical Kit 1（留給危急的人）；…」 for the afflictions nothing is
         /// given for (null: none found). <paramref name="count"/>: add the cases to the round's counts.
         /// </summary>
-        private static string Reasons(Character rescuer, Character patient, bool count)
+        private static string Reasons(Character rescuer, Character patient, bool count) => Reasons(rescuer, patient, count, out _);
+
+        /// <summary>
+        /// <see cref="Reasons(Character, Character, bool)"/>; <paramref name="aboardOnly"/>: every remedy named stopped at
+        /// <see cref="Miss.NotNow"/> or <see cref="Miss.Watched"/> (8M-9). 2.22.8 bloodfit (8M-8): a blood pack that does not
+        /// fit the patient (unknown type: O- only) is not named, and a remedy that waits for more of the affliction says its
+        /// threshold (「現在不用（失血不到 40）」).
+        /// </summary>
+        private static string Reasons(Character rescuer, Character patient, bool count, out bool aboardOnly)
         {
+            aboardOnly = false;
             if (rescuer == null || patient?.CharacterHealth == null) { return null; }
             var parts = new List<string>();
+            bool onlyNow = true;
             foreach (var f in MedicalKnowledge.Assess(patient, rescuer))
             {
                 if (!f.Item.IsEmpty) { continue; }
                 var a = f.Affliction;
-                var items = MedicalKnowledge.RemediesFor(a.Identifier).Where(r => r.From < 999f && !MedicalKnowledge.IsSurgical(r)).Select(r => r.Item).Distinct().Take(MissRemedies).ToList();
+                var items = MedicalKnowledge.RemediesFor(a.Identifier).Where(r => r.From < 999f && !MedicalKnowledge.IsSurgical(r) && FitsBlood(r.Item, patient)).Select(r => r.Item).Distinct().Take(MissRemedies).ToList();
                 var said = new List<string>();
-                if (items.Count == 0)
+                if (items.Count == 0 && !f.Watched && MedicalKnowledge.RemediesFor(a.Identifier).Any(r => r.From < 999f && !FitsBlood(r.Item, patient)))
+                {
+                    // Only blood packs that don't fit: say so, not "nothing known".
+                    Count(count, patient, a.Identifier, Identifier.Empty, Miss.NoneAboard);
+                    onlyNow = false;
+                    said.Add(BloodTypes.Known(patient) is string type ? $"沒有合 {BloodTypes.Display(type)} 的血袋" : "血型沒驗過，只能用 O-，船上拿不到");
+                }
+                else if (items.Count == 0)
                 {
                     Count(count, patient, a.Identifier, Identifier.Empty, f.Watched ? Miss.Watched : Miss.NoRemedy);
+                    onlyNow &= f.Watched;
                     said.Add(f.Watched ? f.Problem ?? "觀察中" : $"沒有已知治法{(f.Problem != null ? $"（{f.Problem}）" : "")}");
                 }
                 for (int i = 0; i < items.Count; i++)
                 {
                     var (why, text) = Gate(items[i], f, rescuer, patient);
+                    onlyNow &= why == Miss.NotNow || why == Miss.Watched;
                     Count(count, patient, a.Identifier, items[i], why);
                     string name = ItemPrefab.Prefabs.TryGet(items[i], out var prefab) ? prefab.Name.Value : items[i].Value;
                     said.Add(why == Miss.NoneAboard ? $"{name}（{text}）" : $"{name} {(i == 0 ? "船上 " : "")}{MedicalKnowledge.CountAboard(items[i])}（{text}）");
                 }
                 if (parts.Count < MissParts) { parts.Add($"{f.Name} {a.Strength:0} → {string.Join("｜", said)}"); }
             }
+            aboardOnly = parts.Count > 0 && onlyNow;
             return parts.Count > 0 ? string.Join("；", parts) : null;
         }
+
+        /// <summary>8M-8 (&lt;CareFixes bloodfit&gt;): not a blood pack, or one that fits the patient (BloodTypes.Fit; unknown: O- only).</summary>
+        private static bool FitsBlood(Identifier item, Character patient) =>
+            !Fixes.CareBloodFit.On || !MedicalKnowledge.HasBloodTypes || !MedicalKnowledge.IsBloodPackItem(item) || BloodTypes.Fit(item, patient) > 0f;
+
+        /// <summary>The words of a remedy within reach that is not usable now: with bloodfit the threshold it waits for, else the finding's.</summary>
+        private static string NotNowWords(Identifier item, MedicalKnowledge.Finding f, Character patient) =>
+            (Fixes.CareBloodFit.On ? MedicalKnowledge.NotYet(item, f.Affliction, patient.CharacterHealth) : null) ?? f.Problem ?? "現在用不上";
 
         /// <summary>The first gate that stopped the remedy, and its words.</summary>
         private static (Miss Why, string Text) Gate(Identifier item, MedicalKnowledge.Finding f, Character rescuer, Character patient)
@@ -110,7 +152,7 @@ namespace CrewWorkPriorities
             if (MedicalKnowledge.CountAboard(item) + MedicalKnowledge.StationStock(item) <= 0) { return (Miss.NoneAboard, "船上沒有"); }
             var limb = patient.CharacterHealth.GetAfflictionLimb(a);
             if (Watch.Keeps(patient, rescuer, limb, item)) { return (Miss.Rationed, "留給危急的人"); }
-            if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) != null) { return (Miss.NotNow, f.Problem ?? "現在用不上"); }
+            if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) != null) { return (Miss.NotNow, NotNowWords(item, f, patient)); }
             RefreshAboard();
             var (side, consumer) = Where(rescuer, patient);
             Miss best = Miss.NoneAboard;
@@ -123,7 +165,7 @@ namespace CrewWorkPriorities
                 if (HomeScope.PlaceOf(i.Submarine ?? root?.Submarine) == HomePlace.Away && !(root is Character c && Patients.IsCrew(c))) { continue; }
                 var why = ItemGate(i, rescuer, patient, side, consumer, out var who);
                 // Takeable: the remedy is within reach, so what stops it is its own condition (a step, the skill, too early).
-                if (why == null) { return (Miss.NotNow, f.Problem ?? "現在用不上"); }
+                if (why == null) { return (Miss.NotNow, NotNowWords(item, f, patient)); }
                 if (!any || Rank(why.Value) < Rank(best)) { (best, holder) = (why.Value, who); }
                 any = true;
             }

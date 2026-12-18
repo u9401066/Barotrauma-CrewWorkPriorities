@@ -38,4 +38,7 @@
   <cwpline.outside.why.room>there's no safe room aboard</cwpline.outside.why.room>
   <cwpline.outside.why.lost>something went wrong out there</cwpline.outside.why.lost>
   <cwpline.evac.carry>[room] won't hold much longer, I'm taking [patient] out with me!</cwpline.evac.carry>
+  <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
+  <cwpline.care.bed.surgeonwill>[player], you [reason]. Lie down on the bed in [room], [surgeon] will come and operate.</cwpline.care.bed.surgeonwill>
+  <cwpline.care.station.reason>[player], you are hurt at the station: [why].</cwpline.care.station.reason>
 </infotexts>

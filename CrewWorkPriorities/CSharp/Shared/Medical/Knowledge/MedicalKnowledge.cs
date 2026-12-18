@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
 
         private static void Build()
         {
-            if (built) { return; }
+            if (built && !FixesChanged()) { return; }
             built = true;
             conditions.Clear();
             avoid.Clear();

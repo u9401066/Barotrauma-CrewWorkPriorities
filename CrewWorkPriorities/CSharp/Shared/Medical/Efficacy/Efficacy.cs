@@ -23,8 +23,17 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("無效治療")
         {
-            Tick = (m, c) => Update(),
-            Reset = Reset,
+            // 2.22.8 (8M-1, 8M-2): the dose log's watch and round reset ride on this module (DoseLog.cs).
+            Tick = (m, c) =>
+            {
+                Update();
+                DoseLog.Tick();
+            },
+            Reset = () =>
+            {
+                Reset();
+                DoseLog.Reset();
+            },
             // Before Neurotrauma's own prefix (Normal), which runs the item's code: the strengths read here are from before
             // it. Before NeurotraumaCare's too, which moves a treatment with no limb to the torso: the limb as vanilla gave it
             // tells which affliction it was for. 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix is called first from the merged

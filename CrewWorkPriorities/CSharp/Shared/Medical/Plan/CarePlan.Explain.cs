@@ -138,14 +138,14 @@ namespace CrewWorkPriorities
                         reason = Surgery.LastOpNote(p) ?? SurgeryWaits;
                         break;
                     default:
-                        string board = BoardReason(plan, key);
+                        string board = BoardReason(plan, key), missing = null;
                         block = BlockOf(board);
-                        if (block != CareBlock.Held && block != CareBlock.Unaware && MissingNow(plan, key, now, out string missing))
+                        if (block != CareBlock.Held && block != CareBlock.Unaware && MissingNow(plan, key, now, out missing))
                         {
                             block = CareBlock.Missing;
                             reason = missing;
                         }
-                        else { reason = board; }
+                        else { reason = missing ?? board; } // 2.22.8 missingnow: the surgery's reason when nothing is missing
                         break;
                 }
             }
@@ -306,7 +306,7 @@ namespace CrewWorkPriorities
             if (now - plan.MissingAt >= MissingEvery || plan.MissingWhy == null)
             {
                 plan.MissingAt = now;
-                plan.MissingWhy = RescueGate.Explain(t.GateBot, plan.Patient);
+                plan.MissingWhy = RescueGate.Explain(t.GateBot, plan.Patient, out plan.MissingAboard);
                 plan.Missing.Clear();
                 if (plan.Life)
                 {
@@ -324,6 +324,13 @@ namespace CrewWorkPriorities
                 }
             }
             words = plan.MissingWhy;
+            // 2.22.8 missingnow (FIXPLAN-1218 8M-9): what it names is aboard and only waits (given, a temporary measure on, too
+            // early) and no life-saver is missing: not 「缺藥」; the surgery's own reason when it has one, else the board's.
+            if (Fixes.CareMissingNow.On && plan.MissingAboard && plan.Missing.Count == 0)
+            {
+                words = Surgery.LastOpNote(plan.Patient);
+                return false;
+            }
             return true;
         }
 

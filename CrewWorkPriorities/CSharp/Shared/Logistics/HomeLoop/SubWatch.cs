@@ -93,6 +93,7 @@ namespace CrewWorkPriorities
             if (!Wanted)
             {
                 MissingSince = double.NaN;
+                KeepTick(now); // 2.22.8: clears the parked mark and the widened leash with no watch
                 if (stay == HomeMode.Away || stay == HomeMode.Settling) { noPostSaid = false; }
                 if (key.IsEmpty) { return; }
                 string why = NotWantedWords(stay);
@@ -114,6 +115,7 @@ namespace CrewWorkPriorities
                 }
                 Publish(now);
             }
+            KeepTick(now); // 2.22.8 keepwatch, stationpatient (SubWatch.Keep.cs)
             var watcher = Watcher;
             bool aboard = watcher != null && WorldState.IsAboard(watcher, Submarine.MainSub);
             if (aboard) { MissingSince = double.NaN; }
@@ -181,6 +183,7 @@ namespace CrewWorkPriorities
             Grants = 0;
             noPostSaid = false;
             current = null;
+            ResetKeep();
         }
     }
 }

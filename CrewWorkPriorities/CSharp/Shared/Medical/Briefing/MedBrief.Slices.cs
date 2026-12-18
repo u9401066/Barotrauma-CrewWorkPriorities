@@ -7,6 +7,9 @@
 // (MedicalKnowledge.BriefSteps), so no step asks vanilla more than once; the longest step is measured for the live check
 // 醫藥 (g). A brief is kept (5 s, as BriefOf keeps it) only when complete and the patient's afflictions are as at its first
 // step; otherwise it serves this look only (APPROX A49). The console's cwp_medreport (Patients) still makes it in one call.
+// 2.22.8 K6 (FIXPLAN-1218 §3.3 8M-12, no switch: measurement only): the 12-18 check 醫藥 (g) said 16.6 ms and nothing more.
+// The slowest step now keeps its patient and affliction, a step during which the runtime collected garbage (gen 0 count
+// changed) is counted apart and not measured (the pause is the collector's, not ours), and an over-cap step says which it was.
 using Barotrauma;
 using System.Collections;
 using System.Collections.Generic;
@@ -49,6 +52,7 @@ namespace CrewWorkPriorities
         private static IEnumerator LookPass(Character medic)
         {
             long begun = Stopwatch.GetTimestamp();
+            int gc = System.GC.CollectionCount(0);
             var crew = new List<Character>(Character.CharacterList);
             var list = new List<Entry>();
             foreach (var c in crew)
@@ -61,9 +65,10 @@ namespace CrewWorkPriorities
                     var steps = MedicalKnowledge.BriefSteps(c, medic, info);
                     while (steps.MoveNext())
                     {
-                        StepTaken(begun);
+                        StepTaken(begun, gc, c, info.Conditions.Count > 0 ? info.Conditions[info.Conditions.Count - 1] : Identifier.Empty);
                         yield return null;
                         begun = Stopwatch.GetTimestamp();
+                        gc = System.GC.CollectionCount(0);
                     }
                     brief = info.Text != null ? info : null;
                     if (info.Done && !c.Removed && MedStock.Fingerprint(c) == print) { KeepBrief(c, medic, brief); }
@@ -71,9 +76,10 @@ namespace CrewWorkPriorities
                 // Gone since (removed, dead): left out, as TakeLooked would.
                 if (c.Removed || c.IsDead) { continue; }
                 list.Add(EntryFrom(c, brief));
-                StepTaken(begun);
+                StepTaken(begun, gc, c, Identifier.Empty);
                 yield return null;
                 begun = Stopwatch.GetTimestamp();
+                gc = System.GC.CollectionCount(0);
             }
             looked = Sorted(list);
             lookedBy = medic;
@@ -102,12 +108,41 @@ namespace CrewWorkPriorities
         private static List<Entry> Sorted(List<Entry> list) =>
             list.OrderByDescending(e => e.Down).ThenByDescending(e => e.Level).ThenBy(e => Triage.Rank(e.Patient)).ToList();
 
-        /// <summary>One step of the look ended (about to yield): its time counts for <see cref="LongestStepMs"/>.</summary>
-        private static void StepTaken(long begun)
+        /// <summary>2.22.8 (8M-12): the slowest step's patient and what it looked at ("Name／affliction"; null: none yet).</summary>
+        internal static string SlowestStep { get; private set; }
+        /// <summary>2.22.8 (8M-12): steps this round not measured because the garbage collector ran during them.</summary>
+        internal static int StepsWithGc { get; private set; }
+        /// <summary>When the last over-cap line was written (at most one in 30 s).</summary>
+        private static double overCapSaidAt = double.NegativeInfinity;
+
+        /// <summary>
+        /// One step of the look ended (about to yield): its time counts for <see cref="LongestStepMs"/>, unless a gen-0
+        /// collection happened since <paramref name="gcBefore"/> (counted in <see cref="StepsWithGc"/>). The slowest keeps
+        /// its <paramref name="patient"/> and <paramref name="what"/> (empty: the report entry step); an over-cap one says so.
+        /// </summary>
+        private static void StepTaken(long begun, int gcBefore, Character patient, Identifier what)
         {
             double ms = (Stopwatch.GetTimestamp() - begun) * msPerTick;
-            if (ms > LongestStepMs) { LongestStepMs = ms; }
-            if (ms > Fixes.FrameCap.Value) { StepsOverCap++; }
+            if (System.GC.CollectionCount(0) != gcBefore)
+            {
+                StepsWithGc++;
+                return;
+            }
+            bool slowest = ms > LongestStepMs;
+            bool over = ms > Fixes.FrameCap.Value;
+            if (!slowest && !over) { return; }
+            string step = $"{patient?.Name ?? "?"}／{(what.IsEmpty ? "排進回報" : what.Value)}";
+            if (slowest)
+            {
+                LongestStepMs = ms;
+                SlowestStep = step;
+            }
+            if (!over) { return; }
+            StepsOverCap++;
+            double now = Timing.TotalTime;
+            if (now - overCapSaidAt < 30.0 && now >= overCapSaidAt) { return; }
+            overCapSaidAt = now;
+            Log.Detail(LogArea.Medical, $"[CWP 醫藥] 醫療回報一步 {ms:0.0} ms，超過畫格上限 {Fixes.FrameCap.Value:0} ms：{step}", Microsoft.Xna.Framework.Color.Orange);
         }
 
         private const double BriefCache = 5.0;
@@ -152,6 +187,9 @@ namespace CrewWorkPriorities
             lookedAt = double.NegativeInfinity;
             LongestStepMs = 0;
             StepsOverCap = 0;
+            SlowestStep = null;
+            StepsWithGc = 0;
+            overCapSaidAt = double.NegativeInfinity;
         }
     }
 }

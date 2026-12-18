@@ -80,6 +80,8 @@ namespace CrewWorkPriorities
             internal double MissingAt = double.NegativeInfinity;
             /// <summary>The Missing block's words (RescueGate.Explain).</summary>
             internal string MissingWhy;
+            /// <summary>2.22.8 (8M-9): every remedy those words name is aboard and only not usable now (RescueGate.Explain's aboardOnly).</summary>
+            internal bool MissingAboard;
             /// <summary>The player whose name the Player reason holds (0: none; the words are rebuilt only when he changes).</summary>
             internal ushort WhyPlayer;
             /// <summary>The outside run's reason code, its enemy, metres and detail the outside words were built from.</summary>
@@ -193,6 +195,7 @@ namespace CrewWorkPriorities
             plan.DeferredSaid.Clear();
             plan.Missing.Clear();
             plan.MissingWhy = null;
+            plan.MissingAboard = false;
             plan.WhyPlayer = 0;
             plan.OutWhy = OutsideRescue.OutsideWhy.None;
             plan.OutEnemy = plan.OutDetail = plan.OutText = null;

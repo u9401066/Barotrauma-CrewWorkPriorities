@@ -213,6 +213,9 @@ namespace CrewWorkPriorities
                 if (Settings.Walk) { Walks(now); }
                 if (Settings.TellPlayers) { Players(now); }
                 Operations(now, start: true);
+                // 2.22.8 (8M-2 (1), 8S-2): the promise check and the station's hurt players.
+                WatchPromises(now);
+                StationPatients(now);
             }
             catch (Exception e) { ModLog.Error("Surgery.Update", e); }
         }

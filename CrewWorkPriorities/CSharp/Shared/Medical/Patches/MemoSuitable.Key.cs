@@ -35,12 +35,16 @@ namespace CrewWorkPriorities
             public float Vitality;
             /// <summary>The patient's oxygen (the oxygen rules read it).</summary>
             public float Oxygen;
+            /// <summary>2.22.8 memokey: the item scan's version (the stock and reserve the rules read); 0 with the switch off.</summary>
+            public int Stock;
+            /// <summary>2.22.8 memokey: the rescuer's pockets (<see cref="PocketStamp"/>); 0 with the switch off.</summary>
+            public long Pockets;
 
             /// <summary>Every field the same (references by identity, numbers bit for bit).</summary>
             public bool Equals(in Key o) =>
                 ReferenceEquals(User, o.User) && ReferenceEquals(Health, o.Health) && ReferenceEquals(Limb, o.Limb) && Flags == o.Flags &&
                 Bits(Predict) == Bits(o.Predict) && Print == o.Print && Settings == o.Settings && Catalog == o.Catalog &&
-                Bits(Vitality) == Bits(o.Vitality) && Bits(Oxygen) == Bits(o.Oxygen);
+                Bits(Vitality) == Bits(o.Vitality) && Bits(Oxygen) == Bits(o.Oxygen) && Stock == o.Stock && Pockets == o.Pockets;
         }
 
         /// <summary>A dictionary's entries in its enumeration order (reused arrays).</summary>
@@ -100,6 +104,29 @@ namespace CrewWorkPriorities
                     i++;
                 }
                 return true;
+            }
+
+            /// <summary>
+            /// 2.22.8 memokey (8M-11): the items whose suitability differs between these entries and the dictionary (only on
+            /// one side, or another value), at most <paramref name="max"/>, as "id 30→-1"; null when only the order differs.
+            /// Called only for a mismatch (once a round), so it may allocate.
+            /// </summary>
+            public string Differ(Dictionary<Identifier, float> fresh, int max)
+            {
+                var parts = new List<string>();
+                for (int i = 0; i < Count && parts.Count < max; i++)
+                {
+                    if (!fresh.TryGetValue(ids[i], out float now)) { parts.Add($"{ids[i]} {values[i]:0.##}→（沒有）"); }
+                    else if (Bits(now) != Bits(values[i])) { parts.Add($"{ids[i]} {values[i]:0.##}→{now:0.##}"); }
+                }
+                foreach (var pair in fresh)
+                {
+                    if (parts.Count >= max) { break; }
+                    bool kept = false;
+                    for (int i = 0; i < Count && !kept; i++) { kept = ids[i] == pair.Key; }
+                    if (!kept) { parts.Add($"{pair.Key}（沒有）→{pair.Value:0.##}"); }
+                }
+                return parts.Count == 0 ? null : string.Join("、", parts);
             }
 
             /// <summary>Mixed into a hash (order counts).</summary>
@@ -164,6 +191,8 @@ namespace CrewWorkPriorities
                 Catalog = ItemCatalog.Version,
                 Vitality = patient?.Vitality ?? 0f,
                 Oxygen = patient?.Oxygen ?? 0f,
+                Stock = StockStamp(),
+                Pockets = PocketStamp(user),
             };
         }
 
@@ -204,6 +233,9 @@ namespace CrewWorkPriorities
             h = Step(h, k.Catalog);
             h = Step(h, Bits(k.Vitality));
             h = Step(h, Bits(k.Oxygen));
+            h = Step(h, k.Stock);
+            h = Step(h, (int)k.Pockets);
+            h = Step(h, (int)(k.Pockets >> 32));
             return input.Mix(h);
         }
 

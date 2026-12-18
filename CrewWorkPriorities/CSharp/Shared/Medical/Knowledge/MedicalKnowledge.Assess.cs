@@ -62,9 +62,17 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.6 K2 (SPEC-2.22.6 §3.12): the afflictions <see cref="Assess"/> looks at, strongest first (at least
         /// <paramref name="minStrength"/>, no buffs), as one list (the medical report's sub-steps take one per step).
+        /// 2.22.8 lifefirst (FIXPLAN-1218 8M-4): what takes the life now first (Resuscitation.LifeAfflictions: hypoxemia, blood
+        /// loss, a tamponade…), then Neurotrauma's other signs at their serious strength, then the rest; strongest first within
+        /// each (a stable sort), so the report names the hypoxemia before the broken leg.
         /// </summary>
-        internal static List<Affliction> AssessOrder(CharacterHealth health, float minStrength) =>
-            health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength).ToList();
+        internal static List<Affliction> AssessOrder(CharacterHealth health, float minStrength)
+        {
+            var list = health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength).ToList();
+            if (!Fixes.CareLifeFirst.On || list.Count < 2 || health.Character is not Character patient) { return list; }
+            var life = Resuscitation.LifeAfflictions(patient);
+            return list.OrderBy(a => life.Contains(a.Identifier) ? 0 : Triage.IsSign(a) ? 1 : 2).ToList();
+        }
 
         /// <summary>
         /// 2.22.6 K2 (SPEC-2.22.6 §3.12): <see cref="Assess"/>'s look at one affliction: its finding, or null when it is not

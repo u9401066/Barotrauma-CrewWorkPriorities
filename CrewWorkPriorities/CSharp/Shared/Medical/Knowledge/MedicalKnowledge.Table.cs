@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
 
         private static void LoadTable()
         {
+            fixesRead.Clear();
             watchRows.Clear();
             typeRows.Clear();
             typeExpanded.Clear();
@@ -48,6 +49,7 @@ namespace CrewWorkPriorities
                 if (!Config.AnyEnabled(mods)) { continue; }
                 foreach (var e in pack.Elements())
                 {
+                    if (!FixAllows(e)) { continue; } // 2.22.8 K6: fix="<attr>" / fix="!<attr>"
                     switch (e.Name.LocalName)
                     {
                         case "Treat": Treat(e); break;

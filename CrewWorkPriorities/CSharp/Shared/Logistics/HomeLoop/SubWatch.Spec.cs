@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
             When = () => Fixes.HomeWatch.On,
             NeedOf = Need,
             Cost = Cost,
+            // 2.22.8 keepwatch (8S-1): aboard and within the leash counts as present, whatever the bot does (SubWatch.Keep.cs).
+            Present = KeepPresent,
             Leash = () => Leash,
             OnGrant = Granted,
             OnEnd = Ended,
@@ -34,10 +36,13 @@ namespace CrewWorkPriorities
         private static FreeNeed Need(WorkOffer offer) =>
             new FreeNeed(WorkKind.Keep, offer.Class, float.NaN, Leases.HullOf(offer.SiteHull), FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.Escape);
 
-        /// <summary>A bot's seconds: its walk to the post, <see cref="Prefer"/> less aboard and again for an engineer or captain.</summary>
+        /// <summary>
+        /// A bot's seconds: its walk to the post, <see cref="Prefer"/> less aboard and again for an engineer or captain;
+        /// 2.22.8 keepwatch: no other bot while the holder keeps it (SubWatch.HoldsAgainst: the ship busy, or its first minute).
+        /// </summary>
         private static float Cost(Character bot, WorkOffer offer)
         {
-            if (bot == null || Leases.HullOf(offer.SiteHull) is not Hull site) { return float.PositiveInfinity; }
+            if (bot == null || Leases.HullOf(offer.SiteHull) is not Hull site || HoldsAgainst(bot)) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, site);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             if (WorldState.IsAboard(bot, Submarine.MainSub)) { walk -= Prefer; }
@@ -65,6 +70,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(objective);
             Executor.Bind(lease, objective);
             Grants++;
+            NoteGrant(Timing.TotalTime);
             Journal.Note(Audit.Mechanism.HomePort, $"{bot.Name} 留船值班（{HullChart.RoomName(site)}）", always: true);
             Speech.Say(bot, Talk.Report, Topic.Work, Lines.Get("home.watch", "我留在船上值班，有事叫我。"), "cwphomewatch", 300f, crew: true);
         }

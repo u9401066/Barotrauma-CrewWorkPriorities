@@ -1,0 +1,107 @@
+// 2.22.8 K6 (FIXPLAN-1218 §3.3 8M-10, 8M-2 (1)): who promises a player the operation, and whether the promise is kept.
+// Hotfix 2.22.6.1 (H1, <CareFixes surgerycall>) already holds the call back in a fight, at 0 % life and when no medic passes the
+// surgeon's gate (CallTooEarly, checked: Surgery.Walk.cs). What remained: the nearest caregiver said "I'll operate" whether or not
+// it was the one who would. Now, with surgerycall, the speaker is the surgeon the gate lets through (the nearest available
+// caregiver passing SurgeonGate, as PickSurgeon's own walk over its candidates: APPROX A-8.K6b, the roster's free test is not
+// asked here, so a tethered medic may still be the one named); if that medic can't speak, the nearest caregiver says it will
+// come. Triage.Urgent is not a reason to hold the call back: an urgent operation (a ruptured aorta, internal bleeding) is the
+// cure itself. The check (1): a promise said, the player by a bed for 60 s, and neither an operation nor a reason since.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The surgery promise to a player (8M-10) and its check (8M-2 (1)).</summary>
+    internal static partial class Surgery
+    {
+        /// <summary>One promise: when it was said, by whom, and since when the player has waited by a bed (NaN: not by one).</summary>
+        private sealed class Promise
+        {
+            public double At, ZoneSince = double.NaN;
+            public string Speaker, Line;
+        }
+
+        private static readonly Dictionary<Character, Promise> promises = new Dictionary<Character, Promise>();
+        /// <summary>Seconds a player may wait by the bed after the promise before the check speaks; a promise is forgotten after <see cref="PromiseKeep"/>.</summary>
+        private const double PromiseWait = 60.0, PromiseKeep = 600.0;
+
+        /// <summary>
+        /// The surgeon who would operate on <paramref name="p"/> now: of the managed caregivers who can work, the nearest that
+        /// passes <see cref="SurgeonGate"/> for the operations planned; null: none (or bots don't operate).
+        /// </summary>
+        internal static Character SurgeonFor(Character p)
+        {
+            if (p == null || !Settings.Operate || MedicalKnowledge.SurgeryRules is not MedicalKnowledge.SurgeryRulesRow rules) { return null; }
+            if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return null; }
+            var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
+            if (plan.Empty) { return null; }
+            Character best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var m in Character.CharacterList)
+            {
+                if (m == p || !Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !WorldState.IsAvailable(m)) { continue; }
+                float d = Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition);
+                if (d >= bestDistance || SurgeonGate(m, p, plan, rules, out _) != null) { continue; }
+                (best, bestDistance) = (m, d);
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// 8M-10: the surgery call's speaker and words. The surgeon itself says "lie down, I'll operate" when it can speak;
+        /// otherwise the nearest caregiver (<paramref name="speaker"/>) says the surgeon will come (care.bed.surgeonwill).
+        /// Null: no surgeon found (the caller's own words stand).
+        /// </summary>
+        private static string SurgeonCall(Character p, string reason, Station bed, ref Character speaker)
+        {
+            if (SurgeonFor(p) is not Character surgeon) { return null; }
+            if (Speech.CanSpeak(surgeon))
+            {
+                speaker = surgeon;
+                return $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊躺上去，我來開刀。";
+            }
+            return Lines.Get("care.bed.surgeonwill", "[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。",
+                ("player", p.DisplayName), ("reason", reason), ("room", Room(bed.Hull)), ("surgeon", surgeon.DisplayName));
+        }
+
+        /// <summary>A promise was said (the radio line went out): the check (1) follows it.</summary>
+        private static void Promised(Character p, Character speaker, string line, double now)
+        {
+            if (promises.Count > 32) { promises.Clear(); }
+            promises[p] = new Promise { At = now, Speaker = speaker?.Name ?? "?", Line = line };
+        }
+
+        /// <summary>
+        /// The check (1), once a second: a promised player who has waited by a bed for <see cref="PromiseWait"/> s with no
+        /// operation started and no reason given since the promise (the operating pass's reason, PlayerOpNote) is a violation.
+        /// </summary>
+        private static void WatchPromises(double now)
+        {
+            if (promises.Count == 0) { return; }
+            List<Character> done = null;
+            foreach (var (p, promise) in promises)
+            {
+                bool gone = p.Removed || p.IsDead || now - promise.At > PromiseKeep;
+                bool answered = Operating(p) || (playerNotes.TryGetValue(p, out var note) && note.SeenAt > promise.At);
+                if (gone || answered)
+                {
+                    (done ??= new List<Character>()).Add(p);
+                    continue;
+                }
+                if (!InZone(p))
+                {
+                    promise.ZoneSince = double.NaN;
+                    continue;
+                }
+                if (double.IsNaN(promise.ZoneSince)) { promise.ZoneSince = now; }
+                if (now - promise.ZoneSince < PromiseWait) { continue; }
+                (done ??= new List<Character>()).Add(p);
+                DoseLog.Violation(1, p, Identifier.Empty,
+                    $"{promise.Speaker} 說了「{promise.Line}」，{p.Name} 在病床旁 {now - promise.ZoneSince:0} 秒，沒開始也沒說原因", DoseLog.LastLineFor(p));
+            }
+            if (done == null) { return; }
+            foreach (var p in done) { promises.Remove(p); }
+        }
+    }
+}

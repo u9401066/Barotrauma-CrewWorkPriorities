@@ -62,7 +62,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A conscious player with a known bed need, and a usable bed: the nearest caregiver bot says so (every 5 minutes per reason).</summary>
+        /// <summary>
+        /// A conscious player with a known bed need, and a usable bed: the nearest caregiver bot says so (every 5 minutes per
+        /// reason); 2.22.8 (8M-10): for an operation the surgeon itself, or the line names it (Surgery.Promise.cs).
+        /// </summary>
         private static void Players(double now)
         {
             foreach (var p in Character.CharacterList)
@@ -83,10 +86,14 @@ namespace CrewWorkPriorities
                 }
                 string reason = need.Surgical ? need.Why : $"{need.Why}";
                 string ask = need.Surgical && Settings.Players ? "躺上去，我來開刀" : "躺上去或站在床邊兩公尺內，比較安全";
-                if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。",
-                    $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
+                string text = $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。";
+                // 2.22.8 (8M-10, <CareFixes surgerycall>): the surgeon says it, or the nearest caregiver says the surgeon will come.
+                bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
+                if (promise) { text = SurgeonCall(p, reason, bed, ref speaker) ?? text; }
+                if (Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
                 {
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
+                    if (promise) { Promised(p, speaker, text, now); }
                 }
             }
         }
