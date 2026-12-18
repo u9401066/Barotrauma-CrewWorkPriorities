@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-9): a death this long after the killer's last hit (s) came from the wound, not the hit:
         /// said as 「X 打傷的 Y 失血死了」 at the hit's distance (12-18: 「近身打死」 for a bleed-out minutes later, the shooter
-        /// having walked up to it). Vanilla's GetCauseOfDeath names any affliction death Affliction (ds_all.cs 107919), a
+        /// having walked up to it). Vanilla's GetCauseOfDeath names any affliction death Affliction (ds_all.cs 107919, Ref R120), a
         /// gunshot kill too, so the time since the hit tells them apart. An approximation (A-8.x).
         /// </summary>
         private const double BledAfter = 5.0;
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             streak.Boss |= Gunnery.IsBoss(victim);
         }
 
-        /// <summary>8C-9: the affliction that killed it is the blood loss or the bleeding (vanilla AfflictionPrefab.Bloodloss/Bleeding, ds_all.cs 106213-106219).</summary>
+        /// <summary>8C-9: the affliction that killed it is the blood loss or the bleeding (vanilla AfflictionPrefab.Bloodloss/Bleeding, ds_all.cs 106213-106219, Ref R120).</summary>
         private static bool BledOut(CauseOfDeath cause) =>
             cause.Affliction != null && (cause.Affliction == AfflictionPrefab.Bloodloss || cause.Affliction == AfflictionPrefab.Bleeding);
 

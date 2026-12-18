@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             // 2.22.6 (C0): the medical and outside rescue lines (each "" until its package's merge writes it).
             Audit.Report("醫療", CareReport);
             Audit.Report("出艙救援", OutsideReport);
+            // 2.22.8 (integrator): the fire, door, reactor, power and dose lines (Outcomes.DamageWork.cs).
+            RegisterDamageWork();
             return new Module("結果監看")
             {
                 Reset = Reset,

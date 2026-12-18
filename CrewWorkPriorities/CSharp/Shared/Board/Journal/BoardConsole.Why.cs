@@ -27,7 +27,15 @@ namespace CrewWorkPriorities
             }
             var entry = WorkFeed.Live().FirstOrDefault(e => string.Equals(e.Offer.Key.ToString(), arg, StringComparison.OrdinalIgnoreCase))
                 ?? WorkFeed.Live().FirstOrDefault(e => e.Offer.Label.IndexOf(arg, StringComparison.OrdinalIgnoreCase) >= 0);
-            return entry == null ? $"{Tag}找不到「{arg}」（船員名字或工作）" : KeyTerms(entry);
+            if (entry != null) { return KeyTerms(entry); }
+            // 2.22.8: a posted quiet dead letter has no offer (a stock row nobody can close).
+            foreach (var pair in WorkBoard.DeadLetters)
+            {
+                var d = pair.Value;
+                if (!string.Equals(pair.Key.ToString(), arg, StringComparison.OrdinalIgnoreCase) && d.Label.IndexOf(arg, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                return $"{Tag}為什麼：{d.Label}（{pair.Key}）\n  死信：沒人能去：{d.Reason}{(d.Quiet ? $"（{d.Area}，不算危機）" : "")}";
+            }
+            return $"{Tag}找不到「{arg}」（船員名字或工作）";
         }
 
         /// <summary>A bot's lease with its cell's terms and the other bidders ("" when the last solve has no cell of it).</summary>
@@ -56,7 +64,7 @@ namespace CrewWorkPriorities
                 Terms(sb, holder.ID, offer, cell);
             }
             else if (holder != null) { sb.Append($"\n  {holder.Name} 在做（{(holder.IsPlayer ? "玩家" : "工作板以外的派法或上次求解沒有它的格子")}）"); }
-            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}{(dead.Quiet ? "（查看，不算危機）" : "")}"); }
+            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}{(dead.Quiet ? $"（{dead.Area}，不算危機）" : "")}"); }
             else if (entry.State == FeedState.Blocked) { sb.Append($"\n  做不了：{entry.Why}"); }
             else { sb.Append("\n  沒人做（上次求解沒派）"); }
             Others(sb, key, holder?.ID ?? 0, all: true);

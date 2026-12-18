@@ -2,7 +2,7 @@
 // fetched, the walk and the route's risk) and the grant's actuation (AIObjectiveFireTeam: Measure = minus the fire's width,
 // StallAfter 20 s, Abort on FireSafety's escape or a lost verdict). Foam is no method of a fire offer: vanilla's foam grenade
 // puts out no fire (FoamGrenades.Method(bot, hull) says why), so the appraisal never compares it.
-// Ref R104: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) Characters/AI/Objectives/AIObjectiveGetItem.cs :482 (searches
+// Ref R106: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) Characters/AI/Objectives/AIObjectiveGetItem.cs :482 (searches
 // the bot's sub and the connected ones), :499 (stealing), :506 (DontTakeItems containers), :765 (CheckItem) - idea only (the
 // fetch seconds of Extinguishers.FetchSeconds); AIObjectiveExtinguishFire.cs :81-104 (Act fetches an extinguisher first; its
 // GetItem's abandon abandons the objective) - API use.

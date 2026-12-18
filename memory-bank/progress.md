@@ -134,12 +134,24 @@ shipped; the owner tests in play.
     stationcap stationspares stationfuel stationadvice widthfold endtags>`; the rest under `storage` and `jobswave2`.
     Settings 781/781/781; patches unchanged (90 server). power-2 moved to 2.22.8. Static checks only.
   - [ ] Release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree, tag `v2.22.7`, GitHub Release.
+- [ ] **2.22.8: FireTeam, DoorJob, the reactor's single owner, the seal job, starved loads, combat assistance and the
+  medication order** (`dev-2.22` from `v2.22.7` df0a6d2; SPEC-2.22.8, FIXPLAN-1218 §3.1-§3.3).
+  - [x] C0 (e27769c): contracts, stubs, 25 switches (default true, in the `cwp_board legacy` line), R35 (12), CWP120, I7.
+  - [x] Packages merged (2026-12-19, order K4, K1, K2, K3, K5, K6; conflicts only in the generated `docs/MODULES.md`)
+    and wired (`feat(2.22.8): wire the merged packages ...`): PriorityRules (non-owner reactor operate 0, keep-watch
+    re-bind), self-check groups 火場, 門, 反應爐, 焊補, 認領, 戰鬥協助 and the 電力/醫藥 additions, round lines and
+    RESULT fields, `ErrandSource.PowerRepair = 41`, the rod errand's board path, board foam drops in FoamGrenades'
+    memory, I6 at sea, the Announce rows as quiet dead letters, dock-hull keys in DomainSmoke and CombatGear, REFERENCES
+    R102-R125 (package ids renumbered), ratchets R35 12 → 0, R23 9 → 8, R22 397 → 396. Static checks only (the hook's
+    selected checks; client build by hand); never run in game.
+  - [ ] Settle: CHANGELOG pair, README, ARCHITECTURE A-8.x, design doc, VANILLA-NOTES, ROADMAP, version 2.22.8, the
+    NOTES-K*.md files removed, decisionLog D-8.x; review round; release gate `--range v2.22.7..HEAD`.
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 
 ## Next
 
-- [ ] **2.22.8** FireTeam (fire incident publishes offers, vanilla extinguishes), DoorJob (one kind and one writer for
+- [ ] **2.22.8** (now in Doing) FireTeam (fire incident publishes offers, vanilla extinguishes), DoorJob (one kind and one writer for
   doors), the reactor's single owner, the starved-load response (an engineer for a broken link or an open relay).
   From 2.22.7: W4 free tests, W5 failure-memory causes, I6 at sea, the Announce
   dead letter, the salvage return-only haul and tank swap. From the 12-18 rounds: power-2 (a stopped power source

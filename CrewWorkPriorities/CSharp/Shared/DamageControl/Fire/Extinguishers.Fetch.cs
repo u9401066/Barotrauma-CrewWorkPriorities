@@ -3,7 +3,7 @@
 // and on to the fire. The candidates follow vanilla's own search for the objective's AIObjectiveGetItem (the bot's sub and the
 // connected ones, stealing allowed for a fire, never from a DontTakeItems container, not one someone holds, condition left),
 // listed once a second from the item snapshot (ItemScan.Tagged; with the snapshot off, the home list) and priced per bot and
-// fire once a second. Ref R104: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) AIObjectiveGetItem.cs :482, :499, :506, :765;
+// fire once a second. Ref R106: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) AIObjectiveGetItem.cs :482, :499, :506, :765;
 // AIObjectiveExtinguishFire.cs :92-96 (AllowStealing = true) - idea only.
 using Barotrauma;
 using Microsoft.Xna.Framework;

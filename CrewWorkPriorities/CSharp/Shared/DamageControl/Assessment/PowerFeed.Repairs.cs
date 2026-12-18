@@ -3,7 +3,7 @@
 // blocker. Not a DamageDuty key (the spec's (DamageDuty, blocker, PowerFeed)): the damage duties are the dispatch's, published
 // only during damage control and withdrawn when not its own; a BoardJob (kind Job, source 41, NOTES-K3: ErrandSource.PowerRepair)
 // runs in calm too. A blocker damage control already has a Device job for is left to it (Dispatch.PublishPowerFeed). Executor:
-// vanilla AIObjectiveRepairItem (Ref R106), as the dispatch's device repair. Stake: the oxygen generator's people on the air
+// vanilla AIObjectiveRepairItem (Ref R114), as the dispatch's device repair. Stake: the oxygen generator's people on the air
 // clock (Life when that clock is shorter than the work plus a minute's walk, APPROX), a pump's people in its pool, else
 // Weights.PowerFeedLives × aboard; fabricators and deconstructors are Upkeep.
 using Barotrauma;
@@ -15,8 +15,8 @@ namespace CrewWorkPriorities
     /// <summary>2.22.8 (K3): PowerFeed's repair jobs on broken links.</summary>
     internal static partial class PowerFeed
     {
-        /// <summary>The repair jobs' source number (kind Job's Sub). NOTES-K3: the integrator names it ErrandSource.PowerRepair.</summary>
-        internal const int RepairSource = 41;
+        /// <summary>The repair jobs' source number (kind Job's Sub): ErrandSource.PowerRepair.</summary>
+        internal const int RepairSource = (int)ErrandSource.PowerRepair;
         /// <summary>A want is fresh this long (the dispatch asks once a second).</summary>
         private const double WantFresh = 2.5;
         /// <summary>APPROX A-8.7: the walk added to the work when deciding whether the air clock makes the repair a Life job (s).</summary>

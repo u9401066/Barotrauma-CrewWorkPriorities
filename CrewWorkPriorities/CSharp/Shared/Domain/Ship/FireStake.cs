@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// One burning home hull as the fire stake sees it (2.22.8 §3.1), read once a second by FireFighting.Publish (K1) from
-    /// the room, its neighbours and the fire's clock (FireSource growth 20 px/s, oxygen burn; Ref R-8.3).
+    /// the room, its neighbours and the fire's clock (FireSource growth 20 px/s, oxygen burn; Ref R104).
     /// </summary>
     internal readonly struct FireReading
     {
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
 
     /// <summary>
     /// The fire stake in expected lives (2.22.8 §3.1, APPROX A-8.1): one hull's worth before the hand shares. Pure: the
-    /// publisher (FireFighting.Publish, K1) reads the room and passes plain numbers. Ref R102: FakeFishGames/Barotrauma
+    /// publisher (FireFighting.Publish, K1) reads the room and passes plain numbers. Ref R104: FakeFishGames/Barotrauma
     /// v1.15.40.0 (0d8280eb), Barotrauma/BarotraumaShared/SharedSource/Map/FireSource.cs :18 (GrowSpeed 20), :26/:31 (a
     /// spread try every 5 s at 15 %), :230/:248 (growth by oxygen), :305-317 (TrySpreadToNearbyHulls: an open room-to-room
     /// gap the flames touch) - derived (the spread chance below).

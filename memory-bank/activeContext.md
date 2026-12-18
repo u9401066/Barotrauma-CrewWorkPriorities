@@ -1,8 +1,14 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查），包含 2.22.6.1 熱修和 12-18 遊戲紀錄的修正（G16）；出艙救援從 2.22.7 起預設開（G15）；下一步是發布關卡，然後 2.22.8。
+> 中文摘要：目前的焦點：2.22.8 的 C0 和六個工作包（K4、K1、K2、K3、K5、K6）已合併到 `dev-2.22` 並接好線（只做了離線檢查），下一步是整理（文件、變更紀錄、版本）和審查；2.22.7 已發布。
 
 ## Current focus
+
+- **2.22.8 integration** (2026-12-19) on `dev-2.22`: C0 and the six packages K4, K1, K2, K3, K5, K6 merged and wired
+  (see progress). Next: the settle step (docs, CHANGELOG, version, NOTES-K*.md removed) and a review round. The NOTES
+  files stay in the tree until the settle commit: their CHANGELOG text, A-8.x notes and deviations feed it.
+  Open: K3's `MayOperate` zeroes every un-ordered reactor operate while the owner is on, also before an owner is granted
+  (NOTES-K3 said "no owner yet: allowed"; the code and self-check (a) agree on zero, kept: G18).
 
 0. **Hotfix 2.22.6.1** released (tag `v2.22.6.1`, from `dfe0b71`; FIXPLAN-1218 section 1) and merged forward
    into `dev-2.22` (`merge(2.22.7): carry hotfix 2.22.6.1 forward`): its switches sit beside the 2.22.7 ones in the

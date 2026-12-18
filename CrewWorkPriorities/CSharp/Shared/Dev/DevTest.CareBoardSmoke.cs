@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             if (Spread.Done("醫療回報") > 0)
             {
                 Check("醫藥 (g)：醫療回報每一步都在畫格上限內", MedBrief.StepsOverCap == 0,
-                    $"最長一步 {MedBrief.LongestStepMs:0.0} ms（上限 {Fixes.FrameCap.Value:0} ms），超過 {MedBrief.StepsOverCap} 次");
+                    $"最長一步 {MedBrief.LongestStepMs:0.0} ms（{MedBrief.SlowestStep ?? "—"}；上限 {Fixes.FrameCap.Value:0} ms），超過 {MedBrief.StepsOverCap} 次，有回收的 {MedBrief.StepsWithGc} 步不算");
             }
             double now = Timing.TotalTime;
             double pause = FailMemory.LongestLeft(EndCause.RescuePause, now);

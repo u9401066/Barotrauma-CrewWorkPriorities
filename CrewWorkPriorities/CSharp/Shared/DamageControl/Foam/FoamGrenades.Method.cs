@@ -7,7 +7,7 @@
 // particles (Particles/ParticlePrefabs.xml :4902, no extinguishing); a FireSource is put out only by a RepairTool's
 // ExtinguishAmount (RepairTool.Use, ds_all.cs 243615 @ v1.15.40.0) and by water (Hull.HullWaterExtinguish, ds 143231/143443;
 // Hull.Extinguish ds 54721 has no caller there). No installed mod's grenade has extinguishamount (only RepairTools do).
-// Ref R102 (the fire part, idea only) and R105 (this evidence: vanilla content and ds lines, API facts).
+// Ref R104 (the fire part, idea only) and R107 (this evidence: vanilla content and ds lines, API facts).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -111,8 +111,17 @@ namespace CrewWorkPriorities
         /// <summary>The leak order's id (the crew-list label of a foam seal).</summary>
         private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
 
+        /// <summary>
+        /// 2.22.8 (integrator, NOTES-K4 §6): a Seal lease's foam run made by WeldReach.MakeFoam is one of the board's runs (one
+        /// grenade on its way at a time, <see cref="OtherRun"/>).
+        /// </summary>
+        internal static void BoardRunStarted(Character bot, AIObjectiveFoamGrenade run)
+        {
+            if (bot != null && run != null) { boardRuns[bot] = run; }
+        }
+
         /// <summary>A board foam run stopped: an armed grenade's drop is remembered (cooldown, the request answered).</summary>
-        private static void BoardRunStopped(Character bot, AIObjectiveFoamGrenade run)
+        internal static void BoardRunStopped(Character bot, AIObjectiveFoamGrenade run)
         {
             if (bot != null && boardRuns.TryGetValue(bot, out var mine) && mine == run) { boardRuns.Remove(bot); }
             if (run == null || !run.Armed) { return; }

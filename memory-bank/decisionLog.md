@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,26 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G18 - 2026-12-19 - 2.22.8 integration: what the merge decided
+
+- Context: six packages of 2.22.8 merged onto C0; their NOTES asked the integrator for wiring and left some choices.
+- Decisions:
+  - Merge commits use `chore(2.22.8): merge K<n> …` (G17).
+  - Reference ids: the packages each started at R102 (K6 at R120); renumbered in merge order: K4 R102-R103, K1
+    R104-R107, K2 R108-R109 (+ R53 extended), K3 R110-R115, K5 R116-R121 (K5 cited only ds lines; tags added), K6
+    R122-R125. The code's citations were rewritten per file.
+  - Reactor owner on: no un-ordered operate by anyone but the owner, also while no owner is granted (code and
+    self-check (a) agree; NOTES-K3's "no owner yet" wording was wrong). Player orders are untouched.
+  - The Announce stock rows become quiet board dead letters through a Board post API (`WorkBoard.QuietPosts`, keys
+    `restock:<stock hash>/-1`, area 庫存): counted and named, never a D7 crisis; `cwp_board why` finds them.
+  - I6 reads the ledger at sea (`StockLedger.UncoveredAtSea`), once per row per round.
+  - K4's board foam runs join FoamGrenades' run memory (one grenade at a time, the drop cooldown); K1's `SealAct` is
+    left unused (K4's `MakeFoam` is the Seal executor).
+  - K6's dose checks are 醫藥 (k)(l) (the letters (h)(i) were taken by 2.22.6).
+- Consequences: R35 reaches 0 (target), R23 8, R22 396. The settle step records the packages' own deviations (K1 foam
+  is not a fire method; D-8.29 cut, SwapRod kept; the PowerFeed repair as a BoardJob) as D-8.x.
+- Status: decided.
 
 ## G17 - 2026-12-19 - The 2.22.7 merge commits keep their `merge(...)` subjects
 

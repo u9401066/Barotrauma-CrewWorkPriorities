@@ -205,14 +205,14 @@ namespace CrewWorkPriorities
         {
             if (sub == null) { return HullGraph.Empty; }
             var rooms = Hull.HullList.Where(h => h.Submarine == sub && !h.Removed)
-                .Select(h => new RoomRow(h.ID, h.WorldPosition.X, h.WorldPosition.Y, h.WaterPercentage / 100f, h.FireSources?.Count > 0, h.FireSources?.Count > 0)).ToArray();
+                .Select(h => new RoomRow(HullChart.KeyOf(h), h.WorldPosition.X, h.WorldPosition.Y, h.WaterPercentage / 100f, h.FireSources?.Count > 0, h.FireSources?.Count > 0)).ToArray();
             var ids = new HashSet<int>(rooms.Select(r => r.Id));
             var portals = new List<PortalRow>();
             foreach (var gap in Barotrauma.Gap.GapList)
             {
-                if (!gap.IsRoomToRoom || !(gap.linkedTo[0] is Hull h1) || !(gap.linkedTo[1] is Hull h2) || !ids.Contains(h1.ID) || !ids.Contains(h2.ID)) { continue; }
+                if (!gap.IsRoomToRoom || !(gap.linkedTo[0] is Hull h1) || !(gap.linkedTo[1] is Hull h2) || !ids.Contains(HullChart.KeyOf(h1)) || !ids.Contains(HullChart.KeyOf(h2))) { continue; }
                 Door door = gap.ConnectedDoor;
-                portals.Add(new PortalRow(h1.ID, h2.ID, gap.WorldPosition.X, gap.WorldPosition.Y, door != null, door == null || !door.IsStuck));
+                portals.Add(new PortalRow(HullChart.KeyOf(h1), HullChart.KeyOf(h2), gap.WorldPosition.X, gap.WorldPosition.Y, door != null, door == null || !door.IsStuck));
             }
             return HullGraph.Build(rooms, portals.ToArray(), 1);
         }
@@ -261,6 +261,6 @@ namespace CrewWorkPriorities
         private static string DomainWho(int id) => Entity.FindEntityByID((ushort)id) is Character c ? $"{c.Name}（{id}）" : $"#{id}";
 
         /// <summary>A room's name with its id.</summary>
-        private static string DomainRoom(int id) => Entity.FindEntityByID((ushort)id) is Hull h ? $"{h.DisplayName?.Value ?? "?"}（{id}）" : $"#{id}";
+        private static string DomainRoom(int id) => HullChart.HullOfKey(id) is Hull h ? $"{h.DisplayName?.Value ?? "?"}（{id}）" : $"#{id}";
     }
 }

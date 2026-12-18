@@ -1,6 +1,6 @@
 // contract 2.22.8 C0 (SPEC-2.22.8 §3.8 P3, §4.3); body K3. Why a flooding pool's pumps move no water: the first reason found
 // (no pump, off, set to pump in, no power with the starved cause, broken, disabled), a Detail line ([CWP 破洞]), report only.
-// Ref R107: Pump.cs @ v1.15.40.0 (FlowPercentage :47, -100 out / 100 in; Disabled :67; HasPower :97 = IsActive and voltage;
+// Ref R115: Pump.cs @ v1.15.40.0 (FlowPercentage :47, -100 out / 100 in; Disabled :67; HasPower :97 = IsActive and voltage;
 // Update :154 returns while inactive or disabled).
 using Barotrauma;
 using Barotrauma.Items.Components;

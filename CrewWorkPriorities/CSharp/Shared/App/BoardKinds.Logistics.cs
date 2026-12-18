@@ -1,5 +1,6 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.7, §6, §11). Owner: the integrator; no package edits it (each source's body is its owner's).
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -69,6 +70,25 @@ namespace CrewWorkPriorities
                 try { logisticsSources[i](now); }
                 catch (Exception e) { ModLog.Error(logisticsNames[i], e); }
                 finally { Perf.End(logisticsPerf[i], started); }
+            }
+        }
+
+        /// <summary>The quiet stock letters' key sub (WorkKind.Restock's Sub is a HomeTask, never negative).</summary>
+        private const int StockLetterSub = -1;
+        /// <summary>The ledger's letters this solve (reused).</summary>
+        private static readonly List<StockLetter> stockLetters = new List<StockLetter>();
+
+        /// <summary>
+        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", NOTES-K3 §3; WorkBoard.QuietPosts): an Announce ledger row
+        /// (a stock gap nobody can close) is a quiet board dead letter as well as its F3 line, keyed (restock, the stock's hash, -1).
+        /// &lt;StockFixes ledger&gt; (AnnounceLetters is empty with it off); no allocation but the list's growth.
+        /// </summary>
+        internal static void StockQuietPosts(List<WorkBoard.QuietPost> into)
+        {
+            StockLedger.AnnounceLetters(stockLetters);
+            foreach (var letter in stockLetters)
+            {
+                into.Add(new WorkBoard.QuietPost(new WorkKey(WorkKind.Restock, letter.Key.Stock.GetHashCode(), StockLetterSub), letter.Label, letter.Why, "庫存", letter.Since));
             }
         }
 

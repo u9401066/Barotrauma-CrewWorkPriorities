@@ -86,7 +86,7 @@
            note="只能用在軀幹；15 起才有效，只能壓在 15 上下；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
     <Treat fix="!needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；只能壓在 5 上下；失敗會器官損傷與出血" />
-    <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰）：
+    <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰；Ref R125）：
          針快退掉時就再插：needlec 低於 15（約 100 秒後退光）就補一針，不等它退光讓氣胸、心包填塞再漲上去（12-18：心包填塞 5 → 42）。
          開關關掉時用上面兩行（還插著就不再插）。 -->
     <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:15" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
@@ -107,7 +107,7 @@
     <Treat item="ringerssolution" affliction="bloodloss" from="30" given="afringerssolution" forbids="bloodpressure:110,alkalosis:20" skill="medical:20" temporary="true" then="止血，等自然恢復或輸血" effect="35" kit="2"
            note="血壓再撐一段；會鹼中毒（一袋約 +20），已經鹼中毒 20 以上時改用食鹽水；血壓超過 110 不打" />
     <Treat item="antibloodloss2" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" effect="100" note="O- 血袋：失血 40 以上才用（一袋 −30）" />
-    <!-- 2.22.8（8M-6，<CareFixes deusizine>；NT Override.xml deusizine：宣告 type bloodloss 適用 30，成功 20 秒內失血每秒 −2.5、血壓每秒 +2，醫療 72）：
+    <!-- 2.22.8（8M-6，<CareFixes deusizine>；NT Override.xml deusizine：宣告 type bloodloss 適用 30，成功 20 秒內失血每秒 −2.5、血壓每秒 +2，醫療 72；Ref R125）：
          神效劑治失血只在輸血的門檻（40 以上，或心室顫動、心跳停止）才算，血壓超過 110 不打。以前沒有這一行，宣告值讓失血 20 多就喊「缺神效劑」。
          開關關掉時沒有這一行（回到照宣告）。 -->
     <Treat fix="deusizine" item="deusizine" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" forbids="bloodpressure:110" skill="medical:72" strict="true" medic="true" effect="30" kit="false"

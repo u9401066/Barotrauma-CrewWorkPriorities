@@ -2,10 +2,10 @@
 // battery of our home (the station's too) below the stock ledger's Battery target (Recovery.BatteryTargetNow, read as 電力充電)
 // with source ErrandSource.BatteryCharge 40, Upkeep class with Rest-layer points (the spec's "Rest"; WorkClass has no Rest)
 // and the prevented lives Weights.BatteryChargeLives. Executor: vanilla AIObjectiveOperateItem(battery, "charge", Override
-// true), which sets the recharge speed to half its maximum (Ref R104: PowerContainer.cs CrewAIOperate :314, RechargeRatio
-// :134, aiRechargeTargetRatio 0.5; Ref R105: AIObjectiveChargeBatteries.cs builds the same objective). Only when the reactors
+// true), which sets the recharge speed to half its maximum (Ref R112: PowerContainer.cs CrewAIOperate :314, RechargeRatio
+// :134, aiRechargeTargetRatio 0.5; Ref R113: AIObjectiveChargeBatteries.cs builds the same objective). Only when the reactors
 // of its sub have headroom (Σ max output − load ≥ Weights.BatteryHeadroomMargin × the draw the charge adds: APPROX A-8.8, Ref
-// R102 ReactorBase.cs MaxPowerOutput :112, Load :148), no Overload cause is live, and no player touched the battery in the
+// R110 ReactorBase.cs MaxPowerOutput :112, Load :148), no Overload cause is live, and no player touched the battery in the
 // last 10 minutes (PlayerTouch). This BoardJobs source also publishes PowerFeed's repair jobs (PowerFeed.Repairs.cs): jobs are
 // published only from inside BoardJobs.Tick. <ShipFixes powerfeed>.
 using Barotrauma;

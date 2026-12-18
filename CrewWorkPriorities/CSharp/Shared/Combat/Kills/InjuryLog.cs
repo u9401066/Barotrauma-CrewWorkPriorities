@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-9): the crew's last hit on each one not of the crew: by whom, when and from how far (m;
-        /// from the launcher for a projectile, a turret's round from the turret). The kill line reads it: a death long after
+        /// from the launcher for a projectile (Projectile.Launcher, ds_all.cs 231823, Ref R120), a turret's round from the turret). The kill line reads it: a death long after
         /// the hit is a bleed-out at the hit's distance, not 「近身」 because the shooter walked up to the body.
         /// </summary>
         private static readonly Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit = new Dictionary<Character, (Character, double, float)>();

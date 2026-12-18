@@ -5,7 +5,7 @@
 // each with the fire's stake × HandShare(slot); the grant runs AIObjectiveFireTeam through the actuator. Off (or the claims
 // off, or the kind fallen back): the 2.20.7 team (RefreshTeam, SyncLeases and its ClaimBook) runs as in 2.22.7.
 // BoardDecides never reads Executor.Spec(FireTeam) (it is the spec's own When).
-// Ref R102: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) Map/FireSource.cs :18, :26, :31, :230, :248, :305-317 (growth and
+// Ref R104: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) Map/FireSource.cs :18, :26, :31, :230, :248, :305-317 (growth and
 // the spread through open doorways, read by Read and FireStake) - derived.
 using Barotrauma;
 using Barotrauma.Items.Components;

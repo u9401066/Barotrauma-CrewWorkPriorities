@@ -109,6 +109,8 @@ namespace CrewWorkPriorities
             RecoveryBook.SayDone = Recovery.SayDone;
             // 2.22.5 recheck 5 (r5b-1): a survey nobody can take is a quiet dead letter (no D7 crisis, no Recovered hold).
             WorkBoard.QuietLetter = Investigation.QuietLetter;
+            // 2.22.8 (integrator, ROADMAP §2.22.8 review, NOTES-K3 §3): the stock ledger's Announce rows as quiet dead letters.
+            WorkBoard.QuietPosts = BoardKinds.StockQuietPosts;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);

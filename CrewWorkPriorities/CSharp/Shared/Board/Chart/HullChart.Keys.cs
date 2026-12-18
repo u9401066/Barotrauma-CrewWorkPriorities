@@ -1,6 +1,6 @@
 // 2.22.8 K6 (FIXPLAN-1218 §3.1 8S-3, <BoardFixes dockhulls>): the chart's room keys. Vanilla builds the docking passage's two
 // temporary hulls and frees their ids right away (v1.15.40.0 DockingPort.cs:714 and :848, hulls[i].FreeID(); Entity.cs:311-334
-// removes the id from the entity dictionary and sets IdFreed, Entity.cs:41; Ref R122). The next entity made takes the same id,
+// removes the id from the entity dictionary and sets IdFreed, Entity.cs:41; Ref R124). The next entity made takes the same id,
 // so the two passage hulls (and whatever came after them) share an id: the chart (HullGraph.Index keeps the first room of an
 // id) merged them, and at Milda the board said 「海圖說走不到，逐間搜尋說走得到」 for the dock passage (selfcheck-7). With
 // dockhulls a hull whose id was freed gets a key of its own above any entity id (ids are ushort), and the path cache, keyed by

@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             WorldState.Holds(Cond.Combat) && character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
 
         /// <summary>
-        /// 8C-7: the clutter piece worth least (ItemPrefab.DefaultPrice; none = 0) goes onto this room's floor, so the ammo stack
+        /// 8C-7: the clutter piece worth least (ItemPrefab.DefaultPrice, Ref R121; none = 0) goes onto this room's floor, so the ammo stack
         /// fits. Loadout, kit, weapons, diving gear, air and what a player handed over are never clutter (<see cref="Clutter"/>).
         /// </summary>
         private bool DropForAmmo(KitNeed need, List<Item> clutter)

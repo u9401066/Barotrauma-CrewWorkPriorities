@@ -164,6 +164,7 @@ namespace CrewWorkPriorities
             if (boardFoams.TryGetValue(gap, out var f) && FoamLive(f.Objective)) { return f.Bot == bot ? f.Objective : null; }
             var objective = new AIObjectiveFoamGrenade(bot, gap, manager) { Single = true };
             boardFoams[gap] = (bot, objective);
+            FoamGrenades.BoardRunStarted(bot, objective);
             if (verdicts.TryGetValue(gap, out var v) && v.Method != Method.Foam)
             {
                 v.Method = Method.Foam;
@@ -179,6 +180,8 @@ namespace CrewWorkPriorities
         {
             if (gap == null || !boardFoams.TryGetValue(gap, out var f) || f.Objective != objective) { return; }
             boardFoams.Remove(gap);
+            // NOTES-K4 §6: the armed drop goes into FoamGrenades' recent-drop memory (its cooldown near it), as the errand's.
+            FoamGrenades.BoardRunStopped(f.Bot, f.Objective);
             if (f.Objective.Armed) { foamed.Add(gap); }
         }
 

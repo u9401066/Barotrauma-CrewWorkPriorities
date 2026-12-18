@@ -35,7 +35,42 @@ namespace CrewWorkPriorities
             public int Site;
             /// <summary>2.22.5 recheck 5 (r5b-1): a quiet letter (<see cref="QuietLetter"/>): kept and counted, but no crisis signal.</summary>
             public bool Quiet;
+            /// <summary>2.22.8: the area a quiet letter is from, in its words ("查看": a survey; "庫存": a posted stock row).</summary>
+            public string Area = "查看";
         }
+
+        /// <summary>
+        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", NOTES-K3 §3): one quiet dead letter posted from outside the
+        /// feed (a stock row nobody can close: StockLedger's Announce rows): kept, counted and named like a survey's, no crisis.
+        /// </summary>
+        internal readonly struct QuietPost
+        {
+            /// <summary>Its key (a kind and target of the poster's own, never an offer's).</summary>
+            public readonly WorkKey Key;
+            /// <summary>Its label.</summary>
+            public readonly string Label;
+            /// <summary>Why nobody can close it.</summary>
+            public readonly string Reason;
+            /// <summary>The area, in words ("庫存").</summary>
+            public readonly string Area;
+            /// <summary>Since when it has been open (game seconds).</summary>
+            public readonly double Since;
+
+            /// <summary>Builds a post.</summary>
+            public QuietPost(WorkKey key, string label, string reason, string area, double since)
+            {
+                Key = key;
+                Label = label ?? "";
+                Reason = string.IsNullOrEmpty(reason) ? "沒有人能處理" : reason;
+                Area = area ?? "";
+                Since = since;
+            }
+        }
+
+        /// <summary>Set by App/Wiring: fills this solve's quiet posts into the list (null: none).</summary>
+        internal static Action<List<QuietPost>> QuietPosts;
+        /// <summary>This solve's quiet posts (reused).</summary>
+        private static readonly List<QuietPost> posts = new List<QuietPost>();
 
         /// <summary>
         /// 2.22.5 recheck 5 (r5b-1), set by App/Wiring: a key whose dead letter is quiet (a 查看 survey with &lt;IncidentFixes
@@ -152,6 +187,7 @@ namespace CrewWorkPriorities
                 d.Clock = offer.Clock;
                 d.Site = offer.SiteHull;
                 d.Quiet = QuietLetter != null && QuietLetter(key);
+                d.Area = "查看";
                 var said = (SaidKey(key), ReasonKind(reason));
                 if (deadSaid.TryGetValue(said, out double at) && (d.Quiet || now - at < DeadLetterRepeat)) { continue; }
                 deadSaid[said] = now;
@@ -160,11 +196,48 @@ namespace CrewWorkPriorities
                 // 2.22.4 K2 (<MachineFixes orderask>): when the only hands are under a player's order, one of them asks him.
                 AskOrdered(offer, now);
             }
+            PostQuiet(now);
             deadGone.Clear();
             foreach (var k in deadLetters.Keys) { if (!deadSeen.Contains(k)) { deadGone.Add(k); } }
             foreach (var k in deadGone) { deadLetters.Remove(k); }
             loudLetters = 0;
             foreach (var d in deadLetters.Values) { if (!d.Quiet) { loudLetters++; } }
+        }
+
+        /// <summary>
+        /// 2.22.8: the quiet posts (<see cref="QuietPosts"/>) as quiet dead letters: a new one is counted and said once (orange, Key
+        /// level); it stays while posted. No clock, no site, never loud.
+        /// </summary>
+        private static void PostQuiet(double now)
+        {
+            if (QuietPosts == null) { return; }
+            posts.Clear();
+            try { QuietPosts(posts); }
+            catch (Exception e)
+            {
+                ModLog.Error("工作板：安靜死信", e);
+                return;
+            }
+            foreach (var p in posts)
+            {
+                if (p.Key.IsEmpty || !deadSeen.Add(p.Key)) { continue; }
+                if (!deadLetters.TryGetValue(p.Key, out var d))
+                {
+                    d = new DeadLetter { Key = p.Key, Since = double.IsNaN(p.Since) ? now : p.Since };
+                    deadLetters[p.Key] = d;
+                    DeadCount++;
+                    string first = ReasonKind(p.Reason);
+                    deadReasons[first] = deadReasons.TryGetValue(first, out int n) ? n + 1 : 1;
+                    Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 沒人能處理：{p.Label}：{p.Reason}（{p.Area}，不算危機）", Color.Orange);
+                }
+                d.Label = p.Label;
+                d.Layer = Layer.Rest;
+                d.Reason = p.Reason;
+                d.Clock = float.PositiveInfinity;
+                d.Site = 0;
+                d.Quiet = true;
+                d.Area = p.Area;
+            }
         }
 
         /// <summary>A reason's kind: its words before the first "：" or "（" (the round's tally and the repeat limit).</summary>
@@ -262,6 +335,7 @@ namespace CrewWorkPriorities
             deadReasons.Clear();
             deadSeen.Clear();
             deadGone.Clear();
+            posts.Clear();
             loudLetters = 0;
             DeadCount = DeadLife = DeadShip = DeadWithoutReason = 0;
             ResetOrderAsk();

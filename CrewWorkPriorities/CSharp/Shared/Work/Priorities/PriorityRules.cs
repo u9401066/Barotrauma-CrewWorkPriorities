@@ -29,6 +29,9 @@ namespace CrewWorkPriorities
                 if (!Config.IsAuthority || !Config.IsManagedBot(___character) || Config.GetProfile(___character) == null) { return; }
                 TaskSpawner.PurgeVanillaDelayed(__instance);
                 TaskSpawner.EnsureTasks(__instance, ___character, force: true);
+                // 2.22.8 K6 (8S-1, <HomeFixes keepwatch>, NOTES-K6 §1): the keep-watch objective back on its lease in the frame
+                // vanilla's Objectives.Clear() dropped it (Ref R123).
+                SubWatch.Rebind(__instance, ___character);
             }
             catch (Exception e) { ModLog.Error("CreateAutonomousObjectives", e); }
         }
@@ -304,6 +307,14 @@ namespace CrewWorkPriorities
             }
             else if (reactor != null)
             {
+                // 2.22.8 K3 (<BoardFixes reactorowner>, NOTES-K3 §1): one owner per reactor; another bot's autonomous operate
+                // on it is 0 (orders never reach this branch); with the switch off MayOperate is always true (2.22.7's hand rule below).
+                if (!ReactorOwner.MayOperate(character, reactor.Item))
+                {
+                    ReactorOwner.NoteNonOwnerZero(character);
+                    Set(__instance, ref __result, 0f);
+                    return;
+                }
                 if (hand != null)
                 {
                     // One bot runs the reactor, the others keep working. Overheating beats everything autonomous

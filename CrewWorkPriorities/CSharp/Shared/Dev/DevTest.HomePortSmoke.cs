@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
             HomeLoopSwitchCheck();
             HomeWatchSwitchCheck();
             HomeRestSwitchCheck();
+            // 2.22.8 K6 (NOTES-K6 §2, information only; the dev harness prints it, a live check prints only failures).
+            if (!liveRun) { Log($"母港：留船值班接回 {SubWatch.Rebinds} 次、哨站受傷說明 {Surgery.StationReasons} 次、海圖裡港口通道（ID 被釋放）的房間 {HullChart.FreedRooms} 間"); }
         }
 
         /// <summary>The mode is Away exactly when our station isn't joined as home (a mode that changed within 2 s, or a step older than 3 s, isn't judged).</summary>

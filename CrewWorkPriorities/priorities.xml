@@ -3489,8 +3489,8 @@
        2.22.8：fireboard="true"：救火隊由工作板決定：每間著火的房間依火勢需要幾個人，第二、三個人的份量減半、再減半；有人倒在火場時算人命等級；false＝舊的救火隊自己挑人（2.20.7）。改了下一回合生效。
        2.22.8：doorboard="true"：門的工作由工作板決定：淹水、火災、壓力門、收尾重開、巡門、救卡住的人，每扇門只留一個決定、一個寫入者；玩家剛動過的門不碰；false＝各功能自己開關門。改了下一回合生效。
        2.22.8：reactorowner="true"：反應爐只有一個主人：過熱、沒電、換燃料棒、改回自動都由同一個人做，破洞或火災更急時會讓出；玩家的命令永遠優先；false＝舊的四個主人。改了下一回合生效。
-       2.22.8：weldboard="true"：補破洞時由工作板決定從裡面焊、到船外焊、還是丟泡沫手榴彈；false＝船外焊補和泡沫是各自的雜務。改了下一回合生效。
-       2.22.8：helpboard="true"：協作雜務（接手、送補給、分彈藥、清路）由工作板決定誰去；false＝舊的自己挑人。改了下一回合生效。
+       2.22.8：weldboard="true"：每個破洞都上工作板，由工作板依每個人的情況選方法（從裡面焊、穿潛水衣到船外焊、還是丟泡沫手榴彈，取最快的）；焊槍沒燃料或 15 秒沒進展就換人；false＝船外焊補和泡沫是各自的雜務（2.22.7）。改了下一回合生效。
+       2.22.8：helpboard="true"：協作雜務（接手、遞物、送補給和電池、清路）和陪同的帶武器增援出艙都由工作板決定誰去；醫療的擔架和醫療補給不受影響；false＝舊的自己挑人（2.22.7）。改了下一回合生效。
        2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。 -->
   <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" poststakes="true" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" />
 

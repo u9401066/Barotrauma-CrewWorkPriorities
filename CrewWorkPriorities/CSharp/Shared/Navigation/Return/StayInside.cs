@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
         /// or Closed (<see cref="BoardSortieMayGo"/>'s states; no run: not settled, the 2.22.7 rule), none of its turrets is
         /// manned (an able hostile at a controller linked to it: Turret.User, which vanilla sets in CrewAIOperate, ds_all.cs
         /// 254021, with that controller selected, as EnemyVessel.Operator reads it) and none launched within stayhold s
-        /// (Turret.LastFiredTime, Timing.TotalTimeUnpaused at the launch, ds_all.cs 253586 @ v1.15.40.0). The words for the
+        /// (Turret.LastFiredTime, Timing.TotalTimeUnpaused at the launch, ds_all.cs 253586 @ v1.15.40.0; Ref R119). The words for the
         /// closing line; null: the craft still counts as firing.
         /// </summary>
         private static string Settled(Submarine craft, double now)

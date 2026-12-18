@@ -6,7 +6,7 @@
 // ExtinguishActPrefix/Postfix keep running.
 // Ref R100: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb), Barotrauma/BarotraumaShared/SharedSource/Characters/AI/Objectives/
 // AIObjectiveExtinguishFire.cs :11 (Identifier), :23 (constructor), :29-37 (GetPriority, the active-enemy abandon) - derived
-// (subclass). Ref R103: the same file :29-76 (GetPriority: IsAllowed → HandleDisallowed :31-35; the enemy rule :36-43; the
+// (subclass). Ref R105: the same file :29-76 (GetPriority: IsAllowed → HandleDisallowed :31-35; the enemy rule :36-43; the
 // severe-far abandon :62-72, left out) - derived (the override keeps :31-43 and replaces the rest).
 using Barotrauma;
 

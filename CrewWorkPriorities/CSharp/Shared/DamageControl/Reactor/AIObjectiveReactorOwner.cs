@@ -1,10 +1,10 @@
 // 2.22.8 (K3, SPEC-2.22.8 §3.7, D-8.10): the reactor owner's operate objective for Cool, PowerUp and Auto. It is vanilla's
-// AIObjectiveOperateItem (option "powerup", Override false so a player's manual settings stay: Ref R103, ReactorBase
-// CrewAIOperate's `if (Override || !autoTemp)` Ref R102) with nothing changed but its type: a type of this assembly is CWP's own
+// AIObjectiveOperateItem (option "powerup", Override false so a player's manual settings stay: Ref R111, ReactorBase
+// CrewAIOperate's `if (Override || !autoTemp)` Ref R110) with nothing changed but its type: a type of this assembly is CWP's own
 // objective (Executor.CwpOwned), so PriorityRules' profile rules leave it alone and only the owner lease's band
 // (ReactorFuel.OwnerBand through Executor.Adjust) and vanilla's own zeros (a player's last use, an unsafe room, another bot at
 // the controls, a broken reactor) rank it. Its value is OverridePriority (the mode's band), which also skips vanilla's
-// autonomous 0 for a running reactor (Ref R103).
+// autonomous 0 for a running reactor (Ref R111).
 using Barotrauma;
 using Barotrauma.Items.Components;
 

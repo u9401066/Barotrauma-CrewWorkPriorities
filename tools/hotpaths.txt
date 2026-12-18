@@ -72,3 +72,4 @@ Dispatch.PublishPowerFeed
 DoorTouch.Saw
 DoorGate.Press
 DeviceWrites.Record
+DoorTouch.Pressed

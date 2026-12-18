@@ -95,6 +95,8 @@ namespace CrewWorkPriorities
         /// &lt;ShipFixes powerfeed&gt;). The retired values 11, 17, 23, 28, 32, 33 keep their names and numbers.
         /// </summary>
         BatteryCharge = 40,
+        /// <summary>2.22.8 (K3, NOTES-K3 §2): PowerFeed's repair job on a broken link (WorkKind.Job's Sub; a BoardJob, never claimed).</summary>
+        PowerRepair = 41,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

@@ -1,7 +1,7 @@
 // 2.22.8 K6 (FIXPLAN-1218 §3.1 8S-1 <HomeFixes keepwatch>, 8S-2 <HomeFixes stationpatient>): the watch that stays put. 12-18:
 // five holders in 68 s while docked under attack, and the holder parked as 「沒在做（在做 閒著）」. Vanilla's
 // AIObjectiveManager.CreateAutonomousObjectives clears the bot's whole list (official v1.15.40.0 source at 0d8280eb13,
-// Characters/AI/Objectives/AIObjectiveManager.cs:148-169, Objectives.Clear() at :167; ds 87294-87306; Ref R121, idea only), so the
+// Characters/AI/Objectives/AIObjectiveManager.cs:148-169, Objectives.Clear() at :167; ds 87294-87306; Ref R123, idea only), so the
 // watch's objective went and the lease's presence (the objective alive) failed. Now, with keepwatch: the holder is present
 // while aboard the main sub and within its leash whatever it does; its objective is put back the same second (and by
 // PriorityRules' postfix, NOTES-K6); while the ship is in combat, flooding or abandoning, and for a minute after a grant, no

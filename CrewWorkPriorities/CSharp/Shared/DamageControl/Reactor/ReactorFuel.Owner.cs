@@ -2,7 +2,7 @@
 // single owner. The Fuel kind is the owner kind: one key per reactor (FuelKey), re-priced every second by its most urgent
 // need and never re-keyed, one lease kept across the modes (ReactorRules.Mode with the OwnerHold dwell), one objective at a
 // time: Ward the 2.21.0 warden (AIObjectiveFuelWatch, unchanged), Cool/PowerUp/Auto vanilla's AIObjectiveOperateItem with
-// option "powerup" and Override false (Ref R103, R102), Swap the 2.20.7 rod job run by the owner (errand 28's rules, the
+// option "powerup" and Override false (Ref R111, R110), Swap the 2.20.7 rod job run by the owner (errand 28's rules, the
 // early swap in danger kept; AIObjectiveSwapRod stays its executor: cut item D-8.29), Leave no objective (Meltdown's
 // AIObjectiveLeaveBlast takes everyone out). The objectives are managed here, not by the actuator (one run per lease, no
 // mode change). Off: the 2.22.7 warden spec exactly (every callback below hands over to the warden's).
@@ -205,9 +205,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The operate objective (AIObjectiveReactorOwner: vanilla's operate, option "powerup", Override false, Ref R103: the
+        /// The operate objective (AIObjectiveReactorOwner: vanilla's operate, option "powerup", Override false, Ref R111: the
         /// default true overrides a player's settings, D-8.10), its priority the mode's band (OverridePriority skips the
-        /// autonomous 0 of a running reactor, Ref R103; vanilla's other zeros stay), bound to the lease.
+        /// autonomous 0 of a running reactor, Ref R111; vanilla's other zeros stay), bound to the lease.
         /// </summary>
         private static void StartOperate(Watch watch, Seat seat, BoardLease lease, ReactorMode mode)
         {
@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
             WorkBoard.Rerank(bot);
         }
 
-        /// <summary>The operate objective out of the bot's list (at its safe point) and the reactor let go: vanilla then turns automatic control back on (Ref R102, V9).</summary>
+        /// <summary>The operate objective out of the bot's list (at its safe point) and the reactor let go: vanilla then turns automatic control back on (Ref R110, V9).</summary>
         private static void StopOperate(Seat seat, Character bot)
         {
             var op = seat.Operate;
@@ -285,6 +285,11 @@ namespace CrewWorkPriorities
         {
             ownerSwitch = null;
             ResetOwnerReport();
+            // 2.22.8 (integrator, NOTES-K4 §2): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
+            RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
         }
+
+        /// <summary>The rod errand's 2.22.8 board path is on: the owner carries the swap on its lease.</summary>
+        private static bool RodOnBoard() => OwnerOn;
     }
 }

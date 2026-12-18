@@ -1,0 +1,106 @@
+// 2.22.8 (integrator, SPEC-2.22.8 §10.3, FIXPLAN-1218 §3.1-§3.3): the self-check groups of the one-owner damage work and the
+// 12-18 additions, wired at the merges from the packages' accessors (NOTES-K1 §1 火場, NOTES-K2 §3 門, NOTES-K3 §3 反應爐 and
+// 電力, NOTES-K4 §2 焊補 and 認領, NOTES-K6 §2 醫藥 (k)(l), K5's gunnergrace count). Read-only; only failures print. Each group
+// checks only while its switch decides this round, so with the switch off it has nothing to check (沒對象).
+using Barotrauma;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The 2.22.8 live-check groups: 火場, 門, 反應爐, 電力 (PowerFeed), 焊補, 認領, 戰鬥協助, and 醫藥's dose checks.</summary>
+    internal static partial class DevTest
+    {
+        /// <summary>Group 火場 (§10.3): (a) leases granted by the board, (b) an unstaffed fire has a reason, (c) vanilla's loop at 0.</summary>
+        private static void FireTeamSmoke() => FireFighting.SelfCheck(Check);
+
+        /// <summary>
+        /// Group 門 (§10.3, NOTES-K2 §3): with doorboard latched (a) one deciding writer per door within 10 s, (b) no Job write
+        /// inside a player's touch, (c) every live DoorJob lease wants the winner; always (d) no home door changed by nobody.
+        /// </summary>
+        private static void DoorJobSmoke()
+        {
+            if (DoorIntents.SwitchOn)
+            {
+                Check("門 (a)：每扇門最多一個寫入者（DoorJob）", DoorGate.TwoWriters == 0, $"{DoorGate.TwoWriters} 次，例如 {DoorGate.TwoWritersSample}");
+                Check("門 (b)：玩家剛動過的門，工作板的工作沒有寫", DoorTouch.TouchViolations == 0, $"{DoorTouch.TouchViolations} 次");
+                int off = DoorIntents.Mismatched(Timing.TotalTime, out string sample);
+                Check("門 (c)：每個門的租約都照門的決定", off == 0, $"{off} 個，例如 {sample}");
+            }
+            if (DoorTouch.Unexplained > 0)
+            {
+                Check("門 (d)：每次門的改變都找得到來源（沒有繞過 DoorGate 的寫入）", false,
+                    $"{DoorTouch.Unexplained} 次，最後一扇 #{DoorTouch.UnexplainedDoor}（原版狀態效果或別的模組直接寫門也算在這裡）");
+            }
+        }
+
+        /// <summary>Group 反應爐 (§10.3, NOTES-K3 §3): one owner per reactor, the owner's Override false, no spent rod left beside a live one.</summary>
+        private static void ReactorOwnerSmoke()
+        {
+            if (!ReactorOwner.On) { return; }
+            var problems = new List<string>();
+            ReactorOwner.SelfCheck(problems);
+            foreach (string problem in problems) { Check(problem, false); }
+            if (problems.Count == 0) { Check("反應爐：只有一個主人、主人不蓋玩家的設定、換燃料棒不留燒完的", true); }
+        }
+
+        /// <summary>The 2.22.8 part of group 電力 (§10.3, NOTES-K3 §3): broken links answered, right causes, safe charging, relays asked only.</summary>
+        private static void PowerFeedSmoke()
+        {
+            if (!PowerFeed.On) { return; }
+            var problems = new List<string>();
+            PowerFeed.SelfCheck(problems);
+            foreach (string problem in problems) { Check(problem, false); }
+            if (problems.Count == 0) { Check("電力：斷線有修理工作、原因正確、過載不充電、繼電器只問不開", true); }
+        }
+
+        /// <summary>
+        /// Group 焊補 (§10.3, NOTES-K4 §2), while weldboard decides: (a) every open breach has a Seal offer, (b) no errand 11/17
+        /// claim, (c) a Seal lease with no progress past the stall ended Stalled.
+        /// </summary>
+        private static void SealSmoke()
+        {
+            if (!WeldReach.OnBoard) { return; }
+            Check("焊補 (a)：每個破洞都有封漏工作", Dispatch.SealUnoffered == 0, $"{Dispatch.SealUnoffered} 次，最後 {Dispatch.SealUnofferedLast}");
+            int claims = RosterSweep.ClaimsOnBoard(ErrandSource.Foam) + RosterSweep.ClaimsOnBoard(ErrandSource.OutsideWeld);
+            Check("焊補 (b)：weldboard 開著，沒有泡沫／船外焊的舊指派", claims == 0, $"{claims} 次");
+            Check("焊補 (c)：沒進展的焊補租約都以「卡住」結束", Dispatch.SealStallMissed == 0, $"{Dispatch.SealStallMissed} 次，最後 {Dispatch.SealStallLast}");
+        }
+
+        /// <summary>
+        /// Group 認領 (§10.3, NOTES-K4 §2): (a) no ClaimBook hold of a kind the board solves (FireTeam, DoorJob, DamageDuty), (b) no
+        /// RosterSweep claim from a 2.22.8 area whose board path was on.
+        /// </summary>
+        private static void ClaimSmoke()
+        {
+            int fire = ClaimBook.HoldsWhileSolved(WorkKind.FireTeam), door = ClaimBook.HoldsWhileSolved(WorkKind.DoorJob);
+            int duty = ClaimBook.HoldsWhileSolved(WorkKind.DamageDuty);
+            Check("認領 (a)：ClaimBook：FireTeam／DoorJob 認領 0（工作板決定時）", fire + door + duty == 0,
+                $"滅火隊 {fire}、門 {door}、損管 {duty}（本局全部：{ClaimBook.HoldsThisRound(WorkKind.FireTeam)}、{ClaimBook.HoldsThisRound(WorkKind.DoorJob)}、{ClaimBook.HoldsThisRound(WorkKind.DamageDuty)}）");
+            string line = RosterSweep.ClaimsOnBoardLine();
+            Check("認領 (b)：2.22.8 的工作上板後沒有舊的直接指派", string.IsNullOrEmpty(line), line ?? "");
+        }
+
+        /// <summary>Group 戰鬥協助 (FIXPLAN-1218 8C-8): with gunnergrace, at most one second-gunner change per 10 s of the round.</summary>
+        private static void CombatAssistSmoke()
+        {
+            if (!Fixes.CombatGunnerGrace.On || Gunnery.MatePicks == 0) { return; }
+            double minutes = (GameMain.GameSession?.RoundDuration ?? 0f) / 60.0;
+            int cap = (int)(minutes * 6.0) + 1;
+            Check("戰鬥協助：第二砲手每 10 秒最多換一次（gunnergrace）", Gunnery.MatePicks <= cap,
+                $"換上 {Gunnery.MatePicks} 次（上限 {cap}，回合 {minutes:0.0} 分；緩衝擋下 {Gunnery.MateHeld} 次）");
+        }
+
+        /// <summary>
+        /// The 2.22.8 part of group 醫藥 (FIXPLAN-1218 8M-2, NOTES-K6 §2): (k) no dose check found a violation, (l) no chest
+        /// needle wore off while its condition was still there.
+        /// </summary>
+        private static void DoseSmoke()
+        {
+            if (DoseLog.Logged == 0 && DoseLog.Wrong == 0 && DoseLog.Warnings == 0) { return; }
+            string last = DoseLog.LastWrong.Count > 0 ? DoseLog.LastWrong[DoseLog.LastWrong.Count - 1] : "";
+            Check("醫藥 (k)：給藥檢查沒有違規（8M-2）", DoseLog.Wrong == 0,
+                DoseLog.Wrong == 0 ? $"記了 {DoseLog.Logged} 次給藥" : $"{DoseLog.WrongText()}；最後：{last}");
+            Check("醫藥 (l)：胸腔針沒有在病症還在時退掉（8M-5）", DoseLog.Warnings == 0, $"警告 {DoseLog.Warnings} 次");
+        }
+    }
+}

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             Group("顧爐", FuelWardenSmoke, none, failed);
             Group("安全拆解", EmptiesLiveSmoke, none, failed);
             Group("2.21.3 修正", FixesSmoke, none, failed);
-            Group("醫藥", () => { MedicineSmoke(); CareBoardSmoke(); }, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke); 2.22.6: care on the board (DevTest.CareBoardSmoke)
+            Group("醫藥", () => { MedicineSmoke(); CareBoardSmoke(); DoseSmoke(); }, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke); 2.22.6: care on the board (DevTest.CareBoardSmoke); 2.22.8 K6: the dose checks (DevTest.DamageWorkSmoke)
             Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
             Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
             Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             Group("執行器與戰後", ActuatorSmoke, none, failed); // 2.22.2 K4: actuator, labels, jobs, checklist, salvage (DevTest.ActuatorSmoke)
             Group("設定選單", SettingsSmoke, none, failed); // 2.22.3 K2: labels, tabs, presets, round trip, access, master gate, wire (DevTest.SettingsSmoke)
             Group("撤離", () => { EvacSmoke(); EvacCarrySmoke(); }, none, failed); // 2.22.3 K3: evacuation plans and routes, pressure door jobs, held-open doors (DevTest.EvacSmoke); 2.22.6: the kept carry (DevTest.CareBoardSmoke)
-            Group("電力", PowerSmoke, none, failed); // 2.22.3 K4: one cause per starved important load, consistent with the grid (DevTest.PowerSmoke)
+            Group("電力", () => { PowerSmoke(); PowerFeedSmoke(); }, none, failed); // 2.22.3 K4: one cause per starved important load, consistent with the grid (DevTest.PowerSmoke); 2.22.8 K3: PowerFeed (DevTest.DamageWorkSmoke)
             Group("效能", PerfSmoke, none, failed); // 2.22.4 K1: phases, no lazy run, the sliced scan, the frame mark (DevTest.PerfSmoke)
             Group("狀態機", StateMachineSmoke, none, failed); // 2.22.4 K2: specs, crew machines, lease mirrors, the monotone rule (DevTest.StateMachineSmoke)
             Group("事故", IncidentSmoke, none, failed); // 2.22.4 K3: breach and fire incidents against the hulls (DevTest.IncidentSmoke)
@@ -116,6 +116,12 @@ namespace CrewWorkPriorities
             Group("執行器", ExecutorSmoke, none, failed); // 2.22.7 K2: one trip table, no silent replacement, placing failures (DevTest.Wave2Smoke)
             Group("雜務", ChoresSmoke, none, failed); // 2.22.7 K2: no feature picks its own bot, pinned jobs (DevTest.Wave2Smoke)
             Group("拾回", () => SalvageSites.SelfCheck(Check), none, failed); // 2.22.7 K3: ownership, hostiles, live wreck AI, heavy suits (SalvageSites.SelfCheck)
+            Group("火場", FireTeamSmoke, none, failed); // 2.22.8 K1: leases granted by the board, unstaffed has a reason, vanilla loop at 0 (DevTest.DamageWorkSmoke)
+            Group("門", DoorJobSmoke, none, failed); // 2.22.8 K2: one writer per door, player touch, lease = winner, every change explained (DevTest.DamageWorkSmoke)
+            Group("反應爐", ReactorOwnerSmoke, none, failed); // 2.22.8 K3: one owner per reactor, Override false, no spent rod left (DevTest.DamageWorkSmoke)
+            Group("焊補", SealSmoke, none, failed); // 2.22.8 K4: a Seal offer per breach, no errand 11/17, stalls replaced (DevTest.DamageWorkSmoke)
+            Group("認領", ClaimSmoke, none, failed); // 2.22.8 K4: no ClaimBook hold or RosterSweep claim where the board decides (DevTest.DamageWorkSmoke)
+            Group("戰鬥協助", CombatAssistSmoke, none, failed); // 2.22.8 K5: the second gunner's grace (DevTest.DamageWorkSmoke)
         }
 
         /// <summary>

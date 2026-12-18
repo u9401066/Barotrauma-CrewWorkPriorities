@@ -132,8 +132,8 @@ namespace CrewWorkPriorities
         /// room within <see cref="GapReach"/>: it swims to that room's opening to the sea that a body passes (<see
         /// cref="OuterGap"/>), lines up in front of it and swims through; the follow resumes once it is inside. On 12-18 a guard
         /// 3.9 m from the player who had cut his way in floated outside: the cut hole has no waypoint, and vanilla's gap seeking
-        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85430 @ v1.15.40.0) only takes a gap with Open ≥ 1, which a breach never
-        /// reaches (Structure.SetDamage opens it to at most 0.75, ds_all.cs 56689-56699). True: it steered this frame.
+        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85430 @ v1.15.40.0, Ref R117) only takes a gap with Open ≥ 1, which a breach never
+        /// reaches (Structure.SetDamage opens it to at most 0.75, ds_all.cs 56689-56699, Ref R116). True: it steered this frame.
         /// </summary>
         private bool EnterByGap(Character charge, float deltaTime)
         {
@@ -181,8 +181,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 8C-6: the room's opening to the sea a body passes, nearest the escort, one it can see first: an outer gap (not room to
-        /// room) that is a broken-through wall section (Structure.SectionBodyDisabled: damage ≥ MaxHealth, ds_all.cs 56336) or a
-        /// fully open outer door, wide enough for the bot (HumanAIController.MinGapSize, Gap.CanFitThrough). Null: none.
+        /// room) that is a broken-through wall section (Structure.SectionBodyDisabled: damage ≥ MaxHealth, ds_all.cs 56336, Ref R116) or a
+        /// fully open outer door, wide enough for the bot (HumanAIController.MinGapSize, Gap.CanFitThrough; Ref R118). Null: none.
         /// </summary>
         private Gap OuterGap(Hull room)
         {
@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             return gap.IsHorizontal ? new Vector2(d.X < 0f ? -1f : 1f, 0f) : new Vector2(0f, d.Y < 0f ? -1f : 1f);
         }
 
-        /// <summary>8C-6: nothing solid between the escort and the point in front of the gap (CheckVisibility in the sub's own frame, its walls block, ds_all.cs 58288).</summary>
+        /// <summary>8C-6: nothing solid between the escort and the point in front of the gap (CheckVisibility in the sub's own frame, its walls block, ds_all.cs 58288, Ref R118).</summary>
         private bool InSight(Gap gap, Vector2 inward)
         {
             var sub = gap.Submarine;

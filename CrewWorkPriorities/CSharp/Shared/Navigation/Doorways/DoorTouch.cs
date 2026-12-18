@@ -7,9 +7,9 @@
 // a motion sensor, oscillator or water detector with no press gives Automation); the door's last user if it pressed something
 // just now; else Unknown (the safe side: a player's 45 s). The reopen rule and the player-touch rule read Last.
 // Ref R53: Door.cs lastUser :67, ToggleState :368-394 (lastUser = user), ReceiveSignal :856-884 ("toggle" sets lastUser =
-// signal.sender, "set_state" doesn't) @ v1.15.40.0. Ref R-K2.1: Connection.cs LastReceivedSignal :67 (set before the
+// signal.sender, "set_state" doesn't) @ v1.15.40.0. Ref R108: Connection.cs LastReceivedSignal :67 (set before the
 // components' ReceiveSignal, SendSignalIntoConnection :372-374), Recipients :77, IsOutput :54; Signal.cs sender :7, source
-// :8, CreationTime :11 (Timing.TotalTimeUnpaused) @ v1.15.40.0 (API use). Ref R-K2.2: Item.TryInteract (key hits checked
+// :8, CreationTime :11 (Timing.TotalTimeUnpaused) @ v1.15.40.0 (API use). Ref R109: Item.TryInteract (key hits checked
 // per component) and Character.Update's focused-item call (ds 46326, ds 6870); Controller.cs Update :343-353 (a toggle sends
 // its state every frame, no sender), Use :614-626 and Pick :726-744 (sender = the user) @ v1.15.40.0 (idea only).
 using Barotrauma;

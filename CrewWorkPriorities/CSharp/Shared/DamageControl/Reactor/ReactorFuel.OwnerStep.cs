@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The operate modes' second: the I7 record while the owner is at the controls (vanilla's CrewAIOperate writes for it);
         /// Auto is done once the owner operated it (vanilla's LastAIUser): the objective goes and the reactor is let go, so
-        /// vanilla turns automatic control back on as the bot leaves (Ref R102, ReactorBase.Update :168–180).
+        /// vanilla turns automatic control back on as the bot leaves (Ref R110, ReactorBase.Update :168–180).
         /// </summary>
         private static void OperateSecond(Watch watch, Seat seat, BoardLease lease, double now)
         {

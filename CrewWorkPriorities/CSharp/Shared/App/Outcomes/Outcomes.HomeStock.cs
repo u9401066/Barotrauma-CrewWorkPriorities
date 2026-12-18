@@ -24,12 +24,25 @@ namespace CrewWorkPriorities
             /// <summary>"庫存有路".</summary>
             public override string Words => "庫存有路";
 
-            /// <summary>Checks every open sub gap of the last count; returns how many open gaps it looked at.</summary>
+            /// <summary>The ledger's uncovered rows at sea (scratch, reused).</summary>
+            private readonly List<string> atSea = new List<string>();
+
+            /// <summary>
+            /// Checks every open sub gap of the last count; returns how many open gaps it looked at. 2.22.8 (ROADMAP §2.22.8 "From
+            /// 2.22.7 (review)", NOTES-K3 §3): away from the docked loop, the stock ledger's rows at sea too
+            /// (StockLedger.UncoveredAtSea: calm, past their grace, neither work nor words), once per row per round.
+            /// </summary>
             public override int Check(double now, List<Violation> into)
             {
                 var mode = HomeLoop.Mode;
                 var rows = StockTargets.Rows;
-                if (mode != HomeMode.Docked || !Fixes.DockedLoop.On || !Fixes.HomeStock.On) { return 0; }
+                if (mode != HomeMode.Docked)
+                {
+                    StockLedger.UncoveredAtSea(atSea);
+                    foreach (string row in atSea) { into.Add(new Violation(Id, "sea:" + row, $"I6 海上：缺口沒有變成工作或說明：{row}", WorkClass.Upkeep, Audit.Mechanism.Stock)); }
+                    return atSea.Count;
+                }
+                if (!Fixes.DockedLoop.On || !Fixes.HomeStock.On) { return 0; }
                 int looked = 0;
                 foreach (var row in rows)
                 {

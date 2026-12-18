@@ -3,7 +3,7 @@
 // an arrest of anyone (player or bot, every life equal) outranks the best medic's gun post. The board already ranks Life above
 // Station work, so what decides is the Treat appraisal's cost: for a patient in arrest its success chance is the CPR revive
 // chance at the bot's medical skill (vanilla HumanoidAnimController.DoCPR, official v1.15.40.0 source at 0d8280eb13
-// Characters/Animation/HumanoidAnimController.cs:1348-1351, Ref R120, derived; the values from the game's CPRSettings), so a
+// Characters/Animation/HumanoidAnimController.cs:1348-1351, Ref R122, derived; the values from the game's CPRSettings), so a
 // near bot that can hardly revive no longer outbids the medic; and no crafting that saves no life is handed out meanwhile
 // (MedicalCrafting.Quiet). Check 8M-2 (8) (DoseLog.Watch.cs) says when the best medic still holds other work.
 // APPROX: Neurotrauma revives a cardiac arrest by its own CPR code, which CWP can't read; vanilla's revive chance stands in for

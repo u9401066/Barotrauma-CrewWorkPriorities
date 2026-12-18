@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         /// Item.TryInteract prefix: a bot about to press a door or its button. Only programmatic presses by bots get past
         /// the first line; players are never held up. 2.22.8 (K2, §3.4): first, a real press of a door or a button (a key hit
         /// or a forced press; vanilla calls this every frame for a player's focused item and checks the keys inside) is
-        /// recorded for DoorTouch. Ref R-K2.2: Item.TryInteract, Character.Update's focused-item call @ v1.15.40.0 (idea only).
+        /// recorded for DoorTouch. Ref R109: Item.TryInteract, Character.Update's focused-item call @ v1.15.40.0 (idea only).
         /// </summary>
         public static bool InteractPrefix(Item __instance, Character user, bool forceSelectKey, bool forceUseKey, ref bool __result)
         {
