@@ -82,6 +82,11 @@ namespace CrewWorkPriorities
             /// the closer critical gap of a patient bleeding out, so an abort near the patient is not granted again at once.
             /// </summary>
             public bool Threatened;
+            /// <summary>
+            /// What the run waits for (2.22.6 recheck 3, r3a-2): the hostile's name or <see cref="LaneCause"/>; a quiet run whose wait
+            /// changes cause is no longer the same wait, so it is said and its give-up speaks.
+            /// </summary>
+            public string Cause;
             /// <summary>The live grant: its lease and the objective it runs (null: none).</summary>
             public BoardLease Lease;
             /// <summary>The objective of <see cref="Lease"/>.</summary>
@@ -157,10 +162,12 @@ namespace CrewWorkPriorities
             run.Job = NewJob(run);
             runs[patient] = run;
             runList.Add(run);
-            if (machine && quiet.Contains(patient))
+            if (machine && quiet.TryGetValue(patient, out string cause))
             {
-                // The same wait as the run that gave up (rescue-8): no new line, counted as a run only when it goes out (Cleared).
+                // The same wait as the run that gave up (rescue-8): no new line, counted as a run only when it goes out (Cleared)
+                // or when the wait's cause changes (Wait, r3a-2).
                 run.Quiet = run.WaitSaid = run.Waited = true;
+                run.Cause = cause;
             }
             if (machine)
             {
@@ -205,6 +212,16 @@ namespace CrewWorkPriorities
                 if (double.IsNaN(run.Uncovered)) { run.Uncovered = now; }
             }
             else { run.Enemy = null; }
+            string cause = hostile ? enemy.DisplayName : LaneCause;
+            if (run.Quiet && !string.Equals(cause, run.Cause, StringComparison.Ordinal))
+            {
+                // 2.22.6 recheck 3 (r3a-2): a lane give-up is no reason to keep quiet about a monster (or the other way round).
+                Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：等待的原因變了，重新廣播", Color.Gray);
+                run.Quiet = run.WaitSaid = run.Waited = false;
+                quiet.Remove(patient);
+                RunCount++;
+            }
+            run.Cause = cause;
             if (!run.Waited)
             {
                 run.Waited = true;
@@ -218,7 +235,8 @@ namespace CrewWorkPriorities
             if (run.WaitSpent + InState(run, now) < runWait) { return; }
             // 2.22.6 recheck r2a-3: a turret lane alone gives up at coverwait too (Waiting is Watched, not Held: D10, and an
             // endless wait tripped the I2 horizon); said once, then quiet while the lane holds (A62's quiet follow-up).
-            GiveUp(run, RescueRunEvent.NoWay, hostile ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）" : $"等不到開火停下（{lane}）", now);
+            GiveUp(run, RescueRunEvent.NoWay, hostile ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）" : $"等不到開火停下（{lane}）",
+                hostile ? SayWhy("cover", enemy.DisplayName) : SayWhy("lane"), now);
         }
 
         /// <summary>Waiting → Going: the wait so far is kept (coverwait is per run), the quiet follow-up ends (the hostile left or cover came).</summary>
@@ -287,7 +305,8 @@ namespace CrewWorkPriorities
             var next = run.Retries < Hysteresis.RescueRetries ? PickExit(run, bot, objective.Holding) : null;
             if (next == null)
             {
-                GiveUp(run, RescueRunEvent.NoWay, run.Retries >= Hysteresis.RescueRetries ? $"換了 {run.Retries} 次路還是過不去（{reason}）" : $"沒有別的出口（{reason}）", now);
+                GiveUp(run, RescueRunEvent.NoWay, run.Retries >= Hysteresis.RescueRetries ? $"換了 {run.Retries} 次路還是過不去（{reason}）" : $"沒有別的出口（{reason}）",
+                    SayWhy("noway"), now);
                 return false;
             }
             var was = run.Exit ?? failed;

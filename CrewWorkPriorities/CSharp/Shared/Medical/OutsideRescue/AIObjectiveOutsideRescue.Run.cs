@@ -37,6 +37,9 @@ namespace CrewWorkPriorities
         /// <summary>The kind of the failure (None until it fails).</summary>
         internal FailKind Kind { get; private set; }
 
+        /// <summary>The short cause a board run's give-up says (OutsideRescue.SayWhy key; null: by <see cref="Kind"/>; recheck 3, r3b-1).</summary>
+        internal string FailWord { get; private set; }
+
         /// <summary>Granted by the work board with &lt;CareFixes outsideretry&gt; on: failures go to the run machine.</summary>
         internal bool RunMode { get; init; }
 

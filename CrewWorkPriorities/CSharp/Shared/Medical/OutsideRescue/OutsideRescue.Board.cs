@@ -122,9 +122,9 @@ namespace CrewWorkPriorities
             if (state == RescueRunState.Going || state == RescueRunState.Retry)
             {
                 if (holding) { state = Fire(run, RescueRunEvent.Grip, now, $"{run.Objective.Rescuer.Name} 抓到人了"); }
-                // 2.22.6 review (rescue-1): the same gap Waiting holds on (the critical one while bleeding out, never past the
-                // abort gap), and not while the water party's cover is out: Waiting would clear again at once.
-                else if (!live && NearestHostile(patient.WorldPosition, Math.Min(WaitHold(BleedingOut(patient)), AIObjectiveOutsideRescue.AbortGap), out var enemy, out float gap) &&
+                // 2.22.6 review (rescue-1), recheck 3 (r3a-1): the abort gap (§3.6 Threat), whatever hostilegap or the bleeding
+                // hold; Threatened then keeps Waiting until the enemy is past it. Not while the water party's cover is out.
+                else if (!live && NearestHostile(patient.WorldPosition, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap) &&
                     !CoverOut(patient, out _))
                 {
                     run.Threatened = true;
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
                 }
                 else if (state == RescueRunState.Going && InState(run, now) >= Hysteresis.RescueGoing)
                 {
-                    GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒還沒抓到人{Nobody(run, live)}", now);
+                    GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒還沒抓到人{Nobody(run, live)}", SayWhy("time"), now);
                     return;
                 }
             }
@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
             {
                 if (InState(run, now) >= Hysteresis.RescueBringing)
                 {
-                    GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", now);
+                    GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", SayWhy("time"), now);
                     return;
                 }
                 // Nobody holds them and an enemy is at the patient: no new grant until it leaves (Bringing ignores Threat).

@@ -172,6 +172,8 @@ namespace CrewWorkPriorities
             if (bot == null || p == null || p.Removed || p.IsDead || Of(p) is not Plan plan || !plan.FollowUp) { return null; }
             string then = FollowUpThen(plan);
             Patients.GrantCare(lease);
+            // 2.22.6 recheck 3 (r3b-1): medical.xml's then= is zh-TW only, so only the zh-TW care.deferred names it ([then]);
+            // the English and zh-CN lines say "the treatment we put off" and the log line keeps the step.
             Speech.Say(bot, Talk.Chatter, Topic.Medic, Lines.Get("care.deferred", "我來幫[patient]做之前延後的[then]。", ("patient", p.Name), ("then", then)),
                 $"cwpcaredeferred{p.ID}", 120f);
             Log.Key(LogArea.Medical, $"[CWP 急救] {p.Name} 的延後治療：{then} → {bot.Name} 去（休息層 {Weights.Default.CareFollowUpPoints:0} 點）", Microsoft.Xna.Framework.Color.LightBlue);

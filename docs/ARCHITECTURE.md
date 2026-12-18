@@ -502,7 +502,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     step is gone from the plan (`CarePlan.Deferred`);
   - A62 (2.22.6 review) a give-up for want of cover (recheck 2: or for a turret lane alone, also at `coverwait`) is said
     once per wait: the patient's next run waits and gives up quietly until the wait clears (the hostile leaves, the lane
-    frees or cover comes) (`OutsideRescue.Ends`).
+    frees or cover comes); recheck 3: or until the wait's cause changes (a monster instead of the lane, another monster by
+    name), which is said again (`OutsideRescue.Ends`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

@@ -27,5 +27,14 @@
   <cwpline.outside.wait>[patient]附近有[enemy]，等掩護一起出去！</cwpline.outside.wait>
   <cwpline.outside.retry>這條路過不去，我改從[exit]出去接[patient]！</cwpline.outside.retry>
   <cwpline.outside.giveup>我沒辦法把[patient]帶回來（[why]），需要別人幫忙！</cwpline.outside.giveup>
+  <!-- 2.22.6 recheck 3 (r3b-1): outside.giveup's [why], short and in the speech language (the detailed reason stays in the log). -->
+  <cwpline.outside.why.cover>等不到掩護，[enemy]還在附近</cwpline.outside.why.cover>
+  <cwpline.outside.why.lane>砲塔還在朝那邊開火</cwpline.outside.why.lane>
+  <cwpline.outside.why.noway>找不到過得去的路</cwpline.outside.why.noway>
+  <cwpline.outside.why.time>拖太久了</cwpline.outside.why.time>
+  <cwpline.outside.why.gear>我的潛水裝備撐不住了</cwpline.outside.why.gear>
+  <cwpline.outside.why.grip>一直抓不住人</cwpline.outside.why.grip>
+  <cwpline.outside.why.room>船裡沒有安全的房間</cwpline.outside.why.room>
+  <cwpline.outside.why.lost>救援出了狀況</cwpline.outside.why.lost>
   <cwpline.evac.carry>[room]快撐不住了，我帶著[patient]一起撤！</cwpline.evac.carry>
 </infotexts>

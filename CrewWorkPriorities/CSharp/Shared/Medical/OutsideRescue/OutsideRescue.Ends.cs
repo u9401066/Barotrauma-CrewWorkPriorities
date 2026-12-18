@@ -13,16 +13,23 @@ namespace CrewWorkPriorities
     /// <summary>The end of an outside rescue run (2.22.6 §3.6): its line, its counts, the self-check (b).</summary>
     internal static partial class OutsideRescue
     {
-        /// <summary>Patients whose last run gave up waiting for cover while the hostile stays (their next run is quiet).</summary>
-        private static readonly HashSet<Character> quiet = new HashSet<Character>();
+        /// <summary>
+        /// Patients whose last run gave up waiting while the same wait stays (their next run is quiet), with what it waited for
+        /// (the hostile's name or <see cref="LaneCause"/>; recheck 3, r3a-2).
+        /// </summary>
+        private static readonly Dictionary<Character, string> quiet = new Dictionary<Character, string>();
+        /// <summary>The cause of a wait on a turret lane alone (no hostile in the gap).</summary>
+        private const string LaneCause = "\u0001lane";
 
         /// <summary>
         /// GaveUp (from Waiting or Retry by NoWay, from Going, Retry or Bringing by Lost): the outside.giveup Life line (the rescuer,
         /// else anyone who can speak), one problem line with the reason, the cooldown before a new run; the run ends.
         /// <paramref name="rescuer"/>: the rescuer of the grant that just ended (its objective is already forgotten, rescue-5).
+        /// <paramref name="why"/> is the detailed zh-TW reason for the log; <paramref name="say"/> the short cause in the
+        /// speech language for the radio line (<see cref="SayWhy"/>, recheck 3 r3b-1).
         /// A quiet run (the same wait as the last give-up) ends with a Detail line only.
         /// </summary>
-        private static void GiveUp(Run run, RescueRunEvent ev, string why, double now, Character rescuer = null)
+        private static void GiveUp(Run run, RescueRunEvent ev, string why, string say, double now, Character rescuer = null)
         {
             if (run.Ended) { return; }
             var before = StateOf(run);
@@ -36,7 +43,7 @@ namespace CrewWorkPriorities
             rescuer ??= run.Objective?.Rescuer;
             if (string.IsNullOrEmpty(why)) { Silent++; }
             cooldowns[patient] = (why, now + FailCooldown);
-            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) { quiet.Add(patient); }
+            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) { quiet[patient] = run.Cause; }
             if (run.Quiet)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：還是{why}（同一段等待，不再廣播）", Color.Gray);
@@ -45,7 +52,7 @@ namespace CrewWorkPriorities
             }
             string who = rescuer != null ? rescuer.Name : "沒人";
             Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {who} 放棄救 {patient.Name}：{why}", Color.Orange);
-            string text = Lines.Get("outside.giveup", "我沒辦法把[patient]帶回來（[why]），需要別人幫忙！", ("patient", patient.DisplayName), ("why", why));
+            string text = Lines.Get("outside.giveup", "我沒辦法把[patient]帶回來（[why]），需要別人幫忙！", ("patient", patient.DisplayName), ("why", say));
             var stake = run.Stake;
             if (!Speech.Say(rescuer, Talk.Help, Topic.Rescue, text, $"cwpoutsidegiveup{patient.ID}", $"outside:{patient.ID}", stake, 0f))
             {
@@ -58,6 +65,25 @@ namespace CrewWorkPriorities
             }
             GaveUp++;
             End(run, RunEnd.GaveUp, why);
+        }
+
+        /// <summary>
+        /// The give-up's [why] in the speech language (2.22.6 recheck 3, r3b-1): a short cause by key (cover, lane, noway, time,
+        /// gear, grip, room; else a general one); the detailed zh-TW reason stays in the log line.
+        /// </summary>
+        private static string SayWhy(string key, string enemy = null)
+        {
+            switch (key)
+            {
+                case "cover": return Lines.Get("outside.why.cover", "等不到掩護，[enemy]還在附近", ("enemy", enemy ?? ""));
+                case "lane": return Lines.Get("outside.why.lane", "砲塔還在朝那邊開火");
+                case "noway": return Lines.Get("outside.why.noway", "找不到過得去的路");
+                case "time": return Lines.Get("outside.why.time", "拖太久了");
+                case "gear": return Lines.Get("outside.why.gear", "我的潛水裝備撐不住了");
+                case "grip": return Lines.Get("outside.why.grip", "一直抓不住人");
+                case "room": return Lines.Get("outside.why.room", "船裡沒有安全的房間");
+                default: return Lines.Get("outside.why.lost", "救援出了狀況");
+            }
         }
 
         /// <summary>

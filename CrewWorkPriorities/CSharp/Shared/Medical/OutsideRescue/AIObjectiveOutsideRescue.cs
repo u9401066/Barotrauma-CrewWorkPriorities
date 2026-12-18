@@ -107,28 +107,27 @@ namespace CrewWorkPriorities
             // Out of a ruin and home from there takes an escort longer than fetching someone next to the sub.
             double limit = ByEscort ? EscortTimeout : Timeout;
             // 2.22.6 (outsideretry): a board run's times are its machine's (RescueRunMachine: Going, Bringing), not this one.
-            if (!RunMode && now - started > limit) { Fail($"超時（{limit:0} 秒）", FailKind.Lost); return; }
+            if (!RunMode && now - started > limit) { Fail($"超時（{limit:0} 秒）", FailKind.Lost, "time"); return; }
             if (RunMode) { TrackWay(); }
             if (tripStarted)
             {
                 if (DivingGear.WornDivingGear(character, out float tank) == null || !HumanAIController.HasDivingSuit(character, 0f, false, false))
                 {
-                    Fail("潛水衣不在身上", FailKind.Lost);
+                    Fail("潛水衣不在身上", FailKind.Lost, "gear");
                     return;
                 }
-                if (tank < LowTank) { Fail($"氧氣瓶快沒了（{tank:0}%）", FailKind.Lost); return; }
+                if (tank < LowTank) { Fail($"氧氣瓶快沒了（{tank:0}%）", FailKind.Lost, "gear"); return; }
                 lowAir = character.IsLowInOxygen ? lowAir + CheckInterval : 0.0;
-                if (lowAir > LowAirLimit) { Fail("救援者缺氧", FailKind.Lost); return; }
+                if (lowAir > LowAirLimit) { Fail("救援者缺氧", FailKind.Lost, "gear"); return; }
             }
             // Boarders inside are the combat logic's business; out in the water the rescue stops. 2.22.6 (outsideretry): a board
             // run already holding the patient keeps bringing them in (the machine's Bringing ignores Threat, §3.6).
             if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient) && Covered?.Invoke() != true)
             {
-                // 2.22.6 recheck r2a-2: a board run aborts on the run's own gap (the one Waiting clears on and Going holds on:
-                // the critical one while the patient bleeds out), or a run let go at 6 m would abort at once and be granted again.
-                float abort = RunMode ? System.Math.Min(OutsideRescue.WaitHold(OutsideRescue.BleedingOut(Patient)), AbortGap) : AbortGap;
-                if (OutsideRescue.NearestHostile(Patient.WorldPosition, abort, out var enemy, out float gap) ||
-                    OutsideRescue.NearestHostile(character.WorldPosition, abort, out enemy, out gap))
+                // 2.22.6 recheck 3 (r3a-1): always the abort gap (SPEC §3.6 Threat: 800 px of the rescuer or the patient), never
+                // the patient's bleeding hold or hostilegap; the run's Threatened flag keeps a run let go nearer from being granted again.
+                if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
+                    OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
                 {
                     Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
                 }
@@ -182,7 +181,7 @@ namespace CrewWorkPriorities
             // Out of a site there are more narrow spots than next to the sub (a beacon's airlock: 12 lost grips, home all the same).
             if (wasHolding && !holding && ++lostGrips > (ByEscort ? MaxLostGrips * 4 : MaxLostGrips))
             {
-                Fail("一直抓不住傷患", FailKind.Lost);
+                Fail("一直抓不住傷患", FailKind.Lost, "grip");
                 return;
             }
             wasHolding = holding;
@@ -249,7 +248,7 @@ namespace CrewWorkPriorities
                 destination = PickDestination();
                 if (destination == null)
                 {
-                    Fail("船內沒有安全的房間可以安置", FailKind.Lost);
+                    Fail("船內沒有安全的房間可以安置", FailKind.Lost, "room");
                     return;
                 }
                 arrived = false;
@@ -352,14 +351,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Gives up with <paramref name="reason"/>; <paramref name="kind"/> tells a board run what kind of failure it was.</summary>
-        private void Fail(string reason, FailKind kind)
+        /// <summary>Gives up with <paramref name="reason"/>; <paramref name="kind"/> and <paramref name="word"/> tell a board run what kind of failure it was.</summary>
+        private void Fail(string reason, FailKind kind, string word = null)
         {
             if (Finished) { return; }
             Finished = true;
             Failed = true;
             FailReason = reason;
             Kind = kind;
+            FailWord = word;
             Abandon = true;
             Release();
             Log.Line($"[CWP 出艙救援] {character.Name} 放棄救 {Patient?.Name}：{reason}", Color.Orange);

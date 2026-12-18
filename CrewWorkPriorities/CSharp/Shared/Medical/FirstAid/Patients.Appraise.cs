@@ -105,10 +105,14 @@ namespace CrewWorkPriorities
             OnEnd = TreatBoardEnded,
         };
 
-        /// <summary>Carry, board-solved (§3.3): the stretcher's executor is K3's Teamwork.CarryAct; its end Teamwork.CarryEnded.</summary>
+        /// <summary>
+        /// Carry, board-solved (§3.3): the stretcher's executor is K3's Teamwork.CarryAct; its end Teamwork.CarryEnded. Once the
+        /// actuator struck Carry (§2.7: its stretcher wasn't made three times) the owner spec and the scan's own pick take over
+        /// for the round (2.22.6 recheck 3, r3a-4: no grant and release every solve with nobody carrying).
+        /// </summary>
         public static KindSpec CarryBoardSpec() => new KindSpec(WorkKind.Carry)
         {
-            When = RescueBoardOn,
+            When = () => RescueBoardOn() && !Actuator.FellBackFor(WorkKind.Carry),
             Solver = KindSolver.Board,
             Appraise = Appraise,
             Cost = BoardCost,
@@ -172,9 +176,18 @@ namespace CrewWorkPriorities
             return t;
         }
 
-        /// <summary>The patient's tally of the last solve (null: none within a second and a half, or not appraised by the board).</summary>
-        internal static TreatTally TallyOf(Character p) =>
-            p != null && tallies.TryGetValue(p.ID, out var t) && Timing.TotalTime - t.At <= TallyFresh ? t : null;
+        /// <summary>
+        /// The patient's tally of the last solve (null: not appraised by the board in this or the previous solve, nor within a
+        /// second and a half). 2.22.6 recheck 3 (r3a-3): the same solve rule as LastOthers, so the plan's reason doesn't flicker
+        /// between solves that run solvemax apart; the time bound only drops a tally of an earlier round.
+        /// </summary>
+        internal static TreatTally TallyOf(Character p)
+        {
+            if (p == null || !tallies.TryGetValue(p.ID, out var t)) { return null; }
+            double age = Timing.TotalTime - t.At;
+            if (age <= TallyFresh) { return t; }
+            return t.Solve >= WorkBoard.Solves - 1 && age <= Math.Max(1f, Fixes.SolveMax.Value) + TallyFresh ? t : null;
+        }
 
         /// <summary>
         /// A Treat appraisal: blocked by the first rule that bars the bot (§3.3 steps 1, 3–5), else τ = walk + WorkTreat ×

@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Lost:
                 case AIObjectiveOutsideRescue.FailKind.Way:
-                    GiveUp(run, RescueRunEvent.Lost, objective.FailReason, now, rescuer);
+                    GiveUp(run, RescueRunEvent.Lost, objective.FailReason, SayWhy(objective.FailWord ?? (objective.Kind == AIObjectiveOutsideRescue.FailKind.Way ? "noway" : null)), now, rescuer);
                     break;
             }
         }

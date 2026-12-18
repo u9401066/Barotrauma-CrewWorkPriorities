@@ -194,6 +194,20 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   released at once, so the plan and the casualty incident no longer show a carrier for a few seconds.
 - **Notes:** the care-plan example uses a crew name.
 
+### Third recheck (same switches)
+- **Outside rescue near a monster:** a granted rescuer again aborts when a hostile comes within 8 m of the rescuer or the
+  patient, whatever `hostilegap` is or whether the patient is bleeding out (recheck 2 had cut this to 5 m, and to nothing
+  with `hostilegap` 0); the wait after the abort still keeps the run from being sent straight out again.
+- **Outside rescue lines:** after a quiet give-up, a wait with a different cause (a monster instead of a turret lane, or
+  another monster) is announced again and its give-up speaks. The give-up's reason on the radio is now a short phrase in
+  the speech language (English, zh-TW, zh-CN); the detailed reason stays in the log.
+- **Follow-up treatment line:** in English and Simplified Chinese the bot says "the treatment we put off earlier" instead
+  of the Traditional Chinese step name from medical.xml.
+- **Care plan reason:** the plan's block reason and the missing-medicine list read the last solve's tally however far apart
+  solves run, so the F3 line no longer flips between "nobody has taken it" and "no medicine" in calm.
+- **Carry:** once the stretcher could not be made three times in a round, carries go back to the old pick for the rest of
+  the round instead of being granted and released every second.
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under
