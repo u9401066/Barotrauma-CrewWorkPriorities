@@ -356,7 +356,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A24:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A26:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -379,12 +379,25 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A19 (2.22.3 recheck) a boundary door waits at most 12 s for someone to leave its doorway (recheck 4: not for an
     unprotected life the push would leave on the wet side, nor for one the courtesy rule waits for in a hatch).
   - A20 (2.22.4, reserved by C0; SPEC-2.22.4's A19) the ship mode's 5 s settle and its I2 ceilings (Alert 900 s, Combat
-    and Flooding 1800 s, Abandon 300 s) (`Hysteresis`);
+    and Flooding 1800 s, Abandon 300 s) (`Hysteresis`): `ShipModeRules` steps down only after 5 s of quiet, the ceilings
+    are timeouts; "a monster in sonar range" is the gunnery's battle alarm (`Gunnery.AlarmOn`);
   - A21 (2.22.4; spec A20) the crew machine's dwells (Working 2 s, PlayerOrdered 2 s, Reflex 3 s, OffDuty 10 s, Outside
-    and AtOutpost 5 s) (`Hysteresis`);
-  - A22 (2.22.4; spec A21) the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`);
+    and AtOutpost 5 s) (`Hysteresis`); the preempting events (PlayerOrder, ReflexOn, Downed) bypass the dwells, and a
+    Reflex state blocks only a need with the Escape claim, as the old reflex check did;
+  - A22 (2.22.4; spec A21) the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`); a
+    breach's room is recovered below 5 % known water, a fire's after 30 s with no flame and known oxygen of at least 50 %,
+    and Recovered holds 10 s before Done (`IncidentRules.RecoveredFor`); a leased welder outside is on site within 300 px
+    (about 3 m) of a known outer gap;
   - A23 (2.22.4; spec A22) the post stakes in Combat mode: gun 0.15, helm 0.2 of the people aboard (`Weights.PostShare*`);
-  - A24 (2.22.4; spec A23) sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures them.
+    clock: the lead threat's arrival, else 60 s (`Gunnery.PostClockSeconds`; the spec's enemy-vessel Unstaffed horizon
+    has no accessor); helm: min(the player's air, 60 s);
+  - A24 (2.22.4; spec A23) sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures
+    them for one round (latched at round start; timed patch calls outside the spans are then added to the frame);
+  - A25 (2.22.4) one welder burns 0.5 condition points a second (of 100 per tank; vanilla takes 1 a second from a
+    200-health tank): the welding-fuel stock drains by this for each breach incident in Working
+    (`DamageControl.WeldBurnPerSecond`);
+  - A26 (2.22.4) the sliced item snapshot is the last complete walk, about 1–2 s old, at most 10 s
+    (`ItemScan.FrontCeiling`) before a read walks synchronously; every reader already checks `Removed`.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -516,6 +529,10 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
 | `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds` | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
+| `Phases.Set` × 8 | the 1 Hz chain split into phases 0–7 (`ItemScan.Swap` … `Outcomes.Tick`) | The frame driver (think hook) runs one phase per frame while `<RuntimeFixes slicer>` is on; `WorldState.Refreshed` stays the lazy chain for slicer=false (2.22.4) |
+| `ShipMode.Signals` | `ShipSignalSource.Read` | The ship mode (L0) reads incidents, combat, flooding and the recall without naming a feature (2.22.4) |
+| `Speech.ShipCrisis`, `HomeScope.SubNeedsHands` | `ShipMode.Crisis`, `ShipMode.NeedsHands` while `ShipMode.Live` | The radio's crisis and the station's hands follow the ship mode; null/the old flags when `shipmode` is off (2.22.4) |
+| `IncidentBook.Sources` | `EnemyVessel.Feed`, `Breach.Feed`, `Fire.Feed` | The incident book (L1) gets each kind's signals from App (2.22.2; breach and fire 2.22.4) |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.
@@ -619,3 +636,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 - **Refactoring is checked in the compiled code.** `inspect.ps1 compare` checks whether two builds do the same thing,
   method by method (see [TESTING](TESTING.md#checking-a-refactoring)). The split into submodules in 2.15.0 was checked
   this way: 2361 of 2385 methods were identical, and each of the other 24 is a deliberate change.
+- **Deterministic timer offsets, no jitter (D11, 2.22.4).** With the slicer on, `Cadence.Due` offsets a timer's first
+  due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
+  period, so the module timers stop firing on the same frame. No `Random`: rates stay exact and a round replays the same.
+  Steps of 1 s or less, and the slicer off, get no offset.
+- **Held and Ground states have no timeout (D10, 2.22.4).** In a state machine a Held state (a player's order, downed,
+  docked) and the one Ground state per machine are exempt from the rule that every state must time out; every other state
+  is Timed (it leaves by its timeout) or Watched (its horizon is an I2 alarm). The checker (`MACHINES` in check-all) holds
+  every spec in `MachineCatalog` to these rules.

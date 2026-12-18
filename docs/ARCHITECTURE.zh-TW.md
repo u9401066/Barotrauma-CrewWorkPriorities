@@ -274,7 +274,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A19：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A26：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -293,7 +293,20 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   - A16（2.22.3）走出去的時間再加 `evacmargin` 15 秒，以及撤離的保持帶（高出 10 秒、持續 3 秒）；出發前路太危險的，每 3 秒重看一次（複查 4）；
   - A17（2.22.3）D3 邊界門周圍 300 像素，玩家碰門算 10 秒；
   - A18（2.22.3）負載超過電網供電 1.02 倍算過載；供電不到 1 kW 算電源停了；
-  - A19（2.22.3 複查）邊界門最多等 12 秒讓門口的人離開（複查 4：會被推到淹水那邊、沒保護的人，或艙口禮讓規則要等的人，不設上限）。
+  - A19（2.22.3 複查）邊界門最多等 12 秒讓門口的人離開（複查 4：會被推到淹水那邊、沒保護的人，或艙口禮讓規則要等的人，不設上限）；
+  - A20（2.22.4）全船狀態安靜 5 秒才往下降，I2 上限（警戒 900 秒、戰鬥和進水 1800 秒、棄船 300 秒）是逾時，不是保持時間；
+    「聲納範圍內的怪」用砲術的戰鬥警報（`Gunnery.AlarmOn`）；
+  - A21（2.22.4）船員狀態機的等候（工作中 2 秒、照玩家命令 2 秒、逃生 3 秒、休養 10 秒、在船外和在前哨站 5 秒）；
+    搶先的事件（玩家命令、逃生反射、倒地）不等；逃生狀態只擋需要逃生權的工作，和舊的反射檢查一樣；
+  - A22（2.22.4）破洞和火災事故的時限與保持時間；破洞的艙已知水位低於 5% 算恢復，火災的艙 30 秒沒火、已知氧氣至少 50% 算恢復，
+    恢復要維持 10 秒才結案（`IncidentRules.RecoveredFor`）；在艙外有租約的焊工，離已知外破口 300 像素（約 3 公尺）內算到場；
+  - A23（2.22.4）戰鬥時的崗位利害：砲 0.15、舵 0.2 × 船上人數（`Weights.PostShare*`）；時鐘是領頭敵人的到達時間，沒有就 60 秒；
+    舵取玩家剩下的空氣和 60 秒較短的；
+  - A24（2.22.4）抽樣的補丁（16 次量 1 次）不算進畫格計時（`Perf.FrameMark`）；`patchclock` 讓一回合完整計時（回合開始時生效）；
+  - A25（2.22.4）一個焊工每秒燒 0.5 點（一罐 100 點；原版從 200 耐久的罐子每秒取 1）：處理中的每件破洞事故讓焊槍燃料庫存這樣減少
+    （`DamageControl.WeldBurnPerSecond`）；
+  - A26（2.22.4）分段的物品快照是最後一份完整的掃描，大約晚 1–2 秒，最多 10 秒（`ItemScan.FrontCeiling`），超過就讀的人自己同步掃；
+    讀的人本來就會檢查 `Removed`。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -382,6 +395,10 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds` | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
+| `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Tick`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
+| `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
+| `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |
+| `IncidentBook.Sources` | `EnemyVessel.Feed`、`Breach.Feed`、`Fire.Feed` | 事故簿（L1）從 App 拿每種事故的訊號（2.22.2；破洞和火災 2.22.4） |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。
@@ -477,3 +494,9 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 - **重構時比對編譯後的程式**：`inspect.ps1 compare` 會逐一比對兩份建置的每個方法，確認行為是否一樣（見
   [測試說明](TESTING.zh-TW.md#檢查重構)）。2.15.0 拆分子模組時就是這樣驗證的：2385 個方法中有 2361 個完全相同，
   其餘 24 個都是刻意修改的。
+- **計時器固定錯開，不用亂數（D11，2.22.4）**：分段開著時，`Cadence.Due` 把計時器第一次到期的時間，依它的鍵（或呼叫的成員和行號）
+  和這回合的 `Level.Seed` 雜湊，在一個週期內以 1/8 秒為單位錯開，各模組的計時器就不會擠在同一格畫面。不用 `Random`：頻率不變，
+  同一回合重播結果一樣。週期 1 秒以內的、分段關著時都不錯開。
+- **「保持」和「平時」狀態沒有逾時（D10，2.22.4）**：狀態機裡的保持狀態（玩家命令、倒地、靠港）和每個機器唯一的平時狀態不受
+  「每個狀態都要能逾時」的規則限制；其他狀態不是定時（逾時就離開）就是監看（時限是 I2 警報）。靜態檢查器（check-all 的 `MACHINES`）
+  用這些規則檢查 `MachineCatalog` 裡的每一份規格。

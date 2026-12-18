@@ -86,6 +86,14 @@ CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所�
 [CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
+2.22.4 起 RESULT 行還有（各自的部分有跑才有）：
+- 畫格與分段（`<RuntimeFixes slicer>`）：`frame_max`（CWP 一格畫面用掉最多的毫秒）、`frame_slow`（超過 8 毫秒的格數）、
+  `phase_max`（最慢的一段）、`lazy`（舊的每秒一次跑了幾次；分段開著時應該是 0）、`board_avg`／`board_max`（工作板名冊＋求解）、
+  `depart_max`（出航檢查）。2.22.2 logtiers 原本叫 `phase_max` 的欄位（最慢的「每秒世界」）改名 `world_max`。
+- 狀態機：`l3_looser`（bot 狀態機比舊判斷鬆的次數，必須是 0）、`mach_bad`、`mach_inv`、`lease_bad`、`ship_diff`。
+- 事故：`inc_breach`、`inc_fire`、`inc_unexplained`（沒人管、沒說原因、又有人有空）。
+- 舊的損管路徑：`oldpath=a/b/c/d/e/f/g/h`（回合行「損管舊路徑」：D2 的根據）。
+
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
 每行都寫出是哪個機制做的（`（機制：…）`）：
 

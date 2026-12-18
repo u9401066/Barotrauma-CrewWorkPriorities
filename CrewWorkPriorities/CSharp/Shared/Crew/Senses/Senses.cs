@@ -1,6 +1,6 @@
 // 2.22.4 K3 (SPEC-2.22.4 §5 K3 task 5; switch <IncidentFixes breach>, with <BoardFixes events>): the outer gaps' open and
-// close edges as GapChanged events (Ref R16: Map/Gap.cs IsRoomToRoom, Open; Structure.SetDamage creates a section's gap
-// and removes it when welded under 10 % damage).
+// close edges as GapChanged events (Ref R16: Map/Gap.cs IsRoomToRoom, Open; Ref R41: Structure.SetDamage creates a
+// section's gap and removes it when welded under 10 % damage).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;

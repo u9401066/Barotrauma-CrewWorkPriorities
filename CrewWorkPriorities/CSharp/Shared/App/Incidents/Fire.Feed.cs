@@ -1,6 +1,6 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.3). Owner after fan-out: K3 (per hull, the signals of §3.4 to
 // IncidentBook.ObserveHazard). Wired in C0: IncidentBook.Sources += Fire.Feed (App/Wiring.cs).
-// 2.22.4 K3: written. Ref R16 (Map/Hull.cs FireSources :466, OxygenPercentage :380) and R37 (Map/Hull.cs AddFireSource
+// 2.22.4 K3: written. Ref R16 (Map/Hull.cs FireSources :466, OxygenPercentage :380) and R41 (Map/Hull.cs AddFireSource
 // :736: a DummyFireSource goes to FakeFireSources, never FireSources, so FireSources holds only real fires).
 using Barotrauma;
 using System;

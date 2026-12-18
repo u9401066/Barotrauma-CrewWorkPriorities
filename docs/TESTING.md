@@ -102,6 +102,16 @@ switches, and what went wrong:
 [CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
+Since 2.22.4 the RESULT line also carries (each only when its part ran):
+- frame and phases (`<RuntimeFixes slicer>`): `frame_max` (worst CWP ms in one engine frame), `frame_slow` (frames over
+  8 ms), `phase_max` (slowest phase run), `lazy` (runs of the old 1 Hz chain; with the slicer on it should stay 0),
+  `board_avg`/`board_max` (board roster + solve), `depart_max` (departure check). The 2.22.2 logtiers field that was called
+  `phase_max` (slowest "每秒世界" slot) is now `world_max`.
+- machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
+  `ship_diff`.
+- incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
+- old damage paths: `oldpath=a/b/c/d/e/f/g/h` (the 損管舊路徑 round line: the evidence for D2).
+
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
 

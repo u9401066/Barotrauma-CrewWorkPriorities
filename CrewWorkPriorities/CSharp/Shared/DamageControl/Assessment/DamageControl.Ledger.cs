@@ -2,7 +2,7 @@
 // (損管: LedgerFlood and LedgerHull; 電力: LedgerPower; 維生: LedgerAir); each returns how many stocks and countdowns it wrote.
 // 2.22.4 K3 (SPEC-2.22.4 §3.4 use 4, §5 K3 task 7; <IncidentFixes breach>): LedgerHull also writes the welding fuel aboard
 // as a stock whose drain is the breach incidents being welded (the 2.22.2 review's spec-1: the Seal stake's StockUse is
-// priced by HazardMap.Stock only once the ledger counts it). Ref R38 (Content/Items/Tools/tools.xml: weldingfueltank
+// priced by HazardMap.Stock only once the ledger counts it). Ref R42 (Content/Items/Tools/tools.xml: weldingfueltank
 // health 200 :306, tag weldingfuel; the welding tool drains its tank Condition -1 per second of use :164).
 using Barotrauma;
 using System;

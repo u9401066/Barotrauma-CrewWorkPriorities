@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The bot's signals now, from the sources of its roster row (BotRow): the order and reflex delegates, the unfit one,
         /// down as the row's MemberFitness.Down (Character.IsIncapacitated/IsUnconscious, R34), outside as no hull, an outpost
-        /// as SubmarineInfo.IsOutpost (Outpost or OutpostModule; official source v1.15.40.0 SubmarineInfo.cs :180, R37), a live
+        /// as SubmarineInfo.IsOutpost (Outpost or OutpostModule; official source v1.15.40.0 SubmarineInfo.cs :180, R43), a live
         /// unparked exclusive/reserve lease or a tether.
         /// </summary>
         private static BotSignals Read(Character bot)

@@ -199,9 +199,6 @@ namespace CrewWorkPriorities
                 problems++;
                 Console.WriteLine($"MACHINE {spec.Name}: {problem}");
             }
-            // 2.22.4 K2: the incident specs still waiting for their ignore table (K3) are checked without rule 6 for now.
-            var awaiting = MachineCatalog.AwaitingNames();
-            if (awaiting.Count > 0) { Console.WriteLine($"MACHINE note: rule 6 and one-Ground not yet applied to {string.Join(", ", awaiting)} (no ignore table yet)"); }
             Console.WriteLine($"MACHINES specs={specs} states={states} edges={edges} ignored={ignored} problems={problems}");
             return problems == 0 ? 0 : 1;
         }

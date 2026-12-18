@@ -1,7 +1,7 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.3). Owner after fan-out: K3 (per hull, the signals of §3.4 to
 // IncidentBook.ObserveHazard). Wired in C0: IncidentBook.Sources += Breach.Feed (App/Wiring.cs).
 // 2.22.4 K3: written. Ref R16 (Map/Gap.cs GapList :15, Open :79, IsRoomToRoom :162; Map/Hull.cs WaterPercentage :378) and
-// R37 (Map/Structure.cs SetDamage :1241: a section under the leak threshold has its gap removed :1270-1286, so a welded
+// R41 (Map/Structure.cs SetDamage :1241: a section under the leak threshold has its gap removed :1270-1286, so a welded
 // breach leaves Gap.GapList).
 using Barotrauma;
 using Microsoft.Xna.Framework;

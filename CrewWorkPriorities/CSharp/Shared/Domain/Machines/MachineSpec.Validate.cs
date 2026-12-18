@@ -1,6 +1,6 @@
 // 2.22.4 K2 (SPEC-2.22.4 §3.1, S1): the machine checker's rules 1-8, asked by every Tracked at load, by cwp_board check's
 // group 狀態機 and by the static checker (tools/replay machines over MachineCatalog.All, check-all's MACHINES line). Pure: BCL
-// only. Idea only: D. Harel, "Statecharts" (1987), priority transitions as preemption (docs/REFERENCES.md R38).
+// only. Idea only: D. Harel, "Statecharts" (1987), priority transitions as preemption (docs/REFERENCES.md R44).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,12 +16,6 @@ namespace CrewWorkPriorities
         private const int NamedPairs = 6;
 
         /// <summary>
-        /// Checks the spec with every rule (<see cref="Validate(bool)"/> strict). Null when it holds, else one Traditional
-        /// Chinese line naming the problems ("狀態機「船況」：規則6 …").
-        /// </summary>
-        public string Validate() => Validate(strict: true);
-
-        /// <summary>
         /// Checks the spec against SPEC-2.22.4 §3.1: (1) every state has a row and the start has one; (2) every state is
         /// reachable from the start; (3) every non-terminal state reaches a Terminal or Ground state; (4) at most one Ground,
         /// Timed and Watched horizons finite and positive, a Timed target with a row, a Held state names its holder, a Terminal
@@ -29,20 +23,19 @@ namespace CrewWorkPriorities
         /// timeout); (6) every (state, event) pair of a non-terminal state is a transition or an explicit Ignore, and no pair is
         /// both; (7) a dwell is finite, not negative and shorter than the state's horizon, and every preempting event has a
         /// transition (or a pair Ignore) from every state with a dwell; (8) no (state, event) pair is given twice.
-        /// <paramref name="strict"/> false skips the Ground count of rule 4 and rule 6 (a spec whose package has not yet written
-        /// its ignore table: MachineCatalog.Problem decides). Null when it holds.
+        /// Null when it holds, else one Traditional Chinese line naming the problems ("狀態機「船況」：規則6 …").
         /// </summary>
-        public string Validate(bool strict)
+        public string Validate()
         {
             var problems = new List<string>();
-            Collect(strict, problems);
+            Collect(problems);
             if (problems.Count == 0) { return null; }
             string named = string.Join("；", problems.Take(NamedProblems));
             return $"狀態機「{Name}」：{named}{(problems.Count > NamedProblems ? $"（另有 {problems.Count - NamedProblems} 個）" : "")}";
         }
 
         /// <summary>Adds every broken rule to <paramref name="problems"/>, in rule order.</summary>
-        private void Collect(bool strict, List<string> problems)
+        private void Collect(List<string> problems)
         {
             var all = States.ToList();
             // Rule 1: the rows.
@@ -54,7 +47,7 @@ namespace CrewWorkPriorities
             if (problems.Count > 0) { return; }
             // Rule 4: the kinds.
             var grounds = all.Where(s => rows[s].Kind == StateKind.Ground).ToList();
-            if (strict && grounds.Count > 1) { problems.Add($"規則4：平時狀態有 {grounds.Count} 個（{string.Join("、", grounds.Select(Words))}），最多一個"); }
+            if (grounds.Count > 1) { problems.Add($"規則4：平時狀態有 {grounds.Count} 個（{string.Join("、", grounds.Select(Words))}），最多一個"); }
             foreach (var s in all)
             {
                 var row = rows[s];
@@ -93,7 +86,7 @@ namespace CrewWorkPriorities
             {
                 if (!settled.Contains(s)) { problems.Add($"規則3：{Words(s)} 走不到任何終止或平時狀態"); }
             }
-            if (strict) { Coverage(all, problems); }
+            Coverage(all, problems);
             Dwells(all, problems);
             // Rule 8: no pair given twice.
             foreach (var (s, e) in doubled) { problems.Add($"規則8：{Words(s)}/{e} 寫了兩次轉移"); }
