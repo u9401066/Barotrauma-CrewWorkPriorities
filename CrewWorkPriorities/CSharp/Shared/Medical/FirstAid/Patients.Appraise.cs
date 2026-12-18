@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         {
             /// <summary>The solve's game time.</summary>
             public double At;
+            /// <summary>The solve's number (WorkBoard.Solves; LastOthers reads only the solve just before, 2.22.6 recheck r2a-1).</summary>
+            public int Solve = -1;
             /// <summary>Bots appraised, feasible, and stopped by the rescue gate (nothing usable).</summary>
             public int Asked, Feasible, Gate;
             /// <summary>The first bot the rescue gate stopped (the Missing block's words are its, RescueGate.Explain).</summary>
@@ -111,8 +113,18 @@ namespace CrewWorkPriorities
             Appraise = Appraise,
             Cost = BoardCost,
             Act = Teamwork.CarryAct,
+            OnGrant = CarryNotStarted,
             OnEnd = Teamwork.CarryEnded,
         };
+
+        /// <summary>
+        /// A Carry grant the actuator could not start (CarryAct found nothing to do, or the stretcher wasn't made): the lease is
+        /// released at once, as BoardJobs.Act does, so no carrier is counted without a drag (2.22.6 recheck r2b-1).
+        /// </summary>
+        private static void CarryNotStarted(BoardLease lease)
+        {
+            if (lease != null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, "搬運條件不成立"); }
+        }
 
         /// <summary>SeekCare, board-solved and pinned to the wounded bot (§3.3): granted, its seek objective is bound.</summary>
         public static KindSpec SeekCareBoardSpec() => new KindSpec(WorkKind.SeekCare)
@@ -146,7 +158,12 @@ namespace CrewWorkPriorities
             }
             if (t.At != now)
             {
-                t.LastOthers = now - t.At <= TallyFresh && t.Asked > 0 ? t.Feasible - t.FloorPass : -1;
+                // 2.22.6 recheck r2a-1: the previous solve's count however far back it ran (solves can be solvemax apart with
+                // <BoardFixes events> on), not a wall-clock window; the time bound only drops a count of an earlier round.
+                int solve = WorkBoard.Solves;
+                bool previous = t.Asked > 0 && t.Solve == solve - 1 && now - t.At <= Math.Max(1f, Fixes.SolveMax.Value) + TallyFresh;
+                t.LastOthers = previous ? t.Feasible - t.FloorPass : -1;
+                t.Solve = solve;
                 t.At = now;
                 t.Asked = t.Feasible = t.Gate = t.FloorPass = 0;
                 t.GateBot = null;
@@ -207,10 +224,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string TreatBlock(Character bot, Character p, in WorkOffer offer, double now, TreatTally t)
         {
-            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, now) is string kept) { return kept; }
+            bool holder = Leases.Holder(offer.Key)?.Bot == bot;
+            if (!holder && FailMemory.Holds(bot, offer.Key, now) is string kept) { return kept; }
             if (bot == p) { return CarePlan.BarWords(TreatBar.Self); }
             if (!MayTreatAtAll(bot, offer.Class == WorkClass.Life)) { return CarePlan.BarWords(TreatBar.NotCaregiver); }
-            bool floor = offer.Class == WorkClass.Life && t.LastOthers == 0;
+            // 2.22.6 recheck r2a-1: the lease's holder is never backed off its own patient (as FailMemory above), so a carer
+            // the floor let through is not dropped on the way when the floor closes behind it.
+            bool floor = holder || (offer.Class == WorkClass.Life && t.LastOthers == 0);
             var bar = Bar(bot, p, bot.AIController as HumanAIController, floor, false, true, out _);
             if (bar == TreatBar.Gate)
             {

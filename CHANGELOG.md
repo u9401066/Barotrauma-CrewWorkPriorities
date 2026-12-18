@@ -31,7 +31,7 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   transfuse, carry to the medbay, surgery) and who goes are one line in F3, e.g. 「[CWP 急救] Lindy（生命 41%，90 秒內昏迷）→
   計畫：止血 → 輸血；Liza 去（0.42 條命）」. When nobody comes there is one reason with its source (缺藥, 工作板, 出艙, 手術…),
   no longer nine features each saying something different every second. A conscious player whose life is at stake and whom
-  nobody has reached for 10 s is told why in short words, in your language, by a bot: 「Eric，現在沒人能過去治你（船上沒有止血帶）。
+  nobody has reached for 10 s is told why in short words, in your language, by a bot: 「Lindy，現在沒人能過去治你（船上沒有止血帶）。
   你身上有繃帶，先自己用。」. It is not said while someone (a player too) is treating you, nor when someone could go but is on
   more urgent work.
 - **Deferred treatment is not forgotten.** A temporary remedy's definitive step (a cast after a bandage, the bone set after
@@ -163,7 +163,7 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   longer keeps the only suited rescuer off for 60 s; a lost grip at the airlock no longer ends the rescue as done while
   the patient lies in an unsettled room; the give-up names the rescuer who went out; the cover self-check (b) tests the
   water party, not a reason string; the wait line is said by the run's rescuer; runs are cancelled when the board's jobs
-  go off; a lane-only wait never gives up.
+  go off; a lane-only wait gives up at `coverwait` like a hostile one, said once (recheck 2 below).
 - **Buddy aid:** a helper pulled to other work keeps the door request (no false failure, no 30 s pause); "no gear aboard"
   is said only when no bot can bring the gear at all.
 - **Crisis craft:** the take-out is offered from the started batch until it is collected; only a carer takes it out
@@ -176,6 +176,23 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   BattleDoors' own set (A38 retired).
 - Not fixed, with the reason: the carry's margin against the room's clock stays 0 as the spec says (the evacuation already
   starts `evacmargin` early, and a margin on top would drop every carry at once).
+
+### Second recheck (same switches)
+- **Treat back-off and the life floor:** the floor opens from the previous solve's count however far apart the solves are
+  (with `events` on they can be `solvemax` seconds apart), so the only carer of a dying patient is let through one solve
+  after being backed off; the carer who holds the patient's Treat task is never backed off it, so the task is not dropped
+  on the way when the floor closes again.
+- **Outside rescue near a monster:** a granted rescuer of a patient bleeding out aborts on the same gap the run waits on
+  (5 m, not 8 m), and after a threat abort the run waits until the monster is past 8 m, so a rescuer is no longer sent
+  out, called back and sent out again every couple of seconds.
+- **Outside rescue in a turret lane:** a wait caused only by a turret's lane gives up at `coverwait` too, with
+  「等不到開火停下」, once; while the lane holds, the next tries wait and give up quietly. No more false 「等掩護 已 N 秒」
+  self-check line.
+- **Round line:** a quiet outside rescue that goes out after all is counted as a run (「n 次」 no longer less than the
+  runs that ended).
+- **Carry:** a carry the board granted but could not start (someone else picked the patient up, nowhere better to go) is
+  released at once, so the plan and the casualty incident no longer show a carrier for a few seconds.
+- **Notes:** the care-plan example uses a crew name.
 
 ## [2.22.5] - 2026-12-18
 

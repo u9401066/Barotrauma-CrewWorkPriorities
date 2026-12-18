@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The act of a board-granted Carry lease (K1's CarryBoardSpec.Act): the stretcher in room mode or Surgery's bed
         /// transfer, by the 2.22.5 destination rule (<see cref="Destination"/>). Null: nothing to start (the patient no longer
-        /// needs it, nowhere better to go, a carry already under way), so the kind's own OnGrant runs.
+        /// needs it, nowhere better to go, a carry already under way), so the kind's own OnGrant runs and releases the lease.
         /// </summary>
         internal static Actuation CarryAct(BoardLease lease)
         {

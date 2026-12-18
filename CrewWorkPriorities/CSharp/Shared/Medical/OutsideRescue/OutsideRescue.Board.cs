@@ -127,6 +127,7 @@ namespace CrewWorkPriorities
                 else if (!live && NearestHostile(patient.WorldPosition, Math.Min(WaitHold(BleedingOut(patient)), AIObjectiveOutsideRescue.AbortGap), out var enemy, out float gap) &&
                     !CoverOut(patient, out _))
                 {
+                    run.Threatened = true;
                     Fire(run, RescueRunEvent.Threat, now, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                     return;
                 }

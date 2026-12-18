@@ -77,6 +77,11 @@ namespace CrewWorkPriorities
             /// experience-3): it waits and gives up without a line or a count, until the hostile leaves or cover comes.
             /// </summary>
             public bool Quiet;
+            /// <summary>
+            /// A Threat sent the run back once (2.22.6 recheck r2a-2): from then on Waiting clears only past the abort gap, not
+            /// the closer critical gap of a patient bleeding out, so an abort near the patient is not granted again at once.
+            /// </summary>
+            public bool Threatened;
             /// <summary>The live grant: its lease and the objective it runs (null: none).</summary>
             public BoardLease Lease;
             /// <summary>The objective of <see cref="Lease"/>.</summary>
@@ -154,7 +159,7 @@ namespace CrewWorkPriorities
             runList.Add(run);
             if (machine && quiet.Contains(patient))
             {
-                // The same wait as the run that gave up (rescue-8): no new line, not a new run in the round's count.
+                // The same wait as the run that gave up (rescue-8): no new line, counted as a run only when it goes out (Cleared).
                 run.Quiet = run.WaitSaid = run.Waited = true;
             }
             if (machine)
@@ -168,14 +173,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The Waiting second: no hostile in the gap and no turret lane → Clear; a hostile with the water party's cover out or
         /// at an exit → Clear (they go together); otherwise wait, the line once per run; past coverwait (the run's whole wait,
-        /// rescue-1) with a hostile → NoWay → GaveUp. A turret lane alone waits without a limit (the gunner is asked to hold;
-        /// 2.22.5 waited quietly, rescue-8).
+        /// rescue-1) with a hostile or a turret lane → NoWay → GaveUp (2.22.6 recheck r2a-3: Waiting has its coverwait horizon,
+        /// D10); the next run's give-up is quiet while the same wait lasts (rescue-8, A62).
         /// </summary>
         private static void Wait(Run run, double now)
         {
             var patient = run.Patient;
             bool bleeding = BleedingOut(patient);
-            bool hostile = NearestHostile(patient.WorldPosition, WaitHold(bleeding), out var enemy, out float gap);
+            float hold = run.Threatened ? Math.Max(WaitHold(bleeding), AIObjectiveOutsideRescue.AbortGap) : WaitHold(bleeding);
+            bool hostile = NearestHostile(patient.WorldPosition, hold, out var enemy, out float gap);
             string lane = hostile ? null : FiringLanes.RescueHold(patient);
             if (!hostile && lane == null)
             {
@@ -209,8 +215,10 @@ namespace CrewWorkPriorities
                 run.WaitSaid = true;
                 SayWait(run, hostile ? enemy : null, gap, lane, bleeding);
             }
-            if (!hostile || run.WaitSpent + InState(run, now) < runWait) { return; }
-            GiveUp(run, RescueRunEvent.NoWay, $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）", now);
+            if (run.WaitSpent + InState(run, now) < runWait) { return; }
+            // 2.22.6 recheck r2a-3: a turret lane alone gives up at coverwait too (Waiting is Watched, not Held: D10, and an
+            // endless wait tripped the I2 horizon); said once, then quiet while the lane holds (A62's quiet follow-up).
+            GiveUp(run, RescueRunEvent.NoWay, hostile ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）" : $"等不到開火停下（{lane}）", now);
         }
 
         /// <summary>Waiting → Going: the wait so far is kept (coverwait is per run), the quiet follow-up ends (the hostile left or cover came).</summary>
@@ -218,6 +226,8 @@ namespace CrewWorkPriorities
         {
             run.Uncovered = double.NaN;
             run.WaitSpent += InState(run, now);
+            // 2.22.6 recheck r2a-5: a quiet run that goes out after all is a run of its own in the round's count.
+            if (run.Quiet && run.Machine) { RunCount++; }
             run.Quiet = false;
             quiet.Remove(run.Patient);
             Fire(run, RescueRunEvent.Clear, now, why);

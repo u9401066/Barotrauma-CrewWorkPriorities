@@ -124,8 +124,11 @@ namespace CrewWorkPriorities
             // run already holding the patient keeps bringing them in (the machine's Bringing ignores Threat, §3.6).
             if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient) && Covered?.Invoke() != true)
             {
-                if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
-                    OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
+                // 2.22.6 recheck r2a-2: a board run aborts on the run's own gap (the one Waiting clears on and Going holds on:
+                // the critical one while the patient bleeds out), or a run let go at 6 m would abort at once and be granted again.
+                float abort = RunMode ? System.Math.Min(OutsideRescue.WaitHold(OutsideRescue.BleedingOut(Patient)), AbortGap) : AbortGap;
+                if (OutsideRescue.NearestHostile(Patient.WorldPosition, abort, out var enemy, out float gap) ||
+                    OutsideRescue.NearestHostile(character.WorldPosition, abort, out enemy, out gap))
                 {
                     Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
                 }
