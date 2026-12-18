@@ -17,9 +17,10 @@ namespace CrewWorkPriorities
     /// safety waits on the way (it stops in the first safe room, often inside the blast) and while the bot waits out of
     /// the blast's reach (<see cref="KeepsOut"/>); the way out of the flames still goes first. A spot in a pocket behind
     /// the blast is the last resort for a bot without a suit, and one already out of the blast's reach stays where it is
-    /// rather than cross the flames (<see cref="Meltdown.Route"/>; live run 135).
+    /// rather than cross the flames (<see cref="Meltdown.Route"/>; live run 135). 2.22.5: one of the retreats on
+    /// <see cref="CwpRetreat"/> (the go-to and the diving gear kept on are the base's; no reset of its own, as before).
     /// </summary>
-    internal sealed class AIObjectiveLeaveBlast : AIObjective
+    internal sealed class AIObjectiveLeaveBlast : CwpRetreat
     {
         private const double PlanInterval = 0.5;
         /// <summary>A room the go-to gave up on, or a crossing the fire escape turned it back from, is left alone this long.</summary>
@@ -29,14 +30,12 @@ namespace CrewWorkPriorities
 
         public override Identifier Identifier { get; set; } = "cwp leave blast".ToIdentifier();
         public override bool ForceRun => true;
-        public override bool KeepDivingGearOn => true;
         public override bool AllowInAnySub => true;
         public override bool AllowInFriendlySubs => true;
         /// <summary>The way out may lead through rooms that are unsafe (fire, water): staying in the blast is worse.</summary>
         public override bool IgnoreUnsafeHulls => true;
 
         private readonly Item reactor;
-        private AIObjectiveGoTo goTo;
         private Meltdown.Way way;
         private double nextPlan, refusedUntil = double.NegativeInfinity;
         private string lastRoute;
@@ -57,7 +56,6 @@ namespace CrewWorkPriorities
 
         public AIObjectiveLeaveBlast(Character character, AIObjectiveManager objectiveManager, Item reactor) : base(character, objectiveManager, 1f)
         {
-            AbandonWhenCannotCompleteSubObjectives = false;
             this.reactor = reactor;
         }
 
@@ -102,8 +100,7 @@ namespace CrewWorkPriorities
                 Meltdown.Beyond(character.WorldPosition, reactor) || (way.Kind == Meltdown.WayKind.None && !FireSafety.InDanger(character.WorldPosition, 0f));
             if (Holding)
             {
-                RemoveSubObjective(ref goTo);
-                SteeringManager.Reset();
+                StopHere();
                 return;
             }
             if (room == null)
@@ -116,7 +113,7 @@ namespace CrewWorkPriorities
             if (character.CurrentHull == room && spot)
             {
                 // In the room: along its floor to the spot.
-                RemoveSubObjective(ref goTo);
+                Retarget();
                 SteeringManager.SteeringManual(deltaTime, new Vector2(Math.Sign(way.Spot.X - character.WorldPosition.X), 0f));
                 return;
             }
@@ -127,17 +124,17 @@ namespace CrewWorkPriorities
             {
                 FireSafety.Allow(character, way.FireSeconds + 1f);
             }
-            TryAddSubObjective(ref goTo,
-                () => new AIObjectiveGoTo(room, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false },
-                onCompleted: () => RemoveSubObjective(ref goTo),
-                onAbandon: () =>
-                {
-                    avoid[room] = Timing.TotalTime + AvoidFor;
-                    RemoveSubObjective(ref goTo);
-                    way = default;
-                    nextPlan = 0;
-                });
+            GoToward(room, onAbandon: () =>
+            {
+                avoid[room] = Timing.TotalTime + AvoidFor;
+                Retarget();
+                way = default;
+                nextPlan = 0;
+            });
         }
+
+        /// <summary>The room of the way out (null: none, straight away from the reactor along the floor).</summary>
+        protected override ISpatialEntity Destination() => way.Room;
 
         private void Plan()
         {
@@ -147,7 +144,7 @@ namespace CrewWorkPriorities
             foreach (var gone in avoid.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { avoid.Remove(gone); }
             var previous = way.Room;
             way = Meltdown.Route(character, reactor, avoid.Keys, previous, Meltdown.SecondsLeft(reactor), refused: now < refusedUntil);
-            if (way.Room != previous) { RemoveSubObjective(ref goTo); }
+            Follow(previous);
             string where = Storage.HullName(way.Room);
             string route = way.Kind switch
             {

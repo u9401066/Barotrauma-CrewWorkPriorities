@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
         private static readonly List<Character> bots = new List<Character>();
         /// <summary>This second's players (observed only).</summary>
         private static readonly List<Character> players = new List<Character>();
+        /// <summary>2.22.5: the row index of each of this second's bots, parallel to <see cref="bots"/> (players are in the rows between them).</summary>
+        private static readonly List<int> botRows = new List<int>();
         /// <summary>Scratch lists for a scan when the rows are stale (reused, no allocation per call; one per caller, as one may run inside the other).</summary>
         private static readonly List<Character> scanAlternatives = new List<Character>(), scanUntethered = new List<Character>();
         /// <summary>Game seconds of the last <see cref="Refresh"/> (−∞: never this round).</summary>
@@ -54,6 +56,7 @@ namespace CrewWorkPriorities
             PlayerWatch.Refresh();
             rows.Clear();
             bots.Clear();
+            botRows.Clear();
             players.Clear();
             int hands = 0;
             foreach (var c in Character.CharacterList)
@@ -63,8 +66,11 @@ namespace CrewWorkPriorities
                 {
                     var manager = (c.AIController as HumanAIController)?.ObjectiveManager;
                     bots.Add(c);
-                    rows.Add(BotRow(c, manager));
-                    if (WorldState.IsAble(c) && !Unfit(c) && !(manager != null && Ordered(manager))) { hands++; }
+                    var row = BotRow(c, manager);
+                    botRows.Add(rows.Count);
+                    rows.Add(row);
+                    // 2.22.5: the unfit and order checks are the row's own (asked once in BotRow, the same frame).
+                    if (WorldState.IsAble(c) && (row.Bits & (MemberBits.Unfit | MemberBits.Ordered)) == 0) { hands++; }
                 }
                 else if (PlayerWatch.IsHuman(c) && c.OnOurTeam())
                 {
@@ -77,23 +83,35 @@ namespace CrewWorkPriorities
             alternatives.Clear();
         }
 
-        /// <summary>A managed bot's row: place, fitness, availability, skills, hands, suit, weapon, trait.</summary>
+        /// <summary>
+        /// A managed bot's row: place, fitness, availability, skills, hands, suit, weapon, trait. 2.22.5 (ROADMAP §3.9, the
+        /// 2.22.4 spec-15 deferral): the four checks Fitness and Avail mask (Down hides Unfit, Ordered hides Reflex) are each
+        /// asked once and kept unmasked in <see cref="MemberRow.Bits"/>, for the crew member's machine (BotStates.Read); the
+        /// Fitness and Avail they give are the same as before (unfit and the reflex are now asked for every bot, as
+        /// BotStates.Read asked them in 2.22.4; the delegates only read).
+        /// </summary>
         private static MemberRow BotRow(Character c, AIObjectiveManager manager)
         {
             var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
-            var fitness = c.IsDead || c.IsIncapacitated || c.IsUnconscious ? MemberFitness.Down
-                : Unfit(c) ? MemberFitness.OffDuty
+            bool down = c.IsDead || c.IsIncapacitated || c.IsUnconscious;
+            bool unfit = Unfit(c);
+            bool ordered = manager != null && Ordered(manager);
+            bool reflex = InReflex(c);
+            var fitness = down ? MemberFitness.Down
+                : unfit ? MemberFitness.OffDuty
                 : LightDuty(c) ? MemberFitness.LightDuty
                 : MemberFitness.Fit;
-            var avail = manager != null && Ordered(manager) ? MemberAvail.Ordered
-                : InReflex(c) ? MemberAvail.Reflex
+            var avail = ordered ? MemberAvail.Ordered
+                : reflex ? MemberAvail.Reflex
                 : !HomeScope.Available(c) ? MemberAvail.Away
                 : MemberAvail.Free;
+            var bits = (down ? MemberBits.Down : MemberBits.None) | (unfit ? MemberBits.Unfit : MemberBits.None)
+                | (ordered ? MemberBits.Ordered : MemberBits.None) | (reflex ? MemberBits.Reflex : MemberBits.None);
             var p = c.WorldPosition;
             return new MemberRow(c.ID, false, hull?.ID ?? 0, p.X, p.Y, fitness, avail,
                 c.GetSkillLevel(Tags.MedicalSkill), c.GetSkillLevel(Tags.WeaponsSkill),
                 Math.Max(c.GetSkillLevel(Tags.MechanicalSkill), c.GetSkillLevel(Tags.ElectricalSkill)), c.GetSkillLevel(Tags.HelmSkill),
-                WorldState.HasHands(c, true), Suited(c), Armed(c), trait: TraitSource.TraitOf(c));
+                WorldState.HasHands(c, true), Suited(c), Armed(c), trait: TraitSource.TraitOf(c), bits: bits);
         }
 
         /// <summary>A player's row: observed only (never assignable), with what PlayerWatch sees it doing.</summary>
@@ -131,6 +149,20 @@ namespace CrewWorkPriorities
 
         /// <summary>The players of this second (observed, never assigned).</summary>
         public static IReadOnlyList<Character> Players => players;
+
+        /// <summary>
+        /// 2.22.5: the unmasked checks of the <paramref name="botIndex"/>-th of this second's bots (<see cref="Bots"/>), when the
+        /// rows were refreshed at <paramref name="at"/> and that row is the bot <paramref name="id"/>'s; false otherwise.
+        /// </summary>
+        internal static bool BitsOf(int botIndex, int id, double at, out MemberBits bits)
+        {
+            bits = MemberBits.None;
+            if (refreshedAt != at || botIndex < 0 || botIndex >= botRows.Count) { return false; }
+            int r = botRows[botIndex];
+            if (r >= rows.Count || rows[r].Id != id) { return false; }
+            bits = rows[r].Bits;
+            return true;
+        }
 
         /// <summary>Game seconds of the last refresh (−∞: none this round): the smoke check looks at it.</summary>
         internal static double RefreshedAt => refreshedAt;
@@ -172,6 +204,7 @@ namespace CrewWorkPriorities
         {
             rows.Clear();
             bots.Clear();
+            botRows.Clear();
             players.Clear();
             scanAlternatives.Clear();
             scanUntethered.Clear();

@@ -39,8 +39,24 @@ namespace CrewWorkPriorities
         public override Identifier Identifier { get; set; } = "cwp fuel watch".ToIdentifier();
         public override bool AllowInAnySub => true;
 
-        /// <summary>Where it is.</summary>
-        public FuelWatchState State { get; private set; } = FuelWatchState.Stage;
+        /// <summary>Where it is (2.22.5: written through <see cref="State"/>'s setter only).</summary>
+        private FuelWatchState state = FuelWatchState.Stage;
+
+        /// <summary>
+        /// Where it is. 2.22.5: a change is also told to the read-only warden mirror (&lt;MachineFixes mirrors&gt;;
+        /// Board/Machines/Mirrors: a problem line only when its table doesn't allow the move; nothing here changes).
+        /// Writing the same state again is nothing, as before.
+        /// </summary>
+        public FuelWatchState State
+        {
+            get => state;
+            private set
+            {
+                if (state == value) { return; }
+                state = value;
+                Mirrors.Warden(character.ID, character.Name, (WardenStep)value, Timing.TotalTime, this);
+            }
+        }
         /// <summary>The next rod (set by the reactor fuel every second).</summary>
         public Item Rod;
         /// <summary>The failure of no way to the reactor (the warden hands the reactor back at once: ReactorFuel.Failed).</summary>

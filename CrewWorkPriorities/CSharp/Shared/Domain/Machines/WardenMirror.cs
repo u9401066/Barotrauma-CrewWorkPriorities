@@ -1,7 +1,18 @@
-// contract 2.22.5 C0 (ROADMAP §3.9 / §4.2 "Mirrors", SPEC-2.22.4 cut item 1 carried into 2.22.5). Owner after fan-out: K3
-// (the real table: read AIObjectiveFuelWatch's State writes and keep only the moves it makes, the rest an explicit
-// ignore; the horizons in Hysteresis checked against ReactorFuel.Warden*; reported in NOTES-K3). The enums are frozen
-// (append only). Pure: BCL and this mod's Domain types only. C0 table: permissive, so the checker passes at C0.
+// contract 2.22.5 C0 (ROADMAP §3.9 / §4.2 "Mirrors", SPEC-2.22.4 cut item 1 carried into 2.22.5). The enums are frozen
+// (append only). Pure: BCL and this mod's Domain types only.
+// 2.22.5 K3: the table, read from AIObjectiveFuelWatch's State writes. Step writes Stage or Near every frame while not
+// recalled (a rod staged and not in hand: Stage; else Near), Recall when recalled and out of reach of the reactor, Hold when
+// recalled and at it; DoSwap writes Swapped (from Hold on time, from any working state through SwapEarly when the bot is
+// called away at the reactor with the rod in hand); Restage writes Stage (ReactorFuel.StageRod and SyncObjective, from any
+// state). The recall can be cleared without a swap (ReactorFuel.WardenTick), so Recall and Hold go back to Stage or Near.
+// While Swapped, Step returns at once and SwapEarly refuses, so Swapped leaves only by Restage (or the lease ending): the
+// moves Swapped → Near, Recall, Hold are ignored. Near is the Ground state (D10: idling in leash-checked work or in the
+// reactor's room for as long as the rod lasts is its normal state, so Hysteresis.WardenNearHorizon is no longer read);
+// Stage, Recall, Hold and Swapped are Watched with the horizons in Hysteresis (checked against ReactorFuel.Warden*: the
+// leash is 10-120 s and the margin 5-60 s, so a recall walk is minutes at most (Recall 300); the hold waits for the swap
+// point, at most the leash plus the margin at the planned burn, longer only when the burn drops (Hold 900); a rod not picked
+// up within NoRodFor 15 s of need is the reactor fuel's own stuck case, the pickup a walk (Stage 600); after a swap the
+// reactor fuel decides within its 1 s tick (Swapped 60)).
 namespace CrewWorkPriorities
 {
     /// <summary>The reactor warden's state as the read-only mirror sees it (FuelWatchState, plus the end). Start: Stage.</summary>
@@ -50,28 +61,33 @@ namespace CrewWorkPriorities
         /// <summary>The words of each state, in <see cref="WardenStep"/> order (Ended last).</summary>
         private static readonly string[] Words = { "拿下一根", "附近待命", "叫回", "等換", "換好", "結束" };
 
-        /// <summary>The I2 horizon of each working state (Watched), in <see cref="WardenStep"/> order.</summary>
-        private static readonly float[] Horizons =
-        {
-            Hysteresis.WardenStageHorizon, Hysteresis.WardenNearHorizon, Hysteresis.WardenRecallHorizon,
-            Hysteresis.WardenHoldHorizon, Hysteresis.WardenSwappedHorizon,
-        };
-
-        /// <summary>The spec (C0: permissive; K3 narrows it to the writes AIObjectiveFuelWatch makes).</summary>
+        /// <summary>
+        /// The spec (2.22.5 K3, the moves AIObjectiveFuelWatch makes; see the file's head): the four working states move
+        /// freely among themselves and into Swapped; Swapped leaves only for Stage (Restage); any state ends.
+        /// </summary>
         public static MachineSpec<WardenStep, WardenStepEvent> Spec()
         {
             var b = MachineSpec<WardenStep, WardenStepEvent>.Define(Name, WardenStep.Stage)
-                .Terminal(WardenStep.Ended, Words[5]);
-            for (int s = 0; s <= 4; s++) { b.Watched((WardenStep)s, Words[s], Horizons[s]); }
-            for (int s = 0; s <= 4; s++)
+                .Watched(WardenStep.Stage, Words[(int)WardenStep.Stage], Hysteresis.WardenStageHorizon)
+                .Ground(WardenStep.Near, Words[(int)WardenStep.Near])
+                .Watched(WardenStep.Recall, Words[(int)WardenStep.Recall], Hysteresis.WardenRecallHorizon)
+                .Watched(WardenStep.Hold, Words[(int)WardenStep.Hold], Hysteresis.WardenHoldHorizon)
+                .Watched(WardenStep.Swapped, Words[(int)WardenStep.Swapped], Hysteresis.WardenSwappedHorizon)
+                .Terminal(WardenStep.Ended, Words[(int)WardenStep.Ended]);
+            for (int s = 0; s <= (int)WardenStep.Hold; s++)
             {
-                for (int t = 0; t <= 4; t++)
+                for (int t = 0; t <= (int)WardenStep.Swapped; t++)
                 {
                     if (s == t) { b.Ignore((WardenStep)s, (WardenStepEvent)t, "已在這個狀態"); }
                     else { b.On((WardenStep)s, (WardenStepEvent)t, (WardenStep)t); }
                 }
-                b.On((WardenStep)s, WardenStepEvent.End, WardenStep.Ended);
             }
+            b.On(WardenStep.Swapped, WardenStepEvent.ToStage, WardenStep.Stage)
+                .Ignore(WardenStep.Swapped, WardenStepEvent.ToSwapped, "已在這個狀態")
+                .Ignore(WardenStep.Swapped, WardenStepEvent.ToNear, "換好後每幀直接返回，只會重新拿棒或結束")
+                .Ignore(WardenStep.Swapped, WardenStepEvent.ToRecall, "換好後每幀直接返回，只會重新拿棒或結束")
+                .Ignore(WardenStep.Swapped, WardenStepEvent.ToHold, "換好後每幀直接返回，只會重新拿棒或結束");
+            for (int s = 0; s <= (int)WardenStep.Swapped; s++) { b.On((WardenStep)s, WardenStepEvent.End, WardenStep.Ended); }
             return b.Build();
         }
     }

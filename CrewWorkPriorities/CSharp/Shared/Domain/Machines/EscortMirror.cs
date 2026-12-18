@@ -1,11 +1,16 @@
-// contract 2.22.5 C0 (ROADMAP §3.9 / §4.2 "Mirrors", SPEC-2.22.4 cut item 1 carried into 2.22.5). Owner after fan-out: K3
-// (the real table: read AIObjectiveEscort.Evaluate's SetPhase calls and keep only the moves it makes, the rest an explicit
-// ignore; reported in NOTES-K3). The enums are frozen (append only). Pure: BCL and this mod's Domain types only.
-// C0 table: permissive (every phase may follow every other), so the checker passes and MachineCatalog is final at C0.
-// The escort is a player's order, so its working phases are Held (D10: a player's order is exempt from the timeout rule).
+// contract 2.22.5 C0 (ROADMAP §3.9 / §4.2 "Mirrors", SPEC-2.22.4 cut item 1 carried into 2.22.5). The enums are frozen
+// (append only). Pure: BCL and this mod's Domain types only.
+// 2.22.5 K3: the table, read from AIObjectiveEscort.Evaluate. The objective starts in Prepare (its field's initial value,
+// AIObjectiveEscort.cs), and Evaluate picks the phase afresh every evaluation from the charge and the kit: Idle whenever the
+// charge is gone (from any phase; a charge found again by the retry leaves Idle for any phase), Prepare while the kit is
+// missing right after the order or again on the way out (topping up), Standby or Return at home (aboard our sub or not),
+// Gather or Follow while the charge leaves or is away. Every one of those conditions can follow every other between two
+// evaluations (the charge can come home, die, or go out at any time), so every move between two different phases is one
+// SetPhase makes: the table allows them all, and only the same phase again (SetPhase returns on it) is ignored. Idle is the
+// Ground state; the working phases are Held (D10: by the player's order, or by the board's sortie lease for an auto escort).
 namespace CrewWorkPriorities
 {
-    /// <summary>The escort objective's phase as the read-only mirror sees it (AIObjectiveEscort.Phase, plus the end). Start: Idle.</summary>
+    /// <summary>The escort objective's phase as the read-only mirror sees it (AIObjectiveEscort.Phase, plus the end). Start: Prepare.</summary>
     internal enum EscortStep : byte
     {
         /// <summary>No charge (the Ground state).</summary>
@@ -52,16 +57,19 @@ namespace CrewWorkPriorities
         /// <summary>The machine's name in the journal.</summary>
         public const string Name = "陪同";
 
-        /// <summary>The words of each phase, in <see cref="EscortStep"/> order (Ended last).</summary>
-        private static readonly string[] Words = { "待命中", "準備", "船上待命", "集合", "跟隨", "返回", "結束" };
+        /// <summary>The words of each phase, in <see cref="EscortStep"/> order (Ended last): the escort's own status words (AIObjectiveEscort.Status).</summary>
+        private static readonly string[] Words = { "沒有陪同對象", "準備裝備", "船上待命", "集合（準備出艙）", "隨行中", "返回船上", "結束" };
 
-        /// <summary>The spec (C0: permissive; K3 narrows it to the moves SetPhase makes).</summary>
+        /// <summary>
+        /// The spec (2.22.5 K3; see the file's head): starts in Prepare; every move between two different phases is one
+        /// SetPhase makes; the same phase again is ignored; any phase ends.
+        /// </summary>
         public static MachineSpec<EscortStep, EscortStepEvent> Spec()
         {
-            var b = MachineSpec<EscortStep, EscortStepEvent>.Define(Name, EscortStep.Idle)
+            var b = MachineSpec<EscortStep, EscortStepEvent>.Define(Name, EscortStep.Prepare)
                 .Ground(EscortStep.Idle, Words[0])
                 .Terminal(EscortStep.Ended, Words[6]);
-            for (int s = 1; s <= 5; s++) { b.Held((EscortStep)s, Words[s], "陪同命令"); }
+            for (int s = 1; s <= 5; s++) { b.Held((EscortStep)s, Words[s], "陪同命令或出艙增援的租約"); }
             for (int s = 0; s <= 5; s++)
             {
                 for (int t = 0; t <= 5; t++)

@@ -1,13 +1,22 @@
-// contract 2.22.5 C0 (SPEC-2.22.5 §3.7 X1, §4.2). Owner after fan-out: K3 (it verifies the boilerplate below against
-// AIObjectiveStandBy, AIObjectiveEscortReach and AIObjectiveTestGo, moves up only what is textually identical, and proves the
-// move with inspect.ps1 compare). Behaviour-equal by design: no switch. C0: an abstract base nobody derives from yet.
+// contract 2.22.5 C0 (SPEC-2.22.5 §3.7 X1, §4.2). 2.22.5 K3: what AIObjectiveStandBy, AIObjectiveEscortReach and
+// AIObjectiveTestGo have in common, read side by side and moved up only where it is the same in all three: the go-to field,
+// the constructor's AbandonWhenCannotCompleteSubObjectives = false, "done" as one condition (CheckObjectiveState, here
+// Released), the TryAddSubObjective(ref goTo, ...) boilerplate with the go-to dropped when it ends, and stopping at the spot.
+// Not moved: the reset that forgets the go-to (StandBy and EscortReach have it, TestGo doesn't: with it TestGo would start
+// its walk one frame sooner after a re-selection), KeepDivingGearOn (TestGo leaves vanilla's), each go-to's settings.
+// Behaviour-equal by design (no switch), checked with inspect.ps1 compare and tools/inspect/renames-2.22.5.txt (NOTES-K3.md).
+// Official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjective.cs:506-546 (TryAddSubObjective);
+// AIObjectiveGoTo.cs:960-982 (a go-to with repeat never completes: CheckObjectiveState returns false and IsCompleted is set
+// only on the no-repeat branch), so the "drop it when done" handler TestGo now registers on its repeating go-to never runs.
 using Barotrauma;
+using System;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// The shared shape of "go to a spot, then hold there until released" (2.22.5 X1): one go-to sub-objective toward
-    /// <see cref="Spot"/>, forgotten on a reset. Each objective keeps its own name, identifier, priority and spot rule.
+    /// <see cref="Spot"/>, dropped when it ends, and done when <see cref="Released"/>. Each objective keeps its own name,
+    /// identifier, priority and spot rule.
     /// </summary>
     internal abstract class CwpGoHold : AIObjective
     {
@@ -24,17 +33,27 @@ namespace CrewWorkPriorities
         /// <summary>Where to go and hold (null: nowhere now).</summary>
         protected abstract ISpatialEntity Spot();
 
-        /// <summary>The hold is over (the objective completes); false by default.</summary>
+        /// <summary>The hold is over (the objective completes); false by default (held until it is taken away).</summary>
         protected virtual bool Released() => false;
+
+        /// <summary>Vanilla's completion test is the release (one rule per objective, in <see cref="Released"/>).</summary>
+        public sealed override bool CheckObjectiveState() => Released();
+
+        /// <summary>
+        /// Adds (or keeps) the go-to <paramref name="make"/> builds toward the spot. When it completes it is dropped; when it
+        /// is abandoned it is dropped, or <paramref name="onAbandon"/> runs instead (it drops it itself).
+        /// </summary>
+        protected void GoToward(Func<AIObjectiveGoTo> make, Action onAbandon = null) =>
+            TryAddSubObjective(ref goTo, make, onCompleted: new Action(Retarget), onAbandon: onAbandon ?? new Action(Retarget));
+
+        /// <summary>Holds where it is: the go-to dropped and the steering reset.</summary>
+        protected void StopHere()
+        {
+            Retarget();
+            SteeringManager.Reset();
+        }
 
         /// <summary>Drops the running go-to (the spot changed, or arrived).</summary>
         protected void Retarget() => RemoveSubObjective(ref goTo);
-
-        /// <summary>Vanilla's reset, then the go-to is forgotten.</summary>
-        public override void Reset()
-        {
-            base.Reset();
-            goTo = null;
-        }
     }
 }

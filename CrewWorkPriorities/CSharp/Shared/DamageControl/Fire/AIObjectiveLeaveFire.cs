@@ -16,9 +16,10 @@ namespace CrewWorkPriorities
     /// for diving gear first, and leave the bot in the flames); it takes over when there is no way out or vanilla's
     /// go-to keeps giving up (or standing still in the flames). Leaving a contained compartment (FireSafety.Evacuate,
     /// <see cref="Evacuating"/>): out of it at <see cref="FireSafety.EvacuatePriority"/> (the escape's own once near the
-    /// flames), done as soon as it is outside and clear, so that it can shut the door behind it.
+    /// flames), done as soon as it is outside and clear, so that it can shut the door behind it. 2.22.5: one of the
+    /// retreats on <see cref="CwpRetreat"/> (the go-to and the diving gear kept on are the base's).
     /// </summary>
-    internal sealed class AIObjectiveLeaveFire : AIObjective
+    internal sealed class AIObjectiveLeaveFire : CwpRetreat
     {
         private const double PlanInterval = 0.5;
         private const float Arrived = 15f;
@@ -43,7 +44,6 @@ namespace CrewWorkPriorities
 
         public override Identifier Identifier { get; set; } = "cwp leave fire".ToIdentifier();
         public override bool ForceRun => true;
-        public override bool KeepDivingGearOn => true;
         public override bool AllowInAnySub => true;
         public override bool AllowInFriendlySubs => true;
         /// <summary>
@@ -53,7 +53,6 @@ namespace CrewWorkPriorities
         /// </summary>
         public override bool IgnoreUnsafeHulls => true;
 
-        private AIObjectiveGoTo goTo;
         private double safeSince = double.NaN;
         private double nextPlan, lostUntil;
         private float spotX = float.NaN;
@@ -87,7 +86,6 @@ namespace CrewWorkPriorities
 
         public AIObjectiveLeaveFire(Character character, AIObjectiveManager objectiveManager, float secondsOut, Hull fled, HashSet<Hull> keepOut = null) : base(character, objectiveManager, 1f)
         {
-            AbandonWhenCannotCompleteSubObjectives = false;
             this.secondsOut = secondsOut;
             this.fled = fled;
             this.keepOut = keepOut;
@@ -133,7 +131,7 @@ namespace CrewWorkPriorities
             {
                 abandons = 0;
                 lostUntil = now + LostFor;
-                RemoveSubObjective(ref goTo);
+                Retarget();
                 Log.Line($"[CWP 火場] {character.Name} 去 {Storage.HullName(room)} 的路一直走不通 → 交給原版找安全處 {LostFor:0} 秒", Color.Orange);
             }
             if (now < lostUntil)
@@ -147,7 +145,7 @@ namespace CrewWorkPriorities
             foreach (var gone in avoid.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { avoid.Remove(gone); }
             // On a ladder no floor spot can be steered to (it would hang there): into a room without fire, vanilla's go-to climbs.
             if (!FireSafety.EscapeSpot(character, out spotX, out room, floor: !character.IsClimbing, keep: previous, avoid: avoid.Keys, keepOut: keepOut)) { spotX = float.NaN; }
-            if (room != previous) { RemoveSubObjective(ref goTo); }
+            Follow(previous);
             Lost = float.IsNaN(spotX) && room == null;
             ToAir = !Lost && FireSafety.Breathable(character.AIController as HumanAIController, room ?? Heading);
             string route = Lost ? "沒有出路，交給原版找安全處" : room != null ? $"去 {Storage.HullName(room)}（走門或艙口）" : $"沿地板到 {Storage.HullName(Heading)}";
@@ -213,7 +211,7 @@ namespace CrewWorkPriorities
             Plan();
             if (!float.IsNaN(spotX))
             {
-                RemoveSubObjective(ref goTo);
+                Retarget();
                 float dx = spotX - character.WorldPosition.X;
                 // Arrived only once out of the reach it has to leave (half the standoff): stopped short inside it, the
                 // bot never got clear and the escape never ended (2.18.0 review).
@@ -224,23 +222,21 @@ namespace CrewWorkPriorities
             }
             if (room != null)
             {
-                TryAddSubObjective(ref goTo,
-                    () =>
-                    {
-                        FreshPath();
-                        return new AIObjectiveGoTo(room, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false };
-                    },
-                    onCompleted: () =>
-                    {
-                        RemoveSubObjective(ref goTo);
-                        abandons = 0;
-                        nextPlan = 0;
-                    },
-                    onAbandon: GiveUp);
+                GoToward(room, onAbandon: GiveUp, onCompleted: Reached);
                 WatchStall();
                 return;
             }
             SteeringManager.Reset();
+        }
+
+        /// <summary>The room it heads for through doors and hatches (null: along the floor, or lost).</summary>
+        protected override ISpatialEntity Destination() => room;
+
+        /// <summary>The base's go-to (vanilla's settings, quiet), its path searched afresh first (<see cref="FreshPath"/>).</summary>
+        protected override AIObjectiveGoTo NewGoTo(ISpatialEntity target)
+        {
+            FreshPath();
+            return base.NewGoTo(target);
         }
 
         /// <summary>
@@ -256,11 +252,19 @@ namespace CrewWorkPriorities
             steering.findPathTimer = Math.Min(steering.findPathTimer, -0.01f);
         }
 
+        /// <summary>In the room: the go-to dropped, the give-ups forgotten, the next plan at once.</summary>
+        private void Reached()
+        {
+            Retarget();
+            abandons = 0;
+            nextPlan = 0;
+        }
+
         /// <summary>The go-to gave up on the room (or stood still in the flames): another one for a while, after <see cref="MaxAbandons"/> vanilla's finding safety.</summary>
         private void GiveUp()
         {
             if (room != null) { avoid[room] = Timing.TotalTime + AvoidFor; }
-            RemoveSubObjective(ref goTo);
+            Retarget();
             abandons++;
             nextPlan = 0;
         }
