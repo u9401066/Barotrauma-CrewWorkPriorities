@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             public Character Helper;
             public AIObjective Objective;
             public double LastCurrent;
+            /// <summary>2.22.6: granted by the work board (its lease's end forgets it; the prunes leave it alone).</summary>
+            public bool Board;
         }
 
         private static readonly Dictionary<Character, Job> airJobs = new Dictionary<Character, Job>();
@@ -92,6 +94,7 @@ namespace CrewWorkPriorities
             airCooldown.Clear();
             doorCooldown.Clear();
             ResetAir();
+            ResetBoard();
         }
 
         public static bool IsHelping(Character c) =>
@@ -105,6 +108,12 @@ namespace CrewWorkPriorities
             PruneAir(now);
             PruneDoors(now);
             if (!Config.Enabled || !Settings.Enabled) { return; }
+            // 2.22.6 (rescueboard): the board's job source (Publish) picks the helpers; this own pick is the 2.22.5 path.
+            if (OnBoard)
+            {
+                if (Settings.ToAir) { TellPlayers(now); }
+                return;
+            }
 
             foreach (var patient in Character.CharacterList)
             {
@@ -128,8 +137,7 @@ namespace CrewWorkPriorities
                     var side = HomeScope.PlaceOf(c.Submarine);
                     if (!sideHas.TryGetValue(side, out bool has))
                     {
-                        sideHas[side] = has = Item.ItemList.Any(FetchFilter(c, need, consumer)) ||
-                            (body && Item.ItemList.Any(FetchFilter(c, need, consumer, body: true)) && Item.ItemList.Any(FetchFilter(c, Need.Tank, consumer)));
+                        sideHas[side] = has = SideHas(c, need, consumer, body);
                     }
                     return has;
                 }
@@ -221,6 +229,7 @@ namespace CrewWorkPriorities
         private static void Claim(Dictionary<Character, Job> table, Character key, string label)
         {
             var job = table[key];
+            // R23 legacy rescueboard
             RosterSweep.Claim(job.Helper, ErrandSource.BuddyAid, job.Helper.ID, label, "BuddyAid", WorkClass.Support, key.CurrentHull, job.Objective,
                 held: () => table.TryGetValue(key, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                 working: () => Running(job, Timing.TotalTime));
@@ -231,7 +240,7 @@ namespace CrewWorkPriorities
             foreach (var pair in airJobs.ToList())
             {
                 var job = pair.Value;
-                if (Running(job, now)) { continue; }
+                if (job.Board || Running(job, now)) { continue; }
                 airJobs.Remove(pair.Key);
                 if (job.Objective.IsCompleted)
                 {

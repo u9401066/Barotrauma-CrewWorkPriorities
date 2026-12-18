@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             {
                 var stuck = pair.Key;
                 var job = pair.Value;
-                if (Running(job, now)) { continue; }
+                if (job.Board || Running(job, now)) { continue; }
                 doorJobs.Remove(stuck);
                 var open = job.Objective as AIObjectiveOpenDoor;
                 var door = open?.Door ?? (job.Objective as AIObjectiveBreach)?.Door;

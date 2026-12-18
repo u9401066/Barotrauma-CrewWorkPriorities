@@ -41,8 +41,8 @@ namespace CrewWorkPriorities
                 !Surgery.About(parent, patient) && !Surgery.About(new AIObjectiveRescue(medic, medic, manager), patient));
             if (patient.CurrentHull != null)
             {
-                var stretcher = new AIObjectiveStretcher(medic, manager, patient, patient.CurrentHull, 0f);
-                Check("拖行守衛：擔架也算和病人有關", Surgery.About(stretcher, patient));
+                var stretcher = new AIObjectiveToBed(medic, manager, patient, patient.CurrentHull, 0f);
+                Check("拖行守衛：擔架（送病床的房間模式）也算和病人有關", Surgery.About(stretcher, patient) && stretcher.Mode == AIObjectiveToBed.Modes.Room);
             }
         }
 

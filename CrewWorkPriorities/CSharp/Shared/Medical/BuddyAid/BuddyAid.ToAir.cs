@@ -197,7 +197,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void CarryToAir(AIObjectiveRescue rescue, Character rescuer, Character patient, Hull target, double now)
         {
-            if (!WorkBoard.Active) { return; }
+            // 2.22.6 (rescueboard, SPEC-2.22.6 §3.3 "Carry"): the drag to air is the first step of the Treat lease (vanilla's
+            // rescue does it); the plan publishes the patient's one Carry offer, so this one would collide with its key.
+            if (!WorkBoard.Active || Fixes.CareRescueBoard.On) { return; }
             if (airCarries.TryGetValue(patient, out var last) && last.Rescuer == rescuer && now - last.At < 1.0) { return; }
             if (airCarries.Count > 32) { foreach (var gone in airCarries.Keys.Where(c => c.Removed || c.IsDead).ToList()) { airCarries.Remove(gone); } }
             airCarries[patient] = (rescuer, now);
@@ -210,6 +212,7 @@ namespace CrewWorkPriorities
             WorkBoard.Guard(WorkKind.Carry, () =>
             {
                 if (Patients.LeasedTo(rescuer, patient)) { return; }
+                // R23 legacy rescueboard
                 Leases.Request(rescuer, offer, FreeNeed.For(offer), "先拖到有空氣的地方", rescue, () => !rescue.Abandon && !rescue.IsCompleted, out _, out _);
             }, null);
         }
@@ -217,7 +220,8 @@ namespace CrewWorkPriorities
         /// <summary>The patient has air again (or the rescue is over): the Carry task is resolved.</summary>
         private static void EndCarryToAir(Character patient, string why)
         {
-            airCarries.Remove(patient);
+            // 2.22.6 (rescueboard): only the offer this published is resolved (the plan's Carry offer has the same key).
+            if (!airCarries.Remove(patient) && Fixes.CareRescueBoard.On) { return; }
             try { WorkFeed.Resolve(new WorkKey(WorkKind.Carry, patient.ID), WorkOutcome.Done, why); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
         }

@@ -1,15 +1,181 @@
-// contract 2.22.6 C0 (SPEC-2.22.6 §3.5, §4.3). Owner after fan-out: K3 (the ward round as a Rest BoardJob, Sub
-// ErrandSource.WardRound 26, 10 points, only in ShipMode.Calm (the old flags with <MachineFixes shipmode> off, P7); the medic
-// rules as the appraisal; the RosterSweep.Claim stays only with <CareFixes rescueboard> off, tagged "// R23 legacy
-// rescueboard"). Wiring (C0, integrator): BoardJobs.Sources via App/BoardKinds.MedicalJobs. C0: publishes nothing.
+// 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3, P7; contract C0). With <CareFixes rescueboard> on and the board's jobs on, the ward round is
+// one Rest BoardJob (Sub = ErrandSource.WardRound 26, Target = the main sub; Upkeep class, 10 points: the default stake of its
+// class) published only while the ship is calm (ShipUnrest: ShipMode.Calm; the old flags with <MachineFixes shipmode> off,
+// through the App's hook) and the interval since the last round is over. The 2.22.5 caregiver rules are the appraisal
+// (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
+// MayStart's chore and scanner graces, someone due) and its preference order is seconds (aboard the sub, a working scanner, a
+// real medic: APPROX K3-5). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
+// actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. The 2.22.5 own pick
+// (Caregiver, TryStart) and its RosterSweep claim run only with rescueboard off. Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The ward round on the board (2.22.6 §3.5, C6, P7).</summary>
     internal static partial class Rounds
     {
-        /// <summary>Once a second from the board jobs' sources: the ward round job of this second. C0: none.</summary>
+        /// <summary>The report group of the round's job.</summary>
+        private const string RoundGroup = "巡房";
+        /// <summary>The preference order as seconds (APPROX K3-5): not aboard the sub, no working scanner, not a real medic.</summary>
+        private const float AwaySeconds = 30f, NoScannerSeconds = 20f, NotMedicSeconds = 10f;
+
+        /// <summary>
+        /// The App's answer for the ship part of the busy test (null: calm): ShipMode.Calm while the ship mode is live, the old
+        /// flags otherwise (App/ShipSignalSource, where lint R29 keeps them). Unset: the ship mode's own calm.
+        /// </summary>
+        internal static Func<string> Unrest;
+
+        /// <summary>The round goes through the board: rescueboard on and the board's jobs on (off: the 2.22.5 own pick).</summary>
+        private static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+
+        /// <summary>The round's job (built once).</summary>
+        private static BoardJob roundJob;
+        /// <summary>The live grant of the current round (null: none).</summary>
+        private static BoardLease roundLease;
+        /// <summary>Per caregiver: since when its scanner has had no charge, and since when it has had a chore in its hands.</summary>
+        private static readonly Dictionary<Character, double> flatAt = new Dictionary<Character, double>(), choreAt = new Dictionary<Character, double>();
+        /// <summary>Per caregiver: how many are due for its round, read at most once a second.</summary>
+        private static readonly Dictionary<Character, (double At, int Count)> dueCount = new Dictionary<Character, (double, int)>();
+
+        /// <summary>The ship part of the busy test: null when calm (P7), else why not.</summary>
+        private static string ShipUnrest() => Unrest != null ? Unrest() : ShipMode.Calm ? null : "船上不平靜";
+
+        /// <summary>Once a second from the board jobs' sources: the round's job while one may start, or while the granted one runs.</summary>
         internal static void Publish(double now)
         {
+            if (!OnBoard || !Config.Enabled || !Config.IsAuthority || !Settings.Enabled || TestOff || Submarine.MainSub == null) { return; }
+            if (round != null)
+            {
+                if (roundLease != null && roundLease.Live) { PublishJob(); }
+                return;
+            }
+            if (ShipUnrest() != null || now - lastStart < Settings.Interval) { return; }
+            PublishJob();
+        }
+
+        /// <summary>The round's offer this second (Upkeep, 10 points: Rest by its class's default stake; far work: it walks everywhere).</summary>
+        private static void PublishJob()
+        {
+            roundJob ??= new BoardJob
+            {
+                Appraise = (bot, offer) => Appraise(bot),
+                Act = Act,
+                Wanted = () => OnBoard && Settings.Enabled && !TestOff && (round != null ? roundLease != null && roundLease.Live : ShipUnrest() == null),
+                Ended = (lease, end, why) => Ended(lease, why),
+                Group = RoundGroup,
+            };
+            var key = new WorkKey(WorkKind.Job, Submarine.MainSub.ID, (int)ErrandSource.WardRound);
+            roundJob.Offer = new WorkOffer(key, "巡房", "Rounds", LeaseRules.ClassValue(WorkClass.Upkeep), cls: WorkClass.Upkeep, needs: WorkNeeds.Far | WorkNeeds.Caregiver, ttl: 3f);
+            BoardJobs.Publish(roundJob);
+        }
+
+        /// <summary>The 2.22.5 caregiver rules for one bot as blocks; its preference order as seconds.</summary>
+        private static Appraisal Appraise(Character bot)
+        {
+            string why = Unready(bot, Timing.TotalTime);
+            if (why != null) { return Appraisal.Blocked(why); }
+            float seconds = (WorldState.IsCrewSub(bot.Submarine) ? 0f : AwaySeconds) + (MedicalKnowledge.HasScanner(bot) ? 0f : NoScannerSeconds) + (bot.IsMedic ? 0f : NotMedicSeconds);
+            return new Appraisal(seconds, false, 0f, default, 0f, 0f);
+        }
+
+        /// <summary>Why this bot can't start the round now (null: it can): Caregiver's, Busy's and MayStart's rules for it.</summary>
+        private static string Unready(Character bot, double now)
+        {
+            if (round != null && round.Medic != bot) { return "已經有人在巡房"; }
+            if (bot == null || !Config.IsManagedBot(bot) || !WorldState.IsCaregiver(bot) || bot.AIController is not HumanAIController ai) { return "不是醫官"; }
+            if (bot.CurrentHull == null || !HomeScope.IsHome(bot.Submarine)) { return "不在船上"; }
+            var manager = ai.ObjectiveManager;
+            if (Busy(false, false, false, false, Unfit(bot), Ordered(manager), FirstAidPatients(manager), OwnJob(bot, manager),
+                StandbyHolds(MedBrief.StandbyFor(bot), Settings.Interval)) is string busyNow) { return busyNow; }
+            if (round != null) { return null; }
+            var current = manager.CurrentObjective;
+            bool flat = HealthScanner.Carried(bot) != null && !HealthScanner.Usable(bot);
+            double flatFor = Since(flatAt, bot, flat, now);
+            bool midChore = current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem;
+            double choreFor = Since(choreAt, bot, midChore, now);
+            if (!MayStart(true, now - lastStart, Settings.Interval, DueCount(bot, now), midChore, choreFor, flat, flatFor))
+            {
+                return DueCount(bot, now) == 0 ? "沒人到期" : midChore ? "手上的雜事先做完" : flat ? "掃描器沒電，先充電" : "還沒到下一輪";
+            }
+            return null;
+        }
+
+        /// <summary>How long <paramref name="on"/> has held for this bot (0 when it doesn't now; the table keeps when it started).</summary>
+        private static double Since(Dictionary<Character, double> table, Character bot, bool on, double now)
+        {
+            if (!on)
+            {
+                table.Remove(bot);
+                return 0.0;
+            }
+            if (!table.TryGetValue(bot, out double at)) { table[bot] = at = now; }
+            return now - at;
+        }
+
+        /// <summary>How many are due for this caregiver's round (DueList), read at most once a second.</summary>
+        private static int DueCount(Character bot, double now)
+        {
+            if (dueCount.TryGetValue(bot, out var d) && now - d.At < 1.0) { return d.Count; }
+            if (dueCount.Count > 32) { dueCount.Clear(); }
+            int n = DueList(bot, now).Count;
+            dueCount[bot] = (now, n);
+            return n;
+        }
+
+        /// <summary>The grant: the round starts with the lease's bot (TryStart's start), the actuator makes AIObjectiveRounds; done when it closes.</summary>
+        private static Actuation Act(BoardLease lease)
+        {
+            var medic = lease?.Bot;
+            double now = Timing.TotalTime;
+            if (round != null || medic?.AIController is not HumanAIController || !OnBoard) { return null; }
+            var due = DueList(medic, now);
+            if (due.Count == 0) { return null; }
+            lastStart = now;
+            rounds++;
+            var r = new Round { Medic = medic, Started = now, LastWorked = now };
+            round = r;
+            r.Due.AddRange(due);
+            bool scans = MedicalKnowledge.HasScanner(medic);
+            Log.Key(LogArea.Medical, $"[CWP 巡房] {medic.Name} 開始巡房：要看 {due.Count} 人（{string.Join("、", due.Take(8).Select(c => c.Name))}{(due.Count > 8 ? "…" : "")}）" +
+                (scans ? "，帶著能用的健康掃描器" : "，沒有能用的健康掃描器，只看外表看得出來的") + "（工作板）", Color.LightBlue);
+            NextTarget(r, now);
+            if (round != r) { return null; }
+            roundLease = lease;
+            flatAt.Remove(medic);
+            choreAt.Remove(medic);
+            return new Actuation
+            {
+                Make = (l, manager) => new AIObjectiveRounds(l.Bot, manager),
+                Done = l => round != r,
+            };
+        }
+
+        /// <summary>The round's grant ended: a round still under way with that caregiver closes (who is left stays due).</summary>
+        private static void Ended(BoardLease lease, string why)
+        {
+            if (lease == null || lease != roundLease) { return; }
+            roundLease = null;
+            if (round != null && round.Medic == lease.Bot) { Close(string.IsNullOrEmpty(why) ? "醫官被叫走了" : $"醫官被叫走了：{why}"); }
+        }
+
+        /// <summary>The round's caregiver can't go on (board mode): it closes, and the next round may start at once with another.</summary>
+        private static void CloseForBoard(string why)
+        {
+            Close(why);
+            lastStart = double.NegativeInfinity;
+        }
+
+        /// <summary>Round start: the grant and the per-caregiver timers.</summary>
+        private static void ResetBoard()
+        {
+            roundLease = null;
+            flatAt.Clear();
+            choreAt.Clear();
+            dueCount.Clear();
         }
     }
 }

@@ -1,5 +1,5 @@
 // contract 2.22.6 C0 (SPEC-2.22.6 §3.6, §4.1, design A7). Owner after fan-out: K3 (refinement of the table, reported in
-// NOTES-K3). The enums are frozen (append only). Pure: BCL and this mod's Domain types only; the times are Hysteresis' (CWP101).
+// NOTES-K3: Retry + Lost → GaveUp). The enums are frozen (append only). Pure: BCL and this mod's Domain types only; the times are Hysteresis' (CWP101).
 // C0 wrote the §3.6 table in full with an explicit ignore for every other pair (rule 6), so MachineCatalog is final at C0 and
 // the checker passes. No Ground state: every run ends Done or GaveUp (the GaveUp line and reason are K3's, §3.6).
 namespace CrewWorkPriorities
@@ -68,6 +68,9 @@ namespace CrewWorkPriorities
                 .On(RescueRunState.Retry, RescueRunEvent.Grip, RescueRunState.Bringing)
                 .On(RescueRunState.Retry, RescueRunEvent.NoWay, RescueRunState.GaveUp)
                 .On(RescueRunState.Retry, RescueRunEvent.Threat, RescueRunState.Waiting)
+                // 2.22.6 K3 (NOTES-K3): a run lost during the retry's 20 s (the suit, the tank, the air, the grip, no room) gives up
+                // at once with its line, instead of waiting for Going (C0 ignored it: "換完再看").
+                .On(RescueRunState.Retry, RescueRunEvent.Lost, RescueRunState.GaveUp)
                 .On(RescueRunState.Bringing, RescueRunEvent.Inside, RescueRunState.Done)
                 .On(RescueRunState.Bringing, RescueRunEvent.Blocked, RescueRunState.Retry)
                 .On(RescueRunState.Bringing, RescueRunEvent.Lost, RescueRunState.GaveUp)
@@ -82,7 +85,6 @@ namespace CrewWorkPriorities
                 .Ignore(RescueRunState.Going, RescueRunEvent.Inside, "還沒抓到人：人自己回來由出艙救援結束這次救援")
                 .Ignore(RescueRunState.Retry, RescueRunEvent.Clear, "正在換路")
                 .Ignore(RescueRunState.Retry, RescueRunEvent.Blocked, "正在換路")
-                .Ignore(RescueRunState.Retry, RescueRunEvent.Lost, "正在換路：換完再看")
                 .Ignore(RescueRunState.Retry, RescueRunEvent.Inside, "還沒抓到人：人自己回來由出艙救援結束這次救援")
                 .Ignore(RescueRunState.Bringing, RescueRunEvent.Clear, Holding)
                 .Ignore(RescueRunState.Bringing, RescueRunEvent.Grip, Holding)
