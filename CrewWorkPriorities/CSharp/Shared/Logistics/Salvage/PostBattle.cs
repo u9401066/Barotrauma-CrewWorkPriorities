@@ -6,6 +6,9 @@
 //   4 return armour      a cleared vessel near or docked no longer keeps the battle armour on (CombatGear.Triggers)
 //   5 salvage            WreckSalvage, only with <IncidentFixes salvage>
 // Switch <IncidentFixes checklist> (default on); off: nothing is listed or raised (2.22.1).
+// 2.22.5 (K2, SPEC-2.22.5 §3.2): with <IncidentFixes recovery> on the enemy vessel's recovery checklist (RecoveryBook,
+// Recovery.Build) carries these items and its completion line replaces this one: the list is still worked out (LastLine,
+// Lists: the live check) but not printed; item 3's points are also raised while that checklist has Reload pending.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -38,8 +41,11 @@ namespace CrewWorkPriorities
         internal static bool Cleared(Submarine sub) =>
             On && sub != null && IncidentBook.State(IncidentKind.EnemyVessel, sub.ID) == IncidentState.Closed;
 
-        /// <summary>Item 3: the ammo jobs' extra Rest points now (0 outside the after-battle window).</summary>
-        internal static float Points() => After ? Weights.Default.PostBattlePoints : 0f;
+        /// <summary>
+        /// Item 3: the ammo jobs' extra Rest points now (0 outside the after-battle window). 2.22.5 (§3.2): the larger of that
+        /// and recovery's Reload points (RecoveryBook.Points: RecoveryPoints while a Running/Overdue checklist has Reload pending).
+        /// </summary>
+        internal static float Points() => System.Math.Max(After ? Weights.Default.PostBattlePoints : 0f, RecoveryBook.Points(RecoveryItemKind.Reload));
 
         /// <summary>Item 2 (<c>postbattlecare</c>): a patient's watched small wounds are a Support task now, not an Upkeep one.</summary>
         internal static bool RaisesCare(Character patient) => Fixes.PostBattleCare.On && patient != null && After;
@@ -63,7 +69,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>"[CWP 戰後] 敵船 X 已肅清 → 清單：補洞 a、抽水 b、治療 c、裝填 d、歸還護甲 e、拾回 f".</summary>
+        /// <summary>
+        /// "[CWP 戰後] 敵船 X 已肅清 → 清單：補洞 a、抽水 b、治療 c、裝填 d、歸還護甲 e、拾回 f". 2.22.5: printed and journaled only
+        /// with &lt;IncidentFixes recovery&gt; off (the recovery checklist's line replaces it); LastLine and Lists as before.
+        /// </summary>
         private static void List(int key)
         {
             var sub = Entity.FindEntityByID((ushort)key) as Submarine;
@@ -76,6 +85,7 @@ namespace CrewWorkPriorities
             LastLine = $"敵船 {sub?.Info?.Name ?? key.ToString()} 已肅清 → 清單：補洞 {DamageControl.KnownBreaches.Count}、抽水 {pumps.Count}、治療 {hurt}、" +
                 $"裝填 {AmmoStock.NeedyLoaders()}、歸還護甲 {CombatGear.Pending()}、拾回 {WreckSalvage.Candidates(sub)}";
             Lists++;
+            if (Fixes.IncidentRecovery.On) { return; }
             Log.Key(LogArea.Combat, $"[CWP 戰後] {LastLine}");
             Journal.Note("事故", $"戰後：{LastLine}");
             Audit.Count("戰後", "清單");
