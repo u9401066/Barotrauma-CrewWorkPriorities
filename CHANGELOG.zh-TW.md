@@ -12,6 +12,9 @@
 從不拿前哨站、友方、中立的東西，也不碰玩家的遺體。Home & Harbor 的名稱移出母港程式（R26＝0）。D2 還沒達成（2.22.2 以後還沒有玩過的
 回合），所以舊的損管路徑 P1／P2 仍留在開關後面。**玩家只被計算，從不被指派；你的命令永遠優先。**
 
+**2.22.7 包含 2.22.6.1 熱修**（它的全部修正和 15 個開關，見下面的 [2.22.6.1]），以及 12-18 遊戲紀錄的修正（FIXPLAN-1218 第 2 節）：
+收納、空罐與哨站、專用伺服器的全形聊天指令、停靠中換輪也記原處、執行器的母港搬運與手術台整備字樣，共 12 個新開關（見三個「12-18 遊戲紀錄」小節）。
+
 每一項都有自己的開關（預設值見下），**`cwp_board legacy` 照樣讓整個回合回到 2.20.7**（那行也列出 2.22.7 的開關）。
 
 **測試：只做了離線檢查，從沒在遊戲裡跑過。** 先做合約（C0），四個工作包平行開發、整合，然後整體一輪審查（見「審查修正」）。
@@ -57,6 +60,8 @@ Domain 有改時的狀態機檢查器），整個版本再跑一次範圍檢查�
 - `<IncidentFixes salvagewrecks="false">`（搭配 2.22.2 的 `salvagehands`、`salvagetime`、`salvageminprice`）。
 - `<HomeFixes craft>` 預設不變，現在也管庫存帳在海上的製作（D-7.4）。
 - `<CareFixes outsideretry="true">`（2.22.6 是 false；false＝2.22.5 的等待、放棄與重試）。
+- 12-18 遊戲紀錄：`<StockFixes noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true">`、
+  `<HomeFixes cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true">`。
 - `<HomeFixes widthfold="true" endtags="true">`（12-18 遊戲紀錄；都馬上生效）。
 - `cwp_board legacy` 全部關掉（`persist` 也關：舊版回合不改用量）。
 

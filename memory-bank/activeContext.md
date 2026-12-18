@@ -1,6 +1,6 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查）；出艙救援從 2.22.7 起預設開（G15）；下一步是發布關卡，然後 2.22.8。
+> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查），包含 2.22.6.1 熱修和 12-18 遊戲紀錄的修正（G16）；出艙救援從 2.22.7 起預設開（G15）；下一步是發布關卡，然後 2.22.8。
 
 ## Current focus
 
@@ -14,6 +14,9 @@
    run in game.
 2. **Outside rescue on by default** (G15, after G12): `<CareFixes outsideretry="true">` from 2.22.7; the review's 3
    issues were fixed in the settle and recheck rounds 2-5 found none.
+3. **12-18 items folded into 2.22.7** (G16, FIXPLAN-1218 section 2): F2 canisters and harbor, F1 storage, F3 chat
+   width, docked round-end origins and executor words, merged into `dev-2.22`; 12 new switches (default true, in the
+   legacy line). power-2 waits for 2.22.8.
 
 ## Relevant files
 
@@ -30,6 +33,8 @@
 - [ ] Has a round of 2.22.2 or later been played with `damageboard` on? Its log decides whether P1/P2 go before 2.22.9.
 - [x] Recheck rounds 2-5 found no outside-rescue issue after the 2.22.7 fixes: `outsideretry="true"` by default (G15).
 - [ ] The first 2.22.7 rounds: `exec_replaced` must be 0; the 物流, 執行器, 雜務 and 拾回 self-checks must stay silent.
+- [ ] The first 2.22.7 rounds after the 12-18 fixes: no repeated 「沒有地方收」 per kind, `[CWP 收納] 主櫃換了` only
+  a few times, `母港搬運(…)` / `手術台整備(…)` instead of `整理彈藥(…)`, chat 「！拿 鋼 ５」 understood on the server.
 - [ ] The Steam changenote must stay under the Workshop limit (the full `workshop/changenote.txt` is far over it);
   planned with the 2.22.10 docs refresh.
 
@@ -55,4 +60,4 @@
 
 ## Updated
 
-2026-12-18
+2026-12-19

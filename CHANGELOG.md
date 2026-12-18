@@ -17,6 +17,11 @@ friendly or neutral property or a player's body. The Home & Harbor names left th
 met (no round of 2.22.2 or later has been played), so the old damage paths P1/P2 stay behind their switches. **Players
 are counted but never assigned. Your orders always win.**
 
+**2.22.7 includes the 2.22.6.1 hotfix** (all its fixes and its 15 switches; see [2.22.6.1] below) and the fixes from
+the 12-18 rounds (FIXPLAN-1218 section 2): storage, canisters and the outpost, full-width chat on the dedicated server,
+origins kept across a docked round change and the executor's harbor and table-prep words, with 12 new switches (see the
+three "From the 12-18 rounds" sections).
+
 Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
 2.20.7** (the line names the 2.22.7 switches too).
 
@@ -80,6 +85,8 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - `<IncidentFixes salvagewrecks="false">` (with `salvagehands`, `salvagetime`, `salvageminprice` of 2.22.2).
 - `<HomeFixes craft>` keeps its default and now also governs the ledger's crafts at sea (D-7.4).
 - `<CareFixes outsideretry="true">` (was false in 2.22.6; false = the 2.22.5 wait, give-up and retry).
+- From the 12-18 rounds: `<StockFixes noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true">`,
+  `<HomeFixes cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true">`.
 - `<HomeFixes widthfold="true" endtags="true">` (from the 12-18 rounds; both apply at once).
 - `cwp_board legacy` turns all of them off (and `persist` too: a legacy round never changes the rates).
 

@@ -125,6 +125,14 @@ shipped; the owner tests in play.
     features' back-offs, sidearm interruptions unpenalised, Life/Ship chores never capped, salvage air stop not Done,
     partly used welding fuel counted, role-less salvage tallied, salvage jobs cached, legacy lapses as 2.22.6, round
     length at round end). Same switches; one new line id. Static checks only.
+  - [x] Hotfix 2.22.6.1 carried forward (`merge(2.22.7): carry hotfix 2.22.6.1 forward`, 4430f1f): its 15 switches
+    sit beside the 2.22.7 ones in the `cwp_board legacy` line; 2.22.7 includes it (CHANGELOG [2.22.7] intro).
+  - [x] 12-18 items folded in (2026-12-19, FIXPLAN-1218 section 2): packages F2 60a7b31 (canisters and harbor), F1
+    c48e0a7 (storage), F3 31388ba (chat width, docked round-end origins, executor words) merged in that order
+    (d956f4a, 565292e, 84ee7ac). 12 new switches, all default true, false = 2.22.7 before these rounds, all in the
+    `cwp_board legacy` line: `<StockFixes noplace mainrepick emptybin shelfswap cellsuse>`, `<HomeFixes cleanupcrates
+    stationcap stationspares stationfuel stationadvice widthfold endtags>`; the rest under `storage` and `jobswave2`.
+    Settings 781/781/781; patches unchanged (90 server). power-2 moved to 2.22.8. Static checks only.
   - [ ] Release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree, tag `v2.22.7`, GitHub Release.
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
@@ -133,8 +141,9 @@ shipped; the owner tests in play.
 
 - [ ] **2.22.8** FireTeam (fire incident publishes offers, vanilla extinguishes), DoorJob (one kind and one writer for
   doors), the reactor's single owner, the starved-load response (an engineer for a broken link or an open relay).
-  From 2.22.7: `outsideretry` decided again (G12), W4 free tests, W5 failure-memory causes, I6 at sea, the Announce
-  dead letter, the salvage return-only haul and tank swap.
+  From 2.22.7: W4 free tests, W5 failure-memory causes, I6 at sea, the Announce
+  dead letter, the salvage return-only haul and tank swap. From the 12-18 rounds: power-2 (a stopped power source
+  handed to refuelling with the sub's surplus fuel, a shut-down reactor to its keeper, station batteries counted).
 - [ ] **2.22.9** Remove the old paths and the restore switches (D1): `cwp_board legacy`, `WorkBoard.Guard` fallbacks,
   `legacyFree`, every Restore switch; feature switches stay and "off" means vanilla. From 2.22.7: the wave-2 private
   trip tables (D-7.2).

@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,24 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G16 - 2026-12-19 - 2.22.7 carries 2.22.6.1 and folds in the 12-18 fixes
+
+- Context: the 12-18 games produced FIXPLAN-1218. Section 1 shipped as hotfix 2.22.6.1 (tag `v2.22.6.1`); section 2
+  (S7-1 to S7-13, plus the cold, canister and power notes of analysis-b) was left for the next version. 2.22.7 was built
+  and reviewed on `dev-2.22` but not yet released, and `outsideretry` had just been turned on by default (G15).
+- Options: (1) release 2.22.7 as reviewed and put the 12-18 items in 2.22.8; (2) fold them into 2.22.7 first.
+- Decision: (2). 2.22.6.1 is carried forward (merged into `dev-2.22`, 4430f1f) and 2.22.7 says it includes it. Section
+  2 was built in three parallel packages (F2 canisters and harbor, F1 storage, F3 chat width, docked round-end origins,
+  executor words) and merged in that order. Each behaviour change has a switch, default true, false = 2.22.7 before
+  these rounds, named in the `cwp_board legacy` line: 12 new ones (`<StockFixes noplace mainrepick emptybin shelfswap
+  cellsuse>`, `<HomeFixes cleanupcrates stationcap stationspares stationfuel stationadvice widthfold endtags>`); fixes
+  inside an existing 2.22.7 feature reuse its switch (`storage`, `jobswave2`). Items 2.22.7 already did (cross-shelf
+  refill on a free slot, part of the "no cabinet" line) and the hotfix's (refilltag, handover) were not duplicated.
+  `outsideretry` stays on by default (G15). power-2 is a new dispatch, not a small fix: it moves to 2.22.8.
+- Consequences: the 2.22.7 release gate now covers the 12-18 fixes too; nothing of them has run in game, so the first
+  2.22.7 rounds also check the lines in activeContext. Settings keys 781 per language; no new patch.
+- Status: decided (2.22.7).
 
 ## G15 - 2026-12-19 - 2.22.7 turns the outside rescue on by default
 
