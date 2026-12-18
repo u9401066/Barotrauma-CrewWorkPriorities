@@ -125,6 +125,16 @@ namespace CrewWorkPriorities
                         : $"[CWP 回收] {bot.Name} 把用完的 {Label(item)}（{fromText}）拿去 {machine.Item.Name} 拆掉（沒有回收配方）";
                     break;
                 }
+                case Exit.Swap:
+                {
+                    if (plan.To?.Item == null || plan.Full == null || plan.Then?.Item == null) { return null; }
+                    objective = new AIObjectiveShelfSwap(bot, manager, item, plan.To, plan.Full, plan.Then);
+                    bool battery = Storage.IsRefillable(item, out bool b) && b;
+                    what = $"換位{(battery ? "充電" : "充氣")}{item.Name}";
+                    line = $"[CWP 回收] {bot.Name} 把 {Label(item)}（{fromText}）拿去 {plan.To.Item.Name} @ {Storage.HullName(plan.To.Item.CurrentHull)} 換下充好的 {plan.Full.Name}，" +
+                        $"再放進 {plan.Then.Item.Name} @ {Storage.HullName(plan.Then.Item.CurrentHull)}（{plan.Why}）";
+                    break;
+                }
                 case Exit.Refill:
                 case Exit.Cross:
                 case Exit.Back:
@@ -169,7 +179,7 @@ namespace CrewWorkPriorities
             Log.Line(line, Color.LightBlue);
             // 2.22.7 review (experience-8, spec-3): the stock.refill line (SPEC-2.22.7 §9) on the first refill or recycle of a
             // kind per hour (crew-wide cooldown keyed by the prefab), in the players' language.
-            if (plan.Exit is Exit.Recycle or Exit.Refill)
+            if (plan.Exit is Exit.Recycle or Exit.Refill or Exit.Swap)
             {
                 Speech.Say(bot, Talk.Chatter, Topic.Tidy, Lines.Get("stock.refill", "我把空的[item]拿去充／回收。", ("item", item.Name)), $"cwpstockrefill{item.Prefab.Identifier}", 3600f, crew: true);
             }
@@ -250,7 +260,8 @@ namespace CrewWorkPriorities
             {
                 switch (trip.Plan.Exit)
                 {
-                    case Exit.Refill: refilled++; StockLedger.Restored(RemedyKind.Refill, 1); break;
+                    case Exit.Refill:
+                    case Exit.Swap: refilled++; StockLedger.Restored(RemedyKind.Refill, 1); break;
                     case Exit.Cross: crossed++; break;
                     case Exit.Back: broughtBack++; break;
                     case Exit.Scrap: scrapped++; break;
@@ -260,7 +271,7 @@ namespace CrewWorkPriorities
                 if (trip.Plan.Exit == Exit.Back) { Log.Line($"[CWP 回收] {Label(item)} 帶回{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}了（{item.Container?.Name}）", Color.LightGreen); }
                 return;
             }
-            Failed(trip, interrupted, (trip.Objective as AIObjectiveStockMove)?.Failure ?? ending?.Describe() ?? endWhy, now);
+            Failed(trip, interrupted, (trip.Objective as AIObjectiveStockMove)?.Failure ?? (trip.Objective as AIObjectiveShelfSwap)?.Failure ?? ending?.Describe() ?? endWhy, now);
         }
 
         private static void Failed(Trip trip, bool interrupted, string why, double now)

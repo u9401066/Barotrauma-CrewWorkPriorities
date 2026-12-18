@@ -180,7 +180,102 @@ namespace CrewWorkPriorities
                     break;
                 }
             }
+            // 2.22.7 (12-18, S7-3, <StockFixes shelfswap>): nothing spent to take there now, and every shelf of a kind at the
+            // bot's place is full of full ones: one goes to its cabinet, so the next spent one has a slot.
+            if (best == null && Fixes.ShelfSwap.On) { best = KeepSlotFree(character, place, now); }
             return best;
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-3, &lt;StockFixes shelfswap&gt;): each kind of shelf (tank shelves, charging docks) at
+        /// <paramref name="place"/> keeps one slot free. When no working one of the kind has an empty slot, one that holds only
+        /// topped-up ones (≥ 99 %) gives one to its own cabinet (<see cref="Home"/>, the shelf left out, never a crate or
+        /// another shelf); no cabinet takes it: it stays (the ledger counts it, nothing is forced). Gathering never fills a
+        /// shelf's last free slot (<see cref="LastShelfSlot"/>), so the two never carry a tank back and forth.
+        /// </summary>
+        private static Move KeepSlotFree(Character character, HomePlace place, double now)
+        {
+            foreach (bool battery in new[] { false, true })
+            {
+                var shelves = Refillers(battery).Where(r => HomeScope.PlaceOf(r.Submarine) == place).ToList();
+                if (shelves.Count == 0 || shelves.Any(r => EmptySlots(r) > 0)) { continue; }
+                foreach (var refiller in shelves)
+                {
+                    var container = refiller.GetComponent<ItemContainer>();
+                    if (container?.Inventory == null || !refiller.HasAccess(character) || !refiller.IsInteractable(character) || Unreachable(character, refiller)) { continue; }
+                    if (container.Inventory.AllItems.Any(i => !IsRefillable(i, out bool kind) || kind != battery || i.ConditionPercentage < 99f)) { continue; }
+                    var full = container.Inventory.AllItems.FirstOrDefault(i => Movable(i, character, now) && !Busy(i));
+                    if (full == null) { continue; }
+                    var to = Home(full, character, place, new List<Item> { refiller });
+                    if (to == null || to.Mobile || to.Item == refiller || IsRefillerKind(to.Item, battery) || !HomeScope.MayStore(full, to.Item)) { continue; }
+                    return new Move
+                    {
+                        Item = full,
+                        From = new Box { Item = refiller, Container = container, Zone = BoxOf(refiller)?.Zone ?? Zone.None, Place = place },
+                        To = to,
+                        Want = ZoneOf(full.Prefab),
+                        Rotate = true,
+                        Toward = HomeReason(full)
+                    };
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Empty slots of a container item (0 with no inventory).</summary>
+        private static int EmptySlots(Item container)
+        {
+            var inv = container?.OwnInventory;
+            if (inv == null) { return 0; }
+            int free = 0;
+            for (int i = 0; i < inv.Capacity; i++)
+            {
+                if (inv.GetItemAt(i) == null) { free++; }
+            }
+            return free;
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-3, &lt;StockFixes shelfswap&gt;): putting <paramref name="item"/> (a refillable) into
+        /// <paramref name="shelf"/> would take a shelf's last free slot (gathering leaves it free for the next spent one).
+        /// </summary>
+        internal static bool LastShelfSlot(Item item, Item shelf) =>
+            Fixes.ShelfSwap.On && item != null && IsRefillable(item, out bool battery) && IsRefillerKind(shelf, battery) && EmptySlots(shelf) <= 1;
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-3, &lt;StockFixes shelfswap&gt;): a spent tank or cell in a bot's hands (or on the floor) whose
+        /// place's shelves are all full: the nearest working shelf of its kind and place that the bot may use and that holds a
+        /// topped-up one (≥ 99 %) a bot may move, and that one's own cabinet (<see cref="Home"/>, the shelf left out, not a crate
+        /// or a shelf). The swap is one trip: the topped-up one into the pocket and the spent one into its slot in the same
+        /// frame, then the topped-up one to that cabinet (12-18: 「身上的 氧氣罐 沒有去處」 with every shelf full, the spent one
+        /// never reached MakeRoom, which only looks at cabinets). False: none.
+        /// </summary>
+        internal static bool ShelfSwapFor(Item spent, bool battery, Character bot, HomePlace place, out Item shelf, out Item full, out ItemContainer then)
+        {
+            shelf = full = null;
+            then = null;
+            if (!Fixes.ShelfSwap.On || spent == null || bot == null) { return false; }
+            double now = Timing.TotalTime;
+            EnsureMap(now);
+            float best = float.MaxValue;
+            foreach (var refiller in Refillers(battery))
+            {
+                var container = refiller.GetComponent<ItemContainer>();
+                if (container?.Inventory == null || HomeScope.PlaceOf(refiller.Submarine) != place || !refiller.HasAccess(bot) || !refiller.IsInteractable(bot)) { continue; }
+                if (!container.ShouldBeContained(spent, out _) || !HomeScope.MayStore(spent, refiller) || Unreachable(bot, refiller)) { continue; }
+                float distance = Vector2.DistanceSquared(bot.WorldPosition, refiller.WorldPosition);
+                if (distance >= best) { continue; }
+                var topped = container.Inventory.AllItems.FirstOrDefault(i => IsRefillable(i, out bool kind) && kind == battery && i.ConditionPercentage >= 99f &&
+                    (i.Prefab == spent.Prefab || container.CanBeContained(spent, container.Inventory.FindIndex(i))) && Movable(i, bot, now) && !Busy(i));
+                if (topped == null) { continue; }
+                var to = Home(topped, bot, place, new List<Item> { refiller });
+                if (to == null || to.Mobile || to.Item == refiller || IsRefillerKind(to.Item, battery) || !HomeScope.MayStore(topped, to.Item)) { continue; }
+                best = distance;
+                shelf = refiller;
+                full = topped;
+                then = to.Container;
+            }
+            return shelf != null;
         }
 
         /// <summary>

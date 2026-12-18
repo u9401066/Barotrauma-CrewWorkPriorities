@@ -2089,6 +2089,10 @@
       本船要靜止或已對接；從不拿哨站、友方、中立的東西或玩家的遺體；氧氣瓶半罐以上才出發，低於 30% 回船。2.22.2 的敵船拾回現在真的會出發。
     · 出艙救援：沒有人能出去時只說一次原因；守衛在病人旁被打倒時先等。<CareFixes outsideretry> 從 2.22.7 起預設開（審查找到的 3 個問題
       在收尾時修好，第 2–5 輪複查都沒有再找到；false＝2.22.6 的等待與重試）。
+    · 12-18 遊戲紀錄（空罐與哨站，說明寫在各開關旁，false＝這幾場之前的 2.22.7）：空罐箱要收得下氧氣瓶（<StockFixes emptybin>）；
+      架子滿了就一趟換位、每種架子留一格（shelfswap）；一次性氧氣電池用到底、半顆合併（cellsuse）；待售櫃只收商店收的（storage）；
+      不往原版會清空的貨箱搬（<HomeFixes cleanupcrates>）；哨站多的有上限（stationcap）；哨站換下的半罐留著用（stationspares）；
+      哨站發電機空了從船上多的拿（stationfuel）；停靠摘要「要你決定」多了收納一行和哨站空罐的建議（storage、stationadvice）。
 
   F3：[CWP 庫存] 缺口和補救；[CWP 採購] 採購清單；[CWP 收納] 滿了／有空位了（只在變化時）；[CWP 拾回] 地點、一趟、停止、帶回；
     [CWP 執行器] 被拒絕的行程。回合報告多了 庫存、雜務、收納、拾回；cwp_board 總覽印出執行器的拒絕、默默取代、放置失敗。
@@ -3378,8 +3382,21 @@
            之後 B 有自己的「放進 N/M」。自檢「哨站搬運：換手後新的人的工作還在」。false＝2.22.6。
          playercare：哨站裡的玩家傷患不受 <Home stationhands> 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」）；
            只拿掉人數上限，留船值班、顧爐的看守、船上同類工作先做、要開船的召回照舊。false＝2.22.6。
+       2.22.7（12-18 遊戲紀錄，cwp_board legacy 時關掉；false＝這幾場之前的 2.22.7）：
+         cleanupcrates：原版「收拾東西」會清空的貨箱（allowcleanup 標籤，例如哨站對接艙的金屬箱、化學藥劑箱）不當哨站搬運的目的地，
+           也不當收納最後的貨箱；哨站沒有別的櫃子放得下時，多的就不搬；放在這種貨箱裡、歸處就是這個貨箱（或沒有歸處）的東西，原版的收拾第一次就不拿。
+           自檢「哨站搬運：不搬進原版會清空的貨箱」。
+         stationcap：「多的搬去哨站」在哨站已經有「船上要留的量＋哨站自己的目標」以上時停止（F3：「[CWP 哨站] 多的 … 不再搬去哨站：哨站已經有 N 個（上限 M…）」）；
+           false＝船上多的照搬。
+         stationspares：哨站沒有會充的氧氣瓶架時，從哨站機器換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（不交給空罐回收），
+           之後到期的換瓶先用這些半罐（要比機器裡的多 25% 以上；救命的換瓶照樣拿最滿的）；離港前補滿的標準降到「到港後撐到第一次換瓶」
+           （量到的耗用 × <Refuel lead> 秒 + 15%，不超過 leaveoxygen）。F3：「換下的 … 放進 …，留在這裡當備品（這裡沒有會充的架子）」。
+         stationfuel：哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的量的燃料拿去換上，換上就改記成哨站的；
+           F3：「… 去換上 醫用酒精（…，船上多的，轉給哨站）」。false＝等「補哨站備品」搬過去。
+         stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要連到製氧機或進氣口才能自己充；哨站空的焊接燃料罐、液氧罐（是哨站的，不拿來回收，
+           要回收請搬上船）；用完的一次性氧氣電池（要拆請放進拆解箱）；能充的氧氣瓶遠超過哨站目標（3 倍以上）時提醒（留著充，滿的才賣得掉）。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
-  <HomeFixes handover="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
+  <HomeFixes handover="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。cwp_board legacy 時全部關掉（persist 也關：舊版回合不改用量）。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3387,8 +3404,18 @@
        advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格）；CWP 從不替你買；false＝不列。需要 ledger。
        storage：收納有容量：櫃子快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale）；false＝只印「沒有地方收」。
        triphours（0.25–6，預設 1）：還沒有紀錄時，假設一趟航程幾小時（用來算出港前要帶多少）。跟著 ledger。
-       keeptrips（50–1000，預設 200）：每趟帳最多留幾趟，超過就刪最舊的。跟著 persist。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" triphours="1" keeptrips="200" />
+       keeptrips（50–1000，預設 200）：每趟帳最多留幾趟，超過就刪最舊的。跟著 persist。
+       12-18 遊戲紀錄（2.22.7，cwp_board legacy 時關掉；false＝這幾場之前的 2.22.7）：
+         storage 也管：待售櫃只放原版商店真的收的（能賣、沒被標成不能賣、狀況 90% 以上，除非這種東西壞了也能賣；待售櫃本身不能有 dontsellitems），
+           能充的氧氣瓶從不放進待售櫃（留著充）；停靠摘要的「要你決定」多一行「收納：空格 船上 x%、哨站 y%，最多 …，沒地方放 N 種，…滿了：…」。
+         emptybin：空罐箱要是放得下空氧氣瓶的櫃子（箱子貨架只收貨箱，不算）；以前選到、放不下的會取消標記重選，F3 寫一次原因。
+           自檢「空罐箱：收得下 …」。false＝任何 4 格以上的一般櫃子。
+         shelfswap：手上（或地上）的空罐，船上會充的架子都被充好的佔滿時，一趟換位：到最近的架子拿下一個充好的、把空的放上去，再把充好的收進它的櫃子
+           （F3：「… 換上 …，充好的 … 拿去 …（架子滿了，一趟換位）」）；每種架子都滿了充好的時，拿一個充好的回它的櫃子、留一格給下一個空罐；
+           收納的集中不會把架子最後一格填滿。false＝架子騰出位子前空罐沒有去處。
+         cellsuse：一次性的氧氣來源（沒有 refillableoxygensource，例如 EK Oxygen Cell）離港前不換下來補滿，用到該換時才換；換下還有剩的，
+           拿去跟同一種、同一處、還沒滿的那顆合併（原版的合併，記在 cwp_items），合不完的放在旁邊。false＝跟可充的氧氣瓶一樣補滿，換下的單獨收。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" emptybin="true" shelfswap="true" cellsuse="true" triphours="1" keeptrips="200" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；

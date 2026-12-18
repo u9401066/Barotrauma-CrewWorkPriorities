@@ -58,13 +58,21 @@ namespace CrewWorkPriorities
         private static Item PickSpare(Machine machine, Character bot, float level, DrawNeed need, double now, bool topUp = false)
         {
             RefreshSpares(now);
-            var own = Best(machine, bot, level, now, s => s.Place == machine.Place, topUp);
-            if (own != null || need == DrawNeed.Normal) { return own; }
+            var own = Best(machine, bot, level, now, s => s.Place == machine.Place, topUp, need != DrawNeed.Normal);
+            if (own != null) { return own; }
+            if (need == DrawNeed.Normal)
+            {
+                // 2.22.7 (12-18, S7-10, <HomeFixes stationfuel>): an empty station fuel machine with no station spare draws what
+                // the sub holds above its keep (12-18: both ethanol generators of the station at 0 % for two rounds).
+                if (!FuelDrawDue(machine, level, topUp)) { return own; }
+                need = DrawNeed.Restock;
+            }
             foreach (var source in new[] { HomePlace.Sub, HomePlace.Station }.Where(p => p != machine.Place))
             {
                 var fromThere = spares.Where(s => s.Place == source && Reachable(machine, s.Item) && Usable(machine, s.Item, level, now, topUp)).ToList();
                 if (fromThere.Count == 0) { continue; }
                 int reserve = Reserve(source, machine, fromThere[0].Item);
+                if (need == DrawNeed.Restock && source == HomePlace.Sub) { reserve = System.Math.Max(reserve, Upkeep.SubKeepOf(fromThere[0].Item)); }
                 if (!HomeScope.MayDraw(source, machine.Place, need, fromThere.Count, reserve, consumerHasUsable: false)) { continue; }
                 if (Best(machine, bot, level, now, s => s.Place == source, topUp) is Item other) { return other; }
             }
@@ -79,11 +87,13 @@ namespace CrewWorkPriorities
         /// (<see cref="SpareScore"/>); for fuel nothing refills the emptiest worth it (<see cref="FuelSpareScore"/>, 2.20.7:
         /// the quarter bottles left by earlier swaps are used up first).
         /// </summary>
-        private static Item Best(Machine machine, Character bot, float level, double now, System.Func<Spare, bool> among, bool topUp = false)
+        private static Item Best(Machine machine, Character bot, float level, double now, System.Func<Spare, bool> among, bool topUp = false, bool critical = false)
         {
             Item best = null;
             float bestScore = float.MinValue;
-            bool useUp = !machine.Oxygen && Settings.FuelLead > 0f;
+            // 2.22.7 (12-18, S7-9, <HomeFixes stationspares>): at a station that can't refill, the partly used tanks first
+            // (never for a life-critical swap: that one takes the fullest).
+            bool useUp = (!machine.Oxygen && Settings.FuelLead > 0f) || (!critical && PartialsFirst(machine));
             foreach (var spare in spares)
             {
                 var item = spare.Item;
@@ -144,6 +154,70 @@ namespace CrewWorkPriorities
             if (kind.Count == 0) { return new List<Item>(); }
             return spares.Where(s => s.Place == place && !s.Item.Removed && s.Item.GetRootInventoryOwner() is not Character &&
                 kind.Any(m => Fits(m, s.Item.Prefab) && Counts(m, s.Item.ConditionPercentage))).Select(s => s.Item).ToList();
+        }
+
+        /// <summary>Partly used tanks kept at a station without a shelf are spares from this condition (%) on (S7-9).</summary>
+        internal const float PartialKeep = 40f;
+
+        /// <summary>When the station's working tank shelves were last looked for, and whether there was one.</summary>
+        private static double stationRefillAt = double.NegativeInfinity;
+        private static bool stationRefills;
+
+        /// <summary>Our station has a working tank shelf (Storage.Refillers; looked for at most every 5 s).</summary>
+        internal static bool StationRefills()
+        {
+            double now = Timing.TotalTime;
+            if (now >= stationRefillAt && now - stationRefillAt < SparesInterval) { return stationRefills; }
+            stationRefillAt = now;
+            stationRefills = HomeScope.Station != null && Storage.Refillers(false).Any(r => HomeScope.PlaceOf(r.Submarine) == HomePlace.Station);
+            return stationRefills;
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-9, &lt;HomeFixes stationspares&gt;): a station oxygen machine where nothing refills a tank: the
+        /// partly used ones (≥ <see cref="PartialKeep"/>) count as spares and are used first.
+        /// </summary>
+        private static bool PartialsFirst(Machine machine) =>
+            Fixes.StationSpares.On && machine.Oxygen && machine.Place == HomePlace.Station && !StationRefills();
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-10, &lt;HomeFixes stationfuel&gt;): a station fuel machine (not oxygen) that is empty and due (not a
+        /// top-up) may draw from the sub's spares above its keep (DrawNeed.Restock; the bottle becomes the station's at the swap).
+        /// </summary>
+        private static bool FuelDrawDue(Machine machine, float level, bool topUp) =>
+            Fixes.StationFuel.On && !topUp && !machine.Oxygen && machine.Place == HomePlace.Station && level <= 0f;
+
+        /// <summary>The swap of <paramref name="spare"/> into this machine is such a draw (the spare is the sub's, the machine the station's fuel machine).</summary>
+        private static bool FuelDrawn(Machine machine, Item spare) =>
+            Fixes.StationFuel.On && spare != null && !machine.Oxygen && machine.Place == HomePlace.Station && HomeScope.Origin(spare, quiet: true) == HomePlace.Sub;
+
+        /// <summary>
+        /// Where a unit taken out of <paramref name="machineItem"/> is kept instead of the empties (null: as before), and the
+        /// partly used one it is combined with there. 2.22.7 (12-18, canisters-3, &lt;StockFixes cellsuse&gt;): a single-use
+        /// oxygen source still partly full goes to the nearest same-kind partly full one of its place the bot may reach, and
+        /// is combined into it (ItemLedger.Combine). 2.22.7 (12-18, S7-9, &lt;HomeFixes stationspares&gt;): a refillable tank at
+        /// <see cref="PartialKeep"/> % or more from a station machine where nothing refills goes into the station's storage as a
+        /// spare (Storage.ContainerIn), not to the empties (12-18: 「換下的 氧氣罐（4x–5x%）沒放上架子 → 交給回收」).
+        /// </summary>
+        internal static Item KeepFor(Item old, Item machineItem, Character bot, out Item partner)
+        {
+            partner = null;
+            var machine = machines.FirstOrDefault(m => m.Item == machineItem);
+            if (machine == null || old == null || old.Removed || bot == null || !machine.Oxygen) { return null; }
+            bool refillable = Storage.IsRefillable(old, out bool battery);
+            if (battery) { return null; }
+            if (!refillable)
+            {
+                if (!Fixes.CellsUse.On || old.Condition <= 0f || old.IsFullCondition) { return null; }
+                RefreshSpares(Timing.TotalTime);
+                partner = spares.Where(s => s.Place == machine.Place && s.Item != old && !s.Item.Removed && s.Item.Prefab == old.Prefab && s.Item.Condition > 0f &&
+                        !s.Item.IsFullCondition && s.Item.Container is Item c && Storage.HoldsSpares(c) && c.HasAccess(bot) && c.IsInteractable(bot) &&
+                        !Storage.Unreachable(bot, c) && Reachable(machine, s.Item) && s.Item.GetRootInventoryOwner() is not Character)
+                    .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, bot.WorldPosition)).Select(s => s.Item).FirstOrDefault();
+                return partner?.Container;
+            }
+            if (!PartialsFirst(machine) || old.ConditionPercentage < PartialKeep) { return null; }
+            return Storage.ContainerIn(bot, old, HomePlace.Station);
         }
 
         /// <summary>The name most of these items have (the fallback with none).</summary>

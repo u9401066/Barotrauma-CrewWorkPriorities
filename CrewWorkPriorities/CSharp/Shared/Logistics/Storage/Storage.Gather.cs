@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             if (list.Count == 0) { return null; }
             var target = Best(list);
             if (target.Box == from) { return null; }
+            // 2.22.7 (12-18, S7-3, <StockFixes shelfswap>): a shelf's last free slot stays free for the next spent one.
+            if (LastShelfSlot(item, target.Box.Item)) { return null; }
             var here = list.FirstOrDefault(c => c.Box == from);
             int hereTier = here.Box == null ? 7 : here.Tier;
             int hereSame = here.Box == null ? StackOf(item) : here.Same;

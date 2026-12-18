@@ -1,5 +1,6 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -161,7 +162,7 @@ namespace CrewWorkPriorities
             bool critical = Critical(machine.Oxygen, PeopleOn(machine.Sub), failing, level, threshold, left, Settings.Lead);
             bool alive = machine.Item.Condition > 0f;
             bool due = alive && DueNow(machine, level, left, failing);
-            bool topUp = alive && !due && machine.Place == HomePlace.Station && leaving && TopUpDue(level, Leave(machine));
+            bool topUp = alive && !due && machine.Place == HomePlace.Station && leaving && TopUpDue(level, Leave(machine)) && !SingleUseIn(machine, worst);
             return new State(level, worst, left, critical, due, Wanted(machine.Place, Settings.Station, Settings.Sub, critical), topUp);
         }
 
@@ -173,8 +174,26 @@ namespace CrewWorkPriorities
             machine.Oxygen || Settings.FuelLead <= 0f ? Due(level, Threshold(machine), machine.Oxygen, failing, left, Settings.Lead)
                 : FuelDue(level, Threshold(machine), left, Settings.FuelLead);
 
-        /// <summary>The machine's leave level (&lt;Refuel leaveoxygen leavefuel&gt;).</summary>
-        private static float Leave(Machine machine) => machine.Oxygen ? Settings.LeaveOxygen : Settings.LeaveFuel;
+        /// <summary>
+        /// The machine's leave level (&lt;Refuel leaveoxygen leavefuel&gt;). 2.22.7 (12-18, S7-9, &lt;HomeFixes stationspares&gt;):
+        /// a station oxygen machine where nothing refills a tank, with its burn measured, only to what lasts until the first swap
+        /// after the arrival (the burn × &lt;Refuel lead&gt; + <see cref="SpareMargin"/>; never above the setting): each top-up
+        /// there took out a tank at 50-60 % that nothing could refill.
+        /// </summary>
+        private static float Leave(Machine machine)
+        {
+            float leave = machine.Oxygen ? Settings.LeaveOxygen : Settings.LeaveFuel;
+            if (leave <= 0f || !PartialsFirst(machine) || machine.Rate <= MinRate) { return leave; }
+            return Math.Min(leave, machine.Rate * Settings.Lead + SpareMargin);
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18, canisters-3, &lt;StockFixes cellsuse&gt;): the unit that would come out of an oxygen machine is a
+        /// single-use one (no refillableoxygensource): no departure top-up, it is used until due (12-18: Oxygen Cells taken out at
+        /// 52-60 %, never used again).
+        /// </summary>
+        private static bool SingleUseIn(Machine machine, Item worst) =>
+            Fixes.CellsUse.On && machine.Oxygen && worst != null && Fits(machine, worst.Prefab) && !Storage.IsRefillable(worst, out _);
 
         /// <summary>
         /// A spare of this condition is worth putting in instead of what is at <paramref name="current"/>: oxygen by the
@@ -183,6 +202,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Worth(Machine machine, float spare, float current, bool topUp)
         {
+            // 2.22.7 (12-18, S7-9, <HomeFixes stationspares>): at a station that can't refill, a partly used tank (≥ 40 %) is a
+            // spare for a due swap when it is clearly fuller than what is in.
+            if (!topUp && PartialsFirst(machine) && spare >= PartialKeep && spare >= current + SpareGain) { return true; }
             if (machine.Oxygen || Settings.FuelLead <= 0f) { return SpareWorth(spare, current, topUp ? Leave(machine) : Threshold(machine)); }
             return FuelSpareWorth(spare, current, topUp ? Leave(machine) : FuelDueLevel(Settings.Fuel, machine.Rate, Settings.FuelLead));
         }

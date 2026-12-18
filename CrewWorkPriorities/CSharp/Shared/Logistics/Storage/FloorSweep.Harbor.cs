@@ -67,6 +67,7 @@ namespace CrewWorkPriorities
             spins.Clear();
             spinOut.Clear();
             stationDue.Clear();
+            crateHome.Clear();
             spinJoined = false;
         }
 
@@ -120,7 +121,28 @@ namespace CrewWorkPriorities
         {
             if (item == null || character == null || !character.OnOurTeam() || !Watching()) { return false; }
             if (spinOut.TryGetValue(item, out double until) && Timing.TotalTime < until) { return true; }
+            if (CleanupCrateHome(item, character)) { return true; }
             return !TakeGate.May(item, character, Audit.Mechanism.Harbor);
+        }
+
+        /// <summary>Per item in a cleanup crate: whether its home answer was that crate (or none), and until when the answer holds.</summary>
+        private static readonly Dictionary<Item, (bool Refuse, double Until)> crateHome = new Dictionary<Item, (bool, double)>();
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-7, &lt;HomeFixes cleanupcrates&gt;): an item in a crate vanilla's cleanup empties (allowcleanup) whose
+        /// home answer is that crate or none is refused at the first attempt, not after two spins (the answer is asked once a
+        /// minute per item: the filter runs for every cleanup candidate).
+        /// </summary>
+        private static bool CleanupCrateHome(Item item, Character character)
+        {
+            if (!Fixes.CleanupCrates.On || item.Container is not Item crate || !crate.HasTag(Tags.AllowCleanup)) { return false; }
+            double now = Timing.TotalTime;
+            if (crateHome.TryGetValue(item, out var known) && now < known.Until) { return known.Refuse; }
+            var home = Storage.HomeFor(item, character);
+            bool refuse = home == null || home.Item == crate;
+            if (crateHome.Count > 1024) { crateHome.Clear(); }
+            crateHome[item] = (refuse, now + 60.0);
+            return refuse;
         }
 
         /// <summary>From the scan: a new stay forgets the spins; the station's loose items while docked (stationtidy on).</summary>

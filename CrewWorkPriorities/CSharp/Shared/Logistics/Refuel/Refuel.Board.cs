@@ -177,7 +177,8 @@ namespace CrewWorkPriorities
             if (bot == null || !BoardOn || machine.Item.Removed || jobs.ContainsKey(machine.Item) || !machine.Offering) { return null; }
             var spare = PickSpare(machine, bot, d.Level, d.Need, now, d.TopUp);
             if (spare == null) { return null; }
-            string whose = HomeScope.PlaceOf(spare.Submarine) == machine.Place ? $"{PlaceWord(machine.Place)}的" : $"{PlaceWord(HomeScope.PlaceOf(spare.Submarine))}的，維生借用";
+            string whose = HomeScope.PlaceOf(spare.Submarine) == machine.Place ? $"{PlaceWord(machine.Place)}的"
+                : FuelDrawn(machine, spare) ? $"{PlaceWord(HomeScope.PlaceOf(spare.Submarine))}多的，轉給{PlaceWord(machine.Place)}" : $"{PlaceWord(HomeScope.PlaceOf(spare.Submarine))}的，維生借用";
             Start(machine, bot, spare, d.Critical, d.TopUp, now,
                 $"{d.What} → {bot.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，{whose}）｜工作板{(d.Critical ? "｜維生，優先" : d.TopUp ? $"｜離家前補滿（低於 {Leave(machine):0}%）" : "")}",
                 lease);

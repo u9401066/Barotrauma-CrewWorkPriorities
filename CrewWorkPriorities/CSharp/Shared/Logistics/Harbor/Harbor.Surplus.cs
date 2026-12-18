@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
         {
             subGaps.Clear();
             surplusLeft.Clear();
+            cappedSaid.Clear();
             pendingSurplus = 0;
         }
 
@@ -54,6 +55,8 @@ namespace CrewWorkPriorities
             {
                 int surplus = gap.Have - KeepOf(gap) - margin;
                 if (surplus <= 0 || gap.Target.Kind == StockKind.Medicine || StockOpen(gap.Target)) { continue; }
+                // 2.22.7 (12-18, S7-8, <HomeFixes stationcap>): the station holds enough of it already.
+                if (StationCapped(gap)) { continue; }
                 string key = TargetKey(gap.Target);
                 if (!surplusLeft.TryGetValue(key, out int left)) { surplusLeft[key] = left = surplus; }
                 int n = Math.Min(surplus, left) - InFlightFor(key);
@@ -112,6 +115,9 @@ namespace CrewWorkPriorities
         /// <summary>Offers the stacks of these items as Surplus jobs (value OfChore 1); the rest counts as the backlog's.</summary>
         private static void OfferSurplus(List<Item> items, string key, string label)
         {
+            // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): no station cabinet but a cleanup crate takes it: nothing offered
+            // (each offer would be granted, find no destination and be set aside, again and again).
+            if (items.Count > 0 && !StationRoomFor(items[0])) { return; }
             int offered = 0;
             foreach (var load in Loads(items))
             {
@@ -180,6 +186,58 @@ namespace CrewWorkPriorities
 
         /// <summary>The harbor's name as a reader of targets (self-check 物流 (d)).</summary>
         private const string LedgerReader = "港口";
+
+        /// <summary>The stay's targets already said to be capped at the station (one line each per stay).</summary>
+        private static readonly HashSet<string> cappedSaid = new HashSet<string>();
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-8, canisters-6; &lt;HomeFixes stationcap&gt;): the station already holds, usable (half full or more)
+        /// in its storage, the sub's own keep of this target plus the station's own target of the kind (its oxygen or fuel rows):
+        /// more would only pile up (12-18: the station's Reinforced Oxygen Tanks grew to 94 while every stay sent more). Said
+        /// once per target and stay. Off: never capped.
+        /// </summary>
+        private static bool StationCapped(StockGap gap)
+        {
+            if (!Fixes.StationCap.On || HomeScope.Station == null) { return false; }
+            int cap = KeepOf(gap) + StationWant(gap.Target.Kind);
+            int has = 0;
+            foreach (var c in ItemScan.Of(ScanBucket.FixedContainer))
+            {
+                if (c.Removed || c.OwnInventory == null || c.Submarine != HomeScope.Station || !Storage.HoldsSpares(c) || c.HasTag("refuelableitem".ToIdentifier())) { continue; }
+                foreach (var i in c.OwnInventory.AllItems)
+                {
+                    if (i.ConditionPercentage >= 50f && SurplusMatch(gap.Target, i)) { has++; }
+                }
+            }
+            if (has < cap) { return false; }
+            string key = TargetKey(gap.Target);
+            if (cappedSaid.Add(key))
+            {
+                Log($"多的 {(gap.Target.Label.Length > 0 ? gap.Target.Label : gap.Target.Kind.ToString())} 不再搬去哨站：哨站已經有 {has} 個（上限 {cap}：船上留的 + 哨站自己的目標）", Microsoft.Xna.Framework.Color.LightGray);
+            }
+            return true;
+        }
+
+        /// <summary>The station's own target of the kind (oxygen tanks, or reactor fuel for rods); 0 for any other kind.</summary>
+        private static int StationWant(StockKind kind)
+        {
+            var mapped = kind == StockKind.O2Tanks ? StockKind.O2Tanks : kind == StockKind.FuelRods ? StockKind.ReactorFuel : (StockKind?)null;
+            if (mapped == null) { return 0; }
+            var gaps = new List<StockGap>();
+            StockTargets.Gaps(HomeSide.Station, gaps);
+            return gaps.Where(g => g.Target.Kind == mapped && g.Target.Variant.Length == 0).Select(g => g.Want).DefaultIfEmpty(0).Max();
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-7, &lt;HomeFixes cleanupcrates&gt;): some station cabinet that is not a cleanup crate would take
+        /// <paramref name="sample"/> (asked as a managed bot at home would; no bot at home: assumed yes). Off: always yes.
+        /// </summary>
+        private static bool StationRoomFor(Item sample)
+        {
+            if (!Fixes.CleanupCrates.On || sample == null) { return true; }
+            var bot = Character.CharacterList.FirstOrDefault(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && HomeScope.IsAtHome(c));
+            return bot == null || Upkeep.ProbeCabinet(bot, sample) != null;
+        }
 
         /// <summary>A surplus carry put items in: this stay's budget for its target goes down.</summary>
         private static void SurplusMoved(string key, int stored)

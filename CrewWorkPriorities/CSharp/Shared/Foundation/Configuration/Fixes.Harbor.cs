@@ -24,5 +24,37 @@ namespace CrewWorkPriorities
         /// or holds (TakeGate), and the sub watch or the reactor warden (a tether) is never given a station carry. Off: 2.22.6.
         /// </summary>
         public static readonly Switch HarborHandover = Add("HomeFixes", "handover", true, "哨站搬運換手不砍新的人");
+
+        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: the harbor's canisters). Plain Fixes switches (off in a
+        // cwp_board legacy round by themselves); false is the 2.22.7 path before these rounds.
+        /// <summary>
+        /// cleanupcrates (S7-7): a crate vanilla's cleanup empties (tag allowcleanup) is never a station carry's destination nor
+        /// storage's crate overflow, and vanilla's cleanup of an item in such a crate whose home answer is that crate (or none)
+        /// is refused at once. Off: 2.22.7 before these rounds.
+        /// </summary>
+        public static readonly Switch CleanupCrates = Add("HomeFixes", "cleanupcrates", true, "不往原版會清空的貨箱搬");
+        /// <summary>
+        /// stationcap (S7-8, canisters-6): surplus of a kind stops once the station holds the sub's own keep of it plus the
+        /// station's own target. Off: surplus moves whatever the sub holds above its keep.
+        /// </summary>
+        public static readonly Switch StationCap = Add("HomeFixes", "stationcap", true, "哨站多的有上限");
+        /// <summary>
+        /// stationspares (S7-9): at a station with no working tank shelf, a tank taken out at 40 % or more is put away in the
+        /// station as a spare (not handed to the empties), partly used spares are used first by a due swap there, and the
+        /// departure top-up lowers its line to what lasts until the next swap after arrival. Off: 2.22.7 before these rounds.
+        /// </summary>
+        public static readonly Switch StationSpares = Add("HomeFixes", "stationspares", true, "哨站換下的半罐留著用");
+        /// <summary>
+        /// stationfuel (S7-10): a station fuel machine (an ethanol generator) empty with no station spare draws from what the
+        /// sub holds above its keep (DrawNeed.Restock), and the bottle becomes the station's. Off: it waits for the spares carry.
+        /// </summary>
+        public static readonly Switch StationFuel = Add("HomeFixes", "stationfuel", true, "哨站發電機空了從船上拿");
+        /// <summary>
+        /// stationadvice (canisters-1, -5, -6): the docked summary's 「要你決定」 says how the station could refill its own tanks
+        /// (link a tank shelf to an oxygen generator or intake), the station's empty welding fuel and liquid oxygen tanks
+        /// (recycled only if carried aboard), its used-up single-use oxygen cells (decon bin) and its tanks far over target.
+        /// Off: 2.22.7's 「要你決定」.
+        /// </summary>
+        public static readonly Switch StationAdvice = Add("HomeFixes", "stationadvice", true, "哨站空罐怎麼辦的建議");
     }
 }
