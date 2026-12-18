@@ -10,6 +10,9 @@
 #   .\inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]   2.22.2: replays recorded board solves with the mod's
 #                           own Domain code (tools\replay; <BoardFixes record>), for calibrating the weights only.
 . "$PSScriptRoot\env.ps1"
+# 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
+#   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; check-all runs it.
+if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
 if ($Command -eq 'replay') {
     $replayOut = Join-Path $Work 'replay'
     $log = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o $replayOut 2>&1
@@ -20,7 +23,9 @@ if ($Command -eq 'replay') {
 $project = Join-Path $PSScriptRoot 'inspect'
 $out = Join-Path $Work 'inspect'
 $exe = Join-Path $out 'cwp-inspect.dll'
-$newest = (Get-ChildItem $project -File | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime
+# 2.22.4 (C0): the tool's sources in subfolders too (Analyzers\), never its obj\ or bin\.
+$newest = (Get-ChildItem $project -File -Recurse -Include *.cs, *.csproj, *.props | Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' } |
+    Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime
 if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $newest) {
     $log = & dotnet build $project -c Release -v q -nologo -o $out "-p:RoslynDir=$(Split-Path $Csc)" "-p:GameDir=$Game" 2>&1
     if ($LASTEXITCODE -ne 0) { $log; 'INSPECT build failed'; exit 1 }

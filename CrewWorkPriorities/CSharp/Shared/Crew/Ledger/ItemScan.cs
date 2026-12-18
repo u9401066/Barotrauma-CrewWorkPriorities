@@ -105,6 +105,14 @@ namespace CrewWorkPriorities
             if (list.Count == 0 || list[list.Count - 1] != item) { list.Add(item); }
         }
 
+        /// <summary>
+        /// 2.22.4 C0 contract (SPEC-2.22.4 §3.6 phase 0, 物品快照): the sliced scan's buffer swap. C0: nothing, the reads still
+        /// scan on demand; K1 makes the scan a spread job filling a back buffer and swaps it here.
+        /// </summary>
+        internal static void Swap()
+        {
+        }
+
         /// <summary>Round start: the next read scans afresh.</summary>
         internal static void Reset()
         {

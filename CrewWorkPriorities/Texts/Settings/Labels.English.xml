@@ -9,6 +9,8 @@
   <cwp.setting.boardfixes.lives.desc>A task is worth the expected lives it saves, minus risk, absence, stock and time. Off: the older points bid.</cwp.setting.boardfixes.lives.desc>
   <cwp.setting.boardfixes.layers>Life, then ship, then the rest</cwp.setting.boardfixes.layers>
   <cwp.setting.boardfixes.layers.desc>The board fills life-saving work first, then the ship's, then everything else. Off: one pass, tethered work first.</cwp.setting.boardfixes.layers.desc>
+  <cwp.setting.boardfixes.poststakes>Gun and helm stakes in combat</cwp.setting.boardfixes.poststakes>
+  <cwp.setting.boardfixes.poststakes.desc>In combat the gun and helm jobs carry a ship stake (crew aboard × a share). Off: the 2.22.3 stakes.</cwp.setting.boardfixes.poststakes.desc>
   <cwp.setting.boardfixes.risk>Rescuer's own risk and caps</cwp.setting.boardfixes.risk>
   <cwp.setting.boardfixes.risk.desc>The rescuer's own risk on the way and at the site counts, has a cap, and aborts the trip when it rises.</cwp.setting.boardfixes.risk.desc>
   <cwp.setting.boardfixes.paths>Real vanilla paths</cwp.setting.boardfixes.paths>
@@ -148,12 +150,16 @@
   <cwp.setting.homefixes.busyabove>Busy above priority</cwp.setting.homefixes.busyabove>
   <cwp.setting.homefixes.jobpriority>Home job priority</cwp.setting.homefixes.jobpriority>
   <cwp.setting.homefixes.restafter>Rest after (s)</cwp.setting.homefixes.restafter>
+  <cwp.setting.incidentfixes.breach>Breach incidents</cwp.setting.incidentfixes.breach>
+  <cwp.setting.incidentfixes.breach.desc>A room with a known hole in the hull becomes an incident with stages (detected, unstaffed or assigned, working, contained, recovered). Off: none.</cwp.setting.incidentfixes.breach.desc>
   <cwp.setting.incidentfixes.enemyvessel>Enemy vessel incidents</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>An enemy sub within range becomes an incident with stages. Off: none of the vessel features act.</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.boarding>Boarding support</cwp.setting.incidentfixes.boarding>
   <cwp.setting.incidentfixes.boarding.desc>A player aboard the enemy vessel gets an armed boarding party.</cwp.setting.incidentfixes.boarding.desc>
   <cwp.setting.incidentfixes.extract>Drag the downed off the enemy sub</cwp.setting.incidentfixes.extract>
   <cwp.setting.incidentfixes.extract.desc>A crewmate or player down on the enemy vessel is dragged out or treated under cover.</cwp.setting.incidentfixes.extract.desc>
+  <cwp.setting.incidentfixes.fire>Fire incidents</cwp.setting.incidentfixes.fire>
+  <cwp.setting.incidentfixes.fire.desc>A room with a known fire becomes an incident with the same stages. Off: none.</cwp.setting.incidentfixes.fire.desc>
   <cwp.setting.incidentfixes.turretfirst>Enemy turrets first</cwp.setting.incidentfixes.turretfirst>
   <cwp.setting.incidentfixes.turretfirst.desc>While the vessel fires, our gunners aim at its firing turret first.</cwp.setting.incidentfixes.turretfirst.desc>
   <cwp.setting.incidentfixes.checklist>Post-battle checklist</cwp.setting.incidentfixes.checklist>
@@ -189,6 +195,16 @@
   <cwp.setting.knowingfixes.stale>Unseen rooms keep their water level</cwp.setting.knowingfixes.stale>
   <cwp.setting.knowingfixes.stale.desc>A room nobody has seen for a while keeps its last water and air for a time, then becomes unknown.</cwp.setting.knowingfixes.stale.desc>
   <cwp.setting.knowingfixes.stalehold>Keep last seen (s)</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.machinefixes.botmachine>Crew state machine</cwp.setting.machinefixes.botmachine>
+  <cwp.setting.machinefixes.botmachine.desc>Whether a bot is down, on an order, unfit or escaping comes from its state machine (only ever stricter). Off: the older checks.</cwp.setting.machinefixes.botmachine.desc>
+  <cwp.setting.machinefixes.leasemachine>Job state checks</cwp.setting.machinefixes.leasemachine>
+  <cwp.setting.machinefixes.leasemachine.desc>Every change of a job's state is checked against its allowed steps. Off: written without checks.</cwp.setting.machinefixes.leasemachine.desc>
+  <cwp.setting.machinefixes.mirrors>Escort and warden mirrors</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>The escort's and the reactor warden's phases are tracked as state machines (read only). Off: not tracked.</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
+  <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
+  <cwp.setting.machinefixes.shipmode>Ship mode</cwp.setting.machinefixes.shipmode>
+  <cwp.setting.machinefixes.shipmode.desc>Radio crisis, after-battle work and the sub's need for hands follow one ship mode (cruising, alert, combat, flooding, abandon). Off: the older flags.</cwp.setting.machinefixes.shipmode.desc>
   <cwp.setting.mindfixes.statescale>Thresholds scale with crew strength</cwp.setting.mindfixes.statescale>
   <cwp.setting.mindfixes.statescale.desc>The shaken and exhausted thresholds scale with the crew's strength. A small crew almost never refuses.</cwp.setting.mindfixes.statescale.desc>
   <cwp.setting.mindfixes.coverclass>Cover follows the protected work</cwp.setting.mindfixes.coverclass>
@@ -215,10 +231,17 @@
   <cwp.setting.homefixes.playerhold>Leave players' things (s)</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>Recipe dwell (s)</cwp.setting.homefixes.fabdwell>
   <cwp.setting.homefixes.requestmax>Most items per request</cwp.setting.homefixes.requestmax>
+  <cwp.setting.runtimefixes.framecap>CWP time per frame (ms)</cwp.setting.runtimefixes.framecap>
   <cwp.setting.runtimefixes.logtiers>Console log levels</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>The console shows problems and key lines; details per area with cwp_log. Off: every line.</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>Log file</cwp.setting.runtimefixes.logfile>
   <cwp.setting.runtimefixes.logfile.desc>Every CWP line goes to the log folder in ModConfigs (last 10 files).</cwp.setting.runtimefixes.logfile.desc>
+  <cwp.setting.runtimefixes.patchclock>Time every patch (diagnostic)</cwp.setting.runtimefixes.patchclock>
+  <cwp.setting.runtimefixes.patchclock.desc>Every CWP patch is timed without sampling for the round. For debugging; costs a little time.</cwp.setting.runtimefixes.patchclock.desc>
+  <cwp.setting.runtimefixes.phasebudget>Phase budget (ms)</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.slicedms>Spread job time per frame (ms)</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicer>Spread work over frames</cwp.setting.runtimefixes.slicer>
+  <cwp.setting.runtimefixes.slicer.desc>The once-a-second work runs in eight small phases over the second, and big scans use the time left in each frame. Off: the 2.22.3 once-a-second chain.</cwp.setting.runtimefixes.slicer.desc>
   <cwp.setting.runtimefixes.speechcaps>Speech caps</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>One event, one line, one speaker, with per-bot and ship-wide caps. Life, sinking and replies are exempt.</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>User settings file</cwp.setting.runtimefixes.usersettings>
@@ -499,8 +522,6 @@
   <cwp.setting.speech.language>Line language</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>Flood clock (s)</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>Breaches per welder</cwp.setting.crisis.breachesperhand>
-  <cwp.setting.dispatch.enabled>Enabled</cwp.setting.dispatch.enabled>
-  <cwp.setting.dispatch.enabled.desc>Damage control is ordered by how soon each thing is lost. Off: the older fixed order.</cwp.setting.dispatch.enabled.desc>
   <cwp.setting.dispatch.reactorhands>Reactor hands</cwp.setting.dispatch.reactorhands>
   <cwp.setting.dispatch.pumphands>Pump hands</cwp.setting.dispatch.pumphands>
   <cwp.setting.dispatch.margin>Change job margin (s)</cwp.setting.dispatch.margin>
@@ -1125,6 +1146,7 @@
   <cwp.section.lending>Lending</cwp.section.lending>
   <cwp.section.lights>Lights</cwp.section.lights>
   <cwp.section.logging>Console log</cwp.section.logging>
+  <cwp.section.machinefixes>State machine fixes</cwp.section.machinefixes>
   <cwp.section.medical>Medical</cwp.section.medical>
   <cwp.section.medreport>Medical reports</cwp.section.medreport>
   <cwp.section.meltdown>Meltdown</cwp.section.meltdown>

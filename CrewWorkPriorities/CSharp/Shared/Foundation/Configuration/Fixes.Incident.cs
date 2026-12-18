@@ -18,6 +18,10 @@ namespace CrewWorkPriorities
         public static readonly Switch IncidentChecklist = Add("IncidentFixes", "checklist", true, "戰後清單");
         /// <summary>salvage (K4, §23.2, default off: the user's switch): weapons, ammunition, medicine, suits and valuables brought back from the cleared enemy vessel.</summary>
         public static readonly Switch IncidentSalvage = Add("IncidentFixes", "salvage", false, "拾回敵船物資");
+        /// <summary>breach (2.22.4 K3, §3.4): a hull with a known open outer gap is an incident (察覺 → 沒人管/已派 → 處理中 → 控制住 → 恢復 → 結束); off: none.</summary>
+        public static readonly Switch IncidentBreach = Add("IncidentFixes", "breach", true, "破洞事故");
+        /// <summary>fire (2.22.4 K3, §3.4): a hull with a known fire is an incident (the same states as a breach); off: none.</summary>
+        public static readonly Switch IncidentFire = Add("IncidentFixes", "fire", true, "火災事故");
         /// <summary>range (K3): metres from our sub within which an enemy vessel is an incident.</summary>
         public static readonly Number IncidentRange = AddNumber("IncidentFixes", "range", 200f, 50f, 1000f);
         /// <summary>silentafter (K3): seconds after its last launch a turret no longer counts as able to fire (when nobody operates it).</summary>

@@ -9,6 +9,8 @@
   <cwp.setting.boardfixes.lives.desc>一件工作的价值是能救回的预期人命，扣掉风险、缺席、库存和时间。关：用旧的点数出价。</cwp.setting.boardfixes.lives.desc>
   <cwp.setting.boardfixes.layers>人命→船→其他分层</cwp.setting.boardfixes.layers>
   <cwp.setting.boardfixes.layers.desc>工作板先排救命的工作，再排船的，最后其他。关：一次排完，绑定岗位的先。</cwp.setting.boardfixes.layers.desc>
+  <cwp.setting.boardfixes.poststakes>战斗时炮位与舵位有分量</cwp.setting.boardfixes.poststakes>
+  <cwp.setting.boardfixes.poststakes.desc>战斗中炮位和舵位的工作算船的分量（船上人数 × 比例）。关：照 2.22.3。</cwp.setting.boardfixes.poststakes.desc>
   <cwp.setting.boardfixes.risk>自身风险与上限</cwp.setting.boardfixes.risk>
   <cwp.setting.boardfixes.risk.desc>救人的人自己路上和现场的风险也算进去，有上限，风险升高就中止。</cwp.setting.boardfixes.risk.desc>
   <cwp.setting.boardfixes.paths>原版真实路径</cwp.setting.boardfixes.paths>
@@ -148,12 +150,16 @@
   <cwp.setting.homefixes.busyabove>优先级高于多少算在忙</cwp.setting.homefixes.busyabove>
   <cwp.setting.homefixes.jobpriority>家里工作的优先级</cwp.setting.homefixes.jobpriority>
   <cwp.setting.homefixes.restafter>待办清空多久后休息（秒）</cwp.setting.homefixes.restafter>
+  <cwp.setting.incidentfixes.breach>破洞事故</cwp.setting.incidentfixes.breach>
+  <cwp.setting.incidentfixes.breach.desc>知道破了洞的房间成为事故，照阶段处理（察觉、没人管或已派、处理中、控制住、恢复）。关：没有。</cwp.setting.incidentfixes.breach.desc>
   <cwp.setting.incidentfixes.enemyvessel>敌船事故</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>范围内的敌船成为事故，照阶段处理。关：下面的敌船功能都不动。</cwp.setting.incidentfixes.enemyvessel.desc>
   <cwp.setting.incidentfixes.boarding>登舰支援</cwp.setting.incidentfixes.boarding>
   <cwp.setting.incidentfixes.boarding.desc>玩家登上敌船时，派武装登舰队支援。</cwp.setting.incidentfixes.boarding.desc>
   <cwp.setting.incidentfixes.extract>倒在敌船拖出来</cwp.setting.incidentfixes.extract>
   <cwp.setting.incidentfixes.extract.desc>倒在敌船上的队友或玩家被拖回来，或在掩护下就地治疗。</cwp.setting.incidentfixes.extract.desc>
+  <cwp.setting.incidentfixes.fire>火灾事故</cwp.setting.incidentfixes.fire>
+  <cwp.setting.incidentfixes.fire.desc>知道着火的房间成为事故，阶段和破洞一样。关：没有。</cwp.setting.incidentfixes.fire.desc>
   <cwp.setting.incidentfixes.turretfirst>先打敌船炮塔</cwp.setting.incidentfixes.turretfirst>
   <cwp.setting.incidentfixes.turretfirst.desc>敌船开火时，我们的炮手先打它的炮塔。</cwp.setting.incidentfixes.turretfirst.desc>
   <cwp.setting.incidentfixes.checklist>战后清单</cwp.setting.incidentfixes.checklist>
@@ -189,6 +195,16 @@
   <cwp.setting.knowingfixes.stale>没人看的房间保留水位</cwp.setting.knowingfixes.stale>
   <cwp.setting.knowingfixes.stale.desc>一阵子没人看的房间保留最后看到的水位和空气一段时间，之后算不知道。</cwp.setting.knowingfixes.stale.desc>
   <cwp.setting.knowingfixes.stalehold>保留最后看到的多久（秒）</cwp.setting.knowingfixes.stalehold>
+  <cwp.setting.machinefixes.botmachine>船员状态机</cwp.setting.machinefixes.botmachine>
+  <cwp.setting.machinefixes.botmachine.desc>bot 倒地、照命令、不适合、逃生，都由它的状态机判断（只会更严）。关：照旧的检查。</cwp.setting.machinefixes.botmachine.desc>
+  <cwp.setting.machinefixes.leasemachine>租约状态检查</cwp.setting.machinefixes.leasemachine>
+  <cwp.setting.machinefixes.leasemachine.desc>工作状态的每次改变都照允许的步骤检查。关：直接写，不检查。</cwp.setting.machinefixes.leasemachine.desc>
+  <cwp.setting.machinefixes.mirrors>陪同与看守的状态镜像</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>陪同出舱和反应堆看守的阶段当成状态机记录（只读）。关：不记录。</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.orderask>照命令时问玩家</cwp.setting.machinefixes.orderask>
+  <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得开的人时，问下命令的玩家。绝不改命令。</cwp.setting.machinefixes.orderask.desc>
+  <cwp.setting.machinefixes.shipmode>全船状态</cwp.setting.machinefixes.shipmode>
+  <cwp.setting.machinefixes.shipmode.desc>无线电的危急、战后的工作、潜艇要不要人手，都照同一个全船状态（航行、警戒、战斗、进水、弃船）。关：照旧的旗标。</cwp.setting.machinefixes.shipmode.desc>
   <cwp.setting.mindfixes.statescale>状态门槛随强度</cwp.setting.mindfixes.statescale>
   <cwp.setting.mindfixes.statescale.desc>动摇和疲惫的门槛随船员强度调整，少人的船几乎不会拒绝。</cwp.setting.mindfixes.statescale.desc>
   <cwp.setting.mindfixes.coverclass>掩护跟着被保护的工作</cwp.setting.mindfixes.coverclass>
@@ -215,10 +231,17 @@
   <cwp.setting.homefixes.playerhold>玩家动过的东西多久不碰（秒）</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>配方要停留多久才算缺料（秒）</cwp.setting.homefixes.fabdwell>
   <cwp.setting.homefixes.requestmax>一次要东西最多几个</cwp.setting.homefixes.requestmax>
+  <cwp.setting.runtimefixes.framecap>每格画面 CWP 最多（毫秒）</cwp.setting.runtimefixes.framecap>
   <cwp.setting.runtimefixes.logtiers>控制台分级</cwp.setting.runtimefixes.logtiers>
   <cwp.setting.runtimefixes.logtiers.desc>控制台只印问题和重点，细节用 cwp_log 分区看。关：全部印出。</cwp.setting.runtimefixes.logtiers.desc>
   <cwp.setting.runtimefixes.logfile>日志文件</cwp.setting.runtimefixes.logfile>
   <cwp.setting.runtimefixes.logfile.desc>CWP 每一行都写进 ModConfigs 的 logs 文件夹（保留最近 10 个）。</cwp.setting.runtimefixes.logfile.desc>
+  <cwp.setting.runtimefixes.patchclock>补丁完整计时（诊断）</cwp.setting.runtimefixes.patchclock>
+  <cwp.setting.runtimefixes.patchclock.desc>这回合每个 CWP 补丁都不抽样、完整计时。除错用，会多花一点时间。</cwp.setting.runtimefixes.patchclock.desc>
+  <cwp.setting.runtimefixes.phasebudget>每段预算（毫秒）</cwp.setting.runtimefixes.phasebudget>
+  <cwp.setting.runtimefixes.slicedms>每个摊开的工作每格画面（毫秒）</cwp.setting.runtimefixes.slicedms>
+  <cwp.setting.runtimefixes.slicer>分格执行</cwp.setting.runtimefixes.slicer>
+  <cwp.setting.runtimefixes.slicer.desc>每秒的工作分成八小段摊在一秒内，大的扫描用每格画面剩下的时间。关：照 2.22.3 每秒一次跑完。</cwp.setting.runtimefixes.slicer.desc>
   <cwp.setting.runtimefixes.speechcaps>台词上限</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>一件事一句话一个人说，每个 bot 和全船都有上限；救命、下沉和回话不受限。</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>使用者配置文件</cwp.setting.runtimefixes.usersettings>
@@ -499,8 +522,6 @@
   <cwp.setting.speech.language>台词语言</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>几秒内淹满算危急</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>每个焊工对付几个破洞</cwp.setting.crisis.breachesperhand>
-  <cwp.setting.dispatch.enabled>启用</cwp.setting.dispatch.enabled>
-  <cwp.setting.dispatch.enabled.desc>损管照多久会失去排先后、分派人手。关：用旧的固定顺序。</cwp.setting.dispatch.enabled.desc>
   <cwp.setting.dispatch.reactorhands>反应堆最多几人</cwp.setting.dispatch.reactorhands>
   <cwp.setting.dispatch.pumphands>开水泵的人数</cwp.setting.dispatch.pumphands>
   <cwp.setting.dispatch.margin>换工作要快多少（秒）</cwp.setting.dispatch.margin>
@@ -1125,6 +1146,7 @@
   <cwp.section.lending>借东西</cwp.section.lending>
   <cwp.section.lights>灯具</cwp.section.lights>
   <cwp.section.logging>控制台记录</cwp.section.logging>
+  <cwp.section.machinefixes>状态机修正</cwp.section.machinefixes>
   <cwp.section.medical>医疗</cwp.section.medical>
   <cwp.section.medreport>医疗报告</cwp.section.medreport>
   <cwp.section.meltdown>熔毁撤离</cwp.section.meltdown>

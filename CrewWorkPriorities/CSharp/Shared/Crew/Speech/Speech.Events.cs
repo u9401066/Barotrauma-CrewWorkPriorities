@@ -136,9 +136,21 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Crisis()
         {
-            try { return WorldState.InCombat || WorldState.Boarded || (Unsettled?.Invoke() ?? false); }
+            try
+            {
+                // 2.22.4 C0 contract (SPEC-2.22.4 §3.1): the ship mode answers once it is live (K2); null keeps the 2.22.3 rule.
+                bool? ship = ShipCrisis?.Invoke();
+                if (ship.HasValue) { return ship.Value; }
+                return WorldState.InCombat || WorldState.Boarded || (Unsettled?.Invoke() ?? false);
+            }
             catch (Exception e) { ModLog.Error("Speech.Crisis", e); return false; }
         }
+
+        /// <summary>
+        /// 2.22.4 (§3.1): the ship mode's crisis (Combat, Flooding or Abandon, or a Life/Ship dead letter) once the mode is live,
+        /// else null and <see cref="Crisis"/> keeps the 2.22.3 flags (App/Wiring.cs).
+        /// </summary>
+        internal static Func<bool?> ShipCrisis;
 
         /// <summary>The upper layers' part of a crisis (App/Wiring.cs): the sub sinking, or the board not calm.</summary>
         internal static Func<bool> Unsettled;

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. C0: empty, K3 fills it (SPEC-2.22.4 §9). -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+</infotexts>

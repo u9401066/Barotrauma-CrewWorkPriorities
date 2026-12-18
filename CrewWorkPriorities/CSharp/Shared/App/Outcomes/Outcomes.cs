@@ -43,6 +43,13 @@ namespace CrewWorkPriorities
             Audit.Report("工作板經濟", EconomyReport);
             Audit.Report("事故", VesselReport);
             Audit.Report("執行器", ActuatorReport);
+            // 2.22.4 (C0): one round-report provider per package (each returns "" until its package writes it).
+            Audit.Report("效能", FrameReport);
+            Audit.Report("船況", ShipModeReport);
+            Audit.Report("名冊", BotStateReport);
+            Audit.Report("狀態機", MachineReport);
+            Audit.Report("事故", HazardReport);
+            Audit.Report("損管舊路徑", OldPathMeter.RoundLine);
             return new Module("結果監看")
             {
                 Reset = Reset,

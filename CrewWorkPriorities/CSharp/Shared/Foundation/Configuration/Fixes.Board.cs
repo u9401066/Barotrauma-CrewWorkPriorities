@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         public static readonly Switch HelmHold = Add("BoardFixes", "helmhold", true, "掌舵不亂換手");
         /// <summary>record (K2, §8, default off): one JSON line per solve to ModConfigs/CrewWorkPriorities/board/ for the replay tool.</summary>
         public static readonly Switch Record = Add("BoardFixes", "record", false, "錄製求解");
+        /// <summary>poststakes (2.22.4 K4, §3.7): in Combat mode the gun and helm offers carry a Ship stake (crew aboard × share); off: the 2.22.3 stakes.</summary>
+        public static readonly Switch BoardPostStakes = Add("BoardFixes", "poststakes", true, "戰鬥時砲位與舵位有份量");
         /// <summary>solvemax (K2): the longest time (seconds) without a solve while events is on.</summary>
         public static readonly Number SolveMax = AddNumber("BoardFixes", "solvemax", 5f, 1f, 60f);
         /// <summary>pathsperframe (K2): vanilla path searches the path cache may start per frame.</summary>

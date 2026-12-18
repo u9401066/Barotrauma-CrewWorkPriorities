@@ -8,7 +8,8 @@
 #  5. lint_cwp.py: static rules for bugs that shipped once
 #  6. every XML file parses
 #  7. digest.py --selftest: the log digest reproduces the known numbers of the committed, de-identified samples
-#  8. (2.22.2) the replay runner compiles (tools\replay: the pure Domain alone), and the game's HarmonyX is the version on
+#  8. (2.22.2) the replay runner compiles (tools\replay: the pure Domain alone; 2.22.4: and its machines mode passes, the
+#     static machine checker over MachineCatalog), and the game's HarmonyX is the version on
 #     which CWP's postfixes taking `bool __runOriginal` were verified (2.16.0: HarmonyManipulator.WritePostfixes declares
 #     the variable for postfixes; Ref R6). Another HarmonyX: verify again, then update $HarmonyVerified below.
 #  9. (2.22.3) the settings window's labels: inspect settings writes the key list, settings_labels.py checks the three
@@ -61,7 +62,14 @@ foreach ($sample in 'digest-sample', 'digest-format') {
 }
 # 2.22.2: the replay runner (compile only) and the HarmonyX version the __runOriginal postfixes rely on.
 $replayLog = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o (Join-Path $Work 'replay') 2>&1
-if ($LASTEXITCODE -ne 0) { $replayLog | Select-Object -Last 5; 'REPLAY build failed'; $failed++ } else { 'REPLAY build ok' }
+if ($LASTEXITCODE -ne 0) { $replayLog | Select-Object -Last 5; 'REPLAY build failed'; $failed++ }
+else {
+    'REPLAY build ok'
+    # 2.22.4 (C0, §3.1): the static machine checker: every spec of MachineCatalog validated; any problem fails the check.
+    $machines = @(& dotnet (Join-Path $Work 'replay\cwp-replay.dll') machines)
+    $machines
+    if ($LASTEXITCODE -ne 0 -or -not ($machines -match '^MACHINES .* problems=0$')) { 'MACHINES failed'; $failed++ }
+}
 $HarmonyVerified = '2.16.0+5939772c9fbef2554147c68f7ca81949b1ffade8'
 $harmony = (Get-Item (Join-Path $Game '0Harmony.dll')).VersionInfo.ProductVersion
 if ($harmony -ne $HarmonyVerified) { "HARMONY 0Harmony $harmony is not the verified $HarmonyVerified (postfixes take __runOriginal: verify HarmonyManipulator.WritePostfixes, then update check-all.ps1)"; $failed++ }

@@ -65,11 +65,28 @@ namespace CrewWorkPriorities
         private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf, eventsPerf;
 
         /// <summary>
-        /// The 1 Hz decision step, connected last in WorldState.Refreshed (after Dispatch.Refresh): rate-limited by its own
-        /// clock (a forced refresh from a console doesn't tick it twice), guarded against re-entry, no objective or list
-        /// changed here, no spec callback called.
+        /// The 1 Hz decision step for the lazy path (2.22.4 §4.3): <see cref="ComputeRoster"/> then <see cref="ComputeSolve"/>.
         /// </summary>
         public static void Compute()
+        {
+            ComputeRoster();
+            ComputeSolve();
+        }
+
+        /// <summary>
+        /// 2.22.4 C0 contract: the solve half of the tick (phase 6: solve-due, clearing and backlog, invariants, clean tick).
+        /// C0: nothing, the whole tick still runs in <see cref="ComputeRoster"/>; K1 moves the solve part here.
+        /// </summary>
+        public static void ComputeSolve()
+        {
+        }
+
+        /// <summary>
+        /// The 1 Hz decision step, connected last in WorldState.Refreshed (after Dispatch.Refresh): rate-limited by its own
+        /// clock (a forced refresh from a console doesn't tick it twice), guarded against re-entry, no objective or list
+        /// changed here, no spec callback called. 2.22.4 C0: the whole tick (K1 splits it into roster and solve, phase 5 and 6).
+        /// </summary>
+        public static void ComputeRoster()
         {
             if (!Config.IsAuthority) { return; }
             if (!Config.Enabled)

@@ -63,9 +63,11 @@ namespace CrewWorkPriorities
         {
             var t = new Dictionary<string, LogArea>(StringComparer.Ordinal);
             void Put(LogArea area, params string[] list) { foreach (var s in list) { t[s] = area; } }
-            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作");
-            // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis).
-            Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力");
+            // 2.22.4 (C0): 租約 (the lease mirror) and 狀態機 (the machine checks) with the board; 船況 stays in Comms (SubAlert's
+            // lines; the ship mode's own lines use it too).
+            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作", "租約", "狀態機");
+            // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis). 2.22.4 (C0): 損管舊路徑 (the old-path meter).
+            Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力", "損管舊路徑");
             Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
                 "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥");
             Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出");

@@ -21,9 +21,13 @@ namespace CrewWorkPriorities
         /// <summary>Differences printed at most (the totals count all).</summary>
         private const int PrintMax = 40;
 
-        /// <summary>replay &lt;file.jsonl&gt; [-Weights &lt;weights.xml&gt;]: 0 when it ran, 2 on a usage error.</summary>
+        /// <summary>
+        /// replay &lt;file.jsonl&gt; [-Weights &lt;weights.xml&gt;]: 0 when it ran, 2 on a usage error. 2.22.4 (C0, §4.4): replay
+        /// machines: the static machine checker (exit 1 on a problem).
+        /// </summary>
         private static int Main(string[] args)
         {
+            if (args.Length >= 1 && args[0].Equals("machines", StringComparison.OrdinalIgnoreCase)) { return Machines(); }
             if (args.Length < 1 || !File.Exists(args[0]))
             {
                 Console.WriteLine("REPLAY usage: inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]");
@@ -174,5 +178,29 @@ namespace CrewWorkPriorities
 
         /// <summary>A string property.</summary>
         private static string Str(JsonElement e, string name) => e.GetProperty(name).GetString() ?? "";
+
+        /// <summary>
+        /// 2.22.4 (C0, §4.4): validates every spec of MachineCatalog.All() and prints one problem line each, then
+        /// "MACHINES specs=N states=S edges=E ignored=I problems=P"; 0 when none, 1 otherwise (check-all fails on it).
+        /// </summary>
+        private static int Machines()
+        {
+            int specs = 0, states = 0, edges = 0, ignored = 0, problems = 0;
+            foreach (var spec in MachineCatalog.All())
+            {
+                specs++;
+                states += spec.States;
+                edges += spec.Edges;
+                ignored += spec.Ignored;
+                string problem;
+                try { problem = spec.Validate(); }
+                catch (Exception e) { problem = $"{e.GetType().Name}: {e.Message}"; }
+                if (string.IsNullOrEmpty(problem)) { continue; }
+                problems++;
+                Console.WriteLine($"MACHINE {spec.Name}: {problem}");
+            }
+            Console.WriteLine($"MACHINES specs={specs} states={states} edges={edges} ignored={ignored} problems={problems}");
+            return problems == 0 ? 0 : 1;
+        }
     }
 }

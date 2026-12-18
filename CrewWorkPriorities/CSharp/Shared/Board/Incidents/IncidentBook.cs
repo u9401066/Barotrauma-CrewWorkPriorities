@@ -2,6 +2,9 @@
 // API State/Any/Calm/Observe is frozen: K1 reads Calm for the medical crafting's peace gate, K4 reads State for the
 // checklist and salvage). Wiring (integrator) connects Sources to K3's EnemyVessel.Feed and ticks the book once a second
 // after the ship's domains. Board layer: names no feature.
+// 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.3): ObserveHazard, Deferred and SpeechKey are frozen surface, and Sources is multicast
+// (Wiring: += EnemyVessel.Feed, Breach.Feed, Fire.Feed). Owner after fan-out: K3 (ObserveHazard's body, Enabled/MachineOf per
+// kind, Tick no longer returning early on the enemy-vessel switch alone, chained events, Calm over every kind).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -28,7 +31,7 @@ namespace CrewWorkPriorities
             public long SeenTick;
         }
 
-        /// <summary>The sources, called once a tick before the timeouts (App connects them; null: no source).</summary>
+        /// <summary>The sources, called once a tick before the timeouts (App connects them with +=; null: no source).</summary>
         public static Action<double> Sources;
 
         /// <summary>The enemy vessel's tracked machine (built at its first incident, then kept: built once per process).</summary>
@@ -71,6 +74,27 @@ namespace CrewWorkPriorities
             var (_, changed, _) = machine.Step(key, ev, now, why);
             if (changed) { ShipEvents.Publish(ShipEventKind.IncidentChanged, key); }
         }
+
+        /// <summary>
+        /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick (a run begins when it is present; the hazard
+        /// rules give the events, up to 3 chained per tick). <paramref name="why"/> and <paramref name="begins"/> as in
+        /// <see cref="Observe"/>. C0: ignored (K3; &lt;IncidentFixes breach fire&gt;).
+        /// </summary>
+        public static void ObserveHazard(IncidentKind kind, int key, string who, in HazardSignals signals, double now,
+            Func<IncidentState, string> why = null, Func<string> begins = null)
+        {
+        }
+
+        /// <summary>2.22.4: the declared reason nobody is sent to this incident (null: none, or no such incident). C0: null (K3).</summary>
+        public static string Deferred(IncidentKind kind, int key) => null;
+
+        /// <summary>2.22.4: the speech event key of an incident ("breach:&lt;hull&gt;", "fire:&lt;hull&gt;", "vessel:&lt;sub&gt;"); adoption is 2.22.8.</summary>
+        public static string SpeechKey(IncidentKind kind, int key) => kind switch
+        {
+            IncidentKind.Breach => "breach:" + key,
+            IncidentKind.Fire => "fire:" + key,
+            _ => "vessel:" + key,
+        };
 
         /// <summary>Once a second (Wiring, after the ship's domains): the sources, the timeouts of runs not observed, retirements.</summary>
         public static void Tick()

@@ -40,19 +40,39 @@ namespace CrewWorkPriorities
                 DomainHost.Tick();
                 // 2.22.2: the incident book (L1) from its sources' signals, after the domains and before the board reads it.
                 IncidentBook.Tick();
+                // 2.22.4: the ship mode (L0) from this second's signals and incidents (it ticks in both slicer modes).
+                ShipMode.Tick();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
-                WorkBoard.Compute();
+                // 2.22.4: the roster half, the crew members' machines (L3) from it, then the solve half (phases 5 and 6).
+                WorkBoard.ComputeRoster();
+                BotStates.Tick(Barotrauma.Timing.TotalTime);
+                WorkBoard.ComputeSolve();
                 // 2.22.2: the actuator watches the leases it runs (done, unreachable, stalled, revoked, too dangerous).
                 Actuator.Watch(Barotrauma.Timing.TotalTime);
                 // 2.21.1: the outcome monitors (read-only), after every decision of this second.
                 Outcomes.Tick();
             };
+            // 2.22.4 (§3.6): the same chain as eight phases at k/8 s, one per frame, run by the frame driver (the think hook)
+            // while <RuntimeFixes slicer> is on; the lazy chain above stays for slicer=false and when no frame came for 2 s.
+            // Budgets in ms at phasebudget 2 (the driver scales them); only the outcome monitors may be deferred.
+            Phases.Set(Phase.Items, () => { ItemScan.Swap(); }, 1.5f, false);
+            Phases.Set(Phase.World, WorldState.Situation, 2f, false);
+            Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
+            Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); }, 2f, false);
+            Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentBook.Tick(); ShipMode.Tick(); }, 2f, false);
+            Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
+            Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
+            Phases.Set(Phase.Outcomes, Outcomes.Tick, 1f, true);
+            // 2.22.4: the ship mode's signals (App reads every layer; K2 fills the reads).
+            ShipMode.Signals = ShipSignalSource.Read;
 
             WorldState.StaysHostile = Husks.StaysHostile;
             // The sub can't spare hands for the station's ordinary work: damage control's crisis, intruders aboard, a fire
             // aboard (the sub-only flags), or the departure recall.
-            HomeScope.SubNeedsHands = () => HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
+            // 2.22.4 (§3.1): the ship mode's answer once it is live (<MachineFixes shipmode>), else the 2.22.3 flags.
+            HomeScope.SubNeedsHands = () => ShipMode.Live ? ShipMode.NeedsHands
+                : HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
             // CWP's own jobs that count among the station's workers (the cap): the carry-back trip, a swap at a station machine.
             // 2.22.1: and a home job on the station's side (HomeJobs).
             HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c);
@@ -67,6 +87,9 @@ namespace CrewWorkPriorities
             // 2.22.2: the failure memory keeps a bot off a task it just failed (K4); the enemy vessel's signals (K3).
             Leases.Blocked = FailMemory.Blocked;
             IncidentBook.Sources = EnemyVessel.Feed;
+            // 2.22.4 (§3.4): the breach and fire incidents' sources (K3), after the enemy vessel's.
+            IncidentBook.Sources += Breach.Feed;
+            IncidentBook.Sources += Fire.Feed;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);
@@ -81,6 +104,8 @@ namespace CrewWorkPriorities
             Speech.Unsettled = () => SealGuard.SinkingNow || !IncidentBook.Calm()
                 || IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered);
             Speech.Sinking = () => SealGuard.SinkingNow;
+            // 2.22.4 (§3.1): the radio's crisis from the ship mode once it is live (<MachineFixes shipmode>); null keeps the 2.22.3 rule.
+            Speech.ShipCrisis = () => ShipMode.Live ? ShipMode.Crisis : (bool?)null;
             // 2.22.2 review (spec-9, §20.3): one out-of-place rule for every instruction to a player.
             Speech.OutOfPlace = (p, now, away) => away ? Surgery.UnderFire(p, now) : Surgery.Untimely(p, now);
             // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's

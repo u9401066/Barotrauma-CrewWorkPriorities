@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
     }
 
     /// <summary>The incident's event from its signals (ADDENDUM §19.3): the rules the book applies every second, pure.</summary>
-    internal static class IncidentRules
+    internal static partial class IncidentRules
     {
         /// <summary>Seconds of no able hostile and no able turret before it is cleared.</summary>
         public const float ClearFor = 30f;

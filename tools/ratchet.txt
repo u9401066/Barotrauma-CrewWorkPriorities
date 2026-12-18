@@ -11,3 +11,6 @@ R23 10    # Leases.Request( outside Board/ (K4 lowers by the Dispatch sites; tar
 R25 0     # SetActive(true / item .Combine( outside ItemLedger.cs (2.22.2 merge: K3, K4 and the Risk/ItemLedger exemption; 6 -> 0)
 R26 1     # mod identifiers as string literals outside Integrations/ (2.22.2 merge: K1 4 -> 1; target 0 by 2.22.9)
 R28 0     # client-only vanilla types outside #if CLIENT (2.22.3 C0; stays 0: GUI code lives in whole-file #if CLIENT)
+R29 177   # the old ship flags (WorldState.InCombat/Boarded, DamageControl.Active, FireFighting.Active) outside WorldState and App/ShipSignalSource.cs (2.22.4 C0; K2 lowers it, the integrator records the count after K2)
+R30 4     # lease state writes outside Board/Leases/Leases.Mirror.cs (2.22.4 C0; K2 moves the four: target 0 at the K2 merge)
+R31 19    # the 2.17.1 base-first path's symbols (Dispatch.Settings.Enabled, Settings.Enabled in DamageControl/Dispatch, Legacy( in Dispatch.Rank.cs) (2.22.4 C0; K4 deletes them: target 0 at the K4 merge)

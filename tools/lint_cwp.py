@@ -81,6 +81,16 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                GameClient, PlayerInput, SpriteBatch, ScalableFont; Anchor./Pivot. only as the enum's member access, since
                CWP has its own Anchor members): the DedicatedServer build and a client without the window must never see
                them. Lexical: #if CLIENT / #else / #elif / #endif nesting per file; baseline 0.
+2.22.4 (SPEC-2.22.4 §3.1, §3.3, §3.6, §12.1, C0):
+  R29 ratchet  the old ship flags read outside their owners: WorldState.InCombat, WorldState.Boarded, DamageControl.Active,
+               FireFighting.Active outside Crew/Situation/WorldState*.cs and App/ShipSignalSource.cs (the ship mode reads
+               them there; new readers ask ShipMode). The count may only fall.
+  R30 ratchet  a lease's state written outside Board/Leases/Leases.Mirror.cs ("State = LeaseState.X"; Leases.SetState
+               checks it against the lease mirror). K2 moves the four writes: target 0.
+  R31 ratchet  the 2.17.1 base-first path (P0, D1): Dispatch.Settings.Enabled anywhere, Settings.Enabled in
+               DamageControl/Dispatch/, Legacy( in Dispatch.Rank.cs. K4 deletes it: target 0.
+  R32 error    Random or Rand. in Foundation/Modules/ (the frame driver, the phases, the spread jobs and Cadence's offsets
+               are deterministic: rates stay exact).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
 the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
@@ -358,8 +368,14 @@ STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 R28_CLIENT = re.compile(r'\bGUI\b|\bGUI[A-Z]\w*|\bRectTransform\b|(?<![\w.])(?:Anchor|Pivot)\.[A-Z]|\bGameMain\.Client\b|\bGameClient\b|\bPlayerInput\b|\bSpriteBatch\b|\bScalableFont\b')
 R28_IF = re.compile(r'^\s*#\s*(if|elif|else|endif)\b\s*(.*)$')
 r28_where = []
+R29_FLAGS = re.compile(r'\bWorldState\.InCombat\b|\bWorldState\.Boarded\b|\bDamageControl\.Active\b|\bFireFighting\.Active\b')
+R30_LEASE = re.compile(r'\bState\s*=(?!=)\s*LeaseState\.')
+R31_ANY = re.compile(r'\bDispatch\.Settings\.Enabled\b')
+R31_DISPATCH = re.compile(r'(?<![\w.])Settings\.Enabled\b')
+R31_RANK = re.compile(r'\bLegacy\(')
+R32_RANDOM = re.compile(r'\bRandom\b|\bRand\.')
 
-counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28')}
+counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31')}
 idents = mod_identifiers()
 hot = {}
 try:
@@ -400,6 +416,17 @@ for path, name in files:
             counts['R17'] += 1
         if R20_TIMER.search(bare):
             counts['R20'] += 1
+        if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
+            counts['R29'] += len(R29_FLAGS.findall(bare))
+        if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':
+            counts['R30'] += 1
+        counts['R31'] += len(R31_ANY.findall(bare))
+        if r.startswith('DamageControl/Dispatch/'):
+            counts['R31'] += len(R31_DISPATCH.findall(bare))
+        if r == 'DamageControl/Dispatch/Dispatch.Rank.cs':
+            counts['R31'] += len(R31_RANK.findall(bare))
+        if r.startswith('Foundation/Modules/') and R32_RANDOM.search(bare):
+            findings.append(f'R32 {name}:{n}: Random in Foundation/Modules (the driver, phases, spread jobs and timer offsets are deterministic): {line.strip()}')
         if R21_IDENT.search(bare) and not r.endswith('Board/Execution/Labels.cs'):
             findings.append(f'R21 {name}:{n}: an objective identifier assigned outside Labels.cs: {line.strip()}')
         if R22_CONSOLE.search(bare) and not r.endswith('Foundation/Diagnostics/Log.cs'):

@@ -1,0 +1,87 @@
+// contract 2.22.4 C0 (SPEC-2.22.4 §4.1). Owner after fan-out: K2 (K3 reads Breach/Fire). Pure: constants only. The only
+// place with machine numbers besides CasualtyMachine and the existing named consts (inspect rule CWP101, K2). The APPROX
+// numbers follow 2.22.3's A19 (the spec's A19-A23 are A20-A24 here: 2.22.3 took A19 for the doorway wait).
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The 2.22.4 machines' dwells, settle time, ceilings and timeouts (SPEC-2.22.4 §3.2-§3.5), named once so the machine
+    /// specs and their checker read the same numbers.
+    /// </summary>
+    internal static class Hysteresis
+    {
+        /// <summary>APPROX A20: seconds a ship-mode signal must stay false before the mode steps down (its sources already hold).</summary>
+        public const float ShipSettle = 5f;
+        /// <summary>APPROX A20: Alert's I2 ceiling (seconds) for a stuck signal, then Cruising.</summary>
+        public const float AlertCeiling = 900f;
+        /// <summary>APPROX A20: Combat's ceiling, then Alert.</summary>
+        public const float CombatCeiling = 1800f;
+        /// <summary>APPROX A20: Flooding's ceiling, then Alert.</summary>
+        public const float FloodingCeiling = 1800f;
+        /// <summary>APPROX A20: Abandon's ceiling, then Flooding.</summary>
+        public const float AbandonCeiling = 300f;
+
+        /// <summary>APPROX A21: a bot stays Working at least this long before a non-preempting event moves it.</summary>
+        public const float BotWorkingDwell = 2f;
+        /// <summary>APPROX A21: dwell of PlayerOrdered.</summary>
+        public const float BotOrderedDwell = 2f;
+        /// <summary>APPROX A21: dwell of Reflex.</summary>
+        public const float BotReflexDwell = 3f;
+        /// <summary>APPROX A21: dwell of OffDuty.</summary>
+        public const float BotOffDutyDwell = 10f;
+        /// <summary>APPROX A21: dwell of Outside.</summary>
+        public const float BotOutsideDwell = 5f;
+        /// <summary>APPROX A21: dwell of AtOutpost.</summary>
+        public const float BotOutpostDwell = 5f;
+        /// <summary>Working's I2 horizon (Watched, seconds).</summary>
+        public const float BotWorkingHorizon = 3600f;
+        /// <summary>Reflex's timeout, then Free (the tick derives the state again from the signals).</summary>
+        public const float BotReflexTimeout = 60f;
+        /// <summary>OffDuty's timeout, then Free (derived again from the signals).</summary>
+        public const float BotOffDutyTimeout = 900f;
+        /// <summary>Outside's I2 horizon (Watched).</summary>
+        public const float BotOutsideHorizon = 1800f;
+
+        /// <summary>The seconds of a hazard incident's states (Breach, Fire; §3.4).</summary>
+        internal readonly struct HazardTimes
+        {
+            /// <summary>Detected's timeout, then Unstaffed.</summary>
+            public readonly float Detected;
+            /// <summary>Unstaffed's I2 horizon (Watched).</summary>
+            public readonly float Unstaffed;
+            /// <summary>Assigned's I2 horizon (Watched).</summary>
+            public readonly float Assigned;
+            /// <summary>Working's I2 horizon (Watched).</summary>
+            public readonly float Working;
+            /// <summary>Contained's timeout, then Recovered.</summary>
+            public readonly float Contained;
+            /// <summary>Recovered's timeout, then Closed.</summary>
+            public readonly float Recovered;
+            /// <summary>Closed's timeout, then Retired.</summary>
+            public readonly float Closed;
+
+            /// <summary>The seven times, in state order.</summary>
+            public HazardTimes(float detected, float unstaffed, float assigned, float working, float contained, float recovered, float closed)
+            {
+                Detected = detected;
+                Unstaffed = unstaffed;
+                Assigned = assigned;
+                Working = working;
+                Contained = contained;
+                Recovered = recovered;
+                Closed = closed;
+            }
+        }
+
+        /// <summary>APPROX A22: the breach incident's times (2.22.3's damage-control timers).</summary>
+        public static readonly HazardTimes Breach = new HazardTimes(30f, 300f, 150f, 600f, 180f, 600f, 10f);
+        /// <summary>APPROX A22: the fire incident's times.</summary>
+        public static readonly HazardTimes Fire = new HazardTimes(15f, 120f, 90f, 300f, 30f, 60f, 10f);
+
+        /// <summary>The lease mirror's Travelling horizon (Watched, seconds).</summary>
+        public const float LeaseTravelHorizon = 150f;
+        /// <summary>The lease mirror's Parked horizon (Watched).</summary>
+        public const float LeaseParkedHorizon = 660f;
+        /// <summary>The lease mirror's Relieving horizon (Watched).</summary>
+        public const float LeaseRelievingHorizon = 90f;
+    }
+}

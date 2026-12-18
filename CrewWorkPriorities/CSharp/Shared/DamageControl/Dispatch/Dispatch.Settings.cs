@@ -9,6 +9,10 @@ namespace CrewWorkPriorities
         /// <summary>&lt;Dispatch&gt;: who takes which damage-control job, and how many go for the reactor.</summary>
         internal static class Settings
         {
+            /// <summary>
+            /// Always true since 2.22.4 (D1): &lt;Dispatch enabled&gt; is retired (the 2.17.1 base-first path is deleted). C0 keeps
+            /// the field so the old branches still compile; K4 deletes them, then the field.
+            /// </summary>
             public static bool Enabled = true;
             /// <summary>At most this many touch the reactor during damage control (repairs, controls, fuel rods).</summary>
             public static int ReactorHands = 1;
@@ -25,7 +29,9 @@ namespace CrewWorkPriorities
 
             public static void Load(SectionReader r)
             {
-                Enabled = r.Bool("enabled", true);
+                // 2.22.4 C0 (D1, SPEC-2.22.4 §8): the 2.17.1 base-first path is gone; the key is ignored with one warning.
+                Enabled = true;
+                r.Retire("enabled");
                 ReactorHands = r.Int("reactorhands", 1, 1, 3);
                 PumpHands = r.Int("pumphands", 1, 0, 2);
                 Margin = r.Float("margin", 10f, 0f, 60f);

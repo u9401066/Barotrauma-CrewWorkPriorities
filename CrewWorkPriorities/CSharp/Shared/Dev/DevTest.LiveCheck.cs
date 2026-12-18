@@ -100,6 +100,10 @@ namespace CrewWorkPriorities
             Group("設定選單", SettingsSmoke, none, failed); // 2.22.3 K2: labels, tabs, presets, round trip, access, master gate, wire (DevTest.SettingsSmoke)
             Group("撤離", EvacSmoke, none, failed); // 2.22.3 K3: evacuation plans and routes, pressure door jobs, held-open doors (DevTest.EvacSmoke)
             Group("電力", PowerSmoke, none, failed); // 2.22.3 K4: one cause per starved important load, consistent with the grid (DevTest.PowerSmoke)
+            Group("效能", PerfSmoke, none, failed); // 2.22.4 K1: phases, no lazy run, the sliced scan, the frame mark (DevTest.PerfSmoke)
+            Group("狀態機", StateMachineSmoke, none, failed); // 2.22.4 K2: specs, crew machines, lease mirrors, the monotone rule (DevTest.StateMachineSmoke)
+            Group("事故", IncidentSmoke, none, failed); // 2.22.4 K3: breach and fire incidents against the hulls (DevTest.IncidentSmoke)
+            Group("損管舊路徑", OldPathSmoke, none, failed); // 2.22.4 K4: board grants, the meter, the retired key (DevTest.OldPathSmoke)
         }
 
         /// <summary>

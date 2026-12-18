@@ -356,7 +356,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A19:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A24:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -378,6 +378,13 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A18 (2.22.3) overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down;
   - A19 (2.22.3 recheck) a boundary door waits at most 12 s for someone to leave its doorway (recheck 4: not for an
     unprotected life the push would leave on the wet side, nor for one the courtesy rule waits for in a hatch).
+  - A20 (2.22.4, reserved by C0; SPEC-2.22.4's A19) the ship mode's 5 s settle and its I2 ceilings (Alert 900 s, Combat
+    and Flooding 1800 s, Abandon 300 s) (`Hysteresis`);
+  - A21 (2.22.4; spec A20) the crew machine's dwells (Working 2 s, PlayerOrdered 2 s, Reflex 3 s, OffDuty 10 s, Outside
+    and AtOutpost 5 s) (`Hysteresis`);
+  - A22 (2.22.4; spec A21) the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`);
+  - A23 (2.22.4; spec A22) the post stakes in Combat mode: gun 0.15, helm 0.2 of the people aboard (`Weights.PostShare*`);
+  - A24 (2.22.4; spec A23) sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures them.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

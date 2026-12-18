@@ -89,6 +89,17 @@ namespace CrewWorkPriorities
             finally { Perf.End(PerfChain, started); }
         }
 
+        /// <summary>
+        /// 2.22.4 C0 contract (SPEC-2.22.4 §3.6 phase 1, 情勢): the situation alone, timed in its slot, for the frame driver.
+        /// Not called in C0 (the lazy <see cref="Refresh"/> still runs it); K1 connects the driver.
+        /// </summary>
+        internal static void Situation()
+        {
+            long started = Perf.Begin();
+            try { Compute(); }
+            finally { Perf.End(PerfCompute, started); }
+        }
+
         /// <summary>The body of the refresh before <see cref="Refreshed"/>: docking, the home scope, threats, cover, the acting medic.</summary>
         private static void Compute()
         {

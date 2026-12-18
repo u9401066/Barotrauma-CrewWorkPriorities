@@ -1,4 +1,6 @@
-// contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour. Pure: BCL only, no game type, the time is a parameter.
+// contract 2.22.0 (base commit); 2.22.4 C0 (SPEC-2.22.4 §4.1): Step holds a non-preempting event inside the state's dwell,
+// Dwelling, and Overdue for Watched states too (no existing spec has a dwell or a Watched state, so C0 changes nothing).
+// Owner after fan-out: K2. Pure: BCL only, no game type, the time is a parameter.
 using System;
 
 namespace CrewWorkPriorities
@@ -30,19 +32,30 @@ namespace CrewWorkPriorities
             new MachineRun<S>(spec.Start, now);
 
         /// <summary>
-        /// The next state: the transition of <paramref name="ev"/> when it applies in the current state; else the timeout's
-        /// target when the state is timed and its time is up (TimedOut true); else the same state.
+        /// The next state: the transition of <paramref name="ev"/> when it applies in the current state (2.22.4: a
+        /// non-preempting event waits while the run is <see cref="Dwelling"/>); else the timeout's target when the state is
+        /// Timed and its time is up (TimedOut true); else the same state.
         /// </summary>
         public static (S Next, bool TimedOut) Step<S, E>(MachineSpec<S, E> spec, in MachineRun<S> run, E? ev, double now)
             where S : struct, Enum where E : struct, Enum
         {
-            if (ev.HasValue && spec.TryNext(run.State, ev.Value, out var to)) { return (to, false); }
+            if (ev.HasValue && spec.TryNext(run.State, ev.Value, out var to) && (spec.IsPreempting(ev.Value) || !Dwelling(spec, run, now))) { return (to, false); }
             if (spec.TryRow(run.State, out var row) && row.Timed && now - run.Since >= row.Timeout) { return (row.OnTimeout, true); }
             return (run.State, false);
         }
 
-        /// <summary>Seconds the run is past its state's timeout (0 or less: not overdue; −infinity: the state has no timeout).</summary>
+        /// <summary>2.22.4: the run entered its state less than the state's dwell ago (a non-preempting event waits).</summary>
+        public static bool Dwelling<S, E>(MachineSpec<S, E> spec, in MachineRun<S> run, double now) where S : struct, Enum where E : struct, Enum
+        {
+            float dwell = spec.DwellOf(run.State);
+            return dwell > 0f && now - run.Since < dwell;
+        }
+
+        /// <summary>
+        /// Seconds the run is past its state's timeout (0 or less: not overdue; −infinity: the state has no timeout). 2.22.4:
+        /// a Watched state's horizon counts too (it is an I2 alarm; the state does not move).
+        /// </summary>
         public static double Overdue<S, E>(MachineSpec<S, E> spec, in MachineRun<S> run, double now) where S : struct, Enum where E : struct, Enum =>
-            spec.TryRow(run.State, out var row) && row.Timed ? now - run.Since - row.Timeout : double.NegativeInfinity;
+            spec.TryRow(run.State, out var row) && row.HasHorizon ? now - run.Since - row.Timeout : double.NegativeInfinity;
     }
 }

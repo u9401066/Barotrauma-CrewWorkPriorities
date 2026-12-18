@@ -161,6 +161,18 @@ namespace CrewWorkPriorities
         /// </summary>
         public readonly float FloodSpreadShare = 0.05f;
 
+        /// <summary>
+        /// 2.22.4 (§3.7, &lt;BoardFixes poststakes&gt;, K4): in Combat mode a manned gun's Ship stake is this share of the people
+        /// aboard (a gun not fired is lives risked by every hit that lands) (APPROX A23).
+        /// </summary>
+        public readonly float PostShareGun = 0.15f;
+
+        /// <summary>
+        /// 2.22.4 (§3.7, &lt;BoardFixes poststakes&gt;, K4): in Combat mode the helm's Ship stake is this share of the people
+        /// aboard (nobody steering out of the fight) (APPROX A23).
+        /// </summary>
+        public readonly float PostShareHelm = 0.2f;
+
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch
         {

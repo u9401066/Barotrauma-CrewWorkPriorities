@@ -39,6 +39,11 @@ namespace CrewWorkPriorities
             ShipEvents.Register(),
             IncidentBook.Register(),
             Actuator.Register(),
+            // 2.22.4: the ship mode (L0), the crew members' machines (L3) and the old damage paths' meter: their round resets
+            // only (the mode and the machines tick in WorldState.Refreshed or the frame driver's phases, App/Wiring.cs).
+            ShipMode.Register(),
+            BotStates.Register(),
+            OldPathMeter.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),

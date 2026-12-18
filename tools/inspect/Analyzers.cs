@@ -36,7 +36,7 @@ namespace CwpInspect
         /// <summary>The five stage methods of a ShipDomain.</summary>
         private static readonly HashSet<string> StageMethods = new HashSet<string>(StringComparer.Ordinal) { "Prepare", "Detect", "Respond", "Recover", "Report" };
 
-        /// <summary>Runs CWP100, CWP102 and CWP200 over the mod's own files; returns the problems and prints one summary line.</summary>
+        /// <summary>Runs CWP100, CWP102, CWP200 (and 2.22.4's CWP101, CWP103 when on) over the mod's own files; returns the problems and prints one summary line.</summary>
         public static List<string> Check(Compilation compilation, IEnumerable<SyntaxTree> trees, string root)
         {
             var problems = new List<string>();
@@ -114,7 +114,12 @@ namespace CwpInspect
             {
                 problems.Add($"CWP200 {at}: the ship domain {type.Name} is not created in DomainList.Create{(createFound ? "" : " (no DomainList.Create found)")}: the host would never run it");
             }
-            Console.WriteLine($"RULES CWP100 band literals={literals} (only in {BandsFile}) CWP102 model files={model102} CWP200 notes={notes} domains={domains.Count} created={created.Count(domains.ContainsKey)} problems={problems.Count}");
+            // 2.22.4 (C0): the machine rules (Analyzers/CWP101.cs, CWP103.cs; off until K2 writes them).
+            var treeList = trees as IReadOnlyCollection<SyntaxTree> ?? trees.ToList();
+            int builders = Cwp101.On ? Cwp101.Check(compilation, treeList, root, problems) : 0;
+            int tracked = Cwp103.On ? Cwp103.Check(compilation, treeList, root, problems) : 0;
+            string machineRules = $"CWP101 {(Cwp101.On ? $"builder calls={builders}" : "off")} CWP103 {(Cwp103.On ? $"tracked={tracked}" : "off")}";
+            Console.WriteLine($"RULES CWP100 band literals={literals} (only in {BandsFile}) CWP102 model files={model102} CWP200 notes={notes} domains={domains.Count} created={created.Count(domains.ContainsKey)} {machineRules} problems={problems.Count}");
             return problems;
         }
 

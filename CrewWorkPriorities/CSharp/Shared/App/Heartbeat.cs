@@ -16,18 +16,27 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.IsAuthority) { return; }
-                Config.PollForChanges();
-                // 2.22.2 (K1, §9.1): <Board log="all"> opens the Board area's detail lines; the log file's buffer goes out once a second.
-                LogConsole.BoardAll = WorkBoard.Settings.Log == "all";
-                LogFile.Tick();
-                // 2.22.2 (K1, §11.1): a client who manages the server and connected since is told about missing mods.
-                ModList.Tick();
-                // 2.21.0: the work board's queued grants, parks and ends for this bot, at this safe point (before its modules).
-                WorkBoard.Apply(__instance, ___character);
-                // Every feature's per-bot hook, in order, each isolated from the others' errors (see Modules).
-                Modules.Tick(__instance, ___character);
+                // 2.22.4 (§11 T1): the Heartbeat's CWP part counts toward the frame's CWP time (nesting-safe, K1).
+                Perf.FrameMark.Open();
+                try { Beat(__instance, ___character); }
+                finally { Perf.FrameMark.Close(); }
             }
             catch (Exception e) { ModLog.Error("SortObjectives", e); }
+        }
+
+        /// <summary>The Heartbeat's CWP part for one bot: settings poll, log and mod-list polls, the board's queue, the modules.</summary>
+        private static void Beat(AIObjectiveManager manager, Character character)
+        {
+            Config.PollForChanges();
+            // 2.22.2 (K1, §9.1): <Board log="all"> opens the Board area's detail lines; the log file's buffer goes out once a second.
+            LogConsole.BoardAll = WorkBoard.Settings.Log == "all";
+            LogFile.Tick();
+            // 2.22.2 (K1, §11.1): a client who manages the server and connected since is told about missing mods.
+            ModList.Tick();
+            // 2.21.0: the work board's queued grants, parks and ends for this bot, at this safe point (before its modules).
+            WorkBoard.Apply(manager, character);
+            // Every feature's per-bot hook, in order, each isolated from the others' errors (see Modules).
+            Modules.Tick(manager, character);
         }
 
         public static void SortObjectivesPostfix(AIObjectiveManager __instance, Character ___character)

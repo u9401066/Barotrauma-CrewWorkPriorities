@@ -1,5 +1,6 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour (its first user, the casualty machine). Frozen for P3: the
-// I2 monitor reads every tracked machine through MachineWatch.Overdue.
+// I2 monitor reads every tracked machine through MachineWatch.Overdue. 2.22.4 C0 (SPEC-2.22.4 §3.8, §4.3): Check (the
+// transition-time invariant), Violations and Blocked are frozen surface; owner after fan-out: K2 (K3 sets Breach/Fire's Check).
 using System;
 using System.Collections.Generic;
 
@@ -48,6 +49,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The journal tag of its lines ("狀態"; 2.22.2: the incident book's "事故").</summary>
         private readonly string tag;
+        /// <summary>2.22.4: the invariant problems already said this round (one line per distinct text).</summary>
+        private readonly HashSet<string> violationsSaid = new HashSet<string>();
 
         /// <summary>
         /// Builds the tracker of <paramref name="spec"/>, validates it and registers it with <see cref="MachineWatch"/>; its
@@ -66,6 +69,19 @@ namespace CrewWorkPriorities
 
         /// <summary>Its lines are key lines (printed whatever &lt;Board log&gt; says; 2.22.2: the incident book's), not board detail.</summary>
         public bool KeyLines { get; init; }
+
+        /// <summary>
+        /// 2.22.4 (§3.8): the transition-time invariant: (key, from, to) → the problem's text, or null when it holds. Asked on
+        /// every applied change; a violation is one "[CWP 狀態] 不變式：…" problem line per distinct text per round and a count,
+        /// and the change is still applied (stability over purity). Null: no invariant.
+        /// </summary>
+        public Func<int, S, S, string> Check { get; init; }
+
+        /// <summary>2.22.4: invariant violations this round.</summary>
+        public int Violations { get; private set; }
+
+        /// <summary>2.22.4: events this round that had a transition but were held back by the state's dwell.</summary>
+        public int Blocked { get; private set; }
 
         /// <summary>The spec's problem, found once when the tracker was built (null: it holds).</summary>
         public string Problem { get; }
@@ -108,10 +124,15 @@ namespace CrewWorkPriorities
         {
             if (!runs.TryGetValue(key, out var e)) { return (default, false, false); }
             var (next, timedOut) = Machine.Step(Spec, e.Run, ev, now);
-            if (EqualityComparer<S>.Default.Equals(next, e.Run.State)) { return (next, false, false); }
+            if (EqualityComparer<S>.Default.Equals(next, e.Run.State))
+            {
+                if (ev.HasValue && Spec.TryNext(e.Run.State, ev.Value, out var held) && !EqualityComparer<S>.Default.Equals(held, e.Run.State)) { Blocked++; }
+                return (next, false, false);
+            }
             if (!timedOut && whyOf != null) { why = whyOf(next); }
             string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
             Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", KeyLines);
+            if (Check != null) { Violated(Check(key, e.Run.State, next)); }
             e.Run = new MachineRun<S>(next, now);
             runs[key] = e;
             return (next, true, timedOut);
@@ -133,7 +154,21 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Round start: forgets every run.</summary>
-        public void Reset() => runs.Clear();
+        /// <summary>Round start: forgets every run and the round's counts.</summary>
+        public void Reset()
+        {
+            runs.Clear();
+            Violations = 0;
+            Blocked = 0;
+            violationsSaid.Clear();
+        }
+
+        /// <summary>2.22.4: counts a broken invariant (null: it held) and says it once per distinct text this round.</summary>
+        private void Violated(string problem)
+        {
+            if (string.IsNullOrEmpty(problem)) { return; }
+            Violations++;
+            if (violationsSaid.Add(problem)) { Log.Problem(LogArea.Board, $"[CWP 狀態] 不變式：{Spec.Name} {problem}"); }
+        }
     }
 }

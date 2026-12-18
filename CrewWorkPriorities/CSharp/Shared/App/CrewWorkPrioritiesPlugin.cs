@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
                 CompatReport.RoundStarted();
                 // 2.21.1: the round's opening line (version, sub, crew, every switch).
                 Outcomes.RoundStarted();
+                // 2.22.4 (§3.6): the frame driver's hook again (idempotent by identifier).
+                AddThink();
                 return null;
             });
             // 2.21.1: the round's closing report ([CWP 回合], [CWP RESULT]).
@@ -77,8 +79,18 @@ namespace CrewWorkPriorities
                 LogFile.Flush();
                 return null;
             });
-            // 2.22.2 review (foundation-13): every frame, also in the lobby (no bot ticks there): a manager who connects is told
-            // about missing mods before he starts a round, and the log file is written. Both return at once between their polls.
+            AddThink();
+        }
+
+        /// <summary>
+        /// The per-frame hook (2.22.2 review foundation-13): every frame, also in the lobby (no bot ticks there), a manager who
+        /// connects is told about missing mods before he starts a round, and the log file is written; both return at once
+        /// between their polls. 2.22.4 (§3.6): then the frame driver, inside the frame mark. Added at load and again at every
+        /// round start (idempotent by identifier: a LuaCs reset clears the hooks).
+        /// </summary>
+        private static void AddThink()
+        {
+            // Ref R36: LuaCs 1.0.125 EventService.Add stores by identifier (re-adding replaces), EventService.Reset clears.
             LuaCsSetup.Instance.Hook.Add("think", "cwp.think", (object[] args) =>
             {
                 try
@@ -86,6 +98,9 @@ namespace CrewWorkPriorities
                     if (!Config.IsAuthority) { return null; }
                     ModList.Tick();
                     LogFile.Tick();
+                    Perf.FrameMark.Open();
+                    try { FrameDriver.Frame(); }
+                    finally { Perf.FrameMark.Close(); }
                 }
                 catch (System.Exception e) { ModLog.Error("think", e); }
                 return null;

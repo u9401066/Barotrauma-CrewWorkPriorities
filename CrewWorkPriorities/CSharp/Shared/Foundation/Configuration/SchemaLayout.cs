@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         {
             "safetyfixes.*", "runtimefixes.logtiers", "runtimefixes.logfile", "runtimefixes.speechcaps", "runtimefixes.usersettings",
             "runtimefixes.snapshot", "runtimefixes.settingsmenu", "boardfixes.record", "shipfixes.starvedwhy",
+            // 2.22.4 (SPEC-2.22.4 §8): the unsampled patch timing is a diagnostic.
+            "runtimefixes.patchclock",
         };
 
         /// <summary>
@@ -39,6 +41,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<string> features = new HashSet<string>(StringComparer.Ordinal)
         {
             "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "shipfixes.pressuredoors", "integrations.*",
+            // 2.22.4 (SPEC-2.22.4 §8): the order ask is a new line, not an older path.
+            "machinefixes.orderask",
         };
 
         /// <summary>
@@ -131,8 +135,9 @@ namespace CrewWorkPriorities
             // (Medical/FirstAid: passenger care) and Scanner (Medical/Supplies: the health scanner) to Medical; Carry (the carry
             // ledger, Logistics/Storage/Tidy), Readiness (Logistics/Departure: the port checklist) and Lights (Escort/Equipment:
             // the escorts' flashlights) to Logistics; Refuel and Tidy (Logistics, missing from the table) added.
+            // 2.22.4: MachineFixes (the ship mode, the crew member's machine, the lease mirror) with the board.
             Put(SettingTab.Board, "Board", "BoardFixes", "Dispatch", "Teamwork", "Minds", "MindFixes", "Awareness", "Senses", "KnowingFixes",
-                "HandoverFixes", "Investigate");
+                "HandoverFixes", "Investigate", "MachineFixes");
             Put(SettingTab.Damage, "DamageFixes", "ShipFixes", "ActuatorFixes", "Hazards", "Dangers", "Crisis", "FireSafety", "FireTeam", "FarFire",
                 "Extinguishers", "FoamGrenade", "Doorways", "SealGuard", "SuitRun", "SuitChoice", "Swimming", "SelfRescue", "OutsideRescue",
                 "Meltdown", "ReactorFuel", "Recharge", "WeldReach", "Toolkit", "Upkeep");

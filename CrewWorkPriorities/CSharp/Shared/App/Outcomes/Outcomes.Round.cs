@@ -106,9 +106,11 @@ namespace CrewWorkPriorities
             Perf.RoundMax(out double ms, out string slot);
             // 2.22.0: inv= the round's distinct invariant violations (I1, I2, I5; Outcomes.Invariants.cs).
             // 2.22.2 (K1, §9; with logtiers): perf_avg (ms per second), perf_slow (calls over 8 ms), phase_max (ms), log_peak (lines a minute).
-            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
+            // 2.22.4 (C0, §11): the packages' fields (frame and phase K1, machines K2, incidents K3, old damage paths K4; "" until written).
+            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}{11}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
-                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "");
+                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "",
+                FrameResultFields() + MachineResultFields() + IncidentResultFields() + OldPathMeter.ResultFields());
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

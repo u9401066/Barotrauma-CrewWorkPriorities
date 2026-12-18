@@ -1,13 +1,20 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §19.1, §19.3; SPEC-2.22.2.md §2.4 with the addendum's names). Owner after
 // fan-out: K3 (the EnemyVessel kind's sources and any refinement of its table; a table change is reported in NOTES-K3).
 // The enums' existing values are frozen (append only). Pure: BCL and this mod's Domain types only, no game type, no clock.
+// 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.2): IncidentKind.Breach/Fire, the events Arrive/Contain/Drop/Recover and the Breach()/Fire()
+// specs (the §3.4 table) are frozen surface. Owner after fan-out: K3 (the explicit ignores of the enemy-vessel events and
+// rule 6, EnemyVessel's four Resting states to Watched 600/1800/900/900, any refinement reported in NOTES-K3).
 namespace CrewWorkPriorities
 {
-    /// <summary>What an incident is about (2.22.2: decisive for the enemy vessel only; Breach and Fire come in 2.22.4).</summary>
+    /// <summary>What an incident is about (2.22.2: the enemy vessel; 2.22.4: breaches and fires, keyed by hull).</summary>
     internal enum IncidentKind
     {
         /// <summary>An enemy submarine within range (key: its Submarine.ID).</summary>
         EnemyVessel = 0,
+        /// <summary>2.22.4: a hull with a known open outer gap (key: the hull's ID).</summary>
+        Breach = 1,
+        /// <summary>2.22.4: a hull with a known fire (key: the hull's ID).</summary>
+        Fire = 2,
     }
 
     /// <summary>Where an incident is (ADDENDUM §19.1, the names used for the enemy vessel).</summary>
@@ -56,6 +63,14 @@ namespace CrewWorkPriorities
         Lapse,
         /// <summary>2.22.2 review (combat-3): an able hostile is seen again on a cleared vessel whose turrets are not firing.</summary>
         Reappear,
+        /// <summary>2.22.4 (Breach, Fire): an assigned hand is on site.</summary>
+        Arrive,
+        /// <summary>2.22.4 (Breach, Fire): the hazard is contained (outer gaps closed, no fire source).</summary>
+        Contain,
+        /// <summary>2.22.4 (Breach, Fire): the assigned hand is gone (lease lost) before it was contained.</summary>
+        Drop,
+        /// <summary>2.22.4 (Breach, Fire): the room is back (water low; air and heat back).</summary>
+        Recover,
     }
 
     /// <summary>
@@ -119,5 +134,51 @@ namespace CrewWorkPriorities
                 .On(IncidentState.Closed, IncidentEvent.Done, IncidentState.Retired)
                 .On(IncidentState.Closed, IncidentEvent.Vanished, IncidentState.Retired)
                 .Build();
+
+        /// <summary>2.22.4: the breach incident's machine name in the journal ("[CWP 事故] 破洞 機艙：…").</summary>
+        public const string BreachName = "破洞";
+        /// <summary>2.22.4: the fire incident's machine name in the journal ("[CWP 事故] 火災 廚房：…").</summary>
+        public const string FireName = "火災";
+
+        /// <summary>2.22.4 (§3.4): the breach incident's spec, its times from <see cref="Hysteresis.Breach"/> (APPROX A22).</summary>
+        public static MachineSpec<IncidentState, IncidentEvent> Breach() => Hazard(BreachName, Hysteresis.Breach);
+
+        /// <summary>2.22.4 (§3.4): the fire incident's spec, its times from <see cref="Hysteresis.Fire"/> (APPROX A22).</summary>
+        public static MachineSpec<IncidentState, IncidentEvent> Fire() => Hazard(FireName, Hysteresis.Fire);
+
+        /// <summary>
+        /// The §3.4 table, the same for both kinds: Detected (Timed) and Unstaffed (Watched) —Assign→ Assigned (Watched)
+        /// —Arrive→ Working (Watched) —Contain→ Contained (Timed → Recovered) —Recover→ Recovered (Timed → Closed) —Done→
+        /// Closed (Timed → Retired); Assigned/Working —Drop→ Unstaffed; Contained/Recovered —Relapse→ Detected; every
+        /// non-terminal state —Vanished→ Retired. K3 adds the explicit ignores (the enemy-vessel events: "敵船專用").
+        /// </summary>
+        private static MachineSpec<IncidentState, IncidentEvent> Hazard(string name, Hysteresis.HazardTimes t)
+        {
+            var b = MachineSpec<IncidentState, IncidentEvent>.Define(name, IncidentState.Detected)
+                .State(IncidentState.Detected, "察覺", t.Detected, IncidentState.Unstaffed)
+                .Watched(IncidentState.Unstaffed, "沒人管", t.Unstaffed)
+                .Watched(IncidentState.Assigned, "已派", t.Assigned)
+                .Watched(IncidentState.Working, "處理中", t.Working)
+                .State(IncidentState.Contained, "已控制", t.Contained, IncidentState.Recovered)
+                .State(IncidentState.Recovered, "恢復", t.Recovered, IncidentState.Closed)
+                .State(IncidentState.Closed, "結案", t.Closed, IncidentState.Retired)
+                .Terminal(IncidentState.Retired, "結束")
+                .On(IncidentState.Detected, IncidentEvent.Assign, IncidentState.Assigned)
+                .On(IncidentState.Unstaffed, IncidentEvent.Assign, IncidentState.Assigned)
+                .On(IncidentState.Assigned, IncidentEvent.Arrive, IncidentState.Working)
+                .On(IncidentState.Working, IncidentEvent.Contain, IncidentState.Contained)
+                .On(IncidentState.Contained, IncidentEvent.Recover, IncidentState.Recovered)
+                .On(IncidentState.Recovered, IncidentEvent.Done, IncidentState.Closed)
+                .On(IncidentState.Assigned, IncidentEvent.Drop, IncidentState.Unstaffed)
+                .On(IncidentState.Working, IncidentEvent.Drop, IncidentState.Unstaffed)
+                .On(IncidentState.Contained, IncidentEvent.Relapse, IncidentState.Detected)
+                .On(IncidentState.Recovered, IncidentEvent.Relapse, IncidentState.Detected);
+            foreach (var s in new[] { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working,
+                IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed })
+            {
+                b.On(s, IncidentEvent.Vanished, IncidentState.Retired);
+            }
+            return b.Build();
+        }
     }
 }
