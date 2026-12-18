@@ -371,7 +371,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A28:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A38:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -420,6 +420,28 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     (slicer off, `cwp_board legacy`) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
   - A28 (2.22.4 review) one spread-job step is not cut: one crewmate of the medical look (`EntryOf` asks vanilla per
     finding) can take a few ms past the frame cap; the shelf survey yields every 16 shelves.
+  - A29 (2.22.5) a threat within `waterrange` (30 m) of a water charge counts as known to the crew: no line-of-sight test
+    (`Boarding.Water.Read`); the charge sees it, the crew hears it over the radio as in vanilla, and the risk cap bounds it;
+  - A30 (2.22.5) the outside leg of a water sortie is a straight swim: HullChart's straight line at
+    `HullGraph.DefaultSpeed` (the chart does not know the water; the suited speed class is not used); the lanes and the
+    hostile term are read at points `HostileReach` apart, at most 10, the target last (`HazardMap.AppraiseOutside`);
+  - A31 (2.22.5) an armed human outside weighs `BoardThreat` 0.3, as aboard a vessel; its outside danger is
+    `WaterHumanDanger` 0.05, between a Crawler (0.02) and a Hammerhead (0.1) on vanilla's CombatStrength / 5000 scale;
+  - A32 (2.22.5) the Ship-layer survey stake (a knock or blast, or a clue by an open breach): S = 0.02 × the people aboard,
+    q 0.3, clock 120 s (`Weights.Survey*`); Rest surveys keep the old priority 50 smoke / 40 noise as their points;
+  - A33 (2.22.5) the recovery power report lists batteries below 50 % (`Recovery.Power`); report only, the 2.22.7 ledger
+    replaces it;
+  - A34 (2.22.5) a monster near a water charge weighs `BoardThreat` × min(3, CombatStrength / 100) armed humans (a Crawler
+    as one); its outside danger is vanilla's CombatStrength / 5000 (Ref R48);
+  - A35 (2.22.5) `water.nobody`'s stay-inside reason: the enemy-vessel line that already said "stay inside" counts as said
+    when the StayInside window opened (30 s), so the player is not told twice;
+  - A36 (2.22.5) the fighters that offset a water charge's threats are crew away from the sub near the charge, not crew
+    inside it (`q_raw = Σ weights − 0.3 × armed fighters`);
+  - A37 (2.22.5) a breach or fire that the incident book retires straight from an open state, in the same second its
+    contained count rises (a hole a player welded, a fire someone else put out), also opens a checklist; two vanishing
+    together may both get one; the probes and the restore conditions still guard every action (`RecoveryBook.Lists`);
+  - A38 (2.22.5) the enemy-vessel checklist's BattleDoors report counts home room-to-room doors shut with water over 30 % or
+    fire on a side that DoorControl's log does not have, until BattleDoors exposes its own set (`Recovery.KeptShut`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -598,6 +620,9 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `ShipMode.Signals` | `ShipSignalSource.Read` | The ship mode (L0) reads incidents, combat, flooding and the recall without naming a feature (2.22.4) |
 | `Speech.ShipCrisis`, `HomeScope.SubNeedsHands` | `ShipMode.Crisis`, `ShipMode.NeedsHands` while `ShipMode.Live` | The radio's crisis and the station's hands follow the ship mode; null/the old flags when `shipmode` is off (2.22.4) |
 | `IncidentBook.Sources` | `EnemyVessel.Feed`, `Breach.Feed`, `Fire.Feed` | The incident book (L1) gets each kind's signals from App (2.22.2; breach and fire 2.22.4) |
+| `HazardMap.HostileOutside` (`App/RiskSources.cs`) | `Boarding.Water.Danger` | The outside risk term counts the hostiles the open-water publisher cached this second, each once per appraisal (2.22.5) |
+| `RecoveryBook.Builders`/`Probe`/`Quiet`/`SayDone` | `Recovery.Build` per incident kind, `Recovery.Probe`, `ShipSignalSource.RecoveryQuiet`, `Recovery.SayDone` | Recovery's checklists (Board) get their items, probes, quiet gate and merged done line without naming a feature (2.22.5) |
+| `BoardJobs.Sources` (2.22.5 additions) | `Recovery.PublishJobs`, `Investigation.Publish` | The door-restore jobs and the clue surveys are board jobs (2.22.5) |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.

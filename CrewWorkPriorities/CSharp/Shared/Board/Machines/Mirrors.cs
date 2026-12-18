@@ -11,7 +11,7 @@
 // C0 contract kept: Escort/Warden(botId, who, to, now) and EndEscort/EndWarden(botId, now). K3 adds one optional trailing
 // parameter, the writing objective, so that a run follows one objective (a new objective on the same bot starts a new run)
 // and the sweep can end the run once vanilla dropped the objective (Ref R34: AIObjectiveManager.Objectives :60,
-// CurrentOrders :79 with Order.Objective :295, ForcedOrder :95; AIObjective.character :154, objectiveManager :155).
+// CurrentOrders :79 with Order.Objective :295, ForcedOrder :95; Ref R62: AIObjective.character :154, objectiveManager :155).
 using Barotrauma;
 using System;
 using System.Collections.Generic;

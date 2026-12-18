@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A breach or fire incident retired straight from an open state while IncidentBook counted one more contained than the
         /// incidents seen reaching Contained this second (its "contained by someone else's hand"): a list opens for each such
-        /// incident (APPROX: when two vanish in one second and only one was contained, both get a list; the probes and the
+        /// incident (APPROX A37: when two vanish in one second and only one was contained, both get a list; the probes and the
         /// restore conditions still guard every action).
         /// </summary>
         private static void VanishedContained(IncidentKind kind, int k, int fresh, double now)

@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
         public static readonly Switch MachineBot = Add("MachineFixes", "botmachine", true, "船員狀態機");
         /// <summary>leasemachine (K2, §3.3): every lease state change is checked against the lease mirror; off: written directly.</summary>
         public static readonly Switch MachineLease = Add("MachineFixes", "leasemachine", true, "租約狀態檢查");
-        /// <summary>mirrors (K2, §3.5): reserved; the escort/warden mirrors were cut from 2.22.4, so nothing reads it (moved to a later version: ROADMAP 2.22.5).</summary>
-        public static readonly Switch MachineMirrors = Add("MachineFixes", "mirrors", true, "陪同與看守的狀態鏡像（未實作）");
+        /// <summary>mirrors (2.22.4 §3.5; built in 2.22.5 K3): escort phases and reactor-warden states run read-only state mirrors (Board/Machines/Mirrors.cs); a move the table doesn't allow is one problem line and a count; off: no runs.</summary>
+        public static readonly Switch MachineMirrors = Add("MachineFixes", "mirrors", true, "陪同與看守的狀態鏡像");
         /// <summary>orderask (K2, §9): a bot held by a player's order asks him when it is the only one free for a Life/Ship job (never changes the order).</summary>
         public static readonly Switch MachineOrderAsk = Add("MachineFixes", "orderask", true, "照命令時問玩家");
     }

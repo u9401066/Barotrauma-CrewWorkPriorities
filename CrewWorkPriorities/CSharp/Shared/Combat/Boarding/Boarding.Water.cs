@@ -247,6 +247,7 @@ namespace CrewWorkPriorities
                 foreach (var c in Character.CharacterList)
                 {
                     if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { continue; }
+                    // APPROX (A36): the fighters are crew away from the sub near the charge, not crew inside it.
                     if (c != charge && (Vector2.DistanceSquared(c.WorldPosition, at) > range2 || !Escort.IsAway(c))) { continue; }
                     if (c.IsIncapacitated)
                     {

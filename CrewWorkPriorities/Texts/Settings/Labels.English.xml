@@ -212,8 +212,8 @@
   <cwp.setting.machinefixes.botmachine.desc>Whether a bot is down, on an order, unfit or escaping comes from its state machine (only ever stricter). Off: the older checks.</cwp.setting.machinefixes.botmachine.desc>
   <cwp.setting.machinefixes.leasemachine>Job state checks</cwp.setting.machinefixes.leasemachine>
   <cwp.setting.machinefixes.leasemachine.desc>Every change of a job's state is checked against its allowed steps. Off: written without checks.</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>Escort and warden mirrors (not used in 2.22.4)</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>Reserved: not built in 2.22.4, so this switch has no effect yet. Planned: the escort's and the reactor warden's phases tracked as state machines (read only).</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.mirrors>Escort and reactor-warden state mirrors (read-only)</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>Each escort phase change and reactor-warden state change is checked against its state table. A move the table does not allow is logged once and counted; the bot's behaviour never changes.</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.machinefixes.shipmode>Ship mode</cwp.setting.machinefixes.shipmode>

@@ -98,6 +98,12 @@ CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所�
   A2 派工那半；只在執行器沒在跑時才算），e 是 A2 封洞安全那半（安全規則，仍在用），f 是 P2 Dispatch 自己派的次數，g 是執行器退回，
   h 是工作板授予，i 是預設路徑共用同樣決定點的秒數（「P3 共用」，不算 P1）。
 
+2.22.5 起還有：
+- 開放水域（`<IncidentFixes waterparty>`）：`water_cover`（水中求援有工作板派人去）、`water_nobody`（死信：沒人能去）、`water_diff`
+  （舊的增援規則和工作板意見不同：2.22.9 刪掉 `waterparty` 的根據；每一次不同都應該是工作板多看了東西：怪物、風險上限、不准出艙）。
+- 收尾（`<IncidentFixes recovery recoverydoors>`）：`recov_done`、`recov_overdue`、`recov_doors`（重開的門）。
+- 查看（`<IncidentFixes survey>`）：`clue_expired`（查看期限 `cluehorizon` 內沒人去看的線索）。
+
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
 每行都寫出是哪個機制做的（`（機制：…）`）：
 

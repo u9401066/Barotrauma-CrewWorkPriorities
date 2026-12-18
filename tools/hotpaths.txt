@@ -38,3 +38,6 @@ PriorityRules.Rank
 Boarding.Water.Tick
 RecoveryBook.Tick
 Escort.ShadowHelp
+# 2.22.5 (integrator, NOTES-K1 §1, NOTES-K4 §3): the old reinforcement loop (now reused lists) and the survey publisher.
+Escort.UpdateReinforce
+Investigation.Publish

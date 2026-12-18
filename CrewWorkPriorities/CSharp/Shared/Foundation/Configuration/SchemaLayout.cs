@@ -64,6 +64,9 @@ namespace CrewWorkPriorities
         private static readonly HashSet<string> nextRound = new HashSet<string>(StringComparer.Ordinal)
         {
             "runtimefixes.patchclock",
+            // 2.22.5 (integrator, NOTES-K2 §2): the recovery machine is built with its deadline (RecoveryBook.BuildMachine) and
+            // rebuilt only when no checklist is live or at the round start, so a new deadline waits for that.
+            "incidentfixes.recoverydeadline",
         };
 
         /// <summary>Entries whose tab is not their section's (§6: starvedwhy is in Comms).</summary>
@@ -73,8 +76,8 @@ namespace CrewWorkPriorities
             // 2.22.5 (C0, SPEC-2.22.5 §4.4; zh-TW summary: 收尾、重開門、出港列裝置放在「損管」分頁): recovery is damage control's
             // work, so its switches and its deadline sit on the Damage tab, not IncidentFixes' Combat; readydevices is already
             // there (ShipFixes). waterrange and cluehorizon stay on Combat and suitminutes on Damage (their sections' tabs);
-            // waterparty, survey and suitdeadline are Restore (Advanced). Every 2.22.5 key applies at once (Config.Load reads
-            // it again and each is read at use time), so none is in nextRound or nextLaunch.
+            // waterparty, survey and suitdeadline are Restore (Advanced). Every 2.22.5 key but recoverydeadline applies at
+            // once (Config.Load reads it again and each is read at use time); recoverydeadline is in nextRound (NOTES-K2 §2).
             ["incidentfixes.recovery"] = SettingTab.Damage,
             ["incidentfixes.recoverydoors"] = SettingTab.Damage,
             ["incidentfixes.recoverydeadline"] = SettingTab.Damage,

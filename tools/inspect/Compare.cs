@@ -190,6 +190,9 @@ namespace CwpInspect
 
         private static void Put(Dictionary<string, string> map, string key, string value)
         {
+            // 2.22.5 K3: several old members renamed onto one base member (renames-2.22.5.txt) come out under one key: the
+            // first is kept (a member key can only come out twice from a many-to-one rename).
+            if (map.TryGetValue(key, out var had) && (had == value || key.Contains("::"))) { return; }
             if (map.ContainsKey(key)) { throw new InvalidDataException($"twice: {key}"); }
             map[key] = value;
         }

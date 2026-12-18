@@ -117,6 +117,13 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
   still in use), f P2 jobs Dispatch gave itself, g actuator fallbacks, h board grants, i the same decision points shared by
   the default path ("P3 共用", not P1 use).
 
+Since 2.22.5 also:
+- open water (`<IncidentFixes waterparty>`): `water_cover` (water calls answered by a board party), `water_nobody` (dead
+  letters: nobody could go), `water_diff` (the old reinforcement rule and the board disagreed: the evidence for deleting
+  `waterparty` in 2.22.9; every disagreement should be the board's richer inputs: monsters, the risk cap, StayInside).
+- recovery (`<IncidentFixes recovery recoverydoors>`): `recov_done`, `recov_overdue`, `recov_doors` (doors reopened).
+- survey (`<IncidentFixes survey>`): `clue_expired` (clues nobody looked at within `cluehorizon`).
+
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
 

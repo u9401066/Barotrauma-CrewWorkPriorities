@@ -35,6 +35,8 @@ namespace CrewWorkPriorities
             Check("狀態機：規格都合法", ok == all, $"{ok}/{all}；{string.Join("；", bad)}");
             StateMachineSmokeBots(now);
             StateMachineSmokeLeases();
+            // 2.22.5 (integrator, NOTES-K3 §1.6): the escort and reactor-warden mirrors saw no move their tables refuse.
+            if (Fixes.MachineMirrors.On) { Check("狀態機：陪同與顧爐鏡像沒有不合法的轉移", Mirrors.Illegal == 0, $"不合法 {Mirrors.Illegal} 次"); }
             int unreported = Outcomes.Unreported();
             Check("狀態機：逾時的都有報", unreported == 0, $"逾時未報 {unreported}");
             if (ShipMode.Live && ShipMode.Mode == ShipModeState.Combat)

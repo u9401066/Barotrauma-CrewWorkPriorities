@@ -112,15 +112,13 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 (C0, §3.4): a clue stays Offered at least this long before Withdraw moves it back.</summary>
         public const float ClueOfferedDwell = 2f;
 
-        /// <summary>2.22.5 (C0, the warden mirror; provisional, K3 checks it against ReactorFuel.Warden*): Stage's I2 horizon (Watched).</summary>
+        /// <summary>2.22.5 (C0; confirmed by K3 against ReactorFuel.Warden*: the pickup is a walk, NoRodFor 15 s watches it): Stage's I2 horizon (Watched).</summary>
         public const float WardenStageHorizon = 600f;
-        /// <summary>2.22.5 (C0, provisional): Near's I2 horizon (a warden may idle near the reactor a long stretch).</summary>
-        public const float WardenNearHorizon = 3600f;
-        /// <summary>2.22.5 (C0, provisional): Recall's I2 horizon.</summary>
+        /// <summary>2.22.5 (C0; K3: leash 10–120 s and margin 5–60 s, so a recall walk takes minutes at most): Recall's I2 horizon.</summary>
         public const float WardenRecallHorizon = 300f;
-        /// <summary>2.22.5 (C0, provisional): Hold's I2 horizon (waiting at the reactor for the swap point).</summary>
+        /// <summary>2.22.5 (C0; K3: about leash + margin at the planned burn, longer only when the burn drops): Hold's I2 horizon (waiting at the reactor for the swap point).</summary>
         public const float WardenHoldHorizon = 900f;
-        /// <summary>2.22.5 (C0, provisional): Swapped's I2 horizon (the reactor fuel decides at once).</summary>
+        /// <summary>2.22.5 (C0; K3: the reactor fuel decides within its 1 s tick): Swapped's I2 horizon. Near has none: it is the warden mirror's Ground state (D10).</summary>
         public const float WardenSwappedHorizon = 60f;
     }
 }

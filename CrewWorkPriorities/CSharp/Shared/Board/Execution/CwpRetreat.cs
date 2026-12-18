@@ -7,7 +7,7 @@
 // forget the go-to there, LeaveBlast doesn't: with the C0 base's reset LeaveBlast would start its go-to one frame sooner after
 // a re-selection, so the reset was not moved up). Behaviour-equal by design (no switch), checked with inspect.ps1 compare and
 // tools/inspect/renames-2.22.5.txt (NOTES-K3.md).
-// Official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjectiveGoTo.cs:209 (the constructor's
+// Ref R62 — official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjectiveGoTo.cs:209 (the constructor's
 // defaults: repeat false, getDivingGearIfNeeded true, priorityModifier 1, minimumCloseEnoughDistance 0) and :61-62
 // (SpeakIfFails, DebugLogWhenFails default true), so a retreat that never set them gets the same go-to from NewGoTo;
 // AIObjective.cs:506-546 (TryAddSubObjective builds the go-to only when none is kept, and forgets one that left the list) and

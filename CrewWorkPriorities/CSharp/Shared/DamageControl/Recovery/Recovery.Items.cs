@@ -3,7 +3,7 @@
 //   Breach (hull h): Doors (logged doors of h and its flooded neighbours), Survey (h and those), Suits | Welders, Tanks, Power
 //   Fire (hull h):   Doors (logged doors of h's compartment), Extinguishers (h), Survey (h), Suits | Power
 //   EnemyVessel (s): Reload, Armour, Survey (the hulls hit), Suits | Seal, Pumps, Treat, Salvage (s), BattleDoors
-// APPROX (BattleDoors): BattleDoors has no accessor for the doors it keeps shut, so the report counts home room-to-room doors
+// APPROX (A38, BattleDoors): BattleDoors has no accessor for the doors it keeps shut, so the report counts home room-to-room doors
 // shut with water over 30 % or fire on a side that DoorControl's log doesn't have (BattleDoors' own keep-shut rule, F16).
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -272,7 +272,7 @@ namespace CrewWorkPriorities
             return hurt;
         }
 
-        /// <summary>APPROX (file head): home room-to-room doors shut with water over 30 % or fire on a side that DoorControl's log doesn't have.</summary>
+        /// <summary>APPROX A38 (file head): home room-to-room doors shut with water over 30 % or fire on a side that DoorControl's log doesn't have.</summary>
         private static int KeptShut()
         {
             int n = 0;

@@ -5,7 +5,7 @@
 // Not moved: the reset that forgets the go-to (StandBy and EscortReach have it, TestGo doesn't: with it TestGo would start
 // its walk one frame sooner after a re-selection), KeepDivingGearOn (TestGo leaves vanilla's), each go-to's settings.
 // Behaviour-equal by design (no switch), checked with inspect.ps1 compare and tools/inspect/renames-2.22.5.txt (NOTES-K3.md).
-// Official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjective.cs:506-546 (TryAddSubObjective);
+// Ref R62 — official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjective.cs:506-546 (TryAddSubObjective);
 // AIObjectiveGoTo.cs:960-982 (a go-to with repeat never completes: CheckObjectiveState returns false and IsCompleted is set
 // only on the no-repeat branch), so the "drop it when done" handler TestGo now registers on its repeating go-to never runs.
 using Barotrauma;

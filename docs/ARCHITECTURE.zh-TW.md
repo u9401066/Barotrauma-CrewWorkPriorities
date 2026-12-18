@@ -288,7 +288,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A28：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A38：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -326,6 +326,23 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
     `cwp_board legacy`）每秒全部看，和 2.22.3 一樣（`Outcomes.Tick`）；
   - A28（2.22.4 審查）分段工作的一步不會被切開：醫療回報看一個船員（`EntryOf` 每個發現都問原版一次）可能超過畫格上限幾毫秒；
     架子盤點每 16 個架子停一次。
+  - A29（2.22.5）水中被圍的人 `waterrange`（30 公尺）內的敵人算船員都知道：不看視線（`Boarding.Water.Read`）；被圍的人看得到，
+    船員和原版一樣從無線電聽到，風險上限擋住壞處；
+  - A30（2.22.5）船外支援的水中那段當直線游過去：HullChart 的直線距離、`HullGraph.DefaultSpeed`（地圖不認得水，不用穿潛水衣的速度）；
+    航道和敵人項每隔 `HostileReach` 取一點，最多 10 點，最後一點是目標（`HazardMap.AppraiseOutside`）；
+  - A31（2.22.5）船外有武器的人算 `BoardThreat` 0.3，和登敵船一樣；船外的危險是 `WaterHumanDanger` 0.05，在原版戰力 / 5000 的尺度上
+    介於 Crawler（0.02）和 Hammerhead（0.1）之間；
+  - A32（2.22.5）船務層查看的利害（撞擊或爆炸聲，或開著的破洞旁的線索）：S = 0.02 × 船上人數、q 0.3、時鐘 120 秒（`Weights.Survey*`）；
+    一般層的查看沿用舊的優先度當分數：煙 50、聲響 40；
+  - A33（2.22.5）收尾的電力回報列出低於 50% 的電池（`Recovery.Power`）；只回報，2.22.7 的帳本會取代它；
+  - A34（2.22.5）水中被圍的人附近的怪物算 `BoardThreat` × min(3, 戰力 / 100) 個武裝的人（一隻 Crawler 算一個）；船外的危險照原版
+    戰力 / 5000（Ref R48）；
+  - A35（2.22.5）`water.nobody` 的「不准出艙」理由：敵船那句已經說過「留在船上」時，從 StayInside 開始的 30 秒內算已經說過，玩家不會聽兩次；
+  - A36（2.22.5）抵銷威脅的能打的人只算在船外、在被圍的人附近的船員，不算船裡的人（`q_raw = Σ 權重 − 0.3 × 武裝的人`）；
+  - A37（2.22.5）事故簿直接從進行中的狀態收掉的破洞或火災（玩家焊好的洞、別人滅掉的火），在它「已控制」計數增加的那一秒也開收尾清單；
+    兩件同時消失可能都開；每個動作仍由檢查和重開門的條件把關（`RecoveryBook.Lists`）；
+  - A38（2.22.5）敵船收尾清單的「戰鬥關門」回報：數自己船上房間之間、一邊水超過 30% 或有火、而門控紀錄沒有的關著的門，
+    等 BattleDoors 自己公開它的清單為止（`Recovery.KeptShut`）。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -450,6 +467,9 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 | `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
 | `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |
 | `IncidentBook.Sources` | `EnemyVessel.Feed`、`Breach.Feed`、`Fire.Feed` | 事故簿（L1）從 App 拿每種事故的訊號（2.22.2；破洞和火災 2.22.4） |
+| `HazardMap.HostileOutside`（`App/RiskSources.cs`） | `Boarding.Water.Danger` | 船外的風險項算開放水域這一秒快取的敵人，每次估算每個只算一次（2.22.5） |
+| `RecoveryBook.Builders`／`Probe`／`Quiet`／`SayDone` | 每種事故的 `Recovery.Build`、`Recovery.Probe`、`ShipSignalSource.RecoveryQuiet`、`Recovery.SayDone` | 收尾清單（工作板層）拿到項目、檢查、安靜條件和合併的完成句，不直接叫功能（2.22.5） |
+| `BoardJobs.Sources`（2.22.5 新增） | `Recovery.PublishJobs`、`Investigation.Publish` | 重開門和查看線索是工作板的工作（2.22.5） |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。

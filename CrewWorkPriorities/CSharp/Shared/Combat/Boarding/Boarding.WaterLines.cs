@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
                         Journal.Note(Tag, $"{charge.Name} {PlaceWords(charge)}，派不出人：{dead.Reason}", always: true);
                     }
                     if (!PlayerWatch.IsHuman(charge) || charge.IsIncapacitated || now - dead.Since < NobodyAfter || now - ep.NobodySaid < NobodyEvery) { continue; }
-                    // APPROX: the enemy-vessel line that said "stay inside" is taken as said when the StayInside window opened.
+                    // APPROX (A35): the enemy-vessel line that said "stay inside" is taken as said when the StayInside window opened.
                     if (dead.Reason == HazardMap.BarredOutside && now - stayOpenedAt < StaySaidWindow) { continue; }
                     var speaker = Speaker(charge);
                     if (speaker == null) { continue; }

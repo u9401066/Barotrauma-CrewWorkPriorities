@@ -19,7 +19,7 @@
 # 11. (2.22.4, SPEC-2.22.4 A10) the docs grep: ARCHITECTURE (both languages) and the design doc name the ship mode, the
 #     bots' states, the breach and fire incidents and the frame driver's phases
 # 12. (2.22.5, SPEC-2.22.5 A4) the wraps grep: each of the 7 leave/hold objectives derives from CwpRetreat or CwpGoHold
-#     (a warning until K3 merges, then an error: set $WrapsEnforced), and no door is written with TrySetState outside
+#     (an error since K3 merged: $WrapsEnforced), and no door is written with TrySetState outside
 #     the two 2.22.4 writers (BattleDoors.cs; Doorways.Closing.cs, the caught-in-a-hatch release) (doors go through
 #     AIObjectiveCloseDoor; the Dev scenarios set up their test state)
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
@@ -121,9 +121,9 @@ foreach ($doc in $a10Docs) {
 }
 "GREPS A10 docs=$($a10Docs.Count) terms=$($a10Terms.Count) missing=$a10"
 if ($a10 -gt 0) { $failed++ }
-# 2.22.5 (A4): the wraps (K3) and the door writes. $WrapsEnforced: false until K3 merges (a missing base is a warning),
-# then true (an error). The files are the 7 classes of SPEC-2.22.5 §3.7 by path.
-$WrapsEnforced = $false
+# 2.22.5 (A4): the wraps (K3) and the door writes. $WrapsEnforced: true since K3 merged (a missing base is an error).
+# The files are the 7 classes of SPEC-2.22.5 §3.7 by path.
+$WrapsEnforced = $true
 $wrapFiles = @('DamageControl\Fire\AIObjectiveLeaveFire.cs', 'DamageControl\Reactor\AIObjectiveLeaveBlast.cs',
     'Exploration\Hazards\AIObjectiveLeaveHazard.cs', 'Logistics\DivingGear\AIObjectiveAirPocket.cs',
     'Medical\Briefing\AIObjectiveStandBy.cs', 'Escort\Tasks\AIObjectiveEscortReach.cs', 'Dev\AIObjectiveTestGo.cs')

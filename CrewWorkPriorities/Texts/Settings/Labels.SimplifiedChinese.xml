@@ -212,8 +212,8 @@
   <cwp.setting.machinefixes.botmachine.desc>bot 倒地、照命令、不适合、逃生，都由它的状态机判断（只会更严）。关：照旧的检查。</cwp.setting.machinefixes.botmachine.desc>
   <cwp.setting.machinefixes.leasemachine>租约状态检查</cwp.setting.machinefixes.leasemachine>
   <cwp.setting.machinefixes.leasemachine.desc>工作状态的每次改变都照允许的步骤检查。关：直接写，不检查。</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>陪同与看守的状态镜像（2.22.4 未实现）</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>保留：2.22.4 没有做，这个开关目前没有作用。预定：陪同出舱和反应堆看守的阶段当成状态机记录（只读）。</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.mirrors>陪同与看炉的状态镜像（只读）</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>陪同出舱的阶段与看守反应堆的状态，每次改变都对照状态表；表上不允许的转移只记一行并计数，不会改变机器人的行为。</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>照命令时问玩家</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得开的人时，问下命令的玩家。绝不改命令。</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.machinefixes.shipmode>全船状态</cwp.setting.machinefixes.shipmode>
