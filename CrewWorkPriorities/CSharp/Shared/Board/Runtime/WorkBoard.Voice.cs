@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
             var first = critical[0];
             Character speaker = null;
             string main = null, how = null, by = null;
+            bool nobody = false;
             if (!firstUnstaffed && LateRow(first.Key) is BacklogRow row && Member(row.By) is Character scheduled && Voices(scheduled, needFree: false))
             {
                 speaker = scheduled;
@@ -55,6 +56,7 @@ namespace CrewWorkPriorities
                     by = "沒被命令的人";
                 }
                 main = Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
+                nobody = true;
             }
             if (speaker == null)
             {
@@ -84,7 +86,13 @@ namespace CrewWorkPriorities
             Audit.Count(Audit.Mechanism.Backlog, "說話的人：" + by);
             float gap = Settings.BacklogGap;
             var who = speaker;
-            Defer(who, () => Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true));
+            // 2.22.4 recheck (r2a-1, r2a-7): a delivered "nobody can get away" line for a breach or fire stands for that
+            // incident's own line this run (IncidentBook.BoardSaid), so one event gets one line.
+            var said = first;
+            Defer(who, () =>
+            {
+                if (Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true) && nobody) { IncidentBook.BoardSaid(said); }
+            });
         }
 
         /// <summary>The forecast's Late row of a task (null: none).</summary>

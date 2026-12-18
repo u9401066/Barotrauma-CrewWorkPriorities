@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         Roster = 5,
         /// <summary>工作板：求解: WorkBoard.ComputeSolve, Actuator.Watch.</summary>
         Solve = 6,
-        /// <summary>結果監看: Outcomes.Tick (deferrable).</summary>
+        /// <summary>結果監看: Outcomes.Slice (deferrable; the lazy chain calls Outcomes.Tick).</summary>
         Outcomes = 7,
     }
 

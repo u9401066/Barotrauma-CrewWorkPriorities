@@ -40,9 +40,30 @@ namespace CrewWorkPriorities
             if (teamComplete && TeamFor(hull) == 0) { return "滅火隊在別的房間"; }
             // 2.22.4 review (incidents-2): the team is complete and its members are on other rooms (TeamHull: the nearest
             // first); the rest are held back on purpose (HoldsBack), so this room waits for a member to come free.
-            if (teamComplete && assigned.Count > 0) { return "滅火隊滿了，先打別的房間"; }
+            // 2.22.4 recheck (r2a-2): only while no other room has more members than its own share (TeamFor); a member over
+            // its room's share while this one has none is no reason: null, so the line and I2 still report this room.
+            if (teamComplete && assigned.Count > 0 && !OverShareElsewhere(hull)) { return "滅火隊滿了，先打別的房間"; }
             if (!AnyFireFighterProfile()) { return "沒有人的工作表有滅火"; }
             return null;
+        }
+
+        /// <summary>
+        /// 2.22.4 recheck (r2a-2): some other burning room holds more fire-team leases than its share (<see cref="TeamFor"/>;
+        /// TeamHull sends a member to its nearest burning room whatever the share). No allocation of its own.
+        /// </summary>
+        private static bool OverShareElsewhere(Hull hull)
+        {
+            foreach (var h in burning)
+            {
+                if (h == hull) { continue; }
+                int on = 0;
+                foreach (var bot in book.Holders)
+                {
+                    if (book.Of(bot) is BoardLease lease && lease.Key.Target == h.ID) { on++; }
+                }
+                if (on > TeamFor(h)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>A team member's lease on this room's fire (its key's target; an unparked one first; null: none).</summary>

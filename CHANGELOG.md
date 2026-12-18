@@ -96,7 +96,7 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
   **A21** the bot machine's dwells; **A22** the incidents' horizons, recovery thresholds and the 300 px outside welder;
   **A23** the post stakes (0.15 / 0.2 of the people aboard, 60 s clock); **A24** sampled patches left out of the frame
   mark; **A25** 0.5 welding-fuel points a second per welder; **A26** the item snapshot about 1 s old plus its walk, at
-  most 10 s; **A27** the five rotated monitors run every 5 s each; **A28** one spread-job step is not cut (one Neurotrauma
+  most 10 s; **A27** the four rotated monitors run every 4 s each under the frame driver; **A28** one spread-job step is not cut (one Neurotrauma
   patient of the medical look can take a few ms past the frame cap).
 - Only five timers use `Cadence.Due` and its deterministic offset (Armory, Husks, the deaths watch, Gunnery,
   CombatGear); the 127 raw module timers still fire unstaggered. They move in 2.22.10.
@@ -108,9 +108,7 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
   in a large breach, the order ask's wording, the post stakes in a pirate fight.
 - Deviations from the spec, kept on purpose: the bot machine has five extra edges (Outside/AtOutpost to Reflex, Down,
   OffDuty) that rule 7 needs; the order-ask wording uses nouns ("[room]的[what]需要人"); the Combat self-check accepts an
-  enemy vessel in Assigned/Working as engaged; the enemy vessel's Assigned, Contained and Recovered are Held ("敵船還在附近",
-  D10) instead of the spec's Watched 600/900/900 s, because an enemy that stays near is not CWP's to move (Working stays
-  Watched 1800 s).
+  enemy vessel in Assigned/Working as engaged.
 
 ### For developers
 - New: `Domain/Machines` state kinds (Timed, Watched, Held, Ground, Terminal) and `MachineCatalog` with the static
@@ -137,8 +135,8 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
   failure memory, the seal offer's own block; `FireFighting.CanJoin`: held back, knows the fire, may fight, wounded,
   profile). A complete fire team busy in another room is a declared reason (「滅火隊滿了，先打別的房間」), and a parked
   seal or fire lease is one too (「… 的補洞工作暫停中」).
-- **I2:** a breach or fire run with a declared reason is not raised past its horizon; the enemy vessel's Assigned,
-  Contained and Recovered are Held. The I2 check 「逾時未報」 allows for the monitor's own cadence.
+- **I2:** a breach or fire run with a declared reason is not raised past its horizon. The I2 check 「逾時未報」 allows
+  for the monitor's own cadence.
 - **The radio line:** the board's 「沒人走得開」 is muted only after the incident's own line was really said; a line the
   crisis caps dropped is tried again. The order ask is marked and counted only when it was said.
 - **Breach states:** a welder moving from one gap to the next in the same room keeps the incident Working (2 s grace),
@@ -147,9 +145,10 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
 - **Regression counter** 「破洞沒人管先修裝置」 counts only breaches with no declared reason.
 - **Performance:** the item snapshot is swapped in as soon as its walk ends (at most about 1 s old again); the medic's
   device batch counts live, so a device just made is no longer judged cancelled and made twice. The shelf survey yields
-  every 16 shelves. The weld-tool check reads the snapshot's tag list instead of every item. The monitors run crew,
-  clocks and losses every second and the other five in rotation, and a deferred phase 7 still runs the every-second
-  three. A spread pass left half done over 0.5 s (slicer or driver off) is dropped, never finished with old reads.
+  every 16 shelves. The weld-tool check reads the snapshot's tag list instead of every item. Under the frame driver the
+  monitors run crew, clocks, losses and close combat every second and the other four in rotation, and a deferred phase 7
+  still runs the every-second four. A spread pass left half done over 0.5 s (slicer or driver off) is dropped, never
+  finished with old reads.
 - **Logs:** breach and fire key lines only for begin, →Unstaffed and →Contained (at most 3 per run); the damage-control
   line no longer prints 據點/下一圈.
 - **Settings:** `patchclock` applies from the next round (window and labels); `mirrors` labelled "not used in 2.22.4";
@@ -161,6 +160,19 @@ greps. `inspect.ps1 compare` was run on the server build (see "For developers").
   incidents, the frame driver and the old damage paths; D11 narrowed to the five `Cadence.Due` sites; the design doc's
   2.22.4 status, state kinds, D10/D11; TESTING's 2.22.4 lines; VANILLA-NOTES; REFERENCES R45-R47; the package notes
   (NOTES-K1..K4) folded into the docs and removed.
+
+### Second recheck (same switches)
+- **One radio line per breach or fire:** once the board's 「…沒人走得開，誰能去？」 is said for a breach or fire nobody is
+  on, the incident's own 「…現在沒人能去補／滅」 is not said after it (and the other way round). F3: 「工作板那句已說」.
+- **A room left with no fire-team member** while another room has more than its share is no longer excused as
+  「滅火隊滿了，先打別的房間」: its line and the I2 check report it again.
+- **The order ask:** a question your teammate's bot could not say (you were busy, or the crisis cap) moves on to the next
+  ordered bot the next minute, instead of the same bot trying again.
+- **slicer=false and `cwp_board legacy`** run every outcome monitor every second, exactly as 2.22.3. With the frame
+  driver, close combat is looked at every second too (its checks need it); the other four rotate.
+- **Enemy vessel incident:** Assigned, Contained and Recovered are Watched 600/900/900 s again, as the spec says (an
+  enemy that lingers past that prints the I2 line); D10's held states stay a player's order, downed and docked.
+- **Second gunner:** in combat only the manned gun carries the ship stake; the second gunner stays a standby hand.
 
 ## [2.22.3] - 2026-12-18
 

@@ -14,11 +14,14 @@ namespace CrewWorkPriorities
     {
         /// <summary>A task is asked about at most this often (seconds), whoever asks.</summary>
         private const double OrderAskRepeat = 60;
-        /// <summary>A task whose ask is waiting to be said (or was dropped) is not asked again for this long (seconds).</summary>
-        private const double OrderAskPending = 5;
 
         /// <summary>The (bot, task) pairs already asked this round.</summary>
         private static readonly HashSet<(int, WorkKey)> orderAsked = new HashSet<(int, WorkKey)>();
+        /// <summary>
+        /// 2.22.4 recheck (r2a-3): the (bot, task) pairs whose ask was tried (said, or dropped by the D7 caps or the out-of-place gate):
+        /// the next ask of the task goes to the next ordered bot; once every one was tried they start again.
+        /// </summary>
+        private static readonly HashSet<(int, WorkKey)> orderTried = new HashSet<(int, WorkKey)>();
         /// <summary>When each task was last asked about.</summary>
         private static readonly Dictionary<WorkKey, double> orderAskedAt = new Dictionary<WorkKey, double>();
 
@@ -38,7 +41,7 @@ namespace CrewWorkPriorities
             if (orderAskedAt.TryGetValue(key, out double at) && now - at < OrderAskRepeat) { return; }
             var need = FreeNeed.For(offer);
             var ordered = need.With(FreeFlags.AllowOrdered);
-            Character asker = null, player = null;
+            Character asker = null, player = null, again = null, againPlayer = null;
             var bots = Roster.Bots;
             for (int i = 0; i < bots.Count; i++)
             {
@@ -48,14 +51,27 @@ namespace CrewWorkPriorities
                 if (asker != null || orderAsked.Contains((bot.ID, key)) || Roster.WhyNot(bot, ordered) != null) { continue; }
                 if (OrderGiverOf(bot) is Character giver)
                 {
+                    // 2.22.4 recheck (r2a-3): a bot whose ask was dropped waits until every other ordered bot was tried.
+                    if (orderTried.Contains((bot.ID, key))) { if (again == null) { again = bot; againPlayer = giver; } continue; }
                     asker = bot;
                     player = giver;
                 }
             }
+            if (asker == null && again != null)
+            {
+                for (int i = 0; i < bots.Count; i++)
+                {
+                    if (bots[i] != null) { orderTried.Remove((bots[i].ID, key)); }
+                }
+                asker = again;
+                player = againPlayer;
+            }
             if (asker == null) { return; }
-            // 2.22.4 review (experience-6): asked, counted and journalled only when the line was really said (the D7 caps or
-            // the out-of-place gate may drop it); until then the task waits a few seconds, then may be asked again.
-            orderAskedAt[key] = now - OrderAskRepeat + OrderAskPending;
+            // 2.22.4 review (experience-6): counted and journalled only when the line was really said (the D7 caps or the
+            // out-of-place gate may drop it). 2.22.4 recheck (r2a-3): the task is asked at most once a minute either way (the
+            // dead-letter line that calls this is once a minute too); a dropped ask moves on to the next ordered bot.
+            orderAskedAt[key] = now;
+            orderTried.Add((asker.ID, key));
             string room = HullChart.RoomName(Leases.HullOf(offer.SiteHull));
             string what = Lines.Get("board.kind." + WorkKinds.Id(key.Kind), WorkKinds.Label(key.Kind));
             string text = Lines.Get("bot.ordered.needed", "[player]，[room]的[what]需要人，只有我走得開，但我還在照你的命令做。要我去嗎？",
@@ -69,7 +85,6 @@ namespace CrewWorkPriorities
             {
                 if (!Speech.SayTo(speaker, to, Talk.Help, Topic.Board, text, "cwporderask", eventKey, stake, (float)OrderAskRepeat)) { return; }
                 orderAsked.Add((speaker.ID, key));
-                orderAskedAt[key] = Timing.TotalTime;
                 OrderAsks++;
                 Journal.Note(Journal.Hands, $"{speaker.Name} 問 {to.Name}：{label} 只有他走得開，但他在照玩家命令（只問，不改命令）");
             });
@@ -92,6 +107,7 @@ namespace CrewWorkPriorities
         private static void ResetOrderAsk()
         {
             orderAsked.Clear();
+            orderTried.Clear();
             orderAskedAt.Clear();
             OrderAsks = 0;
         }

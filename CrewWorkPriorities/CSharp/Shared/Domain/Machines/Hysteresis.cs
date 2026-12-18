@@ -81,9 +81,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.4 review (machines-8): the enemy vessel's Working (a fight) I2 horizon (Watched, seconds): a long battle is
-        /// possible, one of half an hour is stuck. Its Assigned, Contained and Recovered are Held by the enemy (IncidentMachine).
+        /// possible, one of half an hour is stuck.
         /// </summary>
         public const float EnemyWorkingHorizon = 1800f;
+        /// <summary>2.22.4 (§4, §3.1 rule 5; recheck r2a-6): an enemy vessel assigned this long without a fight is watched (I2), not moved.</summary>
+        public const float EnemyAssignedHorizon = 600f;
+        /// <summary>2.22.4 (§4; recheck r2a-6): contained (no turret able to fire, hostiles left) this long is watched (I2).</summary>
+        public const float EnemyContainedHorizon = 900f;
+        /// <summary>2.22.4 (§4; recheck r2a-6): recovered and not yet cleared this long is watched (I2).</summary>
+        public const float EnemyRecoveredHorizon = 900f;
 
         /// <summary>The lease mirror's Travelling horizon (Watched, seconds).</summary>
         public const float LeaseTravelHorizon = 150f;

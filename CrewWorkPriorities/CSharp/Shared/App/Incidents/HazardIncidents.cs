@@ -153,7 +153,8 @@ namespace CrewWorkPriorities
                 : Lines.Get("incident.breach.nobody", "[room]破了洞，現在沒人能去補（[why]）！", ("room", room), ("why", why));
             var stake = kind == IncidentKind.Fire && PeopleNear(hull) ? Speech.LifeWarning : ShipWarning;
             // 2.22.4 review (experience-3): said once the radio delivered it; a line the crisis caps (D7) dropped is tried again
-            // next second (the board's own "nobody can get away" line speaks meanwhile, IncidentBook.VoicesFor).
+            // next second (the board's own "nobody can get away" line speaks meanwhile, IncidentBook.VoicesFor). 2.22.4 recheck
+            // (r2a-1, r2a-7): once the board's line was delivered it counts as said (IncidentBook.BoardSaid), so not both.
             if (Speech.Say(speaker, Talk.Help, Topic.Damage, text, $"cwpincident{(int)kind}.{key}", IncidentBook.SpeechKey(kind, key), stake, LineCooldown))
             {
                 IncidentBook.MarkSaid(kind, key);

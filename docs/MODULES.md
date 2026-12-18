@@ -564,7 +564,7 @@ Used by: App/Incidents, App/Outcomes, Board/Jobs, Board/Journal, Board/Leases, B
 |---|---|---|
 | `IncidentBook` (2 files) | The incident book (L1, ADDENDUM §19.1): one tracked machine per incident kind, one run per key (the enemy sub's id; 2.22.4: a breach's or a fire's hull id), stepped once a second from the signals its source reports (`Observe`, `ObserveHazard`), with a journal line ("[CWP 事故]") on every change and the IncidentChanged event. Each kind runs only while its switch is on (\<IncidentFixes enemyvessel breach fire>). | 事故, reset |
 
-Uses: Board/Execution, Board/Leases, Board/Machines, Board/Runtime, Crew/Awareness, Crew/Events, Crew/Situation, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Modules
+Uses: Board/Execution, Board/Journal, Board/Leases, Board/Machines, Board/Runtime, Crew/Awareness, Crew/Events, Crew/Situation, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Modules
 
 Used by: App, App/Incidents, App/Outcomes, Board/Runtime, Combat/AmmoStock, Combat/Boarding, DamageControl/Assessment, DamageControl/Dispatch, Dev, Escort/Order, Logistics/Salvage, Medical/Supplies, Navigation/Return
 
@@ -588,7 +588,7 @@ Used by: App, App/Outcomes, Board/Execution, Combat/AmmoStock, DamageControl/Pre
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/HomeLoop, Logistics/Salvage, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/HomeLoop, Logistics/Salvage, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
 
 ### Board/Leases
 

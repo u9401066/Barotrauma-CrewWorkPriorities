@@ -83,7 +83,7 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  4 全船領域      DomainHost.Tick, IncidentBook.Tick (EnemyVessel, Breach, Fire), ShipMode.Tick (L0)
  5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
- 7 結果監看      Outcomes.Tick: crew, clocks and losses every second, one other monitor in rotation (deferrable)
+ 7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
  spread jobs     the item walk, the empties survey, the departure check, the medical look: a step at a time, never
                  past the frame cap (a single step is not cut: A28)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
@@ -414,9 +414,10 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A26 (2.22.4) the sliced item snapshot is the last complete walk: it becomes the front as soon as it ends, so it is
     at most about 1 s old plus the walk itself, and at most 10 s (`ItemScan.FrontCeiling`) before a read walks
     synchronously; every reader already checks `Removed`; a before/after count (the medic's device batch) counts live;
-  - A27 (2.22.4 review) the outcome monitors: crew, clocks and losses run every second, the other five (orders,
-    duplicates, close combat, gear, invariants) one per second in rotation, so each every 5 s; a deferred phase 7 still
-    runs the every-second three (`Outcomes.Core`);
+  - A27 (2.22.4 review) the outcome monitors under the frame driver: crew, clocks, losses and close combat (its windows
+    assume a look every second) run every second, the other four (orders, duplicates, gear, invariants) one per second
+    in rotation, so each every 4 s; a deferred phase 7 still runs the every-second four (`Outcomes.Core`); the lazy chain
+    (slicer off, `cwp_board legacy`) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
   - A28 (2.22.4 review) one spread-job step is not cut: one crewmate of the medical look (`EntryOf` asks vanilla per
     finding) can take a few ms past the frame cap; the shelf survey yields every 16 shelves.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
@@ -533,7 +534,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
 
 - **State kinds.** Every state of a machine spec (`Domain/Machines`, built with `MachineSpec.Builder`) is one of: Timed
   (it leaves by its own timeout), Watched (it may stay, but past its horizon the I2 monitor prints a red 「沒往下走也沒交出」
-  line), Held (held by something outside CWP: a player's order, downed, docked, an enemy vessel still near; D10, no
+  line), Held (held by something outside CWP: a player's order, downed, docked; D10, no
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
@@ -592,7 +593,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
 | `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds` | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
-| `Phases.Set` × 8 | the 1 Hz chain split into phases 0–7 (`ItemScan.Swap` … `Outcomes.Tick`) | The frame driver (think hook) runs one phase per frame while `<RuntimeFixes slicer>` is on; `WorldState.Refreshed` stays the lazy chain for slicer=false (2.22.4) |
+| `Phases.Set` × 8 | the 1 Hz chain split into phases 0–7 (`ItemScan.Swap` … `Outcomes.Slice`) | The frame driver (think hook) runs one phase per frame while `<RuntimeFixes slicer>` is on; `WorldState.Refreshed` stays the lazy chain for slicer=false (2.22.4) |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | The ship mode (L0) reads incidents, combat, flooding and the recall without naming a feature (2.22.4) |
 | `Speech.ShipCrisis`, `HomeScope.SubNeedsHands` | `ShipMode.Crisis`, `ShipMode.NeedsHands` while `ShipMode.Live` | The radio's crisis and the station's hands follow the ship mode; null/the old flags when `shipmode` is off (2.22.4) |
 | `IncidentBook.Sources` | `EnemyVessel.Feed`, `Breach.Feed`, `Fire.Feed` | The incident book (L1) gets each kind's signals from App (2.22.2; breach and fire 2.22.4) |

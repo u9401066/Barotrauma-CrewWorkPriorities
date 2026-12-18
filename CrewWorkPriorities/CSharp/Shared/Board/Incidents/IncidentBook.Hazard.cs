@@ -120,13 +120,39 @@ namespace CrewWorkPriorities
         /// incident is unstaffed and whose "nobody can get to it" line the radio delivered this run), so the board's own
         /// "nobody can get away" line is not said too (one line per event). 2.22.4 review (incidents-4, experience-3): only
         /// then; in every other case (detected, a declared reason or a dead letter, extra hands for an assigned hull, a line
-        /// the crisis caps dropped) the board's line speaks as in 2.22.3.
+        /// the crisis caps dropped) the board's line speaks as in 2.22.3, and once delivered it stands for the incident's
+        /// line (<see cref="BoardSaid"/>).
         /// </summary>
-        public static bool VoicesFor(in WorkOffer offer)
+        public static bool VoicesFor(in WorkOffer offer) =>
+            HazardOf(offer, out var kind, out int key) && Enabled(kind) && Spoke(kind, key);
+
+        /// <summary>
+        /// 2.22.4 recheck (r2a-1, r2a-7; §9 "one line per event, not two"): the board's own "nobody can get away" line was
+        /// delivered for this offer. A breach or fire incident on its hull that is still open with no declared reason
+        /// (Detected or Unstaffed, where the incident line would speak next) counts its line as said this run, so the incident
+        /// line is not said after it (the board said it first: in the incident's first seconds, or while a crisis cap had
+        /// dropped the incident line). Journal line 「工作板那句已說」.
+        /// </summary>
+        public static void BoardSaid(in WorkOffer offer)
         {
-            if (offer.Key.Kind == WorkKind.FireTeam) { return Enabled(IncidentKind.Fire) && Spoke(IncidentKind.Fire, offer.Key.Target); }
+            if (!HazardOf(offer, out var kind, out int key) || !Enabled(kind) || !runs.TryGetValue((kind, key), out var run)) { return; }
+            if (run.Said || run.Deferred != null) { return; }
+            var state = State(kind, key);
+            if (state != IncidentState.Detected && state != IncidentState.Unstaffed) { return; }
+            run.Said = true;
+            Journal.Note("事故", $"{(kind == IncidentKind.Fire ? IncidentMachine.FireName : IncidentMachine.BreachName)} {run.Who}：工作板那句已說（沒人走得開），事故那句這次不再說");
+        }
+
+        /// <summary>The breach or fire incident an offer is about (a fire team: its target hull; a seal duty: its site hull); false: neither.</summary>
+        private static bool HazardOf(in WorkOffer offer, out IncidentKind kind, out int key)
+        {
+            kind = IncidentKind.Fire;
+            key = 0;
+            if (offer.Key.Kind == WorkKind.FireTeam) { key = offer.Key.Target; return true; }
             if (offer.Key.Kind != WorkKind.DamageDuty || (offer.Needs & WorkNeeds.Welder) == 0) { return false; }
-            return Enabled(IncidentKind.Breach) && Spoke(IncidentKind.Breach, offer.SiteHull);
+            kind = IncidentKind.Breach;
+            key = offer.SiteHull;
+            return true;
         }
 
         /// <summary>The incident of this kind and key is unstaffed and its line was delivered this run.</summary>

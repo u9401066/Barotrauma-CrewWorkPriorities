@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentBook.Tick(); ShipMode.Tick(); }, 2f, false);
             Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
-            Phases.Set(Phase.Outcomes, Outcomes.Tick, 1f, true);
+            Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);
             // 2.22.4 review (runtime-3): deferred, phase 7 still looks at the crew, the clocks and the losses every second.
             Phases.SetLight(Phase.Outcomes, Outcomes.Core);
             // 2.22.4: the ship mode's signals (App reads every layer; K2 fills the reads).

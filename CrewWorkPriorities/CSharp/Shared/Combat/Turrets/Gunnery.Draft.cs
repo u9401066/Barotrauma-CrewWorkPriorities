@@ -76,15 +76,17 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The Gun offer of a turret: its worth in the planner's seconds (at least 1), Station class, continuous, the room
         /// the gunner sits in, and the lead threat's arrival as its clock during a fight or the alert. 2.22.4 (§3.7): in Combat
-        /// ship mode a stated Ship stake and a clock (<see cref="PostStake"/>, <see cref="PostClock"/>).
+        /// ship mode a stated Ship stake and a clock (<see cref="PostStake"/>, <see cref="PostClock"/>), on the post itself only
+        /// (sub 0): the second gunner's offer (sub 1, a standby hand) stays Rest (2.22.4 recheck r2b-1).
         /// </summary>
         private static WorkOffer OfferFor(Gun g, int sub = 0, float? value = null)
         {
             if (sub == 0 && value == null && g?.Item != null && gunOffers.TryGetValue(g.Item, out var known)) { return known; }
             bool clocked = (WorldState.InCombat || Timing.TotalTime < alertUntil) && FreshLead;
+            float clock = clocked ? Math.Max(1f, leadArrival) : float.PositiveInfinity;
             return new WorkOffer(GunKey(g, sub), g?.Name ?? "砲塔", "砲塔值班", Math.Max(1f, value ?? FacingValue),
-                clock: PostClock(clocked ? Math.Max(1f, leadArrival) : float.PositiveInfinity), siteHull: SiteOf(g)?.ID ?? 0, cls: WorkClass.Station,
-                continuity: Continuity.Continuous, ttl: OfferTtl, stake: PostStake());
+                clock: sub == 0 ? PostClock(clock) : clock, siteHull: SiteOf(g)?.ID ?? 0, cls: WorkClass.Station,
+                continuity: Continuity.Continuous, ttl: OfferTtl, stake: sub == 0 ? PostStake() : null);
         }
 
         /// <summary>The watch's offer (Sub 1: the next watcher's during a handover): a lookout (low) in peace, its turret's worth once something is known out there.</summary>

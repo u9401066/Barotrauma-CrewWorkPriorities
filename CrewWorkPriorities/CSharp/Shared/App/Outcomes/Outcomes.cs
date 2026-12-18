@@ -21,15 +21,20 @@ namespace CrewWorkPriorities
 
         /// <summary>Game seconds of the last tick.</summary>
         private static double lastTick = double.NegativeInfinity;
-        /// <summary>The monitors run at every tick (cheap, and a down or a clock must be sampled each second).</summary>
-        private static readonly Action<double> readCrew = ReadCrew, watchClocks = WatchClocks, watchLosses = WatchLosses;
         /// <summary>
-        /// 2.22.4 review (runtime-3, spec-6; §3.6 phase 7 "one monitor per cycle round-robin"): the monitors taken in turn, one
-        /// per tick, so each runs every 5 s (APPROX A27). Their own clocks are game seconds, so a slower look only delays a line.
+        /// The monitors run at every tick (cheap, and a down or a clock must be sampled each second). 2.22.4 recheck (r2a-5):
+        /// close combat too: its windows (A5f 1.5 s, A5h 2-4 s, the unanswered hit 2 s, the shot memory 5 s) assume a look
+        /// every second.
+        /// </summary>
+        private static readonly Action<double> readCrew = ReadCrew, watchClocks = WatchClocks, watchLosses = WatchLosses, watchCloseCombat = WatchCloseCombat;
+        /// <summary>
+        /// 2.22.4 review (runtime-3, spec-6; §3.6 phase 7 "one monitor per cycle round-robin"): with the frame driver, the
+        /// monitors taken in turn, one per tick, so each runs every 4 s (APPROX A27); their own clocks are game seconds, so a
+        /// slower look only delays a line. The lazy chain (slicer off, cwp_board legacy) runs them all every second (2.22.3).
         /// </summary>
         private static readonly (string What, Action<double> Run)[] rotated =
         {
-            ("命令", WatchOrders), ("重複", WatchDuplicates), ("近身協同", WatchCloseCombat), ("戰備換裝", WatchGear),
+            ("命令", WatchOrders), ("重複", WatchDuplicates), ("戰備換裝", WatchGear),
             // 2.22.0: the invariant monitors (I1, I2, I5…; Outcomes.Invariants.cs).
             ("不變式", WatchInvariants),
         };
@@ -71,21 +76,30 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second, after the work board's tick (Wiring: WorldState.Refreshed; phase 7 with the slicer): the crew's
-        /// state, the clock watch (1e, with the breach and fire I1) and the losses and casualties every time, then one of the
-        /// others in turn (orders, duplicated work, close combat, gear, the invariants), each in its own try (an audit never
-        /// breaks a tick). No allocation of its own.
+        /// Once a second, after the work board's tick, in the lazy chain (Wiring: WorldState.Refreshed; the slicer off, a
+        /// cwp_board legacy round, or no frame for 2 s): every monitor, as in 2.22.3 (2.22.4 recheck r2a-4), each in its own
+        /// try (an audit never breaks a tick). No allocation of its own.
         /// </summary>
-        public static void Tick() => Run(rotate: true);
+        public static void Tick() => Run(rotate: false, all: true);
+
+        /// <summary>
+        /// Phase 7 of the frame driver (2.22.4 §3.6): the crew's state, the clock watch (1e, with the breach and fire I1), the
+        /// losses and casualties and close combat every time, then one of the others in turn (orders, duplicated work, gear,
+        /// the invariants).
+        /// </summary>
+        public static void Slice() => Run(rotate: true, all: false);
 
         /// <summary>
         /// 2.22.4 review (runtime-3): what phase 7 still runs on a cycle it is deferred in (Phases.SetLight): the crew, the
-        /// clock watch and the losses, so a down and revive within 5 s is still counted and I1 is not late.
+        /// clock watch, the losses and close combat, so a down and revive within 5 s is still counted and I1 is not late.
         /// </summary>
-        internal static void Core() => Run(rotate: false);
+        internal static void Core() => Run(rotate: false, all: false);
 
-        /// <summary>The monitors of one tick: the three every-second ones, then (<paramref name="rotate"/>) the next in turn.</summary>
-        private static void Run(bool rotate)
+        /// <summary>
+        /// The monitors of one tick: the every-second ones, then (<paramref name="rotate"/>) the next in turn, or
+        /// (<paramref name="all"/>) every other one.
+        /// </summary>
+        private static void Run(bool rotate, bool all)
         {
             if (!Audit.On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
@@ -98,6 +112,12 @@ namespace CrewWorkPriorities
                 Guard("名單", readCrew, now);
                 Guard("時鐘", watchClocks, now);
                 Guard("傷亡", watchLosses, now);
+                Guard("近身協同", watchCloseCombat, now);
+                if (all)
+                {
+                    for (int i = 0; i < rotated.Length; i++) { Guard(rotated[i].What, rotated[i].Run, now); }
+                    return;
+                }
                 if (!rotate) { return; }
                 var next = rotated[turn];
                 turn = (turn + 1) % rotated.Length;

@@ -4,10 +4,11 @@
 // 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.2): IncidentKind.Breach/Fire, the events Arrive/Contain/Drop/Recover and the Breach()/Fire()
 // specs (the §3.4 table) are frozen surface. Owner after fan-out: K3 (the explicit ignores of the enemy-vessel events and
 // rule 6, EnemyVessel's four Resting states to Watched 600/1800/900/900, any refinement reported in NOTES-K3).
-// 2.22.4 K3: done. Every (state, event) pair is an edge or an explicit ignore with its reason (rule 6). 2.22.4 review
-// (machines-4, machines-8): the enemy vessel's Assigned/Contained/Recovered are Held ("敵船還在附近": the enemy's presence is
-// outside CWP, D10), Working stays Watched with Hysteresis.EnemyWorkingHorizon. The hazard states follow the fire-service
-// incident phases (dispatched, on scene, under control, overhaul, cleared; idea only, Ref R46).
+// 2.22.4 K3: done. Every (state, event) pair is an edge or an explicit ignore with its reason (rule 6). The enemy vessel's
+// Assigned/Working/Contained/Recovered are Watched 600/1800/900/900 s as the spec says (§4; the horizons in Hysteresis;
+// 2.22.4 recheck r2a-6 undid the review's Held, which D10 does not cover: its holders are a player's order, downed and
+// docked). The hazard states follow the fire-service incident phases (dispatched, on scene, under control, overhaul,
+// cleared; idea only, Ref R46).
 namespace CrewWorkPriorities
 {
     /// <summary>What an incident is about (2.22.2: the enemy vessel; 2.22.4: breaches and fires, keyed by hull).</summary>
@@ -96,13 +97,6 @@ namespace CrewWorkPriorities
         /// <summary>Seconds assigned with nobody of ours assigned any more before it goes back to detected (IncidentEvent.Lapse).</summary>
         public const float AssignedTimeout = 60f;
         /// <summary>
-        /// 2.22.4 review (machines-4, D10): who holds an enemy vessel's Assigned, Contained and Recovered: the enemy itself,
-        /// still near with able hostiles or manned turrets (outside CWP), so they are Held, not watched by I2; each leaves on
-        /// Vanished, Clear or a fight.
-        /// </summary>
-        private const string EnemyNear = "敵船還在附近";
-
-        /// <summary>
         /// The enemy vessel's spec; <paramref name="closedFor"/> is the cleared phase's length (&lt;IncidentFixes salvagetime&gt;,
         /// fixed when the book is built). Relapse goes to Working from every state but Retired.
         /// </summary>
@@ -110,10 +104,10 @@ namespace CrewWorkPriorities
             MachineSpec<IncidentState, IncidentEvent>.Define(EnemyVesselName, IncidentState.Detected)
                 .State(IncidentState.Detected, "察覺", DetectedTimeout, IncidentState.Unstaffed)
                 .State(IncidentState.Unstaffed, "沒人扛", UnstaffedTimeout, IncidentState.Detected)
-                .Held(IncidentState.Assigned, "已派", EnemyNear)
+                .Watched(IncidentState.Assigned, "已派", Hysteresis.EnemyAssignedHorizon)
                 .Watched(IncidentState.Working, "交戰中", Hysteresis.EnemyWorkingHorizon)
-                .Held(IncidentState.Contained, "壓制、未肅清", EnemyNear)
-                .Held(IncidentState.Recovered, "我方穩住", EnemyNear)
+                .Watched(IncidentState.Contained, "壓制、未肅清", Hysteresis.EnemyContainedHorizon)
+                .Watched(IncidentState.Recovered, "我方穩住", Hysteresis.EnemyRecoveredHorizon)
                 .State(IncidentState.Closed, "已肅清", closedFor, IncidentState.Retired)
                 .Terminal(IncidentState.Retired, "結束")
                 .On(IncidentState.Detected, IncidentEvent.Assign, IncidentState.Assigned)

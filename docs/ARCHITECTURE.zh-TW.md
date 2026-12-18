@@ -74,7 +74,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  4 全船領域      DomainHost.Tick、IncidentBook.Tick（敵船、破洞、火災）、ShipMode.Tick（L0）
  5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
  6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
- 7 結果監看      Outcomes.Tick：名單、時鐘、傷亡每秒看，其他監看輪流每秒一個（可延後）
+ 7 結果監看      Outcomes.Slice：名單、時鐘、傷亡、近身協同每秒看，其他監看輪流每秒一個（可延後）
  分段工作        物品掃描、空罐盤點、出航檢查、醫療回報：一次一步，不超過畫格上限（單一步不會被切開：A28）
 分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
  → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
@@ -321,8 +321,9 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
     （`DamageControl.WeldBurnPerSecond`）；
   - A26（2.22.4）分段的物品快照是最後一份完整的掃描，掃完馬上換上，所以最多晚大約 1 秒加上掃描本身，最多 10 秒
     （`ItemScan.FrontCeiling`），超過就讀的人自己同步掃；讀的人本來就會檢查 `Removed`；前後比較的數量（醫護做的醫療裝置）直接數；
-  - A27（2.22.4 審查）結果監看：名單、時鐘、傷亡每秒看，其他五個（命令、重複、近身協同、戰備換裝、不變式）每秒輪一個，
-    所以各 5 秒一次；相位 7 被延後時，每秒那三個照跑（`Outcomes.Core`）；
+  - A27（2.22.4 審查）畫格驅動下的結果監看：名單、時鐘、傷亡、近身協同（它的時間窗假設每秒看一次）每秒看，其他四個（命令、重複、
+    戰備換裝、不變式）每秒輪一個，所以各 4 秒一次；相位 7 被延後時，每秒那四個照跑（`Outcomes.Core`）；舊的連鎖（slicer 關、
+    `cwp_board legacy`）每秒全部看，和 2.22.3 一樣（`Outcomes.Tick`）；
   - A28（2.22.4 審查）分段工作的一步不會被切開：醫療回報看一個船員（`EntryOf` 每個發現都問原版一次）可能超過畫格上限幾毫秒；
     架子盤點每 16 個架子停一次。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
@@ -397,7 +398,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 
 - **狀態種類**：狀態機規格（`Domain/Machines`，用 `MachineSpec.Builder` 建）的每個狀態是其中一種：定時（Timed，逾時就離開）、
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
-  靠港、敵船還在附近；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
+  靠港；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
 - **目錄和檢查器**：`MachineCatalog` 列出七份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2）。
   check-all 的 `MACHINES specs=7 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
@@ -444,7 +445,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds` | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
-| `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Tick`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
+| `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Slice`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
 | `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |
 | `IncidentBook.Sources` | `EnemyVessel.Feed`、`Breach.Feed`、`Fire.Feed` | 事故簿（L1）從 App 拿每種事故的訊號（2.22.2；破洞和火災 2.22.4） |

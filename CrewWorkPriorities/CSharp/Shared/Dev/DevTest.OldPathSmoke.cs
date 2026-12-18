@@ -39,7 +39,8 @@ namespace CrewWorkPriorities
             {
                 var o = entry.Offer;
                 // Published before the stakes started (a Gun offer lives two updates): not judged.
-                if ((o.Key.Kind != WorkKind.Gun && o.Key.Kind != WorkKind.Helm) || entry.LastHeard <= since) { continue; }
+                // 2.22.4 recheck (r2b-1): the second gunner (Gun sub 1) is a standby hand and stays Rest.
+                if ((o.Key.Kind != WorkKind.Gun && o.Key.Kind != WorkKind.Helm) || (o.Key.Kind == WorkKind.Gun && o.Key.Sub != 0) || entry.LastHeard <= since) { continue; }
                 Check($"戰鬥崗位份量：{o.Label} 在全船層、有時鐘", o.Stake.Explicit && o.Stake.Layer == Layer.Ship && o.HasClock,
                     $"{o.Stake.Layer}、{(o.HasClock ? $"{o.Clock:0} 秒" : "沒時鐘")}");
             }

@@ -1,7 +1,8 @@
 // 2.22.4 (K4, SPEC-2.22.4 §3.7, <BoardFixes poststakes>): in Combat ship mode a manned gun (and the helm, HelmWatch.Stakes)
 // protects the ship: its offer states a Ship-layer stake (nAboard × Weights.PostShareGun, q = LifeQ, d of the kind) and a
 // clock (the lead threat's arrival when one is fresh, else PostClock), so a gunner's lease weighs in the Ship layer when the
-// board prices pulling it to other work. Watch and standby posts stay Rest. Off, or not in Combat: the 2.22.3 offer (no
+// board prices pulling it to other work. Watch and standby posts stay Rest, and so does the second gunner (a Gun offer's
+// sub 1, 2.22.4 recheck r2b-1). Off, or not in Combat: the 2.22.3 offer (no
 // stated stake, the Station class's Rest points). Inert while ShipMode is not live (<MachineFixes shipmode>, K2).
 using Barotrauma;
 using System;
