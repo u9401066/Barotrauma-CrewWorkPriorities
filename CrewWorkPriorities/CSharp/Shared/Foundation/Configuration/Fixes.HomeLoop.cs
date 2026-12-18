@@ -20,5 +20,11 @@ namespace CrewWorkPriorities
         public static readonly Number HomeJobPriority = AddNumber("HomeFixes", "jobpriority", 24f, 5f, 55f);
         /// <summary>restafter (P1): seconds with an empty backlog before the crew rests.</summary>
         public static readonly Number HomeRestAfter = AddNumber("HomeFixes", "restafter", 30f, 0f, 600f);
+
+        /// <summary>
+        /// playercare (hotfix 2.22.6.1, H3): a player patient in our station is not held back by &lt;Home stationhands&gt;'s cap
+        /// (the tether, the sub watch and the recall still hold). Off: 2.22.6.
+        /// </summary>
+        public static readonly Switch HomePlayerCare = Add("HomeFixes", "playercare", true, "哨站玩家傷患不受人手上限");
     }
 }

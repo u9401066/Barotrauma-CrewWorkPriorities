@@ -3098,8 +3098,17 @@
        outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；需要 rescueboard（關掉時是舊的出艙救援）；false＝舊的等待與重試。2.22.6 預設 false（試驗中，2.22.7 收斂後改成預設開）。
        coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 和 rescueboard 都開時有用；一直等不到只說一次，等情況變了才再說）。
        evaccarry：撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤，並用拖人的速度算時間；false＝舊的放下傷患先撤。
-       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；需要 rescueboard；false＝事故中不做藥，平時做藥也回到舊的挑人。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="false" coverwait="60" evaccarry="true" craftincrisis="true" />
+       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；需要 rescueboard；false＝事故中不做藥，平時做藥也回到舊的挑人。
+       （2.22.6.1 hotfix）playergates：<Surgery players> 讓醫官替玩家開刀的那條路真的走得到：躺上病床或手術台的玩家、在家倒下的玩家都會進開刀關卡
+       （以前三道關卡先把所有玩家擋掉，只剩無線電提醒）；倒下的玩家不搬動，昏迷夠深（0.5）就就地開刀，不再卡在「先送到病床旁」；
+       玩家不開刀的原因每分鐘最多一行寫在主控台「[CWP 手術] 玩家名 不開刀：…」。false＝2.22.6（只用無線電提醒）。
+       surgerycall：「躺上去，我來開刀」只在說得到做得到時才說：戰鬥中、玩家生命 0%、或現在沒有醫官能替他開刀時不說（主控台記一行原因）。false＝2.22.6。
+       prepsafe：手術台整備只拿自己那一處（船或哨站）的器械，不拿玩家放的、玩家正在用或剛碰過的東西，只放進 bot 打得開的櫃子（裝飾用、鎖著、沒權限、起火的不算）；
+       放不進的東西和那個櫃子各等 10 分鐘，失敗時東西留在 bot 身上由收納收好，不丟在地上。false＝2.22.6。
+       coldstore：要冷藏的東西（物品自己的 XML 在非 refrigerated 容器裡會壞：Neurotrauma 的凝膠冰袋、器官、斷肢）只收進冷藏容器
+       （Neurotrauma 可攜式的冷藏盒放在藥櫃裡也算），一般櫃子不放；沒有放得下的冷藏容器就留在 bot 身上（身上和地上不會壞）。bot 放錯的會被集中收進冷藏容器；
+       玩家放的、或沒有冷藏空間、bot 不能搬的，每次停留每件寫一行「[CWP 收納] 冷藏：… 正在壞（…）」。所有權和「玩家放的不動」規則不變。false＝2.22.6。 -->
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="false" coverwait="60" evaccarry="true" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
        coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；
@@ -3286,8 +3295,10 @@
          沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
        departure：出航召回時哨站的工作收工、大家回船；身上帶著哨站東西的 bot 先放回哨站的櫃子（15 秒內放不了就放在哨站地上），哨站的東西不上船；
          出港整備清單寫出「家裡補不到：…」和「補給中：…」。
-       cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
-  <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
+       cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
+       （2.22.6.1 hotfix）playercare：哨站裡的玩家傷患不受 <Home stationhands> 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」）；
+       只拿掉人數上限，留船值班、顧爐的看守、船上同類工作先做、要開船的召回照舊。false＝2.22.6。 -->
+  <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；
@@ -3729,7 +3740,7 @@
            fullphysics="true" tellplayers="true" reach="0.75" keep="0.9" margin="20" wait="180" recall="600" cooldown="60" surgeryeta="60"
            operate="true" inplace="unconscious" skillopen="30" skilldeep="45" procedures="all" kit="true" closeup="true" closeupdelay="6" shockabort="25" maxattempts="2"
            outsiders="true" arrestfirst="true" players="true" prep="true" />
-  <!-- 2.21.2：players（預設 true）：玩家在家裡躺上或站到病床、手術台旁兩公尺內，或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家），
+  <!-- 2.21.2：players（預設 true）：玩家在家裡躺上病床或手術台（Neurotrauma 要躺上去才有 safesurgery，站在旁邊不算），或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家），
          關卡和船員一樣（技能、器械、止痛或昏迷、戰鬥中不開…）；玩家走開就中止並先縫合。12-10 船長腹腔感染到 100、敗血症 98 都沒人開刀，
          因為以前的規則是「玩家不開刀，只用無線電提醒」。false：照舊只提醒。
        prep（預設 true，要 Neurotrauma）：平時由醫官或助手把家裡每張手術台（operatingtable）準備好：第一格放有氣的麻醉氣瓶（analgesictank，

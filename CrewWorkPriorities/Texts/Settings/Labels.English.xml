@@ -74,6 +74,15 @@
   <cwp.setting.carefixes.evaccarry.desc>A bot dragging a casualty takes them along when evacuating if there is still time at dragging speed.</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Needs 'Care assigned by the work board'; off, calm crafting also goes back to the old pick.</cwp.setting.carefixes.craftincrisis.desc>
+  <!-- 2.22.6.1 hotfix -->
+  <cwp.setting.carefixes.playergates>Player surgery reaches the gates</cwp.setting.carefixes.playergates>
+  <cwp.setting.carefixes.playergates.desc>With 'operate on players' on, a player lying on a bed or table, or down at home, really gets to the operation's checks; a downed player is operated on where he lies. Why not goes to the console.</cwp.setting.carefixes.playergates.desc>
+  <cwp.setting.carefixes.surgerycall>Surgery call only when it can be kept</cwp.setting.carefixes.surgerycall>
+  <cwp.setting.carefixes.surgerycall.desc>"Lie down, I'll operate" is not said in combat, to a player at 0% life, or when no medic could operate on him now.</cwp.setting.carefixes.surgerycall.desc>
+  <cwp.setting.carefixes.prepsafe>Table prep keeps to its own place</cwp.setting.carefixes.prepsafe>
+  <cwp.setting.carefixes.prepsafe.desc>Operating table prep takes only its own sub's or outpost's tools, never what a player put down or holds, only into cabinets a bot can open; a failed item waits 10 minutes and stays in the bot's pocket instead of the floor.</cwp.setting.carefixes.prepsafe.desc>
+  <cwp.setting.carefixes.coldstore>Cold items into cold storage</cwp.setting.carefixes.coldstore>
+  <cwp.setting.carefixes.coldstore.desc>Things that spoil outside a refrigerated container (gel packs, organs, limbs) are put only into one; with none free the bot keeps them. Cold items spoiling where bots may not move them are named once.</cwp.setting.carefixes.coldstore.desc>
   <cwp.setting.combatfixes.standaside>Non-fighters stand aside</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>Non-combat roles do not brawl with an armed boarder while someone shoots at it.</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>Stand aside from every enemy</cwp.setting.combatfixes.standasideall>
@@ -156,6 +165,8 @@
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>Pack up before leaving</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>The departure recall also ends outpost jobs and names what could not be filled.</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
+  <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
