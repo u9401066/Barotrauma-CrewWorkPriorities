@@ -502,8 +502,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     step is gone from the plan (`CarePlan.Deferred`);
   - A62 (2.22.6 review) a give-up for want of cover (recheck 2: or for a turret lane alone, also at `coverwait`) is said
     once per wait: the patient's next run waits and gives up quietly until the wait clears (the hostile leaves, the lane
-    frees or cover comes); recheck 3: or until the wait's cause changes (a monster instead of the lane, another monster by
-    name), which is said again (`OutsideRescue.Ends`).
+    frees or cover comes); recheck 3: or until the wait's cause changes (a monster instead of the lane; recheck 4: the monster
+    it waited for gone while another holds the wait, by identity, not by name), which is said again (`OutsideRescue.Ends`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -731,7 +731,8 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   them.
 - **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`).** Waiting (cover,
   Watched `coverwait`) → Going → Retry (another exit, at most two, never a failed one) → Bringing → Done, or GaveUp,
-  which always speaks its reason. Waiting and Going share one hostile gap; the wait is counted across returns; a give-up
+  which always speaks its reason. Waiting and Going share one hostile test (never under the 8 m abort gap, also for a patient bleeding out, and also the
+  place where a Threat let the last rescuer go); the wait is counted across returns; a give-up
   for want of cover is said once per wait (A62). The water party's cover is passed to the objective, which then does not
   abort at 8 m.
 - **D4: crafting in a crisis (`MedicalCrafting.Crisis*`, `<CareFixes craftincrisis>`).** Only the item that blocks a Life

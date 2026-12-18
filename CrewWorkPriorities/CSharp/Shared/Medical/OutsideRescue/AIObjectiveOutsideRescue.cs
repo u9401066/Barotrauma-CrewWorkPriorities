@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
         public bool Succeeded { get; private set; }
         public bool Failed { get; private set; }
         public string FailReason { get; private set; }
+        /// <summary>Where the rescuer was when a hostile within the abort gap of it (not of the patient) stopped the rescue (2.22.6 recheck 4, r4a-1; null: not that).</summary>
+        public Vector2? ThreatAt { get; private set; }
         private readonly double started = Timing.TotalTime;
         private readonly HashSet<Hull> badHulls = new HashSet<Hull>();
         private AIObjectiveFindDivingGear findGear;
@@ -125,10 +127,15 @@ namespace CrewWorkPriorities
             if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient) && Covered?.Invoke() != true)
             {
                 // 2.22.6 recheck 3 (r3a-1): always the abort gap (SPEC §3.6 Threat: 800 px of the rescuer or the patient), never
-                // the patient's bleeding hold or hostilegap; the run's Threatened flag keeps a run let go nearer from being granted again.
-                if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
-                    OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
+                // the patient's bleeding hold or hostilegap. Recheck 4 (r4a-1): a hostile near the rescuer also records the rescuer's
+                // place in ThreatAt, which the run's wait then holds on too (no grant, abort, grant loop).
+                if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap))
                 {
+                    Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
+                }
+                else if (OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
+                {
+                    ThreatAt = character.WorldPosition;
                     Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
                 }
             }

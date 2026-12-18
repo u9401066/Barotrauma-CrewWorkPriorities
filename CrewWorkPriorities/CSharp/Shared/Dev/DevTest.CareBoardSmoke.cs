@@ -1,5 +1,5 @@
 // contract 2.22.6 C0 (SPEC-2.22.6 §10.3). Owner: the integrator (Dev); the checks are filled at the merges from the packages'
-// accessors and NOTES-K#.md: 醫藥 (a)(b)(e) from K1, (c)(f)(g)(h)(i) from K2, (d) from K4; 出艙救援 from K3; 撤離 (a) from
+// accessors and NOTES-K#.md: 醫藥 (a)(b)(e) from K1, (c)(f)(g)(h)(i) from K2, (d) from K4, (j) from recheck 4; 出艙救援 from K3; 撤離 (a) from
 // K4. Read-only, only failures print. At C0 each group checks only the counters the stubs already expose (all 0), so with
 // its switch on it passes and with it off it has nothing to check (沒對象).
 using Barotrauma;
@@ -31,7 +31,33 @@ namespace CrewWorkPriorities
                 Check("醫藥 (d)：急救中做藥：只做擋住救命治療的那一樣", MedicalCrafting.CrisisWrong == 0,
                     $"做了 {MedicalCrafting.CrisisCrafts} 次，其中不該做 {MedicalCrafting.CrisisWrong} 次");
             }
+            if (Fixes.CareRescueBoard.On)
+            {
+                string j = StaleCareBlocks();
+                Check("醫藥 (j)：工作板派救治／抬人時，這兩種工作沒有被舊路徑的原因擋著", j == null, j ?? "");
+            }
             PatchDietSmoke();
+        }
+
+        /// <summary>
+        /// 醫藥 (j) (2.22.6 recheck 4, r4b-1): with rescueboard on the board never blocks a Treat task, nor a Carry task while
+        /// Carry is on the board; a Blocked one is the owner path's block left from before the switch (null: none).
+        /// </summary>
+        private static string StaleCareBlocks()
+        {
+            var stale = new List<string>();
+            foreach (var e in WorkFeed.OfKind(WorkKind.Treat))
+            {
+                if (e.State == FeedState.Blocked) { stale.Add($"{e.Offer.Label}：{e.Why}"); }
+            }
+            if (Teamwork.CarryOnBoard)
+            {
+                foreach (var e in WorkFeed.OfKind(WorkKind.Carry))
+                {
+                    if (e.State == FeedState.Blocked) { stale.Add($"{e.Offer.Label}：{e.Why}"); }
+                }
+            }
+            return stale.Count == 0 ? null : $"還被擋著：{string.Join("；", stale)}";
         }
 
         /// <summary>The K2 part of "醫藥" (NOTES-K2 §3.4): (c) merged spans, (f) memo, (g) brief steps, (h) back-offs, (i) emitters.</summary>

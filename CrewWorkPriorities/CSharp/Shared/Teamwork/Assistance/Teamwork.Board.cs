@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         /// The plan's Carry offer carries the downed (rescueboard on, Carry on the board): no own stretcher scan. Not once the
         /// actuator struck Carry this round (the old path, as the board spec's When; 2.22.6 recheck 3, r3a-4).
         /// </summary>
-        private static bool CarryOnBoard => Fixes.CareRescueBoard.On && WorkBoard.IsOn(WorkKind.Carry) && !Actuator.FellBackFor(WorkKind.Carry);
+        internal static bool CarryOnBoard => Fixes.CareRescueBoard.On && WorkBoard.IsOn(WorkKind.Carry) && !Actuator.FellBackFor(WorkKind.Carry);
 
         /// <summary>One caregiver's resupply job.</summary>
         private sealed class SupplyJob

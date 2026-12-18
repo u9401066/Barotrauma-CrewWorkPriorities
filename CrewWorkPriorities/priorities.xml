@@ -2094,7 +2094,7 @@
     [CWP 醫藥] 危機做藥、取出，紅字「危機做藥不合規則」（不應該出現）；[CWP 撤離] 拖著傷患，紅字「原本來得及」（不應該出現）。
     回合報告多了 醫療、出艙救援，撤離那行多「帶著傷患撤 c、放下傷患 dp（來得及卻放下 n）」；
     RESULT 多了 care_patients、care_plans、care_dead、care_craft_crisis、care_deferred、care_memo_hit、out_retry、out_giveup、out_silent、
-    evac_kept、evac_dropped_intime。cwp_board check：醫藥 (a)–(i)、出艙救援 (a)–(c)、撤離 (a)。
+    evac_kept、evac_dropped_intime。cwp_board check：醫藥 (a)–(j)、出艙救援 (a)–(c)、撤離 (a)。
   請回報：醫療那行（病人、計畫、死信和最常見原因、做藥（危機中）、延後治療完成幾次）、出艙救援那行（沉默放棄必須是 0）、
     撤離那行的「來得及卻放下」（必須是 0）、有沒有紅字。
   已知的估計和限制：A41–A62（見 ARCHITECTURE）；A28、A38 結案；手術主刀的人選、畫皮解藥不在這一版；骨折／出血／器官的別名、

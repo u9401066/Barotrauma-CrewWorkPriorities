@@ -115,13 +115,11 @@ namespace CrewWorkPriorities
                     End(run, RunEnd.Over, objective.FailReason);
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Threat:
+                    // 2.22.6 recheck r2a-2, recheck 4 (r4a-1): Waiting clears only past the abort gap of the patient and of the
+                    // place the rescuer was let go (no grant, abort, grant loop).
+                    if (objective.ThreatAt is Vector2 at) { run.ThreatAt = at; }
                     var state = StateOf(run);
-                    if (state == RescueRunState.Going || state == RescueRunState.Retry)
-                    {
-                        // 2.22.6 recheck r2a-2: Waiting now clears only past the abort gap (no grant, abort, grant loop).
-                        run.Threatened = true;
-                        Fire(run, RescueRunEvent.Threat, now, objective.FailReason);
-                    }
+                    if (state == RescueRunState.Going || state == RescueRunState.Retry) { Fire(run, RescueRunEvent.Threat, now, objective.FailReason); }
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Lost:
                 case AIObjectiveOutsideRescue.FailKind.Way:

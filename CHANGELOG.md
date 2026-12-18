@@ -83,7 +83,7 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   出艙救援 (`N 次，帶回 a、換路 r、等掩護 w、放棄 g；沉默放棄 0`), and 撤離 adds `帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）`.
 - RESULT adds `care_patients care_plans care_dead care_craft_crisis care_deferred care_memo_hit out_retry out_giveup
   out_silent evac_kept evac_dropped_intime`.
-- `cwp_board check`: 醫藥 (a)-(i), 出艙救援 (a)-(c), 撤離 (a); each group prints only when something is wrong.
+- `cwp_board check`: 醫藥 (a)-(j), 出艙救援 (a)-(c), 撤離 (a); each group prints only when something is wrong.
 
 ### Known issues and approximations
 - Approximations (marked APPROX in code, listed in ARCHITECTURE): **A41** a trend-only death forecast is q 0.7; **A42** an
@@ -208,6 +208,20 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Carry:** once the stretcher could not be made three times in a round, carries go back to the old pick for the rest of
   the round instead of being granted and released every second.
 
+### Fourth recheck (same switches)
+- **Outside rescue near the airlock:** a rescuer let go because a monster came near *them* (not the patient) is no longer
+  sent straight back out: the run keeps waiting while a hostile stays within 8 m of the place the rescuer was let go, so
+  the wait builds up to `coverwait` and gives up with a line instead of looping grant, abort, grant.
+- **Outside rescue wait:** the wait never holds for less than the 8 m abort distance, also for a patient bleeding out
+  (bleeding still shortens the wait from `hostilegap` down to 8 m); the log no longer says "no enemy nearby" and then
+  waits for one.
+- **Outside rescue lines:** a quiet follow-up wait stays quiet while the monster it waited for is still near, whichever
+  monster is nearest; it is announced again only when that monster is gone and another one holds the wait (two of one
+  species count as two).
+- **Care plan reason:** the plan no longer reads a tally left from the previous round.
+- **Turning `rescueboard` on mid-round:** a Treat or Carry task the old path had marked "nobody can take it" is
+  unblocked, so the board grants care and carries for that patient; `cwp_board check` 醫藥 (j) says so if one stays
+  blocked.
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

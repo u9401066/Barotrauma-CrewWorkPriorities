@@ -46,7 +46,13 @@ namespace CrewWorkPriorities
                     try { WorkFeed.Publish(offer); }
                     catch (System.Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
                 }
-                if (onBoard) { continue; }
+                if (onBoard)
+                {
+                    // 2.22.6 recheck 4 (r4b-1): CarryByBoard's block from before rescueboard went on mid-round is cleared (the
+                    // board never blocks Carry; a kept block would stop it granting the carry).
+                    if (WorkBoard.Active) { WorkFeed.Block(offer.Key, null); }
+                    continue;
+                }
                 bool started = false;
                 WorkBoard.Guard(WorkKind.Carry,
                     () => started = CarryByBoard(patient, destination, why, bed, key, offer, now),

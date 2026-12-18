@@ -15,11 +15,15 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// Patients whose last run gave up waiting while the same wait stays (their next run is quiet), with what it waited for
-        /// (the hostile's name or <see cref="LaneCause"/>; recheck 3, r3a-2).
+        /// (<see cref="HostileCause"/> or <see cref="LaneCause"/>; recheck 3, r3a-2), the hostile it waited for and the place a
+        /// Threat let the rescuer go (recheck 4, r4a-1, r4a-2).
         /// </summary>
-        private static readonly Dictionary<Character, string> quiet = new Dictionary<Character, string>();
+        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot)> quiet =
+            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot)>();
         /// <summary>The cause of a wait on a turret lane alone (no hostile in the gap).</summary>
         private const string LaneCause = "\u0001lane";
+        /// <summary>The cause of a wait on a hostile (which one is <see cref="Run.CauseEnemy"/>; recheck 4, r4a-2).</summary>
+        private const string HostileCause = "\u0001hostile";
 
         /// <summary>
         /// GaveUp (from Waiting or Retry by NoWay, from Going, Retry or Bringing by Lost): the outside.giveup Life line (the rescuer,
@@ -43,7 +47,7 @@ namespace CrewWorkPriorities
             rescuer ??= run.Objective?.Rescuer;
             if (string.IsNullOrEmpty(why)) { Silent++; }
             cooldowns[patient] = (why, now + FailCooldown);
-            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) { quiet[patient] = run.Cause; }
+            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) { quiet[patient] = (run.Cause, run.CauseEnemy, run.ThreatAt); }
             if (run.Quiet)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：還是{why}（同一段等待，不再廣播）", Color.Gray);

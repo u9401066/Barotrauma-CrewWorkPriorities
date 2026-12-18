@@ -122,12 +122,11 @@ namespace CrewWorkPriorities
             if (state == RescueRunState.Going || state == RescueRunState.Retry)
             {
                 if (holding) { state = Fire(run, RescueRunEvent.Grip, now, $"{run.Objective.Rescuer.Name} 抓到人了"); }
-                // 2.22.6 review (rescue-1), recheck 3 (r3a-1): the abort gap (§3.6 Threat), whatever hostilegap or the bleeding
-                // hold; Threatened then keeps Waiting until the enemy is past it. Not while the water party's cover is out.
-                else if (!live && NearestHostile(patient.WorldPosition, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap) &&
-                    !CoverOut(patient, out _))
+                // 2.22.6 review (rescue-1), recheck 3 (r3a-1), recheck 4 (r4a-1): the abort gap (§3.6 Threat) of the patient or of
+                // the place a Threat let the last rescuer go, the same test as Waiting's (whose hold is never under it), so the run
+                // does not flip. Not while the water party's cover is out.
+                else if (!live && Hostile(run, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap, out _) && !CoverOut(patient, out _))
                 {
-                    run.Threatened = true;
                     Fire(run, RescueRunEvent.Threat, now, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                     return;
                 }

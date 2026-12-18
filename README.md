@@ -227,7 +227,7 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
   2.22.3 adds three (設定選單, 撤離, 電力).
   2.22.4 adds four (效能, 狀態機, 事故, 損管舊路徑), and check-all checks every state machine (`MACHINES`).
   2.22.5 adds three (開放水域, 收尾, 查看) and one line to 狀態機 (the escort and warden mirrors).
-  2.22.6 adds 出艙救援 and extends 醫藥 ((a)-(i)) and 撤離.
+  2.22.6 adds 出艙救援 and extends 醫藥 ((a)-(j)) and 撤離.
   2.21.3 ran once on a test server; 2.21.0, 2.21.3, 2.22.0, 2.22.1, 2.22.2, 2.22.3, 2.22.4, 2.22.5 and 2.22.6 have **not**
   been run in a played round, and 2.22.0 to 2.22.6 only through the offline checks.
 - **Not tested:** hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see

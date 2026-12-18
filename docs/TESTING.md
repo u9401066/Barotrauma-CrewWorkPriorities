@@ -346,9 +346,9 @@ ship, a patient who needs blood, then send the round lines 醫療, 出艙救援 
 | Crisis craft (`<CareFixes craftincrisis>`) | `[CWP 醫藥] …：<bot> 做 1 批 <item>（擋住 <patient> 的救命治療；…）`, then `<carer> 去<fabricator>取出 <item>`; 「做藥（危機中）k」 on the 醫療 line. A red `危機做藥不合規則` is a bug to send. |
 | Evacuation carry (`<CareFixes evaccarry>`) | 「[room]快撐不住了，我帶著[patient]一起撤！」 and the 撤離 line's 「帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）」: 來得及卻放下 must be 0. |
 
-`cwp_board check`: 醫藥 (a)-(i) (one publisher per key, one reason for every 沒人治, the patch spans, crisis crafts by
+`cwp_board check`: 醫藥 (a)-(j) (one publisher per key, one reason for every 沒人治, the patch spans, crisis crafts by
 the rule, a casualty run for every life plan, the memo's samples, the brief's steps under the frame cap, the medical
-back-offs no longer than their seconds, the declared emitters found), 出艙救援 (a) no silent give-up, (b) a waiting run
+back-offs no longer than their seconds, the declared emitters found, no Treat/Carry task left blocked by the old path), 出艙救援 (a) no silent give-up, (b) a waiting run
 covered by the water party, (c) no reused exit, and 撤離 (a) no casualty dropped in time. The 狀態機 group's spec count is
 now 13/13. Only failures print.
 

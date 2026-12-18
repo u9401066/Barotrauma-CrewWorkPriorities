@@ -82,6 +82,9 @@ namespace CrewWorkPriorities
             foreach (var v in careOffers.Values) { boardPass.Add(v); }
             foreach (var (p, offer) in boardPass)
             {
+                // 2.22.6 recheck 4 (r4b-1): the board never blocks Treat; a block is the owner's from before rescueboard went
+                // on mid-round (kept by the feed on republish), and would keep the board from granting this patient.
+                WorkFeed.Block(offer.Key, null);
                 if (p == null || p.Removed) { continue; }
                 var holder = Leases.Holder(offer.Key);
                 if (PlayerHolds(p, out var player))

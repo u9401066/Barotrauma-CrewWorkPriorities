@@ -186,7 +186,10 @@ namespace CrewWorkPriorities
             if (p == null || !tallies.TryGetValue(p.ID, out var t)) { return null; }
             double age = Timing.TotalTime - t.At;
             if (age <= TallyFresh) { return t; }
-            return t.Solve >= WorkBoard.Solves - 1 && age <= Math.Max(1f, Fixes.SolveMax.Value) + TallyFresh ? t : null;
+            // 2.22.6 recheck 4 (r4a-4): this solve or the previous one exactly (the solve count starts again each round, so an
+            // earlier round's higher count is never taken for this one's).
+            int solves = WorkBoard.Solves;
+            return (t.Solve == solves || t.Solve == solves - 1) && age <= Math.Max(1f, Fixes.SolveMax.Value) + TallyFresh ? t : null;
         }
 
         /// <summary>

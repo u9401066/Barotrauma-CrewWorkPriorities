@@ -78,15 +78,23 @@ namespace CrewWorkPriorities
             /// </summary>
             public bool Quiet;
             /// <summary>
-            /// A Threat sent the run back once (2.22.6 recheck r2a-2): from then on Waiting clears only past the abort gap, not
-            /// the closer critical gap of a patient bleeding out, so an abort near the patient is not granted again at once.
+            /// Where a Threat let the rescuer go (2.22.6 recheck 4, r4a-1: the rescuer's place when a hostile came within the abort
+            /// gap of it, not of the patient; null: none). Waiting and the board's Going check also hold while a hostile is within
+            /// the abort gap of it, so a rescuer let go at the exit is not granted again while the hostile stays; kept for the run
+            /// and its quiet follow-up.
             /// </summary>
-            public bool Threatened;
+            public Vector2? ThreatAt;
             /// <summary>
-            /// What the run waits for (2.22.6 recheck 3, r3a-2): the hostile's name or <see cref="LaneCause"/>; a quiet run whose wait
-            /// changes cause is no longer the same wait, so it is said and its give-up speaks.
+            /// What the run waits for (2.22.6 recheck 3, r3a-2; recheck 4, r4a-2): <see cref="HostileCause"/> or
+            /// <see cref="LaneCause"/>; a quiet run whose wait changes cause is no longer the same wait, so it is said and its
+            /// give-up speaks.
             /// </summary>
             public string Cause;
+            /// <summary>
+            /// The hostile the wait is about (2.22.6 recheck 4, r4a-2): kept while it stays within the hold, so another monster
+            /// coming nearer is the same wait; a quiet run's wait changes only once this one is gone or out of the hold.
+            /// </summary>
+            public Character CauseEnemy;
             /// <summary>The live grant: its lease and the objective it runs (null: none).</summary>
             public BoardLease Lease;
             /// <summary>The objective of <see cref="Lease"/>.</summary>
@@ -162,12 +170,14 @@ namespace CrewWorkPriorities
             run.Job = NewJob(run);
             runs[patient] = run;
             runList.Add(run);
-            if (machine && quiet.TryGetValue(patient, out string cause))
+            if (machine && quiet.TryGetValue(patient, out var q))
             {
                 // The same wait as the run that gave up (rescue-8): no new line, counted as a run only when it goes out (Cleared)
-                // or when the wait's cause changes (Wait, r3a-2).
+                // or when the wait's cause changes (Wait, r3a-2, r4a-2); the place a Threat let go stays held (r4a-1).
                 run.Quiet = run.WaitSaid = run.Waited = true;
-                run.Cause = cause;
+                run.Cause = q.Cause;
+                run.CauseEnemy = q.Enemy;
+                run.ThreatAt = q.Spot;
             }
             if (machine)
             {
@@ -181,14 +191,17 @@ namespace CrewWorkPriorities
         /// The Waiting second: no hostile in the gap and no turret lane → Clear; a hostile with the water party's cover out or
         /// at an exit → Clear (they go together); otherwise wait, the line once per run; past coverwait (the run's whole wait,
         /// rescue-1) with a hostile or a turret lane → NoWay → GaveUp (2.22.6 recheck r2a-3: Waiting has its coverwait horizon,
-        /// D10); the next run's give-up is quiet while the same wait lasts (rescue-8, A62).
+        /// D10); the next run's give-up is quiet while the same wait lasts (rescue-8, A62). 2.22.6 recheck 4 (r4a-3): the hold
+        /// is never under the abort gap (the objective lets go at 8 m whatever the hold, so a nearer hold only flipped Going and
+        /// Waiting), so a patient bleeding out shortens the wait to 8 m at most; (r4a-1) a hostile at the place a Threat let the
+        /// rescuer go holds the run too.
         /// </summary>
         private static void Wait(Run run, double now)
         {
             var patient = run.Patient;
             bool bleeding = BleedingOut(patient);
-            float hold = run.Threatened ? Math.Max(WaitHold(bleeding), AIObjectiveOutsideRescue.AbortGap) : WaitHold(bleeding);
-            bool hostile = NearestHostile(patient.WorldPosition, hold, out var enemy, out float gap);
+            float hold = Math.Max(WaitHold(bleeding), AIObjectiveOutsideRescue.AbortGap);
+            bool hostile = Hostile(run, hold, out var enemy, out float gap, out bool spot);
             string lane = hostile ? null : FiringLanes.RescueHold(patient);
             if (!hostile && lane == null)
             {
@@ -212,8 +225,11 @@ namespace CrewWorkPriorities
                 if (double.IsNaN(run.Uncovered)) { run.Uncovered = now; }
             }
             else { run.Enemy = null; }
-            string cause = hostile ? enemy.DisplayName : LaneCause;
-            if (run.Quiet && !string.Equals(cause, run.Cause, StringComparison.Ordinal))
+            string cause = hostile ? HostileCause : LaneCause;
+            // 2.22.6 recheck 4 (r4a-2): the same wait while its hostile stays within the hold, whichever monster is nearest now
+            // and whatever its name; another one is a new wait only once the first is gone.
+            bool same = string.Equals(cause, run.Cause, StringComparison.Ordinal) && (!hostile || Near(run, run.CauseEnemy, hold));
+            if (run.Quiet && !same)
             {
                 // 2.22.6 recheck 3 (r3a-2): a lane give-up is no reason to keep quiet about a monster (or the other way round).
                 Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：等待的原因變了，重新廣播", Color.Gray);
@@ -222,6 +238,8 @@ namespace CrewWorkPriorities
                 RunCount++;
             }
             run.Cause = cause;
+            if (!hostile) { run.CauseEnemy = null; }
+            else if (!same) { run.CauseEnemy = enemy; }
             if (!run.Waited)
             {
                 run.Waited = true;
@@ -230,7 +248,7 @@ namespace CrewWorkPriorities
             if (!run.WaitSaid)
             {
                 run.WaitSaid = true;
-                SayWait(run, hostile ? enemy : null, gap, lane, bleeding);
+                SayWait(run, hostile ? enemy : null, gap, lane, bleeding && hold < Settings.HostileGap ? hold : 0f, spot);
             }
             if (run.WaitSpent + InState(run, now) < runWait) { return; }
             // 2.22.6 recheck r2a-3: a turret lane alone gives up at coverwait too (Waiting is Watched, not Held: D10, and an
@@ -252,15 +270,39 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The wait's line (outside.wait, a Life line, once per run) and its key line. Said by the run's rescuer when it has one
-        /// (spec-11: the one who waits to go), else by a suited crewmate at home (nobody holds the job yet).
+        /// A hostile within <paramref name="hold"/> of the patient, else within the abort gap of the place a Threat let the
+        /// rescuer go (<paramref name="spot"/>; 2.22.6 recheck 4, r4a-1): the one test of Waiting and the board's Going check.
         /// </summary>
-        private static void SayWait(Run run, Character enemy, float gap, string lane, bool bleeding)
+        private static bool Hostile(Run run, float hold, out Character enemy, out float gap, out bool spot)
+        {
+            spot = false;
+            if (NearestHostile(run.Patient.WorldPosition, hold, out enemy, out gap)) { return true; }
+            spot = run.ThreatAt is Vector2 at && NearestHostile(at, AIObjectiveOutsideRescue.AbortGap, out enemy, out gap);
+            return spot;
+        }
+
+        /// <summary>The wait's hostile is still there: active, hostile, within the hold of the patient or the abort gap of the Threat's place (r4a-2).</summary>
+        private static bool Near(Run run, Character c, float hold)
+        {
+            if (c == null || c.Removed || c.IsDead || !c.Enabled || !HomeScope.HostileHere(c)) { return false; }
+            if (Vector2.Distance(c.WorldPosition, run.Patient.WorldPosition) < hold) { return true; }
+            return run.ThreatAt is Vector2 at && Vector2.Distance(c.WorldPosition, at) < AIObjectiveOutsideRescue.AbortGap;
+        }
+
+        /// <summary>
+        /// The wait's line (outside.wait, a Life line, once per run) and its key line. Said by the run's rescuer when it has one
+        /// (spec-11: the one who waits to go), else by a suited crewmate at home (nobody holds the job yet). <paramref name="bleedHold"/>:
+        /// the shortened hold of a patient bleeding out (0: not shortened); <paramref name="spot"/>: the hostile is at the place a
+        /// Threat let the rescuer go.
+        /// </summary>
+        private static void SayWait(Run run, Character enemy, float gap, string lane, float bleedHold, bool spot)
         {
             var patient = run.Patient;
             string party = Fixes.IncidentWaterParty.On ? Boarding.Water.Covers(patient) ? "；水中小隊已在找人" : "；水中小隊還沒有人去" : "";
+            string where = spot ? "，在上次放手的地方" : "";
+            string bleed = bleedHold > 0f ? $"，傷患在失血，只等 {bleedHold / 100f:0} 公尺內的敵人" : "";
             Log.Key(LogArea.Medical, enemy != null
-                ? $"[CWP 出艙救援] {patient.Name}：等掩護（{enemy.DisplayName} {gap / 100f:0} 公尺{(bleeding ? "，傷患在失血，只等貼身的敵人" : "")}{party}）"
+                ? $"[CWP 出艙救援] {patient.Name}：等掩護（{enemy.DisplayName} {gap / 100f:0} 公尺{where}{bleed}{party}）"
                 : $"[CWP 出艙救援] {lane}（lanerescue）", Color.Orange);
             if (enemy == null) { return; }
             var speaker = run.Objective?.Rescuer ?? (run.Lease != null && run.Lease.Live ? run.Lease.Bot : null)
