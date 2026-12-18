@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
         public string FailReason { get; private set; }
         /// <summary>Where the rescuer was when a hostile within the abort gap of it (not of the patient) stopped the rescue (2.22.6 recheck 4, r4a-1; null: not that).</summary>
         public Vector2? ThreatAt { get; private set; }
+        /// <summary>The sub <see cref="ThreatAt"/> is kept relative to (the rescuer's, else the main sub; 2.22.6 recheck 5, r5a-2: the sub moves).</summary>
+        public Submarine ThreatSub { get; private set; }
         private readonly double started = Timing.TotalTime;
         private readonly HashSet<Hull> badHulls = new HashSet<Hull>();
         private AIObjectiveFindDivingGear findGear;
@@ -136,6 +138,7 @@ namespace CrewWorkPriorities
                 else if (OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
                 {
                     ThreatAt = character.WorldPosition;
+                    ThreatSub = character.Submarine ?? Submarine.MainSub;
                     Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
                 }
             }

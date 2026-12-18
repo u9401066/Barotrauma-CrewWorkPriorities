@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
             plan.OutDetail = detail;
             plan.OutText = code switch
             {
-                OutsideRescue.OutsideWhy.Cover => enemy != null ? $"等掩護（{enemy} {meters} 公尺）" : "等掩護",
+                OutsideRescue.OutsideWhy.Cover => enemy != null ? $"等掩護（{enemy} {meters} 公尺{detail}）" : "等掩護",
                 OutsideRescue.OutsideWhy.Nobody => $"沒有人能去（{detail}）",
                 _ => detail,
             };

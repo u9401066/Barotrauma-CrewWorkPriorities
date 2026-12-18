@@ -222,6 +222,19 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Turning `rescueboard` on mid-round:** a Treat or Carry task the old path had marked "nobody can take it" is
   unblocked, so the board grants care and carries for that patient; `cwp_board check` 醫藥 (j) says so if one stays
   blocked.
+
+### Fifth recheck (same switches)
+- **Outside rescue near the airlock:** a wait held only by a monster at the place the last rescuer was let go (none near
+  the patient) no longer raises the 出艙救援 (b) self-check or says "the water party hasn't gone" (the water party covers the
+  patient, not the exit). The log, the give-up reason and the care plan say the distance is from that place
+  (「…，在上次放手的地方」), not from the patient.
+- **Outside rescue after a monster left:** the place the rescuer was let go is forgotten once no hostile is there or the
+  wait clears, and it moves with the sub; a later monster near the old spot no longer sends a run back to waiting and
+  makes it give up within seconds.
+- **Ward round on the board:** when vanilla resets the medic's own jobs (after a failed job, or the medic getting up after
+  being downed), the round no longer ends as "the medic was called away" with a back-off on the medic; it closes and the
+  next round may start at once with whoever is still due.
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

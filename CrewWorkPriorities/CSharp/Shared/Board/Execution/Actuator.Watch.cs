@@ -21,6 +21,11 @@ namespace CrewWorkPriorities
         public const double AbortAfter = 2.0;
         /// <summary>The risk abort's reason starts with this (FailMemory gives it Cooldowns.TooDangerous).</summary>
         internal const string RiskWhy = "太危險：";
+        /// <summary>
+        /// The reason of a run whose objective is no longer in the bot's list (vanilla's CreateAutonomousObjectives clears it
+        /// without OnAbandon; 2.22.6 recheck 5, r5b-1: a job's Ended may read it to tell this from its worker's failure).
+        /// </summary>
+        internal const string RemovedWhy = "目標被移除";
         /// <summary>A lease ended by someone else whose run wasn't stopped by its OnEnd (its spec changed meanwhile) is stopped after this long.</summary>
         private const double OrphanGrace = 3.0;
 
@@ -116,7 +121,7 @@ namespace CrewWorkPriorities
                 Finish(run, LeaseEnd.Expired, unreachable ? EndCause.Unreachable : EndCause.Failed, unreachable ? "原版走不到" : "原版放棄了");
                 return;
             }
-            if (run.Manager == null || !run.Manager.Objectives.Contains(o)) { Finish(run, LeaseEnd.Expired, EndCause.Failed, "目標被移除"); return; }
+            if (run.Manager == null || !run.Manager.Objectives.Contains(o)) { Finish(run, LeaseEnd.Expired, EndCause.Failed, RemovedWhy); return; }
             if (run.Finishing && !Executor.InCurrent(bot, o)) { Stop(run, EndCause.Handed, "放手了"); return; }
             var act = run.Act;
             if (act.Done != null && act.Done(lease)) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }

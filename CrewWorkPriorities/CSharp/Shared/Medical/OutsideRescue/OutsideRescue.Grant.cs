@@ -117,7 +117,12 @@ namespace CrewWorkPriorities
                 case AIObjectiveOutsideRescue.FailKind.Threat:
                     // 2.22.6 recheck r2a-2, recheck 4 (r4a-1): Waiting clears only past the abort gap of the patient and of the
                     // place the rescuer was let go (no grant, abort, grant loop).
-                    if (objective.ThreatAt is Vector2 at) { run.ThreatAt = at; }
+                    // Recheck 5 (r5a-2): kept relative to the sub the rescuer was in (else the main sub), so it moves with it.
+                    if (objective.ThreatAt is Vector2 at)
+                    {
+                        run.SpotSub = objective.ThreatSub;
+                        run.ThreatAt = at - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
+                    }
                     var state = StateOf(run);
                     if (state == RescueRunState.Going || state == RescueRunState.Retry) { Fire(run, RescueRunEvent.Threat, now, objective.FailReason); }
                     break;
@@ -131,7 +136,7 @@ namespace CrewWorkPriorities
         /// <summary>The run's status for the casualty lines (Status): waiting for cover, who is out, or why nobody is.</summary>
         private static string RunStatus(Run run)
         {
-            if (run.Machine && StateOf(run) == RescueRunState.Waiting) { return run.Enemy != null ? $"等掩護：附近還有 {run.Enemy}" : "等掩護"; }
+            if (run.Machine && StateOf(run) == RescueRunState.Waiting) { return run.Enemy != null ? $"等掩護：{(run.SpotOnly ? "上次放手的地方" : "附近")}還有 {run.Enemy}" : "等掩護"; }
             if (run.Lease != null && run.Lease.Live && run.Objective != null) { return $"{run.Objective.Rescuer.Name} 出艙救援中"; }
             return string.IsNullOrEmpty(run.LastBlock) ? "出艙救援：等人接手" : $"出艙救援：沒有人能去（{run.LastBlock}）";
         }
@@ -152,7 +157,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The plan's outside reason for this patient (§3.6; read by the CarePlan, K1): waiting for cover (<paramref name="enemy"/>
         /// and <paramref name="gap"/> in world units), nobody can go (<paramref name="detail"/>: the last block), or the last
-        /// give-up while its pause runs (<paramref name="detail"/>: its reason). Builds no text (care-6).
+        /// give-up while its pause runs (<paramref name="detail"/>: its reason). Builds no text (care-6). 2.22.6 recheck 5 (r5a-3):
+        /// a wait held only at the place a Threat let the rescuer go has <paramref name="detail"/> = <see cref="SpotWords"/>, the
+        /// distance being from there, not from the patient.
         /// </summary>
         internal static OutsideWhy PlanState(Character patient, out string enemy, out float gap, out string detail)
         {
@@ -166,6 +173,7 @@ namespace CrewWorkPriorities
                 {
                     enemy = run.Enemy;
                     gap = run.Gap;
+                    if (run.SpotOnly && enemy != null) { detail = SpotWords; }
                     return OutsideWhy.Cover;
                 }
                 if ((run.Lease != null && run.Lease.Live) || string.IsNullOrEmpty(run.LastBlock)) { return OutsideWhy.None; }

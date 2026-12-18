@@ -154,12 +154,25 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The round's grant ended: a round still under way with that caregiver closes (who is left stays due).</summary>
+        /// <summary>
+        /// The round's grant ended: a round still under way with that caregiver closes (who is left stays due). 2.22.6 recheck 5
+        /// (r5b-1): vanilla clearing the caregiver's objectives (CreateAutonomousObjectives: its retry after a failed autonomous
+        /// objective, a downed bot getting up; ds 85756, 73007) with no player order is not the caregiver's failure: the failure
+        /// memory the actuator just wrote is forgotten and the next round may start at once (who is left is due again).
+        /// </summary>
         private static void Ended(BoardLease lease, string why)
         {
             if (lease == null || lease != roundLease) { return; }
             roundLease = null;
-            if (round != null && round.Medic == lease.Bot) { Close(string.IsNullOrEmpty(why) ? "醫官被叫走了" : $"醫官被叫走了：{why}"); }
+            if (round == null || round.Medic != lease.Bot) { return; }
+            var bot = lease.Bot;
+            if (string.Equals(why, Actuator.RemovedWhy, StringComparison.Ordinal) && bot?.AIController is HumanAIController ai && !Ordered(ai.ObjectiveManager))
+            {
+                FailMemory.Note(bot, lease.Key, EndCause.Revoked, Timing.TotalTime, null, 0f);
+                CloseForBoard("原版重排了醫官的工作，巡房重新排");
+                return;
+            }
+            Close(string.IsNullOrEmpty(why) ? "醫官被叫走了" : $"醫官被叫走了：{why}");
         }
 
         /// <summary>The round's caregiver can't go on (board mode): it closes, and the next round may start at once with another.</summary>

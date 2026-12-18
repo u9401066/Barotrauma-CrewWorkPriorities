@@ -18,12 +18,45 @@ namespace CrewWorkPriorities
         /// (<see cref="HostileCause"/> or <see cref="LaneCause"/>; recheck 3, r3a-2), the hostile it waited for and the place a
         /// Threat let the rescuer go (recheck 4, r4a-1, r4a-2).
         /// </summary>
-        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot)> quiet =
-            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot)>();
+        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)> quiet =
+            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)>();
         /// <summary>The cause of a wait on a turret lane alone (no hostile in the gap).</summary>
         private const string LaneCause = "\u0001lane";
         /// <summary>The cause of a wait on a hostile (which one is <see cref="Run.CauseEnemy"/>; recheck 4, r4a-2).</summary>
         private const string HostileCause = "\u0001hostile";
+
+        /// <summary>The wait's hostile is still there: active, hostile, within the hold of the patient or the abort gap of the Threat's place (r4a-2).</summary>
+        private static bool Near(Run run, Character c, float hold)
+        {
+            if (c == null || c.Removed || c.IsDead || !c.Enabled || !HomeScope.HostileHere(c)) { return false; }
+            if (Vector2.Distance(c.WorldPosition, run.Patient.WorldPosition) < hold) { return true; }
+            return Spot(run, out var at) && Vector2.Distance(c.WorldPosition, at) < AIObjectiveOutsideRescue.AbortGap;
+        }
+
+        /// <summary>The qualifier of a distance measured from the place a Threat let the rescuer go (recheck 5, r5a-3).</summary>
+        private const string SpotWords = "，在上次放手的地方";
+
+        /// <summary>The place a Threat let the rescuer go in world coordinates now (false: none, or its sub is gone; recheck 5, r5a-2).</summary>
+        private static bool Spot(Run run, out Vector2 at)
+        {
+            at = default;
+            if (run.ThreatAt is not Vector2 offset) { return false; }
+            if (run.SpotSub == null) { at = offset; return true; }
+            if (run.SpotSub.Removed) { return false; }
+            at = offset + run.SpotSub.WorldPosition;
+            return true;
+        }
+
+        /// <summary>A hostile within the abort gap of the place a Threat let the rescuer go (recheck 5, r5a-2).</summary>
+        private static bool SpotHostile(Run run) => Spot(run, out var at) && NearestHostile(at, AIObjectiveOutsideRescue.AbortGap, out _, out _);
+
+        /// <summary>Forgets the place a Threat let the rescuer go (no hostile there any more, or the wait cleared; recheck 5, r5a-2).</summary>
+        private static void ClearSpot(Run run)
+        {
+            run.ThreatAt = null;
+            run.SpotSub = null;
+            run.SpotOnly = false;
+        }
 
         /// <summary>
         /// GaveUp (from Waiting or Retry by NoWay, from Going, Retry or Bringing by Lost): the outside.giveup Life line (the rescuer,
@@ -47,7 +80,11 @@ namespace CrewWorkPriorities
             rescuer ??= run.Objective?.Rescuer;
             if (string.IsNullOrEmpty(why)) { Silent++; }
             cooldowns[patient] = (why, now + FailCooldown);
-            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) { quiet[patient] = (run.Cause, run.CauseEnemy, run.ThreatAt); }
+            // Recheck 5 (r5a-2): the follow-up keeps the place a Threat let go only when that alone held the wait.
+            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay)
+            {
+                quiet[patient] = run.SpotOnly ? (run.Cause, run.CauseEnemy, run.ThreatAt, run.SpotSub) : (run.Cause, run.CauseEnemy, null, null);
+            }
             if (run.Quiet)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：還是{why}（同一段等待，不再廣播）", Color.Gray);
@@ -147,7 +184,8 @@ namespace CrewWorkPriorities
         /// Self-check 出艙救援 (b): the patients whose run waits with a hostile in the gap for longer than <paramref name="grace"/>
         /// seconds with neither a live water offer or dead letter for them (Boarding.Water.Covers) nor the water party's guard
         /// out (CoverOut). 2.22.6 review (care-9): the plan's reason no longer counts (a waiting run always has one); with the
-        /// water party off there is no cover to look for and nothing to check.
+        /// water party off there is no cover to look for and nothing to check. Recheck 5 (r5a-1): a wait held only at the place
+        /// a Threat let the rescuer go is not counted (Run.Uncovered stays unset: the water party covers the patient, not the exit).
         /// </summary>
         internal static void Uncovered(double now, double grace, List<string> into)
         {
