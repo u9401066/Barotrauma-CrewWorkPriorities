@@ -26,8 +26,8 @@ namespace CrewWorkPriorities
         private static readonly FreeNeed TeamNeed = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, null,
             FreeFlags.MainSub | FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Leased);
 
-        /// <summary>The members' leases.</summary>
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases };
+        /// <summary>The members' leases (the 2.20.7 team; 2.22.8: never held while the board grants the team).</summary>
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases }; // R35 legacy fireboard
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
         /// <summary>Members the board took off the team, and when.</summary>
@@ -60,6 +60,18 @@ namespace CrewWorkPriorities
         private static void SyncLeases()
         {
             if (!Config.IsAuthority) { return; }
+            // 2.22.8 (K1): the board grants the team (fireboard): the 2.20.7 book holds nothing (a hold found is counted for 火場 (a)).
+            if (BoardDecides)
+            {
+                if (book.Count > 0)
+                {
+                    claimsWhileBoard += book.Count;
+                    book.ReleaseAll(LeaseEnd.Reset, "滅火隊改由工作板授予");
+                }
+                offers.Clear();
+                yielding.Clear();
+                return;
+            }
             if (!WorkBoard.IsOn(WorkKind.FireTeam))
             {
                 if (book.Count > 0) { book.ReleaseAll(LeaseEnd.Reset, "滅火隊不再登記租約"); }
@@ -88,6 +100,7 @@ namespace CrewWorkPriorities
                 else if (!offers.TryGetValue(bot, out offer)) { continue; }
                 offers[bot] = offer;
                 var need = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, TeamNeed.Flags, TeamNeed.Claims);
+                // R35 legacy fireboard
                 var verdict = book.Hold(bot, offer, need, "滅火隊（照 2.20.7 的挑選）", ExtinguishLoop(bot), () => Present(bot));
                 if (verdict != AdmitVerdict.Refuse) { yielding.Remove(bot); }
                 else if (CountsLeases && !yielding.ContainsKey(bot) && Leases.CurrentOf(bot) is BoardLease duty && duty.Kind == WorkKind.DamageDuty)
@@ -200,9 +213,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Someone on the team is on this room's fire (its lease's target), or, without the board deciding the team, the team has anyone.</summary>
+        /// <summary>Someone on the team is on this room's fire (its lease's target; 2.22.8: the board's lease while it grants the team), or, without the board deciding the team, the team has anyone.</summary>
         private static bool Covered(Hull hull)
         {
+            if (BoardDecides) { return BoardLeaseOn(hull) != null; }
             if (!WorkBoard.IsOn(WorkKind.FireTeam)) { return assigned.Count > 0; }
             foreach (var bot in book.Holders)
             {

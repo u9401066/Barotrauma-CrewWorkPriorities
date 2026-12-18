@@ -82,12 +82,17 @@ namespace CrewWorkPriorities
         /// <summary>The bot knows of a room burning right now.</summary>
         internal static bool KnowsFire(Character c) => c != null && burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h));
 
-        /// <summary>The fire team is complete, and this bot isn't part of it nor in a burning room: back to its work.</summary>
+        /// <summary>
+        /// The fire team is complete, and this bot isn't part of it nor in a burning room: back to its work. 2.22.8 (K1): with
+        /// the board granting the team, a member's own vanilla fire-fighting loop is held at 0 too (its AIObjectiveFireTeam
+        /// fights its leased room; the loop would pick its own), through the same PriorityRules line.
+        /// </summary>
         public static bool HoldsBack(Character character) =>
-            Settings.HoldBack && teamComplete && Burning && !assigned.Contains(character) && !burning.Contains(character.CurrentHull);
+            (BoardDecides && assigned.Contains(character)) ||
+            (Settings.HoldBack && teamComplete && Burning && !assigned.Contains(character) && !burning.Contains(character.CurrentHull));
 
-        /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire.</summary>
-        public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character);
+        /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire (the 2.20.7 team only: the board's hands run AIObjectiveFireTeam).</summary>
+        public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character) && !BoardDecides;
 
         public static void Reset()
         {
@@ -98,12 +103,18 @@ namespace CrewWorkPriorities
             wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
             ResetLeases();
             ResetClocks();
+            ResetBoard();
         }
 
-        /// <summary>Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's leases.</summary>
+        /// <summary>
+        /// Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's
+        /// leases. 2.22.8 (K1): with the board granting the team (&lt;BoardFixes fireboard&gt;) the board refresh replaces the
+        /// 2.20.7 pick, and the ClaimBook holds nothing.
+        /// </summary>
         public static void Refresh()
         {
-            RefreshTeam();
+            if (BoardDecides) { RefreshBoard(); }
+            else { RefreshTeam(); }
             UpdateClocks();
             SyncLeases();
         }
