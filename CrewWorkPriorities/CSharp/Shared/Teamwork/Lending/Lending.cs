@@ -60,6 +60,8 @@ namespace CrewWorkPriorities
             public Item Item;
             public AIObjectiveHandOver Objective;
             public double Started;
+            /// <summary>2.22.7: the board job whose run it is (null: a life-saver's direct hand-over, settled by <see cref="Update"/>).</summary>
+            public BoardJob Job;
         }
 
         private static readonly Dictionary<(Character Bot, string Key), Loan> loans = new Dictionary<(Character, string), Loan>();
@@ -75,6 +77,7 @@ namespace CrewWorkPriorities
             refused.Clear();
             asked.Clear();
             nextRestock.Clear();
+            ResetJobs();
             lent = failed = 0;
             nextUpdate = 0;
         }
@@ -89,19 +92,31 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || borrower?.Inventory == null) { return Reply.None; }
             var id = (borrower, key);
-            if (loans.TryGetValue(id, out var loan) && (!Over(loan, borrower, now) || Settle(id, loan, now))) { return Reply.Coming; }
-            if (!(refused.TryGetValue(id, out double until) && now < until) && (life || (!WorldState.InCombat && !WorldState.Boarded)) &&
+            // 2.22.7: a board job's loan ends through the job (Lending.Board.cs); a life-saver's is settled here as before.
+            if (loans.TryGetValue(id, out var loan) && (loan.Job != null || !Over(loan, borrower, now) || Settle(id, loan, now))) { return Reply.Coming; }
+            bool open = !(refused.TryGetValue(id, out double until) && now < until) && (life || (!WorldState.InCombat && !WorldState.Boarded));
+            // 2.22.7 (<BoardFixes jobswave2>): an everyday loan is a board job (the board picks the lender); off, the old pick
+            // starts the same job through BoardJobs.Legacy. The life-saver for CPR stays the direct hand-over (Life work, now).
+            if (open && !life && BoardJobs.Wave2 && Want(borrower, key, label, match, surplus, now)) { return Reply.Coming; }
+            if (open && (life || !BoardJobs.Wave2) &&
                 FindLender(borrower, match, surplus, out var item, life ? Teamwork.LifeSaverPriority : Busy) is Character lender && lender.AIController is HumanAIController ai)
             {
-                var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, life ? Teamwork.LifeSaverPriority : Teamwork.SupplyPriority);
-                ai.ObjectiveManager.AddObjective(objective);
-                if (ai.ObjectiveManager.Objectives.Contains(objective))
+                if (!life)
                 {
-                    loans[id] = new Loan { Lender = lender, Item = item, Objective = objective, Started = now };
-                    Log.Line($"[CWP 借用] {borrower.Name} 缺{label}，櫃子裡沒有 → {lender.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
-                    Speech.Say(borrower, Talk.Report, Topic.Teamwork, $"{lender.DisplayName}，船上沒有多的{label}，你的借我用一下。", $"cwpborrow{key}{borrower.ID}", 30f);
-                    Speech.Say(lender, Talk.Report, Topic.Teamwork, $"好，{borrower.DisplayName}，我把{item.Name}拿過去給你。", $"cwplend{key}{lender.ID}", 30f, delay: 1.5f);
-                    return Reply.Coming;
+                    if (Lend(borrower, key, label, match, surplus, lender, now)) { return Reply.Coming; }
+                }
+                else
+                {
+                    var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, life ? Teamwork.LifeSaverPriority : Teamwork.SupplyPriority);
+                    ai.ObjectiveManager.AddObjective(objective);
+                    if (ai.ObjectiveManager.Objectives.Contains(objective))
+                    {
+                        loans[id] = new Loan { Lender = lender, Item = item, Objective = objective, Started = now };
+                        Log.Line($"[CWP 借用] {borrower.Name} 缺{label}，櫃子裡沒有 → {lender.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
+                        Speech.Say(borrower, Talk.Report, Topic.Teamwork, $"{lender.DisplayName}，船上沒有多的{label}，你的借我用一下。", $"cwpborrow{key}{borrower.ID}", 30f);
+                        Speech.Say(lender, Talk.Report, Topic.Teamwork, $"好，{borrower.DisplayName}，我把{item.Name}拿過去給你。", $"cwplend{key}{lender.ID}", 30f, delay: 1.5f);
+                        return Reply.Coming;
+                    }
                 }
             }
             if (!players || !Settings.AskPlayers) { return Reply.None; }
@@ -140,7 +155,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + 1.0;
             foreach (var (id, loan) in loans.ToList())
             {
-                if (Over(loan, id.Bot, now)) { Settle(id, loan, now); }
+                if (loan.Job == null && Over(loan, id.Bot, now)) { Settle(id, loan, now); }
             }
         }
 

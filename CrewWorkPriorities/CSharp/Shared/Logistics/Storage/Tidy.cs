@@ -16,7 +16,10 @@ namespace CrewWorkPriorities
     /// (the backpack slots, and only spent tanks, replaced tools and stray ammo from the bags). When full slots block a
     /// restock, it tidies sooner and the medic's extra medicine counts too. A trip that ends is judged by how it ended
     /// (<see cref="Executor.Trips.EndOf"/>, Tidy.Trips.cs): called away is no failure; only "no cabinet at all" waits, per kind of
-    /// item and place. The module also carries the ledger's section, hook and patch.
+    /// item and place. The module also carries the ledger's section, hook and patch. 2.22.7 (§3.7): the bot's restock pass
+    /// still chooses what to put away (the ladder's place and gate), but the trip is a board job pinned to the bot
+    /// (ErrandSource.Tidy, Tidy.Board.cs): the board decides when; &lt;BoardFixes jobswave2&gt; off runs it at once through
+    /// BoardJobs.Legacy.
     /// </summary>
     internal static partial class Tidy
     {
@@ -70,6 +73,20 @@ namespace CrewWorkPriorities
             /// <summary>What the trip carries and where to (Target null: 2.20.6's vanilla cleanup, &lt;Storage homes="false"&gt;).</summary>
             public Item Item, Target;
             public double Started;
+            /// <summary>2.22.7: the bot (the job is pinned to it).</summary>
+            public Character Bot;
+            /// <summary>2.22.7: the stack the last pass chose to put away (null: none), where to (null: vanilla's cleanup), at what rank.</summary>
+            public Item Want, WantTarget;
+            /// <summary>2.22.7: the chosen cabinet's container (Storage.HomeFor's answer; null: vanilla's cleanup).</summary>
+            public Barotrauma.Items.Components.ItemContainer WantBox;
+            /// <summary>2.22.7: the chosen stack's trip priority (the old band, or the blocked restock's) and when it was chosen.</summary>
+            public float WantPriority;
+            /// <summary>2.22.7: when the stack was chosen (a want older than two scans is dropped).</summary>
+            public double WantAt = double.NegativeInfinity;
+            /// <summary>2.22.7: the run was ended by its timeout (a failure, not an interruption).</summary>
+            public bool TimedOut;
+            /// <summary>2.22.7: the bot's pinned board job (built once).</summary>
+            public BoardJob Job;
             public double FullNoted = double.NegativeInfinity;
             public double InterruptNoted = double.NegativeInfinity;
             /// <summary>2.20.6's per-item wait (&lt;Storage homes="false"&gt; only).</summary>
@@ -116,7 +133,8 @@ namespace CrewWorkPriorities
         {
             if (!states.TryGetValue(character, out var state))
             {
-                state = new State();
+                state = new State { Bot = character };
+                state.Job = MakeJob(state);
                 states[character] = state;
             }
             return state;
@@ -147,14 +165,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Starts a trip to put one stray stack away. <paramref name="full"/>: a restock waits for the room
-        /// (no scan interval; the medic's spare medicine may go too). <paramref name="nothing"/>: nothing to put away now.
+        /// Chooses one stray stack to put away (from the restock pass, at the ladder's place and gate). <paramref name="full"/>:
+        /// a restock waits for the room (no scan interval; the medic's spare medicine may go too). <paramref name="nothing"/>:
+        /// nothing to put away now. 2.22.7: the choice is the bot's pinned board job (Tidy.Board.cs); with
+        /// &lt;BoardFixes jobswave2&gt; on the board starts it (false here), off it starts now through BoardJobs.Legacy (true).
         /// </summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, Profile profile, IReadOnlyList<CarryEntry> carryList,
             float priority, float above, bool full, double now, out bool nothing)
         {
             nothing = false;
-            if (!Settings.Enabled || priority <= above || !WorldState.Holds(Cond.Peace) || DamageControl.Active) { return false; }
+            if (!Settings.Enabled || priority <= above || !Quiet()) { return false; }
             if (!WorldState.HasHands(character, both: true) || character.IsIncapacitated || character.AIController is not HumanAIController ai) { return false; }
             if (character.Inventory is not CharacterInventory inv) { return false; }
             // Getting ready to go out (or out with the player): what it packed (spare tanks, ammo, medicine) is the point.
@@ -167,32 +187,36 @@ namespace CrewWorkPriorities
                 state.NextScan = now + ScanInterval;
             }
             // Never in the middle of carrying things around (loading ammo, cleaning up) or of more important work. 2.21: the
-            // common part (hands, able, busy above the trip) through the roster.
+            // common part (hands, able, busy above the trip) through the roster; 2.22.7: on the board, the board's.
             var current = manager.CurrentObjective;
+            bool wave2 = BoardJobs.Wave2;
             bool legacy = WorldState.HasHands(character, both: true) && !character.IsIncapacitated && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.BothHands | FreeFlags.AllowOrdered), "Tidy.TryStart", legacy)) { return false; }
+            if (!wave2 && !RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.BothHands | FreeFlags.AllowOrdered), "Tidy.TryStart", legacy)) { return false; }
             if (current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem) { return false; }
+            // The stack to put away and where: the bot's state's want (2.22.7: its pinned board job, Tidy.Board.cs).
+            state.Want = state.WantTarget = null;
+            state.WantBox = null;
             // The other home place's things wait for the carry-back (Ownership): no cabinet here may take them.
             var here = HomeScope.PlaceOf(character.Submarine);
             foreach (var item in Junk(character, profile, carryList, ai, inv, full, now))
             {
                 if (!HomeScope.MayStore(HomeScope.Origin(item, quiet: true), here)) { continue; }
                 // Spent and empty things have their own way out (refill, recycle, the bin); one hand-off per item a while.
-                if (toEmpties.TryGetValue(item, out double handed) && now < handed) { continue; }
+                if (toEmpties.TryGetValue(item, out double toBin) && now < toBin) { continue; }
                 if (Empties.Stow(character, item))
                 {
                     if (toEmpties.Count > 512) { toEmpties.Clear(); }
                     toEmpties[item] = now + EmptiesHold;
                     CarryLedger.NoteReturn(character, item, now);
-                    Log.Line($"[CWP 攜帶] {character.Name}：{item.Name} 是空的或用完的 → 交給空罐處理（充、回收或空罐箱）", Color.LightBlue);
+                    Log.Detail(LogArea.Logistics, $"[CWP 攜帶] {character.Name}：{item.Name} 是空的或用完的 → 交給空罐處理（充、回收或空罐箱）", Color.LightBlue);
+                    // An empty went to Empties.Stow instead, which counts as done for this pass.
                     return true;
                 }
                 if (!Storage.Settings.Homes)
                 {
                     if (state.Ignored.TryGetValue(item, out double ignored) && now < ignored) { continue; }
-                    Start(manager, character, state, item, null, new AIObjectiveCleanupItem(item, character, manager), priority, now);
-                    CarryLedger.NoteReturn(character, item, now);
-                    return true;
+                    Want(state, item, null, priority, now);
+                    return !wave2 && BoardJobs.Legacy(state.Job, () => character);
                 }
                 if (noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
                 var target = Storage.HomeFor(item, character);
@@ -200,33 +224,24 @@ namespace CrewWorkPriorities
                 {
                     // Nowhere at all at this place: the whole kind waits, with the real reason.
                     noPlace[(item.Prefab, here)] = now + FailCooldown;
-                    Log.Line($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
+                    Log.Key(LogArea.Logistics, $"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
                     continue;
                 }
-                var move = new AIObjectiveMoveItem(character, item, manager, null, target)
-                {
-                    TakeWholeStack = true,
-                    // Can't put it in: it stays on the bot (judged when the trip ends), never dropped where it stands.
-                    DropIfFails = false,
-                    Equip = false
-                };
-                Start(manager, character, state, item, target.Item, move, priority, now);
-                Storage.NoteDecision(character, item, target.Item);
-                CarryLedger.NoteReturn(character, item, now);
-                return true;
+                Want(state, item, target, priority, now);
+                return !wave2 && BoardJobs.Legacy(state.Job, () => character);
             }
             nothing = true;
             return false;
         }
 
-        private static void Start(AIObjectiveManager manager, Character character, State state, Item item, Item target, AIObjective objective, float priority, double now)
+        /// <summary>The pass's choice: this stack, to this cabinet (null: vanilla's cleanup), at this priority.</summary>
+        private static void Want(State state, Item item, Barotrauma.Items.Components.ItemContainer target, float priority, double now)
         {
-            state.Objective = objective;
-            state.Item = item;
-            state.Target = target;
-            state.Started = now;
-            NoteTripItem(item);
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
+            state.Want = item;
+            state.WantBox = target;
+            state.WantTarget = target?.Item;
+            state.WantPriority = priority;
+            state.WantAt = now;
         }
 
         /// <summary>A restock skipped for lack of room (at most every 10 minutes per bot).</summary>

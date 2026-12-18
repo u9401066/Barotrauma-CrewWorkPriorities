@@ -77,6 +77,8 @@ namespace CrewWorkPriorities
             if (i.HasTag(DespawnContainer) || (i.RootContainer?.HasTag(DespawnContainer) ?? false)) { return false; }
             // 2.22.1: the players' deconstruct bin is theirs to fill: what a bot put there would be taken apart.
             if (DeconBins.IsBin(i) || (i.RootContainer is Item rootBin && DeconBins.IsBin(rootBin))) { return false; }
+            // 2.22.7 (§3.6): the players' sale pile likewise (only its own moves fill it; never ordinary stock).
+            if (IsSalePile(i) || (i.RootContainer is Item rootPile && IsSalePile(rootPile))) { return false; }
             if (!i.IsInteractable(character) || (ignored != null && ignored.Contains(i))) { return false; }
             if (i.Submarine == null || !character.IsAllowedToInteractWithItemsOnSub(i.Submarine) || i.CurrentHull == null || i.Condition <= 0f) { return false; }
             // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to
@@ -191,7 +193,7 @@ namespace CrewWorkPriorities
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
             if (SaidThisStay(item)) { return; }
-            Log.Line($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange);
+            Note($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange, change: false);
         }
 
         /// <summary>A line when a managed bot has nowhere to put something (once a minute per item).</summary>
@@ -201,7 +203,8 @@ namespace CrewWorkPriorities
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
             if (SaidThisStay(item)) { return; }
-            Log.Line($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange);
+            // 2.22.7 (B6): a kind with no cabinet is said the first time this round; after that only in the journal.
+            Note($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange, change: NewHomeless(item));
         }
 
         /// <summary>Where a managed bot would put the item away (<see cref="HomeFor"/>); null if nowhere or &lt;Storage enabled="false"&gt;.</summary>
@@ -228,7 +231,7 @@ namespace CrewWorkPriorities
             var box = BoxOf(container);
             string zone = box == null || box.Zone == Zone.None ? "未分區" : Name(box.Zone);
             string kind = $"（{KindName(KindOf(item.Prefab))}）";
-            Log.Line($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen);
+            Note($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen, change: false);
         }
     }
 }

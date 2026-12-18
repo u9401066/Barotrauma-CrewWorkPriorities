@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return "分區收納：關閉"; }
             if (mapSub == null) { return "分區收納：還沒建立（回合中第一次收東西時建立）"; }
-            string current = moves.Count == 0 ? "" : $"｜進行中：{string.Join("、", moves.Select(m => $"{m.Bot?.Name} 搬 {m.Item.Name} → {Name(m.To.Zone)}"))}";
+            string current = Running(null) == 0 ? "" : $"｜進行中：{string.Join("、", moves.Where(m => m.Bot != null).Select(m => $"{m.Bot.Name} 搬 {m.Item.Name} → {Name(m.To.Zone)}"))}";
             string homes = Settings.Homes ? $"｜{ScatterLine()}" : "（主櫃關閉：homes=false）";
             return $"分區收納：{ZoneCounts()}{homes}｜歸位 {moved} 次（其中送去充電/充氣 {refills}、集中 {gathered}）、沒完成 {failedMoves} 次{(Settings.Reshelve ? "" : "（歸位關閉）")}{current}";
         }
@@ -30,7 +30,9 @@ namespace CrewWorkPriorities
             if (parts.Length == 0) { return Report(); }
             // 2.22.1 (P3): cwp_storage decon … designates the deconstruct bins (DeconBins.Command).
             if (parts[0].Equals("decon", StringComparison.OrdinalIgnoreCase)) { return DeconBins.Command(string.Join(" ", parts.Skip(1))); }
-            if (!parts[0].Equals("home", StringComparison.OrdinalIgnoreCase)) { return $"[CWP] 不認得 cwp_storage {args}（可用：cwp_storage、cwp_storage home、cwp_storage home <種類> <櫃子編號|auto>）"; }
+            // 2.22.7 (§3.6): cwp_storage sale … designates the sale pile (Storage.Room.cs).
+            if (parts[0].Equals("sale", StringComparison.OrdinalIgnoreCase)) { return SaleCommand(string.Join(" ", parts.Skip(1))); }
+            if (!parts[0].Equals("home", StringComparison.OrdinalIgnoreCase)) { return $"[CWP] 不認得 cwp_storage {args}（可用：cwp_storage、cwp_storage home、cwp_storage home <種類> <櫃子編號|auto>、cwp_storage decon、cwp_storage sale）"; }
             if (parts.Length < 3)
             {
                 return HomesReport() + $"\n用法：cwp_storage home <種類> <櫃子編號>（指定主櫃）或 cwp_storage home <種類> auto（重新選）｜種類：{string.Join("、", KindIds.Select((id, i) => $"{id}={KindNames[i]}"))}";

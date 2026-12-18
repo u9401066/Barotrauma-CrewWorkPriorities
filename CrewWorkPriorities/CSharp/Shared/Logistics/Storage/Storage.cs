@@ -73,7 +73,16 @@ namespace CrewWorkPriorities
 
         private sealed class Move
         {
+            /// <summary>The bot carrying it now (null: wanted, not under way; 2.22.7: the board job's run).</summary>
             public Character Bot;
+            /// <summary>2.22.7: its board job (built once), when the pass found it, its run timed out, and a sale-pile move.</summary>
+            public BoardJob Job;
+            /// <summary>2.22.7: when the restock pass found it (a wanted move older than two scans is dropped).</summary>
+            public double WantAt;
+            /// <summary>2.22.7: the run was ended by its timeout (a failure, not an interruption).</summary>
+            public bool TimedOut;
+            /// <summary>2.22.7: surplus carried to the sale pile (RemedyKind.SalePile), not a zone move.</summary>
+            public bool Sale;
             public AIObjectiveMoveItem Objective;
             public Item Item;
             public Box From, To;
@@ -103,7 +112,11 @@ namespace CrewWorkPriorities
         private static bool mapJoined;
         private static double mapUntil = double.NegativeInfinity;
         private static double nextScan;
-        /// <summary>Moves under way (reshelving, refills, gathering), at most <see cref="Settings.Moves"/> crew-wide.</summary>
+        /// <summary>
+        /// Moves wanted or under way (reshelving, refills, gathering; 2.22.7 the sale pile), at most <see cref="Settings.Moves"/>
+        /// under way crew-wide. 2.22.7: each one is a board job's state (Storage.Board.cs), not a trip table: its run is the
+        /// actuator's, its end the job's Closed.
+        /// </summary>
         private static readonly List<Move> moves = new List<Move>();
         private static int zoned, moved, failedMoves, refills, gathered;
 
@@ -127,6 +140,7 @@ namespace CrewWorkPriorities
             unreachable.Clear();
             handedBack.Clear();
             ResetHarbor();
+            ResetRoom();
         }
     }
 }

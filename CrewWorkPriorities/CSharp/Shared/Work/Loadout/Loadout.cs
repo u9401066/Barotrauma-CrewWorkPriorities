@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             stocks.Clear();
             supplies.Clear();
             ResetHome();
-            ItemIndex.Reset();
+            scanList.Clear();
         }
 
         private static readonly Identifier MedicJob = "medicaldoctor".ToIdentifier();

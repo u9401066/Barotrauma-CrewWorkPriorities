@@ -15,7 +15,10 @@ namespace CrewWorkPriorities
     /// it (<see cref="Storage.HomeFor"/>), carried there by a move of our own (2.20.7; vanilla's cleanup failed 89 of 141
     /// trips). Turret ammo is left to the ammo keeper, wired or attached things, rooms on fire or flooded, and items another
     /// bot is already carrying are skipped. A kind with no cabinet at a place waits as a kind; an item nobody could pick up
-    /// is retried later and later; being called away is no failure (FloorSweep.Trips.cs).
+    /// is retried later and later; being called away is no failure (FloorSweep.Trips.cs). 2.22.7 (§3.7): each due item is a
+    /// board job (ErrandSource.FloorSweep, FloorSweep.Board.cs); with &lt;BoardFixes jobswave2&gt; off the old pick (the
+    /// nearest due item for the bot whose restock pass asks) runs it through BoardJobs.Legacy. Either way the trip is the
+    /// job's: no table of trips here (only a stuck bot's own obstacle clears, <see cref="Clear"/>).
     /// </summary>
     internal static partial class FloorSweep
     {
@@ -63,21 +66,25 @@ namespace CrewWorkPriorities
         private const double ReportInterval = 120.0;
         private static readonly Identifier DespawnContainer = "despawncontainer".ToIdentifier();
 
-        private sealed class Job
+        /// <summary>A stuck bot's own obstacle clear (SelfRescue, Teamwork): carried off now, settled in FloorSweep.Trips.cs.</summary>
+        private sealed class ClearJob
         {
+            /// <summary>The bot clearing the way.</summary>
             public Character Bot;
+            /// <summary>What blocked it.</summary>
             public Item Item;
-            public Item Bag;
+            /// <summary>The objective.</summary>
             public AIObjective Objective;
-            /// <summary>The cabinet it goes to (null for an obstacle with no cabinet).</summary>
+            /// <summary>The cabinet it goes to (null: none, just picked up).</summary>
             public Item Target;
+            /// <summary>When it started.</summary>
             public double Started;
+            /// <summary>Where it lay, in words.</summary>
             public string From;
-            /// <summary>Carrying off something that blocked the way: picked up is good enough.</summary>
-            public bool Obstacle;
         }
 
-        private static readonly List<Job> jobs = new List<Job>();
+        /// <summary>The obstacle clears under way (a stuck bot's self-rescue, not a chore: never on the board).</summary>
+        private static readonly List<ClearJob> clears = new List<ClearJob>();
         private static readonly Dictionary<Item, double> looseSince = new Dictionary<Item, double>();
         private static readonly Dictionary<Item, (double Until, int Failures)> skip = new Dictionary<Item, (double, int)>();
         /// <summary>Due: on the floor long enough (or in a duffel bag on the floor).</summary>
@@ -92,7 +99,8 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
-            jobs.Clear();
+            clears.Clear();
+            sweeps.Clear();
             looseSince.Clear();
             skip.Clear();
             due.Clear();
@@ -117,7 +125,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            Settle(now);
+            SettleClears(now);
             if (now < nextScan) { return; }
             nextScan = now + ScanInterval;
             due.Clear();
@@ -201,71 +209,33 @@ namespace CrewWorkPriorities
 
         // ---------------------------------------------------------------- one trip
 
-        /// <summary>From the bot's restock pass, before reshelving: the nearest due item this bot can carry and that has a place.</summary>
+        /// <summary>
+        /// From the bot's restock pass, before reshelving (&lt;BoardFixes jobswave2&gt; off: the old pick): the nearest due item
+        /// this bot can carry and that has a place, run as its board job through BoardJobs.Legacy. On: false (the board picks).
+        /// </summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || due.Count == 0) { return false; }
-            if (jobs.Count >= MaxJobs || jobs.Any(j => j.Bot == character)) { return false; }
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
+            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || BoardJobs.Wave2 || Settings.Priority <= above || due.Count == 0) { return false; }
+            if (BoardJobs.Running(Source) >= MaxJobs || BoardJobs.RunningFor(character, Source) != null || !Quiet()) { return false; }
             var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
             bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
             if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub), "FloorSweep.TryStart", legacy)) { return false; }
-            if (character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine)) { return false; }
-            if (character.LockHands || character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
+            if (!BotFits(character, manager, out var inv)) { return false; }
 
             Item pick = null;
-            Item target = null;
             float best = float.MaxValue;
             foreach (var item in due)
             {
-                if (item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until) || jobs.Any(j => j.Item == item)) { continue; }
-                if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { continue; }
-                // The list is a few seconds old: still on the floor, or still in a duffel bag that is on the floor.
-                bool inBag = item.ParentInventory != null;
-                if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { continue; }
+                if (!Eligible(item, now) || BoardJobs.Busy(KeyOf(item))) { continue; }
                 float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (distance >= best || !CanCarry(character, inv, item) || Carried(item)) { continue; }
-                var place = HomeScope.PlaceOf(item.Submarine);
-                if (noPlace.TryGetValue((item.Prefab, place), out double waitUntil) && now < waitUntil) { continue; }
-                var container = Storage.ContainerFor(character, item);
-                if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
-                if (container == null && Storage.Settings.Homes)
-                {
-                    // No cabinet for this kind at this place: the kind waits, not item by item.
-                    noPlace[(item.Prefab, place)] = now + FailBackoff;
-                    Log.Line($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
-                    continue;
-                }
-                if (container == null || container == item.Container)
-                {
-                    skip[item] = (now + FailBackoff, skip.TryGetValue(item, out var f) ? f.Failures + 1 : 1);
-                    continue;
-                }
+                if (PlaceFor(character, item, now) == null) { continue; }
                 pick = item;
-                target = container;
                 best = distance;
             }
-            if (pick == null) { return false; }
-
-            var bag = pick.ParentInventory != null ? pick.Container : null;
-            AIObjective objective = bag == null && !Storage.Settings.Homes
-                // 2.20.6 (<Storage homes="false">): vanilla's cleanup with its container named up front.
-                ? new AIObjectiveCleanupItem(pick, character, manager) { PreferredContainer = target.GetComponent<ItemContainer>() }
-                // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
-                : new AIObjectiveMoveItem(character, pick, manager, null, target.GetComponent<ItemContainer>())
-                {
-                    TakeWholeStack = true,
-                    DropIfFails = false,
-                    Equip = false
-                };
-            string from = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(pick.CurrentHull)}）";
-            jobs.Add(new Job { Bot = character, Item = pick, Bag = bag, Objective = objective, Target = target, Started = now, From = from });
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"收{pick.Name}", Settings.Priority, Cond.Peace));
-            Log.Line($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
-            Speech.Say(character, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{pick.Name}收好。" : $"地上有{pick.Name}，我收起來。", "cwpfloor", 300f);
-            return true;
+            return pick != null && BoardJobs.Legacy(StateOf(pick).Job, () => character);
         }
 
         /// <summary>A vanilla cleanup target CWP gave up on for now (it failed again and again): vanilla leaves it too.</summary>
@@ -310,7 +280,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || item.ParentInventory != null) { return null; }
             if (character.AIController is not HumanAIController ai || character.Inventory is not CharacterInventory inv || character.LockHands) { return null; }
-            if (jobs.Any(j => j.Item == item) || Carried(item)) { return $"{item.Name} 擋路，已經有人去搬"; }
+            if (ClearOf(item) != null || BoardJobs.Busy(KeyOf(item)) || Carried(item)) { return $"{item.Name} 擋路，已經有人去搬"; }
             if (!CanCarry(character, inv, item)) { return null; }
             var manager = ai.ObjectiveManager;
             var current = manager.CurrentObjective;
@@ -327,7 +297,7 @@ namespace CrewWorkPriorities
                 ? new AIObjectiveCleanupItem(item, character, manager) { PreferredContainer = container.GetComponent<ItemContainer>() }
                 : new AIObjectiveGetItem(character, item, manager, equip: false);
             string from = $"擋路（{Storage.HullName(item.CurrentHull)}）";
-            jobs.Add(new Job { Bot = character, Item = item, Bag = null, Objective = objective, Target = container, Started = now, From = from, Obstacle = true });
+            clears.Add(new ClearJob { Bot = character, Item = item, Objective = objective, Target = container, Started = now, From = from });
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Clear, $"搬開{item.Name}", priority, Cond.None));
             string where = container != null ? $"收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}" : "先撿起來（沒有櫃子放得下）";
             Speech.Say(character, Talk.Report, Topic.SelfRescue, $"有{item.Name}擋在路上，我先把它搬開。", "cwpclear", 60f, fresh: true);
@@ -337,8 +307,22 @@ namespace CrewWorkPriorities
         /// <summary>Like vanilla: a backpack slot for it, or free hands for something carried in the hands.</summary>
         private static bool CanCarry(Character character, CharacterInventory inv, Item item)
         {
-            if (item.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(item)) { return true; }
-            return character.HeldItems.All(h => h == null || (h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h)));
+            if (Pocketable(item) && inv.IsAnySlotAvailable(item)) { return true; }
+            foreach (var h in character.HeldItems)
+            {
+                if (h != null && !(Pocketable(h) && inv.IsAnySlotAvailable(h))) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>The item goes in any pocket (its allowed slots list Any). No allocation.</summary>
+        private static bool Pocketable(Item item)
+        {
+            foreach (var slot in item.AllowedSlots)
+            {
+                if (slot == InvSlotType.Any) { return true; }
+            }
+            return false;
         }
 
         /// <summary>Another bot is already taking it somewhere (vanilla cleanup, a move, a tidy trip).</summary>
@@ -362,7 +346,8 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Enabled) { return "地板巡查：關閉"; }
-            return $"地板巡查：收好 {swept} 件、沒收成 {failed} 次｜地上待收 {due.Count} 件{(jobs.Count > 0 ? $"｜進行中：{string.Join("、", jobs.Select(j => $"{j.Bot.Name} 收 {j.Item.Name}"))}" : "")}";
+            var going = sweeps.States.Where(w => w.Bot != null).Select(w => $"{w.Bot.Name} 收 {w.Item.Name}").Concat(clears.Select(j => $"{j.Bot.Name} 搬開 {j.Item.Name}")).ToList();
+            return $"地板巡查：收好 {swept} 件、沒收成 {failed} 次｜地上待收 {due.Count} 件{(going.Count > 0 ? $"｜進行中：{string.Join("、", going)}" : "")}";
         }
     }
 }

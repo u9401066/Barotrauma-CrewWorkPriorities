@@ -33,6 +33,17 @@ namespace CrewWorkPriorities
         /// for an un-leased run picked by the feature (jobswave2=false). Wave-2 sources set this one; null: not called.
         /// </summary>
         public Action<Character, EndCause, string> Closed;
+        /// <summary>
+        /// 2.22.7 (K2, §3.7): how one bot carries the job out, for the board's grant (the lease's bot) and the legacy adapter's
+        /// pick alike; used when <see cref="Act"/> is null. Null result: nothing to do now (the grant is let go).
+        /// </summary>
+        public Func<Character, Actuation> ActFor;
+        /// <summary>
+        /// 2.22.7 (K2): the run's own fixed priority (an objective that is no trip, e.g. vanilla's single repair of the overhaul,
+        /// which ranks itself near 60): the Job kind's band for a leased run and the actuator's fixed priority for a legacy one.
+        /// Null, or NaN: the trip table's or vanilla's value stands.
+        /// </summary>
+        public Func<float> Priority;
     }
 
     /// <summary>
@@ -68,9 +79,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool Publish(BoardJob job)
         {
-            if (job == null || !On || job.Offer.Key.Kind != WorkKind.Job || job.Act == null) { return false; }
+            if (job == null || !On || job.Offer.Key.Kind != WorkKind.Job || (job.Act == null && job.ActFor == null)) { return false; }
             if (job.Wanted != null && !job.Wanted()) { return false; }
             var key = job.Offer.Key;
+            // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
+            if (job.Closed != null && !heard.Contains(key) && !Admit(key)) { return false; }
             if (!jobs.ContainsKey(key)) { Published++; }
             jobs[key] = job;
             heard.Add(key);
@@ -99,6 +112,9 @@ namespace CrewWorkPriorities
         internal static void Tick(double now)
         {
             heard.Clear();
+            // 2.22.7 (K2): the legacy runs that stopped since the last second report their ends; the caps count again.
+            SweepLegacy(now);
+            ResetCaps();
             if (On)
             {
                 try { Sources?.Invoke(now); }
@@ -171,6 +187,8 @@ namespace CrewWorkPriorities
             Cost = (bot, offer) => Appraise(bot, offer) is var a && a.Feasible ? a.Seconds : float.PositiveInfinity,
             Act = Act,
             OnEnd = Ended,
+            // 2.22.7 (K2): a job with its own fixed priority keeps it while leased (as Actuator.FixedPriority for an un-leased run).
+            Band = (lease, objective, ruled) => leased.TryGetValue(lease, out var job) && job.Priority != null ? job.Priority() : float.NaN,
         };
 
         /// <summary>
@@ -182,12 +200,15 @@ namespace CrewWorkPriorities
         {
             var job = Of(lease.Key);
             Actuation act = null;
-            if (job?.Act != null)
+            if (job != null && (job.Act != null || job.ActFor != null))
             {
                 leased[lease] = job;
                 lease.Plan ??= job;
-                act = job.Act(lease);
+                act = job.Act != null ? job.Act(lease) : job.ActFor(lease.Bot);
+                if (act != null) { NoteGranted(job, lease.Bot); }
             }
+            // 2.22.7 (K2): a wave-2 job that gave nothing ran nothing: no Closed, no end counted.
+            if (act == null && job?.Closed != null) { leased.Remove(lease); }
             if (act == null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, "沒得做了（被同一輪別的指派搶先，或工作撤回）"); }
             return act;
         }
@@ -198,8 +219,11 @@ namespace CrewWorkPriorities
             if (!leased.TryGetValue(lease, out var job)) { return; }
             leased.Remove(lease);
             job.Ended?.Invoke(lease, end, why);
-            // 2.22.7 (C0): the same end with its cause (nobody sets Closed before the wave-2 sources merge).
-            job.Closed?.Invoke(lease.Bot, lease.EndCause, why);
+            // 2.22.7: the same end with its cause (the wave-2 sources set Closed; K2 counts it for the round line 雜務).
+            if (job.Closed == null) { return; }
+            var cause = Refine(lease.EndCause, lease.Objective, lease.Bot, lease.Key, Timing.TotalTime, ref why);
+            NoteEnd(job, cause, why);
+            job.Closed(lease.Bot, cause, why);
         }
 
         /// <summary>The job a live lease carries out (null: none).</summary>

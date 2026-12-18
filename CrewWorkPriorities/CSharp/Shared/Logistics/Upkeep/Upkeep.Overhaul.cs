@@ -28,15 +28,22 @@ namespace CrewWorkPriorities
         /// <summary>The repair counts as done here (vanilla stops at full condition).</summary>
         private const float OverhaulDone = 99.5f;
 
+        /// <summary>One device's overhaul: its board job (2.22.7, built once per device) and the run under way (Bot null: none).</summary>
         private sealed class Job
         {
             public Item Item;
             public float From, Last;
             public double Started, LastProgress;
-            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): put down like a stalled one.</summary>
-            public bool Lapsed;
             /// <summary>2.22.2: the actuator's repair (vanilla's AIObjectiveRepairItem).</summary>
             public AIObjective Objective;
+            /// <summary>2.22.7: the bot on it now (null: none).</summary>
+            public Character Bot;
+            /// <summary>2.22.7: its board job (built once).</summary>
+            public BoardJob Board;
+            /// <summary>2.22.7: the run's actuation rules (built once): the give-up reasons, done at full.</summary>
+            public System.Func<BoardLease, string> Abort;
+            /// <summary>2.22.7: done at full (built once).</summary>
+            public System.Func<BoardLease, bool> Done;
         }
 
         /// <summary>The overhaul's crew-list label (vanilla's repair order).</summary>
@@ -57,6 +64,8 @@ namespace CrewWorkPriorities
             seenRooms.Clear();
             wasDocked = false;
             nextOverhaulScan = 0;
+            overhaulJobs.Clear();
+            overhaulDue.Clear();
             overhauled = overhaulDropped = 0;
             lastOverhaul = overhaulPaused = null;
         }
@@ -85,7 +94,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Why this bot doesn't take this overhaul (null: it may); <paramref name="skill"/>: vanilla's average success on it.</summary>
-        internal static string OverhaulBotWhyNotFor(Character c, Item item, out float skill)
+        internal static string OverhaulBotWhyNotFor(Character c, Item item, out float skill) => OverhaulBotWhyNot(c, item, false, out skill);
+
+        /// <summary>
+        /// <see cref="OverhaulBotWhyNotFor"/>; <paramref name="board"/> (2.22.7, &lt;BoardFixes jobswave2&gt;): the board's cell, so the
+        /// roster's free test and the "busy above the overhaul" part are the board's (its lease order), not asked here.
+        /// </summary>
+        private static string OverhaulBotWhyNot(Character c, Item item, bool board, out float skill)
         {
             skill = 0f;
             if (c?.AIController is not HumanAIController ai) { return "不是 bot"; }
@@ -99,10 +114,12 @@ namespace CrewWorkPriorities
             bool inStation = item.Submarine == HomeScope.Station;
             var need = FreeNeed.Legacy(Settings.OverhaulPriority, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Refueling,
                 inStation ? FreeFlags.Far : FreeFlags.None, inStation ? null : item.CurrentHull);
-            if (!RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
+            bool fit = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c);
+            if (board ? !fit : !RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
             bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null;
-            float current = Casualty.IsWounded(c) || overhauls.ContainsKey(c) ? float.MaxValue : float.NegativeInfinity;
-            if (Executor.Trips.Active(manager, out var info) != null) { current = System.Math.Max(current, Executor.Trips.PriorityFor(info)); }
+            bool other = overhauls.TryGetValue(c, out var mine) && mine.Item != item;
+            float current = Casualty.IsWounded(c) || other || (!board && overhauls.ContainsKey(c)) ? float.MaxValue : float.NegativeInfinity;
+            if (!board && Executor.Trips.Active(manager, out var info) != null) { current = System.Math.Max(current, Executor.Trips.PriorityFor(info)); }
             bool repairJob = RepairJobs(manager, item).Any();
             bool reachable = c.Submarine != null && item.Submarine != null && (c.Submarine == item.Submarine || c.Submarine.IsConnectedTo(item.Submarine));
             // Vanilla's own checks for this bot (it can interact with it, no fire or enemy in the room, allowed in that sub).
@@ -117,20 +134,24 @@ namespace CrewWorkPriorities
             manager.Objectives.OfType<AIObjectiveRepairItems>().Where(l => !manager.IsOrder(l) &&
                 (l.RelevantSkill.IsEmpty || item.Repairables.Any(r => r.RequiredSkills.Any(s => s.Identifier == l.RelevantSkill))));
 
-        /// <summary>Once a second: follow the overhauls under way, and give out new ones every few seconds.</summary>
+        /// <summary>
+        /// Once a second: every few seconds the devices to overhaul; 2.22.7: with &lt;BoardFixes jobswave2&gt; on they are the
+        /// board's jobs (Upkeep.Publish), off the old pick gives them out through BoardJobs.Legacy. The runs under way are
+        /// followed by their actuation (<see cref="OverhaulAbort"/>) and end in <see cref="OverhaulClosed"/>.
+        /// </summary>
         private static void StepOverhaul(double now)
         {
             string busy = Busy();
             if (Settings.Overhaul <= 0f || !DockedSafe || busy != null)
             {
                 overhaulTargets = 0;
+                overhaulDue.Clear();
                 StopOverhaul(Settings.Overhaul <= 0f ? "整修關閉" : !DockedSafe ? "沒有停靠" : busy);
                 return;
             }
             overhaulPaused = null;
-            foreach (var pair in overhauls.ToList()) { FollowOverhaul(pair.Key, pair.Value, now); }
-            if (overhauls.Count >= Settings.OverhaulHands || now < nextOverhaulScan) { return; }
-            nextOverhaulScan = now + OverhaulScan;
+            bool wave2 = BoardJobs.Wave2;
+            if ((!wave2 && overhauls.Count >= Settings.OverhaulHands) || !Cadence.Due(ref nextOverhaulScan, now, OverhaulScan)) { return; }
             var targets = Item.RepairableItems.Where(i => OverhaulKind(i) && OverhaulWhyNotFor(i, now) == null).ToList();
             // The backlog counts only what some bot of ours could ever take (skilled enough, a repair job for it, free to go
             // there): a device nobody qualifies for never keeps the crew from resting (2.22.1 review).
@@ -138,8 +159,16 @@ namespace CrewWorkPriorities
             // The sub first (HomeScope's order), the most worn first; a station device only gets a bot none of the sub's could use
             // (a sub device nobody aboard can repair doesn't hold the station's for the whole stay).
             var pool = targets.OrderBy(i => HomeScope.Rank(false, HomeScope.PlaceOf(i.Submarine))).ThenBy(i => i.ConditionPercentage).ToList();
+            overhaulDue.Clear();
             foreach (var item in pool)
             {
+                if (wave2)
+                {
+                    // The first few (the hands free, and two more in case nobody fits the first): the board picks who.
+                    if (overhaulDue.Count >= Settings.OverhaulHands - overhauls.Count + 2) { break; }
+                    overhaulDue.Add(OverhaulState(item));
+                    continue;
+                }
                 if (overhauls.Count >= Settings.OverhaulHands) { break; }
                 var bot = PickOverhauler(item);
                 if (bot != null) { Assign(bot, item, now); }
@@ -185,82 +214,89 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The device goes to the bot: vanilla's single repair of it, run by the actuator at the overhaul's band (an un-leased
-        /// run, labelled repairsystems); the Errand lease of 2.21 stays (present while that repair is current).
+        /// The old pick (&lt;BoardFixes jobswave2&gt; off): the device's job goes to the bot through BoardJobs.Legacy (an
+        /// un-leased run of vanilla's single repair at the overhaul's band, labelled repairsystems). Not kept by vanilla: the
+        /// device waits as before.
         /// </summary>
         private static void Assign(Character bot, Item item, double now)
         {
-            var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null) { return; }
-            var job = new Job { Item = item, From = item.ConditionPercentage, Last = item.ConditionPercentage, Started = now, LastProgress = now };
-            job.Objective = Actuator.Run(bot, OverhaulActuation(bot, item), () => Settings.OverhaulPriority + (AIObjectiveRepairItem.IsRepairing(bot, item) ? AtItBonus : 0f),
-                "整修", $"整修 {item.Name}");
-            if (job.Objective == null)
-            {
-                overhaulSkip[item] = now + OverhaulSkip;
-                Log($"{bot.Name} 不能整修 {Label(item)}（原版的維修沒收下）→ {OverhaulSkip / 60:0} 分鐘後再看", Color.LightGray);
-                return;
-            }
-            overhauls[bot] = job;
-            Log($"{bot.Name} 去整修 {Label(item)} {item.ConditionPercentage:0}%（停靠中不會損耗，補到 100%）", Color.LightBlue);
-            // 2.21: an Errand lease, present while the bot's repair of this device is current.
-            RosterSweep.Claim(bot, ErrandSource.Overhaul, item.ID, $"整修@{item.Name}", "Upkeep", WorkClass.Upkeep, item.CurrentHull, null,
-                held: () => overhauls.TryGetValue(bot, out var j) && j == job, lapse: () => job.Lapsed = true,
-                working: () => manager.CurrentObjective == job.Objective);
+            var job = OverhaulState(item);
+            if (BoardJobs.Legacy(job.Board, () => bot)) { return; }
+            if (job.Bot != bot) { return; }
+            // Granted but vanilla didn't keep the repair: nothing ran, nothing ends it.
+            job.Bot = null;
+            overhauls.Remove(bot);
+            overhaulSkip[item] = now + OverhaulSkip;
+            Log($"{bot.Name} 不能整修 {Label(item)}（原版的維修沒收下）→ {OverhaulSkip / 60:0} 分鐘後再看", Color.LightGray);
         }
 
         /// <summary>
         /// The overhaul's actuation: vanilla's single repair (isPriority: no skill gate, to full), its cleanup the repair tool
-        /// let go. No progress measure: the owner's own stall and time limits decide (<see cref="FollowOverhaul"/>).
+        /// let go. No progress measure: the owner's own stall and time limits decide (<see cref="OverhaulAbort"/>, 2.22.7).
         /// </summary>
-        private static Actuation OverhaulActuation(Character bot, Item item) => new Actuation
+        private static Actuation OverhaulActuation(Character bot, Item item, Job job) => new Actuation
         {
             Label = RepairLabel,
-            Make = (_, manager) => new AIObjectiveRepairItem(bot, item, manager, 1f, isPriority: true),
+            Make = (_, manager) => job.Objective = new AIObjectiveRepairItem(bot, item, manager, 1f, isPriority: true),
             OnStop = (_, _) => Actuator.LetGo(bot, item),
+            Abort = job.Abort,
+            Done = job.Done,
         };
 
-        /// <summary>An overhaul under way: done at full, or given up (the bot is gone, ordered, stalled, too long, the gate).</summary>
-        private static void FollowOverhaul(Character bot, Job job, double now)
+        /// <summary>
+        /// An overhaul under way, once a second from the actuator's watch (2.22.7; 2.22.6's FollowOverhaul): the progress noted,
+        /// and why it is given up (the bot can't go on, an order, no progress, too long while not at it, the station's gate, the
+        /// overhaul paused); null: it goes on. Done at full is <see cref="OverhaulDoneNow"/>.
+        /// </summary>
+        private static string OverhaulAbort(Job job)
         {
+            var bot = job.Bot;
             var item = job.Item;
-            if (item.Removed)
-            {
-                overhauls.Remove(bot);
-                return;
-            }
+            if (bot == null) { return null; }
+            if (item.Removed) { return "東西不見了"; }
+            double now = Timing.TotalTime;
             float cond = item.ConditionPercentage;
-            if (item.IsFullCondition || cond >= OverhaulDone)
-            {
-                overhauls.Remove(bot);
-                overhauled++;
-                lastOverhaul = $"{item.Name}#{item.ID} {job.From:0}%→{cond:0}%";
-                Log($"停靠整修 {item.Name}#{item.ID} {job.From:0}%→{cond:0}%（{bot.Name}，{now - job.Started:0} 秒，{Storage.HullName(item.CurrentHull)}）", Color.LightGreen);
-                return;
-            }
             if (cond > job.Last + 0.05f)
             {
                 job.Last = cond;
                 job.LastProgress = now;
             }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
+            if (!Settings.Enabled || Settings.Overhaul <= 0f || !DockedSafe || Busy() != null) { return overhaulPaused ?? "整修暫停"; }
+            if (bot.Removed || bot.IsDead || !WorldState.IsAble(bot)) { return "無法行動"; }
+            if (manager == null || manager.CurrentOrder != null || manager.ForcedOrder != null) { return "接到命令"; }
+            if (now - job.LastProgress > OverhaulStall) { return $"{OverhaulStall:0} 秒沒有進展（在做：{Executor.Trips.Describe(manager.CurrentObjective)}）"; }
             // Only the time limit lets a repair in hand finish (vanilla ranks one in hand at the top anyway).
-            bool keepHands = false;
-            string why;
-            if (bot.Removed || bot.IsDead || !WorldState.IsAble(bot)) { why = "無法行動"; }
-            else if (manager == null || manager.CurrentOrder != null || manager.ForcedOrder != null) { why = "接到命令"; }
-            else if (!Actuator.Owns(job.Objective)) { why = "原版的維修結束了（放棄或被移除）"; }
-            else if (now - job.LastProgress > OverhaulStall) { why = $"{OverhaulStall:0} 秒沒有進展（在做：{Executor.Trips.Describe(manager.CurrentObjective)}）"; }
-            else if (job.Lapsed) { why = $"一直在做別的，租約逾時（在做：{Executor.Trips.Describe(manager.CurrentObjective)}）"; }
-            else if (now - job.Started > OverhaulLimit)
+            if (now - job.Started > OverhaulLimit && !AIObjectiveRepairItem.IsRepairing(bot, item)) { return $"超過 {OverhaulLimit:0} 秒"; }
+            return Dispatch.MayRepairAt(bot, item, quiet: true) ? null : "哨站的閘門不讓";
+        }
+
+        /// <summary>The overhaul is done: the device at full (vanilla stops there) or within <see cref="OverhaulDone"/>.</summary>
+        private static bool OverhaulDoneNow(Job job) => !job.Item.Removed && (job.Item.IsFullCondition || job.Item.ConditionPercentage >= OverhaulDone);
+
+        /// <summary>
+        /// The run ended (leased or legacy): at full (done, one line), paused by <see cref="StopOverhaul"/> (already said), or
+        /// given up (the device waits <see cref="OverhaulSkip"/>, as 2.22.6).
+        /// </summary>
+        private static void OverhaulClosed(Job job, Character bot, EndCause cause, string why)
+        {
+            if (job.Bot == null || bot != job.Bot) { return; }
+            job.Bot = null;
+            job.Objective = null;
+            bool held = overhauls.TryGetValue(bot, out var mine) && mine == job;
+            if (held) { overhauls.Remove(bot); }
+            var item = job.Item;
+            if (item.Removed) { return; }
+            float cond = item.ConditionPercentage;
+            double now = Timing.TotalTime;
+            if (OverhaulDoneNow(job))
             {
-                why = $"超過 {OverhaulLimit:0} 秒";
-                keepHands = true;
+                overhauled++;
+                lastOverhaul = $"{item.Name}#{item.ID} {job.From:0}%→{cond:0}%";
+                Log($"停靠整修 {item.Name}#{item.ID} {job.From:0}%→{cond:0}%（{bot.Name}，{now - job.Started:0} 秒，{Storage.HullName(item.CurrentHull)}）", Color.LightGreen);
+                return;
             }
-            else if (!Dispatch.MayRepairAt(bot, item, quiet: true)) { why = "哨站的閘門不讓"; }
-            else { return; }
-            overhauls.Remove(bot);
-            Release(job, stopHands: !keepHands, why);
+            if (!held) { return; }
             overhaulDropped++;
             overhaulSkip[item] = now + OverhaulSkip;
             Log($"{bot.Name} 整修 {Label(item)} 先放著（{why}，{job.From:0}%→{cond:0}%）→ {OverhaulSkip / 60:0} 分鐘後再看", Color.LightGray);
@@ -283,7 +319,10 @@ namespace CrewWorkPriorities
         /// An overhaul given up or paused: its repair is stopped and taken out of the bot's list (Actuator.Cancel).
         /// <paramref name="stopHands"/> false leaves a repair in hand to finish (the actuator's watch ends it when it completes).
         /// </summary>
-        private static void Release(Job job, bool stopHands, string why) => Actuator.Cancel(job.Objective, stopHands, why);
+        private static void Release(Job job, bool stopHands, string why)
+        {
+            if (job.Objective != null) { Actuator.Cancel(job.Objective, stopHands, why); }
+        }
 
         /// <summary>
         /// The smoke check (2.22.2 meaning): an overhaul no longer goes through the bot's repair jobs, so a released one can't

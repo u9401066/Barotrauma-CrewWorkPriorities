@@ -1,8 +1,9 @@
 // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): the trip table of Work/Scheduling/Managed.cs moved here unchanged as the nested
 // Executor.Trips (ManagedInfo -> TripInfo; every Managed.X( call site -> Executor.Trips.X(). Behaviour-equal: the only edits
 // are the two feature calls, now delegates App/Wiring.cs connects (Forget: TaskSpawner.Forget; DamageActive:
-// DamageControl.Active); Minds.Feel (Board) and WorldState.Holds (Crew) are lower layers and stay direct calls. K2 fills
-// the end causes (EndCauses.Of, §3.8) and the no-silent-replace rule at Add. The endings are in Executor.TripEndings.cs.
+// DamageControl.Active); Minds.Feel (Board) and WorldState.Holds (Crew) are lower layers and stay direct calls. K2: the end
+// causes (EndCauses.Of, §3.8) and the no-silent-replace rule at Add (Executor.TripGuard.cs). The endings are in
+// Executor.TripEndings.cs.
 using Barotrauma;
 using System;
 using System.Linq;
@@ -84,14 +85,27 @@ namespace CrewWorkPriorities
             /// <summary>Damage control's crisis is on (App connects DamageControl.Active; Board can't name DamageControl). Null: false.</summary>
             internal static Func<bool> DamageActive;
 
-            /// <summary>Registers a CWP trip and adds its objective to the bot's list.</summary>
-            public static void Add(AIObjectiveManager manager, AIObjective objective, TripInfo info)
+            /// <summary>
+            /// Registers a CWP trip and adds its objective to the bot's list. 2.22.7 (K2, §3.8): with &lt;BoardFixes jobswave2&gt;
+            /// a trip that would make vanilla drop a live CWP objective of its type that another job owns and that ranks at least
+            /// as high is refused (no silent replace, V1: Executor.TripGuard.cs): false, recorded as preempted (Outranked), not
+            /// added. One that outranks it takes over openly (the old one recorded as preempted, not replaced).
+            /// </summary>
+            public static bool Add(AIObjectiveManager manager, AIObjective objective, TripInfo info)
             {
+                bool guarded = Guarded;
+                if (guarded && Blocker(manager, objective, info) is AIObjective keep)
+                {
+                    Refuse(manager, objective, info, keep);
+                    return false;
+                }
                 table.Remove(objective);
                 table.Add(objective, info);
-                // What vanilla's AddObjective is about to drop for this one is recorded as replaced (Executor.TripEndings.cs).
-                Track(manager, objective, info);
+                // What vanilla's AddObjective is about to drop for this one is recorded (Executor.TripEndings.cs): replaced, or
+                // under the guard preempted by a trip that outranks it.
+                Track(manager, objective, info, guarded);
                 manager.AddObjective(objective);
+                return true;
             }
 
             /// <summary>The record of a CWP trip (false: not one).</summary>

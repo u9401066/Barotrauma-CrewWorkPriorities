@@ -1,15 +1,213 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2). Owner after fan-out: K2. The signature is frozen: App/BoardKinds.Logistics
-// calls it once a second as a board-job source (its own try and perf slot). Until K2 fills it: nothing (the 2.22.6 path, a
-// RosterSweep claim tagged "// R34 legacy jobswave2" by then, stays in force).
+// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2); body K2. App/BoardKinds.Logistics calls Publish once a second as a
+// board-job source (its own try and perf slot). Each due item (the 4 s floor scan, FloorSweep.Update) is one job
+// (ErrandSource.FloorSweep 35, Target the item, Rest at the old band <FloorSweep priority> (35), class Chore, 0 lives:
+// A-7.5); at most MaxJobs (3) sweepers at a time as before (no new job while three run; a grant past it is let go). The
+// appraisal is the bot's fit (hands, pockets, aboard, no gear-keeping order) and the walk to the item; the grant builds the
+// same move as 2.22.6 (AIObjectiveMoveItem with DropIfFails false, or vanilla's cleanup with <Storage homes="false">)
+// through the trip table at the old priority (Cond.Peace), timed out after 120 s; the end (FloorSweep.Trips.cs) judges it as
+// 2.22.6's Settle did. The item and kind waits (a kind with no cabinet at a place, an item that keeps failing, a kind that
+// keeps failing) are facts about the items, kept as eligibility; a bot's own failed run is the failure memory's (the
+// actuator notes it; a "nowhere to put it" grant notes NoPlace for that bot with the old 180 s).
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K2): the floor sweep as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K2): the floor sweep as wave-2 board jobs.</summary>
     internal static partial class FloorSweep
     {
+        /// <summary>The board's source number of the sweep (ErrandSource.FloorSweep).</summary>
+        private const int Source = (int)ErrandSource.FloorSweep;
+        /// <summary>The report group (the round line 雜務's 掃地).</summary>
+        private const string Group = "掃地";
+
+        /// <summary>One due item's job and the run under way (Bot null: none).</summary>
+        private sealed class Sweep
+        {
+            /// <summary>The item.</summary>
+            public Item Item;
+            /// <summary>Its board job (built once).</summary>
+            public BoardJob Job;
+            /// <summary>The run's abort rule (built once).</summary>
+            public System.Func<BoardLease, string> Abort;
+            /// <summary>The label (built once).</summary>
+            public string Label;
+            /// <summary>The bot on it now (null: none).</summary>
+            public Character Bot;
+            /// <summary>The duffel bag it was in (null: the floor).</summary>
+            public Item Bag;
+            /// <summary>The cabinet it goes to.</summary>
+            public Item Target;
+            /// <summary>The run's objective.</summary>
+            public AIObjective Objective;
+            /// <summary>When the run started.</summary>
+            public double Started;
+            /// <summary>Where it lay, in words.</summary>
+            public string From;
+            /// <summary>The run was ended by its timeout (a failure, not an interruption).</summary>
+            public bool TimedOut;
+        }
+
+        /// <summary>The jobs made so far by item id.</summary>
+        private static readonly BoardJobs.JobCache<Sweep> sweeps = new BoardJobs.JobCache<Sweep>();
+
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and the feature's own switch): the floor sweep (ErrandSource.FloorSweep) as board jobs, at
-        /// most Weights.MaxLivePerSource live. C0: nothing.
+        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;FloorSweep enabled&gt;): the due items as board
+        /// jobs while the sweep may go on, none new while <see cref="MaxJobs"/> runs are under way (the per-source cap keeps
+        /// at most Weights.MaxLivePerSource live). No allocation once an item's job exists.
         /// </summary>
-        internal static void Publish(double now) { }
+        internal static void Publish(double now)
+        {
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || due.Count == 0) { return; }
+            sweeps.Trim(now);
+            if (!Quiet() || BoardJobs.Running(Source) >= MaxJobs) { return; }
+            foreach (var item in due)
+            {
+                if (!Eligible(item, now)) { continue; }
+                var s = StateOf(item);
+                var hull = item.CurrentHull ?? item.Container?.CurrentHull;
+                s.Job.Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, hull);
+                BoardJobs.Publish(s.Job);
+            }
+        }
+
+        /// <summary>The board key of an item's sweep.</summary>
+        private static WorkKey KeyOf(Item item) => new WorkKey(WorkKind.Job, item.ID, Source);
+
+        /// <summary>The item's job and state (made once).</summary>
+        private static Sweep StateOf(Item item)
+        {
+            if (sweeps.TryGet(item.ID, out _, out var s)) { return s; }
+            s = new Sweep { Item = item, Label = $"掃地：{item.Name}" };
+            var state = s;
+            s.Abort = lease => AbortSweep(state);
+            s.Job = new BoardJob
+            {
+                Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, item.CurrentHull),
+                Appraise = (bot, offer) => Appraise(bot, state),
+                ActFor = bot => ActFor(bot, state),
+                Wanted = () => Settings.Enabled && (state.Bot != null || (Quiet() && Eligible(state.Item, Timing.TotalTime))),
+                Closed = (bot, cause, why) => Closed(state, bot, cause, why),
+                Group = Group,
+            };
+            sweeps.Add(item.ID, s.Job, s);
+            return s;
+        }
+
+        /// <summary>One bot's cell: it fits (hands, pockets, aboard), can carry the item, and walks to it.</summary>
+        private static Appraisal Appraise(Character bot, Sweep s)
+        {
+            var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
+            if (!BotFits(bot, manager, out var inv)) { return Appraisal.Blocked("手上或身上不方便"); }
+            if (!CanCarry(bot, inv, s.Item)) { return Appraisal.Blocked("身上放不下"); }
+            var hull = s.Item.CurrentHull ?? s.Item.Container?.CurrentHull;
+            return BoardJobs.ChoreAppraisal(bot, hull, Weights.Default.DefaultWork, WorkClass.Chore, s.Item.ID);
+        }
+
+        /// <summary>
+        /// The grant (or the old pick): the item still due and not being carried, fewer than <see cref="MaxJobs"/> other
+        /// sweepers, a cabinet for it (<see cref="PlaceFor"/>), then 2.22.6's move at the old priority. Null: not now.
+        /// </summary>
+        private static Actuation ActFor(Character bot, Sweep s)
+        {
+            double now = Timing.TotalTime;
+            var item = s.Item;
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null || s.Bot != null || !Quiet() || !Eligible(item, now) || !BotFits(bot, manager, out var inv)) { return null; }
+            int others = BoardJobs.Running(Source) - (BoardJobs.RunningFor(bot, Source) == s.Job ? 1 : 0);
+            if (others >= MaxJobs || !CanCarry(bot, inv, item) || Carried(item)) { return null; }
+            var target = PlaceFor(bot, item, now);
+            if (target == null)
+            {
+                if (Storage.Settings.Homes) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
+                return null;
+            }
+            var bag = item.ParentInventory != null ? item.Container : null;
+            AIObjective objective = bag == null && !Storage.Settings.Homes
+                // 2.20.6 (<Storage homes="false">): vanilla's cleanup with its container named up front.
+                ? new AIObjectiveCleanupItem(item, bot, manager) { PreferredContainer = target.GetComponent<ItemContainer>() }
+                // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
+                : new AIObjectiveMoveItem(bot, item, manager, null, target.GetComponent<ItemContainer>())
+                {
+                    TakeWholeStack = true,
+                    DropIfFails = false,
+                    Equip = false
+                };
+            var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, $"收{item.Name}", Settings.Priority, Cond.Peace), s.Abort);
+            if (act == null) { return null; }
+            s.Bot = bot;
+            s.Bag = bag;
+            s.Target = target;
+            s.Objective = objective;
+            s.Started = now;
+            s.TimedOut = false;
+            s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
+            Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
+            Speech.Say(bot, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{item.Name}收好。" : $"地上有{item.Name}，我收起來。", "cwpfloor", 300f);
+            return act;
+        }
+
+        /// <summary>The run's own stop: the bot no longer free (called away), the peace gone, or 120 s (a timeout: a failure).</summary>
+        private static string AbortSweep(Sweep s)
+        {
+            if (s.Bot == null) { return null; }
+            if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
+            if (!Quiet()) { return "不是平時了"; }
+            if (Timing.TotalTime - s.Started >= JobTimeout)
+            {
+                s.TimedOut = true;
+                return $"{JobTimeout:0} 秒還沒做完";
+            }
+            return null;
+        }
+
+        /// <summary>The sweep may go on: in peace, no damage control, not boarded (the board's grants and the old pick alike).</summary>
+        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
+
+        /// <summary>The bot can sweep: aboard our sub with free hands, an inventory, and no order that keeps its gear on.</summary>
+        private static bool BotFits(Character character, AIObjectiveManager manager, out CharacterInventory inv)
+        {
+            inv = character?.Inventory as CharacterInventory;
+            if (inv == null || manager == null || character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine)) { return false; }
+            return !character.LockHands && !DivingGear.OrderKeepsGear(manager);
+        }
+
+        /// <summary>
+        /// A due item may be swept now: not gone, not waiting (its own failures, its kind's, no cabinet for its kind here), and
+        /// still on the floor or still in a duffel bag that is on the floor (the list is a few seconds old). No allocation.
+        /// </summary>
+        private static bool Eligible(Item item, double now)
+        {
+            if (item == null || item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until)) { return false; }
+            if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
+            bool inBag = item.ParentInventory != null;
+            if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { return false; }
+            return !(noPlace.TryGetValue((item.Prefab, HomeScope.PlaceOf(item.Submarine)), out double waitUntil) && now < waitUntil);
+        }
+
+        /// <summary>
+        /// The cabinet the item goes to for this bot (Storage.ContainerFor); none: the kind waits at this place (no cabinet for
+        /// it) or the item waits (nowhere else to put it), as the old pick did. Null: not now.
+        /// </summary>
+        private static Item PlaceFor(Character character, Item item, double now)
+        {
+            var place = HomeScope.PlaceOf(item.Submarine);
+            var container = Storage.ContainerFor(character, item);
+            if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
+            if (container == null && Storage.Settings.Homes)
+            {
+                // No cabinet for this kind at this place: the kind waits, not item by item.
+                noPlace[(item.Prefab, place)] = now + FailBackoff;
+                Log.Key(LogArea.Logistics, $"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
+                return null;
+            }
+            if (container == null || container == item.Container)
+            {
+                skip[item] = (now + FailBackoff, skip.TryGetValue(item, out var f) ? f.Failures + 1 : 1);
+                return null;
+            }
+            return container;
+        }
     }
 }

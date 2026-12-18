@@ -6,86 +6,120 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// How a floor sweep trip ended: put away; called away (no penalty: <see cref="Executor.Trips.EndOf"/>); picked up but the
-    /// cabinet was full or out of reach (the cabinet is left out for that bot, tidying puts the item away); or never
-    /// picked up (that item waits longer each time, and a kind failing again and again waits as a kind).
+    /// How a floor sweep run ended (2.22.7: the board job's Closed, with its EndCause; 2.22.6 judged the same in its Settle):
+    /// put away; called away (no penalty: an interruption cause, or the peace gone); picked up but the cabinet was full or
+    /// out of reach (the cabinet is left out for that bot, tidying puts the item away); or never picked up (that item waits
+    /// longer each time, and a kind failing again and again waits as a kind). A stuck bot's obstacle clear is settled here too.
     /// </summary>
     internal static partial class FloorSweep
     {
         /// <summary>Within this of the cabinet (pixels) the bot got there.</summary>
         private const float AtCabinet = 250f;
 
-        private static void Settle(double now)
+        /// <summary>The run of an item's sweep ended (leased or legacy) with <paramref name="cause"/>.</summary>
+        private static void Closed(Sweep s, Character bot, EndCause cause, string why)
         {
-            for (int i = jobs.Count - 1; i >= 0; i--)
+            if (s.Bot == null || bot != s.Bot) { return; }
+            double now = Timing.TotalTime;
+            s.Bot = null;
+            var item = s.Item;
+            if (item.Removed) { return; }
+            looseSince.Remove(item);
+            var container = item.Container;
+            if (container != null && container != s.Bag && item.GetRootInventoryOwner() is not Character)
             {
-                var job = jobs[i];
+                swept++;
+                skip.Remove(item);
+                prefabFails.Remove(item.Prefab);
+                Log.Detail(LogArea.Logistics, $"[CWP 地板] {bot.Name} 把{s.From}的 {item.Name} 收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}", Color.LightGreen);
+                return;
+            }
+            bool onBot = item.GetRootInventoryOwner() == bot;
+            if ((!s.TimedOut && BoardJobs.Interrupted(cause)) || !Quiet())
+            {
+                // Called away: no penalty; on the bot it is tidying's, on the floor it stays due.
+                Log.Detail(LogArea.Logistics, $"[CWP 地板] {bot.Name} 收{s.From}的 {item.Name} 被打斷（{why}）→ " + (onBot ? "還在身上，收納會再處理" : "之後再收"), Color.LightBlue);
+                return;
+            }
+            failed++;
+            if (onBot && s.Target != null && Storage.Settings.Homes)
+            {
+                // Picked up, not put in: the cabinet's fault, not the item's. Tidying puts it away (elsewhere).
+                Log.Key(LogArea.Logistics, $"[CWP 地板] {bot.Name} 沒收好 {item.Name}（還在身上，收納會再處理；{CabinetTrouble(bot, s.Target, item)}）", Color.Orange);
+                return;
+            }
+            Backoff(item, bot, now - s.Started < QuickFail, now, onBot, why);
+        }
+
+        /// <summary>
+        /// An item nobody got put away: it waits longer each time (given up at once: it can't be picked up or there is no way
+        /// to it, three failures' worth), and a kind failing again and again waits as a kind (the failure memory keeps that bot
+        /// off it as long).
+        /// </summary>
+        private static void Backoff(Item item, Character bot, bool atOnce, double now, bool onBot, string why)
+        {
+            skip.TryGetValue(item, out var f);
+            int failures = f.Failures + (atOnce ? 3 : 1);
+            double wait = Math.Min(MaxBackoff, FailBackoff * (1 << Math.Min(failures - 1, 4)));
+            skip[item] = (now + wait, failures);
+            string where = onBot ? "還在身上，收納會再處理" : item.ParentInventory == null ? "還在地上" : $"在 {item.Container?.Name}";
+            Log.Key(LogArea.Logistics, $"[CWP 地板] {bot?.Name} 沒收好 {item.Name}（{where}{(atOnce ? "；一開始就放棄：拿不起來或走不到" : "")}；{why}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
+            prefabFails.TryGetValue(item.Prefab, out var pf);
+            prefabFails[item.Prefab] = (pf.Failures + 1, pf.Failures + 1 >= PrefabFailLimit ? now + PrefabSkip : pf.Until);
+            if (pf.Failures + 1 != PrefabFailLimit) { return; }
+            FailMemory.Note(bot, KeyOf(item), EndCause.PrefabFails, now, "這種東西一直失敗", (float)PrefabSkip);
+            Log.Key(LogArea.Logistics, $"[CWP 地板] {item.Name} 這種東西連續 {PrefabFailLimit} 次收不起來 → {PrefabSkip / 60:0} 分鐘內不再派人收（省下人手收別的）", Color.Orange);
+        }
+
+        /// <summary>The obstacle clear under way for an item (null: none).</summary>
+        private static ClearJob ClearOf(Item item)
+        {
+            foreach (var j in clears)
+            {
+                if (j.Item == item) { return j; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A stuck bot's obstacle clears (2.22.6's Settle for them, unchanged): done when picked up (or put away); dropped after
+        /// the timeout or when the bot is gone; not picked up and not called away: the item waits as a failed sweep would.
+        /// </summary>
+        private static void SettleClears(double now)
+        {
+            for (int i = clears.Count - 1; i >= 0; i--)
+            {
+                var job = clears[i];
                 var manager = (job.Bot?.AIController as HumanAIController)?.ObjectiveManager;
                 bool present = manager != null && manager.Objectives.Contains(job.Objective);
                 bool running = present && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot);
                 if (running && now - job.Started < JobTimeout) { continue; }
                 if (present) { Executor.Trips.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? TripEnd.TimedOut : TripEnd.Preempted, Storage.WhyOff(manager, job.Objective, running, JobTimeout)); }
-                jobs.RemoveAt(i);
+                clears.RemoveAt(i);
                 var item = job.Item;
                 if (item.Removed) { continue; }
                 looseSince.Remove(item);
-                if (job.Obstacle && item.ParentInventory != null)
+                if (item.ParentInventory != null)
                 {
-                    Log.Line($"[CWP 卡住] {job.Bot.Name} 把{job.From}的 {item.Name} 搬開了" +
+                    Log.Key(LogArea.Movement, $"[CWP 卡住] {job.Bot.Name} 把{job.From}的 {item.Name} 搬開了" +
                         (item.Container != null && item.GetRootInventoryOwner() is not Character ? $"（收進 {item.Container.Name}）" : "（還在身上，收納會再處理）"), Color.LightGreen);
                     continue;
                 }
-                var container = item.Container;
-                if (container != null && container != job.Bag && item.GetRootInventoryOwner() is not Character)
-                {
-                    swept++;
-                    skip.Remove(item);
-                    prefabFails.Remove(item.Prefab);
-                    Log.Line($"[CWP 地板] {job.Bot.Name} 把{job.From}的 {item.Name} 收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}", Color.LightGreen);
-                    continue;
-                }
                 var ending = Executor.Trips.EndOf(job.Objective, manager);
-                bool onBot = job.Bot != null && item.GetRootInventoryOwner() == job.Bot;
-                if (ending?.Interrupted == true || !WorldState.Holds(Cond.Peace) || DamageControl.Active)
-                {
-                    // Called away: no penalty; on the bot it is tidying's, on the floor it stays due.
-                    Log.Line($"[CWP 地板] {job.Bot?.Name} 收{job.From}的 {item.Name} 被打斷（{(ending?.Interrupted == true ? ending.Describe() : "不是平時了")}）→ " +
-                        (onBot ? "還在身上，收納會再處理" : "之後再收"), Color.LightBlue);
-                    continue;
-                }
+                if (ending?.Interrupted == true) { continue; }
                 failed++;
-                if (onBot && job.Target != null && Storage.Settings.Homes)
-                {
-                    // Picked up, not put in: the cabinet's fault, not the item's. Tidying puts it away (elsewhere).
-                    Log.Line($"[CWP 地板] {job.Bot.Name} 沒收好 {item.Name}（還在身上，收納會再處理；{CabinetTrouble(job, item)}）", Color.Orange);
-                    continue;
-                }
-                skip.TryGetValue(item, out var s);
-                // Given up at once: it can't be picked up or there is no way to it; no point in coming back soon.
-                bool atOnce = now - job.Started < QuickFail;
-                int failures = s.Failures + (atOnce ? 3 : 1);
-                double wait = Math.Min(MaxBackoff, FailBackoff * (1 << Math.Min(failures - 1, 4)));
-                skip[item] = (now + wait, failures);
-                string where = onBot ? "還在身上，收納會再處理" : item.ParentInventory == null ? "還在地上" : $"在 {item.Container?.Name}";
-                Log.Line($"[CWP 地板] {job.Bot?.Name} 沒收好 {item.Name}（{where}{(atOnce ? "；一開始就放棄：拿不起來或走不到" : "")}；{ending?.Describe() ?? "?"}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
-                prefabFails.TryGetValue(item.Prefab, out var pf);
-                prefabFails[item.Prefab] = (pf.Failures + 1, pf.Failures + 1 >= PrefabFailLimit ? now + PrefabSkip : pf.Until);
-                if (pf.Failures + 1 == PrefabFailLimit)
-                {
-                    Log.Line($"[CWP 地板] {item.Name} 這種東西連續 {PrefabFailLimit} 次收不起來 → {PrefabSkip / 60:0} 分鐘內不再派人收（省下人手收別的）", Color.Orange);
-                }
+                Backoff(item, job.Bot, now - job.Started < QuickFail, now, false, ending?.Describe() ?? "?");
             }
         }
 
         /// <summary>Why the cabinet didn't take what the bot carried there: full or gone, or no way to it (then left out for that bot).</summary>
-        private static string CabinetTrouble(Job job, Item item)
+        private static string CabinetTrouble(Character bot, Item target, Item item)
         {
-            var target = job.Target;
             if (target.Removed || target.GetComponent<ItemContainer>()?.Inventory?.CanBePut(item) != true) { return $"{target.Name} 滿了或不見了"; }
-            Storage.MarkUnreachable(job.Bot, target);
-            return Vector2.Distance(job.Bot.WorldPosition, target.WorldPosition) > AtCabinet
-                ? $"走不到 {target.Name} @ {Storage.HullName(target.CurrentHull)}，這個櫃子先不給 {job.Bot.Name} 用"
-                : $"到了 {target.Name} 卻放不進去，這個櫃子先不給 {job.Bot.Name} 用";
+            Storage.MarkUnreachable(bot, target);
+            return Vector2.Distance(bot.WorldPosition, target.WorldPosition) > AtCabinet
+                ? $"走不到 {target.Name} @ {Storage.HullName(target.CurrentHull)}，這個櫃子先不給 {bot.Name} 用"
+                : $"到了 {target.Name} 卻放不進去，這個櫃子先不給 {bot.Name} 用";
         }
     }
 }

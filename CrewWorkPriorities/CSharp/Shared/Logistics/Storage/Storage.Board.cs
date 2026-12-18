@@ -1,15 +1,173 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2). Owner after fan-out: K2. The signature is frozen: App/BoardKinds.Logistics
-// calls it once a second as a board-job source (its own try and perf slot). Until K2 fills it: nothing (the 2.22.6 path, a
-// RosterSweep claim tagged "// R34 legacy jobswave2" by then, stays in force).
+// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, §3.6, BoardJobs wave 2); body K2. App/BoardKinds.Logistics calls Publish once a second as
+// a board-job source (its own try and perf slot). Each move the restock pass found (Storage.TryReshelve: a refill, a shelf
+// rotation, a gather, the old zone move) is one job (ErrandSource.StorageMove 8, Target the item, Rest at the old band
+// <Storage reshelvepriority>, class Chore, 0 lives: A-7.5) until a pass no longer finds it (two scans); at most <Storage
+// moves> under way as before. 2.22.7 also carries the ledger's sale-pile remedies (StockLedger.Needs(SalePile): a remedy's
+// Target is the item to move, the contract K2 reads; none until K1 merges) into the pile the players designated. The grant
+// is 2.22.6's AIObjectiveMoveItem (DropIfFails false) through the trip table (Cond.Peace), timed out after 120 s; the end is
+// Settle (Storage.Gather.cs), as 2.22.6 judged it.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K2): reshelving as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K2): reshelving and the sale pile as wave-2 board jobs.</summary>
     internal static partial class Storage
     {
+        /// <summary>The board's source number of a storage move (ErrandSource.StorageMove).</summary>
+        private const int Source = (int)ErrandSource.StorageMove;
+        /// <summary>The report group (the round line 雜務's 收納).</summary>
+        private const string Group = "收納";
+        /// <summary>A wanted move no pass has found again for this long is dropped (two scans and a little).</summary>
+        private const double WantFor = 2 * ScanInterval + 2.0;
+        /// <summary>The ledger's sale-pile needs (reused).</summary>
+        private static readonly List<Need> saleNeeds = new List<Need>();
+
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and the feature's own switch): the reshelving and the storage room rows (ErrandSource.Reshelve) as board jobs, at
-        /// most Weights.MaxLivePerSource live. C0: nothing.
+        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt;, &lt;Storage enabled reshelve&gt;): the wanted moves as
+        /// board jobs while storage work may go on, and the ledger's sale-pile remedies as new moves. No allocation for a move
+        /// already found.
         /// </summary>
-        internal static void Publish(double now) { }
+        internal static void Publish(double now)
+        {
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Settings.Reshelve || !Config.Enabled || !Config.IsAuthority || !Quiet()) { return; }
+            FindSales(now);
+            if (moves.Count == 0) { return; }
+            DropStale(now);
+            foreach (var m in moves)
+            {
+                if (m.Bot != null || m.Item.Removed) { continue; }
+                m.Job.Offer = BoardJobs.ChoreOffer(m.Item.ID, Source, m.Job.Offer.Label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, m.From.Item.CurrentHull);
+                BoardJobs.Publish(m.Job);
+            }
+        }
+
+        /// <summary>Moves under way (by <paramref name="bot"/>; null: by anyone).</summary>
+        private static int Running(Character bot)
+        {
+            int n = 0;
+            foreach (var m in moves)
+            {
+                if (m.Bot != null && (bot == null || m.Bot == bot)) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>Storage work may go on: in peace, no damage control, not boarded (the pass and the grant alike).</summary>
+        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
+
+        /// <summary>A move found: wanted (its board job built once), or found again (fresh again).</summary>
+        private static void Want(Move job, double now)
+        {
+            job.WantAt = now;
+            string label = job.Sale ? $"待售：{job.Item.Name}" : $"{(job.Gather ? "集中" : "歸位")}：{job.Item.Name}";
+            var move = job;
+            job.Job = new BoardJob
+            {
+                Offer = BoardJobs.ChoreOffer(job.Item.ID, Source, label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, job.From.Item.CurrentHull),
+                Appraise = (bot, offer) => Appraise(bot, move),
+                ActFor = bot => ActFor(bot, move),
+                Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && Quiet() && !move.Item.Removed)),
+                Closed = (bot, cause, why) => Closed(move, bot, cause, why),
+                Group = Group,
+            };
+            moves.Add(job);
+        }
+
+        /// <summary>Wanted moves no pass found again within <see cref="WantFor"/> are dropped (their item may have moved meanwhile).</summary>
+        private static void DropStale(double now)
+        {
+            for (int i = moves.Count - 1; i >= 0; i--)
+            {
+                var m = moves[i];
+                if (m.Bot == null && (now - m.WantAt > WantFor || m.Item.Removed)) { moves.RemoveAt(i); }
+            }
+        }
+
+        /// <summary>
+        /// The ledger's sale-pile remedies (K1: a Storage gap whose remedy is the sale pile, Target the surplus item): a move of
+        /// that item into the pile the players designated, when it may be sold (ItemPrefab.CanBeSold, ds 139847, V18), a bot
+        /// may move it, and it lies at the pile's home place. Nothing without a pile.
+        /// </summary>
+        private static void FindSales(double now)
+        {
+            if (!RoomOn || StockLedger.Needs(RemedyKind.SalePile, saleNeeds) == 0) { return; }
+            var pile = SalePile;
+            var box = pile?.GetComponent<ItemContainer>();
+            if (box == null) { return; }
+            var to = new Box { Item = pile, Container = box, Zone = BoxOf(pile)?.Zone ?? Zone.None, Place = HomeScope.PlaceOf(pile.Submarine), Why = "待售" };
+            int added = 0;
+            foreach (var need in saleNeeds)
+            {
+                foreach (var r in need.Remedies)
+                {
+                    if (r.Kind != RemedyKind.SalePile || added >= Weights.Default.MaxLivePerSource) { continue; }
+                    if (Entity.FindEntityByID((ushort)r.Target) is not Item item || item.Removed || !item.Prefab.CanBeSold || Busy(item) || InSalePile(item)) { continue; }
+                    if (item.Container is not Item holder || BoxOf(holder) is not Box from || from.Place != to.Place || !box.Inventory.CanBePut(item)) { continue; }
+                    Want(new Move { Item = item, From = from, To = to, Want = from.Zone, Sale = true, Toward = "待售櫃" }, now);
+                    added++;
+                }
+            }
+        }
+
+        /// <summary>One bot's cell: at the move's home place with a free pocket and access to the cabinet; the walk to it.</summary>
+        private static Appraisal Appraise(Character bot, Move m)
+        {
+            if (bot.CurrentHull == null || !HomeScope.IsHome(bot.Submarine) || HomeScope.PlaceOf(bot.Submarine) != m.From.Place) { return Appraisal.Blocked("不在這個家"); }
+            if (bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv)) { return Appraisal.Blocked("口袋滿了"); }
+            if (!m.From.Item.HasAccess(bot)) { return Appraisal.Blocked("打不開這個櫃子"); }
+            return BoardJobs.ChoreAppraisal(bot, m.From.Item.CurrentHull, Weights.Default.DefaultWork, WorkClass.Chore, m.Item.ID);
+        }
+
+        /// <summary>
+        /// The grant (or the old pick): fewer than &lt;Storage moves&gt; other moves under way, the item still where it was found
+        /// and movable by this bot, room where it goes; then 2.22.6's move at the reshelve priority. Null: not now.
+        /// </summary>
+        private static Actuation ActFor(Character bot, Move m)
+        {
+            double now = Timing.TotalTime;
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null || m.Bot != null || !Quiet() || !moves.Contains(m)) { return null; }
+            if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
+            if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
+            if (!Movable(m.Item, bot, now) || m.To.Item.Removed || m.To.Container?.Inventory?.CanBePut(m.Item) != true) { return null; }
+            var objective = new AIObjectiveMoveItem(bot, m.Item, manager, null, m.To.Container)
+            {
+                TakeWholeStack = true,
+                // Can't put it in: the bot keeps it and tidies it away later (never left on the floor).
+                DropIfFails = false,
+                Equip = false
+            };
+            string what = m.Sale ? $"待售{m.Item.Name}" : m.Gather ? $"集中{m.Item.Name}" : $"歸位{m.Item.Name}";
+            var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, what, Settings.ReshelvePriority, Cond.Peace), lease => AbortMove(m));
+            if (act == null) { return null; }
+            m.Bot = bot;
+            m.Objective = objective;
+            m.Started = now;
+            m.TimedOut = false;
+            SayStart(bot, m);
+            return act;
+        }
+
+        /// <summary>The run's own stop: the bot no longer free (called away) or 120 s (a timeout while it was its current work: a failure).</summary>
+        private static string AbortMove(Move m)
+        {
+            if (m.Bot == null) { return null; }
+            var manager = (m.Bot.AIController as HumanAIController)?.ObjectiveManager;
+            bool running = manager != null && m.Bot.IsBot && WorldState.IsAvailable(m.Bot);
+            if (running && Timing.TotalTime - m.Started < MoveTimeout) { return null; }
+            m.TimedOut = running && manager.CurrentObjective == m.Objective;
+            return manager == null ? "人不在了" : WhyOff(manager, m.Objective, running, MoveTimeout);
+        }
+
+        /// <summary>A move's run ended (leased or legacy): no longer under way, judged by Settle.</summary>
+        private static void Closed(Move m, Character bot, EndCause cause, string why)
+        {
+            if (m.Bot == null || bot != m.Bot) { return; }
+            moves.Remove(m);
+            if (!m.Item.Removed) { Settle(m, cause, why, Timing.TotalTime); }
+            m.Bot = null;
+        }
     }
 }
