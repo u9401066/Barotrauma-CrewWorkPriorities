@@ -5,6 +5,58 @@
 程式怎麼組成請看[程式架構](docs/ARCHITECTURE.zh-TW.md)，測試方式看[測試說明](docs/TESTING.zh-TW.md)，
 遊戲本身容易踩到的問題看[原版注意事項](docs/VANILLA-NOTES.zh-TW.md)。
 
+## 一個修改怎麼進來
+
+**貢獻可以動到哪些地方？會跨過哪些邊界？**
+
+```mermaid
+flowchart LR
+    subgraph R["repo（以這裡為準）"]
+        S1["程式：CrewWorkPriorities/CSharp/Shared<br/>App、功能、Board、Crew、Foundation、Domain"]
+        S2["內容：priorities.xml、Orders.xml、<br/>Texts/、medical.xml、Integrations/"]
+        S3["文件：README、CHANGELOG、docs/<br/>（英文＋.zh-TW.md 成對）"]
+        S4["記憶庫：memory-bank/"]
+        S5["工具規則：tools/structure.txt、<br/>tools/lint_cwp.py、tools/ratchet.txt"]
+        S6["自動產生：tools/patchlist.txt、<br/>docs/MODULES.md"]
+        S7["可重現的案例：tools/samples、<br/>cwp_board check 的檢查組（Dev/）"]
+    end
+    H["pre-commit hook：<br/>.githooks/pre-commit"]
+    subgraph X["repo 以外"]
+        X1["遊戲裡的副本：<br/>LocalMods/CrewWorkPriorities"]
+        X2["Steam 工作坊"]
+        X3["GitHub：標籤和 Release"]
+    end
+    S5 -->|"只往下層呼叫、lint 規則"| S1
+    S1 -->|"inspect.ps1 update 產生，不手改"| S6
+    R -->|"git commit：只看暫存的檔案"| H
+    R -->|"install-to-game.ps1"| X1
+    X1 -->|"sync-from-game.ps1，邊玩邊調的設定"| R
+    R -->|"發布"| X2
+    R -->|"發布"| X3
+```
+
+**一個修改從想法到發布依序經過哪些步驟？在哪裡會停下來？**
+
+```mermaid
+flowchart TD
+    A["一個修改：先寫文件和規格，再寫程式"] --> B{"放在對的層嗎？<br/>（資料夾只用自己這層和下層）"}
+    B -->|"需要上層"| B1["停：在 App 接線<br/>（下層呼叫上層）"] --> B
+    B -->|"是"| C["開發中跑 inspect.ps1 check；<br/>改了補丁或類別就跑 inspect.ps1 update"]
+    C --> D["git add：程式、自動產生的檔案、<br/>成對的兩份文件、記憶庫"]
+    D --> E["git commit 觸發 .githooks/pre-commit：<br/>只依暫存的檔案挑檢查"]
+    E -->|"挑中的檢查失敗"| E1["停：修好，再暫存一次"]
+    E1 --> D
+    E -->|"挑中的檢查通過"| F{"文件、圖和記憶庫<br/>跟上這次修改了嗎？"}
+    F -->|"沒有"| F1["停：在同一個提交裡補上"]
+    F1 --> D
+    F -->|"有"| G["提交：type(scope): subject"]
+    G --> H["install-to-game.ps1、實際遊玩、<br/>回合裡的 cwp_board check"]
+    H --> I["發布：.githooks/pre-commit --range<br/>上一個標籤..HEAD"]
+    I -->|"失敗"| E1
+    I -->|"通過"| J["打標籤 vX.Y.Z、GitHub Release、<br/>Steam 工作坊"]
+    U["遊戲或 LuaCs 更新了，<br/>或維護者要求"] -.-> U1["publicize.ps1，再跑 check-all.ps1：<br/>全量檢查"]
+```
+
 ## 回報問題
 
 請使用 issue 範本，並附上：
@@ -22,7 +74,8 @@
 git clone https://github.com/u9401066/Barotrauma-CrewWorkPriorities.git
 cd Barotrauma-CrewWorkPriorities\tools
 .\publicize.ps1     # 第一次執行，之後每次遊戲更新後再執行
-.\check-all.ps1     # 最後一行必須是 CHECK OK
+git config core.hooksPath .githooks   # 只要一次：啟用 pre-commit hook（平常的檢查）
+# .\check-all.ps1 不是設定步驟：只在遊戲或 LuaCs 更新後，或擁有者要求時才跑（憲法第 20 條）
 ```
 
 Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUACS_DIR` 或 `CSC_DLL`（見 `tools/env.ps1`）。
@@ -34,12 +87,26 @@ Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUAC
 1. 開新分支，在 repo 裡修改。
 2. 開發途中用 `.\inspect.ps1 check` 檢查（只編譯一次，幾秒完成）。如果是刻意新增或修改補丁、類別，就執行
    `.\inspect.ps1 update`，再查看 `tools/patchlist.txt` 和 `docs/MODULES.md` 的差異。這兩個檔案都不要手動修改。
-3. 提交前執行 `.\check-all.ps1`。
+3. 暫存修改（`git add`）後提交。pre-commit hook **只依暫存的檔案**挑檢查，會印出挑了哪些；有一項失敗就擋下提交，
+   修好再暫存一次。不要跳過它（`--no-verify`）。hook 通過只代表挑中的檢查通過，不能說成全部通過。
 4. 關閉遊戲，執行 `.\install-to-game.ps1`。它會換掉 `LocalMods` 裡的模組，並把舊版保留在 `tools/work/backups`。
 5. 在遊戲或專用伺服器上測試（見[測試說明](docs/TESTING.zh-TW.md)）。LuaCs 會在遊戲或伺服器啟動時編譯，所以每次修改後都要重新啟動。
 
 只有遊戲裡的副本改過內容時，才使用 `sync-from-game.ps1`，例如邊玩邊調整的 `priorities.xml`。它會讓 repo 變得和遊戲副本一模一樣，
 所以可能蓋掉你的修改時會拒絕執行。
+
+**`check-all.ps1` 不是日常步驟。** 它把所有建置和檢查全部跑一遍，只在遊戲或 LuaCs 更新後（任何綁定都可能壞掉）、
+或維護者要求時才跑。
+
+**文件先行，而且放在同一個提交。** 先改規格或文件，再改程式，然後一起提交：成對的兩份（`X.md` 和 `X.zh-TW.md`）、
+這次改到的行為的 Mermaid 圖、更新紀錄，以及 `memory-bank/`（先 progress，再 activeContext，再 decisionLog）。
+
+**直接取代，不要新舊並存。** CWP 還在早期開發，修改就是取代舊做法：刪掉被取代的程式、設定和開關，
+在同一個修改裡更新所有呼叫端和文件；歷史留在更新紀錄和發布標籤裡。
+
+**提交訊息**採用 Conventional Commits：`<type>(<scope>): <subject>`。type 是 `feat`、`fix`、`docs`、`refactor`、
+`test` 或 `chore`，scope 是領域或版本（`feat(medical): …`、`fix(2.22.7): …`）。內文說明原因；有 AI 一起寫時，
+加上一行 `Co-Authored-By:`。
 
 ## 新增功能
 
@@ -103,8 +170,10 @@ namespace CrewWorkPriorities
 3. **加進 `App/ModuleList.cs`**。位置決定 `Tick` 的順序，只有當功能會決定 bot 下一步要做什麼時，順序才重要。
 4. 在 `priorities.xml` **寫下設定說明**：加進說明文字，並用註解附上一行預設值。每項功能都要能關閉。
 5. 如果有值得看的資訊，在 `Reports.Status` 加一行，讓 `cwp_status` 顯示。
-6. 執行 `.\inspect.ps1 update`，再執行 `.\check-all.ps1`，並查看索引和補丁清單的變化。
-7. 在 `Dev/DevTest.Scenarios.cs` 加入測試情境。最好也提供 `off` 對照，讓人看到沒有這個功能時的情況。
+6. 執行 `.\inspect.ps1 update`，查看索引和補丁清單的變化，再和程式一起暫存；hook 會挑出它們需要的檢查。
+7. 讓它在執行的地方查得到：在 `cwp_board check` 的某個檢查組（`Dev/DevTest.*`）加一行只讀檢查；可重現的案例放進
+   `tools/samples`（附預期結果），不要寫用完就丟的腳本。不要寫重複程式邏輯的單元測試。只有要求在伺服器上跑時，
+   才在 `Dev/DevTest.Scenarios.cs` 加情境（最好附 `off` 對照）。
 
 ### 可以少走冤枉路的規則
 
@@ -143,7 +212,7 @@ namespace CrewWorkPriorities
 
 ## Pull request
 
-- `check-all.ps1` 最後必須是 `CHECK OK`。
+- 每個提交都通過了 pre-commit hook。寫出它挑了哪些檢查；沒跑全量檢查就不要說全部通過。
 - 說明對玩家有什麼影響、測試了什麼、怎麼測的，也寫出還沒測試的部分。
 - 如果會改變 bot 的行為，請附上紀錄片段或情境測試結果；可以的話，也附上 `off` 對照。
 - 如果只是移動程式碼，請附上 `inspect.ps1 compare` 的結果，並說明每一項差異（[做法](docs/TESTING.zh-TW.md#檢查重構)）。
@@ -151,11 +220,14 @@ namespace CrewWorkPriorities
 
 ## 發布新版本
 
-1. 更新 `CrewWorkPriorities/filelist.xml` 的版本（`modversion`）。如果已在更新的遊戲版本上測過，也更新 `gameversion`。
+1. 更新 `CrewWorkPriorities/filelist.xml` 的版本（`modversion`）。版本號是 `主版.次版.修訂`；已發布版本的緊急修正再加第四碼（`2.22.0.2`）。如果已在更新的遊戲版本上測過，也更新 `gameversion`。
 2. 把變更寫進 `CHANGELOG.md`、`CHANGELOG.zh-TW.md`、`workshop/changenote.txt` 和 `priorities.xml` 裡的說明。
-   需要時，也更新兩份 README、`docs/COMPATIBILITY*.md` 和工作坊說明。請特別核對數字：設定段落（`51/51`）和補丁修改的方法數（`69`）。
-3. 執行 `check-all.ps1` 和[實測](docs/TESTING.zh-TW.md)。
-4. 提交並推送，再[發布到 Steam 工作坊](workshop/README.md)。
+   需要時，也更新兩份 README、`docs/COMPATIBILITY*.md` 和工作坊說明。請特別核對數字：設定段落（`84/85`）和補丁修改的方法數（`87`）。
+3. 提交（`chore(X.Y.Z): …`），再在乾淨的工作目錄上，對這個版本改過的所有檔案跑 hook：
+   `sh .githooks/pre-commit --range <上一個發布標籤>..HEAD`（例如 `v2.22.6..HEAD`），最後必須是 `failed=0` 而且 `skipped=0`。
+   只有從上一版到現在遊戲或 LuaCs 有更新時，才另外跑 `check-all.ps1`。接著實際遊玩測試（[測試說明](docs/TESTING.zh-TW.md)）。
+4. 在那個提交上建立 `release-X.Y.Z` 分支和附註標籤（`git tag -a v2.22.7 -m "CWP 2.22.7"`）。推送它們，為這個標籤建立
+   GitHub Release，再[發布到 Steam 工作坊](workshop/README.md)（[Git 流程子法](.github/bylaws/git-workflow.zh-TW.md)第 4 條）。
 
 ## 授權
 

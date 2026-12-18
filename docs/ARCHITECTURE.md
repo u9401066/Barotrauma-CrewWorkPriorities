@@ -17,9 +17,39 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - Since 2.21.0, **who does what** is decided on the **work board**: features publish their work, and each task is
   granted to one bot as a watched lease (see [The work board](#the-work-board-2210)).
 - The source has **six layers**. A folder uses its own layer and the ones below it, never the ones above.
-  `tools/check-all.ps1` checks this.
+  `tools/inspect.ps1 check` checks this against the layers in `tools/structure.txt`.
 
 ## Layers
+
+**Which layer may use which, and where do the game, LuaCs and your settings come in?**
+
+```mermaid
+flowchart TB
+    subgraph G["Barotrauma + LuaCs (server or single player)"]
+        G1["Vanilla AI: SortObjectives,<br/>CalculatePriority, objectives"]
+        G2["LuaCs think hook (each server tick),<br/>roundStart"]
+    end
+    subgraph C["CWP: CrewWorkPriorities/CSharp/Shared"]
+        L6["6 App, Dev<br/>ModuleList, Wiring, Heartbeat,<br/>BoardKinds, RosterClaims, cwp_board check"]
+        L5["5 Features<br/>Work, Combat, Medical, DamageControl,<br/>Escort, Logistics, … Integrations"]
+        L4["4 Board<br/>WorkFeed, Roster, Leases, Executor,<br/>WorkBoard, Domains, Machines"]
+        L3["3 Crew<br/>WorldState, ShipFacts, Awareness,<br/>Speech, Ledger"]
+        L2["2 Foundation<br/>Modules, Config, ItemCatalog,<br/>Compatibility, FrameDriver, Phases"]
+        L1["1 Domain<br/>pure rules: ClearingHouse, Machines,<br/>Ship model (no game type, no clock)"]
+    end
+    S["priorities.xml +<br/>ModConfigs settings.xml"]
+    L6 -->|"may use"| L5
+    L5 -->|"may use"| L4
+    L4 -->|"may use"| L3
+    L3 -->|"may use"| L2
+    L2 -->|"may use"| L1
+    L6 -.->|"Wiring.Connect fills the delegates<br/>a lower layer declares"| L3
+    L5 -->|"Harmony patches on 87 methods<br/>(installed by Modules.PatchAll)"| G1
+    G1 -->|"SortObjectives prefix"| L6
+    G2 -->|"FrameDriver.Frame: one phase a tick"| L2
+    L4 -->|"WorkBoard.Apply: create, bind,<br/>remove objectives"| G1
+    S -->|"Config.Load, PollForChanges"| L2
+```
 
 | Layer | Folders | What's in it |
 | --- | --- | --- |
@@ -61,6 +91,27 @@ Once all mods have loaded, `Config.Load` reads `priorities.xml` and builds the i
 the same methods. It waits until then because Lua mods only install their patches at that point.
 
 ### While playing
+
+**In one second of play, what runs in which order, and what happens when a part fails or runs late?**
+
+```mermaid
+flowchart TD
+    T["LuaCs think, once per server tick"] --> Q{"RuntimeFixes slicer on<br/>and the frame driver armed?"}
+    Q -->|"no"| LZ["2.22.3 lazy chain: WorldState.Refresh on the<br/>first request, then Refreshed in the same order<br/>(lazy= on the RESULT line)"]
+    Q -->|"yes"| P0["Phases 0-3: ItemScan.Swap, WorldState.Situation,<br/>DamageControl + SealGuard, FireFighting + Dispatch"]
+    P0 --> P4["Phase 4 Domains: DomainHost.Tick,<br/>IncidentBook.Tick, ShipMode.Tick"]
+    P4 --> P5["Phase 5 Roster: Roster.Refresh, HullChart,<br/>WorkFeed + Leases sweeps, Minds, BotStates"]
+    P5 --> P6["Phase 6 Board solve: clearing, sequencer,<br/>BoardInvariants.Check, Actuator.Watch"]
+    P6 --> P7["Phase 7 Outcomes.Slice"]
+    LZ --> DQ
+    P6 --> DQ["Decisions queued: WorkBoard.Compute only decides"]
+    DQ --> AP["That bot's next SortObjectives: Heartbeat →<br/>WorkBoard.Apply creates, binds, removes objectives"]
+    AP --> MT["Modules.Tick in ModuleList order, then vanilla ranks:<br/>PriorityRules → Executor.Adjust (always below 60)"]
+    P6 -.->|"any phase over budget 3 s running"| OB["「相位…超過預算」 (I8); only phase 7 is deferred<br/>to every 5th second, its core still runs"]
+    P6 -.->|"an invariant broken"| IV["Problem line, once per text per round"]
+    MT -.->|"a feature's hook throws"| EX["Caught per feature, the others go on;<br/>cwp_status counts it, the first 3 printed in full"]
+    P7 -.->|"spread jobs between phases"| SJ["Item walk, empties, departure, medical look:<br/>never past framecap; a pass half done for > 0.5 s<br/>is dropped as stale"]
+```
 
 ```text
 vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's objectives (once a second)

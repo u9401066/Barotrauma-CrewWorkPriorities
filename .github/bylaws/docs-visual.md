@@ -1,0 +1,96 @@
+# Bylaw: Visual docs
+
+> Parent: [CONSTITUTION](../../CONSTITUTION.md), Chapter 7. [繁體中文](docs-visual.zh-TW.md)
+
+How the READMEs and key docs explain CWP with diagrams, and when a screenshot may be shown as a demo.
+
+**Which files make up a visual doc, and who checks what?**
+
+```mermaid
+flowchart LR
+    TSV[".githooks/visual-docs.tsv<br/>doc path, then its PNG paths"] --> HOOK[".githooks/visual-docs<br/>run by the pre-commit hook"]
+    DOC["Key doc, both languages<br/>README.md, README.zh-TW.md, docs/..."] --> HOOK
+    PNG["Real screenshots<br/>PNG, none yet"] -.->|only with a demo marker| DOC
+    HOOK -->|"staged text, or the working tree with --range / --all"| R["Report: diagrams found,<br/>registered images referenced"]
+    PRE["Mermaid preview<br/>GitHub or an editor"] --> REV["Reviewer: labels and arrows<br/>match the game"]
+```
+
+**In what order do I update a doc's diagrams, and when must I stop?**
+
+```mermaid
+flowchart TD
+    B["Behaviour changes: a board job,<br/>a setting in priorities.xml, an F3 line"] --> D1["Update diagram 1:<br/>components and data boundaries"]
+    D1 --> D2["Update diagram 2:<br/>order with failure and stop conditions"]
+    D2 --> Z["Same change in the .zh-TW.md file"]
+    Z --> V["Check the rendering in a Mermaid preview"]
+    V -->|a diagram doesn't render| X["Stop: fix the Mermaid"]
+    V --> S{"Showing a demo?"}
+    S -->|no real screenshot| N["No demo, no invented image"]
+    S -->|"real screenshot, de-identified"| P["Add the PNG, list it in visual-docs.tsv"]
+    N --> H["Stage with the behaviour change,<br/>the hook checks the staged docs"]
+    P --> H
+```
+
+## Article 1: Which docs
+
+A **key doc** is one listed in `.githooks/visual-docs.tsv`: the READMEs, the constitution and these bylaws,
+`AGENTS.md`, and the guides for architecture, entry points, compatibility, operation and verification (`docs/`,
+`CONTRIBUTING`, `tools/README.md`). A new key doc is added to the list in the same commit; a moved one is moved there.
+Generated docs (`docs/MODULES.md`) and history (`CHANGELOG*`) are not key docs.
+
+## Article 2: Two different diagrams
+
+Every key doc, in every language, has at least two different Mermaid diagrams:
+
+1. **Components and data boundaries:** what the parts are and what crosses between them (for example the layers and
+   `App/Wiring.cs`, or the work board, the roster and the leases).
+2. **Order of operations with failure or stop conditions:** what happens first, next and last, and where it stops or
+   falls back (for example the pre-commit hook stopping a commit, or a lease being paused and expiring).
+
+A second copy of the first diagram doesn't count as the second.
+
+Some key docs exist in English only and have never had a `.zh-TW.md` version (`AGENTS.md`, `tools/README.md`,
+`docs/REFERENCES.md`; Constitution Article 8 applies only to docs that have one). For them "every language" means that
+one file. A doc that gets a `.zh-TW.md` version later registers it in the same commit.
+
+## Article 3: The question line
+
+A one-line question in bold comes right before each diagram and says what the diagram answers, for example
+**Who gets the next treatment job, and why?** The diagram answers that question and nothing much else.
+
+## Article 4: Names readers can find
+
+Labels use names a reader can find in the game, the F3 console or the config: `cwp_board check`, `cwp_board why`,
+`[CWP 急救]`, `<CareFixes rescueboard>`, `priorities.xml`, a class or file name for developer docs. The `.zh-TW.md` file
+uses Traditional Chinese labels with the same structure; command names, tags and settings stay as they are.
+
+## Article 5: Same commit
+
+A diagram is updated in the same commit as the behaviour, structure or procedure it shows, in both languages. A
+behaviour change whose diagram is now wrong is not finished.
+
+## Article 6: Demos only with real screenshots
+
+1. A demo is marked with an HTML comment holding only the word `demo` (`<!--`, `demo`, `-->` on one line) and shows a
+   real screenshot of the game or a terminal: the input or command to reproduce it, what to look at, and its limits.
+   It is embedded with a relative Markdown path and alt text.
+2. A drawing, a mock-up or an invented console output is never presented as a demo. No real screenshots exist yet, so
+   there are no demos yet.
+3. A screenshot is de-identified: no player, Steam or server names, no Steam IDs, no save names, no user paths. Bot names
+   the game gave are fine.
+
+## Article 7: `.githooks/visual-docs.tsv`
+
+One line per key doc: the doc's path from the repository root, then tab-separated PNG paths it shows (none is fine).
+
+```text
+README.md
+docs/ARCHITECTURE.md
+docs/<doc>.md<TAB>docs/images/<screenshot>.png   (<TAB> is a tab character; a doc with a demo, none exists yet)
+```
+
+The pre-commit hook's `VISUALDOCS` check reads only the registered docs that changed (their staged text): each needs at
+least two different Mermaid blocks with a text line (the question) before each, its registered PNGs present and
+referenced, and a demo marker only with a registered PNG. A change to the list or to the check itself checks every
+listed doc. Alone: `sh .githooks/visual-docs [--range A..B | --all]`. Before committing, look at the diagrams in a
+Mermaid preview; the reviewer checks that the pictures match the steps.

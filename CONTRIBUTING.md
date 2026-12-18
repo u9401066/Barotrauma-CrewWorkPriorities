@@ -6,6 +6,58 @@ How the code is put together is in [ARCHITECTURE](docs/ARCHITECTURE.md), how to 
 [TESTING](docs/TESTING.md), and what's surprising about the game itself in
 [VANILLA-NOTES](docs/VANILLA-NOTES.md).
 
+## How a change gets in
+
+**What can a contribution touch, and which boundaries does it cross?**
+
+```mermaid
+flowchart LR
+    subgraph R["The repository (the source)"]
+        S1["Code: CrewWorkPriorities/CSharp/Shared<br/>App, Features, Board, Crew, Foundation, Domain"]
+        S2["Content: priorities.xml, Orders.xml,<br/>Texts/, medical.xml, Integrations/"]
+        S3["Docs: README, CHANGELOG, docs/<br/>(English + .zh-TW.md pairs)"]
+        S4["Memory bank: memory-bank/"]
+        S5["Tool rules: tools/structure.txt,<br/>tools/lint_cwp.py, tools/ratchet.txt"]
+        S6["Generated: tools/patchlist.txt,<br/>docs/MODULES.md"]
+        S7["Reproducible cases: tools/samples,<br/>cwp_board check groups (Dev/)"]
+    end
+    H["Pre-commit hook:<br/>.githooks/pre-commit"]
+    subgraph X["Outside the repository"]
+        X1["The game's copy:<br/>LocalMods/CrewWorkPriorities"]
+        X2["Steam Workshop"]
+        X3["GitHub: tags and Releases"]
+    end
+    S5 -->|"layers call down only, lint rules"| S1
+    S1 -->|"inspect.ps1 update, never by hand"| S6
+    R -->|"git commit: staged files only"| H
+    R -->|"install-to-game.ps1"| X1
+    X1 -->|"sync-from-game.ps1, settings tuned in play"| R
+    R -->|"release"| X2
+    R -->|"release"| X3
+```
+
+**In what order does a change go from an idea to a release, and where does it stop?**
+
+```mermaid
+flowchart TD
+    A["A change: docs and spec first, then code"] --> B{"Does it fit its layer?<br/>(a folder uses its own layer and below)"}
+    B -->|"needs an upper layer"| B1["Stop: wire it in App<br/>(calls from a lower to an upper layer)"] --> B
+    B -->|"yes"| C["inspect.ps1 check while working;<br/>inspect.ps1 update if patches or classes changed"]
+    C --> D["git add: the code, generated files,<br/>both docs of a pair, memory bank"]
+    D --> E["git commit runs .githooks/pre-commit:<br/>checks picked from the staged files only"]
+    E -->|"a selected check fails"| E1["Stop: fix, stage again"]
+    E1 --> D
+    E -->|"selected checks pass"| F{"Docs, diagrams and memory bank<br/>match the change?"}
+    F -->|"no"| F1["Stop: update them in the same commit"]
+    F1 --> D
+    F -->|"yes"| G["Commit: type(scope): subject"]
+    G --> H["install-to-game.ps1, play,<br/>cwp_board check in the round"]
+    H --> I["Release: sh .githooks/pre-commit --range<br/>previous tag..HEAD"]
+    I -->|"fails"| E1
+    I -->|"passes"| J["Tag vX.Y.Z, GitHub Release,<br/>Steam Workshop"]
+    U["Game or LuaCs updated,<br/>or the maintainer asks"] -.-> U1["publicize.ps1, then check-all.ps1:<br/>the full run"]
+```
+
 ## Reporting a bug
 
 Use the issue template, and please attach:
@@ -24,7 +76,8 @@ Python 3 and, preferably, PowerShell 7.
 git clone https://github.com/u9401066/Barotrauma-CrewWorkPriorities.git
 cd Barotrauma-CrewWorkPriorities\tools
 .\publicize.ps1     # once, and again after every game update
-.\check-all.ps1     # must end with CHECK OK
+git config core.hooksPath .githooks   # once: turns on the pre-commit hook (the day-to-day check)
+# .\check-all.ps1 is not a setup step: only after a game or LuaCs update, or when the owner asks (CONSTITUTION Art. 20)
 ```
 
 If Steam, LuaCs or the SDK are somewhere else, set `BAROTRAUMA_DIR`, `LUACS_DIR` or `CSC_DLL` (see `tools/env.ps1`).
@@ -37,7 +90,9 @@ If Steam, LuaCs or the SDK are somewhere else, set `BAROTRAUMA_DIR`, `LUACS_DIR`
 2. Run `.\inspect.ps1 check` while you work (one build, a few seconds). If you added or changed patches or classes on
    purpose, run `.\inspect.ps1 update` and look at the diff of `tools/patchlist.txt` and `docs/MODULES.md`. Never edit
    either by hand.
-3. Run `.\check-all.ps1` before committing.
+3. Stage your change (`git add`) and commit. The pre-commit hook picks its checks from the **staged files only**, prints
+   which ones it selected, and stops the commit if one fails: fix it and stage again. Never skip it (`--no-verify`).
+   A passing hook means the selected checks passed, nothing more; never call it a full pass.
 4. Close the game and run `.\install-to-game.ps1`. It replaces the mod in `LocalMods` and keeps the previous one in
    `tools/work/backups`.
 5. Test in the game or on a dedicated server ([TESTING](docs/TESTING.md)). LuaCs compiles the code when the game or a
@@ -45,6 +100,21 @@ If Steam, LuaCs or the SDK are somewhere else, set `BAROTRAUMA_DIR`, `LUACS_DIR`
 
 Use `sync-from-game.ps1` only for changes made in the game's copy, such as `priorities.xml` tuned while playing. It
 mirrors that copy into the repository, so it refuses if that would overwrite your work.
+
+**`check-all.ps1` is not part of daily work.** It runs everything (every build, every check) and is only needed after a
+game or LuaCs update, when any binding may break, or when the maintainer asks for it.
+
+**Docs come first, in the same commit.** Update the spec or docs before the code, and commit them together: both files
+of a pair (`X.md` and `X.zh-TW.md`), the Mermaid diagrams of the behaviour you changed, the changelogs, and
+`memory-bank/` (progress first, then activeContext, then decisionLog).
+
+**Replace, don't keep both.** While CWP is in early development a change replaces the old way: remove the superseded
+code, settings and switches, update every caller and doc in the same change, and leave the history to the changelogs
+and release tags.
+
+**Commit messages** follow Conventional Commits: `<type>(<scope>): <subject>`, where the type is `feat`, `fix`, `docs`,
+`refactor`, `test` or `chore`, and the scope is an area or a version (`feat(medical): …`, `fix(2.22.7): …`). Add a body
+that says why, and a `Co-Authored-By:` line when an AI helped write the change.
 
 ## Adding a feature
 
@@ -113,9 +183,12 @@ namespace CrewWorkPriorities
 4. **Document the settings** in `priorities.xml`: in the notes, plus a commented line with the defaults. Every feature
    can be switched off.
 5. Add a line to `Reports.Status`, if there's something worth seeing in `cwp_status`.
-6. Run `.\inspect.ps1 update`, then `.\check-all.ps1`. Look at the changes to the index and the patch list.
-7. Add a scenario (`Dev/DevTest.Scenarios.cs`), ideally with an `off` control that shows what it's like without the
-   feature.
+6. Run `.\inspect.ps1 update` and look at the changes to the index and the patch list. Stage them with your code; the
+   hook picks the checks they need.
+7. Make it checkable where it runs: a read-only line in a `cwp_board check` group (`Dev/DevTest.*`), and a
+   reproducible case as a sample in `tools/samples` (with its expected output), never a throwaway script. Don't write
+   unit tests that repeat the logic. A server scenario (`Dev/DevTest.Scenarios.cs`, ideally with an `off` control) only
+   when a server run is asked for.
 
 ### Rules that save trouble
 
@@ -166,7 +239,7 @@ objective, keep your own list.
 
 ## Pull requests
 
-- `check-all.ps1` must end with `CHECK OK`.
+- Every commit passed the pre-commit hook. Name the checks it selected; don't claim a full run you didn't do.
 - Describe what changes for the player, and what you tested and how. Say what you didn't test, too.
 - For anything that changes bot behaviour, include a log excerpt or scenario result, if possible with an `off` control.
 - If code only moves around, include the result of `inspect.ps1 compare` and explain every difference
@@ -175,13 +248,19 @@ objective, keep your own list.
 
 ## Releasing
 
-1. Set the version in `CrewWorkPriorities/filelist.xml` (`modversion`). If you've tested a newer game version, update
+1. Set the version in `CrewWorkPriorities/filelist.xml` (`modversion`). Versions are `MAJOR.MINOR.PATCH`; a hotfix
+   to a released version adds a fourth number (`2.22.0.2`). If you've tested a newer game version, update
    `gameversion` too.
 2. Describe the changes in `CHANGELOG.md`, `CHANGELOG.zh-TW.md`, `workshop/changenote.txt` and the notes in
    `priorities.xml`. If needed, update the READMEs, `docs/COMPATIBILITY*.md` and the workshop description. In
-   particular, check the numbers: settings sections (`51/51`) and patched methods (`69`).
-3. Run `check-all.ps1` and the [live tests](docs/TESTING.md).
-4. Commit and push, then [publish on the Steam Workshop](workshop/README.md).
+   particular, check the numbers: settings sections (`84/85`) and patched methods (`87`).
+3. Commit (`chore(X.Y.Z): …`), then, on the clean working tree, run the hook over everything the version changed:
+   `sh .githooks/pre-commit --range <previous release tag>..HEAD` (for example `v2.22.6..HEAD`). It must end with
+   `failed=0` and `skipped=0`. Run `check-all.ps1` as well only if the game or LuaCs changed since the previous
+   release. Then test in play ([TESTING](docs/TESTING.md)).
+4. On that commit, create the `release-X.Y.Z` branch and the annotated tag (`git tag -a v2.22.7 -m "CWP 2.22.7"`). Push
+   them, create the GitHub Release for the tag, then [publish on the Steam Workshop](workshop/README.md)
+   ([git workflow bylaw](.github/bylaws/git-workflow.md), Article 4).
 
 ## License
 

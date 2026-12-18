@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+type: software
+title: "Crew Work Priorities (CWP)"
+message: "If you use or build on this mod, please cite it with the version and the Git tag or commit you used."
+abstract: "A LuaCs C# mod for Barotrauma that decides what the AI crew does: a work board that hands each task to one bot, medical care and rescue, damage control, combat, logistics and escort outside the sub."
+authors:
+  - alias: "u9401066"
+repository-code: "https://github.com/u9401066/Barotrauma-CrewWorkPriorities"
+license: MIT
+version: "2.22.6"
+date-released: "2026-12-18"
+keywords:
+  - Barotrauma
+  - LuaCs
+  - game mod
+  - crew AI

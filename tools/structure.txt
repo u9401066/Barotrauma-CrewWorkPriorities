@@ -1,4 +1,5 @@
-# The structure of CrewWorkPriorities/CSharp/Shared, checked by check-all.ps1 (inspect.ps1 structure).
+# The structure of CrewWorkPriorities/CSharp/Shared, checked by inspect.ps1 structure: by the pre-commit hook's INSPECT
+# check when a .cs file or this file changes, and by check-all.ps1.
 # Why it's like this: docs/ARCHITECTURE.md.
 
 # Layers, from the bottom. A folder may use its own layer and the ones below it, never the ones above.

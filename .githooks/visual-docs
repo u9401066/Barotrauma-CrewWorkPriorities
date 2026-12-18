@@ -1,0 +1,16 @@
+#!/bin/sh
+# The visual-docs check alone (the pre-commit hook runs it too, for the registered docs that changed).
+#   sh .githooks/visual-docs                 the staged registered docs (their staged text)
+#   sh .githooks/visual-docs --range A..B    the registered docs changed in A..B (their working-tree text)
+#   sh .githooks/visual-docs --all           every doc in .githooks/visual-docs.tsv (working tree)
+# Each registered doc needs at least two different ```mermaid blocks, a text line (the question) before each one, and its
+# registered PNGs present and referenced. Prints VISUALDOCS docs=N ok=N problems=N; exit 1 on a problem.
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
+        exec "$py" -I .githooks/precommit.py --visual-docs "$@"
+    fi
+done
+echo "VISUALDOCS no Python 3.8+ on PATH: nothing was checked" >&2
+exit 1

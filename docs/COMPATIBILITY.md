@@ -15,6 +15,40 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 
 ## How CWP stays compatible
 
+**Where does CWP meet the game and other mods, and what reports each contact?**
+
+```mermaid
+flowchart LR
+    subgraph V["Barotrauma (vanilla)"]
+        VM["87 game methods"]
+        VC["Items, afflictions,<br/>orders, submarines"]
+    end
+    subgraph C["CWP (server or single player)"]
+        CP["89 Harmony patches<br/>(tools/patchlist.txt)"]
+        CR["Reading by function:<br/>ItemCatalog, Weapons, medical.xml"]
+        CI["Integrations adapters:<br/>Integrations/(mod)/integration.xml,<br/>one switch each"]
+        CC["Compatibility report:<br/>[CWP 相容], cwp_compat"]
+    end
+    subgraph M["Other mods"]
+        NT["Neurotrauma<br/>(code adapter, plugin read by reflection)"]
+        EA["Enhanced Armaments"]
+        HW["HaloWeapons<br/>(UNSC foam: self only)"]
+        HH["Home & Harbor (DLC):<br/>Team2 attack subs"]
+        OM["Other C# and Lua mods"]
+    end
+    CP --> VM
+    CR --> VC
+    CI --> NT
+    CI --> EA
+    CI --> HW
+    CI --> HH
+    OM -->|"patch the same methods"| VM
+    OM -.->|"skipped the original: Compat.Skips policy"| CP
+    OM -.->|"overlap, at the first round start"| CC
+    NT -.->|"version line every round"| CC
+    CI -.->|"[CWP 整合] one line each, fixes and 未修"| CC
+```
+
 - **No content overrides.** CWP adds four orders (*Escort me outside*, *Haul it aboard*, *Go mining*, *Exploration work*) and their texts,
   and since 2.21.0 its own bot lines in `Texts/Lines/` (only `cwpline.*` tags). It never overrides items, afflictions,
   jobs or characters, so it cannot conflict with content mods at the XML level.
@@ -35,6 +69,24 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
   2.21.0, `cwporigin_station` / `cwporigin_sub` (station tanks still on the wrong side at undocking; `<Empties
   origintags="false">` writes none). Vanilla ignores unknown tags. The personality trait is read, never written; minds,
   leases and the work board start empty every round.
+
+### After a game, LuaCs or mod update
+
+**After a game, LuaCs or mod update, what do I look at, in what order, and when do I stop?**
+
+```mermaid
+flowchart TD
+    U["Game, LuaCs or a mod updated"] --> L{"CWP loads?"}
+    L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["Stop: no part of CWP runs.<br/>Players: report it, wait for a CWP update.<br/>Maintainer: publicize.ps1, check-all.ps1 by hand,<br/>fix the call (Compat)"]
+    L -->|"yes"| B["At load: [CWP 相容] 綁定 N/N"]
+    B -->|"green"| R
+    B -->|"red: [CWP 相容] 紅：…（找不到）→ 停用：…<br/>or [CWP] 找不到 X.Y"| P["Only that part is off;<br/>note what the line names"]
+    P --> R["First round start: [CWP 相容] other mods on the same methods,<br/>[CWP 相容] Neurotrauma version line, [CWP 整合] per adapter"]
+    R --> C["cwp_compat: adapters, their fixes and 未修,<br/>methods another mod skipped"]
+    C --> D{"Bots misbehave next to another mod?"}
+    D -->|"no"| OK["Play"]
+    D -->|"yes"| F["Switch off one side: the feature's enabled=false,<br/>or that mod's Integrations switch; report it with the log"]
+```
 
 ### Patches added or changed in 2.21.0
 

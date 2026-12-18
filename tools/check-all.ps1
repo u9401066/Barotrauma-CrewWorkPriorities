@@ -1,4 +1,8 @@
-﻿# The full offline check before a release (there is no unit-test suite; these catch what has broken CWP before):
+﻿# The manual full run (there is no unit-test suite and no CI; these catch what has broken CWP before). Not routine and
+# not the release gate (2.22.7): every commit and every release goes through .githooks/pre-commit, which runs only the
+# checks the changed files call for (the release gate: sh .githooks/pre-commit --range <previous release tag>..HEAD; the
+# selection table is in tools\README.md). Run this after a game or LuaCs update, when every binding may break, or when
+# the owner asks for it. What it runs:
 #  1. builds: server and client, against LuaCs's publicized references (what the game uses) and against the installed game
 #  2. binding check: every game type/member the built mod references still exists in the installed game
 #     (LuaCs's references can be an older game build: a removed member is a MissingMethodException in play)

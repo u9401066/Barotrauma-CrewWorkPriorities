@@ -1,0 +1,21 @@
+#!/bin/sh
+# CWP pre-commit hook: the main verification. It never runs everything: it picks the checks the changed files call for
+# (the selection table is in tools/README.md, "The pre-commit hook") and says which ones ran.
+#   sh .githooks/pre-commit                  the staged files (what `git commit` runs)
+#   sh .githooks/pre-commit --range A..B     the files changed in A..B, checked in the working tree; the release gate is
+#                                            --range <previous release tag>..HEAD after the release commit: it stops
+#                                            on a dirty tree and needs failed=0 and skipped=0
+#   sh .githooks/pre-commit --dry-run [...]  print the selection only
+# Setup, once per clone: git config core.hooksPath .githooks
+# There is no CI. tools/check-all.ps1 is the manual full run after a game or LuaCs update; this hook never calls it,
+# never starts a test server and never needs the network. The work is done by .githooks/precommit.py (Python 3.8+; keep
+# it free of newer syntax).
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
+        exec "$py" -I .githooks/precommit.py "$@"
+    fi
+done
+echo "PRECOMMIT no Python 3.8+ on PATH: nothing was checked (install Python, or commit with the owner's consent)" >&2
+exit 1

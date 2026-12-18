@@ -2,15 +2,78 @@
 
 CWP has no unit tests: nearly everything depends on the running game. Instead, there are offline checks for mistakes
 the compiler can't find, checks that run in a real round on its real crew and content (`cwp_board check`, since
-2.21.0), and scenarios on a dedicated server for the behaviour itself. [繁體中文](TESTING.zh-TW.md)
+2.21.0), and, only when a normal round can't set a case up, a scenario on a dedicated server (never a suite by default).
+Then the owner plays. [繁體中文](TESTING.zh-TW.md)
 
 **The rule (since 2.21.0):** no tests that restate the code's own logic. A check either compares two independent paths
 (the board's answer against 2.20.7's, a formula against what the game measured) or reads what really happened in the
 round (the journal, the live leases, the objectives the bots hold). A check that can't fail is removed, not kept.
+A case worth keeping goes where it is run again: a de-identified log sample with its expected numbers in
+`tools/samples`, a recorded board round for `tools/replay`, or a group of `cwp_board check`. Never a throwaway script.
+
+## Where the evidence comes from
+
+**Which check gives which evidence, and where does it run?**
+
+```mermaid
+flowchart LR
+    subgraph R["Your clone (offline, no CI)"]
+        H["pre-commit hook<br/>checks selected from the staged files"]
+        RM["Same hook, range mode at release<br/>--range v2.22.6..HEAD"]
+        CA["tools/check-all.ps1, by hand<br/>only after a game or LuaCs update,<br/>or when the owner asks"]
+    end
+    subgraph P["A real round: your crew, sub and mods"]
+        SC["cwp_board check<br/>read-only, also by itself about 60 s in"]
+        RR["[CWP 回合] round report,<br/>[CWP 稽核] audit lines, [CWP RESULT]"]
+    end
+    L["ConsoleLogs/DebugConsoleLog_*.txt<br/>(the Server one when you host)"]
+    D["python -I tools/digest.py log<br/>at most 80 lines per round"]
+    H -->|"names the checks it ran"| C["Commit"]
+    RM -->|"the version's changed files"| V["Release tag + GitHub Release"]
+    CA -->|"every check, CHECK OK"| U["Bindings and patches still match the game"]
+    SC --> L
+    RR --> L
+    L --> D
+```
+
+**In what order does a change go through these, and where does it stop?**
+
+```mermaid
+flowchart TD
+    GU["Game or LuaCs updated"] --> PB["publicize.ps1, then check-all.ps1 by hand"]
+    PB -->|"not CHECK OK"| F
+    PB -->|"CHECK OK"| C
+    C["Change code, docs or samples"] --> S["git add the files"]
+    S --> H["pre-commit: the checks the staged files can break"]
+    H -->|"a selected check fails"| F["Fix, stage again"]
+    F --> S
+    H -->|"selected checks pass (not a full pass)"| CM["Commit"]
+    CM --> RL{"Releasing this version?"}
+    RL -->|"not yet"| C
+    RL -->|"yes"| RG["Commit chore(X.Y.Z), then on the clean tree<br/>sh .githooks/pre-commit --range previous tag..HEAD"]
+    RG -->|"tree not clean, a check failed or skipped"| F
+    RG -->|"failed=0 and skipped=0"| PL["The owner plays a round"]
+    PL --> LG["Read the log: digest.py, the RESULT line,<br/>red [CWP 自檢] and [CWP 稽核] lines"]
+    LG -->|"red line or failed check"| F
+    LG -->|"clean"| OK["Report which checks ran; never claim a full pass"]
+```
 
 ## Offline checks
 
-`tools/check-all.ps1` runs everything and must end with `CHECK OK`:
+There is no CI and none is added: the repository has no `.github/workflows`. The checks below run on your machine, and
+never all of them by routine:
+
+- **Every commit:** the pre-commit hook (`.githooks/pre-commit`) reads the staged files, selects the checks below that
+  those files can break, runs them on the staged version and prints which ones it selected. It never runs everything,
+  so its report says which checks ran and never claims a full pass. How to turn it on is in
+  [CONTRIBUTING](../CONTRIBUTING.md); which files select which checks is in
+  [tools/README.md](../tools/README.md) ("The pre-commit hook"). `--dry-run` prints the selection only.
+- **Release:** the release gate is the same hook in range mode over the version's changed files:
+  `sh .githooks/pre-commit --range <previous release tag or commit>..HEAD` (for 2.22.7: `--range v2.22.6..HEAD`), run
+  after the release commit on a clean working tree; it needs `failed=0` and `skipped=0`.
+- **After a game or LuaCs update, or when the owner asks:** `tools/check-all.ps1` runs every check below and must end
+  with `CHECK OK`. An update can break any binding, so this is the one time all of them run. It is not run before every
+  commit and it is not the release gate.
 
 | Step | Finds |
 | --- | --- |
@@ -26,7 +89,8 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 | Machine checker (2.22.4, `MACHINES specs=7 … problems=0`) | A state machine spec breaking rules 1-8: an unreachable state, a state with no way out, a non-Held state with no timeout or horizon, two Ground states, a (state, event) pair neither an edge nor an explicit ignore, a preempting event that can't leave a dwelled state (`inspect.ps1 machines` prints the tables) |
 | Doc grep (2.22.4, A10: `GREPS A10 … missing=0`) | ARCHITECTURE (both languages) or the design doc not naming ShipMode, BotStates, the breach and fire incidents, FrameDriver and the phases |
 
-After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
+After a game update, first run `publicize.ps1`, then `check-all.ps1`. While working, `inspect.ps1 check` is quicker
+(one build).
 
 Each check exists because the compiler can't find that kind of mistake. When checking `inspect.ps1 check`, five mistakes
 were added on purpose: a call upwards, a patch naming the wrong class, a feature missing from the list, a file named
@@ -359,10 +423,11 @@ method:
 
 ```powershell
 cd tools
-.\check-all.ps1                       # builds the old version
+# the four builds of the old version (check-all isn't needed for this)
+foreach ($t in 'DedicatedServer', 'Barotrauma') { foreach ($r in 'luacs', 'game') { .\build.ps1 -Target $t -RefSet $r } }
 Copy-Item work\cwp_*.dll C:\Temp\before\
 # … refactor …
-.\check-all.ps1
+foreach ($t in 'DedicatedServer', 'Barotrauma') { foreach ($r in 'luacs', 'game') { .\build.ps1 -Target $t -RefSet $r } }
 .\inspect.ps1 compare C:\Temp\before\cwp_luacs_DedicatedServer.dll work\cwp_luacs_DedicatedServer.dll renames.txt
 ```
 

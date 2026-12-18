@@ -96,15 +96,49 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                not tagged "// R23 legacy rescueboard" (on the same line or the line before). The board picks the bot; the
                old paths stay only behind rescueboard=false, tagged. Target 0 by the K3/K4/K1 merges.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
+Scoped run (2.22.7, the pre-commit hook; the rules are the same):
+  python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
+  <list> is a UTF-8 file of paths relative to <CSharp/Shared dir>, one per line (the changed files; a deleted one too).
+  The error rules run on those files only. Their text is read from --new <dir>/<path> (a snapshot, e.g. the staged
+  version) or else from <CSharp/Shared dir>. The ratchets are not compared with tools/ratchet.txt: each counted rule is
+  counted in the old versions (--old <dir>/<path>; a missing file counts 0) and in the new versions of those files only,
+  and an increase fails (`RATCHET delta ...`). Without --old the ratchets are only counted. The whole-source checks
+  (a CHOOSERS/MUST_CALL file missing, a hotpaths.txt entry not found) report only what the changed files removed.
 The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
 the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
-tools/inspect/Analyzers.cs, inside `inspect.ps1 check` (part of check-all).
+tools/inspect/Analyzers.cs, inside `inspect.ps1 check` (the pre-commit hook's INSPECT check, and check-all).
 """
 import os
 import re
 import sys
 
-src = sys.argv[1] if len(sys.argv) > 1 else '.'
+args, options = [], {}
+argv = iter(sys.argv[1:])
+for a in argv:
+    if a in ('--files', '--new', '--old'):
+        options[a] = next(argv, '')
+    else:
+        args.append(a)
+src = args[0] if args else '.'
+SCOPED = '--files' in options
+NEW_DIR = options.get('--new')
+OLD_DIR = options.get('--old')
+listed = []
+if SCOPED:
+    with open(options['--files'], encoding='utf-8-sig') as f:
+        listed = [line.strip().replace('\\', '/') for line in f if line.strip()]
+
+
+def read_new(path):
+    """The text the error rules and the new counts see: the --new snapshot of a scoped run, else the file."""
+    if NEW_DIR:
+        path = os.path.join(NEW_DIR, os.path.relpath(path, src))
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def new_exists(rel_path):
+    return os.path.isfile(os.path.join(NEW_DIR or src, rel_path))
 
 
 def version(text):
@@ -259,11 +293,15 @@ def r13(name, text):
 
 
 findings = []
-files = sorted((os.path.join(d, n), n) for d, _, ns in os.walk(src) for n in ns if n.endswith('.cs'))
+if SCOPED:
+    # The changed files that still exist (a deleted one only lowers the old counts below).
+    files = sorted((os.path.join(src, *r.split('/')), r.rsplit('/', 1)[-1]) for r in listed
+                   if r.endswith('.cs') and new_exists(r))
+else:
+    files = sorted((os.path.join(d, n), n) for d, _, ns in os.walk(src) for n in ns if n.endswith('.cs'))
 seen_files = set()
 for path, name in files:
-    with open(path, encoding='utf-8') as f:
-        text = f.read()
+    text = read_new(path)
     for n, line in enumerate(text.splitlines(), 1):
         code = line.split('//', 1)[0]
         for rule, rx, allowed, allowed_prefixes, only in rules:
@@ -313,7 +351,10 @@ for path, name in files:
         check, fallback = b.find('Ownership.Refuses('), b.find('return true')
         if check == -1 or (fallback != -1 and fallback < check):
             findings.append('R7 Storage.Choosing.cs: FindContainerPrefix can hand back to vanilla before asking Ownership.Refuses')
-for name in sorted((set(CHOOSERS) | set(MUST_CALL) | {R12_BRANCH[0]}) - seen_files):
+required = set(CHOOSERS) | set(MUST_CALL) | {R12_BRANCH[0]}
+if SCOPED:  # only what the changed files took away: a listed file of that name that no longer exists
+    required &= {r.rsplit('/', 1)[-1] for r in listed if not new_exists(r)}
+for name in sorted(required - seen_files):
     findings.append(f'R6 {name}: file not found (renamed? update CHOOSERS in lint_cwp.py)')
 # ---- 2.22.2 (C0): the ratchets and the new error rules ----
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -371,7 +412,6 @@ R25_REMOVE = re.compile(r'\.SetActive\(\s*true\b|(?<!Path)(?<!HashCode)(?<!Deleg
 STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 R28_CLIENT = re.compile(r'\bGUI\b|\bGUI[A-Z]\w*|\bRectTransform\b|(?<![\w.])(?:Anchor|Pivot)\.[A-Z]|\bGameMain\.Client\b|\bGameClient\b|\bPlayerInput\b|\bSpriteBatch\b|\bScalableFont\b')
 R28_IF = re.compile(r'^\s*#\s*(if|elif|else|endif)\b\s*(.*)$')
-r28_where = []
 R29_FLAGS = re.compile(r'\bWorldState\.InCombat\b|\bWorldState\.Boarded\b|\bDamageControl\.Active\b|\bFireFighting\.Active\b')
 R30_LEASE = re.compile(r'\bState\s*=(?!=)\s*LeaseState\.')
 R31_ANY = re.compile(r'\bDispatch\.Settings\.Enabled\b')
@@ -381,7 +421,6 @@ R32_RANDOM = re.compile(r'\bRandom\b|\bRand\.')
 R33_PICK = re.compile(r'\bRosterSweep\.Claim\(|\bLeases\.Request\(')
 R33_TAG = '// R23 legacy rescueboard'
 
-counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33')}
 idents = mod_identifiers()
 hot = {}
 try:
@@ -393,101 +432,134 @@ try:
                 hot.setdefault(cls, []).append(method)
 except OSError:
     pass
-hot_found = set()
-for path, name in files:
-    with open(path, encoding='utf-8') as f:
-        text = f.read()
-    r = rel(path)
-    lines = text.splitlines()
-    branches = []  # per open #if: is this branch the client's (#if CLIENT, true part)
-    for n, line in enumerate(lines, 1):
-        code = line.split('//', 1)[0]
-        bare = strip_strings(line)
-        directive = R28_IF.match(code)
-        if directive:
-            kind, cond = directive.group(1), directive.group(2).strip()
-            if kind == 'if':
-                branches.append(cond == 'CLIENT')
-            elif kind in ('elif', 'else') and branches:
-                branches[-1] = False
-            elif kind == 'endif' and branches:
-                branches.pop()
+def scan(file_list, read):
+    """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33')}
+    r28_where, errs, hot_found = [], [], set()
+    for path, name in file_list:
+        text = read(path)
+        if text is None:
             continue
-        if not any(branches) and R28_CLIENT.search(bare):
-            counts['R28'] += 1
-            r28_where.append(f'R28 {name}:{n}: a client-only type outside #if CLIENT: {line.strip()}')
-        if R14_RATCHET.search(bare) and not r.endswith(('Crew/Identity/Sides.cs', 'Foundation/Configuration/OurTeam.cs')):
-            counts['R14'] += len(R14_RATCHET.findall(bare))
-        if R17_ITEMLIST.search(bare) and not r.startswith('Crew/Ledger/'):
-            counts['R17'] += 1
-        if R20_TIMER.search(bare):
-            counts['R20'] += 1
-        if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
-            counts['R29'] += len(R29_FLAGS.findall(bare))
-        if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':
-            counts['R30'] += 1
-        counts['R31'] += len(R31_ANY.findall(bare))
-        if r.startswith('DamageControl/Dispatch/'):
-            counts['R31'] += len(R31_DISPATCH.findall(bare))
-        if r == 'DamageControl/Dispatch/Dispatch.Rank.cs':
-            counts['R31'] += len(R31_RANK.findall(bare))
-        if r.startswith('Foundation/Modules/') and R32_RANDOM.search(bare):
-            findings.append(f'R32 {name}:{n}: Random in Foundation/Modules (the driver, phases, spread jobs and timer offsets are deterministic): {line.strip()}')
-        if R21_IDENT.search(bare) and not r.endswith('Board/Execution/Labels.cs'):
-            findings.append(f'R21 {name}:{n}: an objective identifier assigned outside Labels.cs: {line.strip()}')
-        if R22_CONSOLE.search(bare) and not r.endswith('Foundation/Diagnostics/Log.cs'):
-            findings.append(f'R22 {name}:{n}: DebugConsole.NewMessage outside Log.cs (call Log.Problem/Key/Detail): {line.strip()}')
-        if R22_LINE.search(bare):
-            counts['R22'] += len(R22_LINE.findall(bare))
-        if R23_REQUEST.search(bare) and not r.startswith('Board/'):
-            counts['R23'] += 1
-        if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) \
-                and R33_TAG not in line and (n < 2 or R33_TAG not in lines[n - 2]):
-            counts['R33'] += 1
-        if R24_OVERRIDE.search(code) and name != 'Weights.cs':
-            findings.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
-        if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):
-            counts['R25'] += 1
-        if not r.startswith('Integrations/') and idents:
-            for lit in STRING_LITERAL.findall(code):
-                if lit in idents:
-                    counts['R26'] += 1
-    for m in R18_PATCH.finditer(text):
-        b = body(text, m.group(1))
-        if b:
-            counts['R18'] += len(R18_REFRESH.findall(code_only(b)))
-    # 2.22.5 (C0): an entry may also name a nested class by its own file ("Boarding.Water.Tick" is looked for in
-    # Boarding.Water.cs only), besides <Class>.<Method> in Class.cs or Class.<Part>.cs.
-    cls = name.split('.')[0]
-    nested = name[:-3] if name.endswith('.cs') and name.count('.') > 1 else None
-    for key, method in [(cls, m) for m in hot.get(cls, [])] + [(nested, m) for m in hot.get(nested, [])]:
-        b = body(text, method)
-        if b is None:
-            continue
-        hot_found.add(f'{key}.{method}')
-        b = code_only(b)
-        params_end = b.find(')')
-        arrow = b.find('=>', params_end)
-        brace = b.find('{', params_end)
-        n_hot = len(R19_HOT.findall(R13_STRING.sub('""', b)))
-        if arrow != -1 and (brace == -1 or arrow < brace):
-            n_hot -= 1  # the expression body's own arrow
-        counts['R19'] += max(0, n_hot)
-for entry in sorted(f'{c}.{m}' for c, ms in hot.items() for m in ms):
-    if entry not in hot_found:
+        r = rel(path)
+        lines = text.splitlines()
+        branches = []  # per open #if: is this branch the client's (#if CLIENT, true part)
+        for n, line in enumerate(lines, 1):
+            code = line.split('//', 1)[0]
+            bare = strip_strings(line)
+            directive = R28_IF.match(code)
+            if directive:
+                kind, cond = directive.group(1), directive.group(2).strip()
+                if kind == 'if':
+                    branches.append(cond == 'CLIENT')
+                elif kind in ('elif', 'else') and branches:
+                    branches[-1] = False
+                elif kind == 'endif' and branches:
+                    branches.pop()
+                continue
+            if not any(branches) and R28_CLIENT.search(bare):
+                counts['R28'] += 1
+                r28_where.append(f'R28 {name}:{n}: a client-only type outside #if CLIENT: {line.strip()}')
+            if R14_RATCHET.search(bare) and not r.endswith(('Crew/Identity/Sides.cs', 'Foundation/Configuration/OurTeam.cs')):
+                counts['R14'] += len(R14_RATCHET.findall(bare))
+            if R17_ITEMLIST.search(bare) and not r.startswith('Crew/Ledger/'):
+                counts['R17'] += 1
+            if R20_TIMER.search(bare):
+                counts['R20'] += 1
+            if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
+                counts['R29'] += len(R29_FLAGS.findall(bare))
+            if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':
+                counts['R30'] += 1
+            counts['R31'] += len(R31_ANY.findall(bare))
+            if r.startswith('DamageControl/Dispatch/'):
+                counts['R31'] += len(R31_DISPATCH.findall(bare))
+            if r == 'DamageControl/Dispatch/Dispatch.Rank.cs':
+                counts['R31'] += len(R31_RANK.findall(bare))
+            if r.startswith('Foundation/Modules/') and R32_RANDOM.search(bare):
+                errs.append(f'R32 {name}:{n}: Random in Foundation/Modules (the driver, phases, spread jobs and timer offsets are deterministic): {line.strip()}')
+            if R21_IDENT.search(bare) and not r.endswith('Board/Execution/Labels.cs'):
+                errs.append(f'R21 {name}:{n}: an objective identifier assigned outside Labels.cs: {line.strip()}')
+            if R22_CONSOLE.search(bare) and not r.endswith('Foundation/Diagnostics/Log.cs'):
+                errs.append(f'R22 {name}:{n}: DebugConsole.NewMessage outside Log.cs (call Log.Problem/Key/Detail): {line.strip()}')
+            if R22_LINE.search(bare):
+                counts['R22'] += len(R22_LINE.findall(bare))
+            if R23_REQUEST.search(bare) and not r.startswith('Board/'):
+                counts['R23'] += 1
+            if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) \
+                    and R33_TAG not in line and (n < 2 or R33_TAG not in lines[n - 2]):
+                counts['R33'] += 1
+            if R24_OVERRIDE.search(code) and name != 'Weights.cs':
+                errs.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
+            if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):
+                counts['R25'] += 1
+            if not r.startswith('Integrations/') and idents:
+                for lit in STRING_LITERAL.findall(code):
+                    if lit in idents:
+                        counts['R26'] += 1
+        for m in R18_PATCH.finditer(text):
+            b = body(text, m.group(1))
+            if b:
+                counts['R18'] += len(R18_REFRESH.findall(code_only(b)))
+        # 2.22.5 (C0): an entry may also name a nested class by its own file ("Boarding.Water.Tick" is looked for in
+        # Boarding.Water.cs only), besides <Class>.<Method> in Class.cs or Class.<Part>.cs.
+        cls = name.split('.')[0]
+        nested = name[:-3] if name.endswith('.cs') and name.count('.') > 1 else None
+        for key, method in [(cls, m) for m in hot.get(cls, [])] + [(nested, m) for m in hot.get(nested, [])]:
+            b = body(text, method)
+            if b is None:
+                continue
+            hot_found.add(f'{key}.{method}')
+            b = code_only(b)
+            params_end = b.find(')')
+            arrow = b.find('=>', params_end)
+            brace = b.find('{', params_end)
+            n_hot = len(R19_HOT.findall(R13_STRING.sub('""', b)))
+            if arrow != -1 and (brace == -1 or arrow < brace):
+                n_hot -= 1  # the expression body's own arrow
+            counts['R19'] += max(0, n_hot)
+    return counts, r28_where, errs, hot_found
+
+
+def read_old(path):
+    """The old version of a changed file (scoped run with --old), or None when it didn't exist."""
+    old = os.path.join(OLD_DIR, os.path.relpath(path, src))
+    if not os.path.isfile(old):
+        return None
+    with open(old, encoding='utf-8') as f:
+        return f.read()
+
+
+counts, r28_where, errs, hot_found = scan(files, read_new)
+findings.extend(errs)
+if not SCOPED:
+    for entry in sorted(f'{c}.{m}' for c, ms in hot.items() for m in ms):
+        if entry not in hot_found:
+            findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
+    baselines = ratchet_baselines()
+    for rule in sorted(counts):
+        base = baselines.get(rule)
+        if base is None:
+            findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
+        elif counts[rule] > base:
+            findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
+            if rule == 'R28':
+                findings.extend(r28_where[:20])
+    print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "?")}' for k in sorted(counts)))
+elif OLD_DIR:
+    # The same counts over the old versions of the changed files (a deleted file counts here only, a new one only above).
+    old_files = sorted((os.path.join(src, *r.split('/')), r.rsplit('/', 1)[-1]) for r in listed if r.endswith('.cs'))
+    old_counts, _, _, old_hot = scan(old_files, read_old)
+    for entry in sorted(old_hot - hot_found):
         findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
-baselines = ratchet_baselines()
-for rule in sorted(counts):
-    base = baselines.get(rule)
-    if base is None:
-        findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
-    elif counts[rule] > base:
-        findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
-        if rule == 'R28':
-            findings.extend(r28_where[:20])
-print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "?")}' for k in sorted(counts)))
+    for rule in sorted(counts):
+        if counts[rule] > old_counts[rule]:
+            findings.append(f'{rule} ratchet: {old_counts[rule]} -> {counts[rule]} in the changed files (the count may only fall)')
+            if rule == 'R28':
+                findings.extend(r28_where[:20])
+    print('RATCHET delta ' + ' '.join(f'{k}={counts[k] - old_counts[k]:+d}' for k in sorted(counts)))
+else:
+    print('RATCHET counted, not compared (no --old) ' + ' '.join(f'{k}={counts[k]}' for k in sorted(counts)))
 
 for x in findings:
     print(x)
-print(f'LINT files={len(files)} findings={len(findings)}')
+print(f'LINT files={len(files)} findings={len(findings)}' + (' (scope: changed files)' if SCOPED else ''))
 sys.exit(1 if findings else 0)

@@ -9,6 +9,20 @@ CWP 沒有物品名單。遊戲載入完成後，它會讀每個啟用中套件�
 這一頁逐項說明：CWP 看什麼、不用設定就能用的有哪些、怎麼自己補上或修正、哪些不是自動的。
 設定在 `priorities.xml`，醫療知識在 `medical.xml`，兩個檔案裡都有完整的中文說明。文中提到的主控台指令，最後一節有整理。
 
+**CWP 從哪裡知道模組物品能做什麼？你可以改哪些？**
+
+```mermaid
+flowchart LR
+    PK["啟用中的套件：<br/>Vanilla + 每個模組"] --> DF["物品定義：元件、標籤、<br/>狀態效果、配方、治療資料"]
+    FX["ContentFixes：在記憶體裡修正<br/>（每台有 CWP 的電腦）"] --> DF
+    DF --> CL["照能做什麼分類：武器、藥品、<br/>工具、潛水裝、電力、收納"]
+    MX["medical.xml：每個模組一段 Pack mod=…、<br/>Avoid 條目"] --> CL
+    NT["Neurotrauma 的外掛<br/>（啟用時才讀）"] --> CL
+    PS["priorities.xml／settings.xml：<br/>Weapon、Carry、Wear、Job"] --> CL
+    CL --> BT["bot 的判斷<br/>（伺服器或單人遊戲）"]
+    CL --> RP["cwp_catalog、cwp_medical、<br/>cwp_meditems、cwp_compat"]
+```
+
 ## 所有地方都適用的規則
 
 - 設定裡凡是寫 `items` 的地方，每一項都可以寫物品 ID 或標籤。對不到任何已載入物品的會列為設定警告
@@ -309,6 +323,23 @@ CWP 沒有物品名單。遊戲載入完成後，它會讀每個啟用中套件�
 - **衣服：** 病症 ID 寫在 `afflictionidentifiers`、類型寫在 `afflictiontypes`，技能加成寫真的技能。
 
 ## 給玩家的清單：某個物品沒人用，怎麼查
+
+**bot 一直不用某個物品：要依序打哪些指令？什麼時候可以停？**
+
+```mermaid
+flowchart TD
+    S["物品沒人用"] --> M1["1 cwp_meditems 關鍵字<br/>（醫療物品）"]
+    M1 -->|"看得到種類或原因：禁用、<br/>不用來治療、療效、技能"| FX
+    M1 -->|"不是醫療物品，或沒寫原因"| M2["2 cwp_catalog → catalog.txt"]
+    M2 -->|"沒認出來、沒有彈藥、<br/>戰鬥值低於 30"| FX
+    M2 -->|"認出來了"| M3["3 cwp_medical → medical.txt"]
+    M3 -->|"宣告不實、ID 寫錯、<br/>生效中的禁用條目"| FX
+    M3 -->|"沒問題"| M4["4 cwp_medreport"]
+    M4 -->|"「沒效，這一局停用」"| FX
+    M4 -->|"沒有"| M5["5 cwp_status、cwp_ready、cwp_storage、<br/>cwp_compat；cwp_trace 看每次換工作"]
+    M5 -->|"還是不清楚"| RP["附主控台紀錄回報"]
+    FX["停：找到原因了。改設定或資料<br/>（priorities.xml、medical.xml、Pack mod 名稱），<br/>把物品移開，或請模組作者照上面的清單改"]
+```
 
 1. `cwp_meditems 關鍵字`：符合套件、名稱或 ID 的每種醫療物品，它屬於哪一種（禁用、不用來治療、`medical.xml`、Neurotrauma、宣告、
    自動判讀）、療效多少，或為什麼不用，以及這一局學到什麼。

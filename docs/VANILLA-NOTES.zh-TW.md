@@ -5,6 +5,41 @@
 
 想自己看某個類別，可以用：`ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServer.dll`
 
+**這些筆記從哪裡來？CWP 的程式在哪裡碰到筆記描述的遊戲？**
+
+```mermaid
+flowchart LR
+    subgraph N["筆記的來源"]
+        OS["官方原始碼<br/>FakeFishGames/Barotrauma（優先）"]
+        DC["反編譯安裝的 DLL<br/>（只用來對照，不放進倉庫）"]
+        TL["實測和遊戲紀錄"]
+    end
+    OS --> VN["這一頁 +<br/>REFERENCES 的列"]
+    DC --> VN
+    TL --> VN
+    VN --> CS["CSharp/Shared：所有 .cs，<br/>資料夾幾層都算"]
+    CS --> LC["遊戲啟動時 LuaCs<br/>用自帶的遊戲版本編譯"]
+    LC -->|"只有安裝的遊戲有的呼叫"| F1["Compilation failed：<br/>CWP 整個不載入"]
+    LC -->|"只有 LuaCs 版本有的呼叫"| F2["遊戲中出現<br/>MissingMethodException"]
+    LC -->|"兩邊都有"| OK["正常執行；Lua 模組到<br/>回合開始才裝補丁"]
+    TB["build.ps1 用兩套參考組件建置、<br/>bindcheck.ps1、有差異的呼叫走 Compat"] -.->|"離線就抓到"| LC
+```
+
+**要依賴某一條筆記之前，要確認什麼？什麼時候先停下？**
+
+```mermaid
+flowchart TD
+    A["筆記說原版會做 X"] --> V["記下它是哪個遊戲版本讀到的"]
+    V --> R["重新讀那個類別：官方原始碼，<br/>或用 ilspycmd 讀安裝的 DLL"]
+    R --> S{"還是一樣嗎？"}
+    S -->|"不一樣"| U["先停下改程式：先更新筆記<br/>（和 REFERENCES 那一列）"]
+    U --> C
+    S -->|"一樣"| C["寫程式，註明出處（// Ref Rn）"]
+    C --> G{"在回合裡看過了嗎？"}
+    G -->|"還沒"| NS["在筆記裡寫明<br/>（像 2.22.4 那一節）"]
+    G -->|"看過"| OK["筆記成立"]
+```
+
 ## LuaCs
 
 - **從 1.15.34.1 起，遊戲自己載入程式模組。** LuaCs 1.0.121 是工作坊的外掛（`PluginInfo.xml`），遊戲檔案裡已經沒有 LuaCs，

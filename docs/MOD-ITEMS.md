@@ -11,6 +11,20 @@ This page goes through each area: what CWP looks at, what works without any setu
 yourself, and what is not automatic. The settings are in `priorities.xml`, the medical knowledge in `medical.xml`;
 both files carry full notes in Traditional Chinese. The console commands named here are listed at the end.
 
+**Where does CWP learn what a modded item does, and what can you correct?**
+
+```mermaid
+flowchart LR
+    PK["Enabled packages:<br/>Vanilla + each mod"] --> DF["Item definitions: components, tags,<br/>status effects, recipes, treatment data"]
+    FX["ContentFixes: repairs in memory<br/>(every machine with CWP)"] --> DF
+    DF --> CL["Sorted by what they do: weapons, medicine,<br/>tools, diving gear, power, storage"]
+    MX["medical.xml: one Pack mod=… per mod,<br/>Avoid rows"] --> CL
+    NT["Neurotrauma's plugin<br/>(while it is enabled)"] --> CL
+    PS["priorities.xml / settings.xml:<br/>Weapon, Carry, Wear, Job"] --> CL
+    CL --> BT["Bots' decisions<br/>(server or single player)"]
+    CL --> RP["cwp_catalog, cwp_medical,<br/>cwp_meditems, cwp_compat"]
+```
+
 ## Rules that hold everywhere
 
 - Wherever a setting takes `items`, each entry can be an item identifier or a tag. An entry that matches nothing
@@ -371,6 +385,23 @@ To have bots use your item:
 - **Clothes:** identifiers in `afflictionidentifiers`, types in `afflictiontypes`, skill bonuses for real skills.
 
 ## Checklist for players: an item isn't being used
+
+**A bot never uses an item: what do I type, in what order, and when do I stop?**
+
+```mermaid
+flowchart TD
+    S["Item never used"] --> M1["1 cwp_meditems word<br/>(medical items)"]
+    M1 -->|"kind or reason shown: banned,<br/>avoided, value, skill"| FX
+    M1 -->|"not medical, or no reason"| M2["2 cwp_catalog → catalog.txt"]
+    M2 -->|"not recognised, no ammo,<br/>combat value below 30"| FX
+    M2 -->|"recognised"| M3["3 cwp_medical → medical.txt"]
+    M3 -->|"宣告不實, wrong id,<br/>a ban row in force"| FX
+    M3 -->|"nothing wrong"| M4["4 cwp_medreport"]
+    M4 -->|"「沒效，這一局停用」"| FX
+    M4 -->|"nothing"| M5["5 cwp_status, cwp_ready, cwp_storage,<br/>cwp_compat; cwp_trace for each job change"]
+    M5 -->|"still unclear"| RP["Report it with the console log"]
+    FX["Stop: the reason is found. Correct the setting or data<br/>(priorities.xml, medical.xml, the Pack mod name),<br/>move the item, or ask the mod author (checklist above)"]
+```
 
 1. `cwp_meditems <word>`: every medical item matching a package, name or id, its kind (banned, avoided, `medical.xml`,
    Neurotrauma, declared, derived) and value, or why it is not used, and what was learnt about it this round.

@@ -1,0 +1,216 @@
+# Decision Log
+
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役），每筆有編號、日期、背景、決定、影響和狀態。
+
+Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
+2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
+later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are project and policy decisions recorded here
+first. A change to the constitution is recorded here before it is made. Newest first.
+
+---
+
+## G10 - 2026-12-18 - `lint_cwp.py` is not retired in 2.22.9
+
+- Context: the 2.22 design (§3.6 and its 2.22.9 row) plans to retire `tools/lint_cwp.py` with the D1 removal, once
+  Roslyn analyzers (`tools/analyzers`, CWP001-CWP299) give the same result on the same source. The analyzers do not
+  exist yet. G1 makes the linter's rules a tool rule in the constitution's hierarchy, and the pre-commit hook's LINT
+  check (changed files, or the whole source when the linter or its lists change) runs it.
+- Options: (1) retire it in 2.22.9 as planned, with nothing to replace the LINT check; (2) keep it until the analyzers
+  exist and match it.
+- Decision: (2). 2.22.9 removes the old paths and switches (D1) and brings the R23 and R26 ratchets to 0, but keeps the
+  linter. It goes only in the same commit that switches the hook's LINT row to the analyzer build and shows both give
+  the same findings on the same tree; that commit updates the verification bylaw, `tools/README.md` and the ROADMAP pair.
+- Consequences: the design's "`lint_cwp.py` retired" in the 2.22.9 row is postponed, not done in 2.22.9.
+- Status: decided with the governance adoption; the owner may amend it.
+
+## G1 - 2026-12-18 - Adopt the project constitution; verification is hook-first, never CI
+
+- Context: Rules had grown in AGENTS.md, CONTRIBUTING, docs/TESTING, tools/README and lint, with no document saying
+  which rule wins, no in-repo memory of progress and decisions, and free-form commit messages (`2.22.6: ...`).
+  `tools/check-all.ps1` (four builds, binding and patch checks, inspect, lint, XML, digest, settings, machines, greps)
+  ran before every commit, mostly re-checking files nobody had touched.
+- Options: (1) keep things as they are; (2) copy the owner's reference project's governance as it is (Python
+  environment bylaw, tool manifest, agent contract, DOI, CI); (3) adopt its spirit, adapted to CWP as it is today.
+- Decision: (3).
+  - Hierarchy: `CONSTITUTION.md` > `.github/bylaws/*.md` > tool rules (`tools/*`, the rules in `tools/lint_cwp.py`,
+    `tools/structure.txt`).
+  - In-repo Memory Bank, synced on important operations (progress > activeContext > decisionLog), de-identified.
+  - Docs first; README is the face; Keep a Changelog; versions as in [systemPatterns](systemPatterns.md#versions)
+    (4-part hotfix versions); Conventional Commits `<type>(<scope>): <subject>` from now on, scope = area or version
+    (`feat(medical): ...`, `fix(2.22.7): ...`), a body, and a `Co-Authored-By` trailer when an AI co-authored.
+  - Early-development rewrite: replace directly and remove superseded APIs, aliases and legacy branches in the same
+    change, with their callers and docs; history stays auditable through the CHANGELOG and release tags (D1 is this).
+  - Every README and key doc, in every language, has at least two different Mermaid diagrams (components and data
+    boundaries; operation order with failure and stop conditions), a one-line question before each, updated in the
+    same commit as the behaviour; demos only with real screenshots, registered in `.githooks/visual-docs.tsv`.
+  - **Verification:** no CI, ever (no `.github/workflows`). The pre-commit hook is the main check; it selects checks
+    from the staged files only and never runs everything. The release gate is the same hook in range mode over the
+    version's changed files: `sh .githooks/pre-commit --range <previous release tag>..HEAD`. `tools/check-all.ps1` is a
+    manual full run, only after a game or LuaCs update (every binding may break) or when the owner asks. Every report
+    names the checks that were selected and never claims a full pass.
+- Consequences: AGENTS.md, CONTRIBUTING*, docs/TESTING*, tools/README.md and the PR template change from "run
+  check-all before every commit" to the hook-first rule. CWP's own strengths stay (doc pairs, `structure.txt` layers,
+  lint, `Register()`, in-game self-checks, CHANGELOG pairs, release branches, tags and Releases). Adopted on branch
+  `docs/governance` (from `v2.22.6`), merged into `dev-2.22` before the 2.22.7 release gate, so 2.22.7 is the first
+  release gated by the hook (`--range v2.22.6..HEAD`) and no 2.22.x release after 2.22.6 is gated by `check-all.ps1`.
+- Status: decided (adoption in progress).
+
+## G2 - 2026-12-18 - A tag and a GitHub Release for every version from 2.22.6
+
+- Context: versions were release branches and pushes to `main`; nothing on GitHub said which commit was which version.
+- Decision (approved by the owner): every release from 2.22.6 gets an annotated tag `vX.Y.Z` (`vX.Y.Z.W` for a hotfix)
+  on the release commit and a GitHub Release: title `<version> — <zh-TW title> / <English title>`, body = the zh-TW
+  then the English CHANGELOG sections up to "Known issues", a link to the full CHANGELOG at the tag, marked latest.
+- Consequences: the previous release tag starts the release gate's range (`--range v2.22.6..HEAD` for 2.22.7). The
+  Steam Workshop upload stays with the owner, inside the game.
+- Status: done for 2.22.6 (`v2.22.6`); applies to every later release.
+
+## G3 - 2026-12-18 - The outside-rescue run machine ships off in 2.22.6
+
+- Context: 2.22.6's outside rescue (another exit when the way fails, waiting for the water party's cover, always saying
+  why it gives up) did not converge: review rounds 6 to 10 each found 3 to 9 new edge cases. It was consolidated into
+  one hold rule and one quiet registry, with a decision table.
+- Options: hold the release until it converges; ship it on; ship it off by default as a trial.
+- Decision: ship it off: `<CareFixes outsideretry="false">` in 2.22.6; a player may turn it on.
+- Consequences: 2.22.7 reviews it against the decision table until a round has no important finding, and only then
+  switches the default to `true`; otherwise it stays off and on the ROADMAP.
+- Status: decided; settling in 2.22.7.
+
+## D7 (amended) - 2026-12-18 - Chatter is free in calm, caps only in a crisis
+
+- Context: D7 limited what goes on the radio; 2.22.2 added speech caps (duplicates merged, a per-minute cap).
+- Decision: crew chatter between bots is welcome in normal times. Only in combat or a crisis is the radio restricted to
+  essential lines (no small talk in a fight): the caps apply only while the ship is not calm (`!IncidentBook.Calm()`,
+  through the `Speech.Unsettled` hook wired in `App/Wiring.cs`).
+- Consequences: D-6.9 (2.22.6): a rescue dead letter counts as a crisis like the other life dead letters.
+- Status: done (2.22.2).
+
+## D10 - 2026-12-18 - Which states may have no timeout
+
+- Context: the design said every state of a state machine needs a timeout and a state to go to after it.
+- Decision: held states (a player's order, downed, docked) and each machine's one ground state have no limit; every
+  other state is timed or watched.
+- Consequences: the static machine checker (`MACHINES`, rules 1-8) checks it.
+- Status: done (2.22.4).
+
+## D8 - 2026-12-18 - What is kept across rounds
+
+- Decision (recommended default, taken under the owner's go-ahead to use defaults): only consumption rates and the
+  per-trip ledger, in a file on the host's machine; never in the save, never affecting other players.
+- Consequences: a missing or unreadable file means the default rates.
+- Status: decided; built in 2.22.7.
+
+## D4 - 2026-12-18 - Crafting medicine during an incident
+
+- Decision (default taken): yes, only the one item that blocks a Life-level treatment.
+- Consequences: `<CareFixes craftincrisis>`: one free bot, one batch, never at a fabricator a player touched; blood is
+  never made this way.
+- Status: done (2.22.6).
+
+## D3 - 2026-12-18 - Closing doors after an evacuation
+
+- Decision (default taken): bots may close doors to keep the dry rooms dry; when a player is on the other side they
+  only shout, never close.
+- Consequences: `<ShipFixes pressuredoors doorhorizon>`.
+- Status: done (2.22.3).
+
+## G4 - 2026-12-17 - Keep CWP's own design; the official Barotrauma source is the reference
+
+- Decision: CWP keeps its own design (the 2.22 plan). No code, data or approach is taken from PathFindingOverhaul or
+  AdvancedAIFramework (no licence). Every external source is a row in `docs/REFERENCES.md`, a CHANGELOG line and a
+  `// Ref Rn` comment at the use site.
+- Status: done (2.22.2, `docs/REFERENCES.md`).
+
+## G5 - 2026-12-17 - The cost unit is a life
+
+- Decision: the board prices work in expected lives lost (losing the ship = everyone aboard). Every life is equal
+  (player = bot = passenger); a sole skill holder is protected as ship capability risk, not as a higher worth. Rescue
+  follows the fire service rules of engagement: risk a lot only for a savable life, a little for property, nothing for
+  what is already lost; never a second casualty.
+- Consequences: rescuer risk cap 20 %, property 1 % (2.22.2); D-6.2 every person S = 1 (2.22.6).
+- Status: done (2.22.2).
+
+## D9 - 2026-12-17 - Release order of 2.21.3 and 2.22.0
+
+- Decision: recommended was to release 2.21.3 alone and play it as a baseline. 2.21.3 was released alone, but the owner
+  chose to build 2.22.0 first and test both together in play.
+- Status: done.
+
+## D7 - 2026-12-17 - What goes on the radio
+
+- Decision: life and sinking on the radio; everything else only on SubAlert and F3.
+- Status: amended on 2026-12-18 (above).
+
+## D6 - 2026-12-17 - When storage is full
+
+- Decision: surplus moves to the outpost while at home (`<HomeFixes surplus>`, on by default). Deconstruct only what a
+  player puts in the bin chosen with `cwp_storage decon`.
+- Status: done (2.22.1).
+
+## D5 - 2026-12-17 - Stock targets and crafting at home
+
+- Decision: default targets: diving suits = crew + 1, two oxygen tanks per suit. Auto-craft only when the materials are
+  there and it does not take what another Life-level need requires. Crafting at home on by default
+  (`<HomeFixes craft>`); oxygen tanks are not crafted (vanilla makes them empty).
+- Consequences: the 2.22.7 stock ledger extends the same targets beyond the dock.
+- Status: done (2.22.1).
+
+## D2 - 2026-12-17 - The autopilot may take a sinking sub up
+
+- Decision: yes, on by default: only with no player at the helm, the sub overweight and sinking, and the crush clock
+  under 600 s or the dry area more than half flooded; a player touching the helm takes it back.
+- Consequences: `<ShipFixes ascend ascendat ascendflood>`. The planned 3-minute test run was cancelled under the testing
+  policy (G6); the behaviour was read from the decompiled vanilla `Steering` and `Pump`.
+- Status: done (2.22.0).
+- Note: the 2.22.4 notes also call the gate for deleting the old damage paths P1/P2 "D2". That gate is not this
+  decision: it needs log evidence from a played round of 2.22.2 or later.
+
+## D1 - 2026-12-17 - Remove the old paths and the restore switches
+
+- Context: every fix had two or three paths: 132 `Fixes.*.On` sites, 50 `WorkBoard.IsOn`, 21 `WorkBoard.Guard`, and
+  `cwp_board legacy` returning a round to 2.20.7.
+- Decision: yes. Afterwards, turning a feature off means vanilla, not 2.20.7.
+- Consequences: restore switches and their false branches go; their keys are retired (noted once, ignored), so old
+  settings files still load; feature switches stay; the settings window's old-path tab and the docs' two-path sections
+  go. 2.17.1's base-first damage path (P0) was already deleted in 2.22.4; P1/P2 go with log evidence, or in 2.22.9.
+- Status: decided; planned for 2.22.9 (first 2.22.7; moved twice when home port and the 2.22.2 core went first).
+
+## G6 - 2026-12-09 - Testing policy: no logic-mirroring unit tests, no test-server suites by default
+
+- Context: test-server runs took 30-60 minutes per release (2026-12-07) while the game had to stay closed; selftests
+  that restate a rule with hand-picked inputs only mirror the code (2026-12-09); tests must not take more time than
+  writing the code (2026-12-17).
+- Decision:
+  - No unit tests that restate the code's logic. A check compares two independent paths or reads what really
+    happened in the round; a check that cannot fail is removed.
+  - New checks are smoke or edge checks on real content (every item prefab, container or turret of the current sub,
+    cross-module invariants, full cabinets, a docked station, an unpowered shelf, modded items, null hulls), in the
+    in-game read-only self-check `cwp_board check`.
+  - No test-server run by default; a single short run only when a change cannot be judged from the code at all, and
+    the owner is told first because the game must stay closed.
+  - The owner tests in play; the CHANGELOG and every report say plainly what was not tested.
+  - A reproducible case is kept: a de-identified cut in `tools/samples`, a `tools/replay` fixture, or a self-check
+    group; never a throwaway.
+- Consequences: since 2.21.0 the server-baseline gate is waived; smoke checks and run-time switches replace it. From
+  2026-12-18 the offline checks run through the pre-commit hook (G1).
+- Status: in force.
+
+## G7 - 2026-12-04 - NPCs decide for themselves; small crews first
+
+- Decision: no "all-powerful core and puppets". The board is a notice board and clearing house; NPCs bid, volunteer or
+  decline by their vanilla personality trait, and every deviation is said in the NPC's own voice. The primary case is a
+  small crew (about 3 bots and 1-2 players, every NPC multi-role); 9-16 bots is the secondary case.
+- Status: done (2.21.0), in force.
+
+## G8 - 2026-12-01 - The repository is the source
+
+- Decision: from 2.15.0 the repository is the source; `tools/install-to-game.ps1` installs it (with a backup);
+  `sync-from-game.ps1` only mirrors changes made in the game's copy and refuses when that would lose work.
+- Status: in force.
+
+## G9 - 2026-11-28 - Publishing and languages
+
+- Decision: GitHub first; the Steam Workshop upload is done only by the owner, inside the game (no command line, never
+  a Steam password). Bot lines are localised (English, Traditional Chinese, Simplified Chinese); console and journal
+  lines stay Traditional Chinese.
+- Status: in force.

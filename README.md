@@ -10,7 +10,7 @@ crew that keeps the sub tidy and stocked between fights.
 
 ![Preview](CrewWorkPriorities/PreviewImage.png)
 
-**Contents:** [Features](#features) · [New orders](#new-orders) · [Requirements](#requirements) ·
+**Contents:** [How it fits together](#how-it-fits-together) · [Features](#features) · [New orders](#new-orders) · [Requirements](#requirements) ·
 [Installation](#installation) · [Settings](#settings) · [Console commands](#console-commands) ·
 [Compatibility](#compatibility) · [Items from other mods](#items-from-other-mods) · [How it works](#how-it-works) ·
 [What has been tested](#what-has-been-tested) · [Development](#development)
@@ -22,6 +22,83 @@ the reactor before the turrets...). Then every play session showed the next thin
 reached a wounded player, the crew that stood idle while one gunner fought alone, the bot that took its suit off in a
 flooding room, the escort who never made it out of the airlock. Fix by fix, "work priorities" turned into a broad
 rework of how NPC crewmates see, decide and act. The name stayed.
+
+## How it fits together
+
+CWP sits between the game's own bot AI and you. It runs only where the bots are simulated (the server, or your
+computer if you host), reads the game through Harmony patches, and acts by giving bots vanilla's own objectives.
+
+**Which parts are there, and what crosses between the game, CWP and you?**
+
+```mermaid
+flowchart LR
+    subgraph P["You (the player)"]
+        P1["Command wheel orders<br/>(with CWP's 4 new orders)"]
+        P2["Chat: !bring steel 5 / !拿 鋼 5"]
+        P3["F3 console: cwp_status,<br/>cwp_board why, cwp_config"]
+        P4["CWP Settings window (ESC)"]
+    end
+    subgraph C["CWP (server or host only)"]
+        C1["Awareness: what the crew<br/>saw, heard or was told"]
+        C2["Ship mode + incidents:<br/>breach, fire, enemy sub, casualty"]
+        C3["Features: damage control, medical,<br/>combat, outside, logistics, home port"]
+        C4["Integrations: one adapter per mod"]
+        C5["Work board: offers priced in<br/>expected lives, one lease per task"]
+        C6["Settings: priorities.xml +<br/>ModConfigs settings.xml"]
+    end
+    subgraph G["Barotrauma (vanilla)"]
+        G1["The sub: rooms, water,<br/>fire, items, characters"]
+        G2["Orders (CurrentOrders)"]
+        G3["Vanilla AI ranks each<br/>bot's objectives"]
+        G4["Vanilla objectives: repair, extinguish,<br/>rescue, guard, go to"]
+    end
+    G1 -->|"read through Harmony patches"| C1
+    C1 --> C2
+    C1 --> C3
+    C4 -->|"modded items, medicine"| C3
+    C2 -->|"ship mode, open incidents"| C5
+    C3 -->|"publish work"| C5
+    C5 -->|"priority below 60, or<br/>vanilla's own objective"| G3
+    G3 --> G4
+    G4 -->|"what happened"| G1
+    P1 --> G2
+    G2 -->|"always wins (60 and up)"| G3
+    P2 --> C3
+    P3 <-->|"reports, set settings"| C5
+    P4 --> C6
+    C6 --> C3
+    C6 --> C5
+    C3 -->|"radio lines, red F3 lines"| P
+```
+
+**What happens when something goes wrong aboard, and where does it stop?**
+
+```mermaid
+flowchart TD
+    A["Something happens: a breach, a fire,<br/>a wound, an enemy sub, a player surrounded outside"] --> B{"Did the crew see<br/>or hear it?"}
+    B -->|"no, only a smell or a knock"| B1["A clue: the board sends a bot to look"] --> B
+    B -->|"yes"| C["Incident opened (F3: Detected)"]
+    C --> D["Work board offers the work:<br/>Life first, then the ship, then the rest"]
+    S["Stops here: Board mode=off,<br/>cwp_board legacy (this round),<br/>a feature's switch false,<br/>root enabled=false (next round)"] -.->|"old path or vanilla only"| D
+    D --> E{"A bot free, able to reach it,<br/>risk under its cap?"}
+    E -->|"no"| E1["Nobody: the reason in F3 (red if none),<br/>a bot says it on the radio"]
+    E1 -->|"retried every second"| D
+    E -->|"yes"| F["Bot leased (cwp_board who)"]
+    F --> G["Vanilla objective runs"]
+    O["Your order (command wheel)"] -.->|"pauses the lease; the bot<br/>asks you, never leaves your order"| G
+    G --> H{"Watched every second"}
+    H -->|"bot stopped, left or went down"| I["Handed over to another bot<br/>(logged, cwp_board why)"]
+    I --> F
+    H -->|"risk too high or no way through"| J["Gave up, says why"]
+    J --> D
+    H -->|"done"| K["Contained"]
+    K --> L{"Breach, fire or<br/>enemy sub?"}
+    L -->|"yes, once the ship is quiet"| M["Recovery checklist: doors, survey,<br/>suits, extinguishers, reload, armour"]
+    L -->|"no"| N["Back to readiness"]
+    M --> N
+```
+
+The [architecture notes](docs/ARCHITECTURE.md) have the detail behind each box.
 
 ## Features
 
@@ -277,9 +354,13 @@ Quick start on Windows, with the game, LuaCs, a .NET SDK and Python 3:
 ```powershell
 cd tools
 .\publicize.ps1         # once, and after every game update
-.\check-all.ps1         # must end with CHECK OK
+git config core.hooksPath .githooks   # once: each commit runs the checks its staged files need
+# .\check-all.ps1 (the full run) only after a game or LuaCs update, or when the owner asks (CONSTITUTION Art. 20)
 .\install-to-game.ps1   # replaces the copy in LocalMods (the old one is backed up)
 ```
+
+Day to day, the pre-commit hook is the check: it runs only what the staged files need, never everything
+([CONTRIBUTING](CONTRIBUTING.md#how-to-work)).
 
 ## License and thanks
 

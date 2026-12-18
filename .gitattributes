@@ -1,3 +1,5 @@
 * text=auto
 *.png binary
 *.dll binary
+# The hook scripts run in sh: always LF, also in a Windows checkout.
+.githooks/* text eol=lf

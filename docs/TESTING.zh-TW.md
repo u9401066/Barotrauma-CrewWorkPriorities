@@ -1,14 +1,73 @@
 # 測試說明
 
 CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所以分成三部分：離線檢查找出編譯器發現不了的錯誤，
-在真的回合裡用真的船員和內容跑的檢查（2.21.0 起的 `cwp_board check`），以及專用伺服器上確認實際行為的情境測試。[English](TESTING.md)
+在真的回合裡用真的船員和內容跑的檢查（2.21.0 起的 `cwp_board check`），以及只有一般回合排不出那個情況時，才在專用伺服器上跑的情境（預設不跑整套）。最後由擁有者實際玩。[English](TESTING.md)
 
 **原則（2.21.0 起）**：不寫重述程式邏輯的測試。每項檢查要嘛比對兩條獨立的路徑（工作板的答案和 2.20.7 的、公式和遊戲實際量到的），
 要嘛讀回合裡真的發生的事（紀錄、現有的租約、bot 身上的工作目標）。不可能失敗的檢查要拿掉，不留著。
+值得留下的案例要放在會再跑的地方：去識別化的紀錄樣本和它的預期數字放 `tools/samples`、記錄下來的工作板回合給 `tools/replay`，
+或是 `cwp_board check` 的一個檢查組。不寫用完就丟的腳本。
+
+## 證據從哪裡來
+
+**哪一種檢查給哪一種證據？在哪裡跑？**
+
+```mermaid
+flowchart LR
+    subgraph R["你的本機副本（離線，沒有 CI）"]
+        H["pre-commit hook<br/>依暫存的檔案挑檢查"]
+        RM["同一個 hook 的範圍模式（發布時）<br/>--range v2.22.6..HEAD"]
+        CA["手動跑 tools/check-all.ps1<br/>只在遊戲或 LuaCs 更新後，<br/>或擁有者要求時"]
+    end
+    subgraph P["真的回合：你的船員、船和模組"]
+        SC["cwp_board check<br/>只讀；開局約 60 秒也會自己跑"]
+        RR["[CWP 回合] 回合報告、<br/>[CWP 稽核] 行、[CWP RESULT]"]
+    end
+    L["ConsoleLogs/DebugConsoleLog_*.txt<br/>（自己開房時是檔名有 Server 的那份）"]
+    D["python -I tools/digest.py 紀錄檔<br/>每回合最多 80 行"]
+    H -->|"列出跑了哪些檢查"| C["提交"]
+    RM -->|"這一版改到的檔案"| V["發布標籤 + GitHub Release"]
+    CA -->|"全部檢查，CHECK OK"| U["綁定和補丁仍對得上遊戲"]
+    SC --> L
+    RR --> L
+    L --> D
+```
+
+**一個修改依什麼順序經過這些檢查？在哪裡停下？**
+
+```mermaid
+flowchart TD
+    GU["遊戲或 LuaCs 更新了"] --> PB["publicize.ps1，再手動跑 check-all.ps1"]
+    PB -->|"不是 CHECK OK"| F
+    PB -->|"CHECK OK"| C
+    C["修改程式、文件或樣本"] --> S["git add 這些檔案"]
+    S --> H["pre-commit：只跑暫存檔案可能弄壞的檢查"]
+    H -->|"挑到的檢查失敗"| F["修正，重新暫存"]
+    F --> S
+    H -->|"挑到的檢查通過（不是全部通過）"| CM["提交"]
+    CM --> RL{"這一版要發布了？"}
+    RL -->|"還沒"| C
+    RL -->|"是"| RG["提交 chore(X.Y.Z)，工作目錄乾淨後<br/>sh .githooks/pre-commit --range 上一個標籤..HEAD"]
+    RG -->|"工作目錄不乾淨、檢查失敗或略過"| F
+    RG -->|"failed=0 而且 skipped=0"| PL["擁有者玩一局"]
+    PL --> LG["讀紀錄：digest.py、RESULT 行、<br/>紅色的 [CWP 自檢] 和 [CWP 稽核] 行"]
+    LG -->|"有紅字或檢查失敗"| F
+    LG -->|"乾淨"| OK["回報寫明跑了哪些檢查；不說全部通過"]
+```
 
 ## 離線檢查
 
-`tools/check-all.ps1` 會執行全部檢查，最後一行必須是 `CHECK OK`：
+沒有 CI，也不會加：倉庫裡沒有 `.github/workflows`。下面的檢查都在你自己的電腦上跑，平常不會全部跑：
+
+- **每次提交：** pre-commit hook（`.githooks/pre-commit`）讀取暫存的檔案，從下表挑出這些檔案可能弄壞的檢查，
+  對暫存的版本執行，並列出挑了哪些。它從不全部跑，所以報告只寫跑了哪些檢查，不說「全部通過」。
+  怎麼啟用請看[貢獻指南](../CONTRIBUTING.zh-TW.md)；哪些檔案會挑哪些檢查，寫在
+  [tools/README.md](../tools/README.md) 的「The pre-commit hook」。加 `--dry-run` 只印出挑了什麼。
+- **發布：** 發布前的關卡就是同一個 hook 的範圍模式，檢查這一版改到的檔案：
+  `sh .githooks/pre-commit --range <上一個發布標籤或提交>..HEAD`（2.22.7 就是 `--range v2.22.6..HEAD`），在發布提交之後、
+  工作目錄乾淨時跑；要 `failed=0` 而且 `skipped=0`。
+- **遊戲或 LuaCs 更新後，或擁有者要求時：** 手動跑 `tools/check-all.ps1`，執行下表全部檢查，最後一行必須是 `CHECK OK`。
+  更新可能弄壞任何一個綁定，所以只有這時才全部跑。它不是每次提交前跑，也不是發布的關卡。
 
 | 步驟 | 能找到的問題 |
 | --- | --- |
@@ -24,7 +83,7 @@ CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所�
 | 狀態機檢查器（2.22.4，`MACHINES specs=7 … problems=0`） | 狀態機規格違反規則 1–8：到不了的狀態、沒有出口的狀態、不是保持卻沒有逾時或時限、兩個平時狀態、某對（狀態, 事件）既不是邊也沒寫明忽略、搶先事件離不開有停留時間的狀態（`inspect.ps1 machines` 印出表格） |
 | 文件檢查（2.22.4，A10：`GREPS A10 … missing=0`） | ARCHITECTURE（兩種語言）或設計文件沒提到 ShipMode、BotStates、破洞和火災事故、FrameDriver 和相位 |
 
-遊戲更新後，請先執行 `publicize.ps1`。開發途中用 `inspect.ps1 check` 比較快（只建置一次）。
+遊戲更新後，請先執行 `publicize.ps1`，再執行 `check-all.ps1`。開發途中用 `inspect.ps1 check` 比較快（只建置一次）。
 
 每項檢查都是為了找出編譯器看不到的錯誤。驗證 `inspect.ps1 check` 時，我們故意加入五種錯誤：往上層呼叫、補丁寫錯類別、
 功能沒列進清單、檔名和類別不符、同一個類別放在兩個資料夾。編譯結果是 0 個錯誤，但檢查五個全都找到了。
@@ -305,10 +364,11 @@ CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所�
 
 ```powershell
 cd tools
-.\check-all.ps1                       # 先建置舊版
+# 舊版的四種建置（這裡不需要 check-all）
+foreach ($t in 'DedicatedServer', 'Barotrauma') { foreach ($r in 'luacs', 'game') { .\build.ps1 -Target $t -RefSet $r } }
 Copy-Item work\cwp_*.dll C:\Temp\before\
 # ……進行重構……
-.\check-all.ps1
+foreach ($t in 'DedicatedServer', 'Barotrauma') { foreach ($r in 'luacs', 'game') { .\build.ps1 -Target $t -RefSet $r } }
 .\inspect.ps1 compare C:\Temp\before\cwp_luacs_DedicatedServer.dll work\cwp_luacs_DedicatedServer.dll renames.txt
 ```
 

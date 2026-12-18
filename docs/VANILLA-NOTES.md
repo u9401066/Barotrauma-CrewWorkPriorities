@@ -7,6 +7,41 @@ before relying on one of these. [繁體中文](VANILLA-NOTES.zh-TW.md)
 
 To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServer.dll`
 
+**Where do these notes come from, and where does CWP's code meet the game it describes?**
+
+```mermaid
+flowchart LR
+    subgraph N["Where a note comes from"]
+        OS["Official source<br/>FakeFishGames/Barotrauma (preferred)"]
+        DC["Decompiled installed DLL<br/>(cross-check, not in the repo)"]
+        TL["Live runs and play logs"]
+    end
+    OS --> VN["This page +<br/>REFERENCES rows"]
+    DC --> VN
+    TL --> VN
+    VN --> CS["CSharp/Shared: every .cs,<br/>any folder depth"]
+    CS --> LC["LuaCs compiles at game start<br/>against its own copy of the game"]
+    LC -->|"call only in the installed game"| F1["Compilation failed:<br/>none of CWP loads"]
+    LC -->|"call only in LuaCs's copy"| F2["MissingMethodException<br/>in play"]
+    LC -->|"in both"| OK["Runs; Lua mods add their<br/>patches only at round start"]
+    TB["build.ps1 against both reference sets,<br/>bindcheck.ps1, Compat for calls that differ"] -.->|"catch it offline"| LC
+```
+
+**Before relying on one of these notes, what do I check, and when do I stop?**
+
+```mermaid
+flowchart TD
+    A["A note here says vanilla does X"] --> V["Note the game version it was read in"]
+    V --> R["Read the class again: the official source,<br/>or ilspycmd on the installed DLL"]
+    R --> S{"Still the same?"}
+    S -->|"no"| U["Stop the code change: update the note<br/>(and its REFERENCES row) first"]
+    U --> C
+    S -->|"yes"| C["Write the code; cite the source (// Ref Rn)"]
+    C --> G{"Seen in a round?"}
+    G -->|"not yet"| NS["Say so in the note<br/>(as the 2.22.4 section does)"]
+    G -->|"yes"| OK["The note stands"]
+```
+
 ## LuaCs
 
 - **Since 1.15.34.1 the game loads code mods itself.** LuaCs 1.0.121 is a Workshop plugin (`PluginInfo.xml`), and the

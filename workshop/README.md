@@ -2,8 +2,12 @@
 
 Barotrauma uploads through its own menu with the Steam account the game runs under; there is no command-line upload.
 
-1. Close the game, run `tools/check-all.ps1` (must end with `CHECK OK`) and the
-   [live tests](../docs/TESTING.md#live-tests).
+1. Close the game. The version's release gate must have passed: the release commit (`chore(X.Y.Z): ...`) is made, then
+   `sh .githooks/pre-commit --range <previous release tag>..HEAD` on a clean working tree ends with `failed=0` and
+   `skipped=0` ([verification bylaw](../.github/bylaws/verification.md), Article 3). `tools/check-all.ps1` is run only
+   after a game or LuaCs update, or when the owner asks; the [live tests](../docs/TESTING.md#live-tests) only when the
+   owner asks. The owner has played the version (`cwp_board check` about 60 s into a round, the `[CWP 回合]` lines at
+   its end).
 2. Run `tools/install-to-game.ps1`. `LocalMods/CrewWorkPriorities` must be the version to publish (`filelist.xml` `modversion`), with
    `PreviewImage.png` (`tools/make-preview.ps1`), and without `devtest.flag`, `devtest_cmd.txt`, `catalog.txt`.
 3. In the game: **Mods → Publish** (工作坊 → 發布), pick *Crew Work Priorities*.

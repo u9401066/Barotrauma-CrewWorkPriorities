@@ -1,0 +1,36 @@
+# Docs checked by .githooks/visual-docs (and by the pre-commit hook when one of them changes).
+# One doc per line: <doc path>, then its PNG screenshots, tab-separated (none yet: a demo needs a real screenshot).
+# Each doc needs at least two different mermaid diagrams (components and data boundaries; operation order with its stop
+# conditions), each after a one-line question. Memory-bank files are not registered. English-only docs (AGENTS.md,
+# tools/README.md, docs/REFERENCES.md) need their two diagrams in that one file (bylaw docs-visual, Article 2).
+README.md
+README.zh-TW.md
+CONTRIBUTING.md
+CONTRIBUTING.zh-TW.md
+ROADMAP.md
+ROADMAP.zh-TW.md
+CONSTITUTION.md
+CONSTITUTION.zh-TW.md
+docs/ARCHITECTURE.md
+docs/ARCHITECTURE.zh-TW.md
+docs/TESTING.md
+docs/TESTING.zh-TW.md
+docs/COMPATIBILITY.md
+docs/COMPATIBILITY.zh-TW.md
+docs/MOD-ITEMS.md
+docs/MOD-ITEMS.zh-TW.md
+docs/VANILLA-NOTES.md
+docs/VANILLA-NOTES.zh-TW.md
+docs/REFERENCES.md
+tools/README.md
+AGENTS.md
+.github/bylaws/architecture.md
+.github/bylaws/architecture.zh-TW.md
+.github/bylaws/docs-visual.md
+.github/bylaws/docs-visual.zh-TW.md
+.github/bylaws/git-workflow.md
+.github/bylaws/git-workflow.zh-TW.md
+.github/bylaws/memory-bank.md
+.github/bylaws/memory-bank.zh-TW.md
+.github/bylaws/verification.md
+.github/bylaws/verification.zh-TW.md

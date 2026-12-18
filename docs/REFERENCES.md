@@ -8,6 +8,38 @@
 approach is taken from them. CWP's travel times come from vanilla's own path finder (R1), and its scheduling from its own
 work board and clearing house.
 
+**Which outside sources does CWP use, and how far may each one go into the code?**
+
+```mermaid
+flowchart LR
+    subgraph S["Sources (one row each)"]
+        OS["FakeFishGames/Barotrauma<br/>official source (preferred)"]
+        HX["HarmonyX<br/>(0Harmony.dll of the game)"]
+        LC["LuaCsForBarotrauma hooks"]
+        MD["Other mods' content<br/>(Neurotrauma)"]
+        AL["Algorithms and safety rules<br/>(Hungarian, IAFC / NFPA, DRSABCD)"]
+    end
+    DC["Decompiled installed DLLs<br/>(cross-check only, not in the repo)"] -.->|"checks"| OS
+    S --> K{"Kind"}
+    K -->|"API use: calls it or relies on it"| CD["CWP code cites it:<br/>// Ref Rn: file member"]
+    K -->|"idea only: nothing copied"| CD
+    K -->|"derived code: Derived-from header,<br/>licence in the row (R5, CC BY-SA)"| CD
+```
+
+**How does a new source get into the table, and what is refused?**
+
+```mermaid
+flowchart TD
+    A["A package uses a new source"] --> B["It lists the row in its NOTES-K(n).md"]
+    B --> C["The integrator copies it here at the merge,<br/>with the next id in order"]
+    C --> D["The code cites it: // Ref Rn"]
+    D --> E{"Row no longer used?"}
+    E -->|"yes"| F["Marked retired; never deleted,<br/>the id never reused"]
+    E -->|"no"| G["Row stays as it is"]
+    B -.->|"cites decompiled line numbers"| X["Refused: cite the official source"]
+    B -.->|"derived code without the header"| Y["Refused: add the Derived-from header (R5)"]
+```
+
 ## How to read and add rows
 
 - **Id**: cited in code as `// Ref R3: <file> <member>`. Ids are never reused; a row that is no longer used is marked

@@ -1,26 +1,68 @@
 # Notes for coding agents
 
 Crew Work Priorities (CWP) is a Barotrauma mod: C# compiled by LuaCs when the game starts, plus XML and a little Lua.
-Read [ARCHITECTURE](docs/ARCHITECTURE.md) before changing code, and [CONTRIBUTING](CONTRIBUTING.md) before adding
-anything. To find your way around, use the generated [module index](docs/MODULES.md), which also lists who uses what.
+
+**Read first:** the [CONSTITUTION](CONSTITUTION.md) (the highest rules), then the bylaw for what you are doing in
+[.github/bylaws](.github/bylaws/): [architecture](.github/bylaws/architecture.md),
+[git workflow](.github/bylaws/git-workflow.md), [memory bank](.github/bylaws/memory-bank.md),
+[verification](.github/bylaws/verification.md), [visual docs](.github/bylaws/docs-visual.md). Where this file and
+those disagree, they win. Then read [ARCHITECTURE](docs/ARCHITECTURE.md) before changing code, and
+[CONTRIBUTING](CONTRIBUTING.md) before adding anything. To find your way around, use the generated
+[module index](docs/MODULES.md), which also lists who uses what. What the hook selects for which files is in
+[tools/README](tools/README.md#the-pre-commit-hook). Where work stands is in `memory-bank/`
+(`activeContext.md`, `progress.md`).
+
+**Where do the rules live, and what does each part of the repository check?**
+
+```mermaid
+flowchart LR
+    C["CONSTITUTION.md"] --> B[".github/bylaws/*.md"]
+    B --> T["tools/structure.txt, lint_cwp.py,<br/>inspect.ps1 rules, .githooks/pre-commit"]
+    T --> S["CrewWorkPriorities/CSharp/Shared<br/>Domain, Foundation, Crew, Board,<br/>features, App and Dev"]
+    S --> G["In the round: cwp_board check,<br/>F3 console, journal lines"]
+    MB["memory-bank/<br/>progress, activeContext, decisionLog"] -.->|where work stands| S
+```
+
+**What do I do between a change and "done", and where must I stop?**
+
+```mermaid
+flowchart TD
+    A["Docs first: design doc, ARCHITECTURE,<br/>TESTING, priorities.xml notes"] --> B["Change the code,<br/>inspect.ps1 check while working"]
+    B --> C["Memory bank, README pair, CHANGELOG pair,<br/>ROADMAP pair, docs and diagrams"]
+    C --> D["git add the change"]
+    D --> E["Pre-commit hook: checks selected<br/>from the staged files"]
+    E -->|a check fails| X["Stop: fix it, stage again"]
+    E -->|passes| F{"Asked to commit?"}
+    F -->|no| R["Report: selected checks, files,<br/>what was not checked"]
+    F -->|yes| G["git commit: type(scope): subject"]
+    G --> R
+```
 
 ## Commands
 
-Run in `tools/` (PowerShell):
+Set up once per clone: `git config core.hooksPath .githooks`. The scripts run in `tools/` (PowerShell); the hook runs
+from the repository root (Git Bash).
 
 | Command | When |
 | --- | --- |
-| `.\inspect.ps1 check` | After every change (one build) |
+| `.\inspect.ps1 check` | While you work (one build, a few seconds) |
 | `.\inspect.ps1 update` | When you changed classes or patches on purpose. It rewrites `docs/MODULES.md` and `tools/patchlist.txt`; look at the diff. |
-| `.\check-all.ps1` | Before saying you're done. Must end with `CHECK OK`. |
+| `git add …`, then `sh .githooks/pre-commit` (or `git commit`, which runs it) | **Before saying you're done.** The hook selects its checks from the staged files only and ends with a `PRECOMMIT selected=… results=… ok=… failed=… skipped=…` line; every selected check must pass, and a `skipped` one is reported as skipped. `--dry-run` shows the selection. |
+| `sh .githooks/pre-commit --range <previous tag>..HEAD` | The release gate, after the release commit: the same hook over the version's changed files, e.g. `v2.22.6..HEAD`. It stops when the working tree is not clean and needs `failed=0` and `skipped=0` (in range mode a skipped check counts as failed). |
 | `.\inspect.ps1 compare <old.dll> <new.dll> [renames.txt]` | After a refactoring. Explain every difference ([how](docs/TESTING.md#checking-a-refactoring)). |
+| `.\publicize.ps1`, then `.\check-all.ps1` | **Only** after a game or LuaCs update (every binding may break), or when the owner asks. Must end with `CHECK OK`. Not routine, not the release gate. |
 
-There are no unit tests. Use the checks above, the read-only checks in a real round
-([`cwp_board check`](docs/TESTING.md#in-your-own-round-cwp_board-check-2210)) and the
-[scenarios on a test server](docs/TESTING.md#live-tests). Never write a test that restates the code's own logic: a check
-compares two independent paths or reads what really happened in the round, and a check that can't fail is removed.
+There is no CI and none is ever added (no `.github/workflows`). There are no unit tests. Use the hook, the read-only
+checks in a real round ([`cwp_board check`](docs/TESTING.md#in-your-own-round-cwp_board-check-2210)) and the owner's
+play; [scenarios on a test server](docs/TESTING.md#live-tests) run only when the owner asks. Never write a test that
+restates the code's own logic: a check compares two independent paths or reads what really happened in the round, and a
+check that can't fail is removed. A case worth checking goes into `tools/samples/`, a `tools/replay/` recording or a part
+of `cwp_board check`, never a throwaway console session.
 Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`;
 [how to read them](docs/TESTING.md#the-round-report-and-the-audit-2213)); `tools/digest.py <log>` summarises a pasted log.
+
+**Report the scope.** Say which checks the hook selected, on which files or range, and what was not checked. Never call
+a selected run a full pass.
 
 ## Rules
 
@@ -52,6 +94,10 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
   that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`. A fix to existing behaviour (since 2.21.3) is a switch in
   `Foundation/Configuration/Fixes.<Area>.cs` (`Fixes.X.On`, false in a legacy round by itself), written with its zh-TW
   note on its element in `priorities.xml` (the live check fails otherwise) and listed in the round-start line.
+  **This holds until 2.22.9** (decision D1), which deletes the 2.20.7 paths and the `Fixes` switches in one change; after
+  that, off means vanilla, and a change replaces the old code directly, removing superseded APIs, aliases and legacy
+  branches and updating callers and docs in the same change
+  ([Constitution Article 14](CONSTITUTION.md#article-14-rewrite-directly)).
 - **Monitors only read and always name the mechanism.** Report anomalies, counts and samples through `Audit`
   (`Foundation/Diagnostics`), never through a private console line; every audit or monitor line names the mechanism that
   acted (`Audit.Mechanism`), so a problem can be attributed, and a monitor reports what it looked at and its inputs
@@ -68,6 +114,19 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
   area tag (`[CWP 燃料]`…). New bot lines go through `Lines.Get(id, zhTw, …)` with the tag in all three
   `Texts/Lines/<Pkg>.{English,TraditionalChinese,SimplifiedChinese}.xml`; older lines are Traditional Chinese literals.
   Documentation with a `.zh-TW.md` version has to be updated in both languages.
+- **Docs first, diagrams with them:** the design doc, ARCHITECTURE, TESTING or the `priorities.xml` notes say what
+  changes before the code does, and the README pair stays current. Every README and key doc, in both languages, has two
+  different Mermaid diagrams (components and data boundaries; order with failure or stop conditions), each after a
+  one-line question, updated in the same commit as the behaviour. No invented demos: a demo (HTML comment `demo`) only
+  with a real screenshot. Key docs are listed in `.githooks/visual-docs.tsv` ([bylaw](.github/bylaws/docs-visual.md)).
+- **Memory bank:** update `memory-bank/` with every important operation, in the order `progress` > `activeContext` >
+  `decisionLog` ([bylaw](.github/bylaws/memory-bank.md)). A note you want to keep goes there, not into a new file.
+- **Before each commit, in order:** memory bank, README pair, CHANGELOG pair (Keep a Changelog), ROADMAP pair (`ROADMAP.md`, `ROADMAP.zh-TW.md`), docs and
+  diagrams; then stage and let the hook run ([bylaw](.github/bylaws/git-workflow.md)).
+- **Commit messages** (since the constitution): `<type>(<scope>): <subject>`, scope an area or a version (`feat(medical): …`,
+  `fix(2.22.7): …`), a body saying why and which checks were selected, and a `Co-Authored-By:` trailer when you
+  co-authored it. Versions are `X.Y.Z`, hotfixes `X.Y.Z.N`; from 2.22.6 on, every release gets a `release-X` branch, an annotated tag
+  `vX` and a GitHub Release (zh-TW notes first).
 - **Bot behaviour:** player orders always win (automatic work stays below 60), bots only act on what the crew knows
   (`Awareness`), and items are recognised by what they do, not by name.
 
@@ -76,10 +135,12 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
 - **The repository is the source.** `sync-from-game.ps1` mirrors the game's copy over it and refuses if that would
   overwrite work. Don't use `-Force` without asking.
 - `install-to-game.ps1` replaces the mod the user plays with. Ask first, and make sure the game is closed.
-- **Live tests:** only with the game closed. Back up the settings and saves first, use sandbox mode, never load or
-  continue a campaign, and restore everything afterwards. The steps are in [TESTING](docs/TESTING.md#live-tests).
+- **Live tests:** only when the owner asks, and only with the game closed. Back up the settings and saves first, use
+  sandbox mode, never load or continue a campaign, and restore everything afterwards. The steps are in
+  [TESTING](docs/TESTING.md#live-tests).
 - **The repository is public.** A log cut committed as a sample (`tools/samples/`) is de-identified first: players
-  `Player1…`, bots and NPCs `Bot1…`; no paths with user names.
+  `Player1…`, bots and NPCs `Bot1…`; no paths with user names. The same goes for docs, the memory bank and commit
+  messages: no personal names, e-mail addresses, Windows user paths, Steam IDs, server or save names.
 - **Don't commit, push or publish** unless asked to. Only the user can upload to the Steam Workshop, from inside the
   game ([steps](workshop/README.md)).
 
@@ -92,8 +153,8 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
 - **On a server without players, bots use simple physics** unless the test harness turns that off. Always check its
   `簡化物理 N 個` line.
 - **One run proves little.** Compare with an `off` control in the same round, and repeat runs when comparing versions.
-  2.21.3's one test-server run is `cwp:scenario tangle gear` then `cwp:scenario tangle off`
-  ([commands and pass rules](docs/TESTING.md#the-tangle-scenario-2213)).
-- **Report honestly:** what you tested, how often, and what you didn't test.
+  Test-server runs happen only when the owner asks; 2.21.3's one test-server run was `cwp:scenario tangle gear` then
+  `cwp:scenario tangle off` ([commands and pass rules](docs/TESTING.md#the-tangle-scenario-2213)).
+- **Report honestly:** what you tested, how often, which checks the hook selected, and what you didn't test.
 - **Scripts with backslashes:** don't write them through a shell heredoc. Escape sequences such as `\b` can end up as control
   characters. Write the file directly.

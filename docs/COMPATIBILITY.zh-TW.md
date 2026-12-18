@@ -14,6 +14,40 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 
 ## CWP 怎麼保持相容
 
+**CWP 在哪裡碰到遊戲和其他模組？每個接觸點由誰回報？**
+
+```mermaid
+flowchart LR
+    subgraph V["Barotrauma（原版）"]
+        VM["87 個遊戲方法"]
+        VC["物品、病症、<br/>指令、潛艇"]
+    end
+    subgraph C["CWP（伺服器或單人遊戲）"]
+        CP["89 個 Harmony 補丁<br/>（tools/patchlist.txt）"]
+        CR["依功能辨識：<br/>ItemCatalog、Weapons、medical.xml"]
+        CI["Integrations 轉接：<br/>Integrations/（模組）/integration.xml，<br/>每個一個開關"]
+        CC["相容性報告：<br/>[CWP 相容]、cwp_compat"]
+    end
+    subgraph M["其他模組"]
+        NT["Neurotrauma<br/>（程式轉接，用反射讀它的外掛）"]
+        EA["Enhanced Armaments"]
+        HW["HaloWeapons<br/>（UNSC 止血泡沫：只用在自己身上）"]
+        HH["Home & Harbor（DLC）：<br/>Team2 的攻擊船"]
+        OM["其他 C# 和 Lua 模組"]
+    end
+    CP --> VM
+    CR --> VC
+    CI --> NT
+    CI --> EA
+    CI --> HW
+    CI --> HH
+    OM -->|"改到同一個方法"| VM
+    OM -.->|"跳過原版：照 Compat.Skips 的規則"| CP
+    OM -.->|"重疊，第一回合開始時"| CC
+    NT -.->|"每回合一行版本檢查"| CC
+    CI -.->|"[CWP 整合] 每個一行、修了什麼和「未修」"| CC
+```
+
 - **不覆寫任何內容。** CWP 只新增四個指令（陪同出艙、搬回船上、採礦、探索工作）和文字，2.21.0 起還有 `Texts/Lines/` 裡自己的 bot 台詞
   （只有 `cwpline.*` 標籤），不覆寫物品、狀態、職業、角色，跟內容類模組不會有 XML 衝突。
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
@@ -26,6 +60,24 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 - **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 87 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
 - **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
   （離港時還放錯邊的哨站氧氣瓶；`<Empties origintags="false">` 就不寫）。原版會忽略不認得的標籤。性格特質只讀不寫；心智、租約、工作板每回合都從空的開始。
+
+### 遊戲、LuaCs 或模組更新後
+
+**遊戲、LuaCs 或模組更新後，要依序看什麼？什麼時候停下來？**
+
+```mermaid
+flowchart TD
+    U["遊戲、LuaCs 或某個模組更新了"] --> L{"CWP 有載入嗎？"}
+    L -->|"Package Error: Crew Work Priorities:<br/>Compilation failed"| X["停：CWP 整個都沒跑。<br/>玩家：回報，等 CWP 更新。<br/>維護者：publicize.ps1、手動跑 check-all.ps1，<br/>修正那個呼叫（Compat）"]
+    L -->|"有"| B["載入時：[CWP 相容] 綁定 N/N"]
+    B -->|"綠色"| R
+    B -->|"紅色：[CWP 相容] 紅：…（找不到）→ 停用：…<br/>或 [CWP] 找不到 X.Y"| P["只停用那一部分；<br/>記下那一行寫的名字"]
+    P --> R["第一回合開始：[CWP 相容] 改到同一方法的其他模組、<br/>[CWP 相容] Neurotrauma 版本行、每個轉接一行 [CWP 整合]"]
+    R --> C["cwp_compat：各轉接、修了什麼和「未修」、<br/>被別的模組跳過原版的方法"]
+    C --> D{"bot 在某個模組旁邊行為不對？"}
+    D -->|"沒有"| OK["照常玩"]
+    D -->|"有"| F["關掉其中一邊：該功能 enabled=false，<br/>或那個模組的 Integrations 開關；附紀錄回報"]
+```
 
 ### 2.21.0 新增或改變的補丁
 

@@ -1,8 +1,9 @@
-﻿param([string]$Command = 'check', [switch]$NoBuild, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
+﻿param([string]$Command = 'check', [switch]$NoBuild, [switch]$ServerOnly, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
 # Checks of the source and the builds that need a compiler (the tool in tools\inspect, built when its source changed).
 #   .\inspect.ps1 check     the structure (structure.txt), the module index (docs\MODULES.md) and patchlist.txt against the
-#                           source; part of check-all.ps1. Builds first (-NoBuild: use the last builds). 2.22.3: the client
-#                           build's structure too (without the index).
+#                           source; the pre-commit hook's INSPECT check and part of check-all.ps1. Builds first (-NoBuild: use the last builds). 2.22.3: the client
+#                           build's structure too (without the index). 2.22.7: -ServerOnly builds and checks the
+#                           DedicatedServer build alone (the pre-commit hook, when no changed file is client code).
 #   .\inspect.ps1 update    writes docs\MODULES.md and patchlist.txt anew from the source; look at the diff
 #   .\inspect.ps1 registry [order]                       what the mod registers, read from the source (see inspect\Registry.cs)
 #   .\inspect.ps1 compare old.dll new.dll [renames.txt]  do two builds do the same? (see inspect\Compare.cs). Before a
@@ -11,7 +12,7 @@
 #                           own Domain code (tools\replay; <BoardFixes record>), for calibrating the weights only.
 . "$PSScriptRoot\env.ps1"
 # 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
-#   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; check-all runs it.
+#   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; the pre-commit hook runs it (MACHINES) when Domain\ or tools\replay changes, and check-all runs it.
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
 if ($Command -eq 'replay') {
     $replayOut = Join-Path $Work 'replay'
@@ -34,7 +35,8 @@ $source = Join-Path $ModSource 'CSharp\Shared'
 if ($Command -in 'check', 'update') {
     if (-not $NoBuild) {
         # 2.22.3: the client build too (its structure is checked below; client-only code is under #if CLIENT).
-        foreach ($target in 'DedicatedServer', 'Barotrauma') {
+        $targets = if ($ServerOnly) { @('DedicatedServer') } else { @('DedicatedServer', 'Barotrauma') }
+        foreach ($target in $targets) {
             $build = @(& "$PSScriptRoot\build.ps1" -Target $target)
             if ($build[-1] -notmatch 'errors=0') { $build; exit 1 }
         }
@@ -45,8 +47,11 @@ if ($Command -in 'check', 'update') {
     & dotnet $exe structure (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') (Join-Path $PSScriptRoot 'structure.txt') (Join-Path $Repo 'docs\MODULES.md') @update
     if ($LASTEXITCODE -ne 0) { $failed = 1 }
     # 2.22.3 (C0): the client's build has the same structure rules (layers, names, summaries); no index for it ("-").
-    & dotnet $exe structure (Join-Path $Work 'csc_luacs_Barotrauma.rsp') (Join-Path $PSScriptRoot 'structure.txt') '-'
-    exit [int]($failed -ne 0 -or $LASTEXITCODE -ne 0)
+    if (-not $ServerOnly) {
+        & dotnet $exe structure (Join-Path $Work 'csc_luacs_Barotrauma.rsp') (Join-Path $PSScriptRoot 'structure.txt') '-'
+        if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    }
+    exit [int]($failed -ne 0)
 }
 if ($Command -eq 'registry' -and ($Rest.Count -eq 0 -or -not (Test-Path $Rest[0]))) { $Rest = @($source) + $Rest }
 & dotnet $exe $Command @Rest

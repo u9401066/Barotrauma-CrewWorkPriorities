@@ -12,9 +12,39 @@
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
-- 原始碼分成**六層**。每個資料夾只能用同一層和下層的程式，不能用上層的。`tools/check-all.ps1` 會自動檢查。
+- 原始碼分成**六層**。每個資料夾只能用同一層和下層的程式，不能用上層的。`tools/inspect.ps1 check` 會照 `tools/structure.txt` 的分層自動檢查。
 
 ## 分層
+
+**哪一層可以用哪一層？遊戲、LuaCs 和你的設定從哪裡進來？**
+
+```mermaid
+flowchart TB
+    subgraph G["Barotrauma + LuaCs（伺服器或單人遊戲）"]
+        G1["原版 AI：SortObjectives、<br/>CalculatePriority、工作目標"]
+        G2["LuaCs think（伺服器每一格）、<br/>roundStart"]
+    end
+    subgraph C["CWP：CrewWorkPriorities/CSharp/Shared"]
+        L6["6 組裝 App、Dev<br/>ModuleList、Wiring、Heartbeat、<br/>BoardKinds、RosterClaims、cwp_board check"]
+        L5["5 功能<br/>Work、Combat、Medical、DamageControl、<br/>Escort、Logistics……Integrations"]
+        L4["4 工作板 Board<br/>WorkFeed、Roster、Leases、Executor、<br/>WorkBoard、Domains、Machines"]
+        L3["3 船員共用 Crew<br/>WorldState、ShipFacts、Awareness、<br/>Speech、Ledger"]
+        L2["2 基礎 Foundation<br/>Modules、Config、ItemCatalog、<br/>Compatibility、FrameDriver、Phases"]
+        L1["1 純規則 Domain<br/>ClearingHouse、Machines、船的模型<br/>（不用遊戲型別、不讀時鐘）"]
+    end
+    S["priorities.xml +<br/>ModConfigs 的 settings.xml"]
+    L6 -->|"可以用"| L5
+    L5 -->|"可以用"| L4
+    L4 -->|"可以用"| L3
+    L3 -->|"可以用"| L2
+    L2 -->|"可以用"| L1
+    L6 -.->|"Wiring.Connect 接上<br/>下層宣告的委派"| L3
+    L5 -->|"Harmony 補丁改 87 個方法<br/>（Modules.PatchAll 安裝）"| G1
+    G1 -->|"SortObjectives 的 prefix"| L6
+    G2 -->|"FrameDriver.Frame：每格一個相位"| L2
+    L4 -->|"WorkBoard.Apply：建立、綁定、<br/>移除工作目標"| G1
+    S -->|"Config.Load、PollForChanges"| L2
+```
 
 | 層 | 資料夾 | 內容 |
 | --- | --- | --- |
@@ -52,6 +82,27 @@
 Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 
 ### 遊戲進行中
+
+**遊戲進行中的一秒裡，什麼依序執行？某部分出錯或太慢時會怎樣？**
+
+```mermaid
+flowchart TD
+    T["LuaCs think，伺服器每一格一次"] --> Q{"RuntimeFixes slicer 開著，<br/>畫格驅動也啟動了？"}
+    Q -->|"否"| LZ["2.22.3 的懶惰鏈：第一個需要的人觸發<br/>WorldState.Refresh，Refreshed 照同樣順序跑<br/>（RESULT 行的 lazy=）"]
+    Q -->|"是"| P0["相位 0–3：ItemScan.Swap、WorldState.Situation、<br/>DamageControl + SealGuard、FireFighting + Dispatch"]
+    P0 --> P4["相位 4 全船領域：DomainHost.Tick、<br/>IncidentBook.Tick、ShipMode.Tick"]
+    P4 --> P5["相位 5 名冊：Roster.Refresh、HullChart、<br/>WorkFeed 和 Leases 清理、Minds、BotStates"]
+    P5 --> P6["相位 6 求解：指派、排序、<br/>BoardInvariants.Check、Actuator.Watch"]
+    P6 --> P7["相位 7 Outcomes.Slice"]
+    LZ --> DQ
+    P6 --> DQ["決定排進佇列：WorkBoard.Compute 只做決定"]
+    DQ --> AP["那個 bot 下一次 SortObjectives：Heartbeat →<br/>WorkBoard.Apply 建立、綁定、移除工作目標"]
+    AP --> MT["照 ModuleList 順序跑 Modules.Tick，原版再排序：<br/>PriorityRules → Executor.Adjust（一定低於 60）"]
+    P6 -.->|"任一相位連續 3 秒超過預算"| OB["「相位…超過預算」（I8）；只有相位 7 會延到<br/>每 5 秒一次，它的每秒核心照跑"]
+    P6 -.->|"不變量不成立"| IV["問題行，同一句每回合只寫一次"]
+    MT -.->|"某個功能的函式丟出例外"| EX["每個功能各自攔截，其他照跑；<br/>cwp_status 計數，前 3 次印完整內容"]
+    P7 -.->|"相位之間的分段工作"| SJ["物品掃描、空罐盤點、出航檢查、醫療回報：<br/>不超過 framecap；做到一半超過 0.5 秒<br/>就當過期丟掉"]
+```
 
 ```text
 原版 AIObjectiveManager.SortObjectives       原版重新排序某個 bot 的工作時（每秒一次）

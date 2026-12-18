@@ -8,16 +8,103 @@ Generated files go to `work/` (git-ignored).
 How they're used is described in [CONTRIBUTING](../CONTRIBUTING.md) (daily work) and
 [TESTING](../docs/TESTING.md) (what each check finds, checking a refactoring, live tests).
 
+There is no CI and there won't be one. The main check is the **pre-commit hook** (below): it runs only the checks the
+changed files call for. `check-all.ps1` is the manual full run, for after a game or LuaCs update or when the owner asks
+for it. A case worth keeping goes into `samples/`, a `replay/` fixture or an in-game self-check group (`cwp_board check`),
+never into a throwaway script.
+
+## The pre-commit hook
+
+Setup, once per clone: `git config core.hooksPath .githooks`. Then every `git commit` runs `.githooks/pre-commit`. It is
+a small `sh` script that calls `.githooks/precommit.py` (Python 3.8+, standard library only), which calls the scripts in
+this folder. It never runs `check-all.ps1`, never starts a test server and never needs the network. `precommit.py` must
+stay valid Python 3.8: `SCRIPTS` compiles it with the Python that runs the hook only, so parse an edit with an older one
+too (`py -3.11 -c "import ast; ast.parse(open('.githooks/precommit.py', encoding='utf-8').read())"`).
+
+**Which parts does the hook use, and what does each part read?**
+
+```mermaid
+flowchart LR
+    commit["git commit"] --> hook[".githooks/pre-commit (sh)"]
+    hook --> sel[".githooks/precommit.py: selection table"]
+    index[("staged text: git show :path")] -->|"lint, greps, XML, scripts, visual docs"| sel
+    wt[("working tree")] --> tools
+    sel --> tools["tools/: build.ps1, inspect.ps1, bindcheck.ps1, checkpatch.ps1, digest.py, settings_labels.py"]
+    tools --> refs[("tools/work/pub, LuaCs references, the installed game")]
+    sel --> tsv[".githooks/visual-docs.tsv"]
+    sel --> line["PRECOMMIT selected=N results=N ok=N failed=N skipped=N"]
+```
+
+| Mode | Command | Files | Text read |
+| --- | --- | --- | --- |
+| Staged (what `git commit` runs) | `sh .githooks/pre-commit` | `git diff --cached` (renames as delete + add) | the staged text for lint, greps, XML, scripts and visual docs; the working tree for builds, inspect, the machine checker, settings labels and the digest (the hook prints a `NOTE` when a staged file also has unstaged changes, or when untracked `.cs` files would be compiled) |
+| Range (the release gate) | `sh .githooks/pre-commit --range v2.22.6..HEAD` | `git diff A B` | the working tree, which must be clean (otherwise `STOP`, exit 1); old versions for the lint ratchets come from `A`; a skipped check counts as failed |
+| Selection only | add `--dry-run` | as above | nothing is checked |
+
+The release gate is the range mode over the version's changes, run after the release commit:
+`sh .githooks/pre-commit --range <previous release tag or commit>..HEAD`. It needs **failed=0 and skipped=0**: it stops
+at once when `git status --porcelain` is not empty, and a skipped check counts as failed. Each selected check prints one
+line (`ok`, `FAILED` or `skipped` and its summary); the last line is
+`PRECOMMIT selected=N results=N ok=N failed=N skipped=N (scope: staged|range A..B; only the checks above ran, not a full check)`,
+where `selected` counts the selected checks and `results` their result lines (`BUILD` expands to one line per build plus
+`INSPECT`, `BINDCHECK`, `CHECKPATCH`). The exit code is 1 when a check failed (in range mode also when one was
+skipped). A check that needs what this machine doesn't have (`tools/work/pub` from `publicize.ps1`, LuaCs, the game, a
+.NET SDK, PowerShell, `dotnet`) is `skipped` with the reason ("a build was not possible here"); in staged mode it doesn't
+fail the commit, and the report must say so.
+
+**In what order does the hook work, and where does it stop?**
+
+```mermaid
+flowchart TD
+    a0{"range mode: working tree clean?"} -->|no| st["STOP: exit 1, commit or stash first"]
+    a0 -->|"yes, or staged mode"| a
+    a["list the changed files (staged, or --range A..B)"] --> b{"any check selected?"}
+    b -->|no| z["PRECOMMIT selected=0: commit goes on"]
+    b -->|yes| c["text checks: VISUALDOCS, XML, SCRIPTS, GREPS, LINT"]
+    c --> d["DIGEST, SETTINGS, MACHINES (when selected)"]
+    d --> e{"BUILD selected? references present?"}
+    e -->|missing| s["BUILD, INSPECT, BINDCHECK, CHECKPATCH skipped: a build was not possible"]
+    e -->|yes| f["build.ps1 DedicatedServer (+ Barotrauma for client code)"]
+    f -->|errors| g["INSPECT, BINDCHECK, CHECKPATCH not run"]
+    f -->|errors=0| h["inspect.ps1 check -NoBuild, then BINDCHECK, CHECKPATCH"]
+    s --> r{"any FAILED? (range mode: or skipped)"}
+    g --> r
+    h --> r
+    r -->|yes| x["exit 1: the commit stops; fix and stage again"]
+    r -->|no| y["exit 0: only the listed checks ran"]
+```
+
+The selection table (`select()` in `.githooks/precommit.py` is the same table in code; change both together):
+
+| Check | Selected when a changed path is | What runs |
+| --- | --- | --- |
+| `VISUALDOCS` | a doc listed in `.githooks/visual-docs.tsv`; the list itself, `.githooks/visual-docs` or `precommit.py` (then every listed doc) | at least two different `mermaid` code blocks, a text line (the question) before each, registered PNGs present and referenced, a `<!-- demo -->` only with a registered PNG. Alone: `sh .githooks/visual-docs [--range A..B \| --all]` |
+| `XML` | any `*.xml` | parses it |
+| `SCRIPTS` | `*.py` under `tools/` or `.githooks/`, `.githooks/pre-commit`, `.githooks/visual-docs` | Python compiles; `sh -n`; hook scripts stay LF |
+| `GREPS A8` | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `check-all.ps1`'s A8 rules on those files |
+| `GREPS A4` | the same, or one of the seven wrap objectives | `TrySetState(` outside the two door writers; the wraps' `CwpRetreat`/`CwpGoHold` base |
+| `GREPS A10` | `docs/ARCHITECTURE(.zh-TW).md`, `docs/design/2.22-DESIGN.zh-TW.md` | the 2.22.4 terms in that doc |
+| `LINT` (changed files) | `*.cs` under `CSharp/Shared` | `lint_cwp.py --files`: the error rules on those files; each ratchet counted in the old and new versions of those files, an increase fails |
+| `LINT` (whole source) | `lint_cwp.py`, `ratchet.txt`, `hotpaths.txt`, an `Integrations/*/integration.xml` | `lint_cwp.py` against `ratchet.txt`, as in `check-all.ps1` |
+| `DIGEST` | `digest.py`, `samples/` | `digest.py --selftest` on both samples |
+| `SETTINGS` | `CSharp/Shared/Foundation/Configuration/`, a `SchemaLayout*.cs`, a feature's `*.Settings.cs`, a `.cs` under `CSharp/Shared` whose old or new text has `new SettingsSection(`, `Fixes.Add(`/`AddKept(`/`AddNumber(`, `new SettingInfo` or a reader call (`r.Bool("…")`, `Float`, `Int`, `Choice`, `Ids`, `Text`, `Priority`); `Texts/Settings/`, `settings_labels.py`, `inspect/Settings.cs` | `inspect.ps1 settings`, then `settings_labels.py` |
+| `MACHINES` | `CSharp/Shared/Domain/`, `replay/` (what `replay.csproj` compiles; the checker runs `Domain/Machines/MachineCatalog.All()`) | `inspect.ps1 machines` (builds `replay/`, runs the static machine checker) |
+| `BUILD DedicatedServer` + `INSPECT` | any `.cs` under `CrewWorkPriorities/CSharp`; `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt`, `patchlist.txt`, `docs/MODULES.md`, `bindcheck.ps1`, `checkpatch.ps1` | one build against LuaCs's references, then `inspect.ps1 check -NoBuild -ServerOnly` (patch list, structure, module index, semantic rules) |
+| `BUILD Barotrauma` (client) | a changed `.cs` under `CSharp/Client` or with an `#if`/`#elif` naming `CLIENT` (old or new version); `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt` | the client build too, and `inspect.ps1 check -NoBuild` checks both structures |
+| `BINDCHECK` | any `.cs` under `CSharp`; `bindcheck.ps1`, `build.ps1`, `env.ps1` | `bindcheck.ps1` on each dll just built |
+| `CHECKPATCH` | a `.cs` with `.Patch(` or a `…Prefix`/`…Postfix`/`…Finalizer`/`…Transpiler` method (old or new version); `patchlist.txt`, `checkpatch.ps1` | `checkpatch.ps1` on each dll just built |
+| never | | `HARMONY` (the HarmonyX version), `PUB` (the publicized copy against the game), the builds against the installed game's references (`-RefSet game`), XML over every file, and lint over everything unless the linter or its lists changed: only in `check-all.ps1` |
+
 ## Checks
 
 | Script | What it does |
 | --- | --- |
-| `check-all.ps1` | Everything below, plus whether every XML file can be read. Run it before every commit. It must end with `CHECK OK`; otherwise the exit code is 1. |
+| `check-all.ps1` | The manual full run: everything below, plus whether every XML file can be read. Not before every commit and not the release gate (that is the hook, above): run it after a game or LuaCs update, when every binding may break, or when the owner asks. It must end with `CHECK OK`; otherwise the exit code is 1. |
 | `publicize.ps1` | Makes copies of the installed game's assemblies with everything public. Run it once, and again after every game update. |
 | `build.ps1 -Target DedicatedServer\|Barotrauma -RefSet luacs\|game` | Compiles the mod the way LuaCs does: every `.cs` in `CSharp/Shared`, with LuaCs's global usings. `luacs` uses the references LuaCs ships (as in the game), `game` the installed game. |
 | `bindcheck.ps1 -Dll <built dll>` | Checks that every game type and member the build uses exists in the installed game. Otherwise there'd be a `MissingMethodException` in play. |
 | `checkpatch.ps1 patchlist.txt <game dll> <built dll>` | Checks that every patched method exists with the listed argument types, and that the patches use the parameter names Harmony injects. |
-| `lint_cwp.py <CSharp/Shared>` | Looks for mistakes that once made it into a release. |
+| `lint_cwp.py <CSharp/Shared>` | Looks for mistakes that once made it into a release. `--files <list> [--new <dir>] [--old <dir>]` (2.22.7, the hook): the same rules on the listed files only, the ratchets compared between their old and new versions. |
 | `digest.py --selftest <log> <expected.json>` | Checks the log digest (below) against a sample: every number in the JSON must come out the same. `check-all.ps1` runs it on both samples in `samples/`. |
 | `REPLAY build` (in `check-all.ps1`, 2.22.2) | Compiles `replay/` (the replay runner, below) so a change to `Domain` that breaks it fails at once. |
 | `HARMONY` (in `check-all.ps1`, 2.22.2) | The game's `0Harmony.dll` must be the HarmonyX build on which CWP's postfixes taking `bool __runOriginal` were verified (2.16.0: `HarmonyManipulator.WritePostfixes` declares the variable for postfixes). After a game or LuaCs update that changes it: verify again, then update `$HarmonyVerified`. |
@@ -49,7 +136,7 @@ in older logs at vanilla's `Round started.`. Standard library only; no JSON outp
 | Sample | What it is |
 | --- | --- |
 | `samples/digest-sample.txt` | 290 lines cut from a real 2.20.7 play log (two rounds, the 164.8 ms hitch), **de-identified**: every player name is `Player1…`, every bot or NPC name `Bot1…`. The repository is public: a new sample must be de-identified the same way before it is committed. |
-| `samples/digest-format.txt` | Synthetic lines in the exact formats 2.21.1 prints (`[CWP 回合]`, `[CWP 例外]`, `[CWP 稽核]`, `[CWP RESULT]`), so a change to one of them that the digest no longer reads fails `check-all`. |
+| `samples/digest-format.txt` | Synthetic lines in the exact formats 2.21.1 prints (`[CWP 回合]`, `[CWP 例外]`, `[CWP 稽核]`, `[CWP RESULT]`), so a change to one of them that the digest no longer reads fails the hook's `DIGEST` check (and `check-all`). |
 
 ## inspect.ps1
 
@@ -57,7 +144,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 
 | Command | What it does |
 | --- | --- |
-| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1`. Builds first; `-NoBuild` uses the last server build. |
+| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1` and of the hook. Builds first; `-NoBuild` uses the last builds; `-ServerOnly` (2.22.7) builds and checks the server build alone. |
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
 | `inspect.ps1 replay <record_*.jsonl> [-Weights <file>]` | Builds and runs the replay runner (above). |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
@@ -74,7 +161,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
     literal or a const (so `cwp_matrix` prints what the code says); every concrete `ShipDomain` is created in
     `DomainList.Create`; no stage method is only a `throw`.
   - They live in the inspect tool rather than in a csc analyzer DLL because the tool already builds the whole
-    compilation and runs in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R26; see its header).
+    compilation and runs in the hook's `INSPECT` check and in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R26; see its header).
   - **CWP102** (2.22.2): no numeric literal other than 0, 0.5 and 1 in the cost model files (`Value.cs`, `Risk.cs`,
     `ClearingHouse.Layers.cs`, `PathCache.cs`, `HazardMap.cs`, `Dispatch.Board.cs`, `Domain/**/Stake*.cs`); every
     number is named in `Domain/Scheduling/Weights.cs`, so the replay runner can override it.
