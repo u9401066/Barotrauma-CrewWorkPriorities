@@ -1,7 +1,8 @@
 // 2.22.3 K3 (SPEC-2.22.3 §3.9): who is in a flooding compartment or on the way out of it (an occupant holds its door open),
 // and the players (D3: a player there, at a boundary door or just through it keeps it open; a bot only shouts). Players are
 // counted, never assigned, never shut in and never pushed by a door. A player's use of a door is read from Door.lastUser,
-// polled once a second (vanilla publishes no event; CWP's ShipEvents.DoorChanged covers only restricting doors).
+// polled once a second (vanilla publishes no event; CWP's ShipEvents.DoorChanged covers only restricting doors). 2.22.8 (K2,
+// §3.4): with the board deciding doors (doorboard), the touch is DoorTouch's traced source instead (no poll).
 // Ref R27: Door.cs (lastUser :67, set by ToggleState :391 and ReceiveSignal :868) @ v1.15.40.0. Ref R26: Character.cs
 // (IsProtectedFromPressure :6362) @ v1.15.40.0. Ref R34: Character.cs (IsPlayer :175, IsBot :186, SelectedBy :1039).
 using Barotrauma;
@@ -25,6 +26,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Touches(double now)
         {
+            if (DoorIntents.BoardDecides)
+            {
+                seen.Clear();
+                return;
+            }
             if (seen.Count > 1024) { seen.Clear(); }
             foreach (var door in Door.DoorList)
             {
@@ -40,9 +46,12 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>This player used the door within <see cref="TouchSeconds"/>.</summary>
-        private static bool Touched(Door door, Character player, double now) =>
-            touched.TryGetValue(door, out var t) && t.Who == player && now - t.At <= TouchSeconds;
+        /// <summary>This player used the door within <see cref="TouchSeconds"/> (2.22.8, the board deciding: DoorTouch's last change by this player).</summary>
+        private static bool Touched(Door door, Character player, double now)
+        {
+            if (DoorIntents.BoardDecides) { return DoorTouch.Last(door, out var source, out double at) && source == DoorSource.Player && DoorTouch.LastUser(door) == player && now - at <= TouchSeconds; }
+            return touched.TryGetValue(door, out var t) && t.Who == player && now - t.At <= TouchSeconds;
+        }
 
         /// <summary>
         /// Someone whose life the water would take (§3.9): alive (awake or not: a body that can still be saved is never shut in),

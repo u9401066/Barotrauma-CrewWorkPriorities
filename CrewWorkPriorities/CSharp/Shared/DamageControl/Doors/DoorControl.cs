@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private sealed class Job
         {
             public Character Bot;
-            public AIObjectiveCloseDoor Objective;
+            public AIObjectiveDoor Objective;
             /// <summary>2.21.0: the board ended the job's lease (no presence, unfit…): dropped at the next pass like a job no longer alive.</summary>
             public bool LeaseEnded;
             /// <summary>2.21.1 (4c): the lease ended for a cause that doesn't blame the bot (an order, a reflex, more urgent work): the door is given out again at once.</summary>
@@ -70,6 +70,9 @@ namespace CrewWorkPriorities
             // 2.22.5 (K2): the shut log and recovery's own round state (its door restores, the done lines, the blackouts).
             ResetShutLog();
             Recovery.Reset();
+            // 2.22.8 (K2): the door intents, their offers and grants, and the board's own door leases.
+            DoorIntents.Reset();
+            ResetBoard();
         }
 
         /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.</summary>
@@ -132,7 +135,9 @@ namespace CrewWorkPriorities
                 else if (door.IsOpen)
                 {
                     shut.Remove(door);
-                    cooldown[door] = now + (ReopenedShutDoor(door, out _) ? DroppedCooldown : ReopenCooldown);
+                    // 2.22.8 (K2, §3.4, D-8.6): with the board deciding, the reopen rule reads who really opened it (DoorTouch).
+                    cooldown[door] = now + (DoorIntents.BoardDecides ? ReopenedByTouch(door, now)
+                        : ReopenedShutDoor(door, out _) ? DroppedCooldown : ReopenCooldown);
                 }
             }
             if (!Config.Enabled) { return; }
@@ -152,9 +157,15 @@ namespace CrewWorkPriorities
                     PressureDoors.NoteLeftOpen(door, now);
                     continue;
                 }
+                // 2.22.8 (K2, §3.2): the board decides who goes; this rule only states its want (DoorControl.Board.cs).
+                if (DoorIntents.BoardDecides)
+                {
+                    WantFloodClose(door, wet, dry, now);
+                    continue;
+                }
                 var bot = PickBot(door, wet);
                 if (bot?.AIController is not HumanAIController ai) { continue; }
-                var objective = new AIObjectiveCloseDoor(bot, door, dry, ai.ObjectiveManager);
+                var objective = new AIObjectiveDoor(bot, door, dry, ai.ObjectiveManager);
                 ai.ObjectiveManager.AddObjective(objective);
                 jobs[door] = new Job { Bot = bot, Objective = objective, Room = wet, Dry = dry };
                 Log.Line($"[CWP] 關門隔艙：{Name(wet)}（水 {Awareness.Water(wet):0}%）| {Name(dry)}（水 {Awareness.Water(dry):0}%）→ {bot.Name}", Color.LightBlue);
@@ -217,8 +228,8 @@ namespace CrewWorkPriorities
             book.Release(job.Bot, LeaseEnd.Released, "有人要經過");
         }
 
-        /// <summary>2.22.3 (K3): a door job (flood or fire) is out on this door now.</summary>
-        internal static bool Assigned(Door door) => door != null && jobs.ContainsKey(door);
+        /// <summary>2.22.3 (K3): a door job (flood or fire) is out on this door now (2.22.8: or a board lease from these rules).</summary>
+        internal static bool Assigned(Door door) => door != null && (jobs.ContainsKey(door) || boardLeases.ContainsKey(door));
 
         /// <summary>2.22.3 (K3): this door waits now (someone reopened it, a job failed or was dropped): no job until then.</summary>
         internal static bool Cooling(Door door, double now) => door != null && cooldown.TryGetValue(door, out double until) && now < until;

@@ -1,10 +1,11 @@
 // 2.22.5 K2 (SPEC-2.22.5 §3.3 R3): the door restore. A logged door (DoorControl.ShutLog: only a door the crew shut) that is a
 // pending Doors item of a Running or Overdue checklist (§3.3 condition 7: the ship is quiet) and passes DoorControl.RestoreBlock
 // (conditions 1-6) is one board job: key WorkKey(Job, door item, ErrandSource.DoorRestore 33), Rest stake RecoveryPoints over
-// 20 s of work, the Upkeep class's risk cap. Carried out by AIObjectiveCloseDoor in its open mode (label cwpdoor), which lets
+// 20 s of work, the Upkeep class's risk cap. Carried out by AIObjectiveDoor in its open mode (label cwpdoor), which lets
 // DoorControl go of the door before its first press; a failure is the board's FailMemory per (bot, door) (Actuator.Ended),
 // a stop for a passing reason (Abort) is Revoked and leaves none. The bot says recovery.door once per door (chatter: calm only).
 // A door a player worked since the shut is never opened: its item is Waived "玩家動過" and counted (the round line's "p").
+// 2.22.8 (K2): with <BoardFixes doorboard> the job is a door intent (Open, Rest) to the DoorJob arbiter instead.
 // Ref R53: Door.cs (IsOpen :175; lastUser :67, :391, :868) @ v1.15.40.0. Ref R27: Door.lastUser (DoorControl's reopen rule).
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -106,7 +107,9 @@ namespace CrewWorkPriorities
             var stake = new Stake(Layer.Rest, 0f, 0f, RestoreWork, points: Weights.Default.RecoveryPoints);
             dj.Job.Offer = new WorkOffer(dj.Key, dj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
                 siteHull: door.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            BoardJobs.Publish(dj.Job);
+            // 2.22.8 (K2, §3.2): with the board deciding doors, the restore is this rule's intent (Rest; a close outranks it).
+            if (DoorIntents.BoardDecides) { DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Restore, door.Item.ID, Timing.TotalTime), dj.Job); }
+            else { BoardJobs.Publish(dj.Job); }
         }
 
         /// <summary>Builds a door's job and its callbacks once.</summary>
@@ -170,7 +173,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A grant: the door still may be opened, its button, the detail line, recovery.door once per door, and the open mode of
-        /// AIObjectiveCloseDoor (done when the door is open, stopped every second by <see cref="AbortWhy"/>).
+        /// AIObjectiveDoor (done when the door is open, stopped every second by <see cref="AbortWhy"/>).
         /// </summary>
         private static Actuation Act(BoardLease lease, DoorControl.ShutEntry entry)
         {
@@ -185,7 +188,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = "cwpdoor".ToIdentifier(),
-                Make = (l, m) => new AIObjectiveCloseDoor(l.Bot, door, null, m, stillNeeded: () => Wanted(door), priority: () => Doorways.Settings.Priority,
+                Make = (l, m) => new AIObjectiveDoor(l.Bot, door, null, m, stillNeeded: () => Wanted(door), priority: () => Doorways.Settings.Priority,
                     button: button, open: true),
                 Done = l => door.IsOpen,
                 Abort = l => AbortWhy(door, shutAt),
@@ -232,7 +235,7 @@ namespace CrewWorkPriorities
             if (door?.Item == null || door.Item.Removed || !door.IsOpen) { return; }
             double now = Timing.TotalTime;
             doorSaid.Remove(door.Item.ID);
-            double pressed = (lease?.Objective as AIObjectiveCloseDoor)?.PressedAt ?? double.NaN;
+            double pressed = (lease?.Objective as AIObjectiveDoor)?.PressedAt ?? double.NaN;
             double since = PlayerSince(door, now);
             if (double.IsNaN(pressed) || since < now - pressed)
             {

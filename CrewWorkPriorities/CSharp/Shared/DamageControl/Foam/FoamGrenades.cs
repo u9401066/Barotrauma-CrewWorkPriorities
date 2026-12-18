@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
                 if (Config.GetProfile(c) == null) { continue; }
                 // At home (2.20.6): a bot in our joined station may come over for the sub's breach.
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
-                if (current is AIObjectiveCloseDoor) { continue; }
+                if (current is AIObjectiveDoor) { continue; }
                 float distance = Vector2.Distance(c.WorldPosition, target.WorldPosition);
                 if (distance > MaxDistance) { continue; }
                 bool has = c.Inventory?.FindItem(FreshGrenade, true) != null;

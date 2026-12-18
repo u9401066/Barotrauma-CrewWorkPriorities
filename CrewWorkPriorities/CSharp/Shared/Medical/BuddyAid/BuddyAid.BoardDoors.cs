@@ -1,9 +1,11 @@
 // 2.22.6 K3 (SPEC-2.22.6 §3.5). With <CareFixes rescueboard> on, a bot radioing that a door won't open is a Support 40 BoardJob
 // (Sub = ErrandSource.BuddyAid 25, Target = the door's item: an entity id, so it never meets an air job's key) published
 // while the request lives (RequestLife 120 s) and the 2.22.5 checks hold (home side, the water rule SelfRescue.SafeToOpen).
-// The appraisal is PickHelper's rules and the walk to the far side; the act is the existing AIObjectiveOpenDoor. A press that
+// The appraisal is PickHelper's rules and the walk to the far side; the act is AIObjectiveDoor's stuck mode. A press that
 // did nothing turns the same job into a cut (AIObjectiveBreach, SelfRescue's cutting rules and a cutter to hand or fetch),
 // as 2.22.5's StartCut; pulled away: the board grants it again; failed: the 30 s pause (2.22.5's doorCooldown).
+// 2.22.8 K2 (SPEC-2.22.8 §3.2): with <BoardFixes doorboard> the opening (not the cut) is a Life door intent with this plan to the
+// DoorJob arbiter (one key per door: a flood close of the same door can't run beside it); the request lives while that lease does.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -50,7 +52,7 @@ namespace CrewWorkPriorities
                 var stuck = pair.Key;
                 var door = pair.Value.Door;
                 if ((doorJobs.TryGetValue(stuck, out var held) && !held.Board) || (doorCooldown.TryGetValue(stuck, out double until) && now < until)) { continue; }
-                bool live = doorBoard.TryGetValue(stuck, out var job) && Leases.Holder(job.Key) != null;
+                bool live = doorBoard.TryGetValue(stuck, out var job) && (Leases.Holder(job.Key) != null || DoorIntents.Leased(job.Door));
                 if (!live && (now - pair.Value.Time > RequestLife || stuck.Removed || stuck.IsDead || door.Item.Removed || door.CanBeTraversed))
                 {
                     doorGone.Add(stuck);
@@ -77,13 +79,18 @@ namespace CrewWorkPriorities
                 job.Seen = now;
                 job.Job.Offer = new WorkOffer(job.Key, $"{(job.Cut ? "切門" : "幫開門")}@{stuck.Name}", "BuddyAid", LeaseRules.ClassValue(WorkClass.Support),
                     siteHull: side.ID, cls: WorkClass.Support, needs: job.Cut ? WorkNeeds.BothHands : WorkNeeds.None, ttl: 3f);
-                BoardJobs.Publish(job.Job);
+                if (!job.Cut && DoorIntents.BoardDecides)
+                {
+                    bool urgent = SelfRescue.OutOfAir(stuck) || stuck.CurrentHull == null;
+                    DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Life, urgent ? 1f : 0.5f, DoorWhy.Rescue, stuck.ID, now), job.Job);
+                }
+                else { BoardJobs.Publish(job.Job); }
             }
             foreach (var stuck in doorGone) { requests.Remove(stuck); }
             doorGone.Clear();
             foreach (var pair in doorBoard)
             {
-                if (pair.Value.Seen < now && Leases.Holder(pair.Value.Key) == null) { doorGone.Add(pair.Key); }
+                if (pair.Value.Seen < now && Leases.Holder(pair.Value.Key) == null && !DoorIntents.Leased(pair.Value.Door)) { doorGone.Add(pair.Key); }
             }
             foreach (var stuck in doorGone) { doorBoard.Remove(stuck); }
             doorGone.Clear();
@@ -136,7 +143,7 @@ namespace CrewWorkPriorities
             return has;
         }
 
-        /// <summary>The grant: AIObjectiveOpenDoor (or the cut, AIObjectiveBreach), the 2.22.5 lines; registered as the helper's job.</summary>
+        /// <summary>The grant: AIObjectiveDoor.ForStuck (or the cut, AIObjectiveBreach), the 2.22.5 lines; registered as the helper's job.</summary>
         private static Actuation ActDoor(DoorJob job, BoardLease lease)
         {
             var bot = lease?.Bot;
@@ -164,7 +171,7 @@ namespace CrewWorkPriorities
                 {
                     AIObjective objective = job.Cut
                         ? new AIObjectiveBreach(l.Bot, manager, cutter, door) { Helping = stuck, HelpPriority = priority, Urgent = urgent }
-                        : new AIObjectiveOpenDoor(l.Bot, manager, door, stuck, job.Side, priority);
+                        : AIObjectiveDoor.ForStuck(l.Bot, manager, door, stuck, job.Side, priority);
                     doorJobs[stuck] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
                     buddyGrants[l] = (stuck, objective);
                     return objective;
@@ -190,7 +197,7 @@ namespace CrewWorkPriorities
             var door = job.Door;
             if (stuck.Removed || stuck.IsDead || door.Item.Removed) { return; }
             double now = Timing.TotalTime;
-            var open = objective as AIObjectiveOpenDoor;
+            var open = objective as AIObjectiveDoor;
             if (door.CanBeTraversed)
             {
                 SelfRescue.Unblock(stuck);

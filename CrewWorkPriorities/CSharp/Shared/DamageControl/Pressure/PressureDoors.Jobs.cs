@@ -1,7 +1,7 @@
 // 2.22.3 K3 (SPEC-2.22.3 §3.9 rule 3): the close jobs on the work board, one per closeable boundary door (an empty
 // compartment, nobody's way out, no player at it): key WorkKey(Job, door item, ErrandSource.PressureDoor), Ship stake
 // FloodSpreadShare × the people behind it + DeviceLives (APPROX A15), the dry side's flood clock. Appraised only for a bot
-// outside the compartment whose way to the button doesn't cross it, within the Ship cap; carried out by AIObjectiveCloseDoor,
+// outside the compartment whose way to the button doesn't cross it, within the Ship cap; carried out by AIObjectiveDoor,
 // stopped at once when anyone is in the doorway, someone needs the door or a player comes near (never a second casualty;
 // recheck r3a-1: a human on the dry side or a creature doesn't count, vanilla's push leaves them dry).
 // Ref R27: Door.cs (PushCharactersAway :725, while closing :494/:563; lastUser :67) @ v1.15.40.0.
@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
                 var offer = new WorkOffer(KeyOf(door), $"關門保乾：{Name(b)}", "撤離關門", LeaseRules.ClassValue(WorkClass.Ship), clock: DryClock(b.Dry),
                     siteHull: b.Dry.ID, cls: WorkClass.Ship, ttl: 3f, stake: stake);
                 var d = door;
-                BoardJobs.Publish(new BoardJob
+                var job = new BoardJob
                 {
                     Offer = offer,
                     Appraise = (bot, o) => Appraise(bot, d, lives),
@@ -47,7 +47,10 @@ namespace CrewWorkPriorities
                     Wanted = () => Wanted(d),
                     Ended = (lease, end, why) => Ended(lease, d, lives),
                     Group = JobGroup,
-                });
+                };
+                // 2.22.8 (K2, §3.2): with the board deciding doors, the close is this rule's intent (Ship, the same stake).
+                if (DoorIntents.BoardDecides) { DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Ship, lives, DoorWhy.Pressure, b.Wet.ID, now), job); }
+                else { BoardJobs.Publish(job); }
             }
         }
 
@@ -98,7 +101,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A grant: the door still closeable for this bot, its button, the line ("…一帶 已淨空 → 關門保乾：… → bot"), and
-        /// AIObjectiveCloseDoor through the actuator (label cwpdoor): done when the door is closed, stopped by
+        /// AIObjectiveDoor through the actuator (label cwpdoor): done when the door is closed, stopped by
         /// <see cref="StillClose(Door, Character)"/> every frame and <see cref="AbortWhy"/> every second.
         /// </summary>
         private static Actuation Act(BoardLease lease, Door door, int people, float lives)
@@ -114,7 +117,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = "cwpdoor".ToIdentifier(),
-                Make = (l, m) => new AIObjectiveCloseDoor(l.Bot, door, dry, m, stillNeeded: () => StillClose(door, l.Bot), priority: () => DoorControl.Priority, button: button,
+                Make = (l, m) => new AIObjectiveDoor(l.Bot, door, dry, m, stillNeeded: () => StillClose(door, l.Bot), priority: () => DoorControl.Priority, button: button,
                     pushHarmless: c => PushHarmless(door, c)),
                 Done = l => door.IsClosed,
                 Abort = l => AbortWhy(door),
@@ -125,7 +128,7 @@ namespace CrewWorkPriorities
         public static bool StillClose(Door door) => StillClose(door, null);
 
         /// <summary>
-        /// Every frame while a bot goes to close the door (AIObjectiveCloseDoor's stillNeeded): the rules run, the door is open
+        /// Every frame while a bot goes to close the door (AIObjectiveDoor's stillNeeded): the rules run, the door is open
         /// and still to close (no occupant, nobody's way out, no player at it), nobody but the closer the door would push into
         /// the wet side within <see cref="DoorwayRange"/> of the doorway (vanilla pushes them: Door.PushCharactersAway;
         /// recheck r3a-1: <see cref="Blocks"/>) and no player within <see cref="PlayerRadius"/>. False for a passing reason:
@@ -202,7 +205,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.3 recheck (r4b-4): a board close lease is on this door now (DoorControl's fire rule sends no second closer).</summary>
         internal static bool Closing(Door door) => door != null && leasedDoors.ContainsKey(door);
 
-        /// <summary>For the live check: the close job's key of a door (a lease on it is a PressureDoors close).</summary>
-        internal static WorkKey JobKey(Door door) => KeyOf(door);
+        /// <summary>For the live check: the close job's key of a door (a lease on it is a PressureDoors close; 2.22.8, the board deciding doors: the DoorJob key).</summary>
+        internal static WorkKey JobKey(Door door) => DoorIntents.BoardDecides ? new WorkKey(WorkKind.DoorJob, door.Item.ID) : KeyOf(door);
     }
 }

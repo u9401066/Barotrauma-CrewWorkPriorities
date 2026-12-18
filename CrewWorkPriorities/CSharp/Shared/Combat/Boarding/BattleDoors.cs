@@ -15,7 +15,9 @@ namespace CrewWorkPriorities
     /// airlocks, docking hatches and doors to the sea are left alone. The crew passes through as usual (bots close doors
     /// behind them). A door someone opened again during the fight is left open. After the all-clear the doors shut for
     /// battle are opened again — unless water would pour through or there is fire on the other side; those stay for
-    /// damage control. Announced once each way.
+    /// damage control. Announced once each way. 2.22.8 (K2, SPEC-2.22.8 §3.3): every write goes through DoorGate.Set (writer
+    /// Battle); with &lt;BoardFixes doorboard&gt; each door's close (Ship) or reopening (Rest) is first stated as a door intent and
+    /// written only while it is the door's winner (a door a higher intent wants otherwise waits, or is kept shut after the fight).
     /// </summary>
     internal static class BattleDoors
     {
@@ -108,12 +110,13 @@ namespace CrewWorkPriorities
             if (WorldState.InCombat)
             {
                 quietSince = double.NaN;
+                WantShut(now);
                 foreach (var door in pending.ToList())
                 {
                     if (door.Item.Removed || !door.IsOpen) { pending.Remove(door); continue; }
                     if (Blocked(door)) { continue; }
                     pending.Remove(door);
-                    Close(door);
+                    if (!Close(door)) { pending.Add(door); }
                 }
                 return;
             }
@@ -136,8 +139,8 @@ namespace CrewWorkPriorities
                     pending.Add(door);
                     continue;
                 }
-                Close(door);
-                closed++;
+                if (Close(door)) { closed++; }
+                else { pending.Add(door); }
             }
             if (closed + pending.Count == 0)
             {
@@ -177,6 +180,17 @@ namespace CrewWorkPriorities
                     keptNames.Add($"{Name(hulls[0])}|{Name(hulls[1])}");
                     kept.Add(door);
                     continue;
+                }
+                // 2.22.8 (K2): the reopening is this rule's Rest intent; a door another rule wants shut stays shut (kept).
+                if (DoorIntents.BoardDecides)
+                {
+                    DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Battle, 0, Timing.TotalTime));
+                    if (!DoorGate.Allows(door, true, DoorWriter.Battle))
+                    {
+                        keptNames.Add($"{Name(hulls[0])}|{Name(hulls[1])}");
+                        kept.Add(door);
+                        continue;
+                    }
                 }
                 DoorGate.Set(door, true, DoorWriter.Battle, "戰後重開");
                 opened++;
@@ -226,11 +240,34 @@ namespace CrewWorkPriorities
         private static bool Blocked(Door door) => Character.CharacterList.Any(c =>
             !c.IsDead && !c.Removed && Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < DoorwayRange * DoorwayRange);
 
-        private static void Close(Door door)
+        /// <summary>
+        /// Shuts <paramref name="door"/> for the fight; false: not now (2.22.8, the board deciding doors: its battle intent is not the
+        /// door's winner, e.g. someone stuck behind it: retried with the pending doors).
+        /// </summary>
+        private static bool Close(Door door)
         {
+            if (DoorIntents.BoardDecides)
+            {
+                DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Ship, Weights.Default.DeviceLives, DoorWhy.Battle, 0, Timing.TotalTime));
+                if (!DoorGate.Allows(door, false, DoorWriter.Battle)) { return false; }
+            }
             DoorGate.Set(door, false, DoorWriter.Battle, "戰鬥關門");
             shut[door] = true;
             closedTotal++;
+            return true;
+        }
+
+        /// <summary>2.22.8 (K2): with the board deciding doors, each door still shut for the fight keeps its battle intent (no walker sent).</summary>
+        private static void WantShut(double now)
+        {
+            if (!DoorIntents.BoardDecides) { return; }
+            foreach (var pair in shut)
+            {
+                if (pair.Value && pair.Key?.Item != null && !pair.Key.Item.Removed && pair.Key.IsClosed)
+                {
+                    DoorIntents.Want(pair.Key, new DoorIntent(DoorWant.Close, Layer.Ship, Weights.Default.DeviceLives, DoorWhy.Battle, 0, now));
+                }
+            }
         }
 
         private static string Name(Hull hull) => hull.DisplayName?.Value ?? hull.ToString();

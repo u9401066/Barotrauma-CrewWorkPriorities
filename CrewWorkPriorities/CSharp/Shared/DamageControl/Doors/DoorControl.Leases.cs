@@ -7,7 +7,8 @@ namespace CrewWorkPriorities
     /// 2.21.0 (phase 3): the door jobs (flood and fire doors) as leases. DoorControl still picks the bot; with &lt;Board
     /// claims&gt; on, the bot also holds a DoorJob lease on the door while its close-door objective is alive, so the board
     /// sees it (Admit parks a less important lease); the board ending the lease drops the job at the next pass (the door
-    /// is given out again after the short wait). A refusal keeps the 2.20.7 job (journalled). Off: 2.20.7.
+    /// is given out again after the short wait). A refusal keeps the 2.20.7 job (journalled). Off: 2.20.7. 2.22.8 (K2): only
+    /// with &lt;BoardFixes doorboard="false"&gt;; with the board deciding doors the DoorJob leases are the board's own grants.
     /// </summary>
     internal static partial class DoorControl
     {
@@ -18,7 +19,7 @@ namespace CrewWorkPriorities
         private const float ClaimClock = 60f;
 
         /// <summary>The door jobs' leases.</summary>
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped);
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped); // R35 legacy doorboard
 
         /// <summary>The door jobs' leases (the smoke check compares them with the jobs).</summary>
         internal static ClaimBook DoorClaims => book;
@@ -33,7 +34,8 @@ namespace CrewWorkPriorities
         private static void SyncLeases()
         {
             if (!Config.IsAuthority) { return; }
-            if (!WorkBoard.IsOn(WorkKind.DoorJob))
+            // 2.22.8 (K2): the board decides doors (doorboard): no 2.20.7 job is out, no claim is held.
+            if (!WorkBoard.IsOn(WorkKind.DoorJob) || DoorIntents.BoardDecides)
             {
                 if (book.Count > 0) { book.ReleaseAll(LeaseEnd.Reset, "關門不再登記租約"); }
                 return;
@@ -58,7 +60,7 @@ namespace CrewWorkPriorities
                 var offer = new WorkOffer(new WorkKey(WorkKind.DoorJob, door.Item.ID), $"關門@{Doorways.Label(door)}", "DoorControl",
                     LeaseRules.ClassValue(WorkClass.Ship), clock: real ? JobClock(job) : ClaimClock, siteHull: hull?.ID ?? 0, ttl: 3f, floor: real);
                 var need = new FreeNeed(WorkKind.DoorJob, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard, FreeClaims.Leased);
-                book.Hold(bot, offer, need, "關門（照 2.20.7 的挑選）", objective, () => Executor.Alive(manager, objective));
+                book.Hold(bot, offer, need, "關門（照 2.20.7 的挑選）", objective, () => Executor.Alive(manager, objective)); // R35 legacy doorboard
             }
         }
 

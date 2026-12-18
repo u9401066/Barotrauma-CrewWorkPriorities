@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
                 var job = pair.Value;
                 if (job.Board || Running(job, now)) { continue; }
                 doorJobs.Remove(stuck);
-                var open = job.Objective as AIObjectiveOpenDoor;
+                var open = job.Objective as AIObjectiveDoor;
                 var door = open?.Door ?? (job.Objective as AIObjectiveBreach)?.Door;
                 bool ended = job.Objective.Abandon || job.Objective.IsCompleted;
                 job.Objective.Abandon = true;
