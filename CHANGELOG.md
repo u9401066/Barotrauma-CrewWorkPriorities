@@ -26,7 +26,9 @@ members, none missing; 91 patches found) and linted the whole source (no finding
   player rule was reached. Now a player lying on a treatment bed or the operating table, or down at home, reaches the
   surgery step. A downed player is never moved: he is operated on where he lies once deep enough unconscious (0.5),
   no longer stuck at 「先送到病床旁」. Why a player is not operated on goes to the console at most once a minute:
-  `[CWP 手術] <you> 不開刀：<why>` (for example 「在病床旁，但還沒有 safesurgery」 or 「醫療技能不夠」).
+  `[CWP 手術] <you> 不開刀：<why>` (for example 「在病床旁，但還沒有 safesurgery」 or 「醫療技能不夠」). A reason held back by
+  the minute is written once the minute is up, and a reason that changed only in a number (the in-place 「昏迷夠深（0.3，
+  要 0.5）」) is not written again.
 - **「躺上去，我來開刀」 only when it can happen** (`<CareFixes surgerycall>`). Not in combat, not at 0 % life, not when
   no medic can operate on you now; the console says why instead.
 - **Table prep keeps to its own place** (`<CareFixes prepsafe>`). It takes instruments only from its own place (the sub

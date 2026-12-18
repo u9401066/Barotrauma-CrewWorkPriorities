@@ -87,16 +87,6 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Logged per patient only when the reason changes (hotfix 2.22.6.1: a player's on the console, <see cref="PlayerOpNote"/>).</summary>
-        internal static void OpNote(Character p, string why)
-        {
-            if (p == null || (opNotes.TryGetValue(p, out var last) && last == why)) { return; }
-            if (opNotes.Count > 128) { opNotes.Clear(); }
-            opNotes[p] = why;
-            if (PlayerOpNote(p, why)) { return; }
-            Log.Detail(LogArea.Medical, $"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
-        }
-
         /// <summary>The test harness: forget refusals now.</summary>
         internal static void OperateNow()
         {
@@ -262,6 +252,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(op.Objective);
             opStarted++;
             opNotes.Remove(p);
+            playerNotes.Remove(p);
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);

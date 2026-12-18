@@ -40,6 +40,24 @@ namespace CrewWorkPriorities
                 if (Surgery.PassGateProbe(p) is string why) { failures.Add($"{p.Name}：{why}"); }
             }
             if (count > 0) { Sweep("手術（玩家）：要開刀的玩家能進到開刀關卡", failures, count, "個玩家"); }
+            PlayerNoteSmoke();
+        }
+
+        /// <summary>
+        /// H1 review: a player's latest "not operated on" reason reaches the console once the minute is up (on 12-18 terms: the
+        /// real blocker after 「還沒有 safesurgery」 was held by the minute and then never written, being the same reason).
+        /// </summary>
+        private static void PlayerNoteSmoke()
+        {
+            double now = Timing.TotalTime;
+            var failures = new List<string>();
+            int count = 0;
+            foreach (var p in Character.CharacterList.Where(Patients.IsPlayerPatient).ToList())
+            {
+                count++;
+                if (Surgery.PlayerNoteStale(p, now) is string why) { failures.Add(why); }
+            }
+            if (failures.Count > 0) { Sweep("手術（玩家）：不開刀的原因有上主控台", failures, count, "個玩家"); }
         }
 
         /// <summary>
