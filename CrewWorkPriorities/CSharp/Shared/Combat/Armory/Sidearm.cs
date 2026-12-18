@@ -82,6 +82,38 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Character> short_ = new HashSet<Character>();
         private static double nextReport;
 
+        /// <summary>
+        /// 2.22.8 K5 (ROADMAP W5, &lt;BoardFixes jobswave2&gt;): the weapon this bot failed to fetch is passed over for a while.
+        /// On the board it is the failure memory's (Refused, the same 300 s; key: the job kind, the weapon, the sidearm
+        /// source), off it the old mark.
+        /// </summary>
+        private static bool Failed(Character bot, Item gun, double now) =>
+            ChoreBoard.On ? FailMemory.IsHeld(bot, GunKey(gun), now) : failed.TryGetValue((bot, gun), out double until) && now < until;
+
+        /// <summary>W5: remembers a failed fetch of <paramref name="gun"/> by <paramref name="bot"/> (see <see cref="Failed"/>).</summary>
+        private static void MarkFailed(Character bot, Item gun, double now)
+        {
+            if (ChoreBoard.On) { FailMemory.Note(bot, GunKey(gun), EndCause.Refused, now, "沒拿到常備武器"); }
+            else { failed[(bot, gun)] = now + RetryDelay; }
+        }
+
+        /// <summary>W5: an ammo trip that brought nothing waits (RetryAmmo, the same 120 s; key: the bot's own trip).</summary>
+        private static bool AmmoResting(Character bot, double now) =>
+            ChoreBoard.On ? FailMemory.IsHeld(bot, OwnKey(bot), now) : ammoRetry.TryGetValue(bot, out double until) && now < until;
+
+        /// <summary>W5: remembers an ammo trip that brought nothing (see <see cref="AmmoResting"/>).</summary>
+        private static void MarkAmmoRetry(Character bot, double now)
+        {
+            if (ChoreBoard.On) { FailMemory.Note(bot, OwnKey(bot), EndCause.RetryAmmo, now, "常備武器沒補到彈藥"); }
+            else { ammoRetry[bot] = now + AmmoRetry; }
+        }
+
+        /// <summary>W5: the failure memory's key for a weapon (the hand-over job's key).</summary>
+        private static WorkKey GunKey(Item gun) => new WorkKey(WorkKind.Job, gun?.ID ?? 0, (int)ErrandSource.Sidearm);
+
+        /// <summary>W5: the failure memory's key for the bot's own trip (the own trip job's key).</summary>
+        private static WorkKey OwnKey(Character bot) => new WorkKey(WorkKind.Job, bot?.ID ?? 0, (int)ErrandSource.Sidearm);
+
         public static void Reset()
         {
             jobs.Clear();

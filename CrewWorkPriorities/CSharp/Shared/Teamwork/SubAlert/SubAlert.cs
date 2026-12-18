@@ -45,6 +45,7 @@ namespace CrewWorkPriorities
         {
             said.Clear();
             nextUpdate = 0.0;
+            StableHeld = 0;
             ResetTold();
             ResetAir();
         }
@@ -91,7 +92,18 @@ namespace CrewWorkPriorities
                     if (last == null) { continue; }
                     if (double.IsNaN(last.QuietSince)) { last.QuietSince = now; }
                     if (now - last.QuietSince < QuietFor) { continue; }
-                    if (last.Level >= 1)
+                    if (last.Level >= 1 && Fixes.CombatStableLine.On && Hurt(player))
+                    {
+                        // 2.22.8 K5 (FIXPLAN-1218 8C-11, <CombatFixes stableline>): 「穩定下來了」 to a player at 0 % life (12-18).
+                        // Someone is on the way to them: say so; nobody yet: no "stable" line until they are up or someone goes.
+                        if (Helper(player) is not Character helper) { continue; }
+                        StableHeld++;
+                        SpeakTo(player, Talk.Report, Lines.Get("combat.alert.holding", "[player]，[where]穩住了，你撐著，[name]過去了。",
+                            ("player", player.DisplayName), ("where", aboutSub ? Lines.Get("combat.alert.where.sub", "船上") : Lines.Get("combat.alert.where.station", "哨站")),
+                            ("name", helper.DisplayName)), "cwpawayok", 30f);
+                        Log.Key(LogArea.Combat, $"[CWP 船況] → {player.Name}：{where}穩住了，他倒下或命危 → 不說「穩定下來」，說 {helper.Name} 過去了（stableline）", Color.LightGreen);
+                    }
+                    else if (last.Level >= 1)
                     {
                         SpeakTo(player, Talk.Report, $"{player.DisplayName}，{where}的狀況穩定下來了。", "cwpawayok", 30f);
                         Log.Line($"[CWP 船況] → {player.Name}：{where}的狀況穩定下來了", Color.LightGreen);
@@ -103,6 +115,28 @@ namespace CrewWorkPriorities
                 Report(player, last, heard, news, facts, aboutSub, watch, now);
             }
             foreach (var gone in said.Keys.Where(c => c.Removed || c.IsDead).ToList()) { said.Remove(gone); }
+        }
+
+        /// <summary>8C-11: "calm again" lines turned into "someone is coming" for a downed player this round (the round line reads it).</summary>
+        internal static int StableHeld { get; private set; }
+
+        /// <summary>8C-11: the player is down or in critical state (vanilla incapacitated, or CWP triage's critical).</summary>
+        private static bool Hurt(Character player) => player.IsIncapacitated || Triage.Critical(player);
+
+        /// <summary>
+        /// 8C-11: the bot on its way to the player: a live first-aid, carry, extraction or boarding-cover lease on them (the
+        /// board's own record of who goes). Null: nobody yet.
+        /// </summary>
+        private static Character Helper(Character player)
+        {
+            var table = Leases.Table;
+            for (int i = 0; i < table.Count; i++)
+            {
+                var lease = table[i];
+                if (!lease.Live || lease.Key.Target != player.ID || lease.Bot == null || lease.Bot.IsIncapacitated) { continue; }
+                if (lease.Key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Extract or WorkKind.Boarding) { return lease.Bot; }
+            }
+            return null;
         }
 
         /// <summary>

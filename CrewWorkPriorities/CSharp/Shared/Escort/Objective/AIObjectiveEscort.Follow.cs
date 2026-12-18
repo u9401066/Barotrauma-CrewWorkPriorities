@@ -73,6 +73,13 @@ namespace CrewWorkPriorities
                 return;
             }
             EndExit();
+            // 2.22.8 K5 (FIXPLAN-1218 8C-6, <CombatFixes escortgap>): in the water next to a charge inside a room: in through
+            // that room's own opening to the sea (a cut or blown hole has no waypoint, and vanilla's gap seeking never takes it).
+            if (EnterByGap(charge, deltaTime))
+            {
+                RemoveSubObjective(ref follow);
+                return;
+            }
             bool outside = character.CurrentHull == null && charge.CurrentHull == null;
             // Out of sight: along the route they swam (Travel.FollowOutside).
             var goTo = EnsureFollow();
@@ -104,6 +111,127 @@ namespace CrewWorkPriorities
             PathSteering.ResetPath();
             if (Note("detour", now, 60.0)) { Escort.Log(character, $"照路點去找 {charge.Name} 要繞超過 {limit / 100f:0} 公尺（直線 {straight / 100f:0} 公尺）→ 不繞，直接游過去"); }
             return true;
+        }
+
+        /// <summary>8C-6: how near the charge (px) the escort in the water looks for the charge's room's opening (about 10 m).</summary>
+        private const float GapReach = 1000f;
+        /// <summary>8C-6: seconds the swim to one opening may take before it is given up (vanilla's follow takes over again).</summary>
+        private const double GapTry = 15.0;
+        /// <summary>8C-6: seconds after a given-up swim before the next one.</summary>
+        private const double GapRest = 30.0;
+        /// <summary>8C-6: px in front of the opening the escort lines up at before it swims through.</summary>
+        private const float GapLead = 120f;
+        /// <summary>8C-6: the opening being swum to (null: none).</summary>
+        private Gap gapIn;
+        private double gapSince = double.NaN, noGapUntil;
+        /// <summary>Swims into a charge's room by its opening this round (8C-6; the live check and the round line read it).</summary>
+        internal static int GapEntries { get; private set; }
+
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-6, &lt;CombatFixes escortgap&gt;): the escort is in the water (no room), the charge inside a
+        /// room within <see cref="GapReach"/>: it swims to that room's opening to the sea that a body passes (<see
+        /// cref="OuterGap"/>), lines up in front of it and swims through; the follow resumes once it is inside. On 12-18 a guard
+        /// 3.9 m from the player who had cut his way in floated outside: the cut hole has no waypoint, and vanilla's gap seeking
+        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85430 @ v1.15.40.0) only takes a gap with Open ≥ 1, which a breach never
+        /// reaches (Structure.SetDamage opens it to at most 0.75, ds_all.cs 56689-56699). True: it steered this frame.
+        /// </summary>
+        private bool EnterByGap(Character charge, float deltaTime)
+        {
+            double now = Timing.TotalTime;
+            var room = charge?.CurrentHull;
+            if (!Fixes.CombatEscortGap.On || room == null || character.CurrentHull != null || !character.AnimController.InWater || now < noGapUntil ||
+                Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > GapReach * GapReach)
+            {
+                gapIn = null;
+                return false;
+            }
+            if (gapIn == null || gapIn.Removed || !room.ConnectedGaps.Contains(gapIn) || !Passable(gapIn))
+            {
+                gapIn = OuterGap(room);
+                if (gapIn == null) { return false; }
+                gapSince = now;
+                GapEntries++;
+                if (Note($"gap{gapIn.ID}", now))
+                {
+                    Escort.Log(character, $"在水中，{charge.Name} 在{HullChart.RoomName(room)}裡（{Vector2.Distance(character.WorldPosition, charge.WorldPosition) / 100f:0.#} 公尺）→ " +
+                        "從那間通海的開口游進去（escortgap）");
+                }
+            }
+            if (now - gapSince > GapTry)
+            {
+                Escort.Log(character, $"游 {GapTry:0} 秒還進不了{HullChart.RoomName(room)}的開口 → 先照原版跟隨，{GapRest:0} 秒後再試", Color.Orange);
+                noGapUntil = now + GapRest;
+                gapIn = null;
+                return false;
+            }
+            var gap = gapIn;
+            var inward = Inward(gap, room);
+            var rect = gap.WorldRect;
+            var pos = character.WorldPosition;
+            // Lined up: within the opening's span (less a margin) and still on the sea side of it.
+            bool lined = gap.IsHorizontal ? pos.Y < rect.Y - 20f && pos.Y > rect.Y - rect.Height + 20f : pos.X > rect.X + 20f && pos.X < rect.Right - 20f;
+            var aim = lined ? gap.WorldPosition + inward * GapLead : gap.WorldPosition - inward * GapLead;
+            var to = aim - pos;
+            if (to.LengthSquared() < 1f) { return false; }
+            SteeringManager.Reset();
+            SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(to));
+            if (!lined) { SteeringManager.SteeringAvoid(deltaTime, 2f, 0.5f); }
+            return true;
+        }
+
+        /// <summary>
+        /// 8C-6: the room's opening to the sea a body passes, nearest the escort, one it can see first: an outer gap (not room to
+        /// room) that is a broken-through wall section (Structure.SectionBodyDisabled: damage ≥ MaxHealth, ds_all.cs 56336) or a
+        /// fully open outer door, wide enough for the bot (HumanAIController.MinGapSize, Gap.CanFitThrough). Null: none.
+        /// </summary>
+        private Gap OuterGap(Hull room)
+        {
+            float min = (character.AIController as HumanAIController)?.MinGapSize ?? 0f;
+            Gap best = null;
+            float bestScore = float.MaxValue;
+            foreach (var gap in room.ConnectedGaps)
+            {
+                if (gap == null || gap.Removed || gap.IsRoomToRoom || !gap.CanFitThrough(min) || !Passable(gap)) { continue; }
+                float score = Vector2.DistanceSquared(character.WorldPosition, gap.WorldPosition);
+                // One behind the hull from here is a last resort (the swim slides round it with the avoidance).
+                if (!InSight(gap, Inward(gap, room))) { score += 1e8f; }
+                if (score < bestScore)
+                {
+                    best = gap;
+                    bestScore = score;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>8C-6: a body passes the gap: a wall section broken through, or (a door's gap) the door fully open.</summary>
+        private static bool Passable(Gap gap)
+        {
+            if (gap.ConnectedDoor != null) { return gap.Open >= 1f; }
+            var wall = gap.ConnectedWall;
+            if (wall == null) { return gap.Open >= 1f; }
+            for (int i = 0; i < wall.Sections.Length; i++)
+            {
+                if (wall.Sections[i].gap == gap) { return wall.SectionBodyDisabled(i); }
+            }
+            return false;
+        }
+
+        /// <summary>8C-6: the unit direction through the gap into <paramref name="room"/> (a horizontal gap joins left and right).</summary>
+        private static Vector2 Inward(Gap gap, Hull room)
+        {
+            var d = room.WorldPosition - gap.WorldPosition;
+            return gap.IsHorizontal ? new Vector2(d.X < 0f ? -1f : 1f, 0f) : new Vector2(0f, d.Y < 0f ? -1f : 1f);
+        }
+
+        /// <summary>8C-6: nothing solid between the escort and the point in front of the gap (CheckVisibility in the sub's own frame, its walls block, ds_all.cs 58288).</summary>
+        private bool InSight(Gap gap, Vector2 inward)
+        {
+            var sub = gap.Submarine;
+            var front = gap.WorldPosition - inward * GapLead;
+            var offset = sub?.Position ?? Vector2.Zero;
+            return Submarine.CheckVisibility(FarseerPhysics.ConvertUnits.ToSimUnits(character.WorldPosition - offset), FarseerPhysics.ConvertUnits.ToSimUnits(front - offset),
+                ignoreLevel: true, ignoreSubs: true) == null;
         }
 
         private AIObjectiveLeaveSub leave;

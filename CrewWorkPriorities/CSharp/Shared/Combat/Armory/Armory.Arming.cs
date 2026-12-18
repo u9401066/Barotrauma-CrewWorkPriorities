@@ -13,19 +13,30 @@ namespace CrewWorkPriorities
         private static void Distribute(double now)
         {
             var bots = new List<(Character bot, ArmEntry arm, AIObjectiveManager manager)>();
+            sortieAmmo.Clear();
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || c.Inventory == null) { continue; }
                 // 2.21: the common part through the roster (orders are told apart below, with their own shortfall line).
-                if (!RosterSweep.Free(c, FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support), "Armory.Distribute",
-                    WorldState.IsAvailable(c)) || !HomeScope.IsHome(c.Submarine)) { continue; }
+                var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support);
+                // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict (it decides while the board is off or in
+                // shadow) reads the bot's state too (Down blocks; a player's order is allowed and told apart below).
+                bool legacy = WorldState.IsAvailable(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _));
+                if (!RosterSweep.Free(c, need, "Armory.Distribute", legacy) || !HomeScope.IsHome(c.Submarine)) { continue; }
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }
                 if (Escort.HasActiveOrders(manager))
                 {
                     // 2.22.6.1 H7: the crew's own sortie is named as such (12-18 S11439: 「執行玩家指令中」 with no order given).
-                    shortfalls[c] = Escort.HasPlayerOrders(manager) ? "執行玩家指令中，不自動配發" : "自行出艙陪同中（船員自己派的），由護衛自己帶裝備，不自動配發";
+                    bool own = !Escort.HasPlayerOrders(manager);
+                    // 2.22.8 K5 (FIXPLAN-1218 8C-12, <CombatFixes armoryammo>): the crew's own sortie gets at most an ammo top-up
+                    // for the gun it holds (no weapon fetch: that would race the escort's own kit run).
+                    bool topUp = own && Fixes.CombatArmoryAmmo.On;
+                    shortfalls[c] = !own ? "執行玩家指令中，不自動配發"
+                        : topUp ? "自行出艙陪同中（船員自己派的），由護衛自己帶裝備；只補手上武器的彈藥"
+                        : "自行出艙陪同中（船員自己派的），由護衛自己帶裝備，不自動配發";
+                    if (topUp) { sortieAmmo.Add((c, arm, manager)); }
                     continue;
                 }
                 bots.Add((c, arm, manager));
@@ -77,6 +88,7 @@ namespace CrewWorkPriorities
                 var held = BestHeld(bot, arm, out _);
                 if (held != null) { EnsureAmmo(bot, arm, manager, held, now); }
             }
+            SortieTopUp(now);
 
             SpareWeapons = pool.Count(i => !locked.Contains(i));
             LockedWeapons = locked.Count(pool.Contains);
@@ -85,6 +97,30 @@ namespace CrewWorkPriorities
                 if (reported.Add(pair.Key)) { Log.Line($"[CWP] {pair.Key.Name}：{pair.Value}", Color.Orange); }
             }
             AnnounceLocked(locked.Where(pool.Contains).ToList());
+        }
+
+        /// <summary>8C-12: the crew's own sortie this plan, for the ammo-only top-up (reused).</summary>
+        private static readonly List<(Character bot, ArmEntry arm, AIObjectiveManager manager)> sortieAmmo = new List<(Character, ArmEntry, AIObjectiveManager)>();
+        /// <summary>8C-12: ammo top-ups started for the crew's own sorties this round (the live check reads it).</summary>
+        internal static int SortieTopUps { get; private set; }
+
+        /// <summary>
+        /// 8C-12: the crew's own sortie, aboard: rounds for the gun it already holds, never a weapon, and only while its
+        /// escort isn't fetching kit itself (the escort's own run comes first; both at once fetched the same stack).
+        /// </summary>
+        private static void SortieTopUp(double now)
+        {
+            foreach (var (bot, arm, manager) in sortieAmmo)
+            {
+                var escort = Escort.AutoOf(bot);
+                if (pending.ContainsKey(bot) || escort == null || escort.FetchingKit) { continue; }
+                var held = BestHeld(bot, arm, out _);
+                if (held == null) { continue; }
+                bool had = ammo.TryGetValue(bot, out var before) && before.Objective != null;
+                EnsureAmmo(bot, arm, manager, held, now);
+                if (!had && ammo.TryGetValue(bot, out var after) && after.Objective != null) { SortieTopUps++; }
+            }
+            sortieAmmo.Clear();
         }
 
         private static bool lockedAnnounced;

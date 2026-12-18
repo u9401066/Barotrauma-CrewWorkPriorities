@@ -90,6 +90,10 @@ namespace CrewWorkPriorities
         public bool Returning => phase == Phase.Return;
         /// <summary>Getting out of a hazard: its go-to isn't stopped by the one it's in (or the next one).</summary>
         public bool Avoiding => job == Job.Avoid && avoid != null;
+        /// <summary>2.22.8 K5 (FIXPLAN-1218 8C-5): still getting its kit right after it was sent (a cover's holder keeps the cover meanwhile).</summary>
+        public bool Preparing => phase == Phase.Prepare;
+        /// <summary>2.22.8 K5 (8C-12): fetching a piece of its kit right now (the armory's ammo top-up stays out of its way).</summary>
+        public bool FetchingKit => job == Job.Kit && kitObjective != null;
         /// <summary>Returning but with no way to steer (follow failed, no livable room): let find safety or the come-aboard logic work.</summary>
         public bool Idle => phase == Phase.Return && job == Job.None;
 

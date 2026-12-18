@@ -238,7 +238,10 @@ namespace CrewWorkPriorities
                 double gap = old.State == LeaseState.Parked ? now - old.ParkedAt : 0.0;
                 // The reason is why the old holder left it (parked: its cause), else why the owner or the clearing chose the new one.
                 string cause = old.State == LeaseState.Parked ? $"{old.Bot?.Name} {old.ParkWhy}" : string.IsNullOrEmpty(reason) ? "重新分派" : reason;
-                Journal.Note(Journal.Handover, $"{lease.Label}：{old.Bot?.Name ?? "?"} → {bot.Name}｜原因：{cause}｜空窗 {gap:0} 秒");
+                // 2.22.8 K5 (FIXPLAN-1218 8C-5, <IncidentFixes covertenure>): a cover's hand-over (Boarding, Extract) is always
+                // written, so the holders a player had in a minute can be counted from the log.
+                bool cover = Fixes.IncidentCoverTenure.On && offer.Key.Kind is WorkKind.Boarding or WorkKind.Extract;
+                Journal.Note(Journal.Handover, $"{lease.Label}：{old.Bot?.Name ?? "?"} → {bot.Name}｜原因：{cause}｜空窗 {gap:0} 秒", always: cover);
                 End(old, LeaseEnd.Relieved, $"交給 {bot.Name}", silent: true);
             }
             epochs.TryGetValue(offer.Key, out int epoch);

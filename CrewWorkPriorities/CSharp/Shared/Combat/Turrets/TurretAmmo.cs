@@ -201,7 +201,11 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (active) { manager.Objectives.Remove(run.Objective); }
-                if (states.TryGetValue(turret, out var s)) { s.NoRunnerUntil = now + RunCooldown; }
+                // 2.22.8 K5 (ROADMAP W5, <BoardFixes jobswave2>): on the board the failed runner is kept off this turret's run
+                // by the failure memory (TurretRun, the same 20 s; Ref: Cooldowns.TurretRun) and another hand may go; off it
+                // the turret has no runner for a while, as before.
+                if (ChoreBoard.On) { FailMemory.Note(run.Bot, new WorkKey(WorkKind.Job, turret.ID, (int)ErrandSource.TurretAmmo), EndCause.TurretRun, now); }
+                else if (states.TryGetValue(turret, out var s)) { s.NoRunnerUntil = now + RunCooldown; }
                 string why = !WorldState.IsAvailable(run.Bot) ? "無法行動"
                     : Escort.HasActiveOrders(manager) ? "收到玩家指令"
                     : !combat ? "戰鬥結束"

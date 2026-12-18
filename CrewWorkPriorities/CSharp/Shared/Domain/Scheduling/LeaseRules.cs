@@ -154,6 +154,27 @@ namespace CrewWorkPriorities
             _ => 15f,
         };
 
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-5, &lt;IncidentFixes covertenure&gt;): seconds a Boarding or Extract holder keeps its cover
+        /// before another bot may be granted it. The Life class has no tenure and every cover is an emergency, so on 12-18 the
+        /// cover of one player changed hands every solve; 30 s keeps it to at most two holders a minute (APPROX).
+        /// </summary>
+        public const float CoverTenure = 30f;
+
+        /// <summary>
+        /// 2.22.8 K5 (8C-5): seconds a cover holder still fetching its kit keeps it (the escort's reinforcement preparation,
+        /// AIObjectiveEscort.RushPrepare, 40 s): a relief would start the same preparation over.
+        /// </summary>
+        public const float CoverPrepareTenure = 40f;
+
+        /// <summary>
+        /// 2.22.8 K5 (8C-5): the holder of a cover (Boarding, Extract) granted at <paramref name="grantedAt"/> keeps it at
+        /// <paramref name="now"/> against another bot: within <see cref="CoverTenure"/>, or <see cref="CoverPrepareTenure"/>
+        /// while it prepares; never once it is down (<paramref name="holderDown"/>: the cover must move on at once).
+        /// </summary>
+        public static bool KeepsCover(double grantedAt, double now, bool preparing, bool holderDown) =>
+            !holderDown && now - grantedAt < (preparing ? CoverPrepareTenure : CoverTenure);
+
         /// <summary>A class's default worth in points (Life 400 ... Chore 3).</summary>
         public static float ClassValue(WorkClass cls) => cls switch
         {

@@ -35,7 +35,8 @@ namespace CrewWorkPriorities
             FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach);
 
         /// <summary>The bot's seconds to the patient (+infinity: infeasible).</summary>
-        private static float Cost(Character bot, WorkOffer offer) => WhyNot(bot, offer, out float seconds) == null ? seconds : float.PositiveInfinity;
+        private static float Cost(Character bot, WorkOffer offer) =>
+            Boarding.TenureHold(bot, offer.Key) == null && WhyNot(bot, offer, out float seconds) == null ? seconds : float.PositiveInfinity;
 
         /// <summary>
         /// §20.2's cells: not while the vessel fires; a managed, fit bot that isn't the patient; rule 1, a caregiver only into a
@@ -85,6 +86,8 @@ namespace CrewWorkPriorities
         /// <summary>The cell's appraisal: the walk, and the rescuer's risk to the patient and through the drag (Life cap).</summary>
         private static Appraisal Appraise(Character bot, WorkOffer offer)
         {
+            // 2.22.8 K5 (FIXPLAN-1218 8C-5, covertenure): the holder keeps the extraction for its tenure.
+            if (Boarding.TenureHold(bot, offer.Key) is string kept) { return Appraisal.Blocked(kept); }
             if (WhyNot(bot, offer, out float seconds) is string why) { return Appraisal.Blocked(why); }
             return Boarding.Appraised(bot, offer, seconds, offer.Stake.WorkSeconds);
         }

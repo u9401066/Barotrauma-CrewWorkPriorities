@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
                 if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
-                if (failed.TryGetValue((bot, item), out double until) && now < until) { continue; }
+                if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 weapon = item;
                 bestScore = score;

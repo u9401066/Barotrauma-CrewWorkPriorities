@@ -105,6 +105,8 @@ namespace CrewWorkPriorities
             reported.Clear();
             SpareWeapons = 0;
             LockedWeapons = 0;
+            SortieTopUps = 0;
+            sortieAmmo.Clear();
             handovers.Clear();
             ResetBoard();
             lockedAnnounced = false;
@@ -200,7 +202,7 @@ namespace CrewWorkPriorities
             string spare = WorldState.Boarded
                 ? $"{SpareWeapons}（上鎖 {LockedWeapons}）"
                 : Item.ItemList.Count(IsLoose).ToString();
-            return $"防衛：{state}｜可用備用武器 {spare}｜配發中 {pending.Count}｜待歸還 {issued.Count}";
+            return $"防衛：{state}｜可用備用武器 {spare}｜配發中 {pending.Count}｜待歸還 {issued.Count}" + (SortieTopUps > 0 ? $"｜自行出艙只補彈藥 {SortieTopUps} 次（armoryammo）" : "");
         }
 
         public static string DescribeBot(Character bot, ArmEntry arm)

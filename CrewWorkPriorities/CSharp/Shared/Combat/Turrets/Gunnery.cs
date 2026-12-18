@@ -337,7 +337,9 @@ namespace CrewWorkPriorities
             string known = !Awareness.Enabled ? "" : seen.Count == 0 ? "｜已知敵蹤：無"
                 : $"｜已知敵蹤：{string.Join("、", seen.GroupBy(c => c.How).Select(g => $"{g.Key} {g.Count()}"))}";
             string bossNote = Boss is Character b ? $"｜BOSS 戰：{b.DisplayName}" : "";
-            return $"砲塔：值班 {duty}｜{list}{stations}{bossNote}{known}{TurretAmmo.Summary(guns)}";
+            // 2.22.8 K5 (8C-8, gunnergrace): the round's second-gunner picks and the picks the grace held back.
+            string mates = Fixes.CombatGunnerGrace.On && MatePicks + MateHeld > 0 ? $"｜第二砲手本回合換上 {MatePicks} 次（緩衝擋下 {MateHeld} 次）" : "";
+            return $"砲塔：值班 {duty}｜{list}{stations}{bossNote}{known}{mates}{TurretAmmo.Summary(guns)}";
         }
     }
 }
