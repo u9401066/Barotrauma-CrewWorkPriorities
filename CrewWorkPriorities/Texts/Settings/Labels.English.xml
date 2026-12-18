@@ -179,6 +179,16 @@
   <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
+  <cwp.setting.homefixes.cleanupcrates>No carries into cleanup crates</cwp.setting.homefixes.cleanupcrates>
+  <cwp.setting.homefixes.cleanupcrates.desc>Station carries and the last-resort crate tier skip crates the vanilla "clean up items" order empties (allowcleanup tag, such as the dock metal crates); vanilla cleanup no longer takes items whose home is such a crate. Off: earlier 2.22.7.</cwp.setting.homefixes.cleanupcrates.desc>
+  <cwp.setting.homefixes.stationcap>Cap station surplus</cwp.setting.homefixes.stationcap>
+  <cwp.setting.homefixes.stationcap.desc>Ship surplus stops going to the outpost once the outpost holds what the ship keeps plus the outpost target. Off: earlier 2.22.7.</cwp.setting.homefixes.stationcap.desc>
+  <cwp.setting.homefixes.stationspares>Keep station partial tanks</cwp.setting.homefixes.stationspares>
+  <cwp.setting.homefixes.stationspares.desc>At an outpost with no refill shelf, tanks swapped out at 40% or more stay in an outpost cabinet as spares and are used first; the departure top-up waits for the first swap after arrival. Off: earlier 2.22.7.</cwp.setting.homefixes.stationspares.desc>
+  <cwp.setting.homefixes.stationfuel>Fuel outpost machines from the ship</cwp.setting.homefixes.stationfuel>
+  <cwp.setting.homefixes.stationfuel.desc>An outpost fuel machine (alcohol generator) that is empty with no outpost spare gets fuel from what the ship holds above its keep, and that fuel then belongs to the outpost. Off: earlier 2.22.7.</cwp.setting.homefixes.stationfuel.desc>
+  <cwp.setting.homefixes.stationadvice>Outpost canister advice</cwp.setting.homefixes.stationadvice>
+  <cwp.setting.homefixes.stationadvice.desc>The docked "your call" summary names outpost refill shelves to link to an oxygen generator or intake, empty outpost tanks that stay there, used-up single-use cells and far too many refillable tanks. Off: earlier 2.22.7.</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
@@ -390,6 +400,12 @@
   <cwp.setting.stockfixes.triphours.desc>Until trips are recorded, how many hours a trip is assumed to last (how much to take before leaving). Goes with 'Stock ledger'.</cwp.setting.stockfixes.triphours.desc>
   <cwp.setting.stockfixes.keeptrips>Trips kept</cwp.setting.stockfixes.keeptrips>
   <cwp.setting.stockfixes.keeptrips.desc>How many trips the trip record keeps; past it the oldest are deleted. Goes with 'Record consumption'.</cwp.setting.stockfixes.keeptrips.desc>
+  <cwp.setting.stockfixes.emptybin>Empties bin takes tanks</cwp.setting.stockfixes.emptybin>
+  <cwp.setting.stockfixes.emptybin.desc>The empties bin must be a cabinet that can hold an empty oxygen tank (a crate shelf that only takes crates does not count). Off: any general cabinet of 4 slots or more.</cwp.setting.stockfixes.emptybin.desc>
+  <cwp.setting.stockfixes.shelfswap>Swap on a full refill shelf</cwp.setting.stockfixes.shelfswap>
+  <cwp.setting.stockfixes.shelfswap.desc>When every refill shelf is full of refilled units, a bot swaps the empty for a full one in one trip and puts the full one away; each refiller kind keeps one slot free. Off: the empty waits until a slot frees up.</cwp.setting.stockfixes.shelfswap.desc>
+  <cwp.setting.stockfixes.cellsuse>Use single-use cells to the end</cwp.setting.stockfixes.cellsuse>
+  <cwp.setting.stockfixes.cellsuse.desc>Single-use oxygen sources (no refillableoxygensource tag) are not topped up before leaving; a swapped-out partial is combined with a matching partial nearby. Off: treated like refillable tanks.</cwp.setting.stockfixes.cellsuse.desc>
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>

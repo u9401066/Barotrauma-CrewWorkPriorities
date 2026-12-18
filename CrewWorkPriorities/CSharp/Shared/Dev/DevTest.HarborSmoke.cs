@@ -29,6 +29,7 @@ namespace CrewWorkPriorities
             HarborStock();
             HarborDeparture();
             HarborHandover();
+            CanisterSmoke();
         }
 
         /// <summary>

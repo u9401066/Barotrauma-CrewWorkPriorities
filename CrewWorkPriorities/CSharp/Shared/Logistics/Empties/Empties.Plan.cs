@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         internal enum Source { Pocket, Floor, Cabinet, Away }
 
         /// <summary>The way out chosen for one empty.</summary>
-        internal enum Exit { None, Refill, Cross, Back, Recycle, Scrap, Bin, Home, Storage }
+        internal enum Exit { None, Refill, Cross, Back, Recycle, Scrap, Bin, Home, Storage, Swap }
 
         /// <summary>One empty's way out and what it needs (a container, a batch, a machine), or why it stays.</summary>
         internal sealed class Plan
@@ -33,6 +33,10 @@ namespace CrewWorkPriorities
             public bool Leaving;
             /// <summary>2.21.0 g4: a scrap verdict that found no machine to take it now, and why ("拆了也拿不到東西").</summary>
             public string NoScrap;
+            /// <summary>2.22.7 (12-18, S7-3) <see cref="Exit.Swap"/>: the topped-up one taken off the full shelf.</summary>
+            public Item Full;
+            /// <summary>2.22.7 (12-18, S7-3) <see cref="Exit.Swap"/>: the topped-up one's cabinet.</summary>
+            public ItemContainer Then;
         }
 
         private static Plan Stay(string why) => new Plan { Exit = Exit.None, Why = why };
@@ -73,6 +77,12 @@ namespace CrewWorkPriorities
                         }
                         var home = Storage.HomeFor(item, bot);
                         if (home != null && Storage.IsRefiller(home.Item, battery) && home.Item != item.Container) { return new Plan { Exit = Exit.Refill, To = home, Why = Storage.HomeReason(item) }; }
+                        // 2.22.7 (12-18, S7-3, <StockFixes shelfswap>): in hand or on the floor with every shelf full of full
+                        // ones: swapped on the nearest one in one trip, the full one to its cabinet.
+                        if (from is Source.Pocket or Source.Floor && Storage.ShelfSwapFor(item, battery, bot, place, out var shelf, out var full, out var then))
+                        {
+                            return new Plan { Exit = Exit.Swap, To = shelf.GetComponent<ItemContainer>(), Full = full, Then = then, Why = $"{HomeScope.PlaceName(place)}的架子都滿了，換一個充好的下來" };
+                        }
                         why = $"{HomeScope.PlaceName(place)}會充的架子都滿了或走不到";
                     }
                     else

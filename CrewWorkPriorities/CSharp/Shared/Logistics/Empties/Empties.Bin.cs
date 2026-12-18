@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             chosenBins.Clear();
             binCheckedAt.Clear();
             binSettingMissSaid = false;
+            smallSaid.Clear();
+            smallSample = null;
         }
 
         /// <summary>The empties bin of a home place (null: none there, or the place isn't home now).</summary>
@@ -84,6 +86,12 @@ namespace CrewWorkPriorities
                 why = "記在櫃子上";
                 return tagged;
             }
+            // 2.22.7 (12-18, S7-2, <StockFixes emptybin>): a bin marked before that takes no empty oxygen tank (12-18: the crate
+            // shelf #40 aboard, #4983 at the station) is unmarked by BinOf and chosen again; said once per cabinet.
+            foreach (var old in cabinets.Where(c => Fixes.EmptyBinSmall.On && c.HasTag(BinTag) && !TakesSmall(c) && smallSaid.Add(c)))
+            {
+                Log.Key(LogArea.Logistics, $"[CWP 回收] 空罐箱 {old.Name}#{old.ID}（{HomeScope.PlaceName(place)}）放不進氧氣瓶這類小東西（只收貨箱），改選別的櫃子", Color.Orange);
+            }
             var general = cabinets.Where(General).ToList();
             if (general.Count == 0) { return null; }
             var machines = Item.ItemList.Where(i => !i.Removed && i.CurrentHull != null && HomeScope.PlaceOf(i.Submarine) == place &&
@@ -104,12 +112,48 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>A general cabinet: storage furniture of no special kind (not for medicine, suits, tanks, weapons, ammo; no shelf or machine slot).</summary>
+        /// <summary>
+        /// A general cabinet: storage furniture of no special kind (not for medicine, suits, tanks, weapons, ammo; no shelf or
+        /// machine slot). 2.22.7 (12-18, S7-2, &lt;StockFixes emptybin&gt;): and one that takes an empty oxygen tank (<see cref="TakesSmall"/>).
+        /// </summary>
         private static bool General(Item cabinet)
         {
             if (cabinet == null || cabinet.Removed || Restricted.Any(cabinet.HasTag)) { return false; }
             var c = cabinet.GetComponent<ItemContainer>();
-            return c?.Inventory != null && c.Capacity >= 4 && !c.HideItems;
+            return c?.Inventory != null && c.Capacity >= 4 && !c.HideItems && (!Fixes.EmptyBinSmall.On || TakesSmall(cabinet));
+        }
+
+        /// <summary>The bins chosen so far, by home place (the live check reads them; null values: none there).</summary>
+        internal static IEnumerable<KeyValuePair<HomePlace, Item>> Bins => chosenBins;
+
+        /// <summary>The cabinets already said to take no small item this round (one line each).</summary>
+        private static readonly HashSet<Item> smallSaid = new HashSet<Item>();
+
+        /// <summary>
+        /// 2.22.7 (12-18, S7-2): the cabinet's slot rules take a portable oxygen tank (any loaded item with the oxygensource and
+        /// smallitem tags; vanilla's ItemContainer.CanBeContained(ItemPrefab), its slot restrictions): a crate shelf
+        /// (containable "crate") does not. True with no such item loaded (nothing to test against: as before).
+        /// </summary>
+        internal static bool TakesSmall(Item cabinet)
+        {
+            var c = cabinet?.GetComponent<ItemContainer>();
+            if (c == null) { return false; }
+            var sample = SmallSample();
+            return sample == null || c.CanBeContained(sample);
+        }
+
+        /// <summary>The prefab <see cref="TakesSmall"/> tests with (found once per round).</summary>
+        private static ItemPrefab smallSample;
+
+        /// <summary>A portable oxygen tank's prefab (oxygensource and smallitem), the refillable kind first; null: none loaded.</summary>
+        private static ItemPrefab SmallSample()
+        {
+            if (smallSample != null) { return smallSample; }
+            var small = "smallitem".ToIdentifier();
+            var refillable = "refillableoxygensource".ToIdentifier();
+            smallSample = ItemPrefab.Prefabs.Where(p => p.Tags.Contains(Tags.OxygenSource) && p.Tags.Contains(small))
+                .OrderByDescending(p => p.Tags.Contains(refillable)).ThenBy(p => p.Identifier.Value).FirstOrDefault();
+            return smallSample;
         }
 
         /// <summary>

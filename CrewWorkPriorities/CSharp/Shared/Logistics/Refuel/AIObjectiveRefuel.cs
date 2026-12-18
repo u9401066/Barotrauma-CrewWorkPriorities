@@ -45,6 +45,11 @@ namespace CrewWorkPriorities
         public bool Critical;
         /// <summary>Set by the upkeep (2.20.7): a top-up before leaving home, not a swap that was due.</summary>
         public bool Leaving;
+        /// <summary>
+        /// 2.22.7 (12-18, S7-10, &lt;HomeFixes stationfuel&gt;): set by the upkeep for a station fuel machine drawing the sub's
+        /// spare: the spare becomes this place's at the swap (HomeScope.Record). Null: its owner stays.
+        /// </summary>
+        public HomePlace? Reown;
         /// <summary>The new one is in (the old one may still be on its way to a shelf).</summary>
         public bool Swapped { get; private set; }
         public bool Done { get; private set; }
@@ -63,6 +68,9 @@ namespace CrewWorkPriorities
         private AIObjectiveGetItem getItem;
         private AIObjectiveGoTo goTo;
         private int shelfTries;
+        /// <summary>2.22.7 (12-18): where the old one is kept (KeepAside), the partly used one it is combined with, and whether that was asked.</summary>
+        private Item keep, partner;
+        private bool keepAsked;
 
         public AIObjectiveRefuel(Character character, AIObjectiveManager manager, Item machine, ItemContainer slot, Item spare, Func<Item, bool> belongs,
             float urgency, float stowPriority, Func<Item, string> notNeeded = null)
@@ -175,6 +183,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Swapped = true;
+            if (Reown is HomePlace owner) { HomeScope.Record(Spare, owner); }
             Result = $"換上 {Spare.Name}（{Spare.ConditionPercentage:0}%）" + (old != null ? $"，拿出 {old.Name}（{(before < 0f ? "不該放這裡" : $"{old.ConditionPercentage:0}%")}）" : "，原本是空的");
             Log.Line($"{Refuel.Tag(Machine.Submarine)} {character.Name}：{Machine.Name} {Result}", Color.LightGreen);
         }
@@ -189,6 +198,7 @@ namespace CrewWorkPriorities
         private void Stow()
         {
             if (old == null || old.Removed || old.GetRootInventoryOwner() != character) { Finish(); return; }
+            if (KeepAside()) { return; }
             if (!Storage.IsRefillable(old, out bool battery) || battery)
             {
                 if (!Empties.Stow(character, old) && character.AIController is HumanAIController ai) { ai.StoreItem(old); }
@@ -228,6 +238,50 @@ namespace CrewWorkPriorities
                 return;
             }
             HandOver($"放不上 {shelf.Name}");
+        }
+
+        /// <summary>
+        /// 2.22.7 (12-18; canisters-3 &lt;StockFixes cellsuse&gt;, S7-9 &lt;HomeFixes stationspares&gt;): the old one kept where
+        /// <see cref="Refuel.KeepFor"/> says (a same-kind partly used cell to combine with, or the station's storage as a spare):
+        /// walk there, combine, put it in. True while that is under way or done; false: the usual way (nothing to keep it in,
+        /// or it didn't work out).
+        /// </summary>
+        private bool KeepAside()
+        {
+            if (!keepAsked)
+            {
+                keepAsked = true;
+                keep = Refuel.KeepFor(old, Machine, character, out partner);
+            }
+            if (keep == null || keep.Removed || keep.GetComponent<ItemContainer>()?.Inventory is not ItemInventory inventory) { return false; }
+            if (!character.CanInteractWith(keep))
+            {
+                if (goTo != null && goTo.Target != keep) { RemoveSubObjective(ref goTo); }
+                TryAddSubObjective(ref goTo,
+                    () => new AIObjectiveGoTo(keep, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f) { SpeakIfFails = false },
+                    onCompleted: () => RemoveSubObjective(ref goTo),
+                    onAbandon: () =>
+                    {
+                        RemoveSubObjective(ref goTo);
+                        keep = null;
+                    });
+                return true;
+            }
+            RemoveSubObjective(ref goTo);
+            var into = keep;
+            keep = null;
+            float before = old.ConditionPercentage;
+            if (partner != null && !partner.Removed && partner.Container == into && ItemLedger.Combine(partner, old, character, "合併半顆一次性氧氣"))
+            {
+                Log.Key(LogArea.Logistics, $"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{before:0}%）併進 {into.Name} 裡的同一種（現在 {partner.ConditionPercentage:0}%）", Color.LightGreen);
+                if (old.Removed) { Finish(); return true; }
+            }
+            if (old.Removed || old.GetRootInventoryOwner() != character) { Finish(); return true; }
+            if (!inventory.TryPutItem(old, character)) { return false; }
+            Log.Key(LogArea.Logistics, $"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放進 {into.Name}" +
+                (partner == null ? "，留在這裡當備品（這裡沒有會充的架子）" : ""), Color.LightGreen);
+            Finish();
+            return true;
         }
 
         /// <summary>No shelf of its place took the old tank: the empties take it over, else the bot keeps it for the carry-back (as before).</summary>

@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             {
                 var place = need.Key.Stock.Scope != 0 ? HomePlace.Station : HomePlace.Sub;
                 var to = SaleBoxAt(place);
-                if (to == null) { continue; }
+                if (to == null || !PileSells(to.Item)) { continue; }
                 foreach (var r in need.Remedies)
                 {
                     if (r.Kind != RemedyKind.SalePile || added >= Weights.Default.MaxLivePerSource) { continue; }
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
                     // since: the zone's next one.
                     var item = Entity.FindEntityByID((ushort)r.Target) as Item;
                     if (item == null || item.Removed || Busy(item) || InSalePile(item) || !ForSale(item, now, place)) { item = SaleCandidate(need.Key.Stock, now); }
-                    if (item == null || item.Removed || !item.Prefab.CanBeSold || Busy(item) || InSalePile(item)) { continue; }
+                    if (item == null || item.Removed || !Sellable(item) || Busy(item) || InSalePile(item)) { continue; }
                     if (item.Container is not Item holder || BoxOf(holder) is not Box from || from.Place != to.Place || !to.Container.Inventory.CanBePut(item)) { continue; }
                     Want(new Move { Item = item, From = from, To = to, Want = from.Zone, Sale = true, Toward = "待售櫃" }, now);
                     SaleWantAt = now;

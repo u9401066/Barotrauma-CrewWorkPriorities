@@ -124,7 +124,10 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool ForSale(Item item, double now, HomePlace place)
         {
-            if (item?.Prefab == null || item.Removed || item.Illegitimate || !item.Prefab.CanBeSold || Busy(item)) { return false; }
+            if (item?.Prefab == null || item.Removed || item.Illegitimate || !Sellable(item) || Busy(item)) { return false; }
+            // 2.22.7 (12-18, canisters-6): a refillable oxygen tank is kept to be refilled, never piled for sale (one far over
+            // target is only named in the docked summary, Harbor.Advice).
+            if (item.HasTag(RefillableOxygenTag)) { return false; }
             if (item.HasTag(Tags.IgnoredByAI) || item.OrderedToBeIgnored || (item.OwnInventory != null && !item.OwnInventory.IsEmpty())) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (PlayerPlaced(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || TablePrep.Staged(item)) { return false; }

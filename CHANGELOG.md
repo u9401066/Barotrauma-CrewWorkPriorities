@@ -234,6 +234,40 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - **Consumption history:** turning `<StockFixes persist>` on mid-round takes effect the next round, so the round end can no
   longer replace the campaign's history with that one round (r5b-2).
 
+### From the 12-18 rounds (canisters and harbor)
+New switches, all default true; false = 2.22.7 before these rounds; all off in `cwp_board legacy`.
+- **Empties bin takes tanks** (`<StockFixes emptybin>`): the empties bin must be able to hold an empty oxygen tank. A
+  crate shelf that only takes crates was chosen in the 12-18 rounds and every empty tank then had nowhere to go. F3:
+  `[CWP 回收] 空罐箱 … 放不進氧氣瓶這類小東西（只收貨箱），改選別的櫃子`. Self-check `空罐箱：收得下 …`.
+- **Swap on a full refill shelf** (`<StockFixes shelfswap>`): when every refill shelf is full of refilled units, a bot
+  takes the empty to the nearest shelf, swaps it for a full one and puts the full one away in one trip. Each refiller kind
+  keeps one slot free, and gathering never fills a shelf's last slot. F3: `… 換上 …，充好的 … 拿去 …（架子滿了，一趟換位）`.
+- **Single-use cells used to the end** (`<StockFixes cellsuse>`): single-use oxygen sources (no `refillableoxygensource`
+  tag) are not swapped for a top-up before leaving. A swapped-out partial is combined into a matching partial at the same
+  place (vanilla combine, recorded in `cwp_items`). F3: `換下的 … 併進 … 裡的同一種（現在 …%）`.
+- **Sale pile only takes what sells** (`<StockFixes storage>`, no new switch): only items the vanilla store buys
+  (sellable, not marked unsellable, 90% or more unless sellable when broken), and never into a container tagged
+  `dontsellitems`. Refillable oxygen tanks never go there. The docked "your call" summary gains a storage line: free
+  slots on the sub and at the outpost, the most-held item, kinds with no home, and the full areas' remedy.
+- **No carries into cleanup crates** (`<HomeFixes cleanupcrates>`): station carries and the last-resort crate tier skip
+  crates that vanilla "clean up items" empties (`allowcleanup`). Vanilla cleanup no longer takes items whose home is such
+  a crate. Self-check `哨站搬運：不搬進原版會清空的貨箱`.
+- **Station surplus cap** (`<HomeFixes stationcap>`): sub surplus stops going to the outpost once the outpost holds the
+  sub's keep plus its own target. F3: `[CWP 哨站] 多的 … 不再搬去哨站：哨站已經有 N 個（上限 M…）`.
+- **Station partial tanks kept** (`<HomeFixes stationspares>`): at an outpost with no refill shelf, tanks swapped out at
+  40% or more stay in an outpost cabinet and are used first, instead of being sent to recycling (the 12-18 rounds sent
+  57%-94% tanks to recycling). The departure top-up only has to last until the first swap after arrival. F3:
+  `換下的 …（…%）放進 …，留在這裡當備品（這裡沒有會充的架子）`.
+- **Outpost fuel machines fed from the sub** (`<HomeFixes stationfuel>`): an outpost alcohol generator that is empty with
+  no outpost spare gets fuel from what the sub holds above its keep, and that fuel then belongs to the outpost. F3:
+  `（船上多的，轉給哨站）`.
+- **Outpost canister advice** (`<HomeFixes stationadvice>`): the docked "your call" summary names outpost refill shelves to
+  link to an oxygen generator or intake, empty outpost fuel and oxygenite tanks (they stay; move them aboard to recycle),
+  used-up single-use cells (put them in the decon box) and refillable tanks far over the outpost target. Advice only:
+  outpost items are not taken for recycling.
+- Not changed: cross-shelf refills already wait for a really free slot; carrying a batch of empties is left for later
+  (a trip carries one item, and the full shelves were the real cause).
+
 ## [2.22.6.1] - 2026-12-18
 
 Hotfix from the three 12-18 games (an enemy sub, Dugong_NPC, then two stays at our Milda outpost). Player surgery never

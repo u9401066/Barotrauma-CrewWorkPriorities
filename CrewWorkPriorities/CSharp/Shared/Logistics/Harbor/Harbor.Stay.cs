@@ -62,11 +62,13 @@ namespace CrewWorkPriorities
                 stay.SwapMark[0] = Refuel.StationSwaps(false);
                 stay.SwapMark[1] = Refuel.StationSwaps(true);
                 surplusLeft.Clear();
+                cappedSaid.Clear();
             }
             else if (!joined && stay.On)
             {
                 stay = new Stay();
                 surplusLeft.Clear();
+                cappedSaid.Clear();
             }
             if (!stay.On || stay.Printed || !Fixes.DockSummary.On || HomeLoop.Mode != HomeMode.Docked) { return; }
             stay.Printed = true;
@@ -175,7 +177,9 @@ namespace CrewWorkPriorities
             string rods = StockTargets.SpentRodsWords();
             if (rods.Length > 0) { words.Add($"{rods}：cwp_storage decon"); }
             else if (Empties.SpentRodsLeft > 0) { words.Add($"用完的燃料棒 {Empties.SpentRodsLeft}（放進拆解箱就會拆：cwp_storage decon）"); }
-            if (Empties.WaitingInPlace > 0) { words.Add($"空罐 {Empties.WaitingInPlace} 個在等充氣/充電架（哨站沒有會充的架子）"); }
+            if (Empties.WaitingInPlace > 0) { words.Add($"空罐 {Empties.WaitingInPlace} 個在等充氣/充電架（哨站沒有會充的架子{LinkAdvice()}）"); }
+            // 2.22.7 (12-18): the station's canisters (<HomeFixes stationadvice>) and the storage line (<StockFixes storage>), Harbor.Advice.cs.
+            Advice(words);
             return string.Join("、", words);
         }
 

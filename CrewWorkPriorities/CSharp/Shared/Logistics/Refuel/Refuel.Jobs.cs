@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
             // Right before the swap the machine is asked again (2.20.7): a tank a player put in meanwhile isn't swapped out.
             var objective = new AIObjectiveRefuel(bot, manager, machine.Item, machine.Container, spare, i => Fits(machine, i.Prefab),
                 critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority, Settings.Priority, s => NotNeeded(machine, s, topUp))
-            { Critical = critical, Leaving = topUp };
+            { Critical = critical, Leaving = topUp, Reown = FuelDrawn(machine, spare) ? machine.Place : null };
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }

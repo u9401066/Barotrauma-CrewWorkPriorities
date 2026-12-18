@@ -167,6 +167,8 @@ namespace CrewWorkPriorities
                 int label = box.Mobile ? -1 : LabelClass(box, item, bot, zone, inside);
                 // A crate takes only what it already holds, as the last overflow.
                 bool crate = box.Mobile && same > 0 && (inside || box.Container.Inventory.CanBePut(item)) && box.Container.ShouldBeContained(item, out _);
+                // 2.22.7 (12-18, S7-7, <HomeFixes cleanupcrates>): never a crate vanilla's cleanup empties (allowcleanup).
+                if (crate && !inside && Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { crate = false; }
                 if (label < 0 && !crate) { continue; }
                 if (!Searchable(box.Item, bot, item, ignored, origin, place) || Unreachable(bot, box.Item)) { continue; }
                 if (crate)

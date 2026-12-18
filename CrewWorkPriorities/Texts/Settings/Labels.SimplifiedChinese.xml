@@ -179,6 +179,16 @@
   <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；留船值班、看守和召回照旧。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>哨站搬运换手不砍新的人</cwp.setting.homefixes.handover>
   <cwp.setting.homefixes.handover.desc>哨站搬运换手给别人时，旧的人只收好自己身上的，不再把新的人刚接的工作砍掉；换手不搁置 5 分钟，玩家刚放的东西不派，留船值班的人不接。关：照 2.22.6。</cwp.setting.homefixes.handover.desc>
+  <cwp.setting.homefixes.cleanupcrates>不往原版会清空的货箱搬</cwp.setting.homefixes.cleanupcrates>
+  <cwp.setting.homefixes.cleanupcrates.desc>哨站搬运和收纳最后的货箱，不选原版“收拾东西”会清空的货箱（allowcleanup 标签，例如对接舱的金属箱）；归处就是这种货箱的东西，原版收拾不拿。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.cleanupcrates.desc>
+  <cwp.setting.homefixes.stationcap>哨站多的有上限</cwp.setting.homefixes.stationcap>
+  <cwp.setting.homefixes.stationcap.desc>哨站已经有“船上要留的量＋哨站自己的目标”以上时，船上多的就不再搬去。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationcap.desc>
+  <cwp.setting.homefixes.stationspares>哨站换下的半罐留着用</cwp.setting.homefixes.stationspares>
+  <cwp.setting.homefixes.stationspares.desc>哨站没有会充的架子时，换下 40% 以上的氧气瓶收进哨站的柜子当备品，之后先用；离港前补满只要撑到到港后第一次换瓶。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationspares.desc>
+  <cwp.setting.homefixes.stationfuel>哨站发电机空了从船上拿</cwp.setting.homefixes.stationfuel>
+  <cwp.setting.homefixes.stationfuel.desc>哨站的燃料机器（酒精发电机）空了、哨站没有备品时，从船上超过要留的燃料拿去换上，换上就算哨站的。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationfuel.desc>
+  <cwp.setting.homefixes.stationadvice>哨站空罐怎么办的建议</cwp.setting.homefixes.stationadvice>
+  <cwp.setting.homefixes.stationadvice.desc>停靠摘要的“要你决定”写出：哪个氧气瓶架要连制氧机或进气口、哨站的空罐留在哨站、用完的一次性氧气电池、能充的氧气瓶远超过目标。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.surplusmargin>超过目标量多留几个</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>停靠时照价值做家里的事</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>停靠在家时，闲着的 bot 照价值做家里的事，不四处乱晃。</cwp.setting.homefixes.loop.desc>
@@ -390,6 +400,12 @@
   <cwp.setting.stockfixes.triphours.desc>还没有记录时，假设一趟航程几小时（用来算出港前要带多少）。跟着“库存账”。</cwp.setting.stockfixes.triphours.desc>
   <cwp.setting.stockfixes.keeptrips>保留几趟记录</cwp.setting.stockfixes.keeptrips>
   <cwp.setting.stockfixes.keeptrips.desc>每趟账最多留几趟，超过就删最旧的。跟着“记录消耗”。</cwp.setting.stockfixes.keeptrips.desc>
+  <cwp.setting.stockfixes.emptybin>空罐箱要收得下氧气瓶</cwp.setting.stockfixes.emptybin>
+  <cwp.setting.stockfixes.emptybin.desc>空罐箱要是放得下空氧气瓶的柜子（只收货箱的箱子货架不算）。关：任何 4 格以上的一般柜子。</cwp.setting.stockfixes.emptybin.desc>
+  <cwp.setting.stockfixes.shelfswap>架子满了就换位</cwp.setting.stockfixes.shelfswap>
+  <cwp.setting.stockfixes.shelfswap.desc>会充的架子都被充好的占满时，一趟把空罐换上、充好的拿去收；每种架子留一格。关：空罐等架子腾出位子。</cwp.setting.stockfixes.shelfswap.desc>
+  <cwp.setting.stockfixes.cellsuse>一次性氧气电池用到底</cwp.setting.stockfixes.cellsuse>
+  <cwp.setting.stockfixes.cellsuse.desc>一次性的氧气来源（没有 refillableoxygensource）离港前不换下补满；换下的半颗跟附近同一种的半颗合并。关：跟可充的氧气瓶一样。</cwp.setting.stockfixes.cellsuse.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>

@@ -43,5 +43,26 @@ namespace CrewWorkPriorities
         public static readonly Number TripHours = AddNumber("StockFixes", "triphours", 1f, 0.25f, 6f);
         /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>
         public static readonly Number KeepTrips = AddNumber("StockFixes", "keeptrips", 200f, 50f, 1000f);
+
+        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: canisters). Plain Fixes switches (Restore, Advanced tab;
+        // off in a cwp_board legacy round by themselves); false is the 2.22.7 path before these rounds.
+        /// <summary>
+        /// emptybin (S7-2): the empties bin is a cabinet that takes an empty oxygen tank (a crate shelf takes only crates); a bin
+        /// marked before that can't is unmarked and chosen again, said once. Off: any general cabinet of four slots.
+        /// </summary>
+        public static readonly Switch EmptyBinSmall = Add("StockFixes", "emptybin", true, "空罐箱要收得下氧氣瓶");
+        /// <summary>
+        /// shelfswap (S7-3): a spent tank or cell in a bot's hands with every shelf of its place full of full ones is swapped on
+        /// a shelf in one trip (the full one out into the pocket, the spent one in its slot, the full one to its cabinet); a
+        /// full shelf of full ones gives one to its cabinet so a slot stays free, and gathering never fills that last slot.
+        /// Off: the spent one has nowhere to go until a shelf frees up.
+        /// </summary>
+        public static readonly Switch ShelfSwap = Add("StockFixes", "shelfswap", true, "架子滿了就換位、留一格");
+        /// <summary>
+        /// cellsuse (canisters-3): a single-use oxygen source (no refillableoxygensource tag) is never taken out for the
+        /// departure top-up, only when due; one taken out partly used is put with a same-kind partly used one and combined
+        /// (ItemLedger.Combine). Off: topped up like a tank, the partly used one stored alone.
+        /// </summary>
+        public static readonly Switch CellsUse = Add("StockFixes", "cellsuse", true, "一次性氧氣電池用到底");
     }
 }
