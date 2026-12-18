@@ -45,7 +45,6 @@ namespace CrewWorkPriorities
         {
             AIObjectiveToBed tb => tb.Patient == patient,
             AIObjectiveRescue r => r.Target == patient,
-            AIObjectiveStretcher s => s.Patient == patient,
             AIObjectiveOutsideRescue outside => outside.Patient == patient,
             AIObjectiveOperate op => op.Patient == patient,
             AIObjectiveEscort e => e.Dragging == patient || e.Treating == patient,
@@ -83,7 +82,7 @@ namespace CrewWorkPriorities
                     var top = Chain(h).FirstOrDefault();
                     why = $"被叫去{(top != null ? Managed.Describe(top) : "別的事")}，先放下 {patient.Name}";
                 }
-                else if (!carrier && (Operating(patient) || (job != null && job.Stage == Stage.Parked && Kept(patient, job.Station))) && !Chain(h).Any(o => o is AIObjectiveToBed tb && tb.Patient == patient))
+                else if (!carrier && (Operating(patient) || (job != null && job.Stage == Stage.Parked && Kept(patient, job.Station))) && !Chain(h).Any(o => o is AIObjectiveToBed { Mode: AIObjectiveToBed.Modes.Bed } tb && tb.Patient == patient))
                 {
                     // Only a patient we parked there: anyone else crossing the medbay (the stretcher to a busy medic) is no business of ours.
                     var active = (h.AIController as HumanAIController)?.ObjectiveManager?.GetActiveObjective();

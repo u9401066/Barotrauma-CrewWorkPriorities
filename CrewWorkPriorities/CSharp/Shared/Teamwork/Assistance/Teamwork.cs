@@ -90,6 +90,7 @@ namespace CrewWorkPriorities
             Array.Clear(failed, 0, failed.Length);
             clearRequests = 0;
             nextUpdate = 0;
+            ResetBoard();
         }
 
         /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
@@ -114,7 +115,8 @@ namespace CrewWorkPriorities
             if (Settings.TakeOver) { ScanTakeOver(mainSub, now); }
             if (Settings.Supply) { ScanSupply(mainSub, now); }
             if (Settings.Stretcher) { ScanStretcher(mainSub, now); }
-            if (Settings.MedicSupply) { ScanMedic(mainSub, now); }
+            // 2.22.6 (§3.5): with <CareFixes rescueboard> on and the board's jobs on, the resupply is a board job (Teamwork.Board.cs).
+            if (Settings.MedicSupply && !SupplyOnBoard) { ScanMedic(mainSub, now); }
             if (Settings.AmmoShare && (WorldState.Boarded || WorldState.InCombat)) { ScanAmmo(mainSub, now); }
         }
 
@@ -146,16 +148,23 @@ namespace CrewWorkPriorities
         private static bool Busy(string key, double now) =>
             jobs.Any(j => j.Key == key) || (cooldown.TryGetValue(key, out double until) && now < until);
 
-        private static void Start(Kind kind, string key, Character helper, Character client, Item target, AIObjective objective, string what, double hold, double now)
+        /// <summary>
+        /// Adds the helper's objective and records the job; <paramref name="board"/> (2.22.6): a board grant (the resupply job,
+        /// the plan's Carry), whose lease is the board's, so no Errand claim.
+        /// </summary>
+        private static void Start(Kind kind, string key, Character helper, Character client, Item target, AIObjective objective, string what, double hold, double now,
+            bool board = false)
         {
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
             manager.AddObjective(objective);
             if (!manager.Objectives.Contains(objective)) { return; }
             var job = new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what };
             jobs.Add(job);
-            // 2.21: an Errand lease (one job per helper: the helper's id is the key).
-            RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
-                target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true);
+            // 2.21: an Errand lease (one job per helper: the helper's id is the key). 2.22.6: not for a board grant (the medical
+            // errands' path with <CareFixes rescueboard> off; Teamwork's other errands keep it, they are not §3.5's).
+            // R23 legacy rescueboard
+            if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
+                target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;
             if (cooldown.Count > 512) { foreach (var k in cooldown.Where(p => p.Value < now).Select(p => p.Key).ToList()) { cooldown.Remove(k); } }
         }

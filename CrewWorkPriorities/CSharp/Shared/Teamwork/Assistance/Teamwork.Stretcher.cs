@@ -17,7 +17,9 @@ namespace CrewWorkPriorities
         private static void ScanStretcher(Submarine mainSub, double now)
         {
             KeepCarries();
-            if (WorldState.Boarded) { return; }
+            // 2.22.6 (§3.3): with <CareFixes rescueboard> on and Carry on the board, the plan publishes the Carry offer and the
+            // board picks the carrier; the grant runs CarryAct (Teamwork.Board.cs). No own scan, pick or Leases.Request then.
+            if (WorldState.Boarded || CarryOnBoard) { return; }
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
@@ -56,9 +58,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Starts the carry for <paramref name="helper"/> (the job, the treatment bed's, the log and the radio line); the
-        /// objective, or null when it couldn't be added.
+        /// objective, or null when it couldn't be added. <paramref name="board"/>: a board grant (CarryAct), no Errand claim.
+        /// 2.22.6 (P3): the room carry is AIObjectiveToBed's room mode (the old AIObjectiveStretcher's steps).
         /// </summary>
-        private static AIObjective StartStretcher(Character helper, Character patient, Hull destination, string why, Surgery.Plan bed, string key, double now)
+        private static AIObjective StartStretcher(Character helper, Character patient, Hull destination, string why, Surgery.Plan bed, string key, double now,
+            bool board = false)
         {
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
             string to = destination.DisplayName?.Value ?? "?";
@@ -66,14 +70,15 @@ namespace CrewWorkPriorities
             {
                 // To the bed, not just into its room (the foot of the ladder is out of its range).
                 var toBed = new AIObjectiveToBed(helper, manager, patient, bed.Station, StretcherPriority, keepHold: false);
-                Start(Kind.Stretcher, key, helper, patient, null, toBed, $"{Room(patient)} → {to} 的病床", StretcherCooldown, now);
+                Start(Kind.Stretcher, key, helper, patient, null, toBed, $"{Room(patient)} → {to} 的病床", StretcherCooldown, now, board);
                 if (!manager.Objectives.Contains(toBed)) { return null; }
                 Surgery.StartJob(patient, bed, helper, Surgery.How.Stretcher);
                 Log.Line($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to} 的病床旁", Color.LightBlue);
                 return toBed;
             }
-            var objective = new AIObjectiveStretcher(helper, manager, patient, destination, StretcherPriority);
-            Start(Kind.Stretcher, key, helper, patient, null, objective, $"{Room(patient)} → {to}", StretcherCooldown, now);
+            var objective = new AIObjectiveToBed(helper, manager, patient, destination, StretcherPriority);
+            Start(Kind.Stretcher, key, helper, patient, null, objective, $"{Room(patient)} → {to}", StretcherCooldown, now, board);
+            if (!manager.Objectives.Contains(objective)) { return null; }
             Log.Line($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to}", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{patient.DisplayName}倒下了，我把人拖去{to}。", $"cwpstretcher{patient.ID}", 60f, fresh: true);
             return objective;
@@ -168,6 +173,7 @@ namespace CrewWorkPriorities
                 var helper = PickHelper(patient.WorldPosition, StretcherPriority, c => !refused.Contains(c) && !WorldState.IsCaregiver(c) && WorldState.HasHands(c, both: true),
                     c => HelperCost(c, patient, offer), except: patient, cls: offer.Class);
                 if (helper == null) { break; }
+                // R23 legacy rescueboard
                 var verdict = Leases.Request(helper, offer, need, $"{offer.Label}（{why}）", null, () => CarryRunning(key, helper), out var lease, out string no);
                 if (verdict != AdmitVerdict.Refuse) { return CarryStarted(helper, lease, patient, destination, why, bed, key, offer, now); }
                 refused.Add(helper);

@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             AIObjectiveInvestigate => Inspect,
             AIObjectiveComeAboard or AIObjectiveGoAboard => Return,
             AIObjectiveOutsideWeld => FixLeaks,
-            AIObjectiveToBed or AIObjectiveStretcher => Carry,
+            AIObjectiveToBed => Carry,
             AIObjectiveCloseDoor or AIObjectiveOpenDoor => Door,
             AIObjectiveStandBy or AIObjectiveSeekCare or AIObjectiveRounds => Standby,
             AIObjectiveLeaveFire or AIObjectiveLeaveBlast or AIObjectiveLeaveHazard or AIObjectiveAirPocket => Retreat,

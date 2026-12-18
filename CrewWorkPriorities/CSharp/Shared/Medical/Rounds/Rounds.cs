@@ -113,6 +113,7 @@ namespace CrewWorkPriorities
             TestOff = false;
             lastClosing = null;
             rounds = visits = found = 0;
+            ResetBoard();
         }
 
         /// <summary>From the per-bot tick; steps once a second for the whole crew.</summary>
@@ -137,9 +138,17 @@ namespace CrewWorkPriorities
                 return;
             }
             WorldState.Refresh();
-            var medic = round != null && Config.IsManagedBot(round.Medic) && WorldState.IsCaregiver(round.Medic) ? round.Medic : Caregiver();
+            // 2.22.6 (rescueboard): the work board grants the round (Rounds.Board.cs); here only its own caregiver goes on with it.
+            bool board = OnBoard;
+            var medic = round != null && Config.IsManagedBot(round.Medic) && WorldState.IsCaregiver(round.Medic) ? round.Medic : board ? null : Caregiver();
             if (medic?.AIController is not HumanAIController ai)
             {
+                if (board)
+                {
+                    busy = round == null ? ShipUnrest() : "醫官不能繼續";
+                    if (round != null) { CloseForBoard(busy); }
+                    return;
+                }
                 busy = "沒有能巡房的醫官";
                 if (round != null && Overdue(now - round.LastWorked, now - round.Started)) { Close(busy); }
                 return;
@@ -152,11 +161,12 @@ namespace CrewWorkPriorities
                 Claim(round, medic);
             }
             var manager = ai.ObjectiveManager;
-            busy = Busy(WorldState.InCombat, WorldState.Boarded, DamageControl.Active, FireFighting.Active, Unfit(medic), Ordered(manager), FirstAidPatients(manager),
+            // 2.22.6 (P7): the ship's part of the test is the ship mode's calm (the old flags with shipmode off: ShipUnrest).
+            busy = ShipUnrest() ?? Busy(false, false, false, false, Unfit(medic), Ordered(manager), FirstAidPatients(manager),
                 OwnJob(medic, manager), StandbyHolds(MedBrief.StandbyFor(medic), Settings.Interval));
             if (round == null)
             {
-                TryStart(medic, manager, now);
+                if (!board) { TryStart(medic, manager, now); }
                 return;
             }
             bool working = busy == null && manager.CurrentObjective is AIObjectiveRounds;
@@ -164,7 +174,7 @@ namespace CrewWorkPriorities
             {
                 if (round.Target == null || !Counts(round.Target, medic)) { NextTarget(round, now); }
                 if (round == null) { return; }
-                if (!manager.Objectives.Any(o => o is AIObjectiveRounds)) { manager.AddObjective(new AIObjectiveRounds(medic, manager)); }
+                if (!board && !manager.Objectives.Any(o => o is AIObjectiveRounds)) { manager.AddObjective(new AIObjectiveRounds(medic, manager)); }
             }
             if (working)
             {
@@ -182,6 +192,7 @@ namespace CrewWorkPriorities
         private static void Claim(Round r, Character medic)
         {
             var m = (medic.AIController as HumanAIController)?.ObjectiveManager;
+            // R23 legacy rescueboard
             RosterSweep.Claim(medic, ErrandSource.WardRound, medic.ID, "巡房", "Rounds", WorkClass.Upkeep, null, null,
                 held: () => round == r && r.Medic == medic, lapse: () => r.Lapsed = true, working: () => m?.CurrentObjective is AIObjectiveRounds);
         }

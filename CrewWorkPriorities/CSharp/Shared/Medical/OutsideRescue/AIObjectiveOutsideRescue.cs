@@ -8,12 +8,13 @@ namespace CrewWorkPriorities
     /// Gets a diving suit, swims out to the downed crewmate, grabs them and drags them into a livable room of the main
     /// sub (the nearest one to where they were, not the airlock), then lets go.
     /// </summary>
-    internal sealed class AIObjectiveOutsideRescue : AIObjective
+    internal sealed partial class AIObjectiveOutsideRescue : AIObjective
     {
         private const double Timeout = 300.0;
         private const double EscortTimeout = 480.0;
         private const double CheckInterval = 0.5;
-        private const float AbortGap = 800f;
+        /// <summary>An enemy this close to the rescuer or the patient stops the rescue (2.22.6: the run's Threat).</summary>
+        internal const float AbortGap = 800f;
         private const float LowTank = 10f;
         private const double LowAirLimit = 4.0;
         private const double RetryDelay = 2.0;
@@ -99,31 +100,34 @@ namespace CrewWorkPriorities
         {
             if (now < nextCheck) { return; }
             nextCheck = now + CheckInterval;
-            if (Patient == null || Patient.Removed || Patient.IsDead) { Fail("傷患已死亡或消失"); return; }
+            if (Patient == null || Patient.Removed || Patient.IsDead) { Fail("傷患已死亡或消失", FailKind.Patient); return; }
             if (!Patient.IsIncapacitated) { Succeed("已經恢復行動，不用拖了"); return; }
             // An escort may start inside a wreck or ruin (not "available" to the crew there, but able).
-            if ((!ByEscort && !WorldState.IsAvailable(character)) || character.IsIncapacitated || !WorldState.HasHands(character, both: true)) { Fail("救援者無法行動"); return; }
+            if ((!ByEscort && !WorldState.IsAvailable(character)) || character.IsIncapacitated || !WorldState.HasHands(character, both: true)) { Fail("救援者無法行動", FailKind.Rescuer); return; }
             // Out of a ruin and home from there takes an escort longer than fetching someone next to the sub.
             double limit = ByEscort ? EscortTimeout : Timeout;
-            if (now - started > limit) { Fail($"超時（{limit:0} 秒）"); return; }
+            // 2.22.6 (outsideretry): a board run's times are its machine's (RescueRunMachine: Going, Bringing), not this one.
+            if (!RunMode && now - started > limit) { Fail($"超時（{limit:0} 秒）", FailKind.Lost); return; }
+            if (RunMode) { TrackWay(); }
             if (tripStarted)
             {
                 if (DivingGear.WornDivingGear(character, out float tank) == null || !HumanAIController.HasDivingSuit(character, 0f, false, false))
                 {
-                    Fail("潛水衣不在身上");
+                    Fail("潛水衣不在身上", FailKind.Lost);
                     return;
                 }
-                if (tank < LowTank) { Fail($"氧氣瓶快沒了（{tank:0}%）"); return; }
+                if (tank < LowTank) { Fail($"氧氣瓶快沒了（{tank:0}%）", FailKind.Lost); return; }
                 lowAir = character.IsLowInOxygen ? lowAir + CheckInterval : 0.0;
-                if (lowAir > LowAirLimit) { Fail("救援者缺氧"); return; }
+                if (lowAir > LowAirLimit) { Fail("救援者缺氧", FailKind.Lost); return; }
             }
-            // Boarders inside are the combat logic's business; out in the water the rescue stops.
-            if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null))
+            // Boarders inside are the combat logic's business; out in the water the rescue stops. 2.22.6 (outsideretry): a board
+            // run already holding the patient keeps bringing them in (the machine's Bringing ignores Threat, §3.6).
+            if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient))
             {
                 if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
                     OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))
                 {
-                    Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
+                    Fail($"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）", FailKind.Threat);
                 }
             }
         }
@@ -139,7 +143,7 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref goTo);
                     if (gearTries >= MaxGearTries)
                     {
-                        Fail("拿不到潛水衣");
+                        Fail("拿不到潛水衣", FailKind.Rescuer);
                         return;
                     }
                     TryAddSubObjective(ref findGear,
@@ -149,7 +153,7 @@ namespace CrewWorkPriorities
                             RemoveSubObjective(ref findGear);
                             gearTries++;
                         },
-                        onAbandon: () => Fail("拿不到潛水衣"));
+                        onAbandon: () => Fail("拿不到潛水衣", FailKind.Rescuer));
                     return;
                 }
                 RemoveSubObjective(ref findGear);
@@ -175,7 +179,7 @@ namespace CrewWorkPriorities
             // Out of a site there are more narrow spots than next to the sub (a beacon's airlock: 12 lost grips, home all the same).
             if (wasHolding && !holding && ++lostGrips > (ByEscort ? MaxLostGrips * 4 : MaxLostGrips))
             {
-                Fail("一直抓不住傷患");
+                Fail("一直抓不住傷患", FailKind.Lost);
                 return;
             }
             wasHolding = holding;
@@ -206,6 +210,8 @@ namespace CrewWorkPriorities
 
         private void Approach(double now)
         {
+            // 2.22.6 (outsideretry): after a retry, out by the run's exit first (the first leg), then the go-to below from outside.
+            if (RunMode && LeaveBy(now)) { return; }
             if (goTo != null && goTo.Target != Patient) { RemoveSubObjective(ref goTo); }
             if (now < nextGoTo) { return; }
             // Follow-style go-to: leaves through an airlock to a target in the water, steers through open gaps, and
@@ -222,7 +228,9 @@ namespace CrewWorkPriorities
                 {
                     RemoveSubObjective(ref goTo);
                     nextGoTo = Timing.TotalTime + RetryDelay;
-                    if (++goToFailures >= MaxGoToFailures) { Fail($"走不到 {Patient.Name} 身邊"); }
+                    // 2.22.6 (outsideretry): a board run takes another way at the first failure instead of the same go-to again.
+                    if (RunMode) { Reroute($"走不到 {Patient.Name} 身邊"); }
+                    else if (++goToFailures >= MaxGoToFailures) { Fail($"走不到 {Patient.Name} 身邊", FailKind.Way); }
                 });
         }
 
@@ -238,19 +246,27 @@ namespace CrewWorkPriorities
                 destination = PickDestination();
                 if (destination == null)
                 {
-                    Fail("船內沒有安全的房間可以安置");
+                    Fail("船內沒有安全的房間可以安置", FailKind.Lost);
                     return;
                 }
                 arrived = false;
                 arrivedAt = 0.0;
                 Log.Line($"[CWP 出艙救援] {character.Name} 帶 {Patient.Name} 去 {destination.DisplayName.Value}", Color.LightGreen);
             }
+            // 2.22.6 (outsideretry): after a retry, in by the run's exit first (from outside), then on to the room.
+            if (RunMode && EnterBy(now)) { return; }
             if (goTo != null && goTo.Target != destination) { RemoveSubObjective(ref goTo); }
             if (arrived)
             {
                 // At the room but the patient isn't in it (stuck in the door).
                 if (arrivedAt <= 0.0) { arrivedAt = now; }
-                if (now - arrivedAt > ArrivedLimit) { Fail("拖不進房間"); }
+                if (now - arrivedAt <= ArrivedLimit) { return; }
+                if (!RunMode) { Fail("拖不進房間", FailKind.Way); }
+                else if (Reroute("拖不進房間", wayOut: false))
+                {
+                    DropDestination();
+                    arrived = false;
+                }
                 return;
             }
             if (now < nextGoTo) { return; }
@@ -273,7 +289,8 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref goTo);
                     DropDestination();
                     nextGoTo = Timing.TotalTime + RetryDelay;
-                    if (++destinations >= MaxDestinations) { Fail("進不了船內（路線不通）"); }
+                    if (RunMode) { Reroute("進不了船內（路線不通）"); }
+                    else if (++destinations >= MaxDestinations) { Fail("進不了船內（路線不通）", FailKind.Way); }
                 });
         }
 
@@ -332,12 +349,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        private void Fail(string reason)
+        /// <summary>Gives up with <paramref name="reason"/>; <paramref name="kind"/> tells a board run what kind of failure it was.</summary>
+        private void Fail(string reason, FailKind kind)
         {
             if (Finished) { return; }
             Finished = true;
             Failed = true;
             FailReason = reason;
+            Kind = kind;
             Abandon = true;
             Release();
             Log.Line($"[CWP 出艙救援] {character.Name} 放棄救 {Patient?.Name}：{reason}", Color.Orange);
@@ -348,6 +367,7 @@ namespace CrewWorkPriorities
             base.Reset();
             findGear = null;
             goTo = null;
+            leave = null;
         }
     }
 }

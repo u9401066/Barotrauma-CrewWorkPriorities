@@ -13,8 +13,9 @@ namespace CrewWorkPriorities
     /// vanilla's rules (Surgery.Grip.cs): no grab vanilla would undo at once (a wall or floor between them, the patient hung
     /// above in a hatch), a grip lost at once is a slip, not a drop, a patient hung in the hatch is let go of and fetched from
     /// above, and on a ladder it waits for a patient trailing behind (vanilla pulls them through the hatch only while it climbs).
+    /// 2.22.6 (P3): a second mode, <see cref="Modes.Room"/> (AIObjectiveToBed.Room.cs), is the old stretcher: a room, no bed.
     /// </summary>
-    internal sealed class AIObjectiveToBed : AIObjective
+    internal sealed partial class AIObjectiveToBed : AIObjective
     {
         private const int MaxLostGrips = 4;
         /// <summary>Grabs vanilla undid at once (each about a frame): more than this, the grip can't be had from where it is.</summary>
@@ -59,15 +60,21 @@ namespace CrewWorkPriorities
         /// <summary>Only polled as a top-level objective (the stretcher); under a rescue the rescue's priority counts.</summary>
         public override float GetPriority()
         {
+            if (Mode == Modes.Room) { RoomChecks(); }
             Priority = finished ? 0f : priority;
             return Priority;
         }
 
-        public override bool CheckObjectiveState() => finished;
+        public override bool CheckObjectiveState() => Mode == Modes.Room ? finished && !Abandon : finished;
 
         public override void Act(float deltaTime)
         {
             if (finished) { return; }
+            if (Mode == Modes.Room)
+            {
+                RoomAct();
+                return;
+            }
             double now = Timing.TotalTime;
             var job = Surgery.JobOf(Patient);
             if (job == null || job.Station != bed) { Finish(false, null, false); return; }
@@ -284,7 +291,8 @@ namespace CrewWorkPriorities
 
         public override void OnDeselected()
         {
-            if (!keepHold || !success) { LetGo(); }
+            if (Mode == Modes.Room) { RoomDeselected(); }
+            else if (!keepHold || !success) { LetGo(); }
             wasHolding = false;
             gripSince = double.NaN;
             base.OnDeselected();
@@ -292,13 +300,15 @@ namespace CrewWorkPriorities
 
         public override void OnAbandon()
         {
-            LetGo();
+            if (Mode == Modes.Room) { RoomLetGo(); }
+            else { LetGo(); }
             base.OnAbandon();
         }
 
         public override void OnCompleted()
         {
-            if (!keepHold || !success) { LetGo(); }
+            if (Mode == Modes.Room) { RoomLetGo(); }
+            else if (!keepHold || !success) { LetGo(); }
             base.OnCompleted();
         }
 

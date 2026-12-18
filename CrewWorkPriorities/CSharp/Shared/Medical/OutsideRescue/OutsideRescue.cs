@@ -65,6 +65,8 @@ namespace CrewWorkPriorities
             public Character Patient;
             public AIObjectiveOutsideRescue Objective;
             public double LastCurrent;
+            /// <summary>2.22.6: granted by the work board (its lease's end forgets it; Prune leaves it alone).</summary>
+            public bool Board;
         }
 
         private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
@@ -87,6 +89,7 @@ namespace CrewWorkPriorities
             waitNoted.Clear();
             noRescuerNoted.Clear();
             nextUpdate = 0.0;
+            ResetBoard();
         }
 
         /// <summary>The bot is on an outside rescue (suiting up, going out, dragging in).</summary>
@@ -97,6 +100,7 @@ namespace CrewWorkPriorities
         public static string Status(Character patient)
         {
             if (patient == null) { return null; }
+            if (runs.TryGetValue(patient, out var run) && !run.Ended) { return RunStatus(run); }
             if (jobs.TryGetValue(patient, out var job) && !job.Objective.Abandon && !job.Objective.Finished) { return $"{job.Rescuer.Name} 出艙救援中"; }
             if (cooldowns.TryGetValue(patient, out var cooldown) && Timing.TotalTime < cooldown.Until) { return $"出艙救援失敗（{cooldown.Reason}），稍後重試"; }
             return waits.TryGetValue(patient, out var wait) ? wait.Reason : null;
@@ -125,6 +129,8 @@ namespace CrewWorkPriorities
                 return;
             }
             foreach (var stale in waits.Keys.Where(p => !IsCandidate(p, out _)).ToList()) { waits.Remove(stale); }
+            // 2.22.6 (rescueboard): the board's job source (Publish) picks the rescuer; this own pick is the 2.22.5 path.
+            if (OnBoard) { return; }
             foreach (var patient in Character.CharacterList)
             {
                 if (!IsCandidate(patient, out _) || jobs.ContainsKey(patient)) { continue; }
@@ -179,10 +185,12 @@ namespace CrewWorkPriorities
                 jobs[patient] = job;
                 rescuers[rescuer] = job;
                 // 2.21: an Errand lease, present while the rescue runs by its own test (current, or pulled away < 15 s).
+                // R23 legacy rescueboard
                 RosterSweep.Claim(rescuer, ErrandSource.OutsideRescue, patient.ID, $"出艙救援@{patient.Name}", "OutsideRescue", WorkClass.Life, null, objective,
                     held: () => jobs.TryGetValue(patient, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                     working: () => Running(job, Timing.TotalTime));
-                Speech.Say(rescuer, Talk.Report, Topic.Rescue, $"我出去把 {patient.DisplayName} 帶回來！", $"cwpoutsiderescue{patient.ID}", 60f);
+                Speech.Say(rescuer, Talk.Report, Topic.Rescue, Lines.Get("outside.go", "我出去把[patient]帶回來！", ("patient", patient.DisplayName)),
+                    $"cwpoutsiderescue{patient.ID}", 60f);
                 FiringLanes.Announce(rescuer, patient);
                 float meters = Vector2.Distance(rescuer.WorldPosition, patient.WorldPosition) / 100f;
                 Log.Line($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
@@ -336,7 +344,7 @@ namespace CrewWorkPriorities
             foreach (var pair in jobs.ToList())
             {
                 var job = pair.Value;
-                if (Running(job, now)) { continue; }
+                if (job.Board || Running(job, now)) { continue; }
                 jobs.Remove(pair.Key);
                 rescuers.Remove(job.Rescuer);
                 var objective = job.Objective;
