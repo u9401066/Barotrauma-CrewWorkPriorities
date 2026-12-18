@@ -245,6 +245,13 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Outside rescue after an order is dismissed:** a rescuer whose jobs vanilla reset is no longer kept off that patient for
   a minute as if it had failed.
 
+### Seventh recheck (same switches)
+- **Outside rescue on the way back:** when the rescuer carrying the patient is downed or lets go with a monster near, no
+  one else is sent out until the monster is 11 m from the patient and from where the rescuer was let go; before, a new
+  rescuer was sent and called back every second. A run that runs out of time this way names the monster.
+- **Ward round:** a medic knocked down during a round closes it as "called away: down", with the usual wait before the
+  next round.
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

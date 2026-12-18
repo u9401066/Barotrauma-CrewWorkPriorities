@@ -159,8 +159,9 @@ namespace CrewWorkPriorities
         /// (r5b-1): vanilla clearing the caregiver's objectives (CreateAutonomousObjectives: its retry after a failed autonomous
         /// objective, the last order dismissed; ds 85756, 87575) with no player order is not the caregiver's failure: the failure
         /// memory the actuator just wrote is forgotten and the next round may start at once (who is left is due again). A medic
-        /// knocked down is not this case (recheck 6, rounds-2): the board's sweep ends the lease as Unfit first, so that round
-        /// still closes as called away.
+        /// knocked down is not this case (recheck 6, rounds-2; recheck 7, rounds7-2): the sweep usually ends the lease as Unfit
+        /// first, but with the slicer vanilla's reset on the hit can reach the watch before the next sweep, so a medic that is
+        /// not able closes the round as called away ("倒下了") here too.
         /// </summary>
         private static void Ended(BoardLease lease, string why)
         {
@@ -168,7 +169,13 @@ namespace CrewWorkPriorities
             roundLease = null;
             if (round == null || round.Medic != lease.Bot) { return; }
             var bot = lease.Bot;
-            if (string.Equals(why, Actuator.RemovedWhy, StringComparison.Ordinal) && bot?.AIController is HumanAIController ai && !Ordered(ai.ObjectiveManager))
+            bool removed = string.Equals(why, Actuator.RemovedWhy, StringComparison.Ordinal);
+            if (removed && !WorldState.IsAble(bot))
+            {
+                Close("醫官被叫走了：倒下了");
+                return;
+            }
+            if (removed && bot?.AIController is HumanAIController ai && !Ordered(ai.ObjectiveManager))
             {
                 FailMemory.Note(bot, lease.Key, EndCause.Revoked, Timing.TotalTime, null, 0f);
                 CloseForBoard("原版重排了醫官的工作，巡房重新排");

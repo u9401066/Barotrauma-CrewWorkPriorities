@@ -138,13 +138,23 @@ namespace CrewWorkPriorities
             }
             if (state == RescueRunState.Bringing)
             {
+                // Nobody holds them and an enemy is near: no new grant until it leaves (Bringing ignores Threat). 2.22.6 recheck 7
+                // (rescue7-1): Waiting's hold, HoldFloor at the patient and at the place a Threat let the last rescuer go (the
+                // objective lets go at the abort gap of either), not while the water party's cover is out; the place is
+                // forgotten once no hostile is there. Else a grip lost or a holder downed by the monster re-granted into it
+                // every second (grant, abort at 8 m, grant) until the Bringing limit.
+                Character enemy = null;
+                float gap = 0f;
+                bool spot = false;
+                bool held = !live && Hostile(run, HoldFloor, HoldFloor, out enemy, out gap, out spot) && !CoverOut(patient, out _);
+                if (!live && run.ThreatAt != null && !SpotHostile(run)) { ClearSpot(run); }
                 if (InState(run, now) >= Hysteresis.RescueBringing)
                 {
-                    GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", SayWhy("time"), now);
+                    if (held) { GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）", SayWhy("cover", enemy.DisplayName), now); }
+                    else { GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", SayWhy("time"), now); }
                     return;
                 }
-                // Nobody holds them and an enemy is at the patient: no new grant until it leaves (Bringing ignores Threat).
-                if (!live && NearestHostile(patient.WorldPosition, AIObjectiveOutsideRescue.AbortGap, out _, out _)) { return; }
+                if (held) { return; }
             }
             PublishRun(run);
         }
