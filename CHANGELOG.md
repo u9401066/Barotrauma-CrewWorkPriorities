@@ -252,6 +252,13 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Ward round:** a medic knocked down during a round closes it as "called away: down", with the usual wait before the
   next round.
 
+### Eighth recheck (same switches)
+- **Outside rescue, rescuer downed by a monster:** when a rescuer on the way out is knocked down with a monster within
+  11 m, the run waits for cover again and holds on where the rescuer fell; before, the next crewmate was sent out the
+  same way at once. While nobody is carrying the patient back because of a monster, the status and the plan name it.
+- **Outside rescue gave up on the way back for want of cover:** the follow-up run stays quiet while the same monster is
+  there and remembers where the rescuer was let go, as after a give-up while waiting (no second wait and give-up line).
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

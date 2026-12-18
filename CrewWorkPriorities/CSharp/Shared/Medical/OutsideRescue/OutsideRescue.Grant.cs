@@ -101,6 +101,7 @@ namespace CrewWorkPriorities
             }
             if (!objective.Failed)
             {
+                if (Downed(run, rescuer, now)) { return; }
                 if (why == Actuator.RemovedWhy && lease.Bot?.AIController is HumanAIController ai && !ai.ObjectiveManager.HasOrders())
                 {
                     FailMemory.Note(lease.Bot, run.Key, EndCause.Revoked, now, null, 0f);
@@ -142,15 +143,50 @@ namespace CrewWorkPriorities
                 case AIObjectiveOutsideRescue.FailKind.Way:
                     GiveUp(run, RescueRunEvent.Lost, objective.FailReason, SayWhy(objective.FailWord ?? (objective.Kind == AIObjectiveOutsideRescue.FailKind.Way ? "noway" : null)), now, rescuer);
                     break;
+                case AIObjectiveOutsideRescue.FailKind.Rescuer:
+                    Downed(run, rescuer, now);
+                    break;
             }
+        }
+
+        /// <summary>
+        /// 2.22.6 recheck 8 (rescue8-2): the rescuer was knocked down with a hostile within <see cref="HoldFloor"/> of it (vanilla's
+        /// reset on the hit removes the objective before its own Threat check, or that check fails it as Rescuer first): its
+        /// place is kept as the let-go spot (as the objective's ThreatAt, relative to its sub, else the main sub), and a going run
+        /// goes back to Waiting (Threat), so the next rescuer is not granted along the same way while the monster stays. Bringing
+        /// keeps its state (it ignores Threat) and holds on the spot. Not while the water party's cover is out (the objective's
+        /// Covered). True: handled.
+        /// </summary>
+        private static bool Downed(Run run, Character rescuer, double now)
+        {
+            if (!run.Machine || run.Ended || rescuer == null || rescuer.Removed || WorldState.IsAble(rescuer)) { return false; }
+            var state = StateOf(run);
+            if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing) { return false; }
+            if (CoverOut(run.Patient, out _) || !NearestHostile(rescuer.WorldPosition, HoldFloor, out var enemy, out float gap)) { return false; }
+            run.SpotSub = rescuer.Submarine ?? Submarine.MainSub;
+            run.ThreatAt = rescuer.WorldPosition - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
+            Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時倒下了（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
+            if (state != RescueRunState.Bringing) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} 倒下了（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
+            return true;
         }
 
         /// <summary>The run's status for the casualty lines (Status): waiting for cover, who is out, or why nobody is.</summary>
         private static string RunStatus(Run run)
         {
-            if (run.Machine && StateOf(run) == RescueRunState.Waiting) { return run.Enemy != null ? $"等掩護：{(run.SpotOnly ? "上次放手的地方" : "附近")}還有 {run.Enemy}" : "等掩護"; }
+            if (Covering(run)) { return run.Enemy != null ? $"等掩護：{(run.SpotOnly ? "上次放手的地方" : "附近")}還有 {run.Enemy}" : "等掩護"; }
             if (run.Lease != null && run.Lease.Live && run.Objective != null) { return $"{run.Objective.Rescuer.Name} 出艙救援中"; }
             return string.IsNullOrEmpty(run.LastBlock) ? "出艙救援：等人接手" : $"出艙救援：沒有人能去（{run.LastBlock}）";
+        }
+
+        /// <summary>
+        /// The run waits for cover: Waiting, or (2.22.6 recheck 8, rescue8-3) Bringing held with nobody out because a hostile is
+        /// near the patient or the let-go spot (<see cref="Run.Enemy"/> set by that second's Step).
+        /// </summary>
+        private static bool Covering(Run run)
+        {
+            if (!run.Machine) { return false; }
+            var state = StateOf(run);
+            return state == RescueRunState.Waiting || (state == RescueRunState.Bringing && run.Enemy != null && !(run.Lease != null && run.Lease.Live));
         }
 
         /// <summary>What the outside run has to say to the patient's plan (2.22.6 review spec-6: the plan builds the words).</summary>
@@ -181,7 +217,7 @@ namespace CrewWorkPriorities
             if (patient == null) { return OutsideWhy.None; }
             if (runs.TryGetValue(patient, out var run) && !run.Ended)
             {
-                if (run.Machine && StateOf(run) == RescueRunState.Waiting)
+                if (Covering(run))
                 {
                     enemy = run.Enemy;
                     gap = run.Gap;

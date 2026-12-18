@@ -83,9 +83,10 @@ namespace CrewWorkPriorities
         /// <paramref name="rescuer"/>: the rescuer of the grant that just ended (its objective is already forgotten, rescue-5).
         /// <paramref name="why"/> is the detailed zh-TW reason for the log; <paramref name="say"/> the short cause in the
         /// speech language for the radio line (<see cref="SayWhy"/>, recheck 3 r3b-1).
-        /// A quiet run (the same wait as the last give-up) ends with a Detail line only.
+        /// A quiet run (the same wait as the last give-up) ends with a Detail line only. <paramref name="cover"/>: a give-up for
+        /// want of cover outside Waiting (Bringing held by a hostile; recheck 8, rounds8-1), remembered in <c>quiet</c> as Waiting's.
         /// </summary>
-        private static void GiveUp(Run run, RescueRunEvent ev, string why, string say, double now, Character rescuer = null)
+        private static void GiveUp(Run run, RescueRunEvent ev, string why, string say, double now, Character rescuer = null, bool cover = false)
         {
             if (run.Ended) { return; }
             var before = StateOf(run);
@@ -102,7 +103,8 @@ namespace CrewWorkPriorities
             // Recheck 5 (r5a-2): the follow-up keeps the place a Threat let go only while a hostile is still there. Recheck 6
             // (rescue-1): the same rule as Wait's, also when a hostile near the patient is nearer (else the follow-up lost the
             // place, re-said the wait or was granted into the hostile still at the exit).
-            if (before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay)
+            // Recheck 8 (rounds8-1): also Bringing's give-up held by a hostile (<paramref name="cover"/>), the same hostile episode.
+            if ((before == RescueRunState.Waiting && ev == RescueRunEvent.NoWay) || cover)
             {
                 quiet[patient] = SpotHostile(run) ? (run.Cause, run.CauseEnemy, run.ThreatAt, run.SpotSub) : (run.Cause, run.CauseEnemy, null, null);
             }

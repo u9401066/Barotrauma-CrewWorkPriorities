@@ -285,6 +285,8 @@ namespace CrewWorkPriorities
             run.Quiet = false;
             quiet.Remove(run.Patient);
             ClearSpot(run);
+            // 2.22.6 recheck 8 (rescue8-3): a refusal from before or during the wait ("等掩護") is no reason now.
+            run.LastBlock = null;
             Fire(run, RescueRunEvent.Clear, now, why);
         }
 

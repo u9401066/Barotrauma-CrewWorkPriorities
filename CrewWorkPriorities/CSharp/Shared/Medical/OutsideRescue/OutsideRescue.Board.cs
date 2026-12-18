@@ -148,9 +148,19 @@ namespace CrewWorkPriorities
                 bool spot = false;
                 bool held = !live && Hostile(run, HoldFloor, HoldFloor, out enemy, out gap, out spot) && !CoverOut(patient, out _);
                 if (!live && run.ThreatAt != null && !SpotHostile(run)) { ClearSpot(run); }
+                // Recheck 8 (rescue8-3): the hold's hostile for the status and the plan (Covering), as Waiting's.
+                run.Enemy = held ? enemy.DisplayName : null;
+                run.Gap = held ? gap : 0f;
+                run.SpotOnly = held && spot;
                 if (InState(run, now) >= Hysteresis.RescueBringing)
                 {
-                    if (held) { GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）", SayWhy("cover", enemy.DisplayName), now); }
+                    // Recheck 8 (rounds8-1): a give-up for want of cover, so the follow-up is quiet and keeps the spot (GiveUp's quiet).
+                    if (held)
+                    {
+                        run.Cause = HostileCause;
+                        run.CauseEnemy = enemy;
+                        GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）", SayWhy("cover", enemy.DisplayName), now, cover: true);
+                    }
                     else { GiveUp(run, RescueRunEvent.Lost, $"帶回 {Hysteresis.RescueBringing:0} 秒還沒進船{Nobody(run, live)}", SayWhy("time"), now); }
                     return;
                 }
