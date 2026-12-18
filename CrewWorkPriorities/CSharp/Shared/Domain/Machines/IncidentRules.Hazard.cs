@@ -1,5 +1,6 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.2). Owner after fan-out: K3 (NextHazard's rules; the struct fields are frozen,
-// append only). Pure: BCL and this mod's Domain types only, no game type, no clock (the time is a parameter).
+// append only; 2.22.4 K3: NextHazard written). Pure: BCL and this mod's Domain types only, no game type, no clock (the
+// time is a parameter).
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -48,12 +49,50 @@ namespace CrewWorkPriorities
     /// <summary>The breach and fire incidents' event from their signals (2.22.4 §3.4), pure.</summary>
     internal static partial class IncidentRules
     {
+        /// <summary>Seconds the room must stay recovered before a recovered hazard is closed (Done; §5 K3 task 2).</summary>
+        public const float RecoveredFor = 10f;
+
         /// <summary>
         /// The event of this second for a breach or fire run in <paramref name="now"/> with <paramref name="s"/> (null: none),
-        /// keeping the held conditions in <paramref name="m"/>. C0: no event (K3 writes the rules of §5 K3 task 2: Present
-        /// false → Vanished from Detected/Unstaffed or the Recover/Done chain; Assigned → Assign; OnSite → Arrive; Contained →
-        /// Contain; Recovered held 10 s → Done; Assigned lost → Drop; Present again after Contained → Relapse).
+        /// keeping the held conditions in <paramref name="m"/> (§5 K3 task 2). Only events the §3.4 table has an edge for in
+        /// that state are returned:
+        /// Detected/Unstaffed: gone (no longer known) → Vanished; a lease → Assign.
+        /// Assigned: gone → Vanished; the lease lost → Drop; the hand on site → Arrive.
+        /// Working: contained → Contain; gone otherwise (the crew lost track) → Vanished; the lease lost → Drop.
+        /// Contained: present again → Relapse; the room back → Recover.
+        /// Recovered: present again → Relapse; the room back for <see cref="RecoveredFor"/> → Done.
+        /// Closed: present again → Vanished (this run retires; the next second a new one begins).
+        /// The book chains up to three of these in one second (a fire found and put out within it).
         /// </summary>
-        public static IncidentEvent? NextHazard(in HazardSignals s, IncidentState now, ref HazardMemory m, double t) => null;
+        public static IncidentEvent? NextHazard(in HazardSignals s, IncidentState now, ref HazardMemory m, double t)
+        {
+            m.ContainedSince = s.Contained ? (double.IsNaN(m.ContainedSince) ? t : m.ContainedSince) : double.NaN;
+            m.RecoveredSince = s.Recovered && !s.Present ? (double.IsNaN(m.RecoveredSince) ? t : m.RecoveredSince) : double.NaN;
+            switch (now)
+            {
+                case IncidentState.Detected:
+                case IncidentState.Unstaffed:
+                    if (!s.Present) { return IncidentEvent.Vanished; }
+                    return s.Assigned ? IncidentEvent.Assign : null;
+                case IncidentState.Assigned:
+                    if (!s.Present) { return IncidentEvent.Vanished; }
+                    if (!s.Assigned) { return IncidentEvent.Drop; }
+                    return s.OnSite ? IncidentEvent.Arrive : null;
+                case IncidentState.Working:
+                    if (s.Contained && !s.Present) { return IncidentEvent.Contain; }
+                    if (!s.Present) { return IncidentEvent.Vanished; }
+                    return s.Assigned ? null : IncidentEvent.Drop;
+                case IncidentState.Contained:
+                    if (s.Present) { return IncidentEvent.Relapse; }
+                    return s.Recovered ? IncidentEvent.Recover : null;
+                case IncidentState.Recovered:
+                    if (s.Present) { return IncidentEvent.Relapse; }
+                    return !double.IsNaN(m.RecoveredSince) && t - m.RecoveredSince >= RecoveredFor ? IncidentEvent.Done : null;
+                case IncidentState.Closed:
+                    return s.Present ? IncidentEvent.Vanished : null;
+                default:
+                    return null;
+            }
+        }
     }
 }

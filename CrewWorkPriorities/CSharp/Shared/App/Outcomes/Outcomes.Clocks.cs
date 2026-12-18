@@ -1,4 +1,5 @@
 // 2.21.1 (Q1, 1e): the clock-without-a-holder monitor, once a second and read-only.
+// 2.22.4 K3 (SPEC-2.22.4 §3.4 use 1): the breach and fire incidents' I1 runs with it (Outcomes.Incidents.cs).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -81,6 +82,8 @@ namespace CrewWorkPriorities
             foreach (var key in unheldSince.Keys.Where(k => !seenClocks.Contains(k)).ToList()) { unheldSince.Remove(key); }
             // Its count is its own source (every live feed entry and threat, before any filter): 0 is a calm round.
             Audit.Watched(Monitor, "時鐘監看", looked);
+            // 2.22.4: the breach and fire incidents unstaffed with no reason while someone is free (I1).
+            WatchHazards(now);
         }
 
         /// <summary>Forgets the clock watch's memory.</summary>
@@ -91,6 +94,7 @@ namespace CrewWorkPriorities
             feedDuties.Clear();
             threatsSeen.Clear();
             threatRooms.Clear();
+            ResetHazardWatch();
         }
 
         /// <summary>One candidate: carried, or how long without a holder, and the alarm when (a) or (b) holds.</summary>

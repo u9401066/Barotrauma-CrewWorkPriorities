@@ -1,0 +1,190 @@
+// 2.22.4 K3 (SPEC-2.22.4 §3.4, §3.8; §5 K3 tasks 3 and 9). The book's hazard half: a breach or fire feed's signals step
+// its run (up to three chained events a second), the declared reason nobody is sent, the round's counts, the lease that
+// staffs a hazard (one rule for the feeds, the invariants and the live check) and the transition-time invariants.
+// Board layer: names no feature (a seal lease is a DamageDuty lease whose offer needs a welder).
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The incident book's breach and fire incidents (2.22.4 §3.4).</summary>
+    internal static partial class IncidentBook
+    {
+        /// <summary>Events chained in one second for one hazard run at most (§3.4: a fire found and put out within it).</summary>
+        private const int MaxChain = 3;
+        /// <summary>Runs begun this round, by kind.</summary>
+        private static readonly int[] begun = new int[3];
+        /// <summary>Runs contained this round (once per run), by kind.</summary>
+        private static readonly int[] contained = new int[3];
+        /// <summary>Runs ever unstaffed this round (once per run), by kind.</summary>
+        private static readonly int[] unstaffed = new int[3];
+
+        /// <summary>
+        /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick: a run begins when it is present and none
+        /// is live; the hazard rules give the events, up to three chained (each a key line "[CWP 事故] 破洞 機艙：察覺 → 已派
+        /// （DamageDuty Liza）" and an IncidentChanged event); a second with no event lets the state's timeout run. Ignored
+        /// for the enemy vessel (<see cref="Observe"/>) and while the kind's switch is off (&lt;IncidentFixes breach fire&gt;).
+        /// <paramref name="why"/> and <paramref name="begins"/> as in <see cref="Observe"/>.
+        /// </summary>
+        public static void ObserveHazard(IncidentKind kind, int key, string who, in HazardSignals signals, double now,
+            Func<IncidentState, string> why = null, Func<string> begins = null)
+        {
+            if (kind == IncidentKind.EnemyVessel || !Enabled(kind)) { return; }
+            var machine = MachineOf(kind);
+            if (!runs.TryGetValue((kind, key), out var run))
+            {
+                if (!signals.Present) { return; }
+                run = new Run { Kind = kind, Key = key, Who = who ?? "" };
+                runs[(kind, key)] = run;
+                machine.Begin(key, who, now, begins?.Invoke());
+                begun[(int)kind]++;
+                ShipEvents.Publish(ShipEventKind.IncidentChanged, key, key);
+            }
+            run.SeenTick = tick;
+            run.Deferred = signals.Deferred;
+            for (int i = 0; i < MaxChain; i++)
+            {
+                if (!machine.TryGet(key, out var current)) { break; }
+                var ev = IncidentRules.NextHazard(signals, current.State, ref run.Hazard, now);
+                var (to, changed, _) = machine.Step(key, ev, now, why);
+                if (!changed) { break; }
+                Counted(run, ev, to, signals.Contained);
+                ShipEvents.Publish(ShipEventKind.IncidentChanged, key, key);
+                if (to == IncidentState.Retired) { break; }
+            }
+        }
+
+        /// <summary>
+        /// The round's counts of one change: contained (it reached Contained, or it went with the hull's outer gaps closed or
+        /// its fire out by someone else's hand) and unstaffed, each once per run.
+        /// </summary>
+        private static void Counted(Run run, IncidentEvent? ev, IncidentState to, bool truthContained)
+        {
+            if (!run.Contained && (to == IncidentState.Contained || (ev == IncidentEvent.Vanished && truthContained)))
+            {
+                run.Contained = true;
+                contained[(int)run.Kind]++;
+            }
+            if (!run.Unstaffed && to == IncidentState.Unstaffed)
+            {
+                run.Unstaffed = true;
+                unstaffed[(int)run.Kind]++;
+            }
+        }
+
+        /// <summary>2.22.4: the declared reason nobody is sent to this incident as its feed last reported it (null: none, or no such incident).</summary>
+        public static string Deferred(IncidentKind kind, int key) => runs.TryGetValue((kind, key), out var run) ? run.Deferred : null;
+
+        /// <summary>2.22.4: game seconds the incident entered its state (NaN: no such incident).</summary>
+        public static double Entered(IncidentKind kind, int key) =>
+            runs.ContainsKey((kind, key)) && MachineOf(kind).TryGet(key, out var run) ? run.Since : double.NaN;
+
+        /// <summary>2.22.4: the incident's room in words as its feed named it ("": no such incident).</summary>
+        public static string Who(IncidentKind kind, int key) => runs.TryGetValue((kind, key), out var run) ? run.Who : "";
+
+        /// <summary>2.22.4: the incident's "nobody can get to it" line was said this run (true too when there is no such incident).</summary>
+        public static bool Said(IncidentKind kind, int key) => !runs.TryGetValue((kind, key), out var run) || run.Said;
+
+        /// <summary>2.22.4: the incident's line was said (once per run).</summary>
+        public static void MarkSaid(IncidentKind kind, int key)
+        {
+            if (runs.TryGetValue((kind, key), out var run)) { run.Said = true; }
+        }
+
+        /// <summary>2.22.4: how many runs of this kind are in this state now (no allocation).</summary>
+        public static int CountIn(IncidentKind kind, IncidentState state)
+        {
+            int n = 0;
+            foreach (var pair in runs)
+            {
+                if (pair.Key.Item1 == kind && MachineOf(kind).TryGet(pair.Key.Item2, out var run) && run.State == state) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>2.22.4: this round's runs of a kind: begun, contained, ever unstaffed (the round line).</summary>
+        public static (int Begun, int Contained, int Unstaffed) Counts(IncidentKind kind) =>
+            kind == IncidentKind.EnemyVessel ? (0, 0, 0) : (begun[(int)kind], contained[(int)kind], unstaffed[(int)kind]);
+
+        /// <summary>2.22.4: the hazard counts and their tracked machines' round counts start again.</summary>
+        private static void ResetHazards()
+        {
+            Array.Clear(begun, 0, begun.Length);
+            Array.Clear(contained, 0, contained.Length);
+            Array.Clear(unstaffed, 0, unstaffed.Length);
+        }
+
+        /// <summary>
+        /// 2.22.4 (§9): the incident line speaks for this offer (a seal duty or a fire team on a hull with an open breach or
+        /// fire incident), so the board's own "nobody can get away" line is not said too (one line per event).
+        /// </summary>
+        public static bool VoicesFor(in WorkOffer offer)
+        {
+            if (offer.Key.Kind == WorkKind.FireTeam) { return Enabled(IncidentKind.Fire) && IsOpen(IncidentKind.Fire, offer.Key.Target); }
+            if (offer.Key.Kind != WorkKind.DamageDuty || (offer.Needs & WorkNeeds.Welder) == 0) { return false; }
+            return Enabled(IncidentKind.Breach) && IsOpen(IncidentKind.Breach, offer.SiteHull);
+        }
+
+        /// <summary>The incident of this kind and key is open (Detected..Working).</summary>
+        private static bool IsOpen(IncidentKind kind, int key) =>
+            State(kind, key) is IncidentState s && Array.IndexOf(OpenStates, s) >= 0;
+
+        /// <summary>
+        /// 2.22.4 (§3.4 Assigned): the live, unparked lease that staffs this hull's hazard (null: none). A breach: a damage
+        /// duty that needs a welder (a seal) sited in the hull, keyed on it, or whose objective aims at an outer gap of it; a
+        /// fire: a fire team keyed on or sited in the hull. The feeds, the invariants and the live check share this rule.
+        /// </summary>
+        public static BoardLease LeaseOn(IncidentKind kind, Hull hull)
+        {
+            if (hull == null) { return null; }
+            foreach (var l in Leases.Table)
+            {
+                if (l == null || !l.Live || l.Bot == null || l.State == LeaseState.Parked) { continue; }
+                if (kind == IncidentKind.Fire)
+                {
+                    if (l.Kind == WorkKind.FireTeam && (l.Key.Target == hull.ID || l.Offer.SiteHull == hull.ID)) { return l; }
+                    continue;
+                }
+                if (l.Kind != WorkKind.DamageDuty || (l.Offer.Needs & WorkNeeds.Welder) == 0) { continue; }
+                if (l.Offer.SiteHull == hull.ID || l.Key.Target == hull.ID) { return l; }
+                if (Executor.AimOf(l.Objective) is Gap g && !g.IsRoomToRoom && g.linkedTo.Contains(hull)) { return l; }
+            }
+            return null;
+        }
+
+        /// <summary>2.22.4: the hull has an open outer gap now (the truth: a breach whether or not the crew knows of it).</summary>
+        public static bool OuterOpen(Hull hull)
+        {
+            if (hull == null) { return false; }
+            foreach (var g in Gap.GapList)
+            {
+                if (g == null || g.Removed || g.Open <= 0f || g.IsRoomToRoom || g.ConnectedDoor != null || !g.linkedTo.Contains(hull)) { continue; }
+                if (ShipFacts.IsBreach(g)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// §3.8, the breach machine's invariant at a transition: → Contained requires no open outer gap in the hull; →
+        /// Assigned requires a lease on it (<see cref="LeaseOn"/>). Null: it holds.
+        /// </summary>
+        private static string BreachCheck(int key, IncidentState from, IncidentState to)
+        {
+            if (to != IncidentState.Contained && to != IncidentState.Assigned) { return null; }
+            var hull = Leases.HullOf(key);
+            if (hull == null) { return null; }
+            if (to == IncidentState.Contained && OuterOpen(hull)) { return $"{Awareness.RoomName(hull)} → 已控制，但外破口還開著"; }
+            if (to == IncidentState.Assigned && LeaseOn(IncidentKind.Breach, hull) == null) { return $"{Awareness.RoomName(hull)} → 已派，但這個艙沒有補洞的租約"; }
+            return null;
+        }
+
+        /// <summary>§3.8, the fire machine's invariant at a transition: → Contained requires no fire source in the hull. Null: it holds.</summary>
+        private static string FireCheck(int key, IncidentState from, IncidentState to)
+        {
+            if (to != IncidentState.Contained) { return null; }
+            var hull = Leases.HullOf(key);
+            return hull?.FireSources != null && hull.FireSources.Count > 0 ? $"{Awareness.RoomName(hull)} → 已控制，但還有火源" : null;
+        }
+    }
+}

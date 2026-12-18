@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. C0: empty, K3 fills it (SPEC-2.22.4 §9). -->
+<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders (SPEC-2.22.4 §9). -->
 <infotexts language="English" nowhitespace="false">
+  <!-- The line a bot says once per incident run when it is unstaffed, no reason is declared and nobody is free (or no welding fuel). -->
+  <cwpline.incident.breach.nobody>There's a breach in [room] and nobody can get to it ([why])!</cwpline.incident.breach.nobody>
+  <cwpline.incident.fire.nobody>Fire in [room] and nobody can get to it ([why])!</cwpline.incident.fire.nobody>
+  <!-- [why]: the roster's reason nobody is free, or the blocker. -->
+  <cwpline.incident.why.saving>everyone's saving someone</cwpline.incident.why.saving>
+  <cwpline.incident.why.ordered>everyone's on orders</cwpline.incident.why.ordered>
+  <cwpline.incident.why.busy>everyone's tied up</cwpline.incident.why.busy>
+  <cwpline.incident.why.nobody>nobody can move</cwpline.incident.why.nobody>
+  <cwpline.incident.why.nofuel>no welding fuel</cwpline.incident.why.nofuel>
 </infotexts>

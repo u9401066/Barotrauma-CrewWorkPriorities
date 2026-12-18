@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. C0: empty, K3 fills it (SPEC-2.22.4 §9). -->
+<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders (SPEC-2.22.4 §9). -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- The line a bot says once per incident run when it is unstaffed, no reason is declared and nobody is free (or no welding fuel). -->
+  <cwpline.incident.breach.nobody>[room]破了洞，現在沒人能去補（[why]）！</cwpline.incident.breach.nobody>
+  <cwpline.incident.fire.nobody>[room]著火了，現在沒人能去滅（[why]）！</cwpline.incident.fire.nobody>
+  <!-- [why]: the roster's reason nobody is free, or the blocker. -->
+  <cwpline.incident.why.saving>大家都在救人</cwpline.incident.why.saving>
+  <cwpline.incident.why.ordered>大家都在照命令做事</cwpline.incident.why.ordered>
+  <cwpline.incident.why.busy>大家都走不開</cwpline.incident.why.busy>
+  <cwpline.incident.why.nobody>沒有人能動</cwpline.incident.why.nobody>
+  <cwpline.incident.why.nofuel>沒有焊槍燃料</cwpline.incident.why.nofuel>
 </infotexts>

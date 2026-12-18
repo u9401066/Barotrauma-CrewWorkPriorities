@@ -1,3 +1,6 @@
+// 2.22.4 K3 (SPEC-2.22.4 §5 K3 task 5; switch <IncidentFixes breach>, with <BoardFixes events>): the outer gaps' open and
+// close edges as GapChanged events (Ref R16: Map/Gap.cs IsRoomToRoom, Open; Structure.SetDamage creates a section's gap
+// and removes it when welded under 10 % damage).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -49,10 +52,16 @@ namespace CrewWorkPriorities
         private const double KnockMerge = 1.0;
 
         private static readonly List<Noise> noises = new List<Noise>();
+        /// <summary>2.22.4: the open outer gaps whose open edge was published, with their room's id (a gap's own id is freed by vanilla).</summary>
+        private static readonly Dictionary<Gap, int> openGaps = new Dictionary<Gap, int>();
+        /// <summary>2.22.4: scratch, the gaps closed this sweep.</summary>
+        private static readonly List<Gap> closedGaps = new List<Gap>();
 
         public static void Reset()
         {
             noises.Clear();
+            openGaps.Clear();
+            closedGaps.Clear();
             spreads.Clear();
             smoke.Clear();
             lastSmoke = 0;
@@ -111,6 +120,8 @@ namespace CrewWorkPriorities
                 if (Fixes.Events.On && Config.IsAuthority && attack != null && attack.StructureDamage > 0f && __instance.Submarine is Submarine hitSub && HomeScope.IsHome(hitSub))
                 {
                     ShipEvents.Publish(ShipEventKind.HullDamaged, __instance.ID, Hull.FindHull(worldPosition)?.ID ?? 0, attack.StructureDamage);
+                    // 2.22.4: vanilla's AddDamage has just run SetDamage on each section the attack touched, so a new outer gap is there now.
+                    if (Fixes.IncidentBreach.On) { WallGaps(__instance); }
                 }
                 if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
                 var sub = __instance.Submarine;
@@ -124,6 +135,53 @@ namespace CrewWorkPriorities
                 MakeNoise(NoiseKind.Knock, worldPosition, sub, Settings.Knock, attacker?.DisplayName ?? "撞擊");
             }
             catch (Exception e) { ModLog.Error("Senses.HullHit", e); }
+        }
+
+        /// <summary>2.22.4: each open outer gap of a hit wall's sections: its open edge, once (the hull-hit postfix).</summary>
+        private static void WallGaps(Structure wall)
+        {
+            for (int i = 0; i < wall.SectionCount; i++)
+            {
+                var gap = wall.GetSection(i)?.gap;
+                if (gap != null) { GapOpen(gap); }
+            }
+        }
+
+        /// <summary>
+        /// 2.22.4 (§5 K3 task 5): an outer gap seen open (the hull-hit postfix, and the breach incidents' feed for the rest:
+        /// explosions damage walls by section): GapChanged with its opening, once until it closes. Only while
+        /// &lt;BoardFixes events&gt; and &lt;IncidentFixes breach&gt; are on.
+        /// </summary>
+        internal static void GapOpen(Gap gap)
+        {
+            if (!Fixes.Events.On || !Fixes.IncidentBreach.On || gap == null || gap.Removed || gap.IsRoomToRoom || gap.Open <= 0f || openGaps.ContainsKey(gap)) { return; }
+            int hull = 0;
+            foreach (var e in gap.linkedTo)
+            {
+                if (e is Hull h) { hull = h.ID; break; }
+            }
+            openGaps[gap] = hull;
+            ShipEvents.Publish(ShipEventKind.GapChanged, gap.ID, hull, gap.Open);
+        }
+
+        /// <summary>
+        /// 2.22.4: once a second (the breach incidents' feed, before it reads the gaps): an outer gap seen open that is welded
+        /// shut (vanilla removes it from the list) or closed publishes its close edge (GapChanged, value 0). The board's own
+        /// scan only ever sees open gaps, so this is the one close edge.
+        /// </summary>
+        internal static void SweepGaps()
+        {
+            if (openGaps.Count == 0) { return; }
+            closedGaps.Clear();
+            foreach (var pair in openGaps)
+            {
+                if (pair.Key.Removed || pair.Key.Open <= 0f) { closedGaps.Add(pair.Key); }
+            }
+            foreach (var gap in closedGaps)
+            {
+                if (Fixes.Events.On) { ShipEvents.Publish(ShipEventKind.GapChanged, gap.ID, openGaps[gap], 0f); }
+                openGaps.Remove(gap);
+            }
         }
 
         /// <summary>The room a position is in, else the nearest room of that sub (a hit on the outer wall).</summary>
