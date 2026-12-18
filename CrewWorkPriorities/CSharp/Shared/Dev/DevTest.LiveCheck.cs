@@ -108,6 +108,7 @@ namespace CrewWorkPriorities
             Group("收尾", RecoverySmoke, none, failed); // 2.22.5 K2: recovery machines, checklists, door restore (DevTest.RecoverySmoke)
             Group("查看", ClueSmoke, none, failed); // 2.22.5 K4: clue machine, survey jobs, readiness reports (DevTest.ClueSmoke)
             Group("出艙救援", OutsideRescueSmoke, none, failed); // 2.22.6: rescue runs end with a line and a reason (DevTest.CareBoardSmoke)
+            Group("物流", LogisticsSmoke, none, failed); // 2.22.7 K1: I6 rows, gaps to work or advice, one writer, one target source (DevTest.LogisticsSmoke)
             Group("執行器", ExecutorSmoke, none, failed); // 2.22.7 K2: one trip table, no silent replacement, placing failures (DevTest.Wave2Smoke)
             Group("雜務", ChoresSmoke, none, failed); // 2.22.7 K2: no feature picks its own bot, pinned jobs (DevTest.Wave2Smoke)
         }

@@ -4,6 +4,8 @@
 // as a stock whose drain is the breach incidents being welded (the 2.22.2 review's spec-1: the Seal stake's StockUse is
 // priced by HazardMap.Stock only once the ledger counts it). Ref R42 (Content/Items/Tools/tools.xml: weldingfueltank
 // health 200 :306, tag weldingfuel; the welding tool drains its tank Condition -1 per second of use :164).
+// 2.22.7 K1 (SPEC-2.22.7 §3.1 "Writes", I7): one writer of StockKind.WeldFuel: once the stock ledger counts (<StockFixes ledger>,
+// StockLedger.WritesWeldFuel) it writes this same amount rule itself and LedgerHull stops; with the ledger off, 2.22.6.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -82,13 +84,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The buoyancy clock (0: already too heavy) and, while too heavy and sinking, the crush clock (a hard deadline); 2.22.4
-        /// (&lt;IncidentFixes breach&gt;): the welding fuel aboard as a stock (<see cref="WeldFuelLevel"/>).
+        /// (&lt;IncidentFixes breach&gt;): the welding fuel aboard as a stock (<see cref="WeldFuelLevel"/>), unless the stock ledger
+        /// writes it this second (2.22.7: one writer).
         /// </summary>
         internal static int LedgerHull(DetectContext c)
         {
             ledgerRan[(int)LedgerPart.Hull] = c.Now;
             int n = 0;
-            if (Fixes.IncidentBreach.On)
+            if (Fixes.IncidentBreach.On && !StockLedger.WritesWeldFuel(c.Now))
             {
                 c.Stock(WeldFuelLevel(c.Now));
                 n++;
@@ -111,9 +114,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.4: the welding fuel aboard (the crew sub's tanks and those our crew carries) in condition points, 100 a full
         /// tank (Weights.WeldFuelPerTank), draining at <see cref="WeldBurnPerSecond"/> for each breach incident being welded
-        /// now (Working). Estimated: the tanks are counted from the item snapshot, the drain is approximate.
+        /// now (Working). Estimated: the tanks are counted from the item snapshot, the drain is approximate. 2.22.7: internal, the
+        /// stock ledger writes the same level once it counts (StockLedger.Count).
         /// </summary>
-        private static StockLevel WeldFuelLevel(double now)
+        internal static StockLevel WeldFuelLevel(double now)
         {
             float amount = 0f;
             int tanks = 0;

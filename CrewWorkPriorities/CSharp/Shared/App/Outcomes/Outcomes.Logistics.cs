@@ -9,13 +9,19 @@ namespace CrewWorkPriorities
     internal static partial class Outcomes
     {
         /// <summary>
-        /// The ASCII fields of the [CWP RESULT] line (" chores_jobs=… chores_capped=… exec_refused=… exec_replaced=…
-        /// exec_placefail=… storage_full=… storage_lines=…").
+        /// The ASCII fields of the [CWP RESULT] line (" stock_gaps=… stock_jobs=… stock_advise=… stock_none=…
+        /// stock_rows_known=… persist_ok=… chores_jobs=… chores_capped=… exec_refused=… exec_replaced=… exec_placefail=…
+        /// storage_full=… storage_lines=…").
         /// </summary>
-        internal static string LogisticsResultFields() =>
-            string.Format(CultureInfo.InvariantCulture, " chores_jobs={0} chores_capped={1} exec_refused={2} exec_replaced={3} exec_placefail={4}"
-                + " storage_full={5} storage_lines={6}",
+        internal static string LogisticsResultFields()
+        {
+            var stock = StockLedger.Result();
+            return string.Format(CultureInfo.InvariantCulture, " stock_gaps={0} stock_jobs={1} stock_advise={2} stock_none={3} stock_rows_known={4}"
+                + " persist_ok={5} chores_jobs={6} chores_capped={7} exec_refused={8} exec_replaced={9} exec_placefail={10}"
+                + " storage_full={11} storage_lines={12}",
+                stock.Gaps, stock.Jobs, stock.Advise, stock.None, stock.RowsKnown, ConsumptionFile.Ok ? 1 : 0,
                 BoardJobs.ChoresGranted, BoardJobs.Capped, Executor.Trips.Refused, Executor.Trips.SilentReplaced, Executor.Trips.PlaceFailures,
                 Storage.FullZones, Storage.LinesPrinted);
+        }
     }
 }

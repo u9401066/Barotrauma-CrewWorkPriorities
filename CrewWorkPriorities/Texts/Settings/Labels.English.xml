@@ -345,8 +345,8 @@
   <cwp.setting.stationfixes.stowfire.desc>An extinguisher is not put away while its bot's room still burns.</cwp.setting.stationfixes.stowfire.desc>
   <cwp.setting.homefixes.stock>Restock at home</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
-  <cwp.setting.homefixes.craft>Craft at home</cwp.setting.homefixes.craft>
-  <cwp.setting.homefixes.craft.desc>A stock still short is crafted when the materials are there and nothing critical needs them.</cwp.setting.homefixes.craft.desc>
+  <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
+  <cwp.setting.homefixes.craft.desc>A stock still short is crafted when the materials are there and nothing critical needs them: docked at home, and since 2.22.7 at sea in calm for the stock ledger's gaps.</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>Stock ledger</cwp.setting.stockfixes.ledger>
   <cwp.setting.stockfixes.ledger.desc>Suits, oxygen, welding fuel, extinguishers, fuel rods, cells, turret ammo and storage room have targets at sea and in port; a shortage becomes a job (move, refill, recycle, craft, salvage) or a purchase suggestion. Off: restock only when docked at home (2.22.1).</cwp.setting.stockfixes.ledger.desc>
   <cwp.setting.stockfixes.persist>Record consumption</cwp.setting.stockfixes.persist>

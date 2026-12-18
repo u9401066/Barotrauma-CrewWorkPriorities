@@ -229,6 +229,7 @@ namespace CrewWorkPriorities
                     int n = Math.Min(trip.Batch.Spent.Count, fab.BatchesStarted);
                     recycledItems += n;
                     pass?.Count(Exit.Recycle, n);
+                    StockLedger.Restored(RemedyKind.Recycle, n); // 2.22.7 K1 merge (NOTES-K1 §5): the ledger's 補回 part and D8's used sum
                     Watch(trip.Batch.Fab, trip.Batch.Recipe, trip.Bot, fab.BatchesStarted, $"{item.Name} ×{n}", trip.Before, now);
                     Log.Line($"[CWP 回收] {trip.Bot.Name}：{trip.Batch.Fab.Item.Name} 開始回收 {item.Name}（{fab.BatchesStarted} 批，約 {trip.Batch.Fab.GetRequiredTime(trip.Batch.Recipe, trip.Bot) * fab.BatchesStarted:0} 秒）", Color.LightGreen);
                     return;
@@ -242,7 +243,7 @@ namespace CrewWorkPriorities
             {
                 switch (trip.Plan.Exit)
                 {
-                    case Exit.Refill: refilled++; break;
+                    case Exit.Refill: refilled++; StockLedger.Restored(RemedyKind.Refill, 1); break;
                     case Exit.Cross: crossed++; break;
                     case Exit.Back: broughtBack++; break;
                     case Exit.Scrap: scrapped++; break;

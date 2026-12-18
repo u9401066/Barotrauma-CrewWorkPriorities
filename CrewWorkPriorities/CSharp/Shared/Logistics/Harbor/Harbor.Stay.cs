@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
             if (!stay.On || HomeScope.Station == null) { return ""; }
             string missing = Missing();
             string decide = Decide();
+            string buy = BuyWords();
             var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0} 分" };
             if (full)
             {
@@ -105,9 +106,10 @@ namespace CrewWorkPriorities
                 string done = Done();
                 parts.Add($"做完：{(done.Length > 0 ? done : "還沒有")}");
             }
-            else if (missing.Length == 0 && decide.Length == 0) { return ""; }
+            else if (missing.Length == 0 && decide.Length == 0 && buy.Length == 0) { return ""; }
             if (missing.Length > 0 || full) { parts.Add($"還缺：{(missing.Length > 0 ? missing : "沒有")}"); }
             if (decide.Length > 0) { parts.Add($"要你決定：{decide}"); }
+            if (buy.Length > 0) { parts.Add($"建議購買：{buy}"); }
             if (full && PlayerRequests.Open > 0) { parts.Add($"玩家要求 {PlayerRequests.Open} 件處理中"); }
             if (full) { parts.Add($"待辦：{HomeBacklog.Words()}"); }
             return string.Join("｜", parts);
@@ -147,6 +149,22 @@ namespace CrewWorkPriorities
             }
             foreach (var line in spareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
             return string.Join("、", words.Distinct().Take(6));
+        }
+
+        /// <summary>Scratch: the purchase list's lines for the summary.</summary>
+        private static readonly List<string> buyLines = new List<string>();
+
+        /// <summary>
+        /// 2.22.7 K1 (SPEC-2.22.7 §3.4): the purchase list in the docked summary ("潛水衣 ×1、焊槍燃料 ×2", at most 4, no prices: our
+        /// station has no store); "" with &lt;StockFixes advisebuy&gt; off or nothing to buy.
+        /// </summary>
+        private static string BuyWords()
+        {
+            int n = PurchaseList.Lines(buyLines);
+            if (n == 0) { return ""; }
+            string words = string.Join("、", buyLines.Take(4)) + (n > 4 ? $" 等 {n} 項" : "");
+            buyLines.Clear();
+            return words;
         }
 
         /// <summary>What only a player can decide: spent rods with no recycle path, spent tanks waiting for a shelf.</summary>

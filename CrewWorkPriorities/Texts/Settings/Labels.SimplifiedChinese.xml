@@ -345,8 +345,8 @@
   <cwp.setting.stationfixes.stowfire.desc>bot 的房间还在烧时不收灭火器。</cwp.setting.stationfixes.stowfire.desc>
   <cwp.setting.homefixes.stock>在家补到目标量</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>停靠在家时，低于目标量的库存补满。</cwp.setting.homefixes.stock.desc>
-  <cwp.setting.homefixes.craft>在家自动制作</cwp.setting.homefixes.craft>
-  <cwp.setting.homefixes.craft.desc>还不够的库存，材料够而且救命的东西用不到时，就做出来。</cwp.setting.homefixes.craft.desc>
+  <cwp.setting.homefixes.craft>自动制作（在家与海上）</cwp.setting.homefixes.craft>
+  <cwp.setting.homefixes.craft.desc>还不够的库存，材料够而且救命的东西用不到时，就做出来：在家停靠时，以及 2.22.7 起在海上（平静时）补库存账的缺口。</cwp.setting.homefixes.craft.desc>
   <cwp.setting.stockfixes.ledger>库存账</cwp.setting.stockfixes.ledger>
   <cwp.setting.stockfixes.ledger.desc>潜水服、氧气瓶、焊料、灭火器、燃料棒、电池、炮弹、收纳空间在海上和港口都有目标量；少了就排成工作（搬、充、回收、做、拾回）或建议购买。关：只有停靠在家时才补（2.22.1）。</cwp.setting.stockfixes.ledger.desc>
   <cwp.setting.stockfixes.persist>记录消耗</cwp.setting.stockfixes.persist>

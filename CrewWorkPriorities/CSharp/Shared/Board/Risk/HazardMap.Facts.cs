@@ -187,16 +187,32 @@ namespace CrewWorkPriorities
             return StockOf(uses.First, uses.FirstAmount) + StockOf(uses.Second, uses.SecondAmount);
         }
 
-        /// <summary>One stock's C.</summary>
+        /// <summary>
+        /// One stock's C. 2.22.7 (K1, SPEC-2.22.7 §3.3 L5): the welding fuel's reserve is the stock ledger's reorder point
+        /// (ShipLedger.TryWant, in condition points) when it writes one, else Weights.ReserveWeldFuelTanks (the 2.22.6 constant).
+        /// </summary>
         private static float StockOf(StockId id, float amount)
         {
             if (id.Kind != StockKind.WeldFuel || amount <= 0f || !ShipLedger.TryStock(id, out var level)) { return 0f; }
             var w = Weights.Default;
             float per = Math.Max(1f, w.WeldFuelPerTank);
+            float reserve = w.ReserveWeldFuelTanks;
+            if (ShipLedger.TryWant(id, out var want) && want.ReorderPoint > 0f)
+            {
+                reserve = want.ReorderPoint / per;
+                ReserveSource = want.Source;
+            }
+            else { ReserveSource = ReserveConstant; }
             float used = amount / per, after = level.Amount / per - used;
-            if (after >= w.ReserveWeldFuelTanks) { return 0f; }
+            if (after >= reserve) { return 0f; }
             return w.ReserveLivesWeldFuel * used / (1f + Math.Max(0f, after));
         }
+
+        /// <summary>The source word of the fallback reserve (the stock ledger's self-check 物流 (d) compares it).</summary>
+        internal const string ReserveConstant = "Weights.ReserveWeldFuelTanks";
+
+        /// <summary>2.22.7 (K1): where the last welding fuel reserve came from (the want's source, or <see cref="ReserveConstant"/>; "": never read).</summary>
+        internal static string ReserveSource { get; private set; } = "";
 
         /// <summary>A room's hazards this frame.</summary>
         internal static HullFacts Facts(Hull hull)
@@ -264,6 +280,7 @@ namespace CrewWorkPriorities
             bots.Clear();
             hostiles.Clear();
             soleMedical = soleMechanical = soleElectrical = soleHelm = aboard = 0;
+            ReserveSource = "";
         }
     }
 }

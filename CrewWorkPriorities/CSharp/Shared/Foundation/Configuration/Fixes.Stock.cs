@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>stock (P3): docked at home, stocks below their target (suits, oxygen, welding fuel, extinguishers, rods, cells) are refilled.</summary>
         public static readonly Switch HomeStock = Add("HomeFixes", "stock", true, "在家補到目標量");
-        /// <summary>craft (P3, D5): a stock still short is crafted, when the materials are there and no life-critical target needs them.</summary>
-        public static readonly Switch HomeCraft = Add("HomeFixes", "craft", true, "在家自動製作");
+        /// <summary>craft (P3, D5): a stock still short is crafted, when the materials are there and no life-critical target needs them (2.22.7 D-7.4: also the stock ledger's crafts at sea, in calm).</summary>
+        public static readonly Switch HomeCraft = Add("HomeFixes", "craft", true, "自動製作（在家與海上）");
         /// <summary>deconbin (P3, D6): what players put in the designated deconstruct bin (cwp_storage decon) is taken to the deconstructor.</summary>
         public static readonly Switch DeconBin = Add("HomeFixes", "deconbin", true, "指定拆解箱");
 

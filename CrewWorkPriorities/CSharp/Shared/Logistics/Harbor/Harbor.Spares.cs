@@ -105,8 +105,9 @@ namespace CrewWorkPriorities
         private static readonly List<StockGap> spareKeepGaps = new List<StockGap>();
 
         /// <summary>
-        /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off): the sub keeps
-        /// at least that much, so a station spare carried over is never what StockTargets draws straight back.
+        /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off; 2.22.7: the
+        /// ledger's top-up, <see cref="KeepOf"/>): the sub keeps at least that much, so a station spare carried over is never
+        /// what StockTargets draws straight back.
         /// </summary>
         private static int SubStockWant(Item sample)
         {
@@ -115,7 +116,7 @@ namespace CrewWorkPriorities
             int want = 0;
             foreach (var g in spareKeepGaps)
             {
-                if (StockTargets.PrefabMay(g.Target, sample.Prefab)) { want = Math.Max(want, g.Want); }
+                if (StockTargets.PrefabMay(g.Target, sample.Prefab)) { want = Math.Max(want, KeepOf(g)); }
             }
             spareKeepGaps.Clear();
             return want;
