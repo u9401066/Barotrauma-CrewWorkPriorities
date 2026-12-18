@@ -80,7 +80,16 @@ namespace CrewWorkPriorities
         /// A donor's protection ends with any of these (Neurotrauma's ids: the heart stopping or fibrillating, bleeding
         /// inside, a cut artery) or with bleeding of vanilla's kind: then blood may well be needed again.
         /// </summary>
-        private static readonly Identifier[] LapseWith = { "fibrillation".ToIdentifier(), "cardiacarrest".ToIdentifier(), "internalbleeding".ToIdentifier(), "arterialcut".ToIdentifier() };
+        private static readonly Identifier[] LapseArrest = { "fibrillation".ToIdentifier(), "cardiacarrest".ToIdentifier() };
+        private static readonly Identifier[] LapseBleeding = { "internalbleeding".ToIdentifier(), "arterialcut".ToIdentifier() };
+        /// <summary>The respiratory arrest is no lapse (the heart still beats): kept out of the "arrest" aliases.</summary>
+        private static readonly Identifier[] LapseNotArrest = { "respiratoryarrest".ToIdentifier() };
+        /// <summary>
+        /// The lapse ids with the adapters' "arrest" and "bleeding" aliases (2.22.7, carried over from 2.22.6, through
+        /// MedicalKnowledge.ConceptSet; built once per round). Neurotrauma adds nothing beyond the literals.
+        /// </summary>
+        private static Identifier[] LapseArrestIds => MedicalKnowledge.ConceptSet("bloodbank.lapse.arrest", "arrest", LapseArrest, LapseNotArrest);
+        private static Identifier[] LapseBleedingIds => MedicalKnowledge.ConceptSet("bloodbank.lapse.bleeding", "bleeding", LapseBleeding, System.Array.Empty<Identifier>());
 
         /// <summary>A draw from a donor with up to this much blood loss is protected: more means it went wrong (a player below medical 30 draws 40).</summary>
         private const float ExemptUpTo = 35f;
@@ -124,7 +133,11 @@ namespace CrewWorkPriorities
             if (c?.CharacterHealth == null || drawn.Count == 0 || !drawn.TryGetValue(c, out var d) || c.IsDead) { return false; }
             if (Timing.TotalTime - d.At > Settings.Cooldown || Timing.TotalTime < d.At) { return false; }
             if (Level(c, BloodLossId) > ExemptUpTo || c.Bleeding > 0f) { return false; }
-            foreach (var id in LapseWith)
+            foreach (var id in LapseArrestIds)
+            {
+                if (Level(c, id) > 0f) { return false; }
+            }
+            foreach (var id in LapseBleedingIds)
             {
                 if (Level(c, id) > 0f) { return false; }
             }

@@ -1,20 +1,43 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.9 "Jobs", S2, §4.3). Owner after fan-out: K3. The signature is frozen: K3's salvage jobs
-// call it for a wet or outside route, a heavy suit or more than one big item. Until K3 fills it: null, and the caller keeps the
-// dry StockMove executor.
+// 2.22.7 (K3, SPEC-2.22.7 §3.9 "Jobs", S2, §4.3; the signature is C0's, frozen): the salvage haul. WreckSalvage's site jobs call
+// it for a wet or outside route, a heavy suit or more than one item; the dry single small item keeps AIObjectiveStockMove.
+// The haul running for a bot is also what Haul.Of answers when the bot has no haul order (Escort.KeepsOut's FindSafety
+// exemption out there, Stranded's "on a trip", Lending's "busy hauling" read it).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K3): the salvage haul, an explicit list carried across water.</summary>
+    /// <summary>2.22.7 (K3): the salvage haul, an explicit list carried across water.</summary>
     internal static partial class Haul
     {
+        /// <summary>The salvage haul each bot runs (the latest; a finished or dropped one no longer counts).</summary>
+        private static readonly Dictionary<Character, AIObjectiveHaul> salvaging = new Dictionary<Character, AIObjectiveHaul>();
+
         /// <summary>
         /// The salvage haul (§3.9 S2): an AIObjectiveHaul with exactly <paramref name="items"/> (no same-kind expansion) that suits
         /// up, carries across water and stows at <paramref name="home"/> once inside and dry; null when it can't (the caller keeps
-        /// AIObjectiveStockMove). C0: null.
+        /// AIObjectiveStockMove). The caller adds it to the bot's objectives (as a registered trip).
         /// </summary>
-        internal static AIObjective ForSalvage(Character bot, IReadOnlyList<Item> items, ItemContainer home) => null;
+        internal static AIObjective ForSalvage(Character bot, IReadOnlyList<Item> items, ItemContainer home)
+        {
+            if (bot?.AIController is not HumanAIController ai || items == null || items.Count == 0 || home == null) { return null; }
+            var haul = new AIObjectiveHaul(bot, ai.ObjectiveManager, 1f);
+            if (!haul.Salvage(items, home, WreckSalvage.TripPriority)) { return null; }
+            salvaging[bot] = haul;
+            return haul;
+        }
+
+        /// <summary>The bot's salvage haul still in its objectives and going on (null: none).</summary>
+        internal static AIObjectiveHaul SalvageOf(Character bot)
+        {
+            if (bot == null || salvaging.Count == 0 || !salvaging.TryGetValue(bot, out var haul)) { return null; }
+            if (haul.IsCompleted || haul.Abandon || (bot.AIController as HumanAIController)?.ObjectiveManager?.Objectives.Contains(haul) != true)
+            {
+                salvaging.Remove(bot);
+                return null;
+            }
+            return haul;
+        }
     }
 }

@@ -17,10 +17,15 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Surgery
     {
-        private static readonly Identifier[] Bleeds =
+        private static readonly Identifier[] BleedLiteral =
         {
             "internalbleeding".ToIdentifier(), "aorticrupture".ToIdentifier(), "carotidarterialcut".ToIdentifier(), "arterialcut".ToIdentifier(),
         };
+        /// <summary>
+        /// The bleedings only surgery stops: the literals plus what an adapter declared as "bleeding" (2.22.7, carried over from
+        /// 2.22.6 through MedicalKnowledge.ConceptSet). Neurotrauma declares only literals, so the set is the literal one today.
+        /// </summary>
+        private static Identifier[] Bleeds => MedicalKnowledge.ConceptSet("surgery.bleeds", "bleeding", BleedLiteral, Array.Empty<Identifier>());
 
         /// <summary>Patients told on the radio that their operation can't be done (once each, until it is done or they die).</summary>
         private static readonly HashSet<Character> toldNoOp = new HashSet<Character>();
@@ -76,7 +81,7 @@ namespace CrewWorkPriorities
         internal static string NoSurgeon(Character p)
         {
             if (!Settings.Operate) { return "bot 不開刀（<Surgery operate=\"false\">），要玩家來開"; }
-            if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
+            if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return "沒有 Neurotrauma（或其他手術模組）"; }
             if (NotOperable(p) is string no) { return no; }
             if (MedicalKnowledge.SurgeryRules == null) { return "medical.xml 沒有手術規則"; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);

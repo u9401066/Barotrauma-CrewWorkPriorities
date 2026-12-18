@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                 else if (Stalled(item, deltaTime)) { return; }
             }
             // Out to it: a suit first if it lies in the water or in another sub, then through a way out.
-            bool itemOut = item.CurrentHull == null || !HomeScope.IsHome(item.Submarine);
+            bool itemOut = IsSalvage || item.CurrentHull == null || !HomeScope.IsHome(item.Submarine);
             if (itemOut && SuitUp()) { return; }
             if (character.CurrentHull != null && item.Submarine != character.Submarine &&
                 !(item.Submarine != null && character.Submarine != null && character.Submarine.IsConnectedTo(item.Submarine)) &&
@@ -96,8 +96,10 @@ namespace CrewWorkPriorities
             if (fetch != null && fetchTarget != item) { RemoveSubObjective(ref fetch); }
             fetchTarget = item;
             var it = item;
+            // 2.22.7 (K3): a salvaged item in a cabinet or on a body is reached at its holder (its own position may be stale).
+            ISpatialEntity at = IsSalvage && it.GetRootInventoryOwner() is ISpatialEntity holder ? holder : it;
             TryAddSubObjective(ref fetch,
-                () => new AIObjectiveEscortReach(character, objectiveManager, it, () => character.CanInteractWith(it), () => Take(it), FetchTimeout) { PathOutside = otherSteering },
+                () => new AIObjectiveEscortReach(character, objectiveManager, at, () => character.CanInteractWith(it), () => Take(it), FetchTimeout) { PathOutside = otherSteering },
                 onCompleted: () => RemoveSubObjective(ref fetch),
                 onAbandon: () =>
                 {
