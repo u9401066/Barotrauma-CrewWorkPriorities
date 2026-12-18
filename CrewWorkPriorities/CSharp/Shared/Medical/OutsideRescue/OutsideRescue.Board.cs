@@ -91,6 +91,10 @@ namespace CrewWorkPriorities
             if (run.Machine != machine) { End(run, RunEnd.Cancelled, "出艙救援換路的設定改了"); return; }
             if (patient.Removed || patient.IsDead) { End(run, RunEnd.Over, "傷患已經死亡"); return; }
             if (!patient.IsIncapacitated) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
+            // Consolidation review walk-1/fresh-1: a rescuer knocked down has its lease's end taken now (the spot where it went
+            // down, back to Waiting with a hostile near), not 2+ s later while the board grants the next one into the hostile.
+            Settle(run);
+            if (run.Ended) { return; }
             bool live = run.Lease != null && run.Lease.Live;
             bool holding = live && run.Objective != null && run.Objective.Holding;
             if (!holding && !IsCandidate(patient, out _) && !StillBringing(run, live))
@@ -141,14 +145,18 @@ namespace CrewWorkPriorities
             if (state == RescueRunState.Bringing)
             {
                 // Nobody holds them and an enemy is near: no new grant until it leaves (Bringing ignores Threat). 2.22.6 recheck 7
-                // (rescue7-1): the one hold (Held: HoldFloor at the patient and at the let-go spot, not while the water party's
-                // cover is out; the spot forgotten once no hostile is there; its hostile for the status and the plan, rescue8-3).
+                // (rescue7-1): the one hold (Held: Waiting's berth at the patient, HoldFloor at the let-go spot, not while the water
+                // party's cover is out unless it was beaten there; the spot forgotten once no hostile is there; its hostile for
+                // the status and the plan, rescue8-3).
                 // Else a grip lost or a holder downed by the monster re-granted into it every second until the Bringing limit.
                 Character enemy = null;
                 float gap = 0f;
                 bool spot = false;
                 bool held = !live && Held(run, state, out enemy, out gap, out spot, out _);
-                if (InState(run, now) >= Hysteresis.RescueBringing)
+                // Consolidation review walk-3: held at the limit of the state's seconds is the cover give-up; otherwise the
+                // limit counts only the seconds not held with nobody holding.
+                double working = BringingSeconds(run, held, now);
+                if (held ? InState(run, now) >= Hysteresis.RescueBringing : working >= Hysteresis.RescueBringing)
                 {
                     // Recheck 8 (rounds8-1): a give-up for want of cover, so the follow-up is quiet and keeps the spot (GiveUp's quiet).
                     if (held)
@@ -242,7 +250,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// One bot's appraisal: the 2.22.5 pick's rules as blocks, the way (the walk to the exit and the swim, the suit-up) as
-        /// seconds, the outside risk within the Life cap. The last refusal is kept for the give-up's reason.
+        /// seconds, the outside risk within the Life cap. The last refusal is kept for the give-up's reason, unless a bot was
+        /// found fit in the same solve (then nobody's refusal is the reason).
         /// </summary>
         private static Appraisal Appraise(Run run, Character bot)
         {
@@ -260,10 +269,16 @@ namespace CrewWorkPriorities
                     float risk = Risk.Combine(parts);
                     if (block != null) { why = block; }
                     else if (!Risk.WithinCap(WorkClass.Life, risk, run.Stake.Lives * run.Stake.Q, Weights.Default, out string over)) { why = over ?? "自身風險太高"; }
-                    else { return new Appraisal(seconds, false, risk, parts, 0f, 0f); }
+                    else
+                    {
+                        // Consolidation review fresh-6: someone can go, so no refusal is "nobody can go" (in this solve either).
+                        run.LastBlock = null;
+                        run.FitAt = Timing.TotalTime;
+                        return new Appraisal(seconds, false, risk, parts, 0f, 0f);
+                    }
                 }
             }
-            run.LastBlock = why;
+            if (run.FitAt != Timing.TotalTime) { run.LastBlock = why; }
             return Appraisal.Blocked(why);
         }
 
@@ -275,7 +290,7 @@ namespace CrewWorkPriorities
             var patient = run.Patient;
             if (run.Ended) { return "不需要了"; }
             // The run is held (Waiting, or Bringing with nobody holding and a hostile near): no bot may take it (table: grant no).
-            if (run.Machine && Covering(run)) { return CoverBlock; }
+            if (run.Machine && (Covering(run) || Pending(run))) { return CoverBlock; }
             if (bot == null || bot == patient || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (bot.IsIncapacitated || !WorldState.HasHands(bot, both: true)) { return "雙手不能用"; }
             if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }

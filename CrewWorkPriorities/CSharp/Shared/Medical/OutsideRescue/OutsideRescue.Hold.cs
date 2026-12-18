@@ -39,8 +39,8 @@ namespace CrewWorkPriorities
         /// waited for, the hostile it waited for and the let-go spot while a hostile is still there. Written only by
         /// <see cref="QuietEpisode"/>.
         /// </summary>
-        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)> quiet =
-            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)>();
+        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten)> quiet =
+            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub, bool CoverBeaten)>();
         /// <summary>The registry's patients whose episode ended with no run to end it (reused each second).</summary>
         private static readonly List<Character> quietGone = new List<Character>();
 
@@ -50,8 +50,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// THE hold of a run nobody is out on: a hostile within the state's distance of the patient, else of the let-go spot,
         /// and the water party's cover not out (<paramref name="guard"/>: its guard when it is out; then nothing holds).
-        /// Waiting: <see cref="WaitFloor"/> at the patient, <see cref="HoldFloor"/> at the spot; Bringing (nobody holding):
-        /// <see cref="HoldFloor"/> at both; Going and Retry: the abort gap at both (Threat back to Waiting). The spot is forgotten
+        /// Waiting and Bringing (nobody holding; consolidation review fresh-2: the same berth as Waiting, hostilegap included):
+        /// <see cref="WaitFloor"/> at the patient, <see cref="HoldFloor"/> at the spot; Going and Retry: the abort gap at both
+        /// (Threat back to Waiting). A spot where a rescuer was knocked down under the cover holds even with the cover out
+        /// (<see cref="Run.CoverBeaten"/>, fresh-3). The spot is forgotten
         /// in every state once no hostile is within <see cref="HoldFloor"/> of it; the run's Enemy, Gap and SpotOnly become the
         /// hold's (the status, the plan, self-check (b)), and a stale <see cref="CoverBlock"/> refusal is dropped when nothing holds.
         /// </summary>
@@ -60,16 +62,13 @@ namespace CrewWorkPriorities
             float atPatient, atSpot;
             switch (state)
             {
-                case RescueRunState.Waiting:
-                    atPatient = WaitFloor(BleedingOut(run.Patient));
-                    atSpot = HoldFloor;
-                    break;
                 case RescueRunState.Going:
                 case RescueRunState.Retry:
                     atPatient = atSpot = AIObjectiveOutsideRescue.AbortGap;
                     break;
                 default:
-                    atPatient = atSpot = HoldFloor;
+                    atPatient = WaitFloor(BleedingOut(run.Patient));
+                    atSpot = HoldFloor;
                     break;
             }
             guard = null;
@@ -78,6 +77,12 @@ namespace CrewWorkPriorities
             if (!hostile) { hostile = spot = Spot(run, out var at) && NearestHostile(at, atSpot, out enemy, out gap); }
             if (run.ThreatAt != null && !spot && !SpotHostile(run)) { ClearSpot(run); }
             bool held = hostile && !CoverOut(run.Patient, out guard);
+            if (!held && hostile && run.CoverBeaten && (spot || SpotHostile(run)))
+            {
+                // The cover is out, but a rescuer was already knocked down under it here: no second one into the same hostile.
+                held = true;
+                guard = null;
+            }
             run.Enemy = held ? enemy.DisplayName : null;
             run.Gap = held ? gap : 0f;
             run.SpotOnly = held && spot;
@@ -85,8 +90,11 @@ namespace CrewWorkPriorities
             return held;
         }
 
-        /// <summary>A live water lease (Boarding, Vessel 0) on <paramref name="patient"/> whose holder is outside or at an exit.</summary>
-        private static bool CoverOut(Character patient, out Character guard)
+        /// <summary>
+        /// A live, unparked water lease (Boarding, Vessel 0) on <paramref name="patient"/> whose holder is outside or at an exit.
+        /// <paramref name="parked"/>: a parked one counts too (self-check (b) only: the party did answer).
+        /// </summary>
+        private static bool CoverOut(Character patient, out Character guard, bool parked = false)
         {
             guard = null;
             var table = Leases.Table;
@@ -94,6 +102,8 @@ namespace CrewWorkPriorities
             {
                 var lease = table[i];
                 if (lease == null || !lease.Live || lease.Bot == null || lease.Kind != WorkKind.Boarding || lease.Key.Target != patient.ID) { continue; }
+                // Consolidation review fresh-3: a guard parked by an order or other work is not covering anyone.
+                if (!parked && lease.State == LeaseState.Parked) { continue; }
                 if (!Boarding.Water.IsWater(lease.Key)) { continue; }
                 var bot = lease.Bot;
                 if (!HomeScope.IsAtHome(bot) || (bot.CurrentHull is Hull h && Escort.IsExit(h)))
@@ -127,11 +137,15 @@ namespace CrewWorkPriorities
         /// <summary>A hostile within the band of the let-go spot (recheck 5, r5a-2; recheck 6, rescue-3).</summary>
         private static bool SpotHostile(Run run) => Spot(run, out var at) && NearestHostile(at, HoldFloor, out _, out _);
 
-        /// <summary>The let-go spot is <paramref name="world"/>, kept relative to <paramref name="sub"/> (else the main sub) as it moves (r5a-2).</summary>
-        private static void RecordSpot(Run run, Vector2 world, Submarine sub)
+        /// <summary>
+        /// The let-go spot is <paramref name="world"/>, kept relative to <paramref name="sub"/> (else the main sub) as it moves
+        /// (r5a-2); <paramref name="coverBeaten"/>: a rescuer was knocked down there with the cover out (fresh-3).
+        /// </summary>
+        private static void RecordSpot(Run run, Vector2 world, Submarine sub, bool coverBeaten = false)
         {
             run.SpotSub = sub ?? Submarine.MainSub;
             run.ThreatAt = world - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
+            run.CoverBeaten = coverBeaten;
         }
 
         /// <summary>Forgets the let-go spot (no hostile there any more, or the wait cleared; recheck 5, r5a-2).</summary>
@@ -140,6 +154,7 @@ namespace CrewWorkPriorities
             run.ThreatAt = null;
             run.SpotSub = null;
             run.SpotOnly = false;
+            run.CoverBeaten = false;
         }
 
         /// <summary>
@@ -157,7 +172,54 @@ namespace CrewWorkPriorities
                 return;
             }
             bool there = SpotHostile(from);
-            quiet[patient] = (from.Cause, from.CauseEnemy, there ? from.ThreatAt : null, there ? from.SpotSub : null);
+            quiet[patient] = (from.Cause, from.CauseEnemy, there ? from.ThreatAt : null, there ? from.SpotSub : null, there && from.CoverBeaten);
+        }
+
+        /// <summary>
+        /// A grant whose lease has ended while its rescuer is down, its end not run yet (consolidation review walk-1, fresh-1):
+        /// a knocked-down bot's AI is frozen (HumanAIController.Update returns early while incapacitated), so the lease's queued
+        /// end waits for the board's stale pass (2+ s). Meanwhile the run is held: no bot may take it (Unfit, Act) until
+        /// <see cref="Settle"/> takes the end.
+        /// </summary>
+        private static bool Pending(Run run)
+        {
+            var lease = run.Lease;
+            if (!run.Machine || run.Ended || lease == null || lease.Live || !granted.ContainsKey(lease)) { return false; }
+            var rescuer = run.Objective?.Rescuer ?? lease.Bot;
+            return rescuer == null || rescuer.Removed || !WorldState.IsAble(rescuer);
+        }
+
+        /// <summary>
+        /// The run's second takes a <see cref="Pending"/> end now (the let-go spot measured where the rescuer went down, not
+        /// 2+ s later); the queued end then finds the grant already forgotten.
+        /// </summary>
+        private static void Settle(Run run)
+        {
+            if (Pending(run)) { Ended(run, run.Lease); }
+        }
+
+        /// <summary>
+        /// The Bringing clock (consolidation review walk-3): the seconds of this Bringing stint less those held with nobody
+        /// holding (that hold has its own give-up at the limit, on the state's seconds), so a rescuer sent once the hold lets go
+        /// gets the time the hold took and does not give up "拖太久了" seconds after setting out.
+        /// </summary>
+        private static double BringingSeconds(Run run, bool held, double now)
+        {
+            double inState = InState(run, now);
+            double since = now - inState;
+            if (double.IsNaN(run.BringSince) || Math.Abs(since - run.BringSince) > 0.01)
+            {
+                run.BringSince = since;
+                run.HeldSpent = 0.0;
+                run.HeldFrom = double.NaN;
+            }
+            if (held && double.IsNaN(run.HeldFrom)) { run.HeldFrom = now; }
+            else if (!held && !double.IsNaN(run.HeldFrom))
+            {
+                run.HeldSpent += now - run.HeldFrom;
+                run.HeldFrom = double.NaN;
+            }
+            return inState - run.HeldSpent - (double.IsNaN(run.HeldFrom) ? 0.0 : now - run.HeldFrom);
         }
 
         /// <summary>

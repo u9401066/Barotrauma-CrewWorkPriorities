@@ -94,6 +94,16 @@ namespace CrewWorkPriorities
             /// </summary>
             public bool SpotOnly;
             /// <summary>
+            /// The let-go spot is where a rescuer was knocked down while the water party's cover was out (consolidation review
+            /// fresh-3): the cover did not keep the hostile off, so the spot holds the run even with the cover out.
+            /// </summary>
+            public bool CoverBeaten;
+            /// <summary>
+            /// The Bringing clock (consolidation review walk-3): when the current Bringing stint began (the tracker's Since),
+            /// the seconds of it held with nobody holding, and since when it is held now (NaN: not held).
+            /// </summary>
+            public double BringSince = double.NaN, HeldSpent, HeldFrom = double.NaN;
+            /// <summary>
             /// What the run waits for (2.22.6 recheck 3, r3a-2; recheck 4, r4a-2): <see cref="HostileCause"/> or
             /// <see cref="LaneCause"/>; a quiet run whose wait changes cause is no longer the same wait, so it is said and its
             /// give-up speaks.
@@ -110,6 +120,8 @@ namespace CrewWorkPriorities
             public AIObjectiveOutsideRescue Objective;
             /// <summary>The last reason a bot could not take the job (the give-up's reason when nobody could).</summary>
             public string LastBlock;
+            /// <summary>When a bot was last appraised fit (a later refusal in the same solve keeps <see cref="LastBlock"/> clear).</summary>
+            public double FitAt = double.NaN;
             /// <summary>Ended (the job's Wanted is false from here on).</summary>
             public bool Ended;
         }
@@ -188,6 +200,7 @@ namespace CrewWorkPriorities
                 run.CauseEnemy = q.Enemy;
                 run.ThreatAt = q.Spot;
                 run.SpotSub = q.SpotSub;
+                run.CoverBeaten = q.Spot != null && q.CoverBeaten;
             }
             if (machine)
             {

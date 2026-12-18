@@ -27,9 +27,11 @@ namespace CrewWorkPriorities
             if (run.Ended || bot?.AIController is not HumanAIController || !OnBoard) { return null; }
             var state = run.Machine ? StateOf(run) : RescueRunState.Going;
             if (state == RescueRunState.Waiting || state == RescueRunState.Done || state == RescueRunState.GaveUp) { return null; }
-            // The offer may be a second old: the hold is asked again now (Going and Retry at the abort gap, Bringing at the band),
+            // The offer may be a second old: the hold is asked again now (Going and Retry at the abort gap, Bringing as Waiting),
             // so no grant goes into a hostile that came back meanwhile (the next Step holds or sends the run back).
-            if (run.Machine && Held(run, state, out _, out _, out _, out _)) { return null; }
+            // Consolidation review walk-1/fresh-1: nor while the last rescuer lies knocked down with its end not run yet (the
+            // run's next second takes it and records where it went down).
+            if (run.Machine && (Pending(run) || Held(run, state, out _, out _, out _, out _))) { return null; }
             AIObjectiveOutsideRescue objective = null;
             string text = Lines.Get("outside.go", "我出去把[patient]帶回來！", ("patient", patient.DisplayName));
             Speech.Say(bot, Talk.Report, Topic.Rescue, text, $"cwpoutsiderescue{patient.ID}", $"outside:{patient.ID}", run.Stake, 60f);
@@ -77,11 +79,11 @@ namespace CrewWorkPriorities
             granted.Remove(lease);
             var patient = run.Patient;
             var rescuer = objective?.Rescuer;
-            if (jobs.TryGetValue(patient, out var job) && job.Objective == objective)
-            {
-                jobs.Remove(patient);
-                rescuers.Remove(job.Rescuer);
-            }
+            if (jobs.TryGetValue(patient, out var job) && job.Objective == objective) { jobs.Remove(patient); }
+            // Consolidation review walk-2: the rescuer's own entry by its objective, whoever holds the patient's job now (a
+            // second grant made meanwhile replaced it), else the bot stays "在艙外救人" for the round.
+            var holder = rescuer ?? lease.Bot;
+            if (holder != null && rescuers.TryGetValue(holder, out var mine) && mine.Objective == objective) { rescuers.Remove(holder); }
             if (run.Lease == lease)
             {
                 run.Lease = null;
@@ -104,7 +106,7 @@ namespace CrewWorkPriorities
             }
             if (!objective.Failed)
             {
-                LetGo(run, rescuer, false, now);
+                LetGo(run, rescuer, lease, false, now);
                 if (why == Actuator.RemovedWhy && lease.Bot?.AIController is HumanAIController ai && !ai.ObjectiveManager.HasOrders())
                 {
                     FailMemory.Note(lease.Bot, run.Key, EndCause.Revoked, now, null, 0f);
@@ -143,7 +145,7 @@ namespace CrewWorkPriorities
                     GiveUp(run, RescueRunEvent.Lost, objective.FailReason, SayWhy(objective.FailWord ?? (objective.Kind == AIObjectiveOutsideRescue.FailKind.Way ? "noway" : null)), now, rescuer);
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Rescuer:
-                    LetGo(run, rescuer, true, now);
+                    LetGo(run, rescuer, lease, true, now);
                     break;
             }
         }
@@ -155,17 +157,24 @@ namespace CrewWorkPriorities
         /// the cover not out: its place becomes the let-go spot and a going run goes back to Waiting (Threat), so the next
         /// rescuer is not sent the same way while the monster stays. Bringing keeps its state (it ignores Threat) and holds on
         /// the spot. <paramref name="own"/>: the rescuer's own failure, a hostile's doing only when it is down (no suit is not).
-        /// True: held.
+        /// Consolidation review fresh-4: only a rescuer that was on the rescue when it was stopped: not parked away by an order
+        /// or other work (a reflex or absence park is part of the moment), and when able only when vanilla removed the objective
+        /// or the risk watch revoked it (a hand-over, preemption, order or stall is no hostile's doing, and its place by the
+        /// time the lease ends is unrelated). Fresh-3: a rescuer knocked down with the cover out records the spot too (the cover
+        /// did not keep the hostile off; <see cref="Run.CoverBeaten"/>). True: held.
         /// </summary>
-        private static bool LetGo(Run run, Character rescuer, bool own, double now)
+        private static bool LetGo(Run run, Character rescuer, BoardLease lease, bool own, double now)
         {
             if (!run.Machine || run.Ended || rescuer == null || rescuer.Removed) { return false; }
             bool down = !WorldState.IsAble(rescuer);
             if (own && !down) { return false; }
+            if (lease != null && lease.State == LeaseState.Parked && lease.Cause is not (Leases.ParkCause.Reflex or Leases.ParkCause.Absent)) { return false; }
+            if (!own && !down && lease != null && lease.EndCause is not (EndCause.Failed or EndCause.Revoked)) { return false; }
             var state = StateOf(run);
             if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing) { return false; }
-            if (CoverOut(run.Patient, out _) || !NearestHostile(rescuer.WorldPosition, HoldFloor, out var enemy, out float gap)) { return false; }
-            RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine);
+            bool cover = CoverOut(run.Patient, out _);
+            if ((cover && !down) || !NearestHostile(rescuer.WorldPosition, HoldFloor, out var enemy, out float gap)) { return false; }
+            RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine, cover);
             string what = down ? "倒下了" : "被叫走了";
             Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時{what}（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
             if (state != RescueRunState.Bringing) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} {what}（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }

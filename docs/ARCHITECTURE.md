@@ -511,10 +511,14 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     of the patient and of that place (the 8 m abort gap and a 3 m band; Going goes back at 8 m), and self-check (b) counts
     only a wait the water party's rule answers (`Boarding.Water.Needs`). Consolidation (rechecks 2-8 in one decision table):
     one hold rule (`OutsideRescue.Held`) for every state and for the grant itself (no grant while held, Bringing with nobody
-    holding included), the place recorded for any rescuer stopped near a hostile (its own Threat, knocked down, or taken off
-    by vanilla, the risk watch or an order), and one writer of the quiet registry (`QuietEpisode`): written only by a give-up
-    for want of cover, forgotten by every other end and when the patient is no longer down outside; a quiet run that goes out
-    is a run of its own whose next wait is said.
+    holding included, at the same berth as Waiting), the place recorded for any rescuer stopped near a hostile while on the
+    rescue (its own Threat, knocked down, or taken off by vanilla or the risk watch; not a hand-over, preemption or order),
+    and one writer of the quiet registry (`QuietEpisode`): written only by a give-up for want of cover, forgotten by every
+    other end and when the patient is no longer down outside; a quiet run that goes out is a run of its own whose next wait
+    is said. Consolidation review: a knocked-down rescuer's end is taken by the run's next second (its frozen AI would delay
+    it 2+ s while the board granted the next one into the hostile), a rescuer knocked down with the water party's cover out
+    holds its spot even with the cover out (a parked guard is no cover), and the Bringing limit does not count the seconds
+    held with nobody holding.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

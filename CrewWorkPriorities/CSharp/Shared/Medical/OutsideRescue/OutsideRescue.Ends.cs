@@ -92,6 +92,9 @@ namespace CrewWorkPriorities
             runList.Remove(run);
             if (run.Machine) { runMachine?.End(run.Patient.ID); }
             if (how != RunEnd.GaveUp) { QuietEpisode(run.Patient, null); }
+            // Consolidation review fresh-5: a live grant of a run that did not bring the patient in is let go as released, not
+            // as done by the withdrawal (the executor's round line counted give-ups as 完成).
+            if (run.Machine && how != RunEnd.Done && run.Lease != null && run.Lease.Live) { Leases.Release(run.Lease, LeaseEnd.Released, why); }
             BoardJobs.Withdraw(run.Key, why);
             switch (how)
             {
@@ -149,7 +152,7 @@ namespace CrewWorkPriorities
             {
                 if (run.Ended || !run.Machine || double.IsNaN(run.Uncovered) || now - run.Uncovered <= grace || StateOf(run) != RescueRunState.Waiting) { continue; }
                 var patient = run.Patient;
-                if (Boarding.Water.Covers(patient) || CoverOut(patient, out _)) { continue; }
+                if (Boarding.Water.Covers(patient) || CoverOut(patient, out _, parked: true)) { continue; }
                 into.Add($"{patient.Name}（{run.Enemy} {run.Gap / 100f:0} 公尺）");
             }
         }
