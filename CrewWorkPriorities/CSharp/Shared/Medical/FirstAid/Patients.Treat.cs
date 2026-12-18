@@ -52,24 +52,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string WhyNotTreat(Character bot, Character p, HumanAIController ai, bool floor = false)
         {
-            if (bot == null || p == null || bot == p) { return "自己"; }
-            if (ai == null || bot.IsIncapacitated) { return "不能行動"; }
-            var need = new FreeNeed(WorkKind.Treat, LifeAtStake(p) ? WorkClass.Life : WorkClass.Support, float.NaN, p.CurrentHull,
-                FreeFlags.Aboard | FreeFlags.BothHands | (floor ? FreeFlags.LifeFloor : FreeFlags.None), FreeClaims.Escape);
-            if (Roster.WhyNot(bot, need) is string why) { return why; }
-            if (Casualty.IsWounded(bot)) { return "自己受重傷"; }
-            if (Triage.OffDuty(bot)) { return "身體不適合值勤"; }
-            if (RescueAllOf(ai) == null) { return "沒有急救的工作"; }
-            if (!Awareness.Knows(bot, Awareness.Kind.Patient, p)) { return "不知道有人受傷"; }
-            // 2.21.1 (T, <CareFixes treatbackoff>): the back-off never holds the life floor's round back.
-            if (!(floor && Fixes.TreatBackoff.On) && backOff.TryGetValue((bot.ID, p.ID), out double until) && Timing.TotalTime < until) { return "剛才拿了沒去"; }
-            if (!RescueGate.Allows(bot, p)) { return "身上和拿得到的地方沒有能用的"; }
-            if (HomeScope.Station != null && p.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
-                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeCritical(p)))
-            {
-                return "哨站的規則不讓去";
-            }
-            return null;
+            // 2.22.6 K1: the rules are codes (Patients.Bars.cs), their words CarePlan.BarWords (the 2.22.5 texts unchanged).
+            var bar = Bar(bot, p, ai, floor, roster: true, cached: false, out string rosterWhy);
+            return bar == TreatBar.None ? null : bar == TreatBar.Roster ? rosterWhy : CarePlan.BarWords(bar);
         }
 
         /// <summary>
@@ -204,6 +189,7 @@ namespace CrewWorkPriorities
         private static bool Ask(Character bot, Character p, in WorkOffer offer, in FreeNeed need, string reason, out string why)
         {
             // The reason is the care step: the board's grant line reads "[CWP 交班] 救治 Carlton：Jina 拿到｜最會醫的有空的人".
+            // R23 legacy rescueboard
             var verdict = Leases.Request(bot, offer, need, reason, RescueAllOf(bot.AIController as HumanAIController),
                 () => TreatPresent(bot, p), out _, out why, Ended);
             return verdict != AdmitVerdict.Refuse;

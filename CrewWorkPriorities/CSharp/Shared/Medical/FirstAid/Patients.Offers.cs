@@ -1,0 +1,136 @@
+// 2.22.6 K1 (SPEC-2.22.6 §3.1–§3.3): the Treat tasks' publish helpers shared by the plan (CarePlan.Tick, careplan on) and the
+// 2.22.5 loop (careplan off), without LINQ; the stated stake (explicitstakes); the board pass that replaces the owner's order
+// with <CareFixes rescueboard> on (a player treating a patient who isn't urgent holds the task: the offer is advisory, never
+// granted and never a dead letter, F7; the holder's ask-cover; the skill mode's basic-care note).
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The Treat tasks' publish helpers and the board pass (2.22.6 §3.1–§3.3).</summary>
+    internal static partial class Patients
+    {
+        /// <summary>The 2.22.5 loop's patients published this second (reused).</summary>
+        private static readonly HashSet<int> publishSeen = new HashSet<int>();
+        /// <summary>The board pass's patients this second (reused: a release may run callbacks).</summary>
+        private static readonly List<(Character Patient, WorkOffer Offer)> boardPass = new List<(Character, WorkOffer)>();
+
+        /// <summary>
+        /// The patient's stake (§3.2): CareStakes.Of from Triage's outlook (the death forecast, from the trend or the rules,
+        /// else unconscious, else an acute Neurotrauma sign) and the offer's points for the Rest layer. <paramref name="clock"/>:
+        /// the stake's clock (+infinity: none).
+        /// </summary>
+        internal static Stake StakeOf(Character p, bool life, Triage.Outlook outlook, float points, out float clock)
+        {
+            var o = new CareOutlook(life, outlook.Death, outlook.Unconscious, outlook.Trend, Triage.VitalsOf(p).Acute, points);
+            return CareStakes.Of(o, Weights.Default, out clock);
+        }
+
+        /// <summary>
+        /// The Treat task as the board gets it now: <see cref="TreatOffer"/>, and with &lt;CareFixes rescueboard&gt; on, advisory
+        /// while a player holds the patient (<see cref="PlayerHolds"/>: no bot is granted it, and it is no dead letter).
+        /// </summary>
+        internal static bool BoardOffer(Character p, out WorkOffer offer)
+        {
+            if (!TreatOffer(p, out offer)) { return false; }
+            if (Fixes.CareRescueBoard.On && PlayerHolds(p, out _)) { offer = Advisory(offer); }
+            return true;
+        }
+
+        /// <summary>The same offer, read-only on the board (WorkOffer.Advisory).</summary>
+        private static WorkOffer Advisory(in WorkOffer o) =>
+            new WorkOffer(o.Key, o.Label, o.Source, o.Value, o.Clock, o.SiteHull, o.Class, o.Needs, o.Continuity, o.PinnedTo, o.MaxHands, o.Ttl,
+                o.Hard, o.Floor, advisory: true, stake: o.Stake);
+
+        /// <summary>Publishes one Treat task and remembers it (the owner's queue, CareOffer, the smoke checks).</summary>
+        internal static void PublishTreat(Character p, in WorkOffer offer)
+        {
+            WorkFeed.Publish(offer);
+            careOffers[p.ID] = (p, offer);
+        }
+
+        /// <summary>
+        /// Resolves the Treat tasks not published this second (2.21.1 1g: a death is a loss, recorded once, before the task is
+        /// forgotten; else gone or done). No LINQ (the 2.22.5 loop's Where went with it; the same outcomes).
+        /// </summary>
+        internal static void ResolveUnseen(HashSet<int> seen)
+        {
+            careGone.Clear();
+            foreach (var pair in careOffers)
+            {
+                if (!seen.Contains(pair.Key)) { careGone.Add(pair.Key); }
+            }
+            foreach (int id in careGone)
+            {
+                var p = careOffers[id].Patient;
+                var outcome = LostNow(p) ? WorkOutcome.Lost : p == null || p.Removed || p.IsDead ? WorkOutcome.Gone : WorkOutcome.Done;
+                careOffers.Remove(id);
+                bool gone = outcome != WorkOutcome.Done;
+                WorkFeed.Resolve(new WorkKey(WorkKind.Treat, id), outcome, outcome == WorkOutcome.Lost ? "死了" : gone ? "不在了" : "處理好了");
+            }
+        }
+
+        /// <summary>
+        /// The board's second for Treat (rescueboard on, inside WorkBoard.Guard): a player treating a patient who isn't urgent
+        /// takes the lease off its bot (F7, as the owner did); the holder asks for cover in a room with a hostile (the minds'
+        /// ask-cover); caregivers="skill" says once when only basic care can be given. Who goes is the clearing's.
+        /// </summary>
+        private static void BoardCare(double now)
+        {
+            boardPass.Clear();
+            foreach (var v in careOffers.Values) { boardPass.Add(v); }
+            foreach (var (p, offer) in boardPass)
+            {
+                if (p == null || p.Removed) { continue; }
+                var holder = Leases.Holder(offer.Key);
+                if (PlayerHolds(p, out var player))
+                {
+                    if (holder != null) { Leases.Release(holder, LeaseEnd.Player, $"玩家 {player.Name} 在處理"); }
+                    continue;
+                }
+                if (holder?.Bot is Character held && !held.Removed) { AskCover(held, p, offer, now); }
+            }
+            boardPass.Clear();
+            if (CaregiversBySkill && !basicSaid) { SayBasicOnlyBoard(); }
+        }
+
+        /// <summary>
+        /// <see cref="SayBasicOnly"/> for the board pass (no rows): without a medic among the managed bots and the best medical
+        /// skill below <see cref="BasicSkill"/>, said once a round.
+        /// </summary>
+        private static void SayBasicOnlyBoard()
+        {
+            Character best = null;
+            float skill = float.NegativeInfinity;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !Config.IsManagedBot(c) || c.AIController is not HumanAIController) { continue; }
+                if (c.IsMedic) { return; }
+                float s = c.GetSkillLevel(Tags.MedicalSkill);
+                if (s > skill || (s == skill && best != null && c.ID < best.ID)) { (best, skill) = (c, s); }
+            }
+            if (best == null || skill >= BasicSkill) { return; }
+            basicSaid = true;
+            Journal.Note(Journal.Hands, $"沒有醫官：{best.Name}（醫療 {skill:0}）只能做基本急救，重傷請玩家處理");
+        }
+
+        /// <summary>
+        /// The Carry task's stake for a patient (§3.2: the patient's stake with WorkCarry): stated with &lt;CareFixes
+        /// explicitstakes&gt; on, null off (Stakes.Default then). For the Carry offer's publisher (Teamwork.CarryOffer).
+        /// </summary>
+        internal static Stake? CarryStake(Character p)
+        {
+            if (!Fixes.CareExplicitStakes.On || p == null) { return null; }
+            var s = CarePlan.LifeOf(p);
+            return new Stake(s.Layer, s.Lives, s.Q, Weights.Default.WorkCarry, s.Prevented, s.Points, s.Uses, true);
+        }
+
+        /// <summary>A care follow-up job's appraisal (CarePlan.Deferred): the Treat appraisal for the job's patient, with the job's key and class.</summary>
+        internal static Appraisal AppraiseCare(Character bot, WorkOffer offer) =>
+            bot == null ? Appraisal.Blocked(CarePlan.BarWords(TreatBar.Unable)) : AppraiseTreat(bot, offer, Timing.TotalTime);
+
+        /// <summary>A care follow-up grant (CarePlan.Deferred): the Treat grant's path (the patient off the ignore list, onto the reports, the gate's pause ended).</summary>
+        internal static void GrantCare(BoardLease lease) => TreatGranted(lease);
+    }
+}

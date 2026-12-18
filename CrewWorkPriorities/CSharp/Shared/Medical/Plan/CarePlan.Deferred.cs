@@ -1,0 +1,191 @@
+// 2.22.6 K1 (SPEC-2.22.6 §3.1 "Deferred steps (B9)", D-6.8, APPROX A45): a temporary remedy's definitive treatment is not
+// forgotten once the Treat task is gone. A plan whose patient no longer has a Treat task but still has a deferred step that is
+// not the surgeon's stays as a follow-up plan, and while the ship is calm it is a CareFollowUp BoardJob (Sub = ErrandSource.
+// CareFollowUp 34) in the Rest layer at Weights.CareFollowUpPoints: the granted bot walks to the patient and is given them as
+// its rescue target (the Treat grant's own path, Patients.GrantCare), so vanilla's rescue with CWP's rules does the treatment
+// or hands over to Surgery. A deferred step with a running clock is part of the Treat task itself (Build). One grant per
+// patient per FollowUpRetry seconds: a follow-up that changed nothing isn't repeated at once. Published from the board jobs'
+// sources (PublishFollowUps, wired by the integrator in App/BoardKinds.MedicalJobs: NOTES-K1).
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The follow-up plans and their CareFollowUp jobs (2.22.6 §3.1 B9).</summary>
+    internal static partial class CarePlan
+    {
+        /// <summary>Seconds after a follow-up grant ended before the same patient's follow-up is offered again.</summary>
+        private const double FollowUpRetry = 300.0;
+        /// <summary>The follow-up's walk ends this close to the patient (Patients.HandoffRange: "at the patient").</summary>
+        private const float FollowUpClose = Patients.HandoffRange;
+
+        /// <summary>The cached job per patient id (a fresh offer each second, the job object reused).</summary>
+        private static readonly Dictionary<int, BoardJob> followJobs = new Dictionary<int, BoardJob>();
+        /// <summary>When each patient's last follow-up grant ended.</summary>
+        private static readonly Dictionary<int, double> followEnded = new Dictionary<int, double>();
+
+        /// <summary>Follow-up jobs published this round (the round line's 延後治療 x).</summary>
+        internal static int FollowUps { get; private set; }
+
+        /// <summary>Follow-up grants that reached the patient this round (the round line's 完成 y).</summary>
+        internal static int FollowUpsDone { get; private set; }
+
+        /// <summary>Round start: the follow-up jobs are forgotten (the board forgets their offers).</summary>
+        private static void ResetFollowUps()
+        {
+            followJobs.Clear();
+            followEnded.Clear();
+            published.Clear();
+            reached.Clear();
+            FollowUps = 0;
+            FollowUpsDone = 0;
+        }
+
+        /// <summary>
+        /// A plan whose Treat task is gone: kept as a follow-up while the patient lives, is ours, and has a deferred step that
+        /// isn't the surgeon's (read again with the slow facts); its steps and its one reason are kept up as for any plan.
+        /// </summary>
+        private static bool KeepAsFollowUp(Plan plan, double now)
+        {
+            var p = plan.Patient;
+            if (p == null || p.Removed || p.IsDead || Patients.KindOf(p) == PatientKind.None) { return false; }
+            SlowFacts(plan, now);
+            if (!AnyFollowUp(plan)) { return false; }
+            if (!plan.FollowUp)
+            {
+                TaskEnded(p.ID);
+                plan.FollowUp = true;
+                plan.LifeSince = double.NaN;
+                plan.Life = false;
+                plan.Advisory = false;
+                plan.Clock = float.PositiveInfinity;
+                plan.Stake = FollowUpStake();
+                plan.NoHolderSince = double.NaN;
+            }
+            Steps(plan, float.PositiveInfinity, false);
+            var key = FollowUpKey(p);
+            string reason = Leases.Holder(key)?.Bot != null ? null
+                : !Calm() ? "等平靜再做"
+                : followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry ? "剛處理過，稍後再看"
+                : "還沒有人接";
+            SetWhy(plan, reason == null ? CareBlock.None : CareBlock.Board, reason, now);
+            Said(plan, now);
+            return true;
+        }
+
+        /// <summary>A deferred step that a bot can do (not the surgeon's).</summary>
+        private static bool AnyFollowUp(Plan plan)
+        {
+            for (int i = 0; i < plan.Deferred.Count; i++)
+            {
+                if (!plan.Deferred[i].Surgical) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The first deferred step a bot can do ("" none).</summary>
+        private static string FollowUpThen(Plan plan)
+        {
+            for (int i = 0; i < plan.Deferred.Count; i++)
+            {
+                if (!plan.Deferred[i].Surgical) { return plan.Deferred[i].Then; }
+            }
+            return "";
+        }
+
+        /// <summary>The follow-up's stake (§3.2's last row): Rest layer, no lives, CareFollowUpPoints, d = WorkTreat; stated.</summary>
+        private static Stake FollowUpStake() =>
+            new Stake(Layer.Rest, 0f, 0f, Weights.Default.WorkTreat, points: Weights.Default.CareFollowUpPoints);
+
+        /// <summary>A patient's follow-up job key (Job, the patient, ErrandSource.CareFollowUp).</summary>
+        internal static WorkKey FollowUpKey(Character p) => new WorkKey(WorkKind.Job, p?.ID ?? 0, (int)ErrandSource.CareFollowUp);
+
+        /// <summary>Calm (D-6.8): the ship mode's when it is live, else no crisis by the radio's old rule (Speech.Crisis).</summary>
+        private static bool Calm() => ShipMode.Live ? ShipMode.Calm : !Speech.Crisis();
+
+        /// <summary>
+        /// Once a second from the board jobs' sources (careplan on, calm): each follow-up plan's CareFollowUp job, unless its
+        /// last grant ended less than FollowUpRetry seconds ago. A job not republished is withdrawn by BoardJobs.
+        /// </summary>
+        internal static void PublishFollowUps(double now)
+        {
+            if (!Fixes.CareCarePlan.On || plans.Count == 0 || !Calm()) { return; }
+            foreach (var plan in plans.Values)
+            {
+                var p = plan.Patient;
+                if (!plan.FollowUp || p == null || p.Removed || p.IsDead) { continue; }
+                if (followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry) { continue; }
+                string then = FollowUpThen(plan);
+                if (then.Length == 0) { continue; }
+                if (!followJobs.TryGetValue(p.ID, out var job))
+                {
+                    if (followJobs.Count > 32) { followJobs.Clear(); }
+                    followJobs[p.ID] = job = NewFollowUp(p);
+                }
+                job.Offer = new WorkOffer(FollowUpKey(p), $"延後治療 {p.Name}：{then}", "急救計畫", Weights.Default.CareFollowUpPoints,
+                    siteHull: p.CurrentHull?.ID ?? 0, cls: WorkClass.Support, needs: WorkNeeds.BothHands, ttl: 3f, stake: FollowUpStake());
+                if (BoardJobs.Publish(job) && published.Add(p.ID)) { FollowUps++; }
+            }
+        }
+
+        /// <summary>The patients whose follow-up job was counted this round (once each until it ends).</summary>
+        private static readonly HashSet<int> published = new HashSet<int>();
+
+        /// <summary>A patient's follow-up job: the Treat appraisal for this patient, the walk to them as the act, wanted while the plan is a follow-up and calm.</summary>
+        private static BoardJob NewFollowUp(Character p) => new BoardJob
+        {
+            Appraise = Patients.AppraiseCare,
+            Act = lease => FollowUpAct(lease, p),
+            Wanted = () => Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) && Calm(),
+            Ended = (lease, end, why) => FollowUpEnded(p, end),
+            Group = "延後治療",
+        };
+
+        /// <summary>
+        /// A follow-up grant: the patient becomes the bot's rescue target (the Treat grant's path), the bot says so (chatter, calm
+        /// only), and walks to them; done at the patient, stopped when the ship is no longer calm.
+        /// </summary>
+        private static Actuation FollowUpAct(BoardLease lease, Character p)
+        {
+            var bot = lease?.Bot;
+            if (bot == null || p == null || p.Removed || p.IsDead || Of(p) is not Plan plan || !plan.FollowUp) { return null; }
+            string then = FollowUpThen(plan);
+            Patients.GrantCare(lease);
+            Speech.Say(bot, Talk.Chatter, Topic.Medic, Lines.Get("care.deferred", "我來幫[patient]做之前延後的[then]。", ("patient", p.Name), ("then", then)),
+                $"cwpcaredeferred{p.ID}", 120f);
+            Log.Key(LogArea.Medical, $"[CWP 急救] {p.Name} 的延後治療：{then} → {bot.Name} 去（休息層 {Weights.Default.CareFollowUpPoints:0} 點）", Microsoft.Xna.Framework.Color.LightBlue);
+            return new Actuation
+            {
+                Make = (l, manager) => new AIObjectiveGoTo(p, bot, manager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f,
+                    minimumCloseEnoughDistance: FollowUpClose) { PriorityGetter = FollowUpPriority },
+                Done = l => Reached(bot, p),
+                Abort = l => p.Removed || p.IsDead ? "病人不在了" : Calm() ? null : "船上有狀況，延後治療等平靜",
+            };
+        }
+
+        /// <summary>The bot is at the patient (the walk's end); remembered so the grant's end counts as done.</summary>
+        private static bool Reached(Character bot, Character p)
+        {
+            if (bot == null || p == null || p.Removed) { return false; }
+            if (Microsoft.Xna.Framework.Vector2.Distance(bot.WorldPosition, p.WorldPosition) > FollowUpClose) { return false; }
+            reached.Add(p.ID);
+            return true;
+        }
+
+        /// <summary>Patients whose follow-up grant reached them (counted done when the grant ends).</summary>
+        private static readonly HashSet<int> reached = new HashSet<int>();
+
+        /// <summary>The follow-up walk's priority: the ward round's (a calm medical chore).</summary>
+        private static float FollowUpPriority() => Rounds.Priority;
+
+        /// <summary>A follow-up grant ended: the patient waits FollowUpRetry seconds before the next; one that reached them counts as done.</summary>
+        private static void FollowUpEnded(Character p, LeaseEnd end)
+        {
+            if (p == null) { return; }
+            followEnded[p.ID] = Timing.TotalTime;
+            published.Remove(p.ID);
+            if (reached.Remove(p.ID) && end == LeaseEnd.Done) { FollowUpsDone++; }
+        }
+    }
+}
