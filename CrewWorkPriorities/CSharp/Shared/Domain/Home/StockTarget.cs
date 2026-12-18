@@ -1,6 +1,9 @@
 // contract 2.22.1 (base commit). Owner after fan-out: P3 stock targets (Defaults and CountFor are P3's to refine; the struct's
 // fields are frozen, new ones appended). Pure: BCL only.
+// 2.22.7 C0 (SPEC-2.22.7 §3.1): StockRules.Remedies and DefaultRate per kind (K1 adds the new rows: turret ammo, battery,
+// medicine, blood, storage; the existing rows and their numbers are unchanged, so StockTargets docked is as 2.22.6).
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -154,6 +157,56 @@ namespace CrewWorkPriorities
             StockKind.FuelRods => "fuelrod",
             StockKind.Cells => "batterycell",
             _ => "",
+        };
+
+        /// <summary>No remedy (a report-only row has <see cref="RemedyKind.Announce"/> or <see cref="RemedyKind.Advise"/> instead).</summary>
+        private static readonly RemedyKind[] none = Array.Empty<RemedyKind>();
+        private static readonly RemedyKind[] suits = { RemedyKind.Move, RemedyKind.Salvage, RemedyKind.Craft, RemedyKind.Advise };
+        private static readonly RemedyKind[] oxygen = { RemedyKind.Refill, RemedyKind.Move, RemedyKind.Salvage, RemedyKind.Advise };
+        private static readonly RemedyKind[] weldFuel = { RemedyKind.Recycle, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Salvage, RemedyKind.Advise };
+        private static readonly RemedyKind[] extinguish = { RemedyKind.Move, RemedyKind.Craft, RemedyKind.Salvage, RemedyKind.Advise };
+        private static readonly RemedyKind[] rods = { RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
+        private static readonly RemedyKind[] cells = { RemedyKind.Refill, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
+        private static readonly RemedyKind[] turretAmmo = { RemedyKind.Load, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Salvage, RemedyKind.Advise };
+        private static readonly RemedyKind[] announce = { RemedyKind.Announce };
+        private static readonly RemedyKind[] advise = { RemedyKind.Advise };
+        private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Advise };
+        private static readonly RemedyKind[] move = { RemedyKind.Move };
+
+        /// <summary>
+        /// 2.22.7 (C0, SPEC-2.22.7 §3.1, contract for K1's ledger): a row's remedies, best first (the ledger tries them in this
+        /// order and publishes the first one possible now through its owner, §3.2). Oxygen tanks are never crafted (D5: vanilla
+        /// makes them empty); medicine is report-only (MedicalCrafting stays its crafter, D-7.22); the battery only announces
+        /// (2.22.8's power owner acts); the station's rows take from the sub's surplus. Never null; empty for a kind with no row.
+        /// </summary>
+        public static IReadOnlyList<RemedyKind> Remedies(StockKind kind, HomeSide side) => side == HomeSide.Station
+            ? (kind is StockKind.O2Tanks or StockKind.ReactorFuel ? move : none)
+            : kind switch
+            {
+                StockKind.Suits => suits,
+                StockKind.O2Tanks => oxygen,
+                StockKind.WeldFuel => weldFuel,
+                StockKind.Extinguish => extinguish,
+                StockKind.FuelRods => rods,
+                StockKind.Cells => cells,
+                StockKind.TurretAmmo => turretAmmo,
+                StockKind.Battery => announce,
+                StockKind.Medicine => advise,
+                StockKind.Blood => announce,
+                StockKind.Storage => storage,
+                _ => none,
+            };
+
+        /// <summary>
+        /// 2.22.7 (C0, §3.1, APPROX A-7.4): units used per hour at sea when the D8 history has none for the kind (suits 0, oxygen
+        /// tanks 1, welding fuel 0.5, extinguishers 0.2; every other kind 0). The numbers are named in <see cref="Weights"/>.
+        /// </summary>
+        public static float DefaultRate(StockKind kind, Weights w) => kind switch
+        {
+            StockKind.O2Tanks => w.StockRateO2Tanks,
+            StockKind.WeldFuel => w.StockRateWeldFuel,
+            StockKind.Extinguish => w.StockRateExtinguish,
+            _ => 0f,
         };
 
         /// <summary>&lt;Target kind&gt;'s word to a kind (null: not a kind &lt;HomeStock&gt; knows).</summary>

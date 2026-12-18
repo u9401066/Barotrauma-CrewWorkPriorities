@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             if (!RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
             bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null;
             float current = Casualty.IsWounded(c) || overhauls.ContainsKey(c) ? float.MaxValue : float.NegativeInfinity;
-            if (Managed.Active(manager, out var info) != null) { current = System.Math.Max(current, Managed.PriorityFor(info)); }
+            if (Executor.Trips.Active(manager, out var info) != null) { current = System.Math.Max(current, Executor.Trips.PriorityFor(info)); }
             bool repairJob = RepairJobs(manager, item).Any();
             bool reachable = c.Submarine != null && item.Submarine != null && (c.Submarine == item.Submarine || c.Submarine.IsConnectedTo(item.Submarine));
             // Vanilla's own checks for this bot (it can interact with it, no fire or enemy in the room, allowed in that sub).
@@ -250,8 +250,8 @@ namespace CrewWorkPriorities
             if (bot.Removed || bot.IsDead || !WorldState.IsAble(bot)) { why = "無法行動"; }
             else if (manager == null || manager.CurrentOrder != null || manager.ForcedOrder != null) { why = "接到命令"; }
             else if (!Actuator.Owns(job.Objective)) { why = "原版的維修結束了（放棄或被移除）"; }
-            else if (now - job.LastProgress > OverhaulStall) { why = $"{OverhaulStall:0} 秒沒有進展（在做：{Managed.Describe(manager.CurrentObjective)}）"; }
-            else if (job.Lapsed) { why = $"一直在做別的，租約逾時（在做：{Managed.Describe(manager.CurrentObjective)}）"; }
+            else if (now - job.LastProgress > OverhaulStall) { why = $"{OverhaulStall:0} 秒沒有進展（在做：{Executor.Trips.Describe(manager.CurrentObjective)}）"; }
+            else if (job.Lapsed) { why = $"一直在做別的，租約逾時（在做：{Executor.Trips.Describe(manager.CurrentObjective)}）"; }
             else if (now - job.Started > OverhaulLimit)
             {
                 why = $"超過 {OverhaulLimit:0} 秒";

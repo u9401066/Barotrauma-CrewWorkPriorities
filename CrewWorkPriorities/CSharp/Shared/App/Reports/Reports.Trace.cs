@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         {
             lastTrace.Clear();
             endingSaid.Clear();
-            Managed.ResetEndings();
+            Executor.Trips.ResetEndings();
         }
 
         public static string ToggleTrace()
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
                 AIObjectiveRescue rescue when rescue.Target != null => $" → {rescue.Target.Name}",
                 _ => ""
             };
-            string key = Managed.Describe(current) + target;
+            string key = Executor.Trips.Describe(current) + target;
             if (lastTrace.TryGetValue(character, out var last) && last == key) { return; }
             lastTrace[character] = key;
 
@@ -56,22 +56,22 @@ namespace CrewWorkPriorities
                 .Where(o => o != current && o.Priority > 0)
                 .OrderByDescending(o => o.Priority)
                 .Take(3)
-                .Select(o => $"{Managed.Describe(o)}={o.Priority:0.#}")
+                .Select(o => $"{Executor.Trips.Describe(o)}={o.Priority:0.#}")
                 .ToList();
             Log.Line(
-                $"[CWP 追蹤] {character.Name}[{job}]：{Managed.Describe(current)}{target} p={current?.Priority ?? 0:0.#}｜其次：{(others.Any() ? string.Join(", ", others) : "無")}",
+                $"[CWP 追蹤] {character.Name}[{job}]：{Executor.Trips.Describe(current)}{target} p={current?.Priority ?? 0:0.#}｜其次：{(others.Any() ? string.Join(", ", others) : "無")}",
                 Microsoft.Xna.Framework.Color.LightGray);
         }
 
         /// <summary>
-        /// One line for each of the bot's managed trips that ended since the last look (Managed.Endings.cs): how, what took
+        /// One line for each of the bot's managed trips that ended since the last look (Executor.TripEndings.cs): how, what took
         /// over, and how long it ran; the same trip ending the same way is printed at most every 30 s.
         /// </summary>
         private static void TraceEndings(AIObjectiveManager manager, Character character)
         {
-            Managed.Sweep(manager);
+            Executor.Trips.Sweep(manager);
             double now = Timing.TotalTime;
-            foreach (var ending in Managed.TakeEndings(character))
+            foreach (var ending in Executor.Trips.TakeEndings(character))
             {
                 var key = (character, $"{ending.Trip}|{ending.End}");
                 if (endingSaid.TryGetValue(key, out double last) && now - last < EndingHold) { continue; }

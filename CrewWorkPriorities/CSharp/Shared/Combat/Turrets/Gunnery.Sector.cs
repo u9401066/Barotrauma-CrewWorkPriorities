@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
                 // Vanilla zeroes the turret task when its room is unsafe (fire, water, no air) or the turret is ignored or
                 // claimed by ballast flora: the turret goes on cooldown so the next draft doesn't send it straight back.
                 : mateWatch.Priority <= 0f ? "砲塔暫時不能用（起火、進水或缺氧）"
-                : $"被叫去做別的（{Managed.Describe(current)}）";
+                : $"被叫去做別的（{Executor.Trips.Describe(current)}）";
             if (why != null)
             {
                 bool blocked = why == "到不了砲塔" || why.StartsWith("砲塔暫時不能用", StringComparison.Ordinal);

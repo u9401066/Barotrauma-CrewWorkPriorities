@@ -65,13 +65,13 @@ namespace CrewWorkPriorities
                 var manager = ManagerOf(s.Bot);
                 if (s.Trip != null)
                 {
-                    var end = Managed.EndOf(s.Trip, manager);
+                    var end = Executor.Trips.EndOf(s.Trip, manager);
                     bool inside = !s.Rod.Removed && s.Rod.Container == s.Target.Item;
-                    if (end != null && end.End == ManagedEnd.Running && !inside)
+                    if (end != null && end.End == TripEnd.Running && !inside)
                     {
                         if (now - s.Since < StowTimeout) { continue; }
-                        Managed.Drop(manager, s.Trip, ManagedEnd.TimedOut, "收燃料棒太久");
-                        end = Managed.EndOf(s.Trip, manager);
+                        Executor.Trips.Drop(manager, s.Trip, TripEnd.TimedOut, "收燃料棒太久");
+                        end = Executor.Trips.EndOf(s.Trip, manager);
                     }
                     // Taken for the next swap meanwhile (a rod with fuel left in its pocket), or gone: nothing to put away.
                     if (s.Rod.Removed || s.Rod.Container?.GetComponent<Reactor>() != null)
@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
                     if (inside)
                     {
                         if (s.Burns) { stowedHome++; } else { stowedEmpty++; }
-                        if (end?.End == ManagedEnd.Running) { Managed.Drop(manager, s.Trip, ManagedEnd.Completed, "燃料棒收好了"); }
+                        if (end?.End == TripEnd.Running) { Executor.Trips.Drop(manager, s.Trip, TripEnd.Completed, "燃料棒收好了"); }
                         continue;
                     }
                     stowedLeft++;
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // One errand at a time: after the rod job (or whatever came up), not instead of it.
-                if (Managed.Active(manager, out _) != null || !WorldState.IsAvailable(s.Bot))
+                if (Executor.Trips.Active(manager, out _) != null || !WorldState.IsAvailable(s.Bot))
                 {
                     if (now - s.Since < StowWait) { continue; }
                     stowing.Remove(s);
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
                 DropIfFails = false,
                 Equip = false
             };
-            Managed.Add(manager, trip, new ManagedInfo(GearKind.Stow, $"收好{rod.Name}", BurnUpPriority, Cond.None));
+            Executor.Trips.Add(manager, trip, new TripInfo(GearKind.Stow, $"收好{rod.Name}", BurnUpPriority, Cond.None));
             if (!manager.Objectives.Contains(trip))
             {
                 stowing.Remove(s);

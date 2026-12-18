@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
                 if (plan[i] >= 0) { kept++; continue; }
                 int at = hands[i].Target;
                 ReleasePost(bots[i], DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : at < 0 || !views[at].Open ? "砲塔不能用了"
-                    : board && posts.TryGetValue(bots[i], out var gone) && Parked(gone.Lease) ? $"被叫去做別的（{Managed.Describe(ManagerOf(bots[i])?.CurrentObjective)}）"
+                    : board && posts.TryGetValue(bots[i], out var gone) && Parked(gone.Lease) ? $"被叫去做別的（{Executor.Trips.Describe(ManagerOf(bots[i])?.CurrentObjective)}）"
                     : seats < had ? (DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低") : "換人：別的砲手更近或更強");
             }
             for (int i = 0; i < holders; i++)

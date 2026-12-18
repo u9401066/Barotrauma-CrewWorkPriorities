@@ -309,7 +309,7 @@ namespace CrewWorkPriorities
             if (items.Any(i => i.GetRootInventoryOwner() != bot && !TakeGate.May(i, bot, Audit.Mechanism.Stock))) { return null; }
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveFabricate(bot, manager, fab, recipe, items);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"做{recipe.TargetItem.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"做{recipe.TargetItem.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return null; }
             int amount = Math.Max(1, recipe.Amount);
             string what = job.Order != null ? $"{job.Order.Player.Name} 要的 {job.Order.Prefab.Name}" : job.Target.Label;

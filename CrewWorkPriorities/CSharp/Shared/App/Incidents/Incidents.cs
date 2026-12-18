@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         private static string Busy(AIObjectiveManager manager)
         {
             var current = manager.CurrentObjective;
-            return current == null ? "閒置" : $"{Managed.Describe(current)} p={current.Priority:0}";
+            return current == null ? "閒置" : $"{Executor.Trips.Describe(current)} p={current.Priority:0}";
         }
 
         private static string List(ICollection<string> items) =>

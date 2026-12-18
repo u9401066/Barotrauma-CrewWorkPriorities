@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             if (states.TryGetValue(character, out var state) && state.Objective != null && WorkingExtinguisher(state.Item) &&
                 Fixes.StowFire.On && FightsFire(character) && manager.Objectives.Contains(state.Objective))
             {
-                Managed.Drop(manager, state.Objective, ManagedEnd.Preempted, FireWhy);
+                Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, FireWhy);
                 Audit.Count(TidyMechanism, "還在滅火：滅火器不收（次）");
                 if (fireCallOffSaid.Add(character))
                 {

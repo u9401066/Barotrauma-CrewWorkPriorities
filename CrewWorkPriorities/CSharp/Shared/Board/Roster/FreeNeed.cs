@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         Refueling = 256,
         /// <summary>Escaping a fire or a blast (FireSafety.Escaping, Meltdown.Evacuating).</summary>
         Escape = 512,
-        /// <summary>On one of CWP's managed trips (Managed.Active).</summary>
+        /// <summary>On one of CWP's managed trips (Executor.Trips.Active).</summary>
         Trip = 1024,
         /// <summary>Wounded or off duty (Casualty.IsWounded, Triage.OffDuty).</summary>
         Unfit = 2048,

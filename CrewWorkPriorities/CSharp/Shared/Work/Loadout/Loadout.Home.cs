@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool StationSide(AIObjectiveManager manager, Character character, Profile profile, TaskSpawner.BotState state, double now)
         {
-            if (Managed.Active(manager, out _) != null || HomeScope.Recall) { return false; }
+            if (Executor.Trips.Active(manager, out _) != null || HomeScope.Recall) { return false; }
             if (Recharge.TryStart(manager, character, float.NegativeInfinity, now)) { return true; }
             if (Ownership.TryCarryBack(manager, character, float.NegativeInfinity, now)) { return true; }
             if (nextWalk.TryGetValue(character, out double next) && now < next) { return false; }
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
                 DebugLogWhenFails = false,
                 requiredCondition = () => OnOwnSub(character) && character.CurrentHull != null
             };
-            Managed.Add(manager, walk, new ManagedInfo(GearKind.Carry, $"上船拿{label}", priority, Cond.None) { Medical = medical });
+            Executor.Trips.Add(manager, walk, new TripInfo(GearKind.Carry, $"上船拿{label}", priority, Cond.None) { Medical = medical });
             walksAboard++;
             Log.Detail(LogArea.Home, $"[CWP 哨站] {character.Name} 在站裡，缺 {label}：先回船上拿（船上的東西在船上拿）", Color.LightBlue);
             return true;
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             }
             foreach (var entry in CarryFor(character, profile))
             {
-                float priority = Managed.CarryPriority(entry.Priority, IsMedical(entry));
+                float priority = Executor.Trips.CarryPriority(entry.Priority, IsMedical(entry));
                 if (priority <= best || !WorldState.Holds(entry.When) || Waiting(entry, false)) { continue; }
                 int have = CountCarried(character, entry);
                 if (have >= entry.Count || (have > 0 && LeaveForOthers(entry, now)) || Escort.LeftBehind(character, entry) || !Tidy.HasRoom(character, entry)) { continue; }

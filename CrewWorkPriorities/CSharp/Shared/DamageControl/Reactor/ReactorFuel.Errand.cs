@@ -11,8 +11,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class ReactorFuel
     {
-        /// <summary>The Errand source id of reactor rod jobs (WorkKey.Sub; IMPL WP4's list).</summary>
-        private const int ErrandSource = 28;
 
         /// <summary>Registers a rod job as an Errand lease (claims on): a Ship task with the rod's seconds as its clock, so no mind declines it.</summary>
         private static void RegisterErrand(Watch watch, Job job)
@@ -25,7 +23,7 @@ namespace CrewWorkPriorities
                 var manager = ManagerOf(bot);
                 float clock = SafeNow(watch, out _);
                 if (float.IsInfinity(clock)) { clock = Settings.Lead; }
-                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, watch.Item.ID, ErrandSource), $"{objective.What}{watch.Item.Name}", "燃料管理",
+                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, watch.Item.ID, (int)ErrandSource.ReactorRod), $"{objective.What}{watch.Item.Name}", "燃料管理",
                     LeaseRules.ClassValue(WorkClass.Ship), clock, hull?.ID ?? 0, WorkClass.Ship, WorkNeeds.BothHands);
                 var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.None);
                 var verdict = Leases.Request(bot, offer, need, "2.20.7 的換燃料棒", objective, () => Executor.Alive(manager, objective), out var lease, out _,

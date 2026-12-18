@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
-                Managed.Add(manager, move, new ManagedInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None));
+                Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None));
                 if (!manager.Objectives.Contains(move)) { return false; }
                 var t = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = line.Oxygen, Started = now };
                 trip = t;
@@ -241,7 +241,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster. The carry goes into our station: far work for a tethered bot.
-                bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) && Managed.Active(manager, out _) == null &&
+                bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) && Executor.Trips.Active(manager, out _) == null &&
                     !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RestockPriority);
                 var need = FreeNeed.Legacy(Settings.RestockPriority, FreeClaims.Caregiver | FreeClaims.Trip, FreeFlags.Far | FreeFlags.MainSub);
                 if (!RosterSweep.Free(c, need, "Upkeep.PickCarrier", legacy)) { continue; }

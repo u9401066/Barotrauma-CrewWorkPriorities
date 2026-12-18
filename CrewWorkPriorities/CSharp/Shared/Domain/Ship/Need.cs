@@ -42,6 +42,14 @@ namespace CrewWorkPriorities
         Advise,
         /// <summary>Nobody can: say so (I1).</summary>
         Announce,
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.2): put an empty unit into a powered refiller or recharger (oxygen tanks, cells).</summary>
+        Refill,
+        /// <summary>2.22.7 (C0, §3.2): vanilla's recycle recipe (an empty welding fuel tank and ethanol at a fabricator).</summary>
+        Recycle,
+        /// <summary>2.22.7 (C0, §3.6, D6): take what the players put in the designated deconstruct bin to the deconstructor.</summary>
+        DeconBin,
+        /// <summary>2.22.7 (C0, §3.6, D6): move surplus that can be sold into the cabinet the players designated as the sale pile.</summary>
+        SalePile,
     }
 
     /// <summary>One way of meeting a need: what to do, to what, what it gains, what it costs and what the taker needs.</summary>

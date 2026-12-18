@@ -363,7 +363,7 @@ namespace CrewWorkPriorities
             if (bot?.AIController is not HumanAIController bai || !TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return false; }
             var manager = bai.ObjectiveManager;
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"取出{item.Name}", ClearPriority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"取出{item.Name}", ClearPriority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
             var started = new Clearing { Bot = bot, Objective = objective, Item = item, Started = now };
             clearing = started;

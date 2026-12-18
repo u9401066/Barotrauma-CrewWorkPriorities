@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
             }
             var manager = ai.ObjectiveManager;
             var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
-            Managed.Add(manager, move, new ManagedInfo(job.Draw ? GearKind.Stock : GearKind.Stow, $"{(job.Draw ? "從哨站補" : "補庫存")}→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+            Executor.Trips.Add(manager, move, new TripInfo(job.Draw ? GearKind.Stock : GearKind.Stow, $"{(job.Draw ? "從哨站補" : "補庫存")}→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
             if (!manager.Objectives.Contains(move)) { return null; }
             Note($"{bot.Name} {(job.Draw ? "從哨站拿" : "收好")} {item.Name} → {container.Item.Name} @ {Storage.HullName(container.Item.CurrentHull)}（{job.Target.Label} 不夠）");
             return move;

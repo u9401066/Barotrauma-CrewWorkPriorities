@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
             job.Bot = character;
             job.Started = now;
             moves.Add(job);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, job.Gather ? $"集中{job.Item.Name}" : $"歸位{job.Item.Name}", Settings.ReshelvePriority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, job.Gather ? $"集中{job.Item.Name}" : $"歸位{job.Item.Name}", Settings.ReshelvePriority, Cond.Peace));
             // 2.21: an Errand lease. Its expiry is the move's own timeout, now (Storage.Update takes it off with "一直在做…").
             RosterSweep.Claim(character, ErrandSource.StorageMove, job.Item.ID, $"{(job.Gather ? "集中" : "歸位")}@{job.Item.Name}", "Storage", WorkClass.Upkeep, job.To.Item.CurrentHull,
                 objective, held: () => moves.Contains(job), lapse: () => job.Started = double.NegativeInfinity);

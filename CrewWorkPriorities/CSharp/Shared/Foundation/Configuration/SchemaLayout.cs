@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             "runtimefixes.snapshot", "runtimefixes.settingsmenu", "boardfixes.record", "shipfixes.starvedwhy",
             // 2.22.4 (SPEC-2.22.4 §8): the unsampled patch timing is a diagnostic.
             "runtimefixes.patchclock",
+            // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the host-side consumption file is upkeep of the host's disk, not an older path.
+            "stockfixes.persist",
         };
 
         /// <summary>
@@ -51,6 +53,10 @@ namespace CrewWorkPriorities
             // key applies at once (each is read at use time, once a second); coverwait is a number on CareFixes' Medical tab, as
             // 2.22.5's waterrange stays on its section's tab beside a Restore switch (the layout has no "applies with" link).
             "carefixes.craftincrisis",
+            // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the stock ledger, the purchase list, the storage rows and wreck salvage are new
+            // behaviour; salvagewrecks sits beside salvage (IncidentFixes' Combat tab). jobswave2 stays Restore (Advanced).
+            // triphours goes with ledger and keeptrips with persist (no "applies with" link in the layout: each is read at use).
+            "stockfixes.ledger", "stockfixes.advisebuy", "stockfixes.storage", "incidentfixes.salvagewrecks",
         };
 
         /// <summary>
@@ -72,6 +78,9 @@ namespace CrewWorkPriorities
             // 2.22.5 (integrator, NOTES-K2 §2): the recovery machine is built with its deadline (RecoveryBook.BuildMachine) and
             // rebuilt only when no checklist is live or at the round start, so a new deadline waits for that.
             "incidentfixes.recoverydeadline",
+            // 2.22.7 (C0, SPEC-2.22.7 §4.4): the consumption file is read at the round start (ConsumptionFile.Load), and the
+            // executor is never switched in the middle of live trips (D-7.13).
+            "stockfixes.persist", "boardfixes.jobswave2",
         };
 
         /// <summary>Entries whose tab is not their section's (§6: starvedwhy is in Comms).</summary>
@@ -86,6 +95,10 @@ namespace CrewWorkPriorities
             ["incidentfixes.recovery"] = SettingTab.Damage,
             ["incidentfixes.recoverydoors"] = SettingTab.Damage,
             ["incidentfixes.recoverydeadline"] = SettingTab.Damage,
+            // 2.22.7 (C0, SPEC-2.22.7 §8; zh-TW summary: 記錄檔案在「進階／維運」): the consumption file and its size are the
+            // host's upkeep, on Advanced; the ledger, the purchase list and the storage rows stay on StockFixes' Logistics tab.
+            ["stockfixes.persist"] = SettingTab.Advanced,
+            ["stockfixes.keeptrips"] = SettingTab.Advanced,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>
@@ -176,7 +189,7 @@ namespace CrewWorkPriorities
                 "Gunnery", "IncidentFixes");
             Put(SettingTab.Logistics, "Supplies", "Storage", "Pockets", "Precious", "Empties", "FloorSweep", "Lending", "Outfit", "GearFixes",
                 "Home", "HomeFixes", "HomePort", "HomeRequests", "HomeStock", "StationFixes", "Departure", "Escort", "Sites",
-                "SiteWork", "Mining", "Trail", "Helm", "Carry", "Readiness", "Lights", "Refuel", "Tidy");
+                "SiteWork", "Mining", "Trail", "Helm", "Carry", "Readiness", "Lights", "Refuel", "Tidy", "StockFixes");
             Put(SettingTab.Comms, "Speech", "Logging", "Audit", "RuntimeFixes");
             // Neurotrauma's section names its own tab (SettingsSection.Tab, Integrations/Neurotrauma; a mod's name stays out of here, R26).
             Put(SettingTab.Compat, "Integrations", "ContentFixes", "SafetyFixes");

@@ -147,13 +147,13 @@ namespace CrewWorkPriorities
                 // A bot the run doesn't decide for (a mask the ration sent it for, nothing planned): on CWP's diving gear
                 // trip, fleeing a wet (not yet deadly) room only to come back for the gear seconds later loses the race
                 // with the water; vanilla takes over once the pressure is lethal (review: per bot, not per setting).
-                if (original > Managed.DivePriority && character.CurrentHull is Hull hull)
+                if (original > Executor.Trips.DivePriority && character.CurrentHull is Hull hull)
                 {
                     bool owned = SuitRun.Owns(character);
                     if (SuitRun.HoldsSafety(owned, owned && SuitRun.HoldsFindSafety(manager, character), DivingGear.FetchingDivingGear(manager, character),
                         character.IsLowInOxygen, hull.LethalPressure > 0f, hull.FireSources.Count > 0))
                     {
-                        Set(__instance, ref __result, (owned ? SuitRun.RunPriority(character) : Managed.DivePriority) - 0.1f);
+                        Set(__instance, ref __result, (owned ? SuitRun.RunPriority(character) : Executor.Trips.DivePriority) - 0.1f);
                     }
                 }
                 return;
@@ -185,15 +185,15 @@ namespace CrewWorkPriorities
                 return;
             }
 
-            if (Managed.TryGet(__instance, out var managed))
+            if (Executor.Trips.TryGet(__instance, out var managed))
             {
-                float gear = Managed.PriorityFor(managed);
+                float gear = Executor.Trips.PriorityFor(managed);
                 // Medicine is never deferred: a bandage or morphine at hand buys time for the next casualty.
                 // Fuel rods too, except for the bot given the power job (Dispatch): the reactor gets one pair of hands.
                 if (DamageControl.Active && !managed.Medical && (managed.Kind is GearKind.Carry or GearKind.Wear or GearKind.Return or GearKind.Stow or GearKind.Stock ||
                     (managed.Kind == GearKind.Fuel && Dispatch.DefersFuel(character)))) { gear = Math.Min(gear, Config.MinPriority); }
                 // Otherwise the bot flip-flops between the cabinet and the repairs and never gets there.
-                else if (DamageControl.Active && managed.Medical && manager.CurrentObjective == __instance) { gear = Math.Max(gear, Managed.MedicalTripPriority); }
+                else if (DamageControl.Active && managed.Medical && manager.CurrentObjective == __instance) { gear = Math.Max(gear, Executor.Trips.MedicalTripPriority); }
                 // The suit trip while the bot's own room is about to crush it: above orders and the way out of the flames (SuitRun).
                 if (managed.Kind == GearKind.Dive && gear > 0f && SuitRun.Urgent(character)) { gear = Math.Max(gear, SuitRun.RunPriority(character)); }
                 Set(__instance, ref __result, gear);

@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             var current = manager.CurrentObjective;
             if (current == null) { return false; }
             return current is AIObjectiveCleanupItem || current is AIObjectiveCleanupItems ||
-                (Managed.TryGet(current, out var info) && info.Kind == GearKind.Stow);
+                (Executor.Trips.TryGet(current, out var info) && info.Kind == GearKind.Stow);
         }
 
         private const double HotMemory = 900.0;
@@ -314,7 +314,7 @@ namespace CrewWorkPriorities
                   (path.CurrentIndex > 0 ? $"上一點 {Node(path.Nodes[path.CurrentIndex - 1])}，" : "") +
                   $"目前 {Node(path.CurrentNode)}，下一點 {Node(path.NextNode)}" + (path.Unreachable ? "（走不到）" : "");
             return $"{character.Name}[{job}] @{Place(character.CurrentHull)}（{character.WorldPosition.X:0},{character.WorldPosition.Y:0}）" +
-                $" {seconds:0} 秒沒前進｜在做 {Managed.Describe(manager.CurrentObjective)}" +
+                $" {seconds:0} 秒沒前進｜在做 {Executor.Trips.Describe(manager.CurrentObjective)}" +
                 $"，要去 {name}@{Place(targetHull)}（{distance:0.#} m）｜{route}" +
                 (character.IsClimbing ? "｜在梯子上" : "") + (character.InWater ? "｜在水中" : "") + AIObjectiveOutsideRescue.TowState(character);
         }

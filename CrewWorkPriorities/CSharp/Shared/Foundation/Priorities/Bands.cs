@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         public const float LeaveHazard = 59.45f;
         /// <summary>59.5: the combat loadout trip (Fixes.GearPriority's default); also Config.DefaultArmPriority (LowestOrderPriority − 0.5).</summary>
         public const float GearTrip = 59.5f;
-        /// <summary>59.6: the diving-suit trip and a serious husk treatment (Managed.DivePriority, HuskMeds: TopPriority + 0.6).</summary>
+        /// <summary>59.6: the diving-suit trip and a serious husk treatment (Executor.Trips.DivePriority, HuskMeds: TopPriority + 0.6).</summary>
         public const float SuitTrip = 59.6f;
         /// <summary>59.7: the reactor warden called back (AIObjectiveFuelWatch.RecallPriority); also the cap LowestOrderPriority − 0.3.</summary>
         public const float FuelRecall = 59.7f;

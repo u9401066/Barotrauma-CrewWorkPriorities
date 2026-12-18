@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             if ((f & FreeClaims.Breach) != 0 && SelfRescue.IsBreaching(c)) { return "在破牆脫困"; }
             if ((f & FreeClaims.Helper) != 0 && Teamwork.IsHelper(c)) { return "在幫忙"; }
             if ((f & FreeClaims.Refueling) != 0 && ReactorFuel.IsRefueling(c)) { return "在換燃料棒"; }
-            if ((f & FreeClaims.Trip) != 0 && (c.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && Managed.Active(m, out _) != null) { return "在跑腿"; }
+            if ((f & FreeClaims.Trip) != 0 && (c.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && Executor.Trips.Active(m, out _) != null) { return "在跑腿"; }
             if ((f & FreeClaims.Caregiver) != 0 && WorldState.IsCaregiver(c)) { return "要留給病人"; }
             return null;
         }

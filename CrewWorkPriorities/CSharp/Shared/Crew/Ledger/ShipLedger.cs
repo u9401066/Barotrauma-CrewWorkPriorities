@@ -1,5 +1,8 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P2 ledger (the bodies, the trip ledger later). The read API below is
 // frozen for the other packages: P3's monitors (I1) and P4's air alert read it; P1's DomainHost is its only writer.
+// 2.22.7 C0 (SPEC-2.22.7 §3.1, §4.2): the stock targets (StockWant): written with the stocks in the Detect stage (the stock
+// ledger, K1, every second from its last count), sealed with them, read by Recovery, Readiness, Harbor and Board/Risk through
+// TryWant, so lower layers read targets without naming Logistics. Empty until K1 writes them (every reader keeps its old source).
 using System;
 using System.Collections.Generic;
 
@@ -22,6 +25,8 @@ namespace CrewWorkPriorities
         private static readonly List<Need> buildingNeeds = new List<Need>();
         /// <summary>The declarations being made this second.</summary>
         private static readonly List<Uncovered> buildingUncovered = new List<Uncovered>();
+        /// <summary>2.22.7: the stock targets being written this second (one per stock: the same id twice keeps the last).</summary>
+        private static readonly List<StockWant> buildingWants = new List<StockWant>();
 
         /// <summary>The last sealed stocks.</summary>
         private static List<StockLevel> stocks = new List<StockLevel>();
@@ -33,6 +38,8 @@ namespace CrewWorkPriorities
         private static List<Need> needs = new List<Need>();
         /// <summary>The last published declarations.</summary>
         private static List<Uncovered> uncovered = new List<Uncovered>();
+        /// <summary>2.22.7: the last sealed stock targets.</summary>
+        private static List<StockWant> wants = new List<StockWant>();
 
         /// <summary>Game seconds of the sealed picture (NaN: nothing yet this round).</summary>
         public static double At { get; private set; } = double.NaN;
@@ -51,6 +58,20 @@ namespace CrewWorkPriorities
 
         /// <summary>The "nobody can" declarations of the last second (I1).</summary>
         public static IReadOnlyList<Uncovered> Uncovered => uncovered;
+
+        /// <summary>2.22.7 (C0, §3.1): every stock target of the last second (empty while the stock ledger writes none).</summary>
+        public static IReadOnlyList<StockWant> Wants => wants;
+
+        /// <summary>2.22.7 (C0, §3.3): the last target of a stock (false: none was written last second: the reader keeps its own source).</summary>
+        public static bool TryWant(StockId id, out StockWant want)
+        {
+            foreach (var w in wants)
+            {
+                if (w.Id.Equals(id)) { want = w; return true; }
+            }
+            want = default;
+            return false;
+        }
 
         /// <summary>The last reading of a stock (false: none was written last second).</summary>
         public static bool TryStock(StockId id, out StockLevel level)
@@ -83,6 +104,7 @@ namespace CrewWorkPriorities
             buildingClocks.Clear();
             buildingNeeds.Clear();
             buildingUncovered.Clear();
+            buildingWants.Clear();
             building = now;
         }
 
@@ -95,6 +117,16 @@ namespace CrewWorkPriorities
         /// <summary>Writes a countdown into this second's picture (a Detect stage, through its context).</summary>
         internal static void Clock(in Countdown countdown) => buildingClocks.Add(countdown);
 
+        /// <summary>2.22.7 (C0, §3.1): writes a stock target into this second's picture (the Detect stage, through its context); the same id twice keeps the last.</summary>
+        internal static void Want(in StockWant want)
+        {
+            for (int i = 0; i < buildingWants.Count; i++)
+            {
+                if (buildingWants[i].Id.Equals(want.Id)) { buildingWants[i] = want; return; }
+            }
+            buildingWants.Add(want);
+        }
+
         /// <summary>Seals the stocks and countdowns: from now on readers see this second's (the host, after the Detect stages).</summary>
         internal static void Seal()
         {
@@ -106,6 +138,8 @@ namespace CrewWorkPriorities
                 if (c.Known) { k.Add(c); }
             }
             known = k;
+            // 2.22.7: the targets with the stocks (an empty picture reuses the empty list: no allocation while nobody writes one).
+            wants = buildingWants.Count == 0 && wants.Count == 0 ? wants : new List<StockWant>(buildingWants);
             At = building;
         }
 
@@ -138,6 +172,7 @@ namespace CrewWorkPriorities
             known = new List<Countdown>();
             needs = new List<Need>();
             uncovered = new List<Uncovered>();
+            wants = new List<StockWant>();
             At = double.NaN;
         }
     }

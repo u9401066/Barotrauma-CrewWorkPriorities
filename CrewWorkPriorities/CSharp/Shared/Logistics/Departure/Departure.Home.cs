@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
                         return true;
                     }
                     var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
-                    Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None));
+                    Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None));
                     recallJobs[c] = (move, item, now);
                     Log.Detail(LogArea.Home, $"[CWP 哨站] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
                     return true;
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
             if (best == null) { return false; }
             alongTried.Add(best);
             var get = new AIObjectiveGetItem(c, best, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
-            Managed.Add(manager, get, new ManagedInfo(GearKind.Stow, $"帶上船{best.Name}", RecallPriority(c), Cond.None));
+            Executor.Trips.Add(manager, get, new TripInfo(GearKind.Stow, $"帶上船{best.Name}", RecallPriority(c), Cond.None));
             recallJobs[c] = (get, best, now);
             pickups.Add(get);
             takenAlong++;

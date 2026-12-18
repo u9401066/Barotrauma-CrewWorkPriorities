@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             if (SuitFirst(urgent, c.Bleeding, Flooding(c), Fetching(manager, c)))
             {
                 why = "suit";
-                ceiling = Managed.DivePriority - 0.1f;
+                ceiling = Executor.Trips.DivePriority - 0.1f;
             }
             if (DamageControl.Active)
             {

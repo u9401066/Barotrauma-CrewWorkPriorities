@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             After(1, "spot go", () =>
             {
                 var go = new AIObjectiveGoTo(goal, bot, manager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false, requiredCondition = () => bot.CurrentHull == goal };
-                Managed.Add(manager, go, new ManagedInfo(GearKind.Carry, "測試路線", 69f, Cond.None));
+                Executor.Trips.Add(manager, go, new TripInfo(GearKind.Carry, "測試路線", 69f, Cond.None));
             });
             Vector2 start = Vector2.Zero;
             for (int t = 2; t <= 40; t += 2)

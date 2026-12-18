@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
             var manager = ManagerOf(bot);
             // 2.22.2 review (spec-6): a job started after the battle (the combat flag still up) isn't held to peace.
             var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, when));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, when));
             var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done, AfterBattle = when == Cond.None };
             job = started;
             failReason = fail;
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster.
                 bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && Managed.Active(manager, out _) == null &&
+                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && Executor.Trips.Active(manager, out _) == null &&
                     !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
                 if (!RosterSweep.Free(c, need, "AmmoStock.PickBot", legacy) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 var profile = Config.GetProfile(c);

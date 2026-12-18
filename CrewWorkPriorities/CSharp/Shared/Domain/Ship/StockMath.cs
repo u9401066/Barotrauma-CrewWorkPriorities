@@ -17,6 +17,25 @@ namespace CrewWorkPriorities
         public static float ReorderPoint(float useRate, float leadSeconds, float safety) =>
             Math.Max(0f, useRate) * Math.Max(0f, leadSeconds) + Math.Max(0f, safety);
 
+        /// <summary>
+        /// 2.22.7 (C0, SPEC-2.22.7 §3.1, APPROX A-7.2): the top-up target in port or before departure: the base (D5) or the use of one
+        /// trip plus the extra, whichever is more; <paramref name="ratePerHour"/> units per hour over <paramref name="tripHours"/>.
+        /// </summary>
+        public static float Want(float baseCount, float ratePerHour, float tripHours, float extra) =>
+            Math.Max(Math.Max(0f, baseCount), (float)Math.Ceiling(Math.Max(0f, ratePerHour) * Math.Max(0f, tripHours)) + Math.Max(0f, extra));
+
+        /// <summary>
+        /// 2.22.7 (C0, §3.5, APPROX A-7.1): a rate smoothed over trips, new = old + alpha · (trip − old); a NaN old rate takes
+        /// the trip's, a NaN trip keeps the old one.
+        /// </summary>
+        public static float Smoothed(float oldRate, float tripRate, float alpha)
+        {
+            if (float.IsNaN(tripRate)) { return oldRate; }
+            if (float.IsNaN(oldRate)) { return tripRate; }
+            float a = Math.Min(1f, Math.Max(0f, alpha));
+            return oldRate + a * (tripRate - oldRate);
+        }
+
         /// <summary>A need's deadline: the driving clock minus the fastest remedy's time (+infinity stays +infinity; never below 0).</summary>
         public static float Deadline(float clock, float fastestRemedy) =>
             float.IsInfinity(clock) || float.IsNaN(clock) ? float.PositiveInfinity : Math.Max(0f, clock - Math.Max(0f, fastestRemedy));

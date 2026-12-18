@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// What a bot is doing, in words, for the journal and cwp_board who (vanilla's objectives by name; App may connect
-        /// Managed.Describe for CWP's trips).
+        /// Executor.Trips.Describe for CWP's trips).
         /// </summary>
         public static Func<AIObjective, string> Describe = DescribeVanilla;
 

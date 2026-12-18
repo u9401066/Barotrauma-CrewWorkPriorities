@@ -78,7 +78,10 @@ namespace CrewWorkPriorities
             Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",
                 // 2.22.5 (C0, §10.1): 潛水衣 (the suit deadline). 查看 (the survey) is already Movement's (2.20 Investigation).
-                "潛水衣");
+                "潛水衣",
+                // 2.22.7 (C0, SPEC-2.22.7 §4.4, §10.1): 庫存 is the 2.22.1 tag (above); 拾回 (wreck and ruin salvage), 雜務 (the
+                // wave-2 chores), 採購 (the purchase list).
+                "拾回", "雜務", "採購");
             Put(LogArea.Home, "哨站", "母港", "玩家要求");
             Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");

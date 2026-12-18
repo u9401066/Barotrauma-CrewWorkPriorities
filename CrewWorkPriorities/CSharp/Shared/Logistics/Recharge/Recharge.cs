@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     /// swapped below <see cref="HealthScanner.Settings.Below"/>, an empty slot takes the fullest cell there is when none is
     /// charged (<see cref="ScannerMin"/>), and no cell at all is said (<see cref="HealthScanner.NoCell"/>), not skipped silently.
     /// </summary>
-    internal static class Recharge
+    internal static partial class Recharge
     {
         internal static Module Register() => new Module("隨手充電換氣") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Recharge", Settings.Load) } };
 
@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
             job = started;
             RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
                 held: () => job == started, lapse: () => started.Lapsed = true);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
             string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
             if (scanner) { HealthScanner.NoteSwap(character, gear, spent, carriesFresh); }
             else
@@ -353,7 +353,7 @@ namespace CrewWorkPriorities
             if (manager != null && manager.Objectives.Contains(current.Objective))
             {
                 bool lapsed = running && current.Lapsed && now - current.Started < limit;
-                Managed.Drop(manager, current.Objective, lapsed ? ManagedEnd.Preempted : running ? ManagedEnd.TimedOut : ManagedEnd.Removed, lapsed ? "換電池換氧氣：一直在做別的，租約逾時" : "換電池換氧氣做太久或被叫走");
+                Executor.Trips.Drop(manager, current.Objective, lapsed ? TripEnd.Preempted : running ? TripEnd.TimedOut : TripEnd.Removed, lapsed ? "換電池換氧氣：一直在做別的，租約逾時" : "換電池換氧氣做太久或被叫走");
             }
             job = null;
             if (current.Objective.Swapped)

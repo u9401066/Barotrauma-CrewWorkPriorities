@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
                     var held = BestHeld(bot, arm, out float heldScore);
                     if ((pass == 0) != (held == null)) { continue; }
                     // A more urgent CWP errand (e.g. a medic restocking) finishes first; retried next plan.
-                    if (Managed.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Managed.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
+                    if (Executor.Trips.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Executor.Trips.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
                     if (handovers.ContainsKey(bot) || handovers.Values.Any(h => h.Keyholder == bot)) { continue; }
                     var pick = Pick(bot, arm, pool, heldScore, locked, out bool sawLocked, out bool sawFailed, out string skipped);
                     if (pick != null)
@@ -193,14 +193,14 @@ namespace CrewWorkPriorities
         private static void Give(Character bot, ArmEntry arm, AIObjectiveManager manager, Item weapon)
         {
             float priority = ArmPriority(arm);
-            Managed.Prune(manager, below: priority);
+            Executor.Trips.Prune(manager, below: priority);
             var objective = new AIObjectiveGetItem(bot, weapon, manager, equip: false)
             {
                 MustBeSpecificItem = true,
                 AllowStealing = false,
                 SpeakIfFails = false
             };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Arm, weapon.Name, priority, Cond.Boarded));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, weapon.Name, priority, Cond.Boarded));
             pending[bot] = new Pending
             {
                 Objective = objective,

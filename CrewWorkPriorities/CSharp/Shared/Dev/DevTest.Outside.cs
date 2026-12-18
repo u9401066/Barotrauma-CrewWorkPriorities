@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
                 Log($"情境 suits{(off ? "（對照：原版）" : "（CWP）")}：{bot.Name} 在 {Storage.HullName(bot.CurrentHull)}｜{List()}");
                 var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
                 find = new AIObjectiveFindDivingGear(bot, needsDivingSuit: true, manager);
-                Managed.Add(manager, find, new ManagedInfo(GearKind.Carry, "測試潛水衣", 69f, Cond.None));
+                Executor.Trips.Add(manager, find, new TripInfo(GearKind.Carry, "測試潛水衣", 69f, Cond.None));
                 started = Timing.TotalTime;
                 last = bot.WorldPosition;
             });

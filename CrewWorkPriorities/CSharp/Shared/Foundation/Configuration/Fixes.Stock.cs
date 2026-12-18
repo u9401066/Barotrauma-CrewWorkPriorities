@@ -3,7 +3,10 @@
 // switch off for the round (Fixes.LegacyRound).
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the stock targets, the crafting and the deconstruct bin. On by default; "false" is 2.22.0.</summary>
+    /// <summary>
+    /// &lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the stock targets, the crafting and the deconstruct bin. On by default; "false" is
+    /// 2.22.0. &lt;StockFixes&gt; (2.22.7): the stock ledger, its file, the purchase list and the storage rows.
+    /// </summary>
     internal static partial class Fixes
     {
         /// <summary>stock (P3): docked at home, stocks below their target (suits, oxygen, welding fuel, extinguishers, rods, cells) are refilled.</summary>
@@ -12,5 +15,33 @@ namespace CrewWorkPriorities
         public static readonly Switch HomeCraft = Add("HomeFixes", "craft", true, "在家自動製作");
         /// <summary>deconbin (P3, D6): what players put in the designated deconstruct bin (cwp_storage decon) is taken to the deconstructor.</summary>
         public static readonly Switch DeconBin = Add("HomeFixes", "deconbin", true, "指定拆解箱");
+
+        // 2.22.7 C0 (SPEC-2.22.7 §4.4, §8): <StockFixes>, a new section on the Logistics tab. Frozen after C0 (integrator); K1
+        // reads ledger, persist, advisebuy, triphours and keeptrips, K2 storage. Off in a cwp_board legacy round (persist too:
+        // a legacy round must not change the rates, D-7.12). Kinds, tabs and timing: SchemaLayout.cs.
+        /// <summary>
+        /// ledger (K1, §3.1, Feature): one target table at sea and in port (StockRules), each stock's level and target written once
+        /// (ShipLedger.Want), every gap a need with its remedies in order. Off: 2.22.6 (StockTargets counts itself docked).
+        /// </summary>
+        public static readonly Switch StockLedger = Add("StockFixes", "ledger", true, "庫存帳");
+        /// <summary>
+        /// persist (K1, §3.5, Ops; read at the round start): the consumption rates and the trip ledger in a host-side file per
+        /// campaign (never in the save, D8). Off: nothing read or written, default rates.
+        /// </summary>
+        public static readonly Switch StockPersist = Add("StockFixes", "persist", true, "記錄消耗");
+        /// <summary>
+        /// advisebuy (K1, §3.4, Feature; needs ledger): the purchase list (cwp_ready, the docked summary, one calm line per stay,
+        /// with the cheapest store's price when docked). Off: no list, no line.
+        /// </summary>
+        public static readonly Switch StockAdviseBuy = Add("StockFixes", "advisebuy", true, "建議購買");
+        /// <summary>
+        /// storage (K2, §3.2 Storage row, Feature): free cabinet room per zone is a ledger row (10 % free); full, the crew moves
+        /// or piles for sale at home. Off: no storage rows.
+        /// </summary>
+        public static readonly Switch StockStorage = Add("StockFixes", "storage", true, "收納容量");
+        /// <summary>triphours (K1, with ledger): the trip length (hours) assumed until the ledger has recorded trips.</summary>
+        public static readonly Number TripHours = AddNumber("StockFixes", "triphours", 1f, 0.25f, 6f);
+        /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>
+        public static readonly Number KeepTrips = AddNumber("StockFixes", "keeptrips", 200f, 50f, 1000f);
     }
 }

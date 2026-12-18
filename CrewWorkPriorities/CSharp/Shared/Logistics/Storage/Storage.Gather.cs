@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once per tick: each move under way finished, was called away, failed or timed out (120 s). A finished one stays
-        /// put for 10 minutes; one called away (the trip's ending, <see cref="Managed.EndOf"/>) is tried again in a minute;
+        /// put for 10 minutes; one called away (the trip's ending, <see cref="Executor.Trips.EndOf"/>) is tried again in a minute;
         /// a cabinet the bot couldn't get to is left out for that bot; anything else waits 20 minutes, and what fell on the
         /// floor goes to the floor sweep.
         /// </summary>
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
                 bool present = manager != null && manager.Objectives.Contains(job.Objective);
                 bool running = present && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot);
                 if (running && now - job.Started < MoveTimeout) { continue; }
-                if (present) { Managed.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? ManagedEnd.TimedOut : ManagedEnd.Preempted, WhyOff(manager, job.Objective, running, MoveTimeout)); }
+                if (present) { Executor.Trips.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? TripEnd.TimedOut : TripEnd.Preempted, WhyOff(manager, job.Objective, running, MoveTimeout)); }
                 moves.RemoveAt(i);
                 if (job.Item.Removed) { continue; }
                 Settle(job, manager, now);
@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
         /// work all that time, or the bot can't go now.
         /// </summary>
         internal static string WhyOff(AIObjectiveManager manager, AIObjective objective, bool running, double timeout) =>
-            !running ? "人走不開" : manager.CurrentObjective != objective ? $"一直在做 {Managed.Describe(manager.CurrentObjective)}" : $"{timeout:0} 秒還沒做完";
+            !running ? "人走不開" : manager.CurrentObjective != objective ? $"一直在做 {Executor.Trips.Describe(manager.CurrentObjective)}" : $"{timeout:0} 秒還沒做完";
 
         private static void Settle(Move job, AIObjectiveManager manager, double now)
         {
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
                 Log.Line($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen);
                 return;
             }
-            var ending = Managed.EndOf(job.Objective, manager);
+            var ending = Executor.Trips.EndOf(job.Objective, manager);
             if (ending != null && ending.Interrupted)
             {
                 skip[item] = now + InterruptHold;

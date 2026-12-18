@@ -29,6 +29,8 @@
   <cwp.setting.boardfixes.helmhold.desc>The bot at the helm keeps it unless it is down, unfit, ordered away or escaping.</cwp.setting.boardfixes.helmhold.desc>
   <cwp.setting.boardfixes.record>Record board solves</cwp.setting.boardfixes.record>
   <cwp.setting.boardfixes.record.desc>Write one line per solve to the board folder for the replay tool. For debugging.</cwp.setting.boardfixes.record.desc>
+  <cwp.setting.boardfixes.jobswave2>Chores assigned by the work board</cwp.setting.boardfixes.jobswave2>
+  <cwp.setting.boardfixes.jobswave2.desc>Storage, sweeping, tidying, empties, refuelling, recharging, upkeep, returning things, extinguishers, the fabricator, lending, turret ammo, sidearms, the armory, combat gear and cures: the work board picks who goes. Off: each feature picks its own bot. Applies next round.</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>Longest wait between solves (s)</cwp.setting.boardfixes.solvemax>
   <cwp.setting.boardfixes.pathsperframe>Path searches per frame</cwp.setting.boardfixes.pathsperframe>
   <cwp.setting.carefixes.treatbackoff>Treatment back-off only for no-shows</cwp.setting.carefixes.treatbackoff>
@@ -183,6 +185,8 @@
   <cwp.setting.incidentfixes.checklist.desc>When the vessel is cleared: seal and pump, treat everyone, reload, armour back.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Salvage from the enemy vessel</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>Weapons, ammunition, medicine, suits and valuables are brought back from the cleared vessel.</cwp.setting.incidentfixes.salvage.desc>
+  <cwp.setting.incidentfixes.salvagewrecks>Salvage wrecks and ruins</cwp.setting.incidentfixes.salvagewrecks>
+  <cwp.setting.incidentfixes.salvagewrecks.desc>Useful items are brought back from wrecks and ruins the crew has been in, once their core is dead and no enemy or monster is known there. Never from an outpost, a friendly or neutral sub, never a player's body.</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterparty>Open-water backup through the board</cwp.setting.incidentfixes.waterparty>
   <cwp.setting.incidentfixes.waterparty.desc>A crewmate or player surrounded or down outside (open water, wrecks, ruins) gets an armed escort through the work board, under the boarding risk caps. Needs boarding on and the board's Boarding kind; otherwise the old reinforcement trigger sends and only the outside danger term (hostiles in the water add to outside risk) applies. Off: the old reinforcement trigger.</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>Open-water threat range (m)</cwp.setting.incidentfixes.waterrange>
@@ -343,6 +347,18 @@
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>Craft at home</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>A stock still short is crafted when the materials are there and nothing critical needs them.</cwp.setting.homefixes.craft.desc>
+  <cwp.setting.stockfixes.ledger>Stock ledger</cwp.setting.stockfixes.ledger>
+  <cwp.setting.stockfixes.ledger.desc>Suits, oxygen, welding fuel, extinguishers, fuel rods, cells, turret ammo and storage room have targets at sea and in port; a shortage becomes a job (move, refill, recycle, craft, salvage) or a purchase suggestion. Off: restock only when docked at home (2.22.1).</cwp.setting.stockfixes.ledger.desc>
+  <cwp.setting.stockfixes.persist>Record consumption</cwp.setting.stockfixes.persist>
+  <cwp.setting.stockfixes.persist.desc>Keeps how much each trip used in a file on the host's computer (never in the save), so the targets follow this crew's real use. Off: nothing read or written, default rates. Applies next round.</cwp.setting.stockfixes.persist.desc>
+  <cwp.setting.stockfixes.advisebuy>Suggest purchases</cwp.setting.stockfixes.advisebuy>
+  <cwp.setting.stockfixes.advisebuy.desc>What the sub can't restock or craft is listed as a purchase suggestion, with prices at a port with stores. CWP never buys for you. Needs 'Stock ledger'.</cwp.setting.stockfixes.advisebuy.desc>
+  <cwp.setting.stockfixes.storage>Storage room</cwp.setting.stockfixes.storage>
+  <cwp.setting.stockfixes.storage.desc>Lockers have a capacity: when they are nearly full, at home the extras go to the station, the decon bin is scrapped and things for sale go to your sale locker. Off: only the 'nowhere to put it' line.</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.triphours>Assumed trip length (h)</cwp.setting.stockfixes.triphours>
+  <cwp.setting.stockfixes.triphours.desc>Until trips are recorded, how many hours a trip is assumed to last (how much to take before leaving). Goes with 'Stock ledger'.</cwp.setting.stockfixes.triphours.desc>
+  <cwp.setting.stockfixes.keeptrips>Trips kept</cwp.setting.stockfixes.keeptrips>
+  <cwp.setting.stockfixes.keeptrips.desc>How many trips the trip record keeps; past it the oldest are deleted. Goes with 'Record consumption'.</cwp.setting.stockfixes.keeptrips.desc>
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>
@@ -1211,6 +1227,7 @@
   <cwp.section.sitework>Site work</cwp.section.sitework>
   <cwp.section.speech>Speech</cwp.section.speech>
   <cwp.section.stationfixes>Station fixes</cwp.section.stationfixes>
+  <cwp.section.stockfixes>Stock ledger</cwp.section.stockfixes>
   <cwp.section.storage>Storage</cwp.section.storage>
   <cwp.section.suitchoice>Suit choice</cwp.section.suitchoice>
   <cwp.section.suitrun>Suit run</cwp.section.suitrun>

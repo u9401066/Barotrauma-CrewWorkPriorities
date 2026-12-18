@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
                 End(r, GearState.Idle, now);
                 return;
             }
-            Managed.Add(manager, r.Trip, new ManagedInfo(Kind, $"戰備：穿{item.Name}", Fixes.GearPriority.Value, Cond.None));
+            Executor.Trips.Add(manager, r.Trip, new TripInfo(Kind, $"戰備：穿{item.Name}", Fixes.GearPriority.Value, Cond.None));
             Enter(r, GearState.Fetching, now);
             Note(r, $"去穿 {item.Name}（{SlotWords(slot)}，多 {gain:0} 分；走 {eta:0} 秒、接敵約 {Contact(contact)}；{(r.Origin?.Item?.Name ?? "地上")} @{Storage.HullName(site)}）", now);
             SayOnce(f, "gear.suitup", "敵人還要一陣子才到，我先去穿[item]。", item.Name);
@@ -74,14 +74,14 @@ namespace CrewWorkPriorities
         {
             why = null;
             Outfit.CancelTrip(f, "戰備優先");
-            var active = Managed.Active(manager, out var info);
+            var active = Executor.Trips.Active(manager, out var info);
             if (active == null) { return true; }
-            if (info.Kind is GearKind.Dive or GearKind.Arm or GearKind.Ammo || info.Medical || info.Kind == Kind || Managed.PriorityFor(info) >= Fixes.GearPriority.Value)
+            if (info.Kind is GearKind.Dive or GearKind.Arm or GearKind.Ammo || info.Medical || info.Kind == Kind || Executor.Trips.PriorityFor(info) >= Fixes.GearPriority.Value)
             {
                 why = info.Describe();
                 return false;
             }
-            Managed.Drop(manager, active, ManagedEnd.Preempted, "戰備優先");
+            Executor.Trips.Drop(manager, active, TripEnd.Preempted, "戰備優先");
             TaskSpawner.Forget(f, active);
             return true;
         }
@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
             {
                 var trip = r.Trip;
                 string why = r.AbortWhy ?? trip?.Failure;
-                if (why == null && trip != null && manager != null) { why = Managed.EndOf(trip, manager)?.Describe(); }
+                if (why == null && trip != null && manager != null) { why = Executor.Trips.EndOf(trip, manager)?.Describe(); }
                 // Scenario gaps (row 34, V17): another clothes trip took the bot's one slot (vanilla replaces it silently).
                 if (why == null && manager?.Objectives.OfType<AIObjectiveChangeClothes>().FirstOrDefault(o => o != trip) is AIObjectiveChangeClothes other)
                 {
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             r.AbortWhy ??= StillSafe(r, now);
             if (r.AbortWhy != null)
             {
-                DropTrip(r, ManagedEnd.Removed, r.AbortWhy);
+                DropTrip(r, TripEnd.Removed, r.AbortWhy);
                 Abort(r, r.AbortWhy, now);
             }
         }

@@ -137,12 +137,12 @@ namespace CrewWorkPriorities
             foreach (var (lease, away) in Gunnery.SeatLeases().Where(x => x.Lease.Kind == WorkKind.Gun))
             {
                 if (lease.State == LeaseState.Parked || away <= StationAwayLimit) { continue; }
-                stale.Add($"{lease.Bot?.Name} 的{(lease.Key.Sub == 1 ? "第二砲手" : "砲位")}（{lease.Key}）：在做 {Managed.Describe(StationManager(lease.Bot)?.CurrentObjective)} 已 {away:0} 秒");
+                stale.Add($"{lease.Bot?.Name} 的{(lease.Key.Sub == 1 ? "第二砲手" : "砲位")}（{lease.Key}）：在做 {Executor.Trips.Describe(StationManager(lease.Bot)?.CurrentObjective)} 已 {away:0} 秒");
             }
             var helm = HelmWatch.Duty;
             if (helm.Lease != null && helm.Lease.State != LeaseState.Parked && helm.Away > StationAwayLimit)
             {
-                stale.Add($"{helm.Lease.Bot?.Name} 的駕駛：在做 {Managed.Describe(StationManager(helm.Lease.Bot)?.CurrentObjective)} 已 {helm.Away:0} 秒");
+                stale.Add($"{helm.Lease.Bot?.Name} 的駕駛：在做 {Executor.Trips.Describe(StationManager(helm.Lease.Bot)?.CurrentObjective)} 已 {helm.Away:0} 秒");
             }
             if (stale.Count > 0) { Journal.Problem($"租約逾時沒收回：{string.Join("；", stale.Take(3))}"); }
             Check("砲位／駕駛：去做別的超過 15 秒的租約都已暫停或收回", stale.Count == 0, string.Join("；", stale.Take(4)));

@@ -215,7 +215,7 @@ namespace CrewWorkPriorities
             state.Detail = Describe(character, worn, target);
             state.YieldTo = yieldTo;
             state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot);
-            Managed.Add(manager, state.Objective, new ManagedInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, state.Objective, new TripInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace));
         }
 
         /// <summary>The least gain worth a trip: the margin (a bag's a little more), and a tenth of what is worn now.</summary>
@@ -326,7 +326,7 @@ namespace CrewWorkPriorities
             state.YieldTo = null;
             if ((character.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && manager.Objectives.Contains(objective))
             {
-                Managed.Drop(manager, objective, ManagedEnd.Preempted, why);
+                Executor.Trips.Drop(manager, objective, TripEnd.Preempted, why);
                 Log.Line($"[CWP 換裝] {character.Name} 的換裝（{objective.Target?.Name}）先停下：{why}", Color.LightBlue);
             }
         }

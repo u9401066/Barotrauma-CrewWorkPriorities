@@ -61,7 +61,11 @@ namespace CrewWorkPriorities
         BuddyAid = 25,
         /// <summary>The medic's ward round (Rounds).</summary>
         WardRound = 26,
-        /// <summary>A fighter's armour trip or its change back (CombatGear, 2.21.3; 27 and 28 are taken).</summary>
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §4.1): an empties trip (Empties; was its private const 27, value unchanged).</summary>
+        EmptiesTrip = 27,
+        /// <summary>2.22.7 (C0, §4.1): a reactor fuel rod errand (ReactorFuel; was its private const 28, value unchanged; 2.22.8 moves it).</summary>
+        ReactorRod = 28,
+        /// <summary>A fighter's armour trip or its change back (CombatGear, 2.21.3).</summary>
         CombatGear = 29,
         /// <summary>2.22.2 (C0; K4): bringing something back from a cleared enemy vessel (WreckSalvage).</summary>
         WreckSalvage = 30,
@@ -76,6 +80,16 @@ namespace CrewWorkPriorities
         /// Rest BoardJob of the care plan, CarePlan; its executor is the patient's Treat path).
         /// </summary>
         CareFollowUp = 34,
+        /// <summary>2.22.7 (C0, §3.7; K2): putting a loose item on the floor away (FloorSweep).</summary>
+        FloorSweep = 35,
+        /// <summary>2.22.7 (C0, §3.7; K2): a bot's own pockets put away (Tidy; a pinned job).</summary>
+        Tidy = 36,
+        /// <summary>2.22.7 (C0, §3.7; K2): handing a player what they asked to borrow (Lending).</summary>
+        Lending = 37,
+        /// <summary>2.22.7 (C0, §3.2; K1): the stock ledger's move at sea (StockLedger).</summary>
+        StockMove = 38,
+        /// <summary>2.22.7 (C0, §3.2; K1): the stock ledger's craft at sea (StockLedger).</summary>
+        StockCraft = 39,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

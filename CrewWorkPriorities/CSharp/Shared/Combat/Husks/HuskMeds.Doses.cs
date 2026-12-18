@@ -107,9 +107,9 @@ namespace CrewWorkPriorities
             if (!Item.ItemList.Any(i => IsAntibiotic(i) && i.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(i, bot))) { return false; }
             var manager = ai.ObjectiveManager;
             float priority = need.Treat ? TreatPriority(need.Infection) : PreventPriority;
-            var active = Managed.Active(manager, out var info);
-            if (active != null && Managed.PriorityFor(info) >= priority) { return false; }
-            Managed.Prune(manager, below: priority);
+            var active = Executor.Trips.Active(manager, out var info);
+            if (active != null && Executor.Trips.PriorityFor(info) >= priority) { return false; }
+            Executor.Trips.Prune(manager, below: priority);
             var objective = new AIObjectiveGetItem(bot, Settings.Items, manager, equip: false, checkInventory: false)
             {
                 ItemCount = 1,
@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
                 AllowToFindDivingGear = DamageControl.Flooding,
                 ItemFilter = i => IsAntibiotic(i) && Loadout.IsRestockSource(i, bot)
             };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Carry, label, priority, Cond.None) { Medical = true });
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Carry, label, priority, Cond.None) { Medical = true });
             fetching[bot] = (objective, patient);
             Log.Line($"[CWP 防疫] {bot.Name}：去拿{label}", Color.LightBlue);
             return true;

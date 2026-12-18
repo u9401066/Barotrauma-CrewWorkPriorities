@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
             notes.Remove($"none:{gun.Item.ID}");
             var manager = ManagerOf(bot);
             // A lower-ranked fetch (restocking) waits; the game keeps one contain task per bot.
-            var current = Managed.Active(manager, out _);
+            var current = Executor.Trips.Active(manager, out _);
             if (current != null)
             {
                 manager.Objectives.Remove(current);
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
                 // Never robs another loader of the same kind.
                 ignoredContainerIdentifiers = ImmutableHashSet.Create(loader.Item.Prefab.Identifier)
             };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Load, gun.Name, RunPriority, Cond.Combat));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gun.Name, RunPriority, Cond.Combat));
             if (!manager.Objectives.Contains(objective)) { return; }
             var run = new Run { Bot = bot, Objective = objective, Gun = gun.Name };
             runs[gun.Item] = run;

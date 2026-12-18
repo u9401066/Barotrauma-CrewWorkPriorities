@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             Owns(c) && (c.PressureTimer > 0f || Lethal(c.CurrentHull) < UrgentSeconds || Evacuating(c));
 
         /// <summary>The priority of the run or the wait: CWP's suit trip's, or <see cref="EscapePriority"/> when urgent.</summary>
-        internal static float RunPriority(Character c) => Urgent(c) ? EscapePriority : Managed.DivePriority;
+        internal static float RunPriority(Character c) => Urgent(c) ? EscapePriority : Executor.Trips.DivePriority;
 
         /// <summary>
         /// A diving suit the bot can't reach in time while suiting up (its diving gear searches give it 0, vanilla's finding

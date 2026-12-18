@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
             }
             if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax || walk.Lapsed))
             {
-                CloseRound(roundBusy ?? $"{c.Name} 一直在做別的：{Managed.Describe(manager.CurrentObjective)}");
+                CloseRound(roundBusy ?? $"{c.Name} 一直在做別的：{Executor.Trips.Describe(manager.CurrentObjective)}");
             }
         }
 
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RoundPriority);
             if (!RosterSweep.Free(c, FreeNeed.Legacy(Settings.RoundPriority, FreeClaims.Caregiver, FreeFlags.Far | FreeFlags.MainSub), "Upkeep.MayWalk", legacy)) { return false; }
             if (!HomeScope.IsAtHome(c) || manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c)) { return false; }
-            return Managed.Active(manager, out var info) == null || Managed.PriorityFor(info) < Settings.RoundPriority;
+            return Executor.Trips.Active(manager, out var info) == null || Executor.Trips.PriorityFor(info) < Settings.RoundPriority;
         }
 
         /// <summary>A room the round goes to: a bot can be sent there (a waypoint inside), dry enough, no crushing pressure, nothing that keeps the crew out.</summary>

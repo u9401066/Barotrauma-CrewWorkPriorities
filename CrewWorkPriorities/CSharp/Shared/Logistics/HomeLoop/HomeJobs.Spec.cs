@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
             var manager = ManagerOf(lease.Bot);
             if (objective != null && !objective.IsCompleted && manager != null && Executor.Alive(manager, objective))
             {
-                if (Managed.TryGet(objective, out _)) { Managed.Drop(manager, objective, ManagedEnd.Removed, $"母港工作結束（{why}）"); }
+                if (Executor.Trips.TryGet(objective, out _)) { Executor.Trips.Drop(manager, objective, TripEnd.Removed, $"母港工作結束（{why}）"); }
                 else
                 {
                     objective.Abandon = true;

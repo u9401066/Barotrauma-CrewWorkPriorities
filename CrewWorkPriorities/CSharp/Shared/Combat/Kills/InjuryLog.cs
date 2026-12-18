@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             string doing = shooter.AIController is HumanAIController ai
                 ? ai.ObjectiveManager.Objectives.OfType<AIObjectiveCombat>().FirstOrDefault(o => o.Enemy != null && !o.Abandon) is AIObjectiveCombat combat
                     ? $"正在打 {combat.Enemy.DisplayName}（離射手 {Vector2.Distance(shooter.WorldPosition, combat.Enemy.WorldPosition) / 100f:0.#} 公尺）"
-                    : $"在做 {Managed.Describe(ai.ObjectiveManager.CurrentObjective)}"
+                    : $"在做 {Executor.Trips.Describe(ai.ObjectiveManager.CurrentObjective)}"
                 : shooter.IsPlayer ? "玩家" : "?";
             string room = shooter.CurrentHull != null && shooter.CurrentHull == victim.CurrentHull ? $"同一間 {Storage.HullName(victim.CurrentHull)}" : $"{Storage.HullName(shooter.CurrentHull)} → {Storage.HullName(victim.CurrentHull)}";
             int recent = FriendlyHitsBy(shooter, 60.0);

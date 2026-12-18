@@ -280,7 +280,7 @@ namespace CrewWorkPriorities
             if (!jobs.TryGetValue(watch.Item, out var job)) { return; }
             jobs.Remove(watch.Item);
             var manager = ManagerOf(job.Bot);
-            if (manager != null && manager.Objectives.Contains(job.Objective)) { Managed.Drop(manager, job.Objective, ManagedEnd.Preempted, $"改由 {warden.Name} 留守"); }
+            if (manager != null && manager.Objectives.Contains(job.Objective)) { Executor.Trips.Drop(manager, job.Objective, TripEnd.Preempted, $"改由 {warden.Name} 留守"); }
             EndErrand(job, "改由燃料留守接手");
             var held = job.Objective.TakenOut.ToList();
             var spare = job.Objective.Spare;

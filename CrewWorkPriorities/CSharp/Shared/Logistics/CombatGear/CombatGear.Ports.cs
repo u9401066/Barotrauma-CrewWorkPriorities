@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
         {
             if (Armory.Arming(bot)) { return true; }
             var manager = ManagerOf(bot);
-            return manager != null && Managed.Active(manager, out var info) != null && info.Kind == GearKind.Arm;
+            return manager != null && Executor.Trips.Active(manager, out var info) != null && info.Kind == GearKind.Arm;
         }
 
         /// <summary>

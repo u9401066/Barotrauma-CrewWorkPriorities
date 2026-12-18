@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
                 objective.Wear = true;
                 objective.EquipSlotType = InvSlotType.Head;
             }
-            Managed.Add(manager, objective, new ManagedInfo(wear ? GearKind.Wear : GearKind.Carry, $"{PlanName(plan)}({target.Name})", Settings.Priority, Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(wear ? GearKind.Wear : GearKind.Carry, $"{PlanName(plan)}({target.Name})", Settings.Priority, Cond.None));
             fetched++;
             string battery = NeedsBattery(target) ? $"，電池 {(Battery(target)?.ConditionPercentage ?? 0f):0}%" : "";
             Log.Line($"[CWP 掃描器] {c.Name}：{PlanName(plan)} → 去拿 {target.Name}（{(HelmetNeeded(c) ? $"要戴頭盔：{Why(c)}" : "不用戴頭盔")}{battery}；優先度 {Settings.Priority:0}，排在驗血型、抽血之後）", Color.LightBlue);

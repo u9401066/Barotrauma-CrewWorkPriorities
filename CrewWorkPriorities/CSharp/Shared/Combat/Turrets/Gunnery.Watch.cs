@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             if (now - awaySince < HandoverDelay) { return; }
             // A stand-in (代班) by the roster; with a contact out there the best free gunner (else the contact rule
             // would replace a weak stand-in at the next update).
-            StandIn(mainSub, prefab, now, keepSeat: false, Managed.Describe(current));
+            StandIn(mainSub, prefab, now, keepSeat: false, Executor.Trips.Describe(current));
         }
 
         /// <summary>

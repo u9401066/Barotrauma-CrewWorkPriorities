@@ -57,3 +57,9 @@ MemoSuitable.Replay
 MemoSuitable.KeyOf
 MemoSuitable.Fingerprint
 MemoSuitable.Hash
+# 2.22.7 (C0, SPEC-2.22.7 §4.4, §11): the stock ledger's count, the salvage sites' second, the board-job publish and the
+# candidate scan (no lambdas, no LINQ, no allocations; their owners keep them so).
+StockLedger.Count
+SalvageSites.Tick
+BoardJobs.Publish
+ItemScan.Candidates

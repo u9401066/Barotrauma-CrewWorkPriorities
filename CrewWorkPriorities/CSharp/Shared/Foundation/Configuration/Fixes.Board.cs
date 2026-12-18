@@ -30,6 +30,13 @@ namespace CrewWorkPriorities
         public static readonly Switch Record = Add("BoardFixes", "record", false, "錄製求解");
         /// <summary>poststakes (2.22.4 K4, §3.7): in Combat mode the gun and helm offers carry a Ship stake (crew aboard × share); off: the 2.22.3 stakes.</summary>
         public static readonly Switch BoardPostStakes = Add("BoardFixes", "poststakes", true, "戰鬥時砲位與舵位有份量");
+        /// <summary>
+        /// jobswave2 (2.22.7 C0, SPEC-2.22.7 §3.7, §4.4; K2 and every wave-2 owner; Restore; read at the round start, D-7.13): the
+        /// logistics chores (storage, sweeping, tidying, empties, upkeep, fabrication, lending, refuel, recharge, extinguishers,
+        /// turret ammo, sidearms, the armory, husk cures, combat gear, the ledger's moves and crafts) are board jobs run by one
+        /// executor. Off: each owner's 2.22.6 claim, tagged "// R34 legacy jobswave2".
+        /// </summary>
+        public static readonly Switch BoardJobsWave2 = Add("BoardFixes", "jobswave2", true, "雜務第二波上板");
         /// <summary>solvemax (K2): the longest time (seconds) without a solve while events is on.</summary>
         public static readonly Number SolveMax = AddNumber("BoardFixes", "solvemax", 5f, 1f, 60f);
         /// <summary>pathsperframe (K2): vanilla path searches the path cache may start per frame.</summary>

@@ -9,6 +9,16 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G11 - 2026-12-18 - 2.22.7 C0: the logistics ratchet is R34
+
+- Context: SPEC-2.22.7 names its new ratchet (logistics owner picks outside the board) "R33", written before 2.22.6
+  merged; 2.22.6 already uses R33 for the medical owner picks (tag `// R23 legacy rescueboard`).
+- Decision: the logistics ratchet is **R34**, tag `// R34 legacy jobswave2`, baseline 18 at C0 (17 `RosterSweep.Claim`,
+  1 `Leases.Request`), target 0 by the last 2.22.7 package merge. The spec's other [assumes 2.22.6] items were
+  re-located against the code at C0 (ErrandSource from 35, FailMemory causes appended after the medical ones, the
+  2.22.6 legacy segment, medicine and blood targets from MedicalKnowledge.Kit and BloodBank).
+- Status: in force (2.22.7 C0).
+
 ## G10 - 2026-12-18 - `lint_cwp.py` is not retired in 2.22.9
 
 - Context: the 2.22 design (§3.6 and its 2.22.9 row) plans to retire `tools/lint_cwp.py` with the D1 removal, once

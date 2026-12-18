@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             // 2.22.2 review (spec-6): a job started after the battle (§21.6, the combat flag still up) isn't held to peace
             // (Cond.Peace gave it priority 0 until the flag dropped); Quiet() still ends it.
             var when = !crisis && WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, crisis ? CrisisPriority : Priority, when) { Errand = true });
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, label, crisis ? CrisisPriority : Priority, when) { Errand = true });
             if (!manager.Objectives.Contains(objective)) { return false; }
             if (OnBoard) { return true; }
             // 2.21: an Errand lease (the caller sets the job right after); its expiry is the job's own timeout, now.

@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             };
             var above = new (string Name, float Value)[]
             {
-                ("召回顧爐", AIObjectiveFuelWatch.RecallPriority), ("救命", Teamwork.LifeSaverPriority), ("潛水裝", Managed.DivePriority),
+                ("召回顧爐", AIObjectiveFuelWatch.RecallPriority), ("救命", Teamwork.LifeSaverPriority), ("潛水裝", Executor.Trips.DivePriority),
                 ("執行上限", Executor.Ceiling), ("命令", AIObjectiveManager.LowestOrderPriority),
             };
             foreach (var (name, value) in below) { Check($"戰備換裝（優先度）：{gear:0.##} 高於{name} {value:0.##}", gear > value); }

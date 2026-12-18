@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.stock.advise>船上缺[items]，这里买得到（约 [price] 马克），要买吗？</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>船上缺[items]，下次靠港记得补。</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>我把空的[item]拿去充／回收。</cwpline.stock.refill>
+  <cwpline.storage.full>[zone]的柜子满了，多的东西要卖掉或拆掉吗？</cwpline.storage.full>
+  <cwpline.salvage.go>我去[site]把有用的东西搬回来。</cwpline.salvage.go>
+  <cwpline.salvage.back>[site]能拿的都拿回来了：[summary]。</cwpline.salvage.back>
+  <cwpline.salvage.stop>[site]里有[enemy]，大家先撤回来！</cwpline.salvage.stop>
+</infotexts>

@@ -276,7 +276,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (called.TryGetValue(said, out double last) && now - last < CallInterval) { return; }
             called[said] = now;
-            string job = bot.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentObjective is AIObjective o ? Managed.Describe(o) : "工作";
+            string job = bot.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentObjective is AIObjective o ? Executor.Trips.Describe(o) : "工作";
             Log.Line($"[CWP 危害] {bot.Name} 不進 {ahead.Reason} 的範圍（{job} 不急{(Dose(bot) >= Settings.Dose ? $"、自己已經輻射病 {Dose(bot):0}" : "")}）→ 這趟不去", Color.Orange);
         }
 

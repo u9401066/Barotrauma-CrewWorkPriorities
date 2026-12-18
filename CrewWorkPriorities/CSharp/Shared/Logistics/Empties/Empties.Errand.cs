@@ -12,8 +12,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Empties
     {
-        /// <summary>The Errand lease's source id (WorkKey.Sub) for the empties' trips.</summary>
-        private const int ErrandSource = 27;
         /// <summary>The 2.20 claims the empties' free test has always respected.</summary>
         private const FreeClaims ErrandClaims = FreeClaims.Trip | FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer;
 
@@ -32,7 +30,7 @@ namespace CrewWorkPriorities
             if (DivingGear.OrderKeepsGear(manager)) { return false; }
             // 2.20.7's free test: managed, available, no order, no other managed trip, none of its claims, nothing above the empties.
             var current = manager.CurrentObjective;
-            bool legacy = Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && Managed.Active(manager, out _) == null &&
+            bool legacy = Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && Executor.Trips.Active(manager, out _) == null &&
                 !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) &&
                 (current == null || current is AIObjectiveIdle || current.Priority < Settings.Priority);
             var need = FreeNeed.Legacy(Settings.Priority, ErrandClaims, FreeFlags.Aboard | FreeFlags.MainSub | (far ? FreeFlags.Far : FreeFlags.None), item?.CurrentHull);
@@ -65,7 +63,7 @@ namespace CrewWorkPriorities
                 var station = HomeScope.Station;
                 bool far = station != null && (trip.Item.Submarine == station || trip.Target?.Submarine == station);
                 var site = trip.Target?.CurrentHull ?? trip.Item.CurrentHull;
-                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, trip.Item.ID, ErrandSource), $"空罐回收：{trip.What}", "空罐回收",
+                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, trip.Item.ID, (int)ErrandSource.EmptiesTrip), $"空罐回收：{trip.What}", "空罐回收",
                     LeaseRules.ClassValue(WorkClass.Upkeep), siteHull: site?.ID ?? 0, cls: WorkClass.Upkeep, needs: far ? WorkNeeds.Far : WorkNeeds.None);
                 var need = FreeNeed.Legacy(Settings.Priority, ErrandClaims, FreeFlags.Aboard | FreeFlags.MainSub | (far ? FreeFlags.Far : FreeFlags.None), site);
                 var objective = trip.Objective;

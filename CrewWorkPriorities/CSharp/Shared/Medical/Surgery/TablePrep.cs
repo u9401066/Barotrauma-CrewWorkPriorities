@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
             if (bot?.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveStockMove(bot, manager, item, to);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
             job = new Job { Bot = bot, Manager = manager, Objective = objective, Item = item, What = what, Since = now };
             Log.Detail(LogArea.Medical, $"[CWP 手術台] {bot.Name}：{what}（{item.Name} 從 {Where(item)}）", Color.LightBlue);
@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             bool alive = !job.Bot.Removed && !job.Bot.IsDead;
             bool present = job.Manager.Objectives.Contains(o);
             if (alive && present && !o.IsCompleted && !o.Abandon && now - job.Since < JobLimit) { return; }
-            if (present && !o.IsCompleted) { Managed.Drop(job.Manager, o, ManagedEnd.TimedOut, "手術台整備做太久"); }
+            if (present && !o.IsCompleted) { Executor.Trips.Drop(job.Manager, o, TripEnd.TimedOut, "手術台整備做太久"); }
             if (o.IsCompleted)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 手術台] {job.Bot.Name}：完成（{job.What}）", Color.LightGreen);

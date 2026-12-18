@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             var manager = (t.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && t.Bot.IsBot && WorldState.IsAvailable(t.Bot);
             if (running && now - t.Started < TripTimeout && !t.Lapsed) { return; }
-            if (running) { Managed.Drop(manager, t.Objective, ManagedEnd.TimedOut, t.Lapsed && now - t.Started < TripTimeout ? "帶回原處：一直在做別的，租約逾時" : $"帶回原處超過 {TripTimeout:0} 秒"); }
+            if (running) { Executor.Trips.Drop(manager, t.Objective, TripEnd.TimedOut, t.Lapsed && now - t.Started < TripTimeout ? "帶回原處：一直在做別的，租約逾時" : $"帶回原處超過 {TripTimeout:0} 秒"); }
             trip = null;
             if (t.Item.Removed) { return; }
             if (t.Item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(t.Item.Submarine) == t.To)
@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
             };
             var t = new Trip { Bot = character, Item = item, To = to, Objective = objective, Started = now };
             trip = t;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"帶回{item.Name}", priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"帶回{item.Name}", priority, Cond.Peace));
             RosterSweep.Claim(character, ErrandSource.CarryBack, item.ID, $"帶回{HomeScope.PlaceName(to)}@{item.Name}", "Ownership", WorkClass.Upkeep, target.CurrentHull, objective,
                 held: () => trip == t, lapse: () => { t.Lapsed = true; nextSettle = 0; });
             string from = item.GetRootInventoryOwner() == character ? "身上" : $"{Storage.HullName(item.CurrentHull)}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}）";

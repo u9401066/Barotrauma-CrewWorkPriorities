@@ -3,6 +3,7 @@
 // salvageminprice. <IncidentFixes> in priorities.xml (written by C0 with its note). Off in a cwp_board legacy round.
 // 2.22.5 C0 (SPEC-2.22.5 §4.4, §8): waterparty + waterrange (K1), recovery, recoverydoors + recoverydeadline (K2), survey +
 // cluehorizon (K4), appended; frozen after C0. Kinds and tabs: Foundation/Configuration/SchemaLayout.cs.
+// 2.22.7 C0 (SPEC-2.22.7 §4.4): salvagewrecks (K3), after salvage; frozen after C0.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;IncidentFixes&gt; (2.22.2): the enemy-vessel incident and what follows it (boarding, extraction, the firing turret first, the checklist, salvage).</summary>
@@ -20,6 +21,12 @@ namespace CrewWorkPriorities
         public static readonly Switch IncidentChecklist = Add("IncidentFixes", "checklist", true, "戰後清單");
         /// <summary>salvage (K4, §23.2, default off: the user's switch): weapons, ammunition, medicine, suits and valuables brought back from the cleared enemy vessel.</summary>
         public static readonly Switch IncidentSalvage = Add("IncidentFixes", "salvage", false, "拾回敵船物資");
+        /// <summary>
+        /// salvagewrecks (2.22.7 C0, SPEC-2.22.7 §3.9; K3; Feature; default off, like salvage): items brought back from wrecks
+        /// and ruins the crew has been in, once dead and clear of able hostiles, while our sub stays near (SalvageSites). Never
+        /// an outpost, a friendly or neutral sub, a player's body. Off: none.
+        /// </summary>
+        public static readonly Switch IncidentSalvageWrecks = Add("IncidentFixes", "salvagewrecks", false, "沉船遺跡拾回");
         /// <summary>breach (2.22.4 K3, §3.4): a hull with a known open outer gap is an incident (察覺 → 沒人管/已派 → 處理中 → 控制住 → 恢復 → 結束); off: none.</summary>
         public static readonly Switch IncidentBreach = Add("IncidentFixes", "breach", true, "破洞事故");
         /// <summary>fire (2.22.4 K3, §3.4): a hull with a known fire is an incident (the same states as a breach); off: none.</summary>

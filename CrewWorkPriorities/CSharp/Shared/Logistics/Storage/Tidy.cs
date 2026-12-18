@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// for good); empties go to <see cref="Empties.Stow"/> first. &lt;Carry ledger="shadow"/"off"&gt;: 2.20.6's choice
     /// (the backpack slots, and only spent tanks, replaced tools and stray ammo from the bags). When full slots block a
     /// restock, it tidies sooner and the medic's extra medicine counts too. A trip that ends is judged by how it ended
-    /// (<see cref="Managed.EndOf"/>, Tidy.Trips.cs): called away is no failure; only "no cabinet at all" waits, per kind of
+    /// (<see cref="Executor.Trips.EndOf"/>, Tidy.Trips.cs): called away is no failure; only "no cabinet at all" waits, per kind of
     /// item and place. The module also carries the ledger's section, hook and patch.
     /// </summary>
     internal static partial class Tidy
@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
             state.Target = target;
             state.Started = now;
             NoteTripItem(item);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
         }
 
         /// <summary>A restock skipped for lack of room (at most every 10 minutes per bot).</summary>

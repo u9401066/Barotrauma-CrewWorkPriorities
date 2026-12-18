@@ -52,10 +52,13 @@ namespace CrewWorkPriorities
             // 2.22.6 (C0, SPEC-2.22.6 §6, §11): the medical board jobs (K3: the outside rescue, buddy aid, the ward round,
             // Teamwork; K4: medical crafting, the blood bank, blood typing), after recovery's, timed together.
             BoardJobs.Sources += MedicalJobs;
+            // 2.22.7 (C0, SPEC-2.22.7 §6): the logistics board jobs (wave 2 and the stock ledger's), after the medical ones, each
+            // in its own try and perf slot (BoardKinds.Logistics.cs).
+            BoardJobs.Sources += LogisticsJobs;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
-            // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.
-            Executor.Owned = o => Managed.TryGet(o, out _);
+            // 2.22.2 (K4, SPEC §2.7): the order each CWP objective shows on the client's crew list. 2.22.7 C0: what CWP's own
+            // objectives are is the Board's (Executor.Owned reads Executor.Trips itself).
             Labels.For = ObjectiveLabels.For;
             // 2.22.1 母港自主: the sub watch and the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
             Executor.Define(SubWatch.KeepSpec());
@@ -115,10 +118,12 @@ namespace CrewWorkPriorities
             finally { Perf.End(medicalJobsPerf, started); }
         }
 
-        /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist and the misses.</summary>
+        /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist, the salvage sites and the misses.</summary>
         private static void Monitors(double now)
         {
             PostBattle.Tick(now);
+            // 2.22.7 (C0, SPEC-2.22.7 §3.9): who stands in which wreck or ruin, hostile sightings, our sub's motion (K3).
+            SalvageSites.Tick(now);
             Outcomes.WatchMisses(now);
         }
 
@@ -129,6 +134,9 @@ namespace CrewWorkPriorities
             WreckSalvage.Reset();
             // 2.22.6 (C0): the care plans start again each round.
             CarePlan.Reset();
+            // 2.22.7 (C0): the salvage sites and the stock ledger start again each round.
+            SalvageSites.Reset();
+            StockLedger.Reset();
             Outcomes.ResetMisses();
         }
 

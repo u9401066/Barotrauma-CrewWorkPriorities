@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             bool errand = Rounds.TargetOf(character) != null;
             foreach (var o in objectiveManager.Objectives)
             {
-                if (o != this && Managed.TryGet(o, out var info) && (info.Medical || info.Errand)) { errand = true; break; }
+                if (o != this && Executor.Trips.TryGet(o, out var info) && (info.Medical || info.Errand)) { errand = true; break; }
             }
             Priority = errand ? 0f : MedBrief.StandbyPriority;
             return Priority;

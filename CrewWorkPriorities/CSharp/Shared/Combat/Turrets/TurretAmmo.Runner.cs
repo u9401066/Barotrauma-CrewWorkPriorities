@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 if (!loader.Item.IsInteractable(c)) { continue; }
                 if (current is AIObjectiveCombat) { continue; }
                 // Survival gear, medicine and anything ranked above the run stay.
-                if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || busy.Medical || Managed.PriorityFor(busy) >= priority)) { continue; }
+                if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || busy.Medical || Executor.Trips.PriorityFor(busy) >= priority)) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == LoadItems) ? 15f : 0f)
                     - Math.Min(Distance(c, loader.Item) / 100f, 25f)

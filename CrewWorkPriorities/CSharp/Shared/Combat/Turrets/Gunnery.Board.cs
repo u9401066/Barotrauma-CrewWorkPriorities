@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             if (mainSub == null || !OrderPrefab.Prefabs.TryGet(OperateWeapons, out OrderPrefab prefab)) { return; }
             var gun = GunOf(watch);
             bool seated = gun != null && watcher.IsAnySelectedItem(gun.Controller.Item);
-            string what = Managed.Describe(ManagerOf(watcher)?.CurrentObjective);
+            string what = Executor.Trips.Describe(ManagerOf(watcher)?.CurrentObjective);
             var old = watcher;
             if (StandIn(mainSub, prefab, Timing.TotalTime, seated, what))
             {
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Why a lease ended, in the journal's words: called away (and to what), or the board's own reason.</summary>
         private static string EndReason(BoardLease lease, LeaseEnd end, string why) =>
-            end == LeaseEnd.Expired || end == LeaseEnd.Preempted ? $"被叫去做別的（{Managed.Describe(ManagerOf(lease.Bot)?.CurrentObjective)}）"
+            end == LeaseEnd.Expired || end == LeaseEnd.Preempted ? $"被叫去做別的（{Executor.Trips.Describe(ManagerOf(lease.Bot)?.CurrentObjective)}）"
             : !string.IsNullOrEmpty(why) ? why
             : end == LeaseEnd.Unfit ? "受傷或不適合值勤" : end == LeaseEnd.Ordered ? "收到玩家指令" : end == LeaseEnd.Player ? "玩家接手" : "租約結束";
 

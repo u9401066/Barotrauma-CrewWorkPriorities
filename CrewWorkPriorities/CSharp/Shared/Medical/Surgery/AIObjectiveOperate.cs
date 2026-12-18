@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             if (!Mine || !Op.Open || Op.Progress.Aborting != null || Op.Progress.CloseOnly) { return; }
             Op.Interrupted = true;
             var now = objectiveManager.CurrentObjective;
-            Op.Interruption = $"被叫去{(now != null ? Managed.Describe(now) : "別的事")}";
+            Op.Interruption = $"被叫去{(now != null ? Executor.Trips.Describe(now) : "別的事")}";
             Log.Problem(LogArea.Medical, $"[CWP 手術] {character.Name} 替 {Patient.Name} 開刀時{Op.Interruption}，回來先縫合", Color.Orange);
         }
 

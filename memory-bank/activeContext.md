@@ -38,6 +38,9 @@
 
 ## Next action
 
+- 2.22.7 C0 is on `dev-2.22` (contracts, switches, wiring; no behaviour change). The packages K1-K4 fill it in their
+  worktrees and merge in the order K2, K1, K4, K3; each merge lowers R34 (target 0) and re-runs `inspect.ps1 update`.
+
 - Governance: commit the adoption on `docs/governance` (Conventional Commit, `docs(governance): ...`), with the hook's
   selected checks named in the report.
 - Merge `docs/governance` into `dev-2.22` (after the governance commit, before the 2.22.7 release gate); the merge

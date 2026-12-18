@@ -53,6 +53,9 @@ namespace CrewWorkPriorities
         /// <summary>Writes a stock reading.</summary>
         public void Stock(in StockLevel level) => ShipLedger.Stock(level);
 
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.1): writes a stock target (the stock ledger's, K1).</summary>
+        public void Want(in StockWant want) => ShipLedger.Want(want);
+
         /// <summary>Writes a countdown (stamped with the domain).</summary>
         public void Clock(in Countdown countdown) => ShipLedger.Clock(countdown.From(Domain));
     }

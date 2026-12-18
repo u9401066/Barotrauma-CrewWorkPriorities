@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             job.Before = new HashSet<Item>(bot.Inventory.AllItems.Concat(machine.OutputContainer.Inventory.AllItems));
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveSalvage(bot, manager, machine, item, product);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"拆{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"拆{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return null; }
             Journal.Note("庫存", $"{bot.Name} 把拆解箱裡的 {item.Name} 拿去 {machine.Item.Name} 拆（@ {Storage.HullName(machine.Item.CurrentHull)}）");
             return objective;
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
             if (!item.Removed && item.GetRootInventoryOwner() == bot && bot.AIController is HumanAIController back && BinOf(item, now) is ItemContainer bin)
             {
                 var move = new AIObjectiveMoveItem(bot, item, back.ObjectiveManager, null, bin) { DropIfFails = true, Equip = false };
-                Managed.Add(back.ObjectiveManager, move, new ManagedInfo(GearKind.Stow, $"放回拆解箱→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+                Executor.Trips.Add(back.ObjectiveManager, move, new TripInfo(GearKind.Stow, $"放回拆解箱→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
             }
             Journal.Note("庫存", $"{bot.Name} 拆 {item.Name} 沒拆成（{salvage?.Failure ?? (string.IsNullOrEmpty(why) ? end.ToString() : why)}）");
         }

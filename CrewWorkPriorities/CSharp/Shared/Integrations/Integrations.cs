@@ -128,6 +128,7 @@ namespace CrewWorkPriorities
             if (f.Emitters > 0) { parts.Add($"危險源 {f.Emitters}"); }
             if (f.Aliases > 0) { parts.Add($"傷勢別名 {f.Aliases}"); }
             if (f.CapabilitiesDeclared > 0) { parts.Add($"能力 {f.CapabilitiesDeclared}"); }
+            if (f.Home > 0) { parts.Add($"母港事實 {f.Home}"); }
             return parts.Count > 0 ? string.Join("、", parts) : "沒有";
         }
     }

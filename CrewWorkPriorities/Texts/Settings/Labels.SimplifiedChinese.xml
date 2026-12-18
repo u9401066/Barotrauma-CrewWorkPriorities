@@ -29,6 +29,8 @@
   <cwp.setting.boardfixes.helmhold.desc>正在掌舵的 bot 除非倒下、不适合、被命令离开或要逃命，否则不换人。</cwp.setting.boardfixes.helmhold.desc>
   <cwp.setting.boardfixes.record>录制求解</cwp.setting.boardfixes.record>
   <cwp.setting.boardfixes.record.desc>每次排工作写一行到 board 文件夹，给重播工具用。除错用。</cwp.setting.boardfixes.record.desc>
+  <cwp.setting.boardfixes.jobswave2>杂务第二波上板</cwp.setting.boardfixes.jobswave2>
+  <cwp.setting.boardfixes.jobswave2.desc>收纳、扫地、整理、空罐、换燃料、充电、保养、物归原主、灭火器、制造机、借东西、炮弹、配枪、军需、战备、解药，谁去做都由工作板决定。关：各功能自己挑人。下一回合生效。</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>最长多久重排一次（秒）</cwp.setting.boardfixes.solvemax>
   <cwp.setting.boardfixes.pathsperframe>每格画面最多寻路次数</cwp.setting.boardfixes.pathsperframe>
   <cwp.setting.carefixes.treatbackoff>救治只罚没到</cwp.setting.carefixes.treatbackoff>
@@ -183,6 +185,8 @@
   <cwp.setting.incidentfixes.checklist.desc>敌船肃清后照清单做：补洞抽水、治疗、补弹药、换回装备。</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>拾回敌船物资</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>从肃清的敌船拿回武器、弹药、药品、潜水服和值钱的东西。</cwp.setting.incidentfixes.salvage.desc>
+  <cwp.setting.incidentfixes.salvagewrecks>沉船遗迹拾回</cwp.setting.incidentfixes.salvagewrecks>
+  <cwp.setting.incidentfixes.salvagewrecks.desc>从船员进去过、核心已死、没有已知敌人或怪物的沉船和遗迹拿回有用的东西。从不拿哨站、友方、中立的东西，也不碰玩家的遗体。</cwp.setting.incidentfixes.salvagewrecks.desc>
   <cwp.setting.incidentfixes.waterparty>船外增援经工作板</cwp.setting.incidentfixes.waterparty>
   <cwp.setting.incidentfixes.waterparty.desc>船外（开放水域、残骸、遗迹）有人被围或倒下时，经由工作板派武装增援，与登敌船同一套风险上限。需要 boarding 开着、工作板也管登舰；否则仍由旧的增援触发派人，只有船外危险（水里的敌人算进出舱风险）生效。关：旧的增援触发。</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>船外敌人范围（米）</cwp.setting.incidentfixes.waterrange>
@@ -343,6 +347,18 @@
   <cwp.setting.homefixes.stock.desc>停靠在家时，低于目标量的库存补满。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>在家自动制作</cwp.setting.homefixes.craft>
   <cwp.setting.homefixes.craft.desc>还不够的库存，材料够而且救命的东西用不到时，就做出来。</cwp.setting.homefixes.craft.desc>
+  <cwp.setting.stockfixes.ledger>库存账</cwp.setting.stockfixes.ledger>
+  <cwp.setting.stockfixes.ledger.desc>潜水服、氧气瓶、焊料、灭火器、燃料棒、电池、炮弹、收纳空间在海上和港口都有目标量；少了就排成工作（搬、充、回收、做、拾回）或建议购买。关：只有停靠在家时才补（2.22.1）。</cwp.setting.stockfixes.ledger.desc>
+  <cwp.setting.stockfixes.persist>记录消耗</cwp.setting.stockfixes.persist>
+  <cwp.setting.stockfixes.persist.desc>把每趟用掉多少记在房主电脑上的文件（不进存档），让目标量照这团的实际用量调整。关：不读不写，用默认用量。下一回合生效。</cwp.setting.stockfixes.persist.desc>
+  <cwp.setting.stockfixes.advisebuy>建议购买</cwp.setting.stockfixes.advisebuy>
+  <cwp.setting.stockfixes.advisebuy.desc>船上补不到也做不出的东西列成建议购买清单，在有商店的港口附上价格。CWP 从不替你买。需要“库存账”。</cwp.setting.stockfixes.advisebuy.desc>
+  <cwp.setting.stockfixes.storage>收纳容量</cwp.setting.stockfixes.storage>
+  <cwp.setting.stockfixes.storage.desc>柜子有容量：快满时，在家把多的搬去哨站、把拆解箱里的拿去拆、把可卖的放到你指定的待售柜。关：只印“没有地方收”。</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.triphours>假设航程（小时）</cwp.setting.stockfixes.triphours>
+  <cwp.setting.stockfixes.triphours.desc>还没有记录时，假设一趟航程几小时（用来算出港前要带多少）。跟着“库存账”。</cwp.setting.stockfixes.triphours.desc>
+  <cwp.setting.stockfixes.keeptrips>保留几趟记录</cwp.setting.stockfixes.keeptrips>
+  <cwp.setting.stockfixes.keeptrips.desc>每趟账最多留几趟，超过就删最旧的。跟着“记录消耗”。</cwp.setting.stockfixes.keeptrips.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
@@ -1211,6 +1227,7 @@
   <cwp.section.sitework>地点工作</cwp.section.sitework>
   <cwp.section.speech>说话</cwp.section.speech>
   <cwp.section.stationfixes>岗位修正</cwp.section.stationfixes>
+  <cwp.section.stockfixes>库存账</cwp.section.stockfixes>
   <cwp.section.storage>分区收纳</cwp.section.storage>
   <cwp.section.suitchoice>潜水服选择</cwp.section.suitchoice>
   <cwp.section.suitrun>潜水服路线</cwp.section.suitrun>

@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
                 supplies.Clear();
                 stocks.Clear();
             }
-            Managed.Prune(manager);
+            Executor.Trips.Prune(manager);
             if (character.Inventory == null) { return; }
             long settleStarted = Perf.Begin();
 
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             }
             long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
-            var current = Managed.Active(manager, out var currentInfo);
+            var current = Executor.Trips.Active(manager, out var currentInfo);
             if (current != null)
             {
                 // Damage control defers restocking to the lowest priority; that mustn't keep the bot from grabbing medicine.
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                     if (have == 0) { Lending.Restock(character, entry, now); }
                     continue;
                 }
-                float priority = Managed.CarryPriority(entry.Priority, IsMedical(entry));
+                float priority = Executor.Trips.CarryPriority(entry.Priority, IsMedical(entry));
                 // No backpack slot for it: vanilla would juggle it through the hands and drop things.
                 if (!Tidy.HasRoom(character, entry))
                 {
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
                     AllowToFindDivingGear = false
                 };
                 bool wearing = upgradeEntry is WearEntry;
-                Managed.Add(manager, upgradeState.Objective, new ManagedInfo(wearing ? GearKind.Wear : GearKind.Carry, $"{(wearing ? "換穿" : "換用")}{target.Name}", bestPriority, upgradeEntry.When));
+                Executor.Trips.Add(manager, upgradeState.Objective, new TripInfo(wearing ? GearKind.Wear : GearKind.Carry, $"{(wearing ? "換穿" : "換用")}{target.Name}", bestPriority, upgradeEntry.When));
                 return;
             }
             Perf.End(PPick, pickStarted);
@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             if (best == null) { return; }
 
             AIObjective objective;
-            ManagedInfo info;
+            TripInfo info;
             if (bestFill)
             {
                 var fillEntry = best;
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
                     RemoveExistingPredicate = i => fillEntry.IsFill(i) && i.ConditionPercentage <= fillEntry.FillMin,
                     AllowToFindDivingGear = false
                 };
-                info = new ManagedInfo(GearKind.Fill, $"{fillTool.Name}←{string.Join("/", fillEntry.Fill)}", bestPriority, fillEntry.When);
+                info = new TripInfo(GearKind.Fill, $"{fillTool.Name}←{string.Join("/", fillEntry.Fill)}", bestPriority, fillEntry.When);
             }
             else if (best is WearEntry wear)
             {
@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
                     ItemFilter = item => wear.FitsSlot(item) && IsRestockSource(item, character),
                     GetItemPriority = item => ScoreItem(wear, item)
                 };
-                info = new ManagedInfo(GearKind.Wear, wear.Key, bestPriority, wear.When);
+                info = new TripInfo(GearKind.Wear, wear.Key, bestPriority, wear.When);
             }
             else
             {
@@ -293,7 +293,7 @@ namespace CrewWorkPriorities
                     ItemFilter = item => IsRestockSource(item, character),
                     GetItemPriority = item => ScoreItem(carry, item, character)
                 };
-                info = new ManagedInfo(GearKind.Carry, carry.Key, carry.Priority, carry.When) { Medical = IsMedical(carry) };
+                info = new TripInfo(GearKind.Carry, carry.Key, carry.Priority, carry.When) { Medical = IsMedical(carry) };
             }
 
             if (!state.Gear.TryGetValue((best, bestFill), out var chosen))
@@ -303,7 +303,7 @@ namespace CrewWorkPriorities
             }
             chosen.Objective = objective;
             chosen.MeasureAtStart = Measure(character, best, bestFill);
-            Managed.Add(manager, objective, info);
+            Executor.Trips.Add(manager, objective, info);
         }
 
         // Where the restock pass spends its time (cwp_perf; parts of 工作排程與補貨).

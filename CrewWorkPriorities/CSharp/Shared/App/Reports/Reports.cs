@@ -100,10 +100,10 @@ namespace CrewWorkPriorities
                         sb.AppendLine($"    {Armory.DescribeBot(character, profile.Arm)}");
                     }
                 }
-                sb.AppendLine($"    目前：{Managed.Describe(manager.CurrentObjective)}" +
+                sb.AppendLine($"    目前：{Executor.Trips.Describe(manager.CurrentObjective)}" +
                     (manager.CurrentOrders.Any() ? $"｜手動指令：{string.Join(", ", manager.CurrentOrders.Select(o => o.Identifier.Value))}" : ""));
                 if (Escort.Of(manager) is AIObjectiveEscort escort) { sb.AppendLine($"    陪同出艙：{escort.Status}"); }
-                var top = manager.Objectives.OrderByDescending(o => o.Priority).Take(8).Select(o => $"{Managed.Describe(o)}={o.Priority:0.#}");
+                var top = manager.Objectives.OrderByDescending(o => o.Priority).Take(8).Select(o => $"{Executor.Trips.Describe(o)}={o.Priority:0.#}");
                 sb.AppendLine($"    排程：{string.Join(", ", top)}");
                 // 2.21.0: the work board's word on this bot (its lease and reason, declines, what comes next).
                 if (WorkBoard.Active) { sb.AppendLine($"    工作板：{BoardWhy(character)}"); }

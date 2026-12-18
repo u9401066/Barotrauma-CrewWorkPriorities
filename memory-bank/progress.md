@@ -101,6 +101,13 @@ shipped; the owner tests in play.
     ask `Capabilities`.
   - **Settle the outside-rescue run machine** that shipped off in 2.22.6: review against its decision table until a
     round has no important finding, and only then switch `outsideretry` on by default.
+  - [x] C0 (integrator, 2026-12-18): contracts and stubs frozen (stock ledger, purchase list, consumption file, trip
+    ledger, salvage sites, salvage haul, storage room rows, wave-2 `Publish` stubs, `BoardJobs.Pinned`/`Legacy`,
+    `ItemScan.Candidates`, `HomeFacts` and `Compat.StoreOffer` complete, the H&H adapter unregistered); `Managed` renamed to
+    `Executor.Trips`; switches `<StockFixes ledger persist advisebuy storage triphours keeptrips>`,
+    `<BoardFixes jobswave2>`, `<IncidentFixes salvagewrecks>` with labels and the legacy line; new ratchet **R34**
+    (logistics owner picks, 18; the spec's "R33" was taken by 2.22.6). No behaviour change.
+  - [ ] Packages K1-K4 (merge order K2, K1, K4, K3), then the settle commit.
 - [ ] **Governance adoption** (branch `docs/governance`): CONSTITUTION, bylaws, this Memory Bank, ROADMAP, two diagrams
   per key doc, Conventional Commits, hook-first verification. Merged into `dev-2.22` before the 2.22.7 release gate (G1).
 

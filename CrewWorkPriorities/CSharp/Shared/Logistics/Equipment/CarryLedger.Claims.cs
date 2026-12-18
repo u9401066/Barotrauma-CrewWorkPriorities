@@ -6,7 +6,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Who took an item: the CWP trip (<see cref="Managed"/>) or vanilla's own task on the bot's current chain of
+    /// Who took an item: the CWP trip (<see cref="Executor.Trips"/>) or vanilla's own task on the bot's current chain of
     /// objectives (a repair, a leak, first aid, a fight, a cleanup...), past the standing loops (repair items, fix leaks...)
     /// and the fetch steps. That task claims the item while it runs and a grace minute more; a fight while it or the
     /// crew's combat lasts. Nothing running (round start, a direct move): no claim, tidying's list decides.
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
             int depth = 0;
             for (var o = top; o != null && depth < 12; o = o.CurrentSubObjective, depth++)
             {
-                if (Managed.TryGet(o, out var info))
+                if (Executor.Trips.TryGet(o, out var info))
                 {
                     entry.Taker = info.Describe();
                     AddTaskClaim(entry, manager, o, "CWP", info.Describe(), false, now);

@@ -262,7 +262,7 @@ namespace CrewWorkPriorities
                 };
             string from = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(pick.CurrentHull)}）";
             jobs.Add(new Job { Bot = character, Item = pick, Bag = bag, Objective = objective, Target = target, Started = now, From = from });
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"收{pick.Name}", Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"收{pick.Name}", Settings.Priority, Cond.Peace));
             Log.Line($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{pick.Name}收好。" : $"地上有{pick.Name}，我收起來。", "cwpfloor", 300f);
             return true;
@@ -315,7 +315,7 @@ namespace CrewWorkPriorities
             var manager = ai.ObjectiveManager;
             var current = manager.CurrentObjective;
             float priority = Math.Min(Math.Max(current?.Priority ?? 0f, Settings.Priority) + 1f, AIObjectiveManager.LowestOrderPriority - 0.3f);
-            var busy = Managed.Active(manager, out _);
+            var busy = Executor.Trips.Active(manager, out _);
             if (busy != null)
             {
                 manager.Objectives.Remove(busy);
@@ -328,7 +328,7 @@ namespace CrewWorkPriorities
                 : new AIObjectiveGetItem(character, item, manager, equip: false);
             string from = $"擋路（{Storage.HullName(item.CurrentHull)}）";
             jobs.Add(new Job { Bot = character, Item = item, Bag = null, Objective = objective, Target = container, Started = now, From = from, Obstacle = true });
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Clear, $"搬開{item.Name}", priority, Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Clear, $"搬開{item.Name}", priority, Cond.None));
             string where = container != null ? $"收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}" : "先撿起來（沒有櫃子放得下）";
             Speech.Say(character, Talk.Report, Topic.SelfRescue, $"有{item.Name}擋在路上，我先把它搬開。", "cwpclear", 60f, fresh: true);
             return $"{item.Name}#{item.ID} 擋在路上（{Vector2.Distance(item.WorldPosition, character.WorldPosition) / 100f:0.#} m）→ 撿起來{where}";

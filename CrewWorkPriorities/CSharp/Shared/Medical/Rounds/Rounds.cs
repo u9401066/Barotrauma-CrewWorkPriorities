@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
             }
             if (round != null && (Overdue(now - round.LastWorked, now - round.Started) || round.Lapsed))
             {
-                Close(busy ?? (working ? "巡太久了" : $"醫官在忙別的：{Managed.Describe(manager.CurrentObjective)}"));
+                Close(busy ?? (working ? "巡太久了" : $"醫官在忙別的：{Executor.Trips.Describe(manager.CurrentObjective)}"));
             }
         }
 

@@ -2,6 +2,8 @@
 // 2.22.6 C0 (SPEC-2.22.6 §3.11, §4.1): the three medical back-offs (RescuePause, FetchFailed, TreatBackOff) with their old seconds,
 // each an EndCause of its own so FailMemory (unchanged but for an optional seconds) holds them; K1 and K2 note them with
 // <CareFixes rescueboard> on, the private tables stay for rescueboard=false.
+// 2.22.7 C0 (SPEC-2.22.7 §3.7 W5): the wave-2 features' skip and fail dictionaries as causes with today's seconds (K2, K3, K4
+// note them with <BoardFixes jobswave2> on); nothing notes them before the packages merge.
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -30,6 +32,24 @@ namespace CrewWorkPriorities
         public const float FetchFailed = 60f;
         /// <summary>2.22.6 (C0, §3.11): the Treat back-off (Patients.BackOff, Patients.Treat.cs).</summary>
         public const float TreatBackOff = 20f;
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.7 W5): nowhere to put it (Tidy's FailCooldown, FloorSweep's noPlace: 600 s as today).</summary>
+        public const float NoPlace = 600f;
+        /// <summary>2.22.7 (C0, §3.7): FloorSweep's prefab fails (600 s as today).</summary>
+        public const float PrefabFails = 600f;
+        /// <summary>2.22.7 (C0, §3.7): Extinguishers' TakenCooldown (10 s as today).</summary>
+        public const float Taken = 10f;
+        /// <summary>2.22.7 (C0, §3.7): Refuel's bad spares (60 s, its FailMax).</summary>
+        public const float BadSpare = 60f;
+        /// <summary>2.22.7 (C0, §3.7): Lending's and Sidearm's refusals (Sidearm's RetryDelay 300 s).</summary>
+        public const float Refused = 300f;
+        /// <summary>2.22.7 (C0, §3.7): Sidearm's AmmoRetry (120 s as today).</summary>
+        public const float RetryAmmo = 120f;
+        /// <summary>2.22.7 (C0, §3.7): TurretAmmo's RunCooldown (20 s as today).</summary>
+        public const float TurretRun = 20f;
+        /// <summary>2.22.7 (C0, §3.7): HuskCure's next craft (120 s).</summary>
+        public const float CraftRetry = 120f;
+        /// <summary>2.22.7 (C0, §3.9): a salvage site with a known able hostile (= Hysteresis.SalvageClear, 30 s).</summary>
+        public const float SiteHostile = 30f;
 
         /// <summary>Seconds the bot stays off the task after a lease ended with <paramref name="cause"/> (0: none).</summary>
         public static float Of(EndCause cause) => cause switch
@@ -41,6 +61,15 @@ namespace CrewWorkPriorities
             EndCause.RescuePause => RescuePause,
             EndCause.FetchFailed => FetchFailed,
             EndCause.TreatBackOff => TreatBackOff,
+            EndCause.NoPlace => NoPlace,
+            EndCause.PrefabFails => PrefabFails,
+            EndCause.Taken => Taken,
+            EndCause.BadSpare => BadSpare,
+            EndCause.Refused => Refused,
+            EndCause.RetryAmmo => RetryAmmo,
+            EndCause.TurretRun => TurretRun,
+            EndCause.CraftRetry => CraftRetry,
+            EndCause.SiteHostile => SiteHostile,
             _ => 0f,
         };
     }

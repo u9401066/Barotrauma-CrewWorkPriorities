@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             if (OrderOutranks(bot, gearPriority)) { return true; }
             var current = manager.CurrentObjective;
             if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes) { return false; }
-            return !(Managed.TryGet(current, out var info) && info.Kind is GearKind.Wear or GearKind.Combat);
+            return !(Executor.Trips.TryGet(current, out var info) && info.Kind is GearKind.Wear or GearKind.Combat);
         }
 
         /// <summary>

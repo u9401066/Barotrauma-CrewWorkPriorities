@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
                     Log.Line($"[CWP] {bot.Name} 把配發的 {weapon.Name} 留著當常備武器（不放回 {record.Origin?.Item?.Name ?? "櫃子"}）", Color.LightGreen);
                     continue;
                 }
-                if (Managed.Active(manager, out _) != null) { continue; }
+                if (Executor.Trips.Active(manager, out _) != null) { continue; }
                 // Its home by the storage plan (the ownership boundary is inside it), else where it came from if that is still
                 // of its own place and has room.
                 var target = Storage.HomeFor(weapon, bot);
@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                     RemoveEmpty = false,
                     AllowToFindDivingGear = false
                 };
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{weapon.Name}→{target.Item.Name}", Settings.ReturnPriority, Cond.NotBoarded));
+                Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Return, $"{weapon.Name}→{target.Item.Name}", Settings.ReturnPriority, Cond.NotBoarded));
                 record.Objective = objective;
                 record.Target = target;
             }

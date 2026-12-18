@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
             if (item.CurrentHull != null && ai.UnsafeHulls.Contains(item.CurrentHull)) { return false; }
             var current = manager.CurrentObjective;
             if (current != null && current.Priority >= priority) { return false; }
-            return Managed.Active(manager, out var busy) == null || (busy.Kind != GearKind.Dive && Managed.PriorityFor(busy) < priority);
+            return Executor.Trips.Active(manager, out var busy) == null || (busy.Kind != GearKind.Dive && Executor.Trips.PriorityFor(busy) < priority);
         }
 
         // ---------------------------------------------------------------- the job
@@ -71,16 +71,16 @@ namespace CrewWorkPriorities
             }
             var manager = ManagerOf(bot);
             // One errand at a time: a lower one (restocking) waits.
-            var current = Managed.Active(manager, out _);
+            var current = Executor.Trips.Active(manager, out _);
             if (current != null)
             {
-                Managed.Drop(manager, current, ManagedEnd.Preempted, "反應爐的燃料棒優先");
+                Executor.Trips.Drop(manager, current, TripEnd.Preempted, "反應爐的燃料棒優先");
                 TaskSpawner.Forget(bot, current);
             }
             // 2.20.7: a swap waits at the reactor for the worn rod to reach the recycle line (HoldReason).
             var objective = new AIObjectiveSwapRod(bot, manager, watch.Item, watch.Reactor, watch.Container, kind, spare, worn, beside, () => HoldReason(watch, worn));
             bool chore = kind == RodJob.BurnUp || kind == RodJob.Clear;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fuel, $"{objective.What}{watch.Item.Name}", chore ? BurnUpPriority : Priority, chore ? Cond.Peace : Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fuel, $"{objective.What}{watch.Item.Name}", chore ? BurnUpPriority : Priority, chore ? Cond.Peace : Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
             var job = new Job { Bot = bot, Objective = objective, Started = now };
             jobs[watch.Item] = job;
@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             {
                 jobs.Remove(watch.Item);
                 EndErrand(job, "燃料棒換好了");
-                Managed.Drop(manager, objective, ManagedEnd.Completed, "燃料棒換好了");
+                Executor.Trips.Drop(manager, objective, TripEnd.Completed, "燃料棒換好了");
                 watch.HotSince = double.NaN;
                 switch (objective.Job)
                 {
@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             jobs.Remove(watch.Item);
             EndErrand(job, why);
             // Already off the list (something more urgent): its ending was recorded there, not guessed here.
-            if (!gone) { Managed.Drop(manager, objective, late ? ManagedEnd.TimedOut : ManagedEnd.Removed, $"燃料棒沒換成：{why}"); }
+            if (!gone) { Executor.Trips.Drop(manager, objective, late ? TripEnd.TimedOut : TripEnd.Removed, $"燃料棒沒換成：{why}"); }
             failedSwaps++;
             watch.CooldownUntil = now + FailCooldown;
             // The rod it had already fetched goes back to the rods' home (2.20.7), like whatever it took out.

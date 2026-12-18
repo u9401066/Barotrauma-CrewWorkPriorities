@@ -3289,6 +3289,15 @@
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
   <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
+  <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。cwp_board legacy 時全部關掉（persist 也關：舊版回合不改用量）。
+       ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
+       persist：把每趟用掉多少記在房主電腦上的檔案（不進存檔），讓目標量照這團的實際用量調整；false＝不讀不寫，用預設用量。改了下一回合生效。
+       advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格）；CWP 從不替你買；false＝不列。需要 ledger。
+       storage：收納有容量：櫃子快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale）；false＝只印「沒有地方收」。
+       triphours（0.25–6，預設 1）：還沒有紀錄時，假設一趟航程幾小時（用來算出港前要帶多少）。跟著 ledger。
+       keeptrips（50–1000，預設 200）：每趟帳最多留幾趟，超過就刪最舊的。跟著 persist。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" triphours="1" keeptrips="200" />
+
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；
        layers：先排人命（Life），再排船（Ship），最後其他（Rest），每一層各自精確求解（匈牙利法）；
@@ -3308,8 +3317,9 @@
        poststakes（2.22.4）：全船狀態是「戰鬥」時，砲位和舵位的工作算船的份量（船上人數 × 0.15／0.2，近似值），時鐘是領頭敵人的到達時間，
          沒有就 60 秒（舵：玩家在水裡時取他剩下的空氣和 60 秒較短的）；值班、待命和第二砲手照舊；全船狀態沒上線（<MachineFixes shipmode="false">）時不作用；
          主控台工作板「戰鬥：砲位和舵位改算全船層…」「戰鬥結束：砲位和舵位回到平常的份量」；false＝照 2.22.3。
+       jobswave2（2.22.7）：收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、清製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定；false＝舊的各功能自己挑人。改了下一回合生效（不在工作進行中換執行方式）。
        cwp_board legacy 時全部關掉。false＝2.22.1。 -->
-  <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" poststakes="true" solvemax="5" pathsperframe="2" />
+  <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" poststakes="true" jobswave2="true" solvemax="5" pathsperframe="2" />
 
   <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
          2.22.4：false 時走的舊路（P1：Rank 抬升、A3 強修、A5/A6 權重、A2 派工）記在回合結算「損管舊路徑」，開著時同樣的決定點算「P3 共用」；
@@ -3379,8 +3389,10 @@
        recoverydoors：收尾時把船員為了擋水/擋火關的門重新打開（兩邊都乾、沒火、玩家沒碰過）；false＝不重開。
        survey：聲響/煙霧線索交給工作板派人查看，線索保留 cluehorizon 秒（120–1800，預設 600）；事故後先巡被打到的房間（巡不到的濕房間不算）；
          平常是雜事，只有破洞旁邊的敲擊聲/爆炸聲稍微優先；沒人能去的查看只記一次，不算危機（不壓聊天、不擋敵船收尾）；
-         false＝舊的自己挑人、120 秒忘掉。 -->
-  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
+         false＝舊的自己挑人、120 秒忘掉。
+       2.22.7：salvagewrecks（預設 false）：允許船員到「已經有人進去過、沒有已知敵人或怪物、核心已死」的沉船和遺跡拾回有用的東西；從不拿哨站、友方、中立的東西，
+         也不碰玩家的遺體；true＝開。一個地點最多 salvagehands 人、salvagetime 秒；我們的船開走時收工回船。cwp_board legacy 時關掉。 -->
+  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" salvagewrecks="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
 
   <!-- 狀態機（2.22.4）：
        shipmode：全船狀態（靠港、航行、警戒、戰鬥、進水、棄船），每秒依訊號走一步，往下降要先安靜 5 秒；無線電的危急、戰後的補彈與做藥

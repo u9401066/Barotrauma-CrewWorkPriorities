@@ -45,10 +45,28 @@ namespace CrewWorkPriorities
         FetchFailed,
         /// <summary>2.22.6 (C0, §3.11; K1): the Treat back-off, took the patient and didn't come (Cooldowns.TreatBackOff). Never a lease's end.</summary>
         TreatBackOff,
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.7 W5): nowhere to put it (Tidy, FloorSweep; Cooldowns.NoPlace). Never a lease's end.</summary>
+        NoPlace,
+        /// <summary>2.22.7 (C0, §3.7): an item kind kept failing (FloorSweep's prefab fails; Cooldowns.PrefabFails). Never a lease's end.</summary>
+        PrefabFails,
+        /// <summary>2.22.7 (C0, §3.7): someone else took it first (Extinguishers; Cooldowns.Taken). Never a lease's end.</summary>
+        Taken,
+        /// <summary>2.22.7 (C0, §3.7): a spare that doesn't fit or is spent (Refuel; Cooldowns.BadSpare). Never a lease's end.</summary>
+        BadSpare,
+        /// <summary>2.22.7 (C0, §3.7): the player or the holder said no (Lending, Sidearm; Cooldowns.Refused). Never a lease's end.</summary>
+        Refused,
+        /// <summary>2.22.7 (C0, §3.7): no ammunition for the sidearm yet (Sidearm; Cooldowns.RetryAmmo). Never a lease's end.</summary>
+        RetryAmmo,
+        /// <summary>2.22.7 (C0, §3.7): the turret's ammo run just ran (TurretAmmo; Cooldowns.TurretRun). Never a lease's end.</summary>
+        TurretRun,
+        /// <summary>2.22.7 (C0, §3.7): a craft to try again later (HuskCure; Cooldowns.CraftRetry). Never a lease's end.</summary>
+        CraftRetry,
+        /// <summary>2.22.7 (C0, §3.9): a known able hostile at a salvage site (Cooldowns.SiteHostile). Never a lease's end.</summary>
+        SiteHostile,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
-    internal static class EndCauses
+    internal static partial class EndCauses
     {
         /// <summary>
         /// The holder is to blame: a back-off or the owner's own timeout applies (Unknown, NoShow, Stalled, Failed). A reflex,
@@ -74,6 +92,15 @@ namespace CrewWorkPriorities
             EndCause.RescuePause => "沒有能用的東西，等藥或情況變",
             EndCause.FetchFailed => "拿東西失敗，先做 CPR",
             EndCause.TreatBackOff => "剛才拿了沒去",
+            EndCause.NoPlace => "沒有地方放",
+            EndCause.PrefabFails => "這種東西一直失敗",
+            EndCause.Taken => "別人先拿了",
+            EndCause.BadSpare => "備品不能用",
+            EndCause.Refused => "被拒絕",
+            EndCause.RetryAmmo => "還沒有彈藥，晚點再試",
+            EndCause.TurretRun => "剛送過彈",
+            EndCause.CraftRetry => "晚點再做",
+            EndCause.SiteHostile => "現場有敵人或怪物",
             _ => "原因未分類",
         };
     }

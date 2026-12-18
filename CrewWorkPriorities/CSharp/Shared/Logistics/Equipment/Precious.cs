@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
                     home.NextTry = now + ReturnRetry;
                 }
                 if (now < home.NextTry || !WorldState.IsAvailable(bot) || Escort.HasActiveOrders(manager)) { continue; }
-                if (Managed.Active(manager, out _) != null) { continue; }
+                if (Executor.Trips.Active(manager, out _) != null) { continue; }
                 // Its home by the storage plan (the ownership boundary is inside it), else the container it came from, if
                 // that is of its own place (its record says so unless it was carried across) and has room.
                 var target = Storage.HomeFor(item, bot);
@@ -279,7 +279,7 @@ namespace CrewWorkPriorities
                     RemoveEmpty = false,
                     AllowToFindDivingGear = false
                 };
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{item.Name}→{target.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
+                Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Return, $"{item.Name}→{target.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
                 home.Objective = objective;
                 home.Bot = bot;
             }

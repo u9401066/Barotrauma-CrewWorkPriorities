@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveHarborCarry(bot, manager, items, box, carry.Reown ? HomePlace.Station : (HomePlace?)null);
             carry.Objective = objective;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, carry.Label, Fixes.HomeJobPriority.Value, Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, carry.Label, Fixes.HomeJobPriority.Value, Cond.None));
             Log($"{bot.Name}：{HomeTasks.Label(carry.Task)} {Names(items)} → {to.Name} @ {Storage.HullName(to.CurrentHull)}", Color.LightBlue);
             return objective;
         }

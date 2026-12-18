@@ -63,6 +63,10 @@ namespace CrewWorkPriorities
                 // 2.22.3 C0 (§3.5): the settings sync's receives, again every round (idempotent; Compat.Settings, K2).
                 Compat.BindSettings();
                 Modules.ResetAll();
+                // 2.22.7 (C0, SPEC-2.22.7 §3.5): the campaign's consumption file (host only, <StockFixes persist>; K1), after the
+                // resets and before the round's first count.
+                try { ConsumptionFile.Load(); }
+                catch (System.Exception e) { ModLog.Error("消耗紀錄讀取", e); }
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
                 CompatReport.RoundStarted();
                 // 2.21.1: the round's opening line (version, sub, crew, every switch).
@@ -75,6 +79,11 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("roundEnd", "cwp.roundEnd", (object[] args) =>
             {
                 Outcomes.RoundEnded();
+                // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).
+                try { TripLedger.Close(); }
+                catch (System.Exception e) { ModLog.Error("航程帳", e); }
+                try { ConsumptionFile.Save(); }
+                catch (System.Exception e) { ModLog.Error("消耗紀錄寫入", e); }
                 // 2.22.2 review (runtime-4): the round's report lines reach the log file now, not at the next round's first bot.
                 LogFile.Flush();
                 return null;

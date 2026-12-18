@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
                     }
                     if (current != null && current is not AIObjectiveIdle && current.Priority >= priority && !(emergency && rescuing))
                     {
-                        why ??= $"{m.Name} 在忙（{Managed.Describe(current)}）";
+                        why ??= $"{m.Name} 在忙（{Executor.Trips.Describe(current)}）";
                         continue;
                     }
                 }

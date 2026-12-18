@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// trips as it takes. Ordering it again on another item adds that one (and its like) to the list. Done, it drops the
     /// order and carries on with the one it had before (an escort keeps escorting).
     /// </summary>
-    internal static class Haul
+    internal static partial class Haul
     {
         internal static Module Register() => new Module("搬運") { Reset = Reset };
 

@@ -134,5 +134,13 @@ namespace CrewWorkPriorities
         public const float RescueBringing = 240f;
         /// <summary>2.22.6 (C0, §3.6, D-6.10): retries (another exit, or an approach from outside) before the run gives up (NoWay).</summary>
         public const int RescueRetries = 2;
+
+        /// <summary>
+        /// 2.22.7 (C0, SPEC-2.22.7 §3.9 rule 4, D-7.14; K3): seconds without a known able hostile at or near a salvage site before
+        /// it is clear again (a predicate with hysteresis, not a machine; a new sighting stops the site at once).
+        /// </summary>
+        public const float SalvageClear = 30f;
+        /// <summary>2.22.7 (C0, §3.9 rule 5; K3): seconds our main sub must have moved less than 2 m/s before a site may be salvaged.</summary>
+        public const float SubStill = 30f;
     }
 }

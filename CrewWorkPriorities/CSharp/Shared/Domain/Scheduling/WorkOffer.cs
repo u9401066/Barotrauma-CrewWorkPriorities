@@ -119,5 +119,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The same offer with another clock (publishers refresh clocks every scan).</summary>
         public WorkOffer WithClock(float clock) => new WorkOffer(Key, Label, Source, Value, clock, SiteHull, Class, Needs, Continuity, PinnedTo, MaxHands, Ttl, Hard, Floor, Advisory, Stake);
+
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.7): the same offer pinned to one bot's entity id (0: open to every bot); BoardJobs.Pinned.</summary>
+        public WorkOffer WithPinnedTo(int bot) => new WorkOffer(Key, Label, Source, Value, Clock, SiteHull, Class, Needs, Continuity, bot, MaxHands, Ttl, Hard, Floor, Advisory, Stake);
     }
 }

@@ -28,9 +28,9 @@ namespace CrewWorkPriorities
             if (AmmoSupply(info, bot) <= 0f) { return; }
 
             float priority = ArmPriority(arm) - AmmoPriorityOffset;
-            var active = Managed.Active(manager, out var activeInfo);
+            var active = Executor.Trips.Active(manager, out var activeInfo);
             if (active != null && activeInfo.Priority >= priority) { return; }
-            Managed.Prune(manager, below: priority);
+            Executor.Trips.Prune(manager, below: priority);
 
             var objective = new AIObjectiveGetItem(bot, info.Ammo, manager, equip: false, checkInventory: false)
             {
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
                 // A spent magazine keeps the ammo tag: only ones that still shoot.
                 ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && Loadout.IsRestockSource(i, bot) && !InsideWeapon(i) && !IsLocked(i, bot)
             };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, Cond.Boarded));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, Cond.Boarded));
             if (state == null)
             {
                 state = new AmmoState();

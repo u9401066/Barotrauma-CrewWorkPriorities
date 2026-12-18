@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// peace, one at a time, an idle bot brings a fuller extinguisher from a cabinet or the floor to an empty bracket,
     /// and swaps one below half for it. What's missing is reported after a fire and by the safety check before leaving.
     /// </summary>
-    internal static class Extinguishers
+    internal static partial class Extinguishers
     {
         internal static Module Register() => new Module("滅火器整備")
         {
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
                 };
                 var started = new Job { Bot = bot, Objective = objective, Spare = spare, Bracket = bracket, From = spare.Container, Started = now };
                 job = started;
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"滅火器 {spare.Name}", priority, Cond.Peace));
+                Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"滅火器 {spare.Name}", priority, Cond.Peace));
                 RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
                     bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
                 string what = old == null ? "補上空架子" : $"換掉剩 {has:0}% 的";

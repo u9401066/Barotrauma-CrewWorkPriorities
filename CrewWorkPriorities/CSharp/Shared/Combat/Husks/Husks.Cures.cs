@@ -67,8 +67,8 @@ namespace CrewWorkPriorities
             var crafter = Crafter();
             if (crafter?.AIController is not HumanAIController ai) { return; }
             var manager = ai.ObjectiveManager;
-            float priority = needsCure.Count > 0 ? Managed.MedicalTripPriority : Settings.StockPriority;
-            if (Managed.Active(manager, out var busy) != null && Managed.PriorityFor(busy) >= priority) { return; }
+            float priority = needsCure.Count > 0 ? Executor.Trips.MedicalTripPriority : Settings.StockPriority;
+            if (Executor.Trips.Active(manager, out var busy) != null && Executor.Trips.PriorityFor(busy) >= priority) { return; }
             if (Collect(crafter, manager, priority)) { return; }
             if (cureAboard >= want) { return; }
             var plan = MakePlan(crafter);
@@ -84,11 +84,11 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            Managed.Prune(manager, below: priority);
+            Executor.Trips.Prune(manager, below: priority);
             var step = plan.Step;
             string target = step.Recipe.TargetItem.Name.Value;
             var objective = new AIObjectiveFabricate(crafter, manager, step.Fab, step.Recipe, step.Items);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true });
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true });
             var started = new Job { Bot = crafter, Manager = manager, Objective = objective };
             job = started;
             RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
             bool alive = !job.Bot.Removed && !job.Bot.IsDead;
             if (alive && !o.Started && !o.Abandon && job.Manager.Objectives.Contains(o) && !job.Lapsed) { return; }
             // 2.21: a lapsed lease takes the job off the crafter (as an interruption; it is planned again after the short wait).
-            if (job.Lapsed && !o.Started) { Managed.Drop(job.Manager, o, ManagedEnd.Preempted, "合成解藥：一直在做別的，租約逾時"); }
+            if (job.Lapsed && !o.Started) { Executor.Trips.Drop(job.Manager, o, TripEnd.Preempted, "合成解藥：一直在做別的，租約逾時"); }
             if (o.Started)
             {
                 running = new Running { Fab = o.Fabricator, Recipe = o.Recipe, Bot = job.Bot, Since = now };
@@ -158,14 +158,14 @@ namespace CrewWorkPriorities
                 !i.Removed && IsCure(i.Prefab) && i.Condition > 0f && Fabrication.InFabricator(i) && i.ParentInventory?.Locked == false &&
                 Fabrication.Ours(i) && !bot.IsItemTakenBySomeoneElse(i));
             if (item == null) { return false; }
-            Managed.Prune(manager, below: priority);
+            Executor.Trips.Prune(manager, below: priority);
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false)
             {
                 MustBeSpecificItem = true,
                 AllowStealing = false,
                 SpeakIfFails = false
             };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"取出{item.Name}", priority, Cond.None) { Medical = true });
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"取出{item.Name}", priority, Cond.None) { Medical = true });
             fetch = new Fetch { Bot = bot, Manager = manager, Objective = objective, Item = item };
             Log.Line($"[CWP] {bot.Name}：去{item.Container.Name}取出 {item.Name}", Color.LightGreen);
             return true;

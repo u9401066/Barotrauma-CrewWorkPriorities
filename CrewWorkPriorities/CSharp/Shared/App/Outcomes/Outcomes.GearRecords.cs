@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 var current = (bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
                 if (GearHeld(r, "idle", r.Trip != null && current != r.Trip, now, grace: 10.0))
                 {
-                    Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-idle:{bot.ID}:{(int)r.TripStart}", $"排了沒去：{bot.Name} 去拿 {r.Armour?.Name} 的路程 10 秒沒輪到（在做 {Managed.Describe(current)}）");
+                    Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-idle:{bot.ID}:{(int)r.TripStart}", $"排了沒去：{bot.Name} 去拿 {r.Armour?.Name} 的路程 10 秒沒輪到（在做 {Executor.Trips.Describe(current)}）");
                 }
                 // Scenario gaps (row 17): where the bot really is on its way, whatever the planner thought of the rooms.
                 string danger = CombatGear.RoomDanger(bot, bot.CurrentHull, bot.WorldPosition);

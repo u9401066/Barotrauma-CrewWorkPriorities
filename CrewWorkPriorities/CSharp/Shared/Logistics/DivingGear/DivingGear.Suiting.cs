@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             }
             // Survival first: whatever the bot was fetching can wait. Boarded, the gun comes first (a few seconds away,
             // and without it the intruders kill as surely as the water), unless the bot is already short of air.
-            var current = Managed.Active(manager, out var currentInfo);
+            var current = Executor.Trips.Active(manager, out var currentInfo);
             if (current != null && currentInfo.Kind is GearKind.Arm or GearKind.Ammo && WorldState.Boarded && !character.IsLowInOxygen) { return true; }
             if (current != null)
             {
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
                 if (container.HasSubContainers) { swap.TargetSlot = container.FindSuitableSubContainerIndex(Tags.OxygenSource); }
                 state.Dive = swap;
                 state.DiveSuit = false;
-                Managed.Add(manager, swap, new ManagedInfo(GearKind.Dive, "換氧氣瓶", Managed.DivePriority, Cond.None));
+                Executor.Trips.Add(manager, swap, new TripInfo(GearKind.Dive, "換氧氣瓶", Executor.Trips.DivePriority, Cond.None));
                 string eta = state.TankRate > 0f ? $"，約 {level / state.TankRate:0} 秒後用完" : "";
                 string spare = HasSpareTank(character) ? "用身上的備用瓶" : "先去換氧氣瓶";
                 Log.Line($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
             string label = needsSuit ? "潛水衣" : "潛水面罩";
             state.Dive = new AIObjectiveFindDivingGear(character, needsSuit, manager, priorityModifier: 1f);
             state.DiveSuit = needsSuit;
-            Managed.Add(manager, state.Dive, new ManagedInfo(GearKind.Dive, label, Managed.DivePriority, Cond.None));
+            Executor.Trips.Add(manager, state.Dive, new TripInfo(GearKind.Dive, label, Executor.Trips.DivePriority, Cond.None));
             SuitTrip(character, state, now);
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
             string reason = SuitReasonFor(state, character);

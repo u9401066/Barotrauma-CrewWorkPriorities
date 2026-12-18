@@ -255,24 +255,24 @@ namespace CrewWorkPriorities
         /// <summary>Ends a record (IDLE, HANDED_OVER or DROPPED): it leaves the table; its trips are taken off the bot.</summary>
         private static void End(GearRecord r, GearState state, double now)
         {
-            DropTrip(r, ManagedEnd.Removed, StateWords(state));
+            DropTrip(r, TripEnd.Removed, StateWords(state));
             Unmark(r.Armour);
             steps.Remove(r);
             Outfit.Unreserve(r.Everyday, r.Bot);
             Outfit.Unreserve(r.Armour, r.Bot);
-            if (r.Return != null && ManagerOf(r.Bot) is AIObjectiveManager m && m.Objectives.Contains(r.Return)) { Managed.Drop(m, r.Return, ManagedEnd.Removed, StateWords(state)); }
+            if (r.Return != null && ManagerOf(r.Bot) is AIObjectiveManager m && m.Objectives.Contains(r.Return)) { Executor.Trips.Drop(m, r.Return, TripEnd.Removed, StateWords(state)); }
             r.Return = null;
             Enter(r, state, now);
             if (records.TryGetValue((r.Bot, r.Slot), out var live) && live == r) { records.Remove((r.Bot, r.Slot)); }
         }
 
         /// <summary>Takes the record's trip off the bot (if it is still on it), recorded with why.</summary>
-        private static void DropTrip(GearRecord r, ManagedEnd end, string why)
+        private static void DropTrip(GearRecord r, TripEnd end, string why)
         {
             var trip = r.Trip;
             r.Trip = null;
             if (trip == null || ManagerOf(r.Bot) is not AIObjectiveManager m || !m.Objectives.Contains(trip)) { return; }
-            Managed.Drop(m, trip, end, why);
+            Executor.Trips.Drop(m, trip, end, why);
         }
 
         /// <summary>A record ends by death, removal or the round's end (DROPPED): counted and logged.</summary>

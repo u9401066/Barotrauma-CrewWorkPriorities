@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             {
                 var ai = (HumanAIController)c.AIController;
                 var current = ai.ObjectiveManager.CurrentObjective;
-                string what = current == null ? "無" : Managed.TryGet(current, out var info) ? info.Describe() : current.Identifier.Value;
+                string what = current == null ? "無" : Executor.Trips.TryGet(current, out var info) ? info.Describe() : current.Identifier.Value;
                 var suit = c.Inventory.FindEquippedItemByTag(Tags.HeavyDivingGear);
                 sb.Append($"\n  {c.Name}[{c.Info?.Job?.Prefab.Identifier}] @{c.CurrentHull?.DisplayName?.Value} 做 {what} p={current?.Priority:0}" +
                     $"｜命令 {ai.ObjectiveManager.CurrentOrders.Count}｜{(suit != null ? $"穿著 {suit.Name}（氧氣 {suit.OwnInventory?.AllItems.Where(i => i.HasTag(Tags.OxygenSource)).Select(i => i.ConditionPercentage).DefaultIfEmpty(0).Max():0}%）" : "沒穿潛水衣")}");

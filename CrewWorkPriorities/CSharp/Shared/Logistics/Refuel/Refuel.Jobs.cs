@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
                 // A top-up that became due meanwhile is an ordinary swap now (2.20.7).
                 if (state.Due) { o.Leaving = false; }
                 o.Urgency = critical ? CriticalPriority : o.Leaving ? TopUpPriority : Settings.Priority;
-                if (!o.Swapped) { Managed.SetPriority(o, o.Urgency); }
+                if (!o.Swapped) { Executor.Trips.SetPriority(o, o.Urgency); }
                 // A top-up no longer wanted (the recall's grace is over, a fight, the station left): put down.
                 if (o.Leaving && !o.Swapped && !state.TopUp && !state.Due && o.Unneeded == null)
                 {
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
                 if (!MayGo(HomeScope.Available(c), c.Submarine == sub, c.Submarine != null && sub != null && c.Submarine.IsConnectedTo(sub))) { continue; }
                 if (JobOf(c) is Job held && !Preempts(critical, held.Objective.Critical)) { continue; }
                 if (!item.IsInteractable(c) || !item.HasAccess(c)) { continue; }
-                if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Managed.PriorityFor(busy) >= priority)) { continue; }
+                if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Executor.Trips.PriorityFor(busy) >= priority)) { continue; }
                 if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate, quiet: true) is string why)
                 {
                     gate ??= $"{PlaceWord(machine.Place)}一般的換燃料先等：{why}";
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             // Taken off a swap that isn't life-critical (Preempts): that one is called off, its machine tended again.
             foreach (var held in jobs.Where(j => j.Value.Bot == bot).ToList()) { Release(held.Key, held.Value, "讓給維生的換氧氣"); }
             // One errand at a time: a lower one (restocking, tidying) waits.
-            var current = Managed.Active(manager, out _);
+            var current = Executor.Trips.Active(manager, out _);
             if (current != null)
             {
                 manager.Objectives.Remove(current);
@@ -215,7 +215,7 @@ namespace CrewWorkPriorities
                 critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority, Settings.Priority, s => NotNeeded(machine, s, topUp))
             { Critical = critical, Leaving = topUp };
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
             var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now };
             jobs[machine.Item] = job;
@@ -279,7 +279,7 @@ namespace CrewWorkPriorities
             if (objective.Done || objective.Swapped)
             {
                 jobs.Remove(machine.Item);
-                Managed.SetPriority(objective, Settings.Priority);
+                Executor.Trips.SetPriority(objective, Settings.Priority);
                 if (objective.Done) { manager?.Objectives.Remove(objective); }
                 swapped++;
                 if (objective.Leaving) { toppedUp++; }

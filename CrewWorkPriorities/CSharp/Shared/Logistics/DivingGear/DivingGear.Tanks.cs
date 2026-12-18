@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         private static bool FetchSpareTank(AIObjectiveManager manager, Character character, DiveState state, double now)
         {
             if (now < state.NextSpare || character.Inventory == null || HasSpareTank(character)) { return false; }
-            if (Managed.Active(manager, out _) != null) { return false; }
+            if (Executor.Trips.Active(manager, out _) != null) { return false; }
             state.NextSpare = now + SpareRetryInterval;
             var fetch = new AIObjectiveGetItem(character, Tags.OxygenSource, manager, equip: false, checkInventory: false)
             {
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             };
             state.Dive = fetch;
             state.DiveSuit = false;
-            Managed.Add(manager, fetch, new ManagedInfo(GearKind.Dive, "備用氧氣瓶", Managed.MedicalUrgentPriority, Cond.None));
+            Executor.Trips.Add(manager, fetch, new TripInfo(GearKind.Dive, "備用氧氣瓶", Executor.Trips.MedicalUrgentPriority, Cond.None));
             Log.Line($"[CWP] {character.Name}：{DamageControl.SuitReason}，帶一個備用氧氣瓶（換瓶不用再跑一趟）", Color.LightBlue);
             return true;
         }

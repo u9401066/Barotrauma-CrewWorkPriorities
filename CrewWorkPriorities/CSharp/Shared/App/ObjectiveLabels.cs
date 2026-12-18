@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             AIObjectiveLeaveFire or AIObjectiveLeaveBlast or AIObjectiveLeaveHazard or AIObjectiveAirPocket => Retreat,
             AIObjectiveDeliver => GetItem,
             AIObjectiveHarborCarry => HomeLabel(o),
-            _ => Managed.TryGet(o, out var info) ? TripLabel(info.Kind) : Identifier.Empty,
+            _ => Executor.Trips.TryGet(o, out var info) ? TripLabel(info.Kind) : Identifier.Empty,
         };
 
         /// <summary>A CWP trip's label by its purpose: tidying and stowing, loading, refuelling and recharging, anything else.</summary>

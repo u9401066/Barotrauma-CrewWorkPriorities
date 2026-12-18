@@ -245,7 +245,7 @@ namespace CrewWorkPriorities
                     // The turrets, and the helm (a serious patient steered for 12 minutes in play).
                     return op.Component is Turret || op.Component is Steering;
             }
-            if (Managed.TryGet(objective, out var info)) { return info.Kind != GearKind.Dive && !info.Medical; }
+            if (Executor.Trips.TryGet(objective, out var info)) { return info.Kind != GearKind.Dive && !info.Medical; }
             return false;
         }
 

@@ -6,7 +6,7 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// How a floor sweep trip ended: put away; called away (no penalty: <see cref="Managed.EndOf"/>); picked up but the
+    /// How a floor sweep trip ended: put away; called away (no penalty: <see cref="Executor.Trips.EndOf"/>); picked up but the
     /// cabinet was full or out of reach (the cabinet is left out for that bot, tidying puts the item away); or never
     /// picked up (that item waits longer each time, and a kind failing again and again waits as a kind).
     /// </summary>
@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
                 bool present = manager != null && manager.Objectives.Contains(job.Objective);
                 bool running = present && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot);
                 if (running && now - job.Started < JobTimeout) { continue; }
-                if (present) { Managed.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? ManagedEnd.TimedOut : ManagedEnd.Preempted, Storage.WhyOff(manager, job.Objective, running, JobTimeout)); }
+                if (present) { Executor.Trips.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? TripEnd.TimedOut : TripEnd.Preempted, Storage.WhyOff(manager, job.Objective, running, JobTimeout)); }
                 jobs.RemoveAt(i);
                 var item = job.Item;
                 if (item.Removed) { continue; }
@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                     Log.Line($"[CWP 地板] {job.Bot.Name} 把{job.From}的 {item.Name} 收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}", Color.LightGreen);
                     continue;
                 }
-                var ending = Managed.EndOf(job.Objective, manager);
+                var ending = Executor.Trips.EndOf(job.Objective, manager);
                 bool onBot = job.Bot != null && item.GetRootInventoryOwner() == job.Bot;
                 if (ending?.Interrupted == true || !WorldState.Holds(Cond.Peace) || DamageControl.Active)
                 {

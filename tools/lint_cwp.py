@@ -95,6 +95,12 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
   R33 ratchet  a medical owner pick: RosterSweep.Claim( or Leases.Request( in Medical/ or Teamwork/Assistance/ on a line
                not tagged "// R23 legacy rescueboard" (on the same line or the line before). The board picks the bot; the
                old paths stay only behind rescueboard=false, tagged. Target 0 by the K3/K4/K1 merges.
+2.22.7 (SPEC-2.22.7 §4.4, C0; the spec calls it R33, which 2.22.6 already took):
+  R34 ratchet  a logistics owner pick: RosterSweep.Claim( or Leases.Request( in Logistics/, Combat/AmmoStock/,
+               Combat/Armory/, Combat/Turrets/TurretAmmo*, Combat/Husks/, Teamwork/Lending/, Work/Fabrication/,
+               DamageControl/Fire/Extinguishers*, Work/Loadout/ on a line not tagged "// R34 legacy jobswave2" (on the same
+               line or the line before). BoardJobs wave 2 picks the bot; the old picks stay only behind jobswave2=false,
+               tagged. Recorded at C0 (17 claims + 1 request); target 0 by the last 2.22.7 package merge.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
@@ -420,6 +426,9 @@ R31_RANK = re.compile(r'\bLegacy\(')
 R32_RANDOM = re.compile(r'\bRandom\b|\bRand\.')
 R33_PICK = re.compile(r'\bRosterSweep\.Claim\(|\bLeases\.Request\(')
 R33_TAG = '// R23 legacy rescueboard'
+R34_PATHS = ('Logistics/', 'Combat/AmmoStock/', 'Combat/Armory/', 'Combat/Turrets/TurretAmmo', 'Combat/Husks/',
+             'Teamwork/Lending/', 'Work/Fabrication/', 'DamageControl/Fire/Extinguishers', 'Work/Loadout/')
+R34_TAG = '// R34 legacy jobswave2'
 
 idents = mod_identifiers()
 hot = {}
@@ -434,7 +443,7 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33')}
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34')}
     r28_where, errs, hot_found = [], [], set()
     for path, name in file_list:
         text = read(path)
@@ -487,6 +496,9 @@ def scan(file_list, read):
             if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) \
                     and R33_TAG not in line and (n < 2 or R33_TAG not in lines[n - 2]):
                 counts['R33'] += 1
+            if r.startswith(R34_PATHS) and R33_PICK.search(bare) \
+                    and R34_TAG not in line and (n < 2 or R34_TAG not in lines[n - 2]):
+                counts['R34'] += 1
             if R24_OVERRIDE.search(code) and name != 'Weights.cs':
                 errs.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
             if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):

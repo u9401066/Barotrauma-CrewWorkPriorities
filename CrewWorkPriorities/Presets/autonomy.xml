@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 全自動（2.22.3 預設組合）：平衡，再加上兩項：
+<!-- 全自動（2.22.3 預設組合）：平衡，再加上三項：
        <IncidentFixes salvage>：清空的敵船上的物資搬回船；
+       <IncidentFixes salvagewrecks>（2.22.7）：船員進去過、核心已死、沒有已知敵人的沉船和遺跡，有用的東西搬回船；
        <GearFixes alarm>：聽到怪物警報就換戰鬥裝備。
      沒有放進來的（理由）：
        <CombatFixes standasideall>：會把崗位從玩家手上拿走；
@@ -9,6 +10,6 @@
        <Mining combatwait>：戰鬥時把採礦的人留在船外；
        <BoardFixes record>：紀錄量太大。 -->
 <CrewWorkPriorities>
-  <IncidentFixes salvage="true" />
+  <IncidentFixes salvage="true" salvagewrecks="true" />
   <GearFixes alarm="true" />
 </CrewWorkPriorities>

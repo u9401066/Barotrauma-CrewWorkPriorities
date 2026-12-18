@@ -21,6 +21,10 @@ namespace CrewWorkPriorities
             ("撤離", SuitRun.EvacRoundLine),
             ("關門保乾", PressureDoors.RoundLine),
             ("缺電", DamageControl.StarvedRoundLine),
+            // 2.22.7 (C0, SPEC-2.22.7 §10.2): the stock ledger (K1), the wave-2 chores (K2), wreck and ruin salvage (K3); "": no line.
+            ("庫存", StockLedger.RoundLine),
+            ("雜務", BoardJobs.ChoresRoundLine),
+            ("拾回", SalvageSites.RoundLine),
         };
 
         /// <summary>Round start (before the audit's own check): mod safety first, then the round's counts.</summary>

@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         public int Aliases;
         /// <summary>Capabilities declared.</summary>
         public int CapabilitiesDeclared;
+        /// <summary>2.22.7 (§3.10): home facts declared (resident machine types, pen types, pest tags).</summary>
+        public int Home;
 
         /// <summary>A bot uses the item only on itself.</summary>
         public void SelfOnly(Identifier item) { TreatmentFacts.DeclareSelfOnly(item); Treatments++; }
@@ -41,6 +43,15 @@ namespace CrewWorkPriorities
         /// <summary>A capability of the content.</summary>
         public void Has(Capability c) { Capabilities.Declare(c); CapabilitiesDeclared++; }
 
+        /// <summary>2.22.7 (§3.10): a component type of the home station's own machines (by class name).</summary>
+        public void ResidentMachineType(string componentTypeName) { HomeFacts.ResidentMachineType(componentTypeName); Home++; }
+
+        /// <summary>2.22.7 (§3.10): a pen generator's component type (by class name).</summary>
+        public void PenType(string componentTypeName) { HomeFacts.PenType(componentTypeName); Home++; }
+
+        /// <summary>2.22.7 (§3.10): a tag of the home station's vent pests.</summary>
+        public void PestTag(Identifier tag) { HomeFacts.PestTag(tag); Home++; }
+
         /// <summary>Forgets every registry's declarations (before the adapters declare again).</summary>
         internal static void ClearAll()
         {
@@ -49,6 +60,7 @@ namespace CrewWorkPriorities
             HazardEmitters.Clear();
             AfflictionAliases.Clear();
             Capabilities.Clear();
+            HomeFacts.Clear();
         }
     }
 }

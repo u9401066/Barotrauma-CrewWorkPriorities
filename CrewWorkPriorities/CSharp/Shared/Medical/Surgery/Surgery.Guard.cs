@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
                 if (carrier && !AboutPatient(h, patient))
                 {
                     var top = Chain(h).FirstOrDefault();
-                    why = $"被叫去{(top != null ? Managed.Describe(top) : "別的事")}，先放下 {patient.Name}";
+                    why = $"被叫去{(top != null ? Executor.Trips.Describe(top) : "別的事")}，先放下 {patient.Name}";
                 }
                 else if (!carrier && (Operating(patient) || (job != null && job.Stage == Stage.Parked && Kept(patient, job.Station))) && !Chain(h).Any(o => o is AIObjectiveToBed { Mode: AIObjectiveToBed.Modes.Bed } tb && tb.Patient == patient))
                 {
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                     // aid's loop doesn't pass it on): the patient was dragged along while it changed clothes (live run 132).
                     // At home only (aboard, our station while it is home): outside, a body let go of sinks.
                     var top = Chain(h).FirstOrDefault();
-                    why = $"在做{(top != null ? Managed.Describe(top) : "別的事")}（和 {patient.Name} 無關），放開 {patient.Name}";
+                    why = $"在做{(top != null ? Executor.Trips.Describe(top) : "別的事")}（和 {patient.Name} 無關），放開 {patient.Name}";
                     stray = true;
                 }
                 if (why == null || VanillaDrag(h, patient, job?.Station))

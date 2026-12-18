@@ -130,12 +130,15 @@ namespace CrewWorkPriorities
             // executor spec, and the tether (the reactor warden takes no ordinary station work).
             RosterClaims.Connect();
             BoardKinds.Connect();
+            // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): the trip table moved into Board (Executor.Trips); its two feature calls.
+            Executor.Trips.Forget = TaskSpawner.Forget;
+            Executor.Trips.DamageActive = () => DamageControl.Active;
             // 2.22.2: the board's risk terms read the firing lanes, the stay-inside window and the hazards (K2).
             RiskSources.Connect();
             HomeScope.Tethered = Roster.TetherReason;
             // The journal names CWP's own trips by what they are ("拿 繃帶 給 Carlton"), vanilla's objectives as before.
             var vanillaWords = Journal.Describe;
-            Journal.Describe = o => o != null && Managed.TryGet(o, out var trip) ? trip.Describe() : vanillaWords(o);
+            Journal.Describe = o => o != null && Executor.Trips.TryGet(o, out var trip) ? trip.Describe() : vanillaWords(o);
         }
 
         /// <summary>

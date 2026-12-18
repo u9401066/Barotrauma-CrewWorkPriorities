@@ -3,6 +3,8 @@
 // readonly field can't be written after its type is initialised) and lint R13 forbids mutable statics in Domain. So the
 // weights are one immutable instance: the game uses Weights.Default, the replay runner passes Default.Override(...) copies.
 // Lint R24: Override is called only under tools/replay/.
+// 2.22.7 C0 (SPEC-2.22.7 §3.1, §3.2, §3.6, §3.7): the ledger's default rates and reserve lives, the ledger and wave-2 job caps,
+// the storage free share (counts are floats like every weight, so Override can write them; readers round).
 using System;
 using System.Reflection;
 
@@ -206,6 +208,30 @@ namespace CrewWorkPriorities
         public readonly float CraftShare = 0.5f;
         /// <summary>2.22.6 (C0, §3.5; K4): Rest points of a blood bank draw, in calm only (D-6.12).</summary>
         public readonly float BloodDrawPoints = 20f;
+        /// <summary>2.22.7 (C0, SPEC-2.22.7 §3.1, APPROX A-7.4; K1): oxygen tanks used per hour at sea without a history.</summary>
+        public readonly float StockRateO2Tanks = 1f;
+        /// <summary>2.22.7 (C0, A-7.4; K1): welding fuel tanks used per hour at sea without a history.</summary>
+        public readonly float StockRateWeldFuel = 0.5f;
+        /// <summary>2.22.7 (C0, A-7.4; K1): extinguishers used per hour at sea without a history.</summary>
+        public readonly float StockRateExtinguish = 0.2f;
+        /// <summary>2.22.7 (C0, §3.2, APPROX A-7.13; K1): lives a ledger job prevents per missing suit below the crew count.</summary>
+        public readonly float ReserveLivesSuits = 0.05f;
+        /// <summary>2.22.7 (C0, A-7.13; K1): lives per missing oxygen tank below one per crew member.</summary>
+        public readonly float ReserveLivesO2Tanks = 0.02f;
+        /// <summary>2.22.7 (C0, A-7.13; K1): lives per missing unit of every other row.</summary>
+        public readonly float ReserveLivesOther = 0.005f;
+        /// <summary>2.22.7 (C0, §3.2; K1): units one ledger job carries or makes at most (a trip).</summary>
+        public readonly float LedgerUnitsPerJob = 2f;
+        /// <summary>2.22.7 (C0, §3.2; K1): live ledger jobs per row at most.</summary>
+        public readonly float LedgerJobsPerRow = 3f;
+        /// <summary>2.22.7 (C0, §3.2, §11; K1): live ledger jobs on the board at most.</summary>
+        public readonly float LedgerJobsMax = 8f;
+        /// <summary>2.22.7 (C0, §3.7, §11; K2 enforces it in BoardJobs.Publish for the wave-2 sources): live jobs per source at most.</summary>
+        public readonly float MaxLivePerSource = 8f;
+        /// <summary>2.22.7 (C0, §3.7, §11; K2): live jobs of the wave-2 sources together at most.</summary>
+        public readonly float Wave2MaxLive = 48f;
+        /// <summary>2.22.7 (C0, §3.6, APPROX A-7.10; K2): a storage zone is full below this share of free slots.</summary>
+        public readonly float StorageFreeShare = 0.1f;
 
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch

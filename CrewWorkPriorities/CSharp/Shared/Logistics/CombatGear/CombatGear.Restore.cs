@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 r.Waiting = r.RetryWhy;
                 return;
             }
-            if (Managed.Active(manager, out var busy) != null)
+            if (Executor.Trips.Active(manager, out var busy) != null)
             {
                 r.Waiting = $"等手上的差事（{busy.Describe()}）";
                 return;
@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             RosterSweep.Claim(bot, Source, r.Armour.ID, label, "戰備換裝", WorkClass.Upkeep, site, trip,
                 held: () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Restoring && r.Trip == trip,
                 lapse: () => { });
-            Managed.Add(manager, trip, new ManagedInfo(Kind, label, Armory.Settings.ReturnPriority, Cond.NotBoarded));
+            Executor.Trips.Add(manager, trip, new TripInfo(Kind, label, Armory.Settings.ReturnPriority, Cond.NotBoarded));
             Enter(r, GearState.Restoring, now);
             Note(r, $"{label}（{StepWords(step)}）", now);
         }
@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
             {
                 if (Triggered)
                 {
-                    DropTrip(r, ManagedEnd.Preempted, "又開戰");
+                    DropTrip(r, TripEnd.Preempted, "又開戰");
                     r.DueAt = double.NaN;
                     Note(r, "換回途中又開戰：停下", now);
                 }
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             if (trip != null)
             {
                 steps.TryGetValue(r, out var step);
-                var ending = manager != null ? Managed.EndOf(trip, manager) : null;
+                var ending = manager != null ? Executor.Trips.EndOf(trip, manager) : null;
                 r.Trip = null;
                 // A fight or a diving suit stopping the step is no failure of the change back (review).
                 bool interrupted = ending?.Interrupted == true || trip.Failure is "又開戰" or AIObjectiveChangeClothes.DiveWorn;
@@ -312,7 +312,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveContainItem(bot, armour, home, manager) { RemoveEmpty = false, AllowToFindDivingGear = false };
             r.Return = objective;
             r.Home = home;
-            Managed.Add(manager, objective, new ManagedInfo(Kind, $"戰備：{armour.Name}→{home.Item.Name}", Armory.Settings.ReturnPriority, Cond.NotBoarded));
+            Executor.Trips.Add(manager, objective, new TripInfo(Kind, $"戰備：{armour.Name}→{home.Item.Name}", Armory.Settings.ReturnPriority, Cond.NotBoarded));
             Func<bool> held = () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Returning && r.Return == objective;
             CarryLedger.Claim(bot, armour, "戰備換裝", "換下的護甲送回櫃子", held);
             // Scenario gaps (SPEC 3 Interplay "Board"): the return trip holds an errand lease like the fetch and the change back.

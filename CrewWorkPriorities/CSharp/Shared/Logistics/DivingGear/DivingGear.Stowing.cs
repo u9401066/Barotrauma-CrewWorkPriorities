@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
                     if (!cancel && suit != null && state.StowContainer?.Inventory != null && !state.StowContainer.Inventory.CanBePut(suit)) { cancel = true; }
                     if (cancel)
                     {
-                        Managed.Drop(manager, state.Stow, ManagedEnd.Removed, "要繼續穿著或櫃子滿了");
+                        Executor.Trips.Drop(manager, state.Stow, TripEnd.Removed, "要繼續穿著或櫃子滿了");
                         state.Stow = null;
                         EndStowLease(state, LeaseEnd.Released);
                         StowFailed(state, now, PastDeadline(character, now));
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
             move.Abandoned += ai.ReequipUnequipped;
             state.Stow = move;
             state.StowContainer = container;
-            Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"收{suit.Name}", StowPriority, Cond.None));
+            Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stow, $"收{suit.Name}", StowPriority, Cond.None));
             StowTrip(character, state, now);
             Log.Line($"[CWP] {character.Name}：已經用不到 {suit.Name}（沒有出艙命令、沒進水），收回 {locker.Name} @ {locker.CurrentHull?.DisplayName?.Value}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Diving, $"用不到潛水衣了，我先收回{locker.Name}。", "cwpstowsuit", 120f);

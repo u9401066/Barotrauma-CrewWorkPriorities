@@ -9,8 +9,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The trips: one per bot (a stow handed over by another job), the routine's one crew-wide; started through
-    /// <see cref="Managed"/> at &lt;Empties priority&gt; (between reshelving and tidying), judged by how they ended
-    /// (<see cref="Managed.EndOf"/>): called away is no failure, the item just waits for the next round.
+    /// <see cref="Executor.Trips"/> at &lt;Empties priority&gt; (between reshelving and tidying), judged by how they ended
+    /// (<see cref="Executor.Trips.EndOf"/>): called away is no failure, the item just waits for the next round.
     /// </summary>
     internal static partial class Empties
     {
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
                 default:
                     return false;
             }
-            Managed.Add(manager, objective, new ManagedInfo(plan.Exit == Exit.Recycle ? GearKind.Craft : GearKind.Stow, what, Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(plan.Exit == Exit.Recycle ? GearKind.Craft : GearKind.Stow, what, Settings.Priority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
             var trip = new Trip { Bot = bot, Manager = manager, Objective = objective, Item = item, Target = plan.To?.Item ?? plan.Batch?.Fab.Item, Plan = plan, Batch = plan.Batch, From = from, Routine = routine, What = what, Started = now, Before = before };
             trips[bot] = trip;
@@ -192,9 +192,9 @@ namespace CrewWorkPriorities
                 if (alive && trip.Manager.Objectives.Contains(o) && !o.IsCompleted && !o.Abandon)
                 {
                     // 2.21.0: its Errand lease ended because the bot stopped doing it: taken off now, not after the timeout.
-                    if (trip.LeaseOver != null) { Managed.Drop(trip.Manager, o, ManagedEnd.Preempted, $"空罐回收的差事租約結束（{trip.LeaseOver}）"); }
+                    if (trip.LeaseOver != null) { Executor.Trips.Drop(trip.Manager, o, TripEnd.Preempted, $"空罐回收的差事租約結束（{trip.LeaseOver}）"); }
                     else if (now - trip.Started < TripTimeout) { continue; }
-                    else { Managed.Drop(trip.Manager, o, trip.Manager.CurrentObjective == o ? ManagedEnd.TimedOut : ManagedEnd.Preempted, "空罐回收做太久"); }
+                    else { Executor.Trips.Drop(trip.Manager, o, trip.Manager.CurrentObjective == o ? TripEnd.TimedOut : TripEnd.Preempted, "空罐回收做太久"); }
                 }
                 trips.Remove(trip.Bot);
                 if (routineTrip == trip) { routineTrip = null; }
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
                 ScrapRefused(trip, refused, now);
                 return;
             }
-            var ending = Managed.EndOf(trip.Objective, trip.Manager);
+            var ending = Executor.Trips.EndOf(trip.Objective, trip.Manager);
             bool interrupted = ending?.Interrupted == true || !Peace();
             if (trip.Plan.Exit == Exit.Recycle)
             {

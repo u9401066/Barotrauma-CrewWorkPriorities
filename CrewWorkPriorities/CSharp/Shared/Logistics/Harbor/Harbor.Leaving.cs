@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var objective = new AIObjectiveHarborCarry(c, ai.ObjectiveManager, carried, box, null);
-                Managed.Add(ai.ObjectiveManager, objective, new ManagedInfo(GearKind.Stow, "出港：哨站的東西放回哨站", Departure.RecallPriority(c) + 0.1f, Cond.None));
+                Executor.Trips.Add(ai.ObjectiveManager, objective, new TripInfo(GearKind.Stow, "出港：哨站的東西放回哨站", Departure.RecallPriority(c) + 0.1f, Cond.None));
                 putDowns[c] = new PutDown { Objective = objective, Started = now };
                 Log($"{c.Name} 要出港了，先把哨站的 {Names(carried)} 放回 {to.Name} @ {Storage.HullName(to.CurrentHull)}", Color.LightBlue);
                 Speech.Say(c, Talk.Chatter, Topic.Return, Lines.Get("harbor.putdown", "哨站的東西我先放回去，馬上上船。"), "cwpharborputdown", 120f, crew: true);

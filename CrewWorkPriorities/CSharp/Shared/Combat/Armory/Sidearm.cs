@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
                 AllowToFindDivingGear = false
             };
             jobs[bot] = new Job { Objective = objective, Gun = best, Started = now };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace));
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
@@ -290,7 +290,7 @@ namespace CrewWorkPriorities
                 ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && Loadout.IsRestockSource(i, bot) && !Armory.IsLocked(i, bot)
             };
             jobs[bot] = new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace));
             Claim(bot, bot, $"拿常備彈藥@{weapon.Name}");
             Log.Line($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
             return true;
@@ -320,7 +320,7 @@ namespace CrewWorkPriorities
             // 2.21: a lapsed lease (at something else all the while) calls it off like an interruption, not the weapon's fault.
             bool lapsed = running && job.Lapsed && now - job.Started < JobTimeout;
             bool timedOut = running && !lapsed;
-            if (running) { Managed.Drop(manager, job.Objective, lapsed ? ManagedEnd.Preempted : ManagedEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
+            if (running) { Executor.Trips.Drop(manager, job.Objective, lapsed ? TripEnd.Preempted : TripEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
             jobs.Remove(bot);
             if (job.Gun != null)
             {

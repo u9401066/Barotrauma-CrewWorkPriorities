@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
                 if (now - state.Started < TripTimeout) { return; }
                 // Waiting behind other work all that time is being called away, not a failure of the trip.
                 bool current = manager.CurrentObjective == objective;
-                Managed.Drop(manager, objective, current ? ManagedEnd.TimedOut : ManagedEnd.Preempted, Storage.WhyOff(manager, objective, true, TripTimeout));
+                Executor.Trips.Drop(manager, objective, current ? TripEnd.TimedOut : TripEnd.Preempted, Storage.WhyOff(manager, objective, true, TripTimeout));
             }
             var item = state.Item;
             var target = state.Target;
@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, item.Container != null ? $"把{item.Name}收進{item.Container.Name}。" : $"把用不到的{item.Name}放下。", "cwptidy", 120f);
                 return;
             }
-            var ending = Managed.EndOf(objective, manager);
+            var ending = Executor.Trips.EndOf(objective, manager);
             // Called away (something more urgent, the same kind of trip for something else, a crisis): not a failure.
             if (ending?.Interrupted == true || !WorldState.Holds(Cond.Peace) || DamageControl.Active)
             {

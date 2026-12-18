@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.stock.advise>We're short of [items]. They sell them here (about [price] mk), want to buy some?</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>We're short of [items]. Remember to restock at the next port.</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>I'll refill the empty [item].</cwpline.stock.refill>
+  <cwpline.storage.full>The lockers in [zone] are full. Should we sell or scrap the extras?</cwpline.storage.full>
+  <cwpline.salvage.go>I'm heading into [site] to bring back what's useful.</cwpline.salvage.go>
+  <cwpline.salvage.back>Got everything worth taking from [site]: [summary].</cwpline.salvage.back>
+  <cwpline.salvage.stop>There's [enemy] in [site], everyone pull back!</cwpline.salvage.stop>
+</infotexts>

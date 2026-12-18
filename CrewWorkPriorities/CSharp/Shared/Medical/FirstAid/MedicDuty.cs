@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
         private static bool Occupied(HumanAIController ai)
         {
             var current = ai.ObjectiveManager.CurrentObjective;
-            return current != null && (Managed.TryGet(current, out _) || current is AIObjectiveFindDivingGear or AIObjectiveCombat or AIObjectiveFindSafety or AIObjectiveAirPocket);
+            return current != null && (Executor.Trips.TryGet(current, out _) || current is AIObjectiveFindDivingGear or AIObjectiveCombat or AIObjectiveFindSafety or AIObjectiveAirPocket);
         }
 
         /// <summary>

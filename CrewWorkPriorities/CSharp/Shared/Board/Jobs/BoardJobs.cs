@@ -1,5 +1,8 @@
 // 2.22.2 K4 (SPEC-2.22.2-ADDENDUM §3.4; the BoardJob shape is C0's, frozen: fields may be added at the end). Board layer:
 // names no feature; the pilot's sources (the ammo keeper; the post-battle salvage) are connected by App/BoardKinds.cs.
+// 2.22.7 C0 (SPEC-2.22.7 §3.7, §4.2): partial (BoardJobs.Pinned.cs: pinned self-work; BoardJobs.Legacy.cs: the jobswave2=false
+// adapter, K2 fills it); BoardJob gains Closed (the end with its EndCause, for leased and legacy runs alike), appended. The
+// per-source cap (Weights.MaxLivePerSource, Wave2MaxLive) is K2's, for the wave-2 sources only (the older sources unchanged).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -24,6 +27,12 @@ namespace CrewWorkPriorities
         public Action<BoardLease, LeaseEnd, string> Ended;
         /// <summary>2.22.2 (K4): the report's group of the job's source ("裝填", "拾回"…; empty: 工作).</summary>
         public string Group = "";
+        /// <summary>
+        /// 2.22.7 (C0, SPEC-2.22.7 §3.7, §3.8): the job ended, with its bot, its cause and the words: called after <see cref="Ended"/>
+        /// for a leased run (the cause is the lease's EndCause) and, from K2's legacy adapter (<see cref="BoardJobs.Legacy"/>),
+        /// for an un-leased run picked by the feature (jobswave2=false). Wave-2 sources set this one; null: not called.
+        /// </summary>
+        public Action<Character, EndCause, string> Closed;
     }
 
     /// <summary>
@@ -33,7 +42,7 @@ namespace CrewWorkPriorities
     /// republished and no live lease carries it out.
     /// &lt;BoardFixes jobs="false"&gt; (or the kind off in &lt;Board kinds&gt;): nothing is published, the owners pick as in 2.22.1.
     /// </summary>
-    internal static class BoardJobs
+    internal static partial class BoardJobs
     {
         /// <summary>The jobs on the board by key.</summary>
         private static readonly Dictionary<WorkKey, BoardJob> jobs = new Dictionary<WorkKey, BoardJob>();
@@ -189,6 +198,8 @@ namespace CrewWorkPriorities
             if (!leased.TryGetValue(lease, out var job)) { return; }
             leased.Remove(lease);
             job.Ended?.Invoke(lease, end, why);
+            // 2.22.7 (C0): the same end with its cause (nobody sets Closed before the wave-2 sources merge).
+            job.Closed?.Invoke(lease.Bot, lease.EndCause, why);
         }
 
         /// <summary>The job a live lease carries out (null: none).</summary>
@@ -206,6 +217,7 @@ namespace CrewWorkPriorities
             gone.Clear();
             Published = 0;
             Withdrawn = 0;
+            ResetLegacy();
         }
     }
 }

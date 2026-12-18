@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// is ever taken from a player: they are asked on the radio, and the bot waits a little for them to hand it over,
     /// drop it or put it into a cabinet.
     /// </summary>
-    internal static class Lending
+    internal static partial class Lending
     {
         internal static Module Register() => new Module("借用") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Lending", Settings.Load) } };
 

@@ -87,14 +87,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.2 (SPEC §2.7): the objective is CWP's own: the actuator runs it, a CWP trip registers it (<see cref="Owned"/>,
-        /// App connects Managed), or its type is in this mod. PriorityRules.Rank and TaskSpawner skip it before they look for a
+        /// the trip table, Executor.Trips), or its type is in this mod. PriorityRules.Rank and TaskSpawner skip it before they look for a
         /// profile task by its identifier (a labelled CWP objective is never ranked or counted as one).
         /// </summary>
         public static bool CwpOwned(AIObjective objective) =>
             objective != null && (Actuator.Owns(objective) || (Owned != null && Owned(objective)) || objective.GetType().Assembly == OwnAssembly);
 
-        /// <summary>A CWP trip's objective (App connects Managed.TryGet; Board can't name Work).</summary>
-        internal static Func<AIObjective, bool> Owned;
+        /// <summary>A CWP trip's objective (2.22.7 C0: the trip table is the Board's own, Executor.Trips, so no App line sets it).</summary>
+        internal static Func<AIObjective, bool> Owned = o => Trips.TryGet(o, out _);
 
         /// <summary>This mod's assembly (CwpOwned's type test).</summary>
         private static readonly System.Reflection.Assembly OwnAssembly = typeof(Executor).Assembly;
