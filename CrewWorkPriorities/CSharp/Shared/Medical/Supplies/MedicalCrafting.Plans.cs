@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
         /// One batch of the step's recipe at the nearest fabricator that is free: the medicine itself, or an ingredient
         /// for it. Returns why it couldn't start (null: the medic is on its way).
         /// </summary>
-        private static string StartBatch(Target t, CraftPlanner.Plan plan, CraftPlanner.Step step, Pass pass, HumanAIController ai, double now, out bool busy)
+        private static string StartBatch(Target t, CraftPlanner.Plan plan, CraftPlanner.Step step, Pass pass, HumanAIController ai, double now, out bool busy, bool crisis = false)
         {
             busy = false;
             var medic = pass.Medic;
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 carrier = null;
                 var manager = ai.ObjectiveManager;
                 var objective = new AIObjectiveFabricate(medic, manager, fab, recipe, items);
-                if (!Assign(manager, objective, Name(step.Item))) { return "醫官現在接不了這件事"; }
+                if (!Assign(manager, objective, Name(step.Item), crisis)) { return "醫官現在接不了這件事"; }
                 job = new Job
                 {
                     Bot = medic,
@@ -260,7 +260,8 @@ namespace CrewWorkPriorities
                 if (final)
                 {
                     Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {t.Name}（{stock}，用來治 {t.For}）", Color.LightBlue);
-                    Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
+                    // 2.22.6: a crisis craft says its own Life line (care.craft.crisis, MedicalCrafting.Board.cs), not the chatter.
+                    if (!crisis) { Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}不夠，我去做一個。", "cwpmedcraft", 120f); }
                 }
                 else
                 {

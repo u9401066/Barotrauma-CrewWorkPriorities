@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
             test = default;
             notBefore.Clear();
             nextTest = 0;
+            ResetBoard();
         }
 
         /// <summary>
@@ -51,10 +52,18 @@ namespace CrewWorkPriorities
                     notBefore[test.Objective.Target] = now + RetryAfter;
                     Log.Line($"[CWP 醫療] {test.Medic.Name} 沒驗成 {test.Objective.Target.Name} 的血型（{test.Objective.Failure ?? "太久"}）", Color.Orange);
                 }
+                EndTestLease(test.Objective.IsCompleted ? "驗完了" : "驗血型結束");
                 test = default;
             }
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
+            typingTarget = null;
+            // 2.22.6 (§3.5, <CareFixes rescueboard>): on the board the gate is the ship mode's Calm while it is live; else the old flags.
+            if (!(OnBoard && ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded)) { return; }
             if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
+            if (OnBoard)
+            {
+                typingTarget = NextUntested(now);
+                return;
+            }
             // The medic stands aboard: it fetches the analyser and a cartridge by name, and vanilla looks only on its side of
             // the dock (our station's are the station's). Whom it tests may be in our station while it is home, the sub's first.
             // 2.21: the common part (available, busy at the test's rank or above) through the roster.
@@ -72,7 +81,8 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveBloodTest(medic, medicAi.ObjectiveManager, target, TestPriority);
             medicAi.ObjectiveManager.AddObjective(objective);
             test = (medic, objective, now);
-            // 2.21: an Errand lease; its expiry is the test's own timeout, now.
+            // 2.21: an Errand lease; its expiry is the test's own timeout, now. Only off the board (<CareFixes rescueboard> off).
+            // R23 legacy rescueboard
             RosterSweep.Claim(medic, ErrandSource.BloodTyping, target.ID, $"驗血型@{target.Name}", "BloodTypes", WorkClass.Support, target.CurrentHull, objective,
                 held: () => test.Objective == objective, lapse: () => test.Started = double.NegativeInfinity);
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去幫 {target.Name} 驗血型", Color.LightBlue);

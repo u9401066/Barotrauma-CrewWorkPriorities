@@ -149,19 +149,23 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (m.AIController is not HumanAIController ai) { continue; }
-                // 2.21: through the roster (what WhyNotDrawer asked of the common part passed; a tether may still say no).
-                var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, donor?.CurrentHull, WorkClass.Support);
-                if (!RosterSweep.Free(m, need, "BloodBank.PickDrawer", true))
-                {
-                    why ??= $"{m.Name} {Roster.WhyNot(m, need) ?? "走不開"}";
-                    continue;
-                }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 bool rescuing = current is AIObjectiveRescueAll;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= priority && !(emergency && rescuing))
+                // 2.22.6 (§3.5): on the board this only asks whether some medic could draw; who is free is the board's to say.
+                if (!OnBoard)
                 {
-                    why ??= $"{m.Name} 在忙（{Managed.Describe(current)}）";
-                    continue;
+                    // 2.21: through the roster (what WhyNotDrawer asked of the common part passed; a tether may still say no).
+                    var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, donor?.CurrentHull, WorkClass.Support);
+                    if (!RosterSweep.Free(m, need, "BloodBank.PickDrawer", true))
+                    {
+                        why ??= $"{m.Name} {Roster.WhyNot(m, need) ?? "走不開"}";
+                        continue;
+                    }
+                    if (current != null && current is not AIObjectiveIdle && current.Priority >= priority && !(emergency && rescuing))
+                    {
+                        why ??= $"{m.Name} 在忙（{Managed.Describe(current)}）";
+                        continue;
+                    }
                 }
                 if (pack && !RescueGate.Reachable(EmptyPack, m))
                 {
