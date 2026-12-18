@@ -100,14 +100,23 @@ namespace CrewWorkPriorities
             }
             foreach (var gone in sitting.Keys.Where(i => !there.Contains(i)).ToList()) { sitting.Remove(gone); }
             foreach (var gone in leftAlone.Keys.Where(i => !there.Contains(i)).ToList()) { leftAlone.Remove(gone); }
-            if (pick == null) { return false; }
+            return pick != null && Collect(medic, ai, pick, from, now, crisis: false);
+        }
+
+        /// <summary>
+        /// Sends the medic to take <paramref name="pick"/> out of <paramref name="from"/> (the job; false: vanilla didn't take
+        /// the objective). 2.22.6 (§3.7): also the crisis craft's second step, what it made for a patient (<paramref name="crisis"/>).
+        /// </summary>
+        private static bool Collect(Character medic, HumanAIController ai, Item pick, Item from, double now, bool crisis)
+        {
             var manager = ai.ObjectiveManager;
             var objective = new AIObjectiveGetItem(medic, pick, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
-            if (!Assign(manager, objective, $"取出{pick.Name}")) { return false; }
+            if (!Assign(manager, objective, $"取出{pick.Name}", crisis)) { return false; }
             var j = new Job { Bot = medic, Objective = objective, Kind = JobKind.Collect, Target = pick.Prefab.Identifier, Item = pick.Prefab.Identifier, Started = now, Output = pick, Machine = from };
             objective.Completed += () => TakeRest(j);
             job = j;
-            Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去{from.Name}取出 {pick.Name}（留在機器裡急救拿不到；在那裡 {now - sitting[pick]:0} 秒了）", Color.LightBlue);
+            string sat = sitting.TryGetValue(pick, out double since) ? $"在那裡 {now - since:0} 秒了" : "剛做好";
+            Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去{from.Name}取出 {pick.Name}（留在機器裡急救拿不到；{sat}）", Color.LightBlue);
             return true;
         }
 

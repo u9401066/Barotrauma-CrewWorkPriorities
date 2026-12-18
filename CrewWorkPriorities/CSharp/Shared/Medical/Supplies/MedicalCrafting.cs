@@ -70,6 +70,10 @@ namespace CrewWorkPriorities
             public string Failure => Batch?.Failure ?? Salvage?.Failure;
             /// <summary>Failed on a machine in use: tried again soon.</summary>
             public bool Busy => Salvage?.Busy == true;
+            /// <summary>2.22.6 (§3.7): the board lease the job carries out (null: the module's own pick, the legacy path).</summary>
+            public BoardLease Lease;
+            /// <summary>2.22.6 (§3.7, D4): the patient a crisis craft is for (null: the normal job).</summary>
+            public Character CrisisFor;
         }
 
         /// <summary>A batch the fabricator is on: counted once the item turns up, not if the batch is cancelled.</summary>
@@ -129,6 +133,7 @@ namespace CrewWorkPriorities
             ResetCollect();
             planPass = null;
             ResetPlans();
+            ResetBoard();
             nextUpdate = 0;
             made = failed = salvaged = collected = 0;
             lastShort = null;
@@ -161,16 +166,39 @@ namespace CrewWorkPriorities
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             bool quiet = Quiet();
-            Follow(now, quiet);
+            // 2.22.6 (§3.7): on the board the job's Wanted puts the normal job down (the board withdraws it), a crisis craft
+            // is never put down for the crisis; the module's own put-down only off the board.
+            bool board = OnBoard;
+            Follow(now, quiet || board);
             SettleBatches(now);
             SettleIngredient(now);
-            if (job != null || !quiet) { return; }
+            if (job != null || !quiet)
+            {
+                normalWanted = false;
+                return;
+            }
             if (carrier != null && (now >= carrierUntil || carrier.Removed || carrier.IsDead)) { carrier = null; }
+            if (board)
+            {
+                Survey(now);
+                return;
+            }
+            // The old pick: only with <CareFixes craftincrisis> or <CareFixes rescueboard> off (or the board's jobs off).
             // Nobody free: nothing is looked at (the looks below each go through every item aboard).
             var medic = PickMedic(out var duty);
             if (medic?.AIController is not HumanAIController ai) { return; }
             var (fabs, decons) = Fabrication.Machines();
-            if (TryCollect(medic, ai, duty, fabs, decons, now) || ingredient != null) { return; }
+            StartFor(medic, ai, duty, fabs, decons, now);
+        }
+
+        /// <summary>
+        /// The medic's next step for medicine (the old pick's tail; on the board the granted bot's): something waiting in a
+        /// machine, else the medicines that are short, the most urgent first. True: a job started.
+        /// </summary>
+        private static bool StartFor(Character medic, HumanAIController ai, Duty duty, List<Fabricator> fabs, List<Deconstructor> decons, double now)
+        {
+            if (TryCollect(medic, ai, duty, fabs, decons, now)) { return true; }
+            if (ingredient != null) { return false; }
             var targets = Targets(fabs);
             Pass pass = null;
             foreach (var t in targets)
@@ -183,8 +211,9 @@ namespace CrewWorkPriorities
                     Log.Problem(LogArea.Medical, $"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
                     continue;
                 }
-                if (TryStart(t, pass ??= new Pass(medic, fabs, decons, targets, now), ai, duty, now)) { return; }
+                if (TryStart(t, pass ??= new Pass(medic, fabs, decons, targets, now), ai, duty, now)) { return true; }
             }
+            return false;
         }
 
         /// <summary>

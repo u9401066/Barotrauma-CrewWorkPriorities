@@ -1,15 +1,180 @@
-// contract 2.22.6 C0 (SPEC-2.22.6 §3.5, §4.3, D-6.12). Owner after fan-out: K4 (the blood bank draw as a Rest BoardJob, Sub
-// ErrandSource.BloodBank 4, Weights.BloodDrawPoints, only in ShipMode.Calm, never in a crisis; WhyNotDrawer and the donor rules
-// as the appraisal; the RosterSweep.Claim only with <CareFixes rescueboard> off, tagged "// R23 legacy rescueboard").
-// Wiring (C0, integrator): BoardJobs.Sources via App/BoardKinds.MedicalJobs. C0: publishes nothing.
+// 2.22.6 K4 (SPEC-2.22.6 §3.5, C6, D-6.12): the blood bank's draws on the work board. The bank's ten-second decision (Decide:
+// the donor rules, the windows, the emergency order) is unchanged; on the board it ends in a wanted draw or test instead of
+// starting one with the medic it picked (PickDrawer only asks whether some medic could). This publishes that one job (Sub
+// ErrandSource.BloodBank 4, Target the donor): the stock's draw a Rest job of Weights.BloodDrawPoints (20), only in the ship
+// mode's Calm; a patient's draw or test a Life-class job with the crisis craft's stake (CareStakes.Craft: the blood is half of
+// saving the life, APPROX A47) when the patient's plan gives a clock, else Rest points of a life. D-6.12 ("never in a
+// crisis") is kept for the donor's sake as: no draw at all in a hard ship mode (Combat, Flooding, Abandon) or while boarded;
+// the patient's own dead letter (which alone makes ShipMode.Crisis) does not stop the draw that would end it. The appraisal
+// is WhyNotDrawer, an empty pack within reach (a draw), the donor approachable, the walk; the grant starts the old objective.
+// The old pick's RosterSweep.Claim runs only with <CareFixes rescueboard> off.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The blood bank's draws on the board (2.22.6 §3.5, C6).</summary>
     internal static partial class BloodBank
     {
-        /// <summary>Once a second from the board jobs' sources: the draw jobs of this second. C0: none.</summary>
+        /// <summary>The bank's draws run on the board: &lt;CareFixes rescueboard&gt; on and the board's jobs on.</summary>
+        internal static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+
+        /// <summary>A wanted draw or test is offered this long after the decision that made it (the next decision makes it again).</summary>
+        private const double WantFor = 12.0;
+
+        /// <summary>A draw or test the bank's decision wants on the board.</summary>
+        private sealed class Wanted
+        {
+            /// <summary>A blood test (else a draw).</summary>
+            public bool Test;
+            /// <summary>Whom it draws from or tests, the type drawn, the patient it is for (null: the stock).</summary>
+            public Character Donor, Patient;
+            /// <summary>The donor's known type (a draw).</summary>
+            public string Type;
+            /// <summary>The donor is a passenger.</summary>
+            public bool Passenger;
+            /// <summary>The objective's priority (the stock's 22, a patient's the top of automatic work).</summary>
+            public float Priority;
+            /// <summary>When it was decided.</summary>
+            public double At;
+            /// <summary>The log's reason and the line to the donor (null: none).</summary>
+            public string Why, Line;
+        }
+
+        /// <summary>The draw or test wanted now (null: none).</summary>
+        private static Wanted want;
+
+        /// <summary>A hard ship mode (Combat, Flooding, Abandon) while the ship mode is live: no draw, the donor would be a second casualty.</summary>
+        private static bool HardMode() => OnBoard && ShipMode.Live && ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon;
+
+        /// <summary>The hard mode in words (the decision's wait line).</summary>
+        private static string HardWords() => ShipMode.Mode switch { ShipModeState.Combat => "戰鬥中", ShipModeState.Flooding => "進水中", _ => "棄船中" };
+
+        /// <summary>The decision wants this draw or test on the board.</summary>
+        private static void Want(bool test, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
+        {
+            want = new Wanted { Test = test, Donor = donor, Type = type, Patient = patient, Passenger = passenger, Priority = priority, At = now, Why = why, Line = line };
+            lastWhy = null;
+            Log.Detail(LogArea.Medical, $"[CWP 血庫] {why} → 工作板派人{(test ? "驗血型" : "抽血")}（{donor.Name}）", Color.LightBlue);
+        }
+
+        /// <summary>Once a second from the board jobs' sources: the wanted draw or test while nobody is on one and its gate holds.</summary>
         internal static void Publish(double now)
         {
+            var w = want;
+            if (!OnBoard || w == null || job != null || !Active) { return; }
+            bool emergency = w.Patient != null;
+            if (now - w.At > WantFor || w.Donor.Removed || w.Donor.IsDead || (emergency && (w.Patient.Removed || w.Patient.IsDead)) ||
+                (emergency ? HardMode() : ShipMode.Live && !ShipMode.Calm))
+            {
+                want = null;
+                return;
+            }
+            var key = new WorkKey(WorkKind.Job, w.Donor.ID, (int)ErrandSource.BloodBank);
+            string label = $"血庫：{(w.Test ? "驗" : "抽")} {w.Donor.Name}{(emergency ? $"（給 {w.Patient.Name}）" : "")}";
+            WorkOffer offer;
+            if (!emergency)
+            {
+                float points = Weights.Default.BloodDrawPoints;
+                offer = new WorkOffer(key, label, "BloodBank", points, siteHull: w.Donor.CurrentHull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f,
+                    stake: new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: points));
+            }
+            else
+            {
+                var stake = CareStakes.Craft(CarePlan.LifeOf(w.Patient), CarePlan.ClockOf(w.Patient), Weights.Default, out float clock);
+                float value = LeaseRules.ClassValue(WorkClass.Life);
+                if (stake.Layer != Layer.Life || float.IsInfinity(clock) || float.IsNaN(clock))
+                {
+                    stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: value);
+                    clock = float.PositiveInfinity;
+                }
+                offer = new WorkOffer(key, label, "BloodBank", value, clock: clock, siteHull: w.Donor.CurrentHull?.ID ?? 0, cls: WorkClass.Life, ttl: 3f, stake: stake);
+            }
+            BoardJobs.Publish(new BoardJob
+            {
+                Offer = offer,
+                Appraise = (bot, o) => Appraise(bot, w),
+                Act = lease => Act(lease, w),
+                Wanted = () => OnBoard && (job != null ? job.Lease != null && job.Lease.Key.Equals(key) : want == w),
+                Ended = Ended,
+                Group = "血庫",
+            });
         }
+
+        /// <summary>
+        /// One medic's cell: able to draw (<see cref="WhyNotDrawer"/>), not the donor, an empty pack within reach (a draw), the
+        /// donor approachable from where it is; seconds: the running walk to the donor and a draw's work.
+        /// </summary>
+        private static Appraisal Appraise(Character bot, Wanted w)
+        {
+            if (WhyNotDrawer(bot) is string why) { return Appraisal.Blocked(why); }
+            if (bot == w.Donor) { return Appraisal.Blocked("不能抽自己"); }
+            if (!w.Test && !RescueGate.Reachable(EmptyPack, bot)) { return Appraisal.Blocked("拿不到空血袋"); }
+            if (!Approachable(bot, w.Donor)) { return Appraisal.Blocked(Unsafe(w.Donor)); }
+            float seconds = HullChart.Seconds(bot, w.Donor.CurrentHull, running: true, out bool exact);
+            if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Appraisal.Blocked("走不到"); }
+            return new Appraisal(seconds + Weights.Default.DefaultWork, exact, 0f, default, 0f, 0f);
+        }
+
+        /// <summary>The grant: the old start (draw or test) with the granted medic, its job carrying the lease.</summary>
+        private static Actuation Act(BoardLease lease, Wanted w)
+        {
+            var medic = lease.Bot;
+            double now = Timing.TotalTime;
+            if (!OnBoard || job != null || want != w || medic?.AIController is not HumanAIController ai) { return null; }
+            if (WhyNotDrawer(medic) != null || medic == w.Donor || !Approachable(medic, w.Donor) || (w.Test && BloodTypes.TestRunning)) { return null; }
+            want = null;
+            if (w.Test) { BeginTest(medic, ai, w.Donor, w.Patient, w.Priority, now, w.Why); }
+            else { Begin(medic, ai, w.Donor, w.Type, w.Patient, w.Passenger, w.Priority, now, w.Why, w.Line); }
+            var j = job;
+            if (j == null) { return null; }
+            j.Lease = lease;
+            var objective = (AIObjective)j.Draw ?? j.Test;
+            return new Actuation { Make = (l, m) => objective, StallAfter = (float)Timeout };
+        }
+
+        /// <summary>The test starts: the objective, the job (and off the board its claim), the log.</summary>
+        private static void BeginTest(Character medic, HumanAIController ai, Character target, Character patient, float priority, double now, string why)
+        {
+            var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
+            ai.ObjectiveManager.AddObjective(objective);
+            job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
+            if (!OnBoard) { Claim(job); }
+            lastWhy = null;
+            Log.Detail(LogArea.Medical, $"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
+        }
+
+        /// <summary>2.21: the job just set as the medic's Errand lease; its expiry is the job's own timeout, now (BloodBank.Follow). Off the board only.</summary>
+        private static void Claim(Job j)
+        {
+            // R23 legacy rescueboard
+            RosterSweep.Claim(j.Medic, ErrandSource.BloodBank, j.Donor.ID, $"血庫@{j.What}", "BloodBank", WorkClass.Support, j.Donor.CurrentHull, (AIObjective)j.Draw ?? j.Test,
+                held: () => job == j, lapse: () => j.Started = double.NegativeInfinity);
+        }
+
+        /// <summary>The job ended in Follow: its board lease ends with it.</summary>
+        private static void EndLease(Job j, string why)
+        {
+            if (j.Lease != null && j.Lease.Live) { Leases.Release(j.Lease, LeaseEnd.Released, why); }
+        }
+
+        /// <summary>
+        /// A bank lease ended. Done or failed by its objective: Follow settles the job as before (verified, or failed with its
+        /// reason). Taken by the board (no longer calm, a hard mode, preempted, an order): put down, not a failure; the next
+        /// decision comes within a second.
+        /// </summary>
+        private static void Ended(BoardLease lease, LeaseEnd end, string why)
+        {
+            var j = job;
+            if (j == null || j.Lease != lease) { return; }
+            var objective = (AIObjective)j.Draw ?? j.Test;
+            if (objective.IsCompleted || (j.Draw != null && j.Draw.DrawnAt >= 0.0) || lease.EndCause is EndCause.Failed or EndCause.Unreachable or EndCause.Stalled or EndCause.NoShow) { return; }
+            job = null;
+            nextUpdate = System.Math.Min(nextUpdate, Timing.TotalTime + 1.0);
+            Log.Detail(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 先放下「{j.What}」：工作板收回（{why}）", Color.LightBlue);
+        }
+
+        /// <summary>Round start: the board's side forgotten.</summary>
+        private static void ResetBoard() => want = null;
     }
 }

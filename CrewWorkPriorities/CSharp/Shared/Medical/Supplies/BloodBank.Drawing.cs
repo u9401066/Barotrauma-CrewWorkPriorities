@@ -47,6 +47,8 @@ namespace CrewWorkPriorities
             public double Started, NextCheck;
             public bool Passenger;
             public string What;
+            /// <summary>2.22.6: the board lease the job carries out (null: the old pick's claim).</summary>
+            public BoardLease Lease;
         }
 
         private static Job job;
@@ -74,6 +76,7 @@ namespace CrewWorkPriorities
             disabled = lastWhy = null;
             drawnCount = emergencyCount = passengerCount = failedCount = playerDraws = 0;
             canTreat.Clear();
+            ResetBoard();
         }
 
         /// <summary>
@@ -148,6 +151,7 @@ namespace CrewWorkPriorities
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             if (job != null || disabled != null) { return; }
+            want = null;
             try { Decide(now); }
             catch (Exception e) { ModLog.Error("BloodBank.Decide", e); }
         }
@@ -175,6 +179,7 @@ namespace CrewWorkPriorities
             var patient = crew.Where(c => HomeScope.IsAtHome(c) && !Triage.Held(c) && !Exempt(c) && MedicalKnowledge.NeedsBlood(c) &&
                 Awareness.Known(Awareness.Kind.Patient, c) && stock.For(BloodTypes.Known(c)) == 0).OrderBy(Triage.Rank).FirstOrDefault();
             if (WorldState.Boarded) { Wait(patient != null ? $"{patient.Name} 需要輸血，但正被登艦" : null); return; }
+            if (patient != null && HardMode()) { Wait($"{patient.Name} 需要輸血，但船在{HardWords()}（捐血的人會變成第二個傷患）"); return; }
             if (now < nextStart) { return; }
             if (draws.Count(t => now - t < Window) >= MaxPerWindow) { Wait($"10 分鐘內已經抽了 {MaxPerWindow} 袋"); return; }
             if (patient != null) { Emergency(patient, crew, now); return; }
@@ -189,7 +194,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Restock(List<Character> crew, Stock stock, double now)
         {
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active) { Wait(null); return; }
+            // 2.22.6 (§3.5, D-6.12, <CareFixes rescueboard>): on the board only in the ship mode's Calm while it is live; else the old flags.
+            if (!(OnBoard && ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active)) { Wait(null); return; }
             var hurt = crew.FirstOrDefault(c => c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Urgent(c) || MedicalKnowledge.NeedsCare(c));
             if (hurt != null) { Wait($"{hurt.Name} 需要治療"); return; }
             var plan = Targets();
@@ -310,12 +316,8 @@ namespace CrewWorkPriorities
                 held = Unsafe(target);
                 return false;
             }
-            var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
-            ai.ObjectiveManager.AddObjective(objective);
-            job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
-            Claim(job);
-            lastWhy = null;
-            Log.Detail(LogArea.Medical, $"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
+            if (OnBoard) { Want(true, target, null, patient, false, priority, now, why, null); }
+            else { BeginTest(medic, ai, target, patient, priority, now, why); }
             return true;
         }
 
@@ -357,20 +359,28 @@ namespace CrewWorkPriorities
             Speech.Say(medic, Talk.Help, Topic.Medic, $"{player.DisplayName}，{forWhat}缺{BloodTypes.Display(type)}的血。{how}", $"cwpbloodask{player.ID}", Settings.Cooldown);
         }
 
-        /// <summary>2.21: the job just set as the medic's Errand lease; its expiry is the job's own timeout, now (BloodBank.Follow).</summary>
-        private static void Claim(Job j)
-        {
-            RosterSweep.Claim(j.Medic, ErrandSource.BloodBank, j.Donor.ID, $"血庫@{j.What}", "BloodBank", WorkClass.Support, j.Donor.CurrentHull, (AIObjective)j.Draw ?? j.Test,
-                held: () => job == j, lapse: () => j.Started = double.NegativeInfinity);
-        }
-
+        /// <summary>
+        /// A draw decided: on the board (<see cref="OnBoard"/>) offered as the job the board grants to a medic it picks
+        /// (<see cref="Want"/>); else started with the medic the old pick chose.
+        /// </summary>
         private static void Start(Character medic, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
         {
             if (medic.AIController is not HumanAIController ai) { return; }
+            if (OnBoard)
+            {
+                Want(false, donor, type, patient, passenger, priority, now, why, line);
+                return;
+            }
+            Begin(medic, ai, donor, type, patient, passenger, priority, now, why, line);
+        }
+
+        /// <summary>The draw starts: the objective, the job (and off the board its claim), the next start 90 s on, the log and the line.</summary>
+        private static void Begin(Character medic, HumanAIController ai, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
+        {
             var objective = new AIObjectiveDrawBlood(medic, ai.ObjectiveManager, donor, type, priority);
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = donor, Patient = patient, Draw = objective, Started = now, Passenger = passenger, What = $"抽 {donor.Name} 的血" };
-            Claim(job);
+            if (!OnBoard) { Claim(job); }
             nextStart = now + StartInterval;
             lastWhy = null;
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkill):0}）去抽 {donor.Name}（{BloodTypes.Display(type)}）的血：{why}", Color.LightBlue);

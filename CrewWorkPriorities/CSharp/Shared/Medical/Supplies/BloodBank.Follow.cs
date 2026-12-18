@@ -44,6 +44,7 @@ namespace CrewWorkPriorities
             if (running && now - j.Started < Timeout) { return; }
             if (running) { objective.Abandon = true; }
             job = null;
+            EndLease(j, objective.IsCompleted ? "做完了" : "沒做成");
             // Whatever comes next is decided within a second, not after the rest of the 10 s.
             nextUpdate = Math.Min(nextUpdate, now + 1.0);
             string called = running ? $"超過 {Timeout:0} 秒" : j.Medic.IsDead || !WorldState.IsAvailable(j.Medic) ? "醫官倒下了" : "被叫去做更急的事";
@@ -81,6 +82,7 @@ namespace CrewWorkPriorities
                 (i.GetRootInventoryOwner() == j.Medic || Vector2.DistanceSquared(i.WorldPosition, j.Medic.WorldPosition) < 400f * 400f));
             if ((!drained || pack == null) && now - d.DrawnAt < VerifyWithin) { return; }
             job = null;
+            EndLease(j, "抽完了");
             nextUpdate = Math.Min(nextUpdate, now + 1.0);
             if (j.Donor.Removed || j.Donor.IsDead || j.Medic.Removed)
             {

@@ -54,15 +54,21 @@ namespace CrewWorkPriorities
 
         private static string Verb(JobKind kind) => kind switch { JobKind.Salvage => "拆", JobKind.Collect => "取出", _ => "做" };
 
-        /// <summary>The job is made the medic's managed errand; false when vanilla didn't take the objective.</summary>
-        private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label)
+        /// <summary>
+        /// The job is made the medic's managed errand; false when vanilla didn't take the objective. 2.22.6 (§3.7): on the board
+        /// (<see cref="OnBoard"/>) the grant is the lease, so no claim; a crisis craft (<paramref name="crisis"/>) is a Life
+        /// step's: serious first aid's rank, held to no condition.
+        /// </summary>
+        private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label, bool crisis = false)
         {
             // 2.22.2 review (spec-6): a job started after the battle (§21.6, the combat flag still up) isn't held to peace
             // (Cond.Peace gave it priority 0 until the flag dropped); Quiet() still ends it.
-            var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, Priority, when) { Errand = true });
+            var when = !crisis && WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, crisis ? CrisisPriority : Priority, when) { Errand = true });
             if (!manager.Objectives.Contains(objective)) { return false; }
+            if (OnBoard) { return true; }
             // 2.21: an Errand lease (the caller sets the job right after); its expiry is the job's own timeout, now.
+            // R23 legacy rescueboard
             RosterSweep.Claim(manager.character, ErrandSource.Crafting, manager.character.ID, $"醫療用品@{label}", "MedicalCrafting", WorkClass.Support, null, objective,
                 held: () => job?.Objective == objective, lapse: () => { if (job?.Objective == objective) { job.Started = double.NegativeInfinity; } });
             return true;
@@ -90,11 +96,14 @@ namespace CrewWorkPriorities
                 manager.Objectives.Remove(j.Objective);
             }
             job = null;
+            // 2.22.6: the board lease ends with the job (Released: the module's own wait decides when it is tried again).
+            if (j.Lease?.Live == true) { Leases.Release(j.Lease, LeaseEnd.Released, j.Objective.IsCompleted ? "做完了" : "醫療用品工作結束"); }
             string what = $"{Verb(j.Kind)} {Name(j.Item)}";
             string purpose = j.Item == j.Target ? "" : $"（給 {Name(j.Target)} 用）";
             if (!j.Objective.IsCompleted)
             {
                 // Still on it, or dropped with the rest of the peacetime chores when the fight began: not the job's failure.
+                // R23 legacy rescueboard: the put-down for trouble aboard; on the board the job's Wanted withdraws it (quiet is passed true).
                 if (!quiet && j.Failure == null && !j.Bot.IsDead)
                 {
                     Wait(j, now + ShortRetry);

@@ -53,6 +53,10 @@ namespace CrewWorkPriorities
             public bool Held;
             /// <summary>Since when the bot, still in its room, has had slack above margin + band (NaN: not now; review, pressure-2).</summary>
             public double ClearSince = double.NaN;
+            /// <summary>2.22.6 (§3.8): the casualty lease kept through the evacuation, and its patient (null: none).</summary>
+            public BoardLease Carry;
+            /// <summary>The patient dragged out with the bot (stays set for the line and the log once the carry ends).</summary>
+            public Character Carried;
         }
 
         /// <summary>
@@ -86,6 +90,7 @@ namespace CrewWorkPriorities
             evacTold.Clear();
             evacLogged.Clear();
             foreach (var set in new[] { evacSent, evacInTime, evacTooLate, evacCleared, evacHeld }) { set.Clear(); }
+            ResetCarry();
         }
 
         /// <summary>A key line the first time for this (bot, room, ordered) this round, a detail line after.</summary>
@@ -104,7 +109,7 @@ namespace CrewWorkPriorities
         /// SuitUp offer (the Life stake).
         /// </summary>
         internal static bool Evacuating(Character c) =>
-            On && Fixes.Evacuate.On && c != null && evacs.TryGetValue(c, out var e) && e.Started && e.Giver == null && !e.Risky &&
+            On && Fixes.Evacuate.On && c != null && evacs.TryGetValue(c, out var e) && e.Started && e.Giver == null && !e.Risky && e.Carry == null &&
             plans.TryGetValue(c, out var p) && p.Active;
 
         /// <summary>The seconds of the bot's walk out of its room by the planned way (0: unknown or not evacuating).</summary>
@@ -139,7 +144,7 @@ namespace CrewWorkPriorities
             walkOut = float.NaN;
             var here = c.CurrentHull;
             if (!Fixes.Evacuate.On || here == null) { return false; }
-            float speed = Speed(c);
+            float speed = EvacSpeed(c);
             float lethalHere = Lethal(here);
             var dest = p.Active ? (p.Suit != null ? Place(p.Suit) : p.Refuge) : null;
             walkOut = dest == here && p.Suit != null && !float.IsInfinity(p.Seconds) ? p.Seconds : WalkOut(way, here, dest, speed);
@@ -242,6 +247,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void EvacTick(Character c, Plan p, Evac e, Dictionary<Hull, Leg> way, float slack, float walkOut)
         {
+            if (e.Carry != null) { CarryTick(c, e); }
             e.Slack = slack;
             e.WalkOut = walkOut;
             e.Dest = p.Dest;
@@ -310,14 +316,18 @@ namespace CrewWorkPriorities
         {
             e.Started = true;
             evacSent.Add(c);
-            var dropped = Leases.All(c).Where(l => l.Hold != LeaseHold.Pinned).ToList();
-            if (dropped.Count > 0) { Leases.ReleaseWhere(l => l.Bot == c && l.Hold != LeaseHold.Pinned, LeaseEnd.Preempted, "撤離"); }
+            var dropped = EvacRelease(c, e);
             string room = Storage.HullName(e.Room), dest = Storage.HullName(e.Dest);
-            string go = e.ToSuit ? $"去 {dest} 拿潛水衣" : $"躲到 {dest}";
+            string go = e.Carried != null ? $"帶著 {e.Carried.Name} 撤出（拖人走出去 {CarrySeconds(c, e):0} 秒）" : e.ToSuit ? $"去 {dest} 拿潛水衣" : $"躲到 {dest}";
             string why = c.PressureTimer > 0f || e.Room?.LethalPressure >= DeadlyPressure ? "已經是致命水壓"
                 : $"{LethalText(Lethal(e.Room))}（走出去 {e.WalkOut:0} 秒，餘裕 {e.Slack:0} < {Fixes.EvacMargin.Value:0}）";
             string replaced = dropped.Count > 0 ? $"，取代 {string.Join("、", dropped.Select(l => l.Label))}" : "";
-            EvacLog(c, e.Room, false, $"[CWP 撤離] {c.Name}：{room} {why} → {go}（人命 1{replaced}）", Color.Orange);
+            EvacLog(c, e.Room, false, $"[CWP 撤離] {c.Name}：{room} {why} → {go}（人命 {(e.Carried != null ? 2 : 1)}{replaced}）", Color.Orange);
+            if (e.Carried != null)
+            {
+                SayCarry(c, e, room);
+                return;
+            }
             if (dropped.Count == 0 || !evacTold.Add((c, e.Room, false))) { return; }
             string line = Lines.Get("ship.evac.going", "[room]大約 [n] 秒後水壓致命，我先撤到[dest]！", ("room", room), ("n", $"{Math.Max(0f, Lethal(e.Room)):0}"), ("dest", dest));
             Speech.Say(c, Talk.Report, Topic.Diving, line, "cwpevacgo", $"evacgo:{c.ID}:{e.Room?.ID ?? 0}", new Stake(Layer.Ship, 1f, 1f, 0f), 60f);
@@ -359,7 +369,7 @@ namespace CrewWorkPriorities
             evacs.Select(p => (p.Key, p.Value.Room, p.Value.Dest, p.Value.NoDest, p.Value.Giver != null, p.Value.Risky, p.Value.Started, p.Value.Since, p.Value.DestLate)).ToList();
 
         /// <summary>
-        /// The round's line, in people ("撤離 N 人（及時 a、來不及 b、危險先解除 d）、照命令留下 c 人"; a person late once is late,
+        /// The round's line, in people ("撤離 N 人（及時 a、來不及 b、危險先解除 d）、照命令留下 c 人", 2.22.6: "；帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）"; a person late once is late,
         /// one still on the way is in none of the brackets); null when nobody was sent or held.
         /// </summary>
         internal static string EvacRoundLine()
@@ -368,7 +378,9 @@ namespace CrewWorkPriorities
             int late = evacTooLate.Count(evacSent.Contains);
             int inTime = evacInTime.Count(b => evacSent.Contains(b) && !evacTooLate.Contains(b));
             int cleared = evacCleared.Count(b => evacSent.Contains(b) && !evacTooLate.Contains(b) && !evacInTime.Contains(b));
-            return $"撤離 {evacSent.Count} 人（及時 {inTime}、來不及 {late}、危險先解除 {cleared}）、照命令留下 {evacHeld.Count} 人";
+            // 2.22.6 (§10.2): the carried casualties, when any was kept or let go.
+            string carry = CarriesKept + CarriesDropped > 0 ? $"；帶著傷患撤 {CarriesKept}、放下傷患 {CarriesDropped}（來得及卻放下 {DroppedInTime}）" : "";
+            return $"撤離 {evacSent.Count} 人（及時 {inTime}、來不及 {late}、危險先解除 {cleared}）、照命令留下 {evacHeld.Count} 人{carry}";
         }
     }
 }
