@@ -4,9 +4,11 @@
 // one (Escort.IsExit and AIObjectiveLeaveSub.SeaGap, ranked by HazardMap.AppraiseOutside, the failed exit excluded) or gives
 // up with a line. The way after a retry is two legs: out by the chosen exit (AIObjectiveLeaveSub, its preferred exit) and
 // then vanilla's go-to from outside (AIObjectiveGoTo with AllowGoingOutside, as the 2.22.5 approach); in, the go-to into the
-// chosen exit room first, then on to the safe room (APPROX K3-1, numbered at the merge: vanilla's path finder enters a room by its
+// chosen exit room first, then on to the safe room (APPROX A53: vanilla's path finder enters a room by its
 // own door). Which exit a vanilla path uses is read from its nodes (SteeringPath.Nodes, SteeringPath.HasOutdoorsNodes,
-// WayPoint.CurrentHull: Barotrauma v1.15.40.0 SteeringPath.cs / WayPoint.cs, decompiled DedicatedServer 1.15.40.0, API use).
+// WayPoint.CurrentHull: Barotrauma v1.15.40.0 SteeringPath.cs / WayPoint.cs, decompiled DedicatedServer 1.15.40.0, API use;
+// Ref R77). Leaving and entering by the chosen exit: AIObjectiveGoTo.AllowGoingOutside (AIObjectiveGoTo.cs :109, :400, :686-690;
+// Ref R76).
 using Barotrauma;
 using System.Collections.Generic;
 

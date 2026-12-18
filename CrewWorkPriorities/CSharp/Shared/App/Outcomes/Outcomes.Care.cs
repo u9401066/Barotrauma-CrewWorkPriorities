@@ -8,8 +8,18 @@ namespace CrewWorkPriorities
     /// <summary>The round report's medical and outside rescue lines and their RESULT fields (2.22.6 §10.2).</summary>
     internal static partial class Outcomes
     {
-        /// <summary>"醫療：病人 N、計畫 M、死信 d（最常見原因：…）｜做藥（危機中）k｜延後治療 x（完成 y）｜選藥快取命中 h%" ("" none this round).</summary>
-        internal static string CareReport() => Join(CraftPart(), MemoPart());
+        /// <summary>
+        /// "醫療：病人 N、計畫 M、死信 d（最常見原因：…）｜做藥（危機中）k｜延後治療 x（完成 y）｜選藥快取命中 h%" ("" none this
+        /// round). K1's head and 延後治療 part (NOTES-K1 §2) while a patient had a plan; the other parts alone after "醫療：" with
+        /// careplan off.
+        /// </summary>
+        internal static string CareReport()
+        {
+            string head = CarePlan.ReportHead();
+            string rest = Join(CraftPart(), Join(head.Length > 0 ? CarePlan.ReportDeferred() : "", MemoPart()));
+            if (head.Length == 0) { return rest.Length == 0 ? "" : "醫療：" + rest; }
+            return Join(head, rest);
+        }
 
         /// <summary>K4's part (NOTES-K4 §1): "做藥（危機中）k", the crisis craft grants this round ("" none).</summary>
         private static string CraftPart() => MedicalCrafting.CrisisCrafts > 0 ? $"做藥（危機中）{MedicalCrafting.CrisisCrafts}" : "";
@@ -45,8 +55,9 @@ namespace CrewWorkPriorities
         /// care_deferred=… care_memo_hit=… out_retry=… out_giveup=… out_silent=… evac_kept=… evac_dropped_intime=…").
         /// </summary>
         internal static string CareResultFields() =>
-            string.Format(CultureInfo.InvariantCulture, " care_craft_crisis={0} care_memo_hit={1} out_retry={2} out_giveup={3} out_silent={4} evac_kept={5} evac_dropped_intime={6}",
-                MedicalCrafting.CrisisCrafts, MemoSuitable.HitPercent, OutsideRescue.Retries, OutsideRescue.GaveUp, OutsideRescue.Silent,
-                SuitRun.CarriesKept, SuitRun.DroppedInTime);
+            string.Format(CultureInfo.InvariantCulture, " care_patients={0} care_plans={1} care_dead={2} care_craft_crisis={3} care_deferred={4}"
+                + " care_memo_hit={5} out_retry={6} out_giveup={7} out_silent={8} evac_kept={9} evac_dropped_intime={10}",
+                CarePlan.PatientCount, CarePlan.Plans, CarePlan.DeadLetters, MedicalCrafting.CrisisCrafts, CarePlan.FollowUps,
+                MemoSuitable.HitPercent, OutsideRescue.Retries, OutsideRescue.GaveUp, OutsideRescue.Silent, SuitRun.CarriesKept, SuitRun.DroppedInTime);
     }
 }

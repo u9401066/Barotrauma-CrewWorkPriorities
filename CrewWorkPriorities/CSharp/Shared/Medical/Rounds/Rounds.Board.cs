@@ -4,7 +4,7 @@
 // through the App's hook) and the interval since the last round is over. The 2.22.5 caregiver rules are the appraisal
 // (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
 // MayStart's chore and scanner graces, someone due) and its preference order is seconds (aboard the sub, a working scanner, a
-// real medic: APPROX K3-5). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
+// real medic: APPROX A57). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
 // actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. The 2.22.5 own pick
 // (Caregiver, TryStart) and its RosterSweep claim run only with rescueboard off. Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
 using Barotrauma;
@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>The report group of the round's job.</summary>
         private const string RoundGroup = "巡房";
-        /// <summary>The preference order as seconds (APPROX K3-5): not aboard the sub, no working scanner, not a real medic.</summary>
+        /// <summary>The preference order as seconds (APPROX A57): not aboard the sub, no working scanner, not a real medic.</summary>
         private const float AwaySeconds = 30f, NoScannerSeconds = 20f, NotMedicSeconds = 10f;
 
         /// <summary>

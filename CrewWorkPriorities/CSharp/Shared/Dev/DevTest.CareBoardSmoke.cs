@@ -10,9 +10,22 @@ namespace CrewWorkPriorities
     /// <summary>The 2.22.6 additions to the live check: 醫藥 (care on the board), 出艙救援 and 撤離 (the kept carry).</summary>
     internal static partial class DevTest
     {
-        /// <summary>The 2.22.6 part of the group "醫藥" (§10.3): (d) crisis crafting made only what blocked a Life step.</summary>
+        /// <summary>
+        /// The 2.22.6 part of the group "醫藥" (§10.3): (a) one Treat task per patient, (b) every "nobody treats" has one stated
+        /// reason, (e) every Life plan has its casualty run (NOTES-K1 §3); (d) crisis crafting made only what blocked a Life step.
+        /// </summary>
         private static void CareBoardSmoke()
         {
+            if (Fixes.CareCarePlan.On)
+            {
+                double now = Timing.TotalTime;
+                string a = CarePlan.CheckOneTask();
+                Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
+                string b = CarePlan.CheckReasons(now);
+                Check("醫藥 (b)：每個「沒人治」都有一個原因（來源：計畫）", b == null, b ?? "");
+                string e = CarePlan.CheckRuns(now);
+                Check("醫藥 (e)：每個有生命危險的計畫都有傷患事故，沒有治療工作的事故不會一直開著", e == null, e ?? "");
+            }
             if (Fixes.CareCraftInCrisis.On && Fixes.CareRescueBoard.On)
             {
                 Check("醫藥 (d)：急救中做藥：只做擋住救命治療的那一樣", MedicalCrafting.CrisisWrong == 0,

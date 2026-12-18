@@ -5,6 +5,7 @@
 // (tools/hotpaths.txt): no LINQ, no lambda, no allocation (the lists are reused; the book's reason callbacks are cached).
 // 2.22.6 K1: written. The incident never speaks (IncidentBook.VoicesFor is false for it); the medical lines speak. A patient's
 // death is Present false and Contained false, so a live run vanishes (Retired) and the death stays Audit.Lost's.
+// Ref R74 (incident command "one incident, one owner", extends R58, R59; idea only): one run per patient, its Deferred the plan's reason.
 using Barotrauma;
 using System;
 using System.Collections.Generic;

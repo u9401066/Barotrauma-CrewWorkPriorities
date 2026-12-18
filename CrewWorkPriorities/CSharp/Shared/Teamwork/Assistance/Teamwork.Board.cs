@@ -215,7 +215,14 @@ namespace CrewWorkPriorities
             if (Patients.StaysInPlace(patient) && destination.Submarine != patient.CurrentHull.Submarine) { return null; }
             return new Actuation
             {
-                Make = (l, manager) => StartStretcher(helper, patient, destination, why ?? "工作板", bed, key, Timing.TotalTime, board: true),
+                Make = (l, manager) =>
+                {
+                    var made = StartStretcher(helper, patient, destination, why ?? "工作板", bed, key, Timing.TotalTime, board: true);
+                    // 2.22.6 merge: the scan skips a patient being dragged, so KeepCarries keeps the granted Carry task on the
+                    // feed while the drag runs and resolves it Done when it is over (as 2.21.0's own carries).
+                    if (made != null && l != null && !l.Offer.Key.IsEmpty) { carries[patient.ID] = (l.Offer, helper); }
+                    return made;
+                },
                 // Settle's rule: never leave the carrier dragging the patient after the run stopped.
                 OnStop = (l, o) =>
                 {

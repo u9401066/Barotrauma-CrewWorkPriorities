@@ -2,7 +2,7 @@
 // One run per crewmate down in the water, stepped once a second by the board's job source (Publish). With outsideretry on the
 // run is a RescueRunMachine run (built from the catalog's factory, CWP103): Waiting (等掩護) while a hostile is within the
 // gap, until it leaves or the 2.22.5 water party's cover for this patient is out or at an exit (Boarding.Water: a live
-// Boarding lease with Vessel 0 on the patient); past coverwait NoWay → GaveUp. Going (出艙) and Bringing (帶回) are the
+// Boarding lease with Vessel 0 on the patient); past coverwait (60 s, APPROX A50) NoWay → GaveUp. Going (出艙) and Bringing (帶回) are the
 // granted rescue; a way that fails is Retry (換路) with another exit, at most Hysteresis.RescueRetries; an enemy near the
 // rescuer or the patient before the grip is Threat (back to Waiting). Every GaveUp speaks (outside.giveup, a Life line) and
 // prints one [CWP 出艙救援] problem line with its reason; Silent counts a run that ended with no reason (must stay 0). With

@@ -105,6 +105,13 @@ CWP 沒有單元測試，因為幾乎所有行為都要有遊戲在執行。所�
 - 查看（`<IncidentFixes survey>`）：`clue_expired`（查看期限 `cluehorizon` 內沒人去看的線索）。
 - 鏡像（`<MachineFixes mirrors>`，2.22.5 審查）：`mirror_illegal`（陪同或顧爐表不允許的寫入：必須是 0）和 `mirror_late`（一次掃描時最多幾個鏡像超過觀察時限）。
 
+2.22.6 起還有：
+- 醫療上工作板（`<CareFixes careplan explicitstakes rescueboard>`）：`care_patients`（本回合有計畫的病人）、`care_plans`（做過的計畫）、
+  `care_dead`（拿到死信的救命計畫：沒人能去）、`care_deferred`（在平靜時提出的延後正式治療）、`care_memo_hit`（選藥快取命中百分比，-1：沒問過）。
+- 危機中做藥（`<CareFixes craftincrisis>`）：`care_craft_crisis`（替擋住救命的那樣藥做一批；即時自檢 醫藥 (d) 確認每一次都合規則）。
+- 出艙救援（`<CareFixes outsideretry coverwait>`）：`out_retry`（換了出口）、`out_giveup`、`out_silent`（沒說話也沒原因的放棄：必須是 0）。
+- 撤離（`<CareFixes evaccarry>`）：`evac_kept`（帶著一起撤出的傷患）、`evac_dropped_intime`（拖得出去卻放下的傷患：必須是 0）。
+
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
 每行都寫出是哪個機制做的（`（機制：…）`）：
 

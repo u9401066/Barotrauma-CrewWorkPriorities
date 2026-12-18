@@ -149,6 +149,9 @@ namespace CrewWorkPriorities
                 if (!WorkFeed.TryGet(offer.Key, out var entry)) { open.Add($"{p.Name}：救治沒在工作板上"); continue; }
                 if (now - entry.FirstSeen < 3.0) { continue; }
                 bool blocked = entry.State == FeedState.Blocked && !string.IsNullOrEmpty(entry.Why);
+                // 2.22.6 (K1 merge, NOTES-K1 §4): with rescueboard on the board grants Treat and the reason sits on the plan (or the
+                // board's dead letter), not on the feed entry.
+                if (Fixes.CareRescueBoard.On && (CarePlan.Why(p) != null || WorkBoard.DeadLetters.ContainsKey(offer.Key))) { blocked = true; }
                 if (Leases.Holder(offer.Key) == null && PlayerWatch.Treating(p) == null && !blocked) { open.Add($"{p.Name}（{Patients.UrgencyOf(p) ?? "危急"}）：{now - entry.FirstSeen:0} 秒沒人拿、也沒寫原因"); }
             }
             Sweep("救治：每個危急的病人都有人拿著、有玩家在處理，或寫明為什麼沒人能去", open, lives, "個危急的病人");

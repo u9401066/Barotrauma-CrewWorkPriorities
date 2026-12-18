@@ -126,6 +126,18 @@ Since 2.22.5 also:
 - mirrors (`<MachineFixes mirrors>`, 2.22.5 review): `mirror_illegal` (escort or warden writes the table does not allow:
   must be 0) and `mirror_late` (the most mirror runs past their horizon at one sweep).
 
+Since 2.22.6 also:
+- care on the work board (`<CareFixes careplan explicitstakes rescueboard>`): `care_patients` (patients with a plan this
+  round), `care_plans` (plans made), `care_dead` (Life plans that got a dead letter: nobody could go), `care_deferred`
+  (deferred definitive treatments offered as calm-time jobs), `care_memo_hit` (the suitable-treatments memo's hit share in
+  percent, -1: nothing asked).
+- crisis crafting (`<CareFixes craftincrisis>`): `care_craft_crisis` (one-batch crafts of the remedy that blocked a life;
+  the live check 醫藥 (d) proves each one was allowed).
+- outside rescue (`<CareFixes outsideretry coverwait>`): `out_retry` (another exit taken), `out_giveup`, `out_silent`
+  (a give-up with no line or reason: must be 0).
+- evacuation (`<CareFixes evaccarry>`): `evac_kept` (casualties dragged out with the bot), `evac_dropped_intime`
+  (casualties dropped although the drag was in time: must be 0).
+
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
 

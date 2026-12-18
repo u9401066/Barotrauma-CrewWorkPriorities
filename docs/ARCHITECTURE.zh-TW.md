@@ -8,7 +8,7 @@
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.2 有 98 個補丁、87 個原版方法；之前 124 個、94 個），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.6 有 89 個補丁、87 個原版方法：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
@@ -75,7 +75,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
  5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
  6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
  7 結果監看      Outcomes.Slice：名單、時鐘、傷亡、近身協同每秒看，其他監看輪流每秒一個（可延後）
- 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報：一次一步，不超過畫格上限（單一步不會被切開：A28）
+ 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報：一次一步，不超過畫格上限（2.22.6 起醫療回報一步一個病症：A28 結案）
 分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
  → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
  再 WorkBoard.Compute（含 BotStates.Tick），最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：
@@ -288,7 +288,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A40：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A57：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -324,8 +324,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   - A27（2.22.4 審查）畫格驅動下的結果監看：名單、時鐘、傷亡、近身協同（它的時間窗假設每秒看一次）每秒看，其他四個（命令、重複、
     戰備換裝、不變式）每秒輪一個，所以各 4 秒一次；相位 7 被延後時，每秒那四個照跑（`Outcomes.Core`）；舊的連鎖（slicer 關、
     `cwp_board legacy`）每秒全部看，和 2.22.3 一樣（`Outcomes.Tick`）；
-  - A28（2.22.4 審查）分段工作的一步不會被切開：醫療回報看一個船員（`EntryOf` 每個發現都問原版一次）可能超過畫格上限幾毫秒；
-    架子盤點每 16 個架子停一次。
+  - A28（2.22.4 審查；2.22.6 結案）分段工作的一步不會被切開：醫療回報改成一步一個病症（`MedicalKnowledge.BriefSteps`，
+    醫藥 (g) 檢查最長的一步；A49）；架子盤點每 16 個架子停一次。
   - A29（2.22.5）水中被圍的人 `waterrange`（30 公尺）內的敵人算船員都知道：不看視線（`Boarding.Water.Read`）；被圍的人看得到，
     船員和原版一樣從無線電聽到，風險上限擋住壞處；
   - A30（2.22.5）船外支援的水中那段當直線游過去：HullChart 的直線距離、`HullGraph.DefaultSpeed`（地圖不認得水，不用穿潛水衣的速度）；
@@ -345,7 +345,35 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
     等 BattleDoors 自己公開它的清單為止（`Recovery.KeptShut`）；
   - A39（2.22.5 審查）`<Escort keepaboard>` 留下的可派名額照固定順序給水中支援的位置，代替工作板依利害選：先給上一次解題有人能接的位置，
     再給每個人的第一個名額，再給 q 高的（`Boarding.Water.RankPlaces`；能不能接的記號是上一次解題的）；
-  - A40（2.22.5 審查）架子上最後看到的那支滅火器（每 3 秒看一次）在活著的玩家身上時，這個架子算放回了：船員拿不回來（`Extinguishers.PlayerKeeps`）。
+  - A40（2.22.5 審查）架子上最後看到的那支滅火器（每 3 秒看一次）在活著的玩家身上時，這個架子算放回了：船員拿不回來（`Extinguishers.PlayerKeeps`）；
+  - A41（2.22.6）只靠生命值趨勢的死亡預測比依規則的不可靠：q 0.7（`Weights.CareTrendQ`、`CareStakes`）；
+  - A42（2.22.6）沒有預測的 Neurotrauma 急性徵象給 60 秒時限、q 0.5（`CareAcuteClock`、`CareAcuteQ`），讓這條命在救命層定價，
+    不是用點數；只有 Treat 工作用它；
+  - A43（2.22.6）技能當成預期重試：τ += WorkTreat × (1/P − 1)，P 最低 0.25（`CareStakes.SkillChance`；原版的擲骰 Ref R64，
+    或 Neurotrauma 自己的規則 Ref R65）；
+  - A44（2.22.6）計畫的技能需求是最強病症最好的非手術藥的 `medical:L`（`CarePlan.Steps`）；強度低於 5 的病症不算；
+    後面的步驟等計畫走到再評估；
+  - A45（2.22.6）沒有時限的延後正式治療是休息層 30 點的工作，只在平靜時提出；接了就走到病人身邊交給原版的急救迴圈；
+    同一個病人 300 秒後才再提（`CarePlan.Deferred`）；
+  - A46（2.22.6）傷患事故的時間 5 / 60 / 60 / 900 / 30 / 30 / 5 秒（`Hysteresis.Casualty`）；
+  - A47（2.22.6）做出缺的藥算救這條命的一半（`Weights.CraftShare` 0.5、`CareStakes.Craft`）；血庫替病人急抽血或驗血型，
+    病人計畫有時限時用同樣的利害，否則用一條命的休息層點數（400）；
+  - A48（2.22.6）拖人速度 = 原版走路速度 × Clamp(bot 質量 / 病人質量, 0.5, 1)（`SuitRun.DragSpeed`，Ref R67）；bot 自己的路
+    出不了房間時，用撤離的走出去時間（以拖人速度算）；抬人的評估只算走到病人身邊，拖的那段對每個 bot 都是利害裡的 WorkCarry；
+  - A49（2.22.6）分好幾格做的醫療回報（一步一個病症）可能混到同一個病人前後兩個時刻，最多約 2 秒
+    （`MedicalKnowledge.BriefSteps`、`MedBrief.Slices`）；只有做完、而且中途病症沒變的回報才留下；
+  - A50（2.22.6）出艙救援等掩護 `coverwait` 60 秒：比水中小隊出發久，比多數潛水衣裡倒下的人的空氣短（`OutsideRescue.Run`）；
+  - A51（2.22.6）選藥快取用最多一遊戲秒前的答案，條件是同一個救護者、病人、部位、旗標、病症、生命值、氧氣和原版答案；
+    規則讀的其他東西（庫存、預備、急迫度、救護者的口袋）可能在這一秒內變了；每 64 次抽一次比對，不一致就本回合停用
+    （`MemoSuitable`，醫藥 (f)）；
+  - A52（2.22.6）`RescueGate.AllowsCached` 用最多一遊戲秒前的答案（失敗記憶有新紀錄、或這一對的暫停開始或結束時清掉）；
+  - A53（2.22.6）換路後的救援分兩段：從選定的出口出去，再用原版的走過去；回來時先走到選定的出口房間；原版的路走哪個出口，
+    從路徑的節點讀回來（`AIObjectiveOutsideRescue.Run`，Ref R77）；
+  - A54（2.22.6）船外風險相差不到 0.05 的出口只比時間；在船上穿潛水衣算 10 秒（`OutsideRescue.Board`）；
+  - A55（2.22.6）送空氣的時限依原版的缺氧速度（Ref R75）；致命水壓算 10 秒；不模擬 Neurotrauma 對氧氣的改變
+    （`BuddyAid.Board.AirClock`）；
+  - A56（2.22.6）互助：身上沒有裝備要另外拿算 15 秒，帶著但自己沒穿算 5 秒（2.22.5 的 −150 / −1000 偏好改成秒數，`BuddyAid.Board`）；
+  - A57（2.22.6）巡房 2.22.5 的偏好順序改成秒數：不在船上 +30、沒有能用的掃描器 +20、不是真正的醫官 +10（`Rounds.Board`）。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -385,8 +413,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 - **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
   每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
   檔案。`tools/inspect` 把原始碼解析兩次（SERVER、CLIENT）：只在一邊找到的補丁在 `tools/patchlist.txt` 標 `[client]` 或 `[server]`，
-  只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數：** 專用伺服器 98 個，遊戲本體
-  99 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
+  只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數（2.22.6）：** 專用伺服器 89 個，遊戲本體
+  90 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
 - **唯一的寫入者。** `Foundation/Configuration/SettingsService` 是房主 `settings.xml` 唯一的寫入者（主控台 `cwp_config`、伺服器同步、
   單人遊戲的視窗），共用一個版本號。每次寫入都帶著它根據的版本，過期的拒絕。改回出廠值就拿掉覆蓋；沒有改變的寫入不動檔案；讀不懂的
   檔案絕不覆寫。預設組合（`Presets/*.xml`）先拿掉結構描述列出的屬性，再蓋上預設組合，舊檔存成 `settings.prev.xml`（檔案沒變、或原本

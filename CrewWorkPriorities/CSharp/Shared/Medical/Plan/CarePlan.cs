@@ -6,6 +6,7 @@
 // Parts: CarePlan.Steps.cs (the present steps, the skill and the deferred reader), CarePlan.Explain.cs (the one block reason
 // and its words, the plan line, the care.nobody line), CarePlan.Deferred.cs (the CareFollowUp jobs, the Life blocks for K4's
 // crisis craft), CarePlan.Checks.cs (the round line, the RESULT fields and the self-check groups 醫藥 (a)(b)(e)).
+// Ref R73 (triage practice, START/SALT: the most urgent salvageable life first, one plan per casualty; idea only).
 using Barotrauma;
 using System.Collections.Generic;
 

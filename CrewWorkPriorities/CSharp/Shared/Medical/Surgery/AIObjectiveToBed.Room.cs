@@ -2,7 +2,8 @@
 // here unchanged (grip, drag to a path node near the middle of the room, let go; at most MaxLostGrips 4 drops, 3 failed walks
 // with 1.5 s between them, 6 s at the spot before a patient stuck in the doorway is left where they are if that is safe).
 // The Identifier stays "cwp stretcher" in this mode (the crew list and the logs read it). No Surgery.Job: the bed mode's
-// counters live there, the room mode's here, as the stretcher's did.
+// counters live there, the room mode's here, as the stretcher's did. One type for both modes: vanilla's AddObjective keeps one
+// objective per type unless AllowMultipleInstances (AIObjectiveManager.cs :108-132, AIObjective.cs :34; Ref R78), one drag per bot.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 

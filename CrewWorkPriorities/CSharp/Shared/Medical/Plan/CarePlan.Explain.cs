@@ -120,6 +120,13 @@ namespace CrewWorkPriorities
                 block = CareBlock.Player;
                 reason = PlayerWatch.Treating(p) is Character player ? $"{player.Name} 在處理" : "玩家在處理";
             }
+            else if (plan.Next == CareStep.Retrieve && Bare(OutsideRescue.PlanWhy(p)) is string outside && outside.Length > 0)
+            {
+                // 2.22.6 merge (K3's run machine, SPEC §3.6): a run waiting for cover is stated even while its rescuer holds the
+                // job (the rescuer waits, nobody goes out yet); a run nobody could take, or the 30 s pause after a give-up.
+                block = CareBlock.Outside;
+                reason = outside;
+            }
             else if (plan.Next != null && HolderOf(plan, key) == null)
             {
                 switch (plan.Next)

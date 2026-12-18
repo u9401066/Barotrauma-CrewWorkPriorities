@@ -17,9 +17,12 @@ namespace CrewWorkPriorities
         private static void ScanStretcher(Submarine mainSub, double now)
         {
             KeepCarries();
-            // 2.22.6 (§3.3): with <CareFixes rescueboard> on and Carry on the board, the plan publishes the Carry offer and the
-            // board picks the carrier; the grant runs CarryAct (Teamwork.Board.cs). No own scan, pick or Leases.Request then.
-            if (WorldState.Boarded || CarryOnBoard) { return; }
+            // 2.22.6 (§3.3; merge, NOTES-K1 §5): with <CareFixes rescueboard> on and Carry on the board the scan still publishes
+            // the Carry offer (the plan reads it as its Carry step; the stretcher's destination is this file's rule) with the
+            // patient's stake, and the board picks the carrier: the grant runs CarryAct (Teamwork.Board.cs). No own pick or
+            // Leases.Request then.
+            if (WorldState.Boarded) { return; }
+            bool onBoard = CarryOnBoard;
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
@@ -43,6 +46,7 @@ namespace CrewWorkPriorities
                     try { WorkFeed.Publish(offer); }
                     catch (System.Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
                 }
+                if (onBoard) { continue; }
                 bool started = false;
                 WorkBoard.Guard(WorkKind.Carry,
                     () => started = CarryByBoard(patient, destination, why, bed, key, offer, now),
@@ -154,8 +158,9 @@ namespace CrewWorkPriorities
             var outlook = Triage.Of(patient);
             float clock = double.IsInfinity(outlook.Death) ? float.PositiveInfinity : (float)System.Math.Max(1.0, outlook.Death);
             var needs = WorkNeeds.BothHands | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
+            // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (explicitstakes on; null: Stakes.Default).
             return new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(destination)}", "協作", deadly ? 400f : 40f, clock,
-                patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f);
+                patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f, stake: Patients.CarryStake(patient));
         }
 
         /// <summary>

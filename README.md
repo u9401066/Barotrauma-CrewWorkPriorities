@@ -186,7 +186,7 @@ for mod authors, and how to find out why an item isn't used (`cwp_meditems`, `cw
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 87 vanilla methods (98 patches; 124 before 2.22.2; the game client also patches the pause menu, 99) with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 87 vanilla methods (89 patches since 2.22.6; 98 in 2.22.2, 124 before; the game client also patches the pause menu, 90) with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text

@@ -2,7 +2,7 @@
 // BoardJob per crewmate in need (Sub = ErrandSource.BuddyAid 25, Target = the one in need): Life while their air clock is
 // finite (AirClock: vanilla's oxygen rates), else Support 40. PickHelper's rules are the appraisal (managed, able, at home's
 // life tier, on a joined sub, within MaxDistance, carrying the gear or able to fetch it on its side of the dock) and the way
-// is seconds (the chart's walk, running for Life; the fetch when the gear is not carried, APPROX K3-4). The act is the existing
+// is seconds (the chart's walk, running for Life; the fetch when the gear is not carried, APPROX A56). The act is the existing
 // AIObjectiveBuddyAir. Nobody able to bring the gear while someone else could go: the 2.22.5 problem line and its 120 s pause.
 // The door requests are BuddyAid.BoardDoors.cs. The 2.22.5 own pick and its RosterSweep claim run only with rescueboard off.
 // Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
@@ -19,11 +19,11 @@ namespace CrewWorkPriorities
     {
         /// <summary>The report group of buddy aid's jobs.</summary>
         private const string BuddyGroup = "互助";
-        /// <summary>Fetching the gear from a locker aboard (APPROX K3-4: the chart knows the walk, not the item's place).</summary>
+        /// <summary>Fetching the gear from a locker aboard (APPROX A56: the chart knows the walk, not the item's place).</summary>
         private const float FetchSeconds = 15f;
-        /// <summary>A helper with the gear but none of its own may put it on itself first (2.22.5's −150 against −1000; APPROX K3-4).</summary>
+        /// <summary>A helper with the gear but none of its own may put it on itself first (2.22.5's −150 against −1000; APPROX A56).</summary>
         private const float OwnGearSeconds = 5f;
-        /// <summary>The clock of someone already under lethal pressure (APPROX K3-3: the pressure kills within seconds).</summary>
+        /// <summary>The clock of someone already under lethal pressure (APPROX A55: the pressure kills within seconds).</summary>
         private const float LethalClock = 10f;
         /// <summary>A job this old with nobody able to bring the gear (and someone able to go) gives the 2.22.5 problem line.</summary>
         private const double GearGrace = 2.0;
@@ -118,8 +118,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Seconds until the one in need dies of no air (APPROX K3-3, vanilla's rates: CharacterHealth.UpdateOxygen, Barotrauma
-        /// v1.15.40.0 CharacterHealth.cs:1046–1080: unconscious −max(0.1, 1 − resistance)/s down to −100; awake −5 × (1 −
+        /// Seconds until the one in need dies of no air (APPROX A55, vanilla's rates: CharacterHealth.UpdateOxygen, Barotrauma
+        /// v1.15.40.0 CharacterHealth.cs:1046–1080, Ref R75: unconscious −max(0.1, 1 − resistance)/s down to −100; awake −5 × (1 −
         /// resistance)/s while OxygenAvailable &lt; InsufficientOxygenThreshold 30 (:95), then the unconscious 100); under lethal
         /// pressure LethalClock; a room turning deadly: its suit-run clock. +infinity: their air holds (a suit brought early).
         /// </summary>

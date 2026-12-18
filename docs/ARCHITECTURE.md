@@ -9,8 +9,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (98 patches on 87
-  methods in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (89 patches on 87
+  methods in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -85,7 +85,7 @@ LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per 
  6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
  7 結果監看      Outcomes.Slice: crew, clocks, losses and close combat every second, one other monitor in rotation (deferrable)
  spread jobs     the item walk, the empties survey, the departure check, the medical look: a step at a time, never
-                 past the frame cap (a single step is not cut: A28)
+                 past the frame cap (the medical look one affliction a step since 2.22.6: A28 closed)
 Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
  → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
  WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
@@ -371,7 +371,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A40:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A57:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -418,8 +418,9 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     assume a look every second) run every second, the other four (orders, duplicates, gear, invariants) one per second
     in rotation, so each every 4 s; a deferred phase 7 still runs the every-second four (`Outcomes.Core`); the lazy chain
     (slicer off, `cwp_board legacy`) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
-  - A28 (2.22.4 review) one spread-job step is not cut: one crewmate of the medical look (`EntryOf` asks vanilla per
-    finding) can take a few ms past the frame cap; the shelf survey yields every 16 shelves.
+  - A28 (2.22.4 review; closed in 2.22.6) one spread-job step is not cut: the medical look now builds a crewmate's
+    assessment one affliction per step (`MedicalKnowledge.BriefSteps`, 醫藥 (g) checks the longest step; A49); the shelf
+    survey yields every 16 shelves.
   - A29 (2.22.5) a threat within `waterrange` (30 m) of a water charge counts as known to the crew: no line-of-sight test
     (`Boarding.Water.Read`); the charge sees it, the crew hears it over the radio as in vanilla, and the risk cap bounds it;
   - A30 (2.22.5) the outside leg of a water sortie is a straight swim: HullChart's straight line at
@@ -446,7 +447,46 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q
     (`Boarding.Water.RankPlaces`; the fit marks are one solve old);
   - A40 (2.22.5 review) an extinguisher bracket counts as returned while the extinguisher last seen in it (sampled every
-    3 s) is in a living player's inventory: the crew can't take it back (`Extinguishers.PlayerKeeps`).
+    3 s) is in a living player's inventory: the crew can't take it back (`Extinguishers.PlayerKeeps`);
+  - A41 (2.22.6) a death forecast from the vitality trend alone is less certain than one from the rules: q 0.7
+    (`Weights.CareTrendQ`, `CareStakes`);
+  - A42 (2.22.6) an acute Neurotrauma sign with no forecast gets a 60 s clock at q 0.5 (`CareAcuteClock`, `CareAcuteQ`), so
+    the life is priced in the Life layer, not in points; the Treat offer is the only place that uses it;
+  - A43 (2.22.6) skill as expected retries: τ += WorkTreat × (1/P − 1), P floored at 0.25 (`CareStakes.SkillChance`; vanilla's
+    roll, Ref R64, or Neurotrauma's own rule, Ref R65);
+  - A44 (2.22.6) the plan's skill requirement is the strongest affliction's best non-surgical remedy's `medical:L`
+    (`CarePlan.Steps`); afflictions below strength 5 are ignored; later steps are appraised as the plan moves;
+  - A45 (2.22.6) a deferred definitive treatment with no clock is a Rest job of 30 points, offered only in calm; a grant walks
+    to the patient and hands them to vanilla's rescue loop; the same patient is offered again after 300 s (`CarePlan.Deferred`);
+  - A46 (2.22.6) the casualty incident's times 5 / 60 / 60 / 900 / 30 / 30 / 5 s (`Hysteresis.Casualty`);
+  - A47 (2.22.6) making the missing remedy is half of saving the life (`Weights.CraftShare` 0.5, `CareStakes.Craft`); the
+    blood bank's emergency draw or test for a patient uses the same stake when the patient's plan gives a clock, otherwise
+    Rest points of a life (400);
+  - A48 (2.22.6) drag speed = vanilla's walk speed × Clamp(bot mass / patient mass, 0.5, 1) (`SuitRun.DragSpeed`, Ref R67);
+    when the bot's own path stays in the room, the evacuation's walk out at drag speed; the Carry appraisal times only the
+    walk to the patient, the drag being the stake's WorkCarry for every bot;
+  - A49 (2.22.6) a medical brief built over several frames (one affliction per step) may mix two moments of one patient, at
+    most about 2 s (`MedicalKnowledge.BriefSteps`, `MedBrief.Slices`); a brief is kept only when complete and the
+    afflictions did not change during it;
+  - A50 (2.22.6) the outside rescue's cover wait, `coverwait` 60 s: longer than a water party's sortie start, shorter than a
+    downed diver's air in most suits (`OutsideRescue.Run`);
+  - A51 (2.22.6) the suitable-treatments memo answers from up to one game second earlier for the same user, patient, limb,
+    flags, afflictions, vitality, oxygen and vanilla answer; what else the rules read (stock, reserve, urgency, the user's
+    pockets) may have changed inside that second; one call in 64 is compared and a difference turns the memo off for the
+    round (`MemoSuitable`, 醫藥 (f));
+  - A52 (2.22.6) `RescueGate.AllowsCached` answers from up to one game second earlier (a failure-memory note or the pair's
+    pause starting or ending clears it);
+  - A53 (2.22.6) the rescue after a retry has two legs: out by the chosen exit, then vanilla's go-to from outside; coming
+    in, the go-to reaches the chosen exit room first; which exit a vanilla path uses is read back from its nodes
+    (`AIObjectiveOutsideRescue.Run`, Ref R77);
+  - A54 (2.22.6) exits whose outside risks differ by less than 0.05 rank by time alone; suiting up aboard counts 10 s
+    (`OutsideRescue.Board`);
+  - A55 (2.22.6) the buddy-air clock comes from vanilla's oxygen rates (Ref R75); lethal pressure is 10 s; Neurotrauma's
+    oxygen changes are not modelled (`BuddyAid.Board.AirClock`);
+  - A56 (2.22.6) buddy aid's gear not carried adds a 15 s fetch, gear carried but none worn 5 s (2.22.5's −150 / −1000
+    preference as seconds, `BuddyAid.Board`);
+  - A57 (2.22.6) the ward round's 2.22.5 preference order as seconds: away from the sub +30, no working scanner +20, not a
+    real medic +10 (`Rounds.Board`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -501,8 +541,8 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   server's build has none of it and a client without CWP is never touched; lint R28 keeps GUI types out of every other
   file. `tools/inspect` parses the source twice (SERVER and CLIENT): a patch found on one side only is listed with
   `[client]` or `[server]` in `tools/patchlist.txt` and checked against that side's game, both builds' structure is
-  checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side:** the dedicated server 98, the game
-  client 99 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
+  checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side** (2.22.6): the dedicated server 89, the game
+  client 90 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
 - **One writer.** `Foundation/Configuration/SettingsService` is the only writer of the host's `settings.xml` (console
   `cwp_config`, the server's sync, the single-player window) and keeps one revision counter. A write states the revision
   it was based on; a stale one is refused. A value equal to the shipped one removes the override; a write that changes

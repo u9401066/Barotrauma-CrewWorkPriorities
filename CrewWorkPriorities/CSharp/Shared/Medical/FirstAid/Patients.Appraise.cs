@@ -3,8 +3,10 @@
 // (<CareFixes rescueboard>) does; off, the owner specs of 2.22.5 stand. Hot path (tools/hotpaths.txt): Appraise has no LINQ, no
 // lambda, no allocation of its own (a one-entry memo: the clearing asks a kind's Cost and then its Appraise for the same bot
 // and offer in the same frame, WorkBoard.Clearing.BidWith). Ref R64 (vanilla Item.ApplyTreatment / DegreeOfSuccess) and R65
-// (NT GetSkillRequirementMet) are in CareStakes.SkillChance; Ref V8 (vanilla Character.CanRunWhileDragging, Character.cs
+// (NT GetSkillRequirementMet) are in CareStakes.SkillChance; Ref R67 (vanilla Character.CanRunWhileDragging, Character.cs
 // :2306-2312 at v1.15.40.0: no running while dragging an incapacitated body) is why the drag isn't timed at running speed.
+// Ref R69 (vanilla AIObjectiveRescueAll.cs :25, :149, :177-215: the treatment threshold and the AI's valid targets): the
+// Treat appraisal keeps 2.22.5's rules (WhyNotTreat's codes) on top of them, unchanged.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -215,7 +217,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A Carry appraisal (§3.3): not the patient, not a caregiver (the stretcher's rule: a medic stays with the patients),
         /// fit; τ = the walk to the patient (the drag to the destination is the stake's WorkCarry for every bot, at walking
-        /// speed, V8, APPROX A48: the destination is Teamwork's), and the hazard map's risk to the patient's room.
+        /// speed, Ref R67, APPROX A48: the destination is Teamwork's), and the hazard map's risk to the patient's room.
         /// </summary>
         private static Appraisal AppraiseCarry(Character bot, in WorkOffer offer, double now)
         {

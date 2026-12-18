@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         /// does not know).
         /// </summary>
         private const float SuitUpSeconds = 10f;
-        /// <summary>Two exits whose outside risks differ by less than this rank by time alone (APPROX K3-2, NOTES-K3).</summary>
+        /// <summary>Two exits whose outside risks differ by less than this rank by time alone (APPROX A54).</summary>
         private const float RiskBand = 0.05f;
 
         /// <summary>The rescue goes through the board: rescueboard on and the board's jobs on (off: the 2.22.5 own pick).</summary>
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The retry's exit (§3.6): not given up this run, with a known way, no hard rule broken and the outside risk within the
-        /// Life cap (HazardMap.AppraiseOutside), the lowest risk first, then the shortest time (APPROX K3-2). Holding the patient
+        /// Life cap (HazardMap.AppraiseOutside), the lowest risk first, then the shortest time (APPROX A54). Holding the patient
         /// (or out already): the swim to the exit from where the rescuer is; aboard: the walk to it and the swim to the patient.
         /// </summary>
         private static Hull PickExit(Run run, Character bot, bool holding)

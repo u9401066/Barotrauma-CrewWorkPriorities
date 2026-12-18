@@ -89,13 +89,13 @@ namespace CrewWorkPriorities
             finally { Perf.End(recoveryJobsPerf, started); }
         }
 
-        /// <summary>2.22.6 (SPEC-2.22.6 §11: the seven medical publishers ≤ 0.3 ms a second together): their perf slot (phase 6).</summary>
+        /// <summary>2.22.6 (SPEC-2.22.6 §11: the medical publishers ≤ 0.3 ms a second together): their perf slot (phase 6).</summary>
         private static readonly Perf.Slot medicalJobsPerf = Perf.Own("醫療工作");
 
         /// <summary>
         /// 2.22.6 (C0): the medical board jobs, once a second, each in its own try (one failing costs only its own jobs this
         /// second) and timed together. Each publisher checks its own switch (&lt;CareFixes rescueboard&gt;, outsideretry,
-        /// craftincrisis).
+        /// craftincrisis, careplan).
         /// </summary>
         private static void MedicalJobs(double now)
         {
@@ -109,6 +109,8 @@ namespace CrewWorkPriorities
                 try { MedicalCrafting.Publish(now); } catch (System.Exception e) { ModLog.Error("醫療用品工作", e); }
                 try { BloodBank.Publish(now); } catch (System.Exception e) { ModLog.Error("血庫工作", e); }
                 try { BloodTypes.Publish(now); } catch (System.Exception e) { ModLog.Error("驗血型工作", e); }
+                // 2.22.6 (K1 merge, NOTES-K1 §1): the deferred definitive treatment (CareFollowUp, Rest layer; careplan and calm only).
+                try { CarePlan.PublishFollowUps(now); } catch (System.Exception e) { ModLog.Error("延後治療工作", e); }
             }
             finally { Perf.End(medicalJobsPerf, started); }
         }
