@@ -60,17 +60,37 @@ namespace CrewWorkPriorities
             SettleJob(now);
             WatchRunning(now);
             SettleFetch(now);
+            cureDue = false;
             if (job != null || running != null || fetch != null || now < nextCraft) { return; }
             bool threat = now - lastThreat < ThreatMemory;
             if (!threat && needsCure.Count == 0) { return; }
+            // 2.22.7 (K4, jobswave2): on the board the crafting is offered (Husks.CureJobs.cs) and the board picks the medic.
+            if (ChoreBoard.On)
+            {
+                cureDue = true;
+                return;
+            }
+            CraftFor(Crafter(), now, null);
+        }
+
+        /// <summary>
+        /// The crafter's part: collect a finished cure, or make the cure (or the missing ingredient one recipe down) while
+        /// fewer than wanted are aboard; nothing can be made: said, and looked at again in 30 s. <paramref name="lease"/>: the
+        /// board's grant (2.22.7; the lease is the claim); null: the old pick, claimed as an errand. True: something started.
+        /// </summary>
+        private static bool CraftFor(Character crafter, double now, BoardLease lease)
+        {
             int want = Math.Max(needsCure.Count, Settings.Stock);
-            var crafter = Crafter();
-            if (crafter?.AIController is not HumanAIController ai) { return; }
+            if (crafter?.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
             float priority = needsCure.Count > 0 ? Executor.Trips.MedicalTripPriority : Settings.StockPriority;
-            if (Executor.Trips.Active(manager, out var busy) != null && Executor.Trips.PriorityFor(busy) >= priority) { return; }
-            if (Collect(crafter, manager, priority)) { return; }
-            if (cureAboard >= want) { return; }
+            if (Executor.Trips.Active(manager, out var busy) != null && Executor.Trips.PriorityFor(busy) >= priority) { return false; }
+            if (Collect(crafter, manager, priority))
+            {
+                fetch.Lease = lease;
+                return true;
+            }
+            if (cureAboard >= want) { return false; }
             var plan = MakePlan(crafter);
             if (plan.Step == null)
             {
@@ -82,21 +102,26 @@ namespace CrewWorkPriorities
                     Log.Line($"[CWP] {crafter.Name}：{text}", Color.Orange);
                     if (needsCure.Count > 0 && Settings.Announce) { Say(crafter, Talk.Help, text, "cwpcuremissing", 60f); }
                 }
-                return;
+                return false;
             }
             Executor.Trips.Prune(manager, below: priority);
             var step = plan.Step;
             string target = step.Recipe.TargetItem.Name.Value;
             var objective = new AIObjectiveFabricate(crafter, manager, step.Fab, step.Recipe, step.Items);
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true });
-            var started = new Job { Bot = crafter, Manager = manager, Objective = objective };
+            var started = new Job { Bot = crafter, Manager = manager, Objective = objective, Lease = lease };
             job = started;
-            RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
-                held: () => job == started, lapse: () => started.Lapsed = true);
+            if (lease == null)
+            {
+                // R34 legacy jobswave2
+                RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
+                    held: () => job == started, lapse: () => started.Lapsed = true);
+            }
             string reason = needsCure.Count > 0 ? $"{needsCure.Count} 人感染" : $"備用庫存 {cureAboard}/{Settings.Stock}";
             Log.Line(
-                $"[CWP] {crafter.Name}：去{step.Fab.Item.Name}合成 {target}（{reason}，材料：{string.Join("、", step.Items.Select(i => i.Name))}，優先 {priority:0.#}）",
+                $"[CWP] {crafter.Name}：去{step.Fab.Item.Name}合成 {target}（{reason}，材料：{string.Join("、", step.Items.Select(i => i.Name))}，優先 {priority:0.#}）{(lease != null ? "（工作板）" : "")}",
                 Color.LightGreen);
+            return true;
         }
 
         private static void SettleJob(double now)
@@ -123,7 +148,10 @@ namespace CrewWorkPriorities
                 nextCraft = now + (o.Failure == null ? ShortRetry : CraftRetry);
                 Log.Line($"[CWP] {job.Bot.Name}：合成 {o.Recipe.TargetItem.Name.Value} 沒完成（{o.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被更重要的事打斷")}）", Color.Orange);
             }
+            var lease = job.Lease;
+            job.Lease = null;
             job = null;
+            CureLetGo(lease, "合成解藥結束");
         }
 
         private static void WatchRunning(double now)
@@ -149,7 +177,6 @@ namespace CrewWorkPriorities
             }
             running = null;
         }
-
 
         /// <summary>A finished cure waiting in a fabricator: the crafter takes it so vanilla treatment can use it.</summary>
         private static bool Collect(Character bot, AIObjectiveManager manager, float priority)
@@ -186,7 +213,10 @@ namespace CrewWorkPriorities
                 nextCraft = now + ShortRetry;
                 Log.Line($"[CWP] {fetch.Bot.Name}：沒拿到 {fetch.Item.Name}", Color.Orange);
             }
+            var lease = fetch.Lease;
+            fetch.Lease = null;
             fetch = null;
+            CureLetGo(lease, "取出解藥結束");
         }
 
         private static HashSet<ItemPrefab> Relevant()

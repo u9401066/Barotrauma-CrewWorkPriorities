@@ -1,5 +1,5 @@
+// 2.22.7 (K4, SPEC-2.22.7 §3.10, H1): the vent pests' tag moved into Home & Harbor's adapter (HomeFacts.IsPest); no mod name here.
 using Barotrauma;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,11 +19,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>Someone who hit a crew member or a dweller counts as hostile in the station for this long (s), penned or not.</summary>
         private const double AttackMemory = 30.0;
-        /// <summary>The tag Home &amp; Harbor's vent pests carry in their character file (InfestableVentComponent spawns them).</summary>
-        private static readonly Identifier PestTag = "outpostpest".ToIdentifier();
-
         private static readonly Dictionary<Character, double> attackedAt = new Dictionary<Character, double>();
-        private static readonly Dictionary<CharacterPrefab, bool> pestPrefabs = new Dictionary<CharacterPrefab, bool>();
         private static readonly List<Character> stationIntruders = new List<Character>();
 
         /// <summary>
@@ -94,18 +90,11 @@ namespace CrewWorkPriorities
         /// <summary>Hit a crew member or a dweller within <see cref="AttackMemory"/> s (as of the last refresh).</summary>
         private static bool AttackedRecently(Character c) => attackedAt.TryGetValue(c, out double at) && Timing.TotalTime - at < AttackMemory;
 
-        /// <summary>A Home &amp; Harbor vent pest, by its character file's tag (cached per prefab).</summary>
-        private static bool IsVentPest(Character c)
-        {
-            var prefab = c?.Prefab;
-            if (prefab == null) { return false; }
-            if (!pestPrefabs.TryGetValue(prefab, out bool pest))
-            {
-                pest = prefab.ConfigElement?.GetAttributeIdentifierArray("Tags", Array.Empty<Identifier>())?.Contains(PestTag) == true;
-                pestPrefabs[prefab] = pest;
-            }
-            return pest;
-        }
+        /// <summary>
+        /// A station vent pest, by the pest tags another mod declared (Home &amp; Harbor's adapter, <see cref="HomeFacts.IsPest"/>,
+        /// cached per prefab there); none declared: nobody is.
+        /// </summary>
+        private static bool IsVentPest(Character c) => HomeFacts.IsPest(c);
 
         /// <summary>
         /// Once a second while there is a station: who has been hurting the crew or the dwellers. Vanilla keeps each

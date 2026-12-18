@@ -8,8 +8,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// One refuel of a machine at home (<see cref="Refuel"/>): fetch the chosen spare, walk to the machine (fetching a mask
-    /// first if its room has no air, as vanilla's go-to does), swap it for what is in the fuel slot in one frame (the old
-    /// one back in if the new one doesn't go in), then take the old one to a tank shelf of its own place to be refilled,
+    /// first if its room has no air, as vanilla's go-to does), swap it for what is in the fuel slot in one frame (2.22.7:
+    /// <see cref="AIObjectiveSwap.Exchange"/>; the old one back in if the new one doesn't go in), then take the old one to a tank shelf of its own place to be refilled,
     /// or put it away. Everything is checked again right before the swap. The swap runs at the job's urgency, which the
     /// upkeep raises while people's air is at stake; taking the old one away is a chore.
     /// </summary>
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         public readonly Item Machine;
         public readonly Item Spare;
         /// <summary>
-        /// The swap's priority now (the upkeep raises it to life-critical and back, and records it with Managed, which the
+        /// The swap's priority now (the upkeep raises it to life-critical and back, and records it with Executor.Trips, which the
         /// priority rules rank it by; this one counts while CWP is switched off).
         /// </summary>
         public float Urgency;
@@ -148,8 +148,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Like a player dragging the new one onto the old one: they trade places, so no free slot is needed. Otherwise the
-        /// old one into a pocket (or onto the floor) first, the new one in, and the old one back if that failed.
+        /// Which one comes out (the worst fitting one, or one that doesn't belong; none when the machine has a free slot
+        /// beside it), then the one-frame swap shared with the gear swap (2.22.7 W3, <see cref="AIObjectiveSwap.Exchange"/>):
+        /// they trade places, else the old one into a pocket or a bag, dropped only when there is no room (the machine's air
+        /// first, as before), and the old one back if the new one doesn't go in.
         /// </summary>
         private void Swap()
         {
@@ -167,25 +169,9 @@ namespace CrewWorkPriorities
             }
             // A free slot next to what is in it: the new one goes in beside it (a machine with room for more).
             if (old != null && inventory.CanBePut(Spare)) { old = null; }
-            if (old != null)
+            if (AIObjectiveSwap.Exchange(character, inventory, Spare, old, mayDrop: true) is string failed)
             {
-                int index = inventory.FindIndex(old);
-                if (index >= 0) { inventory.TryPutItem(Spare, index, allowSwapping: true, allowCombine: false, character); }
-                if (!inventory.Contains(Spare))
-                {
-                    if (inventory.Contains(old) && !character.Inventory.TryPutItem(old, character, CharacterInventory.AnySlot)) { old.Drop(character); }
-                    if (inventory.Contains(old)) { Fail($"{old.Name} 拿不出來"); return; }
-                    if (!inventory.TryPutItem(Spare, character))
-                    {
-                        inventory.TryPutItem(old, character);
-                        Fail($"{Spare.Name} 放不進去");
-                        return;
-                    }
-                }
-            }
-            else if (!inventory.TryPutItem(Spare, character))
-            {
-                Fail($"{Spare.Name} 放不進去");
+                Fail(failed);
                 return;
             }
             Swapped = true;

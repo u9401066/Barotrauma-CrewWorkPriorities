@@ -106,6 +106,7 @@ namespace CrewWorkPriorities
             SpareWeapons = 0;
             LockedWeapons = 0;
             handovers.Clear();
+            ResetBoard();
             lockedAnnounced = false;
             supplyCache.Clear();
             ammoLists.Clear();
@@ -146,6 +147,8 @@ namespace CrewWorkPriorities
                 }
             }
 
+            // 2.22.7 (K4): the board's hand-over wants are found again by each plan (Armory.Board.cs).
+            StaleWants();
             if (boarded) { Distribute(now); }
             else if (Settings.ReturnAfter >= 0 && now - WorldState.LastBoardedTime >= Settings.ReturnAfter) { ReturnWeapons(now); }
         }

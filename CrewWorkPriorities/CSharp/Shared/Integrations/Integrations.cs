@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
             ["neurotrauma"] = d => new NeurotraumaAdapter(d),
             ["enhancedarmaments"] = d => new EnhancedArmaments(d),
             ["haloweapons"] = d => new HaloWeapons(d),
+            // 2.22.7 (K4, SPEC-2.22.7 §3.10, H1): the station's machinery and pests, declared to HomeFacts.
+            ["homeandharbor"] = d => new HomeAndHarbor(d),
         };
 
         /// <summary>The adapters of the last load.</summary>

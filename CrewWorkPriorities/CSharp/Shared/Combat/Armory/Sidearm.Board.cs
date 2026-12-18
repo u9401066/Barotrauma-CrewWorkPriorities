@@ -1,15 +1,294 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2). Owner after fan-out: K4. The signature is frozen: App/BoardKinds.Logistics
-// calls it once a second as a board-job source (its own try and perf slot). Until K4 fills it: nothing (the 2.22.6 path, a
-// RosterSweep claim tagged "// R34 legacy jobswave2" by then, stays in force).
+// 2.22.7 (K4, SPEC-2.22.7 §3.7 W1): the sidearm trips as wave-2 board jobs (ErrandSource.Sidearm, 20). A bot's own trip
+// (fetch its weapon, top up its spare ammo) is pinned to it (BoardJobs.Pinned: the board decides when, no other bot takes
+// it); a weapon behind a lock the bot can't open is a shared hand-over job for any crewmate who can open it (the old
+// Keyholder pick becomes the appraisal). What is needed and the rank order when weapons are short (Ahead) are the old
+// rules, looked at every LookEvery seconds in the calm (no fight, no damage control, nobody boarding). Rest layer, the
+// sidearm priority as points. Wiring (C0): App/BoardKinds.Logistics calls Publish once a second.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K4): sidearm issue and return as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K4): the sidearm trips as wave-2 board jobs.</summary>
     internal static partial class Sidearm
     {
+        /// <summary>The report's group of the sidearm jobs.</summary>
+        private const string BoardGroup = "常備武器";
+        /// <summary>The crew's sidearms are looked at this often (s).</summary>
+        private const double LookEvery = 5.0;
+
+        /// <summary>One wanted trip: a bot's own (pinned) or a hand-over to it (shared).</summary>
+        private sealed class Want
+        {
+            /// <summary>The bot the weapon or ammo is for.</summary>
+            public Character Bot;
+            /// <summary>Its own trip is the ammo top-up (false: fetch <see cref="Gun"/>).</summary>
+            public bool Ammo;
+            /// <summary>The weapon: to fetch, to top up, or (a hand-over) the locked one to bring.</summary>
+            public Item Gun;
+            /// <summary>A crewmate brings the locked weapon (shared).</summary>
+            public bool Handover;
+            /// <summary>Found at the last look.</summary>
+            public bool Live;
+            /// <summary>The offer's label (made when the weapon changes).</summary>
+            public string Label;
+            /// <summary>Its board job (made once).</summary>
+            public BoardJob Job;
+        }
+
+        /// <summary>The board grant's lease while its trip starts (Claim takes it as the job's lease).</summary>
+        private static BoardLease grantLease;
+        /// <summary>The bots' own trips by bot.</summary>
+        private static readonly Dictionary<Character, Want> ownWants = new Dictionary<Character, Want>();
+        /// <summary>The hand-overs by recipient.</summary>
+        private static readonly Dictionary<Character, Want> handWants = new Dictionary<Character, Want>();
+        /// <summary>The bots with a trip under way (reused for settling them).</summary>
+        private static readonly List<Character> settling = new List<Character>();
+        /// <summary>The next look.</summary>
+        private static double nextLook;
+
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and the feature's own switch): sidearm issue and return as board jobs, at
-        /// most Weights.MaxLivePerSource live. C0: nothing.
+        /// Once a second (BoardJobs.Sources): the trips under way are settled; in the calm the last look's wants are
+        /// published (the own trips pinned), at most <see cref="ChoreBoard.Cap"/>.
         /// </summary>
-        internal static void Publish(double now) { }
+        internal static void Publish(double now)
+        {
+            if (!ChoreBoard.On || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            SettleAll(now);
+            if (!Calm()) { return; }
+            if (Cadence.Due(ref nextLook, now, LookEvery)) { Look(now); }
+            int n = 0;
+            n = PublishWants(ownWants, n);
+            PublishWants(handWants, n);
+        }
+
+        /// <summary>Publishes the live wants of one table from <paramref name="n"/> up to the cap; returns the new count.</summary>
+        private static int PublishWants(Dictionary<Character, Want> table, int n)
+        {
+            foreach (var w in table.Values)
+            {
+                if (!w.Live || w.Bot.Removed || jobs.ContainsKey(w.Bot)) { continue; }
+                if (n >= ChoreBoard.Cap) { break; }
+                var job = w.Job ??= Made(w);
+                var key = new WorkKey(WorkKind.Job, w.Handover ? w.Gun.ID : w.Bot.ID, (int)ErrandSource.Sidearm);
+                int site = (w.Gun.RootContainer ?? w.Gun).CurrentHull?.ID ?? 0;
+                job.Offer = new WorkOffer(key, w.Label, "Sidearm", LeaseRules.ClassValue(WorkClass.Support), siteHull: w.Ammo ? 0 : site, cls: WorkClass.Support, ttl: 3f,
+                    stake: ChoreBoard.Rest(Settings.Priority));
+                if (!w.Handover) { BoardJobs.Pinned(job, w.Bot); }
+                if (BoardJobs.Publish(job)) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>The want's board job (its delegates capture the want).</summary>
+        private static BoardJob Made(Want w) => new BoardJob
+        {
+            Appraise = (bot, offer) => w.Handover ? AppraiseHandover(w, bot) : AppraiseOwn(w, bot),
+            Act = lease => w.Handover ? ActHandover(w, lease) : ActOwn(w, lease),
+            Wanted = () => Wanted(w),
+            Ended = (lease, end, why) => Ended(w.Bot, lease),
+            Group = BoardGroup,
+        };
+
+        /// <summary>
+        /// The look: each armed bot on our sub with no trip under way: its sidearm's ammo to top up, or the best weapon it may
+        /// fetch (when nobody ahead of it wants the last ones), or a locked one a crewmate must bring; none at all is said once.
+        /// </summary>
+        private static void Look(double now)
+        {
+            foreach (var w in ownWants.Values) { w.Live = false; }
+            foreach (var w in handWants.Values) { w.Live = false; }
+            foreach (var c in Character.CharacterList)
+            {
+                var arm = ArmOf(c);
+                if (arm == null || !ChoreBoard.Able(c) || jobs.ContainsKey(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv) { continue; }
+                var held = Held(c, arm);
+                if (held != null)
+                {
+                    if (TopUpWanted(c, held, now, out _, out _)) { Mark(ownWants, c, held, ammo: true, handover: false); }
+                    continue;
+                }
+                var best = Choose(c, arm, inv, now, out int pool, out int locked);
+                if (best != null && Ahead(c, arm) < pool)
+                {
+                    short_.Remove(c);
+                    Mark(ownWants, c, best, ammo: false, handover: false);
+                    continue;
+                }
+                if (best == null && pool == 0 && locked > 0 && Pockets.FreeAnySlots(inv) > 0 && Ahead(c, arm) == 0 && LockedBest(c, arm, now) is Item weapon)
+                {
+                    Mark(handWants, c, weapon, ammo: false, handover: true);
+                    continue;
+                }
+                if (best == null && short_.Add(c))
+                {
+                    string why = pool > 0 ? "背包沒有空位" : locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡（保安/艦長 ID）" : "船上沒有空著的武器";
+                    Log.Line($"[CWP 常備] {c.Name} 沒有常備武器：{why}", Color.Orange);
+                }
+            }
+        }
+
+        /// <summary>Marks one want as found this look (its label made again when the weapon changed).</summary>
+        private static void Mark(Dictionary<Character, Want> table, Character bot, Item gun, bool ammo, bool handover)
+        {
+            if (!table.TryGetValue(bot, out var w))
+            {
+                w = new Want { Bot = bot, Handover = handover };
+                table[bot] = w;
+            }
+            if (w.Gun != gun || w.Ammo != ammo || w.Label == null)
+            {
+                w.Label = handover ? $"拿武器給 {bot.Name}：{gun.Name}" : ammo ? $"常備彈藥：{bot.Name}" : $"常備武器：{bot.Name} 拿 {gun.Name}";
+            }
+            w.Gun = gun;
+            w.Ammo = ammo;
+            w.Live = true;
+        }
+
+        /// <summary>The best weapon behind a lock this bot can't open (the old hand-over's choice, before its keyholder).</summary>
+        private static Item LockedBest(Character bot, ArmEntry arm, double now)
+        {
+            Item weapon = null;
+            float bestScore = Useless;
+            foreach (var item in Armory.LooseWeapons(now))
+            {
+                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
+                if (failed.TryGetValue((bot, item), out double until) && now < until) { continue; }
+                if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
+                weapon = item;
+                bestScore = score;
+            }
+            return weapon;
+        }
+
+        /// <summary>Another trip under way fetches this weapon.</summary>
+        private static bool Reserved(Item item)
+        {
+            foreach (var j in jobs.Values)
+            {
+                if (j.Gun == item) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The bot is the keyholder of a hand-over under way.</summary>
+        private static bool Bringing(Character c)
+        {
+            foreach (var j in jobs.Values)
+            {
+                if (j.Keyholder == c) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>A bot's own trip: the walk to the weapon's room (the ammo's place is vanilla's search: no walk counted, APPROX).</summary>
+        private static Appraisal AppraiseOwn(Want w, Character bot)
+        {
+            if (bot != w.Bot || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
+            var hull = w.Ammo ? bot.CurrentHull : (w.Gun.RootContainer ?? w.Gun).CurrentHull;
+            return ChoreBoard.Trip(bot, null, hull, WorkClass.Support);
+        }
+
+        /// <summary>
+        /// The old keyholder pick as an appraisal: a managed crewmate at home, not the recipient, on no other sidearm trip, who
+        /// can open the weapon's cabinet. Seconds: the walk to the weapon, then to the recipient.
+        /// </summary>
+        private static Appraisal AppraiseHandover(Want w, Character bot)
+        {
+            if (bot == w.Bot || !ChoreBoard.Able(bot) || !Loadout.AtHome(bot) || jobs.ContainsKey(bot) || Bringing(bot)) { return Appraisal.Blocked("不能去"); }
+            if (Armory.IsLocked(w.Gun, bot)) { return Appraisal.Blocked("打不開那個櫃子"); }
+            return ChoreBoard.Trip(bot, (w.Gun.RootContainer ?? w.Gun).CurrentHull, w.Bot.CurrentHull, WorkClass.Support, w.Gun.ID);
+        }
+
+        /// <summary>The grant of a bot's own trip: the old TopUp or Fetch with the lease as the claim.</summary>
+        private static Actuation ActOwn(Want w, BoardLease lease)
+        {
+            var bot = lease.Bot;
+            double now = Timing.TotalTime;
+            var arm = ArmOf(bot);
+            if (bot != w.Bot || arm == null || jobs.ContainsKey(bot) || !Calm() || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
+            grantLease = lease;
+            try
+            {
+                var held = Held(bot, arm);
+                if (held != null) { TopUp(manager, bot, held, now); }
+                else { Fetch(manager, bot, arm, inv, now); }
+            }
+            finally { grantLease = null; }
+            return jobs.TryGetValue(bot, out var job) && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
+        }
+
+        /// <summary>The grant of a hand-over: the granted crewmate brings the locked weapon (the old hand-over's start).</summary>
+        private static Actuation ActHandover(Want w, BoardLease lease)
+        {
+            var keyholder = lease.Bot;
+            double now = Timing.TotalTime;
+            var arm = ArmOf(w.Bot);
+            if (keyholder == null || arm == null || jobs.ContainsKey(w.Bot) || jobs.ContainsKey(keyholder) || !Calm() || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
+            grantLease = lease;
+            try { BeginHandover(w.Bot, w.Gun, keyholder, now); }
+            finally { grantLease = null; }
+            return jobs.TryGetValue(w.Bot, out var job) && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
+        }
+
+        /// <summary>Still wanted: the trip under way for this bot is this lease's, or none is under way, the calm holds and the look found it.</summary>
+        private static bool Wanted(Want w)
+        {
+            if (!ChoreBoard.On || !Settings.Enabled || w.Bot.Removed) { return false; }
+            if (jobs.TryGetValue(w.Bot, out var job)) { return job.Lease != null && (job.Keyholder != null) == w.Handover; }
+            return w.Live && Calm();
+        }
+
+        /// <summary>A trip's lease ended: settled now (its objective is out of the doer's list: done, failed or interrupted).</summary>
+        private static void Ended(Character bot, BoardLease lease)
+        {
+            if (!jobs.TryGetValue(bot, out var job) || job.Lease != lease) { return; }
+            job.Lease = null;
+            if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, Timing.TotalTime); }
+            else { jobs.Remove(bot); }
+        }
+
+        /// <summary>Every trip under way settled (the old restock pass settled each bot's own; on the board this does).</summary>
+        private static void SettleAll(double now)
+        {
+            if (jobs.Count == 0) { return; }
+            settling.Clear();
+            settling.AddRange(jobs.Keys);
+            foreach (var bot in settling)
+            {
+                if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, now); }
+                else if (jobs.TryGetValue(bot, out var job))
+                {
+                    jobs.Remove(bot);
+                    LetGo(job, "人不在了");
+                }
+            }
+            settling.Clear();
+        }
+
+        /// <summary>A trip's board lease, if still live, is let go (out of the table first, so its Ended finds nothing).</summary>
+        private static void LetGo(Job job, string why)
+        {
+            var lease = job?.Lease;
+            if (lease == null || !lease.Live) { return; }
+            job.Lease = null;
+            Leases.Release(lease, LeaseEnd.Released, why);
+        }
+
+        /// <summary>A bot's objective manager (null: not a human AI).</summary>
+        private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
+
+        /// <summary>Round start: the board's side forgotten.</summary>
+        private static void ResetBoard()
+        {
+            ownWants.Clear();
+            handWants.Clear();
+            settling.Clear();
+            grantLease = null;
+            nextLook = 0;
+        }
     }
 }

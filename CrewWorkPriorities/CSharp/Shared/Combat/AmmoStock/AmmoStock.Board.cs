@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void PublishJobs(double now)
         {
+            // 2.22.7 (K4): the keeper's own work as one shared job (AmmoStock.Keeper.cs), before the swaps' gate.
+            PublishKeeper(now);
             if (!OnBoard || !Quiet()) { return; }
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
@@ -263,6 +265,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Round start: forgets the reserved boxes.</summary>
-        private static void ResetBoard() => picked.Clear();
+        private static void ResetBoard()
+        {
+            picked.Clear();
+            ResetKeeper();
+        }
     }
 }

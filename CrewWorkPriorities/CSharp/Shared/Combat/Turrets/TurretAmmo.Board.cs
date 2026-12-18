@@ -1,15 +1,129 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2). Owner after fan-out: K4. The signature is frozen: App/BoardKinds.Logistics
-// calls it once a second as a board-job source (its own try and perf slot). Until K4 fills it: nothing (the 2.22.6 path, a
-// RosterSweep claim tagged "// R34 legacy jobswave2" by then, stays in force).
+// 2.22.7 (K4, SPEC-2.22.7 §3.7 W1): the ammo run as a wave-2 board job (ErrandSource.TurretAmmo, 1). Which turret needs a
+// run is the old rule (TurretAmmo.Update every 2 s in combat: manned, running low, fresh ammo aboard, the gunner not off
+// reloading, one run at a time, none in a damage crisis); who runs is the board's. Ship layer (a turret's ammunition in a
+// fight; APPROX: the gunnery post's share of everyone aboard, Gunnery.PostStake's rule). The old pick's preferences
+// (loaders in their profile, not the medic) become seconds on the appraisal (APPROX: 10 s and 20 s, the old score's
+// weights in its own units). Wiring (C0): App/BoardKinds.Logistics calls Publish once a second.
+using Barotrauma;
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K4): turret ammunition runs as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K4): the ammo run as a wave-2 board job.</summary>
     internal static partial class TurretAmmo
     {
+        /// <summary>The report's group of the run jobs.</summary>
+        private const string BoardGroup = "送彈";
+        /// <summary>A bot whose profile lists loading is this much nearer on the appraisal (s; APPROX).</summary>
+        private const float LoaderBias = 10f;
+        /// <summary>A caregiver is this much farther on the appraisal (s; APPROX: the medic stays for the wounded).</summary>
+        private const float CaregiverBias = 20f;
+
+        /// <summary>The fight is on (read once per Update from the world state).</summary>
+        private static bool combat;
+        /// <summary>The gun the last Update found needing a run (on the board; null: none).</summary>
+        private static Gunnery.Gun pending;
+        /// <summary>One board job per turret, with its label (made once).</summary>
+        private static readonly Dictionary<Item, (BoardJob Job, string Label)> turretJobs = new Dictionary<Item, (BoardJob, string)>();
+
+        /// <summary>Once a second (BoardJobs.Sources): the pending run, while no run is under way and the fight is on.</summary>
+        internal static void Publish(double now)
+        {
+            var gun = pending;
+            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || runs.Count > 0 || !Needs(gun.Item)) { return; }
+            var turret = gun.Item;
+            if (!turretJobs.TryGetValue(turret, out var entry))
+            {
+                var t = turret;
+                entry = (new BoardJob
+                {
+                    Appraise = (bot, offer) => Appraise(t, bot),
+                    Act = lease => Act(t, lease),
+                    Wanted = () => Wanted(t),
+                    Ended = (lease, end, why) => Ended(t, lease),
+                    Group = BoardGroup,
+                }, $"送彈：{gun.Name}");
+                turretJobs[turret] = entry;
+            }
+            var s = states[turret];
+            var key = new WorkKey(WorkKind.Job, turret.ID, (int)ErrandSource.TurretAmmo);
+            entry.Job.Offer = new WorkOffer(key, entry.Label, "TurretAmmo", LeaseRules.ClassValue(WorkClass.Ship), siteHull: s.Loader.Item.CurrentHull?.ID ?? 0,
+                cls: WorkClass.Ship, ttl: 3f, stake: ChoreBoard.Ship());
+            BoardJobs.Publish(entry.Job);
+        }
+
+        /// <summary>The turret still needs the run Update chose: a loader slot to fill, fresh ammo aboard, not cooling after a failed run.</summary>
+        private static bool Needs(Item turret) =>
+            states.TryGetValue(turret, out var s) && s.Refill && s.Loader != null && s.Spare > 0 && Timing.TotalTime >= s.NoRunnerUntil;
+
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and the feature's own switch): turret ammunition runs (the ledger's turret rows, B13) as board jobs, at
-        /// most Weights.MaxLivePerSource live. C0: nothing.
+        /// The old runner test as an appraisal: able, not a gunner, aboard, can reach the loader, not fighting, not changing
+        /// into a diving suit or fetching medicine or anything ranked above the run. Seconds: the walk to the loader's room
+        /// (the box is vanilla's search), with the old pick's preferences (<see cref="LoaderBias"/>, <see cref="CaregiverBias"/>).
         /// </summary>
-        internal static void Publish(double now) { }
+        private static Appraisal Appraise(Item turret, Character bot)
+        {
+            if (!states.TryGetValue(turret, out var s) || s.Loader == null) { return Appraisal.Blocked("砲塔沒有要補的"); }
+            if (runs.TryGetValue(turret, out var run) && run.Bot != bot) { return Appraisal.Blocked("別人在送"); }
+            if (!ChoreBoard.Able(bot) || Gunnery.IsGunner(bot) || !WorldState.IsAboard(bot, Submarine.MainSub)) { return Appraisal.Blocked("不能去"); }
+            if (!s.Loader.Item.IsInteractable(bot)) { return Appraisal.Blocked("碰不到裝填口"); }
+            var manager = ManagerOf(bot);
+            if (manager?.CurrentObjective is AIObjectiveCombat) { return Appraisal.Blocked("在戰鬥"); }
+            if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || busy.Medical || Executor.Trips.PriorityFor(busy) >= RunPriority))
+            {
+                return Appraisal.Blocked("在做更要緊的事");
+            }
+            var a = ChoreBoard.Trip(bot, null, s.Loader.Item.CurrentHull, WorkClass.Ship);
+            if (!a.Feasible) { return a; }
+            float bias = (WorldState.IsCaregiver(bot) ? CaregiverBias : 0f) - (LoadsItems(bot) ? LoaderBias : 0f);
+            return new Appraisal(System.Math.Max(0f, a.Seconds + bias), a.ExactPath, a.Risk, a.Parts, 0f, 0f);
+        }
+
+        /// <summary>The bot's profile lists loading (the old pick's +15).</summary>
+        private static bool LoadsItems(Character bot)
+        {
+            var profile = Config.GetProfile(bot);
+            if (profile == null) { return false; }
+            foreach (var t in profile.Tasks)
+            {
+                if (t.Order == LoadItems) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The grant: the run Update chose, started with the lease (Begin). No longer needed or a run under way: no actuation.</summary>
+        private static Actuation Act(Item turret, BoardLease lease)
+        {
+            var gun = pending;
+            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || runs.Count > 0 || !Needs(turret)) { return null; }
+            if (!Begin(lease.Bot, turret, gun.Name, gun.Gunner, states[turret], lease) || !runs.TryGetValue(turret, out var run) || run.Lease != lease) { return null; }
+            pending = null;
+            return ChoreBoard.Bound(run.Objective, (float)RunnerWait);
+        }
+
+        /// <summary>Still wanted: the fight is on, and the run under way at this turret is the lease's, or the turret is the one Update chose.</summary>
+        private static bool Wanted(Item turret)
+        {
+            if (!ChoreBoard.On || !combat || turret.Removed) { return false; }
+            if (runs.TryGetValue(turret, out var run)) { return run.Lease != null; }
+            return pending?.Item == turret && runs.Count == 0 && Needs(turret);
+        }
+
+        /// <summary>
+        /// A run's lease ended: the run is the 2 s check's to settle (its objective is out of the bot's list now: put in, or
+        /// a failed run that keeps the turret without a runner for <see cref="RunCooldown"/> s).
+        /// </summary>
+        private static void Ended(Item turret, BoardLease lease)
+        {
+            if (runs.TryGetValue(turret, out var run) && run.Lease == lease) { run.Lease = null; }
+        }
+
+        /// <summary>Round start: the board's side forgotten.</summary>
+        private static void ResetBoard()
+        {
+            pending = null;
+            combat = false;
+            turretJobs.Clear();
+        }
     }
 }

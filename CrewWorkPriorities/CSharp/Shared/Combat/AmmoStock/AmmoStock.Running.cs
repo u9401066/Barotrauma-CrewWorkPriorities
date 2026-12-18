@@ -18,12 +18,18 @@ namespace CrewWorkPriorities
             // 2.22.2 review (spec-6): a job started after the battle (the combat flag still up) isn't held to peace.
             var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, when));
-            var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done, AfterBattle = when == Cond.None };
+            var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done, AfterBattle = when == Cond.None,
+                Lease = grantLease };
             job = started;
             failReason = fail;
-            RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
-                item?.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
-            Log($"[CWP 彈藥庫存] {bot.Name}：{what}", Color.LightBlue);
+            // 2.22.7: a board grant is its own lease (AmmoStock.Keeper.cs); only the old pick claims an errand.
+            if (grantLease == null)
+            {
+                // R34 legacy jobswave2
+                RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
+                    item?.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
+            }
+            Log($"[CWP 彈藥庫存] {bot.Name}：{what}{(grantLease != null ? "（工作板）" : "")}", Color.LightBlue);
             if (say != null && manager?.Objectives.Contains(objective) == true) { Speech.Say(bot, talk, Topic.AmmoStock, say, $"cwpstock{talk}", 60f); }
         }
 
@@ -62,6 +68,7 @@ namespace CrewWorkPriorities
                 if (!interrupted && key != null) { cooldown[key] = now + ItemCooldown; }
                 Log($"[CWP 彈藥庫存] {job.Bot.Name}：沒完成（{job.What}）：{why ?? (interrupted ? "被戰鬥或更急的事打斷" : now - job.Since >= JobLimit ? "太久沒完成" : "放棄")}", Color.Orange);
             }
+            KeeperLetGo(job);
             job = null;
             failReason = null;
         }
@@ -89,6 +96,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Character PickBot(Submarine mainSub, Item near, bool crafter = false)
         {
+            // 2.22.7 (K4): a board grant runs the chain for its bot (the board picked who; aboard is still the keeper's rule).
+            if (granted != null) { return WorldState.IsAboard(granted, mainSub) ? granted : null; }
             Character best = null;
             float bestScore = float.MinValue;
             var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer | FreeClaims.Trip,

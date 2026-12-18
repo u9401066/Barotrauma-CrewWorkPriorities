@@ -58,9 +58,11 @@ namespace CrewWorkPriorities
             Check("物歸原處的把關不看 <Storage>（關掉、沒管的 bot、不在船上、找不到櫃子都一樣）：bot 不把船上的收進哨站、哨站的收進船上；玩家不擋",
                 HomeScope.GuardRefuses(false, true, Sub, Station) && HomeScope.GuardRefuses(false, true, Station, Sub) &&
                 !HomeScope.GuardRefuses(true, true, Sub, Station) && !HomeScope.GuardRefuses(false, true, Sub, Sub) && !HomeScope.GuardRefuses(false, true, Away, Station));
-            Check("Home & Harbor 的工作站、畜欄、種植箱（資源產生器）不當櫃子；一般櫃子照舊",
-                HomeScope.IsHarborMachineType(new[] { "WorkstationComponent", "ResourceGeneratorBaseComponent", "ItemComponent", "Object" }) &&
-                HomeScope.IsHarborMachineType(new[] { "CreatureResourceGeneratorComponent", "ResourceGeneratorBaseComponent", "ItemComponent", "Object" }) &&
+            // 2.22.7 (K4, H1): the type names are Home & Harbor's adapter's (HomeFacts); declared only while the DLC is enabled.
+            bool harbor = HomeFacts.MachineTypeCount > 0;
+            Check(harbor ? "Home & Harbor 的工作站、畜欄、種植箱（資源產生器）不當櫃子；一般櫃子照舊" : "沒有 Home & Harbor：沒有東西算居民的機器；一般櫃子照舊",
+                HomeScope.IsHarborMachineType(new[] { "WorkstationComponent", HomeAndHarbor.ResourceGenerator, "ItemComponent", "Object" }) == harbor &&
+                HomeScope.IsHarborMachineType(new[] { HomeAndHarbor.CreatureGenerator, HomeAndHarbor.ResourceGenerator, "ItemComponent", "Object" }) == harbor &&
                 !HomeScope.IsHarborMachineType(new[] { "ItemContainer", "ItemComponent", "Object" }));
         }
     }
