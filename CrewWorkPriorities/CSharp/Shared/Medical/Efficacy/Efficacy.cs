@@ -26,10 +26,9 @@ namespace CrewWorkPriorities
             Tick = (m, c) => Update(),
             Reset = Reset,
             // Before Neurotrauma's own prefix (Normal), which runs the item's code: the strengths read here are from before
-            // it. Before NeurotraumaCare's too (First), which moves a treatment with no limb to the torso: the limb as
-            // vanilla gave it tells which affliction it was for.
-            Patches = p => p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(Efficacy), prefix: nameof(TreatmentPrefix),
-                args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, priority: HarmonyLib.Priority.VeryHigh),
+            // it. Before NeurotraumaCare's too, which moves a treatment with no limb to the torso: the limb as vanilla gave it
+            // tells which affliction it was for. 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix is called first from the merged
+            // Item.ApplyTreatment patch at VeryHigh (Medical/Patches/TreatPatches).
         };
 
         /// <summary>The natural trend before a treatment is the change over this many seconds (several Neurotrauma updates).</summary>

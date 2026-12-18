@@ -25,8 +25,8 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Tick = (m, c) => Testing(),
-            Patches = p => p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(BloodTypes), prefix: nameof(TreatmentPrefix), postfix: nameof(TreatmentPostfix),
-                args: new[] { typeof(Character), typeof(Character), typeof(Limb) })
+            // 2.22.6 K2 (SPEC-2.22.6 §3.9): TreatmentPrefix/Postfix are called from the merged Item.ApplyTreatment patch at
+            // Normal (Medical/Patches/TreatPatches).
         };
 
         /// <summary>Neurotrauma's blood analyser does nothing below this charge (its condition; each use drains it, 5 s later it is full).</summary>

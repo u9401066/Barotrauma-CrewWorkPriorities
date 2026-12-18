@@ -137,9 +137,22 @@ namespace CrewWorkPriorities
         private static bool AtHand(Identifier id, Character rescuer, Character patient) =>
             AIObjectiveRescue.FindMedicalItem(rescuer.Inventory, id) != null || (patient.IsIncapacitated && AIObjectiveRescue.FindMedicalItem(patient.Inventory, id) != null);
 
-        /// <summary>This rescuer's fetch for this patient failed within <see cref="FetchFailedFor"/> seconds.</summary>
+        /// <summary>
+        /// This rescuer's fetch for this patient failed within <see cref="FetchFailedFor"/> seconds. 2.22.6 (rescueboard,
+        /// SPEC-2.22.6 §3.11): the failure memory holds it (EndCause.FetchFailed, Cooldowns.FetchFailed = the same 60 s) under
+        /// its own sub-key of the patient's Treat key (<see cref="FetchKey"/>: it switches the fetch to CPR, it never holds the
+        /// Treat lease); the old table is read only with the switch off.
+        /// </summary>
         private static bool FetchFailed(Character rescuer, Character patient) =>
-            fetchFailed.TryGetValue((rescuer, patient), out double at) && Timing.TotalTime - at < FetchFailedFor;
+            Fixes.CareRescueBoard.On
+                ? FailMemory.IsHeld(rescuer, FetchKey(patient), Timing.TotalTime)
+                : fetchFailed.TryGetValue((rescuer, patient), out double at) && Timing.TotalTime - at < FetchFailedFor;
+
+        /// <summary>The sub-key of a patient's Treat key that holds a failed fetch (never offered or leased; RescueGate.PauseSub is 1).</summary>
+        internal const int FetchSub = 2;
+
+        /// <summary>The failure memory's key of a failed fetch for <paramref name="patient"/>.</summary>
+        internal static WorkKey FetchKey(Character patient) => new WorkKey(WorkKind.Treat, patient?.ID ?? 0, FetchSub);
 
         /// <summary>
         /// Postfix of AIObjectiveRescue.OnAbandon: a managed rescuer gave up on a patient who needs CPR while it was off to
@@ -151,8 +164,12 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Settings.Cpr || !Config.Enabled || !Config.IsAuthority || __instance?.getItemObjective == null || !Ours(__instance, out var rescuer, out var patient) || !NeedsCpr(patient)) { return; }
-                if (fetchFailed.Count > 64) { fetchFailed.Clear(); }
-                fetchFailed[(rescuer, patient)] = Timing.TotalTime;
+                if (Fixes.CareRescueBoard.On) { FailMemory.Note(rescuer, FetchKey(patient), EndCause.FetchFailed, Timing.TotalTime); }
+                else
+                {
+                    if (fetchFailed.Count > 64) { fetchFailed.Clear(); }
+                    fetchFailed[(rescuer, patient)] = Timing.TotalTime;
+                }
                 CrewWorkPriorities.Log.Line($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 拿東西沒拿到（{ArrestOf(patient) ?? "倒地"}）：{FetchFailedFor:0} 秒內只用身上的，其餘時間 CPR", Color.Orange);
             }
             catch (Exception e) { ModLog.Error("Resuscitation.RescueAbandon", e); }

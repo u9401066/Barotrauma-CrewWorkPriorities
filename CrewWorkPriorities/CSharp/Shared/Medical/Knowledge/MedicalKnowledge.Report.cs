@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
                 sb.AppendLine(summary);
                 Neurotrauma(sb);
                 // The blood bank (Neurotrauma): what it holds, for whom, and what it is doing.
-                string bank = NtBridge.Present ? $"{BloodBank.Summary()}{(BloodBank.ChecklistLine(out _) is string line ? $"\n  {line}" : "")}\n" : "";
+                string bank = Capabilities.Has(Capability.BloodTypes) ? $"{BloodBank.Summary()}{(BloodBank.ChecklistLine(out _) is string line ? $"\n  {line}" : "")}\n" : "";
                 sb.Append(bank);
                 // Treatment beds (Neurotrauma): what is recognised as one, where they are, who goes there.
                 string beds = Surgery.Report();

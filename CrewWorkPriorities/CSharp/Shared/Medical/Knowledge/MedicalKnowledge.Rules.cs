@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
         private static (Character User, CharacterHealth Health, Limb Limb, double At) asked;
         /// <summary>Inside one of CWP's own look-ups (<see cref="Lookup"/>): what it asks isn't what vanilla picks for next.</summary>
         private static int lookingUp;
+        /// <summary>2.22.6 K2: inside one of CWP's own look-ups now (the memo of the suitable treatments keys on it: <see cref="Asked"/> does nothing then).</summary>
+        internal static bool LookingUp => lookingUp > 0;
 
         /// <summary>
         /// From <see cref="FirstAidRules.CriticalTreatmentPostfix"/>, after everything that asks again inside it: vanilla's

@@ -76,7 +76,62 @@ namespace CrewWorkPriorities
                     }
                 }
             }
+            // 2.22.6 K2 (SPEC-2.22.6 §3.13, D-5.15): an item an adapter declared as an emitter (HazardEmitters), when the scan
+            // above did not classify it. None is declared today (count 0): inert.
+            if (kind == null && Settings.Emitters && HazardEmitters.Count > 0 && HazardEmitters.Of(item.Prefab.Identifier) is string word) { kind = DeclaredKind(item, word); }
             return sourceKinds[item.Prefab] = kind;
+        }
+
+        /// <summary>
+        /// 2.22.6 K2: a declared emitter's reach and dose, from its own Always effects on nearby characters, whatever their
+        /// conditions and whether what they give costs vitality (the adapter said it hurts): the strongest one, named with the
+        /// declared word ("輻射"). Its "not in a container tagged X" conditions still shield it. Null: it has no such effect.
+        /// </summary>
+        private static SourceKind DeclaredKind(Item item, string word)
+        {
+            SourceKind kind = null;
+            foreach (var component in item.Components)
+            {
+                if (component.statusEffectLists == null || !component.statusEffectLists.TryGetValue(ActionType.Always, out var effects)) { continue; }
+                foreach (var e in effects)
+                {
+                    if (!e.HasTargetType(StatusEffect.TargetType.NearbyCharacters) || e.Range <= 0f) { continue; }
+                    var shields = e.HasConditions ? ShieldTagsOf(e) ?? Array.Empty<Identifier>() : Array.Empty<Identifier>();
+                    foreach (var group in e.Afflictions.Where(a => a?.Prefab != null && a.Strength > 0f && !a.Prefab.IsBuff).GroupBy(a => a.Identifier))
+                    {
+                        var given = group.First().Prefab;
+                        float rate = SourceRate(group.Sum(a => a.Strength * Math.Clamp(a.Probability, 0f, 1f)), e.Interval, e.disableDeltaTime);
+                        if (kind != null && rate <= kind.PerSecond) { continue; }
+                        kind = new SourceKind
+                        {
+                            Radius = Math.Min(e.Range, MaxRadius), PerSecond = rate, Affliction = given.Identifier, ShieldTags = shields,
+                            Harm = Identifier.Empty,
+                            What = word.Length > 0 ? $"{given.Name.Value}（{word}）" : given.Name.Value,
+                            Shields = ShieldNames(shields),
+                        };
+                    }
+                }
+            }
+            return kind;
+        }
+
+        /// <summary>
+        /// 2.22.6 K2 (live check 醫藥 (i)): how many declared emitters name no loaded item or affliction (0: every one is
+        /// found; a renamed or removed prefab otherwise). Reads every prefab once: the live check only.
+        /// </summary>
+        internal static int DeclaredEmittersMissing()
+        {
+            if (HazardEmitters.Count == 0) { return 0; }
+            int found = 0;
+            foreach (var prefab in ItemPrefab.Prefabs)
+            {
+                if (HazardEmitters.Of(prefab.Identifier) != null) { found++; }
+            }
+            foreach (var prefab in AfflictionPrefab.Prefabs)
+            {
+                if (HazardEmitters.Of(prefab.Identifier) != null) { found++; }
+            }
+            return Math.Max(0, HazardEmitters.Count - found);
         }
 
         /// <summary>

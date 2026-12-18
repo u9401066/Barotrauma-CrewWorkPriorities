@@ -20,12 +20,9 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("後排救護")
         {
             Reset = Reset,
-            Patches = p =>
-            {
-                // Medics still reach a wounded player while the enemies keep their distance.
-                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(RearAid), prefix: nameof(RescuePriorityPrefix));
-                // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter).
-            }
+            // Medics still reach a wounded player while the enemies keep their distance: 2.22.6 K2 (SPEC-2.22.6 §3.9),
+            // RescuePriorityPrefix is called from the merged GetPriority patch (Medical/Patches/RescuePatches).
+            // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter).
         };
 
         /// <summary>rearaid on &lt;CloseCombat&gt;: medics still reach a player patient during a fight while the enemies keep their distance.</summary>

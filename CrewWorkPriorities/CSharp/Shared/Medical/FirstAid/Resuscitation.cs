@@ -56,6 +56,16 @@ namespace CrewWorkPriorities
 
         private static readonly Identifier CardiacArrestId = "cardiacarrest".ToIdentifier(), RespiratoryArrestId = "respiratoryarrest".ToIdentifier(),
             AutoCprId = "cpr_buff_auto".ToIdentifier(), VentilationId = "artificialventilation".ToIdentifier();
+        /// <summary>The literal of the cardiac-arrest test (2.22.6 K2: with the adapters' "arrest" aliases, <see cref="CardiacIds"/>).</summary>
+        private static readonly Identifier[] CardiacLiteral = { "cardiacarrest".ToIdentifier() };
+        /// <summary>"arrest" aliases CWP's own rules take otherwise: the respiratory arrest (its own test) and fibrillation (a life-saver's case, not CPR's).</summary>
+        private static readonly Identifier[] ArrestHandledElsewhere = { "respiratoryarrest".ToIdentifier(), "fibrillation".ToIdentifier() };
+        /// <summary>
+        /// 2.22.6 K2 (SPEC-2.22.6 §3.13): the afflictions that are a cardiac arrest: cardiacarrest, and any other affliction an
+        /// adapter declared as "arrest" (a stopped heart is the reading that never withholds CPR). Neurotrauma's declarations add
+        /// nothing here (cardiacarrest itself, and the two above), so the test is the literal's today. Built once per round.
+        /// </summary>
+        private static Identifier[] CardiacIds => MedicalKnowledge.ConceptSet("resuscitation.cardiac", "arrest", CardiacLiteral, ArrestHandledElsewhere);
         /// <summary>An arrest from this strength on (Neurotrauma's own signs: <see cref="Triage.Signs"/>).</summary>
         private const float ArrestFrom = 0.5f;
         private const double Step = 1.0;
@@ -66,6 +76,7 @@ namespace CrewWorkPriorities
         {
             nextUpdate = 0.0;
             cprStarted = watchSaid = 0;
+            MedicalKnowledge.ResetConcepts();
             ResetCare();
             ResetWatch();
             ResetMission();
@@ -91,7 +102,7 @@ namespace CrewWorkPriorities
 
         /// <summary>In cardiac arrest (Neurotrauma), not paused in a stasis bag (which adds an arrest every update).</summary>
         internal static bool CardiacArrest(Character p) =>
-            p != null && !p.Removed && !p.IsDead && !Triage.Held(p) && MedicalKnowledge.Strongest(p, CardiacArrestId) > ArrestFrom;
+            p != null && !p.Removed && !p.IsDead && !Triage.Held(p) && MedicalKnowledge.StrongestOf(p, CardiacIds) > ArrestFrom;
 
         /// <summary>In respiratory arrest (Neurotrauma), not in a stasis bag.</summary>
         internal static bool RespiratoryArrest(Character p) =>

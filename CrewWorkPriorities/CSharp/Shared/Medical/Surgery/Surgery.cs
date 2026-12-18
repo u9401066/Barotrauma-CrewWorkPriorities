@@ -26,12 +26,8 @@ namespace CrewWorkPriorities
             Tick = (m, c) => Update(),
             Reset = Reset,
             Sections = new[] { new SettingsSection("Surgery", Settings.Load) },
-            Patches = p =>
-            {
-                p.Patch(typeof(AIObjectiveRescue), "Act", typeof(Surgery), prefix: nameof(RescueActPrefix), args: new[] { typeof(float) });
-                p.Patch(typeof(AIObjectiveRescue), "GiveTreatment", typeof(Surgery), postfix: nameof(GiveTreatmentPostfix), args: new[] { typeof(float) });
-                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(Surgery), postfix: nameof(RescuePriorityPostfix), priority: Patcher.Last);
-            }
+            // 2.22.6 K2 (SPEC-2.22.6 §3.9): RescueActPrefix, GiveTreatmentPostfix and RescuePriorityPostfix are called from the
+            // merged AIObjectiveRescue patches (Medical/Patches/RescuePatches), in their old order.
         };
 
         /// <summary>&lt;Surgery&gt;: beds (phase 1) and operating (phase 2).</summary>
