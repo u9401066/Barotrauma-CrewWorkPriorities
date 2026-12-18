@@ -1,5 +1,9 @@
 // 2.22.0 P2 (M1, design §3.11): damage control's clocks into the ship's ledger. Called by the domains' Detect stages
 // (損管: LedgerFlood and LedgerHull; 電力: LedgerPower; 維生: LedgerAir); each returns how many stocks and countdowns it wrote.
+// 2.22.4 K3 (SPEC-2.22.4 §3.4 use 4, §5 K3 task 7; <IncidentFixes breach>): LedgerHull also writes the welding fuel aboard
+// as a stock whose drain is the breach incidents being welded (the 2.22.2 review's spec-1: the Seal stake's StockUse is
+// priced by HazardMap.Stock only once the ledger counts it). Ref R38 (Content/Items/Tools/tools.xml: weldingfueltank
+// health 200 :306, tag weldingfuel; the welding tool drains its tank Condition -1 per second of use :164).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -19,6 +23,13 @@ namespace CrewWorkPriorities
         private static readonly List<(Hull Hull, float Seconds)> airSeconds = new List<(Hull, float)>();
         /// <summary>The space the dry rooms have left and their net inflow, as UpdateClocks worked them out for <see cref="FloodClock"/>.</summary>
         private static float floodSpace, floodRate;
+        /// <summary>2.22.4: the welding fuel's tag (vanilla's tanks and any mod's that burn in a welding tool).</summary>
+        private static readonly Identifier WeldFuelTag = "weldingfuel".ToIdentifier();
+        /// <summary>
+        /// 2.22.4 (APPROX A25, NOTES-K3): condition points (of 100 per tank) one welder burns per second: vanilla's tool
+        /// takes 1 condition per second from a 200-health tank, so half a point of its percentage.
+        /// </summary>
+        private const float WeldBurnPerSecond = 0.5f;
         /// <summary>When each writer last ran (game seconds; NaN: never), indexed by <see cref="LedgerPart"/>, for the live check.</summary>
         private static readonly double[] ledgerRan = { double.NaN, double.NaN, double.NaN, double.NaN };
 
@@ -69,11 +80,19 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>The buoyancy clock (0: already too heavy) and, while too heavy and sinking, the crush clock (a hard deadline).</summary>
+        /// <summary>
+        /// The buoyancy clock (0: already too heavy) and, while too heavy and sinking, the crush clock (a hard deadline); 2.22.4
+        /// (&lt;IncidentFixes breach&gt;): the welding fuel aboard as a stock (<see cref="WeldFuelLevel"/>).
+        /// </summary>
         internal static int LedgerHull(DetectContext c)
         {
             ledgerRan[(int)LedgerPart.Hull] = c.Now;
             int n = 0;
+            if (Fixes.IncidentBreach.On)
+            {
+                c.Stock(WeldFuelLevel(c.Now));
+                n++;
+            }
             if (Running(BuoyancyClock))
             {
                 c.Clock(new Countdown(new StockId(StockKind.Buoyancy), BuoyancyClock, WorkClass.Ship, Basis.Estimated,
@@ -87,6 +106,27 @@ namespace CrewWorkPriorities
                 n++;
             }
             return n;
+        }
+
+        /// <summary>
+        /// 2.22.4: the welding fuel aboard (the crew sub's tanks and those our crew carries) in condition points, 100 a full
+        /// tank (Weights.WeldFuelPerTank), draining at <see cref="WeldBurnPerSecond"/> for each breach incident being welded
+        /// now (Working). Estimated: the tanks are counted from the item snapshot, the drain is approximate.
+        /// </summary>
+        private static StockLevel WeldFuelLevel(double now)
+        {
+            float amount = 0f;
+            int tanks = 0;
+            IEnumerable<Item> items = ItemScan.Snapshot ? ItemScan.Tagged(WeldFuelTag) : ItemScan.World;
+            foreach (var item in items)
+            {
+                if (item == null || item.Removed || !item.HasTag(WeldFuelTag)) { continue; }
+                if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && Sides.IsCrew(owner))) { continue; }
+                amount += item.ConditionPercentage;
+                tanks++;
+            }
+            float welding = IncidentBook.CountIn(IncidentKind.Breach, IncidentState.Working);
+            return new StockLevel(new StockId(StockKind.WeldFuel), amount, tanks * Weights.Default.WeldFuelPerTank, -welding * WeldBurnPerSecond, Basis.Estimated, now);
         }
 
         /// <summary>The batteries' charge as a stock (when the sub has any), and the battery clock while it runs.</summary>

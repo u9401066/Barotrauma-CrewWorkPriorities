@@ -70,6 +70,9 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Feed(double now)
         {
+            // 2.22.4 K3: the book's tick no longer stops at this switch (the breach and fire feeds run without it), so the
+            // feed checks it itself; off, nothing here runs, as in 2.22.3.
+            if (!Fixes.IncidentEnemyVessel.On) { return; }
             var main = Submarine.MainSub;
             if (main == null || !Config.IsAuthority || !Config.Enabled) { return; }
             tick++;

@@ -5,6 +5,7 @@
 // 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.3): ObserveHazard, Deferred and SpeechKey are frozen surface, and Sources is multicast
 // (Wiring: += EnemyVessel.Feed, Breach.Feed, Fire.Feed). Owner after fan-out: K3 (ObserveHazard's body, Enabled/MachineOf per
 // kind, Tick no longer returning early on the enemy-vessel switch alone, chained events, Calm over every kind).
+// 2.22.4 K3: done; the hazard half (ObserveHazard, Deferred, the counts, the invariants) is IncidentBook.Hazard.cs.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,12 @@ using System.Collections.Generic;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The incident book (L1, ADDENDUM §19.1): one tracked machine per incident kind, one run per key (the enemy sub's id),
-    /// stepped once a second from the signals its source reports (<see cref="Observe"/>), with a journal line ("[CWP 事故]")
-    /// on every change and the IncidentChanged event. Without a source (C0) it has no run and acts on nothing.
+    /// The incident book (L1, ADDENDUM §19.1): one tracked machine per incident kind, one run per key (the enemy sub's id;
+    /// 2.22.4: a breach's or a fire's hull id), stepped once a second from the signals its source reports
+    /// (<see cref="Observe"/>, <see cref="ObserveHazard"/>), with a journal line ("[CWP 事故]") on every change and the
+    /// IncidentChanged event. Each kind runs only while its switch is on (&lt;IncidentFixes enemyvessel breach fire&gt;).
     /// </summary>
-    internal static class IncidentBook
+    internal static partial class IncidentBook
     {
         /// <summary>One live incident.</summary>
         private sealed class Run
@@ -29,6 +31,18 @@ namespace CrewWorkPriorities
             public IncidentMemory Memory = IncidentMemory.Fresh;
             /// <summary>The tick it was last observed in.</summary>
             public long SeenTick;
+            /// <summary>2.22.4: what the hazard rules remember (breach, fire).</summary>
+            public HazardMemory Hazard = HazardMemory.Fresh;
+            /// <summary>2.22.4: the declared reason nobody is sent, as last reported (null: none).</summary>
+            public string Deferred;
+            /// <summary>2.22.4: the room's words (the journal's who).</summary>
+            public string Who = "";
+            /// <summary>2.22.4: it was contained (reached Contained, or the hazard went with nobody's run on it).</summary>
+            public bool Contained;
+            /// <summary>2.22.4: it was ever unstaffed.</summary>
+            public bool Unstaffed;
+            /// <summary>2.22.4: its "nobody can get to it" line was said (once per run).</summary>
+            public bool Said;
         }
 
         /// <summary>The sources, called once a tick before the timeouts (App connects them with +=; null: no source).</summary>
@@ -36,10 +50,16 @@ namespace CrewWorkPriorities
 
         /// <summary>The enemy vessel's tracked machine (built at its first incident, then kept: built once per process).</summary>
         private static Tracked<IncidentState, IncidentEvent> enemy;
+        /// <summary>2.22.4: the breach incidents' tracked machine (built at first use, with its invariant).</summary>
+        private static Tracked<IncidentState, IncidentEvent> breach;
+        /// <summary>2.22.4: the fire incidents' tracked machine (built at first use, with its invariant).</summary>
+        private static Tracked<IncidentState, IncidentEvent> fire;
         /// <summary>The live incidents by (kind, key).</summary>
         private static readonly Dictionary<(IncidentKind, int), Run> runs = new Dictionary<(IncidentKind, int), Run>();
         /// <summary>Scratch for the runs that retire this tick.</summary>
         private static readonly List<(IncidentKind, int)> retiring = new List<(IncidentKind, int)>();
+        /// <summary>The states an incident is open in (Detected..Working): <see cref="Calm"/> and <see cref="Open"/> read them.</summary>
+        private static readonly IncidentState[] OpenStates = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
         /// <summary>The tick counter.</summary>
         private static long tick;
 
@@ -58,7 +78,8 @@ namespace CrewWorkPriorities
         public static void Observe(IncidentKind kind, int key, string who, in IncidentSignals signals, double now,
             Func<IncidentState, string> why = null, Func<string> begins = null)
         {
-            if (!Enabled(kind)) { return; }
+            // 2.22.4: the enemy vessel's rules only (a breach or fire goes through ObserveHazard).
+            if (kind != IncidentKind.EnemyVessel || !Enabled(kind)) { return; }
             var machine = MachineOf(kind);
             if (!runs.TryGetValue((kind, key), out var run))
             {
@@ -75,19 +96,6 @@ namespace CrewWorkPriorities
             if (changed) { ShipEvents.Publish(ShipEventKind.IncidentChanged, key); }
         }
 
-        /// <summary>
-        /// 2.22.4 (§3.4): a breach or fire feed reports one hull's signals this tick (a run begins when it is present; the hazard
-        /// rules give the events, up to 3 chained per tick). <paramref name="why"/> and <paramref name="begins"/> as in
-        /// <see cref="Observe"/>. C0: ignored (K3; &lt;IncidentFixes breach fire&gt;).
-        /// </summary>
-        public static void ObserveHazard(IncidentKind kind, int key, string who, in HazardSignals signals, double now,
-            Func<IncidentState, string> why = null, Func<string> begins = null)
-        {
-        }
-
-        /// <summary>2.22.4: the declared reason nobody is sent to this incident (null: none, or no such incident). C0: null (K3).</summary>
-        public static string Deferred(IncidentKind kind, int key) => null;
-
         /// <summary>2.22.4: the speech event key of an incident ("breach:&lt;hull&gt;", "fire:&lt;hull&gt;", "vessel:&lt;sub&gt;"); adoption is 2.22.8.</summary>
         public static string SpeechKey(IncidentKind kind, int key) => kind switch
         {
@@ -96,11 +104,20 @@ namespace CrewWorkPriorities
             _ => "vessel:" + key,
         };
 
-        /// <summary>Once a second (Wiring, after the ship's domains): the sources, the timeouts of runs not observed, retirements.</summary>
+        /// <summary>
+        /// Once a second (Wiring, after the ship's domains): the runs of a kind switched off end, then the sources (each feed
+        /// checks its own switch), the timeouts of runs not observed, retirements. Every kind off: nothing (as 2.22.3 with
+        /// &lt;IncidentFixes enemyvessel&gt; off).
+        /// </summary>
         public static void Tick()
         {
             tick++;
-            if (!Fixes.IncidentEnemyVessel.On) { if (runs.Count > 0) { Reset(); } return; }
+            if (!Enabled(IncidentKind.EnemyVessel) && !Enabled(IncidentKind.Breach) && !Enabled(IncidentKind.Fire))
+            {
+                if (runs.Count > 0) { Reset(); }
+                return;
+            }
+            EndDisabled();
             double now = Timing.TotalTime;
             Sources?.Invoke(now);
             retiring.Clear();
@@ -137,10 +154,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Calm (§19.1): no enemy vessel detected (Unstaffed is "detected, nobody assigned": 2.22.2 review fix), assigned or in
-        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter).
+        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter). 2.22.4 (§5 K3 task
+        /// 3): over every kind, so an open breach or fire (Detected..Working) is not calm either; with
+        /// &lt;IncidentFixes breach fire&gt; off there are no such runs and it is the 2.22.3 answer.
         /// </summary>
         public static bool Calm() =>
-            !Any(IncidentKind.EnemyVessel, IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working) && !WorkBoard.DeadLetterOpen();
+            !Open(IncidentKind.EnemyVessel) && !Open(IncidentKind.Breach) && !Open(IncidentKind.Fire) && !WorkBoard.DeadLetterOpen();
+
+        /// <summary>2.22.4: some incident of this kind is open (Detected, Unstaffed, Assigned or Working); no allocation.</summary>
+        public static bool Open(IncidentKind kind) => Any(kind, OpenStates);
 
         /// <summary>Adds every live incident of <paramref name="kind"/> (key, state) to <paramref name="into"/>.</summary>
         public static void Of(IncidentKind kind, List<(int Key, IncidentState State)> into)
@@ -151,18 +173,49 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The kind is decisive this round (its switch; 2.22.2 has only the enemy vessel).</summary>
-        private static bool Enabled(IncidentKind kind) => kind == IncidentKind.EnemyVessel && Fixes.IncidentEnemyVessel.On;
+        /// <summary>The kind is decisive (its switch: &lt;IncidentFixes enemyvessel&gt;, 2.22.4 &lt;IncidentFixes breach&gt;, &lt;IncidentFixes fire&gt;).</summary>
+        internal static bool Enabled(IncidentKind kind) => kind switch
+        {
+            IncidentKind.EnemyVessel => Fixes.IncidentEnemyVessel.On,
+            IncidentKind.Breach => Fixes.IncidentBreach.On,
+            IncidentKind.Fire => Fixes.IncidentFire.On,
+            _ => false,
+        };
 
-        /// <summary>The tracked machine of a kind (built on first use; registering it with the I2 monitor happens then).</summary>
-        private static Tracked<IncidentState, IncidentEvent> MachineOf(IncidentKind kind) =>
-            enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true };
+        /// <summary>
+        /// The tracked machine of a kind (built on first use; registering it with the I2 monitor happens then). 2.22.4: the
+        /// breach and fire machines carry their transition-time invariants (§3.8, <see cref="BreachCheck"/>, <see cref="FireCheck"/>).
+        /// </summary>
+        private static Tracked<IncidentState, IncidentEvent> MachineOf(IncidentKind kind) => kind switch
+        {
+            IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, Check = BreachCheck },
+            IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, Check = FireCheck },
+            _ => enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true },
+        };
 
-        /// <summary>Round start (and the switch off): forgets every incident.</summary>
+        /// <summary>2.22.4: the runs of a kind whose switch went off end now (the others go on).</summary>
+        private static void EndDisabled()
+        {
+            retiring.Clear();
+            foreach (var pair in runs)
+            {
+                if (!Enabled(pair.Key.Item1)) { retiring.Add(pair.Key); }
+            }
+            foreach (var k in retiring)
+            {
+                MachineOf(k.Item1).End(k.Item2);
+                runs.Remove(k);
+            }
+        }
+
+        /// <summary>Round start (and every switch off): forgets every incident and the round's hazard counts.</summary>
         private static void Reset()
         {
             enemy?.Reset();
+            breach?.Reset();
+            fire?.Reset();
             runs.Clear();
+            ResetHazards();
         }
     }
 }

@@ -4,6 +4,8 @@
 // 2.22.4 C0 (SPEC-2.22.4 §3.4, §4.2): IncidentKind.Breach/Fire, the events Arrive/Contain/Drop/Recover and the Breach()/Fire()
 // specs (the §3.4 table) are frozen surface. Owner after fan-out: K3 (the explicit ignores of the enemy-vessel events and
 // rule 6, EnemyVessel's four Resting states to Watched 600/1800/900/900, any refinement reported in NOTES-K3).
+// 2.22.4 K3: done. Every (state, event) pair is an edge or an explicit ignore with its reason (rule 6); the enemy vessel's
+// Assigned/Working/Contained/Recovered are Watched (an I2 alarm past the horizon, the state does not move).
 namespace CrewWorkPriorities
 {
     /// <summary>What an incident is about (2.22.2: the enemy vessel; 2.22.4: breaches and fires, keyed by hull).</summary>
@@ -91,6 +93,14 @@ namespace CrewWorkPriorities
         public const float UnstaffedTimeout = 300f;
         /// <summary>Seconds assigned with nobody of ours assigned any more before it goes back to detected (IncidentEvent.Lapse).</summary>
         public const float AssignedTimeout = 60f;
+        /// <summary>2.22.4 (§3.1 rule 5): an enemy vessel assigned this long without a fight is watched (I2), not moved.</summary>
+        public const float AssignedHorizon = 600f;
+        /// <summary>2.22.4: a fight this long is watched (I2): a long battle is possible, a stuck one is not.</summary>
+        public const float WorkingHorizon = 1800f;
+        /// <summary>2.22.4: contained (no turret able to fire, hostiles left) this long is watched (I2).</summary>
+        public const float ContainedHorizon = 900f;
+        /// <summary>2.22.4: recovered and not yet cleared this long is watched (I2).</summary>
+        public const float RecoveredHorizon = 900f;
 
         /// <summary>
         /// The enemy vessel's spec; <paramref name="closedFor"/> is the cleared phase's length (&lt;IncidentFixes salvagetime&gt;,
@@ -100,10 +110,10 @@ namespace CrewWorkPriorities
             MachineSpec<IncidentState, IncidentEvent>.Define(EnemyVesselName, IncidentState.Detected)
                 .State(IncidentState.Detected, "察覺", DetectedTimeout, IncidentState.Unstaffed)
                 .State(IncidentState.Unstaffed, "沒人扛", UnstaffedTimeout, IncidentState.Detected)
-                .Resting(IncidentState.Assigned, "已派")
-                .Resting(IncidentState.Working, "交戰中")
-                .Resting(IncidentState.Contained, "壓制、未肅清")
-                .Resting(IncidentState.Recovered, "我方穩住")
+                .Watched(IncidentState.Assigned, "已派", AssignedHorizon)
+                .Watched(IncidentState.Working, "交戰中", WorkingHorizon)
+                .Watched(IncidentState.Contained, "壓制、未肅清", ContainedHorizon)
+                .Watched(IncidentState.Recovered, "我方穩住", RecoveredHorizon)
                 .State(IncidentState.Closed, "已肅清", closedFor, IncidentState.Retired)
                 .Terminal(IncidentState.Retired, "結束")
                 .On(IncidentState.Detected, IncidentEvent.Assign, IncidentState.Assigned)
@@ -133,12 +143,34 @@ namespace CrewWorkPriorities
                 .On(IncidentState.Closed, IncidentEvent.Reappear, IncidentState.Contained)
                 .On(IncidentState.Closed, IncidentEvent.Done, IncidentState.Retired)
                 .On(IncidentState.Closed, IncidentEvent.Vanished, IncidentState.Retired)
+                // 2.22.4 (rule 6): each event is ignored where the table has no edge for it, with the reason.
+                .Ignore(IncidentEvent.Arrive, HazardOnly)
+                .Ignore(IncidentEvent.Contain, HazardOnly)
+                .Ignore(IncidentEvent.Drop, HazardOnly)
+                .Ignore(IncidentEvent.Recover, HazardOnly)
+                .Ignore(IncidentEvent.Assign, "已有人派，或已在交戰／壓制之後")
+                .Ignore(IncidentEvent.Engage, "只在已派時轉交戰；其他狀態的開火是 Relapse")
+                .Ignore(IncidentEvent.Silence, "已壓制或已肅清")
+                .Ignore(IncidentEvent.Steady, "只在壓制時看我方穩不穩")
+                .Ignore(IncidentEvent.Clear, "只在壓制或穩住時肅清")
+                .Ignore(IncidentEvent.Relapse, "已在交戰")
+                .Ignore(IncidentEvent.Hurt, "只在我方穩住時退回壓制")
+                .Ignore(IncidentEvent.Done, "只有已肅清的戰後階段會做完")
+                .Ignore(IncidentEvent.Lapse, "只在已派時看有沒有人")
+                .Ignore(IncidentEvent.Reappear, "只在已肅清時看敵人又出現")
+                .Ignore(IncidentState.Retired, IncidentEvent.Vanished, Ended)
                 .Build();
 
         /// <summary>2.22.4: the breach incident's machine name in the journal ("[CWP 事故] 破洞 機艙：…").</summary>
         public const string BreachName = "破洞";
         /// <summary>2.22.4: the fire incident's machine name in the journal ("[CWP 事故] 火災 廚房：…").</summary>
         public const string FireName = "火災";
+        /// <summary>2.22.4: the reason the hazard events are ignored by the enemy vessel.</summary>
+        private const string HazardOnly = "破洞與火災專用";
+        /// <summary>2.22.4: the reason the enemy-vessel events are ignored by the hazards (§3.4).</summary>
+        private const string VesselOnly = "敵船專用";
+        /// <summary>2.22.4: the reason a retired run ignores Vanished.</summary>
+        private const string Ended = "已結束";
 
         /// <summary>2.22.4 (§3.4): the breach incident's spec, its times from <see cref="Hysteresis.Breach"/> (APPROX A22).</summary>
         public static MachineSpec<IncidentState, IncidentEvent> Breach() => Hazard(BreachName, Hysteresis.Breach);
@@ -150,7 +182,8 @@ namespace CrewWorkPriorities
         /// The §3.4 table, the same for both kinds: Detected (Timed) and Unstaffed (Watched) —Assign→ Assigned (Watched)
         /// —Arrive→ Working (Watched) —Contain→ Contained (Timed → Recovered) —Recover→ Recovered (Timed → Closed) —Done→
         /// Closed (Timed → Retired); Assigned/Working —Drop→ Unstaffed; Contained/Recovered —Relapse→ Detected; every
-        /// non-terminal state —Vanished→ Retired. K3 adds the explicit ignores (the enemy-vessel events: "敵船專用").
+        /// non-terminal state —Vanished→ Retired. Every other pair is ignored with its reason (the enemy-vessel events:
+        /// "敵船專用").
         /// </summary>
         private static MachineSpec<IncidentState, IncidentEvent> Hazard(string name, Hysteresis.HazardTimes t)
         {
@@ -178,7 +211,21 @@ namespace CrewWorkPriorities
             {
                 b.On(s, IncidentEvent.Vanished, IncidentState.Retired);
             }
-            return b.Build();
+            // 2.22.4 K3 (rule 6): the enemy vessel's own events, and each hazard event where the table has no edge for it.
+            foreach (var e in new[] { IncidentEvent.Engage, IncidentEvent.Silence, IncidentEvent.Steady, IncidentEvent.Clear,
+                IncidentEvent.Hurt, IncidentEvent.Lapse, IncidentEvent.Reappear })
+            {
+                b.Ignore(e, VesselOnly);
+            }
+            return b.Ignore(IncidentEvent.Assign, "已有人派，或已控制")
+                .Ignore(IncidentEvent.Arrive, "只在已派時算到場")
+                .Ignore(IncidentEvent.Contain, "只在處理中時算控制住")
+                .Ignore(IncidentEvent.Drop, "只在已派或處理中時算沒人了")
+                .Ignore(IncidentEvent.Recover, "只在已控制時算恢復")
+                .Ignore(IncidentEvent.Done, "只在恢復時結案")
+                .Ignore(IncidentEvent.Relapse, "還沒控制住：又出現不是復發")
+                .Ignore(IncidentState.Retired, IncidentEvent.Vanished, Ended)
+                .Build();
         }
     }
 }
