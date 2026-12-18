@@ -68,6 +68,11 @@ namespace CrewWorkPriorities
                 bool board = Leases.Holder(PressureDoors.JobKey(door)) is BoardLease lease && lease.Live;
                 Check($"撤離：保持開著的 {Doorways.Label(door)} 沒有人去關", !DoorControl.Assigned(door) && !board, board ? "工作板的關門工作" : "DoorControl 的關門工作");
             }
+            // 6. Recheck r3a-1: no door waits for someone to leave its doorway longer than DoorwayWait (then the flood rule's).
+            foreach (var door in PressureDoors.DeferredDoors(PressureDoors.DoorwayWait + EvacSettle))
+            {
+                Check($"撤離：{Doorways.Label(door)} 等人離開門口不超過 {PressureDoors.DoorwayWait:0} 秒", false, "還在等");
+            }
         }
 
         /// <summary>The bot holds its suit trip's lease and the feed's offer for it states a Life stake.</summary>

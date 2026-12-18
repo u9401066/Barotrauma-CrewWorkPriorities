@@ -68,6 +68,7 @@
   <cwpmenu.result.nofile>還沒有使用者設定檔，沒有東西要還原。</cwpmenu.result.nofile>
   <cwpmenu.result.noreset>使用者設定裡沒有要還原的項目。</cwpmenu.result.noreset>
   <cwpmenu.result.prevfail>沒有能換回的上一份設定（settings.prev.xml 不存在或讀不懂）。</cwpmenu.result.prevfail>
+  <cwpmenu.result.previo>沒有換：有個檔讀不到或寫不進去（原因在主控台）。settings.xml 沒動。</cwpmenu.result.previo>
   <cwpmenu.result.badpreset>不認得預設組合「[name]」。</cwpmenu.result.badpreset>
   <cwpmenu.result.presetmissing>讀不到預設組合檔 Presets/[name].xml（模組檔案不完整？）</cwpmenu.result.presetmissing>
   <cwpmenu.result.saved>舊檔存為 settings.prev.xml。</cwpmenu.result.saved>

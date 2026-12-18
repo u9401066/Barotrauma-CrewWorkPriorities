@@ -101,7 +101,8 @@ self-test, the replay tool build, the HarmonyX version check.
 ### Known issues and approximations
 - Approximations (marked APPROX in code, listed in ARCHITECTURE): **A15** a close job's ship stake is .05 × the people in
   the dry part plus its devices; **A16** `evacmargin` 15 s, and the evacuation's hold band (10 s above the margin for
-  3 s); **A17** D3's 300 px and 10 s; **A18** overload above 1.02 × the grid's power, a source under 1 kW counts as down.
+  3 s); **A17** D3's 300 px and 10 s; **A18** overload above 1.02 × the grid's power, a source under 1 kW counts as down;
+  **A19** a door waits at most 12 s for someone to leave its doorway.
 - Starting an evacuation releases every lease but the bot's own needs, as the spec says, including a Carry or Treat on a
   casualty in the same room; the patient is not weighed and the walk out is timed at running speed, not dragging speed.
   Planned for a later version.
@@ -163,6 +164,16 @@ self-test, the replay tool build, the HarmonyX version check.
 - Reset all says, in its confirm and its result, that `settings.prev.xml` is left as it was when the file was an
   unchanged preset; the "unknown" refusal no longer shows Traditional Chinese in the English and Simplified Chinese
   windows.
+
+### Recheck fixes, round 3 (same switches)
+- A door kept open for someone in its doorway no longer stays open forever: someone on the dry side of it (awake or
+  downed) or a creature no longer counts, since the closing door pushes them to the dry side; for anyone else the door
+  waits at most 12 s and the old flood rule may then close it. A key line says so (「等 … 離開門口超過 12 秒」), and the live
+  check reports a door that waits longer.
+- The bot that just closed a door and is still standing beside it is no longer taken for the one who opened it again
+  (a remote panel or a sensor): its finished path no longer counts as "going through".
+- 上一份 (Previous) writes the backup first and `settings.xml` last, so a failed write never loses your current settings;
+  the result says what was left on disk.
 
 ## [2.22.2] - 2026-12-18
 

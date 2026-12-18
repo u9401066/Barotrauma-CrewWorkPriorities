@@ -2,7 +2,8 @@
 // compartment, nobody's way out, no player at it): key WorkKey(Job, door item, ErrandSource.PressureDoor), Ship stake
 // FloodSpreadShare × the people behind it + DeviceLives (APPROX A15), the dry side's flood clock. Appraised only for a bot
 // outside the compartment whose way to the button doesn't cross it, within the Ship cap; carried out by AIObjectiveCloseDoor,
-// stopped at once when anyone is in the doorway, someone needs the door or a player comes near (never a second casualty).
+// stopped at once when anyone is in the doorway, someone needs the door or a player comes near (never a second casualty;
+// recheck r3a-1: a human on the dry side or a creature doesn't count, vanilla's push leaves them dry).
 // Ref R27: Door.cs (PushCharactersAway :725, while closing :494/:563; lastUser :67) @ v1.15.40.0.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -124,9 +125,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every frame while a bot goes to close the door (AIObjectiveCloseDoor's stillNeeded): the rules run, the door is open
-        /// and still to close (no occupant, nobody's way out, no player at it), nobody of any team but the closer within
-        /// <see cref="DoorwayRange"/> of the doorway (vanilla pushes them: Door.PushCharactersAway) and no player within
-        /// <see cref="PlayerRadius"/>. False for a passing reason: noted, so the failure memory doesn't keep the bot off.
+        /// and still to close (no occupant, nobody's way out, no player at it), nobody but the closer the door would push into
+        /// the wet side within <see cref="DoorwayRange"/> of the doorway (vanilla pushes them: Door.PushCharactersAway;
+        /// recheck r3a-1: <see cref="Blocks"/>) and no player within <see cref="PlayerRadius"/>. False for a passing reason:
+        /// noted, so the failure memory doesn't keep the bot off.
         /// </summary>
         public static bool StillClose(Door door, Character closer)
         {
@@ -136,10 +138,12 @@ namespace CrewWorkPriorities
                 aborted.Add(door);
                 return false;
             }
+            boundaries.TryGetValue(door, out var b);
             foreach (var c in Character.CharacterList)
             {
                 if (c == null || c == closer || c.Removed || c.IsDead || !c.Enabled) { continue; }
-                if (Near(c, door, DoorwayRange) || (c.IsPlayer && Near(c, door, PlayerRadius)))
+                // Recheck r3a-1: the same doorway rule as the job's offer (Blocks), so a job isn't granted only to be stopped.
+                if ((b != null ? Blocks(c, b) : Near(c, door, DoorwayRange)) || (c.IsPlayer && Near(c, door, PlayerRadius)))
                 {
                     aborted.Add(door);
                     return false;

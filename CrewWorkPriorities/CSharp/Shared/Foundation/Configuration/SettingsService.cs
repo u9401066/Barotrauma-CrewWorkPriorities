@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 review (client-1): what happened as codes the window turns into the player's language (the first: changed,
         /// nochange, reset, preset, prev, stale, notowner, disabled, malformed, badfile, nothing, nofile, noreset, prevfail,
-        /// badpreset, presetmissing; then ",saved" when settings.prev.xml was written, ",keptprev" when a preset or 全部重設 left
+        /// previo (recheck r3b-1), badpreset, presetmissing; then ",saved" when settings.prev.xml was written, ",keptprev" when a preset or 全部重設 left
         /// it as it was, ",reloadfail", ",fileoff"); "": unknown
         /// (the window shows <see cref="Line"/>).
         /// </summary>
@@ -227,7 +227,12 @@ namespace CrewWorkPriorities
             if (name == "prev")
             {
                 var before = Values();
-                if (!UserSettingsFile.SwapPrev(out string why)) { return new SettingsVerdict(false, Revision, "[CWP 設定] " + why, code: "prevfail"); }
+                // 2.22.3 recheck (r3b-1): a read or write failure says what is left on disk (code previo), also a key line.
+                if (!UserSettingsFile.SwapPrev(out string why, out bool ioFailed))
+                {
+                    if (ioFailed) { Log.Key(LogArea.Safety, "[CWP 設定] 換回上一份失敗：" + why, Color.Orange); }
+                    return new SettingsVerdict(false, Revision, "[CWP 設定] " + why, code: ioFailed ? "previo" : "prevfail");
+                }
                 Reload(console);
                 var swapped = Changes(before);
                 presets++;

@@ -30,8 +30,8 @@ namespace CrewWorkPriorities
         private const float ControlRange = 100f;
         /// <summary>Added to a button's own interact distance (px): the player's body reaches a little past its centre (recheck r2a-3).</summary>
         private const float ControlMargin = 30f;
-        /// <summary>Path nodes either side of the current one that count as "going through" a door (recheck r2a-3).</summary>
-        private const int PathSlack = 2;
+        /// <summary>Path nodes either side of the current one that count as "going through" a door (recheck r2a-3; r3a-2: one).</summary>
+        private const int PathSlack = 1;
         /// <summary>A bot's reopening of a door PressureDoors shut is a key line at most this often per door (s); otherwise a detail line.</summary>
         private const double ReopenSayEvery = 60.0;
 
@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
         /// on the "toggle" input, so a door worked through "set_state" (many subs' panels, motion sensors) leaves it unchanged.
         /// </summary>
         private static readonly Dictionary<Door, Character> shutBy = new Dictionary<Door, Character>();
+        /// <summary>That last user's path when the door was found shut (recheck r3a-2: a stale path is not "passing through").</summary>
+        private static readonly Dictionary<Door, SteeringPath> shutPath = new Dictionary<Door, SteeringPath>();
         /// <summary>The doors PressureDoors' board jobs shut (2.22.3 review, experience-5: only their bot reopenings are key lines).</summary>
         private static readonly HashSet<Door> pressureShut = new HashSet<Door>();
         /// <summary>When each pressure door's bot reopening was last a key line.</summary>
@@ -96,6 +98,8 @@ namespace CrewWorkPriorities
             var by = door.lastUser;
             bool same = shutBy.TryGetValue(door, out var before) && before == by;
             shutBy.Remove(door);
+            shutPath.TryGetValue(door, out var stale);
+            shutPath.Remove(door);
             bool pressure = pressureShut.Remove(door);
             byPlayer = by != null && !by.IsBot;
             if (ReopenedFireDoor(door)) { return true; }
@@ -108,7 +112,7 @@ namespace CrewWorkPriorities
                 // Recheck r2a-3: the bot that shut it is credited only while its path goes through the door (it opened it to
                 // pass); near it alone, a player's remote panel ("set_state") would be undone after 5 s.
                 bool botNear = player == null && by != null && by.IsBot && !by.Removed &&
-                    Vector2.DistanceSquared(by.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach && PassingThrough(by, door);
+                    Vector2.DistanceSquared(by.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach && PassingThrough(by, door, stale);
                 if (!botNear)
                 {
                     string what = player != null ? $"玩家 {player.Name}（在門或開關旁）" : "不知道是誰（訊號線、感應器或遠處的面板）";
@@ -142,6 +146,8 @@ namespace CrewWorkPriorities
         {
             shut.Add(door);
             shutBy[door] = door.lastUser;
+            if ((door.lastUser?.AIController as HumanAIController)?.PathSteering?.CurrentPath is SteeringPath path) { shutPath[door] = path; }
+            else { shutPath.Remove(door); }
         }
 
         /// <summary>
@@ -171,13 +177,20 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 recheck (r2a-3): the bot's path goes through this door now (a node within <see cref="PathSlack"/> of its current
         /// one is the door's): vanilla's path following opens a door in the way, so a reopening while this holds is the bot's.
-        /// Ref R1: SteeringPath.cs (Nodes, CurrentIndex), WayPoint.ConnectedDoor @ v1.15.40.0.
+        /// Recheck r3a-2: only a path it is following, not one it had when the door was shut (vanilla keeps a finished path as
+        /// CurrentPath until the next one is found, so the closer idling by the door looked like passing through it): path
+        /// steering active, the path not finished and not the one at the shut, and the door's node not the path's last (the
+        /// door was where it went, not on its way); the window is one node behind to one ahead (vanilla opens the next node's door).
+        /// Ref R1: SteeringPath.cs (Nodes, CurrentIndex, Finished), IndoorsSteeringManager.cs (CheckDoorsInPath: NextNode's door;
+        /// currentPath replaced only when a new path is found; Reset doesn't clear it), WayPoint.ConnectedDoor @ v1.15.40.0.
         /// </summary>
-        private static bool PassingThrough(Character bot, Door door)
+        private static bool PassingThrough(Character bot, Door door, SteeringPath stale)
         {
-            var path = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath;
-            if (path?.Nodes == null || path.Unreachable) { return false; }
-            int from = System.Math.Max(0, path.CurrentIndex - PathSlack), to = System.Math.Min(path.Nodes.Count - 1, path.CurrentIndex + PathSlack);
+            if (bot.AIController is not HumanAIController ai || ai.PathSteering == null || ai.SteeringManager != ai.PathSteering) { return false; }
+            var path = ai.PathSteering.CurrentPath;
+            if (path?.Nodes == null || path.Unreachable || path.Finished) { return false; }
+            if (ReferenceEquals(stale, path)) { return false; }
+            int from = System.Math.Max(0, path.CurrentIndex - PathSlack), to = System.Math.Min(path.Nodes.Count - 2, path.CurrentIndex + PathSlack);
             for (int i = from; i <= to; i++)
             {
                 if (path.Nodes[i]?.ConnectedDoor == door) { return true; }
@@ -188,6 +201,7 @@ namespace CrewWorkPriorities
         private static void ResetFire()
         {
             shutBy.Clear();
+            shutPath.Clear();
             pressureShut.Clear();
             reopenSaid.Clear();
             fireNotes.Clear();

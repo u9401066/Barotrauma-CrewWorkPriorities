@@ -356,7 +356,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A18:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A19:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -374,7 +374,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A15 (2.22.3) a door close job's ship stake: `FloodSpreadShare` .05 × the people in the dry part plus its device lives;
   - A16 (2.22.3) `evacmargin` 15 s added to the walk out, and the evacuation's hold band (10 s above the margin for 3 s);
   - A17 (2.22.3) D3's radius 300 px around a boundary door and a player's door use counted for 10 s;
-  - A18 (2.22.3) overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down.
+  - A18 (2.22.3) overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down;
+  - A19 (2.22.3 recheck) a boundary door waits at most 12 s for someone to leave its doorway.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -461,14 +462,17 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   awake or not), the doors on someone's way (the suit run's planned route, a lease's cached route) and the D3 doors (a
   player in the compartment, within 300 px, or who used the door in the last 10 s). An empty compartment's other doors
   become Ship-layer board jobs (`WorkKey(Job, door, ErrandSource.PressureDoor)`, stake A15) for a bot outside whose way
-  to the button doesn't cross the compartment; not while anyone stands in the doorway. `AIObjectiveCloseDoor` carries it
+  to the button doesn't cross the compartment; not while someone the shutting door would push into the wet side stands in
+  the doorway (a player, or a human not on its dry side: vanilla pushes a body to the side its centre is on), and for
+  at most 12 s (A19), after which the flood rule may close it. `AIObjectiveCloseDoor` carries it
   out and stops in the frame anyone comes into the doorway or a player comes near. `DoorControl`'s flood rule leaves every
   held door, every door waiting for someone to leave its doorway (board jobs on) and every door of a compartment someone is
   in (in one of its rooms; a bot outside whose route crosses one door holds only that door) alone, and withdraws a flood job
   there (amendment to §3.9 rule 1, which named held doors only; F3 detail line 「先不關（隔艙規則）」). The fire rule skips and
   withdraws on held doors only, as §3.9 says, so the two rules never hand a door back and forth. A door the crew shut and
   somebody reopened is respected 45 s (a player at the door or a button, or an unknown "set_state" user such as a remote
-  panel) or shut again after 5 s (a bot whose path goes through the door).
+  panel) or shut again after 5 s (a bot whose path goes through the door: a path it follows, not the one it had at the
+  shut, the door's node not its last).
 - **Starved loads** (`DamageControl/Assessment/DamageControl.Starved*`): an important device that is on and below its
   minimum voltage gets one cause, from the grid it is in and a walk of its power wires to the first blocker: no source,
   source down, overload (A18), broken link, relay open, unknown. A cause is said once it has held 2 s, never in a round's

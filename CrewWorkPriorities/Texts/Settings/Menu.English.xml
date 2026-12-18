@@ -68,6 +68,7 @@
   <cwpmenu.result.nofile>There is no user settings file yet, so there is nothing to reset.</cwpmenu.result.nofile>
   <cwpmenu.result.noreset>Your settings file holds none of these settings.</cwpmenu.result.noreset>
   <cwpmenu.result.prevfail>There are no previous settings to swap back to (settings.prev.xml is missing or unreadable).</cwpmenu.result.prevfail>
+  <cwpmenu.result.previo>Nothing was swapped: a file could not be read or written (the reason is in the console). settings.xml was left as it was.</cwpmenu.result.previo>
   <cwpmenu.result.badpreset>Unknown preset "[name]".</cwpmenu.result.badpreset>
   <cwpmenu.result.presetmissing>Could not read the preset file Presets/[name].xml (is the mod incomplete?)</cwpmenu.result.presetmissing>
   <cwpmenu.result.saved>The old file was kept as settings.prev.xml.</cwpmenu.result.saved>

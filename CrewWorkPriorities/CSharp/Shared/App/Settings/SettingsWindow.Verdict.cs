@@ -67,6 +67,7 @@ namespace CrewWorkPriorities
                 "nofile" => Text("cwpmenu.result.nofile", "還沒有使用者設定檔，沒有東西要還原。"),
                 "noreset" => Text("cwpmenu.result.noreset", "使用者設定裡沒有要還原的項目。"),
                 "prevfail" => Text("cwpmenu.result.prevfail", "沒有能換回的上一份設定（settings.prev.xml 不存在或讀不懂）。"),
+                "previo" => Text("cwpmenu.result.previo", "沒有換：有個檔讀不到或寫不進去（原因在主控台）。settings.xml 沒動。"),
                 "badpreset" => Text("cwpmenu.result.badpreset", "不認得預設組合「[name]」。", ("name", v.Arg)),
                 "presetmissing" => Text("cwpmenu.result.presetmissing", "讀不到預設組合檔 Presets/[name].xml（模組檔案不完整？）", ("name", v.Arg)),
                 _ => null,

@@ -114,17 +114,50 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 (K2, §3.4 "上一份"): swaps settings.xml and settings.prev.xml (a missing settings.xml becomes an empty
         /// settings.prev.xml); false with the reason when there is no previous file or it does not parse (nothing is written).
+        /// 2.22.3 recheck (r3b-1): the backup (settings.prev.xml) is written first and settings.xml last, so a failed write never
+        /// loses the current settings; a read or write failure is false with what is left on disk (<paramref name="ioFailed"/>
+        /// true), and a failed settings.xml write puts the old settings.prev.xml back.
         /// </summary>
-        public static bool SwapPrev(out string why)
+        public static bool SwapPrev(out string why, out bool ioFailed)
         {
             why = null;
+            ioFailed = false;
             if (!File.Exists(PrevPath)) { why = "還沒有上一份設定（settings.prev.xml；套用預設組合時才會留下）"; return false; }
-            string prev = File.ReadAllText(PrevPath);
-            try { XDocument.Parse(prev); }
+            string prev, current;
+            try
+            {
+                prev = File.ReadAllText(PrevPath);
+                XDocument.Parse(prev);
+            }
             catch (Exception e) { why = $"settings.prev.xml 讀不懂（{e.Message}）；沒有換"; return false; }
-            string current = File.Exists(UserSettings.FilePath) ? Normalised(File.ReadAllText(UserSettings.FilePath)) : Text(Empty());
-            WriteText(UserSettings.FilePath, Normalised(prev));
-            WriteText(PrevPath, current);
+            try { current = File.Exists(UserSettings.FilePath) ? Normalised(File.ReadAllText(UserSettings.FilePath)) : Text(Empty()); }
+            catch (Exception e)
+            {
+                ioFailed = true;
+                why = $"settings.xml 讀不到（{e.Message}）；沒有換，兩個檔都沒動";
+                return false;
+            }
+            try { WriteText(PrevPath, current); }
+            catch (Exception e)
+            {
+                ioFailed = true;
+                why = $"settings.prev.xml 寫不進去（{e.Message}）；沒有換，兩個檔都沒動";
+                return false;
+            }
+            try { WriteText(UserSettings.FilePath, Normalised(prev)); }
+            catch (Exception e)
+            {
+                ioFailed = true;
+                string back;
+                try
+                {
+                    WriteText(PrevPath, Normalised(prev));
+                    back = "settings.prev.xml 已放回原本的上一份";
+                }
+                catch (Exception) { back = "settings.prev.xml 現在是目前設定的副本（原本的上一份放不回去）"; }
+                why = $"settings.xml 寫不進去（{e.Message}）；沒有換：settings.xml 沒動，{back}";
+                return false;
+            }
             return true;
         }
 
