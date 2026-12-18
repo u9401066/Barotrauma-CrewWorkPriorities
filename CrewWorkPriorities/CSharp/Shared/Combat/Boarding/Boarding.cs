@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         private const float NearReach = 800f;
 
         /// <summary>One covered player: his vessel and the keys published for him.</summary>
-        private sealed class Cover
+        internal sealed class Cover
         {
             /// <summary>The player.</summary>
             public Character Player;
@@ -61,6 +61,12 @@ namespace CrewWorkPriorities
             public bool Blocked;
             /// <summary>Last seen this tick.</summary>
             public long Tick;
+            /// <summary>2.22.5 (W1): the water publisher's tick that last published it (a cover with <see cref="Vessel"/> 0).</summary>
+            public long WaterTick;
+            /// <summary>2.22.5 (W1): why a water cover's offers are blocked now (StayInside, a turret lane); null: they are not.</summary>
+            public string BlockWhy;
+            /// <summary>2.22.5 (W1): the water spell it belongs to (counts, lines); null for a cover the vessel publisher made.</summary>
+            public Water.Episode Episode;
         }
 
         /// <summary>The covered players, by character id.</summary>
@@ -71,6 +77,10 @@ namespace CrewWorkPriorities
         private static readonly List<int> dropping = new List<int>();
         /// <summary>The publish counter.</summary>
         private static long tick;
+        /// <summary>2.22.5 (W1): game seconds of the vessel publisher's last run (its covers are fresh only that second).</summary>
+        private static double vesselAt = double.NaN;
+        /// <summary>2.22.5 (W1): game seconds of the abort's last run (the water tick runs it when the vessel publisher did not).</summary>
+        private static double watchedAt = double.NaN;
 
         /// <summary>Boarding leases granted this round (the round line).</summary>
         internal static int Grants { get; private set; }
@@ -86,6 +96,11 @@ namespace CrewWorkPriorities
             said.Clear();
             tick = 0;
             Grants = 0;
+            vesselAt = watchedAt = double.NaN;
+            armed.Clear();
+            guns.Clear();
+            // 2.22.5 (W1): the water publisher's cache, spells and counts.
+            Water.Reset();
         }
 
         /// <summary>
@@ -97,6 +112,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             tick++;
+            vesselAt = now;
             bool on = Fixes.IncidentBoarding.On && WorkBoard.IsOn(WorkKind.Boarding);
             if (on)
             {
@@ -111,10 +127,14 @@ namespace CrewWorkPriorities
             dropping.Clear();
             foreach (var cover in covers.Values)
             {
-                if (cover.Tick != tick) { dropping.Add(cover.Player.ID); }
+                // 2.22.5 (W1): a water cover (Vessel 0) is the water publisher's; it sweeps its own (none exist with waterparty off).
+                if (cover.Vessel != 0 && cover.Tick != tick) { dropping.Add(cover.Player.ID); }
             }
             foreach (int id in dropping)
             {
+                // 2.22.5 (W1, §3.1 "Covers"): a player who swims from the vessel into the water keeps his keys: the water
+                // publisher takes the cover over (same keys, so the lease carries on) when he is its charge now.
+                if (on && Water.TakeOver(covers[id], now)) { continue; }
                 Withdraw(covers[id], 0, on ? "玩家不需要掩護了" : "登艦支援關閉");
                 covers.Remove(id);
                 samples.Remove(id);
@@ -178,7 +198,9 @@ namespace CrewWorkPriorities
                 covers[player.ID] = cover;
             }
             var hull = player.CurrentHull ?? player.AnimController?.CurrentHull;
+            // 2.22.5 (W1): a water cover of his becomes the vessel's (same keys: a holder carries on).
             cover.Vessel = vessel.ID;
+            cover.BlockWhy = null;
             cover.VesselName = vessel.Info?.Name ?? $"#{vessel.ID}";
             cover.Aboard = HostilesAboard(vessel);
             cover.Near = HostilesNear(vessel, hull, player.WorldPosition);

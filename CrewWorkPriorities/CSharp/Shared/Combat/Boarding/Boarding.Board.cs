@@ -48,6 +48,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The kit per bot (refreshed once a second).</summary>
         private static readonly Dictionary<Character, Kit> kits = new Dictionary<Character, Kit>();
+        /// <summary>2.22.5 (W1): "carries a gun with rounds" per character, once a second, for those whose whole kit is not needed (the fighters near a water charge).</summary>
+        private static readonly Dictionary<Character, (double At, bool Armed)> armed = new Dictionary<Character, (double, bool)>();
         /// <summary>When each lease (by id) first went over the cap × 1.25 (the abort).</summary>
         private static readonly Dictionary<int, double> overSince = new Dictionary<int, double>();
         /// <summary>The events already announced on the radio (one speaker per event, §9.2).</summary>
@@ -87,6 +89,8 @@ namespace CrewWorkPriorities
             seconds = float.PositiveInfinity;
             var cover = CoverOf(offer.Key);
             if (cover == null || cover.Player.Removed) { return "玩家不需要掩護了"; }
+            // 2.22.5 (W1): a water cover (Vessel 0) takes the water way (Boarding.WaterWay.cs).
+            if (cover.Vessel == 0) { return WaterWhyNot(bot, offer, cover, out seconds, out _); }
             if (cover.Blocked) { return Firing; }
             if (bot == null || bot == cover.Player || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return "不能派"; }
             if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }
@@ -125,6 +129,8 @@ namespace CrewWorkPriorities
         /// <summary>The cell's appraisal: the walk, the rescuer's own risk on the way and at the site, blocked over the Life cap.</summary>
         private static Appraisal Appraise(Character bot, WorkOffer offer)
         {
+            // 2.22.5 (W1): a water cover's cell: the walk to an exit, the swim and the outside terms (Boarding.WaterWay.cs).
+            if (CoverOf(offer.Key) is Cover { Vessel: 0 } water) { return WaterAppraise(bot, offer, water); }
             if (WhyNot(bot, offer, out float seconds) is string why) { return Appraisal.Blocked(why); }
             return Appraised(bot, offer, seconds, CoverSeconds);
         }
@@ -145,7 +151,14 @@ namespace CrewWorkPriorities
 
         /// <summary>The holder's own risk now (HazardMap.RiskOf, combined): the grant's line and the abort.</summary>
         /// <remarks>2.22.2 review (spec-1): with the sole-skill surcharge, as the board's grant now prices it (WorkBoard.Cells.Shared).</remarks>
-        internal static float RiskNow(BoardLease lease) => Risk.Total(HazardMap.RiskOf(lease.Bot, lease), HazardMap.CapabilityLives(lease.Bot));
+        internal static float RiskNow(BoardLease lease) => Risk.Total(PartsNow(lease), HazardMap.CapabilityLives(lease.Bot));
+
+        /// <summary>
+        /// The holder's risk terms now: HazardMap.RiskOf, or (2.22.5 W1) for a water cover's lease the way out to the charge
+        /// and the swim with the outside hostile term (<see cref="WaterParts"/>), which a room-based route cannot see.
+        /// </summary>
+        private static RiskParts PartsNow(BoardLease lease) =>
+            lease.Kind == WorkKind.Boarding && CoverOf(lease.Key) is Cover { Vessel: 0 } water ? WaterParts(lease.Bot, water) : HazardMap.RiskOf(lease.Bot, lease);
 
         /// <summary>The terms combined (Risk.Combine: 1 − Π(1 − p)); the one call, so lint R25 (item Combine) counts one line.</summary>
         private static float Combined(in RiskParts parts) => Risk.Combine(parts);
@@ -163,13 +176,20 @@ namespace CrewWorkPriorities
                 return;
             }
             var player = cover.Player;
-            var objective = Escort.SendGuard(lease.Bot, player, false, $"登艦掩護 {player.Name}", cover.Vessel);
+            bool water = cover.Vessel == 0;
+            var objective = Escort.SendGuard(lease.Bot, player, false, water ? $"船外支援 {player.Name}" : $"登艦掩護 {player.Name}", cover.Vessel);
             if (objective == null)
             {
                 Leases.Release(lease, LeaseEnd.Released, "派不出去");
                 return;
             }
             Executor.Bind(lease, objective);
+            // 2.22.5 (W1): a water cover's grant has its own line (water.go, the journal's threats and q; Boarding.WaterLines.cs).
+            if (water)
+            {
+                Water.Granted(lease, cover);
+                return;
+            }
             Grants++;
             var kit = KitOf(lease.Bot);
             var hull = player.CurrentHull ?? player.AnimController?.CurrentHull;
@@ -186,7 +206,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Ended: the sortie ends (at home), or stays as the crew's own escort when the bot is already over there.</summary>
-        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Boarding.Retreats(why));
+        /// <remarks>2.22.5 (W1): a water lease released because the enemy craft fires (StayInside) brings its holder home too.</remarks>
+        private static void Ended(BoardLease lease, LeaseEnd end, string why) =>
+            Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Water.Ends(lease, why) || Boarding.Retreats(why));
 
         /// <summary>"Tera Meza 步槍、Margeret Severance" (up to 3 able hostiles aboard, each with the weapon in hand).</summary>
         internal static string HostileNames(int vessel)
@@ -215,21 +237,40 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             if (kits.TryGetValue(bot, out var kit) && now - kit.At < 1.0) { return kit; }
-            Item gun = null;
-            if (bot.Inventory != null)
-            {
-                foreach (var item in bot.Inventory.FindAllItems(recursive: true))
-                {
-                    var info = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
-                    if (info == null || !info.Ranged) { continue; }
-                    if (Armory.IsLoaded(item, bot, info) || Armory.SpareAmmo(bot, info) > 0f) { gun = item; break; }
-                }
-            }
+            var gun = RoundsGun(bot);
             bool suit = HumanAIController.HasDivingSuit(bot, OutsideRescue.MinTank, true, true) || OutsideRescue.SuitObtainable(bot);
             kit = new Kit(gun != null, gun?.Name, ArmourOf(bot), suit, now);
             if (kits.Count > 64) { kits.Clear(); }
             kits[bot] = kit;
             return kit;
+        }
+
+        /// <summary>The first ranged weapon the character carries that is loaded or has spare rounds (null: none); the escort's HasRounds.</summary>
+        private static Item RoundsGun(Character bot)
+        {
+            if (bot.Inventory == null) { return null; }
+            foreach (var item in bot.Inventory.FindAllItems(recursive: true))
+            {
+                var info = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
+                if (info == null || !info.Ranged) { continue; }
+                if (Armory.IsLoaded(item, bot, info) || Armory.SpareAmmo(bot, info) > 0f) { return item; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 2.22.5 (W1): <see cref="Kit.Armed"/> without the suit test (which scans the items aboard): from a fresh kit when
+        /// there is one, else the gun alone, once a second per character.
+        /// </summary>
+        private static bool ArmedNow(Character c)
+        {
+            double now = Timing.TotalTime;
+            if (kits.TryGetValue(c, out var kit) && now - kit.At < 1.0) { return kit.Armed; }
+            if (armed.TryGetValue(c, out var a) && now - a.At < 1.0) { return a.Armed; }
+            bool yes = RoundsGun(c) != null;
+            if (armed.Count > 64) { armed.Clear(); }
+            armed[c] = (now, yes);
+            return yes;
         }
 
         /// <summary>The armour the bot wears (outer and inner clothes, head): an "armor"-tagged item or one ItemRoles calls Armour; "" none.</summary>
@@ -252,6 +293,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Watch(double now)
         {
+            watchedAt = now;
             aborting.Clear();
             foreach (var lease in Leases.Table)
             {
@@ -274,7 +316,7 @@ namespace CrewWorkPriorities
                 var bot = lease.Bot;
                 string room = Actuator.RoomWords(bot.CurrentHull);
                 // 2.22.2 review (consistency-3): the radio names the hazard in the speech language, not the cap's numbers.
-                string said = Actuator.TermWords(HazardMap.RiskOf(bot, lease));
+                string said = Actuator.TermWords(PartsNow(lease));
                 FailMemory.Note(bot, lease.Key, EndCause.Revoked, now, why);
                 Leases.Release(lease, LeaseEnd.Released, why);
                 Speech.Say(bot, Talk.Alert, Topic.Escort, Lines.Get("vessel.abort", "[room]太危險了（[why]），我先退出來！", ("room", room), ("why", said)),
