@@ -9,6 +9,11 @@
 // objective takes over, OnDeselected → DeselectCharacter), every second re-judged in the room it is in; no longer in time,
 // the carry is released as 撤離 and the bot runs. The evacuation's stake is 1 + the carried patient; the line evac.carry is
 // said once per room. Counters for the round line and self-check 撤離 (a) (DroppedInTime must stay 0).
+// 2.22.6 review: a bot that only holds a patient while it treats in place (vanilla's GiveTreatment selects the patient and
+// stops: CanRunWhileDragging is false for any selected character) is not carrying anyone out; a carry is kept only when the
+// patient is down and the bot's own path leaves the room (no fallback to the evacuation's walk), and that path is weighed
+// like the evacuation's own (climbing ×2.5, swimming ×1.5: SuitRun.Rooms.Inside). The zero margin against the room's clock
+// is the spec's (§3.8); the evacuation itself starts evacmargin early.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -60,6 +65,11 @@ namespace CrewWorkPriorities
                 why = "沒在拖病人";
                 return false;
             }
+            if (!patient.IsIncapacitated)
+            {
+                why = "病人醒著，是在原地治療，不是拖走";
+                return false;
+            }
             return InTime(bot, patient, lethal, out why);
         }
 
@@ -70,10 +80,15 @@ namespace CrewWorkPriorities
         /// <summary>Out of the room with the patient before <paramref name="lethal"/> at drag speed; <paramref name="why"/> says the seconds.</summary>
         private static bool InTime(Character bot, Character patient, float lethal, out string why)
         {
+            if (float.IsPositiveInfinity(lethal))
+            {
+                why = "這裡沒有水壓時限";
+                return true;
+            }
             float seconds = OutSeconds(bot, patient);
             if (float.IsNaN(seconds) || float.IsInfinity(seconds))
             {
-                why = "不知道怎麼拖出去";
+                why = "沒有往房外走的路（在原地治療，或不知道怎麼拖出去）";
                 return false;
             }
             bool inTime = float.IsInfinity(lethal) || seconds < lethal;
@@ -83,25 +98,23 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Seconds until the bot is out of its room dragging the patient: along the path it walks now (the carry's) to the first
-        /// node in another room; when that path stays in the room or there is none, the evacuation's walk out (timed at drag
-        /// speed by DueNow). NaN: unknown.
+        /// node in another room, weighed as the evacuation's walk is (<see cref="Inside"/>). NaN: no such path (it stays in
+        /// the room, is finished, or there is none: treating in place is no carry).
         /// </summary>
         private static float OutSeconds(Character bot, Character patient)
         {
             var room = bot.CurrentHull;
-            float speed = DragSpeed(bot, patient);
             var path = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath;
-            if (room != null && path != null && !path.Unreachable && !path.Finished && path.CurrentNode != null)
+            if (room == null || path == null || path.Unreachable || path.Finished || path.CurrentNode == null) { return float.NaN; }
+            float speed = DragSpeed(bot, patient);
+            float px = Inside(room, bot.WorldPosition, path.CurrentNode.WorldPosition);
+            if (path.CurrentNode.CurrentHull != room) { return Seconds(px, speed); }
+            for (int i = Math.Max(1, path.CurrentIndex + 1); i < path.Nodes.Count; i++)
             {
-                float px = Vector2.Distance(bot.WorldPosition, path.CurrentNode.WorldPosition);
-                if (path.CurrentNode.CurrentHull != room) { return Seconds(px, speed); }
-                for (int i = Math.Max(1, path.CurrentIndex + 1); i < path.Nodes.Count; i++)
-                {
-                    px += Vector2.Distance(path.Nodes[i - 1].WorldPosition, path.Nodes[i].WorldPosition);
-                    if (path.Nodes[i].CurrentHull != room) { return Seconds(px, speed); }
-                }
+                px += Inside(room, path.Nodes[i - 1].WorldPosition, path.Nodes[i].WorldPosition);
+                if (path.Nodes[i].CurrentHull != room) { return Seconds(px, speed); }
             }
-            return evacs.TryGetValue(bot, out var e) && !float.IsNaN(e.WalkOut) && Fixes.CareEvacCarry.On ? e.WalkOut : float.NaN;
+            return float.NaN;
         }
 
         /// <summary>The seconds the kept carry needs to get out (for the start's log line).</summary>
@@ -134,7 +147,7 @@ namespace CrewWorkPriorities
                 var patient = PatientOf(l);
                 if (patient == null || Dragged(c) != patient) { continue; }
                 CarriesDropped++;
-                if (Fixes.CareEvacCarry.On && InTime(c, patient, lethal, out string why))
+                if (Fixes.CareEvacCarry.On && patient.IsIncapacitated && InTime(c, patient, lethal, out string why))
                 {
                     DroppedInTime++;
                     Log.Problem(LogArea.Damage, $"[CWP 撤離] {c.Name} 放下 {patient.Name} 先撤，但{why}，原本來得及（自檢 撤離 (a)）", Color.Red);

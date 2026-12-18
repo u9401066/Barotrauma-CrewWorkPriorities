@@ -3,8 +3,8 @@
 //   Breach (hull h): Doors (logged doors of h and its flooded neighbours), Survey (h and those), Suits | Welders, Tanks, Power
 //   Fire (hull h):   Doors (logged doors of h's compartment), Extinguishers (h), Survey (h), Suits | Power
 //   EnemyVessel (s): Reload, Armour, Survey (the hulls hit), Suits | Seal, Pumps, Treat, Salvage (s), BattleDoors
-// APPROX (A38, BattleDoors): BattleDoors has no accessor for the doors it keeps shut, so the report counts home room-to-room doors
-// shut with water over 30 % or fire on a side that DoorControl's log doesn't have (BattleDoors' own keep-shut rule, F16).
+// BattleDoors (2.22.6, ROADMAP §5.y; A38 retired): the report counts exactly the doors BattleDoors keeps shut (BattleDoors.KeptShut:
+// shut by it and not reopened, or kept shut by its own rule).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -21,8 +21,8 @@ namespace CrewWorkPriorities
         private const double DoorSlack = 60.0;
         /// <summary>At most this many rooms are surveyed after a fight.</summary>
         private const int MaxVesselSurvey = 8;
-        /// <summary>BattleDoors keeps a door shut with more water than this on a side (%; F16, BattleDoors.cs).</summary>
-        private const float BattleDoorWater = 30f;
+        /// <summary>Scratch for the doors BattleDoors keeps shut (the BattleDoors report item).</summary>
+        private static readonly List<Door> keptDoors = new List<Door>();
 
         /// <summary>Survey: since when a hull's visit counts (its first probe, the run's start), by hull id.</summary>
         private static readonly Dictionary<int, double> surveyFrom = new Dictionary<int, double>();
@@ -330,16 +330,13 @@ namespace CrewWorkPriorities
             return hurt;
         }
 
-        /// <summary>APPROX A38 (file head): home room-to-room doors shut with water over 30 % or fire on a side that DoorControl's log doesn't have.</summary>
+        /// <summary>The doors BattleDoors keeps shut now (its own set; 2.22.6 retires the A38 scan).</summary>
         private static int KeptShut()
         {
-            int n = 0;
-            foreach (var door in Door.DoorList)
-            {
-                if (door?.Item == null || door.Item.Removed || !door.IsClosed || !ShipFacts.HomeDoor(door) || DoorControl.TryLogged(door, out _)) { continue; }
-                if (!DoorControl.TwoRooms(door, out var a, out var b) || a.IsWetRoom || b.IsWetRoom || Escort.IsExit(a) || Escort.IsExit(b)) { continue; }
-                if (Math.Max(a.WaterPercentage, b.WaterPercentage) > BattleDoorWater || a.FireSources.Count > 0 || b.FireSources.Count > 0) { n++; }
-            }
+            keptDoors.Clear();
+            BattleDoors.KeptShut(keptDoors);
+            int n = keptDoors.Count;
+            keptDoors.Clear();
             return n;
         }
     }

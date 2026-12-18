@@ -175,7 +175,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A door grant ended (2.22.5's PruneDoors on the board): open: the stuck one is told; pulled away: the request stays
-        /// for the next grant; a press that did nothing: the job becomes a cut; any other failure: the 30 s pause.
+        /// for the next grant; a press that did nothing: the job becomes a cut; any other failure: the 30 s pause. Pulled away is
+        /// read from the lease's end cause (2.22.6 review rescue-3: the actuator abandons every unfinished objective before this
+        /// runs, so the objective can't tell a revoke from a failure): a relief, more urgent work, a revoke, an order, a reflex,
+        /// a hand-over or unfitness is not the helper's failure.
         /// </summary>
         private static void EndedDoor(DoorJob job, BoardLease lease)
         {
@@ -193,6 +196,12 @@ namespace CrewWorkPriorities
                 SelfRescue.Unblock(stuck);
                 requests.Remove(stuck);
                 if (open != null) { Log.Detail(LogArea.Medical, $"[CWP 互助] {lease.Bot?.Name} 幫 {stuck.Name} 打開了 {SelfRescue.Name(door)}", Color.LightGreen); }
+                return;
+            }
+            if (!EndCauses.Penalised(lease.EndCause) && lease.EndCause != EndCause.Done && !(open != null && (open.Moot || open.PressFailed)))
+            {
+                Log.Detail(LogArea.Medical, $"[CWP 互助] {lease.Bot?.Name} 被叫去別的工作（{EndCauses.Words(lease.EndCause)}），{stuck.Name} 的門再找人", Color.Gray);
+                if (requests.ContainsKey(stuck)) { requests[stuck] = (door, now); }
                 return;
             }
             if (!objective.Abandon && !objective.IsCompleted)

@@ -2068,6 +2068,38 @@
       1b、2b、3、4 因為人一直倒著而無效（情境已改成每階段先治傷）；戰備換裝一次都沒穿上：登艦者太近，規劃器判「來不及」是對的（情境已改成放在最遠的房間）。
     · 對照（off）：只剩兩個 bot，只跑了階段 1 和 1b，條件不同，不能直接比。下一次要再跑 cwp:scenario tangle gear 和 tangle off。
 
+  ======== 2.22.6 ========
+
+  「醫療上工作板」：每個傷患一張治療計畫（下一步、誰去，沒人來時只有一個原因）；救治、抬人、找人治療由工作板決定，每條命都算 1
+    （玩家＝bot＝乘客），技能高低換算成要重來幾次；互助、巡房、醫官補給、抽血驗血、出艙救援、延後的確定治療都是工作板的工作；
+    出艙救援會換出口、等掩護、放棄一定說原因；危機中缺的那一樣救命藥有人去做；撤離時拖得出去的傷患一起帶走。
+    另有內部整理（醫療補丁 24 個併成 15 個、選藥快取、醫療回報一步一個病症、擔架併進送病床），行為不變。
+    玩家只被計算，從不被指派；你的命令永遠優先。每一項都有自己的開關（false＝2.22.5）；cwp_board legacy 照樣讓整個回合回到 2.20.7。
+    只做了離線檢查和一輪程式審查，從沒在遊戲裡跑過。補丁數：伺服器 98 → 89 個，遊戲本體 99 → 90 個。
+
+  你會注意到的（說明寫在各開關旁）：
+    · 治療計畫（<CareFixes careplan>）：F3 一行寫出計畫和誰去；沒人來時只有一個原因和來源。清醒、有生命危險、10 秒沒人到的玩家，
+      bot 會用你的語言簡短說原因：「Eric，現在沒人能過去治你（船上沒有止血帶）。你身上有繃帶，先自己用。」；有人（包括玩家）在治你時不說。
+      暫時處置之後的確定治療留在計畫裡，等平靜時有人來做（只在原版急救真的能幫上忙時才派，那一步消失才算完成）。
+    · 救治交給工作板（<CareFixes rescueboard>）：看走過去的時間、路上的風險、醫療技能；你在治不危急的人時 bot 讓給你；主刀的人選不變。
+    · 明訂人命計價（<CareFixes explicitstakes>）：每條命 1，時限來自檢傷。
+    · 出艙救援換路（<CareFixes outsideretry coverwait>）：最多換兩次出口，有敵人時等水中小隊最多 coverwait 秒；放棄一定說原因，
+      同一隻怪還在時只說一次。需要 rescueboard。
+    · 危機做藥（<CareFixes craftincrisis>）：只做擋住救命步驟、船上沒有、一批做得出來的那一樣；派不在救命、戰位、損管上的人，
+      不用你 10 秒內碰過的製造機；做好由能治療的人取出。血袋不做。需要 rescueboard。
+    · 抽血：補庫存和驗血型只在平靜時；急需的抽血在戰鬥、進水、棄船或附近有敵船時不做。
+    · 撤離帶著傷患（<CareFixes evaccarry>）：拖人的 bot 用拖人的速度算時間、提早撤；拖著也走得出房間就帶著走：「機艙快撐不住了，我帶著 Lindy 一起撤！」。
+
+  F3：[CWP 急救] 計畫／沒人治（橘字只給有生命危險的）／延後治療；[CWP 出艙救援] 放棄（每段等待一次）、換路、等掩護；
+    [CWP 醫藥] 危機做藥、取出，紅字「危機做藥不合規則」（不應該出現）；[CWP 撤離] 拖著傷患，紅字「原本來得及」（不應該出現）。
+    回合報告多了 醫療、出艙救援，撤離那行多「帶著傷患撤 c、放下傷患 dp（來得及卻放下 n）」；
+    RESULT 多了 care_patients、care_plans、care_dead、care_craft_crisis、care_deferred、care_memo_hit、out_retry、out_giveup、out_silent、
+    evac_kept、evac_dropped_intime。cwp_board check：醫藥 (a)–(i)、出艙救援 (a)–(c)、撤離 (a)。
+  請回報：醫療那行（病人、計畫、死信和最常見原因、做藥（危機中）、延後治療完成幾次）、出艙救援那行（沉默放棄必須是 0）、
+    撤離那行的「來得及卻放下」（必須是 0）、有沒有紅字。
+  已知的估計和限制：A41–A62（見 ARCHITECTURE）；A28、A38 結案；手術主刀的人選、畫皮解藥不在這一版；骨折／出血／器官的別名、
+    手術與檢傷改問能力留到 2.22.7；抽血目標的合併刪掉了；DivingGear 自己的潛水衣行程仍可能蓋過正在拖的傷患。
+
   ======== 2.22.5 ========
 
   「船外增援走工作板、事故後收尾回到備戰」：在船外被圍的玩家和倒在外面的人，由工作板派武裝增援（和登敵船同一套風險上限）；
@@ -3063,10 +3095,10 @@
        （2.22.6，醫療上工作板）careplan：每個傷患一張治療計畫（下一步做什麼、為什麼沒人來只有一個原因）；暫時處置後的確定治療排進計畫；false＝舊的各自說原因。
        explicitstakes：救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限；false＝舊的預設計價。
        rescueboard：誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）；false＝舊的照護順序和各功能自己挑人。
-       outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；false＝舊的等待與重試。
-       coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因。
+       outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；需要 rescueboard（關掉時是舊的出艙救援）；false＝舊的等待與重試。
+       coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 和 rescueboard 都開時有用；一直等不到只說一次，等情況變了才再說）。
        evaccarry：撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤，並用拖人的速度算時間；false＝舊的放下傷患先撤。
-       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣；false＝事故中不做藥。 -->
+       craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；需要 rescueboard；false＝事故中不做藥，平時做藥也回到舊的挑人。 -->
   <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true" craftincrisis="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；

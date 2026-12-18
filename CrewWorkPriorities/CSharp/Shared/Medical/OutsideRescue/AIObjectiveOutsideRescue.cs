@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
             }
             // Boarders inside are the combat logic's business; out in the water the rescue stops. 2.22.6 (outsideretry): a board
             // run already holding the patient keeps bringing them in (the machine's Bringing ignores Threat, §3.6).
-            if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient))
+            if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null) && !(RunMode && character.SelectedCharacter == Patient) && Covered?.Invoke() != true)
             {
                 if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
                     OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))

@@ -6,7 +6,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// How long the same bot is kept off the same task after a lease ended, by cause (SPEC-2.22.2 §2.5). One table that
-    /// replaces, over 2.22.2–2.22.6, the features' own back-offs; 2.22.2 uses it only for actuated kinds (FailMemory).
+    /// replaces the features' own back-offs: 2.22.2 the actuated kinds' (FailMemory); 2.22.6 the medical back-offs moved here
+    /// behind &lt;CareFixes rescueboard&gt; (RescuePause, FetchFailed, TreatBackOff, each on its own sub-key).
     /// </summary>
     internal static class Cooldowns
     {

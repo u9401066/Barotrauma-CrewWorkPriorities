@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
         /// <summary>The bank draws at all (Neurotrauma aside): &lt;BloodBank enabled&gt;, and the medical knowledge on (it protects a donor).</summary>
         internal static bool Draws => Settings.Enabled && MedicalKnowledge.Settings.Use;
 
-        private static bool Active => Draws && Config.Enabled && Config.IsAuthority && NtBridge.Present && Submarine.MainSub != null;
+        private static bool Active => Draws && Config.Enabled && Config.IsAuthority && MedicalKnowledge.HasBloodTypes && Submarine.MainSub != null;
 
         /// <summary>From the per-bot tick: follows a job every time (cheap), decides every 10 s.</summary>
         private static void Update()

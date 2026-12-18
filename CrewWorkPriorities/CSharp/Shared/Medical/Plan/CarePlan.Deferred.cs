@@ -5,7 +5,12 @@
 // its rescue target (the Treat grant's own path, Patients.GrantCare), so vanilla's rescue with CWP's rules does the treatment
 // or hands over to Surgery. A deferred step with a running clock is part of the Treat task itself (Build). One grant per
 // patient per FollowUpRetry seconds: a follow-up that changed nothing isn't repeated at once. Published from the board jobs'
-// sources (PublishFollowUps, wired by the integrator in App/BoardKinds.MedicalJobs: NOTES-K1).
+// sources (PublishFollowUps, wired in App/BoardKinds.MedicalJobs).
+// 2.22.6 review (APPROX A61): a follow-up is offered only while some managed bot's vanilla rescue would take the patient
+// (AIObjectiveRescueAll.IsValidTarget with CWP's postfixes; Ref R79: AIObjectiveRescueAll.cs IsValidTarget, API use;
+// asked quietly, cached VanillaEvery seconds), else the walk would end with nothing done. A visit
+// counts as done only when its deferred step is gone afterwards; a visit that changed nothing isn't offered again until the
+// patient's afflictions change (their fingerprint).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -24,6 +29,12 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<int, BoardJob> followJobs = new Dictionary<int, BoardJob>();
         /// <summary>When each patient's last follow-up grant ended.</summary>
         private static readonly Dictionary<int, double> followEnded = new Dictionary<int, double>();
+        /// <summary>Seconds a "vanilla's rescue would take this patient" answer is kept.</summary>
+        private const double VanillaEvery = 10.0;
+        /// <summary>Per patient: the last vanilla answer and when it was asked.</summary>
+        private static readonly Dictionary<int, (bool Takes, double At)> vanillaTakes = new Dictionary<int, (bool, double)>();
+        /// <summary>Per patient: a visit reached them; its step then and the afflictions' fingerprint at the visit's end.</summary>
+        private static readonly Dictionary<int, (string Then, long Print)> visited = new Dictionary<int, (string, long)>();
 
         /// <summary>Follow-up jobs published this round (the round line's 延後治療 x).</summary>
         internal static int FollowUps { get; private set; }
@@ -36,6 +47,8 @@ namespace CrewWorkPriorities
         {
             followJobs.Clear();
             followEnded.Clear();
+            vanillaTakes.Clear();
+            visited.Clear();
             published.Clear();
             reached.Clear();
             FollowUps = 0;
@@ -51,7 +64,12 @@ namespace CrewWorkPriorities
             var p = plan.Patient;
             if (p == null || p.Removed || p.IsDead || Patients.KindOf(p) == PatientKind.None) { return false; }
             SlowFacts(plan, now);
-            if (!AnyFollowUp(plan)) { return false; }
+            if (!AnyFollowUp(plan))
+            {
+                if (visited.Remove(p.ID)) { FollowUpsDone++; }
+                return false;
+            }
+            VisitResult(plan);
             if (!plan.FollowUp)
             {
                 TaskEnded(p.ID);
@@ -68,6 +86,8 @@ namespace CrewWorkPriorities
             string reason = Leases.Holder(key)?.Bot != null ? null
                 : !Calm() ? "等平靜再做"
                 : followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry ? "剛處理過，稍後再看"
+                : Unchanged(plan) ? "看過了，原版急救沒有能做的（等病況變化）"
+                : !VanillaTakes(p, now) ? "原版急救看不出要做什麼"
                 : "還沒有人接";
             SetWhy(plan, reason == null ? CareBlock.None : CareBlock.Board, reason, now);
             Said(plan, now);
@@ -117,7 +137,7 @@ namespace CrewWorkPriorities
                 if (!plan.FollowUp || p == null || p.Removed || p.IsDead) { continue; }
                 if (followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry) { continue; }
                 string then = FollowUpThen(plan);
-                if (then.Length == 0) { continue; }
+                if (then.Length == 0 || Unchanged(plan) || !VanillaTakes(p, now)) { continue; }
                 if (!followJobs.TryGetValue(p.ID, out var job))
                 {
                     if (followJobs.Count > 32) { followJobs.Clear(); }
@@ -179,13 +199,62 @@ namespace CrewWorkPriorities
         /// <summary>The follow-up walk's priority: the ward round's (a calm medical chore).</summary>
         private static float FollowUpPriority() => Rounds.Priority;
 
-        /// <summary>A follow-up grant ended: the patient waits FollowUpRetry seconds before the next; one that reached them counts as done.</summary>
+        /// <summary>
+        /// A follow-up grant ended: the patient waits FollowUpRetry seconds before the next; one that reached them is remembered
+        /// with its step and the afflictions' fingerprint (done once that step is gone: <see cref="VisitResult"/>).
+        /// </summary>
         private static void FollowUpEnded(Character p, LeaseEnd end)
         {
             if (p == null) { return; }
             followEnded[p.ID] = Timing.TotalTime;
             published.Remove(p.ID);
-            if (reached.Remove(p.ID) && end == LeaseEnd.Done) { FollowUpsDone++; }
+            if (!reached.Remove(p.ID) || end != LeaseEnd.Done || Of(p) is not Plan plan) { return; }
+            if (visited.Count > 64) { visited.Clear(); }
+            visited[p.ID] = (FollowUpThen(plan), MedStock.Fingerprint(p));
+        }
+
+        /// <summary>
+        /// After a visit: its step gone from the plan (another step first now, or none) counts the visit done and forgets it; the
+        /// same step on changed afflictions forgets it too (offered again), with nothing counted.
+        /// </summary>
+        private static void VisitResult(Plan plan)
+        {
+            var p = plan.Patient;
+            if (!visited.TryGetValue(p.ID, out var visit)) { return; }
+            if (!string.Equals(FollowUpThen(plan), visit.Then, StringComparison.Ordinal))
+            {
+                visited.Remove(p.ID);
+                FollowUpsDone++;
+                Log.Detail(LogArea.Medical, $"[CWP 急救] {p.Name} 的延後治療做完了：{visit.Then}", Microsoft.Xna.Framework.Color.LightBlue);
+            }
+            else if (plan.Print != visit.Print) { visited.Remove(p.ID); }
+        }
+
+        /// <summary>A visit reached the patient and nothing changed since (same step, same afflictions): not offered again.</summary>
+        private static bool Unchanged(Plan plan) => plan.Patient != null && visited.TryGetValue(plan.Patient.ID, out var v) && v.Print == plan.Print;
+
+        /// <summary>
+        /// Some managed bot's vanilla rescue would take <paramref name="p"/> (IsValidTarget with CWP's postfixes, asked
+        /// quietly); the answer is kept VanillaEvery seconds (vanilla's test allocates; this is no per-tick path).
+        /// </summary>
+        private static bool VanillaTakes(Character p, double now)
+        {
+            if (vanillaTakes.TryGetValue(p.ID, out var known) && now - known.At < VanillaEvery) { return known.Takes; }
+            bool takes = false;
+            RescueGate.Quiet = true;
+            try
+            {
+                foreach (var bot in Character.CharacterList)
+                {
+                    if (bot == p || bot.IsDead || bot.IsIncapacitated || !Config.IsManagedBot(bot)) { continue; }
+                    if (AIObjectiveRescueAll.IsValidTarget(p, bot, out _)) { takes = true; break; }
+                }
+            }
+            catch (Exception e) { ModLog.Error("CarePlan.VanillaTakes", e); }
+            finally { RescueGate.Quiet = false; }
+            if (vanillaTakes.Count > 64) { vanillaTakes.Clear(); }
+            vanillaTakes[p.ID] = (takes, now);
+            return takes;
         }
     }
 }

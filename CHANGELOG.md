@@ -4,6 +4,179 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.6] - 2026-12-18
+
+Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,
+one reason. Treating, carrying and seeking care are solved by the board like the damage work, every life counted as one
+(player = bot = passenger) with the patient's clock from triage and the carer's skill priced as expected retries. Buddy
+aid, the ward round, the medic's resupply, blood draws and typing, the outside rescue and a deferred definitive treatment
+are board jobs. An outside rescue tries another exit, waits for the water party's cover and always says why it gives up;
+in a crisis the one missing life-saver is made; an evacuation keeps the casualty it can still drag out. D2 is still not
+met (no round of 2.22.2 or later has been played), so the old damage paths P1/P2 stay behind their switches. **Players
+are counted but never assigned. Your orders always win.**
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (the line names the 2.22.6 switches too).
+
+**Tested: static checks only, never run in game.** Four packages built in parallel, an integration, then one review round
+on the whole (see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125 (server and client),
+binding check (server: 274 types, 1471 members; client: 307 types, 1564 members; none missing), patches all found (89 on
+the server, 90 on the client), structure of both builds, lint and its ratchets, CWP100-CWP103/CWP200, XML, the settings
+key list and its labels (746 keys in three languages, no orphans), the digest self-test, the replay tool build, the
+machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the HarmonyX version, the A4, A8 and A10 greps.
+`inspect.ps1 compare` was run on the server build at every merge and after the review (see "For developers").
+
+### What you notice
+- **One care plan per casualty** (`<CareFixes careplan>`). Each patient's next steps (to air, CPR, stop the bleeding,
+  transfuse, carry to the medbay, surgery) and who goes are one line in F3, e.g. 「[CWP 急救] Lindy（生命 41%，90 秒內昏迷）→
+  計畫：止血 → 輸血；Liza 去（0.42 條命）」. When nobody comes there is one reason with its source (缺藥, 工作板, 出艙, 手術…),
+  no longer nine features each saying something different every second. A conscious player whose life is at stake and whom
+  nobody has reached for 10 s is told why in short words, in your language, by a bot: 「Eric，現在沒人能過去治你（船上沒有止血帶）。
+  你身上有繃帶，先自己用。」. It is not said while someone (a player too) is treating you, nor when someone could go but is on
+  more urgent work.
+- **Deferred treatment is not forgotten.** A temporary remedy's definitive step (a cast after a bandage, the bone set after
+  painkillers) stays in the plan. With no clock it is done in the next calm, by a bot that walks over and treats you: 「我來幫
+  Brady 做之前延後的打石膏。」. It is offered only while vanilla's first aid can actually do something for you, and counted done only
+  when the step is gone.
+- **The board picks who treats and who carries** (`<CareFixes rescueboard>`). The walk, the risk on the way and the carer's
+  medical skill (a low skill means more retries) decide, every life weighing 1. A player treating a patient who is not in
+  danger is left to it. The 2.21.2 surgery rules are unchanged; who operates is not changed in this release.
+- **Explicit stakes** (`<CareFixes explicitstakes>`): every life is S = 1 with q and the clock from triage, so an acute
+  Neurotrauma sign with no forecast still gets a clock.
+- **Buddy aid, the ward round, resupply, blood draws and typing are board jobs.** Air for someone whose air is running out
+  is Life work, its clock taken from vanilla's oxygen rates. The ward round, the stock draws and typing run only in calm;
+  a dying patient's emergency draw is never made in combat, flooding, abandon ship or with an enemy sub about (the donor
+  would be a second casualty).
+- **Outside rescue does not give up silently** (`<CareFixes outsideretry coverwait>`). When the way fails the rescuer
+  goes out by another exit, at most twice, never the one that failed. With an enemy near it waits for the 2.22.5 water
+  party and goes out with it, up to `coverwait` (60 s). Giving up always says why: 「我沒辦法把 X 帶回來（等不到掩護（Crawler
+  12 公尺）），需要別人幫忙！」, once per wait: while the same monster stays, the next try waits quietly.
+- **The missing life-saver is made in a crisis** (`<CareFixes craftincrisis>`). Only when a patient's life step waits for
+  an item nobody aboard has and one fabricator batch makes it: one free bot (not on a life or ship task, a post or damage
+  control), at a fabricator no player touched in 10 s, makes that one item: 「船上沒有[item]，[patient]等著用，我去做！」. A
+  carer takes it out of the fabricator. Blood is never made this way.
+- **The evacuation keeps its casualty** (`<CareFixes evaccarry>`). A bot dragging someone times its way out at drag speed,
+  so it leaves earlier; if it can still drag the patient out of the room before the pressure clock, it does:
+  「機艙快撐不住了，我帶著 Lindy 一起撤！」. A bot that only holds a patient while treating in place is not carrying anyone and
+  runs as before.
+- **Inside work you don't see:** the medical patches went from 24 to 15 with the same behaviour (98 → 89 on the server),
+  the medicine list is cached for a game second, the medical report is built one affliction per step (no more hitch on a
+  heavy casualty), the stretcher is part of the bed drag, and the Neurotrauma adapter's aliases and capabilities are read
+  (same results with Neurotrauma today).
+
+### Switches (defaults; false = 2.22.5)
+- `<CareFixes careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true"
+  craftincrisis="true">`. All apply at once.
+- `outsideretry` and `coverwait` work only with `rescueboard` on; `craftincrisis` needs `rescueboard` too, and
+  `craftincrisis="false"` also puts calm crafting back on the old pick.
+- In the settings window `craftincrisis` is a feature on the Medical tab; the others are on the Advanced tab.
+
+### What to watch in F3
+- `[CWP 急救] <patient> … → 計畫：<steps>；<bot> 去` and, for a life at stake, the orange `<patient> 沒人治：<reason>（來源：…）`
+  (non-life plans write it as detail).
+- `[CWP 急救] <patient> 的延後治療：<then> → <bot> 去` and `… 的延後治療做完了：<then>`.
+- `[CWP 出艙救援] <rescuer> 放棄救 <patient>：<why>` (each wait once), `換路`, `水中小隊 <guard> 已出發，一起出去`.
+- `[CWP 醫藥] …：<bot> 做 1 批 <item>（擋住 <patient> 的救命治療；…）`, `<bot> 去<fabricator>取出 <item>` and the red
+  `危機做藥不合規則` (must never appear).
+- `[CWP 撤離] <bot>：拖著 <patient> …` and the red `放下 … 原本來得及（自檢 撤離 (a)）` (must never appear).
+- Round lines: 醫療 (`病人 N、計畫 M、死信 d（最常見原因：…）｜做藥（危機中）k｜延後治療 x（完成 y）｜選藥快取命中 h%`),
+  出艙救援 (`N 次，帶回 a、換路 r、等掩護 w、放棄 g；沉默放棄 0`), and 撤離 adds `帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）`.
+- RESULT adds `care_patients care_plans care_dead care_craft_crisis care_deferred care_memo_hit out_retry out_giveup
+  out_silent evac_kept evac_dropped_intime`.
+- `cwp_board check`: 醫藥 (a)-(i), 出艙救援 (a)-(c), 撤離 (a); each group prints only when something is wrong.
+
+### Known issues and approximations
+- Approximations (marked APPROX in code, listed in ARCHITECTURE): **A41** a trend-only death forecast is q 0.7; **A42** an
+  acute NT sign with no forecast gets 60 s at q 0.5; **A43** skill as expected retries, P floored at 0.25; **A44** the
+  plan's skill requirement is the strongest affliction's best remedy; **A45** a deferred treatment with no clock is Rest
+  30 points in calm; **A46** the casualty incident's times; **A47** making the missing remedy is half of saving the life;
+  **A48** drag speed from vanilla's drag clamp; **A49** a medical brief over several frames may mix two moments;
+  **A50** `coverwait` 60 s; **A51** the treatment memo is up to one game second old; **A52** the rescue-gate cache;
+  **A53**-**A57** the outside rescue's two legs, exit ranking, buddy-air clock, gear seconds and the ward round's
+  preference as seconds; review: **A58** a plan's Held block is a rule, Unaware comes from the appraisal, and a held
+  (stasis) or unknown patient has no plan; **A59** the Treat back-off's life floor opens one solve late; **A60** a crisis
+  batch's take-out is offered until the batch time × 1.5 + 120 s; **A61** a follow-up is offered only while vanilla's
+  rescue would take the patient (asked every 10 s); **A62** an outside rescue's quiet give-up lasts while its wait does not
+  clear.
+- Closed: **A28** (the medical look is cut one affliction a step) and **A38** (the BattleDoors report reads BattleDoors'
+  own set). The 2.22.3 item "the evacuation drops the casualty" is fixed (`evaccarry`).
+- Left for later, recorded in the roadmap: surgery's own surgeon pick (2.22.9); husk cures (not in the 2.22.6 list); the
+  R23 legacy tags stay until the old paths go (2.22.9); the fracture, bleeding and organ tests read the adapters' aliases
+  and the surgery and triage guards ask `Capabilities` (2.22.7; only the arrest test and the blood guards do now);
+  `Modules.Patched` for patch-less owners and one binding record per old body (2.22.10); the blood objectives' merge
+  (AIObjectiveDrawBlood modes, AIObjectiveBloodTest, AIObjectiveDose) was cut (first in the cut order).
+- A diving-suit trip DivingGear starts itself (priority 59.6) can still take over a kept carry, as in 2.22.5.
+- If one merged medical patch fails to bind (a vanilla rename), every old body on that method is off together (before:
+  only that module's). The binding report counts 8 records under 「醫療補丁」 instead of 17 under their old modules.
+- Not seen in game yet: the plans and their one reason with real casualties, the board's Treat picks under fire, the
+  outside retries and cover, a crisis craft, a kept carry.
+- Deviations from the spec, kept on purpose:
+  - D-6.12: stock draws and typing are calm only; a dying patient's emergency draw keeps 2.22.5's gate (not while boarded)
+    and, with `rescueboard` on, is also blocked in combat, flooding, abandon and while an enemy sub is about, but not by a
+    dead letter (that very patient's dead letter would block the draw that ends it);
+  - only Teamwork's medic resupply moved onto the board; take-over, supply, ammo, clear-path and battery errands keep
+    their 2.22.5 path;
+  - the Carry offer is still published by Teamwork's stretcher scan (its destination is Teamwork's) and only granted by
+    the board;
+  - the Carry appraisal times the walk to the patient; the drag is the stake's WorkCarry for every bot (A48);
+  - a crisis craft takes over an unfinished normal crafting job (「危機做藥優先」), not counted as a failure;
+  - the care plan's Held reason is a station rule and Unaware is read from the appraisal (A58); a stasis-held or unknown
+    patient has no Treat offer and so no plan;
+  - the outside reason's words for a rescue that is not the board's run come from that path (`OutsideRescue.Status`).
+
+### For developers
+- New: `CarePlan` (Medical/Plan: steps, reason, follow-ups, words, checks), `CareStakes`, `CareStep`/`CareBlock`,
+  `Patients.Appraise` (Treat/Carry/SeekCare cells), `Casualty.Feed` (IncidentKind.Casualty), `RescueRunMachine` and
+  `OutsideRescue.Board/Grant/Ends`, `BuddyAid.Board`, `Rounds.Board`, `Teamwork.Board`, `MedicalCrafting.Crisis/CrisisJob`,
+  `BloodBank.Board`, `BloodTypes.Board`, `SuitRun.EvacCarry`, `RescuePatches`/`TreatPatches` (module 「醫療補丁」),
+  `MemoSuitable`, `RescueGate.AllowsCached`, `MedicalKnowledge.ConceptSet/HasBloodTypes`, `FailMemory.LongestLeft`,
+  `ShipMode.EnemyOpen`, `Leases.AllInto`.
+- The merge rule: one CWP patch per vanilla method; each old body runs in its old order and only while its old module is
+  on (`RescuePatches.OwnerOn`: `!Modules.Gated` for an owner without patches, `Modules.Patched` otherwise). 醫藥 (c)
+  flags a foreign patch inside a merged priority span.
+- The medical back-offs live in `FailMemory` with `rescueboard` on, each on its own sub-key of the patient's Treat key
+  (1 the rescue gate's pause, 2 the failed fetch, 3 the Treat back-off), so the lease core never holds them.
+- Ratchets (lowered only): R17 201, R29 173, R33 0 (new: untagged medical owner picks); R19 stays 12 (the memo's five
+  methods are on the hot-path list).
+- `inspect.ps1 compare`, server build, per merge: C0 → K2 244, K2 → K4 148, K4 → K3 333, K3 → K1 239 differences (C0 →
+  integrated 955: gone 41, new 770, changed 144; every difference sits behind a new switch); integrated → review 124
+  (gone 6, new 58, changed 60).
+- REFERENCES R64-R79.
+
+### Review fixes (same switches)
+- **Care plan:** a player treated by another player (or a bot at his side without a lease yet) counts as a hand, so the
+  plan, F3 and the casualty incident agree and nobody radios "nobody can reach you"; care.nobody speaks short localised
+  words (new lines `care.why.*`) instead of the internal reason, is not said for an unknown patient or queued work, is
+  said by a bot (never a player medic) and uses its minute only when said; the orange 沒人治 line is for life plans only
+  and the round's 最常見原因 counts each kind once per plan; a Life plan's missing remedies are only those for its life
+  afflictions, so a crisis craft can't make a cast while the patient dies of a tamponade; the reasons are cached (no
+  strings built every second); the outside reason is built in the plan from the run's state.
+- **Follow-ups:** offered only while some bot's vanilla rescue would take the patient; a visit is done only when its step
+  is gone, and a visit that changed nothing is not repeated until the patient's afflictions change.
+- **Treat back-off:** noted on its own sub-key, so the life floor sets it aside again for a dying patient whose only carer
+  was just backed off (2.21.1's guarantee); the lease core no longer refuses that carer.
+- **Blood:** the blood-type checks ask `NtBridge.Present || Capabilities.Has(BloodTypes)`, so a `cwp_board legacy` round
+  or `<Integrations neurotrauma="false">` no longer turns transfusions off; the emergency draw is also barred while an
+  enemy sub is about.
+- **Outside rescue:** one hostile gap for waiting and going (no flip every second), the wait counts across returns so
+  `coverwait` runs out, the cover line once per guard, and a covered rescuer is not aborted at 8 m; a threat abort no
+  longer keeps the only suited rescuer off for 60 s; a lost grip at the airlock no longer ends the rescue as done while
+  the patient lies in an unsettled room; the give-up names the rescuer who went out; the cover self-check (b) tests the
+  water party, not a reason string; the wait line is said by the run's rescuer; runs are cancelled when the board's jobs
+  go off; a lane-only wait never gives up.
+- **Buddy aid:** a helper pulled to other work keeps the door request (no false failure, no 30 s pause); "no gear aboard"
+  is said only when no bot can bring the gear at all.
+- **Crisis craft:** the take-out is offered from the started batch until it is collected; only a carer takes it out
+  (so it ends up with someone who can treat); "under way" means a fabricator making it, not the normal job's retry
+  table; the lease rule and the self-check read the same leases.
+- **Evacuation carry:** kept only for a downed patient on a path out of the room, weighed for climbing and swimming;
+  a bot treating in place is no carry.
+- **Docs and settings:** `coverwait` has a description; outsideretry, coverwait and craftincrisis say they need
+  `rescueboard`; the Cooldowns and FailMemory summaries name the medical back-offs; the BattleDoors report reads
+  BattleDoors' own set (A38 retired).
+- Not fixed, with the reason: the carry's margin against the room's clock stays 0 as the spec says (the evacuation already
+  starts `evacmargin` early, and a margin on top would drop every carry at once).
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

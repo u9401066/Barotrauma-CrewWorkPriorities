@@ -11,6 +11,14 @@
   <cwpline.care.surgery.handoff.none>Off to operate. I'm handing the reactor over.</cwpline.care.surgery.handoff.none>
   <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
   <cwpline.care.nobody>[player], nobody can get to you right now ([why]). [advice]</cwpline.care.nobody>
+  <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->
+  <cwpline.care.why.missing>we have no [item] aboard</cwpline.care.why.missing>
+  <cwpline.care.why.reach>the medicine can't be reached right now</cwpline.care.why.reach>
+  <cwpline.care.why.cover>there's [enemy] outside, we need cover</cwpline.care.why.cover>
+  <cwpline.care.why.outside>nobody can go outside right now</cwpline.care.why.outside>
+  <cwpline.care.why.rule>a rule keeps us away</cwpline.care.why.rule>
+  <cwpline.care.why.surgery>we're waiting for the surgery slot</cwpline.care.why.surgery>
+  <cwpline.care.why.busy>everyone who could go is busy</cwpline.care.why.busy>
   <cwpline.care.advice.come>Come to the medbay if you can walk.</cwpline.care.advice.come>
   <cwpline.care.advice.self>You have [item] on you, use it yourself first.</cwpline.care.advice.self>
   <cwpline.care.deferred>I'll do [patient]'s [then] now, we put it off earlier.</cwpline.care.deferred>

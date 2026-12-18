@@ -331,6 +331,27 @@ a list, every item a status and every waiver a reason, no restored door touched 
 running in a crisis) and 查看 (the clue machine agrees with the clue list, Ship surveys staffed or dead-lettered), and 狀態機
 gains the mirrors line. The 狀態機 group's spec count is now 11/11. Only failures print.
 
+### Lines to look for in the first 2.22.6 rounds
+
+2.22.6 has only been through the offline checks and one review round on the code; it has never run in the game. Play a
+normal round with some wounded (a fight or a breach), ideally someone down outside with a monster near and, on a Neurotrauma
+ship, a patient who needs blood, then send the round lines 醫療, 出艙救援 and 撤離 and the `[CWP RESULT]` line.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Care plan (`<CareFixes careplan>`) | `[CWP 急救] <patient>（生命 …）→ 計畫：<steps>；<bot> 去（… 條命）`; for a life at stake nobody reached, the orange `<patient> 沒人治：<reason>（來源：計畫）` (other plans write it as detail). A conscious player waiting is told 「[player]，現在沒人能過去治你（<short reason>）。[advice]」 at most once a minute, never while someone treats them. Round line 「醫療：病人 N、計畫 M、死信 d（最常見原因：…）」. |
+| Follow-ups (careplan) | `[CWP 急救] <patient> 的延後治療：<then> → <bot> 去` in calm, then `… 的延後治療做完了：<then>`; 「延後治療 x（完成 y）」 on the 醫療 line. The same patient should not get the same visit again and again. |
+| Board care (`<CareFixes rescueboard explicitstakes>`) | Grants of Treat/Carry in `cwp_board` with the stake in lives; `care_dead` on RESULT. A dying patient whose only carer was just backed off still gets him. |
+| Outside rescue (`<CareFixes outsideretry coverwait>`) | `[CWP 出艙救援] … 換路`, `水中小隊 <guard> 已出發，一起出去` (once per guard), `<rescuer> 放棄救 <patient>：<why>` (once per wait). Round line 「出艙救援：N 次，帶回 a、換路 r、等掩護 w、放棄 g；沉默放棄 0」: 沉默放棄 must be 0. |
+| Crisis craft (`<CareFixes craftincrisis>`) | `[CWP 醫藥] …：<bot> 做 1 批 <item>（擋住 <patient> 的救命治療；…）`, then `<carer> 去<fabricator>取出 <item>`; 「做藥（危機中）k」 on the 醫療 line. A red `危機做藥不合規則` is a bug to send. |
+| Evacuation carry (`<CareFixes evaccarry>`) | 「[room]快撐不住了，我帶著[patient]一起撤！」 and the 撤離 line's 「帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）」: 來得及卻放下 must be 0. |
+
+`cwp_board check`: 醫藥 (a)-(i) (one publisher per key, one reason for every 沒人治, the patch spans, crisis crafts by
+the rule, a casualty run for every life plan, the memo's samples, the brief's steps under the frame cap, the medical
+back-offs no longer than their seconds, the declared emitters found), 出艙救援 (a) no silent give-up, (b) a waiting run
+covered by the water party, (c) no reused exit, and 撤離 (a) no casualty dropped in time. The 狀態機 group's spec count is
+now 13/13. Only failures print.
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

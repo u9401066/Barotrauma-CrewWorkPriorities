@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             var target = typingTarget;
-            if (!OnBoard || target == null || test.Objective != null || !MedicalKnowledge.Settings.SafeBlood || !NtBridge.Present) { return; }
+            if (!OnBoard || target == null || test.Objective != null || !MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes) { return; }
             if (target.Removed || target.IsDead || Known(target) != null || (ShipMode.Live && !ShipMode.Calm))
             {
                 typingTarget = null;

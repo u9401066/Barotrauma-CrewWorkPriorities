@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             if (!patient.IsIncapacitated) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
             bool live = run.Lease != null && run.Lease.Live;
             bool holding = live && run.Objective != null && run.Objective.Holding;
-            if (!holding && !IsCandidate(patient, out _))
+            if (!holding && !IsCandidate(patient, out _) && !StillBringing(run, live))
             {
                 bool inside = patient.Submarine != null || (patient.CurrentHull ?? patient.AnimController?.CurrentHull) != null;
                 if (inside && run.Machine && StateOf(run) == RescueRunState.Bringing && Fire(run, RescueRunEvent.Inside, now, "人在船內了") == RescueRunState.Done)
@@ -122,7 +122,10 @@ namespace CrewWorkPriorities
             if (state == RescueRunState.Going || state == RescueRunState.Retry)
             {
                 if (holding) { state = Fire(run, RescueRunEvent.Grip, now, $"{run.Objective.Rescuer.Name} 抓到人了"); }
-                else if (!live && NearestHostile(patient.WorldPosition, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap))
+                // 2.22.6 review (rescue-1): the same gap Waiting holds on (the critical one while bleeding out, never past the
+                // abort gap), and not while the water party's cover is out: Waiting would clear again at once.
+                else if (!live && NearestHostile(patient.WorldPosition, Math.Min(WaitHold(BleedingOut(patient)), AIObjectiveOutsideRescue.AbortGap), out var enemy, out float gap) &&
+                    !CoverOut(patient, out _))
                 {
                     Fire(run, RescueRunEvent.Threat, now, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                     return;
@@ -144,6 +147,17 @@ namespace CrewWorkPriorities
                 if (!live && NearestHostile(patient.WorldPosition, AIObjectiveOutsideRescue.AbortGap, out _, out _)) { return; }
             }
             PublishRun(run);
+        }
+
+        /// <summary>
+        /// The granted rescuer lost the grip for a moment at the hatch with the patient already in a hull that is neither
+        /// settled nor livable (an airlock): the objective decides the end (its Accepts), not this second's look (rescue-4).
+        /// </summary>
+        private static bool StillBringing(Run run, bool live)
+        {
+            if (!live || run.Objective == null || run.Objective.Finished) { return false; }
+            var hull = run.Patient.CurrentHull ?? run.Patient.AnimController?.CurrentHull;
+            return hull != null && !Settled(hull) && !Livable(hull);
         }
 
         /// <summary>"（沒有人能去：…）" when no grant is live and some bot was refused, else "".</summary>

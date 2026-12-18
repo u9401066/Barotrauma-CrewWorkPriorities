@@ -4,8 +4,9 @@
 // ErrandSource.BloodBank 4, Target the donor): the stock's draw a Rest job of Weights.BloodDrawPoints (20), only in the ship
 // mode's Calm; a patient's draw or test a Life-class job with the crisis craft's stake (CareStakes.Craft: the blood is half of
 // saving the life, APPROX A47) when the patient's plan gives a clock, else Rest points of a life. D-6.12 ("never in a
-// crisis") is kept for the donor's sake as: no draw at all in a hard ship mode (Combat, Flooding, Abandon) or while boarded;
-// the patient's own dead letter (which alone makes ShipMode.Crisis) does not stop the draw that would end it. The appraisal
+// crisis") is kept for the donor's sake as: no draw at all in a hard ship mode (Combat, Flooding, Abandon), while an enemy
+// vessel is open (2.22.6 review rescue-7: ShipMode.Crisis's other part) or while boarded; the patient's own dead letter (the
+// third part of ShipMode.Crisis) does not stop the draw that would end it. The appraisal
 // is WhyNotDrawer, an empty pack within reach (a draw), the donor approachable, the walk; the grant starts the old objective.
 // The old pick's RosterSweep.Claim runs only with <CareFixes rescueboard> off.
 using Barotrauma;
@@ -44,11 +45,20 @@ namespace CrewWorkPriorities
         /// <summary>The draw or test wanted now (null: none).</summary>
         private static Wanted want;
 
-        /// <summary>A hard ship mode (Combat, Flooding, Abandon) while the ship mode is live: no draw, the donor would be a second casualty.</summary>
-        private static bool HardMode() => OnBoard && ShipMode.Live && ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon;
+        /// <summary>
+        /// ShipMode.Crisis without the dead letters (a hard mode, Combat, Flooding, Abandon, or an enemy vessel open) while the
+        /// ship mode is live: no draw, the donor would be a second casualty (D-6.12).
+        /// </summary>
+        private static bool HardMode() => OnBoard && ShipMode.Live && (ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon || ShipMode.EnemyOpen);
 
         /// <summary>The hard mode in words (the decision's wait line).</summary>
-        private static string HardWords() => ShipMode.Mode switch { ShipModeState.Combat => "戰鬥中", ShipModeState.Flooding => "進水中", _ => "棄船中" };
+        private static string HardWords() => ShipMode.Mode switch
+        {
+            ShipModeState.Combat => "戰鬥中",
+            ShipModeState.Flooding => "進水中",
+            ShipModeState.Abandon => "棄船中",
+            _ => "有敵船的狀況中",
+        };
 
         /// <summary>The decision wants this draw or test on the board.</summary>
         private static void Want(bool test, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)

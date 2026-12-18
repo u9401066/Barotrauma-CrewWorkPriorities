@@ -28,6 +28,13 @@ namespace CrewWorkPriorities
             public Character GateBot;
             /// <summary>The first block of the solve (its words).</summary>
             public string First;
+            /// <summary>Bots let through this solve only by the life floor (their Treat back-off set aside).</summary>
+            public int FloorPass;
+            /// <summary>
+            /// The last solve's feasible bots other than those the floor let through (-1: no last solve). 2.22.6 review
+            /// (care-3): 0 opens the life floor for a Life patient, as 2.21.1's floor pass did (one solve later: APPROX A59).
+            /// </summary>
+            public int LastOthers = -1;
         }
 
         /// <summary>A block for a medical offer the appraisal doesn't know.</summary>
@@ -139,8 +146,9 @@ namespace CrewWorkPriorities
             }
             if (t.At != now)
             {
+                t.LastOthers = now - t.At <= TallyFresh && t.Asked > 0 ? t.Feasible - t.FloorPass : -1;
                 t.At = now;
-                t.Asked = t.Feasible = t.Gate = 0;
+                t.Asked = t.Feasible = t.Gate = t.FloorPass = 0;
                 t.GateBot = null;
                 t.First = null;
             }
@@ -193,17 +201,17 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The first rule that bars the bot from the patient's Treat task (null: none): the failure memory (not its holder),
         /// itself, the caregiver rule of the mode (profile: caregivers and first-aiders only; skill: anyone fit for a life),
-        /// WhyNotTreat's rules with the cached rescue gate, the passengers' rule.
+        /// WhyNotTreat's rules with the cached rescue gate, the passengers' rule. The Treat back-off (its own sub-key,
+        /// BackOffKey) is one of WhyNotTreat's rules; with &lt;CareFixes treatbackoff&gt; on it never holds the life floor: a
+        /// Life patient for whom the last solve found no other feasible bot (2.22.6 review care-3, 2.21.1 T).
         /// </summary>
         private static string TreatBlock(Character bot, Character p, in WorkOffer offer, double now, TreatTally t)
         {
             if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, now) is string kept) { return kept; }
             if (bot == p) { return CarePlan.BarWords(TreatBar.Self); }
-            if (!WorldState.IsCaregiver(bot) && Config.GetProfile(bot)?.FirstAid != true && (!CaregiversBySkill || offer.Class != WorkClass.Life))
-            {
-                return CarePlan.BarWords(TreatBar.NotCaregiver);
-            }
-            var bar = Bar(bot, p, bot.AIController as HumanAIController, false, false, true, out _);
+            if (!MayTreatAtAll(bot, offer.Class == WorkClass.Life)) { return CarePlan.BarWords(TreatBar.NotCaregiver); }
+            bool floor = offer.Class == WorkClass.Life && t.LastOthers == 0;
+            var bar = Bar(bot, p, bot.AIController as HumanAIController, floor, false, true, out _);
             if (bar == TreatBar.Gate)
             {
                 t.Gate++;
@@ -211,8 +219,25 @@ namespace CrewWorkPriorities
             }
             if (bar != TreatBar.None) { return CarePlan.BarWords(bar); }
             if (Outsider(p) && !Passengers.MayTreat(bot, p)) { return CarePlan.BarWords(TreatBar.Passenger); }
+            if (floor && Fixes.TreatBackoff.On && BackedOff(bot, p)) { t.FloorPass++; }
             return null;
         }
+
+        /// <summary>
+        /// The caregiver rule of the mode (§3.3 step 3): a caregiver or a bot with the first-aid profile; in skill mode anyone
+        /// for a life. Also who may take a made life-saver out of a fabricator (2.22.6 review supplies-2).
+        /// </summary>
+        internal static bool MayTreatAtAll(Character bot, bool life) =>
+            bot != null && (WorldState.IsCaregiver(bot) || Config.GetProfile(bot)?.FirstAid == true || (CaregiversBySkill && life));
+
+        /// <summary>The sub-key of a patient's Treat key that holds the Treat back-off (never offered or leased; RescueGate's pause is 1, the fetch 2).</summary>
+        internal const int BackOffSub = 3;
+
+        /// <summary>
+        /// The failure memory's key of the Treat back-off on <paramref name="p"/>: a sub-key, so the lease core and the board's
+        /// cell (which read the offer's own key) never hold it; only WhyNotTreat's back-off rule does, with its life floor.
+        /// </summary>
+        internal static WorkKey BackOffKey(Character p) => new WorkKey(WorkKind.Treat, p?.ID ?? 0, BackOffSub);
 
         /// <summary>
         /// A Carry appraisal (§3.3): not the patient, not a caregiver (the stretcher's rule: a medic stays with the patients),
@@ -281,6 +306,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A board Treat lease's end (§3.11): one that ran out without the bot showing up passes it over through FailMemory
         /// (Cooldowns.TreatBackOff, 20 s as the owner's table), only when it really didn't come (2.21.1 T: RosterSweep.Penalised).
+        /// Noted on BackOffKey (2.22.6 review care-3): the life floor can set it aside, as the owner's floor pass did.
         /// </summary>
         private static void TreatBoardEnded(BoardLease lease, LeaseEnd end, string why)
         {
@@ -291,7 +317,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Audit.Count(Audit.Mechanism.Treat, "退避 20 秒");
-            FailMemory.Note(lease.Bot, lease.Key, EndCause.TreatBackOff, Timing.TotalTime);
+            if (PatientOf(lease) is Character p) { FailMemory.Note(lease.Bot, BackOffKey(p), EndCause.TreatBackOff, Timing.TotalTime); }
         }
 
         /// <summary>A board SeekCare grant: the wounded bot's seek objective is bound (its presence: the objective alive).</summary>

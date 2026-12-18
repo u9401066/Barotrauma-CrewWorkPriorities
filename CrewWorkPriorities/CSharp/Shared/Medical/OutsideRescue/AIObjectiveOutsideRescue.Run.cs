@@ -46,6 +46,12 @@ namespace CrewWorkPriorities
         /// <summary>The run's failed exits (shared with the run; never gone through again).</summary>
         internal HashSet<Hull> Avoid { get; init; }
 
+        /// <summary>
+        /// The run's cover is out (2.22.6 review rescue-1: the water party's guard is outside or at an exit): the abort gap's
+        /// Threat is not raised while it holds, as the run let the rescuer go out with the guard. Null: no cover.
+        /// </summary>
+        internal System.Func<bool> Covered { get; init; }
+
         /// <summary>The run's answer to a failed way: true when it found another exit (set in <see cref="Exit"/>).</summary>
         internal System.Func<AIObjectiveOutsideRescue, string, Hull, bool> Blocked { get; init; }
 

@@ -67,12 +67,13 @@
   <cwp.setting.carefixes.rescueboard>Care assigned by the work board</cwp.setting.carefixes.rescueboard>
   <cwp.setting.carefixes.rescueboard.desc>Who treats, carries, does the ward round, draws or types blood is decided by the work board (distance, medical skill, risk).</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>Outside rescue tries another way</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why.</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. Needs 'Care assigned by the work board'.</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>Outside rescue: wait for cover (s)</cwp.setting.carefixes.coverwait>
+  <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way' and 'Care assigned by the work board'.</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.evaccarry>Evacuate with the casualty</cwp.setting.carefixes.evaccarry>
   <cwp.setting.carefixes.evaccarry.desc>A bot dragging a casualty takes them along when evacuating if there is still time at dragging speed.</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item.</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Needs 'Care assigned by the work board'; off, calm crafting also goes back to the old pick.</cwp.setting.carefixes.craftincrisis.desc>
   <cwp.setting.combatfixes.standaside>Non-fighters stand aside</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>Non-combat roles do not brawl with an armed boarder while someone shoots at it.</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>Stand aside from every enemy</cwp.setting.combatfixes.standasideall>

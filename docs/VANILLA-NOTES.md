@@ -712,6 +712,23 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 - **Nobody takes an item out of a character's inventory.** A player who keeps the bracket's extinguisher holds it for
   good: vanilla's AI and CWP's swap only take items lying in containers or on the floor.
 
+## Rescue targets, treating in place and fabricator output (2.22.6)
+
+- **Vanilla's rescue skips a patient it can't help.** `AIObjectiveRescueAll.IsValidTarget` needs the vitality below the
+  rescuer's threshold and a treatable affliction (AIObjectiveRescueAll.cs :149–176), so a patient left with only a
+  temporary remedy's marker is no target: a bot sent to him would stand there. CWP's deferred follow-up asks it (with
+  CWP's postfixes) before it offers the job. (Ref R79)
+- **Treating in place looks like dragging.** `AIObjectiveRescue.GiveTreatment` selects the patient while it applies a
+  treatment (`SelectCharacter`, AIObjectiveRescue.cs :257 ff.), and `Character.CanRunWhileDragging` is false for any
+  selected character who is not incapacitated (Character.cs :2306–2312). "Can't run while dragging" is therefore true for
+  a medic standing still; CWP's evacuation keeps a carry only for a downed patient on a path out of the room. (Ref R67, R68)
+- **Nobody takes medicine out of a fabricator's output.** Vanilla's first aid looks in inventories and containers it may
+  take from, not a fabricator's output slot, though the item already counts as aboard; CWP's crisis craft takes out what
+  its batch made.
+- **A lease ends after the actuator abandons its objective.** In CWP's executor the actuator's end (which abandons a
+  still-running objective and notes a failure) runs before the kind's own end; a kind that wants to tell "pulled away"
+  from "failed" reads the lease's end cause, not `Abandon`.
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

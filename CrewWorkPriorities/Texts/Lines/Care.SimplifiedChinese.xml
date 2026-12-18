@@ -10,7 +10,15 @@
   <cwpline.care.surgery.handoff>先去开刀，反应堆交给[who]。</cwpline.care.surgery.handoff>
   <cwpline.care.surgery.handoff.none>先去开刀，反应堆先交出去。</cwpline.care.surgery.handoff.none>
   <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
-  <cwpline.care.nobody>[player]，现在没人能过去治你（[why]），[advice]</cwpline.care.nobody>
+  <cwpline.care.nobody>[player]，现在没人能过去治你（[why]）。[advice]</cwpline.care.nobody>
+  <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->
+  <cwpline.care.why.missing>船上没有[item]</cwpline.care.why.missing>
+  <cwpline.care.why.reach>需要的药一时拿不到</cwpline.care.why.reach>
+  <cwpline.care.why.cover>外面有[enemy]，要等掩护</cwpline.care.why.cover>
+  <cwpline.care.why.outside>现在没人能出舱</cwpline.care.why.outside>
+  <cwpline.care.why.rule>规则不让人过去</cwpline.care.why.rule>
+  <cwpline.care.why.surgery>要等手术排程</cwpline.care.why.surgery>
+  <cwpline.care.why.busy>能去的人都在忙</cwpline.care.why.busy>
   <cwpline.care.advice.come>能走的话往医务室来。</cwpline.care.advice.come>
   <cwpline.care.advice.self>你身上有[item]，先自己用。</cwpline.care.advice.self>
   <cwpline.care.deferred>我来帮[patient]做之前延后的[then]。</cwpline.care.deferred>

@@ -9,7 +9,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The failure memory (SPEC-2.22.2 §2.5): the same bot is kept off the same task for a while after its lease ended for a
     /// cause (<see cref="Cooldowns"/>). 2.22.2 notes only the actuated kinds' ends (Actuator.Ended); the features' own
-    /// back-offs move here over 2.22.3–2.22.6. Keyed by the bot and the task, not the task alone: another bot may take it.
+    /// back-offs moved here by 2.22.6 (the medical ones, behind &lt;CareFixes rescueboard&gt;: RescuePause, FetchFailed,
+    /// TreatBackOff on sub-keys the lease core doesn't read). Keyed by the bot and the task, not the task alone: another bot may take it.
     /// </summary>
     internal static class FailMemory
     {

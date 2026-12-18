@@ -131,6 +131,9 @@ namespace CrewWorkPriorities
             foreach (var stale in waits.Keys.Where(p => !IsCandidate(p, out _)).ToList()) { waits.Remove(stale); }
             // 2.22.6 (rescueboard): the board's job source (Publish) picks the rescuer; this own pick is the 2.22.5 path.
             if (OnBoard) { return; }
+            // 2.22.6 review (rescue-9): the board's runs end when it stops sending (its source isn't called with the jobs off),
+            // so a stale run can't come back with a second rescuer.
+            if (runList.Count > 0) { CancelRuns("出艙救援不經工作板了"); }
             foreach (var patient in Character.CharacterList)
             {
                 if (!IsCandidate(patient, out _) || jobs.ContainsKey(patient)) { continue; }
@@ -143,7 +146,7 @@ namespace CrewWorkPriorities
                 // Bleeding out: waiting for the enemies to leave is waiting for the patient to die (seen in play: the
                 // bandits stayed 6 m away until it was over). Only one right next to the patient holds the rescue back.
                 bool bleeding = BleedingOut(patient);
-                float hold = bleeding ? Math.Min(Settings.HostileGap, CriticalHostileGap) : Settings.HostileGap;
+                float hold = WaitHold(bleeding);
                 if (NearestHostile(patient.WorldPosition, hold, out var enemy, out float gap))
                 {
                     waits[patient] = ($"等待：附近還有 {enemy.DisplayName}", now + WaitRecheck);
@@ -230,6 +233,9 @@ namespace CrewWorkPriorities
 
         /// <summary>With the patient bleeding out, only a hostile this close holds a rescue back.</summary>
         private const float CriticalHostileGap = 500f;
+
+        /// <summary>The distance within which a hostile holds the rescue back (the critical gap while the patient bleeds out).</summary>
+        internal static float WaitHold(bool bleeding) => bleeding ? Math.Min(Settings.HostileGap, CriticalHostileGap) : Settings.HostileGap;
 
         /// <summary>Still bleeding, or already past zero vitality, or dying by the forecast: minutes, not more.</summary>
         internal static bool BleedingOut(Character patient) => patient.Bleeding > 5f || patient.Vitality < 0f || Triage.Urgent(patient);

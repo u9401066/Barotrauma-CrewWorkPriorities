@@ -65,6 +65,18 @@ namespace CrewWorkPriorities
             public float Gap;
             /// <summary>Since when the run waits with a hostile in the gap and no cover (NaN: not now; self-check (b)).</summary>
             public double Uncovered = double.NaN;
+            /// <summary>
+            /// Seconds spent in Waiting before the current stay (2.22.6 review rescue-1: coverwait is the run's whole wait, so
+            /// a Threat that sends a going run back doesn't start the wait over).
+            /// </summary>
+            public double WaitSpent;
+            /// <summary>The water party's guard the cover line last named (the line once per guard, rescue-1).</summary>
+            public Character CoverGuard;
+            /// <summary>
+            /// The run follows a give-up for want of cover on this patient while the same hostile stays (2.22.6 review rescue-8,
+            /// experience-3): it waits and gives up without a line or a count, until the hostile leaves or cover comes.
+            /// </summary>
+            public bool Quiet;
             /// <summary>The live grant: its lease and the objective it runs (null: none).</summary>
             public BoardLease Lease;
             /// <summary>The objective of <see cref="Lease"/>.</summary>
@@ -140,9 +152,14 @@ namespace CrewWorkPriorities
             run.Job = NewJob(run);
             runs[patient] = run;
             runList.Add(run);
+            if (machine && quiet.Contains(patient))
+            {
+                // The same wait as the run that gave up (rescue-8): no new line, not a new run in the round's count.
+                run.Quiet = run.WaitSaid = run.Waited = true;
+            }
             if (machine)
             {
-                RunCount++;
+                if (!run.Quiet) { RunCount++; }
                 RunMachine(now).Begin(patient.ID, patient.Name, now, $"{DistanceToMainSub(patient.WorldPosition) / 100f:0} 公尺外");
             }
             return run;
@@ -150,19 +167,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The Waiting second: no hostile in the gap and no turret lane → Clear; a hostile with the water party's cover out or
-        /// at an exit → Clear (they go together); otherwise wait, the line once per run; past coverwait → NoWay → GaveUp.
+        /// at an exit → Clear (they go together); otherwise wait, the line once per run; past coverwait (the run's whole wait,
+        /// rescue-1) with a hostile → NoWay → GaveUp. A turret lane alone waits without a limit (the gunner is asked to hold;
+        /// 2.22.5 waited quietly, rescue-8).
         /// </summary>
         private static void Wait(Run run, double now)
         {
             var patient = run.Patient;
             bool bleeding = BleedingOut(patient);
-            float hold = bleeding ? Math.Min(Settings.HostileGap, CriticalHostileGap) : Settings.HostileGap;
-            bool hostile = NearestHostile(patient.WorldPosition, hold, out var enemy, out float gap);
+            bool hostile = NearestHostile(patient.WorldPosition, WaitHold(bleeding), out var enemy, out float gap);
             string lane = hostile ? null : FiringLanes.RescueHold(patient);
             if (!hostile && lane == null)
             {
-                run.Uncovered = double.NaN;
-                Fire(run, RescueRunEvent.Clear, now, run.Waited ? "敵人離開了" : "附近沒有敵人");
+                Cleared(run, now, run.Waited ? "敵人離開了" : "附近沒有敵人");
                 return;
             }
             if (hostile)
@@ -171,13 +188,17 @@ namespace CrewWorkPriorities
                 run.Gap = gap;
                 if (CoverOut(patient, out var guard))
                 {
-                    run.Uncovered = double.NaN;
-                    Log.Key(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：水中小隊 {guard.Name} 已出發，一起出去（{enemy.DisplayName} {gap / 100f:0} 公尺）", Color.LightGreen);
-                    Fire(run, RescueRunEvent.Clear, now, $"水中小隊 {guard.Name} 已出發");
+                    if (guard != run.CoverGuard)
+                    {
+                        run.CoverGuard = guard;
+                        Log.Key(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：水中小隊 {guard.Name} 已出發，一起出去（{enemy.DisplayName} {gap / 100f:0} 公尺）", Color.LightGreen);
+                    }
+                    Cleared(run, now, $"水中小隊 {guard.Name} 已出發");
                     return;
                 }
                 if (double.IsNaN(run.Uncovered)) { run.Uncovered = now; }
             }
+            else { run.Enemy = null; }
             if (!run.Waited)
             {
                 run.Waited = true;
@@ -188,12 +209,24 @@ namespace CrewWorkPriorities
                 run.WaitSaid = true;
                 SayWait(run, hostile ? enemy : null, gap, lane, bleeding);
             }
-            if (InState(run, now) < runWait) { return; }
-            string why = hostile ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）" : $"等不到開火停下（{lane}）";
-            GiveUp(run, RescueRunEvent.NoWay, why, now);
+            if (!hostile || run.WaitSpent + InState(run, now) < runWait) { return; }
+            GiveUp(run, RescueRunEvent.NoWay, $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺）", now);
         }
 
-        /// <summary>The wait's line (outside.wait, a Life line, once per run) and its key line.</summary>
+        /// <summary>Waiting → Going: the wait so far is kept (coverwait is per run), the quiet follow-up ends (the hostile left or cover came).</summary>
+        private static void Cleared(Run run, double now, string why)
+        {
+            run.Uncovered = double.NaN;
+            run.WaitSpent += InState(run, now);
+            run.Quiet = false;
+            quiet.Remove(run.Patient);
+            Fire(run, RescueRunEvent.Clear, now, why);
+        }
+
+        /// <summary>
+        /// The wait's line (outside.wait, a Life line, once per run) and its key line. Said by the run's rescuer when it has one
+        /// (spec-11: the one who waits to go), else by a suited crewmate at home (nobody holds the job yet).
+        /// </summary>
         private static void SayWait(Run run, Character enemy, float gap, string lane, bool bleeding)
         {
             var patient = run.Patient;
@@ -202,7 +235,8 @@ namespace CrewWorkPriorities
                 ? $"[CWP 出艙救援] {patient.Name}：等掩護（{enemy.DisplayName} {gap / 100f:0} 公尺{(bleeding ? "，傷患在失血，只等貼身的敵人" : "")}{party}）"
                 : $"[CWP 出艙救援] {lane}（lanerescue）", Color.Orange);
             if (enemy == null) { return; }
-            var speaker = Speech.Anyone(c => HomeScope.IsAtHome(c) && HumanAIController.HasDivingSuit(c, MinTank, true, true));
+            var speaker = run.Objective?.Rescuer ?? (run.Lease != null && run.Lease.Live ? run.Lease.Bot : null)
+                ?? Speech.Anyone(c => HomeScope.IsAtHome(c) && HumanAIController.HasDivingSuit(c, MinTank, true, true));
             string text = Lines.Get("outside.wait", "[patient]附近有[enemy]，等掩護一起出去！", ("patient", patient.DisplayName), ("enemy", enemy.DisplayName));
             Speech.Say(speaker, Talk.Help, Topic.Rescue, text, $"cwpoutsidewait{patient.ID}", $"outside:{patient.ID}", run.Stake, 60f);
         }
@@ -264,110 +298,6 @@ namespace CrewWorkPriorities
             Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {objective.Rescuer.Name} 又走了換路前失敗的出口 {Storage.HullName(exit)}（救 {objective.Patient?.Name}）");
         }
 
-        /// <summary>
-        /// GaveUp (from Waiting or Retry by NoWay, from Going, Retry or Bringing by Lost): the outside.giveup Life line (the rescuer,
-        /// else anyone who can speak), one problem line with the reason, the cooldown before a new run; the run ends.
-        /// </summary>
-        private static void GiveUp(Run run, RescueRunEvent ev, string why, double now)
-        {
-            if (run.Ended) { return; }
-            var state = Fire(run, ev, now, why);
-            if (state != RescueRunState.GaveUp)
-            {
-                RunMachine(now).Set(run.Patient.ID, RescueRunState.GaveUp, now, run.Patient.Name, why);
-                Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {run.Patient.Name} 的救援在「{state}」收到 {ev}，表上沒有往放棄的路，仍照放棄處理");
-            }
-            var patient = run.Patient;
-            var rescuer = run.Objective?.Rescuer;
-            string who = rescuer != null ? rescuer.Name : "沒人";
-            Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {who} 放棄救 {patient.Name}：{why}", Color.Orange);
-            string text = Lines.Get("outside.giveup", "我沒辦法把[patient]帶回來（[why]），需要別人幫忙！", ("patient", patient.DisplayName), ("why", why));
-            var stake = run.Stake;
-            if (!Speech.Say(rescuer, Talk.Help, Topic.Rescue, text, $"cwpoutsidegiveup{patient.ID}", $"outside:{patient.ID}", stake, 0f))
-            {
-                Speech.Say(Speech.Anyone(), Talk.Help, Topic.Rescue, text, $"cwpoutsidegiveup{patient.ID}", $"outside:{patient.ID}", stake, 0f);
-            }
-            if (string.IsNullOrEmpty(why)) { Silent++; }
-            else
-            {
-                giveUpWhy.TryGetValue(why, out int n);
-                giveUpWhy[why] = n + 1;
-            }
-            GaveUp++;
-            cooldowns[patient] = (why, now + FailCooldown);
-            End(run, RunEnd.GaveUp, why);
-        }
-
-        /// <summary>
-        /// Ends a run: the machine forgets it, the job is withdrawn (its Wanted is false), a live grant is revoked by its
-        /// actuation (Abort). Done and Over print their line here; GaveUp printed its own; Cancelled is board detail.
-        /// </summary>
-        private static void End(Run run, RunEnd how, string why)
-        {
-            if (run.Ended) { return; }
-            run.Ended = true;
-            runs.Remove(run.Patient);
-            runList.Remove(run);
-            if (run.Machine) { runMachine?.End(run.Patient.ID); }
-            BoardJobs.Withdraw(run.Key, why);
-            switch (how)
-            {
-                case RunEnd.Done:
-                    Brought++;
-                    break;
-                case RunEnd.Over:
-                    Log.Key(LogArea.Medical, $"[CWP 出艙救援] {run.Patient.Name}：{why}，這次救援結束", Color.LightBlue);
-                    break;
-                case RunEnd.Cancelled:
-                    Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {run.Patient.Name} 的救援取消（{why}）", Color.Gray);
-                    break;
-            }
-            // GaveUp counted its own; a Done or Over end with no reason is a silent end (self-check 出艙救援 (a)).
-            if (run.Machine && (how == RunEnd.Done || how == RunEnd.Over) && string.IsNullOrEmpty(why)) { Silent++; }
-        }
-
-        /// <summary>Every run ends (the board or the rescue switched off, the round over).</summary>
-        private static void CancelRuns(string why)
-        {
-            stepping.Clear();
-            stepping.AddRange(runList);
-            foreach (var run in stepping) { End(run, RunEnd.Cancelled, why); }
-            stepping.Clear();
-        }
-
-        /// <summary>The most common give-up reason this round ("" none).</summary>
-        internal static string TopGiveUp
-        {
-            get
-            {
-                string top = "";
-                int most = 0;
-                foreach (var pair in giveUpWhy)
-                {
-                    if (pair.Value > most || (pair.Value == most && string.CompareOrdinal(pair.Key, top) < 0)) { top = pair.Key; most = pair.Value; }
-                }
-                return top;
-            }
-        }
-
-        /// <summary>
-        /// Self-check 出艙救援 (b): the patients whose run waits with a hostile in the gap for longer than <paramref name="grace"/>
-        /// seconds with neither a live water offer (Boarding.Water.Covers, with the water party on) nor a dead letter (the
-        /// plan's reason, CarePlan.Why, with careplan on). Neither switch on: nothing to check.
-        /// </summary>
-        internal static void Uncovered(double now, double grace, List<string> into)
-        {
-            bool water = Fixes.IncidentWaterParty.On, plan = Fixes.CareCarePlan.On;
-            if (!water && !plan) { return; }
-            foreach (var run in runList)
-            {
-                if (run.Ended || !run.Machine || double.IsNaN(run.Uncovered) || now - run.Uncovered <= grace || StateOf(run) != RescueRunState.Waiting) { continue; }
-                var patient = run.Patient;
-                if ((water && Boarding.Water.Covers(patient)) || (plan && !string.IsNullOrEmpty(CarePlan.Why(patient)))) { continue; }
-                into.Add($"{patient.Name}（{run.Enemy} {run.Gap / 100f:0} 公尺）");
-            }
-        }
-
         /// <summary>Round start: the runs, the machine's runs and the round's counts.</summary>
         private static void ResetRuns()
         {
@@ -375,6 +305,7 @@ namespace CrewWorkPriorities
             runList.Clear();
             stepping.Clear();
             giveUpWhy.Clear();
+            quiet.Clear();
             runMachine?.Reset();
             RunCount = 0;
             Brought = 0;

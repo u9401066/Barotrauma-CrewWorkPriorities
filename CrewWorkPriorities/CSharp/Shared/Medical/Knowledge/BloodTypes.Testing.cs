@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
 
         private static void Testing()
         {
-            if (!MedicalKnowledge.Settings.SafeBlood || !NtBridge.Present || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            if (!MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
             if (now < nextTest) { return; }
             nextTest = now + TestInterval;

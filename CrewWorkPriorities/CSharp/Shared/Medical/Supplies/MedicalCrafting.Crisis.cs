@@ -8,6 +8,10 @@
 // official v1.15.40.0 Fabricator.cs:861-876, REFERENCES R66, derived) + the walk to the patient. Blocks: a Life or Ship
 // lease, a post (a Station lease or a tether), damage control (DamageDuty/FireTeam/DoorJob), a fabricator a player touched
 // within 10 s (Actuate.May), a busy fabricator. Self-check 醫藥 (d): CrisisWrong (rules re-checked at the grant).
+// 2.22.6 review: a started crisis batch is remembered (crisisBatches) so its take-out is offered from that record while the
+// patient's plan is still Life, even after the made item ends the plan's Missing (supplies-1; until the batch time × 1.5 +
+// 120 s, APPROX A60); "under way" is a fabricator
+// making the remedy now, not the normal job's retry table (supplies-3: a 60 s, 300 s or endless pause never blocks a life).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -45,6 +49,10 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(FabricationRecipe, Character), (double Until, float Seconds)> craftTimes = new Dictionary<(FabricationRecipe, Character), (double, float)>();
         /// <summary>Scratch: this second's Life blocks, and the grant's own re-read for the self-check.</summary>
         private static readonly List<(Character Patient, Identifier Remedy)> blocks = new List<(Character, Identifier)>(), recheck = new List<(Character, Identifier)>();
+        /// <summary>A crisis batch started for a patient: its remedy, the patient and how long its take-out stays offered.</summary>
+        private static readonly Dictionary<Identifier, (Character Patient, double Until)> crisisBatches = new Dictionary<Identifier, (Character, double)>();
+        /// <summary>Scratch: crisis batches to forget this second.</summary>
+        private static readonly List<Identifier> batchesGone = new List<Identifier>();
         /// <summary>Scratch: patients that got their one job (or have their remedy under way) this second.</summary>
         private static readonly HashSet<Character> offered = new HashSet<Character>();
         /// <summary>The last reason logged per (patient, remedy) a crisis craft is not offered (said again only when it changes).</summary>
@@ -58,11 +66,15 @@ namespace CrewWorkPriorities
         {
             blocks.Clear();
             CarePlan.LifeBlocks(blocks);
+            int blocked = blocks.Count;
+            MadeForLife(now);
             if (blocks.Count == 0) { return; }
             if (Cadence.Due(ref machinesNext, now, LookKeep) || crisisFabs == null) { (crisisFabs, crisisDecons) = Fabrication.Machines(); }
             offered.Clear();
-            foreach (var (p, remedy) in blocks)
+            for (int i = 0; i < blocks.Count; i++)
             {
+                var (p, remedy) = blocks[i];
+                bool made = i >= blocked;
                 if (p == null || p.Removed || p.IsDead || remedy.IsEmpty || offered.Contains(p)) { continue; }
                 if (!Worth(p, remedy, out var stake, out float clock, out string why))
                 {
@@ -73,12 +85,13 @@ namespace CrewWorkPriorities
                 FabricationRecipe recipe = null;
                 if (output == null)
                 {
-                    // Under way (in a fabricator, or a batch just started and settling): nothing more for this patient.
-                    if (Fabrication.Making(crisisFabs, remedy) > 0 || (skip.TryGetValue(remedy, out double until) && now < until))
+                    // Under way (a fabricator makes it now): nothing more for this patient. A made batch's record offers only its take-out.
+                    if (Fabrication.Making(crisisFabs, remedy) > 0)
                     {
                         offered.Add(p);
                         continue;
                     }
+                    if (made) { continue; }
                     var look = LookAt(remedy, now);
                     if (look.Recipe == null)
                     {
@@ -99,6 +112,29 @@ namespace CrewWorkPriorities
                 }
                 Offer(p, remedy, stake, clock, recipe, output, machine);
             }
+        }
+
+        /// <summary>
+        /// The crisis batches whose patient still has a Life plan, added to this second's blocks after the plan's own (their
+        /// take-out, supplies-1: once made the remedy counts as aboard and the plan no longer lists it, yet first aid can't take
+        /// it from the fabricator); records past their time or whose patient is no longer at stake are forgotten.
+        /// </summary>
+        private static void MadeForLife(double now)
+        {
+            if (crisisBatches.Count == 0) { return; }
+            batchesGone.Clear();
+            foreach (var pair in crisisBatches)
+            {
+                var p = pair.Value.Patient;
+                if (now >= pair.Value.Until || p == null || p.Removed || p.IsDead || CarePlan.Of(p) is not CarePlan.Plan plan || !plan.Life)
+                {
+                    batchesGone.Add(pair.Key);
+                    continue;
+                }
+                if (!blocks.Contains((p, pair.Key))) { blocks.Add((p, pair.Key)); }
+            }
+            foreach (var id in batchesGone) { crisisBatches.Remove(id); }
+            batchesGone.Clear();
         }
 
         /// <summary>The patient's craft stake and clock; false with why when it is no crisis craft (blood, not a Life step, no clock).</summary>
@@ -244,6 +280,8 @@ namespace CrewWorkPriorities
             recheck.Clear();
             offered.Clear();
             notOffered.Clear();
+            crisisBatches.Clear();
+            batchesGone.Clear();
             crisisFabs = null;
             crisisDecons = null;
             machinesNext = 0;

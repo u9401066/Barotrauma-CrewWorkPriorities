@@ -54,10 +54,14 @@ namespace CrewWorkPriorities
             return Leases.Holder(new WorkKey(WorkKind.Errand, p.ID, (int)ErrandSource.OutsideRescue))?.Bot is Character claim && !claim.Removed ? claim : null;
         }
 
-        /// <summary>The plan read the (Carry, patient) offer: a publisher that differs from the one seen before is a flip (醫藥 a).</summary>
+        /// <summary>
+        /// The plan read the (Carry, patient) offer: a publisher that differs from the one seen before is a flip (醫藥 a). Only
+        /// with &lt;CareFixes rescueboard&gt; on, where one publisher is guaranteed (2.22.6 review care-4: off, the 2.22.5 drag to
+        /// air and the stretcher share the key by design).
+        /// </summary>
         private static void NoteCarrySource(int id, string source)
         {
-            if (source == null) { return; }
+            if (source == null || !Fixes.CareRescueBoard.On) { return; }
             if (carrySources.TryGetValue(id, out string before) && before != source)
             {
                 CarrySourceFlips++;
@@ -103,7 +107,7 @@ namespace CrewWorkPriorities
             }
             treatLeases.Clear();
             if (twice != null) { return twice; }
-            return CarrySourceFlips > 0 ? $"抬人工作換了發布者 {CarrySourceFlips} 次（{CarrySourceSample}）" : null;
+            return CarrySourceFlips > 0 && Fixes.CareRescueBoard.On ? $"抬人工作換了發布者 {CarrySourceFlips} 次（{CarrySourceSample}）" : null;
         }
 
         /// <summary>

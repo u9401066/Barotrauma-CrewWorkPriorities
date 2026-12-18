@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
         private static string Name(Hull hull) => hull.DisplayName?.Value ?? hull.ToString();
 
         /// <summary>
-        /// 2.22.6 C0 (ROADMAP §5.y, retires A38 once Recovery reads it): adds the doors this rule keeps shut now to
+        /// 2.22.6 C0 (ROADMAP §5.y; Recovery reads it, A38 retired): adds the doors this rule keeps shut now to
         /// <paramref name="into"/>: in a fight, those it shut and nobody opened since; after the all-clear, those it left shut
         /// (water or fire on a side, or reopen="false") and not seen open since. Read-only; no allocation.
         /// </summary>

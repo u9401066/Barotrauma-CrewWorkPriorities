@@ -48,6 +48,11 @@ namespace CrewWorkPriorities
             public double Seen;
             /// <summary>Some bot could take it since the last second; some bot was refused only for the gear.</summary>
             public bool Fit, GearBlocked;
+            /// <summary>
+            /// Some fit bot could bring the gear, whatever its walk or risk said (2.22.6 review rescue-6: the "no gear aboard" pause
+            /// is only for gear nobody can bring; a carrier held back by risk leaves the job up for the dead letter's reason).
+            /// </summary>
+            public bool GearReachable;
             /// <summary>The ones refused for the gear: their side of the dock.</summary>
             public readonly Dictionary<HomePlace, bool> Sides = new Dictionary<HomePlace, bool>();
             /// <summary>Dropped (the gear pause): not wanted any more.</summary>
@@ -81,13 +86,14 @@ namespace CrewWorkPriorities
                     job.Need = need;
                     job.Sides.Clear();
                 }
-                if (now - job.Since >= GearGrace && !job.Fit && job.GearBlocked && Leases.Holder(job.Key) == null)
+                if (now - job.Since >= GearGrace && !job.Fit && !job.GearReachable && job.GearBlocked && Leases.Holder(job.Key) == null)
                 {
                     NoGear(job, now);
                     continue;
                 }
                 job.Fit = false;
                 job.GearBlocked = false;
+                job.GearReachable = false;
                 job.Sides.Clear();
                 job.Seen = now;
                 PublishAir(job);
@@ -178,6 +184,7 @@ namespace CrewWorkPriorities
                 job.GearBlocked = true;
                 why = $"沒有可用的{NeedName(job.Need)}";
             }
+            else if (why == null) { job.GearReachable = true; }
             if (why == null)
             {
                 var hull = patient.CurrentHull;

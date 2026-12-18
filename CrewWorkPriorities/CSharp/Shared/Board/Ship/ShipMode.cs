@@ -157,6 +157,9 @@ namespace CrewWorkPriorities
             return $"→ 航行，但還有事故開著（敵船交戰 {(last.EnemyFighting ? "有" : "無")}、火 {(last.FireOpen ? "有" : "無")}、破洞 {(last.BreachOpen ? "有" : "無")}）";
         }
 
+        /// <summary>An enemy vessel incident is open in the last signals (2.22.6 review rescue-7: the blood bank's crisis rule reads it).</summary>
+        public static bool EnemyOpen => last.EnemyOpen;
+
         /// <summary>The seconds spent in a mode this round.</summary>
         internal static double SecondsIn(ShipModeState m) => seconds[(int)m];
 

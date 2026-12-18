@@ -80,6 +80,20 @@ namespace CrewWorkPriorities
             internal double MissingAt = double.NegativeInfinity;
             /// <summary>The Missing block's words (RescueGate.Explain).</summary>
             internal string MissingWhy;
+            /// <summary>The player whose name the Player reason holds (0: none; the words are rebuilt only when he changes).</summary>
+            internal ushort WhyPlayer;
+            /// <summary>The outside run's reason code, its enemy, metres and detail the outside words were built from.</summary>
+            internal OutsideRescue.OutsideWhy OutWhy;
+            /// <summary>The enemy's name in <see cref="OutText"/> (null: none).</summary>
+            internal string OutEnemy;
+            /// <summary>The enemy's distance in <see cref="OutText"/>, whole metres.</summary>
+            internal int OutMeters;
+            /// <summary>The run's detail in <see cref="OutText"/> (the last block, the give-up's reason).</summary>
+            internal string OutDetail;
+            /// <summary>The outside reason's words (built only when its parts change).</summary>
+            internal string OutText;
+            /// <summary>The reason kinds this plan has counted for the round's 最常見原因 (each once per plan).</summary>
+            internal readonly HashSet<string> CountedKinds = new HashSet<string>(System.StringComparer.Ordinal);
         }
 
         /// <summary>The live plans by patient id.</summary>
@@ -179,6 +193,11 @@ namespace CrewWorkPriorities
             plan.DeferredSaid.Clear();
             plan.Missing.Clear();
             plan.MissingWhy = null;
+            plan.WhyPlayer = 0;
+            plan.OutWhy = OutsideRescue.OutsideWhy.None;
+            plan.OutEnemy = plan.OutDetail = plan.OutText = null;
+            plan.OutMeters = 0;
+            plan.CountedKinds.Clear();
             if (pool.Count < 64) { pool.Push(plan); }
         }
 

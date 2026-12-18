@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             __state = new Vector4(-1f, 0f, 0f, 0f);
             try
             {
-                if (__instance?.Prefab.Identifier != EmptyPack || character?.CharacterHealth == null || !Config.IsAuthority || !NtBridge.Present) { return; }
+                if (__instance?.Prefab.Identifier != EmptyPack || character?.CharacterHealth == null || !Config.IsAuthority || !MedicalKnowledge.HasBloodTypes) { return; }
                 __state = new Vector4(Level(character, BloodLossId), Level(character, SepsisId), Level(character, AcidosisId), Level(character, AlkalosisId));
             }
             catch (Exception e) { ModLog.Error("BloodBank.DrawPrefix", e); }
@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
         /// <summary>For cwp_status and cwp_medical.</summary>
         public static string Summary()
         {
-            if (!NtBridge.Present) { return "血庫：沒有 Neurotrauma，不動作"; }
+            if (!MedicalKnowledge.HasBloodTypes) { return "血庫：沒有 Neurotrauma，不動作"; }
             if (!MedicalKnowledge.Settings.Use) { return $"血庫：醫療知識關閉（<Medical enabled=\"false\">），不抽血、捐血後也沒有保護｜本回合捐血 {drawn.Count} 人"; }
             if (!Settings.Enabled) { return $"血庫：不抽血（捐血後的保護照常）｜本回合捐血 {drawn.Count} 人"; }
             var stock = Count();

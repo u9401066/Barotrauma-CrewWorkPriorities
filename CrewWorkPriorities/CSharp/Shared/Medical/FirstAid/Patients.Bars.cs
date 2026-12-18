@@ -80,13 +80,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Treat back-off holds this pair now: with &lt;CareFixes rescueboard&gt; on FailMemory's TreatBackOff (§3.11), else
-        /// the owner's own table (2.21.1).
+        /// The Treat back-off holds this pair now: with &lt;CareFixes rescueboard&gt; on FailMemory's TreatBackOff (§3.11) on its
+        /// own sub-key (BackOffKey, 2.22.6 review), else the owner's own table (2.21.1).
         /// </summary>
         private static bool BackedOff(Character bot, Character p)
         {
             double now = Timing.TotalTime;
-            if (Fixes.CareRescueBoard.On) { return FailMemory.IsHeld(bot, TreatKey(p), now); }
+            if (Fixes.CareRescueBoard.On) { return FailMemory.IsHeld(bot, BackOffKey(p), now); }
             return backOff.TryGetValue((bot.ID, p.ID), out double until) && now < until;
         }
 

@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static IEnumerable<(Identifier Item, int Need, string For)> KitNeeds()
         {
-            if (!NtBridge.Present) { yield break; }
+            if (!MedicalKnowledge.HasBloodTypes) { yield break; }
             var plan = Targets();
             if (Draws)
             {
@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
         internal static string ChecklistLine(out List<string> problems)
         {
             problems = new List<string>();
-            if (!NtBridge.Present || !Draws) { return null; }
+            if (!MedicalKnowledge.HasBloodTypes || !Draws) { return null; }
             var stock = Count();
             var plan = Targets();
             var shortOf = Short(plan, stock);

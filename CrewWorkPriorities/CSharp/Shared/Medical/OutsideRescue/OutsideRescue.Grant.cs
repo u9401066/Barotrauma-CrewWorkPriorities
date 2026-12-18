@@ -43,6 +43,7 @@ namespace CrewWorkPriorities
                         Exit = run.Exit,
                         Avoid = run.Failed,
                         Blocked = Rerouted,
+                        Covered = () => CoverOut(patient, out _),
                     };
                     var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
                     jobs[patient] = job;
@@ -67,6 +68,7 @@ namespace CrewWorkPriorities
             if (lease == null || !granted.TryGetValue(lease, out var objective)) { return; }
             granted.Remove(lease);
             var patient = run.Patient;
+            var rescuer = objective?.Rescuer;
             if (jobs.TryGetValue(patient, out var job) && job.Objective == objective)
             {
                 jobs.Remove(patient);
@@ -93,6 +95,13 @@ namespace CrewWorkPriorities
                 return;
             }
             if (!objective.Failed) { return; }
+            // 2.22.6 review (rescue-2): the actuator noted this end as Failed (60 s on this bot). An enemy, the patient's own end
+            // or the 2.22.5 rules (a 30 s pause for everyone, then the same rescuer may go) are not this rescuer's failure: the
+            // hold is forgotten; only a rescuer that can't (FailKind.Rescuer) or a lost run keeps it.
+            if (!run.Machine || objective.Kind == AIObjectiveOutsideRescue.FailKind.Threat || objective.Kind == AIObjectiveOutsideRescue.FailKind.Patient)
+            {
+                FailMemory.Note(lease.Bot, run.Key, EndCause.Revoked, now, null, 0f);
+            }
             if (!run.Machine)
             {
                 // 2.22.5 (Prune): a real failure waits FailCooldown, then the same way again.
@@ -111,7 +120,7 @@ namespace CrewWorkPriorities
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Lost:
                 case AIObjectiveOutsideRescue.FailKind.Way:
-                    GiveUp(run, RescueRunEvent.Lost, objective.FailReason, now);
+                    GiveUp(run, RescueRunEvent.Lost, objective.FailReason, now, rescuer);
                     break;
             }
         }
@@ -124,20 +133,48 @@ namespace CrewWorkPriorities
             return string.IsNullOrEmpty(run.LastBlock) ? "出艙救援：等人接手" : $"出艙救援：沒有人能去（{run.LastBlock}）";
         }
 
-        /// <summary>
-        /// The plan's outside reason for this patient (§3.6: "出艙：…"; null: none): waiting for cover (the enemy and its
-        /// distance), nobody can go (the last block), or the last give-up while its pause runs. Read by the CarePlan (K1).
-        /// </summary>
-        internal static string PlanWhy(Character patient)
+        /// <summary>What the outside run has to say to the patient's plan (2.22.6 review spec-6: the plan builds the words).</summary>
+        internal enum OutsideWhy : byte
         {
-            if (patient == null) { return null; }
+            /// <summary>Nothing (no run, or a grant is out).</summary>
+            None,
+            /// <summary>Waiting for cover (the enemy and its distance; no enemy: a turret's lane).</summary>
+            Cover,
+            /// <summary>Nobody can take the run (the last block).</summary>
+            Nobody,
+            /// <summary>The pause after a give-up (its reason).</summary>
+            Paused,
+        }
+
+        /// <summary>
+        /// The plan's outside reason for this patient (§3.6; read by the CarePlan, K1): waiting for cover (<paramref name="enemy"/>
+        /// and <paramref name="gap"/> in world units), nobody can go (<paramref name="detail"/>: the last block), or the last
+        /// give-up while its pause runs (<paramref name="detail"/>: its reason). Builds no text (care-6).
+        /// </summary>
+        internal static OutsideWhy PlanState(Character patient, out string enemy, out float gap, out string detail)
+        {
+            enemy = null;
+            gap = 0f;
+            detail = null;
+            if (patient == null) { return OutsideWhy.None; }
             if (runs.TryGetValue(patient, out var run) && !run.Ended)
             {
-                if (run.Machine && StateOf(run) == RescueRunState.Waiting) { return run.Enemy != null ? $"出艙：等掩護（{run.Enemy} {run.Gap / 100f:0} 公尺）" : "出艙：等掩護"; }
-                if (run.Lease != null && run.Lease.Live) { return null; }
-                return string.IsNullOrEmpty(run.LastBlock) ? null : $"出艙：沒有人能去（{run.LastBlock}）";
+                if (run.Machine && StateOf(run) == RescueRunState.Waiting)
+                {
+                    enemy = run.Enemy;
+                    gap = run.Gap;
+                    return OutsideWhy.Cover;
+                }
+                if ((run.Lease != null && run.Lease.Live) || string.IsNullOrEmpty(run.LastBlock)) { return OutsideWhy.None; }
+                detail = run.LastBlock;
+                return OutsideWhy.Nobody;
             }
-            return cooldowns.TryGetValue(patient, out var c) && Timing.TotalTime < c.Until && !string.IsNullOrEmpty(c.Reason) ? $"出艙：{c.Reason}" : null;
+            if (cooldowns.TryGetValue(patient, out var c) && Timing.TotalTime < c.Until && !string.IsNullOrEmpty(c.Reason))
+            {
+                detail = c.Reason;
+                return OutsideWhy.Paused;
+            }
+            return OutsideWhy.None;
         }
 
         /// <summary>Round start: the runs, the grants and the round's counts.</summary>

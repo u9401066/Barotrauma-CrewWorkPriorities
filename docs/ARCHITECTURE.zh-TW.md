@@ -149,7 +149,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 - **工作是公告的，不是指派的**：有工作的功能把它公告到待辦（`WorkFeed.Publish`：一個 `WorkKey`（種類、目標、位置），重複公告不會重複；
   類別（人命、船、崗位、支援、保養、雜務）、價值、時鐘、地點、存活時間）。它不會叫某個 bot 去做。
 - **誰做是一份租約**：工作板決定的種類（Help、Helm、Standby、Fuel、Cover）由指派決定（`ClearingHouse.Solve`：出價 = 價值和對時鐘的延誤，
-  減去船艙圖上的路程，加上性格項；一次匈牙利指派；底線）。負責的功能自己決定的種類（Treat、Carry、Gun、Watch、SeekCare、SuitUp、StowSuit，
+  減去船艙圖上的路程，加上性格項；一次匈牙利指派；底線）。負責的功能自己決定的種類（Treat、Carry、SeekCare 到 2.22.6 的 `rescueboard` 為止；Gun、Watch、SuitUp、StowSuit，
   以及 2.20 的認領：滅火隊、損管任務、關門、差事）照 2.20.7 自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
   依 bot 現在的租約決定（給、給並暫停舊的、拒絕）。租約只在持有者在場時算數；不在場就暫停，再久就逾時、工作重新開放。命令和反射讓它暫停，
   結束後接著做。
@@ -288,7 +288,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A57：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A62：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -341,8 +341,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   - A36（2.22.5）抵銷威脅的能打的人只算在船外、在被圍的人附近的船員，不算船裡的人（`q_raw = Σ 權重 − 0.3 × 武裝的人`）；
   - A37（2.22.5）事故簿直接從進行中的狀態收掉的破洞或火災（玩家焊好的洞、別人滅掉的火），在它「已控制」計數增加的那一秒也開收尾清單；
     兩件同時消失可能都開；每個動作仍由檢查和重開門的條件把關（`RecoveryBook.Lists`）；
-  - A38（2.22.5）敵船收尾清單的「戰鬥關門」回報：數自己船上房間之間、一邊水超過 30% 或有火、而門控紀錄沒有的關著的門，
-    等 BattleDoors 自己公開它的清單為止（`Recovery.KeptShut`）；
+  - A38（2.22.5；2.22.6 結案）敵船收尾清單的「戰鬥關門」回報原本數自己船上房間之間、一邊水超過 30% 或有火、而門控紀錄沒有的關著的門；
+    現在直接讀 BattleDoors 自己的清單（`BattleDoors.KeptShut`、`Recovery.KeptShut`）；
   - A39（2.22.5 審查）`<Escort keepaboard>` 留下的可派名額照固定順序給水中支援的位置，代替工作板依利害選：先給上一次解題有人能接的位置，
     再給每個人的第一個名額，再給 q 高的（`Boarding.Water.RankPlaces`；能不能接的記號是上一次解題的）；
   - A40（2.22.5 審查）架子上最後看到的那支滅火器（每 3 秒看一次）在活著的玩家身上時，這個架子算放回了：船員拿不回來（`Extinguishers.PlayerKeeps`）；
@@ -354,12 +354,12 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   - A44（2.22.6）計畫的技能需求是最強病症最好的非手術藥的 `medical:L`（`CarePlan.Steps`）；強度低於 5 的病症不算；
     後面的步驟等計畫走到再評估；
   - A45（2.22.6）沒有時限的延後正式治療是休息層 30 點的工作，只在平靜時提出；接了就走到病人身邊交給原版的急救迴圈；
-    同一個病人 300 秒後才再提（`CarePlan.Deferred`）；
+    同一個病人 300 秒後才再提，探視後沒有改變的要等病況變了才再提（`CarePlan.Deferred`）；
   - A46（2.22.6）傷患事故的時間 5 / 60 / 60 / 900 / 30 / 30 / 5 秒（`Hysteresis.Casualty`）；
   - A47（2.22.6）做出缺的藥算救這條命的一半（`Weights.CraftShare` 0.5、`CareStakes.Craft`）；血庫替病人急抽血或驗血型，
     病人計畫有時限時用同樣的利害，否則用一條命的休息層點數（400）；
-  - A48（2.22.6）拖人速度 = 原版走路速度 × Clamp(bot 質量 / 病人質量, 0.5, 1)（`SuitRun.DragSpeed`，Ref R67）；bot 自己的路
-    出不了房間時，用撤離的走出去時間（以拖人速度算）；抬人的評估只算走到病人身邊，拖的那段對每個 bot 都是利害裡的 WorkCarry；
+  - A48（2.22.6）拖人速度 = 原版走路速度 × Clamp(bot 質量 / 病人質量, 0.5, 1)（`SuitRun.DragSpeed`，Ref R67）；bot 自己走出房間的路
+    照撤離的走法加權（爬梯 ×2.5、游泳 ×1.5），沒有走出房間的路就不算拖人（2.22.6 審查：原地治療不是拖）；抬人的評估只算走到病人身邊，拖的那段對每個 bot 都是利害裡的 WorkCarry；
   - A49（2.22.6）分好幾格做的醫療回報（一步一個病症）可能混到同一個病人前後兩個時刻，最多約 2 秒
     （`MedicalKnowledge.BriefSteps`、`MedBrief.Slices`）；只有做完、而且中途病症沒變的回報才留下；
   - A50（2.22.6）出艙救援等掩護 `coverwait` 60 秒：比水中小隊出發久，比多數潛水衣裡倒下的人的空氣短（`OutsideRescue.Run`）；
@@ -373,7 +373,15 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   - A55（2.22.6）送空氣的時限依原版的缺氧速度（Ref R75）；致命水壓算 10 秒；不模擬 Neurotrauma 對氧氣的改變
     （`BuddyAid.Board.AirClock`）；
   - A56（2.22.6）互助：身上沒有裝備要另外拿算 15 秒，帶著但自己沒穿算 5 秒（2.22.5 的 −150 / −1000 偏好改成秒數，`BuddyAid.Board`）；
-  - A57（2.22.6）巡房 2.22.5 的偏好順序改成秒數：不在船上 +30、沒有能用的掃描器 +20、不是真正的醫官 +10（`Rounds.Board`）。
+  - A57（2.22.6）巡房 2.22.5 的偏好順序改成秒數：不在船上 +30、沒有能用的掃描器 +20、不是真正的醫官 +10（`Rounds.Board`）；
+  - A58（2.22.6 審查）治療計畫的「規則」原因是哨站規則，「不知道」來自評估的統計（第一個 bot 的原因），兩者都排在缺藥之前；被固定在休眠袋或
+    船員不知道的病人沒有 Treat 工作，所以沒有計畫；不是工作板的出艙救援保留自己的文字（`OutsideRescue.Status`）（`CarePlan.Explain`）；
+  - A59（2.22.6 審查）救治退讓的救命底線在上一次求解找不到別的可行 bot 時才放行，比 2.21.1 的底線晚一次求解（`Patients.TreatBlock`）；
+  - A60（2.22.6 審查）危機做的那一批，取出工作從紀錄派到製作時間 ×1.5＋120 秒，期間病人的計畫要是救命層（`MedicalCrafting.Crisis`）；
+  - A61（2.22.6 審查）延後治療只在某個受管 bot 的原版急救會收這個病人時才派（`AIObjectiveRescueAll.IsValidTarget` 含 CWP 的 postfix，Ref R79），
+    每 10 秒問一次；那一步從計畫消失才算做完（`CarePlan.Deferred`）；
+  - A62（2.22.6 審查）因為等不到掩護而放棄，同一段等待只說一次：這個病人下一次救援安靜地等、安靜地放棄，直到等待解除（敵人離開或掩護到了）
+    （`OutsideRescue.Ends`）。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -452,8 +460,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
   靠港；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
-- **目錄和檢查器**：`MachineCatalog` 列出十一份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
-  2.22.5 再加收尾清單、線索、陪同鏡像和顧爐鏡像。check-all 的 `MACHINES specs=11 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
+- **目錄和檢查器**：`MachineCatalog` 列出十三份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
+  2.22.5 再加收尾清單、線索、陪同鏡像和顧爐鏡像，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
   違反印「[CWP 狀態] 不變式：…」。
 - **全船狀態（L0，`<MachineFixes shipmode>`）**：整艘船一個答案：靠港、巡航、警戒、戰鬥、進水、棄船。`ShipSignalSource.Read`
@@ -506,6 +514,34 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   三個走過去待命的（StandBy、EscortReach、TestGo）繼承 `CwpGoHold`；設計上行為不變（沒有開關），用 `inspect.ps1 compare` 和 check-all
   的 A4 搜尋（`wraps=7/7`）檢查。go-to 完成時怎麼處理由各目標自己決定：重複的 go-to 會經由 `IsDoneFollowing` 完成（Ref R62）。
   ComeAboard/GoAboard（救命的回船路）不包（D-5.11，2.22.10）。
+
+## 醫療上工作板（2.22.6）
+
+- **治療計畫（`Medical/Plan/CarePlan*`、`<CareFixes careplan>`）**：醫療的讀取模型。每個有 Treat 工作的病人一張計畫：步驟（送到有空氣的地方、
+  CPR、止血、治療、輸血、抬、從船外帶回、手術）、一個時限、一個原因，原因照固定順序（玩家、規則、不知道、缺藥、出艙、工作板、手術）並標來源。
+  文字只在 `CarePlan.Explain` 組（出艙救援只給狀態和參數，`OutsideRescue.PlanState`），而且只在計畫的輸入改變時組。Treat 工作沒了、但還有
+  延後的確定治療的計畫留下來當延後治療：平靜時是 CareFollowUp 工作板工作，只在某個船員的原版急救會收這個病人時才提（A61）。傷患事故
+  （`Casualty.Feed`，事故表上的 IncidentKind.Casualty）把計畫的原因當 `Deferred`，所以 I1／I2 和計畫說的一樣。care.nobody 用簡短、照語言的
+  文字告訴等著的清醒玩家（`care.why.*`）。
+- **工作板求解的救治（`<CareFixes rescueboard explicitstakes>`）**：Treat、Carry、SeekCare 由工作板求解：評估是 `Patients.Appraise`（2.22.5
+  負責人的規則變成評估的擋法，急救判定快取一秒，A52），利害是 `CareStakes`（每條命 S＝1，q 和時限來自檢傷，技能換算成平均重來次數，A41–A43）。
+  救治退讓記在失敗記憶自己的子鍵，上一次求解找不到別人時救命底線會放行（A59）。互助、巡房、協作的醫官補給、血庫抽血、驗血型、出艙救援、
+  延後治療、危機做藥都是 `BoardJobs`；舊的挑人是標了 R23 的舊路徑，只在 `rescueboard`（或工作板的 Job 種類）關掉時跑。醫療的暫停（急救不空轉的
+  暫停、拿東西失敗、救治退讓）記在 `FailMemory`，用病人 Treat 鍵的子鍵 1–3，租約核心不會被它們擋住。
+- **出艙救援行動（`Medical/OutsideRescue`、`RescueRunMachine`、`<CareFixes outsideretry coverwait>`）**：等掩護（觀察 `coverwait`）→ 出艙 →
+  換路（換出口，最多兩次，不走失敗過的）→ 帶回 → 完成，或放棄，放棄一定說原因。等待和出發用同一個敵人距離；等待時間跨回合累計；因為等不到
+  掩護而放棄，同一段等待只說一次（A62）。水中小隊的掩護傳給救援目標，有掩護時不會在 8 公尺中止。
+- **D4：危機做藥（`MedicalCrafting.Crisis*`、`<CareFixes craftincrisis>`）**：只做擋住救命步驟的那一樣（計畫缺的藥，只限救命病症的），一批，
+  派手上沒有救命／救船租約、不在崗位或損管的人，不用玩家碰過的製造機；開始的那一批會記下來，取出（由能治療的人）一直派到取走為止（A60）。
+- **撤離帶著傷患（`SuitRun.EvacCarry`、`<CareFixes evaccarry>`）**：拖人速度照原版拖人的限制（A48）；只有倒地的病人、而且路在房間時限前走得出房間才帶著。
+- **補丁瘦身和合併規則（`Medical/Patches`，模組「醫療補丁」）**：每個原版方法只有一個 CWP 補丁：`RescuePatches` 管 AIObjectiveRescue 的六個，
+  `TreatPatches` 管 Item.ApplyTreatment 的兩個。每段舊程式照原本的順序呼叫（HarmonyX 每個 prefix 都會跑，bool prefix 用 AND 決定 runOriginal，
+  Ref R71），而且只在原本的模組開著時：`RescuePatches.OwnerOn` 對沒有自己補丁的模組問 `!Modules.Gated`（合併後 `Modules.Patched` 對它們永遠答
+  false；Foundation 的修正留到 2.22.10），其他問 `Modules.Patched`。醫藥 (c) 會抓到夾進合併優先範圍的別人的補丁。合併後的一個註冊失敗，那個方法上
+  的每段舊程式會一起關掉；綁定報告在「醫療補丁」下算 8 筆。選藥快取（`MemoSuitable`，A51）把 CWP 對救護者藥單的處理記一遊戲秒；原版本體每次照跑。
+- **讀取**：`MedicalKnowledge.ConceptSet` 把轉接宣告的病症別名加進字面清單（目前只有心跳停止的判斷用）；宣告的危險源在效果掃描沒認出時也能分類；
+  血型相關的判斷問 `MedicalKnowledge.HasBloodTypes`（`NtBridge.Present || Capabilities.Has(BloodTypes)`，legacy 回合清掉轉接的事實時照樣有效）。
+- **下層呼叫上層**：沒有新增（工作板不點名功能；醫療的公告在 `App/BoardKinds.MedicalJobs` 接上）。
 
 ## 下層呼叫上層
 

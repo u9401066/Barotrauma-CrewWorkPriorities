@@ -175,7 +175,7 @@ one owner on that question.
   clock, a site, a time to live). It doesn't tell a bot to do it.
 - **Who does it is a lease.** Board-solved kinds (Help, Helm, Standby, Fuel, Cover) are granted by the clearing
   (`ClearingHouse.Solve`: bids = value and delay against the clock, minus the walk from the hull chart, plus the mind's
-  term; one Hungarian assignment; floors). Owner-solved kinds (Treat, Carry, Gun, Watch, SeekCare, SuitUp, StowSuit and
+  term; one Hungarian assignment; floors). Owner-solved kinds (Treat, Carry and SeekCare until 2.22.6's `rescueboard`; Gun, Watch, SuitUp, StowSuit and
   the 2.20 claims: fire team, damage duty, door job, errands) keep their 2.20.7 solver, then call
   `Leases.Request(bot, offer, need, …)`; `LeaseRules.Admit` decides against the bot's current lease (grant, grant and
   pause the old one, refuse). A lease counts only while its holder is present; absent, it is paused, then expires and
@@ -371,7 +371,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A57:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A62:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -441,8 +441,9 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A37 (2.22.5) a breach or fire that the incident book retires straight from an open state, in the same second its
     contained count rises (a hole a player welded, a fire someone else put out), also opens a checklist; two vanishing
     together may both get one; the probes and the restore conditions still guard every action (`RecoveryBook.Lists`);
-  - A38 (2.22.5) the enemy-vessel checklist's BattleDoors report counts home room-to-room doors shut with water over 30 % or
-    fire on a side that DoorControl's log does not have, until BattleDoors exposes its own set (`Recovery.KeptShut`);
+  - A38 (2.22.5; retired in 2.22.6) the enemy-vessel checklist's BattleDoors report counted home room-to-room doors shut
+    with water over 30 % or fire on a side that DoorControl's log did not have; it now reads BattleDoors' own set
+    (`BattleDoors.KeptShut`, `Recovery.KeptShut`);
   - A39 (2.22.5 review) the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the
     board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q
     (`Boarding.Water.RankPlaces`; the fit marks are one solve old);
@@ -457,13 +458,15 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A44 (2.22.6) the plan's skill requirement is the strongest affliction's best non-surgical remedy's `medical:L`
     (`CarePlan.Steps`); afflictions below strength 5 are ignored; later steps are appraised as the plan moves;
   - A45 (2.22.6) a deferred definitive treatment with no clock is a Rest job of 30 points, offered only in calm; a grant walks
-    to the patient and hands them to vanilla's rescue loop; the same patient is offered again after 300 s (`CarePlan.Deferred`);
+    to the patient and hands them to vanilla's rescue loop; the same patient is offered again after 300 s, and after a visit
+    that changed nothing only once the afflictions change (`CarePlan.Deferred`);
   - A46 (2.22.6) the casualty incident's times 5 / 60 / 60 / 900 / 30 / 30 / 5 s (`Hysteresis.Casualty`);
   - A47 (2.22.6) making the missing remedy is half of saving the life (`Weights.CraftShare` 0.5, `CareStakes.Craft`); the
     blood bank's emergency draw or test for a patient uses the same stake when the patient's plan gives a clock, otherwise
     Rest points of a life (400);
   - A48 (2.22.6) drag speed = vanilla's walk speed × Clamp(bot mass / patient mass, 0.5, 1) (`SuitRun.DragSpeed`, Ref R67);
-    when the bot's own path stays in the room, the evacuation's walk out at drag speed; the Carry appraisal times only the
+    the bot's own path out of the room is weighed like the evacuation's walk (climb ×2.5, swim ×1.5) and no path out is no
+    carry (2.22.6 review: treating in place is not dragging); the Carry appraisal times only the
     walk to the patient, the drag being the stake's WorkCarry for every bot;
   - A49 (2.22.6) a medical brief built over several frames (one affliction per step) may mix two moments of one patient, at
     most about 2 s (`MedicalKnowledge.BriefSteps`, `MedBrief.Slices`); a brief is kept only when complete and the
@@ -486,7 +489,19 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A56 (2.22.6) buddy aid's gear not carried adds a 15 s fetch, gear carried but none worn 5 s (2.22.5's −150 / −1000
     preference as seconds, `BuddyAid.Board`);
   - A57 (2.22.6) the ward round's 2.22.5 preference order as seconds: away from the sub +30, no working scanner +20, not a
-    real medic +10 (`Rounds.Board`).
+    real medic +10 (`Rounds.Board`);
+  - A58 (2.22.6 review) the care plan's Held block is a station rule and Unaware comes from the appraisal tally (the
+    first bot's reason), both before Missing; a patient held in stasis or unknown to the crew has no Treat offer and so no
+    plan; a rescue that is not the board's run keeps its own words (`OutsideRescue.Status`) (`CarePlan.Explain`);
+  - A59 (2.22.6 review) the Treat back-off's life floor opens when the last solve found no other feasible bot for that
+    Life patient: one solve later than 2.21.1's floor pass (`Patients.TreatBlock`);
+  - A60 (2.22.6 review) a crisis batch's take-out is offered from its record until the batch time × 1.5 + 120 s, while the
+    patient's plan is Life (`MedicalCrafting.Crisis`);
+  - A61 (2.22.6 review) a follow-up is offered only while some managed bot's vanilla rescue would take the patient
+    (`AIObjectiveRescueAll.IsValidTarget` with CWP's postfixes, Ref R79), asked every 10 s; a visit counts as done when its
+    step is gone from the plan (`CarePlan.Deferred`);
+  - A62 (2.22.6 review) a give-up for want of cover is said once per wait: the patient's next run waits and gives up quietly
+    until the wait clears (the hostile leaves or cover comes) (`OutsideRescue.Ends`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -611,9 +626,10 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the eleven specs: the casualty, the enemy vessel, the breach, the
-  fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), and since 2.22.5 the recovery
-  checklist, the clue, and the escort and warden mirrors. check-all's `MACHINES specs=11 …
+- **The catalog and its checker.** `MachineCatalog` lists the thirteen specs: the casualty, the enemy vessel, the breach, the
+  fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), since 2.22.5 the recovery
+  checklist, the clue, and the escort and warden mirrors, and since 2.22.6 the casualty incident (on the hazard table)
+  and the outside rescue run. check-all's `MACHINES specs=13 …
   problems=0` line is the static checker (rules 1-8: reachability, a way out of every non-terminal state, timeouts or
   horizons, one Ground, every pair decided, preempts leave every dwelled state…); `inspect.ps1 machines` prints the
   tables. Transition-time invariants (`Tracked.Check`) are asked on every applied change and print 「[CWP 狀態] 不變式：…」.
@@ -690,6 +706,53 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   `CwpGoHold`; behaviour-equal by design (no switch), checked with `inspect.ps1 compare` and the check-all grep A4
   (`wraps=7/7`). A go-to's completion handler is each objective's own: a repeating go-to does complete through
   `IsDoneFollowing` (Ref R62). ComeAboard/GoAboard (the life-saving way home) are not wrapped (D-5.11, 2.22.10).
+
+## Medical care on the work board (2.22.6)
+
+- **The care plan (`Medical/Plan/CarePlan*`, `<CareFixes careplan>`).** The medical read model: one plan per patient with
+  a Treat offer, its steps (to air, CPR, stop the bleeding, treat, transfuse, carry, retrieve from outside, surgery), one
+  clock and one block reason in a fixed order (Player, Held, Unaware, Missing, Outside, Board, Surgery) with its source
+  word. The words are built only in `CarePlan.Explain` (the outside run gives a state and its parameters,
+  `OutsideRescue.PlanState`) and only when a plan's inputs change. A plan whose Treat task is gone but has a deferred
+  definitive step stays as a follow-up: a CareFollowUp BoardJob in calm, offered while some managed bot's vanilla rescue
+  would take the patient (A61). The casualty incident (`Casualty.Feed`, IncidentKind.Casualty on the hazard table) reads
+  the plan's reason as its `Deferred`, so I1/I2 and the plan say the same thing. care.nobody tells a waiting conscious
+  player short localised words (`care.why.*`).
+- **Board-solved care (`<CareFixes rescueboard explicitstakes>`).** Treat, Carry and SeekCare are board-solved: the
+  appraisal is `Patients.Appraise` (the 2.22.5 owner rules as appraisal blocks, the rescue gate cached for a second, A52),
+  the stake is `CareStakes` (S = 1 per life, q and the clock from triage, skill as expected retries, A41-A43). The Treat
+  back-off sits on its own FailMemory sub-key and the life floor sets it aside when the last solve found no other bot
+  (A59). Buddy aid, the ward round, Teamwork's medic resupply, the blood bank's draws, blood typing, the outside rescue
+  run, the follow-up and the crisis craft are `BoardJobs`; their old picks are R23-tagged legacy branches that run only
+  with `rescueboard` (or the board's Job kind) off. The medical back-offs (the rescue gate's pause, the failed fetch,
+  the Treat back-off) are `FailMemory` entries on sub-keys 1-3 of the patient's Treat key, so the lease core never holds
+  them.
+- **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`).** Waiting (cover,
+  Watched `coverwait`) → Going → Retry (another exit, at most two, never a failed one) → Bringing → Done, or GaveUp,
+  which always speaks its reason. Waiting and Going share one hostile gap; the wait is counted across returns; a give-up
+  for want of cover is said once per wait (A62). The water party's cover is passed to the objective, which then does not
+  abort at 8 m.
+- **D4: crafting in a crisis (`MedicalCrafting.Crisis*`, `<CareFixes craftincrisis>`).** Only the item that blocks a Life
+  step (the plan's missing remedies, limited to its life afflictions), one batch, a free hand not on a Life/Ship lease,
+  a post or damage control, never a player-touched fabricator; the started batch is remembered so its take-out (by a
+  carer) is offered until collected (A60).
+- **The evacuation keeps its casualty (`SuitRun.EvacCarry`, `<CareFixes evaccarry>`).** Drag speed from vanilla's drag
+  clamp (A48); a carry is kept only for a downed patient on a path out of the room before the room's clock.
+- **The patch diet and the merge rule (`Medical/Patches`, module 「醫療補丁」).** One CWP patch per vanilla method:
+  `RescuePatches` holds AIObjectiveRescue's six, `TreatPatches` Item.ApplyTreatment's two. Each old body is called in
+  its old order (HarmonyX runs every prefix and ANDs a bool prefix into runOriginal, Ref R71) and only while its old
+  module is on: `RescuePatches.OwnerOn` asks `!Modules.Gated` for an owner that has no patches of its own (since the
+  merge `Modules.Patched` answers false for those; the Foundation fix is left for 2.22.10) and `Modules.Patched`
+  otherwise. 醫藥 (c) flags a foreign patch inside a merged priority span. One failing merged registration turns off
+  every old body on that method together; the binding report counts 8 records under 「醫療補丁」. The
+  GetSuitableTreatments memo (`MemoSuitable`, A51) remembers CWP's rules on a rescuer's list for a game second; vanilla's
+  body always runs.
+- **Readers.** `MedicalKnowledge.ConceptSet` adds the adapters' affliction aliases to a literal set (the cardiac-arrest
+  test only, so far); declared hazard emitters are classified when the effect scan misses them; the blood-type guards
+  ask `MedicalKnowledge.HasBloodTypes` (`NtBridge.Present || Capabilities.Has(BloodTypes)`, so a legacy round, which
+  clears the adapters' facts, keeps them).
+- **Calls from lower to upper layers:** none new (the Board names no feature; the medical publishers are wired in
+  `App/BoardKinds.MedicalJobs`).
 
 ## Calls from a lower to an upper layer
 

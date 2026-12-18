@@ -31,23 +31,32 @@ namespace CrewWorkPriorities
             });
         }
 
+        /// <summary>Scratch: a bot's leases for the crisis rule (no allocation in the appraisal).</summary>
+        private static readonly List<BoardLease> crisisLeases = new List<BoardLease>();
+
         /// <summary>
         /// Why <paramref name="bot"/> may not take a crisis craft (null: it may): not a managed bot able and at home, the patient
-        /// itself, hurt, holding another Life or Ship lease, on a post (a Station lease or a tether), or in damage control.
+        /// itself, hurt, holding another Life or Ship lease (any but a pinned one, parked too: the grant's self-check reads the
+        /// same set, 2.22.6 review supplies-9), on a post (a Station lease or a tether), or in damage control.
+        /// <paramref name="takeOut"/>: the made remedy's take-out, which the holder of the patient's own Treat lease may do
+        /// (the same life, supplies-2).
         /// </summary>
-        private static string CrisisBlock(Character bot, WorkKey key, Character p)
+        private static string CrisisBlock(Character bot, WorkKey key, Character p, bool takeOut = false)
         {
             if (!bot.IsBot || !Config.IsManagedBot(bot) || !WorldState.IsAvailable(bot) || !HomeScope.IsHome(bot.Submarine)) { return "不在船上或不能動"; }
             if (bot == p) { return "就是病人"; }
             if (Casualty.IsWounded(bot) || MedicalKnowledge.NeedsCare(bot)) { return "自己受傷"; }
-            var l = Leases.Of(bot);
-            if (l != null && !l.Key.Equals(key))
+            Leases.AllInto(bot, crisisLeases);
+            string why = null;
+            foreach (var l in crisisLeases)
             {
-                if (l.Class is WorkClass.Life or WorkClass.Ship) { return "手上有救命或救船的工作"; }
-                if (l.Class == WorkClass.Station || l.Kind is WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Fuel or WorkKind.Keep) { return "在崗位上"; }
-                if (l.Kind is WorkKind.DamageDuty or WorkKind.FireTeam or WorkKind.DoorJob) { return "在損管"; }
+                if (l.Key.Equals(key) || l.Hold == LeaseHold.Pinned || (takeOut && l.Kind == WorkKind.Treat && l.Key.Target == p.ID)) { continue; }
+                if (l.Class is WorkClass.Life or WorkClass.Ship) { why = "手上有救命或救船的工作"; break; }
+                if (l.Class == WorkClass.Station || l.Kind is WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Fuel or WorkKind.Keep) { why = "在崗位上"; break; }
+                if (l.Kind is WorkKind.DamageDuty or WorkKind.FireTeam or WorkKind.DoorJob) { why = "在損管"; break; }
             }
-            return Leases.TetherOf(bot) != null ? "守著崗位" : null;
+            crisisLeases.Clear();
+            return why ?? (Leases.TetherOf(bot) != null ? "守著崗位" : null);
         }
 
         /// <summary>
@@ -56,7 +65,10 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal AppraiseCrisis(Character bot, WorkOffer offer, Character p, FabricationRecipe recipe, Item output, Item machine, Stake stake)
         {
-            if (CrisisBlock(bot, offer.Key, p) is string block) { return Appraisal.Blocked(block); }
+            if (CrisisBlock(bot, offer.Key, p, takeOut: output != null) is string block) { return Appraisal.Blocked(block); }
+            // 2.22.6 review (supplies-2): the made remedy goes into the pocket of the one who takes it out, and nothing hands it
+            // on in a fight (lending waits for calm): only a bot that may treat the patient takes it out.
+            if (output != null && !Patients.MayTreatAtAll(bot, true)) { return Appraisal.Blocked("取出的藥要由能治的人拿"); }
             double now = Timing.TotalTime;
             float craft = 0f;
             if (output == null)
@@ -93,16 +105,16 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = Timing.TotalTime;
             if (!OnBoard || job != null || p.IsDead || p.Removed || bot?.AIController is not HumanAIController ai) { return null; }
-            if (CrisisBlock(bot, lease.Key, p) is string block)
+            crisisFabs ??= Fabrication.Machines().Fabs;
+            var output = OutputOf(remedy, out var machine, now);
+            if (CrisisBlock(bot, lease.Key, p, takeOut: output != null) is string block)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 醫藥] {bot.Name} 不去做 {Name(remedy)}：{block}", Color.LightBlue);
                 return null;
             }
-            crisisFabs ??= Fabrication.Machines().Fabs;
-            var output = OutputOf(remedy, out var machine, now);
             if (output != null)
             {
-                if (!machine.IsInteractable(bot) || bot.IsItemTakenBySomeoneElse(output) || !TakeGate.May(output, bot, Audit.Mechanism.Stock) || bot.Inventory?.CanBePut(output) != true) { return null; }
+                if (!Patients.MayTreatAtAll(bot, true) || !machine.IsInteractable(bot) || bot.IsItemTakenBySomeoneElse(output) || !TakeGate.May(output, bot, Audit.Mechanism.Stock) || bot.Inventory?.CanBePut(output) != true) { return null; }
                 if (!Collect(bot, ai, output, machine, now, crisis: true)) { return null; }
                 job.CrisisFor = p;
                 job.Patient = true;
@@ -125,6 +137,8 @@ namespace CrewWorkPriorities
             var fab = job.Batch?.Fabricator;
             CheckGrant(lease, bot, p, remedy, fab, now);
             float seconds = fab != null ? CraftSeconds(job.Batch.Recipe, fab, bot, now) : float.NaN;
+            // Its take-out is offered from this record (supplies-1): the walk, the batch and the settle time of a normal batch.
+            crisisBatches[remedy] = (p, now + (float.IsNaN(seconds) ? 0.0 : seconds * 1.5) + Settle);
             string crisis = Quiet() ? "救命做藥" : "戰鬥中做藥";
             Log.Key(LogArea.Medical, $"[CWP 醫藥] {crisis}：{bot.Name} 做 1 批 {t.Name}（擋住 {p.Name} 的救命治療；{(float.IsNaN(seconds) ? "時間不明" : $"約 {seconds:0} 秒")}；人命 {stake.Lives:0.##}）", Color.Orange);
             string line = Lines.Get("care.craft.crisis", "船上沒有[item]，[patient]等著用，我去做！", ("item", t.Name), ("patient", p.Name));

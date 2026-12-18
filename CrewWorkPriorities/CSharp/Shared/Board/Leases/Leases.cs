@@ -149,6 +149,13 @@ namespace CrewWorkPriorities
             return byBot.TryGetValue(bot, out var list) ? list.ToArray() : Array.Empty<BoardLease>();
         }
 
+        /// <summary>Every live lease of a bot into <paramref name="into"/> (cleared first; no allocation, for appraisals).</summary>
+        public static void AllInto(Character bot, List<BoardLease> into)
+        {
+            into.Clear();
+            if (bot != null && byBot.TryGetValue(bot, out var list)) { into.AddRange(list); }
+        }
+
         /// <summary>The live lease on a key (null: none).</summary>
         public static BoardLease Holder(WorkKey key) => byKey.TryGetValue(key, out var lease) ? lease : null;
 

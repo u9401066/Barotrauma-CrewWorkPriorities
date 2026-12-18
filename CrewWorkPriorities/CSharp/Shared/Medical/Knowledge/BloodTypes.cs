@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string Still(Character c, string type, string actual)
         {
-            if (type == null || !NtBridge.Present || type == actual) { return type; }
+            if (type == null || !MedicalKnowledge.HasBloodTypes || type == actual) { return type; }
             if (actual != null && stale.Add(c))
             {
                 Log.Problem(LogArea.Medical, $"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
             Compat.Seen("Item.ApplyTreatment", __runOriginal);
             try
             {
-                if (!Config.IsAuthority || !NtBridge.Present || __instance?.Prefab.Identifier != Analyser || character == null || user == null) { return; }
+                if (!Config.IsAuthority || !MedicalKnowledge.HasBloodTypes || __instance?.Prefab.Identifier != Analyser || character == null || user == null) { return; }
                 if (__state < AnalyserCharge) { return; }
                 string type = Actual(character);
                 if (type == null || Known(character) == type) { return; }
