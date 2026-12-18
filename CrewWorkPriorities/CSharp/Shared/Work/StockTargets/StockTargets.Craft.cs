@@ -82,8 +82,8 @@ namespace CrewWorkPriorities
             bot != null && Fabrication.Makers(new List<Fabricator> { f }, recipe, bot).Count > 0 &&
             f.FabricationDegreeOfSuccess(bot, recipe.RequiredSkills) >= SkillLine && MedicalCrafting.WorthStarting(f.GetRequiredTime(recipe, bot));
 
-        /// <summary>The items of one material (ItemIndex: by identifier).</summary>
-        private static List<Item> Materials(Identifier id) => ItemIndex.Candidates($"cwpmat:{id}", false, p => p.Identifier == id);
+        /// <summary>The items of one material (by identifier; 2.22.7 W6: the item scan's candidates, as ItemIndex gave them).</summary>
+        private static List<Item> Materials(Identifier id) => MaterialsOf(id);
 
         /// <summary>A pass for now (null: nobody at home could craft).</summary>
         private static Pass NewPass()
@@ -146,12 +146,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Plans every open craft target after a count: the life-critical ones first by value (each leaves alone what the ones
         /// before it need, CraftPlanner.Reserve), their batches' materials become the life reserve; then the others, which may
-        /// not touch that reserve. Fills each gap's Craftable and Lack.
+        /// not touch that reserve. Fills each gap's Craftable and Lack. 2.22.7 (K1): over the rows given (docked: this module's;
+        /// at sea: the stock ledger's, StockLedger.Crafts, whose gaps are its reorder gaps), so one planner serves both.
         /// </summary>
-        private static void PlanAll(double now)
+        internal static void PlanAll(List<Row> list, double now)
         {
             craftPass = null;
-            var open = rows.Where(r => r.Target.Side == HomeSide.Sub && r.Target.Craft && r.Gap.Missing > 0 && r.Target.MakeId.Length > 0)
+            var open = list.Where(r => r.Target.Side == HomeSide.Sub && r.Target.Craft && r.Gap.Missing > 0 && r.Target.MakeId.Length > 0)
                 .OrderByDescending(r => HomeValue.OfStock(HomeTask.Craft, r.Target.Kind, r.Gap.Have, r.Gap.Want)).ToList();
             // A make whose every recipe comes out unusable for the target (vanilla's oxygen tank is made empty, outcondition 0)
             // would never close the gap: not crafted, said once in the gap's lack (2.22.1 review).
@@ -294,10 +295,27 @@ namespace CrewWorkPriorities
         /// </summary>
         private static AIObjective StartCraft(StockJob job, Character bot)
         {
+            if (bot.AIController is not HumanAIController ai) { return null; }
+            var manager = ai.ObjectiveManager;
+            var objective = BuildCraft(job, bot, manager);
+            if (objective == null) { return null; }
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"做{job.Recipe.TargetItem.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
+            if (!manager.Objectives.Contains(objective)) { return null; }
+            SayCraft(job, bot);
+            return objective;
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1, split from StartCraft so the ledger's sea crafts run it as a board job's objective): the run's objective,
+        /// not added to the bot's list (null: the machine is busy, the bot can't run it, an ingredient is missing or the take
+        /// gate refuses one; the missing ones are said and the machine waits).
+        /// </summary>
+        internal static AIObjectiveFabricate BuildCraft(StockJob job, Character bot, AIObjectiveManager manager)
+        {
             var fab = job.Fab;
             var recipe = job.Recipe;
             double now = Timing.TotalTime;
-            if (bot.AIController is not HumanAIController ai || WhyBusy(fab, now, out _) != null || !CanMake(fab, recipe, bot)) { return null; }
+            if (bot == null || manager == null || WhyBusy(fab, now, out _) != null || !CanMake(fab, recipe, bot)) { return null; }
             var pool = PoolFor(bot, recipe, FloorsFor(job));
             var missing = Fabrication.Gather(recipe, pool, Fabrication.ClaimedItems(), out var items);
             if (missing.Count > 0)
@@ -307,10 +325,14 @@ namespace CrewWorkPriorities
                 return null;
             }
             if (items.Any(i => i.GetRootInventoryOwner() != bot && !TakeGate.May(i, bot, Audit.Mechanism.Stock))) { return null; }
-            var manager = ai.ObjectiveManager;
-            var objective = new AIObjectiveFabricate(bot, manager, fab, recipe, items);
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"做{recipe.TargetItem.Name}", Fixes.HomeJobPriority.Value, Cond.Peace));
-            if (!manager.Objectives.Contains(objective)) { return null; }
+            return new AIObjectiveFabricate(bot, manager, fab, recipe, items);
+        }
+
+        /// <summary>The run's line and, for a stock target's own product, the bot's stock.craft (chatter).</summary>
+        internal static void SayCraft(StockJob job, Character bot)
+        {
+            var fab = job.Fab;
+            var recipe = job.Recipe;
             int amount = Math.Max(1, recipe.Amount);
             string what = job.Order != null ? $"{job.Order.Player.Name} 要的 {job.Order.Prefab.Name}" : job.Target.Label;
             Note($"{bot.Name} 去 {fab.Item.Name} 做 {recipe.TargetItem.Name} ×{amount}（{(job.Final ? "" : "材料，")}{what}{(job.Order == null ? $" 不夠" : "")}）");
@@ -320,7 +342,6 @@ namespace CrewWorkPriorities
                     ("item", job.Target.Label), ("machine", fab.Item.Name), ("n", amount.ToString())), "cwpstockcraft", 120f);
             }
             if (job.Final && job.Order != null) { Fabrication.Order(fab, job.Order.Player, recipe.TargetItem.Identifier); }
-            return objective;
         }
 
         /// <summary>

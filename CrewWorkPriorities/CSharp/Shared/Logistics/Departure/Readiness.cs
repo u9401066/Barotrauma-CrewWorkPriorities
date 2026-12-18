@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
             /// <summary>Wanted count; -1 = one per crew member.</summary>
             public int Min;
             public float MinCondition;
+            /// <summary>2.22.7: the stock ledger's kind whose target replaces <see cref="Min"/> (null: its own minimum only).</summary>
+            public StockKind? Ledger;
             private CarryEntry equivalents;
 
             public bool Matches(Item item)
@@ -102,9 +104,9 @@ namespace CrewWorkPriorities
             /// </summary>
             private static List<Need> Defaults() => new List<Need>
             {
-                new Need { Label = "潛水衣", Ids = Ids("deepdiving"), Kind = IsDivingSuit, Min = -1, MinCondition = 1f },
-                new Need { Label = "氧氣瓶（半瓶以上）", Ids = Ids("oxygensource"), Min = -1, MinCondition = 50f },
-                new Need { Label = "焊槍燃料", Ids = Ids("weldingfueltank,weldingfuel"), Kind = i => ItemCatalog.Of(i)?.WeldingFuel == true, Min = 2, MinCondition = 50f },
+                new Need { Label = "潛水衣", Ids = Ids("deepdiving"), Kind = IsDivingSuit, Min = -1, MinCondition = 1f, Ledger = StockKind.Suits },
+                new Need { Label = "氧氣瓶（半瓶以上）", Ids = Ids("oxygensource"), Min = -1, MinCondition = 50f, Ledger = StockKind.O2Tanks },
+                new Need { Label = "焊槍燃料", Ids = Ids("weldingfueltank,weldingfuel"), Kind = i => ItemCatalog.Of(i)?.WeldingFuel == true, Min = 2, MinCondition = 50f, Ledger = StockKind.WeldFuel },
                 new Need { Label = "止血（繃帶等）", Ids = Ids("antibleeding1"), Treats = Ids("bleeding"), Min = 6, MinCondition = 1f },
                 new Need { Label = "止痛（嗎啡等）", Ids = Ids("antidama1,antidama2"), Treats = Ids("damage"), Min = 3, MinCondition = 1f },
                 new Need { Label = "抗生素（防畫皮）", Ids = Ids("antibiotics"), Kind = IsHuskPreventive, Min = 2, MinCondition = 1f },
@@ -259,7 +261,7 @@ namespace CrewWorkPriorities
             yield return 0;
             foreach (var need in Settings.Needs)
             {
-                int want = need.Min < 0 ? crew : need.Min;
+                int want = WantOf(need, crew);
                 if (want <= 0) { continue; }
                 var matching = stock.Where(i => !i.Removed && need.Matches(i) && i.ConditionPercentage >= need.MinCondition && !(i.Container?.GetComponent<Reactor>() != null)).ToList();
                 int have = matching.Count;
@@ -278,7 +280,7 @@ namespace CrewWorkPriorities
             foreach (var k in MedicalKnowledge.Kit())
             {
                 int have = MedicalKnowledge.CountAboard(k.Item);
-                int want = k.Need;
+                int want = KitWant(k.Item, k.Need);
                 var worn = MedicalKnowledge.WornBy(k.Item);
                 string wearers = string.Join("、", worn.Select(c => c.Name).Distinct().Take(3));
                 string wornText = worn.Count > 0 ? $"（其中 {worn.Count} 個穿在 {wearers} 身上，要用得先脫下來）" : "";
@@ -358,7 +360,7 @@ namespace CrewWorkPriorities
             int keep = 0;
             foreach (var need in Settings.Needs)
             {
-                if (need.Matches(item)) { keep = Math.Max(keep, need.Min < 0 ? crew : need.Min); }
+                if (need.Matches(item)) { keep = Math.Max(keep, WantOf(need, crew)); }
             }
             return keep;
         }
@@ -385,6 +387,7 @@ namespace CrewWorkPriorities
             sb.AppendLine($"[CWP] 出港前整備清單（{(WorldState.Docked && WorldState.AtOutpost ? "停靠前哨站中" : "未停靠前哨站")}）：{(problems.Count == 0 ? "都齊了" : $"{problems.Count} 項要處理")}");
             foreach (var line in all) { sb.AppendLine($"  {(problems.Contains(line) ? "✗" : "✓")} {line}"); }
             foreach (var p in problems.Where(p => !all.Contains(p))) { sb.AppendLine($"  ✗ {p}"); }
+            BuyLines(sb);
             return sb.ToString();
         }
 

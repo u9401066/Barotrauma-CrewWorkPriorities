@@ -1,0 +1,137 @@
+// 2.22.7 K1 (SPEC-2.22.7 §3.2 Craft row, D5, D-7.4): the stock targets' planner and fabricator choice, lent to the stock
+// ledger's crafts at sea (StockLedger.Crafts). Docked at home this module plans and publishes its own crafts (HomeJobs); away
+// from home the ledger plans its rows with the same planner (the life-critical reserve first, the medic's kit kept) and asks
+// here for an idle fabricator of ours that some bot aboard can run the plan's first step at. Nothing here picks a bot: the
+// ledger's board job is appraised and granted by the work board.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The stock targets' craft planning and fabricator choice for the ledger's crafts at sea.</summary>
+    internal static partial class StockTargets
+    {
+        /// <summary>
+        /// Plans the ledger's open sub rows at sea (their gaps are the reorder gaps): the life reserve starts over and is filled
+        /// by the life-critical rows' batches, as docked. Nothing is published.
+        /// </summary>
+        internal static void PlanSea(List<Row> list, double now)
+        {
+            lifeReserve.Clear();
+            PlanAll(list, now);
+        }
+
+        /// <summary>
+        /// The run of a planned row's first step at sea: the recipe and an idle fabricator of ours (not in <paramref name="taken"/>,
+        /// output not blocked) some bot aboard can run it at. False with the reason (the wait, in words) when there is none.
+        /// </summary>
+        internal static bool SeaStep(Row row, double now, HashSet<Fabricator> taken, out Fabricator fab, out FabricationRecipe recipe, out bool final, out string why)
+        {
+            fab = null;
+            recipe = null;
+            final = false;
+            why = null;
+            var pass = craftPass;
+            if (pass == null || row?.Plan == null || !row.Plan.Ok || row.Plan.Steps.Count == 0)
+            {
+                why = "沒有可行的做法";
+                return false;
+            }
+            var step = row.Plan.Steps[0];
+            recipe = step.Recipe?.Tag as FabricationRecipe;
+            if (recipe == null)
+            {
+                why = "沒有可行的做法";
+                return false;
+            }
+            final = step.Item == row.Target.MakeId.ToIdentifier();
+            bool anyFree = false;
+            foreach (var f in pass.Fabs)
+            {
+                if (taken != null && taken.Contains(f)) { continue; }
+                if (WhyBusy(f, now, out _) != null) { continue; }
+                anyFree = true;
+                if (Fabrication.OutputBlocked(f, recipe)) { continue; }
+                foreach (var bot in pass.Crafters)
+                {
+                    if (!CanMake(f, recipe, bot)) { continue; }
+                    fab = f;
+                    return true;
+                }
+            }
+            why = anyFree ? "空著的加工台做不了（輸出格滿、配方或技能）" : "加工台都在忙或玩家在用";
+            return false;
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1, §3.2 Refill and Recycle rows): a spent unit of the target on our subs, not on anyone, not in a reactor, not
+        /// the station's, not in the decon bin and not already on a refiller: an oxygen tank or a cell under half (the Usable
+        /// line) that a shelf or dock tops up (Storage.IsRefillable), or a welding fuel tank at or under Empties' recycle line
+        /// (vanilla's recycle recipe takes 0-10 %, tools.xml weldingfueltank).
+        /// </summary>
+        internal static bool Spent(StockTarget t, Item item)
+        {
+            if (item == null || item.Removed || item.Illegitimate || t.Variant.Length > 0 || t.Side != HomeSide.Sub || !PrefabMay(t, item.Prefab)) { return false; }
+            float percent = item.ConditionPercentage;
+            bool battery = false;
+            bool spent = t.Kind switch
+            {
+                StockKind.O2Tanks or StockKind.Cells => percent < 50f && Storage.IsRefillable(item, out battery),
+                StockKind.WeldFuel => percent <= Empties.RecycleLine * 100f,
+                _ => false,
+            };
+            if (!spent || item.GetRootInventoryOwner() is Character || item.Container?.GetComponent<Reactor>() != null || DeconBins.IsBin(item.Container)) { return false; }
+            for (var holder = item.Container; holder != null; holder = holder.Container)
+            {
+                if (Storage.IsRefillerKind(holder, battery)) { return false; }
+            }
+            return HomeScope.PlaceOf(item.Submarine) == HomePlace.Sub && HomeScope.Origin(item, quiet: true) != HomePlace.Station;
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1): a working refiller of the row's kind on our subs with room for its spent sample (Storage.IsRefiller: a
+        /// powered tank shelf, suit locker or oxygen generator for tanks, a charging dock or battery for cells;
+        /// containers.xml oxygentankshelf, divingsuitlocker, poweritems.xml battery); null: none.
+        /// </summary>
+        internal static Item RefillerFor(Row row)
+        {
+            var sample = row?.EmptySample;
+            if (sample == null || sample.Removed) { return null; }
+            bool battery = row.Target.Kind == StockKind.Cells;
+            foreach (var shelf in ItemScan.Of(ScanBucket.FixedContainer))
+            {
+                if (shelf == null || shelf.Removed || !WorldState.IsCrewSub(shelf.Submarine) || !Storage.IsRefiller(shelf, battery)) { continue; }
+                var container = shelf.GetComponent<ItemContainer>();
+                if (container?.Inventory != null && container.Inventory.CanBePut(sample)) { return shelf; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1): why the row's spent sample can be recycled now (vanilla's recycle recipe, Empties.RecycleOf, with its other
+        /// ingredients aboard, an idle fabricator of ours and a bot aboard who can run it there); null: it can't now.
+        /// </summary>
+        internal static string RecyclePossible(Row row, double now)
+        {
+            var sample = row?.EmptySample;
+            if (sample == null || sample.Removed) { return null; }
+            var found = Empties.RecycleOf(sample.Prefab);
+            if (found == null || !RecyclePath(sample.Prefab)) { return null; }
+            var recipe = found.Value.Recipe;
+            var crafters = Crafters();
+            foreach (var f in OurFabs())
+            {
+                if (WhyBusy(f, now, out _) != null || Fabrication.OutputBlocked(f, recipe)) { continue; }
+                foreach (var bot in crafters)
+                {
+                    if (CanMake(f, recipe, bot)) { return $"空罐 {row.Empty} 個，{f.Item.Name} 可回收"; }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>The managed bots aboard who could take a craft now (the last plan's; empty before one).</summary>
+        internal static IReadOnlyList<Character> SeaCrafters => craftPass?.Crafters ?? (IReadOnlyList<Character>)System.Array.Empty<Character>();
+    }
+}

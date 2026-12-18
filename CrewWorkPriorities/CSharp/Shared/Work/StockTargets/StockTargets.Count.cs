@@ -1,5 +1,9 @@
-// 2.22.1 P3: counting the stocks per side (SPEC §6.1), at most every 5 s, from ItemIndex (only the items whose prefab can be
-// the kind) and Refuel's station lines; each target's state change is one "[CWP 庫存]" line.
+// 2.22.1 P3: counting the stocks per side (SPEC §6.1), at most every 5 s, from the item scan (only the items whose prefab can
+// be the kind) and Refuel's station lines; each target's state change is one "[CWP 庫存]" line.
+// 2.22.7 K1 (SPEC-2.22.7 §3.1 "Docked view", W6, <StockFixes ledger>): the count itself is CountRows, which the stock ledger
+// runs at sea and in port (StockLedger.Count); docked at home this module takes the ledger's rows (one count) and plans and
+// says as in 2.22.6. With the ledger off, or its rows stale, it counts itself (2.22.6). ItemIndex's candidates became
+// ItemScan.Candidates (the same superset, without ItemIndex's copy of the world).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -43,6 +47,10 @@ namespace CrewWorkPriorities
             public string Why;
             /// <summary>The reason is a wait (a fabricator in use, a player at it): not a fault for monitor I6.</summary>
             public bool Wait;
+            /// <summary>2.22.7 (K1): spent units on our subs to refill or recycle (<see cref="Spent"/>), and one of them.</summary>
+            public int Empty;
+            /// <summary>2.22.7 (K1): one of the spent units (the refiller's room and the recycle recipe are asked with it).</summary>
+            public Item EmptySample;
         }
 
         /// <summary>A target's state for its journal line.</summary>
@@ -69,36 +77,71 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The target's have counted now through the index (the live check compares it with its own walk of every item).</summary>
-        internal static int HaveNow(StockTarget t) => Candidates(t).Count(i => SpotOf(t, i) == Spot.SubStocked);
+        internal static int HaveNow(StockTarget t)
+        {
+            var list = new List<Item>();
+            Candidates(t, list);
+            return list.Count(i => SpotOf(t, i) == Spot.SubStocked);
+        }
 
         /// <summary>Since when a target's gap is open (NaN: met or unknown).</summary>
         internal static double OpenSince(StockTarget t) => states.TryGetValue(t.Key, out var s) && s.State != GapState.Met ? s.Since : double.NaN;
 
         /// <summary>
         /// Counts every target (at home with the station joined and &lt;HomeFixes stock&gt; on; otherwise the rows are empty,
-        /// which is 2.22.0: no target known, no surplus, no gap).
+        /// which is 2.22.0: no target known, no surplus, no gap). 2.22.7: the stock ledger's rows of this second when it counted
+        /// lately (one count, StockLedger.TakeRows), else its own count; away from home with the ledger planning the sea's
+        /// crafts, the life reserve is the ledger's (not cleared here).
         /// </summary>
         private static void Count(double now)
         {
             rows.Clear();
             spentRods.Clear();
-            lifeReserve.Clear();
             if (!Fixes.HomeStock.On || HomeScope.Station == null || !HomeScope.Joined)
             {
+                if (!StockLedger.PlansAtSea) { lifeReserve.Clear(); }
                 states.Clear();
                 return;
             }
-            int crew = Character.CharacterList.Count(c => !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && !HomeScope.IsDweller(c) && (Config.IsManagedBot(c) || c.IsPlayer));
-            var targets = Settings.Targets;
-            int suits = targets.Where(t => t.Kind == StockKind.Suits && t.Side == HomeSide.Sub).Select(t => t.CountFor(crew, crew, 0)).DefaultIfEmpty(crew).Max();
-            int reactors = ItemScan.Of(ScanBucket.Reactor).Count(i => !i.Removed && WorldState.IsCrewSub(i.Submarine));
-            // The station's rows first (the sub draws above what the station keeps), their spares for the sub after the sub's.
-            var station = targets.Any(t => t.Side == HomeSide.Station) ? CountStation(targets, crew, suits) : new List<Row>();
-            foreach (var t in targets.Where(t => t.Side == HomeSide.Sub)) { rows.Add(CountSub(t, crew, suits, reactors, station)); }
-            foreach (var row in station) { rows.Add(Given(row)); }
+            lifeReserve.Clear();
+            if (!StockLedger.TakeRows(rows)) { CountRows(rows, true, out _, out _, out _); }
             CountRods();
-            if (Fixes.HomeCraft.On) { PlanAll(now); }
+            if (Fixes.HomeCraft.On) { PlanAll(rows, now); }
             foreach (var row in rows) { Say(row, now); }
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1): the count itself, into <paramref name="into"/> (cleared first): every sub target (at sea and in port: what
+        /// is stocked on our subs or on our crew, what lies loose, and with <paramref name="station"/> the station's spares the
+        /// sub may draw), then with <paramref name="station"/> the station's targets. The crew (bots and players, no dwellers),
+        /// the suit target and our sub's reactors are what the targets scale with. 2.22.6's count, unchanged.
+        /// </summary>
+        internal static void CountRows(List<Row> into, bool station, out int crew, out int suits, out int reactors)
+        {
+            into.Clear();
+            crew = CrewCount();
+            var targets = Settings.Targets;
+            int c = crew;
+            suits = targets.Where(t => t.Kind == StockKind.Suits && t.Side == HomeSide.Sub).Select(t => t.CountFor(c, c, 0)).DefaultIfEmpty(crew).Max();
+            reactors = ItemScan.Of(ScanBucket.Reactor).Count(i => !i.Removed && WorldState.IsCrewSub(i.Submarine));
+            // The station's rows first (the sub draws above what the station keeps), their spares for the sub after the sub's.
+            var stationRows = station && targets.Any(t => t.Side == HomeSide.Station) ? CountStation(targets, crew, suits) : new List<Row>();
+            foreach (var t in targets)
+            {
+                if (t.Side == HomeSide.Sub) { into.Add(CountSub(t, crew, suits, reactors, stationRows)); }
+            }
+            foreach (var row in stationRows) { into.Add(Given(row, into)); }
+        }
+
+        /// <summary>The crew the targets scale with: our living humans, bots we run and players, not the station's dwellers.</summary>
+        internal static int CrewCount()
+        {
+            int n = 0;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && !HomeScope.IsDweller(c) && (Config.IsManagedBot(c) || c.IsPlayer)) { n++; }
+            }
+            return n;
         }
 
         /// <summary>A sub target: its usable ones stocked on the sub, the loose ones, and the station's spares above the station's reserve.</summary>
@@ -106,13 +149,17 @@ namespace CrewWorkPriorities
         {
             var row = new Row { Target = t };
             int have = 0;
-            foreach (var item in Candidates(t))
+            Candidates(t, countScratch);
+            foreach (var item in countScratch)
             {
                 switch (SpotOf(t, item))
                 {
                     case Spot.SubStocked: have++; break;
                     case Spot.SubLoose: if (!Fabrication.PlayerMade(item)) { row.Loose.Add(item); } break;
                     case Spot.StationStocked: row.Spares.Add(item); break;
+                    default:
+                        if (Spent(t, item)) { row.Empty++; row.EmptySample ??= item; }
+                        break;
                 }
             }
             int want = t.CountFor(crew, suits, reactors);
@@ -147,10 +194,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A station row with what the sub can give it: the sub's loose spares that fit its machines, beyond the sub's own target.</summary>
-        private static Row Given(Row row)
+        private static Row Given(Row row, List<Row> counted)
         {
             bool oxygen = row.Target.Kind == StockKind.O2Tanks;
-            var sub = rows.FirstOrDefault(r => r.Target.Side == HomeSide.Sub && r.Target.Variant.Length == 0 && r.Target.Kind == (oxygen ? StockKind.O2Tanks : StockKind.FuelRods));
+            var sub = counted.FirstOrDefault(r => r.Target.Side == HomeSide.Sub && r.Target.Variant.Length == 0 && r.Target.Kind == (oxygen ? StockKind.O2Tanks : StockKind.FuelRods));
             int spare = sub == null ? int.MaxValue : Math.Max(0, sub.Gap.Have - sub.Gap.Want);
             var g = row.Gap;
             row.Gap = new StockGap(row.Target, g.Have, g.Want, Math.Min(row.Spares.Count, spare), 0, "");
@@ -165,8 +212,37 @@ namespace CrewWorkPriorities
             return own != null && own.Gap.Want > 0 ? Math.Max(Settings.StationKeep, own.Gap.Want) : Settings.StationKeep;
         }
 
-        /// <summary>The items whose prefab can be the target's (ItemIndex: a superset, tested item by item).</summary>
-        private static List<Item> Candidates(StockTarget t) => ItemIndex.Candidates($"cwpstock:{t.Key}", false, p => PrefabMay(t, p));
+        /// <summary>Scratch: the candidates of the target being counted (CountSub; reused).</summary>
+        private static readonly List<Item> countScratch = new List<Item>();
+        /// <summary>Scratch: the spent rods' candidates (CountRods; reused).</summary>
+        private static readonly List<Item> rodScratch = new List<Item>();
+        /// <summary>The target <see cref="mayTarget"/> asks about (set right before each scan; the scan doesn't keep the test).</summary>
+        private static StockTarget scanTarget;
+        /// <summary>The material <see cref="mayMaterial"/> asks about (set right before each scan).</summary>
+        private static Identifier scanMaterial;
+        /// <summary>The prefab test of the target being scanned, made once (no delegate per scan).</summary>
+        private static readonly Func<ItemPrefab, bool> mayTarget = p => PrefabMay(scanTarget, p);
+        /// <summary>The prefab test of the material being scanned, made once.</summary>
+        private static readonly Func<ItemPrefab, bool> mayMaterial = p => p.Identifier == scanMaterial;
+
+        /// <summary>
+        /// The items whose prefab can be the target's, into <paramref name="into"/> (cleared first): a superset tested item by
+        /// item (2.22.7 W6: ItemScan.Candidates, the same set ItemIndex gave).
+        /// </summary>
+        private static void Candidates(StockTarget t, List<Item> into)
+        {
+            scanTarget = t;
+            ItemScan.Candidates(mayTarget, into);
+        }
+
+        /// <summary>The items of one material (by identifier, plus any item with a tag of its own), into a new list.</summary>
+        private static List<Item> MaterialsOf(Identifier id)
+        {
+            var list = new List<Item>();
+            scanMaterial = id;
+            ItemScan.Candidates(mayMaterial, list);
+            return list;
+        }
 
         /// <summary>The prefab can be one of the target's (by its tags and the catalog's roles; a named target by identifier or tag).</summary>
         internal static bool PrefabMay(StockTarget t, ItemPrefab p)
@@ -263,7 +339,8 @@ namespace CrewWorkPriorities
         {
             var rods = new StockTarget(StockKind.FuelRods, "", HomeSide.Sub, TargetScale.Fixed, 0f, 0, false, false, "");
             var stuck = new Dictionary<string, int>();
-            foreach (var rod in Candidates(rods))
+            Candidates(rods, rodScratch);
+            foreach (var rod in rodScratch)
             {
                 if (rod.Removed || rod.ConditionPercentage > Empties.RecycleLine * 100f || !WorldState.IsCrewSub(rod.Submarine ?? rod.GetRootInventoryOwner()?.Submarine)) { continue; }
                 if (rod.Container?.GetComponent<Reactor>() != null || DeconBins.Holds(rod) || RecyclePath(rod.Prefab)) { continue; }
@@ -280,7 +357,7 @@ namespace CrewWorkPriorities
             var (recipe, spent) = found.Value;
             foreach (var req in recipe.RequiredItems.Where(r => r != spent))
             {
-                int have = req.ItemPrefabs.Sum(p => ItemIndex.Candidates($"cwpmat:{p.Identifier}", false, q => q == p)
+                int have = req.ItemPrefabs.Sum(p => MaterialsOf(p.Identifier)
                     .Count(i => !i.Removed && req.IsConditionSuitable(i.ConditionPercentage) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine)));
                 if (have < req.Amount) { return false; }
             }

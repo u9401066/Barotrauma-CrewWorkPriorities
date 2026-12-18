@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
             int margin = (int)Math.Round(Fixes.SurplusMargin.Value);
             foreach (var gap in subGaps)
             {
-                int surplus = gap.Have - gap.Want - margin;
+                int surplus = gap.Have - KeepOf(gap) - margin;
                 if (surplus <= 0 || gap.Target.Kind == StockKind.Medicine || StockOpen(gap.Target)) { continue; }
                 string key = TargetKey(gap.Target);
                 if (!surplusLeft.TryGetValue(key, out int left)) { surplusLeft[key] = left = surplus; }
@@ -158,6 +158,28 @@ namespace CrewWorkPriorities
             }
             return slots == 0 ? 0f : used / (float)slots;
         }
+
+        /// <summary>
+        /// 2.22.7 K1 (SPEC-2.22.7 §3.3, L3): how many of a sub target the sub keeps before anything is surplus: the stock ledger's
+        /// top-up for it (welding fuel: points over the points of a tank, rounded up) when the ledger wrote one, else the target's
+        /// own want (2.22.6); &lt;HomeFixes surplusmargin&gt; is added on top by the caller. The read is recorded for self-check 物流 (d).
+        /// </summary>
+        internal static int KeepOf(StockGap gap)
+        {
+            if (!StockLedger.On) { return gap.Want; }
+            var id = StockLedger.IdOf(gap.Target);
+            if (!ShipLedger.TryWant(id, out var want))
+            {
+                StockLedger.ReadMissed(LedgerReader, id);
+                return gap.Want;
+            }
+            StockLedger.ReadBy(LedgerReader, true);
+            float per = gap.Target.Kind == StockKind.WeldFuel ? Math.Max(1f, Weights.Default.WeldFuelPerTank) : 1f;
+            return Math.Max(0, (int)Math.Ceiling(want.Want / per - 0.001f));
+        }
+
+        /// <summary>The harbor's name as a reader of targets (self-check 物流 (d)).</summary>
+        private const string LedgerReader = "港口";
 
         /// <summary>A surplus carry put items in: this stay's budget for its target goes down.</summary>
         private static void SurplusMoved(string key, int stored)

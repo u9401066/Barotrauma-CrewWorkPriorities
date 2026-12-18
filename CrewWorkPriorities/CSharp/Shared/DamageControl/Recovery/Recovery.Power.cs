@@ -4,10 +4,12 @@
 // the incident. The item names the batteries below the target and a reactor left on manual by no player. No write: the
 // reactor's owner (2.22.8) acts on it.
 // Ref R55: PowerContainer.cs (Charge :78, ChargePercentage :88), ReactorBase.cs (LastAIUser :84, LastUserWasPlayer :87,
-// AutoTemp :130, the AI switches it on at :176) @ v1.15.40.0. APPROX A33: the battery report's target is 50 % (the 2.22.7
-// stock ledger replaces it).
+// AutoTemp :130, the AI switches it on at :176) @ v1.15.40.0. APPROX A33: the battery report's target is 50 %. 2.22.7 K1: with
+// <StockFixes ledger> on, the target is the ledger's battery row (ShipLedger.TryWant(Battery) against the charge's capacity);
+// without a ledger target it stays 50 % (self-check 物流 (d) names which one was read).
 using Barotrauma;
 using Barotrauma.Items.Components;
+using System;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -15,7 +17,7 @@ namespace CrewWorkPriorities
     /// <summary>The blackout memory and the power report item.</summary>
     internal static partial class Recovery
     {
-        /// <summary>A battery below this charge (%) is listed (APPROX A33).</summary>
+        /// <summary>A battery below this charge (%) is listed when the ledger wrote no battery target (APPROX A33).</summary>
         private const float BatteryTarget = 50f;
         /// <summary>Spells older than this are forgotten (s).</summary>
         private const double SpellKeep = 3600.0;
@@ -56,13 +58,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static ItemProbe ProbePower()
         {
+            float target = BatteryTargetNow();
             int low = 0, all = 0;
             foreach (var item in ItemScan.Of(ScanBucket.PowerContainer))
             {
                 if (item == null || item.Removed || item.Condition <= 0f || !WorldState.IsCrewSub(item.Submarine) || item.GetComponent<Pickable>() != null) { continue; }
                 if (item.GetComponent<PowerContainer>() is not PowerContainer battery) { continue; }
                 all++;
-                if (battery.ChargePercentage < BatteryTarget) { low++; }
+                if (battery.ChargePercentage < target) { low++; }
             }
             int manual = 0;
             foreach (var reactor in ShipFacts.Reactors)
@@ -71,9 +74,26 @@ namespace CrewWorkPriorities
                 if (!reactor.AutoTemp && !reactor.LastUserWasPlayer) { manual++; }
             }
             if (low == 0 && manual == 0) { return Done(all, all); }
-            string why = low > 0 ? $"電池 {low} 個低於 {BatteryTarget:0}%" : "";
+            string why = low > 0 ? $"電池 {low} 個低於 {target:0}%" : "";
             if (manual > 0) { why += $"{(why.Length > 0 ? "、" : "")}反應爐仍在手動"; }
             return Wait(why, all - low, all);
+        }
+
+        /// <summary>
+        /// The battery target (% of charge): the stock ledger's battery row (its want against the capacity DamageControl wrote)
+        /// when it wrote one, otherwise <see cref="BatteryTarget"/>; the read is recorded for self-check 物流 (d).
+        /// </summary>
+        private static float BatteryTargetNow()
+        {
+            var id = new StockId(StockKind.Battery);
+            if (StockLedger.On && ShipLedger.TryWant(id, out var want) && ShipLedger.TryStock(id, out var level)
+                && !float.IsInfinity(level.Capacity) && level.Capacity > 0f && want.Want > 0f)
+            {
+                StockLedger.ReadBy("收尾電力", true);
+                return Math.Clamp(100f * want.Want / level.Capacity, 1f, 100f);
+            }
+            if (StockLedger.On) { StockLedger.ReadMissed("收尾電力", id); }
+            return BatteryTarget;
         }
     }
 }

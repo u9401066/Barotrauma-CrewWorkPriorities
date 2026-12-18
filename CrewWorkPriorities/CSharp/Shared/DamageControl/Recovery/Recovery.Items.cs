@@ -5,6 +5,9 @@
 //   EnemyVessel (s): Reload, Armour, Survey (the hulls hit), Suits | Seal, Pumps, Treat, Salvage (s), BattleDoors
 // BattleDoors (2.22.6, ROADMAP §5.y; A38 retired): the report counts exactly the doors BattleDoors keeps shut (BattleDoors.KeptShut:
 // shut by it and not reopened, or kept shut by its own rule).
+// 2.22.7 K1 (SPEC-2.22.7 §3.3 L5): Welders and Tanks read the stock ledger's target (ShipLedger.TryWant) and its need: pending
+// while the ledger has a gap with work, waived with the reason once its first remedy is advice or an announcement; with
+// <StockFixes ledger> off (or no target written yet), 2.22.6 (StockTargets' docked gaps, waived at sea).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -309,6 +312,12 @@ namespace CrewWorkPriorities
         /// <summary>The sub's stock target of a kind: Done when met, Pending "have/want" when below; Waived without such a target.</summary>
         private static ItemProbe Stock(StockKind kind)
         {
+            if (StockLedger.On && LedgerStock(kind) is ItemProbe fromLedger)
+            {
+                StockLedger.ReadBy("收尾", true);
+                return fromLedger;
+            }
+            if (StockLedger.On) { StockLedger.ReadMissed("收尾", new StockId(kind)); }
             gaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, gaps);
             foreach (var g in gaps)
@@ -317,6 +326,29 @@ namespace CrewWorkPriorities
                 return g.Have < g.Want ? Wait($"{g.Have}/{g.Want}", g.Have, g.Want) : Done(g.Have, g.Want);
             }
             return Waive("沒有庫存目標");
+        }
+
+        /// <summary>
+        /// 2.22.7 (K1): the stock ledger's view of a sub stock (null: it wrote no target for it last second): Done without a need,
+        /// Pending "have/target" while its need's first remedy is work, Waived with the advice once nothing aboard can close it.
+        /// The target is the top-up in port and the reorder point at sea (the kind's unit: welding fuel in tanks).
+        /// </summary>
+        private static ItemProbe? LedgerStock(StockKind kind)
+        {
+            var id = new StockId(kind);
+            if (!ShipLedger.TryWant(id, out var want)) { return null; }
+            float per = kind == StockKind.WeldFuel ? Math.Max(1f, Weights.Default.WeldFuelPerTank) : 1f;
+            float target = (ShipMode.Mode == ShipModeState.Docked ? want.Want : want.ReorderPoint) / per;
+            float have = ShipLedger.TryStock(id, out var level) ? level.Amount / per : 0f;
+            int h = (int)Math.Floor(have), t = (int)Math.Ceiling(target);
+            foreach (var need in ShipLedger.Needs)
+            {
+                if (!need.Key.Stock.Equals(id)) { continue; }
+                var first = need.Remedies.Count > 0 ? need.Remedies[0].Kind : RemedyKind.None;
+                if (first is RemedyKind.Advise or RemedyKind.Announce or RemedyKind.None) { return Waive($"船上補不到：{need.Label}（建議購買）"); }
+                return Wait($"{have:0.#}/{target:0.#}", h, t);
+            }
+            return Done(h, t);
         }
 
         /// <summary>Hurt crew (PostBattle's "治療 c"): alive humans of ours below their full vitality.</summary>
