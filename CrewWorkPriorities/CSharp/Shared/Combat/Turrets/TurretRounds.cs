@@ -170,12 +170,12 @@ namespace CrewWorkPriorities
         internal static XElement ProjectileElement(ItemPrefab prefab) =>
             prefab?.ConfigElement?.Element?.Elements().FirstOrDefault(e => Named(e, "Projectile"));
 
-        /// <summary>Round start (the firing lanes' reset): forgets the reaches; what an ammo prefab spawns too with &lt;StationFixes contentcache&gt;.</summary>
+        /// <summary>Round start (the firing lanes' reset): forgets the reaches and what an ammo prefab spawns.</summary>
         internal static void Reset()
         {
             reachCache.Clear();
-            // 2.21.1 (E-06, <StationFixes contentcache>): what an ammo prefab spawns is read again from the loaded content each round.
-            if (Fixes.ContentCache.On) { spawnedRound.Clear(); }
+            // 2.21.1 (E-06; contentcache retired in 2.22.9, always on): what an ammo prefab spawns is read again each round.
+            spawnedRound.Clear();
         }
 
         /// <summary>The projectile an ammo box spawns when used (its &lt;SpawnItem&gt;), cached per box prefab.</summary>

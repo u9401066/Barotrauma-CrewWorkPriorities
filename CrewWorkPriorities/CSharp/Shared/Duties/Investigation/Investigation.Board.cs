@@ -1,11 +1,11 @@
-// 2.22.5 K4 (SPEC-2.22.5 §3.4 R4, §4.3; contract C0). With <IncidentFixes survey> on, every clue (Awareness.Clues) runs the
+// 2.22.5 K4 (SPEC-2.22.5 §3.4 R4, §4.3; contract C0). Every clue (Awareness.Clues) runs the
 // clue machine (ClueMachine: Unseen → Offered → Seen, or Expired after <IncidentFixes cluehorizon>), stepped here once a
 // second by the investigation's tick (Awareness is Crew and can't hold a Board tracker). With the board's jobs on, each
 // unresolved clue is one BoardJobs job (Sub = ErrandSource.Investigation 22, Target = the clue's number) carried out by the
-// existing AIObjectiveInvestigate; the investigation's own pick (PickBot, RosterSweep.Claim) is skipped. Layer (§3.4):
+// existing AIObjectiveInvestigate. 2.22.9 K3 (D1): survey and risk are retired; the own pick is deleted. Layer (§3.4):
 // Ship for a knock or a blast next to an open breach (S = aboard × SurveyShare, q = SurveyQ, clock SurveyClock: APPROX A-5.4;
 // 2.22.5 review survey-3: the zh-TW summary's stricter reading, so a monster ramming a dry hull stays Rest work); else Rest (points = the investigation's own priority, plus recovery's points while its Survey item for the
-// clue's room is pending). Off: the 2.22.4 path exactly (own pick, the 120 s drop in Awareness.Clues).
+// clue's room is pending). The board's jobs off: nobody is sent to look (vanilla has no such work).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
@@ -62,8 +62,8 @@ namespace CrewWorkPriorities
         /// <summary>The survey each live board lease carries out.</summary>
         private static readonly Dictionary<BoardLease, Survey> surveys = new Dictionary<BoardLease, Survey>();
 
-        /// <summary>The survey goes through the board now: the switch, and the board's jobs on (off: the investigation's own pick).</summary>
-        internal static bool OnBoard => Fixes.IncidentSurvey.On && BoardJobs.On;
+        /// <summary>The survey goes through the board now: the board's jobs on (off: nobody is sent, as vanilla).</summary>
+        internal static bool OnBoard => BoardJobs.On;
 
         /// <summary>The machine tracker; a changed cluehorizon rebuilds it at once, the runs carried over (their clocks start again).</summary>
         private static Tracked<ClueState, ClueEvent> ClueRuns(double now)
@@ -87,17 +87,12 @@ namespace CrewWorkPriorities
         private static string Who(Awareness.Clue clue) => $"{Awareness.ClueName(clue.Kind)}@{Awareness.RoomName(clue.Hull)}";
 
         /// <summary>
-        /// Once a second (the investigation's tick, survey on): a run begins for every new clue; a looked-at clue is Seen,
-        /// one that faded by itself ends quietly; a clue with someone sent is Offered, one whose survey was dropped is
-        /// Withdrawn; past the horizon it is Expired (resolved as 過期 with the reason, one Detail line). Off: runs end.
+        /// Once a second (the investigation's tick): a run begins for every new clue; a looked-at clue is Seen, one that
+        /// faded by itself ends quietly; a clue with someone sent is Offered, one whose survey was dropped is Withdrawn; past
+        /// the horizon it is Expired (resolved as 過期 with the reason, one Detail line).
         /// </summary>
         private static void StepClues(double now)
         {
-            if (!Fixes.IncidentSurvey.On)
-            {
-                if (runKeys.Count > 0) { EndRuns(); }
-                return;
-            }
             var machine = ClueRuns(now);
             foreach (var clue in Awareness.Clues)
             {
@@ -173,7 +168,7 @@ namespace CrewWorkPriorities
             lastFeasible.Remove(key);
         }
 
-        /// <summary>Every run ends (survey switched off, or the round over).</summary>
+        /// <summary>Every run ends (the round over).</summary>
         private static void EndRuns()
         {
             clueRuns?.Reset();
@@ -188,8 +183,8 @@ namespace CrewWorkPriorities
         internal static WorkKey KeyOf(Awareness.Clue clue) => new WorkKey(WorkKind.Job, clue.Id, (int)ErrandSource.Investigation);
 
         /// <summary>
-        /// Once a second (BoardJobs.Sources, phase 6): one survey job per unresolved clue with a machine run that the
-        /// investigation's own pick isn't already following. Ship layer by §3.4, else Rest.
+        /// Once a second (BoardJobs.Sources, phase 6): one survey job per unresolved clue with a machine run. Ship layer by
+        /// §3.4, else Rest.
         /// </summary>
         internal static void Publish(double now)
         {
@@ -198,7 +193,7 @@ namespace CrewWorkPriorities
             for (int i = 0; i < clues.Count; i++)
             {
                 var clue = clues[i];
-                if (clue.Resolved || clue.Hull == null || jobs.ContainsKey(clue) || !runClues.ContainsKey(clue.Id)) { continue; }
+                if (clue.Resolved || clue.Hull == null || !runClues.ContainsKey(clue.Id)) { continue; }
                 if (!surveyJobs.TryGetValue(clue.Id, out var sj))
                 {
                     sj = NewSurveyJob(clue);
@@ -248,7 +243,7 @@ namespace CrewWorkPriorities
             {
                 Appraise = (bot, o) => Appraise(bot, clue, sj.Ship, sj.Lives),
                 Act = lease => Act(lease, clue, sj.Ship, sj.Breach, sj.Stake),
-                Wanted = () => OnBoard && Settings.Enabled && !clue.Resolved && runClues.ContainsKey(clue.Id) && !jobs.ContainsKey(clue),
+                Wanted = () => OnBoard && Settings.Enabled && !clue.Resolved && runClues.ContainsKey(clue.Id),
                 Ended = (lease, end, why) => Ended(lease, clue, why),
                 Group = SurveyGroup,
             };
@@ -296,15 +291,10 @@ namespace CrewWorkPriorities
                 if (float.IsNaN(seconds) || float.IsInfinity(seconds)) { why = "走不到"; }
                 else
                 {
-                    var parts = default(RiskParts);
-                    float risk = 0f;
-                    if (Fixes.Risk.On)
-                    {
-                        parts = HazardMap.Appraise(bot, clue.Hull.ID, Weights.Default.DefaultWork, running: ship, fireWork: false, out string block);
-                        risk = Risk.Combine(parts);
-                        if (block != null) { why = block; }
-                        else if (!Risk.WithinCap(ship ? WorkClass.Ship : WorkClass.Upkeep, risk, lives, Weights.Default, out string capped)) { why = capped ?? "太危險"; }
-                    }
+                    var parts = HazardMap.Appraise(bot, clue.Hull.ID, Weights.Default.DefaultWork, running: ship, fireWork: false, out string block);
+                    float risk = Risk.Combine(parts);
+                    if (block != null) { why = block; }
+                    else if (!Risk.WithinCap(ship ? WorkClass.Ship : WorkClass.Upkeep, risk, lives, Weights.Default, out string capped)) { why = capped ?? "太危險"; }
                     if (why == null)
                     {
                         lastFeasible[clue.Id] = Timing.TotalTime;

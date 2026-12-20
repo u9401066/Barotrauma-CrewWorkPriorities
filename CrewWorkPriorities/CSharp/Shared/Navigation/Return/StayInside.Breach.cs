@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             if (held.Count == 0 || character == null || !held.Contains(character)) { return; }
             try
             {
-                if (!Fixes.StayHoles.On || !character.InWater || objective?.OperateTarget is not Gap gap || gap.IsRoomToRoom) { return; }
+                if (!character.InWater || objective?.OperateTarget is not Gap gap || gap.IsRoomToRoom) { return; }
                 var hull = gap.linkedTo.OfType<Hull>().FirstOrDefault();
                 if (hull == null || hull.Removed) { return; }
                 var rect = hull.WorldRect;

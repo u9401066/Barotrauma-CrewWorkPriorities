@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         /// <summary>Per bot from the heartbeat: out in the water in a lane → say it to the player, plan again, come in.</summary>
         private static void Tick(AIObjectiveManager manager, Character bot)
         {
-            if (!Config.IsAuthority || !Config.Enabled || !Fixes.MuzzleLanes.On || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
             if (Active().Count == 0 || !Exposed(bot)) { return; }
             var lane = LaneHolding(bot);
             // 2.22.6.1 H5 (lanewall): out of its room's rectangle but behind an intact wall from the lane: not out there.
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string RescueHold(Character patient)
         {
-            if (!Fixes.LaneRescue.On || patient == null || !Config.IsAuthority) { return null; }
+            if (patient == null || !Config.IsAuthority) { return null; }
             var lane = LaneHolding(patient, unguardedOnly: true);
             if (lane == null) { return null; }
             Audit.Count(Mechanism, "救人等射線");
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         /// <summary>A rescuer sent out to someone in a player's lane says so: "[玩家]，我要出去救 X，先別開砲！" (once per patient and 30 s).</summary>
         internal static void Announce(Character rescuer, Character patient)
         {
-            if (!Fixes.LaneRescue.On || rescuer == null || patient == null) { return; }
+            if (rescuer == null || patient == null) { return; }
             var lane = LaneHolding(patient);
             if (lane == null || !lane.Player) { return; }
             AskHoldFire(rescuer, lane, patient);

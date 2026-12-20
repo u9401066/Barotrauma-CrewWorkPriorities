@@ -148,7 +148,8 @@ namespace CrewWorkPriorities
             var own = GunOf(watch);
             if (own != null && CoversLead(own, Walk(watcher, own)))
             {
-                if (!Settings.Second) { return false; }
+                // 2.22.9 K3 (D1): the second gunner is a Gun seat: none with the Gun kind off.
+                if (!Settings.Second || !GunOn) { return false; }
                 var second = Covering(bot, now, own);
                 if (second == null)
                 {
@@ -232,6 +233,12 @@ namespace CrewWorkPriorities
         private static void KeepMate(Submarine mainSub, OrderPrefab prefab, double now)
         {
             if (mate == null) { return; }
+            // 2.22.9 K3 (D1): the Gun kind off (or struck out): the second gunner's seat is vanilla's.
+            if (!GunOn)
+            {
+                ReleaseMate("砲位交給原版（工作板的砲位沒開）");
+                return;
+            }
             var manager = ManagerOf(mate);
             var current = manager?.CurrentObjective;
             if (current == null || current == mateWatch) { mateAway = double.NaN; }
@@ -345,7 +352,7 @@ namespace CrewWorkPriorities
         {
             var bot = stoodDown;
             stoodDown = null;
-            if (bot == null || !Settings.Watch || watcher != null || !posts.TryGetValue(bot, out var post)) { return; }
+            if (bot == null || !WatchKept || watcher != null || !posts.TryGetValue(bot, out var post)) { return; }
             if (ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(post.Objective) || post.Objective.Abandon) { return; }
             posts.Remove(bot);
             postObjectives.Remove(post.Objective);

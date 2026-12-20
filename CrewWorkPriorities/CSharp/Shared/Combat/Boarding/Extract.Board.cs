@@ -19,16 +19,12 @@ namespace CrewWorkPriorities
         internal static KindSpec Spec() => new KindSpec(WorkKind.Extract)
         {
             Solver = KindSolver.Board,
-            When = On,
             NeedOf = NeedOf,
             Cost = Cost,
             Appraise = Appraise,
             OnGrant = Granted,
             OnEnd = Ended,
         };
-
-        /// <summary>&lt;IncidentFixes extract&gt;.</summary>
-        private static bool On() => Fixes.IncidentExtract.On;
 
         /// <summary>The free test: far work, fit, no claim (caregivers may go: rule 1 decides in the cost).</summary>
         private static FreeNeed NeedOf(WorkOffer offer) => new FreeNeed(WorkKind.Extract, WorkClass.Life, float.NaN, null, FreeFlags.Far,

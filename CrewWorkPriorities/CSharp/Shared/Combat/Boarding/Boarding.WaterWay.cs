@@ -1,10 +1,13 @@
-// 2.22.5 K1 (SPEC-2.22.5 §3.1 "Feasibility", W3): the water way. A cell (bot, water offer) is feasible when the bot is not
-// the last keepaboard hands aboard, is armed and suited or can be both aboard before the exit (vanilla gives up fetching
+// 2.22.5 K1 (SPEC-2.22.5 §3.1 "Feasibility", W3): the water way. A cell (bot, water offer) is feasible when the ship has a
+// spare hand over keepaboard, the bot is armed and suited or can be both aboard before the exit (vanilla gives up fetching
 // an item outside: AIObjectiveGetItem.cs:221–224, :254–257 @ v1.15.40.0, Ref R50, idea only), StayInside does not hold
 // (F9), the way to the nearest exit and the straight swim (APPROX A30) are known, and the rescuer's own risk on the way and
 // at the target, with the outside hostile term, is within the Life cap (Risk.WithinCap). Ref R51 (AIObjectiveFindSafety.cs:
 // 53–67: a bot stays out only with a legitimate outside objective; the escort's KeepsOut gives the board's escort one, idea
-// only); Ref R52 (HumanAIController.HasDivingSuit :2026, API use).
+// only); Ref R52 (HumanAIController.HasDivingSuit :2026, API use). 2.22.9 K3 (SPEC-2.22.9 §3.10, D-9.11): keepaboard is the
+// clearing house's WaterFromAboard budget (Water.Budget, cap = the spare hands), not a fixed order of the places; A39 and
+// RankPlaces are gone. APPROX A-9.3: the budget is read per key (an unheld place's grant counts as one more bot from aboard,
+// even one granted to a bot already near outside; a held place's transfer is not counted).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -23,8 +26,8 @@ namespace CrewWorkPriorities
         /// name="exitHull"/> the exit it leaves by, 0 when it starts outside), else why not.
         /// </summary>
         /// <remarks>
-        /// 2.22.5 review (water-3): <paramref name="keep"/> false leaves feasibility 1 (KeepAboard) to the caller: the appraisal
-        /// asks it after the risk, so a place is ranked for the spare hands only once some bot could really take it.
+        /// <paramref name="keep"/> false leaves feasibility 1 (KeepAboard) to the caller: the appraisal asks it after the risk,
+        /// so a cell over the risk cap says so rather than the spare-hands floor.
         /// </remarks>
         private static string WaterWhyNot(Character bot, in WorkOffer offer, Cover cover, out float seconds, out int exitHull, bool keep = true)
         {
@@ -56,13 +59,16 @@ namespace CrewWorkPriorities
             seconds = home ? Water.ToExit(bot, target, out exitHull) : HullChart.Seconds(bot.WorldPosition, target, suited: true);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return "走不到"; }
             if (!suited) { seconds += SuitUpSeconds; }
-            // 1. KeepAboard (the old pick's rule, Escort.Reinforce): never the last keepaboard able hands aboard.
+            // 1. KeepAboard: no spare hand over keepaboard aboard (the per-cell floor; one solve's grants share the budget).
             return keep ? KeepAboard(bot, offer, home) : null;
         }
 
-        /// <summary>Feasibility 1 for a bot aboard that does not hold the place already (null: it may leave).</summary>
+        /// <summary>
+        /// Feasibility 1 for a bot aboard that does not hold the place already (null: it may leave): blocked while the ship has
+        /// no spare hand over &lt;Escort keepaboard&gt;. Several grants of one solve are held to the spare hands by the budget.
+        /// </summary>
         private static string KeepAboard(Character bot, in WorkOffer offer, bool home) =>
-            home && Leases.Holder(offer.Key)?.Bot != bot ? Water.KeepAboard(offer.Key) : null;
+            home && Leases.Holder(offer.Key)?.Bot != bot ? Water.KeepAboard() : null;
 
         /// <summary>
         /// The water cell's appraisal (feasibility 7): the walk to the exit and the swim with the outside terms and the hostile
@@ -76,8 +82,6 @@ namespace CrewWorkPriorities
             if (block != null) { return Appraisal.Blocked(block); }
             float risk = Combined(parts);
             if (!Risk.WithinCap(WorkClass.Life, risk, offer.Stake.Lives * offer.Stake.Q, Weights.Default, out string over)) { return Appraisal.Blocked(over ?? "自身風險太高"); }
-            // 2.22.5 review (water-3): this place could be taken (every test but feasibility 1 passed): it ranks first next second.
-            Water.NoteFit(offer.Key);
             if (KeepAboard(bot, offer, HomeScope.IsAtHome(bot)) is string keep) { return Appraisal.Blocked(keep); }
             return new Appraisal(seconds, false, risk, parts, 0f, 0f);
         }
@@ -115,38 +119,57 @@ namespace CrewWorkPriorities
             return yes;
         }
 
-        /// <summary>The water publisher's reading of the ship each second: the exits, the hands aboard and the places' order.</summary>
+        /// <summary>The water publisher's reading of the ship each second: the exits; the spare hands (keepaboard's budget).</summary>
         internal static partial class Water
         {
             /// <summary>The ways out of the crew subs this second (Escort.IsExit: an airlock, a sea door or hatch, a sea opening).</summary>
             private static readonly List<Hull> exits = new List<Hull>();
-            /// <summary>The unheld water places in publish order this second (1-based rank).</summary>
-            private static readonly Dictionary<WorkKey, int> ranks = new Dictionary<WorkKey, int>();
-            /// <summary>Able crew aboard (players count, as the old pick), less the water holders still aboard, less keepaboard.</summary>
+            /// <summary>Able crew aboard (players count, as the old pick), less those already leaving, less keepaboard (<see cref="SpareHands"/>).</summary>
             private static int spare;
-            /// <summary>Able crew aboard this second (the line's number).</summary>
+            /// <summary>Able crew aboard at the last count (the line's number).</summary>
             private static int aboard;
+            /// <summary>Game seconds of the last count (NaN: none yet).</summary>
+            private static double spareAt = double.NaN;
 
-            /// <summary>
-            /// Once a second before the scan: the exits of the crew subs; the able crew at home (Escort.PickReinforcement's
-            /// count) less the water holders still aboard and keepaboard: how many more may leave. 2.22.5 recheck 5 (r5a-3):
-            /// also less the old loop's guards still aboard on their way out (Escort.SortiesAboard: its gap sends).
-            /// </summary>
+            /// <summary>Once a second before the scan: the exits of the crew subs.</summary>
             private static void ReadShip(double now)
             {
                 exits.Clear();
-                ranks.Clear();
                 foreach (var hull in Hull.HullList)
                 {
                     if (hull != null && !hull.Removed && WorldState.IsCrewSub(hull.Submarine) && Escort.IsExit(hull)) { exits.Add(hull); }
                 }
+            }
+
+            /// <summary>
+            /// 2.22.9 K3 (§3.10): how many more may leave the ship now: the able crew at home (players counted, never
+            /// assigned; Escort.PickReinforcement's count) less the water holders still aboard (<see cref="HoldersAboard"/>),
+            /// less the reinforcement sorties still aboard on their way out (Escort.SortiesAboard, the board's sortie jobs'
+            /// too), less &lt;Escort keepaboard&gt;. Counted once per game time (every Budget call of one solve shares it); no
+            /// allocation. The cap of the WaterFromAboard budget and the per-cell floor of the water and sortie appraisals.
+            /// </summary>
+            internal static int SpareHands()
+            {
+                double now = Timing.TotalTime;
+                if (now == spareAt) { return spare; }
+                spareAt = now;
                 aboard = 0;
                 foreach (var c in Character.CharacterList)
                 {
                     if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
                 }
                 spare = aboard - HoldersAboard() - Escort.SortiesAboard() - Escort.Settings.KeepAboard;
+                return spare;
             }
+
+            /// <summary>
+            /// 2.22.9 K3 (§3.10, KindSpec.Budget of the Boarding kind): an unheld water place's grant takes one more bot from
+            /// aboard, so it counts against WaterFromAboard with the spare hands as the cap (the clearing house drops the lowest
+            /// grants over it; their offers stay open). A held place (the holder's keep, or a transfer, net zero), and a vessel
+            /// cover, have no budget. Read before the solve's grants are applied (the holder is the pre-solve one).
+            /// </summary>
+            internal static GrantBudget Budget(WorkKey key) =>
+                IsWater(key) && Leases.Holder(key) == null ? new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, SpareHands())) : GrantBudget.NoBudget;
 
             /// <summary>The live water leases whose holder is still at home (on the way out; the old loop's gap sends subtract them too, r5a-3).</summary>
             internal static int HoldersAboard()
@@ -158,14 +181,6 @@ namespace CrewWorkPriorities
                         HomeScope.IsAtHome(lease.Bot)) { leaving++; }
                 }
                 return leaving;
-            }
-
-            /// <summary>The water covers that exist now.</summary>
-            private static int WaterCovers()
-            {
-                int n = 0;
-                foreach (var cover in covers.Values) { if (cover.Vessel == 0) { n++; } }
-                return n;
             }
 
             /// <summary>Drops the water covers not published this tick (all of them when not live): their keys are resolved.</summary>
@@ -238,60 +253,6 @@ namespace CrewWorkPriorities
                 }
             }
 
-            /// <summary>An unheld water place wanted this second: its key, its place number (1..hands), its charge's q, and whether a bot could take it at the last solve.</summary>
-            private struct Want
-            {
-                /// <summary>The place's key.</summary>
-                public WorkKey Key;
-                /// <summary>The place number (1: the charge's first hand).</summary>
-                public int Place;
-                /// <summary>The charge's q.</summary>
-                public float Q;
-                /// <summary>Some bot passed every test but feasibility 1 for it at the last solve.</summary>
-                public bool Fit;
-            }
-
-            /// <summary>The unheld, unblocked water places of this second's scan, ranked after it (<see cref="RankPlaces"/>).</summary>
-            private static readonly List<Want> wants = new List<Want>();
-            /// <summary>The places some bot could take at the last solve (every test but feasibility 1), filled by the appraisal.</summary>
-            private static readonly HashSet<WorkKey> fit = new HashSet<WorkKey>();
-
-            /// <summary>An unheld place open on the feed this second competes for the spare hands.</summary>
-            private static void Wanted(WorkKey key, int place, float q) => wants.Add(new Want { Key = key, Place = place, Q = q, Fit = fit.Contains(key) });
-
-            /// <summary>The appraisal found a bot that could take this place but for feasibility 1.</summary>
-            internal static void NoteFit(WorkKey key) => fit.Add(key);
-
-            /// <summary>
-            /// 2.22.5 review (water-3): after the scan, the wanted places in the order the spare hands go to them: places a bot
-            /// could take at the last solve first, then each charge's first hand before any second hand, then the higher q (a
-            /// charge down has at least 0.5), then the charge's id (stable). A lane-blocked place, or one no bot could take on
-            /// risk, no longer holds a hand that a reachable charge needs. The fit marks then start again for this solve.
-            /// APPROX A39: this order stands in for the board's own choice by stake (the spare hands are fixed before the
-            /// solve, from fit marks one solve old).
-            /// </summary>
-            private static void RankPlaces()
-            {
-                for (int i = 1; i < wants.Count; i++)
-                {
-                    var w = wants[i];
-                    int j = i - 1;
-                    while (j >= 0 && Before(w, wants[j]))
-                    {
-                        wants[j + 1] = wants[j];
-                        j--;
-                    }
-                    wants[j + 1] = w;
-                }
-                for (int i = 0; i < wants.Count; i++) { ranks[wants[i].Key] = i + 1; }
-                wants.Clear();
-                fit.Clear();
-            }
-
-            /// <summary><paramref name="a"/> gets a spare hand before <paramref name="b"/>.</summary>
-            private static bool Before(in Want a, in Want b) =>
-                a.Fit != b.Fit ? a.Fit : a.Place != b.Place ? a.Place < b.Place : a.Q != b.Q ? a.Q > b.Q : a.Key.Target < b.Key.Target;
-
             /// <summary>Some place of the charge's first <paramref name="hands"/> has no holder (a new sortie could be wanted).</summary>
             private static bool Unheld(Character charge, int hands)
             {
@@ -323,15 +284,23 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// Feasibility 1: the unheld place <paramref name="key"/> may take one more bot from aboard only while its rank
-            /// (<see cref="RankPlaces"/>) is within the spare hands (so one solve never takes the last keepaboard, whatever it
-            /// grants together); null: it may.
+            /// Feasibility 1's floor: one more bot may leave while the ship has a spare hand (<see cref="SpareHands"/>); null: it
+            /// may. Which places get the spare hands when one solve grants several is the WaterFromAboard budget's choice (by
+            /// value, the highest stake first), not a fixed order.
             /// </summary>
-            internal static string KeepAboard(WorkKey key)
+            internal static string KeepAboard() =>
+                SpareHands() > 0 ? null : $"船上只剩 {aboard} 人能行動（至少留 {Escort.Settings.KeepAboard} 人）";
+
+            /// <summary>
+            /// 2.22.9 K3 (SPEC-2.22.9 §10.3 留船 (b), for the live check): null while fine; else the words. Broken when someone
+            /// is leaving from aboard (a water holder or a sortie still at home) and fewer than &lt;Escort keepaboard&gt; able crew
+            /// stay (players counted): the spare hands went below zero.
+            /// </summary>
+            internal static string KeepAboardBroken()
             {
-                int rank = ranks.TryGetValue(key, out int r) ? r : int.MaxValue;
-                if (rank <= spare) { return null; }
-                return $"船上只剩 {aboard} 人能行動（至少留 {Escort.Settings.KeepAboard} 人）";
+                int leaving = HoldersAboard() + Escort.SortiesAboard();
+                if (leaving == 0 || SpareHands() >= 0) { return null; }
+                return $"船上能行動 {aboard} 人、出艙途中 {leaving} 人，留不到 {Escort.Settings.KeepAboard} 人";
             }
 
             /// <summary>Keeps threat <paramref name="i"/> among the three nearest.</summary>

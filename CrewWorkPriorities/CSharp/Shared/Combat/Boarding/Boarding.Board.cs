@@ -57,20 +57,20 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: the leases the abort ends this tick.</summary>
         private static readonly List<(BoardLease Lease, string Why)> aborting = new List<(BoardLease, string)>();
 
-        /// <summary>The Boarding kind's spec: board-solved; the escort's guard objective is its action (Escort.SendGuard).</summary>
+        /// <summary>
+        /// The Boarding kind's spec: board-solved; the escort's guard objective is its action (Escort.SendGuard). 2.22.9 K3
+        /// (§3.10): an unheld water place's grant counts against the WaterFromAboard budget (Water.Budget, keepaboard).
+        /// </summary>
         internal static KindSpec Spec() => new KindSpec(WorkKind.Boarding)
         {
             Solver = KindSolver.Board,
-            When = On,
             NeedOf = NeedOf,
             Cost = Cost,
             Appraise = Appraise,
             OnGrant = Granted,
             OnEnd = Ended,
+            Budget = Water.Budget,
         };
-
-        /// <summary>&lt;IncidentFixes boarding&gt;.</summary>
-        private static bool On() => Fixes.IncidentBoarding.On;
 
         /// <summary>The free test: far work (a tethered bot refuses it), fit, not a caregiver (kept for the downed), no claim.</summary>
         private static FreeNeed NeedOf(WorkOffer offer) => new FreeNeed(WorkKind.Boarding, WorkClass.Life, float.NaN, null, FreeFlags.Far,

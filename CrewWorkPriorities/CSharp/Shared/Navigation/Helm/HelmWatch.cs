@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
     /// last thrust the player set: the sub drifts on into the rocks, or away from the player diving outside. Here, a few
     /// seconds after the last player left the helm with the sub moving — or as soon as a player is out of the sub while
     /// nobody steers — the autopilot is set to hold the current position (if it was navigating somewhere it keeps doing
-    /// so, unless a player is outside: then it stops and waits), and a bot takes the helm on "maintain position": the
-    /// captain first, else the best helmsman not busy with more important work. The bot hands the helm back the moment a
+    /// so, unless a player is outside: then it stops and waits), and the work board seats a bot on "maintain position"
+    /// (HelmWatch.Board: the captain first, else the nearest not busy with more important work). The bot hands the helm back the moment a
     /// player takes it, and steps away for player orders, docking and a crisis (the autopilot keeps holding). Nobody badly
     /// hurt or unfit by Neurotrauma's signs is sent, and one who becomes so is relieved (2.20.0: in play a crewman whose
     /// organs were failing held the helm for 12 minutes).
@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             ResetBoard();
             ResetAscend();
             ResetChurn();
+            ResetNoGrant();
         }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
@@ -162,32 +163,23 @@ namespace CrewWorkPriorities
             // A crisis needs every hand (the autopilot holds on its own); don't send someone just to call them back.
             bool crisis = DamageControl.Level >= 2 && !WorldState.InCombat;
             string why = outside != null ? $"{outside.Name} 在船外" : "玩家離開駕駛台、船還在動";
-            // 2.21.0: the helm on the work board while it needs a hand (with the Helm kind on the board picks who goes).
+            // 2.21.0: the helm on the work board while it needs a hand (the board picks who goes: Granted).
             if (Settings.Crew && !crisis) { Publish(outside, why, now); }
             else { Unpublish(); }
+            // 2.22.9 K3 (D1): the Helm kind off, in shadow or isolated: no bot is seated; one the board seated leaves (vanilla
+            // acts: a steer order, or the captain's own job objective; the autopilot's hold above stays).
+            if (!On)
+            {
+                if (helmsman != null) { Release("駕駛交給原版（工作板的駕駛沒開）", null); }
+                return;
+            }
             if (helmsman != null)
             {
                 Maintain(now);
                 return;
             }
-            if (!Settings.Crew || now < failedUntil || crisis) { return; }
-            // 2.21.0 with the Helm kind on: the board grants the helm (Granted); 2.20.7's pick only when it hasn't for a while.
-            if (On && !FallbackDue(now)) { return; }
-            var bot = PickHelmsman(mainSub);
-            if (bot == null)
-            {
-                Note($"[CWP 掌舵] {why}：自動駕駛原地待命，沒有空閒的 bot 能去駕駛台");
-                return;
-            }
-            if (!Man(bot))
-            {
-                failedUntil = now + FailCooldown;
-                Note($"[CWP 掌舵] {bot.Name} 去不了駕駛台（{helm.Item.Name}），1 分鐘後再試；自動駕駛仍原地待命");
-                return;
-            }
-            if (On) { Adopt(bot, now); }
-            Log.Line($"[CWP 掌舵] {why} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Helm, outside != null ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。", "cwphelm", 120f);
+            // 2.22.9 K3 (§3.7): the 2.20.7 fallback is gone; 15 s on offer without a grant is said once, and vanilla acts.
+            if (Settings.Crew && !crisis) { NoGrant(now); }
         }
 
         /// <summary>The autopilot holds the current position (a navigating autopilot only stops for someone outside).</summary>
@@ -245,36 +237,9 @@ namespace CrewWorkPriorities
             return selected.GetComponent<Steering>() is Steering other && (other.ControlledSub ?? other.Item.Submarine) == Submarine.MainSub;
         }
 
-        /// <summary>The captain first, then helm skill; not the medic, not someone busy with more important work.</summary>
-        private static Character PickHelmsman(Submarine mainSub)
-        {
-            Character best = null;
-            float bestScore = float.MinValue;
-            foreach (var c in Character.CharacterList)
-            {
-                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai || Teamwork.IsHelper(c) || Gunnery.HoldsPost(c)) { continue; }
-                if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
-                var manager = ai.ObjectiveManager;
-                if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
-                var current = manager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority && !Gunnery.IsMainWatch(current)) { continue; }
-                float score = c.GetSkillLevel(Tags.HelmSkill)
-                    + (Speech.IsJob(c, "captain") ? 40f : 0f)
-                    - (WorldState.IsCaregiver(c) ? 25f : 0f)
-                    - Math.Min(Vector2.Distance(c.WorldPosition, helm.Item.WorldPosition) / 100f, 25f);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = c;
-                }
-            }
-            return best;
-        }
-
         /// <summary>
         /// Puts the bot at the helm on "maintain position" (its steer task, our hold point kept); the one way a helmsman is
-        /// made: 2.20.7's pick, and the board's grant (2.21.0). False: the task couldn't be made.
+        /// made: the board's grant (2.21.0; 2.22.9: the 2.20.7 pick is gone). False: the task couldn't be made.
         /// </summary>
         private static bool Man(Character bot)
         {

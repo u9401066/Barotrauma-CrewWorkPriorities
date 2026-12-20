@@ -106,15 +106,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (EnemyVessel.Feed): every player of ours who wants cover gets his offers (blocked while the vessel's
-        /// turrets fire); a player who no longer does has them resolved. Off (&lt;IncidentFixes boarding&gt;, the Boarding kind
-        /// or the board): nothing is published, and what was is resolved.
+        /// turrets fire); a player who no longer does has them resolved. Off (the Boarding kind or the board): nothing is
+        /// published, and what was is resolved (vanilla acts).
         /// </summary>
         internal static void Publish(double now)
         {
             if (!Config.IsAuthority) { return; }
             tick++;
             vesselAt = now;
-            bool on = Fixes.IncidentBoarding.On && WorkBoard.IsOn(WorkKind.Boarding);
+            bool on = WorkBoard.IsOn(WorkKind.Boarding);
             if (on)
             {
                 foreach (var c in Character.CharacterList)

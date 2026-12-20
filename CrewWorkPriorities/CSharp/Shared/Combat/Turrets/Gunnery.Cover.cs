@@ -34,20 +34,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CanMan(Gun g, double now)
         {
-            if (g?.Item == null || Settings.CombatGunners <= 0 || posts.Count >= Settings.CombatGunners) { return false; }
+            // 2.22.9 K3 (D1): with the Gun kind off the battle stations send nobody (vanilla's gunners only).
+            if (g?.Item == null || !PostsOn || posts.Count >= Settings.CombatGunners) { return false; }
             if (g.Item.Removed || g.Item.Condition <= 0f || TurretAmmo.IsDry(g.Item) || Taken(g, null)) { return false; }
             if (failed.TryGetValue(g.Item, out double until) && now < until) { return false; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return false; }
-            // 2.21.0 with the Gun kind on: the planner's own test (C-F5: cover counted bots the posts would never send).
-            if (GunOn)
-            {
-                var crew = PostCrew();
-                bool medics = MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient());
-                return crew.Any(c => !posts.ContainsKey(c) && (medics || !WorldState.IsCaregiver(c)) && BoardFree(c, "Gunnery.CanMan"));
-            }
-            return Character.CharacterList.Any(c => !posts.ContainsKey(c) && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
-                !FireFighting.IsAssigned(c) && ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m));
+            // 2.21.0: the planner's own test (C-F5: cover counted bots the posts would never send).
+            var crew = PostCrew();
+            bool medics = MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient());
+            return crew.Any(c => !posts.ContainsKey(c) && (medics || !WorldState.IsCaregiver(c)) && BoardFree(c, "Gunnery.CanMan"));
         }
     }
 }

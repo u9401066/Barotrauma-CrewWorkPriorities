@@ -24,10 +24,10 @@ namespace CrewWorkPriorities
                 // 2.22.8 (K2, §3.4): who really moved it (only on a change; no allocation).
                 if (Config.IsAuthority) { DoorTouch.Saw(__instance, __instance.IsOpen, Timing.TotalTime); }
                 // 2.22.2 (ADDENDUM §7.2): a door of home opened or closed (the path cache and the board's re-solve hear it).
-                // Review fix: with <BoardFixes events> on, only a door the crew couldn't open again when closed (stuck, jammed,
-                // no access): an ordinary door costs vanilla's path no penalty open or closed, and every toggle re-solved the
-                // board and dropped the cached routes through its room (DoorSeconds absorbs it).
-                if (Config.IsAuthority && (!Fixes.Events.On || Restricts(__instance))) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
+                // Review fix: only a door the crew couldn't open again when closed (stuck, jammed, no access): an ordinary door
+                // costs vanilla's path no penalty open or closed, and every toggle re-solved the board and dropped the cached
+                // routes through its room (DoorSeconds absorbs it). 2.22.9: <BoardFixes events> is retired (always so).
+                if (Config.IsAuthority && Restricts(__instance)) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
                 waitSince.Remove(__instance);
                 var by = __instance.lastUser;
                 if (__instance.IsOpen) { opened[__instance] = (by, by == null ? 0 : Side(__instance, by), Timing.TotalTime); }

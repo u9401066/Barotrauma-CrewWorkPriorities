@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         private static Character LaneVerdict(Character bot, Character enemy, Item weapon, ItemComponent component, double now,
             out string reason, out bool duck, out bool cached)
         {
-            if (Fixes.GateCache.On && laneMemo.TryGetValue(bot, out var m) && m.Enemy == enemy && m.Weapon == weapon && now - m.At < GateMemo)
+            if (laneMemo.TryGetValue(bot, out var m) && m.Enemy == enemy && m.Weapon == weapon && now - m.At < GateMemo)
             {
                 reason = m.Reason;
                 duck = m.Duck;
@@ -55,11 +55,8 @@ namespace CrewWorkPriorities
                 reason = "在爆炸範圍內";
             }
             cached = false;
-            if (Fixes.GateCache.On)
-            {
-                if (laneMemo.Count > 64) { laneMemo.Clear(); }
-                laneMemo[bot] = new LaneMemo { Enemy = enemy, Weapon = weapon, At = now, Blocker = blocker, Reason = reason, Duck = duck };
-            }
+            if (laneMemo.Count > 64) { laneMemo.Clear(); }
+            laneMemo[bot] = new LaneMemo { Enemy = enemy, Weapon = weapon, At = now, Blocker = blocker, Reason = reason, Duck = duck };
             return blocker;
         }
 

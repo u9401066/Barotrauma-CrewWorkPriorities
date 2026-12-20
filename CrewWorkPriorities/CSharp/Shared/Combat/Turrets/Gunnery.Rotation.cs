@@ -158,7 +158,6 @@ namespace CrewWorkPriorities
         private static List<(Character Bot, Gun Gun, WatchHand Hand)> Hands(Submarine mainSub, double now, Character exclude, bool medics)
         {
             var list = new List<(Character, Gun, WatchHand)>();
-            bool board = WatchOn;
             foreach (var c in Character.CharacterList)
             {
                 if (c == exclude || c == mate || c == incoming || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
@@ -171,13 +170,14 @@ namespace CrewWorkPriorities
                 var gun = PickGun(c, now, exclude: null) ?? (GunOf(watch) is Gun mine && !mine.Busy && Usable(mine, c, now) ? mine : null);
                 if (gun == null) { continue; }
                 // 2.21.0: a bot that wouldn't take the watch a moment ago isn't asked again until its next scan.
-                if (board && watchRefused.TryGetValue(c, out double refusedUntil) && now < refusedUntil) { continue; }
+                if (watchRefused.TryGetValue(c, out double refusedUntil) && now < refusedUntil) { continue; }
                 if (!stood.ContainsKey(c)) { stood[c] = 0.0; }
                 var current = manager.CurrentObjective;
                 bool claimed = (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.WatchPriority) ||
                     FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c);
-                // 2.21.0 with the Watch kind on: the roster's free test too (Life/Ship leases, a tether, a reflex), with 2.20.7's as its old verdict.
-                bool busy = posts.ContainsKey(c) || (board ? !Roster.Free(c, WatchNeed, "Gunnery.Hands", !claimed) || claimed : claimed);
+                // 2.21.0: the roster's free test too (Life/Ship leases, a tether, a reflex); 2.22.9: the watch runs only with
+                // the Watch kind on (WatchKept), so it is always asked, without the old verdict beside it.
+                bool busy = posts.ContainsKey(c) || claimed || !Roster.Free(c, WatchNeed, "Gunnery.Hands");
                 double off = offAt.TryGetValue(c, out double t) ? now - t : double.PositiveInfinity;
                 list.Add((c, gun, new WatchHand(profile.Watch ?? 1f, stood[c], off, Distance(c, gun.Controller.Item), busy)));
             }
@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
         /// or a known hostile within a turret's range (or lately, the alert's hold). Only with combat gunners on.
         /// </summary>
         private static bool StationsComing(double now) =>
-            Settings.CombatGunners > 0 && (BossActive || FieldsOfFire.CoverAsked(now) || guns.Any(g => g.Threat >= MinThreat) || now < alertUntil);
+            PostsOn && (BossActive || FieldsOfFire.CoverAsked(now) || guns.Any(g => g.Threat >= MinThreat) || now < alertUntil);
 
         /// <summary>The shift as set, never under MinOnWatch (0: no rotation).</summary>
         private static double ShiftLength => Settings.Shift <= 0f ? 0.0 : Math.Max(Settings.Shift, MinOnWatch);
