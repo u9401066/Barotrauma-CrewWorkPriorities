@@ -1,4 +1,4 @@
-// 2.22.4 K3 (SPEC-2.22.4 §5 K3 task 5; switch <IncidentFixes breach>, with <BoardFixes events>): the outer gaps' open and
+// 2.22.4 K3 (SPEC-2.22.4 §5 K3 task 5; 2.22.9: always, breach and events retired): the outer gaps' open and
 // close edges as GapChanged events (Ref R16: Map/Gap.cs IsRoomToRoom, Open; Ref R41: Structure.SetDamage creates a
 // section's gap and removes it when welded under 10 % damage).
 using Barotrauma;
@@ -117,11 +117,11 @@ namespace CrewWorkPriorities
             try
             {
                 // 2.22.2 (K2, §7.2): the hit on our walls is an event for the board (its solve and the path cache), whatever the senses' switches.
-                if (Fixes.Events.On && Config.IsAuthority && attack != null && attack.StructureDamage > 0f && __instance.Submarine is Submarine hitSub && HomeScope.IsHome(hitSub))
+                if (Config.IsAuthority && attack != null && attack.StructureDamage > 0f && __instance.Submarine is Submarine hitSub && HomeScope.IsHome(hitSub))
                 {
                     ShipEvents.Publish(ShipEventKind.HullDamaged, __instance.ID, Hull.FindHull(worldPosition)?.ID ?? 0, attack.StructureDamage);
                     // 2.22.4: vanilla's AddDamage has just run SetDamage on each section the attack touched, so a new outer gap is there now.
-                    if (Fixes.IncidentBreach.On) { WallGaps(__instance); }
+                    WallGaps(__instance);
                 }
                 if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
                 var sub = __instance.Submarine;
@@ -149,12 +149,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.4 (§5 K3 task 5): an outer gap seen open (the hull-hit postfix, and the breach incidents' feed for the rest:
-        /// explosions damage walls by section): GapChanged with its opening, once until it closes. Only while
-        /// &lt;BoardFixes events&gt; and &lt;IncidentFixes breach&gt; are on.
+        /// explosions damage walls by section): GapChanged with its opening, once until it closes.
         /// </summary>
         internal static void GapOpen(Gap gap)
         {
-            if (!Fixes.Events.On || !Fixes.IncidentBreach.On || gap == null || gap.Removed || gap.IsRoomToRoom || gap.Open <= 0f || openGaps.ContainsKey(gap)) { return; }
+            if (gap == null || gap.Removed || gap.IsRoomToRoom || gap.Open <= 0f || openGaps.ContainsKey(gap)) { return; }
             int hull = 0;
             foreach (var e in gap.linkedTo)
             {
@@ -179,7 +178,7 @@ namespace CrewWorkPriorities
             }
             foreach (var gap in closedGaps)
             {
-                if (Fixes.Events.On) { ShipEvents.Publish(ShipEventKind.GapChanged, gap.ID, openGaps[gap], 0f); }
+                ShipEvents.Publish(ShipEventKind.GapChanged, gap.ID, openGaps[gap], 0f);
                 openGaps.Remove(gap);
             }
         }

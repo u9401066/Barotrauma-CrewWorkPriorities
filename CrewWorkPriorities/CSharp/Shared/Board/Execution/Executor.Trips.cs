@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         /// 2.22.7 (FIXPLAN-1218 S7-11, W2): the trip's own word in place of its kind's (<see cref="HarborWord"/>,
         /// <see cref="TablePrepWord"/>). A home-port, upkeep or table-prep move keeps <see cref="GearKind.Stock"/> (damage control
         /// still defers it, PriorityRules) but is no longer shown as "整理彈藥". Read only while the executor's trip guard is on
-        /// (&lt;BoardFixes jobswave2&gt;, not a legacy round: <see cref="Executor.Trips.Guarded"/>); null: the kind's word.
+        /// (&lt;BoardFixes jobswave2&gt;: <see cref="Executor.Trips.Guarded"/>); null: the kind's word.
         /// </summary>
         public string Word;
 

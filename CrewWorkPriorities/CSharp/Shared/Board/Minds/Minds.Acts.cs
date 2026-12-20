@@ -128,9 +128,8 @@ namespace CrewWorkPriorities
             bool offTrade = acts && !danger && distrusted == null && OffTrade(bot, offer.Key.Kind);
             float trust = offer.Key.Kind is WorkKind.Carry or WorkKind.Help or WorkKind.Cover ? mind.State.TrustIn(offer.Key.Target) : 0f;
             float open = acts ? OpenFor(offer.Key, now) : 0f;
-            bool refuse = Settings.Refuse && !LegacyRound;
-            // 2.21.1 (3a, <MindFixes statescale>): the state's thresholds scale with the strength (Domain is pure: passed in here).
-            return new MindContext(danger, distrusted != null, offTrade, trust, open, refuse, mind.State.Seed, offer.Key.GetHashCode(), points, now, Fixes.StateScale.On);
+            // 2.21.1 (3a): the state's thresholds scale with the strength (Domain is pure: passed in here; always since 2.22.9).
+            return new MindContext(danger, distrusted != null, offTrade, trust, open, Settings.Refuse, mind.State.Seed, offer.Key.GetHashCode(), points, now, true);
         }
 
         /// <summary>The bot knows of a hostile in this room or the next one (Awareness; omniscient when Awareness is off).</summary>

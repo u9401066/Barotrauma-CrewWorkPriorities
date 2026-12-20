@@ -1,7 +1,7 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §4.4), written by K2 (the terms from the game's hazards; App/RiskSources.cs
 // connects the feature inputs). Frozen: RiskOf (K4's Actuator.Watch, the risk abort of §4.7) and Route. CWP102: no float
 // literal here other than 0, 1, 0.5. The per-frame facts of rooms and bots: HazardMap.Facts.cs. 2.22.5 K1 (SPEC-2.22.5 §3.1
-// W3): the outside hostile term (HostileOutside, only while <IncidentFixes waterparty> is on) and AppraiseOutside; Ref R48.
+// W3): the outside hostile term (HostileOutside; 2.22.9: always, waterparty retired) and AppraiseOutside; Ref R48.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -51,12 +51,12 @@ namespace CrewWorkPriorities
         /// the task adds); until the route is known, the start room gets half the chart's walk and
         /// the site the other half and the work (APPROX A10). <paramref name="fireWork"/>: the work is fighting the site's fire
         /// (its flames are the job, at extinguisher range, not a hazard of it). <paramref name="block"/>: a hard rule broken
-        /// (<see cref="BarredOutside"/>, <see cref="Crushing"/>), else null. All zero with &lt;BoardFixes risk&gt; off.
+        /// (<see cref="BarredOutside"/>, <see cref="Crushing"/>), else null. All zero without a bot (2.22.9: risk retired, always read).
         /// </summary>
         internal static RiskParts Appraise(Character bot, int toHull, float workSeconds, bool running, bool fireWork, out string block)
         {
             block = null;
-            if (!Fixes.Risk.On || bot == null) { return default; }
+            if (bot == null) { return default; }
             var route = PathCache.Find(bot, toHull, running, out _, out float speed);
             return Appraise(bot, toHull, workSeconds, fireWork, route, speed, out block);
         }
@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
         internal static RiskParts Appraise(Character bot, int toHull, float workSeconds, bool fireWork, PathCache.Route route, float speed, out string block)
         {
             block = null;
-            if (!Fixes.Risk.On || bot == null) { return default; }
+            if (bot == null) { return default; }
             var w = Weights.Default;
             var me = Facts(bot);
             var site = Leases.HullOf(toHull);
@@ -109,13 +109,13 @@ namespace CrewWorkPriorities
         /// had before the exit. 2.22.5 recheck 4 (r4b-3): only aboard a home sub; a bot in a room elsewhere (a wreck, a ruin,
         /// an outpost) is read with its own facts for that room over <paramref name="workSeconds"/> (lethal pressure, water,
         /// fire: the abort reads them), the leg on to the target still as a suited swim (APPROX A30: its rooms are read
-        /// as it reaches them). <paramref name="block"/>: a hard rule broken. All zero with &lt;BoardFixes risk&gt; off.
+        /// as it reaches them). <paramref name="block"/>: a hard rule broken. All zero without a bot.
         /// </summary>
         /// <remarks>2.22.6.1 H6: <paramref name="stayWaived"/> (a water cover at an enemy vessel already contained): the swim is not barred by the stay window.</remarks>
         public static RiskParts AppraiseOutside(Character bot, int exitHull, Vector2 target, float workSeconds, out string block, bool stayWaived = false)
         {
             block = null;
-            if (!Fixes.Risk.On || bot == null) { return default; }
+            if (bot == null) { return default; }
             var w = Weights.Default;
             var me = Facts(bot);
             var from = bot.WorldPosition;
@@ -163,22 +163,21 @@ namespace CrewWorkPriorities
             if (!me.Gear) { sum.Drowning(Risk.Drowning(e, me.Breath)); }
             float reach = Math.Max(1f, w.HostileReach);
             int count = Math.Min(SwimPoints, Math.Max(1, (int)Math.Ceiling(Vector2.Distance(from, to) / reach)));
-            bool hostile = Fixes.IncidentWaterParty.On;
-            if (hostile) { HostileQuery++; }
+            HostileQuery++;
             int worst = 0;
             float danger = 0f;
             for (int i = 1; i <= count; i++)
             {
                 var p = Vector2.Lerp(from, to, (float)i / count);
                 if (worst < 2) { worst = Math.Max(worst, LaneAt(p, bot)); }
-                if (hostile) { danger += HostileOutside(p); }
+                danger += HostileOutside(p);
             }
             Lanes(ref sum, worst, w);
-            if (hostile) { sum.Hostile(Math.Min(1f, danger)); }
+            sum.Hostile(Math.Min(1f, danger));
         }
 
         /// <summary>
-        /// 2.22.5 (W3): the hostile term of a route's outside part, read only while &lt;IncidentFixes waterparty&gt; is on:
+        /// 2.22.5 (W3): the hostile term of a route's outside part (2.22.9: always, waterparty retired):
         /// the cached threats' danger at every <see cref="NodeStride"/>-th node and the last (or, with no nodes, at the bot
         /// when it is outside: APPROX A10's branch), each threat once (<see cref="HostileQuery"/>), at most 1.
         /// </summary>
@@ -232,8 +231,7 @@ namespace CrewWorkPriorities
             }
             if (!me.Gear) { sum.Drowning(Risk.Drowning(e, me.Breath)); }
             var origin = Submarine.MainSub?.WorldPosition ?? Vector2.Zero;
-            // 2.22.5 (W3): off, no hostile term outside (2.22.4's numbers).
-            if (Fixes.IncidentWaterParty.On) { sum.Hostile(HostileAlong(bot, nodes, origin)); }
+            sum.Hostile(HostileAlong(bot, nodes, origin));
             if (nodes == null || nodes.Length == 0) { return; }
             int worst = 0;
             foreach (var n in nodes)

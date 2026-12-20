@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             public const string Clock = "時鐘沒人扛";
             /// <summary>A shadow measurement: what a 2.21.2 rule would have done (no behaviour change).</summary>
             public const string Shadow = "影子";
-            /// <summary>Two parts of CWP disagree (the roster against the 2.20.7 test, a speaker against the schedule).</summary>
+            /// <summary>Two parts of CWP disagree (a speaker against the schedule).</summary>
             public const string Mismatch = "不一致";
             /// <summary>A surgery aborted (C-09): the reason and how far the patient was from the bed.</summary>
             public const string Abort = "手術中止";
@@ -54,8 +54,6 @@ namespace CrewWorkPriorities
             public const string Budget = "缺席預算";
             /// <summary>The backlog report and its radio line.</summary>
             public const string Backlog = "人手不足回報";
-            /// <summary>A 2.20.7 rule the board left in charge.</summary>
-            public const string Legacy = "2.20.7 規則";
             /// <summary>Vanilla's own AI.</summary>
             public const string Vanilla = "原版";
             /// <summary>An NPC's mind (refusal, volunteer, draft, cover).</summary>

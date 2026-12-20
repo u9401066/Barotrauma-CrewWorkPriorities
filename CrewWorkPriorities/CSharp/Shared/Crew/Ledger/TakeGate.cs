@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 不拿玩家的東西 (SPEC §5.6): the one game-side gate every home taker asks before a bot takes an item. It gathers the
     /// facts (TakeFacts) from the game and the delegates below and asks PlayerFirstRule; a refusal is one journal line per
-    /// item and taker. Off (&lt;HomeFixes playerfirst="false"&gt;, a cwp_board legacy round) it always allows; away from home
+    /// item and taker. Always in force (2.22.9: playerfirst retired); away from home
     /// only "a player has it" and "a player has it open" apply (vanilla already never takes from a player's inventory).
     /// Residents' things (Home &amp; Harbor's content has no resident mark on any container: DescendantContainers.xml's tags
     /// are vanilla's): a dweller's inventory, a workstation, pen or planter and what is in it, and what lies in a pen.
@@ -54,8 +54,8 @@ namespace CrewWorkPriorities
         /// <summary>Refusals this round (the self check's count).</summary>
         public static int Refused { get; private set; }
 
-        /// <summary>The gate is in force: &lt;HomeFixes playerfirst&gt; on (false in a cwp_board legacy round).</summary>
-        public static bool On => Fixes.PlayerFirst.On;
+        /// <summary>The gate is in force (2.22.9: always, playerfirst retired; kept as a property for its readers).</summary>
+        public static bool On => true;
 
         /// <summary>At home: docked at our own station (the station's and the time rules apply only then).</summary>
         public static bool AtHome => HomeScope.Station != null && HomeScope.Joined;

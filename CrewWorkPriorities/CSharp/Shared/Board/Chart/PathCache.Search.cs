@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Pump()
         {
-            if (!Fixes.Paths.On || Querying || !Config.Enabled || !Config.IsAuthority || queued.Count == 0) { return; }
+            if (Querying || !Config.Enabled || !Config.IsAuthority || queued.Count == 0) { return; }
             double now = Timing.TotalTime;
             if (now != frameAt)
             {

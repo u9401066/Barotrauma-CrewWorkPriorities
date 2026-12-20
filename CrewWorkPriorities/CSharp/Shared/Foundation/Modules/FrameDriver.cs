@@ -81,32 +81,31 @@ namespace CrewWorkPriorities
         internal static int Fallbacks { get; private set; }
 
         /// <summary>
-        /// The driver should be running the chain: the slicer on, the authority, CWP enabled and patched, a round running on
+        /// The driver should be running the chain (2.22.9: slicer retired, always): the authority, CWP enabled and patched, a round running on
         /// the main sub this round's reset armed it for. Otherwise the 2.22.3 lazy chain decides (CWP switched off mid-round
         /// lets it run as before, so the board's "CWP 停用" release still happens).
         /// </summary>
         internal static bool Driving()
         {
-            if (!Fixes.RuntimeSlicer.On || !Config.IsAuthority || !Config.Enabled || Modules.Gated) { return false; }
+            if (!Config.IsAuthority || !Config.Enabled || Modules.Gated) { return false; }
             var sub = Submarine.MainSub;
             return sub != null && sub == armedSub && GameMain.GameSession?.IsRunning == true;
         }
 
         /// <summary>
-        /// The lazy chain ran (WorldState.Refresh, the driver not alive or the slicer off): counted while CWP runs on this
-        /// round's main sub (the round line's 退回舊路, A17: with the slicer off it counts the 2.22.3 chain); with the slicer on
-        /// one problem line per fallback ("畫格驅動沒在跑，退回舊的每秒一次（第 N 次）").
+        /// The lazy chain ran (WorldState.Refresh, the driver not alive): counted while CWP runs on this round's main sub (the
+        /// round line's 退回舊路, A17), one problem line per fallback ("畫格驅動沒在跑，退回舊的每秒一次（第 N 次）").
         /// </summary>
         internal static void NoteLazy()
         {
             var sub = Submarine.MainSub;
             if (sub == null || sub != armedSub || !Config.Enabled || Modules.Gated) { return; }
-            // With the slicer on, a lazy run before the round's first driven frame within the first 2 s after the reset is
+            // A lazy run before the round's first driven frame within the first 2 s after the reset is
             // the start (the reset and the first think can be a frame apart), not a fallback.
             double now = Timing.TotalTime;
-            if (Fixes.RuntimeSlicer.On && double.IsNaN(lastDriven) && now >= armedAt && now - armedAt < AliveFor) { return; }
+            if (double.IsNaN(lastDriven) && now >= armedAt && now - armedAt < AliveFor) { return; }
             LazyRuns++;
-            if (!Fixes.RuntimeSlicer.On || fellBack) { return; }
+            if (fellBack) { return; }
             fellBack = true;
             Fallbacks++;
             Log.Problem(LogArea.Report, $"[CWP 效能] 畫格驅動沒在跑，退回舊的每秒一次（第 {Fallbacks} 次）", Color.Orange);

@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// <summary>The board's mode, for all of it or one kind (&lt;Board mode&gt;, cwp_board on|off|shadow [kind]).</summary>
     internal enum BoardMode
     {
-        /// <summary>Not even computed: vanilla decides every kind (2.22.9 D1; before, each kind's 2.20.7 code).</summary>
+        /// <summary>Not even computed: vanilla decides every kind (2.22.9 D1).</summary>
         Off,
         /// <summary>Computed and logged (what it would grant), nothing applied: vanilla decides (2.22.9 D-9.6).</summary>
         Shadow,
@@ -26,10 +26,11 @@ namespace CrewWorkPriorities
     /// and lease sweeps, minds, clearing, sequencer, backlog, invariants) into a queue of actions; <see cref="Apply"/>, from
     /// each bot's SortObjectives prefix before the modules run, carries out that bot's queued actions (the kinds' OnGrant,
     /// OnPark, OnResume, OnEnd: creating, binding and removing objectives) and the board-wide ones. Game thread only,
-    /// authority only; exceptions count strikes per kind (three in a row → that kind in shadow for the round, red line;
-    /// three ticks of Compute in a row → the whole board), and every owner's board code runs through <see cref="Guard"/>
-    /// so a failure falls back to its 2.20.7 path in the same tick. 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): the words say 交給原版;
-    /// the two-argument Guard and <see cref="Isolate"/> are the contract K1 makes the only path (R36 counts the three-argument one).
+    /// authority only; exceptions count strikes per kind, and every owner's board code runs through <see cref="Guard"/>.
+    /// 2.22.9 (K1, SPEC-2.22.9 §3.1, D1, D-9.7): three strikes in a row isolate that kind for the round (<see cref="Isolate"/>:
+    /// not decided, not computed, its leases ended <see cref="EndCause.Isolated"/>, one red line), so vanilla's own objectives
+    /// do that work; three ticks of Compute in a row hand the whole board to vanilla. There is no 2.20.7 path left to fall
+    /// back to (Official v1.15.40.0 AIObjectiveManager.cs:108-131, R-9.1: the bot's own loop objectives are what remains).
     /// </summary>
     internal static partial class WorkBoard
     {
@@ -40,13 +41,13 @@ namespace CrewWorkPriorities
             Sections = new[] { new SettingsSection("Board", Settings.Load) }
         };
 
-        /// <summary>The round-only override of &lt;Board mode&gt; (cwp_board on|off|shadow, cwp_board legacy); null: the setting.</summary>
+        /// <summary>The round-only override of &lt;Board mode&gt; (cwp_board on|off|shadow); null: the setting.</summary>
         private static BoardMode? modeOverride;
         /// <summary>Round-only overrides per kind (cwp_board on|off|shadow &lt;kind&gt;).</summary>
         private static readonly Dictionary<WorkKind, BoardMode> kindOverride = new Dictionary<WorkKind, BoardMode>();
         /// <summary>Exceptions in a row per kind (reset by a clean tick).</summary>
         private static readonly Dictionary<WorkKind, int> strikes = new Dictionary<WorkKind, int>();
-        /// <summary>Kinds struck out for the round (shadow).</summary>
+        /// <summary>Kinds isolated for the round (handed to vanilla: <see cref="Isolate"/>).</summary>
         private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
         /// <summary>Kinds that had an exception since the last tick.</summary>
         private static readonly HashSet<WorkKind> struckThisTick = new HashSet<WorkKind>();
@@ -61,17 +62,21 @@ namespace CrewWorkPriorities
         /// <summary>The board computes anything at all (authority, CWP on, mode not off, no three strikes of the whole board).</summary>
         public static bool Active => Config.IsAuthority && Config.Enabled && Mode != BoardMode.Off && !boardStruck;
 
-        /// <summary>The board decides this kind (mode on, the kind listed and not in shadow, not struck out).</summary>
-        public static bool IsOn(WorkKind kind) => Active && Mode == BoardMode.On && Listed(kind) && !Shadowed(kind);
+        /// <summary>The board decides this kind (mode on, the kind listed, not in shadow, not isolated).</summary>
+        public static bool IsOn(WorkKind kind) => Active && Mode == BoardMode.On && Listed(kind) && !Isolated(kind) && !Shadowed(kind);
 
-        /// <summary>The board only computes and logs this kind (shadow: the mode, the kind's shadow switch, or three strikes).</summary>
+        /// <summary>
+        /// The board only computes and logs this kind (the mode or the kind's shadow switch); vanilla acts. An isolated kind is
+        /// neither on nor in shadow: it is not computed at all (2.22.9 K1, §3.1).
+        /// </summary>
         public static bool IsShadow(WorkKind kind) =>
-            Active && kind != WorkKind.None && !(kindOverride.TryGetValue(kind, out var m) && m == BoardMode.Off) &&
+            Active && kind != WorkKind.None && !Isolated(kind) && !(kindOverride.TryGetValue(kind, out var m) && m == BoardMode.Off) &&
             ((Mode == BoardMode.Shadow && Listed(kind)) || Shadowed(kind));
 
         /// <summary>
-        /// The kind is on the board in some mode (listed in kinds or switched on; the request kinds and claims follow their
-        /// parents, unless switched off themselves: cwp_board off help).
+        /// The kind is on the board in some mode (listed in kinds or switched on; the request kinds follow their parents, unless
+        /// switched off themselves: cwp_board off help). 2.22.9 (K1, D-9.8): the four 2.20 claim kinds are always listed
+        /// (&lt;Board claims&gt; is retired), unless switched off for the round.
         /// </summary>
         private static bool Listed(WorkKind kind)
         {
@@ -85,7 +90,7 @@ namespace CrewWorkPriorities
                 case WorkKind.DamageDuty:
                 case WorkKind.DoorJob:
                 case WorkKind.Errand:
-                    return Settings.Claims && (!kindOverride.TryGetValue(kind, out var m) || m != BoardMode.Off);
+                    return !kindOverride.TryGetValue(kind, out var m) || m != BoardMode.Off;
             }
             if (kindOverride.TryGetValue(kind, out var mode)) { return mode != BoardMode.Off; }
             return Settings.Kinds.Contains(kind);
@@ -94,10 +99,25 @@ namespace CrewWorkPriorities
         /// <summary>The kind itself was switched off for the round (cwp_board off &lt;kind&gt;).</summary>
         private static bool SwitchedOff(WorkKind kind) => kindOverride.TryGetValue(kind, out var m) && m == BoardMode.Off;
 
-        /// <summary>The kind (or its parent) is in shadow by a switch or struck out.</summary>
+        /// <summary>
+        /// 2.22.9 (K1, §3.1): the kind (or the parent it follows) is isolated for the round: a help request goes with its
+        /// treatment, a relief with both kinds it relieves.
+        /// </summary>
+        private static bool Isolated(WorkKind kind)
+        {
+            if (struck.Count == 0) { return false; }
+            if (struck.Contains(kind)) { return true; }
+            return kind switch
+            {
+                WorkKind.Help => struck.Contains(WorkKind.Treat),
+                WorkKind.Relief => struck.Contains(WorkKind.Watch) && struck.Contains(WorkKind.Fuel),
+                _ => false,
+            };
+        }
+
+        /// <summary>The kind (or its parent) is in shadow by the round's switch or &lt;Board shadow&gt;.</summary>
         private static bool Shadowed(WorkKind kind)
         {
-            if (struck.Contains(kind)) { return true; }
             switch (kind)
             {
                 case WorkKind.Help: if (Shadowed(WorkKind.Treat)) { return true; } break;
@@ -107,7 +127,7 @@ namespace CrewWorkPriorities
             return Settings.Shadow.Contains(kind);
         }
 
-        /// <summary>Switches the board or one kind at run time (cwp_board, cwp_board legacy); round-only (the file isn't written); returns the line to print.</summary>
+        /// <summary>Switches the board or one kind at run time (cwp_board on|off|shadow [kind]); round-only (the file isn't written); returns the line to print.</summary>
         public static string SetMode(BoardMode mode, WorkKind kind = WorkKind.None)
         {
             if (kind == WorkKind.None)
@@ -132,9 +152,10 @@ namespace CrewWorkPriorities
         internal static string ModeLine()
         {
             if (!Config.Enabled) { return "關（CWP 停用）"; }
-            if (boardStruck) { return "影子（連續出錯，交給原版）"; }
+            if (boardStruck) { return "關（連續出錯，本回合交給原版）"; }
             var on = new List<string>();
             var shadow = new List<string>();
+            var isolated = new List<string>();
             foreach (var k in WorkKinds.Granted)
             {
                 // The two suit kinds read as one word when they go together.
@@ -142,11 +163,12 @@ namespace CrewWorkPriorities
                 string label = k == WorkKind.SuitUp && IsOn(WorkKind.StowSuit) == IsOn(k) && IsShadow(WorkKind.StowSuit) == IsShadow(k) ? "穿／收潛水衣" : WorkKinds.Label(k);
                 if (IsOn(k)) { on.Add(label); }
                 else if (IsShadow(k)) { shadow.Add(label); }
+                else if (Isolated(k)) { isolated.Add(label); }
             }
             string words = Mode switch { BoardMode.Off => "關（全部交給原版）", BoardMode.Shadow => "影子（只算不做）", _ => "開" };
             if (Mode == BoardMode.Off) { return words; }
-            string claims = Listed(WorkKind.FireTeam) ? "｜2.20 的滅火隊、損管、關門、差事登記成租約" : "";
-            return $"{words}（{(on.Count > 0 ? string.Join("、", on) : "沒有種類")}）{(shadow.Count > 0 ? $"｜影子：{string.Join("、", shadow)}" : "")}{claims}";
+            return $"{words}（{(on.Count > 0 ? string.Join("、", on) : "沒有種類")}）{(shadow.Count > 0 ? $"｜影子：{string.Join("、", shadow)}" : "")}" +
+                $"{(isolated.Count > 0 ? $"｜本回合交給原版：{string.Join("、", isolated)}" : "")}";
         }
 
         /// <summary>The kinds the console lists: what 2.21.0 grants, then the requests and claims.</summary>
@@ -159,28 +181,16 @@ namespace CrewWorkPriorities
         private static WorkKind Parent(WorkKind kind) => kind == WorkKind.Help ? WorkKind.Treat : WorkKind.None;
 
         /// <summary>
-        /// Runs an owner's board code for <paramref name="kind"/>; on an exception runs <paramref name="legacy"/> (its 2.20.7
-        /// path) in the same tick and counts a strike for the kind. Off or shadow: only <paramref name="legacy"/>.
+        /// Transitional (2.22.9 K1): the three-argument form the K2-K4 owners still call until their merges drop the argument;
+        /// <paramref name="legacy"/> never runs (D1: no 2.20.7 delegate is left; off, shadow, a fault or an isolated kind
+        /// leaves vanilla's objectives in charge). Deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
         /// </summary>
-        public static void Guard(WorkKind kind, Action board, Action legacy)
-        {
-            if (board == null || !IsOn(kind))
-            {
-                legacy?.Invoke();
-                return;
-            }
-            try { board(); }
-            catch (Exception e)
-            {
-                Strike(kind, e);
-                legacy?.Invoke();
-            }
-        }
+        public static void Guard(WorkKind kind, Action board, Action legacy) => Guard(kind, board);
 
         /// <summary>
-        /// 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): runs an owner's board code for <paramref name="kind"/> when the kind is on; an
-        /// exception counts a strike. No legacy delegate: off, shadow or struck out, the owner's own
-        /// <c>if (!WorkBoard.IsOn(kind)) { return; }</c> leaves vanilla's objectives in charge.
+        /// 2.22.9 (SPEC-2.22.9 §3.1): runs an owner's board code for <paramref name="kind"/> when the kind is on; an exception
+        /// counts a strike (the third in a row isolates the kind: <see cref="Isolate"/>). No legacy delegate: off, shadow or
+        /// isolated, the owner's own <c>if (!WorkBoard.IsOn(kind)) { return; }</c> leaves vanilla's objectives in charge.
         /// </summary>
         public static void Guard(WorkKind kind, Action board)
         {
@@ -190,14 +200,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): the shared isolation for a strike-out and Actuator.Miss: the kind is struck out
-        /// for the round (IsOn false), its leases end <see cref="EndCause.Isolated"/>, one journal line "&lt;kind&gt; 本回合交給原版：why".
-        /// C0 declares it with nothing calling it; K1 routes Strike and Actuator.Miss here and stops solving an isolated kind.
+        /// 2.22.9 (K1, SPEC-2.22.9 §3.1, D-9.7): the shared isolation of a strike-out and Actuator.Miss. The kind is isolated for
+        /// the round (IsOn and IsShadow false: not decided, not computed), its leases (and its request kinds') end
+        /// <see cref="EndCause.Isolated"/>, one red line (board.isolated) names the kind and why, and the round line counts it.
+        /// Vanilla's own objectives do the work from here (R-9.1).
         /// </summary>
         public static void Isolate(WorkKind kind, string why)
         {
             if (kind == WorkKind.None || !struck.Add(kind)) { return; }
-            Journal.Problem($"{WorkKinds.Label(kind)} 本回合交給原版：{why}");
+            NoteIsolated(kind, why);
+            Journal.Problem(Lines.Get("board.isolated", $"{WorkKinds.Label(kind)}連續出錯，本回合交給原版：{why}。", ("kind", WorkKinds.Label(kind)), ("why", why ?? "")));
             Leases.ReleaseWhere(l => l.Kind == kind || Parent(l.Kind) == kind, LeaseEnd.Reset, "交給原版", EndCause.Isolated);
         }
 
@@ -210,16 +222,14 @@ namespace CrewWorkPriorities
             strikes.TryGetValue(kind, out int n);
             strikes[kind] = ++n;
             if (n < Settings.Strikes) { return; }
-            struck.Add(kind);
-            Journal.Problem($"{WorkKinds.Label(kind)} 連續 {n} 次出錯，本回合交給原版{(e != null ? $"：{e.GetType().Name} {e.Message}" : "")}");
-            Leases.ReleaseWhere(l => l.Kind == kind || Parent(l.Kind) == kind, LeaseEnd.Reset, "連續出錯，交給原版");
+            Isolate(kind, e != null ? $"{n} 次，{e.GetType().Name} {e.Message}" : $"{n} 次");
         }
 
         /// <summary>Exceptions in a row counted against a kind now (the smoke check's fault injection reads it).</summary>
         internal static int StrikesOf(WorkKind kind) => strikes.TryGetValue(kind, out int n) ? n : 0;
 
-        /// <summary>The kind is struck out for the round.</summary>
-        internal static bool StruckOut(WorkKind kind) => struck.Contains(kind);
+        /// <summary>The kind is isolated for the round (handed to vanilla after strikes or actuator misses).</summary>
+        internal static bool StruckOut(WorkKind kind) => Isolated(kind);
 
         /// <summary>Forgets a kind's strikes (after the smoke check's own fault injection, so the test leaves nothing behind).</summary>
         internal static void Forgive(WorkKind kind)
@@ -227,6 +237,7 @@ namespace CrewWorkPriorities
             strikes.Remove(kind);
             struck.Remove(kind);
             struckThisTick.Remove(kind);
+            isolations.RemoveAll(x => x.Kind == kind);
         }
 
         /// <summary>The kinds without an exception since the last tick start a new count (a clean tick).</summary>
@@ -270,6 +281,7 @@ namespace CrewWorkPriorities
             computeFailures = 0;
             boardStruck = false;
             ResetTick();
+            ResetIsolated();
         }
     }
 }

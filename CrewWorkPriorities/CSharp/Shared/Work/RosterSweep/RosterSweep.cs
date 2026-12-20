@@ -6,20 +6,18 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.21 phase 3, the roster sweep: the features' own "is this bot free" tests asked through the roster
-    /// (<see cref="Free"/>: the site's old verdict decides while the board isn't active, so cwp_board off is 2.20.7; with
-    /// it on a tethered bot, the reactor warden, is refused far work and work beyond its leash), and their one-bot jobs
-    /// ("latches") registered as Errand leases (<see cref="Claim"/>: a job whose bot stopped doing it for its class's limit
-    /// ends early). Keeps the last verdict per site and bot (old, new, tethered) and every registered job, for
+    /// (<see cref="Free(Character, in FreeNeed, string)"/>: since 2.22.9 the roster alone decides, D1; a tethered bot, the
+    /// reactor warden, is refused far work and work beyond its leash), and their one-bot jobs ("latches") registered as
+    /// Errand leases (<see cref="Claim"/>, kept for the Tier B paths: a job whose bot stopped doing it for its class's limit
+    /// ends early). Keeps the last verdict per site and bot (free, tethered) and every registered job, for
     /// DevTest.SweepSmoke and cwp_board check. Each site keeps its own threshold and extras; only the common part moved.
     /// </summary>
     internal static partial class RosterSweep
     {
-        /// <summary>One site's last verdict for one bot while the board was active (the old expression and the roster's).</summary>
+        /// <summary>One site's last verdict for one bot while the board was active (the roster's).</summary>
         internal struct Verdict
         {
-            /// <summary>The site's 2.20.7 verdict.</summary>
-            public bool Old;
-            /// <summary>The roster's verdict (the one that decided).</summary>
+            /// <summary>The roster's verdict (free).</summary>
             public bool New;
             /// <summary>The bot held a tether (the reactor warden) then.</summary>
             public bool Tethered;
@@ -86,14 +84,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A swept site's free test: <paramref name="legacyFree"/> is the site's own 2.20.7 expression for the common part
-        /// (managed, able or available, hands, orders, unfit and escape claims, the busy-by-current-priority idiom), the
-        /// need says the same as flags. With the board not active the old verdict decides (Roster.Free); while it is, the
-        /// roster's, and the pair is kept; a bot refused only by its tether gets one line ("[CWP 燃料] … 不接：…").
+        /// Transitional (2.22.9 K1, D1): the old form; <paramref name="legacyFree"/> (the site's 2.20.7 expression) is no longer
+        /// read. Called by K2-K4 owners until their merges move to <see cref="Free(Character, in FreeNeed, string)"/>; deleted at
+        /// the K1 merge once LINT R36 shows no caller (NOTES-K1).
         /// </summary>
-        public static bool Free(Character bot, in FreeNeed need, string site, bool legacyFree)
+        public static bool Free(Character bot, in FreeNeed need, string site, bool legacyFree) => Free(bot, need, site);
+
+        /// <summary>
+        /// A swept site's free test (2.22.9: the roster decides, Roster.Refused; the site's own extras stay at the site). While
+        /// the board is active the verdict is kept per site and bot, and a bot refused by its tether alone gets one line per
+        /// tether lease ("[CWP 燃料] … 不接：…").
+        /// </summary>
+        public static bool Free(Character bot, in FreeNeed need, string site)
         {
-            bool free = Roster.Free(bot, need, site, legacyFree);
+            string refused = Roster.Refused(bot, need, site);
+            bool free = refused == null;
             Fresh();
             asked.Add(site);
             ReleaseCleared();
@@ -102,7 +107,6 @@ namespace CrewWorkPriorities
             var key = (site, bot.ID);
             var v = new Verdict
             {
-                Old = legacyFree,
                 New = free,
                 Tethered = tether != null,
                 Leased = Leases.Of(bot) != null,
@@ -116,9 +120,10 @@ namespace CrewWorkPriorities
                 v.LifeFloor = need.Class == WorkClass.Life && ((need.Flags & FreeFlags.LifeFloor) != 0 || Roster.Alternatives(need, bot) == 0);
             }
             verdicts[key] = v;
-            // Refused by the tether alone (the old test said free): once per tether lease, not each time the old test flips.
-            if (tether != null && legacyFree && !free && !(told.TryGetValue(key, out var said) && said == tether) && Roster.TetherWhyNot(bot, need) is string why)
+            // Refused by the tether: once per tether lease, not each time the site asks.
+            if (tether != null && !free && refused == Roster.TetherWhyNot(bot, need) && !(told.TryGetValue(key, out var said) && said == tether))
             {
+                string why = refused;
                 told[key] = tether;
                 Journal.Note(Journal.Fuel, $"{bot.Name} {why}，不接：{WorkOf(site)}");
             }
@@ -126,11 +131,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A site's pick with the life floor (IMPL 3.4 rule 3 for the swept sites): <paramref name="pick"/> runs the site's
-        /// whole loop with a need; when it finds nobody for Life work while a tether is out, it runs once more with
+        /// Transitional (2.22.9 K1): a site's own pick with the life floor (IMPL 3.4 rule 3): <paramref name="pick"/> runs the
+        /// site's whole loop with a need; when it finds nobody for Life work while a tether is out, it runs once more with
         /// <see cref="FreeFlags.LifeFloor"/> (a tethered bot refused only by its tether may go), and a tethered bot picked
         /// then hands its tether back (<see cref="LifeFloor"/>; not when only <paramref name="looking"/>: an estimate that
-        /// starts nothing). Board off: no tether, one pass, 2.20.7.
+        /// starts nothing). Board off: no tether, one pass. The K2 owners' picks move onto the board (D-6.16); deleted at the
+        /// K1 merge once LINT R36 shows no caller (NOTES-K1).
         /// </summary>
         public static Character PickWithFloor(in FreeNeed need, string site, Func<FreeNeed, Character> pick, bool looking = false)
         {

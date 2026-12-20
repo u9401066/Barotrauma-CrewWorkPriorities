@@ -2,7 +2,7 @@
 // (HullFlooded at 50 % / 95 % water, FireStarted / FireOut, GapChanged when a breach opens or crosses 0.9), the feed and the
 // leases are compared with the last second (OfferChanged, LeaseEnded), the roster's fitness and availability mark the crew
 // dirty; then the solve runs only when something it reads moved, the earliest knee came, or <BoardFixes solvemax> passed.
-// <BoardFixes events> off: the solve every second (base). FireStarted is published here (FireSafety's AddFireSource
+// 2.22.9 (D1): always (events and paths retired). FireStarted is published here (FireSafety's AddFireSource
 // postfix is K3's file): it comes up to a second late.
 using Barotrauma;
 using System;
@@ -59,8 +59,7 @@ namespace CrewWorkPriorities
         /// <summary>The events of this second: the hull scan, the feed's and the leases' changes, the roster.</summary>
         private static void Watch(double now)
         {
-            if (Fixes.Events.On || Fixes.Paths.On) { ScanHulls(); }
-            if (!Fixes.Events.On) { return; }
+            ScanHulls();
             FeedChanges();
             LeaseChanges();
             int hash = 17;
@@ -78,14 +77,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// §7.2 (a)-(d): a solve when the board, crew, orders, damage, fire or medical versions moved (a lease ended and an
         /// offer changed mark the board), the earliest knee, floor draft or grace end came, or solvemax seconds passed.
-        /// Events off: always.
         /// </summary>
         private static bool SolveDue(double now)
         {
             long v = Dirty.Version(DirtyArea.Board) + Dirty.Version(DirtyArea.Crew) + Dirty.Version(DirtyArea.Orders)
                 + Dirty.Version(DirtyArea.Damage) + Dirty.Version(DirtyArea.Fire) + Dirty.Version(DirtyArea.Medical);
             bool moved = v != solvedVersion, kneed = now >= knee || now >= timerDue, timed = now >= nextSolve;
-            if (Fixes.Events.On && !moved && !kneed && !timed)
+            if (!moved && !kneed && !timed)
             {
                 SolvesSkipped++;
                 return false;
@@ -93,12 +91,9 @@ namespace CrewWorkPriorities
             solvedVersion = v;
             nextSolve = now + Math.Max(1f, Fixes.SolveMax.Value);
             Solves++;
-            if (Fixes.Events.On)
-            {
-                if (moved) { SolvesByEvent++; }
-                else if (kneed) { SolvesByKnee++; }
-                else { SolvesByTime++; }
-            }
+            if (moved) { SolvesByEvent++; }
+            else if (kneed) { SolvesByKnee++; }
+            else { SolvesByTime++; }
             return true;
         }
 

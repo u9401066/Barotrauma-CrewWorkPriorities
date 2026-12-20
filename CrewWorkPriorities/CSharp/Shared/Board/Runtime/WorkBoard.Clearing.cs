@@ -78,15 +78,15 @@ namespace CrewWorkPriorities
             }
             leaseRows.Clear();
             foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
-            // 2.22.2 (§5, §22 fix 2): the layered solve (Life, Ship, Rest) with the holders' grace; the base solve when off.
+            // 2.22.2 (§5, §22 fix 2): the layered solve (Life, Ship, Rest) with the holders' grace (2.22.9: always; layers,
+            // lives and helmhold retired), then 2.22.9's grant budget post-pass (WorkBoard.Budget.cs).
             BeforeSolve();
-            var graced = Fixes.HelmHold.On ? Graced(now) : null;
-            var plan = Fixes.Layers.On
-                ? ClearingHouse.SolveLayered(boardOffers, layers, Roster.Rows, boardBids, leaseRows, now, declinedSince, Weights.Default, graced, Fixes.Lives.On)
-                : ClearingHouse.Solve(boardOffers, Roster.Rows, boardBids, leaseRows, now, declinedSince, graced);
+            var plan = ClearingHouse.SolveLayered(boardOffers, layers, Roster.Rows, boardBids, leaseRows, now, declinedSince, Weights.Default, Graced(now), true);
             foreach (var note in plan.Notes) { Journal.Verbose(Journal.Board, note); }
+            BudgetPass(plan);
             for (int i = 0; i < plan.Grants.Count; i++)
             {
+                if (BudgetDropped(i)) { continue; }
                 var g = plan.Grants[i];
                 LastGrants[g.Key] = g;
                 if (i < plan.Layers.Count) { grantLayers[g.Key] = plan.Layers[i]; }
@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
             rowsNow.Clear();
             pending.Clear();
             int made = 0;
-            bool cellsOn = consider && economy;
+            bool cellsOn = consider;
             if (cellsOn) { passed[key] = Math.Max(candidates.Count, passed.TryGetValue(key, out int was) ? was : 0); }
             foreach (var bot in candidates)
             {
@@ -213,7 +213,7 @@ namespace CrewWorkPriorities
                 {
                     if (other != bot && !Minds.Declined(other, key)) { alternatives++; }
                 }
-                // A shadow kind asks the mind without recording or saying anything (2.20.7 decides and must hear nothing).
+                // A shadow kind asks the mind without recording or saying anything (vanilla decides and must hear nothing).
                 bool wasDry = Minds.DryRun;
                 MindVerdict verdict;
                 Minds.DryRun = wasDry || !asking;
@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
                     if (deciding) { askedDry[(bot.ID, key)] = alternatives; }
                     continue;
                 }
-                // Only a kind the board decides speaks (a shadow kind's decline would also ask for cover: 2.20.7 must hear nothing).
+                // Only a kind the board decides speaks (a shadow kind's decline would also ask for cover: vanilla must hear nothing).
                 if (verdict.Declines && !Leases.Floor(offer, alternatives)) { VoiceDecline(bot, offer, verdict); }
                 if (!verdict.Declines) { asking = false; }
             }
@@ -296,7 +296,7 @@ namespace CrewWorkPriorities
             var lease = Leases.Award(bot, offer, need, reason, g.Drafted, verdict, out string why);
             if (lease == null) { Journal.Verbose(Journal.Board, $"沒給 {bot.Name} {offer.Label}：{why}"); return; }
             // 2.22.2 (§4.6): the winning cell's appraisal travels with the lease (a bundle's pickup, the actuator's plan).
-            if (economy && appraisals.TryGetValue((bot.ID, g.Key), out var won))
+            if (appraisals.TryGetValue((bot.ID, g.Key), out var won))
             {
                 lease.Pickup = won.Pickup;
                 lease.Plan = won;

@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
             var from = who.CurrentHull;
             bool suited = who.IsProtectedFromPressure;
             // 2.22.8 (8S-3, dockhulls): the path cache is keyed by entity ids; a room whose id vanilla freed is the graph's.
-            float s = Fixes.Paths.On && CacheKnows(to) && CacheKnows(from) ? PathCache.Seconds(who, to.ID, running) : float.NaN;
+            float s = CacheKnows(to) && CacheKnows(from) ? PathCache.Seconds(who, to.ID, running) : float.NaN;
             if (float.IsNaN(s)) { s = Query(from, who.WorldPosition, to, to.WorldPosition, suited); }
             else { exact = true; }
             return suited ? s : s + HostileCost(from, to);
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
             bool first = dockedSignature == 0;
             dockedSignature = signature;
             Structure++;
-            if (!first && Fixes.Events.On) { ShipEvents.Publish(ShipEventKind.DockingChanged, Submarine.MainSub?.ID ?? 0); }
+            if (!first) { ShipEvents.Publish(ShipEventKind.DockingChanged, Submarine.MainSub?.ID ?? 0); }
         }
 
         /// <summary>Walking seconds between two rooms' centres for a plain traveller.</summary>

@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         NotCovered,
         /// <summary>Only vanilla does it; the note says what (○).</summary>
         Vanilla,
-        /// <summary>Switched off in priorities.xml or by cwp_board legacy; the note names the switch.</summary>
+        /// <summary>Switched off in priorities.xml (2.22.9 D1: off is vanilla); the note names the switch.</summary>
         Off,
         /// <summary>Isolated by the host after repeated exceptions this round.</summary>
         Faulted,

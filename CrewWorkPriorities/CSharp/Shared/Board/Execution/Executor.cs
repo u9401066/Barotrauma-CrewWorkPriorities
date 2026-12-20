@@ -168,7 +168,8 @@ namespace CrewWorkPriorities
             if (lease.State == LeaseState.Parked)
             {
                 // 2.21.1 (4d, B5): the rules' value is still recorded while parked (only recorded), so resuming compares with the latest.
-                if (Fixes.Budget.On) { lease.LastRuled = ruled; lease.LastVanilla = vanilla; }
+                lease.LastRuled = ruled;
+                lease.LastVanilla = vanilla;
                 if (!Capped(lease) || ruled <= ParkedCap) { return false; }
                 priority = ParkedCap;
                 return true;
@@ -217,28 +218,26 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.21.1 (WP9): the lease listens to its objective's vanilla events (&lt;HandoverFixes selected&gt;; off: nothing, the
-        /// 2.21.0 polling), and an objective already current counts as selected now.
+        /// 2.21.1 (WP9): the lease listens to its objective's vanilla events, and an objective already current counts as selected now.
         /// </summary>
         private static void Listen(BoardLease lease)
         {
             var objective = lease.Objective;
             if (InCurrent(lease.Bot, objective)) { lease.SelectedAt = Timing.TotalTime; }
-            if (!Fixes.Selected.On) { return; }
             lease.Watch = new ObjectiveWatch(lease, objective);
             lease.Watch.Rearm();
         }
 
-        /// <summary>The sweep's second for the vanilla events: arms what vanilla dropped after raising it, or detaches when the switch went off.</summary>
+        /// <summary>The sweep's second for the vanilla events: arms what vanilla dropped after raising it, or detaches from an objective replaced.</summary>
         internal static void Rearm(BoardLease lease)
         {
             var watch = lease?.Watch;
             if (watch == null)
             {
-                if (lease != null && lease.Live && lease.Objective != null && Fixes.Selected.On && bound.ContainsKey(lease.Objective)) { Listen(lease); }
+                if (lease != null && lease.Live && lease.Objective != null && bound.ContainsKey(lease.Objective)) { Listen(lease); }
                 return;
             }
-            if (!Fixes.Selected.On || watch.Objective != lease.Objective) { watch.Disarm(); lease.Watch = null; return; }
+            if (watch.Objective != lease.Objective) { watch.Disarm(); lease.Watch = null; return; }
             watch.Rearm();
         }
 

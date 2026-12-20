@@ -100,6 +100,7 @@ namespace CrewWorkPriorities
                 return null;
             }
             var lease = Grant(bot, offer, need, admit, reason, null, null, null, drafted, now);
+            lease.Solved = true;
             var copy = offer;
             if (drafted) { WorkBoard.Queue(bot, offer.Key.Kind, () => Minds.Voice(bot, new MindVerdict(MindAct.Drafted), copy)); }
             else if (verdict.Act == MindAct.Reluctant || verdict.Act == MindAct.Volunteer) { WorkBoard.Queue(bot, offer.Key.Kind, () => Minds.Voice(bot, verdict, copy)); }
@@ -123,13 +124,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.21.1 (5b, &lt;HandoverFixes worthagain&gt;): asked again, the held lease's worth follows the offer's clock and value now
-        /// (the stick, HeldWorth, is unchanged); off: the worth stays the grant's unless the class changes (2.21.0).
+        /// 2.21.1 (5b): asked again, the held lease's worth follows the offer's clock and value now (the stick, HeldWorth, is
+        /// unchanged).
         /// </summary>
-        private static void Reworth(BoardLease held, in WorkOffer offer)
-        {
-            if (Fixes.WorthAgain.On) { held.Worth = LeaseRules.Worth(offer.Class, offer.Value, offer.Clock, ClearingHouse.Horizon); }
-        }
+        private static void Reworth(BoardLease held, in WorkOffer offer) =>
+            held.Worth = LeaseRules.Worth(offer.Class, offer.Value, offer.Clock, ClearingHouse.Horizon);
 
         /// <summary>The owner asked again for a key the bot holds: the latest offer, need, objective and probes; a beat only without any probe.</summary>
         private static void Again(BoardLease held, in WorkOffer offer, in FreeNeed need, AIObjective objective, Func<bool> presence,
@@ -257,6 +256,24 @@ namespace CrewWorkPriorities
             if (WorkFeed.TryGet(offer.Key, out var entry) && entry.State == FeedState.Open) { entry.State = FeedState.Leased; }
             WorkBoard.Rerank(bot);
             return lease;
+        }
+
+        /// <summary>
+        /// Self-check 派工 (a) (2.22.9, §10.3): null when every live lease of a board-solved kind was made by the solve; else
+        /// the failure line naming the first few that an owner's Request or Draft made. Owner-solved kinds (the kept restore
+        /// paths until 2.22.10, and the kinds whose owner is the solver) ask by Request by design and are not counted here.
+        /// </summary>
+        internal static string OriginCheck()
+        {
+            int bad = 0;
+            string first = null;
+            foreach (var lease in all)
+            {
+                if (lease?.Bot == null || lease.Solved || Executor.Spec(lease.Kind).Solver != KindSolver.Board) { continue; }
+                bad++;
+                if (bad <= 3) { first = (first == null ? "" : first + "、") + $"{lease.Label}（{lease.Bot.Name}）"; }
+            }
+            return bad == 0 ? null : $"[CWP 工作板] 派工：工作板以外挑人 {bad} 件（工作板決定的工作卻由功能自己要租約：{first}）";
         }
 
         /// <summary>A room by its entity id (null: none or not a room).</summary>

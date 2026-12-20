@@ -1,7 +1,7 @@
 // target: CrewWorkPriorities/CSharp/Shared/Board/Roster/Roster.cs
 // contract 2.21.0 (base commit, revision 2). Owner after fan-out: WP3 roster.
-// The rows (bots and players) and their refresh; the free test is in Roster.Free.cs, the recorded verdicts of the swept
-// sites in Roster.Verdicts.cs. The delegates are connected in App/RosterClaims.cs.
+// The rows (bots and players) and their refresh; the free test is in Roster.Free.cs (2.22.9 K1: the swept sites' recorded
+// old-vs-new verdicts are gone with the old expressions, D1). The delegates are connected in App/RosterClaims.cs.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -216,7 +216,6 @@ namespace CrewWorkPriorities
             refreshedAt = double.NegativeInfinity;
             handsCached = 0;
             alternatives.Clear();
-            ResetVerdicts();
             PlayerWatch.Reset();
         }
     }

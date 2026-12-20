@@ -7,8 +7,7 @@
 // and is forced into the run (stability over purity). The runs are silent (the escort and the reactor fuel journal their own
 // changes) and raise no I2 alarm (Alarms false: the escort's phases are Held by the order, and a stuck warden is the reactor
 // fuel's own watch, ReactorFuel.WardenStuck); the sweep keeps LateMost (2.22.5 review wraps-2), which the 狀態機 round line
-// and the RESULT field mirror_late report with Illegal (mirror_illegal). Only while <MachineFixes mirrors>
-// is on: off, every run ends and nothing is tracked.
+// and the RESULT field mirror_late report with Illegal (mirror_illegal). 2.22.9 (D1): always on (<MachineFixes mirrors> retired).
 // C0 contract kept: Escort/Warden(botId, who, to, now) and EndEscort/EndWarden(botId, now). K3 adds one optional trailing
 // parameter, the writing objective, so that a run follows one objective (a new objective on the same bot starts a new run)
 // and the sweep can end the run once vanilla dropped the objective (Ref R34: AIObjectiveManager.Objectives :60,
@@ -53,10 +52,10 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 review (wraps-2): the most runs past their state's horizon at one sweep this round (both mirrors).</summary>
         public static int LateMost { get; private set; }
 
-        /// <summary>The escort mirror (null until the first escort write with the switch on).</summary>
+        /// <summary>The escort mirror (null until the first escort write).</summary>
         internal static Tracked<EscortStep, EscortStepEvent> EscortRuns => escort;
 
-        /// <summary>The warden mirror (null until the first warden write with the switch on).</summary>
+        /// <summary>The warden mirror (null until the first warden write).</summary>
         internal static Tracked<WardenStep, WardenStepEvent> WardenRuns => warden;
 
         /// <summary>The module: its round reset and the sweep that ends the runs of dropped objectives.</summary>
@@ -75,7 +74,6 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Escort(int botId, string who, EscortStep to, double now, AIObjective source = null)
         {
-            if (!Fixes.MachineMirrors.On) { EndAll(); return; }
             escort ??= new Tracked<EscortStep, EscortStepEvent>(EscortMirror.Spec(), "陪同")
             {
                 Silent = true,
@@ -97,7 +95,6 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Warden(int botId, string who, WardenStep to, double now, AIObjective source = null)
         {
-            if (!Fixes.MachineMirrors.On) { EndAll(); return; }
             warden ??= new Tracked<WardenStep, WardenStepEvent>(WardenMirror.Spec(), "顧爐")
             {
                 Silent = true,
@@ -148,13 +145,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every <see cref="SweepEvery"/> seconds while a run is live: the runs whose bot is gone or dead, or whose objective
-        /// vanilla no longer holds (not in its list, not an order's, not forced), end; with the switch off every run ends.
+        /// vanilla no longer holds (not in its list, not an order's, not forced), end.
         /// </summary>
         private static void Sweep(double now)
         {
             if (escortOf.Count == 0 && wardenOf.Count == 0) { return; }
             if (!Cadence.Due(ref nextSweep, now, SweepEvery)) { return; }
-            if (!Fixes.MachineMirrors.On) { EndAll(); return; }
             Drop(escortOf, escort);
             Drop(wardenOf, warden);
             LateMost = Math.Max(LateMost, PastHorizon(now));
@@ -188,16 +184,6 @@ namespace CrewWorkPriorities
                 if (orders[i].Objective == objective) { return true; }
             }
             return false;
-        }
-
-        /// <summary>The switch is off: every run of both mirrors ends.</summary>
-        private static void EndAll()
-        {
-            if (escortOf.Count == 0 && wardenOf.Count == 0) { return; }
-            foreach (var key in escortOf.Keys) { escort?.End(key); }
-            foreach (var key in wardenOf.Keys) { warden?.End(key); }
-            escortOf.Clear();
-            wardenOf.Clear();
         }
 
         /// <summary>Round start: forgets every run and the count (MachineWatch resets the trackers themselves as well).</summary>

@@ -23,12 +23,6 @@ namespace CrewWorkPriorities
         /// <summary>The words of a block by the state alone (its dwell after the signal ended, or the tick's second).</summary>
         private const string DownHeld = "剛倒地起來", ReflexHeld = "剛逃生完，還在等候", OrderedHeld = "剛照完玩家命令，還在等候", UnfitHeld = "還在休養";
 
-        /// <summary>
-        /// 2.22.6.1 (R1, selfcheck-5): the words are a state's dwell (after the signal ended), which the old checks can't see,
-        /// so the roster's comparison with them explains the difference as the state machine's wait.
-        /// </summary>
-        internal static bool IsDwellWords(string why) => why == DownHeld || why == ReflexHeld || why == OrderedHeld || why == UnfitHeld;
-
         /// <summary>One bot's last tick: its signals, when, and whether its verdict disagreed with the old checks then.</summary>
         private struct Seen
         {

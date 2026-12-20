@@ -20,14 +20,12 @@ namespace CrewWorkPriorities
         public override Stage Respond(RespondContext c) => Stage.Ran(0);
 
         /// <summary>
-        /// 善後: docked, the overhaul to 100 % (a device a station dweller repairs is left to them) and, with
-        /// &lt;HomeFixes stationstock&gt;, the station's spares by its machines and this stay's use; still nobody tops up
-        /// welding fuel, foam or tanks to a target after a crisis at sea (the empties only take spent ones back).
+        /// 善後: docked, the overhaul to 100 % (a device a station dweller repairs is left to them) and the station's spares by
+        /// its machines and this stay's use (2.22.9: stationstock retired, always); still nobody tops up welding fuel, foam or
+        /// tanks to a target after a crisis at sea (the empties only take spent ones back).
         /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            !Fixes.StationStock.On
-                ? Stage.Partial("停靠時整修；哨站備品照 2.22.0 的保留量；危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（2.22.3）", 0)
-                : Stage.Partial("停靠時整修（居民在修的不搶）、哨站備品照機器數和這次用量補；在海上危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（2.22.3）", Upkeep.OverhaulLeft);
+            Stage.Partial("停靠時整修（居民在修的不搶）、哨站備品照機器數和這次用量補；在海上危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（2.22.3）", Upkeep.OverhaulLeft);
 
         /// <summary>回報: the upkeep round's findings are one console line (Upkeep.Round); docked at home the summary counts the repairs.</summary>
         public override Stage Report(ReportContext c) =>

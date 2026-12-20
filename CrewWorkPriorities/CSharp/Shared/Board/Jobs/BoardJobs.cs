@@ -87,8 +87,8 @@ namespace CrewWorkPriorities
         /// <summary>Jobs withdrawn this round (no longer wanted).</summary>
         internal static int Withdrawn { get; private set; }
 
-        /// <summary>The adapter publishes now: &lt;BoardFixes jobs&gt; and the Job kind on the board (not in shadow).</summary>
-        internal static bool On => Fixes.Jobs.On && WorkBoard.IsOn(WorkKind.Job);
+        /// <summary>The adapter publishes now: the Job kind on the board (not in shadow, not handed to vanilla; 2.22.9: jobs retired).</summary>
+        internal static bool On => WorkBoard.IsOn(WorkKind.Job);
 
         /// <summary>
         /// Publishes (or republishes) a job while it is wanted; false: not published (the adapter off, a key that isn't a Job's,

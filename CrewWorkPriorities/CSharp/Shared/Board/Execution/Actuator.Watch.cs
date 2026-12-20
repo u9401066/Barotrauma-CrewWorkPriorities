@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         private const int RevokedCount = 3;
         /// <summary>Counter: unreachable.</summary>
         private const int UnreachableCount = 4;
-        /// <summary>Counter: fell back to the old path.</summary>
+        /// <summary>Counter: handed to vanilla (the kind isolated after its Make failed three times in a row; 2.22.9).</summary>
         private const int FellBack = 5;
         /// <summary>Counter: any other end (failed, outranked, handed, unfit…).</summary>
         private const int OtherCount = 6;
@@ -223,12 +223,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// §4.7: the risk of the remaining route plus the site (HazardMap.RiskOf) above the cap of the lease's class by
-        /// <see cref="AbortMargin"/> for <see cref="AbortAfter"/> s (Fixes.Risk on); <paramref name="term"/>: the worst term.
+        /// <see cref="AbortMargin"/> for <see cref="AbortAfter"/> s; <paramref name="term"/>: the worst term.
         /// </summary>
         private static bool TooDangerous(ActRun run, double now, out string term)
         {
             term = null;
-            if (!Fixes.Risk.On) { run.RiskSince = double.NaN; return false; }
             var lease = run.Lease;
             var parts = HazardMap.RiskOf(run.Bot, lease);
             // 2.22.2 review (spec-1): the grant's R, the sole-skill surcharge included, so the abort matches the grant.
@@ -286,7 +285,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void NoteMedicalRisk(double now)
         {
-            if (!Fixes.Risk.On) { return; }
             foreach (var lease in Leases.Table)
             {
                 if (!lease.Live || lease.Class != WorkClass.Life || Of(lease) != null || riskNoted.Contains(lease.Id)) { continue; }
@@ -310,15 +308,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Ends the run's lease with a cause. The lease core's public end (Leases.Release) takes no cause (contract gap, reported):
-        /// the cause is written on the lease right after, before its queued OnEnd runs, as the core's own SetCause would
-        /// (&lt;HandoverFixes endcause&gt; off: left Unknown, as there), and counted under the executor's mechanism.
+        /// the cause is written on the lease right after, before its queued OnEnd runs, as the core's own SetCause would, and
+        /// counted under the executor's mechanism.
         /// </summary>
         private static void End(ActRun run, LeaseEnd end, EndCause cause, string why)
         {
             var lease = run.Lease;
             run.Meant = cause;
             Leases.Release(lease, end, why);
-            if (!Fixes.LeaseCauses.On) { return; }
             lease.EndCause = cause;
             if (end != LeaseEnd.Done) { Audit.Count("執行器", "結束原因：" + EndCauses.Words(cause)); }
         }
@@ -349,7 +346,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// The round line: "執行器：損管 N（完成 M、卡住 K、撤回 R、到不了 U、退回舊路徑 F）｜工作 …" ("": nothing ran).
+        /// The round line: "執行器：損管 N（完成 M、卡住 K、撤回 R、到不了 U、交給原版 F）｜工作 …" ("": nothing ran).
         /// </summary>
         internal static string Report()
         {
@@ -370,7 +367,7 @@ namespace CrewWorkPriorities
         /// <summary>One group's part of the round line.</summary>
         private static void Append(StringBuilder sb, string group, int[] c) =>
             sb.Append($"{group} {c[Started]}（完成 {c[DoneCount]}、卡住 {c[StalledCount]}、撤回 {c[RevokedCount]}" +
-                $"{(c[RiskCount] > 0 ? $"（太危險 {c[RiskCount]}）" : "")}、到不了 {c[UnreachableCount]}、退回舊路徑 {c[FellBack]}" +
+                $"{(c[RiskCount] > 0 ? $"（太危險 {c[RiskCount]}）" : "")}、到不了 {c[UnreachableCount]}、交給原版 {c[FellBack]}" +
                 $"{(c[OtherCount] > 0 ? $"、其他 {c[OtherCount]}" : "")}）");
 
         /// <summary>The live runs (smoke checks; read-only).</summary>

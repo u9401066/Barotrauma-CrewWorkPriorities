@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
         {
             bool life = FirstAidRules.LifeCritical(patient);
             // 2.22.2 (ADDENDUM §20.2): a patient down on an enemy vessel is the Extract kind's (vanilla's rescue doesn't go there, C23).
-            if (bot != patient && Fixes.IncidentExtract.On && Fixes.IncidentEnemyVessel.On && patient.IsIncapacitated && Sides.PlaceOf(patient) == CrewWorkPriorities.Place.EnemyVessel)
+            if (bot != patient && Fixes.IncidentEnemyVessel.On && patient.IsIncapacitated && Sides.PlaceOf(patient) == CrewWorkPriorities.Place.EnemyVessel)
             {
                 return ("vessel", Extract.WhyFor(bot, patient));
             }

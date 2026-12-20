@@ -219,14 +219,17 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The kind is decisive (its switch: &lt;IncidentFixes enemyvessel&gt;, 2.22.4 &lt;IncidentFixes breach&gt;, &lt;IncidentFixes fire&gt;, 2.22.6 &lt;CareFixes careplan&gt;).</summary>
+        /// <summary>
+        /// The kind is decisive: the enemy vessel by its feature switch (&lt;IncidentFixes enemyvessel&gt;); 2.22.9 (D1): breach,
+        /// fire and the casualty incident always (their restore switches breach, fire and careplan are retired).
+        /// </summary>
         internal static bool Enabled(IncidentKind kind) => kind switch
         {
             IncidentKind.EnemyVessel => Fixes.IncidentEnemyVessel.On,
-            IncidentKind.Breach => Fixes.IncidentBreach.On,
-            IncidentKind.Fire => Fixes.IncidentFire.On,
+            IncidentKind.Breach => true,
+            IncidentKind.Fire => true,
             // 2.22.6 (C0, SPEC-2.22.6 §3.4): the casualty incident runs with the care plan (its feed is K1's Casualty.Feed).
-            IncidentKind.Casualty => Fixes.CareCarePlan.On,
+            IncidentKind.Casualty => true,
             _ => false,
         };
 

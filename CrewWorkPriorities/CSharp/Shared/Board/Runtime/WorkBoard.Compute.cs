@@ -175,7 +175,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A half of the tick threw: counted; three in a row strike the board out for the round (shadow, 2.20.7).</summary>
+        /// <summary>
+        /// A half of the tick threw: counted; three in a row hand the whole board to vanilla for the round (2.22.9 D1: not
+        /// computed, every lease ended <see cref="EndCause.Isolated"/>).
+        /// </summary>
         private static void Strike(Exception e)
         {
             computeFailures++;
@@ -183,8 +186,10 @@ namespace CrewWorkPriorities
             if (computeFailures >= 3 && !boardStruck)
             {
                 boardStruck = true;
-                Journal.Problem($"連續 {computeFailures} 次出錯，本回合交給原版（影子模式）：{e.GetType().Name} {e.Message}");
-                Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，交給原版");
+                string why = $"{computeFailures} 次，{e.GetType().Name} {e.Message}";
+                NoteIsolated(WorkKind.None, why);
+                Journal.Problem(Lines.Get("board.isolated", $"整個工作板連續出錯，本回合交給原版：{why}。", ("kind", "整個工作板"), ("why", why)));
+                Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，交給原版", EndCause.Isolated);
             }
         }
 
@@ -203,7 +208,7 @@ namespace CrewWorkPriorities
                 overBudget++;
             }
             else { overBudget = 0; }
-            if (!(Fixes.RuntimeSlicer.On && FrameDriver.Alive)) { Perf.FrameMark.Board(LastTickMs); }
+            if (!FrameDriver.Alive) { Perf.FrameMark.Board(LastTickMs); }
         }
 
         /// <summary>Steps 1-5 of a tick (the board is active): the rows, the sweeps, the minds, this second's events.</summary>
@@ -325,11 +330,11 @@ namespace CrewWorkPriorities
             objectiveCounts.Clear();
             ResetBacklog();
             ResetClearing();
-            // 2.22.2 (K2): the events, the dead letters, the recorder and the shadow appraisal start again.
+            // 2.22.2 (K2): the events, the dead letters and the recorder start again (2.22.9 K1: the shadow appraisal is gone).
             ResetEvents();
             ResetDeadLetters();
             ResetRecord();
-            ResetShadow();
+            ResetBudget();
         }
     }
 }

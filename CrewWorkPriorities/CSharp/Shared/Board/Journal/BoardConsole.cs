@@ -1,5 +1,6 @@
 // contract 2.21.0 (base commit, revision 2), filled by WP2 core-runtime (the minds sub-commands are delegated to
-// Minds.Command; "check" and "legacy" to delegates the integrator connects in App/BoardKinds.cs). The dump: BoardConsole.Dump.cs.
+// Minds.Command; "check" to a delegate the integrator connects in App/BoardKinds.cs; 2.22.9: "legacy" is retired and only
+// says so). The dump: BoardConsole.Dump.cs.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// cwp_board: the board as text. No argument: the open tasks, the leases, the backlog line. "who": one line per crew
     /// member. "why &lt;name | key&gt;": that bot's reasons, or a task's (2.22.2: the cost model's terms, BoardConsole.Why.cs). "log [n]": the journal. "on|off|shadow [kind]": the switches at run time.
-    /// "legacy": every 2.21.0 behaviour switch back to 2.20.7 for this round. "check": the read-only live checks of 2.21 on
+    /// "legacy" (2.22.9 D1): retired, it says so (switching a feature off is vanilla now). "check": the read-only live checks of 2.21 on
     /// this round (also run once about 60 s into each round). "minds …" and "trait …": handed to the minds (Minds.Command).
     /// "dump": the snapshot as JSON next to the console logs. "record on|off" (2.22.2): the solve recorder.
     /// </summary>
@@ -33,13 +34,6 @@ namespace CrewWorkPriorities
             try { return Check(); }
             finally { Automatic = false; }
         }
-
-        /// <summary>
-        /// Round-only: the board off, minds strength 0 and orders="vanilla", far fire off, the CPR runner off, the reactor
-        /// warden off, scrap="off", caregivers="profile", origin tags off; returns the line saying what was switched.
-        /// Connected in App/BoardKinds.cs (it names the features' settings, which Board may not).
-        /// </summary>
-        public static Func<string> Legacy = () => "[CWP 工作板] 這個版本還沒有工作板";
 
         /// <summary>The console's tag.</summary>
         private const string Tag = "[CWP 工作板] ";
@@ -67,14 +61,14 @@ namespace CrewWorkPriorities
                 case "on": return Switch(BoardMode.On, rest);
                 case "off": return Switch(BoardMode.Off, rest);
                 case "shadow": return Switch(BoardMode.Shadow, rest);
-                case "legacy": return Legacy();
+                case "legacy": return Tag + Lines.Get("board.legacy.retired", "cwp_board legacy 已在 2.22.9 退役：關掉某個功能現在就是原版行為。");
                 case "check": return Check();
                 case "minds":
                 case "trait": return Minds.Command(args);
                 case "dump": return Dump();
                 case "record": return Record(rest);
                 default:
-                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字|工作> | log [n] | on|off|shadow [種類] | legacy | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
+                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字|工作> | log [n] | on|off|shadow [種類] | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
             }
         }
 

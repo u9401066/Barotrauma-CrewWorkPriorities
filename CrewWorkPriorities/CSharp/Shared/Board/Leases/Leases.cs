@@ -70,11 +70,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static AdmitVerdict Request(Character bot, in WorkOffer offer, in FreeNeed need, string reason, AIObjective objective, Func<bool> presence,
             out BoardLease lease, out string why, Action<BoardLease, LeaseEnd, string> ended = null)
-        {
-            // 2.22.2 (K2, §3.5): the owner's pick compared with the cost model's best bot (read-only; <BoardFixes shadowappraise>).
-            WorkBoard.ShadowAppraise(bot, offer, need);
-            return Ask(bot, offer, need, reason, objective, presence, ended, draft: false, out lease, out why);
-        }
+            => Ask(bot, offer, need, reason, objective, presence, ended, draft: false, out lease, out why);
 
         /// <summary>
         /// The owner's floor: its hand list is exhausted after declines (every feasible bot declined <paramref name="offer"/>);
@@ -191,7 +187,7 @@ namespace CrewWorkPriorities
             foreach (var lease in ending)
             {
                 // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
-                if (Fixes.LeaseCauses.On) { lease.EndCause = EndCause.Handed; }
+                lease.EndCause = EndCause.Handed;
                 var spec = Executor.Spec(lease.Kind);
                 try { spec.OnEnd?.Invoke(lease, LeaseEnd.Reset, "重置"); }
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
@@ -296,6 +292,8 @@ namespace CrewWorkPriorities
         {
             if (lease == null || !lease.Live) { return; }
             SetCause(lease, cause != EndCause.Unknown ? cause : CauseOf(end), by ?? Audit.Mechanism.Owner);
+            // 2.22.9 (K1, self-check 舊路徑 (a)): an isolation's end with its kind still on is counted.
+            if (cause == EndCause.Isolated) { WorkBoard.NoteIsolatedEnd(lease.Kind); }
             Remove(lease);
             // Unbound from the executor, but the queued OnEnd and Ended still see the objective it ran (Help stops its run,
             // Cover removes its go-to).

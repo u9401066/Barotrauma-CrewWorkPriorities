@@ -21,20 +21,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 應對: the board grants leases; chores still pick their own bot and register an Errand (RosterSweep, ttl 1e6) the
-        /// board can't weigh. 2.22.1: docked at home the sub watch (Keep, &lt;HomeFixes watch&gt;) and the home jobs and the
-        /// players' deliveries (Restock, Deliver, &lt;HomeFixes loop&gt;) are granted by the board by value. Counts every live
-        /// lease (the Keep and home leases among them).
+        /// board can't weigh. 2.22.1: docked at home the sub watch (Keep) and the home jobs and the players' deliveries
+        /// (Restock, Deliver) are granted by the board by value (2.22.9: always, watch and loop retired). Counts every live
+        /// lease (the Keep and home leases among them). 2.22.9 (D1): the board off is vanilla.
         /// </summary>
         public override Stage Respond(RespondContext c) =>
             !WorkBoard.Active
-                ? Stage.Off("工作板沒開（<Board> 關，或本回合出錯停用）：各功能照 2.20.7 自己挑人")
-                : Fixes.DockedLoop.On && Fixes.HomeWatch.On
-                    ? Stage.Partial("雜務自己挑人再登記成差事（Errand），工作板沒辦法權衡；停靠在家時留船值班（keep）、家裡的工作和送給玩家（restock、deliver）由工作板照價值分派", Leases.Count)
-                : Fixes.DockedLoop.On
-                    ? Stage.Partial("雜務自己挑人再登記成差事（Errand），工作板沒辦法權衡；家裡的工作和送給玩家（restock、deliver）由工作板分派，留船值班關了（照 <Home subwatch>）", Leases.Count)
-                : Fixes.HomeWatch.On
-                    ? Stage.Partial("雜務自己挑人再登記成差事（Errand），工作板沒辦法權衡；停靠在家時留船值班（keep）由工作板分派，家裡的工作關了", Leases.Count)
-                    : Stage.Partial("雜務自己挑人再登記成差事（Errand），工作板沒辦法權衡", Leases.Count);
+                ? Stage.Off("工作板沒開（<Board> 關，或本回合連續出錯）：交給原版")
+                : Stage.Partial("雜務自己挑人再登記成差事（Errand），工作板沒辦法權衡；停靠在家時留船值班（keep）、家裡的工作和送給玩家（restock、deliver）由工作板照價值分派", Leases.Count);
 
         /// <summary>善後: a hand-over (Relief) only for the turret watch and the reactor warden (WorkBoard).</summary>
         public override Stage Recover(RecoverContext c) =>

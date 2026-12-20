@@ -22,28 +22,21 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 察覺: each pool's flood clock, the buoyancy and crush clocks into the ledger (P2's writers); partial (design §2 ◐†):
         /// the upkeep round doesn't walk again after a hit, and a clue nobody looked at for 120 s is dropped.
-        /// 2.22.5 (K4, &lt;IncidentFixes survey&gt;): clues are board jobs kept for cluehorizon, and the recovery's survey asks the
-        /// upkeep round to see the hit rooms first.
+        /// 2.22.5 (K4): clues are board jobs kept for cluehorizon, and the recovery's survey asks the upkeep round to see the
+        /// hit rooms first (2.22.9: always, survey retired).
         /// </summary>
         public override Stage Detect(DetectContext c) =>
-            Fixes.IncidentSurvey.On
-                ? Stage.Partial("時鐘都進帳本；線索經工作板派人查看、保留到查看期限（cluehorizon）才過期；事故後收尾請保養巡檢先巡被打到的房間（2.22.5）",
-                    DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c))
-                : Stage.Partial("時鐘都進帳本；被撞之後保養巡檢不加巡，線索 120 秒沒人看就丟", DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
+            Stage.Partial("時鐘都進帳本；線索經工作板派人查看、保留到查看期限（cluehorizon）才過期；事故後收尾請保養巡檢先巡被打到的房間（2.22.5）",
+                DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
 
         /// <summary>
         /// 應對: the dispatch, the seal guard and the fire teams decide; the board only sees their offers (WorkOffer.Advisory).
-        /// With &lt;ShipFixes ballastsinking&gt; (2.22.0 A1) a sinking, too-heavy sub no longer defers its ballast breaches
-        /// (SealGuard.Sinking); with it off, the 2.21.3 note (buoyancy-only breaches wait, atRisk from HullClock). Counts the
-        /// damage-control duties, fire teams and door jobs held.
+        /// Since 2.22.0 A1 (2.22.9: always, ballastsinking retired) a sinking, too-heavy sub no longer defers its ballast
+        /// breaches (SealGuard.Sinking). Counts the damage-control duties, fire teams and door jobs held.
         /// </summary>
-        public override Stage Respond(RespondContext c)
-        {
-            int held = DomainCount.Held(WorkKind.DamageDuty, WorkKind.FireTeam, WorkKind.DoorJob);
-            return Fixes.BallastSinking.On
-                ? Stage.Partial("照時鐘派人封洞、抽水、供電、修裝置；已過重下沉時壓載艙破洞照補（2.22.0）；撤離和關門保乾區 2.22.1", held)
-                : Stage.Partial("損管派工、補洞安全、消防自己決定，工作板只看不派；船已過重下沉時，只影響浮力的壓載艙破洞照樣延後", held);
-        }
+        public override Stage Respond(RespondContext c) =>
+            Stage.Partial("照時鐘派人封洞、抽水、供電、修裝置；已過重下沉時壓載艙破洞照補（2.22.0）；撤離和關門保乾區 2.22.1",
+                DomainCount.Held(WorkKind.DamageDuty, WorkKind.FireTeam, WorkKind.DoorJob));
 
         /// <summary>
         /// 善後: 2.22.5 (K4, &lt;IncidentFixes recovery&gt;): a checklist per breach and fire (doors, survey, suits, extinguishers;

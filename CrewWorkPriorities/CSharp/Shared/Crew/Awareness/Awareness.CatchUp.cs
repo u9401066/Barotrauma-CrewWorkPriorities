@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void CatchUp(double now)
         {
-            if (!Fixes.Catchup.On || radioOut.Count == 0) { return; }
+            if (radioOut.Count == 0) { return; }
             Dictionary<Character, List<Character>> hears = null;
             Dictionary<Character, List<string>> learned = null;
             foreach (var e in events.Values)

@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         public static bool Due(ref double next, double now, double step, int key = 0,
             [CallerMemberName] string member = "", [CallerLineNumber] int line = 0)
         {
-            if (next == 0.0 && step > 1.0 && Fixes.RuntimeSlicer.On)
+            if (next == 0.0 && step > 1.0)
             {
                 double offset = Offset(key != 0 ? key : SiteHash(member, line), step);
                 if (offset > 0.0)
