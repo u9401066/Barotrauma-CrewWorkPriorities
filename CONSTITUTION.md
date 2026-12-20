@@ -4,7 +4,7 @@ The highest rules of the Crew Work Priorities (CWP) repository. Every contributo
 the bylaws in [.github/bylaws](.github/bylaws/) give the details, and the tools enforce what can be checked.
 [繁體中文](CONSTITUTION.zh-TW.md)
 
-Version **v1.0.0**, adopted 2026-12-18 (after the 2.22.6 release). How to change it: [Article 30](#article-30-amendments).
+Version **v1.0.1**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done). How to change it: [Article 30](#article-30-amendments).
 
 **Which rule wins when two disagree, and where is each one written?**
 
@@ -153,10 +153,11 @@ CWP is in early development. A change replaces the old code directly: superseded
 removed, and their callers and docs are updated in the same change. History stays auditable through the changelogs,
 tags and releases, not through dead code.
 
-**Transition (decision D1):** the 2.20.7 paths and the `Fixes` restore switches that exist today (`WorkBoard.Guard`'s
-legacy path, `cwp_board legacy`, `Fixes.<Area>.On`) stay until **2.22.9**, which deletes them in one change
-(`inspect.ps1 compare` shows only the deleted methods differ). Until then, the switch rule in [AGENTS.md](AGENTS.md)
-still applies to new behaviour. After 2.22.9, switching a feature off means vanilla, not 2.20.7.
+**Transition (decision D1), done in 2.22.9:** 2.22.9 deleted the 2.20.7 paths (`WorkBoard.Guard`'s legacy path, the
+damage dispatch's P1/P2, `cwp_board legacy`, which now only answers that it is retired) and the restore switches with
+round evidence; their keys are retired (noted once, ignored). The restore switches without evidence yet are listed in
+`Fixes.KeptRestore` and are decided by an owner round in 2.22.10. Switching a feature off means vanilla, not 2.20.7; a
+fix to existing behaviour replaces the old code directly, with no restore switch.
 
 ### Article 15: Keep every reproducible case
 
@@ -265,4 +266,4 @@ same commit.
    added, **patch** for wording.
 3. Both language files, the affected bylaws and `AGENTS.md` change in the same commit, `docs(constitution): …`.
 
-Current version: **v1.0.0**.
+Current version: **v1.0.1**.

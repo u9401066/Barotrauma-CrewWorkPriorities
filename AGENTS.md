@@ -81,23 +81,22 @@ a selected run a full pass.
   `CombatGear.Restore.cs` (lint R16).
 - **Work is published, not assigned.** A feature publishes its work on the board (`WorkFeed.Publish`) and gets a bot
   through a lease (the clearing, or its own solver followed by `Leases.Request`). Ask `Roster.Free`/`Roster.WhyNot`
-  whether a bot is free, passing the old expression as `legacyFree`; never write a new private "is this bot free" test.
+  whether a bot is free; never write a new private "is this bot free" test.
   Players are counted as hands (`PlayerWatch`) and never get a lease.
 - **Decisions take records.** Every grant, pause, end, refusal, draft or fallback goes through `Journal` (zh-TW, with an
   area tag such as `[CWP 交班]`), so `cwp_board why` can explain it.
-- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a hand-over or a fallback to 2.20.7
+- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a hand-over or a hand-off to vanilla
   is said (a line through `Speech.Say` with `Lines.Get`, or at least the journal), and a player's order is always obeyed
   and always answered. The mind can't refuse a running life or ship clock, a player as the one who gains, a chore, or
   work nobody else can do; floors are enforced where grants happen, not inside the mind.
-- **Off means the previous version.** Every new behaviour sits behind `WorkBoard.IsOn(kind)` or its own setting, with the
-  old path kept; board code in an owner runs inside `WorkBoard.Guard(kind, board, legacy)`. Every new switch is a field
-  that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`. A fix to existing behaviour (since 2.21.3) is a switch in
-  `Foundation/Configuration/Fixes.<Area>.cs` (`Fixes.X.On`, false in a legacy round by itself), written with its zh-TW
-  note on its element in `priorities.xml` (the live check fails otherwise) and listed in the round-start line.
-  **This holds until 2.22.9** (decision D1), which deletes the 2.20.7 paths and the `Fixes` switches in one change; after
-  that, off means vanilla, and a change replaces the old code directly, removing superseded APIs, aliases and legacy
-  branches and updating callers and docs in the same change
-  ([Constitution Article 14](CONSTITUTION.md#article-14-rewrite-directly)).
+- **Off means vanilla** (decision D1, done in 2.22.9). A feature has a Feature switch (its element in `priorities.xml`
+  with its zh-TW note, a SchemaLayout entry and labels in three languages); off runs no CWP code for that behaviour and
+  vanilla acts. Board code in an owner runs inside `WorkBoard.Guard(kind, board)`: repeated exceptions hand that kind
+  to vanilla for the round (`WorkBoard.Isolate`, said in red). A fix to existing behaviour replaces the old code
+  directly, with no restore switch, removing superseded APIs, aliases and legacy branches and updating callers and docs
+  in the same change ([Constitution Article 14](CONSTITUTION.md#article-14-rewrite-directly)). The restore switches
+  still kept (`Fixes.KeptRestore`, tagged `// R36 kept <key> 2.22.10`) run their old pick only when their own switch
+  is false, and are decided in 2.22.10.
 - **Monitors only read and always name the mechanism.** Report anomalies, counts and samples through `Audit`
   (`Foundation/Diagnostics`), never through a private console line; every audit or monitor line names the mechanism that
   acted (`Audit.Mechanism`), so a problem can be attributed, and a monitor reports what it looked at and its inputs

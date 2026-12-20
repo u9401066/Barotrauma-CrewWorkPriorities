@@ -112,8 +112,9 @@ downwards.
 
 ## Article 8: Direct rewrite and the 2.22.9 removal
 
-Following [Constitution Article 14](../../CONSTITUTION.md#article-14-rewrite-directly): until 2.22.9, new behaviour sits
-behind `WorkBoard.IsOn(kind)` or its own setting, board code in an owner runs inside `WorkBoard.Guard(kind, board,
-legacy)`, and a fix to existing behaviour is a `Fixes.<Area>.On` switch listed in `App/BoardKinds.Legacy.cs`. 2.22.9
-(decision D1) deletes the 2.20.7 paths and the `Fixes` switches in one change, checked with `inspect.ps1 compare`. After
-that, a change replaces the old code directly, and callers, settings notes and docs are updated in the same commit.
+Following [Constitution Article 14](../../CONSTITUTION.md#article-14-rewrite-directly): 2.22.9 (decision D1) deleted the
+2.20.7 paths, `cwp_board legacy` and the restore switches with round evidence. Off means vanilla: a feature has a Feature
+switch, board code in an owner runs inside `WorkBoard.Guard(kind, board)` (repeated exceptions hand the kind to vanilla
+for the round), and a fix to existing behaviour replaces the old code directly, with callers, settings notes and docs
+updated in the same commit. The restore switches still kept (`Fixes.KeptRestore`, lint R36's `// R36 kept <key> 2.22.10`
+tag) run their old pick only when their own switch is false; 2.22.10 decides them.

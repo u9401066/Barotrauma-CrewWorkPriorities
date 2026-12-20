@@ -86,7 +86,7 @@ flowchart TD
 ## Doing
 - [ ] 2.22.7: outside rescue settled and turned on
 ## Next
-- [ ] 2.22.9: delete the 2.20.7 paths and Fixes switches (D1)
+- [x] 2.22.9: delete the 2.20.7 paths and Fixes switches (D1)
 ## Blocked
 - [ ] D2 (delete P1/P2): needs a played round of 2.22.2 or later
 ```

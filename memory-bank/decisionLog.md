@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,21 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G21 - 2026-12-21 - Constitution amendment v1.0.0 → v1.0.1: Article 14's transition is done
+
+- Context: Article 14's transition paragraph said the 2.20.7 paths and the restore switches stay "until 2.22.9", and
+  AGENTS.md and bylaw architecture Article 8 still told contributors to keep an old path behind
+  `WorkBoard.Guard(kind, board, legacy)` and register switches in `App/BoardKinds.Legacy.cs`. 2.22.9 deleted both
+  (D1): the three-argument Guard, `BoardKinds.Legacy.cs`, `Fixes.LegacyRound`, P1/P2, `cwp_board legacy` (one retired
+  line now), and the 97 Tier A restore switches plus `<Board claims>` (G20). The kept Tier B switches
+  (`Fixes.KeptRestore`) wait for 2.22.10.
+- Amendment (Article 30): articles changed: 14 (transition paragraph, both languages), the version line and the
+  current-version line. Old **v1.0.0** → new **v1.0.1** (patch: wording; no article added, removed or reversed; the
+  transition was the article's own plan). Bylaws changed in the same commit: architecture Article 8 (both languages),
+  memory-bank's example Next item ticked (both languages); AGENTS.md's "Off means the previous version" becomes "Off
+  means vanilla", and `legacyFree` and "fallback to 2.20.7" are gone from it.
+- Status: done (`docs(constitution): v1.0.1`).
 
 ## G20 - 2026-12-21 - 2.22.9 C0: the evidence table, the reclassification review, Tier B kept
 

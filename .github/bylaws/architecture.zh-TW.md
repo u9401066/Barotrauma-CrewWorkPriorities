@@ -98,7 +98,7 @@ lint R14）、戰鬥模式和衣物（lint R15、R16）、bot 有沒有空（`Ro
 
 ## 第 8 條：直接改寫和 2.22.9 的刪除
 
-依[憲法第 14 條](../../CONSTITUTION.zh-TW.md#第-14-條直接改寫)：2.22.9 之前，新行為放在 `WorkBoard.IsOn(kind)` 或自己的設定後面，
-功能裡的工作板程式在 `WorkBoard.Guard(kind, board, legacy)` 裡面跑，修正既有行為用 `Fixes.<Area>.On` 開關，並列在
-`App/BoardKinds.Legacy.cs`。2.22.9（決定 D1）一次刪掉 2.20.7 路徑和 `Fixes` 開關，用 `inspect.ps1 compare` 檢查。
-之後的修改直接取代舊程式，呼叫端、設定說明和文件在同一個提交裡更新。
+依[憲法第 14 條](../../CONSTITUTION.zh-TW.md#第-14-條直接改寫)：2.22.9（決定 D1）刪掉了 2.20.7 路徑、`cwp_board legacy`
+和有遊戲紀錄佐證的還原開關。關掉就是原版：功能有自己的功能開關，功能裡的工作板程式在 `WorkBoard.Guard(kind, board)` 裡面跑
+（連續出錯時本回合把那一種交給原版），修正既有行為直接取代舊程式，呼叫端、設定說明和文件在同一個提交裡更新。還暫留的
+還原開關（`Fixes.KeptRestore`，lint R36 的 `// R36 kept <key> 2.22.10` 標記）只有自己是 false 時才跑舊的挑人，由 2.22.10 決定。
