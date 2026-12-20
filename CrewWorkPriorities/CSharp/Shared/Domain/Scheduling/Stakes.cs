@@ -37,9 +37,6 @@ namespace CrewWorkPriorities
         /// <summary>The offer's stake: the publisher's when stated, else <see cref="Default(in WorkOffer, int)"/>.</summary>
         public static Stake Resolve(in WorkOffer o, int nAboard) => o.Stake.Explicit ? o.Stake : Default(o, nAboard);
 
-        /// <summary>The offer's stake: the publisher's when stated, else <see cref="Default(in WorkOffer, int, Weights)"/>.</summary>
-        public static Stake Resolve(in WorkOffer o, int nAboard, Weights w) => o.Stake.Explicit ? o.Stake : Default(o, nAboard, w);
-
         /// <summary>The same stake competing in the Rest layer (§4.3: no bot gains lives by doing it now); points as stated, else the offer's.</summary>
         public static Stake InRest(in Stake s) => new Stake(Layer.Rest, s.Lives, s.Q, s.WorkSeconds, s.Prevented, s.Points, s.Uses, s.Explicit);
     }

@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
     /// The one way CWP bots talk. Every line has a kind (<see cref="Talk"/>) and a topic (<see cref="Topic"/>):
     /// the level and the mute list decide whether it's said, its cooldown keeps it from repeating (per bot, or crew-wide
     /// for lines about one shared thing), and reports and chatter wait their turn in our own queue so the radio isn't
-    /// flooded: a gap per bot and crew-wide, a longer one for chatter. A report waits up to <see cref="MaxWait"/>
+    /// flooded: a gap per bot and crew-wide, a longer one for chatter. A report waits up to <see cref="Policy.MaxWait"/>
     /// (one-off status lines aren't lost in a burst), one that only means something right now ("fresh": "I'm going to
-    /// the turret") and chatter up to <see cref="FreshWait"/>; longer than that it isn't said. Alerts and calls for help
+    /// the turret") and chatter up to <see cref="Policy.FreshWait"/>; longer than that it isn't said. Alerts and calls for help
     /// go out at once and drop the same bot's queued fresh lines on that topic (they'd come out stale, after the alert).
     /// A queued line is only said if the bot can still talk then. Lines go out through <see cref="Character.Speak"/>
     /// with their id, so vanilla's own lines with that id still wait.
@@ -40,10 +40,6 @@ namespace CrewWorkPriorities
         };
         private static readonly string[] LevelNames = { "關閉", "安靜（只有警告、求援）", "一般（警告、求援、回報）", "多話（含閒聊）" };
 
-        /// <summary>How long a report waits for its turn at most.</summary>
-        private const double MaxWait = 30.0;
-        /// <summary>How long chatter and "fresh" reports wait at most.</summary>
-        private const double FreshWait = 8.0;
         private const int PruneAt = 512;
 
         // ---------- settings (<Speech>) ----------
@@ -52,12 +48,6 @@ namespace CrewWorkPriorities
         public static SpeechLevel Level = SpeechLevel.Chatty;
         /// <summary>Multiplies every line's own cooldown.</summary>
         public static float CooldownScale = 1f;
-        /// <summary>Seconds between one bot's reports/chatter.</summary>
-        public static float BotGap = 6f;
-        /// <summary>Seconds between anyone's reports/chatter.</summary>
-        public static float CrewGap = 2f;
-        /// <summary>Seconds between anyone's chatter.</summary>
-        public static float ChatterGap = 30f;
         /// <summary>Every line said also goes to the console ([CWP 對話]).</summary>
         public static bool LogLines = true;
         public static HashSet<Topic> Muted = new HashSet<Topic>();
@@ -137,9 +127,9 @@ namespace CrewWorkPriorities
                 else { r.Warn($"Speech：未知的 level=\"{level}\"（可用 off, quiet, normal, chatty），改用 chatty"); }
             }
             CooldownScale = r.Float("cooldown", 1f, 0.25f, 10f);
-            BotGap = r.Float("perbot", 6f, 0f, 120f);
-            CrewGap = r.Float("crew", 2f, 0f, 60f);
-            ChatterGap = r.Float("chatter", 30f, 0f, 600f);
+            Policy.BotGap = r.Float("perbot", 6f, 0f, 120f);
+            Policy.CrewGap = r.Float("crew", 2f, 0f, 60f);
+            Policy.ChatterGap = r.Float("chatter", 30f, 0f, 600f);
             LogLines = r.Bool("log", true);
             var muted = new HashSet<Topic>();
             foreach (var token in (r.Text("mute") ?? "").Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries))
@@ -238,11 +228,11 @@ namespace CrewWorkPriorities
                 double slot = Math.Max(at, crewFree);
                 if (botFree.TryGetValue(bot, out double free)) { slot = Math.Max(slot, free); }
                 if (kind == Talk.Chatter) { slot = Math.Max(slot, chatterFree); }
-                if (slot - at > (fresh || kind == Talk.Chatter ? FreshWait : MaxWait)) { mutedBusy++; return false; }
+                if (slot - at > Policy.WaitOf(kind, fresh)) { mutedBusy++; return false; }
                 at = slot;
-                crewFree = at + CrewGap;
-                botFree[bot] = at + BotGap;
-                if (kind == Talk.Chatter) { chatterFree = at + ChatterGap; }
+                crewFree = at + Policy.CrewGap;
+                botFree[bot] = at + Policy.BotGap;
+                if (kind == Talk.Chatter) { chatterFree = at + Policy.ChatterGap; }
             }
             else
             {

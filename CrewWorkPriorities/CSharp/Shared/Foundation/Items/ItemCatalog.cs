@@ -156,8 +156,6 @@ namespace CrewWorkPriorities
             return list.Where(p => p.Suitability >= best * 0.8f).Select(p => p.Prefab).ToList();
         }
 
-        public static bool IsToolTag(Identifier tag) => toolTags.Contains(tag);
-
         // ---------- classification ----------
 
         private static ItemFacts Classify(ItemPrefab prefab, HashSet<Identifier> tags)
@@ -355,8 +353,6 @@ namespace CrewWorkPriorities
         }
 
         // ---------- xml helpers ----------
-
-        private static bool Matches(ItemPrefab prefab, Identifier[] idsOrTags) => idsOrTags.Any(id => prefab.Identifier == id || prefab.Tags.Contains(id));
 
         private static bool Is(XElement e, string name) => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase);
 

@@ -18,8 +18,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>The kind every run here is of.</summary>
         private const IncidentKind Kind = IncidentKind.EnemyVessel;
-        /// <summary>The journal tag of the reason lines (the book's own lines use it too).</summary>
-        internal const string Tag = "事故";
 
         /// <summary>The vessels seen this round, by sub id.</summary>
         private static readonly Dictionary<int, Vessel> vessels = new Dictionary<int, Vessel>();
@@ -56,12 +54,6 @@ namespace CrewWorkPriorities
         /// retires at the next observation (IncidentSignals.Done).
         /// </summary>
         internal static void Finish(int key) => done.Add(key);
-
-        /// <summary>The vessel of this key as seen this round (null: none).</summary>
-        internal static Vessel Of(int key) => vessels.TryGetValue(key, out var v) ? v : null;
-
-        /// <summary>The incident state of the vessel <paramref name="sub"/> (null: no run, or &lt;IncidentFixes enemyvessel&gt; off).</summary>
-        internal static IncidentState? StateOf(Submarine sub) => sub == null || !Fixes.IncidentEnemyVessel.On ? null : IncidentBook.State(Kind, sub.ID);
 
         /// <summary>
         /// Once a second (IncidentBook.Tick, only while &lt;IncidentFixes enemyvessel&gt; is on): every enemy vessel's signals
@@ -195,20 +187,6 @@ namespace CrewWorkPriorities
             if (v.Hostiles.Count > 4) { sb.Append('…'); }
             return sb.ToString();
         }
-
-        /// <summary>The state's words, as the machine's (IncidentMachine.EnemyVessel).</summary>
-        internal static string Words(IncidentState? s) => s switch
-        {
-            IncidentState.Detected => "察覺",
-            IncidentState.Unstaffed => "沒人扛",
-            IncidentState.Assigned => "已派",
-            IncidentState.Working => "交戰中",
-            IncidentState.Contained => "壓制、未肅清",
-            IncidentState.Recovered => "我方穩住",
-            IncidentState.Closed => "已肅清",
-            IncidentState.Retired => "結束",
-            _ => "沒有",
-        };
 
         /// <summary>
         /// §19.4: no Boarding or Extract lease while its vessel fires (Working): the holders are released ("敵船砲塔還在開火")

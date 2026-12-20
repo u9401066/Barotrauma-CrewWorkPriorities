@@ -14,10 +14,6 @@ namespace CrewWorkPriorities
         public const float DangerLine = 1.25f;
         /// <summary>Scaled risk × stress aversion at which a bot asks for cover before going into a room with a hostile.</summary>
         public const float CoverLine = 1.1f;
-        /// <summary>Stress at which a bot is shaken (declines what isn't critical).</summary>
-        public const float ShakenAt = 85f;
-        /// <summary>Fatigue at which a bot is exhausted.</summary>
-        public const float ExhaustedAt = 80f;
 
         /// <summary>
         /// Whether a bot takes a task: on a running clock (Life, Ship with a clock) never a decline (Accept or Reluctant); a
@@ -50,7 +46,7 @@ namespace CrewWorkPriorities
                     ? new MindVerdict(MindAct.AskCover, reason, "mind.askcover")
                     : new MindVerdict(MindAct.Reluctant, reason, "mind.reluctant");
             }
-            if (helps && ctx.Danger && Scale(v.Risk, s) * Aversion(state, s, ctx.StateScale) >= CoverLine)
+            if (helps && ctx.Danger && Scale(v.Risk, s) * Aversion(state, s) >= CoverLine)
             {
                 return new MindVerdict(MindAct.AskCover, DeclineReason.Danger, "mind.askcover");
             }
@@ -74,12 +70,12 @@ namespace CrewWorkPriorities
             reason == DeclineReason.Danger || reason == DeclineReason.Exhausted || reason == DeclineReason.Shaken ||
             reason == DeclineReason.Distrust || reason == DeclineReason.NotMyTrade;
 
-        /// <summary>The first reason this bot has against the task now (None: none); the state's lines scaled with <paramref name="s"/> when <see cref="MindContext.StateScale"/>.</summary>
+        /// <summary>The first reason this bot has against the task now (None: none); the state's lines scaled with <paramref name="s"/>.</summary>
         private static DeclineReason ReasonFor(in WorkOffer offer, in TraitVector v, MindState state, float s, in MindContext ctx)
         {
-            if (ctx.Danger && Scale(v.Risk, s) * Aversion(state, s, ctx.StateScale) >= DangerLine) { return DeclineReason.Danger; }
-            if (state.Stress >= ShakenLine(s, ctx.StateScale)) { return DeclineReason.Shaken; }
-            if (state.Fatigue >= ExhaustedLine(s, ctx.StateScale)) { return DeclineReason.Exhausted; }
+            if (ctx.Danger && Scale(v.Risk, s) * Aversion(state, s) >= DangerLine) { return DeclineReason.Danger; }
+            if (state.Stress >= ShakenLine(s)) { return DeclineReason.Shaken; }
+            if (state.Fatigue >= ExhaustedLine(s)) { return DeclineReason.Exhausted; }
             if (ctx.Distrust) { return DeclineReason.Distrust; }
             if (ctx.OffTrade) { return DeclineReason.NotMyTrade; }
             return DeclineReason.None;
@@ -91,11 +87,14 @@ namespace CrewWorkPriorities
         /// </summary>
         public static float StateK(float s) => Math.Max(0f, Math.Min(1f, s / 0.5f));
 
-        /// <summary>The stress at which a bot is shaken: 100 − 15k when scaled (<see cref="StateK"/>), else <see cref="ShakenAt"/>.</summary>
-        public static float ShakenLine(float s, bool scaled) => scaled ? 100f - 15f * StateK(s) : ShakenAt;
+        /// <summary>
+        /// The stress at which a bot is shaken: 100 − 15k (<see cref="StateK"/>; 85 from the default strength on six or more
+        /// bots). 2.22.10 (K1): always scaled (the 2.21.0 absolute line went with &lt;MindFixes statescale&gt;, retired in 2.22.9).
+        /// </summary>
+        public static float ShakenLine(float s) => 100f - 15f * StateK(s);
 
-        /// <summary>The fatigue at which a bot is exhausted: 100 − 20k when scaled, else <see cref="ExhaustedAt"/>.</summary>
-        public static float ExhaustedLine(float s, bool scaled) => scaled ? 100f - 20f * StateK(s) : ExhaustedAt;
+        /// <summary>The fatigue at which a bot is exhausted: 100 − 20k (80 from the default strength on six or more bots).</summary>
+        public static float ExhaustedLine(float s) => 100f - 20f * StateK(s);
 
         /// <summary>The reason's word in the line catalog ("danger", "nottrade"…).</summary>
         public static string Word(DeclineReason reason) => reason switch

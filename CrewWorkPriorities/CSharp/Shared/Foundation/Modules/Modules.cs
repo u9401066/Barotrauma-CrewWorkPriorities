@@ -33,9 +33,12 @@ namespace CrewWorkPriorities
         /// <see cref="PatchAll"/> pass that took it ran its Patches without a throw, and the master gate has not removed it
         /// (gated: only <see cref="Module.KeepWhenDisabled"/> ones). A merged patch runs an old module's body only then, so a
         /// body whose module failed to install, or that the gate took off, stays off. Unknown name: false. No allocation.
+        /// 2.22.10 (SPEC-2.22.10 §3.9, D-10.12): a module without patches of its own (every body moved into a merged patch, as
+        /// 「醫療補丁」's old modules) counts as installed while the master gate is open, so its merged bodies run; the
+        /// workaround in RescuePatches.OwnerOn becomes this call alone (K2).
         /// </summary>
         internal static bool Patched(string module) =>
-            module != null && byName.TryGetValue(module, out var m) && m.Patches != null && m.Installed && (!Gated || m.KeepWhenDisabled);
+            module != null && byName.TryGetValue(module, out var m) && (m.Patches == null ? !Gated : m.Installed && (!Gated || m.KeepWhenDisabled));
 
         /// <summary>
         /// 2.22.3 C0 (§3.7): the master gate removed CWP's patches for this round (enabled="false"); only the modules that

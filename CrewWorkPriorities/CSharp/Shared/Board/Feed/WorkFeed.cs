@@ -64,6 +64,11 @@ namespace CrewWorkPriorities
         public FeedState State;
         /// <summary>Why it is blocked, resolved or impossible (Traditional Chinese).</summary>
         public string Why = "";
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.7): a blocked entry's reason as a typed id, given by the publisher (None: the board reads
+        /// it from <see cref="Why"/>'s known words, WorkBoard.WhyOfWords).
+        /// </summary>
+        public WhyId ReasonId;
         /// <summary>Bumped on every material change.</summary>
         public int Version;
         /// <summary>Publish order (a sequence number across keys), so a recorded stream replays in the same order.</summary>
@@ -124,12 +129,6 @@ namespace CrewWorkPriorities
             FlushDeferred();
         }
 
-        /// <summary>A heartbeat without change.</summary>
-        public static void Touch(WorkKey key)
-        {
-            if (entries.TryGetValue(key, out var e) && e.IsLive) { e.LastHeard = Timing.TotalTime; }
-        }
-
         /// <summary>The publisher's verdict: done, gone or impossible; the lease on it ends with Done.</summary>
         public static void Resolve(WorkKey key, WorkOutcome outcome, string why = "")
         {
@@ -142,15 +141,19 @@ namespace CrewWorkPriorities
             Deliver(FeedEvent.Resolved, e);
         }
 
-        /// <summary>Marks it blocked with a reason (null unblocks).</summary>
-        public static void Block(WorkKey key, string why)
+        /// <summary>
+        /// Marks it blocked with a reason (null unblocks). 2.22.10 (§3.7): <paramref name="reason"/> is the reason's typed id for
+        /// the spoken line of a dead letter (None: the board reads it from the words).
+        /// </summary>
+        public static void Block(WorkKey key, string why, WhyId reason = WhyId.None)
         {
             if (!entries.TryGetValue(key, out var e) || !e.IsLive) { return; }
             bool blocked = why != null;
             bool wasBlocked = e.State == FeedState.Blocked;
-            if (blocked == wasBlocked && (!blocked || e.Why == why)) { return; }
+            if (blocked == wasBlocked && (!blocked || (e.Why == why && e.ReasonId == reason))) { return; }
             e.State = blocked ? FeedState.Blocked : Leases.Holder(key) != null ? FeedState.Leased : FeedState.Open;
             e.Why = why ?? "";
+            e.ReasonId = blocked ? reason : WhyId.None;
             e.Version++;
             Deliver(FeedEvent.Blocked, e);
         }

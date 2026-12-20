@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
         /// <summary>Writes the snapshot and returns where.</summary>
         private static string Dump()
         {
-            string folder = Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities");
+            string folder = HostFiles.Root;
             string path = Path.Combine(folder, $"boarddump_{DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}.json");
             try
             {

@@ -79,7 +79,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Where a room of this sub is: a home sub (HomeScope) → Home, our station → Station; then by the sub's vanilla type
+        /// Where a room of this sub is: a crew sub → Home, our own outpost → Station (2.22.10, §3.6 "Place of a character": the
+        /// one owner of the question; HomeScope.PlaceOf reads this); then by the sub's vanilla type
         /// (SubmarineInfo.Type, ds_all.cs 163455 @ v1.15.40.0): an outpost or outpost module → Outpost, a wreck → Wreck, a
         /// ruin → Ruin, a beacon or the respawn shuttle → OtherVessel; then a hostile team → EnemyVessel (<see cref="IsEnemyVessel"/>); else
         /// OtherVessel. No sub (a level wall's cave) → Water.
@@ -87,7 +88,7 @@ namespace CrewWorkPriorities
         public static Place PlaceOf(Submarine sub)
         {
             if (sub == null) { return Place.Water; }
-            switch (HomeScope.PlaceOf(sub))
+            switch (HomeScope.Classify(sub))
             {
                 case HomePlace.Sub: return Place.Home;
                 case HomePlace.Station: return Place.Station;

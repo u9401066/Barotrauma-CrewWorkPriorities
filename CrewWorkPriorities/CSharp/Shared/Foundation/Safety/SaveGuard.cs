@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, int> byId = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>The folder of the backups.</summary>
-        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "backups");
+        internal static string Folder => HostFiles.Path("backups");
 
         /// <summary>The last scan found this many unknown items.</summary>
         internal static int Unknown => byOwner.Values.Sum();

@@ -20,14 +20,6 @@ namespace CrewWorkPriorities
         /// <summary>The level the counts belong to (a new round starts them over).</summary>
         private static Level countsOf;
 
-        /// <summary>Claims of <paramref name="source"/> this round.</summary>
-        internal static int ClaimsThisRound(ErrandSource source)
-        {
-            FreshCounts();
-            int i = (int)source;
-            return i >= 0 && i < SourceSlots ? claimsBy[i] : 0;
-        }
-
         /// <summary>Claims of <paramref name="source"/> this round made while its 2.22.8 board path was on (0: the 認領 b check holds).</summary>
         internal static int ClaimsOnBoard(ErrandSource source)
         {

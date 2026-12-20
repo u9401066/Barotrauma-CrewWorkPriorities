@@ -14,10 +14,6 @@ namespace CrewWorkPriorities
         /// <summary>Block word: the target is already lost and the cell carries a risk.</summary>
         public const string Lost = "已經救不回來，不冒險";
 
-        /// <summary>The cell of a target that is not lost (<see cref="Cell(in WorkOffer, in Stake, in Appraisal, Weights, float, float, bool)"/>).</summary>
-        public static CellTerms Cell(in WorkOffer offer, in Stake stake, in Appraisal appraisal, Weights w, float personal, float stick) =>
-            Cell(offer, stake, appraisal, w, personal, stick, lost: false);
-
         /// <summary>
         /// §4.3: P now and H later, Life/Ship cell = S·q·(P(τ) − P(τ+H)) − R − O − C − κ_L·τ (lives), Rest cell = points +
         /// PointsPerLife·(Prevented − R − O − C) − κ·τ + personal (points; the personal term only here). Blocked: the
@@ -123,8 +119,5 @@ namespace CrewWorkPriorities
             return offer.Clock - (tau + laterBy + d) / (1f - w.ClockMargin);
         }
 
-        /// <summary>Seconds from now until P(τ) reaches 0 (nothing changes with time after it). +infinity without a running clock.</summary>
-        public static float Gone(in WorkOffer offer, float tau, float d) =>
-            !offer.HasClock || offer.Clock <= 0f ? float.PositiveInfinity : offer.Clock - (tau + d);
     }
 }

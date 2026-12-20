@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
         internal static bool Shaken(Character bot)
         {
             float s = Strength;
-            return s > 0f && !Bypass && minds.TryGetValue(bot, out var mind) && mind.State.Stress >= MindRules.ShakenLine(s, scaled: true);
+            return s > 0f && !Bypass && minds.TryGetValue(bot, out var mind) && mind.State.Stress >= MindRules.ShakenLine(s);
         }
 
         /// <summary>
@@ -215,6 +215,7 @@ namespace CrewWorkPriorities
                 IgnoreIfTargetDead = true,
                 PriorityGetter = () => CoverPriority(lease, follow, asker),
             };
+            // V1 grant: the Cover kind's OnGrant (the board granted this lease); bound to it by Executor.Bind below.
             manager.AddObjective(follow);
             lease.Objective = follow;
             Executor.Bind(lease, follow);

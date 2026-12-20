@@ -91,9 +91,6 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Report(string text, Color? color = null) => Write(LogAreas.Of(text), Infer(text, color), text, color, metered: false);
 
-        /// <summary>A trace line ([CWP 追蹤]): printed only while cwp_trace is on.</summary>
-        public static void Trace(string text, Color? color = null) => Write(LogArea.Report, LogLevel.Trace, text, color);
-
         /// <summary>The level a swept line gets: warm colours are problems, key tags are key lines, the rest is detail.</summary>
         internal static LogLevel Infer(string text, Color? color)
         {

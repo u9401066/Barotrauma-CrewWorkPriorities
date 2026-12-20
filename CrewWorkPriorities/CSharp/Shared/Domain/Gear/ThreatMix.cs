@@ -52,16 +52,6 @@ namespace CrewWorkPriorities
         /// <summary>The <paramref name="index"/>th weight.</summary>
         public float Weight(int index) => weights[index];
 
-        /// <summary>The weight of one affliction (0 when the mix doesn't weigh it).</summary>
-        public float WeightOf(string affliction)
-        {
-            for (int k = 0; k < Count; k++)
-            {
-                if (string.Equals(ids[k], affliction, StringComparison.OrdinalIgnoreCase)) { return weights[k]; }
-            }
-            return 0f;
-        }
-
         /// <summary>The weights summed in order, in double as LINQ's float Sum does (the divisor of a protection score; 0 when empty).</summary>
         public float Total
         {

@@ -26,8 +26,11 @@ namespace CrewWorkPriorities
         /// <summary>2.22.6: default &lt;CareFixes coverwait&gt; for the outside rescue run's check (seconds).</summary>
         private const float CoverWait = 60f;
 
-        /// <summary>Every spec: its name, its validation (null or empty: fine), and its states, edges and ignore entries.</summary>
-        public static IEnumerable<(string Name, Func<string> Validate, int States, int Edges, int Ignored)> All()
+        /// <summary>
+        /// Every spec: its name, its validation (null or empty: fine), its states, edges and ignore entries, and (2.22.10, K1)
+        /// its document for the generated diagrams (tools/replay machines --diagrams).
+        /// </summary>
+        public static IEnumerable<(string Name, Func<string> Validate, int States, int Edges, int Ignored, Func<MachineDoc> Doc)> All()
         {
             yield return Entry(CasualtyMachine.Build(CasualtySettle));
             yield return Entry(IncidentMachine.EnemyVessel(SalvageTime));
@@ -54,8 +57,8 @@ namespace CrewWorkPriorities
             spec == null ? "狀態機：沒有規格" : spec.Validate();
 
         /// <summary>One catalog row of a spec.</summary>
-        private static (string Name, Func<string> Validate, int States, int Edges, int Ignored) Entry<S, E>(MachineSpec<S, E> spec)
+        private static (string Name, Func<string> Validate, int States, int Edges, int Ignored, Func<MachineDoc> Doc) Entry<S, E>(MachineSpec<S, E> spec)
             where S : struct, Enum where E : struct, Enum =>
-            (spec.Name, () => Problem(spec), spec.States.Count(), spec.Edges.Count(), spec.IgnoreCount);
+            (spec.Name, () => Problem(spec), spec.States.Count(), spec.Edges.Count(), spec.IgnoreCount, spec.Doc);
     }
 }

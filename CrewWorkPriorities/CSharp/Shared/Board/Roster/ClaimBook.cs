@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// the settle removed the helpers no caller used (Kind). 2.22.9 (D-9.2 fallback): fireboard and doorboard are kept
     /// restore switches until 2.22.10 decides, so the book stays for them (P2's use goes with P2).
     /// </summary>
-    // R36 kept fireboard|doorboard 2.22.10
+    // R36 kept fireboard|doorboard 2.23
     internal sealed class ClaimBook
     {
         /// <summary>The same refusal line for a bot and a task at most this often (seconds).</summary>
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         private readonly List<Character> scratch = new List<Character>();
 
         /// <summary>A book for one owner's claims of <paramref name="kind"/>; <paramref name="dropped"/> drops a bot whose lease the board ended.</summary>
-        // R36 kept fireboard|doorboard 2.22.10
+        // R36 kept fireboard|doorboard 2.23
         public ClaimBook(WorkKind kind, Action<Character, LeaseEnd, string> dropped)
         {
             this.kind = kind;

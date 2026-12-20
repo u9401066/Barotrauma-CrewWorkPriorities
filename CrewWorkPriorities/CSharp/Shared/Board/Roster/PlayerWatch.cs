@@ -128,22 +128,6 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>The player holding, dragging or looking after this patient (selected now, or within <see cref="PatientGrace"/>); null: none.</summary>
-        public static Character Holding(Character patient)
-        {
-            if (patient == null) { return null; }
-            foreach (var c in Character.CharacterList)
-            {
-                if (IsHuman(c) && c.SelectedCharacter == patient) { return c; }
-            }
-            EnsureFresh();
-            foreach (var hold in holds.Values)
-            {
-                if (hold.Doing == PlayerDoing.Patient && hold.Target == patient && IsHuman(hold.Player)) { return hold.Player; }
-            }
-            return null;
-        }
-
         /// <summary>
         /// A treatment applied by <paramref name="user"/> to <paramref name="patient"/> (to be called from CWP's Item.ApplyTreatment
         /// prefix, Efficacy.TreatmentPrefix, before its managed-bot gate): bots are ignored.

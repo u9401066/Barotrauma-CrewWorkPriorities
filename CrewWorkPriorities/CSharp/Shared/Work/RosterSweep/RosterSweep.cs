@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         /// starts nothing). Board off: no tether, one pass. Kept for helpboard's legacy helper pick (Teamwork.PickHelper, Tier B,
         /// 2.22.10 decides); the surgery picks that used it are on the board now (D-6.16).
         /// </summary>
-        // R36 kept helpboard 2.22.10
+        // R36 kept helpboard 2.23
         public static Character PickWithFloor(in FreeNeed need, string site, Func<FreeNeed, Character> pick, bool looking = false)
         {
             var best = pick(need);

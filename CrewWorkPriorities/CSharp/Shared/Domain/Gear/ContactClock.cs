@@ -37,13 +37,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A trip may start: the route avoids every intruder, the walk (<paramref name="eta"/>, the swap included) is at most
-        /// <paramref name="maxTrip"/> seconds, and it ends at least <paramref name="margin"/> seconds before contact.
-        /// </summary>
-        public static bool TripSafe(float eta, float margin, float maxTrip, float contact, bool avoids) =>
-            avoids && !float.IsNaN(eta) && eta <= maxTrip && eta + Math.Max(0f, margin) < contact;
-
-        /// <summary>
         /// The trip under way may go on (the FETCHING recheck, each second): contact is still at least the walk left plus half
         /// the margin away.
         /// </summary>

@@ -81,14 +81,6 @@ namespace CrewWorkPriorities
             out BoardLease lease, out string why, Action<BoardLease, LeaseEnd, string> ended = null) =>
             Ask(bot, offer, need, reason, objective, presence, ended, draft: true, out lease, out why);
 
-        /// <summary>A heartbeat from the owner (presence seen now).</summary>
-        public static void Beat(BoardLease lease)
-        {
-            if (lease == null || !lease.Live) { return; }
-            lease.LastBeat = Timing.TotalTime;
-            lease.OwnerBeat = lease.LastBeat;
-        }
-
         /// <summary>Parks it (the holder was taken by a reflex, an order or more urgent work); only the owner resumes it.</summary>
         public static void Park(BoardLease lease, string why)
         {

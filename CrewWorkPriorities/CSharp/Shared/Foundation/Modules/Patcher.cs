@@ -31,8 +31,10 @@ namespace CrewWorkPriorities
         /// <paramref name="finalizer"/> (2.21.0): runs after the original and every postfix, also when the original threw
         /// (a finalizer returning nothing lets the exception go on), with the same priority.
         /// <paramref name="bodies"/> (2.22.10 C0, SPEC-2.22.10 §3.9, D-10.13): the old modules whose bodies a merged patch runs
-        /// ("急救不空轉", "血型"…), so the binding report can keep one record per old body; C0 records as before (one record
-        /// per call) and K1 records per body. Harmony still applies one patch: a failure turns every body off together.
+        /// ("急救不空轉", "血型"…): the binding report keeps one record per old body (the merged patch's key + "|body", owner the
+        /// body's module), so a merged registration lists under its old modules. Harmony still applies one patch: a failure
+        /// turns every body off together and records every body as failed with the same words (Ref R6, R71: one Harmony patch
+        /// cannot fail per body).
         /// </summary>
         public void Patch(Type type, string method, Type host, string prefix = null, string postfix = null, Type[] args = null,
             string transpiler = null, int priority = HarmonyLib.Priority.Normal, string finalizer = null, string[] bodies = null)
@@ -44,9 +46,8 @@ namespace CrewWorkPriorities
             {
                 if (Current != null) { Current.Failed++; }
                 Log.Line($"[CWP] 找不到 {type.Name}.{method}，{Current?.Name ?? "此"}功能的這部分停用（遊戲版本不同？）", Color.Orange);
-                Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
-                    $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}",
-                    RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
+                Records(bindingName, RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer), bodies, false,
+                    $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}");
                 return;
             }
             HarmonyMethod Make(string name) => name == null ? null : new HarmonyMethod(host, name) { priority = priority };
@@ -58,14 +59,32 @@ namespace CrewWorkPriorities
             catch (Exception e)
             {
                 // Recorded, then thrown on as before: Modules.PatchAll counts it on the module and skips the module's other patches.
-                Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
-                    $"（Harmony 裝不上：{e.GetType().Name}）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}，以及它還沒裝的補丁",
-                    RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
+                Records(bindingName, RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer), bodies, false,
+                    $"（Harmony 裝不上：{e.GetType().Name}）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}，以及它還沒裝的補丁");
                 throw;
             }
             Applied++;
-            Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, true, null, RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
+            Records(bindingName, RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer), bodies, true, null);
             CompatReport.Record(target, Current?.Name);
+        }
+
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.9, D-10.13): the binding records of one patch call: one under the current module without
+        /// <paramref name="bodies"/>; with them, one per old body (key + "|" + body, owner the body), all with the same result
+        /// and words, so the report lists a merged patch under its old modules (17 records, not 8 under 「醫療補丁」).
+        /// </summary>
+        private void Records(string bindingName, string key, string[] bodies, bool ok, string words)
+        {
+            if (bodies == null || bodies.Length == 0)
+            {
+                Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, ok, words, key);
+                return;
+            }
+            foreach (var body in bodies)
+            {
+                if (string.IsNullOrEmpty(body)) { continue; }
+                Bindings.Record(bindingName, BindingKind.Patch, body, ok, words, key + "|" + body);
+            }
         }
 
         /// <summary>

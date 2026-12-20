@@ -190,14 +190,6 @@ namespace CrewWorkPriorities
             ruled >= Untouchable || vanilla >= AIObjectiveManager.EmergencyObjectivePriority || bot == null || manager == null ||
             !Config.IsManagedBot(bot) || manager.IsOrder(objective);
 
-        /// <summary>A live lease of a kind that is on holds this objective (smoke checks; no other postfix asks it).</summary>
-        public static bool Holds(AIObjective objective)
-        {
-            if (objective == null || bound.Count == 0 || !bound.TryGetValue(objective, out var leases)) { return false; }
-            var lease = Decider(leases);
-            return lease != null && WorkBoard.IsOn(lease.Kind);
-        }
-
         /// <summary>
         /// Binds the objective that does a lease's work (the owner calls it after creating or retargeting it). One objective
         /// may carry several leases (a bot's RescueAll for its Treat leases; a seat whose Watch lease becomes a Gun lease):

@@ -78,9 +78,6 @@ namespace CrewWorkPriorities
             /// <summary>The state leaves by itself after its timeout (2.22.4: its kind is Timed; same meaning as before).</summary>
             public bool Timed => Kind == StateKind.Timed;
 
-            /// <summary>A state a run may rest in without a timeout (2.22.4: the Ground kind; kept for old callers).</summary>
-            public bool Resting => Kind == StateKind.Ground;
-
             /// <summary>2.22.4: the state has an I2 horizon (Timed or Watched): MachineWatch reports a run past it.</summary>
             public bool HasHorizon => Kind == StateKind.Timed || Kind == StateKind.Watched;
         }

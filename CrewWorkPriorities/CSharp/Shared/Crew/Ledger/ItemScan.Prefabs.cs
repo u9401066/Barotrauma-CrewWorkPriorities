@@ -53,9 +53,6 @@ namespace CrewWorkPriorities
             return tagged[tag] = list;
         }
 
-        /// <summary>The walk <paramref name="version"/> is still the one in use (rescanning first when due); false with the switch off.</summary>
-        internal static bool Current(int version) => Fresh() && Version == version;
-
         /// <summary>The prefab tables are current (a walk that is not due, with the switch on); false with the switch off.</summary>
         private static bool Fresh()
         {

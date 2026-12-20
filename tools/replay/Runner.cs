@@ -23,11 +23,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// replay &lt;file.jsonl&gt; [-Weights &lt;weights.xml&gt;]: 0 when it ran, 2 on a usage error. 2.22.4 (C0, §4.4): replay
-        /// machines: the static machine checker (exit 1 on a problem).
+        /// machines: the static machine checker (exit 1 on a problem); 2.22.10: replay machines --diagrams &lt;out.json&gt;.
         /// </summary>
         private static int Main(string[] args)
         {
-            if (args.Length >= 1 && args[0].Equals("machines", StringComparison.OrdinalIgnoreCase)) { return Machines(); }
+            if (args.Length >= 1 && args[0].Equals("machines", StringComparison.OrdinalIgnoreCase))
+            {
+                // 2.22.10 (K1, SPEC-2.22.10 §3.13): machines --diagrams <out.json> also writes every spec's document.
+                int d = Array.FindIndex(args, a => a.Equals("--diagrams", StringComparison.OrdinalIgnoreCase));
+                if (d < 0) { return Machines(null); }
+                if (d + 1 >= args.Length)
+                {
+                    Console.WriteLine("MACHINES usage: replay machines --diagrams <out.json>");
+                    return 2;
+                }
+                return Machines(args[d + 1]);
+            }
             if (args.Length < 1 || !File.Exists(args[0]))
             {
                 Console.WriteLine("REPLAY usage: inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]");
@@ -182,10 +193,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.4 (C0, §4.4): validates every spec of MachineCatalog.All() and prints one problem line each, then
         /// "MACHINES specs=N states=S edges=E ignored=I problems=P"; 0 when none, 1 otherwise (check-all fails on it).
+        /// 2.22.10 (K1, §3.13): with <paramref name="diagrams"/>, also writes every spec's MachineDoc (states, edges, the Mermaid
+        /// stateDiagram-v2) as one JSON array there, for tools/docgen.py's docs/generated/MACHINES.md, and says so on the line.
         /// </summary>
-        private static int Machines()
+        private static int Machines(string diagrams)
         {
             int specs = 0, states = 0, edges = 0, ignored = 0, problems = 0;
+            var docs = new List<MachineDoc>();
             foreach (var spec in MachineCatalog.All())
             {
                 specs++;
@@ -195,11 +209,21 @@ namespace CrewWorkPriorities
                 string problem;
                 try { problem = spec.Validate(); }
                 catch (Exception e) { problem = $"{e.GetType().Name}: {e.Message}"; }
+                if (diagrams != null) { docs.Add(spec.Doc()); }
                 if (string.IsNullOrEmpty(problem)) { continue; }
                 problems++;
                 Console.WriteLine($"MACHINE {spec.Name}: {problem}");
             }
-            Console.WriteLine($"MACHINES specs={specs} states={states} edges={edges} ignored={ignored} problems={problems}");
+            string written = "";
+            if (diagrams != null)
+            {
+                string folder = Path.GetDirectoryName(Path.GetFullPath(diagrams));
+                if (!string.IsNullOrEmpty(folder)) { Directory.CreateDirectory(folder); }
+                var options = new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+                File.WriteAllText(diagrams, JsonSerializer.Serialize(docs, options) + "\n", new System.Text.UTF8Encoding(false));
+                written = $" diagrams={docs.Count} -> {diagrams}";
+            }
+            Console.WriteLine($"MACHINES specs={specs} states={states} edges={edges} ignored={ignored} problems={problems}{written}");
             return problems == 0 ? 0 : 1;
         }
     }

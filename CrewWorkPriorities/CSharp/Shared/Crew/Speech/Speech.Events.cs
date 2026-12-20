@@ -30,9 +30,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static readonly Stake LifeWarning = new Stake(Layer.Life, 1f, 1f, 0f);
 
-        /// <summary>A minute: the window of the caps.</summary>
-        private const double CapWindow = 60.0;
-
         /// <summary>The id prefix of 2.22.1's replies to a player's request (PlayerRequests.Reply).</summary>
         private const string ReplyPrefix = "cwp.request.";
 
@@ -69,7 +66,7 @@ namespace CrewWorkPriorities
         {
             evKey = null;
             exempt = 0;
-            if (!Fixes.SpeechCaps.On) { return Gate.Pass; }
+            if (!Policy.Caps) { return Gate.Pass; }
             exempt = ExemptReason(kind, topic, stake, id);
             evKey = eventKey ?? (exempt != 0 ? null : $"{(int)topic}|{text}");
             if (evKey != null && events.TryGetValue(evKey, out var owner) && owner.Bot != bot && now < owner.Until && !owner.Bot.Removed)
@@ -78,21 +75,21 @@ namespace CrewWorkPriorities
                 return Gate.Same;
             }
             if (exempt != 0) { return Gate.Exempt; }
-            if (!Crisis()) { return Gate.Calm; }
+            if (!Policy.InCrisis) { return Gate.Calm; }
             if (kind == Talk.Chatter) { droppedChatter++; return Gate.Chatter; }
-            if (botTimes.TryGetValue(bot, out var mine) && Trim(mine, now) >= (int)Fixes.BotLines.Value) { droppedBot++; return Gate.Bot; }
-            if (Trim(shipTimes, now) >= (int)Fixes.ShipLines.Value) { droppedShip++; return Gate.Ship; }
+            if (botTimes.TryGetValue(bot, out var mine) && Trim(mine, now) >= Policy.BotCap) { droppedBot++; return Gate.Bot; }
+            if (Trim(shipTimes, now) >= Policy.ShipCap) { droppedShip++; return Gate.Ship; }
             return Gate.Pass;
         }
 
         /// <summary>A line the limits let through is said or queued: its event is the bot's now; a counted line counts, an exempt one by its reason.</summary>
         private static void Admitted(Gate gate, int exempt, Character bot, string evKey, double now)
         {
-            if (!Fixes.SpeechCaps.On) { return; }
+            if (!Policy.Caps) { return; }
             if (evKey != null && (!events.TryGetValue(evKey, out var owner) || owner.Bot != bot || now >= owner.Until))
             {
                 if (events.Count > PruneAt) { PruneEvents(now); }
-                events[evKey] = (bot, now + Math.Max(0f, Fixes.EventHold.Value));
+                events[evKey] = (bot, now + Policy.EventHold);
             }
             if (gate == Gate.Exempt)
             {
@@ -131,28 +128,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// D7: a crisis, when the radio is for the fight and lives only: combat or hostiles aboard, the sub sinking, or the
-        /// board not calm (an enemy vessel incident, a Life or Ship dead letter). Anything else is calm and nothing is capped.
+        /// D7: a crisis, when the radio is for the fight and lives only (<see cref="Policy.InCrisis"/>: the ship mode's answer
+        /// alone; 2.22.10 removed the 2.22.3 flags' fallback). Kept for CarePlan.Deferred's reader until K2 moves it to
+        /// ShipMode.Gate; the integrator deletes it at the K1 merge (NOTES-K1).
         /// </summary>
-        internal static bool Crisis()
-        {
-            try
-            {
-                // 2.22.4 C0 contract (SPEC-2.22.4 §3.1): the ship mode answers once it is live (K2); null keeps the 2.22.3 rule.
-                bool? ship = ShipCrisis?.Invoke();
-                if (ship.HasValue) { return ship.Value; }
-                return WorldState.InCombat || WorldState.Boarded || (Unsettled?.Invoke() ?? false);
-            }
-            catch (Exception e) { ModLog.Error("Speech.Crisis", e); return false; }
-        }
+        internal static bool Crisis() => Policy.InCrisis;
 
         /// <summary>
         /// 2.22.4 (§3.1): the ship mode's crisis (Combat, Flooding or Abandon, or a Life/Ship dead letter) once the mode is live,
-        /// else null and <see cref="Crisis"/> keeps the 2.22.3 flags (App/Wiring.cs).
+        /// else null (App/Wiring.cs). 2.22.10: null reads as calm (<see cref="Policy.InCrisis"/>; no 2.22.3 flags any more).
         /// </summary>
         internal static Func<bool?> ShipCrisis;
 
-        /// <summary>The upper layers' part of a crisis (App/Wiring.cs): the sub sinking, or the board not calm.</summary>
+        /// <summary>
+        /// The upper layers' part of the 2.22.3 crisis (App/Wiring.cs): the sub sinking, or the board not calm. 2.22.10: Speech no
+        /// longer reads it; ShipSignalSource's old-flags comparison still does.
+        /// </summary>
         internal static Func<bool> Unsettled;
 
         /// <summary>2.22.2 review (spec-18): the sub is sinking now (App/Wiring.cs); a Ship stake is a sinking line only then.</summary>
@@ -209,7 +200,7 @@ namespace CrewWorkPriorities
         /// <summary>An order acknowledgement (<see cref="Ack"/>) went out: a reply to a player, exempt.</summary>
         private static void CountReply()
         {
-            if (Fixes.SpeechCaps.On) { exemptReply++; }
+            if (Policy.Caps) { exemptReply++; }
         }
 
         /// <summary>
@@ -221,7 +212,7 @@ namespace CrewWorkPriorities
         /// <summary>Drops the times older than a minute; the count left.</summary>
         private static int Trim(Queue<double> times, double now)
         {
-            while (times.Count > 0 && (now - times.Peek() >= CapWindow || times.Peek() > now)) { times.Dequeue(); }
+            while (times.Count > 0 && (now - times.Peek() >= Policy.CapWindow || times.Peek() > now)) { times.Dequeue(); }
             return times.Count;
         }
 
@@ -251,7 +242,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string CapsRoundLine()
         {
-            if (!Fixes.SpeechCaps.On) { return null; }
+            if (!Policy.Caps) { return null; }
             int exempt = exemptLife + exemptSink + exemptReply;
             int dropped = droppedSame + droppedBot + droppedShip + droppedUntimely + droppedChatter;
             return $"[CWP 回合] 台詞：說出 {capSaid + exempt}｜省略 {dropped}（同一件事 {droppedSame}、戰時閒聊 {droppedChatter}、每人上限 {droppedBot}、全船上限 {droppedShip}、不合時宜 {droppedUntimely}）" +

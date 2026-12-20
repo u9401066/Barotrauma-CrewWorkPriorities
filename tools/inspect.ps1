@@ -24,7 +24,8 @@ if ($Command -eq 'docs') {
     $tsv = Join-Path $Work 'settings.tsv'
     $settingsOut = @(& "$PSCommandPath" settings (Join-Path $ModSource 'CSharp\Shared') $tsv)
     if ($LASTEXITCODE -ne 0) { $settingsOut; 'DOCS settings list failed'; $failed = 1 } else { $settingsOut | Select-Object -Last 1 }
-    $machinesOut = @(& "$PSCommandPath" replay machines --diagrams)
+    # 2.22.10 (K1): the machine documents (states, edges, Mermaid) as JSON in work\machines.json, which docgen.py reads.
+    $machinesOut = @(& "$PSCommandPath" replay machines --diagrams (Join-Path $Work 'machines.json'))
     if ($LASTEXITCODE -ne 0) { $machinesOut; 'DOCS machines failed'; $failed = 1 } else { $machinesOut | Select-Object -Last 1 }
     $docgen = Join-Path $PSScriptRoot 'docgen.py'
     if (Test-Path $docgen) {

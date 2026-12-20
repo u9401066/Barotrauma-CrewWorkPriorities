@@ -33,8 +33,6 @@ namespace CrewWorkPriorities
     /// <summary>The fixed facts of each home task: its word, its label and the class its offers get.</summary>
     internal static class HomeTasks
     {
-        /// <summary>The console word of a task ("deliver", "craft", ...).</summary>
-        public static string Id(HomeTask task) => task.ToString().ToLowerInvariant();
 
         /// <summary>The task's name in the console, the journal and the docked summary (Traditional Chinese).</summary>
         public static string Label(HomeTask task) => task switch
@@ -58,9 +56,6 @@ namespace CrewWorkPriorities
             HomeTask.Tidy => WorkClass.Chore,
             _ => WorkClass.Upkeep,
         };
-
-        /// <summary>The board kind that carries the task (Deliver for the players' requests, Restock for the rest).</summary>
-        public static WorkKind KindOf(HomeTask task) => task is HomeTask.Deliver or HomeTask.FabHelp ? WorkKind.Deliver : WorkKind.Restock;
 
         /// <summary>The task a key's sub-key names (None: not a home task).</summary>
         public static HomeTask Of(WorkKey key) =>

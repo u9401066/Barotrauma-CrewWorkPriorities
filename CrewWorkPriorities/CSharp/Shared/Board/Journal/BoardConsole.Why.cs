@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
             {
                 var d = pair.Value;
                 if (!string.Equals(pair.Key.ToString(), arg, StringComparison.OrdinalIgnoreCase) && d.Label.IndexOf(arg, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
-                return $"{Tag}為什麼：{d.Label}（{pair.Key}）\n  死信：沒人能去：{d.Reason}{(d.Quiet ? $"（{d.Area}，不算危機）" : "")}";
+                return $"{Tag}為什麼：{d.Label}（{pair.Key}）\n  死信：沒人能去：{d.Reason}{IdOf(d.Why)}{(d.Quiet ? $"（{d.Area}，不算危機）" : "")}";
             }
             return $"{Tag}找不到「{arg}」（船員名字或工作）";
         }
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
                 Terms(sb, holder.ID, offer, cell);
             }
             else if (holder != null) { sb.Append($"\n  {holder.Name} 在做（{(holder.IsPlayer ? "玩家" : "工作板以外的派法或上次求解沒有它的格子")}）"); }
-            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}{(dead.Quiet ? $"（{dead.Area}，不算危機）" : "")}"); }
+            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}{IdOf(dead.Why)}{(dead.Quiet ? $"（{dead.Area}，不算危機）" : "")}"); }
             else if (entry.State == FeedState.Blocked) { sb.Append($"\n  做不了：{entry.Why}"); }
             else { sb.Append("\n  沒人做（上次求解沒派）"); }
             Others(sb, key, holder?.ID ?? 0, all: true);
@@ -149,5 +149,8 @@ namespace CrewWorkPriorities
             Add("射界", p.Lane);
             return parts.Count == 0 ? "" : "（" + string.Join("、", parts) + "）";
         }
+
+        /// <summary>2.22.10 (K1): a dead letter's reason id after its words ("［why.busy］"; empty for None).</summary>
+        private static string IdOf(WhyId why) => WhyWords.Id(why) is string id && id.Length > 0 ? $"［{id}］" : "";
     }
 }

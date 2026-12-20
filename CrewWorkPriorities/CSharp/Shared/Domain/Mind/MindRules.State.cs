@@ -64,10 +64,6 @@ namespace CrewWorkPriorities
             Bound(state);
         }
 
-        /// <summary>Time passing: stress and fatigue fall at rest, fatigue rises on a continuous lease.</summary>
-        public static void Decay(MindState state, in TraitVector v, float seconds, bool onContinuousLease, bool safeRoom) =>
-            DecayWith(state, v, seconds, onContinuousLease, safeRoom, false);
-
         /// <summary>
         /// <see cref="Decay"/> with a joker in the room: stress -15 per minute in a safe room (-25 with a joker there),
         /// fatigue +4 per minute on a continuous lease (divided by stamina) and -10 per minute off it, morale back toward 60

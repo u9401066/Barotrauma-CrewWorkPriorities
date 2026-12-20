@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         internal static long Lines { get; private set; }
 
         /// <summary>The folder of the log files.</summary>
-        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "logs");
+        internal static string Folder => HostFiles.Path("logs");
 
         /// <summary>This session's file, or null before the first line or with the file off.</summary>
         internal static string CurrentPath => path;
