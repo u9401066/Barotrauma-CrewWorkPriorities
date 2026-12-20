@@ -148,8 +148,7 @@ namespace CrewWorkPriorities
             if (!Active) { return; }
             double now = Timing.TotalTime;
             if (job != null) { Follow(now); }
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.9 (D1, rescueboard retired): the bank decides only for the board; with the board's jobs off it stays vanilla.
             if (job != null || disabled != null || !OnBoard) { return; }
             want = null;
@@ -173,6 +172,7 @@ namespace CrewWorkPriorities
 
         private static void Decide(double now)
         {
+            // R20 hold: no draw in the round's first RoundDelay
             if (now - WorldState.RoundStart < RoundDelay) { return; }
             var crew = Crew();
             var stock = Count();
@@ -181,6 +181,7 @@ namespace CrewWorkPriorities
                 Awareness.Known(Awareness.Kind.Patient, c) && stock.For(BloodTypes.Known(c)) == 0).OrderBy(Triage.Rank).FirstOrDefault();
             if (WorldState.Boarded) { Wait(patient != null ? $"{patient.Name} 需要輸血，但正被登艦" : null); return; }
             if (patient != null && HardMode()) { Wait($"{patient.Name} 需要輸血，但船在{HardWords()}（捐血的人會變成第二個傷患）"); return; }
+            // R20 hold: the gap after a draw started (nextStart, set by the draw)
             if (now < nextStart) { return; }
             if (draws.Count(t => now - t < Window) >= MaxPerWindow) { Wait($"10 分鐘內已經抽了 {MaxPerWindow} 袋"); return; }
             if (patient != null) { Emergency(patient, crew, now); return; }
@@ -373,6 +374,7 @@ namespace CrewWorkPriorities
         private static void Begin(Character medic, HumanAIController ai, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
         {
             var objective = new AIObjectiveDrawBlood(medic, ai.ObjectiveManager, donor, type, priority);
+            // V1 grant: the draw the board granted (Begin from the bank job's Act)
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = donor, Patient = patient, Draw = objective, Started = now, Passenger = passenger, What = $"抽 {donor.Name} 的血" };
             nextStart = now + StartInterval;

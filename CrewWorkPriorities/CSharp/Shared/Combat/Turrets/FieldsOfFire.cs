@@ -67,8 +67,7 @@ namespace CrewWorkPriorities
 
         private static void Refresh(double now)
         {
-            if (now < nextRefresh) { return; }
-            nextRefresh = now + RefreshInterval;
+            if (!Cadence.Due(ref nextRefresh, now, RefreshInterval)) { return; }
             fields.Clear();
             foreach (var g in Gunnery.Guns)
             {

@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
         public Step Check(string danger, double now, double wait, int max)
         {
             if (Insist) { return Step.Go; }
+            // R20 instance: one miner's wait (a MineWait instance)
             if (now < Until) { return Step.Wait; }
             if (danger == null) { return Step.Go; }
             Reason = danger;

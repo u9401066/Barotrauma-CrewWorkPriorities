@@ -107,6 +107,7 @@ namespace CrewWorkPriorities
                 caught[bot] = (hatch, now, now + CaughtTime);
                 return;
             }
+            // R20 instance: one bot's press at a hatch
             if (now < state.Next) { return; }
             caught[bot] = (hatch, state.Since, now + PressInterval);
             var button = Buttons(hatch).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();

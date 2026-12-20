@@ -106,12 +106,13 @@ namespace CrewWorkPriorities
             }
             speaker ??= Speech.Anyone();
             if (speaker == null) { return; }
-            // 2.22.8 review (experience-2): the fixed reasons are line ids; another module's words are free text (Lines.Free).
+            // 2.22.8 review (experience-2): the fixed reasons are line ids; 2.22.10 (§3.7): another module's free text (the care
+            // plan's reason, a bed's) is said as written in zh-TW, else by its WhyId (FreeWhy), else "the medics can't come yet".
             string spoken = why switch
             {
                 "沒有能用的病床" => Lines.Get("care.station.nobed", why),
                 "醫護都在做更急的事" => Lines.Get("care.station.busy", why),
-                _ => Lines.Free(why, "care.station.other", "醫護還來不了"),
+                _ => FreeWhy.Words(WhyId.None, why, WhyId.None) ?? Lines.Get("care.station.other", "醫護還來不了"),
             };
             string text = Lines.Get("care.station.reason", "[player]，你在哨站受傷了：[why]。", ("player", p.DisplayName), ("why", spoken));
             Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpstationhurt{p.ID}", 120f);

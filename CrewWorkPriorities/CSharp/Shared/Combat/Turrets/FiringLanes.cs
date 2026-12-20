@@ -222,6 +222,7 @@ namespace CrewWorkPriorities
         internal static List<Lane> Active()
         {
             double now = Timing.TotalTime;
+            // R20 hold: the cached lanes' age (rebuilt on demand)
             if (now - lanesAt < Refresh) { return lanes; }
             lanesAt = now;
             lanes.Clear();

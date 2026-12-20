@@ -60,7 +60,9 @@ namespace CrewWorkPriorities
                 case CareBlock.Surgery:
                     return Lines.Get("care.why.surgery", "要等手術排程");
                 case CareBlock.Board:
-                    return string.Equals(plan.Reason, Queued, StringComparison.Ordinal) ? null : Lines.Get("care.why.busy", "能去的人都在忙");
+                    // 2.22.10 (§3.7): the board's dead letter's own reason when it carries one (WhyWords), else the generic busy.
+                    if (string.Equals(plan.Reason, Queued, StringComparison.Ordinal)) { return null; }
+                    return plan.BoardWhy != WhyId.None ? WhyWords.Of(plan.BoardWhy) : Lines.Get("care.why.busy", "能去的人都在忙");
                 default:
                     return null;
             }

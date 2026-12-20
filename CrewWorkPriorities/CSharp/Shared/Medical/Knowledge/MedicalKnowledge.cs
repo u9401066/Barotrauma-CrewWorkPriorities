@@ -185,17 +185,17 @@ namespace CrewWorkPriorities
                 foreach (var prefab in AfflictionPrefab.Prefabs)
                 {
                     if (prefab.IsBuff) { continue; }
-                    var nt = NtBridge.Present ? NtBridge.Affliction(prefab.Identifier.Value) : null;
+                    var nt = NtBridge.Affliction(prefab.Identifier.Value); // null without its assembly (2.22.10, §3.10)
                     conditions[prefab.Identifier] = new Condition
                     {
                         Prefab = prefab,
-                        Mod = (NtBridge.Present ? NtBridge.AfflictionMod(prefab.Identifier.Value) : null) ?? prefab.ContentPackage?.Name ?? "?",
+                        Mod = NtBridge.AfflictionMod(prefab.Identifier.Value) ?? prefab.ContentPackage?.Name ?? "?",
                         Hidden = prefab.ShowIconToOthersThreshold > prefab.MaxStrength,
                         ScannerShows = prefab.ShowInHealthScannerThreshold <= prefab.MaxStrength,
                         Symptom = nt?.Symptom == true,
                     };
                 }
-                if (NtBridge.Present)
+                if (NtBridge.Present) // R37 nt-presence: what its blood analyser shows, from its own item code
                 {
                     foreach (var id in NtBridge.AnalyzerShows())
                     {
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
                 }
                 AddDeclared();
                 LoadTable();
-                if (NtBridge.Present) { AddNeurotrauma(); }
+                if (NtBridge.Present) { AddNeurotrauma(); } // R37 nt-presence: the rows its own code needs (suture, drainage, its registries)
                 AddDerived(); // what declares nothing and has no row: by its own effects
                 VerifyDeclared(); // 2.21.1: what the items' own effects don't back
                 // Last: only the states the entries above ask for are looked for in the items.

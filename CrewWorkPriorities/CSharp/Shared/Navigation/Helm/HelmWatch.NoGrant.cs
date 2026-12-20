@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         private static bool noneSaid;
         /// <summary>The reasons' tally, reused (the no-grant line only).</summary>
         private static readonly Dictionary<string, int> noneWhy = new Dictionary<string, int>();
+        /// <summary>2.22.10 (§3.7): the dead letter's typed reason behind the last <see cref="NoGrantReason"/> (None: a tally).</summary>
+        private static WhyId noGrantWhy;
         /// <summary>Stretches said this round (the helm's part of 交給原版; read by the round line through <see cref="NoGrantSummary"/>).</summary>
         internal static int NoGrants { get; private set; }
 
@@ -41,7 +43,8 @@ namespace CrewWorkPriorities
             if (speaker == null) { return; }
             // The combat helm states a Ship stake; a player's air in the water is a life (the caps never drop a life's warning).
             var stake = offer.Stake.Explicit && offer.Stake.Layer == Layer.Ship ? offer.Stake : Speech.LifeWarning;
-            Speech.Say(speaker, Talk.Alert, Topic.Helm, Lines.Get("helm.none", "駕駛台沒人能去：[reason]。需要的話請下令。", ("reason", reason)),
+            // 2.22.10 (§3.7): the reason is said by its WhyId (the dead letter's, else the tally's first words through FreeWhy).
+            Speech.Say(speaker, Talk.Alert, Topic.Helm, Lines.Get("helm.none", "駕駛台沒人能去：[reason]。需要的話請下令。", ("reason", FreeWhy.Words(noGrantWhy, reason, WhyId.Busy))),
                 "cwphelmnone", $"helmnone:{helm.Item.ID}", stake, 60f);
         }
 
@@ -52,7 +55,12 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string NoGrantReason()
         {
-            if (WorkBoard.DeadLetters.TryGetValue(offer.Key, out var letter) && !string.IsNullOrEmpty(letter.Reason)) { return letter.Reason; }
+            noGrantWhy = WhyId.None;
+            if (WorkBoard.DeadLetters.TryGetValue(offer.Key, out var letter) && !string.IsNullOrEmpty(letter.Reason))
+            {
+                noGrantWhy = letter.Why;
+                return letter.Reason;
+            }
             noneWhy.Clear();
             var need = NeedOf(offer);
             int able = 0;

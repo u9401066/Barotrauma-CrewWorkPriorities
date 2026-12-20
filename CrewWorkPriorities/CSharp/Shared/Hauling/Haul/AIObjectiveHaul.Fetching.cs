@@ -122,6 +122,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             ClearJobs(suitUp);
+            // R20 instance: this haul's suit retry
             if (Timing.TotalTime < nextSuit) { return true; }
             TryAddSubObjective(ref suitUp, () => new AIObjectiveFindDivingGear(character, needsDivingSuit: !immune, objectiveManager),
                 onCompleted: () => RemoveSubObjective(ref suitUp),

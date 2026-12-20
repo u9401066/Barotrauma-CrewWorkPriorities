@@ -62,6 +62,7 @@ namespace CrewWorkPriorities
 
         private void Evaluate(double now)
         {
+            // R20 instance: this escort objective's evaluation
             if (now < nextEval) { return; }
             nextEval = now + EvalInterval;
             if (Charge == null && now >= resolveRetry)

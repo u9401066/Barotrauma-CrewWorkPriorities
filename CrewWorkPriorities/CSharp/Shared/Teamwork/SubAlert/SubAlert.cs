@@ -39,6 +39,10 @@ namespace CrewWorkPriorities
         private const double QuietFor = 20.0;
 
         private static readonly Dictionary<Character, Said> said = new Dictionary<Character, Said>();
+        /// <summary>2.22.10 live check (stableline): when each downed player was last told someone is on the way.</summary>
+        private static readonly Dictionary<Character, double> promised = new Dictionary<Character, double>();
+        /// <summary>How long after "someone is on the way" the live check looks again (s).</summary>
+        private const double PromiseCheck = 60.0;
         private static double nextUpdate;
 
         public static void Reset()
@@ -46,6 +50,8 @@ namespace CrewWorkPriorities
             said.Clear();
             nextUpdate = 0.0;
             StableHeld = 0;
+            HoldingBroken = 0;
+            promised.Clear();
             ResetTold();
             ResetAir();
         }
@@ -54,8 +60,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority || !Config.Enabled || !Awareness.Settings.AwayAlerts) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + Interval;
+            if (!Cadence.Due(ref nextUpdate, now, Interval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
             List<string> parts = null, stationParts = null;
@@ -65,6 +70,7 @@ namespace CrewWorkPriorities
             foreach (var player in Character.CharacterList)
             {
                 if (player.IsBot || player.Removed || player.IsDead || !player.IsHuman || !player.OnOurTeam()) { continue; }
+                CheckPromise(player, now);
                 var watch = Watch(player);
                 said.TryGetValue(player, out var last);
                 if (watch == Place.None || (last != null && last.Sub != (watch != Place.OnSub)))
@@ -98,6 +104,7 @@ namespace CrewWorkPriorities
                         // Someone is on the way to them: say so; nobody yet: no "stable" line until they are up or someone goes.
                         if (Helper(player) is not Character helper) { continue; }
                         StableHeld++;
+                        if (!promised.ContainsKey(player)) { promised[player] = now; }
                         SpeakTo(player, Talk.Report, Lines.Get("combat.alert.holding", "[player]，[where]穩住了，你撐著，[name]過去了。",
                             ("player", player.DisplayName), ("where", aboutSub ? Lines.Get("combat.alert.where.sub", "船上") : Lines.Get("combat.alert.where.station", "哨站")),
                             ("name", helper.DisplayName)), "cwpawayok", 30f);
@@ -119,6 +126,22 @@ namespace CrewWorkPriorities
 
         /// <summary>8C-11: "calm again" lines turned into "someone is coming" for a downed player this round (the 戰鬥協助 round line reads it).</summary>
         internal static int StableHeld { get; private set; }
+
+        /// <summary>2.22.10 live check (stableline): "someone is on the way" said to a player still down 60 s later with no live care lease on him.</summary>
+        internal static int HoldingBroken { get; private set; }
+
+        /// <summary>
+        /// 2.22.10 live check (stableline): <see cref="PromiseCheck"/> s after the holding line, a player still down or critical
+        /// whom no live Treat/Carry/Extract/Boarding lease points at (<see cref="Helper"/>) counts once, with one line.
+        /// </summary>
+        private static void CheckPromise(Character player, double now)
+        {
+            if (!promised.TryGetValue(player, out double at) || now - at < PromiseCheck) { return; }
+            promised.Remove(player);
+            if (!Hurt(player) || Helper(player) != null) { return; }
+            HoldingBroken++;
+            Log.Key(LogArea.Combat, $"[CWP 船況]（自檢）{now - at:0} 秒前對 {player.Name} 說有人過去，他還倒著，沒有人的工作指向他（stableline）", Color.Orange);
+        }
 
         /// <summary>8C-11: the player is down or in critical state (vanilla incapacitated, or CWP triage's critical).</summary>
         private static bool Hurt(Character player) => player.IsIncapacitated || Triage.Critical(player);

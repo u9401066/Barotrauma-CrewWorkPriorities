@@ -69,6 +69,7 @@ namespace CrewWorkPriorities
                 Finish(act());
                 return;
             }
+            // R20 instance: this objective's next go-to
             if (Timing.TotalTime < nextGoTo) { return; }
             // Out in open water a straight swim beats the level's waypoint graph; into a wreck it needs the path.
             bool open = character.CurrentHull == null && AIObjectiveGoTo.GetTargetHull(Target) == null;

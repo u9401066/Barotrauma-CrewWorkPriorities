@@ -26,6 +26,12 @@ namespace CrewWorkPriorities
         /// <summary>Declares the mod's facts (called only when detected and switched on).</summary>
         public abstract void Declare(Facts facts);
 
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.10, D-10.11): declares what the mod's own loaded code brings, at every load and whatever
+        /// its &lt;Integrations&gt; switch says (the switch turns off only the adapter's extras). Nothing by default.
+        /// </summary>
+        public virtual void DeclareCore(Facts facts) { }
+
         /// <summary>Its in-memory fixes and "未修" entries (none by default).</summary>
         public virtual IEnumerable<ContentFix> Fixes() => Enumerable.Empty<ContentFix>();
 

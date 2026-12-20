@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
                         triedHere = false;
                         return;
                     }
+                    // R20 instance: this walk's next go-to
                     if (now < nextGoTo) { return; }
                     var spot = bed.Spot;
                     TryAddSubObjective(ref goTo,
@@ -145,6 +146,7 @@ namespace CrewWorkPriorities
                         Enter(Phase.Standing, now);
                         return;
                     }
+                    // R20 hold: the lie-down is confirmed after ConfirmFor
                     if (now - phaseSince < ConfirmFor) { return; }
                     GetOff();
                     Say($"躺不上去（{job.LieTries} 次），站在床邊");

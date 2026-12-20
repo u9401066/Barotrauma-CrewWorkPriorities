@@ -118,8 +118,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextStep) { return; }
-            nextStep = now + StepEvery;
+            if (!Cadence.DueNow(ref nextStep, now, StepEvery)) { return; }
             double elapsed = Math.Min(now - lastStep, 2.0 * StepEvery);
             lastStep = now;
             try { Step(now, elapsed); }

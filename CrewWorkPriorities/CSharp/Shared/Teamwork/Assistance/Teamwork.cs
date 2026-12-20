@@ -109,8 +109,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             Settle(now);
             if (!Settings.Enabled || Submarine.MainSub is not Submarine mainSub) { return; }
             if (Settings.TakeOver) { ScanTakeOver(mainSub, now); }
@@ -157,6 +156,7 @@ namespace CrewWorkPriorities
             bool board = false)
         {
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
+            // V1 grant: board grants (helpboard on, the resupply job, the plan's Carry); the helpboard=false pick and Lending's CPR life-saver hand-over also start here (2.23)
             manager.AddObjective(objective);
             if (!manager.Objectives.Contains(objective)) { return; }
             var job = new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what };
@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             // without board: the Help lease's run keeps its Errand claim, as at 2.22.8). 2.22.9 recheck 2 (r2b-2): the CPR
             // runner's direct run and the medic's resupply scan are gone (2.22.9 D1); neither reaches here any more.
             claimKind = kind;
-            // R36 kept helpboard 2.22.10 (the non-medical kinds with helpboard off; the Help-granted CPR run claims too)
+            // R36 kept helpboard 2.23 (the non-medical kinds with helpboard off; the Help-granted CPR run claims too)
             if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
                 target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             // 2.21: the common part through the roster, the job's room as the site (beyond a tethered bot's leash: not it).
             var need = new FreeNeed(WorkKind.Errand, cls, priority, Hull.FindHull(near, null, useWorldCoordinates: true), FreeFlags.MainSub,
                 FreeClaims.Unfit | FreeClaims.Helper | FreeClaims.Post | FreeClaims.Rescuer);
-            // R36 kept helpboard 2.22.10
+            // R36 kept helpboard 2.23
             return RosterSweep.PickWithFloor(need, "Teamwork.PickHelper", n => PickHelper(near, priority, accept, cost, except, n), looking);
         }
 

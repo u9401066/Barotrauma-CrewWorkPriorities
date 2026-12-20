@@ -118,8 +118,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
 
             var charges = new HashSet<Character>();
             foreach (var c in Character.CharacterList)

@@ -11,7 +11,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The integrations (2.22.2 §24): one adapter per other mod, built from its integration.xml (a code adapter when one is
     /// registered for its key, else a data-only adapter), detected at the round start, its facts declared when it is enabled
-    /// and its switch is on, and one load line each ("[CWP 整合] …") whenever the set of lines changes.
+    /// and its switch is on (2.22.10: a code adapter's core facts, what the mod's loaded code brings, at every load whatever
+    /// the switch), and one load line each ("[CWP 整合] …") whenever the set of lines changes.
     /// </summary>
     internal static class Integrations
     {
@@ -90,7 +91,7 @@ namespace CrewWorkPriorities
                 if (adapter.Key.Length == 0) { continue; }
                 IIntegration integration = Code.TryGetValue(adapter.Key, out var make) ? make(adapter) : adapter;
                 all.Add(integration);
-                lines.Add(LineOf(integration, adapter.DisplayName));
+                lines.Add(LineOf(integration, adapter.DisplayName, Core(integration)));
             }
             string text = string.Join("\n", lines);
             if (text == printed) { return; }
@@ -98,15 +99,33 @@ namespace CrewWorkPriorities
             foreach (var line in lines) { Log.Key(LogArea.Safety, line, Color.LightGreen); }
         }
 
-        /// <summary>Detects one adapter, declares its facts when enabled and switched on, and returns its load line.</summary>
-        private static string LineOf(IIntegration integration, string displayName)
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.10, D-10.11): a code adapter's core facts (what the mod's loaded code brings), declared at
+        /// every load before the switch is read and whatever the detection says (the bridge's own test decides); how many
+        /// capabilities it declared.
+        /// </summary>
+        private static int Core(IIntegration integration)
+        {
+            if (integration is not CodeAdapter code) { return 0; }
+            var core = new Facts();
+            try { code.DeclareCore(core); }
+            catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); }
+            return core.CapabilitiesDeclared;
+        }
+
+        /// <summary>
+        /// Detects one adapter, declares its facts when enabled and switched on, and returns its load line (with the core
+        /// capabilities <paramref name="core"/> already declared, said in both cases).
+        /// </summary>
+        private static string LineOf(IIntegration integration, string displayName, int core)
         {
             Detection found;
             try { found = integration.Detect(); }
             catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); return $"[CWP 整合] {displayName}：偵測出錯"; }
             if (!found.Found) { return $"[CWP 整合] {displayName}：沒有啟用"; }
             string head = $"[CWP 整合] {found.Name}{(found.Version.Length > 0 ? " " + found.Version : "")}{(found.Id.Length > 0 ? $"（{found.Id}）" : "")}";
-            if (!Fixes.AdapterOn(integration.Key)) { return head + "：啟用｜轉接關（<Integrations " + integration.Key + "=\"false\">）"; }
+            string coreWords = core > 0 ? $"｜核心能力 {core}（不受開關影響）" : "";
+            if (!Fixes.AdapterOn(integration.Key)) { return head + "：啟用｜轉接關（<Integrations " + integration.Key + "=\"false\">）" + coreWords; }
             var facts = new Facts();
             int fixes = 0, open = 0;
             try
@@ -118,7 +137,7 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); }
-            return head + $"：啟用｜事實：{FactWords(facts)}｜修正：{fixes}｜未修：{open}{(open > 0 ? "（見 cwp_compat）" : "")}";
+            return head + $"：啟用｜事實：{FactWords(facts)}{coreWords}｜修正：{fixes}｜未修：{open}{(open > 0 ? "（見 cwp_compat）" : "")}";
         }
 
         /// <summary>The declared facts in words ("只對自己用 1、物品角色 23"; "沒有").</summary>

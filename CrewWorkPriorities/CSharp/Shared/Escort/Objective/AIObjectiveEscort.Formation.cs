@@ -182,7 +182,9 @@ namespace CrewWorkPriorities
         {
             fights.Clear();
             GapEntries = 0;
+            GapGaveUp = 0;
             AmmoDrops = 0;
+            AmmoDropsUnfed = 0;
         }
 
         /// <summary>"右下方 12 公尺", seen from the charge (that's who has to look there).</summary>
@@ -228,6 +230,7 @@ namespace CrewWorkPriorities
             if (!fights.TryGetValue(charge, out var fight)) { return; }
             double now = Timing.TotalTime;
             if (threat || fight.Enemies.Keys.Any(e => !e.Removed && !e.IsDead && !e.IsIncapacitated && WithinLeash(e))) { fight.Last = now; }
+            // R20 hold: a charge's fight ends after ClearAfter without enemies
             if (now - fight.Last < ClearAfter) { return; }
             fights.Remove(charge);
             var killed = fight.Enemies.Where(e => e.Key.IsDead || e.Key.Removed || e.Key.IsIncapacitated).GroupBy(e => e.Value).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key).ToList();

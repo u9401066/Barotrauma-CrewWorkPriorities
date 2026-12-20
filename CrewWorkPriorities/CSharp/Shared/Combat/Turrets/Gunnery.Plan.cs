@@ -33,9 +33,6 @@ namespace CrewWorkPriorities
         internal static (IReadOnlyList<Gun> Guns, IReadOnlyList<Character> Bots, IReadOnlyList<PlanGun> GunViews, IReadOnlyList<PlanHand> Hands, int Seats, int[] Result) LastPlan =>
             (planGuns, planBots, planGunViews, planHands, planSeats, planResult);
 
-        /// <summary>For the smoke check (2.21.0): how many of the last plan's bots held a post already (they come first).</summary>
-        internal static int LastPlanHolders => planHolders;
-
         /// <summary>
         /// The plan of this update and its differences applied. <paramref name="board"/> (2.21.0, the Gun kind on): who may be
         /// drafted is asked of the roster too (Life/Ship leases, tethers, reflexes) and a damage-control standby is never

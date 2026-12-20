@@ -39,8 +39,7 @@ namespace CrewWorkPriorities
         {
             if (!MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextTest) { return; }
-            nextTest = now + TestInterval;
+            if (!Cadence.Due(ref nextTest, now, TestInterval)) { return; }
             if (test.Objective != null)
             {
                 var manager = (test.Medic.AIController as HumanAIController)?.ObjectiveManager;

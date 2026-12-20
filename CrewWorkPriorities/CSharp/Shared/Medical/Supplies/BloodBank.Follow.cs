@@ -30,6 +30,7 @@ namespace CrewWorkPriorities
         private static void Follow(double now)
         {
             var j = job;
+            // R20 instance: the running draw job's check
             if (now < j.NextCheck) { return; }
             if (j.Draw != null && j.Draw.DrawnAt >= 0.0)
             {

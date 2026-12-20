@@ -91,8 +91,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + Step;
+            if (!Cadence.DueNow(ref nextUpdate, now, Step)) { return; }
             SampleCare(now);
             if (Settings.Watch > 0f) { WatchPatients(now); }
             if (Settings.Mission) { MissionBrief(now); }

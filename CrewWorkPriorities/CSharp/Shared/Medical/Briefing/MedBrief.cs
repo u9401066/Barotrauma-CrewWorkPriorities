@@ -154,6 +154,7 @@ namespace CrewWorkPriorities
             }
             bool started = !standby.TryGetValue(medic, out var was);
             standby[medic] = (place, started ? now : was.Since);
+            // V1 grant: the stand-by objective a pinned Standby board job binds (Gunnery.CareStandby below)
             if (!ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveStandBy)) { ai.ObjectiveManager.AddObjective(new AIObjectiveStandBy(medic, ai.ObjectiveManager)); }
             // 2.21.0: the standby on the work board (Standby kind, care): pinned to this caregiver, bound to its standby objective.
             Gunnery.CareStandby(medic, place, ai.ObjectiveManager);
@@ -269,8 +270,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
             if (TakeLooked(now, out var looked, out var lookedBy)) { Act(lookedBy, looked, now); }
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + Step;
+            if (!Cadence.Due(ref nextUpdate, now, Step)) { return; }
             if (Submarine.MainSub == null) { return; }
             var medic = Speaker();
             if (medic == null) { return; }

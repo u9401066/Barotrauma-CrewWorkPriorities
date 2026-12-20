@@ -136,6 +136,7 @@ namespace CrewWorkPriorities
                 approach[bot] = (now, dist, false);
                 return false;
             }
+            // R20 hold: the approach reading's age per target
             if (now - last.At < ApproachWindow) { return last.Shrank; }
             bool shrank = dist < last.Dist - ApproachStep;
             if (approach.Count > 64) { approach.Clear(); }

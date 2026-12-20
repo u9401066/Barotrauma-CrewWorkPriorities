@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label, bool crisis = false)
         {
             // 2.22.2 review (spec-6): a job started after the battle (§21.6, the combat flag still up) isn't held to peace
-            // (Cond.Peace gave it priority 0 until the flag dropped); Quiet() still ends it.
+            // (Cond.Peace gave it priority 0 until the flag dropped); MayCraft() still ends it.
             var when = !crisis && WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, label, crisis ? CrisisPriority : Priority, when) { Errand = true });
             if (!manager.Objectives.Contains(objective)) { return false; }

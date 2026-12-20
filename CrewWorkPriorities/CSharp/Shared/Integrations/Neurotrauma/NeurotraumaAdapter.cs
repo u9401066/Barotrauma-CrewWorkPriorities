@@ -4,11 +4,12 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Neurotrauma (Neurotrauma CS, workshop 3744761298, 2.1.1; 2.22.2 §24.3). Its bridge and contract stay in this folder
-    /// (<see cref="NtBridge"/>, <see cref="NtContract"/>, <see cref="NeurotraumaCare"/>); its medical packs are data. Declared
-    /// here: what the medical content can do beyond vanilla (<see cref="Capabilities"/>), when the bridge found the mod's
-    /// assembly, and its afflictions' concepts (<see cref="AfflictionAliases"/>), each only when the affliction is loaded.
-    /// The medical code's NtBridge.Present branches are not rewritten to these questions in 2.22.2: turning the adapter off
-    /// would then change decisions, which the switch-off acceptance forbids; the declarations are listed and ready.
+    /// (<see cref="NtBridge"/>, <see cref="NtContract"/>, <see cref="NeurotraumaCare"/>); its medical packs are data.
+    /// 2.22.10 (SPEC-2.22.10 §3.10, D-10.11): its core capabilities (<see cref="CoreCapabilities"/>: surgery, blood types,
+    /// fractures, organs, consciousness) are declared whenever the bridge finds the mod's assembly, whatever
+    /// &lt;Integrations neurotrauma&gt; says, and the medical code asks <see cref="Capabilities"/> for them; the switch turns
+    /// off only the adapter's extras (its afflictions' concepts, <see cref="AfflictionAliases"/>, each only when the
+    /// affliction is loaded).
     /// </summary>
     internal sealed class NeurotraumaAdapter : CodeAdapter
     {
@@ -16,9 +17,9 @@ namespace CrewWorkPriorities
         public NeurotraumaAdapter(DataAdapter data) : base(data) { }
 
         /// <summary>
-        /// 2.22.10 contract (C0, SPEC-2.22.10 §3.10, D-10.11; K2 fills): the core capabilities Neurotrauma's assembly brings.
-        /// K2 declares them whenever the assembly is loaded, independent of &lt;Integrations neurotrauma&gt;, and turns the
-        /// NtBridge.Present call sites into Capabilities.Has; at C0 Declare reads this list exactly as before (same five, same gate).
+        /// 2.22.10 (SPEC-2.22.10 §3.10, D-10.11): the core capabilities Neurotrauma's assembly brings, declared by
+        /// <see cref="DeclareCore"/> whenever the assembly is loaded, independent of &lt;Integrations neurotrauma&gt;. The
+        /// medical call sites that asked "Neurotrauma's code, or this capability" ask the capability alone (lint R37).
         /// </summary>
         internal static readonly Capability[] CoreCapabilities =
         {
@@ -35,13 +36,16 @@ namespace CrewWorkPriorities
             ("pneumothorax", "organ"), ("tamponade", "organ"), ("stroke", "organ"),
         };
 
-        /// <summary>Capabilities (with its code loaded) and aliases.</summary>
+        /// <summary>The core capabilities, with its code loaded (every load, whatever the switch; 2.22.10).</summary>
+        public override void DeclareCore(Facts facts)
+        {
+            if (!NtBridge.Present) { return; }
+            foreach (var capability in CoreCapabilities) { facts.Has(capability); }
+        }
+
+        /// <summary>The extras the switch turns off: its afflictions' concepts (aliases).</summary>
         public override void Declare(Facts facts)
         {
-            if (NtBridge.Present)
-            {
-                foreach (var capability in CoreCapabilities) { facts.Has(capability); }
-            }
             foreach (var (affliction, concept) in Concepts)
             {
                 var id = affliction.ToIdentifier();

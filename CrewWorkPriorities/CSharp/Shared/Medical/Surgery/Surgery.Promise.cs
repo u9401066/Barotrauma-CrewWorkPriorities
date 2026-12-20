@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
             if (p == null) { return null; }
             if (Leases.Holder(SurgeryJobs.OperateKey(p))?.Bot is Character holder && !holder.Removed) { return holder; }
             if (!Settings.Operate || !SurgeryJobs.On || MedicalKnowledge.SurgeryRules is not MedicalKnowledge.SurgeryRulesRow rules) { return null; }
-            if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return null; }
+            if (!Capabilities.Has(Capability.Surgery)) { return null; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
             if (plan.Empty) { return null; }
             Character best = null;
@@ -53,6 +53,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.10 (§3.7, the 2.22.9 "left for later" <c>&lt;Bed reason&gt;</c> ids): the need in the speech language. Traditional
+        /// Chinese says need.Why as written (the surgery's words, a medical.xml row's reason); any other language says
+        /// care.need.surgery or care.need.bed with the affliction's game-localized name, or care.bed.need/care.need.rest without one. Never a
+        /// zh-TW free text in another language (G5).
+        /// </summary>
+        internal static string NeedWords(Need need)
+        {
+            if (Lines.Language.IndexOf("Traditional", System.StringComparison.OrdinalIgnoreCase) >= 0 && !string.IsNullOrEmpty(need.Why)) { return need.Why; }
+            if (need.WhyWhat == null) { return need.Surgical ? Lines.Get("care.bed.need", "需要開刀") : Lines.Get("care.need.rest", "需要躺床休息"); }
+            return need.Surgical ? Lines.Get("care.need.surgery", need.Why, ("what", need.WhyWhat)) : Lines.Get("care.need.bed", need.Why, ("what", need.WhyWhat));
+        }
+
+        /// <summary>
         /// 8M-10: the surgery call's speaker and words. The surgeon itself says "lie down, I'll operate" when it can speak;
         /// otherwise the nearest caregiver (<paramref name="speaker"/>) says the surgeon will come (care.bed.surgeonwill).
         /// Null: no surgeon found (the caller's own words stand).
@@ -61,10 +74,8 @@ namespace CrewWorkPriorities
         {
             if (SurgeonFor(p) is not Character surgeon) { return null; }
             // 2.22.8 review (experience-2/3): both branches are localized lines. 2.22.9 (experience-2): the surgical need has a
-            // line id (care.need.surgery, the affliction's game name in [what]); a medical.xml row's reason stays free text.
-            string spoken = need.WhyWhat != null && Lines.Language.IndexOf("Chinese", System.StringComparison.OrdinalIgnoreCase) < 0
-                ? Lines.Get("care.need.surgery", need.Why, ("what", need.WhyWhat))
-                : Lines.Free(need.Why, "care.bed.need", "需要開刀");
+            // line id (care.need.surgery, the affliction's game name in [what]); 2.22.10: a medical.xml row's too (NeedWords).
+            string spoken = NeedWords(need);
             if (Speech.CanSpeak(surgeon))
             {
                 speaker = surgeon;

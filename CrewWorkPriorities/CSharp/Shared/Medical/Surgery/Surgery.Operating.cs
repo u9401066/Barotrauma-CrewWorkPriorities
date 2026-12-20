@@ -161,6 +161,7 @@ namespace CrewWorkPriorities
             var v = ViewOf(op);
             if (op.Pending is var pending && pending != null)
             {
+                // R20 hold: a step is verified VerifyDelay after it was used
                 if (now - pending.Value.At < VerifyDelay) { return false; }
                 Verify(op, v);
                 if (op.Finished) { return true; }
@@ -191,6 +192,7 @@ namespace CrewWorkPriorities
                     return false;
             }
             // Use or Close.
+            // R20 instance: one operation's next use
             if (now < op.NextUse) { return false; }
             var item = move.Move == Move.Close ? rules.Close : move.Step.Item;
             float before = Measure(op, v, move);
@@ -268,6 +270,7 @@ namespace CrewWorkPriorities
                 (op.NumbSeen, op.NumbAnalgesia, op.NumbOverdose) = (now, analgesia, overdose);
                 return false;
             }
+            // R20 hold: numbness must have been seen 2 s before a dose
             if (now - op.NumbSeen < 2.0) { return false; }
             var id = op.Doses < MaxDoses ? Painkiller(m, p, carriedOnly: true) : null;
             if (id == null)

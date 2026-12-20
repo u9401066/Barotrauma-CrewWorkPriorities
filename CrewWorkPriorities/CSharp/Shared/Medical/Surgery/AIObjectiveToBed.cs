@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
                 gripSince = now;
                 return;
             }
+            // R20 instance: this carry's next go-to
             if (now < nextGoTo) { return; }
             // Within reach but no grip from here: closer (up the ladder to a patient in the hatch).
             float close = !holding ? (reachable ? 40f : 90f) : double.IsNaN(spotAt) ? 40f : 20f;
@@ -173,6 +174,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(hungSince)) { hungSince = now; }
+            // R20 hold: hung on the ladder for HangFor before it lets go
             if (now - hungSince < HangFor) { return false; }
             hungSince = double.NaN;
             character.DeselectCharacter();

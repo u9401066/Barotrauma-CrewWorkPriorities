@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
         {
             if (health == null) { return null; }
             float overdose = NoLimbStrength(health, OpiateOverdose);
+            // R37 nt-presence: Neurotrauma's opiate model (oxygen loss per dose, its arrest and hypoxemia afflictions)
             if (Fixes.CareOpiateGuard.On && NtBridge.Present)
             {
                 if (NoLimbStrength(health, RespiratoryArrest) > 0f) { return "呼吸停止"; }

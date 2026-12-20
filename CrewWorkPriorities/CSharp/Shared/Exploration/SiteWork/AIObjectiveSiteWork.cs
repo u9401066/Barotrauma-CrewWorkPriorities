@@ -97,6 +97,7 @@ namespace CrewWorkPriorities
                 else if (target != null && Hazards.At(character, target.WorldPosition, (target as Item)?.CurrentHull) is Hazards.Hazard danger) { Skip($"那裡{danger.Reason}"); EndJob(false); }
                 return;
             }
+            // R20 instance: this objective's evaluation
             if (now < nextEval) { return; }
             nextEval = now + EvalInterval;
             if (restore ? !NextRepair(now) : !NextPlace(now)) { Finish(null); }

@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
                 fightCalm = now;
                 return;
             }
+            // R20 hold: the fight report waits CalmReset of calm
             if (now - fightCalm < CalmReset) { return; }
             string who = fightMovesBy.Count == 0 ? "" : $"（{string.Join("、", fightMovesBy.OrderByDescending(p => p.Value).Select(p => $"{p.Key.Name} {p.Value}"))}）";
             string ready = double.IsNaN(fightReady) ? "一直沒有人坐到打得到的砲塔" : $"第一座打得到的砲塔有人坐好 {System.Math.Max(0.0, fightReady - fightFrom):0} 秒";

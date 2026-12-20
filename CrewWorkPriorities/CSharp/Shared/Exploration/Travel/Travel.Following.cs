@@ -13,6 +13,7 @@ namespace CrewWorkPriorities
             if (!Settings.FollowTrail || bot.CurrentHull == null || lead.Submarine != bot.Submarine || !WorldState.IsSite(bot.Submarine) || !Trail.HasRoute(lead)) { return false; }
             var s = Of(bot);
             double now = Timing.TotalTime;
+            // R20 instance: one traveller's pause
             if (now < s.PauseUntil) { return false; }
             Begin(s, now);
             return true;
@@ -52,8 +53,10 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool TakesOver(Character bot, Chase s, double now, bool noWay)
         {
+            // R20 instance: one traveller's trail stretch
             if (now < s.Until) { return true; }
             if (s.Until > 0.0) { Pause(bot, s, now, TrailPause); }
+            // R20 instance: one traveller's pause
             if (now < s.PauseUntil) { return false; }
             if (!noWay)
             {
@@ -61,6 +64,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(s.NoWaySince)) { s.NoWaySince = now; }
+            // R20 hold: no way for NoWayGrace before it gives up
             if (now - s.NoWaySince < NoWayGrace) { return false; }
             Begin(s, now);
             s.Logged = false;

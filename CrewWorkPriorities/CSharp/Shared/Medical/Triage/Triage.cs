@@ -172,8 +172,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + SampleInterval;
+            if (!Cadence.DueNow(ref nextUpdate, now, SampleInterval)) { return; }
             foreach (var c in Character.CharacterList)
             {
                 // The crew, and (2.20.7) the passengers and dwellers the crew looks after: their trends and rising signs too.

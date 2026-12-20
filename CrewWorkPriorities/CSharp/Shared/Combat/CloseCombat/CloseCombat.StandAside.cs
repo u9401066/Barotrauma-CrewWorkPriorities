@@ -94,8 +94,7 @@ namespace CrewWorkPriorities
         {
             if (!Active) { return; }
             double now = Timing.TotalTime;
-            if (now < nextAside) { return; }
-            nextAside = now + AsideGap;
+            if (!Cadence.Due(ref nextAside, now, AsideGap)) { return; }
             long started = Perf.Begin();
             try { AsideTick(now); }
             catch (Exception e) { ModLog.Error("CloseCombat.Aside", e); }
@@ -112,9 +111,6 @@ namespace CrewWorkPriorities
             Coordinate(Rule.NoMelee, bot, $"{enemy.DisplayName} 有武器，{shooter?.Name ?? "有人"} 在開槍", at: now);
         }
 
-        /// <summary>The bot is in SELF_DEFENCE against <paramref name="enemy"/>.</summary>
-        internal static bool InSelfDefence(Character bot, Character enemy) => aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && l.Self;
-
         /// <summary>
         /// Self-defence lets the bot swing (2.21.3 review): grabbed, or no way to get away (hit hand to hand or cornered with no
         /// retreat). Pursued only, it fights back with what it may (a gun) and NO_MELEE stays while someone else shoots.
@@ -130,9 +126,6 @@ namespace CrewWorkPriorities
 
         /// <summary>A self-defence that keeps NO_MELEE: pursued, or shooting back up close (review fix 2).</summary>
         private static bool GunOnly(string why) => why == Chased || why == ShootBack;
-
-        /// <summary>The bot stands aside from <paramref name="enemy"/> (latched, not defending itself).</summary>
-        internal static bool StoodAside(Character bot, Character enemy) => aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && !l.Self;
 
         /// <summary>Every latch: bot, enemy, since, in self-defence, since when and why (the monitors).</summary>
         internal static IEnumerable<(Character Bot, Character Enemy, double Since, bool Self, double SelfSince, string SelfWhy)> Latches() =>

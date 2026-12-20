@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
             if (!Cadence.Due(ref nextWatch, now, WatchStep)) { return; }
             try
             {
+                // R37 nt-presence: the temporary-fix watch (7) reads Neurotrauma's own needle and code-driven afflictions
                 if (NtBridge.Present) { WatchTemporary(now); }
                 WatchArrest(now);
             }

@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
         private KitNeed NextKit(double now)
         {
             if (job == Job.Kit && kitObjective != null && kitNeed != null) { return kitNeed; }
+            // R20 instance: this escort objective's cached kit need
             if (now < kitCheckUntil) { return cachedNeed; }
             kitCheckUntil = now + KitCheckInterval;
             lastNeeds = BuildNeeds();

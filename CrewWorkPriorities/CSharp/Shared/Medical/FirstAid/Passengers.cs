@@ -166,8 +166,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextCheck) { return; }
-            nextCheck = now + CheckInterval;
+            if (!Cadence.DueNow(ref nextCheck, now, CheckInterval)) { return; }
             treating.RemoveWhere(pair => pair.Medic.Removed || pair.Medic.AIController is not HumanAIController mai || MedicDuty.RescueTarget(mai) != pair.Passenger);
             foreach (var c in Character.CharacterList)
             {

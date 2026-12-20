@@ -115,6 +115,7 @@ namespace CrewWorkPriorities
                 // Vanilla never looks by itself: between two looks of ours it keeps what was decided.
                 ___checkScooterTimer = Math.Max(___checkScooterTimer, 0.1f);
                 if (held == null) { ___useScooter = false; }
+                // R20 instance: one bot's scooter hand
                 if (now < hand.NextLook) { return; }
                 hand.NextLook = now + LookInterval;
                 var target = __instance.Target;

@@ -13,8 +13,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextRecord) { return; }
-            nextRecord = now + RecordInterval;
+            if (!Cadence.Due(ref nextRecord, now, RecordInterval)) { return; }
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.OnOurTeam() || !c.IsHuman) { continue; }

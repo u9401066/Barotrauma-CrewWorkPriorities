@@ -93,6 +93,7 @@ namespace CrewWorkPriorities
         internal static int LowestArmRank()
         {
             double now = Timing.TotalTime;
+            // R20 hold: the cached lowest rank's age
             if (now - lowestRank.At < RoleCache) { return lowestRank.Rank; }
             int rank = int.MaxValue;
             foreach (var c in Character.CharacterList)

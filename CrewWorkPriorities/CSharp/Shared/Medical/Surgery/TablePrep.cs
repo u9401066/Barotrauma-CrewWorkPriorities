@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
 
         private static void Update()
         {
-            if (!Config.Enabled || !Config.IsAuthority || !Surgery.Settings.Enabled || !Surgery.Settings.Prep || !(NtBridge.Present || Capabilities.Has(Capability.Surgery))) { return; }
+            if (!Config.Enabled || !Config.IsAuthority || !Surgery.Settings.Enabled || !Surgery.Settings.Prep || !Capabilities.Has(Capability.Surgery)) { return; }
             double now = Timing.TotalTime;
             Settle(now);
             if (job != null || now < next) { return; }

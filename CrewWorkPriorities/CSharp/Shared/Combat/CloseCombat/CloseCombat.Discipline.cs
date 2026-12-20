@@ -108,6 +108,7 @@ namespace CrewWorkPriorities
                 if (bursts.Count > 64) { bursts.Clear(); }
                 bursts[bot] = burst = new Burst();
             }
+            // R20 instance: one shooter's burst pause
             if (now < burst.PauseUntil) { return false; }
             if (now - burst.Last > BurstGap) { burst.Rounds = 0; }
             float success = gun.DegreeOfSuccess(bot);

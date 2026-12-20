@@ -39,6 +39,7 @@ namespace CrewWorkPriorities
         {
             if (Submarine.MainSub == null) { return; }
             if (double.IsNaN(roundStart)) { roundStart = now; }
+            // R20 hold: the mission brief waits BriefAfter from the round start
             if (now - roundStart < BriefAfter) { return; }
             var mission = Patients.RescueMission();
             if (mission == null) { return; }

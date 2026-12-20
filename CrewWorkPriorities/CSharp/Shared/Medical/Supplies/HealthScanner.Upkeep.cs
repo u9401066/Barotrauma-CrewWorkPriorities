@@ -94,8 +94,7 @@ namespace CrewWorkPriorities
         /// <summary>Every <see cref="SpareListInterval"/> seconds: the spares needing a cell, and the count for cwp_status.</summary>
         private static void ListSpares(double now)
         {
-            if (now < nextSpareList) { return; }
-            nextSpareList = now + SpareListInterval;
+            if (!Cadence.Due(ref nextSpareList, now, SpareListInterval)) { return; }
             needy.Clear();
             inMedbay.Clear();
             sparesTotal = sparesCharged = 0;
@@ -191,8 +190,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpkeep) { return; }
-            nextUpkeep = now + UpkeepInterval;
+            if (!Cadence.Due(ref nextUpkeep, now, UpkeepInterval)) { return; }
             ListSpares(now);
             ForgetCharged();
             // Like Recharge's scanner chores: a crewmate is sent across the sub only in peace (a cell already carried goes in any time).

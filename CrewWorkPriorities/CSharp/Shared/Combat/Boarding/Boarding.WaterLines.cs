@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
                     if (speaker == null) { continue; }
                     ep.NobodySaid = now;
                     if (Speech.Say(speaker, Talk.Alert, Topic.Escort, Lines.Get("water.nobody", "[player]，船上派不出人去支援你（[why]），先往船上撤！",
-                        ("player", charge.DisplayName), ("why", WhyWords(dead.Reason, ep))), $"cwpwaternobody{charge.ID}", $"water:{charge.ID}", Speech.LifeWarning, 60f))
+                        ("player", charge.DisplayName), ("why", SaidWhy(dead, ep))), $"cwpwaternobody{charge.ID}", $"water:{charge.ID}", Speech.LifeWarning, 60f))
                     {
                         Nobody++;
                     }
@@ -235,15 +235,34 @@ namespace CrewWorkPriorities
             /// <summary>Where a reason's kind ends.</summary>
             private static readonly char[] Cut = { '：', '（', '，' };
 
-            /// <summary>The [why] of water.nobody in the speech language (the existing risk and incident words).</summary>
-            private static string WhyWords(string reason, Episode ep)
+            /// <summary>
+            /// The [why] of water.nobody in the speech language. 2.22.10 (SPEC-2.22.10 §3.7, D-10.10): a switch over the dead
+            /// letter's <see cref="WhyId"/> (the board's own when it set one, else read from its journal reason by
+            /// <see cref="WhyOf"/>), with water.why.* where the water wording differs (stay, lane, risk, busy, nobody) and the
+            /// generic why.* words (<see cref="WhyWords.Of"/>) for the rest. O(1), no allocation.
+            /// </summary>
+            private static string SaidWhy(WorkBoard.DeadLetter dead, Episode ep) => (dead.Why != WhyId.None ? dead.Why : WhyOf(dead.Reason, ep)) switch
             {
                 // 2.22.6.1 H6: the stay window is named as such (12-18: 「（砲火射界）」 read as a turret lane; the lane keeps its word).
-                if (reason == HazardMap.BarredOutside) { return Lines.Get("water.why.stay", "不出艙的時段（敵船砲塔在射程內）"); }
-                if (ep.Lane != null && reason == ep.Lane) { return Lines.Get("risk.term.lane", "砲火射界"); }
-                if (reason != null && reason.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal)) { return Lines.Get("risk.term.high", "風險太高"); }
-                if (reason == "沒有人有空" || (reason != null && reason.StartsWith("人手都在", StringComparison.Ordinal))) { return Lines.Get("incident.why.busy", "大家都走不開"); }
-                return Lines.Get("incident.why.nobody", "沒有人能動");
+                WhyId.StayInside => Lines.Get("water.why.stay", "不出艙的時段（敵船砲塔在射程內）"),
+                WhyId.Lane => Lines.Get("water.why.lane", "會擋到砲火射界"),
+                WhyId.Danger => Lines.Get("water.why.risk", "外面太危險"),
+                WhyId.Busy => Lines.Get("water.why.busy", "人手都在忙"),
+                WhyId.Nobody => Lines.Get("water.why.nobody", "沒有人能出去"),
+                WhyId other => WhyWords.Of(other),
+            };
+
+            /// <summary>
+            /// The water reason of a dead letter's journal text (the board's reason before it carries a <see cref="WhyId"/>):
+            /// the stay-inside window, the charge's turret lane, the board's risk refusal, everyone busy; else nobody.
+            /// </summary>
+            internal static WhyId WhyOf(string reason, Episode ep)
+            {
+                if (reason == HazardMap.BarredOutside) { return WhyId.StayInside; }
+                if (ep?.Lane != null && reason == ep.Lane) { return WhyId.Lane; }
+                if (reason != null && reason.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal)) { return WhyId.Danger; }
+                if (reason == "沒有人有空" || (reason != null && reason.StartsWith("人手都在", StringComparison.Ordinal))) { return WhyId.Busy; }
+                return WhyId.Nobody;
             }
 
             /// <summary>Who tells the player: a bot escort out with him, else the nearest managed bot that can speak.</summary>

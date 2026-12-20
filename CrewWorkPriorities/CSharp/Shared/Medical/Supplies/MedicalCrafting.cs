@@ -144,10 +144,10 @@ namespace CrewWorkPriorities
         /// is put down when this ends (<see cref="Follow"/>); a fire below the damage-control threshold used to let a
         /// new step start. 2.22.8 arrestfirst (8M-13): nor anyone of the crew in arrest (the crisis craft, which saves a life, is not this).
         /// </summary>
-        private static bool Quiet() => Calm() && !(Fixes.CareArrestFirst.On && Resuscitation.AnyCrewArrest());
+        private static bool MayCraft() => ShipMode.Gate(ShipGate.MedicalCraft) && !(Fixes.CareArrestFirst.On && Resuscitation.AnyCrewArrest());
 
-        /// <summary><see cref="Quiet"/> without the arrest (the 2.22.7 test: the crisis craft's words).</summary>
-        private static bool Calm() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
+        // 2.22.10 (§3.6, D-10.6): the old private Calm() (no combat flag or after a held battle, no damage control, no fire team,
+        // not boarded) is ShipMode.Gate(ShipGate.MedicalCraft), the same expression read once a second (A-10.2).
 
         /// <summary>
         /// 2.22.2 §21.6 (postbattlecare, retired into the base in 2.22.9): the enemy vessel is held off or beaten (Contained, Recovered, or
@@ -166,9 +166,8 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             TrackCarried(now);
             PlanStep(now);
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
-            bool quiet = Quiet();
+            if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
+            bool quiet = MayCraft();
             // 2.22.6 (§3.7): on the board the job's Wanted puts the normal job down (the board withdraws it), a crisis craft
             // is never put down for the crisis; the module's own put-down only for a job left when the board's jobs went off.
             bool board = OnBoard;

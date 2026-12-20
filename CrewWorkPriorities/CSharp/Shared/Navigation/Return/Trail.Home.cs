@@ -276,6 +276,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(s.LostSince)) { s.LostSince = now; }
+            // R20 hold: lost for LostTime before vanilla gets a look
             if (now - s.LostSince < LostTime) { return false; }
             // Vanilla gets another look every now and then (the sub may have come closer).
             if ((now - s.LostSince) % LostLook < 2.0) { return false; }

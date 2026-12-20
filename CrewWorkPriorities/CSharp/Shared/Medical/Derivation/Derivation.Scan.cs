@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
             }
             added.Kind = !prefab.IsBuff ? Kind.Harm : Protects(prefab) ? Kind.Protection : Kind.Buff;
             // Neurotrauma works its own afflictions out in code: whether they go down isn't in their definition.
-            bool driven = NtBridge.Present && NtBridge.Affliction(id.Value) != null;
+            bool driven = NtBridge.Affliction(id.Value) != null; // null without its assembly (2.22.10, §3.10)
             added.Lasting = !driven && !Decays(prefab);
             return added;
         }
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float HealsBelow(AfflictionPrefab prefab)
         {
-            if (prefab?.configElement?.Element is not XElement element || (NtBridge.Present && NtBridge.Affliction(prefab.Identifier.Value) != null)) { return 0f; }
+            if (prefab?.configElement?.Element is not XElement element || NtBridge.Affliction(prefab.Identifier.Value) != null) { return 0f; }
             var ranges = element.Elements().Where(e => Is(e, "Effect"))
                 .Select(e => (Number(e, "minstrength", 0f), Number(e, "maxstrength", 0f), Number(e, "strengthchange", 0f))).ToList();
             return SelfHealsBelow(ranges);

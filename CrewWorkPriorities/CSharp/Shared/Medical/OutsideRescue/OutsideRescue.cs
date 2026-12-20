@@ -119,8 +119,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + Interval;
+            if (!Cadence.DueNow(ref nextUpdate, now, Interval)) { return; }
             if (!OnBoard)
             {
                 if (runList.Count > 0) { CancelRuns("出艙救援交給原版"); }

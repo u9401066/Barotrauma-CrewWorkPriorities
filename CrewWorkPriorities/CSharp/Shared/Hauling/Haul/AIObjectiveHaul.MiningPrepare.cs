@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
                 ClearJobs(suitUp);
                 return true;
             }
+            // R20 instance: this haul's readiness check
             if (now < nextReadyCheck) { return true; }
             nextReadyCheck = now + ReadyInterval;
             ClearJobs(null);

@@ -42,6 +42,8 @@ namespace CrewWorkPriorities
         private static double lastSign = double.NegativeInfinity;
         /// <summary>When the window opened.</summary>
         private static double openedAt;
+        /// <summary>When the armedwindow rule last shut the window for a settled craft (NaN: not this round).</summary>
+        private static double settledShutAt = double.NaN;
         /// <summary>The last reason, in words ("敵船 X 有砲塔，在 80 公尺內").</summary>
         private static string why;
         private static double nextCheck;
@@ -73,6 +75,8 @@ namespace CrewWorkPriorities
             exemptNoted.Clear();
             turnedBack.Clear();
             SettledCloses = 0;
+            ReopenedSoon = 0;
+            settledShutAt = double.NaN;
         }
 
         /// <summary>Why nobody goes outside now (null: the window is shut). Outside welding asks it.</summary>
@@ -122,8 +126,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Refresh(double now)
         {
-            if (now < nextCheck) { return; }
-            nextCheck = now + CheckInterval;
+            if (!Cadence.DueNow(ref nextCheck, now, CheckInterval)) { return; }
             string sign = null, settled = null;
             if (Submarine.MainSub != null)
             {
@@ -156,6 +159,13 @@ namespace CrewWorkPriorities
             {
                 openedAt = now;
                 calledIn = 0;
+                // 2.22.10 live check (armedwindow): the craft called settled showed a sign again within stayhold.
+                if (now - settledShutAt < Fixes.StayHold.Value)
+                {
+                    ReopenedSoon++;
+                    Journal.Note(Tag, $"（自檢）{now - settledShutAt:0} 秒前判定敵船已壓制而解除，又出現：{why}（armedwindow）", always: true);
+                }
+                settledShutAt = double.NaN;
                 refused.Clear();
                 turnedBack.Clear();
                 Journal.Note(Tag, $"{why} → 非救命的工作不出艙，在船外的人回船內（stayinside）", always: true);
@@ -164,7 +174,11 @@ namespace CrewWorkPriorities
             else if (!open && was)
             {
                 string calm = settled ?? $"敵船 {Fixes.StayHold.Value:0} 秒沒有動靜";
-                if (settled != null) { SettledCloses++; }
+                if (settled != null)
+                {
+                    SettledCloses++;
+                    settledShutAt = now;
+                }
                 Journal.Note(Tag, $"{calm} → 解除（開了 {now - openedAt:0} 秒；擋下 {refused.Count} 人的出艙路線、叫回 {calledIn} 人）", always: true);
                 held.Clear();
                 exemptNoted.Clear();
@@ -237,6 +251,12 @@ namespace CrewWorkPriorities
 
         /// <summary>Windows the armedwindow rule shut at once because the craft had settled (the 戰鬥協助 round line reads it).</summary>
         internal static int SettledCloses { get; private set; }
+
+        /// <summary>
+        /// 2.22.10 live check (armedwindow): windows that opened again within stayhold of a settled close this round (the
+        /// craft called settled fired, was manned or hit one of us again); 0 when the settle call held.
+        /// </summary>
+        internal static int ReopenedSoon { get; private set; }
 
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-4, &lt;CombatFixes armedwindow&gt;): the craft's EnemyVessel incident is Contained, Recovered

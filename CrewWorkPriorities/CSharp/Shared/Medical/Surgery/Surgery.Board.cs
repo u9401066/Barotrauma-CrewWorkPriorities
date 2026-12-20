@@ -133,6 +133,7 @@ namespace CrewWorkPriorities
             op.LastActed = double.NaN;
             (op.FetchId, op.FetchSince, op.FetchStarted, op.FetchHave, op.WalkSaid) = (null, double.NaN, double.NaN, 0, false);
             op.Objective = new AIObjectiveOperate(closer, manager, op);
+            // V1 grant: the closer the board granted (2.22.9)
             manager.AddObjective(op.Objective);
             opClosedUp++;
             Log.Problem(LogArea.Medical, $"[CWP 手術] {p.Name} 開刀開到一半（{left}）→ {closer.Name} 去縫合", Microsoft.Xna.Framework.Color.Orange);

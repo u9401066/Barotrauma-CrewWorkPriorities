@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             if (flips.Count > 400 || (flips.Count > 0 && now - flips[0].Time > Keep)) { flips.RemoveAll(c => now - c.Time > Keep || c.Bot.Removed); }
             if (!flip) { return; }
             quick++;
+            // R20 instance: one bot's hand, said at most once a minute
             if (now - hand.Said < 60.0) { return; }
             hand.Said = now;
             Log.Line($"[CWP 助推器] {bot.Name}：助推器不到 {QuickFlip:0} 秒就{(held ? "收起又拿出來" : "拿出又收起來")}（不該發生：有別的地方在搶著拿）", Color.Orange);

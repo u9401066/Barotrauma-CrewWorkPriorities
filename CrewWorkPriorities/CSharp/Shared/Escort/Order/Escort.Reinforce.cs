@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
         {
             var bot = sortie.Bot;
             var objective = sortie.Objective;
-            // R36 kept helpboard 2.22.10 (errand 18: helpboard off, or the board's jobs off; on, Escort.Sortie.cs publishes the sortie)
+            // R36 kept helpboard 2.23 (errand 18: helpboard off, or the board's jobs off; on, Escort.Sortie.cs publishes the sortie)
             RosterSweep.Claim(bot, ErrandSource.Sortie, bot.ID, $"增援@{sortie.Charge.Name}", "Escort", WorkClass.Station, null, objective,
                 held: () => sorties.TryGetValue(bot, out var s) && s == sortie, lapse: () => sortie.Lapsed = true,
                 working: () => Executor.Alive(escortOf, objective));
@@ -265,6 +265,7 @@ namespace CrewWorkPriorities
         private static Sortie StartSortie(Character bot, AIObjectiveManager manager, Character charge, Identifier option, bool board, double now)
         {
             var objective = new AIObjectiveEscort(bot, manager, charge, option, 1f) { Auto = true };
+            // V1 grant: the sortie the board granted (Escort.Sortie StartCalled, helpboard on); the helpboard=false pick is kept to 2.23
             manager.AddObjective(objective);
             var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now, Sent = now, Board = board };
             sorties[bot] = sortie;
@@ -365,7 +366,7 @@ namespace CrewWorkPriorities
             {
                 if (c == charge || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 // 2.21: the common part through the roster (far work: a tethered bot, the reactor warden, stays aboard).
-                // R36 kept helpboard 2.22.10: this pick runs only with helpboard off or the board's jobs off (Escort.Sortie.cs).
+                // R36 kept helpboard 2.23: this pick runs only with helpboard off or the board's jobs off (Escort.Sortie.cs).
                 if (!RosterSweep.Free(c, SortieNeed, "Escort.PickReinforcement")) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;

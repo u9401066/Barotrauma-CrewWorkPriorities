@@ -187,9 +187,12 @@ namespace CrewWorkPriorities
         private static readonly Identifier SeizureId = "seizure".ToIdentifier();
 
         /// <summary>The signs are read: the setting is on and Neurotrauma is there (without it nothing changes).</summary>
-        /// <remarks>2.22.7 (carried over from 2.22.6): or another adapter declared organ or consciousness signs (Capabilities).</remarks>
+        /// <remarks>
+        /// 2.22.7 (carried over from 2.22.6): or another adapter declared organ or consciousness signs (Capabilities). 2.22.10
+        /// (§3.10): Neurotrauma's code declares both whenever it is loaded, so the capabilities alone answer.
+        /// </remarks>
         internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled &&
-            (NtBridge.Present || Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness));
+            (Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness));
 
         /// <summary>The ids read for the signs: every sign, and what holds one (the needle), built on first use.</summary>
         private static string[] sampled;

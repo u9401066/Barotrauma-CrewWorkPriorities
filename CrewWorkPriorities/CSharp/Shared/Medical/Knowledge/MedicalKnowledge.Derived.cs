@@ -169,13 +169,6 @@ namespace CrewWorkPriorities
             return affliction.TreatmentThreshold > affliction.MaxStrength ? 0f : value;
         }
 
-        /// <summary>This item is used by its derived effects this round.</summary>
-        internal static bool IsDerived(Identifier item)
-        {
-            Build();
-            return derivedUsed.Contains(item);
-        }
-
         /// <summary>What the derivation made of this item this round (null: it has a declaration or a row, or looks nothing like medicine).</summary>
         internal static DerivedItem DerivedOf(Identifier item)
         {

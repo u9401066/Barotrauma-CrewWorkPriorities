@@ -48,6 +48,7 @@ namespace CrewWorkPriorities
         /// <summary>Out there: an uncovered hostile that matters, close to the miner, sends it home (not when the player insisted).</summary>
         private void LookOutside(double now)
         {
+            // R20 instance: this haul's look around
             if (now < nextLook) { return; }
             nextLook = now + LookInterval;
             Vector2 me = character.WorldPosition;

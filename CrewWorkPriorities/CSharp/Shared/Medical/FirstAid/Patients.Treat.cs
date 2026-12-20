@@ -170,14 +170,6 @@ namespace CrewWorkPriorities
         internal static bool LeasedTo(Character bot, Character p) =>
             bot != null && p != null && WorkBoard.IsOn(WorkKind.Treat) && Leases.Holder(TreatKey(p))?.Bot == bot;
 
-        /// <summary>For the smoke check: the caregiver order for this patient on the rows of now (empty without a published task).</summary>
-        internal static List<(int Id, CareStep Step)> LiveOrder(Character p, Dictionary<int, Character> byId)
-        {
-            if (!CareOffer(p, out var offer)) { return new List<(int, CareStep)>(); }
-            var rows = CareRows(p, offer, byId);
-            return CareOrder(new CarePatient(p.ID, offer.Class == WorkClass.Life, IsVipPatient(p) || IsUrgent(p), Outsider(p)), rows, CaregiversBySkill);
-        }
-
         /// <summary>The Treat task's offer published this second (false: none).</summary>
         internal static bool CareOffer(Character p, out WorkOffer offer)
         {

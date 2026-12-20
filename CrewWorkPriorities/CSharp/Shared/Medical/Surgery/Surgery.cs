@@ -187,8 +187,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextGuard) { return; }
-            nextGuard = now + 0.5;
+            if (!Cadence.DueNow(ref nextGuard, now, 0.5)) { return; }
             try
             {
                 if (!Active)
@@ -201,8 +200,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 Guard(now);
-                if (now < nextTick) { return; }
-                nextTick = now + 1.0;
+                if (!Cadence.DueNow(ref nextTick, now, 1.0)) { return; }
                 if (now >= nextStations)
                 {
                     nextStations = now + 5.0;
