@@ -34,12 +34,12 @@ namespace CrewWorkPriorities
         internal static IReadOnlyList<Hull> BurningRooms => burning;
 
         /// <summary>
-        /// The clock a fire's offers carry (the team's, its doors', its open offer): the proxy clock with fireclock on,
-        /// else the 2.21.0 fake 60 s.
+        /// The clock a fire's offers carry (the team's, its doors', its open offer): the proxy clock (2.22.9: &lt;DamageFixes
+        /// fireclock&gt; is retired, always on); no room: the 2.21.0 60 s.
         /// </summary>
         internal static float ClockFor(Hull hull)
         {
-            if (!Fixes.FireClock.On || hull == null) { return ClaimClock; }
+            if (hull == null) { return ClaimClock; }
             if (clocks.TryGetValue(hull, out var known)) { return known.Seconds; }
             return ProxyClock(hull, out _);
         }
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         private static void UpdateClocks()
         {
             clocks.Clear();
-            if (!Fixes.FireClock.On || !Config.IsAuthority || burning.Count == 0) { return; }
+            if (!Config.IsAuthority || burning.Count == 0) { return; }
             double now = Timing.TotalTime;
             if (now - hazardsAt >= HazardRescan) { ScanHazards(now); }
             foreach (var hull in burning)

@@ -110,8 +110,8 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupAbandon", e); }
         }
 
-        /// <summary>Docked at home with &lt;HomeFixes stationtidy&gt;: the spin is watched and filtered.</summary>
-        private static bool Watching() => Fixes.StationTidy.On && HomeScope.Joined;
+        /// <summary>Docked at home: the spin is watched and filtered.</summary>
+        private static bool Watching() => HomeScope.Joined;
 
         /// <summary>
         /// The cleanup filter's 2.22.1 part (CleanupTargetPostfix, while docked at home with &lt;HomeFixes stationtidy&gt;):

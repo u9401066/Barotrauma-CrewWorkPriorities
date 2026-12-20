@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
         {
             ledgerRan[(int)LedgerPart.Hull] = c.Now;
             int n = 0;
-            if (Fixes.IncidentBreach.On && !StockLedger.WritesWeldFuel(c.Now))
+            if (!StockLedger.WritesWeldFuel(c.Now))
             {
                 c.Stock(WeldFuelLevel(c.Now));
                 n++;

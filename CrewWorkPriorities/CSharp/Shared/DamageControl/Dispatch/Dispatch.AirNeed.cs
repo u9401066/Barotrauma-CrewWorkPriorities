@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A raised air need starts damage control (read by DamageControl.Refresh with the other triggers).</summary>
         internal static bool AirStarts =>
-            Fixes.AirNeed.On && Config.Enabled && Config.IsAuthority && Timing.TotalTime - airStartAt < AirHold;
+            Config.Enabled && Config.IsAuthority && Timing.TotalTime - airStartAt < AirHold;
 
         /// <summary>
         /// The 維生 domain's Respond cell: the air need when a known air countdown within the dispatch's horizon runs and a
@@ -49,7 +49,6 @@ namespace CrewWorkPriorities
         {
             // 2.22.6.1 (power-5): the starved cause comes from the 2.22.3 diagnosis (<ShipFixes starvedwhy>); nobody is sent to the power yet (2.22.8).
             const string Note = "製氧機壞了或沒電才發需求；沒電時寫缺電診斷的原因，還不派人去處理電源（2.22.8）";
-            if (!Fixes.AirNeed.On) { return global::CrewWorkPriorities.Stage.Off("<ShipFixes airneed> 關"); }
             if (!Config.Enabled || !Config.IsAuthority) { return global::CrewWorkPriorities.Stage.Partial(Note, 0); }
             Countdown air = default;
             bool any = false;

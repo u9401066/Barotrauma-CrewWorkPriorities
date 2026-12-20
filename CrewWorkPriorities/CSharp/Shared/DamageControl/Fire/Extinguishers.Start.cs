@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
                     bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
             }
@@ -68,8 +68,7 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestDistance = float.MaxValue;
-            var need = FreeNeed.Legacy(priority, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer, FreeFlags.MainSub | FreeFlags.BothHands,
-                bracket.CurrentHull, WorkClass.Ship);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, priority, bracket.CurrentHull, FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer);
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }

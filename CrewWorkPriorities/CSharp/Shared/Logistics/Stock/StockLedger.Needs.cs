@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string MoveWhy(Row row, double now)
         {
-            if (row.Id.Kind == StockKind.Storage) { return Covered && Fixes.Surplus.On ? "在家把多的搬去哨站" : null; }
+            if (row.Id.Kind == StockKind.Storage) { return Covered ? "在家把多的搬去哨站" : null; }
             var r = row.Count;
             if (r == null) { return null; }
             if (row.Side == HomeSide.Station) { return Covered && r.Gap.Drawable > 0 ? $"船上多的 {r.Gap.Drawable} 個帶去哨站" : null; }

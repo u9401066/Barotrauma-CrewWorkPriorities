@@ -4,6 +4,8 @@
 // fight; APPROX: the gunnery post's share of everyone aboard, Gunnery.PostStake's rule). The old pick's preferences
 // (loaders in their profile, not the medic) become seconds on the appraisal (APPROX: 10 s and 20 s, the old score's
 // weights in its own units). Wiring (C0): App/BoardKinds.Logistics calls Publish once a second.
+// 2.22.9 (K4, SPEC-2.22.9 §3.11, D-7.2): the run table (2.21's Dictionary<Item, Run> runs) is folded into the turret's
+// BoardJob.State: the run under way at a turret is its job's state, the old pick's (jobswave2, kept to 2.22.10) included.
 using Barotrauma;
 using System.Collections.Generic;
 
@@ -23,29 +25,47 @@ namespace CrewWorkPriorities
         private static bool combat;
         /// <summary>The gun the last Update found needing a run (on the board; null: none).</summary>
         private static Gunnery.Gun pending;
-        /// <summary>One board job per turret, with its label (made once).</summary>
+        /// <summary>One board job per turret, with its label (made once); the run under way at the turret is the job's State.</summary>
         private static readonly Dictionary<Item, (BoardJob Job, string Label)> turretJobs = new Dictionary<Item, (BoardJob, string)>();
+
+        /// <summary>The run under way at <paramref name="turret"/> (null: none).</summary>
+        private static Run RunOf(Item turret) => turret != null && turretJobs.TryGetValue(turret, out var e) ? e.Job.State as Run : null;
+
+        /// <summary>A run is under way at any turret (the old "one run at a time").</summary>
+        private static bool AnyRun()
+        {
+            foreach (var e in turretJobs.Values)
+            {
+                if (e.Job.State is Run) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The turret's board job and label, made once (the label names <paramref name="gunName"/>).</summary>
+        private static (BoardJob Job, string Label) EntryFor(Item turret, string gunName)
+        {
+            if (turretJobs.TryGetValue(turret, out var entry)) { return entry; }
+            var t = turret;
+            entry = (new BoardJob
+            {
+                Appraise = (bot, offer) => Appraise(t, bot),
+                Act = lease => Act(t, lease),
+                Wanted = () => Wanted(t),
+                Ended = (lease, end, why) => Ended(t, lease),
+                Group = BoardGroup,
+                Closed = ChoreBoard.Counted, // 2.22.7 merge: a wave-2 job (capped, counted in 雜務, end refined)
+            }, $"送彈：{gunName}");
+            turretJobs[turret] = entry;
+            return entry;
+        }
 
         /// <summary>Once a second (BoardJobs.Sources): the pending run, while no run is under way and the fight is on.</summary>
         internal static void Publish(double now)
         {
             var gun = pending;
-            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || runs.Count > 0 || !Needs(gun.Item)) { return; }
+            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || AnyRun() || !Needs(gun.Item)) { return; }
             var turret = gun.Item;
-            if (!turretJobs.TryGetValue(turret, out var entry))
-            {
-                var t = turret;
-                entry = (new BoardJob
-                {
-                    Appraise = (bot, offer) => Appraise(t, bot),
-                    Act = lease => Act(t, lease),
-                    Wanted = () => Wanted(t),
-                    Ended = (lease, end, why) => Ended(t, lease),
-                    Group = BoardGroup,
-                    Closed = ChoreBoard.Counted, // 2.22.7 merge: a wave-2 job (capped, counted in 雜務, end refined)
-                }, $"送彈：{gun.Name}");
-                turretJobs[turret] = entry;
-            }
+            var entry = EntryFor(turret, gun.Name);
             var s = states[turret];
             var key = new WorkKey(WorkKind.Job, turret.ID, (int)ErrandSource.TurretAmmo);
             entry.Job.Offer = new WorkOffer(key, entry.Label, "TurretAmmo", LeaseRules.ClassValue(WorkClass.Ship), siteHull: s.Loader.Item.CurrentHull?.ID ?? 0,
@@ -65,7 +85,7 @@ namespace CrewWorkPriorities
         private static Appraisal Appraise(Item turret, Character bot)
         {
             if (!states.TryGetValue(turret, out var s) || s.Loader == null) { return Appraisal.Blocked("砲塔沒有要補的"); }
-            if (runs.TryGetValue(turret, out var run) && run.Bot != bot) { return Appraisal.Blocked("別人在送"); }
+            if (RunOf(turret) is Run run && run.Bot != bot) { return Appraisal.Blocked("別人在送"); }
             if (!ChoreBoard.Able(bot) || Gunnery.IsGunner(bot) || !WorldState.IsAboard(bot, Submarine.MainSub)) { return Appraisal.Blocked("不能去"); }
             if (!s.Loader.Item.IsInteractable(bot)) { return Appraisal.Blocked("碰不到裝填口"); }
             var manager = ManagerOf(bot);
@@ -96,8 +116,8 @@ namespace CrewWorkPriorities
         private static Actuation Act(Item turret, BoardLease lease)
         {
             var gun = pending;
-            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || runs.Count > 0 || !Needs(turret)) { return null; }
-            if (!Begin(lease.Bot, turret, gun.Name, gun.Gunner, states[turret], lease) || !runs.TryGetValue(turret, out var run) || run.Lease != lease) { return null; }
+            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || AnyRun() || !Needs(turret)) { return null; }
+            if (!Begin(lease.Bot, turret, gun.Name, gun.Gunner, states[turret], lease) || RunOf(turret) is not Run run || run.Lease != lease) { return null; }
             pending = null;
             return ChoreBoard.Bound(run.Objective, (float)RunnerWait);
         }
@@ -106,8 +126,8 @@ namespace CrewWorkPriorities
         private static bool Wanted(Item turret)
         {
             if (!ChoreBoard.On || !combat || turret.Removed) { return false; }
-            if (runs.TryGetValue(turret, out var run)) { return run.Lease != null; }
-            return pending?.Item == turret && runs.Count == 0 && Needs(turret);
+            if (RunOf(turret) is Run run) { return run.Lease != null; }
+            return pending?.Item == turret && !AnyRun() && Needs(turret);
         }
 
         /// <summary>
@@ -116,7 +136,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Ended(Item turret, BoardLease lease)
         {
-            if (runs.TryGetValue(turret, out var run) && run.Lease == lease) { run.Lease = null; }
+            if (RunOf(turret) is Run run && run.Lease == lease) { run.Lease = null; }
         }
 
         /// <summary>Round start: the board's side forgotten.</summary>

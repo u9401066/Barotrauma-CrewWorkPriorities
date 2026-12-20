@@ -106,13 +106,13 @@ namespace CrewWorkPriorities
         {
             var fab = c.Fab;
             // 2.21: the common part (available, busy at the clearing's rank or above) through the roster, the machine's room as the site.
-            var need = FreeNeed.Legacy(ClearPriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, fab.Item.CurrentHull);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, ClearPriority, fab.Item.CurrentHull, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
             var bot = Character.CharacterList
                 .Where(b => b.AIController is HumanAIController ai && Fits(b, c) &&
                     RosterSweep.Free(b, need, "Fabrication.TryClear", WorldState.IsAvailable(b) &&
                         (ai.ObjectiveManager.CurrentObjective is not AIObjective o || o is AIObjectiveIdle || o.Priority < ClearPriority)))
                 .OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, fab.Item.WorldPosition)).FirstOrDefault();
-            return bot != null && BoardJobs.Legacy(c.Job, () => bot);
+            return bot != null && BoardJobs.Legacy(c.Job, () => bot); // R36 kept jobswave2 2.22.10
         }
 
         /// <summary>The fabricator's clearing job (made once; the thing to take out as last found while no run is under way).</summary>

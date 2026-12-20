@@ -147,10 +147,10 @@ namespace CrewWorkPriorities
         private static bool HomeCounts => Fixes.HomeStock.On && HomeScope.Station != null && HomeScope.Joined;
 
         /// <summary>
-        /// StockTargets publishes the moves, draws and crafts now (its docked loop: home, &lt;HomeFixes loop&gt;); the ledger publishes
+        /// StockTargets publishes the moves, draws and crafts now (its docked loop: home); the ledger publishes
         /// none of its own then (never two owners, §3.2).
         /// </summary>
-        internal static bool Covered => HomeCounts && HomeLoop.Mode == HomeMode.Docked && Fixes.DockedLoop.On;
+        internal static bool Covered => HomeCounts && HomeLoop.Mode == HomeMode.Docked;
 
         /// <summary>
         /// The ledger plans the crafts of its rows (D-7.4: &lt;HomeFixes craft&gt; governs at sea too) because StockTargets doesn't now

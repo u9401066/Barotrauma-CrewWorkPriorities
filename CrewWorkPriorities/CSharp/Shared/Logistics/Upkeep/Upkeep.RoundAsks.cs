@@ -18,12 +18,12 @@ namespace CrewWorkPriorities
         /// <paramref name="hulls"/> at the front of its rooms. A round under way takes them at once (walkable ones it already
         /// saw go back on it); otherwise those a free walker could walk into now wait for the next round, which starts early
         /// (2.22.5 recheck 2: the others are left for a later ask). Nothing here adds an objective (recovery asks from the
-        /// phase-4 chain). False: none joined or to come (survey, upkeep or its round off, not calm, or no engineer, mechanic
+        /// phase-4 chain). False: none joined or to come (upkeep or its round off, not calm, or no engineer, mechanic
         /// or assistant free to walk into any of them now).
         /// </summary>
         internal static bool InsertFirst(List<Hull> hulls, string why)
         {
-            if (!Fixes.IncidentSurvey.On || !Settings.Enabled || !Settings.Round || hulls == null || hulls.Count == 0 || Submarine.MainSub == null) { return false; }
+            if (!Settings.Enabled || !Settings.Round || hulls == null || hulls.Count == 0 || Submarine.MainSub == null) { return false; }
             if (!RoundCalm()) { return false; }
             double now = Timing.TotalTime;
             if (walk != null)
@@ -83,14 +83,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.5 recheck 3 (r3a-3): who walks the round (<see cref="MayWalk"/>, the one whose last round is longest ago). While
-        /// rooms asked first wait (&lt;IncidentFixes survey&gt;), only among the bots that could walk into one of them now
+        /// rooms asked first wait, only among the bots that could walk into one of them now
         /// (<see cref="WalksAsked"/>, per-bot hazards included), so an early round is not given to one kept out of them; none
-        /// such: no early round (the regular one, when due, as before). Survey off: as before.
+        /// such: no early round (the regular one, when due, as before).
         /// </summary>
         private static Character PickWalker(double now)
         {
             FillWalkable();
-            bool asked = Fixes.IncidentSurvey.On && askedFirst.Count > 0 && now - askedAt <= AskKeep;
+            bool asked = askedFirst.Count > 0 && now - askedAt <= AskKeep;
             if (asked)
             {
                 var first = Oldest(now, true);
@@ -159,14 +159,14 @@ namespace CrewWorkPriorities
                 askedFirst.Clear();
                 return false;
             }
-            return Fixes.IncidentSurvey.On && RoundCalm();
+            return RoundCalm();
         }
 
         /// <summary>2.22.5 (K4): the round just started takes the rooms asked first (walkable ones not seen a moment ago); how many.</summary>
         private static int TakeAsked(Walk w, double now)
         {
             int n = 0;
-            if (Fixes.IncidentSurvey.On && now - askedAt <= AskKeep)
+            if (now - askedAt <= AskKeep)
             {
                 foreach (var h in askedFirst)
                 {

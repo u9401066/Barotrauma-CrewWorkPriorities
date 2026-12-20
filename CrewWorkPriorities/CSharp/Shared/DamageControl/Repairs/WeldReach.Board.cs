@@ -38,11 +38,10 @@ namespace CrewWorkPriorities
         /// <summary>The foam grenades the board sent, by breach (the bot and its objective).</summary>
         private static readonly Dictionary<Gap, (Character Bot, AIObjectiveFoamGrenade Objective)> boardFoams = new Dictionary<Gap, (Character, AIObjectiveFoamGrenade)>();
         /// <summary>The roster's far-work need of an outside trip (a tethered bot, the reactor warden, stays aboard).</summary>
-        private static readonly FreeNeed OutsideNeed = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, null, WorkClass.Ship,
-            WorkKind.DamageDuty);
+        private static readonly FreeNeed OutsideNeed = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.None);
 
-        /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round); a legacy round turns it off at once.</summary>
-        internal static bool BoardSwitch => (boardSwitch ??= Fixes.WeldBoard.On) && !Fixes.LegacyRound;
+        /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round; 2.22.9: no legacy round any more).</summary>
+        internal static bool BoardSwitch => boardSwitch ??= Fixes.WeldBoard.On;
 
         /// <summary>The Seal offer chooses the method per bot: weldboard on for this round and the board deciding the damage duties.</summary>
         internal static bool OnBoard => BoardSwitch && Dispatch.BoardDecides;
@@ -149,7 +148,8 @@ namespace CrewWorkPriorities
             }
             string room = Storage.HullName(v.Room);
             Log.Detail(LogArea.Damage, $"[CWP 焊補] 破洞 G{gap.ID}（{room}，船殼外側）→ {bot.Name} 船外焊（裡面焊不到）", Color.Orange);
-            Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}", 120f, crew: true);
+            Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}",
+                BreachSpeechKey(gap), default, 120f, crew: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
             return trip;
         }
 
@@ -187,7 +187,8 @@ namespace CrewWorkPriorities
                 v.JobSince = Timing.TotalTime;
             }
             Log.Detail(LogArea.Damage, $"[CWP 焊補] 破洞 G{gap.ID}（{FoamGrenades.Name(gap)}，船殼外側）→ {bot.Name} 泡沫（危機，{(faster ? "比焊快" : "裡面焊不到")}）", Color.Orange);
-            Speech.Say(bot, Talk.Report, Topic.Foam, $"{FoamGrenades.Name(gap)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
+            Speech.Say(bot, Talk.Report, Topic.Foam, $"{FoamGrenades.Name(gap)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam",
+                BreachSpeechKey(gap), default, 30f, fresh: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
             return objective;
         }
 

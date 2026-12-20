@@ -22,8 +22,7 @@ namespace CrewWorkPriorities
             Character best = null;
             float bestScore = float.MinValue;
             float priority = RunPriority;
-            var need = FreeNeed.Legacy(priority, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer,
-                FreeFlags.MainSub, loader.Item.CurrentHull, WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, priority, loader.Item.CurrentHull, FreeFlags.MainSub, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer);
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
@@ -101,12 +100,12 @@ namespace CrewWorkPriorities
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gunName, RunPriority, Cond.Combat));
             if (!manager.Objectives.Contains(objective)) { return false; }
             var run = new Run { Bot = bot, Objective = objective, Gun = gunName, Lease = lease };
-            runs[turret] = run;
+            EntryFor(turret, gunName).Job.State = run; // 2.22.9 (K4, D-7.2): the run is the turret's job state
             if (lease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.TurretAmmo, turret.ID, $"送彈@{gunName}", "TurretAmmo", WorkClass.Support, loader.Item.CurrentHull, objective,
-                    held: () => runs.TryGetValue(turret, out var r) && r == run, lapse: () => run.Lapsed = true);
+                    held: () => RunOf(turret) == run, lapse: () => run.Lapsed = true);
             }
             string who = gunner?.Name ?? "砲手";
             Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);

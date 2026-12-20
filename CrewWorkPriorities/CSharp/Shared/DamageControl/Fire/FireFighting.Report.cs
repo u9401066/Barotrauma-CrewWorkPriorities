@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
                 sb.Append("）");
             }
             sb.Append("；隊員離開火場 ").Append(leftFire).Append("；拿不到滅火器 ").Append(noGearEnds).Append("；不是工作板授予的租約 ").Append(claimsWhileBoard);
-            if (!FireBoardRound) { sb.Append("（本局 fireboard 關，照 2.20.7 派）"); }
+            if (!FireBoardRound) { sb.Append("（本局 fireboard 關，用舊的挑選）"); }
             return sb.ToString();
         }
 

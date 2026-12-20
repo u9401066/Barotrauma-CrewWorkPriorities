@@ -36,7 +36,6 @@ namespace CrewWorkPriorities
                     if (lease.Kind != WorkKind.DamageDuty || !lease.Live) { continue; }
                     Check($"損管上板：{lease.Bot?.Name} 的 {lease.Label} 是工作板發的", Dispatch.IsBoardOffer(lease.Key), lease.Key.ToString());
                 }
-                Check("損管上板：調度自己沒有租約", Dispatch.DutyClaims.Count == 0, $"{Dispatch.DutyClaims.Count} 張");
             }
             if (FailMemory.Count > 0) { Check("失敗記憶：每筆都有原因", FailMemory.AllCaused()); }
             foreach (var c in Character.CharacterList)

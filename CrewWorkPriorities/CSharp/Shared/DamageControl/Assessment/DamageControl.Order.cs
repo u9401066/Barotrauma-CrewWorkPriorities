@@ -208,26 +208,11 @@ namespace CrewWorkPriorities
             !(PoolSealed(hull) && item.Condition <= 0f && IsCritical(item));
 
         /// <summary>
-        /// Ordering weight (0-1] for a leak or device: leaks by the dispatch's rank (most urgent pool first), devices from the
-        /// base outward. Devices: every critical system
-        /// (0.55-1) before any minor device (≤ 0.3); within the critical tier half comes from the function the device
-        /// lost (<see cref="Loss"/>), half from the power chain (reactor, distribution, pumps, oxygen) and ring distance.
-        /// Submerged electronics wait until the room is pumped out.
+        /// A device's triage weight (0-1], from the base outward: every critical system (0.55-1) before any minor device
+        /// (≤ 0.3); within the critical tier half comes from the function the device lost (<see cref="Loss"/>), half from the
+        /// power chain (reactor, distribution, pumps, oxygen) and ring distance. Submerged electronics wait until the room is
+        /// pumped out. 2.22.9 (D-9.1): read by the triage alone (<see cref="NextOutage"/>); P1's A5/A6 ordering is deleted.
         /// </summary>
-        public static float Weight(AIObjective objective)
-        {
-            switch (objective)
-            {
-                // The most urgent pool and the biggest hole first (by rank; time shares are all 1 under 30 s).
-                case AIObjectiveFixLeak fix when fix.Leak != null:
-                    return LeakWeight(fix.Leak);
-                case AIObjectiveRepairItem repair when repair.Item != null:
-                    return Dispatch.DutyItem(repair.character) == repair.Item ? 1f : ItemWeight(repair.Item);
-                default:
-                    return 1f;
-            }
-        }
-
         private static float ItemWeight(Item item)
         {
             // Without reactor power or battery reserve nothing else keeps running.

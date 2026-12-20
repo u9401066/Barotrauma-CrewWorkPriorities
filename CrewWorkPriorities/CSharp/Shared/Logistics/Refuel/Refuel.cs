@@ -64,7 +64,6 @@ namespace CrewWorkPriorities
             scanned.Clear();
             known.Clear();
             air.Clear();
-            jobs.Clear();
             badSpares.Clear();
             ResetPower();
             spares.Clear();
@@ -110,7 +109,7 @@ namespace CrewWorkPriorities
             // A machine whose place stopped counting (the sub left the station and nobody stayed): its swap is called off.
             foreach (var machine in machines.Where(m => !HomeScope.IsLifeHome(m.Item.Submarine)).ToList())
             {
-                if (jobs.TryGetValue(machine.Item, out var job)) { Release(machine.Item, job, "哨站已經不算家（船離開、也沒人留下）"); }
+                if (TripOf(machine) is Job job) { Release(machine, job, "哨站已經不算家（船離開、也沒人留下）"); }
                 machines.Remove(machine);
             }
             // Leaving home: whether the station's machines are topped up this second (2.20.7).
@@ -118,7 +117,7 @@ namespace CrewWorkPriorities
             // Each machine assessed once (its burn measured), then tended in the home order.
             var assessed = machines.Select(m => (Machine: m, State: Assess(m, now))).ToList();
             HomeScope.SubRefuelOpen = assessed.Any(a => a.Machine.Place == HomePlace.Sub && !a.State.Critical && a.State.Wanted && a.State.Due &&
-                (jobs.ContainsKey(a.Machine.Item) || (a.Machine.Note == null && now >= a.Machine.CooldownUntil)));
+                (TripOf(a.Machine) != null || (a.Machine.Note == null && now >= a.Machine.CooldownUntil)));
             // 2.22.1: the station's machines still below their leave level (the home backlog's "離家補滿").
             topUpLeft = assessed.Count(a => a.Machine.Place == HomePlace.Station && a.State.Wanted && a.State.TopUp);
             foreach (var (machine, state) in assessed.OrderBy(a => Order(a.State.Critical, a.Machine.Place, a.Machine.Oxygen)))
@@ -195,7 +194,8 @@ namespace CrewWorkPriorities
                 var list = machines.Where(m => m.Place == place).ToList();
                 if (list.Count > 0) { parts.Add($"{(place == HomePlace.Station ? $"哨站 {HomeScope.StationName(HomeScope.Station)}" : "船")}：{string.Join("、", list.Select(MachineText))}"); }
             }
-            string running = jobs.Count == 0 ? "" : $"｜進行中：{string.Join("、", jobs.Select(j => $"{j.Value.Bot.Name} → {j.Key.Name}{(j.Value.Objective.Critical ? "（維生）" : "")}"))}";
+            var trips = machines.Where(m => TripOf(m) != null).Select(m => $"{TripOf(m).Bot.Name} → {m.Item.Name}{(TripOf(m).Objective.Critical ? "（維生）" : "")}").ToList();
+            string running = trips.Count == 0 ? "" : $"｜進行中：{string.Join("、", trips)}";
             return $"機器換燃料{mode}：{string.Join("；", parts)}{LowestText()}｜換了 {swapped} 次（其中離家補滿 {toppedUp} 次）、沒換成 {failedSwaps} 次{running}";
         }
     }

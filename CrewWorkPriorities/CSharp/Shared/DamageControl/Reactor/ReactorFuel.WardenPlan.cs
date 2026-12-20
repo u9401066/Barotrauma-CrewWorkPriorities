@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
             if (WorkBoard.IsOn(WorkKind.Fuel))
             {
                 bool held = false;
-                WorkBoard.Guard(WorkKind.Fuel, () => held = WardenBoard(mainSub, watch, made, now), () => held = false);
+                // 2.22.9 (D1): a failing pass holds nothing (held stays false) and counts a strike.
+                WorkBoard.Guard(WorkKind.Fuel, () => held = WardenBoard(mainSub, watch, made, now));
                 return held;
             }
             // Shadow: published for the board's log and checks, nothing granted; 2.20.7 decides.
@@ -164,8 +165,8 @@ namespace CrewWorkPriorities
             bool leftover = v.Critical != null && v.Critical.ConditionPercentage < Settings.Fresh;
             // Minded or offered: the horizon has some slack before it lets go (the expected seconds wobble with the fission).
             float horizon = held || v.Published ? Settings.Horizon + HorizonSlack : Settings.Horizon;
-            if (watch.Item.Submarine != mainSub) { v.Idle = "不在主船上（照 2.20.7）"; }
-            else if (!watch.SwapOnly && !dark) { v.Idle = "可以加在旁邊讓舊的燒完（照 2.20.7）"; }
+            if (watch.Item.Submarine != mainSub) { v.Idle = "不在主船上（不管）"; }
+            else if (!watch.SwapOnly && !dark) { v.Idle = "可以加在旁邊讓舊的燒完"; }
             else if (!v.Reading.Burning && !dark) { v.Idle = "燃料棒沒在燒"; }
             else if (v.Critical == null) { v.Idle = "沒有在燒的燃料棒"; }
             else if (!leftover && v.Expected > horizon) { v.Idle = $"還久（約 {v.Expected:0} 秒）"; }
@@ -373,7 +374,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "[CWP 燃料] 反應爐：沒人能留守（…）→ 照 2.20.7…", once per reason per stretch and at most every
+        /// "[CWP 燃料] 反應爐：沒人能留守（…）→ 照一般換棒…", once per reason per stretch and at most every
         /// <see cref="FallbackSayEvery"/> s (the reason is worked out only then), recorded for the smoke check.
         /// </summary>
         private static void SayFallback(Watch watch, Func<string> reason, double now)
@@ -390,8 +391,8 @@ namespace CrewWorkPriorities
             if (danger) { dangerFallbacks++; } else { fallbacks++; }
             Note(watch, danger ? WardenEvent.Danger : WardenEvent.Fallback, null, why);
             Journal.Note(Journal.Fuel, danger
-                ? $"{Label(watch.Item)}：{why}不留守 → 照 2.20.7：剩約 {Settings.Lead:0} 秒時換、交給回收"
-                : $"{Label(watch.Item)}：沒人能留守（{why}）→ 照 2.20.7：剩約 {Settings.Lead:0} 秒時換、交給回收");
+                ? $"{Label(watch.Item)}：{why}不留守 → 照一般換棒：剩約 {Settings.Lead:0} 秒時換、交給回收"
+                : $"{Label(watch.Item)}：沒人能留守（{why}）→ 照一般換棒：剩約 {Settings.Lead:0} 秒時換、交給回收");
         }
     }
 }

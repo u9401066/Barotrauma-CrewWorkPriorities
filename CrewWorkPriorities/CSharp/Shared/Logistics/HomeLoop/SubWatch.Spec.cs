@@ -15,14 +15,13 @@ namespace CrewWorkPriorities
         private static BoardLease current;
 
         /// <summary>
-        /// The Keep kind's spec (registered in BoardKinds.Connect; board-solved, a tether), in force while &lt;HomeFixes watch&gt;
-        /// is on: the walk aboard as the cost, a <see cref="Leash"/>-second tether at the post, its own objective's priority
+        /// The Keep kind's spec (registered in BoardKinds.Connect; board-solved, a tether; 2.22.9: &lt;HomeFixes watch&gt; retired,
+        /// the kind's only spec): the walk aboard as the cost, a <see cref="Leash"/>-second tether at the post, its own objective's priority
         /// (no band: AIObjectiveKeepWatch is high only while the watch is away from its post).
         /// </summary>
         public static KindSpec KeepSpec() => new KindSpec(WorkKind.Keep)
         {
             Solver = KindSolver.Board,
-            When = () => Fixes.HomeWatch.On,
             NeedOf = Need,
             Cost = Cost,
             // 2.22.8 keepwatch (8S-1): aboard and within the leash counts as present, whatever the bot does (SubWatch.Keep.cs).
@@ -94,7 +93,7 @@ namespace CrewWorkPriorities
         /// switch, the kind or the board went off, or a lease ended without its OnEnd).
         /// </summary>
         internal static bool Bound(AIObjectiveKeepWatch objective) =>
-            objective != null && Fixes.HomeWatch.On && WorkBoard.IsOn(WorkKind.Keep) && current != null && current.Objective == objective &&
+            objective != null && WorkBoard.IsOn(WorkKind.Keep) && current != null && current.Objective == objective &&
             Leases.Holder(current.Key) == current;
 
         /// <summary>The watch's lease is parked (an order, a reflex): its objective waits.</summary>

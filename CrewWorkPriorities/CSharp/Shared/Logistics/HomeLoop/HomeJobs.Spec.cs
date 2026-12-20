@@ -21,14 +21,13 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<BoardLease, HomeJob> held = new Dictionary<BoardLease, HomeJob>();
 
         /// <summary>
-        /// The board-solved spec of Deliver or Restock (registered in BoardKinds.Connect), in force while &lt;HomeFixes loop&gt;
-        /// is on: the job's own cost, start, presence and end; the band &lt;HomeFixes jobpriority&gt; (Deliver:
+        /// The board-solved spec of Deliver or Restock (registered in BoardKinds.Connect; 2.22.9: &lt;HomeFixes loop&gt; retired,
+        /// the kind's only spec): the job's own cost, start, presence and end; the band &lt;HomeFixes jobpriority&gt; (Deliver:
         /// deliverpriority).
         /// </summary>
         public static KindSpec Spec(WorkKind kind) => new KindSpec(kind)
         {
             Solver = KindSolver.Board,
-            When = () => Fixes.DockedLoop.On,
             NeedOf = NeedOf,
             Cost = Cost,
             Band = Band,

@@ -55,12 +55,12 @@ namespace CrewWorkPriorities
             !Settings.Enabled || !Settings.Reshelve || !HomeScope.Joined ? 0 : System.Math.Min(MaxMoves, moves.Count + (lastFound > 0 ? 1 : 0));
 
         /// <summary>
-        /// The decision line for this item was said this stay already (docked at home, &lt;HomeFixes stationtidy&gt; on): not
-        /// again. Away, or the switch off: 2.22.0's once a minute per item.
+        /// The decision line for this item was said this stay already (docked at home): not again. Away: 2.22.0's once a
+        /// minute per item.
         /// </summary>
         private static bool SaidThisStay(Item item)
         {
-            if (item == null || !Fixes.StationTidy.On || !HomeScope.Joined) { return false; }
+            if (item == null || !HomeScope.Joined) { return false; }
             if (saidThisStay.Count > 4096) { saidThisStay.Clear(); }
             return !saidThisStay.Add(item);
         }

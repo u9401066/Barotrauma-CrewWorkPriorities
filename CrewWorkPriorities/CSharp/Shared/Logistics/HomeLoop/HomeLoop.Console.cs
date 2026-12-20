@@ -47,11 +47,9 @@ namespace CrewWorkPriorities
             if (Stay != HomeMode.Away)
             {
                 sb.Append($"｜停靠 {HomeScope.StationName(HomeScope.Station)} {DockedFor(now) / 60.0:0} 分");
-                if (!Fixes.DockedLoop.On) { sb.Append("（<HomeFixes loop=\"false\">：家裡的工作不上工作板）"); }
             }
             var watcher = SubWatch.Watcher;
-            string watch = !Fixes.HomeWatch.On ? "關閉（<Home subwatch> 照舊）"
-                : watcher == null ? (SubWatch.Wanted ? "還沒有人" : "不需要")
+            string watch = watcher == null ? (SubWatch.Wanted ? "還沒有人" : "不需要")
                 : watcher == SubWatch.Warden() ? $"{watcher.Name}（顧反應爐）" : watcher.Name;
             sb.Append($"｜值班：{watch}");
             sb.Append($"｜待辦：{HomeBacklog.Words()}");

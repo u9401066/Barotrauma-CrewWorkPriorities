@@ -1,7 +1,8 @@
-// 2.22.2 (K4, ADDENDUM §3.3): the damage-control duties onto the work board. With <BoardFixes damageboard> and
-// <ActuatorFixes damage> on, the dispatch no longer picks: each threat's job becomes `hands` DamageDuty offers (one key each,
-// MaxHands 1) with an explicit stake (§4.2, APPROX in its shares), the board solves them, the actuator runs each grant's
-// vanilla objective (Dispatch.Actuate.cs), and the old pick still runs (pure) beside it for the 派工比對 counts.
+// 2.22.2 (K4, ADDENDUM §3.3): the damage-control duties onto the work board. The dispatch no longer picks: each threat's job
+// becomes `hands` DamageDuty offers (one key each, MaxHands 1) with an explicit stake (§4.2, APPROX in its shares), the board
+// solves them and the actuator runs each grant's vanilla objective (Dispatch.Actuate.cs). 2.22.9 (D-9.1): the only path;
+// P1/P2 (the 2.20.7 pick, its claims, the 派工比對 comparison and OldPathMeter) are deleted, and with the board off or
+// DamageDuty handed to vanilla nothing is offered: vanilla's loops act (REFERENCES R-9.5).
 // The dispatch's tuned rules are cells here, never copies: Qualifies (welder, allotment, tether, skill, the designated
 // reactor hand), the feasibility statics (TaskSpawner.LeakDenied, RepairRules.Denied, WeldReach, StayInside) and the
 // quotas (reactor hands minus the occupied, pump hands) as the number of keys.
@@ -15,7 +16,7 @@ using static CrewWorkPriorities.Risk;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The damage duties on the work board (ADDENDUM §3.3): the offers, the cells, the grants as duties, 派工比對.</summary>
+    /// <summary>The damage duties on the work board (ADDENDUM §3.3): the offers, the cells, the grants as duties.</summary>
     internal static partial class Dispatch
     {
         /// <summary>One published duty offer: its job, its target (the gap, the device, the pump's item), its site and the offer.</summary>
@@ -45,42 +46,22 @@ namespace CrewWorkPriorities
         private static readonly List<Pump> idlePumps = new List<Pump>();
         /// <summary>Someone of the crew is in urgent need this second (medics take no duty).</summary>
         private static bool boardUrgent;
-        /// <summary>The last 派工比對 compared (counted on change).</summary>
-        private static string lastMatch = "";
-        /// <summary>派工比對 this round: the old pick agreed / disagreed with the board's grant.</summary>
-        private static int matchSame, matchDiffer;
+        /// <summary>
+        /// The board decides the duties and the actuator runs them (ADDENDUM §3.3, SPEC M5): the dispatch on and the board on for
+        /// DamageDuty. 2.22.9 (D-9.1, D1): the only path; false (the board off or in shadow, DamageDuty handed to vanilla after
+        /// strikes or actuator misses): the dispatch gives nothing and its rules step aside, vanilla's loops act.
+        /// </summary>
+        internal static bool BoardDecides => On && WorkBoard.IsOn(WorkKind.DamageDuty);
 
         /// <summary>
-        /// The duties run through the actuator (SPEC M5): the dispatch on, the board on for DamageDuty, and the kind's spec in
-        /// force has an Act (&lt;ActuatorFixes damage&gt; on and the kind not fallen back this round).
+        /// ADDENDUM §3.3: the board-solved DamageDuty spec. 2.22.9 (D-9.1): the only DamageDuty spec (M5's ActuatedSpec, the
+        /// dispatch's own pick, is deleted with &lt;ActuatorFixes damage&gt; and &lt;BoardFixes damageboard&gt;).
         /// </summary>
-        internal static bool Actuated => On && WorkBoard.IsOn(WorkKind.DamageDuty) && Executor.Spec(WorkKind.DamageDuty).Act != null;
-
-        /// <summary>The board picks who does what (ADDENDUM §3.3): actuated and the board-solved spec in force (&lt;BoardFixes damageboard&gt;).</summary>
-        internal static bool BoardDecides => Actuated && Executor.Spec(WorkKind.DamageDuty).Solver == KindSolver.Board;
-
-        /// <summary>
-        /// SPEC M5: the dispatch picks (ClaimBook), the actuator runs the duty's own vanilla objective. In force while
-        /// &lt;ActuatorFixes damage&gt; is on and &lt;BoardFixes damageboard&gt; off; the reactor's controls stay the old path (Act null).
-        /// </summary>
-        internal static KindSpec ActuatedSpec() => new KindSpec(WorkKind.DamageDuty)
-        {
-            SharedObjective = true,
-            ParkCap = false,
-            When = () => Fixes.ActuatorDamage.On && !Fixes.DamageBoard.On && !Actuator.FellBackFor(WorkKind.DamageDuty),
-            Act = Actuate,
-            Band = Band,
-            // 2.22.8 (K4, W3): a Seal run's end (焊料用完; Dispatch.Seal.cs).
-            OnEnd = SealEnded,
-        };
-
-        /// <summary>ADDENDUM §3.3: the board-solved DamageDuty spec, in force while both &lt;BoardFixes damageboard&gt; and &lt;ActuatorFixes damage&gt; are on.</summary>
         internal static KindSpec BoardSpec() => new KindSpec(WorkKind.DamageDuty)
         {
             Solver = KindSolver.Board,
             SharedObjective = true,
             ParkCap = false,
-            When = () => Fixes.DamageBoard.On && Fixes.ActuatorDamage.On && !Actuator.FellBackFor(WorkKind.DamageDuty),
             NeedOf = NeedOf,
             Appraise = Appraise,
             Cost = Cost,
@@ -147,7 +128,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The neutral cost in seconds (the bid with &lt;BoardFixes lives&gt; off; on, the board's cells read the stakes and Appraise): the walk, the work (a seal by the bot's
+        /// The neutral cost in seconds (the board's cells read the stakes and Appraise): the walk, the work (a seal by the bot's
         /// weld skill), and the dispatch's old preferences as seconds (<see cref="PreferSeconds"/>: medics last at the leaks, the
         /// designated hand at the reactor, non-welders at the pumps, vanilla's skill threshold for devices).
         /// </summary>
@@ -298,9 +279,8 @@ namespace CrewWorkPriorities
         /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN.</summary>
         private static void Offer(WorkKey key, Job job, Entity target, Hull site, string label, Stake stake, bool seal, float clock = float.NaN)
         {
-            bool real = Fixes.RealClocks.On;
-            var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(float.IsNaN(clock) ? job.Clock : clock, real), siteHull: site?.ID ?? 0,
-                cls: WorkClass.Ship, needs: seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: DutyTtl, floor: real, stake: stake);
+            var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(float.IsNaN(clock) ? job.Clock : clock), siteHull: site?.ID ?? 0,
+                cls: WorkClass.Ship, needs: seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: DutyTtl, floor: true, stake: stake);
             offered[key] = new BoardDuty { Job = job, Target = target, Site = site, Offer = offer };
             offeredNow.Add(key);
             WorkFeed.Publish(offer);
@@ -325,25 +305,11 @@ namespace CrewWorkPriorities
         internal static WorkKey SealKey(Gap gap, int hand = 0) => new WorkKey(WorkKind.DamageDuty, gap.ID, (int)Duty.Seal * WorkKey.FamilySlots + hand);
 
         /// <summary>
-        /// Board mode: the duties are the live DamageDuty leases (the board granted them), each mapped onto this second's job;
-        /// the old pick (<paramref name="plan"/>) is compared with them (派工比對). Returns who does what for the log.
-        /// Off: the 2.20.7 Apply.
+        /// The duties are the live DamageDuty leases (the board granted them), each mapped onto this second's job. Returns who
+        /// does what for the log. 2.22.9 (D-9.1): the 2.20.7 Apply (P2) and the 派工比對 comparison are deleted.
         /// </summary>
-        private static Dictionary<object, Job> Apply(Dictionary<object, Job> plan, double now)
+        private static Dictionary<object, Job> Apply(double now)
         {
-            if (!BoardDecides)
-            {
-                foreach (var c in duties.Keys.Where(c => !plan.ContainsKey(c)).ToList()) { duties.Remove(c); }
-                foreach (var pair in plan)
-                {
-                    var c = (Character)pair.Key;
-                    if (duties.TryGetValue(c, out var a) && Same(a.Job, pair.Value)) { a.Job = pair.Value; continue; }
-                    duties[c] = new Assignment { Job = pair.Value, Since = now };
-                    // 2.22.4 (§10.2): a job Dispatch gave on its own (P2, damageboard off).
-                    OldPathMeter.NoteOwn();
-                }
-                return plan;
-            }
             leased.Clear();
             var given = new Dictionary<object, Job>();
             foreach (var lease in Leases.Table)
@@ -356,7 +322,6 @@ namespace CrewWorkPriorities
                 duties[lease.Bot] = new Assignment { Job = job, Since = now };
             }
             foreach (var c in duties.Keys.Where(c => !leased.Contains(c)).ToList()) { duties.Remove(c); }
-            Compare(plan, given);
             return given;
         }
 
@@ -368,8 +333,6 @@ namespace CrewWorkPriorities
             handOf.Clear();
             leased.Clear();
             boardUrgent = false;
-            lastMatch = "";
-            matchSame = matchDiffer = 0;
             actingAt.Clear();
             ResetActuate();
         }

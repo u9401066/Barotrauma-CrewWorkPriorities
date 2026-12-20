@@ -23,12 +23,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Round start (2.21.1, E-06, &lt;StationFixes contentcache&gt;): the rods' recycle lines are read again from the loaded
-        /// content (a mod changed in the main menu without a restart is seen). Off: kept for the process, 2.21.0.
+        /// content (a mod changed in the main menu without a restart is seen; 2.22.9: contentcache retired, always on).
         /// </summary>
         private static void ResetContent()
         {
-            // Qualified: ReactorFuel has a member of its own called Fixes.
-            if (CrewWorkPriorities.Fixes.ContentCache.On) { recycleMax.Clear(); }
+            recycleMax.Clear();
         }
 
         /// <summary>

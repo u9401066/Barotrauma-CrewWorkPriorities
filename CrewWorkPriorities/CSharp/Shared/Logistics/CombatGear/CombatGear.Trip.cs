@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
                 if (r.Pending != null) { Note(r, $"等工作板排上：{item.Name}（{SlotWords(slot)}）", now); }
                 return;
             }
-            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run).
+            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run). // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(f, Source, item.ID, $"戰備：穿{item.Name}", "戰備換裝", WorkClass.Support, site, r.Trip,
                 held: () => records.TryGetValue((f, slot), out var live) && live == r && r.State is GearState.Claimed or GearState.Fetching,
                 lapse: () => r.AbortWhy ??= "沒排上（租約過期）");
@@ -140,7 +140,6 @@ namespace CrewWorkPriorities
         {
             var f = r.Bot;
             var item = r.Armour;
-            if (!Fixes.GearCombat.On) { return "關閉"; }
             if (!WorldState.IsAble(f) || f.IsIncapacitated) { return "倒下"; }
             if (Casualty.IsWounded(f)) { return "受傷"; }
             if (Engaged(f, out _)) { return "交戰中"; }

@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
             bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Recharge.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Recharge.TryStart", legacy)) { return false; }
             if (!Ready(character, manager)) { return false; }
             // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
             var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);
@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
                     held: () => job == started, lapse: () => started.Lapsed = true);
             }
@@ -127,12 +127,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A fresh one for this gear exists anywhere the bot may take it from. With &lt;StationFixes perf&gt;: only the items
-        /// whose prefab the gear can hold (ItemScan.Candidates; the test per item is the same), else every item.
+        /// A fresh one for this gear exists anywhere the bot may take it from. Only the items whose prefab the gear can
+        /// hold (ItemScan.Candidates; the test per item is the same; 2.22.9: &lt;StationFixes perf&gt; retired), else (no
+        /// container) every item.
         /// </summary>
         private static bool AnyFresh(ItemContainer container, bool battery, Character character, float min)
         {
-            if (Fixes.RestockPerf.On && container != null)
+            if (container != null)
             {
                 ItemScan.Candidates(p => container.CanBeContained(p), freshScratch);
                 foreach (var i in freshScratch)

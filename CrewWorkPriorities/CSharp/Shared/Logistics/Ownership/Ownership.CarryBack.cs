@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             // 2.21: the common part through the roster. The carry-back crosses the dock: far work for a tethered bot.
             bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub), "Ownership.TryCarryBack", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.None), "Ownership.TryCarryBack", legacy)) { return false; }
             if (!BotFits(character, manager)) { return false; }
             nextScan = now + ScanInterval;
             // A trip into the station takes a hand off the sub: only by a bot the sub can spare.
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 NoContainer(item, to, now);
                 return false;
             }
-            return BoardJobs.Legacy(StateOf(item, to, carried ? character.ID : 0).Job, () => character);
+            return BoardJobs.Legacy(StateOf(item, to, carried ? character.ID : 0).Job, () => character); // R36 kept jobswave2 2.22.10
         }
 
         /// <summary>The carry-back may go on: the station joined and part of home, in peace, no damage control, not boarded.</summary>

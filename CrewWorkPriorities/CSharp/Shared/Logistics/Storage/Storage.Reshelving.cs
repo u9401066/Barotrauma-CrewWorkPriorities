@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             bool wave2 = BoardJobs.Wave2;
             // 2.21: the common part through the roster (2.22.7: on the board, the board's).
             bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.ReshelvePriority);
-            if (!wave2 && !RosterSweep.Free(character, FreeNeed.Legacy(Settings.ReshelvePriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Storage.TryReshelve", legacy)) { return false; }
+            if (!wave2 && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.ReshelvePriority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Storage.TryReshelve", legacy)) { return false; }
             if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
             if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
@@ -55,13 +55,13 @@ namespace CrewWorkPriorities
             if (job == null) { return false; }
             Want(job, now);
             if (wave2) { return false; }
-            if (!BoardJobs.Legacy(job.Job, () => character))
+            if (!BoardJobs.Legacy(job.Job, () => character)) // R36 kept jobswave2 2.22.10
             {
                 moves.Remove(job);
                 return false;
             }
             // 2.21: an Errand lease. Its expiry is the move's own timeout, now (the run's abort takes it off with "一直在做…").
-            // R34 legacy jobswave2
+            // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(character, ErrandSource.StorageMove, job.Item.ID, $"{(job.Gather ? "集中" : "歸位")}@{job.Item.Name}", "Storage", WorkClass.Upkeep, job.To.Item.CurrentHull,
                 job.Objective, held: () => moves.Contains(job) && job.Bot != null, lapse: () => job.Started = double.NegativeInfinity);
             return true;

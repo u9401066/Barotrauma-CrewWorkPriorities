@@ -41,11 +41,11 @@ namespace CrewWorkPriorities
         /// <summary>A target's key ("Suits:" or "Medicine:antibiotics").</summary>
         private static string TargetKey(StockTarget t) => $"{t.Kind}:{t.Variant}";
 
-        /// <summary>Every few seconds while docked with &lt;HomeFixes surplus&gt;: the targets' surplus and the storage pressure as Surplus jobs.</summary>
+        /// <summary>Every few seconds while docked: the targets' surplus and the storage pressure as Surplus jobs.</summary>
         private static void StepSurplus(bool docked, double now)
         {
             pendingSurplus = 0;
-            if (!docked || !Fixes.Surplus.On) { return; }
+            if (!docked) { return; }
             subGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, subGaps);
             if (subGaps.Count == 0) { return; }
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
                     Reown = true,
                     Label = $"多的搬去哨站：{(label.Length > 0 ? label : load[0].Name)} ×{load.Count}",
                     Target = key,
-                    Still = () => Fixes.Surplus.On && (!surplusLeft.TryGetValue(key, out int left) || left > 0),
+                    Still = () => !surplusLeft.TryGetValue(key, out int left) || left > 0,
                 };
                 if (Offer(carry, HomeValue.OfChore(HomeTask.Surplus, 1f))) { offered += load.Count; }
             }

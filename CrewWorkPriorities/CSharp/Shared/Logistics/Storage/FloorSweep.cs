@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
             stationDue.Clear();
             ScanHarbor(now);
             // 2.22.1 (stationtidy): docked at home, the station's loose items too (Harbor's Tidy jobs, not this sweep's trips).
-            var station = Fixes.StationTidy.On && HomeScope.Joined ? HomeScope.Station : null;
+            var station = HomeScope.Joined ? HomeScope.Station : null;
             var seen = new HashSet<Item>();
             foreach (var item in Item.ItemList)
             {
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
             // 2.21: the common part through the roster.
             bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub), "FloorSweep.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "FloorSweep.TryStart", legacy)) { return false; }
             if (!BotFits(character, manager, out var inv)) { return false; }
 
             Item pick = null;
@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
                 pick = item;
                 best = distance;
             }
-            return pick != null && BoardJobs.Legacy(StateOf(pick).Job, () => character);
+            return pick != null && BoardJobs.Legacy(StateOf(pick).Job, () => character); // R36 kept jobswave2 2.22.10
         }
 
         /// <summary>A vanilla cleanup target CWP gave up on for now (it failed again and again): vanilla leaves it too.</summary>

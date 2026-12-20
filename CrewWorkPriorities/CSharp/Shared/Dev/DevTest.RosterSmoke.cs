@@ -126,8 +126,7 @@ namespace CrewWorkPriorities
             // offers it had (a team kept from before the claims were switched on has none: excused while nothing burns).
             ClaimSmoke(WorkKind.FireTeam, "滅火隊", FireFighting.TeamClaims, FireFighting.IsAssigned,
                 c => FireFighting.Burning ? double.PositiveInfinity : 0.0, now);
-            ClaimSmoke(WorkKind.DamageDuty, "損管任務", Dispatch.DutyClaims, Dispatch.HasDuty,
-                c => double.IsNaN(Dispatch.DutySince(c)) ? 0.0 : now - Dispatch.DutySince(c), now);
+            // 2.22.9 (K4, D-9.1): the damage duties have no claim book any more (P2 deleted): only the board's offers hold leases.
             ClaimSmoke(WorkKind.DoorJob, "關門", DoorControl.DoorClaims, DoorControl.HasJob, c => double.PositiveInfinity, now);
         }
 

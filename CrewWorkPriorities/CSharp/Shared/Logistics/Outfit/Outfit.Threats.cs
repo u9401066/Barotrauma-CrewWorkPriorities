@@ -92,13 +92,13 @@ namespace CrewWorkPriorities
             if (item == null) { return 0f; }
             var info = CombatInfo(item);
             if (!IsCombatSlot(info.Slot)) { return 0f; }
-            if (!Fixes.Rating.On || mix.IsEmpty || mix.SameWeights(ThreatMix.Everyday)) { return info.Protection; }
+            if (mix.IsEmpty || mix.SameWeights(ThreatMix.Everyday)) { return info.Protection; }
             return ProtectionOf(ModifiersOf(item.Prefab, item.GetComponent<Wearable>()), mix);
         }
 
-        /// <summary>A prefab's protection against a mix from its definition (the S-WR sweep; rating off or an empty mix: the everyday one).</summary>
+        /// <summary>A prefab's protection against a mix from its definition (the S-WR sweep; an empty mix: the everyday one).</summary>
         internal static float CombatProtection(ItemPrefab prefab, ThreatMix mix) =>
-            ProtectionOf(ModifiersOf(prefab), !Fixes.Rating.On || mix.IsEmpty ? ThreatMix.Everyday : mix);
+            ProtectionOf(ModifiersOf(prefab), mix.IsEmpty ? ThreatMix.Everyday : mix);
 
         /// <summary>
         /// What the item is worth to <paramref name="fighter"/> in this fight (C 4.2): protection (a guard's × 1.5) ×
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             if (!IsCombatSlot(info.Slot)) { return info.Slot == InvSlotType.Bag ? "是包包" : "不是單一部位的護甲（套裝、潛水裝、燈具或功能性裝備）"; }
             if (info.Blocked != null) { return $"不能穿：{info.Blocked}"; }
             if (Broken(item, brokenAt)) { return $"耐久 {item.ConditionPercentage:0}%（≤ {brokenAt:0}%）"; }
-            var use = Fixes.Rating.On && !mix.IsEmpty ? mix : ThreatMix.Everyday;
+            var use = !mix.IsEmpty ? mix : ThreatMix.Everyday;
             string main = use.Main;
             float m = main.Length == 0 ? 1f : ModifiersOf(item.Prefab, item.GetComponent<Wearable>()).Multiplier(main.ToIdentifier());
             if (m > 1f) { return $"對{use.Name}的主要傷害 {main} 反而更痛（×{m:0.##}）"; }
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The fight's mix (C 4.1, IC2): the blend of the <paramref name="known"/> hostiles' mixes (the caller passes only what
         /// the crew knows: the intruders, the T2 craft's crew, the T3 lead), each by its combat strength (none given: its
-        /// vitality). Nothing known (counted "沒有已知敵人的戰鬥", M-C2) or rating off: the everyday mix. The mix is logged once
+        /// vitality). Nothing known (counted "沒有已知敵人的戰鬥", M-C2): the everyday mix. The mix is logged once
         /// per <paramref name="fight"/> id ([CWP 裝備]).
         /// </summary>
         internal static ThreatMix FightMix(IEnumerable<Character> known, string fight)
@@ -162,11 +162,11 @@ namespace CrewWorkPriorities
                 parts.Add((mix, ThreatMix.StrengthWeight(h.Params?.AI?.CombatStrength ?? h.MaxVitality)));
             }
             var blend = ThreatMix.Blend(parts);
-            var used = !Fixes.Rating.On || blend.IsEmpty ? ThreatMix.Everyday : blend;
+            var used = blend.IsEmpty ? ThreatMix.Everyday : blend;
             if (fight != null && fightsLogged.Count < 256 && fightsLogged.Add(fight))
             {
                 if (blend.IsEmpty) { Audit.Count(GearMechanism, "沒有已知敵人的戰鬥"); }
-                string why = !Fixes.Rating.On ? "；rating 關，照日常" : blend.IsEmpty ? "；沒有已知敵人，照日常" : "";
+                string why = blend.IsEmpty ? "；沒有已知敵人，照日常" : "";
                 Log.Line($"[CWP 裝備] 戰鬥 {fight}：護甲照「{used.Name}」評分（已知敵人 {humans + husks + others}：人 {humans}、屍殼 {husks}、其他 {others}{why}）（機制：{GearMechanism}）", Color.LightBlue);
             }
             return used;
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool KeptForFighters(Item item, Character character)
         {
-            if (!Fixes.FirstPick.On || item == null || character == null || keeping) { return false; }
+            if (item == null || character == null || keeping) { return false; }
             RatingRound();
             if (Fighter(character, out _)) { return false; }
             double now = Timing.TotalTime;

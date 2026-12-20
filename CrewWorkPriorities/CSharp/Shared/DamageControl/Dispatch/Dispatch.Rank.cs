@@ -7,20 +7,25 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Damage control in the priority rules (<see cref="PriorityRules"/>): the job a bot was given goes ahead of its own
-    /// list. 2.22.4 (D1): 2.17.1's base-first order (dispatch off) is deleted; every raise taken here is metered
-    /// (<see cref="OldPathMeter.RankRaise"/>, the P1 path kept for D2).
+    /// list. 2.22.4 (D1): 2.17.1's base-first order (dispatch off) is deleted. 2.22.9 (D-9.1, D2 met): P1, these rules
+    /// deciding without the board, is deleted too: each rule here holds only while the board decides the duties
+    /// (<see cref="BoardDecides"/>; the shared "P3" points, counted as 共用規則), else vanilla's order stands.
     /// </summary>
     internal static partial class Dispatch
     {
         private static readonly Identifier[] CrisisDeferred = { "loaditems".ToIdentifier(), "cleanupitems".ToIdentifier(), "refuelitems".ToIdentifier() };
 
-        /// <summary>A profile task's priority during damage control (everything but the reactor's controls).</summary>
+        /// <summary>
+        /// A profile task's priority during damage control (everything but the reactor's controls); the board not deciding the
+        /// duties (2.22.9, D1): vanilla's own value.
+        /// </summary>
         internal static float Rank(AIObjective objective, Character c, float priority)
         {
+            if (!BoardDecides) { return priority; }
             if (CrisisDeferred.Contains(objective.Identifier)) { return Math.Min(priority, Config.MinPriority); }
             float ranked = Raise(objective, c, priority);
-            // 2.22.4 (§10.2): a raise above the bot's own list is the P1 path deciding; metered once per second.
-            if (ranked > priority) { OldPathMeter.NoteRank(); }
+            // 2.22.4 (§10.2): a raise above the bot's own list; 2.22.9: a shared rule's second (共用規則).
+            if (ranked > priority) { NoteShared(); }
             return ranked;
         }
 
@@ -112,28 +117,32 @@ namespace CrewWorkPriorities
             dry <= 0 ? p : leaks ? Math.Max(p, Config.TopPriority - Config.Step) : repairs ? RepairCeiling(p, dry) : p;
 
         /// <summary>
-        /// The hand of a reactor that isn't producing: the job if it has the power job, else the lowest (dispatch on,
-        /// damage control running); otherwise as before, right after its first task. A hand the dispatch can't give
+        /// The hand of a reactor that isn't producing: the job if it has the power job, else the lowest (the board deciding the
+        /// duties, damage control running); otherwise as before, right after its first task. A hand the dispatch can't give
         /// jobs to (only picked when nobody else could) also runs it as before, or nobody would.
         /// </summary>
         internal static float NoPowerPriority(Character c, Item reactor, float normal)
         {
-            if (!On) { return normal; }
+            if (!BoardDecides) { return normal; }
             if (DutyOf(c, out var item) == Duty.Power && item == reactor) { return Math.Max(normal, DutyPriority); }
             return CanTake(c) ? Math.Min(normal, Config.MinPriority) : normal;
         }
 
         /// <summary>
-        /// Fuel rods during damage control: only the bot with the power job; 2.21.0 (D3, with the reactor warden's fixes): not
-        /// deferred either for the warden or for a trip whose reactor would run out before the bot gets there.
+        /// Fuel rods during damage control (the board deciding the duties): only the bot with the power job; 2.21.0 (D3, with
+        /// the reactor warden's fixes): not deferred either for the warden or for a trip whose reactor would run out before the
+        /// bot gets there.
         /// </summary>
-        internal static bool DefersFuel(Character c) => On && DutyOf(c) != Duty.Power && !ReactorFuel.FuelUrgent(c);
+        internal static bool DefersFuel(Character c) => BoardDecides && DutyOf(c) != Duty.Power && !ReactorFuel.FuelUrgent(c);
 
-        /// <summary>The reactor isn't a repair target during damage control for anyone without the power job.</summary>
-        internal static bool KeepsOffReactor(Character c, Item item) => On && DamageControl.IsReactor(item) && DutyOf(c) != Duty.Power;
+        /// <summary>The reactor isn't a repair target during damage control (the board deciding the duties) for anyone without the power job.</summary>
+        internal static bool KeepsOffReactor(Character c, Item item) => BoardDecides && DamageControl.IsReactor(item) && DutyOf(c) != Duty.Power;
 
-        /// <summary>Repairing a device nobody is skilled enough for: only the bot given that device (dispatch on).</summary>
-        internal static bool MayForce(Character c, Item item) => !On || DutyItem(c) == item;
+        /// <summary>
+        /// A3: repairing a device nobody is skilled enough for: only the bot the board gave that device. 2.22.9 (D-9.1): the
+        /// board not deciding the duties, nobody is forced (vanilla's skill gate stands; P1's forced repair is deleted).
+        /// </summary>
+        internal static bool MayForce(Character c, Item item) => BoardDecides && DutyItem(c) == item;
 
         /// <summary>
         /// A skill take-over of the reactor hands the power job over; otherwise the reactor isn't taken over. Not while the
@@ -141,12 +150,12 @@ namespace CrewWorkPriorities
         /// (<see cref="Job.Designated"/>), so it would go straight back and leave two on the reactor.
         /// </summary>
         internal static bool AllowsTakeOver(Character fixer, Item item) =>
-            !On || !DamageControl.IsReactor(item) || (DutyOf(fixer) == Duty.Power && DamageControl.ReactorHand(item) == null);
+            !BoardDecides || !DamageControl.IsReactor(item) || (DutyOf(fixer) == Duty.Power && DamageControl.ReactorHand(item) == null);
 
         /// <summary>The reactor's power job goes with the repair to the more skilled bot; the other one is free again.</summary>
         internal static void HandOver(Character fixer, Character helper, Item item)
         {
-            if (!On || !DamageControl.IsReactor(item) || !duties.TryGetValue(fixer, out var a) || a.Job.Duty != Duty.Power) { return; }
+            if (!BoardDecides || !DamageControl.IsReactor(item) || !duties.TryGetValue(fixer, out var a) || a.Job.Duty != Duty.Power) { return; }
             duties.Remove(fixer);
             duties[helper] = new Assignment { Job = a.Job, Since = Timing.TotalTime };
         }

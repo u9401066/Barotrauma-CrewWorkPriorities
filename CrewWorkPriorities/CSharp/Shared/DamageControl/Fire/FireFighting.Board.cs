@@ -48,15 +48,15 @@ namespace CrewWorkPriorities
         /// <summary>Scratch for <see cref="Publish"/> (grown, never shrunk; no list built per second).</summary>
         private static FirePlan[] plans = new FirePlan[8];
 
-        /// <summary>&lt;BoardFixes fireboard&gt; for this round (latched at round start, as jobswave2; a legacy round turns it off at once).</summary>
-        internal static bool FireBoardRound => (fireLatch ??= Fixes.FireBoard.On) && !Fixes.LegacyRound;
+        /// <summary>&lt;BoardFixes fireboard&gt; for this round (latched at round start, as jobswave2; 2.22.9: no legacy round any more).</summary>
+        internal static bool FireBoardRound => fireLatch ??= Fixes.FireBoard.On;
 
         /// <summary>
-        /// The board grants the fire team: fireboard this round, the authority, the claims on the board for FireTeam
-        /// (WorkBoard.IsOn) and the kind not fallen back to its old path this round (three failed Makes).
+        /// The board grants the fire team: fireboard this round, the authority and FireTeam on the board (WorkBoard.IsOn; 2.22.9,
+        /// D1: a kind the executor isolated after failed Makes is off, WorkBoard.Isolate).
         /// </summary>
         internal static bool BoardDecides =>
-            FireBoardRound && Config.IsAuthority && Config.Enabled && WorkBoard.IsOn(WorkKind.FireTeam) && !Actuator.FellBackFor(WorkKind.FireTeam);
+            FireBoardRound && Config.IsAuthority && Config.Enabled && WorkBoard.IsOn(WorkKind.FireTeam);
 
         /// <summary>The board-solved FireTeam spec; in force while <see cref="BoardDecides"/>.</summary>
         internal static KindSpec BoardSpec() => new KindSpec(WorkKind.FireTeam)
@@ -103,7 +103,6 @@ namespace CrewWorkPriorities
                 int aboard = HazardMap.Aboard();
                 int homeRooms = HomeRooms();
                 int extinguishers = WorkingExtinguishers();
-                bool real = Fixes.RealClocks.On;
                 if (plans.Length < burning.Count) { plans = new FirePlan[Math.Max(burning.Count, plans.Length * 2)]; }
                 int n = 0;
                 for (int i = 0; i < burning.Count; i++)
@@ -147,7 +146,7 @@ namespace CrewWorkPriorities
                         var key = new WorkKey(WorkKind.FireTeam, hull.ID, s);
                         var stake = new Stake(layer, lives * w.HandShare(s), w.LifeQ, w.WorkFireTeam);
                         var offer = new WorkOffer(key, LabelOf(hull), "FireFighting", LeaseRules.ClassValue(cls), clock: clock, siteHull: hull.ID, cls: cls,
-                            needs: WorkNeeds.BothHands, ttl: 3f, floor: real, stake: stake);
+                            needs: WorkNeeds.BothHands, ttl: 3f, floor: true, stake: stake);
                         offered[key] = hull;
                         offeredNow.Add(key);
                         WorkFeed.Publish(offer);
@@ -167,7 +166,7 @@ namespace CrewWorkPriorities
                 if (holder != null && holder.Live && decides) { continue; }
                 WorkFeed.Resolve(key, WorkOutcome.Gone, "火滅了，或不需要這麼多人");
                 offered.Remove(key);
-                if (holder != null && holder.Live && holder.Kind == WorkKind.FireTeam) { Leases.Release(holder, LeaseEnd.Released, "滅火隊改回 2.20.7 的挑選"); }
+                if (holder != null && holder.Live && holder.Kind == WorkKind.FireTeam) { Leases.Release(holder, LeaseEnd.Released, "滅火隊改回舊的挑選（fireboard 關）"); }
             }
         }
 
@@ -176,12 +175,11 @@ namespace CrewWorkPriorities
             a.Reading.Trapped != b.Reading.Trapped ? a.Reading.Trapped : a.Lives > b.Lives;
 
         /// <summary>
-        /// The hull has a live Fire run (Detected to Working) with &lt;IncidentFixes fire&gt; on (a fire the feed hasn't read yet
-        /// waits a second); off: every known burning hull.
+        /// The hull has a live Fire run (Detected to Working; a fire the feed hasn't read yet waits a second). 2.22.9:
+        /// &lt;IncidentFixes fire&gt; is retired (always on).
         /// </summary>
         private static bool LiveRun(Hull hull)
         {
-            if (!Fixes.IncidentFire.On) { return true; }
             var state = IncidentBook.State(IncidentKind.Fire, hull.ID);
             return state is IncidentState.Detected or IncidentState.Unstaffed or IncidentState.Assigned or IncidentState.Working;
         }

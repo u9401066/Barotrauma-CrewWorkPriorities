@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         {
             var walker = PickWalker(now);
             if (walker == null) { return; }
-            BoardJobs.Legacy(RoundJob(), () => walker);
+            BoardJobs.Legacy(RoundJob(), () => walker); // R36 kept jobswave2 2.22.10
         }
 
         /// <summary>
@@ -219,7 +219,7 @@ namespace CrewWorkPriorities
             // 2.21: the common part through the roster. A round walks every room of home: far work for a tethered bot.
             bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RoundPriority);
-            if (!RosterSweep.Free(c, FreeNeed.Legacy(Settings.RoundPriority, FreeClaims.Caregiver, FreeFlags.Far | FreeFlags.MainSub), "Upkeep.MayWalk", legacy)) { return false; }
+            if (!RosterSweep.Free(c, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.RoundPriority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.Caregiver), "Upkeep.MayWalk", legacy)) { return false; }
             if (!HomeScope.IsAtHome(c) || manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c)) { return false; }
             return Executor.Trips.Active(manager, out var info) == null || Executor.Trips.PriorityFor(info) < Settings.RoundPriority;
         }

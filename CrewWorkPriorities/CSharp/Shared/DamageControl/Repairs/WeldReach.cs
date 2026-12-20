@@ -254,6 +254,22 @@ namespace CrewWorkPriorities
             return gap.linkedTo.OfType<Hull>().FirstOrDefault();
         }
 
+        /// <summary>
+        /// 2.22.9 (K4, D-8.37, ROADMAP 2.22.8 spec-4): the speech event key of the breach incident a gap belongs to
+        /// (IncidentBook.SpeechKey "breach:&lt;hull&gt;"; the hull is the gap's first linked one, as the breach feed keys its
+        /// incidents, App/Incidents/HazardIncidents.HullOf), so a seal line and the incident's other lines are one event
+        /// with one speaker. Null: a gap with no hull (the line keeps its own key).
+        /// </summary>
+        internal static string BreachSpeechKey(Gap gap)
+        {
+            if (gap == null) { return null; }
+            foreach (var e in gap.linkedTo)
+            {
+                if (e is Hull h) { return IncidentBook.SpeechKey(IncidentKind.Breach, h.ID); }
+            }
+            return null;
+        }
+
         internal static float WaterDepth(Hull room) => room == null || room.Rect.Width <= 0 ? 0f : room.WaterVolume / room.Rect.Width;
 
         /// <summary>For cwp_status.</summary>

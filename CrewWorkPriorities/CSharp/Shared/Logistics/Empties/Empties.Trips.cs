@@ -12,6 +12,8 @@ namespace CrewWorkPriorities
     /// <see cref="Executor.Trips"/> at &lt;Empties priority&gt; (between reshelving and tidying), judged by how they ended
     /// (<see cref="Executor.Trips.EndOf"/>, 2.22.7: and the run's EndCause): called away is no failure, the item just waits
     /// for the next round. 2.22.7: each trip is a board job's run (Empties.Board.cs); its end comes through the job's Closed.
+    /// 2.22.9 (K4, SPEC-2.22.9 §3.11, D-7.2): 2.21's trip table (by bot) is folded into the item's BoardJob.State; what is
+    /// left is the list of the jobs carrying one (an index, no record of its own), walked without allocating.
     /// </summary>
     internal static partial class Empties
     {
@@ -36,16 +38,18 @@ namespace CrewWorkPriorities
             public bool TimedOut;
         }
 
-        private static readonly Dictionary<Character, Trip> trips = new Dictionary<Character, Trip>();
+        /// <summary>The jobs whose <see cref="BoardJob.State"/> is a trip under way (at most one per bot).</summary>
+        private static readonly List<EmptyJob> tripJobs = new List<EmptyJob>();
         private static Trip routineTrip;
         /// <summary>2.21.0 g4 (S7): a scrap start refused at the machine, and why (read by <see cref="Judge"/>).</summary>
         private static readonly Dictionary<Item, string> scrapRefused = new Dictionary<Item, string>();
         /// <summary>2.21.0 g4: an item whose scrap was refused at the machine isn't sent there again for a while, and why.</summary>
         private static readonly Dictionary<Item, (double Until, string Why)> scrapHeld = new Dictionary<Item, (double, string)>();
 
+        /// <summary>Round start: no trip, no scrap refusal or hold.</summary>
         private static void ResetTrips()
         {
-            trips.Clear();
+            tripJobs.Clear();
             routineTrip = null;
             scrapRefused.Clear();
             scrapHeld.Clear();
@@ -84,8 +88,12 @@ namespace CrewWorkPriorities
         /// The trip a plan names for this bot, with its log line: the actuation of the item's board job (2.22.7; the grant or
         /// the old pick). Null if the plan has nothing to start or the trip table refused it.
         /// </summary>
-        private static Actuation TripFor(Character bot, Item item, Plan plan, Source from, bool routine, Func<BoardLease, string> abort)
+        private static Actuation TripFor(Character bot, EmptyJob job, Plan plan)
         {
+            var item = job.Item;
+            var from = job.From;
+            bool routine = job.Routine;
+            var abort = job.Abort;
             if (bot.AIController is not HumanAIController ai) { return null; }
             var manager = ai.ObjectiveManager;
             double now = Timing.TotalTime;
@@ -167,7 +175,8 @@ namespace CrewWorkPriorities
             var act = BoardJobs.Carry(bot, objective, new TripInfo(plan.Exit == Exit.Recycle ? GearKind.Craft : GearKind.Stow, what, Settings.Priority, Cond.Peace), abort);
             if (act == null || !manager.Objectives.Contains(objective)) { return null; }
             var trip = new Trip { Bot = bot, Manager = manager, Objective = objective, Item = item, Target = plan.To?.Item ?? plan.Batch?.Fab.Item, Plan = plan, Batch = plan.Batch, From = from, Routine = routine, What = what, Started = now, Before = before };
-            trips[bot] = trip;
+            job.Job.State = trip;
+            tripJobs.Add(job);
             if (routine) { routineTrip = trip; }
             // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
             act.AbortTimedOut = lease => trip.TimedOut;
@@ -205,22 +214,19 @@ namespace CrewWorkPriorities
         /// The trip's own stop (2.22.6's settle): after <see cref="TripTimeout"/> s, a timeout when it was the bot's current work
         /// (a failure), else it waited behind other work all that time (called away). Null: it goes on.
         /// </summary>
-        private static string TripAbort(Item item)
+        private static string TripAbort(EmptyJob job)
         {
-            foreach (var trip in trips.Values)
-            {
-                if (trip.Item != item || Timing.TotalTime - trip.Started < TripTimeout) { continue; }
-                trip.TimedOut = trip.Manager.CurrentObjective == trip.Objective;
-                return "空罐回收做太久";
-            }
-            return null;
+            if (job.Job.State is not Trip trip || Timing.TotalTime - trip.Started < TripTimeout) { return null; }
+            trip.TimedOut = trip.Manager.CurrentObjective == trip.Objective;
+            return "空罐回收做太久";
         }
 
-        /// <summary>The trip of <paramref name="item"/> on <paramref name="bot"/> ended (the job's Closed): judged and counted.</summary>
-        private static void TripEnded(Character bot, Item item, EndCause cause, string why)
+        /// <summary>The trip of <paramref name="job"/> on <paramref name="bot"/> ended (the job's Closed): judged and counted.</summary>
+        private static void TripEnded(Character bot, EmptyJob job, EndCause cause, string why)
         {
-            if (bot == null || !trips.TryGetValue(bot, out var trip) || trip.Item != item) { return; }
-            trips.Remove(bot);
+            if (bot == null || job.Job.State is not Trip trip || trip.Bot != bot) { return; }
+            job.Job.State = null;
+            tripJobs.Remove(job);
             if (routineTrip == trip) { routineTrip = null; }
             Judge(trip, Timing.TotalTime, cause, why);
         }

@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var machine in machines)
                 {
-                    if (!machine.Offering || machine.Due.Critical != (pass == 0) || jobs.ContainsKey(machine.Item)) { continue; }
+                    if (!machine.Offering || machine.Due.Critical != (pass == 0) || TripOf(machine) != null) { continue; }
                     if (n >= ChoreBoard.Cap) { return; }
                     var job = JobFor(machine);
                     job.Offer = OfferFor(machine, machine.Due.Critical, machine.Due.Priority);
@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             var d = machine.Due;
             var item = machine.Item;
             var sub = machine.Sub;
-            var held = jobs.TryGetValue(item, out var job) ? job : null;
+            var held = TripOf(machine);
             if (held != null && held.Bot != bot) { return Appraisal.Blocked("別人在換"); }
             if (!MayGo(HomeScope.Available(bot), bot.Submarine == sub, bot.Submarine != null && sub != null && bot.Submarine.IsConnectedTo(sub))) { return Appraisal.Blocked("過不去"); }
             if (!item.IsInteractable(bot) || !item.HasAccess(bot)) { return Appraisal.Blocked("用不了這台機器"); }
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             var d = machine.Due;
             double now = Timing.TotalTime;
-            if (bot == null || !BoardOn || machine.Item.Removed || jobs.ContainsKey(machine.Item) || !machine.Offering) { return null; }
+            if (bot == null || !BoardOn || machine.Item.Removed || TripOf(machine) != null || !machine.Offering) { return null; }
             var spare = PickSpare(machine, bot, d.Level, d.Need, now, d.TopUp);
             if (spare == null) { return null; }
             string whose = HomeScope.PlaceOf(spare.Submarine) == machine.Place ? $"{PlaceWord(machine.Place)}的"
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
             Start(machine, bot, spare, d.Critical, d.TopUp, now,
                 $"{d.What} → {bot.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，{whose}）｜工作板{(d.Critical ? "｜維生，優先" : d.TopUp ? $"｜離家前補滿（低於 {Leave(machine):0}%）" : "")}",
                 lease);
-            if (!jobs.TryGetValue(machine.Item, out var job) || job.Lease != lease) { return null; }
+            if (TripOf(machine) is not Job job || job.Lease != lease) { return null; }
             machine.Bound = job.Objective;
             machine.BoundBot = bot;
             d.Since = double.NaN;
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
         private static bool Wanted(Machine machine)
         {
             if (!BoardOn || machine.Item.Removed) { return false; }
-            if (machine.Offering || jobs.ContainsKey(machine.Item)) { return true; }
+            if (machine.Offering || TripOf(machine) != null) { return true; }
             var bound = machine.Bound;
             if (bound == null) { return false; }
             var bot = machine.BoundBot;
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
         private static void Ended(Machine machine, BoardLease lease, string why)
         {
             if (machine.Bound != null && machine.BoundBot == lease.Bot) { (machine.Bound, machine.BoundBot) = (null, null); }
-            if (!jobs.TryGetValue(machine.Item, out var job) || job.Lease != lease) { return; }
+            if (TripOf(machine) is not Job job || job.Lease != lease) { return; }
             double now = Timing.TotalTime;
             string words = string.IsNullOrEmpty(why) ? EndCauses.Words(lease.EndCause) : why;
             if (EndCauses.Penalised(lease.EndCause))
@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
                 Failed(machine, job, $"工作板：{words}", now);
                 return;
             }
-            Release(machine.Item, job, $"工作板收回：{words}");
+            Release(machine, job, $"工作板收回：{words}");
             machine.CooldownUntil = now + FailCooldown;
         }
 

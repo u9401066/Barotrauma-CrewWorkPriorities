@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
                 return;
             }
             r.Trip = trip;
-            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run).
+            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run). // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(bot, Source, r.Armour.ID, label, "戰備換裝", WorkClass.Upkeep, site, trip,
                 held: () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Restoring && r.Trip == trip,
                 lapse: () => { });

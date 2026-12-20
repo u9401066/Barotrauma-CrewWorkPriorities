@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
         /// control: its targets are that room's breaches only, so vanilla's "as many others as my leaks" would stop it as
         /// soon as a welder is on another room. The guard itself keeps the numbers down: a few per room and ship-wide about
         /// as many as vanilla lets join (<see cref="SealGuard"/>; up to 2.19.1 it was one per breach, however many).
+        /// 2.22.9 (D-9.1): the Dispatch half holds only while the board decides the duties (DutyOf is none otherwise).
         /// </summary>
         public static void FixLeaksTargetPriorityPostfix(AIObjectiveFixLeaks __instance, ref float __result)
         {
@@ -63,9 +64,9 @@ namespace CrewWorkPriorities
                 if (__result > 0f || !Config.Enabled || !Config.IsAuthority) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || manager.IsOrder(__instance) || __instance.Targets.Count == 0) { return; }
-                // 2.22.4 (§10.2): which half decided, metered once per second (the Dispatch half is P2, the guard's half stays).
-                if (Dispatch.DutyOf(__instance.character) == Dispatch.Duty.Seal) { OldPathMeter.NoteA2Dispatch(); }
-                else if (SealGuard.Allotted(__instance.character)) { OldPathMeter.NoteA2Seal(); }
+                // 2.22.9 (D-9.1): which half decided, counted once per second (the shared rule under the board, the A2 seal safety).
+                if (Dispatch.DutyOf(__instance.character) == Dispatch.Duty.Seal) { Dispatch.NoteShared(); }
+                else if (SealGuard.Allotted(__instance.character)) { Dispatch.NoteSealSafety(); }
                 else { return; }
                 __result = __instance.Targets.Sum(t => AIObjectiveFixLeaks.GetLeakSeverity(t));
             }
@@ -74,16 +75,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Damage control: when no available bot is skilled enough for a critical device, managed bots repair it anyway
-        /// (a failed attempt only zaps them), like a player would rather than wait for the sub to die. With the
-        /// dispatch, only the bot given that device.
+        /// (a failed attempt only zaps them), like a player would rather than wait for the sub to die: only the bot the
+        /// board gave that device (2.22.9, D-9.1: the board not deciding, nobody is forced, see Dispatch.MayForce).
         /// </summary>
         public static void RepairGatePrefix(Item item, Character character, ref float requiredSuccessFactor)
         {
             if (requiredSuccessFactor > 0f && DamageControl.IsEmergency(item) && Config.IsManagedBot(character) && Dispatch.MayForce(character, item))
             {
                 requiredSuccessFactor = 0f;
-                // 2.22.4 (§10.2): the P1 forced repair, metered once per second.
-                OldPathMeter.NoteA3();
+                // 2.22.9 (D-9.1): A3 under the board, a shared rule's second.
+                Dispatch.NoteShared();
             }
         }
 
@@ -176,35 +177,16 @@ namespace CrewWorkPriorities
                     PriorityRules.Set(__instance, ref __result, 0f);
                     return;
                 }
-                bool active = DamageControl.Active;
-                // 2.22.2 (K4, SPEC M5): with the duties actuated the loops' own sub-objectives keep vanilla's order (the rings, A5/A6, off).
-                if (Dispatch.Actuated || (!active && __instance is not AIObjectiveRepairItem)) { return; }
+                // 2.22.2 (K4, SPEC M5): during damage control the loops' own sub-objectives keep vanilla's order (the duties are the
+                // board's). 2.22.9 (D-9.1, D2 met): P1's A5/A6 order (rings, the leak rank) with the board not deciding is deleted.
+                if (DamageControl.Active || __instance is not AIObjectiveRepairItem repair) { return; }
                 var manager = __instance.objectiveManager;
                 var character = __instance.character;
-                if (manager == null || !Config.IsManagedBot(character)) { return; }
-                bool ordered = __instance is AIObjectiveFixLeak ? manager.HasOrder<AIObjectiveFixLeaks>() : manager.HasOrder<AIObjectiveRepairItems>();
-                if (ordered) { return; }
-                if (!active)
-                {
-                    // Vanilla ranks by damage; a device that still works fully at that damage (a worn junction box)
-                    // waits behind one that is losing output (an oxygen generator, an engine).
-                    float urgency = DamageControl.Urgency(((AIObjectiveRepairItem)__instance).Item);
-                    if (urgency < 1f && !InHand(__instance, character)) { PriorityRules.Set(__instance, ref __result, __result * urgency); }
-                    return;
-                }
-                // Damage control: inside the task, work from the base outward, critical systems first (A5/A6, P1: metered once per second).
-                OldPathMeter.NoteA56();
-                float weight = DamageControl.Weight(__instance);
-                float scaled = __result * weight;
-                if (__instance is AIObjectiveRepairItem)
-                {
-                    // Vanilla's distance and skill factors let a broken door next to the bot outrank a distant reactor;
-                    // let the damage-control order dominate and keep vanilla only as a tie-breaker.
-                    float max = AIObjectiveManager.LowestOrderPriority - 3f;
-                    scaled = max * weight * (0.75f + 0.25f * Math.Min(__result / max, 1f));
-                }
-                // The leak/device already in hand never drops below its own priority (no flip-flopping).
-                PriorityRules.Set(__instance, ref __result, InHand(__instance, character) ? Math.Max(__result, scaled) : scaled);
+                if (manager == null || !Config.IsManagedBot(character) || manager.HasOrder<AIObjectiveRepairItems>()) { return; }
+                // Vanilla ranks by damage; a device that still works fully at that damage (a worn junction box)
+                // waits behind one that is losing output (an oxygen generator, an engine).
+                float urgency = DamageControl.Urgency(repair.Item);
+                if (urgency < 1f && !InHand(__instance, character)) { PriorityRules.Set(__instance, ref __result, __result * urgency); }
             }
             catch (Exception e) { ModLog.Error("DamageControl.GetPriority", e); }
         }

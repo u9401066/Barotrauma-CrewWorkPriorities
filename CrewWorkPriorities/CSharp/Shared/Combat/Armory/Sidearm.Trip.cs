@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || ChoreBoard.On) { return false; }
             Settle(manager, character, now);
-            if (jobs.ContainsKey(character)) { return false; }
+            if (HasTrip(character)) { return false; }
             var arm = ArmOf(character);
             if (arm == null) { return false; }
             if (!Calm()) { return false; }
@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             // 2.21: the common part through the roster.
             bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub, null, WorkClass.Support), "Sidearm.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "Sidearm.TryStart", legacy)) { return false; }
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
             var held = Held(character, arm);
@@ -42,13 +42,12 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Item Choose(Character bot, ArmEntry arm, CharacterInventory inv, double now, out int pool, out int locked)
         {
-            var reserved = new HashSet<Item>(jobs.Values.Where(j => j.Gun != null).Select(j => j.Gun));
             Item best = null;
             float bestScore = Useless;
             pool = locked = 0;
             foreach (var item in Armory.LooseWeapons(now))
             {
-                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
+                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
                 // Carried in a backpack slot, hands free for work.
                 if (!item.AllowedSlots.Contains(InvSlotType.Any)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
@@ -90,7 +89,7 @@ namespace CrewWorkPriorities
             };
             // 2.22.7 review (jobs-1): refused by the trip table (another job's objective of the type kept): no trip.
             if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace))) { return false; }
-            jobs[bot] = new Job { Objective = objective, Gun = best, Started = now };
+            SetTrip(bot, false, new Job { Objective = objective, Gun = best, Started = now });
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
@@ -102,13 +101,12 @@ namespace CrewWorkPriorities
         /// <summary>The old pick's hand-over (jobswave2 off): the best locked weapon and the nearest free keyholder for it.</summary>
         private static bool Handover(Character bot, ArmEntry arm, double now)
         {
-            var reserved = new HashSet<Item>(jobs.Values.Where(j => j.Gun != null).Select(j => j.Gun));
             Item weapon = null;
             Character keyholder = null;
             float bestScore = Useless;
             foreach (var item in Armory.LooseWeapons(now))
             {
-                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
+                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
                 if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
@@ -132,7 +130,7 @@ namespace CrewWorkPriorities
             // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
             if (Executor.Trips.RefuseUntracked(ai.ObjectiveManager, objective, GearKind.Arm, $"遞交{weapon.Name}", Settings.Priority)) { return false; }
             ai.ObjectiveManager.AddObjective(objective);
-            jobs[bot] = new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now };
+            SetTrip(bot, true, new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now });
             Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");
             var root = weapon.RootContainer ?? weapon;
             Log.Line($"[CWP 常備] {bot.Name} 打不開放武器的櫃子 → {keyholder.Name} 有權限，從 {root.Name} @ {Storage.HullName(root.CurrentHull)} 拿 {weapon.Name} 給他（{AmmoText(weapon, bot)}）", Color.LightBlue);
@@ -145,7 +143,7 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestDistance = float.MaxValue;
-            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub, weapon.CurrentHull, WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, weapon.CurrentHull, FreeFlags.MainSub, FreeClaims.None);
             foreach (var c in Character.CharacterList)
             {
                 if (c == recipient || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
@@ -154,7 +152,7 @@ namespace CrewWorkPriorities
                 bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
                     !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
                 if (!RosterSweep.Free(c, need, "Sidearm.Keyholder", legacy) || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
-                if (jobs.ContainsKey(c) || jobs.Values.Any(j => j.Keyholder == c) || Armory.IsLocked(weapon, c)) { continue; }
+                if (HasTrip(c) || Bringing(c) || Armory.IsLocked(weapon, c)) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, weapon.WorldPosition);
                 if (d < bestDistance)
                 {
@@ -172,7 +170,7 @@ namespace CrewWorkPriorities
             float skill = bot.GetSkillLevel("weapons".ToIdentifier());
             foreach (var c in Character.CharacterList)
             {
-                if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c) || jobs.ContainsKey(c)) { continue; }
+                if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c) || HasTrip(c)) { continue; }
                 var other = ArmOf(c);
                 if (other == null || Held(c, other) != null) { continue; }
                 if (other.Rank < arm.Rank || (other.Rank == arm.Rank && c.GetSkillLevel("weapons".ToIdentifier()) > skill)) { ahead++; }
@@ -196,7 +194,7 @@ namespace CrewWorkPriorities
             };
             // 2.22.7 review (jobs-1): refused by the trip table: no trip.
             if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace))) { return false; }
-            jobs[bot] = new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now };
+            SetTrip(bot, false, new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now });
             Claim(bot, bot, $"拿常備彈藥@{weapon.Name}");
             Log.Line($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
             return true;
@@ -245,7 +243,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Settle(AIObjectiveManager manager, Character bot, double now, bool interrupted = false)
         {
-            if (!jobs.TryGetValue(bot, out var job)) { return; }
+            if (TripOf(bot) is not Job job) { return; }
             // A hand-over runs in the keyholder's list.
             if (job.Keyholder != null) { manager = (job.Keyholder.AIController as HumanAIController)?.ObjectiveManager ?? manager; }
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
@@ -254,7 +252,7 @@ namespace CrewWorkPriorities
             bool lapsed = running && job.Lapsed && now - job.Started < JobTimeout;
             bool timedOut = running && !lapsed;
             if (running) { Executor.Trips.Drop(manager, job.Objective, lapsed ? TripEnd.Preempted : TripEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
-            jobs.Remove(bot);
+            ClearTrip(bot);
             LetGo(job, "常備武器結束");
             if (job.Gun != null)
             {
@@ -278,16 +276,16 @@ namespace CrewWorkPriorities
         /// <summary>2.21: the job just set for <paramref name="bot"/> as an Errand lease of whoever does it (a hand-over: the keyholder).</summary>
         private static void Claim(Character bot, Character doer, string label)
         {
-            var job = jobs[bot];
+            var job = TripOf(bot);
             // 2.22.7: a board grant is the job's lease (Sidearm.Board.cs); only the old pick claims an errand.
             if (grantLease != null)
             {
                 job.Lease = grantLease;
                 return;
             }
-            // R34 legacy jobswave2
+            // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(doer, ErrandSource.Sidearm, bot.ID, label, "Sidearm", WorkClass.Support, null, job.Objective,
-                held: () => jobs.TryGetValue(bot, out var j) && j == job, lapse: () => job.Lapsed = true);
+                held: () => TripOf(bot) == job, lapse: () => job.Lapsed = true);
         }
     }
 }

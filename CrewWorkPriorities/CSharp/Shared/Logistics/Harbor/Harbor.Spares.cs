@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
             pendingSpares = 0;
             spareLines.Clear();
             sparesShort[0] = sparesShort[1] = false;
-            if (!docked || !Fixes.StationStock.On) { return; }
+            if (!docked) { return; }
             foreach (var line in Refuel.StationStock())
             {
                 int machines = Refuel.StationMachines(line.Oxygen);
@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
                     Destination = Upkeep.ProbeCabinet,
                     Reown = true,
                     Label = $"補哨站備品：{line.Name} ×{load.Count}",
-                    Still = () => Fixes.StationStock.On && sparesShort[oxygen ? 1 : 0],
+                    Still = () => sparesShort[oxygen ? 1 : 0],
                     Oxygen = oxygen,
                 };
                 float value = HomeValue.OfStock(HomeTask.Spares, oxygen ? StockKind.O2Tanks : StockKind.ReactorFuel, line.Have, target);

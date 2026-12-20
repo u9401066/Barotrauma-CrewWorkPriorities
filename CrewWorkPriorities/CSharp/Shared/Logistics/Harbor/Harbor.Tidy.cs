@@ -26,11 +26,11 @@ namespace CrewWorkPriorities
         /// <summary>Round start.</summary>
         private static void ResetTidy() => pendingTidy = 0;
 
-        /// <summary>Every few seconds while docked with &lt;HomeFixes stationtidy&gt;: the station's loose items as Tidy jobs, a few at a time.</summary>
+        /// <summary>Every few seconds while docked: the station's loose items as Tidy jobs, a few at a time.</summary>
         private static void StepTidy(bool docked, double now)
         {
             pendingTidy = 0;
-            if (!docked || !Fixes.StationTidy.On) { return; }
+            if (!docked) { return; }
             var loose = FloorSweep.StationLoose.Where(i => !Claimed(i) && Takeable(i, null, now) && i.ParentInventory == null && !i.Removed).ToList();
             if (loose.Count == 0) { return; }
             var station = HomeScope.Station;
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
                     Destination = (bot, it) => Storage.ContainerFor(bot, it),
                     Reown = false,
                     Label = $"哨站收納：{item.Name}",
-                    Still = () => Fixes.StationTidy.On && item.ParentInventory == null,
+                    Still = () => item.ParentInventory == null,
                 };
                 if (Offer(carry, HomeValue.OfChore(HomeTask.Tidy, InWay(item, doors) ? 3f : 1f))) { open++; }
                 else { pendingTidy++; }

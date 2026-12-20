@@ -78,22 +78,16 @@ namespace CrewWorkPriorities
         internal static bool LeakHeld(Character character, Gap gap) => HeldFor(character, gap) || WeldReach.Holds(gap);
 
         /// <summary>
-        /// This bot gave up on the leak twice, the last time less than <see cref="LeakHold"/> s ago: with &lt;DamageFixes
-        /// leakmemory&gt; the failure memory holds the gap's seal duty for it (any slot; a later end of that duty without a
-        /// cool-down, such as done, forgets it); off, this file's own count (2.22.3, <see cref="Held"/>).
+        /// This bot gave up on the leak twice, the last time less than <see cref="LeakHold"/> s ago: the failure memory holds the
+        /// gap's seal duty for it (any slot; a later end of that duty without a cool-down, such as done, forgets it). 2.22.9:
+        /// &lt;DamageFixes leakmemory&gt; is retired (always on); this file's own count only says when the second give-up came.
         /// </summary>
-        private static bool HeldFor(Character character, Gap gap)
-        {
-            if (character == null || gap == null) { return false; }
-            if (Fixes.LeakMemory.On) { return FailMemory.IsHeld(character, Dispatch.SealKey(gap), Timing.TotalTime); }
-            return leakGiveUps.TryGetValue((character, gap), out var g) && Held(g.Count, Timing.TotalTime - g.Last);
-        }
+        private static bool HeldFor(Character character, Gap gap) =>
+            character != null && gap != null && FailMemory.IsHeld(character, Dispatch.SealKey(gap), Timing.TotalTime);
 
-        /// <summary>The second give-up: with &lt;DamageFixes leakmemory&gt; the failure memory keeps the bot off this gap for <see cref="LeakHold"/> s.</summary>
-        private static void Hold(Character character, Gap gap, double now)
-        {
-            if (Fixes.LeakMemory.On) { FailMemory.Note(character, Dispatch.SealKey(gap), EndCause.Unreachable, now, LeakHeldWhy); }
-        }
+        /// <summary>The second give-up: the failure memory keeps the bot off this gap for <see cref="LeakHold"/> s.</summary>
+        private static void Hold(Character character, Gap gap, double now) =>
+            FailMemory.Note(character, Dispatch.SealKey(gap), EndCause.Unreachable, now, LeakHeldWhy);
 
         /// <summary>Given up on twice, the last time less than <see cref="LeakHold"/> s ago. Checked by cwp:selftest.</summary>
         internal static bool Held(int count, double ago) => count >= 2 && ago < LeakHold;

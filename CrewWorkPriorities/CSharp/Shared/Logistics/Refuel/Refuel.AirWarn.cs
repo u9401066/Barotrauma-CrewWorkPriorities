@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             {
                 float left = SecondsLeft(level, machine.Rate);
                 string state = level <= 0f ? "空了" : float.IsPositiveInfinity(left) ? $"剩 {level:0}%" : $"剩 {left:0} 秒";
-                if (jobs.TryGetValue(machine.Item, out var job))
+                if (TripOf(machine) is Job job)
                 {
                     speaker = job.Bot;
                     text = $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，我去換氧氣瓶！";

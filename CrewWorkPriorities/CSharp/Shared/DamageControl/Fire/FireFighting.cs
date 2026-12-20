@@ -268,11 +268,9 @@ namespace CrewWorkPriorities
         {
             primary = false;
             if (!c.IsBot || !Config.IsManagedBot(c)) { return false; }
-            // 2.21.0: the common part through the roster (its old expression decides while the board is off); an extinguisher
-            // takes both hands (vanilla 1.15 won't let a one-handed bot fight a fire).
-            bool legacyFree = WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) && WorldState.HasHands(c, both: true) &&
-                c.AIController is HumanAIController hai && !Escort.HasActiveOrders(hai.ObjectiveManager);
-            if (!Roster.Free(c, TeamNeed, "FireFighting.Eligible", legacyFree)) { return false; }
+            // 2.21.0: the common part through the roster; an extinguisher takes both hands (vanilla 1.15 won't let a one-handed
+            // bot fight a fire). 2.22.9 (D1): the roster's verdict alone (2.20.7's old expression is gone).
+            if (!Roster.Free(c, TeamNeed, "FireFighting.Eligible")) { return false; }
             if (BloodBank.FetchingFor(c) || c.AIController is not HumanAIController) { return false; }
             // A fire in the station is life-critical: during a departure recall only for a bot already in the station. 2.21.0: not
             // a fire beyond a tethered bot's leash (the reactor warden; vanilla's own fire targets are kept within it too).

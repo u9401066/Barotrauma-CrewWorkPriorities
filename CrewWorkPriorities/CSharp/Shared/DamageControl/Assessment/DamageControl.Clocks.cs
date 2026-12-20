@@ -179,7 +179,6 @@ namespace CrewWorkPriorities
             signalSeen.Clear();
             air.Clear();
             Threats.Clear();
-            leakWeights.Clear();
             breachClocks.Clear();
             lastCharge = float.NaN;
             chargeRate = 0f;

@@ -14,11 +14,11 @@ namespace CrewWorkPriorities
         /// <summary>The gaps read for the list (both sides).</summary>
         private static readonly List<StockGap> homeGaps = new List<StockGap>();
 
-        /// <summary>The home lines (text, is a problem); none away from home or with &lt;HomeFixes departure="false"&gt;.</summary>
+        /// <summary>The home lines (text, is a problem); none away from home (2.22.9: &lt;HomeFixes departure&gt; retired, always on).</summary>
         internal static List<(string Line, bool Problem)> HomeLines()
         {
             var lines = new List<(string, bool)>();
-            if (!Fixes.HomeDeparture.On || !HomeScope.Joined || HomeScope.Station == null) { return lines; }
+            if (!HomeScope.Joined || HomeScope.Station == null) { return lines; }
             homeGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, homeGaps);
             StockTargets.Gaps(HomeSide.Station, homeGaps);

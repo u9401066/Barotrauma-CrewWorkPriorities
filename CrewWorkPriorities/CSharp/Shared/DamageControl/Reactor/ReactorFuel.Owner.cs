@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot that takes the controls only when nobody else can (2.22.7 PickHand's spare): leaving a fire, a surgeon at work.</summary>
         private static bool SpareHand(Character bot) =>
-            (FireSafety.On && FireSafety.Escaping(bot)) || (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot));
+            (FireSafety.On && FireSafety.Escaping(bot)) || Surgery.Operates(bot);
 
         /// <summary>When each reactor's "a regular hand is aboard" was last asked, and its answer (once a second).</summary>
         private static readonly System.Collections.Generic.Dictionary<Item, (double At, bool Any)> regularHands = new System.Collections.Generic.Dictionary<Item, (double, bool)>();

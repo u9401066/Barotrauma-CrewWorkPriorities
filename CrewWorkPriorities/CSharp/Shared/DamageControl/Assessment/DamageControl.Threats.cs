@@ -11,8 +11,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DamageControl
     {
-        /// <summary>Breach weights by rank (first 1, then 0.15 less each, at least 0.15): a share of seconds gives no order when every clock is under 30 s.</summary>
-        private static readonly Dictionary<Gap, float> leakWeights = new Dictionary<Gap, float>();
         /// <summary>Each known breach's clock: its pool filling or the hull's (ballast and airlock breaches: only the hull's).</summary>
         private static readonly Dictionary<Gap, float> breachClocks = new Dictionary<Gap, float>();
 
@@ -22,10 +20,8 @@ namespace CrewWorkPriorities
         private static void BuildThreats()
         {
             Threats.Clear();
-            leakWeights.Clear();
             breachClocks.Clear();
             float hull = HullClock;
-            var ranked = new List<(Gap Gap, float Clock, float Inflow)>();
             foreach (var pool in pools)
             {
                 if (pool.Breaches.Count == 0) { continue; }
@@ -42,11 +38,7 @@ namespace CrewWorkPriorities
                     Gaps = pool.Breaches.ToList(),
                     Text = $"{PoolName(pool)}{(pool.Full ? "已淹滿" : $" {Seconds(pool.Seconds)}淹滿")}（破洞 {pool.Breaches.Count}、進水 {pool.Inflow:0}/s、泵浦 {pool.Pumped:0}/s）"
                 });
-                foreach (var gap in pool.Breaches)
-                {
-                    ranked.Add((gap, clock, Inflow(gap)));
-                    breachClocks[gap] = clock;
-                }
+                foreach (var gap in pool.Breaches) { breachClocks[gap] = clock; }
             }
             if (WetBreaches > 0)
             {
@@ -80,7 +72,6 @@ namespace CrewWorkPriorities
                 Threats.Add(new Threat { Kind = ThreatKind.Pumps, Clock = clock, Hull = wet[0].Hulls[0], Text = $"{PoolName(wet[0])}積水、泵浦沒在抽" });
             }
             if (Active) { DeviceThreats(); }
-            RankLeaks(ranked);
         }
 
         /// <summary>Critical devices out: each costs the clock of what it keeps going.</summary>
@@ -109,30 +100,6 @@ namespace CrewWorkPriorities
                 });
             }
         }
-
-        private static void RankLeaks(List<(Gap Gap, float Clock, float Inflow)> ranked)
-        {
-            float horizon = Dispatch.Settings.Horizon;
-            double Bucket(float clock) => clock < horizon ? Math.Floor(clock / 5f) : double.MaxValue;
-            // Urgent clocks in 5-second steps, then the biggest holes; holes within 10 % share a weight (vanilla's distance decides).
-            int rank = -1;
-            double lastBucket = double.NaN;
-            float lastInflow = float.NaN;
-            foreach (var r in ranked.OrderBy(r => Bucket(r.Clock)).ThenByDescending(r => r.Inflow))
-            {
-                double bucket = Bucket(r.Clock);
-                if (bucket != lastBucket || r.Inflow < lastInflow * 0.9f)
-                {
-                    rank++;
-                    lastBucket = bucket;
-                    lastInflow = r.Inflow;
-                }
-                leakWeights[r.Gap] = Math.Max(MinWeight, 1f - 0.15f * rank);
-            }
-        }
-
-        /// <summary>The breach's weight in the leak order (Dispatch on): most urgent pool and biggest hole first.</summary>
-        internal static float LeakWeight(Gap gap) => gap != null && leakWeights.TryGetValue(gap, out float w) ? w : MinWeight;
 
         /// <summary>The threat line for the console: the most urgent first.</summary>
         internal static string ThreatLine(IEnumerable<Threat> sorted)

@@ -60,6 +60,7 @@ namespace CrewWorkPriorities
         private const double JobTimeout = 150.0;
         private const double ReportInterval = 600.0;
 
+        /// <summary>A trip under way (2.22.9, D-7.2: the record is its want's BoardJob.State, Sidearm.Trips.cs).</summary>
         private sealed class Job
         {
             public AIObjective Objective;
@@ -76,7 +77,6 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
         private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
         private static readonly Dictionary<Character, double> ammoRetry = new Dictionary<Character, double>();
         private static readonly HashSet<Character> short_ = new HashSet<Character>();
@@ -116,7 +116,6 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
-            jobs.Clear();
             failed.Clear();
             ammoRetry.Clear();
             short_.Clear();
@@ -182,7 +181,7 @@ namespace CrewWorkPriorities
                 else { missing.Add(c.Name); }
             }
             return $"常備武器：{armed}/{total} 人身上有武器" + (missing.Count > 0 ? $"（沒有：{string.Join("、", missing.Take(6))}）" : "") + LockSummary() +
-                (jobs.Count > 0 ? $"｜去拿中：{string.Join("、", jobs.Select(j => $"{j.Key.Name}→{j.Value.Gun?.Name ?? "彈藥"}"))}" : "");
+                TripsText();
         }
 
         /// <summary>A line now and then while running (who still has nothing).</summary>

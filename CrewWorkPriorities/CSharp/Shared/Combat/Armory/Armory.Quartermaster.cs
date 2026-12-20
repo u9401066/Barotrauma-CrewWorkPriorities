@@ -25,7 +25,11 @@ namespace CrewWorkPriorities
             public BoardLease Lease;
         }
 
-        /// <summary>Unarmed bot -> the crewmate bringing it a weapon out of a cabinet only the latter can open.</summary>
+        /// <summary>
+        /// Unarmed bot -> the crewmate bringing it a weapon out of a cabinet only the latter can open. 2.22.9 (K4): its fold into
+        /// BoardJob.State (D-7.2) is deferred to 2.22.10 (SPEC-2.22.9 cut item 5): the arming pick, the promise test and the
+        /// board read it, and the hand-over has no round played on 2.22.8 yet.
+        /// </summary>
         private static readonly Dictionary<Character, Handover> handovers = new Dictionary<Character, Handover>();
 
         /// <summary>
@@ -47,7 +51,7 @@ namespace CrewWorkPriorities
                 }
                 Character keyholder = null;
                 float best = float.MaxValue;
-                var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub, weapon.CurrentHull, WorkClass.Support);
+                var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, weapon.CurrentHull, FreeFlags.MainSub, FreeClaims.None);
                 foreach (var c in Character.CharacterList)
                 {
                     if (c == bot || !Config.IsManagedBot(c) || ManagerOf(c) is not AIObjectiveManager m) { continue; }
@@ -94,7 +98,7 @@ namespace CrewWorkPriorities
             handovers[bot] = handover;
             if (lease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(keyholder, ErrandSource.Quartermaster, bot.ID, $"代領@{weapon.Name}給{bot.Name}", "Armory", WorkClass.Support, weapon.CurrentHull, objective,
                     held: () => handovers.TryGetValue(bot, out var h) && h == handover, lapse: () => handover.Lapsed = true);
             }

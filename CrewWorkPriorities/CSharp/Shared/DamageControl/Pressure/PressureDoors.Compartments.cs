@@ -25,10 +25,10 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void NoForecast()
         {
-            if (noForecastSaid || SuitRun.On || !(Fixes.Evacuate.On || Fixes.PressureDoors.On)) { return; }
+            if (noForecastSaid || SuitRun.On) { return; }
             noForecastSaid = true;
-            string what = (Fixes.Evacuate.On ? "不會提早撤離" : "") + (Fixes.Evacuate.On && Fixes.PressureDoors.On ? "，" : "") +
-                (Fixes.PressureDoors.On ? "關門保乾只關已經淹滿受壓的那一區（不看 doorhorizon 預測）" : "");
+            // 2.22.9: <ShipFixes evacuate> is retired (always on); pressuredoors stays a switch.
+            string what = "不會提早撤離" + (Fixes.PressureDoors.On ? "，關門保乾只關已經淹滿受壓的那一區（不看 doorhorizon 預測）" : "");
             Log.Key(LogArea.Damage, $"[CWP 撤離] 潛水衣路線（<SuitRun enabled>）關著，沒有水壓預測 → {what}", Microsoft.Xna.Framework.Color.Orange);
         }
 

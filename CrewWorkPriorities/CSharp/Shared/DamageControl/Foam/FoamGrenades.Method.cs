@@ -36,8 +36,8 @@ namespace CrewWorkPriorities
         /// <summary>Errand 11 claims made this round while &lt;BoardFixes weldboard&gt; was on (the Seal duty off the board then).</summary>
         internal static int ErrandsWhileWeldBoard { get; private set; }
 
-        /// <summary>&lt;BoardFixes weldboard&gt; for this round (latched at round start; a legacy round turns it off at once).</summary>
-        internal static bool WeldBoardRound => (weldLatch ??= Fixes.WeldBoard.On) && !Fixes.LegacyRound;
+        /// <summary>&lt;BoardFixes weldboard&gt; for this round (latched at round start; 2.22.9: no legacy round any more).</summary>
+        internal static bool WeldBoardRound => weldLatch ??= Fixes.WeldBoard.On;
 
         /// <summary>
         /// The 2.20.1 errand picks its own bot (errand 11): weldboard off this round, or the Seal duty not on the board (the

@@ -86,8 +86,8 @@ namespace CrewWorkPriorities
             skip.Clear();
             swapped = failed = 0;
             ResetBoard();
-            // 2.21.1 (E-06, <StationFixes contentcache>): which cell a prefab takes is read again from the loaded content each round.
-            if (Fixes.ContentCache.On) { cellIndex.Clear(); }
+            // 2.21.1 (E-06; contentcache retired 2.22.9, always on): which cell a prefab takes is read again from the loaded content each round.
+            cellIndex.Clear();
         }
 
         /// <summary>

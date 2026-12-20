@@ -51,6 +51,11 @@ namespace CrewWorkPriorities
         /// <summary>A little more while the bot is at it, so it doesn't drop the wrench for an equal chore (2.20.7's band).</summary>
         private const float AtItBonus = 2f;
 
+        /// <summary>
+        /// The overhauls under way by bot. 2.22.9 (K4): its fold into BoardJob.State (D-7.2) is deferred to 2.22.10 (SPEC-2.22.9
+        /// cut item 5): the table is read by six files (the restock, the round and its jobs, the home backlog, the pause that
+        /// puts the jobs back) and the overhaul's 2.22.8 board path has no round played yet.
+        /// </summary>
         private static readonly Dictionary<Character, Job> overhauls = new Dictionary<Character, Job>();
         private static readonly Dictionary<Item, double> overhaulSkip = new Dictionary<Item, double>();
         private static double nextOverhaulScan;
@@ -112,8 +117,7 @@ namespace CrewWorkPriorities
             bool legacy = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !Escort.HasActiveOrders(manager) && !FireFighting.IsAssigned(c) &&
                 !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c) && !(o != null && o is not AIObjectiveIdle && o.Priority >= Settings.OverhaulPriority);
             bool inStation = item.Submarine == HomeScope.Station;
-            var need = FreeNeed.Legacy(Settings.OverhaulPriority, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Refueling,
-                inStation ? FreeFlags.Far : FreeFlags.None, inStation ? null : item.CurrentHull);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.OverhaulPriority, inStation ? null : item.CurrentHull, inStation ? FreeFlags.Far : FreeFlags.None, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Refueling);
             bool fit = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c);
             if (board ? !fit : !RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
             bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null;
@@ -221,7 +225,7 @@ namespace CrewWorkPriorities
         private static void Assign(Character bot, Item item, double now)
         {
             var job = OverhaulState(item);
-            if (BoardJobs.Legacy(job.Board, () => bot)) { return; }
+            if (BoardJobs.Legacy(job.Board, () => bot)) { return; } // R36 kept jobswave2 2.22.10
             if (job.Bot != bot) { return; }
             // Granted but vanilla didn't keep the repair: nothing ran, nothing ends it.
             job.Bot = null;

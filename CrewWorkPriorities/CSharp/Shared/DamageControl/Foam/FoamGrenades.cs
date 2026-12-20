@@ -191,17 +191,19 @@ namespace CrewWorkPriorities
             var started = new Job { Bot = bot, Objective = job2 };
             job = started;
             if (WeldBoardRound) { ErrandsWhileWeldBoard++; }
-            // R35 legacy weldboard
+            // R35 legacy weldboard // R36 kept weldboard 2.22.10
             RosterSweep.Claim(bot, ErrandSource.Foam, bot.ID, $"泡沫手榴彈@{Name(target)}", "FoamGrenades", WorkClass.Ship, target.linkedTo.OfType<Hull>().FirstOrDefault(), job2,
                 held: () => job == started, lapse: () => started.Lapsed = true);
             if (single)
             {
                 Log.Line($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 搆不到的破洞（焊槍和水位都到不了）", Color.Orange);
-                Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
+                Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam",
+                    WeldReach.BreachSpeechKey(target), default, 30f, fresh: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
                 return;
             }
             Log.Line($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 附近破洞 {bestCount} 個", Color.Orange);
-            Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}附近有 {bestCount} 個破洞，我去丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
+            Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}附近有 {bestCount} 個破洞，我去丟泡沫手榴彈！", "cwpfoam",
+                WeldReach.BreachSpeechKey(target), default, 30f, fresh: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
         }
 
         /// <summary>
@@ -272,7 +274,7 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             bool? stored = null;
             float priority = Priority;
-            var need = FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, target.linkedTo.OfType<Hull>().FirstOrDefault(), WorkClass.Ship);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, priority, target.linkedTo.OfType<Hull>().FirstOrDefault(), FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || c.AIController is not HumanAIController ai || !Config.IsManagedBot(c)) { continue; }

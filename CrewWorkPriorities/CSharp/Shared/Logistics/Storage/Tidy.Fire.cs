@@ -46,25 +46,25 @@ namespace CrewWorkPriorities
             (FireFighting.IsAssigned(character) || FireFighting.KnowsFire(character) || (character.CurrentHull?.FireSources.Count ?? 0) > 0);
 
         /// <summary>
-        /// With the stowfire fix: one working extinguisher (the fullest) is kept on a bot that still fights a fire, unless one
+        /// One working extinguisher (the fullest) is kept on a bot that still fights a fire, unless one
         /// is kept already for another reason.
         /// </summary>
         private static void KeepForFire(Character character, List<Item> all, Dictionary<Item, string> kept)
         {
-            if (!Fixes.StowFire.On || !FightsFire(character) || kept.Keys.Any(WorkingExtinguisher)) { return; }
+            if (!FightsFire(character) || kept.Keys.Any(WorkingExtinguisher)) { return; }
             var best = all.Where(WorkingExtinguisher).OrderByDescending(i => i.Condition).FirstOrDefault();
             if (best != null) { kept[best] = FireWhy; }
         }
 
         /// <summary>
         /// Once per restock pass of the bot, before its trip is judged: calls off a tidying trip carrying a working
-        /// extinguisher while the bot still fights a fire (fix on), and the monitor (always): a fire-team member's working
+        /// extinguisher while the bot still fights a fire, and the monitor (always): a fire-team member's working
         /// extinguisher that went into a container while the fire burns is an audit line, at most once per extinguisher a round.
         /// </summary>
         private static void WatchFire(AIObjectiveManager manager, Character character, double now)
         {
             if (states.TryGetValue(character, out var state) && state.Objective != null && WorkingExtinguisher(state.Item) &&
-                Fixes.StowFire.On && FightsFire(character) && manager.Objectives.Contains(state.Objective))
+                FightsFire(character) && manager.Objectives.Contains(state.Objective))
             {
                 Executor.Trips.Drop(manager, state.Objective, TripEnd.Preempted, FireWhy);
                 Audit.Count(TidyMechanism, "還在滅火：滅火器不收（次）");

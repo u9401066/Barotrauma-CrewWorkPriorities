@@ -41,11 +41,11 @@ namespace CrewWorkPriorities
             sailSaid.Clear();
         }
 
-        /// <summary>Once a second: on the recall (with &lt;HomeFixes departure&gt;), the station's things carried by our bots go down in the station.</summary>
+        /// <summary>Once a second: on the recall, the station's things carried by our bots go down in the station.</summary>
         private static void StepLeaving(double now)
         {
             var station = HomeScope.Station;
-            if (!Fixes.HomeDeparture.On || !HomeScope.Recall || station == null)
+            if (!HomeScope.Recall || station == null)
             {
                 if (putDowns.Count > 0) { EndPutDowns(); }
                 return;

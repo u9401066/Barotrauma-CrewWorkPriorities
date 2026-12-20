@@ -80,12 +80,12 @@ namespace CrewWorkPriorities
         /// </summary>
         private static IEnumerable<Character> Dispensers(Character patient, double now, bool treat, bool giving = true)
         {
-            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.AllowOrdered, patient.CurrentHull, treat ? WorkClass.Life : WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, treat ? WorkClass.Life : WorkClass.Support, float.NaN, patient.CurrentHull, FreeFlags.AllowOrdered, FreeClaims.None);
             return Character.CharacterList
                 .Where(c => c != patient && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !c.BothHandsDisabled && SameSide(c, patient) &&
                     !jobs.Values.Any(j => j.Dispenser == c) && !(failed.TryGetValue((c, patient), out double until) && now < until) &&
                     // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict reads the bot's state too (Down blocks).
-                    (!giving || !Fixes.HuskRoster.On || RosterSweep.Free(c, need, "HuskMeds.Giver", WorldState.IsAble(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _)))))
+                    (!giving || RosterSweep.Free(c, need, "HuskMeds.Giver", WorldState.IsAble(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _)))))
                 .OrderBy(c => WorldState.IsCaregiver(c) ? 0 : 1)
                 .ThenBy(c => Carried(c) != null ? 0 : 1)
                 .ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition));

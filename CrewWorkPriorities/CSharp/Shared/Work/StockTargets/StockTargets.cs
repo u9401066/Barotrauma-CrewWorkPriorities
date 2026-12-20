@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             }
             if (now < nextPlan) { return; }
             nextPlan = now + PlanEvery;
-            bool docked = HomeLoop.Mode == HomeMode.Docked && Fixes.DockedLoop.On;
+            bool docked = HomeLoop.Mode == HomeMode.Docked;
             if (docked)
             {
                 if (Fixes.HomeStock.On) { PublishMoves(now); }

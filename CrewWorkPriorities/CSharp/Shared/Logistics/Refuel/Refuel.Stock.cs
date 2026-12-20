@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
                 {
                     Machine = m.Item, Place = m.Place, Oxygen = m.Oxygen, Wanted = Wanted(m.Place, Settings.Station, Settings.Sub, critical), Due = due, TopUp = topUp,
                     Critical = critical, Level = level, Threshold = Threshold(m), Leave = Leave(m), Spare = spare,
-                    Recheck = spare != null ? NotNeeded(m, spare, topUp) : null, Fitting = spares.Count(s => Fits(m, s.Item.Prefab)), Busy = jobs.ContainsKey(m.Item)
+                    Recheck = spare != null ? NotNeeded(m, spare, topUp) : null, Fitting = spares.Count(s => Fits(m, s.Item.Prefab)), Busy = TripOf(m) != null
                 });
             }
             return list;

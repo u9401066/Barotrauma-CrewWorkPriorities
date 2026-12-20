@@ -159,8 +159,8 @@ namespace CrewWorkPriorities
             why = $"{HomeScope.PlaceName(own)}沒有會{(battery ? "充電" : "充氣")}的架子";
             if (!Settings.Cross) { why += "（cross=\"false\"，不到另一處充）"; return null; }
             if (HomeScope.Station == null || !HomeScope.IsHome(HomeScope.Station)) { return null; }
-            // 2.21.1 (E-01, <StationFixes recall>): the 2.21.0 recall rule has a switch; off and in a legacy round, 2.20.7 crosses.
-            if (HomeScope.LeavingSoon && Fixes.Recall.On)
+            // 2.21.1 (E-01): the 2.21.0 recall rule (<StationFixes recall> retired 2.22.9, always on).
+            if (HomeScope.LeavingSoon)
             {
                 why = LeavingWhy;
                 Audit.Count("空罐回收", "召回時不跨過去充（次）");

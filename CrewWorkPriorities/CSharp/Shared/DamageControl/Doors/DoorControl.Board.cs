@@ -38,9 +38,8 @@ namespace CrewWorkPriorities
             float lives = unable > 0 ? unable : w.FloodSpreadShare * people + w.DeviceLives;
             var layer = unable > 0 ? Layer.Life : Layer.Ship;
             float clock = System.Math.Min(DamageControl.PoolSeconds(wet), DamageControl.PoolSeconds(dry));
-            bool real = Fixes.RealClocks.On;
             var offer = new WorkOffer(new WorkKey(WorkKind.Job, door.Item.ID), $"關門@{Doorways.Label(door)}", "DoorControl", LeaseRules.ClassValue(WorkClass.Ship),
-                clock: real ? (float.IsNaN(clock) ? float.PositiveInfinity : clock) : ClaimClock, siteHull: dry.ID, cls: WorkClass.Ship, ttl: 3f, floor: real,
+                clock: float.IsNaN(clock) ? float.PositiveInfinity : clock, siteHull: dry.ID, cls: WorkClass.Ship, ttl: 3f, floor: true,
                 stake: new Stake(layer, lives, 1f, w.WorkDoor));
             var plan = new BoardJob
             {
@@ -67,9 +66,8 @@ namespace CrewWorkPriorities
             }
             var w = Weights.Default;
             float lives = w.FloodSpreadShare * people + w.DeviceLives;
-            bool real = Fixes.RealClocks.On;
             var offer = new WorkOffer(new WorkKey(WorkKind.Job, door.Item.ID), $"關門隔火@{Doorways.Label(door)}", "DoorControl", LeaseRules.ClassValue(WorkClass.Ship),
-                clock: real ? FireFighting.ClockFor(room) : ClaimClock, siteHull: outside?.ID ?? 0, cls: WorkClass.Ship, ttl: 3f, floor: real,
+                clock: FireFighting.ClockFor(room), siteHull: outside?.ID ?? 0, cls: WorkClass.Ship, ttl: 3f, floor: true,
                 stake: new Stake(Layer.Ship, lives, 1f, w.WorkDoor));
             var plan = new BoardJob
             {
