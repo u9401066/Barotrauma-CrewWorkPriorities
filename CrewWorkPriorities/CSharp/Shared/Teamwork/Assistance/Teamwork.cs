@@ -116,8 +116,8 @@ namespace CrewWorkPriorities
             if (Settings.TakeOver) { ScanTakeOver(mainSub, now); }
             if (Settings.Supply) { ScanSupply(mainSub, now); }
             if (Settings.Stretcher) { ScanStretcher(mainSub, now); }
-            // 2.22.6 (§3.5): with <CareFixes rescueboard> on and the board's jobs on, the resupply is a board job (Teamwork.Board.cs).
-            if (Settings.MedicSupply && !SupplyOnBoard) { ScanMedic(mainSub, now); }
+            // 2.22.6 (§3.5): the resupply is a board job (Teamwork.Board.cs); 2.22.9 (D1, rescueboard retired): the old ScanMedic
+            // is deleted, so with the board's jobs off nobody runs medicine to a medic (vanilla).
             if (Settings.AmmoShare && (WorldState.Boarded || WorldState.InCombat)) { ScanAmmo(mainSub, now); }
         }
 
@@ -161,11 +161,11 @@ namespace CrewWorkPriorities
             if (!manager.Objectives.Contains(objective)) { return; }
             var job = new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what };
             jobs.Add(job);
-            // 2.21: an Errand lease (one job per helper: the helper's id is the key). 2.22.6: not for a board grant (the medical
-            // errands' path with <CareFixes rescueboard> off; Teamwork's other errands keep it, they are not §3.5's).
-            // 2.22.8 (K4, D-8.18): with <BoardFixes helpboard> on, the non-medical kinds come here only as board grants (Teamwork.Help.cs).
+            // 2.21: an Errand lease (one job per helper: the helper's id is the key). 2.22.6: not for a board grant. 2.22.9 (D1):
+            // the medical errands' claim went with rescueboard; left are the non-medical kinds with <BoardFixes helpboard> off
+            // (2.22.8 K4, D-8.18; Tier B, kept until 2.22.10) and the CPR runner's direct run (RequestLifeSaver without a runner).
             claimKind = kind;
-            // R23 legacy rescueboard // R35 legacy helpboard
+            // R36 kept helpboard 2.22.10 // R35 legacy helpboard // R23 legacy rescueboard (lint R33's tag; the medical kinds never claim here now)
             if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
                 target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;
@@ -185,8 +185,9 @@ namespace CrewWorkPriorities
             WorkClass cls = WorkClass.Support, bool looking = false)
         {
             // 2.21: the common part through the roster, the job's room as the site (beyond a tethered bot's leash: not it).
-            var need = FreeNeed.Legacy(priority, FreeClaims.Unfit | FreeClaims.Helper | FreeClaims.Post | FreeClaims.Rescuer, FreeFlags.MainSub,
-                Hull.FindHull(near, null, useWorldCoordinates: true), cls);
+            var need = new FreeNeed(WorkKind.Errand, cls, priority, Hull.FindHull(near, null, useWorldCoordinates: true), FreeFlags.MainSub,
+                FreeClaims.Unfit | FreeClaims.Helper | FreeClaims.Post | FreeClaims.Rescuer);
+            // R36 kept helpboard 2.22.10
             return RosterSweep.PickWithFloor(need, "Teamwork.PickHelper", n => PickHelper(near, priority, accept, cost, except, n), looking);
         }
 
@@ -199,11 +200,9 @@ namespace CrewWorkPriorities
             {
                 if (c == except || !c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                var current = manager.CurrentObjective;
-                // Badly hurt or unfit by Neurotrauma's signs (2.20.0): getting care, not carrying for others.
-                bool legacy = WorldState.IsAvailable(c) && !IsHelper(c) && !Gunnery.HoldsPost(c) && !OutsideRescue.IsRescuer(c) && !Casualty.IsWounded(c) &&
-                    !Triage.OffDuty(c) && !Escort.HasActiveOrders(manager) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-                if (!RosterSweep.Free(c, need, "Teamwork.PickHelper", legacy)) { continue; }
+                // 2.22.9 (D1): the roster's verdict alone (its Unfit, Helper, Post and Rescuer claims and the busy-above rank are
+                // the 2.20.7 expression's parts; that expression decided only with the board off, which is vanilla now).
+                if (!Roster.Free(c, need, "Teamwork.PickHelper")) { continue; }
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || !WorldState.HasHands(c, both: false) || manager.CurrentOrder != null) { continue; }
                 if (accept != null && !accept(c)) { continue; }
                 float d = Distance(c.WorldPosition, near);

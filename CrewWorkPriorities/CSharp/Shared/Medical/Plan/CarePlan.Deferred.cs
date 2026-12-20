@@ -125,12 +125,12 @@ namespace CrewWorkPriorities
         private static bool Calm() => ShipMode.Live ? ShipMode.Calm : !Speech.Crisis();
 
         /// <summary>
-        /// Once a second from the board jobs' sources (careplan on, calm): each follow-up plan's CareFollowUp job, unless its
+        /// Once a second from the board jobs' sources (calm): each follow-up plan's CareFollowUp job, unless its
         /// last grant ended less than FollowUpRetry seconds ago. A job not republished is withdrawn by BoardJobs.
         /// </summary>
         internal static void PublishFollowUps(double now)
         {
-            if (!Fixes.CareCarePlan.On || plans.Count == 0 || !Calm()) { return; }
+            if (plans.Count == 0 || !Calm()) { return; }
             foreach (var plan in plans.Values)
             {
                 var p = plan.Patient;

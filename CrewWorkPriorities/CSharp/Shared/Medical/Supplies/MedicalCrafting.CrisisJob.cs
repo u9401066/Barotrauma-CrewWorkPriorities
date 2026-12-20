@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = (bot, o) => AppraiseCrisis(bot, o, p, recipe, output, machine, stake),
                 Act = lease => ActCrisis(lease, p, remedy, stake),
-                Wanted = () => OnBoard && !p.IsDead && !p.Removed && (job == null || job.CrisisFor == p),
+                Wanted = () => OnBoard && Fixes.CareCraftInCrisis.On && !p.IsDead && !p.Removed && (job == null || job.CrisisFor == p),
                 Ended = Ended,
                 Group = BoardGroup,
             });

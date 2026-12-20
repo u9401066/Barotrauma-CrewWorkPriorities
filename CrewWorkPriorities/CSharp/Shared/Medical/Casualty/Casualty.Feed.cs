@@ -1,6 +1,6 @@
 // contract 2.22.6 C0 (SPEC-2.22.6 §3.4, §4.3; the spec's Medical/Plan/Casualty.Feed.cs is here: every part of Casualty lives in
 // Medical/Casualty). Owner after fan-out: K1 (the HazardSignals of §3.4 from each Life plan, once a second, into
-// IncidentBook.ObserveHazard(IncidentKind.Casualty, patient ID, …) while <CareFixes careplan> is on; its Perf.Own("傷患事故")).
+// IncidentBook.ObserveHazard(IncidentKind.Casualty, patient ID, …) (careplan always on since 2.22.9); its Perf.Own("傷患事故")).
 // Wiring (C0, integrator): IncidentBook.Sources += Casualty.Feed (App/Wiring.cs), after the breach and fire feeds. Hot path
 // (tools/hotpaths.txt): no LINQ, no lambda, no allocation (the lists are reused; the book's reason callbacks are cached).
 // 2.22.6 K1: written. The incident never speaks (IncidentBook.VoicesFor is false for it); the medical lines speak. A patient's
@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second from the incident book's sources: each Life plan's signals (Present, Assigned, OnSite, Contained, Recovered, Deferred), and every live run's.</summary>
         internal static void Feed(double now)
         {
-            if (!Fixes.CareCarePlan.On || !Config.IsAuthority || !Config.Enabled) { return; }
+            if (!Config.IsAuthority || !Config.Enabled) { return; }
             long started = Perf.Begin();
             feedPlans.Clear();
             feedKeys.Clear();

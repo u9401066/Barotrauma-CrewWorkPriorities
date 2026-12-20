@@ -8,7 +8,8 @@
 // vessel is open (2.22.6 review rescue-7: ShipMode.Crisis's other part) or while boarded; the patient's own dead letter (the
 // third part of ShipMode.Crisis) does not stop the draw that would end it. The appraisal
 // is WhyNotDrawer, an empty pack within reach (a draw), the donor approachable, the walk; the grant starts the old objective.
-// The old pick's RosterSweep.Claim runs only with <CareFixes rescueboard> off.
+// 2.22.9 (D1): the old pick's RosterSweep.Claim is deleted with <CareFixes rescueboard>; with the board's jobs off the bank
+// decides nothing (vanilla).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 
@@ -17,8 +18,8 @@ namespace CrewWorkPriorities
     /// <summary>The blood bank's draws on the board (2.22.6 §3.5, C6).</summary>
     internal static partial class BloodBank
     {
-        /// <summary>The bank's draws run on the board: &lt;CareFixes rescueboard&gt; on and the board's jobs on.</summary>
-        internal static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>The bank's draws run on the board: the board's jobs on (2.22.9 D1: else the bank stays vanilla).</summary>
+        internal static bool OnBoard => BoardJobs.On;
 
         /// <summary>A wanted draw or test is offered this long after the decision that made it (the next decision makes it again).</summary>
         private const double WantFor = 12.0;
@@ -143,23 +144,14 @@ namespace CrewWorkPriorities
             return new Actuation { Make = (l, m) => objective, StallAfter = (float)Timeout };
         }
 
-        /// <summary>The test starts: the objective, the job (and off the board its claim), the log.</summary>
+        /// <summary>The test starts (from the board's grant): the objective, the job, the log.</summary>
         private static void BeginTest(Character medic, HumanAIController ai, Character target, Character patient, float priority, double now, string why)
         {
             var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
-            if (!OnBoard) { Claim(job); }
             lastWhy = null;
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
-        }
-
-        /// <summary>2.21: the job just set as the medic's Errand lease; its expiry is the job's own timeout, now (BloodBank.Follow). Off the board only.</summary>
-        private static void Claim(Job j)
-        {
-            // R23 legacy rescueboard
-            RosterSweep.Claim(j.Medic, ErrandSource.BloodBank, j.Donor.ID, $"血庫@{j.What}", "BloodBank", WorkClass.Support, j.Donor.CurrentHull, (AIObjective)j.Draw ?? j.Test,
-                held: () => job == j, lapse: () => j.Started = double.NegativeInfinity);
         }
 
         /// <summary>The job ended in Follow: its board lease ends with it.</summary>

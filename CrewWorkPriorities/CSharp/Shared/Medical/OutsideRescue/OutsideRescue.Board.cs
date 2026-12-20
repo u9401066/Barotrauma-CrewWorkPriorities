@@ -1,12 +1,12 @@
-// 2.22.6 K3 (SPEC-2.22.6 §3.6, §4.3, design A7; contract C0). With <CareFixes rescueboard> on and the board's jobs on, a
+// 2.22.6 K3 (SPEC-2.22.6 §3.6, §4.3, design A7; contract C0). With the board's jobs on, a
 // crewmate down in the water is one Life BoardJob (Sub = ErrandSource.OutsideRescue 24, Target = the patient): S = 1 (every
 // life the same), the patient's q (CarePlan.LifeOf), d = WorkCarry, the patient's clock (CarePlan.ClockOf). The appraisal is
 // the 2.22.5 pick's rules as blocks (managed, both hands, not hurt, no escort order, a suit worn or to be had: "沒有潛水衣")
 // and the way as seconds: the walk to the exit (a retry's chosen one, else the best one not failed this run) and the straight
 // swim to the patient (HullChart, as the water party's way, APPROX A30), plus the suit-up, with the outside risk
 // (HazardMap.AppraiseOutside) within the Life cap. The act is the existing AIObjectiveOutsideRescue (OutsideRescue.Grant.cs;
-// run mode with <CareFixes outsideretry> on: its failures go to the run, OutsideRescue.Run.cs). The 2.22.5 own pick and its
-// RosterSweep claim run only with rescueboard off (OutsideRescue.Update). Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
+// run mode with <CareFixes outsideretry> on: its failures go to the run, OutsideRescue.Run.cs). 2.22.9 (D1): rescueboard is
+// retired; the 2.22.5 own pick and its RosterSweep claim are deleted. Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -34,8 +34,8 @@ namespace CrewWorkPriorities
         /// <summary>Two exits whose outside risks differ by less than this rank by time alone (APPROX A54).</summary>
         private const float RiskBand = 0.05f;
 
-        /// <summary>The rescue goes through the board: rescueboard on and the board's jobs on (off: the 2.22.5 own pick).</summary>
-        private static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>The rescue goes through the board: the board's jobs on (2.22.9, D1: off or isolated, nobody is sent by CWP: vanilla).</summary>
+        private static bool OnBoard => BoardJobs.On;
 
         /// <summary>The ways out of the crew subs with an opening to the sea, read each second while a run is live.</summary>
         private static readonly List<Hull> exits = new List<Hull>();

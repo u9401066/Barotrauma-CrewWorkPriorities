@@ -1,4 +1,4 @@
-// 2.22.6 K3 (SPEC-2.22.6 §3.3 "Carry", §3.5, §4.3, P3; contract C0). With <CareFixes rescueboard> on and the board's jobs on, the
+// 2.22.6 K3 (SPEC-2.22.6 §3.3 "Carry", §3.5, §4.3, P3; contract C0; 2.22.9 D1: rescueboard retired, its off path deleted). With the board's jobs on, the
 // medic's resupply (醫療補給) is one Support BoardJob per caregiver who has patients waiting and no medicine (Sub =
 // ErrandSource.Teamwork 19, Target = the caregiver; 40 points: the default stake of its class), the spare the nearest one to the
 // caregiver (TrySupply's NearestSpare, a rescue's draw), found again at most every 2 s. Teamwork.PickHelper's rules are the
@@ -24,14 +24,14 @@ namespace CrewWorkPriorities
         /// <summary>The hand-over itself, as in RunSeconds.</summary>
         private const float HandOverSeconds = 2f;
 
-        /// <summary>The medic's resupply goes through the board: rescueboard on and the board's jobs on (off: ScanMedic).</summary>
-        private static bool SupplyOnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>The medic's resupply goes through the board: the board's jobs on (2.22.9 D1: off, nobody runs it, vanilla).</summary>
+        private static bool SupplyOnBoard => BoardJobs.On;
 
         /// <summary>
-        /// The plan's Carry offer carries the downed (rescueboard on, Carry on the board): no own stretcher scan. Not once the
-        /// actuator struck Carry this round (the old path, as the board spec's When; 2.22.6 recheck 3, r3a-4).
+        /// The plan's Carry offer carries the downed (Carry on the board). 2.22.9 (D1): the old stretcher pick and the
+        /// actuator's fall-back to it are deleted; off, nobody is sent with a stretcher (vanilla).
         /// </summary>
-        internal static bool CarryOnBoard => Fixes.CareRescueBoard.On && WorkBoard.IsOn(WorkKind.Carry) && !Actuator.FellBackFor(WorkKind.Carry);
+        internal static bool CarryOnBoard => WorkBoard.IsOn(WorkKind.Carry);
 
         /// <summary>One caregiver's resupply job.</summary>
         private sealed class SupplyJob

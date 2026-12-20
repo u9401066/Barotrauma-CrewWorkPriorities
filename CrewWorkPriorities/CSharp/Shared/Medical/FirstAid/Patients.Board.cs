@@ -5,20 +5,17 @@ using Barotrauma;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The medical kinds on the work board (2.21.0): Treat (who treats whom, by the caregiver order at strength 0, by
-    /// medical skill with &lt;Medical caregivers="skill"&gt;), Carry (the stretcher and the drag to air; the bed transfer stays Surgery's in 2.21.0), SeekCare and
+    /// The medical kinds on the work board (2.21.0; Treat, Carry and SeekCare board-solved, Patients.Appraise.cs): Treat (who
+    /// treats whom, by medical skill with &lt;Medical caregivers="skill"&gt;), Carry (the stretcher and the drag to air; the bed transfer stays Surgery's in 2.21.0), SeekCare and
     /// SelfCare (pinned), and Help (g2: a runner brings the life-saver to a rescuer who stays at CPR). The publishers run on
     /// Resuscitation's 1 Hz update; the executor writes through FirstAidRules' existing patch points.
     /// </summary>
     internal static partial class Patients
     {
         /// <summary>
-        /// The Treat kind's spec (owner-solved: the caregiver order, Patients.Treat.cs). No band (2.20.7's first-aid priorities
-        /// and caps stand: the lease decides whom, not how urgently) and no park cap (the bot's one RescueAll also serves
-        /// itself and the safety net). Present while it treats the patient, goes for something for them, drags them, or is
-        /// treating itself or a life right now. Granted: the patient comes off its ignore list, the rescue gate's pause ends,
-        /// and for a life it sorts again at once. Its RescueAll being current isn't presence (it treats others and itself
-        /// too): a lease parked for absence resumes only on TreatPresent, else it expires and the order goes on.
+        /// The Treat kind's 2.21.0 owner spec. 2.22.9 (D1): superseded at definition by <see cref="TreatBoardSpec"/> (a spec
+        /// without When replaces the earlier one, Executor.Define), so it never runs; App/BoardKinds.cs stops defining it at the
+        /// settle (NOTES-K2 §2) and it goes then. Kept equal to the board spec's presence and grant meanwhile.
         /// </summary>
         public static KindSpec TreatSpec() => new KindSpec(WorkKind.Treat)
         {
@@ -28,13 +25,13 @@ namespace CrewWorkPriorities
             OnGrant = TreatGranted,
         };
 
-        /// <summary>The Carry kind's spec (owner-solved: the stretcher's helper pick); a carry that ends before it is done drops its stretcher objective.</summary>
+        /// <summary>The Carry kind's 2.21.0 owner spec; 2.22.9: superseded at definition by <see cref="CarryBoardSpec"/> (as <see cref="TreatSpec"/>).</summary>
         public static KindSpec CarrySpec() => new KindSpec(WorkKind.Carry)
         {
             OnEnd = Teamwork.CarryEnded,
         };
 
-        /// <summary>The SeekCare kind's spec (pinned to the wounded bot; Casualty's own priority, no park cap).</summary>
+        /// <summary>The SeekCare kind's 2.21.0 owner spec; 2.22.9: superseded at definition by <see cref="SeekCareBoardSpec"/> (as <see cref="TreatSpec"/>).</summary>
         public static KindSpec SeekCareSpec() => new KindSpec(WorkKind.SeekCare) { ParkCap = false };
 
         /// <summary>The SelfCare kind's spec (pinned, advisory: published, never leased or bound).</summary>

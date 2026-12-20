@@ -34,8 +34,6 @@ namespace CrewWorkPriorities
         /// <summary>CPR seconds per patient and rescuer in the last minutes (sampled once a second).</summary>
         private static readonly Dictionary<Character, List<(double At, Character By)>> cprSeen = new Dictionary<Character, List<(double, Character)>>();
         private static readonly Dictionary<Character, double> cprNoted = new Dictionary<Character, double>();
-        /// <summary>When a rescuer's fetch for a patient who needed CPR failed (its rescue given up on): CPR instead of the same fetch for <see cref="FetchFailedFor"/>.</summary>
-        private static readonly Dictionary<(Character, Character), double> fetchFailed = new Dictionary<(Character, Character), double>();
         private const double CareSpan = 120.0, CprNoteEvery = 60.0, FetchFailedFor = 60.0;
 
         private static void ResetCare()
@@ -43,7 +41,6 @@ namespace CrewWorkPriorities
             careLog.Clear();
             cprSeen.Clear();
             cprNoted.Clear();
-            fetchFailed.Clear();
             lifeNoted.Clear();
         }
 
@@ -141,12 +138,9 @@ namespace CrewWorkPriorities
         /// This rescuer's fetch for this patient failed within <see cref="FetchFailedFor"/> seconds. 2.22.6 (rescueboard,
         /// SPEC-2.22.6 §3.11): the failure memory holds it (EndCause.FetchFailed, Cooldowns.FetchFailed = the same 60 s) under
         /// its own sub-key of the patient's Treat key (<see cref="FetchKey"/>: it switches the fetch to CPR, it never holds the
-        /// Treat lease); the old table is read only with the switch off.
+        /// Treat lease); 2.22.9 (D1): the old table is deleted with the switch.
         /// </summary>
-        private static bool FetchFailed(Character rescuer, Character patient) =>
-            Fixes.CareRescueBoard.On
-                ? FailMemory.IsHeld(rescuer, FetchKey(patient), Timing.TotalTime)
-                : fetchFailed.TryGetValue((rescuer, patient), out double at) && Timing.TotalTime - at < FetchFailedFor;
+        private static bool FetchFailed(Character rescuer, Character patient) => FailMemory.IsHeld(rescuer, FetchKey(patient), Timing.TotalTime);
 
         /// <summary>The sub-key of a patient's Treat key that holds a failed fetch (never offered or leased; RescueGate.PauseSub is 1).</summary>
         internal const int FetchSub = 2;
@@ -164,12 +158,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Settings.Cpr || !Config.Enabled || !Config.IsAuthority || __instance?.getItemObjective == null || !Ours(__instance, out var rescuer, out var patient) || !NeedsCpr(patient)) { return; }
-                if (Fixes.CareRescueBoard.On) { FailMemory.Note(rescuer, FetchKey(patient), EndCause.FetchFailed, Timing.TotalTime); }
-                else
-                {
-                    if (fetchFailed.Count > 64) { fetchFailed.Clear(); }
-                    fetchFailed[(rescuer, patient)] = Timing.TotalTime;
-                }
+                FailMemory.Note(rescuer, FetchKey(patient), EndCause.FetchFailed, Timing.TotalTime);
                 CrewWorkPriorities.Log.Line($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 拿東西沒拿到（{ArrestOf(patient) ?? "倒地"}）：{FetchFailedFor:0} 秒內只用身上的，其餘時間 CPR", Color.Orange);
             }
             catch (Exception e) { ModLog.Error("Resuscitation.RescueAbandon", e); }

@@ -10,8 +10,8 @@ namespace CrewWorkPriorities
     /// (<see cref="Hurt"/>, the first-aid dispatch's own rule) and known to someone of the crew is a Treat task on the work
     /// board: Life when urgent or needing no item (CPR, air, the drag), Upkeep when only watched, Support otherwise; their
     /// death forecast as the clock; worth twice for whoever a mission needs; for a player, a player's task (no mind declines
-    /// it). Resolved when healed, gone or dead. Published whenever the board computes (also in shadow); the caregivers are
-    /// asked only while Treat is on (Patients.Treat.cs). Also the watch the smoke check reads: how long an urgent patient has
+    /// it). Resolved when healed, gone or dead. Published whenever the board computes (also in shadow); the board grants
+    /// them only while Treat is on. Also the watch the smoke check reads: how long an urgent patient has
     /// had a free crewmate in the same room without anyone treating them.
     /// </summary>
     internal static partial class Patients
@@ -63,21 +63,18 @@ namespace CrewWorkPriorities
             float value = (cls == WorkClass.Life ? 400f : cls == WorkClass.Support ? 40f : 10f) * (MissionCritical(p) ? 2f : 1f);
             var needs = WorkNeeds.BothHands | (kind == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
             float at = double.IsInfinity(clock) ? float.PositiveInfinity : (float)Math.Max(1.0, clock);
-            // 2.22.6 (§3.2, <CareFixes explicitstakes>): the stake stated from Triage, S = 1 for every life; an acute
+            // 2.22.6 (§3.2, explicitstakes; always on since 2.22.9): the stake stated from Triage, S = 1 for every life; an acute
             // Neurotrauma sign without a forecast gets its short clock (APPROX A42), so the life isn't priced in points.
-            Stake? stake = null;
-            if (Fixes.CareExplicitStakes.On)
-            {
-                stake = StakeOf(p, cls == WorkClass.Life, outlook, value, out float stated);
-                if (float.IsInfinity(at) && !float.IsInfinity(stated)) { at = Math.Max(1f, stated); }
-            }
+            Stake? stake = StakeOf(p, cls == WorkClass.Life, outlook, value, out float stated);
+            if (float.IsInfinity(at) && !float.IsInfinity(stated)) { at = Math.Max(1f, stated); }
             offer = new WorkOffer(TreatKey(p), $"救治 {p.Name}", "急救規則", value, at, p.CurrentHull?.ID ?? 0, cls, needs, Continuity.Discrete, ttl: 3f, stake: stake);
             return true;
         }
 
         /// <summary>
-        /// Once a second: publishes every Treat task (when the board computes), resolves the ones that are over, then (Treat
-        /// on) asks the caregivers through the board, the 2.20.7 self-selection staying the fallback (WorkBoard.Guard).
+        /// Once a second: the plans publish every Treat task (when the board computes) and resolve the ones that are over, then
+        /// (Treat on) the board's pass (BoardCare). 2.22.9 (D1): Treat not on (the board off, or the kind handed to vanilla after
+        /// strikes) leaves vanilla's own rescue loop in charge; the 2.22.5 loop and the owner's order are deleted.
         /// </summary>
         internal static void PublishCare(double now)
         {
@@ -95,35 +92,12 @@ namespace CrewWorkPriorities
                 CarePlan.Clear();
                 return;
             }
-            // 2.22.6 (§3.1, <CareFixes careplan>): the plans publish the Treat tasks (no LINQ); off, the 2.22.5 loop.
-            try
-            {
-                if (Fixes.CareCarePlan.On) { CarePlan.Tick(now); }
-                else
-                {
-                    CarePlan.Clear();
-                    publishSeen.Clear();
-                    foreach (var p in Character.CharacterList)
-                    {
-                        if (!BoardOffer(p, out var offer)) { continue; }
-                        publishSeen.Add(p.ID);
-                        PublishTreat(p, offer);
-                    }
-                    ResolveUnseen(publishSeen);
-                }
-            }
+            // 2.22.6 (§3.1, careplan): the plans publish the Treat tasks (no LINQ).
+            try { CarePlan.Tick(now); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Treat, e); }
-            // 2.22.6 (§3.3, <CareFixes rescueboard>): the board grants Treat; the owner's order runs only with it off.
-            if (Fixes.CareRescueBoard.On) { WorkBoard.Guard(WorkKind.Treat, () => BoardCare(now), null); }
-            else { WorkBoard.Guard(WorkKind.Treat, () => AssignCaregivers(now), null); }
+            // 2.22.6 (§3.3, rescueboard): the board grants Treat; this is its pass (a player holding a patient, ask-cover).
+            WorkBoard.Guard(WorkKind.Treat, () => BoardCare(now));
         }
-
-        /// <summary>
-        /// The live Treat tasks, Life first, then by the shortest clock, then by patient id (the order the owner asks in).
-        /// </summary>
-        private static List<(Character Patient, WorkOffer Offer)> CareQueue() =>
-            careOffers.Values.Where(v => v.Patient != null && !v.Patient.Removed)
-                .OrderBy(v => (int)v.Offer.Class).ThenBy(v => v.Offer.Clock).ThenBy(v => v.Patient.ID).ToList();
 
         /// <summary>
         /// For the smoke check (DevTest.CareSmoke): every urgent patient of the crew's care, whether a free crewmate (fit,

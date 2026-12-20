@@ -1,7 +1,8 @@
-// 2.22.6 K1 (SPEC-2.22.6 §3.1–§3.3): the Treat tasks' publish helpers shared by the plan (CarePlan.Tick, careplan on) and the
-// 2.22.5 loop (careplan off), without LINQ; the stated stake (explicitstakes); the board pass that replaces the owner's order
-// with <CareFixes rescueboard> on (a player treating a patient who isn't urgent holds the task: the offer is advisory, never
-// granted and never a dead letter, F7; the holder's ask-cover; the skill mode's basic-care note).
+// 2.22.6 K1 (SPEC-2.22.6 §3.1–§3.3): the Treat tasks' publish helpers of the plan (CarePlan.Tick), without LINQ; the stated
+// stake (explicitstakes); the board pass that replaced the owner's order (a player treating a patient who isn't urgent holds the
+// task: the offer is advisory, never granted and never a dead letter, F7; the holder's ask-cover; the skill mode's basic-care
+// note). 2.22.9 (D1): careplan, explicitstakes and rescueboard are retired (always on); the 2.22.5 loop and the owner's order
+// are deleted.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -11,8 +12,6 @@ namespace CrewWorkPriorities
     /// <summary>The Treat tasks' publish helpers and the board pass (2.22.6 §3.1–§3.3).</summary>
     internal static partial class Patients
     {
-        /// <summary>The 2.22.5 loop's patients published this second (reused).</summary>
-        private static readonly HashSet<int> publishSeen = new HashSet<int>();
         /// <summary>The board pass's patients this second (reused: a release may run callbacks).</summary>
         private static readonly List<(Character Patient, WorkOffer Offer)> boardPass = new List<(Character, WorkOffer)>();
 
@@ -28,13 +27,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Treat task as the board gets it now: <see cref="TreatOffer"/>, and with &lt;CareFixes rescueboard&gt; on, advisory
-        /// while a player holds the patient (<see cref="PlayerHolds"/>: no bot is granted it, and it is no dead letter).
+        /// The Treat task as the board gets it now: <see cref="TreatOffer"/>, advisory while a player holds the patient (<see cref="PlayerHolds"/>: no bot is granted it, and it is no dead letter).
+        /// 2.22.9 (§3.8, D-9.10): advisory too while the patient is being operated on, so Treat and Operate never compete.
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
             if (!TreatOffer(p, out offer)) { return false; }
-            if (Fixes.CareRescueBoard.On && PlayerHolds(p, out _)) { offer = Advisory(offer); }
+            if (PlayerHolds(p, out _) || Surgery.Operating(p)) { offer = Advisory(offer); }
             return true;
         }
 
@@ -72,7 +71,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The board's second for Treat (rescueboard on, inside WorkBoard.Guard): a player treating a patient who isn't urgent
+        /// The board's second for Treat (inside WorkBoard.Guard): a player treating a patient who isn't urgent
         /// takes the lease off its bot (F7, as the owner did); the holder asks for cover in a room with a hostile (the minds'
         /// ask-cover); caregivers="skill" says once when only basic care can be given. Who goes is the clearing's.
         /// </summary>
@@ -82,14 +81,17 @@ namespace CrewWorkPriorities
             foreach (var v in careOffers.Values) { boardPass.Add(v); }
             foreach (var (p, offer) in boardPass)
             {
-                // 2.22.6 recheck 4 (r4b-1): the board never blocks Treat; a block is the owner's from before rescueboard went
-                // on mid-round (kept by the feed on republish), and would keep the board from granting this patient.
-                WorkFeed.Block(offer.Key, null);
                 if (p == null || p.Removed) { continue; }
                 var holder = Leases.Holder(offer.Key);
                 if (PlayerHolds(p, out var player))
                 {
                     if (holder != null) { Leases.Release(holder, LeaseEnd.Player, $"玩家 {player.Name} 在處理"); }
+                    continue;
+                }
+                // 2.22.9 (§3.8): the operation under way is the patient's care now; its Treat lease goes (self-check 手術 b).
+                if (Surgery.Operating(p))
+                {
+                    if (holder != null) { Leases.Release(holder, LeaseEnd.Released, "在開刀"); }
                     continue;
                 }
                 if (holder?.Bot is Character held && !held.Removed) { AskCover(held, p, offer, now); }
@@ -99,7 +101,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// <see cref="SayBasicOnly"/> for the board pass (no rows): without a medic among the managed bots and the best medical
+        /// The skill mode's basic-care note for the board pass (no rows): without a medic among the managed bots and the best medical
         /// skill below <see cref="BasicSkill"/>, said once a round.
         /// </summary>
         private static void SayBasicOnlyBoard()
@@ -119,12 +121,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Carry task's stake for a patient (§3.2: the patient's stake with WorkCarry): stated with &lt;CareFixes
-        /// explicitstakes&gt; on, null off (Stakes.Default then). For the Carry offer's publisher (Teamwork.CarryOffer).
+        /// The Carry task's stake for a patient (§3.2: the patient's stake with WorkCarry; explicitstakes always on since 2.22.9),
+        /// null without a patient. For the Carry offer's publisher (Teamwork.CarryOffer).
         /// </summary>
         internal static Stake? CarryStake(Character p)
         {
-            if (!Fixes.CareExplicitStakes.On || p == null) { return null; }
+            if (p == null) { return null; }
             var s = CarePlan.LifeOf(p);
             return new Stake(s.Layer, s.Lives, s.Q, Weights.Default.WorkCarry, s.Prevented, s.Points, s.Uses, true);
         }

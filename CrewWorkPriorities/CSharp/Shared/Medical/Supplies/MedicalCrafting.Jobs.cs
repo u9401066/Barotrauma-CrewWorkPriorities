@@ -33,31 +33,15 @@ namespace CrewWorkPriorities
             _ => patient,
         };
 
-        /// <summary>What this medic is doing now (null: something that comes before medicine).</summary>
-        private static Duty? DutyOf(Character c)
-        {
-            if (c.AIController is not HumanAIController ai) { return null; }
-            var current = ai.ObjectiveManager.CurrentObjective;
-            // 2.21: free (the busy-by-rank idiom) through the roster; the callers asked the rest (an available medic at home).
-            bool free = current == null || current is AIObjectiveIdle || current.Priority < Priority;
-            if (RosterSweep.Free(c, FreeNeed.Legacy(Priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support), "MedicalCrafting.DutyOf", free))
-            {
-                return Duty.Free;
-            }
-            // Busy by rank, or (board on) refused by the roster while idle: then not free for medicine either.
-            if (free) { return null; }
-            return current is AIObjectiveStandBy ? Duty.Standby : current is AIObjectiveRounds ? Duty.Round : (Duty?)null;
-        }
-
         /// <summary>This medic is on a job for medicine, or carries what it salvaged for one: its ward round waits.</summary>
         internal static bool Holds(Character medic) => medic != null && (job?.Bot == medic || (carrier == medic && Timing.TotalTime < carrierUntil));
 
         private static string Verb(JobKind kind) => kind switch { JobKind.Salvage => "拆", JobKind.Collect => "取出", _ => "做" };
 
         /// <summary>
-        /// The job is made the medic's managed errand; false when vanilla didn't take the objective. 2.22.6 (§3.7): on the board
-        /// (<see cref="OnBoard"/>) the grant is the lease, so no claim; a crisis craft (<paramref name="crisis"/>) is a Life
-        /// step's: serious first aid's rank, held to no condition.
+        /// The job is made the medic's managed errand; false when vanilla didn't take the objective. 2.22.6 (§3.7): the board's
+        /// grant is the lease, so no claim (2.22.9: the off-board claim is deleted); a crisis craft (<paramref name="crisis"/>)
+        /// is a Life step's: serious first aid's rank, held to no condition.
         /// </summary>
         private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label, bool crisis = false)
         {
@@ -66,11 +50,6 @@ namespace CrewWorkPriorities
             var when = !crisis && WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, label, crisis ? CrisisPriority : Priority, when) { Errand = true });
             if (!manager.Objectives.Contains(objective)) { return false; }
-            if (OnBoard) { return true; }
-            // 2.21: an Errand lease (the caller sets the job right after); its expiry is the job's own timeout, now.
-            // R23 legacy rescueboard
-            RosterSweep.Claim(manager.character, ErrandSource.Crafting, manager.character.ID, $"醫療用品@{label}", "MedicalCrafting", WorkClass.Support, null, objective,
-                held: () => job?.Objective == objective, lapse: () => { if (job?.Objective == objective) { job.Started = double.NegativeInfinity; } });
             return true;
         }
 
@@ -103,7 +82,8 @@ namespace CrewWorkPriorities
             if (!j.Objective.IsCompleted)
             {
                 // Still on it, or dropped with the rest of the peacetime chores when the fight began: not the job's failure.
-                // R23 legacy rescueboard: the put-down for trouble aboard; on the board the job's Wanted withdraws it (quiet is passed true).
+                // The put-down for trouble aboard, for a job left when the board's jobs went off; on the board the job's Wanted
+                // withdraws it (quiet is passed true).
                 if (!quiet && j.Failure == null && !j.Bot.IsDead)
                 {
                     Wait(j, now + ShortRetry);

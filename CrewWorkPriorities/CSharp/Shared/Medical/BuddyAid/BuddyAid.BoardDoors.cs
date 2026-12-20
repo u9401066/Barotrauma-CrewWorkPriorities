@@ -1,4 +1,4 @@
-// 2.22.6 K3 (SPEC-2.22.6 §3.5). With <CareFixes rescueboard> on, a bot radioing that a door won't open is a Support 40 BoardJob
+// 2.22.6 K3 (SPEC-2.22.6 §3.5). On the board's jobs (rescueboard retired in 2.22.9), a bot radioing that a door won't open is a Support 40 BoardJob
 // (Sub = ErrandSource.BuddyAid 25, Target = the door's item: an entity id, so it never meets an air job's key) published
 // while the request lives (RequestLife 120 s) and the 2.22.5 checks hold (home side, the water rule SelfRescue.SafeToOpen).
 // The appraisal is PickHelper's rules and the walk to the far side; the act is AIObjectiveDoor's stuck mode. A press that
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             {
                 var stuck = pair.Key;
                 var door = pair.Value.Door;
-                if ((doorJobs.TryGetValue(stuck, out var held) && !held.Board) || (doorCooldown.TryGetValue(stuck, out double until) && now < until)) { continue; }
+                if (doorCooldown.TryGetValue(stuck, out double until) && now < until) { continue; }
                 bool live = doorBoard.TryGetValue(stuck, out var job) && (Leases.Holder(job.Key) != null || DoorIntents.Leased(job.Door));
                 if (!live && (now - pair.Value.Time > RequestLife || stuck.Removed || stuck.IsDead || door.Item.Removed || door.CanBeTraversed))
                 {
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                     AIObjective objective = job.Cut
                         ? new AIObjectiveBreach(l.Bot, manager, cutter, door) { Helping = stuck, HelpPriority = priority, Urgent = urgent }
                         : AIObjectiveDoor.ForStuck(l.Bot, manager, door, stuck, job.Side, priority);
-                    doorJobs[stuck] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
+                    doorJobs[stuck] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime };
                     buddyGrants[l] = (stuck, objective);
                     return objective;
                 },

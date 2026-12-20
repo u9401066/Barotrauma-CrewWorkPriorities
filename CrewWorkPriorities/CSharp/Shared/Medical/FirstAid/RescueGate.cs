@@ -57,7 +57,6 @@ namespace CrewWorkPriorities
         private const double NoteEvery = 60.0;
         private const string MissingHead = "身上和船上拿得到的地方都沒有能用的東西";
 
-        private static readonly Dictionary<(Character, Character), double> waitUntil = new Dictionary<(Character, Character), double>();
         private static readonly Dictionary<(Character, Character), (double At, bool Can)> cache = new Dictionary<(Character, Character), (double, bool)>();
         private static readonly Dictionary<(Character, Character), double> noted = new Dictionary<(Character, Character), double>();
         /// <summary>Items aboard by identifier, rebuilt every <see cref="CacheTime"/> (one pass instead of one per question).</summary>
@@ -67,7 +66,6 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
-            waitUntil.Clear();
             pauseSince.Clear();
             ResetCache();
             cache.Clear();
@@ -93,9 +91,8 @@ namespace CrewWorkPriorities
         /// <summary>2.21.0: a Treat lease was granted to <paramref name="rescuer"/>: the pause after it gave up on <paramref name="patient"/> ends now (the board's back-off replaces it).</summary>
         internal static void ClearWait(Character rescuer, Character patient)
         {
-            waitUntil.Remove((rescuer, patient));
             cache.Remove((rescuer, patient));
-            if (Fixes.CareRescueBoard.On) { ForgetPause(rescuer, patient); }
+            ForgetPause(rescuer, patient);
             Forget(rescuer, patient);
         }
 
@@ -110,18 +107,10 @@ namespace CrewWorkPriorities
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
             // 2.22.6 (rescueboard, SPEC-2.22.6 §3.11): the pause is the failure memory's (RescueGate.Pause.cs).
-            if (Fixes.CareRescueBoard.On)
+            if (PausedSince(rescuer, patient, now) is double since)
             {
-                if (PausedSince(rescuer, patient, now) is double since)
-                {
-                    if (!Watch.EndedAfter(patient, since)) { return false; }
-                    ForgetPause(rescuer, patient);
-                }
-            }
-            else if (waitUntil.TryGetValue(key, out double until) && now < until)
-            {
-                if (!Watch.EndedAfter(patient, until - Settings.Wait)) { return false; }
-                waitUntil.Remove(key);
+                if (!Watch.EndedAfter(patient, since)) { return false; }
+                ForgetPause(rescuer, patient);
             }
             if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime || Watch.EndedAfter(patient, known.At))
             {
@@ -219,7 +208,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.2 §21.3 (selfloan): a bot treating itself asks too, but not while it fights.
             bool self = rescuer == patient;
-            if ((self ? !Fixes.SelfLoan.On || Fighting(rescuer) : !WorldState.IsCaregiver(rescuer)) || usable.Count == 0) { return; }
+            if ((self ? Fighting(rescuer) : !WorldState.IsCaregiver(rescuer)) || usable.Count == 0) { return; }
             RefreshAboard();
             foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
             {
@@ -362,7 +351,7 @@ namespace CrewWorkPriorities
             noted[key] = now;
             // What is wrong and what it would take (2.20.1: 187 lines of "nothing usable" said nothing about radiation or antirad).
             // 2.22.2 §21.2 (missingwhy): the first gate per remedy instead ("在 Brady 身上", "留給危急的人"), counted for the round.
-            if (missing && Fixes.MissingWhy.On && Reasons(rescuer, patient, count: true) is string reasons) { why = reasons + (why.StartsWith(MissingHead) ? why.Substring(MissingHead.Length) : why); }
+            if (missing && Reasons(rescuer, patient, count: true) is string reasons) { why = reasons + (why.StartsWith(MissingHead) ? why.Substring(MissingHead.Length) : why); }
             else if (missing && MedicalKnowledge.Brief(patient, rescuer) is string brief) { why += $"｜{brief}"; }
             // Once per patient and reason for the whole crew (2.20.3: nine bots each said the same every minute, 450 lines a session).
             var said = (patient, NoteKey(why));

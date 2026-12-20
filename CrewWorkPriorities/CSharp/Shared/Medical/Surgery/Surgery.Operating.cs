@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Surgery
     {
-        private const double VerifyDelay = 1.0, UseEvery = 1.0, WaitLimit = 30.0, DoseWait = 40.0, MaxOperation = 360.0, UnsafeFor = 3.0;
+        private const double VerifyDelay = 1.0, UseEvery = 1.0, WaitLimit = 30.0, DoseWait = 40.0, MaxOperation = 360.0;
         private const int MaxDoses = 2, MaxSutureTries = 3;
 
         /// <summary>The patient now, for the step machine (<paramref name="danger"/>: also why to stop).</summary>

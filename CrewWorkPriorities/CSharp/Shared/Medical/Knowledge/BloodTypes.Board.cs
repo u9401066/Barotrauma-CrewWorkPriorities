@@ -2,8 +2,8 @@
 // (ShipMode.Calm while the ship mode is live, else the old flags) and its analyser check, and names whom to test next (the
 // old target rule: the crew's untested, the sub's first, then the nearest to an able medic); this publishes that one test as
 // a Rest job (Sub ErrandSource.BloodTyping 6, 10 points), the old medic rules are the appraisal, and the grant starts the
-// same AIObjectiveBloodTest (P3, the merge into AIObjectiveDrawBlood's test mode, is cut: SPEC §7.2 item 1). The old pick and
-// its RosterSweep.Claim run only with <CareFixes rescueboard> off. Wiring (C0, integrator): BoardJobs.Sources via
+// same AIObjectiveBloodTest (P3, the merge into AIObjectiveDrawBlood's test mode, is cut: SPEC §7.2 item 1). 2.22.9 (D1): the
+// old pick and its RosterSweep.Claim are deleted with rescueboard. Wiring (C0, integrator): BoardJobs.Sources via
 // App/BoardKinds.MedicalJobs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -13,8 +13,8 @@ namespace CrewWorkPriorities
     /// <summary>Blood typing on the board (2.22.6 §3.5, C6).</summary>
     internal static partial class BloodTypes
     {
-        /// <summary>Typing runs on the board: &lt;CareFixes rescueboard&gt; on and the board's jobs on.</summary>
-        internal static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>Typing runs on the board: the board's jobs on (2.22.9: off or isolated, no CWP typing: vanilla).</summary>
+        internal static bool OnBoard => BoardJobs.On;
 
         /// <summary>The Rest points of one blood test (§3.5).</summary>
         private const float TypingPoints = 10f;
@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
         private static Character typingTarget;
         /// <summary>Scratch: the medics able to test (<see cref="NextUntested"/>).</summary>
         private static readonly System.Collections.Generic.List<Character> testers = new System.Collections.Generic.List<Character>();
-        /// <summary>The board lease the running test carries out (null: none, or the old pick's).</summary>
+        /// <summary>The board lease the running test carries out (null: none).</summary>
         private static BoardLease testLease;
 
         /// <summary>Once a second from the board jobs' sources: the one typing job while calm and nobody is being tested.</summary>

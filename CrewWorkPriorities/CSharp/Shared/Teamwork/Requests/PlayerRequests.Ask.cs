@@ -54,8 +54,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The work board takes Deliver jobs now (&lt;HomeFixes loop&gt; on, the board on for deliver).</summary>
-        private static bool BoardTakes() => Fixes.DockedLoop.On && WorkBoard.IsOn(WorkKind.Deliver);
+        /// <summary>The work board takes Deliver jobs now (the board on for deliver; &lt;HomeFixes loop&gt; retired into the base in 2.22.9).</summary>
+        private static bool BoardTakes() => WorkBoard.IsOn(WorkKind.Deliver);
 
         /// <summary>"!拿 鋼 5": a request in the book, planned at once (so "nothing here" is said at once).</summary>
         private static void Bring(ChatRequest req, Character player, Client client, Character named)

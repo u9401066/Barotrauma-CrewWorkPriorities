@@ -4,7 +4,8 @@
 // it was the one who would. Now, with surgerycall, the speaker is the surgeon the gate lets through (the nearest available
 // caregiver passing SurgeonGate, as PickSurgeon's own walk over its candidates: APPROX A-8.K6b, the roster's free test is not
 // asked here, so a tethered medic may still be the one named); if that medic can't speak, the nearest caregiver says it will
-// come. Triage.Urgent is not a reason to hold the call back: an urgent operation (a ruptured aorta, internal bleeding) is the
+// come. 2.22.9 (§3.8, D-9.10): the speaker is the surgery job's lease holder, or before a grant the candidate the job's own
+// appraisal ranks first (the gate and the walk: APPROX, the board's cell also weighs the roster, the clock and the stake). Triage.Urgent is not a reason to hold the call back: an urgent operation (a ruptured aorta, internal bleeding) is the
 // cure itself. The check (1): a promise said, the player by a bed for 60 s, and neither an operation nor a reason since.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -27,23 +28,26 @@ namespace CrewWorkPriorities
         private const double PromiseWait = 60.0, PromiseKeep = 600.0;
 
         /// <summary>
-        /// The surgeon who would operate on <paramref name="p"/> now: of the managed caregivers who can work, the nearest that
-        /// passes <see cref="SurgeonGate"/> for the operations planned; null: none (or bots don't operate).
+        /// The surgeon who operates on <paramref name="p"/>: the surgery job's lease holder (SurgeryJobs.HolderOf); before a
+        /// grant, of the managed caregivers who can work, the one with the shortest walk (the job's appraisal) that passes
+        /// <see cref="SurgeonGate"/> for the operations planned; null: none (or bots don't operate).
         /// </summary>
         internal static Character SurgeonFor(Character p)
         {
-            if (p == null || !Settings.Operate || MedicalKnowledge.SurgeryRules is not MedicalKnowledge.SurgeryRulesRow rules) { return null; }
+            if (p == null) { return null; }
+            if (Leases.Holder(SurgeryJobs.OperateKey(p))?.Bot is Character holder && !holder.Removed) { return holder; }
+            if (!Settings.Operate || !SurgeryJobs.On || MedicalKnowledge.SurgeryRules is not MedicalKnowledge.SurgeryRulesRow rules) { return null; }
             if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return null; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
             if (plan.Empty) { return null; }
             Character best = null;
-            float bestDistance = float.MaxValue;
+            float bestSeconds = float.MaxValue;
             foreach (var m in Character.CharacterList)
             {
                 if (m == p || !Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !WorldState.IsAvailable(m)) { continue; }
-                float d = Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition);
-                if (d >= bestDistance || SurgeonGate(m, p, plan, rules, out _) != null) { continue; }
-                (best, bestDistance) = (m, d);
+                float s = HullChart.Seconds(m, p.CurrentHull);
+                if (s >= bestSeconds || SurgeonGate(m, p, plan, rules, out _) != null) { continue; }
+                (best, bestSeconds) = (m, s);
             }
             return best;
         }
@@ -53,11 +57,14 @@ namespace CrewWorkPriorities
         /// otherwise the nearest caregiver (<paramref name="speaker"/>) says the surgeon will come (care.bed.surgeonwill).
         /// Null: no surgeon found (the caller's own words stand).
         /// </summary>
-        private static string SurgeonCall(Character p, string reason, Station bed, ref Character speaker)
+        private static string SurgeonCall(Character p, Need need, Station bed, ref Character speaker)
         {
             if (SurgeonFor(p) is not Character surgeon) { return null; }
-            // 2.22.8 review (experience-2/3): both branches are localized lines; the need's own words are free text.
-            string spoken = Lines.Free(reason, "care.bed.need", "需要開刀");
+            // 2.22.8 review (experience-2/3): both branches are localized lines. 2.22.9 (experience-2): the surgical need has a
+            // line id (care.need.surgery, the affliction's game name in [what]); a medical.xml row's reason stays free text.
+            string spoken = need.WhyWhat != null && Lines.Language.IndexOf("Chinese", System.StringComparison.OrdinalIgnoreCase) < 0
+                ? Lines.Get("care.need.surgery", need.Why, ("what", need.WhyWhat))
+                : Lines.Free(need.Why, "care.bed.need", "需要開刀");
             if (Speech.CanSpeak(surgeon))
             {
                 speaker = surgeon;

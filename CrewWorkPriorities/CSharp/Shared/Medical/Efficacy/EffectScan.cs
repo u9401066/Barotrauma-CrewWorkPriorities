@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Unproven(Identifier item, AfflictionPrefab p, Character user, Character patient)
         {
-            if (!Fixes.EffectCheck.On || p == null) { return false; }
+            if (p == null) { return false; }
             var key = (item, p.Identifier);
             if (!checks.TryGetValue(key, out var v))
             {

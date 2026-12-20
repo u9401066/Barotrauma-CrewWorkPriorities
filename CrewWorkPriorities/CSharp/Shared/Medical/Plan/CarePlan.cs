@@ -220,13 +220,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The patient's stake (K4's evacuation and crisis craft, K3's outside rescue): the plan's stated stake; without a plan
-        /// (careplan off, or not a patient now) the Life stake explicitstakes would state from Triage; otherwise what
+        /// (not a patient now) the Life stake stated from Triage (explicitstakes, retired into the base in 2.22.9); otherwise what
         /// Stakes.Default gives a Life offer with a clock (S = 1, q = LifeQ, d = WorkTreat, not stated).
         /// </summary>
         public static Stake LifeOf(Character patient)
         {
             if (Of(patient) is Plan plan && plan.Stake.Explicit) { return plan.Stake; }
-            if (Fixes.CareExplicitStakes.On && patient != null && !patient.Removed && !patient.IsDead)
+            if (patient != null && !patient.Removed && !patient.IsDead)
             {
                 var s = Patients.StakeOf(patient, true, Triage.Of(patient), 400f, out _);
                 if (s.Layer == Layer.Life) { return s; }

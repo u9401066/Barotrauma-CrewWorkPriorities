@@ -1,12 +1,12 @@
-// 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3, P7; contract C0). With <CareFixes rescueboard> on and the board's jobs on, the ward round is
+// 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3, P7; contract C0). With the board's jobs on, the ward round is
 // one Rest BoardJob (Sub = ErrandSource.WardRound 26, Target = the main sub; Upkeep class, 10 points: the default stake of its
 // class) published only while the ship is calm (ShipUnrest: ShipMode.Calm; the old flags with <MachineFixes shipmode> off,
 // through the App's hook) and the interval since the last round is over. The 2.22.5 caregiver rules are the appraisal
 // (a caregiver of ours at home, fit, no player order, no patient it could treat, no medical job of its own, no fresh standby,
 // MayStart's chore and scanner graces, someone due) and its preference order is seconds (aboard the sub, a working scanner, a
 // real medic: APPROX A57). The grant starts the round with the lease's bot; the existing AIObjectiveRounds is made by the
-// actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. The 2.22.5 own pick
-// (Caregiver, TryStart) and its RosterSweep claim run only with rescueboard off. Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
+// actuator; the round's own step goes on with it (Rounds.Step) and its close ends the lease. 2.22.9 (D1): the 2.22.5 own pick
+// (Caregiver, TryStart) and its RosterSweep claim are deleted with rescueboard. Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -29,8 +29,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<string> Unrest;
 
-        /// <summary>The round goes through the board: rescueboard on and the board's jobs on (off: the 2.22.5 own pick).</summary>
-        private static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>The round goes through the board: the board's jobs on (2.22.9, D1: off or isolated, no CWP round: vanilla).</summary>
+        private static bool OnBoard => BoardJobs.On;
 
         /// <summary>The round's job (built once).</summary>
         private static BoardJob roundJob;

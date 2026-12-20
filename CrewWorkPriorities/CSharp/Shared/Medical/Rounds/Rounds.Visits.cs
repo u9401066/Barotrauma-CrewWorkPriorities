@@ -149,7 +149,6 @@ namespace CrewWorkPriorities
             retry.Clear();
             misses.Clear();
             lastStart = double.NegativeInfinity;
-            flatSince = double.NaN;
             nextStep = 0.0;
         }
     }

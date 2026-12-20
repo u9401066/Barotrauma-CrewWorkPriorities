@@ -130,10 +130,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The medic to draw: able (<see cref="WhyNotDrawer"/>), able to get an empty pack for a draw (carried, or aboard
-        /// where it may take one: else it told the donor and walked off for nothing every 90 s), and not busy with anything
-        /// at least as important (in an emergency first aid doesn't count: the medic's own rescue of that patient waits for
-        /// the blood, see <see cref="HoldsFirstAid"/>); in an emergency one not busy with first aid first, then the nearest
-        /// to the donor. Why none, in <paramref name="why"/>.
+        /// where it may take one: else it told the donor and walked off for nothing every 90 s); who is free is the board's to
+        /// say (2.22.9: the roster and busy checks went with the old pick). In an emergency one not busy with first aid first,
+        /// then the nearest to the donor. Why none, in <paramref name="why"/>; <paramref name="priority"/> is the draw's.
         /// </summary>
         private static Character PickDrawer(Character donor, float priority, out string why, bool emergency = false, bool pack = true)
         {
@@ -151,22 +150,7 @@ namespace CrewWorkPriorities
                 if (m.AIController is not HumanAIController ai) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 bool rescuing = current is AIObjectiveRescueAll;
-                // 2.22.6 (§3.5): on the board this only asks whether some medic could draw; who is free is the board's to say.
-                if (!OnBoard)
-                {
-                    // 2.21: through the roster (what WhyNotDrawer asked of the common part passed; a tether may still say no).
-                    var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, donor?.CurrentHull, WorkClass.Support);
-                    if (!RosterSweep.Free(m, need, "BloodBank.PickDrawer", true))
-                    {
-                        why ??= $"{m.Name} {Roster.WhyNot(m, need) ?? "走不開"}";
-                        continue;
-                    }
-                    if (current != null && current is not AIObjectiveIdle && current.Priority >= priority && !(emergency && rescuing))
-                    {
-                        why ??= $"{m.Name} 在忙（{Executor.Trips.Describe(current)}）";
-                        continue;
-                    }
-                }
+                // 2.22.6 (§3.5): this only asks whether some medic could draw; who is free is the board's to say.
                 if (pack && !RescueGate.Reachable(EmptyPack, m))
                 {
                     why ??= $"{m.Name} 拿不到空血袋（船上沒有，或都鎖著、在別人身上）";

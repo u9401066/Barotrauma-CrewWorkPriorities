@@ -93,7 +93,6 @@ namespace CrewWorkPriorities
         /// <summary>Treat, board-solved (§3.3): the owner spec's presence and grant, the board's pick, FailMemory's back-off.</summary>
         public static KindSpec TreatBoardSpec() => new KindSpec(WorkKind.Treat)
         {
-            When = RescueBoardOn,
             Solver = KindSolver.Board,
             ParkCap = false,
             SharedObjective = true,
@@ -106,13 +105,12 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// Carry, board-solved (§3.3): the stretcher's executor is K3's Teamwork.CarryAct; its end Teamwork.CarryEnded. Once the
-        /// actuator struck Carry (§2.7: its stretcher wasn't made three times) the owner spec and the scan's own pick take over
-        /// for the round (2.22.6 recheck 3, r3a-4: no grant and release every solve with nobody carrying).
+        /// Carry, board-solved (§3.3): the stretcher's executor is K3's Teamwork.CarryAct; its end Teamwork.CarryEnded. 2.22.9
+        /// (D1): once the actuator can't make the stretcher (three misses in a row) Carry is handed to vanilla for the round
+        /// (WorkBoard.Isolate: the kind isn't on, so nothing is granted); the owner spec and the scan's own pick are deleted.
         /// </summary>
         public static KindSpec CarryBoardSpec() => new KindSpec(WorkKind.Carry)
         {
-            When = () => RescueBoardOn() && !Actuator.FellBackFor(WorkKind.Carry),
             Solver = KindSolver.Board,
             Appraise = Appraise,
             Cost = BoardCost,
@@ -133,7 +131,6 @@ namespace CrewWorkPriorities
         /// <summary>SeekCare, board-solved and pinned to the wounded bot (§3.3): granted, its seek objective is bound.</summary>
         public static KindSpec SeekCareBoardSpec() => new KindSpec(WorkKind.SeekCare)
         {
-            When = RescueBoardOn,
             Solver = KindSolver.Board,
             ParkCap = false,
             NeedOf = NeedOf,
@@ -141,9 +138,6 @@ namespace CrewWorkPriorities
             Cost = BoardCost,
             OnGrant = SeekGranted,
         };
-
-        /// <summary>The board specs hold while &lt;CareFixes rescueboard&gt; is on.</summary>
-        private static bool RescueBoardOn() => Fixes.CareRescueBoard.On;
 
         /// <summary>The bid with &lt;BoardFixes lives&gt; off (the base neutral bid): the appraisal's seconds, +infinity when blocked.</summary>
         private static float BoardCost(Character bot, WorkOffer offer)
@@ -223,7 +217,7 @@ namespace CrewWorkPriorities
             {
                 tau = Math.Max(0f, tau - w.HolderGrace);
             }
-            if (!Fixes.Risk.On || hull == null)
+            if (hull == null)
             {
                 t.Feasible++;
                 return new Appraisal(tau, exact, 0f, default, 0f, 0f);
@@ -238,7 +232,7 @@ namespace CrewWorkPriorities
         /// The first rule that bars the bot from the patient's Treat task (null: none): the failure memory (not its holder),
         /// itself, the caregiver rule of the mode (profile: caregivers and first-aiders only; skill: anyone fit for a life),
         /// WhyNotTreat's rules with the cached rescue gate, the passengers' rule. The Treat back-off (its own sub-key,
-        /// BackOffKey) is one of WhyNotTreat's rules; with &lt;CareFixes treatbackoff&gt; on it never holds the life floor: a
+        /// BackOffKey) is one of WhyNotTreat's rules; it never holds the life floor (treatbackoff, always on since 2.22.9): a
         /// Life patient for whom the last solve found no other feasible bot (2.22.6 review care-3, 2.21.1 T).
         /// </summary>
         private static string TreatBlock(Character bot, Character p, in WorkOffer offer, double now, TreatTally t)
@@ -258,7 +252,7 @@ namespace CrewWorkPriorities
             }
             if (bar != TreatBar.None) { return CarePlan.BarWords(bar); }
             if (Outsider(p) && !Passengers.MayTreat(bot, p)) { return CarePlan.BarWords(TreatBar.Passenger); }
-            if (floor && Fixes.TreatBackoff.On && BackedOff(bot, p)) { t.FloorPass++; }
+            if (floor && BackedOff(bot, p)) { t.FloorPass++; }
             return null;
         }
 
@@ -296,7 +290,7 @@ namespace CrewWorkPriorities
             bool running = offer.Class == WorkClass.Life;
             float walk = Walk(bot, p, running, out bool exact);
             var hull = p.CurrentHull;
-            if (!Fixes.Risk.On || hull == null) { return new Appraisal(walk, exact, 0f, default, 0f, 0f); }
+            if (hull == null) { return new Appraisal(walk, exact, 0f, default, 0f, 0f); }
             var parts = HazardMap.Appraise(bot, hull.ID, w.WorkCarry, running, false, out string hard);
             return new Appraisal(walk, exact, Risk.Combine(parts), parts, 0f, 0f, 0, hard);
         }
@@ -350,7 +344,7 @@ namespace CrewWorkPriorities
         private static void TreatBoardEnded(BoardLease lease, LeaseEnd end, string why)
         {
             if (end != LeaseEnd.Expired || lease?.Bot == null) { return; }
-            if (Fixes.TreatBackoff.On && !RosterSweep.Penalised(lease, out string cause))
+            if (!RosterSweep.Penalised(lease, out string cause))
             {
                 Audit.Count(Audit.Mechanism.Treat, $"不退避：{cause}");
                 return;

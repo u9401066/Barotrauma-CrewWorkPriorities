@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker == null) { continue; }
                 // 2.22.2 (K1, §20.3, switch nobedcall): only where a bed is a sensible next step for him.
-                if (Fixes.NoBedCall.On && Untimely(p, now)) { Speech.CountUntimely(); continue; }
+                if (Untimely(p, now)) { Speech.CountUntimely(); continue; }
                 // Hotfix 2.22.6.1 (H1, 8M-10, <CareFixes surgerycall>): "I'll operate" only when it can be kept now.
                 if (need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On && CallTooEarly(p) is string early)
                 {
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
                 string text = $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。";
                 // 2.22.8 (8M-10, <CareFixes surgerycall>): the surgeon says it, or the nearest caregiver says the surgeon will come.
                 bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
-                if (promise) { text = SurgeonCall(p, reason, bed, ref speaker) ?? text; }
+                if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }
                 if (Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
                 {
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);

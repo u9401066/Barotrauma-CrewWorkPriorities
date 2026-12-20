@@ -42,13 +42,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.0.1 (&lt;ShipFixes playersuit&gt;): a conscious player of ours at home, with no diving suit worn or carried (a
+        /// 2.22.0.1 (playersuit; always on since 2.22.9): a conscious player of ours at home, with no diving suit worn or carried (a
         /// mask doesn't count), in a room that is deadly or turns deadly within playersuitahead seconds by the suit run's
         /// clock (<see cref="SoonDeadly"/>). On 12-17 the captain died of pressure 2 s after buddy aid first looked (it
         /// waited until he was out of breath in a deadly room) and found no suit with a tank left.
         /// </summary>
         internal static bool EarlySuit(Character c, Hull hull) =>
-            Fixes.PlayerSuit.On && c != null && !c.IsBot && !c.IsIncapacitated && c.OnOurTeam() && HomeScope.IsHome(c.Submarine) &&
+            c != null && !c.IsBot && !c.IsIncapacitated && c.OnOurTeam() && HomeScope.IsHome(c.Submarine) &&
             !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false) &&
             c.Inventory?.FindItem(i => i.HasTag(Tags.HeavyDivingGear), recursive: true) == null && SoonDeadly(hull);
 
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         /// be had: the helper puts a tank in before handing it over (<see cref="AIObjectiveBuddyAir"/>).
         /// </summary>
         internal static bool BodyOk(Character patient, Need need) =>
-            need == Need.Suit && Fixes.PlayerSuit.On && patient != null && !patient.IsBot && !patient.IsIncapacitated;
+            need == Need.Suit && patient != null && !patient.IsBot && !patient.IsIncapacitated;
 
         /// <summary>A suit that takes a tank, with or without one in it.</summary>
         internal static bool SuitBody(Item i) => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && i.OwnInventory != null;

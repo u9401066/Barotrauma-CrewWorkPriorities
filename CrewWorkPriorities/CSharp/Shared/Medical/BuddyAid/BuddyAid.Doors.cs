@@ -25,58 +25,6 @@ namespace CrewWorkPriorities
             requests[stuck] = (door, Timing.TotalTime);
         }
 
-        private static void PruneDoors(double now)
-        {
-            foreach (var pair in doorJobs.ToList())
-            {
-                var stuck = pair.Key;
-                var job = pair.Value;
-                if (job.Board || Running(job, now)) { continue; }
-                doorJobs.Remove(stuck);
-                var open = job.Objective as AIObjectiveDoor;
-                var door = open?.Door ?? (job.Objective as AIObjectiveBreach)?.Door;
-                bool ended = job.Objective.Abandon || job.Objective.IsCompleted;
-                job.Objective.Abandon = true;
-                if (door == null || stuck.Removed || stuck.IsDead) { continue; }
-                if (door.CanBeTraversed)
-                {
-                    SelfRescue.Unblock(stuck);
-                    if (open != null) { Log.Detail(LogArea.Medical, $"[CWP 互助] {job.Helper.Name} 幫 {stuck.Name} 打開了 {SelfRescue.Name(door)}", Color.LightGreen); }
-                    continue;
-                }
-                if (!ended)
-                {
-                    // Pulled away (an order, something more urgent): another crewmate takes over.
-                    requests[stuck] = (door, now);
-                    doorCooldown[stuck] = now + ReassignDelay;
-                    Log.Detail(LogArea.Medical, $"[CWP 互助] {job.Helper.Name} 被更急的事拉走或無法行動 → 換人幫 {stuck.Name} 開 {SelfRescue.Name(door)}", Color.LightBlue);
-                    continue;
-                }
-                doorCooldown[stuck] = now + FailCooldown;
-                if (open != null && open.Moot) { continue; }
-                // The button did nothing (interlock, broken wiring): cut it open from this side.
-                if (open != null && open.PressFailed && StartCut(job.Helper, stuck, door, open.HelpPriority)) { continue; }
-                if (open != null) { Log.Line($"[CWP 互助] {job.Helper.Name} 沒能幫 {stuck.Name} 打開 {SelfRescue.Name(door)}{(open.PressFailed ? "（按開關沒反應，也沒辦法切開）" : "")}", Color.Orange); }
-            }
-        }
-
-        private static bool StartCut(Character helper, Character stuck, Door door, float priority)
-        {
-            if (!SelfRescue.Settings.CutDoors || !helper.IsBot || !WorldState.IsAvailable(helper) || helper.AIController is not HumanAIController ai) { return false; }
-            // Same rule as cutting for oneself: no dry room flooded, unless the crewmate outside runs out of air.
-            bool urgent = SelfRescue.OutOfAir(stuck);
-            if (!SelfRescue.CanCut(door, helper, urgent)) { return false; }
-            var cutter = SelfRescue.FindCutter(helper, fetch: true);
-            if (cutter == null) { return false; }
-            var breach = new AIObjectiveBreach(helper, ai.ObjectiveManager, cutter, door) { Helping = stuck, HelpPriority = priority, Urgent = urgent };
-            ai.ObjectiveManager.AddObjective(breach);
-            doorJobs[stuck] = new Job { Helper = helper, Objective = breach, LastCurrent = Timing.TotalTime };
-            Claim(doorJobs, stuck, $"切門@{stuck.Name}");
-            Speech.Say(helper, Talk.Report, Topic.Buddy, $"{door.Item.Name}按了沒反應，我用{cutter.Item.Name}切開它，之後要修！", "cwpbuddycut", 60f);
-            Log.Detail(LogArea.Medical, $"[CWP 互助] {SelfRescue.Name(door)} 按開關沒反應 → {helper.Name} 用 {cutter.Item.Name} 幫 {stuck.Name} 切開", Color.LightBlue);
-            return true;
-        }
-
         internal static void BreachDone(Character helper, Character stuck, bool success, string text)
         {
             if (success) { SelfRescue.Unblock(stuck); }

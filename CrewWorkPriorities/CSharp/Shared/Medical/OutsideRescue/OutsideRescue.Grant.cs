@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
                         Blocked = Rerouted,
                         Covered = () => CoveredBy(l.Bot, patient),
                     };
-                    var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
+                    var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = Timing.TotalTime };
                     jobs[patient] = job;
                     rescuers[l.Bot] = job;
                     granted[l] = objective;

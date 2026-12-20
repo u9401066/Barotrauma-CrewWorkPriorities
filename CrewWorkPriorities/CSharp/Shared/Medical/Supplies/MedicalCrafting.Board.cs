@@ -2,9 +2,9 @@
 // points, only when quiet: the 2.22.5 gate) is published from the module's ten-second look (Survey) and granted by the board;
 // the old medic pick becomes its appraisal (a medic at home, not hurt, its standby or ward round only for a patient's
 // medicine; seconds = the walk to the nearest fabricator + the top medicine's batch time at the bot's skill). The crisis job
-// is MedicalCrafting.Crisis.cs. Both only with <CareFixes rescueboard> and <CareFixes craftincrisis> on and the board's
-// jobs on (OnBoard); otherwise the old pick and the "船上有狀況" put-down run as in 2.22.5 (tagged "// R23 legacy
-// rescueboard"). Wiring (C0, integrator): BoardJobs.Sources via App/BoardKinds.MedicalJobs.
+// is MedicalCrafting.Crisis.cs, only with <CareFixes craftincrisis> on. Both only with the board's jobs on (OnBoard); 2.22.9
+// (D1, rescueboard retired): the old pick is deleted, so with the board's jobs off the crew makes no medicine (vanilla).
+// Wiring (C0, integrator): BoardJobs.Sources via App/BoardKinds.MedicalJobs.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -15,8 +15,8 @@ namespace CrewWorkPriorities
     /// <summary>Medical crafting on the board (2.22.6 §3.7, C8): the normal job and the crisis craft of the one missing remedy.</summary>
     internal static partial class MedicalCrafting
     {
-        /// <summary>The crafting runs on the board: &lt;CareFixes rescueboard&gt; and &lt;CareFixes craftincrisis&gt; on, the board's jobs on.</summary>
-        internal static bool OnBoard => Fixes.CareRescueBoard.On && Fixes.CareCraftInCrisis.On && BoardJobs.On;
+        /// <summary>The crafting runs on the board: the board's jobs on (2.22.9 D1: else no crafting, vanilla).</summary>
+        internal static bool OnBoard => BoardJobs.On;
 
         /// <summary>The report's group of the crafting jobs.</summary>
         private const string BoardGroup = "做藥";
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         {
             if (!OnBoard || !MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             if (normalWanted && job == null && now >= idleUntil && Quiet()) { PublishNormal(); }
-            PublishCrisis(now);
+            if (Fixes.CareCraftInCrisis.On) { PublishCrisis(now); }
         }
 
         /// <summary>

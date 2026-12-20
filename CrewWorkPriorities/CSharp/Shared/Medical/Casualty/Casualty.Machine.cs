@@ -47,8 +47,8 @@ namespace CrewWorkPriorities
         /// <summary>How many bots have a live run this round (on duty after a casualty included).</summary>
         internal static int MachineRuns => runners.Count;
 
-        /// <summary>The machine decides when a casualty is over: the switch on and the spec valid.</summary>
-        private static bool MachineOn => Fixes.CasualtyMachine.On && Tracker().Problem == null;
+        /// <summary>The machine decides when a casualty is over: the spec valid (casualtymachine always on since 2.22.9).</summary>
+        private static bool MachineOn => Tracker().Problem == null;
 
         /// <summary>The tracker, built on first use.</summary>
         private static Tracked<CasualtyState, CasualtyEvent> Tracker()
@@ -279,7 +279,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Stage RecoverStage(RecoverContext c)
         {
-            if (!Fixes.CasualtyMachine.On) { return Stage.Off("<CareFixes casualtymachine> 關"); }
             if (Tracker().Problem != null) { return Stage.NotCovered("傷兵狀態機的規格不成立（見紅字），照 2.21.3"); }
             SweepRuns();
             int raised = 0;

@@ -68,8 +68,8 @@ namespace CrewWorkPriorities
             if (Triage.OffDuty(bot)) { return TreatBar.OffDuty; }
             if (RescueLoop(ai) == null) { return TreatBar.NoRescue; }
             if (!Awareness.Knows(bot, Awareness.Kind.Patient, p)) { return TreatBar.Unaware; }
-            // 2.21.1 (T, <CareFixes treatbackoff>): the back-off never holds the life floor's round back.
-            if (!(floor && Fixes.TreatBackoff.On) && BackedOff(bot, p)) { return TreatBar.BackOff; }
+            // 2.21.1 (T, treatbackoff; always on since 2.22.9): the back-off never holds the life floor's round back.
+            if (!floor && BackedOff(bot, p)) { return TreatBar.BackOff; }
             if (!(cached ? RescueGate.AllowsCached(bot, p) : RescueGate.Allows(bot, p))) { return TreatBar.Gate; }
             if (HomeScope.Station != null && p.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
                 !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeCritical(p), FirstAidRules.StationCapExempt(p)))
@@ -80,15 +80,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The Treat back-off holds this pair now: with &lt;CareFixes rescueboard&gt; on FailMemory's TreatBackOff (§3.11) on its
-        /// own sub-key (BackOffKey, 2.22.6 review), else the owner's own table (2.21.1).
+        /// The Treat back-off holds this pair now: FailMemory's TreatBackOff (§3.11) on its own sub-key (BackOffKey, 2.22.6
+        /// review; the owner's own 2.21.1 table went with its order in 2.22.9).
         /// </summary>
-        private static bool BackedOff(Character bot, Character p)
-        {
-            double now = Timing.TotalTime;
-            if (Fixes.CareRescueBoard.On) { return FailMemory.IsHeld(bot, BackOffKey(p), now); }
-            return backOff.TryGetValue((bot.ID, p.ID), out double until) && now < until;
-        }
+        private static bool BackedOff(Character bot, Character p) => FailMemory.IsHeld(bot, BackOffKey(p), Timing.TotalTime);
 
         /// <summary>
         /// <see cref="RescueAllOf"/> without LINQ (the appraisal asks it for every bot and patient each second): the rescue
