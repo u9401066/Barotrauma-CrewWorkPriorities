@@ -99,7 +99,9 @@ namespace CrewWorkPriorities
                 }
                 // Recheck 2 (r2c-2): the need went away before an operation started (internal bleeding clotted, someone else's
                 // surgery) or someone else has an incision open on him: the promise has nothing left to keep.
-                if (NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off")?.Surgical != true || SurgeryStatesOn(p))
+                // Recheck 3 (r3a-1): the surgical findings themselves, read off the body (scans=true), not NeedOf's first row:
+                // a shock or ventilate row coming first, or the scan going stale, isn't the need going away.
+                if (Settings.SurgeryMode == "off" || MedicalKnowledge.SurgicalNeeds(p, null, true).Count == 0 || SurgeryStatesOn(p))
                 {
                     (done ??= new List<Character>()).Add(p);
                     continue;

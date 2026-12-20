@@ -96,19 +96,56 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A bot's cost: the warden's (the walk to the next rod and on, an engineer's 10 s, the way from its work) while the
         /// owner minds the fuel or swaps a rod; for the controls the walk to them, 10 s less for an engineer and up to 10 s less
-        /// for skill (PickHand's skill first, APPROX), +infinity when it can't use them, is leaving a fire or a blast, or is a
-        /// surgeon at work.
+        /// for skill (PickHand's skill first, APPROX), +infinity when it can't use them or is leaving a blast. A spare (leaving
+        /// a fire, a surgeon at work) bids only while no other bot could take the controls (recheck 3 r3b-1: 2.22.7 PickHand's
+        /// last-resort spare; a reactor without a hand melts down).
         /// </summary>
         private static float OwnerCost(Character bot, WorkOffer offer)
         {
             var watch = WatchOfKey(offer.Key);
             var seat = watch == null || !OwnerOn ? null : watch.Seat;
             if (seat == null || seat.Mode is ReactorMode.Ward or ReactorMode.Swap) { return WardenCost(bot, offer); }
+            if (Meltdown.Evacuating(bot)) { return float.PositiveInfinity; }
+            float cost = ControlCost(watch, bot);
+            if (float.IsInfinity(cost) || !SpareHand(bot)) { return cost; }
+            return RegularHandAboard(watch) ? float.PositiveInfinity : cost;
+        }
+
+        /// <summary>A bot that takes the controls only when nobody else can (2.22.7 PickHand's spare): leaving a fire, a surgeon at work.</summary>
+        private static bool SpareHand(Character bot) =>
+            (FireSafety.On && FireSafety.Escaping(bot)) || (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot));
+
+        /// <summary>When each reactor's "a regular hand is aboard" was last asked, and its answer (once a second).</summary>
+        private static readonly System.Collections.Generic.Dictionary<Item, (double At, bool Any)> regularHands = new System.Collections.Generic.Dictionary<Item, (double, bool)>();
+
+        /// <summary>
+        /// Another bot could take <paramref name="watch"/>'s controls: an available managed bot, not a spare, not leaving a blast,
+        /// with a finite <see cref="ControlCost"/> (APPROX: the roster's free test is not asked). Kept a second.
+        /// </summary>
+        private static bool RegularHandAboard(Watch watch)
+        {
+            double now = Timing.TotalTime;
+            if (regularHands.TryGetValue(watch.Item, out var known) && now - known.At < 1.0) { return known.Any; }
+            if (regularHands.Count > 16) { regularHands.Clear(); }
+            bool any = false;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || !c.IsBot || !WorldState.IsAvailable(c) || !Config.IsManagedBot(c)) { continue; }
+                if (SpareHand(c) || Meltdown.Evacuating(c) || float.IsInfinity(ControlCost(watch, c))) { continue; }
+                any = true;
+                break;
+            }
+            regularHands[watch.Item] = (now, any);
+            return any;
+        }
+
+        /// <summary>The controls' cost for <paramref name="bot"/> (+infinity: it can't use them or get there).</summary>
+        private static float ControlCost(Watch watch, Character bot)
+        {
             var hull = watch.Item.CurrentHull;
             // 2.22.8 review (reactor-power-1): a room unsafe only for its fire doesn't rule a bot out when the hand rule lets it run
             // the controls there (2.22.7's PickHand exception), else an overheating reactor that set its room on fire had no owner.
-            if (hull == null || !(MayWard(watch, bot) || MayRunInFire(watch, bot)) || Meltdown.Evacuating(bot) || (FireSafety.On && FireSafety.Escaping(bot))) { return float.PositiveInfinity; }
-            if (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot)) { return float.PositiveInfinity; }
+            if (hull == null || !(MayWard(watch, bot) || MayRunInFire(watch, bot))) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, hull);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             float skill = Math.Min(watch.Reactor.DegreeOfSuccess(bot), 1f);

@@ -152,6 +152,12 @@ rule), no test server, no unit tests, no play. 2.22.8 adds no Harmony patch (90 
   instead of by hull order; dose checks: no (5) for the suture of an aborted wash, no (1) when the surgical need went
   away, no (2) for a probe or a blood test, blood draw or husk dose, the worn-needle warning no longer lost to the held
   level's flicker, and (8) keeps one clock per patient in arrest.
+- Recheck 3: a reactor owner offer nobody holds yet no longer stops every bot from running the reactor (only a held
+  owner claims the controls), and a bot escaping a fire or a surgeon at work can still be the owner when nobody else
+  can, as 2.22.7's spare hand; the 反應爐 line counts the seconds an offer stood with no owner (有工作沒主人). A grenade or
+  explosive-round kill is a kill, not "wounded … died of wounds"; the escort's gap-entry count no longer counts a later
+  entry through an airlock after the swim was given up; dose check (1) is not dropped when a shock row or an expired scan
+  hides a surgical need that is still there.
 
 ## [2.22.7] - 2026-12-18
 

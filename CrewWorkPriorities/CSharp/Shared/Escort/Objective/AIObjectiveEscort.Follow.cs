@@ -154,6 +154,9 @@ namespace CrewWorkPriorities
                 now < noGapUntil || Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > GapReach * GapReach)
             {
                 gapIn = null;
+                // Recheck 3 (r3c-2): the swim is off, so a later entry (vanilla's follow through an airlock) isn't counted as one
+                // by the gap; gapSince stays (review combat-3: a flicker doesn't restart the clock).
+                gapActive = false;
                 return false;
             }
             if (gapIn == null || gapIn.Removed || !room.ConnectedGaps.Contains(gapIn) || !Passable(gapIn))

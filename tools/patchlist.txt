@@ -64,7 +64,7 @@ AIObjective|OnAbandon|*|FloorSweep|postfix=CleanupAbandonPostfix
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix
 Inventory|PutItem|Item,Int32,Character,Boolean,Boolean,Boolean|PlayerRequests|prefix=PickPrefix
 Character|ApplyAttack|Character,Vector2,Attack,Single,Vector2,Boolean,Limb,Single|InjuryLog|prefix=AttackPrefix;postfix=AttackPostfix
-Character|DamageLimb|Vector2,Limb,IEnumerable`1,Single,Boolean,Vector2,Character,Single,Boolean,Single,Boolean,Boolean,Boolean,Boolean|InjuryLog|postfix=DamagePostfix
+Character|DamageLimb|Vector2,Limb,IEnumerable`1,Single,Boolean,Vector2,Character,Single,Boolean,Single,Boolean,Boolean,Boolean,Boolean|InjuryLog|prefix=DamagePrefix;postfix=DamagePostfix
 IndoorsSteeringManager|GetNodePenalty|*|SuitRun|postfix=PathCostPostfix
 AIObjectiveGetItem|FindTargetItem|*|SuitChoice|prefix=FindTargetPrefix
 Character|Speak|*|Speech|prefix=VanillaSpeakPrefix

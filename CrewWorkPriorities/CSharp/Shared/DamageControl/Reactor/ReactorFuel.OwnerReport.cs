@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         private static int yields;
         /// <summary>Stretches a player's manual setting was kept (Auto wanted but the player was the last user).</summary>
         private static int playerKept;
+        /// <summary>Reactor-seconds an operate or swap offer stood with no owner holding it (recheck 3 r3b-1: offered, not taken).</summary>
+        private static int unheldSeconds;
         /// <summary>Non-owner autonomous reactor operates set to 0 (PriorityRules, RESULT reactor_nonowner), once per bot a minute.</summary>
         private static int nonOwnerZero;
         /// <summary>When each bot's non-owner zero was last counted (once a minute).</summary>
@@ -108,22 +110,24 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The owner claims <paramref name="reactor"/>'s controls: it is watched and an operate or swap offer stands on it (Cool,
         /// PowerUp, Auto or Swap; not the warden's Ward), or (recheck 2, r2a-3) the held seat is running or switching to one of
-        /// those. Unwatched reactors, quiet ones and the warden's Ward are left to vanilla (D-8.31).
+        /// those. Unwatched reactors, quiet ones and the warden's Ward are left to vanilla (D-8.31). Recheck 3 (r3b-1): only while
+        /// an owner really holds the seat (a live, held, unparked lease): an offer nobody has taken yet, or can take, claims
+        /// nothing, so vanilla's own operate still runs an overheating reactor.
         /// </summary>
         internal static bool OwnerClaims(Item reactor) =>
-            OwnerOn && reactor != null && watches.TryGetValue(reactor, out var watch) &&
+            OwnerLease(reactor) is BoardLease lease && lease.State != LeaseState.Parked && watches.TryGetValue(reactor, out var watch) &&
             ((watch.Seat.Published && watch.Seat.Mode != ReactorMode.Ward) || ClaimsControls(watch.Seat.Exec) || ClaimsControls(watch.Seat.Pending));
 
         /// <summary>A seat mode that has the owner at the controls or the rods (Cool, PowerUp, Auto, Swap).</summary>
         private static bool ClaimsControls(ReactorMode mode) => mode is ReactorMode.Cool or ReactorMode.PowerUp or ReactorMode.Auto or ReactorMode.Swap;
 
-        /// <summary>The round line (§10.2): "反應爐：主人 n 人次（看守 a、降溫 b、上電 c、換燃料 d、改自動 e、撤離 f）；讓出 y；非主人操作歸 0 z；玩家設定保留 p".</summary>
+        /// <summary>The round line (§10.2): "反應爐：主人 n 人次（看守 a、降溫 b、上電 c、換燃料 d、改自動 e、撤離 f）；讓出 y；非主人操作歸 0 z；玩家設定保留 p；有工作沒主人 u 秒".</summary>
         internal static string OwnerRoundLine()
         {
             if (!OwnerOn && ownerGrants == 0) { return ""; }
             return $"反應爐：主人 {ownerGrants} 人次（看守 {modeStarts[(int)ReactorMode.Ward]}、降溫 {modeStarts[(int)ReactorMode.Cool]}、上電 {modeStarts[(int)ReactorMode.PowerUp]}、" +
                 $"換燃料 {modeStarts[(int)ReactorMode.Swap]}、改自動 {modeStarts[(int)ReactorMode.Auto]}（完成 {autoDone}）、撤離 {modeStarts[(int)ReactorMode.Leave]}）；" +
-                $"讓出 {yields}；非主人操作歸 0 {nonOwnerZero}；玩家設定保留 {playerKept}";
+                $"讓出 {yields}；非主人操作歸 0 {nonOwnerZero}；玩家設定保留 {playerKept}；有工作沒主人 {unheldSeconds} 秒";
         }
 
         /// <summary>
@@ -187,7 +191,7 @@ namespace CrewWorkPriorities
         /// <summary>Round start: the owner's counts forgotten.</summary>
         private static void ResetOwnerReport()
         {
-            ownerGrants = autoDone = yields = playerKept = nonOwnerZero = 0;
+            ownerGrants = autoDone = yields = playerKept = nonOwnerZero = unheldSeconds = 0;
             System.Array.Clear(modeStarts, 0, modeStarts.Length);
             nonOwnerAt.Clear();
             idleSince.Clear();

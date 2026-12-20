@@ -67,7 +67,12 @@ namespace CrewWorkPriorities
             seat.Idle = null;
             watch.View.Published = mode == ReactorMode.Ward;
             var lease = seat.Lease;
-            if (lease == null || !lease.Live || Leases.Holder(lease.Key) != lease) { return; }
+            if (lease == null || !lease.Live || Leases.Holder(lease.Key) != lease)
+            {
+                // Recheck 3 (r3b-1): an operate or swap offer nobody holds (the round line's 有工作沒主人).
+                if (mode != ReactorMode.Ward) { unheldSeconds++; }
+                return;
+            }
             if (seat.Exec != mode && seat.Pending != mode && lease.State != LeaseState.Parked) { QueueSwitch(watch, seat, lease, mode); }
             OperateSecond(watch, seat, lease, now);
         }

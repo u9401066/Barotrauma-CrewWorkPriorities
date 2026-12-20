@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
             {
                 p.Patch(typeof(Character), nameof(Character.ApplyAttack), typeof(InjuryLog), prefix: nameof(AttackPrefix), postfix: nameof(AttackPostfix),
                     args: new[] { typeof(Character), typeof(Vector2), typeof(Attack), typeof(float), typeof(Vector2), typeof(bool), typeof(Limb), typeof(float) });
-                p.Patch(typeof(Character), nameof(Character.DamageLimb), typeof(InjuryLog), postfix: nameof(DamagePostfix),
+                p.Patch(typeof(Character), nameof(Character.DamageLimb), typeof(InjuryLog), prefix: nameof(DamagePrefix), postfix: nameof(DamagePostfix),
                     args: new[] { typeof(Vector2), typeof(Limb), typeof(IEnumerable<Affliction>), typeof(float), typeof(bool), typeof(Vector2), typeof(Character),
                         typeof(float), typeof(bool), typeof(float), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
             }
@@ -94,6 +94,7 @@ namespace CrewWorkPriorities
         {
             current = null;
             currentVictim = currentAttacker = null;
+            directVictim = directAttacker = null;
             tallies.Clear();
             friendly.Clear();
             lastBy.Clear();
@@ -145,8 +146,10 @@ namespace CrewWorkPriorities
         private static string HitWords(List<Affliction> hits) =>
             string.Join("、", hits.OrderByDescending(a => a.Strength).Take(4).Select(a => $"{a.Prefab.Name.Value} {a.Strength:0.#}"));
 
-        public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result, bool __runOriginal)
+        public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result, bool __runOriginal, bool __state)
         {
+            // Recheck 3 (r3c-1): the hit outside an attack (a blast) is over.
+            if (__state) { directVictim = directAttacker = null; }
             // 2.22.2 (C0, §11.4): Observe: whether another mod skipped the original is counted (K1), the base runs as before.
             Compat.Seen("Character.DamageLimb", __runOriginal);
             try
