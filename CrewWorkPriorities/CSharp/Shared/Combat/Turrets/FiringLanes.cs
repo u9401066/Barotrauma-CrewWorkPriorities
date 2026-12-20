@@ -390,7 +390,7 @@ namespace CrewWorkPriorities
         /// <summary>Metres, for lines.</summary>
         private static string Metres(float px) => (px / PxPerMetre).ToString("0.#");
 
-        /// <summary>A lane in words for the journal ("脈衝鐳射（下左）（deeperthanabyss 玩家在開砲）").</summary>
+        /// <summary>A lane in words for the journal ("脈衝鐳射（下左）（<玩家> 玩家在開砲）").</summary>
         private static string Describe(Lane lane) => $"{lane.Name}（{lane.User?.Name ?? "?"} {(lane.Player ? "玩家" : "bot")}在開砲）";
     }
 }
