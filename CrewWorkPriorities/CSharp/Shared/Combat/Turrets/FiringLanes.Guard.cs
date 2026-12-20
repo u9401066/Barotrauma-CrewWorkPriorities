@@ -34,7 +34,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly Dictionary<Turret, Hold> holdCache = new Dictionary<Turret, Hold>();
         private static readonly Dictionary<Character, double> told = new Dictionary<Character, double>();
-        private static readonly HashSet<Character> toldHow = new HashSet<Character>();
         private static readonly Dictionary<Item, double> holdNoted = new Dictionary<Item, double>();
         /// <summary>2.22.6.1 H5: each turret's last held try (one press: tries within <see cref="PressGap"/> s of each other).</summary>
         private static readonly Dictionary<Turret, double> lastHeld = new Dictionary<Turret, double>();
@@ -49,7 +48,6 @@ namespace CrewWorkPriorities
         {
             holdCache.Clear();
             told.Clear();
-            toldHow.Clear();
             holdNoted.Clear();
             lastHeld.Clear();
             shooed.Clear();
@@ -73,7 +71,7 @@ namespace CrewWorkPriorities
                 var shooter = character ?? (__instance.IsBeingActivelyUsed ? __instance.User : null);
                 if (shooter == null || shooter.Removed || !Sides.IsCrew(shooter)) { return true; }
                 bool player = shooter.IsPlayer;
-                if (player ? !Fixes.PlayerGuard.On : !(Fixes.TurretLane.On && Config.IsManagedBot(shooter))) { return true; }
+                if (!player && !Config.IsManagedBot(shooter)) { return true; }
                 // Not ready yet: vanilla only charges and says no.
                 if (__instance.reload > 0f || __instance.currentChargeTime < __instance.CurrentMaxChargeTime) { return true; }
                 var hold = InShot(__instance, shooter);
@@ -141,9 +139,8 @@ namespace CrewWorkPriorities
                 if (player) { heldPlayer++; } else { heldBot++; }
                 Audit.Count(Mechanism, player ? "擋下玩家的砲" : "擋下 bot 的砲");
             }
-            // 2.22.6.1 review: the shoo is the crew check's move made at once, so it follows <CombatFixes muzzlelanes> as
-            // Crew.Tick does (muzzlelanes="false": no bot is moved off a lane).
-            if (Fixes.LaneShoo.On && Fixes.MuzzleLanes.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, hold.Toward, now); }
+            // 2.22.6.1 review: the shoo is the crew check's move made at once (muzzlelanes is retired in 2.22.9, always on).
+            if (Fixes.LaneShoo.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, hold.Toward, now); }
             if (!holdNoted.TryGetValue(gun.Item, out double noted) || now - noted >= HoldNote)
             {
                 holdNoted[gun.Item] = now;
@@ -160,10 +157,7 @@ namespace CrewWorkPriorities
                     ("name", near.DisplayName), ("turret", gun.Item.Name), ("m", metres))
                 : Lines.Get("combat.guard.player", "[name]在[turret]的砲口前（約 [m] 公尺），這一砲先不發；射線清了就能開火。",
                     ("name", near.DisplayName), ("turret", gun.Item.Name), ("m", metres));
-            if (toldHow.Add(shooter))
-            {
-                text += " " + Lines.Get("combat.guard.howto", "（CWP 防誤傷；要照樣開砲，把 priorities.xml 的 <CombatFixes playerguard> 設成 false。）");
-            }
+            // 2.22.9: playerguard is retired (no switch turns the guard off), so the "set playerguard to false" hint is no longer said.
             TellPlayerText(shooter, text);
         }
 

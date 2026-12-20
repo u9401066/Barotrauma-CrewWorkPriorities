@@ -1,7 +1,7 @@
 // contract 2.22.5 C0 (SPEC-2.22.5 §3.1 W1/W3, §4.3); 2.22.5 K1: written. Frozen surface: Tick, Danger, Covered, DeadLetters,
 // Diff, Covers, Reset and Boarding.Armed. Wiring: Tick in phase 4 after ShipMode.Tick (App/Wiring.cs IncidentsAndShipMode, both
-// slicer modes), Danger as HazardMap.HostileOutside (App/RiskSources.cs). Only while <IncidentFixes waterparty> is on; it does
-// not depend on enemyvessel. Off: nothing here runs (2.22.4), and a water cover left from before is withdrawn once.
+// slicer modes), Danger as HazardMap.HostileOutside (App/RiskSources.cs). It does not depend on enemyvessel. 2.22.9 (D1):
+// waterparty is retired, always on; with the Boarding kind or the board off the offers are swept and vanilla acts.
 // Ref R48 (EventManager.cs:1081–1104 @ v1.15.40.0: a monster of CombatStrength < 20 is ignored; its outside danger is
 // CombatStrength / 5000; an abyss monster counts only near where it is, and here every threat is counted by range anyway),
 // R49 (EnemyAIController.CombatStrength :141 = AIParams.CombatStrength, CharacterParams.cs:714): derived, no code copied.
@@ -73,23 +73,15 @@ namespace CrewWorkPriorities
             internal static int Requests { get; private set; }
 
             /// <summary>
-            /// The water offers are published (W1): waterparty, the Boarding kind (&lt;IncidentFixes boarding&gt;) and the board
-            /// on for it, on the server. Escort.Reinforce skips its own send loop only while this holds.
+            /// The water offers are published (W1): the board on for the Boarding kind, on the server. Escort.Reinforce skips
+            /// its own send loop only while this holds.
             /// </summary>
-            internal static bool Live => Config.IsAuthority && Fixes.IncidentWaterParty.On && Fixes.IncidentBoarding.On && WorkBoard.IsOn(WorkKind.Boarding);
+            internal static bool Live => Config.IsAuthority && WorkBoard.IsOn(WorkKind.Boarding);
 
             /// <summary>Once a second (phase 4): build the threat cache, then publish the water offers, sweep, lines, and the abort.</summary>
             public static void Tick(double now)
             {
                 if (!Config.IsAuthority) { return; }
-                if (!Fixes.IncidentWaterParty.On)
-                {
-                    // Off (2.22.4): nothing runs; a water cover left from before is withdrawn once.
-                    threats.Clear();
-                    wasLive = false;
-                    if (WaterCovers() > 0) { Sweep(false); }
-                    return;
-                }
                 long started = Perf.Begin();
                 try
                 {
@@ -223,7 +215,6 @@ namespace CrewWorkPriorities
                     // 2.22.6.1 H6 (boardwater): at an enemy vessel already contained, the stay window neither blocks nor recalls.
                     Publish(c, cover, q, qRaw, n, need, Math.Max(1, hands), StayWaived(c) ? null : stay, now);
                 }
-                RankPlaces();
             }
 
             /// <summary>
@@ -328,8 +319,6 @@ namespace CrewWorkPriorities
                         }
                         // The lane hold stops new sorties only, as the old send loop's wait did; a holder already out carries on.
                         WorkFeed.Block(key, holder == null ? cover.BlockWhy : null);
-                        // 2.22.5 review (water-3): only an unheld place open on the feed competes for the spare hands.
-                        if (holder == null && cover.BlockWhy == null) { Wanted(key, i, q); }
                     }
                     catch (Exception e) { WorkBoard.Strike(WorkKind.Boarding, e); }
                 }
@@ -361,10 +350,8 @@ namespace CrewWorkPriorities
                 notes.Clear();
                 waterLeases.Clear();
                 reasons.Clear();
-                ranks.Clear();
-                wants.Clear();
-                fit.Clear();
                 exits.Clear();
+                spareAt = double.NaN;
                 waterTick = 0;
                 LastTick = LiveSince = double.NaN;
                 wasLive = stayWas = false;

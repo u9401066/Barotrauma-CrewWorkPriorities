@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
         /// <summary>When the Gun offers last started carrying the post stakes (NaN: not now; the self check looks at offers published since).</summary>
         internal static double PostStakesSince { get; private set; } = double.NaN;
 
-        /// <summary>Post stakes decide now: the switch, ship mode live and in Combat.</summary>
-        internal static bool PostStakesOn => Fixes.BoardPostStakes.On && ShipMode.Live && ShipMode.Mode == ShipModeState.Combat;
+        /// <summary>Post stakes decide now: ship mode live and in Combat (2.22.9: poststakes is retired, always on).</summary>
+        internal static bool PostStakesOn => ShipMode.Live && ShipMode.Mode == ShipModeState.Combat;
 
         /// <summary>The Gun offer's clock: <paramref name="clock"/> (2.22.3) unless post stakes decide; then it, or <see cref="PostClockSeconds"/> without one.</summary>
         private static float PostClock(float clock) =>

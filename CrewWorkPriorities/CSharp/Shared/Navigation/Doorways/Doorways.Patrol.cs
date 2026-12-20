@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return; }
             job.Objective = objective;
             jobs[door] = job;
-            // R35 legacy doorboard (2.22.8: with the board deciding doors, the patrol states an intent instead)
+            // R35 legacy doorboard // R36 kept doorboard 2.22.10 (2.22.8: with the board deciding doors, the patrol states an intent instead)
             RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
                 held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";
@@ -200,8 +200,8 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestScore = PatrolRange;
-            var need = FreeNeed.Legacy(priority, FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Rescuer | FreeClaims.Breach | FreeClaims.Refueling,
-                FreeFlags.MainSub, Inside(door) ?? door.Item.CurrentHull);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, Inside(door) ?? door.Item.CurrentHull, FreeFlags.MainSub,
+                FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Rescuer | FreeClaims.Breach | FreeClaims.Refueling);
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }

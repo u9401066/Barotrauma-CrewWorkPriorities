@@ -66,11 +66,9 @@ namespace CrewWorkPriorities
             NotePostStakes();
             PublishGuns(hot, wanted, now);
             PublishReserve(reserve);
-            if (Settings.Plan)
-            {
-                WorkBoard.Guard(WorkKind.Gun, () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: true),
-                    () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: false));
-            }
+            // 2.22.9 K3 (D1): posts are updated only with the Gun kind on (PostsOn); an exception counts a strike and plans
+            // nothing this update (no 2.20.7 delegate; struck out, the posts are let go next update and vanilla mans the guns).
+            if (Settings.Plan) { WorkBoard.Guard(WorkKind.Gun, () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: true)); }
             else { GreedyPosts(mainSub, prefab, now, crew, hot, wanted, target, release); }
             Reserve = Math.Max(0, crew.Count - posts.Count);
         }
@@ -226,21 +224,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Not on a fire team, bringing a crewmate air or opening a door for one, cutting itself free or rescuing outside.</summary>
         private static bool Unclaimed(Character c) => !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c);
-
-        /// <summary>
-        /// The part of the old test the roster's Gun need also asks, the old verdict it is compared with (<see cref="BoardFree"/>):
-        /// its claims (<see cref="Unclaimed"/>) and its Escape claim. 2.20.7 left the escapes to the busy test (a fire or
-        /// blast escape and the urgent suit run run far above the combat priority); here they are named, because the busy
-        /// test itself isn't the roster's (the crew list, PostCrew, already leaves out the unfit and the ordered).
-        /// 2.22.2 (ADDENDUM §22, K3): with &lt;BoardFixes damageboard&gt; on, damage control is the board's (a DamageDuty lease,
-        /// Ship class, above the Gun need's Station), so the old test reads the roster's verdict on it too: a bot on a
-        /// damage-control lease is not free (the 12-17 log's 117 "舊：有空，新：在做損管任務（租約）"). Off: as 2.22.1.
-        /// </summary>
-        private static bool Common(Character c) => Unclaimed(c) && !FireSafety.Escaping(c) && !Meltdown.Evacuating(c) && !SuitRun.Urgent(c) && !OnDamageLease(c);
-
-        /// <summary>§22: holds a board damage-control lease more important than a gun post, while &lt;BoardFixes damageboard&gt; is on.</summary>
-        private static bool OnDamageLease(Character c) =>
-            Fixes.DamageBoard.On && Leases.Of(c) is BoardLease held && held.Kind == WorkKind.DamageDuty && held.Class < WorkClass.Station;
 
         /// <summary>
         /// 2.20.7's busy test, which the roster's Gun need leaves to the planner (no threshold: a turret task is exempt,

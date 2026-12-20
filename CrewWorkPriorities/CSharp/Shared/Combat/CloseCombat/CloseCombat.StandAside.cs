@@ -140,17 +140,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// NO_MELEE (IA2): a non-fighter inside, the enemy armed (or a husk), someone else shooting at it, not latched on the
-        /// bot and the bot not defending itself hand to hand (<see cref="SelfMeleeAllowed"/>). &lt;CombatFixes standaside&gt;.
+        /// bot and the bot not defending itself hand to hand (<see cref="SelfMeleeAllowed"/>). 2.22.9: standaside is retired (always on).
         /// </summary>
         internal static bool MeleeForbidden(Character n, Character e)
         {
-            if (!Fixes.StandAside.On || e == null || !Config.IsManagedBot(n) || !CombatRoles.Inside(n)) { return false; }
+            if (e == null || !Config.IsManagedBot(n) || !CombatRoles.Inside(n)) { return false; }
             if (SelfMeleeAllowed(n, e)) { return false; }
             return CombatRoles.ArmedHostile(e) && CombatRoles.IsNonFighter(n) && CombatRoles.EngagerBesides(e, n) != null;
         }
-
-        /// <summary>Latches may hold: &lt;CombatFixes standaside&gt; is on (2.22.2: the call-back is retired).</summary>
-        private static bool LatchesOn => Fixes.StandAside.On;
 
         /// <summary>The casualty rule has this bot in retreat (IA10: self-defence never turns it to Offensive).</summary>
         private static bool CasualtyRetreating(Character c) => Casualty.Retreating(c);
@@ -174,7 +171,7 @@ namespace CrewWorkPriorities
             {
                 var n = __instance.character;
                 var e = __instance.Enemy;
-                if (e == null || !aside.TryGetValue((n, e), out var l) || l.Self || !Active || !LatchesOn) { return; }
+                if (e == null || !aside.TryGetValue((n, e), out var l) || l.Self || !Active) { return; }
                 if (__instance.Mode != AIObjectiveCombat.CombatMode.Retreat)
                 {
                     __instance.Mode = AIObjectiveCombat.CombatMode.Retreat;
@@ -197,25 +194,15 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AsideTick(double now)
         {
-            // The switch off (or a legacy round) mid-round: no latch holds (the retreats end by themselves).
-            if (!LatchesOn)
+            foreach (var e in CombatRoles.FoughtEnemies())
             {
-                foreach (var kv in aside) { Release(kv.Key.N, kv.Value); }
-                aside.Clear();
-                return;
-            }
-            if (Fixes.StandAside.On)
-            {
-                foreach (var e in CombatRoles.FoughtEnemies())
+                if (!CombatRoles.ArmedHostile(e)) { continue; }
+                foreach (var n in Character.CharacterList)
                 {
-                    if (!CombatRoles.ArmedHostile(e)) { continue; }
-                    foreach (var n in Character.CharacterList)
-                    {
-                        if (aside.ContainsKey((n, e)) || !Config.IsManagedBot(n) || n.IsIncapacitated) { continue; }
-                        if (Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) > AsideRange * AsideRange) { continue; }
-                        if (reLatch.TryGetValue((n, e), out double after) && now < after) { continue; }
-                        if (MeleeForbidden(n, e) && !GunReady(n, e) && !ShootsBack(n, e, now)) { LatchOn(n, e, "近身", now, now); }
-                    }
+                    if (aside.ContainsKey((n, e)) || !Config.IsManagedBot(n) || n.IsIncapacitated) { continue; }
+                    if (Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) > AsideRange * AsideRange) { continue; }
+                    if (reLatch.TryGetValue((n, e), out double after) && now < after) { continue; }
+                    if (MeleeForbidden(n, e) && !GunReady(n, e) && !ShootsBack(n, e, now)) { LatchOn(n, e, "近身", now, now); }
                 }
             }
             foreach (var kv in aside.ToList())

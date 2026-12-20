@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             }
             double since = now - lastChange;
             lastChange = now;
-            if (cause != HandOver.None || since >= ChurnWindow || !Fixes.HelmHold.On) { return; }
+            if (cause != HandOver.None || since >= ChurnWindow) { return; }
             QuickChanges++;
             Log.Problem(LogArea.Movement, $"[CWP 掌舵] 換手太快：{Journal.NameOf(before)} → {bot.Name}，距上次換手 {since:0} 秒，不是因為倒下、命令或不適");
         }

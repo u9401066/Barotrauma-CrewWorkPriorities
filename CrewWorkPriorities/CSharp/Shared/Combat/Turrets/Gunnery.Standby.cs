@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             Publish(new WorkOffer(new WorkKey(WorkKind.Standby, medic.ID, 0), $"待命（醫療，{medic.Name}）", "醫療回報", CareValue, siteHull: hull?.ID ?? 0,
                 cls: WorkClass.Station, continuity: Continuity.Continuous, pinnedTo: medic.ID, ttl: OfferTtl));
             careKeys.Add(medic);
-            if (StandbyOn) { WorkBoard.Guard(WorkKind.Standby, () => BindCare(medic, manager), null); }
+            WorkBoard.Guard(WorkKind.Standby, () => BindCare(medic, manager));
         }
 
         /// <summary>The caregiver no longer stands by (null: none does): its key resolved.</summary>

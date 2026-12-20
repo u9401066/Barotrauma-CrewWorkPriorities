@@ -9,7 +9,9 @@
 //   a kept    a job pinned to the bot that stays out with its charge (Target = the bot's id + 8 × 65536), whose run is its escort.
 // The sortie's own lifecycle (UpdateReinforce: back aboard, the charge gone, its vessel firing again) still ends it; the
 // lease follows its objective. helpboard off: the pick and the claim as in 2.22.7 (Escort.Reinforce.cs, tagged legacy).
-// Published from Teamwork.HelpJobs (the helpboard source), once a second.
+// Published from Teamwork.HelpJobs (the helpboard source), once a second. 2.22.9 K3 (SPEC-2.22.9 §3.10): an open hand's grant
+// counts against the WaterFromAboard budget with the water places (SortieBudget, read by the Job kind's spec through
+// BoardJobs.JobBudget, wired in App); the per-cell floor is Boarding.Water.SpareHands. APPROX A-9.3 as in Boarding.WaterWay.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -57,8 +59,8 @@ namespace CrewWorkPriorities
         /// <summary>Targets to forget (reused).</summary>
         private static readonly List<int> sortieGone = new List<int>();
         /// <summary>The roster's far-work need of a sortie (a tethered bot, the reactor warden, stays aboard), as PickReinforcement's.</summary>
-        private static readonly FreeNeed SortieNeed = FreeNeed.Legacy(float.NaN, FreeClaims.Unfit | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer |
-            FreeClaims.Buddy | FreeClaims.Breach, FreeFlags.Far | FreeFlags.MainSub, null, WorkClass.Station);
+        private static readonly FreeNeed SortieNeed = new FreeNeed(WorkKind.Errand, WorkClass.Station, float.NaN, null, FreeFlags.Far | FreeFlags.MainSub,
+            FreeClaims.Unfit | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach);
 
         /// <summary>The sorties go through the board: helpboard on for this round (Teamwork's latch) and the board's jobs on.</summary>
         internal static bool SortieOnBoard => Teamwork.HelpSwitch && BoardJobs.On;
@@ -158,16 +160,23 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>PickReinforcement's spare-hands rule: the able crew aboard minus the one sent leaves Settings.KeepAboard (the gap sends' holders aside).</summary>
-        private static bool SpareAboard()
+        /// <summary>
+        /// The spare-hands floor: one more may leave while the able crew aboard, less the water holders and the sorties still
+        /// aboard on their way out, leaves Settings.KeepAboard (Boarding.Water.SpareHands; 2.22.9: the same count whether or
+        /// not the water offers are live, so the sorties already leaving always count).
+        /// </summary>
+        private static bool SpareAboard() => Boarding.Water.SpareHands() > 0;
+
+        /// <summary>
+        /// 2.22.9 K3 (§3.10): the budget of a Job key. An unheld open hand of a sortie call takes one more bot from aboard: the
+        /// WaterFromAboard group, cap the spare hands (shared with the water places). A held hand, a kept sortie (its bot is out
+        /// already) and every other job: none. Read before the solve's grants are applied.
+        /// </summary>
+        internal static GrantBudget SortieBudget(WorkKey key)
         {
-            int aboard = 0;
-            foreach (var c in Character.CharacterList)
-            {
-                if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
-            }
-            if (Boarding.Water.Live) { aboard -= Boarding.Water.HoldersAboard() + SortiesAboard(); }
-            return aboard - 1 >= Settings.KeepAboard;
+            if (key.Kind != WorkKind.Job || key.Sub != (int)ErrandSource.Sortie || !sortieCalls.TryGetValue(key.Target, out var call) ||
+                call.Kept != null || Leases.Holder(key) != null) { return GrantBudget.NoBudget; }
+            return new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, Boarding.Water.SpareHands()));
         }
 
         /// <summary>

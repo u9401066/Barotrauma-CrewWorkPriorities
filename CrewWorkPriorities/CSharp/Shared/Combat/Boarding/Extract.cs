@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             tick++;
-            bool on = Fixes.IncidentExtract.On && WorkBoard.IsOn(WorkKind.Extract);
+            bool on = WorkBoard.IsOn(WorkKind.Extract);
             if (on)
             {
                 foreach (var c in Character.CharacterList)

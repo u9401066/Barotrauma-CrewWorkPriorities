@@ -223,8 +223,8 @@ namespace CrewWorkPriorities
         public static bool IsGunner(Character character) => character != null &&
             ((character == watcher && !SeatParked(watchLease)) || (character == incoming && !SeatParked(incomingLease)) || (character == mate && !SeatParked(mateLease)) ||
              HoldsPost(character) || guns.Any(g => g.Gunner == character));
-        /// <summary>The seat's lease is parked and the gunpost fix is in force (off: a parked seat still counts, 2.21.0).</summary>
-        private static bool SeatParked(BoardLease lease) => lease != null && Fixes.GunPost.On && Parked(lease);
+        /// <summary>The seat's lease is parked (2.22.9: gunpost is retired, always on).</summary>
+        private static bool SeatParked(BoardLease lease) => lease != null && Parked(lease);
 
         /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
         public static float Priority(Character character, AIObjective objective)
@@ -258,13 +258,17 @@ namespace CrewWorkPriorities
             TurretAmmo.Update(mainSub, guns, now);
             AmmoStock.Update(mainSub, guns, now);
             bool stations;
+            // 2.22.9 K3 (D1): a kind off (board mode off or shadow, or struck out) means vanilla: no post (Gun) or no watch
+            // (Watch) is kept, and the ones the planner had are let go with the reason (PostsOn, WatchKept, PostsOffWhy).
+            string postsOff = PostsOffWhy;
+            string watchOff = Settings.Watch ? "值班交給原版（工作板的值班沒開）" : "已關閉";
             if (Settings.Plan)
             {
                 // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
                 // posts, so the watch's own moves never compete with the posts' planner.
                 BossWatch(mainSub, now);
                 stations = Stations(now);
-                if (Settings.CombatGunners > 0 && stations)
+                if (PostsOn && stations)
                 {
                     StandTo(now);
                     // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
@@ -273,26 +277,27 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
-                    ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護");
-                    if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
-                    else { Release("已關閉"); }
+                    ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"));
+                    if (WatchKept) { UpdateWatch(mainSub, prefab, now); }
+                    else { Release(watchOff); }
                 }
             }
             else
             {
-                if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
-                else { Release("已關閉"); }
+                if (WatchKept) { UpdateWatch(mainSub, prefab, now); }
+                else { Release(watchOff); }
                 BossWatch(mainSub, now);
                 stations = Stations(now);
-                if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
-                else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"); }
+                if (PostsOn && stations) { UpdatePosts(mainSub, prefab, now); }
+                else { ReleasePosts(postsOff ?? (alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護")); }
             }
             // 2.21.0: the seats just decided hold their leases on the work board (Gun / Watch kinds on; nothing otherwise).
             SyncLeases(mainSub, now);
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
-            // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off).
-            if (Settings.Swap && WorldState.InCombat && (!Settings.Plan || Settings.CombatGunners <= 0)) { Place(prefab, now); }
+            // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off), and never
+            // with the Gun kind off (2.22.9 D1: the seats are vanilla's then).
+            if (Settings.Swap && GunOn && WorldState.InCombat && (!Settings.Plan || Settings.CombatGunners <= 0)) { Place(prefab, now); }
             else { pending = null; }
             FightStats(mainSub, stations, now);
         }

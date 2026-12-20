@@ -12,8 +12,10 @@ namespace CrewWorkPriorities
     /// the second gunner hold one while the Gun / Watch kinds are on. A new post asks for its lease before it is seated
     /// (Gunnery.Draft.cs); the rest is reconciled after every update (<see cref="SyncLeases"/>: a watch taken over as a post,
     /// a gunner moved, a new watcher), so no seat holds a stale lease and no lease outlives its seat. A lease the board ends
-    /// (its holder called away, a more urgent task) frees the seat with the reason (Gunnery.Board.cs). With the kinds off
-    /// nothing here runs and the seats are 2.20.7's.
+    /// (its holder called away, a more urgent task) frees the seat with the reason (Gunnery.Board.cs). 2.22.9 K3 (D1): with
+    /// a kind off (board mode off or shadow, or struck out for the round) its seats are vanilla's: the planner keeps no post
+    /// (Gun) or no watch (Watch) and frees the ones it had (<see cref="PostsOn"/>, <see cref="WatchKept"/>). The seats stay
+    /// owner-solved by the planner with Ask (SPEC-2.22.9 §7.2 cut item 1: Gun/Watch onto the board is 2.22.10's).
     /// </summary>
     internal static partial class Gunnery
     {
@@ -45,8 +47,16 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Character leaving;
 
+        /// <summary>The Gun kind is on (not off, shadow or struck out).</summary>
         private static bool GunOn => WorkBoard.IsOn(WorkKind.Gun);
+        /// <summary>The Watch kind is on (not off, shadow or struck out).</summary>
         private static bool WatchOn => WorkBoard.IsOn(WorkKind.Watch);
+        /// <summary>2.22.9 K3 (D1): battle-station posts are kept: &lt;Gunnery combatgunners&gt; above 0 and the Gun kind on (off: vanilla's gunners).</summary>
+        private static bool PostsOn => Settings.CombatGunners > 0 && GunOn;
+        /// <summary>2.22.9 K3 (D1): the watch is kept: &lt;Gunnery watch&gt; on and the Watch kind on (off: nobody is put on watch).</summary>
+        private static bool WatchKept => Settings.Watch && WatchOn;
+        /// <summary>Why the posts are let go now (null: they may stay), the round line's words.</summary>
+        private static string PostsOffWhy => Settings.CombatGunners <= 0 ? "已關閉" : !GunOn ? "砲位交給原版（工作板的砲位沒開）" : null;
 
         private static void ResetBoard()
         {
@@ -104,14 +114,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Asks the board for a lease (the owner's request, or with <paramref name="draft"/> the floor that ignores the mind),
-        /// bound to <paramref name="objective"/> when given; null when refused, with the reason. Inside WorkBoard.Guard: an
-        /// exception counts a strike for the kind and gives null with <paramref name="why"/> null, which every caller takes as
-        /// "no answer": the seat is kept as 2.20.7 has it, without a lease (fail-open).
+        /// bound to <paramref name="objective"/> when given; null when refused, with the reason. Inside WorkBoard.Guard: the
+        /// kind off, or an exception (a strike for the kind), gives null with <paramref name="why"/> null, which every caller
+        /// takes as "no answer" for this update (2.22.9: no 2.20.7 delegate; a struck-out kind's seats go back to vanilla at
+        /// the next update, <see cref="PostsOn"/>, <see cref="WatchKept"/>).
         /// </summary>
         internal static BoardLease Ask(WorkKind kind, Character bot, WorkOffer offer, FreeNeed need, string reason, AIObjective objective, bool draft, out string why)
         {
             BoardLease got = null;
             string said = null;
+            bool answered = false;
             WorkBoard.Guard(kind, () =>
             {
                 var verdict = draft
@@ -120,9 +132,10 @@ namespace CrewWorkPriorities
                 if (verdict == AdmitVerdict.Refuse) { got = null; }
                 if (got == null && string.IsNullOrEmpty(said)) { said = "沒有原因"; }
                 if (got != null && objective != null) { BindTo(got, objective); }
-            }, () => { got = null; said = null; });
-            why = said;
-            return got;
+                answered = true;
+            });
+            why = answered ? said : null;
+            return answered ? got : null;
         }
 
         /// <summary>Releases our lease (the reference is cleared first, so its OnEnd finds nothing of ours to undo).</summary>
@@ -155,7 +168,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// After every update: each seat holds exactly its lease. The kinds off: our references are forgotten (the board
-        /// released the leases itself, with Reset), so switching on again asks afresh.
+        /// released the leases itself, with Reset); the seats themselves were let go by the update (PostsOn, WatchKept).
         /// </summary>
         private static void SyncLeases(Submarine mainSub, double now)
         {
@@ -164,14 +177,14 @@ namespace CrewWorkPriorities
                 watchLease = incomingLease = null;
                 watchLostAt = incomingLostAt = double.NaN;
             }
-            else { WorkBoard.Guard(WorkKind.Watch, () => SyncWatch(mainSub, now), null); }
+            else { WorkBoard.Guard(WorkKind.Watch, () => SyncWatch(mainSub, now)); }
             if (!GunOn)
             {
                 mateLease = null;
                 mateLostAt = double.NaN;
                 foreach (var post in posts.Values) { post.Lease = null; }
             }
-            else { WorkBoard.Guard(WorkKind.Gun, () => SyncPosts(now), null); }
+            else { WorkBoard.Guard(WorkKind.Gun, () => SyncPosts(now)); }
             foreach (var gone in bound.Keys.Where(l => !Live(l)).ToList()) { bound.Remove(gone); }
             foreach (var gone in awayFrom.Keys.Where(l => !Live(l)).ToList()) { awayFrom.Remove(gone); }
         }

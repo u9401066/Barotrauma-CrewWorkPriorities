@@ -266,7 +266,10 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>The ends after which the seat stays as 2.20.7 has it: the round or the kind reset, the fallback.</summary>
+        /// <summary>
+        /// The ends after which the seat stays for now: the round or the kind reset (a strike-out's isolation too), the
+        /// fallback. 2.22.9 (D1): a kind no longer on lets the seat go at the next update (PostsOn, WatchKept).
+        /// </summary>
         private static bool Keeps(LeaseEnd end) => end == LeaseEnd.Reset || end == LeaseEnd.Fallback;
 
         /// <summary>Why a lease ended, in the journal's words: called away (and to what), or the board's own reason.</summary>
@@ -288,20 +291,5 @@ namespace CrewWorkPriorities
 
         /// <summary>For the smoke check: the watch's stand-in hand-overs this round (when, in combat, the damage-control level, who).</summary>
         internal static IReadOnlyList<(double At, bool Combat, int Level, string Who)> StandIns => standIns;
-
-        // 2.22.9 C0 (SPEC-2.22.9 §3.6, §4.3): the board-solved Gun and Watch kinds' NeedOf/Cost, stubs K3 fills and wires into
-        // GunSpec/WatchSpec when it flips their Solver to Board (the names avoid the planner's own GunNeed(Hull) and WatchNeed).
-
-        /// <summary>2.22.9 (C0 stub, K3 fills): the free test for a gun seat's offer (CanMan's terms). C0: the default free test.</summary>
-        internal static FreeNeed GunNeedOf(WorkOffer offer) => FreeNeed.For(offer);
-
-        /// <summary>2.22.9 (C0 stub, K3 fills): a bot's cost for a gun seat (the draft's terms, seconds). C0: +infinity (not offered).</summary>
-        internal static float GunCostOf(Character bot, WorkOffer offer) => float.PositiveInfinity;
-
-        /// <summary>2.22.9 (C0 stub, K3 fills): the free test for a watch post's offer. C0: the default free test.</summary>
-        internal static FreeNeed WatchNeedOf(WorkOffer offer) => FreeNeed.For(offer);
-
-        /// <summary>2.22.9 (C0 stub, K3 fills): a bot's cost for a watch post (the rotation's terms, seconds). C0: +infinity (not offered).</summary>
-        internal static float WatchCostOf(Character bot, WorkOffer offer) => float.PositiveInfinity;
     }
 }

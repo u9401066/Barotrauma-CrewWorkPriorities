@@ -112,10 +112,10 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// The lane's shots are held when one of ours is in the way: a player's while &lt;CombatFixes playerguard&gt; is on,
-            /// a managed bot's while turretlane is on. Otherwise a rescue into it waits.
+            /// The lane's shots are held when one of ours is in the way: a player's, or a managed bot's (2.22.9: playerguard
+            /// and turretlane are retired, always on). Otherwise (a vanilla bot's or another mod's gun) a rescue into it waits.
             /// </summary>
-            public bool Guarded => Player ? Fixes.PlayerGuard.On : Fixes.TurretLane.On && Config.IsManagedBot(User);
+            public bool Guarded => Player || Config.IsManagedBot(User);
         }
 
         private static readonly List<Lane> lanes = new List<Lane>();
@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
             if (now - lanesAt < Refresh) { return lanes; }
             lanesAt = now;
             lanes.Clear();
-            if (!Config.Enabled || !Config.IsAuthority || !(Fixes.MuzzleLanes.On || Fixes.LaneRescue.On)) { return lanes; }
+            if (!Config.Enabled || !Config.IsAuthority) { return lanes; }
             if (now - turretsAt > TurretScan) { ScanTurrets(now); }
             foreach (var gun in turrets)
             {
@@ -371,7 +371,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
-            if (!__result.HasValue || lanes.Count == 0 || !Fixes.MuzzleLanes.On) { return; }
+            if (!__result.HasValue || lanes.Count == 0) { return; }
             try
             {
                 var waypoint = nextNode?.Waypoint;

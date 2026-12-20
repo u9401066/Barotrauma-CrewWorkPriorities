@@ -107,11 +107,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// From Gunnery.SweepPostfix (Turret.CrewAIOperate, after vanilla): a managed bot of ours at the controls of one of
         /// our turrets aims at the firing turret it can reach and fires when vanilla's own tests say the shot is good. True:
-        /// it aimed (the sweep stays off). Nothing while the switch is off or nothing fires.
+        /// it aimed (the sweep stays off). Nothing while nothing fires (turretfirst is retired in 2.22.9, always on).
         /// </summary>
         internal static bool Aim(Turret turret, Character character)
         {
-            if (firing.Count == 0 || !Fixes.IncidentTurretFirst.On || turret?.Item == null || character == null) { return false; }
+            if (firing.Count == 0 || turret?.Item == null || character == null) { return false; }
             if (!Config.IsAuthority || !Config.IsManagedBot(character) || !HomeScope.IsHome(turret.Item.Submarine)) { return false; }
             if (character.SelectedItem?.GetComponent<Controller>() == null) { return false; }
             double now = Timing.TotalTime;

@@ -75,8 +75,8 @@ namespace CrewWorkPriorities
             SettledCloses = 0;
         }
 
-        /// <summary>Why nobody goes outside now (null: the window is shut or the fix is off). Outside welding asks it.</summary>
-        internal static string Holds => open && Fixes.StayInside.On ? $"敵船在開火範圍內（{why}）" : null;
+        /// <summary>Why nobody goes outside now (null: the window is shut). Outside welding asks it.</summary>
+        internal static string Holds => open ? $"敵船在開火範圍內（{why}）" : null;
 
         /// <summary>Per bot from the heartbeat: the window looked at (once a second), the bot held in, and called in if it is out.</summary>
         private static void Tick(AIObjectiveManager manager, Character bot)
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             if (now < nextCheck) { return; }
             nextCheck = now + CheckInterval;
             string sign = null, settled = null;
-            if (Fixes.StayInside.On && Submarine.MainSub != null)
+            if (Submarine.MainSub != null)
             {
                 float range = Fixes.StayRange.Value;
                 var craft = Gunnery.HostileCraftNear(range * 100f, out bool docked);
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
                 why = sign;
             }
             // A settled craft and no hit lately: the window shuts now (the stayhold wait is for a craft that may fire again).
-            open = sign != null || (open && Fixes.StayInside.On && now - lastSign < Fixes.StayHold.Value && settled == null);
+            open = sign != null || (open && now - lastSign < Fixes.StayHold.Value && settled == null);
             if (open && !was)
             {
                 openedAt = now;

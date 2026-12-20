@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
         {
             var bot = sortie.Bot;
             var objective = sortie.Objective;
-            // R35 legacy helpboard (errand 18: helpboard off, or the board's jobs off; on, Escort.Sortie.cs publishes the sortie)
+            // R35 legacy helpboard // R36 kept helpboard 2.22.10 (errand 18: helpboard off, or the board's jobs off; on, Escort.Sortie.cs publishes the sortie)
             RosterSweep.Claim(bot, ErrandSource.Sortie, bot.ID, $"增援@{sortie.Charge.Name}", "Escort", WorkClass.Station, null, objective,
                 held: () => sorties.TryGetValue(bot, out var s) && s == sortie, lapse: () => sortie.Lapsed = true,
                 working: () => Executor.Alive(escortOf, objective));
@@ -363,9 +363,8 @@ namespace CrewWorkPriorities
                 // 2.21: the common part through the roster (far work: a tethered bot, the reactor warden, stays aboard).
                 bool legacy = WorldState.IsAvailable(c) && !HasActiveOrders(ai.ObjectiveManager) && !WorldState.IsCaregiver(c) && !Casualty.IsWounded(c) &&
                     !Triage.OffDuty(c) && !FireFighting.IsAssigned(c) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c);
-                var need = FreeNeed.Legacy(float.NaN, FreeClaims.Unfit | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy |
-                    FreeClaims.Breach, FreeFlags.Far | FreeFlags.MainSub, null, WorkClass.Station);
-                if (!RosterSweep.Free(c, need, "Escort.PickReinforcement", legacy)) { continue; }
+                // R36 kept helpboard 2.22.10: this pick runs only with helpboard off or the board's jobs off (Escort.Sortie.cs).
+                if (!RosterSweep.Free(c, SortieNeed, "Escort.PickReinforcement", legacy)) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
                 if (!near && !(spare && HomeScope.IsAtHome(c))) { continue; }
