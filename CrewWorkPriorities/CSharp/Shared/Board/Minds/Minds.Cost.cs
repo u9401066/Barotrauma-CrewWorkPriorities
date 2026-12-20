@@ -21,10 +21,10 @@ namespace CrewWorkPriorities
         private static (double Seconds, string Label) slowestTaken;
         /// <summary>
         /// The round-end line (registered with the audit by Outcomes.Register, with the other report lines): null (nothing to
-        /// say) when the minds did nothing this round and were off (strength 0, legacy round).
+        /// say) when the minds did nothing this round and were off (strength 0).
         /// </summary>
         internal static string RoundCost() =>
-            declineCount.Count == 0 && draftedCount + volunteerCount + reluctantCount == 0 && (Strength <= 0f || LegacyRound) ? null : CostLine();
+            declineCount.Count == 0 && draftedCount + volunteerCount + reluctantCount == 0 && Strength <= 0f ? null : CostLine();
 
         /// <summary>Round start: the counts start over.</summary>
         private static void ResetCost()

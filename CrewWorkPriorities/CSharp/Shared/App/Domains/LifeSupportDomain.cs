@@ -32,11 +32,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 善後: a suit taken off goes back to a locker by retries (DivingGear's stow back-off), with no "ready" check; counts the stow leases.
-        /// 2.22.5 (K4, &lt;ShipFixes suitdeadline&gt; with recovery): the checklists' Suits items still waiting are counted with
-        /// the stow leases; past suitminutes the wait is 30 s and the nearest locker does.
+        /// 2.22.5 (K4, with &lt;IncidentFixes recovery&gt;; 2.22.9: suitdeadline retired, always): the checklists' Suits items
+        /// still waiting are counted with the stow leases; past suitminutes the wait is 30 s and the nearest locker does.
         /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            Fixes.ShipSuitDeadline.On && Fixes.IncidentRecovery.On
+            Fixes.IncidentRecovery.On
                 ? Stage.Partial("事故收尾清單等潛水衣收好；平息後 suitminutes 分鐘內沒收的，重試改 30 秒、最近有空的櫃子也行；這格算收衣租約和還在等的潛水衣項（2.22.5）",
                     DomainCount.Held(WorkKind.StowSuit) + DamageDomain.PendingItems(RecoveryItemKind.Suits))
                 : Stage.Partial("脫下的潛水衣靠重試收回櫃子（30 秒到 8 分鐘），沒有「潛水衣已就緒」的確認（2.22.3）", DomainCount.Held(WorkKind.StowSuit));

@@ -6,8 +6,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The one free test (phase 3): <see cref="WhyNot"/> is the common subset of the 2.20.7 free tests plus the tether, in
-    /// the contract's order; <see cref="Free(Character, in FreeNeed, string, bool)"/> is what a swept site asks (its old
-    /// verdict decides while the board isn't active); the tether's checks for vanilla's own loops and the idle room; the
+    /// the contract's order, and since 2.22.9 (K1, D1) it alone decides: a site's old expression is never consulted, with
+    /// the board on, off or in shadow. Also the tether's checks for vanilla's own loops and the idle room, and the
     /// alternatives a mind needs before it may decline. Nothing here allocates on the hot path: the refusal words are
     /// cached per kind and per objective type.
     /// </summary>
@@ -30,36 +30,32 @@ namespace CrewWorkPriorities
         /// <summary>Every site that asked with a name ("Empties.Free"), with its need: the sweep's smoke check lists and probes them.</summary>
         public static IReadOnlyDictionary<string, FreeNeed> Sites => sites;
 
-        /// <summary>The bot may take work with this need now; <paramref name="site"/> names the asking site for the smoke check.</summary>
-        public static bool Free(Character bot, in FreeNeed need, string site = null) => WhyNot(bot, need, site) == null;
+        /// <summary>
+        /// The bot may take work with this need now; <paramref name="site"/> names the asking site for the smoke check (a named
+        /// site's tether refusal is said, <see cref="Refused"/>).
+        /// </summary>
+        public static bool Free(Character bot, in FreeNeed need, string site = null) => (site == null ? WhyNot(bot, need) : Refused(bot, need, site)) == null;
 
         /// <summary>
-        /// A 2.20.7 site swept onto the roster (WP4, WP3, WP10): <paramref name="legacyFree"/> is the site's own old verdict,
-        /// computed by the caller as before. With the board not active (mode off) or the need's kind in shadow (mode shadow,
-        /// the kind listed as shadow, three strikes) the old verdict decides, so cwp_board off and shadow are 2.20.7; otherwise
-        /// the roster's. The last verdicts per site and bot are kept (<see cref="Verdicts"/>) and a disagreement is
-        /// journalled once per site per round ("[CWP 名冊] 與舊判斷不一致：site …") with what explains it (a tether, a lease,
-        /// a player) or that nothing does. Allocates nothing unless the verdicts disagree.
+        /// Transitional (2.22.9 K1, D1): the swept sites' old form. <paramref name="legacyFree"/> (the site's 2.20.7 verdict)
+        /// is no longer read: the roster decides (<see cref="Refused"/>). Called by K2-K4 owners until their merges move to the
+        /// three-argument form; deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
         /// </summary>
-        public static bool Free(Character bot, in FreeNeed need, string site, bool legacyFree)
+        public static bool Free(Character bot, in FreeNeed need, string site, bool legacyFree) => Refused(bot, need, site) == null;
+
+        /// <summary>
+        /// A swept site's free test with its name (2.22.9 K1): the roster's refusal (null: free). A bot refused by its tether
+        /// alone (the reactor warden) gets the feature's line (TetherRefused, rate-limited there).
+        /// </summary>
+        public static string Refused(Character bot, in FreeNeed need, string site)
         {
-            if (site != null) { sites[site] = need; }
-            // Shadow is "computed and logged, 2.20.7 decides" (IMPL 3.9); Active alone is true in shadow too.
-            if (!WorkBoard.Active || WorkBoard.IsShadow(need.Kind))
-            {
-                Record(site, bot, legacyFree, legacyFree, null, active: false, need);
-                return legacyFree;
-            }
-            string why = WhyNot(bot, need);
-            bool free = why == null;
-            Record(site, bot, legacyFree, free, why, active: true, need);
-            // The warden would have gone under 2.20.7 and stays for its tether: it says why (the feature's line, rate-limited).
-            if (!free && legacyFree && why == TetherReason(bot))
+            string why = WhyNot(bot, need, site);
+            if (why != null && why == TetherReason(bot))
             {
                 try { TetherRefused(bot); }
                 catch (Exception e) { ModLog.Error("Roster.TetherRefused", e); }
             }
-            return free;
+            return why;
         }
 
         /// <summary>Why the bot may not take work with this need now, in words (null: it may).</summary>
@@ -74,18 +70,9 @@ namespace CrewWorkPriorities
             if ((need.Flags & FreeFlags.BothHands) != 0 && !WorldState.HasHands(bot, true)) { return "手不空"; }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return "沒有 AI"; }
-            // 2.22.4 K2 (§3.2): <MachineFixes botmachine> asks the bots' machine, which checks the same three signals first in
-            // the same order and words, then the state (a dwell after the signal ends): never looser than the lines below.
-            if (Fixes.MachineBot.On)
-            {
-                if (BotStates.Blocks(bot, need, out string blocked)) { return blocked; }
-            }
-            else
-            {
-                if ((need.Flags & FreeFlags.AllowOrdered) == 0 && Ordered(manager)) { return "玩家命令"; }
-                if ((need.Claims & FreeClaims.Unfit) != 0 && Unfit(bot)) { return "受傷或不適合值勤"; }
-                if ((need.Claims & FreeClaims.Escape) != 0 && InReflex(bot)) { return "正在逃生"; }
-            }
+            // 2.22.4 K2 (§3.2): the bots' machine checks the order, unfit and reflex signals first in the same order and words,
+            // then the state (a dwell after the signal ends).
+            if (BotStates.Blocks(bot, need, out string blocked)) { return blocked; }
             if (TetherWhyNot(bot, need) is string tether) { return tether; }
             if ((need.Claims & FreeClaims.Leased) != 0 && Leases.Of(bot) is BoardLease held && held.Class < need.Class) { return LeasedWords(held.Kind); }
             var legacy = need.Claims & ~(FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);

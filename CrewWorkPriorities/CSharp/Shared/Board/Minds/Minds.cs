@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot declined this task within the last 120 s (Roster.Alternatives leaves it out; the draft floor picks among
-        /// such bots). Never while the minds are off (strength 0, cwp_board legacy): an earlier decline doesn't outlive them.
+        /// such bots). Never while the minds are off (strength 0): an earlier decline doesn't outlive them.
         /// </summary>
         public static bool Declined(Character bot, in WorkKey key) =>
             bot != null && !Bypass && SettingNow > 0f && minds.TryGetValue(bot, out var mind) && mind.State.HasDeclined(key, Timing.TotalTime);
@@ -154,7 +154,6 @@ namespace CrewWorkPriorities
             unknownSaid.Clear();
             WorstAllDeclined = (null, 0.0);
             RoundStrength = float.NaN;
-            LegacyRound = false;
             strength = 0f;
             strengthAt = double.NegativeInfinity;
             strengthLine = null;

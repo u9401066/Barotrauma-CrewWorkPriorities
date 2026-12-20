@@ -29,13 +29,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second (stale on): one line per room and sighting when its last values start to be held
+        /// Once a second: one line per room and sighting when its last values start to be held
         /// ("[CWP 損管] 壓載艙B 超過 60 秒沒人看，沿用最後水位 80%") and when they run out ("…水位不知道"), for the sub's dry
         /// rooms last seen with water or thin air.
         /// </summary>
         private static void NoteStale(double now)
         {
-            if (!Fixes.Stale.On || !Config.IsAuthority) { return; }
+            if (!Config.IsAuthority) { return; }
             double kept = Kept;
             foreach (var pair in observed)
             {

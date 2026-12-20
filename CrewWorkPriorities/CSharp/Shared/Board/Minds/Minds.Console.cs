@@ -79,8 +79,7 @@ namespace CrewWorkPriorities
             }
             int bots = Roster.Hands;
             string round = float.IsNaN(RoundStrength) ? "" : $"，本回合覆寫 {RoundStrength:0.##}";
-            string legacy = LegacyRound ? "（本回合回到 2.20.7：沒有性格）" : "";
-            return $"[CWP 心智] 強度設定 {Settings.Strength:0.##}{round}{legacy} × 人少 {MindRules.Few(bots):0.##}（{bots} 個 bot）= {Strength:0.##}｜" +
+            return $"[CWP 心智] 強度設定 {Settings.Strength:0.##}{round} × 人少 {MindRules.Few(bots):0.##}（{bots} 個 bot）= {Strength:0.##}｜" +
                 $"拒絕 {(Settings.Refuse ? "開" : "關")}｜命令回話 {(OrdersInCharacter ? "性格" : "原版")}\n{CostLine()}";
         }
 

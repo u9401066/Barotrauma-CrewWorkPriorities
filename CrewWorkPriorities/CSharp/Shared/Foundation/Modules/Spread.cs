@@ -50,8 +50,8 @@ namespace CrewWorkPriorities
         /// <summary>Milliseconds per stopwatch tick.</summary>
         private static readonly double msPerTick = 1000.0 / Stopwatch.Frequency;
 
-        /// <summary>The jobs are stepped by the frame driver now (&lt;RuntimeFixes slicer&gt; on and the driver alive): owners start passes as jobs.</summary>
-        internal static bool Active => Fixes.RuntimeSlicer.On && FrameDriver.Alive;
+        /// <summary>The jobs are stepped by the frame driver now (the driver alive; 2.22.9: slicer retired): owners start passes as jobs.</summary>
+        internal static bool Active => FrameDriver.Alive;
 
         /// <summary>Adds (or replaces) the job <paramref name="name"/>: a new pass is <paramref name="job"/>(), stepped at most <paramref name="msPerFrame"/> ms a frame.</summary>
         public static void Add(string name, Func<IEnumerator> job, float msPerFrame) => Add(name, job, msPerFrame, DefaultFresh);

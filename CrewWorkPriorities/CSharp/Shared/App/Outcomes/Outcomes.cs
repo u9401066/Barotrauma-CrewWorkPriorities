@@ -53,7 +53,6 @@ namespace CrewWorkPriorities
             Audit.Describe = Describe;
             // 2.22.2 (K1): mod safety's messages to the managing clients in the speech language (Texts/Lines/Ops.*.xml).
             ModList.Text = Lines.Get;
-            Audit.Report(Audit.Mechanism.Roster, Roster.VerdictReport);
             Audit.Report(Audit.Mechanism.Mind, Minds.RoundCost);
             // 2.22.0: the invariant monitors' counts (Outcomes.Invariants.cs).
             Audit.Report(Monitor, InvariantReport);

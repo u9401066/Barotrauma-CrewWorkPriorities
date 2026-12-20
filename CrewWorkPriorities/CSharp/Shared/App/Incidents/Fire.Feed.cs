@@ -66,12 +66,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second (IncidentBook.Tick, only while &lt;IncidentFixes fire&gt; is on): each burning hull's signals to the
+        /// Once a second (IncidentBook.Tick; 2.22.9: always, fire retired): each burning hull's signals to the
         /// book (§3.4), then its "nobody can get to it" line when that holds (§9).
         /// </summary>
         public static void Feed(double now)
         {
-            if (!Fixes.IncidentFire.On || !Config.IsAuthority || !Config.Enabled || Submarine.MainSub == null) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || Submarine.MainSub == null) { return; }
             HazardIncidents.Read(now);
             burning.Clear();
             keys.Clear();

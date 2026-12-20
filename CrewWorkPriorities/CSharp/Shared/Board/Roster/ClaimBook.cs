@@ -8,11 +8,13 @@ namespace CrewWorkPriorities
     /// One 2.20 owner's claims registered as leases (2.21.0 phase 3: the fire team, the damage-control duties, the door
     /// jobs): the owner still picks the bot; the book asks the board for the lease (a heartbeat when the bot already has
     /// it), keeps which lease each bot holds, releases the ones the owner dropped, and tells the owner when the board ended
-    /// one (no presence, unfit…) so it drops the bot too. A refusal keeps the owner's 2.20.7 choice and is journalled.
+    /// one (no presence, unfit…) so it drops the bot too. A refusal keeps the owner's own choice and is journalled.
     /// The owner calls it inside WorkBoard.Guard for its kind; with the kind off it calls <see cref="ReleaseAll"/>.
     /// 2.22.8 (D-8.17): kept only for the legacy switches (fireboard, doorboard, damageboard off) and P2 until D2 is met;
-    /// the settle removed the helpers no caller used (Kind); the whole book goes in 2.22.9.
+    /// the settle removed the helpers no caller used (Kind). 2.22.9 (D-9.2 fallback): fireboard and doorboard are kept
+    /// restore switches until 2.22.10 decides, so the book stays for them (P2's use goes with P2).
     /// </summary>
+    // R36 kept fireboard|doorboard 2.22.10
     internal sealed class ClaimBook
     {
         /// <summary>The same refusal line for a bot and a task at most this often (seconds).</summary>
@@ -36,6 +38,7 @@ namespace CrewWorkPriorities
         private readonly List<Character> scratch = new List<Character>();
 
         /// <summary>A book for one owner's claims of <paramref name="kind"/>; <paramref name="dropped"/> drops a bot whose lease the board ended.</summary>
+        // R36 kept fireboard|doorboard 2.22.10
         public ClaimBook(WorkKind kind, Action<Character, LeaseEnd, string> dropped)
         {
             this.kind = kind;
@@ -44,7 +47,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.21.1 (4b, teamleased): true while the owner drops a bot whose request was refused (and journals that itself);
-        /// the book's "照 2.20.7 仍算在…" line is then left out, as it would be wrong. Null: the owner keeps the bot (2.21.0).
+        /// the book's "仍照負責的功能算在…" line is then left out, as it would be wrong. Null: the owner keeps the bot (2.21.0).
         /// </summary>
         public Func<bool> DropsRefused { get; set; }
 
@@ -208,7 +211,7 @@ namespace CrewWorkPriorities
             if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
             if (noted.Count > 256) { noted.Clear(); }
             noted[key] = now;
-            Journal.Note(Journal.Handover, $"{offer.Label}：{bot.Name} 沒拿到租約（{(string.IsNullOrEmpty(why) ? "被拒" : why)}）→ 照 2.20.7 仍算在{WorkKinds.Label(kind)}");
+            Journal.Note(Journal.Handover, $"{offer.Label}：{bot.Name} 沒拿到租約（{(string.IsNullOrEmpty(why) ? "被拒" : why)}）→ 仍照負責的功能算在{WorkKinds.Label(kind)}");
         }
 
         /// <summary>2.22.8 (K4, 認領 a): holds this round by kind, and those made while the kind's spec in force was board-solved.</summary>

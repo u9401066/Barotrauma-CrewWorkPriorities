@@ -62,11 +62,11 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// 2.21.1 (2b', &lt;MindFixes noguess&gt;): a refusal whose line names who could go instead is said without the name
-        /// (the ".alone" line): the one named was a guess, often not the one who took it. Said at once all the same.
+        /// 2.21.1 (2b'): a refusal whose line names who could go instead is said without the name (the ".alone" line): the one
+        /// named was a guess, often not the one who took it. Said at once all the same.
         /// </summary>
         private static string Unguessed(string id) =>
-            Fixes.NoGuess.On && id is "mind.decline.danger" or "mind.decline.exhausted" or "mind.decline.shaken" or "mind.decline.nottrade" ? id + ".alone" : id;
+            id is "mind.decline.danger" or "mind.decline.exhausted" or "mind.decline.shaken" or "mind.decline.nottrade" ? id + ".alone" : id;
 
         /// <summary>The act in the journal's words.</summary>
         private static string ActWord(MindAct act) => act switch
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             string text = LineFor(mind, id, offer.Key.GetHashCode(), ("name", bot.Name), ("who", who), ("room", Awareness.RoomName(site)));
             bool rule = verdict.Act == MindAct.Drafted || verdict.Reason == DeclineReason.Rule || verdict.Reason == DeclineReason.Unfit;
             bool quiet = verdict.Act == MindAct.Decline && declineSaid.TryGetValue(bot.ID, out double said) && now - said < DeclineLineGap;
-            if (Settings.Lines && !LegacyRound && text.Length > 0 && !quiet)
+            if (Settings.Lines && text.Length > 0 && !quiet)
             {
                 if (verdict.Act == MindAct.Decline) { declineSaid[bot.ID] = now; }
                 var kind = verdict.Act is MindAct.Drafted or MindAct.AskHelp ? Talk.Help : Talk.Report;
@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
             {
                 case MindAct.Decline:
                     // 2.21.1 (2b'): no guessed name in the journal either; how many others could is what the decline needed.
-                    return Fixes.NoGuess.On ? $"{MindRules.Words(verdict.Reason)}，留給別人" : $"{MindRules.Words(verdict.Reason)}，{Alternative(bot, offer.Key)} 可以去";
+                    return $"{MindRules.Words(verdict.Reason)}，留給別人";
                 case MindAct.Reluctant:
                     // The floor that actually made it undeclinable (Leases.Floor's order of reasons; "沒有別人" only when none
                     // of the offer's own reasons holds, which leaves the missing alternative).

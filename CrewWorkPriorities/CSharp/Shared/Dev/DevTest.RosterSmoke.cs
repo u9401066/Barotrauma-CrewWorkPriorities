@@ -27,7 +27,6 @@ namespace CrewWorkPriorities
             PlayerWatchSmoke();
             ClaimLeasesSmoke();
             TetherLifeSmoke();
-            RosterDisagreementSmoke();
             WhyNotSmoke();
         }
 
@@ -180,15 +179,6 @@ namespace CrewWorkPriorities
                 }
             }
             Check($"名冊：沒有別人能救時，栓繩不擋住救命的工作（被栓住 {tethered.Count} 人、問了 {asked} 次）", bad.Count == 0, string.Join("；", bad.Take(6)));
-        }
-
-        /// <summary>Every "與舊判斷不一致" of this round is explained by a tether, a lease or a player (else it names the site).</summary>
-        private static void RosterDisagreementSmoke()
-        {
-            var unexplained = Roster.Disagreements.Where(d => d.Explained == null)
-                .Select(d => $"{d.Site}：{d.BotName} 舊 {(d.Old ? "有空" : "不行")}、新 {(d.New ? "有空" : d.Why)}").ToList();
-            Check($"名冊：和舊判斷不一致的地方都有原因（本回合 {Roster.Disagreements.Count} 處、記錄 {Roster.Verdicts.Count} 筆）",
-                unexplained.Count == 0, string.Join("；", unexplained.Take(6)));
         }
 
         /// <summary>WhyNot never throws, for every character now and every live offer's need and every swept site's need.</summary>

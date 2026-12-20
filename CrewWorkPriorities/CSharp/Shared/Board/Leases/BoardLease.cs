@@ -68,6 +68,11 @@ namespace CrewWorkPriorities
         internal BoardLease ParkedBy;
         /// <summary>Taken by the floor (a draft) rather than a bid or the owner's choice.</summary>
         internal bool Drafted;
+        /// <summary>
+        /// 2.22.9 (K1, §10.3 派工 a): made by the clearing house's solve (Leases.Award), not by an owner's Request or Draft.
+        /// Set only in Board/Leases.
+        /// </summary>
+        internal bool Solved;
         /// <summary>Game seconds the owner last asked for it again (a heartbeat request).</summary>
         internal double OwnerBeat;
         /// <summary>The 2.20.7 rules' value of its objective the last time the executor saw it unparked (resuming compares with it).</summary>
@@ -122,8 +127,6 @@ namespace CrewWorkPriorities
         internal string DetourWhy;
         /// <summary>The watchdog counted its shared loop at work on this lease's own target (measured as usual; once per lease).</summary>
         internal bool OwnAimNoted;
-        /// <summary>The absence budget's shadow count was made for it (once per lease).</summary>
-        internal bool BudgetNoted;
 
         /// <summary>The kind.</summary>
         public WorkKind Kind => Key.Kind;

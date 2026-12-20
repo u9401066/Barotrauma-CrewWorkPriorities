@@ -46,10 +46,10 @@ namespace CrewWorkPriorities
         public static ShipModeState Mode { get; private set; } = ShipModeState.Cruising;
 
         /// <summary>
-        /// The readers use the mode's answers: &lt;MachineFixes shipmode&gt; on and the mode ticked within the last 3 s (a
+        /// The readers use the mode's answers: the mode ticked within the last 3 s (2.22.9: shipmode retired, always; a
         /// stopped tick falls back to the old flags). False: the old flags; the mode is still stepped, logged and compared.
         /// </summary>
-        public static bool Live => Fixes.MachineShipMode.On && Timing.TotalTime - tickedAt <= StaleAfter;
+        public static bool Live => Timing.TotalTime - tickedAt <= StaleAfter;
 
         /// <summary>Crisis for the radio (D7): Combat, Flooding or Abandon, an enemy vessel Detected..Recovered, or a dead letter.</summary>
         public static bool Crisis { get; private set; }

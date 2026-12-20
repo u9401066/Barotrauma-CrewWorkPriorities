@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help) && Fixes.NoBedCall.On
+                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help)
                     && (OutOfPlace?.Invoke(to, Timing.TotalTime, awayOk) ?? false))
                 {
                     CountUntimely();
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help) && Fixes.NoBedCall.On
+                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help)
                     && (OutOfPlace?.Invoke(to, Timing.TotalTime, false) ?? false))
                 {
                     CountUntimely();

@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             if (strength <= 0f)
             {
-                // Off (strength 0, cwp_board legacy): no appraisal, nothing waits to be said, no cover stays asked (2.20.7).
+                // Off (strength 0): no appraisal, nothing waits to be said, no cover stays asked (the minds neutral).
                 StandDown();
                 return;
             }
@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
         /// <summary>An event a feature reports for a bot (applied at once: only numbers change, nothing in the game).</summary>
         private static void FeelNow(Character bot, MindEvent ev, Character other)
         {
-            // Off (strength 0, cwp_board legacy): nothing is appraised (and no mind is made, so no trait line is printed).
+            // Off (strength 0): nothing is appraised (and no mind is made, so no trait line is printed).
             if (!Config.Enabled || !Config.IsAuthority || Bypass || Strength <= 0f) { return; }
             var mind = Of(bot);
             if (mind == null) { return; }

@@ -12,12 +12,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 察覺: a closing craft counts only with a hostile aboard it the crew knows of (Gunnery.Craft); a noise nobody looked at is forgotten after 120 s (Awareness.Clues).
-        /// 2.22.5 (K4, &lt;IncidentFixes survey&gt;): a noise is a board job, kept for cluehorizon.
+        /// 2.22.5 (K4): a noise is a board job, kept for cluehorizon (2.22.9: always, survey retired).
         /// </summary>
         public override Stage Detect(DetectContext c) =>
-            Fixes.IncidentSurvey.On
-                ? Stage.Partial("敵艦要船員知道上面有敵人才算接近；撞擊聲和爆炸聲的線索經工作板派人查看，保留到查看期限（cluehorizon）才過期（2.22.5）", 0)
-                : Stage.Partial("敵艦要船員知道上面有敵人才算接近；撞擊聲的線索 120 秒沒人去看就忘了", 0);
+            Stage.Partial("敵艦要船員知道上面有敵人才算接近；撞擊聲和爆炸聲的線索經工作板派人查看，保留到查看期限（cluehorizon）才過期（2.22.5）", 0);
 
         /// <summary>應對: gunners, the watch and ammo runners go by the board's order; 2.21.3's close-combat coordination hasn't been played yet. Counts the gun and watch leases.</summary>
         public override Stage Respond(RespondContext c) =>

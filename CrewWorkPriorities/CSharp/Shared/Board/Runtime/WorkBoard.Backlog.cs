@@ -25,8 +25,8 @@ namespace CrewWorkPriorities
         private static string notedSet = "";
 
         /// <summary>
-        /// Step 7: agendas and forecast for a small crew, then the journal and radio lines. A larger crew (2.21.1 4e,
-        /// &lt;HandoverFixes backlogall&gt;) gets the report too, from the feed without the sequencer; off: nothing (2.21.0).
+        /// Step 7: agendas and forecast for a small crew, then the journal and radio lines. A larger crew (2.21.1 4e; 2.22.9:
+        /// always, backlogall retired) gets the report too, from the feed without the sequencer.
         /// Open, read-only offers (S1) are counted as unstaffed while nobody holds their target.
         /// </summary>
         private static void Backlog(double now)
@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             LastAgenda.Clear();
             LastBacklog.Clear();
             bool planned = bots.Count > 0 && bots.Count <= Settings.SmallCrew && allOffers.Count > 0;
-            bool wide = bots.Count > Settings.SmallCrew && Fixes.BacklogAll.On;
+            bool wide = bots.Count > Settings.SmallCrew;
             if (planned)
             {
                 leaseRows.Clear();
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             var critical = unstaffed.Where(o => o.Critical).Concat(late.Where(l => l.Offer.Critical).Select(l => l.Offer)).ToList();
             string criticalSet = string.Join(",", critical.Select(o => o.Key.ToString()).OrderBy(k => k, StringComparer.Ordinal));
             if (criticalSet.Length == 0) { saidCritical = ""; return; }
-            // The radio line is behaviour: in shadow mode the board only writes the journal (2.20.7 says nothing on the radio).
+            // The radio line is behaviour: in shadow mode the board only writes the journal (vanilla decides and nothing is said on the radio).
             if (!Settings.Backlog || Mode != BoardMode.On || criticalSet == saidCritical || now - saidAt < Settings.BacklogGap) { return; }
             var first = critical[0];
             // Said in the speech language: the tasks by kind and whom (the offers' labels are the journal's Chinese).
@@ -147,20 +147,8 @@ namespace CrewWorkPriorities
             string waited = Listed(waitingBy.OrderBy(w => w.Key).Select(w =>
                 Lines.Get("board.waiting", "[what] [n] 件", ("what", Lines.Get("board.class." + ClassId(w.Key), Journal.ClassWords(w.Key))), ("n", w.Value.ToString()))));
             string waitWords = others.Length > 0 ? others : waited.Length > 0 ? waited : Lines.Get("board.others", "其他的");
-            // 2.21.1 (2a'): the line is said by someone it is true of; off: the nearest bot that can speak, as in 2.21.0.
-            if (Fixes.BacklogSpeaker.On)
-            {
-                SayTruly(now, critical, unstaffed.Any(o => o.Key.Equals(first.Key)), criticalSet, waitWords);
-                return;
-            }
-            var speaker = Nearest(first);
-            if (speaker == null) { return; }
-            saidCritical = criticalSet;
-            saidAt = now;
-            string text = Lines.Get("board.backlog", "人手不足！[left]我先放著，[first]我先去。", ("left", waitWords), ("first", Spoken(first)));
-            Journal.Note(Journal.Hands, $"無線電：{speaker.Name}（2.21.0：最近能說話的人）");
-            float gap = Settings.BacklogGap;
-            Defer(speaker, () => Speech.Say(speaker, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true));
+            // 2.21.1 (2a'): the line is said by someone it is true of (2.22.9: always, backlogspeaker retired).
+            SayTruly(now, critical, unstaffed.Any(o => o.Key.Equals(first.Key)), criticalSet, waitWords);
         }
 
         /// <summary>A task in the speech language: its kind ("first aid"), with whom it is for when that is a person.</summary>
@@ -184,20 +172,6 @@ namespace CrewWorkPriorities
         /// <summary>A class's word id in the lines ("life", "ship", …).</summary>
         private static string ClassId(WorkClass cls) => cls.ToString().ToLowerInvariant();
 
-        /// <summary>The bot nearest a task's room that can speak now.</summary>
-        private static Character Nearest(in WorkOffer offer)
-        {
-            var site = Leases.HullOf(offer.SiteHull);
-            Character best = null;
-            float bestSeconds = float.PositiveInfinity;
-            foreach (var bot in Roster.Bots)
-            {
-                if (!Speech.CanSpeak(bot)) { continue; }
-                float s = site == null ? 0f : HullChart.Seconds(bot, site);
-                if (best == null || s < bestSeconds) { best = bot; bestSeconds = s; }
-            }
-            return best;
-        }
 
         /// <summary>Labels joined, or 無.</summary>
         private static string Labels(List<WorkOffer> offers) => offers.Count == 0 ? "無" : string.Join("、", offers.Select(o => o.Label));

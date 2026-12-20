@@ -53,8 +53,6 @@ namespace CrewWorkPriorities
         private const double SmokeQuiet = 60.0;
         /// <summary>Nobody has smelled it for this long: gone.</summary>
         private const double SmokeGone = 30.0;
-        /// <summary>A noise nobody went to look at is forgotten after this.</summary>
-        private const double NoiseForgotten = 120.0;
         /// <summary>The same kind of noise from the same room within this long is the same clue.</summary>
         private const double NoiseMerge = 30.0;
         private const double KeepResolved = 60.0;
@@ -171,10 +169,9 @@ namespace CrewWorkPriorities
             {
                 if (clue.Resolved) { continue; }
                 clue.Knowers.RemoveWhere(k => k.Removed || k.IsDead);
-                // 2.22.5 (K4, <IncidentFixes survey>): the clue machine expires a clue (Investigation.Board); this only
-                // catches one left listed when nothing steps the machine.
-                bool survey = Fixes.IncidentSurvey.On;
-                if (survey && now - clue.First > 2.0 * Fixes.ClueHorizon.Value + HorizonBackstop)
+                // 2.22.5 (K4; 2.22.9: always, survey retired): the clue machine expires a clue (Investigation.Board); this
+                // only catches one left listed when nothing steps the machine.
+                if (now - clue.First > 2.0 * Fixes.ClueHorizon.Value + HorizonBackstop)
                 {
                     Expire(clue, "查看沒在運作");
                     continue;
@@ -191,9 +188,8 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var found = events.Values.FirstOrDefault(e => e.Hull == clue.Hull && e.Knowers.Count > 0 && Explains(e, clue));
+                // 2.22.5 (K4): the clue machine's Expired (cluehorizon) replaced the fixed 120 s drop.
                 if (found != null) { Resolve(clue, $"有人看到了：{KindNames[(int)found.Kind]}"); }
-                // 2.22.5 (K4): with survey on the clue machine's Expired (cluehorizon) replaces the fixed 120 s drop.
-                else if (!survey && clue.Investigator == null && now - clue.First > NoiseForgotten) { Resolve(clue, "沒人去看"); }
             }
             clues.RemoveAll(k => k.Resolved && now - k.ResolvedAt > KeepResolved);
         }

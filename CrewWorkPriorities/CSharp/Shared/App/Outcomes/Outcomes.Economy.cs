@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
                 parts.Add($"工作板：{solves}｜每次平均 {avg:0.00} 毫秒、最長 {slot.MaxTicks * ms:0.0} 毫秒");
             }
             AddPart(parts, WorkBoard.DeadLetterSummary());
-            AddPart(parts, WorkBoard.ShadowSummary());
+            AddPart(parts, WorkBoard.IsolatedSummary());
             AddPart(parts, PathCache.Summary());
             AddPart(parts, HelmWatch.ChurnSummary());
             if (WorkBoard.Recorded > 0) { parts.Add($"錄製求解 {WorkBoard.Recorded} 次"); }

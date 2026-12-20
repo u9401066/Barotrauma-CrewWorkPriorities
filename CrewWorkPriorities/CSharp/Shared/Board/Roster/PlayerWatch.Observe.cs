@@ -154,14 +154,13 @@ namespace CrewWorkPriorities
             // 2.22.1 fabseen: a fabricator or deconstructor (either selection) is seen as one before any turret, which then
             // counts only through a controller the player operates (the deconstructor's own Controller reached a searchlight
             // through its power wiring).
-            bool fabSeen = Fixes.FabSeen.On;
-            if (fabSeen && (Machine(selected) ?? Machine(secondary)) is Item machine) { return new Seen(PlayerDoing.Fabricator, machine, machine, machine.CurrentHull); }
+            if ((Machine(selected) ?? Machine(secondary)) is Item machine) { return new Seen(PlayerDoing.Fabricator, machine, machine, machine.CurrentHull); }
             for (int i = 0; i < 2; i++)
             {
                 var item = i == 0 ? selected : secondary;
                 if (item == null) { continue; }
                 if (SteersMainSub(item)) { return new Seen(PlayerDoing.Helm, item, item, item.CurrentHull); }
-                if ((fabSeen ? OperatedTurret(item, c) : TurretOf(item)) is Item turret) { return new Seen(PlayerDoing.Turret, turret, item, turret.CurrentHull); }
+                if (OperatedTurret(item, c) is Item turret) { return new Seen(PlayerDoing.Turret, turret, item, turret.CurrentHull); }
                 if (item.GetComponent<Reactor>() != null) { return new Seen(PlayerDoing.Reactor, item, item, item.CurrentHull); }
                 if (item.GetComponent<Fabricator>() != null || item.GetComponent<Deconstructor>() != null) { return new Seen(PlayerDoing.Fabricator, item, item, item.CurrentHull); }
             }

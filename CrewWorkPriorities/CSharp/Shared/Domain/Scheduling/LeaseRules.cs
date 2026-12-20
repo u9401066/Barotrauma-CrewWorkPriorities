@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         Unfit,
         /// <summary>A player took the station or the patient.</summary>
         Player,
-        /// <summary>Given up for the 2.20.7 behaviour (nobody could hold it).</summary>
+        /// <summary>Given up to vanilla (nobody could hold it; 2.22.9 D1: no CWP old path takes it).</summary>
         Fallback,
         /// <summary>Handed to a relief.</summary>
         Relieved,

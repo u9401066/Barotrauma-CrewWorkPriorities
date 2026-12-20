@@ -72,12 +72,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second (IncidentBook.Tick, only while &lt;IncidentFixes breach&gt; is on): each hull's breach signals to the
+        /// Once a second (IncidentBook.Tick; 2.22.9: always, breach retired): each hull's breach signals to the
         /// book (§3.4), then its "nobody can get to it" line when that holds (§9).
         /// </summary>
         public static void Feed(double now)
         {
-            if (!Fixes.IncidentBreach.On || !Config.IsAuthority || !Config.Enabled || Submarine.MainSub == null) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || Submarine.MainSub == null) { return; }
             Senses.SweepGaps();
             HazardIncidents.Read(now);
             ReadGaps();

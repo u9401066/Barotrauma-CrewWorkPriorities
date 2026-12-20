@@ -106,7 +106,6 @@ namespace CrewWorkPriorities
             ReleaseWhileFiring();
             // §20.4: the firing turrets of the vessels in Working, for the gunners (TurretFirst.Aim in Gunnery's postfix).
             TurretFirst.Clear();
-            if (!Fixes.IncidentTurretFirst.On) { return; }
             foreach (var v in vessels.Values)
             {
                 if (v.State != IncidentState.Working) { continue; }

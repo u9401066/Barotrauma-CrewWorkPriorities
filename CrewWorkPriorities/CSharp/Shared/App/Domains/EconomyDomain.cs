@@ -20,13 +20,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 善後: spent things leave by the empties (recycle, scrap, bin: Empties); docked at our station, what the sub holds
-        /// above its stock targets moves to the station's storage (Harbor, &lt;HomeFixes surplus&gt;); deconstructing at home
-        /// only what players put in the decon bin (P3). Medicine stays aboard.
+        /// above its stock targets moves to the station's storage (Harbor; 2.22.9: always, surplus retired); deconstructing at
+        /// home only what players put in the decon bin (P3). Medicine stays aboard.
         /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            !Fixes.Surplus.On
-                ? Stage.Partial("用完的東西由空罐回收拿去回收、拆解或丟掉；多出來的東西永遠不離船（<HomeFixes surplus> 關）", 0)
-                : Stage.Partial("多出來的東西停靠時搬去哨站（surplus）；拆解只限拆解箱；藥品不搬；離家時多的留在船上", 0);
+            Stage.Partial("多出來的東西停靠時搬去哨站（surplus）；拆解只限拆解箱；藥品不搬；離家時多的留在船上", 0);
 
         /// <summary>回報: no account of what a trip used.</summary>
         public override Stage Report(ReportContext c) =>

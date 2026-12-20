@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         public Action<BoardLease, string> OnPark;
         /// <summary>Resumed.</summary>
         public Action<BoardLease> OnResume;
-        /// <summary>Ended, with how and why (remove or release the objective; the 2.20.7 fallback for a lease that couldn't be held).</summary>
+        /// <summary>Ended, with how and why (remove or release the objective; vanilla takes over a lease that couldn't be held).</summary>
         public Action<BoardLease, LeaseEnd, string> OnEnd;
         /// <summary>A relief was granted to the second bot for this lease (make before break; the owner flips when it arrives).</summary>
         public Action<BoardLease, Character> OnRelief;

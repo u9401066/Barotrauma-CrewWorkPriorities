@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 應對: the ascend when the sub sinks and nobody steers (P4, &lt;ShipFixes ascend&gt;), returned as it answers; with the
-        /// ascend off (its switch, or a legacy round) the helm watch's hold still runs, so the cell says that instead of 關.
+        /// ascend off (its switch) the helm watch's hold still runs, so the cell says that instead of 關.
         /// </summary>
         public override Stage Respond(RespondContext c)
         {

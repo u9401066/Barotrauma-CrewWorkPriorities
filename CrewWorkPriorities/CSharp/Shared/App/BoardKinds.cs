@@ -1,12 +1,12 @@
 // target: CrewWorkPriorities/CSharp/Shared/App/BoardKinds.cs
 // contract 2.21.0 (base commit, revision 2). Owner: the integrator (WP0); no package edits it: each spec's body lives in
-// its feature. cwp_board legacy (each package's round-only switch, IMPL 3.9) is in BoardKinds.Legacy.cs.
+// its feature. 2.22.9 (D1): cwp_board legacy and its BoardKinds.Legacy.cs are retired (BoardConsole says so).
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// Hands every kind's spec to the board's executor (App knows the features; the board doesn't): the medical kinds,
     /// the turret and helm kinds, the suits, the reactor warden and the minds' cover requests; and connects cwp_board's
-    /// "check" (the live checks in Dev) and "legacy" (every 2.21.0 switch back to 2.20.7 for the round). Called once from Wiring.
+    /// "check" (the live checks in Dev). Called once from Wiring.
     /// </summary>
     internal static partial class BoardKinds
     {
@@ -75,7 +75,6 @@ namespace CrewWorkPriorities
             // The minds' appraisal of a boss fight (Board can't name Combat).
             Minds.Boss = () => Gunnery.Boss;
             BoardConsole.Check = DevTest.LiveCheck;
-            BoardConsole.Legacy = Legacy;
         }
 
         /// <summary>The board jobs' sources, once a second (BoardJobs.Tick): the ammo pilot, the post-battle checklist, wreck salvage.</summary>
@@ -166,13 +165,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.1 (4a): a 2.20 claim (the fire teams, the damage-control duties) is specified like Treat: its vanilla loop
         /// (extinguish fires, fix leaks) also does other work, so a parked claim caps nothing and comes back only by its owner's
-        /// presence test. Only while &lt;HandoverFixes claimspecs&gt; is on; off: the default spec (2.21.0). DoorJob keeps the default.
+        /// presence test. 2.22.9 (D1): always (claimspecs retired), the kind's default spec; a feature's spec with its own When
+        /// (the fire and damage boards') is still asked first. DoorJob keeps the plain default.
         /// </summary>
         private static KindSpec ClaimSpec(WorkKind kind) => new KindSpec(kind)
         {
             SharedObjective = true,
             ParkCap = false,
-            When = () => Fixes.ClaimSpecs.On,
         };
     }
 }

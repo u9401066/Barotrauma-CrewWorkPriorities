@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Actuator
     {
-        /// <summary>A kind whose Make failed (threw or gave nothing) this many times in a row falls back to its old path for the round.</summary>
+        /// <summary>A kind whose Make failed (threw or gave nothing) this many times in a row is handed to vanilla for the round (2.22.9 D-9.7).</summary>
         public const int StrikesToFallBack = 3;
 
         /// <summary>One objective the actuator runs.</summary>
@@ -73,22 +73,20 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<BoardLease, ActRun> byLease = new Dictionary<BoardLease, ActRun>();
         /// <summary>Make failures in a row per kind.</summary>
         private static readonly Dictionary<WorkKind, int> misses = new Dictionary<WorkKind, int>();
-        /// <summary>Kinds whose Act is off for the round (fallen back to the old path).</summary>
-        private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
         /// <summary>Runs a new objective replaced (reused by Begin).</summary>
         private static readonly List<ActRun> replaced = new List<ActRun>();
 
         /// <summary>
         /// Starts the lease's actuation when its kind has an Act and Act gives one (called from the kind's wrapped OnGrant at the
-        /// safe point, Executor.Define); true: started, the kind's own OnGrant is not run. False: no Act now (the kind's old path),
-        /// or Make failed (the third failure in a row turns the kind's Act off for the round, SPEC §2.7 fallback).
+        /// safe point, Executor.Define); true: started, the kind's own OnGrant is not run. False: no Act now, or Make failed (the
+        /// third failure in a row isolates the kind for the round: WorkBoard.Isolate, vanilla does that work; 2.22.9 D-9.7).
         /// </summary>
         public static bool Start(BoardLease lease, AIObjectiveManager manager)
         {
             if (lease == null || !lease.Live || lease.Bot == null || manager == null) { return false; }
             var kind = lease.Kind;
             var spec = Executor.Spec(kind);
-            if (spec.Act == null || struck.Contains(kind)) { return false; }
+            if (spec.Act == null || WorkBoard.StruckOut(kind)) { return false; }
             Actuation act;
             AIObjective objective;
             try
@@ -282,15 +280,18 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A Make failure for a kind; the third in a row turns its Act off for the round.</summary>
+        /// <summary>
+        /// A Make failure for a kind; the third in a row isolates the kind for the round (2.22.9 K1, §3.1, D-9.7: no old path is
+        /// left; WorkBoard.Isolate ends its leases and says so once, and vanilla's own objectives do the work).
+        /// </summary>
         private static void Miss(WorkKind kind, string why)
         {
             misses.TryGetValue(kind, out int n);
             misses[kind] = ++n;
-            if (n < StrikesToFallBack || !struck.Add(kind)) { return; }
+            if (n < StrikesToFallBack || WorkBoard.StruckOut(kind)) { return; }
             Count(GroupOf(kind), FellBack);
-            Log.Problem(LogArea.Board, $"[CWP 執行器] {WorkKinds.Label(kind)} 退回舊路徑（連續 {n} 次建不起原版目標：{why}）");
-            Journal.Note(Journal.Board, $"執行器：{WorkKinds.Label(kind)} 退回舊路徑（{why}）", always: true);
+            Log.Problem(LogArea.Board, $"[CWP 執行器] {WorkKinds.Label(kind)} 交給原版（連續 {n} 次建不起原版目標：{why}）");
+            WorkBoard.Isolate(kind, $"{n} 次建不起原版目標：{why}");
         }
 
         /// <summary>
@@ -307,8 +308,11 @@ namespace CrewWorkPriorities
             if (bot.SelectedItem == item) { bot.SelectedItem = null; }
         }
 
-        /// <summary>The kind's Act is off for the round (it fell back).</summary>
-        internal static bool FellBackFor(WorkKind kind) => struck.Contains(kind);
+        /// <summary>
+        /// Transitional (2.22.9 K1): the kind is isolated for the round (WorkBoard.StruckOut; IsOn is already false then). Read
+        /// only by K2/K4 owners until their merges drop it; deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
+        /// </summary>
+        internal static bool FellBackFor(WorkKind kind) => WorkBoard.StruckOut(kind);
 
         /// <summary>The report's group of a leased kind.</summary>
         private static string GroupOf(WorkKind kind) => kind == WorkKind.DamageDuty ? DamageGroup : WorkKinds.Label(kind);
@@ -329,7 +333,6 @@ namespace CrewWorkPriorities
             byObjective.Clear();
             byLease.Clear();
             misses.Clear();
-            struck.Clear();
             ResetWatch();
         }
     }

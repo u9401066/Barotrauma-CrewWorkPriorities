@@ -55,11 +55,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Sets the lease's <see cref="BoardLease.EndCause"/> before its end callbacks are queued (4c) and counts it for the round
-        /// report under the mechanism that ended it; with &lt;HandoverFixes endcause="false"&gt; it stays Unknown (2.21.0).
+        /// report under the mechanism that ended it.
         /// </summary>
         private static void SetCause(BoardLease lease, EndCause cause, string by)
         {
-            if (!Fixes.LeaseCauses.On) { return; }
             lease.EndCause = cause;
             if (cause != EndCause.Unknown) { Audit.Count(by ?? Audit.Mechanism.Owner, "結束原因：" + EndCauses.Words(cause)); }
         }
@@ -197,16 +196,6 @@ namespace CrewWorkPriorities
             double absent = AbsentSeconds(lease, now, Fixes.BudgetWindow.Value);
             if (!LeaseRules.Overdrawn(absent, lease.Resumes, Fixes.BudgetSeconds.Value)) { return false; }
             string why = $"一直斷斷續續（暫停 {lease.AbsentParks} 次，{Fixes.BudgetWindow.Value:0} 秒內缺席 {absent:0} 秒）";
-            if (!Fixes.Budget.On)
-            {
-                if (!lease.BudgetNoted)
-                {
-                    lease.BudgetNoted = true;
-                    Audit.Count(Audit.Mechanism.Budget, "斷斷續續（影子）");
-                    Journal.Verbose(Journal.Handover, $"{lease.Label}：{lease.Bot?.Name} {why}（影子，缺席預算關）");
-                }
-                return false;
-            }
             var cause = AbsentCause(lease, manager);
             if (cause is not (EndCause.Stalled or EndCause.NoShow))
             {
@@ -269,19 +258,7 @@ namespace CrewWorkPriorities
             float limit = LeaseRules.ArrivalLimit(lease.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
             double travelled = now - lease.TravelSince, still = now - lease.WalkBestAt;
             if (!LeaseRules.Stuck(travelled, limit, still, walk, ArriveNear, StillFor)) { return; }
-            // Off and already written: nothing more for this lease (no line built every second).
-            if (!Fixes.Watchdog.On && lease.StallNoted) { return; }
             string seen = $"前往 {travelled:0} 秒（預估 {lease.TravelEta:0} 秒、上限 {limit:0} 秒），{still:0} 秒沒有更近（還有 {walk:0.#} 秒的路）";
-            if (!Fixes.Watchdog.On)
-            {
-                if (lease.StallNoted) { return; }
-                lease.StallNoted = true;
-                string shadow = $"卡住（影子）：{lease.Label}：{bot.Name} {seen}";
-                Journal.Note(Journal.Handover, shadow);
-                Audit.Count(Audit.Mechanism.Watchdog, "卡住（影子）");
-                Audit.Note(Audit.Category.Shadow, Audit.Mechanism.Watchdog, $"stall:{lease.Key}:{lease.Epoch}", shadow);
-                return;
-            }
             if (!Replaceable(lease, bot))
             {
                 if (lease.StallNoted) { return; }

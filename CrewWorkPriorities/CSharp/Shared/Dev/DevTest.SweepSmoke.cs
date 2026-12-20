@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// Lists the registered sites and probes them on the live crew, from what really happened this round (read-only):
         /// every site that asked is on the roster's list and on the sweep's plan; each site's last recorded verdict per live
         /// bot, the old test against the roster's, differs only where a tether or a lease explains it; no far site said
-        /// "free" to a bot holding a tether (unless the life floor); with &lt;Board claims&gt; on, every live Errand lease has
+        /// "free" to a bot holding a tether (unless the life floor); while the Errand kind is on, every live Errand lease has
         /// its owner's latch set and every registered latch its lease (or a stated refusal); no job is a player's.
         /// </summary>
         private static void SweepSmoke()
@@ -45,13 +45,13 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The recorded last verdicts (old test vs the roster's) on the live crew; nothing is recomputed.</summary>
+        /// <summary>The recorded last verdicts (the roster's; 2.22.9: no old test to compare) on the live crew; nothing is recomputed.</summary>
         private static void SweepVerdicts()
         {
             var records = RosterSweep.Verdicts;
             if (records.Count == 0)
             {
-                if (!liveRun) { Log($"  名冊判斷點：{(WorkBoard.Active ? "工作板開著，還沒有判斷紀錄" : "工作板沒開，判斷照 2.20.7（沒有新舊可比）")}"); }
+                if (!liveRun) { Log($"  名冊判斷點：{(WorkBoard.Active ? "工作板開著，還沒有判斷紀錄" : "工作板沒開，還沒有判斷紀錄")}"); }
                 return;
             }
             var unexplained = new List<string>();
@@ -72,26 +72,21 @@ namespace CrewWorkPriorities
                     unexplained.Add($"{who}：不是受管理的 bot（玩家？）卻有判斷紀錄");
                     continue;
                 }
-                if (v.Old != v.New && !(v.Tethered && !v.New) && !v.Leased)
-                {
-                    string now = Roster.Sites.TryGetValue(site, out var need) ? Roster.WhyNot(bot, need) ?? "有空" : "?";
-                    unexplained.Add($"{who}：舊 {(v.Old ? "有空" : "沒空")}，新 {(v.New ? "有空" : "沒空")}（{Timing.TotalTime - v.At:0} 秒前；現在：{now}）");
-                }
                 if (v.Tethered && v.New && (v.Flags & FreeFlags.Far) != 0 && !v.LifeFloor)
                 {
                     farFree.Add($"{who}：顧反應爐中卻被當成有空接遠處的事（{Timing.TotalTime - v.At:0} 秒前）");
                 }
             }
-            Check($"名冊判斷點：新舊判斷只在栓繩或租約時不同（{compared} 筆，其中 {tethered} 筆在栓繩中）", unexplained.Count == 0, Few(unexplained));
+            Check($"名冊判斷點：判斷紀錄都是受管理的 bot（{compared} 筆，其中 {tethered} 筆在栓繩中）", unexplained.Count == 0, Few(unexplained));
             Check("名冊判斷點：顧反應爐的 bot 從沒被遠處的判斷點當成有空（救命而沒別人能去除外）", farFree.Count == 0, Few(farFree));
         }
 
-        /// <summary>With &lt;Board claims&gt; on: the Errand leases against the owners' latches, both ways; no job a player's.</summary>
+        /// <summary>While the Errand kind is on: the Errand leases against the owners' latches, both ways; no job a player's.</summary>
         private static void SweepErrands()
         {
             if (!WorkBoard.IsOn(WorkKind.Errand))
             {
-                if (!liveRun) { Log("  差事租約：<Board claims> 沒開（或工作板沒開），各模組照 2.20.7 自己逾時"); }
+                if (!liveRun) { Log("  差事租約：工作板沒開（或差事交給原版），各模組自己逾時"); }
                 return;
             }
             double now = Timing.TotalTime;
@@ -138,7 +133,7 @@ namespace CrewWorkPriorities
                     stale.Add($"{lease.Key}（{lease.Bot?.Name}）：有租約，但沒有對應還在的差事");
                 }
             }
-            Check($"差事租約：每件還在做的差事都有租約（{rows.Count} 件，{refused} 件被拒並照 2.20.7，{ending} 件租約剛結束、收尾排隊中）", noLease.Count == 0, Few(noLease));
+            Check($"差事租約：每件還在做的差事都有租約（{rows.Count} 件，{refused} 件被拒並照舊，{ending} 件租約剛結束、收尾排隊中）", noLease.Count == 0, Few(noLease));
             Check($"差事租約：每個差事租約都對應一件還在做的差事（{live.Count} 個）", stale.Count == 0, Few(stale));
             Check("差事租約：沒有一件差事派給玩家", players.Count == 0, Few(players));
         }

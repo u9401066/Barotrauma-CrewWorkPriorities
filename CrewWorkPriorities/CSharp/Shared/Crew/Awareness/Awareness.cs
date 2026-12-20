@@ -140,12 +140,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Some crew member knows about it. 2.21.1 (6a, &lt;KnowingFixes catchup&gt;): a conscious one, or it was broadcast (it is
+        /// Some crew member knows about it. 2.21.1 (6a; 2.22.9: always, catchup retired): a conscious one, or it was broadcast (it is
         /// on the radio net or an alarm rang); a knower lying unconscious who never passed it on no longer counts. Never with
         /// no knower left (they all died: as in 2.21.0).
         /// </summary>
         public static bool Known(Kind kind, Entity target) =>
-            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0 && (!Fixes.Catchup.On || e.Broadcast || AnyAwake(e.Knowers)));
+            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0 && (e.Broadcast || AnyAwake(e.Knowers)));
 
         public static bool Knows(Character c, Kind kind, Entity target) =>
             !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Contains(c));
@@ -161,18 +161,18 @@ namespace CrewWorkPriorities
         internal static double WaterSeenAt(Hull hull) =>
             !Enabled ? Timing.TotalTime : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
 
-        /// <summary>The room was seen recently enough for its last values to stand (60 s; with stale on, 60 s plus stalehold).</summary>
+        /// <summary>The room was seen recently enough for its last values to stand (60 s plus stalehold).</summary>
         private static bool Observation(Hull hull, out (float Water, float Oxygen, double Time) o) =>
             observed.TryGetValue(hull, out o) && Timing.TotalTime - o.Time < Kept;
 
-        /// <summary>How long a room's last seen values stand (seconds): 60, and the hold with &lt;KnowingFixes stale&gt;.</summary>
-        private static double Kept => Fixes.Stale.On ? ObservationTtl + Fixes.StaleHold.Value : ObservationTtl;
+        /// <summary>How long a room's last seen values stand (seconds): 60 and the hold (&lt;KnowingFixes stalehold&gt;; 2.22.9: stale retired, always).</summary>
+        private static double Kept => ObservationTtl + Fixes.StaleHold.Value;
 
         /// <summary>
         /// 2.21.1 (WP10): nobody has seen the room within 60 s plus the hold (or ever): its water and air are unknown, not
-        /// dry (damage control's base ring doesn't start from it). Always false with stale off or awareness off (2.21.0).
+        /// dry (damage control's base ring doesn't start from it). Always false with awareness off.
         /// </summary>
-        internal static bool Unknown(Hull hull) => Enabled && Fixes.Stale.On && hull != null && !Observation(hull, out _);
+        internal static bool Unknown(Hull hull) => Enabled && hull != null && !Observation(hull, out _);
 
         /// <summary>2.22.0: the crew knows the room's water and air now (seen within the time its values stand; always with awareness off): the ledger's basis for a room's air.</summary>
         internal static bool Seen(Hull hull) => hull != null && (!Enabled || Observation(hull, out _));

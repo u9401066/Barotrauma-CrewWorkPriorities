@@ -102,8 +102,8 @@ namespace CrewWorkPriorities
         /// <summary>Dead letters found without a reason this round (the live check: must stay 0).</summary>
         internal static int DeadWithoutReason { get; private set; }
 
-        /// <summary>A Life or Ship dead letter is open now (&lt;BoardFixes deadletter&gt; off: none, as the base; r5b-1: quiet ones don't count).</summary>
-        internal static bool DeadLetterOpen() => Fixes.DeadLetter.On && loudLetters > 0;
+        /// <summary>A Life or Ship dead letter is open now (r5b-1: quiet ones don't count; 2.22.9: deadletter retired, always).</summary>
+        internal static bool DeadLetterOpen() => loudLetters > 0;
 
         /// <summary>
         /// 2.22.2 review fix (§19.3 Recovered: "no Life/Ship dead letter aboard our sub"): a dead letter is open whose task is
@@ -111,7 +111,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool DeadLetterAboard()
         {
-            if (!Fixes.DeadLetter.On) { return false; }
             foreach (var d in deadLetters.Values)
             {
                 if (d.Quiet) { continue; }
@@ -155,12 +154,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void FindDeadLetters(double now)
         {
-            if (!Fixes.DeadLetter.On)
-            {
-                deadLetters.Clear();
-                loudLetters = 0;
-                return;
-            }
             deadSeen.Clear();
             foreach (var entry in WorkFeed.Live())
             {
@@ -257,12 +250,8 @@ namespace CrewWorkPriorities
             var offer = entry.Offer;
             var key = offer.Key;
             if (entry.State == FeedState.Blocked) { return string.IsNullOrEmpty(entry.Why) ? "工作被擋住" : entry.Why; }
-            if (!economy)
-            {
-                // Without the cost model only the bids are known.
-                foreach (var b in boardBids) { if (b.Key.Equals(key)) { return "人手都在更要緊的事"; } }
-                return "沒有人有空";
-            }
+            // 2.22.9 (§3.10): a budget dropped its grant this solve.
+            if (BudgetReason(key) is string budget) { return budget; }
             int free = passed.TryGetValue(key, out int p) ? p : -1;
             if (free == 0) { return "沒有人有空"; }
             int feasible = 0, late = 0, risky = 0, noWay = 0;
@@ -320,7 +309,7 @@ namespace CrewWorkPriorities
         /// <summary>The round's dead-letter words for the report ("" when none).</summary>
         internal static string DeadLetterSummary()
         {
-            if (!Fixes.DeadLetter.On || DeadCount == 0) { return ""; }
+            if (DeadCount == 0) { return ""; }
             string top = "";
             int most = 0;
             foreach (var pair in deadReasons) { if (pair.Value > most) { most = pair.Value; top = pair.Key; } }

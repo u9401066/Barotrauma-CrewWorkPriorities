@@ -30,8 +30,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The players' observed damage-control work counts (Dispatch: a player welding a breach is one welder fewer to send, a
-        /// player at the reactor fills its quota). Follows &lt;Board players&gt; (set by WorkBoard.Settings.Load); false:
-        /// 2.20.7. Only read while the board is active. Round-only switch for cwp_board legacy.
+        /// player at the reactor fills its quota). Follows &lt;Board players&gt; (set by WorkBoard.Settings.Load); false: the
+        /// players aren't counted. Only read while the board is active.
         /// </summary>
         public static bool CountsInDamageControl = true;
 

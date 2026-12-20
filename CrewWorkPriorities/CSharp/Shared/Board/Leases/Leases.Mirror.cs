@@ -30,20 +30,14 @@ namespace CrewWorkPriorities
         public static int IllegalWrites { get; private set; }
 
         /// <summary>
-        /// Writes a lease's state, for <paramref name="why"/>. The write is always applied; with &lt;MachineFixes leasemachine&gt;
-        /// on and the lease mirrored, a move the table allows steps the mirror and any other is counted, reported once per
-        /// pair per round and forced into the mirror. Off: the lease stops being mirrored (writes made while off aren't seen).
+        /// Writes a lease's state, for <paramref name="why"/>. The write is always applied; with the lease mirrored, a move the
+        /// table allows steps the mirror and any other is counted, reported once per pair per round and forced into the mirror.
         /// </summary>
         internal static void SetState(BoardLease lease, LeaseState to, string why)
         {
             if (lease == null) { return; }
             lease.State = to;
             if (mirror == null || lease.Id <= 0 || !mirror.TryGet(lease.Id, out var run)) { return; }
-            if (!Fixes.MachineLease.On)
-            {
-                mirror.End(lease.Id);
-                return;
-            }
             var phase = LeaseMirror.Of(to);
             if (LeaseMirror.Move(run.State, phase) is not LeaseMove move) { return; }
             double now = Timing.TotalTime;
@@ -62,10 +56,10 @@ namespace CrewWorkPriorities
             mirror.Set(lease.Id, phase, now, lease.Bot?.Name, why);
         }
 
-        /// <summary>The grant's mirror: a run in Travelling for the new lease (its id is set), when &lt;MachineFixes leasemachine&gt; is on.</summary>
+        /// <summary>The grant's mirror: a run in Travelling for the new lease (its id is set).</summary>
         private static void MirrorBegin(BoardLease lease, double now)
         {
-            if (!Fixes.MachineLease.On || lease == null || lease.Id <= 0) { return; }
+            if (lease == null || lease.Id <= 0) { return; }
             Mirror.Begin(lease.Id, lease.Bot?.Name, now);
             if (lease.State != LeaseState.Travelling) { mirror.Set(lease.Id, LeaseMirror.Of(lease.State), now, lease.Bot?.Name, "授予"); }
         }

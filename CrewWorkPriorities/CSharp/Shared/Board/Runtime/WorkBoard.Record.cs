@@ -64,7 +64,8 @@ namespace CrewWorkPriorities
             {
                 recordLine.Clear();
                 recordLine.Append("{\"t\":").Append(Num(now)).Append(",\"n\":").Append(aboard);
-                recordLine.Append(",\"lives\":").Append(Fixes.Lives.On ? "true" : "false").Append(",\"layers\":").Append(Fixes.Layers.On ? "true" : "false");
+                // 2.22.9: lives and layers are retired (always on); the fields stay for the replay tool's format.
+                recordLine.Append(",\"lives\":true,\"layers\":true");
                 recordLine.Append(",\"offers\":[");
                 for (int i = 0; i < boardOffers.Count; i++) { RecordOffer(boardOffers[i], i > 0); }
                 recordLine.Append("],\"rows\":[");
@@ -126,7 +127,7 @@ namespace CrewWorkPriorities
                 .Append(",\"cls\":").Append((int)o.Class).Append(",\"needs\":").Append((int)o.Needs).Append(",\"cont\":").Append((int)o.Continuity)
                 .Append(",\"pin\":").Append(o.PinnedTo).Append(",\"hands\":").Append(o.MaxHands).Append(",\"ttl\":").Append(Num(o.Ttl))
                 .Append(",\"on\":").Append(IsOn(o.Key.Kind) ? "true" : "false").Append(",\"hard\":").Append(o.Hard ? "true" : "false").Append(",\"floor\":").Append(o.Floor ? "true" : "false")
-                .Append(",\"lost\":").Append(Fixes.Lives.On && Lost(o) ? "true" : "false")
+                .Append(",\"lost\":").Append(Lost(o) ? "true" : "false")
                 .Append(",\"stake\":{\"layer\":").Append((int)s.Layer).Append(",\"S\":").Append(Num(s.Lives)).Append(",\"q\":").Append(Num(s.Q))
                 .Append(",\"d\":").Append(Num(s.WorkSeconds)).Append(",\"prev\":").Append(Num(s.Prevented)).Append(",\"pts\":").Append(Num(s.Points))
                 .Append(",\"explicit\":").Append(s.Explicit ? "true" : "false").Append("}}");

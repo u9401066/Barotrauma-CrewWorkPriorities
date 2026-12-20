@@ -62,20 +62,18 @@ namespace CrewWorkPriorities
             Fill(string.IsNullOrEmpty(id) ? zhTw ?? "" : Lookup(id, language) ?? zhTw ?? "", vars);
 
         /// <summary>
-        /// Replaces each "[key]" in <paramref name="text"/> with its value. 2.21.1 (2e, &lt;MindFixes cjkspace&gt;): the space
+        /// Replaces each "[key]" in <paramref name="text"/> with its value. 2.21.1 (2e; 2.22.9: always, cjkspace retired): the space
         /// the line has between a CJK character and the placeholder goes when the value starts (or ends) with a CJK character
         /// too ("交給 [who]。" with 阿蒂 → "交給阿蒂。"); a Latin name keeps it ("交給 Brady。").
         /// </summary>
         public static string Fill(string text, (string Key, string Value)[] vars)
         {
             if (string.IsNullOrEmpty(text) || vars == null || vars.Length == 0) { return text ?? ""; }
-            bool tight = Fixes.CjkSpace.On;
             var sb = new StringBuilder(text);
             foreach (var (key, value) in vars)
             {
                 if (string.IsNullOrEmpty(key)) { continue; }
-                if (tight) { FillTight(sb, "[" + key + "]", value ?? ""); }
-                else { sb.Replace("[" + key + "]", value ?? ""); }
+                FillTight(sb, "[" + key + "]", value ?? "");
             }
             return sb.ToString();
         }

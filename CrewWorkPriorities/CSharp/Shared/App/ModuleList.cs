@@ -11,8 +11,6 @@ namespace CrewWorkPriorities
     {
         public static IReadOnlyList<Module> Create() => new List<Module>
         {
-            // 2.21.0: the end of a cwp_board legacy round, first: the settings it replaced are back before the others reset.
-            BoardKinds.Register(),
             // 2.21.1: the behaviour fixes' switches (<HandoverFixes> … <StationFixes>; cwp_board legacy turns them off for the
             // round), and the read-only audit (<Audit>) with the round's outcome monitors and report.
             Fixes.Register(),

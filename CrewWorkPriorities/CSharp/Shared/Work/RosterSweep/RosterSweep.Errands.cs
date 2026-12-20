@@ -208,8 +208,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A feature set its latch: <paramref name="bot"/> does this job. Registered as a pinned Errand lease while the board
-        /// decides errands (&lt;Board claims&gt;), inside WorkBoard.Guard; the owner keeps picking and keeps its latch and its own
-        /// timeout as in 2.20.7 whatever the board answers. Presence: <paramref name="held"/> (the latch is still this job)
+        /// decides errands, inside WorkBoard.Guard; the owner keeps picking and keeps its latch and its own timeout whatever the
+        /// board answers. 2.22.9 (D-9.2): kept only for the Tier B paths 2.22.10 decides (jobswave2's legacy picks and the
+        /// weldboard, doorboard, helpboard and reactorowner legacy sites); this is R23's last Board-side request. Presence: <paramref name="held"/> (the latch is still this job)
         /// and <paramref name="working"/> (default: the job's objective is what the bot does now). With no presence for its
         /// class's limit the lease expires and <paramref name="lapse"/> runs: what the owner's own timeout does, now. A latch
         /// the owner cleared releases its lease (Done) at the next safe point.
@@ -221,9 +222,10 @@ namespace CrewWorkPriorities
             // 2.22.8 (K4, 認領 b): every call counted by source (RosterSweep.Counts.cs), whatever the board answers.
             CountClaim(source);
             if (!WorkBoard.IsOn(WorkKind.Errand)) { return; }
-            WorkBoard.Guard(WorkKind.Errand, () => Register(bot, new WorkKey(WorkKind.Errand, target, (int)source), label, module, cls, site, objective, held, lapse, working), null);
+            WorkBoard.Guard(WorkKind.Errand, () => Register(bot, new WorkKey(WorkKind.Errand, target, (int)source), label, module, cls, site, objective, held, lapse, working));
         }
 
+        /// <summary>The registration inside the guard: the entry (a heartbeat for the same bot and key), its pinned offer and lease.</summary>
         private static void Register(Character bot, WorkKey key, string label, string module, WorkClass cls, Hull site, AIObjective objective,
             Func<bool> held, Action lapse, Func<bool> working)
         {
@@ -247,12 +249,13 @@ namespace CrewWorkPriorities
             e.Since = Timing.TotalTime;
             var entry = e;
             var offer = new WorkOffer(key, label, module, LeaseRules.ClassValue(cls), siteHull: site?.ID ?? 0, cls: cls, pinnedTo: bot.ID, ttl: 1e6f);
-            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.AllowOrdered, site, cls, WorkKind.Errand);
+            var need = new FreeNeed(WorkKind.Errand, cls, float.NaN, site, FreeFlags.AllowOrdered, FreeClaims.None);
+            // R36 kept jobswave2 2.22.10 (R23: the registry's request, kept with the Tier B claim paths; D-9.2)
             var verdict = Leases.Request(bot, offer, need, $"{module} 派的", objective, () => Present(entry), out var lease, out string why,
                 (l, end, w) => Ended(entry, l, end));
             if (verdict == AdmitVerdict.Refuse)
             {
-                if (e.Refused == null) { Journal.Note(Journal.Board, $"差事（{label}）：{bot.Name} 沒拿到租約（{why}）→ 照 2.20.7 繼續"); }
+                if (e.Refused == null) { Journal.Note(Journal.Board, $"差事（{label}）：{bot.Name} 沒拿到租約（{why}）→ {module} 自己照舊繼續"); }
                 e.Refused = string.IsNullOrEmpty(why) ? "被拒絕" : why;
                 e.Lease = null;
                 return;
@@ -287,8 +290,8 @@ namespace CrewWorkPriorities
         /// The lease ended: an expiry while the latch still holds and the bot isn't at the job is the owner's timeout, now.
         /// An expiry while the bot is at it after all (parked for something the owner counts as its own: an escort sortie
         /// is an order to the roster) keeps the job without a lease, said as a refusal; anything else only forgets it.
-        /// 2.21.1 (T, &lt;CareFixes errandlapse&gt;): only when the holder is to blame (<see cref="Penalised"/>); called away by
-        /// a reflex, an order or more urgent work, the lease is only let go and the owner's own timeout runs on (2.20.7).
+        /// 2.21.1 (T): only when the holder is to blame (<see cref="Penalised"/>); called away by a reflex, an order or more
+        /// urgent work, the lease is only let go and the owner's own timeout runs on.
         /// </summary>
         private static void Ended(Errand e, BoardLease lease, LeaseEnd end)
         {
@@ -296,12 +299,12 @@ namespace CrewWorkPriorities
             e.Lease = null;
             if (end == LeaseEnd.Expired && !e.Releasing && SafeHeld(e) && StillAt(e))
             {
-                e.Refused = "租約到期時還在做：照 2.20.7 繼續";
+                e.Refused = "租約到期時還在做：照舊繼續";
                 return;
             }
             if (mine) { errands.Remove(e.Key); }
             if (end != LeaseEnd.Expired || e.Releasing || !SafeHeld(e)) { return; }
-            if (Fixes.ErrandLapse.On && !Penalised(lease, out string cause))
+            if (!Penalised(lease, out string cause))
             {
                 Audit.Count(Audit.Mechanism.Errand, $"不算逾時：{cause}");
                 Journal.Note(Journal.Board, $"差事（{e.Label}）：{e.Bot?.Name ?? "?"} 被叫走（{cause}），租約放掉，{e.Module} 自己的逾時照舊");

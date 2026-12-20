@@ -30,8 +30,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The cost model shapes this tick's bids (any of &lt;BoardFixes lives layers risk&gt;).</summary>
-        private static bool economy;
         /// <summary>Every bidder's cell this solve, blocked ones included (why, dead letters, the recorder).</summary>
         private static readonly Dictionary<(int, WorkKey), CellTerms> cells = new Dictionary<(int, WorkKey), CellTerms>();
         /// <summary>Every bidder's appraisal this solve.</summary>
@@ -67,14 +65,13 @@ namespace CrewWorkPriorities
         /// <summary>Starts a solve's cells: the switches read once, the memory of the last solve dropped.</summary>
         private static void BeginCells()
         {
-            economy = Fixes.Lives.On || Fixes.Layers.On || Fixes.Risk.On;
             cells.Clear();
             appraisals.Clear();
             stakes.Clear();
             layers.Clear();
             passed.Clear();
             knee = double.PositiveInfinity;
-            aboard = economy ? HazardMap.Aboard() : 0;
+            aboard = HazardMap.Aboard();
         }
 
         /// <summary>The offer's stake this solve (the publisher's, else Stakes.Default; cached per key).</summary>
@@ -124,7 +121,7 @@ namespace CrewWorkPriorities
                 float walk = PathCache.Seconds(route, leg, speed);
                 if (!float.IsNaN(walk)) { tau = walk; exact = true; }
             }
-            if (!Fixes.Risk.On || offer.SiteHull <= 0)
+            if (offer.SiteHull <= 0)
             {
                 a = new Appraisal(tau, exact, 0f, default, 0f, 0f);
                 return true;
@@ -146,7 +143,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal Shared(Character bot, in WorkOffer offer, in Stake stake, Appraisal a)
         {
-            if (!a.Feasible || !Fixes.Risk.On) { return a; }
+            if (!a.Feasible) { return a; }
             float plain = Risk.Combine(a.Parts);
             float risk = a.Risk > 0f && Math.Abs(a.Risk - plain) < 1e-4f ? Risk.Total(a.Parts, HazardMap.CapabilityLives(bot)) : a.Risk;
             float tau = a.Seconds;
@@ -155,31 +152,6 @@ namespace CrewWorkPriorities
             float stock = a.Resources > 0f ? a.Resources : HazardMap.Stock(stake.Uses);
             if (risk == a.Risk && away == a.Opportunity && stock == a.Resources) { return a; }
             return new Appraisal(a.Seconds, a.ExactPath, risk, a.Parts, away, stock, a.Pickup, a.Block);
-        }
-
-        /// <summary>
-        /// A cell with &lt;BoardFixes lives&gt; off: the base neutral bid in the stake's layer (the appraisal's hard block and,
-        /// with risk on, the class's cap still apply). The personal term is added by the caller.
-        /// </summary>
-        private static CellTerms BaseCell(in WorkOffer offer, in Stake stake, in Appraisal a, float neutral)
-        {
-            var w = Weights.Default;
-            var t = new CellTerms
-            {
-                Layer = stake.Layer,
-                Risk = a.Risk,
-                Parts = a.Parts,
-                Opp = a.Opportunity,
-                Res = a.Resources,
-                Points = offer.Value,
-                Block = a.Block,
-                Total = float.NegativeInfinity,
-            };
-            if (t.Block != null) { return t; }
-            if (float.IsNaN(neutral) || float.IsInfinity(neutral)) { t.Block = Value.NoWay; return t; }
-            if (Fixes.Risk.On && !Risk.WithinCap(offer.Class, a.Risk, stake.Lives * stake.Q, w, out string why)) { t.Block = why; return t; }
-            t.Total = neutral;
-            return t;
         }
 
         /// <summary>
@@ -201,7 +173,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The cells of one offer's bidders become its rows: the layer (demoted to Rest when no feasible cell gains lives,
         /// §4.3; the cells then recomputed in points), the personal term (Rest layer only), and the bid's neutral part
-        /// (with &lt;BoardFixes layers&gt; off a Life/Ship cell is converted to points, APPROX: one matrix then mixes them).
+        /// (2.22.9: lives and layers retired, always the layered cost model).
         /// </summary>
         private static void CellsToRows(in WorkOffer offer, double now)
         {
@@ -210,17 +182,9 @@ namespace CrewWorkPriorities
             var stake = StakeOf(offer);
             Layer layer;
             offerCells.Clear();
-            if (Fixes.Lives.On)
-            {
-                offerAppraisals.Clear();
-                foreach (var p in pending) { offerAppraisals.Add(p.Appraisal); }
-                layer = ClearingHouse.CellsOf(offer, stake, offerAppraisals, Lost(offer), w, offerCells);
-            }
-            else
-            {
-                layer = stake.Layer;
-                foreach (var p in pending) { offerCells.Add(BaseCell(offer, stake, p.Appraisal, p.Neutral)); }
-            }
+            offerAppraisals.Clear();
+            foreach (var p in pending) { offerAppraisals.Add(p.Appraisal); }
+            layer = ClearingHouse.CellsOf(offer, stake, offerAppraisals, Lost(offer), w, offerCells);
             layers[key] = layer;
             float best = float.PositiveInfinity;
             for (int i = 0; i < pending.Count; i++)
@@ -239,7 +203,6 @@ namespace CrewWorkPriorities
                 cell.Total += personal;
                 cells[(p.Bot.ID, key)] = cell;
                 float neutral = cell.Total - personal;
-                if (!Fixes.Layers.On && Fixes.Lives.On && layer != Layer.Rest) { neutral *= w.PointsPerLife; }
                 rowsNow.Add((p.Bot, neutral, personal));
                 best = Math.Min(best, p.Appraisal.Seconds);
             }

@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
             FireContentChecks();
             ParasiteContentCheck();
             FixesFileCheck();
-            FixesLegacyCheck();
         }
 
         /// <summary>
@@ -72,26 +71,5 @@ namespace CrewWorkPriorities
         private static bool HasAttribute(XElement root, string section, string attr) =>
             root.DescendantsAndSelf().Any(e => string.Equals(e.Name.LocalName, section, StringComparison.OrdinalIgnoreCase) &&
                 e.Attributes().Any(a => string.Equals(a.Name.LocalName, attr, StringComparison.OrdinalIgnoreCase)));
-
-        /// <summary>
-        /// Edge: in a cwp_board legacy round the parts with their own round flag agree with the 2.21.3 fixes' flag (the board
-        /// off, the minds neutral, the warden off, every fix off), so the round really is 2.20.7. Nothing to check otherwise.
-        /// </summary>
-        private static void FixesLegacyCheck()
-        {
-            if (!Fixes.LegacyRound) { return; }
-            var on = Fixes.All.Where(s => s.On).Select(s => s.Attr).ToList();
-            // Review fix 1: the 2.21.1/2.21.2 hotfixes with a switch are off too.
-            var hot = new (string Name, bool On)[]
-            {
-                ("Surgery players", Surgery.Settings.Players), ("Surgery prep", Surgery.Settings.Prep), ("Scanner spares", HealthScanner.Settings.Spares),
-                ("Scanner players", HealthScanner.Settings.Players), ("Outfit overprofile", Outfit.Settings.OverProfile), ("Outfit yield", Outfit.Settings.Yield),
-                ("Hazards emitters", Hazards.Settings.Emitters), ("Medical verify", MedicalKnowledge.Settings.Verify), ("CloseCombat tooclose", CloseCombat.Settings.TooClose),
-            };
-            on.AddRange(hot.Where(h => h.On).Select(h => h.Name));
-            bool ok = WorkBoard.Mode == BoardMode.Off && Minds.LegacyRound && ReactorFuel.Legacy && on.Count == 0;
-            Check("cwp_board legacy：工作板關、心智中性、燃料留守關、2.21.1/2.21.2 有開關的 hotfix 和 2.21.3 修正全關（一起）", ok,
-                $"工作板 {WorkBoard.Mode}、心智 legacy {Minds.LegacyRound}、燃料留守 legacy {ReactorFuel.Legacy}、還開著的修正 {(on.Count == 0 ? "沒有" : string.Join("、", on))}");
-        }
     }
 }

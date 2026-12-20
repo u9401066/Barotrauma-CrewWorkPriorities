@@ -49,18 +49,13 @@ namespace CrewWorkPriorities
 
         /// <summary>cwp_board minds &lt;0..1&gt;: the round's strength setting instead of &lt;Minds strength&gt; (NaN: the setting).</summary>
         public static float RoundStrength = float.NaN;
-        /// <summary>
-        /// cwp_board legacy (round-only, set by BoardKinds.Legacy): strength 0 and vanilla's order acknowledgement for the
-        /// round, i.e. exactly 2.20.7 (no personal term, no decline, no line in character).
-        /// </summary>
-        public static bool LegacyRound;
         /// <summary>The smoke check compares with and without the minds: true makes Term 0, Shift neutral and Consider Accept.</summary>
         internal static bool Bypass;
         /// <summary>A boss the crew knows of (connected by the integrator to the gunnery's boss watch; null: none).</summary>
         public static Func<Character> Boss = () => null;
 
-        /// <summary>The strength setting in force: 0 under legacy, the round's override, else &lt;Minds strength&gt;.</summary>
-        private static float SettingNow => LegacyRound ? 0f : !float.IsNaN(RoundStrength) ? RoundStrength : Settings.Strength;
+        /// <summary>The strength setting in force: the round's override, else &lt;Minds strength&gt;.</summary>
+        private static float SettingNow => !float.IsNaN(RoundStrength) ? RoundStrength : Settings.Strength;
 
         /// <summary>The bot's mind (made on first use; null for anything but a managed bot).</summary>
         private static Mind Of(Character bot)
