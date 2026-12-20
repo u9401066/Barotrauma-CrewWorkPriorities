@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,21 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G31 - 2026-12-21 - 2.22.10 recheck 5: not-worth with no lost cost, escortammo measured with loaded rounds
+
+- Context: the fifth recheck of the 2.22.10 fixes (r5a-1..2, r5b-1, all verified).
+- Decision:
+  - `NotWorth`: after riskLost and NotNow, a closest cell with Total >= 0 that got no grant lost to a matrix hold the
+    cell terms don't record (a declined bid not yet due, the churn pin, busy or tenure), not to a cost → Busy with its
+    own journal sentence; the largest-cost comparison runs for Total < 0 only and the risk term must be > 0 to be named
+    (a 0 s same-room appraisal with no risk read Danger). The verifier's correction stands: FloorLives is the draft
+    floor bid, not a grant minimum. Summary and APPROX A-10.9 rows reworded (no "Danger only when").
+  - escortammo live check: the drop records the rounds carried for the need, loaded ones included; it is judged when
+    that need's kit fetch ends (got or not), or 30 s after the drop while no fetch for it runs, and counts as unfed only
+    if those rounds did not grow and the spare count is still below one stack.
+- Effect: no false "too dangerous" and no false escortammo self-check line.
+- Status: done (pre-commit selected checks only, never run in game).
 
 ## G30 - 2026-12-21 - 2.22.10 recheck 4: not-worth ids, path audit penalties, per-call patch count, kind rule
 

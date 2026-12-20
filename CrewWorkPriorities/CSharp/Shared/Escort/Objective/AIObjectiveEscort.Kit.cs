@@ -197,8 +197,10 @@ namespace CrewWorkPriorities
                 if (need.Specific != null) { RetireReplaced(need); }
                 LoadGun();
                 StashHands();
+                AmmoFetchEnded(need);
                 return;
             }
+            AmmoFetchEnded(need);
             kitBackoff.TryGetValue(need.Key, out var backoff);
             // The tank swap gave way to vanilla's own (find safety took over): not a failure, look again shortly.
             if (need.Fill != null && AirTaken(now))

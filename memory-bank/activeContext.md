@@ -10,7 +10,8 @@
   version-less file by content, reason and departure fixes), and recheck 3 (G29: the not-worth reason names the
   cost that lost, dock scope falls back to the flags, every board kind has its line, merged-patch binding records),
   and recheck 4 (G30: NotNow and Costly reasons, risk in "largest", the path audit uses the representative's
-  penalties, merged patches counted per call, the board.kind rule selected by WorkKey.cs and never silent).
+  penalties, merged patches counted per call, the board.kind rule selected by WorkKey.cs and never silent), and
+  recheck 5 (G31: no cost named when none lost, escortammo counts loaded rounds and waits for the fetch).
   - The departure machine runs at any outpost: recall from the helm (dwell counted from docking, 5-minute round-start
     window), the missing line once with reasons (在路上, 在救人, 走不到, …), held while a player keeps the helm, the
     left-behind line on undock. It needs the board's Job kind; off or isolated hands departures to vanilla with one line.

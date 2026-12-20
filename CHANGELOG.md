@@ -210,6 +210,13 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
 - Before the ship mode is live, a follow-up care job also waits for the damage and fire teams (stricter than 2.22.9;
   noted as an approximation).
 
+### 2.22.10 fifth recheck fixes (before release)
+- "Not worth it" no longer says "too dangerous" when the bot's risk is zero; a job that was worth doing but got no hand
+  this time (a bot that just turned it down, is held on other work, or the hand-over limit) now says "busy", not a cost.
+- The escort's ammo live check (escortammo) counts the rounds in the gun as well as spare ones and waits until the ammo
+  fetch ends, so a drop whose stack went straight into the empty gun, or a long walk to the cabinet, is no longer
+  reported as feeding nothing.
+
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst
 offenders (the trace log out of the AI patch, the chart debounce, the docked roster scope, the path cache anchor, the

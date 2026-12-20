@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             }
             if (AIObjectiveEscort.AmmoDrops > 0)
             {
-                Check("戰鬥協助 (e)：丟雜物換彈藥後有備彈（escortammo）", AIObjectiveEscort.AmmoDropsUnfed == 0, $"{AIObjectiveEscort.AmmoDropsUnfed} 次");
+                Check("戰鬥協助 (e)：丟雜物換彈藥後子彈有變多（escortammo）", AIObjectiveEscort.AmmoDropsUnfed == 0, $"{AIObjectiveEscort.AmmoDropsUnfed} 次");
             }
             if (SubAlert.StableHeld + SubAlert.HoldingBroken > 0)
             {

@@ -68,13 +68,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.10 recheck 3 (r3a-1, r3a-2): why no feasible cell was worth doing, by the cost that lost. Danger only when
-        /// <paramref name="riskLost"/> (some cell would have been worth doing without the bot's own risk); otherwise from the
-        /// closest cell (highest total): no gain now (P now == P later, or worse) → NotNow; then the largest of the four
-        /// costs: the bot's own risk → Danger, the walk (time term) → Unreachable, the absence from a post → Busy, the stock
-        /// → Costly (APPROX A-10.9: the spoken id names the largest term only; the journal keeps the sentence). Recheck 4
-        /// (r4a-2, r4a-4): NotNow and Costly have their own words (Other made the care line say "busy" and the water line
-        /// "nobody can go out" while the crew stood idle), and the risk term takes part in "largest".
+        /// 2.22.10 recheck 3 (r3a-1, r3a-2): why no feasible cell was worth doing, by the cost that lost. Danger when
+        /// <paramref name="riskLost"/> (some cell would have been worth doing without the bot's own risk), or when the bot's
+        /// own risk is the largest (non-zero) cost of the closest cell (highest total). Otherwise from that cell: no gain now
+        /// (P now == P later, or worse) → NotNow; a cell worth doing (total ≥ 0) that still got no grant lost to a hold in
+        /// the matrix (a declined bid not yet due, the churn pin, busy or tenure), not to a cost → Busy; else the largest of
+        /// the four costs: the walk (time term) → Unreachable, the absence from a post → Busy, the stock → Costly (APPROX
+        /// A-10.9: the spoken id names the largest term only; the journal keeps the sentence). Recheck 4 (r4a-2, r4a-4):
+        /// NotNow and Costly have their own words. Recheck 5 (r5a-1): a cell that lost no cost names none, and the risk term
+        /// must be above zero to be named (a 0 s same-room walk with no risk read "risk too high").
         /// </summary>
         private static string NotWorth(bool riskLost, in CellTerms closest, out WhyId why)
         {
@@ -88,7 +90,13 @@ namespace CrewWorkPriorities
                 why = WhyId.NotNow;
                 return "有人能去，但算起來不值得（現在去不比晚點去多救什麼）";
             }
-            if (closest.Risk >= closest.Time && closest.Risk >= closest.Opp && closest.Risk >= closest.Res)
+            if (closest.Total >= 0f)
+            {
+                // Recheck 5 (r5a-1): worth doing, yet no grant: a matrix hold the cell's terms don't record, not a cost.
+                why = WhyId.Busy;
+                return "有人能去、也值得去，但這次沒派（剛拒絕過、還在別的工作上，或換人上限擋下）";
+            }
+            if (closest.Risk > 0f && closest.Risk >= closest.Time && closest.Risk >= closest.Opp && closest.Risk >= closest.Res)
             {
                 why = WhyId.Danger;
                 return "有人能去，但算起來不值得（自身風險是最大的代價）";

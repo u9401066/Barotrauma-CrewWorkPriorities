@@ -76,29 +76,62 @@ namespace CrewWorkPriorities
         /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the 戰鬥協助 round line reads it).</summary>
         internal static int AmmoDrops { get; private set; }
 
-        /// <summary>2.22.10 live check (escortammo): drops after which the gun still had no spare rounds 30 s later (this round).</summary>
+        /// <summary>2.22.10 live check (escortammo): drops after which the gun's rounds (loaded and spare) did not grow (this round).</summary>
         internal static int AmmoDropsUnfed { get; private set; }
 
-        /// <summary>How long after a drop the live check looks at the gun's rounds again (s).</summary>
+        /// <summary>How long after a drop the live check looks at the gun's rounds again when no fetch for it is running (s).</summary>
         private const double AmmoDropCheck = 30.0;
         /// <summary>When this escort last dropped clutter for rounds (NaN: none pending).</summary>
         private double ammoDropAt = double.NaN;
         /// <summary>The ammo need that drop was for.</summary>
         private KitNeed ammoDropNeed;
+        /// <summary>The rounds it carried for that need at the drop, loaded ones included (<see cref="AmmoCarried"/>).</summary>
+        private float ammoDropRounds;
 
         /// <summary>
-        /// 2.22.10 live check (escortammo): <see cref="AmmoDropCheck"/> s after a drop, the need it made room for still has
-        /// less than one stack: counted once with one line (the drop cost a piece of clutter and fed nothing).
+        /// The rounds it carries for an ammo need, in the gun and in its pockets (carried-stack units). Recheck 5 (r5b-1):
+        /// the spare count alone (the need's Have) fell back below one when the fetched stack went into the empty gun.
+        /// Called once per drop and once per check, not per tick.
+        /// </summary>
+        private float AmmoCarried(KitNeed need)
+        {
+            float units = 0f;
+            if (character.Inventory == null || need.Has == null) { return units; }
+            foreach (var item in character.Inventory.FindAllItems(i => need.Has(i), recursive: true)) { units += Weapons.AmmoUnits(item); }
+            return units;
+        }
+
+        /// <summary>
+        /// 2.22.10 live check (escortammo): the drop fed nothing: once the fetch for its need has ended (<see
+        /// cref="AmmoFetchEnded"/>), or <see cref="AmmoDropCheck"/> s after the drop while no fetch for it runs, the rounds it
+        /// carries for that need (loaded and spare) did not grow and it still has less than one spare stack: counted once with
+        /// one line. Recheck 5 (r5b-1): measured with the loaded rounds and at the end of the fetch, so a stack that went
+        /// into the empty gun, or a walk to the cabinet longer than 30 s, no longer reads as unfed.
         /// </summary>
         private void CheckAmmoDrop(double now)
         {
             if (double.IsNaN(ammoDropAt) || now - ammoDropAt < AmmoDropCheck) { return; }
+            // The fetch for it is still on its way: judged when it ends (AmmoFetchEnded).
+            if (job == Job.Kit && kitNeed != null && ammoDropNeed != null && kitNeed.Key == ammoDropNeed.Key) { return; }
+            JudgeAmmoDrop();
+        }
+
+        /// <summary>The kit fetch for <paramref name="need"/> ended (got or not): a pending drop for it is judged now.</summary>
+        private void AmmoFetchEnded(KitNeed need)
+        {
+            if (double.IsNaN(ammoDropAt) || ammoDropNeed == null || need == null || need.Key != ammoDropNeed.Key) { return; }
+            JudgeAmmoDrop();
+        }
+
+        /// <summary>Judges the pending drop once (see <see cref="CheckAmmoDrop"/>) and clears it.</summary>
+        private void JudgeAmmoDrop()
+        {
             ammoDropAt = double.NaN;
             var need = ammoDropNeed;
             ammoDropNeed = null;
-            if (need == null || character.IsDead || need.Have() >= 1f) { return; }
+            if (need == null || character.IsDead || need.Have() >= 1f || AmmoCarried(need) > ammoDropRounds + 0.001f) { return; }
             AmmoDropsUnfed++;
-            Escort.Log(character, $"（自檢）{AmmoDropCheck:0} 秒前為了 {need.Label} 放下雜物，槍還是沒有備彈（escortammo）", Color.Orange);
+            Escort.Log(character, $"（自檢）為了 {need.Label} 放下雜物，槍裡和身上的子彈都沒有變多（escortammo）", Color.Orange);
         }
 
         /// <summary>
@@ -134,6 +167,7 @@ namespace CrewWorkPriorities
             AmmoDrops++;
             ammoDropAt = Timing.TotalTime;
             ammoDropNeed = need;
+            ammoDropRounds = AmmoCarried(need);
             Escort.Log(character, $"戰鬥中 {need.Label} 用完、身上沒空位 → 把最不值錢的 {drop.Name} 放在 {Storage.HullName(character.CurrentHull)} 的地上，騰位拿彈藥（escortammo）", Color.Orange);
             return RoomFor(need);
         }
