@@ -72,7 +72,11 @@ flowchart TD
 | `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
 | 客戶端程式（`CSharp/Client`、`#if CLIENT`） | 再加 `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`、`tools/replay/`（重播建置會編譯的部分） | `MACHINES` |
-| 設定相關程式（`Foundation/Configuration/`、`SchemaLayout*.cs`、功能的 `*.Settings.cs`，或含有 `new SettingsSection(`、`Fixes.Add…(`、`new SettingInfo`、`r.Bool("…")` 這類讀取呼叫的 `.cs`）、`Texts/Settings/` | `SETTINGS` |
+| 設定相關程式（`Foundation/Configuration/`、`SchemaLayout*.cs`、功能的 `*.Settings.cs`，或含有 `new SettingsSection(`、`Fixes.Add…(`、`new SettingInfo`、`r.Bool("…")` 這類讀取呼叫的 `.cs`）、`Texts/Settings/`、模組的 `medical*.xml` | `SETTINGS`（標籤，以及每個 `fix=` 都指向現存開關） |
+| `docs/generated/`、設定和狀態機的程式、`Texts/Settings/`、DOCGEN 讀的手寫文件、含 `[CWP ` 標籤、`Journal.Note(`、`Ref Rn` 或 `new SettingsSection(` 的模組 `.cs`／`.lua`（2.22.10） | `DOCGEN`（`inspect.ps1 docs -Check`：產生的文件等於程式；手寫文件提到的設定存在；A 清單和參考資料對得上） |
+| `Texts/`、`tools/texts-families.txt`、呼叫 `Lines.` 的 `.cs`（2.22.10） | `TEXTS`（三種語言、同樣的 id 和佔位符、沒有沒用的 id） |
+| `CHANGELOG*.md`、`docs/history/`（2.22.10） | `HISTORY`（搬過去的段落和標籤逐位元組相同；每個版本一次；最新標籤的每個版本都還找得到） |
+| `workshop/`、預覽圖（2.22.10） | `STEAM`（工作坊文字的大小、預覽圖、GitHub 說明） |
 | `tools/digest.py`、`tools/samples/` | `DIGEST` |
 | `lint_cwp.py`、`ratchet.txt`、`hotpaths.txt`、某個 `Integrations/*/integration.xml` | 對整個原始碼跑 `LINT` |
 | 從不 | `HARMONY`、`PUB`、對安裝遊戲的建置、檢查每一個 XML、以及（linter 和它的清單沒改時）對整個原始碼跑 lint：只在 `check-all.ps1` |

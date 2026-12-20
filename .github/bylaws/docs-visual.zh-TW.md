@@ -35,7 +35,8 @@ flowchart TD
 
 **重點文件**就是登記在 `.githooks/visual-docs.tsv` 的文件：README、憲法和這些子法、`AGENTS.md`，以及架構、主要入口、相容性、
 操作和驗證的指南（`docs/`、`CONTRIBUTING`、`tools/README.md`）。新增重點文件時在同一個提交裡登記；搬移時也一起改。
-產生的文件（`docs/MODULES.md`）和歷史紀錄（`CHANGELOG*`）不是重點文件。
+產生的文件（`docs/MODULES.md`，以及 2.22.10 起的 `docs/generated/*`：MACHINES.md 每台狀態機一張狀態圖，沒有問句圖）和歷史紀錄
+（`CHANGELOG*`、`docs/history/*`）不是重點文件。
 
 ## 第 2 條：兩張不同的圖
 

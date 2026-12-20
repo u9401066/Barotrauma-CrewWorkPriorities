@@ -3,7 +3,7 @@
 Crew Work Priorities（CWP）儲存庫的最高規則。所有貢獻者，不論是人還是程式助理，都要遵守；細節寫在
 [.github/bylaws](.github/bylaws/) 的子法裡，能檢查的部分由工具檢查。[English](CONSTITUTION.md)
 
-版本 **v1.0.1**，2026-12-18 制定（2.22.6 發布之後），2026-12-21 修訂（v1.0.1：第 14 條的過渡已完成）。修改方式見[第 30 條](#第-30-條修憲)。
+版本 **v1.0.2**，2026-12-18 制定（2.22.6 發布之後），2026-12-21 修訂（v1.0.1：第 14 條的過渡已完成；v1.0.2：第 7.3、10、13 條，產生的文件和更新紀錄的歷史資料夾）。修改方式見[第 30 條](#第-30-條修憲)。
 
 **兩條規則衝突時聽誰的？各寫在哪裡？**
 
@@ -87,7 +87,8 @@ flowchart TD
 1. 文件說程式該做什麼，程式照著做。行為改變之前，先在設計文件（`docs/design/`）、
    [ARCHITECTURE](docs/ARCHITECTURE.zh-TW.md)、[TESTING](docs/TESTING.zh-TW.md) 或 `priorities.xml` 的設定說明寫清楚要改什麼。
 2. README 中英文是這個模組的門面，每次發布都要是最新的。
-3. 產生的文件（`docs/MODULES.md`、`tools/patchlist.txt`）由 `inspect.ps1 update` 產生，不手改。
+3. 產生的文件（`docs/MODULES.md`、`tools/patchlist.txt` 由 `inspect.ps1 update` 產生；`docs/generated/*` 由 `inspect.ps1 docs` 產生）
+   不手改。
 
 ### 第 8 條：兩種語言
 
@@ -109,6 +110,7 @@ flowchart TD
 
 `CHANGELOG.md` 和 `CHANGELOG.zh-TW.md` 依照 [Keep a Changelog](https://keepachangelog.com/)：新的在上面，
 每次發布一段 `## [版本] - YYYY-MM-DD`，先寫給玩家看。玩家感受得到的變化兩種語言都要寫。每次提交前都要想一下要不要加一條。
+根目錄的檔案放目前這條線的總覽、最新版和前一版；更早的段落原文放在 `docs/history/`（第 13 條）。
 
 ### 第 11 條：版本號
 
@@ -131,7 +133,8 @@ AI 共同撰寫的提交，最後加一行 `Co-Authored-By:`。以前的提交�
 ### 第 13 條：可以追查的歷史
 
 2.22.6 起，每次發布都有 `release-X` 分支、附註標籤 `vX` 和 GitHub Release（先繁體中文說明，再英文）；更早的版本靠發布分支和更新紀錄段落追查。已發布的更新紀錄段落、
-標籤和發布分支不改寫、不移動。要更正就寫新的一條。
+標籤和發布分支不改寫。已發布的更新紀錄段落只能從根目錄原文搬到 `docs/history/`，並逐位元組對照它的標籤（HISTORY 檢查）；標籤和發布分支不移動。
+要更正就寫新的一條。
 
 ## 第五章：開發方式
 
@@ -238,4 +241,4 @@ Memory Bank 都一樣。紀錄片段先去識別化（玩家 `Player1…`，bot 
 2. 版本號跟著改：刪掉條文或意思相反是 **major**，新增條文是 **minor**，只改文字是 **patch**。
 3. 兩種語言、受影響的子法和 `AGENTS.md` 在同一個提交裡改，提交訊息 `docs(constitution): …`。
 
-目前版本：**v1.0.1**。
+目前版本：**v1.0.2**。

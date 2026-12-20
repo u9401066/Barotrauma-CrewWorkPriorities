@@ -36,7 +36,8 @@ flowchart TD
 A **key doc** is one listed in `.githooks/visual-docs.tsv`: the READMEs, the constitution and these bylaws,
 `AGENTS.md`, and the guides for architecture, entry points, compatibility, operation and verification (`docs/`,
 `CONTRIBUTING`, `tools/README.md`). A new key doc is added to the list in the same commit; a moved one is moved there.
-Generated docs (`docs/MODULES.md`) and history (`CHANGELOG*`) are not key docs.
+Generated docs (`docs/MODULES.md`, and since 2.22.10 `docs/generated/*`: MACHINES.md carries one state diagram per
+machine, no question diagrams) and history (`CHANGELOG*`, `docs/history/*`) are not key docs.
 
 ## Article 2: Two different diagrams
 

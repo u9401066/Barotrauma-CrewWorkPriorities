@@ -4,7 +4,7 @@ The highest rules of the Crew Work Priorities (CWP) repository. Every contributo
 the bylaws in [.github/bylaws](.github/bylaws/) give the details, and the tools enforce what can be checked.
 [繁體中文](CONSTITUTION.zh-TW.md)
 
-Version **v1.0.1**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done). How to change it: [Article 30](#article-30-amendments).
+Version **v1.0.2**, adopted 2026-12-18 (after the 2.22.6 release), amended 2026-12-21 (v1.0.1: Article 14's transition is done; v1.0.2: Articles 7.3, 10 and 13, the generated docs and the changelog history folder). How to change it: [Article 30](#article-30-amendments).
 
 **Which rule wins when two disagree, and where is each one written?**
 
@@ -95,7 +95,8 @@ The details are in the [architecture bylaw](.github/bylaws/architecture.md) and 
    (`docs/design/`), [ARCHITECTURE](docs/ARCHITECTURE.md), [TESTING](docs/TESTING.md) or the settings notes in
    `priorities.xml` say what will change.
 2. The README pair is the face of the mod and is kept current with every release.
-3. Generated docs (`docs/MODULES.md`, `tools/patchlist.txt`) are produced by `inspect.ps1 update`, never edited by hand.
+3. Generated docs (`docs/MODULES.md`, `tools/patchlist.txt`, produced by `inspect.ps1 update`; `docs/generated/*`,
+   produced by `inspect.ps1 docs`) are never edited by hand.
 
 ### Article 8: Two languages
 
@@ -117,7 +118,8 @@ The [memory bank bylaw](.github/bylaws/memory-bank.md) says which file changes w
 
 `CHANGELOG.md` and `CHANGELOG.zh-TW.md` follow [Keep a Changelog](https://keepachangelog.com/): newest first, one
 `## [version] - YYYY-MM-DD` section per release, written for players first. Every change a player can notice is in both.
-Before each commit, check whether it needs an entry.
+Before each commit, check whether it needs an entry. The root files hold the current line's roll-up, the newest release
+and the one before it; older sections live verbatim in `docs/history/` (Article 13).
 
 ### Article 11: Version numbers
 
@@ -143,7 +145,9 @@ their `2.22.6: …` form; history is not rewritten.
 
 From 2.22.6 on, every release has a `release-X` branch, an annotated tag `vX` and a GitHub Release (Traditional Chinese
 notes first, then English); earlier releases are found through their release branches and CHANGELOG sections.
-Published changelog sections, tags and release branches are never rewritten or moved. A correction is a new entry.
+Published changelog sections, tags and release branches are never rewritten. A published changelog section may only be
+moved verbatim from the root changelog to `docs/history/`, checked byte for byte against its tag (the HISTORY check);
+tags and release branches are never moved. A correction is a new entry.
 
 ## Chapter 5: How we develop
 
@@ -266,4 +270,4 @@ same commit.
    added, **patch** for wording.
 3. Both language files, the affected bylaws and `AGENTS.md` change in the same commit, `docs(constitution): …`.
 
-Current version: **v1.0.1**.
+Current version: **v1.0.2**.

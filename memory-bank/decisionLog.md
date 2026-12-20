@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,28 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G24 - 2026-12-21 - Constitution amendment v1.0.1 → v1.0.2: generated docs and the changelog history folder
+
+- Context: 2.22.10 (SPEC-2.22.10 §3.13, D-10.17) moved every published changelog section before 2.22.9 verbatim to
+  `docs/history/` (K4, the HISTORY check compares each with its tag) and added generated docs under `docs/generated/`
+  (`inspect.ps1 docs`). Article 13 said published sections are "never rewritten or moved", Article 10 did not say
+  where older sections live, and Article 7.3 named only `docs/MODULES.md` and `tools/patchlist.txt`. The 2.22.10 review
+  (docs-9) found the history headers quoting an Article 13 wording that did not exist.
+- Amendment (Article 30): articles changed: 7.3 (`docs/generated/*` from `inspect.ps1 docs` are generated docs), 10
+  (the root changelog holds the line's roll-up, the newest release and the one before; older sections verbatim in
+  `docs/history/`), 13 (a published section is never rewritten and may only be moved verbatim from the root changelog
+  to `docs/history/`, checked byte for byte against its tag; tags and release branches are never moved); the version
+  line and the current-version line; both languages. Old **v1.0.1** → new **v1.0.2**.
+- Version level: patch. Article 13's purpose, an auditable history in which no published text changes and a correction
+  is a new entry, is kept and now enforced by a tool (HISTORY); the move keeps every byte and its tag. No article is
+  added or removed. Reading "moved" as a reversal would make this a major change; the owner approved the move itself
+  (D-10.17, the spec's default) and may raise the level, which would only change the version line.
+- Same commit: AGENTS.md (commands `inspect.ps1 docs` and `deadcode`; the generated-files rule names `docs/generated/**`;
+  the kept restore switches are decided in 2.23), bylaw verification (the DOCGEN, TEXTS, HISTORY and STEAM rows, the
+  medical `fix=` under SETTINGS) and bylaw docs-visual (`docs/generated/*` and `docs/history/*` are not key docs), both
+  languages.
+- Status: done (`docs(constitution): v1.0.2`).
 
 ## G23 - 2026-12-21 - 2.22.10 C0: batch B kept to 2.23, reclassification, contracts and their deviations
 

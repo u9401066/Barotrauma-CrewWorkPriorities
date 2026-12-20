@@ -75,7 +75,11 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `BINDCHECK`, and `CHECKPATCH` when patches are touched |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
-| settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/` | `SETTINGS` |
+| settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/`, a mod `medical*.xml` | `SETTINGS` (labels, and every `fix=` names a live switch) |
+| `docs/generated/`, settings and machine code, `Texts/Settings/`, the hand docs DOCGEN reads, any mod `.cs`/`.lua` with a `[CWP ` tag, `Journal.Note(`, a `Ref Rn` cite or `new SettingsSection(` (2.22.10) | `DOCGEN` (`inspect.ps1 docs -Check`: generated docs equal the code; hand docs name live settings; the A-list and references match) |
+| `Texts/`, `tools/texts-families.txt`, a `.cs` that calls `Lines.` (2.22.10) | `TEXTS` (three languages, the same ids and placeholders, no unused id) |
+| `CHANGELOG*.md`, `docs/history/` (2.22.10) | `HISTORY` (moved sections byte-identical to their tag; each version once; every version of the newest tag still somewhere) |
+| `workshop/`, the preview image (2.22.10) | `STEAM` (the Workshop texts' size, the preview, the GitHub description) |
 | `tools/digest.py`, `tools/samples/` | `DIGEST` |
 | `lint_cwp.py`, `ratchet.txt`, `hotpaths.txt`, an `Integrations/*/integration.xml` | `LINT` over the whole source |
 | never | `HARMONY`, `PUB`, the builds against the installed game, XML over every file, and lint over everything unless the linter or its lists changed: only `check-all.ps1` |
