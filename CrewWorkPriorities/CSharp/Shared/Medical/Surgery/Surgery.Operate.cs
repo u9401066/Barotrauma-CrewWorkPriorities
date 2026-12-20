@@ -317,9 +317,8 @@ namespace CrewWorkPriorities
             }
             var hands = op.Hands;
             var manager = (hands?.AIController as HumanAIController)?.ObjectiveManager;
-            // Its objective is the one it works on (Act doesn't run while a sub-objective fetches or walks, so not by LastActed alone).
-            bool present = hands != null && !hands.Removed && !hands.IsDead && !hands.IsIncapacitated && !op.Finished && manager != null &&
-                manager.Objectives.Contains(op.Objective) && (manager.CurrentObjective == op.Objective || (!double.IsNaN(op.LastActed) && now - op.LastActed < 2.0));
+            // Its objective is the one it works on (Present; Surgery.AtWork uses the same test, recheck 4 r4a-1).
+            bool present = Present(op, now);
             if (!open && !op.Finished && !present)
             {
                 // Before anything was opened: its objective gone (cleared, the surgeon gone), an order since, or never

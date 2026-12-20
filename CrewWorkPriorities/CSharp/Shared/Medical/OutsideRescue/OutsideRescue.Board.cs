@@ -40,7 +40,10 @@ namespace CrewWorkPriorities
         /// <summary>The ways out of the crew subs with an opening to the sea, read each second while a run is live.</summary>
         private static readonly List<Hull> exits = new List<Hull>();
 
-        /// <summary>Once a second from the board jobs' sources: new runs for crewmates down outside, each run's second, the jobs.</summary>
+        /// <summary>
+        /// Once a second from the board jobs' sources (only while they are on: the off or isolated case is Update's, r4b-1):
+        /// new runs for crewmates down outside, each run's second, the jobs.
+        /// </summary>
         internal static void Publish(double now)
         {
             if (!OnBoard || !Config.Enabled || !Settings.Enabled || !Config.IsAuthority || Submarine.MainSub == null)

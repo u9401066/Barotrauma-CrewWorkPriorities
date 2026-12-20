@@ -157,6 +157,14 @@ evidence yet stay until 2.22.10 decides them.
 - Weld reach: with weldboard on and the board not deciding, no "out of reach, set aside" verdict or radio line is made
   any more (it held the breach for the whole crew while vanilla welders still went); each welder's own give-up applies.
 - 留船 (b): a guard back aboard after its board sortie turned into a plain escort is no longer counted as a new departure.
+- Surgery: a surgeon pulled away from an open incision (fleeing a fire or flood, a fight) no longer counts as still at
+  work, so the patient gets first aid and the CPR call while the incision waits for a closer.
+- Dose self-checks: only the operation's own surgeon or closer is exempt; another medic treating the same patient is
+  checked as usual.
+- Outside rescue: when the board's jobs go off or are isolated, the rescue runs end at once (no stale "waiting" or "on
+  the way" in F3 or the late-work monitor while vanilla is in charge).
+- Keep aboard: a water place or sortie handed from a bot already outside to a bot still aboard now counts as a new
+  departure, so `<Escort keepaboard>` holds when several bots are sent in one go.
 
 ## [2.22.8] - 2026-12-19
 

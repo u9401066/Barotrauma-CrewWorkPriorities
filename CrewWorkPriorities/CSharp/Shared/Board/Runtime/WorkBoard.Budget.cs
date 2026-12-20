@@ -52,9 +52,11 @@ namespace CrewWorkPriorities
                 var g = plan.Grants[i];
                 var budget = BudgetOf(g.Key);
                 droppedGroup.Add(-1);
-                any |= budget.Group != BudgetGroup.None;
                 // A grant to the key's own holder (a keep) ranks with the incumbents: dropping it would release nothing.
                 bool keep = budget.Group != BudgetGroup.None && HoldsNow(g.MemberId, g.Key);
+                // Recheck 4 (r4b-2): a keep by a holder already away takes nobody from the group: not counted.
+                if (keep && budget.HolderAway) { (budget, keep) = (GrantBudget.NoBudget, false); }
+                any |= budget.Group != BudgetGroup.None;
                 budgetGrants.Add(keep ? Incumbent(g) : g);
                 budgetCaps.Add(budget);
             }
@@ -67,7 +69,7 @@ namespace CrewWorkPriorities
                 var lease = table[i];
                 if (lease?.Bot == null) { continue; }
                 var budget = BudgetOf(lease.Key);
-                if (budget.Group == BudgetGroup.None || InPlan(plan, lease)) { continue; }
+                if (budget.Group == BudgetGroup.None || budget.HolderAway || InPlan(plan, lease)) { continue; }
                 budgetGrants.Add(new PlanGrant(lease.Bot.ID, lease.Key, 0, float.PositiveInfinity, true, 0, ""));
                 budgetCaps.Add(budget);
             }

@@ -184,17 +184,34 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.9 recheck 3 (r3b-1): someone is at work on <paramref name="p"/>'s operation now: its surgeon or closer (up,
-        /// before the end, the operation still on its list) or a live surgery or closing lease. An incision left with no hands
-        /// is not: the patient's Treat offer, its plan's Treat step and the CPR call stay (never a second casualty).
+        /// 2.22.9 recheck 3 (r3b-1), recheck 4 (r4a-1): someone is at work on <paramref name="p"/>'s operation now, by the
+        /// same presence test as the operating pass's watch (<see cref="Present"/>). An incision left with no hands, or whose
+        /// surgeon was taken away (outranked by an escape or a fight), is not: the patient's Treat offer, its plan's Treat step
+        /// and the CPR call stay (never a second casualty). The surgery and closing leases are held by the operation's own hands
+        /// (StartGranted, CloseGranted), so a live or parked lease alone no longer counts.
         /// </summary>
-        internal static bool AtWork(Character p)
+        internal static bool AtWork(Character p) =>
+            p != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && Present(op, Timing.TotalTime);
+
+        /// <summary>
+        /// The operation's hands are at work on it: up, before the end, the operation on its list and either its current
+        /// objective or acted within 2 s (Act doesn't run while a sub-objective fetches or walks, so not by LastActed alone).
+        /// </summary>
+        internal static bool Present(Op op, double now)
         {
-            if (p == null || ops.Count == 0 || !ops.TryGetValue(p, out var op)) { return false; }
             var hands = op.Hands;
-            if (!op.Finished && Up(hands) && hands.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(op.Objective)) { return true; }
-            return Up(Leases.Holder(SurgeryJobs.OperateKey(p))?.Bot) || Up(Leases.Holder(SurgeryJobs.CloseKey(p))?.Bot);
+            if (op.Finished || !Up(hands) || hands.AIController is not HumanAIController ai) { return false; }
+            var manager = ai.ObjectiveManager;
+            return manager.Objectives.Contains(op.Objective) &&
+                (manager.CurrentObjective == op.Objective || (!double.IsNaN(op.LastActed) && now - op.LastActed < 2.0));
         }
+
+        /// <summary>
+        /// 2.22.9 recheck 4 (r4a-2): <paramref name="bot"/> is the hands of <paramref name="p"/>'s operation (its surgeon, or its
+        /// closer once one took over): the dose self-checks exempt only the operation's own doses, not a Treat medic's.
+        /// </summary>
+        internal static bool OperatedBy(Character p, Character bot) =>
+            p != null && bot != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && op.Hands == bot;
 
         /// <summary>A bot that can work: there, alive and not down.</summary>
         private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;

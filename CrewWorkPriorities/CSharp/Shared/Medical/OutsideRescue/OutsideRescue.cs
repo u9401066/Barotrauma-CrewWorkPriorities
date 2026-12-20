@@ -109,8 +109,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Called once per second from <see cref="DamageControl.Refresh"/>: forgets the waits of patients who are no longer
         /// candidates. 2.22.9 (D1, &lt;CareFixes rescueboard&gt; retired): the rescuer comes only from the board's job source
-        /// (Publish, OutsideRescue.Board.cs), which also ends the board's runs when it stops sending; with the board's jobs off
-        /// or the Job kind handed to vanilla nobody is sent by CWP. The 2.22.5 own pick, its prune and its claim are deleted.
+        /// (Publish, OutsideRescue.Board.cs); with the board's jobs off or the Job kind isolated or handed to vanilla nobody is
+        /// sent by CWP. Publish runs only while the board's jobs are on, so this always-called second ends the runs left over
+        /// then (recheck 4, r4b-1: no stale wait, red late line or F3 status while vanilla is in charge). The 2.22.5 own pick,
+        /// its prune and its claim are deleted.
         /// </summary>
         public static void Update()
         {
@@ -118,6 +120,11 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (now < nextUpdate) { return; }
             nextUpdate = now + Interval;
+            if (!OnBoard)
+            {
+                if (runList.Count > 0) { CancelRuns("出艙救援交給原版"); }
+                PruneQuiet(false);
+            }
             if (!Config.Enabled || !Settings.Enabled || Submarine.MainSub == null)
             {
                 waits.Clear();

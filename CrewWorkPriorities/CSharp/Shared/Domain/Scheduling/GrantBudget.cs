@@ -23,15 +23,21 @@ namespace CrewWorkPriorities
         public readonly int Group;
         /// <summary>The most grants of the group one solve keeps (0 or less: none of them).</summary>
         public readonly int Cap;
+        /// <summary>
+        /// 2.22.9 recheck 4 (r4b-2): the key's current holder is already away (it holds nobody back from the group): its keep and
+        /// its live lease are not counted, only a grant of the key to another member is (a transfer that is a new departure).
+        /// </summary>
+        public readonly bool HolderAway;
 
         /// <summary>No budget.</summary>
         public static readonly GrantBudget NoBudget = new GrantBudget(BudgetGroup.None, int.MaxValue);
 
         /// <summary>Builds a budget.</summary>
-        public GrantBudget(int group, int cap)
+        public GrantBudget(int group, int cap, bool holderAway = false)
         {
             Group = group;
             Cap = cap;
+            HolderAway = holderAway;
         }
 
         /// <summary>

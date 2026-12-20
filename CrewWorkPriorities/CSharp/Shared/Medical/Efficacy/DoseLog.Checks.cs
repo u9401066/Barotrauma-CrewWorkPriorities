@@ -78,8 +78,9 @@ namespace CrewWorkPriorities
         {
             var p = e.Patient;
             // (3) An opiate where none may be given (FirstAidRules.OpiateBar: arrest, hypoxemia, an overdose); a surgery's
-            // anaesthesia by the 2.22.7 overdose rule only (FirstAidRules.AnaesthesiaBar, review medical-1).
-            if (FirstAidRules.IsOpiate(e.Item) && (Surgery.Operating(p) ? FirstAidRules.AnaesthesiaBar(health) : FirstAidRules.OpiateBar(health)) is string bar)
+            // anaesthesia by the 2.22.7 overdose rule only (FirstAidRules.AnaesthesiaBar, review medical-1), only when the
+            // operation's own hands gave it (recheck 4, r4a-2: a Treat medic on an incision left alone keeps the opiate bar).
+            if (FirstAidRules.IsOpiate(e.Item) && (Surgery.OperatedBy(p, e.Bot) ? FirstAidRules.AnaesthesiaBar(health) : FirstAidRules.OpiateBar(health)) is string bar)
             {
                 Violation(3, p, e.Item, $"病人{bar}", e.Line);
             }
@@ -111,7 +112,8 @@ namespace CrewWorkPriorities
         {
             var p = e.Patient;
             // Recheck 2 (r2c-3): CWP's own non-rescue uses (blood test, blood draw, husk dose) aren't the rescuer's choice.
-            if (OwnUse > 0 || !Resuscitation.Settings.LifeFirst || Surgery.Operating(p) || !Resuscitation.LifeCase(p)) { return; }
+            // Recheck 4 (r4a-2): only the operation's own hands are exempt, not a Treat medic on the same patient.
+            if (OwnUse > 0 || !Resuscitation.Settings.LifeFirst || Surgery.OperatedBy(p, e.Bot) || !Resuscitation.LifeCase(p)) { return; }
             var life = Resuscitation.LifeAfflictions(p);
             if (life.Count == 0 || (e.For != null && life.Contains(e.For.Identifier)) || Resuscitation.IsLifeSaver(e.Item, p)) { return; }
             foreach (var bleeder in Resuscitation.SaversFor(Bleeding)) { if (bleeder == e.Item) { return; } }

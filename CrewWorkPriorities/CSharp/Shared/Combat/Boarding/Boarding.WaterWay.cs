@@ -167,11 +167,18 @@ namespace CrewWorkPriorities
             /// <summary>
             /// 2.22.9 K3 (§3.10, KindSpec.Budget of the Boarding kind): an unheld water place's grant takes one more bot from
             /// aboard, so it counts against WaterFromAboard with the spare hands as the cap (the clearing house drops the lowest
-            /// grants over it; their offers stay open). A held place (the holder's keep, or a transfer, net zero), and a vessel
-            /// cover, have no budget. Read before the solve's grants are applied (the holder is the pre-solve one).
+            /// grants over it; their offers stay open). A place held by a bot still aboard (its keep, or a transfer, net zero),
+            /// and a vessel cover, have no budget. Recheck 4 (r4b-2): a place whose holder is already out counts its grant to
+            /// another bot as a new departure (GrantBudget.HolderAway: the holder's keep and lease are not counted). Read before
+            /// the solve's grants are applied (the holder is the pre-solve one).
             /// </summary>
-            internal static GrantBudget Budget(WorkKey key) =>
-                IsWater(key) && Leases.Holder(key) == null ? new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, SpareHands())) : GrantBudget.NoBudget;
+            internal static GrantBudget Budget(WorkKey key)
+            {
+                if (!IsWater(key)) { return GrantBudget.NoBudget; }
+                var holder = Leases.Holder(key)?.Bot;
+                if (holder != null && HomeScope.IsAtHome(holder)) { return GrantBudget.NoBudget; }
+                return new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, SpareHands()), holderAway: holder != null);
+            }
 
             /// <summary>The live water leases whose holder is still at home (on the way out; the old loop's gap sends subtract them too, r5a-3).</summary>
             internal static int HoldersAboard() => HoldersAboard(out _);

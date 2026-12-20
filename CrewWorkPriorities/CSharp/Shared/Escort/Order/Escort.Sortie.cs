@@ -170,13 +170,17 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.9 K3 (§3.10): the budget of a Job key. An unheld open hand of a sortie call takes one more bot from aboard: the
         /// WaterFromAboard group, cap the spare hands (shared with the water places). A held hand, a kept sortie (its bot is out
-        /// already) and every other job: none. Read before the solve's grants are applied.
+        /// already) and every other job: none. Recheck 4 (r4b-2): a hand held by a bot still aboard is net zero (none); one
+        /// whose holder is already out counts its grant to another bot (GrantBudget.HolderAway). Read before the solve's grants
+        /// are applied.
         /// </summary>
         internal static GrantBudget SortieBudget(WorkKey key)
         {
             if (key.Kind != WorkKind.Job || key.Sub != (int)ErrandSource.Sortie || !sortieCalls.TryGetValue(key.Target, out var call) ||
-                call.Kept != null || Leases.Holder(key) != null) { return GrantBudget.NoBudget; }
-            return new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, Boarding.Water.SpareHands()));
+                call.Kept != null) { return GrantBudget.NoBudget; }
+            var holder = Leases.Holder(key)?.Bot;
+            if (holder != null && HomeScope.IsAtHome(holder)) { return GrantBudget.NoBudget; }
+            return new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, Boarding.Water.SpareHands()), holderAway: holder != null);
         }
 
         /// <summary>
