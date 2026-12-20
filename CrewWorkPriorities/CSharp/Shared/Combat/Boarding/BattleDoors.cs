@@ -80,8 +80,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
             ForgetOpened();
@@ -95,6 +94,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 if (double.IsNaN(fightSince)) { fightSince = now; }
+                // R20 hold: the doors close only after the fight has lasted Settings.Delay
                 if (now - fightSince < Settings.Delay) { return; }
                 Activate(mainSub);
                 return;
@@ -121,6 +121,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (double.IsNaN(quietSince)) { quietSince = now; }
+            // R20 hold: the doors reopen only after the ship has been quiet for Settings.ReopenDelay
             if (now - quietSince < Settings.ReopenDelay) { return; }
             Deactivate();
         }

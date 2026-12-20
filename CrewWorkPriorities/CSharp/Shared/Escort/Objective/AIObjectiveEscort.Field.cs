@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
             var hazard = Hazards.At(character);
             if (hazard == null || (rescue && !hazard.Lethal)) { return false; }
             double now = Timing.TotalTime;
+            // R20 instance: this escort objective's no-avoid window
             if (now < noAvoidUntil) { return false; }
             // Getting nowhere (a way it can't take counts too): following the leader out of it is better than standing in it.
             if (double.IsNaN(avoidSince) || now - avoidSeen > 3.0 || Vector2.DistanceSquared(character.WorldPosition, avoidFrom) > 150f * 150f)
@@ -159,6 +160,7 @@ namespace CrewWorkPriorities
                 stuckGap = gap;
                 return;
             }
+            // R20 hold: stuck for StuckTime before it counts
             if (now - stuckSince < StuckTime) { return; }
             stuckSince = now;
             stuckCount++;

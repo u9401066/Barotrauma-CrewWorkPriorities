@@ -141,14 +141,19 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Alarm => WorldState.InCombat || BossActive || (Settings.Plan ? FreshLead : guns.Any(g => g.Facing >= MinFacing));
 
-        private static bool Quiet => !Alarm && DamageControl.Level < 2 && !WorldState.Boarded;
+        /// <summary>
+        /// The watch may rotate: no boss and no gun facing a contact (Gunnery's own terms of <see cref="Alarm"/>), and the ship
+        /// gate <see cref="ShipGate.GunRotation"/> (2.22.10, §3.6, D-10.6: no combat flag, damage control below level 2, not
+        /// boarded, the old private Quiet's ship part, read from ShipMode once a second; A-10.2).
+        /// </summary>
+        private static bool Settled => !BossActive && !(Settings.Plan ? FreshLead : guns.Any(g => g.Facing >= MinFacing)) && ShipMode.Gate(ShipGate.GunRotation);
 
         /// <summary>Counts the time the watcher spends on the watch (not while called away) and when it was last not quiet.</summary>
         private static void Tally(double now)
         {
             double dt = double.IsNaN(lastTally) ? 0.0 : now - lastTally;
             lastTally = now;
-            if (!Quiet) { lastAlarm = now; }
+            if (!Settled) { lastAlarm = now; }
             if (watcher == null || dt <= 0.0 || dt > MaxTally || ManagerOf(watcher)?.CurrentObjective != watch) { return; }
             stood[watcher] = (stood.TryGetValue(watcher, out double s) ? s : 0.0) + dt;
             stint += dt;
@@ -248,7 +253,7 @@ namespace CrewWorkPriorities
         /// <summary>The shift is up and it is quiet: the next on the roster takes over, or the watcher stays (said once a shift).</summary>
         private static void Rotate(Submarine mainSub, OrderPrefab prefab, double now)
         {
-            double quietFor = Quiet ? now - lastAlarm : 0.0;
+            double quietFor = Settled ? now - lastAlarm : 0.0;
             // 2.21.0 with the Watch kind on: the shift as the watcher's mind takes it (strength 0: the setting exactly).
             float shift = WatchOn && Settings.Shift > 0f ? Minds.Shift(watcher, MindDial.WatchShift, Settings.Shift) : Settings.Shift;
             if (!ShiftDue(stint, shift, quietFor, now - lastChangeTry)) { return; }

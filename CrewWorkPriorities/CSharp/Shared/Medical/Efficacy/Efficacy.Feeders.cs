@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
                 if (health.GetAfflictionStrengthByIdentifier(cause, allowLimbAfflictions: true) > 0f) { return true; }
             }
             return level - d.Last >= 0.5f && AfflictionPrefab.Prefabs.TryGet(d.Affliction, out var prefab) && Derivation.HealsBelow(prefab) <= 0f &&
-                !(NtBridge.Present && NtBridge.Affliction(d.Affliction.Value) != null);
+                NtBridge.Affliction(d.Affliction.Value) == null; // null without its assembly (2.22.10, §3.10)
         }
 
         /// <summary>A new round: the afflictions' effects are loaded again, and the log of applications starts over.</summary>

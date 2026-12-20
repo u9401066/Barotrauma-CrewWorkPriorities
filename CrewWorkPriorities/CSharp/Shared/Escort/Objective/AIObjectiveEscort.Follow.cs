@@ -104,6 +104,7 @@ namespace CrewWorkPriorities
         private bool Detour(Character charge)
         {
             double now = Timing.TotalTime;
+            // R20 instance: this escort objective's no-detour window
             if (now < noDetourUntil) { return true; }
             if (!Travel.FarRound(character, charge.WorldPosition, out float limit)) { return false; }
             float straight = Vector2.Distance(character.WorldPosition, charge.WorldPosition);
@@ -128,6 +129,9 @@ namespace CrewWorkPriorities
         private bool gapActive;
         /// <summary>Escorts that got into a charge's room by its opening this round (8C-6; entries, not attempts: review combat-6; the 戰鬥協助 round line reads it).</summary>
         internal static int GapEntries { get; private set; }
+
+        /// <summary>2.22.10 live check (escortgap): swims that could not get in by the opening within GapTry this round.</summary>
+        internal static int GapGaveUp { get; private set; }
 
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-6, &lt;CombatFixes escortgap&gt;): the escort is in the water (no room), the charge inside a
@@ -174,6 +178,7 @@ namespace CrewWorkPriorities
             }
             if (now - gapSince > GapTry)
             {
+                GapGaveUp++;
                 Escort.Log(character, $"游 {GapTry:0} 秒還進不了{HullChart.RoomName(room)}的開口 → 先照原版跟隨，{GapRest:0} 秒後再試", Color.Orange);
                 noGapUntil = now + GapRest;
                 gapIn = null;

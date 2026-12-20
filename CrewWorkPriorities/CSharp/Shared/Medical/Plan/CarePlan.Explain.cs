@@ -275,8 +275,10 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string BoardReason(Plan plan, WorkKey key)
         {
+            plan.BoardWhy = WhyId.None;
             if (WorkBoard.DeadLetters.TryGetValue(key, out var d))
             {
+                plan.BoardWhy = d.Why;
                 if (plan.Life && !plan.CountedDead)
                 {
                     plan.CountedDead = true;

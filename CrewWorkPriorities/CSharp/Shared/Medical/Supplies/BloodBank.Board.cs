@@ -148,6 +148,7 @@ namespace CrewWorkPriorities
         private static void BeginTest(Character medic, HumanAIController ai, Character target, Character patient, float priority, double now, string why)
         {
             var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
+            // V1 grant: the test the board granted (BeginTest from the bank job's Act)
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
             lastWhy = null;

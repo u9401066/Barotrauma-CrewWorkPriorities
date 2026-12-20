@@ -187,13 +187,6 @@ namespace CrewWorkPriorities
             return order;
         }
 
-        /// <summary>The pick: the first of <see cref="CareOrder"/> (0: nobody can). Pure.</summary>
-        internal static int PickCaregiver(in CarePatient patient, IReadOnlyList<CareMember> members, bool bySkill)
-        {
-            var order = CareOrder(patient, members, bySkill);
-            return order.Count == 0 ? 0 : order[0].Id;
-        }
-
         /// <summary>Not treating anyone, or only this patient.</summary>
         private static bool Idle(in CareMember m, int patient) => m.Treating == 0 || m.Treating == patient;
 

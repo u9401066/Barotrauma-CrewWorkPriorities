@@ -39,6 +39,7 @@ namespace CrewWorkPriorities
             if (!fresh && want != s.Ours)
             {
                 if (double.IsNaN(s.SwitchSince)) { s.SwitchSince = now; }
+                // R20 hold: the owner switch must hold OwnerHold
                 if (now - s.SwitchSince < OwnerHold) { return s.Ours; }
             }
             s.SwitchSince = double.NaN;
@@ -90,6 +91,7 @@ namespace CrewWorkPriorities
             // A way round is searched at most once a second (it is a search, and none found stays none for a moment).
             var s = Of(bot);
             double now = Timing.TotalTime;
+            // R20 instance: one traveller's entry plan
             if (now < s.NextEntryPlan) { return false; }
             s.NextEntryPlan = now + 1.0;
             if (!Trail.EntryOf(lead, site, out Vector2 inside, out Vector2 before)) { return false; }

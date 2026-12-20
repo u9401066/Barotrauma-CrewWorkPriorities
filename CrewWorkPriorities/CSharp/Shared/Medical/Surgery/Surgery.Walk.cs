@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
                 var plan = new Plan { Station = bed, Need = need, Eta = Eta(c, bed), Why = need.Why };
                 var job = StartJob(c, plan, c, How.Walk);
                 job.Walker = new AIObjectiveWalkToBed(c, manager, bed);
+                // V1 reflex: a conscious bot patient walks itself to a bed (its own care, nobody else sent)
                 manager.AddObjective(job.Walker);
             }
         }
@@ -84,9 +85,12 @@ namespace CrewWorkPriorities
                     Note(p, $"先不叫玩家去開刀：{early}");
                     continue;
                 }
-                string reason = need.Surgical ? need.Why : $"{need.Why}";
-                string ask = need.Surgical && Settings.Players ? "躺上去，我來開刀" : "躺上去或站在床邊兩公尺內，比較安全";
-                string text = $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。";
+                // 2.22.10 (§3.7; the 2.22.9 "left for later" <Bed reason> ids): the call is a line in three languages, the need said
+                // by NeedWords (a <Bed reason> row by its affliction's game name outside zh-TW); the console keeps need.Why.
+                string reason = need.Why;
+                string text = need.Surgical && Settings.Players
+                    ? Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)))
+                    : Lines.Get("care.bed.call", "[player]，你[reason]，到[room]的病床旁邊躺上去或站在床邊兩公尺內，比較安全。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)));
                 // 2.22.8 (8M-10, <CareFixes surgerycall>): the surgeon says it, or the nearest caregiver says the surgeon will come.
                 bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
                 if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }

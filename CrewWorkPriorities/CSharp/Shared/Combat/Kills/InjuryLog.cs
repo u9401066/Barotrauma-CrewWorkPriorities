@@ -218,6 +218,7 @@ namespace CrewWorkPriorities
                     try { FriendlyHit?.Invoke(attacker, victim, weapon); }
                     catch (Exception e) { ModLog.Error("InjuryLog.FriendlyHit", e); }
                 }
+                // R20 instance: one victim's tally, logged at most every Settings.Every
                 if (now - tally.LastLogged < Settings.Every) { return; }
                 int count = tally.Hits;
                 float total = tally.Damage;
@@ -307,20 +308,6 @@ namespace CrewWorkPriorities
             if (victim == null || attacker == null || !hitFrom.TryGetValue((victim, attacker), out var hit)) { return double.NegativeInfinity; }
             melee = hit.Melee;
             return hit.At;
-        }
-
-        /// <summary>Hits by <paramref name="by"/> (null: anyone of the crew) on <paramref name="enemy"/> in the last <paramref name="seconds"/>, melee only if asked.</summary>
-        internal static int HitsOn(Character enemy, Character by, double seconds, bool meleeOnly)
-        {
-            double now = Timing.TotalTime;
-            int n = 0;
-            for (int i = crewHits.Count - 1; i >= 0; i--)
-            {
-                var h = crewHits[i];
-                if (now - h.At > seconds) { break; }
-                if (h.Victim == enemy && (by == null || h.By == by) && (!meleeOnly || h.Melee)) { n++; }
-            }
-            return n;
         }
 
         /// <summary>The crew's hits on enemies since <paramref name="since"/> (the outcome monitors read them once a second).</summary>

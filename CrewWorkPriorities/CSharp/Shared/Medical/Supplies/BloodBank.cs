@@ -172,7 +172,9 @@ namespace CrewWorkPriorities
         /// <summary>The test harness: decide on the next tick, as if the last draw had started long ago (the other rules stay).</summary>
         internal static void DecideNow()
         {
-            nextUpdate = nextStart = 0;
+            // 2.22.10 (§3.4): the update is a Cadence timer now, whose 0 means "first run, wait the offset": due now instead.
+            nextUpdate = Timing.TotalTime;
+            nextStart = 0;
             lastWhy = disabled = null;
         }
 

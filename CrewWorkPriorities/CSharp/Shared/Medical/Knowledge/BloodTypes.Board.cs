@@ -99,6 +99,7 @@ namespace CrewWorkPriorities
             if (!OnBoard || test.Objective != null || target.Removed || target.IsDead || Known(target) != null || WhyNotTester(medic) != null) { return null; }
             var manager = ((HumanAIController)medic.AIController).ObjectiveManager;
             var objective = new AIObjectiveBloodTest(medic, manager, target, TestPriority);
+            // V1 grant: the blood test the board granted (ActTest)
             manager.AddObjective(objective);
             if (!manager.Objectives.Contains(objective)) { return null; }
             test = (medic, objective, Timing.TotalTime);

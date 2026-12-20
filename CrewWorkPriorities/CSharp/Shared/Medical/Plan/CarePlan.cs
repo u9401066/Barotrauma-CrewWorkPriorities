@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
             public float Clock = float.PositiveInfinity;
             /// <summary>The reason without its source word (Why is rebuilt only when this or the block changes).</summary>
             internal string Reason;
+            /// <summary>2.22.10 (§3.7): the board dead letter's typed reason behind a Board block (None: the board gave none).</summary>
+            internal WhyId BoardWhy;
             /// <summary>The patient's stake (CareStakes.Of with explicitstakes on).</summary>
             public Stake Stake;
             /// <summary>Game seconds the plan's next step or reason last changed (the plan line's ≤ 1 per 10 s).</summary>

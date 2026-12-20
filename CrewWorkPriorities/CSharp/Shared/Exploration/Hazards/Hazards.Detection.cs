@@ -87,6 +87,7 @@ namespace CrewWorkPriorities
         private static SiteItems Items(Submarine site, double now)
         {
             if (!items.TryGetValue(site, out var list)) { items[site] = list = new SiteItems(); }
+            // R20 instance: one site's item list
             if (now < list.Next) { return list; }
             list.Next = now + ListInterval;
             list.Emitters.Clear();

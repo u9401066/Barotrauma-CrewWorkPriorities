@@ -53,8 +53,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Settings.Patrol || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
             Follow(now);
@@ -155,7 +154,7 @@ namespace CrewWorkPriorities
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return; }
             job.Objective = objective;
             jobs[door] = job;
-            // R36 kept doorboard 2.22.10 (2.22.8: with the board deciding doors, the patrol states an intent instead)
+            // R36 kept doorboard 2.23 (2.22.8: with the board deciding doors, the patrol states an intent instead)
             RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
                 held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";

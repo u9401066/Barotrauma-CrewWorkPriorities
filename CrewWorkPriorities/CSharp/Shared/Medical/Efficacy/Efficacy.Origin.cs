@@ -56,6 +56,7 @@ namespace CrewWorkPriorities
             // Neurotrauma's family, from its own registries (never a list of names): the packages of the afflictions it
             // runs, and the add-ons registered with it.
             var family = new HashSet<string>();
+            // R37 nt-presence: its family is read from its own registries (afflictions it runs, add-ons registered with it)
             if (NtBridge.Present)
             {
                 foreach (var c in conditions)
@@ -69,6 +70,7 @@ namespace CrewWorkPriorities
                 if (ItemCatalog.Of(prefab) is not ItemFacts facts || !facts.Treats.Values.Any(v => v > 0f)) { continue; }
                 var id = prefab.Identifier;
                 var package = prefab.ContentPackage;
+                // R37 nt-presence: "native" means vouched by Neurotrauma's own item registry or its family
                 bool native = NtBridge.Present && (nt.Contains(id) || NtBridge.ItemMod(id.Value) != null || (package != null && family.Contains(package.Name)));
                 var claims = new List<string>();
                 foreach (var (key, value) in facts.Treats)
@@ -100,6 +102,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Who would have checked them: Neurotrauma, or (without it) the mods that define those afflictions.</summary>
+        // R37 nt-presence: the console line names the mod itself
         private static string Checker => NtBridge.Present ? NtContract.ModName : "定義那些病症的模組";
 
         /// <summary>From the first bot tick of a round: the console line listing the foreign items, once.</summary>

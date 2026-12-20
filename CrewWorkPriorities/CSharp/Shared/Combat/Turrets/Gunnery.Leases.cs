@@ -309,6 +309,7 @@ namespace CrewWorkPriorities
                 return Seat_Fine;
             }
             if (double.IsNaN(lostAt)) { lostAt = now; }
+            // R20 hold: a lost seat's grace before the lease is dropped
             if (now - lostAt < LostGrace) { return Seat_Fine; }
             lease = null;
             lostAt = double.NaN;

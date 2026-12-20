@@ -10,10 +10,6 @@ namespace CrewWorkPriorities
         /// <summary>Our main sub's turrets that have a controller, as of the last scan (refreshed every 2 s while the gunnery runs).</summary>
         internal static IReadOnlyList<Gun> Guns => guns;
 
-        /// <summary>For the roster's smoke check (2.21.0): a player at the turret's controls as 2.20.7 read it (not a bot: !IsBot), without PlayerWatch.</summary>
-        internal static bool PlayerAtLegacy(Gun g) => g?.Controller?.Item != null &&
-            Character.CharacterList.Any(c => !c.IsDead && !c.IsBot && c.IsAnySelectedItem(g.Controller.Item));
-
         /// <summary>Who sits at its controls right now, conscious (a player or a bot); null: nobody.</summary>
         internal static Character Seated(Gun g)
         {

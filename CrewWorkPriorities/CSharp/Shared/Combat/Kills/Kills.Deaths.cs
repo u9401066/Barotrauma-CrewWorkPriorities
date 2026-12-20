@@ -17,9 +17,6 @@ namespace CrewWorkPriorities
         private static readonly Character.OnDeathHandler OnDeath = Died;
         private static double nextSubscribe;
 
-        /// <summary>Characters subscribed this round (the 敵我、補丁與敵船 group reads it).</summary>
-        internal static int Subscribed => subscribed.Count;
-
         /// <summary>Subscribes every character not yet subscribed, at most once a second; drops the removed ones.</summary>
         private static void Subscribe(double now)
         {

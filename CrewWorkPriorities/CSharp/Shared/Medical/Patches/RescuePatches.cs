@@ -38,22 +38,38 @@ namespace CrewWorkPriorities
             Patches = p =>
             {
                 Resolve(true);
+                // 2.22.10 (SPEC-2.22.10 §3.9, D-10.13): each merged patch names its old bodies' modules (the 17 registrations of
+                // 2.22.5 listed in the header), so the binding report keeps one record per old body under its old module.
+                // Harmony still applies one patch per call: a failure turns every body on that method off together (Ref R6, R71).
                 p.Patch(typeof(AIObjectiveRescue), "Act", typeof(RescuePatches), prefix: nameof(ActPrefix), postfix: nameof(ActPostfix),
-                    args: new[] { typeof(float) }, priority: Patcher.First);
-                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(RescuePatches), prefix: nameof(PriorityPrefix), postfix: nameof(PriorityPostfix));
+                    args: new[] { typeof(float) }, priority: Patcher.First, bodies: Bodies(Owner.FirstAid, Owner.Surgery, Owner.Buddy));
+                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(RescuePatches), prefix: nameof(PriorityPrefix), postfix: nameof(PriorityPostfix),
+                    bodies: Bodies(Owner.Rear, Owner.FirstAid, Owner.Surgery));
                 p.Patch(typeof(AIObjectiveRescue), "GiveTreatment", typeof(RescuePatches), prefix: nameof(GivePrefix), postfix: nameof(GivePostfix),
-                    args: new[] { typeof(float) }, priority: Patcher.First);
-                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(RescuePatches), postfix: nameof(AbandonPostfix));
-                p.Patch(typeof(AIObjectiveRescue), "CheckObjectiveState", typeof(RescuePatches), prefix: nameof(DonePrefix), postfix: nameof(DonePostfix));
-                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.ApplyTreatment), typeof(RescuePatches), postfix: nameof(AppliedPostfix));
+                    args: new[] { typeof(float) }, priority: Patcher.First, bodies: Bodies(Owner.FirstAid, Owner.Surgery));
+                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(RescuePatches), postfix: nameof(AbandonPostfix),
+                    bodies: Bodies(Owner.FirstAid, Owner.Gate));
+                p.Patch(typeof(AIObjectiveRescue), "CheckObjectiveState", typeof(RescuePatches), prefix: nameof(DonePrefix), postfix: nameof(DonePostfix),
+                    bodies: Bodies(Owner.FirstAid, Owner.Knowledge));
+                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.ApplyTreatment), typeof(RescuePatches), postfix: nameof(AppliedPostfix),
+                    bodies: Bodies(Owner.FirstAid));
                 // Item.ApplyTreatment: Efficacy, NeurotraumaCare's limb and BloodBank at VeryHigh (the highest of theirs), BloodTypes at
                 // Normal, where Neurotrauma's and LuaCs's own prefixes are (TreatPatches.cs).
                 p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(TreatPatches), prefix: nameof(TreatPatches.FirstPrefix), postfix: nameof(TreatPatches.FirstPostfix),
-                    args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, priority: HarmonyLib.Priority.VeryHigh);
+                    args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, priority: HarmonyLib.Priority.VeryHigh,
+                    bodies: Bodies(Owner.Efficacy, Owner.NtCare, Owner.Bank));
                 p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(TreatPatches), prefix: nameof(TreatPatches.TypesPrefix), postfix: nameof(TreatPatches.TypesPostfix),
-                    args: new[] { typeof(Character), typeof(Character), typeof(Limb) });
+                    args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, bodies: Bodies(Owner.Types));
             }
         };
+
+        /// <summary>2.22.10 (§3.9): the old modules' names of these owners, for one merged patch's binding records (install time only).</summary>
+        private static string[] Bodies(params Owner[] of)
+        {
+            var names = new string[of.Length];
+            for (int i = 0; i < of.Length; i++) { names[i] = OwnerNames[(int)of[i]]; }
+            return names;
+        }
 
         /// <summary>The features whose patch bodies were merged here (their Module names in <see cref="OwnerNames"/>).</summary>
         internal enum Owner : byte
@@ -91,17 +107,15 @@ namespace CrewWorkPriorities
         internal static string MissingOwners { get; private set; }
 
         /// <summary>
-        /// The old module's body runs now: its module is in the list, and it would be patched now. A module that still installs
-        /// patches of its own answers <see cref="Modules.Patched"/> (its last pass ran without a throw, and the master gate
-        /// keeps it); one whose every patch moved here has none of its own to install or fail, so it runs whenever this module
-        /// is installed (the master gate takes both off together). No allocation.
+        /// The old module's body runs now: its module is in the list, and it would be patched now (<see cref="Modules.Patched"/>:
+        /// its last pass ran without a throw and the master gate keeps it; 2.22.10, §3.9, D-10.12: a module whose every patch
+        /// moved here has none of its own and counts as installed while not gated, so the old workaround here is gone). No allocation.
         /// </summary>
         internal static bool OwnerOn(Owner owner)
         {
             if (!ReferenceEquals(resolvedFrom, Modules.All)) { Resolve(false); }
             var m = owners[(int)owner];
-            if (m == null) { return false; }
-            return m.Patches == null ? !Modules.Gated : Modules.Patched(m.Name);
+            return m != null && Modules.Patched(m.Name);
         }
 
         /// <summary>

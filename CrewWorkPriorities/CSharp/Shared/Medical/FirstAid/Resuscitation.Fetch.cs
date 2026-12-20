@@ -57,16 +57,6 @@ namespace CrewWorkPriorities
             return CprFetch.CallAndCpr;
         }
 
-        /// <summary>The plan's words for the log.</summary>
-        internal static string FetchText(CprFetch plan) => plan switch
-        {
-            CprFetch.AtHand => "身上就有",
-            CprFetch.Runner => "留下 CPR、請人送來",
-            CprFetch.SelfFetch => "自己去拿",
-            CprFetch.CallAndCpr => "先 CPR、呼叫有人送來",
-            _ => "只做 CPR",
-        };
-
         /// <summary>
         /// The score a life-saver needs on vanilla's list so that vanilla gives it rather than keep doing CPR while the
         /// patient's oxygen is below zero (pure). Vanilla compares the list's value times the affliction's own suitability

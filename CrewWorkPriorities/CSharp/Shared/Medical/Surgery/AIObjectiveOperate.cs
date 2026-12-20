@@ -152,6 +152,7 @@ namespace CrewWorkPriorities
             (character.AIController as HumanAIController)?.SteeringManager?.Reset();
             // 2.21.1 (C-09): pulling a patient who drifted out of the bed's range back to it (Surgery.BedRange.cs).
             if (Surgery.PullStep(Op, character, out var pull)) { SteeringManager.SteeringManual(deltaTime, pull); }
+            // R20 instance: this operation's think step
             if (now < nextThink) { return; }
             nextThink = now + 0.25;
             if (Surgery.Think(Op, now)) { IsCompleted = true; }

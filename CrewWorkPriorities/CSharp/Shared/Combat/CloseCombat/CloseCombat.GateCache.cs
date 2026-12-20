@@ -30,9 +30,6 @@ namespace CrewWorkPriorities
         /// <summary>The checked UseWeapon of this frame took its lane verdict from the cache (the round is tested again).</summary>
         private static bool firingFromMemo;
 
-        /// <summary>Kept lane verdicts in use (the 敵我、補丁與敵船 group reads it).</summary>
-        internal static int GateMemos => laneMemo.Count;
-
         /// <summary>
         /// The crewmate in the lane or the blast of this shot (null: clear), with the reason text; from the cache when it is
         /// younger than <see cref="GateMemo"/> for the same enemy and weapon (<paramref name="cached"/> true).

@@ -102,6 +102,7 @@ namespace CrewWorkPriorities
 
         private void Evaluate(double now)
         {
+            // R20 instance: this rescue's check
             if (now < nextCheck) { return; }
             nextCheck = now + CheckInterval;
             if (Patient == null || Patient.Removed || Patient.IsDead) { Fail("傷患已死亡或消失", FailKind.Patient); return; }
@@ -230,6 +231,7 @@ namespace CrewWorkPriorities
             // 2.22.6 (outsideretry): after a retry, out by the run's exit first (the first leg), then the go-to below from outside.
             if (RunMode && LeaveBy(now)) { return; }
             if (goTo != null && goTo.Target != Patient) { RemoveSubObjective(ref goTo); }
+            // R20 instance: this rescue's next go-to
             if (now < nextGoTo) { return; }
             // Follow-style go-to: leaves through an airlock to a target in the water, steers through open gaps, and
             // doesn't give up on a flooded room (the rescuer wears a suit).
@@ -286,6 +288,7 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
+            // R20 instance: this rescue's next go-to
             if (now < nextGoTo) { return; }
             // Like find safety: from outside the way in may lead through an airlock.
             TryAddSubObjective(ref goTo,

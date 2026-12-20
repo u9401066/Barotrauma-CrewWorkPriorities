@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             if (Charge == null || Charge.Removed) { ClearJobs(); return; }
             if (job != Job.Follow) { ForceWalkTemporarily = false; }
             WatchStuck(Timing.TotalTime);
+            CheckAmmoDrop(Timing.TotalTime);
             // In the way of the charge's cutter or gun: nothing else until it's out of the line.
             if (StepAside(deltaTime) || KeepApart(deltaTime)) { return; }
             switch (job)

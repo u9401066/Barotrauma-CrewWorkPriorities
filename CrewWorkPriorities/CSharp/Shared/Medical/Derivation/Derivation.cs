@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         internal static void Refresh()
         {
             ItemCatalog.Build();
-            var nt = NtBridge.Present ? NtBridge.CodedItems() : new List<string>();
+            var nt = NtBridge.CodedItems(); // 2.22.10 (§3.10): empty without Neurotrauma's assembly
             var now = (ItemCatalog.Version, nt.Count);
             if (now == builtFrom && coded != null) { return; }
             builtFrom = now;

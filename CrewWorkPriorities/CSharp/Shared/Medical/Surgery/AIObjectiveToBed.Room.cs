@@ -113,6 +113,7 @@ namespace CrewWorkPriorities
                 wasHolding = true;
                 return;
             }
+            // R20 instance: this carry's next go-to
             if (now < nextGoTo) { return; }
             TryAddSubObjective(ref goTo,
                 () => new AIObjectiveGoTo(target, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f,

@@ -87,9 +87,6 @@ namespace CrewWorkPriorities
         /// <summary>A player is steering right now: the watch steps back at once (priority 0) instead of a second later.</summary>
         public static bool PlayerAtHelm() => PlayerAt() != null;
 
-        /// <summary>For the roster's smoke check (2.21.0): the 2.20.7 reading, without PlayerWatch, whatever the Helm kind's mode.</summary>
-        internal static bool PlayerAtHelmLegacy() => helm != null && Character.CharacterList.Any(c => IsHumanPlayer(c) && AtHelm(c));
-
         /// <summary>
         /// The player steering the main sub (null: none): at our helm, a terminal linked to it or another nav terminal; 2.21.0
         /// with the Helm kind on, our helm through PlayerWatch (one definition, a grace after the player walks away).
@@ -105,8 +102,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.0: an ascend whose Respond stage stopped running goes back to the hold (HelmWatch.Ascend.cs).
             AscendWatchdog(now);
             if (!Settings.Enabled)
@@ -247,6 +243,7 @@ namespace CrewWorkPriorities
             var manager = ai.ObjectiveManager;
             var order = new Order(prefab, MaintainPosition, helm.Item, helm, orderGiver: bot);
             if (manager.CreateObjective(order, 1f) is not AIObjectiveOperateItem created || created.Abandon || !created.CanBeCompleted) { return false; }
+            // V1 grant: the helmsman the board granted (2.22.9: the only way a helmsman is made)
             manager.AddObjective(created);
             if (!manager.Objectives.Contains(created)) { return false; }
             // Vanilla's CreateObjective("steer") moved the hold point to wherever the sub drifted meanwhile (2.22.0: or the ascend's target).

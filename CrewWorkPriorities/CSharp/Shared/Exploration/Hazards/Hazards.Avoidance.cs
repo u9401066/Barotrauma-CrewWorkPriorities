@@ -110,6 +110,7 @@ namespace CrewWorkPriorities
                 }
             }
             wait.Last = now;
+            // R20 instance: one bot's wait at a hazard
             if (now < wait.PassUntil) { return false; }
             if (ahead.Aboard)
             {

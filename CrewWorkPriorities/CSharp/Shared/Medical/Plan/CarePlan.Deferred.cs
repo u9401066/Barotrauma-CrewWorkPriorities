@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             Steps(plan, float.PositiveInfinity, false);
             var key = FollowUpKey(p);
             string reason = Leases.Holder(key)?.Bot != null ? null
-                : !Calm() ? "等平靜再做"
+                : !CalmNow() ? "等平靜再做"
                 : followEnded.TryGetValue(p.ID, out double ended) && now - ended < FollowUpRetry ? "剛處理過，稍後再看"
                 : Unchanged(plan) ? "看過了，原版急救沒有能做的（等病況變化）"
                 : !VanillaTakes(p, now) ? "原版急救看不出要做什麼"
@@ -121,8 +121,11 @@ namespace CrewWorkPriorities
         /// <summary>A patient's follow-up job key (Job, the patient, ErrandSource.CareFollowUp).</summary>
         internal static WorkKey FollowUpKey(Character p) => new WorkKey(WorkKind.Job, p?.ID ?? 0, (int)ErrandSource.CareFollowUp);
 
-        /// <summary>Calm (D-6.8): the ship mode's when it is live, else no crisis by the radio's old rule (Speech.Crisis).</summary>
-        private static bool Calm() => ShipMode.Live ? ShipMode.Calm : !Speech.Crisis();
+        /// <summary>
+        /// Calm (D-6.8): 2.22.10 (§3.6, D-10.6) the ship gate <see cref="ShipGate.Calm"/> (docked or cruising, no incident, no dead
+        /// letter), read from ShipMode once a second (A-10.2); the old fallback to the radio's flags went with shipmode's switch.
+        /// </summary>
+        private static bool CalmNow() => ShipMode.Gate(ShipGate.Calm);
 
         /// <summary>
         /// Once a second from the board jobs' sources (calm): each follow-up plan's CareFollowUp job, unless its
@@ -130,7 +133,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void PublishFollowUps(double now)
         {
-            if (plans.Count == 0 || !Calm()) { return; }
+            if (plans.Count == 0 || !CalmNow()) { return; }
             foreach (var plan in plans.Values)
             {
                 var p = plan.Patient;
@@ -157,7 +160,7 @@ namespace CrewWorkPriorities
         {
             Appraise = Patients.AppraiseCare,
             Act = lease => FollowUpAct(lease, p),
-            Wanted = () => Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) && Calm(),
+            Wanted = () => Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) && CalmNow(),
             Ended = (lease, end, why) => FollowUpEnded(p, end),
             Group = "延後治療",
         };
@@ -182,7 +185,7 @@ namespace CrewWorkPriorities
                 Make = (l, manager) => new AIObjectiveGoTo(p, bot, manager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f,
                     minimumCloseEnoughDistance: FollowUpClose) { PriorityGetter = FollowUpPriority },
                 Done = l => Reached(bot, p),
-                Abort = l => p.Removed || p.IsDead ? "病人不在了" : Calm() ? null : "船上有狀況，延後治療等平靜",
+                Abort = l => p.Removed || p.IsDead ? "病人不在了" : CalmNow() ? null : "船上有狀況，延後治療等平靜",
             };
         }
 

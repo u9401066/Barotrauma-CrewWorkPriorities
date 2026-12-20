@@ -71,6 +71,7 @@ namespace CrewWorkPriorities
         private static void Neurotrauma(StringBuilder sb)
         {
             foreach (var line in NtContract.Report(out _)) { sb.AppendLine(line); }
+            // R37 nt-presence: the report reads Neurotrauma's own registries
             if (!NtBridge.Present) { return; }
             sb.AppendLine(NeurotraumaLine());
             sb.AppendLine($"  血液分析儀看得到：{string.Join("、", NtBridge.AnalyzerShows())}");

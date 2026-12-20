@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
                 if (stow.moveItemObjective != null) { stow.moveItemObjective.DropIfFails = false; }
                 return;
             }
+            // R20 instance: this haul's stow retry
             if (Timing.TotalTime < nextStow) { return; }
             stowTarget = item;
             var container = noCabinet.Contains(item) ? null : IsSalvage ? SalvageContainer(item) : Storage.ContainerFor(character, item);

@@ -24,7 +24,10 @@ namespace CrewWorkPriorities
             public Affliction Cause;
             public bool Surgical;
             public string Why = "";
-            /// <summary>2.22.9 (experience-2): the surgical need's affliction, game-localized, for the line id care.need.surgery (null: a medical.xml row, whose reason is free text).</summary>
+            /// <summary>
+            /// 2.22.9 (experience-2): the need's affliction, game-localized, for the line ids care.need.surgery and (2.22.10, a
+            /// medical.xml &lt;Bed&gt; row's) care.need.bed (null: none known).
+            /// </summary>
             public string WhyWhat;
             public float MaxEta = float.PositiveInfinity;
             public bool Ventilation => Row?.Kind == "ventilate";
@@ -139,7 +142,7 @@ namespace CrewWorkPriorities
                 {
                     if (row.Who == "down" ? !down : row.Who == "awake" && down) { continue; }
                     if (!RowHolds(row, patient, scans, out var cause)) { continue; }
-                    need = new Need { Row = row, Cause = cause, Why = row.Reason, MaxEta = row.MaxEta };
+                    need = new Need { Row = row, Cause = cause, Why = row.Reason, MaxEta = row.MaxEta, WhyWhat = cause?.Prefab?.Name.Value };
                     break;
                 }
                 if (need != null) { break; }

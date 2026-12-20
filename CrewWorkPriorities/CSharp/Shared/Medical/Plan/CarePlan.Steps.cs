@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
                 {
                     strongest = a.Strength;
                     plan.Required = f.Required;
-                    plan.NtRule = f.NtItem && NtBridge.Present && !NtVanillaCheck();
+                    plan.NtRule = f.NtItem && !NtVanillaCheck(); // NtItem is only set with Neurotrauma's registry (2.22.10, §3.10)
                 }
                 if (f.Then != null && GivenOn(health, a, f)) { plan.Deferred.Add((a.Identifier, f.Then, f.Surgical)); }
             }
@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
                 if (surgical || !first) { continue; }
                 first = false;
                 f.Required = MedicalSkill(r.Skill);
-                f.NtItem = f.Required > 0f && NtBridge.Present && NtBridge.ItemMod(r.Item.Value) != null;
+                f.NtItem = f.Required > 0f && NtBridge.ItemMod(r.Item.Value) != null; // null without its assembly (2.22.10, §3.10)
             }
             facts[affliction] = f;
             return f;

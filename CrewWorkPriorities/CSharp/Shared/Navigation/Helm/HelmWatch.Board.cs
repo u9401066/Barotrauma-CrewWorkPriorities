@@ -214,6 +214,7 @@ namespace CrewWorkPriorities
                 approach = (now, dist, false);
                 return false;
             }
+            // R20 hold: the approach reading's age
             if (now - approach.At < ApproachWindow) { return approach.Shrank; }
             bool shrank = dist < approach.Dist - ApproachStep;
             approach = (now, dist, shrank);

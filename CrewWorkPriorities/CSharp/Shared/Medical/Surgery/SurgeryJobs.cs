@@ -368,11 +368,12 @@ namespace CrewWorkPriorities
                 rec.NoneAt = now;
                 CountNone(why);
                 Log.Key(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → 沒人能做（{why}）", Color.Orange);
-                // The gate's words are zh free text (experience-2): a non-Chinese speech language says the generic care.why.busy.
+                // The gate's words are zh free text (experience-2): 2.22.10 (§3.7) says them as written in zh-TW and by their WhyId
+                // in any other language (FreeWhy; an unknown gate reads as Busy), the detail stays in the line above.
                 // 2.22.9 review (experience-7): an outsider already told on the radio (Surgery.TellNoOperation) is not said twice.
                 if (!Surgery.ToldNoOperation(p) && Surgery.NearestBot(p) is Character speaker)
                 {
-                    Speech.Say(speaker, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.none", "[patient]需要開刀，可是沒人能做：[reason]。", ("patient", p.DisplayName), ("reason", Lines.Free(why, "care.why.busy", "能去的人都在忙"))),
+                    Speech.Say(speaker, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.none", "[patient]需要開刀，可是沒人能做：[reason]。", ("patient", p.DisplayName), ("reason", FreeWhy.Words(WhyId.None, why, WhyId.Busy))),
                         $"cwpsurgerynone{p.ID}", (float)NoneEvery);
                 }
             }

@@ -76,6 +76,31 @@ namespace CrewWorkPriorities
         /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the 戰鬥協助 round line reads it).</summary>
         internal static int AmmoDrops { get; private set; }
 
+        /// <summary>2.22.10 live check (escortammo): drops after which the gun still had no spare rounds 30 s later (this round).</summary>
+        internal static int AmmoDropsUnfed { get; private set; }
+
+        /// <summary>How long after a drop the live check looks at the gun's rounds again (s).</summary>
+        private const double AmmoDropCheck = 30.0;
+        /// <summary>When this escort last dropped clutter for rounds (NaN: none pending).</summary>
+        private double ammoDropAt = double.NaN;
+        /// <summary>The ammo need that drop was for.</summary>
+        private KitNeed ammoDropNeed;
+
+        /// <summary>
+        /// 2.22.10 live check (escortammo): <see cref="AmmoDropCheck"/> s after a drop, the need it made room for still has
+        /// less than one stack: counted once with one line (the drop cost a piece of clutter and fed nothing).
+        /// </summary>
+        private void CheckAmmoDrop(double now)
+        {
+            if (double.IsNaN(ammoDropAt) || now - ammoDropAt < AmmoDropCheck) { return; }
+            ammoDropAt = double.NaN;
+            var need = ammoDropNeed;
+            ammoDropNeed = null;
+            if (need == null || character.IsDead || need.Have() >= 1f) { return; }
+            AmmoDropsUnfed++;
+            Escort.Log(character, $"（自檢）{AmmoDropCheck:0} 秒前為了 {need.Label} 放下雜物，槍還是沒有備彈（escortammo）", Color.Orange);
+        }
+
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-7, &lt;CombatFixes escortammo&gt;): in combat, aboard its own sub, the escort's gun has no
         /// spare rounds left and no slot is free for a stack: making way for it is worth a piece of clutter (12-18: 「身上沒空位放
@@ -107,6 +132,8 @@ namespace CrewWorkPriorities
             if (drop.GetRootInventoryOwner() == character) { return false; }
             haul.Remove(drop);
             AmmoDrops++;
+            ammoDropAt = Timing.TotalTime;
+            ammoDropNeed = need;
             Escort.Log(character, $"戰鬥中 {need.Label} 用完、身上沒空位 → 把最不值錢的 {drop.Name} 放在 {Storage.HullName(character.CurrentHull)} 的地上，騰位拿彈藥（escortammo）", Color.Orange);
             return RoomFor(need);
         }
@@ -224,8 +251,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Stray things the kit waits for (on their way to a cabinet, not just failed). The smoke check reads it.</summary>
         internal IEnumerable<Item> WaitingForRoom(double now) => haul.Where(i => !i.Removed && i.GetRootInventoryOwner() == character && !OnCooldown(i, now));
-
-        /// <summary>Whether a put-away of the item failed a moment ago (the smoke check reads it).</summary>
-        internal bool NoPlaceFor(Item item) => OnCooldown(item, Timing.TotalTime);
     }
 }

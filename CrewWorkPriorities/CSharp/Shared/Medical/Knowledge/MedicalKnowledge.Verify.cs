@@ -164,13 +164,6 @@ namespace CrewWorkPriorities
             return makerItems.Contains(item);
         }
 
-        /// <summary>The declarations noted as not backed, for the self-test.</summary>
-        internal static IEnumerable<(Identifier Item, Identifier Affliction, bool OnlyUser)> UnbackedPairs()
-        {
-            Build();
-            return unbacked.Select(p => (p.Key.Item, p.Key.Affliction, p.Value)).ToList();
-        }
-
         /// <summary>
         /// Everything there the item would treat is not to be used (<see cref="NoUse"/>): why ("沒有效果" when learnt, else
         /// what is wrong with the declaration), or null.

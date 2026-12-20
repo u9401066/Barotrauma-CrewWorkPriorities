@@ -239,8 +239,7 @@ namespace CrewWorkPriorities
                 return;
             }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + 1.0;
+            if (!Cadence.Due(ref nextUpdate, now, 1.0)) { return; }
             for (int i = doses.Count - 1; i >= 0; i--)
             {
                 var d = doses[i];

@@ -124,6 +124,7 @@ namespace CrewWorkPriorities
         {
             if (manager == null || bot == null || bot.IsDead || manager.Objectives.Any(o => o is AIObjectiveComeAboard)) { return false; }
             retry[bot] = Timing.TotalTime + Retry;
+            // V1 reflex: the bot's own way back aboard (self-safety, stranded outside or sent home by a feature's safety rule)
             manager.AddObjective(new AIObjectiveComeAboard(bot, manager));
             Log.Line($"[CWP 回船] {bot.Name} {why} → 回主艦", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Return, say, $"cwpsitehome{bot.ID}", 60f);

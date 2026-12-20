@@ -234,18 +234,6 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>
-        /// Where a stretcher would take this patient now by the 2.22.5 rule (for the plan's Carry step): the bed transfer's room,
-        /// a busy medic's, the medbay or the nearest safe room; null: stay (a free medic is coming, or nowhere better).
-        /// </summary>
-        internal static Hull CarryDestination(Character patient, out string why)
-        {
-            why = null;
-            if (patient?.CurrentHull == null) { return null; }
-            var to = Destination(patient, out why, out var bed);
-            return to == null || (to == patient.CurrentHull && bed == null) ? null : to;
-        }
-
         /// <summary>Round start: the resupply jobs, and (2.22.9 recheck 2, r2b-1) the stretcher scan's last publishing pass.</summary>
         private static void ResetBoard()
         {

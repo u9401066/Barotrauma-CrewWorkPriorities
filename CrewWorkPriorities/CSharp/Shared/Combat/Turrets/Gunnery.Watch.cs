@@ -107,6 +107,7 @@ namespace CrewWorkPriorities
             // 2.21.0: with the watch on the work board its lease's park (20 s away while someone could stand in) hands it
             // over (WatchParked, Gunnery.Board.cs); this away clock only runs without a lease (2.20.7).
             if (WatchOn && Live(watchLease)) { return; }
+            // R20 hold: the watcher's absence before a stand-in
             if (now - awaySince < HandoverDelay) { return; }
             // A stand-in (代班) by the roster; with a contact out there the best free gunner (else the contact rule
             // would replace a weak stand-in at the next update).
@@ -190,6 +191,7 @@ namespace CrewWorkPriorities
         private static Gun Ahead(Character bot, Gun gun, Submarine mainSub, double now)
         {
             if (!Settings.WatchAhead || !Moving(mainSub) || lead != null || contacts.Values.Any(c => now - c.Seen <= TrackHorizon)) { return null; }
+            // R20 hold: the heading must hold HeadingHold before the watch turns
             if (now - headingMoveAt < HeadingHold) { return null; }
             var v = mainSub.Velocity;
             if (CoversHeading(gun, v)) { return null; }

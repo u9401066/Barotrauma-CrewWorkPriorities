@@ -31,9 +31,6 @@ namespace CrewWorkPriorities
         /// <summary>Violations this round, all checks.</summary>
         internal static int Wrong { get; private set; }
 
-        /// <summary>Violations of one check this round (1..8).</summary>
-        internal static int WrongOf(int check) => check > 0 && check < wrong.Length ? wrong[check] : 0;
-
         /// <summary>The last few violation lines, newest last.</summary>
         internal static IReadOnlyList<string> LastWrong => lastWrong;
 

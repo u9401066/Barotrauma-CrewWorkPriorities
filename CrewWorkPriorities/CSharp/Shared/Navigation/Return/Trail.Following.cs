@@ -138,6 +138,7 @@ namespace CrewWorkPriorities
                 if (chase.Count > 64) { chase.Clear(); }
                 chase[bot] = state = new Chase { LastProgress = now };
             }
+            // R20 instance: one follower's pause
             if (now < state.PauseUntil) { return false; }
             if (now >= state.NextScan || state.Index >= points.Count)
             {

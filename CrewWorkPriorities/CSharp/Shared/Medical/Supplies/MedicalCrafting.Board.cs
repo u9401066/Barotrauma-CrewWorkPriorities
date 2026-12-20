@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             if (!OnBoard || !MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            if (normalWanted && job == null && now >= idleUntil && Quiet()) { PublishNormal(); }
+            if (normalWanted && job == null && now >= idleUntil && MayCraft()) { PublishNormal(); }
             if (Fixes.CareCraftInCrisis.On) { PublishCrisis(now); }
         }
 
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = AppraiseNormal,
                 Act = ActNormal,
-                Wanted = () => OnBoard && Quiet() && (job == null || (job.CrisisFor == null && job.Lease != null && job.Lease.Key.Equals(key))),
+                Wanted = () => OnBoard && MayCraft() && (job == null || (job.CrisisFor == null && job.Lease != null && job.Lease.Key.Equals(key))),
                 Ended = Ended,
                 Group = BoardGroup,
             });
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease.Bot;
             double now = Timing.TotalTime;
-            if (!OnBoard || job != null || boardFabs == null || bot?.AIController is not HumanAIController ai || !Quiet()) { return null; }
+            if (!OnBoard || job != null || boardFabs == null || bot?.AIController is not HumanAIController ai || !MayCraft()) { return null; }
             if (!StartFor(bot, ai, BoardDuty(bot), boardFabs, boardDecons, now) || job == null)
             {
                 idleUntil = now + IdleAfterEmptyGrant;

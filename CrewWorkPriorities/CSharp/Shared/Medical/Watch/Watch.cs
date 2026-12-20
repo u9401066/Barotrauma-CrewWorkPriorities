@@ -121,8 +121,7 @@ namespace CrewWorkPriorities
             bool trends = Efficacy.On;
             if (!On && !trends) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + 1.0;
+            if (!Cadence.DueNow(ref nextUpdate, now, 1.0)) { return; }
             bool rows = On && MedicalKnowledge.HasWatchRows;
             if (!rows && !trends) { return; }
             foreach (var c in Character.CharacterList)

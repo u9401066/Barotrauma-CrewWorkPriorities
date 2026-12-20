@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             float seconds = fab != null ? CraftSeconds(job.Batch.Recipe, fab, bot, now) : float.NaN;
             // Its take-out is offered from this record (supplies-1): the walk, the batch and the settle time of a normal batch.
             crisisBatches[remedy] = (p, now + (float.IsNaN(seconds) ? 0.0 : seconds * 1.5) + Settle);
-            string crisis = Calm() ? "救命做藥" : "戰鬥中做藥";
+            string crisis = ShipMode.Gate(ShipGate.MedicalCraft) ? "救命做藥" : "戰鬥中做藥";
             Log.Key(LogArea.Medical, $"[CWP 醫藥] {crisis}：{bot.Name} 做 1 批 {t.Name}（擋住 {p.Name} 的救命治療；{(float.IsNaN(seconds) ? "時間不明" : $"約 {seconds:0} 秒")}；人命 {stake.Lives:0.##}）", Color.Orange);
             string line = Lines.Get("care.craft.crisis", "船上沒有[item]，[patient]等著用，我去做！", ("item", t.Name), ("patient", p.Name));
             Speech.Say(bot, Talk.Report, Topic.Medic, line, "cwpcraftcrisis", $"craftcrisis:{p.ID}:{remedy}", stake, 60f);

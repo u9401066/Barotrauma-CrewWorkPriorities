@@ -25,11 +25,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Blood types are in play (2.22.6 §3.13): Neurotrauma's code is there, or an adapter declared the BloodTypes capability.
-        /// NtBridge.Present stays in the test so that a cwp_board legacy round or &lt;Integrations neurotrauma="false"&gt;
-        /// (which clear the adapter's facts) keeps the transfusion logic (2.22.6 review).
+        /// Blood types are in play (2.22.6 §3.13): an adapter declared the BloodTypes capability. 2.22.10 (§3.10, D-10.11):
+        /// Neurotrauma's code declares it whenever it is loaded, whatever &lt;Integrations neurotrauma&gt; says, so the
+        /// transfusion logic stays with the switch off (the 2.22.6 review's reason for the old presence test).
         /// </summary>
-        internal static bool HasBloodTypes => NtBridge.Present || Capabilities.Has(Capability.BloodTypes);
+        internal static bool HasBloodTypes => Capabilities.Has(Capability.BloodTypes);
 
         /// <summary>One of Neurotrauma's blood packs.</summary>
         internal static bool IsBloodPackItem(Identifier item) => IsBloodPack(item);
