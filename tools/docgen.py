@@ -176,22 +176,43 @@ def labels(repo, lang_file):
     return {el.tag.lower(): (el.text or '').strip() for el in ET.parse(path).getroot()}
 
 
-def notes(repo):
-    """'section.attr' (lower case) -> the first sentence of its priorities.xml note (the comment before the element)."""
+# A run of comments right before an element: each comment of the run is bound separately (2.22.10 review docs-1: one lazy
+# "<!--(.*?)-->" over the run joined every comment of it, so <Speech enabled> got the surgery note before it).
+NOTE_RUN = re.compile(r'((?:<!--(?:(?!-->).)*-->\s*)+)<(\w+)\s([^>]*?)/?>', re.S)
+
+
+def notes(repo, shipped=None):
+    """'section.attr' (lower case) -> the first sentence of its priorities.xml note (the comments right before the element:
+    the last one first, then earlier ones back to the first that names another section; an element's plain "enabled" takes
+    the last of those that does not open with another attribute's name). <paramref>shipped</paramref>, a dict, gets each attribute's shipped value (docs-11)."""
     text = read(repo, 'CrewWorkPriorities/priorities.xml')
     start = text.find('<CrewWorkPriorities ')
     out = {}
-    for m in re.finditer(r'<!--(.*?)-->\s*<(\w+)\s([^>]*?)/?>', text[start:], re.S):
-        comment, section, attrs = m.group(1), m.group(2).lower(), m.group(3)
-        flat = re.sub(r'\s+', ' ', comment).strip()
-        for attr in re.findall(r'(\w+)="', attrs):
+    for m in NOTE_RUN.finditer(text[start:]):
+        run, section_name, attrs = m.group(1), m.group(2), m.group(3)
+        section = section_name.lower()
+        comments = [re.sub(r'\s+', ' ', c).strip() for c in re.findall(r'<!--(.*?)-->', run, re.S)]
+        owned = [comments[-1]]
+        for c in reversed(comments[:-1]):
+            if set(re.findall(r'<([A-Z]\w*)[\s>]', c)) - {section_name}:
+                break
+            owned.append(c)
+        for attr, value in re.findall(r'(\w+)="([^"]*)"', attrs):
             key = f'{section}.{attr.lower()}'
-            hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(="[^"]*")?\s*[：:]', flat)
-            if hit:
-                sentence = flat[hit.start():]
-            elif attr.lower() == 'enabled':
-                sentence = flat
-            else:
+            if shipped is not None:
+                shipped.setdefault(key, value)
+            sentence = None
+            for flat in owned:
+                hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(="[^"]*")?\s*[：:]', flat)
+                if hit:
+                    sentence = flat[hit.start():]
+                    break
+            if sentence is None and attr.lower() == 'enabled':
+                # The section's own note: the last owned comment that does not open with another attribute's name.
+                names = {a.lower() for a, _ in re.findall(r'(\w+)="([^"]*)"', attrs)}
+                general = [c for c in owned if (re.match(r'\w+', c) or [''])[0].lower() not in names]
+                sentence = general[0] if general else owned[0]
+            if sentence is None:
                 continue
             sentence = re.split(r'(?<=[。；])', sentence, maxsplit=1)[0].strip().rstrip('；')
             out.setdefault(key, sentence if len(sentence) <= 160 else sentence[:159] + '…')
@@ -231,7 +252,8 @@ def settings_doc(repo, tsv):
     tabs, rows = read_tsv(tsv)
     layout = Layout(repo)
     en, zh = labels(repo, 'Labels.English.xml'), labels(repo, 'Labels.TraditionalChinese.xml')
-    note = notes(repo)
+    shipped = {}
+    note = notes(repo, shipped)
     retired, kept = retired_rows(repo)
     by_tab = {t: [] for t in tabs}
     counts = {}
@@ -266,7 +288,8 @@ def settings_doc(repo, tsv):
             else:
                 span = ''
             out.append('| ' + ' | '.join([
-                f'`{name}`', KIND_WORDS[kind], cell(r['default']), cell(span), APPLIES[layout.applies(r)],
+                # docs-11: a text key with no schema default shows the value priorities.xml ships.
+                f'`{name}`', KIND_WORDS[kind], cell(r['default'] or shipped.get(r['key'], '')), cell(span), APPLIES[layout.applies(r)],
                 cell(en.get(r['label'], '')), cell(zh.get(r['label'], '')), cell(note.get(r['key'], ''))]) + ' |\n')
     out.append('\n## Kept restore switches / 暫留的還原開關\n\n')
     out.append('Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到 2.23 決定。\n\n')
@@ -435,8 +458,12 @@ def tags_doc(repo):
 
 
 def check_settings_names(repo, rows, retired):
-    """V8: every <Section attr> a hand doc names exists or is retired (only for sections the schema knows)."""
+    """V8: every <Section attr> a hand doc names exists or is retired (only for sections the schema knows). 2.22.10 review
+    docs-2: an old migration key (its English label starts "Old:", e.g. <HomePort enabled>, read only when the new key is not
+    written) named on an "Off:" / "關：" line fails: it turns nothing off while the shipped file writes the new key."""
     keys = {r['key'] for r in rows}
+    en = labels(repo, 'Labels.English.xml')
+    legacy = {r['key'] for r in rows if en.get(r['label'], '').startswith('Old:')}
     gone = {f'{s.lower()}.{a.lower()}' for s, a, _, _ in retired}
     sections = {r['section'].lower() for r in rows if r['section']} | {'crewworkpriorities'} | {k.split('.', 1)[0] for k in gone}
     problems = []
@@ -453,6 +480,8 @@ def check_settings_names(repo, rows, retired):
                     key = attr if sec == 'crewworkpriorities' else f'{sec}.{attr}'
                     if key not in keys and key not in gone:
                         problems.append(f'{doc}:{n}: <{section} {attr}> is neither a setting nor a retired key')
+                    elif key in legacy and re.search(r'Off:|關：|關掉', line):
+                        problems.append(f'{doc}:{n}: <{section} {attr}> is an old migration key (read only when the new key is not written): name the new key as the off switch')
     return problems
 
 

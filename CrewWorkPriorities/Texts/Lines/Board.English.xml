@@ -58,4 +58,6 @@
   <cwpline.why.saving>saving someone</cwpline.why.saving>
   <cwpline.why.other>unknown reason</cwpline.why.other>
   <cwpline.why.hurt>hurt</cwpline.why.hurt>
+  <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
+  <cwpline.why.ontheway>still on the way</cwpline.why.ontheway>
 </infotexts>

@@ -51,5 +51,7 @@ namespace CrewWorkPriorities
         Other,
         /// <summary>C0 addition (§3.3): hurt and needing care (the departure's 受傷).</summary>
         Hurt,
+        /// <summary>2.22.10 review (departure-5): still on the way (the departure's walk aboard is running).</summary>
+        OnTheWay,
     }
 }

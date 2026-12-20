@@ -178,13 +178,19 @@ def _at(rev, path, cache):
 
 
 def check_history(get):
-    """HISTORY: moved sections verbatim against the newest tag that still had them; each version once per language."""
+    """HISTORY: moved sections verbatim against the newest tag that still had them; each version once per language; every
+    version of the newest tag's changelog still somewhere (CHANGELOG or docs/history), and a published section still in the
+    changelog unchanged against that tag (2.22.10 review docs-8)."""
     problems, moved, cache = [], 0, {}
     tags = _tags()
     for lang, top in (('en', 'CHANGELOG.md'), ('zh-TW', 'CHANGELOG.zh-TW.md')):
         seen = {}
-        for version, _ in _sections(_text(get(top))):
+        newest = _at(tags[0], top, cache) if tags else {}
+        for version, body in _sections(_text(get(top))):
             seen.setdefault(version, []).append(top)
+            if version in newest and newest[version] != body:
+                problems.append(f'{top}: [{version}] differs from {top} at {tags[0]} (a published section is never '
+                                'rewritten; a correction is a new entry)')
         suffix = '.zh-TW.md' if lang == 'zh-TW' else '.md'
         for path in sorted(p for p in _tracked('docs/history/') if re.match(r'^docs/history/CHANGELOG-[^/]+$', p)):
             if (lang == 'zh-TW') != path.endswith('.zh-TW.md') or not path.endswith(suffix):
@@ -199,6 +205,8 @@ def check_history(get):
                     problems.append(f'{path}: [{version}] differs from {top} at {source} (move published sections verbatim; '
                                     'a correction is a new entry)')
         problems += [f'[{v}] appears {len(w)} times in the {lang} changelogs: {", ".join(w)}' for v, w in sorted(seen.items()) if len(w) > 1]
+        problems += [f'[{v}] of {top} at {tags[0]} is in neither {top} nor docs/history (a published section is moved, '
+                     'never dropped)' for v in sorted(newest) if v not in seen]
     return not problems, f'HISTORY moved_sections={moved} tags={len(tags)} problems={len(problems)}', problems
 
 

@@ -1,9 +1,11 @@
 # Changelog: 2.1.0 to 2.19.1
 
-Moved verbatim from `CHANGELOG.md` at the `v2.22.9` tag in 2.22.10 (Constitution Art. 13: a published section is
-moved, never rewritten; the pre-commit hook's HISTORY check compares every section with that tag). What changed
+Moved verbatim from `CHANGELOG.md` at the `v2.22.9` tag in 2.22.10 (Constitution Art. 13, v1.0.2: a published
+section is never rewritten, only moved verbatim to docs/history/; the pre-commit hook's HISTORY check compares every section with that tag). What changed
 later, and which of these behaviours a later version replaced, is in the roll-up at the top of
 [`CHANGELOG.md`](../../CHANGELOG.md). [What is where](README.md). [繁體中文](CHANGELOG-2.1-2.19.zh-TW.md)
+Links inside the moved sections are relative to the repository root (they were written for `CHANGELOG.md`): from
+this folder, read `docs/X.md` as `../X.md`.
 
 ## [2.19.1] - 2026-12-03
 

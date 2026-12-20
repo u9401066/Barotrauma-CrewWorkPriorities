@@ -576,7 +576,8 @@ def select(scope):
     # tools/replay compiles Runner.cs and Domain/ only, and the machine checker runs Domain/Machines/MachineCatalog.All().
     machines = [p for p in files if p.startswith(SHARED + 'Domain/') or p.startswith('tools/replay/')]
     settings = [p for p in files if p.startswith(SHARED + 'Foundation/Configuration/') or re.search(r'(^|/)(SchemaLayout[^/]*|[^/]+\.Settings)\.cs$', p)
-                or p.startswith('CrewWorkPriorities/Texts/Settings/') or p in ('tools/settings_labels.py', 'tools/inspect/Settings.cs')]
+                or p.startswith('CrewWorkPriorities/Texts/Settings/') or p in ('tools/settings_labels.py', 'tools/inspect/Settings.cs')
+                or re.search(r'^CrewWorkPriorities/(.+/)?medical[^/]*\.xml$', p)]  # 2.22.10 review spec-8: fix= names
     settings += [p for p in any_text(shared_cs, SETTINGS_RX) if p not in settings]
     digest = [p for p in files if p == 'tools/digest.py' or p.startswith('tools/samples/')]
     wraps = [r for r in A4_WRAPS if SHARED + r in has]
@@ -588,6 +589,10 @@ def select(scope):
               or p.startswith(SHARED + 'Domain/Machines/') or p.startswith('CrewWorkPriorities/Texts/Settings/')
               or p.startswith('tools/replay/') or re.match(r'^CrewWorkPriorities/Integrations/[^/]+/integration\.xml$', p)
               or p in DOCGEN_INPUTS]
+    # 2.22.10 review (docs-10): docgen also reads every [CWP tag] print, its file and every "Ref Rn" cite in the code, so a
+    # feature file that touches one of those selects DOCGEN too (not only the next commit that stages a doc).
+    docgen += [p for p in any_text([p for p in files if p.startswith('CrewWorkPriorities/') and p.endswith(('.cs', '.lua'))],
+                                   re.compile(r'\[CWP |Journal\.Note\(|\bRef R\d|new SettingsSection\(')) if p not in docgen]
     lines_files = [p for p in files if p.startswith('CrewWorkPriorities/Texts/') or p in ('tools/texts-families.txt', '.githooks/doccheck.py')]
     lines_files += [p for p in any_text(cs, re.compile(r'\bLines\.')) if p not in lines_files]
     history = [p for p in files if re.match(r'^CHANGELOG(\.zh-TW)?\.md$', p) or p.startswith('docs/history/') or p == '.githooks/doccheck.py']

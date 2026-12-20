@@ -142,47 +142,67 @@ namespace CrewWorkPriorities
             FreeNeed need;
             try { need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer); }
             catch (Exception e) { Strike(offer.Key.Kind, e); return; }
-            int made = BidWith(offer, spec, bots, consider, need);
+            int made = BidWith(offer, spec, bots, consider, need, scope: true);
+            // 2.22.10 review (invariants-3): the docked scope never leaves work unbid. When every bot aboard it kept failed later
+            // (appraisal, cost: unreachable, no tool, too far), the station bots bid as well (the scope is undone for this offer).
+            if (made == 0 && scopedNow > 0)
+            {
+                DockScoped -= scopedNow;
+                made = BidWith(offer, spec, bots, consider, need, scope: false);
+            }
             // A cover request (Life with coverclass) saves no life by itself: the one asking goes anyway, so no life floor.
             if (consider && made == 0 && offer.Class == WorkClass.Life && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
         }
 
         /// <summary>2.22.10 (selfcheck-10): bids this round left out by <see cref="DockScope"/> (a station bot, per offer and tick).</summary>
         internal static int DockScoped { get; private set; }
+        /// <summary>The station bots the last bidding pass left out (0: the scope did not act).</summary>
+        private static int scopedNow;
+        /// <summary>The docked scope's F3 line was said this round (once).</summary>
+        private static bool dockScopeSaid;
 
         /// <summary>
         /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; APPROX A-10.10): while docked to our station and the ship is calm
         /// (<see cref="ShipMode.Calm"/>), a crew sub's upkeep or chore (not the home-port kinds Keep, Deliver and Restock) is
         /// bid on by the bots aboard, not by the bots in the station, as the station's own kinds already scope the bots
-        /// aboard. Only when at least one bot outside the station passed the free test: the work never goes unbid because of
-        /// it. Life, ship and station work is never scoped. No allocation (the candidates are compacted in place).
+        /// aboard. Only when at least one bot outside the station passed the free test, and undone for the offer when none of
+        /// those bids (review invariants-3: <see cref="Bid"/> bids again with the station bots): the work never goes unbid because
+        /// of it. Life, ship and station work is never scoped. &lt;BoardFixes dockscope="false"&gt;: no scope (every bot that
+        /// passes the free test bids, as before 2.22.10). The number left out (0: none). No allocation (compacted in place).
         /// </summary>
-        private static void DockScope(in WorkOffer offer)
+        private static int DockScope(in WorkOffer offer)
         {
-            if (candidates.Count < 2 || offer.PinnedTo != 0 || offer.Class < WorkClass.Upkeep) { return; }
+            if (!Fixes.DockScope.On || candidates.Count < 2 || offer.PinnedTo != 0 || offer.Class < WorkClass.Upkeep) { return 0; }
             var kind = offer.Key.Kind;
-            if (kind == WorkKind.Keep || kind == WorkKind.Deliver || kind == WorkKind.Restock) { return; }
-            if (HomeScope.Station == null || !HomeScope.Joined || !ShipMode.Calm) { return; }
+            if (kind == WorkKind.Keep || kind == WorkKind.Deliver || kind == WorkKind.Restock) { return 0; }
+            if (HomeScope.Station == null || !HomeScope.Joined || !ShipMode.Calm) { return 0; }
             var site = Leases.HullOf(offer.SiteHull)?.Submarine;
-            if (site == null || !WorldState.IsCrewSub(site)) { return; }
+            if (site == null || !WorldState.IsCrewSub(site)) { return 0; }
             int aboard = 0;
             foreach (var bot in candidates)
             {
                 if (!HomeScope.InStation(bot)) { aboard++; }
             }
-            if (aboard == 0 || aboard == candidates.Count) { return; }
+            if (aboard == 0 || aboard == candidates.Count) { return 0; }
             int keep = 0;
             for (int i = 0; i < candidates.Count; i++)
             {
                 if (HomeScope.InStation(candidates[i])) { continue; }
                 candidates[keep++] = candidates[i];
             }
-            DockScoped += candidates.Count - keep;
-            candidates.RemoveRange(keep, candidates.Count - keep);
+            int left = candidates.Count - keep;
+            DockScoped += left;
+            candidates.RemoveRange(keep, left);
+            if (!dockScopeSaid)
+            {
+                dockScopeSaid = true;
+                Journal.Verbose(Journal.Board, $"停靠在自家哨站且平靜：船上的雜事先給船上的人（{offer.Label}：站內 {left} 人不競標；船上沒人能做時站內的人照樣競標）");
+            }
+            return left;
         }
 
-        /// <summary>One bidding pass with this need; the number of finite bids (-1: a strike stopped it).</summary>
-        private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need)
+        /// <summary>One bidding pass with this need (<paramref name="scope"/>: with the docked scope); the number of finite bids (-1: a strike stopped it).</summary>
+        private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need, bool scope = true)
         {
             var key = offer.Key;
             candidates.Clear();
@@ -192,7 +212,7 @@ namespace CrewWorkPriorities
                 try { if (Roster.WhyNot(bot, need) == null) { candidates.Add(bot); } }
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }
-            DockScope(offer);
+            scopedNow = scope ? DockScope(offer) : 0;
             // 2.21.1 (4f, 4d): a bot just handed this task over as stuck ("換人吧") isn't bid again while someone else can.
             if (Leases.AnyStalled && candidates.Count > 1 && candidates.Exists(b => !Leases.StalledRecently(b, key))) { candidates.RemoveAll(b => Leases.StalledRecently(b, key)); }
             rowsNow.Clear();
@@ -347,6 +367,8 @@ namespace CrewWorkPriorities
             leaseRows.Clear();
             candidates.Clear();
             DockScoped = 0;
+            scopedNow = 0;
+            dockScopeSaid = false;
             verdicts.Clear();
             askedDry.Clear();
             secondsTo.Clear();

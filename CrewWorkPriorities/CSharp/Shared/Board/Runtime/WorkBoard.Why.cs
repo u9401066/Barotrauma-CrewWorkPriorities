@@ -14,6 +14,9 @@ namespace CrewWorkPriorities
         /// 2.22.10 (§3.7): a reason given only as words (a feed block, a cell's block, a quiet post) as a typed id, by the board's
         /// own words (HazardMap's, the actuator's risk words, the free test's, the caps'); anything else is Other. O(1) string
         /// compares, no allocation. A publisher that knows its reason passes it (WorkFeed.Block's reason) instead.
+        /// 2.22.10 review (experience-3): the appraisals' most common block words are read too (走不到/過不去 → Unreachable,
+        /// 走不開 → Busy, 自己受傷 → Hurt, 沒有有子彈的槍 → NoTool, 沒有能穿的潛水衣 → NoGear), so a life warning names them
+        /// instead of "unknown reason" (APPROX A-10.9: read from the words, the journal keeps the full sentence).
         /// </summary>
         internal static WhyId WhyOfWords(string words)
         {
@@ -26,6 +29,11 @@ namespace CrewWorkPriorities
             {
                 return WhyId.Unreachable;
             }
+            if (words.StartsWith("走不到", StringComparison.Ordinal) || words.StartsWith("過不去", StringComparison.Ordinal)) { return WhyId.Unreachable; }
+            if (words.StartsWith("走不開", StringComparison.Ordinal)) { return WhyId.Busy; }
+            if (words.StartsWith("自己受傷", StringComparison.Ordinal)) { return WhyId.Hurt; }
+            if (words.StartsWith("沒有有子彈的槍", StringComparison.Ordinal)) { return WhyId.NoTool; }
+            if (words.Contains("沒有能穿的潛水衣")) { return WhyId.NoGear; }
             return WhyId.Other;
         }
 
@@ -33,7 +41,8 @@ namespace CrewWorkPriorities
         /// "Every feasible bot went to more important work", with the bots now on Life and Ship work (this solve's grants and
         /// the live leases in those layers; 2.22.2 review fix: the grants alone gave "人命 0、船 0" when the holders kept
         /// theirs). None: the feasible cells weren't worth more than staying idle (gain below the costs). 2.22.10:
-        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work, Other when nothing was worth it.
+        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work, Danger when nothing was worth it
+        /// (review experience-3: the gain was below the risk and the costs, which a player hears as "too dangerous").
         /// </summary>
         private static string Committed(out WhyId why)
         {
@@ -51,7 +60,7 @@ namespace CrewWorkPriorities
             }
             if (life + ship == 0)
             {
-                why = WhyId.Other;
+                why = WhyId.Danger;
                 return "有人能去，但算起來不值得（得的比風險和代價少）";
             }
             // 2.22.10 (§3.7): the hands are saving lives (Saving) or on the ship's work (Busy).

@@ -10,4 +10,11 @@
   <cwpline.departure.who>[name] ([why])</cwpline.departure.who>
   <!-- 2.22.10 (K3, NOTES-K3 §4): more than four names; [list] is the first four, [n] everyone not back. -->
   <cwpline.departure.more>[list] ([n] in all)</cwpline.departure.more>
+  <!-- 2.22.10 review (experience-8): a bot finishing life-critical work in our station before it walks aboard (was a zh-TW literal); [item] is the game's name of the machine or device. -->
+  <cwpline.departure.stay.rescue>I'm saving someone in the station; I'll come aboard when I'm done.</cwpline.departure.stay.rescue>
+  <cwpline.departure.stay.oxygen>I'm changing an oxygen tank in the station; I'll come aboard when I'm done.</cwpline.departure.stay.oxygen>
+  <cwpline.departure.stay.topup>I'm topping up the [item] in the station; I'll come aboard when I'm done.</cwpline.departure.stay.topup>
+  <cwpline.departure.stay.fire>I'm putting out a fire in the station; I'll come aboard when I'm done.</cwpline.departure.stay.fire>
+  <cwpline.departure.stay.leak>I'm patching a breach in the station; I'll come aboard when I'm done.</cwpline.departure.stay.leak>
+  <cwpline.departure.stay.repair>I'm repairing the [item] in the station; I'll come aboard when I'm done.</cwpline.departure.stay.repair>
 </infotexts>

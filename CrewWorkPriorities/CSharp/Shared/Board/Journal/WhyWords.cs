@@ -31,6 +31,7 @@ namespace CrewWorkPriorities
             "fire.why.given",
             "why.other",
             "why.hurt",
+            "why.ontheway",
         };
 
         /// <summary>The Traditional Chinese fallback of each dead-letter id (the text the zh-TW file holds).</summary>
@@ -56,6 +57,7 @@ namespace CrewWorkPriorities
             "滅火器都分給別的火場了",
             "原因不明",
             "受傷",
+            "還在路上",
         };
 
         /// <summary>The line id of each reason for one crew member (index: WhyId; the group wording where no person form differs).</summary>
@@ -81,6 +83,7 @@ namespace CrewWorkPriorities
             "fire.why.given",
             "why.other",
             "why.hurt",
+            "why.ontheway",
         };
 
         /// <summary>The Traditional Chinese fallback of each person id.</summary>
@@ -106,6 +109,7 @@ namespace CrewWorkPriorities
             "滅火器都分給別的火場了",
             "原因不明",
             "受傷",
+            "還在路上",
         };
 
         /// <summary>A dead letter's reason id ("" for None or an unknown value).</summary>

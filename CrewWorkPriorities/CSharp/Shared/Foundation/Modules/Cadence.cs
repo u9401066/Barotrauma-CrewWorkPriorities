@@ -7,7 +7,11 @@
 // Lint R20: new module timers use this instead of a raw "if (now < next) return; next = now + step" pair.
 // 2.22.10 K1 (SPEC-2.22.10 §3.4, §10.3 計時器): the timers due on one frame are counted (two ints, no allocation), the peak after
 // the first minute is kept for the self-check (a) and the 效能 line; DueNow records its sites' files once (a small set, filled at
-// the first call of each site) for the self-check (b) against C0's life-critical table (NOTES-C0-timers, LifeFiles below).
+// the first call of each site) for the self-check (b) against C0's life-critical table (decisionLog G23, LifeFiles below).
+// 2.22.10 review (invariants-1): only the timers the offset can spread are counted (Due with a step over 1 s). The 1 s and
+// faster module timers and the DueNow ones fire every second by design, on the first module tick after their time (Modules.Tick
+// runs when a bot re-ranks its work, so with few bots one frame holds them all, about 30); counting them made the check fail
+// in every round. The check now asks what V1b is about: that the slower timers do not pile up on one frame.
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -56,7 +60,7 @@ namespace CrewWorkPriorities
         /// <summary>DueNow sites outside <see cref="LifeFiles"/> (their relative paths; self-check 計時器 (b)).</summary>
         private static readonly List<string> strayNow = new List<string>();
 
-        /// <summary>2.22.10: the most timers due on one frame after the round's first minute (self-check (a), the 效能 line).</summary>
+        /// <summary>2.22.10: the most spread timers (Due, step over 1 s) due on one frame after the round's first minute (self-check (a), the 效能 line).</summary>
         public static int FramePeak { get; private set; }
         /// <summary>2.22.10: the round second of <see cref="FramePeak"/> (since the first counted frame).</summary>
         public static double FramePeakAt { get; private set; }
@@ -85,7 +89,7 @@ namespace CrewWorkPriorities
             }
             if (now < next) { return false; }
             next = now + step;
-            CountDue(now);
+            if (step > 1.0) { CountDue(now); }
             return true;
         }
 
@@ -95,17 +99,19 @@ namespace CrewWorkPriorities
         /// <paramref name="next"/> becomes now + step. Nothing life-related waits an offset at round start (K-2). Lint R20 counts
         /// it as converted; self-check 計時器 (b) names a non-life site that uses it (C0's table, NOTES-C0-timers).
         /// </summary>
-        /// <remarks>2.22.10 K1: <paramref name="file"/> (the compiler fills it) records the site once for self-check 計時器 (b).</remarks>
+        /// <remarks>
+        /// 2.22.10 K1: <paramref name="file"/> (the compiler fills it) records the site once for self-check 計時器 (b). Not
+        /// counted for 計時器 (a): a DueNow timer is unspread on purpose (review invariants-1).
+        /// </remarks>
         public static bool DueNow(ref double next, double now, double step, [CallerFilePath] string file = "")
         {
             if (now < next) { return false; }
             if (next == 0.0) { NoteNowSite(file); }
             next = now + step;
-            CountDue(now);
             return true;
         }
 
-        /// <summary>One timer fell due at <paramref name="now"/>: counted on its frame; a closed frame's count raises the peak after the first minute.</summary>
+        /// <summary>One spread timer (Due, step over 1 s) fell due at <paramref name="now"/>: counted on its frame; a closed frame's count raises the peak after the first minute.</summary>
         private static void CountDue(double now)
         {
             if (now != frameAt)
@@ -174,15 +180,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.10 (§10.3 計時器; registered by the live check, NOTES-K1): (a) after the round's first minute no frame had more
-        /// than <see cref="FrameLimit"/> timers due; (b) no DueNow site is outside C0's life-critical table. Each part runs only
+        /// 2.22.10 (§10.3 計時器; registered by the live check): (a) after the round's first minute no frame had more
+        /// than <see cref="FrameLimit"/> spread timers (Due, step over 1 s) due; (b) no DueNow site is outside C0's life-critical table. Each part runs only
         /// once it has something to look at (no frame past the first minute, no DueNow site: nothing to check).
         /// </summary>
         internal static void SelfCheck(Action<string, bool, string> check)
         {
             if (check == null) { return; }
             int peak = Peak;
-            if (peak > 0) { check("計時器 (a)：同一幀到期不超過 " + FrameLimit + " 個", peak <= FrameLimit, $"同一幀到期最多 {peak} 個（第 {FramePeakAt:0} 秒）"); }
+            if (peak > 0) { check("計時器 (a)：錯開的計時器（步長超過 1 秒）同一幀到期不超過 " + FrameLimit + " 個", peak <= FrameLimit, $"同一幀到期最多 {peak} 個（第 {FramePeakAt:0} 秒）"); }
             if (nowSites.Count > 0) { check("計時器 (b)：不延後的計時器都是救命的", strayNow.Count == 0, string.Join("、", strayNow)); }
         }
 

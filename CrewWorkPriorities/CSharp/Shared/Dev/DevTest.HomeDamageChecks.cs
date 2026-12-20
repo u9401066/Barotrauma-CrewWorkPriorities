@@ -60,9 +60,14 @@ namespace CrewWorkPriorities
             Check("出港召回：導航台沒人 14 秒還在召回；15 秒以上解除；都回船 → 待命出港",
                 Departure.NextEvent(recalling, true, 0, 14, 900, 0, true, 8f, 1) == null && Departure.NextEvent(recalling, true, 0, 16, 900, 0, true, 8f, 1) == DepartureEvent.HelmLeft &&
                 Departure.NextEvent(recalling, true, 9, 0, 900, 0, true, 8f, 0) == DepartureEvent.AllAboard);
-            Check("出港召回：離港 → 點名；點名時駕駛台沒人不提早結束",
+            // 2.22.10 review (departure-1, invariants-2): Missing is held by the helm: it waits while a player sits there and
+            // ends when nobody has held the helm for 15 s, even when everyone is back by then (never Ready without the helm).
+            Check("出港召回：離港 → 點名；點名後玩家還在駕駛台就繼續等；駕駛台沒人 15 秒結束（大家回來了也不待命）",
                 Departure.NextEvent(recalling, false, 9, 0, 900, 0, true, 8f, 1) == DepartureEvent.Undocked &&
-                Departure.NextEvent(DepartureState.Missing, true, 0, 30, 900, 0, true, 8f, 1) == null);
+                Departure.NextEvent(DepartureState.Missing, true, 200, 0, 900, 0, true, 8f, 1) == null &&
+                Departure.NextEvent(DepartureState.Missing, true, 0, 30, 900, 0, true, 8f, 1) == DepartureEvent.HelmLeft &&
+                Departure.NextEvent(DepartureState.Missing, true, 0, 30, 900, 0, true, 8f, 0) == DepartureEvent.HelmLeft &&
+                Departure.NextEvent(DepartureState.Missing, true, 0, 10, 900, 0, true, 8f, 0) == DepartureEvent.AllAboard);
 
             // Who hears which news: (away, in our station, the sub's level, the station's level).
             Check("船況通報：在外面 → 船和哨站的都聽", SubAlert.Heard(true, false, 1, 0) == 1 && SubAlert.Heard(true, false, 0, 2) == 2);

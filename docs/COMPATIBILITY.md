@@ -154,7 +154,7 @@ missing ids are named in the round-start `[CWP 整合]` / `[CWP 相容]` lines.
 
 | Adapter | Workshop | Checked version | What it declares |
 | --- | --- | --- | --- |
-| Neurotrauma (*switch*) | 3744761298 | 2.1.1 | the adapter code (affliction aliases, hazard sources) and four medical packs |
+| Neurotrauma (*switch*) | 3744761298 | 2.1.1 | the adapter code (affliction aliases) and four medical packs |
 | Enhanced Armaments (*switch*) | 2764968387 | 1.46 | the adapter code (armour, weapon and ammunition roles) and a medical pack |
 | HaloWeapons (*switch*) | 2613399046 | 1.2 | the adapter code (`hemostaticfoam`) |
 | Deep Sea Warfare (*switch*) | 3147664299 | 1.1.41 | a medical pack (`combatmedicalkit`) |
@@ -167,10 +167,11 @@ missing ids are named in the round-start `[CWP 整合]` / `[CWP 相容]` lines.
 | Improved Husks | 2085783214 | 1.0.121 | a medical pack |
 
 **`<Integrations neurotrauma>`** (2.22.10, D-10.11): what CWP knows about Neurotrauma's mechanics (surgery, blood types,
-organs, consciousness) comes from Neurotrauma's own assembly being loaded, in both positions of the switch; this was
+fractures, organs, consciousness) comes from Neurotrauma's own assembly being loaded, in both positions of the switch; this was
 already so before 2.22.10, where each such place asked "Neurotrauma loaded, or the adapter declared it". The switch
-turns off only the adapter's extras: its affliction aliases and its hazard sources. To stop CWP's medical work under
-Neurotrauma altogether, use `<Medical>` and the profiles' `firstaid`, not this switch.
+turns off only the adapter's extras: its affliction aliases (the adapter declares no hazard source). To stop CWP's
+medical work under Neurotrauma altogether, use `<Medical enabled>`, `<Surgery enabled>`, `<BloodBank enabled>` and the
+profiles' `firstaid`, not this switch.
 
 ## Tested with
 

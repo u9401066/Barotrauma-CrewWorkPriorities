@@ -70,7 +70,12 @@ namespace CrewWorkPriorities
                 DivingGear.CarryHoldFaults == 0 ? "" : $"{DivingGear.CarryHoldFaults} 次，最後：{DivingGear.CarryHoldFault}");
         }
 
-        /// <summary>Group 設定 (§10.3): (a) the retired keys a settings file still sets were noted once this server start; (b) no live note promises a fallback.</summary>
+        /// <summary>
+        /// Group 設定 (§10.3): (a) the retired keys a settings file still sets were noted once this server start; (b) no live note
+        /// promises a fallback; (c) (2.22.10 review spec-8) every fix= of the loaded medical XML names a live fix switch. The
+        /// round-start line's keys need no part: Fixes.Describe builds it from the Switch objects themselves, so every key it
+        /// names is in the schema by construction; the static SETTINGS check (settings_labels.py) checks fix= too.
+        /// </summary>
         private static void RetiredSettingsSmoke()
         {
             int found = SectionReader.RetiredFoundCount;
@@ -78,6 +83,13 @@ namespace CrewWorkPriorities
                 $"{found} 項沒有說明");
             notesVerdict ??= StaleNotes();
             Check("設定 (b)：priorities.xml 的說明沒有承諾已刪除的退路（2.20.7、舊路徑、cwp_board legacy）", notesVerdict.Length == 0, notesVerdict);
+            string badFix = null;
+            int badFixes = 0;
+            foreach (var w in MedicalKnowledge.TableWarnings)
+            {
+                if (w.Contains("不是一個修正開關")) { badFixes++; badFix ??= w; }
+            }
+            Check("設定 (c)：medical.xml 的 fix= 都是現有的修正開關", badFixes == 0, badFixes == 0 ? "" : $"{badFixes} 個，第一個：{badFix}");
         }
 
         /// <summary>The 設定 (b) verdict, read once per server start ("" when the notes are clean).</summary>

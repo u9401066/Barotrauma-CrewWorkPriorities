@@ -150,7 +150,8 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
   延後的治療在下一段平靜時做完；危急時缺的那一種救命藥會做出來。會抽血、驗血型、給合適的捐血者。
 - **F3：**`[CWP 急救]`、`[CWP 醫療]`、`[CWP 給藥]`、`[CWP 手術]`；`cwp_medreport` 看現在全員的傷勢。
 - **關掉：**`<Medical enabled>`、`<Surgery enabled>`、`<Resuscitation cpr>`、`<BloodBank enabled>`、
-  `<CareFixes craftincrisis>`；有 Neurotrauma 時 `<Integrations neurotrauma>`。
+  `<CareFixes craftincrisis>`；這些也關掉針對 Neurotrauma 的照護。`<Integrations neurotrauma>` 只關轉接的病名別名
+  （Neurotrauma 載入時，它的手術、血型、骨折、器官、意識照常認得）。
 
 ### 戰鬥
 
@@ -186,17 +187,20 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
   `!做 潛水衣` / `!craft divingsuit`、在加工台前 `!缺` / `!need`、`!取消`、`!狀態`、`!說明`（`!cancel`、`!status`、`!help`）。
   指名：`!Brady 拿 鋼 5` 或 `!bring steel 5 @Brady`。bot 絕不拿你手上的、你開著的、你剛放下或剛做好的東西。
 - **F3：**`[CWP 母港]`、`[CWP 玩家要求]`、`[CWP 哨站]`；`cwp_home` 看停靠摘要。
-- **關掉：**`<HomePort enabled>`、`<HomeFixes requests>`、`<HomeFixes stock>`。
+- **關掉：**`<Home enabled>`（家園範圍：留船值班、補貨、哨站的工作和出港時哨站的規則）、`<HomeFixes requests>`、
+  `<HomeFixes stock>`、`<BoardFixes dockscope>`（停靠且平靜時，船上的雜事先給船上的人）。
 
 ### 航行與出港
 
 - **bot 做什麼：**你不在時有人掌舵；沒人掌舵時下沉的船由自動駕駛上浮，直到你回到駕駛台。卡住的 bot 會換路、切開門或求救。
-  **出港召回（2.22.10）：**停在任何前哨站時，玩家在駕駛台坐了一會兒，工作板就把每個在船外、沒有你命令的船員派回船上；過了
-  `recallwait` 秒（預設 90）還沒回來的，逐一點名並寫原因：倒下、受傷、在執行你的命令、走不到、在救人。照你的命令行動的 bot
-  只點名、絕不移動。出港前船員會回報還缺什麼。
+  **出港召回（2.22.10）：**停在任何前哨站或自家哨站、回合開始五分鐘後，玩家在靠港後坐上駕駛台滿 `<Home recalldwell>` 秒，
+  工作板就把每個在船外、沒有你命令的船員派回船上；過了 `recallwait` 秒（預設 90）還沒回來的，逐一點名並寫原因：倒下、受傷、
+  在執行你的命令、走不到、在救人、還在路上。你還坐在駕駛台，召回就繼續；駕駛台 15 秒沒人或離港才結束。照你的命令行動的 bot
+  只點名、絕不移動。離港時還在外面的人會點名一次，沒有召回時也一樣（開局五分鐘內，或你離開了駕駛台）。召回要工作板的 job
+  （`<Board kinds>` 有 `job`）；關掉時出港交給原版。出港前船員會回報還缺什麼。
 - **F3：**`[CWP 出港]`（召回、誰沒回來和原因、離港時誰還在外面）、`[CWP 掌舵]`，回合報告的「出港」。
-- **關掉：**`<Departure recall>`（只關召回）、`<Departure enabled>`、`<Helm enabled>`、`<ShipFixes ascend>`、
-  `<SelfRescue enabled>`。
+- **關掉：**`<Departure recall>`（召回、沒回船和離港時的點名；不跟 `<Departure enabled>`）、`<Departure enabled>`
+  （只關出航安全檢查和它的回報）、`<Helm enabled>`、`<ShipFixes ascend>`、`<SelfRescue enabled>`。
 
 ### 船員與說話
 

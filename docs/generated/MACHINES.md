@@ -483,7 +483,7 @@ stateDiagram-v2
 
 ## 出港
 
-Start `Idle`; 5 states, 13 transitions, 18 ignores.
+Start `Idle`; 5 states, 14 transitions, 17 ignores.
 
 ```mermaid
 stateDiagram-v2
@@ -492,7 +492,7 @@ stateDiagram-v2
     Checking : 出港檢查 · Timed · timeout 15 s
     Ready : 待命出港 · Held · held by 玩家在駕駛台
     Recalling : 召回中 · Timed · timeout 90 s
-    Missing : 有人沒回 · Timed · timeout 30 s
+    Missing : 有人沒回 · Held · held by 玩家在駕駛台
     Idle --> Checking : HelmHeld
     Checking --> Idle : HelmLeft / Undocked
     Checking --> Ready : Checked / timeout 15 s
@@ -502,6 +502,6 @@ stateDiagram-v2
     Recalling --> Idle : HelmLeft
     Recalling --> Ready : AllAboard
     Recalling --> Missing : Undocked / timeout 90 s
-    Missing --> Idle : Undocked / timeout 30 s
+    Missing --> Idle : HelmLeft / Undocked
     Missing --> Ready : AllAboard
 ```

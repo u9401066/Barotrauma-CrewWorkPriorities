@@ -80,6 +80,10 @@ namespace CrewWorkPriorities
                     IncidentBook.Any(IncidentKind.EnemyVessel, EnemyAfter));
         }
 
+        /// <summary>2.22.10 review (cleanup-3): the radio's crisis while the ship mode is not live (its tick faulted): the
+        /// 2.22.3 flags, in combat or boarded (Speech.ShipCrisis, App/Wiring.cs); here because lint R29 keeps them in this file.</summary>
+        internal static bool FlagCrisis() => WorldState.InCombat || WorldState.Boarded;
+
         /// <summary>
         /// 2.22.5 (C0, SPEC-2.22.5 §3.2 "Quiet", D-5.16): recovery may run: the ship mode is Cruising, Alert or Docked while it
         /// is live (&lt;MachineFixes shipmode&gt;, ticked within 3 s); otherwise the old flags (no combat, no flooding, no sub

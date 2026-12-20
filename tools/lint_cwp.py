@@ -128,7 +128,11 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                <why>" (an objective a board grant starts, bound by Executor.Bind) on the same line or the line before. The
                board is the only broker (V1); owner picks become BoardJobs. Target 0.
   R39 ratchet  a bool member named Calm, Quiet or Crisis outside Board/Ship/ and Domain/Ship/: the ship-wide questions are
-               ShipMode.Gate(ShipGate) (2.22.10 §3.6). Becomes an error at settle when 0.
+               ShipMode.Gate(ShipGate) (2.22.10 §3.6).
+2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
+  error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
+  comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
+  "// R36 kept <key> 2.22.10", "// R37 nt-presence:"); R33-R35 have no tag left.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
@@ -644,14 +648,23 @@ def read_old(path):
         return f.read()
 
 
+# 2.22.10 settle: the zero-baseline rules are errors (see the header); counted like the ratchets, never compared.
+HARD = ('R18', 'R20', 'R25', 'R26', 'R28', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R39')
+
 counts, r28_where, errs, hot_found = scan(files, read_new)
 findings.extend(errs)
+for rule in HARD:
+    if counts[rule] > 0:
+        findings.append(f'{rule} error: {counts[rule]} site(s) (a hard rule since 2.22.10; see the header for what it counts'
+                        + (' and where' if rule == 'R28' else '') + ')')
+        if rule == 'R28':
+            findings.extend(r28_where[:20])
 if not SCOPED:
     for entry in sorted(f'{c}.{m}' for c, ms in hot.items() for m in ms):
         if entry not in hot_found:
             findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
     baselines = ratchet_baselines()
-    for rule in sorted(counts):
+    for rule in sorted(r for r in counts if r not in HARD):
         base = baselines.get(rule)
         if base is None:
             findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
@@ -659,14 +672,14 @@ if not SCOPED:
             findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
             if rule == 'R28':
                 findings.extend(r28_where[:20])
-    print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "?")}' for k in sorted(counts)))
+    print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "hard" if k in HARD else "?")}' for k in sorted(counts)))
 elif OLD_DIR:
     # The same counts over the old versions of the changed files (a deleted file counts here only, a new one only above).
     old_files = sorted((os.path.join(src, *r.split('/')), r.rsplit('/', 1)[-1]) for r in listed if r.endswith('.cs'))
     old_counts, _, _, old_hot = scan(old_files, read_old)
     for entry in sorted(old_hot - hot_found):
         findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
-    for rule in sorted(counts):
+    for rule in sorted(r for r in counts if r not in HARD):
         if counts[rule] > old_counts[rule]:
             findings.append(f'{rule} ratchet: {old_counts[rule]} -> {counts[rule]} in the changed files (the count may only fall)')
             if rule == 'R28':

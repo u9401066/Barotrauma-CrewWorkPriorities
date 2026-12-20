@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.8 已發布）、2.22.9（已做好並審查，等發布）、接下來的 2.22.10。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.9 已發布）、2.22.10（已做好並審查，等發布檢查，是 2.22 系列最後一版）、接下來的 2.23。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -12,6 +12,14 @@ shipped; the owner tests in play.
 
 ### 2.22 line: the whole ship as one closed system
 
+- [x] **2.22.10** (2026-12-21, `dev-2.22`, not yet tagged) Consolidation, the last 2.22 release: the departure machine
+  at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
+  ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and
+  the changelog history folder, constitution v1.0.2 (G24). Batch B kept (48) and five Features (G27); review round
+  (53 findings) fixed in the settle commit (G25, G26). Static checks only; never run in game.
+- [x] **2.22.9** (2026-12-21, tag `v2.22.9` = 7186a72) Off means vanilla (D1): P1/P2, cwp_board legacy and the owner
+  picks deleted, 97 restore switches and `<Board claims>` retired, 53 kept (G20-G22); constitution v1.0.1 (G21); review
+  round (67 findings). Static checks only.
 - [x] **2.22.8** (2026-12-21, tag `v2.22.8` = 1e47ce2 on `dev-2.22`) One owner per device: FireTeam, DoorJob with one
   door gate, the reactor's single owner, PowerFeed's starved-load response, a seal job per gap, help and sortie board
   jobs, the 12-18 combat assistance, medication order and station fixes (25 switches). Review round and three rechecks.
@@ -105,31 +113,20 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.22.9: off means vanilla (D1)** (`dev-2.22` from `v2.22.8` 1e47ce2; SPEC-2.22.9, the spec's fallback: the owner
-  has not played 2.22.8, so only the evidenced restore switches go).
-  - [x] C0 (e9e325f): the evidence table, Tier A retired (97 + `<Board claims>`), Tier B kept (53), stubs (G20).
-  - [x] Packages merged (2026-12-21, order K4, K2, K3, K1) and wired (5b24d54): surgery jobs, the sortie budget hook,
-    self-check groups 舊路徑, 派工, 手術, 留船, 潛水裝, 設定, round lines and RESULT fields, K1's forwards deleted,
-    REFERENCES R129-R135, ratchets R36 562 → 0, R23 8 → 3, R22 396 → 384, R20 126 → 125.
-  - [x] Constitution v1.0.1 (341f858, G21): Article 14's transition done; AGENTS.md and bylaws in the same commit.
-  - [x] Review round (2026-12-21, 67 verified findings) and settle in one commit `fix(2.22.9): review fixes, version and
-    docs`: every finding fixed except board-2 (uncertain, pre-existing; ROADMAP 2.22.10); the deferrals with reasons in
-    ROADMAP 2.22.10 and the CHANGELOG known issues; retired `Fixes` fields deleted; R33-R35 exemptions removed; R23 → 2;
-    version 2.22.9, CHANGELOG pair (with the D2 correction), README, COMPATIBILITY, TESTING, ARCHITECTURE (A-9.1 to
-    A-9.5, A39 retired), VANILLA-NOTES, design doc, ROADMAP pair, REFERENCES R136, decisionLog G22, NOTES-K*.md removed.
-    Static checks only (the hook's selected checks); never run in game.
-  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.8..HEAD` on a clean tree, tag `v2.22.9`, GitHub Release.
+- [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
+  - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
+  - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes
+    (Missing held, dwell from docking, live dock, board-off hand-off), timer check, dockscope switch, reasons, docs,
+    version 2.22.10, CHANGELOG roll-up, ROADMAP 2.23, hard lint rules, NOTES removed (G25-G27).
+  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.9..HEAD` on a clean tree, tag `v2.22.10`, GitHub Release,
+    `gh repo edit` from `workshop/github-about.txt` (main session).
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 
 ## Next
 
-- [ ] **2.22.10** Consolidation: cross-version invariants, duplicate and dead code, docs and localisation consistency,
-  CHANGELOG roll-up, README, Workshop description and changenote refresh. From 2.22.7: the ledger recount without
-  LINQ, the departure machine (B7, D-7.18). From 2.22.9 (ROADMAP "Left for later"): Gun/Watch on the board, the
-  Overhaul and Quartermaster trip tables, the rod swap fold and ClaimBook, the sortie ammo timing, four K5 live checks,
-  reason ids, the reactor incident kind, the 53 kept restore switches decided by an owner round.
-- [ ] **2.23** Missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
+- [ ] **2.23** The 48 kept switches decided by an owner round, Gun/Watch on the board, S2 (R38/R23), the cuts listed
+  in ROADMAP 2.23; missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
   localisation (see ROADMAP).
 
 ## Blocked

@@ -30,7 +30,8 @@
     "timers_peak": 6,
     "why_none": 0,
     "invariant_fail": 0,
-    "board_vanilla": 0
+    "board_vanilla": 0,
+    "dock_scoped": 1
   },
   "round_report": {
     "surgery_leases": 2,

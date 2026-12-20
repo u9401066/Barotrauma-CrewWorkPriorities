@@ -4,7 +4,7 @@
 
 Since 2.22.10 the root `CHANGELOG.md` holds only the current line: the 2.22 roll-up ("the 2.22 line in one page"), the
 newest release and the one before it. Everything older was moved here **verbatim** from the `v2.22.9` tag (Constitution
-Art. 13: a published section is moved, never rewritten). The files keep the Keep a Changelog layout, one
+Art. 13, v1.0.2: a published section is never rewritten, only moved verbatim to docs/history/). The files keep the Keep a Changelog layout, one
 `## [x.y.z] - date` section per release, newest first (Ref R142).
 
 | File | What it holds |
@@ -27,4 +27,8 @@ How to read an old section:
 
 The pre-commit hook's HISTORY check (selected when `CHANGELOG*.md` or `docs/history/**` is staged) compares every
 `## [x]` section here with the same section at the newest `v*` tag that has it, byte for byte after newline
-normalisation, and fails when a version appears twice or not at all across `CHANGELOG.md` and this folder.
+normalisation. It also compares a published section still in `CHANGELOG.md` with the newest tag, and fails when a
+version appears twice, or when a version of the newest tag is in neither `CHANGELOG.md` nor this folder.
+
+Links inside the moved sections are relative to the repository root (they were written for `CHANGELOG.md`): from
+this folder, read `docs/X.md` as `../X.md`.

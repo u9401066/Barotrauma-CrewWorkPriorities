@@ -231,7 +231,7 @@ one owner on that question.
 - **Who does it is a lease.** Board-solved kinds (Help, Helm, Standby, Fuel, Cover) are granted by the clearing
   (`ClearingHouse.Solve`: bids = value and delay against the clock, minus the walk from the hull chart, plus the mind's
   term; one Hungarian assignment; floors). Owner-solved kinds (Treat, Carry and SeekCare until 2.22.6's `rescueboard`; Gun, Watch, SuitUp, StowSuit and
-  the 2.20 claims kept until 2.22.10: fire team, door job, errands) keep their own solver, then call
+  the 2.20 claims kept to 2.23 (D-10.1): fire team, door job, errands) keep their own solver, then call
   `Leases.Request(bot, offer, need, …)`; `LeaseRules.Admit` decides against the bot's current lease (grant, grant and
   pause the old one, refuse). A lease counts only while its holder is present; absent, it is paused, then expires and
   the work reopens. Orders and reflexes pause it; it resumes when they are over.
@@ -591,19 +591,19 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.1 | 2.22.10 | A converted module timer's first run waits a fixed offset no longer than its step at round start (Cadence's D11 rule); life-critical modules use `Cadence.DueNow` (no offset) (`Cadence.Due`) | code |
 | A-10.2 | 2.22.10 | `ShipMode.Gate` is computed once a second in phase 4; a gate's answer can be up to 1 s old (`ShipMode.Gate`) | code |
 | A-10.3 | 2.22.10 | The Steam description and change note are kept at most 7,800 UTF-8 bytes, under Steam's 8,000 read either as characters or bytes (`.githooks/doccheck.py` STEAM, Ref R141). doc-only: the site is a hook script | doc-only |
-| A-10.4 | 2.22.10 | A crew member not back from the departure recall gets the first matching reason in a fixed order: downed, hurt, ordered, unreachable, saving someone, unknown (`Departure.Missing`) | code |
+| A-10.4 | 2.22.10 | A crew member not back from the departure recall gets the first matching reason in a fixed order: downed, hurt, ordered, unreachable, saving someone (only while a life lease or the 60 s grace holds), still on the way (its recall walk is live; 2.22.10 review), unknown (`Departure.Missing`) | code |
 | A-10.5 | 2.22.10 | Recovery's once-a-second tick runs in phase 4 instead of phase 2 (2/8 s later within the second) (`Recovery.Tick`, App/Wiring) | code |
 | A-10.6 | 2.22.10 | The recall wait (`<Departure recallwait>`, 90 s) before naming who is missing (`Hysteresis`) | code |
 | A-10.7 | 2.22.10 | The chart signature for the over-60 % water band and `Passable` changes is debounced 2 s; lethal changes rebuild at once (`HullChart`) | code |
 | A-10.8 | 2.22.10 | "Outside the sub" for the recall: not in a hull of a crew sub or a sub docked to it; players and outpost dwellers get no recall job (`Departure.Recall`) | code |
-| A-10.9 | 2.22.10 | A free-text reason (another module's zh-TW words, or a dead letter's) gets the `WhyId` of the first fragment it contains in a fixed table; "too late" and "no way" both read as Unreachable. zh-TW keeps the sentence as written; other languages hear `WhyWords` (`FreeWhy`, `WorkBoard.DeadLetters`) | code |
-| A-10.10 | 2.22.10 | Docked to our station and calm, station bots are left out of a crew sub's Upkeep and Chore offers only when a bot outside the station passed the free test too; Keep, Deliver, Restock and pinned offers are never scoped (`WorkBoard.DockScope`) | code |
+| A-10.9 | 2.22.10 | A free-text reason (another module's zh-TW words, or a dead letter's) gets the `WhyId` of the first fragment it contains in a fixed table; "too late" and "no way" both read as Unreachable (2.22.10 review: also 走不到 → Unreachable, 走不開 → Busy, 自己受傷 → Hurt, no loaded gun → NoTool, no wearable suit → NoGear; a dead letter with no life or ship work at stake → Danger; a line left with Other falls back to its old generic words, never "unknown reason"). zh-TW keeps the sentence as written; other languages hear `WhyWords` (`FreeWhy`, `WorkBoard.DeadLetters`) | code |
+| A-10.10 | 2.22.10 | Docked to our station and calm, station bots are left out of a crew sub's Upkeep and Chore offers only when a bot outside the station passed the free test too; Keep, Deliver, Restock and pinned offers are never scoped; when the scoped bid yields no row (nobody aboard passes appraisal), it reruns with the station bots (2.22.10 review); `<BoardFixes dockscope>` turns it off (`WorkBoard.DockScope`) | code |
 | A-10.11 | 2.22.10 | The path cache compares the cached and the fresh walk from the start room's anchor (the bot's straight leg to it is not compared); three misses in a row (over 25 % and 2 s) drop the pair's route; the audit compares one leased bot's route every 30 s (`PathCache.Verify`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
-Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>`
-and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evidenced ShipFixes: always on).
+Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` and the
+root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes evacuate>` and `suitdeadline` since 2.22.9.
 
 - **Client code.** CWP's first code for the game client is the settings window (`App/Settings`: `SettingsMenu`,
   `SettingsWindow`, `SettingsClient`). Each file is wrapped whole in `#if CLIENT` inside `Shared`, so the dedicated
@@ -706,7 +706,7 @@ and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evid
   as nobody is free (Detected too, before the board's solve) and, once really said, replaces the board's 「沒人走得開」;
   the board's line is the fallback where it could not speak. One line per spell with nobody on it. Key lines: begin, →Unstaffed, →Contained (at most 3 a run); the rest is
   Board detail.
-- **The frame driver (`<RuntimeFixes slicer framecap slicedms phasebudget patchclock>`).** See "While playing". A phase
+- **The frame driver (`<RuntimeFixes framecap slicedms phasebudget patchclock>`; `slicer` retired in 2.22.9, always on).** See "While playing". A phase
   over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still
   runs). Spread jobs: a pass left half done for more than 0.5 s (the slicer or the driver went off) is dropped and counted
   stale, never finished with old reads.
@@ -847,7 +847,7 @@ and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evid
 
 The fire team, the doors, the reactor, the starved loads and the breaches each got one owner granted by the work board;
 the 2.22.7 paths stay behind their switches (`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`,
-`<ShipFixes powerfeed>`; kept until 2.22.10, see 2.22.9). The 12-18 items (combat assistance, medication order,
+`<ShipFixes powerfeed>`; kept to 2.23 under D-10.1, see 2.22.9 and 2.22.10). The 12-18 items (combat assistance, medication order,
 the station watch, dock hull keys) are switch-gated fixes in their own features.
 
 Who decides what a door does, and who may write it?
@@ -890,7 +890,7 @@ flowchart LR
   is a Seal offer; the board picks the fastest method per bot (inside weld, outside weld, foam), a dry welder ends with
   WeldDry (A-8.10). A trip the board takes back is not an outside-weld failure.
 - **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
-  reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.22.10 (P2 is gone);
+  reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.23 decides them (D-10.1; P2 is gone);
   the 認領 group counts a claim where a board path is on.
 - **Single writer (CWP120, I7).** `ShipDomain.Writes` declares the devices a domain writes (Doors, Reactor, Batteries);
   the inspect rule fails a write point outside the writer's files, and a relay's `IsOn` has no writer at all.
@@ -906,8 +906,9 @@ flowchart LR
 
 D1: the 2.20.7 paths are gone. P1/P2, `cwp_board legacy`, `Roster.Verdicts`, the helm's own pick and the surgeon's own
 pick were deleted; the 97 evidenced fix switches (and `<Board claims>`) were retired to constant-on and then deleted at
-settle (`Fixes.Retired.cs` keeps their rows for old settings files). 53 restore switches without round evidence stay until
-2.22.10 (`Fixes.KeptRestore`, Advanced tab).
+settle (`Fixes.Retired.cs` keeps their rows for old settings files). 53 restore switches without round evidence were
+kept; 2.22.10 made 5 of them Features (D-10.2) and keeps the other 48 to 2.23 (D-10.1: no owner round on 2.22.8/2.22.9;
+`Fixes.KeptRestore`, the tab 進階（暫留，2.23 決定）).
 
 - **Isolation (`Board/Runtime/WorkBoard.Isolation`).** `strikes` exceptions, or executor misses (`Actuator.Miss`), in a row end
   the kind's leases and keep it off for the round; one red `board.isolated` line; RESULT `board_vanilla`. Self-check 舊路徑.
@@ -998,7 +999,8 @@ One owner writes each device the crew operates; INSPECT CWP120 fails a write poi
 | Reactor | `DamageControl/Reactor/ReactorOwner` (and the swap job, the take-over clear) | non-owners are zeroed only while the owner holds the controls |
 | Batteries | none in CWP | vanilla's operate objective sets the recharge speed; PowerFeed only offers the job |
 | Relays | none | PowerFeed only asks about an open relay |
-| Helm | `Navigation/Helm/` | 2.22.10 adds the autopilot and target writes to CWP120 |
+| Helm | `Navigation/Helm/` (`HelmWatch`, the autopilot hold) | 2.22.10: the autopilot, position-to-maintain and destination writes (`AutoPilot`, `MaintainPos`, `PosToMaintain`, `LevelStartSelected`/`LevelEndSelected`, `SetDestination…`, `SetMaintainPosition`, `DockingModeEnabled`, `TargetVelocity`, `SteeringInput`) are CWP120 write points (Ref R144); a player at the helm always wins |
+| Pumps | none in CWP | vanilla's `AIObjectivePumpWater` sets `FlowPercentage` and `IsOn`; CWP only offers the job and reports the 0/s reason (PumpWhy); CWP120 fails any CWP write (Ref R145) |
 
 ### Deliberate differences
 
@@ -1011,7 +1013,17 @@ Where two parts look alike but answer different questions, they stay two, writte
 - **Path models.** `PathCache` (vanilla's path finder) is the primary answer, `HullChart` the cold fallback (A10),
   `HullGraph` the pure graph, and `SuitRun.Routes` answers a different question (a room's time to leave).
 - **Post-incident work.** `PostBattle` raises publishers after an enemy-vessel fight; the recovery checklist tracks a list
-  of items. They stay two unless a package merged them behaviour-equal (the CHANGELOG says which).
+  of items. They stay two unless a package merged them behaviour-equal (the CHANGELOG says which); 2.22.10 did not merge
+  them (ROADMAP 2.23).
+- **Stock targets (2.22.10 review spec-11).** `StockTargets` (the ledger), Readiness's minimums, recovery's "back to target"
+  amounts and `Weights.ReserveThreshold` still hold their own numbers. One source changes what each restocks, a behaviour
+  change with no round evidence yet, so it waits for 2.23 (ROADMAP 2.23, decisionLog G26).
+- **Free tests (spec-9).** `MedicDuty.FreeFor` (the caregiver's "is there a free medic") and `TablePrep.Idle` (who preps
+  the table) keep their own tests: both run outside a solve, on bots the board has not appraised, and the board's
+  `Roster.Free` needs a `FreeNeed` and a site they do not have. Converting them is 2.23.
+- **Why nobody does it (spec-10).** `RescueGate.Missing` (what a rescue lacks) feeds the round line's 缺藥原因 and the
+  medical stock; the dead letter's detail comes from the feed's reason id. `[CWP 時鐘沒人扛]` still prints from the clock
+  watch (`Outcomes.Clocks`), not from the dead letter. Merging them changes which line names a missing item; 2.23.
 
 ### The state machines
 
@@ -1020,8 +1032,11 @@ every state's kind, timeout, dwell and holder and every edge, are generated from
 [docs/generated/MACHINES.md](generated/MACHINES.md); this page no longer draws them by hand. The departure machine: Idle
 (Ground) → Checking (the safety check, 15 s) → Ready (Held while a player holds the helm) or Recalling (pinned board jobs,
 `ErrandSource.Recall`, one per crew bot outside; horizon `<Departure recallwait>`) → Missing (says once who is not back and
-why, A-10.4) → Idle. A bot under a player's order is named, never recalled. `<Departure recall="false">` is vanilla: no
-recall and no missing line.
+why, A-10.4; Held by the player at the helm since the 2.22.10 review, so the recall jobs keep going) → Idle when nobody has
+held the helm for 15 s or the sub undocks, Ready when everyone is aboard. The helm dwell counts from the docking; an
+undock with crew outside names them once, also from Idle. A bot under a player's order is named, never recalled.
+`<Departure recall="false">` is vanilla: no recall and no missing line; with the board's job kind off or isolated the
+machine stays Idle and says so once (decisionLog G25).
 
 ## Calls from a lower to an upper layer
 

@@ -12,6 +12,9 @@ CrewWorkPriorities/Texts/Settings/Labels.*.xml files, and checks that:
   - 2.22.9 (SPEC-2.22.9 §8.5, review spec-4): no live note of priorities.xml (after the release-notes
     block) and no label promises a fallback that no longer exists (cwp_board legacy, 舊路徑, "回到/改回/
     退回/照 2.20.7"); version stamps such as "（2.20.7）" are fine. Self-check 設定 (b) reads the same words.
+  - 2.22.10 review (spec-8, SPEC-2.22.10 §3.1): every fix="name" / fix="!name" in a medical XML of the mod
+    names a live fix switch (a <CareFixes> attribute, "Section.attr", or any section's attribute, the order
+    MedicalKnowledge.FixSwitch reads), never a retired or unknown key.
 Prints `labels: N/N/N, orphans K` and exits 1 on any gap.
 
 Usage: python tools/settings_labels.py [settings.tsv] [labels dir]
@@ -29,6 +32,9 @@ SPACES = ('cwp.setting.', 'cwp.section.', 'cwp.tab.', 'cwp.choice.')
 PLACEHOLDER = re.compile(r'\[[^\]\s]+\]')
 SHOW = 40
 PRIORITIES = os.path.join(HERE, '..', 'CrewWorkPriorities', 'priorities.xml')
+MOD = os.path.join(HERE, '..', 'CrewWorkPriorities')
+FIX_ATTR = re.compile(r'<(\w+)\b[^>]*?\sfix="([^"]*)"')
+COMMENT = re.compile(r'<!--.*?-->', re.S)
 STALE = re.compile(r'cwp_board legacy(?! 已在 2\.22\.9 退役)|舊路徑|(?:回到|改回|退回|照) ?2\.20\.7')
 
 
@@ -47,6 +53,29 @@ def stale_notes(path, label_texts):
         for tag, text in texts.items():
             if STALE.search(text):
                 problems.append(f'{lang}: <{tag}> promises a deleted fallback')
+    return problems
+
+
+def fix_names(rows):
+    """Returns problems: fix= names in the mod's medical XML files that are not a live fix switch."""
+    switches = {(r['section'].lower(), r['attr'].lower()) for r in rows if r['source'] == 'fixes' and r['type'] == 'bool'}
+    problems = []
+    for folder, _, names in os.walk(MOD):
+        for name in names:
+            if not (name.lower().startswith('medical') and name.lower().endswith('.xml')):
+                continue
+            path = os.path.join(folder, name)
+            text = COMMENT.sub(lambda m: '\n' * m.group(0).count('\n'), open(path, encoding='utf-8-sig').read())
+            for m in FIX_ATTR.finditer(text):
+                raw = m.group(2).strip().lstrip('!').strip().lower()
+                if '.' in raw:
+                    ok = tuple(raw.split('.', 1)) in switches
+                else:
+                    ok = ('carefixes', raw) in switches or any(a == raw for _, a in switches)
+                if not ok:
+                    line = text.count('\n', 0, m.start()) + 1
+                    rel = os.path.relpath(path, os.path.join(HERE, '..')).replace(os.sep, '/')
+                    problems.append(f'{rel}:{line}: <{m.group(1)} fix="{m.group(2)}"> names no live fix switch (retired or unknown)')
     return problems
 
 
@@ -129,6 +158,7 @@ def main():
                 gaps.append(f'<{tag}> placeholders differ: ' + '; '.join(f'{l} {s}' for l, s in sets.items()))
 
     gaps += stale_notes(PRIORITIES, files)
+    gaps += fix_names(rows)
 
     counts = [sum(1 for n in names if n in files[lang] and files[lang][n]) for lang, _ in LANGS]
     print('labels: ' + '/'.join(str(c) for c in counts) + f', orphans {len(orphans)}')

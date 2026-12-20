@@ -6,6 +6,10 @@
 // Watched, because the spec moves it to Missing at its horizon and a Watched state never moves by itself; Checking's result
 // is two events (Checked: everyone aboard → Ready; Stepped: someone outside → Recalling), since one (state, event) pair has
 // one target.
+// 2.22.10 review (departure-1, invariants-2, decisionLog G25): Missing is Held by the player at the helm, not Timed 30 s → Idle.
+// A Timed Missing ended the recall (its jobs and the station gate) while the pilot still waited docked, and it entered Ready on
+// AllAboard without a player at the helm. Now Missing leaves by AllAboard (→ Ready), HelmLeft or Undocked (→ Idle), as 2.22.9's
+// helm hold did; its line is still said once. Two Held states and one Ground: D10 holds (MACHINES).
 // Ref R137 (spec R-10.2; idea only): FakeFishGames/Barotrauma v1.15.40.0, Items/Components/DockingPort.cs :988-1000: Undock acts at
 // once (no "about to undock" event), so the recall starts from the helm dwell (HelmHeld), never from the undock.
 namespace CrewWorkPriorities
@@ -21,7 +25,7 @@ namespace CrewWorkPriorities
         Ready,
         /// <summary>召回中: recall jobs are on the board (Timed &lt;Departure recallwait&gt; → Missing).</summary>
         Recalling,
-        /// <summary>有人沒回: who is not back is said once, with a reason (Timed Hysteresis.DepartureMissing → Idle).</summary>
+        /// <summary>有人沒回: who is not back is said once, with a reason; the recall goes on while a player holds the helm (Held by 「玩家在駕駛台」).</summary>
         Missing,
     }
 
@@ -61,7 +65,7 @@ namespace CrewWorkPriorities
                 .State(DepartureState.Checking, "出港檢查", Hysteresis.DepartureChecking, DepartureState.Ready)
                 .Held(DepartureState.Ready, "待命出港", Holder)
                 .State(DepartureState.Recalling, "召回中", recallWait, DepartureState.Missing)
-                .State(DepartureState.Missing, "有人沒回", Hysteresis.DepartureMissing, DepartureState.Idle)
+                .Held(DepartureState.Missing, "有人沒回", Holder)
                 .On(DepartureState.Idle, DepartureEvent.HelmHeld, DepartureState.Checking)
                 .On(DepartureState.Checking, DepartureEvent.Checked, DepartureState.Ready)
                 .On(DepartureState.Checking, DepartureEvent.Stepped, DepartureState.Recalling)
@@ -75,6 +79,7 @@ namespace CrewWorkPriorities
                 .On(DepartureState.Recalling, DepartureEvent.HelmLeft, DepartureState.Idle)
                 .On(DepartureState.Missing, DepartureEvent.AllAboard, DepartureState.Ready)
                 .On(DepartureState.Missing, DepartureEvent.Undocked, DepartureState.Idle)
+                .On(DepartureState.Missing, DepartureEvent.HelmLeft, DepartureState.Idle)
                 // Rule 6: the pairs that change nothing, on purpose.
                 .Ignore(DepartureEvent.DockedIn, DockNoStart)
                 .Ignore(DepartureState.Idle, DepartureEvent.HelmLeft, "沒人要出港")
@@ -90,8 +95,7 @@ namespace CrewWorkPriorities
                 .Ignore(DepartureState.Recalling, DepartureEvent.HelmHeld, "已在召回")
                 .Ignore(DepartureState.Recalling, DepartureEvent.Checked, "已在召回")
                 .Ignore(DepartureState.Recalling, DepartureEvent.Stepped, "已在召回：新下船的人一起叫回")
-                .Ignore(DepartureState.Missing, DepartureEvent.HelmHeld, "已點名：時間到再重來")
-                .Ignore(DepartureState.Missing, DepartureEvent.HelmLeft, "已點名：時間到再休息")
+                .Ignore(DepartureState.Missing, DepartureEvent.HelmHeld, "已點名：召回照樣進行")
                 .Ignore(DepartureState.Missing, DepartureEvent.Checked, "已點名")
                 .Ignore(DepartureState.Missing, DepartureEvent.Stepped, "已點名")
                 .Build();

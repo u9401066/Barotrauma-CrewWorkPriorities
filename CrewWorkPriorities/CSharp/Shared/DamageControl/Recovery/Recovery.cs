@@ -4,7 +4,8 @@
 // jobs), Recovery.Power.cs (the blackout memory and the power report), Recovery.Lines.cs (the merged done line). Recovery
 // adds no owner: it raises the existing publishers (RecoveryBook.Points) and the door restore is its only job. The Survey,
 // Suits and Extinguishers probes call K4's accessors (Upkeep.Visited/InsertFirst, Investigation.SeenIn,
-// DivingGear.WornSince/StowDeadline, Extinguishers.Returns). Its once-a-second work (Tick) is hosted by DoorControl.Update.
+// DivingGear.WornSince/StowDeadline, Extinguishers.Returns). Its once-a-second work (Tick) runs from App/Wiring.cs
+// IncidentsAndShipMode, right after RecoveryBook.Tick, authority only (2.22.10, APPROX A-10.5; it was DoorControl.Update).
 using Barotrauma;
 using System;
 using System.Collections.Generic;

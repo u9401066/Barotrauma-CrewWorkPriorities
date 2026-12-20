@@ -83,6 +83,9 @@ namespace CrewWorkPriorities
             // 2.22.10 (C0, §3.3, §8.1): the departure recall on the board (false = vanilla: no recall, no missing line). Departure's
             // tab; applies at once (read when the helm dwell starts a departure).
             "departure.recall",
+            // 2.22.10 review (invariants-3, experience-9): the docked roster scope (selfcheck-10) is new behaviour; false runs no
+            // scope (every bot that passes the free test bids). Board tab (BoardFixes' section); applies at once (read per bid).
+            "boardfixes.dockscope",
         };
 
         /// <summary>

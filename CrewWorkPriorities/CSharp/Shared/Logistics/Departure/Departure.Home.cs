@@ -36,6 +36,10 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Character> staying = new HashSet<Character>();
         /// <summary>The sub's things already picked up (or tried) in this recall.</summary>
         private static readonly HashSet<Item> alongTried = new HashSet<Item>();
+        /// <summary>Review cleanup-4: the station things counted as left behind in this recall (each once, after it really went).</summary>
+        private static readonly HashSet<Item> leftCounted = new HashSet<Item>();
+        /// <summary>Review cleanup-1: station things a drop could not free (stuck in a hand slot): they go aboard with the bot.</summary>
+        private static readonly HashSet<Item> leftStuck = new HashSet<Item>();
         /// <summary>Recalls this round, station things put away, the sub's things taken along.</summary>
         private static int recalls, leftBehind, takenAlong;
 
@@ -61,6 +65,8 @@ namespace CrewWorkPriorities
             ResetMachine();
             recallAt = 0;
             leftTried.Clear();
+            leftCounted.Clear();
+            leftStuck.Clear();
             staying.Clear();
             alongTried.Clear();
             outside.Clear();
@@ -75,37 +81,54 @@ namespace CrewWorkPriorities
         /// <summary>
         /// At our station: one station thing the bot carries goes back into a station container (a trip, at most
         /// <see cref="PutAwayLimit"/> s, then it goes down where the bot is), or down on the floor at once when no container
-        /// takes it. Null: nothing (left) to put away.
+        /// takes it. Null: nothing (left) to put away. Review cleanup-1: a loop, not a recursion: each pass drops at most one
+        /// thing and starts the scan over only when the thing really left the bot (vanilla's Item.Drop does nothing for an item
+        /// stuck in its hand slot, Ref R149, derived: v1.15.40.0 Items/Item.cs :1320 IsStuckInHandSlot, :4035-4037 Drop returns at
+        /// once); a stuck one goes aboard with the bot.
+        /// Review cleanup-4: a thing counts as left behind once, when it went down or its trip started.
         /// </summary>
         private static Actuation LeaveBehind(Character c, AIObjectiveManager manager, double now)
         {
             var inv = c.Inventory;
             if (inv == null) { return null; }
-            for (int i = 0; i < inv.Capacity; i++)
+            for (int pass = 0; pass <= inv.Capacity; pass++)
             {
-                foreach (var item in inv.GetItemsAt(i))
+                Item drop = null;
+                for (int i = 0; i < inv.Capacity && drop == null; i++)
                 {
-                    bool worn = inv.SlotTypes[i] is not (InvSlotType.Any or InvSlotType.LeftHand or InvSlotType.RightHand);
-                    if (!HomeScope.Recorded(item, out var origin)) { continue; }
-                    if (!HomeScope.MustLeaveBehind(origin, worn, worn && DivingGear.IsDivingGear(item) && DivingGear.NeedsWornGear(c))) { continue; }
-                    var container = leftTried.Add(item) ? Storage.ContainerIn(c, item, HomePlace.Station)?.GetComponent<ItemContainer>() : null;
-                    leftBehind++;
-                    if (container == null)
+                    foreach (var item in inv.GetItemsAt(i))
                     {
-                        item.Drop(c);
-                        Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 把哨站的 {item.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
-                        return LeaveBehind(c, manager, now);
+                        bool worn = inv.SlotTypes[i] is not (InvSlotType.Any or InvSlotType.LeftHand or InvSlotType.RightHand);
+                        if (leftStuck.Contains(item) || !HomeScope.Recorded(item, out var origin)) { continue; }
+                        if (!HomeScope.MustLeaveBehind(origin, worn, worn && DivingGear.IsDivingGear(item) && DivingGear.NeedsWornGear(c))) { continue; }
+                        var container = leftTried.Add(item) ? Storage.ContainerIn(c, item, HomePlace.Station)?.GetComponent<ItemContainer>() : null;
+                        if (container == null)
+                        {
+                            drop = item;
+                            break;
+                        }
+                        var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
+                        var put = item;
+                        var act = BoardJobs.Carry(c, move, new TripInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None),
+                            abort: _ => Timing.TotalTime - now >= PutAwayLimit ? "收東西太久" : null,
+                            // Putting it away took too long (busier work, no way to the cabinet): down where the bot is.
+                            stopped: (l, o) => { if (put.GetRootInventoryOwner() == c && Timing.TotalTime - now >= PutAwayLimit) { put.Drop(c); } });
+                        if (act == null) { continue; }
+                        if (leftCounted.Add(item)) { leftBehind++; }
+                        Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
+                        return act;
                     }
-                    var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
-                    var put = item;
-                    var act = BoardJobs.Carry(c, move, new TripInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None),
-                        abort: _ => Timing.TotalTime - now >= PutAwayLimit ? "收東西太久" : null,
-                        // Putting it away took too long (busier work, no way to the cabinet): down where the bot is.
-                        stopped: (l, o) => { if (put.GetRootInventoryOwner() == c && Timing.TotalTime - now >= PutAwayLimit) { put.Drop(c); } });
-                    if (act == null) { continue; }
-                    Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
-                    return act;
                 }
+                if (drop == null) { return null; }
+                drop.Drop(c);
+                if (drop.GetRootInventoryOwner() == c)
+                {
+                    leftStuck.Add(drop);
+                    Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 放不下哨站的 {drop.Name}（卡在手上），帶著回船", Color.Orange);
+                    continue;
+                }
+                if (leftCounted.Add(drop)) { leftBehind++; }
+                Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 把哨站的 {drop.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
             }
             return null;
         }
@@ -163,22 +186,41 @@ namespace CrewWorkPriorities
             return Vector2.Distance(p, from + line * t);
         }
 
-        /// <summary>The bot's current work is life-critical (what it is, in words), or null.</summary>
-        private static string LifeJob(Character c, AIObjectiveManager manager)
+        /// <summary>
+        /// The bot's current work is life-critical (what it is, in zh-TW words), or null. <paramref name="lineId"/>: the
+        /// departure.stay.* line saying it in the speech language; <paramref name="item"/>: the machine's or device's name
+        /// ("" when the line names none).
+        /// </summary>
+        private static string LifeJob(Character c, AIObjectiveManager manager, out string lineId, out string item)
         {
+            item = "";
+            lineId = "departure.stay.rescue";
             if (BuddyAid.IsHelping(c)) { return "救人"; }
             var objective = manager.CurrentObjective;
             for (int depth = 0; objective != null && depth < 8; depth++)
             {
                 switch (objective)
                 {
-                    case AIObjectiveRefuel refuel when refuel.Critical: return "換氧氣瓶";
+                    case AIObjectiveRefuel refuel when refuel.Critical:
+                        lineId = "departure.stay.oxygen";
+                        return "換氧氣瓶";
                     // 2.20.7: the station's machines topped up before it is left alone until the next visit.
-                    case AIObjectiveRefuel refuel when refuel.Leaving && !refuel.Swapped: return $"把{refuel.Machine.Name}補滿";
-                    case AIObjectiveRescue: return "救人";
-                    case AIObjectiveExtinguishFire fire when HomeScope.PlaceOf(fire.targetHull?.Submarine) == HomePlace.Station: return "滅火";
-                    case AIObjectiveFixLeak fix when DamageControl.StationCritical(fix.Leak): return "補洞";
-                    case AIObjectiveRepairItem repair when DamageControl.StationLifeSupport(repair.Item): return $"修{repair.Item.Name}";
+                    case AIObjectiveRefuel refuel when refuel.Leaving && !refuel.Swapped:
+                        lineId = "departure.stay.topup";
+                        item = refuel.Machine.Name;
+                        return $"把{item}補滿";
+                    case AIObjectiveRescue:
+                        return "救人";
+                    case AIObjectiveExtinguishFire fire when HomeScope.PlaceOf(fire.targetHull?.Submarine) == HomePlace.Station:
+                        lineId = "departure.stay.fire";
+                        return "滅火";
+                    case AIObjectiveFixLeak fix when DamageControl.StationCritical(fix.Leak):
+                        lineId = "departure.stay.leak";
+                        return "補洞";
+                    case AIObjectiveRepairItem repair when DamageControl.StationLifeSupport(repair.Item):
+                        lineId = "departure.stay.repair";
+                        item = repair.Item.Name;
+                        return $"修{item}";
                 }
                 objective = objective.CurrentSubObjective;
             }

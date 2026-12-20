@@ -17,14 +17,14 @@ namespace CrewWorkPriorities
         private const int PathSamples = 3;
 
         /// <summary>
-        /// The group "工作板經濟" (§15.3 in game): the layer order of the last solve, no grant over its risk cap, the path
-        /// cache against vanilla, every dead letter with its reason and a working why, the helm's hand-overs. A part with
-        /// nothing to look at this round checks nothing (沒對象).
+        /// The group "工作板經濟" (§15.3 in game): the layer order of the last solve, the path cache against vanilla, every
+        /// dead letter with its reason and a working why, the helm's hand-overs. A part with nothing to look at this round
+        /// checks nothing (沒對象). The risk-cap part left in 2.22.10 (review): 不變式 (c) checks the same cap with the same
+        /// formula (WorkBoard.RiskCapProblems).
         /// </summary>
         private static void EconomySmoke()
         {
             LayerOrderSmoke();
-            RiskCapSmoke();
             PathCacheSmoke();
             DeadLetterSmoke();
             PostStakesSmoke();
@@ -55,24 +55,6 @@ namespace CrewWorkPriorities
                 }
             }
             Check("分層：人命和船的工作不會因為下一層的工作沒人做", broken.Count == 0, Few(broken));
-        }
-
-        /// <summary>Risk caps (§4.4): every grant of the last solve has a feasible cell whose risk is within its class's cap.</summary>
-        private static void RiskCapSmoke()
-        {
-            if (WorkBoard.LastGrants.Count == 0) { return; }
-            var over = new List<string>();
-            int seen = 0;
-            foreach (var g in WorkBoard.LastGrants.Values)
-            {
-                if (!WorkBoard.LastCells.TryGetValue((g.MemberId, g.Key), out var cell) || !WorkFeed.TryGet(g.Key, out var entry)) { continue; }
-                seen++;
-                WorkBoard.LastStakes.TryGetValue(g.Key, out var stake);
-                float cap = Risk.Cap(entry.Offer.Class, stake.Lives * stake.Q * cell.PNow, Weights.Default);
-                if (cell.Block != null) { over.Add($"{Journal.NameOf(g.MemberId)} {entry.Offer.Label}：格子不可行（{cell.Block}）卻派了"); }
-                else if (cell.Risk > cap + 1e-4f) { over.Add($"{Journal.NameOf(g.MemberId)} {entry.Offer.Label}：風險 {cell.Risk:0.000} 超過上限 {cap:0.000}"); }
-            }
-            if (seen > 0) { Check("風險上限：沒有派超過上限的工作", over.Count == 0, Few(over)); }
         }
 
         /// <summary>Path cache (§6): for a few bots, the cached walk to their lease's room against one fresh vanilla search.</summary>

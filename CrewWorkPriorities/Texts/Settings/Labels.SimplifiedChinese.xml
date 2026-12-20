@@ -76,9 +76,9 @@
   <cwp.setting.homefixes.stationfuel>哨站发电机空了从船上拿</cwp.setting.homefixes.stationfuel>
   <cwp.setting.homefixes.stationfuel.desc>哨站的燃料机器（酒精发电机）空了、哨站没有备品时，从船上超过要留的燃料拿去换上，换上就算哨站的。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationfuel.desc>
   <cwp.setting.homefixes.stationadvice>哨站空罐怎么办的建议</cwp.setting.homefixes.stationadvice>
-  <cwp.setting.homefixes.stationadvice.desc>停靠摘要的“要你决定”写出：哪个氧气瓶架要连制氧机或进气口、哨站的空罐留在哨站、用完的一次性氧气电池、能充的氧气瓶远超过目标。关：照这几场之前的 2.22.7。</cwp.setting.homefixes.stationadvice.desc>
+  <cwp.setting.homefixes.stationadvice.desc>停靠摘要的“要你决定”写出：哪个氧气瓶架要连制氧机或进气口、哨站的空罐留在哨站、用完的一次性氧气电池、能充的氧气瓶远超过目标。关：原版（没有这些建议）。</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.endtags>停靠中换轮也记原处</cwp.setting.homefixes.endtags>
-  <cwp.setting.homefixes.endtags.desc>还停靠在自家哨站时结束回合，也像离港时一样把放在另一边的东西记在物品上（要开 Empties 的原处记号）；船员身上的算船上。下一回合会记回来，哨站的东西在口袋里不会被当成船上的收走。关：照 2.22.6（只有离港时记）。</cwp.setting.homefixes.endtags.desc>
+  <cwp.setting.homefixes.endtags.desc>还停靠在自家哨站时结束回合，也像离港时一样把放在另一边的东西记在物品上（要开 Empties 的原处记号）；船员身上的算船上。下一回合会记回来，哨站的东西在口袋里不会被当成船上的收走。关：原版（回合结束不记；离港时照样记）。</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>超过目标量多留几个</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.rest>做完说一次就休息</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>家里的事做完说一句，有空的人回船上休息。</cwp.setting.homefixes.rest.desc>
@@ -113,7 +113,7 @@
   <cwp.setting.incidentfixes.salvagetime>拾回的总时间（秒）</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>多少钱以上算值钱</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma 转接</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP 的 Neurotrauma 转接额外资料：病名别名。Neurotrauma 载入时，手术、血型、器官、意识照常认得。</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>CWP 的 Neurotrauma 转接额外资料：只有病名别名。Neurotrauma 载入时，手术、血型、骨折、器官、意识不管这里怎么设都照常认得；要关 CWP 的医疗请用 Medical、Surgery 或 BloodBank。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments 转接</cwp.setting.integrations.enhancedarmaments>
   <cwp.setting.integrations.enhancedarmaments.desc>CWP 对 Enhanced Armaments 的转接：护甲、武器、弹药的角色。</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons 转接</cwp.setting.integrations.haloweapons>
@@ -134,7 +134,7 @@
   <cwp.setting.homefixes.fabhelp>加工台缺料送过去</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>「!缺」或加工台上缺料的配方：bot 把缺的东西送过去。</cwp.setting.homefixes.fabhelp.desc>
   <cwp.setting.homefixes.widthfold>聊天指令全角转半角</cwp.setting.homefixes.widthfold>
-  <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全角字母、数字和标点（！拿 钢 ５、Brady；拿 钢）转成半角：专用服务器不做一般的转换。关：照 2.22.6（专用服务器读不懂）。</cwp.setting.homefixes.widthfold.desc>
+  <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全角字母、数字和标点（！拿 钢 ５、Brady；拿 钢）转成半角：专用服务器不做一般的转换。关：原版（不转换：专用服务器读不懂全角指令）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>送东西给玩家的优先级</cwp.setting.homefixes.deliverpriority>
   <cwp.setting.homefixes.playerhold>玩家动过的东西多久不碰（秒）</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>配方要停留多久才算缺料（秒）</cwp.setting.homefixes.fabdwell>
@@ -393,7 +393,7 @@
   <cwp.setting.awareness.playercalls>玩家呼叫急救</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>玩家呼叫急救时，房里的乘客或居民成为已知的病人。</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>启用</cwp.setting.home.enabled>
-  <cwp.setting.home.enabled.desc>停靠自家哨站时，船和哨站算同一个家。</cwp.setting.home.enabled.desc>
+  <cwp.setting.home.enabled.desc>停靠自家哨站时，船和哨站算同一个家。关：出港召回在那里照样进行（和任何前哨站一样，看出港召回），只是不做哨站的收东西、带回瓶子和停工。</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>哨站最多几人</cwp.setting.home.stationhands>
   <cwp.setting.home.subwatch>船上至少留几人</cwp.setting.home.subwatch>
   <cwp.setting.home.linger>哨站维生再算几秒</cwp.setting.home.linger>
@@ -648,10 +648,10 @@
   <cwp.setting.neurotrauma.torso>没指定部位用在躯干</cwp.setting.neurotrauma.torso>
   <cwp.setting.neurotrauma.torso.desc>没有指定部位的治疗用在躯干。</cwp.setting.neurotrauma.torso.desc>
   <cwp.setting.departure.enabled>启用</cwp.setting.departure.enabled>
-  <cwp.setting.departure.enabled.desc>玩家坐上驾驶台时检查并回报出航安全。</cwp.setting.departure.enabled.desc>
+  <cwp.setting.departure.enabled.desc>玩家坐上驾驶台时检查并回报出航安全。只管检查和回报：召回有自己的开关。</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>几秒后再检查</cwp.setting.departure.repeat>
   <cwp.setting.departure.recall>出港前叫组员回船</cwp.setting.departure.recall>
-  <cwp.setting.departure.recall.desc>玩家在驾驶台（停靠在自家哨站或任何前哨站）时，在船外的组员由工作板派回船；有人没回就说出是谁、为什么。玩家只被点名，从不被叫回；玩家的命令永远优先。关：原版（不叫回）。</cwp.setting.departure.recall.desc>
+  <cwp.setting.departure.recall.desc>回合开始五分钟后，玩家靠港后坐上驾驶台（自家哨站或任何前哨站）时，在船外的组员由工作板派回船（要工作板的 job）；有人没回就说出是谁、为什么。玩家坐在驾驶台时召回就继续；离港时还在外面的人会点名。玩家只被点名，从不被叫回；玩家的命令永远优先。关：原版（不叫回、不点名）。</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>召回等待（秒）</cwp.setting.departure.recallwait>
   <cwp.setting.departure.recallwait.desc>召回后等多久还没回船就点名。</cwp.setting.departure.recallwait.desc>
   <cwp.setting.readiness.enabled>启用</cwp.setting.readiness.enabled>
@@ -1022,6 +1022,8 @@
   <cwp.setting.boardfixes.helpboard.desc>接手、送补给、分弹药、清路由工作板决定谁去。关：旧的自己挑人。下一回合生效。</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>港口通道房间不撞号</cwp.setting.boardfixes.dockhulls>
   <cwp.setting.boardfixes.dockhulls.desc>停靠时港口通道的临时房间可能和别的房间同号；海图把它们分开，经过港口的路线才算得对。关：只用房间号码分。</cwp.setting.boardfixes.dockhulls.desc>
+  <cwp.setting.boardfixes.dockscope>停靠时船上杂事先给船上的人</cwp.setting.boardfixes.dockscope>
+  <cwp.setting.boardfixes.dockscope.desc>停靠在自家哨站且平静时，船上的保养和杂事先由船上的 bot 竞标；船上没人能做时，站内的 bot 才竞标。关：原版的竞标（每个有空的 bot 都竞标）。</cwp.setting.boardfixes.dockscope.desc>
   <cwp.setting.shipfixes.powerfeed>缺电有人处理</cwp.setting.shipfixes.powerfeed>
   <cwp.setting.shipfixes.powerfeed.desc>重要设备缺电时有人处理：断线就派人修，继电器被关就问玩家（不自己开），反应炉的问题交给反应炉主人；电池低于目标且电力有余时充电。需要缺电原因诊断：诊断关着时只剩电池充电（会印一行自检）。关：只诊断不处理。</cwp.setting.shipfixes.powerfeed.desc>
   <cwp.setting.combatfixes.armedwindow>敌船稳住后不挡出舱</cwp.setting.combatfixes.armedwindow>
@@ -1037,11 +1039,11 @@
   <cwp.setting.combatfixes.stableline>玩家倒下时不说稳住</cwp.setting.combatfixes.stableline>
   <cwp.setting.combatfixes.stableline.desc>玩家危急或倒下时，船况通报不说「稳定下来了」，改说「船上稳住了，你撑着，有人过去」。关：2.22.7 的说法。</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>船员自行出舱补弹药</cwp.setting.combatfixes.armoryammo>
-  <cwp.setting.combatfixes.armoryammo.desc>船员自行出舱（不是玩家命令的）替手上的枪补弹药，从不拿武器；护卫结束后才去补。关：不补（2.22.7）。</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.armoryammo.desc>船员自行出舱（不是玩家命令的）替手上的枪补弹药，从不拿武器；护卫结束后才去补。关：原版（出舱不补弹药）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.homefixes.keepwatch>留船值班不乱换人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牵绳范围内就算在岗，不管在做什么；原版清掉的值班目标会补回；战斗或淹水时不换值班。关：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>哨站伤患有医官或理由</cwp.setting.homefixes.stationpatient>
-  <cwp.setting.homefixes.stationpatient.desc>在哨站受伤的玩家 30 秒内有医官到床边（船上或哨站的医疗室），或说明原因；玩家情况严重时值班的牵绳让开。关：2.22.7 的哨站照护。</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.homefixes.stationpatient.desc>在哨站受伤的玩家 30 秒内有医官到床边（船上或哨站的医疗室），或说明原因；玩家情况严重时值班的牵绳让开。关：原版（没有哨站伤患的时限，值班牵绳不让开）。</cwp.setting.homefixes.stationpatient.desc>
   <cwp.setting.carefixes.opiateguard>鸦片类药物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 时：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的强效鸦片 20 以上）或鸦片过量 10 以上的病人不给鸦片类药物，缺药清单和制作目标也不列；手术麻醉只看过量 25。没有 Neurotrauma 时不变。关：只在过量 25 以上挡。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急时先救命</cwp.setting.carefixes.lifefirst>

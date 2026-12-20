@@ -62,7 +62,8 @@ namespace CrewWorkPriorities
                 case CareBlock.Board:
                     // 2.22.10 (§3.7): the board's dead letter's own reason when it carries one (WhyWords), else the generic busy.
                     if (string.Equals(plan.Reason, Queued, StringComparison.Ordinal)) { return null; }
-                    return plan.BoardWhy != WhyId.None ? WhyWords.Of(plan.BoardWhy) : Lines.Get("care.why.busy", "能去的人都在忙");
+                    // Review experience-3: an Other id says the generic "busy" line, never "unknown reason".
+                    return plan.BoardWhy is not (WhyId.None or WhyId.Other) ? WhyWords.Of(plan.BoardWhy) : Lines.Get("care.why.busy", "能去的人都在忙");
                 default:
                     return null;
             }

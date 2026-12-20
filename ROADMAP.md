@@ -1,11 +1,11 @@
 # Roadmap
 
-What comes after 2.22.9, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.22.10, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-21):** 2.22.8 is released (tag `v2.22.8`, 2026-12-21). 2.22.9 is released (2026-12-21); the owner has not
-played a round on 2.22.8 or 2.22.9 yet. 2.22.10 is being built on `dev-2.22` (C0 contracts frozen). 2.22.10 closes the 2.22 line.
+**Status (2026-12-21):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner has
+not played a round on 2.22.8, 2.22.9 or 2.22.10 yet; the next step is that round, then 2.23.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -35,7 +35,7 @@ flowchart LR
   LS --> VO["vanilla objectives:<br/>extinguish, repair, move item"]
   PL["Players: counted, never assigned"] -.-> LS
   LG["cwp_board legacy + evidenced restore switches"] -.->|"removed in 2.22.9 (D1)"| LS
-  KB["53 kept restore switches"] -.->|"decided in 2.22.10"| LS
+  KB["48 kept restore switches"] -.->|"kept in 2.22.10, decided in 2.23"| LS
 ```
 
 **How does each version get from plan to your game, and what stops it?**
@@ -75,6 +75,8 @@ flowchart TD
 | 2.22.6.1 | 2026-12-18 | Hotfix from the 12-18 games: player surgery, table prep, cold storage, turret lanes, outpost carries (15 switches) |
 | 2.22.7 | 2026-12-19 | Logistics wave 2: the stock ledger, one executor, salvage of wrecks and ruins; outside rescue on by default (G15); the 12-18 storage and canister fixes |
 | 2.22.8 | 2026-12-21 | Fire team, doors, the reactor's single owner, starved loads, seal per gap; the 12-18 combat, medication and station fixes |
+| 2.22.9 | 2026-12-21 | Off means vanilla (D1): P1/P2 and `cwp_board legacy` deleted, 97 evidenced switches retired; surgeon and closer on the board |
+| 2.22.10 | 2026-12-21 | Consolidation: the departure recall at any outpost, invariants as checks, reasons as ids, generated docs, the CHANGELOG split; batch B kept to 2.23 |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
@@ -119,6 +121,12 @@ evidence were retired.
   to 2.22.10. From 2.22.8: the seal lines keyed by the breach incident. The rest moved to 2.22.10 with reasons.
 
 ## 2.22.10: consolidation
+
+**Released 2026-12-21.** What changed is in the [CHANGELOG](CHANGELOG.md): the departure recall (B7) at any outpost as
+board jobs, the invariants and their self-checks, reason ids in three languages, the timers on `Cadence`, the
+allocation-free ledger recount, the generated docs and the CHANGELOG split. Batch B (D-10.1): none of the 53 kept switches
+was retired, 5 became Features (D-10.2), 48 wait for 2.23. Every item that did not make it is under 2.23 below with its
+reason. The perf targets T1-T9 are reported against the 12-18 baseline in the CHANGELOG (T1, T2, T3 and T7 not met).
 
 ### Left for later (2.22.9, with reasons)
 
@@ -168,18 +176,57 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 - `Modules.Patched`, one binding record per old body: **K1** + **K2**; `Recovery.Tick` into `App/Wiring.cs`: **K3** + the
   integrator; the departure machine and the ledger recount: **K3**.
 
-### Planned
-## 2.22.10: consolidation
-
-- Cross-version invariants, each with a check: the board is the only broker, every work kind has a board spec, and so on.
-- Duplicate logic and dead code left by eight versions built in parallel packages.
-- **From 2.22.7:** the departure machine (B7, D-7.18); the ledger's recount without LINQ or allocations.
-- Left for this step: staggering the raw module timers, `Recovery.Tick` into `App/Wiring.cs`, line ids for the water
-  party's reasons, `Modules.Patched` for owners without patches, one binding record per old body.
-- Docs and localisation made consistent; CHANGELOG roll-up; README, Workshop description and preview refreshed; the
-  Steam changenote kept under the Workshop's length limit.
-
 ## 2.23 and later
+
+**Left for later by 2.22.10 (packages and review), with reasons.**
+
+- **Gun and Watch solved by the board** (with `gun.none`, the 砲位 line and A-9.1): it rewrites the gun-seat planner into
+  board offers; no owner round on 2.22.8/2.22.9 and no test server, so a combat-wide change cannot be checked before
+  release. `Gunnery.Leases` Ask stays, so R23 stays 2.
+- **Item back-offs onto `ItemBackoff`** (cut 2): `Rounds.retry` and `Stranded.retry` are keyed by a character, the API by
+  an item; many features and no player gain. The API is live and nothing calls it yet.
+- **The post-incident merge** (cut 3, PostBattle into Recovery): not behaviour-equal (PostBattle raises publishers,
+  Recovery tracks a list); a deliberate difference in ARCHITECTURE until a round compares them. `ErrandSource.PostBattle`
+  is reserved until then.
+- **The salvage single publisher** (cut 4) and **pump writes under CWP120 beyond "none"** (cut 5): cut in order.
+- **The Overhaul and Quartermaster trip-table fold:** the jobswave2=false picks still write the same tables; clean only
+  once that switch goes, and no round on the folded tables.
+- **Stock targets as one source:** Readiness minimums, recovery's "back to target" and `Weights.ReserveThreshold` would
+  change numbers, a behaviour change with no owner round (ARCHITECTURE, deliberate differences).
+- **A reactor incident kind (D-8.37):** the reactor has no incident machine to key it to; design the machine first.
+- **board-2 and `evac.carry.suitlater`:** whether a dive trip added before the evacuation drops the patient is unproven
+  (vanilla deselects only the top-level objective); it needs a round to observe, and the optional line goes with it.
+- **Deleting `Escort.ShadowHelp`:** it sends nothing; it counts disagreements for `Outcomes.Water` and
+  `DevTest.WaterSmoke`, and goes with them.
+- **The departure safety check keeps its own trigger** (deviation from SPEC-2.22.10 §3.3 "runs in Checking"): it also
+  runs at sea in the round's first 300 s and under `<Departure enabled>`, where the departure machine stays Idle.
+- **Private free tests:** `MedicDuty.FreeFor` and `TablePrep.Idle` are not on `Roster.Free` (they run outside a solve on
+  bots the board has not appraised; `Roster.Free` needs a `FreeNeed` and a site).
+- **"Why nobody does it" merge:** `RescueGate.Missing` is not yet the medical dead letter's detail, and `[CWP 時鐘沒人扛]`
+  still prints from the clock watch.
+- **`ShipEventKind.StockChanged`:** consumed, never published (reserved for the ledger's recount).
+- **The `Log.Line` sweep** (2.22.10 cut item 1): R22 stays 382.
+- **Dead-code leftovers** the text search cannot prove unused: `InjuryLog.LastHitBy` (overload), `GunProfile.Against`,
+  `TurretFirst.Now`, `Lights.Find`, `LevelDangers.Summary`, `AIObjectiveSiteWork.Status`, `CarePlan.ResultFields`,
+  `Surgery.Describe`, `Triage.Track.Next`, `DoorTouch.Holds`, `LocalPath.Cancel`.
+- **The perf targets** T1 (3.75-4.44 % against < 1.5 %), T2, T3 and T7 (12-18 baseline), to be measured on a 2.22.10
+  round first.
+
+**The 9 untagged AddObjective sites (R38) and the 2 Leases.Request sites (R23)** (acceptance S2 not met in 2.22.10):
+
+| Site | Why it is still a direct add | Goes with |
+| --- | --- | --- |
+| `DamageControl/Doors/DoorControl.cs:171` | the 2.20.7 door job, runs only with `doorboard="false"` | the kept switch |
+| `DamageControl/Doors/DoorControl.FireDoors.cs:101` | the fire-door close of the same path | the kept switch |
+| `DamageControl/Foam/FoamGrenades.cs:190` | the foam errand, `weldboard="false"` | the kept switch |
+| `DamageControl/Repairs/WeldReach.Outside.cs:115` | the outside-weld errand, `weldboard="false"` | the kept switch |
+| `Logistics/Upkeep/Upkeep.Round.cs:159` | the upkeep round's old pick, `jobswave2="false"` | the kept switch |
+| `Navigation/Doorways/Doorways.Patrol.cs:153` | the door patrol pick, `doorboard="false"` | the kept switch |
+| `Combat/Turrets/Gunnery.Assignment.cs:180` | the gun-seat planner | Gun/Watch on the board |
+| `Combat/Husks/HuskMeds.Doses.cs:65` | an owner pick of a life-critical cure dose; needs a Life board job | a Life job kind for doses |
+| `Teamwork/Lending/Lending.cs:111` | the CPR life-saver hand-over; a pinned job would add unmeasured latency to CPR | a measured round |
+| R23 `Combat/Turrets/Gunnery.Leases.cs:131` | `Gunnery.Ask` (DivingGear asks through it) | Gun/Watch on the board |
+| R23 `Work/RosterSweep/RosterSweep.Errands.cs:256` | the errand registry of `jobswave2="false"` | the kept switch |
 
 **The kept restore switches (2.22.10, D-10.1).** No owner round on 2.22.8 or 2.22.9, so none was retired; each is kept
 with its reason in `Fixes.KeptRows` ("kept: no owner round on 2.22.8/2.22.9" and what its false branch still runs) and

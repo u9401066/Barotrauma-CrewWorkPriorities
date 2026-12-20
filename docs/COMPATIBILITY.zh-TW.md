@@ -127,7 +127,7 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 
 | 轉接 | 工作坊 | 檢查的版本 | 宣告什麼 |
 | --- | --- | --- | --- |
-| Neurotrauma（*開關*） | 3744761298 | 2.1.1 | 轉接程式（症狀別名、危害來源）和四個醫療包 |
+| Neurotrauma（*開關*） | 3744761298 | 2.1.1 | 轉接程式（症狀別名）和四個醫療包 |
 | Enhanced Armaments（*開關*） | 2764968387 | 1.46 | 轉接程式（護甲、武器、彈藥的角色）和一個醫療包 |
 | HaloWeapons（*開關*） | 2613399046 | 1.2 | 轉接程式（`hemostaticfoam`） |
 | Deep Sea Warfare（*開關*） | 3147664299 | 1.1.41 | 一個醫療包（`combatmedicalkit`） |
@@ -139,9 +139,9 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 | EK Mods - Definitive Edition | 3454053631 | 2.6.10 | 一個醫療包 |
 | Improved Husks | 2085783214 | 1.0.121 | 一個醫療包 |
 
-**`<Integrations neurotrauma>`**（2.22.10，D-10.11）：CWP 對 Neurotrauma 機制（手術、血型、器官、意識）的認識，來自 Neurotrauma 自己的組件有沒有載入，
-開關開或關都一樣；2.22.10 以前也是如此，每個地方問的都是「Neurotrauma 已載入，或轉接宣告了」。這個開關只關掉轉接的額外部分：症狀別名和危害來源。
-要在 Neurotrauma 下完全停掉 CWP 的醫療工作，用 `<Medical>` 和職業設定的 `firstaid`，不是這個開關。
+**`<Integrations neurotrauma>`**（2.22.10，D-10.11）：CWP 對 Neurotrauma 機制（手術、血型、骨折、器官、意識）的認識，來自 Neurotrauma 自己的組件有沒有載入，
+開關開或關都一樣；2.22.10 以前也是如此，每個地方問的都是「Neurotrauma 已載入，或轉接宣告了」。這個開關只關掉轉接的額外部分：症狀別名（轉接沒有宣告任何危害來源）。
+要在 Neurotrauma 下完全停掉 CWP 的醫療工作，用 `<Medical enabled>`、`<Surgery enabled>`、`<BloodBank enabled>` 和職業設定的 `firstaid`，不是這個開關。
 
 ## 測試過的環境
 

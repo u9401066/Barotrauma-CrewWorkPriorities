@@ -245,8 +245,9 @@ Since 2.22.9 also: `shared` and `sealsafety` (the 損管 line), `board_vanilla` 
 `surgery_none`, `keepaboard_cut`, `helm_none`, `retired_keys`, `suit_held`.
 
 Since 2.22.10 also: `recalls`, `recall_back`, `recall_missing`, `recall_left`, `recall_unknown` (the departure recall),
-`timers_peak` (the most `Cadence` timers due in one frame), `why_none` (dead letters spoken without a reason id: must be 0),
-`invariant_fail` (不變式 failures: must be 0). `tools/digest.py` reads every one of them; the list it knows is in
+`timers_peak` (the most staggered `Cadence` timers, steps above 1 s, due in one frame), `why_none` (dead letters spoken
+without a reason id: must be 0), `invariant_fail` (不變式 failures: must be 0), `dock_scoped` (docked at your station and
+calm, the times a sub chore's bid left the station bots out because someone aboard could do it; `<BoardFixes dockscope>`). `tools/digest.py` reads every one of them; the list it knows is in
 [docs/generated/F3-TAGS.md](generated/F3-TAGS.md).
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
@@ -312,12 +313,13 @@ deleted fallback (`cwp_board legacy`, 舊路徑, back to 2.20.7).
 that docks at an outpost and at your station, with crew ashore when you take the helm, plus a fight, a fire, a breach and
 a casualty. Send the round lines 出港, 效能, 庫存 and the 2.22.9 ones, the `cwp_board check` result and the
 `[CWP RESULT]` line (new fields `recalls recall_back recall_missing recall_left recall_unknown timers_peak why_none
-invariant_fail`).
+invariant_fail dock_scoped`).
 
 | What changed (switch) | Look for |
 | --- | --- |
-| Departure recall (`<Departure recall recallwait>`) | Docked anywhere, a player at the helm for `<Home recalldwell>` s: `[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船` (key); bots walk back as board jobs; after `recallwait` s, if someone is not back, `[CWP 出港] 沒回船（90 秒）：<name>（倒下了｜受傷｜被命令了｜走不到：…｜在救人｜不明）` (problem). Undocking with someone outside: `離港時還在外面：…`. A bot following your order is named 被命令了 and never moved. Round line 出港; RESULT `recalls recall_back recall_missing recall_left recall_unknown`. `recall_unknown` above 0 for a reachable, unordered bot is a bug to send. |
-| Timers on `Cadence` (V1b) | The 效能 round line's 「計時器：錯開 k 個、同一幀最多 p 個」; RESULT `timers_peak`. An orange `[CWP 效能] 計時器：同一幀到期最多 n 個（第 s 秒）` only when a frame holds more than 12. |
+| Departure recall (`<Departure recall recallwait>`) | Docked anywhere after the round's first 300 s, a player at the helm for `<Home recalldwell>` s counted from the docking: `[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船` (key); bots walk back as board jobs; after `recallwait` s, if someone is not back, `[CWP 出港] 沒回船（90 秒）：<name>（倒下了｜受傷｜被命令了｜走不到：…｜在救人｜還在路上｜不明）` (problem). The recall then keeps going while a player holds the helm; it ends when nobody has held it for 15 s, everyone is aboard, or the sub undocks. Undocking with someone outside: `離港時還在外面：…`, once per undock, also when no recall ran. A bot following your order is named 被命令了 and never moved. Board's job kind off or isolated: one orange `[CWP 出港] 工作板的 job 沒開…出港交給原版` and no recall. Round line 出港 (with 在路上); RESULT `recalls recall_back recall_missing recall_left recall_unknown`. `recall_unknown` above 0 for a reachable, unordered bot is a bug to send. A station item stuck in a bot's hands: orange `放不下…（卡在手上），帶著回船`. |
+| Docked chores scope (`<BoardFixes dockscope>`) | Docked at your station and calm: the sub's upkeep and chores go to the crew aboard first; one verbose `[CWP 工作板]` line per round when it first happens; when nobody aboard can do it, the station bots bid again. RESULT `dock_scoped`. |
+| Timers on `Cadence` (V1b) | The 效能 round line's 「計時器：錯開 k 個、同一幀最多 p 個」 (the staggered timers: steps above 1 s); RESULT `timers_peak`. There is no separate 效能 line: a frame with more than 12 of them is the self-check failure `計時器 (a)：錯開的計時器（步長超過 1 秒）同一幀到期不超過 12 個` with 「同一幀到期最多 n 個（第 s 秒）」, printed by `cwp_board check` or the automatic check about a minute into the round. |
 | Ledger recount without allocations | The 庫存 round line's 「重算 平均 a 毫秒、最慢 b 毫秒」. |
 | Reasons as ids (`WhyId`) | Spoken "nobody can go" lines in the host's language, never a Chinese reason word in an English or Simplified Chinese line; RESULT `why_none` 0. |
 | Invariants as checks | RESULT `invariant_fail` 0; no red 不變式 line. |
@@ -328,11 +330,12 @@ objective is bound to a live lease, (b) no Rest lease while a Life offer the bot
 same solve, (c) no grant above its kind's risk cap, (d) no lease on a player and no helm or door write within 10 s of a
 player's touch; 出港 (a) every recall that reached Missing named each crew member outside with a reason, none 不明 while
 reachable and unordered, (b) no recall job on a player or on a bot with a player's order, (c) Ready only while a player
-holds the helm, (d) the machine never past its timeout in Checking or Missing; 計時器 (a) after the first 60 s no frame
-with more than 12 `Cadence` timers due, (b) no `Cadence.DueNow` site outside the life-critical list; 文字 (a) no dead
+holds the helm, (d) the machine never past its timeout in Checking (Missing is held by the player at the helm since the
+2.22.10 review; group 狀態機 watches the timeouts); 計時器 (a) after the first 60 s no frame with more than 12 staggered
+`Cadence` timers (steps above 1 s) due, (b) no `Cadence.DueNow` site outside the life-critical list; 文字 (a) no dead
 letter spoken to a player without a reason id, (b) the speech language's table has every id spoken this round. 設定 gains
-(a) the schema has no restore switch outside the written kept list, (b) every key the round-start line names exists,
-(c) every `fix=` in the loaded `medical.xml` names a live switch.
+(c): every `fix=` in the loaded `medical.xml` names a live fix switch (the static SETTINGS check reads them too). The
+round-start line's keys need no part: it is built from the switches themselves.
 
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.

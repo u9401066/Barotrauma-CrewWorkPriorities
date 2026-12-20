@@ -22,9 +22,14 @@ namespace CrewWorkPriorities
         /// <summary>2.22.6.1 (R1, selfcheck-14): clocks beyond this many seconds (or none) on both sides agree (a far clock, not a running one).</summary>
         private const float LedgerFar = 600f;
 
-        /// <summary>The group "帳本" (read-only; only failures print).</summary>
+        /// <summary>
+        /// The group "帳本" (read-only; only failures print). 2.22.10 review (spec-13, SPEC-2.22.10 §3.8 selfcheck-10): it runs
+        /// only while a ship domain is on the host, since the domains' adapters are what fill the ledger; without one there
+        /// is nothing of theirs to compare, and the item walk and the cost sample are skipped too.
+        /// </summary>
         private static void LedgerSmoke()
         {
+            if (DomainHost.All.Count == 0) { return; }
             LedgerClockCheck();
             ItemScanCheck();
             LedgerCostCheck();

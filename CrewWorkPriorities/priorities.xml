@@ -2066,6 +2066,30 @@
       1b、2b、3、4 因為人一直倒著而無效（情境已改成每階段先治傷）；戰備換裝一次都沒穿上：登艦者太近，規劃器判「來不及」是對的（情境已改成放在最遠的房間）。
     · 對照（off）：只剩兩個 bot，只跑了階段 1 和 1b，條件不同，不能直接比。下一次要再跑 cwp:scenario tangle gear 和 tangle off。
 
+  ======== 2.22.10 ========
+
+  整併，2.22 的最後一版。只有一個新行為：出港召回。只做了離線檢查、一次整合和一次複查，從沒在遊戲裡跑過（2.22.8、2.22.9 也還沒玩過）。
+    沒有新增補丁。玩家算人手但從不被指派；你的命令永遠優先。
+
+  你會注意到的：
+    · 出港召回（<Departure recall="true" recallwait="90">，要工作板的 job）：回合開始 5 分鐘後，玩家靠港後坐上駕駛台滿 <Home recalldwell> 秒
+      （自家哨站或任何前哨站），在船外的組員由工作板派回船；照你命令的人只點名。recallwait 秒後點名沒回的人和原因（倒下、受傷、被命令、
+      走不到、在救人、還在路上）。玩家坐在駕駛台時召回就繼續；駕駛台 15 秒沒人、大家都回船或離港才結束。離港時還在外面的人點名一次。
+      job 關掉或被隔離時說一次、不召回（交給原版）。<Departure enabled> 只管出航安全檢查。
+    · 停靠時的雜事（<BoardFixes dockscope="true">，新）：停在自家哨站且平靜時，船上的雜事先給船上的人；船上沒人能做時哨站的人照樣能做。
+    · 原因用你的語言說：沒人來的原因（工作板、水中救援隊、手術、駕駛台、照護計畫）用三種語言的台詞；說不出原因時用舊的通用說法。
+    · 暫留的還原開關：擁有者還沒玩過 2.22.8／2.22.9，48 個一個都沒退役，設定視窗分頁改名「進階（暫留，2.23 決定）」；
+      stationadvice、endtags、widthfold、stationpatient、armoryammo 改成功能開關（false＝原版）。
+    · <Integrations neurotrauma> 只關病名別名；Neurotrauma 的手術、血型、骨折、器官、意識照常認得。
+    · cwp_config import 不再把舊版的出廠預設值當成你的選擇；沒有版本的檔案裡特意設的 outsideretry="false" 照樣匯入。
+    · catalog.txt、meditems.txt、medical.txt 改寫到主機的 ModConfigs/CrewWorkPriorities/reports/。
+
+  F3 和回合報告：[CWP 出港]（召回、沒回和原因、離港時在外面、job 沒開、東西卡在手上）；回合行「出港」（含在路上）、「效能」的計時器、
+    「庫存」的重算時間；RESULT 新欄位 recalls recall_back recall_missing recall_left recall_unknown timers_peak why_none invariant_fail dock_scoped。
+    cwp_board check 新組：不變式、出港、計時器（只算步長超過 1 秒的）、文字；設定多了 (c) medical.xml 的 fix= 都是現有開關（只印失敗）。
+  延後到 2.23（附原因，見 ROADMAP）：48 個暫留開關的決定、砲位和值班上工作板、物品退避、事故後工作合併、打撈單一發布者、整修和軍需官行程表、
+    庫存目標單一來源、反應爐事故種類、board-2、9 個直接加目標的位置（R38）。效能目標 T1、T2、T3、T7 對照 12-18 未達，2.22.10 的改善還沒量。
+
   ======== 2.22.9 ========
 
   「關掉就是原版」（D1）：2.20.7 的路徑都刪了（損管舊路徑 P1／P2、cwp_board legacy、名冊的新舊比對、駕駛和醫官自己挑人）。
@@ -3482,11 +3506,14 @@
        2.22.8：reactorowner="true"：反應爐只有一個主人：過熱、沒電、換燃料棒、改回自動都由同一個人做，破洞或火災更急時會讓出；玩家的命令永遠優先；false＝舊的四個主人。改了下一回合生效。
        2.22.8：weldboard="true"：每個破洞都上工作板，由工作板依每個人的情況選方法（從裡面焊、穿潛水衣到船外焊、還是丟泡沫手榴彈，取最快的）；焊槍沒燃料或 15 秒沒進展就換人；false＝船外焊補和泡沫是各自的雜務（2.22.7）。改了下一回合生效。
        2.22.8：helpboard="true"：協作雜務（接手、遞物、送補給和電池、清路）和陪同的帶武器增援出艙都由工作板決定誰去；醫療的擔架和醫療補給不受影響；false＝舊的自己挑人（2.22.7）。改了下一回合生效。
-       2.22.9：jobswave2、fireboard、doorboard、weldboard、helpboard 暫留到 2.22.10（設定視窗的「進階」頁）：只有 false 時才跑舊的挑人；
+       2.22.9：jobswave2、fireboard、doorboard、weldboard、helpboard 暫留（設定視窗的「進階」頁）：只有 false 時才跑舊的挑人；
          開著但工作板關掉、shadow、或本回合那一種交給原版時，CWP 不另外挑人，交給原版。reactorowner 同樣暫留。
        2.22.10：還沒有玩家玩過 2.22.8／2.22.9 的回合，暫留的還原開關（設定視窗「進階（暫留，2.23 決定）」）一個都不刪，留到 2.23 決定。
-       2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。 -->
-  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" />
+       2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。
+       2.22.10：dockscope="true"（功能開關，立即生效）：停靠在自家哨站且船上平靜時，船上的保養和雜事先給船上的 bot 競標，站內的 bot 不跟著搶；
+         船上的人都做不了（走不到、沒工具、太遠）時站內的人照樣競標，工作不會因此沒人做。F3 每回合一行「停靠在自家哨站且平靜：船上的雜事先給船上的人」，
+         RESULT 的 dock_scoped 是本回合被排除的競標次數。false＝原版的競標（每個有空的 bot 都競標）。 -->
+  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" dockscope="true" />
 
   <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：damage；文中它們的說明只是行為說明，「false＝…」已不適用；labels 是功能開關：false＝原版（沒有這個行為）。
@@ -3573,7 +3600,8 @@
        每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。
        false：那個轉接 2.22.2 新加的事實和修補關掉；原本就有的行為照它原來的開關。
        haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。
-       neurotrauma（2.22.10）：關掉時只關 Neurotrauma 轉接的額外資料（病名別名、危險來源）；Neurotrauma 本身的手術、血型、器官、意識照常認得。
+       neurotrauma（2.22.10）：關掉時只關 Neurotrauma 轉接的額外資料（病名別名）；Neurotrauma 本身的手術、血型、骨折、器官、意識照常認得。
+         要在 Neurotrauma 下關掉 CWP 的醫療，用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>，不是這個開關。
        cwp_compat 只列出你有裝的模組的修補和未修項。 -->
   <Integrations neurotrauma="true" enhancedarmaments="true" haloweapons="true" deepseawarfare="true" homeandharbor="true" enhancedimmersion="true" globaldarkness="true" />
 
@@ -3657,12 +3685,14 @@
        走回去 + 拿棒 + margin（15）秒不夠時就回去，在爐邊等到剩約 swapat 秒才換（預設 1；最後一根活棒 lastswapat，預設 5）。
        剩棒只要撐得過「拿來再走回去」就裝（chain）。戰鬥、入侵、巨獸、危急搶修、爐房或路上起火淹水時不留守（人在爐邊就先換滿的）；
        被命令叫走、要去救人而沒人接手時，人在爐邊先提早換，不在就退回不留守時的提早換，並在無線電和主控台說明（[CWP 燃料]）。
-       warden="false" 或工作板的 fuel 不開：沒有留守，只做 <ReactorFuel> 本身的提早換（也不用新的燃燒算法 D1/D2）。提早換是 <ReactorFuel enabled> 的功能，不屬於留守；要完全原版請設 enabled="false"（2.22.10 決定）。 -->
+       warden="false" 或工作板的 fuel 不開：沒有留守，只做 <ReactorFuel> 本身的提早換（也不用新的燃燒算法 D1/D2）。提早換是 <ReactorFuel enabled> 的功能，不屬於留守；要完全原版請設 enabled="false"（2.22.10 決定：warden 不改程式，提早換屬於 enabled）。 -->
   <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" reserve="20" reserverods="2" warn="true" wait="true" burnup="true" leftovers="true" minleft="0.5" burndown="true" putaway="true" warden="true" horizon="180" leash="45" margin="15" swapat="1" lastswapat="5" stage="auto" stagewalk="8" chain="true" />
   <!-- 家園範圍（2.20.6，Home & Harbor 的自家哨站；沒有 DLC 時不起作用）：停靠自家哨站時船和哨站算同一個家，CWP 的設定照樣用在哨站，
        維生的事先做，其次船上一般的事，最後哨站一般的事。enabled="false"：一般工作只照顧船（哨站的維生、拖到有空氣處照舊）。
        stationhands：船上還有一般的事時，哨站一般的事最多幾個人。subwatch：船上至少留幾個有空的 bot。
-       linger：最後一個船員離開哨站後，哨站的維生再算幾秒。recalldwell：停靠時玩家坐在駕駛台幾秒，就叫大家回船準備開船。2.22.10 起：出港召回在任何前哨站都會用這個時間（<Departure recall>）。
+       linger：最後一個船員離開哨站後，哨站的維生再算幾秒。recalldwell：停靠時玩家坐在駕駛台幾秒，就叫大家回船準備開船。2.22.10 起：出港召回在任何前哨站都會用這個時間（<Departure recall>）；
+         enabled="false" 時自家哨站的召回照樣進行（和其他前哨站一樣，只看 <Departure recall>），但不做哨站那幾件：不先把哨站的東西放回去、
+         不順路帶回借出的瓶子、召回時也不停哨站的工作。
        reserveoxygen、reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數；出港前哨站少於這個數時整備清單會報 -->
   <Home enabled="true" stationhands="2" subwatch="2" linger="10" recalldwell="8" reserveoxygen="3" reservefuel="2" />
   <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>；舊的 <HomePort> 還在的話照樣讀，這裡沒寫的才用舊的）：家裡每台要補燃料的機器
@@ -4179,8 +4209,11 @@
   <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉
        2.22.1：出航召回時（<HomeFixes departure>），身上帶著哨站東西的 bot 先放回哨站的櫃子再上船（15 秒內放不了就放在哨站地上）；
        已經在船上的寫一行，下次靠港時物歸原處帶回去
-       2.22.10：recall="true"：出港召回：玩家在駕駛台待 <Home recalldwell> 秒（停靠在自家哨站或任何前哨站），在船外的組員由工作板派回船；
-         有人沒回就說出是誰、為什麼（倒下、受傷、被命令、走不到、在救人）。玩家只被點名，從不被叫回；玩家的命令永遠優先。false＝原版（不叫回）。
+       2.22.10：recall="true"：出港召回：回合開始 5 分鐘後，玩家在靠港後坐上駕駛台滿 <Home recalldwell> 秒（停靠在自家哨站或任何前哨站），
+         在船外的組員由工作板派回船；有人沒回就說出是誰、為什麼（倒下、受傷、被命令、走不到、在救人、還在路上）。點名後只要還有玩家坐在駕駛台，
+         召回就繼續；駕駛台 15 秒沒人、大家都回船或離港才結束。離港時還有人在外面會點名一次（沒有召回時也會）。玩家只被點名，從不被叫回；
+         玩家的命令永遠優先。召回要工作板的 job（<Board kinds> 有 job）；job 關掉或本回合被隔離時說一次、不叫回。
+         recall 不跟 enabled：enabled="false" 只關出航安全檢查和它的回報。false＝原版（不叫回、不點名）。
        recallwait="90"：召回後等多久還沒回船就點名（30–300 秒）。 -->
   <Departure enabled="true" repeat="120" recall="true" recallwait="90" />
   <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人離出口和採集點（在船外時離自己）多近就算危險、freeslots 出發前空幾格、plants 也採植物（徒手）；

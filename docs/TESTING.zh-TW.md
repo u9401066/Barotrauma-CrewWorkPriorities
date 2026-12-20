@@ -210,7 +210,8 @@ flowchart TD
 `helm_none`、`retired_keys`、`suit_held`。
 
 2.22.10 起還有：`recalls`、`recall_back`、`recall_missing`、`recall_left`、`recall_unknown`（出港召回）、`timers_peak`（同一幀到期最多幾個
-`Cadence` 計時器）、`why_none`（沒有原因編號就說出口的死信：必須是 0）、`invariant_fail`（「不變式」失敗：必須是 0）。`tools/digest.py`
+錯開的 `Cadence` 計時器，步長超過 1 秒的）、`why_none`（沒有原因編號就說出口的死信：必須是 0）、`invariant_fail`（「不變式」失敗：必須是 0）、
+`dock_scoped`（停在自家哨站且平靜時，船上的雜事因為船上有人能做而沒讓哨站的 bot 出價的次數；`<BoardFixes dockscope>`）。`tools/digest.py`
 每一個都讀；它知道的清單在 [docs/generated/F3-TAGS.md](generated/F3-TAGS.md)。
 
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
@@ -267,12 +268,13 @@ flowchart TD
 2.22.10 只過了 pre-commit hook 選到的檢查，從沒在遊戲裡跑過；2.22.8 和 2.22.9 也還沒玩過。2.22.10 的回合也是留到 2.23 的 48 個還原開關的
 第一份證據。跑一趟會停靠前哨站和你的哨站、你坐上駕駛台時還有船員在岸上的航程，再加上戰鬥、火災、破洞和傷患。把「出港」「效能」「庫存」
 和 2.22.9 的回合行、`cwp_board check` 的結果和 `[CWP RESULT]` 那行（新欄位 `recalls recall_back recall_missing recall_left
-recall_unknown timers_peak why_none invariant_fail`）傳回來。
+recall_unknown timers_peak why_none invariant_fail dock_scoped`）傳回來。
 
 | 改了什麼（開關） | 要看的 |
 | --- | --- |
-| 出港召回（`<Departure recall recallwait>`） | 停在任何地方、玩家在駕駛台坐了 `<Home recalldwell>` 秒：`[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船`（重點行）；bot 以工作板工作走回來；過了 `recallwait` 秒還有人沒回：`[CWP 出港] 沒回船（90 秒）：<名字>（倒下了｜受傷｜被命令了｜走不到：…｜在救人｜不明）`（問題行）。離港時還有人在外面：`離港時還在外面：…`。照你命令行動的 bot 寫「被命令了」，絕不移動。回合行「出港」；RESULT `recalls recall_back recall_missing recall_left recall_unknown`。到得了、沒有命令的 bot 卻是 `recall_unknown` > 0，是要回報的錯。 |
-| 計時器改用 `Cadence`（V1b） | 「效能」回合行的「計時器：錯開 k 個、同一幀最多 p 個」；RESULT `timers_peak`。一幀超過 12 個時才有橘字 `[CWP 效能] 計時器：同一幀到期最多 n 個（第 s 秒）`。 |
+| 出港召回（`<Departure recall recallwait>`） | 回合開始 300 秒後停在任何地方、玩家在靠港後坐上駕駛台滿 `<Home recalldwell>` 秒：`[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船`（重點行）；bot 以工作板工作走回來；過了 `recallwait` 秒還有人沒回：`[CWP 出港] 沒回船（90 秒）：<名字>（倒下了｜受傷｜被命令了｜走不到：…｜在救人｜還在路上｜不明）`（問題行）。之後只要還有玩家坐在駕駛台，召回就繼續；駕駛台 15 秒沒人、大家都回船或離港才結束。離港時還有人在外面：`離港時還在外面：…`，每次離港一次，沒有召回時也會說。照你命令行動的 bot 寫「被命令了」，絕不移動。工作板的 job 關掉或被隔離：一行橘字 `[CWP 出港] 工作板的 job 沒開…出港交給原版`，不召回。回合行「出港」（多了「在路上」）；RESULT `recalls recall_back recall_missing recall_left recall_unknown`。到得了、沒有命令的 bot 卻是 `recall_unknown` > 0，是要回報的錯。哨站的東西卡在 bot 手上：橘字 `放不下…（卡在手上），帶著回船`。 |
+| 停靠時的雜事範圍（`<BoardFixes dockscope>`） | 停在自家哨站且平靜時，船上的保養和雜事先給船上的人；每回合第一次發生時一行詳細的 `[CWP 工作板]`；船上沒人能做時，哨站的 bot 重新出價。RESULT `dock_scoped`。 |
+| 計時器改用 `Cadence`（V1b） | 「效能」回合行的「計時器：錯開 k 個、同一幀最多 p 個」（錯開的計時器：步長超過 1 秒）；RESULT `timers_peak`。沒有另外的「效能」行：一幀超過 12 個是自檢失敗 `計時器 (a)：錯開的計時器（步長超過 1 秒）同一幀到期不超過 12 個`，附「同一幀到期最多 n 個（第 s 秒）」，由 `cwp_board check` 或開局約一分鐘的自動檢查印出。 |
 | 庫存重算不配置記憶體 | 「庫存」回合行的「重算 平均 a 毫秒、最慢 b 毫秒」。 |
 | 原因改成編號（`WhyId`） | 「沒人能去」的台詞用主機的語言說，英文或簡中的台詞裡不會有中文原因；RESULT `why_none` 為 0。 |
 | 不變式變成檢查 | RESULT `invariant_fail` 為 0；沒有紅字「不變式」。 |
@@ -281,10 +283,10 @@ recall_unknown timers_peak why_none invariant_fail`）傳回來。
 `cwp_board check` 多了（只印失敗）：不變式 (a) 每個租約的種類都有規格、每個工作板啟動的目標都綁著活的租約，(b) 同一次求解裡，bot 通過
 估價的人命工作沒人接時，它不會拿著「其他」層的租約，(c) 沒有授予超過該種類的風險上限，(d) 沒有租約在玩家身上、玩家碰過 10 秒內沒有寫
 駕駛或門；出港 (a) 每次召回到「有人沒回」都替每個在船外的船員寫了原因，到得了又沒命令的不會是「不明」，(b) 沒有召回工作給玩家或有玩家
-命令的 bot，(c) 只有玩家在駕駛台時才是「待命出港」，(d) 「出港檢查」「有人沒回」不會超過逾時；計時器 (a) 開局 60 秒後沒有一幀超過 12 個
-`Cadence` 計時器到期，(b) 攸關人命名單以外沒有 `Cadence.DueNow`；文字 (a) 對玩家說的死信都有原因編號，(b) 說話語言的台詞表有本回合說過
-的每個編號。「設定」多了 (a) schema 裡沒有寫好的暫留清單以外的還原開關，(b) 回合開始行提到的每個鍵都存在，(c) 載入的 `medical.xml`
-裡每個 `fix=` 都指向現存的開關。
+命令的 bot，(c) 只有玩家在駕駛台時才是「待命出港」，(d) 「出港檢查」不會超過逾時（2.22.10 複查後「有人沒回」由駕駛台的玩家撐住；逾時由
+「狀態機」組監看）；計時器 (a) 開局 60 秒後沒有一幀超過 12 個錯開的 `Cadence` 計時器（步長超過 1 秒）到期，(b) 攸關人命名單以外沒有 `Cadence.DueNow`；文字 (a) 對玩家說的死信都有原因編號，(b) 說話語言的台詞表有本回合說過
+的每個編號。「設定」多了 (c)：載入的 `medical.xml` 裡每個 `fix=` 都指向現存的修正開關（靜態的 SETTINGS 檢查也看）。回合開始行提到的
+鍵不需要另外檢查：那行直接由開關本身產生。
 
 2.21.3 到 2.22.8 的「前幾局要看的行」在 2.22.10 搬到 [docs/history/TESTING-first-rounds.zh-TW.md](history/TESTING-first-rounds.zh-TW.md)。
 

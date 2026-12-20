@@ -204,7 +204,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   類別（人命、船、崗位、支援、保養、雜務）、價值、時鐘、地點、存活時間）。它不會叫某個 bot 去做。
 - **誰做是一份租約**：工作板決定的種類（Help、Helm、Standby、Fuel、Cover）由指派決定（`ClearingHouse.Solve`：出價 = 價值和對時鐘的延誤，
   減去船艙圖上的路程，加上性格項；一次匈牙利指派；底線）。負責的功能自己決定的種類（Treat、Carry、SeekCare 到 2.22.6 的 `rescueboard` 為止；Gun、Watch、SuitUp、StowSuit，
-  以及暫留到 2.22.10 的 2.20 認領：滅火隊、關門、差事）自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
+  以及暫留到 2.23（D-10.1）的 2.20 認領：滅火隊、關門、差事）自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
   依 bot 現在的租約決定（給、給並暫停舊的、拒絕）。租約只在持有者在場時算數；不在場就暫停，再久就逾時、工作重新開放。命令和反射讓它暫停，
   結束後接著做。
 - **只有一個「有沒有空」**：`Roster.Free(bot, need, site)`／`Roster.WhyNot` 回答所有改過的判斷點（約 110 個舊判斷，`Work/RosterSweep`，
@@ -222,7 +222,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   命令一定回話。
 - **關掉就是原版（2.22.9，第 14 條）**：每條工作板路徑都在 `WorkBoard.IsOn(kind)`（或它自己的功能開關）後面；off、shadow 或 `kinds`
   沒列的種類，CWP 不替那種工作挑人，原版動手。負責的功能把工作板的程式包在 `WorkBoard.Guard(kind, board)` 裡；連續 `strikes` 次出錯
-  或執行器建不起目標，那一種本回合隔離（`WorkBoard.Isolation`：租約結束、一行紅字、原版動手）。暫留到 2.22.10 的還原開關
+  或執行器建不起目標，那一種本回合隔離（`WorkBoard.Isolation`：租約結束、一行紅字、原版動手）。暫留到 2.23（D-10.1）的還原開關
   （`Fixes.KeptRestore`）只在自己的開關是 false 時跑舊的挑人，不會因為工作板關著就跑。`cwp_board legacy` 在 2.22.9 退役。
 - **不呼叫 `SortObjectives`**：要讓 bot 馬上重排，設 `HumanAIController.SortTimer = 0`。規格的回呼（`KindSpec.OnGrant/OnPark/OnResume/OnEnd`）
   排進佇列，在 `WorkBoard.Apply` 執行。
@@ -491,19 +491,19 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-10.1 | 2.22.10 | 改成 Cadence 的模組計時器，回合開始後第一次執行等一個固定偏移（不超過它的步長；Cadence 的 D11 規則）；攸關人命的模組用 `Cadence.DueNow`（沒有偏移）（`Cadence.Due`） | code |
 | A-10.2 | 2.22.10 | `ShipMode.Gate` 每秒在第 4 階段算一次；閘門的答案最多舊 1 秒（`ShipMode.Gate`） | code |
 | A-10.3 | 2.22.10 | Steam 說明和更新說明保持在 7,800 個 UTF-8 位元組內，不論 Steam 的 8,000 指字元或位元組都在限制內（`.githooks/doccheck.py` 的 STEAM，Ref R141）。doc-only：位置在 hook 腳本 | doc-only |
-| A-10.4 | 2.22.10 | 出港召回沒回來的船員，依固定順序取第一個符合的原因：倒下、受傷、命令、走不到、在救人、不明（`Departure.Missing`） | code |
+| A-10.4 | 2.22.10 | 出港召回沒回來的船員，依固定順序取第一個符合的原因：倒下、受傷、命令、走不到、在救人（只在人命租約或 60 秒寬限內）、還在路上（回船的工作還在走；2.22.10 複查）、不明（`Departure.Missing`） | code |
 | A-10.5 | 2.22.10 | 收尾的每秒一次改在第 4 階段而不是第 2 階段跑（同一秒內晚 2/8 秒）（`Recovery.Tick`，App/Wiring） | code |
 | A-10.6 | 2.22.10 | 點名誰沒回來前的召回等待（`<Departure recallwait>`，90 秒）（`Hysteresis`） | code |
 | A-10.7 | 2.22.10 | 水量超過 60% 的區間和 `Passable` 變化的圖表簽章延遲 2 秒才重建；致命的變化立刻重建（`HullChart`） | code |
 | A-10.8 | 2.22.10 | 召回的「在船外」＝不在船員的船或與它對接的船的艙房裡；玩家和前哨站居民不會有召回工作（`Departure.Recall`） | code |
-| A-10.9 | 2.22.10 | 自由文字的原因（其他模組的繁中句子或死信）取固定表裡它包含的第一個片段的 `WhyId`；「來不及」和「到不了」都算走不到。繁中照原句，其他語言聽 `WhyWords`（`FreeWhy`、`WorkBoard.DeadLetters`） | code |
-| A-10.10 | 2.22.10 | 停靠自家哨站且平靜時，只有在站外也有 bot 通過空閒測試時，站內的 bot 才不參加船上的保養和雜務報價；保存、送貨、補貨和指定人的報價從不排除（`WorkBoard.DockScope`） | code |
+| A-10.9 | 2.22.10 | 自由文字的原因（其他模組的繁中句子或死信）取固定表裡它包含的第一個片段的 `WhyId`；「來不及」和「到不了」都算走不到（2.22.10 複查：「走不到」→ Unreachable、「走不開」→ Busy、「自己受傷」→ Hurt、沒有有子彈的槍 → NoTool、沒有能穿的潛水衣 → NoGear；沒有人命或船的工作的死信 → Danger；仍是 Other 的句子退回舊的通用說法，不說「原因不明」）。繁中照原句，其他語言聽 `WhyWords`（`FreeWhy`、`WorkBoard.DeadLetters`） | code |
+| A-10.10 | 2.22.10 | 停靠自家哨站且平靜時，只有在站外也有 bot 通過空閒測試時，站內的 bot 才不參加船上的保養和雜務報價；保存、送貨、補貨和指定人的報價從不排除；排除後沒有任何一列（船上沒人通過估價）時，連同站內的 bot 重新出價（2.22.10 複查）；`<BoardFixes dockscope>` 可關（`WorkBoard.DockScope`） | code |
 | A-10.11 | 2.22.10 | 路徑快取從起點艙房的錨點比較快取和重找的路（bot 走到錨點的那段不比）；連續三次偏差（超過 25% 且 2 秒）就丟掉那對艙房的路；每 30 秒核對一個有租約的 bot 的路（`PathCache.Verify`） | code |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
-開關：`<RuntimeFixes settingsmenu>`、`<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素
-`enabled`（2.22.9 把 evacuate、suitdeadline 等有證據的 ShipFixes 退役成一律開）。
+開關：`<RuntimeFixes settingsmenu>`、`<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素 `enabled`。
+已退役（一律開，舊設定檔的鍵會被忽略）：2.22.9 起的 `<ShipFixes evacuate>` 和 `suitdeadline`。
 
 - **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
   每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
@@ -565,7 +565,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   「沒人派也沒說原因」，I2 不管有原因的。無線電「[room]破了洞，現在沒人能去補」在沒人有空時就說（發現時也說，在工作板解題之前），
   真的說出口之後取代工作板的「沒人走得開」；它說不出口時才由工作板那句代替。每段沒人管的時間只說一句。
   重點行：開始、轉成沒人管、轉成控制住（每份最多 3 行）；其他是工作板細節。
-- **畫格驅動（`<RuntimeFixes slicer framecap slicedms phasebudget patchclock>`）**：見「遊戲進行中」。連續 3 秒超過預算的相位
+- **畫格驅動（`<RuntimeFixes framecap slicedms phasebudget patchclock>`；`slicer` 在 2.22.9 退役，一律開）**：見「遊戲進行中」。連續 3 秒超過預算的相位
   改成每 5 秒跑一次（只有相位 7 可以；它每秒的核心照跑）。分段工作：做一半停超過 0.5 秒（分段或驅動關了）就丟掉、算過時，
   不會拿舊的讀數做完。
 - **舊的損管路徑**：P0（2.17.1 的據點順序和它的 `Dispatch.enabled` 開關；2.22.10 起不在退役表，D-10.23）在 2.22.4 刪除（D1）：使用者的三個回合紀錄（p1217、p1217b、
@@ -628,7 +628,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **補丁瘦身和合併規則（`Medical/Patches`，模組「醫療補丁」）**：每個原版方法只有一個 CWP 補丁：`RescuePatches` 管 AIObjectiveRescue 的六個，
   `TreatPatches` 管 Item.ApplyTreatment 的兩個。每段舊程式照原本的順序呼叫（HarmonyX 每個 prefix 都會跑，bool prefix 用 AND 決定 runOriginal，
   Ref R71），而且只在原本的模組開著時：`RescuePatches.OwnerOn` 對沒有自己補丁的模組問 `!Modules.Gated`（合併後 `Modules.Patched` 對它們永遠答
-  false；Foundation 的修正留到 2.22.10），其他問 `Modules.Patched`。醫藥 (c) 會抓到夾進合併優先範圍的別人的補丁。合併後的一個註冊失敗，那個方法上
+  false；Foundation 的修正暫留到 2.23），其他問 `Modules.Patched`。醫藥 (c) 會抓到夾進合併優先範圍的別人的補丁。合併後的一個註冊失敗，那個方法上
   的每段舊程式會一起關掉；綁定報告在「醫療補丁」下算 8 筆。選藥快取（`MemoSuitable`，A51）把 CWP 對救護者藥單的處理記一遊戲秒；原版本體每次照跑。
 - **讀取**：`MedicalKnowledge.ConceptSet` 把轉接宣告的病症別名加進字面清單（目前只有心跳停止的判斷用）；宣告的危險源在效果掃描沒認出時也能分類；
   血型相關的判斷問 `MedicalKnowledge.HasBloodTypes`（`NtBridge.Present || Capabilities.Has(BloodTypes)`）。
@@ -658,7 +658,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 ## 每個裝置一個主人（2.22.8）
 
 救火隊、門、反應爐、缺電的負載和破洞，各自只有一個由工作板授予的主人；2.22.7 的舊路留在開關後面
-（`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；暫留到 2.22.10，見 2.22.9）。
+（`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；依 D-10.1 暫留到 2.23，見 2.22.9 和 2.22.10）。
 12-18 的項目（戰鬥協助、給藥順序、留船值班、港口通道的房間編號）是各功能裡有開關的修正。
 
 誰決定一扇門要怎樣、誰可以寫它？
@@ -692,7 +692,7 @@ flowchart LR
 - **每個破洞上工作板（`DamageControl/Dispatch/Dispatch.Seal`、`Repairs/WeldReach.Board`，D-8.15、D-8.16）**：每個開著的破洞一個封洞工作；
   工作板依每個人選最快的方法（艙內焊、船外焊、泡沫），焊槍沒燃料就以 WeldDry 結束（A-8.10）。被工作板收回的船外焊不算失敗。
 - **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給暫留的開關，
-  到 2.22.10（P2 已刪）；認領那組算工作板路徑開著時的直接指派。
+  到 2.23 決定（D-10.1；P2 已刪）；認領那組算工作板路徑開著時的直接指派。
 - **單一寫入者（CWP120、I7）**：`ShipDomain.Writes` 宣告領域寫哪些裝置（門、反應爐、電池）；inspect 規則擋下寫入者檔案以外的寫入點，
   繼電器的 `IsOn` 完全沒有寫入者。
 - **海上的庫存帳**：I6 讀 `StockLedger.UncoveredAtSea`；只能宣布的列經 `WorkBoard.QuietPosts` 變成安靜的工作板死信
@@ -706,7 +706,8 @@ flowchart LR
 
 D1：2.20.7 的路徑都沒了。P1/P2、`cwp_board legacy`、`Roster.Verdicts`、駕駛自己挑人和醫官自己挑人都刪了；97 個有證據的修正開關
 （和 `<Board claims>`）先退役成一律開，結算時刪掉（`Fixes.Retired.cs` 留著它們的列給舊設定檔）。53 個還沒有回合證據的還原開關
-暫留到 2.22.10（`Fixes.KeptRestore`，進階分頁）。
+暫留；2.22.10 把其中 5 個改成功能開關（D-10.2），其餘 48 個暫留到 2.23（D-10.1：2.22.8／2.22.9 還沒有擁有者的回合；`Fixes.KeptRestore`，
+分頁「進階（暫留，2.23 決定）」）。
 
 - **隔離（`Board/Runtime/WorkBoard.Isolation`）**：連續 `strikes` 次出錯或執行器建不起目標（`Actuator.Miss`），那一種的租約結束、本回合一直關著；
   一行紅字 `board.isolated`；RESULT `board_vanilla`。自檢「舊路徑」。
@@ -790,7 +791,8 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 | 反應爐 | `DamageControl/Reactor/ReactorOwner`（加上換棒工作、接手時的清除） | 只有在主人拿著控制台時，其他人才被歸零 |
 | 電池 | CWP 裡沒有 | 原版的操作目標設定充電速度；PowerFeed 只發工作 |
 | 繼電器 | 沒有 | PowerFeed 只問一聲開著的繼電器 |
-| 駕駛 | `Navigation/Helm/` | 2.22.10 把自動駕駛和目標的寫入加進 CWP120 |
+| 駕駛 | `Navigation/Helm/`（`HelmWatch`，自動駕駛原地待命） | 2.22.10：自動駕駛、原地位置和目的地的寫入（`AutoPilot`、`MaintainPos`、`PosToMaintain`、`LevelStartSelected`／`LevelEndSelected`、`SetDestination…`、`SetMaintainPosition`、`DockingModeEnabled`、`TargetVelocity`、`SteeringInput`）是 CWP120 的寫入點（Ref R144）；玩家在駕駛台時永遠優先 |
+| 抽水機 | CWP 裡沒有 | 原版的 `AIObjectivePumpWater` 設 `FlowPercentage` 和 `IsOn`；CWP 只發工作、回報 0/s 的原因（PumpWhy）；CWP 的任何寫入都會讓 CWP120 失敗（Ref R145） |
 
 ### 刻意保留的差異
 
@@ -803,15 +805,22 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 - **路徑模型。**`PathCache`（原版尋路）是主要答案，`HullChart` 是冷啟動的備援（A10），`HullGraph` 是純的圖，`SuitRun.Routes` 回答的
   是另一個問題（離開房間要多久）。
 - **事故後的工作。**`PostBattle` 在敵船戰後發布工作；善後清單追蹤一份項目清單。除非某個工作包在行為不變下合併了它們（更新紀錄會寫），
-  就保留兩個。
+  就保留兩個；2.22.10 沒有合併（ROADMAP 2.23）。
+- **庫存目標（2.22.10 複查 spec-11）。**`StockTargets`（帳本）、整備清單的最低量、善後的「補回目標」數量和 `Weights.ReserveThreshold`
+  還是各有各的數字。合成一個來源會改變每個地方補多少，是還沒有回合證據的行為改變，所以等 2.23（ROADMAP 2.23、decisionLog G26）。
+- **空閒測試（spec-9）。**`MedicDuty.FreeFor`（照護者問「有沒有空著的醫官」）和 `TablePrep.Idle`（誰準備手術台）保留自己的測試：兩者都在
+  求解以外、對工作板沒估價過的 bot 跑，而工作板的 `Roster.Free` 需要它們沒有的 `FreeNeed` 和地點。改過去是 2.23 的事。
+- **為什麼沒人做（spec-10）。**`RescueGate.Missing`（救護缺什麼）供回合行的「缺藥原因」和醫療庫存；死信的細節來自工作來源的原因編號。
+  `[CWP 時鐘沒人扛]` 仍由時鐘監看（`Outcomes.Clocks`）印出，不是死信。合併會改變哪一行點名缺的東西；2.23。
 
 ### 狀態機
 
 `Domain/Machines` 有十四份規格（`MachineCatalog.All`），出港是 2.22.10 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
 從程式碼產生到 [docs/generated/MACHINES.md](generated/MACHINES.md)；這一頁不再手畫。出港：平時（Ground）→ 出港檢查（安全檢查，15 秒）→
 待命出港（玩家在駕駛台時 Held）或召回中（釘住的工作板工作，`ErrandSource.Recall`，每個在船外的船員一件；時限 `<Departure recallwait>`）→
-有人沒回（說一次誰沒回來和原因，A-10.4）→ 平時。照玩家命令行動的 bot 只點名、不召回。`<Departure recall="false">` 就是原版：沒有召回、
-也沒有點名。
+有人沒回（說一次誰沒回來和原因，A-10.4；2.22.10 複查後由駕駛台的玩家撐住，召回工作繼續）→ 駕駛台 15 秒沒人或離港時回到平時，大家都回船時
+到待命出港。駕駛台的停留從靠港起算；離港時有人在外面會點名一次，從平時離港也一樣。照玩家命令行動的 bot 只點名、不召回。
+`<Departure recall="false">` 就是原版：沒有召回、也沒有點名；工作板的 job 關掉或被隔離時，狀態機停在平時並說一次（decisionLog G25）。
 
 ## 下層呼叫上層
 

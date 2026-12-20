@@ -239,9 +239,10 @@ namespace CrewWorkPriorities
             /// The [why] of water.nobody in the speech language. 2.22.10 (SPEC-2.22.10 §3.7, D-10.10): a switch over the dead
             /// letter's <see cref="WhyId"/> (the board's own when it set one, else read from its journal reason by
             /// <see cref="WhyOf"/>), with water.why.* where the water wording differs (stay, lane, risk, busy, nobody) and the
-            /// generic why.* words (<see cref="WhyWords.Of"/>) for the rest. O(1), no allocation.
+            /// generic why.* words (<see cref="WhyWords.Of"/>) for the rest. O(1), no allocation. Review experience-3: an Other
+            /// id is read from the journal reason too, so the line falls back to "nobody can go out", never "unknown reason".
             /// </summary>
-            private static string SaidWhy(WorkBoard.DeadLetter dead, Episode ep) => (dead.Why != WhyId.None ? dead.Why : WhyOf(dead.Reason, ep)) switch
+            private static string SaidWhy(WorkBoard.DeadLetter dead, Episode ep) => (dead.Why is not (WhyId.None or WhyId.Other) ? dead.Why : WhyOf(dead.Reason, ep)) switch
             {
                 // 2.22.6.1 H6: the stay window is named as such (12-18: 「（砲火射界）」 read as a turret lane; the lane keeps its word).
                 WhyId.StayInside => Lines.Get("water.why.stay", "不出艙的時段（敵船砲塔在射程內）"),

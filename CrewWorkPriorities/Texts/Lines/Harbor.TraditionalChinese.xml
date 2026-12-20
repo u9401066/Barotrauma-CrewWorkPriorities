@@ -10,4 +10,11 @@
   <cwpline.departure.who>[name]（[why]）</cwpline.departure.who>
   <!-- 2.22.10 (K3, NOTES-K3 §4)：超過四個名字；[list] 是前四個，[n] 是全部沒回的人數。 -->
   <cwpline.departure.more>[list]等 [n] 人</cwpline.departure.more>
+  <!-- 2.22.10 review (experience-8): a bot finishing life-critical work in our station before it walks aboard (was a zh-TW literal); [item] is the game's name of the machine or device. -->
+  <cwpline.departure.stay.rescue>我在站裡救人，做完就上船。</cwpline.departure.stay.rescue>
+  <cwpline.departure.stay.oxygen>我在站裡換氧氣瓶，做完就上船。</cwpline.departure.stay.oxygen>
+  <cwpline.departure.stay.topup>我在站裡把[item]補滿，做完就上船。</cwpline.departure.stay.topup>
+  <cwpline.departure.stay.fire>我在站裡滅火，做完就上船。</cwpline.departure.stay.fire>
+  <cwpline.departure.stay.leak>我在站裡補洞，做完就上船。</cwpline.departure.stay.leak>
+  <cwpline.departure.stay.repair>我在站裡修[item]，做完就上船。</cwpline.departure.stay.repair>
 </infotexts>

@@ -603,7 +603,16 @@ flowchart TD
 - **只有最上層的工作目標會被取消選取。** `AIObjectiveManager` 只對前一個目前目標呼叫 `OnDeselected`（AIObjectiveManager.cs :263）；
   子目標只在它自己的上層重排子目標、而且被兄弟目標取代時才收到 `OnDeselected`（AIObjective.cs :294），基底的 `OnDeselected`（:556）
   不會往下傳。所以 CWP 的行程排在 `AIObjectiveRescueAll` 前面時，底下的 `AIObjectiveRescue` 不會直接被通知；拖著的病人會不會因此
-  被放下還沒證實（2.22.9 審查 board-2，留給 2.22.10）。（Ref R136）
+  被放下還沒證實（2.22.9 審查 board-2；2.22.10 留到 2.23，要一局來觀察）。（Ref R136）
+
+## 停靠、出港和拿在手上的東西（2.22.10）
+
+- **離港馬上看得到。** `DockingPort.Undock` 在回傳前就移除兩艘船的 `ConnectedDockingPorts`，並呼叫 `RefreshConnectedSubs`；
+  `Submarine.IsConnectedTo` 讀的就是那份快取清單（`GetConnectedSubs` 直接回傳它，不配置記憶體）。每秒才抄一次的「停在自家哨站」在離港後
+  可能晚一秒，所以出港狀態機即時問哨站（2.22.10 複查 departure-4）。（Ref R150）
+- **有些拿在手上的東西放不下。** 卡在手上的物品（`IsStuckInHandSlot`：`CanBeUnheld` 為 false 且拿著；義肢的手持部分就是這樣設的），
+  `Item.Drop` 會直接回傳。放下東西後以為它已經離手的程式，要檢查它真的離開了手；出港時的放回現在會把這種東西帶上船，不再重試
+  （2.22.10 複查 cleanup-1）。（Ref R149）
 
 ## 伺服器
 

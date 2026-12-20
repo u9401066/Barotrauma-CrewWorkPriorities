@@ -58,4 +58,6 @@
   <cwpline.why.saving>在救人</cwpline.why.saving>
   <cwpline.why.other>原因不明</cwpline.why.other>
   <cwpline.why.hurt>受伤</cwpline.why.hurt>
+  <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
+  <cwpline.why.ontheway>还在路上</cwpline.why.ontheway>
 </infotexts>

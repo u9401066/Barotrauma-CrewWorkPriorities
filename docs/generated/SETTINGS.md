@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-709 keys: Feature 272, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+710 keys: Feature 273, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -19,6 +19,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<ActuatorFixes labels>` | Feature | true |  | now / 立即 | Crew list icons | 船員列表圖示 | labels：CWP 的工作和交給原版做的工作，在船員列表顯示原版命令的圖示（不會真的下命令）。 |
 | `<BoardFixes record>` | Ops | false |  | now / 立即 | Record board solves | 錄製求解 |  |
+| `<BoardFixes dockscope>` | Feature | true |  | now / 立即 | Docked: the sub's chores go to the crew aboard first | 停靠時船上雜事先給船上的人 |  |
 | `<BoardFixes solvemax>` | Value | 5 | 1–60 | now / 立即 | Longest wait between solves (s) | 最長多久重排一次（秒） |  |
 | `<BoardFixes pathsperframe>` | Value | 2 | 1–10 | now / 立即 | Path searches per frame | 每格畫面最多尋路次數 |  |
 | `<HandoverFixes budgetwindow>` | Value | 60 | 10–600 | now / 立即 | Absence window (s) | 缺席累計的時間窗（秒） |  |
@@ -38,7 +39,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Minds orders>` | Value | line | line, vanilla | now / 立即 | Order replies | 回答命令的方式 | orders="line"：玩家的命令一定立刻照辦，只有回話帶性格（膽小的被派去有敵人的房間會說「一定要我去嗎……是。 |
 | `<Minds lines>` | Feature | true |  | now / 立即 | Personality lines | 性格台詞 | lines="false"：性格台詞只寫紀錄不說出來。 |
 | `<Board mode>` | Value | on | on, shadow, off | now / 立即 | Work board mode | 工作板模式 | mode：on＝工作板派工 |
-| `<Board kinds>` | Value |  |  | now / 立即 | Board kinds | 工作板負責的種類 |  |
+| `<Board kinds>` | Value | treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract |  | now / 立即 | Board kinds | 工作板負責的種類 |  |
 | `<Board shadow>` | Value |  |  | now / 立即 | Shadow kinds | 只計算不執行的種類 | shadow：那一種交給原版。 |
 | `<Board players>` | Feature | true |  | now / 立即 | Count players' work | 算玩家在做的事 | players：玩家在焊破洞／顧反應爐時損管少派人 |
 | `<Board backlog>` | Feature | true |  | now / 立即 | Shortage radio line | 人手不足的無線電 |  |
@@ -185,7 +186,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Hazards aboard>` | Feature | true |  | now / 立即 | Radiation aboard | 船上的輻射 |  |
 | `<Hazards dose>` | Value | 50 | 0–200 | now / 立即 | Radiation dose limit | 輻射病上限 | dose：輻射病到這個值的 bot 連滅火、救人、危急損管也不進去（玩家命令和逃生照常） emitters（2.21.1 醫療 hotfix）："true"：船上的來源不只輻射：物品「一直對附近的人」給的任何會扣生命的病症（或會再引發扣生命的病症，例如 Enhanced Armaments 的 Ignis Latex… |
 | `<Hazards emitters>` | Feature | true |  | now / 立即 | All harmful emitters | 所有有害來源 |  |
-| `<Dangers enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內 |
+| `<Dangers enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 自動危險迴避（2.20.4）：船外會傷人的地形和受過傷的位置，bot 自動繞開 |
 | `<Dangers margin>` | Value | 150 | 0–1000 | now / 立即 | Margin (px) | 多留距離（像素） |  |
 | `<Dangers memory>` | Value | 600 | 30–7200 | now / 立即 | Remember for (s) | 記住幾秒 |  |
 | `<Dangers radius>` | Value | 150 | 50–1000 | now / 立即 | Learnt spot size (px) | 學到的危險範圍（像素） |  |
@@ -245,7 +246,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Husks stock>` | Value | 1 | 0–10 | now / 立即 | Cure doses to keep | 解藥備幾支 |  |
 | `<Husks stockpriority>` | Value | 40 | 1–? | now / 立即 | Cure crafting priority | 合成解藥的優先度 |  |
 | `<Husks antibiotics>` | Feature | true |  | now / 立即 | Antibiotics | 抗生素 |  |
-| `<Husks antibioticitems>` | Value |  |  | now / 立即 | Antibiotic items | 抗生素物品 |  |
+| `<Husks antibioticitems>` | Value | auto |  | now / 立即 | Antibiotic items | 抗生素物品 |  |
 | `<Husks prevent>` | Value | contact | contact, all, off | now / 立即 | Preventive doses | 預防用藥 |  |
 | `<Husks maxorgandamage>` | Value | 40 | 0–200 | now / 立即 | Organ damage limit | 器官損傷上限 |  |
 | `<Injuries enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 受傷紀錄（2.20.0）：船員被誰、用什麼打到哪裡（主控台「[CWP 受傷] X ← Y（武器、部位、傷勢）」），誤傷特別標出來 |
@@ -266,9 +267,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<BuddyAid breathe>` | Value | 60 | 31–100 | now / 立即 | Breathable at (%) | 多少氧氣算能呼吸（%） |  |
 | `<BuddyAid far>` | Value | 30 | 1–200 | now / 立即 | Bring a mask beyond (m) | 多遠改送面罩（公尺） |  |
 | `<BuddyAid awake>` | Feature | true |  | now / 立即 | Mask for the breathless | 幫喘不過氣的人戴面罩 |  |
-| `<Passengers enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 乘客照護：醫師治療客運乘客 |
-| `<Passengers guard>` | Feature | true |  | now / 立即 | Guard passengers | 保護乘客 | guard：入侵者在乘客房間時先清掉 |
-| `<Passengers care>` | Value | report | report, full | now / 立即 | Passenger care | 照顧程度 | care="report"：醫官先評估、用無線電報告再治療， 不危急時只有一位照護者、每樣藥留 reserve 份給船員，生命低於 urgent% 或快死時才全力搶救（care="full"：跟玩家一樣）。 |
+| `<Passengers enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | mission（2.20.7，預設 true）：任務要救的人（護送任務的乘客、廢棄前哨的人質、NTCS Mission Expansion 救援任務的倖存者，或任務進行中被護送的人） 不管危不危急，藥都不留給船員（主控台「[CWP 乘客] X 是任務「…」要救的人：藥不留給船員」 |
+| `<Passengers guard>` | Feature | true |  | now / 立即 | Guard passengers | 保護乘客 |  |
+| `<Passengers care>` | Value | report | report, full | now / 立即 | Passenger care | 照顧程度 |  |
 | `<Passengers reserve>` | Value | 2 | 0–20 | now / 立即 | Supplies kept for crew | 留給船員幾份 |  |
 | `<Passengers urgent>` | Value | 40 | 0–100 | now / 立即 | Urgent below (%) | 低於多少算危急（%） |  |
 | `<Passengers dwellers>` | Value | care | none, report, air, care | now / 立即 | Resident care | 居民照顧程度 |  |
@@ -343,7 +344,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Surgery inplace>` | Value | unconscious | unconscious, never | now / 立即 | Operate in place | 就地手術 |  |
 | `<Surgery skillopen>` | Value | 30 | 30–100 | now / 立即 | Skill to open | 切開所需技能 |  |
 | `<Surgery skilldeep>` | Value | 45 | 45–100 | now / 立即 | Skill for deep steps | 深層步驟所需技能 |  |
-| `<Surgery procedures>` | Value |  |  | now / 立即 | Procedures | 手術項目 |  |
+| `<Surgery procedures>` | Value | all |  | now / 立即 | Procedures | 手術項目 |  |
 | `<Surgery kit>` | Feature | true |  | now / 立即 | Surgical kit tools | 手術包工具 | kit="true"：沒有實體器械時用手術包 surgerykit（照手術包按鈕的做法，要帶在身上、2 公尺內看得到病人） |
 | `<Surgery closeup>` | Feature | true |  | now / 立即 | Close up | 幫忙縫合 |  |
 | `<Surgery closeupdelay>` | Value | 6 | 3–15 | now / 立即 | Close up after (s) | 多久後幫忙縫合（秒） |  |
@@ -563,9 +564,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Mining plants>` | Feature | true |  | now / 立即 | Plants too | 也採植物 |  |
 | `<Mining weak>` | Value | 100 | 0–100000 | now / 立即 | Weak hostile vitality | 弱小敵人的生命 |  |
 | `<Mining combatwait>` | Feature | false |  | now / 立即 | Any fight keeps miners in | 有戰鬥就不出去 |  |
-| `<Departure enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 出航安全檢查：玩家坐上駕駛台時檢查並回報 |
+| `<Departure enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | enabled：enabled="false" 只關出航安全檢查和它的回報。 |
 | `<Departure repeat>` | Value | 120 | 10–3600 | now / 立即 | Repeat after (s) | 幾秒後再檢查 |  |
-| `<Departure recall>` | Feature | true |  | now / 立即 | Recall the crew before leaving port | 出港前叫組員回船 | recall="true"：出港召回：玩家在駕駛台待 &lt;Home recalldwell&gt; 秒（停靠在自家哨站或任何前哨站），在船外的組員由工作板派回船 |
+| `<Departure recall>` | Feature | true |  | now / 立即 | Recall the crew before leaving port | 出港前叫組員回船 | recall="true"：出港召回：回合開始 5 分鐘後，玩家在靠港後坐上駕駛台滿 &lt;Home recalldwell&gt; 秒（停靠在自家哨站或任何前哨站）， 在船外的組員由工作板派回船 |
 | `<Departure recallwait>` | Value | 90 | 30–300 | now / 立即 | Recall wait (s) | 召回等待（秒） | recallwait="90"：召回後等多久還沒回船就點名（30–300 秒）。 |
 | `<Readiness enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 出港前整備清單：停靠前哨站時無線電報一次缺什麼（可加 &lt;Need&gt; 取代預設清單 |
 | `<Readiness delay>` | Value | 25 | 5–600 | now / 立即 | Delay (s) | 延遲（秒） |  |
@@ -667,8 +668,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<ShipFixes starvedwhy>` | Ops | true |  | now / 立即 | Power shortage diagnosis | 缺電原因診斷 | starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），本身只診斷 |
 | `<CrewWorkPriorities trace>` | Ops | false |  | now / 立即 | Log every job change | 記錄每次換工作 |  |
 | `<Logging detail>` | Value |  |  | now / 立即 | Detail areas (comma separated) | 打開細節行的區域（逗號分開） |  |
-| `<Speech enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 2.21.2：players（預設 true）：玩家在家裡躺上病床或手術台（Neurotrauma 要躺上去才有 safesurgery，站在旁邊不算），或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家）， 關卡和船員一樣（技能、器械、止痛或昏迷、戰鬥中不開…） |
-| `<Speech level>` | Value |  |  | now / 立即 | Speech level | 說話量 |  |
+| `<Speech enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 對話：level off/quiet/normal/chatty |
+| `<Speech level>` | Value | chatty |  | now / 立即 | Speech level | 說話量 |  |
 | `<Speech cooldown>` | Value | 1 | 0.25–10 | now / 立即 | Cooldown multiplier | 冷卻倍率 |  |
 | `<Speech perbot>` | Value | 6 | 0–120 | now / 立即 | Per bot (s) | 同一 bot 間隔（秒） |  |
 | `<Speech crew>` | Value | 2 | 0–60 | now / 立即 | Whole crew (s) | 全船間隔（秒） |  |
@@ -679,7 +680,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Speech crewhold>` | Value | 120 | 1–3600 | now / 立即 | Once-per-crew hold (s) | 全船只說一次維持幾秒 |  |
 | `<Speech ownlines>` | Feature | true |  | now / 立即 | Per-patient lines | 每個病人各自算 |  |
 | `<Speech quiethold>` | Value | 45 | 1–3600 | now / 立即 | Noise line hold (s) | 雜訊台詞間隔（秒） |  |
-| `<Speech quietlines>` | Value |  |  | now / 立即 | Noise lines | 雜訊台詞 |  |
+| `<Speech quietlines>` | Value | fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear |  | now / 立即 | Noise lines | 雜訊台詞 |  |
 | `<Speech language>` | Value | auto | auto, english, traditional chinese, simplified chinese | now / 立即 | Line language | 台詞語言 |  |
 | `<Audit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 稽核（2.21.3）：只讀，不改任何 bot 的行為。 |
 | `<Audit lines>` | Value | problems | problems, all, off | now / 立即 | Audit lines | 稽核印哪些 | lines：problems（只印異常和回合報告）／all（連計數也即時印）／off（只記錄，cwp_status 看得到） |
@@ -702,7 +703,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<SafetyFixes skippedoriginal>` | Ops | true |  | now / 立即 | Detect skipped vanilla code | 原版被跳過的偵測 | skippedoriginal：CWP 掛在共用方法上的後置補丁，看得出別的模組是否跳過了原版，照一張政策表處理。 |
 | `<ContentFixes wearables>` | Feature | true |  | next launch / 重開遊戲 | Fix clothing protections | 修正衣物防護 | wearables：衣服、護甲（和角色身體）的防護把病症名稱寫在類型欄（例如 afflictiontypes="acidburn"），或把類型寫在名稱欄時， 移到正確的那一欄（原本這項防護完全沒作用） |
 | `<ContentFixes extinguisher>` | Feature | true |  | now / 立即 | Fix extinguisher effect | 修正滅火器效果 | extinguisher：滅火器的定義被其他模組覆寫後，噴到人時不再撲滅身上的火（原版會）時補上原版的效果：被噴到的人燃燒每秒減 15。 |
-| `<ContentFixes skillaliases>` | Value |  |  | next launch / 重開遊戲 | Skill name aliases | 技能名稱對照 | skillaliases：技能名稱對照，寫成 錯的=對的、用逗號分開 |
+| `<ContentFixes skillaliases>` | Value | medic=medical,weapon=weapons,mechanic=mechanical,electric=electrical,electrician=electrical,engineering=electrical,helmsman=helm |  | next launch / 重開遊戲 | Skill name aliases | 技能名稱對照 | skillaliases：技能名稱對照，寫成 錯的=對的、用逗號分開 |
 | `<Neurotrauma bots>` | Feature | true |  | now / 立即 | First aid with Neurotrauma | Neurotrauma 下照樣急救 |  |
 | `<Neurotrauma torso>` | Feature | true |  | now / 立即 | No limb goes to torso | 沒指定部位用在軀幹 | torso="true"：不在某個部位的病症（例如氣胸），治療用在軀幹（原版不指定部位，Neurotrauma 的物品就沒有效果）。 |
 

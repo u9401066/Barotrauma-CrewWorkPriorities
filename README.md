@@ -170,7 +170,9 @@ switch, with its default and note, is in the [settings reference](docs/generated
   made. Blood is drawn, typed and given to a fitting donor.
 - **In F3:** `[CWP 急救]`, `[CWP 醫療]`, `[CWP 給藥]`, `[CWP 手術]`; `cwp_medreport` for the crew right now.
 - **Off:** `<Medical enabled>`, `<Surgery enabled>`, `<Resuscitation cpr>`, `<BloodBank enabled>`,
-  `<CareFixes craftincrisis>`; with Neurotrauma, `<Integrations neurotrauma>`.
+  `<CareFixes craftincrisis>`. These also turn the Neurotrauma-aware care off: `<Integrations neurotrauma>` turns off
+  only the adapter's affliction name aliases (Neurotrauma's surgery, blood types, fractures, organs and consciousness are
+  known whenever it is loaded).
 
 ### Combat
 
@@ -214,21 +216,27 @@ switch, with its default and note, is in the [settings reference](docs/generated
   (`!cancel`, `!status`, `!help`). Name a bot with `!Brady 拿 鋼 5` or `!bring steel 5 @Brady`. Bots never take what you
   hold, have open, or just put down or made.
 - **In F3:** `[CWP 母港]`, `[CWP 玩家要求]`, `[CWP 哨站]`; `cwp_home` for the docked summary.
-- **Off:** `<HomePort enabled>`, `<HomeFixes requests>`, `<HomeFixes stock>`.
+- **Off:** `<Home enabled>` (the home scope: the watch, restocking, the station's work and its departure rules),
+  `<HomeFixes requests>`, `<HomeFixes stock>`, `<BoardFixes dockscope>` (docked and calm, the sub's chores go to the crew
+  aboard first).
 
 ### Navigation and departure
 
 - **What the bots do:** someone takes the helm while you are away. With nobody at the helm, a sinking sub is taken up by
   the autopilot until you take the helm back. Stuck bots free themselves by taking another route, cutting through a door
-  or asking for help. **Departure recall (2.22.10):** once a player has held the helm for a while, docked at any outpost,
-  the board sends every crew bot that is outside and has no order of yours back aboard. After `recallwait` seconds
-  (90 by default) the bots still missing are named with a reason: down, wounded, under your order, can't get there,
-  rescuing someone. A bot following your order is named but never moved. Before departure, the crew reports what's
-  missing.
+  or asking for help. **Departure recall (2.22.10):** once a player has held the helm for `<Home recalldwell>` seconds
+  after docking, at any outpost or our station and after the round's first five minutes, the board sends every crew bot
+  that is outside and has no order of yours back aboard. After `recallwait` seconds (90 by default) the bots still missing
+  are named with a reason: down, wounded, under your order, can't get there, rescuing someone, still on the way. The recall
+  keeps going while you stay at the helm, and ends when nobody has held it for 15 seconds or the sub undocks. A bot
+  following your order is named but never moved. Whoever is still outside when you undock is named once, also when no
+  recall ran (the first five minutes, or after you left the helm). The recall needs the board's job kind (`<Board kinds>`
+  with `job`); with it off the recall is vanilla's. Before departure, the crew reports what's missing.
 - **In F3:** `[CWP 出港]` (the recall, who did not come back and why, who was still outside when you undocked),
   `[CWP 掌舵]`, and the round line 出港.
-- **Off:** `<Departure recall>` (the recall only), `<Departure enabled>`, `<Helm enabled>`, `<ShipFixes ascend>`,
-  `<SelfRescue enabled>`.
+- **Off:** `<Departure recall>` (the recall, the missing and the left-behind lines; it does not follow
+  `<Departure enabled>`), `<Departure enabled>` (the departure safety check and its report only), `<Helm enabled>`,
+  `<ShipFixes ascend>`, `<SelfRescue enabled>`.
 
 ### Crew and speech
 

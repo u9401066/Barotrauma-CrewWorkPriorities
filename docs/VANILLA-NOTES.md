@@ -816,7 +816,19 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   objective only (AIObjectiveManager.cs :263); a sub-objective hears `OnDeselected` only when its own parent re-sorts its
   sub-objectives and a sibling wins (AIObjective.cs :294), and the base `OnDeselected` (:556) does not pass it down. So
   when a CWP trip outranks `AIObjectiveRescueAll`, the `AIObjectiveRescue` under it is not told directly; whether the
-  dragged patient is dropped then is unproven (2.22.9 review board-2, left for 2.22.10). (Ref R136)
+  dragged patient is dropped then is unproven (2.22.9 review board-2; 2.22.10 left it for 2.23, it needs a round to
+  observe). (Ref R136)
+
+## Docking, departure and held items (2.22.10)
+
+- **An undock is visible at once.** `DockingPort.Undock` removes both subs' `ConnectedDockingPorts` entries and calls
+  `RefreshConnectedSubs` before it returns, and `Submarine.IsConnectedTo` reads that cached list (`GetConnectedSubs`
+  returns it, no allocation). A once-a-second copy of "docked to our station" can be one second stale right after an
+  undock, so the departure machine asks the station live (2.22.10 review departure-4). (Ref R150)
+- **Some held items cannot be dropped.** `Item.Drop` returns at once for an item stuck in its hand slot
+  (`IsStuckInHandSlot`: `CanBeUnheld` false and held; a prosthetic's holdable is set that way). Code that drops an item
+  and expects it gone must check it really left the hands; the departure's put-away now carries such an item aboard
+  instead of retrying (2.22.10 review cleanup-1). (Ref R149)
 
 ## Server
 

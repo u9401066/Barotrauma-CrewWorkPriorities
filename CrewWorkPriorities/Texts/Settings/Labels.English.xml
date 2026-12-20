@@ -76,9 +76,9 @@
   <cwp.setting.homefixes.stationfuel>Fuel outpost machines from the ship</cwp.setting.homefixes.stationfuel>
   <cwp.setting.homefixes.stationfuel.desc>An outpost fuel machine (alcohol generator) that is empty with no outpost spare gets fuel from what the ship holds above its keep, and that fuel then belongs to the outpost. Off: earlier 2.22.7.</cwp.setting.homefixes.stationfuel.desc>
   <cwp.setting.homefixes.stationadvice>Outpost canister advice</cwp.setting.homefixes.stationadvice>
-  <cwp.setting.homefixes.stationadvice.desc>The docked "your call" summary names outpost refill shelves to link to an oxygen generator or intake, empty outpost tanks that stay there, used-up single-use cells and far too many refillable tanks. Off: earlier 2.22.7.</cwp.setting.homefixes.stationadvice.desc>
+  <cwp.setting.homefixes.stationadvice.desc>The docked "your call" summary names outpost refill shelves to link to an oxygen generator or intake, empty outpost tanks that stay there, used-up single-use cells and far too many refillable tanks. Off: vanilla (no advice sentence).</cwp.setting.homefixes.stationadvice.desc>
   <cwp.setting.homefixes.endtags>Docked round change keeps origins</cwp.setting.homefixes.endtags>
-  <cwp.setting.homefixes.endtags.desc>A round that ends while still docked at your outpost writes the origin marks on lent items, as undocking does (needs Empties origin tags); what the crew carries counts as aboard. The next round gets them back, so an outpost item in a pocket is not stored as the sub's. Off: 2.22.6 (marks only at undocking).</cwp.setting.homefixes.endtags.desc>
+  <cwp.setting.homefixes.endtags.desc>A round that ends while still docked at your outpost writes the origin marks on lent items, as undocking does (needs Empties origin tags); what the crew carries counts as aboard. The next round gets them back, so an outpost item in a pocket is not stored as the sub's. Off: vanilla (no round-end marks; undocking still marks lent items).</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.rest>Rest when done</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>When the home backlog is empty, one line, then the free bots rest aboard.</cwp.setting.homefixes.rest.desc>
@@ -113,7 +113,7 @@
   <cwp.setting.incidentfixes.salvagetime>Salvage time (s)</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>Valuable from price</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma support</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP's Neurotrauma adapter extras: affliction names. Its surgery, blood types, organs and consciousness are known whenever Neurotrauma is loaded.</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>CWP's Neurotrauma adapter extras: affliction name aliases only. Its surgery, blood types, fractures, organs and consciousness are known whenever Neurotrauma is loaded, whatever this says; to turn CWP's medical care off use Medical, Surgery or BloodBank.</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments support</cwp.setting.integrations.enhancedarmaments>
   <cwp.setting.integrations.enhancedarmaments.desc>CWP's Enhanced Armaments adapter: armour, weapons and ammunition roles.</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons support</cwp.setting.integrations.haloweapons>
@@ -134,7 +134,7 @@
   <cwp.setting.homefixes.fabhelp>Bring missing fabricator materials</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>"!need" and a recipe left waiting at a fabricator: a bot brings what is missing.</cwp.setting.homefixes.fabhelp.desc>
   <cwp.setting.homefixes.widthfold>Read full-width chat commands</cwp.setting.homefixes.widthfold>
-  <cwp.setting.homefixes.widthfold.desc>The chat commands turn full-width letters, digits and punctuation (！拿 鋼 ５, Brady；拿 鋼) into plain ones themselves: the dedicated server skips the usual conversion. Off: 2.22.6 (the dedicated server does not read them).</cwp.setting.homefixes.widthfold.desc>
+  <cwp.setting.homefixes.widthfold.desc>The chat commands turn full-width letters, digits and punctuation (！拿 鋼 ５, Brady；拿 鋼) into plain ones themselves: the dedicated server skips the usual conversion. Off: vanilla (no width folding: the dedicated server does not read full-width commands).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Delivery priority</cwp.setting.homefixes.deliverpriority>
   <cwp.setting.homefixes.playerhold>Leave players' things (s)</cwp.setting.homefixes.playerhold>
   <cwp.setting.homefixes.fabdwell>Recipe dwell (s)</cwp.setting.homefixes.fabdwell>
@@ -393,7 +393,7 @@
   <cwp.setting.awareness.playercalls>Players' first aid calls</cwp.setting.awareness.playercalls>
   <cwp.setting.awareness.playercalls.desc>A player's call for first aid makes a passenger or resident in the room a known patient.</cwp.setting.awareness.playercalls.desc>
   <cwp.setting.home.enabled>Enabled</cwp.setting.home.enabled>
-  <cwp.setting.home.enabled.desc>Docked at your own outpost, the sub and the outpost are one home for CWP's work.</cwp.setting.home.enabled.desc>
+  <cwp.setting.home.enabled.desc>Docked at your own outpost, the sub and the outpost are one home for CWP's work. Off: the departure recall still runs there like at any outpost (Departure recall), without the station's put-away, pick-up and work stop.</cwp.setting.home.enabled.desc>
   <cwp.setting.home.stationhands>Outpost hands</cwp.setting.home.stationhands>
   <cwp.setting.home.subwatch>Bots kept aboard</cwp.setting.home.subwatch>
   <cwp.setting.home.linger>Outpost linger (s)</cwp.setting.home.linger>
@@ -648,10 +648,10 @@
   <cwp.setting.neurotrauma.torso>No limb goes to torso</cwp.setting.neurotrauma.torso>
   <cwp.setting.neurotrauma.torso.desc>A treatment applied with no limb goes to the torso.</cwp.setting.neurotrauma.torso.desc>
   <cwp.setting.departure.enabled>Enabled</cwp.setting.departure.enabled>
-  <cwp.setting.departure.enabled.desc>When a player takes the helm, the departure safety check is said.</cwp.setting.departure.enabled.desc>
+  <cwp.setting.departure.enabled.desc>When a player takes the helm, the departure safety check is said. Only the check and its report: the recall has its own switch.</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>Repeat after (s)</cwp.setting.departure.repeat>
   <cwp.setting.departure.recall>Recall the crew before leaving port</cwp.setting.departure.recall>
-  <cwp.setting.departure.recall.desc>A player at the helm, docked at our station or any outpost: crew outside the sub are sent back aboard by the work board, and whoever does not come back is named with the reason. Players are named, never recalled; a player's order always wins. Off: vanilla (no recall).</cwp.setting.departure.recall.desc>
+  <cwp.setting.departure.recall.desc>After the round's first five minutes, a player at the helm after docking, at our station or any outpost: crew outside the sub are sent back aboard by the work board (it needs the board's job kind), and whoever does not come back is named with the reason. The recall lasts while a player holds the helm; whoever is outside at undocking is named. Players are named, never recalled; a player's order always wins. Off: vanilla (no recall, no names).</cwp.setting.departure.recall.desc>
   <cwp.setting.departure.recallwait>Recall wait (s)</cwp.setting.departure.recallwait>
   <cwp.setting.departure.recallwait.desc>How long after the recall before naming who is not back aboard.</cwp.setting.departure.recallwait.desc>
   <cwp.setting.readiness.enabled>Enabled</cwp.setting.readiness.enabled>
@@ -1022,6 +1022,8 @@
   <cwp.setting.boardfixes.helpboard.desc>Taking over a station, bringing supplies, sharing ammo and clearing a path: the work board picks who goes. Off: each picks its own helper. Applies next round.</cwp.setting.boardfixes.helpboard.desc>
   <cwp.setting.boardfixes.dockhulls>Docking passages keep their own rooms</cwp.setting.boardfixes.dockhulls>
   <cwp.setting.boardfixes.dockhulls.desc>A docking passage's temporary rooms can share a number with another room; the hull chart keeps them apart so routes through the dock work. Off: rooms are told apart by their number only.</cwp.setting.boardfixes.dockhulls.desc>
+  <cwp.setting.boardfixes.dockscope>Docked: the sub's chores go to the crew aboard first</cwp.setting.boardfixes.dockscope>
+  <cwp.setting.boardfixes.dockscope.desc>Docked at our station and calm, the sub's upkeep and chores are bid on by the bots aboard first; the station bots bid only when none of those can do it. Off: vanilla bidding (every free bot bids).</cwp.setting.boardfixes.dockscope.desc>
   <cwp.setting.shipfixes.powerfeed>Act on power shortages</cwp.setting.shipfixes.powerfeed>
   <cwp.setting.shipfixes.powerfeed.desc>When an important device has no power: a broken link gets a repair job, an open relay is asked about (never switched), reactor problems go to the reactor's owner, and batteries below their target are charged when the reactor has power to spare. Needs the power shortage diagnosis: with that off only the battery charging works (a self-check line says so). Off: diagnosis only.</cwp.setting.shipfixes.powerfeed.desc>
   <cwp.setting.combatfixes.armedwindow>A calmed enemy craft stops blocking outside work</cwp.setting.combatfixes.armedwindow>
@@ -1037,11 +1039,11 @@
   <cwp.setting.combatfixes.stableline>No "stable" while a player is down</cwp.setting.combatfixes.stableline>
   <cwp.setting.combatfixes.stableline.desc>The sub alert does not say the ship is stable while a player is critical or down; it says the ship is holding and help is on the way. Off: the 2.22.7 line.</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>Ammo top-up for the crew's own sortie</cwp.setting.combatfixes.armoryammo>
-  <cwp.setting.combatfixes.armoryammo.desc>The crew's own sortie (no player order) gets an ammo top-up for the gun it holds, never a weapon; the top-up runs once the escort is done. Off: no armory supply for it (2.22.7).</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.armoryammo.desc>The crew's own sortie (no player order) gets an ammo top-up for the gun it holds, never a weapon; the top-up runs once the escort is done. Off: vanilla (no sortie ammo top-up).</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>Station patients get a medic or a reason</cwp.setting.homefixes.stationpatient>
-  <cwp.setting.homefixes.stationpatient.desc>A player hurt at the station gets a medic at a bed (the ship's or the station's) or a stated reason within 30 seconds; the watch tether gives way for a player in serious condition. Off: the 2.22.7 station care.</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.homefixes.stationpatient.desc>A player hurt at the station gets a medic at a bed (the ship's or the station's) or a stated reason within 30 seconds; the watch tether gives way for a player in serious condition. Off: vanilla (no station-patient clock and no tether yield).</cwp.setting.homefixes.stationpatient.desc>
   <cwp.setting.carefixes.opiateguard>Opiate contraindications</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>With Neurotrauma: no opiate for a patient in respiratory or cardiac arrest, with hypoxemia 30 or more (20 for Deep Sea Warfare's enriched opiates), or with opiate overdose 10 or more; such opiates also leave the missing list and the craft targets. Surgery anaesthesia keeps the overdose-25 limit only. Without Neurotrauma nothing changes. Off: blocked only at overdose 25.</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>Life first when acute</cwp.setting.carefixes.lifefirst>

@@ -1,55 +1,49 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.9（關掉就是原版）已做好、審查並整理好（版本、變更紀錄、文件；只做了離線檢查，從沒在遊戲裡跑過），下一步是發布檢查和作者的第一局；2.22.8 已發布。
+> 中文摘要：目前的焦點：2.22.10（整合版，2.22 系列最後一版）已做好、審查並整理好（版本、變更紀錄、文件、憲法 v1.0.2；只做了離線檢查，從沒在遊戲裡跑過），下一步是發布檢查和作者的第一局；2.22.9 已發布。
 
 ## Current focus
 
-- **2.22.10 merged, not settled** (2026-12-21) on `dev-2.22`: C0, then K3, K2, K1, K4 merged in that order, and the
-  integration commit `chore(2.22.10): wire the four packages` applied NOTES-K1..K4: `Recovery.Tick` in Wiring, the
-  recall's `Departure.Publish` among the logistics sources, the trace incident log out of the SortObjectives postfix,
-  the live-check groups 不變式, 計時器, 文字, 出港 and the four 戰鬥協助 checks, the 出港 round line and the 2.22.10 RESULT
-  fields, HostFiles for every writer (the three reports now under `ModConfigs/CrewWorkPriorities/reports/`), reason ids on
-  the board's blocked offers, REFERENCES R144-R148. Ratchets R18, R20, R37, R39 at 0. Settle (CHANGELOG roll-up,
-  ROADMAP 2.23, constitution v1.0.2, version 2.22.10, NOTES removal) is next.
-- **2.22.9 settled** (2026-12-21) on `dev-2.22`: C0, the four packages K4, K2, K3, K1, the wiring commit, the
-  constitution amendment v1.0.1 (G21) and the review round (67 verified findings) are in; the settle commit
-  `fix(2.22.9): review fixes, version and docs` holds the review fixes, version 2.22.9, the CHANGELOG pair and the docs,
-  and removes NOTES-K*.md (their content now lives in ROADMAP 2.22.10, ARCHITECTURE A-9.x, TESTING "Lines to look for
-  in the first 2.22.9 rounds" and decisionLog G22).
-  - Off means vanilla, also for the kept switches: true with the board kind off publishes nothing and picks nobody.
-  - An incision left open with the Job kind off still gets the radio call (no silent second casualty).
-  - The retired-settings note is in the host's language, names switched-off keys first; backup per version.
-  - Moved to 2.22.10 with reasons: Gun/Watch on the board, Overhaul/Quartermaster trip tables, the rod swap and ClaimBook,
-    the sortie ammo timing, four K5 live checks, reason ids, the reactor incident kind, the 53 kept switches, board-2.
+- **2.22.10 settled** (2026-12-21) on `dev-2.22`: C0, K3, K2, K1, K4 merged and wired (cf16299), constitution v1.0.2
+  (G24), then the review round (53 verified findings) and the settle commit `fix(2.22.10): review fixes, version and
+  docs` (G25-G27).
+  - The departure machine runs at any outpost: recall from the helm (dwell counted from docking, 5-minute round-start
+    window), the missing line once with reasons (在路上, 在救人, 走不到, …), held while a player keeps the helm, the
+    left-behind line on undock. It needs the board's Job kind; off or isolated hands departures to vanilla with one line.
+  - New Feature `<BoardFixes dockscope>` (default true): in calm at our station, sub chores go to the sub's crew first,
+    with a re-bid when nobody aboard can do it.
+  - Batch B kept (48 switches, tab 進階（暫留，2.23 決定）); five reclassified Features; zero ratchets are hard lint rules;
+    S2 not met (R38 9, R23 2) with each site's reason in ROADMAP 2.23.
+  - The reports `catalog.txt`, `meditems.txt`, `medical.txt` moved to `ModConfigs/CrewWorkPriorities/reports/`.
+  - CHANGELOG holds the 2.22 roll-up, [2.22.10] and [2.22.9]; older sections live verbatim in `docs/history/`.
+- **2.22.9 released** (tag `v2.22.9` = 7186a72): off means vanilla.
 
 ## Relevant files
 
-- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the 2.22.9 section (correction, switches, F3 lines, known issues, review fixes).
-- `ROADMAP.md` / `ROADMAP.zh-TW.md`: 2.22.9 built and reviewed; "Left for later (2.22.9)" under 2.22.10.
-- `docs/ARCHITECTURE.md`: "Off means vanilla (2.22.9)", A-9.1 to A-9.5, the delegate table (JobBudget, SectionReader).
-- `docs/TESTING.md`: the 2.22.9 RESULT fields, round lines and check groups to look for.
-- `CrewWorkPriorities/CSharp/Shared/Foundation/Configuration/Fixes.Retired.cs` (retired rows, `KeptRestore`),
-  `Board/Runtime/WorkBoard.Isolation.cs`, `WorkBoard.Budget.cs`, `Medical/Surgery/SurgeryJobs*.cs`,
-  `Logistics/DivingGear/DivingGear.CarryHold.cs`, `Dev/DevTest.OffVanillaSmoke.cs`.
+- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the roll-up and [2.22.10] (review fixes, T1-T9 table, known issues).
+- `ROADMAP.md` / `ROADMAP.zh-TW.md`: 2.22 line closed; 2.23 "Left for later by 2.22.10" and the R38/R23 site table.
+- `docs/TESTING.md`: the 2.22.10 RESULT fields (`recalls`, `timers_peak`, `dock_scoped`, …) and check groups 不變式,
+  計時器, 文字, 出港.
+- `CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.*.cs`, `Domain/Machines/DepartureMachine.cs`,
+  `Board/Runtime/WorkBoard.Clearing.cs` (DockScope), `Foundation/Modules/Cadence.cs`.
 
 ## Open questions
 
-- [ ] The first 2.22.9 rounds: `board_vanilla` 0 in a normal round, no red line in 舊路徑, 手術, 留船, 潛水裝 or 設定;
-  `surgery_leases` > 0 when someone needed surgery; the 53 kept switches on with no fallback line (evidence for 2.22.10).
-- [ ] The first 2.22.8 rounds (still unplayed): `door_writers2` and `door_src_unknown` 0, no red `[CWP 給藥]` line.
-- [ ] The Steam changenote must stay under the Workshop limit (the full `workshop/changenote.txt` is far over it);
-  planned with the 2.22.10 docs refresh.
+- [ ] The first 2.22.10 rounds: a recall at an outpost walks everyone back (`recall_back`), `recall_unknown` 0, no red
+  出港, 計時器 or 不變式 line; `timers_peak` ≤ 12; `dock_scoped` when docked at home.
+- [ ] Still unplayed: 2.22.8 and 2.22.9 (the evidence for the 48 kept switches in 2.23).
 
 ## Branches
 
-- `dev-2.22`: the 2.22 line; 2.22.9 is built there.
-- `main`: released versions only; tags `vX` from `v2.22.6` (latest `v2.22.8`).
+- `dev-2.22`: the 2.22 line; 2.22.10 is built there.
+- `main` / `release-2.22.9`: released versions; tags `vX` from `v2.22.6` (latest `v2.22.9`).
 
 ## Next action
 
-- 2.22.9 release gate: `sh .githooks/pre-commit --range v2.22.8..HEAD` on a clean tree (failed=0 and skipped=0), then
-  push, tag `v2.22.9`, GitHub Release, install when the game is closed. The owner plays and reports the round lines.
-- 2.22.10: consolidation plus the 2.22.9 deferrals (ROADMAP).
+- 2.22.10 release gate: `sh .githooks/pre-commit --range v2.22.9..HEAD` on a clean tree (failed=0 and skipped=0), then
+  push, tag `v2.22.10`, GitHub Release, `gh repo edit` from `workshop/github-about.txt`, install when the game is closed.
+  The owner plays and reports the round lines.
+- 2.23: the kept switches decided by that round, then the ROADMAP 2.23 list.
 
 ## Context
 
@@ -57,8 +51,7 @@
   `check-all.ps1`, because a LuaCs update can make the installed CWP fail to compile and the whole mod is then off.
 - Every 2.22.x release so far had static checks only; the owner tests in play and reports back. Releases are
   pushed and installed only with the game closed.
-- The owner asked to proceed through 2.22.10 with the recommended defaults for open decisions; 2.22.10 (consolidation)
-  ends the 2.22 line.
+- 2.22.10 (consolidation) ends the 2.22 line.
 
 ## Updated
 

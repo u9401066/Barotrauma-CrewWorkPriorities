@@ -20,7 +20,7 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
     damage-control regressions, the board-vs-old-dispatch comparison (派工比對), the speech and console counts.
   - 2.22.9 / 2.22.10: the RESULT fields of RESULT_FIELDS (summed per round, the 2.22.10 timers_peak as a maximum), and the
     round report's parts (ROUND_TITLES; "[CWP 回合] 報告：…｜…" and "[CWP 回合] 效能：…"): 手術 (leases, closes, none),
-    留船 (budget cuts), 潛水裝 (held swaps), 駕駛 (no grant), 出港 (recalls, back, missing with the six reasons, left
+    留船 (budget cuts), 潛水裝 (held swaps), 駕駛 (no grant), 出港 (recalls, back, missing with the seven reasons, left
     outside), 效能's 計時器 (staggered, the most due in one frame), 庫存's 重算 (average and slowest recount, ms).
 
 Usage (Python 3, standard library only; run with python -I):
@@ -54,11 +54,11 @@ FILE_LINE = re.compile(r'^(\d\d):(\d\d):(\d\d)\.\d{3} [PKDT] \S+ (.*)$')
 FILE_DATE = re.compile(r'cwp_(\d{4})(\d\d)(\d\d)_\d{6}\.log$')
 # 2.22.2: the lines counted per round ("2.22.2：" in the digest), each by a word or tag in the line.
 V2222 = {'死信': '死信', '事故': '[CWP 事故]', '執行器': '執行器：', '損管回歸': '損管回歸：', '派工比對': '派工比對', '台詞': '台詞：', '主控台': '主控台：'}
-# 2.22.9 (board_vanilla … suit_held) and 2.22.10 (recalls … invariant_fail, SPEC-2.22.10 §10.2): RESULT fields, summed per
+# 2.22.9 (board_vanilla … suit_held) and 2.22.10 (recalls … dock_scoped, SPEC-2.22.10 §10.2): RESULT fields, summed per
 # round; the ones in RESULT_PEAKS are a maximum instead (a peak, not a count).
 RESULT_FIELDS = ('board_vanilla', 'surgery_leases', 'surgery_none', 'keepaboard_cut', 'helm_none', 'retired_keys', 'suit_held',
                  'recalls', 'recall_back', 'recall_missing', 'recall_left', 'recall_unknown', 'timers_peak', 'why_none',
-                 'invariant_fail')
+                 'invariant_fail', 'dock_scoped')
 RESULT_PEAKS = ('timers_peak',)
 RESULT_FIELD = re.compile(r' (' + '|'.join(RESULT_FIELDS) + r')=(\d+)')
 # The round report's parts this digest reads (docs/generated/F3-TAGS.md lists them): each part starts with its title and
@@ -81,6 +81,7 @@ ROUND_NUMBERS = (
     ('recall_ordered', re.compile(r'沒回 \d+ 人（[^）]*命令 (\d+)')),
     ('recall_unreachable', re.compile(r'沒回 \d+ 人（[^）]*走不到 (\d+)')),
     ('recall_rescuing', re.compile(r'沒回 \d+ 人（[^）]*在救人 (\d+)')),
+    ('recall_ontheway', re.compile(r'沒回 \d+ 人（[^）]*在路上 (\d+)')),
     ('recall_unknown', re.compile(r'沒回 \d+ 人（[^）]*不明 (\d+)')),
     ('recall_left', re.compile(r'離港時在外面 (\d+) 人')),
     ('timers_staggered', re.compile(r'計時器：錯開 (\d+) 個')),

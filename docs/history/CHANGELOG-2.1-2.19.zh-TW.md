@@ -1,8 +1,9 @@
 # 更新紀錄：2.1.0 到 2.19.1
 
-2.22.10 從 `v2.22.9` 標籤的 `CHANGELOG.zh-TW.md` 原文搬來（憲法第 13 條：已發布的段落只搬、不改寫；pre-commit 的 HISTORY
+2.22.10 從 `v2.22.9` 標籤的 `CHANGELOG.zh-TW.md` 原文搬來（憲法第 13 條（v1.0.2）：已發布的段落不改寫，只能原文搬到 docs/history/；pre-commit 的 HISTORY
 檢查逐段對照那個標籤）。之後改了什麼、哪些行為被後來的版本取代，寫在 [`CHANGELOG.zh-TW.md`](../../CHANGELOG.zh-TW.md)
 開頭的總覽。[哪裡有什麼](README.zh-TW.md)。[English](CHANGELOG-2.1-2.19.md)
+搬來的段落裡的連結是相對於儲存庫根目錄寫的（原本寫給 `CHANGELOG.zh-TW.md`）：在這個資料夾裡，`docs/X.md` 要讀成 `../X.md`。
 
 ## [2.19.1] - 2026-12-03
 

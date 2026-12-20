@@ -51,6 +51,12 @@ namespace CrewWorkPriorities
             (all ??= new List<ITracked>()).Add(machine);
         }
 
+        /// <summary>2.22.10 (review departure-7): a tracker rebuilt with new settings leaves the list (one entry per machine).</summary>
+        internal static void Unregister(ITracked machine)
+        {
+            if (machine != null) { all?.Remove(machine); }
+        }
+
         /// <summary>Every run past its state's timeout at <paramref name="now"/>.</summary>
         public static void Overdue(double now, List<MachineLate> into)
         {

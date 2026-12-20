@@ -9,6 +9,85 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G27 - 2026-12-21 - 2.22.10 settle: batch B kept, five Features, T1-T9, S2 not met, version 2.22.10
+
+- Context: SPEC-2.22.10 settle step after the four packages, the wiring commit and the review round (53 verified
+  findings). The owner has played no round on 2.22.8 or 2.22.9 (D-10.1).
+- Decision:
+  - Batch B: the spec's "none by settle" branch. Nothing deleted; 48 restore switches stay kept with the reason "kept: no
+    owner round on 2.22.8/2.22.9" in `Fixes.Retired.cs`, the tab reads 進階（暫留，2.23 決定）, ROADMAP 2.23 lists them.
+    Five were reclassified as Features (D-10.2): stationadvice, endtags, widthfold, stationpatient, armoryammo
+    (false = vanilla; their settings text now says so in three languages).
+  - Perf T1-T9 against the 12-18 baseline: T1, T2, T3 and T7 not met, the others not measured (no round); the table is in
+    the CHANGELOG [2.22.10] section. Nothing is claimed as met without a round.
+  - Acceptance S2 not met: R38 = 9 and R23 = 2, each site with its reason in ROADMAP 2.23 ("The 9 untagged AddObjective
+    sites (R38)"). HuskMeds.Doses :65 and Lending :111 stay direct Life picks until a pinned Life job is measured.
+  - Zero ratchets became hard lint rules (R18 R20 R25 R26 R28 R30 R31 R33-R37 R39); ratchet.txt keeps them as history.
+  - Version 2.22.10 (filelist, CITATION.cff); CHANGELOG pair: the 2.22 roll-up and [2.22.10]; the drafts and every
+    NOTES-*.md removed after G25/G26 took their reasons.
+- Effect: the 2.22 line ends at 2.22.10. The kept switches, S2 and the T-items wait for an owner round in 2.23.
+- Status: done (static checks only, never run in game).
+
+## G26 - 2026-12-21 - 2.22.10 package deviations and cuts (from NOTES-C0/K1-K4, removed at settle)
+
+- Context: the packages wrote their deviations from SPEC-2.22.10 in NOTES-*.md, whose headers say "removed at settle".
+  The review (spec-6) asked that every reason live in this log first.
+- Decisions recorded (each also in ROADMAP 2.23 unless "kept"):
+  - K3: **the departure safety check keeps its own trigger** (§3.3 said it runs in Checking). It also runs at sea in the
+    round's first 300 s and under `<Departure enabled>` when the machine stays Idle; moving it would drop those cases.
+  - K3: **stock targets not merged** (§3.6 "Merged"): Readiness minimums, recovery amounts and `Weights.ReserveThreshold`
+    would change numbers with no owner round on the ledger. Recorded as a deliberate difference in ARCHITECTURE.
+  - K3: the Overhaul/Quartermaster trip-table fold (jobswave2=false still writes the tables), item back-offs onto
+    `ItemBackoff` (API live, no caller), the post-incident merge (PostBattle raises publishers, Recovery tracks a list:
+    not behaviour-equal), the salvage single publisher and pump writes under CWP120: cut in that order.
+  - K3: no reactor incident kind (D-8.37): the reactor has watches, not an incident machine. board-2 and
+    `evac.carry.suitlater` need a played round. The sortie ammo top-up during a sortie: decided, no change.
+  - K2: **Gun/Watch onto the board cut** (with `gun.none`, A-9.1, R23 = 2): a combat-wide change with no round and no
+    test server. `Escort.ShadowHelp` stays (it only counts disagreements for Outcomes.Water and WaterSmoke).
+  - K2: R20 reclassifications (hold, instance, `Cadence.DueNow` for the life-critical timers); each line carries its
+    reason in the code; `BloodBank.DecideNow` resets next start to 0 on purpose.
+  - K2: 18 dead members deleted; kept with reasons: names shared by other members (`InjuryLog.LastHitBy` overload,
+    `GunProfile.Against`, `TurretFirst.Now`, `Lights.Find`, `LevelDangers.Summary`, `AIObjectiveSiteWork.Status`,
+    `CarePlan.ResultFields`, `Surgery.Describe`, `Triage.Track.Next`, `DoorTouch.Holds`, `LocalPath.Cancel`), a doc
+    cref, an API, enum values. `ErrandSource.PostBattle` and `ShipEventKind.StockChanged` are marked reserved (append-
+    only enums). The rest of C0's 225-row heuristic list is re-derived by `inspect.ps1 deadcode` in 2.23.
+  - K1/K2: the free tests `MedicDuty.FreeFor` and `TablePrep.Idle` stay private (caregiver and table rules the board's
+    `FreeNeed` does not express yet); the RescueGate "why nobody does it" merge is not done (the clock line keeps its own
+    source). Both are deliberate differences in ARCHITECTURE and ROADMAP 2.23.
+  - K1: the duplicate risk-cap check in `DevTest.EconomySmoke` deleted (不變式 (c) covers it); the C0 `V1 grant` tag use and
+    R20 holds are in G23. The Log.Line sweep (cut item 1) waits for 2.23.
+  - Integration: REFERENCES numbering clash solved as R144-R148; `HomeJobs` maps to `Busy`/`Rule` (integrator's choice).
+- Effect: no reason lives only in a removed file.
+- Status: recorded; the items listed for 2.23 are in ROADMAP.
+
+## G25 - 2026-12-21 - 2.22.10 review: the departure machine and the other review decisions
+
+- Context: the 2.22.10 review found that the spec's `Missing: Timed 30 s → Idle` ended the recall while the player still
+  held the helm (a B7 silent leave-behind, a regression from 2.22.9), plus false self-check lines and several smaller
+  defects (invariants-*, departure-*, cleanup-*, experience-*).
+- Decision (deviations from SPEC-2.22.10 §3.3 marked):
+  - **Missing is Held** (holder: a player at the helm), leaving by HelmLeft → Idle, Undocked → Idle or AllAboard → Ready;
+    the recall jobs keep running and the missing line is said once (deviation from §3.3's Timed 30 s).
+  - HelmLeft is checked in every state, so Missing never enters Ready without its holder.
+  - The helm dwell counts from docking (`helmSince` reset on DockedIn); the station gate stays closed for the whole
+    departure at our station (`HomeScope.Recall = state != Idle && AtHomePort`).
+  - `DockedPort` reads the live dock (`IsConnectedTo`, Ref R150), not the once-a-second `HomeScope.Joined`.
+  - An undock from Idle with crew outside says the left-behind line too (once per dock).
+  - The recall needs the board's Job kind: with it off or isolated, one orange line hands departures to vanilla.
+  - `<Home enabled="false">` turns off the at-home parts (leave-behind, take-along, station gate), not the recall.
+  - A bot still walking aboard is named 在路上 (`WhyId.OnTheWay`), not 不明; 在救人 only within the critical grace;
+    only walk leases of the current recall feed 走不到.
+  - The machine is rebuilt for a new recallwait only while Idle; the old tracker is unregistered.
+  - `LeaveBehind` is a bounded loop; an item stuck in the hand (Ref R149) is carried back with one orange line.
+  - Cadence's frame peak counts only staggered timers (step > 1 s): timers of 1 s or less are meant to run together.
+  - DockScope got `<BoardFixes dockscope>` (default true, a Feature) and re-bids without the scope when nothing bids.
+  - `OldDefaults` rows can be "by version only": a file without a version keeps the host's `outsideretry`.
+  - The radio's crisis test falls back to the old flags when the ship mode is not live.
+  - Reasons: more block words map to ids, `Committed` falls back to Danger, and the water and care lines use their old
+    generic text when the id is Other.
+- Effect: the recall works as in 2.22.9 for a waiting pilot and also at other outposts; no false 出港 or 計時器 lines.
+- Status: done (static checks only); to observe in the first 2.22.10 rounds (TESTING).
+
 ## G24 - 2026-12-21 - Constitution amendment v1.0.1 → v1.0.2: generated docs and the changelog history folder
 
 - Context: 2.22.10 (SPEC-2.22.10 §3.13, D-10.17) moved every published changelog section before 2.22.9 verbatim to

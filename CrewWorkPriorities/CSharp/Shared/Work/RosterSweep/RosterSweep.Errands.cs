@@ -69,7 +69,10 @@ namespace CrewWorkPriorities
         CombatGear = 29,
         /// <summary>2.22.2 (C0; K4): bringing something back from a cleared enemy vessel (WreckSalvage).</summary>
         WreckSalvage = 30,
-        /// <summary>2.22.2 (C0; K4): a post-battle checklist job (PostBattle).</summary>
+        /// <summary>
+        /// 2.22.2 (C0; K4): a post-battle checklist job (PostBattle). Reserved since 2.22.10 (review spec-14): no publisher
+        /// uses it today; the value stays so the numbers after it never move, and 2.23's post-incident merge decides it.
+        /// </summary>
         PostBattle = 31,
         /// <summary>2.22.3 (C0; K3): closing a boundary door of an emptied flooding compartment (PressureDoors).</summary>
         PressureDoor = 32,

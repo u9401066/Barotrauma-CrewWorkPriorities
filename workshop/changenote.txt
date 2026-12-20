@@ -1,24 +1,26 @@
 2.22.10: Consolidation, the last 2.22 release
 
 New
-- Departure recall (<Departure recall="true" recallwait="90">). Once a player has held a crew sub's helm for a while, docked at any outpost or at our station, every crew bot that is outside gets a board job to come back aboard. A bot following your order is named but never moved; a bot finishing a life-saving task gets a short grace. After recallwait seconds whoever is still missing is named once with a reason: down, hurt, under orders, can't get there, saving someone. On undock, whoever was still outside is named. Off: no recall and no missing line anywhere, which is vanilla.
+- Departure recall (<Departure recall="true" recallwait="90">, needs the board's job kind). After the round's first five minutes, once a player has held a crew sub's helm for <Home recalldwell> seconds after docking, at any outpost or at our station, every crew bot that is outside gets a board job to come back aboard. A bot following your order is named but never moved; a bot finishing a life-saving task gets a short grace. After recallwait seconds whoever is still missing is named once with a reason: down, hurt, under orders, can't get there, saving someone, still on the way. The recall keeps going while a player stays at the helm; it ends when nobody has held the helm for 15 seconds or the sub undocks. On undock, whoever was still outside is named once, also when no recall ran. Off: no recall and no missing line anywhere, which is vanilla. <Departure enabled> is only the safety check.
+- Docked chores (<BoardFixes dockscope="true">): docked at your station and calm, the sub's chores go to the crew aboard first; if nobody aboard can do one, the station crew still can.
 
 Changed
 - Reasons in your language: why nobody came (the board's refusals, the water party, surgery, the helm) is now said in English, Traditional or Simplified Chinese, following the game's language.
 - The 48 restore switches kept from 2.22.9 stay until 2.23 (no round has been played on 2.22.8 or 2.22.9 yet). The settings tab is now "進階（暫留，2.23 決定）". Five of them are now ordinary features: stationadvice, endtags, widthfold, stationpatient, armoryammo.
 - cwp_config import no longer takes an old shipped default as your own choice.
-- <Integrations neurotrauma> now turns off only the adapter's extras (affliction aliases, hazard sources). Surgery, blood types, organs and consciousness under Neurotrauma work as before whether it is on or off.
+- <Integrations neurotrauma> now turns off only the adapter's affliction name aliases. Surgery, blood types, fractures, organs and consciousness under Neurotrauma work as before whether it is on or off; <Medical enabled>, <Surgery enabled> and <BloodBank enabled> turn the care off.
+- The catalog, meditems and medical reports are written to ModConfigs/CrewWorkPriorities/reports/ on the host.
 - Old settings files that still name a combat key retired in 2.22.2, or <Dispatch enabled>, get the usual unknown-setting warning.
 
 What to watch in F3
-- [CWP 出港]: the recall, who did not come back and why, who was outside at undock.
+- [CWP 出港]: the recall, who did not come back and why, who was outside at undock. RESULT gains recalls, recall_*, timers_peak, why_none, invariant_fail, dock_scoped.
 - The round report: a new 出港 part; 效能 also shows the staggered timers; 庫存 shows the recount time.
 - New self-checks (printed only on failure): 不變式, 出港, 計時器, 文字.
 
 Docs
 - The README is rewritten by ship system. Settings, state machines and console tags have generated reference pages. The changelog keeps 2.22.9 and 2.22.10; older versions moved unchanged to docs/history on GitHub.
 
-Tested: static checks only (both builds, patched methods, lint, settings labels, state machines, the new doc checks). Not yet run in a game.
+Tested: static checks only (both builds, patched methods, lint, settings labels, state machines, the new doc checks), plus a review pass whose fixes are in the changelog. Not yet run in a game.
 
 Players are counted but never assigned. Your orders always win.
 
@@ -29,24 +31,26 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 2.22.10：整併，2.22 的最後一版
 
 新增
-- 出港召回（<Departure recall="true" recallwait="90">）。玩家在船員潛艇的駕駛台待一陣子後，停靠任何哨站或自己的站時，在船外的每個船員 NPC 都會拿到一件回船的工作板工作。照你命令做事的 NPC 只點名、不移動；正在做救命工作的有短暫寬限。recallwait 秒後，還沒回來的人點名一次並說明原因：倒下了、受傷、被命令了、走不到、在救人。離港時還在外面的人也會點名。關掉：任何地方都不召回、不點名，就是原版。
+- 出港召回（<Departure recall="true" recallwait="90">，要工作板的 job）。回合開始五分鐘後，玩家靠港後在船員潛艇的駕駛台待滿 <Home recalldwell> 秒，停靠任何哨站或自己的站時，在船外的每個船員 NPC 都會拿到一件回船的工作板工作。照你命令做事的 NPC 只點名、不移動；正在做救命工作的有短暫寬限。recallwait 秒後，還沒回來的人點名一次並說明原因：倒下了、受傷、被命令了、走不到、在救人、還在路上。玩家還坐在駕駛台時召回就繼續；駕駛台 15 秒沒人或離港才結束。離港時還在外面的人點名一次，沒有召回時也會。關掉：任何地方都不召回、不點名，就是原版。<Departure enabled> 只管出航安全檢查。
+- 停靠時的雜事（<BoardFixes dockscope="true">）：停在自家哨站且平靜時，船上的雜事先給船上的人；船上沒人能做時，哨站的人照樣能做。
 
 改變
 - 原因用你的語言說：為什麼沒人來（工作板的拒絕、水中救援隊、手術、駕駛台）改成依遊戲語言用英文、繁體或簡體中文說。
 - 2.22.9 暫留的 48 個還原開關留到 2.23（還沒有人在 2.22.8 或 2.22.9 玩過一回合）。設定分頁改名「進階（暫留，2.23 決定）」。其中五個改成一般功能：stationadvice、endtags、widthfold、stationpatient、armoryammo。
 - cwp_config import 不再把舊版的出廠預設值當成你的選擇。
-- <Integrations neurotrauma> 現在只關掉轉接的額外部分（症狀別名、危害來源）。Neurotrauma 下的手術、血型、器官和意識，開關開或關都跟以前一樣。
+- <Integrations neurotrauma> 現在只關轉接的病名別名。Neurotrauma 下的手術、血型、骨折、器官和意識，開關開或關都跟以前一樣；要關照護本身用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>。
+- catalog、meditems、medical 三份報告改寫到主機的 ModConfigs/CrewWorkPriorities/reports/。
 - 舊設定檔還寫著 2.22.2 退役的戰鬥設定或 <Dispatch enabled> 的，改成一般的「不認得的設定」警告。
 
 F3 要看什麼
-- [CWP 出港]：召回、誰沒回來和原因、離港時誰還在外面。
+- [CWP 出港]：召回、誰沒回來和原因、離港時誰還在外面。RESULT 多了 recalls、recall_*、timers_peak、why_none、invariant_fail、dock_scoped。
 - 回合報告：新的「出港」；「效能」多了錯開的計時器；「庫存」多了重算時間。
 - 新的自檢（只在失敗時印）：不變式、出港、計時器、文字。
 
 文件
 - README 依船上系統重寫。設定、狀態機和主控台標記有自動產生的參考頁。更新紀錄保留 2.22.9 和 2.22.10，更早的版本原文搬到 GitHub 的 docs/history。
 
-測試：只有靜態檢查（兩種建置、補丁方法、lint、設定標籤、狀態機、新的文件檢查），還沒在遊戲裡跑過。
+測試：只有靜態檢查（兩種建置、補丁方法、lint、設定標籤、狀態機、新的文件檢查），加上一次複查，修正寫在更新紀錄。還沒在遊戲裡跑過。
 
 玩家算人手但從不被指派。你的命令永遠優先。
 

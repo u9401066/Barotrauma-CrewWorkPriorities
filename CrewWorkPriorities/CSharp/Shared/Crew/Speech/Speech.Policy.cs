@@ -2,8 +2,10 @@
 // in Speech.cs (<Speech perbot crew chatter>), the per-bot and per-ship caps and the event hold in Speech.Events.cs
 // (<RuntimeFixes botlines shiplines eventhold>), and the crisis rule in Speech.Crisis with a fallback to the 2.22.3 flags.
 // Now Policy holds them all and the crisis is the ship mode's alone (Speech.ShipCrisis, App/Wiring.cs; Crew cannot name
-// Board's ShipMode): the old-flags fallback is gone (the ship mode is always live since 2.22.9, D-10.6). Same numbers, same
-// defaults, same settings keys.
+// Board's ShipMode). 2.22.10 review (cleanup-3): when the ship mode has no answer (its tick faulted, ShipMode.Live false after
+// 3 s) the radio does not read calm: App's ShipCrisis answers from the 2.22.3 flags instead (ShipSignalSource.FlagCrisis:
+// in combat, boarded; or Unsettled: sinking, an enemy vessel incident, a dead letter). Same numbers, same defaults, same
+// settings keys.
 using System;
 
 namespace CrewWorkPriorities
@@ -42,14 +44,15 @@ namespace CrewWorkPriorities
             public static bool Caps => Fixes.SpeechCaps.On;
 
             /// <summary>
-            /// D7: the radio is in a crisis now, by the ship mode alone (Combat, Flooding or Abandon, an enemy vessel incident, a
-            /// Life or Ship dead letter: ShipModeRules.Crisis). No ship mode (no answer this second): calm.
+            /// D7: the radio is in a crisis now, by the ship mode (Combat, Flooding or Abandon, an enemy vessel incident, a Life
+            /// or Ship dead letter: ShipModeRules.Crisis). No ship mode (its tick faulted): App answers from the 2.22.3 flags
+            /// (combat, boarders, Unsettled), so a fault never silences the crisis limits; Unsettled alone when nothing is wired.
             /// </summary>
             public static bool InCrisis
             {
                 get
                 {
-                    try { return ShipCrisis?.Invoke() ?? false; }
+                    try { return ShipCrisis?.Invoke() ?? (Unsettled?.Invoke() ?? false); }
                     catch (Exception e) { ModLog.Error("Speech.Policy", e); return false; }
                 }
             }

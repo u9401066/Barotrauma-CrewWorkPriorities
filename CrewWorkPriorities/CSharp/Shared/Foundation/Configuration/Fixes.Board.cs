@@ -50,6 +50,12 @@ namespace CrewWorkPriorities
         /// are told apart by their number only.
         /// </summary>
         public static readonly Switch BoardDockHulls = Add("BoardFixes", "dockhulls", true, "港口通道房間不撞號");
+        /// <summary>
+        /// dockscope (2.22.10 review invariants-3 / experience-9; Feature; applies now): docked at our station and calm, a crew
+        /// sub's upkeep and chores are bid on by the bots aboard first; the station bots bid only when none of those can do it
+        /// (APPROX A-10.10). Off: every bot that passes the free test bids (no scope).
+        /// </summary>
+        public static readonly Switch DockScope = Add("BoardFixes", "dockscope", true, "停靠時船上雜事先給船上的人");
         /// <summary>solvemax (K2): the longest time (seconds) without a solve while events is on.</summary>
         public static readonly Number SolveMax = AddNumber("BoardFixes", "solvemax", 5f, 1f, 60f);
         /// <summary>pathsperframe (K2): vanilla path searches the path cache may start per frame.</summary>

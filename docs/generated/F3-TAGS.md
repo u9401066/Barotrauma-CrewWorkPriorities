@@ -191,4 +191,4 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 自檢]` | key | `Board/Journal/BoardConsole.cs`, `Dev/DevTest.LiveCheck.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs` and 1 more |
 | `[CWP 追蹤]` |  | `App/Reports/Reports.Trace.cs` |
 
-`[CWP RESULT]` is the round's last line (pure ASCII, Report area, key). Fields `tools/digest.py` reads besides exc/inv: `board_vanilla`, `surgery_leases`, `surgery_none`, `keepaboard_cut`, `helm_none`, `retired_keys`, `suit_held`, `recalls`, `recall_back`, `recall_missing`, `recall_left`, `recall_unknown`, `timers_peak`, `why_none`, `invariant_fail`.
+`[CWP RESULT]` is the round's last line (pure ASCII, Report area, key). Fields `tools/digest.py` reads besides exc/inv: `board_vanilla`, `surgery_leases`, `surgery_none`, `keepaboard_cut`, `helm_none`, `retired_keys`, `suit_held`, `recalls`, `recall_back`, `recall_missing`, `recall_left`, `recall_unknown`, `timers_peak`, `why_none`, `invariant_fail`, `dock_scoped`.

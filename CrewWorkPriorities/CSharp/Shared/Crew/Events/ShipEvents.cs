@@ -24,7 +24,10 @@ namespace CrewWorkPriorities
         LeaseEnded,
         /// <summary>An offer appeared, changed its stake or clock band, or went.</summary>
         OfferChanged,
-        /// <summary>A stock's count changed (the snapshot).</summary>
+        /// <summary>
+        /// A stock's count changed (the snapshot). Reserved since 2.22.10 (review spec-14): consumed (DirtyArea.Items) but no
+        /// publisher raises it yet; the ledger's recount is the planned one (2.23, the stock-targets single source).
+        /// </summary>
         StockChanged,
         /// <summary>A door opened or closed.</summary>
         DoorChanged,

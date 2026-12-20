@@ -90,3 +90,14 @@ StockTargets.CountStation
 StockTargets.CountSub
 StockTargets.Given
 StockLedger.Recount
+
+# 2.22.10 review (spec-12, SPEC-2.22.10 §11): the departure step, the ship-mode gate, the reason lookup and the item back-off.
+Departure.DriveRecall
+Departure.NextEvent
+Departure.ScanOutside
+ShipMode.Gate
+WhyWords.Of
+WhyWords.Person
+WhyWords.PersonId
+ItemBackoff.Note
+ItemBackoff.Blocked

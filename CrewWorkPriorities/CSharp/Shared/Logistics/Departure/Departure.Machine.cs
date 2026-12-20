@@ -7,9 +7,15 @@
 // FakeFishGames/Barotrauma v1.15.40.0 Characters/AI/Objectives/AIObjectiveIdle.cs :366-371, :477-490), so a bot that went
 // into a docked outpost idles there until something sends it back (design B7). The safety check (Departure.cs) keeps its
 // own trigger (it also runs at sea in the round's first 300 s and stays under <Departure enabled>, where this machine never
-// leaves Idle); <Departure recall="false">: no machine, no recall, no missing line, anywhere (vanilla).
+// leaves Idle); <Departure recall="false">: no machine, no recall, no missing line, anywhere (vanilla). The recall is board work:
+// with the board's Job kind off, not listed or isolated the machine rests too (nobody could be sent; one F3 line says so).
+// 2.22.10 review fixes: Missing is Held by the player at the helm (the recall keeps its jobs until the helm is left or the sub
+// undocks, as 2.22.9's helm hold); the helm dwell counts from the dock; the dock is read live (an undock acts at once, so the
+// once-a-second HomeScope.Joined is never asked here); the crew outside is scanned every docked second, so an undock with
+// nobody leaving (Idle) still names who stayed outside; a changed recall wait applies from the next departure.
 using Barotrauma;
 using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
 
 namespace CrewWorkPriorities
 {
@@ -41,18 +47,25 @@ namespace CrewWorkPriorities
         private static readonly Perf.Slot departurePerf = Perf.Own("出港");
         /// <summary>Self-check 出港 (c): seconds the machine sat in Ready with nobody at the helm past the release.</summary>
         private static int readyWithoutHelm;
+        /// <summary>The F3 line "the board's Job kind is off: the recall is vanilla's" was said (once until the kind is on again).</summary>
+        private static bool boardOffSaid;
 
         /// <summary>
         /// The tracked departure machine (registered with MachineWatch, whose round reset forgets its run). A changed recall
-        /// wait builds a new one: the old one's run is forgotten (no orphan run past its horizon) and the departure starts over.
+        /// wait builds a new one only between departures (Idle): a running recall keeps its wait (review departure-7: no run
+        /// dropped without its end, no second recall line), and the old tracker leaves MachineWatch (one 出港 entry).
         /// </summary>
         internal static Tracked<DepartureState, DepartureEvent> Machine
         {
             get
             {
-                if (machine == null || machineWait != Settings.RecallWait)
+                if (machine == null || (machineWait != Settings.RecallWait && MachineState == DepartureState.Idle))
                 {
-                    machine?.Reset();
+                    if (machine != null)
+                    {
+                        machine.Reset();
+                        MachineWatch.Unregister(machine);
+                    }
                     machineWait = Settings.RecallWait;
                     machine = new Tracked<DepartureState, DepartureEvent>(DepartureMachine.Spec(machineWait), "出港");
                 }
@@ -75,10 +88,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The event of this second (pure; checked by cwp:selftest), or none. Idle: a player at the helm for
-        /// <paramref name="dwell"/> s, docked, after the round's start window and the cooldown, and taken after the last
-        /// departure ended (a player who stays at the helm after a recall timed out starts no new one until he takes it
-        /// again). Then, in this order: undocked; nobody at the helm for <see cref="RecallRelease"/> s (not in Missing, which
-        /// times out by itself); someone of the crew outside (Checking, Ready) or nobody any more (Recalling, Missing).
+        /// <paramref name="dwell"/> s since the dock, docked, after the round's start window and the cooldown, and taken after
+        /// the last departure ended (a player who stays at the helm after a departure ended starts no new one until he takes
+        /// it again). Then, in this order: undocked; nobody at the helm for <see cref="RecallRelease"/> s (every state: review
+        /// invariants-2, Missing is Held by the helm too, so all aboard never enters Ready without a player there); someone of
+        /// the crew outside (Checking, Ready) or nobody any more (Recalling, Missing).
         /// </summary>
         internal static DepartureEvent? NextEvent(DepartureState state, bool docked, double helmFor, double noHelmFor, double roundTime,
             double sinceEnd, bool helmAfterEnd, float dwell, int outside)
@@ -88,20 +102,21 @@ namespace CrewWorkPriorities
                 return docked && helmFor >= dwell && helmAfterEnd && roundTime > StartWindow && sinceEnd >= RecallCooldown ? DepartureEvent.HelmHeld : null;
             }
             if (!docked) { return DepartureEvent.Undocked; }
-            if (state != DepartureState.Missing && noHelmFor >= RecallRelease) { return DepartureEvent.HelmLeft; }
-            return state switch
-            {
-                DepartureState.Checking => outside > 0 ? DepartureEvent.Stepped : DepartureEvent.Checked,
-                DepartureState.Ready => outside > 0 ? DepartureEvent.Stepped : null,
-                _ => outside == 0 ? DepartureEvent.AllAboard : null,
-            };
+            if (noHelmFor >= RecallRelease) { return DepartureEvent.HelmLeft; }
+            if (state == DepartureState.Checking) { return outside > 0 ? DepartureEvent.Stepped : DepartureEvent.Checked; }
+            if (state == DepartureState.Ready) { return outside > 0 ? DepartureEvent.Stepped : null; }
+            return outside == 0 ? DepartureEvent.AllAboard : null;
         }
 
         /// <summary>The recall is on (Recalling or Missing): the recall jobs stand, the walk aboard runs.</summary>
         private static bool RecallOn => MachineState is DepartureState.Recalling or DepartureState.Missing;
 
-        /// <summary>The main sub is docked at our own station (the station's leave-behind and take-along rules apply).</summary>
-        private static bool AtHomePort => port != null && port == HomeScope.Station;
+        /// <summary>
+        /// The main sub is docked at our own station and the home scope is on (the station's work gate and its leave-behind
+        /// and take-along rules apply). Review experience-11: with &lt;Home enabled="false"&gt; our station is an outpost like
+        /// any other here (the recall itself follows &lt;Departure recall&gt; only).
+        /// </summary>
+        private static bool AtHomePort => port != null && port == HomeScope.Station && HomeScope.Settings.Enabled;
 
         /// <summary>
         /// Once a second from <see cref="Update"/>, whatever &lt;Departure enabled&gt; says: the helm, the dock, who is outside,
@@ -114,6 +129,20 @@ namespace CrewWorkPriorities
                 StopRecall();
                 return;
             }
+            // Review experience-1: the recall is board work (pinned jobs, BoardJobs.Sources run only while the Job kind is on).
+            // With <Board mode="off"/"shadow">, job not in <Board kinds> or the kind isolated this round, nobody could be sent:
+            // the machine rests (no recall line, no missing line, no self-check) and vanilla acts, said once.
+            if (!BoardJobs.On)
+            {
+                if (!boardOffSaid)
+                {
+                    boardOffSaid = true;
+                    Log.Key(LogArea.Home, "[CWP 出港] 工作板的 job 沒開（off／shadow、kinds 沒列或本回合被隔離）：不叫回、不點名，出港交給原版", Color.Orange);
+                }
+                StopRecall();
+                return;
+            }
+            boardOffSaid = false;
             long started = Perf.Begin();
             try { DriveRecall(now); }
             finally { Perf.End(departurePerf, started); }
@@ -144,11 +173,17 @@ namespace CrewWorkPriorities
                 var (after, moved, late) = m.Step(DepartureKey, DepartureEvent.DockedIn, now);
                 if (moved) { Changed(before, after, DepartureEvent.DockedIn, late, now); }
                 recallEndedAt = double.NegativeInfinity; // docked (again): a new departure, no cooldown from the last one
+                // Review departure-3: the helm dwell counts from the dock (the pilot docks from the helm, Ref R137: the dock
+                // itself is no "about to leave"); a player who stays seated starts the departure recalldwell s after docking.
+                if (!double.IsNaN(helmSince)) { helmSince = now; }
+                NewDock();
             }
+            bool undocked = docked == null && port != null;
             port = docked ?? port;
             var state = MachineState;
-            // Who is outside is asked only while a departure runs and the sub is docked (after the undock the last scan stands).
-            if (state != DepartureState.Idle && docked != null) { ScanOutside(state); }
+            // Who is outside is asked every docked second (review departure-1: also in Idle, so an undock nobody announced still
+            // names who stayed); after the undock the last scan stands. No allocation (ScanOutside).
+            if (docked != null) { ScanOutside(state); }
             double helmFor = double.IsNaN(helmSince) ? 0 : now - helmSince;
             double noHelmFor = double.IsNaN(noHelmSince) ? 0 : now - noHelmSince;
             bool helmAfterEnd = !double.IsNaN(helmSince) && helmSince >= recallEndedAt;
@@ -157,8 +192,19 @@ namespace CrewWorkPriorities
             string why = ev.HasValue ? WhyOf(ev, player) : null;
             var (next, changed, timedOut) = m.Step(DepartureKey, ev, now, why);
             if (changed) { Changed(state, next, ev, timedOut, now); }
+            // Review departure-1, experience-5: undocked while no departure ran (the round's start window, the cooldown, or a
+            // departure that ended in this dock): who was outside at the last docked second is still named, once per undock
+            // (names only: nobody was recalled, so there is no reason and no self-check).
+            if (undocked && state == DepartureState.Idle)
+            {
+                SayLeft(recalled: false);
+                outside.Clear();
+                outsideSet.Clear();
+            }
+            // Review departure-2: at our station the station's work stays shut for the whole departure (Checking, Ready,
+            // Recalling, Missing), as 2.22.9's helm hold did; a bot is never sent back into the station while the pilot waits.
+            HomeScope.Recall = next != DepartureState.Idle && AtHomePort;
             if (docked == null) { port = null; }
-            HomeScope.Recall = RecallOn && AtHomePort;
             if (next == DepartureState.Ready && noHelmFor > RecallRelease + ReadySlack)
             {
                 readyWithoutHelm++;
@@ -187,15 +233,15 @@ namespace CrewWorkPriorities
                     StartRecall(now);
                     break;
                 case DepartureState.Missing:
-                    if (ev == DepartureEvent.Undocked) { SayLeft(); }
+                    if (ev == DepartureEvent.Undocked) { SayLeft(recalled: true); }
                     else { SayMissing(now); }
                     break;
                 case DepartureState.Ready:
                     if (from is DepartureState.Recalling or DepartureState.Missing) { Log.Detail(LogArea.Home, $"[CWP 出港] 大家都回船了（召回後 {now - recallAt:0} 秒）"); }
                     break;
                 case DepartureState.Idle:
-                    if (from == DepartureState.Missing && ev == DepartureEvent.Undocked) { SayLeft(); }
-                    EndRecall(from, timedOut ? "點名後時間到" : WhyOf(ev, null), now);
+                    if (from == DepartureState.Missing && ev == DepartureEvent.Undocked) { SayLeft(recalled: true); }
+                    EndRecall(from, timedOut ? "時間到" : WhyOf(ev, null), now);
                     break;
             }
         }
@@ -221,13 +267,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The outpost (or our joined station) the main sub is docked to now (null: none). No allocation: the docking ports'
+        /// The outpost (or our station) the main sub is docked to now (null: none). No allocation: the docking ports'
         /// dictionary is walked by its own enumerator (Ref R148, derived: Submarine.ConnectedDockingPorts, a public field in
-        /// v1.15.40.0 Map/Submarine.cs :98; DockedTo is an iterator over the same keys, :99-108).
+        /// v1.15.40.0 Map/Submarine.cs :98; DockedTo is an iterator over the same keys, :99-108). Review departure-4: our
+        /// station is asked live (Submarine.IsConnectedTo reads the connected list DockingPort.Undock refreshes at once, Ref R150),
+        /// never the once-a-second HomeScope.Joined, which could still say "joined" in the undock's second.
         /// </summary>
         private static Submarine DockedPort()
         {
-            var ports = Submarine.MainSub?.ConnectedDockingPorts;
+            var main = Submarine.MainSub;
+            var ports = main?.ConnectedDockingPorts;
             if (ports != null)
             {
                 foreach (var sub in ports.Keys)
@@ -235,7 +284,8 @@ namespace CrewWorkPriorities
                     if (sub != null && !sub.Removed && sub.Info?.IsOutpost == true) { return sub; }
                 }
             }
-            return HomeScope.Joined && HomeScope.Station != null ? HomeScope.Station : null;
+            var station = HomeScope.Station;
+            return station != null && !station.Removed && main != null && station != main && station.IsConnectedTo(main) ? station : null;
         }
 
         /// <summary>An outpost's name for the lines (the location's display name, else its file name).</summary>
@@ -267,6 +317,7 @@ namespace CrewWorkPriorities
             port = null;
             portName = "";
             readyWithoutHelm = 0;
+            boardOffSaid = false;
             machine?.Reset();
         }
 
