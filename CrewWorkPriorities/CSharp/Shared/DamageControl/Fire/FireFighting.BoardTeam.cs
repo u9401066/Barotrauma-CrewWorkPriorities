@@ -35,6 +35,10 @@ namespace CrewWorkPriorities
         private static readonly List<int> coldKeys = new List<int>();
         /// <summary>Each room's team as last written (the journal line on a change).</summary>
         private static readonly Dictionary<Hull, int> teamSignature = new Dictionary<Hull, int>();
+        /// <summary>2.22.9 recheck 2 (r2a-1): rooms handed to vanilla, contained as "nobody can get there" while a bot could go, since when.</summary>
+        private static readonly Dictionary<Hull, double> noHandsSince = new Dictionary<Hull, double>();
+        /// <summary>Scratch: rooms whose vanilla-hands clock is dropped (no longer burning).</summary>
+        private static readonly List<Hull> coldHulls = new List<Hull>();
         /// <summary>The dead letters' reasons this round, by reason.</summary>
         private static readonly Dictionary<string, int> deadReasons = new Dictionary<string, int>();
 
@@ -44,6 +48,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.9 review (removal-1, D1): fireboard on but the FireTeam kind not on: the burning rooms for the clocks, no team,
         /// no member held back; vanilla's own fire-fighting does the work (the old team runs only with fireboard off).
+        /// 2.22.9 recheck 2 (r2a-1): FireSafety is told the real hands per room (the bots that could go, as the board's pool),
+        /// never none: zero hands would mark every fire "nobody can get there" after 3 s and contain it, which keeps vanilla's
+        /// fire-fighting off every burning room.
         /// </summary>
         private static void RefreshToVanilla()
         {
@@ -61,7 +68,38 @@ namespace CrewWorkPriorities
             assigned.Clear();
             teams.Clear();
             teamComplete = healthyCandidate = false;
-            FireSafety.UpdateRooms(burning, NoFighters);
+            pool.Clear();
+            if (burning.Count > 0 && Config.IsAuthority)
+            {
+                foreach (var c in Character.CharacterList)
+                {
+                    if (BoardCandidate(c)) { pool.Add(c); }
+                }
+            }
+            FireSafety.UpdateRooms(burning, burning.Count > 0 ? PoolFighters : NoFighters);
+            WatchVanillaHands(Timing.TotalTime);
+        }
+
+        /// <summary>
+        /// 2.22.9 recheck 2 (r2a-1, the 火場 self-check's vanilla line): since when each room handed to vanilla has been called
+        /// "nobody can get there" while the pool has a bot that could fight it (removed once that is no longer so).
+        /// </summary>
+        private static void WatchVanillaHands(double now)
+        {
+            coldHulls.Clear();
+            foreach (var hull in noHandsSince.Keys)
+            {
+                if (!burning.Contains(hull)) { coldHulls.Add(hull); }
+            }
+            foreach (var hull in coldHulls) { noHandsSince.Remove(hull); }
+            foreach (var hull in burning)
+            {
+                if (FireSafety.Containing(hull) && FireSafety.NoHands(hull) && CountFighters(hull) > 0)
+                {
+                    if (!noHandsSince.ContainsKey(hull)) { noHandsSince[hull] = now; }
+                }
+                else { noHandsSince.Remove(hull); }
+            }
         }
 
         /// <summary>
@@ -325,6 +363,7 @@ namespace CrewWorkPriorities
             wasAlight.Clear();
             alightNow.Clear();
             teamSignature.Clear();
+            noHandsSince.Clear();
             deadReasons.Clear();
             fires = unstaffed = claimsWhileBoard = 0;
         }

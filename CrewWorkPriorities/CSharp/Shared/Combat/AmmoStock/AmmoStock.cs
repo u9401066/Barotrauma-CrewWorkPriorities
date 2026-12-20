@@ -183,7 +183,9 @@ namespace CrewWorkPriorities
                 foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
                 // 2.22.7 (K4, jobswave2): on the board the keeper's job is offered (AmmoStock.Keeper.cs) and the grant runs the chain.
                 if (KeeperOnBoard) { return; }
-                Chain(mainSub, now);
+                // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+                if (!ChoreBoard.OldPick) { return; }
+                ChoreBoard.Ran(Chain(mainSub, now));
             }
             catch (Exception e) { ModLog.Error("AmmoStock.Update", e); }
         }

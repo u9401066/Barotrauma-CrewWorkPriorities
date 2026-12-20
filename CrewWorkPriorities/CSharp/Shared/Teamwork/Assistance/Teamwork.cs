@@ -163,9 +163,11 @@ namespace CrewWorkPriorities
             jobs.Add(job);
             // 2.21: an Errand lease (one job per helper: the helper's id is the key). 2.22.6: not for a board grant. 2.22.9 (D1):
             // the medical errands' claim went with rescueboard; left are the non-medical kinds with <BoardFixes helpboard> off
-            // (2.22.8 K4, D-8.18; Tier B, kept until 2.22.10) and the CPR runner's direct run (RequestLifeSaver without a runner).
+            // (2.22.8 K4, D-8.18; Tier B, kept until 2.22.10) and the CPR runner's Help-granted run (RequestLifeSaver's Start
+            // without board: the Help lease's run keeps its Errand claim, as at 2.22.8). 2.22.9 recheck 2 (r2b-2): the CPR
+            // runner's direct run and the medic's resupply scan are gone (2.22.9 D1); neither reaches here any more.
             claimKind = kind;
-            // R36 kept helpboard 2.22.10 (the non-medical kinds with helpboard off, and the medic's resupply)
+            // R36 kept helpboard 2.22.10 (the non-medical kinds with helpboard off; the Help-granted CPR run claims too)
             if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
                 target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;

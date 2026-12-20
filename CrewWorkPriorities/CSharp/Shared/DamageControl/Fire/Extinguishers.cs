@@ -189,9 +189,12 @@ namespace CrewWorkPriorities
                     Offer(bracket, old, has, spare, priority, now);
                     return;
                 }
+                // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+                if (!ChoreBoard.OldPick) { return; }
                 var bot = PickBot(spare, bracket, priority);
                 if (bot?.AIController is not HumanAIController) { return; }
                 Begin(bot, bracket, old, has, spare, priority, now, null);
+                ChoreBoard.Ran(job != null);
                 return;
             }
         }

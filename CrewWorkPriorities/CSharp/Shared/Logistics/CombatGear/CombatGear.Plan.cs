@@ -152,6 +152,8 @@ namespace CrewWorkPriorities
         /// <summary>The planner's second (only with the combatgear switch on and a trigger).</summary>
         private static void Plan(double now)
         {
+            // 2.22.9 recheck 2 (r2a-3, D1-a): jobswave2 on and the board's jobs not on: no fetch is planned (vanilla outfits).
+            if (!OnBoard && !BoardJobs.OldPicks) { return; }
             float priority = Fixes.GearPriority.Value;
             var fighters = new List<Character>();
             foreach (var c in Character.CharacterList)

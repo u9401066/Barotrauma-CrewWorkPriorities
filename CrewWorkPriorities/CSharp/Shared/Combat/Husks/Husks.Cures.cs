@@ -75,7 +75,9 @@ namespace CrewWorkPriorities
                 cureDue = cureWaiting || cureAboard < Math.Max(needsCure.Count, Settings.Stock);
                 return;
             }
-            CraftFor(Crafter(), now, null);
+            // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+            if (!ChoreBoard.OldPick) { return; }
+            ChoreBoard.Ran(CraftFor(Crafter(), now, null));
         }
 
         /// <summary>

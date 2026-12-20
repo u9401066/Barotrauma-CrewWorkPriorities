@@ -2,8 +2,9 @@
 // TurretAmmo, the ammo keeper's last claim, Sidearm, Quartermaster, HuskCure). Each feature keeps its eligibility (what is
 // due, where, how) and its executing objective; the board picks who goes and when. The pattern is MedicalCrafting.Board's
 // (2.22.6): the grant runs the feature's old start for the granted bot without its errand claim, and the lease watches the
-// objective that start added (Bound). With <BoardFixes jobswave2> off, or the board's jobs off, every feature runs its
-// 2.22.6 pick and claim (tagged "// R36 kept jobswave2 2.22.10").
+// objective that start added (Bound). With <BoardFixes jobswave2> off every feature runs its 2.22.6 pick and claim (tagged
+// "// R36 kept jobswave2 2.22.10"); 2.22.9 recheck 2 (r2a-2): with the switch on and the board's jobs not on, neither runs
+// (OldPick): vanilla.
 using Barotrauma;
 
 namespace CrewWorkPriorities
@@ -16,6 +17,20 @@ namespace CrewWorkPriorities
         /// round, as for K2's chores and the executor's guard) and the board's jobs on (not in shadow).
         /// </summary>
         internal static bool On => BoardJobs.Wave2;
+
+        /// <summary>
+        /// 2.22.9 recheck 2 (r2a-2, D1-a): a chore's own 2.22.6 pick may run: only with &lt;BoardFixes jobswave2&gt; itself off
+        /// (<see cref="BoardJobs.OldPicks"/>). With the switch on and the board's Job kind not on (off, shadow, not listed or
+        /// isolated) neither the offer nor the old pick runs: vanilla does that work.
+        /// </summary>
+        internal static bool OldPick => BoardJobs.OldPicks;
+
+        /// <summary>2.22.9 recheck 2 (r2a-2): a chore's old pick started a run (counted for self-check 雜務 (a)); returns <paramref name="started"/>.</summary>
+        internal static bool Ran(bool started)
+        {
+            if (started) { BoardJobs.CountOldRun(); }
+            return started;
+        }
 
         /// <summary>Each source publishes at most this many jobs a second (SPEC-2.22.7 §11; its best first).</summary>
         internal static int Cap => (int)Weights.Default.MaxLivePerSource;

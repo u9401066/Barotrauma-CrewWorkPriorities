@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
         {
-            if (!Settings.Enabled || !Config.Enabled || job != null || BoardedNow() || ChoreBoard.On) { return false; }
+            // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+            if (!Settings.Enabled || !Config.Enabled || job != null || BoardedNow() || !ChoreBoard.OldPick) { return false; }
             // Outside peace only a medic's own medical gear.
             bool peace = Peace();
             if (!peace && !character.IsMedic) { return false; }
@@ -55,7 +56,7 @@ namespace CrewWorkPriorities
                 Perf.End(PStored, scanned);
             }
             if (gear == null) { return false; }
-            return Begin(manager, character, gear, spent, battery, priority, peace, now, null);
+            return ChoreBoard.Ran(Begin(manager, character, gear, spent, battery, priority, peace, now, null));
         }
 
         /// <summary>The bot can do a swap where it is: a hand free, in a room, at home, its inventory there, no order keeping its diving gear on.</summary>

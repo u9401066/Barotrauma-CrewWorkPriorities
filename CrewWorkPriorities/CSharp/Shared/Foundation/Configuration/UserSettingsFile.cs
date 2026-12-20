@@ -85,9 +85,31 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The host's file as it was before a write of this CWP version dropped its retired keys
         /// (ModConfigs/CrewWorkPriorities/settings.retired-&lt;version&gt;.xml; 2.22.9 review, settings-9: one per version, so the
-        /// keys a later version retires get their own copy).
+        /// keys a later version retires get their own copy). 2.22.9 recheck 2 (r2a-8): the version is made file-name safe
+        /// (<see cref="SafeVersion"/>), so a package not found ("?") never gives an invalid path.
         /// </summary>
-        public static string RetiredBackupPath => Path.Combine(UserSettings.Folder, $"settings.retired-{Config.ModVersion}.xml");
+        public static string RetiredBackupPath => Path.Combine(UserSettings.Folder, $"settings.retired-{SafeVersion(Config.ModVersion)}.xml");
+
+        /// <summary>2.22.9 recheck 2 (r2a-8): the failed retired-keys backup was said (once per session).</summary>
+        private static bool backupFailSaid;
+
+        /// <summary>
+        /// 2.22.9 recheck 2 (r2a-8): <paramref name="version"/> for a file name: letters, digits, '.', '-' and '_' kept, anything
+        /// else '_'; "unknown" when nothing is left (no version, or the "?" of a package not found).
+        /// </summary>
+        internal static string SafeVersion(string version)
+        {
+            if (string.IsNullOrEmpty(version)) { return "unknown"; }
+            var sb = new StringBuilder(version.Length);
+            bool any = false;
+            foreach (char ch in version)
+            {
+                bool keep = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '.' || ch == '-' || ch == '_';
+                sb.Append(keep ? ch : '_');
+                any |= keep && ch != '.';
+            }
+            return any ? sb.ToString() : "unknown";
+        }
 
         /// <summary>
         /// 2.22.9 (C0, SPEC-2.22.9 §3.2, D1): retired keys (<see cref="SectionReader.IsRetired"/>) leave the host's file at its
@@ -102,9 +124,23 @@ namespace CrewWorkPriorities
             bool copied = false;
             if (File.Exists(UserSettings.FilePath) && !File.Exists(backup))
             {
-                Directory.CreateDirectory(UserSettings.Folder);
-                WriteText(backup, Normalised(File.ReadAllText(UserSettings.FilePath)));
-                copied = true;
+                // 2.22.9 recheck 2 (r2a-8): a failed copy is said once and the retired keys stay (ignored on load), so the write
+                // goes on and the backup rule holds (no key leaves the file without its copy).
+                try
+                {
+                    Directory.CreateDirectory(UserSettings.Folder);
+                    WriteText(backup, Normalised(File.ReadAllText(UserSettings.FilePath)));
+                    copied = true;
+                }
+                catch (Exception e)
+                {
+                    if (!backupFailSaid)
+                    {
+                        backupFailSaid = true;
+                        Log.Problem(LogArea.Safety, $"[CWP 設定] 退役設定的備份寫不進 {backup}（{e.Message}）→ 先不移除，退役的設定照樣不讀");
+                    }
+                    return;
+                }
             }
             foreach (var a in gone) { a.Remove(); }
             // 2.22.9 review (settings-9): the host is told where the old file is.

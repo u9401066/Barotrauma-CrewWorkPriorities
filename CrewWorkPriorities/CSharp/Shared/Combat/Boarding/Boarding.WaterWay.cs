@@ -130,10 +130,6 @@ namespace CrewWorkPriorities
             private static int aboard;
             /// <summary>Game seconds of the last count (NaN: none yet).</summary>
             private static double spareAt = double.NaN;
-            /// <summary>The fewest leaving from aboard since the spare hands went below zero (-1: not short now).</summary>
-            private static int leavingWhileShort = -1;
-            /// <summary>2.22.9 review (experience-10): someone more was sent out while the ship was already short (null: never this round).</summary>
-            private static string sentWhileShort;
 
             /// <summary>Once a second before the scan: the exits of the crew subs.</summary>
             private static void ReadShip(double now)
@@ -162,9 +158,9 @@ namespace CrewWorkPriorities
                 {
                     if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
                 }
-                int leaving = HoldersAboard() + Escort.SortiesAboard();
+                int leaving = HoldersAboard(out double granted) + Escort.SortiesAboard(out double sent);
                 spare = aboard - leaving - Escort.Settings.KeepAboard;
-                WatchShort(leaving);
+                WatchShort(leaving, Math.Max(granted, sent), now);
                 return spare;
             }
 
@@ -178,13 +174,24 @@ namespace CrewWorkPriorities
                 IsWater(key) && Leases.Holder(key) == null ? new GrantBudget(BudgetGroup.WaterFromAboard, Math.Max(0, SpareHands())) : GrantBudget.NoBudget;
 
             /// <summary>The live water leases whose holder is still at home (on the way out; the old loop's gap sends subtract them too, r5a-3).</summary>
-            internal static int HoldersAboard()
+            internal static int HoldersAboard() => HoldersAboard(out _);
+
+            /// <summary>
+            /// <see cref="HoldersAboard()"/> with the latest grant among them (<paramref name="latest"/>: game seconds, -infinity:
+            /// none; 2.22.9 recheck 2, r2a-7: a holder back aboard keeps its old grant time).
+            /// </summary>
+            private static int HoldersAboard(out double latest)
             {
                 int leaving = 0;
+                latest = double.NegativeInfinity;
                 foreach (var lease in Leases.Table)
                 {
                     if (lease != null && lease.Live && lease.Bot != null && lease.Kind == WorkKind.Boarding && CoverOf(lease.Key) is Cover { Vessel: 0 } &&
-                        HomeScope.IsAtHome(lease.Bot)) { leaving++; }
+                        HomeScope.IsAtHome(lease.Bot))
+                    {
+                        leaving++;
+                        if (lease.GrantedAt > latest) { latest = lease.GrantedAt; }
+                    }
                 }
                 return leaving;
             }
@@ -296,41 +303,6 @@ namespace CrewWorkPriorities
             /// </summary>
             internal static string KeepAboard() =>
                 SpareHands() > 0 ? null : $"船上只剩 {aboard} 人能行動（至少留 {Escort.Settings.KeepAboard} 人）";
-
-            /// <summary>
-            /// 2.22.9 K3 (SPEC-2.22.9 §10.3 留船 (b), for the live check): null while fine; else the words. Broken when someone
-            /// is leaving from aboard (a water holder or a sortie still at home) and fewer than &lt;Escort keepaboard&gt; able crew
-            /// stay (players counted), and the 2.22.9 review (experience-10) adds: someone more was sent after the ship was short
-            /// (<see cref="WatchShort"/>); latched for the round.
-            /// </summary>
-            internal static string KeepAboardBroken()
-            {
-                SpareHands();
-                return sentWhileShort;
-            }
-
-            /// <summary>
-            /// 2.22.9 review (experience-10): a shortfall alone is not CWP's doing (a player dives out, a bot goes down after a
-            /// correct grant); 留船 (b) fails only when the number leaving from aboard rose while the ship was already short,
-            /// that is, a grant or sortie was made after the drop. Counted from the fewest leaving since the shortfall began.
-            /// </summary>
-            private static void WatchShort(int leaving)
-            {
-                if (spare >= 0) { leavingWhileShort = -1; return; }
-                if (leavingWhileShort < 0 || leaving < leavingWhileShort) { leavingWhileShort = leaving; return; }
-                if (leaving > leavingWhileShort)
-                {
-                    sentWhileShort = $"船上能行動 {aboard} 人、已經留不到 {Escort.Settings.KeepAboard} 人時，出艙途中又從 {leavingWhileShort} 人增加到 {leaving} 人";
-                    leavingWhileShort = leaving;
-                }
-            }
-
-            /// <summary>Round start: forgets the shortfall watch (<see cref="Reset"/> calls it).</summary>
-            private static void ResetShort()
-            {
-                leavingWhileShort = -1;
-                sentWhileShort = null;
-            }
 
             /// <summary>Keeps threat <paramref name="i"/> among the three nearest.</summary>
             private static void Nearest(int i, float d2)

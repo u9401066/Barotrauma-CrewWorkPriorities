@@ -118,7 +118,8 @@ namespace CrewWorkPriorities
                 .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
             // 2.22.7 (K4, jobswave2): on the board the run is offered (TurretAmmo.Board.cs); off it the old pick sends someone.
             if (gun != null && ChoreBoard.On) { pending = gun; }
-            else if (gun != null) { Send(mainSub, gun, states[gun.Item]); }
+            // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+            else if (gun != null && ChoreBoard.OldPick) { Send(mainSub, gun, states[gun.Item]); }
         }
 
         /// <summary>Load share, empty, the slot most in need and the spare ammo aboard.</summary>

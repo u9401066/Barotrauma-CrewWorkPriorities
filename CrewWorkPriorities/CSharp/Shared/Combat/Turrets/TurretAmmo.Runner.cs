@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 if (notes.Add(key)) { Log($"[CWP] 彈藥：{gun.Name} 剩 {s.Share * 100f:0}%，沒人有空送，砲手打完自己裝", Color.Orange); }
                 return;
             }
-            Begin(bot, gun.Item, gun.Name, gun.Gunner, s, null);
+            ChoreBoard.Ran(Begin(bot, gun.Item, gun.Name, gun.Gunner, s, null));
         }
 
         /// <summary>

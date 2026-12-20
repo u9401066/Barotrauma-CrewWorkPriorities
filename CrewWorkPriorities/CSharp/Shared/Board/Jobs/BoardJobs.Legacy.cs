@@ -61,6 +61,12 @@ namespace CrewWorkPriorities
         internal static bool OldPicks => !Wave2Switch;
 
         /// <summary>
+        /// 2.22.9 recheck 2 (r2a-2): a wave-2 feature's own old pick that started a run outside <see cref="Legacy"/> (K4's
+        /// chores), counted with <see cref="LegacyRuns"/> so self-check 雜務 (a) sees it.
+        /// </summary>
+        internal static void CountOldRun() => LegacyRuns++;
+
+        /// <summary>
         /// The old pick for <paramref name="job"/>: <paramref name="pick"/> names the bot (null: nobody now); the adapter runs the
         /// job's actuation for it un-leased (Actuator.Run, the job's group and label) and reports its end through
         /// <see cref="BoardJob.Closed"/>. True: a run started. False: nothing ran (no bot, the job's key already runs, or the

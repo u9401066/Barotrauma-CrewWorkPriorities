@@ -13,6 +13,29 @@ namespace CrewWorkPriorities
     {
         /// <summary>2.21.0: the Carry tasks of running stretcher jobs (patient id → the offer), kept up while the job runs.</summary>
         private static readonly Dictionary<int, (WorkOffer Offer, Character Helper)> carries = new Dictionary<int, (WorkOffer, Character)>();
+        /// <summary>2.22.9 recheck 2 (r2b-1): game seconds the stretcher scan last reached its publishing pass (NaN: not this round).</summary>
+        private static double carryPassAt = double.NaN;
+
+        /// <summary>2.22.9 recheck 2 (r2b-1): the board computes Carry (on or in shadow; not off, not isolated), so the scan publishes.</summary>
+        internal static bool CarryComputed => WorkBoard.IsOn(WorkKind.Carry) || WorkBoard.IsShadow(WorkKind.Carry);
+
+        /// <summary>
+        /// 2.22.9 recheck 2 (r2b-1, live check 醫藥 (k)): null while fine; else the words: the board computes Carry, the
+        /// stretcher scan is on and a crewmate lies downed at home, yet the scan has not passed its Carry gate for 10 s (a
+        /// gate stopping the Carry offer in shadow, as before this fix; a boarding still counts as passed).
+        /// </summary>
+        internal static string CarryScanGap()
+        {
+            if (!Config.Enabled || !Config.IsAuthority || !Settings.Enabled || !Settings.Stretcher || !CarryComputed) { return null; }
+            double now = Timing.TotalTime;
+            if (!double.IsNaN(carryPassAt) && now - carryPassAt <= 10.0) { return null; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !c.IsIncapacitated || !c.IsHuman || !Patients.IsCrew(c) || !HomeScope.IsAtHome(c)) { continue; }
+                return double.IsNaN(carryPassAt) ? $"{c.Name} 倒地，抬人掃描這回合還沒發過抬人工作" : $"{c.Name} 倒地，抬人掃描 {now - carryPassAt:0} 秒沒發抬人工作";
+            }
+            return null;
+        }
 
         private static void ScanStretcher(Submarine mainSub, double now)
         {
@@ -20,8 +43,12 @@ namespace CrewWorkPriorities
             // 2.22.6 (§3.3; merge, NOTES-K1 §5): with Carry on the board the scan publishes the Carry offer (the plan reads it
             // as its Carry step; the stretcher's destination is this file's rule) with the patient's stake, and the board picks
             // the carrier: the grant runs CarryAct (Teamwork.Board.cs). 2.22.9 (D1, rescueboard retired): the own pick and its
-            // Leases.Request are deleted, so with Carry off the board nobody is sent with a stretcher (vanilla).
-            if (WorldState.Boarded || !CarryOnBoard) { return; }
+            // Leases.Request are deleted, so with Carry off the board nobody is sent with a stretcher (vanilla). 2.22.9 recheck 2
+            // (r2b-1): the offer is still published with Carry in shadow (the board journals who it would send, the plan shows
+            // its Carry step); only the board's own grant (Carry on) sends anyone.
+            if (!CarryComputed) { return; }
+            carryPassAt = now;
+            if (WorldState.Boarded) { return; }
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }

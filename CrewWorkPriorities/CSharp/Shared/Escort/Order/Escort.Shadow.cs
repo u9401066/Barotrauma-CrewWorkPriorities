@@ -205,14 +205,26 @@ namespace CrewWorkPriorities
         /// 2.22.5 recheck 5 (r5a-3): the old loop's own guards (not board sorties) still at home and able, on their way out;
         /// Boarding.Water's spare hands and the gap sends' count of the crew aboard leave them out (as its water holders).
         /// </summary>
-        internal static int SortiesAboard()
+        internal static int SortiesAboard() => SortiesAboard(out _);
+
+        /// <summary>
+        /// <see cref="SortiesAboard()"/> with the latest start among them (<paramref name="latest"/>: game seconds, -infinity:
+        /// none; 2.22.9 recheck 2, r2a-7: a sortie back aboard keeps its old start, so Boarding.Water's 留船 (b) watch can
+        /// tell a return from a new departure).
+        /// </summary>
+        internal static int SortiesAboard(out double latest)
         {
             int n = 0;
+            latest = double.NegativeInfinity;
             foreach (var s in sorties.Values)
             {
                 var bot = s.Bot;
                 if (s.Board || bot == null || bot.Removed || bot.IsDead || s.Objective == null || s.Objective.Abandon) { continue; }
-                if (bot.IsHuman && Sides.IsCrew(bot) && WorldState.IsAvailable(bot) && HomeScope.IsAtHome(bot)) { n++; }
+                if (bot.IsHuman && Sides.IsCrew(bot) && WorldState.IsAvailable(bot) && HomeScope.IsAtHome(bot))
+                {
+                    n++;
+                    if (s.Since > latest) { latest = s.Since; }
+                }
             }
             return n;
         }

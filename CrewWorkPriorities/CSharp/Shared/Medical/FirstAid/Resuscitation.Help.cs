@@ -65,10 +65,12 @@ namespace CrewWorkPriorities
             var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids);
             if (run == null)
             {
-                // 2.22.9 review (spec-14): no direct pick after a failed grant; the rescuer calls.
-                f.Direct = true;
-                f.Plan = CprFetch.CallAndCpr;
-                ResolveHelp(f, $"{lease.Bot?.Name} 拿不到");
+                // 2.22.9 review (spec-14): no direct pick after a failed grant; the rescuer calls. 2.22.9 recheck 2 (r2a-5): the
+                // task stays up (not Direct, not resolved): this bot is kept off it for a while (failure memory) and the lease
+                // goes, so the next solve may grant another runner (RunnerTick's "the board keeps looking").
+                FailMemory.Note(lease.Bot, lease.Key, EndCause.Failed, Timing.TotalTime, "拿不到救命品");
+                Leases.Release(lease, LeaseEnd.Released, $"{lease.Bot?.Name} 拿不到");
+                f.Plan = CprFetch.Runner;
                 Call(f);
                 return;
             }

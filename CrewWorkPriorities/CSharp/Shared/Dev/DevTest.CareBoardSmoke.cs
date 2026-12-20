@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
             }
             string j = StaleCareBlocks();
             Check("醫藥 (j)：工作板派救治／抬人時，這兩種工作沒有被舊路徑的原因擋著", j == null, j ?? "");
+            // 2.22.9 recheck 2 (r2b-1): with Carry on or in shadow the stretcher scan publishes (the shadow journal and the plan read it).
+            string k = Teamwork.CarryScanGap();
+            Check("醫藥 (k)：工作板算抬人（開或影子）時，抬人掃描有發出抬人工作", k == null, k ?? "");
             PatchDietSmoke();
         }
 

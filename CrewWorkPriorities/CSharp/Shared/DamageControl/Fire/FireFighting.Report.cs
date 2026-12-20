@@ -47,11 +47,25 @@ namespace CrewWorkPriorities
         /// it fails). With the board granting the team: (a) every bot running AIObjectiveFireTeam holds a live FireTeam lease, and
         /// the 2.20.7 ClaimBook holds none (nor did this round); (b) a burning known room whose hand has been published and
         /// unheld for more than 15 s has a declared reason (the fire team's or the incident's); (c) no FireTeam lease holder's
-        /// vanilla fire-fighting loop ranks above 0 (a player's order aside).
+        /// vanilla fire-fighting loop ranks above 0 (a player's order aside). 2.22.9 recheck 2 (r2a-1): with the team handed to
+        /// vanilla (fireboard on, the FireTeam kind not on), no room is contained as "nobody can get there" while a bot could go.
         /// </summary>
         internal static void SelfCheck(Action<string, bool, string> check)
         {
-            if (check == null || !Config.IsAuthority || !BoardDecides) { return; }
+            if (check == null || !Config.IsAuthority) { return; }
+            if (FireBoardRound && !BoardDecides)
+            {
+                // 2.22.9 recheck 2 (r2a-1): handed to vanilla, no fire is contained as "nobody can get there" while a bot could go
+                // (more than 5 s: FireSafety's 3 s steadiness and a second of refresh).
+                double at = Timing.TotalTime;
+                foreach (var pair in noHandsSince)
+                {
+                    if (at - pair.Value <= 5.0) { continue; }
+                    check($"交給原版的火場不會被判成沒人能去：{Awareness.RoomName(pair.Key)}", false, $"有人能去，卻已經圍堵 {at - pair.Value:0} 秒");
+                }
+                return;
+            }
+            if (!BoardDecides) { return; }
             int stray = 0;
             string strayWho = "";
             foreach (var c in Character.CharacterList)

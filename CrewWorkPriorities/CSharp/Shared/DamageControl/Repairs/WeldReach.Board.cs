@@ -47,6 +47,13 @@ namespace CrewWorkPriorities
         internal static bool OnBoard => BoardSwitch && Dispatch.BoardDecides;
 
         /// <summary>
+        /// 2.22.9 recheck 2 (r2a-4, D1, D10): someone will act on a foam or outside verdict: the old errands (weldboard off) or the
+        /// board's Seal offer (<see cref="OnBoard"/>). False (weldboard on, the board not deciding): neither is chosen, and a
+        /// verdict keeps no vanilla welder off its breach.
+        /// </summary>
+        internal static bool Acts => !BoardSwitch || OnBoard;
+
+        /// <summary>
         /// How <paramref name="bot"/> would seal <paramref name="gap"/> now (OnBoard): <see cref="Method.Beam"/> for a breach with
         /// no verdict (vanilla's weld from inside; <paramref name="seconds"/> NaN: the walk decides), <see cref="Method.Outside"/>
         /// or <see cref="Method.Foam"/> with their seconds (the faster when both work), else <see cref="Method.None"/> with

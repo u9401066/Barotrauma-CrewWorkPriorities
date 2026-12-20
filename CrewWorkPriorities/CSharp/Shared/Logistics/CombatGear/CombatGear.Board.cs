@@ -70,13 +70,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The trip waits for the board (true: board mode, nothing else to do now; the grant starts it), or K2's legacy adapter ran
-        /// it (true); false: the caller's 2.22.6 path (the errand claim) runs it.
+        /// it (true); false: the caller's 2.22.6 path (the errand claim) runs it. 2.22.9 recheck 2 (r2a-3, D1-a): jobswave2 on
+        /// and the board's jobs not on: no CWP trip at all (true): the record ends (IDLE, the armour unmarked and left as it
+        /// is), so vanilla's own outfitting decides; never the caller's raw 2.22.6 claim.
         /// </summary>
         private static bool Await(GearRecord r, PendingTrip p, double now)
         {
             p.Since = now;
             r.Pending = p;
             if (OnBoard) { return true; }
+            if (!BoardJobs.OldPicks)
+            {
+                Note(r, $"工作板沒在排雜務：{p.Label} 不自己派人，交給原版", now);
+                End(r, GearState.Idle, now);
+                return true;
+            }
             if (BoardJobs.Legacy(JobOf(r, p), () => r.Bot)) { return true; } // R36 kept jobswave2 2.22.10
             r.Pending = null;
             return false;

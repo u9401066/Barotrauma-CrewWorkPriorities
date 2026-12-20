@@ -184,16 +184,18 @@ namespace CrewWorkPriorities
             Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false, DrawNeed need = DrawNeed.Normal, int reserve = 0)
         {
             float rank = float.IsNaN(priority) ? SupplyPriority : priority;
-            if (Busy(key, now)) { return false; }
+            // 2.22.9 recheck 2 (r2b-2, D1): medicine to a medic is only the board's MedicSupply job (Teamwork.Board.cs); never
+            // a pick here (no caller passes it since ScanMedic went; this keeps it so).
+            if (kind == Kind.MedicSupply || Busy(key, now)) { return false; }
             var spare = NearestSpare(worker, match, need, reserve);
             if (spare == null) { return false; }
             // 2.22.8 (K4, helpboard): a non-medical delivery is a board job (Teamwork.Help.cs); the scan goes on (false).
-            if (HelpOnBoard && kind != Kind.MedicSupply)
+            if (HelpOnBoard)
             {
                 OfferHelp(kind, key, worker, spare, rank, hold, what, because, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), now);
                 return false;
             }
-            if (HelpToVanilla && kind != Kind.MedicSupply) { return false; }
+            if (HelpToVanilla) { return false; }
             // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
             Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;
             var helper = PickHelper(spare.WorldPosition, rank, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), cost, except: worker);

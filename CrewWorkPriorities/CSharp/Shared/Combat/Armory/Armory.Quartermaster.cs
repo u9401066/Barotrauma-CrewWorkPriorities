@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
                     pool.Remove(weapon);
                     return true;
                 }
+                // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+                if (!ChoreBoard.OldPick) { return false; }
                 Character keyholder = null;
                 float best = float.MaxValue;
                 var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, weapon.CurrentHull, FreeFlags.MainSub, FreeClaims.None);
@@ -69,7 +71,7 @@ namespace CrewWorkPriorities
                 if (keyholder == null) { return false; }
                 if (BeginHandover(bot, arm, weapon, keyholder, now, null) == null) { return false; }
                 pool.Remove(weapon);
-                return true;
+                return ChoreBoard.Ran(true);
             }
             return false;
         }

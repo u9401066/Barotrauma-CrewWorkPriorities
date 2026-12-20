@@ -116,6 +116,8 @@ namespace CrewWorkPriorities
                 Offer(machine, state, priority, topUp, what, now);
                 return;
             }
+            // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+            if (!ChoreBoard.OldPick) { return; }
             var bot = PickBot(machine, priority, critical, topUp && HomeScope.Recall, out string gate);
             var spare = bot == null ? null : PickSpare(machine, bot, level, need, now, topUp);
             if (bot == null || spare == null)

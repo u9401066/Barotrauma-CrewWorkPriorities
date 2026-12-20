@@ -135,6 +135,22 @@ evidence yet stay until 2.22.10 decides them.
   vanilla".
 - The rosters of the helper pick, the lender and the health scanner are recorded again (RosterSweep).
 
+### Recheck fixes
+- Fire: with fireboard on and the fire team handed to vanilla, fires are no longer all judged "nobody can get there"
+  and contained after 3 s (which kept every bot off every fire); the real number of bots who could go is used. New
+  self-check line in 火場.
+- Wave-2 chores (refuel, recharge, extinguishers, turret ammo, the ammo keeper, sidearms, the quartermaster, husk
+  cures) and combat gear: with jobswave2 on and the board's jobs off, shadowed or isolated, they send nobody (vanilla);
+  their old picks run only with jobswave2 itself off and are counted in 雜務 (a).
+- Weld reach: with weldboard on and the board not deciding, no foam or outside plan is made that nobody would carry
+  out, and a verdict no longer keeps vanilla welders off the breach.
+- CPR helper: a grant whose runner cannot get the item keeps the job on the board for another runner (that bot is kept
+  off it for a while); the rescuer calls once.
+- Carry in shadow is published again (the shadow journal and the patient's plan show it); new self-check 醫藥 (k).
+- 留船 (b) no longer reports a fault when a sortie or water rescuer steps back aboard while the ship is short.
+- Settings: the retired-keys backup name is file-safe ("unknown" when the package version is not found); a failed
+  backup is said once and the retired keys stay until it can be written, so the settings save is never lost.
+
 ## [2.22.8] - 2026-12-19
 
 One owner per device. The fire team, every door, the reactor, the starved power loads and every breach now have one

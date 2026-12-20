@@ -15,7 +15,8 @@ namespace CrewWorkPriorities
         /// <summary>From the bot's restock pass (peace, aboard): fetch a weapon it lacks, or ammo for the one it has.</summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || ChoreBoard.On) { return false; }
+            // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
+            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || !ChoreBoard.OldPick) { return false; }
             Settle(manager, character, now);
             if (HasTrip(character)) { return false; }
             var arm = ArmOf(character);
@@ -26,7 +27,7 @@ namespace CrewWorkPriorities
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
             var held = Held(character, arm);
-            return held != null ? TopUp(manager, character, held, now) : Fetch(manager, character, arm, inv, now);
+            return ChoreBoard.Ran(held != null ? TopUp(manager, character, held, now) : Fetch(manager, character, arm, inv, now));
         }
 
         /// <summary>No fight, no damage control, nobody boarding us: the sidearm trips' calm.</summary>

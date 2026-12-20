@@ -246,11 +246,12 @@ namespace CrewWorkPriorities
             return to == null || (to == patient.CurrentHull && bed == null) ? null : to;
         }
 
-        /// <summary>Round start: the resupply jobs.</summary>
+        /// <summary>Round start: the resupply jobs, and (2.22.9 recheck 2, r2b-1) the stretcher scan's last publishing pass.</summary>
         private static void ResetBoard()
         {
             supplyBoard.Clear();
             supplyGone.Clear();
+            carryPassAt = double.NaN;
         }
     }
 }

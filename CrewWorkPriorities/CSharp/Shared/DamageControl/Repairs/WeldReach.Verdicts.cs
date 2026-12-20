@@ -84,8 +84,10 @@ namespace CrewWorkPriorities
             float full = Math.Min(DamageControl.OwnBreachSeconds(v.Room), DamageControl.PoolSeconds(v.Room));
             wait = v.WaterNeeded > 0f ? WaitSeconds(v.WaterNeeded, water, v.Room.Rect.Height, full) : float.PositiveInfinity;
             // A grenade only for a breach to the sea (not worth one for a wall between two rooms).
-            bool foam = Settings.Foam && !v.FoamTried && !foamed.Contains(v.Gap) && !v.Gap.IsRoomToRoom && FoamGrenades.CanFoam(v.Gap);
-            outsideWhy = OutsideBlocked(v);
+            // 2.22.9 recheck 2 (r2a-4): no foam or outside plan nobody would carry out (weldboard on, the board not deciding): the
+            // verdict is Method.None (it expires after Recheck) or the wait for water, never a held plan without an actuator.
+            bool foam = Acts && Settings.Foam && !v.FoamTried && !foamed.Contains(v.Gap) && !v.Gap.IsRoomToRoom && FoamGrenades.CanFoam(v.Gap);
+            outsideWhy = Acts ? OutsideBlocked(v) : "現在沒有人手能出艙";
             return Choose(false, v.WaterNeeded, water, wait, Settings.MaxWait, foam, outsideWhy == null);
         }
 
@@ -207,7 +209,8 @@ namespace CrewWorkPriorities
         {
             if (!On || c == null || gap == null || (verdicts.Count == 0 && !(Settings.Hazards && Hazards.Any))) { return false; }
             if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai || ai.ObjectiveManager.HasOrder<AIObjectiveFixLeaks>()) { return false; }
-            if (verdicts.ContainsKey(gap)) { return true; }
+            // 2.22.9 recheck 2 (r2a-4): a verdict nobody acts on (weldboard on, the board not deciding) keeps no vanilla welder off.
+            if (verdicts.ContainsKey(gap)) { return Acts; }
             return Settings.Hazards && Hazards.Any && HazardAt(c, gap, ai.ObjectiveManager) != null;
         }
 

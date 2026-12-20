@@ -39,6 +39,9 @@ namespace CrewWorkPriorities
         /// <summary>A burning room the crew can't win: nobody goes in, and its doors get shut (<see cref="DoorControl"/>).</summary>
         internal static bool Containing(Hull hull) => hull != null && containing.Contains(hull);
 
+        /// <summary>2.22.9 recheck 2 (r2a-1): this burning room's fire is judged as "nobody can safely get there" now.</summary>
+        internal static bool NoHands(Hull hull) => hull != null && rooms.TryGetValue(hull, out var room) && room.NoHands;
+
         internal static IReadOnlyCollection<Hull> ContainedRooms => containing;
 
         /// <summary>The bot may be sent to this burning room: it isn't being contained, and the bot can fight it safely.</summary>
