@@ -53,15 +53,13 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextStep) { return; }
-            nextStep = now + 1.0;
+            if (!Cadence.Due(ref nextStep, now, 1.0)) { return; }
             try
             {
                 StepStay(now);
                 StepCarries(now);
                 StepLeaving(now);
-                if (now < nextScan) { return; }
-                nextScan = now + ScanEvery;
+                if (!Cadence.Due(ref nextScan, now, ScanEvery)) { return; }
                 bool docked = HomeScope.Joined && HomeLoop.Mode == HomeMode.Docked;
                 StepSpares(docked, now);
                 StepSurplus(docked, now);

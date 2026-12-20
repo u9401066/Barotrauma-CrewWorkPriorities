@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            if (now < machine.CooldownUntil) { return; }
+            if (now < machine.CooldownUntil) { return; } // R20 instance: one machine's cooldown after a swap
             bool topUp = !state.Due && state.TopUp;
             if (!state.Wanted || (!state.Due && !topUp))
             {

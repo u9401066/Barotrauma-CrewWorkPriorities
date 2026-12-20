@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
 
         private void Evaluate(double now)
         {
-            if (now < nextCheck) { return; }
+            if (now < nextCheck) { return; } // R20 instance: this objective's own check timer
             nextCheck = now + CheckInterval;
             if (character.IsIncapacitated || !WorldState.HasHands(character, both: true)) { End(false, "去的人無法行動"); return; }
             if (GoingHome) { return; }

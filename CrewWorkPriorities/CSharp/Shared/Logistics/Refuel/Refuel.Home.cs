@@ -30,9 +30,20 @@ namespace CrewWorkPriorities
         /// <summary>Swaps the station's machines of this kind took this round (Harbor subtracts the count at docking).</summary>
         internal static int StationSwaps(bool oxygen) => stationSwaps[oxygen ? 1 : 0];
 
-        /// <summary>How many station machines of this kind the upkeep knows (listed while the station counts for life support).</summary>
-        internal static int StationMachines(bool oxygen) =>
-            machines.Count(m => m.Place == HomePlace.Station && m.Oxygen == oxygen && !m.Item.Removed && m.Container.Inventory != null);
+        /// <summary>
+        /// How many station machines of this kind the upkeep knows (listed while the station counts for life support). 2.22.10
+        /// (§3.5): a loop, no allocation (the ledger's recount counts the station's machines with it, a hot path).
+        /// </summary>
+        internal static int StationMachines(bool oxygen)
+        {
+            int n = 0;
+            for (int i = 0; i < machines.Count; i++)
+            {
+                var m = machines[i];
+                if (m.Place == HomePlace.Station && m.Oxygen == oxygen && !m.Item.Removed && m.Container.Inventory != null) { n++; }
+            }
+            return n;
+        }
 
         /// <summary>The upkeep lists this machine (the smoke check compares the list with the item scan).</summary>
         internal static bool Knows(Barotrauma.Item item) => item != null && machines.Any(m => m.Item == item);

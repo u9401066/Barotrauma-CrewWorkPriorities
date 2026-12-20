@@ -133,6 +133,7 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, $"開始不了：{why ?? job.Offer.Label}");
                 return;
             }
+            // V1 grant: the home job's lease starts it and binds it (Executor.Bind below)
             if (!Executor.Alive(manager, objective)) { manager.AddObjective(objective); }
             Executor.Bind(lease, objective);
         }

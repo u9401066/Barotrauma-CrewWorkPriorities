@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Publish(double now)
         {
-            if (!BoardJobs.Wave2 || !Settings.Enabled || !Settings.Reshelve || !Config.Enabled || !Config.IsAuthority || !Quiet()) { return; }
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Settings.Reshelve || !Config.Enabled || !Config.IsAuthority || !ShipMode.Gate(ShipGate.Chores)) { return; }
             FindSales(now);
             if (moves.Count == 0) { return; }
             DropStale(now);
@@ -54,9 +54,6 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>Storage work may go on: in peace, no damage control, not boarded (the pass and the grant alike).</summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
-
         /// <summary>A move found: wanted (its board job built once), or found again (fresh again).</summary>
         private static void Want(Move job, double now)
         {
@@ -68,7 +65,7 @@ namespace CrewWorkPriorities
                 Offer = BoardJobs.ChoreOffer(job.Item.ID, Source, label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, job.From.Item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, move),
                 ActFor = bot => ActFor(bot, move),
-                Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && Quiet() && !move.Item.Removed)),
+                Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) && !move.Item.Removed)),
                 Closed = (bot, cause, why) => Closed(move, bot, cause, why),
                 Group = Group,
             };
@@ -157,7 +154,7 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || m.Bot != null || !Quiet() || !moves.Contains(m)) { return null; }
+            if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
             if (!(m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) || !m.From.Item.HasAccess(bot) || !m.From.Item.IsInteractable(bot)) { return null; }
             if (!Movable(m.Item, bot, now) || m.To.Item.Removed || m.To.Container?.Inventory?.CanBePut(m.Item) != true) { return null; }

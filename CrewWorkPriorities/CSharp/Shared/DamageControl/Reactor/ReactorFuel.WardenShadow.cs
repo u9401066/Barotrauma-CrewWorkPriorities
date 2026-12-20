@@ -17,14 +17,14 @@ namespace CrewWorkPriorities
         private const double ShadowLineGap = 60.0;
         /// <summary>Reactors whose warden the 2.21.2 rule would be yielding right now (a stretch is counted once, when it starts).</summary>
         private static readonly HashSet<Item> shadowYielding = new HashSet<Item>();
-        /// <summary>When the shadow's console line was last written.</summary>
-        private static double shadowSaidAt = double.NegativeInfinity;
+        /// <summary>When the shadow's console line may be written next (Cadence.Due; −∞: at once).</summary>
+        private static double shadowNext = double.NegativeInfinity;
 
         /// <summary>Round start: no stretch open, the line may be said at once.</summary>
         private static void ResetShadow()
         {
             shadowYielding.Clear();
-            shadowSaidAt = double.NegativeInfinity;
+            shadowNext = double.NegativeInfinity;
         }
 
         /// <summary>
@@ -46,8 +46,7 @@ namespace CrewWorkPriorities
             float left = float.IsInfinity(v.Expected) || float.IsNaN(v.Expected) ? -1f : v.Expected;
             Audit.Count(Audit.Mechanism.Warden, "讓路（影子）");
             if (left >= 0f) { Audit.Sample(Audit.Mechanism.Warden, "讓路時剩餘燃料秒", left); }
-            if (now - shadowSaidAt < ShadowLineGap) { return; }
-            shadowSaidAt = now;
+            if (!Cadence.Due(ref shadowNext, now, ShadowLineGap)) { return; }
             string who = warden != null ? $"顧爐 {warden.Name}" : "還沒有人顧爐";
             string fuel = left >= 0f ? $"剩 {left:0} 秒" : "剩餘秒數未知";
             CrewWorkPriorities.Log.Line($"[CWP 燃料] 影子：Level 1 破洞時會讓路（{fuel}；乾艙破洞 {DamageControl.DryBreaches} 處；{who}；" +

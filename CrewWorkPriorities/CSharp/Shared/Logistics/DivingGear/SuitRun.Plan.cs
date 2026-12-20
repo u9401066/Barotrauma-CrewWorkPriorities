@@ -45,8 +45,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!DamageControl.SuitUp)
             {
                 EvacAllOver();

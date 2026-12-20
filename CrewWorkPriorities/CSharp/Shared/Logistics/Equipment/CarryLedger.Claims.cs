@@ -126,17 +126,5 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>The live claims of every item on a bot, by owner (for the smoke check and cwp_carry).</summary>
-        internal static IEnumerable<(Item Item, CarryClaim Claim)> LiveClaims(Character bot, double now)
-        {
-            foreach (var e in entries.Values.Where(e => e.Bot == bot).ToList())
-            {
-                foreach (var c in e.Claims)
-                {
-                    if (c.Live(now)) { yield return (e.Item, c); }
-                }
-            }
-        }
     }
 }

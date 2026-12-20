@@ -100,8 +100,7 @@ namespace CrewWorkPriorities
         internal static void Update(Submarine mainSub)
         {
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + Interval;
+            if (!Cadence.DueNow(ref nextUpdate, now, Interval)) { return; }
             Prune(now);
             if (!Settings.Enabled || Settings.Items.Length == 0)
             {

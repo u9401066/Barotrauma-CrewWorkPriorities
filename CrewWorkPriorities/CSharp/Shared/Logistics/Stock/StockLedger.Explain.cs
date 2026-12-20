@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
         /// <summary>A row's line when its state changed (met, or its first remedy), at most one every 30 s a row.</summary>
         private static void Say(Row row, double now)
         {
-            if (!Calm) { unCalmAt = now; }
+            if (!ShipMode.Gate(ShipGate.Ledger)) { unCalmAt = now; }
             string state = row.Missing > 0 ? row.First.ToString() : "met";
             if (state == row.Said || now - row.SaidAt < SayGap) { return; }
             if (row.Said.Length == 0 && row.Missing == 0) { return; }
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
         private static string GapUncovered(Row row, double now)
         {
             if (row.Missing <= 0 || row.ReportOnly || double.IsNaN(row.OpenSince)) { return null; }
-            if (now - row.OpenSince < GapGrace || now - unCalmAt < GapGrace || !Calm) { return null; }
+            if (now - row.OpenSince < GapGrace || now - unCalmAt < GapGrace || !ShipMode.Gate(ShipGate.Ledger)) { return null; }
             switch (row.First)
             {
                 case RemedyKind.Move:

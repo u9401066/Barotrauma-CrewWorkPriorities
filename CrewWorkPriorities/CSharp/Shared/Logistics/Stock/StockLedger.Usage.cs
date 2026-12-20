@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         private static void Usage(double now)
         {
             bool port = InPort;
-            bool calm = Calm;
+            bool calm = ShipMode.Gate(ShipGate.Ledger);
             foreach (var row in order)
             {
                 if (!row.Persist) { continue; }

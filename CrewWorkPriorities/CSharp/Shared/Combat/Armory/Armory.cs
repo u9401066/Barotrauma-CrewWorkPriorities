@@ -29,9 +29,6 @@ namespace CrewWorkPriorities
         private const double AmmoRetry = 30.0;
         private const double ReturnRetry = 30.0;
         private const int MaxReturnAttempts = 3;
-        private const float LoadedBonus = 3f;
-        /// <summary>Per carried stack of ammo the bot has or can get (up to 3).</summary>
-        private const float AmmoSupplyBonus = 2f;
         /// <summary>A held gun that is empty with nothing to reload it: anything usable beats it.</summary>
         private const float UselessScore = 0.5f;
         private const float AmmoPriorityOffset = 0.25f;

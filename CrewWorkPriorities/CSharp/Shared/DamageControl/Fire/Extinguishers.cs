@@ -124,8 +124,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.5 (K4, <IncidentFixes recovery>): which brackets lost their extinguisher when (recovery's Extinguishers item),
             // even with the bracket upkeep itself off.
             WatchBrackets(now);

@@ -74,9 +74,8 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
-            // The recall is <Home>'s: it runs whatever <Departure> says.
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
+            // 2.22.10 (§3.3): the departure machine runs under <Departure recall>, whatever <Departure enabled> says.
             UpdateRecall(now);
             if (!Settings.Enabled || !Config.Enabled) { return; }
             bool port = WorldState.Docked && (WorldState.AtOutpost || HomeScope.Joined);

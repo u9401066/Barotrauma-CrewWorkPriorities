@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
         {
             if (cj.Fab.Item.Removed) { return "加工台不見了"; }
             if (StockTargets.PlayerAt(cj.Fab.Item)) { return "玩家在用加工台"; }
-            return Calm ? null : "船上有狀況";
+            return ShipMode.Gate(ShipGate.Ledger) ? null : "船上有狀況";
         }
 
         /// <summary>A craft's lease ended: started (a final product counts as made), or not (the machine waits 5 minutes; why is said).</summary>

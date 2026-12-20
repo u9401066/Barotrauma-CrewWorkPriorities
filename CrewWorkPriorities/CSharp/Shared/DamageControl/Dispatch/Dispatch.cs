@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
         private static bool UrgentPatient()
         {
             double now = Timing.TotalTime;
-            if (now - urgentAt < 0.5) { return urgentNow; }
+            if (now - urgentAt < 0.5) { return urgentNow; } // R20 hold: the urgent-patient answer's half-second cache age
             urgentAt = now;
             return urgentNow = Character.CharacterList.Any(c => c.IsHuman && !c.IsDead && c.OnOurTeam() && Patients.IsUrgentPatient(c));
         }

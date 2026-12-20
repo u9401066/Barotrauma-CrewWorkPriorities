@@ -107,9 +107,5 @@ namespace CrewWorkPriorities
             }
             return list;
         }
-
-        /// <summary>The item is a spare one of the station's machines takes (what the restock may move over).</summary>
-        internal static bool FitsStation(Item item) =>
-            item != null && machines.Any(m => m.Place == HomePlace.Station && !m.Item.Removed && Fits(m, item.Prefab));
     }
 }

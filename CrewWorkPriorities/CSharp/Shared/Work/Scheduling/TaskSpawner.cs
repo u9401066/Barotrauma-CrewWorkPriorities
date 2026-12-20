@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             if (!force && now < state.NextScan)
             {
                 // Water coming in doesn't wait for the next scan: a bot without a suit heads for one right away.
-                if (now < state.NextFloodCheck) { return; }
+                if (now < state.NextFloodCheck) { return; } // R20 instance: one bot's next flood check
                 state.NextFloodCheck = now + FloodCheckInterval;
                 WorldState.Refresh();
                 DivingGear.FloodCheck(manager, character, now);
@@ -204,6 +204,7 @@ namespace CrewWorkPriorities
                 }
                 RemoveObjective(manager, clash);
             }
+            // V1 order: the host's work profile (priorities.xml), which orders only vanilla's own autonomous objectives
             manager.AddObjective(objective);
             return objective;
         }

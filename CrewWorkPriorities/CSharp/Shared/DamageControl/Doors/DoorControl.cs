@@ -75,15 +75,15 @@ namespace CrewWorkPriorities
             ResetBoard();
         }
 
-        /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.</summary>
+        /// <summary>
+        /// Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.
+        /// 2.22.10 (K3, SPEC-2.22.10 §3.11, D-10.15): recovery's own tick left this method; App/Wiring.IncidentsAndShipMode runs
+        /// it in phase 4 after RecoveryBook.Tick (A-10.5).
+        /// </summary>
         public static void Update()
         {
             UpdateJobs();
             SyncLeases();
-            // 2.22.5 (K2): recovery's once-a-second feature work (the blackout memory, the merged done line, the survey asks).
-            if (!Config.IsAuthority) { return; }
-            try { Recovery.Tick(Timing.TotalTime); }
-            catch (Exception e) { ModLog.Error("收尾", e); }
         }
 
         /// <summary>The 2.20.7 door jobs: the ones done or no longer alive dropped, doors to shut given out.</summary>

@@ -87,6 +87,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveHandOver(keyholder, manager, weapon, bot, ArmPriority(arm));
             // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
             if (Executor.Trips.RefuseUntracked(manager, objective, GearKind.Arm, $"代領{weapon.Name}", ArmPriority(arm))) { return null; }
+            // V1 grant: the board's grant starts it (Armory.Board Act, bound to the lease); the jobswave2=false pick shares it (kept to 2.23)
             manager.AddObjective(objective);
             var handover = new Handover
             {

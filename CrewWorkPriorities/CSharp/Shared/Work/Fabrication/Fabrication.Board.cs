@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         {
             if (!BoardJobs.Wave2 || !Config.Enabled || !Config.IsAuthority || dueClears.Count == 0) { return; }
             clearings.Trim(now);
-            if (clearing != null || !Quiet()) { return; }
+            if (clearing != null || !ShipMode.Gate(ShipGate.Chores)) { return; }
             foreach (var c in dueClears)
             {
                 // 2.22.7 recheck 3 (r3b-2): one the take gate refuses (a player's fresh output at home) isn't offered: the
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         private static void ScanClears(double now)
         {
             dueClears.Clear();
-            if (clearing != null || !Quiet()) { return; }
+            if (clearing != null || !ShipMode.Gate(ShipGate.Chores)) { return; }
             bool wave2 = BoardJobs.Wave2;
             foreach (var (fab, at) in wanted.ToList())
             {
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
                     ? BoardJobs.ChoreAppraisal(bot, state.Fab.Item.CurrentHull, Weights.Default.DefaultWork, WorkClass.Upkeep, state.Item?.ID ?? 0)
                     : Appraisal.Blocked("不在這裡或拿不了"),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => state.Bot != null || (Quiet() && Due(state)),
+                Wanted = () => state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Due(state)),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
             };
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || clearing != null || c.Bot != null || !Quiet() || !Due(c) || !Fits(bot, c)) { return null; }
+            if (manager == null || clearing != null || c.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !Due(c) || !Fits(bot, c)) { return null; }
             var item = c.Item;
             if (!TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return null; }
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
@@ -220,8 +220,5 @@ namespace CrewWorkPriorities
             if (item != null) { seenInOutput.Remove(item); }
             Log.Key(LogArea.Logistics, $"[CWP 製造] {bot.Name}：{(got ? $"取出 {item.Name}，等一下收進櫃子" : $"沒取出 {item?.Name}（{why}）")}", got ? Color.LightGreen : Color.Orange);
         }
-
-        /// <summary>Clearing may go on: in peace, no damage control, not boarded (the scan, the board's grant and the old pick alike).</summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
     }
 }

@@ -98,14 +98,5 @@ namespace CrewWorkPriorities
             return HoldsPull(condition, pullAt, left, HoldSafety)
                 ? $"在旁邊等 {worn.Name} 燒到 {pullAt:0}% 再換（剩 {condition:0}%，約 {left:0} 秒，到那時才回收得了）" : null;
         }
-
-        /// <summary>For the smoke check: the condition a worn rod in this reactor would come out at under the rule (its weakest live rod's line).</summary>
-        internal static float PullLineOf(Item reactor)
-        {
-            var container = reactor?.GetComponent<Barotrauma.Items.Components.ItemContainer>();
-            if (container?.Inventory == null) { return float.NaN; }
-            var lines = LiveRods(container).Select(r => PullAt(r.Prefab)).ToList();
-            return lines.Count == 0 ? float.NaN : lines.Min();
-        }
     }
 }

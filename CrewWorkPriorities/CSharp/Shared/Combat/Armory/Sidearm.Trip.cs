@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
             if (HasTrip(character)) { return false; }
             var arm = ArmOf(character);
             if (arm == null) { return false; }
-            if (!Calm()) { return false; }
+            if (!ShipMode.Gate(ShipGate.Sidearm)) { return false; }
             // 2.21: the common part through the roster.
             if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "Sidearm.TryStart")) { return false; }
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
@@ -29,9 +29,6 @@ namespace CrewWorkPriorities
             var held = Held(character, arm);
             return ChoreBoard.Ran(held != null ? TopUp(manager, character, held, now) : Fetch(manager, character, arm, inv, now));
         }
-
-        /// <summary>No fight, no damage control, nobody boarding us: the sidearm trips' calm.</summary>
-        private static bool Calm() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
 
         /// <summary>
         /// The best loose weapon this bot may fetch itself (not issued, reserved, precious, failed lately or locked to it;
@@ -127,6 +124,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveHandOver(keyholder, ai.ObjectiveManager, weapon, bot, Settings.Priority);
             // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
             if (Executor.Trips.RefuseUntracked(ai.ObjectiveManager, objective, GearKind.Arm, $"遞交{weapon.Name}", Settings.Priority)) { return false; }
+            // V1 grant: the board's grant starts it (Sidearm.Board ActHandover, bound to the lease); the jobswave2=false pick shares it (kept to 2.23)
             ai.ObjectiveManager.AddObjective(objective);
             SetTrip(bot, true, new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now });
             Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");

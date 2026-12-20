@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         {
             if (into == null) { return; }
             into.Clear();
-            if (!On || Covered || !Calm) { return; }
+            if (!On || Covered || !ShipMode.Gate(ShipGate.Ledger)) { return; }
             double now = Barotrauma.Timing.TotalTime;
             foreach (var row in order)
             {

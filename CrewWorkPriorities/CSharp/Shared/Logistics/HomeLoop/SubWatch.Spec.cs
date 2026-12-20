@@ -66,6 +66,7 @@ namespace CrewWorkPriorities
             Leases.SetTether(lease, site, Leash, "在留船值班");
             var objective = new AIObjectiveKeepWatch(bot, manager, site);
             current = lease;
+            // V1 grant: the watch lease starts it and binds it (Executor.Bind below)
             manager.AddObjective(objective);
             Executor.Bind(lease, objective);
             Grants++;

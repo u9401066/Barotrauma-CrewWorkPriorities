@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.7 (K4): the keeper's own work as one shared job (AmmoStock.Keeper.cs), before the swaps' gate.
             PublishKeeper(now);
-            if (!OnBoard || !Quiet()) { return; }
+            if (!OnBoard || !ShipMode.Gate(ShipGate.Chores)) { return; }
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
             {
@@ -61,16 +61,13 @@ namespace CrewWorkPriorities
                         Offer = offer,
                         Appraise = (bot, o) => AppraiseSwap(bot, k, l),
                         Act = lease => ActSwap(lease, k, l),
-                        Wanted = () => OnBoard && Quiet() && !l.Item.Removed && NeedySlot(l) >= 0,
+                        Wanted = () => OnBoard && ShipMode.Gate(ShipGate.Chores) && !l.Item.Removed && NeedySlot(l) >= 0,
                         Ended = (lease, end, why) => SwapEnded(lease, l, end, why),
                         Group = LoadGroup,
                     });
                 }
             }
         }
-
-        /// <summary>The keeper's peace gate: no battle, no boarders, no damage control (a swap under way stops when it closes, as on the base).</summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !WorldState.Boarded && !DamageControl.Active;
 
         /// <summary>The post-battle checklist's "裝填 d": loaders with a spent or empty slot now.</summary>
         internal static int NeedyLoaders()

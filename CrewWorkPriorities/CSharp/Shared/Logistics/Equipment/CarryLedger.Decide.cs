@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
                 nextSummary[bot] = now + Math.Min(Settings.Summary, 120f) + bot.ID % 60;
                 return;
             }
-            if (now < due) { return; }
+            if (now < due) { return; } // R20 instance: one bot's next summary
             nextSummary[bot] = now + Settings.Summary;
             var kept = Tidy.KeptWhy(bot);
             var units = Units(bot);

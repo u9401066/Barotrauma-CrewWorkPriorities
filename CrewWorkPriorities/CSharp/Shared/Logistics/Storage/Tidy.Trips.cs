@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // Called away (something more urgent, the same kind of trip for something else, a crisis): not a failure.
-            if ((!state.TimedOut && BoardJobs.Interrupted(cause)) || !Quiet())
+            if ((!state.TimedOut && BoardJobs.Interrupted(cause)) || !ShipMode.Gate(ShipGate.ChoresNoBoarding))
             {
                 if (now >= state.InterruptNoted + InterruptNoteInterval)
                 {

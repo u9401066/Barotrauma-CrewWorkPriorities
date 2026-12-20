@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             heardMoves.Clear();
             heardCrafts.Clear();
             claimed = null;
-            if (On && BoardJobs.On && Calm && !Covered && order.Count > 0)
+            if (On && BoardJobs.On && ShipMode.Gate(ShipGate.Ledger) && !Covered && order.Count > 0)
             {
                 var w = Weights.Default;
                 int total = LiveGranted();
@@ -232,7 +232,7 @@ namespace CrewWorkPriorities
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / DistanceScale
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / DistanceScale,
                 Done = l => Arrived(mj),
-                Abort = l => Calm ? null : "船上有狀況",
+                Abort = l => ShipMode.Gate(ShipGate.Ledger) ? null : "船上有狀況",
                 StallAfter = Weights.Default.DefaultWork * 6f,
             };
         }

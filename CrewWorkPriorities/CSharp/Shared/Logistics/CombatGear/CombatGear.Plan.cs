@@ -61,9 +61,6 @@ namespace CrewWorkPriorities
         /// <summary>A trigger holds now (T1, T2 or T3).</summary>
         internal static bool Triggered => t1 || t2 || t3;
 
-        /// <summary>The fight's number (0: none yet this round).</summary>
-        internal static int FightId => fightId;
-
         /// <summary>Seconds since the last boarding, approach, alarm or (review fix 2) a fight going on without boarders.</summary>
         internal static double QuietFor(double now) => now - Math.Max(Math.Max(WorldState.LastBoardedTime, lastLinger), Math.Max(lastT2, lastT3));
 

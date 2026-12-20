@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         {
             if (!ChoreBoard.On || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             SettleAll(now);
-            if (!Calm()) { return; }
+            if (!ShipMode.Gate(ShipGate.Sidearm)) { return; }
             if (Cadence.Due(ref nextLook, now, LookEvery)) { Look(now); }
             int n = 0;
             n = PublishWants(ownWants, n);
@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = Timing.TotalTime;
             var arm = ArmOf(bot);
-            if (bot != w.Bot || arm == null || HasTrip(bot) || !Calm() || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
+            if (bot != w.Bot || arm == null || HasTrip(bot) || !ShipMode.Gate(ShipGate.Sidearm) || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
             grantLease = lease;
             try
             {
@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
             var keyholder = lease.Bot;
             double now = Timing.TotalTime;
             var arm = ArmOf(w.Bot);
-            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !Calm() || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
+            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !ShipMode.Gate(ShipGate.Sidearm) || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
             grantLease = lease;
             try { BeginHandover(w.Bot, w.Gun, keyholder, now); }
             finally { grantLease = null; }
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
         {
             if (!ChoreBoard.On || !Settings.Enabled || w.Bot.Removed) { return false; }
             if (TripOf(w.Bot) is Job job) { return job.Lease != null && (job.Keyholder != null) == w.Handover; }
-            return w.Live && Calm();
+            return w.Live && ShipMode.Gate(ShipGate.Sidearm);
         }
 
         /// <summary>

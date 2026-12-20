@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (double.IsNaN(staySince)) { staySince = now; }
-            if (said || !On || !StockLedger.Calm || now - staySince < SayAfter) { return; }
+            if (said || !On || !ShipMode.Gate(ShipGate.Ledger) || now - staySince < SayAfter) { return; }
             if (Lines(scratch) == 0) { return; }
             said = true;
             Log.Key(LogArea.Logistics, $"[CWP 採購] 建議購買：{string.Join("、", scratch)}");
