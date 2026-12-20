@@ -24,6 +24,12 @@
   <cwpline.board.kind.duty>damage control</cwpline.board.kind.duty>
   <cwpline.board.kind.door>closing a door</cwpline.board.kind.door>
   <cwpline.board.kind.errand>an errand</cwpline.board.kind.errand>
+  <cwpline.board.kind.keep>the sub watch</cwpline.board.kind.keep>
+  <cwpline.board.kind.deliver>bringing a player something</cwpline.board.kind.deliver>
+  <cwpline.board.kind.restock>home-port work</cwpline.board.kind.restock>
+  <cwpline.board.kind.job>a job</cwpline.board.kind.job>
+  <cwpline.board.kind.boarding>the boarding party</cwpline.board.kind.boarding>
+  <cwpline.board.kind.extract>dragging someone out</cwpline.board.kind.extract>
   <cwpline.board.class.life>life-saving</cwpline.board.class.life>
   <cwpline.board.class.ship>ship</cwpline.board.class.ship>
   <cwpline.board.class.station>station</cwpline.board.class.station>

@@ -11,7 +11,8 @@ tree; None when the file does not exist), and returns (good, summary, details).
            id as "literal" (brackets that are text, such as a command's [n]); every literal line id the code
            asks for (Lines.Get("id"), Lines.GetIn(lang, "id"), Lines.Free(text, "id")) is defined; every defined line id is
            used: a string literal in the code, inside a family of tools/texts-families.txt, or listed there as unused with a
-           reason (a listed id that is used or no longer defined is stale and fails).
+           reason (a listed id that is used or no longer defined is stale and fails); every WorkKind has its
+           board.kind.<WorkKinds.Id> line.
   HISTORY  every "## [x]" section in docs/history/CHANGELOG-*.md (and .zh-TW) is the same text (newlines normalised, trailing
            blank lines dropped) as that section of CHANGELOG.md (.zh-TW.md) at the newest v* tag whose changelog still had it
            (Constitution Art. 13: a published section is moved, never rewritten); every version is once across CHANGELOG.md
@@ -30,6 +31,7 @@ LANGS = ('English', 'TraditionalChinese', 'SimplifiedChinese')
 TEXTS = 'CrewWorkPriorities/Texts/'
 CODE = 'CrewWorkPriorities/CSharp/'
 FAMILIES = 'tools/texts-families.txt'
+WORK_KEY = 'CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/WorkKey.cs'
 STEAM_BYTES = 7800
 PREVIEW_BYTES = 1024 * 1024
 ABOUT_CHARS = 350
@@ -76,6 +78,21 @@ def _families(text):
         else:
             unused[parts[1]] = parts[2]
     return fams, unused, literal, problems
+
+
+def _work_kind_ids(text):
+    """Every WorkKind but None as WorkKinds.Id names it (2.22.10 recheck 3, r3b-1: the backlog line and the ordered ask say
+    "board.kind." + WorkKinds.Id(kind)): the Id switch's own words, else the member in lower case."""
+    if not text:
+        return []
+    enum = re.search(r'enum WorkKind\s*\{(.*?)\}', text, re.S)
+    switch = re.search(r'string Id\(WorkKind kind\) => kind switch\s*\{(.*?)\};', text, re.S)
+    if not enum:
+        return []
+    named = dict(re.findall(r'WorkKind\.(\w+)\s*=>\s*"([^"]+)"', switch.group(1))) if switch else {}
+    body = re.sub(r'//[^\n]*', '', enum.group(1))
+    members = [m for m in re.findall(r'\b([A-Z]\w*)\s*(?:=\s*\d+\s*)?,', body) if m != 'None']
+    return [named.get(m, m.lower()) for m in members]
 
 
 def check_texts(get):
@@ -134,6 +151,8 @@ def check_texts(get):
                 if not i.endswith('.'):
                     asked.setdefault(i, p)
     problems += [f'{p}: Lines id "{i}" is not defined in Texts/Lines' for i, p in sorted(asked.items()) if i not in line_ids]
+    problems += [f'{WORK_KEY}: board kind "{k}" has no line board.kind.{k} (spoken as "board.kind." + WorkKinds.Id)'
+                 for k in _work_kind_ids(dict(code).get(WORK_KEY)) if 'board.kind.' + k not in line_ids]
     problems += fam_problems
     problems += [f'{FAMILIES}: literal "{i}" is not defined any more: remove the line' for i in sorted(literal) if i not in line_ids]
     for i in sorted(line_ids):

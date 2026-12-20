@@ -189,6 +189,17 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
 - The station restock after an upkeep round starts at once again (it waited up to 10 s).
 - The SETTINGS check reads `fix=` names case-sensitively, as the game does.
 
+### 2.22.10 third recheck fixes (before release)
+- "Nobody went, it was not worth it" names the cost that lost: "too dangerous" only when the bot's own risk tipped it
+  (without it the job was worth doing); "can't get there" when the walk weighed most; "busy" when leaving a post did;
+  the generic line when going now saves nothing over going later. No more "everyone is busy" while the crew stands idle.
+- Docked chores: while the ship mode faults, "calm" follows the old flags, so a fire or boarding while docked lets the
+  station bots bid again.
+- The backlog line and a bot's "may I go?" question name the sub watch, home-port and player deliveries, jobs, the
+  boarding party and dragging someone out in your language (the 文字 self-check no longer fails on them).
+- The binding report names which feature lost what when a merged medical patch target is missing (one line per feature,
+  not the same line three times), and the 相容 live check counts it once.
+
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst
 offenders (the trace log out of the AI patch, the chart debounce, the docked roster scope, the path cache anchor, the

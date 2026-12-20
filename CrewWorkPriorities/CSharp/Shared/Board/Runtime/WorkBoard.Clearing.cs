@@ -163,7 +163,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; APPROX A-10.10): while docked to our station and the ship is calm
-        /// (<see cref="ShipMode.Calm"/>), a crew sub's upkeep or chore (not the home-port kinds Keep, Deliver and Restock) is
+        /// (<see cref="ShipMode.Gate"/> with <see cref="ShipGate.Calm"/>: the flags while the mode is not live, 2.22.10 recheck 3
+        /// r3a-3), a crew sub's upkeep or chore (not the home-port kinds Keep, Deliver and Restock) is
         /// bid on by the bots aboard, not by the bots in the station, as the station's own kinds already scope the bots
         /// aboard. Only when at least one bot outside the station passed the free test, and undone for the offer when none of
         /// those bids (review invariants-3: <see cref="Bid"/> bids again with the station bots): the work never goes unbid because
@@ -175,7 +176,7 @@ namespace CrewWorkPriorities
             if (!Fixes.DockScope.On || candidates.Count < 2 || offer.PinnedTo != 0 || offer.Class < WorkClass.Upkeep) { return 0; }
             var kind = offer.Key.Kind;
             if (kind == WorkKind.Keep || kind == WorkKind.Deliver || kind == WorkKind.Restock) { return 0; }
-            if (HomeScope.Station == null || !HomeScope.Joined || !ShipMode.Calm) { return 0; }
+            if (HomeScope.Station == null || !HomeScope.Joined || !ShipMode.Gate(ShipGate.Calm)) { return 0; }
             var site = Leases.HullOf(offer.SiteHull)?.Submarine;
             if (site == null || !WorldState.IsCrewSub(site)) { return 0; }
             int aboard = 0;

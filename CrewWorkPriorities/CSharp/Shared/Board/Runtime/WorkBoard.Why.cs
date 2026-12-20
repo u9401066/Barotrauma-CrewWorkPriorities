@@ -41,13 +41,10 @@ namespace CrewWorkPriorities
         /// "Every feasible bot went to more important work", with the bots now on Life and Ship work (this solve's grants and
         /// the live leases in those layers; 2.22.2 review fix: the grants alone gave "人命 0、船 0" when the holders kept
         /// theirs). None: the feasible cells weren't worth more than staying idle (gain below the costs). 2.22.10:
-        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work. When nothing was worth it: Danger only
-        /// when <paramref name="riskLost"/> (the bot's own risk weighed at least as much as the other costs together; review
-        /// experience-3), else Busy (2.22.10 recheck 2, r2a-2: on a calm ship the walk or the post away is what loses, and
-        /// "too dangerous" would be false; APPROX A-10.9: "busy" names the absence and time costs loosely, the journal keeps
-        /// the sentence).
+        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work. When nothing was worth it:
+        /// <see cref="NotWorth"/> names the cost that lost (2.22.10 recheck 3, r3a-1/r3a-2).
         /// </summary>
-        private static string Committed(bool riskLost, out WhyId why)
+        private static string Committed(bool riskLost, in CellTerms closest, out WhyId why)
         {
             int life = 0, ship = 0;
             foreach (var l in grantLayers.Values)
@@ -63,12 +60,44 @@ namespace CrewWorkPriorities
             }
             if (life + ship == 0)
             {
-                why = riskLost ? WhyId.Danger : WhyId.Busy;
-                return riskLost ? "有人能去，但算起來不值得（自身風險比得的多）" : "有人能去，但算起來不值得（得的比走過去和離崗的代價少）";
+                return NotWorth(riskLost, closest, out why);
             }
             // 2.22.10 (§3.7): the hands are saving lives (Saving) or on the ship's work (Busy).
             why = life > 0 ? WhyId.Saving : WhyId.Busy;
             return $"人手都在更要緊的事：人命 {life}、船 {ship}";
+        }
+
+        /// <summary>
+        /// 2.22.10 recheck 3 (r3a-1, r3a-2): why no feasible cell was worth doing, by the cost that lost. Danger only when
+        /// <paramref name="riskLost"/> (some cell would have been worth doing without the bot's own risk); otherwise from the
+        /// closest cell (highest total): no gain now (P now == P later, or worse) → Other; the walk (time term) the largest
+        /// cost → Unreachable; the absence from a post the largest → Busy; the stock → Other (APPROX A-10.9: the spoken id
+        /// names the largest term only; the journal keeps the sentence).
+        /// </summary>
+        private static string NotWorth(bool riskLost, in CellTerms closest, out WhyId why)
+        {
+            if (riskLost)
+            {
+                why = WhyId.Danger;
+                return "有人能去，但算起來不值得（少了自身風險就值得去）";
+            }
+            if (closest.Gain <= 0f)
+            {
+                why = WhyId.Other;
+                return "有人能去，但算起來不值得（現在去不比晚點去多救什麼）";
+            }
+            if (closest.Time >= closest.Opp && closest.Time >= closest.Res)
+            {
+                why = WhyId.Unreachable;
+                return "有人能去，但算起來不值得（走過去太久）";
+            }
+            if (closest.Opp >= closest.Res)
+            {
+                why = WhyId.Busy;
+                return "有人能去，但算起來不值得（離崗是最大的代價）";
+            }
+            why = WhyId.Other;
+            return "有人能去，但算起來不值得（用掉的物資是最大的代價）";
         }
     }
 }

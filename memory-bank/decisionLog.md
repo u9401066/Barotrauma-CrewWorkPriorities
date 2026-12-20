@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,22 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G29 - 2026-12-21 - 2.22.10 recheck 3: the cost that lost, dock scope fallback, kind lines, merged-patch records
+
+- Context: the third recheck of the 2.22.10 fixes (r3a-1..3, r3b-1..2, all verified).
+- Decision:
+  - `NotWorth` replaces G28's comparison: Danger only when the bot's own risk tipped a cell (Total < 0 and Total + Risk
+    >= 0); otherwise from the closest feasible cell: Gain <= 0 → Other, the time term largest → Unreachable, the
+    absence largest → Busy, the stock → Other (APPROX A-10.9 row updated). The journal sentence names the same cost.
+  - `DockScope` reads `ShipMode.Gate(ShipGate.Calm)` (the flag fallback while the mode is not live), like CarePlan.
+  - `board.kind.*` lines for keep, deliver, restock, job, boarding, extract in three languages; the TEXTS check now
+    fails when a `WorkKind` has no `board.kind.<WorkKinds.Id>` line.
+  - A merged patch's per-body binding records carry the merged module as `Binding.Via` and name the body in their
+    words; `Module.Failed` still counts the call once on the merged module, and the 相容 live check counts Via records
+    once per target under the merged module.
+- Effect: no false spoken reason in the not-worth branch; no false 文字 (b) or 相容 failure.
+- Status: done (pre-commit selected checks only, never run in game).
 
 ## G28 - 2026-12-21 - 2.22.10 recheck 2: gate fallback, import by content, reason fixes
 

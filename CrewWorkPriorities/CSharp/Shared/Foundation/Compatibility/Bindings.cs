@@ -34,15 +34,21 @@ namespace CrewWorkPriorities
         public readonly bool Ok;
         /// <summary>Why not, and what is switched off, in Traditional Chinese (null when it held).</summary>
         public readonly string Detail;
+        /// <summary>
+        /// 2.22.10 recheck 3 (r3b-2): the module whose patch call made this record when that is not <see cref="Owner"/> (a
+        /// merged patch's record per old body: the merged module); null otherwise.
+        /// </summary>
+        public readonly string Via;
 
         /// <summary>Builds a record.</summary>
-        public Binding(string name, BindingKind kind, string owner, bool ok, string detail)
+        public Binding(string name, BindingKind kind, string owner, bool ok, string detail, string via = null)
         {
             Name = name ?? "";
             Kind = kind;
             Owner = owner ?? "";
             Ok = ok;
             Detail = detail;
+            Via = via;
         }
     }
 
@@ -70,19 +76,20 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Records one binding (at load; a reflection lookup when it first runs). 2.22.3 C0 (§3.7): with a
         /// <paramref name="key"/> a record of the same key is replaced in place (the master gate's re-patch), not added again;
-        /// its red line counts as printed only if it was printed and still failed.
+        /// its red line counts as printed only if it was printed and still failed. <paramref name="via"/> (2.22.10 recheck 3):
+        /// <see cref="Binding.Via"/>.
         /// </summary>
-        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null, string key = null)
+        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null, string key = null, string via = null)
         {
             int at = key == null ? -1 : keys.IndexOf(key);
             if (at >= 0)
             {
                 bool wasSaid = said[at] && !all[at].Ok && !ok;
-                all[at] = new Binding(name, kind, owner, ok, detail);
+                all[at] = new Binding(name, kind, owner, ok, detail, via);
                 said[at] = wasSaid;
                 return;
             }
-            all.Add(new Binding(name, kind, owner, ok, detail));
+            all.Add(new Binding(name, kind, owner, ok, detail, via));
             said.Add(false);
             keys.Add(key);
         }

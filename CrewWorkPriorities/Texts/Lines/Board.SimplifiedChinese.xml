@@ -24,6 +24,12 @@
   <cwpline.board.kind.duty>损管任务</cwpline.board.kind.duty>
   <cwpline.board.kind.door>关门</cwpline.board.kind.door>
   <cwpline.board.kind.errand>差事</cwpline.board.kind.errand>
+  <cwpline.board.kind.keep>留船值班</cwpline.board.kind.keep>
+  <cwpline.board.kind.deliver>送给玩家</cwpline.board.kind.deliver>
+  <cwpline.board.kind.restock>母港工作</cwpline.board.kind.restock>
+  <cwpline.board.kind.job>工作</cwpline.board.kind.job>
+  <cwpline.board.kind.boarding>登舰</cwpline.board.kind.boarding>
+  <cwpline.board.kind.extract>拖出</cwpline.board.kind.extract>
   <cwpline.board.class.life>人命</cwpline.board.class.life>
   <cwpline.board.class.ship>船</cwpline.board.class.ship>
   <cwpline.board.class.station>岗位</cwpline.board.class.station>

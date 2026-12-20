@@ -278,6 +278,7 @@ namespace CrewWorkPriorities
             }
             int feasible = 0, late = 0, risky = 0, noWay = 0;
             bool riskLost = false;
+            var closest = new CellTerms { Total = float.NegativeInfinity };
             string hard = null, term = "", other = null;
             float best = float.PositiveInfinity;
             foreach (var pair in cells)
@@ -289,8 +290,9 @@ namespace CrewWorkPriorities
                 if (block == null && !float.IsNegativeInfinity(cell.Total))
                 {
                     feasible++;
-                    // 2.22.10 recheck 2 (r2a-2): the bot's own risk was the cost that weighed most.
-                    if (cell.Risk > 0f && cell.Risk >= cell.Opp + cell.Res + cell.Time) { riskLost = true; }
+                    // 2.22.10 recheck 3 (r3a-1): the bot's own risk tipped the cell (without it the cell was worth doing).
+                    if (cell.Risk > 0f && cell.Total < 0f && cell.Total + cell.Risk >= 0f) { riskLost = true; }
+                    if (cell.Total > closest.Total) { closest = cell; }
                 }
                 else if (block == HazardMap.BarredOutside || block == HazardMap.Crushing) { hard ??= block; }
                 else if (block == Value.TooLate) { late++; }
@@ -307,7 +309,7 @@ namespace CrewWorkPriorities
                 why = hard == HazardMap.Crushing ? WhyId.NoGear : WhyId.StayInside;
                 return hard == HazardMap.Crushing ? "水壓致死，沒人有潛水衣" : hard;
             }
-            if (feasible > 0) { return Committed(riskLost, out why); }
+            if (feasible > 0) { return Committed(riskLost, closest, out why); }
             if (risky > 0 && risky >= late)
             {
                 why = WhyId.Danger;
