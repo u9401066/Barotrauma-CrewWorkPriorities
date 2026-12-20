@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Fixes
     {
-        /// <summary>neurotrauma: the Neurotrauma adapter's new facts (capabilities, affliction aliases).</summary>
+        /// <summary>neurotrauma: off = the adapter's extras only (affliction aliases); the core capabilities (surgery, blood types, fractures, organs, consciousness) are declared whenever Neurotrauma's assembly is loaded (2.22.10).</summary>
         public static readonly Switch IntegrationNeurotrauma = Add("Integrations", "neurotrauma", true, "Neurotrauma 轉接");
         /// <summary>enhancedarmaments: the Enhanced Armaments adapter's item roles (armour, weapons, ammunition).</summary>
         public static readonly Switch IntegrationEnhancedArmaments = Add("Integrations", "enhancedarmaments", true, "Enhanced Armaments 轉接");

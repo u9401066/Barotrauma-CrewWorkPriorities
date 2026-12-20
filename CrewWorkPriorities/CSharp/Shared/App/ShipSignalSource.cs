@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private static readonly IncidentState[] EnemySeen = { IncidentState.Detected, IncidentState.Unstaffed };
         /// <summary>An enemy vessel someone is on, or fighting (combat).</summary>
         private static readonly IncidentState[] EnemyEngaged = { IncidentState.Assigned, IncidentState.Working };
-        /// <summary>An enemy vessel in a fight or about to be (IncidentBook.Calm's own term).</summary>
+        /// <summary>An enemy vessel in a fight or about to be (the 2.22.3 calm's own term).</summary>
         private static readonly IncidentState[] EnemyFighting = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
         /// <summary>An enemy vessel detected up to held off (the radio's crisis, §3.3).</summary>
         private static readonly IncidentState[] EnemyOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working, IncidentState.Contained, IncidentState.Recovered };
@@ -63,10 +63,12 @@ namespace CrewWorkPriorities
             bool deadLetter = WorkBoard.DeadLetterOpen();
             bool recall = HomeScope.Recall;
             if (engaged) { EngagedSeenAt = Barotrauma.Timing.TotalTime; }
-            // The 2.22.3 answers (Speech.Crisis's flags and Wiring's Unsettled, HomeScope.SubNeedsHands, the after-battle gate).
-            bool oldCrisis = combat || boarded || (Speech.Unsettled?.Invoke() ?? (sinking || !IncidentBook.Calm() || IncidentBook.Any(IncidentKind.EnemyVessel, EnemyHeld)));
+            // The 2.22.3 answers (the radio's old flags and Wiring's Unsettled, HomeScope.SubNeedsHands, the after-battle gate).
+            // 2.22.10 (K1 merge, NOTES-K1 §1.4, R39): the 2.22.3 calm inlined (IncidentBook.Calm is gone): no enemy vessel open,
+            // no dead letter.
+            bool oldQuiet = !IncidentBook.Open(IncidentKind.EnemyVessel) && !deadLetter;
+            bool oldCrisis = combat || boarded || (Speech.Unsettled?.Invoke() ?? (sinking || !oldQuiet || IncidentBook.Any(IncidentKind.EnemyVessel, EnemyHeld)));
             bool oldHands = HomeScope.NeedsHands(DamageControl.Level, boarded, WorldState.Intruders.Count, FireFighting.Active, recall);
-            bool oldQuiet = IncidentBook.Calm();
             string why = flooding ? (sinking ? "船在下沉" : "損管危機")
                 : engaged ? (boarded ? "敵人登艦" : combat ? "交戰中" : "敵船交戰中")
                 : threat ? (enemySeen ? "發現敵船" : fire ? "船上著火" : fireKnown ? "基地著火" : breachKnown ? "船殼破洞" : "威脅接近")

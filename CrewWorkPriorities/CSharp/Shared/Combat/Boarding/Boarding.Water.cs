@@ -318,7 +318,9 @@ namespace CrewWorkPriorities
                             holder = null;
                         }
                         // The lane hold stops new sorties only, as the old send loop's wait did; a holder already out carries on.
-                        WorkFeed.Block(key, holder == null ? cover.BlockWhy : null);
+                        // 2.22.10 (NOTES-K1 §2): the reason id beside the words (stay inside, or a line of fire).
+                        WorkFeed.Block(key, holder == null ? cover.BlockWhy : null,
+                            cover.BlockWhy == HazardMap.BarredOutside ? WhyId.StayInside : WhyId.Lane);
                     }
                     catch (Exception e) { WorkBoard.Strike(WorkKind.Boarding, e); }
                 }

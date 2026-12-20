@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(save)) { return null; }
             string name = Sanitize(Path.GetFileNameWithoutExtension(save));
             string seed = session.Campaign.Map?.Seed ?? "";
-            return Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "campaigns", $"{name}_{Fnv(seed):x8}");
+            return HostFiles.Path("campaigns", $"{name}_{Fnv(seed):x8}"); // 2.22.10 (V9, CWP123)
         }
 
         /// <summary>A file name part: letters, digits, '-' and '_' kept, anything else '_' (at most 48 characters).</summary>

@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
                 $"分類加總 {RescueGate.MissingCounted}、件數 {RescueGate.MissingCases}");
             foreach (var line in SupplyInfo()) { Log(line, Color.Yellow); report.Add($"# {line}"); }
             Log($"醫藥：病症 {harmful.Count} 個、治療 {pairs} 組、Neurotrauma 程式 {coded} 組（依類型 {byType} 組）、宣告不實 {unbacked} 組（{(MedicalKnowledge.Settings.Verify ? "已停用" : "verify 關閉，照用")}）", Color.LightBlue);
-            try { File.WriteAllLines(Path.Combine(Config.ModDir ?? "", "medcheck.txt"), s1.Concat(s2).Concat(report)); }
+            // 2.22.10 (V9): next to cwp_meditems' meditems.txt, in the host's reports folder.
+            try { string path = HostFiles.Path("reports", "medcheck.txt"); Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllLines(path, s1.Concat(s2).Concat(report)); }
             catch (Exception e) { Log($"medcheck.txt 寫不了：{e.Message}", Color.Orange); }
         }
 

@@ -6,7 +6,7 @@
 // aboard (AIObjectiveGoAboard, added by the actuator: no direct AddObjective, R38; Ref R138, spec R-10.4, idea only:
 // v1.15.40.0 AIObjectiveManager.cs :108-131, AddObjective replaces a same-type objective, so only the broker adds one). A player is
 // never recalled (named only); a bot under a player's order is not recalled (named 被命令了); a bot on life-critical work
-// finishes it for CriticalGrace. The objective is allowed in an NPC outpost (AllowInFriendlySubs; Ref R140, derived: v1.15.40.0
+// finishes it for CriticalGrace. The objective is allowed in an NPC outpost (AllowInFriendlySubs; Ref R147, derived: v1.15.40.0
 // Characters/AI/Objectives/AIObjective.cs :306-338, the outpost's TeamID is FriendlyNPC) and in our own station (its TeamID is the crew's).
 using Barotrauma;
 using System;

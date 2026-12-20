@@ -151,14 +151,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.2 §21.6 (postbattlecare, retired into the base in 2.22.9): the enemy vessel is held off or beaten (Contained, Recovered, or
-        /// Closed: deep review 3, a won fight does not end the calm) and nothing else is going on (IncidentBook.Calm: no other vessel in a fight, no Life or Ship dead letter), though the
+        /// Closed: deep review 3, a won fight does not end the calm) and nothing else is going on (no other vessel in a fight, no Life or Ship dead letter), though the
         /// enemy is still near enough for the combat flag: medicine is made again, what a patient needs now first.
         /// </summary>
         private static bool AfterBattle() =>
             IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
             // 2.22.4 K2 (§3.3, <MachineFixes shipmode>): the ship mode's Quiet while it is live (no enemy vessel fighting, no
-            // sub fire, undeferred breach or dead letter, not flooding), else IncidentBook.Calm as in 2.22.3.
-            (ShipMode.Live ? ShipMode.Quiet : IncidentBook.Calm());
+            // sub fire, undeferred breach or dead letter, not flooding), else the 2.22.3 calm (no enemy vessel open,
+            // no dead letter; IncidentBook.Calm inlined at the 2.22.10 K1 merge, R39).
+            (ShipMode.Live ? ShipMode.Quiet : !IncidentBook.Open(IncidentKind.EnemyVessel) && !WorkBoard.DeadLetterOpen());
 
         public static void Update()
         {

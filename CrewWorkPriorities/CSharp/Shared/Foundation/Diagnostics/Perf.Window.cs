@@ -109,6 +109,13 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static double MaxMs(string name) => warm && slots.TryGetValue(name, out var slot) ? slot.MaxTicks * msPerTick : 0.0;
 
+        /// <summary>
+        /// 2.22.10 (§10.2, the 庫存 line's 重算 part): the average call of the slot named <paramref name="name"/> this round after
+        /// the warm-up, ms (0: none, or still warming up).
+        /// </summary>
+        internal static double AvgMs(string name) =>
+            warm && slots.TryGetValue(name, out var slot) && slot.Calls > 0 ? slot.Ticks * msPerTick / slot.Calls : 0.0;
+
         /// <summary>"每秒世界：情勢" → "情勢".</summary>
         private static string WorldWord(string name)
         {

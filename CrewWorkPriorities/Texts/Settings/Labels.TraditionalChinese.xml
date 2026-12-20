@@ -113,7 +113,7 @@
   <cwp.setting.incidentfixes.salvagetime>拾回的總時間（秒）</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>多少錢以上算值錢</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma 轉接</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP 對 Neurotrauma 的轉接：能力和病症名稱。</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>CWP 的 Neurotrauma 轉接額外資料：病名別名。Neurotrauma 載入時，手術、血型、器官、意識照常認得。</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments 轉接</cwp.setting.integrations.enhancedarmaments>
   <cwp.setting.integrations.enhancedarmaments.desc>CWP 對 Enhanced Armaments 的轉接：護甲、武器、彈藥的角色。</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons 轉接</cwp.setting.integrations.haloweapons>

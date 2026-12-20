@@ -83,3 +83,10 @@ SurgeryJobs.AppraiseClose
 Boarding.SpareHands
 DivingGear.HeldForCarry
 DivingGear.TankOutlasts
+
+# 2.22.10 (K3, SPEC-2.22.10 §3.5, NOTES-K3 §3): the ledger recount without LINQ or allocations.
+StockTargets.CountRows
+StockTargets.CountStation
+StockTargets.CountSub
+StockTargets.Given
+StockLedger.Recount

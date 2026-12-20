@@ -51,16 +51,7 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error("Trace", e); }
-            try
-            {
-                if (Config.Trace && Config.IsAuthority)
-                {
-                    long started = Perf.Begin();
-                    Incidents.Update();
-                    Perf.End(Perf.IncidentLog, started);
-                }
-            }
-            catch (Exception e) { ModLog.Error("Incidents", e); }
+            // 2.22.10 (NOTES-K1 §1.3, lint R18): the trace incident log left this patch; Wiring runs it in the Outcomes phase.
         }
     }
 }

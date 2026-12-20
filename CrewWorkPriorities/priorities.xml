@@ -3573,6 +3573,7 @@
        每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。
        false：那個轉接 2.22.2 新加的事實和修補關掉；原本就有的行為照它原來的開關。
        haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。
+       neurotrauma（2.22.10）：關掉時只關 Neurotrauma 轉接的額外資料（病名別名、危險來源）；Neurotrauma 本身的手術、血型、器官、意識照常認得。
        cwp_compat 只列出你有裝的模組的修補和未修項。 -->
   <Integrations neurotrauma="true" enhancedarmaments="true" haloweapons="true" deepseawarfare="true" homeandharbor="true" enhancedimmersion="true" globaldarkness="true" />
 
@@ -3656,12 +3657,12 @@
        走回去 + 拿棒 + margin（15）秒不夠時就回去，在爐邊等到剩約 swapat 秒才換（預設 1；最後一根活棒 lastswapat，預設 5）。
        剩棒只要撐得過「拿來再走回去」就裝（chain）。戰鬥、入侵、巨獸、危急搶修、爐房或路上起火淹水時不留守（人在爐邊就先換滿的）；
        被命令叫走、要去救人而沒人接手時，人在爐邊先提早換，不在就退回不留守時的提早換，並在無線電和主控台說明（[CWP 燃料]）。
-       warden="false" 或工作板的 fuel 不開：沒有留守，只做 <ReactorFuel> 本身的提早換（也不用新的燃燒算法 D1/D2；暫留，2.22.10 決定是否改成原版）。 -->
+       warden="false" 或工作板的 fuel 不開：沒有留守，只做 <ReactorFuel> 本身的提早換（也不用新的燃燒算法 D1/D2）。提早換是 <ReactorFuel enabled> 的功能，不屬於留守；要完全原版請設 enabled="false"（2.22.10 決定）。 -->
   <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" reserve="20" reserverods="2" warn="true" wait="true" burnup="true" leftovers="true" minleft="0.5" burndown="true" putaway="true" warden="true" horizon="180" leash="45" margin="15" swapat="1" lastswapat="5" stage="auto" stagewalk="8" chain="true" />
   <!-- 家園範圍（2.20.6，Home & Harbor 的自家哨站；沒有 DLC 時不起作用）：停靠自家哨站時船和哨站算同一個家，CWP 的設定照樣用在哨站，
        維生的事先做，其次船上一般的事，最後哨站一般的事。enabled="false"：一般工作只照顧船（哨站的維生、拖到有空氣處照舊）。
        stationhands：船上還有一般的事時，哨站一般的事最多幾個人。subwatch：船上至少留幾個有空的 bot。
-       linger：最後一個船員離開哨站後，哨站的維生再算幾秒。recalldwell：停靠時玩家坐在駕駛台幾秒，就叫大家回船準備開船。
+       linger：最後一個船員離開哨站後，哨站的維生再算幾秒。recalldwell：停靠時玩家坐在駕駛台幾秒，就叫大家回船準備開船。2.22.10 起：出港召回在任何前哨站都會用這個時間（<Departure recall>）。
        reserveoxygen、reservefuel：哨站自己留的氧氣瓶和燃料，船上只有維生時才向哨站借，而且不借到低於這個數；出港前哨站少於這個數時整備清單會報 -->
   <Home enabled="true" stationhands="2" subwatch="2" linger="10" recalldwell="8" reserveoxygen="3" reservefuel="2" />
   <!-- 機器換燃料（2.20.6，取代 2.20.5 的 <HomePort>；舊的 <HomePort> 還在的話照樣讀，這裡沒寫的才用舊的）：家裡每台要補燃料的機器

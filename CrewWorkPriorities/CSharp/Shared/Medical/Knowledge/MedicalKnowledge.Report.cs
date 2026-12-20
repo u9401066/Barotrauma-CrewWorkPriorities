@@ -25,7 +25,9 @@ namespace CrewWorkPriorities
                 string beds = Surgery.Report();
                 sb.AppendLine(beds);
                 Write(sb);
-                string path = Path.Combine(Config.ModDir ?? "", "medical.txt");
+                // 2.22.10 (V9, CWP123): the host's reports folder, not the mod's.
+                string path = HostFiles.Path("reports", "medical.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
                 string contract = string.Join("\n", NtContract.Report(out _));
                 return $"{summary}\n{(contract.Length > 0 ? contract + "\n" : "")}{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}{Surgery.Summary()}\n{MedBrief.Summary()}\n全部病症與治療方法寫到 {path}";

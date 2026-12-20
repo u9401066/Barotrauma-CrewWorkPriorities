@@ -100,6 +100,24 @@ namespace CrewWorkPriorities
                 Check("戰鬥協助 (b)：同一個掩護一分鐘內最多兩人接手（covertenure）", Boarding.CoverChurn == 0,
                     $"{Boarding.CoverChurn} 次，最後 {Boarding.CoverChurnLast}；任期擋下 {Boarding.TenureKept} 人次、提早交還 {Boarding.TenureReleased}");
             }
+            // 2.22.10 (K2 merge, NOTES-K2 §5): the 2.22.8 counters' own checks, each only when its feature did something this round.
+            if (StayInside.SettledCloses + StayInside.ReopenedSoon > 0)
+            {
+                Check("戰鬥協助 (c)：判定敵船已壓制後 stayhold 內沒有又開窗（armedwindow）", StayInside.ReopenedSoon == 0, $"{StayInside.ReopenedSoon} 次");
+            }
+            if (AIObjectiveEscort.GapEntries + AIObjectiveEscort.GapGaveUp > 0)
+            {
+                Check("戰鬥協助 (d)：護衛游向破洞有進去過（escortgap）", !(AIObjectiveEscort.GapGaveUp > 0 && AIObjectiveEscort.GapEntries == 0),
+                    $"放棄 {AIObjectiveEscort.GapGaveUp}、進去 {AIObjectiveEscort.GapEntries}");
+            }
+            if (AIObjectiveEscort.AmmoDrops > 0)
+            {
+                Check("戰鬥協助 (e)：丟雜物換彈藥後有備彈（escortammo）", AIObjectiveEscort.AmmoDropsUnfed == 0, $"{AIObjectiveEscort.AmmoDropsUnfed} 次");
+            }
+            if (SubAlert.StableHeld + SubAlert.HoldingBroken > 0)
+            {
+                Check("戰鬥協助 (f)：說了有人過去，60 秒內有人的工作指向倒下的玩家（stableline）", SubAlert.HoldingBroken == 0, $"{SubAlert.HoldingBroken} 次");
+            }
         }
 
         /// <summary>

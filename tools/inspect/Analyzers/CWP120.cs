@@ -21,8 +21,8 @@ namespace CwpInspect
     /// 2.22.10 (V5): the helm's write points are assignments to Steering's <c>AutoPilot</c>, <c>MaintainPos</c>,
     /// <c>PosToMaintain</c>, <c>LevelStartSelected</c>, <c>LevelEndSelected</c>, <c>TargetVelocity</c>, <c>SteeringInput</c>,
     /// <c>DockingModeEnabled</c> and calls of its <c>SetDestinationLevelStart</c>/<c>LevelEnd</c>/<c>Tactical</c> and
-    /// <c>SetMaintainPosition</c> (Barotrauma v1.15.40.0 Items/Components/Machines/Steering.cs, Ref R139); the pumps' are assignments
-    /// to <c>FlowPercentage</c> and to a <c>Pump</c>'s <c>IsActive</c> (Pump.cs :47, :85: IsOn is IsActive; Ref R140).
+    /// <c>SetMaintainPosition</c> (Barotrauma v1.15.40.0 Items/Components/Machines/Steering.cs, Ref R144); the pumps' are assignments
+    /// to <c>FlowPercentage</c> and to a <c>Pump</c>'s <c>IsActive</c> (Pump.cs :47, :85: IsOn is IsActive; Ref R145).
     /// </summary>
     internal static class Cwp120
     {

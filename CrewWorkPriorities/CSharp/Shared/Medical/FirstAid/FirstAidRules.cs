@@ -94,7 +94,8 @@ namespace CrewWorkPriorities
                 if (!character.IsMedic && !ordered)
                 {
                     if (!leased && Config.GetProfile(character)?.FirstAid != true) { return; }
-                    WorldState.Refresh();
+                    // 2.22.10 (lint R18 → 0): no WorldState.Refresh here; the frame driver refreshes it every second (slicer
+                    // always on since 2.22.9), and the lazy chain's callers outside patches drive it when no frame came for 2 s.
                     // The acting medic treats like a medic; other helpers leave patients to it. Not halfway to a treatment bed
                     // (Surgery): the patient would be dropped where they are (run 133: across the medbay hatch); the medic
                     // takes over by the bed.

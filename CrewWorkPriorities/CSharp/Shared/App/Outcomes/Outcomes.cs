@@ -19,8 +19,8 @@ namespace CrewWorkPriorities
         /// <summary>The mechanism name of the monitors' own "看了幾件" counts.</summary>
         private const string Monitor = "結果監看";
 
-        /// <summary>Game seconds of the last tick.</summary>
-        private static double lastTick = double.NegativeInfinity;
+        /// <summary>Game seconds of the next tick (2.22.10, R20: <see cref="Cadence.Due"/>; 0 at round start, no offset at 0.9 s).</summary>
+        private static double nextTick;
         /// <summary>
         /// The monitors run at every tick (cheap, and a down or a clock must be sampled each second). 2.22.4 recheck (r2a-5):
         /// close combat too: its windows (A5f 1.5 s, A5h 2-4 s, the unanswered hit 2 s, the shot memory 5 s) assume a look
@@ -78,6 +78,8 @@ namespace CrewWorkPriorities
             RegisterDamageWork();
             // 2.22.9 (integrator): the surgery, keepaboard, suit-hold and helm no-grant lines (Outcomes.OffVanilla.cs).
             RegisterOffVanilla();
+            // 2.22.10 (integrator): the departure recall's line (Outcomes.Consolidation.cs).
+            RegisterConsolidation();
             return new Module("結果監看")
             {
                 Reset = Reset,
@@ -112,8 +114,7 @@ namespace CrewWorkPriorities
         {
             if (!Audit.On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now - lastTick < TickGap) { return; }
-            lastTick = now;
+            if (!Cadence.Due(ref nextTick, now, TickGap)) { return; }
             if (!startSaid) { SayStart(force: false); }
             long started = Perf.Begin();
             try
@@ -152,7 +153,7 @@ namespace CrewWorkPriorities
         /// <summary>Round start: forgets the monitors' memory.</summary>
         private static void Reset()
         {
-            lastTick = double.NegativeInfinity;
+            nextTick = 0;
             turn = 0;
             DevTest.ForgetLive();
             ResetCrew();

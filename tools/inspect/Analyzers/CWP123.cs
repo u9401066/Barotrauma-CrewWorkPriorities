@@ -40,12 +40,8 @@ namespace CwpInspect
         /// <summary>2.22.10: the conversions another package makes (file → owner); their findings are listed, not counted.</summary>
         private static readonly Dictionary<string, string> Pending = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["Foundation/Configuration/UserSettings.cs"] = "integrator",
-            ["App/Reports/Reports.Catalog.cs"] = "integrator",
-            ["Logistics/Stock/ConsumptionFile.cs"] = "K3",
-            ["Medical/Knowledge/BloodTypes.cs"] = "K2",
-            ["Medical/Derivation/Derivation.Report.cs"] = "K2",
-            ["Medical/Knowledge/MedicalKnowledge.Report.cs"] = "K2",
+            // 2.22.10 integrator: empty since the K1-K4 merges converted UserSettings, Reports.Catalog, ConsumptionFile, BloodTypes,
+            // Derivation.Report and MedicalKnowledge.Report (the three reports now write under HostFiles.Path("reports", …)).
         };
 
         /// <summary>System.IO.File's methods that write, create, move or delete.</summary>

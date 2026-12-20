@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
             sb.AppendLine(ReactorFuel.Summary());
             sb.AppendLine(HomeScope.Summary());
             if (HomeScope.Station != null) { sb.AppendLine(Awareness.AirSummary()); }
-            if (HomeScope.Station != null) { sb.AppendLine($"{DamageControl.StationSummary()}｜{Departure.RecallSummary()}"); }
+            // 2.22.10 (NOTES-K3 §5): the recall runs at any outpost, so its summary shows without a station too.
+            sb.AppendLine(HomeScope.Station != null ? $"{DamageControl.StationSummary()}｜{Departure.RecallSummary()}" : Departure.RecallSummary());
             sb.AppendLine($"{Refuel.Summary()}｜{BuddyAid.AirSummary()}");
             sb.AppendLine(Upkeep.Summary());
             sb.AppendLine(Empties.Summary());
@@ -42,8 +43,9 @@ namespace CrewWorkPriorities
             sb.AppendLine(Awareness.Summary());
             sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
             sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
-            if (NtBridge.Present) { sb.AppendLine(BloodBank.Summary()); }
-            if (NtBridge.Present) { sb.AppendLine(Surgery.Summary()); }
+            // 2.22.10 (NOTES-K2 §3, lint R37): the capability, not "is Neurotrauma there" (the core is declared at every load).
+            if (MedicalKnowledge.HasBloodTypes) { sb.AppendLine(BloodBank.Summary()); }
+            if (Capabilities.Has(Capability.Surgery)) { sb.AppendLine(Surgery.Summary()); }
             sb.AppendLine(Fabrication.Summary());
             sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());

@@ -128,13 +128,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// D7: a crisis, when the radio is for the fight and lives only (<see cref="Policy.InCrisis"/>: the ship mode's answer
-        /// alone; 2.22.10 removed the 2.22.3 flags' fallback). Kept for CarePlan.Deferred's reader until K2 moves it to
-        /// ShipMode.Gate; the integrator deletes it at the K1 merge (NOTES-K1).
-        /// </summary>
-        internal static bool Crisis() => Policy.InCrisis;
-
-        /// <summary>
         /// 2.22.4 (§3.1): the ship mode's crisis (Combat, Flooding or Abandon, or a Life/Ship dead letter) once the mode is live,
         /// else null (App/Wiring.cs). 2.22.10: null reads as calm (<see cref="Policy.InCrisis"/>; no 2.22.3 flags any more).
         /// </summary>

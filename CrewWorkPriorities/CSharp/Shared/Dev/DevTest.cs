@@ -96,8 +96,7 @@ namespace CrewWorkPriorities
                 try { act(); }
                 catch (Exception e) { Log($"{name} 例外：{e}", Color.Red); }
             }
-            if (now < next) { return; }
-            next = now + 1.0;
+            if (!Cadence.Due(ref next, now, 1.0)) { return; }
             if (!File.Exists(CmdFile)) { return; }
             string[] lines;
             try

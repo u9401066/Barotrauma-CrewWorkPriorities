@@ -113,7 +113,7 @@
   <cwp.setting.incidentfixes.salvagetime>Salvage time (s)</cwp.setting.incidentfixes.salvagetime>
   <cwp.setting.incidentfixes.salvageminprice>Valuable from price</cwp.setting.incidentfixes.salvageminprice>
   <cwp.setting.integrations.neurotrauma>Neurotrauma support</cwp.setting.integrations.neurotrauma>
-  <cwp.setting.integrations.neurotrauma.desc>CWP's Neurotrauma adapter: its capabilities and affliction names.</cwp.setting.integrations.neurotrauma.desc>
+  <cwp.setting.integrations.neurotrauma.desc>CWP's Neurotrauma adapter extras: affliction names. Its surgery, blood types, organs and consciousness are known whenever Neurotrauma is loaded.</cwp.setting.integrations.neurotrauma.desc>
   <cwp.setting.integrations.enhancedarmaments>Enhanced Armaments support</cwp.setting.integrations.enhancedarmaments>
   <cwp.setting.integrations.enhancedarmaments.desc>CWP's Enhanced Armaments adapter: armour, weapons and ammunition roles.</cwp.setting.integrations.enhancedarmaments.desc>
   <cwp.setting.integrations.haloweapons>HaloWeapons support</cwp.setting.integrations.haloweapons>

@@ -55,8 +55,9 @@ namespace CrewWorkPriorities
                 }
                 string summary = $"醫療物品：{string.Join("、", counts.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}"))}" +
                     $"（自動判讀 {(MedicalKnowledge.Settings.Derive ? "開" : "關")}，排名最多 {MedicalKnowledge.Settings.DerivedWeight:0.##} 倍）";
-                string path = Path.Combine(Config.ModDir ?? "", "meditems.txt");
-                if (filter.Length == 0) { File.WriteAllText(path, summary + "\n" + string.Join("\n", lines) + "\n", Encoding.UTF8); }
+                // 2.22.10 (V9, CWP123): the host's reports folder, not the mod's.
+                string path = HostFiles.Path("reports", "meditems.txt");
+                if (filter.Length == 0) { Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, summary + "\n" + string.Join("\n", lines) + "\n", Encoding.UTF8); }
                 var shown = filter.Length == 0 ? lines.Where(l => l.Contains("｜自動判讀：")).ToList() : lines;
                 return $"{summary}\n{(filter.Length > 0 ? $"符合「{filter}」的 {lines.Count} 種：" : "自動判讀用上的：")}\n{string.Join("\n", shown.Take(MaxLines))}" +
                     $"{(shown.Count > MaxLines ? $"\n…另外 {shown.Count - MaxLines} 種" : "")}" +

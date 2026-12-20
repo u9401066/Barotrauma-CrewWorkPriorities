@@ -3,7 +3,7 @@
 // RecallNext/UpdateRecall/StartRecall/EndRecall. Once a second (Departure.Update): the helm dwell, the dock and who of the
 // crew is outside the sub decide one event (NextEvent, pure: cwp:selftest checks it); the step's change starts the recall
 // (Departure.Recall.cs publishes it as pinned board jobs), says who is missing and why, or ends it. Docked at our station or
-// at ANY outpost: crew bots don't change between an outpost and the main sub on their own (Ref R139, spec R-10.1, idea only:
+// at ANY outpost: crew bots don't change between an outpost and the main sub on their own (Ref R146, spec R-10.1, idea only:
 // FakeFishGames/Barotrauma v1.15.40.0 Characters/AI/Objectives/AIObjectiveIdle.cs :366-371, :477-490), so a bot that went
 // into a docked outpost idles there until something sends it back (design B7). The safety check (Departure.cs) keeps its
 // own trigger (it also runs at sea in the round's first 300 s and stays under <Departure enabled>, where this machine never
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The outpost (or our joined station) the main sub is docked to now (null: none). No allocation: the docking ports'
-        /// dictionary is walked by its own enumerator (Ref R141, derived: Submarine.ConnectedDockingPorts, a public field in
+        /// dictionary is walked by its own enumerator (Ref R148, derived: Submarine.ConnectedDockingPorts, a public field in
         /// v1.15.40.0 Map/Submarine.cs :98; DockedTo is an iterator over the same keys, :99-108).
         /// </summary>
         private static Submarine DockedPort()

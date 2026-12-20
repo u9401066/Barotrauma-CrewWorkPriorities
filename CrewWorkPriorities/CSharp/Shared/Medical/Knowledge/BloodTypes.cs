@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         private static Dictionary<string, string> oldByName;
         private static string loadedFor;
 
-        private static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities");
+        private static string Folder => HostFiles.Root; // 2.22.10 (V9, CWP123): the one builder of host paths
 
         /// <summary>This campaign's record, or null outside a campaign or while testing.</summary>
         private static string FilePath

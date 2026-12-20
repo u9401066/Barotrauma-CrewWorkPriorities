@@ -120,7 +120,9 @@ namespace CrewWorkPriorities
                 if (Config.Warnings.Count == 0) { sb.AppendLine("無"); }
                 foreach (var w in Config.Warnings) { sb.AppendLine($"    {w}"); }
 
-                string path = Path.Combine(Config.ModDir, "catalog.txt");
+                // 2.22.10 (V9, CWP123): the host's reports folder, not the mod's (a workshop update would replace the mod folder).
+                string path = HostFiles.Path("reports", "catalog.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
                 return $"[CWP] 已輸出 {OrderPrefab.Prefabs.Count()} 個指令、{JobPrefab.Prefabs.Count()} 個職業、{ItemCatalog.Count} 個物品的分類到 {Path.GetFullPath(path)}";
             }

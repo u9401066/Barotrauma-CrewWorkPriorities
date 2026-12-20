@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             ("關門保乾", PressureDoors.RoundLine),
             ("缺電", DamageControl.StarvedRoundLine),
             // 2.22.7 (C0, SPEC-2.22.7 §10.2): the stock ledger (K1), the wave-2 chores (K2), wreck and ruin salvage (K3); "": no line.
-            ("庫存", StockLedger.RoundLine),
+            ("庫存", StockLine), // 2.22.10: with the recount's 重算 part (Outcomes.Consolidation.cs)
             ("雜務", BoardJobs.ChoresRoundLine),
             ("拾回", SalvageSites.RoundLine),
             ("收納", Storage.RoundLine), // 2.22.7 K2 merge (NOTES-K2 §2): storage rows, sale pile and the [CWP 收納] line count

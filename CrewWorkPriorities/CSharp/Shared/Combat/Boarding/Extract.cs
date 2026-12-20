@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             try
             {
                 WorkFeed.Publish(offer);
-                WorkFeed.Block(key, d.Blocked ? Boarding.Firing : null);
+                WorkFeed.Block(key, d.Blocked ? Boarding.Firing : null, WhyId.Lane); // 2.22.10 (NOTES-K1 §2): the reason id
             }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Extract, e); }
         }

@@ -35,6 +35,8 @@ namespace CrewWorkPriorities
             if (skipped > 0) { sb.Append($"、延後 {skipped} 次"); }
             string clock = PatchClock.Words();
             if (clock.Length > 0) { sb.Append($"；{clock}"); }
+            // 2.22.10 (NOTES-K1 §1.2, §10.2): "｜計時器：錯開 N 個、同一幀最多 M 個".
+            sb.Append($"｜{Cadence.Words()}");
             return sb.ToString();
         }
 

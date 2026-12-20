@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         private static readonly HashSet<(string, string)> fromUser = new HashSet<(string, string)>();
 
         /// <summary>The folder of the host's file (shared with the blood types, the board dump and the logs).</summary>
-        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities");
+        internal static string Folder => HostFiles.Root; // 2.22.10 (V9, CWP123): the one builder of host paths
 
         /// <summary>The host's file.</summary>
         internal static string FilePath => Path.Combine(Folder, FileName);

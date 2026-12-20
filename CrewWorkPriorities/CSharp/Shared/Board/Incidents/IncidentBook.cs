@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(IncidentKind, int), Run> runs = new Dictionary<(IncidentKind, int), Run>();
         /// <summary>Scratch for the runs that retire this tick.</summary>
         private static readonly List<(IncidentKind, int)> retiring = new List<(IncidentKind, int)>();
-        /// <summary>The states an incident is open in (Detected..Working): <see cref="Calm"/> and <see cref="Open"/> read them.</summary>
+        /// <summary>The states an incident is open in (Detected..Working): <see cref="Open"/> reads them.</summary>
         private static readonly IncidentState[] OpenStates = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
         /// <summary>The tick counter.</summary>
         private static long tick;
@@ -197,15 +197,6 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>
-        /// Calm (§19.1): no enemy vessel detected (Unstaffed is "detected, nobody assigned": 2.22.2 review fix), assigned or in
-        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter). 2.22.4 review
-        /// (paths-1, machines-5): kept the 2.22.3 answer on purpose (the breach and fire incidents are not read here): it is
-        /// what &lt;MachineFixes shipmode="false"&gt; restores (the radio's crisis, the after-battle gates) and the "old" side of
-        /// the ship mode's shadow comparison. The ship mode reads the breach and fire incidents itself (ShipModeRules.Quiet).
-        /// </summary>
-        public static bool Calm() => !Open(IncidentKind.EnemyVessel) && !WorkBoard.DeadLetterOpen();
 
         /// <summary>2.22.4: some incident of this kind is open (Detected, Unstaffed, Assigned or Working); no allocation.</summary>
         public static bool Open(IncidentKind kind) => Any(kind, OpenStates);

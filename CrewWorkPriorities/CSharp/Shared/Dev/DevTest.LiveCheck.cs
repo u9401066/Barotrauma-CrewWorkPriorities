@@ -128,6 +128,23 @@ namespace CrewWorkPriorities
             Group("留船", KeepAboardSmoke, none, failed);
             Group("潛水裝", SuitHoldSmoke, none, failed);
             Group("設定", RetiredSettingsSmoke, none, failed);
+            // 2.22.10 (integrator, §10.3; NOTES-K1 §1.1, NOTES-K3 §5): the board's invariants V1-V4, the timers, the reason ids and
+            // line tables, the departure recall.
+            Group("不變式", () => WorkBoard.InvariantCheck(Check), none, failed);
+            Group("計時器", () => Cadence.SelfCheck(Check), none, failed);
+            Group("文字", () => WorkBoard.TextCheck(Check), none, failed);
+            Group("出港", DepartureSmoke, none, failed);
+        }
+
+        /// <summary>
+        /// 2.22.10 (§10.3, NOTES-K3 §5): the 出港 group, (a)-(c) from Departure's own counters (each failure also printed a
+        /// [CWP 自檢] line when it happened); (d) is the Tracked timeout watch of group 狀態機. Nothing to check without a recall.
+        /// </summary>
+        private static void DepartureSmoke()
+        {
+            string problem = Departure.SelfCheckProblem();
+            if (Departure.Recalls == 0 && problem == null) { return; }
+            Check("出港 (a)-(c)：原因都明白、沒叫玩家或照命令的人、待命時有人在駕駛台", problem == null, problem ?? $"召回 {Departure.Recalls} 次");
         }
 
         /// <summary>

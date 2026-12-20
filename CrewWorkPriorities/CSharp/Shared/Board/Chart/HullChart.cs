@@ -104,6 +104,7 @@ namespace CrewWorkPriorities
                     softSince = now;
                     return;
                 }
+                // R20 hold: the soft change must have held SoftStable seconds (a debounce, not a module timer).
                 if (now - softSince < SoftStable) { return; }
             }
             if (graph != HullGraph.Empty && now - lastBuild < RebuildGap) { return; }

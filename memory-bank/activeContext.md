@@ -4,6 +4,13 @@
 
 ## Current focus
 
+- **2.22.10 merged, not settled** (2026-12-21) on `dev-2.22`: C0, then K3, K2, K1, K4 merged in that order, and the
+  integration commit `chore(2.22.10): wire the four packages` applied NOTES-K1..K4: `Recovery.Tick` in Wiring, the
+  recall's `Departure.Publish` among the logistics sources, the trace incident log out of the SortObjectives postfix,
+  the live-check groups 不變式, 計時器, 文字, 出港 and the four 戰鬥協助 checks, the 出港 round line and the 2.22.10 RESULT
+  fields, HostFiles for every writer (the three reports now under `ModConfigs/CrewWorkPriorities/reports/`), reason ids on
+  the board's blocked offers, REFERENCES R144-R148. Ratchets R18, R20, R37, R39 at 0. Settle (CHANGELOG roll-up,
+  ROADMAP 2.23, constitution v1.0.2, version 2.22.10, NOTES removal) is next.
 - **2.22.9 settled** (2026-12-21) on `dev-2.22`: C0, the four packages K4, K2, K3, K1, the wiring commit, the
   constitution amendment v1.0.1 (G21) and the review round (67 verified findings) are in; the settle commit
   `fix(2.22.9): review fixes, version and docs` holds the review fixes, version 2.22.9, the CHANGELOG pair and the docs,

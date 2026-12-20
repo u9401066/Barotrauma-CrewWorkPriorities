@@ -53,6 +53,7 @@ namespace CrewWorkPriorities
                 Actuator.Watch(Barotrauma.Timing.TotalTime);
                 // 2.21.1: the outcome monitors (read-only), after every decision of this second.
                 Outcomes.Tick();
+                TraceIncidents();
             };
             // 2.22.4 (§3.6): the same chain as eight phases at k/8 s, one per frame, run by the frame driver (the think hook)
             // while <RuntimeFixes slicer> is on; the lazy chain above stays for slicer=false and when no frame came for 2 s.
@@ -64,9 +65,9 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentsAndShipMode(); }, 2f, false);
             Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
-            Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);
+            Phases.Set(Phase.Outcomes, () => { Outcomes.Slice(); TraceIncidents(); }, 1f, true);
             // 2.22.4 review (runtime-3): deferred, phase 7 still looks at the crew, the clocks and the losses every second.
-            Phases.SetLight(Phase.Outcomes, Outcomes.Core);
+            Phases.SetLight(Phase.Outcomes, () => { Outcomes.Core(); TraceIncidents(); });
             // 2.22.4: the ship mode's signals (App reads every layer; K2 fills the reads).
             ShipMode.Signals = ShipSignalSource.Read;
 
@@ -123,7 +124,7 @@ namespace CrewWorkPriorities
             Speech.Replaced = Kills.Replaces;
             // 2.22.2 review (spec-16): an enemy sub contained or recovered still has able hostiles aboard or near (the boarding
             // fight), so it stays a crisis for speech; only Closed is calm. (spec-18): a Ship stake skips the caps only when sinking.
-            Speech.Unsettled = () => SealGuard.SinkingNow || !IncidentBook.Calm()
+            Speech.Unsettled = () => SealGuard.SinkingNow || IncidentBook.Open(IncidentKind.EnemyVessel) || WorkBoard.DeadLetterOpen()
                 || IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered);
             Speech.Sinking = () => SealGuard.SinkingNow;
             // 2.22.4 (§3.1): the radio's crisis from the ship mode once it is live (<MachineFixes shipmode>); null keeps the 2.22.3 rule.
@@ -198,6 +199,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.10 (NOTES-K1 §1.3, SPEC-2.22.10 §3.8, lint R18): the trace incident log, out of the SortObjectives postfix, in the
+        /// Outcomes phase (run and light) and the lazy chain. Incidents.Update keeps its own clock and returns at once with trace
+        /// off; authority only, its own perf slot and try.
+        /// </summary>
+        private static void TraceIncidents()
+        {
+            if (!Config.Trace || !Config.IsAuthority) { return; }
+            long started = Perf.Begin();
+            try { Incidents.Update(); }
+            catch (System.Exception e) { ModLog.Error("Incidents", e); }
+            finally { Perf.End(Perf.IncidentLog, started); }
+        }
+
+        /// <summary>
         /// 2.22.5 (C0): then the open-water publisher and recovery's checklists, each in its own try too.
         /// 2.22.4 recheck (r3b-1): the incident book and the ship mode, each in its own try, so a fault in one (a feed on a
         /// half-removed hull) neither stops the ship mode (which would go stale and fall back) nor, in the lazy chain, the
@@ -217,6 +232,14 @@ namespace CrewWorkPriorities
             catch (System.Exception e) { ModLog.Error("開放水域", e); }
             try { RecoveryBook.Tick(now); }
             catch (System.Exception e) { ModLog.Error("收尾", e); }
+            // 2.22.10 (K3, §3.11, D-10.15, APPROX A-10.5; NOTES-K3 §1): recovery's own second (the blackout memory, the Reload
+            // waive's watch, the merged done line, the survey asks), moved out of DoorControl.Update (phase 2) to here, after the
+            // checklists; authority only.
+            if (Config.IsAuthority)
+            {
+                try { Recovery.Tick(now); }
+                catch (System.Exception e) { ModLog.Error("收尾", e); }
+            }
         }
     }
 }

@@ -168,7 +168,8 @@ namespace CrewWorkPriorities
                     if (o.Abandon && !Executor.Alive(ManagerOf(lease.Bot), o) && GaveUp(job, lease)) { continue; }
                 }
                 WorkFeed.Publish(job.Offer);
-                WorkFeed.Block(key, lease != null || Takes(key.Kind) ? null : WaitWords(mode));
+                // 2.22.10 (NOTES-K3 §10, NOTES-K1 §2): the reason id beside the words (an incident keeps us busy, else a rule).
+                WorkFeed.Block(key, lease != null || Takes(key.Kind) ? null : WaitWords(mode), mode == HomeMode.Busy ? WhyId.Busy : WhyId.Rule);
             }
             scratch.Clear();
         }
