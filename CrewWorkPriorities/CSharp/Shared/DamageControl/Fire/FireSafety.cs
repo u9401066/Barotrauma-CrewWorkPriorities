@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
         internal static List<FireSource> Fires()
         {
             double now = Timing.TotalTime;
-            if (now - firesAt < 0.2) { return fires; }
+            if (now - firesAt < 0.2) { return fires; } // R20 hold: the flame list's 0.2 s cache age
             firesAt = now;
             fires.Clear();
             foreach (var hull in Hull.HullList)

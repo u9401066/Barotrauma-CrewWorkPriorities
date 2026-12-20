@@ -129,8 +129,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             foreach (var reactor in ShipFacts.Reactors) { Watch(reactor, now); }
             foreach (var gone in runs.Keys.Where(i => !ShipFacts.Reactors.Any(r => r.Item == i)).ToList()) { End(gone, "不在船上了"); }
             MapTraps();

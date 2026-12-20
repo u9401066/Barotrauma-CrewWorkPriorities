@@ -158,8 +158,7 @@ namespace CrewWorkPriorities
             Step();
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!WorldState.Docked || !WorldState.AtOutpost || Submarine.MainSub == null)
             {
                 reports = 0;

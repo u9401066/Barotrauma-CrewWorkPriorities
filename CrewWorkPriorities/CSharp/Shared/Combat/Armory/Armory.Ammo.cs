@@ -118,20 +118,6 @@ namespace CrewWorkPriorities
             return units;
         }
 
-        /// <summary>
-        /// What a weapon is worth to the bot given its ammo: loaded, or with ammo in its pockets or within reach aboard,
-        /// a bonus growing with the supply (a gun with three magazines to go beats one with a single magazine);
-        /// a gun that is empty with nothing it could reload with is useless (null). Melee and ammo-less weapons: 0.
-        /// </summary>
-        public static float? AmmoValue(Item weapon, Character bot, WeaponInfo info)
-        {
-            if (info == null || info.Ammo.Length == 0) { return 0f; }
-            bool loaded = IsLoaded(weapon, bot, info);
-            float supply = SpareAmmo(bot, info) + AmmoSupply(info, bot);
-            if (!loaded && supply <= 0f) { return null; }
-            return (loaded ? LoadedBonus : 0f) + AmmoSupplyBonus * Math.Min(supply, 3f);
-        }
-
         /// <summary>What a load in the gun counts as when its rounds can't be measured (a charge, an internal magazine).</summary>
         private const float LoadGuess = 0.5f;
         /// <summary>A gun with a single load and nothing to follow keeps this share of its rank.</summary>

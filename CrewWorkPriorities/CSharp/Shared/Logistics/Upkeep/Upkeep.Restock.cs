@@ -97,8 +97,7 @@ namespace CrewWorkPriorities
                 MarkCarried(trip);
                 return;
             }
-            if (now < nextRestock) { return; }
-            nextRestock = now + RestockEvery;
+            if (!Cadence.Due(ref nextRestock, now, RestockEvery)) { return; }
             if (!Settings.Restock || HomeScope.Station == null || !HomeScope.Joined)
             {
                 restockShort = 0;

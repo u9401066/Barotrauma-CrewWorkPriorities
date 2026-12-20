@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
         private void Plan()
         {
             double now = Timing.TotalTime;
-            if (now < nextPlan) { return; }
+            if (now < nextPlan) { return; } // R20 instance: this objective's own replan timer
             nextPlan = now + PlanInterval;
             var previous = room;
             if (abandons >= MaxAbandons)

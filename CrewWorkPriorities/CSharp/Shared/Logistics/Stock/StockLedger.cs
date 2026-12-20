@@ -158,9 +158,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool PlansAtSea => On && Fixes.HomeCraft.On && !HomeCounts;
 
-        /// <summary>A calm mode (Cruising or Docked, the 2.22.4 ship mode): the only modes the ledger's needs become work in.</summary>
-        internal static bool Calm => ShipMode.Mode == ShipModeState.Docked || ShipMode.Mode == ShipModeState.Cruising;
-
         /// <summary>In port (ShipMode Docked): the targets are the top-ups, not the reorder points.</summary>
         private static bool InPort => ShipMode.Mode == ShipModeState.Docked;
 
@@ -201,7 +198,7 @@ namespace CrewWorkPriorities
         {
             if (into == null) { return 0; }
             into.Clear();
-            if (!On || !Calm) { return 0; }
+            if (!On || !ShipMode.Gate(ShipGate.Ledger)) { return 0; }
             foreach (var row in order)
             {
                 if (row.Missing > 0 && !row.ReportOnly && row.First == remedy) { into.Add(row.Need); }

@@ -199,8 +199,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Ration(double now)
         {
-            if (now < nextRation) { return; }
-            nextRation = now + RationInterval;
+            if (!Cadence.Due(ref nextRation, now, RationInterval)) { return; }
             rationed.Clear();
             if (!DamageControl.SuitUp)
             {

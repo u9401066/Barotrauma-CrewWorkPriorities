@@ -73,7 +73,11 @@ namespace CrewWorkPriorities
         /// <summary>Says "[what]收尾完成，回到備戰。" by a bot, merged with others completing within 10 s; chatter (calm only, D7). <paramref name="what"/>: the incident's speech key.</summary>
         public static void SayDone(string what) => QueueDone(what, Timing.TotalTime);
 
-        /// <summary>Once a second (DoorControl.Update, authority only): the blackout memory, the Reload waive's watch, the merged done line, the survey asks.</summary>
+        /// <summary>
+        /// Once a second (2.22.10, SPEC-2.22.10 §3.11: App/Wiring.IncidentsAndShipMode, phase 4, right after RecoveryBook.Tick, the
+        /// authority only; was DoorControl.Update in phase 2, A-10.5): the blackout memory, the Reload waive's watch, the merged
+        /// done line, the survey asks.
+        /// </summary>
         internal static void Tick(double now)
         {
             if (!Fixes.IncidentRecovery.On)

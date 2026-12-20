@@ -322,8 +322,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             StampBatches(now);
             Listen(now);
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             ScanClears(now);
         }
 

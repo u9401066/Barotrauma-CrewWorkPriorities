@@ -131,12 +131,6 @@ namespace CrewWorkPriorities
             if (__result && Config.IsAuthority && LeakDenied(character, gap) != null) { __result = false; }
         }
 
-        /// <summary>
-        /// 2.22.2 (K4, SPEC M5): the leak filter above as one call, for the actuated leak duty's abort and the damage board's
-        /// cell (the same statics, never copied): true when the bot may seal <paramref name="gap"/> now.
-        /// </summary>
-        internal static bool LeakAllowed(Character character, Gap gap) => LeakDenied(character, gap) == null;
-
         /// <summary>Why the leak filter keeps the bot off the gap now (null: it may seal it), in the filter's order.</summary>
         internal static string LeakDenied(Character character, Gap gap)
         {

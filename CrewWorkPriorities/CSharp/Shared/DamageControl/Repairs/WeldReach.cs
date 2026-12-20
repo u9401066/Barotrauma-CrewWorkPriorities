@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
                 w.NearAt = now;
                 return;
             }
-            if (now - w.NearAt < Settle) { return; }
+            if (now - w.NearAt < Settle) { return; } // R20 hold: one weld's settle dwell
             Judge(c, fix, gap, d, vanilla, Math.Min(limit, d - 1f), now, "路走完了還搆不到");
         }
 

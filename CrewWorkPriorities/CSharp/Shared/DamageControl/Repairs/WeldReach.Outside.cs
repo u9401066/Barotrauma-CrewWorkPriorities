@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             if (v.OutsideTried) { return v.OutsideWhy ?? "試過了"; }
             if (outside != null && outsideFor == v) { return null; }
             if (outside != null) { return "已經有人在船外焊別的破洞"; }
-            if (Timing.TotalTime < outsideNext) { return "剛試過，稍後再去"; }
+            if (Timing.TotalTime < outsideNext) { return "剛試過，稍後再去"; } // R20 hold: the back-off after an outside weld try
             if (WorldState.InCombat) { return "戰鬥中"; }
             float speed = gap.Submarine.Velocity.Length();
             if (speed > Settings.MaxSpeed) { return $"船還在動（每秒 {speed:0.0} 公尺）"; }

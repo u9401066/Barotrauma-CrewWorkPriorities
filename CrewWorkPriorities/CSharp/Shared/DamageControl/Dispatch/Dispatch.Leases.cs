@@ -30,9 +30,6 @@ namespace CrewWorkPriorities
         /// <summary>The players last counted welding per room (for the line on change).</summary>
         private static readonly Dictionary<string, (int Players, double At)> welders = new Dictionary<string, (int, double)>();
 
-        /// <summary>Game seconds the bot was given its current duty (NaN: none): a duty handed over between two refreshes has no lease yet.</summary>
-        internal static double DutySince(Character c) => c != null && duties.TryGetValue(c, out var a) ? a.Since : double.NaN;
-
         /// <summary>
         /// Players count in damage control now: the board active and the duties not in shadow (shadow is 2.20.7, and Active
         /// alone is true in shadow too), and &lt;Board players&gt; (PlayerWatch.CountsInDamageControl).

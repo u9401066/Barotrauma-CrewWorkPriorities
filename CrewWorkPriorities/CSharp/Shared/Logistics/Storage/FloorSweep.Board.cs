@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         {
             if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || due.Count == 0) { return; }
             sweeps.Trim(now);
-            if (!Quiet() || BoardJobs.Running(Source) >= MaxJobs) { return; }
+            if (!ShipMode.Gate(ShipGate.Chores) || BoardJobs.Running(Source) >= MaxJobs) { return; }
             foreach (var item in due)
             {
                 if (!Eligible(item, now)) { continue; }
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
                 Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => Settings.Enabled && (state.Bot != null || (Quiet() && Eligible(state.Item, Timing.TotalTime))),
+                Wanted = () => Settings.Enabled && (state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Eligible(state.Item, Timing.TotalTime))),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
             };
@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             var item = s.Item;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || s.Bot != null || !Quiet() || !Eligible(item, now) || !BotFits(bot, manager, out var inv)) { return null; }
+            if (manager == null || s.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !Eligible(item, now) || !BotFits(bot, manager, out var inv)) { return null; }
             int others = BoardJobs.Running(Source) - (BoardJobs.RunningFor(bot, Source) == s.Job ? 1 : 0);
             if (others >= MaxJobs || !CanCarry(bot, inv, item) || Carried(item)) { return null; }
             var target = PlaceFor(bot, item, now);
@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
         {
             if (s.Bot == null) { return null; }
             if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
-            if (!Quiet()) { return "不是平時了"; }
+            if (!ShipMode.Gate(ShipGate.Chores)) { return "不是平時了"; }
             if (Timing.TotalTime - s.Started >= JobTimeout)
             {
                 s.TimedOut = true;
@@ -166,9 +166,6 @@ namespace CrewWorkPriorities
             }
             return null;
         }
-
-        /// <summary>The sweep may go on: in peace, no damage control, not boarded (the board's grants and the old pick alike).</summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
 
         /// <summary>The bot can sweep: aboard our sub with free hands, an inventory, and no order that keeps its gear on.</summary>
         private static bool BotFits(Character character, AIObjectiveManager manager, out CharacterInventory inv)

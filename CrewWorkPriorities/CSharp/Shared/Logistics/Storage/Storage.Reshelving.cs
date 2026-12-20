@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         internal static bool TryReshelve(AIObjectiveManager manager, Character character, float above, double now)
         {
             if (!Settings.Enabled || !Settings.Reshelve || !Config.Enabled || Settings.ReshelvePriority <= above) { return false; }
-            if (Running(null) >= MaxMoves || now < nextScan || Running(character) > 0 || !Quiet()) { return false; }
+            if (Running(null) >= MaxMoves || now < nextScan || Running(character) > 0 || !ShipMode.Gate(ShipGate.Chores)) { return false; }
             var current = manager.CurrentObjective;
             bool wave2 = BoardJobs.Wave2;
             // 2.21: the common part through the roster (2.22.7: on the board, the board's).

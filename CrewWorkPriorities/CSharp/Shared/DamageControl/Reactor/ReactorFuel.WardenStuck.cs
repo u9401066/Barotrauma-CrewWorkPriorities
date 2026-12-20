@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(w.NoRodSince)) { w.NoRodSince = now; }
-            if (now - w.NoRodSince < NoRodFor) { return false; }
+            if (now - w.NoRodSince < NoRodFor) { return false; } // R20 hold: one warden's no-rod dwell before it gives up
             GiveUp(w, now, "拿不到下一根燃料棒");
             return true;
         }

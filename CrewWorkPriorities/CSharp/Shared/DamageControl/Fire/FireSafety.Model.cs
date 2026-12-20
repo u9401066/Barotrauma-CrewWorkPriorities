@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
         internal static Spray Extinguishing()
         {
             double now = Timing.TotalTime;
-            if (now - sprayAt < 1.0) { return spray; }
+            if (now - sprayAt < 1.0) { return spray; } // R20 hold: the spray model's one-second cache age
             sprayAt = now;
             var s = new Spray();
             foreach (var item in Extinguishers.AtHome())

@@ -294,6 +294,7 @@ namespace CrewWorkPriorities
                 if (p.Pocket == null || p.Pocket.IsCompleted || p.Pocket.Abandon || !manager.Objectives.Contains(p.Pocket))
                 {
                     p.Pocket = new AIObjectiveAirPocket(c, manager);
+                    // V1 reflex: self-safety, a bot with no suit in time waits in an air pocket of its refuge
                     manager.AddObjective(p.Pocket);
                 }
             }

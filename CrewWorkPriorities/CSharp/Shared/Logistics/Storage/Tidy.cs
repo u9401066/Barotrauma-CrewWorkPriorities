@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
             float priority, float above, bool full, double now, out bool nothing)
         {
             nothing = false;
-            if (!Settings.Enabled || priority <= above || !Quiet()) { return false; }
+            if (!Settings.Enabled || priority <= above || !ShipMode.Gate(ShipGate.ChoresNoBoarding)) { return false; }
             if (!WorldState.HasHands(character, both: true) || character.IsIncapacitated || character.AIController is not HumanAIController ai) { return false; }
             if (character.Inventory is not CharacterInventory inv) { return false; }
             // Getting ready to go out (or out with the player): what it packed (spare tanks, ammo, medicine) is the point.
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
             if (state.Objective != null) { return false; }
             if (!full)
             {
-                if (now < state.NextScan) { return false; }
+                if (now < state.NextScan) { return false; } // R20 instance: one bot's next pocket scan
                 state.NextScan = now + ScanInterval;
             }
             // Never in the middle of carrying things around (loading ammo, cleaning up) or of more important work. 2.21: the

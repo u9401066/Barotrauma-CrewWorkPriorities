@@ -79,9 +79,6 @@ namespace CrewWorkPriorities
         /// <summary>The log is kept: &lt;IncidentFixes recovery&gt; and &lt;IncidentFixes recoverydoors&gt; on.</summary>
         internal static bool LogOn => Fixes.IncidentRecovery.On && Fixes.IncidentRecoveryDoors.On;
 
-        /// <summary>How many doors are in the log now (the live check).</summary>
-        internal static int LoggedCount => shutLog.Count;
-
         /// <summary>Adds the logged shuts of doors on <paramref name="hullId"/> (either side) to <paramref name="into"/>.</summary>
         internal static void LoggedOn(int hullId, List<ShutEntry> into)
         {

@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Publish(double now)
         {
-            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || states.Count == 0 || !Quiet()) { return; }
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || states.Count == 0 || !ShipMode.Gate(ShipGate.ChoresNoBoarding)) { return; }
             foreach (var state in states.Values)
             {
                 if (!Offered(state, now)) { continue; }
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             Appraise = (bot, offer) => bot != state.Bot ? Appraisal.Blocked("只給自己") :
                 BoardJobs.ChoreAppraisal(bot, state.WantTarget?.CurrentHull ?? bot.CurrentHull, Weights.Default.DefaultWork, WorkClass.Chore),
             ActFor = bot => ActFor(bot, state),
-            Wanted = () => Settings.Enabled && (state.Objective != null || (Quiet() && Offered(state, Timing.TotalTime))),
+            Wanted = () => Settings.Enabled && (state.Objective != null || (ShipMode.Gate(ShipGate.ChoresNoBoarding) && Offered(state, Timing.TotalTime))),
             Closed = (bot, cause, why) => Closed(state, bot, cause, why),
             Group = Group,
         };
@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null || bot != state.Bot || !Quiet() || !Offered(state, now)) { return null; }
+            if (manager == null || bot != state.Bot || !ShipMode.Gate(ShipGate.ChoresNoBoarding) || !Offered(state, now)) { return null; }
             var item = state.Want;
             var target = state.WantTarget;
             if (target != null && (target.Removed || state.WantBox == null)) { return null; }
@@ -114,8 +114,5 @@ namespace CrewWorkPriorities
             state.TimedOut = manager?.CurrentObjective == state.Objective;
             return manager == null ? "人不在了" : Storage.WhyOff(manager, state.Objective, true, TripTimeout);
         }
-
-        /// <summary>Tidying may go on: in peace and no damage control (the pass's choice and the board's grant alike).</summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active;
     }
 }

@@ -77,8 +77,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Listen(double now)
         {
-            if (now < nextListen) { return; }
-            nextListen = now + 1.0;
+            if (!Cadence.Due(ref nextListen, now, 1.0)) { return; }
             foreach (var item in ItemScan.Of(ScanBucket.Fabricator))
             {
                 if (item.GetComponent<Fabricator>() is not Fabricator fab || listening.ContainsKey(fab)) { continue; }

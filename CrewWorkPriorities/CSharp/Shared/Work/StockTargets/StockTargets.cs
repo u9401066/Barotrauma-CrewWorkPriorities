@@ -90,16 +90,14 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextStep) { return; }
-            nextStep = now + StepEvery;
+            if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             Follow(now);
             if (now >= nextCount)
             {
                 nextCount = now + CountEvery;
                 Count(now);
             }
-            if (now < nextPlan) { return; }
-            nextPlan = now + PlanEvery;
+            if (!Cadence.Due(ref nextPlan, now, PlanEvery)) { return; }
             bool docked = HomeLoop.Mode == HomeMode.Docked;
             if (docked)
             {

@@ -45,20 +45,24 @@ namespace CrewWorkPriorities
             Check("回船前：穿著的哨站潛水衣，用不到了 → 收進哨站的櫃子；還要穿（進水、缺氧）→ 穿著走",
                 HomeScope.MustLeaveBehind(HomePlace.Station, true, false) && !HomeScope.MustLeaveBehind(HomePlace.Station, true, true));
 
-            // The recall: (state, joined, at the helm for, nobody at the helm for, time into the round, since the last one ended, dwell 8).
-            var idle = Departure.RecallState.Idle;
-            var on = Departure.RecallState.Recalled;
-            var gone = Departure.RecallState.Undocked;
-            Check("出航召回：導航台 7 秒 → 不叫；9 秒 → 叫回",
-                Departure.RecallNext(idle, true, 7, 0, 900, 999, 8f) == idle && Departure.RecallNext(idle, true, 9, 0, 900, 999, 8f) == on);
-            Check("出航召回：回合開始的 5 分鐘內不叫；上次結束不到 60 秒不叫；沒接上不叫",
-                Departure.RecallNext(idle, true, 30, 0, 200, 999, 8f) == idle && Departure.RecallNext(idle, true, 30, 0, 900, 30, 8f) == idle &&
-                Departure.RecallNext(idle, false, 30, 0, 900, 999, 8f) == idle);
-            Check("出航召回：導航台沒人 14 秒還在；15 秒以上解除",
-                Departure.RecallNext(on, true, 0, 14, 900, 0, 8f) == on && Departure.RecallNext(on, true, 0, 16, 900, 0, 8f) == idle);
-            Check("出航召回：離港 → 離港狀態；再停靠 → 重來",
-                Departure.RecallNext(on, false, 30, 0, 900, 0, 8f) == gone && Departure.RecallNext(gone, false, 0, 0, 900, 0, 8f) == gone &&
-                Departure.RecallNext(gone, true, 0, 0, 900, 0, 8f) == idle);
+            // 2.22.10 (K3, §3.3): the departure machine's event: (state, docked, at the helm for, nobody at the helm for, time into
+            // the round, since the last departure ended, the helm taken after it, dwell 8, crew outside).
+            var idle = DepartureState.Idle;
+            var recalling = DepartureState.Recalling;
+            Check("出港召回：導航台 7 秒 → 不叫；9 秒 → 開始檢查",
+                Departure.NextEvent(idle, true, 7, 0, 900, 999, true, 8f, 0) == null && Departure.NextEvent(idle, true, 9, 0, 900, 999, true, 8f, 0) == DepartureEvent.HelmHeld);
+            Check("出港召回：回合開始的 5 分鐘內不叫；上次結束不到 60 秒不叫；沒停靠不叫；結束後沒重新坐上駕駛台不叫",
+                Departure.NextEvent(idle, true, 30, 0, 200, 999, true, 8f, 0) == null && Departure.NextEvent(idle, true, 30, 0, 900, 30, true, 8f, 0) == null &&
+                Departure.NextEvent(idle, false, 30, 0, 900, 999, true, 8f, 0) == null && Departure.NextEvent(idle, true, 30, 0, 900, 999, false, 8f, 0) == null);
+            Check("出港召回：檢查時有人在船外 → 召回；沒有 → 待命出港",
+                Departure.NextEvent(DepartureState.Checking, true, 9, 0, 900, 999, true, 8f, 2) == DepartureEvent.Stepped &&
+                Departure.NextEvent(DepartureState.Checking, true, 9, 0, 900, 999, true, 8f, 0) == DepartureEvent.Checked);
+            Check("出港召回：導航台沒人 14 秒還在召回；15 秒以上解除；都回船 → 待命出港",
+                Departure.NextEvent(recalling, true, 0, 14, 900, 0, true, 8f, 1) == null && Departure.NextEvent(recalling, true, 0, 16, 900, 0, true, 8f, 1) == DepartureEvent.HelmLeft &&
+                Departure.NextEvent(recalling, true, 9, 0, 900, 0, true, 8f, 0) == DepartureEvent.AllAboard);
+            Check("出港召回：離港 → 點名；點名時駕駛台沒人不提早結束",
+                Departure.NextEvent(recalling, false, 9, 0, 900, 0, true, 8f, 1) == DepartureEvent.Undocked &&
+                Departure.NextEvent(DepartureState.Missing, true, 0, 30, 900, 0, true, 8f, 1) == null);
 
             // Who hears which news: (away, in our station, the sub's level, the station's level).
             Check("船況通報：在外面 → 船和哨站的都聽", SubAlert.Heard(true, false, 1, 0) == 1 && SubAlert.Heard(true, false, 0, 2) == 2);

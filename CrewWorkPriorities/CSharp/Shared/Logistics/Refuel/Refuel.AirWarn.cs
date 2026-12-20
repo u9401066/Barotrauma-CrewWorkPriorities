@@ -35,8 +35,7 @@ namespace CrewWorkPriorities
         /// <summary>Every <see cref="AirInterval"/> s while the station counts: its worst room, and the warning when a room with people goes airless.</summary>
         private static void WatchAir(Submarine station, double now)
         {
-            if (now < nextAir) { return; }
-            nextAir = now + AirInterval;
+            if (!Cadence.DueNow(ref nextAir, now, AirInterval)) { return; }
             lowest = null;
             lowestPeople = 0;
             Hull worst = null;

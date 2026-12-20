@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
         private void Plan()
         {
             double now = Timing.TotalTime;
-            if (now < nextPlan) { return; }
+            if (now < nextPlan) { return; } // R20 instance: this objective's own replan timer
             nextPlan = now + PlanInterval;
             foreach (var gone in avoid.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { avoid.Remove(gone); }
             var previous = way.Room;

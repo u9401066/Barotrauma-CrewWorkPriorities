@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
                 return;
             }
             bool onBot = item.GetRootInventoryOwner() == bot;
-            if ((!s.TimedOut && BoardJobs.Interrupted(cause)) || !Quiet())
+            if ((!s.TimedOut && BoardJobs.Interrupted(cause)) || !ShipMode.Gate(ShipGate.Chores))
             {
                 // Called away: no penalty; on the bot it is tidying's, on the floor it stays due.
                 Log.Detail(LogArea.Logistics, $"[CWP 地板] {bot.Name} 收{s.From}的 {item.Name} 被打斷（{why}）→ " + (onBot ? "還在身上，收納會再處理" : "之後再收"), Color.LightBlue);

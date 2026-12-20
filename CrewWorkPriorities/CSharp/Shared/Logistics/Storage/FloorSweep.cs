@@ -126,8 +126,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
             SettleClears(now);
-            if (now < nextScan) { return; }
-            nextScan = now + ScanInterval;
+            if (!Cadence.Due(ref nextScan, now, ScanInterval)) { return; }
             due.Clear();
             stationDue.Clear();
             ScanHarbor(now);
@@ -216,7 +215,7 @@ namespace CrewWorkPriorities
         internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || BoardJobs.Wave2 || Settings.Priority <= above || due.Count == 0) { return false; }
-            if (BoardJobs.Running(Source) >= MaxJobs || BoardJobs.RunningFor(character, Source) != null || !Quiet()) { return false; }
+            if (BoardJobs.Running(Source) >= MaxJobs || BoardJobs.RunningFor(character, Source) != null || !ShipMode.Gate(ShipGate.Chores)) { return false; }
             var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
             if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "FloorSweep.TryStart")) { return false; }

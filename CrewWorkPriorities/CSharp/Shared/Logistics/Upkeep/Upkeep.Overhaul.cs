@@ -75,9 +75,6 @@ namespace CrewWorkPriorities
             lastOverhaul = overhaulPaused = null;
         }
 
-        /// <summary>This bot was given this device for an overhaul.</summary>
-        internal static bool Overhauls(Character bot, Item item) => bot != null && item != null && overhauls.TryGetValue(bot, out var job) && job.Item == item;
-
         /// <summary>This bot is on an overhaul (the smoke check).</summary>
         internal static bool Overhauling(Character bot) => bot != null && overhauls.ContainsKey(bot);
 

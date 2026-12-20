@@ -70,9 +70,6 @@ namespace CrewWorkPriorities
             i != null && !i.Removed && !i.Illegitimate && !i.NonInteractable && !i.HiddenInGame && i.HasTag(ColdTag) &&
             !i.HasTag(Tags.DontTakeItems) && i.GetComponent<ItemContainer>()?.Inventory != null;
 
-        /// <summary>The refrigerated containers at home now (for the live check).</summary>
-        internal static IReadOnlyList<Item> ColdBoxes => coldBoxes;
-
         /// <summary>With the cabinet map: the refrigerated containers at home, not carried by anyone; a new stay names again.</summary>
         private static void BuildCold(bool joined)
         {

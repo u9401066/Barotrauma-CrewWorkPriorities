@@ -55,9 +55,6 @@ namespace CrewWorkPriorities
         /// <summary>Open boundary doors of contained fires with every button in the flames' reach, and since when (worked out afresh every pass).</summary>
         private static readonly Dictionary<Door, double> doorsInFlames = new Dictionary<Door, double>();
 
-        /// <summary>For the test harness: open boundary doors of contained fires that can't be shut now, every button in the flames' reach.</summary>
-        internal static int FireDoorsInFlames => doorsInFlames.Count;
-
         /// <summary>For the test harness: this open boundary door can't be shut now, every button of it in the flames' reach.</summary>
         internal static bool InFlames(Door door) => door != null && doorsInFlames.ContainsKey(door);
 

@@ -140,7 +140,6 @@ namespace CrewWorkPriorities
         private static double lastCrisis = double.NegativeInfinity;
         /// <summary>Water volume, time and smoothed net inflow (volume/s) per room, while damage control is on.</summary>
         private static readonly Dictionary<Hull, (float Water, double Time, float Rate)> inflow = new Dictionary<Hull, (float, double, float)>();
-        public static IReadOnlyCollection<Item> EmergencyItems => emergency;
 
         public static void Reset()
         {

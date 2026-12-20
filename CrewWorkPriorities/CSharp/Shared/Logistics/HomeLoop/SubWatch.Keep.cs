@@ -64,6 +64,7 @@ namespace CrewWorkPriorities
             var site = (current.Objective as AIObjectiveKeepWatch)?.Post ?? current.TetherHull;
             if (site == null || site.Removed) { return; }
             var objective = new AIObjectiveKeepWatch(bot, manager, site);
+            // V1 grant: the live watch lease's objective made again and bound (keepwatch)
             manager.AddObjective(objective);
             Executor.Bind(current, objective);
             Rebinds++;

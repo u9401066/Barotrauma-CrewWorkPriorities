@@ -41,10 +41,6 @@ namespace CrewWorkPriorities
 
         /// <summary>W3 (RESULT welders_zeroed): Seal leases this round that ended with the holder's welding tool dry and the breach open.</summary>
         internal static int WeldersZeroed => weldersZeroed;
-        /// <summary>Seal runs this round sent outside (the round line's 船外焊).</summary>
-        internal static int SealOutsideRuns => sealOutside;
-        /// <summary>Seal runs this round that threw a foam grenade (the round line's 泡沫).</summary>
-        internal static int SealFoamRuns => sealFoam;
         /// <summary>焊補 (a): seconds a known breach of a staffed seal job had no Seal offer while weldboard decided (0: the check holds).</summary>
         internal static int SealUnoffered => sealUnoffered;
         /// <summary>焊補 (a): the last breach without a Seal offer, in words ("" none).</summary>

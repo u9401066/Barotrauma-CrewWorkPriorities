@@ -273,6 +273,7 @@ namespace CrewWorkPriorities
             }
             var op = new AIObjectiveReactorOwner(watch.Reactor, bot, manager, mode == ReactorMode.PowerUp ? Bands.ReactorPowerUp : Bands.ReactorCool);
             seat.Operate = op;
+            // V1 grant: the reactor owner's lease starts it and binds it (Executor.Bind below)
             manager.AddObjective(op);
             Executor.Bind(lease, op);
             WorkBoard.Rerank(bot);

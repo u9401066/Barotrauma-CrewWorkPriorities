@@ -170,8 +170,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             try
             {
                 WatchBatches(now);
@@ -187,7 +186,7 @@ namespace CrewWorkPriorities
                 if (pass == null && BackOne(now)) { return; }
                 if (pass == null)
                 {
-                    if (now < nextRun) { return; }
+                    if (now < nextRun) { return; } // R20 hold: the rest after a finished pass (set when the pass ends)
                     // 2.22.4 (K1, §3.6): with the frame driver running the survey is a spread job; the pass starts once it is done.
                     if (!SurveyReady(now)) { return; }
                     StartPass(now);

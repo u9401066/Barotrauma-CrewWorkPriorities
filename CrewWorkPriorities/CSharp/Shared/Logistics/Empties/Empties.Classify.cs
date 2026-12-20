@@ -34,9 +34,6 @@ namespace CrewWorkPriorities
         /// <summary>A requirement that takes a used-up item as it is (usecondition="false", maxcondition ≤ 10 %).</summary>
         internal static bool IsRecycleRequirement(FabricationRecipe.RequiredItem r) => r != null && !r.UseCondition && r.MaxCondition <= RecycleLine + 0.0001f;
 
-        /// <summary>A recipe that recycles something used up (vanilla's "recycleitem" recipes and any mod's of the same shape).</summary>
-        internal static bool IsRecycleRecipe(FabricationRecipe recipe) => recipe != null && recipe.RequiredItems.Any(IsRecycleRequirement);
-
         /// <summary>
         /// The recycle recipe for this prefab (null: none): one a fabricator makes for nothing (no price, not a traitor's)
         /// whose recycle requirement takes this very prefab, the one that makes the prefab itself first.

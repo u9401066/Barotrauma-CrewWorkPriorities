@@ -125,6 +125,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveFuelWatch(bot, manager, watch.Item, watch.Reactor, watch.Container);
             w.Objective = objective;
             SyncObjective(w);
+            // V1 grant: the warden's lease starts it and binds it (Executor.Bind below)
             manager.AddObjective(objective);
             Executor.Bind(lease, objective);
             stretches++;

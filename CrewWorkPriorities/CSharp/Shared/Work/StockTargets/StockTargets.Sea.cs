@@ -167,8 +167,5 @@ namespace CrewWorkPriorities
             }
             return (int)(fuel / 50f);
         }
-
-        /// <summary>The managed bots aboard who could take a craft now (the last plan's; empty before one).</summary>
-        internal static IReadOnlyList<Character> SeaCrafters => craftPass?.Crafters ?? (IReadOnlyList<Character>)System.Array.Empty<Character>();
     }
 }

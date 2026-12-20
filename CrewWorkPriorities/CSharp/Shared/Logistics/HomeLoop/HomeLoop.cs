@@ -65,8 +65,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             try { Sample(manager, bot, now); }
             catch (Exception e) { ModLog.Error("HomeLoop.Sample", e); }
-            if (now < nextStep) { return; }
-            nextStep = now + StepEvery;
+            if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             try { Step(now); }
             catch (Exception e) { ModLog.Error("HomeLoop.Step", e); }
         }
