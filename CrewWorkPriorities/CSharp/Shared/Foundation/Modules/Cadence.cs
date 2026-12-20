@@ -2,7 +2,8 @@
 // 2.22.4 K1 (SPEC-2.22.4 §3.6, D11): a timer's first due time is spread over its step by a fixed offset, hash(key or the
 // caller's member and line) ^ the round's seed, mod step, in eighths of a second (the phases' grid). No Random (lint R32):
 // rates stay exact, and the same level and code give the same offsets. Steps of 1 s or less get no offset (round-start
-// modules keep their first run). With <RuntimeFixes slicer> off: no offset (2.22.3).
+// modules keep their first run). Since 2.22.9 (the slicer retired, always on) every Due with a step over 1 s gets the offset;
+// DueNow never does (2.22.10 audit timers-2).
 // Idea only (no code copied): deterministic hashed offsets for periodic jobs, as Jenkins' "H" cron syntax (Ref R40).
 // Lint R20: new module timers use this instead of a raw "if (now < next) return; next = now + step" pair.
 // 2.22.10 K1 (SPEC-2.22.10 §3.4, §10.3 計時器): the timers due on one frame are counted (two ints, no allocation), the peak after

@@ -20,6 +20,11 @@ namespace CrewWorkPriorities
         private static double nextCount, nextSlow;
         /// <summary>The count's own perf slot (§11: at most 1 ms a pass).</summary>
         private static readonly Perf.Slot countPerf = Perf.Own("庫存帳");
+        /// <summary>
+        /// 2.22.10 audit (perf-2): the rows' count alone (StockTargets.CountRows, allocation-free since 2.22.10), a part of
+        /// <see cref="countPerf"/>: the 庫存 line's 重算. The whole pass (the 30 s slow rows, PlanSea at sea) stays in 庫存帳.
+        /// </summary>
+        private static readonly Perf.Slot rowsPerf = Perf.Part("庫存重算");
         /// <summary>Scratch: the target rows of a count.</summary>
         private static readonly List<StockTargets.Row> scratchRows = new List<StockTargets.Row>();
         /// <summary>Scratch: the rows to drop after a count.</summary>
@@ -77,7 +82,10 @@ namespace CrewWorkPriorities
         {
             bool station = HomeScope.Station != null && HomeScope.Joined;
             HaveAt = now; // recheck 5 (r5a-4): the rows' Have below is this count's (StockLedger.Spend.cs).
-            StockTargets.CountRows(scratchRows, station, out int crew, out _, out _);
+            long rowsStarted = Perf.Begin();
+            int crew;
+            try { StockTargets.CountRows(scratchRows, station, out crew, out _, out _); }
+            finally { Perf.End(rowsPerf, rowsStarted); }
             Crew = crew;
             bool port = InPort;
             float trip = TripHoursNow();

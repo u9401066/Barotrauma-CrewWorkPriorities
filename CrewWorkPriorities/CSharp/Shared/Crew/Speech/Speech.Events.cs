@@ -129,13 +129,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.4 (§3.1): the ship mode's crisis (Combat, Flooding or Abandon, or a Life/Ship dead letter) once the mode is live,
-        /// else null (App/Wiring.cs). 2.22.10: null reads as calm (<see cref="Policy.InCrisis"/>; no 2.22.3 flags any more).
+        /// else the 2.22.3 flags (ShipSignalSource.FlagCrisis or <see cref="Unsettled"/>; App/Wiring.cs, 2.22.10 review
+        /// cleanup-3: a faulted mode never reads as calm). Null (nothing wired): <see cref="Policy.InCrisis"/> reads
+        /// <see cref="Unsettled"/> instead.
         /// </summary>
         internal static Func<bool?> ShipCrisis;
 
         /// <summary>
-        /// The upper layers' part of the 2.22.3 crisis (App/Wiring.cs): the sub sinking, or the board not calm. 2.22.10: Speech no
-        /// longer reads it; ShipSignalSource's old-flags comparison still does.
+        /// The upper layers' part of the 2.22.3 crisis (App/Wiring.cs): the sub sinking, or the board not calm. Still read: by
+        /// <see cref="ShipCrisis"/> while the ship mode is not live, by <see cref="Policy.InCrisis"/> when ShipCrisis is not
+        /// wired, and by ShipSignalSource (the old-flags comparison, the gates' Calm fallback). Never remove it.
         /// </summary>
         internal static Func<bool> Unsettled;
 

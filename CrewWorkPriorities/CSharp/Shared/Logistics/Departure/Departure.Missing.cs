@@ -1,7 +1,9 @@
 // 2.22.10 K3 (SPEC-2.22.10 §3.3 "The missing line", §9, §10, A-10.4): who of the crew is not back, with one reason each in a
-// fixed order: downed, hurt, under a player's order, can't get there (the recall job's end or its appraisal), saving someone
-// (a Life lease or life-critical work within its grace), still on the way (its walk aboard is running: review departure-5),
-// else unknown (self-check 出港 (a): a reachable bot with no order should be back).
+// fixed order: downed, still on the way (its walk aboard is running, or it was called a moment ago: review departure-5, audit
+// departure-4 and reasons-3), hurt, under a player's order, can't get there or too dangerous (the recall job's end or its
+// appraisal; audit reasons-1), saving someone (a Life lease, a rescue within its grace), busy (a Ship lease, station work within
+// its grace or the crew's own sortie; audit departure-4, reasons-4, reasons-5), else unknown (self-check 出港 (a): a bot whose
+// walk aboard was found and that has no order should be back).
 // Players are named (counted) but never recalled; a player has no reason word unless downed or hurt. Said once per recall
 // when the recall wait runs out (departure.missing) and once per undock when the sub leaves with crew outside (departure.left,
 // names only when no departure ran: nobody was recalled); the
@@ -21,7 +23,9 @@ namespace CrewWorkPriorities
         /// <summary>The missing line and the left-behind line were said in this recall.</summary>
         private static bool missingSaid, leftSaid;
         /// <summary>The round's counts: back aboard after a recall, named missing, by reason, outside at the undock.</summary>
-        private static int back, missing, downed, hurt, ordered, unreachable, saving, onTheWay, unknown, left;
+        private static int back, missing, downed, hurt, ordered, unreachable, danger, saving, busy, onTheWay, players, unknown, left;
+        /// <summary>2.22.10 audit (reasons-3): this long (s) after the recall's start an ungranted bot reads 還在路上 (the board's next solves grant it).</summary>
+        private const double JustCalled = 5.0;
         /// <summary>Self-check 出港 (a): a reachable bot with no order named 不明 (0: it held).</summary>
         private static int unknownReachable;
         /// <summary>Scratch builders of the lines (reused; the lines are built once per recall).</summary>
@@ -37,7 +41,7 @@ namespace CrewWorkPriorities
         private static void ResetMissing()
         {
             missingSaid = leftSaid = false;
-            back = missing = downed = hurt = ordered = unreachable = saving = onTheWay = unknown = left = 0;
+            back = missing = downed = hurt = ordered = unreachable = danger = saving = busy = onTheWay = players = unknown = left = 0;
             unknownReachable = 0;
             grantedOrdered = 0;
         }
@@ -52,6 +56,7 @@ namespace CrewWorkPriorities
         /// <summary>The recall wait ran out (Recalling → Missing): one problem line and the radio name who is not back and why.</summary>
         private static void SayMissing(double now)
         {
+            DropGone();
             if (missingSaid || outside.Count == 0) { return; }
             missingSaid = true;
             BuildNames(now, count: true, reasons: true);
@@ -66,6 +71,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SayLeft(bool recalled)
         {
+            // 2.22.10 audit (crash-2): the last docked scan is up to 1 s old: who was removed or died since is not named or counted.
+            DropGone();
             if (leftSaid || outside.Count == 0) { return; }
             leftSaid = true;
             left += outside.Count;
@@ -115,16 +122,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// One crew member's reason for not being back (APPROX A-10.4, the first that holds): downed, hurt, under a player's order,
-        /// no way (this recall's walk aboard ended unreachable, failed or stalled, or the appraisal found no way), saving someone
-        /// (a Life lease, buddy aid, or life-critical work still within <see cref="CriticalGrace"/>), on the way (its recall
-        /// lease is live: a long walk is not a fault), else unknown; a player has none unless downed or hurt.
-        /// <paramref name="detail"/>: the zh-TW detail for the journal ("" : none).
+        /// One crew member's reason for not being back (APPROX A-10.4, the first that holds): downed; on the way (its recall
+        /// lease is live, or the recall started less than <see cref="JustCalled"/> s ago and the bot is not granted yet: a long
+        /// walk or a solve still to come is not a fault); hurt; under a player's order; no way (this recall's walk aboard ended
+        /// unreachable, failed or stalled, or the appraisal found no way; too dangerous when the appraisal's words say so);
+        /// saving someone (a Life lease, buddy aid, or a rescue or oxygen swap still within <see cref="CriticalGrace"/>); busy
+        /// (a Ship lease, station work within the grace, or the crew's own sortie); else unknown. A player has none unless
+        /// downed or hurt. <paramref name="detail"/>: the zh-TW detail for the journal ("" : none).
         /// </summary>
         private static WhyId ReasonOf(Character c, double now, out string detail)
         {
             detail = "";
             if (c.IsIncapacitated || c.IsUnconscious) { return WhyId.Downed; }
+            var lease = Leases.Of(c);
+            bool hasJob = recallJobs.TryGetValue(c, out var job);
+            // Review departure-5, audit departure-4: still walking under its recall job is on the way, also when hurt.
+            if (lease != null && hasJob && lease.Key.Equals(job.Offer.Key)) { return WhyId.OnTheWay; }
             if (MedicalKnowledge.NeedsCare(c)) { return WhyId.Hurt; }
             if (c.IsPlayer) { return WhyId.None; }
             if (Ordered(c)) { return WhyId.Ordered; }
@@ -136,18 +149,38 @@ namespace CrewWorkPriorities
             if (noWay.TryGetValue(c, out string block))
             {
                 detail = block ?? "";
-                return WhyId.Unreachable;
+                // Audit reasons-1: a walk refused as too risky is not "can't get there" (the appraisal's risk words, WhyOfWords).
+                return WorkBoard.WhyOfWords(block) == WhyId.Danger ? WhyId.Danger : WhyId.Unreachable;
             }
-            var lease = Leases.Of(c);
-            if ((lease != null && lease.Class == WorkClass.Life) || (staying.Contains(c) && now - recallAt < CriticalGrace) || BuddyAid.IsHelping(c)) { return WhyId.Saving; }
-            // Review departure-5: still walking under its recall job (a big outpost, a put-away first) is on the way, not unknown.
-            if (lease != null && recallJobs.TryGetValue(c, out var mine) && lease.Key.Equals(mine.Offer.Key)) { return WhyId.OnTheWay; }
+            bool stayingNow = staying.TryGetValue(c, out var stay) && now - recallAt < CriticalGrace;
+            if ((lease != null && lease.Class == WorkClass.Life) || (stayingNow && stay.Rescue) || BuddyAid.IsHelping(c)) { return WhyId.Saving; }
+            // Audit departure-4, reasons-4, reasons-5: Ship work that outranks the walk, station work in its grace, an own sortie.
+            if (lease != null && lease.Class == WorkClass.Ship)
+            {
+                detail = lease.Label ?? "";
+                return WhyId.Busy;
+            }
+            if (stayingNow)
+            {
+                detail = stay.What ?? "";
+                return WhyId.Busy;
+            }
+            if (OnSortie(c))
+            {
+                detail = "自己出擊支援";
+                return WhyId.Busy;
+            }
+            // Audit reasons-3: called a moment ago, not granted yet (the board's next solves grant it).
+            if (hasJob && !walking.ContainsKey(c) && now - recallAt < JustCalled) { return WhyId.OnTheWay; }
             // Unknown: what the roster says of the bot for its recall job, for the journal (null: it was free).
-            if (recallJobs.TryGetValue(c, out var job)) { detail = Roster.WhyNot(c, FreeNeed.For(job.Offer)) ?? ""; }
+            if (hasJob) { detail = Roster.WhyNot(c, RecallNeed(job.Offer)) ?? ""; }
             return WhyId.Other;
         }
 
-        /// <summary>Counts one named crew member for the round line; an unknown reason for a bot is self-check 出港 (a).</summary>
+        /// <summary>
+        /// Counts one named crew member for the round line; an unknown reason for a bot whose walk aboard the appraisal found is
+        /// self-check 出港 (a) (2.22.10 audit reasons-3: one never appraised is counted 不明 but is no self-check failure).
+        /// </summary>
         private static void Count(Character c, WhyId why, string detail)
         {
             missing++;
@@ -157,19 +190,29 @@ namespace CrewWorkPriorities
                 case WhyId.Hurt: hurt++; break;
                 case WhyId.Ordered: ordered++; break;
                 case WhyId.Unreachable: unreachable++; break;
+                case WhyId.Danger: danger++; break;
                 case WhyId.Saving: saving++; break;
+                case WhyId.Busy: busy++; break;
                 case WhyId.OnTheWay: onTheWay++; break;
+                // Audit reasons-6: a player is named, never recalled: counted as a player, so the buckets add up.
+                case WhyId.None: players++; break;
                 case WhyId.Other:
                     unknown++;
-                    unknownReachable++;
-                    Log.Problem(LogArea.Home, $"[CWP 自檢] 出港 (a)：{c.Name} 走得到、沒有命令，卻沒回船（原因不明{(detail.Length > 0 ? $"：{detail}" : "")}）");
+                    string tail = detail.Length > 0 ? $"：{detail}" : "";
+                    if (reachable.Contains(c))
+                    {
+                        unknownReachable++;
+                        Log.Problem(LogArea.Home, $"[CWP 自檢] 出港 (a)：{c.Name} 走得到、沒有命令，卻沒回船（原因不明{tail}）");
+                    }
+                    else { Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 沒回船，原因不明（這次召回還沒算過它的路{tail}）"); }
                     break;
             }
         }
 
         /// <summary>The round line (§10.2).</summary>
         internal static string RoundLine() =>
-            $"出港：召回 {recalls} 次、回船 {back} 人、沒回 {missing} 人（倒下 {downed}、受傷 {hurt}、命令 {ordered}、走不到 {unreachable}、在救人 {saving}、在路上 {onTheWay}、不明 {unknown}）、離港時在外面 {left} 人";
+            $"出港：召回 {recalls} 次、回船 {back} 人、沒回 {missing} 人（倒下 {downed}、受傷 {hurt}、命令 {ordered}、走不到 {unreachable}、太危險 {danger}、" +
+            $"在救人 {saving}、在忙 {busy}、在路上 {onTheWay}、玩家 {players}、不明 {unknown}）、離港時在外面 {left} 人";
 
         /// <summary>RESULT recalls: recalls this round.</summary>
         internal static int Recalls => recalls;

@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
             return $"{Bearings[side.Key]}方 {what}（{Meters(list[0], mainSub):0} 公尺）";
         }
 
-        /// <summary>What the turret faces, e.g. "聲納（Eric）發現 Moloch（左下方 45 公尺）".</summary>
+        /// <summary>What the turret faces, e.g. "聲納（Player1）發現 Moloch（左下方 45 公尺）".</summary>
         private static string Toward(Gun g, Submarine mainSub)
         {
             if (g.Lead == null) { return ""; }

@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
         /// <summary>Labels joined, or 無.</summary>
         private static string Labels(List<WorkOffer> offers) => offers.Count == 0 ? "無" : string.Join("、", offers.Select(o => o.Label));
 
-        /// <summary>What the players are seen doing ("Eric 在駕駛台"), or 無.</summary>
+        /// <summary>What the players are seen doing ("Player1 在駕駛台"), or 無.</summary>
         private static string PlayersDoing()
         {
             var words = new List<string>();

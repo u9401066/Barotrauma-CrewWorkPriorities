@@ -188,6 +188,11 @@ def notes(repo, shipped=None):
     text = read(repo, 'CrewWorkPriorities/priorities.xml')
     start = text.find('<CrewWorkPriorities ')
     out = {}
+    # 2.22.10 audit (release-2): the root element's own values (keys without a section, e.g. toppriority="59").
+    root = re.match(r'<CrewWorkPriorities\s([^>]*?)>', text[start:])
+    if root and shipped is not None:
+        for attr, value in re.findall(r'(\w+)="([^"]*)"', root.group(1)):
+            shipped.setdefault(attr.lower(), value)
     for m in NOTE_RUN.finditer(text[start:]):
         run, section_name, attrs = m.group(1), m.group(2), m.group(3)
         section = section_name.lower()
@@ -203,7 +208,9 @@ def notes(repo, shipped=None):
                 shipped.setdefault(key, value)
             sentence = None
             for flat in owned:
-                hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(="[^"]*")?\s*[：:]', flat)
+                # 2.22.10 audit (release-2): a bracket may stand between the value and the colon
+                # ('dockscope="true"（功能開關，立即生效）：'); a version prefix ('2.22.10：') before the name is fine as is.
+                hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(="[^"]*")?\s*(?:（[^）]*）\s*)?[：:]', flat)
                 if hit:
                     sentence = flat[hit.start():]
                     break
@@ -212,6 +219,14 @@ def notes(repo, shipped=None):
                 names = {a.lower() for a, _ in re.findall(r'(\w+)="([^"]*)"', attrs)}
                 general = [c for c in owned if (re.match(r'\w+', c) or [''])[0].lower() not in names]
                 sentence = general[0] if general else owned[0]
+            if sentence is None and value in ('true', 'false'):
+                # 2.22.10 audit (release-2): a switch with no "attr：" in its note: the clause from the first mention of the
+                # attribute ("takeover 技能接手：…", "（smell="true"）：…", "awayalerts="true"（預設）：…").
+                for flat in owned:
+                    hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(?![\w])', flat)
+                    if hit:
+                        sentence = flat[hit.start():]
+                        break
             if sentence is None:
                 continue
             sentence = re.split(r'(?<=[。；])', sentence, maxsplit=1)[0].strip().rstrip('；')
@@ -288,8 +303,10 @@ def settings_doc(repo, tsv):
             else:
                 span = ''
             out.append('| ' + ' | '.join([
-                # docs-11: a text key with no schema default shows the value priorities.xml ships.
-                f'`{name}`', KIND_WORDS[kind], cell(r['default'] or shipped.get(r['key'], '')), cell(span), APPLIES[layout.applies(r)],
+                # docs-11: a text key with no schema default shows the value priorities.xml ships; 2.22.10 audit (release-2):
+                # so does a key whose schema default is not a literal ("?", e.g. toppriority's LowestOrderPriority - 1).
+                f'`{name}`', KIND_WORDS[kind], cell(r['default'] if r['default'] not in ('', '?') else shipped.get(r['key'], r['default'])),
+                cell(span), APPLIES[layout.applies(r)],
                 cell(en.get(r['label'], '')), cell(zh.get(r['label'], '')), cell(note.get(r['key'], ''))]) + ' |\n')
     out.append('\n## Kept restore switches / 暫留的還原開關\n\n')
     out.append('Kept until 2.23 decides (D-10.1: no owner round on 2.22.8 or 2.22.9 yet). 留到 2.23 決定。\n\n')

@@ -135,10 +135,11 @@ namespace CrewWorkPriorities
             if (Phases.Skips(phase, cycles))
             {
                 RunLight(phase);
+                RunAfter(phase);
                 return;
             }
             var run = Phases.Run(phase);
-            if (run == null) { return; }
+            if (run == null) { RunAfter(phase); return; }
             long begin = Perf.Begin();
             try { run(); }
             catch (System.Exception e) { ModLog.Error($"相位「{Phases.Name(phase)}」", e); }
@@ -149,6 +150,16 @@ namespace CrewWorkPriorities
             Perf.FrameMark.Note(Phases.Name(phase));
             if (phase == Phase.Roster) { rosterMs = ms; }
             else if (phase == Phase.Solve && !double.IsNaN(rosterMs)) { Perf.FrameMark.Board(rosterMs + ms); }
+            RunAfter(phase);
+        }
+
+        /// <summary>2.22.10 audit (perf-1): the phase's diagnostic run (the trace's incident log), after its time was taken.</summary>
+        private static void RunAfter(Phase phase)
+        {
+            var after = Phases.After(phase);
+            if (after == null) { return; }
+            try { after(); }
+            catch (System.Exception e) { ModLog.Error($"相位「{Phases.Name(phase)}」之後的診斷", e); }
         }
 
         /// <summary>2.22.4 review (runtime-3): a deferred phase's light part on a skipped cycle, timed in its slot (not its budget).</summary>

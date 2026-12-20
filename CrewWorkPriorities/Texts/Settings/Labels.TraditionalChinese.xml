@@ -1023,7 +1023,7 @@
   <cwp.setting.boardfixes.dockhulls>港口通道房間不撞號</cwp.setting.boardfixes.dockhulls>
   <cwp.setting.boardfixes.dockhulls.desc>停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。關：只用房間號碼分。</cwp.setting.boardfixes.dockhulls.desc>
   <cwp.setting.boardfixes.dockscope>停靠時船上雜事先給船上的人</cwp.setting.boardfixes.dockscope>
-  <cwp.setting.boardfixes.dockscope.desc>停靠在自家哨站且平靜時，船上的保養和雜事先由船上的 bot 競標；船上沒人能做時，站內的 bot 才競標。關：原版的競標（每個有空的 bot 都競標）。</cwp.setting.boardfixes.dockscope.desc>
+  <cwp.setting.boardfixes.dockscope.desc>停靠在自家哨站且平靜時，船上的保養和雜事先由船上的 bot 競標；船上沒人能做時，站內的 bot 才競標。關：原版（沒有這個行為：不限定誰競標，通過空閒測試的每個 bot 都競標，和 2.22.9 一樣）。</cwp.setting.boardfixes.dockscope.desc>
   <cwp.setting.shipfixes.powerfeed>缺電有人處理</cwp.setting.shipfixes.powerfeed>
   <cwp.setting.shipfixes.powerfeed.desc>重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家（不自己開），反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電。需要缺電原因診斷：診斷關著時只剩電池充電（會印一行自檢）。關：只診斷不處理。</cwp.setting.shipfixes.powerfeed.desc>
   <cwp.setting.combatfixes.armedwindow>敵船穩住後不擋出艙</cwp.setting.combatfixes.armedwindow>

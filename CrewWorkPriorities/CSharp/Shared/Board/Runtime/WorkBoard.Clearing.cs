@@ -145,10 +145,11 @@ namespace CrewWorkPriorities
             int made = BidWith(offer, spec, bots, consider, need, scope: true);
             // 2.22.10 review (invariants-3): the docked scope never leaves work unbid. When every bot aboard it kept failed later
             // (appraisal, cost: unreachable, no tool, too far), the station bots bid as well (the scope is undone for this offer).
+            // 2.22.10 audit (perf-3): only the station bots the scope left out are asked again; the bots aboard made no bid.
             if (made == 0 && scopedNow > 0)
             {
                 DockScoped -= scopedNow;
-                made = BidWith(offer, spec, bots, consider, need, scope: false);
+                made = BidWith(offer, spec, bots, consider, need, scope: false, stationOnly: true);
             }
             // A cover request (Life with coverclass) saves no life by itself: the one asking goes anyway, so no life floor.
             if (consider && made == 0 && offer.Class == WorkClass.Life && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
@@ -202,14 +203,19 @@ namespace CrewWorkPriorities
             return left;
         }
 
-        /// <summary>One bidding pass with this need (<paramref name="scope"/>: with the docked scope); the number of finite bids (-1: a strike stopped it).</summary>
-        private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need, bool scope = true)
+        /// <summary>
+        /// One bidding pass with this need (<paramref name="scope"/>: with the docked scope; <paramref name="stationOnly"/>: only
+        /// the bots in our station, the docked scope's second pass); the number of finite bids (-1: a strike stopped it).
+        /// </summary>
+        private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need, bool scope = true,
+            bool stationOnly = false)
         {
             var key = offer.Key;
             candidates.Clear();
             foreach (var bot in bots)
             {
                 if (offer.PinnedTo != 0 && bot.ID != offer.PinnedTo) { continue; }
+                if (stationOnly && !HomeScope.InStation(bot)) { continue; }
                 try { if (Roster.WhyNot(bot, need) == null) { candidates.Add(bot); } }
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }

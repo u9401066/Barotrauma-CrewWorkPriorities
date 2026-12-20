@@ -41,7 +41,10 @@ namespace CrewWorkPriorities
                 End(lease, LeaseEnd.Reset, "持有者不在了", silent: true, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
-            bool unfit = lease.Hold != LeaseHold.Pinned && lease.Class != WorkClass.Life && Roster.Unfit(bot);
+            // 2.22.10 audit (departure-1): a job granted on its own free test without the Unfit claim (the departure recall's
+            // walk aboard) keeps a wounded holder; being downed still ends it below.
+            bool fitAsked = !(lease.Plan is BoardJob { Need: not null } && (lease.Need.Claims & FreeClaims.Unfit) == 0);
+            bool unfit = fitAsked && lease.Hold != LeaseHold.Pinned && lease.Class != WorkClass.Life && Roster.Unfit(bot);
             if (unfit)
             {
                 End(lease, LeaseEnd.Unfit, "受傷或不適合值勤", silent: false, EndCause.Unfit, Audit.Mechanism.Sweep);

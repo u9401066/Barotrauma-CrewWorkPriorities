@@ -32,8 +32,12 @@ namespace CrewWorkPriorities
         private static double recallAt;
         /// <summary>The station things already put away (or tried) in this recall.</summary>
         private static readonly HashSet<Item> leftTried = new HashSet<Item>();
-        /// <summary>The bots finishing a life-critical job first in this recall (said once each).</summary>
-        private static readonly HashSet<Character> staying = new HashSet<Character>();
+        /// <summary>
+        /// The bots finishing a life-critical job first in this recall (said once each), with what it is (zh-TW) and whether it
+        /// saves someone (a rescue or an oxygen swap; 2.22.10 audit reasons-4: a top-up, a station fire, leak or repair is
+        /// station work, named 在忙別的).
+        /// </summary>
+        private static readonly Dictionary<Character, (string What, bool Rescue)> staying = new Dictionary<Character, (string, bool)>();
         /// <summary>The sub's things already picked up (or tried) in this recall.</summary>
         private static readonly HashSet<Item> alongTried = new HashSet<Item>();
         /// <summary>Review cleanup-4: the station things counted as left behind in this recall (each once, after it really went).</summary>

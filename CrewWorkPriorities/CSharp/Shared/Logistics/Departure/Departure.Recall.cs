@@ -6,8 +6,10 @@
 // aboard (AIObjectiveGoAboard, added by the actuator: no direct AddObjective, R38; Ref R138, spec R-10.4, idea only:
 // v1.15.40.0 AIObjectiveManager.cs :108-131, AddObjective replaces a same-type objective, so only the broker adds one). A player is
 // never recalled (named only); a bot under a player's order is not recalled (named 被命令了); a bot on life-critical work
-// finishes it for CriticalGrace. The objective is allowed in an NPC outpost (AllowInFriendlySubs; Ref R147, derived: v1.15.40.0
-// Characters/AI/Objectives/AIObjective.cs :306-338, the outpost's TeamID is FriendlyNPC) and in our own station (its TeamID is the crew's).
+// finishes it for CriticalGrace. The objective is allowed in any sub (AllowInAnySub, 2.22.10 audit departure-2: an abandoned
+// outpost's TeamID is None and fails every other branch; Ref R147, derived: v1.15.40.0 Characters/AI/Objectives/AIObjective.cs
+// :306-338). 2.22.10 audit (departure-1): a wounded or off-duty bot is recalled too (the job's own free test leaves the Unfit
+// claim out: the walk aboard is its way to care, as in 2.22.9); only a downed one is not.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -37,6 +39,8 @@ namespace CrewWorkPriorities
         private static readonly Func<Hull, bool> dryRoom = h => !h.IsWetRoom && h.WaterPercentage < 30f;
         /// <summary>Recall jobs granted this round to a player or a bot under a player's order (self-check 出港 (b); 0: it held).</summary>
         private static int grantedOrdered;
+        /// <summary>2.22.10 audit (reasons-3): the bots this recall's appraisal found a way aboard for (the self-check's 走得到).</summary>
+        private static readonly HashSet<Character> reachable = new HashSet<Character>();
 
         /// <summary>
         /// The crew outside the sub now (APPROX A-10.8): living humans of our crew, bots we run and players, never a dweller, in a
@@ -70,13 +74,58 @@ namespace CrewWorkPriorities
             foreach (var c in outside) { recalled.Add(c); }
         }
 
-        /// <summary>A bot that goes aboard now: ours to recall, able, and not under a player's order.</summary>
+        /// <summary>A bot that goes aboard now: ours to recall, there, alive, able, and not under a player's order (2.22.10 audit crash-1: not removed or dead).</summary>
         private static bool Recallable(Character c) =>
-            c != null && !c.IsPlayer && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !Ordered(c);
+            c != null && !c.Removed && !c.IsDead && !c.IsPlayer && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !Ordered(c) && !OnSortie(c);
 
-        /// <summary>The bot follows a player's order (an order, or the escort's): the player's order wins, it is not recalled.</summary>
+        /// <summary>
+        /// The bot follows a player's order (an order, or a player's escort order): the player's order wins, it is not recalled.
+        /// 2.22.10 audit (reasons-5): the crew's own sortie is no player's order (Escort.HasPlayerOrders, as 2.22.6.1 H7 in Armory).
+        /// </summary>
         private static bool Ordered(Character c) =>
-            (c?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && (m.CurrentOrder != null || Escort.HasActiveOrders(m));
+            (c?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && (m.CurrentOrder != null || Escort.HasPlayerOrders(m));
+
+        /// <summary>
+        /// 2.22.10 audit (reasons-5): the bot is on the crew's own sortie (reinforcement or boarding: no player's order). It
+        /// stays with its charge as before (not recalled), but is named 在忙別的, never 被命令了.
+        /// </summary>
+        private static bool OnSortie(Character c) =>
+            (c?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && m.CurrentOrder == null && !Escort.HasPlayerOrders(m)
+            && Escort.HasActiveOrders(m);
+
+        /// <summary>2.22.10 audit (departure-3): the bots outside the recall would send aboard now (a departure starts only for them).</summary>
+        private static int Sendable()
+        {
+            int n = 0;
+            for (int i = 0; i < outside.Count; i++)
+            {
+                if (Recallable(outside[i])) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 2.22.10 audit (crash-1): the sub left during the recall: who was outside is forgotten at once (the jobs' Wanted says no,
+        /// no walk is granted toward a sub that left; the missing and left lines were said from the last docked scan).
+        /// </summary>
+        private static void ForgetOutside()
+        {
+            outside.Clear();
+            outsideSet.Clear();
+            walking.Clear();
+        }
+
+        /// <summary>2.22.10 audit (crash-2): drops who was removed or died since the last docked scan (never named as left behind).</summary>
+        private static void DropGone()
+        {
+            for (int i = outside.Count - 1; i >= 0; i--)
+            {
+                var c = outside[i];
+                if (c != null && !c.Removed && !c.IsDead) { continue; }
+                outside.RemoveAt(i);
+                if (c != null) { outsideSet.Remove(c); }
+            }
+        }
 
         /// <summary>
         /// The recall starts (Checking or Ready → Recalling): the recall's sets start over, one key line names who is outside
@@ -95,16 +144,21 @@ namespace CrewWorkPriorities
             recalled.Clear();
             ClearJobs();
             NewRecall();
-            int bots = 0, players = 0, underOrders = 0;
+            int bots = 0, players = 0, underOrders = 0, down = 0, sortie = 0;
             foreach (var c in outside)
             {
                 recalled.Add(c);
                 if (c.IsPlayer) { players++; }
                 else if (Ordered(c)) { underOrders++; }
+                else if (OnSortie(c)) { sortie++; }
+                // 2.22.10 audit (reasons-6): a downed bot gets no job (Recallable), so it is not counted as sent.
+                else if (c.IsIncapacitated) { down++; }
                 else { bots++; }
             }
             Log.Key(LogArea.Home, $"[CWP 出港] 召回（{portName}）：在船外 {outside.Count} 人 → 工作板派回船 {bots} 人" +
-                $"{(underOrders > 0 ? $"；被命令的 {underOrders} 人不叫" : "")}{(players > 0 ? $"；玩家 {players} 人只點名" : "")}；救命的工作最多再做 {CriticalGrace:0} 秒");
+                $"{(underOrders > 0 ? $"；被命令的 {underOrders} 人不叫" : "")}{(sortie > 0 ? $"；自己出擊支援的 {sortie} 人不叫" : "")}" +
+                $"{(down > 0 ? $"；倒下的 {down} 人不叫" : "")}" +
+                $"{(players > 0 ? $"；玩家 {players} 人只點名" : "")}；救命的工作最多再做 {CriticalGrace:0} 秒");
             var speaker = Speech.Anyone(c => Speech.IsJob(c, "captain"));
             Speech.Say(speaker, Talk.Report, Topic.Readiness, Lines.Get("departure.recall", "要開船了，在[place]的人回船！", ("place", portName)),
                 "cwprecall", 60f, crew: true);
@@ -119,6 +173,7 @@ namespace CrewWorkPriorities
             recallEnds.Clear();
             noWay.Clear();
             walking.Clear();
+            reachable.Clear();
         }
 
         /// <summary>
@@ -134,7 +189,8 @@ namespace CrewWorkPriorities
                 if (!Recallable(c) || c.AIController is not HumanAIController ai) { continue; }
                 if (now - recallAt < CriticalGrace && LifeJob(c, ai.ObjectiveManager, out string stayId, out string stayItem) is string what)
                 {
-                    if (staying.Add(c))
+                    // 2.22.10 audit (reasons-4): only a rescue or an oxygen swap is "saving someone"; the rest is station work.
+                    if (staying.TryAdd(c, (what, stayId is "departure.stay.rescue" or "departure.stay.oxygen")))
                     {
                         Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先做完{what}再上船（最多 {CriticalGrace:0} 秒）");
                         // Review experience-8: a line id per kind of work (three languages), the item's name from the game.
@@ -163,13 +219,15 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = (bot, o) => Appraise(bot, c, room),
                 ActFor = bot => ActFor(bot, c, room),
-                Wanted = () => RecallOn && outsideSet.Contains(c) && Recallable(c),
+                Wanted = () => RecallOn && port != null && outsideSet.Contains(c) && Recallable(c),
                 Ended = (lease, end, why) =>
                 {
                     if (walking.TryGetValue(c, out var walk) && walk == lease) { recallEnds[c] = (lease.EndCause, why); }
                 },
                 Priority = () => RecallPriority(c),
                 Group = "回船",
+                // 2.22.10 audit (departure-1): the free test without the Unfit claim (a wounded or off-duty bot walks aboard too).
+                Need = RecallNeed,
             }, c);
             recallJobs[c] = job;
             return job;
@@ -180,9 +238,23 @@ namespace CrewWorkPriorities
         {
             if (bot != c) { return Appraisal.Blocked("叫的是別人"); }
             var a = BoardJobs.ChoreAppraisal(bot, room, 0f, WorkClass.Support);
-            if (a.Feasible) { noWay.Remove(c); }
+            if (a.Feasible)
+            {
+                noWay.Remove(c);
+                reachable.Add(c);
+            }
             else { noWay[c] = a.Block; }
             return a;
+        }
+
+        /// <summary>
+        /// 2.22.10 audit (departure-1): the recall job's free test: the offer's default (far, escaping bots out) without the Unfit
+        /// claim; a wounded bot's walk aboard is its way to care (2.22.9's SendAboard sent it; a downed one is not Recallable).
+        /// </summary>
+        private static FreeNeed RecallNeed(WorkOffer offer)
+        {
+            var need = FreeNeed.For(offer);
+            return new FreeNeed(need.Kind, need.Class, need.BusyAbove, need.Site, need.Flags, need.Claims & ~FreeClaims.Unfit);
         }
 
         /// <summary>

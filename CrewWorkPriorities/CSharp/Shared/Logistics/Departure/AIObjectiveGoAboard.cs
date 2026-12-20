@@ -11,6 +11,11 @@ namespace CrewWorkPriorities
     {
         public override Identifier Identifier { get; set; } = "cwp go aboard".ToIdentifier();
         public override bool AllowInFriendlySubs => true;
+        /// <summary>
+        /// 2.22.10 audit (departure-2): allowed in any sub, as AIObjectiveComeAboard: an abandoned outpost's TeamID is None and
+        /// fails vanilla's other branches (AIObjective.IsAllowed), which abandoned the walk at once; the goal is always the crew's own sub.
+        /// </summary>
+        public override bool AllowInAnySub => true;
 
         private AIObjectiveGoTo goTo;
         private readonly Hull room;

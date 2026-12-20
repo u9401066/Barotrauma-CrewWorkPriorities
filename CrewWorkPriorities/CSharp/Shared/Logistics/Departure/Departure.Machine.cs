@@ -87,12 +87,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The event of this second (pure; checked by cwp:selftest), or none. Idle: a player at the helm for
+        /// The event of this second (pure; checked by cwp:selftest), or none. <paramref name="outside"/>: in Checking and Ready
+        /// the bots the recall would send aboard, else the crew outside (2.22.10 audit departure-3). Idle: a player at the helm for
         /// <paramref name="dwell"/> s since the dock, docked, after the round's start window and the cooldown, and taken after
         /// the last departure ended (a player who stays at the helm after a departure ended starts no new one until he takes
         /// it again). Then, in this order: undocked; nobody at the helm for <see cref="RecallRelease"/> s (every state: review
-        /// invariants-2, Missing is Held by the helm too, so all aboard never enters Ready without a player there); someone of
-        /// the crew outside (Checking, Ready) or nobody any more (Recalling, Missing).
+        /// invariants-2, Missing is Held by the helm too, so all aboard never enters Ready without a player there); a bot to
+        /// recall outside (Checking, Ready) or nobody of the crew outside any more (Recalling, Missing).
         /// </summary>
         internal static DepartureEvent? NextEvent(DepartureState state, bool docked, double helmFor, double noHelmFor, double roundTime,
             double sinceEnd, bool helmAfterEnd, float dwell, int outside)
@@ -187,19 +188,22 @@ namespace CrewWorkPriorities
             double helmFor = double.IsNaN(helmSince) ? 0 : now - helmSince;
             double noHelmFor = double.IsNaN(noHelmSince) ? 0 : now - noHelmSince;
             bool helmAfterEnd = !double.IsNaN(helmSince) && helmSince >= recallEndedAt;
+            // 2.22.10 audit (departure-3): a departure starts a recall (Checking, Ready → Stepped) only for a bot it can send
+            // aboard; players, bots under orders and the downed outside are named in the missing and left lines only.
+            int asked = state is DepartureState.Checking or DepartureState.Ready ? Sendable() : outside.Count;
             var ev = NextEvent(state, docked != null, helmFor, noHelmFor, now - WorldState.RoundStart, now - recallEndedAt, helmAfterEnd,
-                HomeScope.Settings.RecallDwell, outside.Count);
+                HomeScope.Settings.RecallDwell, asked);
             string why = ev.HasValue ? WhyOf(ev, player) : null;
             var (next, changed, timedOut) = m.Step(DepartureKey, ev, now, why);
             if (changed) { Changed(state, next, ev, timedOut, now); }
             // Review departure-1, experience-5: undocked while no departure ran (the round's start window, the cooldown, or a
             // departure that ended in this dock): who was outside at the last docked second is still named, once per undock
-            // (names only: nobody was recalled, so there is no reason and no self-check).
-            if (undocked && state == DepartureState.Idle)
+            // (names only: nobody was recalled, so there is no reason and no self-check). 2.22.10 audit (crash-4): also from
+            // Checking or Ready (no recall ran yet: a check that found someone in the same second, or only players outside).
+            if (undocked && state is DepartureState.Idle or DepartureState.Checking or DepartureState.Ready)
             {
                 SayLeft(recalled: false);
-                outside.Clear();
-                outsideSet.Clear();
+                ForgetOutside();
             }
             // Review departure-2: at our station the station's work stays shut for the whole departure (Checking, Ready,
             // Recalling, Missing), as 2.22.9's helm hold did; a bot is never sent back into the station while the pilot waits.
@@ -234,7 +238,12 @@ namespace CrewWorkPriorities
                     StartRecall(now);
                     break;
                 case DepartureState.Missing:
-                    if (ev == DepartureEvent.Undocked) { SayLeft(recalled: true); }
+                    if (ev == DepartureEvent.Undocked)
+                    {
+                        SayLeft(recalled: true);
+                        // 2.22.10 audit (crash-1): the sub left: no walk toward it (the jobs' Wanted says no from now on).
+                        ForgetOutside();
+                    }
                     else { SayMissing(now); }
                     break;
                 case DepartureState.Ready:

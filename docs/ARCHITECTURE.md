@@ -591,7 +591,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.1 | 2.22.10 | A converted module timer's first run waits a fixed offset no longer than its step at round start (Cadence's D11 rule); life-critical modules use `Cadence.DueNow` (no offset) (`Cadence.Due`) | code |
 | A-10.2 | 2.22.10 | `ShipMode.Gate` is computed once a second in phase 4; a gate's answer can be up to 1 s old (`ShipMode.Gate`). While the mode is not live (round start, a tick fault) a gate answers from the old flags (`ShipSignalSource.FlagGate`); its Calm is 2.22.9's fallback plus no damage team or fire team at work, stricter than 2.22.9 (a follow-up care job waits for them; 2.22.10 recheck 4) | code |
 | A-10.3 | 2.22.10 | The Steam description and change note are kept at most 7,800 UTF-8 bytes, under Steam's 8,000 read either as characters or bytes (`.githooks/doccheck.py` STEAM, Ref R141). doc-only: the site is a hook script | doc-only |
-| A-10.4 | 2.22.10 | A crew member not back from the departure recall gets the first matching reason in a fixed order: downed, hurt, ordered, unreachable, saving someone (only while a life lease or the 60 s grace holds), still on the way (its recall walk is live; 2.22.10 review), unknown (`Departure.Missing`) | code |
+| A-10.4 | 2.22.10 | A crew member not back from the departure recall gets the first matching reason in a fixed order: downed, still on the way (its recall walk is live, or it was called under 5 s ago and not granted yet; 2.22.10 review and audit), hurt, ordered, unreachable or too dangerous (the walk's end, or the appraisal's block read by `WhyOfWords`), saving someone (a life lease, buddy aid, or a rescue or oxygen swap within the 60 s grace), busy (a Ship lease, other station work within the grace, the crew's own sortie), unknown (`Departure.Missing`; self-check 出港 (a) only when this recall's appraisal found the walk) | code |
 | A-10.5 | 2.22.10 | Recovery's once-a-second tick runs in phase 4 instead of phase 2 (2/8 s later within the second) (`Recovery.Tick`, App/Wiring) | code |
 | A-10.6 | 2.22.10 | The recall wait (`<Departure recallwait>`, 90 s) before naming who is missing (`Hysteresis`) | code |
 | A-10.7 | 2.22.10 | The chart signature for the over-60 % water band and `Passable` changes is debounced 2 s; lethal changes rebuild at once (`HullChart`) | code |
@@ -957,7 +957,7 @@ files select them; the runtime self-checks print only on failure (`cwp_board che
 | # | Invariant | Static check | Self-check |
 | --- | --- | --- | --- |
 | V1 | The board is the only broker | lint R23, R38 (`.AddObjective(` outside `Board/Execution/` only with `// V1 reflex:`, `order:` or `grant:`); INSPECT CWP121 (every work kind has a `KindSpec`) | 不變式 (a) |
-| V1b | Every module timer staggered | lint R20 (`Cadence.Due`/`DueNow`, or `// R20 instance:`/`hold:`) | 計時器 (a), (b) |
+| V1b | Every module timer of the form R20 matches (a bare `if (now < next) return;` or `if (now - last < gap) return;`) goes through `Cadence`; timers in a compound condition or a `now >= next` block are not covered yet (2.23) | lint R20 (`Cadence.Due`/`DueNow`, or `// R20 instance:`/`hold:`) | 計時器 (a), (b) |
 | V2 | Every life weighs 1; Life > Ship > Rest | CWP102 | 不變式 (b) |
 | V3 | Never a second casualty | INSPECT CWP122 (every `KindSpec` sets a risk or says why not) | 不變式 (c) |
 | V4 | Players first: counted, never assigned; their orders win | the lease guard; CWP120 | 不變式 (d), 出港 (b) |
@@ -1177,10 +1177,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 - **Refactoring is checked in the compiled code.** `inspect.ps1 compare` checks whether two builds do the same thing,
   method by method (see [TESTING](TESTING.md#checking-a-refactoring)). The split into submodules in 2.15.0 was checked
   this way: 2361 of 2385 methods were identical, and each of the other 24 is a deliberate change.
-- **Deterministic timer offsets, no jitter (D11, 2.22.4).** With the slicer on, `Cadence.Due` offsets a timer's first
+- **Deterministic timer offsets, no jitter (D11, 2.22.4).** `Cadence.Due` offsets a timer's first
   due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
   period, so the timers that use it stop firing on the same frame. No `Random`: rates stay exact and a round replays the
-  same. Steps of 1 s or less, and the slicer off, get no offset. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
+  same. Since 2.22.9 (the slicer retired) every `Due` with a step over 1 s gets the offset; steps of 1 s or less and
+  `Cadence.DueNow` never do. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
   Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) got no offset. 2.22.10 moves the
   module timers onto `Cadence.Due`, or `Cadence.DueNow` (no first-run offset) for life-critical modules; a per-object
   back-off stays and is tagged `// R20 instance:` (A-10.1, lint R20, self-check 計時器).

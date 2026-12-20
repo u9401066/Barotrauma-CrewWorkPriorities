@@ -317,10 +317,10 @@ invariant_fail dock_scoped`).
 
 | What changed (switch) | Look for |
 | --- | --- |
-| Departure recall (`<Departure recall recallwait>`) | Docked anywhere after the round's first 300 s, a player at the helm for `<Home recalldwell>` s counted from the docking: `[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船` (key); bots walk back as board jobs; after `recallwait` s, if someone is not back, `[CWP 出港] 沒回船（90 秒）：<name>（倒下了｜受傷｜被命令了｜走不到：…｜在救人｜還在路上｜不明）` (problem). The recall then keeps going while a player holds the helm; it ends when nobody has held it for 15 s, everyone is aboard, or the sub undocks. Undocking with someone outside: `離港時還在外面：…`, once per undock, also when no recall ran. A bot following your order is named 被命令了 and never moved. Board's job kind off or isolated: one orange `[CWP 出港] 工作板的 job 沒開…出港交給原版` and no recall. Round line 出港 (with 在路上); RESULT `recalls recall_back recall_missing recall_left recall_unknown`. `recall_unknown` above 0 for a reachable, unordered bot is a bug to send. A station item stuck in a bot's hands: orange `放不下…（卡在手上），帶著回船`. |
+| Departure recall (`<Departure recall recallwait>`) | Docked anywhere after the round's first 300 s, a player at the helm for `<Home recalldwell>` s counted from the docking: `[CWP 出港] 召回（…）：在船外 n 人 → 工作板派回船` (key); bots walk back as board jobs; after `recallwait` s, if someone is not back, `[CWP 出港] 沒回船（90 秒）：<name>（倒下了｜受傷｜被命令了｜走不到：…｜太危險：…｜在救人｜在忙別的：…｜還在路上｜不明）` (problem). The recall then keeps going while a player holds the helm; it ends when nobody has held it for 15 s, everyone is aboard, or the sub undocks. Undocking with someone outside: `離港時還在外面：…`, once per undock, also when no recall ran. A bot following your order is named 被命令了 and never moved; a wounded bot is recalled too (2.22.10 audit), a downed one only named. Board's job kind off or isolated: one orange `[CWP 出港] 工作板的 job 沒開…出港交給原版` and no recall. Round line 出港 (with 在路上 and 玩家); RESULT `recalls recall_back recall_missing recall_left recall_unknown`. A `[CWP 自檢] 出港 (a)` line (an unordered bot whose walk aboard the appraisal found, named 不明) is a bug to send. A station item stuck in a bot's hands: orange `放不下…（卡在手上），帶著回船`. |
 | Docked chores scope (`<BoardFixes dockscope>`) | Docked at your station and calm: the sub's upkeep and chores go to the crew aboard first; one verbose `[CWP 工作板]` line per round when it first happens; when nobody aboard can do it, the station bots bid again. RESULT `dock_scoped`. |
 | Timers on `Cadence` (V1b) | The 效能 round line's 「計時器：錯開 k 個、同一幀最多 p 個」 (the staggered timers: steps above 1 s); RESULT `timers_peak`. There is no separate 效能 line: a frame with more than 12 of them is the self-check failure `計時器 (a)：錯開的計時器（步長超過 1 秒）同一幀到期不超過 12 個` with 「同一幀到期最多 n 個（第 s 秒）」, printed by `cwp_board check` or the automatic check about a minute into the round. |
-| Ledger recount without allocations | The 庫存 round line's 「重算 平均 a 毫秒、最慢 b 毫秒」. |
+| Ledger recount without allocations | The 庫存 round line's 「重算 平均 a 毫秒、最慢 b 毫秒（整個帳 最慢 c 毫秒）」: a and b time the rows' count alone (`StockTargets.CountRows`, the allocation-free part); c is the whole ledger pass with the 30 s slow rows and the sea plan (`PlanSea` still uses LINQ, to 2.23). |
 | Reasons as ids (`WhyId`) | Spoken "nobody can go" lines in the host's language, never a Chinese reason word in an English or Simplified Chinese line; RESULT `why_none` 0. |
 | Invariants as checks | RESULT `invariant_fail` 0; no red 不變式 line. |
 | Kept switches (batch B) | The settings window's tab 進階（暫留，2.23 決定）; with the defaults no 交給原版 line in a normal round. |
@@ -842,14 +842,17 @@ These mistakes have led to wrong conclusions before:
   last), a station room's trouble (more than half under water, a breach with water behind it, a fire; never its air) and
   the station's level (rooms with people → life-critical, only empty ones → ordinary), that a station room never feeds
   the sub's crisis, what a bot puts down before walking aboard (`MustLeaveBehind`: the station's things, a worn station
-  suit too unless it still needs it on), the recall's states (`Departure.RecallNext`: helm 7 s no, 9 s yes; not in the round's
-  first 5 minutes, nor within 60 s of the last one, nor undocked; held at 14 s without a player at the helm, released at
-  15 s; undocking ends it, docking again resets it), and who hears which news across the two places (`SubAlert.Heard`).
+  suit too unless it still needs it on), the departure machine's event (2.22.10 `Departure.NextEvent`: helm 7 s no, 9 s
+  yes; not in the round's first 5 minutes, nor within 60 s of the last departure, nor undocked, nor before the helm is
+  taken again after one ended; the check with a bot to recall outside → Stepped (recall), else Checked; Recalling held at 14 s
+  without a player at the helm, released at 15 s, everyone back → AllAboard; Missing waits while a player holds the helm;
+  undocked → Undocked), and who hears which news across the two places (`SubAlert.Heard`).
   All pure, with or without the DLC; they also ran once outside the game against the built DLL (46 of 46). Nothing of it
   ran in the game: docked at your own station, start a fire or a leak in the station with and without people there and
-  watch `[CWP 損管] 哨站：…`, `[CWP 哨站] X 先不做哨站的…` and who goes; sit at the sub's helm for 8 s and watch
-  `[CWP 哨站] … 要開船了`, the bots putting down station things and walking aboard, and `出航召回結束` 15 s after leaving
-  the helm; check the `哨站損管：…｜出航召回：…` line of `cwp_status`.
+  watch `[CWP 損管] 哨站：…`, `[CWP 哨站] X 先不做哨站的…` and who goes; after the round's first 5 minutes, with a bot
+  in the station, sit at the sub's helm for `<Home recalldwell>` s (8 by default, counted from the docking) and watch
+  `[CWP 出港] 召回（…）`, the bots putting down station things and walking aboard, and `[CWP 出港] 召回結束：…` 15 s
+  after leaving the helm; check the `哨站損管：…｜出航召回：…` line of `cwp_status`.
 - **People at home** (2.20.6; `PeopleChecks` in `cwp:selftest`, 21 checks; no scenario of its own): where someone without
   air is taken (`HomeScope.RankBreathable`: the patient's own place 30 m closer, so a room 20 m away on this side beats one
   15 m away across the hatch but not one 5 m away against 40 m; never a room under `breathe` or one a drag gave up on;

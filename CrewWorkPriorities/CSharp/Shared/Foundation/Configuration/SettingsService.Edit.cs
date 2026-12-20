@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         private static string TailCode() =>
             (LastLoadLine.Length > 0 && !Config.LastLoadOk ? ",reloadfail" : "") + (UserSettings.SwitchedOff ? ",fileoff" : "");
 
-        /// <summary>"[CWP 設定] 房主 Eric 改了 3 項：shipfixes.evacmargin 15→20、…（預設組合：平衡（已修改））" (§8.1).</summary>
+        /// <summary>"[CWP 設定] 房主 Player1 改了 3 項：shipfixes.evacmargin 15→20、…（預設組合：平衡（已修改））" (§8.1).</summary>
         private static string ChangeLine(string who, string did, List<string> changes) => changes.Count == 0
             ? $"[CWP 設定] {who} 套用：沒有改變（和現在一樣）{Tail()}"
             : $"[CWP 設定] {who} {did} {changes.Count} 項：{List(changes)}{PresetTail()}{Tail()}";

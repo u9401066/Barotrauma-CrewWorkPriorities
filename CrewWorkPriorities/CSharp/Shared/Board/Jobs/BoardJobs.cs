@@ -61,6 +61,11 @@ namespace CrewWorkPriorities
         /// and read only by the feature that published the job; the board never looks inside. Null: none.
         /// </summary>
         public object State;
+        /// <summary>
+        /// 2.22.10 audit (departure-1): the job's own free test (the Job kind's NeedOf), e.g. the departure recall's, which lets
+        /// a wounded bot walk aboard. Null: the offer's default (<see cref="FreeNeed.For"/>).
+        /// </summary>
+        public Func<WorkOffer, FreeNeed> Need;
     }
 
     /// <summary>
@@ -210,6 +215,8 @@ namespace CrewWorkPriorities
             Cost = (bot, offer) => Appraise(bot, offer) is var a && a.Feasible ? a.Seconds : float.PositiveInfinity,
             Act = Act,
             OnEnd = Ended,
+            // 2.22.10 audit (departure-1): a job with its own free test asks it; the others the offer's default.
+            NeedOf = offer => Of(offer.Key)?.Need is Func<WorkOffer, FreeNeed> need ? need(offer) : FreeNeed.For(offer),
             // 2.22.7 (K2): a job with its own fixed priority keeps it while leased (as Actuator.FixedPriority for an un-leased run).
             Band = (lease, objective, ruled) => leased.TryGetValue(lease, out var job) && job.Priority != null ? job.Priority() : float.NaN,
             // 2.22.9 (K3 merge): read by the clearing's budget post-pass (WorkBoard.BudgetPass) before the grants are applied.

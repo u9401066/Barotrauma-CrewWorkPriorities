@@ -9,8 +9,10 @@ namespace CrewWorkPriorities
     /// <summary>The 2.22.10 round lines and RESULT fields.</summary>
     internal static partial class Outcomes
     {
-        /// <summary>The stock ledger's own perf slot (StockLedger.Count.cs: <c>Perf.Own("庫存帳")</c>).</summary>
+        /// <summary>The stock ledger's own perf slot (StockLedger.Count.cs: <c>Perf.Own("庫存帳")</c>): the whole pass.</summary>
         private const string LedgerPerf = "庫存帳";
+        /// <summary>2.22.10 audit (perf-2): the rows' count alone (StockLedger.Count.cs: <c>Perf.Part("庫存重算")</c>), the 重算.</summary>
+        private const string RecountPerf = "庫存重算";
 
         /// <summary>Registers the 2.22.10 round lines (each "" when its area had nothing this round).</summary>
         private static void RegisterConsolidation()
@@ -26,15 +28,16 @@ namespace CrewWorkPriorities
             Departure.Recalls + Departure.RecallLeft == 0 ? "" : Departure.RoundLine();
 
         /// <summary>
-        /// The 庫存 line (§10.2): the ledger's own line, then "｜重算 平均 a 毫秒、最慢 b 毫秒" (the recount's own perf slot, after
-        /// Perf's warm-up). "" when the ledger has nothing to say.
+        /// The 庫存 line (§10.2): the ledger's own line, then "｜重算 平均 a 毫秒、最慢 b 毫秒（整個帳 最慢 c 毫秒）": the rows'
+        /// count alone (2.22.10 audit perf-2: the allocation-free part), then the whole pass with the slow rows and the sea
+        /// plan (after Perf's warm-up). "" when the ledger has nothing to say.
         /// </summary>
         private static string StockLine()
         {
             string line = StockLedger.RoundLine();
             if (string.IsNullOrEmpty(line) || !Perf.Warm || Perf.MaxMs(LedgerPerf) <= 0.0) { return line; }
-            return string.Format(CultureInfo.InvariantCulture, "{0}｜重算 平均 {1:0.00} 毫秒、最慢 {2:0.00} 毫秒", line,
-                Perf.AvgMs(LedgerPerf), Perf.MaxMs(LedgerPerf));
+            return string.Format(CultureInfo.InvariantCulture, "{0}｜重算 平均 {1:0.00} 毫秒、最慢 {2:0.00} 毫秒（整個帳 最慢 {3:0.00} 毫秒）", line,
+                Perf.AvgMs(RecountPerf), Perf.MaxMs(RecountPerf), Perf.MaxMs(LedgerPerf));
         }
 
         /// <summary>

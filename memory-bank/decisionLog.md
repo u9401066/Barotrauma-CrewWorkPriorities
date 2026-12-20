@@ -9,6 +9,29 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G32 - 2026-12-21 - 2.22.10 release audit 1: the recall's free test, reasons and buckets, diagnostics out of the budgets
+
+- Context: the first release audit of the 2.22.10 candidate (23 verified findings: crash-1/2/4, departure-1..5,
+  timers-1/2, gates-2, reasons-1/3/4/5/6/7/9, perf-1..3, release-1..3).
+- Decision:
+  - `BoardJob.Need` (appended): a job's own free test, read by the Job kind's NeedOf. The recall's need drops the Unfit
+    claim, and the lease sweep keeps a wounded holder of such a job (a downed one is still let go): wounded bots walk
+    aboard again, as 2.22.9's SendAboard did. `AIObjectiveGoAboard.AllowInAnySub` (abandoned outposts are TeamID None).
+  - The departure starts a recall (Checking/Ready → Stepped) only for a Recallable bot outside; players, ordered, downed
+    and sortie bots are only named. The crew's own sortie is no player's order (Escort.HasPlayerOrders) and reads Busy.
+    An undock from Checking/Ready names who was outside; an undock during the recall forgets the outside set at once;
+    who was removed or died since the last scan is dropped before a line.
+  - ReasonOf: OnTheWay (live recall lease, or ungranted under 5 s) before Hurt; Danger split from Unreachable by
+    WhyOfWords; Saving only for a rescue or oxygen swap in the grace; Busy for a Ship lease, other station work in the
+    grace or a sortie. Self-check 出港 (a) only for a bot this recall's appraisal found a way for. Round line buckets 太危險,
+    在忙, 玩家 (digest keys recall_danger, recall_busy, recall_players).
+  - `Phases.SetAfter`: the trace's incident log runs after phase 7, outside its timing. `庫存重算` (a Part slot) times
+    CountRows alone for the 庫存 line. The dock scope's second bid asks only the station bots. FreeWhy reads a typed
+    Other like None. Docs: V1b and D11 narrowed to what R20 and Cadence do; docgen reads bracketed and mention-only
+    switch notes and the root's shipped values. priorities.xml's 2.20.6 note (old console lines) is history and stays.
+- Effect: the recall brings back the wounded and works at abandoned outposts; its lines and self-check stop
+  misreporting; diagnostics no longer distort phase_max; texts match the code.
+
 ## G31 - 2026-12-21 - 2.22.10 recheck 5: not-worth with no lost cost, escortammo measured with loaded rounds
 
 - Context: the fifth recheck of the 2.22.10 fixes (r5a-1..2, r5b-1, all verified).

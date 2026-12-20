@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Reading the players once a second: what each is doing now (repairing, at the helm, a turret, the reactor, a
     /// fabricator, a patient, welding a breach, outside), the holds that outlast a short walk away, and the journal lines
-    /// when a hold starts or ends ("[CWP 名冊] 玩家 Eric 在駕駛台", "玩家離開駕駛台 → 開放").
+    /// when a hold starts or ends ("[CWP 名冊] 玩家 Player1 在駕駛台", "玩家離開駕駛台 → 開放").
     /// </summary>
     internal static partial class PlayerWatch
     {
@@ -320,7 +320,7 @@ namespace CrewWorkPriorities
             return (float)System.Math.Sqrt(dx * dx + dy * dy);
         }
 
-        /// <summary>Journals a hold that starts ("玩家 Eric 在駕駛台"), while the board runs, at most every 30 s per line.</summary>
+        /// <summary>Journals a hold that starts ("玩家 Player1 在駕駛台"), while the board runs, at most every 30 s per line.</summary>
         private static void NoteStart(Hold hold, double now)
         {
             if (hold.Doing == PlayerDoing.Outside) { return; }

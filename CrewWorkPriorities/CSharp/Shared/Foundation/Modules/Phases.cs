@@ -48,6 +48,8 @@ namespace CrewWorkPriorities
         private static readonly System.Action[] runs = new System.Action[Count];
         /// <summary>2.22.4 review (runtime-3): what a deferred phase still runs on the cycles it skips (null: nothing).</summary>
         private static readonly System.Action[] lights = new System.Action[Count];
+        /// <summary>2.22.10 audit (perf-1): a diagnostic run after each run of the phase, outside its timing and budget (null: none).</summary>
+        private static readonly System.Action[] afters = new System.Action[Count];
         /// <summary>Each phase's budget in ms at phasebudget 2 (0.75 of it for phases 0 and 5, half for 7: Wiring's figures).</summary>
         private static readonly float[] budgets = new float[Count];
         /// <summary>Each phase may be deferred when over budget.</summary>
@@ -83,6 +85,15 @@ namespace CrewWorkPriorities
         /// outcome monitors' every-second part: the losses and the clock watch), timed in the phase's slot, not its budget.
         /// </summary>
         public static void SetLight(Phase p, System.Action light) => lights[(int)p] = light;
+
+        /// <summary>
+        /// 2.22.10 audit (perf-1): a diagnostic run (the trace's incident log) after every run of phase <paramref name="p"/>,
+        /// full or light, measured after the phase's time is taken: never in its budget, its longest run or the I8 streak.
+        /// </summary>
+        public static void SetAfter(Phase p, System.Action after) => afters[(int)p] = after;
+
+        /// <summary>The diagnostic run after phase <paramref name="p"/> (null: none).</summary>
+        internal static System.Action After(Phase p) => afters[(int)p];
 
         /// <summary>What phase <paramref name="p"/> runs (null: not set).</summary>
         internal static System.Action Run(Phase p) => runs[(int)p];

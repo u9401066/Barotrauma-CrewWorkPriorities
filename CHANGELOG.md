@@ -11,7 +11,7 @@ From 2.21.3 to 2.22.10 CWP moved from many separate helpers to **one work board*
 The board gives each task to one bot as a watched lease, prices it in expected lives (every life weighs the same,
 player = bot = passenger), never sends anyone to become a second casualty, and counts players as hands without ever
 assigning them. Your orders always win. Since 2.22.9, **switching a feature off means vanilla**: the 2.20.7 paths and
-`cwp_board legacy` are gone. 2.22.10 consolidates the line: no new crew behaviour except the departure recall.
+`cwp_board legacy` are gone. 2.22.10 consolidates the line: two new crew behaviours, the departure recall and docked chores (`<BoardFixes dockscope>`).
 
 ### What changed, by ship system
 
@@ -92,8 +92,9 @@ unknown-attribute warning, one line per key per load.
 
 ## [2.22.10] - 2026-12-21
 
-Consolidation, the last 2.22 release. One new behaviour: **the departure recall** works at any outpost and is board
-work, and everyone not back aboard is named with a reason. Everything else makes the 2.22 line one piece: every
+Consolidation, the last 2.22 release. Two new behaviours: **the departure recall** works at any outpost and is board
+work, and everyone not back aboard is named with a reason; and **docked chores** (`<BoardFixes dockscope>`) give the
+sub's chores to the crew aboard while docked at your station. Everything else makes the 2.22 line one piece: every
 cross-version rule has a check that can fail, the docs are rebuilt by ship system and partly generated from the code,
 and the restore switches 2.22.9 kept are decided (kept to 2.23). **Players are counted but never assigned. Your orders
 always win.**
@@ -109,10 +110,11 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
 ### What you notice
 - **Departure recall** (`<Departure recall="true" recallwait="90">`, new; it needs the board's job kind): after the
   round's first five minutes, once a player has held a crew sub's helm for `<Home recalldwell>` seconds counted from the
-  docking, at any outpost or our station, every crew bot outside gets a pinned board job to come back aboard. A bot
-  following a player's order is named but never moved; a bot finishing a life-saving task gets its grace. After
-  `recallwait` seconds the missing are named once with a reason (down, hurt, under orders, can't get there, saving
-  someone, still on the way). The recall keeps going while a player holds the helm, and ends when nobody has held it for
+  docking, at any outpost or our station, every crew bot outside that can walk (wounded ones too) gets a pinned board
+  job to come back aboard. A bot following a player's order, or on the crew's own sortie, is named but never moved; a
+  downed one is named; a bot finishing a life-saving task gets its grace. After `recallwait` seconds the missing are
+  named once with a reason (down, hurt, under orders, can't get there, too dangerous, saving someone, busy, still on the
+  way). The recall keeps going while a player holds the helm, and ends when nobody has held it for
   15 s, everyone is aboard or the sub undocks. On undock, whoever was still outside is named once, also when no recall
   ran. At our station the bots first put the station's things away and pick up the sub's lent tanks (with
   `<Home enabled="false">` the recall runs there like at any outpost, without those). Off: no recall and no missing line,
@@ -140,8 +142,9 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
 - `[CWP 出港]`: the recall (who is outside, who gets a grace, players only named), who did not come back and why, who
   was outside at undock; one orange line when the board's job kind is off and the departure is handed to vanilla; an
   orange line when a station item is stuck in a bot's hands and goes aboard with it.
-- The round report gains 出港 (`召回 n 次、回船 a 人、沒回 m 人（…在路上 k…）、離港時在外面 l 人`), 效能 gains 計時器
-  (staggered timers, the most due in one frame), 庫存 gains the recount time. RESULT gains `recalls recall_back
+- The round report gains 出港 (`召回 n 次、回船 a 人、沒回 m 人（…在路上 k、玩家 p…）、離港時在外面 l 人`), 效能 gains 計時器
+  (staggered timers, the most due in one frame), 庫存 gains the recount time (the rows' count alone, then the whole
+  ledger pass in brackets). RESULT gains `recalls recall_back
   recall_missing recall_left recall_unknown timers_peak why_none invariant_fail dock_scoped`.
 - New self-check groups (print only on failure): 不變式 (every lease has a kind spec, no Rest lease past an unfilled Life
   offer, no grant over its risk cap, no lease on a player), 出港, 計時器 (timers with steps above 1 s only), 文字, and
@@ -217,10 +220,33 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
   fetch ends, so a drop whose stack went straight into the empty gun, or a long walk to the cabinet, is no longer
   reported as feeding nothing.
 
+### 2.22.10 release audit fixes (before release)
+- **Wounded bots come back aboard again.** The recall walks a wounded or off-duty bot aboard too (as 2.22.9 did); only
+  a downed one, one under a player's order or one on the crew's own sortie stays.
+- The recall works in an abandoned outpost (its walk aboard was given up at once there and the bot named "can't get there").
+- A player, a bot under orders or a downed bot stepping out while the pilot waits at the helm no longer starts a new
+  recall with a "we're casting off" call each time; the recall starts only for a bot it can send aboard.
+- Undocking a second after the safety check found someone outside names them; a bot that died or was removed in the
+  undock second is no longer named as left behind; no walk aboard is granted toward a sub that has left.
+- The missing line's reasons: "too dangerous" when the walk was refused for risk (not "can't get there"); "busy" for a bot
+  on ship work that outranks the walk, on station work (topping up, a station fire, leak or repair) or on the crew's own
+  sortie (not "saving someone", "under orders" or "unknown"); a bot walking aboard is "still on the way" even when hurt;
+  one called a few seconds ago and not dispatched yet is "still on the way", and is no 出港 (a) self-check failure.
+  The 出港 round line counts players and the new reasons, so its numbers add up.
+- The helm's "nobody can go" line no longer says "unknown reason" in English or Simplified Chinese when the reason text
+  is known.
+- The trace's incident log no longer counts in phase 7's budget and `phase_max`; the 庫存 line's 重算 times the rows'
+  count alone (the no-allocation part; the sea plan's LINQ stays to 2.23); the docked chores' second bid asks only the
+  station bots again.
+- Texts: the dockscope note no longer calls the off state "vanilla bidding"; the settings reference shows the notes of
+  keys whose note has a version prefix or a bracket (dockscope, armoryammo, stationpatient…) and toppriority's shipped
+  value; TESTING describes the 2.22.10 recall; the sample player name and a user path are gone from comments and the
+  2.22 design doc.
+
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst
 offenders (the trace log out of the AI patch, the chart debounce, the docked roster scope, the path cache anchor, the
-allocation-free recount); none of that is measured yet.
+allocation-free row count; the sea plan's LINQ stays to 2.23); none of that is measured yet.
 
 | Target | Budget | 12-18 (2.22.6) | Verdict |
 | --- | --- | --- | --- |
