@@ -5,12 +5,12 @@ namespace CrewWorkPriorities
     internal static partial class Fixes
     {
         /// <summary>statescale (3a): the shaken and exhausted thresholds and the stress aversion scale with the minds' strength (a 3-bot crew almost never refuses).</summary>
-        public static readonly Switch StateScale = Add("MindFixes", "statescale", true, "狀態門檻隨強度");
+        public static readonly Switch StateScale = Retire("MindFixes", "statescale");
         /// <summary>coverclass (WP8): a cover request takes the class and the clock of the work it protects (cover for a rescue is Life: never refused), but takes only bots on nothing more important than Support and not on standby.</summary>
-        public static readonly Switch CoverClass = Add("MindFixes", "coverclass", true, "掩護跟著被保護的工作");
+        public static readonly Switch CoverClass = Retire("MindFixes", "coverclass");
         /// <summary>noguess (2b'): a refusal no longer names a guessed crewmate ("[who] 可以去").</summary>
-        public static readonly Switch NoGuess = Add("MindFixes", "noguess", true, "拒絕不猜名字");
+        public static readonly Switch NoGuess = Retire("MindFixes", "noguess");
         /// <summary>cjkspace (2e): Lines.Fill removes the space between two CJK characters around a filled-in name or room.</summary>
-        public static readonly Switch CjkSpace = Add("MindFixes", "cjkspace", true, "中文名字不留空格");
+        public static readonly Switch CjkSpace = Retire("MindFixes", "cjkspace");
     }
 }

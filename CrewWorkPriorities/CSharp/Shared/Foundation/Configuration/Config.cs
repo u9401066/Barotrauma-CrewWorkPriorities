@@ -254,6 +254,9 @@ namespace CrewWorkPriorities
                 // 2.22.2 (K1, §10): what the host's settings.xml changed and which of its entries nobody knows.
                 string userLine = UserSettings.LoadLine(warnings.Where(w => w.EndsWith(UserTag, StringComparison.Ordinal)).ToList());
                 if (userLine != null) { Log.Key(LogArea.Safety, userLine, Color.LightGreen); }
+                // 2.22.9 (C0, SPEC-2.22.9 §3.2): one note per server start about retired keys the files still set.
+                string retired = SectionReader.RetiredNote(Fixes.RetiredWords);
+                if (retired != null) { Log.Key(LogArea.Safety, "[CWP 設定] " + retired, Color.LightGreen); }
                 return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(!EnabledInFile && !HeldOff ? "，CWP 的動作已經停下，修補下一回合拿掉" : "")}{(Trace ? "，工作追蹤開啟" : "")}）";
             }
             catch (Exception e)

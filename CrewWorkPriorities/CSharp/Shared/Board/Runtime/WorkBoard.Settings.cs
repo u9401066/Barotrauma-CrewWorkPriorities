@@ -10,14 +10,17 @@ namespace CrewWorkPriorities
         /// <summary>&lt;Board&gt;: the crew work board's mode, its kinds and its radio line.</summary>
         internal static class Settings
         {
-            /// <summary>"on", "shadow" or "off" (off: 2.20.7 for everything).</summary>
+            /// <summary>"on", "shadow" or "off" (off: vanilla for every board kind, 2.22.9 D1).</summary>
             public static BoardMode Mode = BoardMode.On;
             /// <summary>The kinds the board decides (kinds="…"; "suit" = suitup and stowsuit). Default (attribute absent): all of 2.21.0.</summary>
             public static readonly HashSet<WorkKind> Kinds = new HashSet<WorkKind>(WorkKinds.Granted);
             /// <summary>Kinds only computed and logged even when the mode is on (shadow="…").</summary>
             public static readonly HashSet<WorkKind> Shadow = new HashSet<WorkKind>();
-            /// <summary>2.20 claims (fire teams, duties, doors, errands) registered as leases with heartbeats (claims="true").</summary>
-            public static bool Claims = true;
+            /// <summary>
+            /// 2.20 claims (fire teams, duties, doors, errands) registered as leases with heartbeats. 2.22.9 (C0, SPEC-2.22.9 §3.1):
+            /// always; &lt;Board claims&gt; is retired (noted once, never read) and K1 deletes the field with Listed()'s gate.
+            /// </summary>
+            public const bool Claims = true;
             /// <summary>The players' observed damage-control work (a welder, the reactor) counted by the dispatch (players="true"; WP3 reads it).</summary>
             public static bool Players = true;
             /// <summary>The backlog line on the radio ("人手不足！…"; backlog="true").</summary>
@@ -38,7 +41,7 @@ namespace CrewWorkPriorities
                 Mode = mode == "off" ? BoardMode.Off : mode == "shadow" ? BoardMode.Shadow : BoardMode.On;
                 ReadKinds(r, "kinds", Kinds, WorkKinds.Granted);
                 ReadKinds(r, "shadow", Shadow, null);
-                Claims = r.Bool("claims", true);
+                r.RetireQuiet(Fixes.RetiredIn("Board"));
                 Players = r.Bool("players", true);
                 // The dispatch reads the roster's switch; a reload during a legacy round is put back to 2.20.7 by
                 // BoardKinds.SettingsReloaded, which keeps this file value for the next round.

@@ -3,4 +3,7 @@
 <infotexts language="Traditional Chinese" nowhitespace="true">
   <cwpline.stations.watch.parked>我被叫走了，[gun]的值班先空著。</cwpline.stations.watch.parked>
   <cwpline.stations.suit.deferred>我先守著砲位，房間真的要進水再去穿潛水衣。</cwpline.stations.suit.deferred>
+  <!-- 2.22.9 C0（SPEC-2.22.9 §9）：新的台詞，K1-K4 說；settings.* 與 board.* 只寫在主機的 F3／主控台。 -->
+  <cwpline.helm.none>駕駛台沒人能去：[reason]。需要的話請下令。</cwpline.helm.none>
+  <cwpline.gun.none>[turret]沒人能操作：[reason]。</cwpline.gun.none>
 </infotexts>

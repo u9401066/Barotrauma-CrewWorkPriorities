@@ -87,6 +87,11 @@ namespace CrewWorkPriorities
         /// Null, or null returned: the kind's own <see cref="OnGrant"/> path, unchanged.
         /// </summary>
         public Func<BoardLease, Actuation> Act;
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.10, §4.2): the budget a grant of this offer counts against (GrantBudget.Trim, the clearing
+        /// house's post-pass, live from K1). Null, or <see cref="GrantBudget.NoBudget"/>: none. K3 sets WaterFromAboard.
+        /// </summary>
+        public Func<WorkKey, GrantBudget> Budget;
 
         /// <summary>A spec with every default.</summary>
         public KindSpec(WorkKind kind) { Kind = kind; }

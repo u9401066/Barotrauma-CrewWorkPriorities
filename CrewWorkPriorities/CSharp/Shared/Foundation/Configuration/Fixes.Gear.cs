@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
     internal static partial class Fixes
     {
         /// <summary>combatgear: when boarded (or a hostile crew's craft closes in) the fighters (security; with none, the fallback by &lt;Arm rank&gt;) put on the best armour and helmet nearby, only when they get there before contact and aren't fighting yet; medics and fixers stay light. Off: no combat swap (2.21.2); records already made still change back.</summary>
-        public static readonly Switch GearCombat = Add("GearFixes", "combatgear", true, "戰備換裝");
+        public static readonly Switch GearCombat = Retire("GearFixes", "combatgear");
         /// <summary>approach: a hostile crew's craft closing within approachwindow seconds starts the swap before anyone is aboard (T2).</summary>
         public static readonly Switch GearApproach = Add("GearFixes", "approach", true, "敵船接近先換裝");
         /// <summary>approachwindow: seconds ahead a closing hostile craft counts (T2).</summary>

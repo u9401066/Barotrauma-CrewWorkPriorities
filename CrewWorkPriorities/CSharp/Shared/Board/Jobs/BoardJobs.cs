@@ -56,6 +56,11 @@ namespace CrewWorkPriorities
         /// legacy run is stopped as the owner's timeout (EndCause.Stalled).
         /// </summary>
         public Action<Character> LegacyLapse;
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.11, §4.2): the job's own record (a folded trip table's item, target, start, stage), owned
+        /// and read only by the feature that published the job; the board never looks inside. Null: none.
+        /// </summary>
+        public object State;
     }
 
     /// <summary>

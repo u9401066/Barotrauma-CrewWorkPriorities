@@ -3143,9 +3143,9 @@
 
   <!-- 工作板（2.21.0）：全船的待辦、誰拿哪件事（租約；玩家只算人手不被指派）、人手不足的無線電（backlog，至少隔 backloggap 秒）；kinds 是負責的種類（suit = 穿／收潛水衣；2.22.1：keep 留船值班、deliver 送給玩家、restock 母港工作，開關在 <HomeFixes>；
        2.22.2：job 工作板上的搬運工作（開關 <BoardFixes jobs>）、boarding 登艦支援、extract 從敵船拖出（開關 <IncidentFixes boarding extract>）），
-       shadow 列的只算不做；claims：2.20 的滅火隊／損管／關門／差事登記成租約；players：玩家在焊破洞／顧反應爐時損管少派人；smallcrew 人以下排順序；
+       shadow 列的只算不做；2.20 的滅火隊／損管／關門／差事一律登記成租約（claims 2.22.9 退役）；players：玩家在焊破洞／顧反應爐時損管少派人；smallcrew 人以下排順序；
        strikes：同一種連續出錯幾次就改回 2.20.7；log：changes/all/off。mode="off" = 工作板和名冊判斷都回到 2.20.7；cwp_board legacy = 本回合全部回到 2.20.7 -->
-  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
+  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract" shadow="" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
 
   <!-- 稽核（2.21.3）：只讀，不改任何 bot 的行為。回合開始印一行（版本、船、bot／玩家人數、所有開關）；回合中有異常才印【失手】【傷亡】【命令】【重複】【例外】【時鐘沒人扛】【不一致】【影子】，
        每一行都寫出是哪個機制做的決定（例如「機制：損管派工」）；回合結束印 6–8 行 [CWP 回合] 和一行 [CWP RESULT]（可以直接貼給開發者）。
@@ -3153,54 +3153,35 @@
   <Audit enabled="true" lines="problems" />
 
   <!-- 交班修正（2.21.3）：每一項 true 是修正、false 回到 2.21.0；cwp_board legacy 本回合全部關閉（2.20.7）。
-       endcause：租約結束時記下原因（沒出發、卡住、反射動作、玩家命令、被更急的事叫走、規則不讓做…），只有真的沒到或卡住才罰（救治退避、差事逾時、滅火隊換人）；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：endcause、budget、worthagain、watchdog、selected、backlogall、backlogspeaker、claimspecs；文中它們的說明只是行為說明，「false＝…」已不適用。
        budget：暫停又恢復不再把缺席歸零，budgetwindow 秒內缺席超過 budgetseconds 秒、而且這次是卡住或沒出發就交出（斷斷續續的人會被換掉；命令、反射、更急的事、規則叫走的那段不算，也不交出）；
-       worthagain：持有中的工作每次重新發布都重算價值（病人越來越危急時不會被較不急的事搶走）；
        watchdog：到達看門狗，前往中超過 watchfactor × 預估步行秒數 + watchslack 秒、而且越走越沒變近，就算卡住、換人（false＝只量不換，紀錄寫「影子」；
        這件工作底下先拿裝備、穿潛水衣或找人治療、原版迴圈在處理別的目標、原版叫他去做別的事不算卡住；迴圈走向自己的目標照常量；沒有別人能換時不交出）；
-       selected：用原版「選中／取消選中」的事件更新在場；只靠原版目標判斷在場的租約，原版放棄或做完時馬上結束（不再等逾時）；backlogall：超過 smallcrew 個 bot 也回報人手不足；
        backlogspeaker：「人手不足」由有空、沒被命令、在主船上的人說，會晚到的由排程裡那個人說「我要晚 N 秒」，「我先放著」只在出現新的危急工作時說、至少隔 leftgap 秒；
-       claimspecs：滅火隊／損管暫停時不再把整個原版迴圈壓到 20。
        看門狗不看跑腿（Help）、燃料留守、待命和自己的事；離目標 5 秒路程內不算卡住（滅火水管、焊槍在隔壁也構得到）；
        看門狗或缺席預算交出後 30 秒內，有別人能做就不會再派給同一個 bot。 -->
-  <HandoverFixes endcause="true" budget="true" budgetwindow="60" budgetseconds="20" worthagain="true" watchdog="true" watchfactor="3" watchslack="10" selected="true" backlogall="true" backlogspeaker="true" leftgap="60" claimspecs="true" />
+  <HandoverFixes budgetwindow="60" budgetseconds="20" watchfactor="3" watchslack="10" leftgap="60" />
 
   <!-- 損管修正（2.21.3）：realclocks：修理和關門用真的時鐘（沒有就是沒有），不再用假的 60 秒，但照樣不能被性格拒絕、不受「剛接手」擋；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：realclocks、fireclock、teamleased、openoffers、leakmemory；文中它們的說明只是行為說明，「false＝…」已不適用。
        fireclock：火用明寫的代理時鐘（依火的大小和成長估，最長 fireclockmax 秒；拿著滅火器或正在滅這場火的人不算「燒到人」，只算自己人和友方 NPC，登艦的敵人不算），仍算船的急事、搶得到人；
-       teamleased：滅火隊和損管只算真的拿到租約的人，被拒絕的會補人（拿著損管任務被拉進滅火隊的人，火不比那件損管輕時先等損管放手、等待中算人手；損管比較急時留在損管）；openoffers：沒派到人的破洞、火也掛上待辦（只讓人手不足和「時鐘沒人扛」看得到，派誰仍由損管決定）。
-       leakmemory（2.22.4）：同一個 bot 對同一個破洞放棄兩次，180 秒內不再找他補，記在工作板的失敗記憶裡（他的補洞工作也一起等，「失敗記憶」那行算得到；
-       之後那件補洞工作正常結束就提早忘掉）；關＝2.22.3 自己的 180 秒表（只擋原版的補洞清單），cwp_board legacy 也是關。 -->
-  <DamageFixes realclocks="true" fireclock="true" fireclockmax="120" teamleased="true" openoffers="true" leakmemory="true" />
+       -->
+  <DamageFixes fireclockmax="120" />
 
   <!-- 資訊修正（2.21.3）：catchup：昏迷醒來、重新戴上耳機、回到無線電範圍的人，會補聽到這段時間無線電講過的事；
-       alerttell：船況通報（你在船外或哨站時）說出口就算告知，說話的 bot 和收得到無線電的船員都會知道（危急時嘴上只說「危急」，破洞照樣傳出去），你聽到的內容不變
-       （通報只講已經有船員知道的事，倒地的人照實點名；沒人看到的火不在通報裡；靜音「船況」只是不顯示，照樣告知）；
-       parasite：船況通報照原版的門檻（ShowIconToOthersThreshold）才說誰感染，不再 5% 就說；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：catchup、alerttell、parasite、stale；文中它們的說明只是行為說明，「false＝…」已不適用。
        stale：60 秒沒人看的房間先沿用最後看到的水位和空氣 stalehold 秒，之後算「不知道」（不再當成乾的）。 -->
-  <KnowingFixes catchup="true" alerttell="true" parasite="true" stale="true" stalehold="300" />
+  <KnowingFixes stalehold="300" />
 
   <!-- 醫療修正（2.21.3）：treatbackoff：逃火、被命令叫走的人不會被記「拿了沒去」20 秒；errandlapse：做醫療用品被叫去急救不算逾時（照 2.20.7 的 180 秒）；
-       surgeryroster／lendroster／huskroster：手術、借東西、給畫皮解藥都先問名冊（顧爐的人只有救命才會被叫走，並說「先去開刀，反應爐交給 X」；
-       可以等的手術不叫顧爐的人；開刀中的人不會被選去顧爐）；
-       bedrange：病人在病床上短暫飄出範圍時，手術不會 3 秒就中止（寬限 6 秒，醫官把人拉回床上；玩家不拉，只給寬限）；
-       dragpath：還沒有人接手的倒地傷患（擔架），用最近一個能爬梯子的船員找拖運的路，不再用傷患自己的（原版不讓不能動的人爬梯子往上，
-       病床或醫療艙在樓上時一律「走不到那裡（找不到路）」，沒人把人拖去）。
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：treatbackoff、errandlapse、surgeryroster、lendroster、huskroster、bedrange、dragpath、casualtymachine、selfloan、effectcheck、missingwhy、nobedcall、postbattlecare、careplan、explicitstakes、rescueboard、evaccarry；文中它們的說明只是行為說明，「false＝…」已不適用。
        （2.22.0）casualtymachine：傷兵退下、治療、觀察、回去工作改成狀態機，每個狀態都有逾時；恢復要高出受傷門檻 casualtymargin 點生命、
        而且維持 casualtysettle 秒才回去工作（只看生命值的那條路以前一恢復就回去，會在一秒內退下又回來），回去時才說「傷勢穩定了」；
        觀察中又變差就回去治療；退下 60 秒還到不了醫官那邊、而且路真的走不通時才喊人幫忙一次（記成搬運需求，2.22.4 才有人接；
        路是通的只是醫官在忙或在走動，就繼續過去、不喊）；昏迷、動不了或被擊暈時狀態機先放下，醒來重新計時（不會醒來就喊「過不去」）；
        輕工作（沒有藥能給）每 10 分鐘重新評估一次，有藥了就回去找醫官。每一步寫 [CWP 狀態] 傷兵 …。false＝2.21.3。
-       （2.22.2）selfloan：自己治療時身上沒藥，也像幫別人治療一樣向身上有藥的同伴借（交戰中不借）；
-       effectcheck：宣告能治的藥，真的會降低那個傷勢才選（看藥用在病人身上或自己用時的效果）；
-       missingwhy：「沒有能用的東西」會逐項說原因（船上沒有、留給重傷的、正在看守、在某人口袋、鎖著、不安全…）；
-       nobedcall：叫玩家「躺上病床」之類的話，只在玩家在家或在我方站點、房間裡沒有敵人、而且不是剛受傷時才說；
-       postbattlecare：戰鬥結束（敵船穩住或肅清）後，大家被記著的小傷各處理一次。false＝2.22.1。
-       （2.22.6，醫療上工作板）careplan：每個傷患一張治療計畫（下一步做什麼、為什麼沒人來只有一個原因）；暫時處置後的確定治療排進計畫；false＝舊的各自說原因。
-       explicitstakes：救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限；false＝舊的預設計價。
-       rescueboard：誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）；false＝舊的照護順序和各功能自己挑人。
        outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；需要 rescueboard（關掉時是舊的出艙救援）；false＝舊的等待與重試。2.22.6 預設 false（試驗中）；2.22.7 起預設 true：2.22.7 的審查找到的 3 個出艙救援問題（一個重要：掩護的人在病人旁被打倒；兩個小的）在 2.22.7 收尾時修好，之後第 2–5 輪複查都沒有再找到問題。
        coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 和 rescueboard 都開時有用；一直等不到只說一次，等情況變了才再說）。
-       evaccarry：撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤，並用拖人的速度算時間；false＝舊的放下傷患先撤。
        craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；需要 rescueboard；false＝事故中不做藥，平時做藥也回到舊的挑人。
        （2.22.6.1 hotfix）playergates：<Surgery players> 讓醫官替玩家開刀的那條路真的走得到：躺上病床或手術台的玩家、在家倒下的玩家都會進開刀關卡
        （以前三道關卡先把所有玩家擋掉，只剩無線電提醒）；倒下的玩家不搬動，昏迷夠深（0.5）就就地開刀，不再卡在「先送到病床旁」；
@@ -3220,22 +3201,17 @@
        2.22.8：missingnow="true"（12-18 遊戲紀錄 §3.3 8M-9）：已給過的不算缺藥：只列出船上有、已經給過或在等藥效的東西時，不算「缺藥」，改顯示手術本身的原因。false＝2.22.7 的原因。
        2.22.8：memokey="true"（12-18 遊戲紀錄 §3.3 8M-11）：治療快取更精準：適合治療的快取也看庫存和救護者身上的東西，給藥或手術進行中不用快取；不一致時先列出不同的東西。false＝2.22.7 的快取。
        2.22.8：arrestfirst="true"（12-18 遊戲紀錄 §3.3 8M-13）：有人心跳停止時醫官先救：任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。false＝砲位可能留住醫官。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" />
+  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" />
 
-  <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
-       coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；
-       cjkspace：台詞填入中文名字、房間時拿掉多餘的空格（「阿蒂可以去」）。「一群廢物，我去啦。」這句不改。 -->
-  <MindFixes statescale="true" coverclass="true" noguess="true" cjkspace="true" />
-
+  <!-- 心智修正（<MindFixes>，2.21.3）：2.22.9 起四項（statescale、coverclass、noguess、cjkspace）都已退役、一律開，這一段不再寫在這裡；舊設定檔裡的值會被忽略，伺服器啟動時說一次。 -->
   <!-- 崗位與後勤修正（2.21.3）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算，潛水衣那邊或沿路快不能走也馬上去；
-       gunpost：被暫停的砲位不算「在崗位」（砲手的急救上限照樣保留，暫停後還能回砲位）；recall：出航召回時空罐的規則（不跨過去充、順手帶船上的瓶子；false 與 legacy＝2.20.7）；
-       contentcache：電池格、彈藥生成物、燃料棒回收這三個內容快取每回合重建（換了模組不必重開遊戲）；perf：補貨掃全船物品改成快取或分批（修 47–165 ms 的卡頓）；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：suitlead、gunpost、recall、contentcache、perf、track、sonarhide、stowfire；文中它們的說明只是行為說明，「false＝…」已不適用。
        track：聲納接觸用來「該往哪看」保留 trackseconds 秒（開火、戒備、叫第二砲手、值班升成戰鬥價值仍要 15 秒內看到）；sonarhide：原版聲納上不顯示的生物不算「聲納發現」；
        stowfire：還在燒的時候不把滅火器收起來。 -->
-  <StationFixes suitlead="true" gunpost="true" recall="true" contentcache="true" perf="true" track="true" trackseconds="60" sonarhide="true" stowfire="true" />
+  <StationFixes trackseconds="60" />
 
   <!-- 近身協同（2.21.3）：隊友跟敵人纏鬥時怎麼開火。每一項 true 是新規則、false 回到 2.21.2（纏鬥中零容忍停火，其他照原版）；cwp_board legacy 本回合全部關閉。
-       standaside：非戰鬥職務（助手、醫官、技師…）在有人拿槍打的時候不跟有武器的敵人近身；已經纏在一起的退開並說「我退開，你打！」；被抓住、被追著打或無處可退時照樣自衛；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：standaside、gatecache、encounterteam、stayinside、stayholes、muzzlelanes、playerguard、turretlane、lanerescue；文中它們的說明只是行為說明，「false＝…」已不適用。
        standasideall：true＝對所有敵人（不只有武器的人和屍殼）都退開（預設 false）。
        2.21.3 審查修正（同樣由 standaside 管）：退開中被打只有「近身被打、又無處可退」才自衛；被遠距離打到就繼續退、換一間看不到敵人的房間；被追著打要敵人真的在追他；
          只被追著打的自衛仍然不近身（有人在開槍時），被抓住或無處可退才可以近戰；身上有上膛的槍、沒跟敵人纏在一起的非戰鬥職務不因為靠近就退開（邊退邊開槍，原版做法）；
@@ -3245,12 +3221,8 @@
        2.22.2（SPEC M1）：2.21.3 的射手協同已移除，被纏鬥擋住的射手交給原版（停火時跟隨距離縮到 3–3.9 公尺、太近而後面有空間就後退）。
          下面這些鍵不再讀取，舊設定檔留著只會在載入時提示一次「已移除」：meleeassist、assistrange、meleestick、callback、callbackhurt、
          standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee。零容忍停火、射手上限、開火紀律照舊。
-         gatecache（2.22.2 M3）：bot 開火前的射線和爆炸判斷，對同一個敵人、同一把武器保留 0.1 秒，不再每一格重算；
-           照保留的「射線清」真的打出一發時會再查一次，打到自己人就丟掉；false＝每一格重算（2.22.1）。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組。
        2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
-         encounterteam：只有真正的 PvP 回合兩邊都算自己人；原版的敵船任務（潛艇對戰任務）也會把敵船放進第二艘主船的位置，
-           以前 CWP 因此把敵船的 Team2 船員當成船員（發配槍、整理口袋、當病人治療、從不算威脅，砲塔和值班不打它）；false＝2.22.0；
          stayinside：有砲塔的敵船（船員知道上面有敵人）在 stayrange 公尺內（10–300），或船員剛被另一艘船上的人打中時，
            在船上的 bot 做不是救命的工作時不出艙（尋路不走船外的路點；原版「找安全處」穿著潛水衣時會從船外繞，12-17 兩個補洞的人就是這樣出去被打死的），
            已經在船外的馬上回船內並說「敵船在開火，我先回船內！」；船外焊補也等到解除；例外（寫進 [CWP 不出艙]）：玩家的命令、出艙救倒下的人、從外面切開進來；
@@ -3263,13 +3235,6 @@
          muzzlelanes：bot 在船外、身體在射線裡：對操作那座砲的玩家說「[玩家]，我在砲口前面，先別開砲！」（每人 30 秒一次），重新規劃路線
            （船外在射線裡的路點跟致命水壓一樣貴，有別的路就繞），不是出來救人、陪同、有命令或切開進來的就回船內（「我在砲口前面，先回船內！」）；
            lanerange 公尺（20–500）以內的射線才算。紀錄 [CWP 砲口]。
-         playerguard：玩家開砲的那一刻，砲彈整段射程的錐形裡有我們的人（活著，倒著也算）就這一砲不發（不耗彈藥、不耗電，充能照留，
-           射線一清下一次就會發）；用伺服器訊息告訴那位玩家是誰擋在哪座砲前（每 4 秒最多一次，第一次附上怎麼關掉）。要照開就設 false。
-         turretlane：bot 砲手開砲的那一刻再照砲管實際方向、砲彈整段射程查一次（以前只在決定開砲時查砲塔到目標中心那條線、多 2.5 公尺：
-           脈衝鐳射是光束，打偏就一直飛下去；砲管只要在目標 10 度內 bot 就開；剛從破口游出去、離缺口 1.5 公尺內的人原版仍算在船內，也被略過）。
-         lanerescue：倒在一座沒有防誤傷的砲（關了 playerguard 的玩家）射線裡的人，出艙救援和增援先等，並由最近的 bot 用無線電請砲手先別開砲；
-           有防誤傷時照救，出去的人說「[玩家]，我要出去救 X，先別開砲！」。
-         stayinside 的例外：船員自己派的增援以前寫成「玩家的命令」，現在寫「增援 X（船員自己派的…）」。
          stayholes：不出艙期間，在水裡補外牆破洞的人中心一離開那間房的範圍就先往房間中間游回去（原版焊槍在水裡會直直游向缺口、再沿缺口橫移，
            打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。
        2.22.6.1 hotfix（12-18 那一局：在玩家脈衝鐳射下方焊外牆的 Jina 被算成「在砲口前 0 公尺」，擋了玩家的砲約 50 秒；bot 砲手為了船內補洞的人停火 8 次；
@@ -3289,11 +3254,10 @@
        2.22.8：gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。false＝每次重算都可能換。
        2.22.8：stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。false＝2.22.7 的說法。
        2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝不補（2.22.7）。 -->
-  <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" />
+  <CombatFixes standasideall="false" stayrange="80" stayhold="30" lanerange="100" lanewidth="1" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
-       combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
-         關掉：不再換上，已經換上的照樣換回；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：combatgear、rating、firstpick、fairyield；文中它們的說明只是行為說明，「false＝…」已不適用；approach 是功能開關：false＝原版（沒有這個行為）。
        approach：敵方人員的船 approachwindow 秒內（30–300）會到時就先換；
        alarm：true＝怪物來襲的戰鬥警報也讓保安先換（多數怪物不會登艦，預設 false）；
        margin、maxtrip：走過去穿好要比敵人到達早 margin 秒以上（0–30），路程不超過 maxtrip 秒（10–120）；路上會經過敵人所在的房間就不去；
@@ -3302,9 +3266,6 @@
        restoreafter、flapwindow、flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬；
          平時也合適的護甲就留著穿；換回後 flapwindow 秒內（0–300）又開戰，下次要安靜 flapquiet 秒（60–1200）才換回；穿著潛水裝或在水裡不換；
        brokenat：耐久低於 brokenat%（0–50）的不穿；
-       rating：護甲評分照當下的敵人加權（登艦者：槍傷刀傷；屍殼：咬傷和感染；怪物：咬傷撕裂）；原版護甲的防護不隨耐久變，只在同分時挑耐久高的，模組裝備會變的照耐久打折；
-         Enhanced Armaments 的背心、戰術背心（也能拿在手上）只在戰備換裝時照穿的位置評分，平時換裝照 2.21.2 不挑；
-       firstpick：平時最好的戰甲留給前線的人。
        2.21.3 審查修正 1（同樣由上面的開關管）：
          combatgear：迎戰迴圈裡的戰鬥不再算「在做更急的事」（被登艦時保安也會去換）；fightintruders 命令不擋換裝也不擋換回；登艦前（approach、alarm）只等正在拿的槍，
            登艦後才等軍械庫會發給他的槍（寫出是哪一把）；玩家給 bot 穿的、多部位的護甲（例如 Deep Sea Warfare 的整套制服）不換；
@@ -3314,26 +3275,20 @@
          approach：不在接近（慢於每秒 20 像素）而且離船殼 10 公尺以上的敵船不算；
          brokenat：耐久低的回報不再說「下次挑別件」（耐久只在同分時比，不會自動修）。
        2.21.3 審查修正 2（同樣由上面的開關管）：
-         combatgear：命令（例如迎戰入侵者）有目標時優先度 60–70，換裝永遠輪不到，所以不排（「命令迎戰中」）；迎戰迴圈因救人或守門升到 59.75 時也算在忙；
-           軍械庫關了或 bot 有玩家命令（軍械庫不發）時不等槍；保安先拿槍或在忙時，他的首選最多保留 30 秒，不給其他人（「留給保安」）；
-           代理醫官是保安時照樣換甲；靠上來的敵船（有已知敵人）也算接近，換裝不會在接觸時被「警報解除」取消；
          restoreafter：還在交戰、或有已知敵人的船還在 approachwindow 秒的距離內或靠在船上時，不換回（「還在交戰」「敵船還在附近」「敵船靠上來了」）；
            最後一步做完就算換回完成（不會卡在「換回中」）；等換回時只佔那一格，其他格的平時換裝照常；平時換裝關掉或脫不下來的護甲不交出去，延後再換回；
          combatslow、技能：全身加總也算包包、耳機（原版每個穿著的格子都算，Enhanced Armaments 的背包會扣武器技能）；
-         firstpick：前線的人那一格不會換（玩家給的、多部位、潛水裝）時不替他保留；讓出裝備時也不拿留給前線的。
        2.21.3 情境補缺（同樣由上面的開關管）：
-         combatgear：護甲所在的房間進水、著火、致命水壓或有危險源時不去拿，途中變危險就放棄（「東西在危險房間」）；自己的房間著火、水壓、危險源也不去（以前只看進水）；
-           換好的護甲被拿走時記下是誰（潛水裝、玩家、拿著它的人、平時換裝或不明）；換裝這趟被另一趟換衣服蓋掉時記成異常；
-           換回後把護甲送回櫃子的那一趟也在工作板上登記差事（以前只有去拿和換回有）；
          approach：30 公尺內有載著敵人的船、船員卻一個都沒追蹤到時記一次「敵船沒被追蹤到」（這種船接近時不會先換裝）。
        每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。
        2.22.0.1 hotfix：fairyield：平時換裝把身上的東西讓給隊友時，自己換上的要差不多（最多少 2 倍 margin 分或原本的四分之一），
          不然只有自己不是前線、而且隊友多得的分數至少是自己少掉的兩倍才讓；脫下來會留給前線的人（firstpick）、隊友根本拿不到的也不讓
          （12-17：助手把 Combat Engineer（19.8 分）換成司務長服裝（2.8 分）讓給技師，技師因為 firstpick 拿不到，被收進軍械庫，助手後來穿著司務長服裝陣亡）；
          放在地上留給隊友時也不留給拿不到的人。不讓時寫一行 [CWP 換裝] …不把 X 讓給 Y：原因（fairyield）。false＝2.22.0。 -->
-  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" fairyield="true" />
+  <GearFixes approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" />
 
   <!-- 船況修正（2.22.0）：ballastsinking：船已經過重、正在下沉時，壓載艙和氣閘的破洞算「浮力有危險」，照補、不延後（以前只看 300 秒內會不會失去浮力，
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：ballastsinking、airneed、playersuit、outsideedge、evacuate、suitdeadline；文中它們的說明只是行為說明，「false＝…」已不適用；ascend、airalert 是功能開關：false＝原版（沒有這個行為）。
        已經過重時那個時鐘是到壓壞深度的時間，常常超過 300 秒，就被判成沒風險）；開始照補時寫一行「船已過重下沉：壓載艙破洞照補（壓壞時鐘 N 秒）」，
        延後的那一行寫出用的是哪個時鐘（浮力時鐘或壓壞時鐘）；
        ascend：沒有玩家在駕駛台、沒有 bot 奉命駕駛（命令優先）、船過重在下沉，而且到壓壞深度不到 ascendat 秒或乾艙淹過 ascendflood（0.5＝一半）時，
@@ -3343,9 +3298,6 @@
        <Helm enabled="false"> 時完全不碰駕駛台，也不上浮；
        airalert：船況通報加上「X 一帶空氣 N 秒」「Y 將有致命水壓（N 秒）」（5 分鐘內的，只報船員知道的房間；已經發生的寫成「X 一帶空氣不夠了」
        「Y 已經是致命水壓」），每間每次寫一行 [CWP 通報]；有人在的房間剩不到 2 分鐘時上無線電（每間每次一句），其他只上船況通報和 F3；
-       airneed：有船員知道的空氣時鐘在跑（損管 horizon 秒內，預設 600）、製氧機低於原版的維修線（80%）時，發一個救命級的需求並啟動損管
-       （損管的空氣任務接手修；寫成「磨損（78%，出力約 61%）」或「壞了（0%）」）；製氧機因為反應爐沒供電而沒電時，
-       需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。
        2.22.0.1 hotfix：playersuit：在船上、清醒、身上沒穿也沒帶潛水衣的玩家，所在的房間已經是致命水壓、或照潛水衣路線的時鐘 playersuitahead 秒內（30–600）會變成致命水壓時，
          最近有空的 bot（同伴互助，跟其他差事一樣走名冊和租約，每個玩家一個人）去拿一件潛水衣（附氧氣瓶；沒有裝好氧氣瓶的就拿一件空的再拿一瓶裝進去）交給玩家：
          放進玩家的背包，滿了就放在他腳邊，出發時用無線電說「[玩家]，你沒有潛水衣，我去拿一件給你！」；絕不從別人身上拿。
@@ -3381,9 +3333,10 @@
            只有標成可充的氧氣瓶算可充；一次性的氧氣電池（EK Oxygen Cell）用完是空罐，0% 在船上照安全拆解處理（哨站的仍然不拆）；
            自檢「安全拆解：只有標成可充的才算可充」；false＝照 2.22.6（架子收的都算可充）。
        2.22.8：powerfeed="true"：重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家，反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電；需要 starvedwhy="true"（關著時只剩電池充電，並印一行自檢）；false＝只診斷不處理。 -->
-  <ShipFixes switchrelay="true" fuelgens="true" refilltag="true" ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitdeadline="true" suitminutes="5" readydevices="true" powerfeed="true" />
+  <ShipFixes switchrelay="true" fuelgens="true" refilltag="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" playersuitahead="120" edgememory="300" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitminutes="5" readydevices="true" powerfeed="true" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：loop、watch、playerfirst、fabseen、surplus、stationstock、stationtidy、departure；文中它們的說明只是行為說明，「false＝…」已不適用；summary、rest、requests、fabhelp、stock、craft、deconbin 是功能開關：false＝原版（沒有這個行為）。
        收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。
        家裡的工作（補庫存、做東西、補哨站、送東西給玩家）都經工作板，同一套優先度和租約；待辦（cwp_home 的「待辦」）由各功能自己回報，清空才休息。
        下面每個開關各管一部分，全部 false＝2.22.0。
@@ -3391,9 +3344,6 @@
          正在做優先度高於 busyabove（預設 30）的事的人不算有空（原版的閒晃和收拾不算；在家時原版收拾一直拿起又放下、或要拿玩家的東西，也算閒著）；
          家裡工作本身的優先度是 jobpriority（預設 24），接了家裡工作的人原版收拾壓在它下面；船上或哨站有狀況（火、漏水、有人受傷、入侵）時不接新的，
          已經在做的照做；出航召回時哨站那邊的工作收工；同一件工作做不下去 3 次就撤掉；
-       watch：停靠時一個 bot 留在船上值班（反應爐、火、漏水），其他人可以去哨站做事；顧反應爐的人在船上時就是值班的人；
-         要有 2 個以上能做事的 bot 才派（1 個就不留）；在船上的、輪機員、船長優先；值班的人在反應爐（沒有就駕駛台）30 秒路程內做事，不去哨站；
-         玩家下命令或受傷就換人；開著時 <Home subwatch> 只在沒人值班時才用；
        rest：家裡的待辦清空 restafter 秒後（預設 30），說一次「家裡的事都做完了」，有空的人回船上休息（Profile 的 idleroom，沒有就靠碼頭最大的乾房間；
          值班的人在崗位上），有新工作再起來（不說話）；10 分鐘內不再說第二次；
        requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他
@@ -3412,7 +3362,6 @@
          玩家自己要東西時，只有他自己剛放、剛做好的不受 playerhold 限制，別的玩家剛做好的照樣不拿；
          bot 送到加工台或放在玩家腳邊的東西算玩家剛放的（playerhold 秒內不會被收走）；
          違反時自檢 I12 會寫出來（只看家裡的工作本身拿的；原版和舊功能自己拿的不算）；
-       fabseen：玩家在加工台或解構儀前時看得出來（以前解構儀的 Controller 經電線連到探照燈，被當成「在砲塔」）；
        stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（目標量在 <HomeStock>）：先把船上散落的（地上、留在加工台或解構儀裡的）
          收回該放的櫃子，再從哨站拿它留夠之後多的；加工台、解構儀的輸入格（玩家放的材料、排著要拆的）和正在跑的機器裡的不算、也不搬；
          每 5 秒數一次，目標補齊、開始補、補不到時各寫一行 [CWP 庫存]；
@@ -3427,14 +3376,8 @@
        surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時一疊一件工作搬去哨站的櫃子，改記成哨站的（哨站資源會算到）；
          不搬：玩家的、玩家放的、玩家用 cwp_storage home 指定的主櫃裡的、反應爐／砲塔／裝填器裡的、軍械庫配給的、藥品；
          同一種東西還有「補庫存／做」的工作時不搬（免得搬過去又搬回來）；船上櫃子滿過 85% 時，彈藥和材料也搬一些過去；
-       stationstock：哨站機器的氧氣和燃料（含乙醇發電機的燃料）補到每台 2 個 + <Home reserveoxygen reservefuel> + 這次停靠用掉的 1.5 倍，
-         一趟搬滿口袋（最多 6 個），幾個人可以一起搬；開著時 <Upkeep restock> 的一次一個讓給它（loop 也要開）；
-       stationtidy：哨站地上的東西放回哨站的主櫃（擋門的先收）；原版的「收拾東西」拿起又馬上放棄同一件東西兩次，這次停靠就不再收它，
-         也不收玩家的東西；在家時 [CWP 收納] 每件東西每次停靠只寫一行；
        summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼；
          沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
-       departure：出航召回時哨站的工作收工、大家回船；身上帶著哨站東西的 bot 先放回哨站的櫃子（15 秒內放不了就放在哨站地上），哨站的東西不上船；
-         出港整備清單寫出「家裡補不到：…」和「補給中：…」。
        2.22.6.1 hotfix（cwp_board legacy 時關掉）：
          handover：哨站搬運（補哨站備品、多的搬去哨站、哨站收納）換手給別人時，舊的人結束只收好他自己身上的，不再把新的人剛接的工作砍掉；
            換手不算失敗、不擱置 5 分鐘；接手的人開始不了（舊的人身上還有貨）也不擱置；玩家剛放、拿著的東西一開始就不派；
@@ -3466,7 +3409,7 @@
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
        2.22.8：keepwatch="true"（12-18 遊戲紀錄 §3.1 8S-1）：留船值班不亂換人：值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。false＝2.22.7 的值班。
        2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝2.22.7 的哨站照護。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" widthfold="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" />
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。cwp_board legacy 時全部關掉（persist 也關：舊版回合不改用量）。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3500,24 +3443,10 @@
   <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" triphours="1" keeptrips="200" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
-       lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；
-       layers：先排人命（Life），再排船（Ship），最後其他（Rest），每一層各自精確求解（匈牙利法）；
-       risk：救援者自己在路上和現場的風險：預期死亡率最多 20%，而且最多是救回條命的一半；財產和拾回最多 1%；風險變高時中止並換人；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：lives、layers、risk、paths、events、deadletter、damageboard、jobs、shadowappraise、helmhold、poststakes；文中它們的說明只是行為說明，「false＝…」已不適用。
        paths：走路時間用原版的找路（每對房間記一次）；false＝用房間圖估的走路時間；pathsperframe 是每幀最多新找幾條路；
        events：船上有事（卡住或打不開的門、破口、進水、火、對接…）才重算，最多 solvemax 秒一定重算一次（一般的門開關不算）；false＝每秒重算；
-       deadletter：有時限的人命或船的工作，沒人來得及趕到時用紅字點名並說原因；
-       damageboard：誰去封破口、修理、抽水由工作板決定（要 <ActuatorFixes damage> 也開著）；false＝照 2.22.1 由派工決定；
-       jobs：彈藥員的換彈箱（和敵船拾回）先上工作板試行（充電還是自己挑人）；shadowappraise：各功能自己選的人，工作板也估一次價寫在派工比對（只看不改）；
-       helmhold：掌舵的人除非倒下、不適合、被命令或要逃命，否則不換手（有寬限）；玩家在別的船上不算潛水衣時限；
        record（預設 false）：每次求解寫一行 JSON 到 ModConfigs/CrewWorkPriorities/board/，給重播工具用。
-       審查修正（同樣的開關）：「晚一點做」從這件工作最快的人算起，已經在現場做的人不會被遠處的人換掉（lives）；
-         人命和船的工作風險上限不低於財產的 1%，沒人泡在水裡的破洞照樣有人去補（risk）；人命和船的工作用跑步速度估時間和暴露（paths、risk）；
-         敵船上能打的敵人算進風險（risk）；留在船內的窗口開著時，路徑快取不再把去敵船的路記成走不到（paths）；
-         拿到工作的人還要它時不撤（拾回撿起來之後、換彈箱預留了箱子之後）（jobs）；登艦隊一隊一條死信，已有隊友拿到時沒補上的第二名不算（deadletter）；
-         被工作板搶走、被命令或不適合的舵手不算換手太快（helmhold）。
-       poststakes（2.22.4）：全船狀態是「戰鬥」時，砲位和舵位的工作算船的份量（船上人數 × 0.15／0.2，近似值），時鐘是領頭敵人的到達時間，
-         沒有就 60 秒（舵：玩家在水裡時取他剩下的空氣和 60 秒較短的）；值班、待命和第二砲手照舊；全船狀態沒上線（<MachineFixes shipmode="false">）時不作用；
-         主控台工作板「戰鬥：砲位和舵位改算全船層…」「戰鬥結束：砲位和舵位回到平常的份量」；false＝照 2.22.3。
        jobswave2（2.22.7）：收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、清製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定；false＝舊的各功能自己挑人。改了下一回合生效（不在工作進行中換執行方式）。
          開著時（12-18 遊戲紀錄）F3 裡哨站搬運、補貨到哨站、從哨站補寫成「母港搬運(…)」，手術台整備寫成「手術台整備(…)」，不再都叫「整理彈藥(…)」；損管時照樣延後。
        cwp_board legacy 時全部關掉。false＝2.22.1。
@@ -3527,15 +3456,17 @@
        2.22.8：weldboard="true"：每個破洞都上工作板，由工作板依每個人的情況選方法（從裡面焊、穿潛水衣到船外焊、還是丟泡沫手榴彈，取最快的）；焊槍沒燃料或 15 秒沒進展就換人；false＝船外焊補和泡沫是各自的雜務（2.22.7）。改了下一回合生效。
        2.22.8：helpboard="true"：協作雜務（接手、遞物、送補給和電池、清路）和陪同的帶武器增援出艙都由工作板決定誰去；醫療的擔架和醫療補給不受影響；false＝舊的自己挑人（2.22.7）。改了下一回合生效。
        2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。 -->
-  <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" poststakes="true" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" />
+  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" />
 
   <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：damage；文中它們的說明只是行為說明，「false＝…」已不適用；labels 是功能開關：false＝原版（沒有這個行為）。
          2.22.4：false 時走的舊路（P1：Rank 抬升、A3 強修、A5/A6 權重、A2 派工）記在回合結算「損管舊路徑」，開著時同樣的決定點算「P3 共用」；
          這些數字決定 2.22.9 要不要刪掉舊路（D2，還沒達成）；
        labels：CWP 的工作和交給原版做的工作，在船員列表顯示原版命令的圖示（不會真的下命令）。cwp_board legacy 時關掉。 -->
-  <ActuatorFixes damage="true" labels="true" />
+  <ActuatorFixes labels="true" />
 
   <!-- 執行期（2.22.2）：logtiers：主控台只顯示問題和重點，各區的細節用 cwp_log 打開；false＝每行都印；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：slicer；文中它們的說明只是行為說明，「false＝…」已不適用。
        logfile：每一行 CWP 訊息（所有等級）都寫到 ModConfigs/CrewWorkPriorities/logs（留最後 10 個檔）；
        speechcaps：一件事一句話、一個人說；平時隊員對話不限量。戰鬥、被登艦、下沉、敵船事件（壓制、未肅清也算）或有人命／船的死信時才限量：閒聊全停，每個 bot 每分鐘最多 botlines 句、全船每分鐘最多 shiplines 句；人命、沉船和回話不受限；
          一件事第一個開口的人 eventhold 秒內擁有它（同一件事的其他話不說，只計數）；
@@ -3552,7 +3483,7 @@
          false＝照 2.22.3 每秒一次跑完（退回舊路就是它跑的次數）。
        patchclock（2.22.4，預設 false，診斷用，下一回合開始時生效）：那一回合每個 CWP 補丁都不抽樣、完整計時，畫格計時也算進畫格外的補丁
          （會多花一點時間；量完請關掉）。 -->
-  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" slicer="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
 
   <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
        但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->
@@ -3567,23 +3498,14 @@
   <SafetyFixes modlist="true" unknownitems="true" backups="true" removals="true" skippedoriginal="true" />
 
   <!-- 事故（2.22.2）：敵船事故（察覺 → 已派 → 交戰中 → 壓制、未肅清 → 我方穩住 → 已肅清）。
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：boarding、extract、turretfirst、breach、fire、waterparty、survey；文中它們的說明只是行為說明，「false＝…」已不適用；enemyvessel、checklist 是功能開關：false＝原版（沒有這個行為）。
        enemyvessel：range 公尺內的敵船是一件事故；false＝下面幾項都不動作；砲塔最後一次發射後 silentafter 秒（沒人操作時）不再算能開火；
        boarding：玩家在敵船上、而且船上還有能打的敵人時，工作板派 boardhands 個武裝的人登艦支援；
-       extract：倒在敵船上的船員或玩家被拖回來（有掩護時就地治療）；
-       turretfirst：敵船還在開火時，我方砲手先打它正在開火的砲塔；
        checklist：敵船肅清後的戰後清單（封破口和抽水、每個人都治療、補彈藥、穿回護甲）；
        salvage（預設 false，玩家自己決定；也要 <BoardFixes jobs> 開、<Board kinds> 有 job，兩個預設都有）：肅清後 salvagehands 個人在 salvagetime 秒內，把敵船上的武器、彈藥、藥品、潛水衣和值錢的東西
          （原版價格 salvageminprice 以上、沒有其他用途的）搬回來。cwp_board legacy 時關掉。
        審查修正（同樣的開關）：多人遊戲的重生穿梭艇不算敵船（enemyvessel）；察覺到的敵船 20 秒沒有能開火的砲塔就算壓制，玩家自己登艦也有人支援（enemyvessel）；
          登艦或拖出因為太危險、或敵船砲塔再開火而結束時，那個人回船，不留在外面（boarding、extract）。
-       breach（2.22.4）：破洞成為「事故」：每個有已知外破口的艙一件，狀態 察覺 → 沒人管 → 已派 → 處理中 → 已控制 → 恢復 → 結案。
-         開始、轉成沒人管、轉成控制住是重點行 [CWP 事故]（每件最多 3 行），其他轉換是工作板細節；沒人管、沒說原因、又有人真的能去
-         （沒有同層以上的工作、有焊槍或在滅火隊候選裡）時，印一行紅字
-         「沒人派也沒說原因」；真的沒人能去時，最近知道的 bot 會在無線電喊一次「X 破了洞，現在沒人能去補（原因）」，真的說出口才取代工作板的「沒人走得開」
-         （被危機上限擋掉時下次再試，工作板照舊會喊；工作板那句先說出口時，事故這句這次就不再說，一件事只說一句）；有寫明原因（只影響浮力、交給原版、玩家在補、關門悶熄…）的事故不算「卡住」。
-         損管帳本開始記焊槍燃料：燃料只剩不到兩罐時，補洞工作的成本會把它算進去。關掉：沒有破洞事故，也不記焊槍燃料（2.22.3 的行為）。
-       fire（2.22.4）：火災成為「事故」：每個已知著火的艙一件，狀態和破洞相同；有同樣的 [CWP 事故] 行、紅字和無線電喊話
-         （「X 著火了，現在沒人能去滅（原因）」）；艙裡或隔壁有人時，這句算攸關性命，危機時的無線電上限也擋不住。關掉：沒有火災事故（2.22.3 的行為）。
        危機無線電的「平靜」維持 2.22.3（只看敵船和死信，2.22.4 審查修正）；全船狀態上線時，戰後安靜和潛艇要不要人手只看潛艇上的火
          和沒寫原因的破洞（壓載艙、交給原版、沒有燃料這些刻意放著的不算；基地房間著火不算）。
        2.22.5（cwp_board legacy 時全部關掉）：
@@ -3610,21 +3532,14 @@
        2.22.7：salvagewrecks（預設 false）：允許船員到「已經有人進去過、沒有已知敵人或怪物、核心已死」的沉船和遺跡拾回有用的東西；從不拿哨站、友方、中立的東西，
          也不碰玩家的遺體；true＝開。一個地點最多 salvagehands 人、salvagetime 秒；我們的船開走時收工回船。cwp_board legacy 時關掉。
        2.22.8：covertenure="true"（12-18 遊戲紀錄 §3.2 8C-5）：掩護不頻繁換人：登艦掩護和拖出在授予後 30 秒（準備時 40 秒）不換人，緊急時也一樣；掩護者倒下、受傷、下班或沒有有子彈的槍就交出去，每次換手都記錄。false＝2.22.7 的任期。 -->
-  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" salvagewrecks="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" covertenure="true" />
+  <IncidentFixes enemyvessel="true" checklist="true" salvage="false" salvagewrecks="false" recovery="true" recoverydoors="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" covertenure="true" />
 
   <!-- 狀態機（2.22.4）：
-       shipmode：全船狀態（靠港、航行、警戒、戰鬥、進水、棄船），每秒依訊號走一步，往下降要先安靜 5 秒；無線電的危急、戰後的補彈與做藥
-         （戰後安靜）、潛艇要不要人手都照它（火只算潛艇上的，破洞只算沒寫原因的）；false＝照 2.22.3 的旗標（全船狀態照樣記錄，
-         並記下和舊旗標不一致的次數；舊旗標就是 2.22.3 的算法，所以這個次數是真的和 2.22.3 不一樣的地方）；
-       botmachine：每個 bot 一個狀態機（有空、工作中、照玩家命令、逃生、休養、倒地、在船外、在前哨站）；找人時先照舊檢查玩家命令、
-         不適合工作、逃生，再看狀態（剛照完命令、剛逃生完、剛起來的人多等一下），只會比舊的判斷更嚴；false＝照舊的檢查，狀態機只在旁邊比對；
-       leasemachine：工作（租約）狀態的每次改變都照允許的步驟檢查，不合法的照寫，並記一行「[CWP 租約] 不合法的轉移」；false＝直接寫；
-       mirrors（2.22.5 起有作用）：陪同出艙的階段與顧反應爐的狀態各有一台唯讀的狀態機鏡像（狀態機檢查、cwp_board check 看得到）；
-         表上不允許的轉移只記一行「[CWP 狀態] 鏡像不合法的轉移」並計數，不改變陪同或顧爐的行為；false＝不追蹤；
+       2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：shipmode、botmachine、leasemachine、mirrors；文中它們的說明只是行為說明，「false＝…」已不適用。
        orderask：人命或船的工作快要沒人做，而唯一走得開的 bot 正在照玩家命令時，那個 bot 問下命令的玩家要不要去（只問，絕不改命令；
          同一件工作每分鐘最多問一次）。
        cwp_board legacy 時全部關掉。 -->
-  <MachineFixes shipmode="true" botmachine="true" leasemachine="true" mirrors="true" orderask="true" />
+  <MachineFixes orderask="true" />
 
   <!-- 整合（2.22.2）：每個其他模組一個轉接（Integrations/<模組>/），只在記憶體裡修補那個模組自己宣告的用途有明顯錯的地方，不改平衡，
        每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。

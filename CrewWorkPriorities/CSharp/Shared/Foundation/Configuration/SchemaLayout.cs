@@ -68,6 +68,13 @@ namespace CrewWorkPriorities
             // covertenure, homefixes keepwatch stationpatient, carefixes opiateguard lifefirst needlerenew deusizine castbandage
             // bloodfit missingnow memokey arrestfirst) are Restore too (false is the 2.22.7 path) and apply at once.
             "shipfixes.powerfeed",
+            // 2.22.9 (C0, SPEC-2.22.9 §3.4, decisionLog G20): the reclassification review. Each of these runs no CWP code for its
+            // behaviour when false (vanilla decides, or the behaviour does not exist), so it keeps its key as a Feature on its
+            // section's tab; homefixes.watch, homefixes.loop and gearfixes.combatgear failed the rule (false ran an older CWP
+            // path) and are retired. The kept Restore switches (Fixes.KeptRestore, Tier B) stay on Advanced until 2.22.10.
+            "actuatorfixes.labels", "incidentfixes.checklist", "incidentfixes.enemyvessel", "homefixes.requests", "homefixes.fabhelp",
+            "homefixes.craft", "homefixes.deconbin", "homefixes.stock", "homefixes.summary", "homefixes.rest", "shipfixes.ascend",
+            "shipfixes.airalert", "gearfixes.approach",
         };
 
         /// <summary>
@@ -114,6 +121,10 @@ namespace CrewWorkPriorities
             ["stockfixes.keeptrips"] = SettingTab.Advanced,
             // 2.22.8 (C0, SPEC-2.22.8 §4.4): PowerFeed is damage control's work, not a report (starvedwhy's Comms override stays).
             ["shipfixes.powerfeed"] = SettingTab.Damage,
+            // 2.22.9 (C0, SPEC-2.22.9 §3.4): the crew list icons are the board's (what each bot does), the post-battle list is
+            // damage control's (as recovery's switches above).
+            ["actuatorfixes.labels"] = SettingTab.Board,
+            ["incidentfixes.checklist"] = SettingTab.Damage,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>

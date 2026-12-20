@@ -109,6 +109,13 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                Escort/Order/ on a line not tagged "// R35 legacy <switch>" or "// R23 legacy rescueboard" (on the same line or
                the line before). The board picks; the old picks stay only behind fireboard/doorboard/reactorowner/weldboard/
                helpboard/damageboard=false, tagged. Recorded at C0 (12 sites); 0 after the 2.22.8 merges (the target).
+2.22.9 (SPEC-2.22.9 §4.4, C0; D-9.13):
+  R36 ratchet  an old-path symbol outside Foundation/Configuration/: Fixes.<field> where the field is built by
+               Fixes.Retire( (read from Foundation/Configuration/Fixes*.cs), LegacyRound, KeepInLegacy, a three-argument
+               WorkBoard.Guard( (top-level commas counted across lines), FreeNeed.Legacy(, legacyFree, FellBackFor(,
+               BoardJobs.Legacy(, LegacyClaim, RosterSweep.Claim(, PickWithFloor(, ClaimBook, ShadowAppraise, on a line
+               not tagged "// R36 kept <key> 2.22.10" (on the same line or the line before). Comments and strings do not
+               count. Recorded at C0; the packages delete the reads; target 0 at the 2.22.9 settle, or the kept count.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
@@ -442,6 +449,51 @@ R35_PATHS = ('DamageControl/Fire/', 'DamageControl/Doors/', 'DamageControl/Press
              'DamageControl/Reactor/', 'DamageControl/Foam/', 'DamageControl/Repairs/', 'DamageControl/Dispatch/',
              'Navigation/Doorways/', 'Teamwork/Assistance/', 'Duties/Investigation/', 'Escort/Order/')
 R35_TAGS = ('// R35 legacy ', R33_TAG)
+R36_TAG = '// R36 kept '
+R36_SYMBOLS = re.compile(r'\bLegacyRound\b|\bKeepInLegacy\b|\bFreeNeed\.Legacy\(|\blegacyFree\b|\bFellBackFor\(|\bBoardJobs\.Legacy\('
+                         r'|\bLegacyClaim\b|\bRosterSweep\.Claim\(|\bPickWithFloor\(|\bClaimBook\b|\bShadowAppraise\b')
+R36_FIXES = re.compile(r'\bFixes\.(\w+)\b')
+R36_GUARD = re.compile(r'\bWorkBoard\.Guard\(')
+
+
+def retired_fields():
+    """The Fixes fields built by Fixes.Retire( (2.22.9 C0), read from Foundation/Configuration/Fixes*.cs."""
+    names = set()
+    folder = os.path.join(src, 'Foundation', 'Configuration')
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if f.startswith('Fixes') and f.endswith('.cs'):
+            with open(os.path.join(folder, f), encoding='utf-8') as fh:
+                names.update(re.findall(r'\bSwitch\s+(\w+)\s*=\s*Retire\(', fh.read()))
+    return names
+
+
+def guard_args(text, start):
+    """The top-level argument count of the call whose '(' is at text[start] (strings and comments skipped)."""
+    depth, commas, i, n = 0, 0, start, len(text)
+    while i < n:
+        c = text[i]
+        if c == '/' and text.startswith('//', i):
+            i = text.find('\n', i)
+            if i < 0:
+                break
+            continue
+        if c == '"':
+            i += 1
+            while i < n and text[i] != '"':
+                i += 2 if text[i] == '\\' else 1
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+            if depth == 0:
+                return commas + 1
+        elif c == ',' and depth == 1:
+            commas += 1
+        i += 1
+    return commas + 1
+
+
+RETIRED_FIELDS = retired_fields()
 
 idents = mod_identifiers()
 hot = {}
@@ -456,7 +508,7 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35')}
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36')}
     r28_where, errs, hot_found = [], [], set()
     for path, name in file_list:
         text = read(path)
@@ -515,6 +567,9 @@ def scan(file_list, read):
             if r.startswith(R35_PATHS) and not r.startswith('DamageControl/Fire/Extinguishers') and R35_PICK.search(bare) \
                     and not any(t in line or (n >= 2 and t in lines[n - 2]) for t in R35_TAGS):
                 counts['R35'] += 1
+            if not r.startswith('Foundation/Configuration/') and not (R36_TAG in line or (n >= 2 and R36_TAG in lines[n - 2])):
+                counts['R36'] += len(R36_SYMBOLS.findall(bare))
+                counts['R36'] += sum(1 for f in R36_FIXES.findall(bare) if f in RETIRED_FIELDS and f != 'ShadowAppraise')
             if R24_OVERRIDE.search(code) and name != 'Weights.cs':
                 errs.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
             if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):
@@ -523,6 +578,12 @@ def scan(file_list, read):
                 for lit in STRING_LITERAL.findall(code):
                     if lit in idents:
                         counts['R26'] += 1
+        if not r.startswith('Foundation/Configuration/'):
+            for m in R36_GUARD.finditer(text):
+                at = text.count('\n', 0, m.start())
+                tagged = R36_TAG in lines[at] or (at >= 1 and R36_TAG in lines[at - 1]) if at < len(lines) else False
+                if not tagged and not lines[at].lstrip().startswith('//') and guard_args(text, m.end() - 1) == 3:
+                    counts['R36'] += 1
         for m in R18_PATCH.finditer(text):
             b = body(text, m.group(1))
             if b:

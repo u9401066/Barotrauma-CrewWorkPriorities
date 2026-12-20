@@ -41,7 +41,7 @@
   <cwpmenu.stale>Settings were just changed by someone else and reloaded; apply again</cwpmenu.stale>
   <cwpmenu.elements>Edit this kind in settings.xml</cwpmenu.elements>
   <cwpmenu.section.root>Basics</cwpmenu.section.root>
-  <cwpmenu.advanced.note>These are the switches of the individual fixes; turning one off goes back to how older CWP did it.</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>These are the restore switches kept until 2.22.10 decides, and the host's upkeep settings; turning a restore switch off goes back to how the previous CWP did it.</cwpmenu.advanced.note>
   <cwpmenu.empty>No settings on this tab.</cwpmenu.empty>
   <cwpmenu.nomatch>No setting matches.</cwpmenu.nomatch>
   <cwpmenu.more>[n] more; narrow the search.</cwpmenu.more>

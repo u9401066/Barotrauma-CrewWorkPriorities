@@ -1,79 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.3（K4）：設定視窗的名稱：cwp.setting.&lt;key&gt;（和 .desc）、cwp.section.&lt;段&gt;、cwp.tab.&lt;分頁&gt;、cwp.choice.&lt;值&gt;（值裡的空格寫成 _）。由 tools/settings_labels.py 對照 work/settings.tsv 檢查。 -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
-  <cwp.setting.actuatorfixes.damage>損管交給原版目標執行</cwp.setting.actuatorfixes.damage>
-  <cwp.setting.actuatorfixes.damage.desc>派出去的補洞、修理、抽水由原版自己的目標執行。關：回到 2.22.1 的派工路線（損管工作板也一併關掉）。</cwp.setting.actuatorfixes.damage.desc>
   <cwp.setting.actuatorfixes.labels>船員列表圖示</cwp.setting.actuatorfixes.labels>
   <cwp.setting.actuatorfixes.labels.desc>CWP 派的工作在船員列表顯示原版的命令圖示，不會真的下命令。</cwp.setting.actuatorfixes.labels.desc>
-  <cwp.setting.boardfixes.lives>以條命計價</cwp.setting.boardfixes.lives>
-  <cwp.setting.boardfixes.lives.desc>一件工作的價值是能救回的預期人命，扣掉風險、缺席、庫存和時間。關：用舊的點數出價。</cwp.setting.boardfixes.lives.desc>
-  <cwp.setting.boardfixes.layers>人命→船→其他分層</cwp.setting.boardfixes.layers>
-  <cwp.setting.boardfixes.layers.desc>工作板先排救命的工作，再排船的，最後其他。關：一次排完，綁定崗位的先。</cwp.setting.boardfixes.layers.desc>
-  <cwp.setting.boardfixes.poststakes>戰鬥時砲位與舵位有份量</cwp.setting.boardfixes.poststakes>
-  <cwp.setting.boardfixes.poststakes.desc>戰鬥中砲位和舵位的工作算船的份量（船上人數 × 比例）。關：照 2.22.3。</cwp.setting.boardfixes.poststakes.desc>
-  <cwp.setting.boardfixes.risk>自身風險與上限</cwp.setting.boardfixes.risk>
-  <cwp.setting.boardfixes.risk.desc>救人的人自己路上和現場的風險也算進去，有上限，風險升高就中止。</cwp.setting.boardfixes.risk.desc>
-  <cwp.setting.boardfixes.paths>原版真實路徑</cwp.setting.boardfixes.paths>
-  <cwp.setting.boardfixes.paths.desc>走路時間用原版自己的尋路算。關：用房間圖估算。</cwp.setting.boardfixes.paths.desc>
-  <cwp.setting.boardfixes.events>有事才重算</cwp.setting.boardfixes.events>
-  <cwp.setting.boardfixes.events.desc>有事改變（或等太久）才重新排工作。關：每秒都排。</cwp.setting.boardfixes.events.desc>
-  <cwp.setting.boardfixes.deadletter>死信點名</cwp.setting.boardfixes.deadletter>
-  <cwp.setting.boardfixes.deadletter.desc>沒有人來得及趕到的救命或船的工作，用紅字點名並寫出原因。</cwp.setting.boardfixes.deadletter.desc>
-  <cwp.setting.boardfixes.damageboard>損管由工作板決定</cwp.setting.boardfixes.damageboard>
-  <cwp.setting.boardfixes.damageboard.desc>由工作板決定誰補洞、修理、抽水（要先開「損管交給原版目標執行」）。關：由派工自己挑人。</cwp.setting.boardfixes.damageboard.desc>
-  <cwp.setting.boardfixes.jobs>搬運試點上板</cwp.setting.boardfixes.jobs>
-  <cwp.setting.boardfixes.jobs.desc>彈藥管理和充電的搬運是工作板的工作。關：各自挑人。</cwp.setting.boardfixes.jobs.desc>
-  <cwp.setting.boardfixes.shadowappraise>派工比對</cwp.setting.boardfixes.shadowappraise>
-  <cwp.setting.boardfixes.shadowappraise.desc>各功能自己挑的人也讓工作板評一次，只記錄，不改結果。</cwp.setting.boardfixes.shadowappraise.desc>
-  <cwp.setting.boardfixes.helmhold>掌舵不亂換手</cwp.setting.boardfixes.helmhold>
-  <cwp.setting.boardfixes.helmhold.desc>正在掌舵的 bot 除非倒下、不適合、被命令離開或要逃命，否則不換人。</cwp.setting.boardfixes.helmhold.desc>
   <cwp.setting.boardfixes.record>錄製求解</cwp.setting.boardfixes.record>
   <cwp.setting.boardfixes.record.desc>每次排工作寫一行到 board 資料夾，給重播工具用。除錯用。</cwp.setting.boardfixes.record.desc>
   <cwp.setting.boardfixes.jobswave2>雜務第二波上板</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定。關：各功能自己挑人。下一回合生效。</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>最長多久重排一次（秒）</cwp.setting.boardfixes.solvemax>
   <cwp.setting.boardfixes.pathsperframe>每格畫面最多尋路次數</cwp.setting.boardfixes.pathsperframe>
-  <cwp.setting.carefixes.treatbackoff>救治只罰沒到</cwp.setting.carefixes.treatbackoff>
-  <cwp.setting.carefixes.treatbackoff.desc>治療工作的短暫懲罰，只在接了工作卻真的沒來的人身上算。</cwp.setting.carefixes.treatbackoff.desc>
-  <cwp.setting.carefixes.errandlapse>差事被叫走不算逾時</cwp.setting.carefixes.errandlapse>
-  <cwp.setting.carefixes.errandlapse.desc>差事只有在接手的人沒來或卡住時才算逾時。</cwp.setting.carefixes.errandlapse.desc>
-  <cwp.setting.carefixes.surgeryroster>手術走名冊</cwp.setting.carefixes.surgeryroster>
-  <cwp.setting.carefixes.surgeryroster.desc>手術由船員名冊挑主刀的人。</cwp.setting.carefixes.surgeryroster.desc>
-  <cwp.setting.carefixes.lendroster>借東西走名冊</cwp.setting.carefixes.lendroster>
-  <cwp.setting.carefixes.lendroster.desc>借工具或武器由船員名冊挑借出的人。</cwp.setting.carefixes.lendroster.desc>
-  <cwp.setting.carefixes.huskroster>畫皮解藥走名冊</cwp.setting.carefixes.huskroster>
-  <cwp.setting.carefixes.huskroster.desc>畫皮解藥由船員名冊挑給藥的人。</cwp.setting.carefixes.huskroster.desc>
-  <cwp.setting.carefixes.bedrange>病床範圍寬限</cwp.setting.carefixes.bedrange>
-  <cwp.setting.carefixes.bedrange.desc>病人一時滑出病床範圍不會中止手術。</cwp.setting.carefixes.bedrange.desc>
-  <cwp.setting.carefixes.dragpath>擔架用能爬梯的人找路</cwp.setting.carefixes.dragpath>
-  <cwp.setting.carefixes.dragpath.desc>拖倒地的人走的路線，用會爬梯子的人的尋路來找。</cwp.setting.carefixes.dragpath.desc>
-  <cwp.setting.carefixes.selfloan>自己治療也借藥</cwp.setting.carefixes.selfloan>
-  <cwp.setting.carefixes.selfloan.desc>自己治療的 bot 也會向身上有藥的隊友借藥，像替別人治療時一樣。</cwp.setting.carefixes.selfloan.desc>
-  <cwp.setting.carefixes.effectcheck>選藥先驗效果</cwp.setting.carefixes.effectcheck>
-  <cwp.setting.carefixes.effectcheck.desc>只選真的能降低病症的藥。</cwp.setting.carefixes.effectcheck.desc>
-  <cwp.setting.carefixes.missingwhy>缺藥說原因</cwp.setting.carefixes.missingwhy>
-  <cwp.setting.carefixes.missingwhy.desc>說「沒有能用的藥」時，每種藥都說原因：船上沒有、留給重傷、鎖著、不安全等。</cwp.setting.carefixes.missingwhy.desc>
-  <cwp.setting.carefixes.nobedcall>不合時宜的話不說</cwp.setting.carefixes.nobedcall>
-  <cwp.setting.carefixes.nobedcall.desc>「躺到病床上」這類話只對在自己船上、房裡沒有敵人的玩家說。</cwp.setting.carefixes.nobedcall.desc>
-  <cwp.setting.carefixes.postbattlecare>戰後治小傷</cwp.setting.carefixes.postbattlecare>
-  <cwp.setting.carefixes.postbattlecare.desc>戰鬥結束後把每個人的小傷治一次。</cwp.setting.carefixes.postbattlecare.desc>
-  <cwp.setting.carefixes.casualtymachine>傷兵狀態機（不再一秒內來回）</cwp.setting.carefixes.casualtymachine>
-  <cwp.setting.carefixes.casualtymachine.desc>受傷的 bot 退下和回去工作照清楚的狀態走，不會一秒內來回。</cwp.setting.carefixes.casualtymachine.desc>
   <cwp.setting.carefixes.casualtysettle>恢復後多久才回去工作（秒）</cwp.setting.carefixes.casualtysettle>
   <cwp.setting.carefixes.casualtymargin>恢復要高出受傷門檻幾點</cwp.setting.carefixes.casualtymargin>
   <!-- 2.22.6：醫療上工作板 -->
-  <cwp.setting.carefixes.careplan>一個病人一張計畫</cwp.setting.carefixes.careplan>
-  <cwp.setting.carefixes.careplan.desc>每個傷患一張治療計畫：下一步做什麼，為什麼沒人來只有一個原因；暫時處置後的確定治療排進計畫。</cwp.setting.carefixes.careplan.desc>
-  <cwp.setting.carefixes.explicitstakes>醫療明訂人命</cwp.setting.carefixes.explicitstakes>
-  <cwp.setting.carefixes.explicitstakes.desc>救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限。</cwp.setting.carefixes.explicitstakes.desc>
-  <cwp.setting.carefixes.rescueboard>救治交給工作板</cwp.setting.carefixes.rescueboard>
-  <cwp.setting.carefixes.rescueboard.desc>誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）。</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>出艙救援換路</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。需要「救治交給工作板」。2.22.7 起預設開（2.22.6 預設關，試驗中）。</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>出艙救援等掩護（秒）</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>船外救援等掩護最多幾秒，超過就放棄並說原因。需要「出艙救援換路」和「救治交給工作板」。</cwp.setting.carefixes.coverwait.desc>
-  <cwp.setting.carefixes.evaccarry>撤離帶著傷患</cwp.setting.carefixes.evaccarry>
-  <cwp.setting.carefixes.evaccarry.desc>撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤。</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>急救中做缺的藥</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣。需要「救治交給工作板」；關掉時平時做藥也回到舊的挑人。</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
@@ -85,30 +27,12 @@
   <cwp.setting.carefixes.prepsafe.desc>手術台整備只拿自己那一處（船或哨站）的器械，不拿玩家放的或正在用的，只放進 bot 打得開的櫃子；放不進的等 10 分鐘，東西留在 bot 身上，不丟在地上。</cwp.setting.carefixes.prepsafe.desc>
   <cwp.setting.carefixes.coldstore>冷藏品進冷藏</cwp.setting.carefixes.coldstore>
   <cwp.setting.carefixes.coldstore.desc>在冷藏容器外會壞的東西（凝膠冰袋、器官、斷肢）只收進冷藏容器；沒有空位就留在 bot 身上。bot 不能搬、正在壞的冷藏品寫一行提醒。</cwp.setting.carefixes.coldstore.desc>
-  <cwp.setting.combatfixes.standaside>非戰鬥職務退開</cwp.setting.combatfixes.standaside>
-  <cwp.setting.combatfixes.standaside.desc>非戰鬥職務在有人開槍打登艦敵人時，不上去肉搏。</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>對所有敵人都退開</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>非戰鬥職務對所有敵人都退開，不只是有武器的和畫皮。</cwp.setting.combatfixes.standasideall.desc>
-  <cwp.setting.combatfixes.gatecache>開火判斷快取</cwp.setting.combatfixes.gatecache>
-  <cwp.setting.combatfixes.gatecache.desc>bot 開火的判斷保留 0.1 秒，不每格重算，省效能。</cwp.setting.combatfixes.gatecache.desc>
-  <cwp.setting.combatfixes.encounterteam>敵船任務的船員是敵人</cwp.setting.combatfixes.encounterteam>
-  <cwp.setting.combatfixes.encounterteam.desc>敵船任務的船員算敵人（PvP 回合除外）。</cwp.setting.combatfixes.encounterteam.desc>
-  <cwp.setting.combatfixes.stayinside>敵船開火不出艙</cwp.setting.combatfixes.stayinside>
-  <cwp.setting.combatfixes.stayinside.desc>武裝敵船在附近時，bot 不為了非救命的工作出艙。</cwp.setting.combatfixes.stayinside.desc>
   <cwp.setting.combatfixes.stayrange>敵船多近算威脅（公尺）</cwp.setting.combatfixes.stayrange>
   <cwp.setting.combatfixes.stayhold>最後一次看到後維持多久（秒）</cwp.setting.combatfixes.stayhold>
-  <cwp.setting.combatfixes.stayholes>補破口不游出去</cwp.setting.combatfixes.stayholes>
-  <cwp.setting.combatfixes.stayholes.desc>在外牆破洞補洞的人從裡面補，不游出去。</cwp.setting.combatfixes.stayholes.desc>
-  <cwp.setting.combatfixes.muzzlelanes>砲口射線不站人</cwp.setting.combatfixes.muzzlelanes>
-  <cwp.setting.combatfixes.muzzlelanes.desc>使用中的砲塔有射線，bot 繞開，並提醒在砲塔的玩家。</cwp.setting.combatfixes.muzzlelanes.desc>
   <cwp.setting.combatfixes.lanerange>射線長度（公尺）</cwp.setting.combatfixes.lanerange>
   <cwp.setting.combatfixes.lanewidth>射線半寬（公尺）</cwp.setting.combatfixes.lanewidth>
-  <cwp.setting.combatfixes.playerguard>玩家開砲防誤傷</cwp.setting.combatfixes.playerguard>
-  <cwp.setting.combatfixes.playerguard.desc>有隊友在砲口前時，擋下玩家的砲擊，並告訴他是誰。</cwp.setting.combatfixes.playerguard.desc>
-  <cwp.setting.combatfixes.turretlane>bot 砲手開砲當下查射線</cwp.setting.combatfixes.turretlane>
-  <cwp.setting.combatfixes.turretlane.desc>bot 砲手開砲的那一刻再沿砲管檢查一次射線。</cwp.setting.combatfixes.turretlane.desc>
-  <cwp.setting.combatfixes.lanerescue>救人避開砲口</cwp.setting.combatfixes.lanerescue>
-  <cwp.setting.combatfixes.lanerescue.desc>要救躺在射線上的人時，先等並用無線電問砲手。</cwp.setting.combatfixes.lanerescue.desc>
   <cwp.setting.combatfixes.muzzlefrom>射線從砲口起算</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>砲塔的射線從砲彈離開的地方算起；砲口後方只算砲彈的爆炸範圍，轉軸後面都不算。bot 砲手也用同一條射線。關：從轉軸起算（2.22.6）。</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>牆後的人不算在射線上</cwp.setting.combatfixes.lanewall>
@@ -117,19 +41,7 @@
   <cwp.setting.combatfixes.laneshoo.desc>擋住砲擊的 bot 馬上被叫離射線，沒有出艙理由的就回船內。關：只靠平常的船員檢查（2.22.6）。</cwp.setting.combatfixes.laneshoo.desc>
   <cwp.setting.combatfixes.combataside>護衛交戰中讓開射線</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>護衛在陪同對象旁邊交戰時，也先讓開對象的射線，和跟隨時一樣。關：只有跟隨時讓開（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
-  <cwp.setting.damagefixes.realclocks>修理／關門用真時鐘</cwp.setting.damagefixes.realclocks>
-  <cwp.setting.damagefixes.realclocks.desc>修理和關門回報真實的時鐘，不再用假的 60 秒。</cwp.setting.damagefixes.realclocks.desc>
-  <cwp.setting.damagefixes.fireclock>火的代理時鐘</cwp.setting.damagefixes.fireclock>
-  <cwp.setting.damagefixes.fireclock.desc>滅火工作帶一個由火的大小和蔓延估出來的時鐘。</cwp.setting.damagefixes.fireclock.desc>
   <cwp.setting.damagefixes.fireclockmax>火的時鐘上限（秒）</cwp.setting.damagefixes.fireclockmax>
-  <cwp.setting.damagefixes.teamleased>只算拿到租約的隊員</cwp.setting.damagefixes.teamleased>
-  <cwp.setting.damagefixes.teamleased.desc>滅火隊和派工只算拿到租約的隊員。</cwp.setting.damagefixes.teamleased.desc>
-  <cwp.setting.damagefixes.openoffers>沒人去的損管上待辦</cwp.setting.damagefixes.openoffers>
-  <cwp.setting.damagefixes.openoffers.desc>沒有人去處理的損管列在待辦上。</cwp.setting.damagefixes.openoffers.desc>
-  <cwp.setting.damagefixes.leakmemory>放棄的破洞記在失敗記憶</cwp.setting.damagefixes.leakmemory>
-  <cwp.setting.damagefixes.leakmemory.desc>同一個 bot 對同一個破洞放棄兩次，180 秒內不再找他補，記在工作板的失敗記憶裡（他的補洞工作也會等；「失敗記憶」那行會算到）。關：用 2.22.3 自己的表（失敗記憶看不到）。</cwp.setting.damagefixes.leakmemory.desc>
-  <cwp.setting.gearfixes.combatgear>戰備換裝</cwp.setting.gearfixes.combatgear>
-  <cwp.setting.gearfixes.combatgear.desc>被登艦或敵船靠近時，戰鬥人員換上附近最好的護甲和頭盔。</cwp.setting.gearfixes.combatgear.desc>
   <cwp.setting.gearfixes.approach>敵船接近先換裝</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>敵船接近時，在有人登艦前就開始換裝。</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>敵船多久會到就開始換（秒）</cwp.setting.gearfixes.approachwindow>
@@ -144,37 +56,13 @@
   <cwp.setting.gearfixes.flapwindow>換回後多久內又打起來算反覆（秒）</cwp.setting.gearfixes.flapwindow>
   <cwp.setting.gearfixes.flapquiet>反覆後要安靜多久才換回（秒）</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.brokenat>護甲狀況低於多少不穿（%）</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.handoverfixes.endcause>結束原因</cwp.setting.handoverfixes.endcause>
-  <cwp.setting.handoverfixes.endcause.desc>租約結束時記下原因，只罰沒來或卡住的人。</cwp.setting.handoverfixes.endcause.desc>
-  <cwp.setting.handoverfixes.budget>缺席預算</cwp.setting.handoverfixes.budget>
-  <cwp.setting.handoverfixes.budget.desc>缺席時間在一段時間內累計，不會每次回來就重算。</cwp.setting.handoverfixes.budget.desc>
   <cwp.setting.handoverfixes.budgetwindow>缺席累計的時間窗（秒）</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetseconds>容許缺席幾秒</cwp.setting.handoverfixes.budgetseconds>
-  <cwp.setting.handoverfixes.worthagain>重算價值</cwp.setting.handoverfixes.worthagain>
-  <cwp.setting.handoverfixes.worthagain.desc>接著的工作每次被問到都重算價值。</cwp.setting.handoverfixes.worthagain.desc>
-  <cwp.setting.handoverfixes.watchdog>到達看門狗</cwp.setting.handoverfixes.watchdog>
-  <cwp.setting.handoverfixes.watchdog.desc>走得比原本估計久很多又沒有更接近的人，換人去。</cwp.setting.handoverfixes.watchdog.desc>
   <cwp.setting.handoverfixes.watchfactor>最多走原估計的幾倍</cwp.setting.handoverfixes.watchfactor>
   <cwp.setting.handoverfixes.watchslack>到達時間的寬限（秒）</cwp.setting.handoverfixes.watchslack>
-  <cwp.setting.handoverfixes.selected>原版選中算在場</cwp.setting.handoverfixes.selected>
-  <cwp.setting.handoverfixes.selected.desc>原版目標的選中、取消事件用來判斷人在不在。</cwp.setting.handoverfixes.selected.desc>
-  <cwp.setting.handoverfixes.backlogall>大船也回報人手</cwp.setting.handoverfixes.backlogall>
-  <cwp.setting.handoverfixes.backlogall.desc>大船（bot 多）也回報人手不足。</cwp.setting.handoverfixes.backlogall.desc>
-  <cwp.setting.handoverfixes.backlogspeaker>人手不足由有空的人說</cwp.setting.handoverfixes.backlogspeaker>
-  <cwp.setting.handoverfixes.backlogspeaker.desc>人手不足由船上有空、沒被下命令的 bot 說。</cwp.setting.handoverfixes.backlogspeaker.desc>
   <cwp.setting.handoverfixes.leftgap>「我先放著」兩句至少隔幾秒</cwp.setting.handoverfixes.leftgap>
-  <cwp.setting.handoverfixes.claimspecs>滅火隊／損管不壓整個迴圈</cwp.setting.handoverfixes.claimspecs>
-  <cwp.setting.handoverfixes.claimspecs.desc>暫停的滅火、損管工作不再佔住所有的火和破洞。</cwp.setting.handoverfixes.claimspecs.desc>
-  <cwp.setting.homefixes.surplus>多的搬去哨站</cwp.setting.homefixes.surplus>
-  <cwp.setting.homefixes.surplus.desc>停靠時，船上超過目標量的東西搬去哨站存放。</cwp.setting.homefixes.surplus.desc>
-  <cwp.setting.homefixes.stationstock>哨站備品照機器和用量</cwp.setting.homefixes.stationstock>
-  <cwp.setting.homefixes.stationstock.desc>哨站的備品依照機器和這次用掉的量補，一次搬一批。</cwp.setting.homefixes.stationstock.desc>
-  <cwp.setting.homefixes.stationtidy>哨站收納、原版收拾不空轉</cwp.setting.homefixes.stationtidy>
-  <cwp.setting.homefixes.stationtidy.desc>哨站的東西收回原位，原版收拾不再對 CWP 不收的東西空轉。</cwp.setting.homefixes.stationtidy.desc>
   <cwp.setting.homefixes.summary>停靠摘要</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>停靠穩定後在主控台和無線電說一行摘要。</cwp.setting.homefixes.summary.desc>
-  <cwp.setting.homefixes.departure>離港前收工回船</cwp.setting.homefixes.departure>
-  <cwp.setting.homefixes.departure.desc>出港召回時收掉哨站的工作，並列出補不到的東西。</cwp.setting.homefixes.departure.desc>
   <cwp.setting.homefixes.playercare>哨站玩家傷患不受人手上限</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>在我方哨站受傷的玩家不受哨站人手上限限制；留船值班、看守和召回照舊。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>哨站搬運換手不砍新的人</cwp.setting.homefixes.handover>
@@ -192,36 +80,20 @@
   <cwp.setting.homefixes.endtags>停靠中換輪也記原處</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（要開 Empties 的原處記號）；船員身上的算船上。下一回合會記回來，哨站的東西在口袋裡不會被當成船上的收走。關：照 2.22.6（只有離港時記）。</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>超過目標量多留幾個</cwp.setting.homefixes.surplusmargin>
-  <cwp.setting.homefixes.loop>停靠時照價值做家裡的事</cwp.setting.homefixes.loop>
-  <cwp.setting.homefixes.loop.desc>停靠在家時，閒著的 bot 照價值做家裡的事，不四處亂晃。</cwp.setting.homefixes.loop.desc>
-  <cwp.setting.homefixes.watch>一個人留船值班</cwp.setting.homefixes.watch>
-  <cwp.setting.homefixes.watch.desc>停靠時留一個 bot 在船上值班，其他人可以去哨站做事。</cwp.setting.homefixes.watch.desc>
   <cwp.setting.homefixes.rest>做完說一次就休息</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>家裡的事做完說一句，有空的人回船上休息。</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>停靠後多久開始（秒）</cwp.setting.homefixes.settle>
   <cwp.setting.homefixes.busyabove>優先度高於多少算在忙</cwp.setting.homefixes.busyabove>
   <cwp.setting.homefixes.jobpriority>家裡工作的優先度</cwp.setting.homefixes.jobpriority>
   <cwp.setting.homefixes.restafter>待辦清空多久後休息（秒）</cwp.setting.homefixes.restafter>
-  <cwp.setting.incidentfixes.breach>破洞事故</cwp.setting.incidentfixes.breach>
-  <cwp.setting.incidentfixes.breach.desc>知道破了洞的房間成為事故，照階段處理（察覺、沒人管或已派、處理中、控制住、恢復）。關：沒有。</cwp.setting.incidentfixes.breach.desc>
   <cwp.setting.incidentfixes.enemyvessel>敵船事故</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>範圍內的敵船成為事故，照階段處理。關：下面的敵船功能都不動。</cwp.setting.incidentfixes.enemyvessel.desc>
-  <cwp.setting.incidentfixes.boarding>登艦支援</cwp.setting.incidentfixes.boarding>
-  <cwp.setting.incidentfixes.boarding.desc>玩家登上敵船時，派武裝登艦隊支援。</cwp.setting.incidentfixes.boarding.desc>
-  <cwp.setting.incidentfixes.extract>倒在敵船拖出來</cwp.setting.incidentfixes.extract>
-  <cwp.setting.incidentfixes.extract.desc>倒在敵船上的隊友或玩家被拖回來，或在掩護下就地治療。</cwp.setting.incidentfixes.extract.desc>
-  <cwp.setting.incidentfixes.fire>火災事故</cwp.setting.incidentfixes.fire>
-  <cwp.setting.incidentfixes.fire.desc>知道著火的房間成為事故，階段和破洞一樣。關：沒有。</cwp.setting.incidentfixes.fire.desc>
-  <cwp.setting.incidentfixes.turretfirst>先打敵船砲塔</cwp.setting.incidentfixes.turretfirst>
-  <cwp.setting.incidentfixes.turretfirst.desc>敵船開火時，我們的砲手先打它的砲塔。</cwp.setting.incidentfixes.turretfirst.desc>
   <cwp.setting.incidentfixes.checklist>戰後清單</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>敵船肅清後照清單做：補洞抽水、治療、補彈藥、換回裝備。</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>拾回敵船物資</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>從肅清的敵船拿回武器、彈藥、藥品、潛水衣和值錢的東西。</cwp.setting.incidentfixes.salvage.desc>
   <cwp.setting.incidentfixes.salvagewrecks>沉船遺跡拾回</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>從船員進去過、核心已死、沒有已知敵人或怪物的沉船和遺跡拿回有用的東西。從不拿哨站、友方、中立的東西，也不碰玩家的遺體。</cwp.setting.incidentfixes.salvagewrecks.desc>
-  <cwp.setting.incidentfixes.waterparty>船外增援經工作板</cwp.setting.incidentfixes.waterparty>
-  <cwp.setting.incidentfixes.waterparty.desc>船外（開放水域、殘骸、遺跡）有人被圍或倒下時，經由工作板派武裝增援，與登敵船同一套風險上限。需要 boarding 開著、工作板也管登艦；否則仍由舊的增援觸發派人，只有船外危險（水裡的敵人算進出艙風險）生效。關：舊的增援觸發。</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>船外敵人範圍（公尺）</cwp.setting.incidentfixes.waterrange>
   <cwp.setting.incidentfixes.recovery>事故收尾清單</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」。關：不做收尾。</cwp.setting.incidentfixes.recovery.desc>
@@ -229,8 +101,6 @@
   <cwp.setting.incidentfixes.recoverydeadline.desc>收尾清單超過這麼多秒還沒完成算逾時（仍會繼續做），再 600 秒才放棄；被戰鬥打斷的時間不算。下一回合生效。</cwp.setting.incidentfixes.recoverydeadline.desc>
   <cwp.setting.incidentfixes.recoverydoors>收尾重開門</cwp.setting.incidentfixes.recoverydoors>
   <cwp.setting.incidentfixes.recoverydoors.desc>船員為了擋水或擋火關的門，兩邊都乾、沒火、玩家沒碰過時重新打開。關：不重開。</cwp.setting.incidentfixes.recoverydoors.desc>
-  <cwp.setting.incidentfixes.survey>線索查看經工作板</cwp.setting.incidentfixes.survey>
-  <cwp.setting.incidentfixes.survey.desc>聲響和煙霧線索由工作板派人查看；事故後先巡被打到的房間。關：舊的自己挑人、120 秒忘掉。</cwp.setting.incidentfixes.survey.desc>
   <cwp.setting.incidentfixes.boardwater>敵船旁水中掩護照登艦例外</cwp.setting.incidentfixes.boardwater>
   <cwp.setting.incidentfixes.boardwater.desc>玩家在敵船旁的水裡，不論手上拿什麼都保留登艦掩護；敵船壓制後，不出艙的時段不再擋下或叫回他的掩護。關：2.22.6。</cwp.setting.incidentfixes.boardwater.desc>
   <cwp.setting.incidentfixes.ownsortie>工作板派的掩護不算玩家命令</cwp.setting.incidentfixes.ownsortie>
@@ -256,47 +126,13 @@
   <cwp.setting.integrations.enhancedimmersion.desc>CWP 對 Enhanced Immersion 的轉接。</cwp.setting.integrations.enhancedimmersion.desc>
   <cwp.setting.integrations.globaldarkness>Global Darkness 轉接</cwp.setting.integrations.globaldarkness>
   <cwp.setting.integrations.globaldarkness.desc>CWP 對 Complete Global Darkness 的轉接。</cwp.setting.integrations.globaldarkness.desc>
-  <cwp.setting.knowingfixes.catchup>醒來補聽無線電</cwp.setting.knowingfixes.catchup>
-  <cwp.setting.knowingfixes.catchup.desc>醒來、戴回耳機或回到範圍內的隊友，補聽錯過的無線電。</cwp.setting.knowingfixes.catchup.desc>
-  <cwp.setting.knowingfixes.alerttell>船況通報算告知</cwp.setting.knowingfixes.alerttell>
-  <cwp.setting.knowingfixes.alerttell.desc>無線電上的船況通報算告訴了每個聽到的人。</cwp.setting.knowingfixes.alerttell.desc>
-  <cwp.setting.knowingfixes.parasite>寄生蟲照原版門檻</cwp.setting.knowingfixes.parasite>
-  <cwp.setting.knowingfixes.parasite.desc>船況通報只在超過原版顯示門檻時才說誰被寄生。</cwp.setting.knowingfixes.parasite.desc>
-  <cwp.setting.knowingfixes.stale>沒人看的房間保留水位</cwp.setting.knowingfixes.stale>
-  <cwp.setting.knowingfixes.stale.desc>一陣子沒人看的房間保留最後看到的水位和空氣一段時間，之後算不知道。</cwp.setting.knowingfixes.stale.desc>
   <cwp.setting.knowingfixes.stalehold>保留最後看到的多久（秒）</cwp.setting.knowingfixes.stalehold>
-  <cwp.setting.machinefixes.botmachine>船員狀態機</cwp.setting.machinefixes.botmachine>
-  <cwp.setting.machinefixes.botmachine.desc>bot 倒地、照命令、不適合、逃生，都由它的狀態機判斷（只會更嚴）。關：照舊的檢查。</cwp.setting.machinefixes.botmachine.desc>
-  <cwp.setting.machinefixes.leasemachine>租約狀態檢查</cwp.setting.machinefixes.leasemachine>
-  <cwp.setting.machinefixes.leasemachine.desc>工作狀態的每次改變都照允許的步驟檢查。關：直接寫，不檢查。</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>陪同與顧爐的狀態鏡像（唯讀）</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>陪同出艙的階段與顧反應爐的狀態，每次改變都對照狀態表；表上不允許的轉移只記一行並計數，不會改變機器人的行為。</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>照命令時問玩家</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得開的人時，問下命令的玩家。絕不改命令。</cwp.setting.machinefixes.orderask.desc>
-  <cwp.setting.machinefixes.shipmode>全船狀態</cwp.setting.machinefixes.shipmode>
-  <cwp.setting.machinefixes.shipmode.desc>無線電的危急、戰後的工作、潛艇要不要人手，都照同一個全船狀態（航行、警戒、戰鬥、進水、棄船）。關：照舊的旗標。</cwp.setting.machinefixes.shipmode.desc>
-  <cwp.setting.mindfixes.statescale>狀態門檻隨強度</cwp.setting.mindfixes.statescale>
-  <cwp.setting.mindfixes.statescale.desc>動搖和疲憊的門檻隨船員強度調整，少人的船幾乎不會拒絕。</cwp.setting.mindfixes.statescale.desc>
-  <cwp.setting.mindfixes.coverclass>掩護跟著被保護的工作</cwp.setting.mindfixes.coverclass>
-  <cwp.setting.mindfixes.coverclass.desc>掩護請求跟著被保護的工作的等級和時鐘。</cwp.setting.mindfixes.coverclass.desc>
-  <cwp.setting.mindfixes.noguess>拒絕不猜名字</cwp.setting.mindfixes.noguess>
-  <cwp.setting.mindfixes.noguess.desc>拒絕時不再猜一個隊友的名字。</cwp.setting.mindfixes.noguess.desc>
-  <cwp.setting.mindfixes.cjkspace>中文名字不留空格</cwp.setting.mindfixes.cjkspace>
-  <cwp.setting.mindfixes.cjkspace.desc>填入的名字或房間兩邊是中文字時，去掉空格。</cwp.setting.mindfixes.cjkspace.desc>
-  <cwp.setting.gearfixes.rating>護甲照敵人加權</cwp.setting.gearfixes.rating>
-  <cwp.setting.gearfixes.rating.desc>護甲的防護照已知的敵人加權。</cwp.setting.gearfixes.rating.desc>
-  <cwp.setting.gearfixes.firstpick>最好的戰甲留給前線</cwp.setting.gearfixes.firstpick>
-  <cwp.setting.gearfixes.firstpick.desc>平時最好的戰甲不給不打仗的人穿。</cwp.setting.gearfixes.firstpick.desc>
-  <cwp.setting.gearfixes.fairyield>讓出裝備不吃虧</cwp.setting.gearfixes.fairyield>
-  <cwp.setting.gearfixes.fairyield.desc>bot 只在換到差不多好的東西時才讓出身上的裝備。</cwp.setting.gearfixes.fairyield.desc>
   <cwp.setting.homefixes.requests>玩家喊話要東西</cwp.setting.homefixes.requests>
   <cwp.setting.homefixes.requests.desc>玩家在聊天打「!拿 鋼 5」，由 bot 拿過去。</cwp.setting.homefixes.requests.desc>
   <cwp.setting.homefixes.fabhelp>加工台缺料送過去</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>「!缺」或加工台上缺料的配方：bot 把缺的東西送過去。</cwp.setting.homefixes.fabhelp.desc>
-  <cwp.setting.homefixes.playerfirst>不拿玩家剛放、剛做好的東西</cwp.setting.homefixes.playerfirst>
-  <cwp.setting.homefixes.playerfirst.desc>bot 不拿玩家拿著、開著、剛放或剛做好的東西。</cwp.setting.homefixes.playerfirst.desc>
-  <cwp.setting.homefixes.fabseen>看得到玩家在加工台</cwp.setting.homefixes.fabseen>
-  <cwp.setting.homefixes.fabseen.desc>在加工台或拆解台的玩家被看成在那裡，不會因為線路算成在砲塔。</cwp.setting.homefixes.fabseen.desc>
   <cwp.setting.homefixes.widthfold>聊天指令全形轉半形</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全形字母、數字和標點（！拿 鋼 ５、Brady；拿 鋼）轉成半形：專用伺服器不做一般的轉換。關：照 2.22.6（專用伺服器讀不懂）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>送東西給玩家的優先度</cwp.setting.homefixes.deliverpriority>
@@ -312,8 +148,6 @@
   <cwp.setting.runtimefixes.patchclock.desc>從下一回合起，整回合每個 CWP 補丁都不抽樣、完整計時。除錯用，會多花一點時間。</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>每段預算（毫秒）</cwp.setting.runtimefixes.phasebudget>
   <cwp.setting.runtimefixes.slicedms>每個攤開的工作每格畫面（毫秒）</cwp.setting.runtimefixes.slicedms>
-  <cwp.setting.runtimefixes.slicer>分格執行</cwp.setting.runtimefixes.slicer>
-  <cwp.setting.runtimefixes.slicer.desc>每秒的工作分成八小段攤在一秒內，大的掃描用每格畫面剩下的時間。關：照 2.22.3 每秒一次跑完。</cwp.setting.runtimefixes.slicer.desc>
   <cwp.setting.runtimefixes.speechcaps>台詞上限</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>一件事一句話一個人說，每個 bot 和全船都有上限；救命、下沉和回話不受限。</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>使用者設定檔</cwp.setting.runtimefixes.usersettings>
@@ -335,24 +169,14 @@
   <cwp.setting.safetyfixes.removals.desc>CWP 拆掉或合併掉的物品都記下來（cwp_items removed）。</cwp.setting.safetyfixes.removals.desc>
   <cwp.setting.safetyfixes.skippedoriginal>原版被跳過的偵測</cwp.setting.safetyfixes.skippedoriginal>
   <cwp.setting.safetyfixes.skippedoriginal.desc>CWP 會發現別的模組跳過了它依賴的原版方法。</cwp.setting.safetyfixes.skippedoriginal.desc>
-  <cwp.setting.shipfixes.ballastsinking>已過重下沉時壓載照補</cwp.setting.shipfixes.ballastsinking>
-  <cwp.setting.shipfixes.ballastsinking.desc>船已經太重在下沉時，壓載艙破洞照補，不延後。</cwp.setting.shipfixes.ballastsinking.desc>
   <cwp.setting.shipfixes.ascend>沒人掌舵時往上浮</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>沒人掌舵、船在下沉快到壓壞深度或淹太多時，自動駕駛往上開。</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>壓壞時鐘剩幾秒開始上浮</cwp.setting.shipfixes.ascendat>
   <cwp.setting.shipfixes.ascendflood>乾艙淹過多少比例開始上浮</cwp.setting.shipfixes.ascendflood>
   <cwp.setting.shipfixes.airalert>空氣和水壓上船況通報</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>船況通報也說哪裡空氣快沒了、哪裡將有致命水壓。</cwp.setting.shipfixes.airalert.desc>
-  <cwp.setting.shipfixes.airneed>製氧機的空氣需求</cwp.setting.shipfixes.airneed>
-  <cwp.setting.shipfixes.airneed.desc>空氣在倒數時，沒電或壞掉的製氧機算救命的工作。</cwp.setting.shipfixes.airneed.desc>
-  <cwp.setting.shipfixes.playersuit>幫玩家送潛水衣</cwp.setting.shipfixes.playersuit>
-  <cwp.setting.shipfixes.playersuit.desc>在快變致命的房間裡、沒有潛水衣的玩家，由 bot 送一件過去。</cwp.setting.shipfixes.playersuit.desc>
   <cwp.setting.shipfixes.playersuitahead>提前多久送潛水衣（秒）</cwp.setting.shipfixes.playersuitahead>
-  <cwp.setting.shipfixes.outsideedge>船外卡點換路</cwp.setting.shipfixes.outsideedge>
-  <cwp.setting.shipfixes.outsideedge.desc>bot 在船外卡住的地方，大家的路線一段時間內繞開。</cwp.setting.shipfixes.outsideedge.desc>
   <cwp.setting.shipfixes.edgememory>卡點繞開多久（秒）</cwp.setting.shipfixes.edgememory>
-  <cwp.setting.shipfixes.evacuate>致命水壓前先撤離</cwp.setting.shipfixes.evacuate>
-  <cwp.setting.shipfixes.evacuate.desc>沒有防護的 bot 在致命水壓來之前離開房間。要開著潛水衣路線（用它的水壓預測）。</cwp.setting.shipfixes.evacuate.desc>
   <cwp.setting.shipfixes.evacmargin>撤離提前量（秒）</cwp.setting.shipfixes.evacmargin>
   <cwp.setting.shipfixes.pressuredoors>淨空後關門保乾</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>淹水區沒有無防護的人以後，關上通往乾房間的門；有玩家在就只喊一聲。潛水衣路線關著時，只算已經淹滿受壓的區域。</cwp.setting.shipfixes.pressuredoors.desc>
@@ -360,8 +184,6 @@
   <cwp.setting.shipfixes.starvedwhy>缺電原因診斷</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>開著但沒電的重要裝置各找一個原因，只印在主控台；「缺電有人處理」讀這些原因，關掉這項它的修理、問繼電器、交給反應爐主人也都停。</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>電箱、繼電器、電池狀況低於多少算壞（%）</cwp.setting.shipfixes.brokenlink>
-  <cwp.setting.shipfixes.suitdeadline>潛水衣收好期限</cwp.setting.shipfixes.suitdeadline>
-  <cwp.setting.shipfixes.suitdeadline.desc>事故平息後這麼多分鐘內潛水衣都要收好，逾時改放最近有空位的櫃子。關：舊的重試間隔。</cwp.setting.shipfixes.suitdeadline.desc>
   <cwp.setting.shipfixes.suitminutes>潛水衣收好期限（分鐘）</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>出港列出低狀況裝置</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納。關：不列。</cwp.setting.shipfixes.readydevices.desc>
@@ -371,23 +193,7 @@
   <cwp.setting.shipfixes.fuelgens.desc>原版「給電池充電」不把燃料發電機（定義裡不能充電的電源，例如酒精發電機）當電池一直去充。關：照 2.22.6。</cwp.setting.shipfixes.fuelgens.desc>
   <cwp.setting.shipfixes.refilltag>只有標成可充的才算可充</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>安全拆解照充氣架自己的標籤條件：只有標成可充的氧氣瓶算可充，用完的一次性氧氣電池是空罐。關：照 2.22.6（架子收的都算可充）。</cwp.setting.shipfixes.refilltag.desc>
-  <cwp.setting.stationfixes.suitlead>潛水衣照路程提前</cwp.setting.stationfixes.suitlead>
-  <cwp.setting.stationfixes.suitlead.desc>坐著的砲手照走到潛水衣的時間提前穿，不是固定 90 秒。</cwp.setting.stationfixes.suitlead.desc>
-  <cwp.setting.stationfixes.gunpost>暫停的砲位不算崗位</cwp.setting.stationfixes.gunpost>
-  <cwp.setting.stationfixes.gunpost.desc>暫停的砲位不算在崗位上。</cwp.setting.stationfixes.gunpost.desc>
-  <cwp.setting.stationfixes.recall>召回時的空罐規則</cwp.setting.stationfixes.recall>
-  <cwp.setting.stationfixes.recall.desc>召回時空罐的規則：不跨過去補、把船上的一起帶走。</cwp.setting.stationfixes.recall.desc>
-  <cwp.setting.stationfixes.contentcache>內容快取每回合重建</cwp.setting.stationfixes.contentcache>
-  <cwp.setting.stationfixes.contentcache.desc>內容快取每回合重建，不保留整場遊戲。</cwp.setting.stationfixes.contentcache.desc>
-  <cwp.setting.stationfixes.perf>補貨不卡頓</cwp.setting.stationfixes.perf>
-  <cwp.setting.stationfixes.perf.desc>補貨時的物品掃描快取或分散，不卡頓。</cwp.setting.stationfixes.perf.desc>
-  <cwp.setting.stationfixes.track>聲納接觸記久一點</cwp.setting.stationfixes.track>
-  <cwp.setting.stationfixes.track.desc>聲納接觸記久一點，繼續指出要看哪裡。</cwp.setting.stationfixes.track.desc>
   <cwp.setting.stationfixes.trackseconds>聲納接觸記多久（秒）</cwp.setting.stationfixes.trackseconds>
-  <cwp.setting.stationfixes.sonarhide>聲納看不到的不算</cwp.setting.stationfixes.sonarhide>
-  <cwp.setting.stationfixes.sonarhide.desc>原版聲納不顯示的生物不算在聲納上看到。</cwp.setting.stationfixes.sonarhide.desc>
-  <cwp.setting.stationfixes.stowfire>燒的時候不收滅火器</cwp.setting.stationfixes.stowfire>
-  <cwp.setting.stationfixes.stowfire.desc>bot 的房間還在燒時不收滅火器。</cwp.setting.stationfixes.stowfire.desc>
   <cwp.setting.homefixes.stock>在家補到目標量</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>停靠在家時，低於目標量的庫存補滿。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>自動製作（在家與海上）</cwp.setting.homefixes.craft>
@@ -440,8 +246,6 @@
   <cwp.setting.board.mode>工作板模式</cwp.setting.board.mode>
   <cwp.setting.board.kinds>工作板負責的種類</cwp.setting.board.kinds>
   <cwp.setting.board.shadow>只計算不執行的種類</cwp.setting.board.shadow>
-  <cwp.setting.board.claims>登記成租約</cwp.setting.board.claims>
-  <cwp.setting.board.claims.desc>滅火隊、損管、關門、差事都在工作板登記成租約。</cwp.setting.board.claims.desc>
   <cwp.setting.board.players>算玩家在做的事</cwp.setting.board.players>
   <cwp.setting.board.players.desc>玩家自己在做的損管也算，少派 bot。</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>人手不足的無線電</cwp.setting.board.backlog>
@@ -1306,7 +1110,6 @@
   <cwp.section.medical>醫療</cwp.section.medical>
   <cwp.section.medreport>醫療報告</cwp.section.medreport>
   <cwp.section.meltdown>熔毀撤離</cwp.section.meltdown>
-  <cwp.section.mindfixes>心智修正</cwp.section.mindfixes>
   <cwp.section.minds>NPC 心智</cwp.section.minds>
   <cwp.section.mining>採礦</cwp.section.mining>
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
@@ -1356,7 +1159,7 @@
   <cwp.tab.logistics>後勤</cwp.tab.logistics>
   <cwp.tab.comms>通訊</cwp.tab.comms>
   <cwp.tab.compat>相容</cwp.tab.compat>
-  <cwp.tab.advanced>進階</cwp.tab.advanced>
+  <cwp.tab.advanced>進階（暫留，2.22.10 決定）</cwp.tab.advanced>
   <cwp.choice.air>只給空氣</cwp.choice.air>
   <cwp.choice.all>全部</cwp.choice.all>
   <cwp.choice.ask>詢問</cwp.choice.ask>

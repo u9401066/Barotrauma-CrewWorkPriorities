@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
     internal static partial class Fixes
     {
         /// <summary>casualtymachine: a wounded bot's retreat is a state machine with a timeout per state and hysteresis on both paths (vitality and Neurotrauma's signs).</summary>
-        public static readonly Switch CasualtyMachine = Add("CareFixes", "casualtymachine", true, "傷兵狀態機（不再一秒內來回）");
+        public static readonly Switch CasualtyMachine = Retire("CareFixes", "casualtymachine");
         /// <summary>casualtysettle: seconds a recovered bot must stay recovered before it goes back to work.</summary>
         public static readonly Number CasualtySettle = AddNumber("CareFixes", "casualtysettle", 20f, 5f, 120f);
         /// <summary>casualtymargin: vitality points above the wounded threshold a bot must reach to count as recovered.</summary>

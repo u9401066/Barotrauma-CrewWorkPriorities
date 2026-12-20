@@ -7,15 +7,15 @@ namespace CrewWorkPriorities
     internal static partial class Fixes
     {
         /// <summary>surplus (P4, D6): what the sub holds above its targets moves to the station's storage while docked.</summary>
-        public static readonly Switch Surplus = Add("HomeFixes", "surplus", true, "多的搬去哨站");
+        public static readonly Switch Surplus = Retire("HomeFixes", "surplus");
         /// <summary>stationstock (P4, C9): the station's spares follow its machines and what this stay used, in batches, not one item a trip.</summary>
-        public static readonly Switch StationStock = Add("HomeFixes", "stationstock", true, "哨站備品照機器和用量");
+        public static readonly Switch StationStock = Retire("HomeFixes", "stationstock");
         /// <summary>stationtidy (P4): the station's items go to their storage homes; vanilla's cleanup stops spinning on items CWP refuses.</summary>
-        public static readonly Switch StationTidy = Add("HomeFixes", "stationtidy", true, "哨站收納、原版收拾不空轉");
+        public static readonly Switch StationTidy = Retire("HomeFixes", "stationtidy");
         /// <summary>summary (P4): one docked summary line (console and radio) when docking settles, on request and when the backlog empties.</summary>
         public static readonly Switch DockSummary = Add("HomeFixes", "summary", true, "停靠摘要");
         /// <summary>departure (P4): the departure recall also ends station jobs, and the readiness list names what the home loop could not fill.</summary>
-        public static readonly Switch HomeDeparture = Add("HomeFixes", "departure", true, "離港前收工回船");
+        public static readonly Switch HomeDeparture = Retire("HomeFixes", "departure");
         /// <summary>surplusmargin (P4): items kept aboard above each target before the rest counts as surplus.</summary>
         public static readonly Number SurplusMargin = AddNumber("HomeFixes", "surplusmargin", 1f, 0f, 10f);
         /// <summary>

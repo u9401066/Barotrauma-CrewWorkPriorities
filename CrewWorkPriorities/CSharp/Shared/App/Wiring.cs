@@ -11,6 +11,8 @@ namespace CrewWorkPriorities
             Modules.Use(ModuleList.Create());
             // 2.22.0: the ship's domains (App/Domains), run by the board's host once a second (below).
             DomainHost.Use(DomainList.Create());
+            // 2.22.9 C0 (SPEC-2.22.9 §3.2, §9): the retired-settings note in the speech language (Foundation cannot see Crew).
+            SectionReader.Say = Lines.Get;
 
             // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
             // its next use (derive="false" or a medical.xml change applies now, not a round later).

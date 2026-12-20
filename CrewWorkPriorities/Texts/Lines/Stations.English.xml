@@ -3,4 +3,7 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.stations.watch.parked>I've been called away, so nobody's watching from [gun] for now.</cwpline.stations.watch.parked>
   <cwpline.stations.suit.deferred>I'll stay on the gun and get my suit once my room is really flooding.</cwpline.stations.suit.deferred>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.helm.none>Nobody can take the helm: [reason]. Order someone if you need it.</cwpline.helm.none>
+  <cwpline.gun.none>Nobody can man [turret]: [reason].</cwpline.gun.none>
 </infotexts>

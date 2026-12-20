@@ -183,8 +183,8 @@ namespace CrewWorkPriorities
             if (computeFailures >= 3 && !boardStruck)
             {
                 boardStruck = true;
-                Journal.Problem($"連續 {computeFailures} 次出錯，本回合改為影子模式（照 2.20.7）：{e.GetType().Name} {e.Message}");
-                Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，改回 2.20.7");
+                Journal.Problem($"連續 {computeFailures} 次出錯，本回合交給原版（影子模式）：{e.GetType().Name} {e.Message}");
+                Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，交給原版");
             }
         }
 

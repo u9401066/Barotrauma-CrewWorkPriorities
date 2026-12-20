@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,65 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G20 - 2026-12-21 - 2.22.9 C0: the evidence table, the reclassification review, Tier B kept
+
+- Context: SPEC-2.22.9 §3.3/§3.4 (D1, D-9.2). The owner has played no round on 2.22.8, so the spec's fallback applies:
+  Tier A is retired and Tier B stays a Restore switch until 2.22.10 decides. Evidence: the 12-18 server log
+  (`server_all.txt`, three rounds on 2.22.6). Only file names and line numbers are recorded (Art. 25).
+  - Round-start lines (version and switches): `:386`, `:12247`, `:15280`, all CWP 2.22.6. The off set is the same in all
+    three: 出艙救援換路, 對所有敵人都退開, 怪物警報換裝, 錄製求解, 補丁完整計時, 拾回敵船物資 (defaults, none of them Tier A).
+  - Round reports `:12018`, `:15118`, `:17617`: damage old path P1 0 s, P2 0, executor fallbacks 0; board grants 39/27/2
+    (D2 met). No `退回舊路徑`, no `照 2.20.7`, no strike line in any of the three rounds.
+  - Self-check failures and their attribution: helm churn → 2.22.6.1 `ownsortie` (Tier B), not `helmhold`; the medical
+    memo cache → 2.22.8 `memokey` (Tier B); 名冊 → `Roster.Verdicts` (deleted by K1 anyway); the chat grammar →
+    `widthfold` (Tier B). No failure is attributed to a Tier A switch.
+- Evidence table (Tier A: present and 開 on a version that contains it, no fallback or strike line, no attributed failure):
+  | Section | Keys | Versions | Start lines | Verdict |
+  |---|---|---|---|---|
+  | ActuatorFixes | damage | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | BoardFixes | lives, layers, risk, paths, events, deadletter, damageboard, jobs, shadowappraise, helmhold, poststakes | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | CareFixes | treatbackoff, errandlapse, surgeryroster, lendroster, huskroster, bedrange, dragpath, selfloan, effectcheck, missingwhy, nobedcall, postbattlecare, careplan, explicitstakes, rescueboard, evaccarry, casualtymachine | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | CombatFixes | standaside, gatecache, encounterteam, stayinside, stayholes, muzzlelanes, playerguard, turretlane, lanerescue | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | DamageFixes | realclocks, fireclock, teamleased, openoffers, leakmemory | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | GearFixes | combatgear, rating, firstpick, fairyield | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | HandoverFixes | endcause, budget, worthagain, watchdog, selected, backlogall, backlogspeaker, claimspecs | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | HomeFixes | surplus, stationstock, stationtidy, departure, loop, watch, playerfirst, fabseen | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | IncidentFixes | boarding, extract, turretfirst, breach, fire, waterparty, survey | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | KnowingFixes | catchup, alerttell, parasite, stale | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | MachineFixes | shipmode, botmachine, leasemachine, mirrors | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | MindFixes | statescale, coverclass, noguess, cjkspace | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | RuntimeFixes | slicer | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | ShipFixes | ballastsinking, airneed, playersuit, outsideedge, evacuate, suitdeadline | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | StationFixes | suitlead, gunpost, recall, contentcache, perf, track, sonarhide, stowfire | 2.21.3-2.22.6 | 開 at :386, :12247, :15280 | retired |
+  | Board | claims | 2.21.0-2.22.8 | the board part of :386, :12247, :15280 (and :397, :12275) names the claims | retired |
+- Reclassification review (§3.4: a Feature only if its false runs no CWP code for that behaviour):
+  | Switch | false | Verdict |
+  |---|---|---|
+  | actuatorfixes.labels | no crew-list icons | Feature (Board tab) |
+  | incidentfixes.checklist | no post-battle list | Feature (Damage tab) |
+  | incidentfixes.enemyvessel | no enemy-vessel incident | Feature |
+  | homefixes.requests, fabhelp | no chat requests, no fabricator feed | Feature |
+  | homefixes.craft, deconbin, stock | no auto craft, no decon bin, no stock top-up | Feature |
+  | homefixes.summary, rest | no dock summary, no rest line | Feature |
+  | shipfixes.ascend, airalert | vanilla sinks / no air alert | Feature |
+  | gearfixes.approach | no gear change on approach | Feature |
+  | homefixes.watch | `<Home subwatch>` (2.20 path) | Restore → retired |
+  | homefixes.loop | 2.22.0 per-feature picks | Restore → retired |
+  | gearfixes.combatgear | Outfit.Conserve/SwapThroughBox (2.21.2) | Restore → retired |
+- Decisions:
+  - Tier A: 97 switches plus `<Board claims>` retired (Fixes.Retired.cs, constant-on fields until settle; one note per
+    server start; dropped from settings.xml at its next write with a settings.retired.xml copy).
+  - Tier B kept (53, Fixes.KeptRestore): jobswave2, outsideretry, the 2.22.6.1 and 2.22.7 switches and the 24 of 2.22.8;
+    the settings window labels the Advanced tab 進階（暫留，2.22.10 決定）.
+  - `ErrandSource.Surgery = 42`, `SurgeryClose = 43` (the spec's 41 is PowerRepair since 2.22.8).
+  - The C0 stubs: `Gunnery.GunNeedOf/GunCostOf/WatchNeedOf/WatchCostOf` (the planner already has `GunNeed(Hull)` and
+    `WatchNeed`), `SurgeryJobs.Offer` in `Medical/Surgery/SurgeryJobs.cs` (a file is named after its type),
+    `SuitRun.CarryInTime`.
+  - R36 recorded at 562 (Dev included; lower than the spec's 700s because Tier B fields stay).
+  - `<StockFixes>` (2.22.7) was missing from `Fixes.Sections`/`Register`: read since C0 (behaviour-equal for the shipped
+    defaults; the settings window's writes to it now take effect).
+- Status: decided.
 
 ## G19 - 2026-12-19 - 2.22.8 review and settle: what changed from the packages and G18
 

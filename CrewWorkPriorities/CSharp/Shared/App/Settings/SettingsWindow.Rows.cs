@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
                 AddNote(list, Notice().Item1);
                 return list;
             }
-            if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是各項修正的開關；關掉一項就回到舊版 CWP 的做法。")); }
+            if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是暫留的還原開關（2.22.10 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。")); }
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
             AddSections(list, rows);
             if (tab == SettingTab.Overview) { BuildOverview(list); }

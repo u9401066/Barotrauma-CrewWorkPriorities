@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
         /// <summary>fabhelp (P2): "!缺 / !need" and, for players running the CWP client script, a recipe left waiting at a fabricator: a bot brings what it lacks.</summary>
         public static readonly Switch FabHelp = Add("HomeFixes", "fabhelp", true, "加工台缺料送過去");
         /// <summary>playerfirst (P2): no bot takes what a player holds, has open, or moved or made within playerhold seconds, nor a resident's.</summary>
-        public static readonly Switch PlayerFirst = Add("HomeFixes", "playerfirst", true, "不拿玩家剛放、剛做好的東西");
+        public static readonly Switch PlayerFirst = Retire("HomeFixes", "playerfirst");
         /// <summary>fabseen (P2): a player at a fabricator or deconstructor is seen there, not "at a turret" through its wiring to a searchlight.</summary>
-        public static readonly Switch FabSeen = Add("HomeFixes", "fabseen", true, "看得到玩家在加工台");
+        public static readonly Switch FabSeen = Retire("HomeFixes", "fabseen");
         /// <summary>
         /// widthfold (2.22.7, FIXPLAN-1218 S7-13): the chat grammar turns full-width letters, digits and punctuation
         /// (U+FF01-U+FF5E) and the ideographic space into ASCII itself (ChatGrammar.FoldWidth): the dedicated server runs with

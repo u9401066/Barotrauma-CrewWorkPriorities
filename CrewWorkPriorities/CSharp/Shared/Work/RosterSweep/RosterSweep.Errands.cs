@@ -97,6 +97,13 @@ namespace CrewWorkPriorities
         BatteryCharge = 40,
         /// <summary>2.22.8 (K3, D-8.35): PowerFeed's repair job on a broken link (WorkKind.Job's Sub; a BoardJob, never claimed).</summary>
         PowerRepair = 41,
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.8, §4.2; the spec's 41 was taken by PowerRepair): the surgeon's operate job (WorkKind.Job's
+        /// Sub; a BoardJob published by Surgery.Board, K2).
+        /// </summary>
+        Surgery = 42,
+        /// <summary>2.22.9 (C0, §3.8): the closer's job after the operation (a BoardJob, K2).</summary>
+        SurgeryClose = 43,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

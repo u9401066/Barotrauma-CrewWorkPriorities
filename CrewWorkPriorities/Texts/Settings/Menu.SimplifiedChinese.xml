@@ -41,7 +41,7 @@
   <cwpmenu.stale>设置刚被别人改过，已重新载入，请再应用一次</cwpmenu.stale>
   <cwpmenu.elements>这一类要在 settings.xml 编辑</cwpmenu.elements>
   <cwpmenu.section.root>基本设置</cwpmenu.section.root>
-  <cwpmenu.advanced.note>这一页是各项修正的开关；关掉一项就回到旧版 CWP 的做法。</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>这一页是暂留的还原开关（2.22.10 决定去留）和主机的维护设定；关掉一项还原开关就回到上一版 CWP 的做法。</cwpmenu.advanced.note>
   <cwpmenu.empty>这一页没有设置。</cwpmenu.empty>
   <cwpmenu.nomatch>没有符合的设置。</cwpmenu.nomatch>
   <cwpmenu.more>还有 [n] 项，请把搜索词缩小范围。</cwpmenu.more>

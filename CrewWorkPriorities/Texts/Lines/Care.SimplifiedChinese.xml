@@ -46,4 +46,8 @@
   <cwpline.care.station.nobed>没有能用的病床</cwpline.care.station.nobed>
   <cwpline.care.station.busy>医护都在做更急的事</cwpline.care.station.busy>
   <cwpline.care.station.other>医护还来不了</cwpline.care.station.other>
+  <!-- 2.22.9 C0（SPEC-2.22.9 §9）：新的台词，K1-K4 说；settings.* 与 board.* 只写在主机的 F3／控制台。 -->
+  <cwpline.care.surgery.go>[patient]要开刀，我来。</cwpline.care.surgery.go>
+  <cwpline.care.surgery.close>[patient]的伤口还开着，我来缝合。</cwpline.care.surgery.close>
+  <cwpline.care.surgery.none>[patient]需要开刀，可是没人能做：[reason]。</cwpline.care.surgery.none>
 </infotexts>

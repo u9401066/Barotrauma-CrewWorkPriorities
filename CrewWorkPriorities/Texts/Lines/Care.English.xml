@@ -46,4 +46,8 @@
   <cwpline.care.station.nobed>there is no free bed</cwpline.care.station.nobed>
   <cwpline.care.station.busy>the medics are all on more urgent work</cwpline.care.station.busy>
   <cwpline.care.station.other>the medics can't come yet</cwpline.care.station.other>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.care.surgery.go>[patient] needs surgery, I'll do it.</cwpline.care.surgery.go>
+  <cwpline.care.surgery.close>[patient]'s incision is still open, I'll close it.</cwpline.care.surgery.close>
+  <cwpline.care.surgery.none>[patient] needs surgery, but nobody can do it: [reason].</cwpline.care.surgery.none>
 </infotexts>

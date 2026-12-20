@@ -1,79 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.3 (K4): the settings window's labels: cwp.setting.&lt;key&gt; (and .desc), cwp.section.&lt;section&gt;, cwp.tab.&lt;tab&gt;, cwp.choice.&lt;value&gt; (spaces in a value are written as _). Checked by tools/settings_labels.py against work/settings.tsv. -->
 <infotexts language="English" nowhitespace="false">
-  <cwp.setting.actuatorfixes.damage>Damage control runs as vanilla objectives</cwp.setting.actuatorfixes.damage>
-  <cwp.setting.actuatorfixes.damage.desc>A dispatched seal, repair or pump job runs as vanilla's own objective. Off: the 2.22.1 dispatch path (also turns the damage board off).</cwp.setting.actuatorfixes.damage.desc>
   <cwp.setting.actuatorfixes.labels>Crew list icons</cwp.setting.actuatorfixes.labels>
   <cwp.setting.actuatorfixes.labels.desc>CWP's work shows a vanilla order icon in the crew list. No real order is given.</cwp.setting.actuatorfixes.labels.desc>
-  <cwp.setting.boardfixes.lives>Price work in lives</cwp.setting.boardfixes.lives>
-  <cwp.setting.boardfixes.lives.desc>A task is worth the expected lives it saves, minus risk, absence, stock and time. Off: the older points bid.</cwp.setting.boardfixes.lives.desc>
-  <cwp.setting.boardfixes.layers>Life, then ship, then the rest</cwp.setting.boardfixes.layers>
-  <cwp.setting.boardfixes.layers.desc>The board fills life-saving work first, then the ship's, then everything else. Off: one pass, tethered work first.</cwp.setting.boardfixes.layers.desc>
-  <cwp.setting.boardfixes.poststakes>Gun and helm stakes in combat</cwp.setting.boardfixes.poststakes>
-  <cwp.setting.boardfixes.poststakes.desc>In combat the gun and helm jobs carry a ship stake (crew aboard × a share). Off: the 2.22.3 stakes.</cwp.setting.boardfixes.poststakes.desc>
-  <cwp.setting.boardfixes.risk>Rescuer's own risk and caps</cwp.setting.boardfixes.risk>
-  <cwp.setting.boardfixes.risk.desc>The rescuer's own risk on the way and at the site counts, has a cap, and aborts the trip when it rises.</cwp.setting.boardfixes.risk.desc>
-  <cwp.setting.boardfixes.paths>Real vanilla paths</cwp.setting.boardfixes.paths>
-  <cwp.setting.boardfixes.paths.desc>Walking times come from vanilla's own path finder. Off: the room graph's walking estimate.</cwp.setting.boardfixes.paths.desc>
-  <cwp.setting.boardfixes.events>Re-plan only when something changes</cwp.setting.boardfixes.events>
-  <cwp.setting.boardfixes.events.desc>The board re-plans when something changed or after the longest wait. Off: every second.</cwp.setting.boardfixes.events.desc>
-  <cwp.setting.boardfixes.deadletter>Name tasks nobody can reach</cwp.setting.boardfixes.deadletter>
-  <cwp.setting.boardfixes.deadletter.desc>A life or ship task that nobody can reach in time is named in red with its reason.</cwp.setting.boardfixes.deadletter.desc>
-  <cwp.setting.boardfixes.damageboard>Board picks damage control crew</cwp.setting.boardfixes.damageboard>
-  <cwp.setting.boardfixes.damageboard.desc>The work board picks who seals, repairs and pumps. Needs damage control as vanilla objectives. Off: the dispatch picks.</cwp.setting.boardfixes.damageboard.desc>
-  <cwp.setting.boardfixes.jobs>Hauling jobs on the board</cwp.setting.boardfixes.jobs>
-  <cwp.setting.boardfixes.jobs.desc>The ammo keeper's and the recharger's trips are board jobs. Off: each picks its own bot.</cwp.setting.boardfixes.jobs.desc>
-  <cwp.setting.boardfixes.shadowappraise>Compare picks with the board</cwp.setting.boardfixes.shadowappraise>
-  <cwp.setting.boardfixes.shadowappraise.desc>Every feature's own pick is also appraised by the board, read-only, for the log.</cwp.setting.boardfixes.shadowappraise.desc>
-  <cwp.setting.boardfixes.helmhold>Keep one helmsman</cwp.setting.boardfixes.helmhold>
-  <cwp.setting.boardfixes.helmhold.desc>The bot at the helm keeps it unless it is down, unfit, ordered away or escaping.</cwp.setting.boardfixes.helmhold.desc>
   <cwp.setting.boardfixes.record>Record board solves</cwp.setting.boardfixes.record>
   <cwp.setting.boardfixes.record.desc>Write one line per solve to the board folder for the replay tool. For debugging.</cwp.setting.boardfixes.record.desc>
   <cwp.setting.boardfixes.jobswave2>Chores assigned by the work board</cwp.setting.boardfixes.jobswave2>
   <cwp.setting.boardfixes.jobswave2.desc>Storage, sweeping, tidying, empties, refuelling, recharging, upkeep, returning things, extinguishers, the fabricator, lending, turret ammo, sidearms, the armory, combat gear and cures: the work board picks who goes. Off: each feature picks its own bot. Applies next round.</cwp.setting.boardfixes.jobswave2.desc>
   <cwp.setting.boardfixes.solvemax>Longest wait between solves (s)</cwp.setting.boardfixes.solvemax>
   <cwp.setting.boardfixes.pathsperframe>Path searches per frame</cwp.setting.boardfixes.pathsperframe>
-  <cwp.setting.carefixes.treatbackoff>Treatment back-off only for no-shows</cwp.setting.carefixes.treatbackoff>
-  <cwp.setting.carefixes.treatbackoff.desc>The short back-off after a treatment lease applies only when the holder really did not come.</cwp.setting.carefixes.treatbackoff.desc>
-  <cwp.setting.carefixes.errandlapse>Called-away errands don't time out</cwp.setting.carefixes.errandlapse>
-  <cwp.setting.carefixes.errandlapse.desc>An errand times out only when its holder didn't come or got stuck.</cwp.setting.carefixes.errandlapse.desc>
-  <cwp.setting.carefixes.surgeryroster>Surgeon from the roster</cwp.setting.carefixes.surgeryroster>
-  <cwp.setting.carefixes.surgeryroster.desc>Surgery picks its surgeon through the crew roster.</cwp.setting.carefixes.surgeryroster.desc>
-  <cwp.setting.carefixes.lendroster>Lender from the roster</cwp.setting.carefixes.lendroster>
-  <cwp.setting.carefixes.lendroster.desc>Lending a tool or weapon picks the lender through the crew roster.</cwp.setting.carefixes.lendroster.desc>
-  <cwp.setting.carefixes.huskroster>Husk cure giver from the roster</cwp.setting.carefixes.huskroster>
-  <cwp.setting.carefixes.huskroster.desc>The husk cure's giver is picked through the crew roster.</cwp.setting.carefixes.huskroster.desc>
-  <cwp.setting.carefixes.bedrange>Bed range grace</cwp.setting.carefixes.bedrange>
-  <cwp.setting.carefixes.bedrange.desc>A patient drifting out of the bed's range for a moment does not abort the surgery.</cwp.setting.carefixes.bedrange.desc>
-  <cwp.setting.carefixes.dragpath>Stretcher route by a climber</cwp.setting.carefixes.dragpath>
-  <cwp.setting.carefixes.dragpath.desc>A downed patient's drag route is found with a path finder that can climb ladders.</cwp.setting.carefixes.dragpath.desc>
-  <cwp.setting.carefixes.selfloan>Borrow medicine for oneself</cwp.setting.carefixes.selfloan>
-  <cwp.setting.carefixes.selfloan.desc>A bot treating itself asks a crewmate for a dose they carry, as a caregiver would.</cwp.setting.carefixes.selfloan.desc>
-  <cwp.setting.carefixes.effectcheck>Check a remedy's effect first</cwp.setting.carefixes.effectcheck>
-  <cwp.setting.carefixes.effectcheck.desc>A remedy is chosen only if its effects really lower the affliction.</cwp.setting.carefixes.effectcheck.desc>
-  <cwp.setting.carefixes.missingwhy>Say why medicine is missing</cwp.setting.carefixes.missingwhy>
-  <cwp.setting.carefixes.missingwhy.desc>"Nothing usable" says why for each remedy: none aboard, kept for the critical, locked, unsafe, and so on.</cwp.setting.carefixes.missingwhy.desc>
-  <cwp.setting.carefixes.nobedcall>No ill-timed instructions</cwp.setting.carefixes.nobedcall>
-  <cwp.setting.carefixes.nobedcall.desc>Instructions such as "lie on the bed" go only to a player at home, with no hostile in the room.</cwp.setting.carefixes.nobedcall.desc>
-  <cwp.setting.carefixes.postbattlecare>Treat small wounds after battle</cwp.setting.carefixes.postbattlecare>
-  <cwp.setting.carefixes.postbattlecare.desc>After a battle everyone's small wounds are treated once.</cwp.setting.carefixes.postbattlecare.desc>
-  <cwp.setting.carefixes.casualtymachine>Wounded state machine</cwp.setting.carefixes.casualtymachine>
-  <cwp.setting.carefixes.casualtymachine.desc>A wounded bot retreats and returns through clear states, never back and forth within a second.</cwp.setting.carefixes.casualtymachine.desc>
   <cwp.setting.carefixes.casualtysettle>Recovered time before work (s)</cwp.setting.carefixes.casualtysettle>
   <cwp.setting.carefixes.casualtymargin>Recovery margin (vitality)</cwp.setting.carefixes.casualtymargin>
   <!-- 2.22.6: medical care on the work board -->
-  <cwp.setting.carefixes.careplan>One care plan per patient</cwp.setting.carefixes.careplan>
-  <cwp.setting.carefixes.careplan.desc>Each casualty has one plan: the next step, and one reason when nobody is coming. Deferred treatment is planned after first aid.</cwp.setting.carefixes.careplan.desc>
-  <cwp.setting.carefixes.explicitstakes>Care priced in lives</cwp.setting.carefixes.explicitstakes>
-  <cwp.setting.carefixes.explicitstakes.desc>Rescue and treatment are priced as lives (every life counts 1: player, bot or passenger); acute cases without a forecast also get a deadline.</cwp.setting.carefixes.explicitstakes.desc>
-  <cwp.setting.carefixes.rescueboard>Care assigned by the work board</cwp.setting.carefixes.rescueboard>
-  <cwp.setting.carefixes.rescueboard.desc>Who treats, carries, does the ward round, draws or types blood is decided by the work board (distance, medical skill, risk).</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>Outside rescue tries another way</cwp.setting.carefixes.outsideretry>
   <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. Needs 'Care assigned by the work board'. On by default from 2.22.7 (off in 2.22.6, a trial).</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>Outside rescue: wait for cover (s)</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way' and 'Care assigned by the work board'.</cwp.setting.carefixes.coverwait.desc>
-  <cwp.setting.carefixes.evaccarry>Evacuate with the casualty</cwp.setting.carefixes.evaccarry>
-  <cwp.setting.carefixes.evaccarry.desc>A bot dragging a casualty takes them along when evacuating if there is still time at dragging speed.</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Needs 'Care assigned by the work board'; off, calm crafting also goes back to the old pick.</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
@@ -85,30 +27,12 @@
   <cwp.setting.carefixes.prepsafe.desc>Operating table prep takes only its own sub's or outpost's tools, never what a player put down or holds, only into cabinets a bot can open; a failed item waits 10 minutes and stays in the bot's pocket instead of the floor.</cwp.setting.carefixes.prepsafe.desc>
   <cwp.setting.carefixes.coldstore>Cold items into cold storage</cwp.setting.carefixes.coldstore>
   <cwp.setting.carefixes.coldstore.desc>Things that spoil outside a refrigerated container (gel packs, organs, limbs) are put only into one; with none free the bot keeps them. Cold items spoiling where bots may not move them are named once.</cwp.setting.carefixes.coldstore.desc>
-  <cwp.setting.combatfixes.standaside>Non-fighters stand aside</cwp.setting.combatfixes.standaside>
-  <cwp.setting.combatfixes.standaside.desc>Non-combat roles do not brawl with an armed boarder while someone shoots at it.</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>Stand aside from every enemy</cwp.setting.combatfixes.standasideall>
   <cwp.setting.combatfixes.standasideall.desc>Non-fighters step aside from every enemy, not only armed ones and husks.</cwp.setting.combatfixes.standasideall.desc>
-  <cwp.setting.combatfixes.gatecache>Cache fire decisions</cwp.setting.combatfixes.gatecache>
-  <cwp.setting.combatfixes.gatecache.desc>A bot's shot verdict is kept for 0.1 s instead of being worked out every frame. Saves time.</cwp.setting.combatfixes.gatecache.desc>
-  <cwp.setting.combatfixes.encounterteam>Enemy sub crews are enemies</cwp.setting.combatfixes.encounterteam>
-  <cwp.setting.combatfixes.encounterteam.desc>An enemy-sub mission's crew counts as hostile, except in a PvP round.</cwp.setting.combatfixes.encounterteam.desc>
-  <cwp.setting.combatfixes.stayinside>Stay inside under enemy fire</cwp.setting.combatfixes.stayinside>
-  <cwp.setting.combatfixes.stayinside.desc>While an armed hostile craft is near, no bot leaves the hull for work that is not life-critical.</cwp.setting.combatfixes.stayinside.desc>
   <cwp.setting.combatfixes.stayrange>Hostile craft range (m)</cwp.setting.combatfixes.stayrange>
   <cwp.setting.combatfixes.stayhold>Hold after last sign (s)</cwp.setting.combatfixes.stayhold>
-  <cwp.setting.combatfixes.stayholes>Don't swim out to seal breaches</cwp.setting.combatfixes.stayholes>
-  <cwp.setting.combatfixes.stayholes.desc>A welder at a breach in the outer wall seals it from inside instead of swimming out.</cwp.setting.combatfixes.stayholes.desc>
-  <cwp.setting.combatfixes.muzzlelanes>Keep clear of gun lanes</cwp.setting.combatfixes.muzzlelanes>
-  <cwp.setting.combatfixes.muzzlelanes.desc>A turret in use has a firing lane. Bots plan around it and warn the player at the turret.</cwp.setting.combatfixes.muzzlelanes.desc>
   <cwp.setting.combatfixes.lanerange>Lane length (m)</cwp.setting.combatfixes.lanerange>
   <cwp.setting.combatfixes.lanewidth>Lane half-width (m)</cwp.setting.combatfixes.lanewidth>
-  <cwp.setting.combatfixes.playerguard>Hold a player's shot at our crew</cwp.setting.combatfixes.playerguard>
-  <cwp.setting.combatfixes.playerguard.desc>A player's turret shot is held while one of our crew is in front of the muzzle, and the player is told who.</cwp.setting.combatfixes.playerguard.desc>
-  <cwp.setting.combatfixes.turretlane>Bot gunners check the lane</cwp.setting.combatfixes.turretlane>
-  <cwp.setting.combatfixes.turretlane.desc>A bot gunner's shot is checked again along the barrel at the moment it fires.</cwp.setting.combatfixes.turretlane.desc>
-  <cwp.setting.combatfixes.lanerescue>Rescues avoid gun lanes</cwp.setting.combatfixes.lanerescue>
-  <cwp.setting.combatfixes.lanerescue.desc>A rescue of someone lying in a gun lane waits and asks the gunner first.</cwp.setting.combatfixes.lanerescue.desc>
   <cwp.setting.combatfixes.muzzlefrom>Gun lanes start at the muzzle</cwp.setting.combatfixes.muzzlefrom>
   <cwp.setting.combatfixes.muzzlefrom.desc>A turret lane starts where the round leaves; behind the muzzle only the round's blast counts, nothing behind the pivot. Bot gunners use the same lane. Off: from the pivot (2.22.6).</cwp.setting.combatfixes.muzzlefrom.desc>
   <cwp.setting.combatfixes.lanewall>Crew behind a wall are not in the lane</cwp.setting.combatfixes.lanewall>
@@ -117,19 +41,7 @@
   <cwp.setting.combatfixes.laneshoo.desc>A bot that holds a turret shot is told at once to get out of the lane and comes back aboard unless it is out there for a reason. Off: only the regular crew check (2.22.6).</cwp.setting.combatfixes.laneshoo.desc>
   <cwp.setting.combatfixes.combataside>Escorts step aside in a fight</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>An escort fighting next to its charge steps out of the charge's line of fire first, as it does while following. Off: only while following (2.22.6).</cwp.setting.combatfixes.combataside.desc>
-  <cwp.setting.damagefixes.realclocks>Real clocks for repairs and doors</cwp.setting.damagefixes.realclocks>
-  <cwp.setting.damagefixes.realclocks.desc>Repairs and doors report their real deadline instead of a fake 60 s.</cwp.setting.damagefixes.realclocks.desc>
-  <cwp.setting.damagefixes.fireclock>Fire deadline estimate</cwp.setting.damagefixes.fireclock>
-  <cwp.setting.damagefixes.fireclock.desc>A fire team's job carries a deadline estimated from the fire's size and growth.</cwp.setting.damagefixes.fireclock.desc>
   <cwp.setting.damagefixes.fireclockmax>Longest fire deadline (s)</cwp.setting.damagefixes.fireclockmax>
-  <cwp.setting.damagefixes.teamleased>Count only granted team members</cwp.setting.damagefixes.teamleased>
-  <cwp.setting.damagefixes.teamleased.desc>A fire team and the dispatch count only members whose claim was granted.</cwp.setting.damagefixes.teamleased.desc>
-  <cwp.setting.damagefixes.openoffers>Unstaffed damage on the backlog</cwp.setting.damagefixes.openoffers>
-  <cwp.setting.damagefixes.openoffers.desc>Damage nobody was sent to is listed as open on the backlog.</cwp.setting.damagefixes.openoffers.desc>
-  <cwp.setting.damagefixes.leakmemory>Leak give-ups kept in the failure memory</cwp.setting.damagefixes.leakmemory>
-  <cwp.setting.damagefixes.leakmemory.desc>A bot that gave up twice on the same leak leaves it for 180 s, kept in the board's failure memory (its seal jobs wait too; the line 失敗記憶 counts it). Off: the 2.22.3 table of its own (the failure memory doesn't see it).</cwp.setting.damagefixes.leakmemory.desc>
-  <cwp.setting.gearfixes.combatgear>Gear up for combat</cwp.setting.gearfixes.combatgear>
-  <cwp.setting.gearfixes.combatgear.desc>When boarded or a hostile crew closes in, the fighters put on the best armour and helmet nearby.</cwp.setting.gearfixes.combatgear.desc>
   <cwp.setting.gearfixes.approach>Gear up as an enemy sub closes</cwp.setting.gearfixes.approach>
   <cwp.setting.gearfixes.approach.desc>A hostile craft closing in starts the swap before anyone is aboard.</cwp.setting.gearfixes.approach.desc>
   <cwp.setting.gearfixes.approachwindow>Approach warning (s)</cwp.setting.gearfixes.approachwindow>
@@ -144,37 +56,13 @@
   <cwp.setting.gearfixes.flapwindow>Flap window (s)</cwp.setting.gearfixes.flapwindow>
   <cwp.setting.gearfixes.flapquiet>Quiet after a flap (s)</cwp.setting.gearfixes.flapquiet>
   <cwp.setting.gearfixes.brokenat>Broken armour at (%)</cwp.setting.gearfixes.brokenat>
-  <cwp.setting.handoverfixes.endcause>Lease end cause</cwp.setting.handoverfixes.endcause>
-  <cwp.setting.handoverfixes.endcause.desc>A lease ends with its cause, and only a holder who didn't come or got stuck is penalised.</cwp.setting.handoverfixes.endcause.desc>
-  <cwp.setting.handoverfixes.budget>Absence budget</cwp.setting.handoverfixes.budget>
-  <cwp.setting.handoverfixes.budget.desc>Absence adds up within a window instead of starting over on every resume.</cwp.setting.handoverfixes.budget.desc>
   <cwp.setting.handoverfixes.budgetwindow>Absence window (s)</cwp.setting.handoverfixes.budgetwindow>
   <cwp.setting.handoverfixes.budgetseconds>Absence allowed (s)</cwp.setting.handoverfixes.budgetseconds>
-  <cwp.setting.handoverfixes.worthagain>Recompute a held task's worth</cwp.setting.handoverfixes.worthagain>
-  <cwp.setting.handoverfixes.worthagain.desc>A held task's worth is computed again whenever its owner asks again.</cwp.setting.handoverfixes.worthagain.desc>
-  <cwp.setting.handoverfixes.watchdog>Arrival watchdog</cwp.setting.handoverfixes.watchdog>
-  <cwp.setting.handoverfixes.watchdog.desc>A bot travelling much longer than its first estimate without getting closer is replaced.</cwp.setting.handoverfixes.watchdog.desc>
   <cwp.setting.handoverfixes.watchfactor>Travel limit (× first ETA)</cwp.setting.handoverfixes.watchfactor>
   <cwp.setting.handoverfixes.watchslack>Extra travel time (s)</cwp.setting.handoverfixes.watchslack>
-  <cwp.setting.handoverfixes.selected>Vanilla selection counts as present</cwp.setting.handoverfixes.selected>
-  <cwp.setting.handoverfixes.selected.desc>Vanilla's selected and deselected events of the objective update whether the holder is there.</cwp.setting.handoverfixes.selected.desc>
-  <cwp.setting.handoverfixes.backlogall>Report shortages on big crews</cwp.setting.handoverfixes.backlogall>
-  <cwp.setting.handoverfixes.backlogall.desc>The shortage report and its radio line also run with a big crew.</cwp.setting.handoverfixes.backlogall.desc>
-  <cwp.setting.handoverfixes.backlogspeaker>Free bot reports shortages</cwp.setting.handoverfixes.backlogspeaker>
-  <cwp.setting.handoverfixes.backlogspeaker.desc>The shortage line is said by a free, unordered bot aboard.</cwp.setting.handoverfixes.backlogspeaker.desc>
   <cwp.setting.handoverfixes.leftgap>Time between "leaving it" lines (s)</cwp.setting.handoverfixes.leftgap>
-  <cwp.setting.handoverfixes.claimspecs>Fire and damage teams don't block</cwp.setting.handoverfixes.claimspecs>
-  <cwp.setting.handoverfixes.claimspecs.desc>A parked fire or damage claim no longer holds every fire and breach.</cwp.setting.handoverfixes.claimspecs.desc>
-  <cwp.setting.homefixes.surplus>Move surplus to the outpost</cwp.setting.homefixes.surplus>
-  <cwp.setting.homefixes.surplus.desc>What the sub holds above its targets moves to the outpost's storage while docked.</cwp.setting.homefixes.surplus.desc>
-  <cwp.setting.homefixes.stationstock>Outpost spares by machines and use</cwp.setting.homefixes.stationstock>
-  <cwp.setting.homefixes.stationstock.desc>The outpost's spares follow its machines and what this stay used, in batches.</cwp.setting.homefixes.stationstock.desc>
-  <cwp.setting.homefixes.stationtidy>Tidy the outpost</cwp.setting.homefixes.stationtidy>
-  <cwp.setting.homefixes.stationtidy.desc>The outpost's items go to their storage, and vanilla's cleanup no longer spins on items CWP refuses.</cwp.setting.homefixes.stationtidy.desc>
   <cwp.setting.homefixes.summary>Docked summary</cwp.setting.homefixes.summary>
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
-  <cwp.setting.homefixes.departure>Pack up before leaving</cwp.setting.homefixes.departure>
-  <cwp.setting.homefixes.departure.desc>The departure recall also ends outpost jobs and names what could not be filled.</cwp.setting.homefixes.departure.desc>
   <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
   <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
@@ -192,36 +80,20 @@
   <cwp.setting.homefixes.endtags>Docked round change keeps origins</cwp.setting.homefixes.endtags>
   <cwp.setting.homefixes.endtags.desc>A round that ends while still docked at your outpost writes the origin marks on lent items, as undocking does (needs Empties origin tags); what the crew carries counts as aboard. The next round gets them back, so an outpost item in a pocket is not stored as the sub's. Off: 2.22.6 (marks only at undocking).</cwp.setting.homefixes.endtags.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
-  <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
-  <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
-  <cwp.setting.homefixes.watch>One bot keeps watch aboard</cwp.setting.homefixes.watch>
-  <cwp.setting.homefixes.watch.desc>One bot stays aboard as the watch while docked. The others may work in the outpost.</cwp.setting.homefixes.watch.desc>
   <cwp.setting.homefixes.rest>Rest when done</cwp.setting.homefixes.rest>
   <cwp.setting.homefixes.rest.desc>When the home backlog is empty, one line, then the free bots rest aboard.</cwp.setting.homefixes.rest.desc>
   <cwp.setting.homefixes.settle>Wait after docking (s)</cwp.setting.homefixes.settle>
   <cwp.setting.homefixes.busyabove>Busy above priority</cwp.setting.homefixes.busyabove>
   <cwp.setting.homefixes.jobpriority>Home job priority</cwp.setting.homefixes.jobpriority>
   <cwp.setting.homefixes.restafter>Rest after (s)</cwp.setting.homefixes.restafter>
-  <cwp.setting.incidentfixes.breach>Breach incidents</cwp.setting.incidentfixes.breach>
-  <cwp.setting.incidentfixes.breach.desc>A room with a known hole in the hull becomes an incident with stages (detected, unstaffed or assigned, working, contained, recovered). Off: none.</cwp.setting.incidentfixes.breach.desc>
   <cwp.setting.incidentfixes.enemyvessel>Enemy vessel incidents</cwp.setting.incidentfixes.enemyvessel>
   <cwp.setting.incidentfixes.enemyvessel.desc>An enemy sub within range becomes an incident with stages. Off: none of the vessel features act.</cwp.setting.incidentfixes.enemyvessel.desc>
-  <cwp.setting.incidentfixes.boarding>Boarding support</cwp.setting.incidentfixes.boarding>
-  <cwp.setting.incidentfixes.boarding.desc>A player aboard the enemy vessel gets an armed boarding party.</cwp.setting.incidentfixes.boarding.desc>
-  <cwp.setting.incidentfixes.extract>Drag the downed off the enemy sub</cwp.setting.incidentfixes.extract>
-  <cwp.setting.incidentfixes.extract.desc>A crewmate or player down on the enemy vessel is dragged out or treated under cover.</cwp.setting.incidentfixes.extract.desc>
-  <cwp.setting.incidentfixes.fire>Fire incidents</cwp.setting.incidentfixes.fire>
-  <cwp.setting.incidentfixes.fire.desc>A room with a known fire becomes an incident with the same stages. Off: none.</cwp.setting.incidentfixes.fire.desc>
-  <cwp.setting.incidentfixes.turretfirst>Enemy turrets first</cwp.setting.incidentfixes.turretfirst>
-  <cwp.setting.incidentfixes.turretfirst.desc>While the vessel fires, our gunners aim at its firing turret first.</cwp.setting.incidentfixes.turretfirst.desc>
   <cwp.setting.incidentfixes.checklist>Post-battle checklist</cwp.setting.incidentfixes.checklist>
   <cwp.setting.incidentfixes.checklist.desc>When the vessel is cleared: seal and pump, treat everyone, reload, armour back.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Salvage from the enemy vessel</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>Weapons, ammunition, medicine, suits and valuables are brought back from the cleared vessel.</cwp.setting.incidentfixes.salvage.desc>
   <cwp.setting.incidentfixes.salvagewrecks>Salvage wrecks and ruins</cwp.setting.incidentfixes.salvagewrecks>
   <cwp.setting.incidentfixes.salvagewrecks.desc>Useful items are brought back from wrecks and ruins the crew has been in, once their core is dead and no enemy or monster is known there. Never from an outpost, a friendly or neutral sub, never a player's body.</cwp.setting.incidentfixes.salvagewrecks.desc>
-  <cwp.setting.incidentfixes.waterparty>Open-water backup through the board</cwp.setting.incidentfixes.waterparty>
-  <cwp.setting.incidentfixes.waterparty.desc>A crewmate or player surrounded or down outside (open water, wrecks, ruins) gets an armed escort through the work board, under the boarding risk caps. Needs boarding on and the board's Boarding kind; otherwise the old reinforcement trigger sends and only the outside danger term (hostiles in the water add to outside risk) applies. Off: the old reinforcement trigger.</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>Open-water threat range (m)</cwp.setting.incidentfixes.waterrange>
   <cwp.setting.incidentfixes.recovery>Recovery checklist after incidents</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>After every incident a checklist (doors, survey, suits...) runs; when all of it is done the crew says "back to readiness". Off: no recovery.</cwp.setting.incidentfixes.recovery.desc>
@@ -229,8 +101,6 @@
   <cwp.setting.incidentfixes.recoverydeadline.desc>Past this many seconds an unfinished recovery checklist is overdue (still worked); it is given up 600 s later. Time held by a fight does not count. Applies at the next round.</cwp.setting.incidentfixes.recoverydeadline.desc>
   <cwp.setting.incidentfixes.recoverydoors>Reopen doors after recovery</cwp.setting.incidentfixes.recoverydoors>
   <cwp.setting.incidentfixes.recoverydoors.desc>Doors the crew shut against water or fire are opened again once both sides are dry, there is no fire and no player touched them. Off: they stay shut.</cwp.setting.incidentfixes.recoverydoors.desc>
-  <cwp.setting.incidentfixes.survey>Clue checks through the board</cwp.setting.incidentfixes.survey>
-  <cwp.setting.incidentfixes.survey.desc>Noises and smoke are checked by a crewmate sent by the work board; after an incident the hit rooms are visited first. Off: the old own pick and 120 s memory.</cwp.setting.incidentfixes.survey.desc>
   <cwp.setting.incidentfixes.boardwater>Boarding cover in the water</cwp.setting.incidentfixes.boardwater>
   <cwp.setting.incidentfixes.boardwater.desc>A player in the water at the enemy sub keeps the boarding party whatever is in hand, and once the vessel is contained the stay-inside window no longer blocks or recalls his cover. Off: 2.22.6.</cwp.setting.incidentfixes.boardwater.desc>
   <cwp.setting.incidentfixes.ownsortie>Board-sent cover is not a player order</cwp.setting.incidentfixes.ownsortie>
@@ -256,47 +126,13 @@
   <cwp.setting.integrations.enhancedimmersion.desc>CWP's Enhanced Immersion adapter.</cwp.setting.integrations.enhancedimmersion.desc>
   <cwp.setting.integrations.globaldarkness>Global Darkness support</cwp.setting.integrations.globaldarkness>
   <cwp.setting.integrations.globaldarkness.desc>CWP's Complete Global Darkness adapter.</cwp.setting.integrations.globaldarkness.desc>
-  <cwp.setting.knowingfixes.catchup>Catch up on the radio</cwp.setting.knowingfixes.catchup>
-  <cwp.setting.knowingfixes.catchup.desc>A crewmate who comes to or comes back in range learns what was broadcast meanwhile.</cwp.setting.knowingfixes.catchup.desc>
-  <cwp.setting.knowingfixes.alerttell>Ship alerts count as telling</cwp.setting.knowingfixes.alerttell>
-  <cwp.setting.knowingfixes.alerttell.desc>The ship alert on the radio counts as telling everyone who hears it.</cwp.setting.knowingfixes.alerttell.desc>
-  <cwp.setting.knowingfixes.parasite>Parasite at vanilla's threshold</cwp.setting.knowingfixes.parasite>
-  <cwp.setting.knowingfixes.parasite.desc>The ship alert names the infected only above vanilla's own visibility threshold.</cwp.setting.knowingfixes.parasite.desc>
-  <cwp.setting.knowingfixes.stale>Unseen rooms keep their water level</cwp.setting.knowingfixes.stale>
-  <cwp.setting.knowingfixes.stale.desc>A room nobody has seen for a while keeps its last water and air for a time, then becomes unknown.</cwp.setting.knowingfixes.stale.desc>
   <cwp.setting.knowingfixes.stalehold>Keep last seen (s)</cwp.setting.knowingfixes.stalehold>
-  <cwp.setting.machinefixes.botmachine>Crew state machine</cwp.setting.machinefixes.botmachine>
-  <cwp.setting.machinefixes.botmachine.desc>Whether a bot is down, on an order, unfit or escaping comes from its state machine (only ever stricter). Off: the older checks.</cwp.setting.machinefixes.botmachine.desc>
-  <cwp.setting.machinefixes.leasemachine>Job state checks</cwp.setting.machinefixes.leasemachine>
-  <cwp.setting.machinefixes.leasemachine.desc>Every change of a job's state is checked against its allowed steps. Off: written without checks.</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>Escort and reactor-warden state mirrors (read-only)</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>Each escort phase change and reactor-warden state change is checked against its state table. A move the table does not allow is logged once and counted; the bot's behaviour never changes.</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
-  <cwp.setting.machinefixes.shipmode>Ship mode</cwp.setting.machinefixes.shipmode>
-  <cwp.setting.machinefixes.shipmode.desc>Radio crisis, after-battle work and the sub's need for hands follow one ship mode (cruising, alert, combat, flooding, abandon). Off: the older flags.</cwp.setting.machinefixes.shipmode.desc>
-  <cwp.setting.mindfixes.statescale>Thresholds scale with crew strength</cwp.setting.mindfixes.statescale>
-  <cwp.setting.mindfixes.statescale.desc>The shaken and exhausted thresholds scale with the crew's strength. A small crew almost never refuses.</cwp.setting.mindfixes.statescale.desc>
-  <cwp.setting.mindfixes.coverclass>Cover follows the protected work</cwp.setting.mindfixes.coverclass>
-  <cwp.setting.mindfixes.coverclass.desc>A cover request takes the class and deadline of the work it protects.</cwp.setting.mindfixes.coverclass.desc>
-  <cwp.setting.mindfixes.noguess>Don't guess names when refusing</cwp.setting.mindfixes.noguess>
-  <cwp.setting.mindfixes.noguess.desc>A refusal no longer names a guessed crewmate.</cwp.setting.mindfixes.noguess.desc>
-  <cwp.setting.mindfixes.cjkspace>No spaces around CJK names</cwp.setting.mindfixes.cjkspace>
-  <cwp.setting.mindfixes.cjkspace.desc>Removes the space between Chinese characters around a filled-in name or room.</cwp.setting.mindfixes.cjkspace.desc>
-  <cwp.setting.gearfixes.rating>Armour rated against the enemy</cwp.setting.gearfixes.rating>
-  <cwp.setting.gearfixes.rating.desc>Protection is weighed by the fight's known hostiles.</cwp.setting.gearfixes.rating.desc>
-  <cwp.setting.gearfixes.firstpick>Best armour for the front line</cwp.setting.gearfixes.firstpick>
-  <cwp.setting.gearfixes.firstpick.desc>In peace, the best combat armour is not worn by a crewmate who never fights.</cwp.setting.gearfixes.firstpick.desc>
-  <cwp.setting.gearfixes.fairyield>Fair hand-over of gear</cwp.setting.gearfixes.fairyield>
-  <cwp.setting.gearfixes.fairyield.desc>A bot hands a worn item over only when what it gets instead is comparable.</cwp.setting.gearfixes.fairyield.desc>
   <cwp.setting.homefixes.requests>Player item requests</cwp.setting.homefixes.requests>
   <cwp.setting.homefixes.requests.desc>Players' chat requests such as "!bring steel 5" are answered by a bot that brings the item.</cwp.setting.homefixes.requests.desc>
   <cwp.setting.homefixes.fabhelp>Bring missing fabricator materials</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>"!need" and a recipe left waiting at a fabricator: a bot brings what is missing.</cwp.setting.homefixes.fabhelp.desc>
-  <cwp.setting.homefixes.playerfirst>Leave players' things alone</cwp.setting.homefixes.playerfirst>
-  <cwp.setting.homefixes.playerfirst.desc>No bot takes what a player holds, has open, or recently moved or made.</cwp.setting.homefixes.playerfirst.desc>
-  <cwp.setting.homefixes.fabseen>See players at fabricators</cwp.setting.homefixes.fabseen>
-  <cwp.setting.homefixes.fabseen.desc>A player at a fabricator or deconstructor is seen there, not at a turret through its wiring.</cwp.setting.homefixes.fabseen.desc>
   <cwp.setting.homefixes.widthfold>Read full-width chat commands</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>The chat commands turn full-width letters, digits and punctuation (！拿 鋼 ５, Brady；拿 鋼) into plain ones themselves: the dedicated server skips the usual conversion. Off: 2.22.6 (the dedicated server does not read them).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Delivery priority</cwp.setting.homefixes.deliverpriority>
@@ -312,8 +148,6 @@
   <cwp.setting.runtimefixes.patchclock.desc>From the next round, every CWP patch is timed without sampling for the whole round. For debugging; costs a little time.</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>Phase budget (ms)</cwp.setting.runtimefixes.phasebudget>
   <cwp.setting.runtimefixes.slicedms>Spread job time per frame (ms)</cwp.setting.runtimefixes.slicedms>
-  <cwp.setting.runtimefixes.slicer>Spread work over frames</cwp.setting.runtimefixes.slicer>
-  <cwp.setting.runtimefixes.slicer.desc>The once-a-second work runs in eight small phases over the second, and big scans use the time left in each frame. Off: the 2.22.3 once-a-second chain.</cwp.setting.runtimefixes.slicer.desc>
   <cwp.setting.runtimefixes.speechcaps>Speech caps</cwp.setting.runtimefixes.speechcaps>
   <cwp.setting.runtimefixes.speechcaps.desc>One event, one line, one speaker, with per-bot and ship-wide caps. Life, sinking and replies are exempt.</cwp.setting.runtimefixes.speechcaps.desc>
   <cwp.setting.runtimefixes.usersettings>User settings file</cwp.setting.runtimefixes.usersettings>
@@ -335,24 +169,14 @@
   <cwp.setting.safetyfixes.removals.desc>Every item CWP deconstructs or combines away is recorded (cwp_items removed).</cwp.setting.safetyfixes.removals.desc>
   <cwp.setting.safetyfixes.skippedoriginal>Detect skipped vanilla code</cwp.setting.safetyfixes.skippedoriginal>
   <cwp.setting.safetyfixes.skippedoriginal.desc>CWP notices when another mod skipped a vanilla method it relies on.</cwp.setting.safetyfixes.skippedoriginal.desc>
-  <cwp.setting.shipfixes.ballastsinking>Seal ballast when sinking</cwp.setting.shipfixes.ballastsinking>
-  <cwp.setting.shipfixes.ballastsinking.desc>Already too heavy and sinking, ballast breaches are sealed, not put off.</cwp.setting.shipfixes.ballastsinking.desc>
   <cwp.setting.shipfixes.ascend>Ascend when sinking</cwp.setting.shipfixes.ascend>
   <cwp.setting.shipfixes.ascend.desc>Nobody at the helm and the ship sinking toward crush depth or flooding: the autopilot heads up.</cwp.setting.shipfixes.ascend.desc>
   <cwp.setting.shipfixes.ascendat>Ascend at crush clock (s)</cwp.setting.shipfixes.ascendat>
   <cwp.setting.shipfixes.ascendflood>Ascend at flooded share</cwp.setting.shipfixes.ascendflood>
   <cwp.setting.shipfixes.airalert>Air and pressure in ship alerts</cwp.setting.shipfixes.airalert>
   <cwp.setting.shipfixes.airalert.desc>The ship alert also tells of rooms running out of air and of lethal pressure coming.</cwp.setting.shipfixes.airalert.desc>
-  <cwp.setting.shipfixes.airneed>Oxygen generator need</cwp.setting.shipfixes.airneed>
-  <cwp.setting.shipfixes.airneed.desc>An oxygen generator without power or broken while air runs out is life-critical work.</cwp.setting.shipfixes.airneed.desc>
-  <cwp.setting.shipfixes.playersuit>Bring players a diving suit</cwp.setting.shipfixes.playersuit>
-  <cwp.setting.shipfixes.playersuit.desc>A player with no suit in a room about to turn deadly gets one brought by a bot.</cwp.setting.shipfixes.playersuit.desc>
   <cwp.setting.shipfixes.playersuitahead>Suit lead time (s)</cwp.setting.shipfixes.playersuitahead>
-  <cwp.setting.shipfixes.outsideedge>Avoid stuck spots outside</cwp.setting.shipfixes.outsideedge>
-  <cwp.setting.shipfixes.outsideedge.desc>A spot outside the hull where a bot got stuck is avoided by everyone's paths for a while.</cwp.setting.shipfixes.outsideedge.desc>
   <cwp.setting.shipfixes.edgememory>Avoid stuck spot for (s)</cwp.setting.shipfixes.edgememory>
-  <cwp.setting.shipfixes.evacuate>Evacuate before lethal pressure</cwp.setting.shipfixes.evacuate>
-  <cwp.setting.shipfixes.evacuate.desc>An unprotected bot leaves a room before lethal pressure arrives. Needs the suit run (its pressure forecast).</cwp.setting.shipfixes.evacuate.desc>
   <cwp.setting.shipfixes.evacmargin>Evacuation margin (s)</cwp.setting.shipfixes.evacmargin>
   <cwp.setting.shipfixes.pressuredoors>Close doors to keep rooms dry</cwp.setting.shipfixes.pressuredoors>
   <cwp.setting.shipfixes.pressuredoors.desc>A flooding area empty of unprotected people has its doors to dry rooms closed. A player there only gets a shout. Without the suit run only areas already full and under pressure count.</cwp.setting.shipfixes.pressuredoors.desc>
@@ -360,8 +184,6 @@
   <cwp.setting.shipfixes.starvedwhy>Power shortage diagnosis</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only; "Act on power shortages" reads these causes, so turning this off also stops its repairs, relay questions and reactor hand-offs.</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>Broken link at (%)</cwp.setting.shipfixes.brokenlink>
-  <cwp.setting.shipfixes.suitdeadline>Suit stow deadline</cwp.setting.shipfixes.suitdeadline>
-  <cwp.setting.shipfixes.suitdeadline.desc>Within this many minutes after things calm down every suit is stowed; past it the nearest locker with room is used. Off: the old retry ladder.</cwp.setting.shipfixes.suitdeadline.desc>
   <cwp.setting.shipfixes.suitminutes>Suit stow deadline (min)</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>List worn devices before leaving</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>The departure check lists engines, pumps and sonar below the overhaul threshold. Off: not listed.</cwp.setting.shipfixes.readydevices.desc>
@@ -371,23 +193,7 @@
   <cwp.setting.shipfixes.fuelgens.desc>Vanilla's charge batteries leaves out fuel generators (a power source with no recharge in its definition, e.g. the ethanol generator), which it would "charge" again and again. Off: 2.22.6.</cwp.setting.shipfixes.fuelgens.desc>
   <cwp.setting.shipfixes.refilltag>Only tagged tanks count as refillable</cwp.setting.shipfixes.refilltag>
   <cwp.setting.shipfixes.refilltag.desc>Safe scrap honours a refilling shelf's own tag condition: only refillable oxygen sources count as refillable, so a spent single-use oxygen cell is an empty. Off: 2.22.6 (everything the shelf takes counts).</cwp.setting.shipfixes.refilltag.desc>
-  <cwp.setting.stationfixes.suitlead>Suit up by walking time</cwp.setting.stationfixes.suitlead>
-  <cwp.setting.stationfixes.suitlead.desc>A seated gunner puts a suit on in time by the walk to the suit, not a fixed 90 s.</cwp.setting.stationfixes.suitlead.desc>
-  <cwp.setting.stationfixes.gunpost>Parked guns aren't posts</cwp.setting.stationfixes.gunpost>
-  <cwp.setting.stationfixes.gunpost.desc>A paused gun lease does not count as being at a post.</cwp.setting.stationfixes.gunpost.desc>
-  <cwp.setting.stationfixes.recall>Empty tank rules on recall</cwp.setting.stationfixes.recall>
-  <cwp.setting.stationfixes.recall.desc>The recall's rules for empty tanks: no crossing over to refill, take the sub's along.</cwp.setting.stationfixes.recall.desc>
-  <cwp.setting.stationfixes.contentcache>Rebuild content caches each round</cwp.setting.stationfixes.contentcache>
-  <cwp.setting.stationfixes.contentcache.desc>Content caches are rebuilt each round instead of being kept for the whole run.</cwp.setting.stationfixes.contentcache.desc>
-  <cwp.setting.stationfixes.perf>Smooth restocking</cwp.setting.stationfixes.perf>
-  <cwp.setting.stationfixes.perf.desc>The restock pass's item scans are cached or spread out, avoiding hitches.</cwp.setting.stationfixes.perf.desc>
-  <cwp.setting.stationfixes.track>Remember sonar contacts longer</cwp.setting.stationfixes.track>
-  <cwp.setting.stationfixes.track.desc>A sonar contact keeps telling where to look for a while.</cwp.setting.stationfixes.track.desc>
   <cwp.setting.stationfixes.trackseconds>Contact memory (s)</cwp.setting.stationfixes.trackseconds>
-  <cwp.setting.stationfixes.sonarhide>Hidden from sonar isn't seen</cwp.setting.stationfixes.sonarhide>
-  <cwp.setting.stationfixes.sonarhide.desc>A creature vanilla hides from the sonar never counts as seen on the sonar.</cwp.setting.stationfixes.sonarhide.desc>
-  <cwp.setting.stationfixes.stowfire>Keep extinguishers while burning</cwp.setting.stationfixes.stowfire>
-  <cwp.setting.stationfixes.stowfire.desc>An extinguisher is not put away while its bot's room still burns.</cwp.setting.stationfixes.stowfire.desc>
   <cwp.setting.homefixes.stock>Restock at home</cwp.setting.homefixes.stock>
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
@@ -440,8 +246,6 @@
   <cwp.setting.board.mode>Work board mode</cwp.setting.board.mode>
   <cwp.setting.board.kinds>Board kinds</cwp.setting.board.kinds>
   <cwp.setting.board.shadow>Shadow kinds</cwp.setting.board.shadow>
-  <cwp.setting.board.claims>Claims as leases</cwp.setting.board.claims>
-  <cwp.setting.board.claims.desc>Fire teams, damage duties, doors and errands are registered on the board as leases.</cwp.setting.board.claims.desc>
   <cwp.setting.board.players>Count players' work</cwp.setting.board.players>
   <cwp.setting.board.players.desc>Players' own damage control work counts, so fewer bots are sent.</cwp.setting.board.players.desc>
   <cwp.setting.board.backlog>Shortage radio line</cwp.setting.board.backlog>
@@ -1306,7 +1110,6 @@
   <cwp.section.medical>Medical</cwp.section.medical>
   <cwp.section.medreport>Medical reports</cwp.section.medreport>
   <cwp.section.meltdown>Meltdown</cwp.section.meltdown>
-  <cwp.section.mindfixes>Mind fixes</cwp.section.mindfixes>
   <cwp.section.minds>Minds</cwp.section.minds>
   <cwp.section.mining>Mining</cwp.section.mining>
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
@@ -1356,7 +1159,7 @@
   <cwp.tab.logistics>Logistics</cwp.tab.logistics>
   <cwp.tab.comms>Comms</cwp.tab.comms>
   <cwp.tab.compat>Compatibility</cwp.tab.compat>
-  <cwp.tab.advanced>Advanced</cwp.tab.advanced>
+  <cwp.tab.advanced>Advanced (kept until 2.22.10 decides)</cwp.tab.advanced>
   <cwp.choice.air>Air only</cwp.choice.air>
   <cwp.choice.all>All</cwp.choice.all>
   <cwp.choice.ask>Ask</cwp.choice.ask>

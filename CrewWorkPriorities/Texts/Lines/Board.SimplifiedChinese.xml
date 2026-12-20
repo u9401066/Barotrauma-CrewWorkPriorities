@@ -38,4 +38,9 @@
   <cwpline.board.stalled>我过不去那边，换人吧。</cwpline.board.stalled>
   <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
   <cwpline.bot.ordered.needed>[player]，[room]的[what]需要人，只有我走得开，但我还在执行你的命令。要我去吗？</cwpline.bot.ordered.needed>
+  <!-- 2.22.9 C0（SPEC-2.22.9 §9）：新的台词，K1-K4 说；settings.* 与 board.* 只写在主机的 F3／控制台。 -->
+  <cwpline.settings.retired>已退役的设定 [n] 项（已忽略）：[keys]。</cwpline.settings.retired>
+  <cwpline.settings.retired.off>其中 [k] 项你曾关掉，现在一律开。</cwpline.settings.retired.off>
+  <cwpline.board.legacy.retired>cwp_board legacy 已在 2.22.9 退役：关掉某个功能现在就是原版行为。</cwpline.board.legacy.retired>
+  <cwpline.board.isolated>[kind]连续出错，本回合交给原版：[why]。</cwpline.board.isolated>
 </infotexts>

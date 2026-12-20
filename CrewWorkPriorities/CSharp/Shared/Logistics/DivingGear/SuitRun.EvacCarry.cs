@@ -117,6 +117,12 @@ namespace CrewWorkPriorities
             return float.NaN;
         }
 
+        /// <summary>
+        /// 2.22.9 (C0 stub, SPEC-2.22.9 §3.9, §4.3; K4 fills): <paramref name="bot"/> keeps a carry (<see cref="KeepsCarry"/>)
+        /// whose own clock is in time, so DivingGear.Suiting holds its dive trip. C0: false (the trip goes as in 2.22.8).
+        /// </summary>
+        internal static bool CarryInTime(Character bot) => false;
+
         /// <summary>The seconds the kept carry needs to get out (for the start's log line).</summary>
         private static float CarrySeconds(Character c, Evac e) => e.Carried != null ? OutSeconds(c, e.Carried) : float.NaN;
 

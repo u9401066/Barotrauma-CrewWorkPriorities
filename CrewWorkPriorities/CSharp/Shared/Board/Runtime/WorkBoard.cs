@@ -11,9 +11,9 @@ namespace CrewWorkPriorities
     /// <summary>The board's mode, for all of it or one kind (&lt;Board mode&gt;, cwp_board on|off|shadow [kind]).</summary>
     internal enum BoardMode
     {
-        /// <summary>Not even computed: every kind runs its 2.20.7 code.</summary>
+        /// <summary>Not even computed: vanilla decides every kind (2.22.9 D1; before, each kind's 2.20.7 code).</summary>
         Off,
-        /// <summary>Computed and logged (what it would grant), nothing applied: 2.20.7 code decides.</summary>
+        /// <summary>Computed and logged (what it would grant), nothing applied: vanilla decides (2.22.9 D-9.6).</summary>
         Shadow,
         /// <summary>The board decides for the kinds that are on.</summary>
         On,
@@ -28,7 +28,8 @@ namespace CrewWorkPriorities
     /// OnPark, OnResume, OnEnd: creating, binding and removing objectives) and the board-wide ones. Game thread only,
     /// authority only; exceptions count strikes per kind (three in a row → that kind in shadow for the round, red line;
     /// three ticks of Compute in a row → the whole board), and every owner's board code runs through <see cref="Guard"/>
-    /// so a failure falls back to its 2.20.7 path in the same tick.
+    /// so a failure falls back to its 2.20.7 path in the same tick. 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): the words say 交給原版;
+    /// the two-argument Guard and <see cref="Isolate"/> are the contract K1 makes the only path (R36 counts the three-argument one).
     /// </summary>
     internal static partial class WorkBoard
     {
@@ -131,7 +132,7 @@ namespace CrewWorkPriorities
         internal static string ModeLine()
         {
             if (!Config.Enabled) { return "關（CWP 停用）"; }
-            if (boardStruck) { return "影子（連續出錯，照 2.20.7）"; }
+            if (boardStruck) { return "影子（連續出錯，交給原版）"; }
             var on = new List<string>();
             var shadow = new List<string>();
             foreach (var k in WorkKinds.Granted)
@@ -142,7 +143,7 @@ namespace CrewWorkPriorities
                 if (IsOn(k)) { on.Add(label); }
                 else if (IsShadow(k)) { shadow.Add(label); }
             }
-            string words = Mode switch { BoardMode.Off => "關（全部照 2.20.7）", BoardMode.Shadow => "影子（只算不做）", _ => "開" };
+            string words = Mode switch { BoardMode.Off => "關（全部交給原版）", BoardMode.Shadow => "影子（只算不做）", _ => "開" };
             if (Mode == BoardMode.Off) { return words; }
             string claims = Listed(WorkKind.FireTeam) ? "｜2.20 的滅火隊、損管、關門、差事登記成租約" : "";
             return $"{words}（{(on.Count > 0 ? string.Join("、", on) : "沒有種類")}）{(shadow.Count > 0 ? $"｜影子：{string.Join("、", shadow)}" : "")}{claims}";
@@ -176,6 +177,30 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): runs an owner's board code for <paramref name="kind"/> when the kind is on; an
+        /// exception counts a strike. No legacy delegate: off, shadow or struck out, the owner's own
+        /// <c>if (!WorkBoard.IsOn(kind)) { return; }</c> leaves vanilla's objectives in charge.
+        /// </summary>
+        public static void Guard(WorkKind kind, Action board)
+        {
+            if (board == null || !IsOn(kind)) { return; }
+            try { board(); }
+            catch (Exception e) { Strike(kind, e); }
+        }
+
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.1, §4.2): the shared isolation for a strike-out and Actuator.Miss: the kind is struck out
+        /// for the round (IsOn false), its leases end <see cref="EndCause.Isolated"/>, one journal line "&lt;kind&gt; 本回合交給原版：why".
+        /// C0 declares it with nothing calling it; K1 routes Strike and Actuator.Miss here and stops solving an isolated kind.
+        /// </summary>
+        public static void Isolate(WorkKind kind, string why)
+        {
+            if (kind == WorkKind.None || !struck.Add(kind)) { return; }
+            Journal.Problem($"{WorkKinds.Label(kind)} 本回合交給原版：{why}");
+            Leases.ReleaseWhere(l => l.Kind == kind || Parent(l.Kind) == kind, LeaseEnd.Reset, "交給原版", EndCause.Isolated);
+        }
+
         /// <summary>Counts an exception against a kind (the executor's and the probes' catches call it).</summary>
         public static void Strike(WorkKind kind, Exception e)
         {
@@ -186,8 +211,8 @@ namespace CrewWorkPriorities
             strikes[kind] = ++n;
             if (n < Settings.Strikes) { return; }
             struck.Add(kind);
-            Journal.Problem($"{WorkKinds.Label(kind)} 連續 {n} 次出錯，本回合改為影子模式（照 2.20.7）{(e != null ? $"：{e.GetType().Name} {e.Message}" : "")}");
-            Leases.ReleaseWhere(l => l.Kind == kind || Parent(l.Kind) == kind, LeaseEnd.Reset, "連續出錯，改回 2.20.7");
+            Journal.Problem($"{WorkKinds.Label(kind)} 連續 {n} 次出錯，本回合交給原版{(e != null ? $"：{e.GetType().Name} {e.Message}" : "")}");
+            Leases.ReleaseWhere(l => l.Kind == kind || Parent(l.Kind) == kind, LeaseEnd.Reset, "連續出錯，交給原版");
         }
 
         /// <summary>Exceptions in a row counted against a kind now (the smoke check's fault injection reads it).</summary>

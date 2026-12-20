@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>snapshot (K1, SPEC C3): the per-second readers count from the item snapshot (ItemScan by prefab, MedStock); off: their own walks.</summary>
         public static readonly Switch Snapshot = Add("RuntimeFixes", "snapshot", true, "物品快照");
         /// <summary>slicer (2.22.4 K1, §3.6): the 1 Hz chain runs as eight phases spread over the second, big scans in the frame's headroom; off: the 2.22.3 lazy chain.</summary>
-        public static readonly Switch RuntimeSlicer = Add("RuntimeFixes", "slicer", true, "分格執行");
+        public static readonly Switch RuntimeSlicer = Retire("RuntimeFixes", "slicer");
         /// <summary>patchclock (2.22.4 K1, §11, default off, Ops): every CWP Harmony patch body timed unsampled for the round (diagnostic only).</summary>
         public static readonly Switch RuntimePatchClock = Add("RuntimeFixes", "patchclock", false, "補丁完整計時");
         /// <summary>botlines (K1): non-exempt radio lines per bot per minute.</summary>

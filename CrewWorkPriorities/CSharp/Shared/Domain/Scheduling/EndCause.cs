@@ -73,6 +73,11 @@ namespace CrewWorkPriorities
         WeldDry,
         /// <summary>2.22.8 (C0, §3.8): a closed relay was asked about; the question is not asked again soon (Cooldowns.RelayAsk). Never a lease's end.</summary>
         RelayAsk,
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.1): the kind was isolated for the round (WorkBoard.Isolate: strikes or the actuator's
+        /// misses), so vanilla's own objectives act. Never the holder's fault.
+        /// </summary>
+        Isolated,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
@@ -116,6 +121,7 @@ namespace CrewWorkPriorities
             EndCause.NoExtinguisher => "拿不到滅火器",
             EndCause.WeldDry => "焊料用完",
             EndCause.RelayAsk => "已問過玩家繼電器",
+            EndCause.Isolated => "這類工作本回合交給原版",
             _ => "原因未分類",
         };
     }

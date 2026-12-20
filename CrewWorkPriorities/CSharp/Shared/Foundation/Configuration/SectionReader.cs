@@ -134,6 +134,68 @@ namespace CrewWorkPriorities
             Warnings.Add((message ?? $"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）") + (UserSettings.FromUser(Tag, name) ? Config.UserTag : ""));
         }
 
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.2, D1): retires attributes without a warning each (the Fixes rows of Fixes.Retired.cs and
+        /// &lt;Board claims&gt;): never read, skipped by cwp_config import (<see cref="IsRetired"/>), and a key the file still sets
+        /// joins the per-start list that <see cref="RetiredNote"/> turns into one line.
+        /// </summary>
+        public void RetireQuiet(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                retiredKeys.Add(Tag.ToLowerInvariant() + "." + name.ToLowerInvariant());
+                if (!read.Add(name)) { continue; }
+                var attribute = Element?.Attribute(name);
+                if (attribute == null) { continue; }
+                string key = Tag + "." + name;
+                if (!retiredFound.ContainsKey(key)) { retiredFound[key] = string.Equals(attribute.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase); }
+            }
+        }
+
+        /// <summary>Retired keys the settings files still set this server start ("Tag.name" → it read false).</summary>
+        private static readonly Dictionary<string, bool> retiredFound = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        /// <summary>The retired-key note was already written this server start.</summary>
+        private static bool retiredNoted;
+
+        /// <summary>
+        /// 2.22.9: the line text of an id with its values (Wiring sets it to Lines.Get; Foundation cannot see Crew). Null: the
+        /// Traditional Chinese default below.
+        /// </summary>
+        internal static Func<string, string, (string Key, string Value)[], string> Say;
+
+        /// <summary>
+        /// 2.22.9 (§3.2, §9 settings.retired / settings.retired.off): the one note per server start about retired keys the
+        /// settings files still set, or null (none, or already said). At most 8 are named (<paramref name="words"/> maps
+        /// "Tag.name" to the switch's words), then "等 n 項"; k of them read false (the host's old "off", now always on).
+        /// </summary>
+        internal static string RetiredNote(Func<string, string> words)
+        {
+            if (retiredNoted || retiredFound.Count == 0) { return null; }
+            retiredNoted = true;
+            var names = new List<string>();
+            int off = 0;
+            foreach (var pair in retiredFound)
+            {
+                if (pair.Value) { off++; }
+                if (names.Count < 8) { names.Add(words?.Invoke(pair.Key) ?? pair.Key); }
+            }
+            string list = string.Join("、", names) + (retiredFound.Count > 8 ? $"…等 {retiredFound.Count - 8} 項" : "");
+            string n = retiredFound.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string line = Text("settings.retired", "已退役的設定 [n] 項（已忽略）：[keys]。", ("n", n), ("keys", list));
+            if (off > 0) { line += (line.EndsWith(".", StringComparison.Ordinal) ? " " : "") + Text("settings.retired.off", "其中 [k] 項你曾關掉，現在一律開。", ("k", off.ToString(System.Globalization.CultureInfo.InvariantCulture))); }
+            return line;
+        }
+
+        /// <summary>A line through <see cref="Say"/>, or <paramref name="zhTw"/> with its placeholders filled when nothing is wired.</summary>
+        private static string Text(string id, string zhTw, params (string Key, string Value)[] vars)
+        {
+            if (Say != null) { return Say(id, zhTw, vars); }
+            string text = zhTw;
+            foreach (var (key, value) in vars) { text = text.Replace("[" + key + "]", value); }
+            return text;
+        }
+
         /// <summary>Every retired attribute the sections declared at their last read ("tag.name", lower case).</summary>
         private static readonly HashSet<string> retiredKeys = new HashSet<string>(StringComparer.Ordinal);
 

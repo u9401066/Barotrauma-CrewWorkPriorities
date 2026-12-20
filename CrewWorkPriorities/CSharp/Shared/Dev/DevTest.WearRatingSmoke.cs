@@ -294,7 +294,6 @@ namespace CrewWorkPriorities
             // Review (R3): and against the 2.21.2 formula on the live component (a second way), for what Outfit wears in peace.
             wrong.AddRange(armour.Where(i => Outfit.EverydaySlot(i) != InvSlotType.None && Math.Abs(Outfit.CombatProtection(i, ThreatMix.Boarders) - LegacyProtection(i)) > 1e-4f)
                 .Select(i => $"{i.Name} 對登艦者 {Outfit.CombatProtection(i, ThreatMix.Boarders):0.####} ≠ 2.21.2 {LegacyProtection(i):0.####}"));
-            if (Fixes.LegacyRound && Fixes.FirstPick.On) { wrong.Add("legacy 回合 firstpick 還開著"); }
             Sweep("裝備評分 rating 關：戰備評分照 2.21.2（日常加權、耐久不打折）", wrong, armour.Count, "件");
         }
 

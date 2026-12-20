@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             RiskCapSmoke();
             PathCacheSmoke();
             DeadLetterSmoke();
+            PostStakesSmoke();
             var (changes, quick) = HelmWatch.Churn;
             if (changes > 0) { Check("掌舵：沒有一分鐘內沒理由的換手", quick == 0, $"換手 {changes} 次、一分鐘內沒理由 {quick} 次"); }
         }
@@ -108,6 +109,25 @@ namespace CrewWorkPriorities
                 if (text == null || !text.Contains(d.Reason)) { silent.Add($"{d.Label}（{d.Key}）"); }
             }
             if (open.Count > 0) { Check("死信：cwp_board why 說得出原因", silent.Count == 0, Few(silent)); }
+        }
+
+        /// <summary>
+        /// 2.22.9 C0 (moved from the deleted DevTest.OldPathSmoke, 2.22.4 K4): while the post stakes decide (Combat), every live
+        /// Gun and Helm offer published since they started states a Ship stake with a clock.
+        /// </summary>
+        private static void PostStakesSmoke()
+        {
+            double since = Gunnery.PostStakesSince;
+            if (!Gunnery.PostStakesOn || double.IsNaN(since)) { return; }
+            foreach (var entry in WorkFeed.Live())
+            {
+                var o = entry.Offer;
+                // Published before the stakes started (a Gun offer lives two updates): not judged.
+                // 2.22.4 recheck (r2b-1): the second gunner (Gun sub 1) is a standby hand and stays Rest.
+                if ((o.Key.Kind != WorkKind.Gun && o.Key.Kind != WorkKind.Helm) || (o.Key.Kind == WorkKind.Gun && o.Key.Sub != 0) || entry.LastHeard <= since) { continue; }
+                Check($"戰鬥崗位份量：{o.Label} 在全船層、有時鐘", o.Stake.Explicit && o.Stake.Layer == Layer.Ship && o.HasClock,
+                    $"{o.Stake.Layer}、{(o.HasClock ? $"{o.Clock:0} 秒" : "沒時鐘")}");
+            }
         }
     }
 }

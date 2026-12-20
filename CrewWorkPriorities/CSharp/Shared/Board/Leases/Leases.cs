@@ -206,9 +206,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Ends the leases <paramref name="which"/> selects with their callbacks queued for the holders' next Apply (a kind
-        /// switched off or struck out from inside the board's tick, where nothing may run now).
+        /// switched off or struck out from inside the board's tick, where nothing may run now). 2.22.9 (C0): <paramref name="cause"/>
+        /// names the end (Unknown: the one <paramref name="end"/> implies; WorkBoard.Isolate passes Isolated).
         /// </summary>
-        internal static void ReleaseWhere(Func<BoardLease, bool> which, LeaseEnd end, string why)
+        internal static void ReleaseWhere(Func<BoardLease, bool> which, LeaseEnd end, string why, EndCause cause = EndCause.Unknown)
         {
             // Its own list: a strike can come from inside the sweep, which iterates the scratch copy.
             var chosen = new List<BoardLease>();
@@ -216,7 +217,7 @@ namespace CrewWorkPriorities
             {
                 if (which == null || which(l)) { chosen.Add(l); }
             }
-            foreach (var l in chosen) { End(l, end, why, silent: false); }
+            foreach (var l in chosen) { End(l, end, why, silent: false, cause); }
         }
 
         /// <summary>Clears the tables without callbacks.</summary>

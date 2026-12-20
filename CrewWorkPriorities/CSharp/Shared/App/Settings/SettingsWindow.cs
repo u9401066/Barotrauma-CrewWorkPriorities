@@ -182,6 +182,9 @@ namespace CrewWorkPriorities
             var keys = new HashSet<string>((s.Rows ?? Array.Empty<SettingRow>()).Select(r => r.Key), StringComparer.Ordinal);
             foreach (var key in pending.Keys.Where(k => !keys.Contains(k)).ToList()) { pending.Remove(key); }
             generation++;
+            // 2.22.9 (C0, SPEC-2.22.9 §4.4): the Advanced tab (kept Restore switches, host upkeep) is hidden when nothing is on it.
+            if (tabButtons.TryGetValue(SettingTab.Advanced, out var advanced)) { advanced.Visible = (s.Rows ?? Array.Empty<SettingRow>()).Any(r => r.Tab == SettingTab.Advanced); }
+            if (currentTab == SettingTab.Advanced && advanced?.Visible == false) { currentTab = SettingTab.Overview; }
             Refill();
             RefreshChrome();
         }
@@ -304,7 +307,7 @@ namespace CrewWorkPriorities
             SettingTab.Logistics => "物流與母港",
             SettingTab.Comms => "通訊與紀錄",
             SettingTab.Compat => "相容與安全",
-            _ => "進階（舊路徑）",
+            _ => "進階（暫留，2.22.10 決定）",
         });
 
         /// <summary>A preset's name in the player's language ("" or unknown: 「（沒有）」 / the file name).</summary>

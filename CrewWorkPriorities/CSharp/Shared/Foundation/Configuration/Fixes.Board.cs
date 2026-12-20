@@ -7,29 +7,29 @@ namespace CrewWorkPriorities
     internal static partial class Fixes
     {
         /// <summary>lives (K2, §4): a cell is worth expected lives (now against later) minus risk, absence, stock and time; off: the base points bid.</summary>
-        public static readonly Switch Lives = Add("BoardFixes", "lives", true, "以條命計價");
+        public static readonly Switch Lives = Retire("BoardFixes", "lives");
         /// <summary>layers (K2, §5): Life, then Ship, then Rest, each an exact Hungarian solve; off: one solve, tethers first.</summary>
-        public static readonly Switch Layers = Add("BoardFixes", "layers", true, "人命→船→其他分層");
+        public static readonly Switch Layers = Retire("BoardFixes", "layers");
         /// <summary>risk (K2/K4, §4.4, §4.7): the rescuer's own risk on the route and at the site, its caps, and the abort when it rises.</summary>
-        public static readonly Switch Risk = Add("BoardFixes", "risk", true, "自身風險與上限");
+        public static readonly Switch Risk = Retire("BoardFixes", "risk");
         /// <summary>paths (K2, §6): walking times from vanilla's own path finder (cached per room pair); off: the hull graph's walking model.</summary>
-        public static readonly Switch Paths = Add("BoardFixes", "paths", true, "原版真實路徑");
+        public static readonly Switch Paths = Retire("BoardFixes", "paths");
         /// <summary>events (K2, §7.2): the board solves when something changed (or solvemax seconds passed); off: every second.</summary>
-        public static readonly Switch Events = Add("BoardFixes", "events", true, "有事才重算");
+        public static readonly Switch Events = Retire("BoardFixes", "events");
         /// <summary>deadletter (K2, §7.1): a Life or Ship task with a clock that nobody can reach in time is named in red with its reason.</summary>
-        public static readonly Switch DeadLetter = Add("BoardFixes", "deadletter", true, "死信點名");
+        public static readonly Switch DeadLetter = Retire("BoardFixes", "deadletter");
         /// <summary>damageboard (K4, §3.3): the board picks who seals, repairs and pumps (needs &lt;ActuatorFixes damage&gt;); off: the dispatch picks.</summary>
-        public static readonly Switch DamageBoard = Add("BoardFixes", "damageboard", true, "損管由工作板決定");
+        public static readonly Switch DamageBoard = Retire("BoardFixes", "damageboard");
         /// <summary>jobs (K4, §3.4): the ammo keeper's and the recharge's trips are board jobs; off: each picks its own bot.</summary>
-        public static readonly Switch Jobs = Add("BoardFixes", "jobs", true, "搬運試點上板");
+        public static readonly Switch Jobs = Retire("BoardFixes", "jobs");
         /// <summary>shadowappraise (K2, §3.5): every owner's pick is appraised by the board, read-only (派工比對).</summary>
-        public static readonly Switch ShadowAppraise = Add("BoardFixes", "shadowappraise", true, "派工比對");
+        public static readonly Switch ShadowAppraise = Retire("BoardFixes", "shadowappraise");
         /// <summary>helmhold (K2, §22): the helm's holder keeps it unless down, unfit, ordered or escaping, with a grace; a player in another vessel is no suit clock.</summary>
-        public static readonly Switch HelmHold = Add("BoardFixes", "helmhold", true, "掌舵不亂換手");
+        public static readonly Switch HelmHold = Retire("BoardFixes", "helmhold");
         /// <summary>record (K2, §8, default off): one JSON line per solve to ModConfigs/CrewWorkPriorities/board/ for the replay tool.</summary>
         public static readonly Switch Record = Add("BoardFixes", "record", false, "錄製求解");
         /// <summary>poststakes (2.22.4 K4, §3.7): in Combat mode the gun and helm offers carry a Ship stake (crew aboard × share); off: the 2.22.3 stakes.</summary>
-        public static readonly Switch BoardPostStakes = Add("BoardFixes", "poststakes", true, "戰鬥時砲位與舵位有份量");
+        public static readonly Switch BoardPostStakes = Retire("BoardFixes", "poststakes");
         /// <summary>
         /// jobswave2 (2.22.7 C0, SPEC-2.22.7 §3.7, §4.4; K2 and every wave-2 owner; Restore; read at the round start, D-7.13): the
         /// logistics chores (storage, sweeping, tidying, empties, upkeep, fabrication, lending, refuel, recharge, extinguishers,

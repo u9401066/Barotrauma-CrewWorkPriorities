@@ -76,9 +76,30 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool WriteIfChanged(XElement root)
         {
+            DropRetired(root);
             if (!Differs(root)) { return false; }
             WriteAtomic(root);
             return true;
+        }
+
+        /// <summary>The host's file as it was before a write dropped its retired keys (ModConfigs/CrewWorkPriorities/settings.retired.xml).</summary>
+        public static string RetiredBackupPath => Path.Combine(UserSettings.Folder, "settings.retired.xml");
+
+        /// <summary>
+        /// 2.22.9 (C0, SPEC-2.22.9 §3.2, D1): retired keys (<see cref="SectionReader.IsRetired"/>) leave the host's file at its
+        /// next write by the settings window or cwp_config; the file as it was is copied once to <see cref="RetiredBackupPath"/>
+        /// first (an existing copy is kept: it is the oldest).
+        /// </summary>
+        private static void DropRetired(XElement root)
+        {
+            var gone = root.Elements().SelectMany(e => e.Attributes().Where(a => SectionReader.IsRetired(e.Name.LocalName, a.Name.LocalName))).ToList();
+            if (gone.Count == 0) { return; }
+            if (File.Exists(UserSettings.FilePath) && !File.Exists(RetiredBackupPath))
+            {
+                Directory.CreateDirectory(UserSettings.Folder);
+                WriteText(RetiredBackupPath, Normalised(File.ReadAllText(UserSettings.FilePath)));
+            }
+            foreach (var a in gone) { a.Remove(); }
         }
 
         /// <summary>
