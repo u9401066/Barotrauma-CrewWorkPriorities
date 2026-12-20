@@ -6,8 +6,8 @@
 
 | | Version |
 | --- | --- |
-| Barotrauma | 1.15.x (developed on 1.15.33.2; 1.15.34.1 checked offline) |
-| Lua For Barotrauma (LuaCs) | plugin version 1.0.12x, C# allowed (`CsRunPolicy` = `Enabled`) |
+| Barotrauma | 1.15.x (developed and checked on 1.15.40.0; earlier 1.15.33.2, 1.15.34.1) |
+| Lua For Barotrauma (LuaCs) | plugin version 1.0.12x (checked on 1.0.125), C# allowed (`CsRunPolicy` = `Enabled`) |
 
 LuaCs compiles CWP when the game starts, against the game references LuaCs ships. After a game or LuaCs update, if
 CWP stops loading the console shows `Package Error: Crew Work Priorities: Compilation failed`, or
@@ -144,6 +144,33 @@ thing written into a save is the item tag `cwpcombatgear` on combat armour a bot
   a mod update no longer overwrites them.
 - **Mod safety** (`<SafetyFixes>`): CWP snapshots the enabled mods at start and names a mod missing since last time; items
   in the save whose mod isn't loaded are listed and the save is backed up to `ModConfigs/CrewWorkPriorities/backups` first.
+
+### Mod adapters as checked (2.22.10)
+
+One folder per mod under `CrewWorkPriorities/Integrations/<Mod>/`. Seven have a switch in `<Integrations>` (the rows
+marked *switch*); the others are data only (detection plus a medical pack). The versions are
+the ones the adapter's facts were read from (Ref R8, R14, R88, R143); a newer version is detected the same way and its
+missing ids are named in the round-start `[CWP 整合]` / `[CWP 相容]` lines.
+
+| Adapter | Workshop | Checked version | What it declares |
+| --- | --- | --- | --- |
+| Neurotrauma (*switch*) | 3744761298 | 2.1.1 | the adapter code (affliction aliases, hazard sources) and four medical packs |
+| Enhanced Armaments (*switch*) | 2764968387 | 1.46 | the adapter code (armour, weapon and ammunition roles) and a medical pack |
+| HaloWeapons (*switch*) | 2613399046 | 1.2 | the adapter code (`hemostaticfoam`) |
+| Deep Sea Warfare (*switch*) | 3147664299 | 1.1.41 | a medical pack (`combatmedicalkit`) |
+| Home & Harbor (DLC, *switch*) | 3714450 | 2026-12 | the dwellers' machines (resource generators, pens) and outpost pests |
+| Enhanced Immersion (*switch*) | 2968896556 | 1.0.27 | detection and report only |
+| Complete Global Darkness (*switch*) | 2874526487 | 1.0.6 | detection and report only |
+| Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | a medical pack |
+| Barotraumatic | 2518816103 | 1.0.283 | a medical pack |
+| EK Mods - Definitive Edition | 3454053631 | 2.6.10 | a medical pack |
+| Improved Husks | 2085783214 | 1.0.121 | a medical pack |
+
+**`<Integrations neurotrauma>`** (2.22.10, D-10.11): what CWP knows about Neurotrauma's mechanics (surgery, blood types,
+organs, consciousness) comes from Neurotrauma's own assembly being loaded, in both positions of the switch; this was
+already so before 2.22.10, where each such place asked "Neurotrauma loaded, or the adapter declared it". The switch
+turns off only the adapter's extras: its affliction aliases and its hazard sources. To stop CWP's medical work under
+Neurotrauma altogether, use `<Medical>` and the profiles' `firstaid`, not this switch.
 
 ## Tested with
 

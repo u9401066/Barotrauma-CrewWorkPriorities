@@ -32,6 +32,11 @@ for stream in (sys.stdout, sys.stderr):
     except AttributeError:
         pass
 
+# 2.22.10 (K4): the document checks TEXTS, HISTORY and STEAM live in .githooks/doccheck.py (python -I leaves the script's
+# folder off sys.path, so it is added by its absolute path, nothing else).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import doccheck  # noqa: E402
+
 EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 CSHARP = 'CrewWorkPriorities/CSharp/'
 SHARED = 'CrewWorkPriorities/CSharp/Shared/'
@@ -249,6 +254,13 @@ A4_WRAPS = ['DamageControl/Fire/AIObjectiveLeaveFire.cs', 'DamageControl/Reactor
 A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$|(^|/)Dev/', re.I)
 A10_TERMS = ['ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
 A10_DOCS = ['docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/design/2.22-DESIGN.zh-TW.md']
+# 2.22.10 (K4): DOCGEN's inputs besides the folders select() names: the hand docs it scans, the tag table, the round-line
+# titles, the command list, the references and the generator itself.
+DOCGEN_INPUTS = ('README.md', 'README.zh-TW.md', 'docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/TESTING.md',
+                 'docs/TESTING.zh-TW.md', 'docs/COMPATIBILITY.md', 'docs/COMPATIBILITY.zh-TW.md', 'docs/REFERENCES.md',
+                 'CrewWorkPriorities/priorities.xml', 'CrewWorkPriorities/Lua/Autorun/crewworkpriorities.lua',
+                 SHARED + 'Foundation/Diagnostics/LogAreas.cs', 'tools/digest.py', 'tools/docgen.py', 'tools/inspect.ps1',
+                 'tools/inspect/Settings.cs')
 
 
 def code_lines(t):
@@ -395,6 +407,29 @@ def check_settings():
     code, labels = py('tools/settings_labels.py', 'tools/work/settings.tsv', 'CrewWorkPriorities/Texts/Settings')
     last = labels[-1] if labels else 'no output'
     return ok_if(code == 0 and re.match(r'^labels: (\d+)/\1/\1, orphans 0$', last), f'{out[-1] if out else ""}; {last}', labels[-40:])
+
+
+def check_docgen():
+    """2.22.10 (K4): DOCGEN: inspect.ps1 docs -Check (the settings key list, the machine dump, tools/docgen.py --check)."""
+    gone = missing('inspect-tool')
+    if gone:
+        return Result('skipped', 'DOCGEN not possible here: missing ' + ', '.join(gone))
+    code, out = ps("& \"$Repo\\tools\\inspect.ps1\" docs -Check; exit $LASTEXITCODE")
+    last = next((x for x in reversed(out) if x.startswith('DOCGEN docs=')), None)
+    details = [x for x in out if x.startswith('DOCGEN ') and not x.endswith(' ok')]
+    if last is None:
+        return Result('FAILED', 'DOCGEN no result (the settings list or the machine dump failed)', out[-25:])
+    if code != 0:
+        return Result('FAILED', last, details)
+    if not last.endswith('skipped=0'):
+        return Result('skipped', last + ' (a generated doc could not be made here)', details)
+    return Result('ok', last)
+
+
+def check_doccheck(scope_get, fn):
+    """A doccheck.py check on the hook's view of the files (staged text when staged, else the working tree)."""
+    good, summary, details = fn(scope_get)
+    return ok_if(good, summary, details)
 
 
 def check_build(client, bind, patch):
@@ -548,6 +583,17 @@ def select(scope):
     a10 = [d for d in A10_DOCS if d in has]
     reg = registered(scope)
     vis = [p for p in files if p in reg or p in (TSV, '.githooks/visual-docs', '.githooks/precommit.py')]
+    # 2.22.10 (K4, SPEC-2.22.10 §3.13): the generated docs and what they are made from, the hand docs DOCGEN reads.
+    docgen = [p for p in files if p.startswith('docs/generated/') or p.startswith(SHARED + 'Foundation/Configuration/')
+              or p.startswith(SHARED + 'Domain/Machines/') or p.startswith('CrewWorkPriorities/Texts/Settings/')
+              or p.startswith('tools/replay/') or re.match(r'^CrewWorkPriorities/Integrations/[^/]+/integration\.xml$', p)
+              or p in DOCGEN_INPUTS]
+    lines_files = [p for p in files if p.startswith('CrewWorkPriorities/Texts/') or p in ('tools/texts-families.txt', '.githooks/doccheck.py')]
+    lines_files += [p for p in any_text(cs, re.compile(r'\bLines\.')) if p not in lines_files]
+    history = [p for p in files if re.match(r'^CHANGELOG(\.zh-TW)?\.md$', p) or p.startswith('docs/history/') or p == '.githooks/doccheck.py']
+    steam = [p for p in files if p.startswith('workshop/') or p in ('CrewWorkPriorities/PreviewImage.png', '.githooks/doccheck.py')]
+
+    get = scope.new  # staged: the index (every path, changed or not); range: the working tree
 
     def n(paths, what='file'):
         names = ', '.join(x.rsplit('/', 1)[-1] for x in paths[:3])
@@ -581,6 +627,14 @@ def select(scope):
         sel.append(('SETTINGS', n(settings), check_settings))
     if machines:
         sel.append(('MACHINES', n(machines), check_machines))
+    if lines_files:
+        sel.append(('TEXTS', n(lines_files), lambda: check_doccheck(get, doccheck.check_texts)))
+    if history:
+        sel.append(('HISTORY', n(history), lambda: check_doccheck(get, doccheck.check_history)))
+    if steam:
+        sel.append(('STEAM', n(steam), lambda: check_doccheck(get, doccheck.check_steam)))
+    if docgen:
+        sel.append(('DOCGEN', n(docgen), check_docgen))
     build_why = cs + tools_build + inspect_inputs + [p for p in patch_files if p not in cs]
     if build_why:
         client = bool(client_files) or bool(tools_build)
@@ -623,7 +677,7 @@ def main():
     if '--dry-run' in argv:
         print(f'PRECOMMIT selected={len(sel)} dry run, nothing checked (scope: {scope.label})')
         return 0
-    wt = {'BUILD', 'MACHINES', 'SETTINGS', 'DIGEST'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
+    wt = {'BUILD', 'MACHINES', 'SETTINGS', 'DIGEST', 'DOCGEN'} & {s[0] for s in sel} | ({'LINT'} if any(s[0] == 'LINT' and 'whole' in s[1] for s in sel) else set())
     if scope.staged and scope.unstaged and wt:
         print(f'NOTE {len(scope.unstaged)} staged file(s) also have unstaged changes; {", ".join(sorted(wt))} read the working tree: '
               + ', '.join(scope.unstaged[:4]) + (', ...' if len(scope.unstaged) > 4 else ''))

@@ -428,225 +428,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A62, A-7.1–A-7.18 and A-8.1–A-8.14 (with A-8.K6a–e):
-  - A1 the success ramp `P(τ)`: linear, with its margin;
-  - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
-  - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
-  - A4 every risk term (pressure, drowning, low air, fire, radiation, hostiles, turret lanes);
-  - A5 the capability (sole-skill surcharge), casualty-rate and reserve values;
-  - A6 one representative traveller per class in the path cache;
-  - A7 walking speed for Rest work, running speed for Life and Ship work;
-  - A8 the layer-by-layer commitment (Life, then Ship, then Rest) and its ties;
-  - A9 a bundle's pickup chosen per bot, independently of the others;
-  - A10 the hull-graph estimate while vanilla's path is not computed yet (`Appraisal.ExactPath` false);
-  - A11 "a turret able to fire" on the enemy vessel (power, an operator, or a launch in the last `silentafter` s);
-  - A12 the server's truth for able hostiles (an incapacitated one may wake up);
-  - A13 the boarding stake (the player's life in the Life layer, with its chance of loss);
-  - A14 aiming at the enemy turret's mount (a hit damages the turret and may reach the operator, not a sure kill);
-  - A15 (2.22.3) a door close job's ship stake: `FloodSpreadShare` .05 × the people in the dry part plus its device lives;
-  - A16 (2.22.3) `evacmargin` 15 s added to the walk out, and the evacuation's hold band (10 s above the margin for 3 s);
-    a risky way out is judged again every 3 s until the bot starts (recheck 4);
-  - A17 (2.22.3) D3's radius 300 px around a boundary door and a player's door use counted for 10 s;
-  - A18 (2.22.3) overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down;
-  - A19 (2.22.3 recheck) a boundary door waits at most 12 s for someone to leave its doorway (recheck 4: not for an
-    unprotected life the push would leave on the wet side, nor for one the courtesy rule waits for in a hatch).
-  - A20 (2.22.4, reserved by C0; SPEC-2.22.4's A19) the ship mode's 5 s settle and its I2 ceilings (Alert 900 s, Combat
-    and Flooding 1800 s, Abandon 300 s) (`Hysteresis`): `ShipModeRules` steps down only after 5 s of quiet, the ceilings
-    are timeouts; "a monster in sonar range" is the gunnery's battle alarm (`Gunnery.AlarmOn`);
-  - A21 (2.22.4; spec A20) the crew machine's dwells (Working 2 s, PlayerOrdered 2 s, Reflex 3 s, OffDuty 10 s, Outside
-    and AtOutpost 5 s) (`Hysteresis`); the preempting events (PlayerOrder, ReflexOn, Downed) bypass the dwells, and a
-    Reflex state blocks only a need with the Escape claim, as the old reflex check did;
-  - A22 (2.22.4; spec A21) the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`); a
-    breach's room is recovered below 5 % known water, a fire's after 30 s with no flame and known oxygen of at least 50 %,
-    and Recovered holds 10 s before Done (`IncidentRules.RecoveredFor`); a leased welder outside is on site within 300 px
-    (about 3 m) of a known outer gap;
-  - A23 (2.22.4; spec A22) the post stakes in Combat mode: gun 0.15, helm 0.2 of the people aboard (`Weights.PostShare*`);
-    clock: the lead threat's arrival, else 60 s (`Gunnery.PostClockSeconds`; the spec's enemy-vessel Unstaffed horizon
-    has no accessor); helm: min(the player's air, 60 s);
-  - A24 (2.22.4; spec A23) sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures
-    them for one round (latched at round start; timed patch calls outside the spans are then added to the frame);
-  - A25 (2.22.4) one welder burns 0.5 condition points a second (of 100 per tank; vanilla takes 1 a second from a
-    200-health tank): the welding-fuel stock drains by this for each breach incident in Working
-    (`DamageControl.WeldBurnPerSecond`);
-  - A26 (2.22.4) the sliced item snapshot is the last complete walk: it becomes the front as soon as it ends, so it is
-    at most about 1 s old plus the walk itself, and at most 10 s (`ItemScan.FrontCeiling`) before a read walks
-    synchronously; every reader already checks `Removed`; a before/after count (the medic's device batch) counts live;
-  - A27 (2.22.4 review) the outcome monitors under the frame driver: crew, clocks, losses and close combat (its windows
-    assume a look every second) run every second, the other four (orders, duplicates, gear, invariants) one per second
-    in rotation, so each every 4 s; a deferred phase 7 still runs the every-second four (`Outcomes.Core`); the lazy chain
-    (slicer off) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
-  - A28 (2.22.4 review; closed in 2.22.6) one spread-job step is not cut: the medical look now builds a crewmate's
-    assessment one affliction per step (`MedicalKnowledge.BriefSteps`, 醫藥 (g) checks the longest step; A49); the shelf
-    survey yields every 16 shelves.
-  - A29 (2.22.5) a threat within `waterrange` (30 m) of a water charge counts as known to the crew: no line-of-sight test
-    (`Boarding.Water.Read`); the charge sees it, the crew hears it over the radio as in vanilla, and the risk cap bounds it;
-  - A30 (2.22.5) the outside leg of a water sortie is a straight swim: HullChart's straight line at
-    `HullGraph.DefaultSpeed` (the chart does not know the water; the suited speed class is not used); the lanes and the
-    hostile term are read at points `HostileReach` apart, at most 10, the target last (`HazardMap.AppraiseOutside`);
-  - A31 (2.22.5) an armed human outside weighs `BoardThreat` 0.3, as aboard a vessel; its outside danger is
-    `WaterHumanDanger` 0.05, between a Crawler (0.02) and a Hammerhead (0.1) on vanilla's CombatStrength / 5000 scale;
-  - A32 (2.22.5) the Ship-layer survey stake (a knock or blast by an open breach; review survey-3): S = 0.02 × the people aboard,
-    q 0.3, clock 120 s (`Weights.Survey*`); Rest surveys keep the old priority 50 smoke / 40 noise as their points;
-  - A33 (2.22.5) the recovery power report lists batteries below 50 % (`Recovery.Power`); report only, the 2.22.7 ledger
-    replaces it;
-  - A34 (2.22.5) a monster near a water charge weighs `BoardThreat` × min(3, CombatStrength / 100) armed humans (a Crawler
-    as one); its outside danger is vanilla's CombatStrength / 5000 (Ref R48);
-  - A35 (2.22.5) `water.nobody`'s stay-inside reason: the enemy-vessel line that already said "stay inside" counts as said
-    when the StayInside window opened (30 s), so the player is not told twice;
-  - A36 (2.22.5) the fighters that offset a water charge's threats are crew away from the sub near the charge, not crew
-    inside it (`q_raw = Σ weights − 0.3 × armed fighters`);
-  - A37 (2.22.5) a breach or fire that the incident book retires straight from an open state, in the same second its
-    contained count rises (a hole a player welded, a fire someone else put out), also opens a checklist; two vanishing
-    together may both get one; the probes and the restore conditions still guard every action (`RecoveryBook.Lists`);
-  - A38 (2.22.5; retired in 2.22.6) the enemy-vessel checklist's BattleDoors report counted home room-to-room doors shut
-    with water over 30 % or fire on a side that DoorControl's log did not have; it now reads BattleDoors' own set
-    (`BattleDoors.KeptShut`, `Recovery.KeptShut`);
-  - A39 (2.22.5 review; retired in 2.22.9, replaced by A-9.3) the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the
-    board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q
-    (`Boarding.Water.RankPlaces`; the fit marks are one solve old);
-  - A40 (2.22.5 review) an extinguisher bracket counts as returned while the extinguisher last seen in it (sampled every
-    3 s) is in a living player's inventory: the crew can't take it back (`Extinguishers.PlayerKeeps`);
-  - A41 (2.22.6) a death forecast from the vitality trend alone is less certain than one from the rules: q 0.7
-    (`Weights.CareTrendQ`, `CareStakes`);
-  - A42 (2.22.6) an acute Neurotrauma sign with no forecast gets a 60 s clock at q 0.5 (`CareAcuteClock`, `CareAcuteQ`), so
-    the life is priced in the Life layer, not in points; the Treat offer is the only place that uses it;
-  - A43 (2.22.6) skill as expected retries: τ += WorkTreat × (1/P − 1), P floored at 0.25 (`CareStakes.SkillChance`; vanilla's
-    roll, Ref R64, or Neurotrauma's own rule, Ref R65);
-  - A44 (2.22.6) the plan's skill requirement is the strongest affliction's best non-surgical remedy's `medical:L`
-    (`CarePlan.Steps`); afflictions below strength 5 are ignored; later steps are appraised as the plan moves;
-  - A45 (2.22.6) a deferred definitive treatment with no clock is a Rest job of 30 points, offered only in calm; a grant walks
-    to the patient and hands them to vanilla's rescue loop; the same patient is offered again after 300 s, and after a visit
-    that changed nothing only once the afflictions change (`CarePlan.Deferred`);
-  - A46 (2.22.6) the casualty incident's times 5 / 60 / 60 / 900 / 30 / 30 / 5 s (`Hysteresis.Casualty`);
-  - A47 (2.22.6) making the missing remedy is half of saving the life (`Weights.CraftShare` 0.5, `CareStakes.Craft`); the
-    blood bank's emergency draw or test for a patient uses the same stake when the patient's plan gives a clock, otherwise
-    Rest points of a life (400);
-  - A48 (2.22.6) drag speed = vanilla's walk speed × Clamp(bot mass / patient mass, 0.5, 1) (`SuitRun.DragSpeed`, Ref R67);
-    the bot's own path out of the room is weighed like the evacuation's walk (climb ×2.5, swim ×1.5) and no path out is no
-    carry (2.22.6 review: treating in place is not dragging); the Carry appraisal times only the
-    walk to the patient, the drag being the stake's WorkCarry for every bot;
-  - A49 (2.22.6) a medical brief built over several frames (one affliction per step) may mix two moments of one patient, at
-    most about 2 s (`MedicalKnowledge.BriefSteps`, `MedBrief.Slices`); a brief is kept only when complete and the
-    afflictions did not change during it;
-  - A50 (2.22.6) the outside rescue's cover wait, `coverwait` 60 s: longer than a water party's sortie start, shorter than a
-    downed diver's air in most suits (`OutsideRescue.Run`);
-  - A51 (2.22.6) the suitable-treatments memo answers from up to one game second earlier for the same user, patient, limb,
-    flags, afflictions, vitality, oxygen and vanilla answer; what else the rules read (stock, reserve, urgency, the user's
-    pockets) may have changed inside that second; one call in 64 is compared and a difference turns the memo off for the
-    round (`MemoSuitable`, 醫藥 (f));
-  - A52 (2.22.6) `RescueGate.AllowsCached` answers from up to one game second earlier (a failure-memory note or the pair's
-    pause starting or ending clears it);
-  - A53 (2.22.6) the rescue after a retry has two legs: out by the chosen exit, then vanilla's go-to from outside; coming
-    in, the go-to reaches the chosen exit room first; which exit a vanilla path uses is read back from its nodes
-    (`AIObjectiveOutsideRescue.Run`, Ref R77);
-  - A54 (2.22.6) exits whose outside risks differ by less than 0.05 rank by time alone; suiting up aboard counts 10 s
-    (`OutsideRescue.Board`);
-  - A55 (2.22.6) the buddy-air clock comes from vanilla's oxygen rates (Ref R75); lethal pressure is 10 s; Neurotrauma's
-    oxygen changes are not modelled (`BuddyAid.Board.AirClock`);
-  - A56 (2.22.6) buddy aid's gear not carried adds a 15 s fetch, gear carried but none worn 5 s (2.22.5's −150 / −1000
-    preference as seconds, `BuddyAid.Board`);
-  - A57 (2.22.6) the ward round's 2.22.5 preference order as seconds: away from the sub +30, no working scanner +20, not a
-    real medic +10 (`Rounds.Board`);
-  - A58 (2.22.6 review) the care plan's Held block is a station rule and Unaware comes from the appraisal tally (the
-    first bot's reason), both before Missing; a patient held in stasis or unknown to the crew has no Treat offer and so no
-    plan; a rescue that is not the board's run keeps its own words (`OutsideRescue.Status`) (`CarePlan.Explain`);
-  - A59 (2.22.6 review) the Treat back-off's life floor opens when the last solve found no other feasible bot for that
-    Life patient: one solve later than 2.21.1's floor pass (`Patients.TreatBlock`);
-  - A60 (2.22.6 review) a crisis batch's take-out is offered from its record until the batch time × 1.5 + 120 s, while the
-    patient's plan is Life (`MedicalCrafting.Crisis`);
-  - A61 (2.22.6 review) a follow-up is offered only while some managed bot's vanilla rescue would take the patient
-    (`AIObjectiveRescueAll.IsValidTarget` with CWP's postfixes, Ref R79), asked every 10 s; a visit counts as done when its
-    step is gone from the plan (`CarePlan.Deferred`);
-  - A62 (2.22.6 review) a give-up for want of cover (recheck 2: or for a turret lane alone, also at `coverwait`) is said
-    once per wait: the patient's next run waits and gives up quietly until the wait clears (the hostile leaves, the lane
-    frees or cover comes); recheck 3: or until the wait's cause changes (a monster instead of the lane; recheck 4: the monster
-    it waited for gone while another holds the wait, by identity, not by name), which is said again (`OutsideRescue.Ends`).
-    Recheck 5: a wait held only by a hostile at the place a Threat let the last rescuer go (none near the patient) is not
-    one the water party can answer (it covers the patient's surroundings), so self-check 出艙救援 (b) leaves it out and its
-    distance is named as from that place; the place is relative to the rescuer's sub, forgotten once no hostile is there or
-    the wait clears, and a quiet follow-up keeps it while a hostile is still there. Recheck 6: Waiting holds at least 11 m
-    of the patient and of that place (the 8 m abort gap and a 3 m band; Going goes back at 8 m), and self-check (b) counts
-    only a wait the water party's rule answers (`Boarding.Water.Needs`). Consolidation (rechecks 2-8 in one decision table):
-    one hold rule (`OutsideRescue.Held`) for every state and for the grant itself (no grant while held, Bringing with nobody
-    holding included, at the same berth as Waiting), the place recorded for any rescuer stopped near a hostile while on the
-    rescue (its own Threat, knocked down, or taken off by vanilla or the risk watch; not a hand-over, preemption or order),
-    and one writer of the quiet registry (`QuietEpisode`): written only by a give-up for want of cover, forgotten by every
-    other end and when the patient is no longer down outside; a quiet run that goes out is a run of its own whose next wait
-    is said. Consolidation review: a knocked-down rescuer's end is taken by the run's next second (its frozen AI would delay
-    it 2+ s while the board granted the next one into the hostile), a rescuer knocked down with the water party's cover out
-    holds its spot even with the cover out (a parked guard is no cover), and the Bringing limit does not count the seconds
-    held with nobody holding. Final review: Bringing's hold has its own limit on the held seconds and I2 excuses the state's
-    seconds past its horizon by them; a clear by the cover keeps the spot; a hostile near the rescuer records its place
-    whichever 8 m check tripped; a knocked-down rescuer holds the run at Waiting's berth (of it or of the patient), and a
-    crewmate knocked down while out under the cover or as it holds its own run even under the cover; the rescuer holding
-    the lease is not handed over for grant-time rules (tank, wounds; its risk read as the risk watch reads it); leaving the
-    failed exit the rescuer stood in is no reuse for self-check (c). 2.22.7 review: a crewmate of the water party knocked
-    down within a patient's berth of another patient holds that patient's run too, even with other cover out
-    (`OutsideRescue.Hold` beaten-cover list), and a rescuer vanilla's combat reaction took off the job is stopped by the
-    hostile (`OutsideRescue.FoughtOff`, Ref R99).
-  - 2.22.7 (logistics wave 2; SPEC-2.22.7 §13), numbered A-7.n:
-    A-7.1 used units per round = start − end + crafted + refilled + salvaged + moved in, the rate smoothed per trip with
-    α 0.3 (players' own crafting and buying are not seen; `StockLedger.Usage`, `ConsumptionFile`);
-    A-7.2 reorder point = rate × lead + base, port want = max(base, rate × trip hours + extra), default trip 1 h
-    (`StockLedger.Count`);
-    A-7.3 our own stock is known without a sighting;
-    A-7.4 default rates (O2 1/h, welding fuel 0.5/h, extinguishers 0.2/h, suits 0; `Weights`) until D8 history exists;
-    A-7.5 a converted chore's points are its old priority band (`Bands`);
-    A-7.6 a salvage site is known once a crew character stood in one of its hulls this round (no exploring);
-    A-7.7 a ruin is dead when no known live guardian and no occupied guardian shelter (Ref R87);
-    A-7.8 a bundle is what `HowManyCanBePut` lets the carrier's free pockets take, weight ignored, at most one heavy
-    suit, in hands (Ref R83);
-    A-7.9 the battery target is 50 % charge (was A33), report only until 2.22.8;
-    A-7.10 a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`);
-    A-7.11 a player's body is a character a client controlled this round;
-    A-7.12 the store offer is the current location's cheapest store with stock (Ref R84);
-    A-7.13 reserve lives per missing unit (suits 0.05, O2 0.02, welding fuel 0.02, others 0.005; `Weights`);
-    A-7.14 (review) a gap's lives are spent once per offer round: matching items share the row's missing units, the
-    rest are worth their item value only (`StockLedger.Spend`);
-    A-7.15 (review) the sale pile takes one surplus, sellable item of the full zone at a time (above the ledger's
-    target with a margin, or loose salvage), never medicine, medical devices, weapons, ammunition or explosives
-    (`Storage.SaleCandidate`, Ref R97);
-    A-7.16 (review) "the medic can make it" is a known recipe with its materials aboard (`MedicalCrafting.MakesAboard`);
-    A-7.17 (review) a salvager sets out with at least half a tank in its worn suit and turns home under 30 %
-    (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98);
-    A-7.18 (recheck 2) partly used welding fuel tanks (above the recycle line, under half) count by their fuel, every
-    50 % together one usable tank (`StockTargets.PartlyFull`).
-  - 2.22.8 (one owner per device and the 12-18 items; SPEC-2.22.8 §14, FIXPLAN-1218 §3.1–§3.3), numbered A-8.n:
-    A-8.1 fire stake = (people in the room + `FireNeighbourShare` × people in the rooms an open doorway joins) × p(harm
-    before out) + device lives in reach + `FireSpreadLives` × spread share × aboard; p(harm) = fight / (fight + clock),
-    spread share = P(spread before out) × reached rooms / home rooms with P = 1 − 0.85^((fight − doorway)/5) (Ref R104);
-    the offer is Life when someone who cannot leave unaided is in the room, or next door when the fire reaches the doorway
-    within its clock (D-8.26);
-    A-8.2 a fire hand stalls after 20 s without the fire's total width shrinking by 1;
-    A-8.3 hand shares 1, ½, ¼ for the first to third hand, at most 3 hands per room (`Weights.HandShare`);
-    A-8.4 a door's source: a press within 1 s upstream (≤ 6 hops, ≤ 32 items; `Hysteresis.DoorTouchTrace`) is that user,
-    a motion sensor or timer is automation, else unknown (the safe 45 s); the press ring keeps 32 presses, the same user's
-    repeated press of the same item only refreshes its time;
-    A-8.5 a door job stalls after 15 s on site (walking never stalls); with no measure of its own the measure is "the door
-    as wanted" (0/1);
-    A-8.6 a door intent tie closes; an intent lives 2.5 s unless stated again (the patrol states its every 2 s);
-    A-8.7 PowerFeed's stake = the people on the starved oxygen generator's air clock, or the pool's flood share for pumps;
-    A-8.8 reactor headroom = max output − current load; a battery is charged only when the headroom covers its recharge
-    draw;
-    A-8.9 a button is on a door's side when its hull is that side's hull or a neighbour on that side (one hop); a door with
-    buttons on neither side stays two-way;
-    A-8.10 "welders zeroed" = a Seal lease ended with the holder's welding tool fuel at 0 and the gap still open;
-    A-8.K6a the arrest Treat τ is capped by the bot's vanilla CPR revive chance normalised by `ReviveChanceMax`; the CPR
-    damage below `DamageSkillThreshold` is not priced (Ref R122);
-    A-8.K6b the surgeon named in the call is the nearest available caregiver who passes `SurgeonGate`; the roster's
-    tether and free test are not asked;
-    A-8.K6c the medication memo is skipped for 20 s after a dose CWP logged and while a surgery is on; a player's doses
-    are not logged, and items inside a container in the rescuer's pockets are not in the pocket stamp;
-    A-8.K6d a tourniquet 300 s and a chest needle 600 s without definitive care planned break check (7); a needle that was
-    in is worn when needlec < 15 for 60 s with tamponade ≥ 5 or pneumothorax ≥ 15 (a warning);
-    A-8.K6e "cared for at the station" = operated, a walk or bed job, a Treat lease, or a caregiver in the same room by a
-    bed; checked only while beds are in use;
-    A-8.11 (review) a cover holder can no longer cover when wounded (`Casualty.IsWounded`), off duty, or without a loaded
-    gun unless it is a caregiver extracting; its way is not walked again (`Boarding.CannotCover`);
-    A-8.12 (review) the stay-inside window treats a hostile craft as quiet when it is unarmed or settled; the window
-    closes only when every armed craft in range is quiet;
-    A-8.13 (review) a charge is "in a room" when its position is inside the hull's rect, not by `CurrentHull` (Ref R128);
-    A-8.14 (review) a crisis cut (`Resuscitation.CutFor`) is remembered 2 s per patient and rescuer for dose check (2).
+  estimate and marked APPROX in the code (`// APPROX:`); every one is a row of [the A-list](#the-approximations-a-list) below.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -690,6 +472,130 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   solve weighs both together. See "Open water, recovery and the mirrors (2.22.5)". The outside hostile term
   (`HazardMap.HostileOutside` = `Boarding.Water.Danger`) adds the danger of threats in the water along a route's
   outside nodes; threats inside our rooms and in enemy-vessel rooms are left to the rooms' own hostile term.
+
+## The approximations (A-list)
+
+Every estimate in the cost model and the machines is marked `APPROX <id>` at its code site. This table is the one
+list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The pre-commit hook's DOCGEN check
+(V11) compares it with the code: every id the code names is a row, and every row has a code site or says
+`doc-only` or `retired`. "Since" is the version that introduced it; later changes are in the row's text.
+
+| Id | Since | Approximation | Code |
+| --- | --- | --- | --- |
+| A1 | 2.22.2 | the success ramp `P(τ)`: linear, with its margin | code |
+| A2 | 2.22.2 | the default stakes of kinds whose publisher states none (`Stakes.Default`) | code |
+| A3 | 2.22.2 | the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat) | doc-only |
+| A4 | 2.22.2 | every risk term (pressure, drowning, low air, fire, radiation, hostiles, turret lanes) | code |
+| A5 | 2.22.2 | the capability (sole-skill surcharge), casualty-rate and reserve values | code |
+| A6 | 2.22.2 | one representative traveller per class in the path cache | code |
+| A7 | 2.22.2 | walking speed for Rest work, running speed for Life and Ship work | code |
+| A8 | 2.22.2 | the layer-by-layer commitment (Life, then Ship, then Rest) and its ties | code |
+| A9 | 2.22.2 | a bundle's pickup chosen per bot, independently of the others | code |
+| A10 | 2.22.2 | the hull-graph estimate while vanilla's path is not computed yet (`Appraisal.ExactPath` false) | code |
+| A11 | 2.22.2 | "a turret able to fire" on the enemy vessel (power, an operator, or a launch in the last `silentafter` s) | code |
+| A12 | 2.22.2 | the server's truth for able hostiles (an incapacitated one may wake up) | code |
+| A13 | 2.22.2 | the boarding stake (the player's life in the Life layer, with its chance of loss) | code |
+| A14 | 2.22.2 | aiming at the enemy turret's mount (a hit damages the turret and may reach the operator, not a sure kill) | code |
+| A15 | 2.22.3 | a door close job's ship stake: `FloodSpreadShare` .05 × the people in the dry part plus its device lives | code |
+| A16 | 2.22.3 | `evacmargin` 15 s added to the walk out, and the evacuation's hold band (10 s above the margin for 3 s); a risky way out is judged again every 3 s until the bot starts (recheck 4) | code |
+| A17 | 2.22.3 | D3's radius 300 px around a boundary door and a player's door use counted for 10 s | code |
+| A18 | 2.22.3 | overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down | code |
+| A19 | 2.22.3 recheck | a boundary door waits at most 12 s for someone to leave its doorway (recheck 4: not for an unprotected life the push would leave on the wet side, nor for one the courtesy rule waits for in a hatch). | code |
+| A20 | 2.22.4, reserved by C0; SPEC-2.22.4's A19 | the ship mode's 5 s settle and its I2 ceilings (Alert 900 s, Combat and Flooding 1800 s, Abandon 300 s) (`Hysteresis`): `ShipModeRules` steps down only after 5 s of quiet, the ceilings are timeouts; "a monster in sonar range" is the gunnery's battle alarm (`Gunnery.AlarmOn`) | code |
+| A21 | 2.22.4; spec A20 | the crew machine's dwells (Working 2 s, PlayerOrdered 2 s, Reflex 3 s, OffDuty 10 s, Outside and AtOutpost 5 s) (`Hysteresis`); the preempting events (PlayerOrder, ReflexOn, Downed) bypass the dwells, and a Reflex state blocks only a need with the Escape claim, as the old reflex check did | code |
+| A22 | 2.22.4; spec A21 | the breach and fire incidents' horizons and hold times (`Hysteresis.Breach`, `.Fire`); a breach's room is recovered below 5 % known water, a fire's after 30 s with no flame and known oxygen of at least 50 %, and Recovered holds 10 s before Done (`IncidentRules.RecoveredFor`); a leased welder outside is on site within 300 px (about 3 m) of a known outer gap | code |
+| A23 | 2.22.4; spec A22 | the post stakes in Combat mode: gun 0.15, helm 0.2 of the people aboard (`Weights.PostShare*`); clock: the lead threat's arrival, else 60 s (`Gunnery.PostClockSeconds`; the spec's enemy-vessel Unstaffed horizon has no accessor); helm: min(the player's air, 60 s) | code |
+| A24 | 2.22.4; spec A23 | sampled patches (1 in 16) left out of the frame mark (`Perf.FrameMark`); `patchclock` measures them for one round (latched at round start; timed patch calls outside the spans are then added to the frame) | code |
+| A25 | 2.22.4 | one welder burns 0.5 condition points a second (of 100 per tank; vanilla takes 1 a second from a 200-health tank): the welding-fuel stock drains by this for each breach incident in Working (`DamageControl.WeldBurnPerSecond`) | code |
+| A26 | 2.22.4 | the sliced item snapshot is the last complete walk: it becomes the front as soon as it ends, so it is at most about 1 s old plus the walk itself, and at most 10 s (`ItemScan.FrontCeiling`) before a read walks synchronously; every reader already checks `Removed`; a before/after count (the medic's device batch) counts live | doc-only |
+| A27 | 2.22.4 review | the outcome monitors under the frame driver: crew, clocks, losses and close combat (its windows assume a look every second) run every second, the other four (orders, duplicates, gear, invariants) one per second in rotation, so each every 4 s; a deferred phase 7 still runs the every-second four (`Outcomes.Core`); the lazy chain (slicer off) runs all of them every second, as 2.22.3 (`Outcomes.Tick`) | code |
+| A28 | 2.22.4 review; closed in 2.22.6 | one spread-job step is not cut: the medical look now builds a crewmate's assessment one affliction per step (`MedicalKnowledge.BriefSteps`, 醫藥 (g) checks the longest step; A49); the shelf survey yields every 16 shelves. | code |
+| A29 | 2.22.5 | a threat within `waterrange` (30 m) of a water charge counts as known to the crew: no line-of-sight test (`Boarding.Water.Read`); the charge sees it, the crew hears it over the radio as in vanilla, and the risk cap bounds it | code |
+| A30 | 2.22.5 | the outside leg of a water sortie is a straight swim: HullChart's straight line at `HullGraph.DefaultSpeed` (the chart does not know the water; the suited speed class is not used); the lanes and the hostile term are read at points `HostileReach` apart, at most 10, the target last (`HazardMap.AppraiseOutside`) | code |
+| A31 | 2.22.5 | an armed human outside weighs `BoardThreat` 0.3, as aboard a vessel; its outside danger is `WaterHumanDanger` 0.05, between a Crawler (0.02) and a Hammerhead (0.1) on vanilla's CombatStrength / 5000 scale | code |
+| A32 | 2.22.5 | the Ship-layer survey stake (a knock or blast by an open breach; review survey-3): S = 0.02 × the people aboard, q 0.3, clock 120 s (`Weights.Survey*`); Rest surveys keep the old priority 50 smoke / 40 noise as their points | code |
+| A33 | 2.22.5 | the recovery power report lists batteries below 50 % (`Recovery.Power`); report only, the 2.22.7 ledger replaces it | code |
+| A34 | 2.22.5 | a monster near a water charge weighs `BoardThreat` × min(3, CombatStrength / 100) armed humans (a Crawler as one); its outside danger is vanilla's CombatStrength / 5000 (Ref R48) | code |
+| A35 | 2.22.5 | `water.nobody`'s stay-inside reason: the enemy-vessel line that already said "stay inside" counts as said when the StayInside window opened (30 s), so the player is not told twice | code |
+| A36 | 2.22.5 | the fighters that offset a water charge's threats are crew away from the sub near the charge, not crew inside it (`q_raw = Σ weights − 0.3 × armed fighters`) | code |
+| A37 | 2.22.5 | a breach or fire that the incident book retires straight from an open state, in the same second its contained count rises (a hole a player welded, a fire someone else put out), also opens a checklist; two vanishing together may both get one; the probes and the restore conditions still guard every action (`RecoveryBook.Lists`) | code |
+| A38 | 2.22.5; retired in 2.22.6 | the enemy-vessel checklist's BattleDoors report counted home room-to-room doors shut with water over 30 % or fire on a side that DoorControl's log did not have; it now reads BattleDoors' own set (`BattleDoors.KeptShut`, `Recovery.KeptShut`) | retired |
+| A39 | 2.22.5 review; retired in 2.22.9, replaced by A-9.3 | the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q (`Boarding.Water.RankPlaces`; the fit marks are one solve old) | retired |
+| A40 | 2.22.5 review | an extinguisher bracket counts as returned while the extinguisher last seen in it (sampled every 3 s) is in a living player's inventory: the crew can't take it back (`Extinguishers.PlayerKeeps`) | code |
+| A41 | 2.22.6 | a death forecast from the vitality trend alone is less certain than one from the rules: q 0.7 (`Weights.CareTrendQ`, `CareStakes`) | code |
+| A42 | 2.22.6 | an acute Neurotrauma sign with no forecast gets a 60 s clock at q 0.5 (`CareAcuteClock`, `CareAcuteQ`), so the life is priced in the Life layer, not in points; the Treat offer is the only place that uses it | code |
+| A43 | 2.22.6 | skill as expected retries: τ += WorkTreat × (1/P − 1), P floored at 0.25 (`CareStakes.SkillChance`; vanilla's roll, Ref R64, or Neurotrauma's own rule, Ref R65) | code |
+| A44 | 2.22.6 | the plan's skill requirement is the strongest affliction's best non-surgical remedy's `medical:L` (`CarePlan.Steps`); afflictions below strength 5 are ignored; later steps are appraised as the plan moves | code |
+| A45 | 2.22.6 | a deferred definitive treatment with no clock is a Rest job of 30 points, offered only in calm; a grant walks to the patient and hands them to vanilla's rescue loop; the same patient is offered again after 300 s, and after a visit that changed nothing only once the afflictions change (`CarePlan.Deferred`) | code |
+| A46 | 2.22.6 | the casualty incident's times 5 / 60 / 60 / 900 / 30 / 30 / 5 s (`Hysteresis.Casualty`) | code |
+| A47 | 2.22.6 | making the missing remedy is half of saving the life (`Weights.CraftShare` 0.5, `CareStakes.Craft`); the blood bank's emergency draw or test for a patient uses the same stake when the patient's plan gives a clock, otherwise Rest points of a life (400) | code |
+| A48 | 2.22.6 | drag speed = vanilla's walk speed × Clamp(bot mass / patient mass, 0.5, 1) (`SuitRun.DragSpeed`, Ref R67); the bot's own path out of the room is weighed like the evacuation's walk (climb ×2.5, swim ×1.5) and no path out is no carry (2.22.6 review: treating in place is not dragging); the Carry appraisal times only the walk to the patient, the drag being the stake's WorkCarry for every bot | code |
+| A49 | 2.22.6 | a medical brief built over several frames (one affliction per step) may mix two moments of one patient, at most about 2 s (`MedicalKnowledge.BriefSteps`, `MedBrief.Slices`); a brief is kept only when complete and the afflictions did not change during it | code |
+| A50 | 2.22.6 | the outside rescue's cover wait, `coverwait` 60 s: longer than a water party's sortie start, shorter than a downed diver's air in most suits (`OutsideRescue.Run`) | code |
+| A51 | 2.22.6 | the suitable-treatments memo answers from up to one game second earlier for the same user, patient, limb, flags, afflictions, vitality, oxygen and vanilla answer; what else the rules read (stock, reserve, urgency, the user's pockets) may have changed inside that second; one call in 64 is compared and a difference turns the memo off for the round (`MemoSuitable`, 醫藥 (f)) | code |
+| A52 | 2.22.6 | `RescueGate.AllowsCached` answers from up to one game second earlier (a failure-memory note or the pair's pause starting or ending clears it) | code |
+| A53 | 2.22.6 | the rescue after a retry has two legs: out by the chosen exit, then vanilla's go-to from outside; coming in, the go-to reaches the chosen exit room first; which exit a vanilla path uses is read back from its nodes (`AIObjectiveOutsideRescue.Run`, Ref R77) | code |
+| A54 | 2.22.6 | exits whose outside risks differ by less than 0.05 rank by time alone; suiting up aboard counts 10 s (`OutsideRescue.Board`) | code |
+| A55 | 2.22.6 | the buddy-air clock comes from vanilla's oxygen rates (Ref R75); lethal pressure is 10 s; Neurotrauma's oxygen changes are not modelled (`BuddyAid.Board.AirClock`) | code |
+| A56 | 2.22.6 | buddy aid's gear not carried adds a 15 s fetch, gear carried but none worn 5 s (2.22.5's −150 / −1000 preference as seconds, `BuddyAid.Board`) | code |
+| A57 | 2.22.6 | the ward round's 2.22.5 preference order as seconds: away from the sub +30, no working scanner +20, not a real medic +10 (`Rounds.Board`) | code |
+| A58 | 2.22.6 review | the care plan's Held block is a station rule and Unaware comes from the appraisal tally (the first bot's reason), both before Missing; a patient held in stasis or unknown to the crew has no Treat offer and so no plan; a rescue that is not the board's run keeps its own words (`OutsideRescue.Status`) (`CarePlan.Explain`) | doc-only |
+| A59 | 2.22.6 review | the Treat back-off's life floor opens when the last solve found no other feasible bot for that Life patient: one solve later than 2.21.1's floor pass (`Patients.TreatBlock`) | code |
+| A60 | 2.22.6 review | a crisis batch's take-out is offered from its record until the batch time × 1.5 + 120 s, while the patient's plan is Life (`MedicalCrafting.Crisis`) | code |
+| A61 | 2.22.6 review | a follow-up is offered only while some managed bot's vanilla rescue would take the patient (`AIObjectiveRescueAll.IsValidTarget` with CWP's postfixes, Ref R79), asked every 10 s; a visit counts as done when its step is gone from the plan (`CarePlan.Deferred`) | code |
+| A62 | 2.22.6 review | a give-up for want of cover (recheck 2: or for a turret lane alone, also at `coverwait`) is said once per wait: the patient's next run waits and gives up quietly until the wait clears (the hostile leaves, the lane frees or cover comes); recheck 3: or until the wait's cause changes (a monster instead of the lane; recheck 4: the monster it waited for gone while another holds the wait, by identity, not by name), which is said again (`OutsideRescue.Ends`). Recheck 5: a wait held only by a hostile at the place a Threat let the last rescuer go (none near the patient) is not one the water party can answer (it covers the patient's surroundings), so self-check 出艙救援 (b) leaves it out and its distance is named as from that place; the place is relative to the rescuer's sub, forgotten once no hostile is there or the wait clears, and a quiet follow-up keeps it while a hostile is still there. Recheck 6: Waiting holds at least 11 m of the patient and of that place (the 8 m abort gap and a 3 m band; Going goes back at 8 m), and self-check (b) counts only a wait the water party's rule answers (`Boarding.Water.Needs`). Consolidation (rechecks 2-8 in one decision table): one hold rule (`OutsideRescue.Held`) for every state and for the grant itself (no grant while held, Bringing with nobody holding included, at the same berth as Waiting), the place recorded for any rescuer stopped near a hostile while on the rescue (its own Threat, knocked down, or taken off by vanilla or the risk watch; not a hand-over, preemption or order), and one writer of the quiet registry (`QuietEpisode`): written only by a give-up for want of cover, forgotten by every other end and when the patient is no longer down outside; a quiet run that goes out is a run of its own whose next wait is said. Consolidation review: a knocked-down rescuer's end is taken by the run's next second (its frozen AI would delay it 2+ s while the board granted the next one into the hostile), a rescuer knocked down with the water party's cover out holds its spot even with the cover out (a parked guard is no cover), and the Bringing limit does not count the seconds held with nobody holding. Final review: Bringing's hold has its own limit on the held seconds and I2 excuses the state's seconds past its horizon by them; a clear by the cover keeps the spot; a hostile near the rescuer records its place whichever 8 m check tripped; a knocked-down rescuer holds the run at Waiting's berth (of it or of the patient), and a crewmate knocked down while out under the cover or as it holds its own run even under the cover; the rescuer holding the lease is not handed over for grant-time rules (tank, wounds; its risk read as the risk watch reads it); leaving the failed exit the rescuer stood in is no reuse for self-check (c). 2.22.7 review: a crewmate of the water party knocked down within a patient's berth of another patient holds that patient's run too, even with other cover out (`OutsideRescue.Hold` beaten-cover list), and a rescuer vanilla's combat reaction took off the job is stopped by the hostile (`OutsideRescue.FoughtOff`, Ref R99). | code |
+| A-5.4 | 2.22.5 | The Ship-layer survey stake as the code numbers it: the same approximation as A32 (SPEC-2.22.5's number, kept in `Investigation.Board`) | code |
+| A-7.1 | 2.22.7 | used units per round = start − end + crafted + refilled + salvaged + moved in, the rate smoothed per trip with α 0.3 (players' own crafting and buying are not seen; `StockLedger.Usage`, `ConsumptionFile`) | code |
+| A-7.2 | 2.22.7 | reorder point = rate × lead + base, port want = max(base, rate × trip hours + extra), default trip 1 h (`StockLedger.Count`) | code |
+| A-7.3 | 2.22.7 | our own stock is known without a sighting | doc-only |
+| A-7.4 | 2.22.7 | default rates (O2 1/h, welding fuel 0.5/h, extinguishers 0.2/h, suits 0; `Weights`) until D8 history exists | code |
+| A-7.5 | 2.22.7 | a converted chore's points are its old priority band (`Bands`) | code |
+| A-7.6 | 2.22.7 | a salvage site is known once a crew character stood in one of its hulls this round (no exploring) | doc-only |
+| A-7.7 | 2.22.7 | a ruin is dead when no known live guardian and no occupied guardian shelter (Ref R87) | doc-only |
+| A-7.8 | 2.22.7 | a bundle is what `HowManyCanBePut` lets the carrier's free pockets take, weight ignored, at most one heavy suit, in hands (Ref R83) | doc-only |
+| A-7.9 | 2.22.7 | the battery target is 50 % charge (was A33), report only until 2.22.8 | doc-only |
+| A-7.10 | 2.22.7 | a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`) | code |
+| A-7.11 | 2.22.7 | a player's body is a character a client controlled this round | doc-only |
+| A-7.12 | 2.22.7 | the store offer is the current location's cheapest store with stock (Ref R84) | doc-only |
+| A-7.13 | 2.22.7 | reserve lives per missing unit (suits 0.05, O2 0.02, welding fuel 0.02, others 0.005; `Weights`) | code |
+| A-7.14 | 2.22.7 review | a gap's lives are spent once per offer round: matching items share the row's missing units, the rest are worth their item value only (`StockLedger.Spend`) | doc-only |
+| A-7.15 | 2.22.7 review | the sale pile takes one surplus, sellable item of the full zone at a time (above the ledger's target with a margin, or loose salvage), never medicine, medical devices, weapons, ammunition or explosives (`Storage.SaleCandidate`, Ref R97) | doc-only |
+| A-7.16 | 2.22.7 review | "the medic can make it" is a known recipe with its materials aboard (`MedicalCrafting.MakesAboard`) | doc-only |
+| A-7.17 | 2.22.7 review | a salvager sets out with at least half a tank in its worn suit and turns home under 30 % (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98) | code |
+| A-7.18 | 2.22.7 | (recheck 2) partly used welding fuel tanks (above the recycle line, under half) count by their fuel, every 50 % together one usable tank (`StockTargets.PartlyFull`). | code |
+| A-8.1 | 2.22.8 | fire stake = (people in the room + `FireNeighbourShare` × people in the rooms an open doorway joins) × p(harm before out) + device lives in reach + `FireSpreadLives` × spread share × aboard; p(harm) = fight / (fight + clock), spread share = P(spread before out) × reached rooms / home rooms with P = 1 − 0.85^((fight − doorway)/5) (Ref R104); the offer is Life when someone who cannot leave unaided is in the room, or next door when the fire reaches the doorway within its clock (D-8.26) | code |
+| A-8.2 | 2.22.8 | a fire hand stalls after 20 s without the fire's total width shrinking by 1 | doc-only |
+| A-8.3 | 2.22.8 | hand shares 1, ½, ¼ for the first to third hand, at most 3 hands per room (`Weights.HandShare`) | doc-only |
+| A-8.4 | 2.22.8 | a door's source: a press within 1 s upstream (≤ 6 hops, ≤ 32 items; `Hysteresis.DoorTouchTrace`) is that user, a motion sensor or timer is automation, else unknown (the safe 45 s); the press ring keeps 32 presses, the same user's repeated press of the same item only refreshes its time | code |
+| A-8.5 | 2.22.8 | a door job stalls after 15 s on site (walking never stalls); with no measure of its own the measure is "the door as wanted" (0/1) | doc-only |
+| A-8.6 | 2.22.8 | a door intent tie closes; an intent lives 2.5 s unless stated again (the patrol states its every 2 s) | code |
+| A-8.7 | 2.22.8 | PowerFeed's stake = the people on the starved oxygen generator's air clock, or the pool's flood share for pumps | code |
+| A-8.8 | 2.22.8 | reactor headroom = max output − current load; a battery is charged only when the headroom covers its recharge draw | code |
+| A-8.9 | 2.22.8 | a button is on a door's side when its hull is that side's hull or a neighbour on that side (one hop); a door with buttons on neither side stays two-way | code |
+| A-8.10 | 2.22.8 | "welders zeroed" = a Seal lease ended with the holder's welding tool fuel at 0 and the gap still open | doc-only |
+| A-8.11 | 2.22.8 review | a cover holder can no longer cover when wounded (`Casualty.IsWounded`), off duty, or without a loaded gun unless it is a caregiver extracting; its way is not walked again (`Boarding.CannotCover`) | code |
+| A-8.12 | 2.22.8 review | the stay-inside window treats a hostile craft as quiet when it is unarmed or settled; the window closes only when every armed craft in range is quiet | code |
+| A-8.13 | 2.22.8 review | a charge is "in a room" when its position is inside the hull's rect, not by `CurrentHull` (Ref R128) | code |
+| A-8.14 | 2.22.8 review | a crisis cut (`Resuscitation.CutFor`) is remembered 2 s per patient and rescuer for dose check (2). | code |
+| A-8.15 | 2.22.8 | A salvager's tank is fresh enough for the site and back with margin, above the leave mark so it is not swapped twice (`Haul.Salvage`; the code still writes it "A-8.x", renumbered at the 2.22.10 settle; doc-only until then) | doc-only |
+| A-8.K6a | 2.22.8 | the arrest Treat τ is capped by the bot's vanilla CPR revive chance normalised by `ReviveChanceMax`; the CPR damage below `DamageSkillThreshold` is not priced (Ref R122) | code |
+| A-8.K6b | 2.22.8 | the surgeon named in the call is the nearest available caregiver who passes `SurgeonGate`; the roster's tether and free test are not asked | code |
+| A-8.K6c | 2.22.8 | the medication memo is skipped for 20 s after a dose CWP logged and while a surgery is on; a player's doses are not logged, and items inside a container in the rescuer's pockets are not in the pocket stamp | code |
+| A-8.K6d | 2.22.8 | a tourniquet 300 s and a chest needle 600 s without definitive care planned break check (7); a needle that was in is worn when needlec < 15 for 60 s with tamponade ≥ 5 or pneumothorax ≥ 15 (a warning) | doc-only |
+| A-8.K6e | 2.22.8 | "cared for at the station" = operated, a walk or bed job, a Treat lease, or a caregiver in the same room by a bed; checked only while beds are in use | doc-only |
+| A-9.1 | 2.22.9 | (deferred with Gun/Watch to 2.22.10) the gun and watch posts' costs on the board | doc-only |
+| A-9.2 | 2.22.9 | surgery's expected lives = the rules row's risk × the patient's stake (`SurgeryJobs.AppraiseOperate`) | code |
+| A-9.3 | 2.22.9 | keepaboard trims greedily by value after the solve, not inside the assignment (replaces A39) | code |
+| A-9.4 | 2.22.9 | the suit hold's "in time" is SuitRun's own deadline estimate, and "outlasts" the tank's last reading | doc-only |
+| A-9.5 | 2.22.9 | a switch's evidence is "on in an owner round with no fallback or failure line" (the 12-18 rounds on 2.22.6). | doc-only |
+| A-10.1 | 2.22.10 | A converted module timer's first run waits a fixed offset no longer than its step at round start (Cadence's D11 rule); life-critical modules use `Cadence.DueNow` (no offset). doc-only until K1/K3 land | doc-only |
+| A-10.2 | 2.22.10 | `ShipMode.Gate` is computed once a second in phase 4; a gate's answer can be up to 1 s old. doc-only until K1 lands | doc-only |
+| A-10.3 | 2.22.10 | The Steam description and change note are kept at most 7,800 UTF-8 bytes, under Steam's 8,000 read either as characters or bytes (`.githooks/doccheck.py` STEAM, Ref R141). doc-only: the site is a hook script | doc-only |
+| A-10.4 | 2.22.10 | A crew member not back from the departure recall gets the first matching reason in a fixed order: downed, hurt, ordered, unreachable, saving someone, unknown. doc-only until K3 lands | doc-only |
+| A-10.5 | 2.22.10 | Recovery's once-a-second tick runs in phase 4 instead of phase 2 (2/8 s later within the second). doc-only until K3 lands | doc-only |
+| A-10.6 | 2.22.10 | The recall wait (`<Departure recallwait>`, 90 s) before naming who is missing. doc-only until K3 lands | doc-only |
+| A-10.7 | 2.22.10 | The chart signature for the over-60 % water band and `Passable` changes is debounced 2 s; lethal changes rebuild at once. doc-only until K1 lands | doc-only |
+| A-10.8 | 2.22.10 | "Outside the sub" for the recall: not in a hull of a crew sub or a sub docked to it; players and outpost dwellers get no recall job. doc-only until K3 lands | doc-only |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -767,11 +673,12 @@ and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evid
 
 - **State kinds.** Every state of a machine spec (`Domain/Machines`, built with `MachineSpec.Builder`) is one of: Timed
   (it leaves by its own timeout), Watched (it may stay, but past its horizon the I2 monitor prints a red 「沒往下走也沒交出」
-  line), Held (held by something outside CWP: a player's order, downed, docked; D10, no
+  line), Held (held by something outside CWP: a player's order, downed, docked, an enemy vessel nearby; D10, no
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the thirteen specs: the casualty, the enemy vessel, the breach, the
+- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen since 2.22.10 with the departure; diagrams
+  generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); in 2.22.4-2.22.9 the thirteen were: the casualty, the enemy vessel, the breach, the
   fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), since 2.22.5 the recovery
   checklist, the clue, and the escort and warden mirrors, and since 2.22.6 the casualty incident (on the hazard table)
   and the outside rescue run. check-all's `MACHINES specs=13 …
@@ -800,7 +707,7 @@ and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evid
   over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still
   runs). Spread jobs: a pass left half done for more than 0.5 s (the slicer or the driver went off) is dropped and counted
   stale, never finished with old reads.
-- **Old damage paths.** P0 (2.17.1's base-first order and `<Dispatch enabled>`) was deleted in 2.22.4 (D1): all three of
+- **Old damage paths.** P0 (2.17.1's base-first order and its `Dispatch.enabled` switch, out of the retire table since 2.22.10, D-10.23) was deleted in 2.22.4 (D1): all three of
   the user's round logs (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the
   `Dispatch.enabled=true` branch prints, and no settings override existed, so P0 never ran. P1 (`<ActuatorFixes damage>` off:
   Dispatch.Rank's raises, A3, A5/A6, the A2 dispatch half) and P2 (`<BoardFixes damageboard>` off: Dispatch gives jobs
@@ -850,7 +757,8 @@ and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evid
   LeaveHazard, AirPocket) derive from `CwpRetreat` and the three go-and-hold ones (StandBy, EscortReach, TestGo) from
   `CwpGoHold`; behaviour-equal by design (no switch), checked with `inspect.ps1 compare` and the check-all grep A4
   (`wraps=7/7`). A go-to's completion handler is each objective's own: a repeating go-to does complete through
-  `IsDoneFollowing` (Ref R62). ComeAboard/GoAboard (the life-saving way home) are not wrapped (D-5.11, 2.22.10).
+  `IsDoneFollowing` (Ref R62). ComeAboard/GoAboard (the life-saving way home) are not wrapped (D-5.11, confirmed in 2.22.10:
+  vanilla's return already falls back to another friendly sub's airlock after three failed paths, Ref R139).
 
 ## Medical care on the work board (2.22.6)
 
@@ -1016,11 +924,101 @@ settle (`Fixes.Retired.cs` keeps their rows for old settings files). 53 restore 
   per-version backup.
 
 Approximations (each also in the CHANGELOG):
-  - A-9.1 (deferred with Gun/Watch to 2.22.10) the gun and watch posts' costs on the board;
-  - A-9.2 surgery's expected lives = the rules row's risk × the patient's stake (`SurgeryJobs.AppraiseOperate`);
-  - A-9.3 keepaboard trims greedily by value after the solve, not inside the assignment (replaces A39);
-  - A-9.4 the suit hold's "in time" is SuitRun's own deadline estimate, and "outlasts" the tank's last reading;
-  - A-9.5 a switch's evidence is "on in an owner round with no fallback or failure line" (the 12-18 rounds on 2.22.6).
+  - A-9.1 to A-9.5 are rows of [the A-list](#the-approximations-a-list).
+
+## Consolidation (2.22.10)
+
+The last 2.22 release adds one behaviour (the departure recall) and makes the rules the 2.22 line grew into checks that can
+fail. What a package could not finish is in ROADMAP 2.23 with its reason. The owner played no round on 2.22.8 or 2.22.9,
+so none of the 53 kept restore switches was retired (D-10.1): five became Features (stationadvice, endtags, widthfold,
+stationpatient, armoryammo; D-10.2), and 48 stay to 2.23 with their reasons in `Fixes.KeptRows`, on the settings tab
+進階（暫留，2.23 決定）. Their false branch still runs the 2.22.8 behaviour.
+
+### The layers as built
+
+| Layer | Folders | May reference | Checked by |
+| --- | --- | --- | --- |
+| 1 Domain | `Domain` | nothing of the game; no clock, chance or mutable static | `inspect structure`, lint R13 |
+| 2 Foundation | `Foundation` | Domain | `inspect structure` |
+| 3 Crew | `Crew` | Foundation, Domain | `inspect structure` |
+| 4 Board | `Board` | Crew and below; never a feature type (`ShipGate` and `WhyId` are Domain enums, the recall is an `ErrandSource` value) | `inspect structure`, lint |
+| 5 Ship systems | `DamageControl`, `Medical`, `Combat`, `Logistics`, `Navigation`, `Escort`, `Teamwork`, `Work`, `Hauling`, `Exploration`, `Duties`, `Integrations` | each other and below; another mod only through `Integrations/` | `inspect structure`, lint R26, R37 |
+| 6 App, Dev | `App`, `Dev` | everything; `App/Wiring.cs` fills the delegates a lower layer declares | `inspect structure` |
+
+### The invariants and their checks
+
+Each invariant has a check that can fail (Constitution Art. 15). Static checks run in the pre-commit hook when the staged
+files select them; the runtime self-checks print only on failure (`cwp_board check`, and once about 60 s into a round).
+
+| # | Invariant | Static check | Self-check |
+| --- | --- | --- | --- |
+| V1 | The board is the only broker | lint R23, R38 (`.AddObjective(` outside `Board/Execution/` only with `// V1 reflex:`, `order:` or `grant:`); INSPECT CWP121 (every work kind has a `KindSpec`) | 不變式 (a) |
+| V1b | Every module timer staggered | lint R20 (`Cadence.Due`/`DueNow`, or `// R20 instance:`/`hold:`) | 計時器 (a), (b) |
+| V2 | Every life weighs 1; Life > Ship > Rest | CWP102 | 不變式 (b) |
+| V3 | Never a second casualty | INSPECT CWP122 (every `KindSpec` sets a risk or says why not) | 不變式 (c) |
+| V4 | Players first: counted, never assigned; their orders win | the lease guard; CWP120 | 不變式 (d), 出港 (b) |
+| V5 | One writer per device | INSPECT CWP120 (below) | 門, 反應爐, 電力 |
+| V6 | Other mods only through adapters | lint R26, R37 (`NtBridge.Present` outside `Integrations/`); DOCGEN (every adapter has a switch and a REFERENCES row) | — |
+| V7 | One crisis source; one event, one speaker | lint R39 (no `Calm`/`Quiet`/`Crisis` member outside `Board/Ship/` and `Domain/Ship/`) | 台詞 |
+| V8 | Every setting in the schema, labelled three times; retired keys only in the retire table | SETTINGS, DOCGEN (every `<Section attr>` a hand doc names exists or is retired), XML | 設定 |
+| V9 | Nothing in the save; host files only under `ModConfigs/CrewWorkPriorities/` | INSPECT CWP123 (below) | — |
+| V10 | No silent item removal | lint R25 | — |
+| V11 | Every approximation marked and listed | DOCGEN (the [A-list](#the-approximations-a-list) against the `APPROX` ids) | — |
+| V12 | Every timed state has an exit; dwell below timeout | MACHINES, CWP101 | 狀態機 |
+| V13 | A faulted stage hands its work to vanilla | lint R31, R36 | 舊路徑 |
+| V14 | Domain pure; Board names no feature | `inspect structure`, lint R13 | — |
+
+The texts and the docs have checks of their own: TEXTS (the three languages have the same keys, a translation's
+placeholders are the default text's, every line id is used or listed in `tools/texts-families.txt`), HISTORY (moved
+changelog sections are the tag's text), STEAM (the Workshop texts' lengths) and DOCGEN (the generated docs are what the
+code makes). [tools/README](../tools/README.md) has the selection table.
+
+### Host files (V9)
+
+CWP writes nothing into the save. Every file it writes is under `ModConfigs/CrewWorkPriorities/` on the host, and every
+path is built by `HostFiles.Path` (`Foundation/Safety/HostFiles.cs`). INSPECT CWP123 allows file-writing calls only in
+these files (outside `Dev/`): `App/CrewWorkPrioritiesPlugin.cs`, `App/Reports/Reports.Catalog.cs`,
+`Board/Journal/BoardConsole.Dump.cs`, `Board/Runtime/WorkBoard.Record.cs`, `Foundation/Configuration/ConfigConsole.cs`,
+`SettingsService.cs`, `UserSettingsFile.cs`, `Foundation/Diagnostics/Log.cs`, `LogFile.cs`, `Foundation/Safety/ModList.cs`,
+`SaveGuard.cs`, `Logistics/Stock/ConsumptionFile.cs`, `TripLedger.cs`, `Medical/Derivation/Derivation.Report.cs`,
+`Medical/Knowledge/BloodTypes.cs` and `MedicalKnowledge.Report.cs`. What they write: `settings.xml` and its per-version
+backups, `logs/cwp_*.log`, `consumption.xml` and `trips.jsonl` (D8), the reports (`catalog.txt`, `medical.txt`,
+`meditems.txt`, the board dump and records), the mod-list snapshot and the save guard's backup.
+
+### Single writers (V5)
+
+One owner writes each device the crew operates; INSPECT CWP120 fails a write point outside the owner's files.
+
+| Device | The one writer | Note |
+| --- | --- | --- |
+| Doors | `Navigation/Doorways/DoorGate` | every door rule states an intent; `DoorIntents` picks the winner; a door a player moved is left alone |
+| Reactor | `DamageControl/Reactor/ReactorOwner` (and the swap job, the take-over clear) | non-owners are zeroed only while the owner holds the controls |
+| Batteries | none in CWP | vanilla's operate objective sets the recharge speed; PowerFeed only offers the job |
+| Relays | none | PowerFeed only asks about an open relay |
+| Helm | `Navigation/Helm/` | 2.22.10 adds the autopilot and target writes to CWP120 |
+
+### Deliberate differences
+
+Where two parts look alike but answer different questions, they stay two, written here (SPEC-2.22.10 §3.6):
+
+- **Executors.** `Executor` binds a lease and adjusts priorities, `Executor.Trips` runs trip jobs, `Actuator` starts and
+  watches the actuated kinds' vanilla objectives. Merging them touches the priority registry, which is 2.23.
+- **Settings descriptions.** The `priorities.xml` notes are the long in-game documentation (Traditional Chinese);
+  `Texts/Settings/*` holds the short labels in three languages. `docs/generated/SETTINGS.md` is generated from both.
+- **Path models.** `PathCache` (vanilla's path finder) is the primary answer, `HullChart` the cold fallback (A10),
+  `HullGraph` the pure graph, and `SuitRun.Routes` answers a different question (a room's time to leave).
+- **Post-incident work.** `PostBattle` raises publishers after an enemy-vessel fight; the recovery checklist tracks a list
+  of items. They stay two unless a package merged them behaviour-equal (the CHANGELOG says which).
+
+### The state machines
+
+`Domain/Machines` holds fourteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10. Their diagrams, with
+every state's kind, timeout, dwell and holder and every edge, are generated from the code into
+[docs/generated/MACHINES.md](generated/MACHINES.md); this page no longer draws them by hand. The departure machine: Idle
+(Ground) → Checking (the safety check, 15 s) → Ready (Held while a player holds the helm) or Recalling (pinned board jobs,
+`ErrandSource.Recall`, one per crew bot outside; horizon `<Departure recallwait>`) → Missing (says once who is not back and
+why, A-10.4) → Idle. A bot under a player's order is named, never recalled. `<Departure recall="false">` is vanilla: no
+recall and no missing line.
 
 ## Calls from a lower to an upper layer
 
@@ -1165,9 +1163,13 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
   due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
   period, so the timers that use it stop firing on the same frame. No `Random`: rates stay exact and a round replays the
   same. Steps of 1 s or less, and the slicer off, get no offset. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
-  Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) get no offset yet and move to
-  `Cadence.Due` in a later version (2.22.10 consolidation).
-- **Held and Ground states have no timeout (D10, 2.22.4).** In a state machine a Held state (a player's order, downed,
-  docked) and the one Ground state per machine are exempt from the rule that every state must time out; every other state
-  is Timed (it leaves by its timeout) or Watched (its horizon is an I2 alarm). The checker (`MACHINES` in check-all) holds
-  every spec in `MachineCatalog` to these rules.
+  Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) got no offset. 2.22.10 moves the
+  module timers onto `Cadence.Due`, or `Cadence.DueNow` (no first-run offset) for life-critical modules; a per-object
+  back-off stays and is tagged `// R20 instance:` (A-10.1, lint R20, self-check 計時器).
+- **Held and Ground states have no timeout (D10, 2.22.4; wording 2.22.10).** Held states (a player's order, downed, docked,
+  an enemy vessel nearby) and one Ground state per machine are exempt from the state-timeout rule; every other state is
+  Timed (it leaves by its timeout) or Watched (its horizon is an I2 alarm). A Held state names its holder in the spec
+  (shown in [docs/generated/MACHINES.md](generated/MACHINES.md)). The enemy vessel's own incident states stay Watched
+  (2.22.4 r2a-6): their horizon is an alarm, not a hold. The checker (`MACHINES`, selected by the pre-commit hook when
+  `Domain/` changes) holds every spec in `MachineCatalog` to these rules; the departure machine has one Ground (Idle) and
+  one Held (Ready).

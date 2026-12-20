@@ -1,0 +1,23 @@
+# TEXTS (the pre-commit hook, .githooks/doccheck.py): line ids the code never names as one literal.
+# "family <glob> <why>": ids the code composes from a prefix (a * stands for one or more characters, no space).
+# "unused <id> <why>": a defined id nothing asks for yet, with the reason it stays; a listed id that is used or gone fails.
+family board.class.* Board/BoardWords: "board.class." + the job class name
+family board.kind.* Board/BoardWords: "board.kind." + the board kind name
+family mind.* Crew/Mind speech: "mind." + the speech act (ack, askcover, askhelp, decline, drafted, proposerelief, reluctant, volunteer)
+family storage.zone.* Logistics storage words: "storage.zone." + the zone name
+# Brackets that are text, not placeholders.
+literal request.help the !help reply: [n], [product] and their translations are the command's own argument names
+# Defined, not asked for yet. Dead lines are deleted by the integrator (Texts/ is the integrator's); the contracts below are
+# lines a 2.22.10 package speaks once it merges, and their entries go when that code lands (the check then calls them stale).
+unused combat.assist dead since the 2.22.2 CombatFixes rows were retired (2.22.9): the integrator deletes it
+unused combat.callback dead since the 2.22.2 CombatFixes rows were retired (2.22.9): the integrator deletes it
+unused combat.callback.player dead since the 2.22.2 CombatFixes rows were retired (2.22.9): the integrator deletes it
+unused combat.flank dead since the 2.22.2 CombatFixes rows were retired (2.22.9): the integrator deletes it
+unused departure.left C0 contract: K3's departure recall says it (SPEC-2.22.10 §3.3)
+unused departure.missing C0 contract: K3's departure recall says it (SPEC-2.22.10 §3.3)
+unused departure.who C0 contract: K3's departure recall says it (SPEC-2.22.10 §3.3)
+unused gun.none C0 contract: K2's Gun/Watch board kind says it (task 8)
+unused water.why.busy C0 contract: K2's water reasons through WhyId (task 7)
+unused water.why.lane C0 contract: K2's water reasons through WhyId (task 7)
+unused water.why.nobody C0 contract: K2's water reasons through WhyId (task 7)
+unused water.why.risk C0 contract: K2's water reasons through WhyId (task 7)

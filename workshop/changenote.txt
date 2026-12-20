@@ -1,393 +1,53 @@
-2.22.9
-- Off means vanilla. The old 2.20.7 paths are gone (the old damage-control picks, cwp_board legacy, the helm's and the surgeon's own picks). A work-board kind that is switched off (<Board mode="off"> or "shadow", or left out of kinds) or fails three times in a round hands that work to vanilla's crew AI, said once in red; CWP no longer falls back to its own old code.
-- 97 fix switches proven in the 12-18 games (and <Board claims>) are retired and always on. Old settings files still load: one line per server start lists the retired keys (the ones you had switched off first); the next settings save drops them and keeps the old file as settings.retired-2.22.9.xml. cwp_config get/set says a key is retired. <Dispatch margin> is retired too.
-- 53 restore switches without round evidence yet (jobswave2, fireboard, doorboard, reactorowner, weldboard, helpboard, outsideretry, the 2.22.6.1/2.22.7/2.22.8 ones) stay until 2.22.10, on the settings window's Advanced tab. With one on and its board kind off, vanilla does that work.
-- Surgery: the work board picks the surgeon and the closer (urgent operations as life work); "nobody can operate" is said once with the reason; a reactor warden taken to operate hands the reactor over and says so. With the board's job kind off there is no CWP surgery (one console line says so), and an incision a bot left open still gets a radio call.
-- keepaboard is a budget: when water rescues and crew sorties would empty the ship, the most urgent places get the spare hands and at least keepaboard able crew stay aboard. Players count but are never assigned.
-- A bot dragging a casualty out no longer turns away to change its suit or tank while the carry is in time (unless its own tank would run out first).
-- The helm has no old fallback: when nobody could be seated for 15 s a bot says why and asks you to order someone; vanilla acts.
-- Correction: D2 (deleting the old damage paths) was met by the 12-18 games on 2.22.6; the 2.22.7 and 2.22.8 notes that said no round had been played were wrong.
-- Not done yet (2.22.10): gun and watch posts on the board, the upkeep and quartermaster trip tables, the rod-swap fold. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 工作板 (交給原版), 手術, 留船, 潛水裝, 駕駛, 損管 and any [CWP 自檢] failure.
+2.22.10: Consolidation, the last 2.22 release
 
-2.22.8
-- One owner per device: the fire team, every door, the reactor, starved power loads and every breach each get one owner that the work board grants; one writer touches a door or the reactor's controls. Switches: <BoardFixes fireboard doorboard reactorowner weldboard helpboard> (fireboard, doorboard, weldboard, helpboard next round), <ShipFixes powerfeed>.
-- Fire: up to three hands per burning room priced by who is at risk; a hand that is not shrinking the fire for 20 s is replaced; "nobody can get to the fire" said once with the reason.
-- Doors: flood, fire, pressure, reopening, patrol, rescue and battle doors state what they want; one decision per door (life first, a tie closes); a door a player moved is left alone 10 s (45 s unless a life is at stake); one-sided buttons make a door one-way for routes.
-- Reactor: one owner cools, powers up, swaps rods, puts it back on automatic and minds the fuel; your settings kept, your orders win; it still runs the controls when the room is unsafe only because of its fire and a hand may go in; a switched-off spare and a circuit-driven reactor are never touched.
-- Starved loads: a broken junction box gets a repair job, an open relay is only asked about, a stopped source goes to the reactor's owner or refuelling, batteries are charged when the reactor has power to spare (needs starvedwhy).
-- Breaches: the board picks inside weld, outside weld or a foam grenade per bot; a dry welder or 15 s without progress hands over.
-- From the 12-18 games, combat: a settled enemy sub no longer keeps everyone inside, cover holders are not swapped every few seconds (but hand over when wounded or out of rounds), escorts swim in through a breach, drop clutter for ammo, the second gunner stays, a downed player hears "someone is coming", kill shots are told as kills. Switches: <CombatFixes armedwindow escortgap escortammo gunnergrace stableline armoryammo>, <IncidentFixes covertenure>.
-- From the 12-18 games, medicine: every dose is one [CWP 給藥] console line, a red line only when a rule is broken; with Neurotrauma no opiate in arrest, hypoxemia 30+ or overdose 10+ (surgery anaesthesia keeps the overdose-25 limit), life first in a crisis, chest needle renewed early, deusizine from blood loss 40, fitting blood only, the better resuscitator goes during an arrest. Switches: <CareFixes opiateguard lifefirst needlerenew deusizine castbandage bloodfit missingnow memokey arrestfirst>.
-- From the 12-18 games, station: the keep-watch bot stays the keeper, a player hurt at the station gets a medic or a reason within 30 s, docking passages no longer merge rooms. Switches: <HomeFixes keepwatch stationpatient>, <BoardFixes dockhulls>.
-- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 火場, 門, 反應爐, 電力, 給藥, 哨站, 戰鬥協助 and any [CWP 自檢] failure.
+New
+- Departure recall (<Departure recall="true" recallwait="90">). Once a player has held a crew sub's helm for a while, docked at any outpost or at our station, every crew bot that is outside gets a board job to come back aboard. A bot following your order is named but never moved; a bot finishing a life-saving task gets a short grace. After recallwait seconds whoever is still missing is named once with a reason: down, hurt, under orders, can't get there, saving someone. On undock, whoever was still outside is named. Off: no recall and no missing line anywhere, which is vanilla.
 
-2.22.7
-- One stock ledger at sea and in port: diving suits (crew + 1), two oxygen tanks per suit, two full welding fuel tanks, extinguishers, fuel rods, turret rounds, medicine and storage room. A shortage becomes board work (move a loose unit, refill or recycle an empty, craft in calm without eating a life-critical reserve, salvage); medicine is counted and the medic keeps crafting it. Switches: <StockFixes ledger>, <HomeFixes craft> (now at sea too).
-- Purchase list: docked at a store that is not your station, once per stay, a bot names what nothing aboard can close and the price when readable ("We're short of …, they sell them here (about … mk), want to buy some?"). CWP never buys or sells. Switch: <StockFixes advisebuy>.
-- The host learns this campaign's consumption in ModConfigs/CrewWorkPriorities/campaigns/<save>_<seed>/ (consumption.xml, trips.jsonl; never in the save); a file it cannot read is never overwritten. Switches: <StockFixes persist triphours keeptrips>.
-- Storage room: a zone under 10 % free slots is full (free again at 15 %); sellable surplus goes to a cabinet you name with cwp_storage sale <id>; when nothing can make room a bot says so once an hour. Switch: <StockFixes storage>.
-- The remaining logistics chores (storage, sweeping, tidying, empties, refuel, recharge, upkeep, carry-back, fabricator clearing, lending, turret ammo, sidearms, quartermaster, combat gear, husk cure) are work board jobs; a CWP trip never silently replaces another job's trip, and an interruption by the board costs no morale. Switch: <BoardFixes jobswave2> (next round).
-- Wreck and ruin salvage, off by default (on in 全自主): only sites the crew has been inside, dead core, no guardians, no hostile for 30 s, our sub still; never outposts, friendly or neutral property, a player's body or an item a player held in the last 60 s. Suited bots only, half a tank to set out. Switch: <IncidentFixes salvagewrecks>. The 2.22.2 enemy-vessel salvage now actually starts.
-- Outside rescue: "nobody can get out there" said once per block; a guard knocked down near the patient holds the run. <CareFixes outsideretry> is on by default from 2.22.7 (the review's 3 outside-rescue issues were fixed and recheck rounds 2-5 found none; false = the 2.22.5 wait and retry).
-- From the 12-18 games, storage: one "nowhere to put it" memory for the whole crew (no more walking back to the same full cabinets; the cause is named once per kind), a full or crowded main cabinet hands a kind to a roomier one of its zone, storage room counts only usable cabinets, the sale pile takes only what the store buys, and quieter lines. Switches: <StockFixes noplace mainrepick> (and storage); false = 2.22.7 before these games.
-- From the 12-18 games, canisters and the outpost: the empties bin must take tanks, a full refill shelf swaps in one trip and keeps a slot free, single-use oxygen cells are used to the end, no carries into crates vanilla cleanup empties, an outpost surplus cap, outpost partial tanks kept as spares, an empty outpost fuel generator fed from the sub, outpost canister advice when docked. Switches: <StockFixes emptybin shelfswap cellsuse>, <HomeFixes cleanupcrates stationcap stationspares stationfuel stationadvice>; false = 2.22.7 before these games.
-- Full-width chat commands (「！拿 鋼 ５」) are read on the dedicated server, and origins are kept when a round ends docked at our station. Switches: <HomeFixes widthfold endtags> (false = 2.22.6). Harbor carries and table prep show as 母港搬運 and 手術台整備 in F3.
-- Includes the 2.22.6.1 hotfix (see below) with its 15 switches.
-- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 庫存, 雜務, 收納, 拾回, the cwp_board 執行器 counts (被同類默默取代 must be 0) and any [CWP 自檢] failure in the groups 物流, 執行器, 雜務 or 拾回.
+Changed
+- Reasons in your language: why nobody came (the board's refusals, the water party, surgery, the helm) is now said in English, Traditional or Simplified Chinese, following the game's language.
+- The 48 restore switches kept from 2.22.9 stay until 2.23 (no round has been played on 2.22.8 or 2.22.9 yet). The settings tab is now "進階（暫留，2.23 決定）". Five of them are now ordinary features: stationadvice, endtags, widthfold, stationpatient, armoryammo.
+- cwp_config import no longer takes an old shipped default as your own choice.
+- <Integrations neurotrauma> now turns off only the adapter's extras (affliction aliases, hazard sources). Surgery, blood types, organs and consciousness under Neurotrauma work as before whether it is on or off.
+- Old settings files that still name a combat key retired in 2.22.2, or <Dispatch enabled>, get the usual unknown-setting warning.
 
-2.22.6.1 (hotfix from the 12-18 games; every change has its own switch, false = 2.22.6)
-- Player surgery actually runs: a player lying on a bed or the operating table, or down at home, is operated on (a downed player where he lies, never moved); the reason a player is not operated on is in the console ("[CWP 手術] … 不開刀：…"), and "lie down, I'll operate" is only said when it can happen. Switches: <CareFixes playergates surgerycall>.
-- Table prep takes only its own place's instruments, never what a player placed, and only uses shelves a bot can open; a failed item stays with the bot instead of the floor. Cold items (gel coolant packs, organs, limbs) go only into refrigerated containers. Switches: <CareFixes prepsafe coldstore>.
-- At our outpost a player patient is no longer held back by the station hands cap, and station carries survive a hand-over. Switches: <HomeFixes playercare handover>.
-- Turret lanes start at the muzzle (nothing behind the pivot, crew behind a wall don't count), a bot blocking a gun is told to move, an escort in a fight steps out of your line of fire. Switches: <CombatFixes muzzlefrom lanewall laneshoo combataside>.
-- Boarding cover in the water is no longer blocked or recalled next to a contained enemy vessel, and the board's own cover is not parked as a player order. Switches: <IncidentFixes boardwater ownsortie>.
-- A relay switched off by design is not "starved", bots don't "charge" fuel generators, single-use oxygen cells are recycled. Switches: <ShipFixes switchrelay fuelgens refilltag>.
-- The round report and [CWP RESULT] reach the console again; several false self-check failures fixed.
-- The surgery kit carried to the outpost floor stays there (CWP never moves what a player placed): carry it back by hand. cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game.
+What to watch in F3
+- [CWP 出港]: the recall, who did not come back and why, who was outside at undock.
+- The round report: a new 出港 part; 效能 also shows the staggered timers; 庫存 shows the recount time.
+- New self-checks (printed only on failure): 不變式, 出港, 計時器, 文字.
 
-2.22.6
-- One care plan per casualty: the next step (to air, CPR, stop the bleeding, transfuse, carry to the medbay, surgery), who goes, and, when nobody comes, one reason with its source in F3. A conscious player at risk whom nobody has reached for 10 s is told why in short words in their language ("Lindy, nobody can get to you right now (we have no tourniquet aboard). You have a bandage on you, use it yourself first."); never while someone, a player too, is treating them. A treatment put off after a temporary remedy is done in the next calm. Switch: <CareFixes careplan>.
-- The work board picks who treats and who carries: the walk, the risk on the way and the carer's medical skill (a low skill costs retries); every life weighs 1 (player = bot = passenger), with the clock from triage. Buddy aid (air, suits, doors), the ward round, the medic's resupply, blood draws and typing are board jobs; stock draws and typing only in calm, a dying patient's draw never in combat, flooding, abandon ship or with an enemy sub about. The surgeon pick is unchanged. Switches: <CareFixes rescueboard explicitstakes>.
-- Outside rescue: a failed way goes out by another exit (at most twice, never the one that failed); with a monster near it waits for the water party up to 60 s; giving up always says why, once per wait. Switches: <CareFixes outsideretry coverwait> (need rescueboard).
-- In a crisis, the one life-saver a patient waits for that nobody aboard has and one fabricator batch makes is made by a free bot (not on a life or ship task, a post or damage control, never at a fabricator a player touched in 10 s) and taken out by a carer. Never blood. Switch: <CareFixes craftincrisis> (needs rescueboard).
-- An evacuating bot that drags a casualty times its way out at drag speed and keeps the casualty when it can still get out of the room ("…我帶著 Lindy 一起撤！"). Switch: <CareFixes evaccarry>.
-- Inside: medical patches 24 → 15 with the same behaviour (98 → 89 on the server), a one-second medicine-list cache, the medical report one affliction per step, the stretcher merged into the bed drag.
-- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 醫療, 出艙救援 (沉默放棄 must be 0) and 撤離 (來得及卻放下 must be 0), and any red [CWP 醫藥] or [CWP 撤離] line.
+Docs
+- The README is rewritten by ship system. Settings, state machines and console tags have generated reference pages. The changelog keeps 2.22.9 and 2.22.10; older versions moved unchanged to docs/history on GitHub.
 
-2.22.5
-- Open-water backup through the work board: a player outside (open water, a wreck, a ruin), or anyone down out there, who is surrounded gets an armed escort under the boarding risk caps. Hostiles are weighed by vanilla's combat strength minus who can fight there. When nobody can go (too dangerous, an enemy sub firing, too few left aboard) a bot tells you why and to fall back ("[player]，船上派不出人去支援你（…），先往船上撤！"). A guard already dragging someone down back home is never called in. Switches: <IncidentFixes waterparty waterrange>.
-- Back to readiness: once a breach, fire or enemy-sub fight is contained and the ship is quiet, a recovery checklist runs (reopen the doors the crew shut, walk the hit rooms again, stow suits, extinguishers back, reload, armour back; reports for welding fuel, oxygen, pumps, wounded, salvage, batteries). When everything is done a bot says "… cleaned up, back to readiness." (never in a crisis). Overdue after 600 s (still worked), given up 600 s later; time held by a fight does not count. Switches: <IncidentFixes recovery recoverydeadline>.
-- Doors the crew shut against water or fire are opened again when both sides are dry and there is no fire; never a sea door, an airlock, or a door a player touched. Switch: <IncidentFixes recoverydoors>.
-- Smoke and knock clues are checked by a bot the board sends and kept 10 minutes; a knock or blast next to an open breach comes first. Switches: <IncidentFixes survey cluehorizon>.
-- Suits are stowed within 5 minutes of the ship going quiet, else in the nearest free cabinet; yours are never touched. Switches: <ShipFixes suitdeadline suitminutes>.
-- The departure check names engines, ballast pumps and sonar below the overhaul line. Switch: <ShipFixes readydevices>.
-- The escort and reactor-warden mirrors are built (read-only); <MachineFixes mirrors> now does something.
-- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 開放水域, 收尾, 查看 and 狀態機, and any red [CWP 收尾] 逾時放棄 line.
+Tested: static checks only (both builds, patched methods, lint, settings labels, state machines, the new doc checks). Not yet run in a game.
 
-2.22.4
-- The whole ship has one state (docked, cruising, alert, combat, flooding, abandon). It decides when the radio goes into crisis mode, when ammo and medicine are restocked after a fight, and whether the station may borrow hands (a small ballast leak or a fire in a station room no longer stops station work). Switch: <MachineFixes shipmode>.
-- Each bot has a state too (free, working, on your order, reflex, off duty, at the outpost, outside, down); it only ever makes the crew stricter (a bot just back from your order or a reflex waits a moment). Switches: <MachineFixes botmachine leasemachine>.
-- A bot on your order that is the only one who could take a Life or ship job asks you first ("…只有我走得開，但我還在照你的命令做。要我去嗎？"); it never leaves your order on its own. Switch: <MachineFixes orderask>.
-- Breaches and fires are tracked incidents like the enemy sub: detected, nobody on it (with the reason), assigned, working, contained, recovered. When nobody at all can go, a bot says so on the radio ("X破了洞，現在沒人能去補（…）！"); a red line names one nobody was sent to without a reason. Switches: <IncidentFixes breach fire>.
-- In combat the gun and helm posts count as ship work on the board. Switch: <BoardFixes poststakes>.
-- CWP's per-second work is spread over the frames, at most 6 ms a frame, so the server no longer spikes once a second. Switches: <RuntimeFixes slicer framecap slicedms phasebudget>; <RuntimeFixes patchclock> times every patch from the next round (diagnostic).
-- A leak a bot gave up on twice is left to others for 180 s, also for the board's seal jobs. Switch: <DamageFixes leakmemory>.
-- Removed: 2.17.1's base-first damage-control order (three round logs showed it never ran); <Dispatch enabled> is retired. The two older damage paths are kept behind <ActuatorFixes damage> and <BoardFixes damageboard> and counted in the round line 損管舊路徑: please send that line.
-- The escort/warden mirrors were not built; <MachineFixes mirrors> has no effect yet.
-- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines (效能, 船況, 名冊, 事故, 損管舊路徑) and any red or orange [CWP] line.
+Players are counted but never assigned. Your orders always win.
 
-2.22.3
-- Settings window: press ESC, then "CWP 設定" / "CWP Settings" under vanilla's Settings. Nine tabs, search, labels in Traditional Chinese, Simplified Chinese or English, Apply / Discard changes / Reset all. Switch: <RuntimeFixes settingsmenu> (read when the game or server starts).
-- Presets 原版 (vanilla: CWP's behaviour patches off from the next round; the content fixes stay, other mods' adapters stay bound but idle), 平衡 (balanced: shipped values), 全自動 (autonomy: balanced + enemy-sub salvage + combat gear at the alarm). Your previous file is kept as settings.prev.xml (上一份 / cwp_config preset prev swaps it back).
-- Multiplayer: only the host (listen server owner or single player) can change settings; everyone else sees them read-only. A dedicated server has no owner: use cwp_config on its console. Clients without CWP are sent nothing.
-- Master switch (root enabled): off/on takes effect at the next round start.
-- Bots without a suit leave a room before it turns deadly (time to lethal < walk out + evacmargin 15 s), put their work down and go for a suit or a safe room; a bot on your order stays and asks once. Switch: <ShipFixes evacuate evacmargin>.
-- When nobody unprotected is left in a flooding compartment, a crewmate closes its doors to the dry rooms. Never while a player is in there, within 300 px or used the door in the last 10 s (a player inside is told to get out); never on someone in the doorway. Switch: <ShipFixes pressuredoors doorhorizon>.
-- An important device that is on but has no power gets one cause: no source, source down, overload, broken link, relay open, unknown (diagnosis only). Switch: <ShipFixes starvedwhy brokenlink>.
-- cwp_board legacy still puts the whole round back to 2.20.7 (the settings window stays). Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play, with the red and orange [CWP] lines.
+Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-2.22.2
-- The work board is now the one entry for crew work and prices it in lives: "how many more lives does going now save than going a little later", minus the risk to whoever goes, the post they leave, stock and time. Life work first, then the ship, then the rest, each layer solved exactly. Every life weighs the same (player = bot); a rescue never creates a second casualty. The numbers are estimates. Switches: <BoardFixes lives layers risk paths events deadletter>.
-- Damage control (breaches, repairs, pumps) is given out by the board and done with vanilla's own objectives; a bot already on site is not replaced by one far away. Switches: <BoardFixes damageboard>, <ActuatorFixes damage labels>.
-- A rescuer risks at most 20 % (and at most half the lives saved), property work and salvage at most 1 %; a bot backs out when the risk on the way rises ("<room>太危險了…我先退出來！"). Red "[CWP 工作板] 剩 X 秒，沒人能去：…" when no one can make a timed Life or ship task in time, with the reason. cwp_board why <bot|task> explains a choice.
-- Enemy submarine: one tracked incident (detected → fighting → contained → cleared); a boarding party of 2 armed bots covers you on the enemy sub; a downed crewmate or player there is dragged home; gunners shoot the enemy turret that is firing first; a post-battle checklist when it is cleared. Switches: <IncidentFixes enemyvessel boarding extract turretfirst checklist>.
-- Salvage of the cleared enemy sub (weapons, ammo, medicine, suits, valuables), OFF by default: <IncidentFixes salvage="true"> to turn it on (it also needs <BoardFixes jobs> and the "job" kind in <Board kinds>, both on by default).
-- Medicine: says why a remedy is missing, self-care borrows from a crewmate, remedies are chosen only if they really lower the affliction, medicine is restocked once the fight is contained. Switches: <CareFixes missingwhy selfloan effectcheck nobedcall postbattlecare>.
-- Your settings live in ModConfigs/CrewWorkPriorities/settings.xml and survive mod updates (cwp_config set/import). The console shows only problems and key lines (cwp_log <area> detail for more); everything is still written to ModConfigs/CrewWorkPriorities/logs. Bots talk less: one line per event; only in a crisis (combat, boarded, sinking, an enemy vessel, a life or ship dead letter) small talk stops and 4 lines per bot and 12 per ship per minute apply (life, sinking and replies to you exempt); in calm they talk as before.
-- Mod safety: mods missing since last time are named in red, items in the save from unloaded mods are listed and the save is backed up first (CWP never restores or deletes). Adapters for Neurotrauma, Enhanced Armaments, HaloWeapons, Deep Sea Warfare, Home & Harbor, Enhanced Immersion and Global Darkness print one "[CWP 整合]" line each.
-- Removed: 2.21.3's melee coordination and the gunners' far fire (vanilla handles both). Patches 124 → 98.
-- Every new behaviour has its own switch; cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play, with the red [CWP] lines.
+----
 
-2.22.1
-- Home port autonomy: docked at your own Home & Harbor outpost, the bots no longer stand around while you craft. One stays aboard as the watch (reactor, fire, leaks); the others restock the sub to targets (suits, oxygen tanks, welding fuel, extinguishers, spare fuel rods, battery cells), keep the outpost's spares and storage, move surplus there, and rest once everything is done ("家裡的事都做完了，我們先休息，有事叫我。"). Switches: <HomeFixes loop watch rest stock stationstock surplus stationtidy summary departure>.
-- Ask in chat and a free bot brings it from the sub or the outpost: !拿 鋼 5 / !bring steel 5, !做 潛水衣 / !craft divingsuit (crafted and brought to you), !缺 / !need at a fabricator, !取消, !狀態, !說明. Name a bot with !Brady 拿 鋼 or Brady; 拿 鋼. Switches: <HomeFixes requests fabhelp>.
-- Missing items are crafted at our own fabricators, never a resident's workstation or one you are using, and never with materials the life-critical targets need (oxygen tanks are not crafted: vanilla makes them empty). Switch: <HomeFixes craft>.
-- A deconstruct bin you choose with cwp_storage decon <id>: what you put in it is deconstructed; nothing else ever is. Switch: <HomeFixes deconbin>.
-- Players first: bots never take what you hold, have open, or put down or made in the last 2 minutes, nor the residents' things. Switch: <HomeFixes playerfirst> (the 2 minutes: playerhold).
-- New console command cwp_home (state, watch, backlog, jobs, docked summary). New red [CWP 稽核]【不變式】 lines I6, I9, I10, I11, I12 when the home port misbehaves; please paste them when you report.
-- Every new behaviour has its own switch (false = 2.22.0); cwp_board legacy still puts the whole round back to 2.20.7.
-- Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play.
+2.22.10：整併，2.22 的最後一版
 
-2.22.0.2
-- A player's turret shot is held (no ammo or power spent, charge kept) while one of our crew is out in the water in its path, and the player is told who is in front of which turret. Bot gunners check the same at launch (the old gate missed a pulse-laser beam past the target and a swimmer just out of a breach). Switches: <CombatFixes playerguard turretlane>.
-- Bots outside keep out of a manned turret's lane (tested by every limb, widened by the round's blast): they re-plan, tell the gunner "[player]，我在砲口前面，先別開砲！" and go back inside. Rescues wait for a lane without the guard and ask the gunner to hold fire. Switches: <CombatFixes muzzlelanes lanerange lanewidth lanerescue>.
-- While the stay-inside window is open, a bot welding a breach in water no longer swims out through it. CWP's own reinforcement is no longer labelled as a player's order. Switch: <CombatFixes stayholes>.
-- A bot stuck on an outside stretch makes everyone's outside route avoid it for 5 minutes ("這邊過不去，我換條路回船！"), also when dragging someone. Switch: <ShipFixes outsideedge edgememory>.
-- cwp_board legacy still puts the whole round back to 2.20.7. Only checked offline: not run in the game or on a test server; please report from play.
+新增
+- 出港召回（<Departure recall="true" recallwait="90">）。玩家在船員潛艇的駕駛台待一陣子後，停靠任何哨站或自己的站時，在船外的每個船員 NPC 都會拿到一件回船的工作板工作。照你命令做事的 NPC 只點名、不移動；正在做救命工作的有短暫寬限。recallwait 秒後，還沒回來的人點名一次並說明原因：倒下了、受傷、被命令了、走不到、在救人。離港時還在外面的人也會點名。關掉：任何地方都不召回、不點名，就是原版。
 
-2.22.0.1
-- Fix: in an enemy-submarine mission the enemy crew counted as ours (CWP armed them, sorted their pockets, treated them as patients and never saw their sub as a threat). Both teams count as ours only in PvP now. Switch: <CombatFixes encounterteam>.
-- While a hostile sub with working turrets is within 80 m, or it shot our crew in the last 30 s, bots don't path outside the hull and those outside come back in ("敵船在開火，我先回船內！"). A player's escort order, outside rescue and cutting back in are exempt. Switch: <CombatFixes stayinside stayrange stayhold>.
-- A bot no longer gives its good suit to a crewmate if that leaves it much worse off (on 12-17: Combat Engineer → cook's outfit). Switch: <GearFixes fairyield>.
-- When a conscious player has no diving suit and their room is lethal or about to be (2 min), the nearest free bot brings one (with a tank) and hands it over ("[player]，你沒有潛水衣，我去拿一件給你！"). Switch: <ShipFixes playersuit playersuitahead>.
-- cwp_board legacy still puts the whole round back to 2.20.7. Only checked offline: not run in the game or on a test server; please report from play.
+改變
+- 原因用你的語言說：為什麼沒人來（工作板的拒絕、水中救援隊、手術、駕駛台）改成依遊戲語言用英文、繁體或簡體中文說。
+- 2.22.9 暫留的 48 個還原開關留到 2.23（還沒有人在 2.22.8 或 2.22.9 玩過一回合）。設定分頁改名「進階（暫留，2.23 決定）」。其中五個改成一般功能：stationadvice、endtags、widthfold、stationpatient、armoryammo。
+- cwp_config import 不再把舊版的出廠預設值當成你的選擇。
+- <Integrations neurotrauma> 現在只關掉轉接的額外部分（症狀別名、危害來源）。Neurotrauma 下的手術、血型、器官和意識，開關開或關都跟以前一樣。
+- 舊設定檔還寫著 2.22.2 退役的戰鬥設定或 <Dispatch enabled> 的，改成一般的「不認得的設定」警告。
 
-2.22.0
-- With nobody at the helm, a sub that is too heavy and sinking is taken up by the autopilot (its ballast is pumped out) when crush depth is less than 10 minutes away or half the dry rooms are flooded. Said once on the radio; touch the helm and you have it back at once. Switch: <ShipFixes ascend ascendat ascendflood>.
-- A sub already too heavy and sinking gets its ballast-tank breaches sealed instead of deferred. Switch: <ShipFixes ballastsinking>.
-- The sub alert now says how long the air lasts in a room and which room is about to reach lethal pressure; a room with people in it and under 2 minutes is said on the radio. A worn or broken oxygen generator during an air countdown starts damage control. Switches: <ShipFixes airalert airneed>.
-- Wounded bots go back to work only after they have stayed recovered for 20 s, so they no longer step back and forth within a second; one whose way to the medic is really blocked asks for help. Switch: <CareFixes casualtymachine casualtysettle casualtymargin>.
-- New console command cwp_matrix: what the crew covers in each of 14 ship domains (prepare, detect, respond, recover, report). At load, [CWP 相容] 綁定 N/N says every game method CWP needs was found. New red [CWP 稽核]【不變式】 lines when a running air, pressure or crush-depth countdown has nobody on it, a state machine is stuck, or CWP changes a device you are using; please paste them when you report.
-- Every new behaviour has its own switch (false = 2.21.3); cwp_board legacy still puts the whole round back to 2.20.7.
-- Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play.
+F3 要看什麼
+- [CWP 出港]：召回、誰沒回來和原因、離港時誰還在外面。
+- 回合報告：新的「出港」；「效能」多了錯開的計時器；「庫存」多了重算時間。
+- 新的自檢（只在失敗時印）：不變式、出港、計時器、文字。
 
-2.21.3
-- A bot that can't get to its task says "我過不去那邊，換人吧。" and another one goes; fetching a suit or a tool, or being sent to something more urgent, doesn't count as stuck.
-- Small crews hardly refuse any more, and a refusal gives the bot's own reason instead of naming someone else.
-- Fires are ranked by how soon they reach an open door, something explosive, a critical device or a person; routine repairs and doors no longer act as if the ship had 60 s left.
-- Bots catch up on radio news after coming to or putting the headset back on, and the sub alert you hear outside also tells the bots who receive it.
-- Surgery no longer stops when the patient slides off the bed; the reactor warden leaves to operate only to save a life and says who has the reactor.
-- Gunners suit up by their own walk to the suit, keep facing a lost sonar contact for 60 s, and nobody stows an extinguisher mid-fire. Fewer restock hitches.
-- Every round ends with a short report in the console ([CWP 回合] lines and one [CWP RESULT] line); [CWP 稽核] lines name the mechanism when something went wrong. Please paste them when you report.
-- New (from the 12-10 game): when a crewmate wrestles a boarder, shooters hold fire, keep their distance, help hand to hand from the far side, go round to another door or take another intruder; non-combat bots step out of an armed boarder's way ("我退開，你打！") and only fight back when cornered. Switches: <CombatFixes meleeassist standaside callback standoff backoff flank retarget holdsee> (false = 2.21.2).
-- New: combat loadout. When boarded or a hostile crew's craft is closing, the fighters put on the best armour and helmet nearby if they get there in time, and change back after a quiet spell (the armour goes back to its cabinet). Medics and mechanics stay light. Switches: <GearFixes combatgear approach alarm> (false = 2.21.2).
-- New: armour is rated against the hostiles of the fight (boarders, husks, monsters), with condition and the whole body's speed and weapons skill; the best armour goes to the front line. Switches: <GearFixes rating firstpick>.
-- The stretcher now takes a downed crewmate to a bed or medbay upstairs (before, it said "走不到那裡（找不到路）" and never went). Switch: <CareFixes dragpath>.
-- Neurotrauma's drug markers (anti-clot, blood pressure reducers, immunosuppressants) no longer count as illnesses; food (monster meat, mantis roe, moloch milk) is no longer on the medic's salvage list.
-- Every fix has its own switch; cwp_board legacy still puts the whole round back to 2.20.7 (2.21.1/2.21.2 hotfixes with a switch included). Includes the 2.21.2.1 fix for game 1.15.40.0.
-- Tested once on a test server (game 1.15.38.1, no players): nobody shot into a wrestling match, but the guard seemed slow to fire once the way was clear (still to be checked), and the combat loadout never got to put armour on. What it flagged was fixed afterwards (wrong checks, flank posts that led through the enemy's room, the stretcher upstairs), without a second run. Not yet tested in a played round; please report from play.
+文件
+- README 依船上系統重寫。設定、狀態機和主控台標記有自動產生的參考頁。更新紀錄保留 2.22.9 和 2.22.10，更早的版本原文搬到 GitHub 的 docs/history。
 
-2.21.2.1 (compatibility hotfix)
-- Works with game 1.15.40.0 and LuaCs 1.0.125: 2.21.2 no longer compiled there, so the whole mod was off.
-- Home upkeep on our own outpost and the who-hit-whom records keep working after the game's change.
-- Built against game 1.15.40.0. Not tested in the game yet.
+測試：只有靜態檢查（兩種建置、補丁方法、lint、設定標籤、狀態機、新的文件檢查），還沒在遊戲裡跑過。
 
-2.21.2 (hotfix)
-- Enemy crews of Team2 (Home & Harbor attack subs: loan sharks, coalition, separatists) are no longer taken for our crew: no sidearms, first aid or speech for them, and they count as a threat for the watch and the turrets.
-- A crewmate killed by a weapon: the medical report names who hit them last and with what.
-- Players are operated on at a bed or operating table at home, or when down (<Surgery players>).
-- Operating tables made ready in peace: gas tank, filter, and the instruments in the room: the surgical kit plus drainage, needle, shears, antiseptic, implants, stents, 4 sutures (<Surgery prep>).
-- No firing past a crewmate who is wrapped up with the target or close in front of the muzzle: the shooter moves instead.
-- Built against game 1.15.38.1. Not tested in the game yet.
+玩家算人手但從不被指派。你的命令永遠優先。
 
-2.21.1 (medical hotfix, scanners, gear)
-- Ignis Latex Burns (Enhanced Armaments) and every other burn-type affliction are treated with Neurotrauma's ointment, Plastiseal and antibiotic glue (medical.xml <Treat type>).
-- Items whose own effects don't do what they declare are not used; the UNSC Hemostatic Foam (only treats its user) is no longer used on others or asked for.
-- Sources of harm aboard, not only radiation: an Ignis Latex Canister outside a Containment Toolbox is found and reported, nobody stows it or fetches medicine next to it, and a patient down beside it is dragged out first.
-- Every Neurotrauma CS 2.1.0 affliction checked: antidotes, organ damage, fluids, vital signs, markers that need nothing.
-- Health scanners stay charged: every scanner at home nobody carries gets a charged cell, a busy medic gets one brought and put in on the spot, players' scanners too (<Scanner spares below players>).
-- Outfit: bots wear the bags, pockets, vests and armour that are clearly better (more slots, protection, useful bonuses), move the contents when they swap, and leave players' and other bots' gear alone (<Outfit>).
-- New medicine check in cwp_board check. Old behaviour: <Medical verify="false">, <Hazards emitters="false">. Not tested in the game yet.
-
-2.21.0
-- The crew work board: features publish their work, and each task goes to one bot as a lease that is watched; a bot that stops doing it is replaced after a few seconds, and every hand-over is logged. New command: cwp_board (who, why, log, check).
-- Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld.
-- Bots have their vanilla personality: it shapes who volunteers, who refuses and how they answer your orders. A life, a player or a chore can never be refused, and your orders are always obeyed and answered.
-- A reactor warden burns every fuel rod to 0 on reactors that can only swap one for one: it stays near, comes back in time and swaps at about 1 s left.
-- Gunners fire at hostiles closing in beyond 35 m, up to the round's reach, only at that one target and never with crew in the line.
-- CPR runner: a lone rescuer keeps up CPR while a crewmate brings the adrenaline.
-- Safe scrap is on: only items that are really used up and give something back go to the deconstructor (in vanilla, the empty extinguisher).
-- Station oxygen tanks refilled on the sub go home, also on the next visit.
-- Optional: caregivers chosen by medical skill (<Medical caregivers="skill">).
-- cwp_board legacy puts the whole round back to 2.20.7; every part also has its own switch. Not tested in the game yet; please report from play.
-
-2.20.7
-- Escorts dismissed or idle in a wreck or ruin come home; they follow you in from the water, open the site's doors from outside, and no longer get stuck on items no cabinet takes.
-- Passengers, mission survivors and your station's residents are patients like the crew: the medic hears of them, treats the urgent ones first and keeps nothing back from them.
-- Cardiac arrest is treated where the patient lies: CPR, adrenaline and the defibrillator first, no drag to a surgery that can't happen; if nobody helps, the crew says why.
-- Every kind of item has one home cabinet; everything is put away there and scattered stock is gathered (cwp_storage home to choose another).
-- Docked, the crew looks after home: worn devices topped up, a maintenance round, the station restocked from the sub, machines filled before you leave.
-- Empty tanks, cells and spent rods are refilled, recycled at the fabricator or put in one empties bin, as a routine every 10 minutes.
-- Leftover fuel rods are used up first and burnt down instead of always taking a new one; pulled rods are put away.
-- The turret watch moves to a turret that can aim at the threat, a second gunner joins, and nobody is stood up from a seated gun on contact.
-- Bots give back what nobody needs (bags too), make room before equipping, and keep one sidearm. New command: cwp_carry.
-- Every change has a setting to get the old behaviour back. Not tested in the game yet; please report from play.
-
-2.20.6
-- Docked at your own outpost (Home & Harbor), sub and station are one home: fires, leaks, air, oxygen and fuel, repairs, medical care and alarms cover both, with the same settings.
-- The sub comes first for ordinary work; at most two bots help in the station, two stay aboard, and everyone runs back when the sub needs them.
-- Items remember whose they are: nothing is stowed across the dock any more; only a life or a critical shortage may borrow from the other side.
-- Station residents are cared for when they run out of air, and tell the crew about fires and casualties.
-- Hold the helm for 8 s and the crew leaves the station's things behind and comes aboard.
-- Not tested in the game yet; please report from play.
-
-2.20.5
-- Your own outpost (Home & Harbor) is kept alive: bots swap oxygen tanks in the dispensers and refuel generators, warn when a room runs low on air, and take suffocating crew to air.
-- Medic: ward rounds, keeps medicine in stock by deconstructing and fabricating, watches minor wounds before treating, learns which treatments do nothing.
-- Medicine from other mods without treatment data is used by reading its effects; a ban list keeps items away from bots, stores and loot.
-- Neurotrauma: many more afflictions and operations covered, with corrected thresholds.
-- Turret watch rotates through the whole crew with stand-ins; the best gunner takes over on contact.
-- Fixes broken armour/clothing values from other mods on load (Abyss waifu++, HaloWeapons…); new MOD-ITEMS guide.
-- Nothing of this was tested in the game yet; please report from play.
-
-2.20.4
-- A crewmate down in the water and not breathing is dragged home at once (with the scooter), also by the last escort, also after you dismiss the escort order; rescue reaches 150 m from the sub.
-- Bots give first aid to a downed patient while a player holds them; the medic reports deaths instead of "nobody is seriously ill".
-- Escorts call the party home when someone is about to pass out and nobody carries the cure.
-- Fire discipline: bots fire only when the shot is likely to land, and in bursts whose length goes with their weapons skill.
-- Danger avoidance: bots steer round level hazards and spots where someone was hurt.
-- Little of this was tested beyond the selftest; please report from play.
-
-2.20.3
-- Guards no longer just hold fire when you are in their line: they move ahead of you, between you and the hostile, and shoot from there.
-- Conscious crew with a pneumothorax or tamponade walk to the bed and get the drainage operation; a needle only holds it for a while.
-- A docked outpost on your own team is no longer treated as your sub (bots moved its goods aboard and stowed your oxygen tanks there).
-- Much less console noise from "won't treat" lines; items that can't be stowed aren't retried three times every round.
-- Performance: about a third of the server time with a large crew (two per-bot scans over every item and every item prefab are gone).
-
-2.20.2
-- From a real session: the escort shot the player in the head from 1.4 m, then "cleared hostiles first" for 68 s while the player bled out, with four crew standing by aboard.
-- Every round a bot fires is now checked as it leaves the gun, including the ones vanilla fires from the held trigger key (and the one a stunned bot fired when it came to).
-- Bots never fire with a player, the one they escort, someone down, or anyone within 3 m of the muzzle in the cone. The accepted risk (now 5 % a second) only applies to able bots further away.
-- Out in open water the cone is checked as far as the round flies; bot gunners hold a turret's fire while a crewmate in the water is within 2.5 m of the line or the landing point.
-- Escorts pull a downed charge out after a few seconds of clearing (at once against three or more) instead of fighting until the swarm is gone.
-- Reinforcements: when someone is down out there with hostiles around, or a party is badly outnumbered, the crew sends up to two armed hands out on its own and asks the gunners for cover.
-- The medic is no longer sent to a turret while anyone else can go or a serious patient waits.
-- Patients with a wavering vital sign are no longer sent to the medic and back every few seconds; "missing medicine" reports only name medicine.
-- New settings: <CloseCombat gate playerrisk closerange turretmargin>, <Escort evacuate reinforce reinforcements keepaboard reinforcerange>.
-
-2.20.1
-- From a real session: a modded fuel rod stored in a cabinet irradiated most of the crew (Neurotrauma), and nobody said what was wrong.
-- Radiation sources aboard: an item that irradiates whoever is near, even from inside a cabinet or a bag, is found once someone is caught by it, announced on the radio with the room and the cabinet, and kept away from by every bot; nothing is stowed next to it. Only your orders, escapes and real emergencies go in.
-- Radiation sickness (25 serious, 50 off duty) and repeated fainting count as vital signs with Neurotrauma.
-- Medical report: the medic says a diagnosis for each patient, radios the crew's state when it changes, and says once what medicine is missing and how to get it. New console command: cwp_medreport.
-- With nothing to give, the medic waits by the treatment bed instead of running from patient to patient; patients nobody can treat go back to light duty and return when the medicine arrives.
-- Medicine in a crewmate's pocket is asked for; a long-acting dose that still works isn't given again.
-- Antirad is in the medical kit list with Neurotrauma and is made by the medic when the ingredients are aboard.
-- Bots now weld breaches high up in tall rooms: vanilla counted the welding tool's reach as 186 px, the beam really goes about 245 px, so a bot under a ceiling breach aims up and seals it like a player would.
-- A breach really out of reach is judged once instead of bots taking turns under it: swim up, wait for water that comes soon, one foam grenade in a crisis, or a weld from outside in a diving suit; if nothing works one radio line says why.
-- No welder is sent to a breach next to a known hazard such as radiation. New setting <WeldReach>.
-- Checked against Neurotrauma CS 2.0.18; a check at round start prints "[CWP 相容]" lines if a future update changes what CWP reads.
-- Fixed: "passing out in 5 seconds" said about people already unconscious; the tamponade setting of Neurotrauma 2.0.18.
-Tested on a server without players (K-01, Neurotrauma CS 2.0.18, runs 138-140): the radiation scenarios, welding high breaches from the floor, with rising water and from outside, vital-sign care, surgery, the bed and the medical rules pass. Known issues as in 2.20.0.
-
-2.20.0
-- Neurotrauma's vital signs count whatever the vitality: organ damage, an abdominal infection, sepsis, an arrest, rising hypoxemia or brain damage make a crewmate serious or critical.
-- A crewmate unfit by them steps back from duty (no welding, steering or turrets) and is not sent back to work while it lasts; the medic's first aid then ranks above battle stations, stowing and crafting, still below escaping and your orders.
-- The medic also treats a patient running vanilla's "find safety" only for its breath, or treating itself with nothing useful; arrests need no item.
-- Antibiotics treat the abdominal infection (up to 20) and are given one dose at a time; mannitol only by a medic with medical 60, with oxygen and blood pressure in range.
-- The "left over" report names failing organs and infections, and says "only a transplant" or "only an amputation" where that is the case.
-- New injury log: who hit a crewmate with what, friendly fire marked.
-- Health scanner chosen by what it is (head-worn or handheld); a helmet when one is needed; counted only when charged; below blood typing; batteries brought by idle crew.
-- Merged: damage-control round 4 (breach tail, welding out of reach, device jobs, fire containment, escape timing, self-care triggers).
-- New seal guard (<SealGuard>): no unarmed bot is sent to seal or repair in a room with a hostile in it, or at a breach a hostile outside can reach; one armed bot clears the room first, turrets are asked to cover a hostile outside, and only a clock too short for the fight sends armed welders in.
-- A few welders per room (ballast tank 1, room 2, big room 3, 6 ship-wide; a room about to be lost up to 5), the rest wait their turn.
-- Breaches that only cost buoyancy (ballast tanks, airlocks) wait during a fight and no longer start damage control by themselves.
-- At most 2 bots fire at one hostile inside the sub; stricter line-of-fire rules in a crowded room; welders and cutters aren't weapons next to crewmates.
-- Bots operate on an abdominal infection above 20 (Neurotrauma): torso opened, washed out with the antiseptic sprayer and saline, closed once it is gone. A conscious bot with it walks to the bed.
-Tested on a server without players (K-01, runs 135-137): vital-sign care, escapes, meltdowns, the seal guard inside rooms, the abdominal wash and the medical rules pass; known issues: a hostile outside a breach is not guarded against yet, and one forced-meltdown scenario still loses a bot to pressure.
-
-2.19.1
-- Bots operate (Neurotrauma), on by default: set <Surgery operate="false"> to only have patients put by the bed.
-- Operations: ruptured aorta, carotid and limb arteries, internal bleeding, pneumothorax and tamponade (drainage), skull, neck and rib fractures (drill and implants), spinal cord injury, foreign bodies. Never saws, organ removal or transplants.
-- Only on our bots, never on players; by the bed, or really unconscious where no bed can be used; with medical 30 to open and close and 45 to drill and implant; a painkiller first, within a safe opiate dose.
-- Every step is checked, and an operation always ends with the suture: interrupted, in danger or out of supplies, the medic closes first, or someone else is sent.
-- Tweezers are only used on an opened limb.
-- Fixed: no patient was ever taken to a bed (2.19.0 too).
-- Fixed: a patient dragged down a hatch could be left hanging in it; bots now wait on the ladder for the body and take it again from above.
-- Fixed: a first-aider dropped the patient halfway when the medic arrived; a patient upstairs counted as already by the bed through the floor.
-- Respiratory arrest goes to the bed however low the oxygen has fallen (only cardiac arrest keeps it in place); a medic with a bag valve mask uses it first.
-Tested on a server without players (K-01, runs 133-134): the operation tests and the medical rules (67/67) pass, and the bed tests for breathing, shock, the downed and ladders; taking a downed patient to the bed can still be slow when another bot holds them.
-
-2.19.0
-- Bots use Neurotrauma's hospital bed and operating table: downed crewmates with respiratory arrest, shock or wounds only surgery cures are dragged next to the bed before treatment.
-- The stretcher helper takes patients straight to the bed; conscious bots in shock walk there and try to lie down.
-- A carrier called away, a worsening patient or a fire or flood on the way makes the carrier put the patient down (never on a ladder).
-- Players are only told on the radio, never moved.
-Checks: cwp:selftest and the bed scenarios. In game no transfer started in this version (fixed in 2.19.1).
-
-2.18.2
-- Fixed the mining order staying aboard: a hostile near the sub no longer keeps miners in when a turret covers it (manned, or one the battle stations man now), and distance is measured from the exit and the mining spots, not from inside the hull.
-- New fields of fire (<FieldsOfFire>): each turret's arc, reach, ammo, power and gunner, with weapon kinds (depth charges only below, railguns only against large monsters) and overrides for modded turrets.
-- Weak monsters (a crawler) don't keep an armed miner aboard; combat alone no longer does either.
-- The first wait is explained on the radio, and giving the same order again makes the miner go anyway.
-Tested on the test server (minecover cover/nocover/insist pass).
-
-2.18.1
-- Fixed the medic making AutoPulse after AutoPulse: Neurotrauma's devices (an AutoPulse on a patient, an AED or bag valve mask just used) now count aboard whatever their condition, and a device is made at most its need per round (a cancelled batch is tried again).
-- The medical kit wants one AED, one bag valve mask and one AutoPulse; manual defibrillators are no longer made (one aboard is still used).
-- The port checklist says who still wears an AutoPulse, and no longer counts what a crewman who died off the sub carries.
-- Passengers who aren't critical yet may use the bag valve mask and AED again (nothing of them is used up).
-- Neurotrauma's diving knife is stored with the weapons again, not in the medical cabinets.
-- Burn degree marks and drunk vulnerability are no longer reported as untreatable.
-Checked offline; not yet tested in game.
-
-2.18.0
-- Damage control now goes by how soon each thing is lost: breaches before the reactor unless power is more urgent, and at most one bot on the reactor.
-- Fire safety: bots spray from outside the flames, get out before they burn down, and shut in a fire they can't win.
-- Meltdown: bots go to an overheating reactor only if they can save it in time, and otherwise clear the blast range.
-- Light wounds wait behind the diving suit while flooding, and behind damage-control jobs.
-- Taking over the reactor no longer narrows its temperature ranges.
-- Neurotrauma treatment trees: bandage before the cast, a painkiller before the wrench when the medic needs it, dirty bandages only over wounds.
-- Blood bank: the medic keeps blood packs in stock from healthy crew, and in an emergency borrows from a compatible crewmate or passenger.
-- Suit run: in a big flood every bot gets a suit it can reach before the rooms on the way crush it, or waits where it is safe.
-Damage control tested on a server without players (K-01, 4 bots): breaches, meltdowns and floods pass; known issues: a big fire next to a
-doorless room spreads instead of being shut in, a blast escape through a burning reactor room can burn bots badly, fixed next.
-
-2.17.1
-- Fixed bots walking back and forth into walls when first aid had nothing to give (common with Neurotrauma).
-- Vanilla first-aid lines no longer flood the chat: each is said once for the whole crew.
-
-2.17.0
-- Passengers: the medic looks them over and reports first; one caretaker, and the crew's last medicine is kept unless it's urgent.
-- Fabricators: shared crafting that skips busy or full fabricators, clears blocking output, and logs why a batch failed.
-- Fuel: how long it lasts is reported at every port and departure, and on the radio when it runs low.
-- Neurotrauma: blood types from the donor card, per campaign; tourniquets for everyone, the handheld health scanner for the medic.
-- Escorts: no more swimming back into the hatch, the right airlock lever, and a call to go home when paralysed.
-Tested on a server without players; not yet with real players.
-
-2.16.0
-- Bots act on what they hear, see and smell, and go and check clues.
-- Neurotrauma support: bots give first aid again, use its items, know blood types, and the medic keeps a medical kit.
-- cwp_medical shows what CWP knows about every affliction.
-- Weapon ammo matching, reactor fuel leftovers and diving suits for players improved.
-Tested on a server without players; not yet with real players.
-
-2.15.0
-- The code was reorganised into smaller modules. Bots should behave the same as in 2.14.0, and your settings don't need changes.
-- cwp_status, cwp_perf and cwp_compat list more features separately.
-- Installing by hand? Remove the old folder first (back up priorities.xml if you changed it).
-- New developer documentation on GitHub.
-Tested on a server without players; not yet with real players.
-
-2.14.0
-- Explore wrecks, ruins and beacon stations with several escorts. They follow where vanilla has no path, and leave through a known way out when you go home.
-- They avoid fire, gas, traps, turrets and deadly pressure, watch everyone's air, and cut welded doors open if no drier room would flood.
-- Escorts now treat downed teammates and drag them home. Fixed: bots more than 20 m indoors (100 m outside) from every player didn't move the person they were dragging.
-- First aid now puts whoever will die soonest first.
-- New order "Exploration work": search a room or repair a beacon station.
-- Fixed: cutters could fire at the hull beside the target, and two bots could undo each other's door presses.
-Not tested yet: real players, hostile outposts, Thalamus and turrets. Details and test results are in the full changelog.
-
-2.13.0
-- Kill cheers: bots say what they killed and from how far; gunners name the turret.
-- Guards spread out beside you, stay out of each other's line of fire, bring lights and say what they are shooting at.
-- Fixed bots getting trapped in hatches (moving up and down, or shutting the hatch on themselves); they now close hatches behind them.
-- Ion cutters and drills get batteries, plants are picked by hand, and crewmates lend tools that aren't in any cabinet.
-- Bots take the nearest suitable diving gear with air. One repair pack replaces wrench and screwdriver. Bags are chosen by what they need to hold.
-- Fixed guards swapping gun and scooter several times a second, and cutters taking the oxygen tank from the suit a bot is wearing.
-
-From 2.12.0:
-- New order "Go mining": near you or around the sub, back and forth until nothing is left; home when a hostile comes close.
-- Doors and hatches: bots press the right button, don't open the outer hatch by mistake or shut hatches on anyone, and close ways out left open.
-- Fire team of at least two while the rest keeps working; extinguisher brackets refilled and checked after a fire.
-- Safety check when you take the helm: open sea doors, crew not aboard, fire, breaches, flooding and more.
-- Escort helpers keep room free, leave a dead scooter behind, move out of your line of fire and say why they aren't mining.
-- Fixed: bots hauling outside could cut open our own hull; cutting minerals often missed; bots stopped outside the hatch; a second haul order was lost.
-Full changelog (with 2.10 to 2.12.0): https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
-
-2.14.0
-- 可以帶好幾個陪同的 NPC 探索沉船、遺跡和信標站：原版找不到路時也會跟上；你回船時，會從能通到外面的出口離開。
-- 避開火、毒氣、陷阱、砲塔和致命水壓，注意每個人的氧氣；不會淹到較乾的房間時，切開焊死的門。
-- 陪同的人會救倒下的隊友，也會拖回船。修正：離所有玩家太遠（室內 20 公尺、室外 100 公尺）的 bot 拉不動拖著的人。
-- 急救改成先救最快會死的人。
-- 新指令「探索工作」：搜索房間或修復信標站。
-- 修正：切割器可能切到目標旁邊的船殼；兩個 bot 會抵消彼此按的門按鈕。
-還沒測：真實玩家、敵對站點、Thalamus 和砲塔。細節和測試結果見完整更新紀錄。
-
-2.13.0
-- 擊殺歡呼：說出打死哪一隻、離多遠，砲手也會說用哪座砲塔。
-- 護衛在你左右排開，不再互相擋住射線；會帶燈，也會說在打什麼。
-- 修正 bot 卡在艙口（上上下下，或把艙口關在自己身上）；通過後會隨手關門。
-- 離子切割器和鑽具會裝電池，植物改成徒手採，櫃子裡沒有的工具可以向隊友借。
-- 挑最近、撐得住深度、有氧氣的潛水裝；一支萬用工具代替扳手和螺絲起子；背包看要裝的東西來挑。
-- 修正護衛每秒在槍和助推器之間換好幾次，以及把正在穿的潛水衣裡的氧氣瓶拿去裝切割器。
-
-2.12.0 的內容：
-- 新指令「採礦」：你附近或潛艇周圍，來回採到沒有為止；敵人靠近就回船。
-- 門和艙口：會按對按鈕，不再誤開外艙口、不把艙口關在人身上，開著沒關的通海門會派人關上。
-- 滅火班至少兩人，其他人繼續工作；滅火器架會補滿，火滅後檢查。
-- 坐上駕駛台時做安全檢查：通海的門、沒上船的人、火、破洞、淹水等。
-- 陪同助手會盡量空出位置、把沒電的推進器收起來、讓開射線，並說明為什麼沒採礦。
-- 修正：在船外搬東西的 bot 可能切開自己的船；切割礦物常常沒打中；回船時停在艙口外；第二張搬運指令會讓前一批消失。
-完整更新紀錄（含 2.10 到 2.12.0）：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

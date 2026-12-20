@@ -512,8 +512,12 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   knocks everyone aboard back, gives blunt trauma from an impact of 5, and damages the walls within impact × 50 px, so
   every section it opens bursts too. Tests that make holes call `SetDamage(createExplosionEffect: false)`. The reactor's
   2000 px EMP carries radiation with falloff. Water coming in through a breach pushes inward, never out.
-- **A breach alone never makes vanilla fetch diving gear**: `NeedsDivingGear` counts an opening to the sea only above 0.9
-  open, and a wall hole is at most 0.75. Only water over 60 %, oxygen under 31 % or pressure do.
+- **A breach makes vanilla want a suit** (corrected in 2.22.10; the note before said a breach alone never did):
+  `HumanAIController.NeedsDivingGear` (v1.15.40.0 :1987-2017, Ref R52) counts an opening to the outside open more than
+  0.55 (halfway between `Structure.SmallGapOpenness` 0.35 and `LargeGapOpenness` 0.75) in the room or a room joined to it
+  within 5 hops through open gaps. Such an opening, water over 90 %, lethal pressure or no room at all needs a diving suit
+  (for a character not immune to pressure); water over 60 % (a wet room over 10 %) or oxygen under 31 % needs any diving
+  gear, and only for a character that needs air.
 - **Autonomous repairs need a 0.4 chance of success**: `AIObjectiveRepairItems.GetTargetPriority` (the loop) and
   `AIObjectiveRepairItem.GetPriority` use `GetTargetPriority(item, character, 0.4)` unless ordered, and
   `DegreeOfSuccess` = (skill − required + 100) / 200, so a bot 20 below the requirement repairs nothing on its own.
@@ -583,8 +587,8 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   only needs `CurrentHull` not null, so pressure isn't looked at), or does the simple escape and wanders. With pressure
   in the room and no suit, its priority is 100, set before the checks for orders, so a player's order doesn't lower it.
 - **A go-to told not to fetch diving gear gives up on a room that wants some** (`AIObjectiveGoTo.Act`,
-  `getDivingGearIfNeeded: false`): if `NeedsDivingGear(target room)` (any pressure: a suit; over 60 % water, under 31 %
-  oxygen or an opening to the sea open over 90 %: any gear) and the bot lacks it, it is abandoned on its first frame. CWP's postfix asks for a suit there too for a managed bot with no gear during a flood. A wait in such a
+  `getDivingGearIfNeeded: false`): if `NeedsDivingGear(target room)` (pressure, water over 90 % or an opening to the
+  outside over 0.55 within 5 rooms: a suit; over 60 % water or under 31 % oxygen: any gear; see above) and the bot lacks it, it is abandoned on its first frame. CWP's postfix asks for a suit there too for a managed bot with no gear during a flood. A wait in such a
   room never starts, so CWP's rooms to wait in leave them out.
 - **A wall takes a blast** (`Explosion.GetObstacleDamageMultiplier`): every intact wall section or shut door between
   the blast and a limb multiplies the damage by 0.01 (a leaking section by 0.1, anything else in the way by 0.1). A bot

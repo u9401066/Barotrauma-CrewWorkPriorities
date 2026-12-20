@@ -1,9 +1,12 @@
 ﻿param([string]$Version = "", [string]$Out = "")
 # Draws the workshop preview image (PreviewImage.png, 1280x720) with Windows' System.Drawing: title, tagline in English
 # and Chinese, the main features, requirements. Run with Windows PowerShell 5.1 (powershell.exe).
+# 2.22.10 (K4, SPEC-2.22.10 §3.13): writes into the repository (CrewWorkPriorities\PreviewImage.png), never the game folder;
+# install-to-game.ps1 copies it with the mod. The version comes from the repository's filelist.xml unless -Version is given.
+# The hook's STEAM check keeps it a PNG of at most 1 MiB (the game's publish tab refuses more; Ref R140).
 . "$PSScriptRoot\env.ps1"
-if (-not $Out) { $Out = Join-Path $GameMod 'PreviewImage.png' }
-if (-not $Version) { $Version = ([xml](Get-Content (Join-Path $GameMod 'filelist.xml') -Raw -Encoding UTF8)).contentpackage.modversion }
+if (-not $Out) { $Out = Join-Path $ModSource 'PreviewImage.png' }
+if (-not $Version) { $Version = ([xml](Get-Content (Join-Path $ModSource 'filelist.xml') -Raw -Encoding UTF8)).contentpackage.modversion }
 Add-Type -AssemblyName System.Drawing
 $w = 1280; $h = 720
 $bmp = New-Object System.Drawing.Bitmap $w, $h
@@ -44,12 +47,12 @@ $small = New-Object System.Drawing.Font 'Segoe UI', 20, ([System.Drawing.FontSty
 $g.FillRectangle($accent, 70, 112, 8, 168)
 $g.DrawString('Crew Work Priorities', $title, $white, 96, 100)
 $g.DrawString('A coordinated AI crew for Barotrauma', $sub, $soft, 100, 192)
-$g.DrawString('讓 bot 船員像真正的船員一樣分工合作', $zh, $accent, 100, 238)
+$g.DrawString('會分工的 AI 船員：一個工作板，用人命計價', $zh, $accent, 100, 238)
 
 # Feature chips, two rows.
 $chips = @(
-    @('Work priorities', 'Battle stations', 'Damage control', 'First aid & casualty care'),
-    @('Escort outside', 'Haul it aboard', 'Smart storage', 'Diving gear & air')
+    @('One work board', 'Damage control', 'Medical care plans', 'Battle stations'),
+    @('Escort outside', 'Departure recall', 'Stock ledger', 'Off = vanilla')
 )
 $y = 350
 foreach ($row in $chips) {

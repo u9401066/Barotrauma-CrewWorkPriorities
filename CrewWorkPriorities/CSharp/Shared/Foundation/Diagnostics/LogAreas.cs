@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
                 "戰後");
             // 2.22.10 (C0, SPEC-2.22.10 §4.4, §10.1): 出港 (the departure machine and the recall).
             Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港");
-            Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避");
+            // 2.22.10 (K4, DOCGEN's tag check): 不出艙 (the stay-inside window, Navigation/Return/StayInside) had no area.
+            Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避", "不出艙");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
             // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.
             Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "設定選單", "例外");

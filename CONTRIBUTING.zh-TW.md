@@ -87,6 +87,9 @@ Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUAC
 1. 開新分支，在 repo 裡修改。
 2. 開發途中用 `.\inspect.ps1 check` 檢查（只編譯一次，幾秒完成）。如果是刻意新增或修改補丁、類別，就執行
    `.\inspect.ps1 update`，再查看 `tools/patchlist.txt` 和 `docs/MODULES.md` 的差異。這兩個檔案都不要手動修改。
+   改了設定、標籤、主控台標記（`LogAreas`）、狀態機或回合報告，就執行 `.\inspect.ps1 docs`：它會從程式重寫
+   `docs/generated/SETTINGS.md`、`MACHINES.md` 和 `F3-TAGS.md`。**產生的文件從不手改**；hook 的 DOCGEN 檢查（`inspect.ps1 docs -Check`）
+   在它和程式給的內容不同時失敗，手寫文件提到不存在的設定時也會失敗。
 3. 暫存修改（`git add`）後提交。pre-commit hook **只依暫存的檔案**挑檢查，會印出挑了哪些；有一項失敗就擋下提交，
    修好再暫存一次。不要跳過它（`--no-verify`）。hook 通過只代表挑中的檢查通過，不能說成全部通過。
 4. 關閉遊戲，執行 `.\install-to-game.ps1`。它會換掉 `LocalMods` 裡的模組，並把舊版保留在 `tools/work/backups`。
@@ -222,7 +225,9 @@ namespace CrewWorkPriorities
 
 1. 更新 `CrewWorkPriorities/filelist.xml` 的版本（`modversion`）。版本號是 `主版.次版.修訂`；已發布版本的緊急修正再加第四碼（`2.22.0.2`）。如果已在更新的遊戲版本上測過，也更新 `gameversion`。
 2. 把變更寫進 `CHANGELOG.md`、`CHANGELOG.zh-TW.md`、`workshop/changenote.txt` 和 `priorities.xml` 裡的說明。
-   需要時，也更新兩份 README、`docs/COMPATIBILITY*.md` 和工作坊說明。請特別核對數字：設定段落（`84/85`）和補丁修改的方法數（`87`）。
+   `CHANGELOG` 保留總覽、新版和前一版；更舊的段落原文搬到 `docs/history/`（HISTORY 檢查會和標籤比對）。更新說明**只寫這一版**，
+   和工作坊說明一樣不超過 7,800 個 UTF-8 位元組（STEAM 檢查）。需要時，也更新兩份 README、`docs/COMPATIBILITY*.md`、
+   工作坊說明和 `workshop/github-about.txt`，並執行 `.\inspect.ps1 docs`。
 3. 提交（`chore(X.Y.Z): …`），再在乾淨的工作目錄上，對這個版本改過的所有檔案跑 hook：
    `sh .githooks/pre-commit --range <上一個發布標籤>..HEAD`（例如 `v2.22.6..HEAD`），最後必須是 `failed=0` 而且 `skipped=0`。
    只有從上一版到現在遊戲或 LuaCs 有更新時，才另外跑 `check-all.ps1`。接著實際遊玩測試（[測試說明](docs/TESTING.zh-TW.md)）。

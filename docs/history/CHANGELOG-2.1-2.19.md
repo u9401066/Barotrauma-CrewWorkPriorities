@@ -1,0 +1,764 @@
+# Changelog: 2.1.0 to 2.19.1
+
+Moved verbatim from `CHANGELOG.md` at the `v2.22.9` tag in 2.22.10 (Constitution Art. 13: a published section is
+moved, never rewritten; the pre-commit hook's HISTORY check compares every section with that tag). What changed
+later, and which of these behaviours a later version replaced, is in the roll-up at the top of
+[`CHANGELOG.md`](../../CHANGELOG.md). [What is where](README.md). [繁體中文](CHANGELOG-2.1-2.19.zh-TW.md)
+
+## [2.19.1] - 2026-12-03
+
+Phase 2 of the treatment beds (Neurotrauma): bots operate, on by default (`<Surgery operate="true">`) since it passed in
+game. Live run 132 (test server, no players, K-01, one run each): the self-test passed (304 checks), and `operate ribs`,
+`artery`, `foreignbody` and the refusals (`nobed`, `lowskill`) passed; no transfer to a bed started at all, and three
+operations stood still. Live run 133 (the same, 4 bots, full physics forced, one run each), after those fixes: all nine
+`operate` scenarios passed (`ribs`, `artery`, `pneumothorax`, `foreignbody`, `ribs nopain`, `ribs nobed`, `ribs lowskill`,
+`artery interrupt`, `ribs kit`), `medrules` 67/67, and `bed ntdown` and `bed cardiac`; `bed down`, `breath`, `shock` and
+`wetroute` failed. Live run 134 after those fixes: the self-test (323 checks), `bed breath` (twice), `shock`, `ntdown`, `cardiac`
+and `ladder` pass, and the eight `operate` scenarios and `medrules` 67/67 still pass. Known limits: one `bed down` took 76 s
+to reach the bed (another bot held the patient; the target is 60 s); the mid-drag events of `bed down order` and `fire`
+did not trigger, so those are not tested live yet; `bed wetroute` got no medic that round. Real players and other
+submarines are untested.
+
+### Added
+- **Bots operate (`<Surgery operate>`, Neurotrauma):** a medic operates on a bot of ours that is down by the bed, waits
+  there for surgery, or is really unconscious (0.5) where no bed can be used. Players are never operated on, only told
+  on the radio. What is done comes from medical.xml's new `<Operation>` rows: a ruptured aorta, a carotid cut, internal
+  bleeding from 40 and an arm or leg artery (opened, retracted, closed: the suture cures them), pneumothorax and
+  tamponade (drainage), skull, neck and rib fractures (drill, then osteosynthesis implants, on the real Head or Torso),
+  spinal cord injury (spinal implant) and foreign bodies from 15 (tweezers). Several on one limb share one opening, life
+  threats first. Saws, organ scalpels, transplants and the multiscalpel are refused whatever the file says.
+- **Every gate before the first cut, each logged as `[CWP 手術] X 不開刀：…` when it changes:** the patient by a bed with
+  safe surgery 30 or more (or unconscious in place), no fire, flood, intruders, boarding or combat there, nobody else's
+  incision on them, and a forecast of at least 45 s unless the operation is the cure; the medic without an order, not
+  hurt, both hands, Neurotrauma's surgery skill (medical) at least `skillopen` (30) to open and close and `skilldeep`
+  (45) to drill and implant (Neurotrauma's success chance is skill/required, so bots only operate at 100 %), the tools
+  (real ones or a surgical kit used as its buttons are), one suture per limb, the implant or drain, and, unless the
+  patient already has analgesia or is unconscious, a painkiller the medic surely succeeds with whose dose keeps the
+  opiate overdose within 30 (opium +25, morphine +30, from `<SurgeryRules painkillers overdose>`).
+- **The operation (`AIObjectiveOperate`):** everything is fetched before the first cut and never after it; the cut waits
+  for analgesia 8 (or unconsciousness); each use is checked a second later on the afflictions, because Neurotrauma's
+  tools silently do nothing when a condition fails (two misses give the step up or abort); a state gets at most 30 s to
+  reach 99; retracting and drilling need safe surgery or unconsciousness again right before.
+- **It always closes:** an order, danger, traumatic shock at `shockabort` (25), cardiac arrest, the patient out of the
+  bed's range for 3 s (in place: waking up), analgesia gone with no dose left, a tool without effect or a run over 6
+  minutes abort, and an abort only sutures every limb it opened, then stops. While a limb is open the operation ranks
+  just below vanilla's emergencies, so an order waits for the suture. A medic taken away anyway or down is replaced by
+  another bot with medical 30 and a suture after `closeupdelay` (6 s); with nobody, the crew is asked on the radio.
+- **Locks:** on an opened patient nobody's first aid uses the suture, drainage, implants, tweezers, cast, needle or the
+  tools (`<SurgeryRules lock>`), nobody drags them, nobody takes them to a bed, and a second medic doesn't operate.
+- **Settings and reports:** `<Surgery operate inplace skillopen skilldeep procedures kit closeup closeupdelay shockabort
+  maxattempts>`; medical.xml `<SurgeryRules>`, `<Open>`, `<Operation>`/`<Do>`; `cwp_status` counts operations (done,
+  aborted, closed up by someone else) and who is operating; `cwp_medical` lists the operations.
+- **Tests:** `cwp:selftest` checks the rows, the forbidden tools, limb normalisation (Waist to Torso, Jaw to Head), the
+  planner on made-up afflictions, the gates and the step machine move by move (abort closes every opened limb), and on
+  a live bot the lock and Neurotrauma's surgery skill and kit tools. `cwp:scenario operate ribs|artery|pneumothorax|foreignbody
+  [nobed|nopain|lowskill|interrupt|kit|off]` runs one operation by the bed.
+
+### Changed
+- **Bots operate by default:** `<Surgery operate>` is `true` now (it was `false` until live run 133). Set it to `false`
+  to have patients only put by the bed.
+- **Respiratory arrest goes to the bed whatever the hypoxemia:** medical.xml's ventilation row no longer rules out
+  hypoxemia from 30 (only a cardiac arrest). Neurotrauma's hypoxemia rises only while the oxygen is below 50 (at most
+  6.25 a second) and falls about 12 a second once it is back to 100, and the bed's ventilation gives that oxygen at any
+  hypoxemia, while in place without a ventilation aid it only rises: the higher it is, the more the bed is needed. The
+  drag is still at most 20 s (`maxeta`).
+- **Tweezers only after retracting:** without an opened limb Neurotrauma's "field" tweezers add 5 traumatic shock per
+  use whatever the painkillers; medical.xml's entry now requires `retractedskin` and a foreign body of 15.
+
+### Fixed (live run 132)
+- **No transfer to a bed ever started (2.19.0 too):** every bed hook on vanilla's rescue (the drag, keeping the rescue
+  alive, its priority, letting go before fetching) only took rescues whose `SourceObjective` is first aid's `RescueAll`,
+  but vanilla's loop adds its rescues without one, so none of them ever acted, silently. They now take any rescue that
+  no other objective added (an escort's own still isn't theirs).
+- **Every "no" is logged:** a medic with a downed patient writes why the patient isn't taken to the bed, also when there
+  is no bed need at all, the bed can't help (respiratory arrest with cardiac arrest: 「床幫不上」), someone holds or carries
+  them, they are there already or a failed transfer is cooling down. A reason is printed when it changes, at most every
+  30 s while two take turns. Ruling-out reasons (too far, won't make it, an unsafe way) now come before "treat in place
+  first", so a flooded route is named as such.
+- **Treating in place before a surgery drag ends:** only what the medic (or the downed patient) carries counts, and at
+  most 20 s from when the medic got there; then the drag starts and the treatment goes on by the bed. A condition that
+  keeps coming back held the drag up forever.
+- **Held while doing something else:** a rescuer that switched to other work (changing clothes, supplies) kept dragging
+  the patient along, because vanilla tells only the top-level objective it was deselected. With beds active, a bot
+  holding a downed person with nothing in its current work about them lets go (not on a ladder; not while the room is
+  killing the patient). The medic also lets go before fetching an item anywhere, not only by the bed: vanilla dragged
+  the patient to the cabinet through a flooded room.
+- **The stretcher doesn't drag for convenience through water:** to a busy medic or the medbay only along a safe way;
+  out of a room that is killing the patient as before.
+- **Operations no longer stand still:** three operations (pneumothorax, ribs without a painkiller, ribs with only the
+  kit) started and then did nothing for 150 s without a log line, behind a fetch or walk that never finished.
+  `AIObjectiveOperate` now runs them alongside, ends a fetch as soon as the item is carried and the walk as soon as the
+  patient is near, gives either 45 s, and logs what it fetches and that it walks over.
+- **Tests:** `cwp:selftest` builds vanilla's own `RescueAll` and checks that its rescue is taken (and an escort's isn't),
+  what counts as being about a patient, the reasons for not moving, the 20 s in-place limit, the operation's concurrent
+  fetches and time limit, and the chest rule against the 2.19.1 lock (an opened torso's drain is the operation's, first
+  aid doesn't offer it). `bed` keeps its patients down with Neurotrauma's unconsciousness too (a paralysis cure woke one),
+  is invalid when the patient was up before anything moved them, keeps `shock`'s shock until arrival, floods a
+  `wetroute` room not joined to the start's and fails only a drag into water, accepts treatment in place instead of CPR
+  for `cardiac`, logs the room, water and who holds, and ends with `情境 bed … 結果：…｜通過 N、失敗 M`. `operate interrupt`
+  looks for the retraction 20 times a second.
+
+### Fixed (live run 133)
+- **A patient hung in the medbay hatch ("抓不住 5 次"):** the carrier climbed down faster than the body came, stepped off
+  the ladder, and the patient stayed lying across the hatch 1.4 m above it for 8 s; vanilla's drag then let go each time
+  the carrier grabbed from below (it drops a grip with a floor between the hands and the arms), so the five "lost grips"
+  were five frames in under a second. Now a grab is only made where vanilla's drag keeps it (no wall or floor between,
+  not with the patient hung above in another room); a grip lost within 0.5 s is a slip, not a drop (at most 12); a
+  patient hung in a hatch for a second is let go of and taken again from above or from the ladder (the third time the
+  transfer gives up);
+  and on a ladder the carrier waits (at most 4 s each time) while the patient trails more than 0.9 m behind, because
+  vanilla pulls the body through the hatch only while it climbs. Each is logged (`一抓就被放開`, `卡在艙口`, `在梯子上等`).
+- **The patient dropped halfway when the medic arrived:** a first-aider dragging a patient to the bed handed them over
+  to the arriving medic by letting go where they were (in the hatch, in `breath`). A helper now finishes the drag; the
+  medic takes over by the bed. A new carrier's drag starts its counters from nothing (the medic had inherited the
+  helper's 4 drops).
+- **Respiratory arrest abandoned on the way:** the drag stopped at hypoxemia 38 and never started again ("床幫不上"). On
+  the way to ventilation now only a cardiac arrest stops it (not the falling oxygen, the hypoxemia or the forecast they
+  make: the bed reverses them). A medic carrying a bag valve mask gives it first when the oxygen is below 50, at most 8 s.
+- **"Already in the bed's range" through the ceiling:** a patient lying in the room above, 196 px from the bed, got its
+  safe surgery through the floor and counted as covered, so no transfer started for 20 s, until a nudge took them 9 px
+  out (`shock`; also `down`). Being covered now needs the bed's room, as arriving and staying always did (anaesthesia's
+  own safe surgery doesn't count either).
+- **Tests:** `cwp:selftest` checks the slip/drop rule, the hatch rule, waiting on a ladder, the counters for a new
+  carrier, vanilla's wall test in the sub's coordinates, the ceiling not counting as the bed's room, a ventilation drag
+  going on at hypoxemia 60 and stopping for a cardiac arrest, and no bag first while the oxygen is up. `bed wetroute`
+  shuts the flooded room's doors and hatches and keeps the start's and bed's rooms dry (the water had run into the
+  medbay); the bed room's reason is accepted too but logged as not testing the route. Bed runs switch operating off
+  for their length.
+
+## [2.19.0] - 2026-12-03
+
+Phase 1 of the treatment beds (Neurotrauma), after the report "NPC 不會用船上的病床，所以不會進行手術". Bots still don't
+operate in this version. Its checks are `cwp:selftest` and the `bed` scenarios listed below. In game no transfer ever
+started in this version (live run 132, fixed in 2.19.1); with 2.19.1's fixes `bed ntdown` and `bed cardiac` passed in
+live run 133, and `down`, `breath`, `shock` and `wetroute` were fixed after it.
+
+### Added
+- **Bots use the bed (`<Surgery>`, module 病床與手術):** Neurotrauma's hospital bed and operating table give safe
+  surgery and artificial ventilation to everyone within 2 m, lying on it or not. A downed crewmate with respiratory
+  arrest (reachable within 20 s), traumatic shock under a painkiller, or a wound only surgery cures is dragged next to
+  the bed by the medic before treatment; a busy medic's stretcher helper takes them straight to the bed, not just into
+  the medbay. Conscious bots in shock walk there and try to lie down.
+- **Stopping on the way:** a medic called away, a patient getting worse, or fire or flooding on the route make the
+  carrier put the patient down and treat in place; never on a ladder. A patient pushed out of range is brought back.
+- **Players are only told on the radio, never moved.** Patients waiting for surgery are put by the bed so a player can
+  operate there.
+- **Data and tests:** the new `<Surgery>` settings section; medical.xml `<Station>` and `<Bed>`; stations are recognised
+  by what they do, not by name. `cwp:selftest`; `cwp:scenario bed` (down, ntdown, breath, breath far, shock, awake,
+  cardiac, dying, ladder, ladder busy, wetroute, down far, down farmedic, fire, order, firecall, parkedfire, each with
+  an `off` control).
+
+## [2.18.2] - 2026-12-03
+
+A hotfix after a report that the mining order stopped working: the bot took the order and then stayed aboard, logging
+"外面還不安全" every 30 seconds, without the player ever learning why. Tested on the test server (K-01: `cwp:selftest` 234/234; `cwp:scenario minecover` cover, nocover
+and insist pass; the fracture and medical-rule regressions pass).
+
+### Fixed
+- **Miners stayed aboard because of a hostile the turrets could deal with:** any hostile within `safedistance` (20 m)
+  kept the miner in, measured from the bot even while it was still inside the hull, and whether a turret covered it
+  didn't matter. "In combat" kept it in as well, and that is exactly when a player sits at a periscope or a gunner has a
+  target. Now, aboard, the distance is measured to the way out (from the exit to the nearest spot) and to every spot on
+  its list; outside, from the miner as before. A hostile a turret covers doesn't count (someone at a usable turret that
+  can aim at it within reach, or one the battle stations would man now, for 45 s after cover was first asked), and the
+  gunners are asked to cover it. A hostile with at most `<Mining weak>` vitality (100; a crawler has 80) doesn't count
+  while the miner carries a weapon. Combat alone no longer keeps it in (`<Mining combatwait="true">` brings that back);
+  intruders aboard still do.
+- **The player never learned why:** the first wait of an order is said once on the radio (what, how far, that it looks
+  again every 30 s, and that the same order again makes it go). The same order again while it waits makes it insist:
+  "好，不等了，我現在就出去。", and that order no longer waits or turns back for hostiles (vanilla's self-defence and
+  fleeing still apply). Giving up after the most waits is said too.
+- **Out, home, out again:** being sent home by a hostile now counts as one of the waits in a row (the count starts over
+  when it gets something), so it can't go on forever.
+
+### Added
+- **Fields of fire (`<FieldsOfFire>`, module 射界):** what each turret on our sub covers: its arc (vanilla's rotation
+  limits, flips included), its reach (vanilla's AI range × its kind × `reach`), whether it can fire (condition, ammo,
+  power) and who mans it. Each weapon kind has a profile: coilgun, double coilgun, chaingun, pulse laser and others
+  plain; flak not closer than 3 m; railgun not closer than 5 m and only against large hostiles; depth charges only below
+  the tube (±30°) and only against large hostiles; a fixed modded turret along its barrel. Vanilla turrets are recognised
+  by identifier, modded ones by their data; `<Gun item="…" kind="…" reach="…" minrange="…" against="…" />` overrides a
+  turret or a whole kind. Being on the sonar isn't cover (the sonar sees about 100 m, the turrets reach 35 m), but it's
+  enough to ask the gunners to stand to. `cwp_status` has a new line for it.
+- **Cover for someone working outside:** a turret that can reach a hostile someone asked cover for gets a gunner at
+  battle stations, a lone crawler included.
+
+## [2.18.1] - 2026-12-03
+
+A medical hotfix for 2.18.0, after a report that the medic made too many AutoPulses. Checked offline (`check-all`) so
+far, not yet in game; the new checks run with `cwp:selftest` and `cwp:scenario medrules`.
+
+### Fixed
+- **The medic kept making AutoPulses:** Neurotrauma uses the condition of its AutoPulse, AED and bag valve mask as a
+  cooldown, not as what is left. An AutoPulse it puts on a patient (outer clothes slot; no bot takes it off) is at 0% for
+  3 s of every 3.3 s. The kit count only took items at 1% or more, so it missed that one, and the medic made another for
+  every patient wearing one. A reusable medical device (its XML puts its own condition back once it breaks) now counts
+  aboard whatever its condition, and the port checklist uses the same number. A device is also made at most its need per
+  round (`[CWP 醫療] 這一趟已經做了… → 這一趟不再做`); only a batch that turns up counts toward that, and one the
+  fabricator cancels (a player's cancel, an ingredient taken out) is tried again a minute later
+  (`[CWP 醫療] X 沒做出來（製造被取消或材料被拿走）`).
+- **What counts as aboard:** the medic and the port checklist now count the same things: items on our subs (a body lying
+  there included) or carried by a living crewmate anywhere; not stolen goods, nor what a crewman who died off the sub
+  still carries (the checklist would otherwise have shown that AED as aboard).
+- **Devices someone wears:** an AutoPulse left on a patient who recovered still counts, but no bot takes it off. The
+  port checklist now says who wears it (`其中 1 個穿在 A 身上，要用得先脫下來`), and when every one is worn the item is
+  reported as missing.
+- **Medical kit sizes (`medical.xml`):** one AED, one bag valve mask and one AutoPulse. They were two each under
+  `<Medical kit="2">`, plus two manual defibrillators: six FPGA circuits. The manual defibrillator is no longer in the kit
+  or made by the medic (the AED does its job, and Neurotrauma's new subs carry none), but one aboard is still used.
+  Nothing already aboard is taken apart.
+- **Passengers:** the crew's reserve (`<Passengers reserve>`) no longer holds back a reusable device. A bag valve mask or
+  an AED is ready again seconds later, so a passenger who isn't critical yet gets it.
+- **Neurotrauma's diving knife in the medical zone:** it also cuts a tourniquet, so put-away and reshelving kept carrying
+  it from the armory into full medical cabinets. A weapon that treats something now stays in the armory zone.
+- **Harmless marks reported as "不知道怎麼治" (no known treatment):** the treatment leftovers no longer name Neurotrauma's
+  first-, second- and third-degree burn marks (they only show how bad the burn is; the burn itself is treated) or
+  antibiotics' drunk vulnerability (`<Ignore>`).
+
+## [2.18.0] - 2026-12-03
+
+The emergency repair core, Neurotrauma treatment trees and a blood bank aboard. The medical part was tested on the
+test server (Barotrauma 1.15.34.1, Neurotrauma and three add-ons); for damage control see the test note below.
+
+Damage control changed after two reports from sub editor tests: bots fighting a fire burned themselves down, and
+after a reactor explosion the repair crew went for the reactor while the hull breaches were still open.
+
+### Changed
+- **Damage-control dispatch (`<Dispatch>`):** damage control no longer goes by a "dry base" that shrank as rooms flooded
+  (with 45 breaches open it looked sealed). Every threat gets a clock from the game's own rules (each pool of connected
+  dry rooms filling up, the sub losing its buoyancy or sinking to its crush depth, the batteries, what power keeps going,
+  a meltdown, the air), and once a second each bot gets one job, the shortest clock first. The reactor gets at most one
+  bot (`reactorhands`), and only when it is more urgent than the breaches. The console writes the threats and who does
+  what (`[CWP 損管] 威脅` / `指派`). `enabled="false"` goes back to 2.17.1.
+- **Fire safety (`<FireSafety>`):** managed bots spray from outside the flames' reach (from the next room through an open
+  door if the room is too small, and only where a door or hatch is behind them), are taken out of the flames after a
+  second (or before they wouldn't hold out), stay out a while after, and a bot under orders stays out while going back
+  in would down it. Bots near a fire are re-ranked four times a second. A fire that can't be won is shut in once nobody
+  is inside. The downed in the flames are left to the fire team, which puts the fire around them out first.
+  - Escape: bots leave early by how fast the fire spreads, for a door or hatch and a room the fire won't reach (through the
+    flames if they must). Vanilla's "don't enter unsafe rooms" no longer blocks the way out, and a bot standing still in the
+    flames for 0.75 s picks another room. A fire reaching into the next room through an open door makes that room unsafe for
+    bots passing through (a medic, door closing or repair headed for that room still goes).
+  - An overheating reactor whose controls are in the flames: a bot touches them only if automatic control is then in time,
+    stays at the controls only if that is in time and it can hold out for the work plus the way in and out, and otherwise
+    doesn't go. The reactor hand may enter a reactor room that is unsafe only because of fire.
+- **Meltdown evacuation (`<Meltdown>`):** a bot goes to the controls only if, by the game's own formulas, it can bring the
+  temperature back in time. When the reactor can't be saved, bots within the blast range (750 px, read from the reactor)
+  plus `margin` leave at once; while it can still be saved, everyone in range except the bot saving it leaves in time for
+  the walk out. They wait in a room wholly outside the blast until it goes off or the temperature is back in range. The
+  first to leave says "the reactor is about to blow" once on the radio, which is also the players' warning. The way out
+  avoids burning rooms, and crosses flames only when the bot can take it with a margin to spare.
+- **Suit run (`<SuitRun>`):** in a big flood (say twenty rooms filling after a reactor blast) every bot without a suit
+  gets one it can reach along the real path before the rooms on the way turn deadly with pressure, shared out across
+  the crew so no two race for the same suit and nobody keeps switching. With none in time it waits in a room that won't
+  fill, and vanilla's find-safety no longer walks it into pressurised rooms. `enabled="false"` goes back to the old choice.
+- **Light wounds wait:** vanilla ranks treating yourself at 60–70 even for light wounds, above every job. A wound that isn't
+  urgent now waits behind fetching a diving suit when the bot's room is flooding, and behind its damage-control job when
+  it has one and 60%+ vitality. Heavy bleeding, emergency self-aid and casualty evacuation are unchanged.
+
+### Added
+- **Treatment trees (Neurotrauma):** bots now work through the steps instead of only giving painkillers:
+  - A fracture is bandaged, then cast, and only by someone with medical 40+ (a failed cast is used up too).
+  - A dislocation is reduced with a wrench: at medical 60+ straight away; at 30–59 after one painkiller the medic is
+    sure to pass, with the mildest side effects; below 30 not at all, only bandaged. Never with an opiate overdose.
+  - A dirty bandage is only changed where there is a wound or infection, a cast is never cut off, and trauma shears and
+    diving knives are only used with enough skill.
+  - Broken ribs or neck: a bandage anywhere on the body counts, so they aren't bandaged again.
+  - A drug still working isn't given again (mannitol, thiamine, saline, Ringer's); a patient in a stasis bag is left alone.
+- **Blood bank (`<BloodBank>`, Neurotrauma):**
+  - In peace, a medic with medical 30+ draws healthy crewmates up to the stock target.
+  - A donor isn't given blood or fluids for the drawn blood for 10 minutes; real blood loss, bleeding or heart trouble is
+    treated as usual.
+  - Emergency: when someone needs blood now and nothing aboard fits, the medic draws a compatible crewmate. Failing
+    that, it announces the requisition on the radio and borrows one pack from a healthy passenger (not a mission
+    patient, once per passenger per round, `passengers="emergency|never"`).
+  - Players are never drawn automatically; with `players="ask"` the medic only asks on the radio.
+- **Departure checklist** with per-item counts (saline 4, Ringer's 2, empty blood packs, cartridges); medical crafting never
+  uses blood packs as ingredients.
+- medical.xml: NT Medical Records, NTCS Mission Expansion, NTCS Gene Adaptation; `<Ignore>` and `<Chronic>` keep trial-drug
+  states and helpful genes out of reports, and a mission's main illness is reported as "only at the destination".
+
+### Fixed
+- Taking over a reactor from the player no longer clears its last user, which set its temperature ranges to the
+  narrowest until the bot reached the controls.
+- A stroke's entry kept a cut on the hand from being sutured; conditions are now checked per limb.
+- A blood analyser below 50 charge doesn't count as a test; after a Neurotrauma revival rerolls the blood type, the old
+  record is no longer used.
+- Another mod's bandage-removing tools made a dirty bandage without a wound count as needing care.
+- The departure checklist was rebuilt every time while docked, causing hitches.
+
+**Damage control on the test server** (K-01 Nautilus, 4 bots, runs 127–129):
+- Passes: breaches before the reactor (with several holes open the crew seals them first; vanilla never finished);
+  an overheat that can be saved is saved; when it can't, nobody is in range when it blows (also with the controls on
+  fire); no pressure deaths in the flood after a blast
+  (meltdown hot and the suit-run scenarios; three in development run 128); small fires, escaping a room
+  without air; light wounds waiting for a damage-control job.
+- Known issues, fixed next: a big fire judged unwinnable isn't shut in when its room opens without a door into the next
+  one, so it spreads there; when the only way out of a blast leads through a reactor room on fire, a bot can come out
+  badly burned (worse than vanilla); escaping a fast-growing fire starts about 0.5–1 s after the first burn; with only
+  one or two small holes "suit first" may not kick in; damage control may hand a repair to a bot without repair work
+  (a captain, say).
+
+## [2.17.1] - 2026-12-03
+
+### Fixed
+- **Bots walking back and forth into walls:** vanilla took a hurt crewmate as a first-aid target, found nothing to give and
+  dropped them, and took them again a moment later; with Neurotrauma whole crews did this for minutes. A managed bot now
+  only goes to a patient it can give something to (carried, or aboard where it may take it), or one who needs CPR, and
+  leaves a patient alone for a minute after giving up (`<RescueGate>`).
+- **Vanilla first-aid lines flooding the chat** ("rescuing X", "I need X", "X is fine now" from every bot in turn): each
+  is said once for the whole crew per patient every 120 s (`<Speech crewlines crewhold>`).
+
+## [2.17.0] - 2026-12-03
+
+Fixes from a Neurotrauma campaign: a patient transport, an escort and a fabricator that kept failing. Checked on
+Barotrauma 1.15.34.1.
+
+### Added
+- **Passengers looked over first (`<Passengers care>`):** the medic who reaches a passenger reports on the radio what they
+  have, what would treat it and how many are aboard, what can't be done aboard, and how long they have. Until it's urgent
+  one caretaker treats them and the last 2 of each supply stay for the crew; when it's urgent the medic and one helper act
+  with anything aboard. A mission patient no longer uses up the ship's medicine in the first minutes.
+- **Fabrication (`Work/Fabrication`):** the husk cure, ammo boxes and the medical kit are made the same way. A busy
+  fabricator or one with a full output is skipped; finished items blocking it are taken out after 30 s; materials left in a
+  fabricator may be used; why a batch failed is logged and a batch that was only interrupted is retried after a minute.
+- **Fuel at every port and departure:** reactors plus usable spares, how many minutes that lasts at the measured burn (the
+  last voyage's in port) and the spent rods to recycle. Too little at sea is said on the radio (`<ReactorFuel reserve
+  reserverods warn>`).
+- **Paralysis:** the forecast knows that paralysis at its maximum means not moving; an escort team without an antidote is
+  called home when someone gets paralysed; escorts carry one antidote; a guard badly hurt or half paralysed stops attacking.
+
+### Changed
+- **Blood types** come from Neurotrauma's donor card in the ID card first (shared with NT Medical Records), and the record
+  is kept per campaign save, per character; never written in sandbox or while testing. The old shared file is taken over
+  by name.
+- **With Neurotrauma:** everyone carries a tourniquet (the medic three), the medic one antibiotic gel instead of four, no
+  morphine for wounds, and the medic carries the handheld health scanner (Neurotrauma's can't be worn). `mod`/`notmod` on
+  `<Carry>`/`<Wear>` keep vanilla lines unchanged.
+- A medic's medical gear (a defibrillator) gets a fresh battery during fights too.
+
+### Fixed
+- First aid for what takes no vitality (Neurotrauma's organ damage at full vitality) ranked 0 and nobody went.
+- Escorts swam back into the hatch over and over (25 s at one hatch): once on the way out they finish getting out.
+- An interlocked airlock: the escort pressed the lever of the other door seven times; a lever that didn't open the door is
+  now skipped.
+- The port checklist's in-reactor fuel line ("剩 42") replaced by the fuel outlook.
+
+## [2.16.0] - 2026-12-02
+
+Bots act on what they can perceive, treat Neurotrauma injuries, and look after supplies, weapons and fuel better.
+Checked on Barotrauma 1.15.34.1.
+
+### Added
+- **Senses:** sound travels through rooms (closed doors muffle it, walls let little through); explosions aboard and hits on
+  the hull are heard; smoke spreads through open doors. Something heard or smelled is a clue, and the nearest free crew
+  member goes to look (`<Senses>`, `<Investigate>`). Harmless "explosions" that mods use for sound effects are ignored.
+- **Neurotrauma:** CWP's bots give first aid even though Neurotrauma turns vanilla bot first aid off (`<Neurotrauma>`).
+  Patients are recognised by what they have, not by vitality (Neurotrauma's wounds take none), and treatments without a
+  limb go to the torso, so Neurotrauma's items work.
+- **Medical knowledge (`cwp_medical`, `medical.xml`):** every affliction from every mod, what treats it and where that
+  comes from (the items, Neurotrauma's own tables, and `medical.xml` for what Neurotrauma keeps in code). Bots use it with
+  per-patient checks (limb, steps needed first, never-do list) and say what is left that they can't treat (`<Medical>`).
+- **Medical kit:** the port checklist lists what the installed medical mods need aboard; a free medic makes what the
+  fabricator can make from what is aboard.
+- **Blood types (Neurotrauma):** a type is known once a blood analyser was used on someone (remembered across rounds);
+  transfusions use compatible blood, O- only when unknown; the medic tests the crew in peace.
+- **Diving suits:** the best suits are left for players without one.
+
+### Fixed
+- Weapons: ammo is only what the weapon itself requires and its magazine slot takes (no more batteries, attachments or
+  another mod's rounds); rounds inside a magazine aren't counted as spares; ammo left in a bag that fits none of the
+  bot's guns is put away.
+- Reactor fuel: partly used spare rods are used up first (rods below 50 % used to pile up); the checklist tells usable
+  and spent rods apart and how many minutes the usable ones last at the current burn.
+- `check-all.ps1` fails when `tools/work/pub` is from another game version.
+
+### Tested
+- On a dedicated server without players, with Neurotrauma: settings load, self-test 35/35, smoke/explosion/hull-hit
+  clues, Neurotrauma injuries (dislocation, pneumothorax, arterial cut). **Not tested live yet:** the medical kit and
+  crafting, blood tests, the weapon, fuel and diving suit changes, and real players.
+
+## [2.15.0] - 2026-12-01
+
+The source code was split into smaller submodules, and the developer documentation was completed. **Bot behaviour is
+meant to be the same as in 2.14.0**, and settings don't need any changes. If you update by hand, remove the old folder
+first; otherwise the mod won't load, because the old files are compiled as well.
+
+### Changed
+- **Structure:** 86 files are now 270, none longer than 400 lines, in four layers (`Foundation`, `Crew`, ten feature
+  areas, `App`/`Dev`). A layer only uses itself and the ones below it. Each feature registers itself (`Register()`),
+  `App/ModuleList.cs` sets the order, and `App/Wiring.cs` connects the five calls that go from a lower to an upper layer.
+- **Split up:** `Patches` is now `PriorityRules`, `RepairRules`, `FirstAidRules`, `Patients`, `Heartbeat` and `ModLog`.
+  `TaskSpawner` handed what bots carry and wear over to `Loadout`. `MedicDuty` (who goes to a patient) and `ShipFacts`
+  (leaks, overheating reactors) are new, too.
+- **`cwp_status`, `cwp_perf` and `cwp_compat`** list 67 features instead of 57. For example, first-aid rules, turret ammo and
+  mining now have their own lines. Settings (44 sections) and patches (65 on 59 methods) are the same.
+- **Test harness:** all 45 scenarios are in one list. `cwp:scenario` without a name shows what each one tests.
+
+### Developer tools and documentation
+- **`tools/inspect.ps1`:** `check` (now part of `check-all.ps1`) finds calls to a higher layer, patches naming the wrong
+  class, unregistered features, misplaced or overlong files, missing summaries and outdated lists. `update` generates
+  the module index and `patchlist.txt`. `compare` checks whether two builds do the same thing, and `registry` lists what
+  each feature registers.
+- **Safer scripts:** `sync-from-game.ps1` refuses to overwrite newer or uncommitted work. `install-to-game.ps1` checks its
+  backup before installing, and keeps it outside `LocalMods`, where the game would list it as another mod.
+- **Fixed:** with many files, `build.ps1` could report 0 errors although the compiler hadn't started. Files with the same
+  name in different folders could also overwrite each other, and after `checkpatch.ps1`, the next build in the same
+  PowerShell window could fail.
+- **Documentation:** architecture, contributing guide with a complete example feature, testing guide, notes on
+  vanilla behaviour, a generated module index, notes for AI coding agents, and issue and pull request templates. Both
+  READMEs were rewritten.
+
+### Tested
+- All four builds were compared with 2.14.0: 2361 of 2385 methods are identical. Each of the other 24 is a deliberate
+  change: new connections between layers, features that now clear their own data, and the test harness.
+- On a dedicated server without players (two runs, plus a 2.14.0 run for comparison): 44/44 settings sections, 59 patched
+  methods, self-test 35/35, all 67 features fine, no errors. Storage, recharging, fuel, injuries, triage, fire, hatches,
+  hauling, mining, exploring and fighting in a wreck all worked. CWP's CPU use is about the same: 6.9 ms of server time
+  per second, compared with 7.1.
+- **Compared with 2.14.0:** fights ended much the same (wreck *Barsuk*: 2, 3, 3 and 4 of 4 monsters killed, compared with
+  4, 3, 3 and 4). Fires in other rooms were put out in 6 and 7 s by 2 bots. In the gun room, 5 bots went once, although
+  the fire team has 3. 2.14.0 never sent more than 2 in five runs, but none of them was in that room. The cause isn't
+  known yet, and there were only a few runs.
+- **Not tested:** real players, and carrying an unconscious casualty out (the bot in the test got up after 4 s).
+
+## [2.14.0] - 2026-12-01
+
+Exploring wrecks, ruins, beacon stations and hostile or abandoned outposts with several escorts. You lead; each bot gets
+its own *Escort me outside* order.
+
+### Added
+- **Moving around sites** (`<Sites>`): bots leave a site before heading anywhere outside it (vanilla has no path from inside one sub
+  to another, so they stood there until their air ran out). Where vanilla has no path, or only a long way round, they follow
+  the way their leader went. Swimmers caught on the edge of an opening look for a way around it, and bots that fall behind
+  ask you to wait. Linked airlocks (the inner door opens only once the outer one is shut) are used together. A door welded or
+  jammed shut is cut open by someone who carries a cutter, unless a drier room would flood; otherwise the bots say why and
+  wait at the door.
+- **Hazards** (`<Hazards>`): fire, pressure beyond the suit's limit, active gas, acid and artifacts (by their effects, modded
+  ones included), discharge coils and automatic turrets. Bots go around them, or stop at the edge and say what and where.
+  Places where someone was burned or irradiated without a visible cause are remembered for a while. Mild effects (nausea,
+  hallucinations) are reported but don't split the team.
+- **Air and ammo** (`<Supplies>`): air left at each person's measured use is compared with the way home. Bots remind you in
+  time; those that can't wait go back for air and then return, unless a crewmate gives them a tank. Guards report when they
+  run out of ammo.
+- **Injury forecast** (`<Triage>`): how long until someone passes out or dies, by vanilla's own rules. First aid, self-aid,
+  falling back, outside rescue and escorts all use it to decide who goes first. The idea of watching how vitality changes comes
+  from HealthTimer (3842136273); none of its code is used.
+- **New order *Exploration work*** (`<SiteWork>`), for bots already in the site. *Search this room* takes the most valuable
+  things that fit and reports what couldn't be carried. *Restore the beacon station* repairs devices, welds holes and inserts
+  the fuel rods the bot carries. Starting the reactor, wiring and switching the sonar to active are left to you, and the
+  bot lists what's still missing.
+
+### Changed
+- **Downed crewmates**: escorts treat each other, most urgent first. Without anyone to treat them, or after 40 s, a helper
+  drags them home. A spare tank can also go to a crewmate who is nearly out of air.
+- **Fighting inside sites**: guards with a clear shot hold their ground instead of chasing enemies into unseen rooms, defend
+  teammates as well as you, use the swimming formation in flooded rooms and don't shoot through crewmates there. With two or
+  more guards, one hangs back as the rear guard.
+- **Dragging under water** (`<OutsideRescue grip>`): the torso is held as well, as vanilla does on ladders. Vanilla slows the
+  dragger the further behind the body is (half speed at 1 m, stopped at 1.5 m).
+
+### Fixed
+- **Escort medics never treated downed teammates**: downed crew weren't counted as part of the team.
+- **Draggers far from every player didn't move the casualty.** By default, vanilla switches bots more than 20 m (indoors) or 100 m
+  (outside) from every player to simple physics, where dragging has no effect. Bots dragging an unconscious human now
+  stay out of it (`<OutsideRescue fullphysics>`).
+- **Cutting doors and hulls**: bots fired the cutter whenever it pointed within 45° of the target, and plasma cutters damage
+  hull walls. Now the first thing the beam (including its spread) would hit must be the target; after 12 s without a clear
+  shot, the bot gives up and calls for help.
+- **Two bots pressing the same door button** could undo each other, as most buttons toggle. For 1.5 s after one bot presses a
+  door's button, CWP's door actions won't have another bot press it. In the test beacon, crew had been left behind a linked airlock.
+
+### Tested
+On a dedicated server with no players connected (K-01 Nautilus, one seed with one wreck, one beacon and one ruin). Full physics
+was forced, as when a player is nearby. Each result below is from one run in its own round unless noted, and on/off runs used
+different crews. The wreck and fire runs predate the last airlock and button changes.
+- **Leader suddenly back aboard:**
+  - Wreck: 3 of 3 crew home after 60 s; after 240 s with the four `<Sites>` rules off.
+  - Ruin: all 3 got in. In two runs, 2 of 3 were home after 240 s (the third was outside, still on the way), and 3 of 3
+    after 210 s. With the rules off, 1 of 3 was with the leader at the innermost point and none were home after 240 s.
+  - Beacon: 3 of 3 home in all three runs (60, 60 and 180 s). Just before the button fix, 1 of 3 runs succeeded.
+- **Fire in the beacon:** nobody entered the burning area and all 3 stayed at 100 % health. With `<Hazards>` off, all 3 died.
+- **Casualty with no medicine, dragged out of the wreck:** back aboard alive after 56 s and 72 s in two runs, the second before
+  the final clean-up (they would die after about 110 s). Survival after that wasn't tested. In a test that kept the casualty
+  alive, with no player nearby and an earlier build, the physics fix took 72 s; without it they were still in the wreck after 300 s.
+- **Fights against 4 crawlers:** with the new rules, all were killed in the wreck (24 s) and the beacon (28 s) with nobody hurt.
+  These runs had no comparison with the rules off.
+- **Welded door in the wreck** (tested in vanilla's simple physics only): with cutters, one bot cut it open and all 3 were with
+  the leader at the 30 s check, with no wall damage. Without cutters, they waited at the door.
+- **Self-test:** 35/35. Server CPU with the crew aboard was 145.6 ms/s with CWP on and 138.4 ms/s off, a difference within the
+  variation between samples. A team exploring wasn't measured.
+
+### Known limits
+- **Not tested:** real players; other wrecks, beacons, ruins or subs; hostile outposts; Thalamus, turrets and coils; a suit
+  that can't take the pressure; cutting into a hull from outside with the new beam check. Room search, beacon repair, the
+  injury forecast, air and ammo warnings, sharing tanks, gas and depth limits were only tested in vanilla's simple physics.
+- **Cutting a hatch overhead from a ladder** didn't work in the beacon test; each attempt was blocked by crewmates in the beam.
+- **Not handled:** collapsing passages and sudden flooding have no rules of their own, and guards don't choose positions
+  beside doorways.
+- **The test beacon flooded by itself** within about a minute of the round starting, even with no bots in it. The cause wasn't found.
+
+## [2.13.0] - 2026-12-01
+
+### Added
+- **Kill cheers** (`<Kills>`): whoever kills something says what it was and how far off ("Nice! Killed X at 14 m!"), gunners
+  with the turret's name and the distance from it. Kills within 2 s become one line; the nearest crewmate cheers for a
+  player's kill. Replaces vanilla's "target down" line. (Bot lines are in Chinese.)
+- **Lending** (`<Lending>`): when a cutter or flashlight for a mining or escort order isn't in any cabinet, a crewmate who
+  isn't using one brings it; everyday gear only if they carry more than they need. Nothing is taken from players: they
+  are asked on the radio.
+- **Lights** (`<Lights>`): escorts take a charged flashlight, mounted on the gun if it fits, else worn on the head. Out in
+  the water guards don't open fire on something that is neither lit, close (5 m) nor attacking; they give its bearing.
+- **Guard formation** (`<Escort formation>`): guards with guns spread out beside you and shoot from there instead of
+  closing in on the enemy; blocked ones move outwards. Several enemies are shared out. One guard calls the target with
+  bearing, distance and number, and reports when the area is clear.
+- **Closing hatches behind** (`<Doorways closebehind>`): the last bot through an airlock or hatch closes it, going out
+  with the outside lever if there is one.
+- **Plants** are picked by hand (no cutter needed). `<Mining plants="false">` mines ore only.
+
+### Changed
+- **Diving gear** (`<SuitChoice>`): vanilla weighs a per-item "bot priority" (combat suit 2, plain suit 1) against a
+  distance that only counts fully at 100 m, and ignores the oxygen. CWP takes the nearest gear with air that stands the
+  depth, and logs why nearer ones were passed over. Test: with a full suit 1.5 m away, vanilla went to a combat suit 30 m away.
+- **Repair tools** (`<Toolkit>`): faster kinds are preferred (repair pack +20 %, heavy wrench +40 %). A repair pack
+  replaces wrench and screwdriver for bots that carry both; the old ones go back to a cabinet, out of their bags too. A
+  better-quality wrench or screwdriver doesn't repair faster (vanilla reads the machine's quality there).
+- **Bags**: miners and escort helpers choose by how much ore fits, medics by how much medicine fits. A miner may swap an
+  empty bag for one with at least 3 more places.
+- **Friendly fire**: `risk` is now the accepted chance per second of firing, not per round. Out in the water bots no longer
+  shoot through crewmates and leave room for people drifting.
+
+### Fixed
+- **Bots trapped in hatches, going up and down or around in circles:**
+  - The way-home module compared a bot halfway through a hatch in the wrong coordinates, took it for hidden behind rock
+    and led it back outside, over and over. K-01, lower hatch, following someone inside: 0 of 5 trips got in, now 5 of 5
+    (7.0 s on average; all of CWP off, same round: 9.7 s).
+  - A swimming bot could close the hatch on itself, and CWP's rule against opening sea doors kept it from getting free
+    (upper hatch: 2 of 15 trips failed, then none of 10). A bot caught in a closed hatch for 1 s now opens it.
+  - 2.12.0's "wrong button" rule kept returning bots from closing the outer hatch. With people outside, nobody is sent
+    to the outer door of a flooded airlock any more (the inner door would let the water in).
+  - Hatches on a motion sensor are pressed only within the sensor's range; pressed from farther off they shut again at
+    once. Same round, 5 trips each, upper hatch, going out: 11.7 s on average with the rule, 16.6 s without.
+- **Guards swapped gun and scooter several times a second** (vanilla's go-to takes out the scooter, combat the gun). No
+  scooters in a fight or for 6 s after it, inside, or near hatches. Scooters taken out in 65 s: 29 to 35 with the new
+  rules off, 1 or 2 with them on (enemy 14 m away).
+- **Guards piled up in each other's line of fire** when blocked, as vanilla then swims towards the enemy. 65 s, enemies
+  9 m away: within 1 m of each other or of the player's stand-in 45.9 s before, 1.6 s now; someone in another's line of
+  fire 34.0 s before, 2.1 s now. They fired less in that test (about 65 rounds instead of 129).
+- **A guard could lose its charge** when out of sight: the level's waypoints led it up to 215 m away. Routes much longer
+  than the straight line are no longer followed.
+- **Cutters**: what they run on is read from the tool (ion cutters and drills take batteries; everything used to be given
+  oxygen). **The tank of the suit the bot is wearing is never taken for the cutter.** Without fuel for one cutter the
+  bot looks for another.
+- Plants were cut forever without result (vanilla's tools don't work on them), and plants the player had picked were
+  logged as the helper's. Fake minerals that never come off are skipped.
+
+### Performance
+- Dedicated server, K-01, 6 bots, no players, idle: 3.1 ms per second (0.31 %). With tests running: 4.8 ms per second,
+  longest single call 15.7 ms; work scheduling took over 8 ms 69 times in 637 s (cause not isolated). The search for
+  better repair tools, which goes through every item aboard, was then cut from every 20 s to every 60 s (not measured
+  again).
+
+### Not tested or not solved
+- Not tested: kill cheers for players, bosses or several kills at once; wearing the flashlight on the head; asking a
+  player to lend something; swapping bags; the shorter follow route (it was never needed after the change).
+- Guards were tested against enemies that don't move or fight back. The log doesn't show bots hitting crewmates, so it
+  can't confirm hits in earlier sessions.
+- Not solved: in one hauling test a bot couldn't find a way from the upper hatch chamber to a dry room and put the suit
+  down in the chamber after about 40 s. It didn't happen in the next test, which used the lower hatch.
+- Not reproduced: bots stuck in K-01's lower engineering bay, as seen in play. The existing handling (avoiding the spot
+  for 15 minutes) still applies.
+- Everything was tested on K-01, on a dedicated server without players.
+
+## [2.12.0] - 2026-11-30
+
+### Added
+- **Go mining** (new order `cwpmine`, `<Mining>`): movement menu, *Near me* or *Around the sub*, no escort needed. The
+  bot makes room, fetches a cutter, a suit, full tanks and a bag, mines and picks up, brings the ore to the cabinets and
+  goes again until nothing is left. Home when a hostile comes within 20 m (it looks again every 30 s) or air runs low.
+  *Haul it aboard* on a mineral still stuck to the rock mines it first.
+- **Doorways** (`<Doorways>`): vanilla bots press the nearest button wired to a door *in any way*. Where the levers of a
+  docking shaft's two hatches share a circuit, that opened the outer hatch to the sea. Bots now refuse the wrong button
+  and press the door's own one, don't open a door to the sea when they aren't going out, don't shut hatches on others
+  or on themselves, and an idle bot closes ways out left open (20 s). Test on K-01, five trips from between the two
+  upper hatches into the sub: outer hatch opened 0 times (vanilla button choice: 8), average 3.7 s (5.2 s).
+- **Fire team** (`<FireTeam>`): at least two per fire, no more than there are working extinguishers; once it's complete
+  the others stay at their work instead of running for an extinguisher too.
+- **Extinguisher upkeep** (`<Extinguishers>`): in peace, empty brackets are filled and ones below 50 % swapped for
+  fuller spares; what's short is reported after a fire.
+- **Departure check** (`<Departure>`): when a player takes the helm at an outpost (or first in a round), a crewmate
+  reports what isn't safe (open or broken sea doors, crew not aboard or out cold, fire, breaches, flooding, an
+  overheating reactor) and what to watch (wounded, batteries, extinguishers, supplies). Open sea doors are closed.
+- Escort helpers: free places before leaving (`freeslots`, as far as possible), a scooter only if you use one and it's
+  charged (and they use it on CWP's own routes), out of your line of fire while you cut or shoot (`keepclear`), and the
+  console says why a helper isn't mining.
+
+### Fixed
+- **Bots hauling outside cut open our own hull.** Stuck under the sub on the way to something in the water, the
+  self-rescue from outside breached a ballast tank. Only bots on their way *into* the sub may do that now (escorts
+  were never affected).
+- **Cutting minerals** (escort helpers too): the beam leaves the barrel, not the shoulder, so aiming at the middle of a
+  mineral often passed beside it. The miss is measured and corrected before firing, and time with the beam off no
+  longer counts as "can't be cut". Before, 3 to 5 of 6 test minerals failed per trip; after, all 6 were cut in each
+  completed run.
+- **Coming home**: a bot counted as "arrived" while still outside the hatch, stopped there and blocked it (hauling,
+  escorts, carrying a casualty in). It has to be inside now.
+- **Haul it aboard**: a second order never joined the running one (the first items were forgotten); find-safety pulled
+  bots hauling on their own back in; an interrupted cleanup dropped items in the hatch room; items without a cabinet
+  went onto the hatch room floor.
+- Bots hung on a ladder when a hatch's button wasn't in reach *yet*.
+
+### Performance
+- On a dedicated server (K-01, 6 bots, idle, no players): 4.0 ms per second (0.4 %) for all of CWP, longest single call
+  15 ms just after the start. Whole process, CWP on/off in turns: 127/121 ms of CPU per second.
+
+### Not tested in play
+- Mining the level's own minerals: the tests used ore placed in open water, not against rock.
+- Scooters on CWP's own routes, the reasons a helper gives for not mining, and more than one miner at once.
+- The new features have only run on K-01, on a dedicated server without players.
+
+## [2.11.1] - 2026-11-30
+
+### Fixed
+- **Reactor fires caused by 2.11.0's "refuel ahead"**: it loaded a fresh rod *next to* the worn one. Every live rod adds
+  its full heat no matter how worn it is, so the heat doubled at once; in one session four of six refuels set the
+  reactor room on fire. If you run 2.11.0, update (or set `<ReactorFuel enabled="false">`).
+
+### Changed
+- `<ReactorFuel>` now swaps one rod for one in the same frame, for one with the same heat if there is one; doesn't
+  replace a worn rod when the others carry the load; lets automatic control scale the fission rate in the very frame
+  the fuel changes, whoever changed it (`balance`), so the heat doesn't jump; takes surplus rods out of an
+  overheating reactor (`relieve`); stays away while a player is at the controls. New defaults `low="10" lead="75"`.
+  Measured on a dedicated server at 50 % load: two extra rods next to the old one peaked at 100 and caught fire
+  before, now peak at 52 with no fire; a like-for-like swap doesn't move the temperature.
+
+### Added
+- `cwp_perf`: how many milliseconds per second each CWP feature takes and its longest single call.
+
+## [2.11.0] - 2026-11-28 (GitHub only; its refuelling overheats the reactor, use 2.11.1)
+
+### Added
+- **Refuel ahead** (`<ReactorFuel>`): the fuel left in every fuelled reactor is watched with its burn rate; under 20%
+  of a rod, or 150 s from running dry, a free bot loads a fresh rod. Vanilla only refuels while someone sits at the
+  reactor, and then at the last moment: on automatic control the sub went dark twice in eleven minutes and drifted
+  into the rocks (14 breaches). No spare rod aboard: the crew says so in time.
+- **Boss fights** (`<Gunnery bossstrength bossrange>`): a known hostile with combat strength >= 800 (Moloch,
+  Charybdis, Latcher, Endworm, modded Praywhales...) within 90 m starts battle stations at once, every turret is
+  manned, turrets aim at the boss's nearest body part instead of its centre, posts stay while it circles, one hand is
+  kept for the leaks and everyone suits up before it rams the hull.
+- **Teamwork 2.0**: *clear the path* (a crewmate carries off what blocks a stuck bot), *medic resupply* (medicine
+  brought to a medic who ran out while patients wait), *ammo for an empty gun* (a magazine brought to a crewmate
+  fighting boarders with an empty gun).
+- **Stuck 2.0**: stuck spots remembered crew-wide for 15 minutes (the third time the console says what is there);
+  *trap spots* where bots get stuck after going in to pick something up are left alone by the floor sweep and vanilla
+  cleanup; items that really block characters are carried off; a last-resort push to the next path node when it is
+  close with no wall between.
+- **Crate shelves**: crates on a crate shelf count as storage (bought cargo gets sorted into the zones); loose crates
+  and diving suits go onto the shelves.
+- DevTest scenarios `fuel`, `boss [species]`, `medic`, command `cwp:shelves`.
+
+### Changed
+- Battle stations no longer swap gunners back and forth: surplus posts are released only after 8 s.
+- Turret ammo boxes lying on the floor go into a cabinet when every ammo shelf is full (they used to stay on the floor).
+- Items the floor sweep keeps failing on are skipped by vanilla cleanup too (bots went for the same unreachable item
+  every minute or two for an hour).
+- Compatibility report: LuaCs's own event hooks (`Item.Drop`...) are no longer listed as conflicts; commented-out
+  `Hook.Patch` lines in Lua files are ignored.
+
+## [2.10.0] - 2026-11-28 (not released on the Workshop)
+
+### Added
+- **Compatibility report**: at the first round start the console lists every other mod (C# mods, plugins, Lua
+  `Hook.Patch`) that changes a game method CWP patches; `cwp_compat` shows it again.
+- **Casualty care**: a bot whose own vitality drops below 30% (or that bleeds hard) backs out of the fight, leaves
+  repairs/leaks/turrets/ammo/cleanup and treating others for later, and goes to the nearest free medic to be treated.
+- **Haul it aboard** (new item order `cwphaul`): from the command menu on any item that can be picked up. The bot takes
+  that item and every loose one of the same kind within 6 m, keeps collecting what fits its pockets and bags, makes one
+  trip home per hand-carried item (ammo boxes, diving suits), puts each into a cabinet of its zone and returns for the
+  next. A second order adds to the list; when done it returns to its previous order.
+- Shared "leave the sub" step (walk to a way out, open the door or hatch, swim out), used by the escort and the haul;
+  out of wrecks also through broken doors and hull holes.
+- **Battle-station callouts** (`<Gunnery callouts>`): when battle stations (or the alert) start, a bot radios where the
+  known hostiles are, grouped by side and nearest first ("Battle stations! Lower left: Crawler ×2 (40 m), above:
+  Hammerhead (90 m)!"); during the fight new hostiles from a side not called out for 25 s get another line. Gunners
+  going to a post say which side they cover. Before, only a bot at the sonar called out directions.
+- **Quiet vanilla noise** (`<Speech quietlines quiethold>`): vanilla lines every gunner, welder and diver repeats on
+  their own cooldown ("Firing!", "New target spotted", "Target down", the sonar's clock bearings, "All leaks fixed",
+  "Swapping the oxygen tank", "Need a diving suit") go out once per 45 s for the whole crew. Warnings that need action
+  (low oxygen, bleeding, pressure, out of ammo, reactor fuel) are untouched; `quietlines=""` restores vanilla.
+
+### Changed
+- Rear aid and automatic first aid never send a rescuer who is badly hurt or out in the water.
+- Outside rescue: with the patient still bleeding, only an enemy within 5 m holds the rescue back (was 15 m).
+- No more opiates for a patient whose opiate overdose reached 25% (self-treatment included).
+- Diving suits are put away at priority 54 after a fight (was 30, below the turret watch and the helm); kept on during
+  combat and boardings.
+- Floor sweep: up to 3 bots at once; an item kind that fails 3 times in a row is skipped for 20 minutes; the report
+  lists items no cabinet has room for.
+- Source reorganised into feature folders (Core, Combat, Medical, DamageControl, Logistics, Escort, Navigation, Dev).
+
+## [2.9.0] - 2026-11-28
+
+### Added
+- **Sidearm** (`<Sidearm>`): in peace every armed profile keeps one weapon in a pocket slot, loaded, with a spare stack;
+  lower ranks first when weapons are short; a crewmate with the key fetches one out of a security cabinet.
+- Battle stations "alert": a known hostile within any turret's range mans the posts before the first shot.
+- Moonpools and open shafts count as ways out.
+
+### Changed
+- Weapon choice (escort guard, boarding, sidearm): rank × (0.3 + 0.7 × ammo readiness); a strong gun with one magazine
+  and no spare ammo loses to a weaker one it can feed.
+- Escort: a suit is the first job when the player is already outside; the escort walks to the exit the player used,
+  opens it and swims out (vanilla follow only finds the way within 5 m of the hull); stuck detection.
+- Helpers mine only where the player stops (not every vein on the way); the cutter stays holstered while swimming.
+- "Your oxygen is low" needs 4 s of low readings and rechecks before swapping the tank.
+- Battle stations also man turrets facing known hostiles not yet in range; with an undamaged sub only one hand is held
+  back (was 40% of the crew); up to 6 gunners.
+
+## [2.8.0] - 2026-11-28
+
+### Added
+- **Return routes** (`<Trail>`): routes swum outside are recorded; bots heading home with rock in the way swim them back.
+- **Floor sweep** (`<FloorSweep>`): items lying on the floor (modded ones without a preferred cabinet, duffel bag
+  contents) are put away.
+
+### Fixed
+- Modded weapons whose ammo requirement uses `tags=` were misread (a flashlight mount taken for ammo): read like vanilla.
+- Escort kit over-fetching spare tanks until the pockets were full, then dropping the gun from the hands.
+- Vanilla "return to the sub" swam to the level's outpost airlock on subs without an airlock-flagged room.
+- Helpers mining only with a free pocket slot and leaving every mineral near the player.
+
+## [2.7.0] - 2026-11-27
+
+- Zoned storage reads cabinet labels; pre-departure readiness accepts substitutes and modded items; reactor fuel check
+  fixed; tanks and batteries recharged on the way; escort guards check the weapon they carry; bots use the pockets of
+  clothing, tool belts and bags.
+
+## [2.6.1] - 2026-11-27
+- Fixed: CWP not loading at all after the 1.15 update (a signature that changed between LuaCs's references and the game).
+
+## [2.6.0] - 2026-11-27
+- Ported to Barotrauma 1.15.33 and the LuaCs plugin (1.0.120): signature-drifting calls through reflection, behaviour
+  differences between 1.13 and 1.15 reviewed.
+
+## [2.5.0] - 2026-11-26
+- Settings split into one section per feature, with typo detection for elements and attributes.
+
+## [2.4.0] - 2026-11-26
+- Unified bot speech: alert/help/report/chatter, per-topic muting, cooldowns, a queue so the radio isn't flooded.
+
+## [2.3.0] - 2026-11-26
+- Item catalog: every item (modded ones included) classified by function; melee weapons ranked by real damage.
+
+## [2.2.0] - 2026-11-26
+- Fire line checks outside (no shooting into rock), turrets hold fire on destructible rock, ammo stock keeper
+  (`<AmmoStock>`), turret watch sweeps and looks ahead.
+
+## [2.1.0] - 2026-11-25
+- **Escort me outside** order (guard / medic / helper); husk prophylaxis with antibiotics; sub status radioed to
+  players outside; stranded bots come aboard.
+
+## Earlier
+- Work priority profiles per job, understaffing fallback, loadouts, boarding armory, first-aid tweaks; then self-rescue
+  when stuck, battle stations, buddy aid, outfit upgrades, tidying, husk tactics, close-combat friendly-fire checks,
+  rear aid, intruder teamwork.

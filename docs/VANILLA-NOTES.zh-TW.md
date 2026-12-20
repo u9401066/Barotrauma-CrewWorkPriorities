@@ -380,8 +380,10 @@ flowchart TD
   撞到海底（`SubmarineBody.ApplyImpact`）會把船上所有人往後推、撞擊 5 以上給鈍器傷，並損壞撞擊點 撞擊 × 50 px 內的牆，
   所以每個被撞開的牆段也會爆開。測試開破洞時用 `SetDamage(createExplosionEffect: false)`。反應爐 2000 px 的 EMP 帶輻射、
   隨距離減弱。從破洞進來的水只往裡面推，不會把人吸出去。
-- **光有破洞原版不會去拿潛水裝備**：`NeedsDivingGear` 只把開超過 0.9 的通海開口算進去，而牆上的洞最多開 0.75；
-  只有水超過 60%、氧氣低於 31% 或有水壓才會。
+- **破洞會讓原版要潛水衣**（2.22.10 更正；之前寫「光有破洞不會」是錯的）：`HumanAIController.NeedsDivingGear`（v1.15.40.0 :1987-2017，
+  Ref R52）把這個房間、或經開著的開口 5 跳內相連的房間裡，開超過 0.55（`Structure.SmallGapOpenness` 0.35 和 `LargeGapOpenness` 0.75
+  的中間）的通外開口算進去。有這種開口、水超過 90%、致命水壓或根本不在房間裡，就要潛水衣（不耐水壓的角色）；水超過 60%（濕房間
+  超過 10%）或氧氣低於 31%，需要呼吸的角色要任何潛水裝。
 - **自動維修要成功率 0.4**：沒有命令時，`AIObjectiveRepairItems.GetTargetPriority`（整個迴圈）和 `AIObjectiveRepairItem.GetPriority`
   都用 `GetTargetPriority(item, character, 0.4)`，而 `DegreeOfSuccess` = (技能 − 要求 + 100) / 200，所以技能比要求低 20 的 bot
   自己什麼都不修。`IsValidTarget` 不看技能：裝置照樣在它的 `Targets` 裡，優先度 0。
@@ -430,7 +432,8 @@ flowchart TD
   （`AllowDangerousPressure`，路徑只檢查 `CurrentHull` 不是 null，完全不看水壓），或簡易閃避、亂走。房間有水壓、又沒有
   潛水衣時，它的優先度是 100，而且在看命令之前就設好，玩家命令不會讓它降下來。
 - **叫它不要拿潛水裝的走路，遇到要潛水裝的房間就放棄**（`AIObjectiveGoTo.Act`，`getDivingGearIfNeeded: false`）：
-  `NeedsDivingGear(目標房間)`（有水壓：要潛水衣；水超過 60%、氧氣低於 31% 或通海的開口開超過 90%：要任何潛水裝）
+  `NeedsDivingGear(目標房間)`（有水壓、水超過 90% 或 5 個房間內有開超過 0.55 的通外開口：要潛水衣；水超過 60% 或氧氣低於 31%：
+  要任何潛水裝；見上）
   而 bot 沒有時，第一格就放棄。進水期間身上沒有任何潛水裝的受管理 bot，CWP 的 postfix 在那裡也要潛水衣。
   在這種房間等是開始不了的，所以 CWP 選躲水壓的房間時不選它們。
 - **牆擋得住爆炸**（`Explosion.GetObstacleDamageMultiplier`）：爆炸和肢體之間每一段完好的牆或關著的門讓傷害乘 0.01

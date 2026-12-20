@@ -6,8 +6,8 @@
 
 | | 版本 |
 | --- | --- |
-| Barotrauma | 1.15.x（開發版本 1.15.33.2；已離線檢查 1.15.34.1） |
-| Lua For Barotrauma（LuaCs） | 外掛版 1.0.12x，允許執行 C#（`CsRunPolicy` = `Enabled`） |
+| Barotrauma | 1.15.x（開發與檢查版本 1.15.40.0；更早 1.15.33.2、1.15.34.1） |
+| Lua For Barotrauma（LuaCs） | 外掛版 1.0.12x（檢查版本 1.0.125），允許執行 C#（`CsRunPolicy` = `Enabled`） |
 
 LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 更新後，CWP 沒載入時主控台會出現
 `Package Error: Crew Work Priorities: Compilation failed`；只有某個補丁目標改名時是 `[CWP] 找不到 X.Y`（只停用那一部分）。
@@ -119,6 +119,29 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
   `cwp_compat` 列出每個轉接的修正和沒修的（「未修」）。模組作者可以提供 `integration.xml` 來要一個轉接。
 - **你的設定**放在 `ModConfigs/CrewWorkPriorities/settings.xml`，蓋在模組附的 `priorities.xml` 上（`cwp_config`）；更新模組不會再蓋掉。
 - **模組安全**（`<SafetyFixes>`）：CWP 開伺服器時記下啟用的模組，上次有、這次沒有的會點名；存檔裡模組沒載入的物品會列出，並先把存檔備份到 `ModConfigs/CrewWorkPriorities/backups`。
+
+### 模組轉接的檢查版本（2.22.10）
+
+每個模組一個資料夾，在 `CrewWorkPriorities/Integrations/<模組>/`。其中七個在 `<Integrations>` 有開關（標 *開關* 的列），其他只有資料（偵測加醫療包）。版本是讀取轉接事實時的版本（Ref R8、R14、R88、R143）；
+較新的版本照樣偵測，缺的 id 會列在回合開始的 `[CWP 整合]`／`[CWP 相容]` 行。
+
+| 轉接 | 工作坊 | 檢查的版本 | 宣告什麼 |
+| --- | --- | --- | --- |
+| Neurotrauma（*開關*） | 3744761298 | 2.1.1 | 轉接程式（症狀別名、危害來源）和四個醫療包 |
+| Enhanced Armaments（*開關*） | 2764968387 | 1.46 | 轉接程式（護甲、武器、彈藥的角色）和一個醫療包 |
+| HaloWeapons（*開關*） | 2613399046 | 1.2 | 轉接程式（`hemostaticfoam`） |
+| Deep Sea Warfare（*開關*） | 3147664299 | 1.1.41 | 一個醫療包（`combatmedicalkit`） |
+| Home & Harbor（DLC，*開關*） | 3714450 | 2026-12 | 居民的機器（資源產生器、畜欄）和港口害蟲 |
+| Enhanced Immersion（*開關*） | 2968896556 | 1.0.27 | 只偵測和回報 |
+| Complete Global Darkness（*開關*） | 2874526487 | 1.0.6 | 只偵測和回報 |
+| Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | 一個醫療包 |
+| Barotraumatic | 2518816103 | 1.0.283 | 一個醫療包 |
+| EK Mods - Definitive Edition | 3454053631 | 2.6.10 | 一個醫療包 |
+| Improved Husks | 2085783214 | 1.0.121 | 一個醫療包 |
+
+**`<Integrations neurotrauma>`**（2.22.10，D-10.11）：CWP 對 Neurotrauma 機制（手術、血型、器官、意識）的認識，來自 Neurotrauma 自己的組件有沒有載入，
+開關開或關都一樣；2.22.10 以前也是如此，每個地方問的都是「Neurotrauma 已載入，或轉接宣告了」。這個開關只關掉轉接的額外部分：症狀別名和危害來源。
+要在 Neurotrauma 下完全停掉 CWP 的醫療工作，用 `<Medical>` 和職業設定的 `firstaid`，不是這個開關。
 
 ## 測試過的環境
 

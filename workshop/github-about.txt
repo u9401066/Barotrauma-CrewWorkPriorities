@@ -1,0 +1,5 @@
+# The GitHub repository's About box (Constitution Art. 26: the owner applies it, e.g.
+#   gh repo edit --description "<description>" --add-topic <topic> ...).
+# The pre-commit hook's STEAM check reads the two lines below: description at most 350 characters, 1-20 topics.
+description: Barotrauma LuaCs C# mod: a coordinated AI bot crew. One work board gives every ship task to one bot, priced in expected lives; players are counted, never assigned, and their orders always win. Off means vanilla. 2.22.10. 船員工作優先度：會分工的 AI 船員。
+topics: barotrauma, barotrauma-mod, luacs, csharp, harmony, game-ai, bots, task-scheduling, state-machine, neurotrauma

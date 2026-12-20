@@ -1,12 +1,54 @@
 {
-  "rounds": 2,
+  "rounds": 3,
   "perf_lines": 1,
-  "per_round_perf_lines": [1, 0],
+  "per_round_perf_lines": [
+    1,
+    0,
+    0
+  ],
   "perf_max_ms": 52.3,
   "perf_max_slot": "工作板",
   "exceptions": 101,
   "problems": 10,
-  "results": 2,
+  "results": 3,
   "invariants": 1,
-  "journal": {"心智": 1}
+  "journal": {
+    "心智": 1
+  },
+  "result_fields": {
+    "surgery_leases": 2,
+    "surgery_none": 1,
+    "keepaboard_cut": 3,
+    "helm_none": 1,
+    "retired_keys": 4,
+    "suit_held": 2,
+    "recalls": 2,
+    "recall_back": 5,
+    "recall_missing": 2,
+    "recall_left": 1,
+    "recall_unknown": 0,
+    "timers_peak": 6,
+    "why_none": 0,
+    "invariant_fail": 0,
+    "board_vanilla": 0
+  },
+  "round_report": {
+    "surgery_leases": 2,
+    "surgery_closes": 1,
+    "surgery_none": 1,
+    "keepaboard_cut": 3,
+    "suit_held": 2,
+    "helm_none": 1,
+    "recalls": 2,
+    "recall_back": 5,
+    "recall_missing": 2,
+    "recall_downed": 1,
+    "recall_ordered": 1,
+    "recall_unknown": 0,
+    "recall_left": 1,
+    "timers_staggered": 41,
+    "timers_peak_max": 6,
+    "recount_avg_ms_max": 0.4,
+    "recount_slowest_ms_max": 1.9
+  }
 }
