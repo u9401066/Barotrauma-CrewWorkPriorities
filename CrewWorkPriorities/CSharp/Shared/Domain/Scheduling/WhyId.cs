@@ -53,5 +53,9 @@ namespace CrewWorkPriorities
         Hurt,
         /// <summary>2.22.10 review (departure-5): still on the way (the departure's walk aboard is running).</summary>
         OnTheWay,
+        /// <summary>2.22.10 recheck 4 (r4a-2): someone could go, but going now saves no more than going later (no gain now).</summary>
+        NotNow,
+        /// <summary>2.22.10 recheck 4 (r4a-2): someone could go, but the stock it would use up is the largest cost.</summary>
+        Costly,
     }
 }

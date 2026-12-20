@@ -200,6 +200,16 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
 - The binding report names which feature lost what when a merged medical patch target is missing (one line per feature,
   not the same line three times), and the 相容 live check counts it once.
 
+### 2.22.10 fourth recheck fixes (before release)
+- "Nobody went, it was not worth it" no longer says "busy" or "nobody can go out" when the crew is free: it says "it isn't
+  urgent yet" when going now saves nothing over going later, and "it would use up scarce supplies" when the stock weighed
+  most; "too dangerous" also when the bot's own risk was the largest cost.
+- The path cache's 30 s audit compares a route with the penalties it was searched with, so a route is no longer dropped
+  and searched again all round because one bot's ID card opens fewer doors.
+- The 相容 live check counts the two merged medical patches on one treatment method as two when the method is missing.
+- Before the ship mode is live, a follow-up care job also waits for the damage and fire teams (stricter than 2.22.9;
+  noted as an approximation).
+
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst
 offenders (the trace log out of the AI patch, the chart debounce, the docked roster scope, the path cache anchor, the

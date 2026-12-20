@@ -70,9 +70,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.10 recheck 3 (r3a-1, r3a-2): why no feasible cell was worth doing, by the cost that lost. Danger only when
         /// <paramref name="riskLost"/> (some cell would have been worth doing without the bot's own risk); otherwise from the
-        /// closest cell (highest total): no gain now (P now == P later, or worse) → Other; the walk (time term) the largest
-        /// cost → Unreachable; the absence from a post the largest → Busy; the stock → Other (APPROX A-10.9: the spoken id
-        /// names the largest term only; the journal keeps the sentence).
+        /// closest cell (highest total): no gain now (P now == P later, or worse) → NotNow; then the largest of the four
+        /// costs: the bot's own risk → Danger, the walk (time term) → Unreachable, the absence from a post → Busy, the stock
+        /// → Costly (APPROX A-10.9: the spoken id names the largest term only; the journal keeps the sentence). Recheck 4
+        /// (r4a-2, r4a-4): NotNow and Costly have their own words (Other made the care line say "busy" and the water line
+        /// "nobody can go out" while the crew stood idle), and the risk term takes part in "largest".
         /// </summary>
         private static string NotWorth(bool riskLost, in CellTerms closest, out WhyId why)
         {
@@ -83,8 +85,13 @@ namespace CrewWorkPriorities
             }
             if (closest.Gain <= 0f)
             {
-                why = WhyId.Other;
+                why = WhyId.NotNow;
                 return "有人能去，但算起來不值得（現在去不比晚點去多救什麼）";
+            }
+            if (closest.Risk >= closest.Time && closest.Risk >= closest.Opp && closest.Risk >= closest.Res)
+            {
+                why = WhyId.Danger;
+                return "有人能去，但算起來不值得（自身風險是最大的代價）";
             }
             if (closest.Time >= closest.Opp && closest.Time >= closest.Res)
             {
@@ -96,7 +103,7 @@ namespace CrewWorkPriorities
                 why = WhyId.Busy;
                 return "有人能去，但算起來不值得（離崗是最大的代價）";
             }
-            why = WhyId.Other;
+            why = WhyId.Costly;
             return "有人能去，但算起來不值得（用掉的物資是最大的代價）";
         }
     }

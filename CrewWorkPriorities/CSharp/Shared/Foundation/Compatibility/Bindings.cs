@@ -39,9 +39,14 @@ namespace CrewWorkPriorities
         /// merged patch's record per old body: the merged module); null otherwise.
         /// </summary>
         public readonly string Via;
+        /// <summary>
+        /// 2.22.10 recheck 4 (r4a-1): the patch call that made a merged patch's record (its key without "|body"; null
+        /// otherwise), so two calls on one target (ApplyTreatment's two merged patches) count as two missing patches.
+        /// </summary>
+        public readonly string Call;
 
         /// <summary>Builds a record.</summary>
-        public Binding(string name, BindingKind kind, string owner, bool ok, string detail, string via = null)
+        public Binding(string name, BindingKind kind, string owner, bool ok, string detail, string via = null, string call = null)
         {
             Name = name ?? "";
             Kind = kind;
@@ -49,6 +54,7 @@ namespace CrewWorkPriorities
             Ok = ok;
             Detail = detail;
             Via = via;
+            Call = call;
         }
     }
 
@@ -77,19 +83,20 @@ namespace CrewWorkPriorities
         /// Records one binding (at load; a reflection lookup when it first runs). 2.22.3 C0 (§3.7): with a
         /// <paramref name="key"/> a record of the same key is replaced in place (the master gate's re-patch), not added again;
         /// its red line counts as printed only if it was printed and still failed. <paramref name="via"/> (2.22.10 recheck 3):
-        /// <see cref="Binding.Via"/>.
+        /// <see cref="Binding.Via"/>; <paramref name="call"/> (recheck 4): <see cref="Binding.Call"/>.
         /// </summary>
-        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null, string key = null, string via = null)
+        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null, string key = null, string via = null,
+            string call = null)
         {
             int at = key == null ? -1 : keys.IndexOf(key);
             if (at >= 0)
             {
                 bool wasSaid = said[at] && !all[at].Ok && !ok;
-                all[at] = new Binding(name, kind, owner, ok, detail, via);
+                all[at] = new Binding(name, kind, owner, ok, detail, via, call);
                 said[at] = wasSaid;
                 return;
             }
-            all.Add(new Binding(name, kind, owner, ok, detail, via));
+            all.Add(new Binding(name, kind, owner, ok, detail, via, call));
             said.Add(false);
             keys.Add(key);
         }

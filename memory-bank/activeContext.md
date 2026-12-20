@@ -8,7 +8,9 @@
   (G24), then the review round (53 verified findings) and the settle commit `fix(2.22.10): review fixes, version and
   docs` (G25-G27), and recheck 2 (G28: ship gates fall back to the old flags when the mode faults, import reads a
   version-less file by content, reason and departure fixes), and recheck 3 (G29: the not-worth reason names the
-  cost that lost, dock scope falls back to the flags, every board kind has its line, merged-patch binding records).
+  cost that lost, dock scope falls back to the flags, every board kind has its line, merged-patch binding records),
+  and recheck 4 (G30: NotNow and Costly reasons, risk in "largest", the path audit uses the representative's
+  penalties, merged patches counted per call, the board.kind rule selected by WorkKey.cs and never silent).
   - The departure machine runs at any outpost: recall from the helm (dwell counted from docking, 5-minute round-start
     window), the missing line once with reasons (在路上, 在救人, 走不到, …), held while a player keeps the helm, the
     left-behind line on undock. It needs the board's Job kind; off or isolated hands departures to vanilla with one line.

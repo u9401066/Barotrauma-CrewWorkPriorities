@@ -593,7 +593,9 @@ def select(scope):
     # feature file that touches one of those selects DOCGEN too (not only the next commit that stages a doc).
     docgen += [p for p in any_text([p for p in files if p.startswith('CrewWorkPriorities/') and p.endswith(('.cs', '.lua'))],
                                    re.compile(r'\[CWP |Journal\.Note\(|\bRef R\d|new SettingsSection\(')) if p not in docgen]
-    lines_files = [p for p in files if p.startswith('CrewWorkPriorities/Texts/') or p in ('tools/texts-families.txt', '.githooks/doccheck.py')]
+    # 2.22.10 recheck 4 (r4a-3): WorkKey.cs too, so a new WorkKind or Id runs the board.kind line rule in its own commit.
+    lines_files = [p for p in files if p.startswith('CrewWorkPriorities/Texts/')
+                   or p in ('tools/texts-families.txt', '.githooks/doccheck.py', doccheck.WORK_KEY)]
     lines_files += [p for p in any_text(cs, re.compile(r'\bLines\.')) if p not in lines_files]
     history = [p for p in files if re.match(r'^CHANGELOG(\.zh-TW)?\.md$', p) or p.startswith('docs/history/') or p == '.githooks/doccheck.py']
     steam = [p for p in files if p.startswith('workshop/') or p in ('CrewWorkPriorities/PreviewImage.png', '.githooks/doccheck.py')]

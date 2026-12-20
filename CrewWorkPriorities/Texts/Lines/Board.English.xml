@@ -66,4 +66,7 @@
   <cwpline.why.hurt>hurt</cwpline.why.hurt>
   <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
   <cwpline.why.ontheway>still on the way</cwpline.why.ontheway>
+  <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
+  <cwpline.why.notnow>it isn't urgent yet</cwpline.why.notnow>
+  <cwpline.why.costly>it would use up scarce supplies</cwpline.why.costly>
 </infotexts>

@@ -66,4 +66,7 @@
   <cwpline.why.hurt>受傷</cwpline.why.hurt>
   <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
   <cwpline.why.ontheway>還在路上</cwpline.why.ontheway>
+  <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
+  <cwpline.why.notnow>算起來還不急</cwpline.why.notnow>
+  <cwpline.why.costly>要用掉的物資太珍貴</cwpline.why.costly>
 </infotexts>

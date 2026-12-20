@@ -82,17 +82,27 @@ def _families(text):
 
 def _work_kind_ids(text):
     """Every WorkKind but None as WorkKinds.Id names it (2.22.10 recheck 3, r3b-1: the backlog line and the ordered ask say
-    "board.kind." + WorkKinds.Id(kind)): the Id switch's own words, else the member in lower case."""
+    "board.kind." + WorkKinds.Id(kind)): the Id switch's own words, else the member in lower case. Returns (ids, problems):
+    2.22.10 recheck 4 (r4a-5): a missing file, an enum or an Id switch the patterns no longer read is a problem, so the
+    rule never turns itself off (or guesses ids) without saying so."""
     if not text:
-        return []
+        return [], [f'{WORK_KEY}: not found (moved or renamed?): the board.kind line rule cannot run; update WORK_KEY']
     enum = re.search(r'enum WorkKind\s*\{(.*?)\}', text, re.S)
     switch = re.search(r'string Id\(WorkKind kind\) => kind switch\s*\{(.*?)\};', text, re.S)
+    problems = []
     if not enum:
-        return []
-    named = dict(re.findall(r'WorkKind\.(\w+)\s*=>\s*"([^"]+)"', switch.group(1))) if switch else {}
+        problems.append(f'{WORK_KEY}: "enum WorkKind {{ ... }}" not found: the board.kind line rule cannot read the kinds')
+    if not switch:
+        problems.append(f'{WORK_KEY}: "string Id(WorkKind kind) => kind switch {{ ... }};" not found: '
+                        'the board.kind rule cannot read the ids')
+    if problems:
+        return [], problems
+    named = dict(re.findall(r'WorkKind\.(\w+)\s*=>\s*"([^"]+)"', switch.group(1)))
     body = re.sub(r'//[^\n]*', '', enum.group(1))
     members = [m for m in re.findall(r'\b([A-Z]\w*)\s*(?:=\s*\d+\s*)?,', body) if m != 'None']
-    return [named.get(m, m.lower()) for m in members]
+    if not members:
+        return [], [f'{WORK_KEY}: enum WorkKind has no members the board.kind rule can read']
+    return [named.get(m, m.lower()) for m in members], []
 
 
 def check_texts(get):
@@ -151,8 +161,10 @@ def check_texts(get):
                 if not i.endswith('.'):
                     asked.setdefault(i, p)
     problems += [f'{p}: Lines id "{i}" is not defined in Texts/Lines' for i, p in sorted(asked.items()) if i not in line_ids]
+    kind_ids, kind_problems = _work_kind_ids(dict(code).get(WORK_KEY))
+    problems += kind_problems
     problems += [f'{WORK_KEY}: board kind "{k}" has no line board.kind.{k} (spoken as "board.kind." + WorkKinds.Id)'
-                 for k in _work_kind_ids(dict(code).get(WORK_KEY)) if 'board.kind.' + k not in line_ids]
+                 for k in kind_ids if 'board.kind.' + k not in line_ids]
     problems += fam_problems
     problems += [f'{FAMILIES}: literal "{i}" is not defined any more: remove the line' for i in sorted(literal) if i not in line_ids]
     for i in sorted(line_ids):

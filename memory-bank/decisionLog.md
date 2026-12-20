@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,24 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G30 - 2026-12-21 - 2.22.10 recheck 4: not-worth ids, path audit penalties, per-call patch count, kind rule
+
+- Context: the fourth recheck of the 2.22.10 fixes (r4a-1..5, r4b-1..2, all verified).
+- Decision:
+  - `WhyId` gains `NotNow` (no gain now) and `Costly` (the stock the largest cost), appended, with `why.notnow` and
+    `why.costly` in three languages; `NotWorth` uses them instead of Other, so the care line no longer says "busy" and
+    the water line no longer says "nobody can go out" while the crew stands idle. The bot's own risk takes part in the
+    largest-cost comparison (→ Danger). APPROX A-10.9 row updated.
+  - `PathCache.Verify` searches with the class representative's node penalties (the ones `Search` used), so the audit
+    no longer drops and re-searches a route that differs only by one bot's door access. A-10.11 row updated.
+  - A merged patch's per-body records carry the call's key (`Binding.Call`); the 相容 live check counts Via records per
+    call, so ApplyTreatment's two merged patches count as two.
+  - TEXTS is selected when `WorkKey.cs` is staged; `_work_kind_ids` reports a missing file, enum or Id switch.
+  - The not-live Calm fallback (`FlagGate`) keeps its damage/fire terms (stricter than 2.22.9, closer to the live gate,
+    also read by the dock scope); the CarePlan comment and APPROX A-10.2 now say so.
+- Effect: truthful not-worth reasons; no audit churn; no false 相容 or silent TEXTS rule.
+- Status: done (pre-commit selected checks only, never run in game).
 
 ## G29 - 2026-12-21 - 2.22.10 recheck 3: the cost that lost, dock scope fallback, kind lines, merged-patch records
 

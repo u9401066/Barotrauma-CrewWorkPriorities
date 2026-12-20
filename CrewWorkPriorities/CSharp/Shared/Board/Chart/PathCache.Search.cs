@@ -238,8 +238,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The comparison of a cached route with one fresh vanilla search (§15.3 "within 25 %"; 2.22.10 selfcheck-11, SPEC-2.22.10
-        /// §3.8): both from the start room's anchor to the end room's, with <paramref name="bot"/>'s own node penalties, so
-        /// the cache's straight leg to the anchor is not part of the difference. <paramref name="cached"/> and
+        /// §3.8): both from the start room's anchor to the end room's, so the cache's straight leg to the anchor is not part
+        /// of the difference, with the node penalties the cache searched with: the class's representative's (2.22.10 recheck 4,
+        /// r4b-1: vanilla's penalties are per bot, e.g. the ID card a restricted door asks for, so <paramref name="bot"/>'s
+        /// own made a route the representative found shorter miss every audit and be dropped and searched again all round). <paramref name="cached"/> and
         /// <paramref name="fresh"/> are that walk's seconds (route plus closed doors). A pair off by more than the tolerance
         /// <see cref="MissesToDrop"/> times in a row is dropped and searched again (<see cref="Note"/>). False: nothing to
         /// compare (no route cached yet, no anchor, no path). Runs one search: from the live check and the audit only (set up as
@@ -251,7 +253,7 @@ namespace CrewWorkPriorities
             if (bot?.CurrentHull is not Hull fromHull || toHull == null || Querying) { return false; }
             var route = Find(bot, toHull.ID, running: false, out _, out float speed);
             if (route == null || route.Unreachable || route.NoPath) { return false; }
-            var own = (bot.AIController as HumanAIController)?.PathSteering?.PathFinder;
+            var own = (Representative(route.Class)?.AIController as HumanAIController)?.PathSteering?.PathFinder;
             var a = Anchor(fromHull);
             var b = Anchor(toHull);
             if (own == null || a == null || b == null) { return false; }

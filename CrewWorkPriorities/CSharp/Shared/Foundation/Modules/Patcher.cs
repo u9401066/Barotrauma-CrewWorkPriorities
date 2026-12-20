@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
         /// A failure's words are <paramref name="cause"/> + what is off + "的 " + <paramref name="off"/>; 2.22.10 recheck 3
         /// (r3b-2): a body's words name the body (with the merged module) and its record carries the merged module as
         /// <see cref="Binding.Via"/>, so one red line per body says which feature lost what, not the same line three times.
+        /// Recheck 4 (r4a-1): each body's record also carries the call's key (<see cref="Binding.Call"/>), the live check's count.
         /// </summary>
         private void Records(string bindingName, string key, string[] bodies, bool ok, string cause, string off)
         {
@@ -89,7 +90,7 @@ namespace CrewWorkPriorities
             foreach (var body in bodies)
             {
                 if (string.IsNullOrEmpty(body)) { continue; }
-                Bindings.Record(bindingName, BindingKind.Patch, body, ok, Words(cause, $"{body}（{here ?? "合併補丁"}裡的部分）", off), key + "|" + body, here);
+                Bindings.Record(bindingName, BindingKind.Patch, body, ok, Words(cause, $"{body}（{here ?? "合併補丁"}裡的部分）", off), key + "|" + body, here, key);
             }
         }
 

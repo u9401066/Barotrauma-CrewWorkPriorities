@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
         /// target is missing (Module.Failed, counted where the patch is skipped), and Harmony's own patch table for every
         /// method CWP patched (CompatReport's list; also catches a mod that unpatched CWP after load). And every failure
         /// was printed in red. 2.22.10 recheck 3 (r3b-2): a merged patch's records per old body count once, under the module
-        /// that made the patch call (<see cref="Binding.Via"/>; one target per merged patch, so counted by target).
+        /// that made the patch call (<see cref="Binding.Via"/>). Recheck 4 (r4a-1): counted per patch call
+        /// (<see cref="Binding.Call"/>), not per target: ApplyTreatment carries two merged patches, each failing once.
         /// </summary>
         private static void BindingsChecks()
         {
@@ -42,7 +43,7 @@ namespace CrewWorkPriorities
             var missed = all.Where(b => b.Kind == BindingKind.Patch && !b.Ok && (b.Detail ?? "").StartsWith(Bindings.MissingWords)).ToList();
             foreach (var m in Modules.All)
             {
-                int missing = missed.Count(b => b.Via == null && b.Owner == m.Name) + missed.Where(b => b.Via == m.Name).Select(b => b.Name).Distinct().Count();
+                int missing = missed.Count(b => b.Via == null && b.Owner == m.Name) + missed.Where(b => b.Via == m.Name).Select(b => b.Call ?? b.Name).Distinct().Count();
                 if (missing != m.Failed) { differ.Add($"{m.Name}：綁定 {missing}、模組 {m.Failed}"); }
             }
             Check("相容：每個功能找不到的補丁數，綁定紀錄和模組的計數一樣", differ.Count == 0,
