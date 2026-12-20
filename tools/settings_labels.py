@@ -57,8 +57,11 @@ def stale_notes(path, label_texts):
 
 
 def fix_names(rows):
-    """Returns problems: fix= names in the mod's medical XML files that are not a live fix switch."""
-    switches = {(r['section'].lower(), r['attr'].lower()) for r in rows if r['source'] == 'fixes' and r['type'] == 'bool'}
+    """Returns problems: fix= names in the mod's medical XML files that are not a live fix switch.
+
+    Case-sensitive, as MedicalKnowledge.FixSwitch compares (2.22.10 recheck 2, r2a-6): "OutsideRetry" is no switch in game.
+    """
+    switches = {(r['section'], r['attr']) for r in rows if r['source'] == 'fixes' and r['type'] == 'bool'}
     problems = []
     for folder, _, names in os.walk(MOD):
         for name in names:
@@ -67,11 +70,12 @@ def fix_names(rows):
             path = os.path.join(folder, name)
             text = COMMENT.sub(lambda m: '\n' * m.group(0).count('\n'), open(path, encoding='utf-8-sig').read())
             for m in FIX_ATTR.finditer(text):
-                raw = m.group(2).strip().lstrip('!').strip().lower()
-                if '.' in raw:
+                raw = m.group(2).strip()
+                raw = raw[1:].strip() if raw.startswith('!') else raw
+                if raw.find('.') > 0:
                     ok = tuple(raw.split('.', 1)) in switches
                 else:
-                    ok = ('carefixes', raw) in switches or any(a == raw for _, a in switches)
+                    ok = ('CareFixes', raw) in switches or any(a == raw for _, a in switches)
                 if not ok:
                     line = text.count('\n', 0, m.start()) + 1
                     rel = os.path.relpath(path, os.path.join(HERE, '..')).replace(os.sep, '/')

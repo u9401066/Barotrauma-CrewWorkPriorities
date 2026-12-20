@@ -110,8 +110,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
 - **B 批暫留。** 擁有者還沒在 2.22.8 或 2.22.9 玩過一回合，所以 48 個暫留的還原開關一個都沒退役；每個的原因寫在 `Fixes.Retired.cs`，分頁是
   進階（暫留，2.23 決定），ROADMAP 2.23 列出它們。五個改成功能開關，關＝原版（`<HomeFixes stationadvice endtags widthfold stationpatient>`、
   `<CombatFixes armoryammo>`）。
-- **`cwp_config import`** 不再把舊版的出廠預設值當成你的選擇（依檔案的 `version` 比對）；沒有版本的檔案裡你特意設的
-  `<CareFixes outsideretry="false">`（暫留的還原開關）照樣匯入。
+- **`cwp_config import`** 不再把舊版的出廠預設值當成你的選擇（依檔案的 `version` 比對；priorities.xml 沒有版本，就看內容：有 2.22.7
+  新增的設定就算 2.22.7）。所以 2.22.6.x 副本裡的 `<CareFixes outsideretry="false">` 不匯入（2.22.7 改了預設），2.22.7 以後的副本裡
+  同樣的值是你的選擇，照樣匯入。
 - **`<Integrations neurotrauma>`** 現在只關轉接的病名別名。Neurotrauma 下 CWP 的手術、血型、骨折、器官和意識，依 Neurotrauma 有沒有載入，
   開關開或關都一樣；要關掉照護本身請用 `<Medical enabled>`、`<Surgery enabled>` 或 `<BloodBank enabled>`。
 - **報告搬家。** `catalog.txt`、`meditems.txt`、`medical.txt` 改寫到主機的 `ModConfigs/CrewWorkPriorities/reports/`，不再寫進模組資料夾
@@ -146,6 +147,14 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   出港中改 `recallwait` 不再丟掉這次召回；工作板的 job 關著時召回乾淨地停下。
 - 計時器自檢只算錯開的計時器（原本每回合都失敗）；停靠時的雜事範圍在船上沒人能做時不排除重新出價，並有自己的開關；船況出錯時無線電的危機改看
   2.22.3 的旗標；設定參考不再把別段的說明給錯開關，文字設定也顯示出廠值。
+
+### 2.22.10 再複查修正（發布前）
+- 船況出錯時，全船的閘門（雜事、隨身武器、做藥、砲位輪班、庫存帳、照護追蹤）改看舊的戰鬥、登艦、損管、火災旗標，不再卡在最後一次的答案。
+- 「有人能去但不值得」只有在 NPC 自身風險是主要代價時才說「太危險」，其他時候說「人手都在忙」。
+- 第一次走回船卡住、又重新走的 NPC 寫「還在路上」，不是「走不到」。
+- 離港那一秒，哨站工作不再在海上多關一秒。
+- 檢查回合結束後的哨站補貨又會立刻開始（原本最多多等 10 秒）。
+- SETTINGS 檢查的 `fix=` 名稱分大小寫，和遊戲一樣。
 
 ### 效能目標 T1-T9（§11）
 2.22.9 和 2.22.10 都還沒有回合，所以基準是 2.22.6 的 12-18 回合。2.22.10 拿掉了量到最差的幾項（追蹤事故紀錄移出 AI 補丁、海圖防抖、停靠時的名冊範圍、

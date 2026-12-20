@@ -6,7 +6,8 @@
 
 - **2.22.10 settled** (2026-12-21) on `dev-2.22`: C0, K3, K2, K1, K4 merged and wired (cf16299), constitution v1.0.2
   (G24), then the review round (53 verified findings) and the settle commit `fix(2.22.10): review fixes, version and
-  docs` (G25-G27).
+  docs` (G25-G27), and recheck 2 (G28: ship gates fall back to the old flags when the mode faults, import reads a
+  version-less file by content, reason and departure fixes).
   - The departure machine runs at any outpost: recall from the helm (dwell counted from docking, 5-minute round-start
     window), the missing line once with reasons (在路上, 在救人, 走不到, …), held while a player keeps the helm, the
     left-behind line on undock. It needs the board's Job kind; off or isolated hands departures to vanilla with one line.

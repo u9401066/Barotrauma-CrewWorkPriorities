@@ -1,7 +1,7 @@
 // contract 2.22.10 C0 (SPEC-2.22.10 §3.3, §4.1, D-10.4; design B7, D-7.18). Owner after fan-out: K3 (the driver in
 // Logistics/Departure/Departure.Machine.cs; a refinement of the table is reported in NOTES-K3). The enums are frozen (append
-// only). Pure: BCL and this mod's Domain types only; the times are Hysteresis' (CWP101). One Ground state (Idle) and one Held
-// state (Ready, held by a player at the helm): D10 holds, the machine checker (MACHINES) verifies it.
+// only). Pure: BCL and this mod's Domain types only; the times are Hysteresis' (CWP101). One Ground state (Idle) and two Held
+// states (Ready and Missing, both held by a player at the helm; review G25): D10 holds, the machine checker (MACHINES) verifies it.
 // C0 deviation from the spec's table (recorded in decisionLog): Recalling is a Timed state (recallwait → Missing) rather than
 // Watched, because the spec moves it to Missing at its horizon and a Watched state never moves by itself; Checking's result
 // is two events (Checked: everyone aboard → Ready; Stepped: someone outside → Recalling), since one (state, event) pair has

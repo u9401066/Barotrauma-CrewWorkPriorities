@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             var shipped = XDocument.Load(ShippedPath).Root;
             if (edited == null || shipped == null) { return "[CWP 設定] 檔案是空的"; }
             var user = UserSettingsFile.LoadUser();
-            string fileVersion = (string)edited.Attribute("version");
+            string fileVersion = OldDefaults.VersionOf(edited);
             var taken = new List<string>();
             var oldDefault = new List<string>();
             var retired = new List<string>();

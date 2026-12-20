@@ -130,6 +130,8 @@ namespace CrewWorkPriorities
             // 2.22.4 (§3.1): the radio's crisis from the ship mode once it is live. 2.22.10 review (cleanup-3): while it is not
             // (its tick faulted), the 2.22.3 flags, so a fault never reads as calm.
             Speech.ShipCrisis = () => ShipMode.Live ? ShipMode.Crisis : ShipSignalSource.FlagCrisis() || (Speech.Unsettled?.Invoke() ?? false);
+            // 2.22.10 recheck 2 (r2b-1): the ship gates fall back to the same flags while the mode is not live.
+            ShipMode.FlagGate = ShipSignalSource.FlagGate;
             // 2.22.2 review (spec-9, §20.3): one out-of-place rule for every instruction to a player.
             Speech.OutOfPlace = (p, now, away) => away ? Surgery.UnderFire(p, now) : Surgery.Untimely(p, now);
             // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's

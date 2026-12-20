@@ -1190,4 +1190,5 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
   (shown in [docs/generated/MACHINES.md](generated/MACHINES.md)). The enemy vessel's own incident states stay Watched
   (2.22.4 r2a-6): their horizon is an alarm, not a hold. The checker (`MACHINES`, selected by the pre-commit hook when
   `Domain/` changes) holds every spec in `MachineCatalog` to these rules; the departure machine has one Ground (Idle) and
-  one Held (Ready).
+  two Held (Ready and Missing, both held by a player at the helm). Missing being Held deviates from SPEC-2.22.10 §3.3
+  (Timed 30 s → Idle), so self-check 出港 (d) covers Checking only (decisionLog G25).

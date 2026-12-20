@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -19,28 +20,22 @@ namespace CrewWorkPriorities
         public readonly string Value;
         /// <summary>The first version that shipped another default ("2.22.7").</summary>
         public readonly string ChangedIn;
-        /// <summary>
-        /// 2.22.10 review (cleanup-2): the row counts only for a file that says its version. A restore switch the host may set
-        /// to its old value on purpose (outsideretry="false" brings 2.22.6 back) is never dropped from a file without a version.
-        /// </summary>
-        public readonly bool ByVersionOnly;
-
         /// <summary>Builds a row.</summary>
-        public OldDefault(string section, string attr, string value, string changedIn, bool byVersionOnly = false)
+        public OldDefault(string section, string attr, string value, string changedIn)
         {
             Section = section;
             Attr = attr;
             Value = value;
             ChangedIn = changedIn;
-            ByVersionOnly = byVersionOnly;
         }
     }
 
     /// <summary>
     /// The old shipped defaults (2.22.10 §3.12). Import treats a value equal to the default of the file's version as "not the
-    /// host's choice" (the current default applies) and says which version changed it. A file without a version attribute
-    /// (priorities.xml has none) matches every old default, as 2.22.2's list did, except the rows marked ByVersionOnly (a kept
-    /// restore switch: its old value is a choice the host can make on purpose, so it is imported).
+    /// host's choice" (the current default applies) and says which version changed it. priorities.xml has no version attribute,
+    /// so <see cref="VersionOf"/> reads one from the content: a copy with a key 2.22.7 added is "2.22.7" (an old value there,
+    /// such as outsideretry="false", is the host's choice and is imported); any other copy has no version and matches every
+    /// old default, as 2.22.2's list did (2.22.10 recheck 2, r2a-1: the outsideretry row stays live for 2.22.6.x copies).
     /// </summary>
     internal static class OldDefaults
     {
@@ -49,8 +44,34 @@ namespace CrewWorkPriorities
         {
             new OldDefault("Board", "kinds", "treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel", "2.22.1"),
             new OldDefault("Board", "kinds", "treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock", "2.22.2"),
-            new OldDefault("CareFixes", "outsideretry", "false", "2.22.7", byVersionOnly: true),
+            new OldDefault("CareFixes", "outsideretry", "false", "2.22.7"),
         };
+
+        /// <summary>
+        /// Keys 2.22.7's priorities.xml added and every later one still ships (checked against the v2.22.6.1 and v2.22.7 tags):
+        /// a copy with any of them is at least 2.22.7.
+        /// </summary>
+        private static readonly (string Section, string Attr)[] Since2227 =
+        {
+            ("StockFixes", "storage"), ("StockFixes", "persist"), ("StockFixes", "shelfswap"), ("HomeFixes", "stationcap"),
+            ("HomeFixes", "stationfuel"), ("HomeFixes", "widthfold"), ("IncidentFixes", "salvagewrecks"),
+        };
+
+        /// <summary>
+        /// The version of an edited priorities.xml: its version attribute, else "2.22.7" when it has a key that version added
+        /// (<see cref="Since2227"/>), else null (an older copy: every old default counts).
+        /// </summary>
+        public static string VersionOf(XElement root)
+        {
+            if (root == null) { return null; }
+            string stated = (string)root.Attribute("version");
+            if (!string.IsNullOrEmpty(stated)) { return stated; }
+            foreach (var (section, attr) in Since2227)
+            {
+                if (root.Elements().Any(e => Same(e.Name.LocalName, section) && e.Attributes().Any(a => Same(a.Name.LocalName, attr)))) { return "2.22.7"; }
+            }
+            return null;
+        }
 
         /// <summary>
         /// The version that changed the default <paramref name="value"/> of section.attr had (null: not an old default for a
@@ -63,8 +84,8 @@ namespace CrewWorkPriorities
             string since = null;
             foreach (var row in Rows.Where(r => Same(r.Section, section) && Same(r.Attr, attr)))
             {
-                bool inRange = string.IsNullOrEmpty(fileVersion) ? !row.ByVersionOnly :
-                    Compare(fileVersion, row.ChangedIn) < 0 && (since == null || Compare(fileVersion, since) >= 0);
+                bool inRange = string.IsNullOrEmpty(fileVersion) ||
+                    (Compare(fileVersion, row.ChangedIn) < 0 && (since == null || Compare(fileVersion, since) >= 0));
                 if (inRange && row.Value == normal) { return row.ChangedIn; }
                 since = row.ChangedIn;
             }

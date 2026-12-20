@@ -260,7 +260,8 @@ namespace CrewWorkPriorities
             walk = null;
             if (w == null) { return; }
             if (w.Walker != null) { lastWalked[w.Walker] = Timing.TotalTime; }
-            nextRestock = 0;
+            // Recheck 2 (r2b-2): due now, not 0 (Cadence.Due reads 0 as a round start and would wait its offset first).
+            nextRestock = Timing.TotalTime;
             lastRoundLine = RoundLine(w, interrupted);
             int finds = w.Broken.Count + w.Worn + w.Leaks + w.LowMachines.Count + w.Empties;
             roundFinds += finds;

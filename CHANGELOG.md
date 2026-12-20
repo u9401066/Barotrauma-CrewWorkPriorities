@@ -126,8 +126,10 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
   retired; each has its reason in `Fixes.Retired.cs`, the tab is 進階（暫留，2.23 決定）, and ROADMAP 2.23 lists them.
   Five became Features, off = vanilla (`<HomeFixes stationadvice endtags widthfold stationpatient>`,
   `<CombatFixes armoryammo>`).
-- **`cwp_config import`** no longer takes an old shipped default as your choice (matched by the file's `version`); a
-  file without a version still imports a deliberate `<CareFixes outsideretry="false">` (a kept restore switch).
+- **`cwp_config import`** no longer takes an old shipped default as your choice (matched by the file's `version`, or,
+  since priorities.xml has none, by its content: a copy with a key 2.22.7 added counts as 2.22.7). So
+  `<CareFixes outsideretry="false">` from a 2.22.6.x copy is not imported (2.22.7 changed the default), while the same
+  value in a 2.22.7 or later copy is your choice and is imported.
 - **`<Integrations neurotrauma>`** now turns off only the adapter's affliction name aliases. CWP's surgery, blood types,
   fractures, organs and consciousness under Neurotrauma follow Neurotrauma being loaded, in both positions; turn the
   care itself off with `<Medical enabled>`, `<Surgery enabled>` or `<BloodBank enabled>`.
@@ -175,6 +177,17 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
   without the scope when nobody aboard can do it, and has its switch; the radio's crisis falls back to the 2.22.3 flags
   when the ship mode faults; the settings reference no longer gives a switch another section's note, and shows the
   shipped value of text keys.
+
+### 2.22.10 recheck fixes (before release)
+- When the ship mode faults, the ship-wide gates (chores, sidearm trips, medicine crafting, gun-watch rotation, the
+  stock ledger, the care follow-ups) follow the old combat, boarding, damage and fire flags instead of freezing at their
+  last answer.
+- "Nobody went, it was not worth it" is said as "too dangerous" only when the bot's own risk was the main cost;
+  otherwise as "everyone is busy".
+- A bot whose first walk aboard stalled and who is walking again is named "still on the way", not "can't get there".
+- At the undock second the station's work is no longer held shut for a second at sea.
+- The station restock after an upkeep round starts at once again (it waited up to 10 s).
+- The SETTINGS check reads `fix=` names case-sensitively, as the game does.
 
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst

@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,26 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G28 - 2026-12-21 - 2.22.10 recheck 2: gate fallback, import by content, reason fixes
+
+- Context: the second recheck of the 2.22.10 review fixes (r2a-1..6, r2b-1..2, all verified).
+- Decision:
+  - `ShipMode.Gate` falls back to the 2.22.3 flags while the mode is not live (`ShipMode.FlagGate` =
+    `ShipSignalSource.FlagGate`, wired in App), like every other ShipMode reader; a faulted tick no longer freezes the
+    chores, sidearm, medicine-crafting, gun-rotation, ledger and care gates. Without the mode, MedicalCraft's
+    after-battle term and the Ledger's Cruising/Docked ask for peace (conservative).
+  - `OldDefaults` reads a version-less priorities.xml by content (`VersionOf`: a key 2.22.7 added → "2.22.7"); this
+    replaces G25's "by version only" rows, so the outsideretry row matches 2.22.6.x copies again (spec §3.12) and a
+    deliberate false in a 2.22.7+ copy is still imported.
+  - `Committed` says Danger only when the bot's own risk was at least the other costs together; otherwise Busy
+    (APPROX A-10.9 wording); replaces G25's "falls back to Danger".
+  - A new recall walk clears the last walk's end (走不到 only for the walk that failed); the station gate is set after
+    the port is forgotten on undock; the upkeep round's restock is due at the current time, not 0 (Cadence's offset).
+  - settings_labels' `fix=` check is case-sensitive like `MedicalKnowledge.FixSwitch`.
+  - Docs: the departure machine has one Ground and two Held states (Ready, Missing); self-check 出港 (d) covers Checking.
+- Effect: no fault path freezes a ship-wide gate; old-default import works for the files it exists for.
+- Status: done (pre-commit selected checks only, never run in game).
 
 ## G27 - 2026-12-21 - 2.22.10 settle: batch B kept, five Features, T1-T9, S2 not met, version 2.22.10
 

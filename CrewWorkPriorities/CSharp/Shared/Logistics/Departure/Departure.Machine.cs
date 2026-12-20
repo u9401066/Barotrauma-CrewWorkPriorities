@@ -203,8 +203,9 @@ namespace CrewWorkPriorities
             }
             // Review departure-2: at our station the station's work stays shut for the whole departure (Checking, Ready,
             // Recalling, Missing), as 2.22.9's helm hold did; a bot is never sent back into the station while the pilot waits.
-            HomeScope.Recall = next != DepartureState.Idle && AtHomePort;
+            // Recheck 2 (r2a-4): the port is forgotten first, so the undock second never opens the gate at sea.
             if (docked == null) { port = null; }
+            HomeScope.Recall = next != DepartureState.Idle && AtHomePort;
             if (next == DepartureState.Ready && noHelmFor > RecallRelease + ReadySlack)
             {
                 readyWithoutHelm++;

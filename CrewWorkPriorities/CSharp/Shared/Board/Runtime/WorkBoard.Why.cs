@@ -41,10 +41,13 @@ namespace CrewWorkPriorities
         /// "Every feasible bot went to more important work", with the bots now on Life and Ship work (this solve's grants and
         /// the live leases in those layers; 2.22.2 review fix: the grants alone gave "人命 0、船 0" when the holders kept
         /// theirs). None: the feasible cells weren't worth more than staying idle (gain below the costs). 2.22.10:
-        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work, Danger when nothing was worth it
-        /// (review experience-3: the gain was below the risk and the costs, which a player hears as "too dangerous").
+        /// <paramref name="why"/> Saving when a life holds a hand, Busy for the ship's work. When nothing was worth it: Danger only
+        /// when <paramref name="riskLost"/> (the bot's own risk weighed at least as much as the other costs together; review
+        /// experience-3), else Busy (2.22.10 recheck 2, r2a-2: on a calm ship the walk or the post away is what loses, and
+        /// "too dangerous" would be false; APPROX A-10.9: "busy" names the absence and time costs loosely, the journal keeps
+        /// the sentence).
         /// </summary>
-        private static string Committed(out WhyId why)
+        private static string Committed(bool riskLost, out WhyId why)
         {
             int life = 0, ship = 0;
             foreach (var l in grantLayers.Values)
@@ -60,8 +63,8 @@ namespace CrewWorkPriorities
             }
             if (life + ship == 0)
             {
-                why = WhyId.Danger;
-                return "有人能去，但算起來不值得（得的比風險和代價少）";
+                why = riskLost ? WhyId.Danger : WhyId.Busy;
+                return riskLost ? "有人能去，但算起來不值得（自身風險比得的多）" : "有人能去，但算起來不值得（得的比走過去和離崗的代價少）";
             }
             // 2.22.10 (§3.7): the hands are saving lives (Saving) or on the ship's work (Busy).
             why = life > 0 ? WhyId.Saving : WhyId.Busy;

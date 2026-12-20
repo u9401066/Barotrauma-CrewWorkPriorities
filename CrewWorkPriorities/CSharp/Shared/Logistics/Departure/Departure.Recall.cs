@@ -210,6 +210,8 @@ namespace CrewWorkPriorities
                 Make = (lease, m) =>
                 {
                     walking[bot] = lease;
+                    // 2.22.10 recheck 2 (r2a-3): a new walk forgets how the last one ended (走不到 only for the walk that failed).
+                    recallEnds.Remove(bot);
                     return new AIObjectiveGoAboard(bot, m, room);
                 },
                 Abort = lease => RecallOn ? null : "召回結束",

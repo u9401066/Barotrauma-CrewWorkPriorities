@@ -68,11 +68,22 @@ namespace CrewWorkPriorities
         public static bool Quiet { get; private set; } = true;
 
         /// <summary>
-        /// 2.22.10 (C0, SPEC-2.22.10 §3.6, D-10.6): the ship-wide gate <paramref name="g"/> as computed at the last tick
-        /// (ShipModeRules.Gate; up to 1 s old, APPROX A-10.2; before the first tick, a quiet ship's answer). O(1), no allocation.
-        /// C0 computes it; the readers move to it in K2/K3 and K1 makes it the owner.
+        /// 2.22.10 recheck 2 (r2b-1): a gate's answer from the 2.22.3 flags, for while the mode is not <see cref="Live"/> (App/Wiring:
+        /// ShipSignalSource.FlagGate; null: the last tick's answer stands).
         /// </summary>
-        public static bool Gate(ShipGate g) => (uint)g < (uint)gates.Length && gates[(int)g];
+        public static Func<ShipGate, bool> FlagGate;
+
+        /// <summary>
+        /// 2.22.10 (C0, SPEC-2.22.10 §3.6, D-10.6): the ship-wide gate <paramref name="g"/> as computed at the last tick
+        /// (ShipModeRules.Gate; up to 1 s old, APPROX A-10.2). Recheck 2 (r2b-1): while the mode is not live (before the first
+        /// tick, or its tick faulted) the answer comes from the old flags (<see cref="FlagGate"/>), as every other reader of
+        /// the mode falls back, so a fault never freezes a gate open through a boarding or shut for the round. O(1), no allocation.
+        /// </summary>
+        public static bool Gate(ShipGate g)
+        {
+            if ((uint)g >= (uint)gates.Length) { return false; }
+            return !Live && FlagGate != null ? FlagGate(g) : gates[(int)g];
+        }
 
         /// <summary>The shadow comparison's disagreements this round (each answer counted when it starts to differ).</summary>
         public static int Disagreements { get; private set; }

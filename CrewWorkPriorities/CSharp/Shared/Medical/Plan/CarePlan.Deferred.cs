@@ -123,7 +123,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Calm (D-6.8): 2.22.10 (§3.6, D-10.6) the ship gate <see cref="ShipGate.Calm"/> (docked or cruising, no incident, no dead
-        /// letter), read from ShipMode once a second (A-10.2); the old fallback to the radio's flags went with shipmode's switch.
+        /// letter), read from ShipMode once a second (A-10.2); while the mode is not live, ShipMode.Gate answers from the radio's
+        /// flags (recheck 2, r2b-1: ShipSignalSource.FlagGate), as 2.22.9 did.
         /// </summary>
         private static bool CalmNow() => ShipMode.Gate(ShipGate.Calm);
 

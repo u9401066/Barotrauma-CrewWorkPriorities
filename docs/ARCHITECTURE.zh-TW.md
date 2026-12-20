@@ -961,4 +961,5 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
   平時狀態不受「每個狀態都要能逾時」的規則限制；其他狀態不是定時（逾時就離開）就是監看（時限是 I2 警報）。保持狀態在規格裡寫明持有者
   （[docs/generated/MACHINES.md](generated/MACHINES.md) 看得到）。敵船自己的事故狀態仍是監看（2.22.4 r2a-6）：它的時限是警報，不是保持。
   靜態檢查器（`MACHINES`，`Domain/` 有變動時 pre-commit hook 會選到）用這些規則檢查 `MachineCatalog` 裡的每一份規格；出港狀態機有一個
-  平時（Idle）和一個保持（Ready）。
+  平時（Idle）和兩個保持（Ready 和 Missing，都由駕駛台的玩家撐住）。Missing 是保持狀態，與 SPEC-2.22.10 §3.3（定時 30 秒 → Idle）
+  不同，所以自檢「出港」(d) 只檢查 Checking（decisionLog G25）。

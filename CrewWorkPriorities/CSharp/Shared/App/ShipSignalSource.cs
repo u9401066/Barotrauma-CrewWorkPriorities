@@ -85,6 +85,28 @@ namespace CrewWorkPriorities
         internal static bool FlagCrisis() => WorldState.InCombat || WorldState.Boarded;
 
         /// <summary>
+        /// 2.22.10 recheck 2 (r2b-1): a ship gate while the ship mode is not live (ShipMode.FlagGate, App/Wiring.cs), from the
+        /// flags each gate's site read at 7186a72 (ShipModeRules.Gate names them). The after-battle term of MedicalCraft and the
+        /// Ledger's Cruising/Docked need the mode, so without it they ask for peace (conservative: no chores in a fight). Calm
+        /// is 2.22.9's CarePlan fallback, the radio's crisis flags, with no damage team or fire team at work. No allocation.
+        /// </summary>
+        internal static bool FlagGate(ShipGate g)
+        {
+            bool peace = WorldState.Holds(Cond.Peace), boarded = WorldState.Boarded, damage = DamageControl.Active;
+            return g switch
+            {
+                ShipGate.Chores => peace && !boarded && !damage,
+                ShipGate.ChoresNoBoarding => peace && !damage,
+                ShipGate.MedicalCraft => peace && !damage && !FireFighting.Active && !boarded,
+                ShipGate.Sidearm => peace && !damage && !boarded,
+                ShipGate.GunRotation => !WorldState.InCombat && DamageControl.Level < 2 && !boarded,
+                ShipGate.Ledger => peace && !boarded && !damage && !FireFighting.Active,
+                ShipGate.Calm => !FlagCrisis() && !(Speech.Unsettled?.Invoke() ?? false) && !damage && !FireFighting.Active,
+                _ => false,
+            };
+        }
+
+        /// <summary>
         /// 2.22.5 (C0, SPEC-2.22.5 §3.2 "Quiet", D-5.16): recovery may run: the ship mode is Cruising, Alert or Docked while it
         /// is live (&lt;MachineFixes shipmode&gt;, ticked within 3 s); otherwise the old flags (no combat, no flooding, no sub
         /// fire). RecoveryBook.Quiet (App/Wiring.cs); here because lint R29 keeps the old flags in this file.
