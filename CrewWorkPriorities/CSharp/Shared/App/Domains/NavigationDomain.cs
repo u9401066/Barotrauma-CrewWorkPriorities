@@ -9,6 +9,12 @@ namespace CrewWorkPriorities
         /// <summary>The domain's name in the matrix.</summary>
         public override string Name => "航行";
 
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.2 V5): the helm's one writer (the helm watch in Navigation/Helm/: the hold, the ascend, the
+        /// steering); CWP120 checks that Steering's autopilot and target are written nowhere else.
+        /// </summary>
+        public override ShipWrites Writes => ShipWrites.Helm;
+
         /// <summary>準備: the departure check (Departure) looks at doors, crew, fire, breaches, the reactor, batteries and extinguishers, not engines, ballast pumps or sonar.</summary>
         public override Stage Prepare(PrepareContext c) =>
             !Departure.Settings.Enabled

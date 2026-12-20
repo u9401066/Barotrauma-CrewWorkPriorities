@@ -210,10 +210,6 @@ namespace CrewWorkPriorities
         public static bool MustRecall(float walkBack, float fetch, float margin, float safe, float setting) =>
             walkBack + fetch + margin >= safe || walkBack > setting;
 
-        /// <summary>Whether the warden may take work at a site: getting there, the work, walking back, fetching and the margin fit in the safe seconds, and the site is within the leash.</summary>
-        public static bool Accepts(float toSite, float work, float siteToReactor, float fetch, float margin, float safe, float leash) =>
-            siteToReactor <= leash && toSite + work + siteToReactor + fetch + margin <= safe;
-
         /// <summary>
         /// Swap now: the rod has at most <paramref name="swapAt"/> seconds left at the burn now (or is out). The caller passes
         /// &lt;ReactorFuel swapat&gt; (1 s) when the other live rods carry the load now, &lt;ReactorFuel lastswapat&gt; (5 s)

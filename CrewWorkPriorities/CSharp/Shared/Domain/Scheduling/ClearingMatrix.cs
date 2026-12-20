@@ -93,9 +93,6 @@ namespace CrewWorkPriorities
             DeclinedFor = new float[offers.Length];
         }
 
-        /// <summary>The idle column of a row.</summary>
-        public int IdleColumn(int row) => ColumnOffer.Length - Members.Length + row;
-
         /// <summary>
         /// Builds the matrix (IMPL.md 3.3): <paramref name="declinedSince"/> holds, per key, since when every feasible bidder
         /// has declined; it is the caller's state between solves and its entries for these offers are updated here (the

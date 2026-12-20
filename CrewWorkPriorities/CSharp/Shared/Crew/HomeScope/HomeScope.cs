@@ -93,8 +93,22 @@ namespace CrewWorkPriorities
         /// <summary>The life tier: the crew sub, or our own station while it counts for life support (whatever &lt;Home enabled&gt; says).</summary>
         internal static bool IsLifeHome(Submarine s) => s != null && LifeHome(WorldState.IsCrewSub(s), s == Station, StationLife);
 
-        /// <summary>Which place a sub is: one of the crew subs, our own station (joined or not), or away.</summary>
-        internal static HomePlace PlaceOf(Submarine s) => Place(WorldState.IsCrewSub(s), WorldState.IsOwnOutpost(s));
+        /// <summary>
+        /// Which place a sub is: one of the crew subs, our own station (joined or not), or away. 2.22.10 (§3.6): read from
+        /// <see cref="Sides.PlaceOf(Submarine)"/>, the one owner of where a room is (Home → Sub, Station → Station, the rest away).
+        /// </summary>
+        internal static HomePlace PlaceOf(Submarine s) => Sides.PlaceOf(s) switch
+        {
+            CrewWorkPriorities.Place.Home => HomePlace.Sub,
+            CrewWorkPriorities.Place.Station => HomePlace.Station,
+            _ => HomePlace.Away,
+        };
+
+        /// <summary>
+        /// 2.22.10: the crew-sub and own-station test <see cref="Sides.PlaceOf(Submarine)"/> starts from (lint R3: the own
+        /// outpost is asked only in the home scope); everyone else asks Sides.PlaceOf or <see cref="PlaceOf"/>.
+        /// </summary>
+        internal static HomePlace Classify(Submarine s) => Place(WorldState.IsCrewSub(s), WorldState.IsOwnOutpost(s));
 
         /// <summary>In a room of home (general tier): what bucket-A callers ask instead of <see cref="WorldState.IsAboard"/>.</summary>
         internal static bool IsAtHome(Character c) => c != null && Hull(c) != null && IsHome(c.Submarine);

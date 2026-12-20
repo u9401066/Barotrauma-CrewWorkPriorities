@@ -85,10 +85,6 @@ namespace CrewWorkPriorities
         internal static bool AirFailing(Hull hull, float limit) =>
             hull != null && AirRoom(hull.IsWetRoom, HomeScope.IsPen(hull)) && hull.OxygenPercentage < limit && AirFailing(hull.OxygenPercentage, Occupied(hull), NextToOccupied(hull), limit);
 
-        /// <summary>Some room of that home place is failing for the air.</summary>
-        internal static bool AirFailing(HomePlace place, float limit) =>
-            airRooms.Any(h => HomeScope.PlaceOf(h.Submarine) == place && AirFailing(h, limit));
-
         /// <summary>cwp_status: the room with people and the least air in each place, as "船：X 45%（2 人）".</summary>
         internal static string AirSummary()
         {

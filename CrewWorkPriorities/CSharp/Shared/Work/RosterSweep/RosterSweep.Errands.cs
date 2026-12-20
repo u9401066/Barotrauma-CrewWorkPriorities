@@ -252,7 +252,7 @@ namespace CrewWorkPriorities
             var entry = e;
             var offer = new WorkOffer(key, label, module, LeaseRules.ClassValue(cls), siteHull: site?.ID ?? 0, cls: cls, pinnedTo: bot.ID, ttl: 1e6f);
             var need = new FreeNeed(WorkKind.Errand, cls, float.NaN, site, FreeFlags.AllowOrdered, FreeClaims.None);
-            // R36 kept jobswave2 2.22.10 (R23: the registry's request, kept with the Tier B claim paths; D-9.2)
+            // R36 kept jobswave2 2.23 (R23: the registry's request, kept with the Tier B claim paths; D-9.2)
             var verdict = Leases.Request(bot, offer, need, $"{module} 派的", objective, () => Present(entry), out var lease, out string why,
                 (l, end, w) => Ended(entry, l, end));
             if (verdict == AdmitVerdict.Refuse)
@@ -274,6 +274,7 @@ namespace CrewWorkPriorities
                 if (!e.Held())
                 {
                     // A second's grace: an owner may register the job just before it sets its latch (MedicalCrafting.Assign).
+                    // R20 instance: one errand's own registration grace (per job, not a module timer).
                     if (Timing.TotalTime - e.Since < 1.0) { return true; }
                     if (!e.Releasing) { MarkCleared(e, Timing.TotalTime); }
                     return false;

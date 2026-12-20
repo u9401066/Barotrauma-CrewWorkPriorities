@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         private static long nextPoll;
 
         /// <summary>The folder of the snapshot.</summary>
-        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "mods");
+        internal static string Folder => HostFiles.Path("mods");
 
         /// <summary>The snapshot was written this session.</summary>
         internal static bool Taken => taken;

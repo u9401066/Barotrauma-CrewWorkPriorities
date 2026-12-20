@@ -22,6 +22,13 @@ namespace CrewWorkPriorities
         public const float NarrowGap = 50f;
         /// <summary>Seconds between two rebuilds at least.</summary>
         public const double RebuildGap = 2.0;
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10, A-10.7): a change of the soft part of the topology (a room's water crossing
+        /// 60 %, a portal's passability or sides) rebuilds only after it held this long unchanged; a lethal change (a room
+        /// becoming deadly: pressure, a known fire) rebuilds at once (within <see cref="RebuildGap"/>). The chart has no
+        /// drowning flag: water only scales a room's walking cost.
+        /// </summary>
+        public const double SoftStable = 2.0;
 
         /// <summary>
         /// 2.22.8 (C0, SPEC-2.22.8 §3.5): whether a walker in the hull can open and pass the door (its button on that side). Set
@@ -36,8 +43,14 @@ namespace CrewWorkPriorities
         private static readonly HashSet<int> known = new HashSet<int>();
         /// <summary>The subs in the chart (the main sub and what is docked to it), refreshed every check.</summary>
         private static readonly List<Submarine> subs = new List<Submarine>();
-        /// <summary>The topology signature the graph was built from.</summary>
+        /// <summary>The topology signature the graph was built from (its lethal part).</summary>
         private static int builtSignature;
+        /// <summary>2.22.10: the soft part of the signature the graph was built from.</summary>
+        private static int builtSoft;
+        /// <summary>2.22.10: the soft part last seen, and since when it has held (NaN: no soft change waiting).</summary>
+        private static int seenSoft;
+        /// <summary>2.22.10: game seconds since which <see cref="seenSoft"/> has held unchanged.</summary>
+        private static double softSince = double.NaN;
         /// <summary>When it was last built.</summary>
         private static double lastBuild = double.NegativeInfinity;
         /// <summary>Rebuilds this round.</summary>
@@ -79,11 +92,24 @@ namespace CrewWorkPriorities
             foreach (var s in main.GetConnectedSubs()) { subs.Add(s); }
             if (!subs.Contains(main)) { subs.Add(main); }
             Docking();
-            int signature = Signature();
-            if (graph != HullGraph.Empty && signature == builtSignature) { return; }
+            int signature = Signature(out int soft);
             double now = Timing.TotalTime;
+            if (graph != HullGraph.Empty && signature == builtSignature)
+            {
+                // 2.22.10 (A-10.7): only the soft part changed: wait until it held SoftStable seconds (a flicker never rebuilds).
+                if (soft == builtSoft) { softSince = double.NaN; return; }
+                if (soft != seenSoft || double.IsNaN(softSince))
+                {
+                    seenSoft = soft;
+                    softSince = now;
+                    return;
+                }
+                if (now - softSince < SoftStable) { return; }
+            }
             if (graph != HullGraph.Empty && now - lastBuild < RebuildGap) { return; }
             Build(main, signature, now);
+            builtSoft = soft;
+            softSince = double.NaN;
         }
 
         /// <summary>The chart's version (changes on every rebuild).</summary>
@@ -160,25 +186,6 @@ namespace CrewWorkPriorities
             return Query(a, from, b, to, suited);
         }
 
-        /// <summary>
-        /// 2.21.3: walking seconds between two world points that never enter <paramref name="avoid"/> (+infinity: every way
-        /// leads through it, or a point is in it); like <see cref="Seconds(Vector2, Vector2, bool)"/> when the chart doesn't
-        /// know the rooms (the straight line, as for every query).
-        /// </summary>
-        public static float SecondsAvoiding(Vector2 from, Vector2 to, Hull avoid, bool suited)
-        {
-            Hull a = null, b = null;
-            if (known.Count > 0)
-            {
-                a = Hull.FindHull(from, null, useWorldCoordinates: true);
-                b = Hull.FindHull(to, a, useWorldCoordinates: true);
-            }
-            var main = Submarine.MainSub;
-            if (main == null || avoid == null || a == null || b == null || !known.Contains(KeyOf(a)) || !known.Contains(KeyOf(b))) { return Query(a, from, b, to, suited); }
-            var o = main.WorldPosition;
-            return graph.SecondsAvoiding(KeyOf(a), from.X - o.X, from.Y - o.Y, KeyOf(b), to.X - o.X, to.Y - o.Y, KeyOf(avoid), suited);
-        }
-
         /// <summary>Forgets the graph (round start; the next round tries the chart again).</summary>
         public static void Reset()
         {
@@ -187,6 +194,8 @@ namespace CrewWorkPriorities
             known.Clear();
             subs.Clear();
             builtSignature = 0;
+            builtSoft = seenSoft = 0;
+            softSince = double.NaN;
             lastBuild = double.NegativeInfinity;
             version = 0;
             announced = false;
@@ -259,27 +268,33 @@ namespace CrewWorkPriorities
             return (DoorSide(door, a) ? 0 : 1) | (DoorSide(door, b) ? 0 : 2);
         }
 
-        /// <summary>The topology as one number: rooms (deadly for each traveller, over 60 % water), portals (passable), docking.</summary>
-        private static int Signature()
+        /// <summary>
+        /// The topology as two numbers: the lethal part (the rooms and their deadly flags for each traveller: pressure, a known
+        /// fire; returned) and the soft part (<paramref name="soft"/>: rooms over 60 % water, the portals' passability and
+        /// sides, docking through the rooms and portals present). 2.22.10 (A-10.7): the soft part waits SoftStable seconds.
+        /// </summary>
+        private static int Signature(out int soft)
         {
             unchecked
             {
-                int h = 17;
+                int h = 17, w = 19;
                 foreach (var hull in Hull.HullList)
                 {
                     if (!InChart(hull)) { continue; }
-                    int flags = (DeadlyPlain(hull) ? 1 : 0) | (Burning(hull) ? 2 : 0) | (hull.WaterPercentage > 60f ? 4 : 0);
-                    h = h * 31 + KeyOf(hull) * 8 + flags;
+                    int key = KeyOf(hull);
+                    h = h * 31 + key * 4 + ((DeadlyPlain(hull) ? 1 : 0) | (Burning(hull) ? 2 : 0));
+                    if (hull.WaterPercentage > 60f) { w = w * 31 + key; }
                 }
                 foreach (var gap in Gap.GapList)
                 {
                     if (!Portal(gap, out var a, out var b)) { continue; }
                     bool passable = Passable(gap);
-                    h = h * 31 + gap.ID * 2 + (passable ? 1 : 0);
-                    // 2.22.8 (C0, §3.5): a one-way door changes the topology; both ways open leaves the 2.22.7 number unchanged.
+                    w = w * 31 + gap.ID * 2 + (passable ? 1 : 0);
+                    // 2.22.8 (C0, §3.5): a one-way door changes the topology; both ways open leaves the number unchanged.
                     int sides = Sides(gap, a, b, passable);
-                    if (sides != 0) { h = h * 31 + sides; }
+                    if (sides != 0) { w = w * 31 + sides; }
                 }
+                soft = w;
                 return h;
             }
         }

@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
             }
             float s = MindRules.Effective(Minds.Settings.Strength, 3);
             var state = new MindState { Stress = 100f };
-            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime, true);
+            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime);
             var v = MindRules.ConsiderWith(offer, TraitVector.Neutral, state, s, 1, Timing.TotalTime, ctx);
             bool danger = v.Declines && v.Reason == DeclineReason.Danger;
             Check($"心智（三人船，強度 {s:0.##}）：中性的 bot 壓力 100 也不會因為危險拒絕「{offer.Label}」", !danger, $"{v.Act}／{v.Reason}");

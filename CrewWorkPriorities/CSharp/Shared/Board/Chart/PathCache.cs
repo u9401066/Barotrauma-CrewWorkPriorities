@@ -153,6 +153,7 @@ namespace CrewWorkPriorities
             normal.Clear();
             queued.Clear();
             anchors.Clear();
+            ClearMisses();
         }
 
         /// <summary>Round start: nothing cached, a new path finder on first use, the counters from zero.</summary>
@@ -169,14 +170,15 @@ namespace CrewWorkPriorities
             frameTicks = 0;
             queries = hits = searches = unreachable = failed = 0;
             searchMs = maxSearchMs = 0;
+            ResetAudit();
         }
 
-        /// <summary>"路徑快取：查 N 次、命中 h%、搜尋 K 次（平均 a 毫秒、最長 b 毫秒）、到不了 u、失敗 f" (empty: never asked).</summary>
+        /// <summary>"路徑快取：查 N 次、命中 h%、搜尋 K 次（平均 a 毫秒、最長 b 毫秒）、到不了 u、失敗 f[、核對 c 次、重找 d 條]" (empty: never asked).</summary>
         internal static string Summary()
         {
             if (queries == 0) { return ""; }
             double avg = searches > 0 ? searchMs / searches : 0;
-            return $"路徑快取：查 {queries} 次、命中 {100 * hits / Math.Max(1, queries)}%、搜尋 {searches} 次（平均 {avg:0.00} 毫秒、最長 {maxSearchMs:0.0} 毫秒）、到不了 {unreachable}、失敗 {failed}";
+            return $"路徑快取：查 {queries} 次、命中 {100 * hits / Math.Max(1, queries)}%、搜尋 {searches} 次（平均 {avg:0.00} 毫秒、最長 {maxSearchMs:0.0} 毫秒）、到不了 {unreachable}、失敗 {failed}" + (Compared > 0 ? $"、核對 {Compared} 次、重找 {Dropped} 條" : "");
         }
 
         /// <summary>The bot's class and speeds, once per frame (vanilla's walk and run MovementSpeed in px/s; HullGraph's speed when unknown).</summary>

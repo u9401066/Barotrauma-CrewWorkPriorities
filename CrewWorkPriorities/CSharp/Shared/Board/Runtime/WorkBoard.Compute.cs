@@ -22,8 +22,8 @@ namespace CrewWorkPriorities
         /// <summary>Perf slot of the whole tick.</summary>
         internal const string PerfTick = "工作板";
 
-        /// <summary>When the last tick ran.</summary>
-        private static double lastTick = double.NegativeInfinity;
+        /// <summary>When the next tick may run (2.22.10, V1b: Cadence.DueNow, the board is life-critical: no first-run offset).</summary>
+        private static double nextTick;
         /// <summary>A tick is running (the re-entry guard).</summary>
         private static bool computing;
         /// <summary>The round's live check was queued.</summary>
@@ -99,10 +99,9 @@ namespace CrewWorkPriorities
             }
             if (computing) { Reentries++; return; }
             double now = Timing.TotalTime;
-            if (now - lastTick < TickGap) { return; }
+            if (!Cadence.DueNow(ref nextTick, now, TickGap)) { return; }
             // A tick whose solve half never came (the frame driver stopped between phases) is closed as it stands.
             if (solvePending) { FinishTick(); }
-            lastTick = now;
             computing = true;
             tickTicks = 0;
             long started = Perf.Begin();
@@ -312,7 +311,7 @@ namespace CrewWorkPriorities
         /// <summary>Forgets the tick's state (round start).</summary>
         private static void ResetTick()
         {
-            lastTick = double.NegativeInfinity;
+            nextTick = 0.0;
             computing = false;
             solvePending = false;
             solveAt = 0;
@@ -333,6 +332,8 @@ namespace CrewWorkPriorities
             // 2.22.2 (K2): the events, the dead letters and the recorder start again (2.22.9 K1: the shadow appraisal is gone).
             ResetEvents();
             ResetDeadLetters();
+            // 2.22.10 (§3.7): the spoken reasons without an id are counted per round.
+            WhyWords.Reset();
             ResetRecord();
             ResetBudget();
         }

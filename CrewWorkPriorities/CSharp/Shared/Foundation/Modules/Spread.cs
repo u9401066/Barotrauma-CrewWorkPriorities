@@ -53,9 +53,6 @@ namespace CrewWorkPriorities
         /// <summary>The jobs are stepped by the frame driver now (the driver alive; 2.22.9: slicer retired): owners start passes as jobs.</summary>
         internal static bool Active => FrameDriver.Alive;
 
-        /// <summary>Adds (or replaces) the job <paramref name="name"/>: a new pass is <paramref name="job"/>(), stepped at most <paramref name="msPerFrame"/> ms a frame.</summary>
-        public static void Add(string name, Func<IEnumerator> job, float msPerFrame) => Add(name, job, msPerFrame, DefaultFresh);
-
         /// <summary>
         /// Adds (or replaces) the job <paramref name="name"/> with a freshness window: a pass that takes longer than
         /// <paramref name="freshSeconds"/> game seconds is counted stale. <paramref name="msPerFrame"/> 0: &lt;RuntimeFixes slicedms&gt;.

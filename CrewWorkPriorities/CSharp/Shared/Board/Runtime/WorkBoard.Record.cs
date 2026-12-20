@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The recorder's folder.</summary>
-        private static string RecordFolder() => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "board");
+        private static string RecordFolder() => HostFiles.Path("board");
 
         /// <summary>One solve's line (§8), when recording and under the cap.</summary>
         private static void Record(ClearingPlan plan, double now)

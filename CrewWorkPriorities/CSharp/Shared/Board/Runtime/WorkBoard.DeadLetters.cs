@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
                 if (offer.Advisory || !offer.HasClock || !IsOn(key.Kind) || Executor.Spec(key.Kind).Solver != KindSolver.Board) { continue; }
                 var layer = layers.TryGetValue(key, out var l) ? l : offer.Class == WorkClass.Life ? Layer.Life : offer.Class == WorkClass.Ship ? Layer.Ship : Layer.Rest;
                 if (layer == Layer.Rest || LastGrants.ContainsKey(key) || Leases.Holder(key)?.Bot != null || TeamHeld(key)) { continue; }
-                string reason = DeadReason(entry);
+                string reason = DeadReason(entry, out var why);
                 deadSeen.Add(key);
                 if (!deadLetters.TryGetValue(key, out var d))
                 {
@@ -182,6 +182,7 @@ namespace CrewWorkPriorities
                 d.Label = offer.Label;
                 d.Layer = layer;
                 d.Reason = reason;
+                d.Why = why;
                 d.Clock = offer.Clock;
                 d.Site = offer.SiteHull;
                 d.Quiet = QuietLetter != null && QuietLetter(key);
@@ -231,6 +232,7 @@ namespace CrewWorkPriorities
                 d.Label = p.Label;
                 d.Layer = Layer.Rest;
                 d.Reason = p.Reason;
+                d.Why = WhyOfWords(p.Reason);
                 d.Clock = float.PositiveInfinity;
                 d.Site = 0;
                 d.Quiet = true;
@@ -249,16 +251,31 @@ namespace CrewWorkPriorities
         /// <summary>
         /// §7.1's reasons, the first that applies: blocked on the feed (its reason); nobody passes the free test; a hard rule
         /// (stay inside, crushing pressure); every feasible bot went to more important work; the caps; too late; no way.
+        /// 2.22.10 (§3.7): <paramref name="why"/> is the same reason as a typed id for the spoken line (never None: Other when
+        /// the words are not the board's own; too late reads as Unreachable, A-10.9).
         /// </summary>
-        private static string DeadReason(FeedEntry entry)
+        private static string DeadReason(FeedEntry entry, out WhyId why)
         {
             var offer = entry.Offer;
             var key = offer.Key;
-            if (entry.State == FeedState.Blocked) { return string.IsNullOrEmpty(entry.Why) ? "工作被擋住" : entry.Why; }
+            if (entry.State == FeedState.Blocked)
+            {
+                string blockedWhy = string.IsNullOrEmpty(entry.Why) ? "工作被擋住" : entry.Why;
+                why = entry.ReasonId != WhyId.None ? entry.ReasonId : WhyOfWords(blockedWhy);
+                return blockedWhy;
+            }
             // 2.22.9 (§3.10): a budget dropped its grant this solve.
-            if (BudgetReason(key) is string budget) { return budget; }
+            if (BudgetReason(key) is string budget)
+            {
+                why = WhyId.Rule;
+                return budget;
+            }
             int free = passed.TryGetValue(key, out int p) ? p : -1;
-            if (free == 0) { return "沒有人有空"; }
+            if (free == 0)
+            {
+                why = WhyId.Busy;
+                return NobodyFree;
+            }
             int feasible = 0, late = 0, risky = 0, noWay = 0;
             string hard = null, term = "", other = null;
             float best = float.PositiveInfinity;
@@ -279,36 +296,35 @@ namespace CrewWorkPriorities
                 }
                 else { other ??= block; }
             }
-            if (hard != null) { return hard == HazardMap.Crushing ? "水壓致死，沒人有潛水衣" : hard; }
-            if (feasible > 0) { return Committed(); }
-            if (risky > 0 && risky >= late) { return $"太危險：{(term.Length > 0 ? term : "自身風險")}，{risky} 人都一樣"; }
+            if (hard != null)
+            {
+                why = hard == HazardMap.Crushing ? WhyId.NoGear : WhyId.StayInside;
+                return hard == HazardMap.Crushing ? "水壓致死，沒人有潛水衣" : hard;
+            }
+            if (feasible > 0) { return Committed(out why); }
+            if (risky > 0 && risky >= late)
+            {
+                why = WhyId.Danger;
+                return $"太危險：{(term.Length > 0 ? term : "自身風險")}，{risky} 人都一樣";
+            }
             float d = StakeOf(offer).WorkSeconds;
-            if (late > 0 || (!float.IsInfinity(best) && offer.Clock < best + d)) { return $"來不及：最快 {(float.IsInfinity(best) ? 0f : best):0} 秒到、要做 {d:0} 秒"; }
-            if (noWay > 0) { return "到不了：沒有路"; }
-            return other ?? (free < 0 ? "沒有人出價" : "沒有人能做");
-        }
-
-        /// <summary>
-        /// "Every feasible bot went to more important work", with the bots now on Life and Ship work (this solve's grants and
-        /// the live leases in those layers; 2.22.2 review fix: the grants alone gave "人命 0、船 0" when the holders kept
-        /// theirs). None: the feasible cells weren't worth more than staying idle (gain below the costs).
-        /// </summary>
-        private static string Committed()
-        {
-            int life = 0, ship = 0;
-            foreach (var l in grantLayers.Values)
+            if (late > 0 || (!float.IsInfinity(best) && offer.Clock < best + d))
             {
-                if (l == Layer.Life) { life++; }
-                else if (l == Layer.Ship) { ship++; }
+                why = WhyId.Unreachable;
+                return $"來不及：最快 {(float.IsInfinity(best) ? 0f : best):0} 秒到、要做 {d:0} 秒";
             }
-            foreach (var lease in Leases.Table)
+            if (noWay > 0)
             {
-                if (lease == null || !lease.Live || lease.Bot == null || grantLayers.ContainsKey(lease.Key) || !layers.TryGetValue(lease.Key, out var l)) { continue; }
-                if (l == Layer.Life) { life++; }
-                else if (l == Layer.Ship) { ship++; }
+                why = WhyId.Unreachable;
+                return "到不了：沒有路";
             }
-            if (life + ship == 0) { return "有人能去，但算起來不值得（得的比風險和代價少）"; }
-            return $"人手都在更要緊的事：人命 {life}、船 {ship}";
+            if (other != null)
+            {
+                why = WhyOfWords(other);
+                return other;
+            }
+            why = WhyId.Nobody;
+            return free < 0 ? "沒有人出價" : "沒有人能做";
         }
 
         /// <summary>The round's dead-letter words for the report ("" when none).</summary>

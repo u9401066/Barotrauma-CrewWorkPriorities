@@ -144,18 +144,6 @@ namespace CrewWorkPriorities
         /// <summary>The seed of its variation (hash of the level seed and its name), so a round replays.</summary>
         public int Seed;
 
-        /// <summary>Back to rest (round start).</summary>
-        public void Clear()
-        {
-            Stress = 0f;
-            Fatigue = 0f;
-            Morale = 60f;
-            Confidence.Clear();
-            Trust.Clear();
-            DeclinedUntil.Clear();
-            DeclinedWhy.Clear();
-        }
-
         /// <summary>Its trust toward a crewmate bot (0 when none was recorded).</summary>
         public float TrustIn(int id) => Trust.TryGetValue(id, out float t) ? t : 0f;
 

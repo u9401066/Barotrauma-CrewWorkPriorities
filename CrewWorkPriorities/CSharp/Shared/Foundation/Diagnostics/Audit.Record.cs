@@ -112,9 +112,6 @@ namespace CrewWorkPriorities
         /// <summary>Anomaly lines of one category this round.</summary>
         internal static int Noted(string category) => categories.TryGetValue(category ?? "", out int n) ? n : 0;
 
-        /// <summary>A character is already recorded as lost this round.</summary>
-        internal static bool WasLost(Character who) => who != null && lost.ContainsKey(who.ID);
-
         /// <summary>Prints one line (never throws).</summary>
         private static void Print(string line, Color color)
         {

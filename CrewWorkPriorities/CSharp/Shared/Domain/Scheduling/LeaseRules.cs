@@ -240,13 +240,6 @@ namespace CrewWorkPriorities
             offer.Class <= WorkClass.Ship || (offer.Needs & WorkNeeds.ForPlayer) != 0 || offer.Key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Help;
 
         /// <summary>
-        /// Admission with <see cref="DefaultLeash"/> as a new tether's leash (the overload below takes the tether kind's own).
-        /// </summary>
-        public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
-            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives) =>
-            Admit(offer, hasCurrent, current, now, horizon, hasTether, tether, siteSeconds, alternatives, DefaultLeash);
-
-        /// <summary>
         /// Whether a bot holding <paramref name="current"/> (if <paramref name="hasCurrent"/>: its live exclusive or reserve
         /// lease) may take <paramref name="offer"/> (IMPL.md 3.4 rev 2, in order): asking again for a held key is a heartbeat;
         /// 1 a pinned task (the bot's own need) is granted; 2 a tether (the reactor warden) is refused to a bot already

@@ -51,14 +51,23 @@ namespace CrewWorkPriorities
             hullSummary = gapSummary = repairKey = crisisKey = null;
         }
 
+        /// <summary>The bots looked at this update (reused: no list per update).</summary>
+        private static readonly List<Character> bots = new List<Character>();
+
+        /// <summary>
+        /// Every <see cref="UpdateInterval"/> seconds while trace is on: the crew, the crisis, the reactors, the devices, the
+        /// repairs, the hulls and the gaps. 2.22.10 K1 (SPEC-2.22.10 §3.8, F-25): no WorldState.Refresh here any more (the frame
+        /// driver's phase 1 refreshed it this second; the integrator moves the call out of the SortObjectives postfix to the
+        /// Outcomes phase, NOTES-K1), and the bots in a reused list instead of a LINQ query per update.
+        /// </summary>
         public static void Update()
         {
-            if (!Config.Trace || Timing.TotalTime < nextUpdate || Submarine.MainSub == null) { return; }
-            nextUpdate = Timing.TotalTime + UpdateInterval;
-            WorldState.Refresh();
-            var bots = Character.CharacterList
-                .Where(c => c.IsBot && c.AIController is HumanAIController && WorldState.IsAvailable(c))
-                .ToList();
+            if (!Config.Trace || !Cadence.Due(ref nextUpdate, Timing.TotalTime, UpdateInterval) || Submarine.MainSub == null) { return; }
+            bots.Clear();
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsBot && c.AIController is HumanAIController && WorldState.IsAvailable(c)) { bots.Add(c); }
+            }
             UpdateCrew(bots);
             UpdateCrisis();
             UpdateReactors(bots);

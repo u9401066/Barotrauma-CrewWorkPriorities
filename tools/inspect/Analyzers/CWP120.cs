@@ -1,4 +1,5 @@
-// 2.22.8 C0 (SPEC-2.22.8 §3.10 C2, §4.4): the single-writer rule, integrator-owned. Called by Analyzers.Check.
+// 2.22.8 C0 (SPEC-2.22.8 §3.10 C2, §4.4): the single-writer rule. Called by Analyzers.Check. 2.22.10 (K1, SPEC-2.22.10 §3.2
+// V5): extended to the helm (Steering's autopilot and target writes only in Navigation/Helm/) and the pumps (no CWP writer).
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -17,6 +18,11 @@ namespace CwpInspect
     /// or the <c>WasPlayerSetter.Invoke</c> of the reactor's player flag (syntax only, like CWP100: comments and strings
     /// are not code). Allowed: the table's files of the flag's writer, and Dev/. The rule also checks that each flag of the
     /// table is in the matching domain's <c>Writes</c> (the overrides in App/Domains), so the declaration and the code agree.
+    /// 2.22.10 (V5): the helm's write points are assignments to Steering's <c>AutoPilot</c>, <c>MaintainPos</c>,
+    /// <c>PosToMaintain</c>, <c>LevelStartSelected</c>, <c>LevelEndSelected</c>, <c>TargetVelocity</c>, <c>SteeringInput</c>,
+    /// <c>DockingModeEnabled</c> and calls of its <c>SetDestinationLevelStart</c>/<c>LevelEnd</c>/<c>Tactical</c> and
+    /// <c>SetMaintainPosition</c> (Barotrauma v1.15.40.0 Items/Components/Machines/Steering.cs, Ref R139); the pumps' are assignments
+    /// to <c>FlowPercentage</c> and to a <c>Pump</c>'s <c>IsActive</c> (Pump.cs :47, :85: IsOn is IsActive; Ref R140).
     /// </summary>
     internal static class Cwp120
     {
@@ -34,6 +40,11 @@ namespace CwpInspect
             // Relays (2.22.8 review, SPEC §10.3 電力 (d)): PowerFeed only asks about an open relay; CWP never writes one.
             // No domain declares it (nobody may write), so the Writes check skips it.
             ("Relays", null, Array.Empty<string>()),
+            // 2.22.10 (K1, SPEC-2.22.10 §3.2 V5): the helm's one writer is the helm watch (hold, ascend, steer).
+            ("Helm", "NavigationDomain", new[] { "Navigation/Helm/" }),
+            // 2.22.10 (V5): pumps have no CWP writer today (vanilla's AIObjectivePumpWater sets them); nobody may write one.
+            // No domain declares it, so the Writes check skips it (ARCHITECTURE lists it as vanilla's).
+            ("Pumps", null, Array.Empty<string>()),
         };
 
         /// <summary>The assigned members that are write points, and their writer's flag.</summary>
@@ -41,6 +52,16 @@ namespace CwpInspect
         {
             ["AutoTemp"] = "Reactor", ["TargetFissionRate"] = "Reactor", ["FissionRate"] = "Reactor", ["TargetTurbineOutput"] = "Reactor",
             ["PowerOn"] = "Reactor", ["RechargeSpeed"] = "Batteries", ["IsOn"] = "Relays",
+            ["AutoPilot"] = "Helm", ["MaintainPos"] = "Helm", ["PosToMaintain"] = "Helm", ["LevelStartSelected"] = "Helm",
+            ["LevelEndSelected"] = "Helm", ["TargetVelocity"] = "Helm", ["SteeringInput"] = "Helm", ["DockingModeEnabled"] = "Helm",
+            ["FlowPercentage"] = "Pumps",
+        };
+
+        /// <summary>2.22.10: the called methods that are write points (Steering's destination and hold calls), and their flag.</summary>
+        private static readonly Dictionary<string, string> Calls = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["SetDestinationLevelStart"] = "Helm", ["SetDestinationLevelEnd"] = "Helm", ["SetDestinationTactical"] = "Helm",
+            ["SetMaintainPosition"] = "Helm",
         };
 
         /// <summary>Adds one problem per write point outside its writer's files and per flag missing from a domain's Writes; returns the write points looked at.</summary>
@@ -63,14 +84,24 @@ namespace CwpInspect
                 {
                     if (call.Expression is not MemberAccessExpressionSyntax m) { continue; }
                     string name = m.Name.Identifier.Text;
-                    string flag = name == "TrySetState" ? "Doors" : name == "Invoke" && m.Expression.ToString() == "WasPlayerSetter" ? "Reactor" : null;
+                    string flag = name == "TrySetState" ? "Doors" : name == "Invoke" && m.Expression.ToString() == "WasPlayerSetter" ? "Reactor"
+                        : Calls.TryGetValue(name, out var called) ? called : null;
                     if (flag == null) { continue; }
                     looked++;
                     if (!dev && !Allowed(flag, path)) { problems.Add($"CWP120 {At(call)}: {m} writes a {flag} device outside its single writer ({Files(flag)}): go through the writer"); }
                 }
+                SemanticModel model = null;
                 foreach (var assign in node.DescendantNodes().OfType<AssignmentExpressionSyntax>())
                 {
-                    if (assign.Left is not MemberAccessExpressionSyntax m || !Members.TryGetValue(m.Name.Identifier.Text, out var flag)) { continue; }
+                    if (assign.Left is not MemberAccessExpressionSyntax m) { continue; }
+                    // 2.22.10: IsActive is every component's; only a Pump's is a pump write (the receiver's type, semantically).
+                    if (!Members.TryGetValue(m.Name.Identifier.Text, out var flag))
+                    {
+                        if (m.Name.Identifier.Text != "IsActive") { continue; }
+                        model ??= compilation.GetSemanticModel(tree);
+                        if (model.GetTypeInfo(m.Expression).Type?.Name != "Pump") { continue; }
+                        flag = "Pumps";
+                    }
                     looked++;
                     if (!dev && !Allowed(flag, path)) { problems.Add($"CWP120 {At(assign)}: {m} = … writes a {flag} device outside its single writer ({Files(flag)}): go through the writer"); }
                 }

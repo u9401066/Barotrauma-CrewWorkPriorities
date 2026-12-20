@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Pump()
         {
-            if (Querying || !Config.Enabled || !Config.IsAuthority || queued.Count == 0) { return; }
+            if (Querying || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
             if (now != frameAt)
             {
@@ -61,6 +61,8 @@ namespace CrewWorkPriorities
             long budget = Stopwatch.Frequency * BudgetMs / 1000;
             if (frameSearches >= perFrame || frameTicks >= budget) { return; }
             Sync(now);
+            if (Leases.Count > 0) { Audit(now); }
+            if (queued.Count == 0) { return; }
             while (frameSearches < perFrame && frameTicks < budget && Dequeue(out var key))
             {
                 long started = Perf.Begin();
@@ -235,34 +237,113 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The live check's comparison (§15.3 "within 25 %"): the cached seconds for <paramref name="bot"/> to
-        /// <paramref name="toHull"/> and one fresh search from where it stands with its own node penalties. False: nothing to
-        /// compare (no route cached yet, no anchor, no path). Runs one search: only from the live check.
+        /// The comparison of a cached route with one fresh vanilla search (§15.3 "within 25 %"; 2.22.10 selfcheck-11, SPEC-2.22.10
+        /// §3.8): both from the start room's anchor to the end room's, with <paramref name="bot"/>'s own node penalties, so
+        /// the cache's straight leg to the anchor is not part of the difference. <paramref name="cached"/> and
+        /// <paramref name="fresh"/> are that walk's seconds (route plus closed doors). A pair off by more than the tolerance
+        /// <see cref="MissesToDrop"/> times in a row is dropped and searched again (<see cref="Note"/>). False: nothing to
+        /// compare (no route cached yet, no anchor, no path). Runs one search: from the live check and the audit only (set up as
+        /// <see cref="Search"/> is, Ref R1: IndoorsSteeringManager.cs :209-216, PathFinder.cs :182).
         /// </summary>
         internal static bool Verify(Character bot, Hull toHull, out float cached, out float fresh)
         {
             cached = fresh = float.NaN;
-            if (bot?.CurrentHull == null || toHull == null || Querying) { return false; }
+            if (bot?.CurrentHull is not Hull fromHull || toHull == null || Querying) { return false; }
             var route = Find(bot, toHull.ID, running: false, out _, out float speed);
-            if (route == null || route.Unreachable) { return false; }
-            cached = Seconds(bot, toHull.ID, running: false);
+            if (route == null || route.Unreachable || route.NoPath) { return false; }
             var own = (bot.AIController as HumanAIController)?.PathSteering?.PathFinder;
+            var a = Anchor(fromHull);
             var b = Anchor(toHull);
-            if (own == null || b == null) { return false; }
+            if (own == null || a == null || b == null) { return false; }
+            cached = route.Length / speed + route.Doors * Weights.Default.DoorSeconds;
             finder ??= new PathFinder(WayPoint.WayPointList.FindAll(wp => wp.SpawnType == SpawnType.Path), isCharacter: true);
             finder.GetNodePenalty = own.GetNodePenalty;
             finder.GetSingleNodePenalty = own.GetSingleNodePenalty;
-            var host = bot.Submarine;
+            // As Search sets them (the host is the start anchor's sub, the outside penalty by the route's class).
+            var host = a.Submarine;
             finder.InsideSubmarine = host != null && !(host.Info?.IsRuin ?? false);
-            finder.ApplyPenaltyToOutsideNodes = host != null && !bot.IsProtectedFromPressure;
+            finder.ApplyPenaltyToOutsideNodes = host != null && route.Class == Plain;
             var end = Submarine.GetRelativeSimPosition(b.SimPosition, host, b.Submarine);
             SteeringPath path;
             Querying = true;
-            try { path = Compat.FindPath(finder, bot.SimPosition, end, host, null, null, bot.CurrentHull); }
+            try { path = Compat.FindPath(finder, a.SimPosition, end, host, null, null, fromHull); }
             finally { Querying = false; }
             if (path == null || path.Unreachable) { return false; }
             fresh = path.TotalLength / speed + DoorsOn(path) * Weights.Default.DoorSeconds;
+            Note((route.From, route.To, route.Class), cached, fresh);
             return true;
+        }
+
+        /// <summary>Percent the cached walk may differ from the fresh one (the live check's 25 %).</summary>
+        private const int MissPercent = 25;
+        /// <summary>Seconds the cached walk may differ from the fresh one at least (the live check's 2 s).</summary>
+        private const int MissSlackSeconds = 2;
+        /// <summary>2.22.10 (selfcheck-11): misses in a row after which a room pair's route is dropped and searched again.</summary>
+        internal const int MissesToDrop = 3;
+        /// <summary>Seconds between two audits (one compared route each, while bots hold leases).</summary>
+        private const double AuditGap = 30;
+        /// <summary>Misses in a row per room pair and class (cleared with the routes).</summary>
+        private static readonly Dictionary<(int, int, byte), int> misses = new Dictionary<(int, int, byte), int>();
+        /// <summary>The next audit's game time.</summary>
+        private static double nextAudit;
+        /// <summary>The lease table index the next audit starts at (round-robin).</summary>
+        private static int auditAt;
+        /// <summary>Routes dropped this round after <see cref="MissesToDrop"/> misses in a row.</summary>
+        internal static int Dropped { get; private set; }
+        /// <summary>Comparisons with vanilla made this round (the audit and the live check).</summary>
+        internal static int Compared { get; private set; }
+
+        /// <summary>
+        /// Counts one comparison: a miss (off by more than <see cref="MissPercent"/> % and <see cref="MissSlackSeconds"/> s)
+        /// adds to the pair's run, a match ends it; the <see cref="MissesToDrop"/>-th miss in a row drops the route (the next
+        /// query searches it again, with the current doors and penalties).
+        /// </summary>
+        private static void Note((int, int, byte) key, float cached, float fresh)
+        {
+            Compared++;
+            bool off = Math.Abs(cached - fresh) > Math.Max(fresh * MissPercent / 100, MissSlackSeconds);
+            if (!off) { misses.Remove(key); return; }
+            misses.TryGetValue(key, out int run);
+            if (++run < MissesToDrop) { misses[key] = run; return; }
+            misses.Remove(key);
+            routes.Remove(key);
+            Dropped++;
+        }
+
+        /// <summary>
+        /// 2.22.10 (selfcheck-11): every <see cref="AuditGap"/> s one leased bot's cached walk to its work's room is compared
+        /// with vanilla (<see cref="Verify"/>), round-robin over the lease table, so a persistently-off pair is dropped within
+        /// a few minutes rather than only by the round's live check. One search per audit, inside the pump's frame budget.
+        /// </summary>
+        private static void Audit(double now)
+        {
+            if (!Cadence.Due(ref nextAudit, now, AuditGap)) { return; }
+            var table = Leases.Table;
+            for (int tried = 0; tried < table.Count; tried++)
+            {
+                var lease = table[(auditAt + tried) % table.Count];
+                var bot = lease?.Bot;
+                if (bot == null || bot.IsPlayer || lease.Offer.SiteHull <= 0 || bot.CurrentHull == null || bot.CurrentHull.ID == lease.Offer.SiteHull) { continue; }
+                if (Leases.HullOf(lease.Offer.SiteHull) is not Hull site) { continue; }
+                auditAt = (auditAt + tried + 1) % Math.Max(1, table.Count);
+                long started = Perf.Begin();
+                Verify(bot, site, out _, out _);
+                frameTicks += Perf.Begin() - started;
+                frameSearches++;
+                return;
+            }
+        }
+
+        /// <summary>Forgets the misses (the routes were dropped).</summary>
+        private static void ClearMisses() => misses.Clear();
+
+        /// <summary>Round start: the audit's clock and counters from zero.</summary>
+        private static void ResetAudit()
+        {
+            misses.Clear();
+            nextAudit = 0;
+            auditAt = 0;
+            Dropped = Compared = 0;
         }
 
         /// <summary>Closed doors on a path.</summary>

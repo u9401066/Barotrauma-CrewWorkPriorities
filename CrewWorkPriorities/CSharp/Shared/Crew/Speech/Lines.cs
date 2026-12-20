@@ -36,8 +36,27 @@ namespace CrewWorkPriorities
         /// The line <paramref name="id"/> in the speech language; in a language CWP doesn't ship (German, Japanese…) the
         /// English line; else <paramref name="zhTw"/>. Each (key, value) replaces "[key]". Never null; an empty id gives the fallback.
         /// </summary>
+        /// <remarks>2.22.10 K1: an id the speech language lacks (the zh-TW fallback is said) is counted (<see cref="Missing"/>).</remarks>
         public static string Get(string id, string zhTw, params (string Key, string Value)[] vars) =>
-            Fill(string.IsNullOrEmpty(id) ? zhTw ?? "" : Lookup(id, Language) ?? (LanguageShipped ? null : Lookup(id, Shipped[0])) ?? zhTw ?? "", vars);
+            Fill(string.IsNullOrEmpty(id) ? zhTw ?? "" : Lookup(id, Language) ?? (LanguageShipped ? null : Lookup(id, Shipped[0])) ?? Fallback(id, zhTw), vars);
+
+        /// <summary>Most missing ids kept for the self-check's list (the count goes on).</summary>
+        private const int MissingKept = 16;
+        /// <summary>2.22.10 K1 (§10.3 文字 (b)): ids said this round with the zh-TW fallback because the speech language lacks them.</summary>
+        private static readonly HashSet<string> missing = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>2.22.10 K1: ids said with the zh-TW fallback since the last <see cref="Forget"/> (a round start or a settings reload).</summary>
+        public static IReadOnlyCollection<string> Missing => missing;
+        /// <summary>2.22.10 K1: how many fallback sayings that was (every call, not every id).</summary>
+        public static int MissingSaid { get; private set; }
+
+        /// <summary>The speech language has no <paramref name="id"/>: counted (the first ids kept), and the zh-TW text stands in.</summary>
+        private static string Fallback(string id, string zhTw)
+        {
+            MissingSaid++;
+            if (missing.Count < MissingKept) { missing.Add(id); }
+            return zhTw ?? "";
+        }
 
         /// <summary>
         /// 2.22.8 review (experience-2): a free-text reason (zh-TW, from another module) inside a localized line. A Chinese speech
@@ -105,9 +124,6 @@ namespace CrewWorkPriorities
             (c >= '\u3000' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u4DBF') || (c >= '\u4E00' && c <= '\u9FFF') ||
             (c >= '\uF900' && c <= '\uFAFF') || (c >= '\uFF00' && c <= '\uFFEF');
 
-        /// <summary>The line exists in the speech language's Texts (smoke checks list the missing ones).</summary>
-        public static bool Has(string id) => !string.IsNullOrEmpty(id) && Lookup(id, Language) != null;
-
         /// <summary>The line exists in CWP's Texts of <paramref name="language"/> (smoke checks: every language shipped).</summary>
         public static bool HasIn(string id, string language) => !string.IsNullOrEmpty(id) && OwnText(id, language) != null;
 
@@ -126,7 +142,12 @@ namespace CrewWorkPriorities
         private static string GameLanguage => GameSettings.CurrentConfig.Language.Value.Value;
 
         /// <summary>Forgets the looked-up texts (settings reloaded, a new round).</summary>
-        public static void Forget() => cache.Clear();
+        public static void Forget()
+        {
+            cache.Clear();
+            missing.Clear();
+            MissingSaid = 0;
+        }
 
         /// <summary>The text of a line in a language, cached; null when that language's Texts don't have it.</summary>
         private static string Lookup(string id, string language)

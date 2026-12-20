@@ -114,10 +114,26 @@ namespace CrewWorkPriorities
         /// <summary>One crew member's reason id ("" for None or an unknown value).</summary>
         public static string PersonId(WhyId why) => (int)why < personIds.Length ? personIds[(int)why] : "";
 
-        /// <summary>A dead letter's reason in the speech language ("" for None).</summary>
-        public static string Of(WhyId why) => Id(why) is string id && id.Length > 0 ? Lines.Get(id, zh[(int)why]) : "";
+        /// <summary>
+        /// A dead letter's reason in the speech language ("" for None). 2.22.10 K1: a None asked here is counted
+        /// (<see cref="NoneSpoken"/>, self-check 文字 (a), the RESULT's why_none): a spoken reason must have an id.
+        /// </summary>
+        public static string Of(WhyId why) => Id(why) is string id && id.Length > 0 ? Lines.Get(id, zh[(int)why]) : Unnamed();
 
-        /// <summary>One crew member's reason in the speech language ("" for None).</summary>
-        public static string Person(WhyId why) => PersonId(why) is string id && id.Length > 0 ? Lines.Get(id, personZh[(int)why]) : "";
+        /// <summary>One crew member's reason in the speech language ("" for None, counted as <see cref="Of"/> does).</summary>
+        public static string Person(WhyId why) => PersonId(why) is string id && id.Length > 0 ? Lines.Get(id, personZh[(int)why]) : Unnamed();
+
+        /// <summary>2.22.10 K1: reasons asked for a spoken line without an id this round (self-check 文字 (a); must stay 0).</summary>
+        public static int NoneSpoken { get; private set; }
+
+        /// <summary>A reason without an id was asked for a spoken line: counted, and nothing is said for it.</summary>
+        private static string Unnamed()
+        {
+            NoneSpoken++;
+            return "";
+        }
+
+        /// <summary>Round start (WorkBoard's reset): the count starts over.</summary>
+        internal static void Reset() => NoneSpoken = 0;
     }
 }

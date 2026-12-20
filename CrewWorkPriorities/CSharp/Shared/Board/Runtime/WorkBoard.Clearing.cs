@@ -147,6 +147,40 @@ namespace CrewWorkPriorities
             if (consider && made == 0 && offer.Class == WorkClass.Life && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
         }
 
+        /// <summary>2.22.10 (selfcheck-10): bids this round left out by <see cref="DockScope"/> (a station bot, per offer and tick).</summary>
+        internal static int DockScoped { get; private set; }
+
+        /// <summary>
+        /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; approximation A-10.10): while docked to our station and the ship is calm
+        /// (<see cref="ShipMode.Calm"/>), a crew sub's upkeep or chore (not the home-port kinds Keep, Deliver and Restock) is
+        /// bid on by the bots aboard, not by the bots in the station, as the station's own kinds already scope the bots
+        /// aboard. Only when at least one bot outside the station passed the free test: the work never goes unbid because of
+        /// it. Life, ship and station work is never scoped. No allocation (the candidates are compacted in place).
+        /// </summary>
+        private static void DockScope(in WorkOffer offer)
+        {
+            if (candidates.Count < 2 || offer.PinnedTo != 0 || offer.Class < WorkClass.Upkeep) { return; }
+            var kind = offer.Key.Kind;
+            if (kind == WorkKind.Keep || kind == WorkKind.Deliver || kind == WorkKind.Restock) { return; }
+            if (HomeScope.Station == null || !HomeScope.Joined || !ShipMode.Calm) { return; }
+            var site = Leases.HullOf(offer.SiteHull)?.Submarine;
+            if (site == null || !WorldState.IsCrewSub(site)) { return; }
+            int aboard = 0;
+            foreach (var bot in candidates)
+            {
+                if (!HomeScope.InStation(bot)) { aboard++; }
+            }
+            if (aboard == 0 || aboard == candidates.Count) { return; }
+            int keep = 0;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (HomeScope.InStation(candidates[i])) { continue; }
+                candidates[keep++] = candidates[i];
+            }
+            DockScoped += candidates.Count - keep;
+            candidates.RemoveRange(keep, candidates.Count - keep);
+        }
+
         /// <summary>One bidding pass with this need; the number of finite bids (-1: a strike stopped it).</summary>
         private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need)
         {
@@ -158,6 +192,7 @@ namespace CrewWorkPriorities
                 try { if (Roster.WhyNot(bot, need) == null) { candidates.Add(bot); } }
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }
+            DockScope(offer);
             // 2.21.1 (4f, 4d): a bot just handed this task over as stuck ("換人吧") isn't bid again while someone else can.
             if (Leases.AnyStalled && candidates.Count > 1 && candidates.Exists(b => !Leases.StalledRecently(b, key))) { candidates.RemoveAll(b => Leases.StalledRecently(b, key)); }
             rowsNow.Clear();
@@ -176,7 +211,7 @@ namespace CrewWorkPriorities
                     if (!TryAppraise(bot, offer, spec, StakeOf(offer), seconds, out var a)) { return -1; }
                     appraisals[(bot.ID, key)] = a;
                     if (!float.IsNaN(a.Seconds)) { secondsTo[(bot.ID, key)] = a.Seconds; }
-                    pending.Add(new BidderCell(bot, a, ClearingHouse.NeutralBid(offer, a.Seconds)));
+                    pending.Add(new BidderCell(bot, a));
                     continue;
                 }
                 float neutral = ClearingHouse.NeutralBid(offer, seconds);
@@ -311,6 +346,7 @@ namespace CrewWorkPriorities
             boardBids.Clear();
             leaseRows.Clear();
             candidates.Clear();
+            DockScoped = 0;
             verdicts.Clear();
             askedDry.Clear();
             secondsTo.Clear();

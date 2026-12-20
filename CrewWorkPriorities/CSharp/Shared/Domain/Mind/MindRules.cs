@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
         private static float Reluctance(WorkKind kind, in TraitVector v, MindState state, float s, in MindContext ctx)
         {
             float morale = MoraleFactor(state);
-            float aversion = Aversion(state, s, ctx.StateScale);
+            float aversion = Aversion(state, s);
             float danger = ctx.Danger ? v.Risk * aversion - 1f : 0f;
             float tired = Math.Max(0f, state.Fatigue - 50f) / 50f / Math.Max(0.5f, v.Stamina);
             float confidence = ConfidenceOf(state, kind) - 1f;
@@ -133,16 +133,13 @@ namespace CrewWorkPriorities
             return float.IsNaN(shifted) || float.IsInfinity(shifted) ? neutral : shifted;
         }
 
-        /// <summary>Stress above 50 raises risk aversion, at most ×1.5 (DESIGN P.3).</summary>
-        public static float Aversion(MindState state) => state == null ? 1f : 1f + 0.5f * Math.Max(0f, Math.Min(100f, state.Stress) - 50f) / 50f;
-
         /// <summary>
-        /// 2.21.1 (3a): the aversion at strength <paramref name="s"/>: 1 + k · 0.5 · (stress − 50) / 50 when
-        /// <paramref name="scaled"/> (k = <see cref="StateK"/>: a neutral bot on three bots never reaches the danger line),
-        /// else <see cref="Aversion(MindState)"/>.
+        /// 2.21.1 (3a): stress above 50 raises risk aversion (DESIGN P.3), at strength <paramref name="s"/>:
+        /// 1 + k · 0.5 · (stress − 50) / 50 (k = <see cref="StateK"/>: at most ×1.5; a neutral bot on three bots never reaches
+        /// the danger line). 2.22.10 (K1): always scaled (statescale retired in 2.22.9).
         /// </summary>
-        public static float Aversion(MindState state, float s, bool scaled) =>
-            !scaled || state == null ? Aversion(state) : 1f + StateK(s) * 0.5f * Math.Max(0f, Math.Min(100f, state.Stress) - 50f) / 50f;
+        public static float Aversion(MindState state, float s) =>
+            state == null ? 1f : 1f + StateK(s) * 0.5f * Math.Max(0f, Math.Min(100f, state.Stress) - 50f) / 50f;
 
         /// <summary>Morale scales initiative and helpfulness 0.8..1.2 (1 at the resting 60).</summary>
         public static float MoraleFactor(MindState state) => state == null ? 1f : Math.Max(0.8f, Math.Min(1.2f, 1f + 0.2f * (state.Morale - 60f) / 40f));

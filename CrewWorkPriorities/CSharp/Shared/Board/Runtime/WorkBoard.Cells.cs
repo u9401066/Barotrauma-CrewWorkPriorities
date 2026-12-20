@@ -18,15 +18,12 @@ namespace CrewWorkPriorities
             public readonly Character Bot;
             /// <summary>Its appraisal.</summary>
             public readonly Appraisal Appraisal;
-            /// <summary>The base neutral bid (points), the cell when lives is off.</summary>
-            public readonly float Neutral;
 
             /// <summary>A pending cell.</summary>
-            public BidderCell(Character bot, in Appraisal appraisal, float neutral)
+            public BidderCell(Character bot, in Appraisal appraisal)
             {
                 Bot = bot;
                 Appraisal = appraisal;
-                Neutral = neutral;
             }
         }
 

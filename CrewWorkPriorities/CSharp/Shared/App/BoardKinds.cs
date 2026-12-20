@@ -13,24 +13,24 @@ namespace CrewWorkPriorities
         /// <summary>Defines every 2.21.0 kind's spec and the console's delegates.</summary>
         public static void Connect()
         {
-            Executor.Define(Patients.SelfCareSpec());
+            Executor.Define(Patients.SelfCareSpec()); // V3 no-risk: pinned to the bot treating itself where it stands (no trip to cap).
             Executor.Define(Patients.HelpSpec());
             // 2.22.6 (C0, SPEC-2.22.6 §3.3; K1): Treat, Carry and SeekCare board-solved. 2.22.9 (K2 merge, NOTES-K2 §2): the
             // 2.21.0 owner specs are gone (rescueboard retired); these are the kinds' only specs.
             Executor.Define(Patients.TreatBoardSpec());
             Executor.Define(Patients.CarryBoardSpec());
             Executor.Define(Patients.SeekCareBoardSpec());
-            Executor.Define(Gunnery.GunSpec());
-            Executor.Define(Gunnery.WatchSpec());
+            Executor.Define(Gunnery.GunSpec()); // V3 no-risk: owner-solved: Gunnery seats the gunner by its own post test (board-2 Gun is K2's).
+            Executor.Define(Gunnery.WatchSpec()); // V3 no-risk: owner-solved: Gunnery seats the watch by its own post test (board-2 Watch is K2's).
             Executor.Define(Gunnery.StandbySpec());
             Executor.Define(HelmWatch.HelmSpec());
-            Executor.Define(DivingGear.SuitUpSpec());
-            Executor.Define(DivingGear.StowSuitSpec());
+            Executor.Define(DivingGear.SuitUpSpec()); // V3 no-risk: pinned to the bot putting on its own suit (it makes the bot safer).
+            Executor.Define(DivingGear.StowSuitSpec()); // V3 no-risk: pinned to the bot taking off its own suit, only where the air is safe.
             // 2.22.8 (C0, SPEC-2.22.8 §3.7; K3): the reactor's single owner (C0: the 2.22.5 warden spec it wraps).
             Executor.Define(ReactorOwner.Spec());
             Executor.Define(Minds.CoverSpec());
-            Executor.Define(ClaimSpec(WorkKind.FireTeam));
-            Executor.Define(ClaimSpec(WorkKind.DamageDuty));
+            Executor.Define(ClaimSpec(WorkKind.FireTeam)); // V3 no-risk: a claim its owner registers after its own test (the board's FireTeam spec is board-solved).
+            Executor.Define(ClaimSpec(WorkKind.DamageDuty)); // V3 no-risk: a claim its owner registers after its own test (the board's DamageDuty spec is board-solved).
             // 2.22.8 (C0, SPEC-2.22.8 §3.1, §3.2, §3.6; K1, K2): FireTeam and DoorJob board-solved, each defined after the claim spec
             // (or the default) so it is asked first and holds only while its BoardDecides does (fireboard, doorboard; C0: never).
             // Their When must not read Executor.Spec of their own kind.
@@ -66,6 +66,10 @@ namespace CrewWorkPriorities
             Labels.For = ObjectiveLabels.For;
             // 2.22.1 母港自主: the sub watch and the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
             Executor.Define(SubWatch.KeepSpec());
+            // 2.22.10 (K1, SPEC-2.22.10 §3.2 V1, CWP121): the two kinds that had only the executor's made-up default spec get it
+            // by name (the same new KindSpec(kind) the default makes: behaviour-equal), so every kind is registered here.
+            Executor.Define(new KindSpec(WorkKind.Relief)); // V3 no-risk: a request a mind or a feature makes for its holder's task; the board grants nothing.
+            Executor.Define(new KindSpec(WorkKind.Errand)); // V3 no-risk: a feature's one-bot claim registered after its own free test; the board grants nothing.
             Executor.Define(HomeJobs.Spec(WorkKind.Deliver));
             Executor.Define(HomeJobs.Spec(WorkKind.Restock));
             // The minds' appraisal of a boss fight (Board can't name Combat).

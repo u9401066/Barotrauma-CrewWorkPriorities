@@ -11,15 +11,6 @@ namespace CrewWorkPriorities
         public const int ChurnCap = 2;
 
         /// <summary>
-        /// Decides the grants for <paramref name="offers"/> from <paramref name="bids"/>, given the current
-        /// <paramref name="leases"/> (a holder keeps its task unless another cell beats it plus its stick and its tenure is
-        /// over, or an emergency). Players' rows are never granted. Without the decline times of the overload the floor
-        /// drafts at once when every feasible bidder declined.
-        /// </summary>
-        public static ClearingPlan Solve(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
-            IReadOnlyList<LeaseRow> leases, double now) => Solve(offers, members, bids, leases, now, null);
-
-        /// <summary>
         /// The clearing (IMPL.md 3.3): the matrix (<see cref="ClearingMatrix.Build"/>), the assignment with the highest total
         /// (<see cref="Assign"/>), at most <see cref="ChurnCap"/> non-emergency transfers (the ones with the least gain are
         /// undone: their holder keeps the task), then one grant per bot that got a slot, in key order (a grant to the

@@ -161,9 +161,6 @@ namespace CrewWorkPriorities
         /// <summary>Self-check (e): the longest a checklist stayed Running or Overdue while the ship was not quiet this round (s).</summary>
         internal static double MaxUnquiet { get; private set; }
 
-        /// <summary>Self-check: the machine's spec problem (null: it holds; no machine built yet: null).</summary>
-        internal static string MachineProblem => machine?.Problem;
-
         /// <summary>Self-check: how many checklists are live now.</summary>
         internal static int Live => lists.Count;
     }
