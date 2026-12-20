@@ -209,9 +209,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.9 recheck 4 (r4a-2): <paramref name="bot"/> is the hands of <paramref name="p"/>'s operation (its surgeon, or its
         /// closer once one took over): the dose self-checks exempt only the operation's own doses, not a Treat medic's.
+        /// Recheck 5 (r5a-3): and only while those hands are at work on it (<see cref="Present"/>; the operation's own doses
+        /// come from its Act, so they stay exempt): a former surgeon granted Treat on an incision left open is checked.
         /// </summary>
         internal static bool OperatedBy(Character p, Character bot) =>
-            p != null && bot != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && op.Hands == bot;
+            p != null && bot != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && op.Hands == bot && Present(op, Timing.TotalTime);
 
         /// <summary>A bot that can work: there, alive and not down.</summary>
         private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;

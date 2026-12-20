@@ -142,6 +142,8 @@ namespace CrewWorkPriorities
             // 2.22.9 (K3 merge, NOTES-K3 §1, §3.10): the crew sortie's open hands count against the WaterFromAboard budget with
             // the water places (the clearing's budget post-pass reads the Job kind's spec).
             BoardJobs.JobBudget = Escort.SortieBudget;
+            // 2.22.9 recheck 5 (r5a-1): only a grantee still aboard counts against that budget.
+            WorkBoard.AtHome = HomeScope.IsAtHome;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run).
             // R36 kept jobswave2 2.22.10

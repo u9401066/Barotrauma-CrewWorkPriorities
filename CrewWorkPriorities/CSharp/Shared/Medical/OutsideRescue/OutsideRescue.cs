@@ -111,7 +111,8 @@ namespace CrewWorkPriorities
         /// candidates. 2.22.9 (D1, &lt;CareFixes rescueboard&gt; retired): the rescuer comes only from the board's job source
         /// (Publish, OutsideRescue.Board.cs); with the board's jobs off or the Job kind isolated or handed to vanilla nobody is
         /// sent by CWP. Publish runs only while the board's jobs are on, so this always-called second ends the runs left over
-        /// then (recheck 4, r4b-1: no stale wait, red late line or F3 status while vanilla is in charge). The 2.22.5 own pick,
+        /// then (recheck 4, r4b-1: no stale wait, red late line or F3 status while vanilla is in charge; recheck 5, r5a-2: with
+        /// the waits and pauses it wrote). The 2.22.5 own pick,
         /// its prune and its claim are deleted.
         /// </summary>
         public static void Update()
@@ -124,6 +125,11 @@ namespace CrewWorkPriorities
             {
                 if (runList.Count > 0) { CancelRuns("出艙救援交給原版"); }
                 PruneQuiet(false);
+                // Recheck 5 (r5a-2): the board-era waits and give-up pauses go too (nothing refreshes them while vanilla is in
+                // charge, so F3 and the care plan would keep an old 等待 or 稍後重試 line).
+                waits.Clear();
+                waitNoted.Clear();
+                cooldowns.Clear();
             }
             if (!Config.Enabled || !Settings.Enabled || Submarine.MainSub == null)
             {

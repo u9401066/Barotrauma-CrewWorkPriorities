@@ -3,6 +3,8 @@
 // that this plan did not grant again count first, then drafted grants, then by bid. A dropped grant is not made; its offer
 // stays open for the next solve. Board names no feature: groups are numbers (BudgetGroup), their words are the feature's.
 // Approximation A-9.3: greedy in value order, not a constrained optimum (stable: the hold bonus keeps the incumbent).
+using Barotrauma;
+using System;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -22,6 +24,12 @@ namespace CrewWorkPriorities
         private static readonly List<int> droppedGroup = new List<int>();
         /// <summary>The keys whose grant a budget dropped this solve, with the group (the dead letter's reason).</summary>
         private static readonly Dictionary<WorkKey, int> droppedKeys = new Dictionary<WorkKey, int>();
+
+        /// <summary>
+        /// 2.22.9 recheck 5 (r5a-1), set by App/Wiring (HomeScope.IsAtHome): the bot is aboard its home ship. A budgeted grant
+        /// to a bot already out takes nobody from aboard, so it is not counted (null: every grantee counts).
+        /// </summary>
+        internal static Func<Character, bool> AtHome;
 
         /// <summary>Grants dropped by a budget this round, all groups.</summary>
         internal static int BudgetCuts { get; private set; }
@@ -56,6 +64,12 @@ namespace CrewWorkPriorities
                 bool keep = budget.Group != BudgetGroup.None && HoldsNow(g.MemberId, g.Key);
                 // Recheck 4 (r4b-2): a keep by a holder already away takes nobody from the group: not counted.
                 if (keep && budget.HolderAway) { (budget, keep) = (GrantBudget.NoBudget, false); }
+                // Recheck 5 (r5a-1): nor does a grant to a bot already out (a hand-over between two bots outside, or an
+                // unheld place to one outside): only a grantee still aboard leaves the ship.
+                if (!keep && budget.Group != BudgetGroup.None && AtHome != null && Member(g.MemberId) is Character grantee && !AtHome(grantee))
+                {
+                    budget = GrantBudget.NoBudget;
+                }
                 any |= budget.Group != BudgetGroup.None;
                 budgetGrants.Add(keep ? Incumbent(g) : g);
                 budgetCaps.Add(budget);

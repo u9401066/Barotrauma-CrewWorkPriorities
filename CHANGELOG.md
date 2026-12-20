@@ -165,6 +165,12 @@ evidence yet stay until 2.22.10 decides them.
   the way" in F3 or the late-work monitor while vanilla is in charge).
 - Keep aboard: a water place or sortie handed from a bot already outside to a bot still aboard now counts as a new
   departure, so `<Escort keepaboard>` holds when several bots are sent in one go.
+- Keep aboard: a water place or sortie handed to a bot that is already outside is no longer counted against
+  `<Escort keepaboard>` (nobody leaves the ship), so it is not dropped and does not use up the last spare hand.
+- Outside rescue: when vanilla takes over, the old "waiting: X still nearby" and "failed, retrying later" lines are
+  cleared from F3 and the care plan too.
+- Dose self-checks: a former surgeon who now treats the patient as a medic (the operation stopped, the incision still
+  open) is checked like any other medic.
 
 ## [2.22.8] - 2026-12-19
 
