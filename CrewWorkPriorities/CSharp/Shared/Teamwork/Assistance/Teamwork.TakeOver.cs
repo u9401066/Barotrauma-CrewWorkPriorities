@@ -33,6 +33,7 @@ namespace CrewWorkPriorities
                         OfferHelp(Kind.TakeOver, key, fixer, item, TakeOverPriority, TakeOverCooldown, item.Name, $"修 {item.Name} 的成功率只有 {mine:P0}", accept, now);
                         continue;
                     }
+                    if (HelpToVanilla) { continue; }
                     var helper = PickHelper(item.WorldPosition, TakeOverPriority, accept,
                         c => Distance(c.WorldPosition, item.WorldPosition) - r.DegreeOfSuccess(c) * 1000f, except: fixer);
                     if (helper == null) { continue; }

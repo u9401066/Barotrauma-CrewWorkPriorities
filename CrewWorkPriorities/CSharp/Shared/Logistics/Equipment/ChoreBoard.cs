@@ -3,7 +3,7 @@
 // due, where, how) and its executing objective; the board picks who goes and when. The pattern is MedicalCrafting.Board's
 // (2.22.6): the grant runs the feature's old start for the granted bot without its errand claim, and the lease watches the
 // objective that start added (Bound). With <BoardFixes jobswave2> off, or the board's jobs off, every feature runs its
-// 2.22.6 pick and claim (tagged "// R34 legacy jobswave2").
+// 2.22.6 pick and claim (tagged "// R36 kept jobswave2 2.22.10").
 using Barotrauma;
 
 namespace CrewWorkPriorities

@@ -595,6 +595,13 @@ flowchart TD
   回傳前就觸發 `OnDeath`，所以 `DamageLimb` 的 postfix 在死亡之後才跑：致命的那一槍要在攻擊的 prefix 記下
   （Character.cs :5593–5706；CharacterHealth.cs :663、:1184–1191、:1231）。（Ref R120）
 
+## 工作目標的取消選取（2.22.9）
+
+- **只有最上層的工作目標會被取消選取。** `AIObjectiveManager` 只對前一個目前目標呼叫 `OnDeselected`（AIObjectiveManager.cs :263）；
+  子目標只在它自己的上層重排子目標、而且被兄弟目標取代時才收到 `OnDeselected`（AIObjective.cs :294），基底的 `OnDeselected`（:556）
+  不會往下傳。所以 CWP 的行程排在 `AIObjectiveRescueAll` 前面時，底下的 `AIObjectiveRescue` 不會直接被通知；拖著的病人會不會因此
+  被放下還沒證實（2.22.9 審查 board-2，留給 2.22.10）。（Ref R136）
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

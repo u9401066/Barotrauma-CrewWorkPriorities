@@ -358,7 +358,7 @@ namespace CrewWorkPriorities
         internal static string SaleCommand(string args)
         {
             if (!Config.IsAuthority) { return "[CWP] 只有主機端能指定待售櫃（請在 server 主控台執行）"; }
-            if (!RoomOn) { return "[CWP] 待售櫃沒開（<StockFixes storage=\"false\">，或這局是 cwp_board legacy）"; }
+            if (!RoomOn) { return "[CWP] 待售櫃沒開（<StockFixes storage=\"false\">）"; }
             var parts = (args ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             EnsureMap(Timing.TotalTime);
             if (parts.Length == 0)

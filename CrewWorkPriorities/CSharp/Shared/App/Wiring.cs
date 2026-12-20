@@ -13,6 +13,7 @@ namespace CrewWorkPriorities
             DomainHost.Use(DomainList.Create());
             // 2.22.9 C0 (SPEC-2.22.9 §3.2, §9): the retired-settings note in the speech language (Foundation cannot see Crew).
             SectionReader.Say = Lines.Get;
+            SectionReader.Language = () => Lines.Language;
 
             // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
             // its next use (derive="false" or a medical.xml change applies now, not a round later).
@@ -142,7 +143,7 @@ namespace CrewWorkPriorities
             // the water places (the clearing's budget post-pass reads the Job kind's spec).
             BoardJobs.JobBudget = Escort.SortieBudget;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
-            // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run). // R34 legacy jobswave2
+            // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run).
             // R36 kept jobswave2 2.22.10
             BoardJobs.LegacyClaim = (bot, job, objective, lapse) =>
             {

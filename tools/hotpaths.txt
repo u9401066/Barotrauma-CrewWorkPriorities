@@ -73,3 +73,13 @@ DoorTouch.Saw
 DoorGate.Press
 DeviceWrites.Record
 DoorTouch.Pressed
+# 2.22.9 review (spec-16, SPEC-2.22.9 §11): the budget post-pass, the surgery publisher and appraisals, the spare-hands count
+# (keepaboard's cap) and the suit-hold test (no lambdas, no LINQ, no allocations; their owners keep them so).
+WorkBoard.BudgetPass
+WorkBoard.BudgetOf
+SurgeryJobs.Offer
+SurgeryJobs.AppraiseOperate
+SurgeryJobs.AppraiseClose
+Boarding.SpareHands
+DivingGear.HeldForCarry
+DivingGear.TankOutlasts

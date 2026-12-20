@@ -1,11 +1,11 @@
 # Roadmap
 
-What comes after 2.22.7, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.22.9, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-19):** 2.22.7 is released (tag `v2.22.7`; it includes 2.22.6.1 and the 12-18 fixes). 2.22.8 is built
-and reviewed on `dev-2.22` (version 2.22.8, not released yet). 2.22.10 closes the 2.22 line.
+**Status (2026-12-21):** 2.22.8 is released (tag `v2.22.8`, 2026-12-21). 2.22.9 is built and reviewed on `dev-2.22`
+(version 2.22.9, not released yet); the owner has not played a round on 2.22.8 or 2.22.9 yet. 2.22.10 closes the 2.22 line.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -34,7 +34,8 @@ flowchart LR
   WF --> LS
   LS --> VO["vanilla objectives:<br/>extinguish, repair, move item"]
   PL["Players: counted, never assigned"] -.-> LS
-  LG["cwp_board legacy + restore switches"] -.->|"removed in 2.22.9 (D1)"| LS
+  LG["cwp_board legacy + evidenced restore switches"] -.->|"removed in 2.22.9 (D1)"| LS
+  KB["53 kept restore switches"] -.->|"decided in 2.22.10"| LS
 ```
 
 **How does each version get from plan to your game, and what stops it?**
@@ -73,10 +74,11 @@ flowchart TD
 | 2.22.6 | 2026-12-18 | Medical care on the board: one care plan per casualty |
 | 2.22.6.1 | 2026-12-18 | Hotfix from the 12-18 games: player surgery, table prep, cold storage, turret lanes, outpost carries (15 switches) |
 | 2.22.7 | 2026-12-19 | Logistics wave 2: the stock ledger, one executor, salvage of wrecks and ruins; outside rescue on by default (G15); the 12-18 storage and canister fixes |
+| 2.22.8 | 2026-12-21 | Fire team, doors, the reactor's single owner, starved loads, seal per gap; the 12-18 combat, medication and station fixes |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
-**Built and reviewed (2026-12-19), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). Everything
+**Released (2026-12-21).** What changed is in the [CHANGELOG](CHANGELOG.md). Everything
 planned here was built (packages K1-K6, decisions D-8.1 to D-8.41), with these deliberate cuts: `AIObjectiveSwapRod`
 stays the owner's rod executor (D-8.32), `ClaimBook` stays for the legacy switches (D-8.17), and foam is not a fire
 method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
@@ -98,24 +100,55 @@ method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 
-- `cwp_board legacy`, the `WorkBoard.Guard` fallbacks to 2.20.7 and the old "is this bot free" expressions go; a
-  failing stage returns its work to **vanilla**.
-- Every restore switch goes and its fix stays on; the retired keys are noted once and ignored, so old settings files
-  still load. Feature switches stay, and "off" means vanilla.
-- The old damage paths P1/P2 go here at the latest (earlier only with log evidence from a played round).
-- No lease requests outside the board (lint R23 at 0) and no mod names outside `Integrations/` (R26 at 0).
-- `tools/lint_cwp.py` stays (decision G10): the design's planned retirement waits for Roslyn analyzers that give the
-  same findings, and the pre-commit hook's LINT check keeps running the linter until then.
-- The settings window's old-path tab and the docs' "two paths" sections disappear.
-- Surgery's own surgeon pick may move onto the board (D-6.16: not before 2.22.9).
-- **From 2.22.7 (review):** the wave-2 features' private trip tables (refuel, sidearm, turret ammo, empties, overhaul,
-  quartermaster) fold into the board job's lifecycle and are deleted (D-7.2).
+**Built and reviewed (2026-12-21), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). D2 was met by
+the 12-18 rounds on 2.22.6 (P1 0 s, P2 0, executor fallbacks 0; the 2.22.7 and 2.22.8 entries were wrong to say no round
+had been played). The owner has not played 2.22.8, so the spec's fallback applied: only the restore switches with round
+evidence were retired.
 
-- **From 2.22.8 (review):** the crew sortie's ammo top-up runs during the sortie, not after the escort; live checks for
-  `armedwindow`, `escortgap`, `escortammo` and `stableline` (round-line counts only in 2.22.8); seal and reactor radio
-  lines keyed by their incident (D-8.37); line ids for reasons other modules give as free text (care plans, surgery);
-  `ClaimBook` deleted with the legacy switches; the owner's rod swap folded into `AIObjectiveSwap` (D-8.32).
+- `cwp_board legacy`, the `WorkBoard.Guard` fallbacks and the old "is this bot free" expressions are gone; a failing or
+  switched-off kind hands its work to **vanilla** (isolation, one red line). Done.
+- 97 restore switches and `<Board claims>` retired (always on; old settings files load, noted once, backed up per
+  version). 53 without evidence are kept until 2.22.10 (below). Done.
+- P1/P2 deleted; the shared judgement and the A2 seal safety stay. Done.
+- R23 at 2 (Gunnery's Ask, cut below; the jobswave2 errand registry, kept), R26 at 0, R36 at 0; R33-R35 tag exemptions
+  removed. `tools/lint_cwp.py` stays (G10). Done.
+- The docs' "two paths" sections are gone; the kept switches sit on the settings window's Advanced tab. Done.
+- Surgery's surgeon and closer are on the board (D-6.16). Done.
+- keepaboard is a budget on the board's solve; the suit trip waits for a carry in time; the helm has no old fallback. Done.
+- From 2.22.7: the refuel, sidearm, turret-ammo and empties trip tables folded (K4); overhaul and quartermaster moved
+  to 2.22.10. From 2.22.8: the seal lines keyed by the breach incident. The rest moved to 2.22.10 with reasons.
 
+## 2.22.10: consolidation
+
+### Left for later (2.22.9, with reasons)
+
+- **Gun and Watch solved by the board** (cut item 1): the seat planner is a joint plan over posts, the second gunner and
+  the sub watch, the F-4 rows need a played 2.22.8 round, and DivingGear still asks through `Gunnery.Ask` (lint R23 2).
+  `gun.none`, the 砲位 round line and the RESULT fields `gun_board`/`gun_none` wait with it, and so does A-9.1.
+- **The Overhaul and Quartermaster trip tables** (cut item 5): many readers each, no round on the folded tables yet.
+- **The rod swap folded into `AIObjectiveSwap` (D-8.32) and `ClaimBook` deleted (D-8.17):** both serve `reactorowner`,
+  `fireboard` and `doorboard`, which are kept switches.
+- **The crew sortie's ammo top-up during the sortie:** it races the escort kit, and `armoryammo` is a kept switch with no
+  round evidence.
+- **Live checks for `armedwindow`, `escortgap`, `escortammo` and `stableline`:** each needs a fight to observe; the round
+  line counts stay meanwhile.
+- **Reason ids for `medical.xml`'s `<Bed reason>` rows and other modules' free-text reasons:** a data-format change;
+  2.22.9 added `care.need.surgery` only, and a non-Chinese host still sees `care.why.busy` for a free-text reason.
+- **A reactor incident kind (D-8.37, second half):** the reactor has no incident machine; decide first whether it is one.
+- **`MindContext.StateScale` and `Pending.Neutral`:** dead after the legacy round went; removing them touches the minds'
+  tests of record.
+- **`<ReactorFuel warden="false">` or the fuel kind off still runs `<ReactorFuel>`'s own early swap:** decide whether that
+  becomes vanilla.
+- **The 53 kept restore switches** (`Fixes.KeptRestore`: jobswave2, fireboard, doorboard, reactorowner, weldboard,
+  helpboard, dockhulls, outsideretry, the 2.22.6.1 and 2.22.7 switches, the rest of 2.22.8's): each is retired when an
+  owner round on a version that contains it shows it on with no fallback or failure line (A-9.5), otherwise kept with a
+  reason.
+- **The optional `evac.carry.suitlater` line** (the carrier says it will suit up after the carry).
+- **board-2 (2.22.9 review, uncertain):** a dive trip added before the evacuation kept the carry is not held; whether
+  it drops the patient is unproven (vanilla deselects only the top-level objective, VANILLA-NOTES 2.22.9).
+- **D10 note:** the enemy vessel's states stay Watched (2.22.4 r2a-6); the Held list is a player's order, downed and docked.
+
+### Planned
 ## 2.22.10: consolidation
 
 - Cross-version invariants, each with a check: the board is the only broker, every work kind has a board spec, and so on.

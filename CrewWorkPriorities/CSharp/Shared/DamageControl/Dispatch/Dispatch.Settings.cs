@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
             public static int ReactorHands = 1;
             /// <summary>Hands for switching on the pumps while water comes in and there is power (0: nobody).</summary>
             public static int PumpHands = 1;
-            /// <summary>A bot changes jobs only for one this many seconds sooner.</summary>
-            public static float Margin = 10f;
             /// <summary>A job is kept at least this many seconds (unless the bot can't do it any more).</summary>
             public static float Hold = 10f;
             /// <summary>Clocks beyond this aren't urgent; those go in the fixed order (hull, fire, power, oxygen, the rest).</summary>
@@ -28,7 +26,9 @@ namespace CrewWorkPriorities
                 r.RetireWith("enabled", "設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）");
                 ReactorHands = r.Int("reactorhands", 1, 1, 3);
                 PumpHands = r.Int("pumphands", 1, 0, 2);
-                Margin = r.Float("margin", 10f, 0f, 60f);
+                // 2.22.9 review (settings-3, governance-11, experience-8): margin fed only the deleted P1/P2 pick (D-9.1); retired
+                // with one warning instead of a visible setting that does nothing.
+                r.RetireWith("margin", "設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉）");
                 Hold = r.Float("hold", 10f, 0f, 60f);
                 Horizon = r.Float("horizon", 600f, 60f, 3600f);
                 Activate = r.Float("activate", 0f, 0f, 600f);

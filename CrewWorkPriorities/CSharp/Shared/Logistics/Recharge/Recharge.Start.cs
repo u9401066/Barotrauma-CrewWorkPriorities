@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
                     held: () => job == started, lapse: () => started.Lapsed = true);
             }

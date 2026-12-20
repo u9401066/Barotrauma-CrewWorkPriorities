@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
                 }
             }
             SmokeResult("燃料留守 S2：每個留守的人都在船上、在栓繩內（或正往回走）、下一根還在且有保留", bad, live.Count);
-            SmokeResult("燃料留守 S8：同一座反應爐不會同時有留守和 2.20.7 的換棒工作", both, live.Count + 1);
+            SmokeResult("燃料留守 S8：同一座反應爐不會同時有留守和提早換的換棒工作", both, live.Count + 1);
             SmokeResult("燃料留守 S10：拿著救人工作的留守者，燃料棒撐不到走回去時已交接或提早換", life, live.Count);
         }
 
@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
         {
             if (!ReactorFuel.Fixes)
             {
-                FuelLog("  S4/S6：工作板的燃料留守沒開（照 2.20.7），略過");
+                FuelLog("  S4/S6：工作板的燃料留守沒開（只有 <ReactorFuel> 的提早換），略過");
                 return;
             }
             var uncovered = new List<string>();
@@ -200,9 +200,9 @@ namespace CrewWorkPriorities
                 looked++;
                 bool waiting = published && !double.IsNaN(since) && now - since <= 6.0;
                 if (minded || waiting || now - fallbackAt < 10.0 || (why != null && now - dangerAt < 10.0)) { continue; }
-                uncovered.Add($"{At(item)}：{critical.Name} 約 {expected:0} 秒（最快 {safe:0} 秒）燒完、下一根 {At(next)} 在，卻沒人留守、沒記危險也沒記退回 2.20.7");
+                uncovered.Add($"{At(item)}：{critical.Name} 約 {expected:0} 秒（最快 {safe:0} 秒）燒完、下一根 {At(next)} 在，卻沒人留守、沒記危險也沒記退回提早換");
             }
-            SmokeResult("燃料留守 S4：只能一換一、快燒完又有下一根的反應爐都有人留守，或記了危險／退回 2.20.7", uncovered, looked);
+            SmokeResult("燃料留守 S4：只能一換一、快燒完又有下一根的反應爐都有人留守，或記了危險／退回提早換", uncovered, looked);
             SmokeResult("燃料留守 S6：有危險時沒人留守", danger, Math.Max(live.Count, 1));
         }
 

@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
                 job.Lease = grantLease;
                 return;
             }
-            // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+            // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(doer, ErrandSource.Sidearm, bot.ID, label, "Sidearm", WorkClass.Support, null, job.Objective,
                 held: () => TripOf(bot) == job, lapse: () => job.Lapsed = true);
         }

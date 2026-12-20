@@ -74,5 +74,17 @@ namespace CrewWorkPriorities
                 _ => true,
             };
         }
+
+        /// <summary>
+        /// Dev harness only (cwp_devtest's invasive board smoke; 2.22.9 review removal-9: the probe's request lives in Board/,
+        /// so no owner outside the board requests a lease, R23): a temporary Errand lease pinned to <paramref name="bot"/>
+        /// whose presence test throws, so a sweep must park it and count one strike instead of crashing.
+        /// </summary>
+        internal static AdmitVerdict FaultingProbe(Character bot, out BoardLease lease, out string why)
+        {
+            var offer = new WorkOffer(new WorkKey(WorkKind.Errand, bot.ID, 9901), "測試：會出錯的租約", "DevTest", 10f, cls: WorkClass.Upkeep, pinnedTo: bot.ID);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, float.NaN, null, FreeFlags.None, FreeClaims.None);
+            return Request(bot, offer, need, "測試", null, () => throw new System.InvalidOperationException("測試用的出錯"), out lease, out why);
+        }
     }
 }

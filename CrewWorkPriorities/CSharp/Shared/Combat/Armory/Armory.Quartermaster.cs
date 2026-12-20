@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             handovers[bot] = handover;
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(keyholder, ErrandSource.Quartermaster, bot.ID, $"代領@{weapon.Name}給{bot.Name}", "Armory", WorkClass.Support, weapon.CurrentHull, objective,
                     held: () => handovers.TryGetValue(bot, out var h) && h == handover, lapse: () => handover.Lapsed = true);
             }

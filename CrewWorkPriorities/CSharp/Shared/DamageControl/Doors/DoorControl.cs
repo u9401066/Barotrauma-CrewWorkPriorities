@@ -163,6 +163,8 @@ namespace CrewWorkPriorities
                     WantFloodClose(door, wet, dry, now);
                     continue;
                 }
+                // 2.22.9 review (removal-1, D1): doorboard on but the DoorJob kind not on: vanilla; the old pick only with doorboard off.
+                if (DoorIntents.SwitchOn) { continue; }
                 var bot = PickBot(door, wet);
                 if (bot?.AIController is not HumanAIController ai) { continue; }
                 var objective = new AIObjectiveDoor(bot, door, dry, ai.ObjectiveManager);

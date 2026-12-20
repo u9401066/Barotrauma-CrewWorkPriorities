@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
             var started = new Job { Bot = bot, Objective = job2 };
             job = started;
             if (WeldBoardRound) { ErrandsWhileWeldBoard++; }
-            // R35 legacy weldboard // R36 kept weldboard 2.22.10
+            // R36 kept weldboard 2.22.10
             RosterSweep.Claim(bot, ErrandSource.Foam, bot.ID, $"泡沫手榴彈@{Name(target)}", "FoamGrenades", WorkClass.Ship, target.linkedTo.OfType<Hull>().FirstOrDefault(), job2,
                 held: () => job == started, lapse: () => started.Lapsed = true);
             if (single)

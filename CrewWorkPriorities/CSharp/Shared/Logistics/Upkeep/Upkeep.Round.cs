@@ -129,7 +129,8 @@ namespace CrewWorkPriorities
                 bool due = roundBusy == null && (now - lastRoundStart >= Settings.Interval || EarlyRound(now));
                 // 2.22.7: with <BoardFixes jobswave2> on the round is a board job (the board picks the walker, Upkeep.RoundJobs.cs).
                 roundDue = due && BoardJobs.Wave2;
-                if (due && !roundDue) { TryStartRound(now); }
+                // 2.22.9 review (removal-1): the old pick only with jobswave2 off; on, with the board's jobs off, vanilla.
+                if (due && BoardJobs.OldPicks) { TryStartRound(now); }
                 return;
             }
             roundDue = false;
@@ -155,7 +156,7 @@ namespace CrewWorkPriorities
                 if (walk == null) { return; }
                 // 2.22.6 (jobswave2 off): vanilla throws a bot's objectives away when its orders change; the round gives it a new one.
                 // On the board the walker's pinned job is granted again instead (Upkeep.RoundJobs.cs).
-                if (!BoardJobs.Wave2 && !manager.Objectives.Any(o => o is AIObjectiveUpkeepRound)) { manager.AddObjective(new AIObjectiveUpkeepRound(c, manager)); }
+                if (BoardJobs.OldPicks && !manager.Objectives.Any(o => o is AIObjectiveUpkeepRound)) { manager.AddObjective(new AIObjectiveUpkeepRound(c, manager)); }
                 if (manager.CurrentObjective is AIObjectiveUpkeepRound)
                 {
                     walk.LastWorked = now;

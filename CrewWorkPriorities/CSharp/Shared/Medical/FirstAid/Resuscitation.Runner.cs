@@ -9,9 +9,9 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The CPR runner in the round (2.21.0 g2, &lt;Resuscitation runner&gt;): at the moment a managed rescuer of a patient
     /// who needs CPR would fetch something (GiveTreatmentPrefix, nothing that beats CPR at hand), <see cref="FetchPlan"/>
-    /// decides. A runner: the rescuer keeps doing CPR and a crewmate brings the life-saver (with the work board's Treat on,
-    /// a Help task the board gives to the best runner; else, or when the board doesn't take it within a few seconds,
-    /// Teamwork.RequestLifeSaver picks one directly). A call: CPR and one radio line saying what and where, until someone
+    /// decides. A runner: the rescuer keeps doing CPR and a crewmate brings the life-saver (a Help task the board gives to the
+    /// best runner; 2.22.9 review (spec-14, D1): with the Help kind not on, or no grant within a few seconds, CWP picks no
+    /// runner itself: the rescuer calls instead, and the task stays on the board while it is on). A call: CPR and one radio line saying what and where, until someone
     /// can run or &lt;callwait&gt; is over. Its own fetch: logged with the reason (the smoke check holds every fetch while the
     /// heart is stopped to a logged one). Nothing life-saving to be had: CPR only, never a walk for a bandage.
     /// </summary>
@@ -26,8 +26,8 @@ namespace CrewWorkPriorities
             public CprFetch Plan;
             public double Since = double.NaN, Decided, Published = double.NaN;
             public float OwnTrip = float.PositiveInfinity, RunnerTrip = float.PositiveInfinity;
-            /// <summary>Asked for directly (board off, or the board didn't take it): Teamwork.RequestLifeSaver on the next tick.</summary>
-            public bool Direct, Requested, Called, Told;
+            /// <summary>Off the board (the Help kind not on, or its grant failed): no task, no CWP pick; the rescuer calls (2.22.9 review, spec-14).</summary>
+            public bool Direct, Called, Told;
         }
 
         /// <summary>Seconds the board has to give a Help task before the runner is asked for directly.</summary>
@@ -107,7 +107,6 @@ namespace CrewWorkPriorities
         {
             if (f.Plan != CprFetch.Runner) { return false; }
             if (Teamwork.LifeSaverComing(f.Patient)) { return true; }
-            if (f.Requested) { return true; }
             if (!f.Direct && !double.IsNaN(f.Published) && (now - f.Published < BoardGrace || Leases.Holder(HelpKey(f.Patient)) != null)) { return true; }
             return false;
         }
@@ -125,22 +124,24 @@ namespace CrewWorkPriorities
             switch (plan)
             {
                 case CprFetch.Runner:
-                    if (was == CprFetch.Runner && (f.Requested || !double.IsNaN(f.Published) || Teamwork.LifeSaverComing(f.Patient))) { return; }
+                    if (was == CprFetch.Runner && (!double.IsNaN(f.Published) || Teamwork.LifeSaverComing(f.Patient))) { return; }
                     if (double.IsNaN(f.Since)) { f.Since = now; }
                     f.RunnerTrip = runnerTrip;
                     f.Runner = null;
-                    if (WorkBoard.IsOn(WorkKind.Help) && !f.Direct) { PublishHelp(f, now); }
-                    else { f.Direct = f.Requested = true; }
+                    if (WorkBoard.IsOn(WorkKind.Help) && !f.Direct)
+                    {
+                        PublishHelp(f, now);
+                        return;
+                    }
+                    // 2.22.9 review (spec-14, D1): no CWP runner pick off the board (the 2.20.7 direct run is gone): CPR and the call;
+                    // the rescuer goes itself when the wait is over (FetchPlan).
+                    f.Direct = true;
+                    f.Plan = CprFetch.CallAndCpr;
+                    Call(f);
                     return;
                 case CprFetch.CallAndCpr:
                     if (double.IsNaN(f.Since)) { f.Since = now; }
-                    if (f.Called) { return; }
-                    f.Called = true;
-                    callsMade++;
-                    string where = f.Item != null ? Place(f.Item) : "隊友身上";
-                    CrewWorkPriorities.Log.Detail(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：{name} 在 {where}，請人送來，先 CPR（自己去來回約 {f.OwnTrip:0} 秒，最多等 {Settings.CallWait:0} 秒）", Color.LightBlue);
-                    Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.call", "[p][state]，誰能從[where]拿[item]過來？我先 CPR。",
-                        ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("where", where), ("item", name)), $"cwprunnercall{f.Patient.ID}", 60f, crew: true);
+                    Call(f);
                     return;
                 case CprFetch.SelfFetch:
                     selfFetched[(f.Rescuer, f.Patient)] = now;
@@ -157,6 +158,19 @@ namespace CrewWorkPriorities
                     ResolveHelp(f, "自己去拿");
                     return;
             }
+        }
+
+        /// <summary>The rescuer's call for the life-saver (once per patient's record): CPR goes on, one radio line says what and where.</summary>
+        private static void Call(Fetch f)
+        {
+            if (f.Called) { return; }
+            f.Called = true;
+            callsMade++;
+            string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
+            string where = f.Item != null ? Place(f.Item) : "隊友身上";
+            CrewWorkPriorities.Log.Detail(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：{name} 在 {where}，請人送來，先 CPR（自己去來回約 {f.OwnTrip:0} 秒，最多等 {Settings.CallWait:0} 秒）", Color.LightBlue);
+            Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.call", "[p][state]，誰能從[where]拿[item]過來？我先 CPR。",
+                ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("where", where), ("item", name)), $"cwprunnercall{f.Patient.ID}", 60f, crew: true);
         }
 
         /// <summary>Publishes (or keeps up) the patient's Help task for the board.</summary>
@@ -198,8 +212,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (Resuscitation.Update): drops the records of patients no longer in need or left by their rescuer,
-        /// keeps the Help tasks up, asks for the runner directly where the board is off or didn't take it in time, and stops a
-        /// board run whose Help lease is gone (a run never outlives its lease).
+        /// keeps the Help tasks up, calls when the board is off or didn't take it in time (2.22.9 review, spec-14: no direct
+        /// pick), and stops a board run whose Help lease is gone (a run never outlives its lease).
         /// </summary>
         private static void RunnerTick(double now)
         {
@@ -215,26 +229,24 @@ namespace CrewWorkPriorities
                 bool coming = Teamwork.LifeSaverComing(f.Patient);
                 if (!f.Direct && !double.IsNaN(f.Published))
                 {
-                    if (!WorkBoard.IsOn(WorkKind.Help)) { f.Direct = true; ResolveHelp(f, "工作板關了"); }
+                    if (!WorkBoard.IsOn(WorkKind.Help))
+                    {
+                        f.Direct = true;
+                        ResolveHelp(f, "工作板的幫忙交給原版");
+                        Call(f);
+                    }
                     else
                     {
                         PublishHelp(f, now);
                         var lease = Leases.Holder(HelpKey(f.Patient));
                         if (coming && (lease == null || lease.Bot != RunnerOf(f.Patient))) { Teamwork.CancelLifeSaver(f.Patient, "幫忙拿的租約沒了"); coming = false; }
-                        if (lease == null && !coming && now - f.Published >= BoardGrace)
+                        if (lease == null && !coming && now - f.Published >= BoardGrace && !f.Called)
                         {
-                            f.Direct = f.Requested = true;
-                            ResolveHelp(f, "工作板沒派人");
-                            Journal.Note(Journal.Handover, $"幫忙拿救命品（{f.Patient.Name}）：工作板 {BoardGrace:0} 秒內沒派人 → 直接找人（照 2.20.7 的協作）");
+                            // 2.22.9 review (spec-14): a dead letter, not a direct pick: the task stays up, the rescuer calls.
+                            Journal.Note(Journal.Handover, $"幫忙拿救命品（{f.Patient.Name}）：工作板 {BoardGrace:0} 秒內沒派人 → 先呼叫隊友（工作板繼續找；CWP 不另外挑人）");
+                            Call(f);
                         }
                     }
-                }
-                if (f.Requested && !coming)
-                {
-                    f.Requested = false;
-                    var run = Teamwork.RequestLifeSaver(null, f.Rescuer, f.Patient, f.Ids);
-                    if (run != null) { SentRunner(f, run.character); }
-                    else { f.Plan = CprFetch.CallAndCpr; }
                 }
             }
         }

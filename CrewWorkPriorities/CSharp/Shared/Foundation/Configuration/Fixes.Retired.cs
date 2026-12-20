@@ -168,15 +168,33 @@ namespace CrewWorkPriorities
             return list.ToArray();
         }
 
-        /// <summary>The note's words for a retired "Tag.name" (its row's words; the key itself when no row has it).</summary>
+        /// <summary>
+        /// The note's words for a retired "Tag.name" (its row's words; the key itself when no row has it). 2.22.9 review
+        /// (settings-5): a row of an earlier version (2.22.2's combat moves) says it was removed, not that it is always on.
+        /// </summary>
         public static string RetiredWords(string key)
         {
             foreach (var k in RetiredKeys)
             {
-                if (string.Equals(k.Section + "." + k.Attr, key, System.StringComparison.OrdinalIgnoreCase)) { return k.Words; }
+                if (!string.Equals(k.Section + "." + k.Attr, key, System.StringComparison.OrdinalIgnoreCase)) { continue; }
+                string words = string.IsNullOrEmpty(k.Words) ? k.Attr : k.Words;
+                return k.Version == "2.22.9" ? words : $"{words}（{k.Version} 已移除）";
             }
             return key;
         }
+
+        /// <summary>The version that retired "Tag.name" (null: no row; another reader retired it).</summary>
+        public static string RetiredVersion(string key)
+        {
+            foreach (var k in RetiredKeys)
+            {
+                if (string.Equals(k.Section + "." + k.Attr, key, System.StringComparison.OrdinalIgnoreCase)) { return k.Version; }
+            }
+            return null;
+        }
+
+        /// <summary>2.22.9 review (settings-5): "Tag.name" was a fix retired in 2.22.9, so its behaviour is now always on (2.22.2's were deleted).</summary>
+        public static bool RetiredForcedOn(string key) => RetiredVersion(key) == "2.22.9";
 
         /// <summary>
         /// 2.22.9 (D-9.2 fallback, §8.3): the Tier B Restore switches kept until 2.22.10 decides ("section.attr", lower case).

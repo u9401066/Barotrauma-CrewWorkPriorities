@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
                     held: () => job == started, lapse: () => started.Lapsed = true);
             }

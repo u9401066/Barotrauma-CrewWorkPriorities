@@ -13,11 +13,11 @@
   <cwp.setting.carefixes.casualtymargin>Recovery margin (vitality)</cwp.setting.carefixes.casualtymargin>
   <!-- 2.22.6: medical care on the work board -->
   <cwp.setting.carefixes.outsideretry>Outside rescue tries another way</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. Needs 'Care assigned by the work board'. On by default from 2.22.7 (off in 2.22.6, a trial).</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. On by default from 2.22.7 (off in 2.22.6, a trial).</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>Outside rescue: wait for cover (s)</cwp.setting.carefixes.coverwait>
-  <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way' and 'Care assigned by the work board'.</cwp.setting.carefixes.coverwait.desc>
+  <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way'.</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Needs 'Care assigned by the work board'; off, calm crafting also goes back to the old pick.</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Off: only this crisis crafting stops; calm crafting stays on the work board.</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>Player surgery reaches the gates</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>With 'operate on players' on, a player lying on a bed or table, or down at home, really gets to the operation's checks; a downed player is operated on where he lies. Why not goes to the console.</cwp.setting.carefixes.playergates.desc>
@@ -252,7 +252,7 @@
   <cwp.setting.board.backlog.desc>The "short-handed" line on the radio.</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>Time between shortage lines (s)</cwp.setting.board.backloggap>
   <cwp.setting.board.smallcrew>Small crew size</cwp.setting.board.smallcrew>
-  <cwp.setting.board.strikes>Errors before fallback</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes>Errors before vanilla takes over (this round)</cwp.setting.board.strikes>
   <cwp.setting.board.log>Board log</cwp.setting.board.log>
   <cwp.setting.ammostock.enabled>Enabled</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>Turns ammo stock on or off.</cwp.setting.ammostock.enabled.desc>
@@ -433,7 +433,6 @@
   <cwp.setting.crisis.breachesperhand>Breaches per welder</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>Reactor hands</cwp.setting.dispatch.reactorhands>
   <cwp.setting.dispatch.pumphands>Pump hands</cwp.setting.dispatch.pumphands>
-  <cwp.setting.dispatch.margin>Change job margin (s)</cwp.setting.dispatch.margin>
   <cwp.setting.dispatch.hold>Keep a job (s)</cwp.setting.dispatch.hold>
   <cwp.setting.dispatch.horizon>Urgent horizon (s)</cwp.setting.dispatch.horizon>
   <cwp.setting.dispatch.activate>Early activation (s)</cwp.setting.dispatch.activate>
@@ -909,7 +908,7 @@
   <cwp.setting.surgery.cooldown>Cooldown (s)</cwp.setting.surgery.cooldown>
   <cwp.setting.surgery.surgeryeta>Longest drag (s)</cwp.setting.surgery.surgeryeta>
   <cwp.setting.surgery.operate>Operate</cwp.setting.surgery.operate>
-  <cwp.setting.surgery.operate.desc>Bots operate using medical.xml's operations. Off: patients are only put by the bed.</cwp.setting.surgery.operate.desc>
+  <cwp.setting.surgery.operate.desc>Bots operate using medical.xml's operations. Needs the work board's job kind: with the board off, in shadow or without job there is no CWP surgery (an open incision still gets a radio call for help). Off: patients are only put by the bed.</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>Operate in place</cwp.setting.surgery.inplace>
   <cwp.setting.surgery.skillopen>Skill to open</cwp.setting.surgery.skillopen>
   <cwp.setting.surgery.skilldeep>Skill for deep steps</cwp.setting.surgery.skilldeep>

@@ -6,10 +6,6 @@ namespace CrewWorkPriorities
     /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the home loop, the sub watch and the rest. On by default; "false" is 2.22.0.</summary>
     internal static partial class Fixes
     {
-        /// <summary>loop (P1): docked at home, idle bots take home jobs from the board by value (the backlog) instead of wandering.</summary>
-        public static readonly Switch DockedLoop = Retire("HomeFixes", "loop");
-        /// <summary>watch (P1): one bot stays aboard the sub as the watch while docked (reactor, fires, leaks); the others may work in the station.</summary>
-        public static readonly Switch HomeWatch = Retire("HomeFixes", "watch");
         /// <summary>rest (P1): nothing left on the home backlog: one line, then the free bots rest aboard instead of wandering.</summary>
         public static readonly Switch HomeRest = Add("HomeFixes", "rest", true, "做完說一次就休息");
         /// <summary>settle (P1): seconds docked before the home loop starts (the bots spawn in the station at round start).</summary>

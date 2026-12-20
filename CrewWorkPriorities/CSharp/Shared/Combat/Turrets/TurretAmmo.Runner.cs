@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
             EntryFor(turret, gunName).Job.State = run; // 2.22.9 (K4, D-7.2): the run is the turret's job state
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.TurretAmmo, turret.ID, $"送彈@{gunName}", "TurretAmmo", WorkClass.Support, loader.Item.CurrentHull, objective,
                     held: () => RunOf(turret) == run, lapse: () => run.Lapsed = true);
             }

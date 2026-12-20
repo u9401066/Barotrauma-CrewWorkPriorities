@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// pick; condition-dependent prefabs and hazard-capable items (radiation ≤ 0.5, or a status tag an affliction's guard
     /// tests) are listed (read-only, D3); Enhanced Armaments' outer-only armour is a combat candidate, blocked, or a pressure
     /// suit by its own definition (DivingGear's; vanilla drops deep-diving gear indoors in a fight); the
-    /// fighters (armour candidates) with reasons; a legacy round rates as 2.21.2. One [CWP 裝備] summary line per round.
+    /// fighters (armour candidates) with reasons (2.22.9: the legacy-round case is gone with the legacy round). One [CWP 裝備] summary line per round.
     /// </summary>
     internal static partial class DevTest
     {
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                     if (item != null && Outfit.EverydaySlot(item) is InvSlotType.Head or InvSlotType.OuterClothes or InvSlotType.InnerClothes)
                     {
                         compared++;
-                        float before = LegacyProtection(item), after = Outfit.Protection(item), table = Outfit.ProtectionOf(Outfit.ModifiersOf(item), ThreatMix.Everyday);
+                        float before = FormulaProtection(item), after = Outfit.Protection(item), table = Outfit.ProtectionOf(Outfit.ModifiersOf(item), ThreatMix.Everyday);
                         worst = Math.Max(worst, Math.Max(Math.Abs(before - after), Math.Abs(table - after)));
                         if (Math.Abs(before - after) > 1e-4f || Math.Abs(table - after) > 1e-4f) { identity.Add($"{ItemLabel(p)} 2.21.2 {before:0.####} → 現在 {after:0.####}（表 {table:0.####}，{Outfit.ModifiersOf(item).Source}）"); }
                     }
@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
         /// IC6's second way: Outfit's 2.21.2 protection formula on the live item's own Wearable component (its limbs and
         /// modifiers as vanilla built them), with the everyday weights summed as 2.21.2 did.
         /// </summary>
-        private static float LegacyProtection(Item item)
+        private static float FormulaProtection(Item item)
         {
             var wearable = item.GetComponent<Wearable>();
             float coverage = (wearable.limbType ?? Array.Empty<LimbType>()).Distinct().Sum(Outfit.LimbShare);

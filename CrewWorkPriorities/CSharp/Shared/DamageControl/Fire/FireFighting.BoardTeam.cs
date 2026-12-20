@@ -42,6 +42,29 @@ namespace CrewWorkPriorities
         private static int fires, unstaffed, claimsWhileBoard;
 
         /// <summary>
+        /// 2.22.9 review (removal-1, D1): fireboard on but the FireTeam kind not on: the burning rooms for the clocks, no team,
+        /// no member held back; vanilla's own fire-fighting does the work (the old team runs only with fireboard off).
+        /// </summary>
+        private static void RefreshToVanilla()
+        {
+            burning.Clear();
+            subFire = stationFire = false;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.FireSources.Count == 0 || !HomeScope.IsHome(hull.Submarine) || !Awareness.Known(Awareness.Kind.Fire, hull)) { continue; }
+                burning.Add(hull);
+                if (WorldState.IsCrewSub(hull.Submarine)) { subFire = true; }
+                if (HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station) { stationFire = true; }
+            }
+            if (burning.Count > 0) { lastFireTime = Timing.TotalTime; }
+            wasBurning = burning.Count > 0;
+            assigned.Clear();
+            teams.Clear();
+            teamComplete = healthyCandidate = false;
+            FireSafety.UpdateRooms(burning, NoFighters);
+        }
+
+        /// <summary>
         /// The board-granted team's second: the burning rooms (as RefreshTeam finds them), FireSafety's rooms with the pool's
         /// fighters, the hands per room (<see cref="NeededBoard"/>), the members (the live leases), the dead letters and the
         /// team line. No member is picked here.

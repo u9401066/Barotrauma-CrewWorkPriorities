@@ -54,6 +54,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, string> opNotes = new Dictionary<Character, string>();
         private static int opStarted, opDone, opAborted, opClosedUp;
         private static double nextOperate;
+        /// <summary>2.22.9 review (experience-3): the round's "surgery handed to vanilla" line was written (once per round).</summary>
+        private static bool offBoardSaid;
         private static readonly Identifier Unconsciousness = "unconsciousness".ToIdentifier(), Analgesia = "analgesia".ToIdentifier(),
             SafeSurgery = "safesurgery".ToIdentifier(), Shock = "traumaticshock".ToIdentifier(), Overdose = "opiateoverdose".ToIdentifier(),
             CardiacArrest = "cardiacarrest".ToIdentifier();
@@ -78,6 +80,7 @@ namespace CrewWorkPriorities
             SurgeryJobs.Reset();
             opStarted = opDone = opAborted = opClosedUp = 0;
             nextOperate = 0;
+            offBoardSaid = false;
         }
 
         /// <summary>Someone is being operated on (or left open) by our bots: nobody drags them, nobody else operates.</summary>
@@ -111,8 +114,15 @@ namespace CrewWorkPriorities
         {
             foreach (var op in ops.Values.ToList()) { Watch(op, now); }
             SayHandoffs(now);
+            // 2.22.9 review (board-1): an incision left open while the board's jobs are off still gets the radio call.
+            SurgeryJobs.OffBoard(now);
             // 2.22.9 (D1): the operations are wanted on the board only; with the board's jobs off bots don't operate (vanilla).
-            if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || !SurgeryJobs.On || now < nextOperate) { return; }
+            if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || now < nextOperate) { return; }
+            if (!SurgeryJobs.On)
+            {
+                OffBoardNote(now);
+                return;
+            }
             nextOperate = now + 2.0;
             PruneWants(now);
             foreach (var p in Character.CharacterList.ToList())
@@ -124,6 +134,24 @@ namespace CrewWorkPriorities
                 bool waiting = (JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true) || PlayerWaits(p);
                 if (!p.IsIncapacitated && !waiting) { continue; }
                 TryStart(p, now);
+            }
+        }
+
+        /// <summary>
+        /// 2.22.9 review (experience-3): once a round, while the board's jobs are not on, the first downed patient CWP would
+        /// otherwise consider for surgery is named in one F3 line, so a host sees why no bot operates (off means vanilla, and
+        /// vanilla bots do no Neurotrauma surgery). Every 2 s at most (the operating pass's pace).
+        /// </summary>
+        private static void OffBoardNote(double now)
+        {
+            nextOperate = now + 2.0;
+            if (offBoardSaid) { return; }
+            foreach (var p in Character.CharacterList)
+            {
+                if (ops.ContainsKey(p) || p.CurrentHull == null || !p.IsIncapacitated || !Candidate(p)) { continue; }
+                offBoardSaid = true;
+                Log.Key(LogArea.Medical, $"[CWP 手術] 開刀交給原版（工作板的工作沒開：關、影子模式或本回合交給原版）：{p.Name} 倒下了，bot 不會替他排開刀", Color.Orange);
+                return;
             }
         }
 
@@ -210,7 +238,7 @@ namespace CrewWorkPriorities
             if (manager.CurrentOrder != null) { return "有玩家命令"; }
             if (Casualty.IsWounded(m) || m.IsIncapacitated) { return "自己受傷"; }
             if (!WorldState.HasHands(m, both: true)) { return "手不能用"; }
-            if (ops.Values.Any(o => o.Hands == m && !o.Finished)) { return "正在替別人開刀"; }
+            if (Operates(m)) { return "正在替別人開刀"; }
             bool kit = Settings.Kit && !rules.Kit.IsEmpty && RescueGate.Reachable(rules.Kit, m);
             bool Has(Identifier i) => RescueGate.Reachable(i, m) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value));
             float skill = NtBridge.SurgerySkill(m);

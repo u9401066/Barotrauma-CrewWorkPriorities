@@ -290,9 +290,9 @@ namespace CrewWorkPriorities
             misses[kind] = ++n;
             if (n < StrikesToFallBack || WorkBoard.StruckOut(kind)) { return; }
             Count(GroupOf(kind), FellBack);
-            Log.Problem(LogArea.Board, $"[CWP 執行器] {WorkKinds.Label(kind)} 交給原版（連續 {n} 次建不起原版目標：{why}）");
             // Ref R129: vanilla's autonomous objectives (AIObjectiveManager.CreateAutonomousObjectives) do the work from here.
-            WorkBoard.Isolate(kind, $"{n} 次建不起原版目標：{why}");
+            // 2.22.9 review (removal-7): Isolate writes the only red line; the reason says these were build misses, not exceptions.
+            WorkBoard.Isolate(kind, $"執行器連續 {n} 次建不起原版目標（不是程式例外）：{why}");
         }
 
         /// <summary>

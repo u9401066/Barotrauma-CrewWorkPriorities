@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                 state.Dive = swap;
                 state.DiveSuit = false;
                 Executor.Trips.Add(manager, swap, new TripInfo(GearKind.Dive, "換氧氣瓶", Executor.Trips.DivePriority, Cond.None));
-                CheckTripAdded(character);
+                CheckTripAdded(character, state, lowTank, level);
                 string eta = state.TankRate > 0f ? $"，約 {level / state.TankRate:0} 秒後用完" : "";
                 string spare = HasSpareTank(character) ? "用身上的備用瓶" : "先去換氧氣瓶";
                 Log.Line($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             state.Dive = new AIObjectiveFindDivingGear(character, needsSuit, manager, priorityModifier: 1f);
             state.DiveSuit = needsSuit;
             Executor.Trips.Add(manager, state.Dive, new TripInfo(GearKind.Dive, label, Executor.Trips.DivePriority, Cond.None));
-            CheckTripAdded(character);
+            CheckTripAdded(character, state, lowTank, level);
             SuitTrip(character, state, now);
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
             string reason = SuitReasonFor(state, character);

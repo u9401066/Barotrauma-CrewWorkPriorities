@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.7 已發布）、2.22.8（已做好並審查，等發布）、接下來的 2.22.9–2.22.10。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.8 已發布）、2.22.9（已做好並審查，等發布）、接下來的 2.22.10。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -12,6 +12,10 @@ shipped; the owner tests in play.
 
 ### 2.22 line: the whole ship as one closed system
 
+- [x] **2.22.8** (2026-12-21, tag `v2.22.8` = 1e47ce2 on `dev-2.22`) One owner per device: FireTeam, DoorJob with one
+  door gate, the reactor's single owner, PowerFeed's starved-load response, a seal job per gap, help and sortie board
+  jobs, the 12-18 combat assistance, medication order and station fixes (25 switches). Review round and three rechecks.
+  Static checks only.
 - [x] **2.22.7** (2026-12-19, tag `v2.22.7` = df0a6d2 on `dev-2.22`, branch `release-2.22.7`) Logistics wave 2: one
   stock ledger at sea and in port (D5 targets, D8 host-side consumption file, purchase list), BoardJobs wave 2 with one
   executor and `AIObjectiveSwap`, salvage of wrecks and ruins (off by default), H&H names out of the home code (R26 0),
@@ -101,40 +105,34 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.22.8: FireTeam, DoorJob, the reactor's single owner, the seal job, starved loads, combat assistance and the
-  medication order** (`dev-2.22` from `v2.22.7` df0a6d2; SPEC-2.22.8, FIXPLAN-1218 §3.1-§3.3).
-  - [x] C0 (e27769c): contracts, stubs, 25 switches (default true, in the `cwp_board legacy` line), R35 (12), CWP120, I7.
-  - [x] Packages merged (2026-12-19, order K4, K1, K2, K3, K5, K6; conflicts only in the generated `docs/MODULES.md`)
-    and wired (`feat(2.22.8): wire the merged packages ...`): PriorityRules (non-owner reactor operate 0, keep-watch
-    re-bind), self-check groups 火場, 門, 反應爐, 焊補, 認領, 戰鬥協助 and the 電力/醫藥 additions, round lines and
-    RESULT fields, `ErrandSource.PowerRepair = 41`, the rod errand's board path, board foam drops in FoamGrenades'
-    memory, I6 at sea, the Announce rows as quiet dead letters, dock-hull keys in DomainSmoke and CombatGear, REFERENCES
-    R102-R125 (package ids renumbered), ratchets R35 12 → 0, R23 9 → 8, R22 397 → 396. Static checks only (the hook's
-    selected checks; client build by hand); never run in game.
-  - [x] Review round (2026-12-19, 48 verified findings) and settle in one commit `fix(2.22.8): review fixes, version and
-    docs`: every finding fixed (four with a smaller part fixed and the rest moved to 2.22.9: combat-8 timing, spec-4
-    seal/reactor keys, spec-5 live checks, experience-2 free-text reasons); version 2.22.8, CHANGELOG pair, README pair,
-    ARCHITECTURE A-8.1 to A-8.14 and "one owner per device", TESTING lines to look for, VANILLA-NOTES, design doc, ROADMAP
-    pair, REFERENCES R126-R128 and R116-R121 re-cited to the official source, decisionLog D-8.31 to D-8.41, NOTES-K*.md
-    removed, `ClaimBook.Kind` removed. Static checks only (the hook's selected checks); never run in game.
-  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.7..HEAD` on a clean tree, tag `v2.22.8`, GitHub Release.
+- [ ] **2.22.9: off means vanilla (D1)** (`dev-2.22` from `v2.22.8` 1e47ce2; SPEC-2.22.9, the spec's fallback: the owner
+  has not played 2.22.8, so only the evidenced restore switches go).
+  - [x] C0 (e9e325f): the evidence table, Tier A retired (97 + `<Board claims>`), Tier B kept (53), stubs (G20).
+  - [x] Packages merged (2026-12-21, order K4, K2, K3, K1) and wired (5b24d54): surgery jobs, the sortie budget hook,
+    self-check groups 舊路徑, 派工, 手術, 留船, 潛水裝, 設定, round lines and RESULT fields, K1's forwards deleted,
+    REFERENCES R129-R135, ratchets R36 562 → 0, R23 8 → 3, R22 396 → 384, R20 126 → 125.
+  - [x] Constitution v1.0.1 (341f858, G21): Article 14's transition done; AGENTS.md and bylaws in the same commit.
+  - [x] Review round (2026-12-21, 67 verified findings) and settle in one commit `fix(2.22.9): review fixes, version and
+    docs`: every finding fixed except board-2 (uncertain, pre-existing; ROADMAP 2.22.10); the deferrals with reasons in
+    ROADMAP 2.22.10 and the CHANGELOG known issues; retired `Fixes` fields deleted; R33-R35 exemptions removed; R23 → 2;
+    version 2.22.9, CHANGELOG pair (with the D2 correction), README, COMPATIBILITY, TESTING, ARCHITECTURE (A-9.1 to
+    A-9.5, A39 retired), VANILLA-NOTES, design doc, ROADMAP pair, REFERENCES R136, decisionLog G22, NOTES-K*.md removed.
+    Static checks only (the hook's selected checks); never run in game.
+  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.8..HEAD` on a clean tree, tag `v2.22.9`, GitHub Release.
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 
 ## Next
 
-- [ ] **2.22.9** Remove the old paths and the restore switches (D1): `cwp_board legacy`, `WorkBoard.Guard` fallbacks,
-  `legacyFree`, every Restore switch; feature switches stay and "off" means vanilla. From 2.22.7: the wave-2 private
-  trip tables (D-7.2). From 2.22.8: the sortie ammo top-up during the sortie, live checks for armedwindow,
-  escortgap, escortammo and stableline, seal and reactor speech keys (D-8.37), reason ids for free-text reasons,
-  `ClaimBook` (D-8.17), the rod swap into `AIObjectiveSwap` (D-8.32).
 - [ ] **2.22.10** Consolidation: cross-version invariants, duplicate and dead code, docs and localisation consistency,
   CHANGELOG roll-up, README, Workshop description and changenote refresh. From 2.22.7: the ledger recount without
-  LINQ, the departure machine (B7, D-7.18).
+  LINQ, the departure machine (B7, D-7.18). From 2.22.9 (ROADMAP "Left for later"): Gun/Watch on the board, the
+  Overhaul and Quartermaster trip tables, the rod swap fold and ClaimBook, the sortie ammo timing, four K5 live checks,
+  reason ids, the reactor incident kind, the 53 kept restore switches decided by an owner round.
 - [ ] **2.23** Missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
   localisation (see ROADMAP).
 
 ## Blocked
 
-- [ ] Deleting the old damage paths P1/P2 needs log evidence from a played round of 2.22.2 or later (none yet).
-  Otherwise it happens with D1 in 2.22.9.
+- [x] Deleting the old damage paths P1/P2 needed log evidence from a played round of 2.22.2 or later: the 12-18 rounds
+  on 2.22.6 were that evidence (P1 0 s, P2 0, fallbacks 0; G20); deleted in 2.22.9.

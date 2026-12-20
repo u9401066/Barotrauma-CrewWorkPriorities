@@ -113,11 +113,14 @@ coordination's (`<CombatFixes>`), all on `AIObjectiveCombat`: `Attack` (postfix:
 retreat), `Engage` (prefix: a back-off or a flank's walk replaces it; postfix: the standoff keeps the follow's distance) and `GetPriority` (postfix, registered last
 (`Patcher.Last`): a retargeted shooter's fight-loop combat gets half its priority). Another combat-AI mod that patches
 `AIObjectiveCombat` (its mode, its weapon choice, its movement or its priority) can meet these: if fights go wrong with
-such a mod, try `<CombatFixes>` attributes set to `false` (or `cwp_board legacy`) first. Its other new contact
+such a mod, try the feature switch of that part (`<CombatFixes>` attributes that are not retired), or hand the kind to
+vanilla with `cwp_board off <kind>` or `<Board mode="off">` (the retired 2.22.9 keys are always on and `cwp_board
+legacy` is retired). Its other new contact
 with vanilla isn't a patch: while a bot holds a lease, CWP listens to that objective's own `Selected`, `Deselected`,
-`Completed` and `Abandoned` events (`<HandoverFixes selected>`; vanilla drops a handler after raising it, so CWP arms
+`Completed` and `Abandoned` events (always on since 2.22.9, `<HandoverFixes selected>` is retired; vanilla drops a handler after raising it, so CWP arms
 them again once a second, outside vanilla's loops). The handlers only write fields. A mod that raises or clears these
-events on CWP's objectives would make a lease end early or late; `selected="false"` stops the listening. The only new
+events on CWP's objectives would make a lease end early or late; `<Board mode="off">` stops the board's leases, and with them
+the listening. The only new
 thing written into a save is the item tag `cwpcombatgear` on combat armour a bot still wears at the round's end.
 
 ### 2.22.2: fewer patches, skipped originals, adapters, settings.xml
@@ -217,8 +220,8 @@ What can differ from sub to sub:
 - Bot lines added since 2.21.0 are in English, Traditional and Simplified Chinese and follow the game's language; for any
   other game language they fall back to English. Older bot lines and console logs are in Traditional Chinese.
 - The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
-  run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod (with the
-  2.21.1/2.21.2 hotfixes that have a switch).
+  run in the game yet. If one clashes with another mod, switch that feature off (off means vanilla since 2.22.9), or
+  hand the board kind to vanilla with `cwp_board off <kind>`; there is no way back to 2.20.7 any more.
 - (2.21.3's fire coordination patches on `AIObjectiveCombat` are gone since 2.22.2; the weapon gate on `UseWeapon` stays.)
 - The 2.21.3 combat loadout reads modded armour by its damage modifiers, speed and skill effects: a cursed item or one
   slower than `combatslow` over the whole body is never picked, several-slot suits are left alone, and an item whose

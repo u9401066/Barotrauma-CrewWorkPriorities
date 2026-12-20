@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
             // common part (hands, able, busy above the trip) through the roster; 2.22.7: on the board, the board's.
             var current = manager.CurrentObjective;
             bool wave2 = BoardJobs.Wave2;
-            if (!wave2 && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.BothHands | FreeFlags.AllowOrdered, FreeClaims.None), "Tidy.TryStart")) { return false; }
+            if (BoardJobs.OldPicks && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.BothHands | FreeFlags.AllowOrdered, FreeClaims.None), "Tidy.TryStart")) { return false; }
             if (current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem) { return false; }
             // 2.22.7 review (jobs-7): a want this same pass set already at a priority as high (the blocked restock's tidy) stays
             // published; the lighter scan never clears or lowers it.

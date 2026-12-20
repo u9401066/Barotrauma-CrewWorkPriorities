@@ -1,9 +1,8 @@
-// contract 2.21.1 (base commit). Owner after fan-out: Q1 (this file: the registry, the round-start description, the legacy
-// round). Each package owns its own part (Fixes.Handover.cs Q2, Fixes.Damage.cs and Fixes.Knowing.cs Q3, Fixes.Care.cs and
-// Fixes.Minds.cs Q4, Fixes.Stations.cs Q5) and reads its switches as Fixes.X.On. priorities.xml already has every element.
-// contract 2.22.9 C0 (SPEC-2.22.9 §3.2, §4.4, D1): a retired switch is built by Retire (constant on, never read from the file,
-// not in All, not on the round-start line); its key is in Fixes.Retired.cs and every section retires its keys quietly
-// (SectionReader.RetireQuiet: one note per server start). The packages delete the reads; the settle deletes the fields.
+// contract 2.21.1 (base commit). Owner after fan-out: Q1 (this file: the registry and the round-start description). Each
+// package owns its own part (Fixes.Handover.cs Q2, Fixes.Damage.cs and Fixes.Knowing.cs Q3, Fixes.Care.cs Q4,
+// Fixes.Stations.cs Q5) and reads its switches as Fixes.X.On. priorities.xml already has every element.
+// 2.22.9 (SPEC-2.22.9 §3.2, §4.4, D1): a retired switch has no field any more (the settle deleted them, R36 at 0); its key is a
+// row of Fixes.Retired.cs and every section retires its keys quietly (SectionReader.RetireQuiet: one note per server start).
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -32,25 +31,19 @@ namespace CrewWorkPriorities
             public readonly bool Default;
             /// <summary>The value read from priorities.xml.</summary>
             public bool Value;
-            /// <summary>
-            /// 2.22.9 (C0, D1): retired (<see cref="Retire"/>): the fix is always in force, also in a cwp_board legacy round; the
-            /// field stays only until its package deletes the reads (ratchet R36 counts them).
-            /// </summary>
-            public readonly bool Retired;
 
             /// <summary>Builds a switch at its default.</summary>
-            public Switch(string section, string attr, bool defaultValue, string words, bool retired = false)
+            public Switch(string section, string attr, bool defaultValue, string words)
             {
                 Section = section;
                 Attr = attr;
                 Default = defaultValue;
                 Value = defaultValue;
                 Words = words ?? "";
-                Retired = retired;
             }
 
-            /// <summary>The fix is in force: retired (always), or switched on in priorities.xml (2.22.9: no legacy round any more).</summary>
-            public bool On => Retired || Value;
+            /// <summary>The fix is in force: switched on in priorities.xml (2.22.9: no legacy round, no retired field any more).</summary>
+            public bool On => Value;
         }
 
         /// <summary>A number of an area's element (a fix's parameter; the fix's own switch decides whether it is used).</summary>
@@ -138,12 +131,6 @@ namespace CrewWorkPriorities
             (switches ??= new List<Switch>()).Add(s);
             return s;
         }
-
-        /// <summary>
-        /// 2.22.9 (C0, SPEC-2.22.9 §3.2): a retired switch (constant on, not registered: never read from the file, not in
-        /// <see cref="All"/>, not described). Its key and words are a row of <see cref="RetiredKeys"/> (Fixes.Retired.cs).
-        /// </summary>
-        private static Switch Retire(string section, string attr) => new Switch(section, attr, true, "", retired: true);
 
         /// <summary>Registers a number (from a part's static field), like <see cref="Add"/>.</summary>
         private static Number AddNumber(string section, string attr, float defaultValue, float min, float max)

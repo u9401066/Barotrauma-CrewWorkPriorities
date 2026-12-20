@@ -54,6 +54,13 @@ namespace CrewWorkPriorities
         internal static bool Wave2 => On && Wave2Switch;
 
         /// <summary>
+        /// 2.22.9 review (removal-1, D1-a): a wave-2 feature's old pick may run: only with &lt;BoardFixes jobswave2&gt; itself off
+        /// (the kept Tier B path, 2.22.10 decides). With the switch on and the board's Job kind not on (mode off or shadow, not
+        /// listed, or isolated for the round) nothing is published and nothing is picked: vanilla does that work.
+        /// </summary>
+        internal static bool OldPicks => !Wave2Switch;
+
+        /// <summary>
         /// The old pick for <paramref name="job"/>: <paramref name="pick"/> names the bot (null: nobody now); the adapter runs the
         /// job's actuation for it un-leased (Actuator.Run, the job's group and label) and reports its end through
         /// <see cref="BoardJob.Closed"/>. True: a run started. False: nothing ran (no bot, the job's key already runs, or the
@@ -62,6 +69,8 @@ namespace CrewWorkPriorities
         public static bool Legacy(BoardJob job, Func<Character> pick)
         {
             if (job == null || pick == null || job.ActFor == null) { return false; }
+            // 2.22.9 review (removal-1): no CWP pick when the switch is on (the board off or isolated hands the work to vanilla).
+            if (!OldPicks) { return false; }
             var bot = pick();
             if (bot == null || bot.IsPlayer || bot.Removed || bot.IsDead) { return false; }
             var key = job.Offer.Key;
@@ -78,7 +87,7 @@ namespace CrewWorkPriorities
             // 2.22.7 review (jobs-3): the 2.22.6 errand claim for the owners that had one (the roster sees the bot busy; a lapse
             // for the class's limit stops the run, as the old lapse closed it). 2.22.7 recheck 2 (r2a-5): the owner's own 2.22.6
             // lapse when it has one (BoardJob.LegacyLapse), else the run stopped as the owner's timeout (Stalled, not Handed).
-            // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+            // R36 kept jobswave2 2.22.10
             if (job.ClaimWhenLegacy && LegacyClaim != null)
             {
                 var own = job.LegacyLapse;

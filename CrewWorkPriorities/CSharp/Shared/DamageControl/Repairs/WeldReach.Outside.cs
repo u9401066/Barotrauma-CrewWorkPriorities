@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             trips++;
             outsideLapsed = false;
             var trip = outside;
-            // R35 legacy weldboard (errand 17: only with <BoardFixes weldboard> off or the board not deciding; on, Start leaves the trip to the Seal offer) // R36 kept weldboard 2.22.10
+            // (errand 17: only with <BoardFixes weldboard> off or the board not deciding; on, Start leaves the trip to the Seal offer) // R36 kept weldboard 2.22.10
             RosterSweep.Claim(bot, ErrandSource.OutsideWeld, bot.ID, $"船外焊補@{Storage.HullName(v.Room)}", "WeldReach", WorkClass.Ship, v.Room, trip,
                 held: () => outside == trip, lapse: () => outsideLapsed = true);
             string room = Storage.HullName(v.Room);

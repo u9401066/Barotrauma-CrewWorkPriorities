@@ -300,7 +300,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A job held although something sooner was there for the bot: within <see cref="Settings.Hold"/> of being given, or
-        /// within <see cref="Settings.Margin"/> of the soonest. 2.22.9 (D-9.1): the 2.20.7 pick that held its jobs this way is
+        /// within <paramref name="margin"/> seconds of the soonest (the retired &lt;Dispatch margin&gt;). 2.22.9 (D-9.1): the 2.20.7 pick that held its jobs this way is
         /// deleted (the board's hold bonus keeps an incumbent); the rule stays on plain numbers for cwp:selftest only.
         /// </summary>
         internal static bool Keeps(double held, float clock, float soonest, float hold, float margin) => held < hold || clock <= soonest + margin;

@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 // 2.22.7: on the board the pick only names the bot the plan is made for (the board picks who goes): no busy test.
-                if (!(BoardJobs.Wave2 ? Fits(c, near) : Free(c, near, far: station))) { continue; }
+                if (!(!BoardJobs.OldPicks ? Fits(c, near) : Free(c, near, far: station))) { continue; }
                 if (station && HomeScope.WhyNotAt(c, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == CleanupItems) ? 10f : 0f)

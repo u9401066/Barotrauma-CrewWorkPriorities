@@ -440,15 +440,14 @@ R31_DISPATCH = re.compile(r'(?<![\w.])Settings\.Enabled\b')
 R31_RANK = re.compile(r'\bLegacy\(')
 R32_RANDOM = re.compile(r'\bRandom\b|\bRand\.')
 R33_PICK = re.compile(r'\bRosterSweep\.Claim\(|\bLeases\.Request\(')
-R33_TAG = '// R23 legacy rescueboard'
 R34_PATHS = ('Logistics/', 'Combat/AmmoStock/', 'Combat/Armory/', 'Combat/Turrets/TurretAmmo', 'Combat/Husks/',
              'Teamwork/Lending/', 'Work/Fabrication/', 'DamageControl/Fire/Extinguishers', 'Work/Loadout/')
-R34_TAG = '// R34 legacy jobswave2'
 R35_PICK = re.compile(r'\bRosterSweep\.Claim\(|\b\w*[Bb]ook\.Hold\(|\bnew ClaimBook\(|\bLeases\.Request\(')
 R35_PATHS = ('DamageControl/Fire/', 'DamageControl/Doors/', 'DamageControl/Pressure/', 'DamageControl/Recovery/Recovery.Doors',
              'DamageControl/Reactor/', 'DamageControl/Foam/', 'DamageControl/Repairs/', 'DamageControl/Dispatch/',
              'Navigation/Doorways/', 'Teamwork/Assistance/', 'Duties/Investigation/', 'Escort/Order/')
-R35_TAGS = ('// R35 legacy ', R33_TAG)
+# 2.22.9 settle (SPEC-2.22.9 §4.4, S2): R33/R34/R35 lost their own tag exemptions ("// R23 legacy rescueboard",
+# "// R34 legacy jobswave2", "// R35 legacy <switch>"); only a kept Tier B site's "// R36 kept <key> 2.22.10" exempts a line.
 R36_TAG = '// R36 kept '
 R36_SYMBOLS = re.compile(r'\bLegacyRound\b|\bKeepInLegacy\b|\bFreeNeed\.Legacy\(|\blegacyFree\b|\bFellBackFor\(|\bBoardJobs\.Legacy\('
                          r'|\bLegacyClaim\b|\bRosterSweep\.Claim\(|\bPickWithFloor\(|\bClaimBook\b|\bShadowAppraise\b')
@@ -558,16 +557,14 @@ def scan(file_list, read):
                 counts['R22'] += len(R22_LINE.findall(bare))
             if R23_REQUEST.search(bare) and not r.startswith('Board/'):
                 counts['R23'] += 1
-            if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) \
-                    and R33_TAG not in line and (n < 2 or R33_TAG not in lines[n - 2]):
+            kept = R36_TAG in line or (n >= 2 and R36_TAG in lines[n - 2])
+            if r.startswith(('Medical/', 'Teamwork/Assistance/')) and R33_PICK.search(bare) and not kept:
                 counts['R33'] += 1
-            if r.startswith(R34_PATHS) and R33_PICK.search(bare) \
-                    and R34_TAG not in line and (n < 2 or R34_TAG not in lines[n - 2]):
+            if r.startswith(R34_PATHS) and R33_PICK.search(bare) and not kept:
                 counts['R34'] += 1
-            if r.startswith(R35_PATHS) and not r.startswith('DamageControl/Fire/Extinguishers') and R35_PICK.search(bare) \
-                    and not any(t in line or (n >= 2 and t in lines[n - 2]) for t in R35_TAGS):
+            if r.startswith(R35_PATHS) and not r.startswith('DamageControl/Fire/Extinguishers') and R35_PICK.search(bare) and not kept:
                 counts['R35'] += 1
-            if not r.startswith('Foundation/Configuration/') and not (R36_TAG in line or (n >= 2 and R36_TAG in lines[n - 2])):
+            if not r.startswith('Foundation/Configuration/') and not kept:
                 counts['R36'] += len(R36_SYMBOLS.findall(bare))
                 counts['R36'] += sum(1 for f in R36_FIXES.findall(bare) if f in RETIRED_FIELDS and f != 'ShadowAppraise')
             if R24_OVERRIDE.search(code) and name != 'Weights.cs':

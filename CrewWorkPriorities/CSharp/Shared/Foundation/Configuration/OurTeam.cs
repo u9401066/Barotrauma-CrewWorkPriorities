@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                if (Submarine.MainSubs.Length > 1 && Submarine.MainSubs[1] != null && (IsPvP || !Fixes.EncounterTeam.On)) { return CharacterTeamType.None; }
+                if (Submarine.MainSubs.Length > 1 && Submarine.MainSubs[1] != null && IsPvP) { return CharacterTeamType.None; }
                 var team = Submarine.MainSub?.TeamID ?? CharacterTeamType.Team1;
                 return team == CharacterTeamType.Team1 || team == CharacterTeamType.Team2 ? team : CharacterTeamType.Team1;
             }

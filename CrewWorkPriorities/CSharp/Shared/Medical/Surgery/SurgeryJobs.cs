@@ -64,6 +64,12 @@ namespace CrewWorkPriorities
             public double TreatSince = double.NaN;
             /// <summary>When the jobs were last published (the record is forgotten a while after).</summary>
             public double SeenAt;
+            /// <summary>2.22.9 review (board-6): each bot's surgeon-gate verdict this second (null: passed), read again within the second.</summary>
+            public readonly Dictionary<Character, (double At, string Why)> Gates = new Dictionary<Character, (double, string)>();
+            /// <summary>2.22.9 review (board-4): the patient's gate this second (null: may be operated on) and when it was read.</summary>
+            public string PatientWhy;
+            /// <summary>When <see cref="PatientWhy"/> was read (NaN: never).</summary>
+            public double PatientAt = double.NaN;
         }
 
         /// <summary>The patients' records by id.</summary>
@@ -196,7 +202,21 @@ namespace CrewWorkPriorities
                 var rules = MedicalKnowledge.SurgeryRules;
                 if (w == null || rules == null) { return Appraisal.Blocked("不需要了"); }
                 if (bot == p || !Config.IsManagedBot(bot) || !WorldState.IsCaregiver(bot) || !WorldState.IsAvailable(bot)) { return Appraisal.Blocked("不是能開刀的醫官"); }
-                if (Surgery.SurgeonGate(bot, p, w.Plan, rules, out _) is string no) { return Block(rec, bot, no, now); }
+                // 2.22.9 review (board-4): the patient's own gate first (StartGranted checks it again; a grant it then refuses would
+                // already have dropped a reactor tether). Read once a second per patient.
+                if (double.IsNaN(rec.PatientAt) || now - rec.PatientAt >= 1.0)
+                {
+                    rec.PatientAt = now;
+                    rec.PatientWhy = Surgery.PatientGate(p, out _);
+                }
+                if (rec.PatientWhy != null) { return Block(rec, bot, rec.PatientWhy, now); }
+                // 2.22.9 review (board-6): SurgeonGate allocates (its plan restriction, the tool search): once a second per bot.
+                if (!rec.Gates.TryGetValue(bot, out var gate) || now - gate.At >= 1.0)
+                {
+                    gate = (now, Surgery.SurgeonGate(bot, p, w.Plan, rules, out _));
+                    rec.Gates[bot] = gate;
+                }
+                if (gate.Why is string no) { return Block(rec, bot, no, now); }
                 return Walk(rec, bot, p, w.Life, 0f);
             }
             finally { Perf.End(perf, started, call: false); }
@@ -227,7 +247,9 @@ namespace CrewWorkPriorities
         {
             float seconds = HullChart.Seconds(bot, p.CurrentHull, running: life, out bool exact);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Block(rec, bot, "走不到病人那裡", Timing.TotalTime); }
+            // 2.22.9 review (board-3): an untethered appraisal forgets an older snapshot (no hand-over line for a tether given up long ago).
             if (Leases.TetherOf(bot) is BoardLease tether) { tethers[bot] = (tether.Key, tether.Label); }
+            else { tethers.Remove(bot); }
             float miss = System.Math.Max(0f, 1f - NtBridge.SurgerySkill(bot) / SureSkill);
             float lives = life ? miss * rec.Lives : 0f;
             return new Appraisal(seconds + extra, exact, 0f, default, 0f, lives);
@@ -262,6 +284,9 @@ namespace CrewWorkPriorities
             if (op == null)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → {bot.Name} 不成（{why}）", Color.LightGray);
+                // 2.22.9 review (board-4): the patient's gate is read again at once; the tether snapshot goes (nothing was handed over).
+                rec.PatientAt = double.NaN;
+                tethers.Remove(bot);
                 return null;
             }
             RoundLeases++;
@@ -344,7 +369,8 @@ namespace CrewWorkPriorities
                 CountNone(why);
                 Log.Key(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → 沒人能做（{why}）", Color.Orange);
                 // The gate's words are zh free text (experience-2): a non-Chinese speech language says the generic care.why.busy.
-                if (Surgery.NearestBot(p) is Character speaker)
+                // 2.22.9 review (experience-7): an outsider already told on the radio (Surgery.TellNoOperation) is not said twice.
+                if (!Surgery.ToldNoOperation(p) && Surgery.NearestBot(p) is Character speaker)
                 {
                     Speech.Say(speaker, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.none", "[patient]需要開刀，可是沒人能做：[reason]。", ("patient", p.DisplayName), ("reason", Lines.Free(why, "care.why.busy", "能去的人都在忙"))),
                         $"cwpsurgerynone{p.ID}", (float)NoneEvery);

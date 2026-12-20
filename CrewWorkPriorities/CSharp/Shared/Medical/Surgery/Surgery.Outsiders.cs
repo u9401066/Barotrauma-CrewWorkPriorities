@@ -146,6 +146,9 @@ namespace CrewWorkPriorities
             Speech.Say(speaker, Talk.Report, Topic.Medic, text, $"cwpopnone{p.ID}", 600f, fresh: true);
         }
 
+        /// <summary>2.22.9 review (experience-7): this outsider was already told on the radio that the operation can't be done.</summary>
+        internal static bool ToldNoOperation(Character p) => p != null && toldNoOp.Contains(p);
+
         /// <summary>The operation started (or the patient died): a later "can't" is said again.</summary>
         private static void ForgetNoOperation(Character p) => toldNoOp.Remove(p);
     }

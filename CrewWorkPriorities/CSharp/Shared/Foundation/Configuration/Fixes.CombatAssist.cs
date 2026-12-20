@@ -1,5 +1,5 @@
 // contract 2.22.8 C0 (FIXPLAN-1218 §3.2, package K5 combat assistance). Frozen after C0: the integrator owns this part; K5 reads
-// every switch. Each is Restore (false = the 2.22.7 path), applies at once, off in a cwp_board legacy round. 8C-1's remainder
+// every switch. Each is Restore (false = the 2.22.7 path), applies at once. 8C-1's remainder
 // rides on <CombatFixes lanewall>; 8C-3's wording, 8C-9 and 8C-10 (log text only) have no switch.
 namespace CrewWorkPriorities
 {

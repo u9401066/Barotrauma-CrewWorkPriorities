@@ -1,5 +1,5 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §24, §14). Frozen after C0 (integrator); K1 reads it (the adapters ask
-// Fixes.AdapterOn(Key)). <Integrations> in priorities.xml (written by C0 with its note). Off in a cwp_board legacy round; an
+// Fixes.AdapterOn(Key)). <Integrations> in priorities.xml (written by C0 with its note). An
 // adapter's detection and its load line stay on.
 namespace CrewWorkPriorities
 {

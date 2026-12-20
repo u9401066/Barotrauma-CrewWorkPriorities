@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             var bot = job.Bot;
             var manager = ManagerOf(bot);
             var item = watch.Item;
-            RosterSweep.Claim(bot, ErrandSource.ReactorRod, item.ID, $"{objective.What}{item.Name}", "燃料管理", WorkClass.Ship, item.CurrentHull, objective, // R35 legacy reactorowner // R36 kept reactorowner 2.22.10
+            RosterSweep.Claim(bot, ErrandSource.ReactorRod, item.ID, $"{objective.What}{item.Name}", "燃料管理", WorkClass.Ship, item.CurrentHull, objective, // R36 kept reactorowner 2.22.10
                 held: () => !job.ErrandDone && Executor.Alive(manager, objective),
                 lapse: () =>
                 {

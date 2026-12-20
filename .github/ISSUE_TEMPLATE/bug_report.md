@@ -20,7 +20,7 @@ labels: bug
 **What changed since it last worked? / 上次正常之後改了什麼？**
 - Mods added, removed, updated or reordered / 新增、移除、更新或調整順序的模組:
 - Game or LuaCs updated / 遊戲或 LuaCs 有沒有更新:
-- Switches you changed (Settings window preset, `cwp_config set …`, `ModConfigs/CrewWorkPriorities/settings.xml`, `cwp_board off <kind>` or `cwp_board legacy`) / 改過的開關（設定視窗的預設組合、`cwp_config set …`、`settings.xml`、`cwp_board off <種類>` 或 `cwp_board legacy`）:
+- Switches you changed (Settings window preset, `cwp_config set …`, `ModConfigs/CrewWorkPriorities/settings.xml`, `cwp_board off <kind>`; any `本回合交給原版` line) / 改過的開關（設定視窗的預設組合、`cwp_config set …`、`settings.xml`、`cwp_board off <種類>`；有沒有「本回合交給原版」那一行）:
 
 **The F3 lines around the problem / 問題前後的 F3 主控台行**
 <!-- Paste the [CWP …] lines from a little before to a little after (red ones especially), and the round's [CWP RESULT] line.

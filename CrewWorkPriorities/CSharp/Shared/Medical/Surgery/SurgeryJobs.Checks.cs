@@ -31,6 +31,31 @@ namespace CrewWorkPriorities
         internal static int RoundNone { get; private set; }
         /// <summary>The round's reactor hand-overs to an operation.</summary>
         internal static int RoundHandoffs { get; private set; }
+        /// <summary>2.22.9 review (board-1): open incisions left with the board's jobs not on (the radio call made, closing handed to vanilla).</summary>
+        internal static int RoundOffBoard { get; private set; }
+        /// <summary>The operations whose off-board line was written (once per operation).</summary>
+        private static readonly HashSet<Surgery.Op> offNoted = new HashSet<Surgery.Op>();
+
+        /// <summary>
+        /// 2.22.9 review (board-1, experience-1): every second while the board's jobs are not on (off, shadow or isolated): an
+        /// incision CWP's own surgeon left open for <see cref="NoneAfter"/> s still gets the radio call for help (Surgery.NoCloser,
+        /// at most once a minute) and one F3 line: nobody is picked (D1), but the patient is never left open in silence, because
+        /// vanilla does not close Neurotrauma incisions.
+        /// </summary>
+        internal static void OffBoard(double now)
+        {
+            if (On || !Config.IsAuthority) { return; }
+            foreach (var op in Surgery.OpList)
+            {
+                var p = op.Patient;
+                if (p.Removed || p.IsDead || double.IsNaN(op.CloseSince) || now - op.CloseSince < NoneAfter) { continue; }
+                string why = Surgery.NoCloser(op, now);
+                if (!offNoted.Add(op)) { continue; }
+                RoundOffBoard++;
+                Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 的傷口還開著，工作板的工作沒開（關、影子模式或本回合交給原版）→ 不派人縫合，已用無線電求助（{why}）",
+                    Microsoft.Xna.Framework.Color.Orange);
+            }
+        }
 
         /// <summary>One dead letter counted, its reason's words (after a bot's "名字：", before the first "（" or "；") tallied.</summary>
         private static void CountNone(string why)
@@ -47,7 +72,7 @@ namespace CrewWorkPriorities
         /// <summary>The round line (§10.2): 手術：開刀租約 n、縫合 c、沒人能做 d（原因…）；反應爐交接 h. Null: nothing this round.</summary>
         internal static string RoundLine()
         {
-            if (RoundLeases + RoundCloses + RoundNone + RoundHandoffs == 0) { return null; }
+            if (RoundLeases + RoundCloses + RoundNone + RoundHandoffs + RoundOffBoard == 0) { return null; }
             var b = new StringBuilder();
             b.Append("手術：開刀租約 ").Append(RoundLeases).Append("、縫合 ").Append(RoundCloses).Append("、沒人能做 ").Append(RoundNone);
             if (noneWhy.Count > 0)
@@ -62,14 +87,17 @@ namespace CrewWorkPriorities
                 }
                 b.Append('）');
             }
-            return b.Append("；反應爐交接 ").Append(RoundHandoffs).ToString();
+            b.Append("；反應爐交接 ").Append(RoundHandoffs);
+            if (RoundOffBoard > 0) { b.Append("；工作板沒開時傷口開著求助 ").Append(RoundOffBoard); }
+            return b.ToString();
         }
 
         /// <summary>The round's counts and reasons from zero.</summary>
         private static void ResetRound()
         {
             noneWhy.Clear();
-            RoundLeases = RoundCloses = RoundNone = RoundHandoffs = 0;
+            offNoted.Clear();
+            RoundLeases = RoundCloses = RoundNone = RoundHandoffs = RoundOffBoard = 0;
         }
 
         /// <summary>
@@ -77,7 +105,8 @@ namespace CrewWorkPriorities
         /// Treat lease on a patient being operated on (the plan's step is Operate) for more than <see cref="TreatGrace"/> s;
         /// (c) an open incision with no hands for <see cref="NoneAfter"/> s has a closer lease or a dead-letter reason; (d) the
         /// surgery prompt's speaker (8M-10, Surgery.SurgeonFor) is the lease holder when one exists; (e) a want is offered
-        /// (the board's sources call <see cref="Offer"/>).
+        /// (the board's sources call <see cref="Offer"/>); (f) with the board's jobs not on, an incision open past
+        /// <see cref="NoneAfter"/> s got the radio call (2.22.9 review, board-1).
         /// </summary>
         internal static string Check(double now)
         {
@@ -96,6 +125,14 @@ namespace CrewWorkPriorities
             if (On && Surgery.WantList.Count > 0 && (double.IsNaN(offeredAt) || now - offeredAt > OfferSlack))
             {
                 Add(ref bad, $"(e) 有 {Surgery.WantList.Count} 個開刀需求，手術工作卻 {(double.IsNaN(offeredAt) ? "從沒" : $"{now - offeredAt:0} 秒沒")}上工作板（BoardKinds 沒接 SurgeryJobs.Offer？）");
+            }
+            if (!On)
+            {
+                foreach (var op in Surgery.OpList)
+                {
+                    if (op.Patient.Removed || op.Patient.IsDead || double.IsNaN(op.CloseSince) || now - op.CloseSince <= NoneAfter + CloseSlack) { continue; }
+                    if (now - op.HelpSaid > 60.0 + CloseSlack) { Add(ref bad, $"(f) {op.Patient.Name} 傷口開著 {now - op.CloseSince:0} 秒，工作板沒開，也沒有用無線電求助"); }
+                }
             }
             foreach (var rec in records.Values)
             {

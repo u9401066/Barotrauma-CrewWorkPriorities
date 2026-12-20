@@ -1,6 +1,6 @@
 // contract 2.22.8 C0 (FIXPLAN-1218 §3.3, package K6 medication order and surgery checks). Frozen after C0: the integrator owns
 // this part; K6 reads every switch (the medical.xml rule edits are gated by K6's fix="<attr>" reader attribute). Each is
-// Restore (false = the 2.22.7 path), applies at once, off in a cwp_board legacy round. 8M-1 (the dose log), 8M-2 (the dose
+// Restore (false = the 2.22.7 path), applies at once. 8M-1 (the dose log), 8M-2 (the dose
 // checks, self-check only) and 8M-12 (diagnostics) have no switch; 8M-10's speaker rule rides on <CareFixes surgerycall>.
 namespace CrewWorkPriorities
 {

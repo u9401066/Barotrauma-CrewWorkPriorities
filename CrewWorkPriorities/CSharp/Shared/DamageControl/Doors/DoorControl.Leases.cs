@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>The door jobs' leases.</summary>
         // R36 kept doorboard 2.22.10
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped); // R35 legacy doorboard
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped);
 
         /// <summary>The door jobs' leases (the smoke check compares them with the jobs).</summary>
         internal static ClaimBook DoorClaims => book; // R36 kept doorboard 2.22.10
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
                 var offer = new WorkOffer(new WorkKey(WorkKind.DoorJob, door.Item.ID), $"關門@{Doorways.Label(door)}", "DoorControl",
                     LeaseRules.ClassValue(WorkClass.Ship), clock: JobClock(job), siteHull: hull?.ID ?? 0, ttl: 3f, floor: true);
                 var need = new FreeNeed(WorkKind.DoorJob, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard, FreeClaims.Leased);
-                book.Hold(bot, offer, need, "關門（doorboard 關：舊的挑選）", objective, () => Executor.Alive(manager, objective)); // R35 legacy doorboard
+                book.Hold(bot, offer, need, "關門（doorboard 關：舊的挑選）", objective, () => Executor.Alive(manager, objective)); // R36 kept doorboard 2.22.10
             }
         }
 

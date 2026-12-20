@@ -806,6 +806,14 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   raises `OnDeath` before `Character.DamageLimb` returns, so a `DamageLimb` postfix runs after the death: a kill shot is
   recorded from the attack's prefix (Character.cs :5593–5706; CharacterHealth.cs :663, :1184–1191, :1231). (Ref R120)
 
+## Objective deselection (2.22.9)
+
+- **Only the top-level objective is deselected.** `AIObjectiveManager` calls `OnDeselected` on the previous current
+  objective only (AIObjectiveManager.cs :263); a sub-objective hears `OnDeselected` only when its own parent re-sorts its
+  sub-objectives and a sibling wins (AIObjective.cs :294), and the base `OnDeselected` (:556) does not pass it down. So
+  when a CWP trip outranks `AIObjectiveRescueAll`, the `AIObjectiveRescue` under it is not told directly; whether the
+  dragged patient is dropped then is unproven (2.22.9 review board-2, left for 2.22.10). (Ref R136)
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

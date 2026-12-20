@@ -99,11 +99,11 @@ flowchart TD
 2.21.3 有 90 個方法上的 116 個補丁（`tools/patchlist.txt`；2.21.2 是 86 個方法上的 112 個）。新的四個都是開火協同的（`<CombatFixes>`），都在
 `AIObjectiveCombat` 上：`Attack`（postfix：記下原版自己的射線測試擋下的射擊）、`Act`（prefix：退開的 bot 對那個敵人的戰鬥改成撤退；除了傷兵撤退之外唯一會改 `Mode` 的地方）、
 `Engage`（prefix：後退或繞門時取代它；postfix：守距時跟隨不靠太近）、`GetPriority`（postfix，最後執行（`Patcher.Last`）：轉目標的射手，迎戰迴圈裡被擋目標的優先度減半）。
-別的戰鬥 AI 模組若也補 `AIObjectiveCombat`（模式、選武器、移動或優先度），可能會互相影響：一起用時戰鬥不對勁，先把 `<CombatFixes>` 的屬性設 `false`
-（或用 `cwp_board legacy`）比較。另一個和原版新的接觸不是補丁：bot 拿著租約時，
-CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Abandoned` 事件（`<HandoverFixes selected>`；原版觸發後會把訂閱清掉，
+別的戰鬥 AI 模組若也補 `AIObjectiveCombat`（模式、選武器、移動或優先度），可能會互相影響：一起用時戰鬥不對勁，先關掉那一部分的功能開關（`<CombatFixes>` 還沒退役的屬性），
+或用 `cwp_board off <種類>`、`<Board mode="off">` 把那一種交給原版比較（2.22.9 退役的設定一律開，`cwp_board legacy` 已退役）。另一個和原版新的接觸不是補丁：bot 拿著租約時，
+CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Abandoned` 事件（2.22.9 起一律開，`<HandoverFixes selected>` 已退役；原版觸發後會把訂閱清掉，
 所以 CWP 每秒在原版迴圈之外重新掛上）。處理函式只寫欄位。別的模組若在 CWP 的目標上觸發或清掉這些事件，租約會提早或延後結束；
-`selected="false"` 就不訂閱。存檔裡唯一新的東西是回合結束時 bot 還穿著的戰備護甲上的物品標記 `cwpcombatgear`。
+`<Board mode="off">` 時工作板沒有租約，也就不訂閱。存檔裡唯一新的東西是回合結束時 bot 還穿著的戰備護甲上的物品標記 `cwpcombatgear`。
 
 ### 2.22.2：補丁變少、被跳過的原版、模組轉接、settings.xml
 
@@ -176,7 +176,7 @@ CWP 每回合開始時讀取潛艇的實際配置，不靠固定名稱，原版�
   CWP 會在有人被照到後找出船上這種物品、說在哪裡、讓 bot 不靠近（`<Hazards aboard>`），但只有你能處理掉它：拆解或丟出船外。
 - **其他改 bot AI 的模組**（改工作優先度、跟隨、戰鬥的）可能搶同一個決定；相容性報告會列出它們，關掉其中一邊重疊的功能。
 - 2.21.0 起新增的 bot 台詞有英文、繁中、簡中，跟著遊戲語言；遊戲是其他語言時用英文。舊的 bot 台詞和主控台紀錄是繁體中文。
-- 2.21.0 的工作板、性格、燃料留守、遠距開火、CPR 跑腿，和 2.21.3 的修正，都還沒在遊戲裡跑過。和別的模組衝突時，`cwp_board legacy` 讓本回合全部回到 2.20.7（2.21.1／2.21.2 有開關的 hotfix 也一起關）。
+- 2.21.0 的工作板、性格、燃料留守、遠距開火、CPR 跑腿，和 2.21.3 的修正，都還沒在遊戲裡跑過。和別的模組衝突時，關掉那個功能的開關（2.22.9 起關掉就是原版），或用 `cwp_board off <種類>` 把工作板的那一種交給原版；已經沒有回到 2.20.7 的方法。
 - （2.21.3 在 `AIObjectiveCombat` 上的開火協同補丁 2.22.2 已經拿掉；`UseWeapon` 的開火判斷還在。）
 - 2.21.3 的戰備換裝用傷害修正、速度和技能效果判斷模組的護甲：詛咒的、全身加起來比 `combatslow` 慢的不選，多部位的全身裝不碰，效果隨耐久變的照耐久打折，
   上鎖的護甲櫃跳過。`cwp_board check` 的 `[CWP 裝備] 評分掃描` 那一行列出你的模組每件穿戴物怎麼分類。

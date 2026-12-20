@@ -231,18 +231,17 @@ one owner on that question.
 - **Who does it is a lease.** Board-solved kinds (Help, Helm, Standby, Fuel, Cover) are granted by the clearing
   (`ClearingHouse.Solve`: bids = value and delay against the clock, minus the walk from the hull chart, plus the mind's
   term; one Hungarian assignment; floors). Owner-solved kinds (Treat, Carry and SeekCare until 2.22.6's `rescueboard`; Gun, Watch, SuitUp, StowSuit and
-  the 2.20 claims: fire team, damage duty, door job, errands) keep their 2.20.7 solver, then call
+  the 2.20 claims kept until 2.22.10: fire team, door job, errands) keep their own solver, then call
   `Leases.Request(bot, offer, need, …)`; `LeaseRules.Admit` decides against the bot's current lease (grant, grant and
   pause the old one, refuse). A lease counts only while its holder is present; absent, it is paused, then expires and
   the work reopens. Orders and reflexes pause it; it resumes when they are over.
-- **One free test.** `Roster.Free(bot, need, site, legacyFree)` / `Roster.WhyNot` answer "is this bot free for this?"
-  for every converted site (the ~110 old tests, `Work/RosterSweep`); while the board is off they return the old
-  expression the caller passes, so off is exactly 2.20.7. `Roster.Verdicts` records old against new per site; a
-  difference not explained by a tether, a lease or a player is a `[CWP 名冊] 與舊判斷不一致` line and a failed check.
+- **One free test.** `Roster.Free(bot, need, site)` / `Roster.WhyNot` answer "is this bot free for this?" for every
+  converted site (the ~110 old tests, `Work/RosterSweep`, which also records asks and refusals for the sweep check).
+  The old expressions and `Roster.Verdicts` (old against new) were deleted in 2.22.9 (D1, off means vanilla).
 - **Players are observed, never assigned.** `PlayerWatch` sees a player at an item (helm, turret, reactor), treating, or
   welding; the roster counts them as hands, the dispatch sends one less, a seat a player sits at isn't given to a bot.
   No lease is ever on a player (a board invariant).
-- **The executor keeps 2.20.7's rules.** `Executor.Adjust` runs after `PriorityRules.Rank`, starts from its value, never
+- **The executor keeps vanilla's rank.** `Executor.Adjust` runs after `PriorityRules.Rank`, starts from its value, never
   touches an order, an emergency (≥ 90) or anything ruled ≥ 60 or ≤ 0, clamps to 59.9, and parks a paused lease's
   objective at ≤ 20. A tethered bot's (the reactor warden's) unleased objective beyond its leash drops to ≤ 14.
 - **Minds.** `Minds.Term` is a bounded personal term on a bid or cost (0 at strength 0, never on a running life or
@@ -251,12 +250,14 @@ one owner on that question.
   can't be refused, and a task every bot refused is drafted within 10 s.
 - **Decisions take records.** Every grant, pause, resume, end, refusal, draft and backlog change goes through `Journal`
   (`[CWP 交班]`, `[CWP 心智]`, `[CWP 人手]`…), and `cwp_board why <name>` says why a bot holds what it holds.
-- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a warden leaving or falling back
-  to 2.20.7 is said (radio line through `Speech`/`Lines`, or at least the journal), and an order is always answered.
-- **Off means 2.20.7.** Every board path is behind `WorkBoard.IsOn(kind)` (or its own setting) with the 2.20.7 path kept;
-  owners run their board code inside `WorkBoard.Guard(kind, board, legacy)`, which runs the legacy code in the same tick
-  when the board code throws, and counts a strike (three in a row → that kind in shadow for the round). Every 2.21
-  behaviour switch is a field `BoardKinds.Legacy` can set for the round (`cwp_board legacy`).
+- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a warden leaving or a kind handed
+  to vanilla is said (radio line through `Speech`/`Lines`, or at least the journal), and an order is always answered.
+- **Off means vanilla (2.22.9, Article 14).** Every board path is behind `WorkBoard.IsOn(kind)` (or its own Feature
+  switch); off, shadow or a kind missing from `kinds` means CWP picks nobody for that work and vanilla acts. Owners run
+  their board code inside `WorkBoard.Guard(kind, board)`; `strikes` exceptions or executor misses in a row isolate that
+  kind for the round (`WorkBoard.Isolation`: its leases end, one red line, vanilla acts). The restore switches kept until
+  2.22.10 (`Fixes.KeptRestore`) run their old pick only when their own switch is false, never because the board is off.
+  `cwp_board legacy` was retired in 2.22.9.
 - **No `SortObjectives` call.** To re-rank a bot now, set `HumanAIController.SortTimer = 0`. Spec callbacks
   (`KindSpec.OnGrant/OnPark/OnResume/OnEnd`) are queued and run in `WorkBoard.Apply`.
 - **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
@@ -273,9 +274,10 @@ one owner on that question.
   roster's verdicts and the minds' cost. Every line names the mechanism that acted (`Audit.Mechanism`); nothing in the
   audit changes behaviour.
 - **One switch per fix.** `Foundation/Configuration/Fixes*.cs` hold the switches, one settings element per area; code
-  asks `Fixes.X.On`, which is false in a `cwp_board legacy` round (`Fixes.LegacyRound`, set by `BoardKinds.Legacy`), so
-  legacy is 2.20.7 without a field per fix. The round-start line lists every switch (`Fixes.Describe`), and the live
-  check's "2.21.3 修正" group fails when one isn't written in the installed `priorities.xml`.
+  asks `Fixes.X.On`. Since 2.22.9 a fix replaces the old code and has no switch; the retired keys are rows in
+  `Fixes.Retired.cs` (noted once per start, dropped at the next settings write with a per-version backup). The
+  round-start line lists every switch (`Fixes.Describe`), and the live check's "2.21.3 修正" group fails when one isn't
+  written in the installed `priorities.xml`.
 - **A lease ends with its cause.** `Leases.End` sets `BoardLease.EndCause` before the end callbacks are queued (a park's
   `Cause` is kept), so owners (fire team, dispatch, doors, Treat, errands) penalise only `EndCauses.Penalised` causes
   (no-show, stalled, failed). Presence is the owner's test plus vanilla's objective events (`ObjectiveWatch`, which only
@@ -416,7 +418,7 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
 
 The board becomes the one entry for crew work and the only place that decides who does it. Every behaviour below has a
 switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`, `<SafetyFixes>`, `<CareFixes>` or
-`<Integrations>`, and `cwp_board legacy` turns all of it off except mod safety and the `ModConfigs` settings.
+`<Integrations>` (2.22.9 retired the evidenced ones: they are always on, and off means vanilla).
 
 - **One broker.** Features publish offers (`WorkFeed`) and never pick a bot. `BoardJobs` is the generic adapter for
   feature jobs: they are republished each second; a key that is not heard again is withdrawn, except while a granted
@@ -472,7 +474,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A27 (2.22.4 review) the outcome monitors under the frame driver: crew, clocks, losses and close combat (its windows
     assume a look every second) run every second, the other four (orders, duplicates, gear, invariants) one per second
     in rotation, so each every 4 s; a deferred phase 7 still runs the every-second four (`Outcomes.Core`); the lazy chain
-    (slicer off, `cwp_board legacy`) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
+    (slicer off) runs all of them every second, as 2.22.3 (`Outcomes.Tick`);
   - A28 (2.22.4 review; closed in 2.22.6) one spread-job step is not cut: the medical look now builds a crewmate's
     assessment one affliction per step (`MedicalKnowledge.BriefSteps`, 醫藥 (g) checks the longest step; A49); the shelf
     survey yields every 16 shelves.
@@ -499,7 +501,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A38 (2.22.5; retired in 2.22.6) the enemy-vessel checklist's BattleDoors report counted home room-to-room doors shut
     with water over 30 % or fire on a side that DoorControl's log did not have; it now reads BattleDoors' own set
     (`BattleDoors.KeptShut`, `Recovery.KeptShut`);
-  - A39 (2.22.5 review) the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the
+  - A39 (2.22.5 review; retired in 2.22.9, replaced by A-9.3) the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the
     board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q
     (`Boarding.Water.RankPlaces`; the fit marks are one solve old);
   - A40 (2.22.5 review) an extinguisher bracket counts as returned while the extinguisher last seen in it (sampled every
@@ -692,7 +694,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
 ## The settings window, evacuation and dry rooms (2.22.3)
 
 Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>`
-and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keeps the settings window.
+and the root `enabled` (2.22.9 retired evacuate, suitdeadline and the other evidenced ShipFixes: always on).
 
 - **Client code.** CWP's first code for the game client is the settings window (`App/Settings`: `SettingsMenu`,
   `SettingsWindow`, `SettingsClient`). Each file is wrapped whole in `#if CLIENT` inside `Shared`, so the dedicated
@@ -802,9 +804,9 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   the user's round logs (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the
   `Dispatch.enabled=true` branch prints, and no settings override existed, so P0 never ran. P1 (`<ActuatorFixes damage>` off:
   Dispatch.Rank's raises, A3, A5/A6, the A2 dispatch half) and P2 (`<BoardFixes damageboard>` off: Dispatch gives jobs
-  itself) are kept, metered by `OldPathMeter` (「損管舊路徑」, `oldpath=` on the RESULT line). The same decision points
-  running on the default path are counted as 「P3 共用」, not P1. D2 (deleting P1/P2) is decided in 2.22.9 from those
-  numbers.
+  itself) were metered by `OldPathMeter` (「損管舊路徑」, `oldpath=`) until 2.22.8. D2 was met on 2.22.6 (P1 0 s, P2 0,
+  executor fallbacks 0) and 2.22.9 deleted P1, P2 and the meter; the shared judgement (P3, `Dispatch.SharedRules`,
+  `shared=`) and the A2 seal safety (`sealsafety=`) stay.
 
 ## Open water, recovery and the mirrors (2.22.5)
 
@@ -813,7 +815,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   within `waterrange` (humans 0.3, monsters 0.3 × min(3, CombatStrength / 100), A34) − 0.3 × armed crew near it (A36);
   q_raw > 0 or a downed charge publishes up to `boardhands` Boarding offers with Vessel 0 (Life layer). The appraisal
   (`WaterAppraise`) walks the way out (an exit, then a straight swim, A30) with the lane, StayInside and risk tests,
-  then `<Escort keepaboard>`: the spare hands are ranked once a second (A39). A grant runs the escort's guard objective
+  then `<Escort keepaboard>`: since 2.22.9 a budget on the board's solve (A-9.3; A39 before). A grant runs the escort's guard objective
   (a board sortie); the lease ends when the need lapses, the risk passes 1.25 × the cap, or the StayInside window bars
   going out, except a holder already outside dragging his downed charge home (2.22.5 review water-2; StayInside
   exempts that rescue too). With waterparty on the old reinforcement loop only shadows (`Escort.ShadowHelp`, 「舊規則/
@@ -866,8 +868,8 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   the stake is `CareStakes` (S = 1 per life, q and the clock from triage, skill as expected retries, A41-A43). The Treat
   back-off sits on its own FailMemory sub-key and the life floor sets it aside when the last solve found no other bot
   (A59). Buddy aid, the ward round, Teamwork's medic resupply, the blood bank's draws, blood typing, the outside rescue
-  run, the follow-up and the crisis craft are `BoardJobs`; their old picks are R23-tagged legacy branches that run only
-  with `rescueboard` (or the board's Job kind) off. The medical back-offs (the rescue gate's pause, the failed fetch,
+  run, the follow-up and the crisis craft are `BoardJobs`; their old picks were deleted in 2.22.9 with `rescueboard`;
+  with the Job kind off they are vanilla's. The medical back-offs (the rescue gate's pause, the failed fetch,
   the Treat back-off) are `FailMemory` entries on sub-keys 1-3 of the patient's Treat key, so the lease core never holds
   them.
 - **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`; off by default in 2.22.6, a trial; on by default from 2.22.7).** Waiting (cover,
@@ -894,8 +896,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   body always runs.
 - **Readers.** `MedicalKnowledge.ConceptSet` adds the adapters' affliction aliases to a literal set (the cardiac-arrest
   test only, so far); declared hazard emitters are classified when the effect scan misses them; the blood-type guards
-  ask `MedicalKnowledge.HasBloodTypes` (`NtBridge.Present || Capabilities.Has(BloodTypes)`, so a legacy round, which
-  clears the adapters' facts, keeps them).
+  ask `MedicalKnowledge.HasBloodTypes` (`NtBridge.Present || Capabilities.Has(BloodTypes)`).
 - **Calls from lower to upper layers:** none new (the Board names no feature; the medical publishers are wired in
   `App/BoardKinds.MedicalJobs`).
 
@@ -935,7 +936,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
 
 The fire team, the doors, the reactor, the starved loads and the breaches each got one owner granted by the work board;
 the 2.22.7 paths stay behind their switches (`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`,
-`<ShipFixes powerfeed>`; `cwp_board legacy` turns all of them off). The 12-18 items (combat assistance, medication order,
+`<ShipFixes powerfeed>`; kept until 2.22.10, see 2.22.9). The 12-18 items (combat assistance, medication order,
 the station watch, dock hull keys) are switch-gated fixes in their own features.
 
 Who decides what a door does, and who may write it?
@@ -968,7 +969,7 @@ flowchart LR
   left), Auto (only for a running, manual, not circuit-driven reactor) or Ward, with a 10 s dwell. The owner runs
   `AIObjectiveReactorOwner` (`Override = false`); a room unsafe only for its fire does not zero it when FireSafety lets a
   hand run the controls. `ReactorOwner.MayOperate` zeroes another bot's autonomous operate only while the owner claims the
-  controls; a bot ordered onto the reactor makes the owner withdraw. Swap keeps the 2.20.7 rod job (D-8.32).
+  controls; a bot ordered onto the reactor makes the owner withdraw. Swap keeps vanilla's rod job (D-8.32; the fold waits for 2.22.10).
 - **PowerFeed (`DamageControl/Assessment/PowerFeed*`, `Dispatch.PowerFeed`, D-8.11–D-8.14, D-8.25, D-8.35).** Per starved
   load (2.22.3's diagnosis, so it needs `starvedwhy`): a broken link gets a repair BoardJob `(Job, blocker, 41)`, an open
   relay is only asked about, a stopped reactor goes to its owner and a stopped fuel generator to refuelling, an overload
@@ -978,7 +979,7 @@ flowchart LR
   is a Seal offer; the board picks the fastest method per bot (inside weld, outside weld, foam), a dry welder ends with
   WeldDry (A-8.10). A trip the board takes back is not an outside-weld failure.
 - **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
-  reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the legacy switches and P2 until D2 is met;
+  reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the kept switches until 2.22.10 (P2 is gone);
   the 認領 group counts a claim where a board path is on.
 - **Single writer (CWP120, I7).** `ShipDomain.Writes` declares the devices a domain writes (Doors, Reactor, Batteries);
   the inspect rule fails a write point outside the writer's files, and a relay's `IsOn` has no writer at all.
@@ -989,6 +990,37 @@ flowchart LR
   freed-ID hulls keys of their own (Ref R124).
 - **Combat assistance and medication order (K5, K6).** Each item is a switch-gated change in its feature (see CHANGELOG
   2.22.8); the counts are on the 戰鬥協助, 給藥 and 哨站 round lines, the checks in `cwp_board check` (TESTING 2.22.8).
+
+## Off means vanilla (2.22.9)
+
+D1: the 2.20.7 paths are gone. P1/P2, `cwp_board legacy`, `Roster.Verdicts`, the helm's own pick and the surgeon's own
+pick were deleted; the 97 evidenced fix switches (and `<Board claims>`) were retired to constant-on and then deleted at
+settle (`Fixes.Retired.cs` keeps their rows for old settings files). 53 restore switches without round evidence stay until
+2.22.10 (`Fixes.KeptRestore`, Advanced tab).
+
+- **Isolation (`Board/Runtime/WorkBoard.Isolation`).** `strikes` exceptions, or executor misses (`Actuator.Miss`), in a row end
+  the kind's leases and keep it off for the round; one red `board.isolated` line; RESULT `board_vanilla`. Self-check 舊路徑.
+- **The kept switches (removal-1, 2.22.9 review).** A kept switch true with its board kind not on publishes nothing and
+  runs no CWP pick (`BoardJobs.OldPicks => !Wave2Switch`, `Teamwork.HelpToVanilla`, `FireFighting.RefreshToVanilla`,
+  `DoorIntents.SwitchOn`, `WeldReach.BoardSwitch`); its old pick runs only when its own switch is false (R36 tag
+  `// R36 kept <key> 2.22.10`).
+- **Budget (`Board/Runtime/WorkBoard.Budget`).** After the solve a greedy trim keeps the grants of one budget group within its cap
+  by value (`KindSpec.Budget`; Boarding's water places and the crew sorties through `BoardJobs.JobBudget`): keepaboard.
+- **Surgery (`Medical/Surgery/SurgeryJobs`).** The surgeon and the closer are Job offers (ErrandSource 42/43); the
+  operate grant may drop a reactor tether in the same grant (said). With the Job kind off, an incision a bot left open
+  still gets the radio call once a minute and one F3 line (`SurgeryJobs.OffBoard`).
+- **Suit hold (`Logistics/DivingGear/DivingGear.CarryHold`).** A bot dragging a casualty out keeps dragging while
+  SuitRun says the carry is in time and its tank outlasts it; the trip is added the moment that stops.
+- **Retired settings (`SectionReader.RetireQuiet`/`RetiredNote`, `UserSettingsFile.DropRetired`).** Noted once per start
+  in the host's language, switched-off keys first; `cwp_config get/set` answer "retired"; the next write drops them after a
+  per-version backup.
+
+Approximations (each also in the CHANGELOG):
+  - A-9.1 (deferred with Gun/Watch to 2.22.10) the gun and watch posts' costs on the board;
+  - A-9.2 surgery's expected lives = the rules row's risk × the patient's stake (`SurgeryJobs.AppraiseOperate`);
+  - A-9.3 keepaboard trims greedily by value after the solve, not inside the assignment (replaces A39);
+  - A-9.4 the suit hold's "in time" is SuitRun's own deadline estimate, and "outlasts" the tank's last reading;
+  - A-9.5 a switch's evidence is "on in an owner round with no fallback or failure line" (the 12-18 rounds on 2.22.6).
 
 ## Calls from a lower to an upper layer
 
@@ -1007,7 +1039,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (after the dispatch) | `DomainHost.Tick` | The ship's domains and the ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `DomainHost.Use` | `DomainList.Create` (`App/Domains`) | The board's layer runs the 14 domains without naming a feature (2.22.0) |
-| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`/`Legacy`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs`, `BoardKinds.Legacy.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the legacy round, the boss for the minds, the names of CWP trips in the journal |
+| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
 | `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds` | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
@@ -1021,6 +1053,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `BoardJobs.Sources` (2.22.7 additions, `App/BoardKinds.Logistics.cs`) | the wave-2 publishers (Storage, FloorSweep, Tidy, Empties, Upkeep, Ownership, Fabrication, Lending, Refuel, Recharge, Extinguishers, TurretAmmo, AmmoStock, Sidearm, Armory, CombatGear, Husks), `StockLedger.Publish`, `WreckSalvage.Publish` | One try and one perf slot per source; the board never names a feature (2.22.7) |
 | `Executor.Trips.Forget`, `Executor.Trips.DamageActive` | `TaskSpawner.Forget`, `() => DamageControl.Active` | The trip table moved into Board (2.22.7 C0) and still tells the spawner a trip is gone and asks whether damage control runs |
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim` (held while the job's holder is the bot; the lapse cancels the run) | With `jobswave2` off, the legacy run of carry-back, upkeep, empties and fabricator clearing holds the 2.22.6 errand claim again (2.22.7 review) |
+| `BoardJobs.JobBudget` (2.22.9) | `Escort.SortieBudget` | The crew sortie's hands count against the keepaboard budget of the board's solve (A-9.3) |
+| `SectionReader.Say`, `SectionReader.Language` (2.22.9) | `Lines.Get`, `Lines.Language` | The retired-settings note in the host's language |
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | The chart is one-way where a closed door's buttons are only on one side (2.22.8, doorboard; D-8.41) |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts` (`StockLedger.AnnounceLetters`) | The ledger's Announce rows as quiet dead letters `cwp_board why` finds (2.22.8 review deferral; D-8.41) |
 | `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
@@ -1083,7 +1117,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | leases (presence, pause, expiry, tether) and how a lease changes a priority | `Board/Leases`; `Board/Execution` (`Executor`, `Executor.Tether.cs`, `KindSpec`); each kind's spec: `App/BoardKinds.cs` |
 | who is free (the one test), players seen at work, the 2.20 claims as leases | `Board/Roster` (`Roster.Free.cs`, `Roster.Verdicts.cs`, `PlayerWatch*.cs`, `ClaimBook.cs`); the converted sites: `Work/RosterSweep`; the claims: `DamageControl/*/*.Leases.cs` |
 | walking times on the board | `Board/Chart/HullChart.cs`, `Domain/Chart/HullGraph*.cs` |
-| the journal and `cwp_board` | `Board/Journal` (`Journal*.cs`, `BoardConsole*.cs`); `cwp_board legacy`: `App/BoardKinds.Legacy.cs`; `cwp_board check`: `Dev/DevTest.LiveCheck.cs` and the `DevTest.*Smoke.cs` it calls |
+| the journal and `cwp_board` | `Board/Journal` (`Journal*.cs`, `BoardConsole*.cs`); `cwp_board check`: `Dev/DevTest.LiveCheck.cs` and the `DevTest.*Smoke.cs` it calls |
 | personalities: traits, refusals, volunteers, cover, the order answer | `Board/Minds` (`Minds.Orders.cs` for `SetOrder`), `Domain/Mind` (`TraitTable`, `MindRules*`); the lines: `Texts/Lines/Minds.*.xml` |
 | a new bot line in three languages | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
 | treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |

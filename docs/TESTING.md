@@ -6,7 +6,7 @@ the compiler can't find, checks that run in a real round on its real crew and co
 Then the owner plays. [繁體中文](TESTING.zh-TW.md)
 
 **The rule (since 2.21.0):** no tests that restate the code's own logic. A check either compares two independent paths
-(the board's answer against 2.20.7's, a formula against what the game measured) or reads what really happened in the
+(the board's answer against the planner's or an older rule's, a formula against what the game measured) or reads what really happened in the
 round (the journal, the live leases, the objectives the bots hold). A check that can't fail is removed, not kept.
 A case worth keeping goes where it is run again: a de-identified log sample with its expected numbers in
 `tools/samples`, a recorded board round for `tools/replay`, or a group of `cwp_board check`. Never a throwaway script.
@@ -131,7 +131,7 @@ those never run in `cwp_board check`.
 | Reactor warden (`FuelWardenSmoke`) | Vanilla's burn formula against the burn measured on the rods (15 %); the safe clock is kept by the game (a critical rod that burns out untouched before it fails); live wardens are ours, aboard, within the leash or walking back, with a loadable next rod; swaps above 2 % compared with the measured seconds left; every swap-only reactor inside the horizon has a warden, an open offer or a logged reason; no warden in danger; never a rod job beside a warden; no recall cycle within 60 s |
 | Far fire (`ReachSmoke`) | Per turret: base range, loaded round, derived reach; a round that bursts within 1 s is never extended, no reach above 100 m, hitscan turrets extended; every turret's `AIRange` is back at its base outside the call (no leak this round); no far shot at anything but the flagged hostile |
 | Safe scrap and station tanks (`EmptiesLiveSmoke`) | The list of what `safe` scraps in your content (`拆解名單：…`, printed when typed); each has an output at 0 % on a loaded deconstructor, no recipe takes it at 0 %, no container tops it up (all read through vanilla's own parsing, not the rule's); vanilla's extinguisher is on the list unless your content gives it another way out; after undocking every thing on the wrong side has its tag; with a station every tag became a record; a lent item due back for > 30 s with a free bot has a back trip |
-| 2.21.3 fixes (`FixesSmoke`) | The fire's proxy clock counts welding fuel and oxygen tanks as exploding and a wrench not (loaded prefabs); the sub alert names the husk parasite only at its own icon threshold (≥ 50 %); every 2.21.3 switch and number is written on its element of the installed `priorities.xml` (the switches that are off are named); in a `cwp_board legacy` round the board is off, the minds neutral, the warden off and every 2.21.3 fix off together |
+| 2.21.3 fixes (`FixesSmoke`) | The fire's proxy clock counts welding fuel and oxygen tanks as exploding and a wrench not (loaded prefabs); the sub alert names the husk parasite only at its own icon threshold (≥ 50 %); every 2.21.3 switch and number is written on its element of the installed `priorities.xml` (the switches that are off are named) (the `cwp_board legacy` round case was deleted in 2.22.9 with the command) |
 | Medicine (`MedicineSmoke`, 2.21.1) | Read from the game's own loaded status effects, not CWP's XML reading. S1: every harmful affliction (costs vitality, a vital sign, or a visible Neurotrauma one; not `<Ignore>`/`<Hold>`) has a treatment that works and that CWP uses, or a `<Chronic>`; S2: a declaration CWP uses really lowers it, one CWP put aside really doesn't, a type-expanded or derived row really lowers it, and a Neurotrauma-coded item with a row for K is listed for every harmful affliction of type K (**fails on 2.21.0: ointment × Ignis Latex Burns**); S3: each crewmate's missing list names only items that work there, not avoided or banned, not user-only for someone else; S4: the applications this round were for an affliction the item lowers, on its limb, not user-only on someone else. Information only: what can't be had aboard. Summary line `醫藥：病症 x 個、治療 y 組…`; full list in `medcheck.txt` |
 | Fire coordination (`CloseCombatSmoke`, 2.21.3, `近身協同`) | S-CC 1: every loaded melee weapon is classified for a melee assist (usable, within 3 m only, or why not); S-CC 2: every coordination rule has its text, word and counter; S-CC 3: the real crew's front line and armour candidates with reasons, no medic or fixer among them unless ordered, and the acting medic stays light only when it isn't security; S-CC 4: a loaded Team2 human is never crew and is an armed hostile when it carries a weapon; S-CC 5: flank posts on the real sub stay out of the enemy's room, off ladders, out of wet or burning rooms and never need a walk through the enemy's room (the shooter stands in the next room); S-CC 6: the vanilla members the coordination patches and uses exist; S-CC 7: the assist's swing on the tangle scenario's layout with the loaded stun baton is not blocked by a crewmate fighting the enemy from the other side (the enemy's body covers it from head to feet) and is blocked by one on its own side |
 | Combat loadout (`GearSmoke`, 2.21.3, `戰備換裝`) | S-GE 1: the gear trip's priority sits between the fight loop, the guns and cover below and the recall, the life-saver, diving gear and orders above; S-GE 2: the route rule agrees with the sub's own doors; S-GE 3: every armour aboard has a home (locked ones listed); S-GE 4: a recorded slot is held for the everyday swaps; S-GE 5: each live record is complete; S-GE 6: who may armour, with the planner's verdict and top pick per slot; S-GE 7: no combat armour on a bot without its record, several-slot armour listed; S-GE 8: a bot whose order outranks the trip is refused ("命令迎戰中") |
@@ -146,8 +146,8 @@ call-back, three shooters on two boarders, and the combat loadout's phases), the
 not "失敗". The commands and pass rules are under [the tangle scenario](#the-tangle-scenario-2213).
 
 **If a check fails:** the red line names what failed. `cwp_board log` shows the journal, `cwp_board why <name>` a
-bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` (or `legacy` for
-everything) gets 2.20.7 back for the round. Please attach the console log when you report it.
+bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` hands that kind to
+vanilla for the round (`legacy` is retired since 2.22.9: off means vanilla). Please attach the console log when you report it.
 
 ## The round report and the audit (2.21.3)
 
@@ -176,10 +176,9 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
 - machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
   `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
-- old damage paths: `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line: the evidence for D2): a-d P1 seconds (Rank
-  raise, A3, A5/A6, A2 dispatch half; counted only while the actuator is not running), e the A2 seal-guard half (a safety,
-  still in use), f P2 jobs Dispatch gave itself, g actuator fallbacks, h board grants, i the same decision points shared by
-  the default path ("P3 共用", not P1 use).
+- old damage paths (until 2.22.8): `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line, the evidence for D2). P1/P2 were
+  deleted in 2.22.9; the field is gone and `shared=` (seconds of the shared judgement, P3) and `sealsafety=` (the A2
+  seal safety) replace it, on the 損管 round line as 「共用規則 n 秒、A2 封洞安全 s 秒」.
 
 Since 2.22.5 also:
 - open water (`<IncidentFixes waterparty>`): `water_cover` (water calls answered by a board party), `water_nobody` (dead
@@ -378,13 +377,14 @@ normal round with a fight, a breach or two and a small fire, then send the round
 | Breach and fire incidents (`<IncidentFixes breach fire>`) | `[CWP 事故] 破洞 <room>：開始 發現`, `→ 沒人管（why）`, `→ 控制住` key lines (the rest is Board detail); a red `[CWP 事故] 破洞 <room>：沒人派也沒說原因（有空：…）` is a bug to send. The radio line 「<room>破了洞，現在沒人能去補（why）！」 when nobody can go; otherwise the board's 「沒人走得開，誰能去？」 as before. Round line 「事故：破洞 n（控制 c、沒人管 u）、火災 …；沒說原因的沒人管 0」. |
 | Order ask (`orderask`) | A bot on your order asks 「[player]，[room]的[what]需要人，只有我走得開…要我去嗎？」 only when it is the only one free; it never leaves your order on its own. Round line 「照命令時問玩家 n 次」 counts only asks really said. |
 | Post stakes (`<BoardFixes poststakes>`) | In a fight the gun and helm posts show on the board's Ship layer with a clock. |
-| Old damage paths (P1 `<ActuatorFixes damage>`, P2 `<BoardFixes damageboard>`) | The round line 「損管舊路徑：P1 Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、P2 Dispatch 自己派 f 次、執行器退回 g 次｜工作板授予 h 次、P3 共用 i 秒」 and `oldpath=`. With the defaults a-d and f should be 0 and g ideally 0: these numbers decide D2 (2.22.9). |
+| Old damage paths (P1 `<ActuatorFixes damage>`, P2 `<BoardFixes damageboard>`) | The round line 「損管舊路徑：P1 Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、P2 Dispatch 自己派 f 次、執行器退回 g 次｜工作板授予 h 次、P3 共用 i 秒」 and `oldpath=`. With the defaults a-d and f should be 0 and g ideally 0: these numbers decided D2 (met on 2.22.6; the line is gone since 2.22.9). |
 | Retired key | A priorities.xml that still sets `<Dispatch enabled>` prints once 「設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）」. |
 
 `cwp_board check` has four new groups: 效能 (the phases wired, the frame cap held, no stale pass), 狀態機 (every spec
 valid, one machine per managed bot, every lease mirrored, every run past its horizon reported), 事故 (every known outer gap
 and home fire has a run, Working has a lease, a declared reason or a free list for every unstaffed run) and 損管舊路徑 (the
-board grants every duty when it decides, the meter's line and fields, the retired key). Only failures print.
+board grants every duty when it decides, the meter's line and fields, the retired key; since 2.22.9 the group is 舊路徑,
+see below). Only failures print.
 
 ### Lines to look for in the first 2.22.5 rounds
 
@@ -510,6 +510,34 @@ no CWP file writes `IsOn`); 焊補 (a)–(c); 認領 (a) no ClaimBook hold where
 path is on; 醫藥 (k) no dose violation, (l) no chest needle worn out; 戰鬥協助 (a) no two second-gunner picks within 10 s,
 (b) no third cover holder within a minute. Only failures print.
 
+### Lines to look for in the first 2.22.9 rounds
+
+2.22.9 has only been through the offline checks (the pre-commit hook's selected checks) and one review round on the
+whole; it has never run in the game. The owner has not played 2.22.8 either, so a round on 2.22.9 is also the first
+evidence for the 53 kept restore switches. Play a voyage with a fight, a fire, a breach, a casualty who needs surgery
+(Neurotrauma), a water rescue or reinforcement sortie, and a flooding room while a bot drags someone. Send the round
+lines 工作板, 手術, 留船, 潛水裝, 駕駛 and 損管, the `cwp_board check` result and the `[CWP RESULT]` line (new fields
+`shared sealsafety board_vanilla surgery_leases surgery_none keepaboard_cut helm_none retired_keys suit_held`; `oldpath`
+is gone), and the once-per-start `[CWP 設定] 已退役的設定` line if your settings file had retired keys.
+
+| What changed (switch) | Look for |
+| --- | --- |
+| Off means vanilla (`<Board mode kinds strikes>`) | A kind that fails `strikes` times: one red `[CWP 工作板] <kind>連續出錯，本回合交給原版：<why>` (for executor misses, one line worded as misses); round line 「交給原版：<kind> n 次」 only when n > 0; RESULT `board_vanilla`. After it, no CWP pick for that work this round. |
+| `cwp_board legacy` retired | Typing it answers one line that it is retired and changes nothing. |
+| Retired settings (97 + `<Board claims>`, `<Dispatch margin>`) | Once per start 「已退役的設定…」 naming the keys you had switched off first; at the next window save 「已從 settings.xml 移除 n 個退役的設定，原檔存在 …/settings.retired-2.22.9.xml」; RESULT `retired_keys`. `cwp_config get <key>` on one says it is retired. |
+| Surgery on the board (`<Surgery operate>`, needs the job kind) | `[CWP 手術]` grants (Life when urgent), 「…要開刀，我來。」, 「…的傷口還開著，我來縫合。」; nobody able: 「…需要開刀，可是沒人能做：<reason>」 once; a reactor warden taken: 「先去開刀，反應爐交給<name>。」; round line 手術; RESULT `surgery_leases surgery_none`. Job kind off: one F3 line that surgery is handed to vanilla; an open incision still gets the radio call. |
+| Helm with no fallback (`<HelmWatch>`) | `[CWP 駕駛] … 15 秒沒派到人 … → 交給原版` with the reason; round line 駕駛; RESULT `helm_none`. |
+| keepaboard budget (`<Escort keepaboard>`) | `[CWP 留船]` when a solve trims water places or sorties; round line 留船; RESULT `keepaboard_cut`. At least keepaboard able crew stay aboard. |
+| Suit trip held for a carry | `[CWP 潛水裝]` hold lines; a bot dragging a casualty keeps dragging while in time; round line 潛水裝; RESULT `suit_held`. A red 「…卻還是加了換裝的行程」 is a bug to send. |
+| Damage control without P1/P2 | The 損管 line's 「共用規則 n 秒、A2 封洞安全 s 秒」; no 損管舊路徑 or 派工比對 line. |
+
+`cwp_board check` adds (only failures print): 舊路徑 (a) every isolation said and kept off, (b) no restore switch
+outside the kept list and every kept one still declared; 派工 (a) every board-solved lease came from the solve (派工 (b),
+no module name in the core, is the LINT rule R26, not a live line); 手術 (a)-(f); 留船 (a) the water budget within its
+cap, (b) nobody more sent out while the ship was already short; 潛水裝 (a) no suit trip added while a carry was held in
+time, (b) the hold ends; 設定 (a) every retired key in your file was noted, (b) no live `priorities.xml` note promises a
+deleted fallback (`cwp_board legacy`, 舊路徑, back to 2.20.7).
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by
@@ -600,7 +628,7 @@ restart. If it doesn't, the mod isn't loaded and commands aren't read.
 
 | Command | What it does |
 | --- | --- |
-| `cwp:selftest` | Checks the basics; every check must pass (the last line reads 失敗 0). In a round it also runs the 2.20.7 smoke checks on the real content, sub and crew |
+| `cwp:selftest` | Checks the basics; every check must pass (the last line reads 失敗 0). In a round it also runs the older smoke checks (written in 2.20.7) on the real content, sub and crew |
 | `cwp:scenario` | Lists all scenarios with their options. `cwp:scenario <name> [options]` runs one. |
 | `cwp:status`, `cwp:ready`, `cwp:storage`, `cwp:perf` | The console commands of the same name |
 | `cwp:bots`, `cwp:inv`, `cwp:orders [name]`, `cwp:arms [name]` | What the bots are doing, carrying, ordered to do and armed with |
@@ -1076,7 +1104,7 @@ These mistakes have led to wrong conclusions before:
   still comes); a vent pest next to a player in the station (no `船上有敵人登艦`); a station fire with bots inside and
   extinguishers there (they go first); a lent sub tank in the station's dispenser (left there); a spent station tank after a
   swap (put away in a station cabinet).
-- **The 2.20.7 smoke checks** (`StorageSmoke`, `GunnerySmoke`, `MedicalSmoke`, `EscortSmoke`, `UpkeepSmoke`,
+- **The older smoke checks (written in 2.20.7)** (`StorageSmoke`, `GunnerySmoke`, `MedicalSmoke`, `EscortSmoke`, `UpkeepSmoke`,
   `EmptiesSmoke`, `CarrySmoke`, `RodsSmoke`, `RescueSmoke`, at the end of `cwp:selftest` while a round runs; no scenarios
   of their own): unlike the pure checks above they use what is really loaded and present (every item prefab of every
   enabled mod, the sub and our joined station, the crew and everyone else in the round) and ask whether parts that must

@@ -171,25 +171,44 @@ namespace CrewWorkPriorities
         internal static Func<string, string, (string Key, string Value)[], string> Say;
 
         /// <summary>
-        /// 2.22.9 (§3.2, §9 settings.retired / settings.retired.off): the one note per server start about retired keys the
-        /// settings files still set, or null (none, or already said). At most 8 are named (<paramref name="words"/> maps
-        /// "Tag.name" to the switch's words), then "等 n 項"; k of them read false (the host's old "off", now always on).
+        /// 2.22.9 review (removal-8, settings-6): the speech language ("Traditional Chinese", "English"…; Wiring sets it to
+        /// Lines.Language). Only a Traditional Chinese note names the keys by their zh-TW words; any other names "Section.attr".
         /// </summary>
-        internal static string RetiredNote(Func<string, string> words)
+        internal static Func<string> Language;
+
+        /// <summary>
+        /// 2.22.9 (§3.2, §9 settings.retired / settings.retired.off): the one note per server start about retired keys the
+        /// settings files still set, or null (none, or already said). 2.22.9 review (settings-5, settings-6, removal-8): the keys
+        /// the host had switched off that are now always on (<paramref name="forcedOn"/>: a 2.22.9 row; a 2.22.2 row's behaviour
+        /// was deleted, not forced on) are named first, every one of them; then others up to 8 in all, then "等 n 項"
+        /// (settings.retired.more). A Traditional Chinese note names a key by <paramref name="words"/>, any other language by
+        /// its "Section.attr".
+        /// </summary>
+        internal static string RetiredNote(Func<string, string> words, Func<string, bool> forcedOn)
         {
             if (retiredNoted || retiredFound.Count == 0) { return null; }
             retiredNoted = true;
+            string language = Language?.Invoke() ?? "Traditional Chinese";
+            bool traditional = language.Equals("Traditional Chinese", StringComparison.OrdinalIgnoreCase);
+            bool chinese = language.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) >= 0;
             var names = new List<string>();
-            int off = 0;
+            int off = 0, rest = 0;
             foreach (var pair in retiredFound)
             {
-                if (pair.Value) { off++; }
-                if (names.Count < 8) { names.Add(words?.Invoke(pair.Key) ?? pair.Key); }
+                if (!pair.Value || (forcedOn != null && !forcedOn(pair.Key))) { continue; }
+                off++;
+                names.Add(traditional ? words?.Invoke(pair.Key) ?? pair.Key : pair.Key);
             }
-            string list = string.Join("、", names) + (retiredFound.Count > 8 ? $"…等 {retiredFound.Count - 8} 項" : "");
-            string n = retiredFound.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string line = Text("settings.retired", "已退役的設定 [n] 項（已忽略）：[keys]。", ("n", n), ("keys", list));
-            if (off > 0) { line += (line.EndsWith(".", StringComparison.Ordinal) ? " " : "") + Text("settings.retired.off", "其中 [k] 項你曾關掉，現在一律開。", ("k", off.ToString(System.Globalization.CultureInfo.InvariantCulture))); }
+            foreach (var pair in retiredFound)
+            {
+                if (pair.Value && (forcedOn == null || forcedOn(pair.Key))) { continue; }
+                if (names.Count < 8) { names.Add(traditional ? words?.Invoke(pair.Key) ?? pair.Key : pair.Key); }
+                else { rest++; }
+            }
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            string list = string.Join(chinese ? "、" : ", ", names) + (rest > 0 ? Text("settings.retired.more", "…等 [n] 項", ("n", rest.ToString(culture))) : "");
+            string line = Text("settings.retired", "已退役的設定 [n] 項（已忽略）：[keys]。", ("n", retiredFound.Count.ToString(culture)), ("keys", list));
+            if (off > 0) { line += (line.EndsWith(".", StringComparison.Ordinal) ? " " : "") + Text("settings.retired.off", "其中前 [k] 項你曾關掉，現在一律開。", ("k", off.ToString(culture))); }
             return line;
         }
 

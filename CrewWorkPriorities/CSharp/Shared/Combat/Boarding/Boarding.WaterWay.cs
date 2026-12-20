@@ -130,6 +130,10 @@ namespace CrewWorkPriorities
             private static int aboard;
             /// <summary>Game seconds of the last count (NaN: none yet).</summary>
             private static double spareAt = double.NaN;
+            /// <summary>The fewest leaving from aboard since the spare hands went below zero (-1: not short now).</summary>
+            private static int leavingWhileShort = -1;
+            /// <summary>2.22.9 review (experience-10): someone more was sent out while the ship was already short (null: never this round).</summary>
+            private static string sentWhileShort;
 
             /// <summary>Once a second before the scan: the exits of the crew subs.</summary>
             private static void ReadShip(double now)
@@ -158,7 +162,9 @@ namespace CrewWorkPriorities
                 {
                     if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
                 }
-                spare = aboard - HoldersAboard() - Escort.SortiesAboard() - Escort.Settings.KeepAboard;
+                int leaving = HoldersAboard() + Escort.SortiesAboard();
+                spare = aboard - leaving - Escort.Settings.KeepAboard;
+                WatchShort(leaving);
                 return spare;
             }
 
@@ -294,13 +300,36 @@ namespace CrewWorkPriorities
             /// <summary>
             /// 2.22.9 K3 (SPEC-2.22.9 §10.3 留船 (b), for the live check): null while fine; else the words. Broken when someone
             /// is leaving from aboard (a water holder or a sortie still at home) and fewer than &lt;Escort keepaboard&gt; able crew
-            /// stay (players counted): the spare hands went below zero.
+            /// stay (players counted), and the 2.22.9 review (experience-10) adds: someone more was sent after the ship was short
+            /// (<see cref="WatchShort"/>); latched for the round.
             /// </summary>
             internal static string KeepAboardBroken()
             {
-                int leaving = HoldersAboard() + Escort.SortiesAboard();
-                if (leaving == 0 || SpareHands() >= 0) { return null; }
-                return $"船上能行動 {aboard} 人、出艙途中 {leaving} 人，留不到 {Escort.Settings.KeepAboard} 人";
+                SpareHands();
+                return sentWhileShort;
+            }
+
+            /// <summary>
+            /// 2.22.9 review (experience-10): a shortfall alone is not CWP's doing (a player dives out, a bot goes down after a
+            /// correct grant); 留船 (b) fails only when the number leaving from aboard rose while the ship was already short,
+            /// that is, a grant or sortie was made after the drop. Counted from the fewest leaving since the shortfall began.
+            /// </summary>
+            private static void WatchShort(int leaving)
+            {
+                if (spare >= 0) { leavingWhileShort = -1; return; }
+                if (leavingWhileShort < 0 || leaving < leavingWhileShort) { leavingWhileShort = leaving; return; }
+                if (leaving > leavingWhileShort)
+                {
+                    sentWhileShort = $"船上能行動 {aboard} 人、已經留不到 {Escort.Settings.KeepAboard} 人時，出艙途中又從 {leavingWhileShort} 人增加到 {leaving} 人";
+                    leavingWhileShort = leaving;
+                }
+            }
+
+            /// <summary>Round start: forgets the shortfall watch (<see cref="Reset"/> calls it).</summary>
+            private static void ResetShort()
+            {
+                leavingWhileShort = -1;
+                sentWhileShort = null;
             }
 
             /// <summary>Keeps threat <paramref name="i"/> among the three nearest.</summary>

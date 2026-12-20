@@ -204,26 +204,26 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   類別（人命、船、崗位、支援、保養、雜務）、價值、時鐘、地點、存活時間）。它不會叫某個 bot 去做。
 - **誰做是一份租約**：工作板決定的種類（Help、Helm、Standby、Fuel、Cover）由指派決定（`ClearingHouse.Solve`：出價 = 價值和對時鐘的延誤，
   減去船艙圖上的路程，加上性格項；一次匈牙利指派；底線）。負責的功能自己決定的種類（Treat、Carry、SeekCare 到 2.22.6 的 `rescueboard` 為止；Gun、Watch、SuitUp、StowSuit，
-  以及 2.20 的認領：滅火隊、損管任務、關門、差事）照 2.20.7 自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
+  以及暫留到 2.22.10 的 2.20 認領：滅火隊、關門、差事）自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
   依 bot 現在的租約決定（給、給並暫停舊的、拒絕）。租約只在持有者在場時算數；不在場就暫停，再久就逾時、工作重新開放。命令和反射讓它暫停，
   結束後接著做。
-- **只有一個「有沒有空」**：`Roster.Free(bot, need, site, legacyFree)`／`Roster.WhyNot` 回答所有改過的判斷點（約 110 個舊判斷，`Work/RosterSweep`）；
-  工作板關著時直接回傳呼叫的地方帶來的舊判斷，所以關掉就完全是 2.20.7。`Roster.Verdicts` 記下每個判斷點新舊的結果；不是栓繩、租約或玩家造成的差異，
-  會寫 `[CWP 名冊] 與舊判斷不一致`，檢查也會失敗。
+- **只有一個「有沒有空」**：`Roster.Free(bot, need, site)`／`Roster.WhyNot` 回答所有改過的判斷點（約 110 個舊判斷，`Work/RosterSweep`，
+  它也記下詢問和拒絕給掃描檢查用）。舊判斷和 `Roster.Verdicts`（新舊比對）在 2.22.9 刪了（D1，關掉就是原版）。
 - **玩家被看到，從不被指派**：`PlayerWatch` 看得到玩家在某個物品前（駕駛台、砲塔、反應爐）、在治療、在焊；名冊把他算成人手，損管少派一人，
   玩家坐的位子不給 bot。玩家身上永遠不會有租約（工作板的不變量）。
-- **執行器保留 2.20.7 的規則**：`Executor.Adjust` 在 `PriorityRules.Rank` 之後執行、從它的結果開始，不動命令、緊急狀況（90 以上）和規則給
+- **執行器保留原版的排序**：`Executor.Adjust` 在 `PriorityRules.Rank` 之後執行、從它的結果開始，不動命令、緊急狀況（90 以上）和規則給
   60 以上或 0 以下的值，最高 59.9，暫停中的租約的工作目標壓到 20 以下。被栓住的 bot（燃料留守）沒有租約、又在栓繩外的工作目標降到 14 以下。
 - **心智**：`Minds.Term` 是加在出價或成本上、有上限的個人項（強度 0 時是 0，人命或船的時鐘在跑時也是 0）；`Minds.Consider` 可以用固定清單裡的
   原因拒絕。**底線**在給租約的地方檢查（Request、Draft、Solve），不在心智裡：時鐘、受益者是玩家、雜務、沒有別人能做都不能拒絕；
   全船都拒絕的事 10 秒內指派一人。
 - **決定要有紀錄**：每次拿到、暫停、繼續、結束、拒絕、指派和人手變化都經過 `Journal`（`[CWP 交班]`、`[CWP 心智]`、`[CWP 人手]`……），
   `cwp_board why <名字>` 說明 bot 為什麼拿著它拿的東西。
-- **NPC 從不默默被叫去做事**：拒絕、被指派、自願、留守的人離開或退回 2.20.7，都會說出來（經過 `Speech`／`Lines` 的無線電台詞，至少寫進紀錄），
+- **NPC 從不默默被叫去做事**：拒絕、被指派、自願、留守的人離開或某一種交給原版，都會說出來（經過 `Speech`／`Lines` 的無線電台詞，至少寫進紀錄），
   命令一定回話。
-- **關掉就是 2.20.7**：每條工作板路徑都在 `WorkBoard.IsOn(kind)`（或自己的設定）後面，2.20.7 的路徑保留；負責的功能把工作板的程式包在
-  `WorkBoard.Guard(kind, board, legacy)` 裡，出錯時同一拍改跑舊程式並記一次（連續三次 → 那一種本回合改影子）。2.21 的每個新行為開關都是
-  `BoardKinds.Legacy` 可以在本回合設定的欄位（`cwp_board legacy`）。
+- **關掉就是原版（2.22.9，第 14 條）**：每條工作板路徑都在 `WorkBoard.IsOn(kind)`（或它自己的功能開關）後面；off、shadow 或 `kinds`
+  沒列的種類，CWP 不替那種工作挑人，原版動手。負責的功能把工作板的程式包在 `WorkBoard.Guard(kind, board)` 裡；連續 `strikes` 次出錯
+  或執行器建不起目標，那一種本回合隔離（`WorkBoard.Isolation`：租約結束、一行紅字、原版動手）。暫留到 2.22.10 的還原開關
+  （`Fixes.KeptRestore`）只在自己的開關是 false 時跑舊的挑人，不會因為工作板關著就跑。`cwp_board legacy` 在 2.22.9 退役。
 - **不呼叫 `SortObjectives`**：要讓 bot 馬上重排，設 `HumanAIController.SortTimer = 0`。規格的回呼（`KindSpec.OnGrant/OnPark/OnResume/OnEnd`）
   排進佇列，在 `WorkBoard.Apply` 執行。
 - **不存檔**，只有哨站氧氣瓶的原處標籤（`cwporigin_station`／`cwporigin_sub`）。心智、租約、工作板每回合都從空的開始；
@@ -235,8 +235,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   `Lost` 記死亡和證據、`Report` 登記回合結束的一行，安裝時登記一次）。`ModLog` 依位置計算錯誤。`App/Outcomes` 在工作板的一拍之後每秒跑監看
   （時鐘沒人扛、失手、傷亡、命令、重複），回合開始印一行、結束印 `[CWP 回合]`／`[CWP RESULT]`。`Outcomes.Register` 接上 Foundation 不能知道的事：
   `Audit.Describe`（船員的租約、命令、目標）和名冊、心智代價的報告行。每一行都寫出動手的機制（`Audit.Mechanism`）；稽核不改任何行為。
-- **每項修正一個開關**：開關在 `Foundation/Configuration/Fixes*.cs`，每個區域一個設定元素；程式問 `Fixes.X.On`，在 `cwp_board legacy` 的回合
-  一律是 false（`Fixes.LegacyRound`，由 `BoardKinds.Legacy` 設定），所以 legacy 就是 2.20.7，不用每項各存一個欄位。開局行列出每個開關
+- **每項修正一個開關**：開關在 `Foundation/Configuration/Fixes*.cs`，每個區域一個設定元素；程式問 `Fixes.X.On`。2.22.9 起修正直接
+  取代舊程式、不再有開關；退役的鍵是 `Fixes.Retired.cs` 的列（開服說一次，下一次寫設定時移除並依版本備份）。開局行列出每個開關
   （`Fixes.Describe`）；自檢的「2.21.3 修正」組在某個開關沒寫進安裝的 `priorities.xml` 時失敗。
 - **租約結束帶原因**：`Leases.End` 在排結束回呼之前設好 `BoardLease.EndCause`（暫停的 `Cause` 保留），所以擁有者（滅火隊、損管、關門、救治、差事）
   只罰 `EndCauses.Penalised` 的原因（沒出發、卡住、做不下去）。在場除了擁有者的判斷，還有原版目標的事件（`ObjectiveWatch`，只寫欄位）、
@@ -336,7 +336,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 ## 仲裁和成本模型（2.22.2）
 
 工作板成為船員工作的單一入口，也是唯一決定誰去做的地方。以下每一項都在 `<BoardFixes>`、`<ActuatorFixes>`、`<IncidentFixes>`、
-`<RuntimeFixes>`、`<SafetyFixes>`、`<CareFixes>` 或 `<Integrations>` 有開關；`cwp_board legacy` 全部關掉，只留模組安全和 `ModConfigs` 設定。
+`<RuntimeFixes>`、`<SafetyFixes>`、`<CareFixes>` 或 `<Integrations>` 有開關（2.22.9 把有證據的退役成一律開，關掉就是原版）。
 
 - **單一仲裁。** 功能只公告（`WorkFeed`），不挑人。`BoardJobs` 是功能工作的通用轉接：每秒重新公告，沒再聽到的鍵就撤掉；但拿到的人
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
@@ -376,8 +376,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   - A26（2.22.4）分段的物品快照是最後一份完整的掃描，掃完馬上換上，所以最多晚大約 1 秒加上掃描本身，最多 10 秒
     （`ItemScan.FrontCeiling`），超過就讀的人自己同步掃；讀的人本來就會檢查 `Removed`；前後比較的數量（醫護做的醫療裝置）直接數；
   - A27（2.22.4 審查）畫格驅動下的結果監看：名單、時鐘、傷亡、近身協同（它的時間窗假設每秒看一次）每秒看，其他四個（命令、重複、
-    戰備換裝、不變式）每秒輪一個，所以各 4 秒一次；相位 7 被延後時，每秒那四個照跑（`Outcomes.Core`）；舊的連鎖（slicer 關、
-    `cwp_board legacy`）每秒全部看，和 2.22.3 一樣（`Outcomes.Tick`）；
+    戰備換裝、不變式）每秒輪一個，所以各 4 秒一次；相位 7 被延後時，每秒那四個照跑（`Outcomes.Core`）；舊的連鎖（slicer 關）
+    每秒全部看，和 2.22.3 一樣（`Outcomes.Tick`）；
   - A28（2.22.4 審查；2.22.6 結案）分段工作的一步不會被切開：醫療回報改成一步一個病症（`MedicalKnowledge.BriefSteps`，
     醫藥 (g) 檢查最長的一步；A49）；架子盤點每 16 個架子停一次。
   - A29（2.22.5）水中被圍的人 `waterrange`（30 公尺）內的敵人算船員都知道：不看視線（`Boarding.Water.Read`）；被圍的人看得到，
@@ -397,7 +397,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
     兩件同時消失可能都開；每個動作仍由檢查和重開門的條件把關（`RecoveryBook.Lists`）；
   - A38（2.22.5；2.22.6 結案）敵船收尾清單的「戰鬥關門」回報原本數自己船上房間之間、一邊水超過 30% 或有火、而門控紀錄沒有的關著的門；
     現在直接讀 BattleDoors 自己的清單（`BattleDoors.KeptShut`、`Recovery.KeptShut`）；
-  - A39（2.22.5 審查）`<Escort keepaboard>` 留下的可派名額照固定順序給水中支援的位置，代替工作板依利害選：先給上一次解題有人能接的位置，
+  - A39（2.22.5 審查；2.22.9 退役，由 A-9.3 取代）`<Escort keepaboard>` 留下的可派名額照固定順序給水中支援的位置，代替工作板依利害選：先給上一次解題有人能接的位置，
     再給每個人的第一個名額，再給 q 高的（`Boarding.Water.RankPlaces`；能不能接的記號是上一次解題的）；
   - A40（2.22.5 審查）架子上最後看到的那支滅火器（每 3 秒看一次）在活著的玩家身上時，這個架子算放回了：船員拿不回來（`Extinguishers.PlayerKeeps`）；
   - A41（2.22.6）只靠生命值趨勢的死亡預測比依規則的不可靠：q 0.7（`Weights.CareTrendQ`、`CareStakes`）；
@@ -526,7 +526,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 ## 設定視窗、撤離和保乾（2.22.3）
 
 開關：`<RuntimeFixes settingsmenu>`、`<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素
-`enabled`；`cwp_board legacy` 關掉 ShipFixes 的那幾個，設定視窗照開。
+`enabled`（2.22.9 把 evacuate、suitdeadline 等有證據的 ShipFixes 退役成一律開）。
 
 - **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
   每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
@@ -593,15 +593,15 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 - **舊的損管路徑**：P0（2.17.1 的據點順序和 `<Dispatch enabled>`）在 2.22.4 刪除（D1）：使用者的三個回合紀錄（p1217、p1217b、
   p1217c）分別印了 94／125／139 行「[CWP 損管] 指派：」，這行只有 `Dispatch.enabled=true` 才會印，也沒有使用者設定覆蓋，所以 P0
   從來沒跑過。P1（`<ActuatorFixes damage>` 關：Dispatch.Rank 抬升、A3、A5/A6、A2 派工那半）和 P2（`<BoardFixes damageboard>`
-  關：Dispatch 自己派）保留，由 `OldPathMeter` 計數（「損管舊路徑」、RESULT 的 `oldpath=`）。同樣的決定點在預設路徑上跑，算在
-  「P3 共用」，不算 P1。D2（刪 P1/P2）在 2.22.9 依這些數字決定。
+  關：Dispatch 自己派）到 2.22.8 為止由 `OldPathMeter` 計數（「損管舊路徑」、`oldpath=`）。D2 在 2.22.6 達成（P1 0 秒、P2 0、
+  執行器退回 0），2.22.9 刪了 P1、P2 和計數器；共用判斷（P3，`Dispatch.SharedRules`，`shared=`）和 A2 封洞安全（`sealsafety=`）留著。
 
 ## 船外、收尾和鏡像（2.22.5）
 
 - **船外支援（`Combat/Boarding/Boarding.Water*`，`<IncidentFixes waterparty waterrange>`）**：相位 4、全船狀態之後，每秒一次：每個被支援的人
   （船外的玩家，或倒在船外的任何人；`IsCharge`）算 q_raw = `waterrange` 內威脅權重的和（人 0.3，怪物 0.3 × min(3, 戰力 / 100)，A34）
   − 0.3 × 附近有武器的船員（A36）；q_raw > 0 或人倒下就發布最多 `boardhands` 個 Vessel 0 的登艦工作（人命層）。評估（`WaterAppraise`）
-  走出艙的路（出口，然後直線游，A30），檢查射線、StayInside 和風險，最後是 `<Escort keepaboard>`：可派名額每秒排一次（A39）。
+  走出艙的路（出口，然後直線游，A30），檢查射線、StayInside 和風險，最後是 `<Escort keepaboard>`：2.22.9 起是工作板求解的預算（A-9.3；之前是 A39）。
   拿到的人跑護送的警衛目標（登艦出擊）；需要沒了、風險超過上限 1.25 倍、或 StayInside 禁止出艙時租約結束，但已經在外面
   把倒下的人拖回船的不叫回（2.22.5 審查 water-2；StayInside 也放行這種救人）。waterparty 開著時舊的增援迴圈只在旁邊比對
   （`Escort.ShadowHelp`、「舊規則/工作板不同」、`water_diff`）。派不到人的是死信並寫原因，`water.nobody` 叫玩家往船上撤。
@@ -652,7 +652,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   false；Foundation 的修正留到 2.22.10），其他問 `Modules.Patched`。醫藥 (c) 會抓到夾進合併優先範圍的別人的補丁。合併後的一個註冊失敗，那個方法上
   的每段舊程式會一起關掉；綁定報告在「醫療補丁」下算 8 筆。選藥快取（`MemoSuitable`，A51）把 CWP 對救護者藥單的處理記一遊戲秒；原版本體每次照跑。
 - **讀取**：`MedicalKnowledge.ConceptSet` 把轉接宣告的病症別名加進字面清單（目前只有心跳停止的判斷用）；宣告的危險源在效果掃描沒認出時也能分類；
-  血型相關的判斷問 `MedicalKnowledge.HasBloodTypes`（`NtBridge.Present || Capabilities.Has(BloodTypes)`，legacy 回合清掉轉接的事實時照樣有效）。
+  血型相關的判斷問 `MedicalKnowledge.HasBloodTypes`（`NtBridge.Present || Capabilities.Has(BloodTypes)`）。
 - **下層呼叫上層**：沒有新增（工作板不點名功能；醫療的公告在 `App/BoardKinds.MedicalJobs` 接上）。
 
 ## 物流第二波（2.22.7）
@@ -679,7 +679,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 ## 每個裝置一個主人（2.22.8）
 
 救火隊、門、反應爐、缺電的負載和破洞，各自只有一個由工作板授予的主人；2.22.7 的舊路留在開關後面
-（`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；`cwp_board legacy` 全部關掉）。
+（`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；暫留到 2.22.10，見 2.22.9）。
 12-18 的項目（戰鬥協助、給藥順序、留船值班、港口通道的房間編號）是各功能裡有開關的修正。
 
 誰決定一扇門要怎樣、誰可以寫它？
@@ -706,14 +706,14 @@ flowchart LR
 - **反應爐唯一主人（`DamageControl/Reactor`，D-8.8–D-8.10、D-8.27、D-8.31、D-8.36、D-8.39）**：每個看守的反應爐一個 Fuel 種類的鍵；
   `ReactorRules.Wanted` 選降溫、上電、換燃料（沒燃料時排在上電前）、改自動（只對運轉中、手動、不是電路控制的）或看守，停留 10 秒。
   主人跑 `AIObjectiveReactorOwner`（`Override = false`）；房間只因為著火而危險時，FireSafety 允許就不歸 0。`ReactorOwner.MayOperate`
-  只在主人佔著控制台時把別人的自主操作歸 0；有人奉命操作時主人讓出。換燃料沿用 2.20.7 的燃料棒工作（D-8.32）。
+  只在主人佔著控制台時把別人的自主操作歸 0；有人奉命操作時主人讓出。換燃料沿用原版的燃料棒工作（D-8.32；併入等 2.22.10）。
 - **缺電有人處理（`DamageControl/Assessment/PowerFeed*`、`Dispatch.PowerFeed`，D-8.11–D-8.14、D-8.25、D-8.35）**：每個缺電負載
   （2.22.3 的診斷，所以需要 `starvedwhy`）：斷線發修理工作 `(Job, 電箱, 41)`，繼電器只問，停掉的反應爐交給主人、燃料發電機交給加燃料，
   過載只在手動的反應爐時交給主人；電池低於帳本目標、反應爐有餘量時充電（A-8.8）。抽水 0/秒的原因只回報（PumpWhy）。
 - **每個破洞上工作板（`DamageControl/Dispatch/Dispatch.Seal`、`Repairs/WeldReach.Board`，D-8.15、D-8.16）**：每個開著的破洞一個封洞工作；
   工作板依每個人選最快的方法（艙內焊、船外焊、泡沫），焊槍沒燃料就以 WeldDry 結束（A-8.10）。被工作板收回的船外焊不算失敗。
-- **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給舊路開關和
-  P2，等 D2 達成；認領那組算工作板路徑開著時的直接指派。
+- **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給暫留的開關，
+  到 2.22.10（P2 已刪）；認領那組算工作板路徑開著時的直接指派。
 - **單一寫入者（CWP120、I7）**：`ShipDomain.Writes` 宣告領域寫哪些裝置（門、反應爐、電池）；inspect 規則擋下寫入者檔案以外的寫入點，
   繼電器的 `IsOn` 完全沒有寫入者。
 - **海上的庫存帳**：I6 讀 `StockLedger.UncoveredAtSea`；只能宣布的列經 `WorkBoard.QuietPosts` 變成安靜的工作板死信
@@ -722,6 +722,33 @@ flowchart LR
   （Ref R123）；`HullChart.KeyOf`／`HullOfKey` 給港口通道釋放了 ID 的房間自己的鍵（Ref R124）。
 - **戰鬥協助和給藥順序（K5、K6）**：每一項都是各功能裡有開關的修改（見 CHANGELOG 2.22.8）；次數在「戰鬥協助」「給藥」「哨站」回合行，
   檢查在 `cwp_board check`（TESTING 2.22.8）。
+
+## 關掉就是原版（2.22.9）
+
+D1：2.20.7 的路徑都沒了。P1/P2、`cwp_board legacy`、`Roster.Verdicts`、駕駛自己挑人和醫官自己挑人都刪了；97 個有證據的修正開關
+（和 `<Board claims>`）先退役成一律開，結算時刪掉（`Fixes.Retired.cs` 留著它們的列給舊設定檔）。53 個還沒有回合證據的還原開關
+暫留到 2.22.10（`Fixes.KeptRestore`，進階分頁）。
+
+- **隔離（`Board/Runtime/WorkBoard.Isolation`）**：連續 `strikes` 次出錯或執行器建不起目標（`Actuator.Miss`），那一種的租約結束、本回合一直關著；
+  一行紅字 `board.isolated`；RESULT `board_vanilla`。自檢「舊路徑」。
+- **暫留的開關（removal-1，2.22.9 審查）**：暫留開關是 true、但它的工作板種類沒開時，什麼都不發布、CWP 也不挑人
+  （`BoardJobs.OldPicks => !Wave2Switch`、`Teamwork.HelpToVanilla`、`FireFighting.RefreshToVanilla`、`DoorIntents.SwitchOn`、
+  `WeldReach.BoardSwitch`）；舊的挑人只在自己的開關是 false 時跑（R36 標記 `// R36 kept <key> 2.22.10`）。
+- **預算（`Board/Runtime/WorkBoard.Budget`）**：求解後依價值貪婪地刪，讓同一預算組的授予不超過上限（`KindSpec.Budget`；Boarding 的水中位置和
+  經 `BoardJobs.JobBudget` 的船員出艙）：留船人數。
+- **開刀（`Medical/Surgery/SurgeryJobs`）**：開刀和縫合是 Job 的工作（ErrandSource 42/43）；開刀的授予可以在同一次授予裡放下反應爐栓繩
+  （會說出來）。Job 關著時，bot 開了沒縫的傷口照樣每分鐘無線電求助一次，F3 一行（`SurgeryJobs.OffBoard`）。
+- **潛水裝等拖人（`Logistics/DivingGear/DivingGear.CarryHold`）**：拖著傷患出去的 bot，只要 SuitRun 說來得及、氣瓶撐得過，就繼續拖；
+  一不成立就馬上加行程。
+- **退役的設定（`SectionReader.RetireQuiet`／`RetiredNote`、`UserSettingsFile.DropRetired`）**：開服用主機的語言說一次，先列關掉的；
+  `cwp_config get/set` 回答「已退役」；下一次寫設定前依版本備份，再移除。
+
+近似（CHANGELOG 也有）：
+  - A-9.1（和砲位、值班一起延到 2.22.10）砲位和值班在工作板上的成本；
+  - A-9.2 開刀的期望人命 = 規則列的風險 × 病人的利害（`SurgeryJobs.AppraiseOperate`）；
+  - A-9.3 留船人數在求解後依價值貪婪地刪，不在指派裡（取代 A39）；
+  - A-9.4 潛水裝等待的「來得及」是 SuitRun 自己的期限估計，「撐得過」用氣瓶最後一次的讀數；
+  - A-9.5 開關的證據是「在擁有者的回合裡開著，沒有退回或失敗行」（2.22.6 的 12-18 回合）。
 
 ## 下層呼叫上層
 
@@ -739,7 +766,7 @@ flowchart LR
 | `WorldState.Refreshed`（損管調度之後） | `DomainHost.Tick` | 全船領域和帳本，用這一秒的時鐘，排在工作板前面（2.22.0） |
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `DomainHost.Use` | `DomainList.Create`（`App/Domains`） | 工作板這一層跑 14 個領域，但不直接叫功能的名字（2.22.0） |
-| `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`／`Legacy`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs`、`BoardKinds.Legacy.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、legacy 回合、給心智看的 BOSS、紀錄裡 CWP 行程的名稱 |
+| `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds` | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
@@ -753,6 +780,8 @@ flowchart LR
 | `BoardJobs.Sources`（2.22.7 新增，`App/BoardKinds.Logistics.cs`） | 第二波的發布者（收納、掃地、整理、空罐、保養、物歸原主、清製造機、借東西、換燃料、充電、滅火器、砲彈、彈藥庫存、配槍、軍需、戰備、解藥）、`StockLedger.Publish`、`WreckSalvage.Publish` | 每個來源一個 try 和一個效能槽；工作板不寫功能的名字（2.22.7） |
 | `Executor.Trips.Forget`、`Executor.Trips.DamageActive` | `TaskSpawner.Forget`、`() => DamageControl.Active` | 行程表搬進 Board（2.22.7 C0）後，仍要告訴排程器行程沒了、問損管有沒有在跑 |
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim`（bot 是工作持有人時保持；逾時取消執行） | `jobswave2` 關掉時，物歸原主、保養、空罐、清製造機的舊路徑照 2.22.6 再認領差事（2.22.7 審查） |
+| `BoardJobs.JobBudget`（2.22.9） | `Escort.SortieBudget` | 船員出艙增援的人手算進工作板求解的留船預算（A-9.3） |
+| `SectionReader.Say`、`SectionReader.Language`（2.22.9） | `Lines.Get`、`Lines.Language` | 退役設定的說明用主機的語言 |
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | 按鈕只在一邊的關著的門在海圖上是單向的（2.22.8，doorboard；D-8.41） |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts`（`StockLedger.AnnounceLetters`） | 帳本只能宣布的列變成 `cwp_board why` 找得到的安靜死信（2.22.8 審查延後項；D-8.41） |
 | `BoardJobs.Sources`（2.22.8 新增） | `Teamwork.HelpJobs`（含 `Escort.PublishSorties`）、`PowerFeed.Batteries` | 協作工作和電池充電是工作板的工作（2.22.8） |
@@ -811,7 +840,7 @@ flowchart LR
 | 租約（在場、暫停、逾時、栓繩）和租約怎麼改優先度 | `Board/Leases`；`Board/Execution`（`Executor`、`Executor.Tether.cs`、`KindSpec`）；每種工作的規格：`App/BoardKinds.cs` |
 | 誰有空（唯一的判斷）、看得到的玩家、2.20 的認領變成租約 | `Board/Roster`（`Roster.Free.cs`、`Roster.Verdicts.cs`、`PlayerWatch*.cs`、`ClaimBook.cs`）；改過的判斷點：`Work/RosterSweep`；認領：`DamageControl/*/*.Leases.cs` |
 | 工作板上的走路時間 | `Board/Chart/HullChart.cs`、`Domain/Chart/HullGraph*.cs` |
-| 紀錄和 `cwp_board` | `Board/Journal`（`Journal*.cs`、`BoardConsole*.cs`）；`cwp_board legacy`：`App/BoardKinds.Legacy.cs`；`cwp_board check`：`Dev/DevTest.LiveCheck.cs` 和它呼叫的 `DevTest.*Smoke.cs` |
+| 紀錄和 `cwp_board` | `Board/Journal`（`Journal*.cs`、`BoardConsole*.cs`）；`cwp_board check`：`Dev/DevTest.LiveCheck.cs` 和它呼叫的 `DevTest.*Smoke.cs` |
 | 性格：特質、拒絕、自願、掩護、回答命令 | `Board/Minds`（`SetOrder` 在 `Minds.Orders.cs`）、`Domain/Mind`（`TraitTable`、`MindRules*`）；台詞：`Texts/Lines/Minds.*.xml` |
 | 新增一句三種語言的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
 | 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |

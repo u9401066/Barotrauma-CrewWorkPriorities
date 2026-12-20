@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (<BoardFixes jobswave2>): an everyday loan is a board job (the board picks the lender); off, the old pick
             // starts the same job through BoardJobs.Legacy. The life-saver for CPR stays the direct hand-over (Life work, now).
             if (open && !life && BoardJobs.Wave2 && Want(borrower, key, label, match, surplus, now)) { return Reply.Coming; }
-            if (open && (life || !BoardJobs.Wave2) &&
+            if (open && (life || BoardJobs.OldPicks) &&
                 FindLender(borrower, match, surplus, out var item, life ? Teamwork.LifeSaverPriority : Busy) is Character lender && lender.AIController is HumanAIController ai)
             {
                 if (!life)
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
                 if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
                 // Busy with something that matters (it may well need the tool for it); available and without orders: the
                 // roster's verdict (2.22.9 D1: the 2.20.7 expression decided only with the board off).
-                if (!Roster.Free(c, need, "Lending.FindLender")) { continue; }
+                if (!RosterSweep.Free(c, need, "Lending.FindLender")) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);
                 if (d >= bestDistance) { continue; }
                 var theirs = c.Inventory.FindAllItems(i => match(i) && !i.Illegitimate && !InUse(c, i) && (!surplus || IsSurplus(c, i)), recursive: true).FirstOrDefault();

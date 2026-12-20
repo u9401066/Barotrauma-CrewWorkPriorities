@@ -34,6 +34,12 @@ namespace CrewWorkPriorities
         /// <summary>Teamwork's non-medical errands go through the board: helpboard on for this round and the board's jobs on.</summary>
         internal static bool HelpOnBoard => HelpSwitch && BoardJobs.On;
 
+        /// <summary>
+        /// 2.22.9 review (removal-1, D1-a): helpboard on but the board's jobs not on (mode off or shadow, or the Job kind isolated):
+        /// no CWP pick for the non-medical help or the sortie; vanilla does that work. The old pick runs only with helpboard off.
+        /// </summary>
+        internal static bool HelpToVanilla => HelpSwitch && !BoardJobs.On;
+
         /// <summary>The kind of the job Start is registering now (the claim counter reads it while the claim is made).</summary>
         private static Kind claimKind;
 

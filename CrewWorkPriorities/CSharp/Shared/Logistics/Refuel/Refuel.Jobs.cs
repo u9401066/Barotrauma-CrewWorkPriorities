@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
             // 2.22.7: only off the board (jobswave2=false); a board grant is its own lease.
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.Refuel, machine.Item.ID, $"{(topUp ? "補滿" : "補燃料")}@{machine.Item.Name}", "Refuel", critical ? WorkClass.Ship : WorkClass.Upkeep,
                 machine.Item.CurrentHull, objective, held: () => TripOf(machine) == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                 working: () => Executor.Alive(ManagerOf(bot), objective) && (ManagerOf(bot)?.CurrentObjective == objective ||

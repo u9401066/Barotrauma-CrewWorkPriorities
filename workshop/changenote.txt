@@ -1,3 +1,14 @@
+2.22.9
+- Off means vanilla. The old 2.20.7 paths are gone (the old damage-control picks, cwp_board legacy, the helm's and the surgeon's own picks). A work-board kind that is switched off (<Board mode="off"> or "shadow", or left out of kinds) or fails three times in a round hands that work to vanilla's crew AI, said once in red; CWP no longer falls back to its own old code.
+- 97 fix switches proven in the 12-18 games (and <Board claims>) are retired and always on. Old settings files still load: one line per server start lists the retired keys (the ones you had switched off first); the next settings save drops them and keeps the old file as settings.retired-2.22.9.xml. cwp_config get/set says a key is retired. <Dispatch margin> is retired too.
+- 53 restore switches without round evidence yet (jobswave2, fireboard, doorboard, reactorowner, weldboard, helpboard, outsideretry, the 2.22.6.1/2.22.7/2.22.8 ones) stay until 2.22.10, on the settings window's Advanced tab. With one on and its board kind off, vanilla does that work.
+- Surgery: the work board picks the surgeon and the closer (urgent operations as life work); "nobody can operate" is said once with the reason; a reactor warden taken to operate hands the reactor over and says so. With the board's job kind off there is no CWP surgery (one console line says so), and an incision a bot left open still gets a radio call.
+- keepaboard is a budget: when water rescues and crew sorties would empty the ship, the most urgent places get the spare hands and at least keepaboard able crew stay aboard. Players count but are never assigned.
+- A bot dragging a casualty out no longer turns away to change its suit or tank while the carry is in time (unless its own tank would run out first).
+- The helm has no old fallback: when nobody could be seated for 15 s a bot says why and asks you to order someone; vanilla acts.
+- Correction: D2 (deleting the old damage paths) was met by the 12-18 games on 2.22.6; the 2.22.7 and 2.22.8 notes that said no round had been played were wrong.
+- Not done yet (2.22.10): gun and watch posts on the board, the upkeep and quartermaster trip tables, the rod-swap fold. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 工作板 (交給原版), 手術, 留船, 潛水裝, 駕駛, 損管 and any [CWP 自檢] failure.
+
 2.22.8
 - One owner per device: the fire team, every door, the reactor, starved power loads and every breach each get one owner that the work board grants; one writer touches a door or the reactor's controls. Switches: <BoardFixes fireboard doorboard reactorowner weldboard helpboard> (fireboard, doorboard, weldboard, helpboard next round), <ShipFixes powerfeed>.
 - Fire: up to three hands per burning room priced by who is at risk; a hand that is not shrinking the fire for 20 s is replaced; "nobody can get to the fire" said once with the reason.

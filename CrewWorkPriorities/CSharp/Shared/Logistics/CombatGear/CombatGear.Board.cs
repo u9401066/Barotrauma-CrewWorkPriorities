@@ -4,7 +4,7 @@
 // meanwhile), then it is added as before (Executor.Trips, the gear or return priority) and its state entered. A pending fetch
 // keeps StillSafe's limits (逾時, 來不及); a pending change back is dropped after PendingLimit and built again. Off
 // (<BoardFixes jobswave2="false">): the job goes through BoardJobs.Legacy (K2's adapter: the same bot, un-leased); while that
-// runs nothing, the 2.22.6 errand claim (tagged "// R34 legacy jobswave2") stands. Points: the feature's own priority band
+// runs nothing, the 2.22.6 errand claim (tagged "// R36 kept jobswave2 2.22.10") stands. Points: the feature's own priority band
 // (APPROX A-7.5; Rest layer: the fighter's armour has no ship stake of its own, a labelled approximation of the spec's "Ship in
 // Alert": its own Ship and Life work outranks it on the board, as the gear priority stays below every duty band).
 using Barotrauma;

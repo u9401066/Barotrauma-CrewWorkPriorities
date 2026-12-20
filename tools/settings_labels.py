@@ -8,7 +8,10 @@ CrewWorkPriorities/Texts/Settings/Labels.*.xml files, and checks that:
     cwp.choice.<value> (a space in a value is written as _, which is not allowed in an XML tag);
   - no tag in those namespaces is an orphan (a .desc on a known key is allowed for any type);
   - no tag is empty, doubled, or present in one language and missing in another;
-  - the [placeholder] sets of a tag are the same in all three languages.
+  - the [placeholder] sets of a tag are the same in all three languages;
+  - 2.22.9 (SPEC-2.22.9 §8.5, review spec-4): no live note of priorities.xml (after the release-notes
+    block) and no label promises a fallback that no longer exists (cwp_board legacy, 舊路徑, "回到/改回/
+    退回/照 2.20.7"); version stamps such as "（2.20.7）" are fine. Self-check 設定 (b) reads the same words.
 Prints `labels: N/N/N, orphans K` and exits 1 on any gap.
 
 Usage: python tools/settings_labels.py [settings.tsv] [labels dir]
@@ -25,6 +28,26 @@ LANGS = [('en', 'Labels.English.xml'), ('zh-TW', 'Labels.TraditionalChinese.xml'
 SPACES = ('cwp.setting.', 'cwp.section.', 'cwp.tab.', 'cwp.choice.')
 PLACEHOLDER = re.compile(r'\[[^\]\s]+\]')
 SHOW = 40
+PRIORITIES = os.path.join(HERE, '..', 'CrewWorkPriorities', 'priorities.xml')
+STALE = re.compile(r'cwp_board legacy(?! 已在 2\.22\.9 退役)|舊路徑|(?:回到|改回|退回|照) ?2\.20\.7')
+
+
+def stale_notes(path, label_texts):
+    """Returns problems: live priorities.xml notes and labels that promise a deleted fallback."""
+    problems = []
+    if os.path.exists(path):
+        live = False
+        for n, line in enumerate(open(path, encoding='utf-8').read().splitlines(), 1):
+            if not live:
+                live = '<CrewWorkPriorities ' in line
+                continue
+            if STALE.search(line):
+                problems.append(f'priorities.xml:{n}: stale fallback note: {line.strip()[:80]}')
+    for lang, texts in label_texts.items():
+        for tag, text in texts.items():
+            if STALE.search(text):
+                problems.append(f'{lang}: <{tag}> promises a deleted fallback')
+    return problems
 
 
 def read_tsv(path):
@@ -104,6 +127,8 @@ def main():
             sets = {lang: sorted(set(PLACEHOLDER.findall(files[lang][tag]))) for lang, _ in LANGS}
             if len({tuple(s) for s in sets.values()}) > 1:
                 gaps.append(f'<{tag}> placeholders differ: ' + '; '.join(f'{l} {s}' for l, s in sets.items()))
+
+    gaps += stale_notes(PRIORITIES, files)
 
     counts = [sum(1 for n in names if n in files[lang] and files[lang][n]) for lang, _ in LANGS]
     print('labels: ' + '/'.join(str(c) for c in counts) + f', orphans {len(orphans)}')

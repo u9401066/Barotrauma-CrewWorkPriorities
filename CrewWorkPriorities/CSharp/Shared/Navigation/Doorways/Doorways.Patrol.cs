@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
                 if (now - since < (leaving ? 0f : urgent ? UrgentDelay : Settings.Delay) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
                 // 2.22.8 (K2, §3.2): the board decides who goes; the patrol only states its want (Doorways.PatrolBoard.cs).
                 if (DoorIntents.BoardDecides) { WantPatrolClose(door, urgent, now - since, now); }
-                else { Send(door, urgent, now - since); }
+                // 2.22.9 review (removal-1, D1): doorboard on but the DoorJob kind not on: vanilla; the old patrol pick only with doorboard off.
+                else if (!DoorIntents.SwitchOn) { Send(door, urgent, now - since); }
             }
             if (DoorIntents.BoardDecides && !port) { WantCrewOpenedClosed(now); }
         }
@@ -154,7 +155,7 @@ namespace CrewWorkPriorities
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return; }
             job.Objective = objective;
             jobs[door] = job;
-            // R35 legacy doorboard // R36 kept doorboard 2.22.10 (2.22.8: with the board deciding doors, the patrol states an intent instead)
+            // R36 kept doorboard 2.22.10 (2.22.8: with the board deciding doors, the patrol states an intent instead)
             RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
                 held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";

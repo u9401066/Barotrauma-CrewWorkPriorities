@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The 2.21.1 fixes in this round: the fire's proxy clock sees what explodes in this game's items, the sub alert's
     /// parasite threshold is the loaded affliction's, every switch and number can be turned off from the installed
-    /// priorities.xml, and a cwp_board legacy round has every 2.21 part off together.
+    /// priorities.xml (2.22.9: the legacy round is retired, so no legacy case).
     /// </summary>
     internal static partial class DevTest
     {

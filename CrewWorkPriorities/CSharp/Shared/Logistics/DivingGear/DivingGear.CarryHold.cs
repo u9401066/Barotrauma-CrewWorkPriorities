@@ -5,6 +5,10 @@
 // would be dropped mid-carry. When the carry ends or stops being in time, the trip is added at once (never a second
 // casualty: the carrier's own oxygen, head under water and room clock end the hold). The tank swap also waits only while
 // the worn tank outlasts the carry with the evacuation's margin.
+// 2.22.9 review (board-2, skipped and recorded for 2.22.10): a trip added before the evacuation kept the carry is not
+// held. Whether it drops the patient is unproven: AIObjectiveManager deselects only the previous top-level objective
+// (RescueAll), and a sub-objective's OnDeselected fires only when its own parent re-sorts (official v1.15.40.0
+// AIObjectiveManager.cs :263, AIObjective.cs :294; REFERENCES R136, idea only).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 
@@ -66,10 +70,13 @@ namespace CrewWorkPriorities
             return !float.IsNaN(carry) && level / state.TankRate > carry + Fixes.EvacMargin.Value;
         }
 
-        /// <summary>Self-check 潛水裝 (a): a dive trip was just added; the hold must not have applied to it.</summary>
-        private static void CheckTripAdded(Character c)
+        /// <summary>
+        /// Self-check 潛水裝 (a): a dive trip was just added; the hold must not have applied to it. 2.22.9 review (board-5): the
+        /// same test as <see cref="HeldForCarry"/> (a low tank that runs out before the carry ends is swapped: never a second casualty).
+        /// </summary>
+        private static void CheckTripAdded(Character c, DiveState state, bool lowTank, float level)
         {
-            if (SuitRun.CarryInTime(c)) { Fault(c, $"{c.Name} 拖著傷患、時間也來得及，卻還是加了換裝的行程"); }
+            if (SuitRun.CarryInTime(c) && (!lowTank || TankOutlasts(c, state, level))) { Fault(c, $"{c.Name} 拖著傷患、時間也來得及，卻還是加了換裝的行程"); }
         }
 
         /// <summary>One self-check fault: counted, and a Problem line (自檢 潛水裝).</summary>

@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         /// <summary>雜務: (a) no feature picked its own bot with &lt;BoardFixes jobswave2&gt; on; (b) a pinned job is held only by its pinned bot.</summary>
         private static void ChoresSmoke()
         {
-            Check("雜務：沒有功能自己挑人", !(BoardJobs.Wave2 && BoardJobs.LegacyRuns > 0), $"舊路徑派了 {BoardJobs.LegacyRuns} 次人");
+            Check("雜務：沒有功能自己挑人", !(BoardJobs.Wave2Switch && BoardJobs.LegacyRuns > 0), $"jobswave2 開著（工作板關或交給原版時也一樣），舊的挑人卻派了 {BoardJobs.LegacyRuns} 次人");
             string pin = BoardJobs.PinBroken();
             Check("雜務：只給自己的工作沒有被別人拿走", pin == null, pin ?? "");
         }

@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             // the medical errands' claim went with rescueboard; left are the non-medical kinds with <BoardFixes helpboard> off
             // (2.22.8 K4, D-8.18; Tier B, kept until 2.22.10) and the CPR runner's direct run (RequestLifeSaver without a runner).
             claimKind = kind;
-            // R36 kept helpboard 2.22.10 // R35 legacy helpboard // R23 legacy rescueboard (lint R33's tag; the medical kinds never claim here now)
+            // R36 kept helpboard 2.22.10 (the non-medical kinds with helpboard off, and the medic's resupply)
             if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
                 target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 // 2.22.9 (D1): the roster's verdict alone (its Unfit, Helper, Post and Rescuer claims and the busy-above rank are
                 // the 2.20.7 expression's parts; that expression decided only with the board off, which is vanilla now).
-                if (!Roster.Free(c, need, "Teamwork.PickHelper")) { continue; }
+                if (!RosterSweep.Free(c, need, "Teamwork.PickHelper")) { continue; }
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || !WorldState.HasHands(c, both: false) || manager.CurrentOrder != null) { continue; }
                 if (accept != null && !accept(c)) { continue; }
                 float d = Distance(c.WorldPosition, near);

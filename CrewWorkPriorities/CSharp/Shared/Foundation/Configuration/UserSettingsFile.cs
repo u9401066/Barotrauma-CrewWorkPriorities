@@ -82,24 +82,34 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>The host's file as it was before a write dropped its retired keys (ModConfigs/CrewWorkPriorities/settings.retired.xml).</summary>
-        public static string RetiredBackupPath => Path.Combine(UserSettings.Folder, "settings.retired.xml");
+        /// <summary>
+        /// The host's file as it was before a write of this CWP version dropped its retired keys
+        /// (ModConfigs/CrewWorkPriorities/settings.retired-&lt;version&gt;.xml; 2.22.9 review, settings-9: one per version, so the
+        /// keys a later version retires get their own copy).
+        /// </summary>
+        public static string RetiredBackupPath => Path.Combine(UserSettings.Folder, $"settings.retired-{Config.ModVersion}.xml");
 
         /// <summary>
         /// 2.22.9 (C0, SPEC-2.22.9 §3.2, D1): retired keys (<see cref="SectionReader.IsRetired"/>) leave the host's file at its
-        /// next write by the settings window or cwp_config; the file as it was is copied once to <see cref="RetiredBackupPath"/>
-        /// first (an existing copy is kept: it is the oldest).
+        /// next write by the settings window or cwp_config; the file as it was is copied once per CWP version to
+        /// <see cref="RetiredBackupPath"/> first (an existing copy of this version is kept: it is the oldest), and one line says so.
         /// </summary>
         private static void DropRetired(XElement root)
         {
             var gone = root.Elements().SelectMany(e => e.Attributes().Where(a => SectionReader.IsRetired(e.Name.LocalName, a.Name.LocalName))).ToList();
             if (gone.Count == 0) { return; }
-            if (File.Exists(UserSettings.FilePath) && !File.Exists(RetiredBackupPath))
+            string backup = RetiredBackupPath;
+            bool copied = false;
+            if (File.Exists(UserSettings.FilePath) && !File.Exists(backup))
             {
                 Directory.CreateDirectory(UserSettings.Folder);
-                WriteText(RetiredBackupPath, Normalised(File.ReadAllText(UserSettings.FilePath)));
+                WriteText(backup, Normalised(File.ReadAllText(UserSettings.FilePath)));
+                copied = true;
             }
             foreach (var a in gone) { a.Remove(); }
+            // 2.22.9 review (settings-9): the host is told where the old file is.
+            Log.Key(LogArea.Safety, $"[CWP 設定] 已從 {UserSettings.Shown} 移除 {gone.Count} 個退役的設定，原檔{(copied ? "存在" : "已存在")} {backup}",
+                Microsoft.Xna.Framework.Color.LightGreen);
         }
 
         /// <summary>

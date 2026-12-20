@@ -1,6 +1,6 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §19-§23, §14). Frozen after C0 (integrator); K3 reads enemyvessel/boarding/extract/
 // turretfirst and the numbers range/silentafter/boardhands, K4 reads checklist/salvage and salvagehands/salvagetime/
-// salvageminprice. <IncidentFixes> in priorities.xml (written by C0 with its note). Off in a cwp_board legacy round.
+// salvageminprice. <IncidentFixes> in priorities.xml (written by C0 with its note). (cwp_board legacy retired in 2.22.9.)
 // 2.22.5 C0 (SPEC-2.22.5 §4.4, §8): waterparty + waterrange (K1), recovery, recoverydoors + recoverydeadline (K2), survey +
 // cluehorizon (K4), appended; frozen after C0. Kinds and tabs: Foundation/Configuration/SchemaLayout.cs.
 // 2.22.7 C0 (SPEC-2.22.7 §4.4): salvagewrecks (K3), after salvage; frozen after C0.
@@ -11,12 +11,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>enemyvessel (K3, §19): an enemy sub within range is an incident (察覺 → 已派 → 交戰中 → 壓制、未肅清 → 我方穩住 → 已肅清); off: none of the rows below act.</summary>
         public static readonly Switch IncidentEnemyVessel = Add("IncidentFixes", "enemyvessel", true, "敵船事故");
-        /// <summary>boarding (K3, §20.1): a player aboard the enemy vessel with able hostiles gets an armed boarding party from the board.</summary>
-        public static readonly Switch IncidentBoarding = Retire("IncidentFixes", "boarding");
-        /// <summary>extract (K3, §20.2): a crew member or player down on the enemy vessel is dragged out (or treated in place under cover).</summary>
-        public static readonly Switch IncidentExtract = Retire("IncidentFixes", "extract");
-        /// <summary>turretfirst (K3, §20.4): while the vessel fires, our gunners take its firing turret first.</summary>
-        public static readonly Switch IncidentTurretFirst = Retire("IncidentFixes", "turretfirst");
         /// <summary>checklist (K4, §23.1): when the vessel is cleared, the post-battle checklist (seal and pump, treat everyone, reload, armour back).</summary>
         public static readonly Switch IncidentChecklist = Add("IncidentFixes", "checklist", true, "戰後清單");
         /// <summary>salvage (K4, §23.2, default off: the user's switch): weapons, ammunition, medicine, suits and valuables brought back from the cleared enemy vessel.</summary>
@@ -27,16 +21,6 @@ namespace CrewWorkPriorities
         /// an outpost, a friendly or neutral sub, a player's body. Off: none.
         /// </summary>
         public static readonly Switch IncidentSalvageWrecks = Add("IncidentFixes", "salvagewrecks", false, "沉船遺跡拾回");
-        /// <summary>breach (2.22.4 K3, §3.4): a hull with a known open outer gap is an incident (察覺 → 沒人管/已派 → 處理中 → 控制住 → 恢復 → 結束); off: none.</summary>
-        public static readonly Switch IncidentBreach = Retire("IncidentFixes", "breach");
-        /// <summary>fire (2.22.4 K3, §3.4): a hull with a known fire is an incident (the same states as a breach); off: none.</summary>
-        public static readonly Switch IncidentFire = Retire("IncidentFixes", "fire");
-        /// <summary>
-        /// waterparty (2.22.5 C0, SPEC-2.22.5 §3.1 W1-W3; K1; Restore): anyone in trouble outside the sub but not on an enemy
-        /// vessel (a conscious player, or any crew member down) gets Boarding offers from the board (Boarding.Water), the
-        /// outside routes get a hostile term, and Escort.Reinforce's own trigger only runs as a counted shadow. Off: 2.22.4.
-        /// </summary>
-        public static readonly Switch IncidentWaterParty = Retire("IncidentFixes", "waterparty");
         /// <summary>
         /// recovery (2.22.5 C0, §3.2 R1/R2/R6/R8; K2; Feature): every breach, fire and enemy-vessel incident that reached
         /// Contained gets a checklist (收尾); its completion is one line, "回到備戰". Off: no checklists, PostBattle's 2.22.4 line.
@@ -48,11 +32,6 @@ namespace CrewWorkPriorities
         /// items Waived "開關關閉".
         /// </summary>
         public static readonly Switch IncidentRecoveryDoors = Add("IncidentFixes", "recoverydoors", true, "收尾重開門");
-        /// <summary>
-        /// survey (2.22.5 C0, §3.4 R4; K4; Restore): clues go through the clue machine and a board job (Investigation.Publish),
-        /// kept cluehorizon seconds; after an incident the upkeep round visits the hit rooms first. Off: 2.22.4 (own pick, 120 s).
-        /// </summary>
-        public static readonly Switch IncidentSurvey = Retire("IncidentFixes", "survey");
         /// <summary>
         /// boardwater (2.22.6.1 hotfix H6, FIXPLAN-1218): a player in the water at an enemy vessel keeps its boarding cover
         /// whatever is in his hands, and the water cover's stay-inside rule honours the boarding exception (the vessel

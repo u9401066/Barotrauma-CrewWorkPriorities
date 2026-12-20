@@ -9,6 +9,47 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G22 - 2026-12-21 - 2.22.9 review and settle: cuts, deviations and the review's choices
+
+- Context: the 2.22.9 integration (5b24d54) and one review round on the whole (67 verified findings). The settle commit
+  `fix(2.22.9): review fixes, version and docs` holds the fixes, version 2.22.9, the CHANGELOG pair, the docs and this
+  entry, and removes NOTES-K1..K4.md (their content now lives in ROADMAP 2.22.10, ARCHITECTURE A-9.x, TESTING and here).
+- Cuts (each in ROADMAP 2.22.10 with its reason): Gun/Watch solved by the board (cut item 1: a joint seat plan, F-4 rows
+  need a 2.22.8 round, DivingGear asks through `Gunnery.Ask`; R23 stays 2 for it and the kept jobswave2 errand
+  registry); the Overhaul and Quartermaster trip tables (cut item 5); the rod swap fold (D-8.32) and ClaimBook (D-8.17),
+  both serving kept switches; the sortie ammo top-up during the sortie; the four K5 live checks; reason ids for
+  free-text reasons; the reactor incident kind (D-8.37 second half); `MindContext.StateScale`/`Pending.Neutral`.
+- Package deviations recorded: K3 deleted the C0 Gunnery stubs (G20); surgery uses ErrandSource 42/43 (G20); the suit
+  hold has its own `[CWP 潛水裝]` lines instead of reusing `stations.suit.deferred`; budget groups are per `KindSpec`
+  (`BoardJobs.JobBudget` wired to `Escort.SortieBudget` at integration).
+- Review decisions:
+  - removal-1: "off means vanilla" covers the kept switches too. A kept switch true with its board kind off, shadowed
+    or isolated publishes nothing and runs no CWP pick (jobswave2, helpboard, fireboard, doorboard, weldboard); the old
+    pick runs only when its own switch is false. The CPR runner's own pick is deleted (it rode on helpboard).
+  - board-1/experience-1: an incision a bot left open while the Job kind is off still gets the radio call once a minute
+    and one F3 line (never a silent second casualty); CWP does not pick a closer off the board.
+  - spec-6: the constant-on retired fields and `Fixes.Retire` are deleted; Fixes.Minds.cs and Fixes.Rating.cs went empty
+    and are deleted. spec-7: R33/R34/R35 tag exemptions removed; only `// R36 kept <key> 2.22.10` exempts.
+  - removal-9: the Dev strike injection goes through `Leases.FaultingProbe` (Board side), so R23 8 → 2.
+  - settings-3/governance-11/experience-8: `<Dispatch margin>` retired now (RetireWith note), not a dead control.
+  - settings-5/6, removal-8, experience-4: the retired note counts "you had it off, now always on" only for 2.22.9
+    rows; 2.22.2 rows say "removed in 2.22.2"; keys are named in the host's language (Section.attr outside Chinese).
+  - settings-9: the backup is per version (`settings.retired-<version>.xml`) and announced.
+  - spec-5: the retired keys' per-key notes stay in priorities.xml as behaviour documentation under the marker line
+    「文中它們的說明只是行為說明，「false＝…」已不適用」; their attributes are gone. Reason: the notes are the only place
+    a host reads what the always-on fix does.
+  - settings-1/spec-4/spec-12: the phrase check (SETTINGS `stale_notes` and self-check 設定 (b)) fails on `cwp_board
+    legacy` (except the retired answer), 舊路徑 and 回到/改回/退回/照 2.20.7 in the live notes; plain version stamps
+    ("2.20.7 的…", "since 2.20.7") stay allowed, and the history blocks before `<CrewWorkPriorities ` are not checked.
+  - spec-13: 派工 (b) (R26 = 0) stays a LINT rule; a live line could only restate the ratchet.
+  - experience-10: 留船 (b) fails only when a grant was made while the ship was already short, not when the crew count
+    drops after a correct grant (a player diving out, a bot downed).
+  - board-2: skipped (uncertain and pre-existing; vanilla deselects only the top-level objective, R136); in ROADMAP.
+- Correction (Article on published changelogs: never rewritten): D2 was met by the 12-18 rounds on 2.22.6 (G20). The
+  2.22.7 and 2.22.8 entries that say no round of 2.22.2 or later was played stay as published; the 2.22.9 entry carries
+  the correction.
+- Status: done (2.22.9 settle).
+
 ## G21 - 2026-12-21 - Constitution amendment v1.0.0 → v1.0.1: Article 14's transition is done
 
 - Context: Article 14's transition paragraph said the 2.20.7 paths and the restore switches stay "until 2.22.9", and
@@ -76,7 +117,7 @@ first. A change to the constitution is recorded here before it is made. Newest f
     the settings window labels the Advanced tab 進階（暫留，2.22.10 決定）.
   - `ErrandSource.Surgery = 42`, `SurgeryClose = 43` (the spec's 41 is PowerRepair since 2.22.8).
   - The C0 stubs: `Gunnery.GunNeedOf/GunCostOf/WatchNeedOf/WatchCostOf` (the planner already has `GunNeed(Hull)` and
-    `WatchNeed`), `SurgeryJobs.Offer` in `Medical/Surgery/SurgeryJobs.cs` (a file is named after its type),
+    `WatchNeed`; K3 deleted these four with the Gun/Watch cut, see G22), `SurgeryJobs.Offer` in `Medical/Surgery/SurgeryJobs.cs` (a file is named after its type),
     `SuitRun.CarryInTime`.
   - R36 recorded at 562 (Dev included; lower than the spec's 700s because Tier B fields stay).
   - `<StockFixes>` (2.22.7) was missing from `Fixes.Sections`/`Register`: read since C0 (behaviour-equal for the shipped

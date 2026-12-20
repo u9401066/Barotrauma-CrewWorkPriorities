@@ -39,7 +39,8 @@
   <cwpline.bot.ordered.needed>[player], [room] needs someone for [what] and I'm the only one free, but I'm still on your order. Should I go?</cwpline.bot.ordered.needed>
   <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
   <cwpline.settings.retired>[n] retired settings ignored: [keys].</cwpline.settings.retired>
-  <cwpline.settings.retired.off>[k] of them were switched off by you and are now always on.</cwpline.settings.retired.off>
+  <cwpline.settings.retired.off>The first [k] were switched off by you and are now always on.</cwpline.settings.retired.off>
+  <cwpline.settings.retired.more>… and [n] more</cwpline.settings.retired.more>
   <cwpline.board.legacy.retired>cwp_board legacy was retired in 2.22.9: switching a feature off now means vanilla.</cwpline.board.legacy.retired>
   <cwpline.board.isolated>[kind] kept failing and is handed to vanilla for this round: [why].</cwpline.board.isolated>
 </infotexts>

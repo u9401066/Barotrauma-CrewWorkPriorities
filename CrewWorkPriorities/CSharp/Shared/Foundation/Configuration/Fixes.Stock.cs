@@ -17,8 +17,8 @@ namespace CrewWorkPriorities
         public static readonly Switch DeconBin = Add("HomeFixes", "deconbin", true, "指定拆解箱");
 
         // 2.22.7 C0 (SPEC-2.22.7 §4.4, §8): <StockFixes>, a new section on the Logistics tab. Frozen after C0 (integrator); K1
-        // reads ledger, persist, advisebuy, triphours and keeptrips, K2 storage. Off in a cwp_board legacy round (persist too:
-        // a legacy round must not change the rates, D-7.12). Kinds, tabs and timing: SchemaLayout.cs.
+        // reads ledger, persist, advisebuy, triphours and keeptrips, K2 storage.
+        // Kinds, tabs and timing: SchemaLayout.cs.
         /// <summary>
         /// ledger (K1, §3.1, Feature): one target table at sea and in port (StockRules), each stock's level and target written once
         /// (ShipLedger.Want), every gap a need with its remedies in order. Off: 2.22.6 (StockTargets counts itself docked).
@@ -58,8 +58,8 @@ namespace CrewWorkPriorities
         /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>
         public static readonly Number KeepTrips = AddNumber("StockFixes", "keeptrips", 200f, 50f, 1000f);
 
-        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: canisters). Plain Fixes switches (Restore, Advanced tab;
-        // off in a cwp_board legacy round by themselves); false is the 2.22.7 path before these rounds.
+        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: canisters). Plain Fixes switches (Restore, Advanced tab);
+        // false is the 2.22.7 path before these rounds.
         /// <summary>
         /// emptybin (S7-2): the empties bin is a cabinet that takes an empty oxygen tank (a crate shelf takes only crates); a bin
         /// marked before that can't is unmarked and chosen again, said once. Off: any general cabinet of four slots.

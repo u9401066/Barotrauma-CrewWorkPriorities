@@ -1,5 +1,5 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §11, §14). Frozen after C0 (integrator); K1 reads it. <SafetyFixes> in priorities.xml
-// (written by C0 with its note). Not turned off by cwp_board legacy: they protect the save and change nothing the crew does.
+// (written by C0 with its note). They protect the save and change nothing the crew does.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;SafetyFixes&gt; (2.22.2): the enabled-mod snapshot, unknown items in the save and the backup, the removal ledger, skipped originals.</summary>

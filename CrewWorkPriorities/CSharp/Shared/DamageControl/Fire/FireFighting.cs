@@ -109,11 +109,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's
         /// leases. 2.22.8 (K1): with the board granting the team (&lt;BoardFixes fireboard&gt;) the board refresh replaces the
-        /// 2.20.7 pick, and the ClaimBook holds nothing.
+        /// 2.20.7 pick, and the ClaimBook holds nothing. 2.22.9 review (removal-1, D1): fireboard on but the FireTeam kind not
+        /// on (board off or shadow, kind isolated): nobody is picked, vanilla fights the fire; the old team runs only with
+        /// fireboard off (Tier B, kept until 2.22.10).
         /// </summary>
         public static void Refresh()
         {
             if (BoardDecides) { RefreshBoard(); }
+            else if (FireBoardRound) { RefreshToVanilla(); }
             else { RefreshTeam(); }
             UpdateClocks();
             SyncLeases();

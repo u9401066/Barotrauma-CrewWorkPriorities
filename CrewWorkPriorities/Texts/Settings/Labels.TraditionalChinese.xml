@@ -13,11 +13,11 @@
   <cwp.setting.carefixes.casualtymargin>恢復要高出受傷門檻幾點</cwp.setting.carefixes.casualtymargin>
   <!-- 2.22.6：醫療上工作板 -->
   <cwp.setting.carefixes.outsideretry>出艙救援換路</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。需要「救治交給工作板」。2.22.7 起預設開（2.22.6 預設關，試驗中）。</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。2.22.7 起預設開（2.22.6 預設關，試驗中）。</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>出艙救援等掩護（秒）</cwp.setting.carefixes.coverwait>
-  <cwp.setting.carefixes.coverwait.desc>船外救援等掩護最多幾秒，超過就放棄並說原因。需要「出艙救援換路」和「救治交給工作板」。</cwp.setting.carefixes.coverwait.desc>
+  <cwp.setting.carefixes.coverwait.desc>船外救援等掩護最多幾秒，超過就放棄並說原因。需要「出艙救援換路」。</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.craftincrisis>急救中做缺的藥</cwp.setting.carefixes.craftincrisis>
-  <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣。需要「救治交給工作板」；關掉時平時做藥也回到舊的挑人。</cwp.setting.carefixes.craftincrisis.desc>
+  <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣。關掉時只停掉事故中的做藥；平時做藥照樣由工作板決定。</cwp.setting.carefixes.craftincrisis.desc>
   <!-- 2.22.6.1 hotfix -->
   <cwp.setting.carefixes.playergates>玩家開刀過關</cwp.setting.carefixes.playergates>
   <cwp.setting.carefixes.playergates.desc>開著「替玩家開刀」時，躺上病床或手術台、或在家倒下的玩家真的會進入開刀關卡；倒下的玩家就地開刀。不開刀的原因寫在主控台。</cwp.setting.carefixes.playergates.desc>
@@ -252,7 +252,7 @@
   <cwp.setting.board.backlog.desc>無線電說「人手不足」。</cwp.setting.board.backlog.desc>
   <cwp.setting.board.backloggap>人手不足兩句至少隔幾秒</cwp.setting.board.backloggap>
   <cwp.setting.board.smallcrew>小船人數</cwp.setting.board.smallcrew>
-  <cwp.setting.board.strikes>連續出錯幾次改回舊版</cwp.setting.board.strikes>
+  <cwp.setting.board.strikes>連續出錯幾次本回合交給原版</cwp.setting.board.strikes>
   <cwp.setting.board.log>工作板紀錄</cwp.setting.board.log>
   <cwp.setting.ammostock.enabled>啟用</cwp.setting.ammostock.enabled>
   <cwp.setting.ammostock.enabled.desc>彈藥庫存的總開關。</cwp.setting.ammostock.enabled.desc>
@@ -433,7 +433,6 @@
   <cwp.setting.crisis.breachesperhand>每個焊工對付幾個破洞</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>反應爐最多幾人</cwp.setting.dispatch.reactorhands>
   <cwp.setting.dispatch.pumphands>開泵浦的人數</cwp.setting.dispatch.pumphands>
-  <cwp.setting.dispatch.margin>換工作要快多少（秒）</cwp.setting.dispatch.margin>
   <cwp.setting.dispatch.hold>一件工作至少做幾秒</cwp.setting.dispatch.hold>
   <cwp.setting.dispatch.horizon>多久內算緊急（秒）</cwp.setting.dispatch.horizon>
   <cwp.setting.dispatch.activate>提早啟動（秒）</cwp.setting.dispatch.activate>
@@ -909,7 +908,7 @@
   <cwp.setting.surgery.cooldown>冷卻（秒）</cwp.setting.surgery.cooldown>
   <cwp.setting.surgery.surgeryeta>最遠拖幾秒</cwp.setting.surgery.surgeryeta>
   <cwp.setting.surgery.operate>動手術</cwp.setting.surgery.operate>
-  <cwp.setting.surgery.operate.desc>bot 照 medical.xml 動手術。關：只送到床邊。</cwp.setting.surgery.operate.desc>
+  <cwp.setting.surgery.operate.desc>bot 照 medical.xml 動手術。需要工作板的 job：工作板關掉、只算不做或沒有 job 時，CWP 不開刀（傷口開著時仍用無線電求助）。關：只送到床邊。</cwp.setting.surgery.operate.desc>
   <cwp.setting.surgery.inplace>就地手術</cwp.setting.surgery.inplace>
   <cwp.setting.surgery.skillopen>切開所需技能</cwp.setting.surgery.skillopen>
   <cwp.setting.surgery.skilldeep>深層步驟所需技能</cwp.setting.surgery.skilldeep>

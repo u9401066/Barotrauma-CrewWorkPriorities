@@ -352,6 +352,7 @@ namespace CrewWorkPriorities
                 reasons.Clear();
                 exits.Clear();
                 spareAt = double.NaN;
+                ResetShort();
                 waterTick = 0;
                 LastTick = LiveSince = double.NaN;
                 wasLive = stayWas = false;

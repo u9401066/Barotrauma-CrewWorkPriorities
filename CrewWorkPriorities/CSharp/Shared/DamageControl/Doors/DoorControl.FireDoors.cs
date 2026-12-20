@@ -72,6 +72,8 @@ namespace CrewWorkPriorities
                         WantFireClose(door, hull, compartment, inside, outside, inFlames, now);
                         continue;
                     }
+                    // 2.22.9 review (removal-1, D1): doorboard on but the DoorJob kind not on: vanilla; the old pick only with doorboard off.
+                    if (DoorIntents.SwitchOn) { continue; }
                     // Every free bot outside, nearest first, until one has a button clear of the flames (no distance limit). The
                     // compartment's side is the one penalised (it was the room just outside, the best closers: 2.18.0 review).
                     Character bot = null;

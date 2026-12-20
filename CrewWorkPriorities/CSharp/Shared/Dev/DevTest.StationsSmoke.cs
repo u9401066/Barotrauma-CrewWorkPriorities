@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The smoke check of 2.21's station kinds on this sub and crew: one station lease per bot, posts and helm with presence, the seat plan with the board's costs at strength 0 against 2.20.7's, suits deferred only without a flood clock.</summary>
+    /// <summary>The smoke check of 2.21's station kinds on this sub and crew: one station lease per bot, posts and helm with presence, the seat plan with the board's costs at strength 0 against Gunnery's own planner (Gun/Watch stay on it until 2.22.10), suits deferred only without a flood clock.</summary>
     internal static partial class DevTest
     {
         /// <summary>A post or helm lease whose holder has done something else this long and isn't parked was never taken back.</summary>
@@ -151,14 +151,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The last battle-station plan made in play, planned again with the board's costs at minds strength 0 and with
-        /// 2.20.7's: the same seats, except where the bot (or the one it traded the seat with) holds a lease or a tether.
+        /// Gunnery's own planner's (2.20.7's rule; Gun/Watch move onto the board in 2.22.10): the same seats, except where the bot (or the one it traded the seat with) holds a lease or a tether.
         /// </summary>
         private static void SeatPlanSmoke()
         {
             var last = Gunnery.LastPlan;
             if (last.Result.Length == 0 || last.Bots.Count == 0)
             {
-                if (!liveRun) { Log("砲位：這回合還沒有做過戰鬥崗位的規劃，略過「工作板的花費 = 2.20.7」的比較"); }
+                if (!liveRun) { Log("砲位：這回合還沒有做過戰鬥崗位的規劃，略過「工作板的花費 = 砲位自己的規劃」的比較"); }
                 return;
             }
             var (legacy, board) = Gunnery.LastPlanHands(Timing.TotalTime);
@@ -173,9 +173,9 @@ namespace CrewWorkPriorities
                 // The bot that has this bot's seat in the other plan (or took the one it lost).
                 int other = newSeats[i] >= 0 ? Array.IndexOf(oldSeats, newSeats[i]) : Array.IndexOf(newSeats, oldSeats[i]);
                 if (StationExplained(bot) || (other >= 0 && other < last.Bots.Count && StationExplained(last.Bots[other]))) { continue; }
-                wrong.Add($"{bot?.Name}：2.20.7 會坐 {StationSeatName(last.Guns, oldSeats[i])}，工作板坐 {StationSeatName(last.Guns, newSeats[i])}（沒有租約或栓繩可以解釋）");
+                wrong.Add($"{bot?.Name}：砲位自己的規劃會坐 {StationSeatName(last.Guns, oldSeats[i])}，工作板坐 {StationSeatName(last.Guns, newSeats[i])}（沒有租約或栓繩可以解釋）");
             }
-            Check($"砲位：上次的崗位規劃用工作板的花費（心智強度 0）和 2.20.7 的花費坐法一樣（{last.Bots.Count} 人、{last.Guns.Count} 座）", wrong.Count == 0, string.Join("；", wrong.Take(4)));
+            Check($"砲位：上次的崗位規劃用工作板的花費（心智強度 0）和砲位自己的規劃坐法一樣（{last.Bots.Count} 人、{last.Guns.Count} 座）", wrong.Count == 0, string.Join("；", wrong.Take(4)));
         }
 
         /// <summary>A difference in the seats is the board's on purpose: the bot holds a lease, a tether, the damage reserve, or a parked lease.</summary>

@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
         private static string Get(string path)
         {
             var (section, attr) = Split(path);
+            if (RetiredAnswer(section, attr) is string retired) { return retired; }
             var shipped = XDocument.Load(ShippedPath).Root;
             string shippedValue = Value(shipped, section, attr);
             string userValue = UserSettings.Used && File.Exists(UserSettings.FilePath) ? Value(UserSettingsFile.LoadUser(), section, attr) : null;
@@ -96,10 +97,24 @@ namespace CrewWorkPriorities
             return $"[CWP 設定] {Name(section, attr)} = {shown}，來自{from}{schema}";
         }
 
+        /// <summary>
+        /// 2.22.9 review (settings-7): the answer for a retired key (null: not retired): a 2.22.9 fix is always on, an older
+        /// row's behaviour was removed; either way the file's value is ignored.
+        /// </summary>
+        private static string RetiredAnswer(string section, string attr)
+        {
+            if (!SectionReader.IsRetired(section, attr)) { return null; }
+            string version = Fixes.RetiredVersion(section + "." + attr);
+            return version == "2.22.9"
+                ? $"[CWP 設定] {Name(section, attr)}（{Fixes.RetiredWords(section + "." + attr)}）已在 2.22.9 退役：一律開，設定檔裡的值被忽略"
+                : $"[CWP 設定] {Name(section, attr)} 已{(version != null ? $"在 {version} " : "")}移除（那個行為已經刪掉），設定檔裡的值被忽略";
+        }
+
         /// <summary>Writes one value into the host's file after checking it against the schema, then reloads.</summary>
         private static string Set(string path, string value)
         {
             var (section, attr) = Split(path);
+            if (RetiredAnswer(section, attr) is string retired) { return retired + "；沒有寫入"; }
             var info = Schema.Find(section, attr);
             if (info == null) { return $"[CWP 設定] 不認得 {Name(section, attr)}（cwp_config schema 列出全部）；沒有寫入"; }
             // 2.22.2 review (foundation-11): this switch decides whether settings.xml is read, so only the shipped file holds it.

@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             // 2.22.7: a board grant is its own lease (AmmoStock.Keeper.cs); only the old pick claims an errand.
             if (grantLease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
                     item?.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
             }

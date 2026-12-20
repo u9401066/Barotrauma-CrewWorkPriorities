@@ -121,11 +121,12 @@ namespace CrewWorkPriorities
                     Say(v, $"{room}的破洞{high}，從地板搆不到。水再淹高一點（約 {wait:0} 秒）就游上去焊，先別去底下站。");
                     break;
                 // 2.22.8 (K4, weldboard): on the board the Seal offer sends the grenade or the welder (per bot, WeldReach.Board.cs).
+                // 2.22.9 review (removal-1, D1): weldboard on but the board not deciding: vanilla; the old errands only with weldboard off.
                 case Method.Foam:
-                    if (!OnBoard && !FoamGrenades.Request(v.Gap)) { v.FoamTried = true; }
+                    if (!BoardSwitch && !FoamGrenades.Request(v.Gap)) { v.FoamTried = true; }
                     break;
                 case Method.Outside:
-                    if (!OnBoard && !StartOutside(v, now)) { v.OutsideTried = true; }
+                    if (!BoardSwitch && !StartOutside(v, now)) { v.OutsideTried = true; }
                     break;
                 default:
                     // Once per breach and round, however often it is looked at again.

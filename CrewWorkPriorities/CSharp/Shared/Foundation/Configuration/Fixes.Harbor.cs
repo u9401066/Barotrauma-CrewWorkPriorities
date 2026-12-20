@@ -6,16 +6,8 @@ namespace CrewWorkPriorities
     /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the station's spares, the surplus, the tidying, the docked summary and the departure. On by default; "false" is 2.22.0.</summary>
     internal static partial class Fixes
     {
-        /// <summary>surplus (P4, D6): what the sub holds above its targets moves to the station's storage while docked.</summary>
-        public static readonly Switch Surplus = Retire("HomeFixes", "surplus");
-        /// <summary>stationstock (P4, C9): the station's spares follow its machines and what this stay used, in batches, not one item a trip.</summary>
-        public static readonly Switch StationStock = Retire("HomeFixes", "stationstock");
-        /// <summary>stationtidy (P4): the station's items go to their storage homes; vanilla's cleanup stops spinning on items CWP refuses.</summary>
-        public static readonly Switch StationTidy = Retire("HomeFixes", "stationtidy");
         /// <summary>summary (P4): one docked summary line (console and radio) when docking settles, on request and when the backlog empties.</summary>
         public static readonly Switch DockSummary = Add("HomeFixes", "summary", true, "停靠摘要");
-        /// <summary>departure (P4): the departure recall also ends station jobs, and the readiness list names what the home loop could not fill.</summary>
-        public static readonly Switch HomeDeparture = Retire("HomeFixes", "departure");
         /// <summary>surplusmargin (P4): items kept aboard above each target before the rest counts as surplus.</summary>
         public static readonly Number SurplusMargin = AddNumber("HomeFixes", "surplusmargin", 1f, 0f, 10f);
         /// <summary>
@@ -25,8 +17,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch HarborHandover = Add("HomeFixes", "handover", true, "哨站搬運換手不砍新的人");
 
-        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: the harbor's canisters). Plain Fixes switches (off in a
-        // cwp_board legacy round by themselves); false is the 2.22.7 path before these rounds.
+        // 2.22.7, from the 12-18 rounds (FIXPLAN-1218 §2, package F2: the harbor's canisters). Plain Fixes switches; false is the 2.22.7 path before these rounds.
         /// <summary>
         /// cleanupcrates (S7-7): a crate vanilla's cleanup empties (tag allowcleanup) is never a station carry's destination nor
         /// storage's crate overflow, and vanilla's cleanup of an item in such a crate whose home answer is that crate (or none)

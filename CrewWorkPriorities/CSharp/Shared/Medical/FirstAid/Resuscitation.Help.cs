@@ -65,8 +65,11 @@ namespace CrewWorkPriorities
             var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids);
             if (run == null)
             {
-                f.Direct = f.Requested = true;
+                // 2.22.9 review (spec-14): no direct pick after a failed grant; the rescuer calls.
+                f.Direct = true;
+                f.Plan = CprFetch.CallAndCpr;
                 ResolveHelp(f, $"{lease.Bot?.Name} 拿不到");
+                Call(f);
                 return;
             }
             Executor.Bind(lease, run);
@@ -77,8 +80,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Ended before the delivery (not resolved by the rescuer): the run stops, the rescuer's next decision plans again.
-        /// A reset (the board or Help switched off, three strikes, the task gone) stops nothing: with Help off the run is
-        /// the direct path's from now on (left to finish, 2.20.7's way, as RunnerTick hands it over); with the board still
+        /// A reset (the board or Help switched off, three strikes, the task gone) stops nothing: with Help off a run already
+        /// carrying the life-saver is left to finish (never dropped halfway), and no new runner is picked; with the board still
         /// on, RunnerTick's "lease gone" rule decides.
         /// </summary>
         internal static void HelpEnded(BoardLease lease, LeaseEnd end, string why)

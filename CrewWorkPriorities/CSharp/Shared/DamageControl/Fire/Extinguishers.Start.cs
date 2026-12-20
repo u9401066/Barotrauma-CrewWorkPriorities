@@ -1,6 +1,6 @@
 // 2.22.7 (K4): the bracket swap's start, split from Extinguishers.cs (the file limit). Start (Extinguishers.cs) chooses the
 // bracket and the spare as 2.22.5 did; with <BoardFixes jobswave2> off (or the board's jobs off) the old PickBot chooses the
-// bot and the errand claim holds it ("// R34 legacy jobswave2"); on, the pair is offered on the board (Extinguishers.Board.cs)
+// bot and the errand claim holds it ("// R36 kept jobswave2 2.22.10"); on, the pair is offered on the board (Extinguishers.Board.cs)
 // and the grant runs Begin with the lease as the claim.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
                     bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
             }

@@ -64,27 +64,26 @@ namespace CrewWorkPriorities
             i => i != null && !i.Removed && i.Condition > 0f && ids.Contains(i.Prefab.Identifier) && !ItemBans.Banned(i.Prefab);
 
         /// <summary>
-        /// Starts the run (null: it couldn't): <paramref name="runner"/> (the board's pick; null: the best one now) brings one
+        /// Starts the run (null: it couldn't): <paramref name="runner"/> (the board's pick; 2.22.9 review, spec-14: required, no direct pick) brings one
         /// of <paramref name="ids"/> to <paramref name="rescuer"/> for <paramref name="patient"/>, from its own pocket, a
         /// crewmate's (that crewmate runs), or the nearest spare. Returns the hand-over objective; a run already going for
         /// this patient is returned as it is. Called where objectives may be added (a module tick, the board's Apply).
         /// </summary>
         internal static AIObjectiveHandOver RequestLifeSaver(Character runner, Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids)
         {
-            if (!Settings.Enabled || !Config.IsAuthority || rescuer == null || patient == null || ids == null || ids.Count == 0) { return null; }
+            if (!Settings.Enabled || !Config.IsAuthority || runner == null || rescuer == null || patient == null || ids == null || ids.Count == 0) { return null; }
             double now = Timing.TotalTime;
             string key = LifeSaverKey(patient);
             // A stopped run waiting for Settle doesn't count (a relieved runner's run, cancelled before the new runner's).
             if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running) { return running.Objective as AIObjectiveHandOver; }
-            // The cooldown holds back the direct path's re-asks; the board's pick (runner given) is the Help lease's grant, which
-            // the clearing already paces: a lease handed on within the first run's 5 s stops that run and starts this one.
-            if (runner == null && cooldown.TryGetValue(key, out double until) && now < until) { return null; }
+            // The board's pick is the Help lease's grant, which the clearing paces: a lease handed on within the first run's 5 s
+            // stops that run and starts this one (2.22.9 review, spec-14: the direct path and its cooldown are gone).
             var match = LifeSaverMatch(ids);
             Item item = null;
             Character helper = null;
             // Its own pocket, or a crewmate's (asked in a fight too).
-            if (runner != null && runner.Inventory?.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true) is Item own) { helper = runner; item = own; }
-            else if (Lending.LifeSaverLender(rescuer, match, out var lent) is Character lender && lender != patient && (runner == null || runner == lender))
+            if (runner.Inventory?.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true) is Item own) { helper = runner; item = own; }
+            else if (Lending.LifeSaverLender(rescuer, match, out var lent) is Character lender && lender != patient && runner == lender)
             {
                 helper = lender;
                 item = lent;
@@ -93,11 +92,7 @@ namespace CrewWorkPriorities
             {
                 item = NearestSpare(rescuer, match, DrawNeed.Rescue, 0);
                 if (item == null) { return null; }
-                var spare = item;
-                helper = runner != null
-                    ? (Usable(runner, rescuer, patient) && spare.IsInteractable(runner) ? runner : null)
-                    : PickHelper(spare.WorldPosition, LifeSaverPriority, c => c != patient && !Carries(c, i => i == spare) && spare.IsInteractable(c), c => RunSeconds(c, spare, rescuer), except: rescuer,
-                        cls: WorkClass.Life);
+                helper = Usable(runner, rescuer, patient) && item.IsInteractable(runner) ? runner : null;
             }
             if (helper?.AIController is not HumanAIController ai) { return null; }
             var objective = new AIObjectiveHandOver(helper, ai.ObjectiveManager, item, rescuer, LifeSaverPriority);

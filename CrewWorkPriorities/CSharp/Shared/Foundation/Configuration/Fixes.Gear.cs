@@ -1,12 +1,11 @@
-// 2.21.3 (R2, combat loadout). <GearFixes> in priorities.xml: combatgear ... brokenat (rating and firstpick are R3's, in
-// Fixes.Rating.cs). The element is read once Fixes.Sections and Fixes.Register list "GearFixes" (P0, the integrator).
+// 2.21.3 (R2, combat loadout). <GearFixes> in priorities.xml: the numbers up to brokenat (combatgear, rating, firstpick and
+// fairyield retired in 2.22.9, always on; their rows are in Fixes.Retired.cs). The element is read once Fixes.Sections and
+// Fixes.Register list "GearFixes" (P0, the integrator).
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;GearFixes&gt; (2.21.3, feature B): putting on armour before a boarding reaches the fighters, and changing back after it.</summary>
     internal static partial class Fixes
     {
-        /// <summary>combatgear: when boarded (or a hostile crew's craft closes in) the fighters (security; with none, the fallback by &lt;Arm rank&gt;) put on the best armour and helmet nearby, only when they get there before contact and aren't fighting yet; medics and fixers stay light. Off: no combat swap (2.21.2); records already made still change back.</summary>
-        public static readonly Switch GearCombat = Retire("GearFixes", "combatgear");
         /// <summary>approach: a hostile crew's craft closing within approachwindow seconds starts the swap before anyone is aboard (T2).</summary>
         public static readonly Switch GearApproach = Add("GearFixes", "approach", true, "敵船接近先換裝");
         /// <summary>approachwindow: seconds ahead a closing hostile craft counts (T2).</summary>

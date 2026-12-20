@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         public static string Command(string args)
         {
             if (!Config.IsAuthority) { return "[CWP] 只有主機端能指定拆解箱（請在 server 主控台執行）"; }
-            if (!Fixes.DeconBin.On) { return "[CWP] 拆解箱沒開（<HomeFixes deconbin=\"false\">，或這局是 cwp_board legacy）"; }
+            if (!Fixes.DeconBin.On) { return "[CWP] 拆解箱沒開（<HomeFixes deconbin=\"false\">）"; }
             var parts = (args ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) { return List(); }
             bool off = parts[0].Equals("off", StringComparison.OrdinalIgnoreCase);

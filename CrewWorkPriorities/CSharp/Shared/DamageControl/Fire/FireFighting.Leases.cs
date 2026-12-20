@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The members' leases (the 2.20.7 team; 2.22.8: never held while the board grants the team).</summary>
         // R36 kept fireboard 2.22.10
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases }; // R35 legacy fireboard
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases };
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
         /// <summary>Members the board took off the team, and when.</summary>
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
                 else if (!offers.TryGetValue(bot, out offer)) { continue; }
                 offers[bot] = offer;
                 var need = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, TeamNeed.Flags, TeamNeed.Claims);
-                // R35 legacy fireboard
+                // R36 kept fireboard 2.22.10
                 var verdict = book.Hold(bot, offer, need, "滅火隊（fireboard 關：舊的挑選）", ExtinguishLoop(bot), () => Present(bot));
                 if (verdict != AdmitVerdict.Refuse) { yielding.Remove(bot); }
                 else if (CountsLeases && !yielding.ContainsKey(bot) && Leases.CurrentOf(bot) is BoardLease duty && duty.Kind == WorkKind.DamageDuty)

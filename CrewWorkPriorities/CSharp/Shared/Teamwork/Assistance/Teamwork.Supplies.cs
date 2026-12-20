@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
                 return OfferHelp(Kind.ClearPath, key, stuck, item, FloorSweep.Settings.Priority + 1f, ClearCooldown, item.Name, $"卡在 {Room(stuck)}，自己搬不動 {item.Name}",
                     c => WorldState.HasHands(c, both: true), now) ? $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請人來搬開（工作板）" : null;
             }
+            if (HelpToVanilla) { return null; }
             var helper = PickHelper(item.WorldPosition, FloorSweep.Settings.Priority + 1f, c => WorldState.HasHands(c, both: true), except: stuck);
             if (helper == null) { return null; }
             string started = FloorSweep.Clear(helper, item, now);
@@ -192,6 +193,7 @@ namespace CrewWorkPriorities
                 OfferHelp(kind, key, worker, spare, rank, hold, what, because, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), now);
                 return false;
             }
+            if (HelpToVanilla && kind != Kind.MedicSupply) { return false; }
             // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
             Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;
             var helper = PickHelper(spare.WorldPosition, rank, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), cost, except: worker);
