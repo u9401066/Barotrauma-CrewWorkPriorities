@@ -125,7 +125,6 @@ namespace CrewWorkPriorities
         {
             var hits = InjuryLog.CrewHitsSince(since).Where(h => h.Melee).ToList();
             Audit.Watched(CoordMechanism, "M-A2 近戰命中", hits.Count);
-            if (!Fixes.StandAside.On) { return; }
             foreach (var h in hits)
             {
                 if (!Config.IsManagedBot(h.By) || !CombatRoles.IsNonFighter(h.By) || !CombatRoles.ArmedHostile(h.Victim)) { continue; }

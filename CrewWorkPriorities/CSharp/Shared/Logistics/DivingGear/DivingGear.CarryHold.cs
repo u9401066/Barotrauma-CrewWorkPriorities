@@ -1,7 +1,7 @@
 // 2.22.9 K4 (SPEC-2.22.9 §3.9, §8.y, §10; K-8): the bot's own dive trip waits while it drags a casualty out of a room that is
 // turning deadly and the carry is in time on the carrier's own clock (SuitRun.CarryInTime). A suit or tank trip at
 // DivePriority (Executor.Trips, 59.6) outranks the rescue, and vanilla's AIObjectiveRescue.OnDeselected deselects the dragged
-// character (decompiled DedicatedServer 1.15.40.0, AIObjectiveRescue.OnDeselected; REFERENCES R-9.3, idea only): the patient
+// character (decompiled DedicatedServer 1.15.40.0, AIObjectiveRescue.OnDeselected; REFERENCES R132, idea only): the patient
 // would be dropped mid-carry. When the carry ends or stops being in time, the trip is added at once (never a second
 // casualty: the carrier's own oxygen, head under water and room clock end the hold). The tank swap also waits only while
 // the worn tank outlasts the carry with the evacuation's margin.

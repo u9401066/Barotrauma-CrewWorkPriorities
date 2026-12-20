@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// APPROX A-9.2: the skill at which Neurotrauma's surgery checks all pass. Its check succeeds with chance skill ÷ required
         /// (the ordinary steps require 30 to 50, the highest 50; a 100 check is a rare tool's).
-        /// Ref: Neurotrauma CS 2.1.1 (workshop 3744761298) HF.GetSurgerySkillRequirementMet (API semantics; row via NOTES-K2 §5).
+        /// Ref: Neurotrauma CS 2.1.1 (workshop 3744761298) HF.GetSurgerySkillRequirementMet (API semantics; REFERENCES R135).
         /// </summary>
         private const float SureSkill = 50f;
         /// <summary>APPROX: the closer's old order "a caregiver first" as a walk of this many seconds added for anyone else.</summary>

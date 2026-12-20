@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                 .Where(p => p.Item2.Calls > 0).OrderByDescending(p => p.Item2.MaxTicks)
                 .Select(p => $"{p.Item1} {p.Item2.MaxTicks * msPerTick:0.0} 毫秒（{p.Item2.Calls} 次）").ToList();
             if (parts.Count == 0) { return null; }
-            return $"補貨掃描單次最長：{string.Join("、", parts)}；上一次的候選 {scanList.Count} 件（perf {(Fixes.RestockPerf.On ? "開" : "關")}）";
+            return $"補貨掃描單次最長：{string.Join("、", parts)}；上一次的候選 {scanList.Count} 件";
         }
 
         /// <summary>The candidates of the last <see cref="Scan"/> (reused: every caller reads it through before the next scan).</summary>

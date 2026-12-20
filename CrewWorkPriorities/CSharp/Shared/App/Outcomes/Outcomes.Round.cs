@@ -65,8 +65,7 @@ namespace CrewWorkPriorities
             var lines = new List<string>();
             string live = Part("自檢", () => Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
             double seconds = Timing.TotalTime - startedAt;
-            string legacy = Fixes.LegacyRound ? "｜本回合 cwp_board legacy（2.21.3 修正全關）" : "";
-            lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}{legacy}"));
+            lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}"));
             lines.Add(live);
             lines.Add(Part("傷亡", () => $"傷亡：死亡 {deaths.Count}（{DeathWords()}）｜倒下 {downs} 次｜記錄的損失 {Audit.LostCount}"));
             lines.Add(Part("例外", ExceptionLine));
@@ -109,13 +108,15 @@ namespace CrewWorkPriorities
             // 2.22.4 (C0, §11): the packages' fields (frame and phase K1, machines K2, incidents K3, old damage paths K4; "" until written).
             // 2.22.7 (integrator): the logistics wave's fields (Outcomes.Logistics.cs). 2.22.8 (C0): i7 (Outcomes.SingleWriter.cs);
             // (integrator) the fire, door, reactor, power, weld and dose fields (Outcomes.DamageWork.cs). 2.22.9 (K4): oldpath= is
-            // gone with OldPathMeter; the shared damage rules' seconds take its place (shared=, sealsafety=).
-            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}{11}",
+            // gone with OldPathMeter; the shared damage rules' seconds take its place (shared=, sealsafety=). 2.22.9 (integrator):
+            // legacy=1 is gone with cwp_board legacy; board_vanilla, surgery_*, keepaboard_cut, helm_none, retired_keys, suit_held
+            // (Outcomes.OffVanilla.cs).
+            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
-                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "",
+                InvariantTotal(), Fixes.LogTiers.On ? Perf.ResultFields() : "",
                 FrameResultFields() + MachineResultFields() + IncidentResultFields() + Dispatch.SharedFields()
                 + WaterResultFields() + RecoveryResultFields() + SurveyResultFields() + CareResultFields() + LogisticsResultFields() + SingleWriterResultFields()
-                + DamageWorkResultFields());
+                + DamageWorkResultFields() + OffVanillaResultFields());
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

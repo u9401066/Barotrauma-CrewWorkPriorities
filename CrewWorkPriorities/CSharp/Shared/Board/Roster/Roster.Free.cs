@@ -37,13 +37,6 @@ namespace CrewWorkPriorities
         public static bool Free(Character bot, in FreeNeed need, string site = null) => (site == null ? WhyNot(bot, need) : Refused(bot, need, site)) == null;
 
         /// <summary>
-        /// Transitional (2.22.9 K1, D1): the swept sites' old form. <paramref name="legacyFree"/> (the site's 2.20.7 verdict)
-        /// is no longer read: the roster decides (<see cref="Refused"/>). Called by K2-K4 owners until their merges move to the
-        /// three-argument form; deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
-        /// </summary>
-        public static bool Free(Character bot, in FreeNeed need, string site, bool legacyFree) => Refused(bot, need, site) == null;
-
-        /// <summary>
         /// A swept site's free test with its name (2.22.9 K1): the roster's refusal (null: free). A bot refused by its tether
         /// alone (the reactor warden) gets the feature's line (TetherRefused, rate-limited there).
         /// </summary>

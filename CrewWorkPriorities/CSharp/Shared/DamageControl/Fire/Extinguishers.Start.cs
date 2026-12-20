@@ -73,10 +73,7 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 // 2.21: the common part through the roster; only someone with nothing better to do, and with its hands free.
-                bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) &&
-                    !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= priority);
-                if (!RosterSweep.Free(c, need, "Extinguishers.PickBot", legacy)) { continue; }
+                if (!RosterSweep.Free(c, need, "Extinguishers.PickBot")) { continue; }
                 if (!CanCarry(c, spare, bracket)) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, spare.WorldPosition);
                 if (d >= bestDistance) { continue; }

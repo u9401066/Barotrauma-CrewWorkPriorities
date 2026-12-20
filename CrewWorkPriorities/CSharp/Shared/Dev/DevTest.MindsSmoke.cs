@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
                                     : new[] { ("name", bot?.Name ?? "Brady"), ("who", other?.Name ?? "Lindy"), ("room", Awareness.RoomName(bot?.CurrentHull)) };
                                 string text = Lines.GetIn(language, key, "", vars);
                                 // 2.21.1 (2e, <MindFixes cjkspace>): no space left between two CJK characters around a filled-in name or room.
-                                if (text.Length == 0 || text.Contains('[') || text.Contains(']') || text.Length > MindRules.MaxLine || (Fixes.CjkSpace.On && CjkSpaced(text)))
+                                if (text.Length == 0 || text.Contains('[') || text.Contains(']') || text.Length > MindRules.MaxLine || CjkSpaced(text))
                                 {
                                     broken.Add($"{key}：「{text}」");
                                     break;
@@ -153,14 +153,9 @@ namespace CrewWorkPriorities
             }
             float s = MindRules.Effective(Minds.Settings.Strength, 3);
             var state = new MindState { Stress = 100f };
-            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime, Fixes.StateScale.On);
+            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime, true);
             var v = MindRules.ConsiderWith(offer, TraitVector.Neutral, state, s, 1, Timing.TotalTime, ctx);
             bool danger = v.Declines && v.Reason == DeclineReason.Danger;
-            if (!Fixes.StateScale.On)
-            {
-                if (!liveRun) { Log($"  心智（三人船，statescale 關）：中性的 bot 壓力 100 {(danger ? "會" : "不會")}因為危險拒絕「{offer.Label}」（強度 {s:0.##}）"); }
-                return;
-            }
             Check($"心智（三人船，強度 {s:0.##}）：中性的 bot 壓力 100 也不會因為危險拒絕「{offer.Label}」", !danger, $"{v.Act}／{v.Reason}");
         }
 

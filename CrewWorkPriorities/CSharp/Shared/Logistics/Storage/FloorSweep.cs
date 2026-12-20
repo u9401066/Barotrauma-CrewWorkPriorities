@@ -219,9 +219,7 @@ namespace CrewWorkPriorities
             if (BoardJobs.Running(Source) >= MaxJobs || BoardJobs.RunningFor(character, Source) != null || !Quiet()) { return false; }
             var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
-            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
-                !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "FloorSweep.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "FloorSweep.TryStart")) { return false; }
             if (!BotFits(character, manager, out var inv)) { return false; }
 
             Item pick = null;

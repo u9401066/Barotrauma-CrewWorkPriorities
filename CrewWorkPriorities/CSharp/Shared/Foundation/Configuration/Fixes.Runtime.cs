@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// usersettings (K1, §10): ModConfigs/CrewWorkPriorities/settings.xml overlays the shipped priorities.xml. Left as set
         /// in a legacy round: the host's values are not behaviour (the behaviour switches are off whatever their source).
         /// </summary>
-        public static readonly Switch UserSettingsFile = AddKept("RuntimeFixes", "usersettings", true, "使用者設定檔");
+        public static readonly Switch UserSettingsFile = Add("RuntimeFixes", "usersettings", true, "使用者設定檔");
         /// <summary>snapshot (K1, SPEC C3): the per-second readers count from the item snapshot (ItemScan by prefab, MedStock); off: their own walks.</summary>
         public static readonly Switch Snapshot = Add("RuntimeFixes", "snapshot", true, "物品快照");
         /// <summary>slicer (2.22.4 K1, §3.6): the 1 Hz chain runs as eight phases spread over the second, big scans in the frame's headroom; off: the 2.22.3 lazy chain.</summary>
@@ -39,6 +39,6 @@ namespace CrewWorkPriorities
         /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch). Left as set in
         /// a legacy round (not behaviour).
         /// </summary>
-        public static readonly Switch SettingsMenu = AddKept("RuntimeFixes", "settingsmenu", true, "暫停選單的設定視窗");
+        public static readonly Switch SettingsMenu = Add("RuntimeFixes", "settingsmenu", true, "暫停選單的設定視窗");
     }
 }

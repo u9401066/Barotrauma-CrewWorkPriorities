@@ -1,6 +1,6 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §14). Frozen after C0: the integrator owns every 2.22.2 Fixes part; K2 reads
 // lives/layers/risk/paths/events/deadletter/shadowappraise/record/helmhold, K4 reads damageboard/jobs. <BoardFixes> in
-// priorities.xml (written by C0 with its note). cwp_board legacy turns every switch off for the round (Fixes.LegacyRound).
+// priorities.xml (written by C0 with its note). 2.22.9: cwp_board legacy is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;BoardFixes&gt; (2.22.2): the board's economics in lives, the layered solve, risk, real paths, events, dead letters, the damage board, the job pilot.</summary>

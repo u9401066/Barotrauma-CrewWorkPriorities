@@ -30,17 +30,17 @@ namespace CrewWorkPriorities
         /// <summary>The mode is Away exactly when our station isn't joined as home (a mode that changed within 2 s, or a step older than 3 s, isn't judged).</summary>
         private static void HomeModeCheck(double now)
         {
-            if (!Fixes.DockedLoop.On || now - HomeLoop.SteppedAt > 3.0 || now - HomeLoop.ModeAt < 2.0) { return; }
+            if (now - HomeLoop.SteppedAt > 3.0 || now - HomeLoop.ModeAt < 2.0) { return; }
             bool home = HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
             Check("母港：模式和家園範圍一致（不在家 ⇔ 沒接著自家哨站）", (HomeLoop.Mode == HomeMode.Away) == !home,
                 $"模式 {HomeModes.Words(HomeLoop.Mode)}，哨站{(HomeScope.Station == null ? "沒有" : home ? "接著" : "沒接著")}");
         }
 
-        /// <summary>Keep, Deliver and Restock are board-solved while their switch is on (the spec in force is the home loop's).</summary>
+        /// <summary>Keep, Deliver and Restock are board-solved (the spec in force is the home loop's; 2.22.9: watch and loop retired, always on).</summary>
         private static void HomeKindsCheck()
         {
             var wrong = new[] { WorkKind.Keep, WorkKind.Deliver, WorkKind.Restock }
-                .Where(k => (k == WorkKind.Keep ? Fixes.HomeWatch.On : Fixes.DockedLoop.On) && Executor.Spec(k).Solver != KindSolver.Board)
+                .Where(k => Executor.Spec(k).Solver != KindSolver.Board)
                 .Select(WorkKinds.Label).ToList();
             Check("母港：值班、送給玩家、母港工作由工作板分派", wrong.Count == 0, wrong.Count == 0 ? "" : $"不是工作板分派：{string.Join("、", wrong)}");
         }
@@ -79,12 +79,6 @@ namespace CrewWorkPriorities
         private static void HomeLoopSwitchCheck()
         {
             var homeLeases = Leases.Table.Where(l => l.Kind == WorkKind.Deliver || l.Kind == WorkKind.Restock).ToList();
-            if (!Fixes.DockedLoop.On)
-            {
-                Check("母港 loop 關：沒有家裡的工作，模式是不在家", HomeJobs.All.Count == 0 && homeLeases.Count == 0 && HomeLoop.Mode == HomeMode.Away,
-                    $"工作 {HomeJobs.All.Count}、租約 {homeLeases.Count}、模式 {HomeModes.Words(HomeLoop.Mode)}");
-                return;
-            }
             var orphans = homeLeases.Where(l => HomeJobs.Of(l.Key) == null).Select(l => $"{l.Label}（{l.Bot?.Name}）").ToList();
             var unfed = WorkBoard.Active ? HomeJobs.All.Where(j => !WorkFeed.TryGet(j.Offer.Key, out var e) || !(e.State is FeedState.Open or FeedState.Leased or FeedState.Blocked))
                 .Select(j => j.Offer.Label).ToList() : new System.Collections.Generic.List<string>();
@@ -92,15 +86,10 @@ namespace CrewWorkPriorities
                 orphans.Count > 0 ? $"沒有工作的租約：{string.Join("、", orphans.Take(3))}" : unfed.Count > 0 ? $"不在工作板上：{string.Join("、", unfed.Take(3))}" : $"{HomeJobs.All.Count} 件");
         }
 
-        /// <summary>watch: on, at most one Keep lease and its tether aboard the main sub; off, no Keep lease and nothing held (2.22.0's subwatch).</summary>
+        /// <summary>watch: at most one Keep lease and its tether aboard the main sub (2.22.9: watch retired, always on).</summary>
         private static void HomeWatchSwitchCheck()
         {
             var keeps = Leases.Table.Where(l => l.Kind == WorkKind.Keep).ToList();
-            if (!Fixes.HomeWatch.On)
-            {
-                Check("母港 watch 關：沒有值班租約，哨站照 <Home subwatch>", keeps.Count == 0 && !SubWatch.Held, $"值班租約 {keeps.Count}");
-                return;
-            }
             bool aboard = keeps.All(l => l.TetherHull != null && l.TetherHull.Submarine == Submarine.MainSub);
             Check("母港 watch：最多一個值班，綁在船上", keeps.Count <= 1 && aboard,
                 $"值班租約 {keeps.Count}：{string.Join("、", keeps.Select(l => $"{l.Bot?.Name}@{(l.TetherHull == null ? "?" : HullChart.RoomName(l.TetherHull))}"))}");

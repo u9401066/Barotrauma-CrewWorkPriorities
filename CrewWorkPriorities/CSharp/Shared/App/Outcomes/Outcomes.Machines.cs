@@ -17,10 +17,10 @@ namespace CrewWorkPriorities
         {
             if (double.IsNegativeInfinity(ShipMode.TickedAt)) { return ""; }
             return string.Format(CultureInfo.InvariantCulture,
-                "船況：靠港 {0:0}、航行 {1:0}、警戒 {2:0}、戰鬥 {3:0}、進水 {4:0}、棄船 {5:0} 秒；轉換 {6} 次；與舊旗標不一致 {7} 次{8}",
+                "船況：靠港 {0:0}、航行 {1:0}、警戒 {2:0}、戰鬥 {3:0}、進水 {4:0}、棄船 {5:0} 秒；轉換 {6} 次；與舊旗標不一致 {7} 次",
                 ShipMode.SecondsIn(ShipModeState.Docked), ShipMode.SecondsIn(ShipModeState.Cruising), ShipMode.SecondsIn(ShipModeState.Alert),
                 ShipMode.SecondsIn(ShipModeState.Combat), ShipMode.SecondsIn(ShipModeState.Flooding), ShipMode.SecondsIn(ShipModeState.Abandon),
-                ShipMode.Changes, ShipMode.Disagreements, Fixes.MachineShipMode.On ? "" : "（shipmode 關：讀者用舊旗標）");
+                ShipMode.Changes, ShipMode.Disagreements);
         }
 
         /// <summary>"名冊：狀態機 N 人；等候(dwell) 擋下 b 次；與舊判斷不一致 d 次（比舊的鬆 l）" ("": the machine never ticked this round).</summary>
@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             if (BotStates.Ticks == 0) { return ""; }
             var m = BotStates.Machine;
             return $"名冊：狀態機 {m.Count} 人；等候(dwell) 擋下 {m.Blocked} 次；與舊判斷不一致 {BotStates.Disagreements} 次（比舊的鬆 {BotStates.Looser}）；" +
-                $"超過觀察時限 {m.PastHorizon(Barotrauma.Timing.TotalTime)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次{(Fixes.MachineBot.On ? "" : "（botmachine 關：只比對）")}";
+                $"超過觀察時限 {m.PastHorizon(Barotrauma.Timing.TotalTime)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次";
         }
 
         /// <summary>
@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
         internal static string MachineReport()
         {
             SpecCounts(out int ok, out int all);
-            string mirrors = Fixes.MachineMirrors.On ? $"；鏡像 不合法轉移 {Mirrors.Illegal}、同時超過觀察時限最多 {Mirrors.LateMost}" : "";
+            string mirrors = $"；鏡像 不合法轉移 {Mirrors.Illegal}、同時超過觀察時限最多 {Mirrors.LateMost}";
             return $"狀態機：規格 {ok}/{all} 通過；不變式違反 {Violations()}；不合法租約轉移 {Leases.IllegalWrites}；逾時未報 {Unreported()}{mirrors}";
         }
 

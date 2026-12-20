@@ -21,9 +21,7 @@ namespace CrewWorkPriorities
                 var slot = Perf.Of(WorkBoard.PerfTick);
                 double ms = 1000.0 / Stopwatch.Frequency;
                 double avg = slot.Calls > 0 ? slot.Ticks * ms / slot.Calls : 0;
-                string solves = Fixes.Events.On
-                    ? $"求解 {WorkBoard.Solves} 次、略過 {WorkBoard.SolvesSkipped} 次（有事 {WorkBoard.SolvesByEvent}、時限 {WorkBoard.SolvesByKnee}、逾時 {WorkBoard.SolvesByTime}）"
-                    : $"求解 {WorkBoard.Solves} 次（每秒）";
+                string solves = $"求解 {WorkBoard.Solves} 次、略過 {WorkBoard.SolvesSkipped} 次（有事 {WorkBoard.SolvesByEvent}、時限 {WorkBoard.SolvesByKnee}、逾時 {WorkBoard.SolvesByTime}）";
                 parts.Add($"工作板：{solves}｜每次平均 {avg:0.00} 毫秒、最長 {slot.MaxTicks * ms:0.0} 毫秒");
             }
             AddPart(parts, WorkBoard.DeadLetterSummary());

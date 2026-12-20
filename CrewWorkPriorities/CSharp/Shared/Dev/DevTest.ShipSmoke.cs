@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void BallastSinkingCheck(double now)
         {
-            if (!Fixes.BallastSinking.On || !SealGuard.On) { return; }
+            if (!SealGuard.On) { return; }
             var rooms = SealGuard.RoomsRead;
             var start = SealGuard.StartRead;
             if (!rooms.Sinking || now - rooms.At > 2.0) { return; }
@@ -104,7 +104,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AirNeedCheck(double now)
         {
-            if (!Fixes.AirNeed.On) { return; }
             var last = Dispatch.AirNeedLast;
             if (last.Generator == null || last.Kind != RemedyKind.Repair || now - last.At > 1.5 || !DamageControl.Active) { return; }
             if (last.Generator.Removed || !last.Generator.Repairables.Any(r => r.IsBelowRepairThreshold)) { return; }
@@ -115,7 +114,6 @@ namespace CrewWorkPriorities
         /// <summary>The casualty machine: its spec is valid, and no bot went Settling → OnDuty → Retreating within casualtysettle seconds.</summary>
         private static void CasualtyMachineCheck()
         {
-            if (!Fixes.CasualtyMachine.On) { return; }
             string problem = Casualty.MachineProblem;
             bool ok = problem == null && Casualty.Flips == 0;
             Check("傷兵狀態機合法，而且沒有一秒內來回", ok,

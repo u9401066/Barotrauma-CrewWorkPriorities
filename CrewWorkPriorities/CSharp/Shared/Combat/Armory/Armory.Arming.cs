@@ -21,8 +21,7 @@ namespace CrewWorkPriorities
                 var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
                 // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict (it decides while the board is off or in
                 // shadow) reads the bot's state too (Down blocks; a player's order is allowed and told apart below).
-                bool legacy = WorldState.IsAvailable(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _));
-                if (!RosterSweep.Free(c, need, "Armory.Distribute", legacy) || !HomeScope.IsHome(c.Submarine)) { continue; }
+                if (!RosterSweep.Free(c, need, "Armory.Distribute") || !HomeScope.IsHome(c.Submarine)) { continue; }
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }

@@ -2,7 +2,7 @@
 // becomes `hands` DamageDuty offers (one key each, MaxHands 1) with an explicit stake (§4.2, APPROX in its shares), the board
 // solves them and the actuator runs each grant's vanilla objective (Dispatch.Actuate.cs). 2.22.9 (D-9.1): the only path;
 // P1/P2 (the 2.20.7 pick, its claims, the 派工比對 comparison and OldPathMeter) are deleted, and with the board off or
-// DamageDuty handed to vanilla nothing is offered: vanilla's loops act (REFERENCES R-9.5).
+// DamageDuty handed to vanilla nothing is offered: vanilla's loops act (REFERENCES R134).
 // The dispatch's tuned rules are cells here, never copies: Qualifies (welder, allotment, tether, skill, the designated
 // reactor hand), the feasibility statics (TaskSpawner.LeakDenied, RepairRules.Denied, WeldReach, StayInside) and the
 // quotas (reactor hands minus the occupied, pump hands) as the number of keys.

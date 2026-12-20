@@ -49,12 +49,12 @@ namespace CrewWorkPriorities
             var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
             foreach (var c in WorldState.AvailableMedics)
             {
-                if (!Config.IsManagedBot(c) || !RosterSweep.Free(c, need, "Husks.Crafter", true)) { continue; }
+                if (!Config.IsManagedBot(c) || !RosterSweep.Free(c, need, "Husks.Crafter")) { continue; }
                 if (best == null || c.GetSkillLevel(Tags.MedicalSkill) > best.GetSkillLevel(Tags.MedicalSkill)) { best = c; }
             }
             if (best != null) { return best; }
             var acting = WorldState.ActingMedic;
-            return Config.IsManagedBot(acting) && RosterSweep.Free(acting, need, "Husks.Crafter", WorldState.IsAvailable(acting)) ? acting : null;
+            return Config.IsManagedBot(acting) && RosterSweep.Free(acting, need, "Husks.Crafter") ? acting : null;
         }
 
         private static void Craft(double now)

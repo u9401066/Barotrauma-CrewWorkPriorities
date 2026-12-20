@@ -114,12 +114,10 @@ namespace CrewWorkPriorities
             // 2.21: the common part (managed, able, orders, fire team, helping, refuelling, busy above the overhaul) through the
             // roster; a device in our station is far work for a tethered bot. The rest of the old test below, unchanged.
             var o = manager.CurrentObjective;
-            bool legacy = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !Escort.HasActiveOrders(manager) && !FireFighting.IsAssigned(c) &&
-                !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c) && !(o != null && o is not AIObjectiveIdle && o.Priority >= Settings.OverhaulPriority);
             bool inStation = item.Submarine == HomeScope.Station;
             var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.OverhaulPriority, inStation ? null : item.CurrentHull, inStation ? FreeFlags.Far : FreeFlags.None, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Refueling);
             bool fit = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c);
-            if (board ? !fit : !RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
+            if (board ? !fit : !RosterSweep.Free(c, need, "Upkeep.PickOverhauler")) { return "有命令、在忙或走不開"; }
             bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null;
             bool other = overhauls.TryGetValue(c, out var mine) && mine.Item != item;
             float current = Casualty.IsWounded(c) || other || (!board && overhauls.ContainsKey(c)) ? float.MaxValue : float.NegativeInfinity;

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
-  <cwpline.board.backlog>Short-handed! [left] will have to wait, I'm taking [first] first.</cwpline.board.backlog>
   <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
   <cwpline.board.task.who>[task] ([who])</cwpline.board.task.who>
   <cwpline.board.list>[a], [b]</cwpline.board.list>

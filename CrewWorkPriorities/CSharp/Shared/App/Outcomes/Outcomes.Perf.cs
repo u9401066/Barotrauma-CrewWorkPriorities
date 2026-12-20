@@ -35,7 +35,6 @@ namespace CrewWorkPriorities
             if (skipped > 0) { sb.Append($"、延後 {skipped} 次"); }
             string clock = PatchClock.Words();
             if (clock.Length > 0) { sb.Append($"；{clock}"); }
-            if (!Fixes.RuntimeSlicer.On) { sb.Append("；slicer 關：2.22.3 的每秒一次（退回舊路 = 它跑的次數）"); }
             return sb.ToString();
         }
 

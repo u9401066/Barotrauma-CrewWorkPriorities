@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             Audit.Report("出艙救援", OutsideReport);
             // 2.22.8 (integrator): the fire, door, reactor, power and dose lines (Outcomes.DamageWork.cs).
             RegisterDamageWork();
+            // 2.22.9 (integrator): the surgery, keepaboard, suit-hold and helm no-grant lines (Outcomes.OffVanilla.cs).
+            RegisterOffVanilla();
             return new Module("結果監看")
             {
                 Reset = Reset,

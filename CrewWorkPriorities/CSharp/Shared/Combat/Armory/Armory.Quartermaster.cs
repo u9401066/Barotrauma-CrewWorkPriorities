@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
                 {
                     if (c == bot || !Config.IsManagedBot(c) || ManagerOf(c) is not AIObjectiveManager m) { continue; }
                     // 2.21: the common part through the roster, the weapon's room as the site.
-                    if (!RosterSweep.Free(c, need, "Armory.Quartermaster", WorldState.IsAvailable(c) && !Escort.HasActiveOrders(m))) { continue; }
+                    if (!RosterSweep.Free(c, need, "Armory.Quartermaster")) { continue; }
                     if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || m.CurrentObjective is AIObjectiveCombat) { continue; }
                     if (IsLocked(weapon, c) || handovers.Values.Any(h => h.Keyholder == c) || pending.ContainsKey(c)) { continue; }
                     float d = Vector2.DistanceSquared(c.WorldPosition, weapon.WorldPosition);

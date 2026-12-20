@@ -29,9 +29,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster, the loader's room as the site.
-                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && !(current != null && current.Priority >= priority);
-                if (!RosterSweep.Free(c, need, "TurretAmmo.PickRunner", legacy) || !WorldState.IsAboard(c, mainSub)) { continue; }
+                if (!RosterSweep.Free(c, need, "TurretAmmo.PickRunner") || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (!loader.Item.IsInteractable(c)) { continue; }
                 if (current is AIObjectiveCombat) { continue; }
                 // Survival gear, medicine and anything ranked above the run stay.

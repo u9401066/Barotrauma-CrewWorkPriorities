@@ -7,16 +7,16 @@ namespace CrewWorkPriorities
     /// <summary>The round report's survey line and its RESULT field (2.22.5 §10.2).</summary>
     internal static partial class Outcomes
     {
-        /// <summary>"查看：線索 N，看過 s、過期 e；事故後先巡 h 間" ("" none this round, or survey off).</summary>
+        /// <summary>"查看：線索 N，看過 s、過期 e；事故後先巡 h 間" ("" none this round).</summary>
         internal static string SurveyReport()
         {
             int clues = Investigation.ClueCount, first = Investigation.SurveyedFirst;
-            if (!Fixes.IncidentSurvey.On || (clues == 0 && first == 0)) { return ""; }
+            if (clues == 0 && first == 0) { return ""; }
             return $"查看：線索 {clues}，看過 {Investigation.Looked}、過期 {Investigation.Expired}；事故後先巡 {first} 間";
         }
 
-        /// <summary>The ASCII field of the [CWP RESULT] line (" clue_expired=…"; "" with survey off).</summary>
+        /// <summary>The ASCII field of the [CWP RESULT] line (" clue_expired=…").</summary>
         internal static string SurveyResultFields() =>
-            Fixes.IncidentSurvey.On ? string.Format(CultureInfo.InvariantCulture, " clue_expired={0}", Investigation.Expired) : "";
+            string.Format(CultureInfo.InvariantCulture, " clue_expired={0}", Investigation.Expired);
     }
 }

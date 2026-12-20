@@ -140,11 +140,8 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster (far work: a tethered bot stays aboard).
-                bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !FireFighting.IsAssigned(c) && !Gunnery.IsGunner(c) && !Escort.HasActiveOrders(manager) &&
-                    !(current != null && current is not AIObjectiveIdle && current.Priority >= OutsidePriority);
                 var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, OutsidePriority, v.Room, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.FireTeam | FreeClaims.Gunner);
-                if (!RosterSweep.Free(c, need, "WeldReach.PickOutside", legacy)) { continue; }
+                if (!RosterSweep.Free(c, need, "WeldReach.PickOutside")) { continue; }
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c)) { continue; }
                 if (current != null && (current is AIObjectiveCombat || current.Priority >= OutsidePriority || manager.IsOrder(current))) { continue; }
                 float score = Vector2.Distance(c.WorldPosition, v.Gap.WorldPosition);

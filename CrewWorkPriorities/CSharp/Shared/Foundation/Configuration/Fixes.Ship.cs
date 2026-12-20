@@ -1,5 +1,5 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour. <ShipFixes> in priorities.xml (written by the base, with
-// its note; P4 owns the element and its note). cwp_board legacy turns every switch off for the round (Fixes.LegacyRound).
+// its note; P4 owns the element and its note). 2.22.9: cwp_board legacy is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;ShipFixes&gt;: the 2.22.0 sinking and air behaviour (A1 ballast while sinking, A2 the ascend, A4 air and pressure on the sub alert).</summary>

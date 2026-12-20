@@ -79,19 +79,17 @@ namespace CrewWorkPriorities
                 if (hit != null) { bad.Add($"搬去哨站的 {item.Name}（{hit}{(holder != null ? $"，拿著的是 {holder.Name}" : "")}）"); }
             }
             Check("哨站：多的東西不碰玩家的", bad.Count == 0, Few(bad));
-            var offered = Fixes.Surplus.On ? new List<string>() : Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && c.Bot == null).Select(c => c.Item.Name).ToList();
-            Check($"哨站：<HomeFixes surplus> {(Fixes.Surplus.On ? "開" : "關時不搬多的")}", offered.Count == 0, Few(offered));
         }
 
         /// <summary>
-        /// "哨站：收拾過濾擋住打轉的東西": docked with &lt;HomeFixes stationtidy&gt;, each item the spin detection left out is
-        /// no target of vanilla's cleanup for a managed bot at home (vanilla's own static IsValidTarget, with our postfix);
-        /// with the switch off nothing is left out by it. Tidy carries hold station things only, and none with the switch off.
+        /// "哨站：收拾過濾擋住打轉的東西": docked (2.22.9: stationtidy retired, always on), each item the spin
+        /// detection left out is no target of vanilla's cleanup for a managed bot at home (vanilla's own static IsValidTarget,
+        /// with our postfix). Tidy carries hold station things only.
         /// </summary>
         private static void HarborCleanup()
         {
             var bot = Roster.Bots.FirstOrDefault(b => b != null && !b.IsDead && HomeScope.IsAtHome(b));
-            bool watching = Fixes.StationTidy.On && HomeScope.Joined;
+            bool watching = HomeScope.Joined;
             var spun = FloorSweep.SpunOutItems.Where(i => !i.Removed).ToList();
             if (bot != null && spun.Count > 0)
             {
@@ -101,9 +99,7 @@ namespace CrewWorkPriorities
             }
             var tidy = Harbor.Carried.Where(c => c.Task == HomeTask.Tidy && !c.Item.Removed).Select(c => c.Item).ToList();
             var notStation = tidy.Where(i => HomeScope.Origin(i, quiet: true) != HomePlace.Station).Select(i => i.Name).ToList();
-            var offeredOff = Fixes.StationTidy.On ? new List<string>() : Harbor.Carried.Where(c => c.Task == HomeTask.Tidy && c.Bot == null).Select(c => c.Item.Name).ToList();
-            Check($"哨站：<HomeFixes stationtidy> {(Fixes.StationTidy.On ? "開：收納只搬哨站的東西" : "關：沒有哨站收納")}",
-                notStation.Count == 0 && offeredOff.Count == 0, $"不是哨站的：{Few(notStation)}；關了還在派：{Few(offeredOff)}");
+            Check("哨站：收納只搬哨站的東西", notStation.Count == 0, $"不是哨站的：{Few(notStation)}");
         }
 
         /// <summary>
@@ -118,9 +114,9 @@ namespace CrewWorkPriorities
             bool docked = HomeScope.Joined && HomeScope.Station != null;
             var cells = new (string Name, bool? On, Stage Answer)[]
             {
-                ("準備", Fixes.StationStock.On, d.Prepare(new PrepareContext(now, d.Name))),
+                ("準備", true, d.Prepare(new PrepareContext(now, d.Name))),
                 ("察覺", null, d.Detect(new DetectContext(now, d.Name))),
-                ("應對", Fixes.DockedLoop.On, d.Respond(new RespondContext(now, d.Name))),
+                ("應對", true, d.Respond(new RespondContext(now, d.Name))),
                 ("善後", Fixes.DockSummary.On, d.Recover(new RecoverContext(now, d.Name))),
                 ("回報", Fixes.DockSummary.On, d.Report(new ReportContext(now, d.Name))),
             };
@@ -151,23 +147,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：備品": with &lt;HomeFixes stationstock&gt; on, each spare line's target covers at least one per machine, and with the loop
-        /// on the old one-at-a-time restock yields (its backlog count is 0); off, no Spares job is offered.
+        /// "哨站：備品": each spare line's target covers at least one per machine, and the old one-at-a-time restock yields (its
+        /// backlog count is 0). 2.22.9: stationstock and loop are retired (always on).
         /// </summary>
         private static void HarborStock()
         {
-            if (Fixes.StationStock.On)
-            {
-                var low = Harbor.SpareLines.Where(l => l.Machines > 0 && l.Target < l.Machines).Select(l => $"{l.Name} 目標 {l.Target}、{l.Machines} 台").ToList();
-                bool yields = !Fixes.DockedLoop.On || Upkeep.RestockLeft == 0;
-                Check("哨站：<HomeFixes stationstock> 開：備品至少每台一個、舊的補貨讓位", low.Count == 0 && yields,
-                    $"{Few(low)}{(yields ? "" : $"；舊補貨還有 {Upkeep.RestockLeft} 件")}");
-            }
-            else
-            {
-                var offered = Harbor.Carried.Where(c => c.Task == HomeTask.Spares && c.Bot == null).Select(c => c.Item.Name).ToList();
-                Check("哨站：<HomeFixes stationstock> 關時沒有哨站備品工作", offered.Count == 0, Few(offered));
-            }
+            var low = Harbor.SpareLines.Where(l => l.Machines > 0 && l.Target < l.Machines).Select(l => $"{l.Name} 目標 {l.Target}、{l.Machines} 台").ToList();
+            bool yields = Upkeep.RestockLeft == 0;
+            Check("哨站：備品至少每台一個、舊的補貨讓位", low.Count == 0 && yields,
+                $"{Few(low)}{(yields ? "" : $"；舊補貨還有 {Upkeep.RestockLeft} 件")}");
         }
 
         /// <summary>
@@ -194,18 +182,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "哨站：離港": without the departure recall no bot is putting station things down; with &lt;HomeFixes departure&gt;
-        /// off, none at all and the readiness list has no home lines.
+        /// "哨站：離港": without the departure recall no bot is putting station things down (2.22.9: departure retired, always on).
         /// </summary>
         private static void HarborDeparture()
         {
             int down = Harbor.PuttingDown;
-            if (Fixes.HomeDeparture.On) { Check("哨站：<HomeFixes departure> 開：只在召回時放下哨站的東西", down == 0 || HomeScope.Recall, $"{down} 人在放"); }
-            else
-            {
-                int lines = Readiness.HomeLines().Count;
-                Check("哨站：<HomeFixes departure> 關時不放東西、整備沒有家裡的行", down == 0 && lines == 0, $"{down} 人在放、{lines} 行");
-            }
+            Check("哨站：離港只在召回時放下哨站的東西", down == 0 || HomeScope.Recall, $"{down} 人在放");
         }
     }
 }

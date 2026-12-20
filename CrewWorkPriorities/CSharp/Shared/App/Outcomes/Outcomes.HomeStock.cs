@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                     foreach (string row in atSea) { into.Add(new Violation(Id, "sea:" + row, $"I6 海上：缺口沒有變成工作或說明：{row}", WorkClass.Upkeep, Audit.Mechanism.Stock)); }
                     return atSea.Count;
                 }
-                if (!Fixes.DockedLoop.On || !Fixes.HomeStock.On) { return 0; }
+                if (!Fixes.HomeStock.On) { return 0; }
                 int looked = 0;
                 foreach (var row in rows)
                 {

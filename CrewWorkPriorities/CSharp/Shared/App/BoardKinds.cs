@@ -13,13 +13,10 @@ namespace CrewWorkPriorities
         /// <summary>Defines every 2.21.0 kind's spec and the console's delegates.</summary>
         public static void Connect()
         {
-            Executor.Define(Patients.TreatSpec());
-            Executor.Define(Patients.CarrySpec());
-            Executor.Define(Patients.SeekCareSpec());
             Executor.Define(Patients.SelfCareSpec());
             Executor.Define(Patients.HelpSpec());
-            // 2.22.6 (C0, SPEC-2.22.6 §3.3; K1): Treat, Carry and SeekCare board-solved, each defined after its owner spec so it
-            // is asked first and holds only while its When does (K1: <CareFixes rescueboard>; C0: never, the owner specs stand).
+            // 2.22.6 (C0, SPEC-2.22.6 §3.3; K1): Treat, Carry and SeekCare board-solved. 2.22.9 (K2 merge, NOTES-K2 §2): the
+            // 2.21.0 owner specs are gone (rescueboard retired); these are the kinds' only specs.
             Executor.Define(Patients.TreatBoardSpec());
             Executor.Define(Patients.CarryBoardSpec());
             Executor.Define(Patients.SeekCareBoardSpec());
@@ -103,8 +100,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.6 (C0): the medical board jobs, once a second, each in its own try (one failing costs only its own jobs this
-        /// second) and timed together. Each publisher checks its own switch (&lt;CareFixes rescueboard&gt;, outsideretry,
-        /// craftincrisis, careplan).
+        /// second) and timed together. Each publisher checks its own switch (outsideretry, craftincrisis; 2.22.9: rescueboard
+        /// and careplan are retired, always on) and the surgery jobs follow &lt;Surgery operate&gt; and the board's jobs.
         /// </summary>
         private static void MedicalJobs(double now)
         {
@@ -118,6 +115,9 @@ namespace CrewWorkPriorities
                 try { MedicalCrafting.Publish(now); } catch (System.Exception e) { ModLog.Error("醫療用品工作", e); }
                 try { BloodBank.Publish(now); } catch (System.Exception e) { ModLog.Error("血庫工作", e); }
                 try { BloodTypes.Publish(now); } catch (System.Exception e) { ModLog.Error("驗血型工作", e); }
+                // 2.22.9 (K2 merge, NOTES-K2 §1, D-6.16): the surgeon and the closer on the board (Medical/Surgery/SurgeryJobs.cs,
+                // its own perf slot 手術). Without it no operation starts (Surgery.Operations only records wants).
+                try { SurgeryJobs.Offer(); } catch (System.Exception e) { ModLog.Error("手術工作", e); }
                 // 2.22.6 (K1 merge, NOTES-K1 §1): the deferred definitive treatment (CareFollowUp, Rest layer; careplan and calm only).
                 try { CarePlan.PublishFollowUps(now); } catch (System.Exception e) { ModLog.Error("延後治療工作", e); }
             }

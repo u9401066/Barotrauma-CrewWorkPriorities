@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
         /// <summary>One line for cwp_status: the records by state (with why a change back waits or was put off).</summary>
         internal static string Summary()
         {
-            if (records.Count == 0) { return $"戰備換裝：{(Fixes.GearCombat.On ? "待命" : "關閉")}，沒有換上的護甲"; }
+            if (records.Count == 0) { return "戰備換裝：待命，沒有換上的護甲"; }
             double now = Timing.TotalTime;
             return "戰備換裝：" + string.Join("、", records.Values.Select(r => $"{r.Bot.Name} {SlotWords(r.Slot)} {r.Armour?.Name}（{StateWords(r.State)}" +
                 (now < r.RetryAt ? $"；延後：{r.RetryWhy}" : r.Waiting != null ? $"；等：{r.Waiting}" : "") + "）"));

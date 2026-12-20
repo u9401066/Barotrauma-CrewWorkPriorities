@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void GearBlindCraft(double now)
         {
-            if (!Fixes.GearCombat.On || !Fixes.GearApproach.On) { gearBlind = default; return; }
+            if (!Fixes.GearApproach.On) { gearBlind = default; return; }
             var sub = Gunnery.UnknownHostileCraft(GearBlindRange, out int aboard);
             Audit.Watched(CombatGear.Mechanism, "M-B10 看不到的敵船", sub == null ? 0 : 1);
             if (sub == null) { gearBlind = default; return; }

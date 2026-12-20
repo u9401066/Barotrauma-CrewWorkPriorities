@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster, the breach's room as the site.
-                if (!RosterSweep.Free(c, need, "FoamGrenades.PickBot", WorldState.IsAvailable(c) && !(current != null && current.Priority >= priority))) { continue; }
+                if (!RosterSweep.Free(c, need, "FoamGrenades.PickBot")) { continue; }
                 if (Config.GetProfile(c) == null) { continue; }
                 // At home (2.20.6): a bot in our joined station may come over for the sub's breach.
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }

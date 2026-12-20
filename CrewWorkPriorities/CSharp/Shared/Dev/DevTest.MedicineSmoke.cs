@@ -70,11 +70,8 @@ namespace CrewWorkPriorities
             Sweep("醫藥 S3 這一局病人的缺藥名單", MissingSmoke(), Character.CharacterList.Count(Patients.IsCrew), "人");
             Sweep("醫藥 S4 這一局實際的施用", AppliedSmoke(), Efficacy.AppliedLog.Count, "次");
             // 2.22.2 §21.2: every "nothing usable" case counted this round carries one category.
-            if (Fixes.MissingWhy.On)
-            {
-                Check($"醫藥 每個缺藥判斷都有原因（{RescueGate.MissingCases} 件）", RescueGate.MissingCounted == RescueGate.MissingCases,
-                    $"分類加總 {RescueGate.MissingCounted}、件數 {RescueGate.MissingCases}");
-            }
+            Check($"醫藥 每個缺藥判斷都有原因（{RescueGate.MissingCases} 件）", RescueGate.MissingCounted == RescueGate.MissingCases,
+                $"分類加總 {RescueGate.MissingCounted}、件數 {RescueGate.MissingCases}");
             foreach (var line in SupplyInfo()) { Log(line, Color.Yellow); report.Add($"# {line}"); }
             Log($"醫藥：病症 {harmful.Count} 個、治療 {pairs} 組、Neurotrauma 程式 {coded} 組（依類型 {byType} 組）、宣告不實 {unbacked} 組（{(MedicalKnowledge.Settings.Verify ? "已停用" : "verify 關閉，照用")}）", Color.LightBlue);
             try { File.WriteAllLines(Path.Combine(Config.ModDir ?? "", "medcheck.txt"), s1.Concat(s2).Concat(report)); }
@@ -148,7 +145,7 @@ namespace CrewWorkPriorities
                 bool known = Derivation.Coded(x.Item) || MedicalKnowledge.Of(x.Affliction)?.Remedies.Any(r => r.Item == x.Item && r.Source != MedicalKnowledge.Source.Declared) == true || MedicalKnowledge.IsMaker(x.Item);
                 string who = $"{x.User?.Name} 對 {x.Patient.Name} 用 {MedName(x.Item)}（{p.Name.Value}）";
                 // 2.22.2 §21.4: self-use of a target-Character remedy (the foam) lowers it on the user, who is the patient.
-                bool here = Fixes.EffectCheck.On ? EffectScan.LowersHere(prefab, p, x.User, x.Patient) : lowers;
+                bool here = EffectScan.LowersHere(prefab, p, x.User, x.Patient);
                 if (!here && !known) { failures.Add($"醫藥：{who}：效果裡沒有降它"); }
                 if (p.LimbSpecific && x.GivenIndex >= 0 && x.AfflictionIndex >= 0 && x.GivenIndex != x.AfflictionIndex) { failures.Add($"醫藥：{who}：給在部位 {x.GivenIndex}，病症在部位 {x.AfflictionIndex}"); }
                 if (x.User != x.Patient && user && !lowers && !Derivation.Coded(x.Item)) { failures.Add($"醫藥：{who}：效果只作用在使用的人自己身上"); }

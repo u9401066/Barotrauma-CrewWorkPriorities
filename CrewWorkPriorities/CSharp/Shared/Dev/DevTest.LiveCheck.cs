@@ -121,6 +121,13 @@ namespace CrewWorkPriorities
             Group("焊補", SealSmoke, none, failed); // 2.22.8 K4: a Seal offer per breach, no errand 11/17, stalls replaced (DevTest.DamageWorkSmoke)
             Group("認領", ClaimSmoke, none, failed); // 2.22.8 K4: no ClaimBook hold or RosterSweep claim where the board decides (DevTest.DamageWorkSmoke)
             Group("戰鬥協助", CombatAssistSmoke, none, failed); // 2.22.8 K5: the second gunner's grace (DevTest.DamageWorkSmoke)
+            // 2.22.9 (integrator, §10.3): off means vanilla (DevTest.OffVanillaSmoke).
+            Group("舊路徑", OldPathSmoke, none, failed);
+            Group("派工", OriginSmoke, none, failed);
+            Group("手術", SurgeryBoardSmoke, none, failed);
+            Group("留船", KeepAboardSmoke, none, failed);
+            Group("潛水裝", SuitHoldSmoke, none, failed);
+            Group("設定", RetiredSettingsSmoke, none, failed);
         }
 
         /// <summary>

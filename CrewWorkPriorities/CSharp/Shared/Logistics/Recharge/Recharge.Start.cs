@@ -37,10 +37,8 @@ namespace CrewWorkPriorities
             // A scanner's cell ranks below blood typing and the blood bank (HealthScanner), and only in peace.
             float scannerPriority = Math.Min(Settings.Priority, HealthScanner.Settings.Priority);
             if (Math.Min(priority, scannerPriority) <= above) { return false; }
-            var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
-            bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Recharge.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Recharge.TryStart")) { return false; }
             if (!Ready(character, manager)) { return false; }
             // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
             var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);

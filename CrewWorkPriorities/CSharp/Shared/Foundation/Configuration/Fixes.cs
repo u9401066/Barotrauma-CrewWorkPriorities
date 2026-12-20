@@ -14,8 +14,8 @@ namespace CrewWorkPriorities
     /// The switches of the 2.21.3 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
     /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;; 2.22.0: &lt;ShipFixes&gt;; 2.22.1: &lt;HomeFixes&gt;;
     /// 2.22.2: &lt;BoardFixes&gt;, &lt;ActuatorFixes&gt;, &lt;RuntimeFixes&gt;, &lt;SafetyFixes&gt;, &lt;IncidentFixes&gt;, &lt;Integrations&gt;), each attribute a switch whose safe default is
-    /// the fix on and whose "false" is 2.21.0. cwp_board legacy turns every one off for the round (<see cref="LegacyRound"/>),
-    /// together with the board, which with the rest of cwp_board legacy is 2.20.7. The round-start line lists them all.
+    /// the fix on and whose "false" is 2.21.0. 2.22.9 (D1): cwp_board legacy is retired, and so are the evidenced restore
+    /// switches (Fixes.Retired.cs); the round-start line lists the rest by kind.
     /// </summary>
     internal static partial class Fixes
     {
@@ -33,11 +33,6 @@ namespace CrewWorkPriorities
             /// <summary>The value read from priorities.xml.</summary>
             public bool Value;
             /// <summary>
-            /// 2.22.2: a cwp_board legacy round leaves it as set (&lt;SafetyFixes&gt;: it protects the save and changes nothing
-            /// the crew does; usersettings: a legacy round turns behaviour off, not the host's own values).
-            /// </summary>
-            public bool KeepInLegacy;
-            /// <summary>
             /// 2.22.9 (C0, D1): retired (<see cref="Retire"/>): the fix is always in force, also in a cwp_board legacy round; the
             /// field stays only until its package deletes the reads (ratchet R36 counts them).
             /// </summary>
@@ -54,11 +49,8 @@ namespace CrewWorkPriorities
                 Retired = retired;
             }
 
-            /// <summary>
-            /// The fix is in force: retired (always), or switched on in priorities.xml and not a cwp_board legacy round (unless
-            /// <see cref="KeepInLegacy"/>).
-            /// </summary>
-            public bool On => Retired || (Value && (!LegacyRound || KeepInLegacy));
+            /// <summary>The fix is in force: retired (always), or switched on in priorities.xml (2.22.9: no legacy round any more).</summary>
+            public bool On => Retired || Value;
         }
 
         /// <summary>A number of an area's element (a fix's parameter; the fix's own switch decides whether it is used).</summary>
@@ -104,9 +96,6 @@ namespace CrewWorkPriorities
         /// <summary>Every number (filled like <see cref="switches"/>).</summary>
         private static List<Number> numbers;
 
-        /// <summary>cwp_board legacy is in force this round: every switch reads off (set by BoardKinds.Legacy, cleared at the next round).</summary>
-        public static bool LegacyRound;
-
         /// <summary>Every switch.</summary>
         public static IReadOnlyList<Switch> All => (IReadOnlyList<Switch>)switches ?? System.Array.Empty<Switch>();
 
@@ -150,14 +139,6 @@ namespace CrewWorkPriorities
             return s;
         }
 
-        /// <summary>Registers a switch that a cwp_board legacy round leaves as set (2.22.2: &lt;SafetyFixes&gt;, usersettings), like <see cref="Add"/>.</summary>
-        private static Switch AddKept(string section, string attr, bool defaultValue, string words)
-        {
-            var s = Add(section, attr, defaultValue, words);
-            s.KeepInLegacy = true;
-            return s;
-        }
-
         /// <summary>
         /// 2.22.9 (C0, SPEC-2.22.9 §3.2): a retired switch (constant on, not registered: never read from the file, not in
         /// <see cref="All"/>, not described). Its key and words are a row of <see cref="RetiredKeys"/> (Fixes.Retired.cs).
@@ -183,16 +164,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.9 (C0, SPEC-2.22.9 §10.2): the switches on the round-start line by kind: "功能：words 開、…｜維運：…｜暫留還原
         /// （2.22.10 決定）：…" (the Feature, Ops and kept Restore switches; retired ones are not registered). Off switches come
-        /// first in each part so a changed default stands out. A cwp_board legacy round says so (until K1 deletes it).
+        /// first in each part so a changed default stands out (2.22.9: cwp_board legacy and its "全關" round are gone).
         /// </summary>
         public static string Describe()
         {
-            if (LegacyRound)
-            {
-                // 2.22.2: the switches a legacy round leaves as set (mod safety, the host's own settings file) are named.
-                var kept = All.Where(s => s.KeepInLegacy && s.Value).Select(s => s.Words).ToList();
-                return kept.Count == 0 ? "開關：本回合 legacy，全關" : $"開關：本回合 legacy，全關（照開：{string.Join("、", kept)}）";
-            }
             var sb = new StringBuilder();
             Part(sb, "功能", SettingKind.Feature);
             Part(sb, "維運", SettingKind.Ops);

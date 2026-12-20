@@ -5,7 +5,7 @@
 // clock runs, one bot aboard says helm.none on the radio (alert). Then vanilla acts: a steer order is always obeyed, and the
 // captain's own job objective (Content/Jobs.xml :82 @ 1.15.40.0, steer on maintain position, made by AIObjectiveManager.
 // CreateAutonomousObjectives :148-218 through CreateObjective's "steer" case :599-610 @ v1.15.40.0 0d8280eb13; idea only,
-// REFERENCES row via NOTES-K3) steers if the captain's profile lets it; the autopilot's hold and the ascend stay. Runs once
+// REFERENCES R130, R131) steers if the captain's profile lets it; the autopilot's hold and the ascend stay. Runs once
 // a second from Update, and the tally only once per stretch (a small reused dictionary, no per-tick allocation).
 using Barotrauma;
 using System.Collections.Generic;

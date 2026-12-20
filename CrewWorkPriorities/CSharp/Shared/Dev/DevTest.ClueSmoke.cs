@@ -23,13 +23,10 @@ namespace CrewWorkPriorities
             SurveyLines();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (Fixes.IncidentSurvey.On) { ClueRuns(now); }
-            if (Fixes.ShipSuitDeadline.On)
-            {
-                var wrong = new List<string>();
-                DivingGear.DeadlineProblems(wrong, out int late);
-                if (late > 0) { Sweep("潛水衣：過了收好期限的，退避最多 30 秒", wrong, late, "件"); }
-            }
+            ClueRuns(now);
+            var wrong = new List<string>();
+            DivingGear.DeadlineProblems(wrong, out int late);
+            if (late > 0) { Sweep("潛水衣：過了收好期限的，退避最多 30 秒", wrong, late, "件"); }
         }
 
         /// <summary>§9: survey.go, ready.devices and the clue words exist in every language shipped, filled without a bracket left.</summary>
@@ -98,7 +95,7 @@ namespace CrewWorkPriorities
                 wrong.Add($"{name} 沒上工作板");
                 return;
             }
-            if (job.Offer.Class != WorkClass.Ship || !Fixes.DeadLetter.On) { return; }
+            if (job.Offer.Class != WorkClass.Ship) { return; }
             if (Leases.Holder(key)?.Bot != null || WorkBoard.DeadLetters.ContainsKey(key)) { return; }
             wrong.Add($"{name} 是船務層，卻沒派人也不是死信");
         }

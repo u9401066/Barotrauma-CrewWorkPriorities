@@ -1,5 +1,5 @@
 // 2.22.6.1 hotfix (package C): the power and canister fixes' switches, on <ShipFixes> in priorities.xml (each with its
-// zh-TW note there). On by default; "false" is 2.22.6. cwp_board legacy turns every switch off for the round (Fixes.LegacyRound).
+// zh-TW note there). On by default; "false" is 2.22.6. 2.22.9: cwp_board legacy is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;ShipFixes&gt; (2.22.6.1): a relay a player's switch keeps open, fuel generators, single-use oxygen sources.</summary>

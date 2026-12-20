@@ -105,12 +105,8 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster.
-                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && Executor.Trips.Active(manager, out _) == null &&
-                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-                if (!RosterSweep.Free(c, need, "AmmoStock.PickBot", legacy) || !WorldState.IsAboard(c, mainSub)) { continue; }
+                if (!RosterSweep.Free(c, need, "AmmoStock.PickBot") || !WorldState.IsAboard(c, mainSub)) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == LoadItems || t.Order == CleanupItems) ? 15f : 0f)
                     - (near == null ? 0f : Math.Min(Distance(c, near) / 100f, 25f))

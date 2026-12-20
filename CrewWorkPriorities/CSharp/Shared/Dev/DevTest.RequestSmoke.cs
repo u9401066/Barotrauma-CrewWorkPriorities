@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
                 var item = p.Inventory.AllItems.FirstOrDefault(i => i != null && !i.Removed);
                 if (item == null) { continue; }
                 var verdict = TakeGate.Judge(item);
-                var want = Fixes.PlayerFirst.On ? PlayerFirstVerdict.WithPlayer : PlayerFirstVerdict.Free;
+                var want = PlayerFirstVerdict.WithPlayer;
                 Check("playerfirst 玩家身上的東西不拿", verdict == want, $"{p.Name} 的 {item.Name}：{PlayerFirstRule.Words(verdict)}（應為 {PlayerFirstRule.Words(want)}）");
                 return;
             }
@@ -135,7 +135,6 @@ namespace CrewWorkPriorities
         /// <summary>fabseen: no human player with a fabricator or deconstructor selected (and not repairing it) is seen anywhere else, e.g. "at a turret".</summary>
         private static void FabSeenCheck()
         {
-            if (!Fixes.FabSeen.On) { return; }
             var wrong = new List<string>();
             int looked = 0;
             foreach (var p in Character.CharacterList)

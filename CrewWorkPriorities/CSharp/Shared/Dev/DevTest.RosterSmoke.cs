@@ -130,6 +130,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One owner's claims against its leases (both ways).</summary>
+        // R36 kept fireboard 2.22.10 (and doorboard: the two Tier B claim books)
         private static void ClaimSmoke(WorkKind kind, string what, ClaimBook book, Func<Character, bool> claimed, Func<Character, double> age, double now)
         {
             if (!WorkBoard.IsOn(kind))

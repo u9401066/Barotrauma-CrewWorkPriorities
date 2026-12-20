@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             }
             var reactors = Item.ItemList.Where(i => !i.Removed && !WorldState.IsDecor(i) && i.GetComponent<Reactor>() != null &&
                 i.GetComponent<ItemContainer>()?.Inventory != null && WorldState.IsCrewSub(i.Submarine)).ToList();
-            FuelLog($"燃料留守冒煙：反應爐 {reactors.Count} 座｜warden={ReactorFuel.Settings.Warden}{(ReactorFuel.Legacy ? "（本回合 legacy）" : "")} 工作板燃料={(WorkBoard.IsOn(WorkKind.Fuel) ? "開" : WorkBoard.IsShadow(WorkKind.Fuel) ? "影子" : "關")} " +
+            FuelLog($"燃料留守冒煙：反應爐 {reactors.Count} 座｜warden={ReactorFuel.Settings.Warden} 工作板燃料={(WorkBoard.IsOn(WorkKind.Fuel) ? "開" : WorkBoard.IsShadow(WorkKind.Fuel) ? "影子" : "關")} " +
                 $"horizon={ReactorFuel.Settings.Horizon:0} leash={ReactorFuel.Settings.Leash:0} margin={ReactorFuel.Settings.Margin:0} swapat={ReactorFuel.Settings.SwapAt:0.#} lastswapat={ReactorFuel.Settings.LastSwapAt:0.#} stage={ReactorFuel.Settings.Stage} stagewalk={ReactorFuel.Settings.StageWalk:0} chain={ReactorFuel.Settings.Chain}");
             var live = ReactorFuel.LiveWardens();
             FuelBurnSmoke(reactors);

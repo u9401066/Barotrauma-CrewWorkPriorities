@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
         /// The threats, who does what and the log. 2.22.9 (D-9.1, D1): the board decides the duties (<see cref="BoardDecides"/>);
         /// the 2.20.7 pick (P2) with its hold, margin and release is deleted. The board off or in shadow, or DamageDuty handed to
         /// vanilla for the round: no duty, vanilla's loops act (AIObjectiveFixLeaks, AIObjectiveRepairItems, AIObjectivePumpWater;
-        /// REFERENCES R-9.5).
+        /// REFERENCES R134).
         /// </summary>
         private static void RefreshDuties()
         {

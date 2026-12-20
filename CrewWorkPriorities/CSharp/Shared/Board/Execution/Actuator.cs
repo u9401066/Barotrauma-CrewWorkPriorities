@@ -291,6 +291,7 @@ namespace CrewWorkPriorities
             if (n < StrikesToFallBack || WorkBoard.StruckOut(kind)) { return; }
             Count(GroupOf(kind), FellBack);
             Log.Problem(LogArea.Board, $"[CWP 執行器] {WorkKinds.Label(kind)} 交給原版（連續 {n} 次建不起原版目標：{why}）");
+            // Ref R129: vanilla's autonomous objectives (AIObjectiveManager.CreateAutonomousObjectives) do the work from here.
             WorkBoard.Isolate(kind, $"{n} 次建不起原版目標：{why}");
         }
 
@@ -307,12 +308,6 @@ namespace CrewWorkPriorities
             }
             if (bot.SelectedItem == item) { bot.SelectedItem = null; }
         }
-
-        /// <summary>
-        /// Transitional (2.22.9 K1): the kind is isolated for the round (WorkBoard.StruckOut; IsOn is already false then). Read
-        /// only by K2/K4 owners until their merges drop it; deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
-        /// </summary>
-        internal static bool FellBackFor(WorkKind kind) => WorkBoard.StruckOut(kind);
 
         /// <summary>The report's group of a leased kind.</summary>
         private static string GroupOf(WorkKind kind) => kind == WorkKind.DamageDuty ? DamageGroup : WorkKinds.Label(kind);

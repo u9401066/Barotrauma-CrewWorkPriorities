@@ -50,4 +50,6 @@
   <cwpline.care.surgery.go>[patient] needs surgery, I'll do it.</cwpline.care.surgery.go>
   <cwpline.care.surgery.close>[patient]'s incision is still open, I'll close it.</cwpline.care.surgery.close>
   <cwpline.care.surgery.none>[patient] needs surgery, but nobody can do it: [reason].</cwpline.care.surgery.none>
+  <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
+  <cwpline.care.need.surgery>need surgery for [what]</cwpline.care.need.surgery>
 </infotexts>

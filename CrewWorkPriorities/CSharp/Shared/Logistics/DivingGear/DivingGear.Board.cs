@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The lead in words for the console: "提前 48 秒＝路程 28 秒＋20 秒" or "提前 90 秒（固定）".</summary>
         private static string LeadWords(float lead, float route) =>
-            float.IsNaN(route) ? $"提前 {lead:0} 秒（固定{(Fixes.SuitLead.On ? "，還沒有路程估計" : "")}）" : $"提前 {lead:0} 秒＝路程 {route:0} 秒＋{SuitMargin:0} 秒";
+            float.IsNaN(route) ? $"提前 {lead:0} 秒（固定，還沒有路程估計）" : $"提前 {lead:0} 秒＝路程 {route:0} 秒＋{SuitMargin:0} 秒";
 
         private static bool SuitOn => WorkBoard.IsOn(WorkKind.SuitUp);
         private static bool StowOn => WorkBoard.IsOn(WorkKind.StowSuit);

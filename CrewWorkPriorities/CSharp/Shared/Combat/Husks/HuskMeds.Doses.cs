@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
                 .Where(c => c != patient && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !c.BothHandsDisabled && SameSide(c, patient) &&
                     !jobs.Values.Any(j => j.Dispenser == c) && !(failed.TryGetValue((c, patient), out double until) && now < until) &&
                     // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict reads the bot's state too (Down blocks).
-                    (!giving || RosterSweep.Free(c, need, "HuskMeds.Giver", WorldState.IsAble(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _)))))
+                    (!giving || RosterSweep.Free(c, need, "HuskMeds.Giver")))
                 .OrderBy(c => WorldState.IsCaregiver(c) ? 0 : 1)
                 .ThenBy(c => Carried(c) != null ? 0 : 1)
                 .ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition));

@@ -205,11 +205,8 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                var current = ai.ObjectiveManager.CurrentObjective;
                 // 2.21: the common part through the roster, the door's room as the site.
-                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !FireFighting.IsAssigned(c) && !Gunnery.HoldsPost(c) &&
-                    !OutsideRescue.IsRescuer(c) && !SelfRescue.IsBreaching(c) && !ReactorFuel.IsRefueling(c) && !(current != null && current.Priority >= priority);
-                if (!RosterSweep.Free(c, need, "Doorways.PickBot", legacy)) { continue; }
+                if (!RosterSweep.Free(c, need, "Doorways.PickBot")) { continue; }
                 if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || c.LockHands || Casualty.IsWounded(c)) { continue; }
                 if (jobs.Values.Any(j => j.Bot == c)) { continue; }
                 Vector2 d = door.Item.WorldPosition - c.WorldPosition;

@@ -185,9 +185,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster (a machine of our station: far work for a tethered bot).
-                bool legacy = WorldState.IsAble(c) && !Escort.HasActiveOrders(manager) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
-                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && !ReactorFuel.IsRefueling(c) && !(current != null && current.Priority >= priority);
-                if (!RosterSweep.Free(c, need, "Refuel.PickBot", legacy)) { continue; }
+                if (!RosterSweep.Free(c, need, "Refuel.PickBot")) { continue; }
                 if (c.CurrentHull == null || c.LockHands || Casualty.IsWounded(c)) { continue; }
                 if (!MayGo(HomeScope.Available(c), c.Submarine == sub, c.Submarine != null && sub != null && c.Submarine.IsConnectedTo(sub))) { continue; }
                 if (JobOf(c) is Job held && !Preempts(critical, held.Objective.Critical)) { continue; }

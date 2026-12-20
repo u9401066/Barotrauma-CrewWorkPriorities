@@ -108,13 +108,12 @@ namespace CrewWorkPriorities
             Sweep("裝備評分 S-WR 5 Enhanced Armaments 的外衣護甲是戰甲候選（或被封鎖、或定義裡有抗壓的潛水裝）", eaWrong, ea.Count, "件");
             WornOutEdge();
             FightersEdge();
-            LegacyRatingEdge(live.Values);
             KnownMixEdge();
             if (wearSweepRound != WorldState.RoundStart || Listing)
             {
                 wearSweepRound = WorldState.RoundStart;
                 CrewWorkPriorities.Log.Line($"[CWP 裝備] 評分掃描：穿戴物 {prefabs.Count} 種（{string.Join("、", classes.OrderByDescending(c => c.Value).Select(c => $"{c.Key} {c.Value}"))}）、" +
-                    $"負防護 {negative.Count}、耐久相關 {dependent.Count}、防危害 {hazard.Count}、EA 外衣護甲 {ea.Count}；rating {(Fixes.Rating.On ? "開" : "關")}、firstpick {(Fixes.FirstPick.On ? "開" : "關")}（機制：戰備換裝）", Color.LightBlue);
+                    $"負防護 {negative.Count}、耐久相關 {dependent.Count}、防危害 {hazard.Count}、EA 外衣護甲 {ea.Count}（機制：戰備換裝）", Color.LightBlue);
             }
             if (!Listing) { return; }
             Log($"  裝備評分：負防護（{negative.Count}）{Few(negative)}");
@@ -281,20 +280,7 @@ namespace CrewWorkPriorities
             if (!Listing) { return; }
             Log($"  裝備評分：戰甲候選 {string.Join("；", words)}");
             var kept = Outfit.KeptNow.Select(k => $"{k.Key.Name} → {k.Value.Name}").ToList();
-            Log($"  裝備評分：留給前線（{(Fixes.FirstPick.On ? "firstpick 開" : "firstpick 關")}，{kept.Count}）{Few(kept)}");
-        }
-
-        /// <summary>Row 19: with rating off (legacy or the switch) every combat protection is the everyday one and condition counts 1.</summary>
-        private static void LegacyRatingEdge(IEnumerable<Item> live)
-        {
-            if (Fixes.Rating.On) { return; }
-            var armour = live.Where(i => Outfit.CombatSlot(i) != InvSlotType.None).ToList();
-            var wrong = armour.Where(i => Outfit.CombatProtection(i, ThreatMix.Boarders) != Outfit.CombatProtection(i, ThreatMix.Everyday) ||
-                Outfit.CombatProtection(i, ThreatMix.Monsters) != Outfit.CombatProtection(i, ThreatMix.Everyday) || Outfit.Condition(i) != 1f).Select(i => i.Name).ToList();
-            // Review (R3): and against the 2.21.2 formula on the live component (a second way), for what Outfit wears in peace.
-            wrong.AddRange(armour.Where(i => Outfit.EverydaySlot(i) != InvSlotType.None && Math.Abs(Outfit.CombatProtection(i, ThreatMix.Boarders) - LegacyProtection(i)) > 1e-4f)
-                .Select(i => $"{i.Name} 對登艦者 {Outfit.CombatProtection(i, ThreatMix.Boarders):0.####} ≠ 2.21.2 {LegacyProtection(i):0.####}"));
-            Sweep("裝備評分 rating 關：戰備評分照 2.21.2（日常加權、耐久不打折）", wrong, armour.Count, "件");
+            Log($"  裝備評分：留給前線（{kept.Count}）{Few(kept)}");
         }
 
         /// <summary>IC2 on the round's known intruders, if any: their blended mix is non-empty with finite weights and each one has a kind.</summary>

@@ -61,11 +61,8 @@ namespace CrewWorkPriorities
             float priority = Tidy.Settings.Priority;
             if (!Config.Enabled || !Config.IsAuthority || BoardJobs.Wave2 || trip != null || priority <= above || now < nextScan) { return false; }
             if (!Open()) { return false; }
-            var current = manager.CurrentObjective;
             // 2.21: the common part through the roster. The carry-back crosses the dock: far work for a tethered bot.
-            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
-                !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.None), "Ownership.TryCarryBack", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.None), "Ownership.TryCarryBack")) { return false; }
             if (!BotFits(character, manager)) { return false; }
             nextScan = now + ScanInterval;
             // A trip into the station takes a hand off the sub: only by a bot the sub can spare.

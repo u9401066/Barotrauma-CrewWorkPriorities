@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
     /// 2.22.9 (K1, SPEC-2.22.9 §3.1, D1, D-9.7): three strikes in a row isolate that kind for the round (<see cref="Isolate"/>:
     /// not decided, not computed, its leases ended <see cref="EndCause.Isolated"/>, one red line), so vanilla's own objectives
     /// do that work; three ticks of Compute in a row hand the whole board to vanilla. There is no 2.20.7 path left to fall
-    /// back to (Official v1.15.40.0 AIObjectiveManager.cs:108-131, R-9.1: the bot's own loop objectives are what remains).
+    /// back to (Official v1.15.40.0 AIObjectiveManager.cs:108-131, R129: the bot's own loop objectives are what remains).
     /// </summary>
     internal static partial class WorkBoard
     {
@@ -181,13 +181,6 @@ namespace CrewWorkPriorities
         private static WorkKind Parent(WorkKind kind) => kind == WorkKind.Help ? WorkKind.Treat : WorkKind.None;
 
         /// <summary>
-        /// Transitional (2.22.9 K1): the three-argument form the K2-K4 owners still call until their merges drop the argument;
-        /// <paramref name="legacy"/> never runs (D1: no 2.20.7 delegate is left; off, shadow, a fault or an isolated kind
-        /// leaves vanilla's objectives in charge). Deleted at the K1 merge once LINT R36 shows no caller (NOTES-K1).
-        /// </summary>
-        public static void Guard(WorkKind kind, Action board, Action legacy) => Guard(kind, board);
-
-        /// <summary>
         /// 2.22.9 (SPEC-2.22.9 §3.1): runs an owner's board code for <paramref name="kind"/> when the kind is on; an exception
         /// counts a strike (the third in a row isolates the kind: <see cref="Isolate"/>). No legacy delegate: off, shadow or
         /// isolated, the owner's own <c>if (!WorkBoard.IsOn(kind)) { return; }</c> leaves vanilla's objectives in charge.
@@ -203,7 +196,7 @@ namespace CrewWorkPriorities
         /// 2.22.9 (K1, SPEC-2.22.9 §3.1, D-9.7): the shared isolation of a strike-out and Actuator.Miss. The kind is isolated for
         /// the round (IsOn and IsShadow false: not decided, not computed), its leases (and its request kinds') end
         /// <see cref="EndCause.Isolated"/>, one red line (board.isolated) names the kind and why, and the round line counts it.
-        /// Vanilla's own objectives do the work from here (R-9.1).
+        /// Vanilla's own objectives do the work from here (R129).
         /// </summary>
         public static void Isolate(WorkKind kind, string why)
         {

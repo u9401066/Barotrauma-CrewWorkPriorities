@@ -17,7 +17,7 @@
 // 2.22.9 K4 (SPEC-2.22.9 §3.9, §8.y): a kept carry in time also holds the carrier's own dive trip (DivingGear.CarryHold.cs):
 // a suit or tank trip at DivePriority (59.6) outranks the rescue, and vanilla's AIObjectiveRescue.OnDeselected deselects the
 // dragged character (decompiled DedicatedServer 1.15.40.0 AIObjectiveRescue.OnDeselected; official v1.15.40.0
-// AIObjectiveGetItem.cs:309-312 selects and deselects a character target the same way; REFERENCES R-9.3, idea only).
+// AIObjectiveGetItem.cs:309-312 selects and deselects a character target the same way; REFERENCES R132, idea only).
 // "In time" is judged on the carrier's own clock, never only the patient's: CarryInTime below.
 using Barotrauma;
 using Microsoft.Xna.Framework;

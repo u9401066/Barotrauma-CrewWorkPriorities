@@ -12,28 +12,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Patients
     {
-        /// <summary>
-        /// The Treat kind's 2.21.0 owner spec. 2.22.9 (D1): superseded at definition by <see cref="TreatBoardSpec"/> (a spec
-        /// without When replaces the earlier one, Executor.Define), so it never runs; App/BoardKinds.cs stops defining it at the
-        /// settle (NOTES-K2 §2) and it goes then. Kept equal to the board spec's presence and grant meanwhile.
-        /// </summary>
-        public static KindSpec TreatSpec() => new KindSpec(WorkKind.Treat)
-        {
-            ParkCap = false,
-            SharedObjective = true,
-            Present = lease => TreatPresent(lease?.Bot, PatientOf(lease)),
-            OnGrant = TreatGranted,
-        };
-
-        /// <summary>The Carry kind's 2.21.0 owner spec; 2.22.9: superseded at definition by <see cref="CarryBoardSpec"/> (as <see cref="TreatSpec"/>).</summary>
-        public static KindSpec CarrySpec() => new KindSpec(WorkKind.Carry)
-        {
-            OnEnd = Teamwork.CarryEnded,
-        };
-
-        /// <summary>The SeekCare kind's 2.21.0 owner spec; 2.22.9: superseded at definition by <see cref="SeekCareBoardSpec"/> (as <see cref="TreatSpec"/>).</summary>
-        public static KindSpec SeekCareSpec() => new KindSpec(WorkKind.SeekCare) { ParkCap = false };
-
         /// <summary>The SelfCare kind's spec (pinned, advisory: published, never leased or bound).</summary>
         public static KindSpec SelfCareSpec() => new KindSpec(WorkKind.SelfCare);
 

@@ -1,5 +1,5 @@
 // contract 2.22.2 C0 (SPEC-2.22.2.md §2.7, M5, M7; ADDENDUM §14). Frozen after C0 (integrator); K4 reads it. <ActuatorFixes> in
-// priorities.xml (written by C0 with its note). cwp_board legacy turns every switch off for the round (Fixes.LegacyRound).
+// priorities.xml (written by C0 with its note). 2.22.9: cwp_board legacy is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;ActuatorFixes&gt; (2.22.2): damage-control duties executed by vanilla objectives, and the crew-list labels.</summary>

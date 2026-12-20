@@ -100,7 +100,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void BoardWatchdogCheck(List<BoardLease> leases, double now)
         {
-            if (!Fixes.Watchdog.On) { return; }
             var stuck = new List<string>();
             foreach (var l in leases)
             {
@@ -225,7 +224,7 @@ namespace CrewWorkPriorities
             if (bot != null && WorkBoard.IsOn(WorkKind.Errand) && WorkBoard.StrikesOf(WorkKind.Errand) + 1 < WorkBoard.Settings.Strikes)
             {
                 var offer = new WorkOffer(new WorkKey(WorkKind.Errand, bot.ID, 9901), "測試：會出錯的租約", "DevTest", 10f, cls: WorkClass.Upkeep, pinnedTo: bot.ID);
-                var need = FreeNeed.Legacy(float.NaN, cls: WorkClass.Upkeep);
+                var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, float.NaN, null, FreeFlags.None, FreeClaims.None);
                 int before = WorkBoard.StrikesOf(WorkKind.Errand);
                 var verdict = Leases.Request(bot, offer, need, "測試", null, () => throw new InvalidOperationException("測試用的出錯"), out var lease, out string why);
                 // The bot's mind may turn an errand down (someone else could do it): not the board's fault, nothing to test.

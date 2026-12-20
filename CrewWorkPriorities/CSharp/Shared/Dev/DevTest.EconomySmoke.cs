@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         /// <summary>Risk caps (§4.4): every grant of the last solve has a feasible cell whose risk is within its class's cap.</summary>
         private static void RiskCapSmoke()
         {
-            if (!Fixes.Lives.On || !Fixes.Risk.On || WorkBoard.LastGrants.Count == 0) { return; }
+            if (WorkBoard.LastGrants.Count == 0) { return; }
             var over = new List<string>();
             int seen = 0;
             foreach (var g in WorkBoard.LastGrants.Values)
@@ -78,7 +78,6 @@ namespace CrewWorkPriorities
         /// <summary>Path cache (§6): for a few bots, the cached walk to their lease's room against one fresh vanilla search.</summary>
         private static void PathCacheSmoke()
         {
-            if (!Fixes.Paths.On) { return; }
             var off = new List<string>();
             int compared = 0;
             foreach (var lease in Leases.Table)
@@ -97,7 +96,6 @@ namespace CrewWorkPriorities
         /// <summary>Dead letters (§7.1, §7.3): each has a reason, and cwp_board why on its key names it.</summary>
         private static void DeadLetterSmoke()
         {
-            if (!Fixes.DeadLetter.On) { return; }
             var open = WorkBoard.DeadLetters.Values.ToList();
             if (open.Count == 0 && WorkBoard.DeadCount == 0) { return; }
             Check("死信：每一封都有原因", WorkBoard.DeadWithoutReason == 0 && open.All(d => !string.IsNullOrEmpty(d.Reason)),

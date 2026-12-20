@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
             }
             TreatLeaseSmoke();
             CareOrderSmoke();
-            ReserveCareSmoke();
             var unattended = Patients.Unattended(Timing.TotalTime, 5.0);
             Sweep("救治：危急的病人同一間有空著的人超過 5 秒，一定有人在處理", unattended, Patients.Watched, "個危急的病人");
             // 2.21.1 (R-03): the round's record of one patient with two caregivers for over 5 s (expected none).
@@ -151,9 +150,9 @@ namespace CrewWorkPriorities
                 if (!WorkFeed.TryGet(offer.Key, out var entry)) { open.Add($"{p.Name}：救治沒在工作板上"); continue; }
                 if (now - entry.FirstSeen < 3.0) { continue; }
                 bool blocked = entry.State == FeedState.Blocked && !string.IsNullOrEmpty(entry.Why);
-                // 2.22.6 (K1 merge, NOTES-K1 §4): with rescueboard on the board grants Treat and the reason sits on the plan (or the
-                // board's dead letter), not on the feed entry.
-                if (Fixes.CareRescueBoard.On && (CarePlan.Why(p) != null || WorkBoard.DeadLetters.ContainsKey(offer.Key))) { blocked = true; }
+                // 2.22.6 (K1 merge, NOTES-K1 §4): the board grants Treat and the reason sits on the plan (or the board's dead
+                // letter), not on the feed entry (2.22.9: rescueboard retired, always so).
+                if (CarePlan.Why(p) != null || WorkBoard.DeadLetters.ContainsKey(offer.Key)) { blocked = true; }
                 if (Leases.Holder(offer.Key) == null && PlayerWatch.Treating(p) == null && !blocked) { open.Add($"{p.Name}（{Patients.UrgencyOf(p) ?? "危急"}）：{now - entry.FirstSeen:0} 秒沒人拿、也沒寫原因"); }
             }
             Sweep("救治：每個危急的病人都有人拿著、有玩家在處理，或寫明為什麼沒人能去", open, lives, "個危急的病人");
@@ -173,29 +172,6 @@ namespace CrewWorkPriorities
             var differs = Patients.OrderDiffers(Timing.TotalTime, 10.0);
             int treated = Character.CharacterList.Count(p => Character.CharacterList.Any(c => c != p && c.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p));
             Sweep("救治：照顧者順序（2.20.7 的優先順序）選的人就是在處理的人（不一致超過 10 秒才算）", differs, treated, "個正在處理的病人");
-        }
-
-        /// <summary>
-        /// A standby never keeps a caregiver from a patient: nobody asked this second for a patient's Treat task was turned
-        /// away "留著待命" (the damage reserve of battle stations, a medic's care standby: LeaseRules.BreaksReserve yields to
-        /// care of any class; an idle medic holding the reserve still treats a gunner's wound).
-        /// </summary>
-        private static void ReserveCareSmoke()
-        {
-            var held = new List<string>();
-            int patients = 0;
-            foreach (var p in Character.CharacterList)
-            {
-                if (p == null || p.Removed || !Patients.CareOffer(p, out _)) { continue; }
-                patients++;
-                var passed = Patients.PassedOver(p);
-                if (passed == null) { continue; }
-                foreach (var pair in passed)
-                {
-                    if (pair.Value != null && pair.Value.Contains("留著待命")) { held.Add($"{Journal.NameOf(pair.Key)} 沒接 {p.Name}：{pair.Value}"); }
-                }
-            }
-            Sweep("救治：留著待命（損管預備、醫療待命）的人不會因此被擋掉照顧病人", held, patients, "個病人");
         }
 
         /// <summary>

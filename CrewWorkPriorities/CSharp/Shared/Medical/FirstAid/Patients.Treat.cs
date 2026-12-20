@@ -170,13 +170,6 @@ namespace CrewWorkPriorities
         internal static bool LeasedTo(Character bot, Character p) =>
             bot != null && p != null && WorkBoard.IsOn(WorkKind.Treat) && Leases.Holder(TreatKey(p))?.Bot == bot;
 
-        /// <summary>
-        /// For the smoke check (DevTest.CareSmoke): who the owner's order asked before the holder and why each didn't get it.
-        /// 2.22.9 (D1): the owner's order is deleted (the board grants Treat), so nobody is asked in turn: always null. The
-        /// smoke's sweep over it goes at the settle (NOTES-K2 §3), then this does.
-        /// </summary>
-        internal static IReadOnlyDictionary<int, string> PassedOver(Character p) => null;
-
         /// <summary>For the smoke check: the caregiver order for this patient on the rows of now (empty without a published task).</summary>
         internal static List<(int Id, CareStep Step)> LiveOrder(Character p, Dictionary<int, Character> byId)
         {

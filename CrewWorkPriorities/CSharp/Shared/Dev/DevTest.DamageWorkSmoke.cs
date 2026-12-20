@@ -67,15 +67,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Group 認領 (§10.3, TESTING 2.22.8 焊補/認領): (a) no ClaimBook hold of a kind the board solves (FireTeam, DoorJob, DamageDuty), (b) no
-        /// RosterSweep claim from a 2.22.8 area whose board path was on.
+        /// Group 認領 (§10.3, TESTING 2.22.8 焊補/認領): (a) no ClaimBook hold of a kind the board solves (FireTeam, DoorJob; 2.22.9:
+        /// DamageDuty has no ClaimBook since P2 is deleted), (b) no RosterSweep claim from a 2.22.8 area whose board path was on.
         /// </summary>
         private static void ClaimSmoke()
         {
+            // R36 kept fireboard 2.22.10
             int fire = ClaimBook.HoldsWhileSolved(WorkKind.FireTeam), door = ClaimBook.HoldsWhileSolved(WorkKind.DoorJob);
-            int duty = ClaimBook.HoldsWhileSolved(WorkKind.DamageDuty);
-            Check("認領 (a)：ClaimBook：FireTeam／DoorJob 認領 0（工作板決定時）", fire + door + duty == 0,
-                $"滅火隊 {fire}、門 {door}、損管 {duty}（本局全部：{ClaimBook.HoldsThisRound(WorkKind.FireTeam)}、{ClaimBook.HoldsThisRound(WorkKind.DoorJob)}、{ClaimBook.HoldsThisRound(WorkKind.DamageDuty)}）");
+            // R36 kept doorboard 2.22.10
+            int allFire = ClaimBook.HoldsThisRound(WorkKind.FireTeam), allDoor = ClaimBook.HoldsThisRound(WorkKind.DoorJob);
+            Check("認領 (a)：ClaimBook：FireTeam／DoorJob 認領 0（工作板決定時）", fire + door == 0,
+                $"滅火隊 {fire}、門 {door}（本局全部：{allFire}、{allDoor}）");
             string line = RosterSweep.ClaimsOnBoardLine();
             Check("認領 (b)：2.22.8 的工作上板後沒有舊的直接指派", string.IsNullOrEmpty(line), line ?? "");
         }

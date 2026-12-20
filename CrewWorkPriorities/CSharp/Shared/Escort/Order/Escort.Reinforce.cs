@@ -361,10 +361,8 @@ namespace CrewWorkPriorities
             {
                 if (c == charge || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 // 2.21: the common part through the roster (far work: a tethered bot, the reactor warden, stays aboard).
-                bool legacy = WorldState.IsAvailable(c) && !HasActiveOrders(ai.ObjectiveManager) && !WorldState.IsCaregiver(c) && !Casualty.IsWounded(c) &&
-                    !Triage.OffDuty(c) && !FireFighting.IsAssigned(c) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c);
                 // R36 kept helpboard 2.22.10: this pick runs only with helpboard off or the board's jobs off (Escort.Sortie.cs).
-                if (!RosterSweep.Free(c, SortieNeed, "Escort.PickReinforcement", legacy)) { continue; }
+                if (!RosterSweep.Free(c, SortieNeed, "Escort.PickReinforcement")) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
                 if (!near && !(spare && HomeScope.IsAtHome(c))) { continue; }

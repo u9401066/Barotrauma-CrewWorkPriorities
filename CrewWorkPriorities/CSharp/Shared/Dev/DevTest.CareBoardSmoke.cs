@@ -16,26 +16,20 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void CareBoardSmoke()
         {
-            if (Fixes.CareCarePlan.On)
-            {
-                double now = Timing.TotalTime;
-                string a = CarePlan.CheckOneTask();
-                Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
-                string b = CarePlan.CheckReasons(now);
-                Check("醫藥 (b)：每個「沒人治」都有一個原因（來源：計畫）", b == null, b ?? "");
-                string e = CarePlan.CheckRuns(now);
-                Check("醫藥 (e)：每個有生命危險的計畫都有傷患事故，沒有治療工作的事故不會一直開著", e == null, e ?? "");
-            }
-            if (Fixes.CareCraftInCrisis.On && Fixes.CareRescueBoard.On)
+            double now = Timing.TotalTime;
+            string a = CarePlan.CheckOneTask();
+            Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
+            string b = CarePlan.CheckReasons(now);
+            Check("醫藥 (b)：每個「沒人治」都有一個原因（來源：計畫）", b == null, b ?? "");
+            string e = CarePlan.CheckRuns(now);
+            Check("醫藥 (e)：每個有生命危險的計畫都有傷患事故，沒有治療工作的事故不會一直開著", e == null, e ?? "");
+            if (Fixes.CareCraftInCrisis.On)
             {
                 Check("醫藥 (d)：急救中做藥：只做擋住救命治療的那一樣", MedicalCrafting.CrisisWrong == 0,
                     $"做了 {MedicalCrafting.CrisisCrafts} 次，其中不該做 {MedicalCrafting.CrisisWrong} 次");
             }
-            if (Fixes.CareRescueBoard.On)
-            {
-                string j = StaleCareBlocks();
-                Check("醫藥 (j)：工作板派救治／抬人時，這兩種工作沒有被舊路徑的原因擋著", j == null, j ?? "");
-            }
+            string j = StaleCareBlocks();
+            Check("醫藥 (j)：工作板派救治／抬人時，這兩種工作沒有被舊路徑的原因擋著", j == null, j ?? "");
             PatchDietSmoke();
         }
 
@@ -96,7 +90,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void OutsideRescueSmoke()
         {
-            if (!Fixes.CareRescueBoard.On || !Fixes.CareOutsideRetry.On) { return; }
+            if (!Fixes.CareOutsideRetry.On) { return; }
             Check("出艙救援 (a)：每次結束都有一句話和原因", OutsideRescue.Silent == 0,
                 $"換路 {OutsideRescue.Retries}、放棄 {OutsideRescue.GaveUp}、沉默放棄 {OutsideRescue.Silent}");
             var list = new List<string>();
@@ -108,7 +102,6 @@ namespace CrewWorkPriorities
         /// <summary>The 2.22.6 part of the group "撤離" (§10.3): (a) no carry dropped while the way out was in time at dragging speed.</summary>
         private static void EvacCarrySmoke()
         {
-            if (!Fixes.CareEvacCarry.On) { return; }
             Check("撤離 (a)：來得及拖出去的傷患沒有被放下", SuitRun.DroppedInTime == 0,
                 $"帶著 {SuitRun.CarriesKept}、放下 {SuitRun.CarriesDropped}、來得及卻放下 {SuitRun.DroppedInTime}");
         }

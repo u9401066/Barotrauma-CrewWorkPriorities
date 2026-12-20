@@ -1,6 +1,6 @@
 // contract 2.22.1 (base commit). Owner after fan-out: P3 stock targets. Its switches and numbers on <HomeFixes> in priorities.xml
-// (written by the base with its note; the owner keeps its attributes' lines of the note). cwp_board legacy turns every
-// switch off for the round (Fixes.LegacyRound).
+// (written by the base with its note; the owner keeps its attributes' lines of the note). 2.22.9: cwp_board legacy (which
+// turned every switch off for a round) is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>

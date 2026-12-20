@@ -158,6 +158,12 @@ namespace CrewWorkPriorities
         /// <summary>The retired-key note was already written this server start.</summary>
         private static bool retiredNoted;
 
+        /// <summary>2.22.9 (§10.2 RESULT retired_keys, §10.3 設定 (a)): retired keys the settings files still set this server start.</summary>
+        internal static int RetiredFoundCount => retiredFound.Count;
+
+        /// <summary>2.22.9 (§10.3 設定 (a)): the retired-key note was written this server start.</summary>
+        internal static bool RetiredNoteSaid => retiredNoted;
+
         /// <summary>
         /// 2.22.9: the line text of an id with its values (Wiring sets it to Lines.Get; Foundation cannot see Crew). Null: the
         /// Traditional Chinese default below.

@@ -1,6 +1,6 @@
 // contract 2.22.1 (base commit). Owner after fan-out: P4 station. Its switches and numbers on <HomeFixes> in priorities.xml
-// (written by the base with its note; the owner keeps its attributes' lines of the note). cwp_board legacy turns every
-// switch off for the round (Fixes.LegacyRound).
+// (written by the base with its note; the owner keeps its attributes' lines of the note). 2.22.9: cwp_board legacy (which
+// turned every switch off for a round) is retired.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;HomeFixes&gt; (2.22.1 母港自主, SPEC §9): the station's spares, the surplus, the tidying, the docked summary and the departure. On by default; "false" is 2.22.0.</summary>

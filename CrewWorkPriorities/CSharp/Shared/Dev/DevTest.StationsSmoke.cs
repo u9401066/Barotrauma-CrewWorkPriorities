@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             }
             string size = entries.Count == 0 ? "沒有配裝項目" : $"每項平均看 {walked / (double)entries.Count:0} 件，整個清單 {Item.ItemList.Count} 件";
             string scope = entries.Count < all ? $"自動自檢抽 {entries.Count}／{all} 個" : $"{entries.Count} 個";
-            Check($"補貨索引：{scope}配裝項目的候選包含所有符合的物品、每件只算一次（{size}；perf {(Fixes.RestockPerf.On ? "開" : "關")}）", missed.Count == 0, string.Join("；", missed.Take(4)));
+            Check($"補貨索引：{scope}配裝項目的候選包含所有符合的物品、每件只算一次（{size}）", missed.Count == 0, string.Join("；", missed.Take(4)));
         }
 
         /// <summary>No bot holds two of Gun / Watch / Helm at once (a parked one beside the lease that parked it is allowed).</summary>

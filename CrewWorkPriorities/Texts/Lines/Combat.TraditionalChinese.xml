@@ -12,7 +12,6 @@
   <cwpline.combat.lane.rescue>[player]，我要出去救[name]，先別開砲！</cwpline.combat.lane.rescue>
   <cwpline.combat.lane.rescue.bot>[player]，[name]在你的砲口前面，先別開砲，我要出去救人！</cwpline.combat.lane.rescue.bot>
   <cwpline.combat.guard.player>[name]在[turret]的砲口前（約 [m] 公尺），這一砲先不發；射線清了就能開火。</cwpline.combat.guard.player>
-  <cwpline.combat.guard.howto>（CWP 防誤傷；要照樣開砲，把 priorities.xml 的 &lt;CombatFixes playerguard&gt; 設成 false。）</cwpline.combat.guard.howto>
   <cwpline.combat.lane.move>[player]，我擋到你的砲口了，馬上讓開！</cwpline.combat.lane.move>
   <cwpline.combat.guard.player.behind>[name]在[turret]的砲口後方（約 [m] 公尺，在砲彈的爆炸範圍內），這一砲先不發；射線清了就能開火。</cwpline.combat.guard.player.behind>
   <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->

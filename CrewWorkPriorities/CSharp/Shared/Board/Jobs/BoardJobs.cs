@@ -195,6 +195,12 @@ namespace CrewWorkPriorities
             return float.IsInfinity(seconds) ? Appraisal.Blocked("走不到") : new Appraisal(seconds, false, 0f, default, 0f, 0f);
         }
 
+        /// <summary>
+        /// 2.22.9 (K3 merge, NOTES-K3 §1, SPEC-2.22.9 §3.10): the budget a Job key's grant counts against (null: none). App
+        /// wires the escort's sortie budget (WaterFromAboard); Board names no feature, the group is a number.
+        /// </summary>
+        internal static Func<WorkKey, GrantBudget> JobBudget;
+
         /// <summary>The Job kind's spec: Board-solved, appraised and acted per job (the actuator runs it; the job's Ended after).</summary>
         public static KindSpec Spec() => new KindSpec(WorkKind.Job)
         {
@@ -206,6 +212,8 @@ namespace CrewWorkPriorities
             OnEnd = Ended,
             // 2.22.7 (K2): a job with its own fixed priority keeps it while leased (as Actuator.FixedPriority for an un-leased run).
             Band = (lease, objective, ruled) => leased.TryGetValue(lease, out var job) && job.Priority != null ? job.Priority() : float.NaN,
+            // 2.22.9 (K3 merge): read by the clearing's budget post-pass (WorkBoard.BudgetPass) before the grants are applied.
+            Budget = key => JobBudget != null ? JobBudget(key) : GrantBudget.NoBudget,
         };
 
         /// <summary>

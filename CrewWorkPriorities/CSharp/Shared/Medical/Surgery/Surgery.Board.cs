@@ -3,7 +3,7 @@
 // publishes the want as a BoardJob; the board's grant starts the operation with the granted medic (StartGranted) and a
 // close-up with the granted closer (CloseGranted). The closer's gate is PickCloser's old test (a caregiver first, then the
 // nearest, as a cost term in SurgeryJobs).
-// Ref R-9.4: FakeFishGames/Barotrauma v1.15.40.0 Characters/AI/Objectives/AIObjectiveRescueAll.cs IsValidTarget (idea only:
+// Ref R133: FakeFishGames/Barotrauma v1.15.40.0 Characters/AI/Objectives/AIObjectiveRescueAll.cs IsValidTarget (idea only:
 // vanilla's medic loop treats whoever CWP's own jobs leave; nothing copied).
 using Barotrauma;
 using System.Collections.Generic;

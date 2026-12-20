@@ -21,11 +21,8 @@ namespace CrewWorkPriorities
             var arm = ArmOf(character);
             if (arm == null) { return false; }
             if (!Calm()) { return false; }
-            var current = manager.CurrentObjective;
             // 2.21: the common part through the roster.
-            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
-                !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "Sidearm.TryStart", legacy)) { return false; }
+            if (!RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub, FreeClaims.None), "Sidearm.TryStart")) { return false; }
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
             var held = Held(character, arm);
@@ -147,11 +144,8 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == recipient || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                var current = ai.ObjectiveManager.CurrentObjective;
                 // 2.21: the common part through the roster, the weapon's room as the site.
-                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
-                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-                if (!RosterSweep.Free(c, need, "Sidearm.Keyholder", legacy) || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
+                if (!RosterSweep.Free(c, need, "Sidearm.Keyholder") || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
                 if (HasTrip(c) || Bringing(c) || Armory.IsLocked(weapon, c)) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, weapon.WorldPosition);
                 if (d < bestDistance)

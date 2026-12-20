@@ -44,8 +44,7 @@ namespace CrewWorkPriorities
             var current = manager.CurrentObjective;
             bool wave2 = BoardJobs.Wave2;
             // 2.21: the common part through the roster (2.22.7: on the board, the board's).
-            bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.ReshelvePriority);
-            if (!wave2 && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.ReshelvePriority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Storage.TryReshelve", legacy)) { return false; }
+            if (!wave2 && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.ReshelvePriority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "Storage.TryReshelve")) { return false; }
             if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
             if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);

@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void PerfSmoke()
         {
-            if (!Fixes.RuntimeSlicer.On || !FrameDriver.Alive) { return; }
+            if (!FrameDriver.Alive) { return; }
             double now = Timing.TotalTime;
             PhasesRan(now);
             // With the slicer on, every lazy run is a fallback (the slicer switched on mid-round: the runs before are not).

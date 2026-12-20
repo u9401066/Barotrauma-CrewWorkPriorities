@@ -236,12 +236,9 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                var current = manager.CurrentObjective;
                 // 2.21: the common part through the roster. The carry goes into our station: far work for a tethered bot.
-                bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) && Executor.Trips.Active(manager, out _) == null &&
-                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RestockPriority);
                 var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.RestockPriority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.Caregiver | FreeClaims.Trip);
-                if (!RosterSweep.Free(c, need, "Upkeep.PickCarrier", legacy)) { continue; }
+                if (!RosterSweep.Free(c, need, "Upkeep.PickCarrier")) { continue; }
                 if (!WorldState.IsAboard(c, mainSub) || c.LockHands) { continue; }
                 if (manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c) || RoundHolds(c)) { continue; }
                 if (!item.IsInteractable(c) || Armory.IsLocked(item, c) || (item.Container != null && !item.Container.HasAccess(c))) { continue; }

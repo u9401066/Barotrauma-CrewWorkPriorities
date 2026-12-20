@@ -66,14 +66,8 @@ namespace CrewWorkPriorities
             public float Wasted, HoldSeconds;
         }
 
-        /// <summary>
-        /// cwp_board legacy's round-only switch (BoardKinds.Legacy sets it; cleared at the next round): the warden and its
-        /// fixes off for the round, as &lt;ReactorFuel warden="false"&gt; (2.20.7 exactly), without touching the settings.
-        /// </summary>
-        public static bool Legacy;
-
-        /// <summary>The warden setting is on and not switched off for the round.</summary>
-        internal static bool WardenOn => Settings.Warden && !Legacy;
+        /// <summary>The warden setting is on (2.22.9: cwp_board legacy, which switched it off for a round, is retired).</summary>
+        internal static bool WardenOn => Settings.Warden;
 
         /// <summary>The wardens by reactor (at most one live lease at a time: IMPL 5.3).</summary>
         private static readonly Dictionary<Item, Warden> wardens = new Dictionary<Item, Warden>();
@@ -202,7 +196,6 @@ namespace CrewWorkPriorities
         /// <summary>Round start: no warden, no record.</summary>
         private static void ResetWarden()
         {
-            Legacy = false;
             wardens.Clear();
             stuck.Clear();
             ResetWardenLog();

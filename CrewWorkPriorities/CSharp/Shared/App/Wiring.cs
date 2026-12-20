@@ -138,11 +138,16 @@ namespace CrewWorkPriorities
             Executor.Trips.DamageActive = () => DamageControl.Active;
             // 2.22.8 C0 (SPEC-2.22.8 §3.5, §6): the chart's door sides from the doorways (K2; true until then and with doorboard off).
             HullChart.DoorSide = Doorways.OpenableFrom;
+            // 2.22.9 (K3 merge, NOTES-K3 §1, §3.10): the crew sortie's open hands count against the WaterFromAboard budget with
+            // the water places (the clearing's budget post-pass reads the Job kind's spec).
+            BoardJobs.JobBudget = Escort.SortieBudget;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run). // R34 legacy jobswave2
+            // R36 kept jobswave2 2.22.10
             BoardJobs.LegacyClaim = (bot, job, objective, lapse) =>
             {
                 var key = job.Offer.Key;
+                // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, (ErrandSource)key.Sub, key.Target, job.Offer.Label, job.Offer.Source, job.Offer.Class,
                     Barotrauma.Entity.FindEntityByID((ushort)job.Offer.SiteHull) as Barotrauma.Hull, objective, held: () => BoardJobs.Holder(key) == bot, lapse: lapse);
             };

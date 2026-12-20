@@ -97,13 +97,6 @@ namespace CrewWorkPriorities
             Claims = claims;
         }
 
-        /// <summary>
-        /// Transitional (2.22.9 K1): a swept site's need with its own threshold and claims (Errand, Upkeep class unless given),
-        /// built by K2-K4 owners until their merges use the constructor; deleted at the K1 merge once LINT R36 shows no caller.
-        /// </summary>
-        public static FreeNeed Legacy(float busyAbove, FreeClaims claims = FreeClaims.None, FreeFlags flags = FreeFlags.None, Hull site = null,
-            WorkClass cls = WorkClass.Upkeep, WorkKind kind = WorkKind.Errand) => new FreeNeed(kind, cls, busyAbove, site, flags, claims);
-
         /// <summary>The same need with <paramref name="extra"/> flags added (a site's life-floor pass).</summary>
         public FreeNeed With(FreeFlags extra) => new FreeNeed(Kind, Class, BusyAbove, Site, Flags | extra, Claims);
 

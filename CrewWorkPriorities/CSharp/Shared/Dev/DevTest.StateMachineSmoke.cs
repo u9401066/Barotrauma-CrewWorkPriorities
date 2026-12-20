@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             StateMachineSmokeBots(now);
             StateMachineSmokeLeases();
             // 2.22.5 (integrator, NOTES-K3 §1.6): the escort and reactor-warden mirrors saw no move their tables refuse.
-            if (Fixes.MachineMirrors.On) { Check("狀態機：陪同與顧爐鏡像沒有不合法的轉移", Mirrors.Illegal == 0, $"不合法 {Mirrors.Illegal} 次"); }
+            Check("狀態機：陪同與顧爐鏡像沒有不合法的轉移", Mirrors.Illegal == 0, $"不合法 {Mirrors.Illegal} 次");
             int unreported = Outcomes.Unreported();
             Check("狀態機：逾時的都有報", unreported == 0, $"逾時未報 {unreported}");
             if (ShipMode.Live && ShipMode.Mode == ShipModeState.Combat)
@@ -78,7 +78,6 @@ namespace CrewWorkPriorities
         /// <summary>Each mirrored live lease's phase is its state's (only with &lt;MachineFixes leasemachine&gt; on and some lease mirrored).</summary>
         private static void StateMachineSmokeLeases()
         {
-            if (!Fixes.MachineLease.On) { return; }
             int mirrored = 0, unmirrored = 0;
             var off = new List<string>();
             foreach (var lease in Leases.All())
