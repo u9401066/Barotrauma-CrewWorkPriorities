@@ -107,10 +107,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The owner claims <paramref name="reactor"/>'s controls: it is watched and an operate or swap offer stands on it (Cool,
-        /// PowerUp, Auto or Swap; not the warden's Ward). Unwatched reactors and quiet ones are left to vanilla.
+        /// PowerUp, Auto or Swap; not the warden's Ward), or (recheck 2, r2a-3) the held seat is running or switching to one of
+        /// those. Unwatched reactors, quiet ones and the warden's Ward are left to vanilla (D-8.31).
         /// </summary>
         internal static bool OwnerClaims(Item reactor) =>
-            OwnerOn && reactor != null && watches.TryGetValue(reactor, out var watch) && watch.Seat.Published && watch.Seat.Mode != ReactorMode.Ward;
+            OwnerOn && reactor != null && watches.TryGetValue(reactor, out var watch) &&
+            ((watch.Seat.Published && watch.Seat.Mode != ReactorMode.Ward) || ClaimsControls(watch.Seat.Exec) || ClaimsControls(watch.Seat.Pending));
+
+        /// <summary>A seat mode that has the owner at the controls or the rods (Cool, PowerUp, Auto, Swap).</summary>
+        private static bool ClaimsControls(ReactorMode mode) => mode is ReactorMode.Cool or ReactorMode.PowerUp or ReactorMode.Auto or ReactorMode.Swap;
 
         /// <summary>The round line (§10.2): "反應爐：主人 n 人次（看守 a、降溫 b、上電 c、換燃料 d、改自動 e、撤離 f）；讓出 y；非主人操作歸 0 z；玩家設定保留 p".</summary>
         internal static string OwnerRoundLine()
@@ -136,8 +141,9 @@ namespace CrewWorkPriorities
                 if (item.Removed) { continue; }
                 var seat = watch.Seat;
                 var owner = OwnerOf(item);
-                // Only while the owner claims the controls (review reactor-power-5): otherwise vanilla's own operate is allowed.
-                if (owner != null || OwnerClaims(item)) { CheckOthers(problems, watch, owner); }
+                // Only while the owner claims the controls (review reactor-power-5; recheck 2 r2a-3: a warden's Ward lease claims
+                // nothing): otherwise vanilla's own operate is allowed.
+                if (OwnerClaims(item)) { CheckOthers(problems, watch, owner); }
                 // (a') a held lease between executors is normal for a second; 15 s is a lost switch.
                 bool idle = owner != null && seat.Exec == NoExec && seat.Pending == NoExec && seat.Lease.State != LeaseState.Parked;
                 if (!idle) { idleSince.Remove(item); }

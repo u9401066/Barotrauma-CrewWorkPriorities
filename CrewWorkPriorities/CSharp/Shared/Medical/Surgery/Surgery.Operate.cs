@@ -81,6 +81,12 @@ namespace CrewWorkPriorities
 
         internal static Op OpOf(Character p) => p != null && ops.TryGetValue(p, out var op) ? op : null;
 
+        /// <summary>
+        /// Our bots' operation on <paramref name="p"/> is closing on purpose (aborted, or close-only): its suture closes an open
+        /// limb before the cavity's cures are done, by design (medical.xml: redo the wash later). Recheck 2 (r2c-1).
+        /// </summary>
+        internal static bool ClosingOnPurpose(Character p) => OpOf(p)?.Progress is { } pr && (pr.Aborting != null || pr.CloseOnly);
+
         /// <summary>The bot's hands are on an operation now (its surgeon, before it is finished): it holds no lease for it.</summary>
         internal static bool Operates(Character c)
         {

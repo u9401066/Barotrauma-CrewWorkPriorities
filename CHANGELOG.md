@@ -143,6 +143,15 @@ rule), no test server, no unit tests, no play. 2.22.8 adds no Harmony patch (90 
   starvedwhy name their dependency; the 電力 and 損管 domain cells describe 2.22.8.
 - Housekeeping: dead foam code and the unused `fire.team.foam` line removed; the de-identified 12-18 name; Derived-from
   headers on the two files that transcribe vanilla; the tool docs (A4, A8, CWP120, R35) match the rules.
+- Recheck: a water cover holder still fetching the gun aboard keeps its preparing tenure; a correct cover hand-over (the
+  holder down, wounded, off duty, out of rounds or ordered away) and a grant that could not be sent are not counted as
+  churn; the reactor owner enters a burning room only for a reactor in trouble (cool or power up), not for the Auto chore;
+  a warden only watching the fuel no longer zeroes the others' operate; PowerFeed reports a broken or fuelless reactor
+  instead of handing it to the owner; a door moved by an unknown source (a delayed circuit) gets the player-touch rule;
+  the fire team shares the extinguishers by need (every burning room its first hand, a trapped person's room first)
+  instead of by hull order; dose checks: no (5) for the suture of an aborted wash, no (1) when the surgical need went
+  away, no (2) for a probe or a blood test, blood draw or husk dose, the worn-needle warning no longer lost to the held
+  level's flicker, and (8) keeps one clock per patient in arrest.
 
 ## [2.22.7] - 2026-12-18
 

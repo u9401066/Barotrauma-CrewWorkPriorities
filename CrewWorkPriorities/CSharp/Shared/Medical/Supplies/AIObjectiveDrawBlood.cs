@@ -101,7 +101,9 @@ namespace CrewWorkPriorities
             Before = BloodBank.Vitals(Donor);
             Expected = BloodBank.EstimatedDraw(Donor);
             PacksBefore = BloodBank.PacksNow();
-            pack.ApplyTreatment(character, Donor, torso);
+            DoseLog.OwnUse++; // recheck 2 (r2c-3): not a rescuer's choice for check (2)
+            try { pack.ApplyTreatment(character, Donor, torso); }
+            finally { DoseLog.OwnUse--; }
             DrawnAt = Timing.TotalTime;
             IsCompleted = true;
         }

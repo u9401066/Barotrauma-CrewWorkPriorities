@@ -177,24 +177,28 @@ namespace CrewWorkPriorities
             var winner = DoorIntents.Winner(door);
             var want = door.IsOpen ? DoorWant.Close : DoorWant.Open;
             string why = null;
-            bool player = false;
+            bool player = false, said = false;
             if (winner.Want != want)
             {
                 why = winner.IsEmpty ? "沒有人要動這扇門了" : $"和決定不符（{DoorIntents.WinnerWords(door)}）";
             }
-            else if (DoorTouch.Last(door, out var source, out double at) && source == DoorSource.Player)
+            // Recheck 2 (r2b-1): an unknown source is the safe side, treated as a player's move (DoorRules.PlayerLike).
+            else if (DoorTouch.Last(door, out var source, out double at) && DoorRules.PlayerLike(source))
             {
                 double ago = now - at;
                 var who = DoorTouch.LastUser(door);
-                if (ago < DoorRules.TouchSeconds) { why = $"玩家 {who?.Name ?? "?"} {ago:0} 秒前{(door.IsOpen ? "開" : "關")}的（未滿 {DoorRules.TouchSeconds:0} 秒）"; }
-                else if (ago < DoorRules.PlayerHold && winner.Layer != Layer.Life) { why = $"玩家 {who?.Name ?? "?"} {ago:0} 秒前{(door.IsOpen ? "開" : "關")}的（未滿 {DoorRules.PlayerHold:0} 秒，不是人命）"; }
+                string by = source == DoorSource.Player ? $"玩家 {who?.Name ?? "?"}" : "不明來源（當作玩家）";
+                if (ago < DoorRules.TouchSeconds) { why = $"{by} {ago:0} 秒前{(door.IsOpen ? "開" : "關")}的（未滿 {DoorRules.TouchSeconds:0} 秒）"; }
+                else if (ago < DoorRules.PlayerHold && winner.Layer != Layer.Life) { why = $"{by} {ago:0} 秒前{(door.IsOpen ? "開" : "關")}的（未滿 {DoorRules.PlayerHold:0} 秒，不是人命）"; }
                 player = why != null;
+                // door.player says "you just opened it": only when a player is known to have moved it.
+                said = source == DoorSource.Player;
             }
             if (why == null) { return null; }
             if (player) { RefusedPlayer++; }
             else { RefusedWinner++; }
             Note(door, why, now);
-            if (player) { SayPlayer(door, bot, now); }
+            if (player && said) { SayPlayer(door, bot, now); }
             return why;
         }
 

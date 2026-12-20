@@ -245,7 +245,8 @@ namespace CrewWorkPriorities
         private static string Blocked(Door door, in DoorIntent win, double now)
         {
             if (door.IsBroken || door.IsStuck || door.IsJammed) { return "門壞了或卡死"; }
-            if (!DoorTouch.Last(door, out var source, out double at) || source != DoorSource.Player) { return null; }
+            // Recheck 2 (r2b-1): an unknown source is treated as a player's move (the gate refuses it the same way).
+            if (!DoorTouch.Last(door, out var source, out double at) || !DoorRules.PlayerLike(source)) { return null; }
             double ago = now - at;
             if (ago < DoorRules.TouchSeconds) { return "玩家剛動過"; }
             return ago < DoorRules.PlayerHold && win.Layer != Layer.Life ? "玩家剛動過（不是人命）" : null;

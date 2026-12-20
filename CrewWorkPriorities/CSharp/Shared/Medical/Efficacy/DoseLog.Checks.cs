@@ -110,7 +110,8 @@ namespace CrewWorkPriorities
         private static void LifeCheck(Entry e)
         {
             var p = e.Patient;
-            if (!Resuscitation.Settings.LifeFirst || Surgery.Operating(p) || !Resuscitation.LifeCase(p)) { return; }
+            // Recheck 2 (r2c-3): CWP's own non-rescue uses (blood test, blood draw, husk dose) aren't the rescuer's choice.
+            if (OwnUse > 0 || !Resuscitation.Settings.LifeFirst || Surgery.Operating(p) || !Resuscitation.LifeCase(p)) { return; }
             var life = Resuscitation.LifeAfflictions(p);
             if (life.Count == 0 || (e.For != null && life.Contains(e.For.Identifier)) || Resuscitation.IsLifeSaver(e.Item, p)) { return; }
             foreach (var bleeder in Resuscitation.SaversFor(Bleeding)) { if (bleeder == e.Item) { return; } }
@@ -156,7 +157,9 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            if (e.Item == rules.Close && MedicalKnowledge.StrengthAt(health, CaviClean, e.Limb) > 0f && MedicalKnowledge.StrengthAt(health, InfectedCavity, e.Limb) > 0f)
+            // Recheck 2 (r2c-1): an aborted or close-only operation sutures mid-wash by design (Surgery.Steps.Next: Move.Close).
+            if (e.Item == rules.Close && !Surgery.ClosingOnPurpose(e.Patient) &&
+                MedicalKnowledge.StrengthAt(health, CaviClean, e.Limb) > 0f && MedicalKnowledge.StrengthAt(health, InfectedCavity, e.Limb) > 0f)
             {
                 Violation(5, e.Patient, e.Item, "腹腔還在清洗就縫合", e.Line);
                 return;

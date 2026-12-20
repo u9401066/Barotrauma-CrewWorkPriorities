@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
                 source = DoorSource.Bot;
                 who = gateBot;
                 // Self-check 門 (b): a Job write moved a door a player moved within TouchSeconds (the gate should have refused it).
-                if (gateWriter == DoorWriter.Job && m.Source == DoorSource.Player && now - m.At < DoorRules.TouchSeconds) { TouchViolations++; }
+                if (gateWriter == DoorWriter.Job && DoorRules.PlayerLike(m.Source) && now - m.At < DoorRules.TouchSeconds) { TouchViolations++; }
             }
             else if (PressedNow(door.Item, now, out who)) { source = Of(who); }
             else if (FromSignal(door, now, out who, out source)) { viaSignal = true; }

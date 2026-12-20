@@ -97,6 +97,13 @@ namespace CrewWorkPriorities
                     promise.ZoneSince = double.NaN;
                     continue;
                 }
+                // Recheck 2 (r2c-2): the need went away before an operation started (internal bleeding clotted, someone else's
+                // surgery) or someone else has an incision open on him: the promise has nothing left to keep.
+                if (NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off")?.Surgical != true || SurgeryStatesOn(p))
+                {
+                    (done ??= new List<Character>()).Add(p);
+                    continue;
+                }
                 if (double.IsNaN(promise.ZoneSince)) { promise.ZoneSince = now; }
                 if (now - promise.ZoneSince < PromiseWait) { continue; }
                 (done ??= new List<Character>()).Add(p);

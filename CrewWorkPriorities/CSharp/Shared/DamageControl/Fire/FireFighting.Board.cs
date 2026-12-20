@@ -35,6 +35,19 @@ namespace CrewWorkPriorities
         /// <summary>Each hull's reading at its last publish (the team's journal line).</summary>
         private static readonly Dictionary<Hull, FireReading> readings = new Dictionary<Hull, FireReading>();
 
+        /// <summary>One burning hull's share of this second's publish (recheck 2, r2b-2: the extinguishers are shared by need).</summary>
+        private struct FirePlan
+        {
+            public Hull Hull;
+            public FireReading Reading;
+            public float Clock, Lives;
+            /// <summary>Hands wanted (0: no live run, only held keys kept), hands given within the extinguishers, held slots.</summary>
+            public int Want, Keys, Held;
+        }
+
+        /// <summary>Scratch for <see cref="Publish"/> (grown, never shrunk; no list built per second).</summary>
+        private static FirePlan[] plans = new FirePlan[8];
+
         /// <summary>&lt;BoardFixes fireboard&gt; for this round (latched at round start, as jobswave2; a legacy round turns it off at once).</summary>
         internal static bool FireBoardRound => (fireLatch ??= Fixes.FireBoard.On) && !Fixes.LegacyRound;
 
@@ -77,6 +90,8 @@ namespace CrewWorkPriorities
         /// keys (its team's hands, at most 3, within the working extinguishers), lives from FireStake × HandShare(slot); Life
         /// when someone who can't leave unaided is in it or next to it (D-8.26). A key a live lease holds is republished while
         /// the hull burns, and kept while its lease lives. No LINQ, no lambda, no list built (hot path).
+        /// Recheck 2 (r2b-2): the extinguishers are shared by need, not by hull order: every live hull gets its first hand before
+        /// any gets a second (Life, someone trapped, first; then by the stake's lives), then the second hands, then the third.
         /// </summary>
         internal static void Publish(double now)
         {
@@ -89,21 +104,42 @@ namespace CrewWorkPriorities
                 int homeRooms = HomeRooms();
                 int extinguishers = WorkingExtinguishers();
                 bool real = Fixes.RealClocks.On;
+                if (plans.Length < burning.Count) { plans = new FirePlan[Math.Max(burning.Count, plans.Length * 2)]; }
+                int n = 0;
                 for (int i = 0; i < burning.Count; i++)
                 {
                     var hull = burning[i];
-                    int k = 0;
-                    if (!FireSafety.Containing(hull) && LiveRun(hull))
-                    {
-                        k = Math.Min(Math.Min(Math.Max(1, TeamFor(hull)), MaxKeys), Math.Max(0, extinguishers));
-                        extinguishers -= k;
-                    }
-                    k = Math.Max(k, HeldSlots(hull));
-                    if (k <= 0) { continue; }
+                    bool live = !FireSafety.Containing(hull) && LiveRun(hull);
+                    int held = HeldSlots(hull);
+                    if (!live && held <= 0) { continue; }
                     float clock = ClockFor(hull);
                     var reading = Read(hull, w, aboard, homeRooms, clock);
                     readings[hull] = reading;
-                    float lives = FireStake.Lives(reading, w, aboard);
+                    var plan = new FirePlan
+                    {
+                        Hull = hull, Reading = reading, Clock = clock, Lives = FireStake.Lives(reading, w, aboard),
+                        Want = live ? Math.Min(Math.Max(1, TeamFor(hull)), MaxKeys) : 0, Held = held,
+                    };
+                    // Insertion in need order: trapped (Life) first, then the most lives (stable for equals: hull order).
+                    int at = n++;
+                    while (at > 0 && NeedsFirst(in plan, in plans[at - 1])) { plans[at] = plans[at - 1]; at--; }
+                    plans[at] = plan;
+                }
+                for (int hand = 0; hand < MaxKeys && extinguishers > 0; hand++)
+                {
+                    for (int p = 0; p < n && extinguishers > 0; p++)
+                    {
+                        if (plans[p].Want > hand) { plans[p].Keys++; extinguishers--; }
+                    }
+                }
+                for (int p = 0; p < n; p++)
+                {
+                    var hull = plans[p].Hull;
+                    int k = Math.Max(plans[p].Keys, plans[p].Held);
+                    if (k <= 0) { continue; }
+                    var reading = plans[p].Reading;
+                    float clock = plans[p].Clock;
+                    float lives = plans[p].Lives;
                     var cls = reading.Trapped ? WorkClass.Life : WorkClass.Ship;
                     var layer = reading.Trapped ? Layer.Life : Layer.Ship;
                     for (int s = 0; s < k; s++)
@@ -118,6 +154,7 @@ namespace CrewWorkPriorities
                     }
                 }
             }
+            for (int p = 0; p < plans.Length && plans[p].Hull != null; p++) { plans[p] = default; }
             offeredGone.Clear();
             foreach (var key in offered.Keys)
             {
@@ -133,6 +170,10 @@ namespace CrewWorkPriorities
                 if (holder != null && holder.Live && holder.Kind == WorkKind.FireTeam) { Leases.Release(holder, LeaseEnd.Released, "滅火隊改回 2.20.7 的挑選"); }
             }
         }
+
+        /// <summary>Plan <paramref name="a"/> gets its hand before <paramref name="b"/>: someone trapped first, then the most lives.</summary>
+        private static bool NeedsFirst(in FirePlan a, in FirePlan b) =>
+            a.Reading.Trapped != b.Reading.Trapped ? a.Reading.Trapped : a.Lives > b.Lives;
 
         /// <summary>
         /// The hull has a live Fire run (Detected to Working) with &lt;IncidentFixes fire&gt; on (a fire the feed hasn't read yet

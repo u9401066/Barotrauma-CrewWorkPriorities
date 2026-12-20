@@ -104,7 +104,6 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "傷患不在了");
                 return;
             }
-            Boarding.NoteCoverGrant(lease.Key);
             bool medic = WorldState.IsCaregiver(lease.Bot);
             var objective = Escort.SendGuard(lease.Bot, d.Patient, medic, $"把 {d.Patient.Name} 從敵船拖出來", d.Vessel);
             if (objective == null)
@@ -113,6 +112,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Executor.Bind(lease, objective);
+            Boarding.NoteCoverGrant(lease); // recheck 2 (r2a-5): a holder only once it was sent
             Grants++;
             d.Granted = true;
             d.Waiting.Remove(lease.Bot);

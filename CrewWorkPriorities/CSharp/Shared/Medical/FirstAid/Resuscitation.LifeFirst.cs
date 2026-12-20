@@ -103,8 +103,12 @@ namespace CrewWorkPriorities
             }
             if (life.Count == 0 || !life.Any(id => Obtainable(id, user, patient))) { return; }
             // Review medical-2: the dose check (2) asks exactly this decision (CutFor), not a looser "a saver is reachable".
-            if (lifeCuts.Count > 64) { lifeCuts.Clear(); }
-            lifeCuts[(patient, user)] = (Timing.TotalTime, life.First(id => Obtainable(id, user, patient)));
+            // Recheck 2 (r2c-3): only the rescuer's real list; a probe (RescueGate) or CWP's own look-up cuts nobody's choice.
+            if (Probing == 0 && !MedicalKnowledge.LookingUp)
+            {
+                if (lifeCuts.Count > 64) { lifeCuts.Clear(); }
+                lifeCuts[(patient, user)] = (Timing.TotalTime, life.First(id => Obtainable(id, user, patient)));
+            }
             int dropped = 0;
             foreach (var id in list.Keys.ToList())
             {

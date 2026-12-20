@@ -32,6 +32,12 @@ namespace CrewWorkPriorities
         public const double TouchSeconds = 10.0;
 
         /// <summary>
+        /// The player-touch rule's source (D-8.28 with D-8.6's safe side; recheck 2 r2b-1): a player, or nobody found upstream
+        /// (a delayed or sender-dropping circuit behind a player's button) is treated as one.
+        /// </summary>
+        public static bool PlayerLike(DoorSource source) => source is DoorSource.Player or DoorSource.Unknown;
+
+        /// <summary>
         /// The winning intent (§3.2): the highest layer (Life, then Ship, then Rest), then the most lives; a tie of layer and
         /// lives between an open and a close → Close (the safe side for water and fire, D-8.4, APPROX A-8.6); a tie of the same
         /// want → the earliest published. Empty intents are skipped; none left → an empty intent.

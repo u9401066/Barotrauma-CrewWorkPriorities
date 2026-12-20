@@ -178,7 +178,6 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "玩家不需要掩護了");
                 return;
             }
-            NoteCoverGrant(lease.Key);
             var player = cover.Player;
             bool water = cover.Vessel == 0;
             var objective = Escort.SendGuard(lease.Bot, player, false, water ? $"船外支援 {player.Name}" : $"登艦掩護 {player.Name}", cover.Vessel);
@@ -188,6 +187,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Executor.Bind(lease, objective);
+            NoteCoverGrant(lease); // recheck 2 (r2a-5): a holder only once it was sent
             // 2.22.5 (W1): a water cover's grant has its own line (water.go, the journal's threats and q; Boarding.WaterLines.cs).
             if (water)
             {

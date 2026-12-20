@@ -244,12 +244,15 @@ namespace CrewWorkPriorities
         /// 2.22.8 review (reactor-power-1): the reactor's single owner may run <paramref name="reactor"/> although its room is in
         /// the bot's unsafe set: FireSafety is on, the room is unsafe only for its fire and the hand rule allows it
         /// (<see cref="HandMayOverride"/>, overheating when DamageControl says so). 2.22.7's PickHand rule, now for the owner.
+        /// Recheck 2 (r2a-2): only for a reactor in trouble (a need: the owner cools or powers it up), as 2.22.7's PickHand; the
+        /// Auto chore stays out of a burning room, and <see cref="ReactorIgnoreUnsafe"/> (which needs the need) agrees.
         /// </summary>
         internal static bool OwnerMayRunInFire(Character bot, Reactor reactor)
         {
             var room = reactor?.Item?.CurrentHull;
             if (!On || bot == null || room == null || !UnsafeOnlyForFire(bot, room)) { return false; }
-            return HandMayOverride(bot, reactor, DamageControl.Need(reactor.Item) == DamageControl.ReactorNeed.Overheat);
+            var need = DamageControl.Need(reactor.Item);
+            return need != DamageControl.ReactorNeed.None && HandMayOverride(bot, reactor, need == DamageControl.ReactorNeed.Overheat);
         }
 
         /// <summary>

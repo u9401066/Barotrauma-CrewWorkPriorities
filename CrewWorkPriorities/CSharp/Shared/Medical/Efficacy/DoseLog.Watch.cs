@@ -22,6 +22,12 @@ namespace CrewWorkPriorities
         private const double TourniquetFor = 300.0, NeedleFor = 600.0;
         /// <summary>The needle is wearing off below this (medical.xml's needlerenew rows renew it from here).</summary>
         private const float NeedleLow = 15f;
+        /// <summary>
+        /// The chest condition is there (recheck 2, r2c-4): below the levels the needle holds it at (pneumothorax about 15,
+        /// tamponade about 5, ±0.5 a second: medical.xml), so the held level never reads as gone between two looks. Pneumothorax
+        /// from the drain operation's from (5); tamponade from 1.
+        /// </summary>
+        private const float PneumothoraxThere = 5f, TamponadeThere = 1f;
         /// <summary>Seconds a worn needle with its affliction there is let be before the warning (a medic on the way).</summary>
         private const double NeedleGrace = 60.0;
         /// <summary>Seconds after an arrest begins the best medic may still be on other work (the board's next solve, the walk off a gun).</summary>
@@ -36,9 +42,13 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character, Identifier), double> since = new Dictionary<(Character, Identifier), double>();
         /// <summary>The (patient, state) episodes already reported (one line per episode).</summary>
         private static readonly HashSet<(Character, Identifier)> said = new HashSet<(Character, Identifier)>();
-        /// <summary>Since when someone of the crew has been in arrest (NaN: nobody), and whether (8) spoke for this arrest.</summary>
-        private static double arrestSince = double.NaN;
-        private static bool arrestSaid;
+        /// <summary>
+        /// Each crew member in arrest now: since when, and whether (8) spoke for this arrest (recheck 2, r2c-5: per patient, so
+        /// an overlapping arrest has its own grace and its own line). Dropped when the patient no longer needs CPR.
+        /// </summary>
+        private static readonly Dictionary<Character, (double Since, bool Said)> arrests = new Dictionary<Character, (double, bool)>();
+        /// <summary>Scratch: patients whose arrest ended.</summary>
+        private static readonly List<Character> arrestGone = new List<Character>();
         /// <summary>Patients a chest needle was in while their tamponade or pneumothorax was there (review medical-5).</summary>
         private static readonly HashSet<Character> hadNeedle = new HashSet<Character>();
 
@@ -51,8 +61,7 @@ namespace CrewWorkPriorities
             since.Clear();
             said.Clear();
             hadNeedle.Clear();
-            arrestSince = double.NaN;
-            arrestSaid = false;
+            arrests.Clear();
             Warnings = 0;
         }
 
@@ -83,10 +92,12 @@ namespace CrewWorkPriorities
                 Temporary(c, Tourniqueted, TourniquetItem, MedicalKnowledge.StrengthAt(health, Tourniqueted, null) > 0f, TourniquetFor, planned, now, "止血帶");
                 float needle = MedicalKnowledge.StrengthAt(health, NeedleC, null);
                 Temporary(c, NeedleC, NeedleItem, needle > 0f, NeedleFor, planned, now, "胸針");
-                bool chest = MedicalKnowledge.StrengthAt(health, Tamponade, null) >= 5f || MedicalKnowledge.StrengthAt(health, Pneumothorax, null) >= NeedleLow;
+                bool chest = MedicalKnowledge.StrengthAt(health, Tamponade, null) >= TamponadeThere ||
+                    MedicalKnowledge.StrengthAt(health, Pneumothorax, null) >= PneumothoraxThere;
                 // Review medical-5: only a needle that was in wears off; a patient who never had one isn't warned about it.
+                // Recheck 2 (r2c-4): forgotten only once both the needle and the condition are gone.
                 if (needle > 0f && chest) { hadNeedle.Add(c); }
-                else if (!chest) { hadNeedle.Remove(c); }
+                else if (needle <= 0f && !chest) { hadNeedle.Remove(c); }
                 WornNeedle(c, chest && hadNeedle.Contains(c) && needle < NeedleLow, needle, now);
             }
         }
@@ -143,29 +154,43 @@ namespace CrewWorkPriorities
         /// <summary>
         /// (8) With arrestfirst: someone of the crew aboard needs CPR (Resuscitation.NeedsCpr), nobody holds their Treat lease or
         /// does CPR on them, and after <see cref="ArrestGrace"/> s the best medic where they are (Resuscitation.TopMedic) holds
-        /// work below Life and Ship (a gun, a watch, a craft, a chore) without a player's order. Once per arrest.
+        /// work below Life and Ship (a gun, a watch, a craft, a chore) without a player's order. Once per arrest, each patient on
+        /// its own clock (recheck 2, r2c-5).
         /// </summary>
         private static void WatchArrest(double now)
         {
             if (!Fixes.CareArrestFirst.On || !Resuscitation.AnyCrewArrest())
             {
-                arrestSince = double.NaN;
-                arrestSaid = false;
+                arrests.Clear();
                 return;
             }
-            if (double.IsNaN(arrestSince)) { arrestSince = now; }
-            if (arrestSaid || now - arrestSince < ArrestGrace) { return; }
-            // Review medical-3/4: the patient needs CPR and is aboard; the top medic is one where the patient is; not when the
-            // board already sent someone (the patient's Treat lease is held) or someone is doing CPR on them now.
-            var patient = Resuscitation.CrewNeedingCpr();
-            if (patient == null || Leases.Holder(Patients.TreatKey(patient)) is BoardLease { Live: true } || PlayerWatch.Treating(patient) != null) { return; }
-            var medic = Resuscitation.TopMedic(patient);
-            if (medic?.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null) { return; }
-            var lease = Leases.Of(medic);
-            if (lease == null || lease.Class == WorkClass.Life || lease.Class == WorkClass.Ship) { return; }
-            arrestSaid = true;
-            Violation(8, patient, Identifier.Empty, $"{patient.Name} {Resuscitation.ArrestOf(patient) ?? "心跳停止"} {now - arrestSince:0} 秒，醫療最高的 {medic.Name}（醫療 {medic.GetSkillLevel(Tags.MedicalSkill):0}）還在做 {lease.Key.Kind}",
-                LastLineFor(patient));
+            arrestGone.Clear();
+            foreach (var c in arrests.Keys) { if (!CrewArrest(c)) { arrestGone.Add(c); } }
+            for (int i = 0; i < arrestGone.Count; i++) { arrests.Remove(arrestGone[i]); }
+            foreach (var patient in Character.CharacterList)
+            {
+                if (!CrewArrest(patient)) { continue; }
+                if (!arrests.TryGetValue(patient, out var arrest)) { arrests[patient] = arrest = (now, false); }
+                if (arrest.Said || now - arrest.Since < ArrestGrace) { continue; }
+                // Review medical-3/4: the patient needs CPR and is aboard; the top medic is one where the patient is; not when the
+                // board already sent someone (the patient's Treat lease is held) or someone is doing CPR on them now.
+                if (Leases.Holder(Patients.TreatKey(patient)) is BoardLease { Live: true } || PlayerWatch.Treating(patient) != null) { continue; }
+                var medic = Resuscitation.TopMedic(patient);
+                if (medic?.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null) { continue; }
+                var lease = Leases.Of(medic);
+                if (lease == null || lease.Class == WorkClass.Life || lease.Class == WorkClass.Ship) { continue; }
+                arrests[patient] = (arrest.Since, true);
+                Violation(8, patient, Identifier.Empty, $"{patient.Name} {Resuscitation.ArrestOf(patient) ?? "心跳停止"} {now - arrest.Since:0} 秒，醫療最高的 {medic.Name}（醫療 {medic.GetSkillLevel(Tags.MedicalSkill):0}）還在做 {lease.Key.Kind}",
+                    LastLineFor(patient));
+            }
+        }
+
+        /// <summary>One of our crew aboard our sub or station who needs CPR now (Resuscitation.CrewNeedingCpr's test, per patient).</summary>
+        private static bool CrewArrest(Character c)
+        {
+            if (c == null || c.Removed || !Patients.IsCrew(c) || !c.IsHuman || !Resuscitation.NeedsCpr(c)) { return false; }
+            var place = Sides.PlaceOf(c);
+            return place == Place.Home || place == Place.Station;
         }
     }
 }

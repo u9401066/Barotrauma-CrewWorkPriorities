@@ -92,7 +92,9 @@ namespace CrewWorkPriorities
                 return;
             }
             var torso = Target.AnimController?.GetLimb(LimbType.Torso) ?? Target.AnimController?.MainLimb;
-            analyser.ApplyTreatment(character, Target, torso);
+            DoseLog.OwnUse++; // recheck 2 (r2c-3): not a rescuer's choice for check (2)
+            try { analyser.ApplyTreatment(character, Target, torso); }
+            finally { DoseLog.OwnUse--; }
             if (BloodTypes.Known(Target) == null) { Fail("分析儀沒有結果"); }
         }
 

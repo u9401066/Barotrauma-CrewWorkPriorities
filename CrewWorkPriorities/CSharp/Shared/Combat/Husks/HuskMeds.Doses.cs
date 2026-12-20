@@ -129,7 +129,9 @@ namespace CrewWorkPriorities
         {
             var limb = patient.AnimController?.GetLimb(LimbType.Torso) ?? patient.AnimController?.MainLimb;
             string name = dose.Name;
-            dose.ApplyTreatment(user, patient, limb);
+            DoseLog.OwnUse++; // recheck 2 (r2c-3): not a rescuer's choice for check (2)
+            try { dose.ApplyTreatment(user, patient, limb); }
+            finally { DoseLog.OwnUse--; }
             string why = treat ? $"壓住寄生蟲（{infection:0}%）" : "近身接觸畫皮，預防";
             Log.Line(user == patient
                 ? $"[CWP 防疫] {user.Name}：自己打了 {name}（{why}）"

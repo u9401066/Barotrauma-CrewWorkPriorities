@@ -43,6 +43,12 @@ namespace CrewWorkPriorities
         /// <summary>Bot doses logged this round.</summary>
         internal static int Logged { get; private set; }
 
+        /// <summary>
+        /// Above 0 inside a CWP objective's own item use that is no rescue (the blood test, the blood draw, a husk dose): check
+        /// (2) judges the rescuer's choice, so it skips these (recheck 2, r2c-3). Set around the ApplyTreatment call (synchronous).
+        /// </summary>
+        internal static int OwnUse;
+
         /// <summary>Clears the round (Efficacy's module reset).</summary>
         internal static void Reset()
         {

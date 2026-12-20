@@ -125,6 +125,9 @@ namespace CrewWorkPriorities
                 var reactor = f.Source.GetComponent<Barotrauma.Items.Components.Reactor>();
                 if (!ReactorOwner.On) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐主人關閉）"); }
                 else if (reactor != null && reactor.LastUserWasPlayer) { Answered(f, PowerFeed.Answer.Other, "只回報（玩家最後手動設定，不碰）"); }
+                // Recheck 2 (r2a-4): the owner's own conditions (OwnerStep: Reading's sourceDown, the withdraw for a broken reactor).
+                else if (f.Source.Condition <= 0f) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐壞了，修理是損管的工作）"); }
+                else if (reactor != null && reactor.AvailableFuel <= 0f && !DamageControl.FuelAboard) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐沒有燃料，船上也沒有燃料棒）"); }
                 else { Answered(f, PowerFeed.Answer.Reactor, "交給反應爐主人上電"); }
                 return;
             }

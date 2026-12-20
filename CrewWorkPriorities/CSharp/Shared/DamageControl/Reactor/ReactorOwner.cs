@@ -43,14 +43,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot may run an autonomous (un-ordered) operate objective on <paramref name="reactor"/>: the owner is off, it is
-        /// the owner, or the owner does not claim the reactor (not watched, e.g. the home station's; or no owner lease and no
-        /// operate or swap offer standing). PriorityRules sets the others' to 0 (2.22.8 review reactor-power-5, D-8.31).
+        /// the owner, or the owner does not claim the reactor's controls (not watched, e.g. the home station's; no operate or swap
+        /// offer standing and the held seat in none of those modes: a warden only watching the fuel claims nothing, recheck 2
+        /// r2a-3). PriorityRules sets the others' to 0 (2.22.8 review reactor-power-5, D-8.31).
         /// </summary>
         internal static bool MayOperate(Character bot, Item reactor)
         {
             if (!On || reactor == null) { return true; }
-            var owner = ReactorFuel.OwnerOf(reactor);
-            return owner == bot || (owner == null && !ReactorFuel.OwnerClaims(reactor));
+            return ReactorFuel.OwnerOf(reactor) == bot || !ReactorFuel.OwnerClaims(reactor);
         }
 
         /// <summary>The round line (§10.2 反應爐; "" while the owner is off and never granted).</summary>
