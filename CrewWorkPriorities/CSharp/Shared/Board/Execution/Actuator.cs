@@ -315,7 +315,7 @@ namespace CrewWorkPriorities
         /// <summary>The module: the round reset of the actuator, the failure memory and the board's jobs.</summary>
         internal static Module Register() => new Module("執行器")
         {
-            Reset = () => { Reset(); FailMemory.Reset(); Labels.Reset(); BoardJobs.Reset(); RoundReset?.Invoke(); },
+            Reset = () => { Reset(); FailMemory.Reset(); ItemBackoff.Clear(); Labels.Reset(); BoardJobs.Reset(); RoundReset?.Invoke(); },
         };
 
         /// <summary>The features' round resets that ride on this module (App connects them: the checklist, salvage, the misses).</summary>

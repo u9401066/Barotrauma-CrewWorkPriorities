@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// Group 舊路徑 (§10.3): (a) every isolation has its line and its kind stays off; (b) the schema has no Restore switch
-        /// outside Fixes.KeptRestore (the Tier B switches kept until 2.22.10), and every kept one is still declared.
+        /// outside Fixes.KeptRestore (the Tier B switches kept until 2.23, 2.22.10 D-10.1), and every kept one is still declared.
         /// </summary>
         private static void OldPathSmoke()
         {
@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
                 restore++;
                 if (!kept.Remove(s.Key)) { stray.Add(s.Key); }
             }
-            Check($"舊路徑 (b)：開關：還原 0（暫留 {Fixes.KeptRestore.Length}，2.22.10 決定）", stray.Count == 0 && kept.Count == 0,
+            Check($"舊路徑 (b)：開關：還原 0（暫留 {Fixes.KeptRestore.Length}，2.23 決定）", stray.Count == 0 && kept.Count == 0,
                 (stray.Count == 0 ? "" : $"不在暫留清單的還原開關 {stray.Count} 個：{string.Join("、", stray)}；")
                 + (kept.Count == 0 ? "" : $"KeptRestore 有 {kept.Count} 個沒有宣告：{string.Join("、", kept)}；")
                 + $"還原開關共 {restore} 個");

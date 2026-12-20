@@ -30,9 +30,12 @@ namespace CrewWorkPriorities
         /// that literal, so the patch list can read it) is the constructor with <paramref name="args"/>.
         /// <paramref name="finalizer"/> (2.21.0): runs after the original and every postfix, also when the original threw
         /// (a finalizer returning nothing lets the exception go on), with the same priority.
+        /// <paramref name="bodies"/> (2.22.10 C0, SPEC-2.22.10 §3.9, D-10.13): the old modules whose bodies a merged patch runs
+        /// ("急救不空轉", "血型"…), so the binding report can keep one record per old body; C0 records as before (one record
+        /// per call) and K1 records per body. Harmony still applies one patch: a failure turns every body off together.
         /// </summary>
         public void Patch(Type type, string method, Type host, string prefix = null, string postfix = null, Type[] args = null,
-            string transpiler = null, int priority = HarmonyLib.Priority.Normal, string finalizer = null)
+            string transpiler = null, int priority = HarmonyLib.Priority.Normal, string finalizer = null, string[] bodies = null)
         {
             MethodBase target = method == ".ctor" ? AccessTools.Constructor(type, args) : AccessTools.Method(type, method, args);
             // 2.22.0: every target is recorded for the load-time binding report (Bindings), bound or not; records only.

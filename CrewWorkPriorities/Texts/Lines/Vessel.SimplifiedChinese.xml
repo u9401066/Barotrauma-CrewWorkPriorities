@@ -10,4 +10,9 @@
   <cwpline.water.go>收到，我带武器出去支援[charge]！</cwpline.water.go>
   <cwpline.water.nobody>[player]，船上派不出人去支援你（[why]），先往船上撤！</cwpline.water.nobody>
   <cwpline.water.why.stay>不出舱的时段（敌船炮塔在射程内）</cwpline.water.why.stay>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
+  <cwpline.water.why.lane>会挡到炮火射界</cwpline.water.why.lane>
+  <cwpline.water.why.risk>外面太危险</cwpline.water.why.risk>
+  <cwpline.water.why.busy>人手都在忙</cwpline.water.why.busy>
+  <cwpline.water.why.nobody>没有人能出去</cwpline.water.why.nobody>
 </infotexts>

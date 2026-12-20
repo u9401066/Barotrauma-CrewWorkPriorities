@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
             if (findSafety == null || findSafety.Priority <= 0f) { return; }
             if (findSafety.currentSafeHull != null && !findSafety.cannotFindSafeHull && findSafety.SubObjectives.Any()) { return; }
             retry[bot] = now + Retry;
+            // V1 reflex: a stranded bot comes aboard (self-safety, 2.22.10 C0 tag)
             manager.AddObjective(new AIObjectiveComeAboard(bot, manager));
             Log.Line($"[CWP 回船] {bot.Name} 在船外 {now - since:0} 秒、找不到「安全」的房間 → 直接回主艦（有水或有敵人的房間也比待在海裡好）", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Return, "我在外面太久了，先回船上。", "cwpstranded", 120f);

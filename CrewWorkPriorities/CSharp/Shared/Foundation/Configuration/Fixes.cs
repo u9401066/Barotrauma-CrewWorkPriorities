@@ -150,15 +150,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.9 (C0, SPEC-2.22.9 §10.2): the switches on the round-start line by kind: "功能：words 開、…｜維運：…｜暫留還原
-        /// （2.22.10 決定）：…" (the Feature, Ops and kept Restore switches; retired ones are not registered). Off switches come
-        /// first in each part so a changed default stands out (2.22.9: cwp_board legacy and its "全關" round are gone).
+        /// （2.23 決定）：…" (the Feature, Ops and kept Restore switches; retired ones are not registered). Off switches come
+        /// first in each part so a changed default stands out (2.22.9: cwp_board legacy and its "全關" round are gone). 2.22.10
+        /// (C0, SPEC-2.22.10 §8.1, §10.2): <paramref name="moreFeatures"/> are module-section Features the caller words
+        /// ("出港召回 開（召回等待 90 秒）"), appended to the 功能 part (Foundation names no feature module).
         /// </summary>
-        public static string Describe()
+        public static string Describe(string moreFeatures = null)
         {
             var sb = new StringBuilder();
             Part(sb, "功能", SettingKind.Feature);
+            if (!string.IsNullOrEmpty(moreFeatures))
+            {
+                if (sb.Length == 0) { sb.Append("功能：").Append(moreFeatures); }
+                else { sb.Append('、').Append(moreFeatures); }
+            }
             Part(sb, "維運", SettingKind.Ops);
-            Part(sb, "暫留還原（2.22.10 決定）", SettingKind.Restore);
+            Part(sb, "暫留還原（2.23 決定）", SettingKind.Restore);
             return sb.Length == 0 ? "開關：沒有" : sb.ToString();
         }
 

@@ -3,8 +3,8 @@
 2.22.9 之後要做什麼、照什麼順序、每一步對船員有什麼改變。已經發布的內容在[更新紀錄](CHANGELOG.zh-TW.md)；2.22 這條線的
 理由在 [2.22 設計](docs/design/2.22-DESIGN.zh-TW.md)。[English](ROADMAP.md)
 
-**現況（2026-12-21）：** 2.22.8 已發布（標籤 `v2.22.8`，2026-12-21），2.22.9 已在 `dev-2.22` 做好並審查過（版本 2.22.9，還沒發布）；
-作者還沒玩過 2.22.8 或 2.22.9 的一局。
+**現況（2026-12-21）：** 2.22.8 已發布（標籤 `v2.22.8`，2026-12-21），2.22.9 已發布（2026-12-21）；
+作者還沒玩過 2.22.8 或 2.22.9 的一局。2.22.10 正在 `dev-2.22` 上做（C0 介面已凍結）。
 2.22.10 結束 2.22 這條線。到目前為止每個 2.22.x
 都只做了離線檢查，由作者在實際遊戲裡測。下面的版本號和日期是計畫，不是承諾：審查或實際玩的一局說還沒好，項目就往後移，
 而且會寫在這一頁。
@@ -96,7 +96,7 @@ D-8.1 到 D-8.41），刻意保留的有：`AIObjectiveSwapRod` 仍是主人換�
 
 ## 2.22.9：拆掉舊路徑和還原開關（D1）
 
-**做好並審查過（2026-12-21），還沒發布。** 改了什麼寫在[更新紀錄](CHANGELOG.zh-TW.md)。D2 在 2.22.6 的 12-18 回合就達成了（P1 0 秒、
+**2026-12-21 發布。** 改了什麼寫在[更新紀錄](CHANGELOG.zh-TW.md)。D2 在 2.22.6 的 12-18 回合就達成了（P1 0 秒、
 P2 0、執行器退回 0；2.22.7 和 2.22.8 的條目說「沒玩過」是錯的）。作者還沒玩過 2.22.8，所以照規格的退路，只退役有回合證據的還原開關。
 
 - 刪掉 `cwp_board legacy`、`WorkBoard.Guard` 的退路和舊的「有沒有空」判斷；出錯或關掉的種類把工作交給**原版**（隔離，一行紅字）。完成。
@@ -133,6 +133,25 @@ P2 0、執行器退回 0；2.22.7 和 2.22.8 的條目說「沒玩過」是錯�
   工作目標，見 VANILLA-NOTES 2.22.9）。
 - **D10 說明**：敵船的狀態維持監看（2.22.4 r2a-6）；保持的只有玩家命令、倒地、靠港。
 
+### 每一項去了哪裡（2.22.10 C0）
+
+SPEC-2.22.10 的工作包：K1 工作板核心、K2 醫療／砲位／導航、K3 損管與後勤、K4 文件。
+
+- 砲位和值班上工作板、`gun.none`、「砲位」回合行、A-9.1：**K2**（時間不夠時第一個延到 2.23）。
+- 整修和軍需官的行程表：**K3**。
+- 換燃料棒併進 `AIObjectiveSwap`、刪 `ClaimBook`：**2.23**（它們服務暫留的 `reactorowner`、`fireboard`、`doorboard`）。
+- 出艙時就補彈藥：**K3**（`armoryammo` 已改成功能開關，D-10.2）。
+- `armedwindow`、`escortgap`、`escortammo`、`stableline` 的即時檢查：**K2**（寫在 NOTES，由整合者加進 `Dev/`）。
+- `<Bed reason>` 和水中小隊的原因台詞 id：**K2**（C0 已加 `WhyId`、`why.*`、`water.why.*`）。
+- 反應爐的事故種類：**K3** 決定；沒有狀態機就 **2.23**，附原因。
+- `MindContext.StateScale` 和 `Pending.Neutral`：**K1**（死程式碼清單）。
+- `<ReactorFuel warden="false">` 的提早換：**K3** 決定（決定前說明維持「暫留，2.22.10 決定」）。
+- 53 個暫留的還原開關：**C0** 已決定（D-10.1，見下）：一個都不退役，5 個改成功能開關，48 個留到 2.23。
+- `evac.carry.suitlater` 和 board-2：**K3**（DivingGear），或附原因延到 2.23。
+- D10 說明（敵船的狀態維持監看）：**K4**（文件）。
+- `Modules.Patched`、每段舊程式一筆綁定紀錄：**K1** + **K2**；`Recovery.Tick` 搬進 `App/Wiring.cs`：**K3** + 整合者；
+  出港狀態機和庫存帳重算：**K3**。
+
 ### 計畫
 ## 2.22.10：整併
 
@@ -144,6 +163,11 @@ P2 0、執行器退回 0；2.22.7 和 2.22.8 的條目說「沒玩過」是錯�
 - 文件和在地化統一；更新紀錄彙整；README、工作坊說明和預覽圖更新；Steam 的更新說明維持在工作坊的字數上限內。
 
 ## 2.23 之後
+
+**暫留的還原開關（2.22.10，D-10.1）。** 作者沒有玩過 2.22.8 或 2.22.9 的回合，所以一個都沒有退役；每一個的原因寫在
+`Fixes.KeptRows`（「kept: no owner round on 2.22.8/2.22.9」加上 false 時還會跑什麼），放在設定視窗的「進階（暫留，2.23 決定）」頁。
+2.23 時，作者的一局裡開著、沒有退回或失敗行（A-9.5）的就退役；其中四個沒通過重新分類的規則（keepwatch、stableline、surgerycall、
+cleanupcrates：false 會跑較舊的規則）。這 48 個：jobswave2、fireboard、doorboard、reactorowner、weldboard、helpboard、dockhulls；outsideretry；2.22.6.1 的 playergates、surgerycall、prepsafe、coldstore、muzzlefrom、lanewall、laneshoo、combataside、handover、playercare、boardwater、ownsortie、switchrelay、fuelgens、refilltag；2.22.7 的 cleanupcrates、stationcap、stationspares、stationfuel、noplace、mainrepick、emptybin、shelfswap、cellsuse；2.22.8 的 armedwindow、covertenure、escortgap、escortammo、gunnergrace、stableline、keepwatch、opiateguard、lifefirst、needlerenew、deusizine、castbandage、bloodfit、missingnow、memokey、arrestfirst。換燃料棒併進 `AIObjectiveSwap`、刪 `ClaimBook` 跟著它們一起等。
 
 取自設計的缺口清單，還沒排順序：
 

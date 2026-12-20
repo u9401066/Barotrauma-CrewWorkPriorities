@@ -3,4 +3,9 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.harbor.summary>Docked [min] minutes; what we can't get at home: [missing].</cwpline.harbor.summary>
   <cwpline.harbor.putdown>Putting the station's things back first, then I'm coming aboard.</cwpline.harbor.putdown>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.3, §9): the departure recall (K3 speaks them; the old literal recall lines go). -->
+  <cwpline.departure.recall>We're casting off. Everyone in [place], back aboard!</cwpline.departure.recall>
+  <cwpline.departure.missing>Not back aboard yet: [list].</cwpline.departure.missing>
+  <cwpline.departure.left>We've left port; [list] still in [place].</cwpline.departure.left>
+  <cwpline.departure.who>[name] ([why])</cwpline.departure.who>
 </infotexts>

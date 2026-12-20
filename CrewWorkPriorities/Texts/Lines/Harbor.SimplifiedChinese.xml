@@ -3,4 +3,9 @@
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <cwpline.harbor.summary>停靠 [min] 分钟了，家里补不到的：[missing]。</cwpline.harbor.summary>
   <cwpline.harbor.putdown>站点的东西我先放回去，马上上船。</cwpline.harbor.putdown>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.3, §9): the departure recall (K3 speaks them; the old literal recall lines go). -->
+  <cwpline.departure.recall>要开船了，在[place]的人回船！</cwpline.departure.recall>
+  <cwpline.departure.missing>还没回船：[list]。</cwpline.departure.missing>
+  <cwpline.departure.left>已经离港，[list]还在[place]。</cwpline.departure.left>
+  <cwpline.departure.who>[name]（[why]）</cwpline.departure.who>
 </infotexts>

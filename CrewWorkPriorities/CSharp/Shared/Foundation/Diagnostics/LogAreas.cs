@@ -72,7 +72,9 @@ namespace CrewWorkPriorities
                 "收尾",
                 // 2.22.8 (C0, SPEC-2.22.8 §4.4, §10.1): 門 (DoorJob and the door gate), 焊補 (Seal's method choice); 火場, 反應爐 and
                 // 電力 are re-used.
-                "門", "焊補");
+                "門", "焊補",
+                // 2.22.10 (C0, SPEC-2.22.10 §4.4, F-20): 破洞 (the pump diagnosis, DamageControl.PumpWhy) had no area.
+                "破洞");
             Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
                 "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥",
                 // 2.22.6 (K4 merge, NOTES-K4 §3; K2): 醫藥 (crisis crafting, the medical self-checks), 醫療補丁 (the merged patches).
@@ -81,15 +83,20 @@ namespace CrewWorkPriorities
                 "給藥");
             Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
                 // 2.22.8 (C0, FIXPLAN-1218 §3.2): 砲口 (the armed window, the gunner's grace, the stable firing line).
-                "砲口");
+                "砲口",
+                // 2.22.10 (C0, F-20): 救援 (the extraction from an enemy vessel, Extract.Tag) had no area.
+                "救援");
             Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",
                 // 2.22.5 (C0, §10.1): 潛水衣 (the suit deadline). 查看 (the survey) is already Movement's (2.20 Investigation).
                 "潛水衣",
                 // 2.22.7 (C0, SPEC-2.22.7 §4.4, §10.1): 庫存 is the 2.22.1 tag (above); 拾回 (wreck and ruin salvage), 雜務 (the
                 // wave-2 chores), 採購 (the purchase list).
-                "拾回", "雜務", "採購");
-            Put(LogArea.Home, "哨站", "母港", "玩家要求");
+                "拾回", "雜務", "採購",
+                // 2.22.10 (C0, F-20): 戰後 (the post-battle list, PostBattle) had no area.
+                "戰後");
+            // 2.22.10 (C0, SPEC-2.22.10 §4.4, §10.1): 出港 (the departure machine and the recall).
+            Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港");
             Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
             // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.

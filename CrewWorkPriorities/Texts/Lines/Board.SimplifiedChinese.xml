@@ -43,4 +43,19 @@
   <cwpline.settings.retired.more>…等 [n] 项</cwpline.settings.retired.more>
   <cwpline.board.legacy.retired>cwp_board legacy 已在 2.22.9 退役：关掉某个功能现在就是原版行为。</cwpline.board.legacy.retired>
   <cwpline.board.isolated>[kind]连续出错，本回合交给原版：[why]。</cwpline.board.isolated>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.7, §9): the person form of a WhyId (Board/Journal/WhyWords.Person), "[name]（[why]）". -->
+  <cwpline.why.busy>在忙别的</cwpline.why.busy>
+  <cwpline.why.nobody>动不了</cwpline.why.nobody>
+  <cwpline.why.unreachable>走不到</cwpline.why.unreachable>
+  <cwpline.why.noskill>技能不够</cwpline.why.noskill>
+  <cwpline.why.notool>没有工具</cwpline.why.notool>
+  <cwpline.why.nogear>没有潜水装</cwpline.why.nogear>
+  <cwpline.why.noair>氧气不够</cwpline.why.noair>
+  <cwpline.why.danger>太危险</cwpline.why.danger>
+  <cwpline.why.ordered>被命令了</cwpline.why.ordered>
+  <cwpline.why.downed>倒下了</cwpline.why.downed>
+  <cwpline.why.cover>要等掩护</cwpline.why.cover>
+  <cwpline.why.saving>在救人</cwpline.why.saving>
+  <cwpline.why.other>原因不明</cwpline.why.other>
+  <cwpline.why.hurt>受伤</cwpline.why.hurt>
 </infotexts>

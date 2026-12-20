@@ -1,4 +1,4 @@
-﻿param([string]$Command = 'check', [switch]$NoBuild, [switch]$ServerOnly, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
+﻿param([string]$Command = 'check', [switch]$NoBuild, [switch]$ServerOnly, [switch]$Check, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
 # Checks of the source and the builds that need a compiler (the tool in tools\inspect, built when its source changed).
 #   .\inspect.ps1 check     the structure (structure.txt), the module index (docs\MODULES.md) and patchlist.txt against the
 #                           source; the pre-commit hook's INSPECT check and part of check-all.ps1. Builds first (-NoBuild: use the last builds). 2.22.3: the client
@@ -10,10 +10,31 @@
 #                           refactoring, keep the builds: copy tools\work\cwp_*.dll to another folder.
 #   .\inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]   2.22.2: replays recorded board solves with the mod's
 #                           own Domain code (tools\replay; <BoardFixes record>), for calibrating the weights only.
+#   .\inspect.ps1 deadcode [out.md]   2.22.10 (C0): members with no reference in the server or the client build (a report,
+#                           never a failure; inspect\DeadCode.cs). Builds both first (-NoBuild: use the last builds).
+#   .\inspect.ps1 docs [-Check]   2.22.10 (C0): the generated docs: the settings key list (work\settings.tsv), the machine
+#                           diagrams (replay machines --diagrams, K1) and python tools\docgen.py (K4; -Check compares, writes nothing).
 . "$PSScriptRoot\env.ps1"
 # 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
 #   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; the pre-commit hook runs it (MACHINES) when Domain\ or tools\replay changes, and check-all runs it.
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
+# 2.22.10 (C0, SPEC-2.22.10 §3.13, §4.4): docs runs the three generators in order; each says its own last line.
+if ($Command -eq 'docs') {
+    $failed = 0
+    $tsv = Join-Path $Work 'settings.tsv'
+    $settingsOut = @(& "$PSCommandPath" settings (Join-Path $ModSource 'CSharp\Shared') $tsv)
+    if ($LASTEXITCODE -ne 0) { $settingsOut; 'DOCS settings list failed'; $failed = 1 } else { $settingsOut | Select-Object -Last 1 }
+    $machinesOut = @(& "$PSCommandPath" replay machines --diagrams)
+    if ($LASTEXITCODE -ne 0) { $machinesOut; 'DOCS machines failed'; $failed = 1 } else { $machinesOut | Select-Object -Last 1 }
+    $docgen = Join-Path $PSScriptRoot 'docgen.py'
+    if (Test-Path $docgen) {
+        [string[]]$mode = if ($Check) { @('--check') } else { @() }
+        & python -I $docgen $Repo $tsv @mode
+        if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    }
+    else { 'DOCGEN tools\docgen.py not there yet' }
+    exit $failed
+}
 if ($Command -eq 'replay') {
     $replayOut = Join-Path $Work 'replay'
     $log = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o $replayOut 2>&1
@@ -32,6 +53,17 @@ if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $newest) {
     if ($LASTEXITCODE -ne 0) { $log; 'INSPECT build failed'; exit 1 }
 }
 $source = Join-Path $ModSource 'CSharp\Shared'
+# 2.22.10 (C0): deadcode compiles the server's and the client's builds (the rsp files build.ps1 writes).
+if ($Command -eq 'deadcode') {
+    if (-not $NoBuild) {
+        foreach ($target in @('DedicatedServer', 'Barotrauma')) {
+            $build = @(& "$PSScriptRoot\build.ps1" -Target $target)
+            if ($build[-1] -notmatch 'errors=0') { $build; exit 1 }
+        }
+    }
+    & dotnet $exe deadcode (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') (Join-Path $Work 'csc_luacs_Barotrauma.rsp') @Rest
+    exit $LASTEXITCODE
+}
 if ($Command -in 'check', 'update') {
     if (-not $NoBuild) {
         # 2.22.3: the client build too (its structure is checked below; client-only code is under #if CLIENT).

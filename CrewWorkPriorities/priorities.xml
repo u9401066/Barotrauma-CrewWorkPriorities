@@ -3246,7 +3246,7 @@
          退開結束時，迎戰迴圈裡的戰鬥改回原本的模式；爆炸只有在 1.6 公尺內才算近身被打；針筒槍這類原版不拿來打的槍不算「有槍」；
          誰上前線：代理醫官是保安時照樣上前線。
        2.22.2（SPEC M1）：2.21.3 的射手協同已移除，被纏鬥擋住的射手交給原版（停火時跟隨距離縮到 3–3.9 公尺、太近而後面有空間就後退）。
-         下面這些鍵不再讀取，舊設定檔留著只會在載入時提示一次「已移除」：meleeassist、assistrange、meleestick、callback、callbackhurt、
+         下面這些鍵不再讀取（2.22.10 起也不在退役清單裡，舊設定檔留著會被當成不認得的屬性提示）：meleeassist、assistrange、meleestick、callback、callbackhurt、
          standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee。零容忍停火、射手上限、開火紀律照舊。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組。
        2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
@@ -3280,7 +3280,7 @@
        2.22.8：escortammo="true"（12-18 遊戲紀錄 §3.2 8C-7）：護衛丟雜物換彈藥：戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。false＝沒空位就不帶。
        2.22.8：gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。false＝每次重算都可能換。
        2.22.8：stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。false＝2.22.7 的說法。
-       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝不補（2.22.7）。 -->
+       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝原版（沒有這個行為：不補）。2.22.10 起是功能開關（D-10.2）。 -->
   <CombatFixes standasideall="false" stayrange="80" stayhold="30" lanerange="100" lanewidth="1" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）。
@@ -3425,17 +3425,17 @@
          stationfuel：哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的量的燃料拿去換上，換上就改記成哨站的；
            F3：「… 去換上 醫用酒精（…，船上多的，轉給哨站）」。false＝等「補哨站備品」搬過去。
          stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要連到製氧機或進氣口才能自己充；哨站空的焊接燃料罐、液氧罐（是哨站的，不拿來回收，
-           要回收請搬上船）；用完的一次性氧氣電池（要拆請放進拆解箱）；能充的氧氣瓶遠超過哨站目標（3 倍以上）時提醒（留著充，滿的才賣得掉）。
+           要回收請搬上船）；用完的一次性氧氣電池（要拆請放進拆解箱）；能充的氧氣瓶遠超過哨站目標（3 倍以上）時提醒（留著充，滿的才賣得掉）。false＝原版（沒有這個行為：不多寫）。
          widthfold：聊天指令自己把全形字母、數字、標點（U+FF01–U+FF5E）和全形空白轉成半形。專用伺服器用 invariant 文化執行，
            原本靠的 NFKC 正規化在那裡什麼都不做，所以 12-18「！bring」「Brady；拿 鋼」「５」都讀不懂（自檢「P2 聊天指令文法」失敗 6 次）。
-           自檢「P2 聊天指令文法」多測「！拿 鋼 ５」「Brady；拿 鋼」，失敗時逐例寫出讀成什麼。false＝2.22.6（只靠 NFKC）。
+           自檢「P2 聊天指令文法」多測「！拿 鋼 ５」「Brady；拿 鋼」，失敗時逐例寫出讀成什麼。false＝原版（沒有這個行為：不自己轉半形，只剩兩邊都有的 NFKC）。
          endtags：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（cwporigin_*，要 <Empties origintags>）；
            船員身上帶著的算船上（下一回合船員從船上開始）。下一回合找到哨站時記回原處，哨站的 Gel Pack 留在口袋裡不會被當成船上的收進船上的櫃子。
            F3：「[CWP 回收] 回合結束時還停靠在 …：N 件放在另一邊的東西記在物品上…」；自檢「endtags 停靠中結束回合：放錯邊的東西都帶著原處記號」。
-           false＝2.22.6（只在離港時記）。
+           false＝原版（沒有這個行為：回合結束時不記；離港時照樣記）。2.22.10 起 stationadvice、widthfold、endtags 是功能開關（D-10.2）。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
        2.22.8：keepwatch="true"（12-18 遊戲紀錄 §3.1 8S-1）：留船值班不亂換人：值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。false＝2.22.7 的值班。
-       2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝2.22.7 的哨站照護。 -->
+       2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝原版（沒有這個行為：沒有哨站傷患的時限和讓開）。2.22.10 起是功能開關（D-10.2）。 -->
   <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
@@ -3476,14 +3476,15 @@
        record（預設 false）：每次求解寫一行 JSON 到 ModConfigs/CrewWorkPriorities/board/，給重播工具用。
        jobswave2（2.22.7）：收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、清製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定；false＝舊的各功能自己挑人。改了下一回合生效（不在工作進行中換執行方式）。
          開著時（12-18 遊戲紀錄）F3 裡哨站搬運、補貨到哨站、從哨站補寫成「母港搬運(…)」，手術台整備寫成「手術台整備(…)」，不再都叫「整理彈藥(…)」；損管時照樣延後。
-       false＝舊的各功能自己挑人（暫留，2.22.10 決定）；工作板關掉、隔離或 job 不開時不跑舊的挑人，交給原版。
-       2.22.8：fireboard="true"：救火隊由工作板決定：每間著火的房間依火勢需要幾個人，第二、三個人的份量減半、再減半；有人倒在火場時算人命等級；false＝舊的救火隊自己挑人（暫留，2.22.10 決定）。改了下一回合生效。
+       false＝舊的各功能自己挑人（暫留，2.23 決定）；工作板關掉、隔離或 job 不開時不跑舊的挑人，交給原版。
+       2.22.8：fireboard="true"：救火隊由工作板決定：每間著火的房間依火勢需要幾個人，第二、三個人的份量減半、再減半；有人倒在火場時算人命等級；false＝舊的救火隊自己挑人（暫留，2.23 決定）。改了下一回合生效。
        2.22.8：doorboard="true"：門的工作由工作板決定：淹水、火災、壓力門、收尾重開、巡門、救卡住的人，每扇門只留一個決定、一個寫入者；玩家剛動過的門不碰；false＝各功能自己開關門。改了下一回合生效。
        2.22.8：reactorowner="true"：反應爐只有一個主人：過熱、沒電、換燃料棒、改回自動都由同一個人做，破洞或火災更急時會讓出；玩家的命令永遠優先；false＝舊的四個主人。改了下一回合生效。
        2.22.8：weldboard="true"：每個破洞都上工作板，由工作板依每個人的情況選方法（從裡面焊、穿潛水衣到船外焊、還是丟泡沫手榴彈，取最快的）；焊槍沒燃料或 15 秒沒進展就換人；false＝船外焊補和泡沫是各自的雜務（2.22.7）。改了下一回合生效。
        2.22.8：helpboard="true"：協作雜務（接手、遞物、送補給和電池、清路）和陪同的帶武器增援出艙都由工作板決定誰去；醫療的擔架和醫療補給不受影響；false＝舊的自己挑人（2.22.7）。改了下一回合生效。
        2.22.9：jobswave2、fireboard、doorboard、weldboard、helpboard 暫留到 2.22.10（設定視窗的「進階」頁）：只有 false 時才跑舊的挑人；
          開著但工作板關掉、shadow、或本回合那一種交給原版時，CWP 不另外挑人，交給原版。reactorowner 同樣暫留。
+       2.22.10：還沒有玩家玩過 2.22.8／2.22.9 的回合，暫留的還原開關（設定視窗「進階（暫留，2.23 決定）」）一個都不刪，留到 2.23 決定。
        2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。 -->
   <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" />
 
@@ -4176,8 +4177,11 @@
   <Extinguishers enabled="true" swapbelow="50" priority="20" />
   <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉
        2.22.1：出航召回時（<HomeFixes departure>），身上帶著哨站東西的 bot 先放回哨站的櫃子再上船（15 秒內放不了就放在哨站地上）；
-       已經在船上的寫一行，下次靠港時物歸原處帶回去 -->
-  <Departure enabled="true" repeat="120" />
+       已經在船上的寫一行，下次靠港時物歸原處帶回去
+       2.22.10：recall="true"：出港召回：玩家在駕駛台待 <Home recalldwell> 秒（停靠在自家哨站或任何前哨站），在船外的組員由工作板派回船；
+         有人沒回就說出是誰、為什麼（倒下、受傷、被命令、走不到、在救人）。玩家只被點名，從不被叫回；玩家的命令永遠優先。false＝原版（不叫回）。
+       recallwait="90"：召回後等多久還沒回船就點名（30–300 秒）。 -->
+  <Departure enabled="true" repeat="120" recall="true" recallwait="90" />
   <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人離出口和採集點（在船外時離自己）多近就算危險、freeslots 出發前空幾格、plants 也採植物（徒手）；
        有砲塔掩護（<FieldsOfFire>）的敵人不用等；weak 身上有武器時生命不超過這個值的敵人不用等（0 關閉）；
        combatwait="true" 恢復「戰鬥中（有砲手鎖定目標、玩家坐在潛望鏡前）就一律留在船上」 -->

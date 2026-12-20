@@ -104,6 +104,8 @@ namespace CrewWorkPriorities
         Surgery = 42,
         /// <summary>2.22.9 (C0, §3.8): the closer's job after the operation (a BoardJob, K2).</summary>
         SurgeryClose = 43,
+        /// <summary>2.22.10 (C0, §4.2): the departure recall — one bot sent back aboard before the sub leaves port (a BoardJob, K3).</summary>
+        Recall = 44,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

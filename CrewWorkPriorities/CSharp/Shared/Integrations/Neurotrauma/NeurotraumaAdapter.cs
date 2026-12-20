@@ -15,6 +15,16 @@ namespace CrewWorkPriorities
         /// <summary>Wraps the data adapter.</summary>
         public NeurotraumaAdapter(DataAdapter data) : base(data) { }
 
+        /// <summary>
+        /// 2.22.10 contract (C0, SPEC-2.22.10 §3.10, D-10.11; K2 fills): the core capabilities Neurotrauma's assembly brings.
+        /// K2 declares them whenever the assembly is loaded, independent of &lt;Integrations neurotrauma&gt;, and turns the
+        /// NtBridge.Present call sites into Capabilities.Has; at C0 Declare reads this list exactly as before (same five, same gate).
+        /// </summary>
+        internal static readonly Capability[] CoreCapabilities =
+        {
+            Capability.Surgery, Capability.BloodTypes, Capability.Fractures, Capability.Organs, Capability.Consciousness,
+        };
+
         /// <summary>The concepts of its afflictions (ids read from its XML/Afflictions files, 2.1.1).</summary>
         private static readonly (string Affliction, string Concept)[] Concepts =
         {
@@ -30,11 +40,7 @@ namespace CrewWorkPriorities
         {
             if (NtBridge.Present)
             {
-                facts.Has(Capability.Surgery);
-                facts.Has(Capability.BloodTypes);
-                facts.Has(Capability.Fractures);
-                facts.Has(Capability.Organs);
-                facts.Has(Capability.Consciousness);
+                foreach (var capability in CoreCapabilities) { facts.Has(capability); }
             }
             foreach (var (affliction, concept) in Concepts)
             {

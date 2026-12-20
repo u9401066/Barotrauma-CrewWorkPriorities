@@ -48,10 +48,14 @@ namespace CrewWorkPriorities
                 startSaid = true;
                 string sub = Submarine.MainSub?.Info?.Name ?? "沒有";
                 string minds = Minds.Strength.ToString("0.00", CultureInfo.InvariantCulture);
-                Print($"[CWP 回合] 開始：CWP {Version()}｜船 {sub}｜bot {botCount}、玩家 {playerCount}｜工作板 {WorkBoard.ModeLine()}｜心智 強度 {minds}｜{Fixes.Describe()}｜{Bindings.Short()}");
+                Print($"[CWP 回合] 開始：CWP {Version()}｜船 {sub}｜bot {botCount}、玩家 {playerCount}｜工作板 {WorkBoard.ModeLine()}｜心智 強度 {minds}｜{Fixes.Describe(DepartureWords())}｜{Bindings.Short()}");
             }
             catch (Exception e) { startSaid = true; ModLog.Error("結果監看：回合開始", e); }
         }
+
+        /// <summary>2.22.10 (C0, SPEC-2.22.10 §8.1, §10.2): the departure recall's words for the round-start line's 功能 part.</summary>
+        private static string DepartureWords() =>
+            $"出港召回 {(Departure.Settings.Recall ? "開" : "關")}（召回等待 {Departure.Settings.RecallWait.ToString("0", CultureInfo.InvariantCulture)} 秒）";
 
         /// <summary>
         /// The round ended (LuaCs "roundEnd", before the game clears the round): the live check once more (guarded for an end

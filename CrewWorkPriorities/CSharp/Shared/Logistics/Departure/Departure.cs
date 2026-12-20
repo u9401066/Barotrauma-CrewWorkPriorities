@@ -30,11 +30,17 @@ namespace CrewWorkPriorities
             public static bool Enabled = true;
             /// <summary>Back at the helm this long after a check that found something: once more.</summary>
             public static float Repeat = 120f;
+            /// <summary>2.22.10 (§3.3, §8.1): the departure recall on the board (Feature; false = vanilla, no recall, no missing line).</summary>
+            public static bool Recall = true;
+            /// <summary>2.22.10: seconds after the recall before the missing line names who is not back (the machine's Recalling horizon).</summary>
+            public static float RecallWait = 90f;
 
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Repeat = r.Float("repeat", 120f, 10f, 3600f);
+                Recall = r.Bool("recall", true);
+                RecallWait = r.Float("recallwait", 90f, 30f, 300f);
             }
         }
 

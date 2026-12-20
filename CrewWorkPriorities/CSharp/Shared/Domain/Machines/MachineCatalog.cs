@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
             // 2.22.6 (C0, SPEC-2.22.6 §4.1, A2): the casualty incident (K1's feed) and the outside rescue run (K3). 11 → 13.
             yield return Entry(IncidentMachine.Casualty());
             yield return Entry(RescueRunMachine.Spec(CoverWait));
+            // 2.22.10 (C0, SPEC-2.22.10 §3.3, §4.1): the departure machine (K3's driver), with the default recall wait. 13 → 14.
+            yield return Entry(DepartureMachine.Spec(Hysteresis.DepartureRecallWait));
         }
 
         /// <summary>The spec's problem (null: it holds), by every rule of §3.1 (MachineSpec.Validate).</summary>

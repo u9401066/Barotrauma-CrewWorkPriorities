@@ -650,6 +650,10 @@
   <cwp.setting.departure.enabled>Enabled</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>When a player takes the helm, the departure safety check is said.</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>Repeat after (s)</cwp.setting.departure.repeat>
+  <cwp.setting.departure.recall>Recall the crew before leaving port</cwp.setting.departure.recall>
+  <cwp.setting.departure.recall.desc>A player at the helm, docked at our station or any outpost: crew outside the sub are sent back aboard by the work board, and whoever does not come back is named with the reason. Players are named, never recalled; a player's order always wins. Off: vanilla (no recall).</cwp.setting.departure.recall.desc>
+  <cwp.setting.departure.recallwait>Recall wait (s)</cwp.setting.departure.recallwait>
+  <cwp.setting.departure.recallwait.desc>How long after the recall before naming who is not back aboard.</cwp.setting.departure.recallwait.desc>
   <cwp.setting.readiness.enabled>Enabled</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>Docked at an outpost, what is missing for the trip is said once.</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>Delay (s)</cwp.setting.readiness.delay>
@@ -1158,7 +1162,7 @@
   <cwp.tab.logistics>Logistics</cwp.tab.logistics>
   <cwp.tab.comms>Comms</cwp.tab.comms>
   <cwp.tab.compat>Compatibility</cwp.tab.compat>
-  <cwp.tab.advanced>Advanced (kept until 2.22.10 decides)</cwp.tab.advanced>
+  <cwp.tab.advanced>Advanced (kept until 2.23 decides)</cwp.tab.advanced>
   <cwp.choice.air>Air only</cwp.choice.air>
   <cwp.choice.all>All</cwp.choice.all>
   <cwp.choice.ask>Ask</cwp.choice.ask>

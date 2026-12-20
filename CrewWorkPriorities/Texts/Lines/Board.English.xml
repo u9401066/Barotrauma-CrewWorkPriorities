@@ -43,4 +43,19 @@
   <cwpline.settings.retired.more>… and [n] more</cwpline.settings.retired.more>
   <cwpline.board.legacy.retired>cwp_board legacy was retired in 2.22.9: switching a feature off now means vanilla.</cwpline.board.legacy.retired>
   <cwpline.board.isolated>[kind] kept failing and is handed to vanilla for this round: [why].</cwpline.board.isolated>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.7, §9): the person form of a WhyId (Board/Journal/WhyWords.Person), "[name]（[why]）". -->
+  <cwpline.why.busy>busy with something else</cwpline.why.busy>
+  <cwpline.why.nobody>nobody can</cwpline.why.nobody>
+  <cwpline.why.unreachable>can't get there</cwpline.why.unreachable>
+  <cwpline.why.noskill>not skilled enough</cwpline.why.noskill>
+  <cwpline.why.notool>no tool</cwpline.why.notool>
+  <cwpline.why.nogear>no diving gear</cwpline.why.nogear>
+  <cwpline.why.noair>not enough air</cwpline.why.noair>
+  <cwpline.why.danger>too dangerous</cwpline.why.danger>
+  <cwpline.why.ordered>under orders</cwpline.why.ordered>
+  <cwpline.why.downed>down</cwpline.why.downed>
+  <cwpline.why.cover>waiting for cover</cwpline.why.cover>
+  <cwpline.why.saving>saving someone</cwpline.why.saving>
+  <cwpline.why.other>unknown reason</cwpline.why.other>
+  <cwpline.why.hurt>hurt</cwpline.why.hurt>
 </infotexts>

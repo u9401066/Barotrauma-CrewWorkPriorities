@@ -41,6 +41,10 @@ namespace CrewWorkPriorities
         private static readonly double[] seconds = new double[6];
         /// <summary>The shadow comparison's answers that disagreed at the last tick (bit 0 crisis, 1 hands, 2 quiet).</summary>
         private static int disagreeing;
+        /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): every ShipGate's answer at the last tick (index: ShipGate).</summary>
+        private static readonly bool[] gates = new bool[(int)ShipGate.Calm + 1];
+        /// <summary>The signals of a quiet ship (no flag, no incident), for the gates before the first tick.</summary>
+        private static readonly ShipSignals quietShip = new ShipSignals(false, false, false, false, false, false, false, false, false, false);
 
         /// <summary>The ship's mode now (Cruising until the machine runs).</summary>
         public static ShipModeState Mode { get; private set; } = ShipModeState.Cruising;
@@ -62,6 +66,13 @@ namespace CrewWorkPriorities
 
         /// <summary>C0 addition, the after-battle gate (ShipModeRules.Quiet: AmmoStock and MedicalCrafting).</summary>
         public static bool Quiet { get; private set; } = true;
+
+        /// <summary>
+        /// 2.22.10 (C0, SPEC-2.22.10 §3.6, D-10.6): the ship-wide gate <paramref name="g"/> as computed at the last tick
+        /// (ShipModeRules.Gate; up to 1 s old, A-10.2; before the first tick, a quiet ship's answer). O(1), no allocation.
+        /// C0 computes it; the readers move to it in K2/K3 and K1 makes it the owner.
+        /// </summary>
+        public static bool Gate(ShipGate g) => (uint)g < (uint)gates.Length && gates[(int)g];
 
         /// <summary>The shadow comparison's disagreements this round (each answer counted when it starts to differ).</summary>
         public static int Disagreements { get; private set; }
@@ -114,7 +125,14 @@ namespace CrewWorkPriorities
             NeedsHands = ShipModeRules.NeedsHands(Mode, s);
             Calm = ShipModeRules.Calm(Mode, s);
             Quiet = ShipModeRules.Quiet(Mode, s);
+            FillGates(Mode, s);
             Compare(s);
+        }
+
+        /// <summary>2.22.10 (C0, §3.6): every gate's answer for this mode and these signals (a loop over a fixed array, no allocation).</summary>
+        private static void FillGates(ShipModeState mode, in ShipSignals s)
+        {
+            for (int i = 0; i < gates.Length; i++) { gates[i] = ShipModeRules.Gate((ShipGate)i, mode, s); }
         }
 
         /// <summary>The journal's reason of a change: the event and what holds it ("Engaged：敵船交戰中"); null without an event.</summary>
@@ -181,6 +199,7 @@ namespace CrewWorkPriorities
             disagreeing = 0;
             Disagreements = Changes = 0;
             Array.Clear(seconds, 0, seconds.Length);
+            FillGates(ShipModeState.Cruising, quietShip);
             machine?.End(Key);
         }
     }

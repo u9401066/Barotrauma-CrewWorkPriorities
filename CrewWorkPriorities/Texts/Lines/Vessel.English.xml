@@ -10,4 +10,9 @@
   <cwpline.water.go>On it, heading out armed to back up [charge]!</cwpline.water.go>
   <cwpline.water.nobody>[player], nobody aboard can come out to you ([why]). Fall back to the sub!</cwpline.water.nobody>
   <cwpline.water.why.stay>the stay-inside window: enemy turrets in range</cwpline.water.why.stay>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
+  <cwpline.water.why.lane>in a line of fire</cwpline.water.why.lane>
+  <cwpline.water.why.risk>too dangerous out there</cwpline.water.why.risk>
+  <cwpline.water.why.busy>everyone is busy</cwpline.water.why.busy>
+  <cwpline.water.why.nobody>nobody can go out</cwpline.water.why.nobody>
 </infotexts>

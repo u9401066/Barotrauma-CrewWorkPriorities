@@ -650,6 +650,10 @@
   <cwp.setting.departure.enabled>启用</cwp.setting.departure.enabled>
   <cwp.setting.departure.enabled.desc>玩家坐上驾驶台时检查并回报出航安全。</cwp.setting.departure.enabled.desc>
   <cwp.setting.departure.repeat>几秒后再检查</cwp.setting.departure.repeat>
+  <cwp.setting.departure.recall>出港前叫组员回船</cwp.setting.departure.recall>
+  <cwp.setting.departure.recall.desc>玩家在驾驶台（停靠在自家哨站或任何前哨站）时，在船外的组员由工作板派回船；有人没回就说出是谁、为什么。玩家只被点名，从不被叫回；玩家的命令永远优先。关：原版（不叫回）。</cwp.setting.departure.recall.desc>
+  <cwp.setting.departure.recallwait>召回等待（秒）</cwp.setting.departure.recallwait>
+  <cwp.setting.departure.recallwait.desc>召回后等多久还没回船就点名。</cwp.setting.departure.recallwait.desc>
   <cwp.setting.readiness.enabled>启用</cwp.setting.readiness.enabled>
   <cwp.setting.readiness.enabled.desc>停靠前哨站时报一次缺什么。</cwp.setting.readiness.enabled.desc>
   <cwp.setting.readiness.delay>延迟（秒）</cwp.setting.readiness.delay>
@@ -1158,7 +1162,7 @@
   <cwp.tab.logistics>后勤</cwp.tab.logistics>
   <cwp.tab.comms>通讯</cwp.tab.comms>
   <cwp.tab.compat>相容</cwp.tab.compat>
-  <cwp.tab.advanced>进阶（暂留，2.22.10 决定）</cwp.tab.advanced>
+  <cwp.tab.advanced>进阶（暂留，2.23 决定）</cwp.tab.advanced>
   <cwp.choice.air>只给空气</cwp.choice.air>
   <cwp.choice.all>全部</cwp.choice.all>
   <cwp.choice.ask>询问</cwp.choice.ask>

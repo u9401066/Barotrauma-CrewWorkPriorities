@@ -27,6 +27,11 @@ namespace CrewWorkPriorities
             public Layer Layer;
             /// <summary>Why nobody can go.</summary>
             public string Reason = "";
+            /// <summary>
+            /// 2.22.10 (C0, SPEC-2.22.10 §3.7): the reason as a typed id for the spoken line (WhyWords); <see cref="Reason"/>
+            /// stays the journal's detail. None until the site that writes the letter sets it (K1 board-side, the publishers theirs).
+            /// </summary>
+            public WhyId Why;
             /// <summary>Seconds left on its clock at the last solve.</summary>
             public float Clock;
             /// <summary>Since when it has been open.</summary>

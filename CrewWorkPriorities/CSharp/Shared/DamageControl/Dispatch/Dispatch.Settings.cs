@@ -22,8 +22,8 @@ namespace CrewWorkPriorities
 
             public static void Load(SectionReader r)
             {
-                // 2.22.4 C0 (D1, SPEC-2.22.4 §8): the 2.17.1 base-first path is gone; the key is ignored with one warning.
-                r.RetireWith("enabled", "設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）");
+                // 2.22.10 C0 (D-10.23, SPEC-2.22.10 §8.3): enabled (retired in 2.22.4 with the 2.17.1 path) left the retire list;
+                // an old file that still sets it gets the generic unknown-attribute warning.
                 ReactorHands = r.Int("reactorhands", 1, 1, 3);
                 PumpHands = r.Int("pumphands", 1, 0, 2);
                 // 2.22.9 review (settings-3, governance-11, experience-8): margin fed only the deleted P1/P2 pick (D-9.1); retired

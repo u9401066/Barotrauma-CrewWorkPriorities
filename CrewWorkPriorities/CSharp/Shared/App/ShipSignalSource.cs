@@ -27,6 +27,8 @@ namespace CrewWorkPriorities
         private static readonly IncidentState[] EnemyOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working, IncidentState.Contained, IncidentState.Recovered };
         /// <summary>An enemy vessel held off or steady (Speech.Unsettled's 2.22.3 term).</summary>
         private static readonly IncidentState[] EnemyHeld = { IncidentState.Contained, IncidentState.Recovered };
+        /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): an enemy vessel held off, steady or closed (MedicalCrafting.AfterBattle's term).</summary>
+        private static readonly IncidentState[] EnemyAfter = { IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed };
         /// <summary>A fire or breach incident not yet contained.</summary>
         private static readonly IncidentState[] HazardOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
 
@@ -69,8 +71,11 @@ namespace CrewWorkPriorities
                 : engaged ? (boarded ? "敵人登艦" : combat ? "交戰中" : "敵船交戰中")
                 : threat ? (enemySeen ? "發現敵船" : fire ? "船上著火" : fireKnown ? "基地著火" : breachKnown ? "船殼破洞" : "威脅接近")
                 : docked ? "靠港" : "";
+            // 2.22.10 (C0, §3.6): the old flags the private crisis predicates read, for ShipMode.Gate (ShipModeRules.Gate).
             return new ShipSignals(docked, threat, engaged, flooding, false, deadLetter, enemyOpen, fire, breach, recall, enemyFighting)
-                .WithOld(oldCrisis, oldHands, oldQuiet, why);
+                .WithOld(oldCrisis, oldHands, oldQuiet, why)
+                .WithGates(WorldState.Holds(Cond.Peace), boarded, DamageControl.Active, FireFighting.Active, DamageControl.Level >= 2,
+                    IncidentBook.Any(IncidentKind.EnemyVessel, EnemyAfter));
         }
 
         /// <summary>

@@ -338,6 +338,7 @@ namespace CrewWorkPriorities
             s.ForLife = forLife;
             s.Why = kind;
             s.FledWidth = Fires().Where(f => f.Submarine == c.Submarine && f.IsInDamageRange(c, f.DamageRange)).Sum(f => f.Size.X);
+            // V1 reflex: leave the fire (self-safety, 2.22.10 C0 tag)
             manager.AddObjective(s.Escape);
             leaving.Add(c);
             escapes++;

@@ -208,6 +208,7 @@ namespace CrewWorkPriorities
             if (!Config.IsManagedBot(c) || c.IsIncapacitated || c.AIController is not HumanAIController ai || c.Submarine != h.Site) { return; }
             if ((h.For != null && !h.For(c)) || !h.Covers(c.WorldPosition, c.CurrentHull) || Justified(c, out _, h)) { return; }
             if (ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveLeaveHazard)) { return; }
+            // V1 reflex: leave the hazard (self-safety, 2.22.10 C0 tag)
             ai.ObjectiveManager.AddObjective(new AIObjectiveLeaveHazard(c, ai.ObjectiveManager));
             left++;
             Log.Line($"[CWP 危害] {c.Name} 在 {h.Reason} 的範圍裡（{Storage.HullName(c.CurrentHull)}，輻射病 {Dose(c):0}）→ 先離開", Color.Orange);

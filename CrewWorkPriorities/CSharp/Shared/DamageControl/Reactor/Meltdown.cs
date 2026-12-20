@@ -279,6 +279,7 @@ namespace CrewWorkPriorities
         private static void Start(Character c, AIObjectiveManager manager, Item item, Run run, bool trapped)
         {
             var escape = new AIObjectiveLeaveBlast(c, manager, item);
+            // V1 reflex: leave the blast radius (self-safety, 2.22.10 C0 tag)
             manager.AddObjective(escape);
             escapes[c] = escape;
             evacuations++;

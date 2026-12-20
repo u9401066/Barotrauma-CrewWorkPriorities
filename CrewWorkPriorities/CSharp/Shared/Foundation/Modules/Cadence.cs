@@ -44,6 +44,19 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>
+        /// 2.22.10 (C0, SPEC-2.22.10 §3.4, D-10.3): <see cref="Due"/> without the first-run offset, for a life-critical module (a
+        /// Life publisher or a safety watch): true when <paramref name="now"/> reached <paramref name="next"/>, then
+        /// <paramref name="next"/> becomes now + step. Nothing life-related waits an offset at round start (K-2). Lint R20 counts
+        /// it as converted; self-check 計時器 (b) names a non-life site that uses it (C0's table, NOTES-C0-timers).
+        /// </summary>
+        public static bool DueNow(ref double next, double now, double step)
+        {
+            if (now < next) { return false; }
+            next = now + step;
+            return true;
+        }
+
         /// <summary>The offset of a timer with this hash and step: (hash ^ seed) mod (step in eighths), in seconds; 0 below 1 s steps.</summary>
         internal static double Offset(int hash, double step)
         {

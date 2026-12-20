@@ -18,8 +18,10 @@ namespace CwpInspect
                 case "bands": return Bands.Run(args[1..]);
                 // 2.22.3 (C0; body K4): the static list of every setting key (Fixes, root attributes, SectionReader reads).
                 case "settings": return Settings.Run(args[1..]);
+                // 2.22.10 (C0, SPEC-2.22.10 §4.4; K1 owns it after): unreferenced members in both builds, a report only.
+                case "deadcode": return DeadCode.Run(args[1..]);
                 default:
-                    Console.WriteLine("commands: compare, registry, patches, structure, bands, settings");
+                    Console.WriteLine("commands: compare, registry, patches, structure, bands, settings, deadcode");
                     return 2;
             }
         }

@@ -40,17 +40,38 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4 K2: what holds the highest signal, in words ("敵船交戰中"; "" when nothing), for the journal line.</summary>
         public readonly string Why;
 
+        /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.6): no combat flag (WorldState.Holds(Cond.Peace): not WorldState.InCombat).</summary>
+        public readonly bool Peace;
+        /// <summary>2.22.10 (C0, §3.6): hostiles aboard (WorldState.Boarded).</summary>
+        public readonly bool Boarded;
+        /// <summary>2.22.10 (C0, §3.6): damage control is on (DamageControl.Active).</summary>
+        public readonly bool DamageActive;
+        /// <summary>2.22.10 (C0, §3.6): the fire team is on (FireFighting.Active).</summary>
+        public readonly bool FireActive;
+        /// <summary>2.22.10 (C0, §3.6; Gunnery.Rotation's term): damage control at level 2 or more (DamageControl.Level &gt;= 2).</summary>
+        public readonly bool DamageHigh;
+        /// <summary>2.22.10 (C0, §3.6; MedicalCrafting.AfterBattle's term): an enemy vessel incident is Contained, Recovered or Closed.</summary>
+        public readonly bool EnemyHeld;
+
         /// <summary>The signals (the spec's ten, then EnemyFighting).</summary>
         public ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter,
                            bool enemyOpen, bool fireOpen, bool breachOpen, bool recall, bool enemyFighting = false)
-            : this(docked, threat, engaged, flooding, abandon, deadLetter, enemyOpen, fireOpen, breachOpen, recall, enemyFighting, false, false, true, "")
+            : this(docked, threat, engaged, flooding, abandon, deadLetter, enemyOpen, fireOpen, breachOpen, recall, enemyFighting, false, false, true, "",
+                  true, false, false, false, false, false)
         {
         }
 
-        /// <summary>Every field (WithOld's copy).</summary>
+        /// <summary>Every field (WithOld's and WithGates' copy).</summary>
         private ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter, bool enemyOpen,
-            bool fireOpen, bool breachOpen, bool recall, bool enemyFighting, bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why)
+            bool fireOpen, bool breachOpen, bool recall, bool enemyFighting, bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why,
+            bool peace, bool boarded, bool damageActive, bool fireActive, bool damageHigh, bool enemyHeld)
         {
+            Peace = peace;
+            Boarded = boarded;
+            DamageActive = damageActive;
+            FireActive = fireActive;
+            DamageHigh = damageHigh;
+            EnemyHeld = enemyHeld;
             Docked = docked;
             Threat = threat;
             Engaged = engaged;
@@ -71,11 +92,19 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4 K2: the same signals with the 2.22.3 answers and the words of what holds the mode.</summary>
         public ShipSignals WithOld(bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why) =>
             new ShipSignals(Docked, Threat, Engaged, Flooding, Abandon, DeadLetter, EnemyOpen, FireOpen, BreachOpen, Recall, EnemyFighting,
-                oldCrisis, oldNeedsHands, oldQuiet, why);
+                oldCrisis, oldNeedsHands, oldQuiet, why, Peace, Boarded, DamageActive, FireActive, DamageHigh, EnemyHeld);
+
+        /// <summary>
+        /// 2.22.10 (C0, SPEC-2.22.10 §3.6): the same signals with the old flags the private crisis predicates read, so
+        /// ShipModeRules.Gate can reproduce each of them exactly (App/ShipSignalSource.cs reads them; lint R29 keeps them there).
+        /// </summary>
+        public ShipSignals WithGates(bool peace, bool boarded, bool damageActive, bool fireActive, bool damageHigh, bool enemyHeld) =>
+            new ShipSignals(Docked, Threat, Engaged, Flooding, Abandon, DeadLetter, EnemyOpen, FireOpen, BreachOpen, Recall, EnemyFighting,
+                OldCrisis, OldNeedsHands, OldQuiet, Why, peace, boarded, damageActive, fireActive, damageHigh, enemyHeld);
     }
 
     /// <summary>The ship mode's rules (L0, §3.3): the event of a tick and the answers its readers use. Pure.</summary>
-    internal static class ShipModeRules
+    internal static partial class ShipModeRules
     {
         /// <summary>
         /// The event of this tick in mode <paramref name="now"/> (null: none), keeping in <paramref name="quietSince"/> since

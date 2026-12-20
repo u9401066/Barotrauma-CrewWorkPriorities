@@ -57,8 +57,8 @@ namespace CrewWorkPriorities
             // behaviour; salvagewrecks sits beside salvage (IncidentFixes' Combat tab). jobswave2 stays Restore (Advanced).
             // triphours goes with ledger and keeptrips with persist (no "applies with" link in the layout: each is read at use).
             "stockfixes.ledger", "stockfixes.advisebuy", "stockfixes.storage", "incidentfixes.salvagewrecks",
-            // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): homefixes.widthfold and homefixes.endtags stay Restore (Advanced; false is
-            // the 2.22.6 path) and apply at once (widthfold is read per chat line, endtags at the round's end).
+            // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): homefixes.widthfold and homefixes.endtags stayed Restore (2.22.10: Features,
+            // below) and apply at once (widthfold is read per chat line, endtags at the round's end).
             // 2.22.8 (C0, SPEC-2.22.8 §4.4, §8): PowerFeed is new work (its false is the 2.22.3 diagnosis only, not an older path);
             // it needs shipfixes.starvedwhy (no diagnosis, no response) — written here, the layout has no "applies with" link.
             // The five board switches (fireboard, doorboard, reactorowner, weldboard, helpboard) and boardfixes.dockhulls stay
@@ -71,10 +71,18 @@ namespace CrewWorkPriorities
             // 2.22.9 (C0, SPEC-2.22.9 §3.4, decisionLog G20): the reclassification review. Each of these runs no CWP code for its
             // behaviour when false (vanilla decides, or the behaviour does not exist), so it keeps its key as a Feature on its
             // section's tab; homefixes.watch, homefixes.loop and gearfixes.combatgear failed the rule (false ran an older CWP
-            // path) and are retired. The kept Restore switches (Fixes.KeptRestore, Tier B) stay on Advanced until 2.22.10.
+            // path) and are retired. The kept Restore switches (Fixes.KeptRestore, Tier B) stay on Advanced until 2.23 (2.22.10).
             "actuatorfixes.labels", "incidentfixes.checklist", "incidentfixes.enemyvessel", "homefixes.requests", "homefixes.fabhelp",
             "homefixes.craft", "homefixes.deconbin", "homefixes.stock", "homefixes.summary", "homefixes.rest", "shipfixes.ascend",
             "shipfixes.airalert", "gearfixes.approach",
+            // 2.22.10 (C0, SPEC-2.22.10 §3.1, D-10.2, decisionLog "2.22.10 reclassification"): five batch-B keys whose false runs
+            // no CWP code for their behaviour (no advice sentence, no round-end tags, no width folding, no station-patient clock
+            // or yield, no sortie ammo top-up). keepwatch, stableline, surgerycall and cleanupcrates failed (false runs the older
+            // rule) and stay Restore until 2.23 with the other kept keys (Fixes.KeptRows).
+            "homefixes.stationadvice", "homefixes.endtags", "homefixes.widthfold", "homefixes.stationpatient", "combatfixes.armoryammo",
+            // 2.22.10 (C0, §3.3, §8.1): the departure recall on the board (false = vanilla: no recall, no missing line). Departure's
+            // tab; applies at once (read when the helm dwell starts a departure).
+            "departure.recall",
         };
 
         /// <summary>

@@ -4,8 +4,8 @@ What comes after 2.22.9, in order, and what each step changes for the crew. What
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-21):** 2.22.8 is released (tag `v2.22.8`, 2026-12-21). 2.22.9 is built and reviewed on `dev-2.22`
-(version 2.22.9, not released yet); the owner has not played a round on 2.22.8 or 2.22.9 yet. 2.22.10 closes the 2.22 line.
+**Status (2026-12-21):** 2.22.8 is released (tag `v2.22.8`, 2026-12-21). 2.22.9 is released (2026-12-21); the owner has not
+played a round on 2.22.8 or 2.22.9 yet. 2.22.10 is being built on `dev-2.22` (C0 contracts frozen). 2.22.10 closes the 2.22 line.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -100,7 +100,7 @@ method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 
-**Built and reviewed (2026-12-21), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). D2 was met by
+**Released 2026-12-21.** What changed is in the [CHANGELOG](CHANGELOG.md). D2 was met by
 the 12-18 rounds on 2.22.6 (P1 0 s, P2 0, executor fallbacks 0; the 2.22.7 and 2.22.8 entries were wrong to say no round
 had been played). The owner has not played 2.22.8, so the spec's fallback applied: only the restore switches with round
 evidence were retired.
@@ -148,6 +148,26 @@ evidence were retired.
   it drops the patient is unproven (vanilla deselects only the top-level objective, VANILLA-NOTES 2.22.9).
 - **D10 note:** the enemy vessel's states stay Watched (2.22.4 r2a-6); the Held list is a player's order, downed and docked.
 
+### Where each item went (2.22.10 C0)
+
+Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, K3 damage control and logistics, K4 docs.
+
+- Gun and Watch on the board, `gun.none`, the 砲位 line, A-9.1: **K2** (cut order: first to go to 2.23).
+- Overhaul and Quartermaster trip tables: **K3**.
+- Rod swap into `AIObjectiveSwap` and `ClaimBook` deleted: **2.23** (they serve `reactorowner`, `fireboard`,
+  `doorboard`, kept below).
+- Sortie ammo top-up during the sortie: **K3** (`armoryammo` is now a Feature, D-10.2).
+- Live checks for `armedwindow`, `escortgap`, `escortammo`, `stableline`: **K2** (a NOTES request; the integrator adds them to `Dev/`).
+- Reason ids for `<Bed reason>` and the water party: **K2** (C0 added `WhyId`, `why.*` and `water.why.*`).
+- A reactor incident kind: **K3** decides; no machine → **2.23** with the reason.
+- `MindContext.StateScale` and `Pending.Neutral`: **K1** (dead-code list).
+- `<ReactorFuel warden="false">` early swap: **K3** decides (the note stays "暫留，2.22.10 決定" until it does).
+- The 53 kept restore switches: **C0** decided (D-10.1, below): none retired, 5 became Features, 48 kept to 2.23.
+- `evac.carry.suitlater` and board-2: **K3** (DivingGear) or 2.23 with the reason.
+- D10 note (enemy vessel states stay Watched): **K4** (docs).
+- `Modules.Patched`, one binding record per old body: **K1** + **K2**; `Recovery.Tick` into `App/Wiring.cs`: **K3** + the
+  integrator; the departure machine and the ledger recount: **K3**.
+
 ### Planned
 ## 2.22.10: consolidation
 
@@ -160,6 +180,13 @@ evidence were retired.
   Steam changenote kept under the Workshop's length limit.
 
 ## 2.23 and later
+
+**The kept restore switches (2.22.10, D-10.1).** No owner round on 2.22.8 or 2.22.9, so none was retired; each is kept
+with its reason in `Fixes.KeptRows` ("kept: no owner round on 2.22.8/2.22.9" and what its false branch still runs) and
+sits on the settings window's tab 進階（暫留，2.23 決定）. 2.23 retires each one that an owner round shows on with no
+fallback or failure line (A-9.5); four of them failed the reclassification rule (keepwatch, stableline, surgerycall,
+cleanupcrates: their false runs an older rule). The 48: jobswave2, fireboard, doorboard, reactorowner, weldboard, helpboard, dockhulls; outsideretry; from 2.22.6.1 playergates, surgerycall, prepsafe, coldstore, muzzlefrom, lanewall, laneshoo, combataside, handover, playercare, boardwater, ownsortie, switchrelay, fuelgens, refilltag; from 2.22.7 cleanupcrates, stationcap, stationspares, stationfuel, noplace, mainrepick, emptybin, shelfswap, cellsuse; from 2.22.8 armedwindow, covertenure, escortgap, escortammo, gunnergrace, stableline, keepwatch, opiateguard, lifefirst, needlerenew, deusizine, castbandage, bloodfit, missingnow, memokey, arrestfirst. With them wait the rod swap into
+`AIObjectiveSwap` and deleting `ClaimBook`.
 
 From the design's gap list, not yet ordered:
 

@@ -186,6 +186,7 @@ namespace CrewWorkPriorities
             if (state.Seek == null || !manager.Objectives.Contains(state.Seek))
             {
                 state.Seek = new AIObjectiveSeekCare(c, manager);
+                // V1 reflex: a hurt bot seeks care for itself (self-safety, 2.22.10 C0 tag)
                 manager.AddObjective(state.Seek);
             }
             // 2.21.0: on the work board as the bot's own SeekCare task (Casualty.Board.cs).

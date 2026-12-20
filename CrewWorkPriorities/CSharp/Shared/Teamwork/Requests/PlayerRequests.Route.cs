@@ -221,6 +221,7 @@ namespace CrewWorkPriorities
             var player = r.Player;
             var objective = new AIObjectiveDeliver(bot, manager, load.Items, player, r.Task == HomeTask.FabHelp ? r.Fabricator : null,
                 Fixes.DeliverPriority.Value, item => TakeGate.May(item, bot, Audit.Mechanism.Request, player));
+            // V1 order: a player's request (chat command) answered (2.22.10 C0 tag)
             manager.AddObjective(objective);
             load.Bot = bot;
             load.Objective = objective;

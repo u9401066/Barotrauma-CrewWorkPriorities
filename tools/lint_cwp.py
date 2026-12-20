@@ -116,6 +116,19 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                BoardJobs.Legacy(, LegacyClaim, RosterSweep.Claim(, PickWithFloor(, ClaimBook, ShadowAppraise, on a line
                not tagged "// R36 kept <key> 2.22.10" (on the same line or the line before). Comments and strings do not
                count. Recorded at C0; the packages delete the reads; target 0 at the 2.22.9 settle, or the kept count.
+2.22.10 (SPEC-2.22.10 §3.2, §3.4, §4.4, C0):
+  R20 (amended) a line tagged "// R20 instance: <why>" (a per-entity or per-objective field, not a module timer) or
+               "// R20 hold: <why>" (a dwell, hysteresis or cache-age condition) on the same line or the line before is
+               not counted; Foundation/Modules/Cadence.cs and Foundation/Diagnostics/Perf.cs are exempt by file (Cadence.Due
+               and Cadence.DueNow are the timers). Life-critical sites move to Cadence.DueNow (no offset).
+  R37 ratchet  NtBridge.Present outside Integrations/ and Dev/ on a line not tagged "// R37 nt-presence: <why>" (same line or
+               the line before): call sites ask Capabilities.Has; target 0 (D-10.11).
+  R38 ratchet  .AddObjective( outside Board/Execution/ and Dev/ on a line not tagged "// V1 reflex: <why>" (self-safety:
+               leave fire/blast/hazard, air pocket, cower), "// V1 order: <why>" (answering a player's order) or "// V1 grant:
+               <why>" (an objective a board grant starts, bound by Executor.Bind) on the same line or the line before. The
+               board is the only broker (V1); owner picks become BoardJobs. Target 0.
+  R39 ratchet  a bool member named Calm, Quiet or Crisis outside Board/Ship/ and Domain/Ship/: the ship-wide questions are
+               ShipMode.Gate(ShipGate) (2.22.10 §3.6). Becomes an error at settle when 0.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
@@ -453,6 +466,16 @@ R36_SYMBOLS = re.compile(r'\bLegacyRound\b|\bKeepInLegacy\b|\bFreeNeed\.Legacy\(
                          r'|\bLegacyClaim\b|\bRosterSweep\.Claim\(|\bPickWithFloor\(|\bClaimBook\b|\bShadowAppraise\b')
 R36_FIXES = re.compile(r'\bFixes\.(\w+)\b')
 R36_GUARD = re.compile(r'\bWorkBoard\.Guard\(')
+# 2.22.10 (C0, SPEC-2.22.10 §3.4, §4.4): R20's exemptions; R37 (NtBridge.Present), R38 (V1: AddObjective), R39 (Calm/Quiet).
+R20_TAGS = ('// R20 instance:', '// R20 hold:')
+R20_FILES = ('Foundation/Modules/Cadence.cs', 'Foundation/Diagnostics/Perf.cs')
+R37_PRESENT = re.compile(r'\bNtBridge\.Present\b')
+R37_TAG = '// R37 nt-presence:'
+# R38: Ref R138 (spec R-10.4, idea only): FakeFishGames/Barotrauma v1.15.40.0 AIObjectiveManager.cs :108-131, AddObjective
+# replaces any objective of the same type, so a direct add outside the executor bypasses the board (V1).
+R38_ADD = re.compile(r'\.AddObjective\(')
+R38_TAGS = ('// V1 reflex:', '// V1 order:', '// V1 grant:')
+R39_MEMBER = re.compile(r'\bbool\s+(?:Calm|Quiet|Crisis)\b\s*(?:\(|=>|\{|$)')  # methods and properties (a data field named Quiet is not a ship question)
 
 
 def retired_fields():
@@ -507,7 +530,7 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36')}
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R38', 'R39')}
     r28_where, errs, hot_found = [], [], set()
     for path, name in file_list:
         text = read(path)
@@ -536,8 +559,15 @@ def scan(file_list, read):
                 counts['R14'] += len(R14_RATCHET.findall(bare))
             if R17_ITEMLIST.search(bare) and not r.startswith('Crew/Ledger/'):
                 counts['R17'] += 1
-            if R20_TIMER.search(bare):
+            prev = lines[n - 2] if n >= 2 else ''
+            if R20_TIMER.search(bare) and r not in R20_FILES and not any(t in line or t in prev for t in R20_TAGS):
                 counts['R20'] += 1
+            if R37_PRESENT.search(bare) and not r.startswith(('Integrations/', 'Dev/')) and R37_TAG not in line and R37_TAG not in prev:
+                counts['R37'] += len(R37_PRESENT.findall(bare))
+            if R38_ADD.search(bare) and not r.startswith(('Board/Execution/', 'Dev/')) and not any(t in line or t in prev for t in R38_TAGS):
+                counts['R38'] += len(R38_ADD.findall(bare))
+            if R39_MEMBER.search(code) and not r.startswith(('Board/Ship/', 'Domain/Ship/')):
+                counts['R39'] += 1
             if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
                 counts['R29'] += len(R29_FLAGS.findall(bare))
             if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':

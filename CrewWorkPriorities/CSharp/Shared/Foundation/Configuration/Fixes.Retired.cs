@@ -1,6 +1,9 @@
 // 2.22.9 C0 (SPEC-2.22.9 §3.2, §3.3, D1, D-9.2): the retired keys. Integrator-owned (Foundation/Configuration); a package
-// that retires nothing new never edits it. Tier A (evidenced on 2.22.6, decisionLog G20) is retired; Tier B stays a
-// Restore switch until 2.22.10 decides (KeptRestore). Retired keys are never read: SectionReader.RetireQuiet notes them once.
+// that retires nothing new never edits it. Tier A (evidenced on 2.22.6, decisionLog G20) is retired. Retired keys are never
+// read: SectionReader.RetireQuiet notes them once. 2.22.10 C0 (SPEC-2.22.10 §3.1, §8.2, §8.3, D-10.1, D-10.2, D-10.23):
+// the rows retired in 2.22.2 left the table (an old file naming them gets the generic unknown-key warning); batch B had no
+// owner round on 2.22.8/2.22.9, so no key is retired: five pass the reclassification rule and become Features (SchemaLayout),
+// the other 48 stay Restore switches until 2.23 decides, each with its reason (KeptRows).
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -27,20 +30,33 @@ namespace CrewWorkPriorities
         }
     }
 
+    /// <summary>2.22.10 (D-10.1): one batch-B Restore switch kept until 2.23, with the version that added it and its reason.</summary>
+    internal readonly struct KeptKey
+    {
+        /// <summary>"section.attr", lower case ("homefixes.keepwatch").</summary>
+        public readonly string Key;
+        /// <summary>The version that added the switch ("2.22.8").</summary>
+        public readonly string From;
+        /// <summary>Why it is kept and what its false branch still runs.</summary>
+        public readonly string Reason;
+
+        /// <summary>Builds a row; the reason always starts with the batch-B verdict.</summary>
+        public KeptKey(string key, string from, string falseRuns)
+        {
+            Key = key;
+            From = from;
+            Reason = "kept: no owner round on 2.22.8/2.22.9; " + falseRuns;
+        }
+    }
+
     /// <summary>
     /// The retired keys of the fixes (2.22.9 C0, SPEC-2.22.9 §3.2): the rows SectionReader.RetireQuiet notes, the note's words
-    /// and the Restore switches kept until 2.22.10 decides.
+    /// and the Restore switches kept until 2.23 decides (2.22.10, D-10.1).
     /// </summary>
     internal static partial class Fixes
     {
-        /// <summary>2.22.2 K3: M1 removed the coordination's moves; their &lt;CombatFixes&gt; keys (moved here from Fixes.Combat.cs in 2.22.9).</summary>
-        public static readonly string[] RetiredCombat =
-        {
-            "meleeassist", "assistrange", "meleestick", "callback", "callbackhurt", "standoff", "standoffrange", "backoff", "flank", "flanktime", "retarget", "holdsee",
-        };
-
         /// <summary>
-        /// Every retired key (2.22.2's combat keys, 2.22.9's Tier A and &lt;Board claims&gt;). A section passes its rows to
+        /// Every retired key (2.22.9's Tier A and &lt;Board claims&gt;; 2.22.10 dropped 2.22.2's combat rows, D-10.23). A section passes its rows to
         /// SectionReader.RetireQuiet (<see cref="RetiredIn"/>); the note names them by <see cref="RetiredKey.Words"/>.
         /// </summary>
         public static readonly RetiredKey[] RetiredKeys = Rows();
@@ -48,18 +64,6 @@ namespace CrewWorkPriorities
         /// <summary>The table (a method so the order of partial initializers cannot matter).</summary>
         private static RetiredKey[] Rows() => new[]
         {
-            new RetiredKey("CombatFixes", "meleeassist", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "assistrange", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "meleestick", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "callback", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "callbackhurt", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "standoff", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "standoffrange", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "backoff", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "flank", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "flanktime", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "retarget", "2.22.2", ""),
-            new RetiredKey("CombatFixes", "holdsee", "2.22.2", ""),
             new RetiredKey("ActuatorFixes", "damage", "2.22.9", "損管交給原版目標執行"),
             new RetiredKey("BoardFixes", "lives", "2.22.9", "以條命計價"),
             new RetiredKey("BoardFixes", "layers", "2.22.9", "人命→船→其他分層"),
@@ -197,20 +201,85 @@ namespace CrewWorkPriorities
         public static bool RetiredForcedOn(string key) => RetiredVersion(key) == "2.22.9";
 
         /// <summary>
-        /// 2.22.9 (D-9.2 fallback, §8.3): the Tier B Restore switches kept until 2.22.10 decides ("section.attr", lower case).
-        /// The settings page shows them on the Advanced tab ("暫留，2.22.10 決定"); every other Restore switch is a mistake.
+        /// 2.22.10 (D-10.1 "none by settle", §8.2): the batch-B Restore switches kept until 2.23 decides, with the version that
+        /// added each and what its false branch still runs. Every row's reason starts "kept: no owner round on 2.22.8/2.22.9".
+        /// The five that passed the D-10.2 rule (stationadvice, endtags, widthfold, stationpatient, armoryammo) are Features.
         /// </summary>
-        public static readonly string[] KeptRestore =
+        public static readonly KeptKey[] KeptRows = Kept();
+
+        /// <summary>The kept table (a method so the order of partial initializers cannot matter).</summary>
+        private static KeptKey[] Kept() => new[]
         {
-            "boardfixes.jobswave2", "boardfixes.fireboard", "boardfixes.doorboard", "boardfixes.reactorowner", "boardfixes.weldboard", "boardfixes.helpboard",
-            "boardfixes.dockhulls", "carefixes.outsideretry", "carefixes.playergates", "carefixes.surgerycall", "carefixes.prepsafe", "carefixes.coldstore",
-            "combatfixes.muzzlefrom", "combatfixes.lanewall", "combatfixes.laneshoo", "combatfixes.combataside", "combatfixes.armedwindow", "incidentfixes.covertenure",
-            "combatfixes.escortgap", "combatfixes.escortammo", "combatfixes.gunnergrace", "combatfixes.stableline", "combatfixes.armoryammo", "homefixes.handover",
-            "homefixes.cleanupcrates", "homefixes.stationcap", "homefixes.stationspares", "homefixes.stationfuel", "homefixes.stationadvice", "homefixes.endtags",
-            "homefixes.playercare", "homefixes.keepwatch", "homefixes.stationpatient", "incidentfixes.boardwater", "incidentfixes.ownsortie", "carefixes.opiateguard",
-            "carefixes.lifefirst", "carefixes.needlerenew", "carefixes.deusizine", "carefixes.castbandage", "carefixes.bloodfit", "carefixes.missingnow",
-            "carefixes.memokey", "carefixes.arrestfirst", "shipfixes.switchrelay", "shipfixes.fuelgens", "shipfixes.refilltag", "homefixes.widthfold",
-            "stockfixes.noplace", "stockfixes.mainrepick", "stockfixes.emptybin", "stockfixes.shelfswap", "stockfixes.cellsuse",
+            new KeptKey("boardfixes.jobswave2", "2.22.7", "false runs each feature's own pick (2.22.6)"),
+            new KeptKey("boardfixes.fireboard", "2.22.8", "false runs the old fire team pick"),
+            new KeptKey("boardfixes.doorboard", "2.22.8", "false lets each feature open and close doors itself"),
+            new KeptKey("boardfixes.reactorowner", "2.22.8", "false runs the four old reactor owners (and ClaimBook)"),
+            new KeptKey("boardfixes.weldboard", "2.22.8", "false runs outside welding and foam as separate errands (2.22.7)"),
+            new KeptKey("boardfixes.helpboard", "2.22.8", "false runs the old own pick (2.22.7)"),
+            new KeptKey("boardfixes.dockhulls", "2.22.8", "false separates docking-port hulls by hull number only"),
+            new KeptKey("carefixes.outsideretry", "2.22.6", "false runs the old outside-rescue wait and retry"),
+            new KeptKey("carefixes.playergates", "2.22.6.1", "false runs the 2.22.6 player gates"),
+            new KeptKey("carefixes.surgerycall", "2.22.6.1", "false says the surgery call at the 2.22.6 times (failed the D-10.2 rule)"),
+            new KeptKey("carefixes.prepsafe", "2.22.6.1", "false runs the 2.22.6 preparation rule"),
+            new KeptKey("carefixes.coldstore", "2.22.6.1", "false runs the 2.22.6 cold storage rule"),
+            new KeptKey("combatfixes.muzzlefrom", "2.22.6.1", "false measures the lane from the 2.22.6 point"),
+            new KeptKey("combatfixes.lanewall", "2.22.6.1", "false runs the 2.22.6 lane without walls"),
+            new KeptKey("combatfixes.laneshoo", "2.22.6.1", "false runs the 2.22.6 lane clearing"),
+            new KeptKey("combatfixes.combataside", "2.22.6.1", "false runs the 2.22.6 stand-aside"),
+            new KeptKey("combatfixes.armedwindow", "2.22.8", "false blocks going outside while an enemy turret works"),
+            new KeptKey("incidentfixes.covertenure", "2.22.8", "false runs the 2.22.7 cover tenure"),
+            new KeptKey("combatfixes.escortgap", "2.22.8", "false keeps the escort on its route only"),
+            new KeptKey("combatfixes.escortammo", "2.22.8", "false: no free slot, no ammo carried (2.22.7)"),
+            new KeptKey("combatfixes.gunnergrace", "2.22.8", "false may change the second gunner at every recompute"),
+            new KeptKey("combatfixes.stableline", "2.22.8", "false says the 2.22.7 calm line to a downed player (failed the D-10.2 rule)"),
+            new KeptKey("homefixes.handover", "2.22.6.1", "false runs the 2.22.6 handover"),
+            new KeptKey("homefixes.cleanupcrates", "2.22.7", "false stores into cleanup crates (failed the D-10.2 rule)"),
+            new KeptKey("homefixes.stationcap", "2.22.7", "false runs the 2.22.6.1 station cap"),
+            new KeptKey("homefixes.stationspares", "2.22.7", "false runs the 2.22.6.1 station spares"),
+            new KeptKey("homefixes.stationfuel", "2.22.7", "false runs the 2.22.6.1 station fuel"),
+            new KeptKey("homefixes.playercare", "2.22.6.1", "false runs the 2.22.6 player care at home"),
+            new KeptKey("homefixes.keepwatch", "2.22.8", "false runs the 2.22.7 watch re-pick (failed the D-10.2 rule)"),
+            new KeptKey("incidentfixes.boardwater", "2.22.6.1", "false runs the 2.22.6 boarding water rule"),
+            new KeptKey("incidentfixes.ownsortie", "2.22.6.1", "false runs the 2.22.6 sortie rule"),
+            new KeptKey("carefixes.opiateguard", "2.22.8", "false blocks opiates only at overdose 25"),
+            new KeptKey("carefixes.lifefirst", "2.22.8", "false puts life first only at cardiac arrest"),
+            new KeptKey("carefixes.needlerenew", "2.22.8", "false re-inserts the chest needle only when it is gone"),
+            new KeptKey("carefixes.deusizine", "2.22.8", "false runs the old deusizine rule"),
+            new KeptKey("carefixes.castbandage", "2.22.8", "false takes any bandage before the cast"),
+            new KeptKey("carefixes.bloodfit", "2.22.8", "false lists any blood pack"),
+            new KeptKey("carefixes.missingnow", "2.22.8", "false runs the 2.22.7 missing reasons"),
+            new KeptKey("carefixes.memokey", "2.22.8", "false runs the 2.22.7 treatment cache"),
+            new KeptKey("carefixes.arrestfirst", "2.22.8", "false may keep the medic at a gun post"),
+            new KeptKey("shipfixes.switchrelay", "2.22.6.1", "false runs the 2.22.6 switch rule"),
+            new KeptKey("shipfixes.fuelgens", "2.22.6.1", "false runs the 2.22.6 generator fuel rule"),
+            new KeptKey("shipfixes.refilltag", "2.22.6.1", "false runs the 2.22.6 refill tags"),
+            new KeptKey("stockfixes.noplace", "2.22.7", "false runs the 2.22.6.1 no-place rule"),
+            new KeptKey("stockfixes.mainrepick", "2.22.7", "false runs the 2.22.6.1 main-sub pick"),
+            new KeptKey("stockfixes.emptybin", "2.22.7", "false runs the 2.22.6.1 empty-bin rule"),
+            new KeptKey("stockfixes.shelfswap", "2.22.7", "false runs the 2.22.6.1 shelf swap"),
+            new KeptKey("stockfixes.cellsuse", "2.22.7", "false runs the 2.22.6.1 cell use"),
         };
+
+        /// <summary>
+        /// The kept Restore switches ("section.attr", lower case): the settings page shows them on the Advanced tab
+        /// ("暫留，2.23 決定"); every other Restore switch is a mistake (the off-vanilla smoke says so).
+        /// </summary>
+        public static readonly string[] KeptRestore = KeptKeys();
+
+        /// <summary>The keys of <see cref="KeptRows"/>.</summary>
+        private static string[] KeptKeys()
+        {
+            var rows = KeptRows ?? Kept();
+            var keys = new string[rows.Length];
+            for (int i = 0; i < rows.Length; i++) { keys[i] = rows[i].Key; }
+            return keys;
+        }
+
+        /// <summary>The kept reason of "section.attr" (null: not kept).</summary>
+        public static string KeptReason(string key)
+        {
+            foreach (var k in KeptRows) { if (string.Equals(k.Key, key, System.StringComparison.OrdinalIgnoreCase)) { return k.Reason; } }
+            return null;
+        }
     }
 }

@@ -118,6 +118,7 @@ namespace CrewWorkPriorities
         private static void Start(Character character, AIObjectiveManager manager, AIObjectiveBreach breach)
         {
             breaches[character] = breach;
+            // V1 reflex: cut out of a trap (self-rescue, 2.22.10 C0 tag)
             manager.AddObjective(breach);
         }
 

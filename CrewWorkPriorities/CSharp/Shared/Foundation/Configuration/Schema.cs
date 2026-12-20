@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         Comms,
         /// <summary>相容與安全.</summary>
         Compat,
-        /// <summary>進階（暫留，2.22.10 決定）: the kept Restore switches (Fixes.KeptRestore), host upkeep and unmapped sections (2.22.9: hidden when empty).</summary>
+        /// <summary>進階（暫留，2.23 決定）: the kept Restore switches (Fixes.KeptRestore), host upkeep and unmapped sections (2.22.9: hidden when empty).</summary>
         Advanced,
     }
 

@@ -9,6 +9,51 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G23 - 2026-12-21 - 2.22.10 C0: batch B kept to 2.23, reclassification, contracts and their deviations
+
+- Context: SPEC-2.22.10 step C0 on `dev-2.22` at 7186a72 (released 2.22.9). D-10.1: the owner has played no round on
+  2.22.8 or 2.22.9, so the spec's "none by settle" branch is taken now instead of waiting.
+- **2.22.10 evidence table:** empty. No owner round on a version that contains any batch-B key; nothing is marked
+  evidenced, nothing is retired, no package does task B. Every kept row's reason starts "kept: no owner round on
+  2.22.8/2.22.9" (`Fixes.KeptRows`, with the version that added the key and what its false branch still runs).
+- **2.22.10 reclassification (D-10.2, SPEC-2.22.9 §3.4 rule: Feature only if false runs no CWP code for the behaviour):**
+
+  | key | false runs | verdict |
+  |---|---|---|
+  | homefixes.stationadvice | no advice sentence (the summary without the outpost-advice lines) | Feature |
+  | homefixes.endtags | no round-end tags while docked (the departure tags run either way) | Feature |
+  | homefixes.widthfold | no hand folding (NFKC runs in both branches) | Feature |
+  | homefixes.stationpatient | no station-patient clock, no tether yield | Feature |
+  | combatfixes.armoryammo | no sortie ammo top-up | Feature |
+  | homefixes.keepwatch | the 2.22.7 watch re-pick | Restore, kept to 2.23 |
+  | combatfixes.stableline | the 2.22.7 「穩定下來了」 line to a downed player | Restore, kept to 2.23 |
+  | carefixes.surgerycall | the 2.22.6 call timing | Restore, kept to 2.23 |
+  | homefixes.cleanupcrates | stores into cleanup crates | Restore, kept to 2.23 |
+
+  The other 44 kept keys were not candidates (their false is an older pick or rule by construction). Kept: 48 (was 53).
+  Tab and round-start part relabelled 「進階（暫留，2.23 決定）」/「暫留還原（2.23 決定）」 in three languages.
+- **D-10.23:** the 12 `<CombatFixes>` rows of 2.22.2 and `<Dispatch enabled>` (2.17.1, retired 2.22.4) left the retire
+  table; an old file naming them gets the generic unknown-attribute warning. `<Dispatch margin>` (2.22.9) stays.
+- **D-10.25:** `OldDefaults` rows from every tag's priorities.xml (2.22.0 release to v2.22.9): `<Board kinds>` before
+  2.22.1 and before 2.22.2, `<CareFixes outsideretry>` false before 2.22.7. priorities.xml has no `version` attribute,
+  so an edited copy without one matches every old default (as 2.22.2's list did); a copy with one matches by range.
+- **C0 deviations from the spec (each recorded where it lives):**
+  - `DepartureMachine.Recalling` is Timed (recallwait → Missing), not Watched: a Watched state never moves by itself
+    and the spec moves it at the horizon. Checking's result is two events (`Checked` → Ready, `Stepped` → Recalling).
+  - `ErrandSource.Recall = 44`, not 43: 2.22.9 used 41 (PowerRepair), 42 (Surgery), 43 (SurgeryClose).
+  - `ItemBackoff` stores (keyed by purpose and item, seconds from `Cooldowns`) instead of a stub that stores nothing:
+    nothing calls it at C0, so no behaviour changes; K1 wires it.
+  - A third R38 tag `// V1 grant: <why>` (an objective a board grant starts, bound by `Executor.Bind`): the spec names
+    only reflex and order, but a granted job's own objective is the board's, not an owner pick.
+  - R37 counts `NtBridge.Present` only (25 in `CSharp/Shared`; the spec's 29 includes the client folder the lint does
+    not read); the other `NtBridge.*` calls are the bridge's API, not presence tests.
+  - R39 counts bool methods and properties (13); data fields named `Quiet` (dead letters, recovery runs) are not ship
+    questions.
+  - R20 adds the `// R20 hold:` tag beside `// R20 instance:` (dwell, hysteresis and cache-age conditions).
+  - The round-start line's 功能 part gets 「出港召回 開（召回等待 90 秒）」 through `Fixes.Describe(moreFeatures)`
+    (Foundation names no feature module).
+- Status: in force for 2.22.10; the packages fill the contracts (the C0 commit message lists them).
+
 ## G22 - 2026-12-21 - 2.22.9 review and settle: cuts, deviations and the review's choices
 
 - Context: the 2.22.9 integration (5b24d54) and one review round on the whole (67 verified findings). The settle commit

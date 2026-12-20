@@ -41,7 +41,7 @@
   <cwpmenu.stale>設定剛被別人改過，已重新載入，請再套用一次</cwpmenu.stale>
   <cwpmenu.elements>這一類要在 settings.xml 編輯</cwpmenu.elements>
   <cwpmenu.section.root>基本設定</cwpmenu.section.root>
-  <cwpmenu.advanced.note>這一頁是暫留的還原開關（2.22.10 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。</cwpmenu.advanced.note>
+  <cwpmenu.advanced.note>這一頁是暫留的還原開關（2.23 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。</cwpmenu.advanced.note>
   <cwpmenu.empty>這一頁沒有設定。</cwpmenu.empty>
   <cwpmenu.nomatch>沒有符合的設定。</cwpmenu.nomatch>
   <cwpmenu.more>還有 [n] 項，請多打幾個字縮小範圍。</cwpmenu.more>

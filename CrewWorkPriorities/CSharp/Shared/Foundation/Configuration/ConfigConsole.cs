@@ -22,19 +22,6 @@ namespace CrewWorkPriorities
         /// <summary>Elements copied whole by import (the profiles and their lists).</summary>
         private static readonly string[] wholes = { "Profile", "Job", "Character", "Default", "Fallback", "ManualOnly", "Weapon" };
 
-        /// <summary>
-        /// 2.22.2 review (consistency-1): values an older version shipped ("section.attr" in lower case → the old defaults).
-        /// An edited copy that still holds one was not the host's choice, so import leaves it (the new default applies).
-        /// </summary>
-        private static readonly Dictionary<string, string[]> oldDefaults = new Dictionary<string, string[]>(StringComparer.Ordinal)
-        {
-            ["board.kinds"] = new[]
-            {
-                "treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel",
-                "treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock",
-            },
-        };
-
         /// <summary>The shipped file.</summary>
         private static string ShippedPath => Path.Combine(Config.ModDir, "priorities.xml");
 
@@ -170,7 +157,7 @@ namespace CrewWorkPriorities
         /// The differences of an edited priorities.xml from the shipped one into the host's file: root and section attributes
         /// that differ, profile elements that differ (copied whole) and (2.22.2 review, foundation-10) a section's child list
         /// that differs (copied whole, as settings.xml merges it). Not imported, and said: a value an older version shipped
-        /// (consistency-1), a key that is retired, and attributes the copy lacks. Never automatic.
+        /// (consistency-1; 2.22.10: OldDefaults, by the file's version), a key that is retired, and attributes the copy lacks. Never automatic.
         /// </summary>
         private static string Import(string path)
         {
@@ -179,6 +166,7 @@ namespace CrewWorkPriorities
             var shipped = XDocument.Load(ShippedPath).Root;
             if (edited == null || shipped == null) { return "[CWP 設定] 檔案是空的"; }
             var user = UserSettingsFile.LoadUser();
+            string fileVersion = (string)edited.Attribute("version");
             var taken = new List<string>();
             var oldDefault = new List<string>();
             var retired = new List<string>();
@@ -188,7 +176,8 @@ namespace CrewWorkPriorities
             {
                 string name = Name(section, a.Name.LocalName);
                 if (SectionReader.IsRetired(section, a.Name.LocalName)) { retired.Add(name); return; }
-                if (oldDefaults.TryGetValue(Key(section, a.Name.LocalName), out var olds) && olds.Contains(Normal(a.Value))) { oldDefault.Add(name); return; }
+                // 2.22.10 (C0, §3.12): a value the file's version shipped as its default was not the host's choice.
+                if (OldDefaults.Match(section, a.Name.LocalName, a.Value, fileVersion) is string changedIn) { oldDefault.Add($"{name}（{changedIn} 改了預設）"); return; }
                 target.SetAttributeValue(a.Name, a.Value);
                 taken.Add(name);
                 // A kinds list of the host's own still turns off what this version added: said, so he can add it back.
@@ -236,7 +225,7 @@ namespace CrewWorkPriorities
                 }
             }
             var notes = new List<string>();
-            if (oldDefault.Count > 0) { notes.Add($"舊版的預設值沒匯入（用這版的）：{string.Join("、", oldDefault)}"); }
+            if (oldDefault.Count > 0) { notes.Add($"舊版的預設值沒匯入（不是你改的，用這版的{(fileVersion != null ? $"；檔案版本 {fileVersion}" : "")}）：{string.Join("、", oldDefault)}"); }
             if (newKinds != null) { notes.Add($"匯入的 <Board kinds> 沒有這版的工作種類 {newKinds}：這些工作不上工作板（要的話用 cwp_config set Board.kinds 加回去）"); }
             if (retired.Count > 0) { notes.Add($"已移除的設定沒匯入：{string.Join("、", retired)}"); }
             if (lacking.Count > 0) { notes.Add($"舊檔沒有、這版有的屬性（新版加的，或你刪掉的；刪掉的請用 cwp_config set 設回）：{string.Join("、", lacking.Take(12))}{(lacking.Count > 12 ? $"…等 {lacking.Count} 項" : "")}"); }

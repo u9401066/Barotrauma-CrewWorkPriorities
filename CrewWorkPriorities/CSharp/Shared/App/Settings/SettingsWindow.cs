@@ -307,7 +307,7 @@ namespace CrewWorkPriorities
             SettingTab.Logistics => "物流與母港",
             SettingTab.Comms => "通訊與紀錄",
             SettingTab.Compat => "相容與安全",
-            _ => "進階（暫留，2.22.10 決定）",
+            _ => "進階（暫留，2.23 決定）",
         });
 
         /// <summary>A preset's name in the player's language ("" or unknown: 「（沒有）」 / the file name).</summary>
