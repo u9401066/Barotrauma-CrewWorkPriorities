@@ -71,9 +71,13 @@ namespace CrewWorkPriorities
             pool.Clear();
             if (burning.Count > 0 && Config.IsAuthority)
             {
+                // 2.22.9 recheck 3 (r3a-2): the healthy-hand flag as RefreshBoard sets it, so the wounded still leave fires to
+                // healthy crew (FireSafety.WoundedLeaveFires) in the vanilla hand-off too.
                 foreach (var c in Character.CharacterList)
                 {
-                    if (BoardCandidate(c)) { pool.Add(c); }
+                    if (!BoardCandidate(c)) { continue; }
+                    pool.Add(c);
+                    if (!Casualty.IsWounded(c)) { healthyCandidate = true; }
                 }
             }
             FireSafety.UpdateRooms(burning, burning.Count > 0 ? PoolFighters : NoFighters);

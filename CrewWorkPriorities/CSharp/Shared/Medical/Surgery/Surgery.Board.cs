@@ -183,6 +183,22 @@ namespace CrewWorkPriorities
             return best;
         }
 
+        /// <summary>
+        /// 2.22.9 recheck 3 (r3b-1): someone is at work on <paramref name="p"/>'s operation now: its surgeon or closer (up,
+        /// before the end, the operation still on its list) or a live surgery or closing lease. An incision left with no hands
+        /// is not: the patient's Treat offer, its plan's Treat step and the CPR call stay (never a second casualty).
+        /// </summary>
+        internal static bool AtWork(Character p)
+        {
+            if (p == null || ops.Count == 0 || !ops.TryGetValue(p, out var op)) { return false; }
+            var hands = op.Hands;
+            if (!op.Finished && Up(hands) && hands.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(op.Objective)) { return true; }
+            return Up(Leases.Holder(SurgeryJobs.OperateKey(p))?.Bot) || Up(Leases.Holder(SurgeryJobs.CloseKey(p))?.Bot);
+        }
+
+        /// <summary>A bot that can work: there, alive and not down.</summary>
+        private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;
+
         /// <summary>Round start: the wants forgotten.</summary>
         private static void ResetWants() => wants.Clear();
     }

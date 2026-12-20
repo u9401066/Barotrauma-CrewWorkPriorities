@@ -133,7 +133,8 @@ namespace CrewWorkPriorities
         /// <summary>Someone is treating them now: a crewmate's rescue at them, CPR in the last moments, a drag, or a player at them.</summary>
         private static bool BeingTreated(Character p)
         {
-            if (Resuscitation.CprWithin(p, 1.5) || p.SelectedBy != null || Surgery.Operating(p)) { return true; }
+            // 2.22.9 recheck 3 (r3b-1): an operation counts only while someone is at work on it (Surgery.AtWork).
+            if (Resuscitation.CprWithin(p, 1.5) || p.SelectedBy != null || Surgery.AtWork(p)) { return true; }
             foreach (var c in Character.CharacterList)
             {
                 if (c != p && c.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p) { return true; }

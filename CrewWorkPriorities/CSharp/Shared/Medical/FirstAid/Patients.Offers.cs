@@ -28,12 +28,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The Treat task as the board gets it now: <see cref="TreatOffer"/>, advisory while a player holds the patient (<see cref="PlayerHolds"/>: no bot is granted it, and it is no dead letter).
-        /// 2.22.9 (§3.8, D-9.10): advisory too while the patient is being operated on, so Treat and Operate never compete.
+        /// 2.22.9 (§3.8, D-9.10): advisory too while the patient is being operated on, so Treat and Operate never compete
+        /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat).
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
             if (!TreatOffer(p, out offer)) { return false; }
-            if (PlayerHolds(p, out _) || Surgery.Operating(p)) { offer = Advisory(offer); }
+            if (PlayerHolds(p, out _) || Surgery.AtWork(p)) { offer = Advisory(offer); }
             return true;
         }
 
@@ -89,7 +90,8 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // 2.22.9 (§3.8): the operation under way is the patient's care now; its Treat lease goes (self-check 手術 b).
-                if (Surgery.Operating(p))
+                // Recheck 3 (r3b-1): only while someone is at work on it (Surgery.AtWork), not for an incision left alone.
+                if (Surgery.AtWork(p))
                 {
                     if (holder != null) { Leases.Release(holder, LeaseEnd.Released, "在開刀"); }
                     continue;

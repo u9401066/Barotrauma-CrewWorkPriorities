@@ -20,6 +20,10 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, int> noneWhy = new Dictionary<string, int>();
         /// <summary>The self-check's surgery leases per patient (reused).</summary>
         private static readonly Dictionary<int, int> leasesPer = new Dictionary<int, int>();
+        /// <summary>2.22.9 recheck 3 (r3b-1): since when each open incision with nobody at work has had its Treat offer withdrawn.</summary>
+        private static readonly Dictionary<Surgery.Op, double> bareSince = new Dictionary<Surgery.Op, double>();
+        /// <summary>The operations no longer in that state this pass (reused).</summary>
+        private static readonly List<Surgery.Op> bareGone = new List<Surgery.Op>();
         /// <summary>Where a reason's words end.</summary>
         private static readonly char[] Cuts = { '：', '（', '；' };
 
@@ -97,12 +101,14 @@ namespace CrewWorkPriorities
         {
             noneWhy.Clear();
             offNoted.Clear();
+            bareSince.Clear();
             RoundLeases = RoundCloses = RoundNone = RoundHandoffs = RoundOffBoard = 0;
         }
 
         /// <summary>
         /// 手術 self-check (§10.3), null when it holds: (a) at most one surgery lease (operate or closing) per patient; (b) no
-        /// Treat lease on a patient being operated on (the plan's step is Operate) for more than <see cref="TreatGrace"/> s;
+        /// Treat lease on a patient being operated on (someone at work on it, Surgery.AtWork) for more than <see cref="TreatGrace"/>
+        /// s, and no open incision with nobody at work whose Treat offer stays withdrawn that long (recheck 3, r3b-1);
         /// (c) an open incision with no hands for <see cref="NoneAfter"/> s has a closer lease or a dead-letter reason; (d) the
         /// surgery prompt's speaker (8M-10, Surgery.SurgeonFor) is the lease holder when one exists; (e) a want is offered
         /// (the board's sources call <see cref="Offer"/>); (f) with the board's jobs not on, an incision open past
@@ -139,7 +145,7 @@ namespace CrewWorkPriorities
                 var p = rec.Who;
                 if (p.Removed || p.IsDead) { continue; }
                 var op = Surgery.OpOf(p);
-                bool treat = op != null && Leases.Holder(new WorkKey(WorkKind.Treat, p.ID)) != null;
+                bool treat = op != null && Surgery.AtWork(p) && Leases.Holder(new WorkKey(WorkKind.Treat, p.ID)) != null;
                 if (!treat) { rec.TreatSince = double.NaN; }
                 else if (double.IsNaN(rec.TreatSince)) { rec.TreatSince = now; }
                 else if (now - rec.TreatSince > TreatGrace) { Add(ref bad, $"(b) {p.Name} 開刀中還有治療租約 {now - rec.TreatSince:0} 秒"); }
@@ -152,7 +158,29 @@ namespace CrewWorkPriorities
                     Add(ref bad, $"(d) {p.Name} 的開刀租約是 {holder.Name}，叫玩家的卻是 {named.Name}");
                 }
             }
+            Bare(now, ref bad);
             return bad?.ToString();
+        }
+
+        /// <summary>
+        /// 手術 (b), recheck 3 (r3b-1): an incision left open with nobody at work on it (no hands, no surgery or closing lease)
+        /// keeps its Treat offer; one still withdrawn (advisory, not for a player) past <see cref="TreatGrace"/> s is a finding.
+        /// </summary>
+        private static void Bare(double now, ref StringBuilder bad)
+        {
+            bareGone.Clear();
+            foreach (var op in bareSince.Keys) { bareGone.Add(op); }
+            foreach (var op in Surgery.OpList)
+            {
+                var p = op.Patient;
+                if (p.Removed || p.IsDead || !op.Open || Surgery.AtWork(p) || Patients.PlayerHolds(p, out _)
+                    || !Patients.CareOffer(p, out var offer) || !offer.Advisory) { continue; }
+                bareGone.Remove(op);
+                if (!bareSince.TryGetValue(op, out double since)) { bareSince[op] = now; }
+                else if (now - since > TreatGrace) { Add(ref bad, $"(b) {p.Name} 傷口開著沒人在做 {now - since:0} 秒，治療卻還被收回"); }
+            }
+            foreach (var op in bareGone) { bareSince.Remove(op); }
+            bareGone.Clear();
         }
 
         /// <summary>Appends one finding to the self-check's text.</summary>

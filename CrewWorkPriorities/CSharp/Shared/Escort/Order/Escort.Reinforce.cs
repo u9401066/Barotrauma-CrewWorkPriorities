@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
             public Character Charge;
             public AIObjectiveEscort Objective;
             public double Since;
+            /// <summary>2.22.9 recheck 3 (r3a-1): when it was sent (StartSortie only; a board sortie's conversion keeps it).</summary>
+            public double Sent;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): ended like a lost sortie.</summary>
             public bool Lapsed;
             /// <summary>
@@ -264,7 +266,7 @@ namespace CrewWorkPriorities
         {
             var objective = new AIObjectiveEscort(bot, manager, charge, option, 1f) { Auto = true };
             manager.AddObjective(objective);
-            var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now, Board = board };
+            var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now, Sent = now, Board = board };
             sorties[bot] = sortie;
             return sortie;
         }

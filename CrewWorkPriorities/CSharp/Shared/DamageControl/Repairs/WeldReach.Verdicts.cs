@@ -51,6 +51,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Judge(Character c, AIObjectiveFixLeak fix, Gap gap, float d, float vanilla, float limit, double now, string seen)
         {
+            // 2.22.9 recheck 3 (r3a-3): no verdict nobody carries out (weldboard on, the board not deciding): no hold for the whole
+            // crew and no radio line; vanilla and WeldWatch's per-bot hold (TaskSpawner.LeakGivenUp) stay in charge.
+            if (!Acts) { return; }
             var room = RoomOf(gap, c);
             if (room == null || verdicts.ContainsKey(gap)) { return; }
             bool ordered = fix == null || c.AIController is HumanAIController ai && (ai.ObjectiveManager.HasOrder<AIObjectiveFixLeaks>());
@@ -153,6 +156,8 @@ namespace CrewWorkPriorities
             if (trials.Count > 0) { foreach (var g in trials.Keys.Where(g => g.Removed || !ShipFacts.IsLeak(g)).ToList()) { trials.Remove(g); } }
             ReviewOutside(now);
             if (verdicts.Count == 0) { return; }
+            // 2.22.9 recheck 3 (r3a-3): the board stopped deciding (shadow, off, isolated) with verdicts held: they are let go.
+            if (!Acts) { verdicts.Clear(); return; }
             foreach (var v in verdicts.Values.ToList())
             {
                 var gap = v.Gap;

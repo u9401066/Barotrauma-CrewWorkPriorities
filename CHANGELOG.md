@@ -150,6 +150,13 @@ evidence yet stay until 2.22.10 decides them.
 - 留船 (b) no longer reports a fault when a sortie or water rescuer steps back aboard while the ship is short.
 - Settings: the retired-keys backup name is file-safe ("unknown" when the package version is not found); a failed
   backup is said once and the retired keys stay until it can be written, so the settings save is never lost.
+- Surgery: a patient left with an open incision and nobody at work on it (the surgeon down or called away, no closer)
+  gets first aid and the CPR call again; the treatment is only held back while someone is operating or closing. 手術 (b)
+  reports an open incision whose treatment stays held back with nobody at work.
+- Fire: in the vanilla hand-off (fireboard on, the fire team not deciding) the wounded leave fires to healthy crew again.
+- Weld reach: with weldboard on and the board not deciding, no "out of reach, set aside" verdict or radio line is made
+  any more (it held the breach for the whole crew while vanilla welders still went); each welder's own give-up applies.
+- 留船 (b): a guard back aboard after its board sortie turned into a plain escort is no longer counted as a new departure.
 
 ## [2.22.8] - 2026-12-19
 

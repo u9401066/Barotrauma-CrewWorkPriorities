@@ -210,7 +210,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// <see cref="SortiesAboard()"/> with the latest start among them (<paramref name="latest"/>: game seconds, -infinity:
         /// none; 2.22.9 recheck 2, r2a-7: a sortie back aboard keeps its old start, so Boarding.Water's 留船 (b) watch can
-        /// tell a return from a new departure).
+        /// tell a return from a new departure; recheck 3, r3a-1: the time it was sent, which a board sortie's conversion
+        /// while away does not reset).
         /// </summary>
         internal static int SortiesAboard(out double latest)
         {
@@ -223,7 +224,7 @@ namespace CrewWorkPriorities
                 if (bot.IsHuman && Sides.IsCrew(bot) && WorldState.IsAvailable(bot) && HomeScope.IsAtHome(bot))
                 {
                     n++;
-                    if (s.Since > latest) { latest = s.Since; }
+                    if (s.Sent > latest) { latest = s.Sent; }
                 }
             }
             return n;
