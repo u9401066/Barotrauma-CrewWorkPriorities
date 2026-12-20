@@ -64,7 +64,6 @@ namespace CrewWorkPriorities
             public int Slot = -1;
         }
 
-        private static readonly Dictionary<Item, Run> runs = new Dictionary<Item, Run>();
         private static readonly Dictionary<Item, State> states = new Dictionary<Item, State>();
         private static readonly Dictionary<Character, double> retries = new Dictionary<Character, double>();
         private static readonly Dictionary<Identifier, (int fresh, int any)> spareCache = new Dictionary<Identifier, (int fresh, int any)>();
@@ -73,7 +72,6 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
-            runs.Clear();
             states.Clear();
             ResetBoard();
             retries.Clear();
@@ -86,7 +84,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Empty with no ammo left aboard and nobody bringing any: no point manning it.</summary>
         public static bool IsDry(Item turret) =>
-            states.TryGetValue(turret, out var s) && s.Empty && s.Leftover == 0 && !runs.ContainsKey(turret);
+            states.TryGetValue(turret, out var s) && s.Empty && s.Leftover == 0 && RunOf(turret) == null;
 
         public static bool IsEmpty(Item turret) => states.TryGetValue(turret, out var s) && s.Empty;
 
@@ -111,7 +109,7 @@ namespace CrewWorkPriorities
                 Notes(g, s);
             }
             pending = null;
-            if (!Gunnery.Settings.AmmoRunner || !combat || runs.Count > 0) { return; }
+            if (!Gunnery.Settings.AmmoRunner || !combat || AnyRun()) { return; }
             // Crisis: every hand to damage control, the gunners reload themselves.
             if (DamageControl.Level >= 2) { return; }
             // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
@@ -187,13 +185,14 @@ namespace CrewWorkPriorities
         /// <summary>Drops finished or failed runs; a failed one keeps that turret without a runner for a while.</summary>
         private static void CheckRuns(double now)
         {
-            foreach (var (turret, run) in runs.ToList())
+            foreach (var (turret, entry) in turretJobs)
             {
+                if (entry.Job.State is not Run run) { continue; }
                 var manager = ManagerOf(run.Bot);
                 bool active = manager != null && manager.Objectives.Contains(run.Objective) && !run.Objective.Abandon;
                 bool able = WorldState.IsAvailable(run.Bot) && manager != null && !Escort.HasActiveOrders(manager);
                 if (active && able && !run.Lapsed) { continue; }
-                runs.Remove(turret);
+                entry.Job.State = null;
                 LetGo(run, "送彈結束");
                 if (run.Objective.IsCompleted)
                 {
@@ -230,7 +229,7 @@ namespace CrewWorkPriorities
                 if (!states.TryGetValue(turret, out var s) || !LiveEmpty(turret)) { return true; }
                 double now = Timing.TotalTime;
                 if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; }
-                if (runs.TryGetValue(turret, out var run) && run.Bot != character && objective.CurrentSubObjective == null && now - s.EmptySince < RunnerWait)
+                if (RunOf(turret) is Run run && run.Bot != character && objective.CurrentSubObjective == null && now - s.EmptySince < RunnerWait)
                 {
                     // Still the gunner (vanilla sets it first thing; skipped here): an automatic turret doesn't take over meanwhile.
                     __instance.User = character;
@@ -321,7 +320,7 @@ namespace CrewWorkPriorities
                 string spare = s.Spare < 0 ? "" : s.Spare == 0 ? " 沒備彈" : $" 備彈 {s.Spare}";
                 return $"{g.Name} {s.Share * 100f:0}%{spare}";
             }));
-            string running = runs.Count == 0 ? "" : $"｜送彈：{string.Join("、", runs.Values.Select(r => $"{r.Bot.Name}→{r.Gun}"))}";
+            string running = !AnyRun() ? "" : $"｜送彈：{string.Join("、", turretJobs.Values.Where(e => e.Job.State is Run).Select(e => (Run)e.Job.State).Select(r => $"{r.Bot.Name}→{r.Gun}"))}";
             return $"｜彈藥 {list}{running}{(Gunnery.Settings.AmmoRunner ? "" : "（送彈已關閉）")}";
         }
 

@@ -4,10 +4,10 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The empties on the crew roster (2.21.0, phase 3): the free test of a trip asks <see cref="Roster.Free(Character, in FreeNeed, string, bool)"/>
-    /// with 2.20.7's own verdict (which decides while the board isn't active, so cwp_board off is 2.20.7; a tethered reactor
-    /// warden is refused a trip into the station). 2.22.7: every trip is a board job's run (ErrandSource.EmptiesTrip 27,
-    /// Empties.Board.cs); the 2.21 Errand lease is gone.
+    /// The empties on the crew roster (2.21.0, phase 3): the free test of a trip asks <see cref="Roster.Free(Character, in FreeNeed, string)"/>
+    /// (a tethered reactor warden is refused a trip into the station; 2.22.9, D1: the roster's verdict alone, 2.20.7's old
+    /// expression is gone). 2.22.7: every trip is a board job's run (ErrandSource.EmptiesTrip 27, Empties.Board.cs); the 2.21
+    /// Errand lease is gone.
     /// </summary>
     internal static partial class Empties
     {
@@ -24,29 +24,24 @@ namespace CrewWorkPriorities
             // The site's own conditions, kept whatever decides: at home, a human AI with a free hand, no trip of ours, no gear order.
             if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return false; }
             if (c.AIController is not HumanAIController ai || c.Inventory is not CharacterInventory inv || c.LockHands || !WorldState.HasHands(c, both: false)) { return false; }
-            if (trips.ContainsKey(c)) { return false; }
+            if (TripOf(c) != null) { return false; }
             var manager = ai.ObjectiveManager;
             if (DivingGear.OrderKeepsGear(manager)) { return false; }
-            // 2.20.7's free test: managed, available, no order, no other managed trip, none of its claims, nothing above the empties.
-            var current = manager.CurrentObjective;
-            bool legacy = Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && Executor.Trips.Active(manager, out _) == null &&
-                !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) &&
-                (current == null || current is AIObjectiveIdle || current.Priority < Settings.Priority);
-            var need = FreeNeed.Legacy(Settings.Priority, ErrandClaims, FreeFlags.Aboard | FreeFlags.MainSub | (far ? FreeFlags.Far : FreeFlags.None), item?.CurrentHull);
-            if (!Roster.Free(c, need, "Empties.Free", legacy)) { return false; }
+            // 2.22.9 (D1): the roster's free test alone (2.20.7's old expression is gone).
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.Priority, item?.CurrentHull, FreeFlags.Aboard | FreeFlags.MainSub | (far ? FreeFlags.Far : FreeFlags.None), ErrandClaims);
+            if (!Roster.Free(c, need, "Empties.Free")) { return false; }
             if (item == null || item.GetRootInventoryOwner() == c) { return true; }
             return inv.IsAnySlotAvailable(item) || c.HeldItems.All(h => h == null || (h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h)));
         }
 
         /// <summary>
-        /// The routine's look into a bot's pockets (Empties.Survey): a managed bot at home, asked through the roster with 2.20.7's
-        /// own test (no order check: what a bot carries is listed whatever it does; its trip asks <see cref="Free"/> later).
+        /// The routine's look into a bot's pockets (Empties.Survey): a managed bot at home, asked through the roster (no order
+        /// check: what a bot carries is listed whatever it does; its trip asks <see cref="Free"/> later).
         /// </summary>
         private static bool PocketsListed(Character c)
         {
             if (c.Removed || c.Inventory is not CharacterInventory) { return false; }
-            bool legacy = !c.IsDead && c.IsBot && Config.IsManagedBot(c) && HomeScope.IsAtHome(c);
-            return Roster.Free(c, FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.Aboard | FreeFlags.AllowOrdered), "Empties.Survey", legacy) && HomeScope.IsAtHome(c);
+            return Roster.Free(c, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, float.NaN, null, FreeFlags.Aboard | FreeFlags.AllowOrdered, FreeClaims.None), "Empties.Survey") && HomeScope.IsAtHome(c);
         }
 
         /// <summary>
@@ -59,7 +54,7 @@ namespace CrewWorkPriorities
             if (c == null || c.Removed || c.IsDead || !c.IsBot || !Config.IsManagedBot(c)) { return false; }
             if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return false; }
             if (c.AIController is not HumanAIController ai || c.Inventory is not CharacterInventory inv || c.LockHands || !WorldState.HasHands(c, both: false)) { return false; }
-            if (trips.ContainsKey(c) || DivingGear.OrderKeepsGear(ai.ObjectiveManager)) { return false; }
+            if (TripOf(c) != null || DivingGear.OrderKeepsGear(ai.ObjectiveManager)) { return false; }
             if (item == null || item.GetRootInventoryOwner() == c) { return true; }
             return inv.IsAnySlotAvailable(item) || c.HeldItems.All(h => h == null || (h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h)));
         }

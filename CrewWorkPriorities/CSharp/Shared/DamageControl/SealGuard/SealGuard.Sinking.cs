@@ -53,10 +53,8 @@ namespace CrewWorkPriorities
         /// <summary>The sub is too heavy and sinking right now (DamageControl's clocks of this second).</summary>
         internal static bool SinkingNow => SinkingHeavy(DamageControl.BuoyancyClock, DamageControl.CrushClock);
 
-        /// <summary>The buoyancy is at risk by the rule in force: with the fix, sinking too heavy counts too.</summary>
-        private static bool AtRisk(bool sinking) => Fixes.BallastSinking.On
-            ? BuoyancyAtRisk(DamageControl.HullClock, Settings.Buoyancy, sinking)
-            : BuoyancyAtRisk(DamageControl.HullClock, Settings.Buoyancy);
+        /// <summary>The buoyancy is at risk: sinking too heavy counts too (2.22.0 ballastsinking; retired 2.22.9, always on).</summary>
+        private static bool AtRisk(bool sinking) => BuoyancyAtRisk(DamageControl.HullClock, Settings.Buoyancy, sinking);
 
         /// <summary>Damage control's start (DamageControl.Refresh): whether ballast breaches count; recorded.</summary>
         internal static bool AtRiskForStart(double now)
@@ -93,7 +91,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SinkingLine(double now)
         {
-            if (!RoomsRead.Sinking || sinkingSaid || !Fixes.BallastSinking.On || !rooms.Values.Any(r => r.Ballast)) { return; }
+            if (!RoomsRead.Sinking || sinkingSaid || !rooms.Values.Any(r => r.Ballast)) { return; }
             sinkingSaid = true;
             bool oldRule = BuoyancyAtRisk(DamageControl.HullClock, Settings.Buoyancy);
             var ballast = rooms.Values.Where(r => r.Ballast).ToList();

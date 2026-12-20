@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             // 2.21: through the roster (the medics on the list are available; the acting medic is asked here).
-            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
             foreach (var c in WorldState.AvailableMedics)
             {
                 if (!Config.IsManagedBot(c) || !RosterSweep.Free(c, need, "Husks.Crafter", true)) { continue; }
@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             job = started;
             if (lease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
                     held: () => job == started, lapse: () => started.Lapsed = true);
             }

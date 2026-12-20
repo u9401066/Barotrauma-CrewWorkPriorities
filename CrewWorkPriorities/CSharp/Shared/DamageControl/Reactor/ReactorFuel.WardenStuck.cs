@@ -47,8 +47,8 @@ namespace CrewWorkPriorities
             if (!swapped)
             {
                 Journal.Note(Journal.Fuel, better || v.Critical == null
-                    ? $"{Label(w.Watch.Item)}：{v.Danger}不留守 → {bot.Name} 不在爐邊，照 2.20.7 提早換，打完再燒剩的"
-                    : $"{Label(w.Watch.Item)}：{v.Danger}不留守 → {bot.Name} 手上那根沒有爐裡的滿，不換，照 2.20.7 換最滿的");
+                    ? $"{Label(w.Watch.Item)}：{v.Danger}不留守 → {bot.Name} 不在爐邊，照一般換棒提早換，打完再燒剩的"
+                    : $"{Label(w.Watch.Item)}：{v.Danger}不留守 → {bot.Name} 手上那根沒有爐裡的滿，不換，照一般換棒換最滿的");
             }
             Speech.Say(bot, Talk.Report, Topic.Damage, Lines.Get("fuel.danger", "現在不安全，燃料棒先換滿的，剩的之後再燒。"), $"cwpfueldanger{w.Watch.Item.ID}", 60f, fresh: true);
             PutDown(w);
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             var bot = w.Lease.Bot;
             if (stuck.Count > 32) { stuck.Clear(); }
             stuck[bot] = now + StuckFor;
-            Journal.Note(Journal.Fuel, $"{Label(w.Watch.Item)}：{bot.Name} {why} → 不留守了，照 2.20.7");
+            Journal.Note(Journal.Fuel, $"{Label(w.Watch.Item)}：{bot.Name} {why} → 不留守了，照一般換棒");
             Release(w, LeaseEnd.Fallback, why);
         }
     }

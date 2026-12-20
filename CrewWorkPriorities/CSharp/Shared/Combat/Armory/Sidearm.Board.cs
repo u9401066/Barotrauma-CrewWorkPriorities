@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
         {
             foreach (var w in table.Values)
             {
-                if (!w.Live || w.Bot.Removed || jobs.ContainsKey(w.Bot)) { continue; }
+                if (!w.Live || w.Bot.Removed || HasTrip(w.Bot)) { continue; }
                 if (n >= ChoreBoard.Cap) { break; }
                 var job = w.Job ??= Made(w);
                 var key = new WorkKey(WorkKind.Job, w.Handover ? w.Gun.ID : w.Bot.ID, (int)ErrandSource.Sidearm);
@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 var arm = ArmOf(c);
-                if (arm == null || !ChoreBoard.Able(c) || jobs.ContainsKey(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv) { continue; }
+                if (arm == null || !ChoreBoard.Able(c) || HasTrip(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv) { continue; }
                 var held = Held(c, arm);
                 if (held != null)
                 {
@@ -165,26 +165,6 @@ namespace CrewWorkPriorities
             return weapon;
         }
 
-        /// <summary>Another trip under way fetches this weapon.</summary>
-        private static bool Reserved(Item item)
-        {
-            foreach (var j in jobs.Values)
-            {
-                if (j.Gun == item) { return true; }
-            }
-            return false;
-        }
-
-        /// <summary>The bot is the keyholder of a hand-over under way.</summary>
-        private static bool Bringing(Character c)
-        {
-            foreach (var j in jobs.Values)
-            {
-                if (j.Keyholder == c) { return true; }
-            }
-            return false;
-        }
-
         /// <summary>A bot's own trip: the walk to the weapon's room (the ammo's place is vanilla's search: no walk counted, APPROX).</summary>
         private static Appraisal AppraiseOwn(Want w, Character bot)
         {
@@ -199,7 +179,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal AppraiseHandover(Want w, Character bot)
         {
-            if (bot == w.Bot || !ChoreBoard.Able(bot) || !Loadout.AtHome(bot) || jobs.ContainsKey(bot) || Bringing(bot)) { return Appraisal.Blocked("不能去"); }
+            if (bot == w.Bot || !ChoreBoard.Able(bot) || !Loadout.AtHome(bot) || HasTrip(bot) || Bringing(bot)) { return Appraisal.Blocked("不能去"); }
             if (Armory.IsLocked(w.Gun, bot)) { return Appraisal.Blocked("打不開那個櫃子"); }
             return ChoreBoard.Trip(bot, (w.Gun.RootContainer ?? w.Gun).CurrentHull, w.Bot.CurrentHull, WorkClass.Support, w.Gun.ID);
         }
@@ -210,7 +190,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = Timing.TotalTime;
             var arm = ArmOf(bot);
-            if (bot != w.Bot || arm == null || jobs.ContainsKey(bot) || !Calm() || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
+            if (bot != w.Bot || arm == null || HasTrip(bot) || !Calm() || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
             grantLease = lease;
             try
             {
@@ -219,7 +199,7 @@ namespace CrewWorkPriorities
                 else { Fetch(manager, bot, arm, inv, now); }
             }
             finally { grantLease = null; }
-            return jobs.TryGetValue(bot, out var job) && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
+            return TripOf(bot) is Job job && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
         }
 
         /// <summary>The grant of a hand-over: the granted crewmate brings the locked weapon (the old hand-over's start).</summary>
@@ -228,18 +208,18 @@ namespace CrewWorkPriorities
             var keyholder = lease.Bot;
             double now = Timing.TotalTime;
             var arm = ArmOf(w.Bot);
-            if (keyholder == null || arm == null || jobs.ContainsKey(w.Bot) || jobs.ContainsKey(keyholder) || !Calm() || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
+            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !Calm() || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
             grantLease = lease;
             try { BeginHandover(w.Bot, w.Gun, keyholder, now); }
             finally { grantLease = null; }
-            return jobs.TryGetValue(w.Bot, out var job) && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
+            return TripOf(w.Bot) is Job job && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
         }
 
         /// <summary>Still wanted: the trip under way for this bot is this lease's, or none is under way, the calm holds and the look found it.</summary>
         private static bool Wanted(Want w)
         {
             if (!ChoreBoard.On || !Settings.Enabled || w.Bot.Removed) { return false; }
-            if (jobs.TryGetValue(w.Bot, out var job)) { return job.Lease != null && (job.Keyholder != null) == w.Handover; }
+            if (TripOf(w.Bot) is Job job) { return job.Lease != null && (job.Keyholder != null) == w.Handover; }
             return w.Live && Calm();
         }
 
@@ -249,24 +229,23 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Ended(Character bot, BoardLease lease)
         {
-            if (!jobs.TryGetValue(bot, out var job) || job.Lease != lease) { return; }
+            if (TripOf(bot) is not Job job || job.Lease != lease) { return; }
             job.Lease = null;
             if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, Timing.TotalTime, BoardJobs.Interrupted(lease.EndCause)); }
-            else { jobs.Remove(bot); }
+            else { ClearTrip(bot); }
         }
 
         /// <summary>Every trip under way settled (the old restock pass settled each bot's own; on the board this does).</summary>
         private static void SettleAll(double now)
         {
-            if (jobs.Count == 0) { return; }
-            settling.Clear();
-            settling.AddRange(jobs.Keys);
+            TripBots(settling);
+            if (settling.Count == 0) { return; }
             foreach (var bot in settling)
             {
                 if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, now); }
-                else if (jobs.TryGetValue(bot, out var job))
+                else if (TripOf(bot) is Job job)
                 {
-                    jobs.Remove(bot);
+                    ClearTrip(bot);
                     LetGo(job, "人不在了");
                 }
             }

@@ -1,5 +1,5 @@
 // 2.22.6 K4 (SPEC-2.22.6 §3.8, C9; ROADMAP §5.x, the 2.22.3 known issue "evacuation drops the casualty"; APPROX A48 drag speed).
-// <CareFixes evaccarry>: a bot that drags someone and so can't run (Character.CanRunWhileDragging, official v1.15.40.0
+// evaccarry (retired 2.22.9: always on): a bot that drags someone and so can't run (Character.CanRunWhileDragging, official v1.15.40.0
 // Character.cs:2306-2312) times its walk out at drag speed: vanilla's walk (AnimController.GetCurrentSpeed(false),
 // AnimController.cs:305) slowed by Clamp(its mass / the patient's, 0.5, 1) as HumanoidAnimController.DragCharacter does
 // (HumanoidAnimController.cs:1565-1567) (REFERENCES R67, derived); the evacuation then starts early enough for both. When it
@@ -14,6 +14,11 @@
 // patient is down and the bot's own path leaves the room (no fallback to the evacuation's walk), and that path is weighed
 // like the evacuation's own (climbing ×2.5, swimming ×1.5: SuitRun.Rooms.Inside). The zero margin against the room's clock
 // is the spec's (§3.8); the evacuation itself starts evacmargin early.
+// 2.22.9 K4 (SPEC-2.22.9 §3.9, §8.y): a kept carry in time also holds the carrier's own dive trip (DivingGear.CarryHold.cs):
+// a suit or tank trip at DivePriority (59.6) outranks the rescue, and vanilla's AIObjectiveRescue.OnDeselected deselects the
+// dragged character (decompiled DedicatedServer 1.15.40.0 AIObjectiveRescue.OnDeselected; official v1.15.40.0
+// AIObjectiveGetItem.cs:309-312 selects and deselects a character target the same way; REFERENCES R-9.3, idea only).
+// "In time" is judged on the carrier's own clock, never only the patient's: CarryInTime below.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -21,7 +26,7 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The evacuation that keeps its casualty (2.22.6 §3.8, C9, &lt;CareFixes evaccarry&gt;).</summary>
+    /// <summary>The evacuation that keeps its casualty (2.22.6 §3.8, C9; evaccarry retired 2.22.9, always on).</summary>
     internal static partial class SuitRun
     {
         /// <summary>Carries kept through an evacuation this round (the 撤離 round line's c).</summary>
@@ -47,8 +52,8 @@ namespace CrewWorkPriorities
             return Math.Max(0.1f, walk * share);
         }
 
-        /// <summary>The evacuation's speed for <paramref name="c"/>: drag speed while it drags someone and can't run (evaccarry on), else its run speed.</summary>
-        private static float EvacSpeed(Character c) => Fixes.CareEvacCarry.On && Dragged(c) is Character t ? DragSpeed(c, t) : Speed(c);
+        /// <summary>The evacuation's speed for <paramref name="c"/>: drag speed while it drags someone and can't run, else its run speed.</summary>
+        private static float EvacSpeed(Character c) => Dragged(c) is Character t ? DragSpeed(c, t) : Speed(c);
 
         /// <summary>
         /// The evacuating <paramref name="bot"/> keeps <paramref name="lease"/> (a Carry, or a Treat whose holder drags the
@@ -58,7 +63,7 @@ namespace CrewWorkPriorities
         internal static bool KeepsCarry(Character bot, BoardLease lease, float lethal, out string why)
         {
             why = null;
-            if (!Fixes.CareEvacCarry.On || bot == null || lease == null || !lease.Live || lease.Kind is not (WorkKind.Carry or WorkKind.Treat)) { return false; }
+            if (bot == null || lease == null || !lease.Live || lease.Kind is not (WorkKind.Carry or WorkKind.Treat)) { return false; }
             var patient = PatientOf(lease);
             if (patient == null || Dragged(bot) != patient)
             {
@@ -118,17 +123,41 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.9 (C0 stub, SPEC-2.22.9 §3.9, §4.3; K4 fills): <paramref name="bot"/> keeps a carry (<see cref="KeepsCarry"/>)
-        /// whose own clock is in time, so DivingGear.Suiting holds its dive trip. C0: false (the trip goes as in 2.22.8).
+        /// 2.22.9 (SPEC-2.22.9 §3.9, §8.y): <paramref name="bot"/> keeps an evacuation carry (<see cref="KeepsCarry"/> kept it,
+        /// <see cref="CarryTick"/> re-judges it every second), still drags its patient out, and is in time on its own clock:
+        /// not short of air itself (CharacterHealth.OxygenAmount below 100, vanilla's IsLowInOxygen), its head not under water
+        /// without diving gear, and out of the room with the patient (<see cref="OutSeconds"/>) at least evacmargin before its
+        /// room's lethal clock. DivingGear then holds its own dive trip. No allocation (DivingGear's tick).
         /// </summary>
-        internal static bool CarryInTime(Character bot) => false;
+        internal static bool CarryInTime(Character bot)
+        {
+            if (!On || bot == null || !evacs.TryGetValue(bot, out var e) || e.Carry == null || !e.Carry.Live || e.Carried == null) { return false; }
+            if (Dragged(bot) != e.Carried || bot.IsLowInOxygen || (bot.AnimController.HeadInWater && !HumanAIController.HasDivingGear(bot))) { return false; }
+            float carry = OutSeconds(bot, e.Carried);
+            if (float.IsNaN(carry) || float.IsInfinity(carry)) { return false; }
+            return carry + Fixes.EvacMargin.Value < Lethal(bot.CurrentHull);
+        }
+
+        /// <summary>The patient <paramref name="bot"/> carries out in its evacuation now (null: none, or the carry ended).</summary>
+        internal static Character CarriedBy(Character bot) =>
+            bot != null && evacs.TryGetValue(bot, out var e) && e.Carry != null && e.Carry.Live ? e.Carried : null;
+
+        /// <summary>
+        /// The seconds <paramref name="bot"/> still needs to get its carried patient out of its room (NaN: no carry, or no way
+        /// out); and in <paramref name="lethal"/> its room's lethal clock, the carrier's own (+infinity: none).
+        /// </summary>
+        internal static float CarryLeft(Character bot, out float lethal)
+        {
+            lethal = bot == null ? 0f : Lethal(bot.CurrentHull);
+            return CarriedBy(bot) is Character patient && Dragged(bot) == patient ? OutSeconds(bot, patient) : float.NaN;
+        }
 
         /// <summary>The seconds the kept carry needs to get out (for the start's log line).</summary>
         private static float CarrySeconds(Character c, Evac e) => e.Carried != null ? OutSeconds(c, e.Carried) : float.NaN;
 
         /// <summary>
         /// The bot starts to evacuate: every lease but its own needs (pinned) is released as Preempted "撤離", except a casualty
-        /// it drags out in time (<see cref="KeepsCarry"/>, evaccarry on), which it keeps. A dragged casualty let go is counted
+        /// it drags out in time (<see cref="KeepsCarry"/>), which it keeps. A dragged casualty let go is counted
         /// (and, against the rule, one let go although it was in time: <see cref="DroppedInTime"/>). Returns the released leases.
         /// </summary>
         private static List<BoardLease> EvacRelease(Character c, Evac e)
@@ -153,7 +182,7 @@ namespace CrewWorkPriorities
                 var patient = PatientOf(l);
                 if (patient == null || Dragged(c) != patient) { continue; }
                 CarriesDropped++;
-                if (Fixes.CareEvacCarry.On && patient.IsIncapacitated && InTime(c, patient, lethal, out string why))
+                if (patient.IsIncapacitated && InTime(c, patient, lethal, out string why))
                 {
                     DroppedInTime++;
                     Log.Problem(LogArea.Damage, $"[CWP 撤離] {c.Name} 放下 {patient.Name} 先撤，但{why}，原本來得及（自檢 撤離 (a)）", Color.Red);

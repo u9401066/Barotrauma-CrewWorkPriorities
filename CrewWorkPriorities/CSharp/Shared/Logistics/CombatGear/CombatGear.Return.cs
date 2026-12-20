@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
             }
             Executor.Trips.Add(manager, objective, info);
             // Scenario gaps (SPEC 3 Interplay "Board"): the return trip holds an errand lease like the fetch and the change back.
-            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run).
+            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run). // R36 kept jobswave2 2.22.10
             RosterSweep.Claim(bot, Source, armour.ID, $"戰備：{armour.Name}送回{home.Item.Name}", "戰備換裝", WorkClass.Upkeep, home.Item.CurrentHull, objective, held, lapse: () => { });
             Began(now);
         }

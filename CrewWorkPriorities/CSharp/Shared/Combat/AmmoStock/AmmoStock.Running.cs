@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             // 2.22.7: a board grant is its own lease (AmmoStock.Keeper.cs); only the old pick claims an errand.
             if (grantLease == null)
             {
-                // R34 legacy jobswave2
+                // R34 legacy jobswave2 // R36 kept jobswave2 2.22.10
                 RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
                     item?.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
             }
@@ -100,8 +100,7 @@ namespace CrewWorkPriorities
             if (granted != null) { return WorldState.IsAboard(granted, mainSub) ? granted : null; }
             Character best = null;
             float bestScore = float.MinValue;
-            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer | FreeClaims.Trip,
-                FreeFlags.MainSub, near?.CurrentHull, WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, near?.CurrentHull, FreeFlags.MainSub, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer | FreeClaims.Trip);
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }

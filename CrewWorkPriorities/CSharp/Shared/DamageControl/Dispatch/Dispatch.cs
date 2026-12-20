@@ -38,15 +38,13 @@ namespace CrewWorkPriorities
             public double LiveAt = double.NegativeInfinity;
         }
 
+        /// <summary>The duties now: each live DamageDuty lease the board granted, mapped onto this second's job (<see cref="Apply"/>).</summary>
         private static readonly Dictionary<Character, Assignment> duties = new Dictionary<Character, Assignment>();
-        /// <summary>A device or oxygen job the bot never acted on, not given to it again until then (<see cref="Release"/>).</summary>
-        private static readonly Dictionary<(Character Bot, Item Item), double> refused = new Dictionary<(Character, Item), double>();
-        /// <summary>Bots kept on their job by the hold or margin although something sooner was there for them (for the test harness).</summary>
-        private static readonly HashSet<Character> heldOver = new HashSet<Character>();
-        private const double RefuseSeconds = 30.0;
         private static string lastTop = "", lastPlan = "";
         private static double lastThreatLog = double.NegativeInfinity;
-        private static int plans, changes, releases;
+        private static int plans, changes;
+        /// <summary>The plan key of "交給原版" (the board doesn't decide the duties): its line is written once when it starts.</summary>
+        private const string VanillaPlan = "vanilla";
 
         /// <summary>The stage for the incident log and cwp_status (empty while damage control is off).</summary>
         internal static string Stage { get; private set; } = "";
@@ -66,12 +64,10 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             duties.Clear();
-            refused.Clear();
-            heldOver.Clear();
             Stage = lastTop = lastPlan = "";
             HullFirst = false;
             lastThreatLog = double.NegativeInfinity;
-            plans = changes = releases = 0;
+            plans = changes = 0;
             ResetLeases();
             ResetAirNeed();
             ResetBoard();
@@ -99,26 +95,36 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a job other than this device: a skill take-over doesn't pull it away.</summary>
         internal static bool Busy(Character c, Item item) => HasDuty(c) && DutyItem(c) != item;
 
-        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, (2.21.0, claims on) the duties' leases, (2.22.2, damageboard) the duty offers, and (2.21.1) the open offers.</summary>
+        /// <summary>
+        /// Once a second, after the fire teams (Wiring): the threats and who does what (the board's grants), the log, the duty
+        /// offers (2.22.2, ADDENDUM §3.3) and the fires' open offers (2.21.1).
+        /// </summary>
         public static void Refresh()
         {
             RefreshDuties();
-            SyncLeases();
             Publish();
             PublishOpen();
         }
 
-        /// <summary>The 2.20.7 dispatch: the threats, who does what, and the log.</summary>
+        /// <summary>
+        /// The threats, who does what and the log. 2.22.9 (D-9.1, D1): the board decides the duties (<see cref="BoardDecides"/>);
+        /// the 2.20.7 pick (P2) with its hold, margin and release is deleted. The board off or in shadow, or DamageDuty handed to
+        /// vanilla for the round: no duty, vanilla's loops act (AIObjectiveFixLeaks, AIObjectiveRepairItems, AIObjectivePumpWater;
+        /// REFERENCES R-9.5).
+        /// </summary>
         private static void RefreshDuties()
         {
-            heldOver.Clear();
             if (!Config.Enabled || !Config.IsAuthority || !DamageControl.Active)
             {
                 if (lastPlan.Length > 0 && Config.IsAuthority) { Log.Line("[CWP 損管] 指派：解除", Color.LightGreen); }
                 duties.Clear();
-                refused.Clear();
                 Stage = lastTop = lastPlan = "";
                 HullFirst = false;
+                return;
+            }
+            if (!BoardDecides)
+            {
+                ToVanilla();
                 return;
             }
             double now = Timing.TotalTime;
@@ -144,21 +150,8 @@ namespace CrewWorkPriorities
                 lastThreatLog = now;
                 Log.Line($"[CWP 損管] 威脅：{DamageControl.ThreatLine(DamageControl.Threats.OrderBy(t => sorted.FindIndex(j => j.Text == t.Text)))}", Color.LightBlue);
             }
-            if (!BoardDecides) { Release(now); }
-            var keep = new Dictionary<object, Job>();
-            foreach (var pair in duties)
-            {
-                var hand = crew.FirstOrDefault(h => h.Who == pair.Key);
-                var job = hand == null ? null : sorted.FirstOrDefault(j => Same(j, pair.Value.Job) && Qualifies(hand, j));
-                if (job == null) { continue; }
-                float soonest = sorted.Where(j => Qualifies(hand, j)).Select(j => j.Clock).DefaultIfEmpty(float.PositiveInfinity).Min();
-                if (!Keeps(now - pair.Value.Since, job.Clock, soonest, Settings.Hold, Settings.Margin)) { continue; }
-                keep[pair.Key] = job;
-                if (job.Clock > soonest) { heldOver.Add(pair.Key); }
-            }
-            var plan = Plan(jobs, crew, occupied, Settings.ReactorHands, Settings.PumpHands, Settings.Horizon, urgentPatient, keep);
             plans++;
-            plan = Apply(plan, now);
+            var plan = Apply(now);
             Stage = StageText(sorted, plan);
             // Written when who does what changes (not every time a clock ticks).
             string key = string.Join(",", plan.Select(p => $"{((Character)p.Key).ID}:{p.Value.Duty}:{p.Value.Item?.ID}").OrderBy(k => k)) + $"|{occupied}";
@@ -168,6 +161,22 @@ namespace CrewWorkPriorities
                 changes++;
                 Log.Line($"[CWP 損管] 指派：{PlanText(sorted, plan, occupied)}｜階段：{Stage}", Color.LightBlue);
             }
+        }
+
+        /// <summary>
+        /// 2.22.9 (D1): damage control runs but the board doesn't decide the duties (its mode off or shadow, or DamageDuty handed
+        /// to vanilla for the round): no duty, vanilla's loops act; one line when it starts.
+        /// </summary>
+        private static void ToVanilla()
+        {
+            duties.Clear();
+            HullFirst = false;
+            Stage = "交給原版（工作板沒有派損管）";
+            if (lastPlan == VanillaPlan) { return; }
+            lastPlan = VanillaPlan;
+            lastTop = "";
+            changes++;
+            Log.Key(LogArea.Damage, "[CWP 損管] 指派：交給原版（工作板關、影子模式，或損管本回合交給原版）", Color.LightBlue);
         }
 
         private static bool urgentNow;
@@ -197,10 +206,8 @@ namespace CrewWorkPriorities
             profile = null;
             if (c == null || !c.IsBot || !Config.IsManagedBot(c)) { return false; }
             // At home (2.20.6): a bot in our joined station may be given the sub's job (the sub's work comes first). 2.21.0: the
-            // common part through the roster (its old expression decides while the board is off), the rest stays here.
-            bool legacyFree = WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) && c.AIController is HumanAIController ai && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
-                !Casualty.IsWounded(c) && !Triage.OffDuty(c) && !FireFighting.IsAssigned(c) && !Gunnery.HoldsPost(c);
-            if (!Roster.Free(c, DutyNeed, "Dispatch.CanTake", legacyFree)) { return false; }
+            // common part through the roster, the rest stays here. 2.22.9 (D1): the roster's verdict alone (2.20.7's expression is gone).
+            if (!Roster.Free(c, DutyNeed, "Dispatch.CanTake")) { return false; }
             profile = Config.GetProfile(c);
             if (profile == null || FireSafety.Escaping(c) || Meltdown.Evacuating(c) || BloodBank.FetchingFor(c)) { return false; }
             if (WorldState.Boarded && FightsFirst(profile)) { return false; }
@@ -219,7 +226,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 // The medics while someone is in urgent need are left out by Plan itself (the self-test checks it there).
-                if (!CanTake(c, false, out var profile) || ClaimRefused(c)) { continue; }
+                if (!CanTake(c, false, out var profile)) { continue; }
                 hands.Add(new Hand
                 {
                     Who = c,
@@ -234,8 +241,7 @@ namespace CrewWorkPriorities
                     Allotted = job => SealGuard.AllottedTo(c, job.Gaps),
                     // 2.21.0: nothing beyond a tethered bot's leash (the reactor warden), the reactor's own room aside.
                     Barred = job => SealGuard.Bars(c, job.Item, job.Clock) || Roster.TetherBlocks(c, job.Item?.CurrentHull ?? job.Hull),
-                    // A device or oxygen job it never acted on isn't given back for a while (Release).
-                    Skill = job => job.Duty is Duty.Device or Duty.Air && job.Item != null && refused.ContainsKey((c, job.Item)) ? 0f : Skill(c, job),
+                    Skill = job => Skill(c, job),
                     Distance = job => (job.Item?.WorldPosition ?? job.Hull?.WorldPosition) is Vector2 p ? Math.Abs(p.X - c.WorldPosition.X) + 3f * Math.Abs(p.Y - c.WorldPosition.Y) : 0f
                 });
             }
@@ -294,36 +300,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A job held although something sooner was there for the bot: within <see cref="Settings.Hold"/> of being given, or
-        /// within <see cref="Settings.Margin"/> of the soonest. Checked by cwp:selftest.
+        /// within <see cref="Settings.Margin"/> of the soonest. 2.22.9 (D-9.1): the 2.20.7 pick that held its jobs this way is
+        /// deleted (the board's hold bonus keeps an incumbent); the rule stays on plain numbers for cwp:selftest only.
         /// </summary>
         internal static bool Keeps(double held, float clock, float soonest, float hold, float margin) => held < hold || clock <= soonest + margin;
 
-        /// <summary>A device or oxygen job the bot hasn't acted on for <paramref name="hold"/> seconds. Checked by cwp:selftest.</summary>
-        internal static bool Stale(bool acting, double since, double now, float hold) => !acting && now - since >= hold;
-
         /// <summary>
-        /// A device or oxygen job given to a bot that hasn't acted on it for <see cref="Settings.Hold"/> seconds (its repairs
-        /// never raised: a profile task inactive right now, the device lost from its targets) goes to someone else, and not
-        /// back to it for <see cref="RefuseSeconds"/>. A bot busy with something higher still has its repairs raised, so it
-        /// counts as acting.
+        /// A device or oxygen job the bot hasn't acted on for <paramref name="hold"/> seconds. 2.22.9 (D-9.1): the 2.20.7 release
+        /// that used it is deleted (the actuator's stall watch ends a run that makes no progress); cwp:selftest only.
         /// </summary>
-        private static void Release(double now)
-        {
-            foreach (var key in refused.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { refused.Remove(key); }
-            foreach (var pair in duties)
-            {
-                var a = pair.Value;
-                if (a.Job.Duty is not (Duty.Device or Duty.Air) || a.Job.Item == null) { continue; }
-                if (Acting(pair.Key)) { a.LiveAt = now; continue; }
-                if (!Stale(false, Math.Max(a.Since, a.LiveAt), now, Math.Max(5f, Settings.Hold)) || refused.ContainsKey((pair.Key, a.Job.Item))) { continue; }
-                refused[(pair.Key, a.Job.Item)] = now + RefuseSeconds;
-                releases++;
-                Log.Line($"[CWP 損管] {pair.Key.Name} 沒在做 {Name(a.Job)}（{Math.Max(5f, Settings.Hold):0} 秒都沒排上）→ 改派別人，{RefuseSeconds:0} 秒內不再派給他", Color.Orange);
-            }
-        }
-
-        /// <summary>For the test harness: the bot's job is kept by the dispatch's hold or margin although something sooner was there for it.</summary>
-        internal static bool HeldOver(Character c) => On && c != null && heldOver.Contains(c);
+        internal static bool Stale(bool acting, double since, double now, float hold) => !acting && now - since >= hold;
 
         /// <summary>
         /// The reactor counts as taken (against <see cref="Settings.ReactorHands"/>) by someone outside the dispatch: its
@@ -373,6 +359,6 @@ namespace CrewWorkPriorities
         /// <summary>For cwp_status.</summary>
         internal static string Summary() =>
             !On && DamageControl.SealTail ? $"損管調度：解除（還有 {DamageControl.DryBreaches} 個通往乾艙的破洞，補洞仍排在維修前）" :
-            $"損管調度：{(Stage.Length > 0 ? Stage : "待命")}｜分派 {duties.Count} 人、重排 {plans} 次、換人 {changes} 次、沒排上改派 {releases} 次｜反應爐最多 {Settings.ReactorHands} 人";
+            $"損管調度：{(Stage.Length > 0 ? Stage : "待命")}｜工作板派 {duties.Count} 人、重排 {plans} 次、換人 {changes} 次｜反應爐最多 {Settings.ReactorHands} 人";
     }
 }

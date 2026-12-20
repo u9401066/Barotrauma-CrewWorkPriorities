@@ -116,12 +116,13 @@ namespace CrewWorkPriorities
             trips++;
             outsideLapsed = false;
             var trip = outside;
-            // R35 legacy weldboard (errand 17: only with <BoardFixes weldboard> off or the board not deciding; on, Start leaves the trip to the Seal offer)
+            // R35 legacy weldboard (errand 17: only with <BoardFixes weldboard> off or the board not deciding; on, Start leaves the trip to the Seal offer) // R36 kept weldboard 2.22.10
             RosterSweep.Claim(bot, ErrandSource.OutsideWeld, bot.ID, $"船外焊補@{Storage.HullName(v.Room)}", "WeldReach", WorkClass.Ship, v.Room, trip,
                 held: () => outside == trip, lapse: () => outsideLapsed = true);
             string room = Storage.HullName(v.Room);
             Log.Line($"[CWP 船外焊補] {bot.Name} → {room} 的破洞（離地板 {v.GapUp:0}px，從裡面搆不到）：穿潛水衣從船外焊", Color.Orange);
-            Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}", 120f, crew: true);
+            Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}",
+                BreachSpeechKey(v.Gap), default, 120f, crew: true); // 2.22.9 (K4, D-8.37): one event with the breach incident
             return true;
         }
 
@@ -142,8 +143,7 @@ namespace CrewWorkPriorities
                 bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) &&
                     !SelfRescue.IsBreaching(c) && !FireFighting.IsAssigned(c) && !Gunnery.IsGunner(c) && !Escort.HasActiveOrders(manager) &&
                     !(current != null && current is not AIObjectiveIdle && current.Priority >= OutsidePriority);
-                var need = FreeNeed.Legacy(OutsidePriority, FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.FireTeam | FreeClaims.Gunner,
-                    FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, v.Room, WorkClass.Ship);
+                var need = new FreeNeed(WorkKind.Errand, WorkClass.Ship, OutsidePriority, v.Room, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.FireTeam | FreeClaims.Gunner);
                 if (!RosterSweep.Free(c, need, "WeldReach.PickOutside", legacy)) { continue; }
                 if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c)) { continue; }
                 if (current != null && (current is AIObjectiveCombat || current.Priority >= OutsidePriority || manager.IsOrder(current))) { continue; }

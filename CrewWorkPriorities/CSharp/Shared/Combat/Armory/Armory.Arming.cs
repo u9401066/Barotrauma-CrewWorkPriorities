@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(c) || c.Inventory == null) { continue; }
                 // 2.21: the common part through the roster (orders are told apart below, with their own shortfall line).
-                var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support);
+                var need = new FreeNeed(WorkKind.Errand, WorkClass.Support, float.NaN, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None);
                 // 2.22.8 K5 (ROADMAP W4, <BoardFixes jobswave2>): the old verdict (it decides while the board is off or in
                 // shadow) reads the bot's state too (Down blocks; a player's order is allowed and told apart below).
                 bool legacy = WorldState.IsAvailable(c) && (!ChoreBoard.On || !BotStates.Blocks(c, need, out _));

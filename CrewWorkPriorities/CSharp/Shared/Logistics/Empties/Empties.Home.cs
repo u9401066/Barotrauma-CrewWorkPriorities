@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The home backlog: trips under way, plus what the pass under way may still move (less what the last pass left).</summary>
-        internal static int DueCount => !Settings.Enabled ? 0 : trips.Count + (pass == null ? 0 : System.Math.Max(0, pass.Queue.Count - lastLeft));
+        internal static int DueCount => !Settings.Enabled ? 0 : tripJobs.Count + (pass == null ? 0 : System.Math.Max(0, pass.Queue.Count - lastLeft));
 
         /// <summary>The docked summary: spent tanks and cells the last pass left in their cabinets for a refill shelf ("原地等").</summary>
         internal static int WaitingInPlace => Settings.Enabled ? lastWaiting : 0;
@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// <summary>The docked summary: spent fuel rods the last pass could neither recycle nor scrap (the player's call).</summary>
         internal static int SpentRodsLeft => Settings.Enabled ? lastRods : 0;
 
-        /// <summary>The pass line leaves the waiting ones out: docked at home with &lt;HomeFixes stationtidy&gt;.</summary>
-        private static bool QuietWaiting => Fixes.StationTidy.On && HomeScope.Joined;
+        /// <summary>The pass line leaves the waiting ones out: docked at home (2.22.9: stationtidy retired, always on).</summary>
+        private static bool QuietWaiting => HomeScope.Joined;
     }
 }

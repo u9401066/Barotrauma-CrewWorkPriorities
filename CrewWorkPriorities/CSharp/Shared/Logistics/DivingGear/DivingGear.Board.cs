@@ -31,12 +31,12 @@ namespace CrewWorkPriorities
         /// How long before its room turns dangerous a seated gunner goes for its suit. 2.21.1 (G-03, &lt;StationFixes suitlead&gt;):
         /// its own route seconds to the suit the suit run planned for it (<see cref="SuitRun.RouteSeconds"/>) plus
         /// <see cref="SuitMargin"/>, at least <see cref="MinSuitLead"/>; recomputed at every check, so a new breach (a shorter
-        /// room clock) or a changed plan is weighed again at once. No plan yet, or the fix off: the fixed <see cref="SuitLead"/>.
+        /// room clock) or a changed plan is weighed again at once. No plan yet: the fixed <see cref="SuitLead"/> (2.22.9: suitlead
+        /// retired, always on).
         /// </summary>
         internal static float LeadOf(Character c, out float route)
         {
             route = float.NaN;
-            if (!Fixes.SuitLead.On) { return SuitLead; }
             route = SuitRun.RouteSeconds(c);
             return float.IsNaN(route) ? SuitLead : Math.Max(MinSuitLead, route + SuitMargin);
         }
@@ -45,13 +45,12 @@ namespace CrewWorkPriorities
         internal static float LeadOf(Character c) => LeadOf(c, out _);
 
         /// <summary>
-        /// 2.21.1 (G-03, suitlead on): the seconds to spare on the way to the planned suit (<see cref="SuitRun.SlackSeconds"/>,
-        /// <paramref name="which"/> the room whose clock it is); NaN with the fix off or no suit planned.
+        /// 2.21.1 (G-03): the seconds to spare on the way to the planned suit (<see cref="SuitRun.SlackSeconds"/>,
+        /// <paramref name="which"/> the room whose clock it is); NaN with no suit planned.
         /// </summary>
         internal static float SlackOf(Character c, out string which)
         {
-            which = null;
-            return Fixes.SuitLead.On ? SuitRun.SlackSeconds(c, out which) : float.NaN;
+            return SuitRun.SlackSeconds(c, out which);
         }
 
         /// <summary>For the smoke check: the suit's room or the way to it leaves less than the margin (a deferral must end).</summary>
@@ -110,7 +109,7 @@ namespace CrewWorkPriorities
             WorkBoard.Guard(WorkKind.SuitUp, () =>
             {
                 float clock = RoomClock(c);
-                // 2.22.3 (K3, <ShipFixes evacuate>): an evacuating bot's trip is one life on the clock of its room (SPEC-2.22.3 §3.8).
+                // 2.22.3 (K3, evacuate; retired 2.22.9, always on): an evacuating bot's trip is one life on the clock of its room (SPEC-2.22.3 §3.8).
                 bool evac = SuitRun.Evacuating(c);
                 var offer = new WorkOffer(new WorkKey(WorkKind.SuitUp, c.ID), state.DiveSuit ? "穿潛水衣" : "戴潛水面罩", "潛水裝", 40f,
                     clock: evac ? SuitRun.Lethal(c.CurrentHull) : clock, siteHull: c.CurrentHull?.ID ?? 0, cls: WorkClass.Support, pinnedTo: c.ID, ttl: 4f,
@@ -124,11 +123,11 @@ namespace CrewWorkPriorities
                 bool seated = Seated(c);
                 float lead = LeadOf(c, out float route);
                 // 2.21.1 (G-03): the gunner's own room isn't the only clock: the suit's room or a room on the way turning deadly
-                // first would cost it the suit, so it also waits only while the run has its margin to spare (suitlead on).
+                // first would cost it the suit, so it also waits only while the run has its margin to spare.
                 float slack = SlackOf(c, out string slackRoom);
                 bool slackShort = !float.IsNaN(slack) && slack < SuitMargin;
                 // 2.22.3 (K3): a gunner due to evacuate doesn't wait at the gun either (an order of a player still parks the lease: the sweep's).
-                bool defer = seated && clock >= lead && !slackShort && !SuitRun.Urgent(c) && !(Fixes.Evacuate.On && SuitRun.EvacDue(c));
+                bool defer = seated && clock >= lead && !slackShort && !SuitRun.Urgent(c) && !SuitRun.EvacDue(c);
                 bool parked = lease.State == LeaseState.Parked;
                 if (defer && !parked)
                 {
@@ -150,7 +149,7 @@ namespace CrewWorkPriorities
                         SayLeadEnded(c, state, clock, lead, route, ended);
                     }
                 }
-            }, null);
+            });
         }
 
         /// <summary>
@@ -182,7 +181,7 @@ namespace CrewWorkPriorities
                     Log.Line($"[CWP 潛水裝] {c.Name}：潛水衣晚點收，{(post ? "先守著砲位" : "玩家在船外，先守著駕駛台")}（工作板）", Color.LightBlue);
                 }
                 else if (!deferred && parked && lease.Cause == Leases.ParkCause.Owner) { Leases.Resume(lease); }
-            }, null);
+            });
             return deferred;
         }
 
@@ -199,7 +198,7 @@ namespace CrewWorkPriorities
             Log.Line($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {room}，{LeadWords(lead, route)}；結束暫緩的是{ended} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
             if (ended != "自己房間") { Audit.Count(SuitMechanism, "潛水衣那邊的時鐘先到"); }
             Audit.Sample(SuitMechanism, "砲手去穿時房間剩秒", clock);
-            if (Fixes.SuitLead.On && !float.IsNaN(route)) { Audit.Count(SuitMechanism, clock >= SuitLead ? "比固定 90 秒早去" : "固定 90 秒也會去"); }
+            if (!float.IsNaN(route)) { Audit.Count(SuitMechanism, clock >= SuitLead ? "比固定 90 秒早去" : "固定 90 秒也會去"); }
         }
 
         /// <summary>A pinned need: the wearer's own (never refused for its claims; the board only orders it).</summary>

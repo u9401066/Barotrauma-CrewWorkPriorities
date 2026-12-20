@@ -39,9 +39,8 @@ namespace CrewWorkPriorities
             // Their When must not read Executor.Spec of their own kind.
             Executor.Define(FireFighting.BoardSpec());
             Executor.Define(DoorIntents.BoardSpec());
-            // 2.22.2 (K4): the damage duties through the actuator (SPEC M5, <ActuatorFixes damage>) and onto the board
-            // (ADDENDUM §3.3, <BoardFixes damageboard>); each asked before the claim spec, which stays when both are off.
-            Executor.Define(Dispatch.ActuatedSpec());
+            // 2.22.2 (K4): the damage duties onto the board (ADDENDUM §3.3). 2.22.9 (K4, D-9.1): the actuated-claim spec (P2) is
+            // deleted; the board's spec is the kind's only one, and with the kind off or isolated vanilla acts.
             Executor.Define(Dispatch.BoardSpec());
             // 2.22.2 (K4, ADDENDUM §3.4): the generic board job and its sources (the ammo pilot, the post-battle checklist, salvage).
             Executor.Define(BoardJobs.Spec());

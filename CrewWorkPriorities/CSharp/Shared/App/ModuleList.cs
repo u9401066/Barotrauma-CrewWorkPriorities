@@ -39,11 +39,10 @@ namespace CrewWorkPriorities
             ShipEvents.Register(),
             IncidentBook.Register(),
             Actuator.Register(),
-            // 2.22.4: the ship mode (L0), the crew members' machines (L3) and the old damage paths' meter: their round resets
-            // only (the mode and the machines tick in WorldState.Refreshed or the frame driver's phases, App/Wiring.cs).
+            // 2.22.4: the ship mode (L0) and the crew members' machines (L3): their round resets only (the mode and the machines
+            // tick in WorldState.Refreshed or the frame driver's phases, App/Wiring.cs). 2.22.9 (K4): OldPathMeter is deleted.
             ShipMode.Register(),
             BotStates.Register(),
-            OldPathMeter.Register(),
             // 2.22.5 (C0): recovery's checklists and the escort/warden mirrors: their round resets only (the checklists tick in
             // the phase-4 chain, App/Wiring.cs; the mirrors are stepped by their features' writes).
             RecoveryBook.Register(),

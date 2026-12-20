@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             {
                 if (!Teammate(other, character)) { continue; }
                 // 2.22.0.1 (fairyield): not for a crewmate who may not take it (it is kept for a fighter).
-                if (Fixes.FairYield.On && KeptAgainst(item, other) != null) { continue; }
+                if (KeptAgainst(item, other) != null) { continue; }
                 if (Gain(other, item, info, now) is float theirs && theirs >= gain + 2f * Settings.Margin) { return other; }
             }
             return null;
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                 {
                     if (!Teammate(other, character) || Gain(other, worn, info, now, handed: true) is not float gain || gain < best) { continue; }
                     // 2.22.0.1 (fairyield): once off, it would be kept for a fighter; this crewmate couldn't take it.
-                    if (Fixes.FairYield.On && WouldKeep(worn, other) is Character fighter)
+                    if (WouldKeep(worn, other) is Character fighter)
                     {
                         NoteUnfair(character, worn, other, $"脫下來會留給前線的 {fighter.Name}，{other.Name} 拿不到", now);
                         continue;
@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
                 if (to == null) { continue; }
                 var (alternative, score) = BestOther(character, slot, worn, floors[slot], state, now);
                 if (alternative == null || best - (open[slot] - score) < 2f * Settings.Margin) { continue; }
-                if (Fixes.FairYield.On && Unfair(character, open[slot], score, best, to) is string why)
+                if (Unfair(character, open[slot], score, best, to) is string why)
                 {
                     NoteUnfair(character, worn, to, $"{why}（換成 {alternative.Name}）", now);
                     continue;
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Character KeptAgainst(Item item, Character other)
         {
-            if (!Fixes.FirstPick.On || item == null || other == null || keeping || Fighter(other, out _)) { return null; }
+            if (item == null || other == null || keeping || Fighter(other, out _)) { return null; }
             RatingRound();
             double now = Timing.TotalTime;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Character WouldKeep(Item item, Character other)
         {
-            if (!Fixes.FirstPick.On || item == null || other == null || keeping || Fighter(other, out _)) { return null; }
+            if (item == null || other == null || keeping || Fighter(other, out _)) { return null; }
             var slot = CombatSlot(item);
             if (slot == InvSlotType.None || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { return null; }
             RatingRound();

@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             why = "";
             if (!Fixes.HomeCraft.On) { why = "自動製作關著（<HomeFixes craft=\"false\">）"; return false; }
             if (player == null || prefab == null) { why = "沒有要做的東西"; return false; }
-            if (HomeLoop.Mode != HomeMode.Docked || !Fixes.DockedLoop.On) { why = "只有停靠在家（工作板開著）時才會幫忙做"; return false; }
+            if (HomeLoop.Mode != HomeMode.Docked) { why = "只有停靠在家（工作板開著）時才會幫忙做"; return false; }
             if (!prefab.FabricationRecipes.Values.Any(r => r.RequiredMoney <= 0 && !r.HideForNonTraitors)) { why = $"{prefab.Name} 沒有加工台的配方"; return false; }
             var pass = NewPass();
             if (pass == null) { why = "在家沒有能做的人"; return false; }

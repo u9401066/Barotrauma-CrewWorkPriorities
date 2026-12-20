@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             FreeFlags.MainSub | FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Leased);
 
         /// <summary>The members' leases (the 2.20.7 team; 2.22.8: never held while the board grants the team).</summary>
+        // R36 kept fireboard 2.22.10
         private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases }; // R35 legacy fireboard
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
@@ -41,7 +42,7 @@ namespace CrewWorkPriorities
         private const double YieldGrace = 2.5;
 
         /// <summary>The fire team's leases (the smoke check compares them with the team).</summary>
-        internal static ClaimBook TeamClaims => book;
+        internal static ClaimBook TeamClaims => book; // R36 kept fireboard 2.22.10
 
         /// <summary>Forgets the leases (round start: the board forgets its own).</summary>
         private static void ResetLeases()
@@ -78,7 +79,16 @@ namespace CrewWorkPriorities
                 offers.Clear();
                 return;
             }
-            WorkBoard.Guard(WorkKind.FireTeam, HoldTeam, book.Clear);
+            // 2.22.9 (D1): a failing pass forgets its claims (as the 2.20.7 delegate did) and counts a strike.
+            WorkBoard.Guard(WorkKind.FireTeam, () =>
+            {
+                try { HoldTeam(); }
+                catch
+                {
+                    book.Clear();
+                    throw;
+                }
+            });
         }
 
         /// <summary>Asks for (or beats) each member's lease; releases the leases of bots no longer on the team.</summary>
@@ -101,7 +111,7 @@ namespace CrewWorkPriorities
                 offers[bot] = offer;
                 var need = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, TeamNeed.Flags, TeamNeed.Claims);
                 // R35 legacy fireboard
-                var verdict = book.Hold(bot, offer, need, "滅火隊（照 2.20.7 的挑選）", ExtinguishLoop(bot), () => Present(bot));
+                var verdict = book.Hold(bot, offer, need, "滅火隊（fireboard 關：舊的挑選）", ExtinguishLoop(bot), () => Present(bot));
                 if (verdict != AdmitVerdict.Refuse) { yielding.Remove(bot); }
                 else if (CountsLeases && !yielding.ContainsKey(bot) && Leases.CurrentOf(bot) is BoardLease duty && duty.Kind == WorkKind.DamageDuty)
                 {
@@ -225,8 +235,8 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The team counts only members holding a lease (4b): &lt;DamageFixes teamleased&gt; on and the board deciding the fire team.</summary>
-        private static bool CountsLeases => Fixes.TeamLeased.On && WorkBoard.IsOn(WorkKind.FireTeam);
+        /// <summary>The team counts only members holding a lease (4b): the board deciding the fire team (2.22.9: &lt;DamageFixes teamleased&gt; retired).</summary>
+        private static bool CountsLeases => WorkBoard.IsOn(WorkKind.FireTeam);
 
         /// <summary>
         /// 2.21.1 (4b): the members that count toward the team. With <see cref="CountsLeases"/>, a member whose claim was

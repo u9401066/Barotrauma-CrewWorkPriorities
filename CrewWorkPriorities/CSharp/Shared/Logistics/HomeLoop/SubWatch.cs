@@ -54,9 +54,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A watch is held aboard: the station gate (HomeScope.MayStaff) keeps no further bot back for the sub (HomeScope.WatchHeld,
-        /// wired in App/Wiring.cs). False with &lt;HomeFixes watch&gt; off: &lt;Home subwatch&gt; applies as in 2.22.0.
+        /// wired in App/Wiring.cs). 2.22.9: &lt;HomeFixes watch&gt; is retired (always on).
         /// </summary>
-        public static bool Held => Fixes.HomeWatch.On && Watcher != null;
+        public static bool Held => Watcher != null;
 
         /// <summary>The live, unparked Keep lease's holder (null: none).</summary>
         private static Character Keeper()
@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
             var key = Key;
             Fit = FitBots();
             bool docked = stay == HomeMode.Docked || stay == HomeMode.Busy;
-            Wanted = !key.IsEmpty && docked && Fixes.HomeWatch.On && WorkBoard.IsOn(WorkKind.Keep) && Fit >= MinBots;
+            Wanted = !key.IsEmpty && docked && WorkBoard.IsOn(WorkKind.Keep) && Fit >= MinBots;
             var held = key.IsEmpty ? null : Leases.Holder(key);
             if (!Wanted)
             {
@@ -167,7 +167,6 @@ namespace CrewWorkPriorities
         {
             if (stay == HomeMode.Leaving) { return "要出港了"; }
             if (stay == HomeMode.Away) { return "離港了"; }
-            if (!Fixes.HomeWatch.On) { return "值班關了"; }
             if (!WorkBoard.IsOn(WorkKind.Keep)) { return "工作板沒有值班"; }
             return Fit < MinBots ? $"能做事的 bot 不到 {MinBots} 個" : "剛靠港";
         }

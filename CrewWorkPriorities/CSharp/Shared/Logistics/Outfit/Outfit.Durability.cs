@@ -44,12 +44,12 @@ namespace CrewWorkPriorities
             item == null || !(item.MaxCondition > 0f) ? 1f : Math.Clamp(item.Condition / item.MaxCondition, 0f, 1f);
 
         /// <summary>
-        /// How much of its protection the item gives now (C 4.3): 1 in vanilla (V5) and with rating off; the condition fraction
+        /// How much of its protection the item gives now (C 4.3): 1 in vanilla (V5); the condition fraction
         /// for a prefab whose protection depends on condition.
         /// </summary>
         internal static float Condition(Item item)
         {
-            if (item == null || !Fixes.Rating.On) { return 1f; }
+            if (item == null) { return 1f; }
             return ConditionDependent(item.Prefab, item, out _) ? ConditionFraction(item) : 1f;
         }
 

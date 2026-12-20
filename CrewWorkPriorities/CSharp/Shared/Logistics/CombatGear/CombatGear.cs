@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
                 catch (Exception e) { ModLog.Error("CombatGear.Step", e); }
             }
             foreach (var key in skipped.Where(s => s.Value <= now).Select(s => s.Key).ToList()) { skipped.Remove(key); }
-            if (Fixes.GearCombat.On && (t1 || t2 || t3)) { Plan(now); }
+            if (t1 || t2 || t3) { Plan(now); }
         }
 
         /// <summary>One record's second, by its state.</summary>

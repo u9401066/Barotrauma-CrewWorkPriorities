@@ -12,17 +12,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DoorControl
     {
-        /// <summary>
-        /// A door against a flood or a fire is ship damage under way: the claim's offer carries a clock, so no mind declines it.
-        /// 2.21.1 (5a): only with &lt;DamageFixes realclocks="false"&gt;; otherwise <see cref="JobClock"/> and WorkOffer.Floor.
-        /// </summary>
-        private const float ClaimClock = 60f;
-
         /// <summary>The door jobs' leases.</summary>
+        // R36 kept doorboard 2.22.10
         private static readonly ClaimBook book = new ClaimBook(WorkKind.DoorJob, Dropped); // R35 legacy doorboard
 
         /// <summary>The door jobs' leases (the smoke check compares them with the jobs).</summary>
-        internal static ClaimBook DoorClaims => book;
+        internal static ClaimBook DoorClaims => book; // R36 kept doorboard 2.22.10
 
         /// <summary>The bot has a door job now (the smoke check).</summary>
         internal static bool HasJob(Character bot) => bot != null && jobs.Values.Any(j => j.Bot == bot && !j.LeaseEnded);
@@ -40,7 +35,16 @@ namespace CrewWorkPriorities
                 if (book.Count > 0) { book.ReleaseAll(LeaseEnd.Reset, "關門不再登記租約"); }
                 return;
             }
-            WorkBoard.Guard(WorkKind.DoorJob, HoldJobs, book.Clear);
+            // 2.22.9 (D1): a failing pass forgets its claims (as the 2.20.7 delegate did) and counts a strike.
+            WorkBoard.Guard(WorkKind.DoorJob, () =>
+            {
+                try { HoldJobs(); }
+                catch
+                {
+                    book.Clear();
+                    throw;
+                }
+            });
         }
 
         /// <summary>Asks for (or beats) each job's lease; releases the leases of bots whose job is over.</summary>
@@ -56,11 +60,10 @@ namespace CrewWorkPriorities
                 var objective = job.Objective;
                 var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
                 var hull = door.Item.CurrentHull;
-                bool real = Fixes.RealClocks.On;
                 var offer = new WorkOffer(new WorkKey(WorkKind.DoorJob, door.Item.ID), $"關門@{Doorways.Label(door)}", "DoorControl",
-                    LeaseRules.ClassValue(WorkClass.Ship), clock: real ? JobClock(job) : ClaimClock, siteHull: hull?.ID ?? 0, ttl: 3f, floor: real);
+                    LeaseRules.ClassValue(WorkClass.Ship), clock: JobClock(job), siteHull: hull?.ID ?? 0, ttl: 3f, floor: true);
                 var need = new FreeNeed(WorkKind.DoorJob, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard, FreeClaims.Leased);
-                book.Hold(bot, offer, need, "關門（照 2.20.7 的挑選）", objective, () => Executor.Alive(manager, objective)); // R35 legacy doorboard
+                book.Hold(bot, offer, need, "關門（doorboard 關：舊的挑選）", objective, () => Executor.Alive(manager, objective)); // R35 legacy doorboard
             }
         }
 

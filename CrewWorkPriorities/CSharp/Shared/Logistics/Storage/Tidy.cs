@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             var current = manager.CurrentObjective;
             bool wave2 = BoardJobs.Wave2;
             bool legacy = WorldState.HasHands(character, both: true) && !character.IsIncapacitated && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!wave2 && !RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.BothHands | FreeFlags.AllowOrdered), "Tidy.TryStart", legacy)) { return false; }
+            if (!wave2 && !RosterSweep.Free(character, new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, priority, null, FreeFlags.BothHands | FreeFlags.AllowOrdered, FreeClaims.None), "Tidy.TryStart", legacy)) { return false; }
             if (current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem) { return false; }
             // 2.22.7 review (jobs-7): a want this same pass set already at a priority as high (the blocked restock's tidy) stays
             // published; the lighter scan never clears or lowers it.
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
                 {
                     if (state.Ignored.TryGetValue(item, out double ignored) && now < ignored) { continue; }
                     Want(state, item, null, priority, now);
-                    return !wave2 && BoardJobs.Legacy(state.Job, () => character);
+                    return !wave2 && BoardJobs.Legacy(state.Job, () => character); // R36 kept jobswave2 2.22.10
                 }
                 bool shared = Storage.NoPlaceOn;
                 if (!shared && noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 Want(state, item, target, priority, now);
-                return !wave2 && BoardJobs.Legacy(state.Job, () => character);
+                return !wave2 && BoardJobs.Legacy(state.Job, () => character); // R36 kept jobswave2 2.22.10
             }
             nothing = true;
             return false;

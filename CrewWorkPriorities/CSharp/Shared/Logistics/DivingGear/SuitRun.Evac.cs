@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         /// SuitUp offer (the Life stake).
         /// </summary>
         internal static bool Evacuating(Character c) =>
-            On && Fixes.Evacuate.On && c != null && evacs.TryGetValue(c, out var e) && e.Started && e.Giver == null && !e.Risky && e.Carry == null &&
+            On && c != null && evacs.TryGetValue(c, out var e) && e.Started && e.Giver == null && !e.Risky && e.Carry == null &&
             plans.TryGetValue(c, out var p) && p.Active;
 
         /// <summary>The seconds of the bot's walk out of its room by the planned way (0: unknown or not evacuating).</summary>
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Due to evacuate (§3.8, evacuate on): its pressure clock runs, its room is crushing already (V21: 80), or its room
+        /// Due to evacuate (§3.8; evacuate retired 2.22.9, always on): its pressure clock runs, its room is crushing already (V21: 80), or its room
         /// turns deadly (a finite crew-known clock) with less than evacmargin to spare: the sooner of its room's clock less
         /// the walk out of it (by the planned way, else the quickest opening) and each planned room's clock less the time it
         /// leaves that room. <paramref name="walkOut"/>: that walk (+infinity: no way out).
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             slack = float.PositiveInfinity;
             walkOut = float.NaN;
             var here = c.CurrentHull;
-            if (!Fixes.Evacuate.On || here == null) { return false; }
+            if (here == null) { return false; }
             float speed = EvacSpeed(c);
             float lethalHere = Lethal(here);
             var dest = p.Active ? (p.Suit != null ? Place(p.Suit) : p.Refuge) : null;
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
                 var here = c.CurrentHull;
                 // Review (pressure-4): out of its room before the episode ends: that is what "in time" means.
                 if (here != e.Room) { e.Moved = true; }
-                bool keep = Fixes.Evacuate.On && here != null && here == e.Room && !float.IsInfinity(Lethal(here));
+                bool keep = here != null && here == e.Room && !float.IsInfinity(Lethal(here));
                 if (keep && slack >= Fixes.EvacMargin.Value + EvacBand)
                 {
                     if (double.IsNaN(e.ClearSince)) { e.ClearSince = now; }
@@ -285,7 +285,7 @@ namespace CrewWorkPriorities
         private static bool WayRisky(Character c, Hull dest, out string why)
         {
             why = null;
-            if (!Fixes.Risk.On || dest == c.CurrentHull) { return false; }
+            if (dest == c.CurrentHull) { return false; }
             var parts = HazardMap.Appraise(c, dest.ID, 0f, running: true, fireWork: false, out string block);
             if (block != null)
             {

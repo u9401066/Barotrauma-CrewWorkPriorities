@@ -78,15 +78,11 @@ namespace CrewWorkPriorities
                         if (manager.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).Any(o => o is AIObjectiveRepairItem) == true) { repairing++; } else { operating++; }
                         if (Ordered.Contains(c)) { ordered++; }
                     }
-                    // A power job only the dispatch's hold or margin keeps (live run 128, breachorder spread: 3 s flip) is counted apart.
+                    // 2.22.9 (K4, D-9.1): the dispatch's own hold (HeldOver, P2) is deleted, so no power job is counted apart.
                     if (reactor && !Ordered.Contains(c))
                     {
-                        if (Dispatch.HeldOver(c)) { heldOver = true; }
-                        else
-                        {
-                            unordered++;
-                            if (Dispatch.DutyOf(c) == Dispatch.Duty.Power) { assigned++; }
-                        }
+                        unordered++;
+                        if (Dispatch.DutyOf(c) == Dispatch.Duty.Power) { assigned++; }
                     }
                     welding |= leak;
                     float vitality = c.MaxVitality > 0f ? c.Vitality / c.MaxVitality * 100f : 100f;

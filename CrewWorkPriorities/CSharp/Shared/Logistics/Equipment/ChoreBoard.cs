@@ -49,7 +49,6 @@ namespace CrewWorkPriorities
             if (bot == null || site == null) { return Appraisal.Blocked("走不到"); }
             float seconds = pickup == null ? HullChart.Seconds(bot, site) : HullChart.Seconds(bot, pickup) + HullChart.Seconds(pickup, site);
             if (float.IsNaN(seconds) || float.IsInfinity(seconds)) { return Appraisal.Blocked("走不到"); }
-            if (!Fixes.Risk.On) { return new Appraisal(seconds, false, 0f, default, 0f, 0f, pickup: pickupId); }
             var w = Weights.Default;
             var parts = HazardMap.Route(bot, site.ID, w.DefaultWork);
             if (pickup != null) { parts = Risk.Join(HazardMap.Route(bot, pickup.ID, w.DefaultWork), parts); }

@@ -47,8 +47,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float Points() => System.Math.Max(After ? Weights.Default.PostBattlePoints : 0f, RecoveryBook.Points(RecoveryItemKind.Reload));
 
-        /// <summary>Item 2 (<c>postbattlecare</c>): a patient's watched small wounds are a Support task now, not an Upkeep one.</summary>
-        internal static bool RaisesCare(Character patient) => Fixes.PostBattleCare.On && patient != null && After;
+        /// <summary>Item 2 (postbattlecare, retired 2.22.9: always on): a patient's watched small wounds are a Support task now, not an Upkeep one.</summary>
+        internal static bool RaisesCare(Character patient) => patient != null && After;
 
         /// <summary>Once a second (the actuator's monitors): a vessel entering Closed gets its checklist line.</summary>
         internal static void Tick(double now)

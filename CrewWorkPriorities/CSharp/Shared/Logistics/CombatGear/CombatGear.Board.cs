@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
             p.Since = now;
             r.Pending = p;
             if (OnBoard) { return true; }
-            if (BoardJobs.Legacy(JobOf(r, p), () => r.Bot)) { return true; }
+            if (BoardJobs.Legacy(JobOf(r, p), () => r.Bot)) { return true; } // R36 kept jobswave2 2.22.10
             r.Pending = null;
             return false;
         }

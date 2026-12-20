@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             if (jobs.TryGetValue(watch.Item, out var job))
             {
                 // 2.21.0: a rod job (2.20.7's swap, a chore) and a warden never hold one reactor at once.
-                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, $"{job.Bot.Name} 正在{job.Objective.What}（照 2.20.7）"); }
+                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, $"{job.Bot.Name} 正在{job.Objective.What}（照一般換棒）"); }
                 Follow(watch, job, now);
                 return;
             }
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             // with a rod to spare comes first: the warden stands down so Relieve takes the surplus out (else a long leftover
             // stretch would keep the overheating reactor from its relief).
             FuelPlan made = null;
-            if ((watch.View.Published || WardenAt(watch.Item) != null) && RelieveDue(watch, rods, now)) { StandDown(watch, "過熱，先拿掉多的燃料棒（照 2.20.7）"); }
+            if ((watch.View.Published || WardenAt(watch.Item) != null) && RelieveDue(watch, rods, now)) { StandDown(watch, "過熱，先拿掉多的燃料棒（照一般換棒）"); }
             else if (WardenStep(mainSub, watch, now, out made)) { return; }
             if (now < watch.CooldownUntil || PlayerHere(watch.Item)) { return; }
             if (Relieve(mainSub, watch, rods, now)) { return; }

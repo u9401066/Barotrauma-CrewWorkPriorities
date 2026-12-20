@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
             }
             Speech.Say(bot, Talk.Help, Topic.Damage, Lines.Get("fuel.called", "我被叫走了，反應爐燃料棒大約 [n] 秒後燒完，誰去顧一下？", ("n", $"{v.Expected:0}")),
                 $"cwpfuelcalled{item.ID}", 60f, crew: true);
-            Journal.Note(Journal.Fuel, $"{bot.Name} 去救人（{what}），沒人能接手反應爐、人也不在爐邊 → 照 2.20.7（最快 {v.Safe:0} 秒燒完）");
+            Journal.Note(Journal.Fuel, $"{bot.Name} 去救人（{what}），沒人能接手反應爐、人也不在爐邊 → 照一般換棒（最快 {v.Safe:0} 秒燒完）");
             PutDown(w);
             Release(w, LeaseEnd.Fallback, $"去救人（{what}），沒人接手");
             return true;

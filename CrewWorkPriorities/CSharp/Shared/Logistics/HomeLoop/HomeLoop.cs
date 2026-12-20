@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             bool leaving = HomeScope.Recall || HomeScope.LeavingSoon;
             bool busy = home && !leaving && Busy(now);
             Stay = HomeModes.Decide(home, leaving, busy, DockedFor(now), Fixes.HomeSettle.Value);
-            var mode = Fixes.DockedLoop.On ? Stay : HomeMode.Away;
+            var mode = Stay;
             if (mode != Mode)
             {
                 var old = Mode;
@@ -95,8 +95,6 @@ namespace CrewWorkPriorities
                 ModeAt = now;
                 ModeChanged(old, mode, now);
             }
-            // <HomeFixes loop="false"> (or a legacy round) mid-round: nothing of the loop's stays on the board (2.22.0).
-            if (!Fixes.DockedLoop.On && HomeJobs.All.Count > 0) { HomeJobs.WithdrawWhere(_ => true, "家裡的工作關了"); }
             HomeJobs.Step(Mode);
             SubWatch.Step(Stay, now);
             StepRest(now);

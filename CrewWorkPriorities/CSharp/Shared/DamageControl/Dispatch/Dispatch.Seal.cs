@@ -84,7 +84,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation SealOutside(Character bot, Gap gap)
         {
-            sentTo[bot] = gap;
             return new Actuation
             {
                 Label = FixLeaksId,
@@ -100,7 +99,6 @@ namespace CrewWorkPriorities
                 },
                 OnStop = (l, o) =>
                 {
-                    sentTo.Remove(l.Bot);
                     // Review reactor-power-8: a board end (OnStop runs before the actuator abandons it) is not a failed trip.
                     WeldReach.BoardTripReleased(l.Bot, o);
                 },
@@ -110,7 +108,6 @@ namespace CrewWorkPriorities
         /// <summary>The foam grenade (WeldReach.MakeFoam): done when the breach is closed; the objective completes itself once armed.</summary>
         private static Actuation SealFoam(Character bot, Gap gap)
         {
-            sentTo[bot] = gap;
             bool faster = WeldReach.Holds(gap);
             return new Actuation
             {
@@ -126,11 +123,7 @@ namespace CrewWorkPriorities
                     return grenade;
                 },
                 Done = l => gap.Removed || gap.Open <= 0f,
-                OnStop = (l, o) =>
-                {
-                    sentTo.Remove(l.Bot);
-                    WeldReach.FoamStopped(gap, o);
-                },
+                OnStop = (l, o) => WeldReach.FoamStopped(gap, o),
             };
         }
 

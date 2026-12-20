@@ -152,12 +152,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Survey (R4): Done when the upkeep round or a seen clue visited the room after the item's first probe (the run had
         /// started); the first probe asks for an early round with the room first (AskSurvey). Waived "沒人巡查" only with the
-        /// upkeep round switched off; "開關關閉" with &lt;IncidentFixes survey&gt; off; "巡查到不了的房間" for a room the round
+        /// upkeep round switched off; "巡查到不了的房間" for a room the round
         /// never walks into (Upkeep.Surveyable).
         /// </summary>
         private static ItemProbe ProbeSurvey(int hullId)
         {
-            if (!Fixes.IncidentSurvey.On) { return Waive("開關關閉"); }
             if (!Upkeep.Settings.Enabled || !Upkeep.Settings.Round) { return Waive("沒人巡查"); }
             var hull = HullOf(hullId);
             if (hull == null) { return Waive("房間不見了"); }
@@ -190,7 +189,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static ItemProbe ProbeSuits()
         {
-            if (!Fixes.ShipSuitDeadline.On) { return Waive("開關關閉"); }
             double now = Timing.TotalTime;
             DivingGear.StowDeadline(now);
             int worn = DivingGear.WornSince(double.IsNaN(suitsSince) ? now : suitsSince);

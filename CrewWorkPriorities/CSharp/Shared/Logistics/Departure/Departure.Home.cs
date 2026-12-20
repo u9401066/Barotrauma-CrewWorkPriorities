@@ -145,8 +145,8 @@ namespace CrewWorkPriorities
                 Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain")), Talk.Report, Topic.Readiness, "要開船了，在哨站的人回船！", "cwprecall", 60f, crew: true);
             }
             // 2.21.0 g5: what of one place still lies in the other (a station tank on the sub's shelf, a sub cell in the station).
-            // 2.21.1 (E-01): behind <StationFixes recall> (off and in a legacy round: 2.20.7 says nothing here).
-            if (Fixes.Recall.On) { HomeScope.ReportLent(undocked: false); }
+            // 2.21.1 (E-01; <StationFixes recall> retired 2.22.9, always on).
+            HomeScope.ReportLent(undocked: false);
         }
 
         private static void EndRecall(double now, string why)
@@ -282,8 +282,6 @@ namespace CrewWorkPriorities
         /// <summary><see cref="TakeAlong"/> guarded: a failure in the 2.21.0 pickup costs its log line, never the walk aboard (2.20.7's path).</summary>
         private static bool TryTakeAlong(Character c, AIObjectiveManager manager, Hull room, double now, ref List<Item> lent)
         {
-            // 2.21.1 (E-01, <StationFixes recall>): off and in a legacy round nothing is taken along (2.20.7).
-            if (!Fixes.Recall.On) { return false; }
             try
             {
                 bool took = TakeAlong(c, manager, room, now, ref lent);

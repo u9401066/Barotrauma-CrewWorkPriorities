@@ -68,7 +68,6 @@ namespace CrewWorkPriorities
             Audit.Report("名冊", BotStateReport);
             Audit.Report("狀態機", MachineReport);
             Audit.Report("事故", HazardReport);
-            Audit.Report("損管舊路徑", OldPathMeter.RoundLine);
             // 2.22.5 (C0): one round-report provider per package (each returns "" until its package writes it).
             Audit.Report("開放水域", WaterReport);
             Audit.Report("收尾", RecoveryReport);

@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The round line(s): the executor's ("執行器：損管 N（完成…）｜…"), the audit's misses ("稽核：失手 N（有空的人卻沒派 a）",
-        /// a = 0 is the damage board's acceptance), the failure memory, the labels, 派工比對, the checklist and salvage ("" : none).
+        /// a = 0 is the damage board's acceptance), the failure memory, the labels, the checklist and salvage ("" : none).
         /// </summary>
         internal static string ActuatorReport()
         {
@@ -34,8 +34,6 @@ namespace CrewWorkPriorities
             if (lost > 0 || unsent > 0) { Part($"稽核：失手 {lost}（有空的人卻沒派 {unsent}；淹水 {floodMisses}）"); }
             if (FailMemory.Noted > 0 || FailMemory.Refusals > 0) { Part($"失敗記憶：記下 {FailMemory.Noted}、擋下 {FailMemory.Refusals}"); }
             if (Labels.Stamped > 0 || PriorityRules.LabelledSkips > 0) { Part($"標籤：{Labels.Stamped}（排序略過 {PriorityRules.LabelledSkips}）"); }
-            var (same, differ) = Dispatch.Matches;
-            if (same + differ > 0) { Part($"派工比對（舊派法對工作板）：一致 {same}、不一致 {differ}"); }
             // 2.22.2 review (spec-12, SPEC M5): the known damage-control regressions, named when their counter moved.
             Part(Dispatch.RegressionLine());
             if (BoardJobs.Published > 0) { Part($"工作：上板 {BoardJobs.Published}、撤回 {BoardJobs.Withdrawn}"); }

@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
             foreach (var item in due.OrderBy(i => dueSince.TryGetValue(i, out double t) ? t : now))
             {
                 if (!dueSince.ContainsKey(item)) { dueSince[item] = now; }
-                if (tries >= BackTries || Busy(item) || Skipped(item, now) || trips.Values.Any(t => t.Item == item)) { continue; }
+                if (tries >= BackTries || Busy(item) || Skipped(item, now) || TripWith(item)) { continue; }
                 tries++;
                 string why = TryOne(item, Source.Away);
                 if (why == null)
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             {
                 var item = pair.Key;
                 if (item.Removed || now - pair.Value < seconds + Settings.BackEvery || Busy(item) || Skipped(item, now)) { continue; }
-                if (trips.Values.Any(t => t.Item == item)) { continue; }
+                if (TripWith(item)) { continue; }
                 var bot = PickBot(item, null);
                 if (bot == null || BackHome(item, bot, out _) == null) { continue; }
                 late.Add($"{Label(item)}（在 {item.Container?.Name}，{now - pair.Value:0} 秒；上次：{backWhy.GetValueOrDefault(item) ?? "沒看到"}）");

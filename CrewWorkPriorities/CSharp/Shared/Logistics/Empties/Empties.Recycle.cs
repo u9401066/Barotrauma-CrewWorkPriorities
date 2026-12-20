@@ -210,8 +210,9 @@ namespace CrewWorkPriorities
         private static HashSet<Item> Taken()
         {
             var taken = Fabrication.ClaimedItems();
-            foreach (var t in trips.Values)
+            foreach (var j in tripJobs)
             {
+                if (j.Job.State is not Trip t) { continue; }
                 taken.Add(t.Item);
                 if (t.Batch != null) { taken.UnionWith(t.Batch.Items); }
             }

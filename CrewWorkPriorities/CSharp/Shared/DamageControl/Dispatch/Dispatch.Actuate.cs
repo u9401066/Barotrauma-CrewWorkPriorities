@@ -3,7 +3,9 @@
 //   Seal    new AIObjectiveFixLeak(gap, bot, mgr, 1, isPriority: true)                      label fixleaks
 //   Repair  new AIObjectiveRepairItem(bot, item, mgr, 1, isPriority: true)                  label repairsystems
 //   Pumps   new AIObjectiveOperateItem(pump, bot, mgr, "pumpout", requireEquip: false)    label pumpwater / pumpout
-//   Power at the controls (the reactor still works): no Act; the 2.22.1 path (Rank raises the loop) runs it.
+//   Power at the controls (the reactor still works): no Act; the shared rule (Rank raises the loop) runs it.
+// 2.22.9 (D-9.1, D2 met): only the board's offers are actuated; M5's own pick (PickGap/PickPump on a dispatch claim) and
+// the old-path meter are deleted with P1/P2.
 // Ref R3: Barotrauma v1.15.40.0 (0d8280eb) AIObjectiveFixLeak.cs (constructor, completes on Open <= 0 or Removed),
 // AIObjectiveRepairItem.cs (isPriority → 59, completes at full condition, Abandon → StopRepairing),
 // AIObjectiveOperateItem.cs (GetPriority 0 for another sub's item; done once CrewAIOperate returns true) and Pump.cs
@@ -25,42 +27,25 @@ namespace CrewWorkPriorities
         private const float Percent = 100f;
         /// <summary>The actuator's own stall seconds (Actuation.StallAfter's default), kept for a weld with weldboard off (2.22.7).</summary>
         private const float StallDefault = 30f;
-        /// <summary>The gap each actuated welder was sent to, and the pump each pump hand (M5 picks one per lease: two bots never get the same).</summary>
-        private static readonly Dictionary<Character, Entity> sentTo = new Dictionary<Character, Entity>();
-
         /// <summary>
-        /// The duty lease's actuation (KindSpec.Act): the board's offer names the target (a gap, a device, a pump); the dispatch's
-        /// own claim (M5) names a room or the device, so the gap or pump in it is picked here. Null: the old path runs it (the
-        /// reactor's controls, nothing left to pick, a device without repairs). 2.22.4 (§10.2): metered (board grant, fallback).
+        /// The duty lease's actuation (KindSpec.Act): the board's offer names the target (a gap, a device, a pump). Null: the
+        /// shared rules run it (the reactor's controls, a device without repairs or repaired by someone else); a key that is no
+        /// board offer (2.22.9: M5's own claim is deleted) is never actuated.
         /// </summary>
         internal static Actuation Actuate(BoardLease lease)
         {
-            if (lease?.Bot == null) { return null; }
-            bool board = offered.ContainsKey(lease.Key);
-            var run = ActuateDuty(lease);
-            if (board) { OldPathMeter.NoteGranted(); }
-            if (run == null) { OldPathMeter.NoteFallback(); }
-            return run;
-        }
-
-        /// <summary>The actuation of <see cref="Actuate"/> for a lease with a bot (null: the old path runs it).</summary>
-        private static Actuation ActuateDuty(BoardLease lease)
-        {
+            if (lease?.Bot == null || !offered.TryGetValue(lease.Key, out var d)) { return null; }
             var bot = lease.Bot;
-            Job job;
-            Entity target = null;
-            if (offered.TryGetValue(lease.Key, out var d)) { job = d.Job; target = d.Target; }
-            else if (duties.TryGetValue(bot, out var a)) { job = a.Job; }
-            else { return null; }
+            var job = d.Job;
             switch (job.Duty)
             {
                 case Duty.Seal:
-                    var gap = target as Gap ?? PickGap(bot, job);
-                    if (gap != null) { WatchSwitch(bot, gap); }
+                    if (d.Target is not Gap gap) { return null; }
+                    WatchSwitch(bot, gap);
                     // 2.22.8 (K4, weldboard): the method the appraisal chose for this bot (Dispatch.Seal.cs).
-                    return gap == null ? null : SealBy(lease, bot, gap);
+                    return SealBy(lease, bot, gap);
                 case Duty.Pumps:
-                    var pump = (target as Item)?.GetComponent<Pump>() ?? PickPump(bot);
+                    var pump = (d.Target as Item)?.GetComponent<Pump>();
                     if (pump != null && Unheld(Duty.Pumps, lease.Key) > 0) { secondPumpWaits++; }
                     return pump == null ? null : PumpOut(bot, pump);
                 case Duty.Power when job.Item != null && job.Item.Condition > 0f:
@@ -68,7 +53,7 @@ namespace CrewWorkPriorities
                 default:
                     var item = job.Item;
                     // 2.22.2 review fix: someone else repairing it (a player at it): vanilla would complete ours at once; the
-                    // old path (the loop, which leaves it to them) runs instead.
+                    // loop (which leaves it to them) runs instead.
                     if (item == null || item.Removed || !item.Repairables.Any() || AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item)) { return null; }
                     if (BreachesWaitingNow(lease.Key) >= BreachesWaiting) { repairBeforeBreaches++; }
                     return Repair(item);
@@ -79,9 +64,9 @@ namespace CrewWorkPriorities
         /// 2.22.2 review (spec-12, SPEC M5 "in game"): the known damage-control regressions, counted when they happen and named
         /// in the executor's round line: a welder moved to another breach while its last one is still open (2.21 switching), a
         /// repair started while <see cref="BreachesWaiting"/> or more breaches had no hand (2.17.1), a pump started while another
-        /// pump's offer had no hand (the second pump waiting for the first). 2.22.4 (§3.4 use 3): with breach incidents on
-        /// (&lt;IncidentFixes breach&gt;) and running, the first two read the breach incidents' states instead of the timer and
-        /// the offers; otherwise the 2.22.3 rules.
+        /// pump's offer had no hand (the second pump waiting for the first). 2.22.4 (§3.4 use 3): with breach incidents running,
+        /// the first two read the breach incidents' states instead of the timer and the offers; otherwise the 2.22.3 rules
+        /// (2.22.9: &lt;IncidentFixes breach&gt; is retired, always on).
         /// </summary>
         private static int sealSwitches, repairBeforeBreaches, secondPumpWaits;
 
@@ -97,12 +82,12 @@ namespace CrewWorkPriorities
         /// <summary>The breach incidents decided a regression count this round (the round line says so).</summary>
         private static bool regressionByIncidents;
 
-        /// <summary>The breach incidents decide the regression counts: their switch is on and the book has one running.</summary>
+        /// <summary>The breach incidents decide the regression counts: the book has one running.</summary>
         private static bool BreachStates
         {
             get
             {
-                bool on = Fixes.IncidentBreach.On && IncidentBook.Any(IncidentKind.Breach);
+                bool on = IncidentBook.Any(IncidentKind.Breach);
                 if (on) { regressionByIncidents = true; }
                 return on;
             }
@@ -119,7 +104,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// With breach incidents running: the gap's room still has its breach incident before Contained (true) or none past it
-        /// (false); null without one for its rooms, or with incidents off (the timer decides).
+        /// (false); null without one for its rooms, or with none running (the timer decides).
         /// </summary>
         private static bool? BreachOpen(Gap gap)
         {
@@ -182,8 +167,17 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The executor line's regression part ("" when none moved): 「損管回歸（依破洞事故）：焊工換洞 a、破洞沒人管先修裝置 b、第二台泵等第一台 c」.
         /// 2.22.8 (K4, W3, SPEC-2.22.8 §10.2): then the seal part 「焊料用完 n；船外焊 o、泡沫 p」 (Dispatch.Seal.cs) when any.
+        /// 2.22.9 (D-9.1): then the shared rules' seconds 「共用規則 n 秒、A2 封洞安全 s 秒」 (Dispatch.SharedRules.cs) when any.
         /// </summary>
         internal static string RegressionLine()
+        {
+            string line = DamageLine();
+            string shared = SharedLine();
+            return shared.Length == 0 ? line : line.Length == 0 ? shared : line + "；" + shared;
+        }
+
+        /// <summary>The regression and seal parts of <see cref="RegressionLine"/> ("" when none moved).</summary>
+        private static string DamageLine()
         {
             var parts = new List<string>();
             if (sealSwitches > 0) { parts.Add($"焊工換洞 {sealSwitches}"); }
@@ -201,7 +195,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation Seal(Character bot, Gap gap)
         {
-            sentTo[bot] = gap;
             return new Actuation
             {
                 Label = FixLeaksId,
@@ -215,7 +208,6 @@ namespace CrewWorkPriorities
                 Measure = l => -gap.Open * Percent,
                 Done = l => gap.Removed || gap.Open <= 0f,
                 Abort = l => gap.Removed ? null : WeldReach.Holds(gap) ? "要從外面焊" : TaskSpawner.LeakDenied(l.Bot, gap),
-                OnStop = (l, o) => sentTo.Remove(l.Bot),
             };
         }
 
@@ -233,7 +225,6 @@ namespace CrewWorkPriorities
         /// <summary>Switches the pump to pumping out: vanilla's OperateItem with option pumpout; done once the pump no longer counts as idle.</summary>
         private static Actuation PumpOut(Character bot, Pump pump)
         {
-            sentTo[bot] = pump.Item;
             return new Actuation
             {
                 Label = PumpWaterId,
@@ -242,7 +233,6 @@ namespace CrewWorkPriorities
                 Measure = l => -(pump.Item.CurrentHull?.WaterPercentage ?? 0f),
                 Done = l => !DamageControl.PumpIdle(pump),
                 Abort = l => pump.Item.Removed ? "泵浦不見了" : null,
-                OnStop = (l, o) => sentTo.Remove(l.Bot),
             };
         }
 
@@ -251,63 +241,10 @@ namespace CrewWorkPriorities
             (bot?.AIController as HumanAIController)?.ObjectiveManager.GetObjective<AIObjectiveRepairItems>() is AIObjectiveRepairItems repairs &&
             DamageControl.NextOutage(item, bot, repairs) != null;
 
-        /// <summary>
-        /// M5: the gap of the seal job this bot may weld (the leak rules, not to be welded from outside, nobody else sent to it),
-        /// the biggest share of the inflow first, then the nearest.
-        /// </summary>
-        private static Gap PickGap(Character bot, Job job)
-        {
-            Gap best = null;
-            float bestScore = float.NegativeInfinity;
-            foreach (var gap in job.Gaps ?? DamageControl.KnownBreaches)
-            {
-                if (gap.Removed || gap.Open <= 0f || WeldReach.Holds(gap) || Taken(gap, bot) || !TaskSpawner.LeakAllowed(bot, gap)) { continue; }
-                float score = DamageControl.GapShare(gap) - Vector2Distance(bot, gap.WorldPosition) / PickDistance;
-                if (score <= bestScore) { continue; }
-                best = gap;
-                bestScore = score;
-            }
-            return best;
-        }
-
-        /// <summary>M5: the nearest idle pump in the bot's sub nobody else was sent to.</summary>
-        private static Pump PickPump(Character bot)
-        {
-            DamageControl.IdlePumps(idlePumps);
-            Pump best = null;
-            float bestDistance = float.PositiveInfinity;
-            foreach (var pump in idlePumps)
-            {
-                if (pump.Item.Submarine != bot.Submarine || Taken(pump.Item, bot)) { continue; }
-                float distance = Vector2Distance(bot, pump.Item.WorldPosition);
-                if (distance >= bestDistance) { continue; }
-                best = pump;
-                bestDistance = distance;
-            }
-            return best;
-        }
-
-        /// <summary>Distance divisor of the gap pick (as the dispatch's seal score: 2000 units weigh one share).</summary>
-        private const float PickDistance = 2000f;
-
-        /// <summary>Another live bot was sent to this target and still runs it.</summary>
-        private static bool Taken(Entity target, Character bot)
-        {
-            foreach (var pair in sentTo)
-            {
-                if (pair.Key != bot && pair.Value == target && !pair.Key.IsDead && Actuator.ObjectiveOf(pair.Key, WorkKind.DamageDuty) != null) { return true; }
-            }
-            return false;
-        }
-
-        /// <summary>The bot's distance to a point, the dispatch's way (vertical counts three times: ladders are slow).</summary>
-        private static float Vector2Distance(Character bot, Microsoft.Xna.Framework.Vector2 p) =>
-            Math.Abs(p.X - bot.WorldPosition.X) + 3f * Math.Abs(p.Y - bot.WorldPosition.Y);
-
         /// <summary>Forgets who was sent where (round start).</summary>
         private static void ResetActuate()
         {
-            sentTo.Clear();
+            ResetShared();
             lastSeal.Clear();
             sealSwitches = repairBeforeBreaches = secondPumpWaits = 0;
             regressionByIncidents = false;

@@ -76,6 +76,10 @@ namespace CrewWorkPriorities
             public double SuitCheckedAt = double.NegativeInfinity;
             /// <summary>2.21.1 (G-03): the lead ending this trip's deferral was said (once per trip).</summary>
             public bool SuitLeadSaid;
+            /// <summary>2.22.9 (§3.9): since when the dive trip waits for the bot's kept carry (NaN: it doesn't).</summary>
+            public double CarryHeldSince = double.NaN;
+            /// <summary>2.22.9 (§3.9): the held trip is a tank swap (else a suit or mask), for the time-out line.</summary>
+            public bool CarryHeldTank;
         }
 
         /// <summary>
@@ -105,6 +109,7 @@ namespace CrewWorkPriorities
             states.Clear();
             rationed.Clear();
             ownTrips = 0;
+            ResetCarryHold();
             nextRation = 0.0;
             lastRationNote = double.NegativeInfinity;
             rationNote = null;
@@ -133,7 +138,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>For cwp_status.</summary>
-        internal static string Summary() => $"潛水裝：全船警報前自己房間進水先穿 {ownTrips} 次";
+        internal static string Summary() =>
+            $"潛水裝：全船警報前自己房間進水先穿 {ownTrips} 次、抱傷患時延後換裝 {CarryHolds} 次（逾時放行 {CarryHoldsTimedOut}）";
 
         /// <summary>The bot leaves the few suits aboard to crewmates who need them more and takes a mask.</summary>
         public static bool SuitYielded(Character character) => rationed.Contains(character);

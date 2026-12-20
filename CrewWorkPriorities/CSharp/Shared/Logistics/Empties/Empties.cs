@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || bot == null || item == null || item.Removed) { return false; }
                 if (item.GetRootInventoryOwner() != bot || !bot.IsBot || !Config.IsManagedBot(bot)) { return false; }
-                if (trips.TryGetValue(bot, out var running)) { return running.Item == item; }
+                if (TripOf(bot) is Trip under) { return under.Item == item; }
                 // A failed trip waits its 10 minutes here too (tidying hands the same item over again every couple of minutes).
                 if (Skipped(item, Timing.TotalTime)) { return false; }
                 var kind = Classify(item);
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
 
         /// <summary>This bot's empties trip takes it into our station (one of the station's workers, like the carry-back).</summary>
         internal static bool OnStationJob(Character c) =>
-            c != null && HomeScope.Station != null && trips.TryGetValue(c, out var t) &&
+            c != null && HomeScope.Station != null && TripOf(c) is Trip t &&
             (t.Item?.Submarine == HomeScope.Station || t.Target?.Submarine == HomeScope.Station);
 
         /// <summary>
@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
             return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}（scrap={Settings.Scrap}）、放進空罐箱 {binned}、沒完成 {failures}" +
                 $"｜空罐箱：{(bins.Length > 0 ? bins : "還沒選")}" +
                 (pass != null ? $"｜日常進行中（第 {passes} 輪，剩 {pass.Queue.Count} 件）" : $"｜下一輪約 {Math.Max(0, nextRun - Timing.TotalTime) / 60:0} 分鐘後") +
-                (trips.Count > 0 ? $"｜進行中：{string.Join("、", trips.Values.Select(t => $"{t.Bot.Name} {t.What}"))}" : "");
+                (tripJobs.Count > 0 ? $"｜進行中：{string.Join("、", tripJobs.Select(j => j.Job.State).OfType<Trip>().Select(t => $"{t.Bot.Name} {t.What}"))}" : "");
         }
     }
 }

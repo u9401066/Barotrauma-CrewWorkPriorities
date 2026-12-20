@@ -274,7 +274,7 @@ namespace CrewWorkPriorities
         /// <summary>cwp_status: the warden's numbers this round.</summary>
         private static string WardenSummary()
         {
-            if (!WardenOn) { return Legacy ? "｜燃料留守：本回合照 2.20.7（cwp_board legacy）" : "｜燃料留守：關閉"; }
+            if (!WardenOn) { return Legacy ? "｜燃料留守：本回合關（cwp_board legacy）" : "｜燃料留守：關閉"; }
             var live = wardens.Values.FirstOrDefault(LeaseLive);
             string now = live == null ? "沒人留守" : $"{live.Lease.Bot.Name} 留守 {live.Watch.Item.Name}（最快 {live.Watch.View.Safe:0} 秒、約 {live.Watch.View.Expected:0} 秒，栓繩 {live.Leash:0} 秒{(Parked(live) ? "，暫停中" : live.Recalled ? "，回爐邊" : "")}）";
             if (stretches + fallbacks + dangerFallbacks == 0) { return $"｜燃料留守：{now}"; }

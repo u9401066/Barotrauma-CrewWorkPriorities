@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
                     restockNote = $"等有空的人搬{line.Name}";
                     return false;
                 }
-                if (BoardJobs.Legacy(carry.Job, () => bot)) { return true; }
+                if (BoardJobs.Legacy(carry.Job, () => bot)) { return true; } // R36 kept jobswave2 2.22.10
                 // No station cabinet for it (it waits, RestockActFor said so): the next spare.
                 if (restockSkip.TryGetValue(item, out double skipped) && now < skipped) { continue; }
                 return false;
@@ -240,7 +240,7 @@ namespace CrewWorkPriorities
                 // 2.21: the common part through the roster. The carry goes into our station: far work for a tethered bot.
                 bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) && Executor.Trips.Active(manager, out _) == null &&
                     !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RestockPriority);
-                var need = FreeNeed.Legacy(Settings.RestockPriority, FreeClaims.Caregiver | FreeClaims.Trip, FreeFlags.Far | FreeFlags.MainSub);
+                var need = new FreeNeed(WorkKind.Errand, WorkClass.Upkeep, Settings.RestockPriority, null, FreeFlags.Far | FreeFlags.MainSub, FreeClaims.Caregiver | FreeClaims.Trip);
                 if (!RosterSweep.Free(c, need, "Upkeep.PickCarrier", legacy)) { continue; }
                 if (!WorldState.IsAboard(c, mainSub) || c.LockHands) { continue; }
                 if (manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c) || RoundHolds(c)) { continue; }

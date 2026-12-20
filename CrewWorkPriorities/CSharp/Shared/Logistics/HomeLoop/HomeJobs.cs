@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The loop takes a new job of this kind now.</summary>
         internal static bool Takes(WorkKind kind) =>
-            Fixes.DockedLoop.On && WorkBoard.IsOn(kind) && (kind == WorkKind.Deliver || HomeLoop.Mode == HomeMode.Docked);
+            WorkBoard.IsOn(kind) && (kind == WorkKind.Deliver || HomeLoop.Mode == HomeMode.Docked);
 
         /// <summary>Withdraws a job and ends its lease (Released, with why).</summary>
         public static void Withdraw(WorkKey key, string why)

@@ -211,7 +211,6 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal Priced(Character bot, Hull boxHull, ItemContainer loader, float seconds, int pickup)
         {
-            if (!Fixes.Risk.On) { return new Appraisal(seconds, false, 0f, default, 0f, 0f, pickup: pickup); }
             var parts = loader.Item.CurrentHull is Hull target ? HazardMap.Route(bot, target.ID, Weights.Default.DefaultWork) : default;
             if (boxHull != null) { parts = Risk.Join(HazardMap.Route(bot, boxHull.ID, Weights.Default.DefaultWork), parts); }
             float risk = Risk.Combine(parts);

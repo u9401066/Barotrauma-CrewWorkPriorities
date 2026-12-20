@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
         {
             if (item.Removed || item.GetRootInventoryOwner() is Character || !Fits(machine, item.Prefab)) { return false; }
             if (BoardOn ? bot != null && FailMemory.IsHeld(bot, SpareKey(item), now) : badSpares.TryGetValue(item, out double until) && now < until) { return false; }
-            if (jobs.Values.Any(j => j.Objective.Spare == item)) { return false; }
+            if (SpareTaken(item)) { return false; }
             return Worth(machine, item.ConditionPercentage, level, topUp);
         }
 

@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.5 (K4, SPEC-2.22.5 §3.5, &lt;ShipFixes suitdeadline&gt;): recovery's Suits item calls this when its run starts.
+        /// 2.22.5 (K4, SPEC-2.22.5 §3.5; suitdeadline retired 2.22.9, always on): recovery's Suits item calls this when its run starts.
         /// Every suit a bot wears now that recovery counts (<see cref="Stowable"/>) gets the deadline
         /// <paramref name="quietSince"/> + &lt;ShipFixes suitminutes&gt; (an earlier one stays). The contract passes no incident
         /// time, so a suit worn since before the incident gets it too (it is unneeded all the same). Past it the stow's
@@ -177,7 +177,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void StowDeadline(double quietSince)
         {
-            if (!Fixes.ShipSuitDeadline.On) { return; }
             double now = Timing.TotalTime;
             SweepWorn(now);
             double deadline = quietSince + Fixes.SuitMinutes.Value * 60.0;
@@ -299,9 +298,9 @@ namespace CrewWorkPriorities
             return HomeScope.MayStore(home, HomeScope.PlaceOf(c.Submarine)) || Ownership.ReturnContainer(c, suit, home) != null;
         }
 
-        /// <summary>2.22.5 (K4): the bot's suit is past its stow deadline (the switch on).</summary>
+        /// <summary>2.22.5 (K4): the bot's suit is past its stow deadline.</summary>
         private static bool PastDeadline(Character c, double now) =>
-            Fixes.ShipSuitDeadline.On && worn.TryGetValue(c, out var w) && now >= w.Deadline && now - w.Deadline <= DeadlineStale;
+            worn.TryGetValue(c, out var w) && now >= w.Deadline && now - w.Deadline <= DeadlineStale;
 
         /// <summary>
         /// 2.22.5 (K4): the nearest container on the bot's sub that takes the suit by vanilla's own rule (vanilla

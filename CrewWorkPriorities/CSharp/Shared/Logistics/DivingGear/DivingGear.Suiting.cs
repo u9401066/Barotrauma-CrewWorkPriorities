@@ -141,6 +141,8 @@ namespace CrewWorkPriorities
             {
                 return true;
             }
+            // 2.22.9 (K4, §3.9): a kept evacuation carry in time comes first; the trip is added the moment it ends or runs out of time.
+            if (HeldForCarry(character, state, lowTank, level, now)) { return false; }
             // Survival first: whatever the bot was fetching can wait. Boarded, the gun comes first (a few seconds away,
             // and without it the intruders kill as surely as the water), unless the bot is already short of air.
             var current = Executor.Trips.Active(manager, out var currentInfo);
@@ -166,6 +168,7 @@ namespace CrewWorkPriorities
                 state.Dive = swap;
                 state.DiveSuit = false;
                 Executor.Trips.Add(manager, swap, new TripInfo(GearKind.Dive, "換氧氣瓶", Executor.Trips.DivePriority, Cond.None));
+                CheckTripAdded(character);
                 string eta = state.TankRate > 0f ? $"，約 {level / state.TankRate:0} 秒後用完" : "";
                 string spare = HasSpareTank(character) ? "用身上的備用瓶" : "先去換氧氣瓶";
                 Log.Line($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
@@ -176,6 +179,7 @@ namespace CrewWorkPriorities
             state.Dive = new AIObjectiveFindDivingGear(character, needsSuit, manager, priorityModifier: 1f);
             state.DiveSuit = needsSuit;
             Executor.Trips.Add(manager, state.Dive, new TripInfo(GearKind.Dive, label, Executor.Trips.DivePriority, Cond.None));
+            CheckTripAdded(character);
             SuitTrip(character, state, now);
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
             string reason = SuitReasonFor(state, character);

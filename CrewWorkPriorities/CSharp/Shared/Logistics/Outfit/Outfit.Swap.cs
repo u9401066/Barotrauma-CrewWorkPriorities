@@ -65,8 +65,8 @@ namespace CrewWorkPriorities
             {
                 if (item.Removed || item.GetRootInventoryOwner() == character) { continue; }
                 string where = item.ParentInventory == null ? "地上" : (item.ParentInventory as ItemInventory)?.Container?.Item?.Name ?? "別處";
-                // Put back only with the combat loadout on (off: reported, as 2.21.2 left it).
-                bool back = Fixes.GearCombat.On && character.Inventory.TryPutItem(item, character, CharacterInventory.AnySlot);
+                // Put back (the combat loadout; 2.22.9: gearfixes.combatgear retired, always on).
+                bool back = character.Inventory.TryPutItem(item, character, CharacterInventory.AnySlot);
                 CombatGear.NoteStray(character, item, where, back);
             }
         }
@@ -116,11 +116,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.3 review: a full cabinet and an old garment that fits no backpack slot (an Enhanced Armaments vest going back
         /// where the everyday uniform waits): the new one leaves the cabinet first, into a free backpack slot, and the old one
-        /// takes its place. False (nothing moved): no free slot, or the cabinet still won't take it. With the combat loadout on.
+        /// takes its place. False (nothing moved): no free slot, or the cabinet still won't take it.
         /// </summary>
         private static bool SwapThroughBox(Character character, CharacterInventory inv, ItemInventory box, Item target, Item old)
         {
-            if (!Fixes.GearCombat.On || box.CanBePut(old) || !inv.TryPutItem(target, character, CharacterInventory.AnySlot)) { return false; }
+            if (box.CanBePut(old) || !inv.TryPutItem(target, character, CharacterInventory.AnySlot)) { return false; }
             if (box.TryPutItem(old, character)) { return true; }
             box.TryPutItem(target, character);
             return false;

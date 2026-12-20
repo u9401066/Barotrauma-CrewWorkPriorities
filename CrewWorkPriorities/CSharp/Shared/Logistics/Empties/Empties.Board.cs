@@ -121,11 +121,7 @@ namespace CrewWorkPriorities
         {
             if (w.WantAt <= 0 || now - w.WantAt > (w.Routine ? RoutineWantFor : WantFor) || w.Item.Removed || Skipped(w.Item, now)) { return false; }
             if (w.Pin != 0 && !(w.Item.GetRootInventoryOwner() is Character holder && holder.ID == w.Pin)) { return false; }
-            foreach (var t in trips.Values)
-            {
-                if (t.Item == w.Item) { return false; }
-            }
-            return true;
+            return !TripWith(w.Item);
         }
 
         /// <summary>A routine want waits for the board's grant (the routine's next step waits with it).</summary>
@@ -156,7 +152,7 @@ namespace CrewWorkPriorities
             {
                 // Fresh for the adapter's Wanted while it starts, then no want is left behind (nothing is published off the board).
                 w.WantAt = Timing.TotalTime;
-                bool started = BoardJobs.Legacy(w.Job, () => bot);
+                bool started = BoardJobs.Legacy(w.Job, () => bot); // R36 kept jobswave2 2.22.10
                 w.WantAt = 0;
                 return started;
             }
@@ -171,7 +167,7 @@ namespace CrewWorkPriorities
             if (emptyJobs.TryGet(item.ID, out _, out var w)) { return w; }
             w = new EmptyJob { Item = item };
             var state = w;
-            w.Abort = lease => TripAbort(state.Item);
+            w.Abort = lease => TripAbort(state);
             w.Job = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, JobSource, $"空罐：{item.Name}", "Empties", Settings.Priority, WorkClass.Upkeep, item.CurrentHull),
@@ -179,7 +175,7 @@ namespace CrewWorkPriorities
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
                 Wanted = () => Settings.Enabled && (TripWith(state.Item) || (Peace() && Fresh(state, Timing.TotalTime))),
-                Closed = (bot, cause, why) => TripEnded(bot, state.Item, cause, why),
+                Closed = (bot, cause, why) => TripEnded(bot, state, cause, why),
                 Group = Group,
             };
             emptyJobs.Add(item.ID, w.Job, w);
@@ -189,11 +185,21 @@ namespace CrewWorkPriorities
         /// <summary>A trip with the item is under way.</summary>
         private static bool TripWith(Item item)
         {
-            foreach (var t in trips.Values)
+            for (int i = 0; i < tripJobs.Count; i++)
             {
-                if (t.Item == item) { return true; }
+                if (tripJobs[i].Job.State is Trip t && t.Item == item) { return true; }
             }
             return false;
+        }
+
+        /// <summary>2.22.9 (K4, D-7.2): the bot's trip under way (null: none), from the jobs carrying one.</summary>
+        private static Trip TripOf(Character bot)
+        {
+            for (int i = 0; i < tripJobs.Count; i++)
+            {
+                if (tripJobs[i].Job.State is Trip t && t.Bot == bot) { return t; }
+            }
+            return null;
         }
 
         /// <summary>One bot's cell: its own pocket item only, a bot that fits (the site's own conditions), then the walk.</summary>
@@ -201,7 +207,7 @@ namespace CrewWorkPriorities
         {
             if (w.Pin != 0 && bot.ID != w.Pin) { return Appraisal.Blocked("只給帶著的人"); }
             // Its own run's bot (a trip of its own is no bar to the trip it is on).
-            bool mine = trips.TryGetValue(bot, out var t) && t.Item == w.Item;
+            bool mine = w.Job.State is Trip t && t.Bot == bot;
             if (!mine && !Fits(bot, w.Item)) { return Appraisal.Blocked("手上或身上不方便"); }
             var item = w.Item;
             var hull = item.CurrentHull ?? item.Container?.CurrentHull ?? (item.GetRootInventoryOwner() as Character)?.CurrentHull;
@@ -215,11 +221,11 @@ namespace CrewWorkPriorities
         private static Actuation ActFor(Character bot, EmptyJob w)
         {
             var item = w.Item;
-            if (bot == null || item.Removed || trips.ContainsKey(bot) || TripWith(item) || (w.Routine && routineTrip != null) || !Peace()) { return null; }
+            if (bot == null || item.Removed || TripOf(bot) != null || TripWith(item) || (w.Routine && routineTrip != null) || !Peace()) { return null; }
             if (w.Pin != 0 && bot.ID != w.Pin) { return null; }
             var plan = w.PlanBot == bot ? w.Plan : PlanAgain(bot, w);
             if (plan == null || plan.Exit is Exit.None or Exit.Storage || GateRefuses(bot, plan) != null) { return null; }
-            var act = TripFor(bot, item, plan, w.From, w.Routine, w.Abort);
+            var act = TripFor(bot, w, plan);
             if (act == null) { return null; }
             w.WantAt = 0;
             wants.Remove(w);

@@ -49,14 +49,15 @@ namespace CrewWorkPriorities
         /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (null: not read yet this round).</summary>
         private static bool? doorSwitch;
 
-        /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (applies next round, as jobswave2); a legacy round turns it off at once (review experience-5).</summary>
-        internal static bool SwitchOn => (doorSwitch ??= Fixes.DoorBoard.On) && !Fixes.LegacyRound;
+        /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (applies next round, as jobswave2; 2.22.9: no legacy round any more).</summary>
+        internal static bool SwitchOn => doorSwitch ??= Fixes.DoorBoard.On;
 
         /// <summary>
-        /// The board decides the door jobs: &lt;BoardFixes doorboard&gt; (latched), the authority, the DoorJob kind on the board and
-        /// not struck out by the executor. Never reads Executor.Spec of its own kind (BoardKinds' rule for When).
+        /// The board decides the door jobs: &lt;BoardFixes doorboard&gt; (latched), the authority and the DoorJob kind on the board
+        /// (2.22.9, D1: a kind the executor isolated is off, WorkBoard.Isolate). Never reads Executor.Spec of its own kind
+        /// (BoardKinds' rule for When).
         /// </summary>
-        internal static bool BoardDecides => SwitchOn && Config.IsAuthority && WorkBoard.IsOn(WorkKind.DoorJob) && !Actuator.FellBackFor(WorkKind.DoorJob);
+        internal static bool BoardDecides => SwitchOn && Config.IsAuthority && WorkBoard.IsOn(WorkKind.DoorJob);
 
         /// <summary>Doors offered this round (the round line's n).</summary>
         internal static int Offered { get; private set; }

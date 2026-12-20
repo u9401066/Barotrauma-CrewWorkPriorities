@@ -38,21 +38,20 @@ namespace CrewWorkPriorities
         private static readonly List<Item> scanList = new List<Item>();
 
         /// <summary>
-        /// The items a scan for <paramref name="entry"/> looks at: with the fix the candidates of the item snapshot
-        /// (ItemScan.For: its by-prefab lists while fresh, else one walk of the world; 2.22.7: ItemIndex is gone), else every item.
+        /// The items a scan for <paramref name="entry"/> looks at: the candidates of the item snapshot (ItemScan.For: its
+        /// by-prefab lists while fresh, else one walk of the world; 2.22.7: ItemIndex is gone; 2.22.9: &lt;StationFixes perf&gt; retired).
         /// </summary>
         private static IEnumerable<Item> Scan(GearEntry entry, bool fill)
         {
-            if (!Fixes.RestockPerf.On) { return ItemScan.World; }
             ItemScan.For(entry, fill, scanList);
             return scanList;
         }
 
         /// <summary>
-        /// The entry's own extra delay (0 to <see cref="SpreadSeconds"/>, the same every time for the same entry) with the
-        /// fix, else 0: a bot's entries first asked in one call don't all fall due again in one call.
+        /// The entry's own extra delay (0 to <see cref="SpreadSeconds"/>, the same every time for the same entry; 0 without
+        /// an entry): a bot's entries first asked in one call don't all fall due again in one call.
         /// </summary>
         private static double Spread(GearEntry entry) =>
-            Fixes.RestockPerf.On && entry != null ? (RuntimeHelpers.GetHashCode(entry) & 1023) / 1023.0 * SpreadSeconds : 0.0;
+            entry != null ? (RuntimeHelpers.GetHashCode(entry) & 1023) / 1023.0 * SpreadSeconds : 0.0;
     }
 }

@@ -5,11 +5,11 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 2.21.1 (S1, &lt;DamageFixes openoffers&gt;): the damage-control threats nobody was sent to are on the work board's feed as
-    /// open, read-only offers (WorkOffer.Advisory, key Sub WorkKey.OpenSub(duty)): a breach the dispatch found no hand for, a fire
-    /// no team member holds. Nobody is granted them; the dispatch and the fire team still decide. The backlog and the
-    /// clock watch see them, and the dispatch's plan line lists the jobs left without a hand. Off: 2.21.0 (only claimed
-    /// work is on the feed).
+    /// 2.21.1 (S1): the fires no team member holds are on the work board's feed as open, read-only offers (WorkOffer.Advisory,
+    /// key Sub WorkKey.OpenSub(0)); nobody is granted them, the fire team still decides. The backlog and the clock watch see
+    /// them, and the dispatch's plan line lists the jobs left without a hand. 2.22.9 (D-9.1): &lt;DamageFixes openoffers&gt; is
+    /// retired (always on), and the threats' open offers, which stood only for P1's own dispatch (the board's duty offers
+    /// stand for them), are deleted with it.
     /// </summary>
     internal static partial class Dispatch
     {
@@ -45,43 +45,27 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// After the duties' leases: while the dispatch runs, each threat whose job has no hand now (no duty on it, hands
-        /// needed: a job the seal guard defers or players weld needs none; the reactor's quota not taken), and each known fire
-        /// no team member holds (damage control or not), is published as an open offer for 3 s with its clock;
-        /// the ones published last second and not now are resolved (covered, or gone). "未派的威脅" is watched every second
-        /// (the cases looked at, against the threats and fires there were) and sampled (the ones left open) while there is
-        /// something to look at.
+        /// After the duties' leases: each known fire no team member holds (damage control or not) is published as an open offer
+        /// for 3 s with its clock; the ones published last second and not now are resolved (covered, or gone). "未派的威脅" is
+        /// watched every second (the burning rooms looked at) and sampled (the ones left open) while there is something to look at.
         /// </summary>
         private static void PublishOpen()
         {
             if (!Config.IsAuthority) { return; }
             openNow.Clear();
             openBuilt.Clear();
-            if (Fixes.OpenOffers.On && WorkBoard.Active)
+            if (WorkBoard.Active)
             {
-                // The threats while the dispatch runs (it is the one that decides them; 2.22.2 damageboard: the board's own duty
-                // offers stand for them); the fires whenever they burn.
-                var covered = new HashSet<Job>(duties.Values.Select(a => a.Job));
-                var threats = DamageControl.Threats;
-                int count = On && !BoardDecides && threats.Count == openJobs.Count ? threats.Count : 0;
-                for (int i = 0; i < count; i++)
-                {
-                    var job = openJobs[i];
-                    if (covered.Contains(job) || job.Hands <= 0 || (job.Duty == Duty.Power && openOccupied > 0)) { continue; }
-                    Build(OpenOffer(threats[i], job));
-                }
                 foreach (var hull in FireFighting.UncoveredFires()) { Build(FireOffer(hull)); }
                 foreach (var offer in openBuilt.Values)
                 {
                     WorkFeed.Publish(offer);
                     openNow.Add(offer.Key);
                 }
-                // Watched counts what was looked at (threats and burning rooms), not what was left open: a round where every
-                // threat got a hand isn't "0 looked at"; how many were left open goes to the round's median and max.
-                int looked = count + FireFighting.BurningRooms.Count;
-                // The input is every threat and burning room: a calm round has none ("本回合沒有對象"); threats whose jobs
-                // didn't line up (count 0) are flagged as miswired.
-                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked, (On && !BoardDecides ? threats.Count : 0) + FireFighting.BurningRooms.Count);
+                // Watched counts what was looked at (burning rooms), not what was left open: a round where every fire got a hand
+                // isn't "0 looked at"; how many were left open goes to the round's median and max. A calm round has none.
+                int looked = FireFighting.BurningRooms.Count;
+                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked, looked);
                 if (looked > 0) { Audit.Sample(Audit.Mechanism.Dispatch, "未派的威脅", openNow.Count); }
             }
             foreach (var key in openKeys)
@@ -101,28 +85,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A threat's open offer: "破洞@壓載艙B" (sealing), "抽水@…", "製氧@…", "電力@…", "修理@…", with the threat's clock. Its
-        /// sub-key names the duty (WorkKey.OpenSub): a pool and an idle pump in one room are two offers, not one.
-        /// </summary>
-        private static WorkOffer OpenOffer(DamageControl.Threat t, Job job)
-        {
-            var hull = t.Hull ?? t.Item?.CurrentHull ?? t.Gaps?.Select(g => g.linkedTo.OfType<Hull>().FirstOrDefault()).FirstOrDefault(h => h != null);
-            int target = OpenTarget(t);
-            string where = t.Item != null ? t.Item.Name : Awareness.RoomName(hull);
-            string what = job.Duty switch
-            {
-                Duty.Seal => "破洞",
-                Duty.Pumps => "抽水",
-                Duty.Air => "製氧",
-                Duty.Power => t.Kind == DamageControl.ThreatKind.Meltdown ? "反應爐過熱" : "電力",
-                _ => "修理",
-            };
-            return new WorkOffer(new WorkKey(WorkKind.DamageDuty, target, WorkKey.OpenSub((int)job.Duty)), $"{what}@{where}", "Dispatch",
-                LeaseRules.ClassValue(WorkClass.Ship), clock: float.IsNaN(t.Clock) ? float.PositiveInfinity : t.Clock, siteHull: hull?.ID ?? 0,
-                cls: WorkClass.Ship, needs: job.Duty == Duty.Seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: 3f, floor: true, advisory: true);
-        }
-
-        /// <summary>
         /// The target of a threat's open offer: its item, else its room, else the main sub (a buoyancy threat has only gaps).
         /// The clock watch uses the same rule, so it sees one candidate per threat.
         /// </summary>
@@ -138,12 +100,11 @@ namespace CrewWorkPriorities
                 needs: WorkNeeds.BothHands, ttl: 3f, floor: true, advisory: true);
 
         /// <summary>
-        /// The plan line's jobs without a hand (openoffers on): sealing, pumps, oxygen and repairs the plan gave nobody
+        /// The plan line's jobs without a hand: sealing, pumps, oxygen and repairs the plan gave nobody
         /// ("封破洞→無人（壓載艙B 40 秒淹滿…）"), at most <see cref="UnassignedListed"/>.
         /// </summary>
         private static IEnumerable<string> Unassigned(List<Job> sorted, Dictionary<object, Job> plan)
         {
-            if (!Fixes.OpenOffers.On) { return Enumerable.Empty<string>(); }
             var given = new HashSet<Job>(plan.Values);
             var left = sorted.Where(j => j.Duty is Duty.Seal or Duty.Pumps or Duty.Air or Duty.Device && j.Hands > 0 && !given.Contains(j)).ToList();
             var parts = left.Take(UnassignedListed).Select(j => $"{Name(j)}→無人（{j.Text}）").ToList();
