@@ -89,7 +89,10 @@ If Steam, LuaCs or the SDK are somewhere else, set `BAROTRAUMA_DIR`, `LUACS_DIR`
 1. Create a branch and make your changes in the repository.
 2. Run `.\inspect.ps1 check` while you work (one build, a few seconds). If you added or changed patches or classes on
    purpose, run `.\inspect.ps1 update` and look at the diff of `tools/patchlist.txt` and `docs/MODULES.md`. Never edit
-   either by hand.
+   either by hand. If you changed a setting, a label, a console tag (`LogAreas`), a state machine or the round report,
+   run `.\inspect.ps1 docs`: it rewrites `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md` from the code.
+   **Generated docs are never edited by hand**; the hook's DOCGEN check (`inspect.ps1 docs -Check`) fails when one
+   differs from what the code gives, and also when a hand-written doc names a setting that doesn't exist.
 3. Stage your change (`git add`) and commit. The pre-commit hook picks its checks from the **staged files only**, prints
    which ones it selected, and stops the commit if one fails: fix it and stage again. Never skip it (`--no-verify`).
    A passing hook means the selected checks passed, nothing more; never call it a full pass.
@@ -252,8 +255,10 @@ objective, keep your own list.
    to a released version adds a fourth number (`2.22.0.2`). If you've tested a newer game version, update
    `gameversion` too.
 2. Describe the changes in `CHANGELOG.md`, `CHANGELOG.zh-TW.md`, `workshop/changenote.txt` and the notes in
-   `priorities.xml`. If needed, update the READMEs, `docs/COMPATIBILITY*.md` and the workshop description. In
-   particular, check the numbers: settings sections (`84/85`) and patched methods (`87`).
+   `priorities.xml`. `CHANGELOG.md` keeps the roll-up, the new release and the one before; move the older section to
+   `docs/history/` unchanged (the HISTORY check compares it with the tag). The change note holds **this release only**
+   and, like the workshop description, stays within 7,800 UTF-8 bytes (the STEAM check). If needed, update the READMEs,
+   `docs/COMPATIBILITY*.md`, the workshop description and `workshop/github-about.txt`, and run `.\inspect.ps1 docs`.
 3. Commit (`chore(X.Y.Z): …`), then, on the clean working tree, run the hook over everything the version changed:
    `sh .githooks/pre-commit --range <previous release tag>..HEAD` (for example `v2.22.6..HEAD`). It must end with
    `failed=0` and `skipped=0`. Run `check-all.ps1` as well only if the game or LuaCs changed since the previous

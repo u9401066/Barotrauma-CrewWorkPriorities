@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// One crew member's reason for not being back (A-10.4, the first that holds): downed, hurt, under a player's order,
+        /// One crew member's reason for not being back (APPROX A-10.4, the first that holds): downed, hurt, under a player's order,
         /// no way (the recall lease ended unreachable, failed or stalled, or the appraisal found no way), saving someone (a
         /// Life lease, life-critical work, buddy aid), else unknown; a player has none unless downed or hurt.
         /// <paramref name="detail"/>: the zh-TW detail for the journal ("" : none).

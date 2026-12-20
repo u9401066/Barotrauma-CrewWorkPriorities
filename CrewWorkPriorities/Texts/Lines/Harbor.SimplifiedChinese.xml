@@ -8,4 +8,6 @@
   <cwpline.departure.missing>还没回船：[list]。</cwpline.departure.missing>
   <cwpline.departure.left>已经离港，[list]还在[place]。</cwpline.departure.left>
   <cwpline.departure.who>[name]（[why]）</cwpline.departure.who>
+  <!-- 2.22.10 (K3, NOTES-K3 §4)：超过四个名字；[list] 是前四个，[n] 是全部没回的人数。 -->
+  <cwpline.departure.more>[list]等 [n] 人</cwpline.departure.more>
 </infotexts>

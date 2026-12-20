@@ -8,4 +8,6 @@
   <cwpline.departure.missing>Not back aboard yet: [list].</cwpline.departure.missing>
   <cwpline.departure.left>We've left port; [list] still in [place].</cwpline.departure.left>
   <cwpline.departure.who>[name] ([why])</cwpline.departure.who>
+  <!-- 2.22.10 (K3, NOTES-K3 §4): more than four names; [list] is the first four, [n] everyone not back. -->
+  <cwpline.departure.more>[list] ([n] in all)</cwpline.departure.more>
 </infotexts>

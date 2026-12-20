@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         internal static int DockScoped { get; private set; }
 
         /// <summary>
-        /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; approximation A-10.10): while docked to our station and the ship is calm
+        /// 2.22.10 (SPEC-2.22.10 §3.8, selfcheck-10; APPROX A-10.10): while docked to our station and the ship is calm
         /// (<see cref="ShipMode.Calm"/>), a crew sub's upkeep or chore (not the home-port kinds Keep, Deliver and Restock) is
         /// bid on by the bots aboard, not by the bots in the station, as the station's own kinds already scope the bots
         /// aboard. Only when at least one bot outside the station passed the free test: the work never goes unbid because of

@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         private static int grantedOrdered;
 
         /// <summary>
-        /// The crew outside the sub now (A-10.8): living humans of our crew, bots we run and players, never a dweller, in a
+        /// The crew outside the sub now (APPROX A-10.8): living humans of our crew, bots we run and players, never a dweller, in a
         /// hull of a sub that is not a crew sub but is connected to the main sub (our station, the docked outpost and what is
         /// docked to it). In the water is not "outside the sub" here. Also counts who of this recall came back. No allocation.
         /// </summary>

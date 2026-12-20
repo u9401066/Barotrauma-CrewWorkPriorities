@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// True when <paramref name="now"/> reached <paramref name="next"/>; then <paramref name="next"/> becomes now + step.
-        /// A timer at its round-start value (<paramref name="next"/> 0) with a step over 1 s first waits its offset.
+        /// A timer at its round-start value (<paramref name="next"/> 0) with a step over 1 s first waits its offset (APPROX A-10.1).
         /// <paramref name="key"/> names the timer (0: the site, from <paramref name="member"/> and <paramref name="line"/>, filled by the compiler).
         /// </summary>
         public static bool Due(ref double next, double now, double step, int key = 0,

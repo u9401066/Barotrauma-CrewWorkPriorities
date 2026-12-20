@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
         private const int MissPercent = 25;
         /// <summary>Seconds the cached walk may differ from the fresh one at least (the live check's 2 s).</summary>
         private const int MissSlackSeconds = 2;
-        /// <summary>2.22.10 (selfcheck-11): misses in a row after which a room pair's route is dropped and searched again.</summary>
+        /// <summary>2.22.10 (selfcheck-11, APPROX A-10.11): misses in a row after which a room pair's route is dropped and searched again.</summary>
         internal const int MissesToDrop = 3;
         /// <summary>Seconds between two audits (one compared route each, while bots hold leases).</summary>
         private const double AuditGap = 30;

@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (graph != HullGraph.Empty && signature == builtSignature)
             {
-                // 2.22.10 (A-10.7): only the soft part changed: wait until it held SoftStable seconds (a flicker never rebuilds).
+                // 2.22.10 (APPROX A-10.7): only the soft part changed: wait until it held SoftStable seconds (a flicker never rebuilds).
                 if (soft == builtSoft) { softSince = double.NaN; return; }
                 if (soft != seenSoft || double.IsNaN(softSince))
                 {

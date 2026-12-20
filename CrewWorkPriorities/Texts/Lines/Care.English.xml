@@ -52,4 +52,8 @@
   <cwpline.care.surgery.none>[patient] needs surgery, but nobody can do it: [reason].</cwpline.care.surgery.none>
   <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
   <cwpline.care.need.surgery>need surgery for [what]</cwpline.care.need.surgery>
+  <!-- 2.22.10 (K2, NOTES-K2 §1): the bed call (a zh-TW literal before) and the bed reasons outside zh-TW; [what] is the affliction's game name. -->
+  <cwpline.care.bed.call>[player], you [reason]. Lie down on the bed in [room], or stand within two metres of it; it's safer.</cwpline.care.bed.call>
+  <cwpline.care.need.bed>have [what]</cwpline.care.need.bed>
+  <cwpline.care.need.rest>need bed rest</cwpline.care.need.rest>
 </infotexts>

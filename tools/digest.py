@@ -18,6 +18,10 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
     lines the quiet console hides): its "HH:mm:ss.fff L area text" lines are read like console lines (the date from the
     file name). Counted per round: dead letters (死信), incident lines ([CWP 事故]), the actuator's outcomes and the
     damage-control regressions, the board-vs-old-dispatch comparison (派工比對), the speech and console counts.
+  - 2.22.9 / 2.22.10: the RESULT fields of RESULT_FIELDS (summed per round, the 2.22.10 timers_peak as a maximum), and the
+    round report's parts (ROUND_TITLES; "[CWP 回合] 報告：…｜…" and "[CWP 回合] 效能：…"): 手術 (leases, closes, none),
+    留船 (budget cuts), 潛水裝 (held swaps), 駕駛 (no grant), 出港 (recalls, back, missing with the six reasons, left
+    outside), 效能's 計時器 (staggered, the most due in one frame), 庫存's 重算 (average and slowest recount, ms).
 
 Usage (Python 3, standard library only; run with python -I):
   python -I tools/digest.py LOG [LOG ...]
@@ -50,6 +54,40 @@ FILE_LINE = re.compile(r'^(\d\d):(\d\d):(\d\d)\.\d{3} [PKDT] \S+ (.*)$')
 FILE_DATE = re.compile(r'cwp_(\d{4})(\d\d)(\d\d)_\d{6}\.log$')
 # 2.22.2: the lines counted per round ("2.22.2：" in the digest), each by a word or tag in the line.
 V2222 = {'死信': '死信', '事故': '[CWP 事故]', '執行器': '執行器：', '損管回歸': '損管回歸：', '派工比對': '派工比對', '台詞': '台詞：', '主控台': '主控台：'}
+# 2.22.9 (board_vanilla … suit_held) and 2.22.10 (recalls … invariant_fail, SPEC-2.22.10 §10.2): RESULT fields, summed per
+# round; the ones in RESULT_PEAKS are a maximum instead (a peak, not a count).
+RESULT_FIELDS = ('board_vanilla', 'surgery_leases', 'surgery_none', 'keepaboard_cut', 'helm_none', 'retired_keys', 'suit_held',
+                 'recalls', 'recall_back', 'recall_missing', 'recall_left', 'recall_unknown', 'timers_peak', 'why_none',
+                 'invariant_fail')
+RESULT_PEAKS = ('timers_peak',)
+RESULT_FIELD = re.compile(r' (' + '|'.join(RESULT_FIELDS) + r')=(\d+)')
+# The round report's parts this digest reads (docs/generated/F3-TAGS.md lists them): each part starts with its title and
+# "：" inside "[CWP 回合] 報告：…｜…", or is its own "[CWP 回合] <title>：" line.
+ROUND_TITLES = ('報告', '效能', '自檢', '手術', '留船', '潛水裝', '駕駛', '出港', '庫存')
+# (key, regex) per round-report number; a part may give several. Counts are summed over the rounds, the "max" keys kept
+# as a maximum (毫秒 and a frame's peak are not counts).
+ROUND_NUMBERS = (
+    ('surgery_leases', re.compile(r'手術：開刀租約 (\d+)')),
+    ('surgery_closes', re.compile(r'手術：開刀租約 \d+、縫合 (\d+)')),
+    ('surgery_none', re.compile(r'手術：開刀租約 \d+、縫合 \d+、沒人能做 (\d+)')),
+    ('keepaboard_cut', re.compile(r'留船：出水預算削掉 (\d+) 次')),
+    ('suit_held', re.compile(r'抱傷患時延後換裝 (\d+) 次')),
+    ('helm_none', re.compile(r'駕駛沒派到人 (\d+) 次')),
+    ('recalls', re.compile(r'出港：召回 (\d+) 次')),
+    ('recall_back', re.compile(r'出港：召回 \d+ 次、回船 (\d+) 人')),
+    ('recall_missing', re.compile(r'出港：召回 \d+ 次、回船 \d+ 人、沒回 (\d+) 人')),
+    ('recall_downed', re.compile(r'沒回 \d+ 人（倒下 (\d+)')),
+    ('recall_hurt', re.compile(r'沒回 \d+ 人（[^）]*受傷 (\d+)')),
+    ('recall_ordered', re.compile(r'沒回 \d+ 人（[^）]*命令 (\d+)')),
+    ('recall_unreachable', re.compile(r'沒回 \d+ 人（[^）]*走不到 (\d+)')),
+    ('recall_rescuing', re.compile(r'沒回 \d+ 人（[^）]*在救人 (\d+)')),
+    ('recall_unknown', re.compile(r'沒回 \d+ 人（[^）]*不明 (\d+)')),
+    ('recall_left', re.compile(r'離港時在外面 (\d+) 人')),
+    ('timers_staggered', re.compile(r'計時器：錯開 (\d+) 個')),
+    ('timers_peak_max', re.compile(r'計時器：錯開 \d+ 個、同一幀最多 (\d+) 個')),
+    ('recount_avg_ms_max', re.compile(r'重算 平均 ([\d.]+) 毫秒')),
+    ('recount_slowest_ms_max', re.compile(r'重算 平均 [\d.]+ 毫秒、最慢 ([\d.]+) 毫秒')),
+)
 
 
 class Round:
@@ -72,6 +110,8 @@ class Round:
         self.result_exc = None
         self.result_inv = 0
         self.v2222 = {k: 0 for k in V2222}
+        self.fields = {}
+        self.report = {}
         self.lines = 0
 
     def exception_total(self):
@@ -179,6 +219,14 @@ def digest(lines):
             i = RESULT_INV.search(text)
             if i:
                 current.result_inv = int(i.group(1))
+            for name, value in RESULT_FIELD.findall(text):
+                current.fields[name] = int(value)
+        if text.startswith('[CWP 回合] '):
+            # 2.22.9 / 2.22.10: the report's parts (the last report line of the round wins: it is printed once).
+            for key, rx in ROUND_NUMBERS:
+                hit = rx.search(text)
+                if hit:
+                    current.report[key] = float(hit.group(1)) if key.endswith('_ms_max') else int(hit.group(1))
         for key, word in V2222.items():
             if word in text:
                 current.v2222[key] += 1
@@ -238,6 +286,16 @@ def numbers(rounds):
     out['per_round_perf_lines'] = [r.perf_lines for r in rounds if r.index > 0]
     out['journal'] = {k: sum(r.journal[k] for r in rounds) for k in JOURNAL}
     out['v2222'] = {k: sum(r.v2222[k] for r in rounds) for k in V2222}
+    fields = {}
+    for r in rounds:
+        for k, v in r.fields.items():
+            fields[k] = max(fields.get(k, 0), v) if k in RESULT_PEAKS else fields.get(k, 0) + v
+    out['result_fields'] = fields
+    report = {}
+    for r in rounds:
+        for k, v in r.report.items():
+            report[k] = max(report.get(k, 0), v) if k.endswith('_max') else report.get(k, 0) + v
+    out['round_report'] = report
     return out
 
 
@@ -272,6 +330,8 @@ def render(rounds):
         news = '、'.join(f'{k} {v}' for k, v in r.v2222.items() if v)
         if news:
             out.append(f'  2.22.2：{news}')
+        if r.report:
+            out.append('  回合報告：' + '、'.join(f'{k} {v:g}' for k, v in r.report.items()))
         if r.result:
             out.append(f'  {r.result}')
     if len(out) > MAX_LINES:

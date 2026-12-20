@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second (2.22.10, SPEC-2.22.10 §3.11: App/Wiring.IncidentsAndShipMode, phase 4, right after RecoveryBook.Tick, the
-        /// authority only; was DoorControl.Update in phase 2, A-10.5): the blackout memory, the Reload waive's watch, the merged
+        /// authority only; was DoorControl.Update in phase 2, APPROX A-10.5): the blackout memory, the Reload waive's watch, the merged
         /// done line, the survey asks.
         /// </summary>
         internal static void Tick(double now)

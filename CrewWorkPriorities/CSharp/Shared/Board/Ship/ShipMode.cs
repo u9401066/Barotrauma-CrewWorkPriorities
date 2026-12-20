@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10 (C0, SPEC-2.22.10 §3.6, D-10.6): the ship-wide gate <paramref name="g"/> as computed at the last tick
-        /// (ShipModeRules.Gate; up to 1 s old, A-10.2; before the first tick, a quiet ship's answer). O(1), no allocation.
+        /// (ShipModeRules.Gate; up to 1 s old, APPROX A-10.2; before the first tick, a quiet ship's answer). O(1), no allocation.
         /// C0 computes it; the readers move to it in K2/K3 and K1 makes it the owner.
         /// </summary>
         public static bool Gate(ShipGate g) => (uint)g < (uint)gates.Length && gates[(int)g];

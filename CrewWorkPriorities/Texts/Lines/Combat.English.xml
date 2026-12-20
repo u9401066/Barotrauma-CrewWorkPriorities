@@ -2,10 +2,6 @@
 <!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.combat.standaside>I'm stepping back, you shoot!</cwpline.combat.standaside>
-  <cwpline.combat.callback>[name], fall back! I've got it.</cwpline.combat.callback>
-  <cwpline.combat.callback.player>[name], step back a little, let me shoot!</cwpline.combat.callback.player>
-  <cwpline.combat.assist>Going in to help [name]!</cwpline.combat.assist>
-  <cwpline.combat.flank>I'll take it from [room].</cwpline.combat.flank>
   <cwpline.combat.selfdefence>It's got me, I'm fighting back!</cwpline.combat.selfdefence>
   <cwpline.combat.lane.muzzle>[player], I'm in front of your gun, hold fire!</cwpline.combat.lane.muzzle>
   <cwpline.combat.lane.back>I'm in the line of fire, coming back in!</cwpline.combat.lane.back>

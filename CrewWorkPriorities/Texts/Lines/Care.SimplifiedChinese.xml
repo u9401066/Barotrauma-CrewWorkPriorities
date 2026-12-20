@@ -52,4 +52,8 @@
   <cwpline.care.surgery.none>[patient]需要开刀，可是没人能做：[reason]。</cwpline.care.surgery.none>
   <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
   <cwpline.care.need.surgery>要开刀：[what]</cwpline.care.need.surgery>
+  <!-- 2.22.10 (K2, NOTES-K2 §1)：病床呼叫与非繁中时的上床原因；[what] 是游戏里的病名。 -->
+  <cwpline.care.bed.call>[player]，你[reason]，到[room]的病床旁边躺上去或站在床边两米内，比较安全。</cwpline.care.bed.call>
+  <cwpline.care.need.bed>有[what]</cwpline.care.need.bed>
+  <cwpline.care.need.rest>需要卧床休息</cwpline.care.need.rest>
 </infotexts>

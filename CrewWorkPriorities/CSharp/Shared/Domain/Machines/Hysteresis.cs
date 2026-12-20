@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.10 (C0, SPEC-2.22.10 §3.3; K3): seconds the departure's safety check may take before Ready (出港檢查).</summary>
         public const float DepartureChecking = 15f;
-        /// <summary>2.22.10 (C0, §3.3, A-10.6): default &lt;Departure recallwait&gt;: seconds a recall waits before naming who is not back.</summary>
+        /// <summary>2.22.10 (C0, §3.3, APPROX A-10.6): default &lt;Departure recallwait&gt;: seconds a recall waits before naming who is not back.</summary>
         public const float DepartureRecallWait = 90f;
         /// <summary>2.22.10 (C0, §3.3): seconds the "not back" state lasts before the machine rests again (有人沒回).</summary>
         public const float DepartureMissing = 30f;

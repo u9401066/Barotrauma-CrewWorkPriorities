@@ -2,7 +2,7 @@
 // medical, helm and station lines' reasons are Traditional Chinese free text built by many gates (SurgeonGate, CloserGate,
 // PatientGate, Roster.WhyNot, the bed rows, the care plan); outside Traditional Chinese the spoken word now comes from a
 // WhyId (WhyWords, three languages) and the free text stays the journal's detail (K-10); a zh-TW speech language keeps the
-// free text, which is written in it (no loss for the zh-TW host, G5 holds for the others). APPROX (A-10.9, listed in NOTES-K2 for ARCHITECTURE): a free
+// free text, which is written in it (no loss for the zh-TW host, G5 holds for the others). APPROX (A-10.9): a free
 // text's id is the first fragment of this table it contains, in table order; none → the caller's fallback. Off the tick
 // paths: called when a line is said (at most once a minute per patient or stretch), a loop over a fixed array, no allocation.
 namespace CrewWorkPriorities

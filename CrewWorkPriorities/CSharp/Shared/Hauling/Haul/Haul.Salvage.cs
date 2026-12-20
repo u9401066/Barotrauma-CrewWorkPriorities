@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         internal const float SalvageAirTurn = 30f;
         /// <summary>
         /// 2.22.8 (K4): the tank a salvager swaps in before it sets out when its worn one is under SalvageAirLeave (percent;
-        /// APPROX A-8.x: a fresh-enough tank for the site and back with margin, above the leave mark so it is not swapped twice).
+        /// APPROX A-8.15: a fresh-enough tank for the site and back with margin, above the leave mark so it is not swapped twice).
         /// </summary>
         internal const float SalvageTankFull = 80f;
 

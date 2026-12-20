@@ -93,6 +93,10 @@ The selection table (`select()` in `.githooks/precommit.py` is the same table in
 | `BUILD Barotrauma` (client) | a changed `.cs` under `CSharp/Client` or with an `#if`/`#elif` naming `CLIENT` (old or new version); `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt` | the client build too, and `inspect.ps1 check -NoBuild` checks both structures |
 | `BINDCHECK` | any `.cs` under `CSharp`; `bindcheck.ps1`, `build.ps1`, `env.ps1` | `bindcheck.ps1` on each dll just built |
 | `CHECKPATCH` | a `.cs` with `.Patch(` or a `…Prefix`/`…Postfix`/`…Finalizer`/`…Transpiler` method (old or new version); `patchlist.txt`, `checkpatch.ps1` | `checkpatch.ps1` on each dll just built |
+| `TEXTS` (2.22.10) | anything under `CrewWorkPriorities/Texts/`, `tools/texts-families.txt`, `.githooks/doccheck.py`, or a staged `.cs` under `CSharp/Shared` with `Lines.` | `doccheck.py` TEXTS on the staged text: every line file and settings label file has the same ids in English, 繁體中文 and 简体中文; a translation's `[placeholders]` are a subset of the Traditional Chinese ones (`literal` ids exempt); every `Lines.Get("id"…)` the code asks for exists, or matches a declared `family` glob (ids built at run time); an id nothing asks for fails unless listed as `unused` with a reason; a stale `unused`/`literal` entry fails. Why: a line missing in one language prints the zh-TW fallback in play, which no build notices |
+| `HISTORY` (2.22.10) | `CHANGELOG.md`, `CHANGELOG.zh-TW.md`, anything under `docs/history/`, `.githooks/doccheck.py` | `doccheck.py` HISTORY: every `## [x]` section in `docs/history/CHANGELOG-*.md` is byte-identical (newlines normalised) to the same section at the newest `v*` tag that has it, and each version appears once per language across the changelog and the history. Why: Constitution Art. 13, a published section is moved, never rewritten |
+| `STEAM` (2.22.10) | anything under `workshop/`, `CrewWorkPriorities/PreviewImage.png`, `.githooks/doccheck.py` | `doccheck.py` STEAM: `description.bbcode` and `changenote.txt` at most 7,800 UTF-8 bytes (Steam takes 8,000; A-10.3) with balanced `[tags]`; the preview a PNG of at most 1 MiB (the game's publish tab refuses more); `github-about.txt` a `description:` of at most 350 characters and 1-20 `topics:`. Why: the upload fails or cuts the text, and only the owner would notice, in the game |
+| `DOCGEN` (2.22.10) | anything under `docs/generated/`, `Foundation/Configuration/`, `Domain/Machines/`, `Texts/Settings/`, `tools/replay/`; an `Integrations/*/integration.xml`; the README, ARCHITECTURE, TESTING and COMPATIBILITY pairs, `docs/REFERENCES.md`, `priorities.xml`, the Lua command table, `LogAreas.cs`, `digest.py`, `docgen.py`, `inspect.ps1`, `inspect/Settings.cs` | `inspect.ps1 docs -Check`: the settings key list, the machine dump, then `docgen.py --check`. Fails when a generated doc differs from what the code gives, a hand doc names a setting that is neither live nor retired (V8), an `A-n.m` cited in code has no A-list row or a `code` row has no site (V11), an adapter has no REFERENCES row (V6), the README command table differs from the registered commands, or a REFERENCES row is cited nowhere without a reason. A generated doc it cannot make (no machine dump yet) makes it `skipped`. Why: the docs are the player's manual; a doc that disagrees with the code is a bug |
 | never | | `HARMONY` (the HarmonyX version), `PUB` (the publicized copy against the game), the builds against the installed game's references (`-RefSet game`), XML over every file, and lint over everything unless the linter or its lists changed: only in `check-all.ps1` |
 
 ## Checks
@@ -116,6 +120,18 @@ The selection table (`select()` in `.githooks/precommit.py` is the same table in
 the line. Only the integrator edits `ratchet.txt` (at a merge, never upward). `hotpaths.txt` lists the methods that run
 every frame or every tick (`Class.Method`, one per line); R19/R20 count allocations and LINQ inside them. Every lint run
 prints `RATCHET R14=n/base …` before the `LINT` line. The rules are described at the top of `lint_cwp.py`.
+
+2.22.10 adds three ratchets and narrows one (C0 baselines; the packages bring them down):
+
+| Rule | Counts | C0 baseline |
+| --- | --- | --- |
+| R20 | raw module timers (`if (now - last < gap) return;`); `Cadence.cs`, `Perf.cs` and lines tagged `// R20 instance:` (a per-entity field) or `// R20 hold:` (a dwell or hysteresis) are exempt; new periodic work goes through `Cadence.Due` | 122 |
+| R37 | `NtBridge.Present` outside `Integrations/` and `Dev/` not tagged `// R37 nt-presence:` (ask `Capabilities.Has` instead) | 25 |
+| R38 | `.AddObjective(` outside `Board/Execution/` and `Dev/` not tagged `// V1 reflex:`, `// V1 order:` or `// V1 grant:` (the board is the one broker, V1) | 31 |
+| R39 | a bool method or property named `Calm`, `Quiet` or `Crisis` outside `Board/Ship/` and `Domain/Ship/` (the ship-wide questions are `ShipMode`'s) | 13 |
+
+A ratchet that reaches 0 becomes a hard rule at the release that gets it there (the integrator converts it, never a
+package).
 
 ## Replay runner: replay/ (2.22.2)
 
@@ -146,6 +162,8 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 | --- | --- |
 | `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1` and of the hook. Builds first; `-NoBuild` uses the last builds; `-ServerOnly` (2.22.7) builds and checks the server build alone. |
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
+| `inspect.ps1 docs [-Check]` | 2.22.10: writes the generated docs: `inspect settings` (the key list, `work/settings.tsv`), `replay machines --diagrams` (the machine dump, `work/machines.json`), then `python -I tools/docgen.py <repo> <tsv>`, which writes `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md`. `-Check` writes nothing and fails on a difference or a problem (the hook's DOCGEN). Never edit a generated doc by hand. |
+| `inspect.ps1 deadcode [out.md]` | 2.22.10: builds the server and the client and lists the methods, properties, fields, types and enum values with no reference in either build (`inspect/DeadCode.cs`; overrides, Harmony hosts and the like are left out). A report, never a failure: reflection targets and XML-named members still need a human reading before anything is deleted. `-NoBuild` uses the last builds. |
 | `inspect.ps1 replay <record_*.jsonl> [-Weights <file>]` | Builds and runs the replay runner (above). |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |

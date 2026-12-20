@@ -252,7 +252,7 @@ namespace CrewWorkPriorities
         /// §7.1's reasons, the first that applies: blocked on the feed (its reason); nobody passes the free test; a hard rule
         /// (stay inside, crushing pressure); every feasible bot went to more important work; the caps; too late; no way.
         /// 2.22.10 (§3.7): <paramref name="why"/> is the same reason as a typed id for the spoken line (never None: Other when
-        /// the words are not the board's own; too late reads as Unreachable, A-10.9).
+        /// the words are not the board's own; too late reads as Unreachable, APPROX A-10.9).
         /// </summary>
         private static string DeadReason(FeedEntry entry, out WhyId why)
         {
