@@ -42,8 +42,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second while the bot seeks care: its SeekCare task published (the board computes) and, with SeekCare on, its
-        /// pinned lease on the seek objective asked again (a heartbeat). The 2.20.7 path is the seek objective itself.
+        /// Once a second while the bot seeks care: its SeekCare task published (the board computes and grants the pinned task).
+        /// The seek objective itself runs whatever the board says (it is the bot's own need).
         /// </summary>
         private static void SeekOnBoard(Character c, AIObjectiveSeekCare seek)
         {
@@ -53,19 +53,14 @@ namespace CrewWorkPriorities
             seekPublished[c] = now;
             var signs = Triage.VitalsOf(c);
             bool life = signs.Acute || c.Bleeding > Triage.SevereBleeding;
-            // 2.22.6 (§3.2, <CareFixes explicitstakes>): its stake is its own Treat task's (the same life).
-            Stake? stake = Fixes.CareExplicitStakes.On && Patients.CareOffer(c, out var treat) && treat.Stake.Explicit ? treat.Stake : (Stake?)null;
+            // 2.22.6 (§3.2, explicitstakes; always on since 2.22.9): its stake is its own Treat task's (the same life).
+            Stake? stake = Patients.CareOffer(c, out var treat) && treat.Stake.Explicit ? treat.Stake : (Stake?)null;
             var offer = new WorkOffer(SeekKey(c), $"求醫 {c.Name}", "傷兵後送", life ? 400f : 40f, siteHull: c.CurrentHull?.ID ?? 0,
                 cls: life ? WorkClass.Life : WorkClass.Support, pinnedTo: c.ID, ttl: 3f, stake: stake);
             try { WorkFeed.Publish(offer); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.SeekCare, e); }
-            // 2.22.6 (§3.3, <CareFixes rescueboard>): the board grants the pinned task (Patients.SeekCareBoardSpec binds the seek
-            // objective); the owner's own request only with it off.
-            if (Fixes.CareRescueBoard.On) { return; }
-            // Its own need: asked as itself (hurt, maybe under an order), never as a free hand.
-            var need = new FreeNeed(WorkKind.SeekCare, offer.Class, float.NaN, c.CurrentHull, FreeFlags.AllowOrdered, FreeClaims.None);
-            // R23 legacy rescueboard
-            WorkBoard.Guard(WorkKind.SeekCare, () => Leases.Request(c, offer, need, "自己受重傷，去找醫官", seek, null, out _, out _), null);
+            // 2.22.6 (§3.3): the board grants the pinned task (Patients.SeekCareBoardSpec binds the seek objective). 2.22.9 (D1,
+            // rescueboard retired): the owner's own request (R23) is deleted.
         }
 
         /// <summary>Back on duty (or gone): the SeekCare task is over.</summary>

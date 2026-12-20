@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         internal static string Explain(Character bot, Character patient, out bool aboardOnly)
         {
             aboardOnly = false;
-            if (!Fixes.MissingWhy.On || Reasons(bot, patient, count: false, out aboardOnly) is not string why)
+            if (Reasons(bot, patient, count: false, out aboardOnly) is not string why)
             {
                 aboardOnly = false;
                 return $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}";
@@ -259,11 +259,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 「[CWP 回合] 缺藥原因：真的沒有 a、留給危急 b、觀察中 c、在別人身上 d、上鎖或禁用 e、不安全 f、驗證停用 g、效果不對 h」, the rest
-        /// only when there are any (null with missingwhy off).
+        /// only when there are any (missingwhy always on since 2.22.9).
         /// </summary>
         internal static string MissingRoundLine()
         {
-            if (!Fixes.MissingWhy.On) { return null; }
             int N(Miss m) => missCounts[(int)m];
             string extra = string.Concat(
                 N(Miss.FabOutput) > 0 ? $"、成品槽 {N(Miss.FabOutput)}" : "",

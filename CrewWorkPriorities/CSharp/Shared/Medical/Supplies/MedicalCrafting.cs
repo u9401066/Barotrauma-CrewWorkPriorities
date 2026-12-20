@@ -150,12 +150,12 @@ namespace CrewWorkPriorities
         private static bool Calm() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
 
         /// <summary>
-        /// 2.22.2 §21.6 (&lt;CareFixes postbattlecare&gt;): the enemy vessel is held off or beaten (Contained, Recovered, or
+        /// 2.22.2 §21.6 (postbattlecare, retired into the base in 2.22.9): the enemy vessel is held off or beaten (Contained, Recovered, or
         /// Closed: deep review 3, a won fight does not end the calm) and nothing else is going on (IncidentBook.Calm: no other vessel in a fight, no Life or Ship dead letter), though the
         /// enemy is still near enough for the combat flag: medicine is made again, what a patient needs now first.
         /// </summary>
         private static bool AfterBattle() =>
-            Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
+            IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
             // 2.22.4 K2 (§3.3, <MachineFixes shipmode>): the ship mode's Quiet while it is live (no enemy vessel fighting, no
             // sub fire, undeferred breach or dead letter, not flooding), else IncidentBook.Calm as in 2.22.3.
             (ShipMode.Live ? ShipMode.Quiet : IncidentBook.Calm());
@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             bool quiet = Quiet();
             // 2.22.6 (§3.7): on the board the job's Wanted puts the normal job down (the board withdraws it), a crisis craft
-            // is never put down for the crisis; the module's own put-down only off the board.
+            // is never put down for the crisis; the module's own put-down only for a job left when the board's jobs went off.
             bool board = OnBoard;
             Follow(now, quiet || board);
             SettleBatches(now);
@@ -181,21 +181,12 @@ namespace CrewWorkPriorities
                 return;
             }
             if (carrier != null && (now >= carrierUntil || carrier.Removed || carrier.IsDead)) { carrier = null; }
-            if (board)
-            {
-                Survey(now);
-                return;
-            }
-            // The old pick: only with <CareFixes craftincrisis> or <CareFixes rescueboard> off (or the board's jobs off).
-            // Nobody free: nothing is looked at (the looks below each go through every item aboard).
-            var medic = PickMedic(out var duty);
-            if (medic?.AIController is not HumanAIController ai) { return; }
-            var (fabs, decons) = Fabrication.Machines();
-            StartFor(medic, ai, duty, fabs, decons, now);
+            // 2.22.9 (D1): the old pick is deleted with <CareFixes rescueboard>; with the board's jobs off nothing starts (vanilla).
+            if (board) { Survey(now); }
         }
 
         /// <summary>
-        /// The medic's next step for medicine (the old pick's tail; on the board the granted bot's): something waiting in a
+        /// The granted bot's next step for medicine: something waiting in a
         /// machine, else the medicines that are short, the most urgent first. True: a job started.
         /// </summary>
         private static bool StartFor(Character medic, HumanAIController ai, Duty duty, List<Fabricator> fabs, List<Deconstructor> decons, double now)
@@ -327,22 +318,6 @@ namespace CrewWorkPriorities
                 if (ItemPrefab.Prefabs.TryGet(k.Item, out var prefab) && !reserved.ContainsKey(prefab)) { reserved[prefab] = k.Need; }
             }
             return reserved;
-        }
-
-        /// <summary>
-        /// A medic at home (aboard, or in our station while it is home: it fetches each ingredient by name and walks to the
-        /// sub's machines) with time for medicine, not hurt: a free one before one standing by or on its ward round
-        /// (<see cref="DutyOf"/>, which limits what it takes on), then one aboard, then the most skilled. While one carries
-        /// an ingredient it salvaged (<see cref="carrier"/>), only that one.
-        /// </summary>
-        private static Character PickMedic(out Duty duty)
-        {
-            var medic = Character.CharacterList.Where(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsHome(c.Submarine) && (carrier == null || c == carrier) &&
-                    !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && DutyOf(c) != null)
-                .OrderBy(c => (int)DutyOf(c).Value).ThenBy(c => c.CurrentHull == null ? 1 : 0).ThenByDescending(c => WorldState.IsCrewSub(c.Submarine))
-                .ThenByDescending(c => c.GetSkillLevel(Tags.MedicalSkill)).FirstOrDefault();
-            duty = medic != null && DutyOf(medic) is Duty d ? d : Duty.Free;
-            return medic;
         }
 
         /// <summary>Ours aboard whatever its condition or who holds it (an ingredient turning up, a kind's keep count).</summary>

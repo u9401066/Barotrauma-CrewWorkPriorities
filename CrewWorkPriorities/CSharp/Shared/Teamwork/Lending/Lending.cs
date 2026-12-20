@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The nearest crewmate with one it isn't using, and nothing at <paramref name="busy"/> or above to do. 2.21.1 (7b,
-        /// &lt;CareFixes lendroster&gt;): the free part through the roster ("Lending.FindLender": a warden idling at its reactor
+        /// lendroster, retired into the base in 2.22.9): the free part through the roster ("Lending.FindLender": a warden idling at its reactor
         /// isn't free for a walk beyond its leash, nor a bot on a more important lease); a life-saver for CPR is Life work.
         /// </summary>
         private static Character FindLender(Character borrower, Func<Item, bool> match, bool surplus, out Item item, float busy = Busy)
@@ -208,17 +208,16 @@ namespace CrewWorkPriorities
             item = null;
             Character best = null;
             float bestDistance = float.MaxValue;
-            var need = FreeNeed.Legacy(busy, FreeClaims.Leased, FreeFlags.MainSub, borrower.CurrentHull, busy == Teamwork.LifeSaverPriority ? WorkClass.Life : WorkClass.Support);
+            var need = new FreeNeed(WorkKind.Errand, busy == Teamwork.LifeSaverPriority ? WorkClass.Life : WorkClass.Support, busy, borrower.CurrentHull, FreeFlags.MainSub, FreeClaims.Leased);
             foreach (var c in Character.CharacterList)
             {
                 if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || c.LockHands) { continue; }
                 if (c.CurrentHull == null || borrower.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c)) { continue; }
                 if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
-                // Busy with something that matters (it may well need the tool for it); available and without orders.
-                bool free = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
-                    !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= busy);
-                if (Fixes.LendRoster.On ? !RosterSweep.Free(c, need, "Lending.FindLender", free) : !free) { continue; }
+                // Busy with something that matters (it may well need the tool for it); available and without orders: the
+                // roster's verdict (2.22.9 D1: the 2.20.7 expression decided only with the board off).
+                if (!Roster.Free(c, need, "Lending.FindLender")) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);
                 if (d >= bestDistance) { continue; }
                 var theirs = c.Inventory.FindAllItems(i => match(i) && !i.Illegitimate && !InUse(c, i) && (!surplus || IsSurplus(c, i)), recursive: true).FirstOrDefault();

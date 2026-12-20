@@ -17,12 +17,11 @@ namespace CrewWorkPriorities
         private static void ScanStretcher(Submarine mainSub, double now)
         {
             KeepCarries();
-            // 2.22.6 (§3.3; merge, NOTES-K1 §5): with <CareFixes rescueboard> on and Carry on the board the scan still publishes
-            // the Carry offer (the plan reads it as its Carry step; the stretcher's destination is this file's rule) with the
-            // patient's stake, and the board picks the carrier: the grant runs CarryAct (Teamwork.Board.cs). No own pick or
-            // Leases.Request then.
-            if (WorldState.Boarded) { return; }
-            bool onBoard = CarryOnBoard;
+            // 2.22.6 (§3.3; merge, NOTES-K1 §5): with Carry on the board the scan publishes the Carry offer (the plan reads it
+            // as its Carry step; the stretcher's destination is this file's rule) with the patient's stake, and the board picks
+            // the carrier: the grant runs CarryAct (Teamwork.Board.cs). 2.22.9 (D1, rescueboard retired): the own pick and its
+            // Leases.Request are deleted, so with Carry off the board nobody is sent with a stretcher (vanilla).
+            if (WorldState.Boarded || !CarryOnBoard) { return; }
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
@@ -38,37 +37,16 @@ namespace CrewWorkPriorities
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
                 // A dweller stays in the station (out of it they would be nobody's patient).
                 if (Patients.StaysInPlace(patient) && destination.Submarine != patient.CurrentHull.Submarine) { continue; }
-                // 2.21.0: a Carry task on the work board (published whenever it computes); its helper asked through the
-                // board with Carry on (CarryByBoard), 2.20.7's pick otherwise or when the board's code fails (WorkBoard.Guard).
-                var offer = CarryOffer(patient, destination);
-                if (WorkBoard.Active)
-                {
-                    try { WorkFeed.Publish(offer); }
-                    catch (System.Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
-                }
-                if (onBoard)
-                {
-                    // 2.22.6 recheck 4 (r4b-1): CarryByBoard's block from before rescueboard went on mid-round is cleared (the
-                    // board never blocks Carry; a kept block would stop it granting the carry).
-                    if (WorkBoard.Active) { WorkFeed.Block(offer.Key, null); }
-                    continue;
-                }
-                bool started = false;
-                WorkBoard.Guard(WorkKind.Carry,
-                    () => started = CarryByBoard(patient, destination, why, bed, key, offer, now),
-                    () =>
-                    {
-                        var helper = PickHelper(patient.WorldPosition, StretcherPriority, c => !WorldState.IsCaregiver(c) && WorldState.HasHands(c, both: true), except: patient,
-                            cls: offer.Class);
-                        started = helper != null && StartStretcher(helper, patient, destination, why, bed, key, now) != null;
-                    });
-                if (started) { return; }
+                // 2.21.0: a Carry task on the work board (published whenever it computes); a failure strikes the kind.
+                try { WorkFeed.Publish(CarryOffer(patient, destination)); }
+                catch (System.Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
             }
         }
 
         /// <summary>
         /// Starts the carry for <paramref name="helper"/> (the job, the treatment bed's, the log and the radio line); the
-        /// objective, or null when it couldn't be added. <paramref name="board"/>: a board grant (CarryAct), no Errand claim.
+        /// objective, or null when it couldn't be added. <paramref name="board"/>: a board grant (CarryAct), no Errand claim
+        /// (always so since 2.22.9; the parameter stays for the one caller's clarity).
         /// 2.22.6 (P3): the room carry is AIObjectiveToBed's room mode (the old AIObjectiveStretcher's steps).
         /// </summary>
         private static AIObjective StartStretcher(Character helper, Character patient, Hull destination, string why, Surgery.Plan bed, string key, double now,
@@ -164,66 +142,9 @@ namespace CrewWorkPriorities
             var outlook = Triage.Of(patient);
             float clock = double.IsInfinity(outlook.Death) ? float.PositiveInfinity : (float)System.Math.Max(1.0, outlook.Death);
             var needs = WorkNeeds.BothHands | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
-            // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (explicitstakes on; null: Stakes.Default).
+            // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (null: Stakes.Default).
             return new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(destination)}", "協作", deadly ? 400f : 40f, clock,
                 patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f, stake: Patients.CarryStake(patient));
-        }
-
-        /// <summary>
-        /// Carry on: 2.20.7's helper pick (plus the mind's term on its distance), asked through the board; the next one on a
-        /// refusal, the least unwilling drafted when all of them declined. Started: the stretcher job bound to the lease.
-        /// </summary>
-        private static bool CarryByBoard(Character patient, Hull destination, string why, Surgery.Plan bed, string key, WorkOffer offer, double now)
-        {
-            var need = FreeNeed.For(offer);
-            var refused = new HashSet<Character>();
-            var declined = new List<Character>();
-            var words = new List<string>();
-            for (int tries = 0; tries < 4; tries++)
-            {
-                var helper = PickHelper(patient.WorldPosition, StretcherPriority, c => !refused.Contains(c) && !WorldState.IsCaregiver(c) && WorldState.HasHands(c, both: true),
-                    c => HelperCost(c, patient, offer), except: patient, cls: offer.Class);
-                if (helper == null) { break; }
-                // R23 legacy rescueboard
-                var verdict = Leases.Request(helper, offer, need, $"{offer.Label}（{why}）", null, () => CarryRunning(key, helper), out var lease, out string no);
-                if (verdict != AdmitVerdict.Refuse) { return CarryStarted(helper, lease, patient, destination, why, bed, key, offer, now); }
-                refused.Add(helper);
-                words.Add($"{helper.Name} {no}");
-                if (Minds.Declined(helper, offer.Key)) { declined.Add(helper); }
-            }
-            if (declined.Count > 0 && declined.Count == refused.Count)
-            {
-                var drafted = declined[0];
-                if (Leases.Draft(drafted, offer, need, $"{offer.Label}（{why}；大家都不想去）", null, () => CarryRunning(key, drafted), out var lease, out _) != AdmitVerdict.Refuse)
-                {
-                    return CarryStarted(drafted, lease, patient, destination, why, bed, key, offer, now);
-                }
-            }
-            WorkFeed.Block(offer.Key, words.Count == 0 ? "沒有空手的人能抬" : $"沒人接：{string.Join("；", words.Take(3))}");
-            return false;
-        }
-
-        /// <summary>The helper's cost: 2.20.7's distance (climbing counts double) plus the mind's term in the same unit.</summary>
-        private static float HelperCost(Character c, Character patient, WorkOffer offer)
-        {
-            float d = Distance(c.WorldPosition, patient.WorldPosition);
-            float term = Minds.Term(c, offer, d);
-            return float.IsNaN(term) || float.IsInfinity(term) ? d : d + term;
-        }
-
-        /// <summary>The granted carry starts and is bound to its lease (it couldn't: the lease goes).</summary>
-        private static bool CarryStarted(Character helper, BoardLease lease, Character patient, Hull destination, string why, Surgery.Plan bed, string key, WorkOffer offer, double now)
-        {
-            var objective = StartStretcher(helper, patient, destination, why, bed, key, now);
-            if (objective == null)
-            {
-                if (lease != null) { Leases.Release(lease, LeaseEnd.Released, "抬不了"); }
-                return false;
-            }
-            if (lease != null) { Executor.Bind(lease, objective); }
-            carries[patient.ID] = (offer, helper);
-            WorkFeed.Block(offer.Key, null);
-            return true;
         }
 
         /// <summary>The helper's stretcher job for this patient is under way (the Carry lease's presence).</summary>

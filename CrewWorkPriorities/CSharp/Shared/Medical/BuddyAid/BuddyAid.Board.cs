@@ -1,10 +1,10 @@
-// 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3; contract C0). With <CareFixes rescueboard> on and the board's jobs on, buddy aid's air is a
+// 2.22.6 K3 (SPEC-2.22.6 §3.5, §4.3; contract C0). With the board's jobs on, buddy aid's air is a
 // BoardJob per crewmate in need (Sub = ErrandSource.BuddyAid 25, Target = the one in need): Life while their air clock is
 // finite (AirClock: vanilla's oxygen rates), else Support 40. PickHelper's rules are the appraisal (managed, able, at home's
 // life tier, on a joined sub, within MaxDistance, carrying the gear or able to fetch it on its side of the dock) and the way
 // is seconds (the chart's walk, running for Life; the fetch when the gear is not carried, APPROX A56). The act is the existing
 // AIObjectiveBuddyAir. Nobody able to bring the gear while someone else could go: the 2.22.5 problem line and its 120 s pause.
-// The door requests are BuddyAid.BoardDoors.cs. The 2.22.5 own pick and its RosterSweep claim run only with rescueboard off.
+// The door requests are BuddyAid.BoardDoors.cs. 2.22.9 (D1): rescueboard retired; the 2.22.5 own pick and its claim are deleted.
 // Wiring (C0, integrator): App/BoardKinds.MedicalJobs.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -28,8 +28,8 @@ namespace CrewWorkPriorities
         /// <summary>A job this old with nobody able to bring the gear (and someone able to go) gives the 2.22.5 problem line.</summary>
         private const double GearGrace = 2.0;
 
-        /// <summary>Buddy aid goes through the board: rescueboard on and the board's jobs on (off: the 2.22.5 own pick).</summary>
-        private static bool OnBoard => Fixes.CareRescueBoard.On && BoardJobs.On;
+        /// <summary>Buddy aid goes through the board: the board's jobs on (2.22.9, D1: off or isolated, nobody is sent by CWP: vanilla).</summary>
+        private static bool OnBoard => BoardJobs.On;
 
         /// <summary>One crewmate's air job (built once; the offer refreshed each second).</summary>
         private sealed class AirJob
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
             if (!OnBoard || !Config.Enabled || !Settings.Enabled || !Config.IsAuthority) { return; }
             foreach (var patient in Character.CharacterList)
             {
-                if ((airJobs.TryGetValue(patient, out var held) && !held.Board) || (airCooldown.TryGetValue(patient, out double until) && now < until)) { continue; }
+                if (airCooldown.TryGetValue(patient, out double until) && now < until) { continue; }
                 var need = NeedOf(patient);
                 if (need == Need.None) { continue; }
                 if ((patient.IsIncapacitated || AwakeOutsider(patient)) && !Awareness.Known(Awareness.Kind.Patient, patient)) { continue; }
@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
         {
             parts = default;
             risk = 0f;
-            if (!Fixes.Risk.On || hull == null) { return null; }
+            if (hull == null) { return null; }
             var w = Weights.Default;
             parts = HazardMap.Appraise(bot, hull.ID, w.DefaultWork, running: life, fireWork: false, out string block);
             risk = Risk.Combine(parts);
@@ -290,7 +290,7 @@ namespace CrewWorkPriorities
                 Make = (l, manager) =>
                 {
                     objective = new AIObjectiveBuddyAir(l.Bot, manager, patient, need);
-                    airJobs[patient] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime, Board = true };
+                    airJobs[patient] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime };
                     buddyGrants[l] = (patient, objective);
                     return objective;
                 },

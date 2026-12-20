@@ -150,7 +150,8 @@ namespace CrewWorkPriorities
             if (job != null) { Follow(now); }
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
-            if (job != null || disabled != null) { return; }
+            // 2.22.9 (D1, rescueboard retired): the bank decides only for the board; with the board's jobs off it stays vanilla.
+            if (job != null || disabled != null || !OnBoard) { return; }
             want = null;
             try { Decide(now); }
             catch (Exception e) { ModLog.Error("BloodBank.Decide", e); }
@@ -194,8 +195,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Restock(List<Character> crew, Stock stock, double now)
         {
-            // 2.22.6 (§3.5, D-6.12, <CareFixes rescueboard>): on the board only in the ship mode's Calm while it is live; else the old flags.
-            if (!(OnBoard && ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active)) { Wait(null); return; }
+            // 2.22.6 (§3.5, D-6.12): only in the ship mode's Calm while it is live; else the old flags.
+            if (!(ShipMode.Live ? ShipMode.Calm : WorldState.Holds(Cond.Peace) && !DamageControl.Active)) { Wait(null); return; }
             var hurt = crew.FirstOrDefault(c => c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Urgent(c) || MedicalKnowledge.NeedsCare(c));
             if (hurt != null) { Wait($"{hurt.Name} 需要治療"); return; }
             var plan = Targets();
@@ -310,14 +311,13 @@ namespace CrewWorkPriorities
             if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == BloodTypes.Analyser && i.Condition >= BloodTypes.AnalyserCharge &&
                 WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return false; }
             // Nobody to test them (the only medic is the one to test): go on without, O- only.
-            if (PickDrawer(target, priority, out _, emergency: true, pack: false) is not Character medic || medic.AIController is not HumanAIController ai) { return false; }
+            if (PickDrawer(target, priority, out _, emergency: true, pack: false) is not Character medic || medic.AIController is not HumanAIController) { return false; }
             if (!Approachable(medic, target))
             {
                 held = Unsafe(target);
                 return false;
             }
-            if (OnBoard) { Want(true, target, null, patient, false, priority, now, why, null); }
-            else { BeginTest(medic, ai, target, patient, priority, now, why); }
+            Want(true, target, null, patient, false, priority, now, why, null);
             return true;
         }
 
@@ -350,7 +350,7 @@ namespace CrewWorkPriorities
             var medic = Character.CharacterList.FirstOrDefault(c => c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c));
             if (medic == null || SafeDrawer(player) is not Character drawer) { return; }
             // 2.22.2 §20.3 (nobedcall): no instruction to a player who is away, under attack or just hit.
-            if (Fixes.NoBedCall.On && Surgery.Untimely(player, now)) { Speech.CountUntimely(); return; }
+            if (Surgery.Untimely(player, now)) { Speech.CountUntimely(); return; }
             asked[player] = now;
             Log.Line($"[CWP 血庫] 問玩家 {player.Name}（{BloodTypes.Display(type)}）願不願意捐血：{forWhat}" +
                 $"{(drawer == player ? "（自己抽）" : $"（{player.Name} 醫療不到 {DrawerSkill:0}，請 {drawer.Name} 幫他抽）")}（不會自動抽玩家的血）", Color.LightBlue);
@@ -360,27 +360,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A draw decided: on the board (<see cref="OnBoard"/>) offered as the job the board grants to a medic it picks
-        /// (<see cref="Want"/>); else started with the medic the old pick chose.
+        /// A draw decided: offered as the job the board grants to a medic it picks (<see cref="Want"/>); the medic the
+        /// decision found only says that some medic could.
         /// </summary>
         private static void Start(Character medic, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
         {
-            if (medic.AIController is not HumanAIController ai) { return; }
-            if (OnBoard)
-            {
-                Want(false, donor, type, patient, passenger, priority, now, why, line);
-                return;
-            }
-            Begin(medic, ai, donor, type, patient, passenger, priority, now, why, line);
+            if (medic?.AIController is not HumanAIController) { return; }
+            Want(false, donor, type, patient, passenger, priority, now, why, line);
         }
 
-        /// <summary>The draw starts: the objective, the job (and off the board its claim), the next start 90 s on, the log and the line.</summary>
+        /// <summary>The draw starts (from the board's grant): the objective, the job, the next start 90 s on, the log and the line.</summary>
         private static void Begin(Character medic, HumanAIController ai, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
         {
             var objective = new AIObjectiveDrawBlood(medic, ai.ObjectiveManager, donor, type, priority);
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = donor, Patient = patient, Draw = objective, Started = now, Passenger = passenger, What = $"抽 {donor.Name} 的血" };
-            if (!OnBoard) { Claim(job); }
             nextStart = now + StartInterval;
             lastWhy = null;
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkill):0}）去抽 {donor.Name}（{BloodTypes.Display(type)}）的血：{why}", Color.LightBlue);

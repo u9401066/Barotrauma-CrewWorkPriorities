@@ -126,6 +126,7 @@ namespace CrewWorkPriorities
         {
             var lj = StateOf(borrower, key, label, match, surplus);
             lj.WantAt = now;
+            // R36 kept jobswave2 2.22.10
             return BoardJobs.Legacy(lj.Job, () => lender);
         }
 

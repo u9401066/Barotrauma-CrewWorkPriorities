@@ -20,10 +20,8 @@ namespace CrewWorkPriorities
             nextScan[c] = now + ScanInterval;
             // At home (our station while it is home too): the scanner is the sub's, fetched by name across the dock.
             if (c.Inventory is not CharacterInventory inv || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { return false; }
-            var current = manager.CurrentObjective;
-            // 2.21: the common part through the roster.
-            bool legacy = WorldState.IsAvailable(c) && !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
-            if (!RosterSweep.Free(c, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support), "HealthScanner.TryStart", legacy)) { return false; }
+            // 2.21: the common part through the roster (2.22.9 D1: the roster's verdict alone; the 2.20.7 expression is gone).
+            if (!Roster.Free(c, new FreeNeed(WorkKind.Errand, WorkClass.Support, Settings.Priority, null, FreeFlags.MainSub | FreeFlags.AllowOrdered, FreeClaims.None), "HealthScanner.TryStart")) { return false; }
             var head = inv.GetItemInLimbSlot(InvSlotType.Head);
             bool usable = Usable(c);
             var carried = Carried(c);

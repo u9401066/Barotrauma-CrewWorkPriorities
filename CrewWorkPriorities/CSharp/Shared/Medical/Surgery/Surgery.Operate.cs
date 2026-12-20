@@ -7,12 +7,12 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Who operates on whom (phase 2, &lt;Surgery operate&gt;). Every 2 s: a bot of ours (never a player) that is down
-    /// by a bed, waiting there for surgery, or really unconscious where no bed can be used, whose plan
-    /// (<see cref="PlanFor"/>) isn't empty, gets the nearest medic who passes every gate (skill, tools and sutures, a
-    /// painkiller when needed, no order, not hurt); every reason not to is logged in Chinese when it changes. Every second
-    /// each operation is watched: a patient left open (the surgeon called away, down, gone) gets someone else to close
-    /// them, or the crew is asked on the radio. One surgeon per patient.
+    /// Who operates on whom (phase 2, &lt;Surgery operate&gt;). Every 2 s: a patient down by a bed, waiting there for
+    /// surgery, or really unconscious where no bed can be used, whose plan (<see cref="PlanFor"/>) isn't empty, is wanted
+    /// on the work board (2.22.9 §3.8, D-6.16: SurgeryJobs publishes the job; the board grants a medic who passes every
+    /// gate: skill, tools and sutures, a painkiller when needed, no order, not hurt); every reason not to is logged in
+    /// Chinese when it changes. Every second each operation is watched: a patient left open (the surgeon called away,
+    /// down, gone) gets a closing job on the board, or the crew is asked on the radio. One surgeon per patient.
     /// </summary>
     internal static partial class Surgery
     {
@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             public bool InPlace, Finished, Interrupted;
             public double Started, LastActed = double.NaN, FirstCut = double.NaN, DoseAt = double.NaN, NextUse;
             public double NotPresentSince = double.NaN, HelpSaid = double.NegativeInfinity, UnsafeSince = double.NaN;
+            /// <summary>2.22.9 (§3.8): since when the closing job is wanted on the board (NaN: not wanted; someone's hands are on it).</summary>
+            public double CloseSince = double.NaN;
             /// <summary>When analgesia and overdose were last looked at before a dose, and what they were (a dose in flight shows as a rise).</summary>
             public double NumbSeen = double.NaN;
             public float NumbAnalgesia, NumbOverdose;
@@ -72,6 +74,8 @@ namespace CrewWorkPriorities
             ResetStationCare();
             handoffs.Clear();
             bedPulls.Clear();
+            ResetWants();
+            SurgeryJobs.Reset();
             opStarted = opDone = opAborted = opClosedUp = 0;
             nextOperate = 0;
         }
@@ -107,8 +111,10 @@ namespace CrewWorkPriorities
         {
             foreach (var op in ops.Values.ToList()) { Watch(op, now); }
             SayHandoffs(now);
-            if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || now < nextOperate) { return; }
+            // 2.22.9 (D1): the operations are wanted on the board only; with the board's jobs off bots don't operate (vanilla).
+            if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || !SurgeryJobs.On || now < nextOperate) { return; }
             nextOperate = now + 2.0;
+            PruneWants(now);
             foreach (var p in Character.CharacterList.ToList())
             {
                 // 2.20.7: a passenger or dweller under full care too (Surgery.Outsiders.cs); anyone else down is noted, not skipped silently.
@@ -117,7 +123,7 @@ namespace CrewWorkPriorities
                 // Down (where they are decides: PatientGate), or awake and waiting by a bed for surgery (not anyone walking past).
                 bool waiting = (JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true) || PlayerWaits(p);
                 if (!p.IsIncapacitated && !waiting) { continue; }
-                if (TryStart(p, now)) { return; }
+                TryStart(p, now);
             }
         }
 
@@ -165,10 +171,9 @@ namespace CrewWorkPriorities
             return unconscious >= 0.1f ? "先送到病床旁（有可用的病床）" : "不在病床旁（清醒的人只在病床旁開刀）";
         }
 
-        /// <summary>Gates, a surgeon, and the start. True when an operation started.</summary>
+        /// <summary>The patient's gates; passed, the operation is wanted on the board (<see cref="Want"/>). False: refused for now.</summary>
         private static bool TryStart(Character p, double now)
         {
-            var rules = MedicalKnowledge.SurgeryRules;
             // First what to do (nothing: nothing to say), then whether it can be done here and now.
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
             if (plan.Empty)
@@ -184,14 +189,8 @@ namespace CrewWorkPriorities
             }
             double death = Triage.Of(p).Death;
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
-            // 2.21.1 (7a): the nearest caregiver that passes every gate, through the roster with <CareFixes surgeryroster> (Surgery.Roster.cs).
-            var chosen = PickSurgeon(p, plan, rules, now, out var chosenPlan, out string best);
-            if (chosen == null)
-            {
-                TellNoOperation(p, plan, best ?? "沒有能開刀的醫官");
-                return Refuse(p, best ?? "沒有能開刀的醫官", now, 10.0);
-            }
-            Start(p, chosen, chosenPlan, inPlace, now);
+            // 2.22.9 (§3.8, D-6.16): who operates is the board's grant (SurgeryJobs); PickSurgeon and surgeryroster are deleted.
+            Want(p, plan, inPlace, now);
             return true;
         }
 
@@ -266,10 +265,10 @@ namespace CrewWorkPriorities
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);
+            // 2.22.9 (§9): the start's radio line is care.surgery.go, said by SurgeryJobs for the granted surgeon.
             Log.Line($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
                 $"{ItemName(rules.Close)} {RescueGate.ReachableCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
                 $"{(plan.Skipped.Count > 0 ? $"；不做：{string.Join("、", plan.Skipped)}" : "")}）", Color.LightGreen);
-            Speech.Say(m, Talk.Report, Topic.Medic, $"開始替{p.DisplayName}開刀：{string.Join("、", plan.Ops.Select(o => o.Name).Distinct())}。", $"cwpopstart{p.ID}", 120f, fresh: true);
         }
 
         /// <summary>Every second: a dead patient ends it; one left open without anyone closing gets someone (or the radio).</summary>
@@ -310,12 +309,13 @@ namespace CrewWorkPriorities
             }
             if (!open || present)
             {
-                op.NotPresentSince = double.NaN;
+                op.NotPresentSince = op.CloseSince = double.NaN;
                 return;
             }
             if (double.IsNaN(op.NotPresentSince)) { op.NotPresentSince = now; }
             if (!Settings.CloseUp || now - op.NotPresentSince < Settings.CloseUpDelay) { return; }
-            CloseUp(op, now);
+            // 2.22.9 (§3.8): the closing is a board job (SurgeryJobs); PickCloser is deleted.
+            if (double.IsNaN(op.CloseSince) && MedicalKnowledge.SurgeryRules != null && !(p.SelectedBy is Character holder && !holder.IsBot)) { op.CloseSince = now; }
         }
 
         /// <summary>The patient is open on a limb this operation opened (by the afflictions now).</summary>
@@ -325,39 +325,6 @@ namespace CrewWorkPriorities
             var v = ViewOf(op, danger: false);
             var states = OpenStates(op.Plan, MedicalKnowledge.SurgeryRules);
             return op.Progress.Opened.Any(l => IsOpen(v, l, states));
-        }
-
-        /// <summary>Gives the closing to the best bot that can (a caregiver first, the nearest), or asks the crew on the radio.</summary>
-        private static void CloseUp(Op op, double now)
-        {
-            var rules = MedicalKnowledge.SurgeryRules;
-            var p = op.Patient;
-            if (rules == null || (p.SelectedBy is Character holder && !holder.IsBot)) { return; }
-            var closer = PickCloser(p, rules, now);
-            if (closer == null)
-            {
-                if (now - op.HelpSaid < 60.0) { return; }
-                op.HelpSaid = now;
-                Log.Problem(LogArea.Medical, $"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
-                var speaker = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && c != p).OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
-                if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}開刀開到一半沒人縫，需要有人帶{ItemName(rules.Close)}過去！", $"cwpophelp{p.ID}", 60f); }
-                return;
-            }
-            var manager = ((HumanAIController)closer.AIController).ObjectiveManager;
-            string why = op.Hands == null ? "原本的醫官不在" : $"{op.Hands.Name} 不在（{(op.Hands.IsIncapacitated ? "倒下" : "被叫走")}）";
-            op.Progress.Aborting ??= why;
-            op.Progress.CloseOnly = true;
-            op.Finished = false;
-            op.Closer = closer;
-            op.Pending = null;
-            op.NotPresentSince = double.NaN;
-            op.LastActed = double.NaN;
-            (op.FetchId, op.FetchSince, op.FetchStarted, op.FetchHave, op.WalkSaid) = (null, double.NaN, double.NaN, 0, false);
-            op.Objective = new AIObjectiveOperate(closer, manager, op);
-            manager.AddObjective(op.Objective);
-            opClosedUp++;
-            Log.Problem(LogArea.Medical, $"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
-            Speech.Say(closer, Talk.Report, Topic.Medic, $"{p.DisplayName}開刀開到一半，我來縫合。", $"cwpopclose{p.ID}", 60f, fresh: true);
         }
 
         /// <summary>The operation is over for its surgeon (what is still open is the close-up's job).</summary>

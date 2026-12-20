@@ -52,13 +52,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The alert went out from <paramref name="speaker"/> (alerttell on): the crew learns its facts through Awareness, and
+        /// The alert went out from <paramref name="speaker"/> (alerttell, retired into the base in 2.22.9): the crew learns its facts through Awareness, and
         /// "[CWP 感知] 船況通報：Lindy 告知 3 人：火災（引擎室）、傷患 Brady" is written (the same line at most every 30 s;
         /// <paramref name="muted"/>: its chat line wasn't shown, "通報靜音，仍經無線電告知").
         /// </summary>
         private static void Told(Character speaker, List<Fact> facts, double now, bool muted)
         {
-            if (!Fixes.AlertTell.On || speaker == null || facts == null || facts.Count == 0) { return; }
+            if (speaker == null || facts == null || facts.Count == 0) { return; }
             int heard = Awareness.TellAlert(speaker, facts.Select(f => (f.Kind, f.Target)).ToList(), out string told);
             if (heard > 0) { Audit.Count(Audit.Mechanism.SubAlert, "通報告知", heard); }
             if (heard == 0 && told.Length == 0) { return; }
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             Log.Line($"[CWP 感知] 船況通報{(muted ? "（通報靜音，仍經無線電告知）" : "")}：{speaker.Name} 告知 {heard} 人：{(told.Length > 0 ? told : "都已經知道")}", Color.LightBlue);
         }
 
-        /// <summary>From how strong an infection the alert names someone: the parasite's ShowIconToOthersThreshold (parasite on), else 5 % (2.21.0).</summary>
-        private static float Shown(AfflictionPrefab prefab) => Fixes.Parasite.On && prefab != null ? prefab.ShowIconToOthersThreshold : InfectedShown;
+        /// <summary>From how strong an infection the alert names someone: the parasite's ShowIconToOthersThreshold (parasite, retired into the base in 2.22.9), else 5 % (2.21.0; no prefab).</summary>
+        private static float Shown(AfflictionPrefab prefab) => prefab != null ? prefab.ShowIconToOthersThreshold : InfectedShown;
     }
 }

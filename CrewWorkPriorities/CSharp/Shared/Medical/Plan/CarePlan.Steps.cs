@@ -56,7 +56,8 @@ namespace CrewWorkPriorities
             plan.Life = offer.Class == WorkClass.Life;
             if (!plan.Life) { plan.LifeSince = double.NaN; }
             else if (double.IsNaN(plan.LifeSince)) { plan.LifeSince = now; }
-            plan.Advisory = offer.Advisory;
+            // 2.22.9 (§3.8): an offer made advisory for the operation under way isn't a player's.
+            plan.Advisory = offer.Advisory && !Surgery.Operating(plan.Patient);
             plan.Clock = offer.Clock;
             plan.Stake = offer.Stake.Explicit ? offer.Stake : Stakes.Default(offer, 0);
             SlowFacts(plan, now);
@@ -195,7 +196,8 @@ namespace CrewWorkPriorities
             }
             if (BuddyAid.NeedsDragToAir(p)) { steps.Add(new CareStepRow(CareStep.ToAir, "拖到有空氣的地方", clock)); }
             if (Resuscitation.NeedsCpr(p)) { steps.Add(new CareStepRow(CareStep.Cpr, "心肺復甦", clock)); }
-            if (treatOffer && (MedicalKnowledge.NeedsCare(p) || steps.Count == 0)) { steps.Add(new CareStepRow(CareStep.Treat, "治療", clock)); }
+            // 2.22.9 (§3.8): while an operation is under way the step is Operate; the Treat offer is withdrawn (advisory, Patients.BoardOffer).
+            if (treatOffer && !Surgery.Operating(p) && (MedicalKnowledge.NeedsCare(p) || steps.Count == 0)) { steps.Add(new CareStepRow(CareStep.Treat, "治療", clock)); }
             if (WorkFeed.TryGet(new WorkKey(WorkKind.Carry, p.ID), out var carry) && carry.IsLive)
             {
                 steps.Add(new CareStepRow(CareStep.Carry, carry.Offer.Label, clock));

@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             public Affliction Cause;
             public bool Surgical;
             public string Why = "";
+            /// <summary>2.22.9 (experience-2): the surgical need's affliction, game-localized, for the line id care.need.surgery (null: a medical.xml row, whose reason is free text).</summary>
+            public string WhyWhat;
             public float MaxEta = float.PositiveInfinity;
             public bool Ventilation => Row?.Kind == "ventilate";
         }
@@ -149,7 +151,7 @@ namespace CrewWorkPriorities
                 MedicalKnowledge.SurgicalNeeds(patient, viewer, scans).FirstOrDefault(x => surgery || MedicalKnowledge.AwakeOperation(x)) is Affliction a)
             {
                 var limb = patient.CharacterHealth.GetAfflictionLimb(a);
-                need = new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, Why = $"要開刀：{a.Prefab.Name.Value}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };
+                need = new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = a.Prefab.Name.Value, Why = $"要開刀：{a.Prefab.Name.Value}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };
             }
             needs[key] = (now, need);
             return need;

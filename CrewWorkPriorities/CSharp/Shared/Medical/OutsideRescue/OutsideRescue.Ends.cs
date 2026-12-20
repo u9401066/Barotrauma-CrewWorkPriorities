@@ -170,7 +170,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Uncovered(double now, double grace, List<string> into)
         {
-            if (!Fixes.IncidentWaterParty.On) { return; }
             foreach (var run in runList)
             {
                 if (run.Ended || !run.Machine || double.IsNaN(run.Uncovered) || now - run.Uncovered <= grace || StateOf(run) != RescueRunState.Waiting) { continue; }

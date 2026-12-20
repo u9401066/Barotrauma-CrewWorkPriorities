@@ -76,8 +76,6 @@ namespace CrewWorkPriorities
             public double Spent;
             public float Looked;
             public double Started, LastWorked;
-            /// <summary>2.21: its Errand lease expired (the caregiver hasn't been at it for the class's limit): closed like an overdue round.</summary>
-            public bool Lapsed;
         }
 
         private static Round round;
@@ -86,8 +84,8 @@ namespace CrewWorkPriorities
         /// <summary>Not visited again before then (the caregiver couldn't get to them), and how often in a row that happened.</summary>
         private static readonly Dictionary<Character, double> retry = new Dictionary<Character, double>();
         private static readonly Dictionary<Character, int> misses = new Dictionary<Character, int>();
-        /// <summary>Since when a chore has been in its hands, and since when the scanner it carries has had no charge (NaN: not so).</summary>
-        private static double lastStart, lastStep, nextStep, choreSince = double.NaN, flatSince = double.NaN;
+        /// <summary>When the last round started, the last step and the next one.</summary>
+        private static double lastStart, lastStep, nextStep;
         /// <summary>Why the caregiver has no time now (null: it has), as of the last step.</summary>
         private static string busy;
         private static int rounds, visits, found;
@@ -108,7 +106,6 @@ namespace CrewWorkPriorities
             // The first round comes an interval into the game round: the caregiver gets its gear (the scanner) first.
             lastStart = lastStep = Timing.TotalTime;
             nextStep = 0.0;
-            choreSince = flatSince = double.NaN;
             busy = null;
             TestOff = false;
             lastClosing = null;
@@ -139,42 +136,24 @@ namespace CrewWorkPriorities
             }
             WorldState.Refresh();
             // 2.22.6 (rescueboard): the work board grants the round (Rounds.Board.cs); here only its own caregiver goes on with it.
-            bool board = OnBoard;
-            var medic = round != null && Config.IsManagedBot(round.Medic) && WorldState.IsCaregiver(round.Medic) ? round.Medic : board ? null : Caregiver();
+            // 2.22.9 (D1): the 2.22.5 own pick (Caregiver, TryStart), the hand-over to another caregiver and its claim are deleted;
+            // with the board's jobs off or the Job kind handed to vanilla no round is made.
+            var medic = round != null && Config.IsManagedBot(round.Medic) && WorldState.IsCaregiver(round.Medic) ? round.Medic : null;
             if (medic?.AIController is not HumanAIController ai)
             {
-                if (board)
-                {
-                    busy = round == null ? ShipUnrest() : "醫官不能繼續";
-                    if (round != null) { CloseForBoard(busy); }
-                    return;
-                }
-                busy = "沒有能巡房的醫官";
-                if (round != null && Overdue(now - round.LastWorked, now - round.Started)) { Close(busy); }
+                busy = round == null ? ShipUnrest() : "醫官不能繼續";
+                if (round != null) { CloseForBoard(busy); }
                 return;
-            }
-            if (round != null && round.Medic != medic)
-            {
-                Log.Detail(LogArea.Medical, $"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
-                round.Medic = medic;
-                round.Target = null;
-                Claim(round, medic);
             }
             var manager = ai.ObjectiveManager;
             // 2.22.6 (P7): the ship's part of the test is the ship mode's calm (the old flags with shipmode off: ShipUnrest).
             busy = ShipUnrest() ?? Busy(false, false, false, false, Unfit(medic), Ordered(manager), FirstAidPatients(manager),
                 OwnJob(medic, manager), StandbyHolds(MedBrief.StandbyFor(medic), Settings.Interval));
-            if (round == null)
-            {
-                if (!board) { TryStart(medic, manager, now); }
-                return;
-            }
             bool working = busy == null && manager.CurrentObjective is AIObjectiveRounds;
             if (busy == null)
             {
                 if (round.Target == null || !Counts(round.Target, medic)) { NextTarget(round, now); }
                 if (round == null) { return; }
-                if (!board && !manager.Objectives.Any(o => o is AIObjectiveRounds)) { manager.AddObjective(new AIObjectiveRounds(medic, manager)); }
             }
             if (working)
             {
@@ -182,64 +161,11 @@ namespace CrewWorkPriorities
                 round.Spent += elapsed;
                 if (GivesUp(round.Spent, Settings.Examine)) { Miss(round.Target, "一直沒追上", now); }
             }
-            if (round != null && (Overdue(now - round.LastWorked, now - round.Started) || round.Lapsed))
+            if (round != null && Overdue(now - round.LastWorked, now - round.Started))
             {
                 Close(busy ?? (working ? "巡太久了" : $"醫官在忙別的：{Executor.Trips.Describe(manager.CurrentObjective)}"));
             }
         }
-
-        /// <summary>2.21: the round as the caregiver's Errand lease, present while its round objective is what it does.</summary>
-        private static void Claim(Round r, Character medic)
-        {
-            var m = (medic.AIController as HumanAIController)?.ObjectiveManager;
-            // R23 legacy rescueboard
-            RosterSweep.Claim(medic, ErrandSource.WardRound, medic.ID, "巡房", "Rounds", WorkClass.Upkeep, null, null,
-                held: () => round == r && r.Medic == medic, lapse: () => r.Lapsed = true, working: () => m?.CurrentObjective is AIObjectiveRounds);
-        }
-
-        private static void TryStart(Character medic, AIObjectiveManager manager, double now)
-        {
-            // Asked every second, not only once a round is due: a scanner that has long been flat costs the round no wait.
-            bool flat = HealthScanner.Carried(medic) != null && !HealthScanner.Usable(medic);
-            flatSince = !flat ? double.NaN : double.IsNaN(flatSince) ? now : flatSince;
-            if (busy != null || now - lastStart < Settings.Interval)
-            {
-                choreSince = double.NaN;
-                return;
-            }
-            var current = manager.CurrentObjective;
-            // Something more important than a round is its job right now (a repair, restocking medicine). Not its standby:
-            // when that no longer holds the round back (StandbyHolds), it steps aside for it. 2.21: through the roster (the
-            // orders, the caregiver's fitness and its place are Busy's, above); a round walks to everyone: far for a tethered bot.
-            bool legacy = !(current != null && current is not AIObjectiveIdle && current is not AIObjectiveStandBy && current.Priority >= Priority);
-            var need = FreeNeed.Legacy(Priority, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.IdleLikeIsFree | FreeFlags.AllowOrdered);
-            if (!RosterSweep.Free(medic, need, "Rounds.TryStart", legacy)) { return; }
-            bool midChore = current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem;
-            if (!midChore) { choreSince = double.NaN; }
-            else if (double.IsNaN(choreSince)) { choreSince = now; }
-            var due = DueList(medic, now);
-            if (!MayStart(true, now - lastStart, Settings.Interval, due.Count, midChore, midChore ? now - choreSince : 0.0, flat, flat ? now - flatSince : 0.0)) { return; }
-            choreSince = double.NaN;
-            lastStart = now;
-            rounds++;
-            round = new Round { Medic = medic, Started = now, LastWorked = now };
-            round.Due.AddRange(due);
-            bool scans = MedicalKnowledge.HasScanner(medic);
-            Log.Line($"[CWP 巡房] {medic.Name} 開始巡房：要看 {due.Count} 人（{string.Join("、", due.Take(8).Select(c => c.Name))}{(due.Count > 8 ? "…" : "")}）" +
-                (scans ? "，帶著能用的健康掃描器" : "，沒有能用的健康掃描器，只看外表看得出來的"), Color.LightBlue);
-            NextTarget(round, now);
-            if (round == null) { return; }
-            manager.AddObjective(new AIObjectiveRounds(medic, manager));
-            Claim(round, medic);
-        }
-
-        /// <summary>
-        /// Who makes the rounds: a managed caregiver at home who can work (aboard, or in our station while it is home), one
-        /// aboard first, then one with a working scanner, then a real medic.
-        /// </summary>
-        private static Character Caregiver() =>
-            WorldState.caregivers.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null && HomeScope.IsHome(c.Submarine))
-                .OrderByDescending(c => WorldState.IsCrewSub(c.Submarine)).ThenByDescending(MedicalKnowledge.HasScanner).ThenByDescending(c => c.IsMedic).ThenBy(c => c.ID).FirstOrDefault();
 
         /// <summary>
         /// A medical job of its own under way: making medicine (salvaging, a batch, taking it out of a machine), drawing

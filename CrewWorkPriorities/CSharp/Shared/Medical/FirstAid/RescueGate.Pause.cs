@@ -1,6 +1,6 @@
-// 2.22.6 K2 (SPEC-2.22.6 §3.11 P4): the pause after giving up, in the failure memory. With rescueboard on, the pause is a
-// FailMemory entry (EndCause.RescuePause) with the same length as before (<RescueGate wait>, passed as FailMemory.Note's
-// seconds); with it off, the old waitUntil table, read only then. The entry has its own sub-key of the patient's Treat key
+// 2.22.6 K2 (SPEC-2.22.6 §3.11 P4): the pause after giving up, in the failure memory: a FailMemory entry (EndCause.RescuePause)
+// with the same length as before (<RescueGate wait>, passed as FailMemory.Note's seconds); 2.22.9 (D1, rescueboard retired):
+// the old waitUntil table is deleted. The entry has its own sub-key of the patient's Treat key
 // (PauseSub): the pause only ever held the rescue gate's verdict (CPR, air and a drag still go at once), so it must not hold
 // the Treat lease itself, and the board's own back-off on the Treat key (TreatBackOff, K1) does not overwrite it. When the
 // pause began is kept here (pauseSince) for the one exception it always had: a watch that turned to "treat" since then
@@ -37,8 +37,7 @@ namespace CrewWorkPriorities
                 // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
                 if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
                 double now = Timing.TotalTime;
-                if (Fixes.CareRescueBoard.On) { NotePause(rescuer, patient, now); }
-                else { waitUntil[(rescuer, patient)] = now + Settings.Wait; }
+                NotePause(rescuer, patient, now);
                 waits++;
                 Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{Settings.Wait:0} 秒內不再去");
             }

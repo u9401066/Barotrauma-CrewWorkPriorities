@@ -71,8 +71,8 @@ namespace CrewWorkPriorities
         internal static string Explain(CareBlock block, string reason) => block == CareBlock.None ? null : $"{SourceWord(block)}：{reason}";
 
         /// <summary>
-        /// The key of the next step's work: the outside rescue's job for Retrieve, the Carry task for Carry, none for Operate
-        /// (Surgery's own pick, §1.2), the Treat task otherwise (ToAir, CPR and transfusion are part of the Treat lease).
+        /// The key of the next step's work: the outside rescue's job for Retrieve, the Carry task for Carry, the surgery job for
+        /// Operate (2.22.9 §3.8, D-9.10: the board's), the Treat task otherwise (ToAir, CPR and transfusion are part of the Treat lease).
         /// </summary>
         private static WorkKey KeyOf(Plan plan)
         {
@@ -81,16 +81,19 @@ namespace CrewWorkPriorities
             {
                 case CareStep.Retrieve: return new WorkKey(WorkKind.Job, id, (int)ErrandSource.OutsideRescue);
                 case CareStep.Carry: return new WorkKey(WorkKind.Carry, id);
-                case CareStep.Operate: return default;
+                case CareStep.Operate: return SurgeryJobs.OperateKey(plan.Patient);
                 default: return new WorkKey(WorkKind.Treat, id);
             }
         }
 
-        /// <summary>Who works on the next step now (null: nobody): the key's holder; for Retrieve also the 2.22.5 claim or rescuer; for Operate the surgeon's job.</summary>
+        /// <summary>
+        /// Who works on the next step now (null: nobody): the key's holder; for Retrieve also the 2.22.5 claim or rescuer; for
+        /// Operate the surgery or closing lease's holder (2.22.9), else the patient while carried to the bed.
+        /// </summary>
         private static Character HolderOf(Plan plan, WorkKey key)
         {
             var p = plan.Patient;
-            if (plan.Next == CareStep.Operate) { return Surgery.Operating(p) || Surgery.Carried(p) ? p : null; }
+            if (plan.Next == CareStep.Operate) { return SurgeryJobs.HolderOf(p) ?? (Surgery.Carried(p) ? p : null); }
             if (Leases.Holder(key)?.Bot is Character holder && !holder.Removed) { return holder; }
             if (plan.Next == CareStep.Retrieve && Leases.Holder(new WorkKey(WorkKind.Errand, p.ID, (int)ErrandSource.OutsideRescue))?.Bot is Character rescuer && !rescuer.Removed)
             {
@@ -292,7 +295,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The remedy is missing (§3.1 order 4, rescueboard on): the board appraised someone, nobody could go and the rescue
+        /// The remedy is missing (§3.1 order 4): the board appraised someone, nobody could go and the rescue
         /// gate stopped at least one. Its words are RescueGate.Explain's for the first stopped bot, and for a Life plan the
         /// remedies none aboard (Assess's Missing, K4's LifeBlocks) for the afflictions that take the life only (2.22.6 review
         /// neurotrauma-3, D4: Resuscitation.LifeAfflictions or the death forecast's cause, never a cast for a broken leg), both
@@ -301,7 +304,7 @@ namespace CrewWorkPriorities
         private static bool MissingNow(Plan plan, WorkKey key, double now, out string words)
         {
             words = null;
-            if (!Fixes.CareRescueBoard.On || key.Kind != WorkKind.Treat || Patients.TallyOf(plan.Patient) is not Patients.TreatTally t) { return false; }
+            if (key.Kind != WorkKind.Treat || Patients.TallyOf(plan.Patient) is not Patients.TreatTally t) { return false; }
             if (t.Feasible > 0 || t.Gate == 0 || t.GateBot == null) { return false; }
             if (now - plan.MissingAt >= MissingEvery || plan.MissingWhy == null)
             {

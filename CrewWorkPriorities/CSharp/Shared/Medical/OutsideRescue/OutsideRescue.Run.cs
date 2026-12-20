@@ -321,7 +321,7 @@ namespace CrewWorkPriorities
             var patient = run.Patient;
             // Recheck 5 (r5a-1): no water-party clause for a spot hold (the party covers the patient's surroundings, not the exit).
             // Recheck 6 (rescue-2): "not gone yet" only when the party's rule wants someone out for this patient.
-            string party = !spot && Fixes.IncidentWaterParty.On ? Boarding.Water.Covers(patient) ? "；水中小隊已在找人" : Boarding.Water.Needs(patient) ? "；水中小隊還沒有人去" : "" : "";
+            string party = !spot ? Boarding.Water.Covers(patient) ? "；水中小隊已在找人" : Boarding.Water.Needs(patient) ? "；水中小隊還沒有人去" : "" : "";
             string where = spot ? SpotWords : "";
             string bleed = bleedHold > 0f ? $"，傷患在失血，只等 {bleedHold / 100f:0} 公尺內的敵人" : "";
             Log.Key(LogArea.Medical, enemy != null
