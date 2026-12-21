@@ -49,6 +49,7 @@
   <cwpline.care.bed.deadline.min>[holder]約 [m] 分鐘後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline.min>
   <cwpline.care.bed.lapsed>[holder]已經失效，[what]正在上升（[n]），現在就要。</cwpline.care.bed.lapsed>
   <cwpline.care.bed.renew>[player]，[deadline]要換一支新的。</cwpline.care.bed.renew>
+  <cwpline.care.bed.renew.lapsed>[player]，[holder]已經失效，[what]正在上升（[n]），現在就要換一支新的。</cwpline.care.bed.renew.lapsed>
   <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
   <cwpline.care.roundhold.start>[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。</cwpline.care.roundhold.start>
   <cwpline.care.roundhold.end.dead>回合不再延長（過世了），最多約 [left] 秒後結束。</cwpline.care.roundhold.end.dead>

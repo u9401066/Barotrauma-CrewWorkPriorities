@@ -148,7 +148,12 @@ namespace CrewWorkPriorities
         {
             if (lapse is not Triage.Lapse l || !Triage.WearingOff(p) || UnderFire(p, now)) { return; }
             var (talk, every, stage) = Escalate(l);
-            string text = Lines.Get("care.bed.renew", "[player]，[deadline]要換一支新的。", ("player", p.DisplayName), ("deadline", DeadlineWords(l)));
+            // Review round 6 (medical-r6-4): once it has worn off, one sentence of its own (the lapsed deadline already says "now").
+            var (holder, what) = HoldWords(l);
+            string text = l.Lapsed
+                ? Lines.Get("care.bed.renew.lapsed", "[player]，[holder]已經失效，[what]正在上升（[n]），現在就要換一支新的。",
+                    ("player", p.DisplayName), ("holder", holder), ("what", what), ("n", $"{l.Strength:0}"))
+                : Lines.Get("care.bed.renew", "[player]，[deadline]要換一支新的。", ("player", p.DisplayName), ("deadline", DeadlineWords(l)));
             if (Speech.Say(speaker, talk, Topic.Medic, text, LapseKey(p, stage), every, crew: true))
             {
                 // Review round 4 (correct-r4-3): once the hold is gone, said as gone (its sign rising), not "in about 0 seconds".
@@ -187,13 +192,17 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string DeadlineWords(Triage.Lapse l)
         {
-            string holder = ItemPrefab.Prefabs.TryGet("needle".ToIdentifier(), out var needle) ? needle.Name.Value : "needle";
-            string what = AfflictionPrefab.Prefabs.TryGet(l.Affliction, out var a) ? a.Name.Value : l.Sign;
+            var (holder, what) = HoldWords(l);
             if (l.Lapsed) { return Lines.Get("care.bed.lapsed", "[holder]已經失效，[what]正在上升（[n]），現在就要。", ("holder", holder), ("what", what), ("n", $"{l.Strength:0}")); }
             return l.Wears < 90.0
                 ? Lines.Get("care.bed.deadline", "[holder]約 [s] 秒後失效，之後[what]會很快惡化。", ("holder", holder), ("s", $"{System.Math.Max(5.0, System.Math.Round(l.Wears / 5.0) * 5.0):0}"), ("what", what))
                 : Lines.Get("care.bed.deadline.min", "[holder]約 [m] 分鐘後失效，之後[what]會很快惡化。", ("holder", holder), ("m", $"{l.Wears / 60.0:0.#}"), ("what", what));
         }
+
+        /// <summary>The hold's item and the held sign by their game names (the deadline lines' [holder] and [what]).</summary>
+        private static (string Holder, string What) HoldWords(Triage.Lapse l) =>
+            (ItemPrefab.Prefabs.TryGet("needle".ToIdentifier(), out var needle) ? needle.Name.Value : "needle",
+             AfflictionPrefab.Prefabs.TryGet(l.Affliction, out var a) ? a.Name.Value : l.Sign);
 
         /// <summary>
         /// Hotfix 2.22.6.1 (H1, 8M-10, &lt;CareFixes surgerycall&gt;): why "lie on the bed, I'll operate" would be a promise not kept
