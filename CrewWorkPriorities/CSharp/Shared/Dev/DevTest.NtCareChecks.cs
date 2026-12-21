@@ -28,6 +28,11 @@ namespace CrewWorkPriorities
             Check("生命徵象：腹腔感染 10 → 嚴重、會惡化、停工，不算危急", cavity.Serious && !cavity.Critical && cavity.OffDuty, cavity.Text);
             var sepsis = Triage.Classify(Strengths(("sepsis", 5f)), null);
             Check("生命徵象：敗血症 5 → 嚴重、停工", sepsis.Serious && sepsis.OffDuty);
+            // 2.22.10.1 (wearoff, play 12-21): the lapse clock. Tamponade 7 under a needle at 15: 100 s to wear off, then 66 s to 40.
+            double lapse = Triage.LapseSeconds(15f, Triage.NeedleDecay, 7f, 40f, Triage.LapseGrow);
+            Check("暫時處置期限：心包填塞 7、針效 15 → 約 166 秒後危急；針已退光 → 只剩漲到 40 的 66 秒；沒有危急門檻 → 沒有期限",
+                Math.Abs(lapse - 166.0) < 1.0 && Math.Abs(Triage.LapseSeconds(0f, Triage.NeedleDecay, 7f, 40f, Triage.LapseGrow) - 66.0) < 1.0 &&
+                double.IsInfinity(Triage.LapseSeconds(15f, Triage.NeedleDecay, 7f, float.PositiveInfinity, Triage.LapseGrow)), $"{lapse:0}");
             var gangrene = Triage.Classify(Strengths(("gangrene", 16f)), Strengths(("gangrene", 16f)));
             Check("生命徵象：壞疽 16（不再惡化）→ 嚴重（醫官要看），但照常工作", gangrene.Serious && !gangrene.OffDuty, gangrene.Text);
             var steady = Triage.Classify(Strengths(("heartdamage", 70f)), Strengths(("heartdamage", 70f)));

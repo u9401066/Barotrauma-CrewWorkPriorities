@@ -227,8 +227,8 @@ namespace CrewWorkPriorities
         /// <summary>The Help task: Life, the patient's clock, where the life-saver lies, for anyone but the rescuer.</summary>
         private static WorkOffer HelpOffer(Fetch f)
         {
-            var o = Triage.Of(f.Patient);
-            float clock = double.IsInfinity(o.Death) ? float.PositiveInfinity : (float)o.Death;
+            double deadline = Triage.Deadline(f.Patient);
+            float clock = double.IsInfinity(deadline) ? float.PositiveInfinity : (float)deadline;
             var site = f.Item?.CurrentHull ?? f.Rescuer.CurrentHull;
             var needs = Patients.KindOf(f.Patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None;
             string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");

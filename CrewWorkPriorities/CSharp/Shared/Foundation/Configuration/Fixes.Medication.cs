@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
         public static readonly Switch CareLifeFirst = Add("CareFixes", "lifefirst", true, "危急時先救命");
         /// <summary>
         /// needlerenew (2.22.8 C0, FIXPLAN-1218 §3.3 8M-5; K6; Restore; applies now): With Neurotrauma, a chest needle for
-        /// a pneumothorax or a tamponade is put in again about 100 seconds before it wears off. Off: only after it is gone.
+        /// a pneumothorax or a tamponade is put in again about 200 seconds before it wears off (2.22.10.1: 100 was too short to
+        /// bring one over the dock). Off: only after it is gone.
         /// </summary>
         public static readonly Switch CareNeedleRenew = Add("CareFixes", "needlerenew", true, "胸針提早換");
         /// <summary>
@@ -67,5 +68,13 @@ namespace CrewWorkPriorities
         /// remedy missing when no errand can reach any copy. Off: 2.22.10 (vanilla's search stays on its side of the dock).
         /// </summary>
         public static readonly Switch CareBringAcross = Add("CareFixes", "bringacross", true, "碼頭另一側的救命藥送過來");
+        /// <summary>
+        /// wearoff (2.22.10.1; Feature; applies now): a temporary hold that wears off (Neurotrauma's chest needle) has a clock
+        /// (Triage.LapseOf): within 5 minutes of its sign turning critical the renewal is a Life task with that clock (and may
+        /// be brought over the dock), the held sign counts for the surgery need although the scanner doesn't show it yet, the
+        /// most urgent operation is named first, and the call to a conscious player says the deadline, more often as it
+        /// nears. Off: 2.22.10 (no clock; the strongest surgical need is named every 5 minutes).
+        /// </summary>
+        public static readonly Switch CareWearOff = Add("CareFixes", "wearoff", true, "暫時處置快失效時算救命、開刀提醒說期限");
     }
 }

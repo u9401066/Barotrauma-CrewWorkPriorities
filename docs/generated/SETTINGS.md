@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-711 keys: Feature 274, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+712 keys: Feature 275, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -239,6 +239,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes casualtysettle>` | Value | 20 | 5–120 | now / 立即 | Recovered time before work (s) | 恢復後多久才回去工作（秒） |  |
 | `<CareFixes casualtymargin>` | Value | 10 | 0–40 | now / 立即 | Recovery margin (vitality) | 恢復要高出受傷門檻幾點 |  |
 | `<CareFixes bringacross>` | Feature | true |  | now / 立即 | Bring life-savers over the dock | 碼頭另一側的救命藥送過來 | bringacross="true"（12-21 遊戲紀錄）：碼頭另一側的救命藥送過來：哨站接著時，原版用名稱找東西只找自己這一側（船和哨站互不找）， 所以病人在哨站、針在船上就永遠拿不到。 |
+| `<CareFixes wearoff>` | Feature | true |  | now / 立即 | Wearing-off holds are life work; surgery call says the deadline | 暫時處置快失效時算救命、開刀提醒說期限 | wearoff="true"（12-21 遊戲紀錄）：暫時處置快失效時算救命、開刀提醒說期限：胸針（Neurotrauma）壓住的心包填塞或氣胸， 用「針效剩多少 ÷ 每秒 0.15，再加上漲到危急要的時間（每秒約 0.5）」算出期限 |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |
 | `<Husks meleeguard>` | Feature | true |  | now / 立即 | No melee against husks | 不和畫皮近戰 |  |
 | `<Husks finish>` | Feature | true |  | now / 立即 | Finish husks off | 補槍到死透 |  |
@@ -745,7 +746,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<IncidentFixes ownsortie>` | Restore (kept to 2.23) | true |  | now / 立即 | Board-sent cover is not a player order | 工作板派的掩護不算玩家命令 | ownsortie：登艦和拖出的租約由工作板自己派出護衛，只有玩家真的下了命令才算「玩家命令」暫停 |
 | `<CareFixes opiateguard>` | Restore (kept to 2.23) | true |  | now / 立即 | Opiate contraindications | 鴉片類藥物禁忌 | opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌（只在有 Neurotrauma 時）：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片是 20）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列 |
 | `<CareFixes lifefirst>` | Restore (kept to 2.23) | true |  | now / 立即 | Life first when acute | 危急時先救命 | lifefirst="true"（12-18 遊戲紀錄 §3.3 8M-4）：危急時先救命：不只心跳停止，生命徵象危急時也先做救命的處置（止血照做） |
-| `<CareFixes needlerenew>` | Restore (kept to 2.23) | true |  | now / 立即 | Renew chest needles early | 胸針提早換 | needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 100 秒重新插。 |
+| `<CareFixes needlerenew>` | Restore (kept to 2.23) | true |  | now / 立即 | Renew chest needles early | 胸針提早換 | needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 200 秒重新插（2.22.10.1 起 |
 | `<CareFixes deusizine>` | Restore (kept to 2.23) | true |  | now / 立即 | Deusizine only for heavy blood loss | 神效劑只在大失血用 | deusizine="true"（12-18 遊戲紀錄 §3.3 8M-6）：神效劑只在大失血用：失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。 |
 | `<CareFixes castbandage>` | Restore (kept to 2.23) | true |  | now / 立即 | Plain bandage before a cast | 石膏前先用繃帶 | castbandage="true"（12-18 遊戲紀錄 §3.3 8M-7）：石膏前先用繃帶：上石膏前的步驟，船上有繃帶時優先用普通繃帶。 |
 | `<CareFixes bloodfit>` | Restore (kept to 2.23) | true |  | now / 立即 | Only matching blood in reasons | 只列合血型的血袋 | bloodfit="true"（12-18 遊戲紀錄 §3.3 8M-8）：只列合血型的血袋：缺藥原因只列合病人血型的血袋（血型不明只列 O-），還不需要輸血時說門檻。 |

@@ -20,9 +20,10 @@ namespace CrewWorkPriorities
         /// else unconscious, else an acute Neurotrauma sign) and the offer's points for the Rest layer. <paramref name="clock"/>:
         /// the stake's clock (+infinity: none).
         /// </summary>
-        internal static Stake StakeOf(Character p, bool life, Triage.Outlook outlook, float points, out float clock)
+        internal static Stake StakeOf(Character p, bool life, Triage.Outlook outlook, float points, out float clock, double deadline = double.PositiveInfinity)
         {
-            var o = new CareOutlook(life, outlook.Death, outlook.Unconscious, outlook.Trend, Triage.VitalsOf(p).Acute, points);
+            // 2.22.10.1: a sooner deadline than the death forecast (a hold's lapse) prices the life by it.
+            var o = new CareOutlook(life, Math.Min(outlook.Death, deadline), outlook.Unconscious, outlook.Trend, Triage.VitalsOf(p).Acute, points);
             return CareStakes.Of(o, Weights.Default, out clock);
         }
 

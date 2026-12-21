@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             var h = p.CharacterHealth;
             foreach (var a in h.GetAllAfflictions())
             {
-                if (a.Strength <= 0f || !MedicalKnowledge.Visible(a, scans)) { continue; }
+                if (a.Strength <= 0f || !MedicalKnowledge.Known(a, scans, p)) { continue; }
                 var limb = a.Prefab.LimbSpecific ? h.GetAfflictionLimb(a)?.type ?? LimbType.None : LimbType.None;
                 list.Add(new Finding(a.Identifier, a.Strength, limb));
             }

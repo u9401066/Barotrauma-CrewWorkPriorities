@@ -3245,7 +3245,7 @@
        玩家放的、或沒有冷藏空間、bot 不能搬的，每次停留每件寫一行「[CWP 收納] 冷藏：… 正在壞（…）」。所有權和「玩家放的不動」規則不變。false＝2.22.6。
        2.22.8：opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌（只在有 Neurotrauma 時）：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片是 20）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列；手術麻醉不受這條限制，只看過量 25（2.22.8 審查）。false＝只在過量 25 以上擋。
        2.22.8：lifefirst="true"（12-18 遊戲紀錄 §3.3 8M-4）：危急時先救命：不只心跳停止，生命徵象危急時也先做救命的處置（止血照做）；報告先列生命徵象再列骨折。false＝只在心跳停止時。
-       2.22.8：needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 100 秒重新插。false＝沒了才插。
+       2.22.8：needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 200 秒重新插（2.22.10.1 起；以前 100 秒，來不及從碼頭另一側拿針）。false＝沒了才插。
        2.22.8：deusizine="true"（12-18 遊戲紀錄 §3.3 8M-6）：神效劑只在大失血用：失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。false＝舊規則。
        2.22.8：castbandage="true"（12-18 遊戲紀錄 §3.3 8M-7）：石膏前先用繃帶：上石膏前的步驟，船上有繃帶時優先用普通繃帶。false＝哪種都可以。
        2.22.8：bloodfit="true"（12-18 遊戲紀錄 §3.3 8M-8）：只列合血型的血袋：缺藥原因只列合病人血型的血袋（血型不明只列 O-），還不需要輸血時說門檻。false＝任何血袋。
@@ -3255,8 +3255,13 @@
        （2.22.10.1 hotfix）bringacross="true"（12-21 遊戲紀錄）：碼頭另一側的救命藥送過來：哨站接著時，原版用名稱找東西只找自己這一側（船和哨站互不找），
        所以病人在哨站、針在船上就永遠拿不到。現在危急的病人、或能救命的那一樣只在另一側時，工作板派一個人去拿那一件、送到醫官手上（CPR 中也一樣）；
        開刀的器械和縫線在另一側時，醫官自己去拿那一件；救命做藥時，每一份都鎖著、禁用、或在另一側又沒人能送的，才算缺。所有權照舊：船上的一律可以，
-       哨站的只在船員在家裡兩側都沒有能用的時候。主控台看「[CWP 急救] …只在碼頭另一側…→ 請人送過來」和「…從碼頭另一側拿…」。false＝2.22.10（不送）。 -->
-  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" />
+       哨站的只在船員在家裡兩側都沒有能用的時候。主控台看「[CWP 急救] …只在碼頭另一側…→ 請人送過來」和「…從碼頭另一側拿…」。false＝2.22.10（不送）。
+       （2.22.10.1 hotfix）wearoff="true"（12-21 遊戲紀錄）：暫時處置快失效時算救命、開刀提醒說期限：胸針（Neurotrauma）壓住的心包填塞或氣胸，
+       用「針效剩多少 ÷ 每秒 0.15，再加上漲到危急要的時間（每秒約 0.5）」算出期限；期限在 5 分鐘內，換針就是救命等級的工作、帶著這個期限，
+       需要時也會從碼頭另一側把針送過來。開刀提醒改成先講最急的術式（心包引流先於肋骨），被針壓著、掃描器還看不到的也算；
+       對清醒的玩家會說「胸針約 N 後失效，之後…會很快惡化」，越接近越常說（5 分鐘、2 分鐘、45 秒，失效後每 30 秒，最後兩段用警告）。
+       false＝2.22.10（沒有期限；只講最強的病症，每 5 分鐘一次）。 -->
+  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" />
 
   <!-- 心智修正（<MindFixes>，2.21.3）：2.22.9 起四項（statescale、coverclass、noguess、cjkspace）都已退役、一律開，這一段不再寫在這裡；舊設定檔裡的值會被忽略，伺服器啟動時說一次。 -->
   <!-- 崗位與後勤修正（2.21.3）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算，潛水衣那邊或沿路快不能走也馬上去；

@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         private static bool BringAcross(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
         {
             if (!Fixes.CareBringAcross.On || rescuer == patient || usable.Count == 0 || !WorldState.IsCaregiver(rescuer) || !HomeScope.IsAtHome(rescuer)) { return false; }
-            bool urgent = Patients.IsUrgent(patient);
+            bool urgent = Patients.IsUrgent(patient) || Triage.WearingOff(patient);
             var ids = usable.Where(p => p.Value > 0f && !ItemBans.Banned(p.Key) && (urgent || Resuscitation.IsLifeSaver(p.Key, patient)))
                 .OrderByDescending(p => p.Value).Select(p => p.Key).ToArray();
             if (ids.Length == 0 || NearestAcross(ids, rescuer, patient) is not Item item) { return false; }

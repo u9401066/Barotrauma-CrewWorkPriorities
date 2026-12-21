@@ -88,11 +88,12 @@
            note="只能用在軀幹；只能壓在 5 上下；失敗會器官損傷與出血" />
     <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰；Ref R125）：
          針快退掉時就再插：needlec 低於 15（約 100 秒後退光）就補一針，不等它退光讓氣胸、心包填塞再漲上去（12-18：心包填塞 5 → 42）。
+         2.22.10.1（12-21：病人在哨站、針在船上，100 秒不夠從船上拿針走過去）：改成 needlec 低於 30（約 200 秒後退光）就補。
          開關關掉時用上面兩行（還插著就不再插）。 -->
-    <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:15" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
-           note="只能用在軀幹；15 起才有效，只能壓在 15 上下；針效低於 15 就再插；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
-    <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:15" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
-           note="只能用在軀幹；只能壓在 5 上下；針效低於 15 就再插；失敗會器官損傷與出血" />
+    <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+           note="只能用在軀幹；15 起才有效，只能壓在 15 上下；針效低於 30 就再插；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
+    <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+           note="只能用在軀幹；只能壓在 5 上下；針效低於 30 就再插；失敗會器官損傷與出血" />
     <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
     <!-- 失血：30 以下又止住血就讓它自己恢復（血每秒回 0.1）；30 起先打食鹽水／林格氏液撐血壓；40 以上（或心室顫動、心跳停止）輸血。
          2.20.5（NTAfflictionsToAdd.cs bloodpressure、increasedheartrate）：血壓目標是「100 − 失血」，低於 76.5 心跳就一路加快到心室顫動。

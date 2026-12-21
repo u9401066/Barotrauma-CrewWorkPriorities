@@ -20,7 +20,10 @@ namespace CrewWorkPriorities
         /// starts after it; medical.xml's own note), a needle 10 min (one lasts about 11: needlec 100 at −0.15 a second).
         /// </summary>
         private const double TourniquetFor = 300.0, NeedleFor = 600.0;
-        /// <summary>The needle is wearing off below this (medical.xml's needlerenew rows renew it from here).</summary>
+        /// <summary>
+        /// The needle is nearly gone below this (about 100 seconds left; 2.22.10.1: medical.xml's needlerenew rows renew it from
+        /// 30 already, so a needle still below this after the grace was not renewed in time).
+        /// </summary>
         private const float NeedleLow = 15f;
         /// <summary>
         /// The chest condition is there (recheck 2, r2c-4): below the levels the needle holds it at (pneumothorax about 15,
@@ -131,7 +134,8 @@ namespace CrewWorkPriorities
             if (!since.TryGetValue(key, out double from)) { since[key] = from = now; }
             if (now - from < NeedleGrace || !said.Add(key)) { return; }
             Warnings++;
-            Log.Problem(LogArea.Medical, $"[CWP 給藥] 提醒：{c.Name} 的胸針快沒了（{needle:0}），心包填塞或氣胸還在，{(now - from):0} 秒沒有人換 ← {LastLineFor(c) ?? "（這個病人沒有給藥紀錄）"}", Color.Orange);
+            string clock = Triage.LapseOf(c) is Triage.Lapse l ? $"，約 {l.Seconds:0} 秒後{l.Sign}危急" : "";
+            Log.Problem(LogArea.Medical, $"[CWP 給藥] 提醒：{c.Name} 的胸針快沒了（{needle:0}），心包填塞或氣胸還在，{(now - from):0} 秒沒有人換{clock} ← {LastLineFor(c) ?? "（這個病人沒有給藥紀錄）"}", Color.Orange);
         }
 
         /// <summary>The definitive care is under way or planned: an operation, a bed job, or the care plan's operate step.</summary>

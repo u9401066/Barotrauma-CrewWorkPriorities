@@ -87,8 +87,9 @@ namespace CrewWorkPriorities
             // scope (every bot that passes the free test bids). Board tab (BoardFixes' section); applies at once (read per bid).
             "boardfixes.dockscope",
             // 2.22.10.1 (hotfix, play 12-21): bringing a life-saver over the dock is new behaviour (false: none brought, vanilla's
-            // search stays on its side). CareFixes' Medical tab; applies at once (read per rescue look).
-            "carefixes.bringacross",
+            // search stays on its side); so is the lapse clock of a wearing-off hold (false: no clock, the 2.22.10 call). CareFixes'
+            // Medical tab; both apply at once (read per rescue look, per offer, per call).
+            "carefixes.bringacross", "carefixes.wearoff",
         };
 
         /// <summary>

@@ -260,6 +260,21 @@ namespace CrewWorkPriorities
             a != null && Operations.Any(o => o.Awake && a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
 
         /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): how soon an operation for this affliction at this strength should come (lower
+        /// first): urgent ones (&lt;Operation urgent&gt;) by rank, then the others by rank; none written for it last.
+        /// </summary>
+        internal static int OpOrder(Affliction a)
+        {
+            int best = int.MaxValue;
+            if (a == null) { return best; }
+            foreach (var o in Operations)
+            {
+                if (a.Strength >= o.From && o.Afflictions.Contains(a.Identifier)) { best = Math.Min(best, (o.Urgent ? 0 : 1000) + o.Rank); }
+            }
+            return best;
+        }
+
+        /// <summary>
         /// An operation is written for this affliction at this strength (&lt;Operation from&gt;): surgery is its cure from
         /// there on, however little of it there is (a ruptured aorta is 1, a pneumothorax held by the needle 15).
         /// </summary>

@@ -1,0 +1,119 @@
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.22.10.1 (&lt;CareFixes wearoff&gt;, play 12-21): when a temporary hold wears off. Neurotrauma's chest needle (its marker
+    /// needlec at 100, 0.15 less a second: about 11 minutes) holds a pneumothorax or a tamponade below its critical strength
+    /// (<see cref="Sign.HeldBy"/>); once it is out both grow about 0.5 a second (that round: tamponade 7 to 40 and
+    /// pneumothorax 20 to 49 within about a minute). Nothing priced the renewal before: the patient was a Support task without
+    /// a clock until the needle was gone, and the surgery call named the broken ribs. The lapse clock is the time to the
+    /// sign's critical strength: what is left of the marker, then the growth.
+    /// </summary>
+    internal static partial class Triage
+    {
+        /// <summary>The chest needle's marker wears off this much a second (Neurotrauma needlec).</summary>
+        internal const float NeedleDecay = 0.15f;
+        /// <summary>A held chest sign grows about this much a second once the needle is out (measured in play 12-21).</summary>
+        internal const float LapseGrow = 0.5f;
+        /// <summary>
+        /// A lapse within this many seconds makes the renewal life work (the needlerenew rows renew from needlec 30: about 200
+        /// seconds left, plus the growth to critical).
+        /// </summary>
+        internal const double LapseLife = 300.0;
+        /// <summary>A needle seen this recently makes a held sign that is no longer held "lapsed" (not a sign that was never held).</summary>
+        private const double LapseMemory = 300.0;
+
+        private static readonly Identifier NeedleMarker = "needlec".ToIdentifier();
+        /// <summary>When each patient last had the needle in (for "lapsed").</summary>
+        private static readonly Dictionary<Character, double> needleSeen = new Dictionary<Character, double>();
+
+        /// <summary>One held sign's lapse: seconds to its critical strength, the sign, its strength, the marker left, and seconds until the marker is gone.</summary>
+        internal readonly struct Lapse
+        {
+            public readonly double Seconds, Wears;
+            public readonly string Sign;
+            public readonly Identifier Affliction;
+            public readonly float Strength, Marker;
+
+            public Lapse(double seconds, double wears, string sign, Identifier affliction, float strength, float marker)
+            {
+                Seconds = seconds;
+                Wears = wears;
+                Sign = sign;
+                Affliction = affliction;
+                Strength = strength;
+                Marker = marker;
+            }
+
+            /// <summary>The marker is gone: the sign grows now.</summary>
+            public bool Lapsed => Marker <= 0f;
+        }
+
+        /// <summary>
+        /// The pure rule (checked by cwp:selftest): seconds until a held sign at <paramref name="strength"/> reaches
+        /// <paramref name="critical"/>: the <paramref name="marker"/> left at <paramref name="decay"/> a second, then the
+        /// growth at <paramref name="grow"/> a second. Infinity: no decay, no growth, or no critical strength.
+        /// </summary>
+        internal static double LapseSeconds(float marker, float decay, float strength, float critical, float grow) =>
+            decay <= 0f || grow <= 0f || float.IsInfinity(critical) ? double.PositiveInfinity
+                : Math.Max(0f, marker) / decay + Math.Max(0f, critical - strength) / grow;
+
+        /// <summary>
+        /// The soonest lapse on this patient (null: none, the switch off, Neurotrauma's signs not in use): every sign the chest
+        /// needle holds, from its serious strength and below its critical one, with the needle in, or out after it was in
+        /// within <see cref="LapseMemory"/> seconds.
+        /// </summary>
+        internal static Lapse? LapseOf(Character c)
+        {
+            if (!Fixes.CareWearOff.On || c?.CharacterHealth == null || c.IsDead || !VitalsActive) { return null; }
+            float marker = MedicalKnowledge.Strongest(c, NeedleMarker);
+            double now = Timing.TotalTime;
+            if (marker > 0f)
+            {
+                if (needleSeen.Count > 128) { needleSeen.Clear(); }
+                needleSeen[c] = now;
+            }
+            else if (!needleSeen.TryGetValue(c, out double seen) || now - seen > LapseMemory) { return null; }
+            Lapse? best = null;
+            foreach (var s in Rows)
+            {
+                if (s.Stops || NeedleMarker != s.HeldBy) { continue; }
+                var id = s.Id.ToIdentifier();
+                float x = MedicalKnowledge.Strongest(c, id);
+                if (x <= 0f || x < s.Serious || x >= s.Critical) { continue; }
+                double t = LapseSeconds(marker, NeedleDecay, x, s.Critical, LapseGrow);
+                if (best == null || t < best.Value.Seconds) { best = new Lapse(t, Math.Max(0f, marker) / NeedleDecay, s.Name, id, x, marker); }
+            }
+            return best;
+        }
+
+        /// <summary>Seconds to the soonest lapse (+infinity: none).</summary>
+        internal static double LapseClock(Character c) => LapseOf(c) is Lapse l ? l.Seconds : double.PositiveInfinity;
+
+        /// <summary>A hold wears off within <see cref="LapseLife"/>: its renewal is life work (the Treat task, the errand over the dock).</summary>
+        internal static bool WearingOff(Character c) => LapseClock(c) < LapseLife;
+
+        /// <summary>
+        /// The affliction is held by a marker on the patient now (the needle in the chest): the crew knows it is there although
+        /// it may be below the scanner's threshold (a tamponade held at 7 shows only from 10). False with the switch off.
+        /// </summary>
+        internal static bool HeldNow(Character c, Identifier affliction)
+        {
+            if (!Fixes.CareWearOff.On || c?.CharacterHealth == null) { return false; }
+            foreach (var s in Rows)
+            {
+                if (s.HeldBy.Length > 0 && affliction == s.Id && MedicalKnowledge.Strongest(c, s.HeldBy.ToIdentifier()) > 0f) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The patient's deadline for the board: the death forecast or, sooner, a hold's lapse.</summary>
+        internal static double Deadline(Character c) => Math.Min(Of(c).Death, LapseClock(c));
+
+        /// <summary>Round start.</summary>
+        private static void ResetLapse() => needleSeen.Clear();
+    }
+}

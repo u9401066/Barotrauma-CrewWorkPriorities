@@ -73,6 +73,9 @@ namespace CrewWorkPriorities
             {
                 if (!Patients.IsPlayerPatient(p) || !Patients.IsCrew(p) || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
                 var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
+                // 2.22.10.1 (<CareFixes wearoff>): a held sign that wears off is the need to name, with its deadline.
+                var lapse = Settings.SurgeryMode != "off" ? Triage.LapseOf(p) : null;
+                if (lapse is Triage.Lapse l && LapseNeed(p, l) is Need held) { need = held; } else { lapse = null; }
                 if (need == null || BedFor(p, null, out _, need) is not Station bed) { continue; }
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
@@ -94,12 +97,43 @@ namespace CrewWorkPriorities
                 // 2.22.8 (8M-10, <CareFixes surgerycall>): the surgeon says it, or the nearest caregiver says the surgeon will come.
                 bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
                 if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }
-                if (Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
+                var (talk, every, stage) = lapse is Triage.Lapse due ? Escalate(due) : (Talk.Help, PlayerHint, "");
+                if (lapse is Triage.Lapse said) { text += " " + DeadlineWords(said); }
+                if (Speech.Say(speaker, talk, Topic.Medic, text, $"cwpbed{p.ID}{need.Cause?.Identifier}{stage}", every))
                 {
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                     if (promise) { Promised(p, speaker, text, now); }
                 }
             }
+        }
+
+        /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): the surgical need of a held sign that wears off (an operation is written for it at
+        /// this strength: the tamponade's drain from 5), or null.
+        /// </summary>
+        private static Need LapseNeed(Character p, Triage.Lapse l)
+        {
+            var a = p.CharacterHealth.GetAllAfflictions().Where(x => x.Identifier == l.Affliction).OrderByDescending(x => x.Strength).FirstOrDefault();
+            if (a == null || !MedicalKnowledge.Operated(a)) { return null; }
+            string name = a.Prefab.Name.Value;
+            return new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = name, Why = $"要開刀：{name}" };
+        }
+
+        /// <summary>
+        /// The call's escalation by the lapse (2.22.10.1): every 5 minutes while more than 5 are left, every 2 within 5, every
+        /// 45 seconds as an alert within 2, every 30 once the hold is gone; each stage its own speech key, so a nearer one is said at once.
+        /// </summary>
+        private static (Talk Talk, float Every, string Stage) Escalate(Triage.Lapse l) =>
+            l.Lapsed ? (Talk.Alert, 30f, "lapsed") : l.Seconds < 120.0 ? (Talk.Alert, 45f, "lapse2") : l.Seconds < 300.0 ? (Talk.Help, 120f, "lapse1") : (Talk.Help, PlayerHint, "lapse0");
+
+        /// <summary>The deadline said after the call: the hold wears off in about this long, or it is gone and the sign rises.</summary>
+        private static string DeadlineWords(Triage.Lapse l)
+        {
+            string holder = ItemPrefab.Prefabs.TryGet("needle".ToIdentifier(), out var needle) ? needle.Name.Value : "needle";
+            string what = AfflictionPrefab.Prefabs.TryGet(l.Affliction, out var a) ? a.Name.Value : l.Sign;
+            return l.Lapsed
+                ? Lines.Get("care.bed.lapsed", "[holder]已經失效，[what]正在上升（[n]），現在就要。", ("holder", holder), ("what", what), ("n", $"{l.Strength:0}"))
+                : Lines.Get("care.bed.deadline", "[holder]約 [s] 秒後失效，之後[what]會很快惡化。", ("holder", holder), ("s", $"{System.Math.Max(5.0, System.Math.Round(l.Wears / 5.0) * 5.0):0}"), ("what", what));
         }
 
         /// <summary>

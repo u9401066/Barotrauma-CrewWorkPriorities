@@ -90,6 +90,7 @@ namespace CrewWorkPriorities
             nextUpdate = 0.0;
             urgentCalls = 0;
             ResetVitals();
+            ResetLapse();
         }
 
         // ---------------------------------------------------------------- asking

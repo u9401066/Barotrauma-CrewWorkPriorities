@@ -176,6 +176,12 @@ namespace CrewWorkPriorities
         internal static bool Visible(Affliction a, bool scans) =>
             a != null && (a.Strength >= a.Prefab.ShowIconToOthersThreshold || (scans && a.Strength >= a.Prefab.ShowInHealthScannerThreshold));
 
+        /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): the crew knows of it: <see cref="Visible"/>, or held by a marker on the patient
+        /// (Triage.HeldNow: the crew put the chest needle in for it, though a tamponade held at 7 shows on a scanner only from 10).
+        /// </summary>
+        internal static bool Known(Affliction a, bool scans, Character patient) => Visible(a, scans) || (a != null && Triage.HeldNow(patient, a.Identifier));
+
         /// <summary>The bed rows' afflictions and their with/forbids ids (for the self-test's "ids exist" check).</summary>
         private static IEnumerable<Identifier> BedIds() =>
             bedRows.SelectMany(r => new[] { r.Affliction }.Concat(r.With.Select(w => w.Id)).Concat(r.Forbids.Select(f => f.Id)));
@@ -198,14 +204,15 @@ namespace CrewWorkPriorities
             {
                 if (SurgicalStates.Contains(a.Identifier.Value) || Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters) { continue; }
                 bool treated = a.Strength >= a.Prefab.TreatmentThreshold || a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
-                if (!Visible(a, scans) || !WorthSurgery(a.Strength, c.Danger, treated, Operated(a))) { continue; }
+                if (!Known(a, scans, patient) || !WorthSurgery(a.Strength, c.Danger, treated, Operated(a))) { continue; }
                 var helping = Helping(c);
                 // An entry that needs an opened patient and applies at this strength (the abdominal wash only above 20).
                 if (!helping.Any(r => IsSurgical(r) && Enough(r, health))) { continue; }
                 if (helping.Any(r => !IsSurgical(r) && !r.Temporary && Enough(r, health) && (Stocked(r.Item, viewer, patient) || StandingFor(r, health, a) == Fit.Given))) { continue; }
                 list.Add(a);
             }
-            return list;
+            // 2.22.10.1 (wearoff): the most urgent operation first (a tamponade's drain before the ribs), the strongest within a rank.
+            return Fixes.CareWearOff.On ? list.OrderBy(OpOrder).ToList() : list;
         }
 
         /// <summary>
