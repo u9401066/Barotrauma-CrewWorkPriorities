@@ -37,7 +37,8 @@ namespace CrewWorkPriorities
         private const int HoldDoomTicks = 5;
         /// <summary>
         /// 2.22.10.1 review (round-r1-1, medical-r1-7): seconds after a hold ended before the same player may be held again
-        /// (unless he got up and went down again), and the least time between two end lines about him in the chat.
+        /// (unless he got up and went down again); review round 2 (round-r2-1): also how long an end that may be followed by a
+        /// restart waits before its chat line goes out.
         /// </summary>
         private const double HoldRestartWait = 30.0;
 
@@ -50,8 +51,11 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Character> holdAnnounced = new HashSet<Character>();
         /// <summary>Each player's last hold end since he went down: when and why (a restart waits; cleared once he is up).</summary>
         private static readonly Dictionary<Character, (double At, string Why)> holdEnded = new Dictionary<Character, (double, string)>();
-        /// <summary>When the last end line about each player went to the chat.</summary>
-        private static readonly Dictionary<Character, double> holdEndSaid = new Dictionary<Character, double>();
+        /// <summary>
+        /// 2.22.10.1 review round 2 (round-r2-1): an end that may be followed by a restart ("noworker", "notsavable") waiting for
+        /// its chat line: sent once <see cref="HoldRestartWait"/> s passed with no restart, dropped on a restart or once he is up.
+        /// </summary>
+        private static readonly Dictionary<Character, (double At, string End)> holdEndPending = new Dictionary<Character, (double, string)>();
 #endif
 
         /// <summary>Round start: no hold, the round's budget full.</summary>
@@ -65,7 +69,7 @@ namespace CrewWorkPriorities
             holdDoomed = 0;
             holdAnnounced.Clear();
             holdEnded.Clear();
-            holdEndSaid.Clear();
+            holdEndPending.Clear();
 #endif
         }
 
@@ -107,7 +111,9 @@ namespace CrewWorkPriorities
         /// <see cref="HoldWorkerGrace"/> s, he is past saving (<see cref="HoldDoomTicks"/>), the budget is spent or a switch
         /// (or &lt;Triage&gt;) goes off; vanilla then ends the round about <see cref="HoldKeep"/> s later. 2.22.10.1 review: the
         /// start is said in the chat once per fall, a restart waits <see cref="HoldRestartWait"/> s (after "past saving" also
-        /// twice the savable forecast) and an end line goes to the chat at most once per <see cref="HoldRestartWait"/> s.
+        /// twice the savable forecast). Review round 2 (round-r2-1): the end lines that a restart may follow (nobody working
+        /// on him, past saving) go to the chat only once <see cref="HoldRestartWait"/> s passed without one, with the time
+        /// left then; a restart or his getting up drops them, so a line in the chat is never contradicted by a hold after it.
         /// </summary>
         private static void HoldRound(double now)
         {
@@ -119,9 +125,8 @@ namespace CrewWorkPriorities
             // Up again (or gone): his next fall is a new hold, said again.
             foreach (var c in holdEnded.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated).ToList()) { holdEnded.Remove(c); }
             holdAnnounced.RemoveWhere(c => c != holdFor && (c.Removed || c.IsDead || !c.IsIncapacitated));
-            if (holdFor == null)
+            if (holdFor == null && running && on && holdUsed < HoldMax)
             {
-                if (!running || !on || holdUsed >= HoldMax) { return; }
                 foreach (var client in server.ConnectedClients)
                 {
                     var p = client.Character;
@@ -133,14 +138,17 @@ namespace CrewWorkPriorities
                     holdFor = p;
                     holdWorkerSeen = now;
                     holdDoomed = 0;
+                    // A held-back end line about him would now be false: dropped.
+                    holdEndPending.Remove(p);
                     bool first = holdAnnounced.Add(p);
                     Said($"回合鐘：{p.Name} 全員倒下，{bot.Name} 正在救 → 回合先不結束（最多再撐 {HoldMax - holdUsed:0} 秒{(first ? "" : "；再次延長，聊天室不再說")}）",
                         first ? Lines.Get("care.roundhold.start", "[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。",
                             ("name", p.DisplayName), ("bot", bot.DisplayName), ("max", $"{HoldMax - holdUsed:0}")) : null);
                     break;
                 }
-                if (holdFor == null) { return; }
             }
+            SayPendingEnds(now, server, running);
+            if (holdFor == null) { return; }
             var patient = holdFor;
             if (Worker(patient) != null) { holdWorkerSeen = now; }
             // The forecast assumes nobody helps (Triage.Forecast): CPR on him or the treating bot beside him isn't "past saving".
@@ -163,11 +171,12 @@ namespace CrewWorkPriorities
                     "up" => "醒來了", "dead" => "過世了", "gone" => "離線或旁觀", "stopped" => "原版回合鐘停了", "noworker" => "沒有人在救",
                     "notsavable" => "救不回來了", "cap" => "延長的時間用完了", _ => "開關關了",
                 };
-                // An end that may be followed by a restart: in the chat at most once per HoldRestartWait (the last one stands).
+                // An end that may be followed by a restart: its chat line waits (SayPendingEnds); the others go now.
                 string chat = EndLine(end, left);
-                if (chat != null && (end == "noworker" || end == "notsavable") && holdEndSaid.TryGetValue(patient, out double saidAt) && now - saidAt < HoldRestartWait) { chat = null; }
-                if (chat != null) { holdEndSaid[patient] = now; }
-                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）", chat);
+                bool restartable = end == "noworker" || end == "notsavable";
+                if (chat != null && restartable) { holdEndPending[patient] = (now, end); }
+                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）{(chat != null && restartable ? $"；聊天室 {HoldRestartWait:0} 秒內沒再延長才說" : "")}",
+                    restartable ? null : chat);
                 return;
             }
             float keepAt = server.EndRoundDelay - HoldKeep;
@@ -182,6 +191,28 @@ namespace CrewWorkPriorities
         }
 
 #if SERVER
+        /// <summary>
+        /// 2.22.10.1 review round 2 (round-r2-1): the held-back end lines whose <see cref="HoldRestartWait"/> s passed with no
+        /// restart go to the chat (with the time left now); dropped when he is held again, up, dead or gone, or vanilla's clock stopped.
+        /// </summary>
+        private static void SayPendingEnds(double now, GameServer server, bool running)
+        {
+            if (holdEndPending.Count == 0) { return; }
+            foreach (var pair in holdEndPending.ToList())
+            {
+                var p = pair.Key;
+                if (p == holdFor || p.Removed || p.IsDead || !p.IsIncapacitated || !running || server == null || !Downed(server, p))
+                {
+                    holdEndPending.Remove(p);
+                    continue;
+                }
+                if (now - pair.Value.At < HoldRestartWait) { continue; }
+                holdEndPending.Remove(p);
+                float left = server.EndRoundTimeRemaining;
+                Said($"回合鐘：{p.Name} {HoldRestartWait:0} 秒內沒再延長 → 聊天室說回合要結束（原版剩 {left:0} 秒）", EndLine(pair.Value.End, left));
+            }
+        }
+
         /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease, CPR on him, or his operation's surgeon.</summary>
         private static Character Worker(Character p)
         {

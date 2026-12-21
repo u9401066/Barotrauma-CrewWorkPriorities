@@ -161,7 +161,8 @@ namespace CrewWorkPriorities
             var o = Of(c);
             string cause = o.Cause.Length > 0 ? $"（{o.Cause}）" : "";
             double round = RoundLeft(c);
-            if (round < o.Death) { return $"約 {Time(round)}後回合結束（玩家全倒{(o.Death < Settings.Horizon ? $"；Neurotrauma 估 {Time(o.Death)}後死亡" : "")}）"; }
+            // 2.22.10.1 review round 2 (correct-r2-6, round-r2-2): the forecast is CWP's own (also without Neurotrauma): no source named.
+            if (round < o.Death) { return $"約 {Time(round)}後回合結束（玩家全倒{(o.Death < Settings.Horizon ? $"；預估 {Time(o.Death)}後死亡" : "")}）"; }
             // Already down (vitality gone, paralysed, or out cold by Neurotrauma): nothing left to forecast about passing out.
             if (!c.IsIncapacitated && o.Unconscious < Settings.Horizon) { return $"約 {Time(o.Unconscious)}後昏迷{cause}"; }
             return o.Death < Settings.Horizon ? $"約 {Time(o.Death)}後死亡{cause}" : null;
