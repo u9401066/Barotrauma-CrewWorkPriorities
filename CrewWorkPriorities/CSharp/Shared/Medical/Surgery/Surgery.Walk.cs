@@ -102,8 +102,9 @@ namespace CrewWorkPriorities
                     Renew(p, speaker, lapse, now);
                     continue;
                 }
-                // The call names another need (the held sign has no operation written for it): the deadline is its own line.
-                if (held == null)
+                // The call names another need (the held sign has no operation written for it): once the hold may be renewed the
+                // deadline is its own line; before that it goes with the call (review round 3, medical-r3-2).
+                if (held == null && Triage.WearingOff(p))
                 {
                     Renew(p, speaker, lapse, now);
                     lapse = null;
@@ -119,7 +120,10 @@ namespace CrewWorkPriorities
                 if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }
                 var (talk, every, stage) = lapse is Triage.Lapse due ? Escalate(due) : (Talk.Help, PlayerHint, "");
                 if (lapse is Triage.Lapse said) { text += " " + DeadlineWords(said); }
-                if (Speech.Say(speaker, talk, Topic.Medic, text, $"cwpbed{p.ID}{need.Cause?.Identifier}{stage}", every))
+                // Review round 3 (medical-r3-2): a call with the deadline shares Renew's key per stage, for the whole crew, so one
+                // deadline line goes out per interval when the call and the renewal line take turns (a surgeon free or busy, a fight).
+                bool deadline = lapse != null;
+                if (Speech.Say(speaker, talk, Topic.Medic, text, deadline ? LapseKey(p, stage) : $"cwpbed{p.ID}{need.Cause?.Identifier}{stage}", every, crew: deadline))
                 {
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                     if (promise) { Promised(p, speaker, text, now); }
@@ -129,19 +133,24 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.1 review (correct-r1-4, medical-r1-4): the deadline of a hold that wears off as a line of its own, when the
-        /// bed call doesn't carry it: the nearest caregiver tells the player to renew it, with the call's escalation (its own
-        /// speech keys). Not under fire (<see cref="UnderFire"/>), nothing without a lapse.
+        /// bed call doesn't carry it: the nearest caregiver tells the player to renew it, with the call's escalation. Not under
+        /// fire (<see cref="UnderFire"/>), nothing without a lapse. Review round 3 (medical-r3-2): only once it may be renewed
+        /// (<see cref="Triage.WearingOff"/>: the needlerenew rows let nobody renew it before), and on the bed call's deadline
+        /// key (<see cref="LapseKey"/>).
         /// </summary>
         private static void Renew(Character p, Character speaker, Triage.Lapse? lapse, double now)
         {
-            if (lapse is not Triage.Lapse l || UnderFire(p, now)) { return; }
+            if (lapse is not Triage.Lapse l || !Triage.WearingOff(p) || UnderFire(p, now)) { return; }
             var (talk, every, stage) = Escalate(l);
             string text = Lines.Get("care.bed.renew", "[player]，[deadline]要換一支新的。", ("player", p.DisplayName), ("deadline", DeadlineWords(l)));
-            if (Speech.Say(speaker, talk, Topic.Medic, text, $"cwplapse{p.ID}{stage}", every))
+            if (Speech.Say(speaker, talk, Topic.Medic, text, LapseKey(p, stage), every, crew: true))
             {
                 Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name}：{l.Sign}的暫時處置約 {l.Wears:0} 秒後失效，已提醒要換（沒有一起說開刀）", Color.LightBlue);
             }
         }
+
+        /// <summary>The speech key of a deadline line (the bed call that carries it, or <see cref="Renew"/>): one per player and stage.</summary>
+        private static string LapseKey(Character p, string stage) => $"cwplapse{p.ID}{stage}";
 
         /// <summary>
         /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): the surgical need of a held sign that wears off (an operation is written for it at
