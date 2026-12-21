@@ -79,6 +79,9 @@ namespace CrewWorkPriorities
                 // 2.22.10.1 (<CareFixes wearoff>): a held sign that wears off is the need to name, with its deadline.
                 var lapse = Triage.LapseOf(p);
                 var held = Settings.SurgeryMode != "off" && lapse is Triage.Lapse l ? LapseNeed(p, l) : null;
+                // Review round 4 (medical-r4-5): not over a bed need NeedOf found first (ventilation, shock) or a more urgent
+                // operation (OpOrder: an aorta before the drain); the deadline still goes with that call.
+                if (held != null && need != null && !(need.Surgical && MedicalKnowledge.OpOrder(held.Cause) <= MedicalKnowledge.OpOrder(need.Cause))) { held = null; }
                 if (held != null) { need = held; }
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
@@ -119,7 +122,8 @@ namespace CrewWorkPriorities
                 bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
                 if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }
                 var (talk, every, stage) = lapse is Triage.Lapse due ? Escalate(due) : (Talk.Help, PlayerHint, "");
-                if (lapse is Triage.Lapse said) { text += " " + DeadlineWords(said); }
+                // Review round 4 (correct-r4-4): no space after CJK text (the cjkspace rule; care.bed.renew has none either).
+                if (lapse is Triage.Lapse said) { text += (text.Length > 0 && Lines.IsCjk(text[text.Length - 1]) ? "" : " ") + DeadlineWords(said); }
                 // Review round 3 (medical-r3-2): a call with the deadline shares Renew's key per stage, for the whole crew, so one
                 // deadline line goes out per interval when the call and the renewal line take turns (a surgeon free or busy, a fight).
                 bool deadline = lapse != null;
@@ -145,7 +149,10 @@ namespace CrewWorkPriorities
             string text = Lines.Get("care.bed.renew", "[player]，[deadline]要換一支新的。", ("player", p.DisplayName), ("deadline", DeadlineWords(l)));
             if (Speech.Say(speaker, talk, Topic.Medic, text, LapseKey(p, stage), every, crew: true))
             {
-                Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name}：{l.Sign}的暫時處置約 {l.Wears:0} 秒後失效，已提醒要換（沒有一起說開刀）", Color.LightBlue);
+                // Review round 4 (correct-r4-3): once the hold is gone, said as gone (its sign rising), not "in about 0 seconds".
+                Log.Detail(LogArea.Medical, l.Lapsed
+                    ? $"[CWP 病床] {p.Name}：{l.Sign}的暫時處置已失效（{l.Strength:0}，約 {l.Seconds:0} 秒後危急），已提醒要換（沒有一起說開刀）"
+                    : $"[CWP 病床] {p.Name}：{l.Sign}的暫時處置約 {l.Wears:0} 秒後失效，已提醒要換（沒有一起說開刀）", Color.LightBlue);
             }
         }
 
@@ -171,14 +178,18 @@ namespace CrewWorkPriorities
         private static (Talk Talk, float Every, string Stage) Escalate(Triage.Lapse l) =>
             l.Lapsed ? (Talk.Alert, 30f, "lapsed") : l.Seconds < 120.0 ? (Talk.Alert, 45f, "lapse2") : l.Seconds < 300.0 ? (Talk.Help, 120f, "lapse1") : (Talk.Help, PlayerHint, "lapse0");
 
-        /// <summary>The deadline said after the call: the hold wears off in about this long, or it is gone and the sign rises.</summary>
+        /// <summary>
+        /// The deadline said after the call: the hold wears off in about this long, or it is gone and the sign rises. Review round
+        /// 4 (medical-r4-4): below 90 s in seconds (to 5), else in minutes (to 0.#), as Triage's own times.
+        /// </summary>
         private static string DeadlineWords(Triage.Lapse l)
         {
             string holder = ItemPrefab.Prefabs.TryGet("needle".ToIdentifier(), out var needle) ? needle.Name.Value : "needle";
             string what = AfflictionPrefab.Prefabs.TryGet(l.Affliction, out var a) ? a.Name.Value : l.Sign;
-            return l.Lapsed
-                ? Lines.Get("care.bed.lapsed", "[holder]已經失效，[what]正在上升（[n]），現在就要。", ("holder", holder), ("what", what), ("n", $"{l.Strength:0}"))
-                : Lines.Get("care.bed.deadline", "[holder]約 [s] 秒後失效，之後[what]會很快惡化。", ("holder", holder), ("s", $"{System.Math.Max(5.0, System.Math.Round(l.Wears / 5.0) * 5.0):0}"), ("what", what));
+            if (l.Lapsed) { return Lines.Get("care.bed.lapsed", "[holder]已經失效，[what]正在上升（[n]），現在就要。", ("holder", holder), ("what", what), ("n", $"{l.Strength:0}")); }
+            return l.Wears < 90.0
+                ? Lines.Get("care.bed.deadline", "[holder]約 [s] 秒後失效，之後[what]會很快惡化。", ("holder", holder), ("s", $"{System.Math.Max(5.0, System.Math.Round(l.Wears / 5.0) * 5.0):0}"), ("what", what))
+                : Lines.Get("care.bed.deadline.min", "[holder]約 [m] 分鐘後失效，之後[what]會很快惡化。", ("holder", holder), ("m", $"{l.Wears / 60.0:0.#}"), ("what", what));
         }
 
         /// <summary>

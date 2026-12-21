@@ -46,6 +46,7 @@
   <cwpline.care.bed.surgeonme>[player], you [reason]. Lie down on the bed in [room], I'll operate.</cwpline.care.bed.surgeonme>
   <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left, [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder] wears off in about [s] seconds, then the [what] gets worse fast.</cwpline.care.bed.deadline>
+  <cwpline.care.bed.deadline.min>[holder] wears off in about [m] minutes, then the [what] gets worse fast.</cwpline.care.bed.deadline.min>
   <cwpline.care.bed.lapsed>[holder] has worn off and the [what] is rising ([n]); now, please.</cwpline.care.bed.lapsed>
   <cwpline.care.bed.renew>[player], [deadline] It needs a new one.</cwpline.care.bed.renew>
   <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->

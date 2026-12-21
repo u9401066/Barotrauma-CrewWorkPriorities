@@ -294,10 +294,11 @@ namespace CrewWorkPriorities
             playerNotes.Remove(p);
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
-            bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);
+            // Review round 4 (correct-r4-5): counted as the gate before counts them (over the dock too with bringacross on).
+            bool kit = Settings.Kit && RescueGate.ReachableOrAcross(rules.Kit, m);
             // 2.22.9 (§9): the start's radio line is care.surgery.go, said by SurgeryJobs for the granted surgeon.
             Log.Line($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
-                $"{ItemName(rules.Close)} {RescueGate.ReachableCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
+                $"{ItemName(rules.Close)} {RescueGate.ReachableOrAcrossCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
                 $"{(plan.Skipped.Count > 0 ? $"；不做：{string.Join("、", plan.Skipped)}" : "")}）", Color.LightGreen);
         }
 
