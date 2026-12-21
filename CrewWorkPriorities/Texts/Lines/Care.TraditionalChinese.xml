@@ -50,7 +50,7 @@
   <cwpline.care.bed.renew>[player]，[deadline]要換一支新的。</cwpline.care.bed.renew>
   <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
   <cwpline.care.roundhold.start>[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。</cwpline.care.roundhold.start>
-  <cwpline.care.roundhold.end.dead>回合不再延長（過世了），約 [left] 秒後結束。</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.dead>回合不再延長（過世了），最多約 [left] 秒後結束。</cwpline.care.roundhold.end.dead>
   <cwpline.care.roundhold.end.noworker>回合不再延長（沒有人在救），約 [left] 秒後結束。</cwpline.care.roundhold.end.noworker>
   <cwpline.care.roundhold.end.notsavable>回合不再延長（救不回來了），約 [left] 秒後結束。</cwpline.care.roundhold.end.notsavable>
   <cwpline.care.roundhold.end.cap>回合不再延長（延長的時間用完了），約 [left] 秒後結束。</cwpline.care.roundhold.end.cap>

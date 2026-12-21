@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
             if (!Cadence.DueNow(ref nextHold, now, SampleInterval)) { return; }
             var server = GameMain.Server;
             bool running = server != null && server.EndRoundTimer > 0f && server.EndRoundDelay >= RoundDelayMin;
-            bool on = Fixes.CareHoldRound.On && Fixes.CareRoundClock.On && Settings.Enabled;
+            bool on = Config.Enabled && Fixes.CareHoldRound.On && Fixes.CareRoundClock.On && Settings.Enabled;
             // Up again (or gone): his next fall is a new hold, said again.
             foreach (var c in holdEnded.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated).ToList()) { holdEnded.Remove(c); }
             holdAnnounced.RemoveWhere(c => c != holdFor && (c.Removed || c.IsDead || !c.IsIncapacitated));
@@ -138,8 +138,9 @@ namespace CrewWorkPriorities
                     holdFor = p;
                     holdWorkerSeen = now;
                     holdDoomed = 0;
-                    // A held-back end line about him would now be false: dropped.
-                    holdEndPending.Remove(p);
+                    // A held-back end line would now be false, about him or (review round 3, correct-r3-4, round-r3-2) another
+                    // player: dropped.
+                    holdEndPending.Clear();
                     bool first = holdAnnounced.Add(p);
                     Said($"回合鐘：{p.Name} 全員倒下，{bot.Name} 正在救 → 回合先不結束（最多再撐 {HoldMax - holdUsed:0} 秒{(first ? "" : "；再次延長，聊天室不再說")}）",
                         first ? Lines.Get("care.roundhold.start", "[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。",
@@ -171,12 +172,15 @@ namespace CrewWorkPriorities
                     "up" => "醒來了", "dead" => "過世了", "gone" => "離線或旁觀", "stopped" => "原版回合鐘停了", "noworker" => "沒有人在救",
                     "notsavable" => "救不回來了", "cap" => "延長的時間用完了", _ => "開關關了",
                 };
-                // An end that may be followed by a restart: its chat line waits (SayPendingEnds); the others go now.
+                // An end that may be followed by a restart: its chat line waits (SayPendingEnds); the others go now. Review round 3
+                // (round-r3-2): his death waits too while another player is down and may be held next.
                 string chat = EndLine(end, left);
-                bool restartable = end == "noworker" || end == "notsavable";
+                bool restartable = end == "noworker" || end == "notsavable" || (end == "dead" && OtherDown(server, patient));
                 if (chat != null && restartable) { holdEndPending[patient] = (now, end); }
                 Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）{(chat != null && restartable ? $"；聊天室 {HoldRestartWait:0} 秒內沒再延長才說" : "")}",
                     restartable ? null : chat);
+                // Review round 3 (round-r3-1): the chat said the round ends: a restart says its start again.
+                if (chat != null && !restartable) { holdAnnounced.Remove(patient); }
                 return;
             }
             float keepAt = server.EndRoundDelay - HoldKeep;
@@ -194,6 +198,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.10.1 review round 2 (round-r2-1): the held-back end lines whose <see cref="HoldRestartWait"/> s passed with no
         /// restart go to the chat (with the time left now); dropped when he is held again, up, dead or gone, or vanilla's clock stopped.
+        /// Review round 3: dropped while any hold runs (correct-r3-4, round-r3-2: another player's), a death's line only by a
+        /// hold or the clock (he is dead by then); once one is said, his next hold says its start again (round-r3-1).
         /// </summary>
         private static void SayPendingEnds(double now, GameServer server, bool running)
         {
@@ -201,7 +207,9 @@ namespace CrewWorkPriorities
             foreach (var pair in holdEndPending.ToList())
             {
                 var p = pair.Key;
-                if (p == holdFor || p.Removed || p.IsDead || !p.IsIncapacitated || !running || server == null || !Downed(server, p))
+                bool dead = pair.Value.End == "dead";
+                if (holdFor != null || !running || server == null ||
+                    (!dead && (p.Removed || p.IsDead || !p.IsIncapacitated || !Downed(server, p))))
                 {
                     holdEndPending.Remove(p);
                     continue;
@@ -210,7 +218,23 @@ namespace CrewWorkPriorities
                 holdEndPending.Remove(p);
                 float left = server.EndRoundTimeRemaining;
                 Said($"回合鐘：{p.Name} {HoldRestartWait:0} 秒內沒再延長 → 聊天室說回合要結束（原版剩 {left:0} 秒）", EndLine(pair.Value.End, left));
+                holdAnnounced.Remove(p);
             }
+        }
+
+        /// <summary>
+        /// Review round 3 (round-r3-2): another connected player, not in free cam, is down but alive on vanilla's clock: a hold
+        /// may start for him next, so an end line now could be contradicted.
+        /// </summary>
+        private static bool OtherDown(GameServer server, Character patient)
+        {
+            if (server == null) { return false; }
+            foreach (var client in server.ConnectedClients)
+            {
+                var c = client.Character;
+                if (c != null && c != patient && !client.UsingFreeCam && !c.IsDead && c.IsIncapacitated && !double.IsInfinity(RoundLeft(c))) { return true; }
+            }
+            return false;
         }
 
         /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease, CPR on him, or his operation's surgeon.</summary>
@@ -246,7 +270,8 @@ namespace CrewWorkPriorities
             string s = $"{left:0}";
             return end switch
             {
-                "dead" => Lines.Get("care.roundhold.end.dead", "回合不再延長（過世了），約 [left] 秒後結束。", ("left", s)),
+                // Review round 3 (round-r3-4): a respawn may stop vanilla's clock before then, so "at most".
+                "dead" => Lines.Get("care.roundhold.end.dead", "回合不再延長（過世了），最多約 [left] 秒後結束。", ("left", s)),
                 "noworker" => Lines.Get("care.roundhold.end.noworker", "回合不再延長（沒有人在救），約 [left] 秒後結束。", ("left", s)),
                 "notsavable" => Lines.Get("care.roundhold.end.notsavable", "回合不再延長（救不回來了），約 [left] 秒後結束。", ("left", s)),
                 "cap" => Lines.Get("care.roundhold.end.cap", "回合不再延長（延長的時間用完了），約 [left] 秒後結束。", ("left", s)),

@@ -3271,8 +3271,9 @@
        傷勢描述會說「約 N 後回合結束（玩家全倒）」。false＝2.22.10（只看死亡預估）。
        holdround="true"：全員倒下但還在救時延長回合：有我們的 bot 正在救倒下的玩家（拿著急救或幫忙拿的工作、在做 CPR、在開刀）、
        而且預估不是 10 秒內死亡（有 bot 在替他 CPR 時不看預估）時，回合鐘停在剩 45 秒，一回合最多延長 300 秒；開始在聊天室說（每次倒下只說一次），
-       結束也說（因為沒人在救或救不回來而停的，要 30 秒內沒再延長才說，說的是那時剩的秒數），主控台看「[CWP 急救] 回合鐘：…」。
-       玩家醒來、過世、離線或旁觀、原版鐘停了、10 秒沒人在救、連續 5 秒預估救不回來而且生命還在掉、用完 300 秒或開關關掉就停，
+       結束也說（因為沒人在救或救不回來而停的，或過世時還有別的玩家倒著，要 30 秒內沒再延長才說，說的是那時剩的秒數；
+       有人正在被延長時，別人的結束都不說；說過要結束以後又延長，會再說一次開始；過世的說「最多約 N 秒」，因為可能有人重生），主控台看「[CWP 急救] 回合鐘：…」。
+       玩家醒來、過世、離線或旁觀、原版鐘停了、10 秒沒人在救、連續 5 秒預估救不回來而且生命還在掉、用完 300 秒或開關（含 CWP 總開關）關掉就停，
        原版約 45 秒後結束回合（醒來、離線、鐘停了不在聊天室說）。停了以後同一個人 30 秒內不再延長。主持人手動結束回合不受影響。
        要 roundclock 和傷勢預測（<Triage>）開著才有用。false＝原版（最後一個玩家倒下 120 秒後結束）。 -->
   <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" roundclock="true" holdround="true" />

@@ -50,7 +50,7 @@
   <cwpline.care.bed.renew>[player], [deadline] It needs a new one.</cwpline.care.bed.renew>
   <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
   <cwpline.care.roundhold.start>[name] can still be saved and [bot] is on it: the round will not end yet (up to [max] more seconds).</cwpline.care.roundhold.start>
-  <cwpline.care.roundhold.end.dead>The round is no longer held (the patient died); it ends in about [left] seconds.</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.dead>The round is no longer held (the patient died); it ends in at most about [left] seconds.</cwpline.care.roundhold.end.dead>
   <cwpline.care.roundhold.end.noworker>The round is no longer held (nobody is treating the patient); it ends in about [left] seconds.</cwpline.care.roundhold.end.noworker>
   <cwpline.care.roundhold.end.notsavable>The round is no longer held (the patient cannot be saved); it ends in about [left] seconds.</cwpline.care.roundhold.end.notsavable>
   <cwpline.care.roundhold.end.cap>The round is no longer held (the extra time is used up); it ends in about [left] seconds.</cwpline.care.roundhold.end.cap>
