@@ -9,6 +9,28 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G42 - 2026-12-22 - 2.22.10.1 review round 8: the runner's trip at CPR, copies by a hazard, the needle's own penalty, the hold's leaver and bounces
+
+- Context: the eighth review of the 2.22.10.1 hotfix (7 findings; all taken).
+- Decision:
+  - An errand that turns into a CPR record prices the run under way (the live LifeSaver run's leg, else the best
+    runner's), so FetchPlan's overdue is 2 x trip + CallWait as for a CPR runner sent directly.
+  - A copy over the dock next to a source of harm follows Reachable's last resort: brought for a life-critical patient
+    after every safe one; for anyone else it counts stuck (`RescueGate.Stuck`, pure, with selftest rows) and the crisis
+    craft makes one. An away treatment gets nothing across: `Where` also gives the unmapped place for `RescueAcross`
+    (the code now matches the selftest row, rather than rewording the row).
+  - Neurotrauma's needle declares needlec -100 and vanilla adds negative suitabilities without a threshold: for a
+    renewal row that holds now, with needlerenew and wearoff on, that penalty is taken off in `Adjust` (one place every
+    path runs through) instead of patching each caller. Above the row's needlec limit it stays, so the anti-overuse
+    intent holds. The renewal selftest runs before the rescue gate, which asks for the same score.
+  - A held player who leaves while another player is down is handled like a death (pending "gone" line, new line in
+    three languages). A "stopped" end clears the said starts only after the clock stayed stopped 30 s, except where
+    vanilla repeats its own CrewDeadNoRespawns line on the restart (then CWP's start follows it, as before).
+  - No new switch: fixes to the `bringacross`, `needlerenew`/`wearoff` and `holdround` Features (Article 14).
+- Effect: four `fix(2.22.10.1)` commits and one `docs(2.22.10.1)` on `dev-2.22`; CHANGELOG pair, VANILLA-NOTES pair
+  and the workshop note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G41 - 2026-12-22 - 2.22.10.1 review round 7: the renewal's lower start for the needle only, the crisis craft's renewal, the end line after a bounce
 
 - Context: the seventh review of the 2.22.10.1 hotfix (4 findings, one pair of duplicates; all taken).

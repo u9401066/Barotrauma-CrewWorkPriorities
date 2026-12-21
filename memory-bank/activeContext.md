@@ -56,6 +56,13 @@
     sees a wearing-off needle's renewal before it runs out` (`Triage.RenewingSign` in `CarePlan.MissingNow`);
     `fix(2.22.10.1): a round hold's end line waits out a bounce, as its start does` (`holdEndPending` `Quiet`,
     `Triage.Unheld`; no selftest).
+  - Review round 8 (G42): `fix(2.22.10.1): an over-the-dock errand that turns into CPR keeps its runner's trip`
+    (`Teamwork.RunSeconds` on the live run); `fix(2.22.10.1): a copy by a source of harm is brought or made, nothing
+    brought for a treatment away` (`NearestAcross` risky pass, `RescueGate.Stuck`, `Where(..., out place)`; selftest
+    rows in PeopleChecks); `fix(2.22.10.1): a needle renewal is offered while the old needle is still in`
+    (`MedicalKnowledge.LiftRenewals`, `RenewOffered`; VANILLA-NOTES); `fix(2.22.10.1): a held player's leaving is
+    said, another player's bounce no longer repeats the start` (`care.roundhold.end.gone`, `clockStoppedSince`,
+    `VanillaRepeats`, `Triage.RoundEnds.cs`; no selftest).
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).
