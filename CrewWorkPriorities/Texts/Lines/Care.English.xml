@@ -58,6 +58,7 @@
   <cwpline.care.roundhold.end.notsavable>The round is no longer held (the patient cannot be saved); it ends in about [left] seconds.</cwpline.care.roundhold.end.notsavable>
   <cwpline.care.roundhold.end.cap>The round is no longer held (the extra time is used up); it ends in about [left] seconds.</cwpline.care.roundhold.end.cap>
   <cwpline.care.roundhold.end.off>The round is no longer held (the setting is off); it ends in about [left] seconds.</cwpline.care.roundhold.end.off>
+  <cwpline.care.roundhold.end.gone>The round is no longer held (the patient left the game); it ends in about [left] seconds.</cwpline.care.roundhold.end.gone>
   <cwpline.care.bed.need>need an operation</cwpline.care.bed.need>
   <cwpline.care.station.nobed>there is no free bed</cwpline.care.station.nobed>
   <cwpline.care.station.busy>the medics are all on more urgent work</cwpline.care.station.busy>

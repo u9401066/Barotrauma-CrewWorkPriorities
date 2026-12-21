@@ -67,6 +67,12 @@ namespace CrewWorkPriorities
         /// vitality &lt;= 0, so treatment can lift him over 0 and let him fall again every few seconds).
         /// </summary>
         private static readonly Dictionary<Character, double> holdUp = new Dictionary<Character, double>();
+        /// <summary>
+        /// 2.22.10.1 review round 8 (round-r8-2): since when vanilla's clock is stopped (NaN: running), and a "stopped" end
+        /// whose said starts are forgotten only once it stayed stopped <see cref="HoldRestartWait"/> s (another player's bounce).
+        /// </summary>
+        private static double clockStoppedSince = double.NaN;
+        private static bool stoppedClear;
 #endif
 
         /// <summary>Round start: no hold, the round's budget full.</summary>
@@ -82,6 +88,8 @@ namespace CrewWorkPriorities
             holdEnded.Clear();
             holdEndPending.Clear();
             holdUp.Clear();
+            clockStoppedSince = double.NaN;
+            stoppedClear = false;
 #endif
         }
 
@@ -136,6 +144,15 @@ namespace CrewWorkPriorities
             var server = GameMain.Server;
             bool running = server != null && server.EndRoundTimer > 0f && server.EndRoundDelay >= RoundDelayMin;
             bool on = Config.Enabled && Fixes.CareHoldRound.On && Fixes.CareRoundClock.On && Settings.Enabled;
+            // Review round 8 (round-r8-2): a "stopped" end's said starts go once the clock stayed stopped HoldRestartWait s; a
+            // restart within that (another player up at a sample, then down again) stays silent, as after his own bounce.
+            if (running) { clockStoppedSince = double.NaN; }
+            else if (double.IsNaN(clockStoppedSince)) { clockStoppedSince = now; }
+            if (stoppedClear && !running && now - clockStoppedSince >= HoldRestartWait)
+            {
+                holdAnnounced.Clear();
+                stoppedClear = false;
+            }
             // Up again (or gone): his next fall is a new hold, said again. Review round 6 (round-r6-2): up only once he has
             // stayed up HoldRestartWait s; a fall within that restarts silently, after the restart wait (no chat line each fall).
             foreach (var c in holdEnded.Keys.Concat(holdAnnounced).Distinct().ToList())
@@ -200,21 +217,26 @@ namespace CrewWorkPriorities
                     "notsavable" => "救不回來了", "cap" => "延長的時間用完了", _ => "開關關了",
                 };
                 // An end that may be followed by a restart: its chat line waits (SayPendingEnds); the others go now. Review round 3
-                // (round-r3-2): his death waits too while another player is down and may be held next.
-                string chat = EndLine(end, left);
-                bool restartable = end == "noworker" || end == "notsavable" || (end == "dead" && OtherDown(server, patient));
+                // (round-r3-2): his death waits too while another player is down and may be held next. Review round 8 (round-r8-1):
+                // so does his leaving then (vanilla's clock keeps counting over the others); alone, nothing ends and nothing is said.
+                bool restartable = end == "noworker" || end == "notsavable" || ((end == "dead" || end == "gone") && OtherDown(server, patient));
+                string chat = end == "gone" && !restartable ? null : EndLine(end, left);
+                // Review round 8 (round-r8-2): a stopped clock forgets the said starts at once only where vanilla says its own line
+                // again on the restart; elsewhere once it stayed stopped HoldRestartWait s (the per-tick check above).
+                bool quietStop = end == "stopped" && !VanillaRepeats(server);
                 if (chat != null && restartable) { holdEndPending[patient] = (now, end, double.NaN); }
                 // Review round 7 (round-r7-1): "up" may be a bounce (treatment lifts him just over 0, he falls again): with
                 // his start said, a fall within HoldRestartWait s that is not held again still gets an end line.
                 bool bounce = end == "up" && holdAnnounced.Contains(patient);
                 if (bounce) { holdEndPending[patient] = (now, "up", now); }
-                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）{(chat != null && restartable ? $"；聊天室 {HoldRestartWait:0} 秒內沒再延長才說" : bounce ? $"；{HoldRestartWait:0} 秒內又倒下、沒再延長時聊天室說回合要結束" : "")}",
+                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）{(chat != null && restartable ? $"；聊天室 {HoldRestartWait:0} 秒內沒再延長才說" : bounce ? $"；{HoldRestartWait:0} 秒內又倒下、沒再延長時聊天室說回合要結束" : quietStop ? $"；原版鐘停不到 {HoldRestartWait:0} 秒又延長時聊天室不再說" : "")}",
                     restartable ? null : chat);
                 // Review round 3 (round-r3-1): the chat said the round ends: a restart says its start again. Review round 4
                 // (round-r4-2): so after "stopped" or "gone": vanilla's clock was reset and says its 120 s line again on restart.
                 // Review round 6 (round-r6-1): the end line and a stopped clock are about the round, not this player: any
                 // player's next hold says its start again.
-                if ((chat != null && !restartable) || end == "stopped") { holdAnnounced.Clear(); }
+                if ((chat != null && !restartable) || (end == "stopped" && !quietStop)) { holdAnnounced.Clear(); }
+                else if (quietStop) { stoppedClear = true; }
                 else if (end == "gone") { holdAnnounced.Remove(patient); }
                 return;
             }
@@ -230,92 +252,6 @@ namespace CrewWorkPriorities
         }
 
 #if SERVER
-        /// <summary>
-        /// 2.22.10.1 review round 2 (round-r2-1): the held-back end lines whose <see cref="HoldRestartWait"/> s passed with no
-        /// restart go to the chat (with the time left now); dropped when he is held again, up, dead or gone, or vanilla's clock stopped.
-        /// Review round 3: dropped while any hold runs (correct-r3-4, round-r3-2: another player's), a death's line only by a
-        /// hold or the clock (he is dead by then); once one is said, the next hold says its start again (round-r3-1; review
-        /// round 6, round-r6-1: anyone's, the line is about the round). Review
-        /// round 4 (round-r4-1): a waiting "noworker" or "notsavable" line whose player died meanwhile becomes his death's line
-        /// (waiting on while another player is down, else said now), so the round never ends after only the start line.
-        /// Review round 7 (round-r7-1): an entry is not dropped by his getting up or the clock stopping until that lasted
-        /// <see cref="HoldRestartWait"/> s (the bounce r6-2 debounces for the start); an "up" end after a said start waits the
-        /// same way, and once he is down again with no restart for that long its line is said (<see cref="Unheld"/>).
-        /// </summary>
-        private static void SayPendingEnds(double now, GameServer server, bool running)
-        {
-            if (holdEndPending.Count == 0) { return; }
-            foreach (var pair in holdEndPending.ToList())
-            {
-                var p = pair.Key;
-                var (at, kind, quiet) = pair.Value;
-                bool dead = kind == "dead";
-                if (holdFor != null || server == null || (dead && !running))
-                {
-                    holdEndPending.Remove(p);
-                    continue;
-                }
-                if (!dead && (p.Removed || p.IsDead))
-                {
-                    if (OtherDown(server, p))
-                    {
-                        holdEndPending[p] = (now, "dead", double.NaN);
-                        continue;
-                    }
-                    holdEndPending.Remove(p);
-                    float gone = server.EndRoundTimeRemaining;
-                    Said($"回合鐘：{p.Name} 過世了（原本等著說「{kind}」）→ 聊天室說回合要結束（原版剩 {gone:0} 秒）", EndLine("dead", gone));
-                    holdAnnounced.Clear();
-                    continue;
-                }
-                if (!dead && !Downed(server, p))
-                {
-                    holdEndPending.Remove(p);
-                    continue;
-                }
-                // Review round 7 (round-r7-1): up again or vanilla's clock stopped (it resets as soon as he is up) is dropped
-                // only once it lasted HoldRestartWait s; until then he may fall again, and the wait runs from that fall.
-                if (!dead && (!p.IsIncapacitated || !running))
-                {
-                    if (double.IsNaN(quiet)) { quiet = now; }
-                    if (now - quiet >= HoldRestartWait) { holdEndPending.Remove(p); }
-                    else { holdEndPending[p] = (now, "up", quiet); }
-                    continue;
-                }
-                if (!double.IsNaN(quiet)) { holdEndPending[p] = (at, kind, double.NaN); }
-                if (now - at < HoldRestartWait) { continue; }
-                holdEndPending.Remove(p);
-                string end = kind == "up" ? Unheld(p) : kind;
-                float left = server.EndRoundTimeRemaining;
-                Said($"回合鐘：{p.Name} {HoldRestartWait:0} 秒內沒再延長（{end}）→ 聊天室說回合要結束（原版剩 {left:0} 秒）", EndLine(end, left));
-                holdAnnounced.Clear();
-            }
-        }
-
-        /// <summary>
-        /// Review round 7 (round-r7-1): why a player who got up and fell again was not held again, for his end line: the
-        /// switches, the budget, nobody working on him, else past saving.
-        /// </summary>
-        private static string Unheld(Character p) =>
-            !(Config.Enabled && Fixes.CareHoldRound.On && Fixes.CareRoundClock.On && Settings.Enabled) ? "off"
-            : HoldMax - holdUsed < HoldLeast ? "cap"
-            : Worker(p) == null ? "noworker" : "notsavable";
-
-        /// <summary>
-        /// Review round 3 (round-r3-2): another connected player, not in free cam, is down but alive on vanilla's clock: a hold
-        /// may start for him next, so an end line now could be contradicted.
-        /// </summary>
-        private static bool OtherDown(GameServer server, Character patient)
-        {
-            if (server == null) { return false; }
-            foreach (var client in server.ConnectedClients)
-            {
-                var c = client.Character;
-                if (c != null && c != patient && !client.UsingFreeCam && !c.IsDead && c.IsIncapacitated && !double.IsInfinity(RoundLeft(c))) { return true; }
-            }
-            return false;
-        }
-
         /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease, CPR on him, or his operation's surgeon.</summary>
         private static Character Worker(Character p)
         {
@@ -341,22 +277,6 @@ namespace CrewWorkPriorities
         {
             Journal.Note("急救", line, always: true);
             if (chat != null) { GameMain.Server?.SendChatMessage(chat, ChatMessageType.Server); }
-        }
-
-        /// <summary>The chat line for the hold's end (none when he got up, left or vanilla's clock stopped: nothing ends then).</summary>
-        private static string EndLine(string end, float left)
-        {
-            string s = $"{left:0}";
-            return end switch
-            {
-                // Review round 3 (round-r3-4): a respawn may stop vanilla's clock before then, so "at most".
-                "dead" => Lines.Get("care.roundhold.end.dead", "回合不再延長（過世了），最多約 [left] 秒後結束。", ("left", s)),
-                "noworker" => Lines.Get("care.roundhold.end.noworker", "回合不再延長（沒有人在救），約 [left] 秒後結束。", ("left", s)),
-                "notsavable" => Lines.Get("care.roundhold.end.notsavable", "回合不再延長（救不回來了），約 [left] 秒後結束。", ("left", s)),
-                "cap" => Lines.Get("care.roundhold.end.cap", "回合不再延長（延長的時間用完了），約 [left] 秒後結束。", ("left", s)),
-                "off" => Lines.Get("care.roundhold.end.off", "回合不再延長（開關關了），約 [left] 秒後結束。", ("left", s)),
-                _ => null,
-            };
         }
 #endif
     }

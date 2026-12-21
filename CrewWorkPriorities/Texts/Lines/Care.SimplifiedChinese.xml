@@ -57,6 +57,7 @@
   <cwpline.care.roundhold.end.notsavable>回合不再延长（救不回来了），约 [left] 秒后结束。</cwpline.care.roundhold.end.notsavable>
   <cwpline.care.roundhold.end.cap>回合不再延长（延长的时间用完了），约 [left] 秒后结束。</cwpline.care.roundhold.end.cap>
   <cwpline.care.roundhold.end.off>回合不再延长（开关关了），约 [left] 秒后结束。</cwpline.care.roundhold.end.off>
+  <cwpline.care.roundhold.end.gone>回合不再延长（离线了），约 [left] 秒后结束。</cwpline.care.roundhold.end.gone>
   <cwpline.care.bed.need>需要开刀</cwpline.care.bed.need>
   <cwpline.care.station.nobed>没有能用的病床</cwpline.care.station.nobed>
   <cwpline.care.station.busy>医护都在做更急的事</cwpline.care.station.busy>
