@@ -63,7 +63,8 @@ namespace CrewWorkPriorities
                 Teamwork.CancelLifeSaver(f.Patient, $"交給 {lease.Bot?.Name}", other);
             }
             // 2.22.10.1 review (correct-r1-3): the item the rescuer's decision chose (over the dock: the only one that gets there).
-            var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids, f.Item, f.Across);
+            // Round 2 (correct-r2-1, D1): only with <CareFixes bringacross> on; off, the run picks as 2.22.10 did (NearestSpare).
+            var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids, Fixes.CareBringAcross.On ? f.Item : null, f.Across);
             if (run == null)
             {
                 // 2.22.9 review (spec-14): no direct pick after a failed grant; the rescuer calls. 2.22.9 recheck 2 (r2a-5): the

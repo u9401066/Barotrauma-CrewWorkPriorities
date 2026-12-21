@@ -72,8 +72,10 @@ namespace CrewWorkPriorities
             float cpr = patient.Oxygen < 0f ? -patient.Oxygen * 100f : 0f;
             var list = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, list, rescuer, null, 10f);
-            // Best first: an item over the dock is the first id that has one (RescueGate.NearestAcross).
-            var useful = list.Where(p => p.Value > 0f && p.Value > cpr).OrderByDescending(p => p.Value).Select(p => p.Key).ToList();
+            // Best first: an item over the dock is the first id that has one (RescueGate.NearestAcross). 2.22.10.1 review round 2
+            // (correct-r2-1, D1): sorted only with <CareFixes bringacross> on; off, the look-up's order as in 2.22.10.
+            var scored = list.Where(p => p.Value > 0f && p.Value > cpr);
+            var useful = (Fixes.CareBringAcross.On ? scored.OrderByDescending(p => p.Value) : scored).Select(p => p.Key).ToList();
             fetches.TryGetValue(patient, out var f);
             if (useful.Any(id => AtHand(id, rescuer, patient)))
             {
