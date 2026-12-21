@@ -844,7 +844,7 @@ These mistakes have led to wrong conclusions before:
   the sub's crisis, what a bot puts down before walking aboard (`MustLeaveBehind`: the station's things, a worn station
   suit too unless it still needs it on), the departure machine's event (2.22.10 `Departure.NextEvent`: helm 7 s no, 9 s
   yes; not in the round's first 5 minutes, nor within 60 s of the last departure, nor undocked, nor before the helm is
-  taken again after one ended; the check with a bot to recall outside → Stepped (recall), else Checked; Recalling held at 14 s
+  taken again after one ended; the check with anyone of the crew outside → Stepped (recall), else Checked; once all were aboard (Ready), only a bot the recall can send steps it again; Recalling held at 14 s
   without a player at the helm, released at 15 s, everyone back → AllAboard; Missing waits while a player holds the helm;
   undocked → Undocked), and who hears which news across the two places (`SubAlert.Heard`).
   All pure, with or without the DLC; they also ran once outside the game against the built DLL (46 of 46). Nothing of it

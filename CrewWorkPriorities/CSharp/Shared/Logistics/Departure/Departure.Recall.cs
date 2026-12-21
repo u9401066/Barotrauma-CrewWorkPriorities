@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
             (c?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager m && m.CurrentOrder == null && !Escort.HasPlayerOrders(m)
             && Escort.HasActiveOrders(m);
 
-        /// <summary>2.22.10 audit (departure-3): the bots outside the recall would send aboard now (a departure starts only for them).</summary>
+        /// <summary>2.22.10 audit (departure-3): the bots outside the recall would send aboard now (a new recall from Ready starts only for them; a check from Checking recalls for anyone outside).</summary>
         private static int Sendable()
         {
             int n = 0;
