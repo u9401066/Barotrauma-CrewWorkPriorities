@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
         private const double LapseMemory = 300.0;
 
         private static readonly Identifier NeedleMarker = "needlec".ToIdentifier();
+        private static readonly Identifier NeedleItem = "needle".ToIdentifier();
         /// <summary>When each patient last had the needle in (for "lapsed").</summary>
         private static readonly Dictionary<Character, double> needleSeen = new Dictionary<Character, double>();
 
@@ -64,7 +65,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The soonest lapse on this patient (null: none, the switch off, Neurotrauma's signs not in use): every sign the chest
         /// needle holds, from its serious strength and below its critical one, with the needle in, or out after it was in
-        /// within <see cref="LapseMemory"/> seconds.
+        /// within <see cref="LapseMemory"/> seconds. Review round 4 (medical-r4-2): and from the strength the needle may be put
+        /// in for it at all (<see cref="RenewFrom"/>: a pneumothorax 15, not its serious 5), so nobody is told to renew what no
+        /// row lets anyone renew.
         /// </summary>
         internal static Lapse? LapseOf(Character c)
         {
@@ -83,11 +86,26 @@ namespace CrewWorkPriorities
                 if (s.Stops || NeedleMarker != s.HeldBy) { continue; }
                 var id = s.Id.ToIdentifier();
                 float x = MedicalKnowledge.Strongest(c, id);
-                if (x <= 0f || x < s.Serious || x >= s.Critical) { continue; }
+                if (x <= 0f || x < RenewFrom(id, s.Serious) || x >= s.Critical) { continue; }
                 double t = LapseSeconds(marker, NeedleDecay, x, s.Critical, LapseGrow);
                 if (best == null || t < best.Value.Seconds) { best = new Lapse(t, Math.Max(0f, marker) / NeedleDecay, s.Name, id, x, marker); }
             }
             return best;
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review round 4 (medical-r4-2): the strength from which a held sign counts for a lapse: its serious strength,
+        /// or higher where the needle's own Treat rows for it (medical.xml, no step required first) start later (the lowest
+        /// <c>from</c> of them: a pneumothorax 15, a tamponade 5).
+        /// </summary>
+        private static float RenewFrom(Identifier affliction, float serious)
+        {
+            float from = float.PositiveInfinity;
+            foreach (var r in MedicalKnowledge.RemediesFor(affliction))
+            {
+                if (r.Item == NeedleItem && string.IsNullOrEmpty(r.Requires)) { from = Math.Min(from, r.From); }
+            }
+            return float.IsInfinity(from) ? serious : Math.Max(serious, from);
         }
 
         /// <summary>Seconds to the soonest lapse (+infinity: none).</summary>
