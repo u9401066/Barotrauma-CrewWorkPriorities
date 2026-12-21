@@ -52,12 +52,13 @@ namespace CrewWorkPriorities
         /// <paramref name="text"/> as it is (the detail the owner reads today); any other language says <paramref name="typed"/>
         /// when a board dead letter carried one, else the id of <paramref name="text"/> (<see cref="Of"/>), never the zh-TW
         /// text (G5). <paramref name="fallback"/> None and no match: the caller's own generic line (null here). 2.22.10 audit
-        /// (reasons-7, A-10.9): a typed Other is read like None (the text first), so it never says "unknown reason" by itself.
+        /// (reasons-7, A-10.9): a typed Other is read like None (the text first), so a known fragment replaces "unknown reason";
+        /// release audit 2 (a2a-3): with no known fragment it stays Other, never the caller's fallback (HelmWatch's Busy).
         /// </summary>
         public static string Words(WhyId typed, string text, WhyId fallback)
         {
             if (!string.IsNullOrEmpty(text) && Lines.Language.IndexOf("Traditional", System.StringComparison.OrdinalIgnoreCase) >= 0) { return text; }
-            var why = typed is not (WhyId.None or WhyId.Other) ? typed : Of(text, fallback);
+            var why = typed is not (WhyId.None or WhyId.Other) ? typed : Of(text, typed == WhyId.Other ? WhyId.Other : fallback);
             return why == WhyId.None ? null : WhyWords.Of(why);
         }
     }

@@ -42,7 +42,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Board kinds>` | Value | treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract |  | now / 立即 | Board kinds | 工作板負責的種類 |  |
 | `<Board shadow>` | Value |  |  | now / 立即 | Shadow kinds | 只計算不執行的種類 | shadow：那一種交給原版。 |
 | `<Board players>` | Feature | true |  | now / 立即 | Count players' work | 算玩家在做的事 | players：玩家在焊破洞／顧反應爐時損管少派人 |
-| `<Board backlog>` | Feature | true |  | now / 立即 | Shortage radio line | 人手不足的無線電 | backlog，至少隔 backloggap 秒） |
+| `<Board backlog>` | Feature | true |  | now / 立即 | Shortage radio line | 人手不足的無線電 |  |
 | `<Board backloggap>` | Value | 30 | 10–300 | now / 立即 | Time between shortage lines (s) | 人手不足兩句至少隔幾秒 |  |
 | `<Board smallcrew>` | Value | 6 | 1–16 | now / 立即 | Small crew size | 小船人數 |  |
 | `<Board strikes>` | Value | 3 | 1–10 | now / 立即 | Errors before vanilla takes over (this round) | 連續出錯幾次本回合交給原版 | strikes：同一種連續出錯（或連續建不起原版目標）幾次，本回合就把那一種工作交給原版 |
@@ -114,7 +114,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Extinguishers swapbelow>` | Value | 50 | 5–95 | now / 立即 | Swap below (%) | 低於多少換（%） |  |
 | `<Extinguishers priority>` | Value | 20 | 1–? | now / 立即 | Priority | 優先度 |  |
 | `<FireTeam minteam>` | Value | 2 | 1–6 | now / 立即 | Smallest fire team | 滅火班至少幾人 |  |
-| `<FireTeam holdback>` | Feature | true |  | now / 立即 | Others hold back | 其他人不搶 | holdback="false" 恢復看到火就去） |
+| `<FireTeam holdback>` | Feature | true |  | now / 立即 | Others hold back | 其他人不搶 |  |
 | `<FireSafety enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 火場安全：在火焰範圍外噴、撐不住前先退、打不贏就關門讓它缺氧、不進火場救人 |
 | `<FireSafety standoff>` | Value | 60 | 0–200 | now / 立即 | Standoff (px) | 站多遠噴（像素） |  |
 | `<FireSafety exposure>` | Value | 1 | 0.5–5 | now / 立即 | Exposure (s) | 在火裡最多幾秒 |  |
@@ -155,7 +155,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<ReactorFuel lastswapat>` | Value | 5 | 0.5–30 | now / 立即 | Last rod swap at (s) | 最後一根剩幾秒換 |  |
 | `<ReactorFuel stage>` | Value | auto | auto, pocket, cabinet | now / 立即 | Where the next rod waits | 下一根放哪裡 | stage="auto"：櫃子離反應爐 stagewalk 秒內）或拿在身上， 離反應爐不超過 leash 秒路程（預設 45 |
 | `<ReactorFuel stagewalk>` | Value | 8 | 0–30 | now / 立即 | Cabinet close enough (s) | 櫃子多近算夠近（秒） |  |
-| `<ReactorFuel chain>` | Feature | true |  | now / 立即 | Chain leftovers | 殘棒接著燒 | chain）。 |
+| `<ReactorFuel chain>` | Feature | true |  | now / 立即 | Chain leftovers | 殘棒接著燒 |  |
 | `<WeldReach enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 焊補可及（2.20.1）：照焊槍光束實際的距離焊（原版少算約 60px，挑高的房間天花板焊不到） |
 | `<WeldReach maxwait>` | Value | 90 | 0–600 | now / 立即 | Wait for water (s) | 等水位幾秒 |  |
 | `<WeldReach foam>` | Feature | true |  | now / 立即 | Foam unreachable breaches | 丟泡沫手榴彈 | foam 危急時丟泡沫手榴彈 |
@@ -330,9 +330,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Surgery surgery>` | Value | downed | off, downed, all | now / 立即 | Who goes to surgery | 誰送去手術 | surgery="downed"（預設）：倒下、只有開刀治得好的傷（肋骨、頸椎、顱骨骨折、脊髓損傷、主動脈、頸動脈、動脈出血…， 以 medical.xml 裡要先開刀的 &lt;Treat&gt; 為準）：放到床邊，讓玩家直接在那裡開刀，operate="true" 時由醫官開刀。 |
 | `<Surgery walk>` | Feature | true |  | now / 立即 | Walk to the bed | 自己走去 | walk="true"：清醒、需要的 bot 自己走過去 |
 | `<Surgery lie>` | Feature | true |  | now / 立即 | Lie down | 躺下 | lie="true"：床空著就試著躺上去（最多 3 次，躺不上去就站在床邊，效果一樣）。 |
-| `<Surgery stretcher>` | Feature | true |  | now / 立即 | Stretcher | 擔架 | stretcher="true"）拖到床邊，不是只拖進醫務室（梯子底下不在範圍內） |
+| `<Surgery stretcher>` | Feature | true |  | now / 立即 | Stretcher | 擔架 |  |
 | `<Surgery fullphysics>` | Feature | true |  | now / 立即 | Full physics while dragging | 拖人時用完整物理 | fullphysics="true"：拖人去病床時不進入簡化物理（只對拖去病床的人 |
-| `<Surgery tellplayers>` | Feature | true |  | now / 立即 | Tell players | 告訴玩家 | tellplayers="true"，每個原因 5 分鐘一次）。 |
+| `<Surgery tellplayers>` | Feature | true |  | now / 立即 | Tell players | 告訴玩家 |  |
 | `<Surgery reach>` | Value | 0.75 | 0.3–0.95 | now / 立即 | Arrived within | 到達範圍比例 | reach：到達算床中心多近（範圍的比例，預設 0.75 = 150 px） |
 | `<Surgery keep>` | Value | 0.9 | 0.3–1 | now / 立即 | Kept within | 維持範圍比例 | keep：留在床邊算多近（預設 0.9 = 180 px，被推出去才拖回來）。 |
 | `<Surgery margin>` | Value | 20 | 0–120 | now / 立即 | Margin (s) | 保留時間（秒） |  |
@@ -346,7 +346,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Surgery skilldeep>` | Value | 45 | 45–100 | now / 立即 | Skill for deep steps | 深層步驟所需技能 | skilldeep（45）：鑽骨、骨內固定、脊髓植入要的醫療（Neurotrauma 的成功率是 技能/要求， 所以只在 100% 時做 |
 | `<Surgery procedures>` | Value | all |  | now / 立即 | Procedures | 手術項目 |  |
 | `<Surgery kit>` | Feature | true |  | now / 立即 | Surgical kit tools | 手術包工具 | kit="true"：沒有實體器械時用手術包 surgerykit（照手術包按鈕的做法，要帶在身上、2 公尺內看得到病人） |
-| `<Surgery closeup>` | Feature | true |  | now / 立即 | Close up | 幫忙縫合 | closeup="true"），沒有人能縫就用無線電求助。 |
+| `<Surgery closeup>` | Feature | true |  | now / 立即 | Close up | 幫忙縫合 |  |
 | `<Surgery closeupdelay>` | Value | 6 | 3–15 | now / 立即 | Close up after (s) | 多久後幫忙縫合（秒） |  |
 | `<Surgery shockabort>` | Value | 25 | 10–30 | now / 立即 | Stop at shock | 休克多少停止 |  |
 | `<Surgery maxattempts>` | Value | 2 | 1–4 | now / 立即 | Most tries per step | 每步最多試幾次 |  |
@@ -415,16 +415,16 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CloseCombat risk>` | Value | 0.05 | 0–1 | now / 立即 | Accepted friendly-fire risk | 可接受的誤傷機率 |  |
 | `<CloseCombat playerrisk>` | Value | 0 | 0–1 | now / 立即 | Accepted risk for players | 對玩家可接受的誤傷機率 |  |
 | `<CloseCombat closerange>` | Value | 300 | 0–2000 | now / 立即 | No-fire range (px) | 槍口多近不開火（像素） |  |
-| `<CloseCombat gate>` | Feature | true |  | now / 立即 | Check every shot | 每發都檢查 | gate 每一發子彈離槍前都再檢查一次射線（包含原版靠「扳機鍵按住」打出去的那些 |
+| `<CloseCombat gate>` | Feature | true |  | now / 立即 | Check every shot | 每發都檢查 | gate 每一發子彈離槍前都再檢查一次射線 |
 | `<CloseCombat discipline>` | Feature | true |  | now / 立即 | Fire discipline | 射擊紀律 |  |
 | `<CloseCombat minhit>` | Value | 0.15 | 0–1 | now / 立即 | Least hit share | 最少命中比例 |  |
 | `<CloseCombat turretmargin>` | Value | 250 | 0–2000 | now / 立即 | Turret margin to crew outside (px) | 砲塔與船外隊友的安全距離（像素） | turretmargin：bot 砲手在自己人（在船外的）離射線或落點這麼近時不開砲（像素，預設 250 |
-| `<CloseCombat pierce>` | Feature | true |  | now / 立即 | Accept piercing shots | 接受穿透射擊 | pierce |
+| `<CloseCombat pierce>` | Feature | true |  | now / 立即 | Accept piercing shots | 接受穿透射擊 |  |
 | `<CloseCombat fireline>` | Value | outside | outside, all, off | now / 立即 | Line of fire check | 射線檢查 | fireline：船外（outside）槍管沒對準、或中間有岩壁/還沒清掉的可破壞岩石/船殼時不開槍（all = 船內也檢查，off = 原版） |
 | `<CloseCombat roomshooters>` | Value | 2 | 0–5 | now / 立即 | Shooters per hostile inside | 船內同一敵人最多幾人開槍 |  |
 | `<CloseCombat crowd>` | Value | 3 | 0–10 | now / 立即 | Crowd size | 幾人算人多 |  |
 | `<CloseCombat crowdrisk>` | Value | 0.02 | 0–1 | now / 立即 | Risk in a crowd | 人多時可接受的誤傷機率 |  |
-| `<CloseCombat toolsdown>` | Feature | true |  | now / 立即 | No tools as weapons near crew | 隊友在旁不用工具當武器 | toolsdown 房間裡有別的船員時焊槍、切割器不當武器 2.20.2：gate 每一發子彈離槍前都再檢查一次射線（包含原版靠「扳機鍵按住」打出去的那些 |
+| `<CloseCombat toolsdown>` | Feature | true |  | now / 立即 | No tools as weapons near crew | 隊友在旁不用工具當武器 | toolsdown 房間裡有別的船員時焊槍、切割器不當武器 |
 | `<CloseCombat tooclose>` | Feature | true |  | now / 立即 | Never fire past a close crewmate | 隊友太近不開火 | tooclose（預設 true）隊友跟目標纏在一起、或在槍口前 3 公尺內時一發都不開（不看射擊錐） |
 | `<CloseCombat rearaid>` | Feature | true |  | now / 立即 | Rear aid | 後排救護 | rearaid：敵人離得夠遠時，醫護仍上前治療戰線後的玩家 |
 | `<Kills enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 擊殺歡呼：說出打死哪一隻、離多遠 |
@@ -436,10 +436,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<FieldsOfFire hold>` | Value | 40 | 5–110 | now / 立即 | Battle stations hold (s) | 戰鬥崗位維持幾秒 |  |
 | `<FieldsOfFire large>` | Value | 300 | 0–100000 | now / 立即 | Large hostile from strength | 多強算大型 |  |
 | `<FieldsOfFire sight>` | Feature | true |  | now / 立即 | Rock blocks cover | 岩壁擋住不算掩護 | sight 中間有岩壁不算 |
-| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch&gt;）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、依威脅調度砲手與戰鬥中送砲彈 |
+| `<Gunnery watch>` | Feature | true |  | now / 立即 | Turret watch | 砲塔值班 | watch/swap/ammorunner="false"、combatgunners="0" 關閉 |
 | `<Gunnery watchpriority>` | Value | 50 | 1–? | now / 立即 | Watch priority | 值班的優先度 |  |
 | `<Gunnery shift>` | Value | 480 | 0–7200 | now / 立即 | Watch shift (s) | 一班多久（秒） |  |
-| `<Gunnery swap>` | Feature | true |  | now / 立即 | Swap gunners | 換砲手 | swap/ammorunner="false"、combatgunners="0" 關閉 |
+| `<Gunnery swap>` | Feature | true |  | now / 立即 | Swap gunners | 換砲手 |  |
 | `<Gunnery swaprange>` | Value | 800 | 0–5000 | now / 立即 | Swap range | 換位距離 |  |
 | `<Gunnery swapskill>` | Value | 10 | 0–100 | now / 立即 | Skill gain to swap | 技能高多少才換 |  |
 | `<Gunnery hold>` | Value | 15 | 3–120 | now / 立即 | Hold after swap (s) | 換位後維持幾秒 |  |
@@ -447,7 +447,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Gunnery combatpriority>` | Value | 59.2 | 1–? | now / 立即 | Battle station priority | 戰鬥崗位的優先度 |  |
 | `<Gunnery repairshare>` | Value | 0.4 | 0–0.9 | now / 立即 | Crew kept for repairs | 留給損管的人手比例 |  |
 | `<Gunnery crisisshare>` | Value | 0.6 | 0–0.9 | now / 立即 | Crew kept in a crisis | 危急時留下的比例 |  |
-| `<Gunnery ammorunner>` | Feature | true |  | now / 立即 | Ammo runner | 送彈藥 | ammorunner="false"、combatgunners="0" 關閉 |
+| `<Gunnery ammorunner>` | Feature | true |  | now / 立即 | Ammo runner | 送彈藥 |  |
 | `<Gunnery lowammo>` | Value | 25 | 1–90 | now / 立即 | Low ammo at (%) | 彈藥低於多少算用完（%） |  |
 | `<Gunnery shootrocks>` | Feature | false |  | now / 立即 | Shoot rocks | 打岩石 | shootrocks="false" 不打擋路的可破壞岩石（航道上會傷船的冰刺照打） |
 | `<Gunnery sweep>` | Feature | true |  | now / 立即 | Periscope sweep | 潛望鏡掃視 | sweep：沒目標時來回掃、潛望鏡沿砲口看得更遠 |
@@ -525,7 +525,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Escort chorepriority>` | Value | 40 | 1–? | now / 立即 | Aboard chore priority | 在船上雜務的優先度 |  |
 | `<Escort scooter>` | Feature | true |  | now / 立即 | Take a scooter | 帶推進器 |  |
 | `<Escort freeslots>` | Value | 6 | 0–30 | now / 立即 | Free slots | 空格數 |  |
-| `<Escort keepclear>` | Feature | true |  | now / 立即 | Keep out of the line of fire | 不擋射線 | keepclear）只在和你同一艘船的房間裡、或都在海裡，而且中間沒有牆時才讓 |
+| `<Escort keepclear>` | Feature | true |  | now / 立即 | Keep out of the line of fire | 不擋射線 |  |
 | `<Escort formation>` | Feature | true |  | now / 立即 | Formation | 隊形 |  |
 | `<Escort evacuate>` | Feature | true |  | now / 立即 | Pull out the downed | 拖出倒下的 |  |
 | `<Escort reinforce>` | Feature | true |  | now / 立即 | Send reinforcements | 派援軍 |  |
@@ -549,10 +549,10 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Supplies notice>` | Value | 90 | 0–600 | now / 立即 | Notice before (s) | 提前幾秒提醒 |  |
 | `<Supplies leave>` | Feature | true |  | now / 立即 | Leave on their own | 自己先回船 | leave 不夠的 NPC 自己先回船 |
 | `<Supplies ammo>` | Feature | true |  | now / 立即 | Say when out of ammo | 沒子彈會說 | ammo 沒子彈會說 |
-| `<Sites watch>` | Feature | true |  | now / 立即 | Watch followers for stuck | 跟隨也偵測卡住 | watch 跟隨中的人也偵測卡住 2.20.7： siteidle 在地點（沉船、遺跡、信標站…，友善前哨站和自家哨站除外）的房間裡沒有命令、沒有陪同、救援、破門或探索工作， 閒著（原版的閒晃或找安全地點）這麼多秒就自己回主艦（預設 9 |
-| `<Sites leave>` | Feature | true |  | now / 立即 | Leave a site first | 先離開地點 | leave 要去外面時先離開｜trail 沿對方走過的路跟上｜unsnag 繞過擋住的邊緣｜watch 跟隨中的人也偵測卡住 2.20.7： siteidle 在地點（沉船、遺跡、信標站…，友善前哨站和自家哨站除外）的房間裡沒有命令、沒有陪同、救援、破門或探索工作， 閒著（原版的閒晃或找安全地點）這麼多秒就自己回主艦… |
-| `<Sites trail>` | Feature | true |  | now / 立即 | Follow the trail | 沿路跟上 | trail 沿對方走過的路跟上｜unsnag 繞過擋住的邊緣｜watch 跟隨中的人也偵測卡住 2.20.7： siteidle 在地點（沉船、遺跡、信標站…，友善前哨站和自家哨站除外）的房間裡沒有命令、沒有陪同、救援、破門或探索工作， 閒著（原版的閒晃或找安全地點）這麼多秒就自己回主艦（預設 9 |
-| `<Sites unsnag>` | Feature | true |  | now / 立即 | Unsnag | 繞過卡點 | unsnag 繞過擋住的邊緣｜watch 跟隨中的人也偵測卡住 2.20.7： siteidle 在地點（沉船、遺跡、信標站…，友善前哨站和自家哨站除外）的房間裡沒有命令、沒有陪同、救援、破門或探索工作， 閒著（原版的閒晃或找安全地點）這麼多秒就自己回主艦（預設 9 |
+| `<Sites watch>` | Feature | true |  | now / 立即 | Watch followers for stuck | 跟隨也偵測卡住 | watch 跟隨中的人也偵測卡住 |
+| `<Sites leave>` | Feature | true |  | now / 立即 | Leave a site first | 先離開地點 | leave 要去外面時先離開 |
+| `<Sites trail>` | Feature | true |  | now / 立即 | Follow the trail | 沿路跟上 | trail 沿對方走過的路跟上 |
+| `<Sites unsnag>` | Feature | true |  | now / 立即 | Unsnag | 繞過卡點 | unsnag 繞過擋住的邊緣 |
 | `<Sites siteidle>` | Value | 9 | 0–600 | now / 立即 | Idle at a site (s) | 在地點閒著幾秒回船 |  |
 | `<Sites holdsteer>` | Feature | true |  | now / 立即 | Keep steering into a site | 進地點時持續帶路 | holdsteer 你進了地點、陪同的人還在外面：原版找不到路時由 CWP 一直帶（照你游過的路線），每 3 秒問一次原版有沒有路， 答案要維持 2 秒才換人帶 |
 | `<Sites outsidedoors>` | Feature | true |  | now / 立即 | Open site doors from outside | 從外面開門 | outsidedoors 你從地點的門進去又把外面的門關上：陪同的人從外面按門外的開關（或門本身）打開跟進去。 |
@@ -576,7 +576,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Empties bin>` | Value |  |  | now / 立即 | Empties bin | 空罐箱 | bin：櫃子的標籤/代號/名稱，空白 = 自動選工作檯旁的一般櫃子） |
 | `<Empties interval>` | Value | 600 | 60–7200 | now / 立即 | Routine interval (s) | 日常間隔（秒） |  |
 | `<Empties priority>` | Value | 16 | 1–? | now / 立即 | Priority | 優先度 |  |
-| `<Empties cross>` | Feature | true |  | now / 立即 | Refill at the other place | 到另一處充 | cross）→ 製造機回收（recycle="auto\|off"， 一次最多 batch 批）→ 拆解機（scrap）→ 那一處的空罐箱（bin：櫃子的標籤/代號/名稱，空白 = 自動選工作檯旁的一般櫃子） |
+| `<Empties cross>` | Feature | true |  | now / 立即 | Refill at the other place | 到另一處充 |  |
 | `<Empties batch>` | Value | 4 | 1–8 | now / 立即 | Recycle batches | 一次回收幾批 |  |
 | `<Empties backevery>` | Value | 15 | 0–120 | now / 立即 | Look back every (s) | 每幾秒回頭看 |  |
 | `<Empties origintags>` | Feature | true |  | now / 立即 | Origin tags | 來源標記 | origintags：離港時放錯邊的東西記在物品上（跟著存檔），下次回家帶回（false = 不寫，舊做法） 2.22.1：在家時 &lt;HomeFixes stationtidy&gt; 開著，「原地等」（那一處沒有會充的架子）的空罐不再每一輪寫一行，算在停靠摘要的「要你決定」裡 |

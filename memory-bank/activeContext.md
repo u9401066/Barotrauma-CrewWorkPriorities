@@ -13,7 +13,9 @@
   penalties, merged patches counted per call, the board.kind rule selected by WorkKey.cs and never silent), and
   recheck 5 (G31: no cost named when none lost, escortammo counts loaded rounds and waits for the fetch), and release
   audit 1 (G32: wounded bots recalled again, GoAboard in any sub, recall only for a sendable bot, the missing line's
-  reasons and buckets, the trace after phase 7, the recount's own slot, the dock scope's station-only re-bid, texts).
+  reasons and buckets, the trace after phase 7, the recount's own slot, the dock scope's station-only re-bid, texts), and release audit 2 (G33: the sweep finds the recall job by its
+  lease, so wounded bots really walk aboard; the first check recalls for anyone outside; an unknown helm reason stays
+  unknown; docgen's mention fallback only at a clause start).
   - The departure machine runs at any outpost: recall from the helm (dwell counted from docking, 5-minute round-start
     window), the missing line once with reasons (在路上, 在救人, 走不到, …), held while a player keeps the helm, the
     left-behind line on undock. It needs the board's Job kind; off or isolated hands departures to vanilla with one line.

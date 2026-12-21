@@ -196,7 +196,10 @@ def notes(repo, shipped=None):
     for m in NOTE_RUN.finditer(text[start:]):
         run, section_name, attrs = m.group(1), m.group(2), m.group(3)
         section = section_name.lower()
-        comments = [re.sub(r'\s+', ' ', c).strip() for c in re.findall(r'<!--(.*?)-->', run, re.S)]
+        raw = re.findall(r'<!--(.*?)-->', run, re.S)
+        comments = [re.sub(r'\s+', ' ', c).strip() for c in raw]
+        # The same comments with their line breaks kept (a line's start is a clause's start for the mention fallback).
+        lined = {f: re.sub(r'[ \t]+', ' ', re.sub(r'[ \t]*\r?\n[ \t]*', '\n', c.strip())) for f, c in zip(comments, raw)}
         owned = [comments[-1]]
         for c in reversed(comments[:-1]):
             if set(re.findall(r'<([A-Z]\w*)[\s>]', c)) - {section_name}:
@@ -220,13 +223,35 @@ def notes(repo, shipped=None):
                 general = [c for c in owned if (re.match(r'\w+', c) or [''])[0].lower() not in names]
                 sentence = general[0] if general else owned[0]
             if sentence is None and value in ('true', 'false'):
-                # 2.22.10 audit (release-2): a switch with no "attr：" in its note: the clause from the first mention of the
-                # attribute ("takeover 技能接手：…", "（smell="true"）：…", "awayalerts="true"（預設）：…").
+                # 2.22.10 audit (release-2): a switch with no "attr：" in its note: the clause the attribute opens
+                # ("takeover 技能接手：…", "awayalerts="true"（預設）：…"). Release audit 2 (a2a-4): only a mention at a clause's
+                # start (the comment's or a line's start, after ｜ 。 ； ： 、 ， or a version prefix) outside an open bracket, cut
+                # at the next ｜ or version prefix too; else no note (a mention inside another key's clause described that key).
                 for flat in owned:
-                    hit = re.search(r'(?<![\w<])' + re.escape(attr) + r'(?![\w])', flat)
-                    if hit:
-                        sentence = flat[hit.start():]
+                    flat = lined.get(flat, flat)
+                    for hit in re.finditer(r'(?<![\w<])' + re.escape(attr) + r'(?![\w])', flat):
+                        before = flat[:hit.start()]
+                        if before.count('（') + before.count('(') > before.count('）') + before.count(')'):
+                            continue
+                        if not re.search(r'(?:^|[\n｜。；：、，]|\d+\.\d+\.\d+(?:\.\d+)?[^｜。；：:（(]{0,4}[：:])\s*$', before):
+                            continue
+                        sentence = re.split(r'｜|\s\d+\.\d+\.\d+(?:\.\d+)?\s*[：:]', flat[hit.start():], maxsplit=1)[0]
                         break
+                    if sentence is not None:
+                        break
+                if sentence is not None:
+                    # A bracket the sentence's end cuts open is dropped from its opening on.
+                    sentence = re.split(r'(?<=[。；])', sentence.replace('\n', ' '), maxsplit=1)[0]
+                    depth, cut = 0, None
+                    for i, ch in enumerate(sentence):
+                        if ch in '（(':
+                            if depth == 0:
+                                cut = i
+                            depth += 1
+                        elif ch in '）)' and depth > 0:
+                            depth -= 1
+                    if depth > 0:
+                        sentence = sentence[:cut]
             if sentence is None:
                 continue
             sentence = re.split(r'(?<=[。；])', sentence, maxsplit=1)[0].strip().rstrip('；')

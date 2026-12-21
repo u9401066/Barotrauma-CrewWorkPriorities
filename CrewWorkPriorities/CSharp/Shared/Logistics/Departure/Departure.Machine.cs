@@ -87,13 +87,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The event of this second (pure; checked by cwp:selftest), or none. <paramref name="outside"/>: in Checking and Ready
-        /// the bots the recall would send aboard, else the crew outside (2.22.10 audit departure-3). Idle: a player at the helm for
+        /// The event of this second (pure; checked by cwp:selftest), or none. <paramref name="outside"/>: in Ready the
+        /// bots the recall would send aboard (2.22.10 audit departure-3: no new recall for crew it can't send), else the crew
+        /// outside (release audit 2, a2a-2: Checking starts the first recall for anyone outside, so the downed, the ordered and
+        /// players are named with reasons in the recall and missing lines). Idle: a player at the helm for
         /// <paramref name="dwell"/> s since the dock, docked, after the round's start window and the cooldown, and taken after
         /// the last departure ended (a player who stays at the helm after a departure ended starts no new one until he takes
         /// it again). Then, in this order: undocked; nobody at the helm for <see cref="RecallRelease"/> s (every state: review
-        /// invariants-2, Missing is Held by the helm too, so all aboard never enters Ready without a player there); a bot to
-        /// recall outside (Checking, Ready) or nobody of the crew outside any more (Recalling, Missing).
+        /// invariants-2, Missing is Held by the helm too, so all aboard never enters Ready without a player there); someone of
+        /// the crew outside (Checking), a bot to recall outside (Ready) or nobody of the crew outside any more (Recalling, Missing).
         /// </summary>
         internal static DepartureEvent? NextEvent(DepartureState state, bool docked, double helmFor, double noHelmFor, double roundTime,
             double sinceEnd, bool helmAfterEnd, float dwell, int outside)
@@ -188,9 +190,10 @@ namespace CrewWorkPriorities
             double helmFor = double.IsNaN(helmSince) ? 0 : now - helmSince;
             double noHelmFor = double.IsNaN(noHelmSince) ? 0 : now - noHelmSince;
             bool helmAfterEnd = !double.IsNaN(helmSince) && helmSince >= recallEndedAt;
-            // 2.22.10 audit (departure-3): a departure starts a recall (Checking, Ready → Stepped) only for a bot it can send
-            // aboard; players, bots under orders and the downed outside are named in the missing and left lines only.
-            int asked = state is DepartureState.Checking or DepartureState.Ready ? Sendable() : outside.Count;
+            // 2.22.10 audit (departure-3): once all were aboard (Ready), only a bot it can send aboard starts a recall again.
+            // Release audit 2 (a2a-2): the first check (Checking) counts the whole crew outside, so a downed or ordered bot
+            // or a player outside still gets the recall's key line, the captain's call and the missing line with its reason.
+            int asked = state == DepartureState.Ready ? Sendable() : outside.Count;
             var ev = NextEvent(state, docked != null, helmFor, noHelmFor, now - WorldState.RoundStart, now - recallEndedAt, helmAfterEnd,
                 HomeScope.Settings.RecallDwell, asked);
             string why = ev.HasValue ? WhyOf(ev, player) : null;

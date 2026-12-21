@@ -42,8 +42,10 @@ namespace CrewWorkPriorities
                 return;
             }
             // 2.22.10 audit (departure-1): a job granted on its own free test without the Unfit claim (the departure recall's
-            // walk aboard) keeps a wounded holder; being downed still ends it below.
-            bool fitAsked = !(lease.Plan is BoardJob { Need: not null } && (lease.Need.Claims & FreeClaims.Unfit) == 0);
+            // walk aboard) keeps a wounded holder; being downed still ends it below. Audit 2 (a2a-1): the job is found by its
+            // lease or key, not by Plan (the clearing's Grant sets Plan to the boxed Appraisal for a board-solved Job).
+            var job = lease.Kind == WorkKind.Job ? BoardJobs.OfLease(lease) ?? BoardJobs.Of(lease.Key) : null;
+            bool fitAsked = !(job?.Need != null && (lease.Need.Claims & FreeClaims.Unfit) == 0);
             bool unfit = fitAsked && lease.Hold != LeaseHold.Pinned && lease.Class != WorkClass.Life && Roster.Unfit(bot);
             if (unfit)
             {

@@ -9,6 +9,25 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G33 - 2026-12-21 - 2.22.10 release audit 2: the recall job found by its lease, the first check recalls for anyone outside
+
+- Context: the second release audit of the 2.22.10 candidate (a2a-1..4, all verified).
+- Decision:
+  - `Leases.SweepOne` finds a Job lease's job with `BoardJobs.OfLease` (else `Of(key)`), not through `lease.Plan`: the
+    clearing's Grant sets Plan to the boxed Appraisal for the board-solved Job kind, so G32's wounded-holder exemption
+    never matched and the recall walk cycled grant and Unfit end.
+  - The departure machine's Checking counts the whole crew outside again (a downed or ordered bot or a player starts the
+    recall: key line, captain's call, the missing line with reasons); only Ready (re-stepping after all were aboard)
+    counts `Sendable()`. This narrows G32's "recall only for a Recallable bot" to the re-trigger.
+  - `FreeWhy.Words`: a typed Other whose text has no known fragment stays Other ("unknown reason"), never the caller's
+    fallback (the helm's Busy). ARCHITECTURE A-10.9 says so.
+  - `docgen.py`'s first-mention fallback for switches accepts a mention only at a clause start (comment start, after
+    ｜ 。 ； ： or a version prefix) outside an open bracket, cuts at the next ｜ or version prefix and drops a bracket
+    the cut leaves open; otherwise no note.
+- Effect: the wounded walk aboard; no silent first departure with only unsendable crew outside; no invented helm reason;
+  no misleading rows in docs/generated/SETTINGS.md.
+- Status: done (pre-commit selected checks only, never run in game).
+
 ## G32 - 2026-12-21 - 2.22.10 release audit 1: the recall's free test, reasons and buckets, diagnostics out of the budgets
 
 - Context: the first release audit of the 2.22.10 candidate (23 verified findings: crash-1/2/4, departure-1..5,

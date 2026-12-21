@@ -16,7 +16,7 @@ shipped; the owner tests in play.
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and
   the changelog history folder, constitution v1.0.2 (G24). Batch B kept (48) and five Features (G27); review round
-  (53 findings) fixed in the settle commit (G25, G26); recheck 2 (8 findings, G28); recheck 3 (5 findings, G29); recheck 4 (7 findings, G30); recheck 5 (3 findings, G31); release audit 1 (23 findings, G32). Static checks only; never run in game.
+  (53 findings) fixed in the settle commit (G25, G26); recheck 2 (8 findings, G28); recheck 3 (5 findings, G29); recheck 4 (7 findings, G30); recheck 5 (3 findings, G31); release audit 1 (23 findings, G32); release audit 2 (4 findings, G33). Static checks only; never run in game.
 - [x] **2.22.9** (2026-12-21, tag `v2.22.9` = 7186a72) Off means vanilla (D1): P1/P2, cwp_board legacy and the owner
   picks deleted, 97 restore switches and `<Board claims>` retired, 53 kept (G20-G22); constitution v1.0.1 (G21); review
   round (67 findings). Static checks only.

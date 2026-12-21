@@ -225,7 +225,8 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
   a downed one, one under a player's order or one on the crew's own sortie stays.
 - The recall works in an abandoned outpost (its walk aboard was given up at once there and the bot named "can't get there").
 - A player, a bot under orders or a downed bot stepping out while the pilot waits at the helm no longer starts a new
-  recall with a "we're casting off" call each time; the recall starts only for a bot it can send aboard.
+  recall with a "we're casting off" call each time; once everyone was aboard, a new recall starts only for a bot it can
+  send aboard.
 - Undocking a second after the safety check found someone outside names them; a bot that died or was removed in the
   undock second is no longer named as left behind; no walk aboard is granted toward a sub that has left.
 - The missing line's reasons: "too dangerous" when the walk was refused for risk (not "can't get there"); "busy" for a bot
@@ -242,6 +243,17 @@ server, no unit tests, no play. 2.22.8 and 2.22.9 have not been played either.
   keys whose note has a version prefix or a bracket (dockscope, armoryammo, stationpatient…) and toppriority's shipped
   value; TESTING describes the 2.22.10 recall; the sample player name and a user path are gone from comments and the
   2.22 design doc.
+
+### 2.22.10 second release audit fixes (before release)
+- **A wounded bot's walk aboard now really runs.** The first audit's fix did not take: the walk was ended a second after
+  its grant as "hurt or unfit" and granted again, over and over. It now runs to the end; a downed bot is still only named.
+- When only a downed bot, a bot under orders or a player is outside at the departure check, the recall starts again as in
+  2.22.9: the "we're casting off" call, the recall line and, after `recallwait`, the missing line with each reason. Only
+  after everyone was aboard does a new recall need a bot it can send.
+- The helm's "nobody can go" line in English or Simplified Chinese says "unknown reason" again when the reason text is not
+  recognised, instead of claiming everyone is busy.
+- The settings reference no longer shows notes cut inside a bracket or taken from another setting's clause (Board
+  backlog, ReactorFuel chain, Surgery stretcher and closeup, CloseCombat pierce and toolsdown, the Sites switches).
 
 ### Perf targets T1-T9 (§11)
 No round on 2.22.9 or 2.22.10 exists, so the baseline is the 12-18 round on 2.22.6. 2.22.10 removed the measured worst
