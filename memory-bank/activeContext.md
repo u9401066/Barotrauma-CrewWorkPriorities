@@ -30,6 +30,10 @@
     `OwnFetch` after the board's 3 s grace, `AcrossErrand` skips the abandon pause, `AcrossStuck` feeds
     `HardGatedOnly`, Help off lets a run finish); `fix(2.22.10.1): round hold end lines wait for no restart …`
     (`holdEndPending`, Describe says "預估").
+  - Review round 3 (G37): `fix(2.22.10.1): a wearing-off needle passes the station gate and the leash`
+    (`FirstAidRules.LifeWork`); `fix(2.22.10.1): over-the-dock errand follows the Treat lease, stops with bringacross
+    off`; `fix(2.22.10.1): needle renewal line only once it may be renewed …` (`Surgery.LapseKey`); `fix(2.22.10.1):
+    round hold end lines never contradicted by another player's hold` (`Triage.OtherDown`, master switch, "最多約").
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

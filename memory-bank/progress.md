@@ -21,6 +21,9 @@ shipped; the owner tests in play.
   the renewal threshold; the hold says its start once per fall, keeps a CPR rescue, ends with Triage off. Review
   round 2 (G36, four commits): D1 for the CPR errand's item, the rescuer fetches an across remedy itself when no runner
   takes it (no abandon pause meanwhile), crisis craft from the renewal threshold, restartable hold end lines held back.
+  Review round 3 (G37, four commits): the renewal passes the station gate and the leash (`LifeWork`), the errand follows
+  the Treat lease and stops with bringacross off, the renewal line from the threshold with one deadline per interval,
+  hold end lines never contradicted with two players, the master switch ends a hold.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

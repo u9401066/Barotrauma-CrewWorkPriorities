@@ -9,6 +9,26 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G37 - 2026-12-21 - 2.22.10.1 review round 3: the renewal is life work at every gate, the errand follows the lease, one hold voice
+
+- Context: the third review of the 2.22.10.1 hotfix (10 findings, two pairs of duplicates; all taken).
+- Decision:
+  - One rule decides "life" for the gates that let care past ordinary limits: `FirstAidRules.LifeWork` = `LifeCritical`
+    or `Triage.WearingOff`, used by `MayGo` (station gate, tether), the Treat bar's station gate and Neurotrauma's
+    tether. `LifeCritical` itself stays for `LastResort` and the urgency rules. Off: `WearingOff` is false (D1).
+  - The across errand belongs to the bot that may treat: taken over for the Treat lease holder or when the first
+    rescuer may no longer go; a run is not kept past stale for a rescuer another bot's lease displaced.
+  - Switching `bringacross` off ends an open record as Help off does (a run under way finishes; no own fetch).
+  - The renewal line speaks only once the needle may be renewed; the call's deadline and that line share one crew-wide
+    key per stage.
+  - Round hold: pending end lines drop while any hold runs, a new hold clears them all, a death's line waits while
+    another player is down and says "at most"; an end said in the chat lets the next hold say its start; the master
+    switch counts as "off".
+  - No new switch: fixes to the `bringacross`, `wearoff` and `holdround` Features (Article 14).
+- Effect: four `fix(2.22.10.1)` commits on `dev-2.22`; labels, line texts, notes, CHANGELOG pair and the workshop
+  note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G36 - 2026-12-21 - 2.22.10.1 review round 2: switch-off is 2.22.10, the errand never waits on a second bot, chat lines that stand
 
 - Context: the second review of the 2.22.10.1 hotfix (9 findings, two of them duplicates; all taken).

@@ -110,7 +110,8 @@ mode). Not run in a game.
   to you (not one kept back by the station's cap, the reactor leash or another bot's first-aid task). When the board finds
   no runner within 3 seconds, the medic fetches that item itself; while the errand is on, vanilla's medic giving up on
   the item it can't find on its side no longer benches it for a minute, and switching the Help job off lets a run already
-  under way finish. A surgeon fetches
+  under way finish. When another bot takes over your first-aid task, the errand goes to that bot; switching bringacross
+  off mid-round ends the errand the same way (a run under way finishes, nobody new is sent). A surgeon fetches
   tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
   every copy is locked, banned, or across the dock where no errand can bring it (also once the medic's own fetch failed),
   and for a wearing-off needle it counts from the renewal threshold, not only once the sign is critical. Ownership
@@ -118,13 +119,15 @@ mode). Not run in a game.
   The side rule itself stays: vanilla's search by name really skips a docked outpost (VANILLA-NOTES, Ref R151).
 - **A wearing-off needle is life work** (`<CareFixes wearoff>`). The needle's hold gets a clock (what is left of it at
   0.15 a second, then the sign's growth to critical at about 0.5 a second). Once the needle may be renewed (about 200
-  seconds before it wears off) or after it wore off, renewing it is a Life task with that clock. The renewal rows (`needlerenew`) now put the needle in again about 200 seconds before it
+  seconds before it wears off) or after it wore off, renewing it is a Life task with that clock, and the station's cap,
+  watch and departure recall and the reactor leash no longer keep the medic from it, as for a critical patient. The renewal rows (`needlerenew`) now put the needle in again about 200 seconds before it
   wears off, not 100. A sign the needle holds counts for surgery even below the scanner's threshold; the most urgent
   operation is named first (the tamponade's drain before the ribs). The call to you adds the deadline ("the needle wears
   off in about N seconds, then the tamponade gets worse fast") and comes more often as it nears: every 5 minutes, 2
-  minutes, 45 seconds (as an alert), then every 30 seconds once it is gone. When no operation can be offered (no bed,
-  nobody can operate now, a fight, away from home), the nearest caregiver still tells you the deadline and to renew the
-  needle (not while you are under fire).
+  minutes, 45 seconds (as an alert), then every 30 seconds once it is gone. Once the needle may be renewed, when no
+  operation can be offered (no bed, nobody can operate now, a fight, away from home), the nearest caregiver still tells
+  you the deadline and to renew the needle (not while you are under fire); the deadline goes out once per interval,
+  whichever line carries it.
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
@@ -137,12 +140,16 @@ mode). Not run in a game.
   seconds passed without the hold starting again, with the time left then), not when you get up, leave or vanilla's
   clock stops; the round then ends about 45 seconds later.
   After an end the hold waits 30 seconds before it may start again. Ending the round yourself still works at once.
+  With two players or more, no end line goes out while another player's hold runs, and a death's line also waits 30
+  seconds while someone else is down; it says "at most about N seconds" (a respawn may stop the clock). Once an end
+  was said, a new hold says its start again. Switching CWP off ends a hold too.
 
 ### What to watch in F3
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
   A refusal line now says `在碼頭另一側，正在送過來` for the item the runner is bringing, and the runner's line is
   `[CWP 協作] 醫療補給：<runner> 替 <patient> 從碼頭另一側拿 …`.
-- `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換` when the deadline is said without the surgery call.
+- `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換` when the deadline is said without the surgery call (only once
+  the needle may be renewed).
 - `[CWP 給藥] 提醒：… 胸針快沒了 …` adds `約 N 秒後<sign>危急`.
 - `[CWP 急救] <medic>：沒人能從碼頭另一側送 <item>，自己去拿（…）` when no runner took the errand, and
   `… 自己去碼頭另一側拿 <item> 沒拿到 … → 工作板再找人` when that fetch failed.
@@ -163,6 +170,11 @@ mode). Not run in a game.
   (D1); `Resuscitation.Across.cs` (split from Runner.cs: `AskAcross`, `AcrossErrand`, `AcrossStuck`, the rescuer's own
   fetch `OwnFetch`/`SettleOwn`); `RescueGate.AbandonPostfix` skips the pause for an across errand; the crisis-craft
   `lifeCase` adds `Triage.WearingOff`; `Triage.Round.cs` holds back restartable end lines (`holdEndPending`).
+- Review round 3: `FirstAidRules.LifeWork` (`LifeCritical` or `Triage.WearingOff`) for `MayGo`'s station gate and
+  tether, the Treat bar's station gate and Neurotrauma's tether; `AskAcross` hands the record to the Treat lease holder
+  or when the first rescuer may no longer go; `RunnerTick` and `OwnFetch` honour bringacross off; `Surgery.Renew` waits
+  for `WearingOff` and shares `LapseKey` with the bed call; `Triage.OtherDown`, pending end lines dropped while any hold
+  runs; `HoldRound` runs before CWP's master switch.
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.lapsed`, `care.bed.renew`, `care.roundhold.start`,
   `care.roundhold.end.*`.
 
