@@ -27,7 +27,11 @@ namespace CrewWorkPriorities
             if (f != null && !f.Across) { return false; }
             if (f != null && f.Rescuer != rescuer)
             {
-                if (now - f.Decided < AcrossStale) { return true; } // R20 instance: the patient's record, another caregiver asked first
+                // R20 instance: the patient's record, another caregiver asked first. Review round 3 (correct-r3-2): taken over
+                // when the asker now holds the patient's Treat lease (BringAcross lets no one else ask then) or the first one may
+                // no longer go there, so the item isn't brought to hands that may not treat.
+                if (now - f.Decided < AcrossStale && !Patients.LeasedTo(rescuer, patient) && f.Rescuer != null && !f.Rescuer.Removed &&
+                    !f.Rescuer.IsDead && FirstAidRules.MayGo(f.Rescuer, patient)) { return true; }
                 EndFetch(f, $"換 {rescuer.Name} 救");
                 f = null;
             }
@@ -76,6 +80,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void OwnFetch(Fetch f, double now)
         {
+            // Review round 3 (correct-r3-3): never over the dock with <CareFixes bringacross> off (RunnerTick drops the record too).
+            if (!Fixes.CareBringAcross.On) { return; }
             if (OwnFetching(f) || (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry)) { return; }
             var item = f.Item;
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !Config.IsManagedBot(f.Rescuer) ||

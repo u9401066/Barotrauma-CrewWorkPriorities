@@ -252,17 +252,23 @@ namespace CrewWorkPriorities
                     }
                     // Review round 2 (correct-r2-5): Help switched off: no new runner, but a run already carrying it (or the
                     // rescuer's own fetch) is left to finish, as HelpEnded does; the record goes without stopping it.
-                    if (!WorkBoard.IsOn(WorkKind.Help))
+                    // Review round 3 (correct-r3-3): the same when <CareFixes bringacross> is switched off: no Help task, no own
+                    // fetch over the dock from then on (2.22.10); a run under way finishes.
+                    if (!WorkBoard.IsOn(WorkKind.Help) || !Fixes.CareBringAcross.On)
                     {
                         fetches.Remove(f.Patient);
-                        ResolveHelp(f, "工作板的幫忙交給原版");
+                        ResolveHelp(f, Fixes.CareBringAcross.On ? "工作板的幫忙交給原版" : "bringacross 關了");
                         continue;
                     }
                     SettleOwn(f, now);
                     // Review round 2 (medical-r2-2): the gate may stop asking for a while (a pause, a rescue under way); a run
-                    // under way for a hold that wears off or a life at stake is kept until it arrives.
+                    // under way for a hold that wears off or a life at stake is kept until it arrives. Review round 3
+                    // (correct-r3-2): not while another bot holds the patient's Treat lease: the item would reach hands that
+                    // may not treat; the record then ends when it goes stale, and the holder asks for its own.
                     bool going = Teamwork.LifeSaverComing(f.Patient) || OwnFetching(f);
-                    if (now - f.Decided > AcrossStale && !(going && (Triage.WearingOff(f.Patient) || FirstAidRules.LifeCritical(f.Patient))))
+                    var treats = Leases.Holder(Patients.TreatKey(f.Patient))?.Bot;
+                    bool otherTreats = treats != null && treats != f.Rescuer && !treats.Removed && !treats.IsDead;
+                    if (now - f.Decided > AcrossStale && (otherTreats || !(going && (Triage.WearingOff(f.Patient) || FirstAidRules.LifeCritical(f.Patient)))))
                     {
                         EndFetch(f, "不用再送了");
                         continue;
