@@ -1057,7 +1057,7 @@
   <cwp.setting.carefixes.roundclock>全员倒下时照回合钟算急</cwp.setting.carefixes.roundclock>
   <cwp.setting.carefixes.roundclock.desc>所有玩家都倒下、原版 120 秒回合钟在跑时，倒下玩家的急救、帮忙拿、抬人工作改用这个时间，算救命；伤势描述说回合何时结束。关：只看死亡预估。</cwp.setting.carefixes.roundclock.desc>
   <cwp.setting.carefixes.holdround>全员倒下但还在救时延长回合</cwp.setting.carefixes.holdround>
-  <cwp.setting.carefixes.holdround.desc>有我们的 bot 正在救还有救的倒下玩家时，回合钟停在剩 45 秒，一回合最多延长 300 秒；开始（每次倒下一次）和结束在聊天室说，玩家醒来不说。要回合钟和伤势预测开着。关：原版，最后一个玩家倒下 120 秒后结束。</cwp.setting.carefixes.holdround.desc>
+  <cwp.setting.carefixes.holdround.desc>有我们的 bot 正在救还有救的倒下玩家时，回合钟停在剩 45 秒，一回合最多延长 300 秒；开始（每次倒下一次；醒来不到 30 秒又倒下算同一次）和结束在聊天室说，玩家醒来不说。要回合钟和伤势预测开着。关：原版，最后一个玩家倒下 120 秒后结束。</cwp.setting.carefixes.holdround.desc>
   <cwp.setting.carefixes.deusizine>神效剂只在大失血用</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室颤动、心跳停止）才要神效剂，需要医疗技能 72。关：旧规则。</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>石膏前先用绷带</cwp.setting.carefixes.castbandage>
