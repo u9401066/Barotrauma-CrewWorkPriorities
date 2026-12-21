@@ -10,9 +10,10 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.22.10.1 (play 12-21): vanilla's round clock when every player is down. GameServer.Update counts EndRoundTimer up
-    /// while every connected client not in free cam is dead or incapacitated, and ends the round at EndRoundDelay: 120 s when
-    /// nobody can respawn (the chat line CrewDeadNoRespawns) or, in a campaign, while one of them is down but alive (Ref
-    /// R152). The only player collapsed at 21:40:58 and the round ended at 21:42:58 while CWP said "about 3 minutes until
+    /// while every connected client not in free cam is dead or incapacitated, and ends the round at EndRoundDelay: 120 s under
+    /// Permadeath (down or dead), with AutoRestart while one of them is down but alive, when nobody can respawn (the chat line
+    /// CrewDeadNoRespawns; also once all are dead, campaign included) or, in a campaign that can still respawn, while one of
+    /// them is down but alive (Ref R152; the branch order is in VANILLA-NOTES). The only player collapsed at 21:40:58 and the round ended at 21:42:58 while CWP said "about 3 minutes until
     /// death". &lt;CareFixes roundclock&gt; prices a downed player by that clock (<see cref="RoundLeft"/>: the Treat, Help and
     /// Carry clocks, Describe); &lt;CareFixes holdround&gt; holds it at <see cref="HoldKeep"/> seconds while a bot of ours
     /// is working on him and he can still be saved, at most <see cref="HoldMax"/> seconds a round, said in the chat when it

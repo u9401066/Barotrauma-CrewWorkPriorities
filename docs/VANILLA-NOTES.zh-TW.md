@@ -623,9 +623,17 @@ flowchart TD
 
 - **所有玩家都倒下、也沒有人能重生時，回合會在 120 秒後結束。** 「倒下」是原版的 `IsIncapacitated`（昏迷也算，不只死亡）；
   只要有一個連線的人在用自由視角，回合就不會結束（鐘不走：原版的條件是「每個人都不在自由視角而且倒下」）。
-  條件成立時 `GameServer.Update` 一直累加 `EndRoundTimer`（開始時聊天室說 `CrewDeadNoRespawns`），只要有一個玩家醒來就歸零；戰役中有人倒下但還活著是 120 秒，全部死亡是 2 秒。沒有人連線的伺服器也一樣，測試通道會阻止這種情況。
-  `EndRoundTimeRemaining` 是公開的。2.22.10.1 起 CWP 用它替倒下的玩家計價（`<CareFixes roundclock>`），有 bot 在救時把它停在剩 45 秒
-  （`<CareFixes holdround>`，一回合最多 300 秒）。（Ref R152）
+  條件成立時 `GameServer.Update` 一直累加 `EndRoundTimer`，到 `EndRoundDelay` 就結束回合；`EndRoundDelay` 取第一個成立的分支，順序是：
+  1. 永久死亡（`RespawnMode.Permadeath`）：120 秒，倒下或死亡都一樣（「沒有及時取得新角色」）。
+  2. `AutoRestart`：有人倒下但還活著是 120 秒，全部死亡是 5 秒。
+  3. （不是戰役、船到了出口或終點哨站：5 秒，不管玩家有沒有倒下。）
+  4. 沒有人能重生（沒有 `RespawnManager`，或兩隊的 `CanRespawnAgain` 都是 false）：120 秒，聊天室說 `CrewDeadNoRespawns`；
+     全部死亡也一樣，戰役也是（12-21 那一回合）。
+  5. 還能重生的戰役：有人倒下但還活著是 120 秒，全部死亡是 2 秒。
+  6. 其他情況計時歸零；只要有一個玩家醒來也是歸零。
+
+  沒有人連線的伺服器也一樣，測試通道會阻止這種情況。`EndRoundTimeRemaining` 是公開的。2.22.10.1 起 CWP 用它替倒下的玩家計價
+  （`<CareFixes roundclock>`，只算 120 秒的分支），有 bot 在救時把它停在剩 45 秒（`<CareFixes holdround>`，一回合最多 300 秒）。（Ref R152）
 - **停用 AI 的角色不再算是 bot**（`IsBot`）。離所有玩家太遠時會完全停止更新，健康狀況也不會變化。
 - **地點可能自己受損**：回合開始 60 秒後，承受不住水壓的牆會隨機受損（`SubmarineBody.UpdateDepthDamage`）。
   測試用的信標站一直淹水，但還沒有確認是不是這個原因。站裡沒有 bot 時也會淹水，所以先確認，再懷疑是 bot 造成的。

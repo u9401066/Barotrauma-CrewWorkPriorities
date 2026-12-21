@@ -841,12 +841,21 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 
 - **When every player is down and nobody can respawn, the round ends after 120 seconds.** "Down" is vanilla's
   `IsIncapacitated` (out cold counts, not only dead); any connected client in free cam keeps the round going (the
-  clock does not run: vanilla's test is "every client not in free cam and down"). `GameServer.Update` adds to
-  `EndRoundTimer` while that holds (the chat line `CrewDeadNoRespawns` when it starts) and resets it to 0 as soon as one
-  player is up again; in a campaign it is 120 s while one of them is down but alive, 2 s once all are dead. An empty
-  server counts as well; the test harness prevents that. `EndRoundTimeRemaining` is public. Since 2.22.10.1 CWP prices a
-  downed player by it (`<CareFixes roundclock>`) and holds it at 45 s while a bot works on him (`<CareFixes holdround>`,
-  300 s a round). (Ref R152)
+  clock does not run: vanilla's test is "every client not in free cam and down or dead"). While that holds,
+  `GameServer.Update` adds to `EndRoundTimer` and ends the round at `EndRoundDelay`, taken from the first branch that
+  applies, in this order:
+  1. Permadeath (`RespawnMode.Permadeath`): 120 s, whether the players are down or dead ("did not acquire new characters
+     in time").
+  2. `AutoRestart`: 120 s while one of them is down but alive, 5 s once all are dead.
+  3. (Outside a campaign, the sub at the exit or the end outpost reached: 5 s, players down or not.)
+  4. Nobody can respawn (no `RespawnManager`, or `CanRespawnAgain` false for both teams): 120 s with the chat line
+     `CrewDeadNoRespawns`, also once all are dead, in a campaign too (the 12-21 round).
+  5. A campaign where respawning is still possible: 120 s while one of them is down but alive, 2 s once all are dead.
+  6. Otherwise the timer goes back to 0, as it does as soon as one player is up again.
+
+  An empty server counts as well; the test harness prevents that. `EndRoundTimeRemaining` is public. Since 2.22.10.1
+  CWP prices a downed player by it (`<CareFixes roundclock>`, only the 120 s branches) and holds it at 45 s while a bot
+  works on him (`<CareFixes holdround>`, 300 s a round). (Ref R152)
 - **Characters whose AI is switched off no longer count as bots** (`IsBot`). Far from all players they're switched
   off completely, and their health isn't updated.
 - **Stations can get damaged on their own:** from 60 s into the round, walls that can't withstand the depth are
