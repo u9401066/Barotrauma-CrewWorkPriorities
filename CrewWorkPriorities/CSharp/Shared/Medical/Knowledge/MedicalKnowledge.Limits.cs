@@ -115,17 +115,25 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.1 review round 6 (medical-r6-1): the strength an entry starts from on this patient: its from, or
-        /// <see cref="RenewSwing"/> lower for a renewal (a temporary entry whose forbids names a marker with a limit,
+        /// <see cref="RenewSwing"/> lower for a renewal (a temporary entry whose forbids names a hold marker with a limit,
         /// "needlec:30", while that marker is on the patient: the hold is in and the row renews it), so the renewal isn't
         /// offered only on Neurotrauma's high step. A first needle still waits for the row's own from. No health: the from.
+        /// Review round 7 (correct-r7-1, medical-r7-1): only with &lt;CareFixes needlerenew&gt; and &lt;CareFixes wearoff&gt;
+        /// on (off: 2.22.10's from, D1).
         /// </summary>
         private static float FromOn(Remedy r, CharacterHealth health) =>
-            r.From > RenewSwing && health != null && Renews(r, health) ? r.From - RenewSwing : r.From;
+            r.From > RenewSwing && health != null && Fixes.CareNeedleRenew.On && Fixes.CareWearOff.On && Renews(r, health) ? r.From - RenewSwing : r.From;
 
-        /// <summary>The entry renews a hold that is in now (<see cref="FromOn"/>).</summary>
+        /// <summary>
+        /// The entry renews a hold that is in now (<see cref="FromOn"/>). Review round 7 (correct-r7-1, medical-r7-1): only a
+        /// forbids pair whose id is a hold marker (<see cref="Triage.IsHoldMarker"/>: needlec); before, any marker counted, so
+        /// Neurotrauma's saline and Ringer's (bloodpressure:110, always above 0 on the living) started at blood loss 28 and
+        /// morphine and opium (anesthesia:10 after any painkiller) at traumatic shock 28, with every switch off.
+        /// </summary>
         private static bool Renews(Remedy r, CharacterHealth health) =>
             r.Temporary && r.Forbids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Any(p => p.IndexOf(':') > 0 && Strength(health, p.Substring(0, p.IndexOf(':')).Trim().ToIdentifier()) > 0f);
+                .Where(p => p.IndexOf(':') > 0).Select(p => p.Substring(0, p.IndexOf(':')).Trim().ToIdentifier())
+                .Any(id => Triage.IsHoldMarker(id) && Strength(health, id) > 0f);
 
         /// <summary>
         /// What to say about it instead of a treatment (medical.xml &lt;Chronic&gt;; one with from only at that strength:

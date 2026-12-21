@@ -199,6 +199,20 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>
+        /// 2.22.10.1 review round 7 (correct-r7-1, medical-r7-1): the identifier is the marker of a hold that wears off
+        /// (<see cref="Sign.HeldBy"/> of a sign it doesn't stop: needlec), for MedicalKnowledge's renewal rows.
+        /// </summary>
+        internal static bool IsHoldMarker(Identifier id)
+        {
+            if (id.IsEmpty) { return false; }
+            foreach (var s in Rows)
+            {
+                if (!s.Stops && s.HeldBy.Length > 0 && id == s.HeldBy) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The patient's deadline for the board: the death forecast or, sooner, a hold's lapse or (a downed player) the round's end.</summary>
         internal static double Deadline(Character c) => Math.Min(Of(c).Death, Math.Min(LapseClock(c), RoundLeft(c)));
 

@@ -1,0 +1,73 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.22.10.1: the medrules steps for a hold that wears off (Neurotrauma's chest needle) and the renewal's lower start
+    /// (split from DevTest.MedRules.cs at review round 7). Asked as that file's steps are: set, ask, check, put back.
+    /// </summary>
+    internal static partial class DevTest
+    {
+        /// <summary>
+        /// 2.22.10.1 review round 7 (correct-r7-1, medical-r7-1): the renewal's 2 lower start is only for a hold marker
+        /// (needlec). Saline and Ringer's forbid bloodpressure:110, which is above 0 on every living patient: at blood loss 29
+        /// with blood pressure 100 neither is given (their from is 30, with every switch on or off).
+        /// </summary>
+        private static void SwingRules(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            if (Afflict(p, "bloodloss", 29f, t) == null || Afflict(p, "bloodpressure", 100f, t) == null) { return; }
+            Afflict(p, "afsaline", 0f, t);
+            Afflict(p, "afringerssolution", 0f, t);
+            var fluids = Ask(p, u, null);
+            Check("失血 29、血壓 100：還不到 30，食鹽水、林格氏液都不給（血壓不是換針的標記）",
+                !Offers(fluids, "antibloodloss1") && !Offers(fluids, "ringerssolution"), Offered(fluids));
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review round 5 (medical-r5-1, play 12-21): a needle that may be renewed (needlec 25) holding a tamponade at
+        /// 7, below vanilla's treatment threshold, at full vitality: vanilla says "no target" without calling it minor; with
+        /// &lt;CareFixes wearoff&gt; on the first-aid check takes the renewal on (with it off: vanilla's no). Asked only where the
+        /// gates after the rules let this user go (the needle at hand, the Treat lease), so the answer is the rule's own.
+        /// </summary>
+        private static void RenewTarget(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            Afflict(p, "pneumothorax", 0f, t);
+            Afflict(p, "needlec", 25f, t);
+            if (Afflict(p, "tamponade", 7f, t) == null || u.AIController is not HumanAIController ai) { return; }
+            p.CharacterHealth.CalculateVitality();
+            Triage.Forget(p);
+            bool renew = Triage.WearingOff(p);
+            if (!AIObjectiveRescueAll.IsValidTargetForAI(p, ai, false) || (renew && !(RescueGate.Allows(u, p) && FirstAidRules.MayGo(u, p))))
+            {
+                Log($"略過換針目標的檢查：{u.Name} 現在不能去處理 {p.Name}（急救閘門、工作板或 vanilla 的目標條件）", Color.Orange);
+                return;
+            }
+            bool target = false, minor = false;
+            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target, __runOriginal: true);
+            RescueGate.ClearWait(u, p);
+            Check($"針快退了（心包填塞 7、needlec 25，生命值滿，vanilla 說不是急救目標）：{(renew ? "CWP 還是當急救目標，去換針" : "<CareFixes wearoff> 關著，照 vanilla")}",
+                target == renew && !minor, $"要換針={renew} 目標={target} 輕傷={minor}");
+            RenewLowStep(p, u, t);
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review round 6 (medical-r6-1): Neurotrauma swings a held tamponade around 5 (4.3/6.3); on the low step
+        /// (4.3, needlec 25) the renewal is still offered (with &lt;CareFixes needlerenew&gt; on and the skill for it; off: the
+        /// old row, never while the needle is in). Review round 7 (medical-r7-1): and &lt;CareFixes wearoff&gt; on (off: the
+        /// row's own from 5, as in 2.22.10).
+        /// </summary>
+        private static void RenewLowStep(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            var torso = p.AnimController.GetLimb(LimbType.Torso);
+            if (torso == null || Afflict(p, "tamponade", 4.3f, t) == null) { return; }
+            var row = MedicalKnowledge.RemediesFor("tamponade".ToIdentifier()).FirstOrDefault(r => r.Item == "needle" && r.Source == MedicalKnowledge.Source.Table);
+            bool expect = Fixes.CareNeedleRenew.On && Fixes.CareWearOff.On && row != null && MedicalKnowledge.Skilled(row, u);
+            var offered = Ask(p, u, torso);
+            Check($"針還在、心包填塞跳到低的一步（4.3、needlec 25）：{(expect ? "照樣給換針" : "不給（needlerenew 或 wearoff 關著，或技能不到）")}",
+                Offers(offered, "needle") == expect, Offered(offered));
+        }
+    }
+}
