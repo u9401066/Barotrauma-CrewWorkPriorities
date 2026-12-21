@@ -110,14 +110,14 @@ namespace CrewWorkPriorities
             }
             if (f != null && f.Rescuer != rescuer) { EndFetch(f, $"換 {rescuer.Name} 救"); f = null; }
             if (f == null) { fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient }; }
-            // Review round 6 (correct-r6-1): an errand over the dock whose patient now needs CPR starts the CPR clock fresh: its
-            // Since (when the errand began), unpriced runner trip and own failed fetch would make this the moment to fetch a
-            // second copy while the runner still brings the first. Since is now, not NaN: Act(Runner) returns early for a
-            // published task and would never set it. The LifeSaver run and the Help task stay, so the runner keeps coming.
+            // Review rounds 6/8 (correct-r6-1, r8-1): an errand over the dock whose patient now needs CPR starts the CPR clock fresh
+            // and prices the run under way (none: the best runner's), as neither RunnerKnown nor Act(Runner) does later: unpriced,
+            // overdue was CallWait alone and the rescuer left CPR after 20 s for a second copy while the runner brought the first.
             if (f.Across)
             {
                 f.Since = now;
-                f.RunnerTrip = float.PositiveInfinity;
+                f.RunnerTrip = Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == patient) is var run && run.Runner != null ? Teamwork.RunSeconds(run.Runner, run.Item, rescuer) : float.PositiveInfinity;
+                if (float.IsInfinity(f.RunnerTrip)) { Teamwork.RunnerFor(rescuer, patient, ids, item, out f.RunnerTrip); }
                 f.OwnFailed = double.NaN;
                 f.Told = false;
             }
