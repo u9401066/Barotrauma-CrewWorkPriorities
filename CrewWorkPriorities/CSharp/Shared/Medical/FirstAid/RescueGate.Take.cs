@@ -56,23 +56,32 @@ namespace CrewWorkPriorities
         /// the consumer's own, the other place's only while the consumer has none usable at home), not in anyone's hands. Null:
         /// none, the switch off, or our station not joined. An errand fetches that very item (vanilla's search by identifier
         /// would not cross the dock). 2.22.10.1 review (medical-r1-1): a nearer painkiller no longer beats the needle further away.
+        /// Review round 8 (correct-r8-2): one next to a source of harm as <see cref="Reachable"/>'s last resort, for a patient
+        /// whose life is at stake now and only when no safe one of any of <paramref name="ids"/> is there (as
+        /// <see cref="NearestTakeable"/>); correct-r8-4: none for a treatment away.
         /// </summary>
         internal static Item NearestAcross(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient)
         {
             if (!Fixes.CareBringAcross.On || rescuer == null || ids == null || ids.Count == 0 || HomeScope.Station == null || !HomeScope.Joined) { return null; }
             RefreshAboard();
-            var (side, consumer) = Where(rescuer, patient);
+            var (_, consumer) = Where(rescuer, patient, out var place);
+            return Across(ids, rescuer, patient, place, consumer, false) ?? (LastResort(patient) ? Across(ids, rescuer, patient, place, consumer, true) : null);
+        }
+
+        /// <summary><see cref="NearestAcross"/>'s search, next to a source of harm too when <paramref name="risky"/>.</summary>
+        private static Item Across(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient, HomePlace place, HomePlace consumer, bool risky)
+        {
             foreach (var id in ids)
             {
                 if (!Aboard(id, out var items)) { continue; }
                 // The consumer's own anywhere at home: then the other place's stays where it is.
-                bool own = items.Any(i => i.GetRootInventoryOwner() is not Character && Loose(i, rescuer, false) && Lying(i) != HomePlace.Away && Owner(i) == consumer);
+                bool own = items.Any(i => i.GetRootInventoryOwner() is not Character && Loose(i, rescuer, risky) && Lying(i) != HomePlace.Away && Owner(i) == consumer);
                 Item best = null;
                 float bestDistance = float.MaxValue;
                 foreach (var item in items)
                 {
-                    if (item.GetRootInventoryOwner() is Character || !Loose(item, rescuer, false) ||
-                        !HomeScope.RescueAcross(Lying(item), side, HomeScope.Origin(item, quiet: true), consumer, own)) { continue; }
+                    if (item.GetRootInventoryOwner() is Character || !Loose(item, rescuer, risky) ||
+                        !HomeScope.RescueAcross(Lying(item), place, HomeScope.Origin(item, quiet: true), consumer, own)) { continue; }
                     float d = Microsoft.Xna.Framework.Vector2.DistanceSquared(item.WorldPosition, (patient ?? rescuer).WorldPosition);
                     if (d < bestDistance)
                     {
@@ -126,10 +135,10 @@ namespace CrewWorkPriorities
         {
             int count = ReachableCount(id, rescuer);
             if (!Fixes.CareBringAcross.On || rescuer == null || HomeScope.Station == null || !HomeScope.Joined || !Aboard(id, out var items)) { return count; }
-            var (side, consumer) = Where(rescuer, null);
+            var (_, consumer) = Where(rescuer, null, out var place);
             bool own = count > 0 || items.Any(i => i.GetRootInventoryOwner() is not Character && Loose(i, rescuer, false) && Lying(i) != HomePlace.Away && Owner(i) == consumer);
             return count + items.Count(i => i.GetRootInventoryOwner() is not Character && Loose(i, rescuer, false) &&
-                HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, own));
+                HomeScope.RescueAcross(Lying(i), place, HomeScope.Origin(i, quiet: true), consumer, own));
         }
     }
 }

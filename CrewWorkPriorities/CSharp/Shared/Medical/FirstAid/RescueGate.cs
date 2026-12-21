@@ -300,11 +300,18 @@ namespace CrewWorkPriorities
         /// it always did) and whose medicine it is: the station's own for one of its dwellers, the crew's (the sub's) for
         /// everyone else.
         /// </summary>
-        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient)
+        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient) => Where(rescuer, patient, out _);
+
+        /// <summary>
+        /// <see cref="Where(Character, Character)"/>, and <paramref name="place"/>: the treatment's place as it is, away not
+        /// counted as the sub. Review round 8 (correct-r8-4): what <see cref="HomeScope.RescueAcross"/> is given, so nothing is
+        /// brought over the dock for a treatment away (a connected sub of another team or type).
+        /// </summary>
+        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient, out HomePlace place)
         {
             var hull = patient?.CurrentHull ?? rescuer.CurrentHull;
-            var side = HomeScope.PlaceOf(hull?.Submarine ?? rescuer.Submarine);
-            return (side == HomePlace.Away ? HomePlace.Sub : side, patient != null && HomeScope.IsDweller(patient) ? HomePlace.Station : HomePlace.Sub);
+            place = HomeScope.PlaceOf(hull?.Submarine ?? rescuer.Submarine);
+            return (place == HomePlace.Away ? HomePlace.Sub : place, patient != null && HomeScope.IsDweller(patient) ? HomePlace.Station : HomePlace.Sub);
         }
 
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>

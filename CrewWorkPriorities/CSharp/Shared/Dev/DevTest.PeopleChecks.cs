@@ -48,6 +48,13 @@ namespace CrewWorkPriorities
                 HomeScope.RescueAcross(station, sub, station, sub, false) && !HomeScope.RescueAcross(station, sub, station, sub, true));
             Check("救命送過來：外面的東西、或在外面治療的 → 不送",
                 !HomeScope.RescueAcross(away, station, away, sub, false) && !HomeScope.RescueAcross(sub, away, sub, sub, false));
+            // Review round 8 (correct-r8-2): the copies no rescue reaches, which the crisis craft makes (RescueGate.HardGatedOnly).
+            Check("救命拿不到：放在危險源旁、病人還不算危急（這一側、碼頭另一側都沒人拿）→ 算拿不到，危機製作會做",
+                RescueGate.Stuck(RescueGate.Miss.Unsafe, false) && RescueGate.Stuck(RescueGate.Miss.Unsafe, true));
+            Check("救命拿不到：碼頭另一側，有跑腿送得過來 → 拿得到；送不過來（在外面治療、沒人跑、自己去拿也失敗）→ 拿不到",
+                !RescueGate.Stuck(RescueGate.Miss.OtherSide, true) && RescueGate.Stuck(RescueGate.Miss.OtherSide, false));
+            Check("救命拿不到：在隊友身上、在製造機的成品槽 → 不算拿不到",
+                !RescueGate.Stuck(RescueGate.Miss.InPocket, false) && !RescueGate.Stuck(RescueGate.Miss.FabOutput, false));
 
             // The sub first for work that goes one by one: the ward round's next visit, the medic's standby bed.
             var places = new[] { (Name: "哨站病床", Place: station), (Name: "船上病床", Place: sub), (Name: "哨站二號", Place: station) };

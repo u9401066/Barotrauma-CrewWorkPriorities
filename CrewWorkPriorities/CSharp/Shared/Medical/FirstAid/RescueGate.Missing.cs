@@ -187,8 +187,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): every copy of the remedy at home is out of this rescue's reach in a way no
-        /// errand solves: locked away, banned, or on the other side of the dock where no errand can bring it (the Help kind or
-        /// the CPR runner off, our station not joined, or not that place's to give: <see cref="HomeScope.RescueAcross"/>). Life-critical crafting then counts it as missing (MedicalKnowledge.Assess: play 12-21 made
+        /// errand solves (<see cref="Stuck"/>): locked away, banned, next to a source of harm for a patient who is no last resort,
+        /// or on the other side of the dock where no errand can bring it (the Help kind or the CPR runner off, our station not
+        /// joined, a treatment away, or not that place's to give: <see cref="HomeScope.RescueAcross"/>). Life-critical crafting then counts it as missing (MedicalKnowledge.Assess: play 12-21 made
         /// deusizine but no needle, "the needles are aboard"). False with the switch off, when the rescuer carries one, or none is known.
         /// </summary>
         internal static bool HardGatedOnly(Identifier id, Character rescuer, Character patient)
@@ -197,8 +198,9 @@ namespace CrewWorkPriorities
             if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return false; }
             RefreshAboard();
             if (!Aboard(id, out var list)) { return false; }
-            var (side, consumer) = Where(rescuer, patient);
+            var (side, consumer) = Where(rescuer, patient, out var place);
             bool runner = WorkBoard.IsOn(WorkKind.Help) && Resuscitation.Settings.Runner;
+            bool last = LastResort(patient);
             bool any = false;
             foreach (var i in list)
             {
@@ -207,15 +209,25 @@ namespace CrewWorkPriorities
                 var why = ItemGate(i, rescuer, patient, side, consumer, out _);
                 // 2.22.10.1 review (correct-r1-6): across counts as reachable only when an errand could bring that copy. Round 2
                 // (medical-r2-1): nor when its errand found no runner and the rescuer's own fetch of it failed (AcrossStuck).
-                // Round 4 (correct-r4-1): the same for a patient at CPR (CprAcrossStuck).
-                bool stuck = why == Miss.OtherSide && (!runner || HomeScope.Station == null || !HomeScope.Joined ||
-                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false) ||
-                    Resuscitation.AcrossStuck(patient, id) || Resuscitation.CprAcrossStuck(patient, id));
-                if (why == null || !(why == Miss.Locked || why == Miss.Banned || stuck)) { return false; }
+                // Round 4 (correct-r4-1): the same for a patient at CPR (CprAcrossStuck). Round 8 (correct-r8-2, r8-4): nor one
+                // next to a source of harm unless the patient is a last resort (NearestAcross's rule), nor for a treatment away.
+                bool errand = why == Miss.OtherSide && runner && HomeScope.Station != null && HomeScope.Joined && Loose(i, rescuer, risky: last) &&
+                    HomeScope.RescueAcross(Lying(i), place, HomeScope.Origin(i, quiet: true), consumer, false) &&
+                    !Resuscitation.AcrossStuck(patient, id) && !Resuscitation.CprAcrossStuck(patient, id);
+                if (why == null || !Stuck(why.Value, errand)) { return false; }
                 any = true;
             }
             return any;
         }
+
+        /// <summary>
+        /// 2.22.10.1 (checked by cwp:selftest, pure): a copy that stops at <paramref name="why"/> is out of every rescue's reach:
+        /// locked away or banned; on the other side of the dock with no <paramref name="errand"/> to bring it; or (review round
+        /// 8, correct-r8-2) next to a source of harm, which <see cref="ItemGate"/> says only for a patient who is no last resort
+        /// and nobody takes for him (on the treatment's side or over the dock). In a pocket or a machine's output: it can be had.
+        /// </summary>
+        internal static bool Stuck(Miss why, bool errand) =>
+            why == Miss.Locked || why == Miss.Banned || why == Miss.Unsafe || (why == Miss.OtherSide && !errand);
 
         /// <summary>The gate one item stops at, in <see cref="MayTake"/>'s order (null: it may be taken).</summary>
         private static Miss? ItemGate(Item item, Character rescuer, Character patient, HomePlace side, HomePlace consumer, out string holder)
