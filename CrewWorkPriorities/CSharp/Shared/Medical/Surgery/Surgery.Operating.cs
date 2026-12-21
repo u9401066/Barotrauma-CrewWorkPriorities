@@ -347,8 +347,9 @@ namespace CrewWorkPriorities
             {
                 int have = Carried(m, id);
                 if (have >= count || (have == 0 && kit && KitFor(m, id))) { continue; }
-                // A tool the kit has, not to be found as itself: the kit.
-                if (have == 0 && Settings.Kit && rules.KitTools.Contains(id) && !kit && !RescueGate.Reachable(id, m) && RescueGate.Reachable(rules.Kit, m)) { return (rules.Kit, false); }
+                // A tool the kit has, not to be found as itself: the kit. 2.22.10.1 review (medical-r1-5): on either side of the
+                // dock, as the operation's gate counts them (Surgery.Operate: ReachableOrAcross), so a kit across is fetched.
+                if (have == 0 && Settings.Kit && rules.KitTools.Contains(id) && !kit && !RescueGate.ReachableOrAcross(id, m) && RescueGate.ReachableOrAcross(rules.Kit, m)) { return (rules.Kit, false); }
                 return (id, have > 0);
             }
             var p = op.Patient;

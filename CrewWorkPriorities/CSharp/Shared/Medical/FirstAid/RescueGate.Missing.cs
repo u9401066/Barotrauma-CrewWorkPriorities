@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             return (best, best switch
             {
                 Miss.InPocket => $"在 {holder} 身上",
-                Miss.OtherSide => Resuscitation.AcrossAsked(patient) ? "在碼頭另一側，正在送過來" : "在碼頭另一側或不是我們的",
+                Miss.OtherSide => Resuscitation.AcrossAsked(patient, item) ? "在碼頭另一側，正在送過來" : "在碼頭另一側或不是我們的",
                 Miss.Unsafe => "放在危險源旁邊",
                 Miss.FabOutput => "在製造機或分解機的成品槽",
                 Miss.Banned => "禁用",
@@ -187,8 +187,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): every copy of the remedy at home is out of this rescue's reach in a way no
-        /// errand solves: locked away, banned, or on the other side of the dock with no runner to bring it (the Help kind or
-        /// the CPR runner off). Life-critical crafting then counts it as missing (MedicalKnowledge.Assess: play 12-21 made
+        /// errand solves: locked away, banned, or on the other side of the dock where no errand can bring it (the Help kind or
+        /// the CPR runner off, our station not joined, or not that place's to give: <see cref="HomeScope.RescueAcross"/>). Life-critical crafting then counts it as missing (MedicalKnowledge.Assess: play 12-21 made
         /// deusizine but no needle, "the needles are aboard"). False with the switch off, when the rescuer carries one, or none is known.
         /// </summary>
         internal static bool HardGatedOnly(Identifier id, Character rescuer, Character patient)
@@ -205,7 +205,10 @@ namespace CrewWorkPriorities
                 var root = i.GetRootInventoryOwner();
                 if (HomeScope.PlaceOf(i.Submarine ?? root?.Submarine) == HomePlace.Away && !(root is Character c && Patients.IsCrew(c))) { continue; }
                 var why = ItemGate(i, rescuer, patient, side, consumer, out _);
-                if (why == null || !(why == Miss.Locked || why == Miss.Banned || (why == Miss.OtherSide && !runner))) { return false; }
+                // 2.22.10.1 review (correct-r1-6): across counts as reachable only when an errand could bring that copy.
+                bool stuck = why == Miss.OtherSide && (!runner || HomeScope.Station == null || !HomeScope.Joined ||
+                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false));
+                if (why == null || !(why == Miss.Locked || why == Miss.Banned || stuck)) { return false; }
                 any = true;
             }
             return any;

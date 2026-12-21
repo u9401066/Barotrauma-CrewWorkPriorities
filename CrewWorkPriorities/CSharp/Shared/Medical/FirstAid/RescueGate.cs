@@ -165,26 +165,15 @@ namespace CrewWorkPriorities
             across = "";
             var usable = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
-            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient))) { return true; }
+            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient)))
+            {
+                // 2.22.10.1 review (correct-r1-1): something minor at hand doesn't stand in for the life-saver across the dock.
+                BringAcross(rescuer, patient, usable, lifeOnly: true);
+                return true;
+            }
             Borrow(rescuer, patient, usable);
-            across = BringAcross(rescuer, patient, usable) ? "（碼頭另一側的正在送過來）" : Across(rescuer, patient, usable);
+            across = BringAcross(rescuer, patient, usable, lifeOnly: false) ? "（碼頭另一側的正在送過來）" : Across(rescuer, patient, usable);
             return false;
-        }
-
-        /// <summary>
-        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): nothing usable on the treatment's side, but a remedy for a patient whose life
-        /// is at stake (urgent, or the item saves the life now: <see cref="Resuscitation.IsLifeSaver"/>) lies at home on the
-        /// other side of the dock (<see cref="NearestAcross"/>): a caregiver at home asks for it to be brought
-        /// (Resuscitation.AskAcross: the Help task, as the CPR runner's). True while that errand is asked for.
-        /// </summary>
-        private static bool BringAcross(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
-        {
-            if (!Fixes.CareBringAcross.On || rescuer == patient || usable.Count == 0 || !WorldState.IsCaregiver(rescuer) || !HomeScope.IsAtHome(rescuer)) { return false; }
-            bool urgent = Patients.IsUrgent(patient) || Triage.WearingOff(patient);
-            var ids = usable.Where(p => p.Value > 0f && !ItemBans.Banned(p.Key) && (urgent || Resuscitation.IsLifeSaver(p.Key, patient)))
-                .OrderByDescending(p => p.Value).Select(p => p.Key).ToArray();
-            if (ids.Length == 0 || NearestAcross(ids, rescuer, patient) is not Item item) { return false; }
-            return Resuscitation.AskAcross(rescuer, patient, ids, item, Timing.TotalTime);
         }
 
         /// <summary>Something that would help now is carried or may be taken aboard (<see cref="CanGive"/> without asking for a loan).</summary>

@@ -66,10 +66,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Starts the run (null: it couldn't): <paramref name="runner"/> (the board's pick; 2.22.9 review, spec-14: required, no direct pick) brings one
         /// of <paramref name="ids"/> to <paramref name="rescuer"/> for <paramref name="patient"/>, from its own pocket, a
-        /// crewmate's (that crewmate runs), or the nearest spare. Returns the hand-over objective; a run already going for
-        /// this patient is returned as it is. Called where objectives may be added (a module tick, the board's Apply).
+        /// crewmate's (that crewmate runs), or the nearest spare. 2.22.10.1 review (correct-r1-3): <paramref name="preferred"/>, the
+        /// item the rescue gate chose (one over the dock, which the spare search below would not find or would replace by a
+        /// locked one), goes first while nobody holds it and the runner can take it; <paramref name="across"/>: it is brought
+        /// over the dock for a patient who needs no CPR (the console line says so). Returns the hand-over objective; a run
+        /// already going for this patient is returned as it is. Called where objectives may be added (a module tick, the board's Apply).
         /// </summary>
-        internal static AIObjectiveHandOver RequestLifeSaver(Character runner, Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids)
+        internal static AIObjectiveHandOver RequestLifeSaver(Character runner, Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids,
+            Item preferred = null, bool across = false)
         {
             if (!Settings.Enabled || !Config.IsAuthority || runner == null || rescuer == null || patient == null || ids == null || ids.Count == 0) { return null; }
             double now = Timing.TotalTime;
@@ -88,6 +92,12 @@ namespace CrewWorkPriorities
                 helper = lender;
                 item = lent;
             }
+            else if (preferred != null && !preferred.Removed && preferred.GetRootInventoryOwner() is not Character && match(preferred) &&
+                Usable(runner, rescuer, patient) && preferred.IsInteractable(runner))
+            {
+                helper = runner;
+                item = preferred;
+            }
             if (helper == null)
             {
                 item = NearestSpare(rescuer, match, DrawNeed.Rescue, 0);
@@ -99,7 +109,9 @@ namespace CrewWorkPriorities
             Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{item.Name}（救 {patient.Name}）", LifeSaverCooldown, now);
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return null; }
             ai.SortTimer = 0f;
-            Log.Line($"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {item.Name} 送過去", Color.LightBlue);
+            Log.Line(across
+                ? $"[CWP 協作] 醫療補給：{helper.Name} 替 {patient.Name} 從碼頭另一側拿 {item.Name} → 送到 {Room(rescuer)} 給 {rescuer.Name}"
+                : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {item.Name} 送過去", Color.LightBlue);
             return objective;
         }
 

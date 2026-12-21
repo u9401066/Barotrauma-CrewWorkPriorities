@@ -72,7 +72,8 @@ namespace CrewWorkPriorities
             float cpr = patient.Oxygen < 0f ? -patient.Oxygen * 100f : 0f;
             var list = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, list, rescuer, null, 10f);
-            var useful = list.Where(p => p.Value > 0f && p.Value > cpr).Select(p => p.Key).ToList();
+            // Best first: an item over the dock is the first id that has one (RescueGate.NearestAcross).
+            var useful = list.Where(p => p.Value > 0f && p.Value > cpr).OrderByDescending(p => p.Value).Select(p => p.Key).ToList();
             fetches.TryGetValue(patient, out var f);
             if (useful.Any(id => AtHand(id, rescuer, patient)))
             {
@@ -141,8 +142,8 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A remedy is being brought over the dock for this patient (<see cref="AskAcross"/>).</summary>
-        internal static bool AcrossAsked(Character patient) => patient != null && fetches.TryGetValue(patient, out var f) && f.Across;
+        /// <summary>This remedy is being brought over the dock for this patient (<see cref="AskAcross"/>; 2.22.10.1 review medical-r1-9: only the item asked for).</summary>
+        internal static bool AcrossAsked(Character patient, Identifier id) => patient != null && fetches.TryGetValue(patient, out var f) && f.Across && f.Ids.Contains(id);
 
         /// <summary>A runner is on its way, or being asked for right now (the board's grace, a direct request not yet made).</summary>
         private static bool RunnerKnown(Fetch f, double now)

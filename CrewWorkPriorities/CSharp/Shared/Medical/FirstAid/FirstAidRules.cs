@@ -175,16 +175,27 @@ namespace CrewWorkPriorities
             try
             {
                 if (__result && Config.IsAuthority && character != null && Config.IsManagedBot(character) && !RescueGate.Allow(character, target)) { __result = false; }
-                // A patient in our station while it is home (2.20.6): the sub's own patients first for ordinary care, and the
-                // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
-                if (__result && Config.IsAuthority && character != null && character != target && HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where &&
-                    where == HomeScope.Station && !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target), StationCapExempt(target))) { __result = false; }
-                // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
-                if (__result && Config.IsAuthority && character != null && character != target && Roster.TetherBlocks(character, target?.CurrentHull, LifeCritical(target))) { __result = false; }
-                // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
-                if (__result && Config.IsAuthority && character != null && character != target && !Patients.TreatAllows(character, target)) { __result = false; }
+                if (__result && Config.IsAuthority && character != null && !MayGo(character, target)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RescueGate.Allow", e); }
+        }
+
+        /// <summary>
+        /// The first-aid check's rules after the rescue gate, for a rescuer going to someone else: the station's gate, the
+        /// reactor warden's leash and the Treat lease. 2.22.10.1 review (correct-r1-5): the rescue gate's errand over the dock
+        /// asks them too, so the item isn't handed to a bot these rules then keep away from the patient.
+        /// </summary>
+        internal static bool MayGo(Character character, Character target)
+        {
+            if (character == null || character == target) { return true; }
+            // A patient in our station while it is home (2.20.6): the sub's own patients first for ordinary care, and the
+            // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
+            if (HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
+                !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target), StationCapExempt(target))) { return false; }
+            // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
+            if (Roster.TetherBlocks(character, target?.CurrentHull, LifeCritical(target))) { return false; }
+            // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
+            return Patients.TreatAllows(character, target);
         }
 
         /// <summary>
