@@ -105,29 +105,38 @@ mode). Not run in a game.
 ### What you notice
 - **Life-savers come over the dock** (`<CareFixes bringacross>`). When the patient's life is at stake (or the item saves
   it now) and the remedy lies only on the other side of the dock, the board sends a runner to fetch that very item and
-  hand it to the medic, also during CPR. A surgeon fetches tools and sutures from the other side the same way. Life-saving
-  crafting now counts a remedy as missing when every copy is locked, banned, or across the dock with no runner. Ownership
+  hand it to the medic, also during CPR. It is the best remedy (the needle, not a nearer painkiller), the very item the
+  medic chose, asked for even while something minor such as a bandage is at hand, and only for a medic that may really go
+  to you (not one kept back by the station's cap, the reactor leash or another bot's first-aid task). A surgeon fetches
+  tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
+  every copy is locked, banned, or across the dock where no errand can bring it. Ownership
   is unchanged: the sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
   The side rule itself stays: vanilla's search by name really skips a docked outpost (VANILLA-NOTES, Ref R151).
 - **A wearing-off needle is life work** (`<CareFixes wearoff>`). The needle's hold gets a clock (what is left of it at
-  0.15 a second, then the sign's growth to critical at about 0.5 a second). Within 5 minutes of that, renewing it is a
-  Life task with that clock. The renewal rows (`needlerenew`) now put the needle in again about 200 seconds before it
+  0.15 a second, then the sign's growth to critical at about 0.5 a second). Once the needle may be renewed (about 200
+  seconds before it wears off) or after it wore off, renewing it is a Life task with that clock. The renewal rows (`needlerenew`) now put the needle in again about 200 seconds before it
   wears off, not 100. A sign the needle holds counts for surgery even below the scanner's threshold; the most urgent
   operation is named first (the tamponade's drain before the ribs). The call to you adds the deadline ("the needle wears
   off in about N seconds, then the tamponade gets worse fast") and comes more often as it nears: every 5 minutes, 2
-  minutes, 45 seconds (as an alert), then every 30 seconds once it is gone.
+  minutes, 45 seconds (as an alert), then every 30 seconds once it is gone. When no operation can be offered (no bed,
+  nobody can operate now, a fight, away from home), the nearest caregiver still tells you the deadline and to renew the
+  needle (not while you are under fire).
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)".
-- **The round is held while you are being saved** (`<CareFixes holdround>`, needs roundclock). While a bot of ours holds
-  your first-aid or fetch task, does CPR on you or operates, and you are not forecast to die within 10 seconds, the round
-  clock stays at 45 seconds left, at most 300 seconds a round. The chat says when the hold starts and when it ends (you
-  got up, died, nobody is treating you, you can't be saved, the time is used up, the switch is off); the round then ends
-  about 45 seconds later. Ending the round yourself still works at once.
+- **The round is held while you are being saved** (`<CareFixes holdround>`, needs roundclock and triage). While a bot
+  of ours holds your first-aid or fetch task, does CPR on you or operates, and you are not forecast to die within 10
+  seconds (a bot doing CPR on you counts as a rescue whatever the forecast says), the round clock stays at 45 seconds
+  left, at most 300 seconds a round. The chat says when the hold starts (once each time you go down) and when it ends
+  (you died, nobody is treating you, you can't be saved, the time is used up, the switch is off; at most one end line
+  in 30 seconds), not when you get up, leave or vanilla's clock stops; the round then ends about 45 seconds later.
+  After an end the hold waits 30 seconds before it may start again. Ending the round yourself still works at once.
 
 ### What to watch in F3
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
-  A refusal line now says `在碼頭另一側，正在送過來` while the runner is on the way.
+  A refusal line now says `在碼頭另一側，正在送過來` for the item the runner is bringing, and the runner's line is
+  `[CWP 協作] 醫療補給：<runner> 替 <patient> 從碼頭另一側拿 …`.
+- `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換` when the deadline is said without the surgery call.
 - `[CWP 給藥] 提醒：… 胸針快沒了 …` adds `約 N 秒後<sign>危急`.
 - `[CWP 急救] 回合鐘：<player> 全員倒下，<bot> 正在救 → 回合先不結束` and `… 不再延長（<why>；共延長 N 秒；原版剩 N 秒）`.
 
@@ -135,8 +144,14 @@ mode). Not run in a game.
 - `HomeScope.RescueAcross` (pure, selftest); `RescueGate.NearestAcross`, `ReachableOrAcross(Count)`, `HardGatedOnly`;
   `Resuscitation.AskAcross` (a Help task without the CPR call); `AIObjectiveOperate` fetches one item across.
 - `Triage.Lapse.cs` (`LapseOf`, `LapseSeconds` selftest, `Deadline`), `MedicalKnowledge.Known`, `OpOrder`;
-  `Triage.Round.cs` (`RoundLeft`, `HoldRound`, server only). REFERENCES R151, R152; VANILLA-NOTES corrected (down counts).
-- New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.lapsed`, `care.roundhold.start`, `care.roundhold.end.*`.
+  `Triage.Round.cs` (`RoundLeft`, `HoldRound`, server only). REFERENCES R151, R152; VANILLA-NOTES corrected (down counts;
+  a client in free cam stops the clock).
+- Review fixes: `FirstAidRules.MayGo` (the first-aid check's rules after the rescue gate, also asked by the errand);
+  `RescueGate.NearestAcross` takes the ids in order; `Teamwork.RequestLifeSaver` takes the gate's chosen item first;
+  `Triage.WearingOff` follows `Triage.RenewBelow` (the needlerenew threshold; `LapseLife` removed); `HoldRound` runs on its
+  own cadence before the `<Triage>` switch, with the end reasons `up`, `gone`, `stopped`.
+- New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.lapsed`, `care.bed.renew`, `care.roundhold.start`,
+  `care.roundhold.end.*`.
 
 ## [2.22.10] - 2026-12-21
 

@@ -17,6 +17,13 @@
     rows renew from needlec 30.
   - `feat(medical): round clock …` (`<CareFixes roundclock>`, `<CareFixes holdround>`): `Triage.Round.cs`,
     server only; pricing by `EndRoundTimeRemaining`; the hold at 45 s left, 300 s a round, chat lines.
+  - Review round 1 (G35): `fix(2.22.10.1): over-the-dock errand brings the best life-saver …` (CanGive asks beside a
+    minor remedy, one id, `NearestAcross` in order, `RequestLifeSaver` takes `f.Item`, `FirstAidRules.MayGo`,
+    `HardGatedOnly` only when no errand can bring it, kit across in `ToFetch`, operate fetch looked up once);
+    `fix(2.22.10.1): needle deadline said without the surgery call …` (`Surgery.Renew`, `care.bed.renew`,
+    `Triage.RenewBelow` replaces `LapseLife`); `fix(2.22.10.1): round hold says its start once …` (announced once per
+    fall, 30 s restart wait, CPR keeps it, `notsavable` after 5 s falling, runs before the `<Triage>` switch, reasons
+    `up`/`gone`/`stopped`); VANILLA-NOTES free cam corrected.
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

@@ -1,10 +1,10 @@
 2.22.10.1: Hotfix from a docked round with Neurotrauma
 
 Fixed
-- Life-savers come over the dock (<CareFixes bringacross>). Docked at your station, when a patient's life is at stake and the remedy lies only on the other side of the dock (vanilla never searches across it), a runner fetches that very item and hands it to the medic, also during CPR. A surgeon fetches tools and sutures from the other side the same way. Life-saving crafting counts a remedy missing when every copy is locked, banned, or across with no runner. The sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
-- A wearing-off chest needle is life work (<CareFixes wearoff>). The needle's hold gets a clock; within 5 minutes of the sign turning critical, renewing it is a Life task. The needle is now put in again about 200 seconds before it wears off (was 100). A sign the needle holds counts for surgery even below the scanner's threshold, and the most urgent operation is named first (the tamponade before the ribs). The call to you adds the deadline and comes more often as it nears (5 min, 2 min, 45 s as an alert, every 30 s once gone).
+- Life-savers come over the dock (<CareFixes bringacross>). Docked at your station, when a patient's life is at stake and the remedy lies only on the other side of the dock (vanilla never searches across it), a runner fetches the best remedy, that very item, and hands it to a medic that may go to you, also during CPR and while something minor is at hand. A surgeon fetches tools, sutures and a kit from the other side the same way. Life-saving crafting counts a remedy missing when every copy is locked, banned, or across where no errand can bring it. The sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
+- A wearing-off chest needle is life work (<CareFixes wearoff>). The needle's hold gets a clock; once it may be renewed (about 200 seconds before it wears off) or after it wore off, renewing it is a Life task. The needle is now put in again about 200 seconds before it wears off (was 100). A sign the needle holds counts for surgery even below the scanner's threshold, and the most urgent operation is named first (the tamponade before the ribs). The call to you adds the deadline and comes more often as it nears (5 min, 2 min, 45 s as an alert, every 30 s once gone); when no operation can be offered you are still told the deadline and to renew the needle.
 - The round clock (<CareFixes roundclock>). When every player is down (out cold counts), vanilla ends the round after 120 seconds. A downed player's care tasks now use that clock, and the triage line says when the round ends.
-- The round is held while you are being saved (<CareFixes holdround>). While a bot treats you, does CPR or operates and you can still be saved, the round clock stays at 45 seconds left, at most 300 seconds a round. The chat says when the hold starts and ends.
+- The round is held while you are being saved (<CareFixes holdround>). While a bot treats you, does CPR or operates and you can still be saved, the round clock stays at 45 seconds left, at most 300 seconds a round. The chat says when the hold starts (once each time you go down) and when it ends, not when you get up. Needs triage too.
 
 What to watch in F3
 - [CWP 急救] ... 只在碼頭另一側 ... 請人送過來, then ... 從碼頭另一側拿 ...
@@ -21,10 +21,10 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 2.22.10.1：停靠哨站、裝了 Neurotrauma 那一局的緊急修正
 
 修正
-- 救命藥會從碼頭另一側送過來（<CareFixes bringacross>）。停在自家哨站時，病人危急、藥只在碼頭另一側（原版從不跨碼頭找），就派一個人去拿那一件、交到醫官手上，CPR 中也一樣。開刀的器械和縫線在另一側時，醫官也去拿那一件。救命做藥時，每一份都鎖著、禁用、或在另一側又沒人能送才算缺。船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。
-- 胸針快失效就是救命工作（<CareFixes wearoff>）。針壓住的病症有期限；5 分鐘內會變危急時，換針就是救命工作。換針改成失效前約 200 秒（以前 100 秒）。被針壓著的病症就算掃描器還看不到也算開刀需要，先講最急的術式（心包填塞先於肋骨）。對你的開刀提醒會加上期限，越接近越常說（5 分鐘、2 分鐘、45 秒用警告，失效後每 30 秒）。
+- 救命藥會從碼頭另一側送過來（<CareFixes bringacross>）。停在自家哨站時，病人危急、藥只在碼頭另一側（原版從不跨碼頭找），就派一個人去拿最好的那一件、交到能去救的醫官手上，CPR 中、身邊有小東西可用時也一樣。開刀的器械、縫線和工具包在另一側時，醫官也去拿那一件。救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送才算缺。船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。
+- 胸針快失效就是救命工作（<CareFixes wearoff>）。針壓住的病症有期限；可以換針時（失效前約 200 秒）或已經失效，換針就是救命工作。換針改成失效前約 200 秒（以前 100 秒）。被針壓著的病症就算掃描器還看不到也算開刀需要，先講最急的術式（心包填塞先於肋骨）。對你的開刀提醒會加上期限，越接近越常說（5 分鐘、2 分鐘、45 秒用警告，失效後每 30 秒）；沒辦法提開刀時也會單獨提醒期限、要換新的。
 - 回合鐘（<CareFixes roundclock>）。所有玩家都倒下時（昏迷也算），原版 120 秒後結束回合。倒下的玩家的救治工作改用這個時間，傷勢描述會說回合何時結束。
-- 還在救你時回合先不結束（<CareFixes holdround>）。有 bot 在替你治療、CPR 或開刀、而且還有救時，回合鐘停在剩 45 秒，一回合最多延長 300 秒。開始和結束各在聊天室說一次。
+- 還在救你時回合先不結束（<CareFixes holdround>）。有 bot 在替你治療、CPR 或開刀、而且還有救時，回合鐘停在剩 45 秒，一回合最多延長 300 秒。開始（每次倒下說一次）和結束在聊天室說，醒來不說。也要傷勢預測開著。
 
 F3 要看什麼
 - [CWP 急救] … 只在碼頭另一側 … 請人送過來，接著 … 從碼頭另一側拿 …

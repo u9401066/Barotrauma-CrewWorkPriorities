@@ -15,7 +15,10 @@ shipped; the owner tests in play.
 - [x] **2.22.10.1** (2026-12-21, `dev-2.22`, not yet tagged) Hotfix from the first 2.22.10 round: life-savers, tools
   and sutures brought over the dock as that one item (`<CareFixes bringacross>`), the wearing-off chest needle as Life
   work with a lapse clock and a deadline call (`<CareFixes wearoff>`, needlerenew from 30), the 120 s round clock when
-  every player is down and its hold (`<CareFixes roundclock>`, `<CareFixes holdround>`). Static checks only.
+  every player is down and its hold (`<CareFixes roundclock>`, `<CareFixes holdround>`). Static checks only. Review
+  round 1 (G35, three `fix(2.22.10.1)` commits): the errand asks for the best life-saver even beside a minor remedy,
+  carries the gate's chosen item to a rescuer that may go; the deadline is said without the surgery call; Life from
+  the renewal threshold; the hold says its start once per fall, keeps a CPR rescue, ends with Triage off.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

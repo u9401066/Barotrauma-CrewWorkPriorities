@@ -9,6 +9,24 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G35 - 2026-12-21 - 2.22.10.1 review round 1: one remedy per errand, a deadline that needs no surgeon, a hold that doesn't flap
+
+- Context: the first review of the 2.22.10.1 hotfix (24 findings over the bring-across errand, the wearing-off needle
+  and the round hold; all taken).
+- Decision:
+  - The errand over the dock carries one identifier, the best life-saver with a copy across (ids in order), asked also
+    while a minor remedy is reachable, and only by a rescuer the first-aid check lets go (`FirstAidRules.MayGo`; not
+    while another bot holds the Treat lease). The runner takes the gate's chosen item first. No new switch: fixes to
+    the `bringacross` Feature (Article 14).
+  - The needle's deadline is said on its own when the surgery call can't carry it; renewal is Life from the
+    `needlerenew` threshold (`Triage.RenewBelow`), not from a 300 s lapse.
+  - The hold remembers its ends: start in the chat once per fall, 30 s before a restart (twice the savable forecast
+    after "notsavable"), end lines at most once per 30 s; the untreated forecast doesn't end a hold while a bot does
+    CPR, and "notsavable" needs 5 s of it with the vitality falling. It runs before the `<Triage>` switch so turning
+    Triage off ends it; it starts only with Triage on (labels say so).
+- Effect: three `fix(2.22.10.1)` commits on `dev-2.22`; labels, notes, CHANGELOG pair and the workshop note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G34 - 2026-12-21 - 2.22.10.1: bring across instead of loosening the side rule; the round clock held, not rewritten
 
 - Context: the owner's first 2.22.10 round (12-21): a player in the docked home station waited ten minutes with a chest
