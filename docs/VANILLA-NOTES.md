@@ -839,8 +839,13 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 
 ## Server
 
-- **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.
-  The test harness prevents that.
+- **When every player is down and nobody can respawn, the round ends after 120 seconds.** "Down" is vanilla's
+  `IsIncapacitated` (out cold counts, not only dead); a client in free cam doesn't count. `GameServer.Update` adds to
+  `EndRoundTimer` while that holds (the chat line `CrewDeadNoRespawns` when it starts) and resets it to 0 as soon as one
+  player is up again; in a campaign it is 120 s while one of them is down but alive, 2 s once all are dead. An empty
+  server counts as well; the test harness prevents that. `EndRoundTimeRemaining` is public. Since 2.22.10.1 CWP prices a
+  downed player by it (`<CareFixes roundclock>`) and holds it at 45 s while a bot works on him (`<CareFixes holdround>`,
+  300 s a round). (Ref R152)
 - **Characters whose AI is switched off no longer count as bots** (`IsBot`). Far from all players they're switched
   off completely, and their health isn't updated.
 - **Stations can get damaged on their own:** from 60 s into the round, walls that can't withstand the depth are

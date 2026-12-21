@@ -166,8 +166,9 @@ namespace CrewWorkPriorities
         internal static WorkOffer CarryOffer(Character patient, Hull destination)
         {
             bool deadly = !Safe(patient.CurrentHull);
-            var outlook = Triage.Of(patient);
-            float clock = double.IsInfinity(outlook.Death) ? float.PositiveInfinity : (float)System.Math.Max(1.0, outlook.Death);
+            // 2.22.10.1: the patient's deadline (a downed player's round clock included).
+            double deadline = Triage.Deadline(patient);
+            float clock = double.IsInfinity(deadline) ? float.PositiveInfinity : (float)System.Math.Max(1.0, deadline);
             var needs = WorkNeeds.BothHands | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
             // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (null: Stakes.Default).
             return new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(destination)}", "協作", deadly ? 400f : 40f, clock,

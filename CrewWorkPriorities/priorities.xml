@@ -3260,8 +3260,15 @@
        用「針效剩多少 ÷ 每秒 0.15，再加上漲到危急要的時間（每秒約 0.5）」算出期限；期限在 5 分鐘內，換針就是救命等級的工作、帶著這個期限，
        需要時也會從碼頭另一側把針送過來。開刀提醒改成先講最急的術式（心包引流先於肋骨），被針壓著、掃描器還看不到的也算；
        對清醒的玩家會說「胸針約 N 後失效，之後…會很快惡化」，越接近越常說（5 分鐘、2 分鐘、45 秒，失效後每 30 秒，最後兩段用警告）。
-       false＝2.22.10（沒有期限；只講最強的病症，每 5 分鐘一次）。 -->
-  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" />
+       false＝2.22.10（沒有期限；只講最強的病症，每 5 分鐘一次）。
+       （2.22.10.1 hotfix）roundclock="true"（12-21 遊戲紀錄）：全員倒下時照回合鐘算急：所有連線的玩家都死了或倒下時，原版 120 秒後結束回合
+       （沒人能重生時聊天室會說；戰役中有人倒下未死也是 120 秒）。倒下的玩家的急救、幫忙拿、抬人工作改用這個時間，算救命等級；
+       傷勢描述會說「約 N 後回合結束（玩家全倒）」。false＝2.22.10（只看 Neurotrauma 的死亡預估）。
+       holdround="true"：全員倒下但還在救時延長回合：有我們的 bot 正在救倒下的玩家（拿著急救或幫忙拿的工作、在做 CPR、在開刀）、
+       而且預估不是 10 秒內死亡時，回合鐘停在剩 45 秒，一回合最多延長 300 秒；開始和結束各在聊天室說一次，主控台看「[CWP 急救] 回合鐘：…」。
+       玩家醒來、過世、10 秒沒人在救、救不回來、用完 300 秒或開關關掉就停，原版約 45 秒後結束回合。主持人手動結束回合不受影響。
+       要 roundclock 開著才有用。false＝原版（最後一個玩家倒下 120 秒後結束）。 -->
+  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" roundclock="true" holdround="true" />
 
   <!-- 心智修正（<MindFixes>，2.21.3）：2.22.9 起四項（statescale、coverclass、noguess、cjkspace）都已退役、一律開，這一段不再寫在這裡；舊設定檔裡的值會被忽略，伺服器啟動時說一次。 -->
   <!-- 崗位與後勤修正（2.21.3）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算，潛水衣那邊或沿路快不能走也馬上去；

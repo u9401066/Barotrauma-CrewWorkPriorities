@@ -47,6 +47,13 @@
   <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left, [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder]約 [s] 秒後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline>
   <cwpline.care.bed.lapsed>[holder]已經失效，[what]正在上升（[n]），現在就要。</cwpline.care.bed.lapsed>
+  <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
+  <cwpline.care.roundhold.start>[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。</cwpline.care.roundhold.start>
+  <cwpline.care.roundhold.end.dead>回合不再延長（過世了），約 [left] 秒後結束。</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.noworker>回合不再延長（沒有人在救），約 [left] 秒後結束。</cwpline.care.roundhold.end.noworker>
+  <cwpline.care.roundhold.end.notsavable>回合不再延長（救不回來了），約 [left] 秒後結束。</cwpline.care.roundhold.end.notsavable>
+  <cwpline.care.roundhold.end.cap>回合不再延長（延長的時間用完了），約 [left] 秒後結束。</cwpline.care.roundhold.end.cap>
+  <cwpline.care.roundhold.end.off>回合不再延長（開關關了），約 [left] 秒後結束。</cwpline.care.roundhold.end.off>
   <cwpline.care.bed.need>需要開刀</cwpline.care.bed.need>
   <cwpline.care.station.nobed>沒有能用的病床</cwpline.care.station.nobed>
   <cwpline.care.station.busy>醫護都在做更急的事</cwpline.care.station.busy>

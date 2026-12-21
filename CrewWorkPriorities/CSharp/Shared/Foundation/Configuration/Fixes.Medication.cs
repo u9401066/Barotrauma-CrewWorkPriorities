@@ -76,5 +76,17 @@ namespace CrewWorkPriorities
         /// nears. Off: 2.22.10 (no clock; the strongest surgical need is named every 5 minutes).
         /// </summary>
         public static readonly Switch CareWearOff = Add("CareFixes", "wearoff", true, "暫時處置快失效時算救命、開刀提醒說期限");
+        /// <summary>
+        /// roundclock (2.22.10.1; Feature; applies now): while every player is down and vanilla's 120 s round clock runs, a
+        /// downed player's Treat, Help and Carry tasks take that clock (Life) and the triage line says the round's end.
+        /// Off: 2.22.10 (only the death forecast).
+        /// </summary>
+        public static readonly Switch CareRoundClock = Add("CareFixes", "roundclock", true, "全員倒下時照回合鐘算急");
+        /// <summary>
+        /// holdround (2.22.10.1; Feature; applies now; needs roundclock): while a bot of ours works on a downed player who can
+        /// still be saved, vanilla's round clock is held at 45 s left, at most 300 s a round, said in the chat when it starts
+        /// and ends. Off: vanilla ends the round 120 s after the last player went down.
+        /// </summary>
+        public static readonly Switch CareHoldRound = Add("CareFixes", "holdround", true, "全員倒下但還在救時延長回合");
     }
 }

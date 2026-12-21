@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
             urgentCalls = 0;
             ResetVitals();
             ResetLapse();
+            ResetRound();
         }
 
         // ---------------------------------------------------------------- asking
@@ -154,11 +155,13 @@ namespace CrewWorkPriorities
             return Settings.Horizon * 2 + AIObjectiveRescueAll.GetVitalityFactor(c);
         }
 
-        /// <summary>"約 35 秒後昏迷（失血）", or null when stable.</summary>
+        /// <summary>"約 35 秒後昏迷（失血）", or null when stable; 2.22.10.1 (roundclock): the round's end when it comes first.</summary>
         internal static string Describe(Character c)
         {
             var o = Of(c);
             string cause = o.Cause.Length > 0 ? $"（{o.Cause}）" : "";
+            double round = RoundLeft(c);
+            if (round < o.Death) { return $"約 {Time(round)}後回合結束（玩家全倒{(o.Death < Settings.Horizon ? $"；Neurotrauma 估 {Time(o.Death)}後死亡" : "")}）"; }
             // Already down (vitality gone, paralysed, or out cold by Neurotrauma): nothing left to forecast about passing out.
             if (!c.IsIncapacitated && o.Unconscious < Settings.Horizon) { return $"約 {Time(o.Unconscious)}後昏迷{cause}"; }
             return o.Death < Settings.Horizon ? $"約 {Time(o.Death)}後死亡{cause}" : null;
@@ -191,6 +194,8 @@ namespace CrewWorkPriorities
             }
             foreach (var c in tracks.Keys.Where(c => c.Removed || c.IsDead).ToList()) { tracks.Remove(c); }
             foreach (var c in signHistory.Keys.Where(c => c.Removed || c.IsDead).ToList()) { signHistory.Remove(c); lastSaid.Remove(c); lastSaidAt.Remove(c); }
+            // 2.22.10.1 (<CareFixes holdround>): vanilla's round clock while every player is down (Triage.Round.cs).
+            HoldRound(now);
         }
 
         /// <summary>

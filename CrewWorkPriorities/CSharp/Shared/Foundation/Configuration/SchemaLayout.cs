@@ -88,8 +88,9 @@ namespace CrewWorkPriorities
             "boardfixes.dockscope",
             // 2.22.10.1 (hotfix, play 12-21): bringing a life-saver over the dock is new behaviour (false: none brought, vanilla's
             // search stays on its side); so is the lapse clock of a wearing-off hold (false: no clock, the 2.22.10 call). CareFixes'
-            // Medical tab; both apply at once (read per rescue look, per offer, per call).
-            "carefixes.bringacross", "carefixes.wearoff",
+            // Medical tab; both apply at once (read per rescue look, per offer, per call). The round clock's pricing and its hold
+            // are new too (false: the death forecast only; vanilla ends the round); holdround needs roundclock (no "applies with" link).
+            "carefixes.bringacross", "carefixes.wearoff", "carefixes.roundclock", "carefixes.holdround",
         };
 
         /// <summary>
