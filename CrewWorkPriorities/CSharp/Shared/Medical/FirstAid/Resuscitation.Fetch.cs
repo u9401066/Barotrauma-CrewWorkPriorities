@@ -15,6 +15,11 @@ namespace CrewWorkPriorities
         CallAndCpr,
         /// <summary>Nothing life-saving can be had: CPR only (never a walk for a bandage while the heart is stopped).</summary>
         CprOnly,
+        /// <summary>
+        /// 2.22.10.1 review round 4 (correct-r4-1, medical-r4-1; never from <see cref="Resuscitation.FetchPlan"/>): the rescuer
+        /// fetches the life-saver over the dock itself, as the rescue's get-item of that very item: vanilla's treatment is skipped.
+        /// </summary>
+        OwnAcross,
     }
 
     /// <summary>

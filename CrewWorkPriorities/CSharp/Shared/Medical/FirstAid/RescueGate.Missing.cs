@@ -207,8 +207,10 @@ namespace CrewWorkPriorities
                 var why = ItemGate(i, rescuer, patient, side, consumer, out _);
                 // 2.22.10.1 review (correct-r1-6): across counts as reachable only when an errand could bring that copy. Round 2
                 // (medical-r2-1): nor when its errand found no runner and the rescuer's own fetch of it failed (AcrossStuck).
+                // Round 4 (correct-r4-1): the same for a patient at CPR (CprAcrossStuck).
                 bool stuck = why == Miss.OtherSide && (!runner || HomeScope.Station == null || !HomeScope.Joined ||
-                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false) || Resuscitation.AcrossStuck(patient, id));
+                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false) ||
+                    Resuscitation.AcrossStuck(patient, id) || Resuscitation.CprAcrossStuck(patient, id));
                 if (why == null || !(why == Miss.Locked || why == Miss.Banned || stuck)) { return false; }
                 any = true;
             }

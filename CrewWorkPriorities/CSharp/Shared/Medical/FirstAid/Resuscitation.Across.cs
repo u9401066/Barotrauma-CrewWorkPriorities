@@ -69,8 +69,63 @@ namespace CrewWorkPriorities
             patient != null && fetches.TryGetValue(patient, out var f) && f.Across && f.Ids.Contains(id) && !double.IsNaN(f.OwnFailed) &&
             !Teamwork.LifeSaverComing(patient) && !OwnFetching(f);
 
-        /// <summary>The rescuer's own fetch over the dock is under way.</summary>
-        private static bool OwnFetching(Fetch f) => f.OwnRun != null && !f.OwnRun.IsCompleted && !f.OwnRun.Abandon;
+        /// <summary>
+        /// 2.22.10.1 review round 4 (correct-r4-1): the same for a patient at CPR whose life-saver lies only over the dock: no
+        /// runner is on the way, the rescuer isn't fetching it, and its own fetch of it failed or could not start
+        /// (<see cref="CprOwnFetch"/>). RescueGate.HardGatedOnly then counts that copy stuck, so the crisis craft makes one.
+        /// </summary>
+        internal static bool CprAcrossStuck(Character patient, Identifier id) =>
+            Fixes.CareBringAcross.On && patient != null && fetches.TryGetValue(patient, out var f) && !f.Across && f.Far && f.Ids.Contains(id) &&
+            !double.IsNaN(f.OwnFailed) && !Teamwork.LifeSaverComing(patient) && !OwnFetching(f);
+
+        /// <summary>
+        /// The rescuer's own fetch over the dock is under way (review round 4: a CPR record's only while its rescue still runs it
+        /// as its get-item; a rescue that ended takes its get-item with it).
+        /// </summary>
+        private static bool OwnFetching(Fetch f) => f.OwnRun != null && !f.OwnRun.IsCompleted && !f.OwnRun.Abandon &&
+            (f.OwnRescue == null || (!f.OwnRescue.IsCompleted && !f.OwnRescue.Abandon && f.OwnRescue.getItemObjective == f.OwnRun));
+
+        /// <summary>
+        /// 2.22.10.1 review round 4 (correct-r4-1, medical-r4-1): a rescuer at CPR whose life-saver lies only on the other side
+        /// of the dock, with nobody to run it or the call unanswered (<see cref="FetchPlan"/> said SelfFetch): the rescue's own
+        /// get-item of that very item (vanilla's AIObjectiveGetItem for one item walks over the docking hatch; its search by
+        /// identifier would not), as AIObjectiveOperate's suture fetch. Vanilla's rescue runs nothing else meanwhile, as for its
+        /// own fetch; once it holds the item the rescue gives it (AtHand). A failed one is noted (Fetch.OwnFailed: CPR,
+        /// the crisis craft may make one, <see cref="CprAcrossStuck"/>) and not tried again within <see cref="OwnRetry"/> s.
+        /// False: not started (CPR then).
+        /// </summary>
+        private static bool CprOwnFetch(AIObjectiveRescue rescue, Fetch f, double now)
+        {
+            if (!Fixes.CareBringAcross.On || rescue == null || !HomeScope.Joined || HomeScope.Station == null) { return false; }
+            if (OwnFetching(f))
+            {
+                if (f.OwnRescue == rescue) { return true; }
+                // An across errand's trip of its own (the patient needed no CPR then): it would never outrank the rescue.
+                f.OwnRun.Abandon = true;
+            }
+            f.OwnRun = null;
+            f.OwnRescue = null;
+            if (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry) { return false; }
+            var item = f.Item;
+            if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !item.IsInteractable(f.Rescuer))
+            {
+                f.OwnFailed = now;
+                return false;
+            }
+            var get = new AIObjectiveGetItem(f.Rescuer, item, rescue.objectiveManager, equip: true) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
+            rescue.RemoveSubObjective(ref rescue.getItemObjective);
+            if (!rescue.TryAddSubObjective(ref rescue.getItemObjective, () => get,
+                onCompleted: () => rescue.RemoveSubObjective(ref rescue.getItemObjective),
+                onAbandon: () => rescue.RemoveSubObjective(ref rescue.getItemObjective)))
+            {
+                f.OwnFailed = now;
+                return false;
+            }
+            f.OwnRun = get;
+            f.OwnRescue = rescue;
+            CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：{f.Patient.Name} CPR 中，{item.Name} 只在碼頭另一側，沒人能送 → 自己去拿（{Place(item)}）", Color.Orange);
+            return true;
+        }
 
         /// <summary>
         /// 2.22.10.1 review round 2 (medical-r2-1): the board gave the across errand to nobody within its grace (no runner
@@ -81,7 +136,8 @@ namespace CrewWorkPriorities
         private static void OwnFetch(Fetch f, double now)
         {
             // Review round 3 (correct-r3-3): never over the dock with <CareFixes bringacross> off (RunnerTick drops the record too).
-            if (!Fixes.CareBringAcross.On) { return; }
+            // Review round 4 (correct-r4-2): nor once the station undocked or <Resuscitation runner> is off (AskAcross's own terms).
+            if (!Fixes.CareBringAcross.On || !Settings.Runner || HomeScope.Station == null || !HomeScope.Joined) { return; }
             if (OwnFetching(f) || (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry)) { return; }
             var item = f.Item;
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !Config.IsManagedBot(f.Rescuer) ||
@@ -104,10 +160,12 @@ namespace CrewWorkPriorities
             if (f.OwnRun == null || OwnFetching(f)) { return; }
             var run = f.OwnRun;
             f.OwnRun = null;
+            f.OwnRescue = null;
             if (run.IsCompleted) { return; }
             f.OwnFailed = now;
-            CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：自己去碼頭另一側拿 {f.Item?.Name ?? "救命品"} 沒拿到（{f.Patient.Name}）→ 工作板再找人", Color.Orange);
-            if (WorkBoard.IsOn(WorkKind.Help) && !Teamwork.LifeSaverComing(f.Patient)) { PublishHelp(f, now); }
+            // Review round 4: a CPR record decides again at the rescue's next look (a runner, a call, CPR); no Help task from here.
+            CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：自己去碼頭另一側拿 {f.Item?.Name ?? "救命品"} 沒拿到（{f.Patient.Name}）{(f.Across ? "→ 工作板再找人" : "→ 先 CPR")}", Color.Orange);
+            if (f.Across && WorkBoard.IsOn(WorkKind.Help) && !Teamwork.LifeSaverComing(f.Patient)) { PublishHelp(f, now); }
         }
     }
 }

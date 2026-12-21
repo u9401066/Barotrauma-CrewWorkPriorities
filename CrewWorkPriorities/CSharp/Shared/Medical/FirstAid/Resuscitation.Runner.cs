@@ -30,9 +30,13 @@ namespace CrewWorkPriorities
             public bool Direct, Called, Told;
             /// <summary>2.22.10.1 (bringacross): the remedy of a patient who needs no CPR is brought over the dock (<see cref="AskAcross"/>): no call, no CPR words.</summary>
             public bool Across;
+            /// <summary>2.22.10.1 review round 4 (correct-r4-1, medical-r4-1): a CPR record whose life-saver lies only on the other side of the dock.</summary>
+            public bool Far;
             /// <summary>2.22.10.1 review round 2 (medical-r2-1): an across remedy no runner took: the rescuer's own fetch of that item, and when its last one failed.</summary>
             public AIObjective OwnRun;
             public double OwnFailed = double.NaN;
+            /// <summary>Review round 4: the rescue whose get-item <see cref="OwnRun"/> is (a CPR record's own fetch over the dock; null: a trip of its own).</summary>
+            public AIObjectiveRescue OwnRescue;
         }
 
         /// <summary>Seconds the board has to give a Help task before the runner is asked for directly.</summary>
@@ -67,9 +71,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The runner rule at a decision of the rescue (null: not its case, 2.20.7 decides): what to do about a life-saver
         /// this rescuer doesn't carry, for a patient who needs CPR now. <see cref="CprFetch.AtHand"/> and
-        /// <see cref="CprFetch.SelfFetch"/> let vanilla decide (give, or fetch); the others mean CPR now.
+        /// <see cref="CprFetch.SelfFetch"/> let vanilla decide (give, or fetch); <see cref="CprFetch.OwnAcross"/> (review round 4):
+        /// the rescue's own get-item over the dock runs, vanilla's treatment is skipped; the others mean CPR now.
         /// </summary>
-        private static CprFetch? DecideFetch(Character rescuer, Character patient, double now)
+        private static CprFetch? DecideFetch(AIObjectiveRescue rescue, Character rescuer, Character patient, double now)
         {
             if (!Settings.Runner || !NeedsCpr(patient) || !CprHere(rescuer, patient)) { return null; }
             float cpr = patient.Oxygen < 0f ? -patient.Oxygen * 100f : 0f;
@@ -91,8 +96,10 @@ namespace CrewWorkPriorities
             foreach (var aff in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(aff)); }
             var ids = useful.Where(savers.Contains).ToArray();
             var item = RescueGate.NearestTakeable(ids, rescuer, patient);
-            // 2.22.10.1 (bringacross): none on the patient's side of the dock, one on the other: only a runner fetching that very
-            // item gets it there (the rescuer's own fetch searches this side only), so it is never the rescuer's own trip.
+            // 2.22.10.1 (bringacross): none on the patient's side of the dock, one on the other: a runner fetching that very item
+            // gets it there (vanilla's own fetch searches by identifier, this side only). Review round 4 (correct-r4-1,
+            // medical-r4-1): with nobody to run or the call unanswered, the rescuer fetches that very item itself (the rescue's
+            // get-item, CprOwnFetch), as on the same side; it priced no trip of its own before, so CPR went on with nothing coming.
             bool across = false;
             if (item == null && RescueGate.NearestAcross(ids, rescuer, patient) is Item far) { item = far; across = true; }
             bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, Teamwork.LifeSaverMatch(ids), out _) is Character;
@@ -104,15 +111,24 @@ namespace CrewWorkPriorities
             if (f != null && f.Rescuer != rescuer) { EndFetch(f, $"換 {rescuer.Name} 救"); f = null; }
             if (f == null) { fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient }; }
             f.Across = false;
+            f.Far = across;
             f.Ids = ids;
             f.Item = item;
             f.Decided = now;
-            f.OwnTrip = item == null || across ? float.PositiveInfinity : HullChart.Seconds(rescuer, item.CurrentHull) + HullChart.Seconds(item.CurrentHull, patient.CurrentHull) + 2f;
+            f.OwnTrip = item == null || (across && !Fixes.CareBringAcross.On) ? float.PositiveInfinity : HullChart.Seconds(rescuer, item.CurrentHull) + HullChart.Seconds(item.CurrentHull, patient.CurrentHull) + 2f;
             bool known = RunnerKnown(f, now);
             float runnerTrip = f.RunnerTrip;
             if (!known) { Teamwork.RunnerFor(rescuer, patient, ids, item, out runnerTrip); }
             float held = double.IsNaN(f.Since) ? 0f : (float)(now - f.Since);
             var plan = FetchPlan(f.OwnTrip, runnerTrip, known, Alone(rescuer, patient), held, Settings.FetchWithin, Settings.CallWait);
+            // Review round 4: vanilla's fetch by identifier would not cross the dock: the rescue's own get-item of that item, or
+            // CPR while it may not try again yet (a failed one counts the copy stuck for the crisis craft, CprAcrossStuck).
+            if (across && plan == CprFetch.SelfFetch)
+            {
+                if (!CprOwnFetch(rescue, f, now)) { plan = CprFetch.CprOnly; f.Plan = plan; return plan; }
+                Act(f, plan, runnerTrip, now);
+                return CprFetch.OwnAcross;
+            }
             Act(f, plan, runnerTrip, now);
             return plan;
         }
@@ -165,7 +181,7 @@ namespace CrewWorkPriorities
                     {
                         f.Told = true;
                         selfFetches++;
-                        string why = Alone(f.Rescuer, f.Patient) ? "，船上沒有別人" : f.Called ? $"，叫了 {Settings.CallWait:0} 秒沒人來" : f.OwnTrip <= Settings.FetchWithin ? "，很近" : "";
+                        string why = (f.Far ? "，在碼頭另一側" : "") + (Alone(f.Rescuer, f.Patient) ? "，船上沒有別人" : f.Called ? $"，叫了 {Settings.CallWait:0} 秒沒人來" : f.OwnTrip <= Settings.FetchWithin ? "，很近" : "");
                         CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：沒人能幫忙拿 {name}，自己去拿（來回約 {f.OwnTrip:0} 秒{why}）", Color.Orange);
                         Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.self", "沒人能幫忙拿[item]，我自己去，CPR 先停一下。", ("item", name)),
                             $"cwprunnerself{f.Patient.ID}", 60f);
@@ -260,6 +276,15 @@ namespace CrewWorkPriorities
                         ResolveHelp(f, Fixes.CareBringAcross.On ? "工作板的幫忙交給原版" : "bringacross 關了");
                         continue;
                     }
+                    // Review round 4 (correct-r4-2): the dock is gone (the station undocked or not joined) or <Resuscitation runner>
+                    // is off: AskAcross would ask no more, so nothing goes over; the rescuer's own fetch toward it stops too.
+                    if (HomeScope.Station == null || !HomeScope.Joined || !Settings.Runner)
+                    {
+                        fetches.Remove(f.Patient);
+                        ResolveHelp(f, !Settings.Runner ? "CPR 跑腿關了" : "碼頭分開了");
+                        if (OwnFetching(f)) { f.OwnRun.Abandon = true; }
+                        continue;
+                    }
                     SettleOwn(f, now);
                     // Review round 2 (medical-r2-2): the gate may stop asking for a while (a pause, a rescue under way); a run
                     // under way for a hold that wears off or a life at stake is kept until it arrives. Review round 3
@@ -274,10 +299,20 @@ namespace CrewWorkPriorities
                         continue;
                     }
                 }
-                else if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > DecideStale)
+                else
                 {
-                    EndFetch(f, f.Patient.IsDead ? "過世了" : !NeedsCpr(f.Patient) ? "不用 CPR 了" : "救的人離開了");
-                    continue;
+                    // Review round 4 (correct-r4-1): the rescuer's own fetch over the dock runs as its rescue's get-item, and the
+                    // rescue decides nothing meanwhile: the record waits for it (twice its trip and the retry time at most), and
+                    // after a failed one for the walk back (the retry time: its failure counts for the crisis craft meanwhile).
+                    if (f.Far) { SettleOwn(f, now); }
+                    double since = now - f.Decided, stale = DecideStale;
+                    if (f.OwnRescue != null && OwnFetching(f)) { stale = Math.Max(DecideStale, 2.0 * (float.IsInfinity(f.OwnTrip) ? 60f : f.OwnTrip) + OwnRetry); }
+                    else if (f.Far && !double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry) { since = now - Math.Max(f.Decided, f.OwnFailed); stale = OwnRetry; }
+                    if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || since > stale)
+                    {
+                        EndFetch(f, f.Patient.IsDead ? "過世了" : !NeedsCpr(f.Patient) ? "不用 CPR 了" : "救的人離開了");
+                        continue;
+                    }
                 }
                 if (f.Plan != CprFetch.Runner) { continue; }
                 bool coming = Teamwork.LifeSaverComing(f.Patient);

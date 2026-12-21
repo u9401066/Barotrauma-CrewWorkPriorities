@@ -59,11 +59,14 @@ namespace CrewWorkPriorities
                 if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || !Ours(__instance, out var rescuer, out var patient)) { return true; }
                 // 2.21.0 g2 (<Resuscitation runner>, Resuscitation.Runner.cs): the one at the patient stays at CPR while a
                 // crewmate brings the life-saver, or calls for it; it goes itself only when that is quick or nobody comes.
-                switch (DecideFetch(rescuer, patient, Timing.TotalTime))
+                switch (DecideFetch(__instance, rescuer, patient, Timing.TotalTime))
                 {
                     case CprFetch.AtHand:
                     case CprFetch.SelfFetch:
                         return true;
+                    // 2.22.10.1 review round 4: its own get-item over the dock is the rescue's now (vanilla's would replace it).
+                    case CprFetch.OwnAcross:
+                        return false;
                     case CprFetch.Runner:
                     case CprFetch.CallAndCpr:
                     case CprFetch.CprOnly:
