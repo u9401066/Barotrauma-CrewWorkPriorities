@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         internal const float HoldKeep = 45f;
         /// <summary>Seconds the hold may add in one round.</summary>
         internal const float HoldMax = 300f;
+        /// <summary>2.22.10.1 review round 4 (round-r4-3): a hold starts only with at least this much of the budget left (and ends below it).</summary>
+        private const float HoldLeast = 1f;
         /// <summary>The hold ends when nobody has worked on the player for this long (a hand-over in between keeps it).</summary>
         private const double HoldWorkerGrace = 10.0;
         /// <summary>The hold ends when the forecast says death sooner than this (and starts only above it).</summary>
@@ -125,7 +127,7 @@ namespace CrewWorkPriorities
             // Up again (or gone): his next fall is a new hold, said again.
             foreach (var c in holdEnded.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated).ToList()) { holdEnded.Remove(c); }
             holdAnnounced.RemoveWhere(c => c != holdFor && (c.Removed || c.IsDead || !c.IsIncapacitated));
-            if (holdFor == null && running && on && holdUsed < HoldMax)
+            if (holdFor == null && running && on && HoldMax - holdUsed >= HoldLeast)
             {
                 foreach (var client in server.ConnectedClients)
                 {
@@ -161,7 +163,7 @@ namespace CrewWorkPriorities
                 : !running || double.IsInfinity(RoundLeft(patient)) ? "stopped"
                 : now - holdWorkerSeen > HoldWorkerGrace ? "noworker"
                 : holdDoomed >= HoldDoomTicks && Slope(patient) != null ? "notsavable"
-                : holdUsed >= HoldMax ? "cap" : null;
+                : HoldMax - holdUsed < HoldLeast ? "cap" : null;
             if (end != null)
             {
                 holdFor = null;
@@ -179,8 +181,9 @@ namespace CrewWorkPriorities
                 if (chat != null && restartable) { holdEndPending[patient] = (now, end); }
                 Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）{(chat != null && restartable ? $"；聊天室 {HoldRestartWait:0} 秒內沒再延長才說" : "")}",
                     restartable ? null : chat);
-                // Review round 3 (round-r3-1): the chat said the round ends: a restart says its start again.
-                if (chat != null && !restartable) { holdAnnounced.Remove(patient); }
+                // Review round 3 (round-r3-1): the chat said the round ends: a restart says its start again. Review round 4
+                // (round-r4-2): so after "stopped" or "gone": vanilla's clock was reset and says its 120 s line again on restart.
+                if ((chat != null && !restartable) || end == "stopped" || end == "gone") { holdAnnounced.Remove(patient); }
                 return;
             }
             float keepAt = server.EndRoundDelay - HoldKeep;
@@ -199,7 +202,9 @@ namespace CrewWorkPriorities
         /// 2.22.10.1 review round 2 (round-r2-1): the held-back end lines whose <see cref="HoldRestartWait"/> s passed with no
         /// restart go to the chat (with the time left now); dropped when he is held again, up, dead or gone, or vanilla's clock stopped.
         /// Review round 3: dropped while any hold runs (correct-r3-4, round-r3-2: another player's), a death's line only by a
-        /// hold or the clock (he is dead by then); once one is said, his next hold says its start again (round-r3-1).
+        /// hold or the clock (he is dead by then); once one is said, his next hold says its start again (round-r3-1). Review
+        /// round 4 (round-r4-1): a waiting "noworker" or "notsavable" line whose player died meanwhile becomes his death's line
+        /// (waiting on while another player is down, else said now), so the round never ends after only the start line.
         /// </summary>
         private static void SayPendingEnds(double now, GameServer server, bool running)
         {
@@ -208,8 +213,25 @@ namespace CrewWorkPriorities
             {
                 var p = pair.Key;
                 bool dead = pair.Value.End == "dead";
-                if (holdFor != null || !running || server == null ||
-                    (!dead && (p.Removed || p.IsDead || !p.IsIncapacitated || !Downed(server, p))))
+                if (holdFor != null || !running || server == null)
+                {
+                    holdEndPending.Remove(p);
+                    continue;
+                }
+                if (!dead && (p.Removed || p.IsDead))
+                {
+                    if (OtherDown(server, p))
+                    {
+                        holdEndPending[p] = (now, "dead");
+                        continue;
+                    }
+                    holdEndPending.Remove(p);
+                    float gone = server.EndRoundTimeRemaining;
+                    Said($"回合鐘：{p.Name} 過世了（原本等著說「{pair.Value.End}」）→ 聊天室說回合要結束（原版剩 {gone:0} 秒）", EndLine("dead", gone));
+                    holdAnnounced.Remove(p);
+                    continue;
+                }
+                if (!dead && (!p.IsIncapacitated || !Downed(server, p)))
                 {
                     holdEndPending.Remove(p);
                     continue;
