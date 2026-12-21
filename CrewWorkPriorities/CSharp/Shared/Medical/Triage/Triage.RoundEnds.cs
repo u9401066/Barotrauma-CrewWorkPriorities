@@ -26,8 +26,12 @@ namespace CrewWorkPriorities
         /// Review round 7 (round-r7-1): an entry is not dropped by his getting up or the clock stopping until that lasted
         /// <see cref="HoldRestartWait"/> s (the bounce r6-2 debounces for the start); an "up" end after a said start waits the
         /// same way, and once he is down again with no restart for that long its line is said (<see cref="Unheld"/>).
-        /// Review round 8 (round-r8-1): his leaving (or free cam) while another player is down on the clock is said as "gone",
-        /// waiting as a death does; a waiting line of his that the clock still runs on becomes that line instead of going.
+        /// Review round 8 (round-r8-1): his leaving while another player is down on the clock is said as "gone", waiting as a
+        /// death does (free cam stops vanilla's clock for everyone, so that entry is dropped at the next tick); a waiting line
+        /// of his that the clock still runs on becomes that line instead of going. Review round 9 (round-r9-1): a waiting line
+        /// that becomes "dead" or "gone" keeps its start time (a restarted wait came after vanilla's end); round-r9-2: a
+        /// "gone" whose player is back (vanilla hands a reconnecting client his character) and down is an "up" again, said
+        /// with the live reason (<see cref="Unheld"/>) or dropped as an "up" is.
         /// </summary>
         private static void SayPendingEnds(double now, GameServer server, bool running)
         {
@@ -36,6 +40,12 @@ namespace CrewWorkPriorities
             {
                 var p = pair.Key;
                 var (at, kind, quiet) = pair.Value;
+                // Review round 9 (round-r9-2): he came back and is in his character again: not gone, the live reason is said.
+                if (kind == "gone" && server != null && !p.Removed && !p.IsDead && Downed(server, p))
+                {
+                    kind = "up";
+                    holdEndPending[p] = (at, kind, quiet);
+                }
                 // A death or a leave: final for him, dropped only by a hold or the clock stopping.
                 bool dead = kind == "dead" || kind == "gone";
                 if (holdFor != null || server == null || (dead && !running))
@@ -47,7 +57,8 @@ namespace CrewWorkPriorities
                 {
                     if (OtherDown(server, p))
                     {
-                        holdEndPending[p] = (now, "dead", double.NaN);
+                        // Review round 9 (round-r9-1): the wait keeps its start; a fresh 30 s came after vanilla's end.
+                        holdEndPending[p] = (at, "dead", double.NaN);
                         continue;
                     }
                     holdEndPending.Remove(p);
@@ -59,7 +70,7 @@ namespace CrewWorkPriorities
                 if (!dead && !Downed(server, p))
                 {
                     // Review round 8 (round-r8-1): left while down on the clock, another player down: vanilla keeps counting.
-                    if (double.IsNaN(quiet) && running && OtherDown(server, p)) { holdEndPending[p] = (now, "gone", double.NaN); }
+                    if (double.IsNaN(quiet) && running && OtherDown(server, p)) { holdEndPending[p] = (at, "gone", double.NaN); }
                     else { holdEndPending.Remove(p); }
                     continue;
                 }
