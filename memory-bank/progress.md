@@ -34,6 +34,9 @@ shipped; the owner tests in play.
   copy fetched at once); the renewal is offered on Neurotrauma's low step (`FromOn`, 2 below the row while the marker is
   in) and a rescue carrying the needle is kept and retried; the surgery plan keeps the latched drain; a lapsed renewal
   in one sentence; any said hold end re-arms every start, "up" debounced 30 s.
+  Review round 7 (G41, three fixes and a docs commit): the 2 lower start only for the needle's marker and with
+  needlerenew and wearoff on (saline, Ringer's, morphine, opium from 30 again); the crisis craft sees the renewal's
+  needle before the old one runs out; a hold's end line waits out a bounce up and down and is said after it.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

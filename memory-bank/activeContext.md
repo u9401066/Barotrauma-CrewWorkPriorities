@@ -51,6 +51,11 @@
     surgery plan keeps a held sign's drain …` (`Triage.HeldFrom` in `Surgery.Findings`); `fix(2.22.10.1): a lapsed
     needle's renewal said in one sentence …` (`care.bed.renew.lapsed`); `fix(2.22.10.1): round hold end line re-arms
     every player's start, getting up is debounced` (`holdAnnounced.Clear`, `holdUp`; no selftest: needs connected clients).
+  - Review round 7 (G41): `fix(2.22.10.1): the renewal's lower start only for a hold marker, under needlerenew and
+    wearoff` (`Triage.IsHoldMarker`, medrules saline case, `DevTest.MedRenew.cs`); `fix(2.22.10.1): the crisis craft
+    sees a wearing-off needle's renewal before it runs out` (`Triage.RenewingSign` in `CarePlan.MissingNow`);
+    `fix(2.22.10.1): a round hold's end line waits out a bounce, as its start does` (`holdEndPending` `Quiet`,
+    `Triage.Unheld`; no selftest).
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

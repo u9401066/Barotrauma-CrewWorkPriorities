@@ -120,7 +120,8 @@ mode). Not run in a game.
   errand also ends when the station undocks or the CPR runner switch goes off. A surgeon fetches
   tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
   every copy is locked, banned, or across the dock where no errand can bring it (also once the medic's own fetch failed),
-  and for a wearing-off needle it counts from the renewal threshold, not only once the sign is critical. Ownership
+  and for a wearing-off needle it counts from the renewal threshold, not only once the sign is critical (it now also
+  reaches the crafting, so the needle is made before the old one runs out, not after the sign turned critical). Ownership
   is unchanged: the sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
   The side rule itself stays: vanilla's search by name really skips a docked outpost (VANILLA-NOTES, Ref R151).
 - **A wearing-off needle is life work** (`<CareFixes wearoff>`). The needle's hold gets a clock (what is left of it at
@@ -144,7 +145,9 @@ mode). Not run in a game.
   below its row's start while the needle is in; a first needle still from 5 and 15), a medic who carries the needle no
   longer gives up or calls you healed on that step, and the operation still includes the tamponade's drain the call
   promised (it could start for the ribs alone and open the torso, which blocks the needle). Once the needle is gone the
-  reminder is one sentence ("the needle has worn off and the tamponade is rising; it needs a new one now").
+  reminder is one sentence ("the needle has worn off and the tamponade is rising; it needs a new one now"). That lower
+  start is for the needle only, with `needlerenew` and `wearoff` both on: saline and Ringer's at blood loss 28-29, or
+  morphine and opium at traumatic shock 28-29, are no longer given (their rows start at 30, as before).
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
@@ -164,7 +167,10 @@ mode). Not run in a game.
   new hold says its start again; a hold no longer starts with less than a second of its budget left. An end line now
   re-arms every player's start, not only the one it named (with two players down, the other's hold could restart in
   silence after the chat said the round ends), and getting up counts only after 30 seconds up: a player whose
-  vitality goes back and forth across 0 during treatment no longer gets the start line at every fall.
+  vitality goes back and forth across 0 during treatment no longer gets the start line at every fall. The end side
+  waits out the same bounce: getting up, or vanilla's clock stopping because you did, drops a waiting end line only
+  after 30 seconds, and if you fall again and nobody holds the round for 30 seconds the chat says it ends (before, the
+  chat could stop at "the round won't end yet" and the round ended 120 seconds later without a word).
 
 ### What to watch in F3
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
@@ -217,6 +223,11 @@ mode). Not run in a game.
   `RescueDonePrefix` keeps a rescue that carries a saver for the wearing-off sign, `RescueGate.Retry` takes back a
   `WearingOff` patient; `Surgery.Findings` reports a latched sign at `Triage.HeldFrom`; `Triage.HoldRound` clears
   `holdAnnounced` on any said end line and debounces "up" (`holdUp`, 30 s).
+- Review round 7: `MedicalKnowledge.Renews` counts only a hold marker (`Triage.IsHoldMarker`: needlec) and `FromOn`
+  needs `needlerenew` and `wearoff` (medrules: blood loss 29 with blood pressure 100 gets no saline; the needle steps
+  moved to `DevTest.MedRenew.cs`); `CarePlan.MissingNow` counts `Triage.RenewingSign` as a life affliction (the crisis
+  craft's `LifeBlocks`); `holdEndPending` keeps a `Quiet` time, an "up" end after a said start is pending too, and a
+  bounced entry's line says `Triage.Unheld`'s reason.
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.deadline.min`, `care.bed.lapsed`, `care.bed.renew`,
   `care.bed.renew.lapsed`, `care.roundhold.start`, `care.roundhold.end.*`.
 

@@ -101,7 +101,7 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   CPR 中沒人能送、或叫了沒人來時，醫官自己跨碼頭去拿那一件，跟同一側一樣（以前一直 CPR、什麼都沒來）；拿不到就繼續 CPR，做藥也算缺（現在拿不到的當下就記下來，醫官不會每一格都重新去拿同一件）。
   跑腿送藥中病人倒下要 CPR 時，醫官不會馬上停下 CPR 再去拿第二支（第一支還在路上）：CPR 的等待從 CPR 開始時算。
   哨站分開或關掉 CPR 跑腿時，跑腿也收掉。開刀的器械、縫線和工具包在另一側時，醫官也是去拿那一件。
-  救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送（醫官自己去拿也失敗），才算缺；胸針快失效時從可以換針就開始算，不用等病症危急。
+  救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送（醫官自己去拿也失敗），才算缺；胸針快失效時從可以換針就開始算，不用等病症危急（現在也真的傳到做藥那邊，針會在舊的失效前做好，不是等病症危急才做）。
   所有權不變：船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。側別規則本身保留：原版用名稱找東西真的不找停靠的哨站
   （VANILLA-NOTES，Ref R151）。
 - **胸針快失效就是救命工作**（`<CareFixes wearoff>`）。針壓住的病症有了期限（針效剩多少、每秒 0.15，再加上漲到危急的時間、每秒約 0.5）。
@@ -116,6 +116,7 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   針插著時 Neurotrauma 每幾秒讓病症上下跳 2（心包填塞 4.3／6.3）：現在跳低的那一步也會給換針（針還在時從該列起點再低 2 起算；第一次插針還是 5 和 15），
   帶著針的醫官不會在那一步放棄或說你好了，開刀也一定包含提醒時答應的心包引流（以前可能只為肋骨開刀、打開胸腔，反而不能再插針）。
   針退掉以後的提醒只說一句（「針已經失效，心包填塞正在上升，現在就要換一支新的」）。
+  低 2 起算只用在胸針、而且 needlerenew 和 wearoff 都開著：失血 28-29 不再打食鹽水或林格氏液，創傷性休克 28-29 不再給嗎啡或鴉片（那些列照舊從 30 起）。
 - **回合鐘**（`<CareFixes roundclock>`）。所有玩家都倒下時，原版 120 秒後結束回合（昏迷也算，不只死亡）。倒下的玩家的急救、幫忙拿、抬人工作
   改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」（死亡時間是 CWP 自己的預估，不再寫成 Neurotrauma 估的）。
 - **還在救你時回合先不結束**（`<CareFixes holdround>`，要 roundclock 和傷勢預測開著）。有我們的 bot 拿著你的急救或幫忙拿工作、在替你 CPR 或開刀，
@@ -126,6 +127,8 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   延後要說的結束還沒說你就過世時，聊天室改說回合要結束（過世了），不再什麼都不說；原版鐘停過或你離開過之後再延長，會再說一次開始；
   延長額度剩不到 1 秒就不再開始延長。說過要結束以後，不論說的是誰，每個玩家下一次延長都會再說開始（以前兩個人倒著時，
   另一個人的延長可能在聊天室說要結束之後默默接上）；醒來要撐過 30 秒才算醒來：治療中生命值在 0 上下來回時，不會每倒一次就說一次開始。
+  結束那一邊也一樣等：醒來（或原版鐘因為你醒來而停下）要撐過 30 秒，等著說的結束才取消；又倒下、30 秒內沒有人延長，聊天室就說回合要結束
+  （以前聊天室可能停在「回合先不結束」，120 秒後回合一句話都沒有就結束了）。
 
 ### F3 要看什麼
 - `[CWP 急救] <醫官>：<病人> 要的 <藥> 只在碼頭另一側（…）→ 請人送過來`，接著 `[CWP 急救] <跑腿的人> 從碼頭另一側拿 …`。
@@ -165,6 +168,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   把換針列的 `from` 降 `RenewSwing`（2）（`Enough`、`Early`、`EarliestFrom`；`Triage.LapseHysteresis` 用同一個常數；medrules 檢查心包填塞 4.3）；
   `RescueDonePrefix` 在醫官帶著救那個病症的東西時不結束急救，`RescueGate.Retry` 也收回 `WearingOff` 的病人；`Surgery.Findings` 用 `Triage.HeldFrom`
   報記住的病症；`Triage.HoldRound` 說過結束就清空 `holdAnnounced`，「醒來」要撐 30 秒（`holdUp`）。
+- 第七輪審查：`MedicalKnowledge.Renews` 只算持續處置的標記（`Triage.IsHoldMarker`：needlec），`FromOn` 要 `needlerenew` 和 `wearoff` 都開
+  （medrules：失血 29、血壓 100 不給食鹽水；換針的步驟搬到 `DevTest.MedRenew.cs`）；`CarePlan.MissingNow` 把 `Triage.RenewingSign` 算救命病症
+  （危急做藥的 `LifeBlocks`）；`holdEndPending` 多記 `Quiet`，說過開始後的「醒來」結束也等著，來回過的那筆用 `Triage.Unheld` 的原因說。
 - 新台詞：`care.runner.across`、`care.bed.deadline`、`care.bed.deadline.min`、`care.bed.lapsed`、`care.bed.renew`、`care.bed.renew.lapsed`、`care.roundhold.start`、
   `care.roundhold.end.*`。
 

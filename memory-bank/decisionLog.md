@@ -9,6 +9,23 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G41 - 2026-12-22 - 2.22.10.1 review round 7: the renewal's lower start for the needle only, the crisis craft's renewal, the end line after a bounce
+
+- Context: the seventh review of the 2.22.10.1 hotfix (4 findings, one pair of duplicates; all taken).
+- Decision:
+  - The 2 lower start (`FromOn`) is only for a forbids pair naming a hold marker (`Triage.IsHoldMarker`: a sign's
+    `HeldBy` that doesn't stop, needlec), and only with `needlerenew` and `wearoff` both on (off: 2.22.10's from, D1).
+    Not a `renew="true"` XML attribute: the marker list already says which markers are holds.
+  - `CarePlan.MissingNow` counts the sign of a wearing-off hold (`Triage.RenewingSign`) as a life affliction for its
+    filter only; `Resuscitation.LifeAfflictions` stays as it is, so LifeFirst is not widened.
+  - A pending hold end and an "up" end after a said start are dropped only after 30 s up or with the clock stopped;
+    a fall in between restarts the wait, and the line then says why no hold came (`Triage.Unheld`).
+  - The round-hold bounce has no selftest (connected clients on vanilla's clock, as G40); the owner checks in play.
+  - No new switch: fixes to the `needlerenew`, `wearoff` and `holdround` Features (Article 14).
+- Effect: three `fix(2.22.10.1)` commits and one `docs(2.22.10.1)` on `dev-2.22`; CHANGELOG pair and the workshop
+  note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G40 - 2026-12-22 - 2.22.10.1 review round 6: Neurotrauma's swing under the needle, the errand's CPR clock, the hold's restarts
 
 - Context: the sixth review of the 2.22.10.1 hotfix (7 findings; all taken).
