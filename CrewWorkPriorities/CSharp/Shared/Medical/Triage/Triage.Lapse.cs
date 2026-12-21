@@ -30,16 +30,31 @@ namespace CrewWorkPriorities
         private static readonly Identifier NeedleItem = "needle".ToIdentifier();
         /// <summary>When each patient last had the needle in (for "lapsed").</summary>
         private static readonly Dictionary<Character, double> needleSeen = new Dictionary<Character, double>();
+        /// <summary>
+        /// 2.22.10.1 review round 5 (medical-r5-2): how far below <see cref="RenewFrom"/> a held sign once counted stays counted.
+        /// Neurotrauma holds it right at that strength under the needle (a tamponade at 5, a pneumothorax at 15: 4.6, 5.1 …).
+        /// </summary>
+        private const float LapseHysteresis = 2f;
+        /// <summary>
+        /// Review round 5 (medical-r5-2): per patient, the needle's marker at the last look and the held signs counted for a
+        /// lapse since that needle went in (the latch: a sign stays counted until the needle is renewed, the sign falls
+        /// <see cref="LapseHysteresis"/> below its threshold or turns critical).
+        /// </summary>
+        private static readonly Dictionary<Character, (float Marker, HashSet<Identifier> Signs)> counted = new Dictionary<Character, (float, HashSet<Identifier>)>();
 
-        /// <summary>One held sign's lapse: seconds to its critical strength, the sign, its strength, the marker left, and seconds until the marker is gone.</summary>
+        /// <summary>
+        /// One held sign's lapse: seconds to its critical strength, the sign, its strength, the marker left, seconds until the
+        /// marker is gone, and the strength it counts from (<see cref="RenewFrom"/>; review round 5: a latched sign may be a
+        /// little below it).
+        /// </summary>
         internal readonly struct Lapse
         {
             public readonly double Seconds, Wears;
             public readonly string Sign;
             public readonly Identifier Affliction;
-            public readonly float Strength, Marker;
+            public readonly float Strength, Marker, From;
 
-            public Lapse(double seconds, double wears, string sign, Identifier affliction, float strength, float marker)
+            public Lapse(double seconds, double wears, string sign, Identifier affliction, float strength, float marker, float from)
             {
                 Seconds = seconds;
                 Wears = wears;
@@ -47,6 +62,7 @@ namespace CrewWorkPriorities
                 Affliction = affliction;
                 Strength = strength;
                 Marker = marker;
+                From = from;
             }
 
             /// <summary>The marker is gone: the sign grows now.</summary>
@@ -67,7 +83,8 @@ namespace CrewWorkPriorities
         /// needle holds, from its serious strength and below its critical one, with the needle in, or out after it was in
         /// within <see cref="LapseMemory"/> seconds. Review round 4 (medical-r4-2): and from the strength the needle may be put
         /// in for it at all (<see cref="RenewFrom"/>: a pneumothorax 15, not its serious 5), so nobody is told to renew what no
-        /// row lets anyone renew.
+        /// row lets anyone renew. Review round 5 (medical-r5-2): a sign counted once stays counted while the needle is in
+        /// (<see cref="Counted"/>), so the needle holding it right at that strength doesn't flip the renewal every second.
         /// </summary>
         internal static Lapse? LapseOf(Character c)
         {
@@ -79,18 +96,52 @@ namespace CrewWorkPriorities
                 if (needleSeen.Count > 128) { needleSeen.Clear(); }
                 needleSeen[c] = now;
             }
-            else if (!needleSeen.TryGetValue(c, out double seen) || now - seen > LapseMemory) { return null; }
+            else if (!needleSeen.TryGetValue(c, out double seen) || now - seen > LapseMemory)
+            {
+                counted.Remove(c);
+                return null;
+            }
+            var signs = Latch(c, marker);
             Lapse? best = null;
             foreach (var s in Rows)
             {
                 if (s.Stops || NeedleMarker != s.HeldBy) { continue; }
                 var id = s.Id.ToIdentifier();
-                float x = MedicalKnowledge.Strongest(c, id);
-                if (x <= 0f || x < RenewFrom(id, s.Serious) || x >= s.Critical) { continue; }
+                float x = MedicalKnowledge.Strongest(c, id), from = RenewFrom(id, s.Serious);
+                if (!Counted(signs, id, x, from, s.Critical)) { continue; }
                 double t = LapseSeconds(marker, NeedleDecay, x, s.Critical, LapseGrow);
-                if (best == null || t < best.Value.Seconds) { best = new Lapse(t, Math.Max(0f, marker) / NeedleDecay, s.Name, id, x, marker); }
+                if (best == null || t < best.Value.Seconds) { best = new Lapse(t, Math.Max(0f, marker) / NeedleDecay, s.Name, id, x, marker, from); }
             }
             return best;
+        }
+
+        /// <summary>
+        /// Review round 5 (medical-r5-2): this patient's latched signs, emptied when the needle was renewed (its marker went up
+        /// since the last look).
+        /// </summary>
+        private static HashSet<Identifier> Latch(Character c, float marker)
+        {
+            if (!counted.TryGetValue(c, out var known) || marker > known.Marker + 1f)
+            {
+                if (counted.Count > 128) { counted.Clear(); }
+                known.Signs ??= new HashSet<Identifier>();
+                known.Signs.Clear();
+            }
+            counted[c] = (marker, known.Signs);
+            return known.Signs;
+        }
+
+        /// <summary>
+        /// Review round 5 (medical-r5-2): a held sign at <paramref name="x"/> counts for a lapse from <paramref name="from"/> and
+        /// below <paramref name="critical"/>; once counted it stays counted down to <see cref="LapseHysteresis"/> below
+        /// <paramref name="from"/>. Updates the latch (checked by cwp:selftest).
+        /// </summary>
+        internal static bool Counted(HashSet<Identifier> signs, Identifier id, float x, float from, float critical)
+        {
+            bool on = x > 0f && x < critical && (x >= from || (signs.Contains(id) && x >= from - LapseHysteresis));
+            if (on) { signs.Add(id); }
+            else { signs.Remove(id); }
+            return on;
         }
 
         /// <summary>
@@ -136,6 +187,13 @@ namespace CrewWorkPriorities
         internal static double Deadline(Character c) => Math.Min(Of(c).Death, Math.Min(LapseClock(c), RoundLeft(c)));
 
         /// <summary>Round start.</summary>
-        private static void ResetLapse() => needleSeen.Clear();
+        private static void ResetLapse()
+        {
+            needleSeen.Clear();
+            counted.Clear();
+        }
+
+        /// <summary>Forget this patient's latched signs (Triage.Forget: the test harness sets afflictions within the frame).</summary>
+        private static void ForgetLapse(Character c) => counted.Remove(c);
     }
 }

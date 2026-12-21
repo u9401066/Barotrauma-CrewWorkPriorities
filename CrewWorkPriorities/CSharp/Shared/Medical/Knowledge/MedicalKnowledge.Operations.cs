@@ -261,25 +261,28 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.1 (&lt;CareFixes wearoff&gt;): how soon an operation for this affliction at this strength should come (lower
-        /// first): urgent ones (&lt;Operation urgent&gt;) by rank, then the others by rank; none written for it last.
+        /// first): urgent ones (&lt;Operation urgent&gt;) by rank, then the others by rank; none written for it last. Review round 5
+        /// (medical-r5-2): <paramref name="atLeast"/>, the strength a latched held sign counts as (Triage.Lapse.From).
         /// </summary>
-        internal static int OpOrder(Affliction a)
+        internal static int OpOrder(Affliction a, float atLeast = 0f)
         {
             int best = int.MaxValue;
             if (a == null) { return best; }
+            float x = Math.Max(a.Strength, atLeast);
             foreach (var o in Operations)
             {
-                if (a.Strength >= o.From && o.Afflictions.Contains(a.Identifier)) { best = Math.Min(best, (o.Urgent ? 0 : 1000) + o.Rank); }
+                if (x >= o.From && o.Afflictions.Contains(a.Identifier)) { best = Math.Min(best, (o.Urgent ? 0 : 1000) + o.Rank); }
             }
             return best;
         }
 
         /// <summary>
         /// An operation is written for this affliction at this strength (&lt;Operation from&gt;): surgery is its cure from
-        /// there on, however little of it there is (a ruptured aorta is 1, a pneumothorax held by the needle 15).
+        /// there on, however little of it there is (a ruptured aorta is 1, a pneumothorax held by the needle 15). Review round 5
+        /// (medical-r5-2): <paramref name="atLeast"/>, the strength a latched held sign counts as (Triage.Lapse.From).
         /// </summary>
-        internal static bool Operated(Affliction a) =>
-            a != null && Operations.Any(o => a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
+        internal static bool Operated(Affliction a, float atLeast = 0f) =>
+            a != null && Operations.Any(o => Math.Max(a.Strength, atLeast) >= o.From && o.Afflictions.Contains(a.Identifier));
 
         /// <summary>The operations' ids (afflictions, states, items) for the self-test's "ids exist" check.</summary>
         internal static IEnumerable<string> OperationIds() =>

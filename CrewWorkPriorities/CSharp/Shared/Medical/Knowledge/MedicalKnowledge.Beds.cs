@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
                 list.Add(a);
             }
             // 2.22.10.1 (wearoff): the most urgent operation first (a tamponade's drain before the ribs), the strongest within a rank.
-            return Fixes.CareWearOff.On ? list.OrderBy(OpOrder).ToList() : list;
+            return Fixes.CareWearOff.On ? list.OrderBy(a => OpOrder(a)).ToList() : list;
         }
 
         /// <summary>

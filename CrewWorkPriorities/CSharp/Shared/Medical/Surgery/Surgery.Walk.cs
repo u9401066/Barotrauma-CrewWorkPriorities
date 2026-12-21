@@ -81,7 +81,9 @@ namespace CrewWorkPriorities
                 var held = Settings.SurgeryMode != "off" && lapse is Triage.Lapse l ? LapseNeed(p, l) : null;
                 // Review round 4 (medical-r4-5): not over a bed need NeedOf found first (ventilation, shock) or a more urgent
                 // operation (OpOrder: an aorta before the drain); the deadline still goes with that call.
-                if (held != null && need != null && !(need.Surgical && MedicalKnowledge.OpOrder(held.Cause) <= MedicalKnowledge.OpOrder(need.Cause))) { held = null; }
+                // Review round 5 (medical-r5-2): the held sign at the strength its latch counts it as (Lapse.From), not the 4.6/5.1
+                // the needle keeps it at, so the drain call and NeedOf's other call don't take turns every second.
+                if (held != null && need != null && !(need.Surgical && MedicalKnowledge.OpOrder(held.Cause, lapse?.From ?? 0f) <= MedicalKnowledge.OpOrder(need.Cause))) { held = null; }
                 if (held != null) { need = held; }
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
@@ -166,7 +168,8 @@ namespace CrewWorkPriorities
         private static Need LapseNeed(Character p, Triage.Lapse l)
         {
             var a = p.CharacterHealth.GetAllAfflictions().Where(x => x.Identifier == l.Affliction).OrderByDescending(x => x.Strength).FirstOrDefault();
-            if (a == null || !MedicalKnowledge.Operated(a)) { return null; }
+            // Review round 5 (medical-r5-2): Operated at the latch's strength (l.From), as LapseOf counts the sign.
+            if (a == null || !MedicalKnowledge.Operated(a, l.From)) { return null; }
             string name = a.Prefab.Name.Value;
             return new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, WhyWhat = name, Why = $"要開刀：{name}" };
         }

@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
         {
             outlooks.Remove(c);
             vitals.Remove(c);
+            ForgetLapse(c);
         }
 
         /// <summary>Paused (medical.xml &lt;Hold&gt;, a stasis bag): nothing to rush for, whatever the numbers say.</summary>

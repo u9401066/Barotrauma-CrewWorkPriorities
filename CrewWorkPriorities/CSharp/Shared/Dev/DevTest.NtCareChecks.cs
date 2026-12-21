@@ -33,6 +33,15 @@ namespace CrewWorkPriorities
             Check("暫時處置期限：心包填塞 7、針效 15 → 約 166 秒後危急；針已退光 → 只剩漲到 40 的 66 秒；沒有危急門檻 → 沒有期限",
                 Math.Abs(lapse - 166.0) < 1.0 && Math.Abs(Triage.LapseSeconds(0f, Triage.NeedleDecay, 7f, 40f, Triage.LapseGrow) - 66.0) < 1.0 &&
                 double.IsInfinity(Triage.LapseSeconds(15f, Triage.NeedleDecay, 7f, float.PositiveInfinity, Triage.LapseGrow)), $"{lapse:0}");
+            // Review round 5 (medical-r5-2): the needle holds a tamponade right at 5 (4.6, 5.1 …): counted once, it stays counted.
+            var latch = new HashSet<Identifier>();
+            var tamponade = "tamponade".ToIdentifier();
+            bool never = !Triage.Counted(latch, tamponade, 4.6f, 5f, 40f);
+            bool flaps = Triage.Counted(latch, tamponade, 5.1f, 5f, 40f) && Triage.Counted(latch, tamponade, 4.6f, 5f, 40f) && Triage.Counted(latch, tamponade, 5.1f, 5f, 40f);
+            bool falls = !Triage.Counted(latch, tamponade, 2.9f, 5f, 40f) && !Triage.Counted(latch, tamponade, 4.6f, 5f, 40f);
+            bool critical = Triage.Counted(latch, tamponade, 7f, 5f, 40f) && !Triage.Counted(latch, tamponade, 40f, 5f, 40f) && !Triage.Counted(latch, tamponade, 4.6f, 5f, 40f);
+            Check("暫時處置期限：心包填塞在 5 上下（4.6／5.1）→ 算過一次就一直算；沒算過的 4.6 不算；掉到 3 以下或到危急 40 → 不再算",
+                never && flaps && falls && critical, $"沒算過={never} 上下={flaps} 掉下去={falls} 危急={critical}");
             var gangrene = Triage.Classify(Strengths(("gangrene", 16f)), Strengths(("gangrene", 16f)));
             Check("生命徵象：壞疽 16（不再惡化）→ 嚴重（醫官要看），但照常工作", gangrene.Serious && !gangrene.OffDuty, gangrene.Text);
             var steady = Triage.Classify(Strengths(("heartdamage", 70f)), Strengths(("heartdamage", 70f)));
