@@ -70,10 +70,11 @@ namespace CrewWorkPriorities
         public static readonly Switch CareBringAcross = Add("CareFixes", "bringacross", true, "碼頭另一側的救命藥送過來");
         /// <summary>
         /// wearoff (2.22.10.1; Feature; applies now): a temporary hold that wears off (Neurotrauma's chest needle) has a clock
-        /// (Triage.LapseOf): within 5 minutes of its sign turning critical the renewal is a Life task with that clock (and may
-        /// be brought over the dock), the held sign counts for the surgery need although the scanner doesn't show it yet, the
-        /// most urgent operation is named first, and the call to a conscious player says the deadline, more often as it
-        /// nears. Off: 2.22.10 (no clock; the strongest surgical need is named every 5 minutes).
+        /// (Triage.LapseOf): once the needle may be renewed (needlec below 30, Triage.RenewBelow) or after it wore off, the
+        /// renewal is a Life task with that clock (and may be brought over the dock), the held sign counts for the surgery need
+        /// although the scanner doesn't show it yet, the most urgent operation is named first, and a conscious player is told
+        /// the deadline, more often as it nears, also when no operation can be offered. Off: 2.22.10 (no clock; the strongest
+        /// surgical need is named every 5 minutes).
         /// </summary>
         public static readonly Switch CareWearOff = Add("CareFixes", "wearoff", true, "暫時處置快失效時算救命、開刀提醒說期限");
         /// <summary>

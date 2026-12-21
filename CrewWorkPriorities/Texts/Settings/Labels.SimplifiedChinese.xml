@@ -1053,7 +1053,7 @@
   <cwp.setting.carefixes.bringacross>码头另一侧的救命药送过来</cwp.setting.carefixes.bringacross>
   <cwp.setting.carefixes.bringacross.desc>哨站接着时，危急病人要的药只在码头另一侧，就派人把那一件送到医官手上（CPR 中也一样）；开刀的器械和缝线在另一侧时医官自己去拿那一件；救命做药时，每一份都拿不到也没人能送才算缺。关：原版，两边只找自己这一侧。</cwp.setting.carefixes.bringacross.desc>
   <cwp.setting.carefixes.wearoff>暂时处置快失效时算救命、开刀提醒说期限</cwp.setting.carefixes.wearoff>
-  <cwp.setting.carefixes.wearoff.desc>胸针（Neurotrauma）压住的心包填塞或气胸有期限：5 分钟内会变危急时，换针就是救命工作；被针压着、扫描器还看不到的也算开刀需要；先讲最急的术式；对清醒的玩家说期限，越接近越常说。关：没有期限，每 5 分钟只讲最强的病症。</cwp.setting.carefixes.wearoff.desc>
+  <cwp.setting.carefixes.wearoff.desc>胸针（Neurotrauma）压住的心包填塞或气胸有期限：可以换针时（失效前约 200 秒）或已经失效，换针就是救命工作；被针压着、扫描器还看不到的也算开刀需要；先讲最急的术式；对清醒的玩家说期限，越接近越常说，没办法开刀时也说。关：没有期限，每 5 分钟只讲最强的病症。</cwp.setting.carefixes.wearoff.desc>
   <cwp.setting.carefixes.roundclock>全员倒下时照回合钟算急</cwp.setting.carefixes.roundclock>
   <cwp.setting.carefixes.roundclock.desc>所有玩家都倒下、原版 120 秒回合钟在跑时，倒下玩家的急救、帮忙拿、抬人工作改用这个时间，算救命；伤势描述说回合何时结束。关：只看死亡预估。</cwp.setting.carefixes.roundclock.desc>
   <cwp.setting.carefixes.holdround>全员倒下但还在救时延长回合</cwp.setting.carefixes.holdround>

@@ -47,6 +47,7 @@
   <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left, [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder] wears off in about [s] seconds, then the [what] gets worse fast.</cwpline.care.bed.deadline>
   <cwpline.care.bed.lapsed>[holder] has worn off and the [what] is rising ([n]); now, please.</cwpline.care.bed.lapsed>
+  <cwpline.care.bed.renew>[player], [deadline] It needs a new one.</cwpline.care.bed.renew>
   <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
   <cwpline.care.roundhold.start>[name] can still be saved and [bot] is on it: the round will not end yet (up to [max] more seconds).</cwpline.care.roundhold.start>
   <cwpline.care.roundhold.end.dead>The round is no longer held (the patient died); it ends in about [left] seconds.</cwpline.care.roundhold.end.dead>

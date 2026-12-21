@@ -66,6 +66,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A conscious player with a known bed need, and a usable bed: the nearest caregiver bot says so (every 5 minutes per
         /// reason); 2.22.8 (8M-10): for an operation the surgeon itself, or the line names it (Surgery.Promise.cs).
+        /// 2.22.10.1 review (correct-r1-4, medical-r1-4): a hold that wears off is said with its deadline also when the call
+        /// is not made (no bed, nobody can operate now, a fight, away from home), as its own line (<see cref="Renew"/>):
+        /// renewing the needle needs no surgeon. Only under fire it waits.
         /// </summary>
         private static void Players(double now)
         {
@@ -74,19 +77,36 @@ namespace CrewWorkPriorities
                 if (!Patients.IsPlayerPatient(p) || !Patients.IsCrew(p) || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
                 var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
                 // 2.22.10.1 (<CareFixes wearoff>): a held sign that wears off is the need to name, with its deadline.
-                var lapse = Settings.SurgeryMode != "off" ? Triage.LapseOf(p) : null;
-                if (lapse is Triage.Lapse l && LapseNeed(p, l) is Need held) { need = held; } else { lapse = null; }
-                if (need == null || BedFor(p, null, out _, need) is not Station bed) { continue; }
+                var lapse = Triage.LapseOf(p);
+                var held = Settings.SurgeryMode != "off" && lapse is Triage.Lapse l ? LapseNeed(p, l) : null;
+                if (held != null) { need = held; }
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker == null) { continue; }
+                if (need == null || BedFor(p, null, out _, need) is not Station bed)
+                {
+                    Renew(p, speaker, lapse, now);
+                    continue;
+                }
                 // 2.22.2 (K1, §20.3, switch nobedcall): only where a bed is a sensible next step for him.
-                if (Untimely(p, now)) { Speech.CountUntimely(); continue; }
+                if (Untimely(p, now))
+                {
+                    Speech.CountUntimely();
+                    Renew(p, speaker, lapse, now);
+                    continue;
+                }
                 // Hotfix 2.22.6.1 (H1, 8M-10, <CareFixes surgerycall>): "I'll operate" only when it can be kept now.
                 if (need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On && CallTooEarly(p) is string early)
                 {
                     Note(p, $"先不叫玩家去開刀：{early}");
+                    Renew(p, speaker, lapse, now);
                     continue;
+                }
+                // The call names another need (the held sign has no operation written for it): the deadline is its own line.
+                if (held == null)
+                {
+                    Renew(p, speaker, lapse, now);
+                    lapse = null;
                 }
                 // 2.22.10 (§3.7; the 2.22.9 "left for later" <Bed reason> ids): the call is a line in three languages, the need said
                 // by NeedWords (a <Bed reason> row by its affliction's game name outside zh-TW); the console keeps need.Why.
@@ -104,6 +124,22 @@ namespace CrewWorkPriorities
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                     if (promise) { Promised(p, speaker, text, now); }
                 }
+            }
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review (correct-r1-4, medical-r1-4): the deadline of a hold that wears off as a line of its own, when the
+        /// bed call doesn't carry it: the nearest caregiver tells the player to renew it, with the call's escalation (its own
+        /// speech keys). Not under fire (<see cref="UnderFire"/>), nothing without a lapse.
+        /// </summary>
+        private static void Renew(Character p, Character speaker, Triage.Lapse? lapse, double now)
+        {
+            if (lapse is not Triage.Lapse l || UnderFire(p, now)) { return; }
+            var (talk, every, stage) = Escalate(l);
+            string text = Lines.Get("care.bed.renew", "[player]，[deadline]要換一支新的。", ("player", p.DisplayName), ("deadline", DeadlineWords(l)));
+            if (Speech.Say(speaker, talk, Topic.Medic, text, $"cwplapse{p.ID}{stage}", every))
+            {
+                Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name}：{l.Sign}的暫時處置約 {l.Wears:0} 秒後失效，已提醒要換（沒有一起說開刀）", Color.LightBlue);
             }
         }
 

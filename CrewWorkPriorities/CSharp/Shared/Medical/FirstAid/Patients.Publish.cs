@@ -55,11 +55,11 @@ namespace CrewWorkPriorities
             var care = CareOf(p);
             if (kind == PatientKind.None || care < CareLevel.Air || (care == CareLevel.Air && !AirLife(p)) || Triage.Held(p)) { return false; }
             if (!Hurt(p, null) || !Awareness.Known(Awareness.Kind.Patient, p)) { return false; }
-            // 2.22.10.1 (<CareFixes wearoff>): a hold that wears off within Triage.LapseLife is life work, its lapse the clock;
+            // 2.22.10.1 (<CareFixes wearoff>): a hold that may be renewed now or wore off (Triage.WearingOff) is life work, its lapse the clock;
             // (<CareFixes roundclock>) so is a downed player while vanilla's round clock runs, by that clock.
             double round = Triage.RoundLeft(p);
             double lapse = Math.Min(Triage.LapseClock(p), round);
-            bool life = LifeAtStake(p) || lapse < Triage.LapseLife || !double.IsInfinity(round);
+            bool life = LifeAtStake(p) || Triage.WearingOff(p) || !double.IsInfinity(round);
             // 2.22.2 (K4, ADDENDUM §21.6 postbattlecare): after a battle a watched small wound is a Support task (the checklist's "treat everyone").
             var cls = life ? WorkClass.Life : Watch.WatchOnly(p) && !Triage.Serious(p) && !PostBattle.RaisesCare(p) ? WorkClass.Upkeep : WorkClass.Support;
             var outlook = Triage.Of(p);

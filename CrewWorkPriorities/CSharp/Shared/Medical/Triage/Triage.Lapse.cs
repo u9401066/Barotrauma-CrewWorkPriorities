@@ -19,10 +19,10 @@ namespace CrewWorkPriorities
         /// <summary>A held chest sign grows about this much a second once the needle is out (measured in play 12-21).</summary>
         internal const float LapseGrow = 0.5f;
         /// <summary>
-        /// A lapse within this many seconds makes the renewal life work (the needlerenew rows renew from needlec 30: about 200
-        /// seconds left, plus the growth to critical).
+        /// The marker below which the needle may be put in again (medical.xml's needlerenew rows: forbids="needlec:30", about
+        /// 200 seconds before it is gone); with &lt;CareFixes needlerenew&gt; off the old rows give it only once it is gone.
         /// </summary>
-        internal const double LapseLife = 300.0;
+        internal static float RenewBelow => Fixes.CareNeedleRenew.On ? 30f : 0f;
         /// <summary>A needle seen this recently makes a held sign that is no longer held "lapsed" (not a sign that was never held).</summary>
         private const double LapseMemory = 300.0;
 
@@ -93,8 +93,12 @@ namespace CrewWorkPriorities
         /// <summary>Seconds to the soonest lapse (+infinity: none).</summary>
         internal static double LapseClock(Character c) => LapseOf(c) is Lapse l ? l.Seconds : double.PositiveInfinity;
 
-        /// <summary>A hold wears off within <see cref="LapseLife"/>: its renewal is life work (the Treat task, the errand over the dock).</summary>
-        internal static bool WearingOff(Character c) => LapseClock(c) < LapseLife;
+        /// <summary>
+        /// A hold may be renewed now (its marker below <see cref="RenewBelow"/>) or has worn off: its renewal is life work (the
+        /// Treat task, the errand over the dock). 2.22.10.1 review (medical-r1-6): tied to the renewal, not to a lapse within 300 s,
+        /// which made the patient a Life task with nothing to give for about 30 s of every needle.
+        /// </summary>
+        internal static bool WearingOff(Character c) => LapseOf(c) is Lapse l && (l.Lapsed || l.Marker < RenewBelow);
 
         /// <summary>
         /// The affliction is held by a marker on the patient now (the needle in the chest): the crew knows it is there although
