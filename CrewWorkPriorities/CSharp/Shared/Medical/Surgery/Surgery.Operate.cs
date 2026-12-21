@@ -155,7 +155,11 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>What is on the patient that the crew can know (a scanner for what only it shows).</summary>
+        /// <summary>
+        /// What is on the patient that the crew can know (a scanner for what only it shows). 2.22.10.1 review round 6
+        /// (medical-r6-3): a held sign the lapse latch counts is reported at the strength it counts from (Triage.HeldFrom),
+        /// as the surgery call (LapseNeed) already does, so the drain promised isn't dropped on Neurotrauma's low step.
+        /// </summary>
         internal static List<Finding> Findings(Character p, bool scans)
         {
             var list = new List<Finding>();
@@ -164,7 +168,7 @@ namespace CrewWorkPriorities
             {
                 if (a.Strength <= 0f || !MedicalKnowledge.Known(a, scans, p)) { continue; }
                 var limb = a.Prefab.LimbSpecific ? h.GetAfflictionLimb(a)?.type ?? LimbType.None : LimbType.None;
-                list.Add(new Finding(a.Identifier, a.Strength, limb));
+                list.Add(new Finding(a.Identifier, Math.Max(a.Strength, Triage.HeldFrom(p, a.Identifier)), limb));
             }
             return list;
         }

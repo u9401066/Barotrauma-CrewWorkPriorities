@@ -160,6 +160,21 @@ namespace CrewWorkPriorities
             return float.IsInfinity(from) ? serious : Math.Max(serious, from);
         }
 
+        /// <summary>
+        /// 2.22.10.1 review round 6 (medical-r6-3): the strength a held sign is reported at while the lapse latch counts it:
+        /// the strength it counts from (<see cref="RenewFrom"/>, a tamponade 5), so a plan built from the patient's findings
+        /// (Surgery.Findings) keeps the drain the surgery call promised on Neurotrauma's low step. 0: not counted now.
+        /// </summary>
+        internal static float HeldFrom(Character c, Identifier affliction)
+        {
+            if (LapseOf(c) == null || !counted.TryGetValue(c, out var known) || known.Signs == null || !known.Signs.Contains(affliction)) { return 0f; }
+            foreach (var s in Rows)
+            {
+                if (!s.Stops && NeedleMarker == s.HeldBy && affliction == s.Id) { return RenewFrom(affliction, s.Serious); }
+            }
+            return 0f;
+        }
+
         /// <summary>Seconds to the soonest lapse (+infinity: none).</summary>
         internal static double LapseClock(Character c) => LapseOf(c) is Lapse l ? l.Seconds : double.PositiveInfinity;
 
