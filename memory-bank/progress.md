@@ -30,6 +30,10 @@ shipped; the owner tests in play.
   Review round 5 (G39, three fixes and a docs commit): the CPR rescuer's failed own fetch is noted at once (the retry
   wait and the crisis craft work), a needle to renew makes a full-vitality patient a first-aid target (so the errand
   over the dock starts), a held sign at its renewal strength is latched (no flapping), R152's branch order corrected.
+  Review round 6 (G40, five fixes and a docs commit): an errand's patient at CPR starts the CPR wait fresh (no second
+  copy fetched at once); the renewal is offered on Neurotrauma's low step (`FromOn`, 2 below the row while the marker is
+  in) and a rescue carrying the needle is kept and retried; the surgery plan keeps the latched drain; a lapsed renewal
+  in one sentence; any said hold end re-arms every start, "up" debounced 30 s.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

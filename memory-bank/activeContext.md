@@ -45,6 +45,12 @@
     target at full vitality` (`RescueTargetRules`, `RescueDonePrefix`, `Patients.Bar` Life, medrules case);
     `fix(2.22.10.1): a held sign counted for its lapse stays counted …` (`Triage.Counted` latch, `Lapse.From`,
     `Operated`/`OpOrder` `atLeast`); `docs(2.22.10.1): vanilla's round-end branches in their real order` (R152).
+  - Review round 6 (G40): `fix(2.22.10.1): CPR on a patient of an over-the-dock errand starts its fetch clock fresh`
+    (`DecideFetch`); `fix(2.22.10.1): needle renewal offered on Neurotrauma's low step …` (`MedicalKnowledge.FromOn`,
+    `RenewSwing`, `RescueDonePrefix` `CarriesRenewal`, `RescueGate.Retry`, medrules 4.3 case); `fix(2.22.10.1): the
+    surgery plan keeps a held sign's drain …` (`Triage.HeldFrom` in `Surgery.Findings`); `fix(2.22.10.1): a lapsed
+    needle's renewal said in one sentence …` (`care.bed.renew.lapsed`); `fix(2.22.10.1): round hold end line re-arms
+    every player's start, getting up is debounced` (`holdAnnounced.Clear`, `holdUp`; no selftest: needs connected clients).
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

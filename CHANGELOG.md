@@ -114,7 +114,9 @@ mode). Not run in a game.
   off mid-round ends the errand the same way (a run under way finishes, nobody new is sent). During CPR, when nobody can
   run it or the call goes unanswered, the medic fetches that very item over the dock itself, as on its own side (it used
   to keep up CPR with nothing coming); if that fails it goes on with CPR and crafting counts the remedy as missing (the
-  failure is now noted the moment it happens, so the medic no longer starts the same fetch again every frame). An
+  failure is now noted the moment it happens, so the medic no longer starts the same fetch again every frame). When
+  the patient of an errand collapses into CPR, the medic no longer stops CPR at once to fetch a second copy while the
+  runner still brings the first: the CPR wait starts when CPR does. An
   errand also ends when the station undocks or the CPR runner switch goes off. A surgeon fetches
   tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
   every copy is locked, banned, or across the dock where no errand can bring it (also once the medic's own fetch failed),
@@ -137,7 +139,12 @@ mode). Not run in a game.
   still look fine: under the needle a tamponade sits at about 7 and a pneumothorax at 15-20, below what vanilla's first
   aid treats, so at full vitality no bot came (nor fetched a needle over the dock) until the needle was gone. A sign the
   needle holds right at its renewal strength (a tamponade at 5, a pneumothorax at 15) no longer switches the renewal on
-  and off every second, so the call and the deadline stop alternating between two needs.
+  and off every second, so the call and the deadline stop alternating between two needs. Under the needle Neurotrauma
+  swings the sign by 2 every few seconds (a tamponade 4.3/6.3); the renewal is now offered on the low step too (from 2
+  below its row's start while the needle is in; a first needle still from 5 and 15), a medic who carries the needle no
+  longer gives up or calls you healed on that step, and the operation still includes the tamponade's drain the call
+  promised (it could start for the ribs alone and open the torso, which blocks the needle). Once the needle is gone the
+  reminder is one sentence ("the needle has worn off and the tamponade is rising; it needs a new one now").
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
@@ -154,7 +161,10 @@ mode). Not run in a game.
   seconds while someone else is down; it says "at most about N seconds" (a respawn may stop the clock). Once an end
   was said, a new hold says its start again. Switching CWP off ends a hold too. If you die while an end line is held
   back, the chat now says the round ends (you died) instead of nothing; after vanilla's clock stopped or you left, a
-  new hold says its start again; a hold no longer starts with less than a second of its budget left.
+  new hold says its start again; a hold no longer starts with less than a second of its budget left. An end line now
+  re-arms every player's start, not only the one it named (with two players down, the other's hold could restart in
+  silence after the chat said the round ends), and getting up counts only after 30 seconds up: a player whose
+  vitality goes back and forth across 0 during treatment no longer gets the start line at every fall.
 
 ### What to watch in F3
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
@@ -201,8 +211,14 @@ mode). Not run in a game.
   (`Triage.Counted`, 2 below `RenewFrom`, dropped on renewal or critical; selftest), `Lapse.From`, and
   `MedicalKnowledge.Operated`/`OpOrder` take an `atLeast` strength; medrules checks the renewal target. VANILLA-NOTES
   R152 lists vanilla's round-end branches in order (Permadeath, AutoRestart, no respawn, campaign).
+- Review round 6: `DecideFetch` restarts an errand record's CPR clock (`Since`, `RunnerTrip`, `OwnFailed`, `Told`);
+  `MedicalKnowledge.FromOn` lowers a renewal row's `from` by `RenewSwing` (2) while its marker is in (`Enough`,
+  `Early`, `EarliestFrom`; `Triage.LapseHysteresis` is the same constant; medrules checks tamponade 4.3);
+  `RescueDonePrefix` keeps a rescue that carries a saver for the wearing-off sign, `RescueGate.Retry` takes back a
+  `WearingOff` patient; `Surgery.Findings` reports a latched sign at `Triage.HeldFrom`; `Triage.HoldRound` clears
+  `holdAnnounced` on any said end line and debounces "up" (`holdUp`, 30 s).
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.deadline.min`, `care.bed.lapsed`, `care.bed.renew`,
-  `care.roundhold.start`, `care.roundhold.end.*`.
+  `care.bed.renew.lapsed`, `care.roundhold.start`, `care.roundhold.end.*`.
 
 ## [2.22.10] - 2026-12-21
 

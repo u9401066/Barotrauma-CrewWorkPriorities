@@ -9,6 +9,24 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G40 - 2026-12-22 - 2.22.10.1 review round 6: Neurotrauma's swing under the needle, the errand's CPR clock, the hold's restarts
+
+- Context: the sixth review of the 2.22.10.1 hotfix (7 findings; all taken).
+- Decision:
+  - Under the needle Neurotrauma swings a held sign by 2 around the hold point (it does not sit still). A renewal row
+    (a temporary row whose forbids names a marker with a limit, needlec:30, while that marker is in) counts from 2 below
+    its from (`MedicalKnowledge.FromOn`, `RenewSwing`); a first needle keeps its from (5, 15), so no earlier needling.
+    Code, not new XML froms, for that reason. The lapse latch uses the same constant.
+  - A rescue whose rescuer carries a saver for the wearing-off sign is not done; an abandoned renewal is retried.
+  - Surgery's findings read a latched sign at its latch strength, as the call does, so the promised drain stays planned.
+  - An errand record taken over by CPR restarts its CPR clock; the runner and its Help task stay.
+  - A said hold end line re-arms every player's start (it is about the round); "up" counts after 30 s up.
+  - The round-hold restart case has no selftest: it needs connected clients on vanilla's clock; the owner checks in play.
+  - No new switch: fixes to the `bringacross`, `wearoff`, `needlerenew` and `holdround` Features (Article 14).
+- Effect: five `fix(2.22.10.1)` commits and one `docs(2.22.10.1)` on `dev-2.22`; CHANGELOG pair and the workshop
+  note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G39 - 2026-12-22 - 2.22.10.1 review round 5: the renewal is a target at full vitality, the held sign latched, the failed fetch noted
 
 - Context: the fifth review of the 2.22.10.1 hotfix (4 findings; all taken).
