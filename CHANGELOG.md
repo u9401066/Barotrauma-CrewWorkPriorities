@@ -155,13 +155,13 @@ mode). Not run in a game.
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
   A refusal line now says `在碼頭另一側，正在送過來` for the item the runner is bringing, and the runner's line is
   `[CWP 協作] 醫療補給：<runner> 替 <patient> 從碼頭另一側拿 …`.
-- `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換` when the deadline is said without the surgery call (only once
+- `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換（沒有一起說開刀）` when the deadline is said without the surgery call (only once
   the needle may be renewed).
 - `[CWP 給藥] 提醒：… 胸針快沒了 …` adds `約 N 秒後<sign>危急`.
 - `[CWP 急救] <medic>：沒人能從碼頭另一側送 <item>，自己去拿（…）` when no runner took the errand, and
   `… 自己去碼頭另一側拿 <item> 沒拿到 … → 工作板再找人` when that fetch failed. During CPR:
   `[CWP 急救] <medic>：<patient> CPR 中，<item> 只在碼頭另一側，沒人能送 → 自己去拿（…）`, and `… 沒拿到 … → 先 CPR`.
-- `[CWP 病床] <player>：…的暫時處置已失效（N，約 N 秒後危急），已提醒要換` once the needle is out.
+- `[CWP 病床] <player>：…的暫時處置已失效（N，約 N 秒後危急），已提醒要換（沒有一起說開刀）` once the needle is out.
 - `[CWP 急救] 回合鐘：<player> 全員倒下，<bot> 正在救 → 回合先不結束` and `… 不再延長（<why>；共延長 N 秒；原版剩 N 秒）`;
   a held-back chat line is logged as `… 30 秒內沒再延長 → 聊天室說回合要結束`, or `… 過世了（原本等著說「…」）→ 聊天室說回合要結束`.
 

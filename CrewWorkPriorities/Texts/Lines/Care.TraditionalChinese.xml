@@ -44,7 +44,7 @@
   <cwpline.care.bed.surgeonwill>[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player]，你在哨站受傷了：[why]。</cwpline.care.station.reason>
   <cwpline.care.bed.surgeonme>[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。</cwpline.care.bed.surgeonme>
-  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left, [what] the held sign, [n] its strength. -->
+  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder]約 [s] 秒後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline>
   <cwpline.care.bed.deadline.min>[holder]約 [m] 分鐘後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline.min>
   <cwpline.care.bed.lapsed>[holder]已經失效，[what]正在上升（[n]），現在就要。</cwpline.care.bed.lapsed>

@@ -44,7 +44,7 @@
   <cwpline.care.bed.surgeonwill>[player], you [reason]. Lie down on the bed in [room], [surgeon] will come and operate.</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player], you are hurt at the station: [why].</cwpline.care.station.reason>
   <cwpline.care.bed.surgeonme>[player], you [reason]. Lie down on the bed in [room], I'll operate.</cwpline.care.bed.surgeonme>
-  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left, [what] the held sign, [n] its strength. -->
+  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder] wears off in about [s] seconds, then the [what] gets worse fast.</cwpline.care.bed.deadline>
   <cwpline.care.bed.deadline.min>[holder] wears off in about [m] minutes, then the [what] gets worse fast.</cwpline.care.bed.deadline.min>
   <cwpline.care.bed.lapsed>[holder] has worn off and the [what] is rising ([n]); now, please.</cwpline.care.bed.lapsed>
