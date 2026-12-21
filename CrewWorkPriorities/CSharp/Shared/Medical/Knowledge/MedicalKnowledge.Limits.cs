@@ -99,12 +99,33 @@ namespace CrewWorkPriorities
         /// A table entry treats this affliction below vanilla's treatment threshold (its from is lower, and the strength has
         /// reached it): vanilla's rescuer never offers anything then, so CWP adds it (an abdominal infection at 5).
         /// </summary>
-        private static bool Early(Condition k, Affliction a) =>
-            a.Strength < a.Prefab.TreatmentThreshold && k.Remedies.Any(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f && a.Strength >= r.From);
+        private static bool Early(Condition k, Affliction a, CharacterHealth health = null) =>
+            a.Strength < a.Prefab.TreatmentThreshold && k.Remedies.Any(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f && a.Strength >= FromOn(r, health));
 
-        /// <summary>The lowest from of an entry for it that starts below 10 (10: none).</summary>
-        private static float EarliestFrom(Condition k) =>
-            k.Remedies.Where(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f).Select(r => r.From).DefaultIfEmpty(10f).Min();
+        /// <summary>The lowest from of an entry for it that starts below 10 (10: none), on this patient (<see cref="FromOn"/>).</summary>
+        private static float EarliestFrom(Condition k, CharacterHealth health = null) =>
+            k.Remedies.Where(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f).Select(r => FromOn(r, health)).DefaultIfEmpty(10f).Min();
+
+        /// <summary>
+        /// 2.22.10.1 review round 6 (medical-r6-1): Neurotrauma doesn't hold a sign still under the chest needle, it swings it
+        /// by about this much around the hold point (a tamponade 5.0/7.0 or 4.3/6.3 every 4 s, a pneumothorax 14-16).
+        /// Triage's lapse latch keeps a held sign counted down to this far below its threshold.
+        /// </summary>
+        internal const float RenewSwing = 2f;
+
+        /// <summary>
+        /// 2.22.10.1 review round 6 (medical-r6-1): the strength an entry starts from on this patient: its from, or
+        /// <see cref="RenewSwing"/> lower for a renewal (a temporary entry whose forbids names a marker with a limit,
+        /// "needlec:30", while that marker is on the patient: the hold is in and the row renews it), so the renewal isn't
+        /// offered only on Neurotrauma's high step. A first needle still waits for the row's own from. No health: the from.
+        /// </summary>
+        private static float FromOn(Remedy r, CharacterHealth health) =>
+            r.From > RenewSwing && health != null && Renews(r, health) ? r.From - RenewSwing : r.From;
+
+        /// <summary>The entry renews a hold that is in now (<see cref="FromOn"/>).</summary>
+        private static bool Renews(Remedy r, CharacterHealth health) =>
+            r.Temporary && r.Forbids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(p => p.IndexOf(':') > 0 && Strength(health, p.Substring(0, p.IndexOf(':')).Trim().ToIdentifier()) > 0f);
 
         /// <summary>
         /// What to say about it instead of a treatment (medical.xml &lt;Chronic&gt;; one with from only at that strength:

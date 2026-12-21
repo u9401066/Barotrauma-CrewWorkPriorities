@@ -340,6 +340,13 @@ namespace CrewWorkPriorities
                     __result = false;
                     return false;
                 }
+                // Review round 6 (medical-r6-2): nor while the rescuer carries a renewal for the hold that wears off, though the
+                // look-up may say no this tick: vanilla would call it healed, or find nothing to give and give up.
+                if (target != character && Triage.WearingOff(target) && CarriesRenewal(character, target))
+                {
+                    __result = false;
+                    return false;
+                }
                 // Only small wounds left that are being watched (Watch) and nothing to give: done for now (vanilla would give
                 // up and say it can't treat them).
                 if (!Triage.Urgent(target) && Watch.WatchOnly(target) && !MedicalKnowledge.CanTreat(target, character))
@@ -361,5 +368,13 @@ namespace CrewWorkPriorities
                 return true;
             }
         }
+
+        /// <summary>
+        /// Review round 6 (medical-r6-2): the rescuer carries an item that saves from the sign whose hold wears off
+        /// (Triage.LapseOf: the needle for a held tamponade).
+        /// </summary>
+        private static bool CarriesRenewal(Character rescuer, Character patient) =>
+            rescuer?.Inventory != null && Triage.LapseOf(patient) is Triage.Lapse l &&
+            Resuscitation.SaversFor(l.Affliction).Any(id => AIObjectiveRescue.FindMedicalItem(rescuer.Inventory, id) != null);
     }
 }

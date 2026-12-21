@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
             {
                 if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition c || watched?.Contains(a) == true) { continue; }
                 bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
-                if (!suppressed && !Early(c, a)) { continue; }
+                if (!suppressed && !Early(c, a, health)) { continue; }
                 foreach (var r in c.Remedies)
                 {
                     if (r.Source == Source.Declared || r.Effect <= 0f || (!suppressed && r.From <= 0f) || Efficacy.Useless(r.Item, a.Identifier) ||
@@ -347,13 +347,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool NeedsCare(Affliction a, CharacterHealth health, Character rescuer = null)
         {
-            if (a.Prefab.IsBuff || Ignored(a.Identifier) || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k))) { return false; }
+            if (a.Prefab.IsBuff || Ignored(a.Identifier) || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k, health))) { return false; }
             if (BloodBank.ExemptFrom(health.Character, a)) { return false; }
             // Being watched (Watch): it heals by itself, so it is no reason to go (unless the rescuer was ordered to).
             if (Watch.Watched(health.Character, a, rescuer)) { return false; }
             bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
             // Below vanilla's threshold only for an entry whose from says so (an abdominal infection from 1).
-            if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold && !Early(k, a)) { return false; }
+            if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold && !Early(k, a, health)) { return false; }
             bool surgery = false, done = false, needless = NeedlessHere(k.Remedies, health, a);
             foreach (var r in k.Remedies)
             {

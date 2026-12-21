@@ -136,20 +136,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// From the first-aid dispatch (TaskSpawner), every few seconds for each patient on a rescuer's ignore list (vanilla
-        /// never takes a patient it gave up on again): back on the list only when the patient is urgent and this gate lets
-        /// the rescuer go now (<see cref="Allow"/>: the same verdict as the target check, so a rescue isn't started only to be
+        /// never takes a patient it gave up on again): back on the list only when the patient is urgent, or (review round 6,
+        /// medical-r6-2) a hold on him wears off (Triage.WearingOff: an abandoned needle renewal), and this gate lets the
+        /// rescuer go now (<see cref="Allow"/>: the same verdict as the target check, so a rescue isn't started only to be
         /// refused or emptied again). Said once a minute per pair.
         /// </summary>
         internal static bool Retry(Character rescuer, Character patient)
         {
-            if (rescuer == null || patient == null || patient.Removed || patient.IsDead || !Patients.IsUrgent(patient) || !Allow(rescuer, patient)) { return false; }
+            if (rescuer == null || patient == null || patient.Removed || patient.IsDead || !(Patients.IsUrgent(patient) || Triage.WearingOff(patient)) ||
+                !Allow(rescuer, patient)) { return false; }
             double now = Timing.TotalTime;
             if (!retried.TryGetValue((rescuer, patient), out double last) || now - last >= NoteEvery)
             {
                 if (retried.Count > 128) { retried.Clear(); }
                 retried[(rescuer, patient)] = now;
                 retries++;
-                Log.Line($"[CWP 急救] {rescuer.Name} 再去處理 {(rescuer == patient ? "自己" : patient.Name)}（危急：{Patients.UrgencyOf(patient) ?? "?"}）", Color.LightBlue);
+                Log.Line($"[CWP 急救] {rescuer.Name} 再去處理 {(rescuer == patient ? "自己" : patient.Name)}（危急：{Patients.UrgencyOf(patient) ?? (Triage.WearingOff(patient) ? "要換針" : "?")}）", Color.LightBlue);
             }
             return true;
         }

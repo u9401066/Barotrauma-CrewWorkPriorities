@@ -89,7 +89,10 @@
     <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰；Ref R125）：
          針快退掉時就再插：needlec 低於 15（約 100 秒後退光）就補一針，不等它退光讓氣胸、心包填塞再漲上去（12-18：心包填塞 5 → 42）。
          2.22.10.1（12-21：病人在哨站、針在船上，100 秒不夠從船上拿針走過去）：改成 needlec 低於 30（約 200 秒後退光）就補。
-         開關關掉時用上面兩行（還插著就不再插）。 -->
+         開關關掉時用上面兩行（還插著就不再插）。
+         2.22.10.1 review round 6（medical-r6-1）：針插著時 NT 不會把它壓在定點，而是每一步在定點上下跳 2（心包填塞 5.0／7.0 或 4.3／6.3，
+         氣胸 14 到 16），所以針還插著、要換針時，這兩行從 from 再低 2 起算（心包填塞 3、氣胸 13；MedicalKnowledge.RenewSwing），
+         不會只在跳高的那一步才給換；第一次插針還是照 from。 -->
     <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；15 起才有效，只能壓在 15 上下；針效低於 30 就再插；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
     <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"

@@ -336,6 +336,23 @@ namespace CrewWorkPriorities
             RescueGate.ClearWait(u, p);
             Check($"針快退了（心包填塞 7、needlec 25，生命值滿，vanilla 說不是急救目標）：{(renew ? "CWP 還是當急救目標，去換針" : "<CareFixes wearoff> 關著，照 vanilla")}",
                 target == renew && !minor, $"要換針={renew} 目標={target} 輕傷={minor}");
+            RenewLowStep(p, u, t);
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review round 6 (medical-r6-1): Neurotrauma swings a held tamponade around 5 (4.3/6.3); on the low step
+        /// (4.3, needlec 25) the renewal is still offered (with &lt;CareFixes needlerenew&gt; on and the skill for it; off: the
+        /// old row, never while the needle is in).
+        /// </summary>
+        private static void RenewLowStep(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            var torso = p.AnimController.GetLimb(LimbType.Torso);
+            if (torso == null || Afflict(p, "tamponade", 4.3f, t) == null) { return; }
+            var row = MedicalKnowledge.RemediesFor("tamponade".ToIdentifier()).FirstOrDefault(r => r.Item == "needle" && r.Source == MedicalKnowledge.Source.Table);
+            bool expect = Fixes.CareNeedleRenew.On && row != null && MedicalKnowledge.Skilled(row, u);
+            var offered = Ask(p, u, torso);
+            Check($"針還在、心包填塞跳到低的一步（4.3、needlec 25）：{(expect ? "照樣給換針" : "不給（needlerenew 關著或技能不到）")}",
+                Offers(offered, "needle") == expect, Offered(offered));
         }
 
         /// <summary>

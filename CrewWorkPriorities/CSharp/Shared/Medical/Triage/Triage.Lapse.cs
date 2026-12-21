@@ -33,8 +33,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.10.1 review round 5 (medical-r5-2): how far below <see cref="RenewFrom"/> a held sign once counted stays counted.
         /// Neurotrauma holds it right at that strength under the needle (a tamponade at 5, a pneumothorax at 15: 4.6, 5.1 …).
+        /// Review round 6 (medical-r6-1): the same band the renewal rows are offered in (MedicalKnowledge.RenewSwing).
         /// </summary>
-        private const float LapseHysteresis = 2f;
+        private const float LapseHysteresis = MedicalKnowledge.RenewSwing;
         /// <summary>
         /// Review round 5 (medical-r5-2): per patient, the needle's marker at the last look and the held signs counted for a
         /// lapse since that needle went in (the latch: a sign stays counted until the needle is renewed, the sign falls

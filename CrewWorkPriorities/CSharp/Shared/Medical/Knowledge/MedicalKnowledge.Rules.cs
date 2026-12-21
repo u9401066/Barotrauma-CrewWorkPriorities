@@ -150,10 +150,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Not for a little of it (a whole blood pack for 10 blood loss), unless something urgent is there; nor for more of
-        /// it than the entry is good for (upto: antibiotics on an abdominal infection above 20).
+        /// it than the entry is good for (upto: antibiotics on an abdominal infection above 20). A renewal counts from a little
+        /// lower while its hold is in (<see cref="FromOn"/>, review round 6).
         /// </summary>
         private static bool Enough(Remedy r, CharacterHealth health) =>
-            !TooLate(r, health) && (r.From <= 0f || Strength(health, r.For) >= r.From || Split(r.OrWith).Any(id => Strength(health, id) > 0f));
+            !TooLate(r, health) && (r.From <= 0f || Strength(health, r.For) >= FromOn(r, health) || Split(r.OrWith).Any(id => Strength(health, id) > 0f));
 
         private static float Strength(CharacterHealth health, Identifier id) =>
             health.GetAllAfflictions().Where(a => a.Identifier == id).Select(a => a.Strength).DefaultIfEmpty(0f).Max();
