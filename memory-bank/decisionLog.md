@@ -9,6 +9,24 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G34 - 2026-12-21 - 2.22.10.1: bring across instead of loosening the side rule; the round clock held, not rewritten
+
+- Context: the owner's first 2.22.10 round (12-21): a player in the docked home station waited ten minutes with a chest
+  needle wearing off while the needles lay on the sub; after he collapsed vanilla ended the round 120 s later.
+- Decision:
+  - `HomeScope.RescueSource`'s side rule stays. Vanilla's search by identifier (`Submarine.GetItems` →
+    `IsEntityFoundOnThisSub`) skips a connected sub of another type, so a docked outpost is never searched from the sub
+    and the reverse (Ref R151); loosening the rule would send rescuers who then find nothing (the 2.20.6 give-up loop).
+    The missing piece is an errand that fetches that one item across (`RescueAcross`, `NearestAcross`,
+    `Resuscitation.AskAcross` on the Help kind; the surgeon's one-item fetch). Ownership unchanged (`MayDraw`).
+  - The wearing-off needle gets a clock (Triage.Lapse) and the renewal rows move from needlec 15 to 30 inside the kept
+    `needlerenew` switch (Article 14: a fix to its behaviour, no new switch); the new pricing and call are `wearoff`.
+  - The round clock prices only (Treat, Help, Carry, Describe); `Triage.Of` stays clinical because surgery's gates read
+    it. The hold writes `EndRoundTimer` down to 45 s left (never up, never 0), 300 s a round, only while a managed bot
+    works on the player and no death within 10 s is forecast; constants, not settings.
+- Effect: four Features on `<CareFixes>` (bringacross, wearoff, roundclock, holdround), all true; off = 2.22.10/vanilla.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G33 - 2026-12-21 - 2.22.10 release audit 2: the recall job found by its lease, the first check recalls for anyone outside
 
 - Context: the second release audit of the 2.22.10 candidate (a2a-1..4, all verified).

@@ -36,6 +36,7 @@ restore switches** on the tab 進階（暫留，2.23 決定）, whose false bran
 because the owner has not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23 decides them. Five former restore switches
 became Features in 2.22.10 (D-10.2): `<HomeFixes stationadvice endtags widthfold stationpatient>` and
 `<CombatFixes armoryammo>`. New in 2.22.10: `<Departure recall="true" recallwait="90">` and `<BoardFixes dockscope="true">`.
+New in 2.22.10.1: four Features, `<CareFixes bringacross wearoff roundclock holdround>` (all true).
 
 ### The commands that matter
 
@@ -89,6 +90,53 @@ Dropped from the retire table in 2.22.10 (D-10.23): the twelve `<CombatFixes>` k
 patches in 2.22.2 (meleeassist, assistrange, meleestick, callback, callbackhurt, standoff, standoffrange, backoff, flank,
 flanktime, retarget, holdsee) and `<Dispatch enabled>`. An old file that still names one gets the generic
 unknown-attribute warning, one line per key per load.
+
+## [2.22.10.1] - 2026-12-21
+
+Hotfix from the 12-21 round (2.22.10, Neurotrauma, docked at your station): you sat in the station with a chest needle
+holding a cardiac tamponade at 7. Nobody renewed it, because the five needles were on the docked sub and vanilla's item
+search never crosses the dock; the surgery call only named your broken ribs; and once you collapsed, vanilla ended the
+round 120 seconds later while CWP still said "about 3 minutes until death". Four new switches on `<CareFixes>`, all on
+by default; off is 2.22.10 (or vanilla). **Players are counted but never assigned. Your orders always win.**
+
+**Tested: static checks only** (both builds, lint, settings labels, texts, generated docs, the pre-commit hook in range
+mode). Not run in a game.
+
+### What you notice
+- **Life-savers come over the dock** (`<CareFixes bringacross>`). When the patient's life is at stake (or the item saves
+  it now) and the remedy lies only on the other side of the dock, the board sends a runner to fetch that very item and
+  hand it to the medic, also during CPR. A surgeon fetches tools and sutures from the other side the same way. Life-saving
+  crafting now counts a remedy as missing when every copy is locked, banned, or across the dock with no runner. Ownership
+  is unchanged: the sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
+  The side rule itself stays: vanilla's search by name really skips a docked outpost (VANILLA-NOTES, Ref R151).
+- **A wearing-off needle is life work** (`<CareFixes wearoff>`). The needle's hold gets a clock (what is left of it at
+  0.15 a second, then the sign's growth to critical at about 0.5 a second). Within 5 minutes of that, renewing it is a
+  Life task with that clock. The renewal rows (`needlerenew`) now put the needle in again about 200 seconds before it
+  wears off, not 100. A sign the needle holds counts for surgery even below the scanner's threshold; the most urgent
+  operation is named first (the tamponade's drain before the ribs). The call to you adds the deadline ("the needle wears
+  off in about N seconds, then the tamponade gets worse fast") and comes more often as it nears: every 5 minutes, 2
+  minutes, 45 seconds (as an alert), then every 30 seconds once it is gone.
+- **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
+  (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
+  and the triage line says "the round ends in about N (all players down)".
+- **The round is held while you are being saved** (`<CareFixes holdround>`, needs roundclock). While a bot of ours holds
+  your first-aid or fetch task, does CPR on you or operates, and you are not forecast to die within 10 seconds, the round
+  clock stays at 45 seconds left, at most 300 seconds a round. The chat says when the hold starts and when it ends (you
+  got up, died, nobody is treating you, you can't be saved, the time is used up, the switch is off); the round then ends
+  about 45 seconds later. Ending the round yourself still works at once.
+
+### What to watch in F3
+- `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
+  A refusal line now says `在碼頭另一側，正在送過來` while the runner is on the way.
+- `[CWP 給藥] 提醒：… 胸針快沒了 …` adds `約 N 秒後<sign>危急`.
+- `[CWP 急救] 回合鐘：<player> 全員倒下，<bot> 正在救 → 回合先不結束` and `… 不再延長（<why>；共延長 N 秒；原版剩 N 秒）`.
+
+### For developers
+- `HomeScope.RescueAcross` (pure, selftest); `RescueGate.NearestAcross`, `ReachableOrAcross(Count)`, `HardGatedOnly`;
+  `Resuscitation.AskAcross` (a Help task without the CPR call); `AIObjectiveOperate` fetches one item across.
+- `Triage.Lapse.cs` (`LapseOf`, `LapseSeconds` selftest, `Deadline`), `MedicalKnowledge.Known`, `OpOrder`;
+  `Triage.Round.cs` (`RoundLeft`, `HoldRound`, server only). REFERENCES R151, R152; VANILLA-NOTES corrected (down counts).
+- New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.lapsed`, `care.roundhold.start`, `care.roundhold.end.*`.
 
 ## [2.22.10] - 2026-12-21
 

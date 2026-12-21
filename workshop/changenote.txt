@@ -1,26 +1,16 @@
-2.22.10: Consolidation, the last 2.22 release
+2.22.10.1: Hotfix from a docked round with Neurotrauma
 
-New
-- Departure recall (<Departure recall="true" recallwait="90">, needs the board's job kind). After the round's first five minutes, once a player has held a crew sub's helm for <Home recalldwell> seconds after docking, at any outpost or at our station, every crew bot outside that can walk (wounded ones too) gets a board job to come back aboard. A bot following your order, or on the crew's own sortie, is named but never moved; a bot finishing a life-saving task gets a short grace. After recallwait seconds whoever is still missing is named once with a reason: down, hurt, under orders, can't get there, too dangerous, saving someone, busy, still on the way. The recall keeps going while a player stays at the helm; it ends when nobody has held the helm for 15 seconds or the sub undocks. On undock, whoever was still outside is named once, also when no recall ran. Off: no recall and no missing line anywhere, which is vanilla. <Departure enabled> is only the safety check.
-- Docked chores (<BoardFixes dockscope="true">): docked at your station and calm, the sub's chores go to the crew aboard first; if nobody aboard can do one, the station crew still can.
-
-Changed
-- Reasons in your language: why nobody came (the board's refusals, the water party, surgery, the helm) is now said in English, Traditional or Simplified Chinese, following the game's language.
-- The 48 restore switches kept from 2.22.9 stay until 2.23 (no round has been played on 2.22.8 or 2.22.9 yet). The settings tab is now "進階（暫留，2.23 決定）". Five of them are now ordinary features: stationadvice, endtags, widthfold, stationpatient, armoryammo.
-- cwp_config import no longer takes an old shipped default as your own choice.
-- <Integrations neurotrauma> now turns off only the adapter's affliction name aliases. Surgery, blood types, fractures, organs and consciousness under Neurotrauma work as before whether it is on or off; <Medical enabled>, <Surgery enabled> and <BloodBank enabled> turn the care off.
-- The catalog, meditems and medical reports are written to ModConfigs/CrewWorkPriorities/reports/ on the host.
-- Old settings files that still name a combat key retired in 2.22.2, or <Dispatch enabled>, get the usual unknown-setting warning.
+Fixed
+- Life-savers come over the dock (<CareFixes bringacross>). Docked at your station, when a patient's life is at stake and the remedy lies only on the other side of the dock (vanilla never searches across it), a runner fetches that very item and hands it to the medic, also during CPR. A surgeon fetches tools and sutures from the other side the same way. Life-saving crafting counts a remedy missing when every copy is locked, banned, or across with no runner. The sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
+- A wearing-off chest needle is life work (<CareFixes wearoff>). The needle's hold gets a clock; within 5 minutes of the sign turning critical, renewing it is a Life task. The needle is now put in again about 200 seconds before it wears off (was 100). A sign the needle holds counts for surgery even below the scanner's threshold, and the most urgent operation is named first (the tamponade before the ribs). The call to you adds the deadline and comes more often as it nears (5 min, 2 min, 45 s as an alert, every 30 s once gone).
+- The round clock (<CareFixes roundclock>). When every player is down (out cold counts), vanilla ends the round after 120 seconds. A downed player's care tasks now use that clock, and the triage line says when the round ends.
+- The round is held while you are being saved (<CareFixes holdround>). While a bot treats you, does CPR or operates and you can still be saved, the round clock stays at 45 seconds left, at most 300 seconds a round. The chat says when the hold starts and ends.
 
 What to watch in F3
-- [CWP 出港]: the recall, who did not come back and why, who was outside at undock. RESULT gains recalls, recall_*, timers_peak, why_none, invariant_fail, dock_scoped.
-- The round report: a new 出港 part; 效能 also shows the staggered timers; 庫存 shows the recount time.
-- New self-checks (printed only on failure): 不變式, 出港, 計時器, 文字.
+- [CWP 急救] ... 只在碼頭另一側 ... 請人送過來, then ... 從碼頭另一側拿 ...
+- [CWP 急救] 回合鐘：... (the hold starts, and why it ends)
 
-Docs
-- The README is rewritten by ship system. Settings, state machines and console tags have generated reference pages. The changelog keeps 2.22.9 and 2.22.10; older versions moved unchanged to docs/history on GitHub.
-
-Tested: static checks only (both builds, patched methods, lint, settings labels, state machines, the new doc checks), plus a review pass whose fixes are in the changelog. Not yet run in a game.
+All four switches are on by default; off is 2.22.10 or vanilla. Tested: static checks only, not yet run in a game.
 
 Players are counted but never assigned. Your orders always win.
 
@@ -28,29 +18,19 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 
 ----
 
-2.22.10：整併，2.22 的最後一版
+2.22.10.1：停靠哨站、裝了 Neurotrauma 那一局的緊急修正
 
-新增
-- 出港召回（<Departure recall="true" recallwait="90">，要工作板的 job）。回合開始五分鐘後，玩家靠港後在船員潛艇的駕駛台待滿 <Home recalldwell> 秒，停靠任何哨站或自己的站時，在船外的每個船員 NPC 都會拿到一件回船的工作板工作。照你命令做事的 NPC 只點名、不移動；正在做救命工作的有短暫寬限。recallwait 秒後，還沒回來的人點名一次並說明原因：倒下了、受傷、被命令了、走不到、在救人、還在路上。玩家還坐在駕駛台時召回就繼續；駕駛台 15 秒沒人或離港才結束。離港時還在外面的人點名一次，沒有召回時也會。關掉：任何地方都不召回、不點名，就是原版。<Departure enabled> 只管出航安全檢查。
-- 停靠時的雜事（<BoardFixes dockscope="true">）：停在自家哨站且平靜時，船上的雜事先給船上的人；船上沒人能做時，哨站的人照樣能做。
-
-改變
-- 原因用你的語言說：為什麼沒人來（工作板的拒絕、水中救援隊、手術、駕駛台）改成依遊戲語言用英文、繁體或簡體中文說。
-- 2.22.9 暫留的 48 個還原開關留到 2.23（還沒有人在 2.22.8 或 2.22.9 玩過一回合）。設定分頁改名「進階（暫留，2.23 決定）」。其中五個改成一般功能：stationadvice、endtags、widthfold、stationpatient、armoryammo。
-- cwp_config import 不再把舊版的出廠預設值當成你的選擇。
-- <Integrations neurotrauma> 現在只關轉接的病名別名。Neurotrauma 下的手術、血型、骨折、器官和意識，開關開或關都跟以前一樣；要關照護本身用 <Medical enabled>、<Surgery enabled>、<BloodBank enabled>。
-- catalog、meditems、medical 三份報告改寫到主機的 ModConfigs/CrewWorkPriorities/reports/。
-- 舊設定檔還寫著 2.22.2 退役的戰鬥設定或 <Dispatch enabled> 的，改成一般的「不認得的設定」警告。
+修正
+- 救命藥會從碼頭另一側送過來（<CareFixes bringacross>）。停在自家哨站時，病人危急、藥只在碼頭另一側（原版從不跨碼頭找），就派一個人去拿那一件、交到醫官手上，CPR 中也一樣。開刀的器械和縫線在另一側時，醫官也去拿那一件。救命做藥時，每一份都鎖著、禁用、或在另一側又沒人能送才算缺。船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。
+- 胸針快失效就是救命工作（<CareFixes wearoff>）。針壓住的病症有期限；5 分鐘內會變危急時，換針就是救命工作。換針改成失效前約 200 秒（以前 100 秒）。被針壓著的病症就算掃描器還看不到也算開刀需要，先講最急的術式（心包填塞先於肋骨）。對你的開刀提醒會加上期限，越接近越常說（5 分鐘、2 分鐘、45 秒用警告，失效後每 30 秒）。
+- 回合鐘（<CareFixes roundclock>）。所有玩家都倒下時（昏迷也算），原版 120 秒後結束回合。倒下的玩家的救治工作改用這個時間，傷勢描述會說回合何時結束。
+- 還在救你時回合先不結束（<CareFixes holdround>）。有 bot 在替你治療、CPR 或開刀、而且還有救時，回合鐘停在剩 45 秒，一回合最多延長 300 秒。開始和結束各在聊天室說一次。
 
 F3 要看什麼
-- [CWP 出港]：召回、誰沒回來和原因、離港時誰還在外面。RESULT 多了 recalls、recall_*、timers_peak、why_none、invariant_fail、dock_scoped。
-- 回合報告：新的「出港」；「效能」多了錯開的計時器；「庫存」多了重算時間。
-- 新的自檢（只在失敗時印）：不變式、出港、計時器、文字。
+- [CWP 急救] … 只在碼頭另一側 … 請人送過來，接著 … 從碼頭另一側拿 …
+- [CWP 急救] 回合鐘：…（延長開始，以及為什麼結束）
 
-文件
-- README 依船上系統重寫。設定、狀態機和主控台標記有自動產生的參考頁。更新紀錄保留 2.22.9 和 2.22.10，更早的版本原文搬到 GitHub 的 docs/history。
-
-測試：只有靜態檢查（兩種建置、補丁方法、lint、設定標籤、狀態機、新的文件檢查），加上一次複查，修正寫在更新紀錄。還沒在遊戲裡跑過。
+四個開關預設都開；關掉就是 2.22.10 或原版。測試：只有靜態檢查，還沒在遊戲裡跑過。
 
 玩家算人手但從不被指派。你的命令永遠優先。
 

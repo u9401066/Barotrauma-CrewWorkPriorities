@@ -31,6 +31,7 @@
 373 個數值、16 個維運設定，以及分頁「進階（暫留，2.23 決定）」上 **48 個暫留的還原開關**，它們的 false 仍跑 2.22.8 的行為。
 留著是因為擁有者還沒在 2.22.8 或 2.22.9 玩過一回合（D-10.1），由 2.23 決定。2.22.10 有五個舊還原開關改成功能開關（D-10.2）：
 `<HomeFixes stationadvice endtags widthfold stationpatient>` 和 `<CombatFixes armoryammo>`。2.22.10 新增：`<Departure recall="true" recallwait="90">` 和 `<BoardFixes dockscope="true">`。
+2.22.10.1 新增四個功能開關：`<CareFixes bringacross wearoff roundclock holdround>`（都是 true）。
 
 ### 重要指令
 
@@ -82,6 +83,42 @@
 2.22.10 從退役表拿掉（D-10.23）：2.22.2 隨 2.21.3 戰鬥補丁一起退役的十二個 `<CombatFixes>` 設定（meleeassist、assistrange、meleestick、callback、
 callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee）和 `<Dispatch enabled>`。舊檔還寫著的，改成一般的「不認得的屬性」
 警告，每次載入每個設定一行。
+
+## [2.22.10.1] - 2026-12-21
+
+12-21 那局（2.22.10、Neurotrauma、停在自家哨站）的緊急修正：你待在站裡，胸針壓著心包填塞 7。沒有人換針，因為五支針都在停靠的船上，
+原版找東西不會跨過碼頭；開刀提醒只講肋骨骨折；你倒下後，原版 120 秒就結束回合，CWP 還在說「約 3 分鐘後死亡」。
+`<CareFixes>` 加了四個開關，預設都開；關掉就是 2.22.10（或原版）。**玩家算人手但從不被指派。你的命令永遠優先。**
+
+**測試：只有靜態檢查**（兩邊組建、lint、設定標籤、文字、產生的文件、pre-commit 範圍模式）。沒有在遊戲裡跑過。
+
+### 你會注意到
+- **救命藥會從碼頭另一側送過來**（`<CareFixes bringacross>`）。病人危急（或那一樣現在能救命）、藥只在碼頭另一側時，工作板派一個人去拿那一件、
+  交到醫官手上，CPR 中也一樣。開刀的器械和縫線在另一側時，醫官也是去拿那一件。救命做藥時，每一份都鎖著、禁用、或在另一側又沒人能送，才算缺。
+  所有權不變：船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。側別規則本身保留：原版用名稱找東西真的不找停靠的哨站
+  （VANILLA-NOTES，Ref R151）。
+- **胸針快失效就是救命工作**（`<CareFixes wearoff>`）。針壓住的病症有了期限（針效剩多少、每秒 0.15，再加上漲到危急的時間、每秒約 0.5）。
+  期限在 5 分鐘內，換針就是帶著這個期限的救命工作。換針那兩行（`needlerenew`）改成失效前約 200 秒就換，不再是 100 秒。被針壓著的病症就算
+  掃描器還看不到也算開刀需要；先講最急的術式（心包引流先於肋骨）。對你的開刀提醒會加上期限（「胸針約 N 秒後失效，之後心包填塞會很快惡化」），
+  越接近越常說：5 分鐘、2 分鐘、45 秒（用警告），失效後每 30 秒。
+- **回合鐘**（`<CareFixes roundclock>`）。所有玩家都倒下時，原版 120 秒後結束回合（昏迷也算，不只死亡）。倒下的玩家的急救、幫忙拿、抬人工作
+  改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」。
+- **還在救你時回合先不結束**（`<CareFixes holdround>`，要 roundclock 開著）。有我們的 bot 拿著你的急救或幫忙拿工作、在替你 CPR 或開刀，
+  而且預估不是 10 秒內死亡時，回合鐘停在剩 45 秒，一回合最多延長 300 秒。開始和結束各在聊天室說一次（醒了、過世、沒人在救、救不回來、
+  時間用完、開關關掉），之後約 45 秒結束回合。你自己結束回合照樣立刻生效。
+
+### F3 要看什麼
+- `[CWP 急救] <醫官>：<病人> 要的 <藥> 只在碼頭另一側（…）→ 請人送過來`，接著 `[CWP 急救] <跑腿的人> 從碼頭另一側拿 …`。
+  跑腿還在路上時，不處理的原因會寫 `在碼頭另一側，正在送過來`。
+- `[CWP 給藥] 提醒：… 胸針快沒了 …` 會多一段 `約 N 秒後<病症>危急`。
+- `[CWP 急救] 回合鐘：<玩家> 全員倒下，<bot> 正在救 → 回合先不結束` 和 `… 不再延長（<原因>；共延長 N 秒；原版剩 N 秒）`。
+
+### 給開發者
+- `HomeScope.RescueAcross`（純規則，自檢）；`RescueGate.NearestAcross`、`ReachableOrAcross(Count)`、`HardGatedOnly`；
+  `Resuscitation.AskAcross`（不喊 CPR 的 Help 工作）；`AIObjectiveOperate` 跨碼頭拿指定的那一件。
+- `Triage.Lapse.cs`（`LapseOf`、`LapseSeconds` 自檢、`Deadline`）、`MedicalKnowledge.Known`、`OpOrder`；`Triage.Round.cs`（`RoundLeft`、
+  `HoldRound`，只在伺服器）。REFERENCES R151、R152；VANILLA-NOTES 更正（倒下也算）。
+- 新台詞：`care.runner.across`、`care.bed.deadline`、`care.bed.lapsed`、`care.roundhold.start`、`care.roundhold.end.*`。
 
 ## [2.22.10] - 2026-12-21
 

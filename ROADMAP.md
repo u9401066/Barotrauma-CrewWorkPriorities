@@ -4,8 +4,9 @@ What comes after 2.22.10, in order, and what each step changes for the crew. Wha
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-21):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner has
-not played a round on 2.22.8, 2.22.9 or 2.22.10 yet; the next step is that round, then 2.23.
+**Status (2026-12-21):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner
+played the first 2.22.10 round on 12-21 (docked at the station, Neurotrauma); its hotfix is 2.22.10.1. The kept restore
+switches still wait for rounds on their own paths; the next step is more rounds, then 2.23.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -77,6 +78,7 @@ flowchart TD
 | 2.22.8 | 2026-12-21 | Fire team, doors, the reactor's single owner, starved loads, seal per gap; the 12-18 combat, medication and station fixes |
 | 2.22.9 | 2026-12-21 | Off means vanilla (D1): P1/P2 and `cwp_board legacy` deleted, 97 evidenced switches retired; surgeon and closer on the board |
 | 2.22.10 | 2026-12-21 | Consolidation: the departure recall at any outpost, invariants as checks, reasons as ids, generated docs, the CHANGELOG split; batch B kept to 2.23 |
+| 2.22.10.1 | 2026-12-21 | Hotfix from the first 2.22.10 round: life-savers brought over the dock, the wearing-off needle as life work with a deadline, the 120 s round clock and its hold (4 switches) |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 

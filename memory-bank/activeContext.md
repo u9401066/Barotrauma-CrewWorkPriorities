@@ -1,9 +1,25 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.10（整合版，2.22 系列最後一版）已做好、審查並整理好（版本、變更紀錄、文件、憲法 v1.0.2；只做了離線檢查，從沒在遊戲裡跑過），下一步是發布檢查和作者的第一局；2.22.9 已發布。
+> 中文摘要：目前的焦點：2.22.10.1（2.22.10 第一局的緊急修正：救命藥從碼頭另一側送過來、胸針快失效算救命並說期限、全員倒下的 120 秒回合鐘和延長；四個新開關，只做了離線檢查）在 dev-2.22 上做好，等作者發布和下一局；2.22.10 已發布。
 
 ## Current focus
 
+- **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
+  Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
+  round 120 s after he went down). Three commits plus the release commit:
+  - `fix(medical): bring life-savers across the dock` (`<CareFixes bringacross>`): the side rule in
+    `HomeScope.RescueSource` stays (vanilla's search by identifier skips a docked outpost: `IsEntityFoundOnThisSub`
+    checks the sub type; Ref R151); a runner fetches that one item (`RescueGate.NearestAcross`,
+    `Resuscitation.AskAcross` via the Help kind), the surgeon fetches a tool or suture across, crisis crafting counts
+    a remedy missing when every copy is hard-gated (`RescueGate.HardGatedOnly`).
+  - `fix(medical): wearing-off chest needle …` (`<CareFixes wearoff>`): `Triage.Lapse.cs` (lapse clock), the Treat
+    task Life within 300 s, `MedicalKnowledge.Known` and `OpOrder`, the call's deadline and escalation; needlerenew
+    rows renew from needlec 30.
+  - `feat(medical): round clock …` (`<CareFixes roundclock>`, `<CareFixes holdround>`): `Triage.Round.cs`,
+    server only; pricing by `EndRoundTimeRemaining`; the hold at 45 s left, 300 s a round, chat lines.
+  - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
+    a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
+    deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).
 - **2.22.10 settled** (2026-12-21) on `dev-2.22`: C0, K3, K2, K1, K4 merged and wired (cf16299), constitution v1.0.2
   (G24), then the review round (53 verified findings) and the settle commit `fix(2.22.10): review fixes, version and
   docs` (G25-G27), and recheck 2 (G28: ship gates fall back to the old flags when the mode faults, import reads a
@@ -45,13 +61,14 @@
 ## Branches
 
 - `dev-2.22`: the 2.22 line; 2.22.10 is built there.
-- `main` / `release-2.22.9`: released versions; tags `vX` from `v2.22.6` (latest `v2.22.9`).
+- `main` / `release-2.22.9`: released versions; tags `vX` from `v2.22.6` (latest `v2.22.10`).
 
 ## Next action
 
-- 2.22.10 release gate: `sh .githooks/pre-commit --range v2.22.9..HEAD` on a clean tree (failed=0 and skipped=0), then
-  push, tag `v2.22.10`, GitHub Release, `gh repo edit` from `workshop/github-about.txt`, install when the game is closed.
-  The owner plays and reports the round lines.
+- 2.22.10.1: release gate `sh .githooks/pre-commit --range v2.22.10..HEAD` (clean tree); then the owner decides on
+  push, tag `v2.22.10.1`, Release and install (game closed). In the next docked round look for `[CWP 急救] … 請人送過來`,
+  `… 從碼頭另一側拿 …`, the deadline call, and `[CWP 急救] 回合鐘：…`.
+- 2.22.10 is released (tag `v2.22.10` = d0dbdfd); its first round produced 2.22.10.1.
 - 2.23: the kept switches decided by that round, then the ROADMAP 2.23 list.
 
 ## Context

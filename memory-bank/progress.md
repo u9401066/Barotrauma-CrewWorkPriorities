@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.9 已發布）、2.22.10（已做好並審查，等發布檢查，是 2.22 系列最後一版）、接下來的 2.23。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正，已做好、等發布）、接下來的 2.23。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -12,7 +12,11 @@ shipped; the owner tests in play.
 
 ### 2.22 line: the whole ship as one closed system
 
-- [x] **2.22.10** (2026-12-21, `dev-2.22`, not yet tagged) Consolidation, the last 2.22 release: the departure machine
+- [x] **2.22.10.1** (2026-12-21, `dev-2.22`, not yet tagged) Hotfix from the first 2.22.10 round: life-savers, tools
+  and sutures brought over the dock as that one item (`<CareFixes bringacross>`), the wearing-off chest needle as Life
+  work with a lapse clock and a deadline call (`<CareFixes wearoff>`, needlerenew from 30), the 120 s round clock when
+  every player is down and its hold (`<CareFixes roundclock>`, `<CareFixes holdround>`). Static checks only.
+- [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and
   the changelog history folder, constitution v1.0.2 (G24). Batch B kept (48) and five Features (G27); review round
