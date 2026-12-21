@@ -24,6 +24,9 @@ shipped; the owner tests in play.
   Review round 3 (G37, four commits): the renewal passes the station gate and the leash (`LifeWork`), the errand follows
   the Treat lease and stops with bringacross off, the renewal line from the threshold with one deadline per interval,
   hold end lines never contradicted with two players, the master switch ends a hold.
+  Review round 4 (G38, four commits): at CPR the rescuer fetches an across life-saver itself (the rescue's get-item),
+  a failed one feeds the crisis craft; the errand ends when the dock does; the deadline in minutes, no CJK space, a
+  more urgent need kept; a held pneumothorax from 15; a held-back hold end becomes the death's line.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

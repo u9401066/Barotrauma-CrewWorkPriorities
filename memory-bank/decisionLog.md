@@ -9,6 +9,25 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G38 - 2026-12-22 - 2.22.10.1 review round 4: the CPR rescuer crosses the dock itself, lapse from the renewal row, the death is always said
+
+- Context: the fourth review of the 2.22.10.1 hotfix (13 findings, one pair of duplicates; all taken).
+- Decision:
+  - At CPR an across life-saver gets a trip of its own: with no runner or the call unanswered the rescuer fetches that
+    very item as its rescue's get-item (`CprFetch.OwnAcross`; vanilla's treatment is skipped meanwhile, since its fetch
+    by identifier would replace it and never cross). Not a top-level trip: the rescue's priority (70-88) would never let
+    a 59.75 trip run. A failed or impossible one means CPR, a 30 s retry wait, and `CprAcrossStuck` for the crisis craft.
+  - The across errand lives only while `AskAcross`'s terms hold (station joined, runner on).
+  - A held sign counts for the lapse from the lowest `from` of the needle's own Treat rows (pneumothorax 15), never
+    below its serious strength.
+  - The held sign's operation does not replace a bed need or a more urgent operation; deadlines over 90 s in minutes.
+  - Round hold: a pending end whose player died becomes the death's end; "stopped"/"gone" let the next hold announce;
+    no hold with less than 1 s of budget.
+  - No new switch: fixes to the `bringacross`, `wearoff` and `holdround` Features (Article 14).
+- Effect: four `fix(2.22.10.1)` commits on `dev-2.22`; one new line id in three languages, CHANGELOG pair and the
+  workshop note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G37 - 2026-12-21 - 2.22.10.1 review round 3: the renewal is life work at every gate, the errand follows the lease, one hold voice
 
 - Context: the third review of the 2.22.10.1 hotfix (10 findings, two pairs of duplicates; all taken).
