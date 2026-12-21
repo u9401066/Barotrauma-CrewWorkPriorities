@@ -113,7 +113,8 @@ mode). Not run in a game.
   under way finish. When another bot takes over your first-aid task, the errand goes to that bot; switching bringacross
   off mid-round ends the errand the same way (a run under way finishes, nobody new is sent). During CPR, when nobody can
   run it or the call goes unanswered, the medic fetches that very item over the dock itself, as on its own side (it used
-  to keep up CPR with nothing coming); if that fails it goes on with CPR and crafting counts the remedy as missing. An
+  to keep up CPR with nothing coming); if that fails it goes on with CPR and crafting counts the remedy as missing (the
+  failure is now noted the moment it happens, so the medic no longer starts the same fetch again every frame). An
   errand also ends when the station undocks or the CPR runner switch goes off. A surgeon fetches
   tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
   every copy is locked, banned, or across the dock where no errand can bring it (also once the medic's own fetch failed),
@@ -132,7 +133,11 @@ mode). Not run in a game.
   you the deadline and to renew the needle (not while you are under fire); the deadline goes out once per interval,
   whichever line carries it. A deadline over 90 seconds is said in minutes. A held pneumothorax counts only from 15,
   where the needle may be given for it (from 5 you were told to renew a needle nobody could give). A more urgent bed
-  need or operation is still named first, with the deadline said on its own.
+  need or operation is still named first, with the deadline said on its own. The renewal is now taken on while you
+  still look fine: under the needle a tamponade sits at about 7 and a pneumothorax at 15-20, below what vanilla's first
+  aid treats, so at full vitality no bot came (nor fetched a needle over the dock) until the needle was gone. A sign the
+  needle holds right at its renewal strength (a tamponade at 5, a pneumothorax at 15) no longer switches the renewal on
+  and off every second, so the call and the deadline stop alternating between two needs.
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
@@ -190,6 +195,12 @@ mode). Not run in a game.
   `Surgery.Players` keeps a more urgent `NeedOf` need (`OpOrder`) and joins the deadline without a CJK space; the
   operation-start line counts with `ReachableOrAcross`; `SayPendingEnds` turns a pending end into the death's;
   `Triage.HoldLeast`.
+- Review round 5: `CprOwnFetch`'s get-item records `OwnFailed` on abandon and settles an ended run through
+  `SettleOwn`; `RescueTargetRules` takes a `Triage.WearingOff` patient as a target after vanilla's own refusals
+  (`RescueDonePrefix` keeps the rescue, `Patients.Bar` prices it Life); `Triage.LapseOf` latches each counted sign
+  (`Triage.Counted`, 2 below `RenewFrom`, dropped on renewal or critical; selftest), `Lapse.From`, and
+  `MedicalKnowledge.Operated`/`OpOrder` take an `atLeast` strength; medrules checks the renewal target. VANILLA-NOTES
+  R152 lists vanilla's round-end branches in order (Permadeath, AutoRestart, no respawn, campaign).
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.deadline.min`, `care.bed.lapsed`, `care.bed.renew`,
   `care.roundhold.start`, `care.roundhold.end.*`.
 

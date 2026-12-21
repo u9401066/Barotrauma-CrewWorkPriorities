@@ -98,7 +98,7 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   只交給真的能去救你的醫官（不交給被哨站名額、反應爐看守或別的 bot 的急救工作擋下的人）。工作板 3 秒內沒派到人時，醫官自己去拿那一件；
   跑腿進行中，原版醫官在自己這一側找不到而放棄時，不會被停手一分鐘；把幫忙拿的工作關掉時，已經在路上的跑腿會送完。
   你的急救工作換給別的 bot 時，跑腿也改送給那個 bot；回合中關掉 bringacross 也一樣收掉跑腿（已經在路上的送完，不再派新的）。
-  CPR 中沒人能送、或叫了沒人來時，醫官自己跨碼頭去拿那一件，跟同一側一樣（以前一直 CPR、什麼都沒來）；拿不到就繼續 CPR，做藥也算缺。
+  CPR 中沒人能送、或叫了沒人來時，醫官自己跨碼頭去拿那一件，跟同一側一樣（以前一直 CPR、什麼都沒來）；拿不到就繼續 CPR，做藥也算缺（現在拿不到的當下就記下來，醫官不會每一格都重新去拿同一件）。
   哨站分開或關掉 CPR 跑腿時，跑腿也收掉。開刀的器械、縫線和工具包在另一側時，醫官也是去拿那一件。
   救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送（醫官自己去拿也失敗），才算缺；胸針快失效時從可以換針就開始算，不用等病症危急。
   所有權不變：船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。側別規則本身保留：原版用名稱找東西真的不找停靠的哨站
@@ -109,7 +109,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   越接近越常說：5 分鐘、2 分鐘、45 秒（用警告），失效後每 30 秒。沒辦法提開刀時（沒有病床、現在沒人能開、戰鬥中、不在家），
   可以換針以後，最近的醫護還是會單獨提醒期限、要換一支新的（正在挨打時不說）；不管哪一句帶著期限，每段只說一次。
   超過 90 秒的期限用分鐘說。被針壓著的氣胸從 15 才算（能插針的強度；以前從 5 算，叫你換一支沒人能插的針）。
-  有更急的病床需要或術式時照樣先講那個，期限另外說。
+  有更急的病床需要或術式時照樣先講那個，期限另外說。你看起來還好時也會來換針：針壓著時心包填塞大約 7、氣胸 15-20，
+  低於原版急救會處理的程度，生命值滿時以前沒有 bot 會來（也不會去碼頭另一側拿針），要等針退掉。針把病症壓在剛好可以換針的強度
+  （心包填塞 5、氣胸 15）時，換針不會再每秒開了又關，提醒和期限也不會在兩種需要之間輪流說。
 - **回合鐘**（`<CareFixes roundclock>`）。所有玩家都倒下時，原版 120 秒後結束回合（昏迷也算，不只死亡）。倒下的玩家的急救、幫忙拿、抬人工作
   改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」（死亡時間是 CWP 自己的預估，不再寫成 Neurotrauma 估的）。
 - **還在救你時回合先不結束**（`<CareFixes holdround>`，要 roundclock 和傷勢預測開著）。有我們的 bot 拿著你的急救或幫忙拿工作、在替你 CPR 或開刀，
@@ -150,6 +152,10 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   `CprAcrossStuck` 給 `HardGatedOnly`；哨站分開或跑腿關掉時 `RunnerTick`、`OwnFetch` 收掉跨碼頭跑腿；`Triage.RenewFrom`（針的 Treat 列最低的 `from`）；
   `Surgery.Players` 保留更急的 `NeedOf` 需要（`OpOrder`），期限接在中文後面不加空白；開刀開始那一行用 `ReachableOrAcross` 算；
   `SayPendingEnds` 把待說的結束改成過世；`Triage.HoldLeast`。
+- 第五輪審查：`CprOwnFetch` 的 get-item 放棄時記下 `OwnFailed`，結束的那一趟交給 `SettleOwn`；`RescueTargetRules` 在原版自己的拒絕之後
+  把 `Triage.WearingOff` 的病人當急救目標（`RescueDonePrefix` 不讓急救馬上結束，`Patients.Bar` 算救命）；`Triage.LapseOf` 記住算過的病症
+  （`Triage.Counted`，低於 `RenewFrom` 2 以內照算，換針或危急就放掉；自檢），`Lapse.From`，`MedicalKnowledge.Operated`／`OpOrder` 多一個 `atLeast`；
+  medrules 檢查換針目標。VANILLA-NOTES R152 照原版順序列出回合結束的分支（永久死亡、AutoRestart、不能重生、戰役）。
 - 新台詞：`care.runner.across`、`care.bed.deadline`、`care.bed.deadline.min`、`care.bed.lapsed`、`care.bed.renew`、`care.roundhold.start`、
   `care.roundhold.end.*`。
 

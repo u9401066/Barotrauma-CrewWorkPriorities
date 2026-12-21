@@ -40,6 +40,11 @@
     urgent need, start line `ReachableOrAcross`); `fix(2.22.10.1): a held sign wears off only from the strength its
     needle row starts at` (`Triage.RenewFrom`); `fix(2.22.10.1): round hold says the death after a held-back end …`
     (`SayPendingEnds`, `HoldLeast`).
+  - Review round 5 (G39): `fix(2.22.10.1): CPR medic's failed fetch over the dock is noted at once …` (`OwnFailed` on
+    abandon, `SettleOwn` instead of a silent clear); `fix(2.22.10.1): a needle to renew makes the patient a first-aid
+    target at full vitality` (`RescueTargetRules`, `RescueDonePrefix`, `Patients.Bar` Life, medrules case);
+    `fix(2.22.10.1): a held sign counted for its lapse stays counted …` (`Triage.Counted` latch, `Lapse.From`,
+    `Operated`/`OpOrder` `atLeast`); `docs(2.22.10.1): vanilla's round-end branches in their real order` (R152).
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

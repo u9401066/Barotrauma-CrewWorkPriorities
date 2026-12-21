@@ -9,6 +9,23 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G39 - 2026-12-22 - 2.22.10.1 review round 5: the renewal is a target at full vitality, the held sign latched, the failed fetch noted
+
+- Context: the fifth review of the 2.22.10.1 hotfix (4 findings; all taken).
+- Decision:
+  - A hold to renew (`Triage.WearingOff`) makes the patient a first-aid target for a managed bot even when vanilla said
+    no without calling it minor (every sign below its treatment threshold at full vitality), after vanilla's own
+    refusals are asked again; the rescue is not "healed" at once while a renewal can be given. Without this the 12-21
+    renewal window never started anything.
+  - A held sign counted for a lapse stays counted down to 2 below its renewal `from`, until renewal or critical: the
+    needle holds it right at that strength. The surgery call reads the sign at the latch's strength.
+  - The CPR rescuer's own fetch records its failure in the get-item's abandon callback, since the rescue survives it.
+  - VANILLA-NOTES R152 follows vanilla's branch order; the code already counted every 120 s branch.
+  - No new switch: fixes to the `bringacross` and `wearoff` Features (Article 14).
+- Effect: three `fix(2.22.10.1)` commits and one `docs(2.22.10.1)` on `dev-2.22`; CHANGELOG pair and the workshop
+  note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G38 - 2026-12-22 - 2.22.10.1 review round 4: the CPR rescuer crosses the dock itself, lapse from the renewal row, the death is always said
 
 - Context: the fourth review of the 2.22.10.1 hotfix (13 findings, one pair of duplicates; all taken).

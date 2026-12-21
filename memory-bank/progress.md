@@ -27,6 +27,9 @@ shipped; the owner tests in play.
   Review round 4 (G38, four commits): at CPR the rescuer fetches an across life-saver itself (the rescue's get-item),
   a failed one feeds the crisis craft; the errand ends when the dock does; the deadline in minutes, no CJK space, a
   more urgent need kept; a held pneumothorax from 15; a held-back hold end becomes the death's line.
+  Review round 5 (G39, three fixes and a docs commit): the CPR rescuer's failed own fetch is noted at once (the retry
+  wait and the crisis craft work), a needle to renew makes a full-vitality patient a first-aid target (so the errand
+  over the dock starts), a held sign at its renewal strength is latched (no flapping), R152's branch order corrected.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and
