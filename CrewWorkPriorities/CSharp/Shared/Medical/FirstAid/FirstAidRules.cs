@@ -252,6 +252,20 @@ namespace CrewWorkPriorities
                     // Neurotrauma's organ damage or blood loss at full vitality: the caretaker still looks (and reports) below.
                     ignoredAsMinorWounds = minor || MedicalKnowledge.NeedsCare(target, character);
                 }
+                // 2.22.10.1 review round 5 (medical-r5-1, play 12-21): a hold that may be renewed now or wore off
+                // (Triage.WearingOff) is a target at full vitality too: under the needle the signs sit below vanilla's treatment
+                // thresholds (a tamponade held at 7, threshold 10), so vanilla says no without calling it minor and nobody took
+                // the renewal on (nor asked for it over the dock) until the needle was gone and the sign past its threshold.
+                // Vanilla's own refusals before its wound test are asked again here (an instigator, a pet, not crew, IsValidTargetForAI).
+                if (!__result && character != target && Config.IsManagedBot(character) && Triage.WearingOff(target) &&
+                    character.AIController is HumanAIController renewAI && !target.IsInstigator && !target.IsPet && target.InvisibleTimer <= 0f &&
+                    Sides.IsCrew(target) && Sides.IsCrew(character) &&
+                    AIObjectiveRescueAll.IsValidTargetForAI(target, renewAI, onlyTreatAutomaticallyIfMedicOrOrdered))
+                {
+                    ignoredAsMinorWounds = false;
+                    __result = !passenger || Passengers.MayTreat(character, target);
+                    return;
+                }
                 if (__result || !ignoredAsMinorWounds) { return; }
                 if (!Config.IsManagedBot(character)) { return; }
                 if (Husks.NeedsCure(target))
@@ -318,7 +332,10 @@ namespace CrewWorkPriorities
                     return false;
                 }
                 // Vitality fine but still something a known treatment covers (Neurotrauma), with a treatment to give: not done.
-                if (MedicalKnowledge.NeedsCare(target, character) && MedicalKnowledge.CanTreat(target, character))
+                // 2.22.10.1 review round 5 (medical-r5-1): so is a hold to renew (Triage.WearingOff), whose sign sits below the
+                // threshold NeedsCare asks for (the target check takes it on; vanilla would call it healed at once).
+                if ((MedicalKnowledge.NeedsCare(target, character) || (target != character && Triage.WearingOff(target))) &&
+                    MedicalKnowledge.CanTreat(target, character))
                 {
                     __result = false;
                     return false;

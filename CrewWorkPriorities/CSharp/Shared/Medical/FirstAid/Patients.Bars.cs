@@ -56,7 +56,8 @@ namespace CrewWorkPriorities
             if (ai == null || bot.IsIncapacitated) { return TreatBar.Unable; }
             if (roster)
             {
-                var need = new FreeNeed(WorkKind.Treat, LifeAtStake(p) ? WorkClass.Life : WorkClass.Support, float.NaN, p.CurrentHull,
+                // 2.22.10.1 review round 5 (medical-r5-1): priced as the published offer (Patients.Publish): a hold to renew is Life.
+                var need = new FreeNeed(WorkKind.Treat, LifeAtStake(p) || Triage.WearingOff(p) ? WorkClass.Life : WorkClass.Support, float.NaN, p.CurrentHull,
                     FreeFlags.Aboard | FreeFlags.BothHands | (floor ? FreeFlags.LifeFloor : FreeFlags.None), FreeClaims.Escape);
                 if (Roster.WhyNot(bot, need) is string why)
                 {

@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             }
             // What the steps lead to has to be where the user can get it (not in a crewmate's toolbelt): put on the user.
             // Opium: the painkiller a medic of 40–50 is sure of (morphine needs 50).
-            var missing = NtBridge.Present ? new[] { "gypsum", "antibleeding1", "wrench", "antidama1", "opium" }
+            var missing = NtBridge.Present ? new[] { "gypsum", "antibleeding1", "wrench", "antidama1", "opium", "needle" }
                 .Where(id => ItemPrefab.Prefabs.ContainsKey(id.ToIdentifier()) && user.Inventory?.FindItem(i => i.Prefab.Identifier == id, recursive: true) == null).ToList()
                 : new List<string>();
             if (missing.Count == 0) { RunMedRules(patient, user); return; }
@@ -309,6 +309,33 @@ namespace CrewWorkPriorities
             Afflict(p, "needlec", 100f, t);
             offered = Ask(p, u, torso);
             Check("針頭插著（needlec）：不再插、也不引流", !Offers(offered, "needle") && !Offers(offered, "drainage"), Offered(offered));
+            RenewTarget(p, u, t);
+        }
+
+        /// <summary>
+        /// 2.22.10.1 review round 5 (medical-r5-1, play 12-21): a needle that may be renewed (needlec 25) holding a tamponade at
+        /// 7, below vanilla's treatment threshold, at full vitality: vanilla says "no target" without calling it minor; with
+        /// &lt;CareFixes wearoff&gt; on the first-aid check takes the renewal on (with it off: vanilla's no). Asked only where the
+        /// gates after the rules let this user go (the needle at hand, the Treat lease), so the answer is the rule's own.
+        /// </summary>
+        private static void RenewTarget(Character p, Character u, Dictionary<Affliction, float> t)
+        {
+            Afflict(p, "pneumothorax", 0f, t);
+            Afflict(p, "needlec", 25f, t);
+            if (Afflict(p, "tamponade", 7f, t) == null || u.AIController is not HumanAIController ai) { return; }
+            p.CharacterHealth.CalculateVitality();
+            Triage.Forget(p);
+            bool renew = Triage.WearingOff(p);
+            if (!AIObjectiveRescueAll.IsValidTargetForAI(p, ai, false) || (renew && !(RescueGate.Allows(u, p) && FirstAidRules.MayGo(u, p))))
+            {
+                Log($"略過換針目標的檢查：{u.Name} 現在不能去處理 {p.Name}（急救閘門、工作板或 vanilla 的目標條件）", Color.Orange);
+                return;
+            }
+            bool target = false, minor = false;
+            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target, __runOriginal: true);
+            RescueGate.ClearWait(u, p);
+            Check($"針快退了（心包填塞 7、needlec 25，生命值滿，vanilla 說不是急救目標）：{(renew ? "CWP 還是當急救目標，去換針" : "<CareFixes wearoff> 關著，照 vanilla")}",
+                target == renew && !minor, $"要換針={renew} 目標={target} 輕傷={minor}");
         }
 
         /// <summary>
