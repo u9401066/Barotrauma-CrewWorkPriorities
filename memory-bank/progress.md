@@ -41,6 +41,8 @@ shipped; the owner tests in play.
   by a hazard is brought for a last-resort patient or counted stuck for the crisis craft, nothing across for an away
   treatment; the needle renewal is offered while the old needle is in (Neurotrauma's needlec -100 lifted) and its
   selftest no longer skips behind the gate; a held player's leaving is said, another player's bounce stays silent.
+  Review round 9 (G43, one fix and a docs commit): a held-back end line that turns into a death or a leave keeps its
+  wait, a "gone" whose player is back and down is said with the live reason; the changelogs' needle penalty corrected.
 - [x] **2.22.10** (2026-12-21, tag `v2.22.10` = d0dbdfd) Consolidation, the last 2.22 release: the departure machine
   at any outpost (recall, missing and left-behind lines, reason ids), cross-version invariants and timer checks, the
   ledger recount without LINQ, dead code, reports under `ModConfigs/CrewWorkPriorities/reports/`, generated docs and

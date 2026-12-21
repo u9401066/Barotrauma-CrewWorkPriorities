@@ -63,6 +63,9 @@
     (`MedicalKnowledge.LiftRenewals`, `RenewOffered`; VANILLA-NOTES); `fix(2.22.10.1): a held player's leaving is
     said, another player's bounce no longer repeats the start` (`care.roundhold.end.gone`, `clockStoppedSince`,
     `VanillaRepeats`, `Triage.RoundEnds.cs`; no selftest).
+  - Review round 9 (G43): `fix(2.22.10.1): a held-back end line keeps its wait when it turns into a death or a leave`
+    (`SayPendingEnds`: original `at` kept for "dead"/"gone", a reconnected "gone" becomes "up"; doc comment on free
+    cam; no selftest); the changelogs' needlec penalty is -3000 at the renewal point (30), -2500 at 25.
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).

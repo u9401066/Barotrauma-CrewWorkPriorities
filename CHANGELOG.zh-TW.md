@@ -119,7 +119,7 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   帶著針的醫官不會在那一步放棄或說你好了，開刀也一定包含提醒時答應的心包引流（以前可能只為肋骨開刀、打開胸腔，反而不能再插針）。
   針退掉以後的提醒只說一句（「針已經失效，心包填塞正在上升，現在就要換一支新的」）。
   低 2 起算只用在胸針、而且 needlerenew 和 wearoff 都開著：失血 28-29 不再打食鹽水或林格氏液，創傷性休克 28-29 不再給嗎啡或鴉片（那些列照舊從 30 起）。
-  舊針還插著時現在真的會換：Neurotrauma 的針頭對舊針每一點扣 100 分（避免 bot 濫用），到換針點時約 −2500，所以以前沒有 bot 會給、去拿或送新針，
+  舊針還插著時現在真的會換：Neurotrauma 的針頭對舊針每一點扣 100 分（避免 bot 濫用），舊針 25 時約 −2500（換針點 30 時約 −3000），所以以前沒有 bot 會給、去拿或送新針，
   要等舊針退光，跟 2.22.10 同一刻。needlerenew 和 wearoff 都開著時，現在可以給的換針不再算這個扣分（還沒到換針點時照扣）。
 - **回合鐘**（`<CareFixes roundclock>`）。所有玩家都倒下時，原版 120 秒後結束回合（昏迷也算，不只死亡）。倒下的玩家的急救、幫忙拿、抬人工作
   改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」（死亡時間是 CWP 自己的預估，不再寫成 Neurotrauma 估的）。
@@ -134,7 +134,8 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   結束那一邊也一樣等：醒來（或原版鐘因為你醒來而停下）要撐過 30 秒，等著說的結束才取消；又倒下、30 秒內沒有人延長，聊天室就說回合要結束
   （以前聊天室可能停在「回合先不結束」，120 秒後回合一句話都沒有就結束了）。兩個以上玩家時，被延長的玩家在其他人都倒著時離線，
   現在會說結束（「離線了」；以前停在「回合先不結束」，約 45 秒後回合結束）；另一個玩家生命值在 0 上下來回時，不會每 30 秒再說一次開始
-  （只有原版自己會再說「全員倒下」那句、也就是沒人能重生時，才馬上再說一次）。
+  （只有原版自己會再說「全員倒下」那句、也就是沒人能重生時，才馬上再說一次）。等著說的結束，玩家在等的時候過世或離線，
+  現在照原本已經等的時間算（以前重新等 30 秒，可能回合都結束了才說）；玩家倒著又連回來時，說的是真正的原因，不是「離線了」。
 
 ### F3 要看什麼
 - `[CWP 急救] <醫官>：<病人> 要的 <藥> 只在碼頭另一側（…）→ 請人送過來`，接著 `[CWP 急救] <跑腿的人> 從碼頭另一側拿 …`。
@@ -182,6 +183,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   `DevTest.PeopleChecks` 有自我測試）；`Where` 給 `HomeScope.RescueAcross` 沒換算過的地點（在外面治療不送）；`MedicalKnowledge.LiftRenewals`
   拿掉可用換針列的持續處置標記負分（VANILLA-NOTES：負的適用度一定算；medrules 的 `RenewOffered` 在閘門之前跑）；`Triage.HoldRound` 把「離線」
   當「過世」處理（`care.roundhold.end.gone`），「原版鐘停了」也等 30 秒（`clockStoppedSince`、`VanillaRepeats`）；結束台詞的方法搬到 `Triage.RoundEnds.cs`。
+- 第九輪審查：`Triage.SayPendingEnds` 把等著的那筆轉成「過世」或「離線」時保留原本的開始時間；等著說「離線」的玩家連回來、
+  在自己角色裡又倒著時，改當「醒來」那筆（用 `Triage.Unheld` 的原因說，醒著撐過 30 秒就取消）；註解不再說旁觀模式會說「離線」
+  （任何人開旁觀模式原版鐘就停）。上面的針頭扣分在換針點是 −3000、舊針 25 時 −2500（以前寫換針點 −2500）。
 - 新台詞：`care.runner.across`、`care.bed.deadline`、`care.bed.deadline.min`、`care.bed.lapsed`、`care.bed.renew`、`care.bed.renew.lapsed`、`care.roundhold.start`、
   `care.roundhold.end.*`（第八輪：`care.roundhold.end.gone`）。
 

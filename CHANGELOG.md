@@ -153,9 +153,9 @@ mode). Not run in a game.
   start is for the needle only, with `needlerenew` and `wearoff` both on: saline and Ringer's at blood loss 28-29, or
   morphine and opium at traumatic shock 28-29, are no longer given (their rows start at 30, as before). The renewal
   now really happens while the old needle is in: Neurotrauma's needle scores itself -100 per point of the old needle
-  (to keep bots from overusing it), about -2500 at the renewal point, so no bot ever gave, fetched or carried a new
-  one until the old one was out, the same moment as in 2.22.10. With `needlerenew` and `wearoff` on, a renewal that
-  may be given now no longer counts that penalty (above the renewal point it still does).
+  (to keep bots from overusing it), about -3000 at the renewal point (needlec 30) and -2500 at 25, so no bot ever
+  gave, fetched or carried a new one until the old one was out, the same moment as in 2.22.10. With `needlerenew` and
+  `wearoff` on, a renewal that may be given now no longer counts that penalty (above the renewal point it still does).
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
   and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
@@ -182,7 +182,10 @@ mode). Not run in a game.
   players or more, a held player who leaves the game while the others are down now gets an end line ("the patient left
   the game"; before, the round ended about 45 seconds later after "the round will not end yet"), and another player
   going back and forth across 0 no longer repeats the hold's start line every 30 seconds (it is said again at once only
-  where vanilla repeats its own "the crew is dead" line, when nobody can respawn).
+  where vanilla repeats its own "the crew is dead" line, when nobody can respawn). A waiting end line whose player
+  dies or leaves meanwhile keeps the time it already waited (it started its 30 seconds again and could come after the
+  round had ended), and a player who comes back into the game while still down is told the real reason, not "the
+  patient left the game".
 
 ### What to watch in F3
 - `[CWP 急救] <medic>：<patient> 要的 <item> 只在碼頭另一側（…）→ 請人送過來`, then `[CWP 急救] <runner> 從碼頭另一側拿 …`.
@@ -248,6 +251,10 @@ mode). Not run in a game.
   renewal row that holds (VANILLA-NOTES: a negative suitability always counts; medrules `RenewOffered` runs before the
   gate); `Triage.HoldRound` says "gone" like "dead" (`care.roundhold.end.gone`) and debounces "stopped"
   (`clockStoppedSince`, `VanillaRepeats`); the end-line methods moved to `Triage.RoundEnds.cs`.
+- Review round 9: `Triage.SayPendingEnds` keeps an entry's start time when it turns into "dead" or "gone", and a
+  pending "gone" whose player is back in his character and down becomes an "up" (said with `Triage.Unheld`, or dropped
+  after 30 seconds up); the doc comment no longer claims free cam is said as "gone" (any client in free cam stops
+  vanilla's clock). The needle penalty above is -3000 at the renewal point, -2500 at 25 (it said -2500 at the point).
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.deadline.min`, `care.bed.lapsed`, `care.bed.renew`,
   `care.bed.renew.lapsed`, `care.roundhold.start`, `care.roundhold.end.*` (round 8: `care.roundhold.end.gone`).
 

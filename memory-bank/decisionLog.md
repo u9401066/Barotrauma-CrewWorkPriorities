@@ -9,6 +9,20 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G43 - 2026-12-22 - 2.22.10.1 review round 9: the held-back end line's wait and a returning leaver, the needle penalty figure
+
+- Context: the ninth review of the 2.22.10.1 hotfix (4 findings, all minor; all taken).
+- Decision:
+  - A waiting end line that turns into "dead" or "gone" keeps its start time: a fresh 30 s wait came after vanilla's
+    own end (the hold ends at 45 s left), the outcome round-r8-1 was meant to prevent.
+  - A pending "gone" whose player reconnected (vanilla hands the client his character back) and is in it again is
+    handled as an "up" entry (live reason via `Unheld`, or dropped after 30 s up), not a new mechanism.
+  - The free-cam wording in the doc comment is corrected (any client in free cam stops vanilla's clock); the code
+    already dropped that entry. The changelog pair gives -3000 at the renewal point (needlec 30), -2500 at 25.
+  - No new switch: fixes to the `holdround` Feature (Article 14).
+- Effect: one `fix(2.22.10.1)` commit and one `docs(2.22.10.1)` on `dev-2.22`; CHANGELOG pair updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G42 - 2026-12-22 - 2.22.10.1 review round 8: the runner's trip at CPR, copies by a hazard, the needle's own penalty, the hold's leaver and bounces
 
 - Context: the eighth review of the 2.22.10.1 hotfix (7 findings; all taken).
