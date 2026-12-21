@@ -459,6 +459,12 @@ flowchart TD
   takes it, nothing refills it) gives aluminium: the one item `<Empties scrap="safe">` scraps in vanilla.
 - **Item tags are saved** (`Item.Tags`, `IsPropertySaveable.Yes`; `AddTag`/`RemoveTag` act on the instance), and vanilla
   ignores tags it doesn't know. CWP keeps `cwphome:`, `cwpemptybin`, `cwpplayerplaced` and `cwporigin_*` there.
+- **A negative suitability always counts.** `AfflictionPrefab.RefreshTreatmentSuitabilities` copies every item's
+  `SuitableTreatment` onto the affliction, and `CharacterHealth.GetSuitableTreatments` adds suitability × strength for
+  every affliction on the patient, buffs included; the treatment thresholds only filter positive values. Neurotrauma's
+  needle declares `needlec` −100 ("prevent bot overusing"), so while a needle is in (needlec 25) a new one scores about
+  −2500 whatever the tamponade or pneumothorax adds, and vanilla's rescuer never gives it. 2.22.10.1 review round 8 takes
+  that penalty off for a needle renewal that may be used now (`<CareFixes needlerenew>` and `<CareFixes wearoff>`).
 
 ## Fire, water and the reactor
 

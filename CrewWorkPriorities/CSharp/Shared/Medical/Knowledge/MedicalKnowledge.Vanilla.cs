@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             // No limb: the whole patient (what to fetch), and each entry is checked where it would go (a tourniquet is
             // never for the torso, but it is for this patient's leg: without this it was never fetched).
             LimbType? where = limb?.type;
+            HashSet<Identifier> early = null;
             // Kept from vanilla bots by a treatment threshold above the maximum, or below vanilla's threshold where an entry's from
             // starts lower (an abdominal infection at 5: vanilla waits for 10): treated when a known remedy allows it.
             foreach (var a in on)
@@ -162,8 +163,11 @@ namespace CrewWorkPriorities
                         !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
                     suitability[r.Item] = suitability.GetValueOrDefault(r.Item) + r.Effect * a.Strength / 100f;
                     added.Add((patient, r.Item));
+                    (early ??= new HashSet<Identifier>()).Add(r.Item);
                 }
             }
+            // A renewal while the hold is in: its marker's own penalty off (review round 8, medical-r8-1; MedicalKnowledge.Limits.cs).
+            LiftRenewals(health, suitability, on, limb, user, watched, early);
             // The blood type is looked up once: with blood loss every blood pack is asked about for every limb.
             string type = null;
             bool typed = false;

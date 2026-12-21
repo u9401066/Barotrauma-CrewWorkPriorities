@@ -136,6 +136,44 @@ namespace CrewWorkPriorities
                 .Any(id => Triage.IsHoldMarker(id) && Strength(health, id) > 0f);
 
         /// <summary>
+        /// Review round 8 (medical-r8-1), from <see cref="Adjust"/>: Neurotrauma's needle declares needlec −100 ("prevent bot
+        /// overusing"), which vanilla puts on the hold marker's list, so while the old needle is in vanilla scores it −100 ×
+        /// needlec (about −2500 at 25), whatever the sign adds; every path that asks (vanilla's GiveTreatment, Lookup, the rescue
+        /// gate, the CPR runner, Assess) then dropped it and the renewal never came before the needle was out. For a renewal row
+        /// that may be used now (<see cref="Renews"/>; <see cref="Holds"/>: the marker below its forbids limit, no opened chest;
+        /// <see cref="Skilled"/>) that penalty is taken off, once per item, and the row's early score (<paramref name="early"/>:
+        /// the items Adjust's early loop added) is added when nothing else made it positive. Only with &lt;CareFixes
+        /// needlerenew&gt; and &lt;CareFixes wearoff&gt; on (off: 2.22.10, D1); above the limit the penalty stays (no overuse).
+        /// </summary>
+        private static void LiftRenewals(CharacterHealth health, Dictionary<Identifier, float> suitability, List<Affliction> on, Limb limb, Character user,
+            HashSet<Affliction> watched, HashSet<Identifier> early)
+        {
+            if (!Fixes.CareNeedleRenew.On || !Fixes.CareWearOff.On) { return; }
+            HashSet<Identifier> lifted = null;
+            foreach (var a in on)
+            {
+                if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition c || watched?.Contains(a) == true) { continue; }
+                foreach (var r in c.Remedies)
+                {
+                    // Only what vanilla scored (a banned item is off the list already): the marker's penalty is on it.
+                    if (r.Source == Source.Declared || r.Effect <= 0f || !suitability.ContainsKey(r.Item) || Efficacy.Useless(r.Item, a.Identifier) ||
+                        !Renews(r, health) || !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
+                    if ((lifted ??= new HashSet<Identifier>()).Add(r.Item))
+                    {
+                        foreach (var m in ForbidIds(r.Forbids).Where(Triage.IsHoldMarker).Distinct())
+                        {
+                            if (AfflictionPrefab.Prefabs.TryGet(m, out var marker) && marker.TreatmentSuitabilities.TryGetValue(r.Item, out float pen) && pen < 0f)
+                            {
+                                suitability[r.Item] -= pen * Strength(health, m);
+                            }
+                        }
+                    }
+                    if (early?.Contains(r.Item) != true && suitability[r.Item] <= 0f) { suitability[r.Item] += r.Effect * a.Strength / 100f; }
+                }
+            }
+        }
+
+        /// <summary>
         /// What to say about it instead of a treatment (medical.xml &lt;Chronic&gt;; one with from only at that strength:
         /// an organ at 100, gangrene from 15), or null.
         /// </summary>

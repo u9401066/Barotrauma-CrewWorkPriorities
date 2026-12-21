@@ -339,6 +339,11 @@ flowchart TD
   （由 `OnUse targettype="This" Condition="-2"` 用掉、沒有配方收它、沒有東西能充它）拆得出鋁：`<Empties scrap="safe">` 在原版只會拆這一種。
 - **物品標籤會存檔**（`Item.Tags`，`IsPropertySaveable.Yes`；`AddTag`／`RemoveTag` 作用在那一件上），原版會忽略不認得的標籤。
   CWP 的 `cwphome:`、`cwpemptybin`、`cwpplayerplaced` 和 `cwporigin_*` 都放在這裡。
+- **負的適用度一定算進去**：`AfflictionPrefab.RefreshTreatmentSuitabilities` 把每個物品的 `SuitableTreatment` 抄到病症上，
+  `CharacterHealth.GetSuitableTreatments` 對病人身上每個病症（增益也算）加上適用度 × 強度；治療門檻只過濾正的值。
+  Neurotrauma 的針頭宣告 `needlec` −100（「避免 bot 濫用」），所以舊針還插著（needlec 25）時，新針的分數約 −2500，
+  不管心包填塞或氣胸加了多少，原版的救人者都不會給。2.22.10.1 第 8 輪審查在換針這時可以用的時候拿掉這個扣分
+  （`<CareFixes needlerenew>` 和 `<CareFixes wearoff>`）。
 
 ## 火、水和反應爐
 
