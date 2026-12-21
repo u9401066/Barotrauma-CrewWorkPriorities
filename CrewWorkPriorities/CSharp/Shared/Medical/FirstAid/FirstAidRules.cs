@@ -189,11 +189,13 @@ namespace CrewWorkPriorities
         {
             if (character == null || character == target) { return true; }
             // A patient in our station while it is home (2.20.6): the sub's own patients first for ordinary care, and the
-            // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
+            // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere, and
+            // (2.22.10.1 review r3, correct-r3-1/medical-r3-1) so does the renewal of a hold that wears off (LifeWork).
+            bool life = LifeWork(target);
             if (HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
-                !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target), StationCapExempt(target))) { return false; }
+                !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, life, StationCapExempt(target))) { return false; }
             // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
-            if (Roster.TetherBlocks(character, target?.CurrentHull, LifeCritical(target))) { return false; }
+            if (Roster.TetherBlocks(character, target?.CurrentHull, life)) { return false; }
             // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
             return Patients.TreatAllows(character, target);
         }
@@ -207,6 +209,14 @@ namespace CrewWorkPriorities
         /// <summary>First aid that can't wait, wherever the patient is: down, out of breath, critical, or fading within the minute.</summary>
         internal static bool LifeCritical(Character patient) =>
             patient.IsIncapacitated || patient.Oxygen < 0f || Triage.Critical(patient) || Triage.Urgent(patient);
+
+        /// <summary>
+        /// Care that goes past the station's gate and the reactor warden's leash: <see cref="LifeCritical"/>, or a hold that may be
+        /// renewed now or wore off (<see cref="Triage.WearingOff"/>; false with &lt;CareFixes wearoff&gt; off, so that is 2.22.10).
+        /// 2.22.10.1 review r3 (correct-r3-1, medical-r3-1): the board priced the renewal as Life, but these gates still took it
+        /// for ordinary care, so the rescuer it was given was turned back until the sign was past critical (play 12-21).
+        /// </summary>
+        internal static bool LifeWork(Character patient) => patient != null && (LifeCritical(patient) || Triage.WearingOff(patient));
 
         private static void RescueTargetRules(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
         {

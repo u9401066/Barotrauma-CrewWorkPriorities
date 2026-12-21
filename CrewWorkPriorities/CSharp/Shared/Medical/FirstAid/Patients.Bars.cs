@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
             if (!floor && BackedOff(bot, p)) { return TreatBar.BackOff; }
             if (!(cached ? RescueGate.AllowsCached(bot, p) : RescueGate.Allows(bot, p))) { return TreatBar.Gate; }
             if (HomeScope.Station != null && p.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
-                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeCritical(p), FirstAidRules.StationCapExempt(p)))
+                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeWork(p), FirstAidRules.StationCapExempt(p)))
             {
                 return TreatBar.Station;
             }
