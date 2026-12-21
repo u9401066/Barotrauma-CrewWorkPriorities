@@ -84,9 +84,10 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch CareRoundClock = Add("CareFixes", "roundclock", true, "全員倒下時照回合鐘算急");
         /// <summary>
-        /// holdround (2.22.10.1; Feature; applies now; needs roundclock): while a bot of ours works on a downed player who can
-        /// still be saved, vanilla's round clock is held at 45 s left, at most 300 s a round, said in the chat when it starts
-        /// and ends. Off: vanilla ends the round 120 s after the last player went down.
+        /// holdround (2.22.10.1; Feature; applies now; needs roundclock and &lt;Triage&gt;): while a bot of ours works on a downed
+        /// player who can still be saved, vanilla's round clock is held at 45 s left, at most 300 s a round; the start is said in
+        /// the chat once per fall, the end too (not when he gets up, leaves or vanilla's clock stops). Off: vanilla ends the
+        /// round 120 s after the last player went down.
         /// </summary>
         public static readonly Switch CareHoldRound = Add("CareFixes", "holdround", true, "全員倒下但還在救時延長回合");
     }

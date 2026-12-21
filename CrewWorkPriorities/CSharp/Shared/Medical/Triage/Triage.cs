@@ -174,9 +174,12 @@ namespace CrewWorkPriorities
         /// <summary>From the per-bot tick; does its work once a second for the whole crew (players included), and the passengers and dwellers it looks after.</summary>
         public static void Update()
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (!Cadence.DueNow(ref nextUpdate, now, SampleInterval)) { return; }
+            // 2.22.10.1 (<CareFixes holdround>): vanilla's round clock while every player is down (Triage.Round.cs), on its own
+            // cadence and also with <Triage> off, so a hold ends ("off") instead of being left behind (review round-r1-3).
+            HoldRound(now);
+            if (!Settings.Enabled || !Cadence.DueNow(ref nextUpdate, now, SampleInterval)) { return; }
             foreach (var c in Character.CharacterList)
             {
                 // The crew, and (2.20.7) the passengers and dwellers the crew looks after: their trends and rising signs too.
@@ -194,8 +197,6 @@ namespace CrewWorkPriorities
             }
             foreach (var c in tracks.Keys.Where(c => c.Removed || c.IsDead).ToList()) { tracks.Remove(c); }
             foreach (var c in signHistory.Keys.Where(c => c.Removed || c.IsDead).ToList()) { signHistory.Remove(c); lastSaid.Remove(c); lastSaidAt.Remove(c); }
-            // 2.22.10.1 (<CareFixes holdround>): vanilla's round clock while every player is down (Triage.Round.cs).
-            HoldRound(now);
         }
 
         /// <summary>

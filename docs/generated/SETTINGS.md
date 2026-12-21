@@ -241,7 +241,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes bringacross>` | Feature | true |  | now / 立即 | Bring life-savers over the dock | 碼頭另一側的救命藥送過來 | bringacross="true"（12-21 遊戲紀錄）：碼頭另一側的救命藥送過來：哨站接著時，原版用名稱找東西只找自己這一側（船和哨站互不找）， 所以病人在哨站、針在船上就永遠拿不到。 |
 | `<CareFixes wearoff>` | Feature | true |  | now / 立即 | Wearing-off holds are life work; surgery call says the deadline | 暫時處置快失效時算救命、開刀提醒說期限 | wearoff="true"（12-21 遊戲紀錄）：暫時處置快失效時算救命、開刀提醒說期限：胸針（Neurotrauma）壓住的心包填塞或氣胸， 用「針效剩多少 ÷ 每秒 0.15，再加上漲到危急要的時間（每秒約 0.5）」算出期限 |
 | `<CareFixes roundclock>` | Feature | true |  | now / 立即 | Price downed players by the round clock | 全員倒下時照回合鐘算急 | roundclock="true"（12-21 遊戲紀錄）：全員倒下時照回合鐘算急：所有連線的玩家都死了或倒下時，原版 120 秒後結束回合 （沒人能重生時聊天室會說 |
-| `<CareFixes holdround>` | Feature | true |  | now / 立即 | Hold the round while a player is being saved | 全員倒下但還在救時延長回合 | holdround="true"：全員倒下但還在救時延長回合：有我們的 bot 正在救倒下的玩家（拿著急救或幫忙拿的工作、在做 CPR、在開刀）、 而且預估不是 10 秒內死亡時，回合鐘停在剩 45 秒，一回合最多延長 300 秒 |
+| `<CareFixes holdround>` | Feature | true |  | now / 立即 | Hold the round while a player is being saved | 全員倒下但還在救時延長回合 | holdround="true"：全員倒下但還在救時延長回合：有我們的 bot 正在救倒下的玩家（拿著急救或幫忙拿的工作、在做 CPR、在開刀）、 而且預估不是 10 秒內死亡（有 bot 在替他 CPR 時不看預估）時，回合鐘停在剩 45 秒，一回合最多延長 300 秒 |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |
 | `<Husks meleeguard>` | Feature | true |  | now / 立即 | No melee against husks | 不和畫皮近戰 |  |
 | `<Husks finish>` | Feature | true |  | now / 立即 | Finish husks off | 補槍到死透 |  |

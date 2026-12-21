@@ -1057,7 +1057,7 @@
   <cwp.setting.carefixes.roundclock>Price downed players by the round clock</cwp.setting.carefixes.roundclock>
   <cwp.setting.carefixes.roundclock.desc>While every player is down and vanilla's 120-second round clock runs, a downed player's first aid, fetch and carry tasks use that clock as life work, and the triage line says when the round ends. Off: only the death forecast.</cwp.setting.carefixes.roundclock.desc>
   <cwp.setting.carefixes.holdround>Hold the round while a player is being saved</cwp.setting.carefixes.holdround>
-  <cwp.setting.carefixes.holdround.desc>While a bot of ours works on a downed player who can still be saved, the round clock is held at 45 seconds left, at most 300 seconds a round; the chat says when it starts and ends. Needs the round clock. Off: vanilla ends the round 120 seconds after the last player went down.</cwp.setting.carefixes.holdround.desc>
+  <cwp.setting.carefixes.holdround.desc>While a bot of ours works on a downed player who can still be saved, the round clock is held at 45 seconds left, at most 300 seconds a round; the chat says when it starts (once per fall) and when it ends, but not when the player gets up. Needs the round clock and triage. Off: vanilla ends the round 120 seconds after the last player went down.</cwp.setting.carefixes.holdround.desc>
   <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Plain bandage before a cast</cwp.setting.carefixes.castbandage>

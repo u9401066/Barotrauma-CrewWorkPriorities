@@ -1,5 +1,7 @@
 using Barotrauma;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 #if SERVER
 using Barotrauma.Networking;
 #endif
@@ -26,13 +28,30 @@ namespace CrewWorkPriorities
         internal const float HoldMax = 300f;
         /// <summary>The hold ends when nobody has worked on the player for this long (a hand-over in between keeps it).</summary>
         private const double HoldWorkerGrace = 10.0;
-        /// <summary>The hold ends when the forecast says death sooner than this.</summary>
+        /// <summary>The hold ends when the forecast says death sooner than this (and starts only above it).</summary>
         private const double HoldSavable = 10.0;
+        /// <summary>
+        /// 2.22.10.1 review (round-r1-2): seconds in a row the forecast must say death within <see cref="HoldSavable"/>, with
+        /// the vitality falling and nobody doing CPR on him, before he counts as past saving (the forecast assumes no help).
+        /// </summary>
+        private const int HoldDoomTicks = 5;
+        /// <summary>
+        /// 2.22.10.1 review (round-r1-1, medical-r1-7): seconds after a hold ended before the same player may be held again
+        /// (unless he got up and went down again), and the least time between two end lines about him in the chat.
+        /// </summary>
+        private const double HoldRestartWait = 30.0;
 
 #if SERVER
         private static float holdUsed;
         private static Character holdFor;
-        private static double holdWorkerSeen = double.NaN;
+        private static double holdWorkerSeen = double.NaN, nextHold;
+        private static int holdDoomed;
+        /// <summary>Players whose hold start was said in the chat since they went down (a restart is the journal's only).</summary>
+        private static readonly HashSet<Character> holdAnnounced = new HashSet<Character>();
+        /// <summary>Each player's last hold end since he went down: when and why (a restart waits; cleared once he is up).</summary>
+        private static readonly Dictionary<Character, (double At, string Why)> holdEnded = new Dictionary<Character, (double, string)>();
+        /// <summary>When the last end line about each player went to the chat.</summary>
+        private static readonly Dictionary<Character, double> holdEndSaid = new Dictionary<Character, double>();
 #endif
 
         /// <summary>Round start: no hold, the round's budget full.</summary>
@@ -42,6 +61,11 @@ namespace CrewWorkPriorities
             holdUsed = 0f;
             holdFor = null;
             holdWorkerSeen = double.NaN;
+            nextHold = 0.0;
+            holdDoomed = 0;
+            holdAnnounced.Clear();
+            holdEnded.Clear();
+            holdEndSaid.Clear();
 #endif
         }
 
@@ -75,50 +99,75 @@ namespace CrewWorkPriorities
 #endif
 
         /// <summary>
-        /// Once a second (Update): while vanilla's 120 s clock runs, holds it at <see cref="HoldKeep"/> seconds left for a
-        /// downed player a bot of ours is working on (the Treat or Help lease, CPR, an operation) and who can still be saved
-        /// (no death forecast within <see cref="HoldSavable"/> s). Never raises the timer, never writes it to 0 (vanilla would
-        /// say its chat line again). It stops by itself when the player gets up (vanilla resets the timer), dies, nobody works
-        /// on him for <see cref="HoldWorkerGrace"/> s, the forecast says death, the budget is spent or the switch goes off;
-        /// vanilla then ends the round about <see cref="HoldKeep"/> s later.
+        /// Once a second (Update, also with &lt;Triage&gt; off so the hold can end): while vanilla's 120 s clock runs, holds it at
+        /// <see cref="HoldKeep"/> seconds left for a downed player a bot of ours is working on (the Treat or Help lease, CPR, an
+        /// operation) and who can still be saved (no death forecast within <see cref="HoldSavable"/> s, or a bot doing CPR on
+        /// him). Never raises the timer, never writes it to 0 (vanilla would say its chat line again). It stops by itself when
+        /// the player gets up, dies, leaves or goes to free cam, vanilla's clock stops, nobody works on him for
+        /// <see cref="HoldWorkerGrace"/> s, he is past saving (<see cref="HoldDoomTicks"/>), the budget is spent or a switch
+        /// (or &lt;Triage&gt;) goes off; vanilla then ends the round about <see cref="HoldKeep"/> s later. 2.22.10.1 review: the
+        /// start is said in the chat once per fall, a restart waits <see cref="HoldRestartWait"/> s (after "past saving" also
+        /// twice the savable forecast) and an end line goes to the chat at most once per <see cref="HoldRestartWait"/> s.
         /// </summary>
         private static void HoldRound(double now)
         {
 #if SERVER
+            if (!Cadence.DueNow(ref nextHold, now, SampleInterval)) { return; }
             var server = GameMain.Server;
             bool running = server != null && server.EndRoundTimer > 0f && server.EndRoundDelay >= RoundDelayMin;
+            bool on = Fixes.CareHoldRound.On && Fixes.CareRoundClock.On && Settings.Enabled;
+            // Up again (or gone): his next fall is a new hold, said again.
+            foreach (var c in holdEnded.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated).ToList()) { holdEnded.Remove(c); }
+            holdAnnounced.RemoveWhere(c => c != holdFor && (c.Removed || c.IsDead || !c.IsIncapacitated));
             if (holdFor == null)
             {
-                if (!running || !Fixes.CareHoldRound.On || !Fixes.CareRoundClock.On || holdUsed >= HoldMax) { return; }
+                if (!running || !on || holdUsed >= HoldMax) { return; }
                 foreach (var client in server.ConnectedClients)
                 {
                     var p = client.Character;
                     if (p == null || client.UsingFreeCam || p.IsDead || !p.IsIncapacitated || double.IsInfinity(RoundLeft(p))) { continue; }
-                    if (Worker(p) is not Character bot || Of(p).Death < HoldSavable) { continue; }
+                    if (Worker(p) is not Character bot) { continue; }
+                    bool ended = holdEnded.TryGetValue(p, out var last);
+                    if (ended && now - last.At < HoldRestartWait) { continue; }
+                    if (!Rescued(p) && Of(p).Death < (ended && last.Why == "notsavable" ? 2.0 * HoldSavable : HoldSavable)) { continue; }
                     holdFor = p;
                     holdWorkerSeen = now;
-                    Said($"回合鐘：{p.Name} 全員倒下，{bot.Name} 正在救 → 回合先不結束（最多再撐 {HoldMax - holdUsed:0} 秒）",
-                        Lines.Get("care.roundhold.start", "[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。",
-                            ("name", p.DisplayName), ("bot", bot.DisplayName), ("max", $"{HoldMax - holdUsed:0}")));
+                    holdDoomed = 0;
+                    bool first = holdAnnounced.Add(p);
+                    Said($"回合鐘：{p.Name} 全員倒下，{bot.Name} 正在救 → 回合先不結束（最多再撐 {HoldMax - holdUsed:0} 秒{(first ? "" : "；再次延長，聊天室不再說")}）",
+                        first ? Lines.Get("care.roundhold.start", "[name] 還有救，[bot] 正在處理：回合先不結束（最多再撐 [max] 秒）。",
+                            ("name", p.DisplayName), ("bot", bot.DisplayName), ("max", $"{HoldMax - holdUsed:0}")) : null);
                     break;
                 }
                 if (holdFor == null) { return; }
             }
             var patient = holdFor;
             if (Worker(patient) != null) { holdWorkerSeen = now; }
-            string end = !running ? (patient.IsDead ? "dead" : "up")
-                : !Fixes.CareHoldRound.On || !Fixes.CareRoundClock.On ? "off"
-                : patient.IsDead || patient.Removed ? "dead"
-                : !patient.IsIncapacitated || double.IsInfinity(RoundLeft(patient)) ? "up"
+            // The forecast assumes nobody helps (Triage.Forecast): CPR on him or the treating bot beside him isn't "past saving".
+            holdDoomed = !patient.IsDead && !Rescued(patient) && Of(patient).Death < HoldSavable ? holdDoomed + 1 : 0;
+            string end = patient.IsDead || patient.Removed ? "dead"
+                : !on ? "off"
+                : !patient.IsIncapacitated ? "up"
+                : server == null || !Downed(server, patient) ? "gone"
+                : !running || double.IsInfinity(RoundLeft(patient)) ? "stopped"
                 : now - holdWorkerSeen > HoldWorkerGrace ? "noworker"
-                : Of(patient).Death < HoldSavable ? "notsavable"
+                : holdDoomed >= HoldDoomTicks && Slope(patient) != null ? "notsavable"
                 : holdUsed >= HoldMax ? "cap" : null;
             if (end != null)
             {
                 holdFor = null;
+                holdEnded[patient] = (now, end);
                 float left = server?.EndRoundTimeRemaining ?? 0f;
-                string why = end switch { "up" => "醒來了", "dead" => "過世了", "noworker" => "沒有人在救", "notsavable" => "救不回來了", "cap" => "延長的時間用完了", _ => "開關關了" };
-                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）", EndLine(end, left));
+                string why = end switch
+                {
+                    "up" => "醒來了", "dead" => "過世了", "gone" => "離線或旁觀", "stopped" => "原版回合鐘停了", "noworker" => "沒有人在救",
+                    "notsavable" => "救不回來了", "cap" => "延長的時間用完了", _ => "開關關了",
+                };
+                // An end that may be followed by a restart: in the chat at most once per HoldRestartWait (the last one stands).
+                string chat = EndLine(end, left);
+                if (chat != null && (end == "noworker" || end == "notsavable") && holdEndSaid.TryGetValue(patient, out double saidAt) && now - saidAt < HoldRestartWait) { chat = null; }
+                if (chat != null) { holdEndSaid[patient] = now; }
+                Said($"回合鐘：{patient.Name} 不再延長（{why}；共延長 {holdUsed:0} 秒；原版剩 {left:0} 秒）", chat);
                 return;
             }
             float keepAt = server.EndRoundDelay - HoldKeep;
@@ -144,6 +193,11 @@ namespace CrewWorkPriorities
             return Surgery.AtWork(p) && SurgeryJobs.HolderOf(p) is Character surgeon && Working(surgeon) ? surgeon : null;
         }
 
+        /// <summary>A rescue is under way that the forecast doesn't count: a bot of ours does CPR on him (or holds him), or his Treat lease holder is beside him.</summary>
+        private static bool Rescued(Character p) =>
+            (p.SelectedBy is Character cpr && Working(cpr)) ||
+            (Leases.Holder(Patients.TreatKey(p))?.Bot is Character holder && Working(holder) && holder.CurrentHull != null && holder.CurrentHull == p.CurrentHull);
+
         /// <summary>A managed bot of our team, alive, able and at home.</summary>
         private static bool Working(Character bot) =>
             Config.IsManagedBot(bot) && Sides.IsCrew(bot) && !bot.IsDead && !bot.IsIncapacitated && HomeScope.IsAtHome(bot);
@@ -155,7 +209,7 @@ namespace CrewWorkPriorities
             if (chat != null) { GameMain.Server?.SendChatMessage(chat, ChatMessageType.Server); }
         }
 
-        /// <summary>The chat line for the hold's end (none when he got up: everyone sees that).</summary>
+        /// <summary>The chat line for the hold's end (none when he got up, left or vanilla's clock stopped: nothing ends then).</summary>
         private static string EndLine(string end, float left)
         {
             string s = $"{left:0}";
