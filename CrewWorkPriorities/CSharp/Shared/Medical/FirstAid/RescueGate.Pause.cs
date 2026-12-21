@@ -36,6 +36,9 @@ namespace CrewWorkPriorities
                 if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || (patient.IsIncapacitated && (!DownNeedsItems(patient) || Usable(rescuer, patient)))) { return; }
                 // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
                 if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
+                // 2.22.10.1 review round 2 (medical-r2-2): vanilla gave up on the remedy it can't find on this side while an
+                // errand brings it over the dock to this rescuer: no pause, so its gate keeps asking for (and keeps up) that errand.
+                if (Resuscitation.AcrossErrand(rescuer, patient)) { return; }
                 double now = Timing.TotalTime;
                 NotePause(rescuer, patient, now);
                 waits++;

@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
             public bool Direct, Called, Told;
             /// <summary>2.22.10.1 (bringacross): the remedy of a patient who needs no CPR is brought over the dock (<see cref="AskAcross"/>): no call, no CPR words.</summary>
             public bool Across;
+            /// <summary>2.22.10.1 review round 2 (medical-r2-1): an across remedy no runner took: the rescuer's own fetch of that item, and when its last one failed.</summary>
+            public AIObjective OwnRun;
+            public double OwnFailed = double.NaN;
         }
 
         /// <summary>Seconds the board has to give a Help task before the runner is asked for directly.</summary>
@@ -113,39 +116,6 @@ namespace CrewWorkPriorities
             Act(f, plan, runnerTrip, now);
             return plan;
         }
-
-        /// <summary>
-        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;, from RescueGate.CanGive): a patient who needs no CPR waits for a remedy that lies
-        /// only on the other side of the dock (<paramref name="item"/>, the nearest): a runner brings one of
-        /// <paramref name="ids"/> to <paramref name="rescuer"/> through the Help task (the board picks; with Help not on, nobody:
-        /// false, vanilla). A CPR record of the patient decides instead. The record lasts while the rescuer keeps asking.
-        /// </summary>
-        internal static bool AskAcross(Character rescuer, Character patient, Identifier[] ids, Item item, double now)
-        {
-            if (!Fixes.CareBringAcross.On || !Settings.Runner || !WorkBoard.IsOn(WorkKind.Help) || rescuer == null || patient == null || item == null || ids.Length == 0) { return false; }
-            fetches.TryGetValue(patient, out var f);
-            if (f != null && !f.Across) { return false; }
-            if (f != null && f.Rescuer != rescuer)
-            {
-                if (now - f.Decided < AcrossStale) { return true; } // R20 instance: the patient's record, another caregiver asked first
-                EndFetch(f, $"換 {rescuer.Name} 救");
-                f = null;
-            }
-            if (f == null)
-            {
-                fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient, Across = true, Plan = CprFetch.Runner, Since = now };
-                CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {rescuer.Name}：{patient.Name} 要的 {item.Name} 只在碼頭另一側（{Place(item)}）→ 請人送過來", Color.LightBlue);
-            }
-            f.Ids = ids;
-            f.Item = item;
-            f.Decided = now;
-            f.Plan = CprFetch.Runner;
-            if (!Teamwork.LifeSaverComing(patient)) { PublishHelp(f, now); }
-            return true;
-        }
-
-        /// <summary>This remedy is being brought over the dock for this patient (<see cref="AskAcross"/>; 2.22.10.1 review medical-r1-9: only the item asked for).</summary>
-        internal static bool AcrossAsked(Character patient, Identifier id) => patient != null && fetches.TryGetValue(patient, out var f) && f.Across && f.Ids.Contains(id);
 
         /// <summary>A runner is on its way, or being asked for right now (the board's grace, a direct request not yet made).</summary>
         private static bool RunnerKnown(Fetch f, double now)
@@ -254,7 +224,11 @@ namespace CrewWorkPriorities
         {
             fetches.Remove(f.Patient);
             ResolveHelp(f, why);
-            if (why != "拿到了") { Teamwork.CancelLifeSaver(f.Patient, why); }
+            if (why != "拿到了")
+            {
+                Teamwork.CancelLifeSaver(f.Patient, why);
+                if (OwnFetching(f)) { f.OwnRun.Abandon = true; }
+            }
         }
 
         /// <summary>
@@ -271,9 +245,26 @@ namespace CrewWorkPriorities
                 {
                     // Brought over the dock: done once the rescuer holds one; gone when the gate stopped asking (healed, taken on by CPR).
                     bool held = f.Rescuer.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null;
-                    if (held || f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > AcrossStale || !WorkBoard.IsOn(WorkKind.Help))
+                    if (held || f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead)
                     {
                         EndFetch(f, held ? "拿到了" : f.Patient.IsDead ? "過世了" : "不用再送了");
+                        continue;
+                    }
+                    // Review round 2 (correct-r2-5): Help switched off: no new runner, but a run already carrying it (or the
+                    // rescuer's own fetch) is left to finish, as HelpEnded does; the record goes without stopping it.
+                    if (!WorkBoard.IsOn(WorkKind.Help))
+                    {
+                        fetches.Remove(f.Patient);
+                        ResolveHelp(f, "工作板的幫忙交給原版");
+                        continue;
+                    }
+                    SettleOwn(f, now);
+                    // Review round 2 (medical-r2-2): the gate may stop asking for a while (a pause, a rescue under way); a run
+                    // under way for a hold that wears off or a life at stake is kept until it arrives.
+                    bool going = Teamwork.LifeSaverComing(f.Patient) || OwnFetching(f);
+                    if (now - f.Decided > AcrossStale && !(going && (Triage.WearingOff(f.Patient) || FirstAidRules.LifeCritical(f.Patient))))
+                    {
+                        EndFetch(f, "不用再送了");
                         continue;
                     }
                 }
@@ -303,6 +294,8 @@ namespace CrewWorkPriorities
                             Journal.Note(Journal.Handover, $"幫忙拿救命品（{f.Patient.Name}）：工作板 {BoardGrace:0} 秒內沒派人 → 先呼叫隊友（工作板繼續找；CWP 不另外挑人）");
                             Call(f);
                         }
+                        // Review round 2 (medical-r2-1): over the dock nobody else gets it there: the rescuer goes for that item itself.
+                        else if (f.Across && lease == null && !coming && now - f.Published >= BoardGrace) { OwnFetch(f, now); }
                     }
                 }
             }

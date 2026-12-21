@@ -205,9 +205,10 @@ namespace CrewWorkPriorities
                 var root = i.GetRootInventoryOwner();
                 if (HomeScope.PlaceOf(i.Submarine ?? root?.Submarine) == HomePlace.Away && !(root is Character c && Patients.IsCrew(c))) { continue; }
                 var why = ItemGate(i, rescuer, patient, side, consumer, out _);
-                // 2.22.10.1 review (correct-r1-6): across counts as reachable only when an errand could bring that copy.
+                // 2.22.10.1 review (correct-r1-6): across counts as reachable only when an errand could bring that copy. Round 2
+                // (medical-r2-1): nor when its errand found no runner and the rescuer's own fetch of it failed (AcrossStuck).
                 bool stuck = why == Miss.OtherSide && (!runner || HomeScope.Station == null || !HomeScope.Joined ||
-                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false));
+                    !HomeScope.RescueAcross(Lying(i), side, HomeScope.Origin(i, quiet: true), consumer, false) || Resuscitation.AcrossStuck(patient, id));
                 if (why == null || !(why == Miss.Locked || why == Miss.Banned || stuck)) { return false; }
                 any = true;
             }
