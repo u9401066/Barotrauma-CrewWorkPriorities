@@ -613,6 +613,11 @@ flowchart TD
 - **有些拿在手上的東西放不下。** 卡在手上的物品（`IsStuckInHandSlot`：`CanBeUnheld` 為 false 且拿著；義肢的手持部分就是這樣設的），
   `Item.Drop` 會直接回傳。放下東西後以為它已經離手的程式，要檢查它真的離開了手；出港時的放回現在會把這種東西帶上船，不再重試
   （2.22.10 複查 cleanup-1）。（Ref R149）
+- **用名稱找東西只找碼頭這一側；指定一件東西去拿就會走過去。** `AIObjectiveGetItem` 用 identifier 找時搜的是
+  `Submarine.GetItems(alsoFromConnectedSubs: true)`，而 `IsEntityFoundOnThisSub` 對相連的船要求隊伍**和類型**都相同：停在主船上的哨站
+  不算。所以在自家哨站裡的 bot 這樣永遠找不到船上的藥，反過來也一樣。指定一件物品的建構子沒有這個篩選，會直接走過去；停靠時
+  `DockingPort` 把兩邊艙門的 waypoint 接起來，所以走得過去。原版急救先走到病人旁邊，再從那裡找。2.22.10.1（`<CareFixes bringacross>`）
+  改成把那一件救命品送過來，不放寬側別規則。（Ref R151）
 
 ## 伺服器
 

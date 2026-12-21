@@ -86,6 +86,9 @@ namespace CrewWorkPriorities
             // 2.22.10 review (invariants-3, experience-9): the docked roster scope (selfcheck-10) is new behaviour; false runs no
             // scope (every bot that passes the free test bids). Board tab (BoardFixes' section); applies at once (read per bid).
             "boardfixes.dockscope",
+            // 2.22.10.1 (hotfix, play 12-21): bringing a life-saver over the dock is new behaviour (false: none brought, vanilla's
+            // search stays on its side). CareFixes' Medical tab; applies at once (read per rescue look).
+            "carefixes.bringacross",
         };
 
         /// <summary>

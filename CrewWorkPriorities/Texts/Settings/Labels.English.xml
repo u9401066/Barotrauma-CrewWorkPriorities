@@ -1050,6 +1050,8 @@
   <cwp.setting.carefixes.lifefirst.desc>Life-saving treatment comes first not only in arrest but whenever the vital signs are acute (bleeding control is still allowed); the report lists life signs before fractures. Off: only in arrest.</cwp.setting.carefixes.lifefirst.desc>
   <cwp.setting.carefixes.needlerenew>Renew chest needles early</cwp.setting.carefixes.needlerenew>
   <cwp.setting.carefixes.needlerenew.desc>With Neurotrauma, a chest needle for a pneumothorax or a tamponade is put in again about 100 seconds before it wears off. Off: only after it is gone.</cwp.setting.carefixes.needlerenew.desc>
+  <cwp.setting.carefixes.bringacross>Bring life-savers over the dock</cwp.setting.carefixes.bringacross>
+  <cwp.setting.carefixes.bringacross.desc>With our station docked, a remedy for a patient whose life is at stake that lies only on the other side of the dock is brought over by a runner (also during CPR); a surgeon fetches tools and sutures from there; life-critical crafting counts a remedy missing when no errand can reach any copy. Off: vanilla, each side searches only itself.</cwp.setting.carefixes.bringacross.desc>
   <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Plain bandage before a cast</cwp.setting.carefixes.castbandage>

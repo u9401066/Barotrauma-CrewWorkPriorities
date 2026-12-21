@@ -29,7 +29,10 @@ namespace CrewWorkPriorities
     /// empties the list the rescuer finds there (play 12-08: a passenger down with hypoxemia at 100 was let through here,
     /// stripped of every treatment by the passengers' rationing, given up and taken on again sixteen times); and the
     /// first-aid retry takes a patient off the ignore list only when this gate would let the rescuer go now
-    /// (<see cref="Retry"/>, "[CWP 急救] X 再去處理 Y").
+    /// (<see cref="Retry"/>, "[CWP 急救] X 再去處理 Y"). 2.22.10.1 (&lt;CareFixes bringacross&gt;, play 12-21: a player in our
+    /// station waited ten minutes for a chest needle while five lay on the sub): what would help a patient whose life is at
+    /// stake lies only on the other side of the dock, so a runner brings that very item to the caregiver
+    /// (<see cref="BringAcross"/>, Resuscitation.AskAcross); the gate opens once it is in the caregiver's hands.
     /// </summary>
     internal static partial class RescueGate
     {
@@ -164,8 +167,24 @@ namespace CrewWorkPriorities
             MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
             if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient))) { return true; }
             Borrow(rescuer, patient, usable);
-            across = Across(rescuer, patient, usable);
+            across = BringAcross(rescuer, patient, usable) ? "（碼頭另一側的正在送過來）" : Across(rescuer, patient, usable);
             return false;
+        }
+
+        /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): nothing usable on the treatment's side, but a remedy for a patient whose life
+        /// is at stake (urgent, or the item saves the life now: <see cref="Resuscitation.IsLifeSaver"/>) lies at home on the
+        /// other side of the dock (<see cref="NearestAcross"/>): a caregiver at home asks for it to be brought
+        /// (Resuscitation.AskAcross: the Help task, as the CPR runner's). True while that errand is asked for.
+        /// </summary>
+        private static bool BringAcross(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
+        {
+            if (!Fixes.CareBringAcross.On || rescuer == patient || usable.Count == 0 || !WorldState.IsCaregiver(rescuer) || !HomeScope.IsAtHome(rescuer)) { return false; }
+            bool urgent = Patients.IsUrgent(patient);
+            var ids = usable.Where(p => p.Value > 0f && !ItemBans.Banned(p.Key) && (urgent || Resuscitation.IsLifeSaver(p.Key, patient)))
+                .OrderByDescending(p => p.Value).Select(p => p.Key).ToArray();
+            if (ids.Length == 0 || NearestAcross(ids, rescuer, patient) is not Item item) { return false; }
+            return Resuscitation.AskAcross(rescuer, patient, ids, item, Timing.TotalTime);
         }
 
         /// <summary>Something that would help now is carried or may be taken aboard (<see cref="CanGive"/> without asking for a loan).</summary>
@@ -328,15 +347,20 @@ namespace CrewWorkPriorities
         /// (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's output counted as within
         /// reach, first aid took the patient, found nothing and gave up, every minute).
         /// </summary>
-        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable, bool risky = false)
+        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable, bool risky = false) =>
+            Loose(item, rescuer, risky) && HomeScope.RescueSource(Lying(item), side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
+
+        /// <summary><see cref="MayTake"/>'s gates but the side of the dock and the ownership: not stolen, banned, locked, in someone else's hands, in a machine's output or (unless <paramref name="risky"/>) next to a source of harm.</summary>
+        private static bool Loose(Item item, Character rescuer, bool risky)
         {
             if (item.Removed || item.Illegitimate || item.ParentInventory?.Locked == true || ItemBans.Banned(item.Prefab) || Armory.IsLocked(item, rescuer)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != rescuer) { return false; }
-            if (root != rescuer && (Fabrication.NotForTaking(item) || (!risky && Hazards.Unsafe(item)))) { return false; }
-            var lying = HomeScope.PlaceOf(item.Submarine ?? root?.Submarine);
-            return HomeScope.RescueSource(lying, side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
+            return root == rescuer || !(Fabrication.NotForTaking(item) || (!risky && Hazards.Unsafe(item)));
         }
+
+        /// <summary>The home place the item lies in (the sub or the holder's for one carried).</summary>
+        private static HomePlace Lying(Item item) => HomeScope.PlaceOf(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
 
         private static readonly Dictionary<(Character, string), double> notedReason = new Dictionary<(Character, string), double>();
         private const double ReasonEvery = 300.0;

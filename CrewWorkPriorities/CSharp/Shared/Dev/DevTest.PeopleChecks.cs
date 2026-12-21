@@ -41,6 +41,13 @@ namespace CrewWorkPriorities
             Check("救命拿東西：居民（哨站的人）用哨站自己的；船上的只有哨站沒有時",
                 HomeScope.RescueSource(station, station, station, station, true) && !HomeScope.RescueSource(station, station, sub, station, true) &&
                 HomeScope.RescueSource(station, station, sub, station, false));
+            // 2.22.10.1 (bringacross): what lies on the other side of the dock, brought over by an errand for that very item.
+            Check("救命送過來：病人在哨站，船上的針（船員自己的）可以送過來；同一側的不算「送過來」",
+                HomeScope.RescueAcross(sub, station, sub, sub, true) && !HomeScope.RescueAcross(station, station, station, sub, false));
+            Check("救命送過來：哨站的東西送進船，只有船員在家裡兩側都沒有能用的時候",
+                HomeScope.RescueAcross(station, sub, station, sub, false) && !HomeScope.RescueAcross(station, sub, station, sub, true));
+            Check("救命送過來：外面的東西、或在外面治療的 → 不送",
+                !HomeScope.RescueAcross(away, station, away, sub, false) && !HomeScope.RescueAcross(sub, away, sub, sub, false));
 
             // The sub first for work that goes one by one: the ward round's next visit, the medic's standby bed.
             var places = new[] { (Name: "哨站病床", Place: station), (Name: "船上病床", Place: sub), (Name: "哨站二號", Place: station) };

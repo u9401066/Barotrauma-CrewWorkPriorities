@@ -58,5 +58,14 @@ namespace CrewWorkPriorities
         /// out. Off: a gun post may keep the medic.
         /// </summary>
         public static readonly Switch CareArrestFirst = Add("CareFixes", "arrestfirst", true, "有人心跳停止時醫官先救");
+
+        // Hotfix 2.22.10.1 (play 12-21): new keys on <CareFixes>, Features (false runs no CWP code for the behaviour).
+        /// <summary>
+        /// bringacross (2.22.10.1; Feature; applies now): with our station docked, a remedy for a patient whose life is at stake
+        /// that lies only on the other side of the dock is brought over: a runner fetches that very item for the caregiver
+        /// (the Help task, also in CPR), a surgeon fetches a tool or suture from there, and life-critical crafting counts a
+        /// remedy missing when no errand can reach any copy. Off: 2.22.10 (vanilla's search stays on its side of the dock).
+        /// </summary>
+        public static readonly Switch CareBringAcross = Add("CareFixes", "bringacross", true, "碼頭另一側的救命藥送過來");
     }
 }

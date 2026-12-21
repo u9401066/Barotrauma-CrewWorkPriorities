@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 if (o.Hands == c && !o.Finished) { return "正在替別人開刀"; }
             }
             if (NtBridge.SurgerySkill(c) < System.Math.Max(rules.CloseSkill, Settings.SkillOpen)) { return "技能不足"; }
-            return RescueGate.ReachableCount(rules.Close, c) > 0 ? null : $"拿不到{ItemName(rules.Close)}";
+            return RescueGate.ReachableOrAcrossCount(rules.Close, c) > 0 ? null : $"拿不到{ItemName(rules.Close)}";
         }
 
         /// <summary>

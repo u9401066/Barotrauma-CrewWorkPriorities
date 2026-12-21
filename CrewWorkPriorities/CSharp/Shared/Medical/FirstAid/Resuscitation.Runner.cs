@@ -28,12 +28,16 @@ namespace CrewWorkPriorities
             public float OwnTrip = float.PositiveInfinity, RunnerTrip = float.PositiveInfinity;
             /// <summary>Off the board (the Help kind not on, or its grant failed): no task, no CWP pick; the rescuer calls (2.22.9 review, spec-14).</summary>
             public bool Direct, Called, Told;
+            /// <summary>2.22.10.1 (bringacross): the remedy of a patient who needs no CPR is brought over the dock (<see cref="AskAcross"/>): no call, no CPR words.</summary>
+            public bool Across;
         }
 
         /// <summary>Seconds the board has to give a Help task before the runner is asked for directly.</summary>
         private const double BoardGrace = 3.0;
         /// <summary>A rescuer that hasn't decided for this long left the patient: the record goes.</summary>
         private const double DecideStale = 5.0;
+        /// <summary>The same for a remedy brought over the dock (asked from the rescue gate's look, every few seconds).</summary>
+        private const double AcrossStale = 15.0;
 
         private static readonly Dictionary<Character, Fetch> fetches = new Dictionary<Character, Fetch>();
         /// <summary>When each rescuer last went for a life-saver itself for a patient (the smoke check: every such fetch is logged).</summary>
@@ -81,6 +85,10 @@ namespace CrewWorkPriorities
             foreach (var aff in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(aff)); }
             var ids = useful.Where(savers.Contains).ToArray();
             var item = RescueGate.NearestTakeable(ids, rescuer, patient);
+            // 2.22.10.1 (bringacross): none on the patient's side of the dock, one on the other: only a runner fetching that very
+            // item gets it there (the rescuer's own fetch searches this side only), so it is never the rescuer's own trip.
+            bool across = false;
+            if (item == null && RescueGate.NearestAcross(ids, rescuer, patient) is Item far) { item = far; across = true; }
             bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, Teamwork.LifeSaverMatch(ids), out _) is Character;
             if (item == null && !carried)
             {
@@ -89,10 +97,11 @@ namespace CrewWorkPriorities
             }
             if (f != null && f.Rescuer != rescuer) { EndFetch(f, $"換 {rescuer.Name} 救"); f = null; }
             if (f == null) { fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient }; }
+            f.Across = false;
             f.Ids = ids;
             f.Item = item;
             f.Decided = now;
-            f.OwnTrip = item == null ? float.PositiveInfinity : HullChart.Seconds(rescuer, item.CurrentHull) + HullChart.Seconds(item.CurrentHull, patient.CurrentHull) + 2f;
+            f.OwnTrip = item == null || across ? float.PositiveInfinity : HullChart.Seconds(rescuer, item.CurrentHull) + HullChart.Seconds(item.CurrentHull, patient.CurrentHull) + 2f;
             bool known = RunnerKnown(f, now);
             float runnerTrip = f.RunnerTrip;
             if (!known) { Teamwork.RunnerFor(rescuer, patient, ids, item, out runnerTrip); }
@@ -101,6 +110,39 @@ namespace CrewWorkPriorities
             Act(f, plan, runnerTrip, now);
             return plan;
         }
+
+        /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;, from RescueGate.CanGive): a patient who needs no CPR waits for a remedy that lies
+        /// only on the other side of the dock (<paramref name="item"/>, the nearest): a runner brings one of
+        /// <paramref name="ids"/> to <paramref name="rescuer"/> through the Help task (the board picks; with Help not on, nobody:
+        /// false, vanilla). A CPR record of the patient decides instead. The record lasts while the rescuer keeps asking.
+        /// </summary>
+        internal static bool AskAcross(Character rescuer, Character patient, Identifier[] ids, Item item, double now)
+        {
+            if (!Fixes.CareBringAcross.On || !Settings.Runner || !WorkBoard.IsOn(WorkKind.Help) || rescuer == null || patient == null || item == null || ids.Length == 0) { return false; }
+            fetches.TryGetValue(patient, out var f);
+            if (f != null && !f.Across) { return false; }
+            if (f != null && f.Rescuer != rescuer)
+            {
+                if (now - f.Decided < AcrossStale) { return true; } // R20 instance: the patient's record, another caregiver asked first
+                EndFetch(f, $"換 {rescuer.Name} 救");
+                f = null;
+            }
+            if (f == null)
+            {
+                fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient, Across = true, Plan = CprFetch.Runner, Since = now };
+                CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {rescuer.Name}：{patient.Name} 要的 {item.Name} 只在碼頭另一側（{Place(item)}）→ 請人送過來", Color.LightBlue);
+            }
+            f.Ids = ids;
+            f.Item = item;
+            f.Decided = now;
+            f.Plan = CprFetch.Runner;
+            if (!Teamwork.LifeSaverComing(patient)) { PublishHelp(f, now); }
+            return true;
+        }
+
+        /// <summary>A remedy is being brought over the dock for this patient (<see cref="AskAcross"/>).</summary>
+        internal static bool AcrossAsked(Character patient) => patient != null && fetches.TryGetValue(patient, out var f) && f.Across;
 
         /// <summary>A runner is on its way, or being asked for right now (the board's grace, a direct request not yet made).</summary>
         private static bool RunnerKnown(Fetch f, double now)
@@ -163,7 +205,8 @@ namespace CrewWorkPriorities
         /// <summary>The rescuer's call for the life-saver (once per patient's record): CPR goes on, one radio line says what and where.</summary>
         private static void Call(Fetch f)
         {
-            if (f.Called) { return; }
+            // A remedy brought over the dock for a patient who needs no CPR: no call (its words are CPR's), the board keeps looking.
+            if (f.Called || f.Across) { return; }
             f.Called = true;
             callsMade++;
             string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
@@ -189,7 +232,8 @@ namespace CrewWorkPriorities
             var site = f.Item?.CurrentHull ?? f.Rescuer.CurrentHull;
             var needs = Patients.KindOf(f.Patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None;
             string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
-            return new WorkOffer(HelpKey(f.Patient), $"幫忙拿 {name} 給 {f.Rescuer.Name}（{f.Patient.Name} CPR 中）", "急救規則", 400f, clock,
+            string why = f.Across ? $"{f.Patient.Name} 要的在碼頭另一側" : $"{f.Patient.Name} CPR 中";
+            return new WorkOffer(HelpKey(f.Patient), $"幫忙拿 {name} 給 {f.Rescuer.Name}（{why}）", "急救規則", 400f, clock,
                 site?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: 3f);
         }
 
@@ -220,7 +264,17 @@ namespace CrewWorkPriorities
             if (fetches.Count == 0) { return; }
             foreach (var f in fetches.Values.ToList())
             {
-                if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > DecideStale)
+                if (f.Across)
+                {
+                    // Brought over the dock: done once the rescuer holds one; gone when the gate stopped asking (healed, taken on by CPR).
+                    bool held = f.Rescuer.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null;
+                    if (held || f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > AcrossStale || !WorkBoard.IsOn(WorkKind.Help))
+                    {
+                        EndFetch(f, held ? "拿到了" : f.Patient.IsDead ? "過世了" : "不用再送了");
+                        continue;
+                    }
+                }
+                else if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > DecideStale)
                 {
                     EndFetch(f, f.Patient.IsDead ? "過世了" : !NeedsCpr(f.Patient) ? "不用 CPR 了" : "救的人離開了");
                     continue;
@@ -240,7 +294,7 @@ namespace CrewWorkPriorities
                         PublishHelp(f, now);
                         var lease = Leases.Holder(HelpKey(f.Patient));
                         if (coming && (lease == null || lease.Bot != RunnerOf(f.Patient))) { Teamwork.CancelLifeSaver(f.Patient, "幫忙拿的租約沒了"); coming = false; }
-                        if (lease == null && !coming && now - f.Published >= BoardGrace && !f.Called)
+                        if (lease == null && !coming && now - f.Published >= BoardGrace && !f.Called && !f.Across)
                         {
                             // 2.22.9 review (spec-14): a dead letter, not a direct pick: the task stays up, the rescuer calls.
                             Journal.Note(Journal.Handover, $"幫忙拿救命品（{f.Patient.Name}）：工作板 {BoardGrace:0} 秒內沒派人 → 先呼叫隊友（工作板繼續找；CWP 不另外挑人）");
@@ -261,6 +315,14 @@ namespace CrewWorkPriorities
             runnersSent++;
             string name = Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == f.Patient).Item?.Name ?? f.Item?.Name ?? "救命品";
             float trip = Teamwork.RunSeconds(runner, f.Item, f.Rescuer);
+            if (f.Across)
+            {
+                CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {runner.Name} 從碼頭另一側拿 {name} 給 {f.Rescuer.Name}（{f.Patient.Name} 要用，約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒）", Color.LightGreen);
+                Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.across", "[runner]，[p]要的[item]在碼頭另一側，幫我拿過來！",
+                    ("p", f.Patient.DisplayName), ("runner", runner.DisplayName), ("item", name)), $"cwprunner{f.Patient.ID}", 30f, fresh: true);
+                Speech.Say(runner, Talk.Report, Topic.Medic, Lines.Get("care.runner.ok", "好，我去拿[item]。", ("item", name)), $"cwprunnerok{runner.ID}", 30f, delay: 1.5f, fresh: true);
+                return;
+            }
             CrewWorkPriorities.Log.Detail(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name} 留在 {f.Patient.Name} 旁邊 CPR，{runner.Name} 去拿 {name}（約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒，自己去要 {f.OwnTrip:0} 秒）", Color.LightGreen);
             Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.ask", "[p][state]，我在 CPR 走不開，[runner]幫我拿[item]過來！",
                 ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("runner", runner.DisplayName), ("item", name)), $"cwprunner{f.Patient.ID}", 30f, fresh: true);

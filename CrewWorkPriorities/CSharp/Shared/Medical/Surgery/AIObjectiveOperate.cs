@@ -100,8 +100,14 @@ namespace CrewWorkPriorities
                 }
                 RemoveSubObjective(ref goTo);
                 walkingSince = double.NaN;
+                // 2.22.10.1 (bringacross): none on this side of the dock, one on the other: fetch that very item (a search by
+                // identifier skips the docked sub or station; a fetch of one item walks across).
+                var ids = new[] { fetch.Id };
+                var far = RescueGate.NearestTakeable(ids, character, null) != null ? null : RescueGate.NearestAcross(ids, character, null);
                 TryAddSubObjective(ref getItem,
-                    () => new AIObjectiveGetItem(character, fetch.Id, objectiveManager, equip: false, checkInventory: !fetch.More) { SpeakIfFails = false },
+                    () => far != null
+                        ? new AIObjectiveGetItem(character, far, objectiveManager, equip: false) { SpeakIfFails = false }
+                        : new AIObjectiveGetItem(character, fetch.Id, objectiveManager, equip: false, checkInventory: !fetch.More) { SpeakIfFails = false },
                     onCompleted: () =>
                     {
                         RemoveSubObjective(ref getItem);

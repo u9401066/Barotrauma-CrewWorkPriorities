@@ -130,7 +130,11 @@ namespace CrewWorkPriorities
                 // And only medicine (2.20.2: "船上沒有Beer" was still radioed for a player dying of gunshots: a mod's beer eases pain),
                 // never one only derived from its effects (2.20.5: a guess is used when aboard, not asked for or made).
                 // 2.21.1: not what isn't to be used (MedicalKnowledge.Obtain.cs), and the easiest to get first.
-                var missingIds = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item) && IsMedicine(r.Item)), a, medic, patient).Select(r => r.Item).Distinct().Take(2).ToList();
+                // 2.22.10.1 (bringacross): for a life at stake, one whose every copy is out of reach in a way no errand solves
+                // (locked, banned, across the dock with no runner) is missing too, so the crisis craft makes it.
+                bool lifeCase = Fixes.CareBringAcross.On && FirstAidRules.LifeCritical(patient);
+                var missingIds = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && IsMedicine(r.Item) &&
+                    (!Aboard(r.Item) || (lifeCase && RescueGate.HardGatedOnly(r.Item, medic, patient)))), a, medic, patient).Select(r => r.Item).Distinct().Take(2).ToList();
                 var missing = missingIds.Select(ShortName).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
                 // The crew's last ones, kept for whoever is in danger (Watch.Reserve.cs).

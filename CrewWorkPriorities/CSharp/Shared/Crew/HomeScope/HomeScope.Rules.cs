@@ -108,13 +108,27 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Taking something for a rescue (a mask for the suffocating, medicine for a waiting patient), on plain values
         /// (checked by cwp:selftest): it lies at home on the side of the dock where it is fetched (<paramref name="fetchSide"/>:
-        /// vanilla's item search never looks past the dock, so the sub's stock is out of reach in the station and the
-        /// reverse), and it is the consumer's own or, as a rescue that ignores the reserve, the other place's while the
-        /// consumer has none usable on that side (<paramref name="consumerHasUsable"/>). What came from away belongs where it lies.
+        /// vanilla's search by identifier, AIObjectiveGetItem.FindTargetItem through Submarine.GetItems(alsoFromConnectedSubs),
+        /// skips a connected sub of another type (IsEntityFoundOnThisSub: an outpost docked to the main sub), so the sub's
+        /// stock is out of reach of a search started in the station and the reverse; a fetch of one given item walks across,
+        /// see <see cref="RescueAcross"/>), and it is the consumer's own or, as a rescue that ignores the reserve, the other
+        /// place's while the consumer has none usable on that side (<paramref name="consumerHasUsable"/>). What came from away
+        /// belongs where it lies.
         /// </summary>
         internal static bool RescueSource(HomePlace itemSide, HomePlace fetchSide, HomePlace origin, HomePlace consumer, bool consumerHasUsable) =>
             itemSide != HomePlace.Away && itemSide == fetchSide &&
             MayDraw(origin == HomePlace.Away ? itemSide : origin, consumer, DrawNeed.Rescue, 0, 0, consumerHasUsable);
+
+        /// <summary>
+        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;, checked by cwp:selftest): a rescue's item that lies at home on the other side
+        /// of the dock from the treatment (<paramref name="treatSide"/>) may be brought over by an errand that fetches that
+        /// very item (vanilla's AIObjectiveGetItem for one item walks to it across the docking hatch): the consumer's own
+        /// always (it is only carried to the other side, its record stays), the other place's only while the consumer has
+        /// nothing usable at home on either side (<paramref name="consumerHasUsableAtHome"/>). What came from away belongs where it lies.
+        /// </summary>
+        internal static bool RescueAcross(HomePlace itemSide, HomePlace treatSide, HomePlace origin, HomePlace consumer, bool consumerHasUsableAtHome) =>
+            itemSide != HomePlace.Away && treatSide != HomePlace.Away && itemSide != treatSide &&
+            MayDraw(origin == HomePlace.Away ? itemSide : origin, consumer, DrawNeed.Rescue, 0, 0, consumerHasUsableAtHome);
 
         /// <summary>
         /// The consumer's own item counts as "has usable" only when it fits, is worth using (a 10 % tank isn't), isn't

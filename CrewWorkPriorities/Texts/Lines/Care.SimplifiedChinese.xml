@@ -6,6 +6,8 @@
   <cwpline.care.runner.ok>好，我去拿[item]。</cwpline.care.runner.ok>
   <cwpline.care.runner.call>[p][state]，谁能从[where]拿[item]过来？我先做 CPR。</cwpline.care.runner.call>
   <cwpline.care.runner.self>没人能帮忙拿[item]，我自己去，CPR 先停一下。</cwpline.care.runner.self>
+  <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
+  <cwpline.care.runner.across>[runner]，[p]要的[item]在码头另一侧，帮我拿过来！</cwpline.care.runner.across>
   <!-- 2.21.1（7a，<CareFixes surgeryroster>）：看反应堆的人因为没有别人能开刀而去开刀。[who] 接手看反应堆的人。 -->
   <cwpline.care.surgery.handoff>先去开刀，反应堆交给[who]。</cwpline.care.surgery.handoff>
   <cwpline.care.surgery.handoff.none>先去开刀，反应堆先交出去。</cwpline.care.surgery.handoff.none>

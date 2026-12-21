@@ -239,12 +239,13 @@ namespace CrewWorkPriorities
             if (Casualty.IsWounded(m) || m.IsIncapacitated) { return "自己受傷"; }
             if (!WorldState.HasHands(m, both: true)) { return "手不能用"; }
             if (Operates(m)) { return "正在替別人開刀"; }
-            bool kit = Settings.Kit && !rules.Kit.IsEmpty && RescueGate.Reachable(rules.Kit, m);
-            bool Has(Identifier i) => RescueGate.Reachable(i, m) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value));
+            // 2.22.10.1 (bringacross): a tool or suture on the other side of the dock counts: the surgeon fetches that very item (AIObjectiveOperate).
+            bool kit = Settings.Kit && !rules.Kit.IsEmpty && RescueGate.ReachableOrAcross(rules.Kit, m);
+            bool Has(Identifier i) => RescueGate.ReachableOrAcross(i, m) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value));
             float skill = NtBridge.SurgerySkill(m);
             restricted = Restrict(plan, rules, skill, Has, Settings.SkillOpen, Settings.SkillDeep);
             if (restricted.Empty) { return restricted.Skipped.LastOrDefault() ?? "做不了"; }
-            int sutures = RescueGate.ReachableCount(rules.Close, m);
+            int sutures = RescueGate.ReachableOrAcrossCount(rules.Close, m);
             if (sutures < restricted.Limbs.Count) { return $"{ItemName(rules.Close)}只有 {sutures} 條／要 {restricted.Limbs.Count} 條"; }
             if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartAnalgesia) && Painkiller(m, p, carriedOnly: false) == null)
             {
@@ -275,7 +276,7 @@ namespace CrewWorkPriorities
                 var maker = makers.FirstOrDefault(r => r.Item == id);
                 if (maker == null || !MedicalKnowledge.Sure(maker, m)) { continue; }
                 bool carried = m.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null;
-                if (carried || (!carriedOnly && RescueGate.Reachable(id, m))) { return id; }
+                if (carried || (!carriedOnly && RescueGate.ReachableOrAcross(id, m))) { return id; }
             }
             return null;
         }

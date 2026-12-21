@@ -829,6 +829,13 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   (`IsStuckInHandSlot`: `CanBeUnheld` false and held; a prosthetic's holdable is set that way). Code that drops an item
   and expects it gone must check it really left the hands; the departure's put-away now carries such an item aboard
   instead of retrying (2.22.10 review cleanup-1). (Ref R149)
+- **A search by name stays on its side of the dock; a fetch of one item walks across.** `AIObjectiveGetItem` with
+  identifiers searches `Submarine.GetItems(alsoFromConnectedSubs: true)`, and `IsEntityFoundOnThisSub` keeps a connected
+  sub only when its team **and its type** match: an outpost docked to the main sub is skipped. A bot in our station never
+  finds the sub's medicine that way, and the reverse. The constructor for one given item has no such filter and goes to
+  it; the docking hatch's waypoints are linked while docked (`DockingPort` connects them), so the walk crosses. Vanilla's
+  rescue walks to the patient first and searches from there. 2.22.10.1 (`<CareFixes bringacross>`) brings a life-saver
+  over as that one item instead of loosening the side rule. (Ref R151)
 
 ## Server
 

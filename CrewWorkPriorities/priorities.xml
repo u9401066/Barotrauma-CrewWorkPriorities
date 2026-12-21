@@ -3251,8 +3251,12 @@
        2.22.8：bloodfit="true"（12-18 遊戲紀錄 §3.3 8M-8）：只列合血型的血袋：缺藥原因只列合病人血型的血袋（血型不明只列 O-），還不需要輸血時說門檻。false＝任何血袋。
        2.22.8：missingnow="true"（12-18 遊戲紀錄 §3.3 8M-9）：已給過的不算缺藥：只列出船上有、已經給過或在等藥效的東西時，不算「缺藥」，改顯示手術本身的原因。false＝2.22.7 的原因。
        2.22.8：memokey="true"（12-18 遊戲紀錄 §3.3 8M-11）：治療快取更精準：適合治療的快取也看庫存和救護者身上的東西，給藥或手術進行中不用快取；不一致時先列出不同的東西。false＝2.22.7 的快取。
-       2.22.8：arrestfirst="true"（12-18 遊戲紀錄 §3.3 8M-13）：有人心跳停止時醫官先救：任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。false＝砲位可能留住醫官。 -->
-  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" />
+       2.22.8：arrestfirst="true"（12-18 遊戲紀錄 §3.3 8M-13）：有人心跳停止時醫官先救：任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。false＝砲位可能留住醫官。
+       （2.22.10.1 hotfix）bringacross="true"（12-21 遊戲紀錄）：碼頭另一側的救命藥送過來：哨站接著時，原版用名稱找東西只找自己這一側（船和哨站互不找），
+       所以病人在哨站、針在船上就永遠拿不到。現在危急的病人、或能救命的那一樣只在另一側時，工作板派一個人去拿那一件、送到醫官手上（CPR 中也一樣）；
+       開刀的器械和縫線在另一側時，醫官自己去拿那一件；救命做藥時，每一份都鎖著、禁用、或在另一側又沒人能送的，才算缺。所有權照舊：船上的一律可以，
+       哨站的只在船員在家裡兩側都沒有能用的時候。主控台看「[CWP 急救] …只在碼頭另一側…→ 請人送過來」和「…從碼頭另一側拿…」。false＝2.22.10（不送）。 -->
+  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" />
 
   <!-- 心智修正（<MindFixes>，2.21.3）：2.22.9 起四項（statescale、coverclass、noguess、cjkspace）都已退役、一律開，這一段不再寫在這裡；舊設定檔裡的值會被忽略，伺服器啟動時說一次。 -->
   <!-- 崗位與後勤修正（2.21.3）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算，潛水衣那邊或沿路快不能走也馬上去；

@@ -1050,6 +1050,8 @@
   <cwp.setting.carefixes.lifefirst.desc>不只心跳停止，生命征象危急时也先做救命的处置（止血照做）；报告先列生命征象再列骨折。关：只在心跳停止时。</cwp.setting.carefixes.lifefirst.desc>
   <cwp.setting.carefixes.needlerenew>胸针提早换</cwp.setting.carefixes.needlerenew>
   <cwp.setting.carefixes.needlerenew.desc>装了 Neurotrauma 时，气胸或心包填塞的胸针在药效结束前约 100 秒重新插。关：没了才插。</cwp.setting.carefixes.needlerenew.desc>
+  <cwp.setting.carefixes.bringacross>码头另一侧的救命药送过来</cwp.setting.carefixes.bringacross>
+  <cwp.setting.carefixes.bringacross.desc>哨站接着时，危急病人要的药只在码头另一侧，就派人把那一件送到医官手上（CPR 中也一样）；开刀的器械和缝线在另一侧时医官自己去拿那一件；救命做药时，每一份都拿不到也没人能送才算缺。关：原版，两边只找自己这一侧。</cwp.setting.carefixes.bringacross.desc>
   <cwp.setting.carefixes.deusizine>神效剂只在大失血用</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室颤动、心跳停止）才要神效剂，需要医疗技能 72。关：旧规则。</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>石膏前先用绷带</cwp.setting.carefixes.castbandage>

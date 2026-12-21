@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-710 keys: Feature 273, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+711 keys: Feature 274, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -238,6 +238,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes coverwait>` | Value | 60 | 30–180 | now / 立即 | Outside rescue: wait for cover (s) | 出艙救援等掩護（秒） | coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 開時有用 |
 | `<CareFixes casualtysettle>` | Value | 20 | 5–120 | now / 立即 | Recovered time before work (s) | 恢復後多久才回去工作（秒） |  |
 | `<CareFixes casualtymargin>` | Value | 10 | 0–40 | now / 立即 | Recovery margin (vitality) | 恢復要高出受傷門檻幾點 |  |
+| `<CareFixes bringacross>` | Feature | true |  | now / 立即 | Bring life-savers over the dock | 碼頭另一側的救命藥送過來 | bringacross="true"（12-21 遊戲紀錄）：碼頭另一側的救命藥送過來：哨站接著時，原版用名稱找東西只找自己這一側（船和哨站互不找）， 所以病人在哨站、針在船上就永遠拿不到。 |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |
 | `<Husks meleeguard>` | Feature | true |  | now / 立即 | No melee against husks | 不和畫皮近戰 |  |
 | `<Husks finish>` | Feature | true |  | now / 立即 | Finish husks off | 補槍到死透 |  |
