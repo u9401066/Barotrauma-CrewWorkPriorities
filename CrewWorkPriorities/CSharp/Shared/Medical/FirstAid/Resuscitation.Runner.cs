@@ -110,6 +110,17 @@ namespace CrewWorkPriorities
             }
             if (f != null && f.Rescuer != rescuer) { EndFetch(f, $"換 {rescuer.Name} 救"); f = null; }
             if (f == null) { fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient }; }
+            // Review round 6 (correct-r6-1): an errand over the dock whose patient now needs CPR starts the CPR clock fresh: its
+            // Since (when the errand began), unpriced runner trip and own failed fetch would make this the moment to fetch a
+            // second copy while the runner still brings the first. Since is now, not NaN: Act(Runner) returns early for a
+            // published task and would never set it. The LifeSaver run and the Help task stay, so the runner keeps coming.
+            if (f.Across)
+            {
+                f.Since = now;
+                f.RunnerTrip = float.PositiveInfinity;
+                f.OwnFailed = double.NaN;
+                f.Told = false;
+            }
             f.Across = false;
             f.Far = across;
             f.Ids = ids;
