@@ -300,8 +300,8 @@ namespace CrewWorkPriorities
         /// The remedy is missing (§3.1 order 4): the board appraised someone, nobody could go and the rescue
         /// gate stopped at least one. Its words are RescueGate.Explain's for the first stopped bot, and for a Life plan the
         /// remedies none aboard (Assess's Missing, K4's LifeBlocks) for the afflictions that take the life only (2.22.6 review
-        /// neurotrauma-3, D4: Resuscitation.LifeAfflictions or the death forecast's cause, never a cast for a broken leg), both
-        /// read at most every MissingEvery seconds.
+        /// neurotrauma-3, D4: Resuscitation.LifeAfflictions or the death forecast's cause, never a cast for a broken leg; 2.22.10.1
+        /// review round 7: or the sign of a hold that wears off, Triage.WearingOff), both read at most every MissingEvery seconds.
         /// </summary>
         private static bool MissingNow(Plan plan, WorkKey key, double now, out string words)
         {
@@ -316,6 +316,8 @@ namespace CrewWorkPriorities
                 if (plan.Life)
                 {
                     var life = Resuscitation.LifeAfflictions(plan.Patient);
+                    // 2.22.10.1 review round 7 (medical-r7-2): and the sign a wearing-off hold holds (Triage.RenewingSign).
+                    if (Triage.RenewingSign(plan.Patient) is { IsEmpty: false } held && !life.Contains(held)) { life.Add(held); }
                     string cause = Triage.Of(plan.Patient)?.Cause ?? "";
                     foreach (var finding in MedicalKnowledge.Assess(plan.Patient, t.GateBot))
                     {

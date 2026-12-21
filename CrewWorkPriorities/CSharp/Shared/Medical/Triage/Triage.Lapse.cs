@@ -186,6 +186,15 @@ namespace CrewWorkPriorities
         internal static bool WearingOff(Character c) => LapseOf(c) is Lapse l && (l.Lapsed || l.Marker < RenewBelow);
 
         /// <summary>
+        /// 2.22.10.1 review round 7 (medical-r7-2): the sign whose hold wears off now (<see cref="WearingOff"/>), or empty. A
+        /// tamponade held at 5-7 is below its acute strength and the forecast names no cause at full vitality, yet Assess marks
+        /// the needle missing for it: CarePlan.MissingNow counts it as a life affliction, so the crisis craft makes the needle
+        /// before the old one runs out, not about 70 s after (12-21). Off (&lt;CareFixes wearoff&gt;): no lapse, empty.
+        /// </summary>
+        internal static Identifier RenewingSign(Character c) =>
+            LapseOf(c) is Lapse l && (l.Lapsed || l.Marker < RenewBelow) ? l.Affliction : Identifier.Empty;
+
+        /// <summary>
         /// The affliction is held by a marker on the patient now (the needle in the chest): the crew knows it is there although
         /// it may be below the scanner's threshold (a tamponade held at 7 shows only from 10). False with the switch off.
         /// </summary>
