@@ -91,7 +91,8 @@ namespace CrewWorkPriorities
         /// get-item of that very item (vanilla's AIObjectiveGetItem for one item walks over the docking hatch; its search by
         /// identifier would not), as AIObjectiveOperate's suture fetch. Vanilla's rescue runs nothing else meanwhile, as for its
         /// own fetch; once it holds the item the rescue gives it (AtHand). A failed one is noted (Fetch.OwnFailed: CPR,
-        /// the crisis craft may make one, <see cref="CprAcrossStuck"/>) and not tried again within <see cref="OwnRetry"/> s.
+        /// the crisis craft may make one, <see cref="CprAcrossStuck"/>) the moment it is abandoned, and not tried again within
+        /// <see cref="OwnRetry"/> s.
         /// False: not started (CPR then).
         /// </summary>
         private static bool CprOwnFetch(AIObjectiveRescue rescue, Fetch f, double now)
@@ -102,9 +103,12 @@ namespace CrewWorkPriorities
                 if (f.OwnRescue == rescue) { return true; }
                 // An across errand's trip of its own (the patient needed no CPR then): it would never outrank the rescue.
                 f.OwnRun.Abandon = true;
+                f.OwnRun = null;
+                f.OwnRescue = null;
             }
-            f.OwnRun = null;
-            f.OwnRescue = null;
+            // Review round 5 (correct-r5-1): a run that ended without the item is noted as failed here too, not cleared
+            // silently, so OwnRetry holds even when RunnerTick's 1 Hz SettleOwn never saw it.
+            else if (f.OwnRun != null) { SettleOwn(f, now); }
             if (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry) { return false; }
             var item = f.Item;
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !item.IsInteractable(f.Rescuer))
@@ -116,7 +120,13 @@ namespace CrewWorkPriorities
             rescue.RemoveSubObjective(ref rescue.getItemObjective);
             if (!rescue.TryAddSubObjective(ref rescue.getItemObjective, () => get,
                 onCompleted: () => rescue.RemoveSubObjective(ref rescue.getItemObjective),
-                onAbandon: () => rescue.RemoveSubObjective(ref rescue.getItemObjective)))
+                onAbandon: () =>
+                {
+                    rescue.RemoveSubObjective(ref rescue.getItemObjective);
+                    // Review round 5 (correct-r5-1): unlike vanilla's handler this one keeps the rescue, so the failure is
+                    // recorded the moment it happens; else the next frame's GiveTreatment starts the same fetch again.
+                    if (f.OwnRun == get) { f.OwnFailed = Timing.TotalTime; }
+                }))
             {
                 f.OwnFailed = now;
                 return false;
