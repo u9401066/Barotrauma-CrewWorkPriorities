@@ -9,6 +9,22 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G36 - 2026-12-21 - 2.22.10.1 review round 2: switch-off is 2.22.10, the errand never waits on a second bot, chat lines that stand
+
+- Context: the second review of the 2.22.10.1 hotfix (9 findings, two of them duplicates; all taken).
+- Decision:
+  - D1 holds inside the CPR errand too: the grant's preferred item and the best-first sort only with `bringacross` on.
+  - An across errand no runner takes within the board's grace is fetched by the rescuer itself (one get-item for that
+    item, the same way the surgeon fetches sutures); only once that failed does the crisis craft count the remedy
+    missing. While the errand is asked, vanilla's give-up on the item does not pause the rescuer; a run under way for a
+    wearing-off hold or a life at stake outlives the gate's silence; Help off lets a run finish (HelpEnded's rule).
+  - Crisis crafting counts a wearing-off hold from the renewal threshold.
+  - The hold's restartable end lines ("noworker", "notsavable") are held back 30 s and dropped on a restart: the
+    chat never says the round ends and then holds it. The round-clock line names no forecast source.
+  - No new switch: fixes to the `bringacross`, `wearoff`, `roundclock` and `holdround` Features (Article 14).
+- Effect: four `fix(2.22.10.1)` commits on `dev-2.22`; labels, notes, CHANGELOG pair and the workshop note updated.
+- Status: done (pre-commit selected checks and the range gate only, never run in game).
+
 ## G35 - 2026-12-21 - 2.22.10.1 review round 1: one remedy per errand, a deadline that needs no surgeon, a hold that doesn't flap
 
 - Context: the first review of the 2.22.10.1 hotfix (24 findings over the bring-across errand, the wearing-off needle

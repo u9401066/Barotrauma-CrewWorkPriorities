@@ -107,9 +107,13 @@ mode). Not run in a game.
   it now) and the remedy lies only on the other side of the dock, the board sends a runner to fetch that very item and
   hand it to the medic, also during CPR. It is the best remedy (the needle, not a nearer painkiller), the very item the
   medic chose, asked for even while something minor such as a bandage is at hand, and only for a medic that may really go
-  to you (not one kept back by the station's cap, the reactor leash or another bot's first-aid task). A surgeon fetches
+  to you (not one kept back by the station's cap, the reactor leash or another bot's first-aid task). When the board finds
+  no runner within 3 seconds, the medic fetches that item itself; while the errand is on, vanilla's medic giving up on
+  the item it can't find on its side no longer benches it for a minute, and switching the Help job off lets a run already
+  under way finish. A surgeon fetches
   tools, sutures and a kit from the other side the same way. Life-saving crafting now counts a remedy as missing when
-  every copy is locked, banned, or across the dock where no errand can bring it. Ownership
+  every copy is locked, banned, or across the dock where no errand can bring it (also once the medic's own fetch failed),
+  and for a wearing-off needle it counts from the renewal threshold, not only once the sign is critical. Ownership
   is unchanged: the sub's stock is the crew's anywhere; the station's only when the crew has nothing usable on either side.
   The side rule itself stays: vanilla's search by name really skips a docked outpost (VANILLA-NOTES, Ref R151).
 - **A wearing-off needle is life work** (`<CareFixes wearoff>`). The needle's hold gets a clock (what is left of it at
@@ -123,13 +127,15 @@ mode). Not run in a game.
   needle (not while you are under fire).
 - **The round clock** (`<CareFixes roundclock>`). When every player is down, vanilla ends the round after 120 seconds
   (out cold counts, not only dead). A downed player's first aid, fetch and carry tasks now use that clock as life work,
-  and the triage line says "the round ends in about N (all players down)".
+  and the triage line says "the round ends in about N (all players down)" (with CWP's own death forecast, not credited to
+  Neurotrauma).
 - **The round is held while you are being saved** (`<CareFixes holdround>`, needs roundclock and triage). While a bot
   of ours holds your first-aid or fetch task, does CPR on you or operates, and you are not forecast to die within 10
   seconds (a bot doing CPR on you counts as a rescue whatever the forecast says), the round clock stays at 45 seconds
   left, at most 300 seconds a round. The chat says when the hold starts (once each time you go down) and when it ends
-  (you died, nobody is treating you, you can't be saved, the time is used up, the switch is off; at most one end line
-  in 30 seconds), not when you get up, leave or vanilla's clock stops; the round then ends about 45 seconds later.
+  (you died, the time is used up, the switch is off; "nobody is treating you" and "you can't be saved" only once 30
+  seconds passed without the hold starting again, with the time left then), not when you get up, leave or vanilla's
+  clock stops; the round then ends about 45 seconds later.
   After an end the hold waits 30 seconds before it may start again. Ending the round yourself still works at once.
 
 ### What to watch in F3
@@ -138,7 +144,10 @@ mode). Not run in a game.
   `[CWP 協作] 醫療補給：<runner> 替 <patient> 從碼頭另一側拿 …`.
 - `[CWP 病床] <player>：…的暫時處置約 N 秒後失效，已提醒要換` when the deadline is said without the surgery call.
 - `[CWP 給藥] 提醒：… 胸針快沒了 …` adds `約 N 秒後<sign>危急`.
-- `[CWP 急救] 回合鐘：<player> 全員倒下，<bot> 正在救 → 回合先不結束` and `… 不再延長（<why>；共延長 N 秒；原版剩 N 秒）`.
+- `[CWP 急救] <medic>：沒人能從碼頭另一側送 <item>，自己去拿（…）` when no runner took the errand, and
+  `… 自己去碼頭另一側拿 <item> 沒拿到 … → 工作板再找人` when that fetch failed.
+- `[CWP 急救] 回合鐘：<player> 全員倒下，<bot> 正在救 → 回合先不結束` and `… 不再延長（<why>；共延長 N 秒；原版剩 N 秒）`;
+  a held-back chat line is logged as `… 30 秒內沒再延長 → 聊天室說回合要結束`.
 
 ### For developers
 - `HomeScope.RescueAcross` (pure, selftest); `RescueGate.NearestAcross`, `ReachableOrAcross(Count)`, `HardGatedOnly`;
@@ -150,6 +159,10 @@ mode). Not run in a game.
   `RescueGate.NearestAcross` takes the ids in order; `Teamwork.RequestLifeSaver` takes the gate's chosen item first;
   `Triage.WearingOff` follows `Triage.RenewBelow` (the needlerenew threshold; `LapseLife` removed); `HoldRound` runs on its
   own cadence before the `<Triage>` switch, with the end reasons `up`, `gone`, `stopped`.
+- Review round 2: the Help grant passes the chosen item and the runner rule sorts best first only with bringacross on
+  (D1); `Resuscitation.Across.cs` (split from Runner.cs: `AskAcross`, `AcrossErrand`, `AcrossStuck`, the rescuer's own
+  fetch `OwnFetch`/`SettleOwn`); `RescueGate.AbandonPostfix` skips the pause for an across errand; the crisis-craft
+  `lifeCase` adds `Triage.WearingOff`; `Triage.Round.cs` holds back restartable end lines (`holdEndPending`).
 - New lines: `care.runner.across`, `care.bed.deadline`, `care.bed.lapsed`, `care.bed.renew`, `care.roundhold.start`,
   `care.roundhold.end.*`.
 

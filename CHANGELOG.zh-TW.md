@@ -95,8 +95,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
 ### 你會注意到
 - **救命藥會從碼頭另一側送過來**（`<CareFixes bringacross>`）。病人危急（或那一樣現在能救命）、藥只在碼頭另一側時，工作板派一個人去拿那一件、
   交到醫官手上，CPR 中也一樣。拿的是最好的那一種（是針，不是比較近的止痛藥）、就是醫官選的那一件；身邊有繃帶之類的小東西可用時也照叫；
-  只交給真的能去救你的醫官（不交給被哨站名額、反應爐看守或別的 bot 的急救工作擋下的人）。開刀的器械、縫線和工具包在另一側時，醫官也是去拿那一件。
-  救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送，才算缺。
+  只交給真的能去救你的醫官（不交給被哨站名額、反應爐看守或別的 bot 的急救工作擋下的人）。工作板 3 秒內沒派到人時，醫官自己去拿那一件；
+  跑腿進行中，原版醫官在自己這一側找不到而放棄時，不會被停手一分鐘；把幫忙拿的工作關掉時，已經在路上的跑腿會送完。開刀的器械、縫線和工具包在另一側時，醫官也是去拿那一件。
+  救命做藥時，每一份都鎖著、禁用、或在另一側又沒辦法派人送（醫官自己去拿也失敗），才算缺；胸針快失效時從可以換針就開始算，不用等病症危急。
   所有權不變：船上的一律是船員的；哨站的只在船員兩側都沒有能用的時候才拿。側別規則本身保留：原版用名稱找東西真的不找停靠的哨站
   （VANILLA-NOTES，Ref R151）。
 - **胸針快失效就是救命工作**（`<CareFixes wearoff>`）。針壓住的病症有了期限（針效剩多少、每秒 0.15，再加上漲到危急的時間、每秒約 0.5）。
@@ -105,10 +106,10 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   越接近越常說：5 分鐘、2 分鐘、45 秒（用警告），失效後每 30 秒。沒辦法提開刀時（沒有病床、現在沒人能開、戰鬥中、不在家），
   最近的醫護還是會單獨提醒期限、要換一支新的（正在挨打時不說）。
 - **回合鐘**（`<CareFixes roundclock>`）。所有玩家都倒下時，原版 120 秒後結束回合（昏迷也算，不只死亡）。倒下的玩家的急救、幫忙拿、抬人工作
-  改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」。
+  改用這個時間，算救命；傷勢描述會說「約 N 後回合結束（玩家全倒）」（死亡時間是 CWP 自己的預估，不再寫成 Neurotrauma 估的）。
 - **還在救你時回合先不結束**（`<CareFixes holdround>`，要 roundclock 和傷勢預測開著）。有我們的 bot 拿著你的急救或幫忙拿工作、在替你 CPR 或開刀，
   而且預估不是 10 秒內死亡時（有 bot 在替你 CPR 時不看預估），回合鐘停在剩 45 秒，一回合最多延長 300 秒。開始在聊天室說（每次倒下只說一次），
-  結束也說（過世、沒人在救、救不回來、時間用完、開關關掉；30 秒內最多一次），醒來、離線或原版鐘停了不說；之後約 45 秒結束回合。
+  結束也說（過世、時間用完、開關關掉；「沒人在救」和「救不回來」要 30 秒內沒再延長才說，說的是那時剩的秒數），醒來、離線或原版鐘停了不說；之後約 45 秒結束回合。
   停了以後要過 30 秒才會再延長。你自己結束回合照樣立刻生效。
 
 ### F3 要看什麼
@@ -117,7 +118,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
   `[CWP 協作] 醫療補給：<跑腿的人> 替 <病人> 從碼頭另一側拿 …`。
 - 沒有一起說開刀、單獨提醒期限時：`[CWP 病床] <玩家>：…的暫時處置約 N 秒後失效，已提醒要換`。
 - `[CWP 給藥] 提醒：… 胸針快沒了 …` 會多一段 `約 N 秒後<病症>危急`。
-- `[CWP 急救] 回合鐘：<玩家> 全員倒下，<bot> 正在救 → 回合先不結束` 和 `… 不再延長（<原因>；共延長 N 秒；原版剩 N 秒）`。
+- 沒人接跑腿時：`[CWP 急救] <醫官>：沒人能從碼頭另一側送 <藥>，自己去拿（…）`；拿不到時：`… 自己去碼頭另一側拿 <藥> 沒拿到 … → 工作板再找人`。
+- `[CWP 急救] 回合鐘：<玩家> 全員倒下，<bot> 正在救 → 回合先不結束` 和 `… 不再延長（<原因>；共延長 N 秒；原版剩 N 秒）`；
+  延後說的聊天室訊息在主控台是 `… 30 秒內沒再延長 → 聊天室說回合要結束`。
 
 ### 給開發者
 - `HomeScope.RescueAcross`（純規則，自檢）；`RescueGate.NearestAcross`、`ReachableOrAcross(Count)`、`HardGatedOnly`；
@@ -127,6 +130,9 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
 - 審查修正：`FirstAidRules.MayGo`（急救判定在急救閘門之後的規則，跑腿也問）；`RescueGate.NearestAcross` 照給的順序找；
   `Teamwork.RequestLifeSaver` 先用閘門選的那一件；`Triage.WearingOff` 跟著 `Triage.RenewBelow`（needlerenew 的門檻；拿掉 `LapseLife`）；
   `HoldRound` 用自己的節拍、在 `<Triage>` 開關之前跑，結束原因多了 `up`、`gone`、`stopped`。
+- 第二輪審查：Help 授權傳入選定的那一件、跑腿規則依好壞排序，都只在 bringacross 開著時（D1）；`Resuscitation.Across.cs`（從 Runner.cs 拆出：
+  `AskAcross`、`AcrossErrand`、`AcrossStuck`、醫官自己去拿的 `OwnFetch`／`SettleOwn`）；`RescueGate.AbandonPostfix` 在跨碼頭跑腿時不停手；
+  救命做藥的 `lifeCase` 加上 `Triage.WearingOff`；`Triage.Round.cs` 延後可能被重新延長推翻的結束訊息（`holdEndPending`）。
 - 新台詞：`care.runner.across`、`care.bed.deadline`、`care.bed.lapsed`、`care.bed.renew`、`care.roundhold.start`、`care.roundhold.end.*`。
 
 ## [2.22.10] - 2026-12-21

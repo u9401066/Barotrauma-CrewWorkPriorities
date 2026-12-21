@@ -24,6 +24,12 @@
     `Triage.RenewBelow` replaces `LapseLife`); `fix(2.22.10.1): round hold says its start once …` (announced once per
     fall, 30 s restart wait, CPR keeps it, `notsavable` after 5 s falling, runs before the `<Triage>` switch, reasons
     `up`/`gone`/`stopped`); VANILLA-NOTES free cam corrected.
+  - Review round 2 (G36): `fix(2.22.10.1): CPR errand picks as 2.22.10 with bringacross off` (D1 for the grant's item
+    and the sort); `fix(2.22.10.1): crisis craft counts a wearing-off needle …` (`lifeCase` + `Triage.WearingOff`);
+    `fix(2.22.10.1): over-the-dock errand survives a pause, a Help switch-off and no runner` (`Resuscitation.Across.cs`:
+    `OwnFetch` after the board's 3 s grace, `AcrossErrand` skips the abandon pause, `AcrossStuck` feeds
+    `HardGatedOnly`, Help off lets a run finish); `fix(2.22.10.1): round hold end lines wait for no restart …`
+    (`holdEndPending`, Describe says "預估").
   - Not done (left for later): the station-care reminder said again when its reason changes, the ward round counting
     a wearing-off hold as news, CarePlan's operate step for a held sign, `DoseLog` (7)'s "planned" knowing the
     deadline call; the surgery "缺 Suture" of that round was not proven to be the side gate (no stock line logged).
