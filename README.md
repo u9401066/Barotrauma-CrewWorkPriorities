@@ -207,11 +207,13 @@ switch, with its default and note, is in the [settings reference](docs/generated
 
 - **What the bots do:** one stock ledger keeps targets for suits, oxygen, welding fuel, extinguishers, spare rods and cells.
   A shortage becomes a move, refill, recycle, craft or salvage job. What nothing aboard can close is advised once at the
-  next store with its price; CWP never buys. Every kind of item has one home cabinet chosen by zone, and scattered stock
-  is gathered there. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods. When the
+  next store with its price; bots buy only if you turn on `<Purchase mode="ask">` and answer `!buy`. Every kind of item has one home cabinet chosen by zone, and scattered stock
+  is gathered there. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or more
+  empties with the same way out go in one crate. When the
   lockers are full, sellable surplus goes to a sale pile you name with `cwp_storage sale`.
 - **In F3:** `[CWP 庫存]`, `[CWP 收納]`, `[CWP 回收]`, and the round line 庫存.
-- **Off:** `<StockFixes ledger>`, `<Storage enabled>`, `<Refuel enabled>`, `<Recharge enabled>`, `<Empties enabled>`.
+- **Off:** `<StockFixes ledger>`, `<Storage enabled>`, `<Refuel enabled>`, `<Recharge enabled>`, `<Empties enabled>`,
+  `<StockFixes bulkhaul>` (the crates).
 
 ### Home port and stations
 
@@ -221,10 +223,16 @@ switch, with its default and note, is in the [settings reference](docs/generated
   `!bring steel 5`, `!做 潛水衣` / `!craft divingsuit`, `!缺` / `!need` at a fabricator, `!取消`, `!狀態`, `!說明`
   (`!cancel`, `!status`, `!help`). Name a bot with `!Brady 拿 鋼 5` or `!bring steel 5 @Brady`. Bots never take what you
   hold, have open, or just put down or made.
-- **In F3:** `[CWP 母港]`, `[CWP 玩家要求]`, `[CWP 哨站]`; `cwp_home` for the docked summary.
+- **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
+  queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in
+  their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop,
+  fighters gather and guard the people and the reactor, and if it can't be held everyone goes back aboard with the downed.
+- **Your call (settings tab, off as shipped):** buying the missing list (`!buy`), being asked before surgery while awake
+  (`!operate`), and wiring a new device to the nearest junction box (`!wire`).
+- **In F3:** `[CWP 母港]`, `[CWP 玩家要求]`, `[CWP 哨站]`, `[CWP 守站]`, `[CWP 清潔]`, `[CWP 蟲巢]`; `cwp_home` for the docked summary.
 - **Off:** `<Home enabled>` (the home scope: the watch, restocking, the station's work and its departure rules),
   `<HomeFixes requests>`, `<HomeFixes stock>`, `<BoardFixes dockscope>` (docked and calm, the sub's chores go to the crew
-  aboard first).
+  aboard first), `<HomeFixes household powersense stationdefence cleaning nests stationhands>` one by one.
 
 ### Navigation and departure
 
@@ -352,11 +360,12 @@ summary per round.
 - **Static checks, every commit:** the pre-commit hook builds the server and client, checks every patched method against
   the game, lints the source, and checks the state machines, settings labels, texts and generated docs that the staged
   files touch ([how](docs/TESTING.md#offline-checks)). There is no CI.
-- **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. 2.21.0, 2.21.3,
-  2.22.0 to 2.22.5 and 2.22.7 to 2.22.10.2 have **not** been run in a played round, only through the static checks. The
+- **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. One round on
+  2.22.10 (12-21) drove 2.22.10.1, 2.22.10.2 and the station parts of 2.23.0. 2.21.0, 2.21.3, 2.22.0 to 2.22.5, 2.22.7 to
+  2.22.9 and 2.22.10.1 to 2.23.0 have **not** been run in a played round, only through the static checks. The
   self-check lines and the round report are how the first rounds of a version are read.
 - **Never seen in game:** the 2.22.10 departure recall, the 2.22.10.2 surgeon (operating in an arrest, the clinic
-  advice), hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
+  advice), everything new in 2.23.0 (the station's defence, cleaning, crates, buying, wiring), hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 
 Found a problem? Please [open an issue](https://github.com/u9401066/Barotrauma-CrewWorkPriorities/issues/new/choose) and
 attach the console log, or the file from `ModConfigs/CrewWorkPriorities/logs`.

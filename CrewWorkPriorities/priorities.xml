@@ -2066,6 +2066,20 @@
       1b、2b、3、4 因為人一直倒著而無效（情境已改成每階段先治傷）；戰備換裝一次都沒穿上：登艦者太近，規劃器判「來不及」是對的（情境已改成放在最遠的房間）。
     · 對照（off）：只剩兩個 bot，只跑了階段 1 和 1b，條件不同，不能直接比。下一次要再跑 cwp:scenario tangle gear 和 tangle off。
 
+  ======== 2.23.0 ========
+
+  哨站就是家：船員照顧自己的 Home & Harbor 哨站，跟照顧船一樣。每個新行為都有功能開關，預設開；要你付出代價的三件（採購、醒著開刀先問、
+    接線）在設定視窗「你決定」分頁，出廠值和 2.22.10.2 一樣。只做了離線檢查，從沒在遊戲裡跑過。玩家算人手但從不被指派；你的命令永遠優先。
+
+  你會注意到的：
+    · <HomeFixes household>：「!狀態」列出船上和哨站要處理的事，寫誰做（船員在做、排隊、要你決定）；靠港說一次最要緊的。
+    · <HomeFixes powersense>：哨站的電夠不夠、差多少、怎麼補。
+    · <HomeFixes stationdefence>：哨站遇襲時停下雜事、集合、守住人和反應爐；守不住全部撤回船上，船不自己離港。
+    · <HomeFixes responseorder>：應變順序自檢（只看不改）。
+    · <HomeFixes cleaning nests>：打掃會長蟲巢的房間、燒掉蟲巢。
+    · <StockFixes bulkhaul bulkmin>：去處相同的空罐裝箱一次搬；<HomeFixes stationhands>：閒著的居民幫忙。
+    · <Purchase mode>、<Consent mode>、<HomeFixes wiring>：你決定。
+
   ======== 2.22.10.2 ========
 
   救命的醫官（作者命名、要求加入新行為；憲章第 11 條的例外，記在 decisionLog G44）。醫療只有一條物資規則（Logistics/Supply/SupplySource）：

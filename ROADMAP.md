@@ -81,6 +81,7 @@ flowchart TD
 | 2.22.10 | 2026-12-21 | Consolidation: the departure recall at any outpost, invariants as checks, reasons as ids, generated docs, the CHANGELOG split; batch B kept to 2.23 |
 | 2.22.10.1 | 2026-12-21 | Hotfix from the first 2.22.10 round: life-savers brought over the dock, the wearing-off needle as life work with a deadline, the 120 s round clock and its hold (4 switches) |
 | 2.22.10.2 | 2026-12-22 | The life-critical medic: one supply rule, Neurotrauma's data as the source, assistants fetch while the medic operates, surgical stock rows, outpost clinic advice (10 switches) |
+| 2.23.0 | 2026-12-22 | The station is home: household list, station power advice, station defence with an order of answers, cleaning and nests, hauls by crate, residents' help; buying, consent and wiring as the player's choices |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 

@@ -1,25 +1,24 @@
-2.22.10.2: The life-critical medic
+2.23.0: The station is home
 
-New (each its own switch, on by default; off is 2.22.10.1)
-- A dying patient gets only the life-saving operation (<CareFixes urgentonly>); bone and skull work waits.
-- In a cardiac or respiratory arrest the urgent operation goes on while someone else (a bot or a player) does CPR (<CareFixes cutinarrest>). A needle at hand goes in first; one not fetched within 20 s is skipped.
-- The surgeon makes room before taking a tool (<CareFixes makeroom>): the kit first, then stow one unplanned item, drop only as a last resort.
-- Assistants stage the operating table while a life waits (<CareFixes prepurgent>), and never move the kit, needle or suture the surgeon is fetching.
-- Propofol when there is no opiate (<CareFixes propofol>); it lowers breathing and blood pressure and can cause fibrillation.
-- An item a life operation lacks is crafted (<CareFixes surgerycraft>).
-- Surgical consumables are rows in the stock ledger (<StockFixes surgical>); <HomeStock append="true"> adds your targets to the defaults.
-- Docked at home, what to buy at the next port, once per docking (<StockFixes homelist>).
-- At an outpost with a clinic the medic says once what the clinic can treat and about what it costs (<CareFixes clinic>). Bots never spend money.
+New (each its own switch, on by default)
+- !status lists what the ship and your Home & Harbor station need and who does it: the crew now, queued, or you (<HomeFixes household>).
+- Station power advice: enough or not, how much is missing, what to add, with price, materials and research (<HomeFixes powersense>).
+- The station under attack: chores stop, fighters gather and guard the people and the reactor, one bot keeps the ship; if it can't be held everyone goes back aboard with the downed (<HomeFixes stationdefence>).
+- Bots clean rooms before pests nest in the vents (<HomeFixes cleaning>) and burn nests out with a covering crewmate (<HomeFixes nests>).
+- Six or more empties with the same way out go in one crate, also what you put in the decon bin (<StockFixes bulkhaul>). Idle residents help (<HomeFixes stationhands>).
+
+Your call (new settings tab, as shipped nothing changes)
+- <Purchase mode="ask">: the crew lists what is missing and the total; !buy buys exactly that, !skip doesn't.
+- <Consent mode="ask|critical">: you are asked before surgery while awake; !operate or !refuse.
+- <HomeFixes wiring>: a new device without any wire gets one to the nearest junction box; !wire.
 
 Fixed
-- One supply rule for medical work: the item judged is the item fetched, claimed while it is fetched; one reason per refusal (other side, locked, station's, by a hazard, someone is fetching it, none aboard).
-- Neurotrauma's own data is the source (kit tools, surgery tools, skill hints); mod surgical kits work.
-- A medic who is treating or operating is sent on an errand only when nobody else can go. A hand-over to full pockets goes into a cabinet in that room. A carried patient who needs CPR gets it at once.
-- The closer of an open incision fetches with its own access and the life rule; a surgeon waits for a claimed copy instead of cancelling.
+- A bot sent to refuel the station's generator no longer goes tidying until its time runs out.
+- A power shortage at the station says what to do.
+- Monsters that swim into the station count as enemies at once; residents tell the crew about intruders.
 
 What to watch in F3
-- [CWP 手術] ... 拿掉不急的術式 / 心跳停止中開刀（... 在做 CPR） / 去拿 X #id
-- [CWP 手術台] ... ; [CWP 醫藥] 診所：... ; [CWP 採購] 家裡補不到，下一個港口要買：...
+- [CWP 母港] 家務清單 ; [CWP 電力] 哨站用電 ; [CWP 守站] ; [CWP 清潔] ; [CWP 蟲巢] ; [CWP 回收] 大批搬運
 
 Tested: static checks only, never run in game.
 
@@ -29,28 +28,27 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 
 ----
 
-2.22.10.2：救命的醫官
+2.23.0：哨站就是家
 
-新增（每項都有自己的開關，預設開；關掉就是 2.22.10.1）
-- 快死的病人只開救命的刀（<CareFixes urgentonly>），骨頭和頭骨的刀等一下。
-- 心跳或呼吸停止時，有別人（bot 或玩家）在做 CPR，緊急手術照開（<CareFixes cutinarrest>）。手邊有針先插；20 秒內拿不到就不插。
-- 拿器械前先騰位置（<CareFixes makeroom>）：先拿手術包，再收起一件不在計畫裡的東西，最後才丟。
-- 有人等救命刀時助手整備手術台（<CareFixes prepurgent>），從不搬醫官正要去拿的手術包、針、縫線。
-- 沒鴉片時用 propofol（<CareFixes propofol>）；它會讓呼吸變淺、血壓下降，也可能引起心室顫動。
-- 救命手術缺的東西會做出來（<CareFixes surgerycraft>）。
-- 手術耗材進庫存帳（<StockFixes surgical>）；<HomeStock append="true"> 讓你的目標加在預設之後。
-- 停在家裡時，每次停靠說一次下個港口要買什麼（<StockFixes homelist>）。
-- 停在有診所的前哨站，醫官說一次診所治得好什麼、大約多少錢（<CareFixes clinic>）。bot 從不花錢。
+新增（每項都有自己的開關，預設開）
+- 「!狀態」列出船上和你的 Home & Harbor 哨站要處理的事，寫誰做：船員在做、排隊、要你決定（<HomeFixes household>）。
+- 哨站用電建議：夠不夠、差多少、該補什麼，附價格、材料和研究（<HomeFixes powersense>）。
+- 哨站遇襲：雜事停下，能打的先集合，守住有人的地方和反應爐，船上留一個人；守不住就帶著倒下的人全部撤回船上（<HomeFixes stationdefence>）。
+- 在通風口長蟲巢前打掃房間（<HomeFixes cleaning>）；蟲巢由兩個人一組燒掉（<HomeFixes nests>）。
+- 去處相同的空罐六件以上裝箱一次搬，你放進拆解箱的也一樣（<StockFixes bulkhaul>）；閒著的居民會幫忙（<HomeFixes stationhands>）。
+
+你決定（新的設定分頁，出廠值和以前一樣）
+- <Purchase mode="ask">：船員列出缺的東西和總價，「!買」照單買，「!不買」跳過。
+- <Consent mode="ask|critical">：醒著開刀前先問你，「!開刀」或「!不開刀」。
+- <HomeFixes wiring>：完全沒有電線的新裝置接到最近的接線盒，「!接線」。
 
 修正
-- 醫療只有一條物資規則：判定的那件就是拿的那件，拿的時候認領；被拒只寫一個原因（另一側、上鎖、站方、危險源旁、已有人去拿、船上沒有）。
-- 以 Neurotrauma 自己的資料為準（手術包工具、手術器械、技能提示）；模組的手術包也能用。
-- 正在治療或開刀的醫官，只有沒別人能去才被派去跑腿。收件人口袋滿了就放進那間的櫃子。拖著的病人需要 CPR 時馬上做。
-- 接手縫合的人用自己的權限和救命規則去拿；醫官要的東西被認領時先等，不取消手術。
+- 被派去替哨站發電機換燃料的 bot 不再跑去整理東西，拖到時間用完。
+- 哨站缺電時會說該怎麼辦。
+- 游進哨站的怪物馬上算敵人；居民會把入侵者告訴船員。
 
 F3 要看什麼
-- [CWP 手術] … 拿掉不急的術式／心跳停止中開刀（… 在做 CPR）／去拿 X #id
-- [CWP 手術台] …；[CWP 醫藥] 診所：…；[CWP 採購] 家裡補不到，下一個港口要買：…
+- [CWP 母港] 家務清單；[CWP 電力] 哨站用電；[CWP 守站]；[CWP 清潔]；[CWP 蟲巢]；[CWP 回收] 大批搬運
 
 測試：只有靜態檢查，從沒在遊戲裡跑過。
 
