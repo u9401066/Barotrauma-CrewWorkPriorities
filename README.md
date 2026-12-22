@@ -33,7 +33,7 @@ a flooding room. The name stayed.
 flowchart LR
     subgraph P["You (the player)"]
         P1["Command wheel orders<br/>(with CWP's 4 new orders)"]
-        P2["Chat: !bring steel 5 / !拿 鋼 5"]
+        P2["Chat: !bring steel 5 / !拿 鋼 5,<br/>!cabinet, !status, !busy, !lang"]
         P3["F3 console: cwp_status,<br/>cwp_board why, cwp_config"]
         P4["CWP Settings window (ESC)"]
     end
@@ -117,6 +117,14 @@ warnings. Once the first round starts, `[CWP 相容]` lists any other mods that 
 missing, LuaCs isn't enabled or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably
 don't match.
 
+| Way to play | What CWP does there (2.25.2) |
+| --- | --- |
+| Single player: campaign, missions, sandbox | On; the chat commands are answered in the chat box |
+| Hosted from the game, alone or with friends | On; the host and players with every permission change the settings |
+| Dedicated server | On; players with every permission change the settings, in the window or with `cwp_config` |
+| PvP, the tutorials | Off for that round, whatever the settings say: everything is the game's |
+| The submarine editor's test | On, but nothing learned there is kept |
+
 CWP changes no game content. It recognises modded weapons, medicine and gear by what they do. Tested mods, submarines and
 known limits are in [COMPATIBILITY](docs/COMPATIBILITY.md). How CWP reads items from other mods, and how a mod author
 corrects what it gets wrong, is in [MOD-ITEMS](docs/MOD-ITEMS.md).
@@ -132,7 +140,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   bot: an inside weld, an outside weld or foam. A sub that is too heavy and sinking gets its ballast breaches sealed too.
   A bot without a suit leaves a room before it turns deadly. The doors of a flooding compartment close once nobody
   unprotected is left inside, and never on a player. One decision per door weighs flood, fire, pressure, reopening,
-  patrol, rescue and battle, and a door a player moved is left alone. Once the ship is quiet, a recovery checklist
+  patrol, rescue and battle, and a door a player moved is left alone. While an enemy shoots, vital rooms come first and welding
+  from inside goes on (see [Combat](#combat)). Once the ship is quiet, a recovery checklist
   reopens the doors the crew shut, walks the hit rooms again and stows the suits.
 - **In F3:** `[CWP 破洞]` per breach incident (detected, nobody on it with the reason, assigned, working, contained,
   recovered), `[CWP 門]`, `[CWP 收尾]`. A red line names any breach nobody was sent to without a reason.
@@ -167,8 +176,13 @@ switch, with its default and note, is in the [settings reference](docs/generated
   while a crewmate brings the adrenaline. Surgery's surgeon and closer are granted by the board. Medication follows an
   order you can audit, with one `[CWP 給藥]` line per dose and a red line only when a rule is broken. With Neurotrauma
   there is no opiate in arrest. A treatment put off is done in the next calm. In a crisis the one missing life-saver is
-  made. Blood is drawn, typed and given to a fitting donor.
-- **The surgeon (2.22.10.2):** on a dying patient only the life-saving operations; the operation goes on in an arrest
+  made. Blood is drawn from fitting donors, typed and given.
+- **When you go down (2.25.2):** first aid where you lie, then bots carry you to a bed or operating table, if there is time for
+  the trip and the operation and the way is safe; a torn aorta or carotid artery, a cardiac arrest or heavy internal bleeding is
+  treated where you lie. Bots and passengers get the same rule. Someone down in a wreck, a ruin or a friendly outpost is fetched.
+- **When you are the medic (2.25.2):** a bot brings what you lack and tells you what saves the life; your CPR counts, and an
+  operation you walk away from is closed after asking you.
+- **The surgeon:** on a dying patient only the life-saving operations; the operation goes on in an arrest
   while someone else does CPR; tools are fetched through one supply rule (locked, other side of the dock, by a hazard,
   in someone's hands), assistants stage the table while the surgeon operates, surgical consumables are rows in the stock
   ledger, and at an outpost with a clinic the medic says once what the clinic can treat and about what it costs.
@@ -177,20 +191,28 @@ switch, with its default and note, is in the [settings reference](docs/generated
 - **Off:** `<Medical enabled>`, `<Surgery enabled>`, `<Resuscitation cpr>`, `<BloodBank enabled>`,
   `<CareFixes craftincrisis>`. These also turn the Neurotrauma-aware care off: `<Integrations neurotrauma>` turns off
   only the adapter's affliction name aliases (Neurotrauma's surgery, blood types, fractures, organs and consciousness are
-  known whenever it is loaded). The 2.22.10.2 surgeon parts go off one by one: `<CareFixes urgentonly cutinarrest
-  makeroom prepurgent propofol surgerycraft clinic>`, `<StockFixes surgical homelist>`.
+  known whenever it is loaded). Being carried: `<Surgery carryplayers>`, `<Teamwork ashore>`; help for a player who treats:
+  `<Partners medic>`. The surgeon's parts go off one by one: `<CareFixes urgentonly cutinarrest makeroom prepurgent propofol
+  surgerycraft clinic>`, `<StockFixes surgical homelist>`.
 
 ### Combat
 
 - **What the bots do:** someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to
   battle stations, and one plan seats every gunner where the turret can aim at the threat. Gunners never fire with crew
-  in the line. Everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets.
-  When a crewmate wrestles a boarder, shooters hold fire and non-combat bots step out of the way. An enemy sub nearby is
+  in the line.
+- **Fighting back while repairing (2.25.2):** under fire the crew weighs how fast the ship is being broken against how fast it can
+  mend it, and splits its hands between guns and leaks. The aim is that a gun that reaches the attacker stays manned and fed,
+  unless leaving it is what saves the ship. If the ship would go first, you hear which way to pull away.
+- **You at a gun (2.25.2):** you hear what that gun can hit, where and how far, and when ammunition is coming.
+- **Weapons by tier (2.25.2):** in peace the crew wears pistols; rifles, shotguns and submachine guns wait loaded in the armory and
+  are fetched when enemies board, the station is attacked, someone goes outside with you, a hostile craft closes in or you order a
+  fight. Launchers and flamers stay put unless you hand one over. The tier is read from each weapon's own definition, so weapon mods need no list.
+- **Boarders and enemy subs:** a bot without a usable weapon is brought one, also from a locked cabinet. When a crewmate wrestles a boarder, shooters hold fire and non-combat bots step out of the way. An enemy sub nearby is
   one tracked incident; when you board it, two armed bots come with you. A player outside who is surrounded gets armed
   backup under the boarding risk caps. The escort kit tops up the ammo for the sortie.
-- **In F3:** `[CWP 射界]`, `[CWP 敵船]`, `[CWP 增援]`, `[CWP 協同]`, and the round line 戰鬥協助.
+- **In F3:** `[CWP 攻防]`, `[CWP 射界]`, `[CWP 敵船]`, `[CWP 增援]`, `[CWP 協同]`, and the round line 戰鬥協助.
 - **Off:** `<Gunnery watch>`, `<Gunnery plan>`, `<CloseCombat enabled>`, `<Armory enabled>`, `<IncidentFixes enemyvessel>`,
-  `<CombatFixes armoryammo>`.
+  `<CombatFixes fightback armoryammo>`, `<Partners spotter ammo sonar>`; `<Sidearm peace="best">` carries the best weapon in peace.
 
 ### Outside
 
@@ -207,13 +229,14 @@ switch, with its default and note, is in the [settings reference](docs/generated
 
 - **What the bots do:** one stock ledger keeps targets for suits, oxygen, welding fuel, extinguishers, spare rods and cells.
   A shortage becomes a move, refill, recycle, craft or salvage job. What nothing aboard can close is advised once at the
-  next store with its price; bots buy only if you turn on `<Purchase mode="ask">` and answer `!buy`. Every kind of item has one home cabinet chosen by zone, and scattered stock
-  is gathered there. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or more
-  empties with the same way out go in one crate. When the
+  next store with its price; bots buy only if you turn on `<Purchase mode="ask">` and answer `!buy`. Every kind of item has one
+  home cabinet chosen by zone, and scattered stock is gathered there; type `!cabinet weapons` (`!櫃子 武器`) at an open cabinet
+  to say yourself what it is for. Bots clear the floor, recharge tanks and batteries, and recycle empties and spent rods; six or
+  more empties with the same way out go in one crate. At sea 6 of every material are left for you and for repairs. When the
   lockers are full, sellable surplus goes to a sale pile you name with `cwp_storage sale`.
 - **In F3:** `[CWP 庫存]`, `[CWP 收納]`, `[CWP 回收]`, and the round line 庫存.
 - **Off:** `<StockFixes ledger>`, `<Storage enabled>`, `<Refuel enabled>`, `<Recharge enabled>`, `<Empties enabled>`,
-  `<StockFixes bulkhaul>` (the crates).
+  `<StockFixes bulkhaul>` (the crates), `<StockFixes assign>` (your cabinets).
 
 ### Home port and stations
 
@@ -221,8 +244,8 @@ switch, with its default and note, is in the [settings reference](docs/generated
   the sub to targets and craft what's missing at our own fabricators, without touching what you're using. They keep the
   outpost's spares and storage, and rest once it's all done. Ask in chat and a free bot brings it: `!拿 鋼 5` /
   `!bring steel 5`, `!做 潛水衣` / `!craft divingsuit`, `!缺` / `!need` at a fabricator, `!取消`, `!狀態`, `!說明`
-  (`!cancel`, `!status`, `!help`). Name a bot with `!Brady 拿 鋼 5` or `!bring steel 5 @Brady`. Bots never take what you
-  hold, have open, or just put down or made.
+  (`!cancel`, `!status`, `!help`), in single player too. Name a bot with `!Brady 拿 鋼 5` or `!bring steel 5 @Brady`. Bots
+  never take what you hold, have open, or just put down or made.
 - **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
   queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in
   their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop
@@ -239,32 +262,36 @@ switch, with its default and note, is in the [settings reference](docs/generated
 
 - **What the bots do:** someone takes the helm while you are away. With nobody at the helm, a sinking sub is taken up by
   the autopilot until you take the helm back. Stuck bots free themselves by taking another route, cutting through a door
-  or asking for help. **Departure recall (2.22.10):** once a player has held the helm for `<Home recalldwell>` seconds
-  after docking, at any outpost or our station and after the round's first five minutes, the board sends every crew bot
-  that is outside and has no order of yours back aboard. After `recallwait` seconds (90 by default) the bots still missing
-  are named with a reason: down, wounded, under your order, can't get there, too dangerous, rescuing someone, busy, still on the way. The recall
-  keeps going while you stay at the helm, and ends when nobody has held it for 15 seconds or the sub undocks. A bot
-  following your order is named but never moved. Whoever is still outside when you undock is named once, also when no
-  recall ran (the first five minutes, or after you left the helm). The recall needs the board's job kind (`<Board kinds>`
-  with `job`); with it off the recall is vanilla's. Before departure, the crew reports what's missing.
+  or asking for help. The pilot hears who is still outside. Before departure, the crew reports what's missing.
+- **Routes (2.25.2):** in wrecks and beacon stations, waypoints that lead nowhere are joined for the round. Stretches of your own
+  sub that keep catching bots are remembered (`cwp_route`); the sub's file is never changed. Idle crew spread over the rooms.
+- **Departure recall:** once a player has held the helm for `<Home recalldwell>` seconds after docking, at any outpost and after
+  the round's first five minutes, every crew bot that is outside and has no order of yours is sent back aboard. After
+  `recallwait` seconds (90 by default) those still missing are named with a reason (down, under your order, can't get there…).
+  It ends when nobody has held the helm for 15 seconds or the sub undocks. Whoever is still outside when you undock is named
+  once. It needs `job` in `<Board kinds>`.
 - **In F3:** `[CWP 出港]` (the recall, who did not come back and why, who was still outside when you undocked),
   `[CWP 掌舵]`, and the round line 出港.
 - **Off:** `<Departure recall>` (the recall, the missing and the left-behind lines; it does not follow
   `<Departure enabled>`), `<Departure enabled>` (the departure safety check and its report only), `<Helm enabled>`,
-  `<ShipFixes ascend>`, `<SelfRescue enabled>`.
+  `<ShipFixes ascend>`, `<SelfRescue enabled routes>`, `<Sites mend offisland>`, `<Doorways idlespread>`.
 
 ### Crew and speech
 
 - **What the bots do:** bots only react to what the crew saw, heard, was told over the radio, learned from an alarm or
   noticed through skill. Each bot's vanilla personality trait shapes who volunteers, who refuses, who asks for cover and
   how they answer your orders. A life, a player or a chore can never be refused. Radio chatter is free while the ship is
-  calm and limited only in a crisis, when the lines that matter for a life come first. Bot lines follow the game's
-  language: English, 繁體中文 or 简体中文.
+  calm and limited only in a crisis, when the lines that matter for a life come first.
+- **You are one of the team (2.25.2):** the crew asks players and never assigns them: the pilot for a better position, a free player
+  for work nobody else can take. Ignore it, or type `!busy`. `!status` also lists who does what, you included.
+- **Your own language (2.24.0, first released in 2.25.2):** the bots' lines, the settings window and F3 follow each player's own
+  game language, or the choice in the window's first row or with `!lang`: English, 繁體中文, 简体中文, 日本語 or Русский. The last
+  three have not been read by a native speaker yet, and much of F3's detail is still Chinese.
 - **In F3:** `[CWP 心智]`, `[CWP 船況]` (the ship's mode: docked, cruising, alert, combat, flooding, abandon).
 - **Off:** `<Speech enabled>` or `<Speech level>` (`off`, `quiet`, `normal`, `chatty`), `<Minds refuse>`,
-  `<Awareness enabled>`.
+  `<Awareness enabled>`, `<Partners asks share split>`, `<Speech perplayer>`.
 
-**New orders** (command wheel, in three languages): *Escort me outside* (guard, medic or helper; give it to several bots
+**New orders** (command wheel, in five languages): *Escort me outside* (guard, medic or helper; give it to several bots
 for a team), *Go mining* (near me or around the sub), *Exploration work* (search this room, restore the beacon station),
 and *Haul it aboard* (on an item you can pick up). Your own orders always come before automatic work.
 
@@ -303,7 +330,9 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 ## Settings
 
 - **The window:** press ESC. The pause menu has a **CWP Settings** (CWP 設定) button under vanilla's Settings. It has tabs
-  per system and a search, and the labels are in your game language. Changes wait until Apply. In multiplayer only the
+  per system and a search; its first row is your own language. Changes wait until Apply. In a lobby or a round the same window is
+  also the page of CWP in the game's Settings > Mod Settings (`<RuntimeFixes modsettings>`); in the main menu that page has the 100
+  most used settings, for your next single-player or hosted game. In multiplayer only the
   host and players with every permission can change settings; on a dedicated server also `cwp_config` in its console.
 - **Presets:** 原版 (vanilla: from the next round CWP's behaviour is off), 平衡 (balanced: the shipped values), 全自動
   (autonomy: balanced plus salvage and combat gear at the alarm). The previous file is kept as `settings.prev.xml`
@@ -315,13 +344,14 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 - **Off means vanilla.** Every behaviour has its own switch, and its note in `priorities.xml` says what false does. The
   root `enabled` is the master switch, applied at the next round start. `<Board mode="off" />` hands the whole work board
   to vanilla.
-- **Kept switches:** the tab **進階（暫留，2.23 決定）** lists the restore switches kept until 2.23. Their false branch
-  still runs the 2.22.8 behaviour. Switches retired in earlier versions are always on, and an old settings file that
+- **Kept switches:** the tab **進階（暫留，2.23 決定）** lists 48 restore switches that are still undecided. Their false
+  branch runs the 2.22.8 behaviour. Switches retired in earlier versions are always on, and an old settings file that
   still sets one gets one note per server start.
 - **A quieter console:** only problems and key lines print by default. `cwp_log <area> detail` opens an area's detail
   lines, and every line is still written to `ModConfigs/CrewWorkPriorities/logs`.
 
-Every key, its kind, default, range, when it applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md).
+At 2.25.2 there are 320 feature switches, 381 values, 17 for upkeep and the 48 kept ones. Every key, its kind, default, range, when it
+applies and its labels: [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md).
 
 ## Console commands
 
@@ -365,11 +395,13 @@ summary per round.
   the game, lints the source, and checks the state machines, settings labels, texts and generated docs that the staged
   files touch ([how](docs/TESTING.md#offline-checks)). There is no CI.
 - **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. One round on
-  2.22.10 (12-21) drove 2.22.10.1, 2.22.10.2 and the station parts of 2.23.0. 2.21.0, 2.21.3, 2.22.0 to 2.22.5, 2.22.7 to
-  2.22.9 and 2.22.10.1 to 2.23.0 have **not** been run in a played round, only through the static checks. The
+  2.22.10 (12-21) drove 2.22.10.1, 2.22.10.2 and the station parts of 2.23.0. 2.23.0 was played for one evening (12-22, five rounds,
+  one player with 8 to 10 bots, hosted from the game); that drove 2.25.2. **Nothing new in 2.25.2 has been run in the game yet**,
+  only through the static checks and three rounds of review. The
   self-check lines and the round report are how the first rounds of a version are read.
-- **Never seen in game:** the 2.22.10 departure recall, the 2.22.10.2 surgeon (operating in an arrest, the clinic
-  advice), everything new in 2.23.0 (the station's defence, cleaning, crates, buying, wiring), hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
+- **Never seen in game:** everything new in 2.25.2; the departure recall, operating in an arrest, a station under attack, hauls by
+  crate, burning nests, buying and wiring; hostile outposts, Thalamus and automatic turrets. Every session so far had one player hosting a campaign: several players at once,
+  single player and a dedicated server are checked in the code only. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 
 Found a problem? Please [open an issue](https://github.com/u9401066/Barotrauma-CrewWorkPriorities/issues/new/choose) and
 attach the console log, or the file from `ModConfigs/CrewWorkPriorities/logs`.
@@ -379,7 +411,7 @@ attach the console log, or the file from `ModConfigs/CrewWorkPriorities/logs`.
 ```text
 CrewWorkPriorities/            the mod: this folder goes into LocalMods or the Workshop
   priorities.xml               all settings, with notes (Traditional Chinese)
-  Orders.xml, Texts/           the new orders, settings labels and bot lines, in three languages
+  Orders.xml, Texts/           the new orders, settings labels and bot lines, in five languages
   Lua/Autorun/                 console commands
   CSharp/Shared/               the source code, in layers (lower ones never reference upper ones):
     App, Dev                   puts everything together (App/Wiring.cs), and the self-checks
@@ -418,8 +450,9 @@ Day to day, the pre-commit hook is the check: it runs only what the staged files
 ([CONTRIBUTING](CONTRIBUTING.md#how-to-work)). The full run (`check-all.ps1`) is only for a game or LuaCs update, or when
 the owner asks (CONSTITUTION Art. 20).
 
-**Language:** order names, menus, settings labels and the bot lines in `Texts/Lines` are in English, 繁體中文 and 简体中文
-and follow the game's language (`<Speech language>`). The console and the settings notes are in Traditional Chinese.
+**Language:** orders, menus, settings labels and bot lines are in English, 繁體中文, 简体中文, 日本語 and Русский, for each player in his
+own language. The settings notes in `priorities.xml` are in Traditional Chinese. A new language is one row and its files, no code
+([how](CONTRIBUTING.md#adding-a-language)); corrections of single lines are welcome.
 
 ## License and thanks
 

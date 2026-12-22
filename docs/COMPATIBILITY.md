@@ -20,11 +20,11 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 ```mermaid
 flowchart LR
     subgraph V["Barotrauma (vanilla)"]
-        VM["88 game methods"]
+        VM["97 game methods"]
         VC["Items, afflictions,<br/>orders, submarines"]
     end
     subgraph C["CWP (server or single player)"]
-        CP["90 Harmony patches<br/>(tools/patchlist.txt)"]
+        CP["99 Harmony patches<br/>(tools/patchlist.txt)"]
         CR["Reading by function:<br/>ItemCatalog, Weapons, medical.xml"]
         CI["Integrations adapters:<br/>Integrations/(mod)/integration.xml,<br/>one switch each"]
         CC["Compatibility report:<br/>[CWP 相容], cwp_compat"]
@@ -57,7 +57,7 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 90 Harmony patches on 88 game methods (2.22.6.1, `tools/patchlist.txt`; the game client 91), all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 99 Harmony patches on 97 game methods (2.25.2, `tools/patchlist.txt`; the game client 100), nearly all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
@@ -254,8 +254,9 @@ What can differ from sub to sub:
   throw it out.
 - **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
   compatibility report names them; disable one side's overlapping feature.
-- Bot lines added since 2.21.0 are in English, Traditional and Simplified Chinese and follow the game's language; for any
-  other game language they fall back to English. Older bot lines and console logs are in Traditional Chinese.
+- The bots' lines are in English, Traditional Chinese, Simplified Chinese, Japanese and Russian (2.24.0), each player in his own
+  language; a game in any other language gets English. No native speaker has read the last three yet. F3's problem and key lines are
+  in English and Chinese, most detail lines and the output of the `cwp_` commands in Traditional Chinese.
 - The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
   run in the game yet. If one clashes with another mod, switch that feature off (off means vanilla since 2.22.9), or
   hand the board kind to vanilla with `cwp_board off <kind>`; there is no way back to 2.20.7 any more.

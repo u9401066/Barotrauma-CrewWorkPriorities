@@ -31,14 +31,20 @@ assigning them. Your orders always win. Since 2.22.9, **switching a feature off 
 ### The switches that remain
 
 The full list with defaults, ranges and notes is [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md). At
-2.22.10.2: 287 Feature switches (false = vanilla for that behaviour), 373 values, 16 operations settings and **48 kept
-restore switches** on the tab 進階（暫留，2.23 決定）, whose false branch still runs the 2.22.8 behaviour. They are kept
-because the owner has not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23 decides them. Five former restore switches
+2.25.2: 320 Feature switches (false = vanilla, or for a later refinement the version before it), 381 values, 17 operations settings
+and **48 kept restore switches** on the tab 進階（暫留，2.23 決定）, whose false branch still runs the 2.22.8 behaviour. They were kept
+because the owner had not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23.0 and 2.25.2 removed none, they are still undecided. Five former restore switches
 became Features in 2.22.10 (D-10.2): `<HomeFixes stationadvice endtags widthfold stationpatient>` and
 `<CombatFixes armoryammo>`. New in 2.22.10: `<Departure recall="true" recallwait="90">` and `<BoardFixes dockscope="true">`.
 New in 2.22.10.1: four Features, `<CareFixes bringacross wearoff roundclock holdround>` (all true).
 New in 2.22.10.2: ten Features, `<CareFixes urgentonly cutinarrest makeroom prepurgent propofol surgerycraft clinic>`,
 `<StockFixes surgical homelist>` (true) and `<HomeStock append>` (false).
+New in 2.23.0: twelve Features, `<HomeFixes household powersense stationdefence cleaning nests stationhands responseorder>`,
+`<StockFixes bulkhaul>`, `<Purchase lifesaving fuel>` (true), `<HomeFixes wiring>` and `<Purchase materials>` (false).
+New in 2.25.2: 21 Features, `<CombatFixes fightback laneplayers>`, `<Partners medic spotter sonar ammo asks split share>`,
+`<Surgery carryplayers>`, `<Teamwork ashore>`, `<Speech perplayer>`, `<StockFixes assign armorykey>`, `<Sites mend offisland>`,
+`<SelfRescue routes>`, `<Doorways idlespread>`, `<BoardFixes idlewalk>`, `<HomeFixes outposthands>` (true) and `<Sidearm guards>`
+(false); the values `<Sidearm peace heavyfor>`, `<StockFixes seakeep>`, `<Partners gap>`; and `<RuntimeFixes modsettings>`.
 
 ### The commands that matter
 
@@ -62,6 +68,10 @@ New in 2.22.10.2: ten Features, `<CareFixes urgentonly cutinarrest makeroom prep
 | 2.22.6 keepaboard as a fixed rule | 2.22.9: a grant budget on the board |
 | 2.20.6 departure recall (our station only, a direct order to each bot) | 2.22.10: the departure machine, at any outpost, the recall as board jobs |
 | 2.22.0-2.22.8 fix switches (97) and `<Board claims>` | 2.22.9: retired, always on |
+| 2.21.2 a downed player is never moved | 2.25.2: carried to a bed when there is time and the way is safe (`<Surgery carryplayers>`) |
+| 2.21.0 one language for every bot line (`<Speech language>`) | 2.25.2: each player's own language (`<Speech perplayer>`, `!lang`) |
+| 2.9.0 everybody carries the best weapon in peace | 2.25.2: a pistol; heavy weapons wait in the armory (`<Sidearm peace>`) |
+| Fixed shares of guns and repairs under fire (`<Gunnery repairshare crisisshare>`) | 2.25.2: a forecast splits the hands (`<CombatFixes fightback>`) |
 
 ### Removed settings
 
@@ -87,11 +97,140 @@ key with its own words is in [docs/generated/SETTINGS.md](docs/generated/SETTING
 | `<ShipFixes>` | 2.22.9 | ballastsinking, airneed, playersuit, outsideedge, evacuate, suitdeadline |
 | `<StationFixes>` | 2.22.9 | suitlead, gunpost, recall, contentcache, perf, track, sonarhide, stowfire |
 | `<Dispatch>` | (own note) | margin |
+| `<Speech>` | 2.25.2 | language (not read any more; each player chooses, `!lang`) |
 
 Dropped from the retire table in 2.22.10 (D-10.23): the twelve `<CombatFixes>` keys retired with the 2.21.3 combat
 patches in 2.22.2 (meleeassist, assistrange, meleestick, callback, callbackhurt, standoff, standoffrange, backoff, flank,
 flanktime, retarget, holdsee) and `<Dispatch enabled>`. An old file that still names one gets the generic
 unknown-attribute warning, one line per key per load.
+
+## [2.25.2] - 2026-12-23
+
+One release with everything built since 2.23.0: 2.23.1, 2.24.0, 2.25.0 and 2.25.1 were never released on their own. It answers the
+first played session of 2.23.0 (12-22), a subscriber's report, and an audit of every way the game can be played.
+
+**Tested: static checks only, never run in game** (the pre-commit hook's selected checks per commit, both builds, three rounds of
+review, and the release range gate). Back up your save before the first round.
+
+### The crew fights back while it repairs
+
+- Under fire the crew weighs how fast the ship is being broken against how fast it can mend it, and splits its hands between the guns
+  and the leaks (`<CombatFixes fightback>`). The aim: a gun that reaches the attacker stays manned and gets ammunition, also in a
+  crisis, unless leaving it is what saves the ship. In the 12-18 fight an enemy submarine fired 366 rounds in its first attack and the
+  crew 70, partly because its gunners kept being called away.
+- A gunner is no longer called off to look at the noise of the hits. Vital rooms come first, and welding from inside goes on while an
+  enemy submarine is near.
+- If the ship would be lost first, the crew says which way to pull away. A helm nobody steers may open the range by itself; your own
+  course is never changed.
+
+### Your teammates
+
+The crew treats you as one of the team. It asks you, it never assigns you, and it never takes a patient, a post or a tool from you.
+
+- **When you treat someone** (`<Partners medic>`): a bot brings what you lack; you hear what saves the life and when time runs out.
+- **When you sit at a gun** (`<Partners spotter ammo sonar>`): you hear what that gun can hit, where and how far, or who has what it
+  can't turn to. The bot with the ammunition tells you it is coming, and your empty gun gets a runner of its own.
+- **Requests, never orders** (`<Partners asks>`): the pilot is asked for a better position, a free player for work nobody else can take.
+  Ignore it, or type `!busy` for ten minutes of peace.
+- Only you hear these lines. In a fight they are only about a life or your gun, at most one every 15 seconds; a life doesn't wait.
+- `!status` also lists who does what, you included (`<Partners share>`). An escort goes with the player who walks off alone
+  (`<Partners split>`).
+
+### Going down and getting help
+
+- When you go down at home, bots give first aid where you lie, then carry you to a bed or operating table, if there is time for the trip
+  and the operation and the way is safe (`<Surgery carryplayers>`, on the tab Your call; until now a downed player was never moved).
+  With a torn aorta or carotid artery, a cardiac arrest or heavy internal bleeding you are treated where you lie, at once. Bots and
+  passengers get the same rule. When no bot can carry you, the nearest free player is asked.
+- Someone who goes down in a wreck or ruin with no enemy near is now fetched; before, nobody came. The same in a friendly outpost
+  you are docked to (`<Teamwork ashore>`).
+- The medic no longer swaps the suture and the surgical kit over and over (1,911 times in about a minute on 12-22). It clears room
+  first, or lays its tools beside the patient.
+- What an operation that can wait is missing (implants, for example) is made aboard, and finished items are taken straight from the
+  fabricator.
+- The medic knows when a player does CPR or treats, and closes an operation you walked away from; you are asked first.
+- The 120-second round clock is also held while a bot is on its way to fetch you (still at most 300 seconds a round).
+
+### Every player's own language
+
+- The bots' lines, the settings window, F3 and the log follow each player's own game language, or his choice in the first row of the
+  settings window ("Language / 語言") or with `!lang`. It applies at once and needs no host rights (`<Speech perplayer>`).
+- New: Japanese and Russian, so five languages with English, Traditional Chinese and Simplified Chinese. The 214 crew lines that were
+  only in Chinese are translated.
+- F3's problem and key lines are in English and Chinese (Japanese and Russian players see English); most detail lines and the output
+  of the `cwp_` commands are still Chinese.
+- No native speaker has read the Japanese, Russian and Simplified Chinese texts yet: corrections are welcome.
+- `<Speech language>` is gone; an old value is dropped with a note.
+
+### Settings in the game's own menu
+
+- The full settings are also in the game's Settings > Mod Settings once you are in a lobby or a round (`<RuntimeFixes modsettings>`).
+  In the main menu the same tab shows the 100 most used ones; what you change there is used in your next single-player or hosted game.
+
+### Weapons and storage
+
+- In peace the crew carries pistols. Rifles, shotguns and submachine guns wait loaded in the armory and are fetched when enemies board,
+  the station is attacked, someone goes outside with you, a hostile craft closes in, or you order a fight
+  (`<Sidearm peace heavyfor guards>`; `peace="best"` is the old way). Launchers, flamers and stunners stay put unless you hand one over. Weapon mods
+  need no list: each weapon is judged by its own definition, and `cwp_weapons` shows the result.
+- `!cabinet weapons` (or ammo, medicine, tools, diving...) at an open cabinet says what it is for (`<StockFixes assign>`).
+- Weapons lying about are put away by someone who can open the armory (`<StockFixes armorykey>`), and you are told which locked cabinet
+  most of the crew can't open.
+
+### Getting around
+
+- Many beacon stations and wrecks have waypoint groups that lead nowhere. They are joined for the round where a body can really pass
+  (`<Sites mend offisland>`). Swimmers are steered round edges again, and stuck bots are noticed while the ship moves.
+- Stretches of your ship that keep catching bots are remembered; `cwp_route` blocks, links and clears them. The ship's file is never
+  changed (`<SelfRescue routes>`).
+- Idle crew spread over the rooms instead of gathering at the helm (`<Doorways idlespread>`).
+
+### Work and supplies
+
+- A bot that has a job keeps it; the same job no longer changes hands every second. Sweeping goes only to bots that can open a cabinet
+  with room.
+- Miners put everything away before going out again; without a cutter they first pick what comes off by hand.
+- Away from home the crew now really stows scattered supplies and makes what is short; those jobs were never handed out before. At sea
+  it leaves 6 of every material (`<StockFixes seakeep>`), except for life-saving stock, welding fuel and fuel rods.
+- Idle crew walk further for chores (`<BoardFixes idlewalk>`) and go back aboard from an outpost when work waits
+  (`<HomeFixes outposthands>`).
+- An air warning is given only when the forecast holds.
+
+### Ways to play
+
+- **Several players:** a player at the helm in port no longer keeps medics from a dying crew member in the station. People who are out
+  together share one set of guards and hear news once. Disconnected and idle players don't count as hands. Escorts find their player
+  after loading, and the pilot hears who is still outside.
+- **PvP and tutorials** are left entirely to the game. In PvP, CWP took both teams for one crew.
+- **Single player:** the chat commands work, and Save & Quit keeps the round's records.
+- **Hosted:** leaving in mid-round keeps the report and the learned routes; trips and consumption count only rounds the game saved.
+- **Dedicated servers:** players with every permission can change the settings in the window.
+
+### Fixed
+
+- Several self-checks that failed in every round, slow timers piling up on one frame, "swapping" a weapon for itself at round start, a
+  finished mining order that came back every round, diving suits counted as used up.
+
+### What to check first
+
+1. In a lobby, ESC shows the CWP Settings button. LuaCs now loads the mod by its `ModConfig.xml`; if the mod doesn't load, delete that
+   file and tell us.
+2. `cwp_board check` about a minute into the round: no red lines.
+3. A fight: `[CWP 攻防] ...`, and at the end of the round how long a gun was manned.
+4. `[CWP 路網] ...` in a wreck or beacon station; `[CWP 手術] ...` without "擠掉了".
+
+### Known
+
+- In single player CWP's own clock goes on while the game is paused, so a job can run out of time during a long pause.
+- Many seconds and distances behind the new rules are estimates; they are listed in [ARCHITECTURE](docs/ARCHITECTURE.md) (A-25.x).
+
+### For developers
+
+- `Texts/Languages.xml` is the table of languages, a new one is data only ([how](CONTRIBUTING.md#adding-a-language)); the hook's SAID
+  check says which lines have no text yet. `ModConfig.xml` must name every folder with code.
+- Shared pieces: `Players` and `Party` (`Crew/Identity`), `Speech.Tell` (a line for one player), `Teamwork/Partners`,
+  `Domain/Ship/FightRepair`, `Domain/Medical/LifeLine`, `RouteMend` and `RouteBook`, `App/RoundGate` and `App/RoundClose`. New tools:
+  `inspect.ps1 weapons`, `texts` and `fight`.
 
 ## [2.23.0.1] - 2026-12-23
 

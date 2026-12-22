@@ -1,57 +1,50 @@
 # Roadmap
 
-What comes after 2.22.10, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.25.2, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-22):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner
-played the first 2.22.10 round on 12-21 (docked at the station, Neurotrauma); its hotfix is 2.22.10.1, and 2.22.10.2
-(the owner's request, new behaviour) is the life-critical medic. The kept restore switches still wait for rounds on
-their own paths; the next step is more rounds, then 2.23.
-Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
-not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
+**Status (2026-12-23):** 2.25.2 is done: one release for everything built since 2.23.0 (2.23.1, 2.24.0, 2.25.0 and 2.25.1 were never
+released on their own). It has had static checks and three rounds of review, and has **not been run in the game yet**. The owner
+played 2.23.0 on 12-22 (one evening, one player with bots); what that evening showed is in 2.25.2. Next is a played round of 2.25.2,
+then 2.26.0. Version numbers below are plans, not promises: an item moves when a review or a played round says it is not ready, and
+the move is written here.
 
 ## At a glance
 
-**Which parts of the game, of CWP and of your files do the next versions touch?**
+**What do the next versions change inside CWP, and what stays as it is?**
 
 ```mermaid
 flowchart LR
-  subgraph Files["Host's files"]
-    PX["priorities.xml (defaults)<br/>ModConfigs/CrewWorkPriorities/settings.xml (yours)"]
-    CF["consumption.xml + trips.jsonl<br/>2.22.7, D8: host only, never in the save"]
+  subgraph N["2.25.2: one crew"]
+    ST["The crew's state:<br/>static fields all over the code"]
   end
-  subgraph Board["Work board (cwp_board)"]
-    WF["WorkFeed: offers"]
-    LS["Leases + journal<br/>cwp_board why"]
+  subgraph A["2.26.0: one engine, still one crew"]
+    C1["Crew 1: all its state<br/>in one set of objects"]
+    W["Once for the world:<br/>level, items, clock, settings, texts"]
   end
-  SL["Stock ledger (2.22.7)<br/>F3: [CWP 庫存]"] --> WF
-  SV["Salvage of wrecks and ruins (2.22.7)"] --> WF
-  HH["Integrations/HomeAndHarbor (2.22.7)"] --> SL
-  FT["FireTeam, DoorJob (2.22.8)"] --> WF
-  RO["Reactor: one owner (2.22.8)"] --> WF
-  SL -->|"written at round end"| CF
-  CF -->|"read at load"| SL
-  PX --> Board
-  WF --> LS
-  LS --> VO["vanilla objectives:<br/>extinguish, repair, move item"]
-  PL["Players: counted, never assigned"] -.-> LS
-  LG["cwp_board legacy + evidenced restore switches"] -.->|"removed in 2.22.9 (D1)"| LS
-  KB["48 kept restore switches"] -.->|"kept in 2.22.10, decided in 2.23"| LS
+  subgraph B["2.27.0: more than one crew"]
+    C2["Crew 2: an enemy crew,<br/>or the other PvP team"]
+    M["Messages: what happened,<br/>whose it is, who knows of it"]
+  end
+  ST -->|"moved by a tool, behaviour unchanged"| C1
+  C1 --> E["The same code:<br/>board, damage control, combat, medical"]
+  C2 --> E
+  W --> E
+  M -->|"each crew reads only what it knows"| C1
+  M -->|"each crew reads only what it knows"| C2
+  PL["Players: counted and asked, never assigned"] -.-> E
 ```
 
 **How does each version get from plan to your game, and what stops it?**
 
 ```mermaid
 flowchart TD
-  S["Spec and docs first:<br/>ROADMAP, design, CHANGELOG draft"] --> B["Build on dev-2.22, merge"]
+  S["Spec and docs first:<br/>ROADMAP, design, CHANGELOG draft"] --> B["Packages in their own worktrees,<br/>merged on the dev branch"]
   B --> R["Review round"]
   R --> Q{"Important finding?"}
   Q -->|yes| FX["Fix"] --> R
-  Q -->|no| OR{"2.22.7 only: outside rescue<br/>without an important finding?"}
-  OR -->|no| OFF["Ship with outsideretry=false,<br/>stays on this page"]
-  OR -->|"yes, or another version"| C
-  OFF --> C["Commit chore(X.Y.Z):<br/>version, CHANGELOG, memory bank"]
+  Q -->|no| C["Commit chore(X.Y.Z):<br/>version, CHANGELOG, memory bank"]
   C --> H["sh .githooks/pre-commit --range<br/>previous tag..HEAD"]
   H --> HQ{"Tree not clean, or a selected<br/>check failed or skipped?"}
   HQ -->|yes| STOP["Stop: no release; fix, run again"]
@@ -63,7 +56,7 @@ flowchart TD
   U["Game or LuaCs update"] --> CA["Manual full run:<br/>publicize.ps1, then check-all.ps1"]
 ```
 
-## Released in the 2.22 line
+## Released since 2.22
 
 | Version | Date | Theme |
 | --- | --- | --- |
@@ -82,6 +75,45 @@ flowchart TD
 | 2.22.10.1 | 2026-12-21 | Hotfix from the first 2.22.10 round: life-savers brought over the dock, the wearing-off needle as life work with a deadline, the 120 s round clock and its hold (4 switches) |
 | 2.22.10.2 | 2026-12-22 | The life-critical medic: one supply rule, Neurotrauma's data as the source, assistants fetch while the medic operates, surgical stock rows, outpost clinic advice (10 switches) |
 | 2.23.0 | 2026-12-22 | The station is home: household list, station power advice, station defence with an order of answers, cleaning and nests, hauls by crate, residents' help; buying, consent and wiring as the player's choices |
+| 2.23.0.1 | 2026-12-23 | Hotfix: the Steam copy finds its own settings, medical data and presets |
+| 2.25.2 | 2026-12-23 | The crew as teammates: fights back while it repairs, helps and asks players, carries the downed to a bed; every player's own language (five); pistols in peace; routes; every way to play checked in the code |
+
+## 2.26.0: one engine for several crews
+
+**Nothing changes for the player.** Today CWP is written for one crew: about 2,900 static fields hold what that crew knows and does. 2.26.0 moves what
+belongs to a crew into objects, one set per crew, so the same code can later work for a second one. The design and the plan are
+written, and a tool has converted a copy of the whole mod: 2,931 fields, 0 build errors, compared method by method with the original.
+Four steps, each of which leaves the mod working:
+
+1. **The tool, its table and two ratchets** go into the repository (which field belongs to a crew, which exists once).
+2. **Speed:** the stock recount over the item buckets, and one key struct for the paired keys asked every frame. First one round with
+   `cwp_perf`: on 12-22 CWP cost 25 to 35 ms per second, the goal is under 15.
+3. **Convert, one area at a time:** Combat, DamageControl, Medical, Logistics, Board, the rest. Each is proven the same with one crew.
+4. **A new round makes new state objects** instead of resetting old ones. This ends the bugs where a reset forgot a field; a field that
+   nobody reset until now is decided one by one and gets its own changelog line when that changes something.
+
+## 2.27.0: enemy crews and PvP
+
+- **How well enemy crews work together is your choice** (planned: `<EnemyCrew skill="vanilla|trained|veteran">` on the tab Your call),
+  **shipped as vanilla**, where CWP touches nothing. Trained: guns stay manned and fed, the holes that sink them come first. Veteran:
+  also first aid, watertight doors, a retreat when losing. Better teamwork only: no better aim, no knowledge they couldn't have. For
+  human crews of enemy submarines; in multiplayer the host decides.
+- **PvP:** two player crews, each with its own ship, knowledge, chat and report. Until then CWP stays off in PvP.
+- What it takes: "ours" and the main submarine asked of the current crew, every entry from the game knowing whose it is, one stream of
+  messages tagged with whose they are and who knows of them. First a second crew that only watches and logs, then one that acts.
+
+## Left for later by 2.25.2
+
+- **CWP's clock in a single-player pause:** it goes on while the game is paused, so jobs, questions and cooldowns run out. One clock for
+  the whole mod is prepared; it touches some 1,300 places and comes as the last step of a version.
+- **What only a played round can show:** the seconds and distances of the new rules (A-25.1 to A-25.41 in
+  [ARCHITECTURE](docs/ARCHITECTURE.md)), whether the lines to players are too many or too few, idle time after the changes to
+  chores, joined waypoints in big wrecks, whether the crew reaches the armory in time.
+- **Several players, single player, dedicated servers:** checked in the code, never played.
+- **A player and a medic doing CPR on the same patient with Neurotrauma:** what the game makes of both at once is not known.
+- **Texts:** a native speaker for Japanese, Russian and Simplified Chinese; F3's detail lines, the output of the `cwp_` commands and the
+  notes in `priorities.xml` are still Chinese.
+- **Weapons the rule is unsure about:** `inspect.ps1 weapons` lists them; a wrong one is corrected in the data of its mod's adapter.
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
@@ -185,18 +217,16 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 
 **Left for later by 2.23.0, with reasons.**
 
-- **The 48 kept restore switches:** still waiting for a played round (D-10.1); 2.23.0 removed none.
+- **The 48 kept restore switches:** still undecided (D-10.1); 2.23.0 and 2.25.2 removed none.
 - **The station's own guns by the crew:** vanilla's station commander orders the residents; taking them over needs a rule for
   who mans them.
 - **Moving the wounded who can walk, and residents, to safety in an attack:** they are told or left to their own objectives.
-- **Household rows for the alarm, dirt, nests, crates, wiring and purchases in English and Simplified Chinese:** power, oxygen,
-  fuel, stock, water and devices already speak all three languages (`Worded`); these rows are Traditional Chinese.
 - **Care beside a live vent pest:** a patient who isn't urgent may wait 20 to 30 s, because vanilla refuses treatment in a room
   with an enemy after the board granted it.
 - **Tidying against refuelling at sea:** the cap that keeps a granted chore from vanilla's tidying applies at home only.
 - **Automatic buying:** a server always charges a player's own wallet first; it needs a way to charge the crew bank alone.
 
-## 2.23 and later
+## Later (was: 2.23 and later), not yet ordered
 
 **Left for later by 2.22.10.2 (spec §5, the packages and the review), with reasons.**
 
@@ -291,7 +321,6 @@ From the design's gap list, not yet ordered:
 - The outpost's stock estimated while away from home (C9).
 - Economy: read money and the shop, advice only (no trading for you).
 - Bigger crews: a scheduler beyond 6 bots, measured first (B14).
-- Older bot lines through `Lines` in three languages (C7).
 - To revisit: real vanilla orders for posts, one priority table.
 
 ## Not planned

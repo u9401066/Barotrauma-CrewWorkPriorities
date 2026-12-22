@@ -200,7 +200,7 @@ def still(version):
             ('Battle stations, boarding, escorts outside', '戰鬥崗位、登艦、陪同出艙'), ('Your station kept like a home', '把哨站當家照顧'), ('Your orders always win. Off = vanilla.', '你的命令永遠優先，關掉就是原版')]
     for i, (en, zh) in enumerate(rows):
         y = 262 + i * 62; p.dot(72, y + 14, 6, fill=MINT); p.text(92, y + 2, en, 20, INK, True); p.text(92, y + 28, zh, 17.5, SOFT)
-    p.text(56, 676, f'v{version} · needs LuaCs, C# enabled · English / 繁中 / 简中', 15, SOFT)
+    p.text(56, 676, f'v{version} · needs LuaCs, C# enabled · English / 繁中 / 简中 / 日本語 / Русский', 15, SOFT)
     pic = Image.new('RGB', (W * SS, H * SS), BG); q = Pen(pic); scene(q, 5.0); board(q, 5.0)
     img.paste(pic.crop((0, 92 * SS, W * SS, 574 * SS)).resize((int(700 * SS), int(700 * SS * 482 / 640)), Image.LANCZOS), (566 * SS, 84 * SS))
     p.text(916, 640, 'A diagram, not gameplay　示意圖，不是遊戲畫面', 14, SOFT, False, 'mm')
