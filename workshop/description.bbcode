@@ -2,6 +2,9 @@
 
 Bots that split the work like a real crew. One work board takes every task on the ship and gives each to one bot, priced in lives: every life weighs the same (player = bot), nobody is sent to become a second casualty, and players are counted but never assigned. [b]Your orders always win.[/b] Switch any feature off and vanilla does that work.
 
+[i]How one task reaches one bot (a diagram of the code):[/i]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img]
+
 [h2]Requires[/h2]
 [list]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, with C# allowed
@@ -21,6 +24,10 @@ Bots that split the work like a real crew. One work board takes every task on th
 [*][b]Departure[/b] (new in 2.22.10): once you hold the helm in port, bots outside are called back; whoever is missing is named with a reason
 [*][b]Crew[/b]: bots know only what the crew could know; personalities; radio free in calm, limited in a crisis
 [/list]
+[i]Diagrams of the code, not screenshots:[/i]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/medical-care.png[/img]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/combat.png[/img]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/home-port.png[/img]
 
 [h2]Settings[/h2]
 ESC → [b]CWP Settings[/b]: tabs per system, labels in your language, presets (vanilla, balanced, autonomy). Your choices live in ModConfigs/CrewWorkPriorities/settings.xml and survive updates. On a dedicated server: cwp_config.
@@ -45,6 +52,9 @@ Source, changelog, docs: [url=https://github.com/u9401066/Barotrauma-CrewWorkPri
 
 NPC 像真正的船員一樣分工。一個工作板接下船上每件工作、交給一個 NPC，用人命計價：每條命一樣重（玩家 = NPC），不派人去變成第二個傷患，玩家算人手但從不被指派。[b]你的命令永遠優先。[/b]任何功能關掉就交給原版。
 
+[i]一件工作怎麼交到一個 NPC 手上（程式碼示意圖）：[/i]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img]
+
 [h2]需求[/h2]
 [list]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma（LuaCs）[/url]，啟用並允許執行 C#
@@ -64,6 +74,10 @@ NPC 像真正的船員一樣分工。一個工作板接下船上每件工作、�
 [*][b]出港[/b]（2.22.10 新增）：你在港內握住舵，在外面的 NPC 被叫回船，沒回來的人點名並說明原因
 [*][b]船員[/b]：只知道船員能知道的事、有個性、平靜時無線電自由，危機時才限制
 [/list]
+[i]依程式碼繪製的示意圖，不是截圖：[/i]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/medical-care.png[/img]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/combat.png[/img]
+[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/home-port.png[/img]
 
 [h2]設定[/h2]
 ESC → [b]CWP 設定[/b]：依系統分頁、你的語言、預設組合（原版、平衡、全自動）。你的選擇存在 ModConfigs/CrewWorkPriorities/settings.xml，更新不會蓋掉。專用伺服器用 cwp_config。

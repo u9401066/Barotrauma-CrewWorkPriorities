@@ -9,6 +9,7 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 | `changenote.txt` | **this release only** (English, then Traditional Chinese), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
 | `../CrewWorkPriorities/PreviewImage.png` | the preview, drawn by `tools/make-preview.ps1` (1280x720) | a PNG of at most 1 MiB |
+| `../docs/images/cards/*.png` | the gallery images: one card per rendered diagram (see [Gallery images](#gallery-images)) | 1920x1080, at most 1 MiB each |
 
 The pre-commit hook's STEAM check enforces the limits whenever one of these files is staged. Steam keeps at most 8,000
 characters of a description or a change note (Ref R141); 7,800 bytes stays under that whether Steam counts characters
@@ -29,7 +30,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    - Title: `Crew Work Priorities — coordinated AI crew`
    - Description: paste `workshop/description.bbcode`
    - Tags: `gameplay mechanics` and `qol` (the game's tag ids, `Workshop.cs` :42 and :46, Ref R140)
-   - Preview: `PreviewImage.png`; screenshots: see below
+   - Preview: `PreviewImage.png`; the gallery images and screenshots are added on the Workshop page (below)
    - Visibility: **Unlisted / Friends only** for the first upload; test it, then switch to Public on the workshop page.
    - Change notes: paste `workshop/changenote.txt` (this release only)
 4. After the first upload, the game writes the workshop id (`steamworkshopid`) into its copy of `filelist.xml`. Copy that
@@ -39,6 +40,39 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定：…` and `[CWP 相容]`.
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
+
+## Gallery images
+
+The game's publish tab takes only the preview. The gallery is edited on the Workshop item's page in Steam: **Add/edit
+images & videos**, upload the cards in the order below, then save. Each card is a 1920x1080 PNG
+under 1 MiB, made from a rendered diagram and labelled "Diagram / 示意圖": drawings of the code at that version, never
+screenshots (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-visual.md) Article 8).
+
+| Order | Card | Title | 標題 |
+| --- | --- | --- | --- |
+| 1 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個 bot 手上 |
+| 2 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
+| 3 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
+| 4 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
+| 5 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
+| 6 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
+| 7 | `docs/images/cards/state-machines.png` | The state machines and their hand-overs | 狀態機與交接 |
+| 8 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+
+The description shows four of the rendered diagrams (`docs/images/<name>.png`, not the cards) through
+`[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/<name>.png[/img]`: work-board,
+medical-care, combat, home-port. Those links read the `main` branch on GitHub, so push the release before pasting the
+description; a diagram that is not on `main` yet shows as a broken image.
+
+**When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
+
+```powershell
+powershell.exe -NoProfile -File tools\render-diagrams.ps1 -Only work-board    # or no -Only for every source
+powershell.exe -NoProfile -File tools\make-cards.ps1 -Only work-board
+```
+
+Commit the source with its PNG, its card and both manifests (the hook's `DIAGRAMS` check); after the release, replace
+that card in the gallery. The source format is in [docs/diagrams/README.md](../docs/diagrams/README.md).
 
 ## Screenshots for the owner to take
 
