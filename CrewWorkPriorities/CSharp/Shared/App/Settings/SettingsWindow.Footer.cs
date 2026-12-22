@@ -71,6 +71,8 @@ namespace CrewWorkPriorities
             applyButton = Button(bar, 0.17f, "", Apply);
             discardButton = Button(bar, 0.13f, Text("cwpmenu.discard", "放棄修改"), Discard);
             resetAllButton = Button(bar, 0.12f, Text("cwpmenu.resetall", "全部重設"), ResetAll);
+            // 2.25.0: the tab's page is about half as wide as the window: the presets go on a second row.
+            if (inTab) { bar = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.05f), main.RectTransform), isHorizontal: true, childAnchor: Anchor.CenterLeft) { Stretch = true, RelativeSpacing = 0.008f }; }
             presetDrop = new GUIDropDown(new RectTransform(new Vector2(0.15f, 1f), bar.RectTransform), Text("cwpmenu.preset.pick", "預設組合…"), elementCount: 4);
             foreach (var name in SettingsPresets.Names.Append("prev")) { presetDrop.AddItem(PresetName(name), name); }
             presetButton = Button(bar, 0.16f, Text("cwpmenu.preset.apply", "套用預設組合"), () =>
@@ -78,8 +80,10 @@ namespace CrewWorkPriorities
                 if (presetDrop.SelectedData is string name) { AskPreset(name); }
             });
             retryButton = Button(bar, 0.1f, Text("cwpmenu.retry", "重試"), Retry);
-            var close = Button(bar, 0.1f, Text("cwpmenu.close", "關閉"), Closed);
-            GUITextBlock.AutoScaleAndNormalize(new[] { applyButton, discardButton, resetAllButton, presetButton, retryButton, close }.Select(b => b.TextBlock));
+            var buttons = new List<GUIButton> { applyButton, discardButton, resetAllButton, presetButton, retryButton };
+            // The tab's page is closed by the settings menu's own button.
+            if (!inTab) { buttons.Add(Button(bar, 0.1f, Text("cwpmenu.close", "關閉"), Closed)); }
+            GUITextBlock.AutoScaleAndNormalize(buttons.Select(b => b.TextBlock));
             new GUITextBlock(new RectTransform(new Vector2(1f, 0.03f), main.RectTransform), Text("cwpmenu.discardnote", "未套用的修改在關閉時會丟掉"),
                 textColor: GUIStyle.TextColorDim, font: GUIStyle.SmallFont) { CanBeFocused = false };
         }

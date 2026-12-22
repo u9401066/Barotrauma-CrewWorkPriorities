@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.0 S1. LuaCs reads this file INSTEAD of looking for CSharp/ and Lua/ by itself, so everything CWP runs is named here;
+     without the <Assembly> and <Lua> lines the mod would not run at all. They declare what LuaCs found by itself before (the
+     same files in the same order under the same names; checked with LuaCs 1.0.125's own parser). A new folder with code
+     (CSharp/Client, CSharp/Server, bin, another Lua folder) needs a line here.
+     Config: the settings the main menu shows under Settings > Mod Settings (App/Settings/MainMenuStore.cs). -->
+<ModConfig>
+  <Assembly Folder="%ModDir%/CSharp/Shared" IsScript="true" FriendlyName="InternalsAwareAssembly" Name="CSharp/Client" Target="Client" />
+  <Assembly Folder="%ModDir%/CSharp/Shared" IsScript="true" FriendlyName="InternalsAwareAssembly" Name="CSharp/Server" Target="Server" />
+  <Lua Folder="%ModDir%/Lua/Autorun" IsAutorun="true" LoadPriority="1" Name="LegacyAutorun" />
+  <Config File="%ModDir%/Config/MainMenu.xml" Target="Client" />
+</ModConfig>

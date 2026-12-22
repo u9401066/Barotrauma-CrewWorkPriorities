@@ -1,0 +1,885 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/inspect.ps1 docs (tools/mainmenu.py) from the settings schema. Do not edit by hand.
+     What the main menu (Settings > Mod Settings) shows of CWP; see App/Settings/MainMenuStore.cs. -->
+<Configuration>
+  <Settings>
+    <Category Name="overview.root">
+      <Setting Name="enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="choices.HomeFixes">
+      <Setting Name="homefixes.wiring" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="choices.Purchase">
+      <Setting Name="purchase.mode" Type="listString" Value="off" AllowChangesWhileExecuting="false"><Values><Value Value="off" /><Value Value="ask" /></Values></Setting>
+      <Setting Name="purchase.cap" Type="rangeInt" Value="1000" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="purchase.keep" Type="int" Value="3000" AllowChangesWhileExecuting="false" />
+      <Setting Name="purchase.lifesaving" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="purchase.fuel" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="purchase.materials" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="choices.Consent">
+      <Setting Name="consent.mode" Type="listString" Value="lie" AllowChangesWhileExecuting="false"><Values><Value Value="lie" /><Value Value="ask" /><Value Value="critical" /></Values></Setting>
+    </Category>
+    <Category Name="board.ActuatorFixes">
+      <Setting Name="actuatorfixes.labels" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.BoardFixes">
+      <Setting Name="boardfixes.record" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="boardfixes.dockscope" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="boardfixes.solvemax" Type="rangeFloat" Value="5" Min="1" Max="60" Steps="60" AllowChangesWhileExecuting="false" />
+      <Setting Name="boardfixes.pathsperframe" Type="rangeFloat" Value="2" Min="1" Max="10" Steps="10" AllowChangesWhileExecuting="false" />
+      <Setting Name="boardfixes.idlewalk" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.HandoverFixes">
+      <Setting Name="handoverfixes.budgetwindow" Type="rangeFloat" Value="60" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+      <Setting Name="handoverfixes.budgetseconds" Type="rangeFloat" Value="20" Min="3" Max="300" Steps="149" AllowChangesWhileExecuting="false" />
+      <Setting Name="handoverfixes.watchfactor" Type="rangeFloat" Value="3" Min="1.5" Max="10" Steps="86" AllowChangesWhileExecuting="false" />
+      <Setting Name="handoverfixes.watchslack" Type="rangeFloat" Value="10" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="handoverfixes.leftgap" Type="rangeFloat" Value="60" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.KnowingFixes">
+      <Setting Name="knowingfixes.stalehold" Type="rangeFloat" Value="300" Min="60" Max="1800" Steps="88" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.MachineFixes">
+      <Setting Name="machinefixes.orderask" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.root">
+      <Setting Name="disableunlisted" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="toppriority" Type="float" Value="59" AllowChangesWhileExecuting="false" />
+      <Setting Name="step" Type="rangeFloat" Value="3" Min="0.5" Max="20" Steps="99" AllowChangesWhileExecuting="false" />
+      <Setting Name="minpriority" Type="float" Value="5" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatrange" Type="float" Value="6000" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Minds">
+      <Setting Name="minds.strength" Type="rangeFloat" Value="0.5" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="minds.refuse" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="minds.orders" Type="listString" Value="line" AllowChangesWhileExecuting="false"><Values><Value Value="line" /><Value Value="vanilla" /></Values></Setting>
+      <Setting Name="minds.lines" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Board">
+      <Setting Name="board.mode" Type="listString" Value="on" AllowChangesWhileExecuting="false"><Values><Value Value="on" /><Value Value="shadow" /><Value Value="off" /></Values></Setting>
+      <Setting Name="board.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="board.backlog" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="board.backloggap" Type="rangeFloat" Value="30" Min="10" Max="300" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="board.smallcrew" Type="rangeInt" Value="6" Min="1" Max="16" Steps="16" AllowChangesWhileExecuting="false" />
+      <Setting Name="board.strikes" Type="rangeInt" Value="3" Min="1" Max="10" Steps="10" AllowChangesWhileExecuting="false" />
+      <Setting Name="board.log" Type="listString" Value="changes" AllowChangesWhileExecuting="false"><Values><Value Value="changes" /><Value Value="all" /><Value Value="off" /></Values></Setting>
+    </Category>
+    <Category Name="board.Awareness">
+      <Setting Name="awareness.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.hearing" Type="rangeFloat" Value="600" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.shout" Type="rangeFloat" Value="800" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.skill" Type="rangeFloat" Value="60" Min="0" Max="200" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.skillrange" Type="rangeFloat" Value="1000" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.playerreports" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.awayalerts" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.chatinterval" Type="rangeFloat" Value="2" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.chatperbot" Type="rangeFloat" Value="8" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="awareness.playercalls" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Senses">
+      <Setting Name="senses.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.doors" Type="rangeFloat" Value="400" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.walls" Type="rangeFloat" Value="3" Min="1" Max="100" Steps="100" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.smell" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.spread" Type="rangeFloat" Value="0.3" Min="0.01" Max="1" Steps="100" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.leak" Type="rangeFloat" Value="0.02" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.smellat" Type="rangeFloat" Value="0.05" Min="0.001" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.clear" Type="rangeFloat" Value="0.02" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.blast" Type="rangeFloat" Value="4" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="senses.knock" Type="rangeFloat" Value="1500" Min="0" Max="10000" Steps="101" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Dispatch">
+      <Setting Name="dispatch.reactorhands" Type="rangeInt" Value="1" Min="1" Max="3" Steps="3" AllowChangesWhileExecuting="false" />
+      <Setting Name="dispatch.pumphands" Type="rangeInt" Value="1" Min="0" Max="2" Steps="3" AllowChangesWhileExecuting="false" />
+      <Setting Name="dispatch.hold" Type="rangeFloat" Value="10" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="dispatch.horizon" Type="rangeFloat" Value="600" Min="60" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="dispatch.activate" Type="rangeFloat" Value="0" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Investigate">
+      <Setting Name="investigate.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="investigate.priority" Type="float" Value="50" AllowChangesWhileExecuting="false" />
+      <Setting Name="investigate.noise" Type="float" Value="40" AllowChangesWhileExecuting="false" />
+      <Setting Name="investigate.timeout" Type="rangeFloat" Value="90" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Teamwork">
+      <Setting Name="teamwork.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.takeover" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.supply" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.stretcher" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.clearpath" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.medicsupply" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.ammoshare" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.skillgap" Type="rangeFloat" Value="25" Min="5" Max="80" Steps="76" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.range" Type="rangeFloat" Value="30" Min="5" Max="100" Steps="96" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.DamageFixes">
+      <Setting Name="damagefixes.fireclockmax" Type="rangeFloat" Value="120" Min="20" Max="600" Steps="117" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.IncidentFixes">
+      <Setting Name="incidentfixes.checklist" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.recovery" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.recoverydoors" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.recoverydeadline" Type="rangeFloat" Value="600" Min="120" Max="3600" Steps="175" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.ShipFixes">
+      <Setting Name="shipfixes.ascend" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.ascendat" Type="rangeFloat" Value="600" Min="60" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.ascendflood" Type="rangeFloat" Value="0.5" Min="0.1" Max="1" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.airalert" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.playersuitahead" Type="rangeFloat" Value="120" Min="30" Max="600" Steps="115" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.edgememory" Type="rangeFloat" Value="300" Min="60" Max="1800" Steps="88" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.evacmargin" Type="rangeFloat" Value="15" Min="5" Max="60" Steps="56" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.pressuredoors" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.doorhorizon" Type="rangeFloat" Value="120" Min="30" Max="600" Steps="115" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.brokenlink" Type="rangeFloat" Value="0" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.suitminutes" Type="rangeFloat" Value="5" Min="1" Max="30" Steps="30" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.readydevices" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="shipfixes.powerfeed" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Crisis">
+      <Setting Name="crisis.floodeta" Type="float" Value="60" AllowChangesWhileExecuting="false" />
+      <Setting Name="crisis.breachesperhand" Type="float" Value="3" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Extinguishers">
+      <Setting Name="extinguishers.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="extinguishers.swapbelow" Type="rangeFloat" Value="50" Min="5" Max="95" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="extinguishers.priority" Type="float" Value="20" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.FireTeam">
+      <Setting Name="fireteam.minteam" Type="rangeInt" Value="2" Min="1" Max="6" Steps="6" AllowChangesWhileExecuting="false" />
+      <Setting Name="fireteam.holdback" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.FireSafety">
+      <Setting Name="firesafety.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.standoff" Type="rangeFloat" Value="60" Min="0" Max="200" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.exposure" Type="rangeFloat" Value="1" Min="0.5" Max="5" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.escapemargin" Type="rangeFloat" Value="5" Min="2" Max="20" Steps="19" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.fightvitality" Type="rangeFloat" Value="60" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.firetime" Type="rangeFloat" Value="20" Min="5" Max="120" Steps="116" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.reentry" Type="rangeFloat" Value="6" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.touch" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="firesafety.contain" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.FoamGrenade">
+      <Setting Name="foamgrenade.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="foamgrenade.minbreaches" Type="float" Value="3" AllowChangesWhileExecuting="false" />
+      <Setting Name="foamgrenade.radius" Type="rangeFloat" Value="600" Min="100" Max="2000" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="foamgrenade.cooldown" Type="float" Value="20" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Meltdown">
+      <Setting Name="meltdown.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="meltdown.margin" Type="rangeFloat" Value="250" Min="0" Max="1000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="meltdown.lead" Type="rangeFloat" Value="10" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.ReactorFuel">
+      <Setting Name="reactorfuel.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.low" Type="rangeFloat" Value="10" Min="1" Max="50" Steps="50" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.lead" Type="rangeFloat" Value="75" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.fresh" Type="rangeFloat" Value="50" Min="10" Max="100" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.relieve" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.balance" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.reserve" Type="rangeFloat" Value="20" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.reserverods" Type="rangeFloat" Value="2" Min="0" Max="20" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.warn" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.wait" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.burnup" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.leftovers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.minleft" Type="rangeFloat" Value="0.5" Min="0" Max="10" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.burndown" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.putaway" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.warden" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.horizon" Type="rangeFloat" Value="180" Min="60" Max="1200" Steps="115" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.leash" Type="rangeFloat" Value="45" Min="10" Max="120" Steps="111" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.margin" Type="rangeFloat" Value="15" Min="5" Max="60" Steps="56" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.swapat" Type="rangeFloat" Value="1" Min="0.5" Max="10" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.lastswapat" Type="rangeFloat" Value="5" Min="0.5" Max="30" Steps="149" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.stage" Type="listString" Value="auto" AllowChangesWhileExecuting="false"><Values><Value Value="auto" /><Value Value="pocket" /><Value Value="cabinet" /></Values></Setting>
+      <Setting Name="reactorfuel.stagewalk" Type="rangeFloat" Value="8" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="reactorfuel.chain" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.WeldReach">
+      <Setting Name="weldreach.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.maxwait" Type="rangeFloat" Value="90" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.foam" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.outside" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.clear" Type="rangeFloat" Value="20" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.maxspeed" Type="rangeFloat" Value="1.5" Min="0" Max="20" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.recheck" Type="rangeFloat" Value="600" Min="30" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="weldreach.hazards" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.SealGuard">
+      <Setting Name="sealguard.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.reach" Type="rangeFloat" Value="4" Min="0" Max="15" Steps="16" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.ballastwelders" Type="rangeInt" Value="1" Min="1" Max="3" Steps="3" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.roomwelders" Type="rangeInt" Value="2" Min="1" Max="5" Steps="5" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.bigroomwelders" Type="rangeInt" Value="3" Min="1" Max="5" Steps="5" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.bigroom" Type="rangeFloat" Value="25" Min="1" Max="1000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.maxwelders" Type="rangeInt" Value="6" Min="1" Max="20" Steps="20" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.force" Type="rangeFloat" Value="90" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.lastresort" Type="rangeFloat" Value="15" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.maxwait" Type="rangeFloat" Value="120" Min="0" Max="1800" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="sealguard.buoyancyrisk" Type="rangeFloat" Value="300" Min="0" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Hazards">
+      <Setting Name="hazards.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.fire" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.pressure" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.traps" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.turrets" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.learn" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.memory" Type="rangeFloat" Value="60" Min="5" Max="600" Steps="120" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.depthmargin" Type="rangeFloat" Value="50" Min="0" Max="500" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.aboard" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.dose" Type="rangeFloat" Value="50" Min="0" Max="200" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="hazards.emitters" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Dangers">
+      <Setting Name="dangers.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="dangers.margin" Type="rangeFloat" Value="150" Min="0" Max="1000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="dangers.memory" Type="rangeFloat" Value="600" Min="30" Max="7200" Steps="144" AllowChangesWhileExecuting="false" />
+      <Setting Name="dangers.radius" Type="rangeFloat" Value="150" Min="50" Max="1000" Steps="96" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.SuitChoice">
+      <Setting Name="suitchoice.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="suitchoice.keep" Type="rangeFloat" Value="0.6" Min="0.1" Max="1" Steps="91" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.SuitRun">
+      <Setting Name="suitrun.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="suitrun.margin" Type="rangeFloat" Value="2" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="suitrun.avoid" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Toolkit">
+      <Setting Name="toolkit.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Recharge">
+      <Setting Name="recharge.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="recharge.priority" Type="float" Value="22" AllowChangesWhileExecuting="false" />
+      <Setting Name="recharge.below" Type="rangeFloat" Value="60" Min="1" Max="95" Steps="95" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Upkeep">
+      <Setting Name="upkeep.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.overhaul" Type="rangeFloat" Value="95" Min="0" Max="99" Steps="100" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.overhaulpriority" Type="float" Value="14" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.overhaulhands" Type="rangeInt" Value="2" Min="1" Max="20" Steps="20" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.round" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.interval" Type="rangeFloat" Value="600" Min="60" Max="7200" Steps="144" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.roundpriority" Type="float" Value="28" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.restock" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.restockextra" Type="rangeInt" Value="3" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.medkeep" Type="rangeInt" Value="4" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="upkeep.restockpriority" Type="float" Value="26" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.OutsideRescue">
+      <Setting Name="outsiderescue.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="outsiderescue.range" Type="rangeFloat" Value="15000" Min="500" Max="30000" Steps="149" AllowChangesWhileExecuting="false" />
+      <Setting Name="outsiderescue.hostilegap" Type="rangeFloat" Value="1500" Min="0" Max="10000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="outsiderescue.grip" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="outsiderescue.fullphysics" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Doorways">
+      <Setting Name="doorways.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.courtesy" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.patrol" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.closebehind" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.delay" Type="rangeFloat" Value="20" Min="3" Max="600" Steps="120" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.priority" Type="float" Value="45" AllowChangesWhileExecuting="false" />
+      <Setting Name="doorways.idlespread" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.SelfRescue">
+      <Setting Name="selfrescue.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.cutdoors" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.cutwalls" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.breachafter" Type="rangeInt" Value="3" Min="2" Max="10" Steps="9" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.blockseconds" Type="rangeFloat" Value="90" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.clearitems" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.nudge" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="selfrescue.routes" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="damage.Swimming">
+      <Setting Name="swimming.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.CareFixes">
+      <Setting Name="carefixes.craftincrisis" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.coverwait" Type="rangeFloat" Value="60" Min="30" Max="180" Steps="76" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.casualtysettle" Type="rangeFloat" Value="20" Min="5" Max="120" Steps="116" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.casualtymargin" Type="rangeFloat" Value="10" Min="0" Max="40" Steps="41" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.bringacross" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.wearoff" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.roundclock" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.holdround" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.urgentonly" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.cutinarrest" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.makeroom" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.prepurgent" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.propofol" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.surgerycraft" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carefixes.clinic" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Husks">
+      <Setting Name="husks.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.meleeguard" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.finish" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.announce" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.craft" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.stock" Type="rangeInt" Value="1" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.stockpriority" Type="float" Value="40" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.antibiotics" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="husks.prevent" Type="listString" Value="contact" AllowChangesWhileExecuting="false"><Values><Value Value="contact" /><Value Value="all" /><Value Value="off" /></Values></Setting>
+      <Setting Name="husks.maxorgandamage" Type="rangeFloat" Value="40" Min="0" Max="200" Steps="101" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Injuries">
+      <Setting Name="injuries.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="injuries.every" Type="rangeFloat" Value="5" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Bans">
+      <Setting Name="bans.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="bans.stores" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="bans.loot" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.MedReport">
+      <Setting Name="medreport.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medreport.diagnose" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medreport.interval" Type="rangeFloat" Value="180" Min="0" Max="1800" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="medreport.gap" Type="rangeFloat" Value="45" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+      <Setting Name="medreport.standby" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medreport.outsiders" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.BuddyAid">
+      <Setting Name="buddyaid.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.doors" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.toair" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.breathe" Type="rangeFloat" Value="60" Min="31" Max="100" Steps="70" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.far" Type="rangeFloat" Value="30" Min="1" Max="200" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="buddyaid.awake" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Passengers">
+      <Setting Name="passengers.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.guard" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.care" Type="listString" Value="report" AllowChangesWhileExecuting="false"><Values><Value Value="report" /><Value Value="full" /></Values></Setting>
+      <Setting Name="passengers.reserve" Type="rangeInt" Value="2" Min="0" Max="20" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.urgent" Type="rangeFloat" Value="40" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.dwellers" Type="listString" Value="care" AllowChangesWhileExecuting="false"><Values><Value Value="none" /><Value Value="report" /><Value Value="air" /><Value Value="care" /></Values></Setting>
+      <Setting Name="passengers.dispatch" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.airlife" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="passengers.mission" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.RescueGate">
+      <Setting Name="rescuegate.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="rescuegate.wait" Type="rangeFloat" Value="60" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Resuscitation">
+      <Setting Name="resuscitation.cpr" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.lifefirst" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.watch" Type="rangeFloat" Value="10" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.mission" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.holdguns" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.runner" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.fetchwithin" Type="rangeFloat" Value="15" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="resuscitation.callwait" Type="rangeFloat" Value="20" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Medical">
+      <Setting Name="medical.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.safeblood" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.leftovers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.kit" Type="rangeFloat" Value="2" Min="0" Max="20" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.craft" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.steps" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.chains" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.salvage" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.salvagemax" Type="rangeFloat" Value="300" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.salvagewait" Type="rangeFloat" Value="300" Min="0" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.learn" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.foreignweight" Type="rangeFloat" Value="0.6" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.settle" Type="rangeFloat" Value="8" Min="4" Max="30" Steps="27" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.derive" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.derivedweight" Type="rangeFloat" Value="0.5" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.verify" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="medical.caregivers" Type="listString" Value="profile" AllowChangesWhileExecuting="false"><Values><Value Value="profile" /><Value Value="skill" /></Values></Setting>
+    </Category>
+    <Category Name="medical.Rounds">
+      <Setting Name="rounds.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="rounds.interval" Type="rangeFloat" Value="300" Min="30" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="rounds.every" Type="rangeFloat" Value="600" Min="60" Max="7200" Steps="144" AllowChangesWhileExecuting="false" />
+      <Setting Name="rounds.examine" Type="rangeFloat" Value="3" Min="1" Max="30" Steps="30" AllowChangesWhileExecuting="false" />
+      <Setting Name="rounds.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="rounds.passengers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.BloodBank">
+      <Setting Name="bloodbank.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="bloodbank.perperson" Type="rangeInt" Value="2" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="bloodbank.oneg" Type="rangeInt" Value="2" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="bloodbank.cooldown" Type="rangeFloat" Value="600" Min="300" Max="3600" Steps="166" AllowChangesWhileExecuting="false" />
+      <Setting Name="bloodbank.players" Type="listString" Value="never" AllowChangesWhileExecuting="false"><Values><Value Value="never" /><Value Value="ask" /></Values></Setting>
+      <Setting Name="bloodbank.passengers" Type="listString" Value="emergency" AllowChangesWhileExecuting="false"><Values><Value Value="emergency" /><Value Value="never" /></Values></Setting>
+    </Category>
+    <Category Name="medical.Scanner">
+      <Setting Name="scanner.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.priority" Type="float" Value="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.helmet" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.wait" Type="rangeFloat" Value="90" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.spares" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.below" Type="rangeFloat" Value="80" Min="1" Max="85" Steps="85" AllowChangesWhileExecuting="false" />
+      <Setting Name="scanner.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Surgery">
+      <Setting Name="surgery.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.ventilate" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.shock" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.surgery" Type="listString" Value="downed" AllowChangesWhileExecuting="false"><Values><Value Value="off" /><Value Value="downed" /><Value Value="all" /></Values></Setting>
+      <Setting Name="surgery.walk" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.lie" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.stretcher" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.fullphysics" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.tellplayers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.reach" Type="rangeFloat" Value="0.75" Min="0.3" Max="0.95" Steps="131" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.keep" Type="rangeFloat" Value="0.9" Min="0.3" Max="1" Steps="141" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.margin" Type="rangeFloat" Value="20" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.wait" Type="rangeFloat" Value="180" Min="30" Max="900" Steps="88" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.recall" Type="rangeFloat" Value="600" Min="60" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.cooldown" Type="rangeFloat" Value="60" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.surgeryeta" Type="rangeFloat" Value="60" Min="10" Max="600" Steps="119" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.operate" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.inplace" Type="listString" Value="unconscious" AllowChangesWhileExecuting="false"><Values><Value Value="unconscious" /><Value Value="never" /></Values></Setting>
+      <Setting Name="surgery.skillopen" Type="rangeFloat" Value="30" Min="30" Max="100" Steps="71" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.skilldeep" Type="rangeFloat" Value="45" Min="45" Max="100" Steps="56" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.kit" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.closeup" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.closeupdelay" Type="rangeFloat" Value="6" Min="3" Max="15" Steps="13" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.shockabort" Type="rangeFloat" Value="25" Min="10" Max="30" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.maxattempts" Type="rangeInt" Value="2" Min="1" Max="4" Steps="4" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.outsiders" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.arrestfirst" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="surgery.prep" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Triage">
+      <Setting Name="triage.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="triage.soon" Type="rangeFloat" Value="60" Min="10" Max="300" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="triage.horizon" Type="rangeFloat" Value="180" Min="60" Max="600" Steps="109" AllowChangesWhileExecuting="false" />
+      <Setting Name="triage.vitals" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="triage.arrest" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="medical.Watch">
+      <Setting Name="watch.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="watch.rise" Type="rangeFloat" Value="1" Min="0.1" Max="30" Steps="150" AllowChangesWhileExecuting="false" />
+      <Setting Name="watch.hold" Type="rangeFloat" Value="60" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="watch.recheck" Type="rangeFloat" Value="120" Min="30" Max="1800" Steps="89" AllowChangesWhileExecuting="false" />
+      <Setting Name="watch.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="watch.reserve" Type="rangeInt" Value="1" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.CombatFixes">
+      <Setting Name="combatfixes.standasideall" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.stayrange" Type="rangeFloat" Value="80" Min="10" Max="300" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.stayhold" Type="rangeFloat" Value="30" Min="5" Max="300" Steps="149" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.lanerange" Type="rangeFloat" Value="100" Min="20" Max="500" Steps="97" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.lanewidth" Type="rangeFloat" Value="1" Min="0.5" Max="5" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.armoryammo" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.IncidentFixes">
+      <Setting Name="incidentfixes.enemyvessel" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.salvage" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.salvagewrecks" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.range" Type="rangeFloat" Value="200" Min="50" Max="1000" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.silentafter" Type="rangeFloat" Value="45" Min="10" Max="300" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.boardhands" Type="rangeFloat" Value="2" Min="1" Max="4" Steps="4" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.salvagehands" Type="rangeFloat" Value="2" Min="1" Max="6" Steps="6" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.salvagetime" Type="rangeFloat" Value="600" Min="60" Max="3600" Steps="72" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.salvageminprice" Type="rangeFloat" Value="200" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.waterrange" Type="rangeFloat" Value="30" Min="10" Max="100" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="incidentfixes.cluehorizon" Type="rangeFloat" Value="600" Min="120" Max="1800" Steps="85" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.AmmoStock">
+      <Setting Name="ammostock.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="ammostock.merge" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="ammostock.topup" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="ammostock.make" Type="listString" Value="auto" AllowChangesWhileExecuting="false"><Values><Value Value="auto" /><Value Value="recycle" /><Value Value="off" /></Values></Setting>
+      <Setting Name="ammostock.reserve" Type="rangeFloat" Value="1" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="ammostock.scrapcrates" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="ammostock.priority" Type="float" Value="30" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.Armory">
+      <Setting Name="armory.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="armory.mincombat" Type="float" Value="30" AllowChangesWhileExecuting="false" />
+      <Setting Name="armory.returnafter" Type="float" Value="60" AllowChangesWhileExecuting="false" />
+      <Setting Name="armory.returnpriority" Type="float" Value="20" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.Sidearm">
+      <Setting Name="sidearm.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.priority" Type="float" Value="24" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.ammo" Type="rangeInt" Value="1" Min="0" Max="5" Steps="6" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.maxrank" Type="rangeInt" Value="9" Min="0" Max="99" Steps="100" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.lock" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.margin" Type="rangeFloat" Value="25" Min="0" Max="500" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="sidearm.peace" Type="listString" Value="sidearm" AllowChangesWhileExecuting="false"><Values><Value Value="sidearm" /><Value Value="best" /></Values></Setting>
+      <Setting Name="sidearm.guards" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.BattleDoors">
+      <Setting Name="battledoors.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="battledoors.hatches" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="battledoors.reopen" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="battledoors.delay" Type="rangeFloat" Value="3" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="battledoors.reopendelay" Type="rangeFloat" Value="20" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.CloseCombat">
+      <Setting Name="closecombat.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.warn" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.meleeslots" Type="rangeInt" Value="1" Min="0" Max="5" Steps="6" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.risk" Type="rangeFloat" Value="0.05" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.playerrisk" Type="rangeFloat" Value="0" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.closerange" Type="rangeFloat" Value="300" Min="0" Max="2000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.gate" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.discipline" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.minhit" Type="rangeFloat" Value="0.15" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.turretmargin" Type="rangeFloat" Value="250" Min="0" Max="2000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.pierce" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.fireline" Type="listString" Value="outside" AllowChangesWhileExecuting="false"><Values><Value Value="outside" /><Value Value="all" /><Value Value="off" /></Values></Setting>
+      <Setting Name="closecombat.roomshooters" Type="rangeInt" Value="2" Min="0" Max="5" Steps="6" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.crowd" Type="rangeInt" Value="3" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.crowdrisk" Type="rangeFloat" Value="0.02" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.toolsdown" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.tooclose" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="closecombat.rearaid" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.Kills">
+      <Setting Name="kills.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="kills.players" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="kills.merge" Type="rangeFloat" Value="2" Min="0" Max="15" Steps="16" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.FieldsOfFire">
+      <Setting Name="fieldsoffire.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="fieldsoffire.reach" Type="rangeFloat" Value="1" Min="0.25" Max="3" Steps="139" AllowChangesWhileExecuting="false" />
+      <Setting Name="fieldsoffire.grace" Type="rangeFloat" Value="45" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="fieldsoffire.hold" Type="rangeFloat" Value="40" Min="5" Max="110" Steps="106" AllowChangesWhileExecuting="false" />
+      <Setting Name="fieldsoffire.large" Type="rangeFloat" Value="300" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="fieldsoffire.sight" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="combat.Gunnery">
+      <Setting Name="gunnery.watch" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.watchpriority" Type="float" Value="50" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.shift" Type="rangeFloat" Value="480" Min="0" Max="7200" Steps="145" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.swap" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.swaprange" Type="rangeFloat" Value="800" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.swapskill" Type="rangeFloat" Value="10" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.hold" Type="rangeFloat" Value="15" Min="3" Max="120" Steps="118" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.combatgunners" Type="rangeInt" Value="6" Min="0" Max="20" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.combatpriority" Type="float" Value="59.2" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.repairshare" Type="rangeFloat" Value="0.4" Min="0" Max="0.9" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.crisisshare" Type="rangeFloat" Value="0.6" Min="0" Max="0.9" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.ammorunner" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.lowammo" Type="rangeFloat" Value="25" Min="1" Max="90" Steps="90" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.shootrocks" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.sweep" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.ahead" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.callouts" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.bossstrength" Type="rangeFloat" Value="800" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.bossrange" Type="rangeFloat" Value="90" Min="20" Max="300" Steps="141" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.plan" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.planhold" Type="rangeFloat" Value="12" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.switchcost" Type="rangeFloat" Value="8" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.sectorhold" Type="rangeFloat" Value="10" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="gunnery.second" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.StockFixes">
+      <Setting Name="stockfixes.bulkhaul" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.bulkmin" Type="rangeFloat" Value="6" Min="2" Max="60" Steps="59" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.assign" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.armorykey" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.ledger" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.advisebuy" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.storage" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.surgical" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.homelist" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.triphours" Type="rangeFloat" Value="1" Min="0.25" Max="6" Steps="116" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.HomeFixes">
+      <Setting Name="homefixes.stationhands" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.cleaning" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.nests" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.summary" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.surplusmargin" Type="rangeFloat" Value="1" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.stationadvice" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.endtags" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.rest" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.settle" Type="rangeFloat" Value="20" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.busyabove" Type="rangeFloat" Value="30" Min="5" Max="55" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.jobpriority" Type="rangeFloat" Value="24" Min="5" Max="55" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.restafter" Type="rangeFloat" Value="30" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.stationpatient" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.powersense" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.household" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.outposthands" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.requests" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.fabhelp" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.widthfold" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.deliverpriority" Type="rangeFloat" Value="45" Min="5" Max="55" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.playerhold" Type="rangeFloat" Value="120" Min="0" Max="1800" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.fabdwell" Type="rangeFloat" Value="6" Min="1" Max="60" Steps="60" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.requestmax" Type="rangeFloat" Value="20" Min="1" Max="100" Steps="100" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.stationdefence" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.responseorder" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.stock" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.craft" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="homefixes.deconbin" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.GearFixes">
+      <Setting Name="gearfixes.approach" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.approachwindow" Type="rangeFloat" Value="120" Min="30" Max="300" Steps="136" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.alarm" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.margin" Type="rangeFloat" Value="8" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.maxtrip" Type="rangeFloat" Value="40" Min="10" Max="120" Steps="111" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.gainmin" Type="rangeFloat" Value="8" Min="1" Max="50" Steps="50" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.combatslow" Type="rangeFloat" Value="0.45" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.priority" Type="rangeFloat" Value="59.5" Min="40" Max="69" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.restoreafter" Type="rangeFloat" Value="90" Min="30" Max="600" Steps="115" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.flapwindow" Type="rangeFloat" Value="60" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.flapquiet" Type="rangeFloat" Value="240" Min="60" Max="1200" Steps="115" AllowChangesWhileExecuting="false" />
+      <Setting Name="gearfixes.brokenat" Type="rangeFloat" Value="5" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.StationFixes">
+      <Setting Name="stationfixes.trackseconds" Type="rangeFloat" Value="60" Min="15" Max="300" Steps="143" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Home">
+      <Setting Name="home.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.stationhands" Type="rangeInt" Value="2" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.subwatch" Type="rangeInt" Value="2" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.linger" Type="rangeFloat" Value="10" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.recalldwell" Type="rangeFloat" Value="8" Min="1" Max="120" Steps="120" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.reserveoxygen" Type="rangeInt" Value="3" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="home.reservefuel" Type="rangeInt" Value="2" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Lights">
+      <Setting Name="lights.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="lights.holddark" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="lights.sight" Type="rangeFloat" Value="5" Min="1" Max="30" Steps="30" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Escort">
+      <Setting Name="escort.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.outposts" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.guardrange" Type="rangeFloat" Value="1200" Min="200" Max="5000" Steps="97" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.leash" Type="rangeFloat" Value="2500" Min="500" Max="10000" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.bighealth" Type="rangeFloat" Value="1000" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.collect" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.mine" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.collectrange" Type="rangeFloat" Value="1500" Min="200" Max="5000" Steps="97" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.care" Type="rangeFloat" Value="90" Min="10" Max="100" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.ammo" Type="rangeInt" Value="2" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.chorepriority" Type="float" Value="40" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.scooter" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.freeslots" Type="rangeInt" Value="6" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.keepclear" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.formation" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.evacuate" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.reinforce" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.reinforcements" Type="rangeInt" Value="2" Min="0" Max="6" Steps="7" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.keepaboard" Type="rangeInt" Value="1" Min="0" Max="10" Steps="11" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.reinforcerange" Type="rangeFloat" Value="15000" Min="500" Max="30000" Steps="149" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.scooteron" Type="rangeFloat" Value="800" Min="100" Max="5000" Steps="99" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.scooteroff" Type="rangeFloat" Value="300" Min="0" Max="5000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.scooterhold" Type="rangeFloat" Value="3.5" Min="0" Max="30" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.scooterhatch" Type="rangeFloat" Value="2" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.dismisshome" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.asideclear" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.asidemax" Type="rangeFloat" Value="5" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="escort.airfirst" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.SiteWork">
+      <Setting Name="sitework.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sitework.minvalue" Type="int" Value="50" AllowChangesWhileExecuting="false" />
+      <Setting Name="sitework.skill" Type="rangeFloat" Value="0.4" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Supplies">
+      <Setting Name="supplies.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="supplies.margin" Type="rangeFloat" Value="1.5" Min="1" Max="3" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="supplies.reserve" Type="rangeFloat" Value="90" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="supplies.notice" Type="rangeFloat" Value="90" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="supplies.leave" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="supplies.ammo" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Sites">
+      <Setting Name="sites.watch" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.leave" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.trail" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.unsnag" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.siteidle" Type="rangeFloat" Value="9" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.holdsteer" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.outsidedoors" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.mend" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="sites.offisland" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Mining">
+      <Setting Name="mining.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.range" Type="rangeFloat" Value="30" Min="5" Max="150" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.subrange" Type="rangeFloat" Value="50" Min="5" Max="150" Steps="146" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.safedistance" Type="rangeFloat" Value="20" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.freeslots" Type="rangeInt" Value="8" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.plants" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.weak" Type="rangeFloat" Value="100" Min="0" Max="100000" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="mining.combatwait" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Departure">
+      <Setting Name="departure.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="departure.repeat" Type="rangeFloat" Value="120" Min="10" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="departure.recall" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="departure.recallwait" Type="rangeFloat" Value="90" Min="30" Max="300" Steps="136" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Readiness">
+      <Setting Name="readiness.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="readiness.delay" Type="rangeFloat" Value="25" Min="5" Max="600" Steps="120" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Empties">
+      <Setting Name="empties.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.recycle" Type="listString" Value="auto" AllowChangesWhileExecuting="false"><Values><Value Value="auto" /><Value Value="off" /></Values></Setting>
+      <Setting Name="empties.scrap" Type="listString" Value="safe" AllowChangesWhileExecuting="false"><Values><Value Value="safe" /><Value Value="spent" /><Value Value="off" /></Values></Setting>
+      <Setting Name="empties.interval" Type="rangeFloat" Value="600" Min="60" Max="7200" Steps="144" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.priority" Type="float" Value="16" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.cross" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.batch" Type="rangeInt" Value="4" Min="1" Max="8" Steps="8" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.backevery" Type="rangeFloat" Value="15" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="empties.origintags" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Pockets">
+      <Setting Name="pockets.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Outfit">
+      <Setting Name="outfit.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.priority" Type="float" Value="30" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.margin" Type="rangeFloat" Value="3" Min="0" Max="100" Steps="101" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.slotvalue" Type="rangeFloat" Value="4" Min="0" Max="20" Steps="21" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.overprofile" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.yield" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.hold" Type="rangeFloat" Value="600" Min="0" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.playerwait" Type="rangeFloat" Value="300" Min="0" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="outfit.maxslow" Type="rangeFloat" Value="0.2" Min="0" Max="1" Steps="101" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Refuel">
+      <Setting Name="refuel.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.station" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.sub" Type="listString" Value="critical" AllowChangesWhileExecuting="false"><Values><Value Value="off" /><Value Value="critical" /><Value Value="all" /></Values></Setting>
+      <Setting Name="refuel.oxygen" Type="rangeFloat" Value="50" Min="1" Max="95" Steps="95" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.fuel" Type="rangeFloat" Value="5" Min="1" Max="95" Steps="95" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.fuellead" Type="rangeFloat" Value="90" Min="0" Max="1200" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.critical" Type="rangeFloat" Value="50" Min="5" Max="95" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.lead" Type="rangeFloat" Value="120" Min="0" Max="1200" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.priority" Type="float" Value="30" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.airwarn" Type="rangeFloat" Value="40" Min="5" Max="95" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.leaveoxygen" Type="rangeFloat" Value="60" Min="0" Max="95" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.leavefuel" Type="rangeFloat" Value="50" Min="0" Max="95" Steps="96" AllowChangesWhileExecuting="false" />
+      <Setting Name="refuel.topuppriority" Type="float" Value="16" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.FloorSweep">
+      <Setting Name="floorsweep.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="floorsweep.priority" Type="float" Value="35" AllowChangesWhileExecuting="false" />
+      <Setting Name="floorsweep.settle" Type="rangeFloat" Value="20" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Storage">
+      <Setting Name="storage.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.reshelve" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.reshelvepriority" Type="float" Value="12" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.range" Type="rangeFloat" Value="6" Min="0" Max="30" Steps="31" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.homes" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.gather" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.moves" Type="rangeInt" Value="2" Min="1" Max="4" Steps="4" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.idlescan" Type="rangeFloat" Value="10" Min="2" Max="30" Steps="29" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.refillcheck" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="storage.workshop" Type="rangeFloat" Value="5" Min="0" Max="15" Steps="16" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Tidy">
+      <Setting Name="tidy.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="tidy.priority" Type="float" Value="20" AllowChangesWhileExecuting="false" />
+      <Setting Name="tidy.fullpriority" Type="float" Value="45" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Carry">
+      <Setting Name="carry.ledger" Type="listString" Value="on" AllowChangesWhileExecuting="false"><Values><Value Value="on" /><Value Value="shadow" /><Value Value="off" /></Values></Setting>
+      <Setting Name="carry.grace" Type="rangeFloat" Value="60" Min="0" Max="1800" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="carry.unequipped" Type="rangeFloat" Value="60" Min="0" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="carry.free" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="carry.summary" Type="rangeFloat" Value="600" Min="0" Max="7200" Steps="145" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Helm">
+      <Setting Name="helm.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="helm.priority" Type="float" Value="52" AllowChangesWhileExecuting="false" />
+      <Setting Name="helm.delay" Type="rangeFloat" Value="5" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="helm.outside" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="helm.crew" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="helm.speed" Type="rangeFloat" Value="0.5" Min="0" Max="10" Steps="101" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Trail">
+      <Setting Name="trail.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="trail.report" Type="rangeFloat" Value="60" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="trail.settle" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.Lending">
+      <Setting Name="lending.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="lending.askplayers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="lending.wait" Type="rangeFloat" Value="45" Min="5" Max="300" Steps="149" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="logistics.HomeStock">
+      <Setting Name="homestock.stationkeep" Type="rangeInt" Value="1" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
+      <Setting Name="homestock.maxjobs" Type="rangeInt" Value="4" Min="1" Max="20" Steps="20" AllowChangesWhileExecuting="false" />
+      <Setting Name="homestock.append" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="comms.RuntimeFixes">
+      <Setting Name="runtimefixes.logtiers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.logfile" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.speechcaps" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.snapshot" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.patchclock" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.botlines" Type="rangeFloat" Value="4" Min="1" Max="60" Steps="60" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.shiplines" Type="rangeFloat" Value="12" Min="1" Max="120" Steps="120" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.eventhold" Type="rangeFloat" Value="30" Min="0" Max="300" Steps="151" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.phasebudget" Type="rangeFloat" Value="2" Min="0.5" Max="8" Steps="76" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.framecap" Type="rangeFloat" Value="6" Min="2" Max="16" Steps="15" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.slicedms" Type="rangeFloat" Value="1" Min="0.25" Max="4" Steps="76" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.settingsmenu" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="runtimefixes.modsettings" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="comms.ShipFixes">
+      <Setting Name="shipfixes.starvedwhy" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="comms.root">
+      <Setting Name="trace" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="comms.Speech">
+      <Setting Name="speech.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.cooldown" Type="rangeFloat" Value="1" Min="0.25" Max="10" Steps="99" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.perbot" Type="rangeFloat" Value="6" Min="0" Max="120" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.crew" Type="rangeFloat" Value="2" Min="0" Max="60" Steps="61" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.chatter" Type="rangeFloat" Value="30" Min="0" Max="600" Steps="121" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.log" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.crewhold" Type="rangeFloat" Value="120" Min="1" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.ownlines" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.quiethold" Type="rangeFloat" Value="45" Min="1" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
+      <Setting Name="speech.language" Type="listString" Value="auto" AllowChangesWhileExecuting="false"><Values><Value Value="auto" /><Value Value="english" /><Value Value="traditional chinese" /><Value Value="simplified chinese" /></Values></Setting>
+    </Category>
+    <Category Name="comms.Audit">
+      <Setting Name="audit.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="audit.lines" Type="listString" Value="problems" AllowChangesWhileExecuting="false"><Values><Value Value="problems" /><Value Value="all" /><Value Value="off" /></Values></Setting>
+    </Category>
+    <Category Name="compat.Integrations">
+      <Setting Name="integrations.neurotrauma" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.enhancedarmaments" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.haloweapons" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.deepseawarfare" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.homeandharbor" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.enhancedimmersion" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="integrations.globaldarkness" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="compat.SafetyFixes">
+      <Setting Name="safetyfixes.modlist" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="safetyfixes.unknownitems" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="safetyfixes.backups" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="safetyfixes.removals" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="safetyfixes.skippedoriginal" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="compat.ContentFixes">
+      <Setting Name="contentfixes.wearables" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="contentfixes.extinguisher" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="compat.Neurotrauma">
+      <Setting Name="neurotrauma.bots" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="neurotrauma.torso" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
+  </Settings>
+</Configuration>

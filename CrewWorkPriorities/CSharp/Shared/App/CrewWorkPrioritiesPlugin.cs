@@ -135,6 +135,11 @@ namespace CrewWorkPriorities
             // Orders/jobs/items from other mods are only guaranteed to exist once loading is done.
             // 2.22.2: the load lines are key lines (a bare "[CWP] …" line is Detail since the review fix of LogAreas.IsKeyTag).
             Config.Report(Config.Load());
+            // 2.25.0 S1: what the player changed in the main menu goes into settings.xml; CWP's page in the game's Settings menu.
+            MainMenuStore.Start();
+#if CLIENT
+            ModSettingsTab.Start();
+#endif
             Log.Key(LogArea.Other, $"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
             Log.Key(LogArea.Other, "[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
             // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
@@ -221,6 +226,10 @@ namespace CrewWorkPriorities
 
         public void Dispose()
         {
+#if CLIENT
+            // 2.25.0 S1: vanilla's Settings menu keeps no page (and no reference) of an unloaded CWP.
+            ModSettingsTab.Stop();
+#endif
             harmony?.UnpatchSelf();
             harmony = null;
             // This assembly's own objectives would keep running old code after a reload.

@@ -159,6 +159,8 @@
   <cwp.setting.runtimefixes.eventhold>一件事的第一個說話者佔住多久（秒）</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>暫停選單的設定視窗</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>暫停選單裡的「CWP 設定」按鈕；在伺服器上也是所有加入者的設定視窗。下次啟動遊戲或伺服器才生效；cwp_config 照樣能用。</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.modsettings>模組設定分頁裡的設定視窗</cwp.setting.runtimefixes.modsettings>
+  <cwp.setting.runtimefixes.modsettings.desc>同一個視窗也放在遊戲自己的「設定」裡的「模組設定」分頁（進入大廳或開始遊戲後）。下次進大廳或開始遊戲才生效。</cwp.setting.runtimefixes.modsettings.desc>
   <cwp.setting.safetyfixes.modlist>模組清單比對</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>記下啟用的模組；上次有、這次沒有的用紅字說。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>存檔裡沒載入的物品</cwp.setting.safetyfixes.unknownitems>

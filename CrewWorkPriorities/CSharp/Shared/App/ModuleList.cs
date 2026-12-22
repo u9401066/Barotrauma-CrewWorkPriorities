@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
 #if CLIENT
             // 2.22.3: the pause menu's "CWP 設定" button and window (client only; its patch stays when CWP is disabled).
             SettingsMenu.Register(),
+            // 2.25.0: the same window as a page of the game's own Settings menu, tab Mod Settings.
+            ModSettingsTab.Register(),
 #endif
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.

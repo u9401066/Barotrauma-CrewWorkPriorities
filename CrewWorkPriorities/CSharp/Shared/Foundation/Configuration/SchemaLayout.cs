@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         {
             "safetyfixes.*", "runtimefixes.logtiers", "runtimefixes.logfile", "runtimefixes.speechcaps", "runtimefixes.usersettings",
             "runtimefixes.snapshot", "runtimefixes.settingsmenu", "boardfixes.record", "shipfixes.starvedwhy",
+            // 2.25.0 S1: the settings window in the game's Settings menu, as settingsmenu.
+            "runtimefixes.modsettings",
             // 2.22.4 (SPEC-2.22.4 §8): the unsampled patch timing is a diagnostic.
             "runtimefixes.patchclock",
             // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the host-side consumption file is upkeep of the host's disk, not an older path.
@@ -124,7 +126,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly HashSet<string> nextLaunch = new HashSet<string>(StringComparer.Ordinal)
         {
-            "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu",
+            "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu", "runtimefixes.modsettings",
         };
 
         /// <summary>

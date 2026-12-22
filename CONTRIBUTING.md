@@ -90,7 +90,8 @@ If Steam, LuaCs or the SDK are somewhere else, set `BAROTRAUMA_DIR`, `LUACS_DIR`
 2. Run `.\inspect.ps1 check` while you work (one build, a few seconds). If you added or changed patches or classes on
    purpose, run `.\inspect.ps1 update` and look at the diff of `tools/patchlist.txt` and `docs/MODULES.md`. Never edit
    either by hand. If you changed a setting, a label, a console tag (`LogAreas`), a state machine or the round report,
-   run `.\inspect.ps1 docs`: it rewrites `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md` from the code.
+   run `.\inspect.ps1 docs`: it rewrites `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md` from the code, and the
+   settings the game's main menu shows (`CrewWorkPriorities/Config/MainMenu.xml`, `Texts/MainMenu/`).
    **Generated docs are never edited by hand**; the hook's DOCGEN check (`inspect.ps1 docs -Check`) fails when one
    differs from what the code gives, and also when a hand-written doc names a setting that doesn't exist.
 3. Stage your change (`git add`) and commit. The pre-commit hook picks its checks from the **staged files only**, prints
