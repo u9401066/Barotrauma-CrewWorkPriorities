@@ -1226,4 +1226,24 @@
   <cwp.choice.traditional_chinese>Traditional Chinese</cwp.choice.traditional_chinese>
   <cwp.choice.unconscious>Unconscious</cwp.choice.unconscious>
   <cwp.choice.vanilla>Vanilla</cwp.choice.vanilla>
+  <cwp.setting.purchase.mode>Buy what is missing</cwp.setting.purchase.mode>
+  <cwp.setting.purchase.mode.desc>Off (shipped): the crew says what is missing and buys nothing. Ask: docked where there is a store, the missing things and the total are asked once; only !buy by a player who may spend the crew's money buys them, !skip doesn't. It costs money: the wallet of whoever types !buy first, the rest from the crew bank; the goods are in the sub's cargo hold when the next round starts. No answer in 5 minutes buys nothing; a changed list or price is asked again. Needs 'Stock ledger' and 'Suggest purchases'. There is no fully automatic mode: a server always takes some player's own wallet, which nobody should spend unasked.</cwp.setting.purchase.mode.desc>
+  <cwp.setting.purchase.cap>Most to spend per docking (mk)</cwp.setting.purchase.cap>
+  <cwp.setting.purchase.cap.desc>The list is cut to this: life-saving things first, then fuel, then materials.</cwp.setting.purchase.cap.desc>
+  <cwp.setting.purchase.keep>Money the payer keeps (mk)</cwp.setting.purchase.keep>
+  <cwp.setting.purchase.keep.desc>Nothing is bought when it would leave whoever types !buy less than this (the wallet plus the crew bank he may use).</cwp.setting.purchase.keep.desc>
+  <cwp.setting.purchase.lifesaving>Buy life-saving things</cwp.setting.purchase.lifesaving>
+  <cwp.setting.purchase.lifesaving.desc>Diving suits, oxygen tanks, medicine, extinguishers.</cwp.setting.purchase.lifesaving.desc>
+  <cwp.setting.purchase.fuel>Buy fuel</cwp.setting.purchase.fuel>
+  <cwp.setting.purchase.fuel.desc>Fuel rods, battery cells, welding fuel.</cwp.setting.purchase.fuel.desc>
+  <cwp.setting.purchase.materials>Buy materials</cwp.setting.purchase.materials>
+  <cwp.setting.purchase.materials.desc>Crafting and surgical materials. Shipped off: they are seldom urgent and use up the limit.</cwp.setting.purchase.materials.desc>
+  <cwp.setting.consent.mode>Conscious player: operate without asking?</cwp.setting.consent.mode>
+  <cwp.setting.consent.mode.desc>By the bed (lie, shipped, as before): being by a bed or operating table is your agreement. Ask: you are asked before every operation and only your own !operate starts it, !refuse doesn't; the cost: no answer, no operation, and the injury may get worse. Only in emergencies (critical): no question while your death clock runs, asked otherwise. Someone unconscious can't answer and is saved as before. Walking away always ends it (closed up first); Neurotrauma's painkiller and table rules stay.</cwp.setting.consent.mode.desc>
+  <cwp.setting.homefixes.wiring>Wire new devices</cwp.setting.homefixes.wiring>
+  <cwp.setting.homefixes.wiring.desc>Shipped off. On: docked at your own station, a device put up this round that has no wire at all and was left for a minute, or one you type !wire next to, is wired to the nearest junction box by someone with the electrical skill, with a new wire from the station. The cost: the wire runs straight, which may not look nice, and one wire is used up. Existing wiring is never touched; an overload, too little skill, a locked panel, batteries and reactors are refused with the reason.</cwp.setting.homefixes.wiring.desc>
+  <cwp.section.purchase>Buying for the crew</cwp.section.purchase>
+  <cwp.section.consent>Consent to surgery</cwp.section.consent>
+  <cwp.tab.choices>Your call</cwp.tab.choices>
+  <cwp.choice.lie>By the bed</cwp.choice.lie>
 </infotexts>

@@ -64,6 +64,16 @@ namespace CrewWorkPriorities
 #endif
         }
 
+        /// <summary>The client playing this character (null: a bot, single player, or not the server build). 2.23.0 K5.</summary>
+        public static Client ClientOf(Character c)
+        {
+#if SERVER
+            if (c == null || GameMain.Server == null) { return null; }
+            foreach (var client in GameMain.Server.ConnectedClients) { if (client.Character == c) { return client; } }
+#endif
+            return null;
+        }
+
         /// <summary>The player's client left (the character stays behind); only the server build knows (a client: false).</summary>
         public static bool Disconnected(Character c)
         {

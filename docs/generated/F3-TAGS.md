@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。
 
-134 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+135 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -59,7 +59,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 巡房]` |  | `Medical/Rounds/Rounds.Board.cs`, `Medical/Rounds/Rounds.Visits.cs` |
 | `[CWP 後排救護]` |  | `Medical/FirstAid/RearAid.cs` |
 | `[CWP 急救]` |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 8 more |
-| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 10 more |
+| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 11 more |
 | `[CWP 手術台]` |  | `Medical/Surgery/TablePrep.cs` |
 | `[CWP 掃描器]` |  | `Medical/Supplies/HealthScanner.Choice.cs`, `Medical/Supplies/HealthScanner.Upkeep.cs` |
 | `[CWP 生命徵象]` |  | `Medical/Triage/Triage.Neurotrauma.cs` |
@@ -115,7 +115,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 戰後]` |  | `Logistics/Salvage/PostBattle.cs` |
 | `[CWP 打撈]` |  | no literal (printed through a variable) |
 | `[CWP 拾回]` |  | `Logistics/Salvage/SalvageSites.Report.cs`, `Logistics/Salvage/SalvageSites.cs`, `Logistics/Salvage/WreckSalvage.Aftercare.cs`, `Logistics/Salvage/WreckSalvage.Jobs.cs` and 2 more |
-| `[CWP 採購]` |  | `Logistics/Stock/PurchaseList.cs` |
+| `[CWP 採購]` |  | `Logistics/Purchase/Purchase.cs`, `Logistics/Stock/PurchaseList.cs` |
 | `[CWP 換燃料]` |  | `Logistics/Refuel/Refuel.cs` |
 | `[CWP 換裝]` |  | `Logistics/Outfit/Outfit.Log.cs`, `Logistics/Outfit/Outfit.Yield.cs`, `Logistics/Outfit/Outfit.cs` |
 | `[CWP 搬運]` |  | `Hauling/Haul/Haul.cs` |
@@ -136,6 +136,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | --- | --- | --- |
 | `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` |
 | `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` and 4 more |
+| `[CWP 接線]` |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
 | `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` |
 | `[CWP 玩家要求]` |  | `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
 

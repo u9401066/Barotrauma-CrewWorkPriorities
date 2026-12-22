@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K5 bot lines and answers (SPEC-2.23.0 section 5): what the player decides (purchase, surgery consent, wiring help). Tags are "cwpline.&lt;id&gt;" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.purchase.ask>We can buy [n] things we are short of here, [price] mk in all. Type !buy to buy them, !skip not to.</cwpline.purchase.ask>
+  <cwpline.purchase.list>Shopping list: [items]. [price] mk in all, paid by whoever types !buy: from their own wallet first, the rest from the crew bank. The goods are in the sub's cargo hold when the next round starts. Good for [min] minutes.</cwpline.purchase.list>
+  <cwpline.purchase.off>Buying for you is off (set it to Ask on the "Your call" tab of the settings).</cwpline.purchase.off>
+  <cwpline.purchase.nothere>Can't buy now: we must be docked where there is a store, with the stock ledger on.</cwpline.purchase.nothere>
+  <cwpline.purchase.denied>You may not spend the crew's money. Someone who may must type !buy.</cwpline.purchase.denied>
+  <cwpline.purchase.nothing>Nothing to buy now (nothing missing, not sold here, or not within the limit and the money to keep).</cwpline.purchase.nothing>
+  <cwpline.purchase.changed>The list or a price has changed; nothing bought. Read the new list, then type !buy again.</cwpline.purchase.changed>
+  <cwpline.purchase.again>This is the list as it is now; nothing bought yet. Type !buy again to agree.</cwpline.purchase.again>
+  <cwpline.purchase.poor>You can pay [have] mk; buying this would leave less than the [keep] to keep. Nothing bought.</cwpline.purchase.poor>
+  <cwpline.purchase.failed>The store didn't sell; no money was taken.</cwpline.purchase.failed>
+  <cwpline.purchase.done>Bought: [items], for [price] mk. The goods are in the sub's cargo hold when the next round starts.</cwpline.purchase.done>
+  <cwpline.purchase.skip>All right, nothing bought this time in port.</cwpline.purchase.skip>
+  <cwpline.purchase.help>Shopping: !buy to agree to the list, !skip not to.</cwpline.purchase.help>
+  <cwpline.consent.ask>[player], may I operate on you for [what]? You get a painkiller first; stay by the bed while I do. Type !operate to agree, !refuse not to.</cwpline.consent.ask>
+  <cwpline.consent.lie>No need to type: being by the bed or operating table is your agreement, walking away ends it (the "Your call" tab of the settings can make us ask first).</cwpline.consent.lie>
+  <cwpline.consent.nosurgery>The bots don't operate now.</cwpline.consent.nosurgery>
+  <cwpline.consent.noneed>There is nothing to operate on you for now.</cwpline.consent.noneed>
+  <cwpline.consent.again>Read first what the operation is (the question just asked), then type !operate again to agree.</cwpline.consent.again>
+  <cwpline.consent.yes>Understood. Stay by the bed; the next free medic operates. Walking away ends it.</cwpline.consent.yes>
+  <cwpline.consent.yes.bed>Understood. Be by a bed or operating table within [min] minutes; the medic operates there.</cwpline.consent.yes.bed>
+  <cwpline.consent.no>All right, no operation. Type !operate if you change your mind; if you pass out we will still save you.</cwpline.consent.no>
+  <cwpline.consent.running>The operation is under way. To stop it, leave the bed; you are closed up first.</cwpline.consent.running>
+  <cwpline.consent.help>You are asked before an operation: !operate to agree, !refuse not to.</cwpline.consent.help>
+  <cwpline.decide.bare>Nothing goes after this command: type just !buy, !skip, !operate, !refuse or !wire. To ask for an item use !bring.</cwpline.decide.bare>
+  <cwpline.decide.none>No question is waiting for your answer.</cwpline.decide.none>
+  <cwpline.wiring.help>Type !wire next to a new device and someone with the electrical skill wires it.</cwpline.wiring.help>
+  <cwpline.wiring.off>Wiring help is off (the "Your call" tab of the settings turns it on).</cwpline.wiring.off>
+  <cwpline.wiring.nothome>We only wire while docked at our own station.</cwpline.wiring.nothome>
+  <cwpline.wiring.busy>Something more urgent is going on; type !wire again in a while.</cwpline.wiring.busy>
+  <cwpline.wiring.nothing>No device that needs power is near you; stand closer.</cwpline.wiring.nothing>
+  <cwpline.wiring.already>[device] is on the list; whoever is free will wire it.</cwpline.wiring.already>
+  <cwpline.wiring.ok>Understood. Someone with the electrical skill will wire [device].</cwpline.wiring.ok>
+  <cwpline.wiring.gaveup>We couldn't wire [device]; please do it yourself.</cwpline.wiring.gaveup>
+  <cwpline.wiring.done>[device] is wired, to [box].</cwpline.wiring.done>
+  <cwpline.wiring.no.haswire>[device] has a wire already; we don't touch existing wiring.</cwpline.wiring.no.haswire>
+  <cwpline.wiring.no.locked>[device]'s panel is locked, or the server doesn't allow rewiring.</cwpline.wiring.no.locked>
+  <cwpline.wiring.no.notready>[device] is broken or not fixed in place.</cwpline.wiring.no.notready>
+  <cwpline.wiring.no.choice>[device] is a battery or a reactor; how it is wired is your decision, please do it yourself.</cwpline.wiring.no.choice>
+  <cwpline.wiring.no.box>No junction box on a grid with a free place is near [device].</cwpline.wiring.no.box>
+  <cwpline.wiring.no.unknown>The nearest junction box is fed through a relay; we can't tell whether it has enough for [device]. Please wire it yourself.</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.overload>[device] would overload the grid. Add a generator or switch something off first.</cwpline.wiring.no.overload>
+  <cwpline.wiring.no.skill>Nobody has the electrical skill to wire [device].</cwpline.wiring.no.skill>
+  <cwpline.wiring.no.parts>There is no wire or screwdriver to take in the station; [device] can't be wired.</cwpline.wiring.no.parts>
+</infotexts>

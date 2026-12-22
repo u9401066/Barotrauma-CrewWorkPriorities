@@ -1,5 +1,6 @@
-// 2.22.7 K1 (SPEC-2.22.7 §3.4, design C2, §4.3; contract C0). Advice only: CWP never calls CargoManager.PurchaseItems and never
-// sells (Ref R85). The store's price and stock come from Compat.StoreOffer (Location.Stores, StoreInfo.Stock,
+// 2.22.7 K1 (SPEC-2.22.7 §3.4, design C2, §4.3; contract C0). Advice only: this list never buys and never
+// sells (Ref R85). 2.23.0 K5: with <Purchase mode="ask"> the stay's bot line is a question instead, and Logistics/Purchase buys
+// the list on a player's "!買" (Ref R250). The store's price and stock come from Compat.StoreOffer (Location.Stores, StoreInfo.Stock,
 // GetAdjustedItemBuyPrice; Location.cs @ 0d8280eb13). Docked at a location with stores that is not our own station, the list
 // is said once per stay: one "[CWP 採購]" key line and the bot line stock.advise / stock.advise.noprice (chatter, calm only:
 // D7; the first crew bot with a radio, Speech.Anyone).
@@ -85,7 +86,7 @@ namespace CrewWorkPriorities
         /// The row is on the list: missing units, nothing aboard can close them (Advise first), and something a store sells
         /// (2.22.7 review ledger-2: never free cabinet room, the battery's charge, blood or a turret's loose rounds).
         /// </summary>
-        private static bool Listed(StockLedger.Row row) =>
+        internal static bool Listed(StockLedger.Row row) =>
             row != null && row.Missing > 0 && row.First == RemedyKind.Advise &&
             row.Id.Kind is not (StockKind.Storage or StockKind.Battery or StockKind.Blood or StockKind.TurretAmmo);
 
@@ -93,7 +94,7 @@ namespace CrewWorkPriorities
         private static string NameOf(StockLedger.Row row) => PrefabOf(row)?.Name.Value is string name && name.Length > 0 ? name : row.Label;
 
         /// <summary>What would be bought for a row: the target's crafted item (its MakeId), a medicine's own item; null: none known.</summary>
-        private static ItemPrefab PrefabOf(StockLedger.Row row)
+        internal static ItemPrefab PrefabOf(StockLedger.Row row)
         {
             string id = row.Count != null ? row.Count.Target.MakeId : row.Id.Kind is StockKind.Medicine or StockKind.Material ? row.Id.Variant : null;
             return !string.IsNullOrEmpty(id) && ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var prefab) ? prefab : null;
@@ -112,15 +113,18 @@ namespace CrewWorkPriorities
             {
                 staySince = double.NaN;
                 said = false;
+                Purchase.NewStay();
                 return;
             }
+            Purchase.Step(now);
             if (double.IsNaN(staySince)) { staySince = now; }
             if (said || !On || !ShipMode.Gate(ShipGate.Ledger) || now - staySince < SayAfter) { return; }
             if (Lines(scratch) == 0) { return; }
             said = true;
             bool nextPort = home && !HereStores;
             Log.Key(LogArea.Logistics, nextPort ? $"[CWP 採購] 家裡補不到，下一個港口要買：{string.Join("、", scratch)}" : $"[CWP 採購] 建議購買：{string.Join("、", scratch)}");
-            Say(nextPort);
+            // 2.23.0 K5 (<Purchase mode="ask">): the question takes the advice's place, one line per docking.
+            if (nextPort || !Purchase.Ask(now)) { Say(nextPort); }
             scratch.Clear();
         }
 

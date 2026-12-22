@@ -26,6 +26,10 @@ namespace CrewWorkPriorities
         /// <summary>The setting elements the window can't edit (lists of elements, not attributes; §1.2).</summary>
         private const string ElementsList = "Profile、Job、Character、Default、Fallback、ManualOnly、Weapon";
 
+        /// <summary>2.23.0 K5: what the choices on the Choices tab cost, in plain words.</summary>
+        private const string ChoicesNote = "這一頁的事要你決定，出廠值都和以前一樣。採購：花的是打 !買 的人自己的錢，不夠才用船隊帳戶，每次都會先問。" +
+            "開刀：先問比較安心，但沒回答就不開，傷勢可能惡化。接線：省你的時間，但線是直直拉過去的，而且只接完全沒有線的裝置。";
+
         /// <summary>One built row: its setting, its label and its reset button (recoloured after an edit), the list it is in.</summary>
         private sealed class RowView
         {
@@ -58,6 +62,7 @@ namespace CrewWorkPriorities
             if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是暫留的還原開關（2.23 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。")); }
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
             AddSections(list, rows);
+            if (tab == SettingTab.Choices) { AddNote(list, Text("cwpmenu.choices.note", ChoicesNote)); }
             if (tab == SettingTab.Overview) { BuildOverview(list); }
             else if (rows.Count == 0) { AddNote(list, Text("cwpmenu.empty", "這一頁沒有設定。")); }
             if (tab == SettingTab.Board) { AddNote(list, ElementsList + "：" + Text("cwpmenu.elements", "這一類要在 settings.xml 編輯")); }

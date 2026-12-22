@@ -89,4 +89,5 @@
   <cwpmenu.bind.nostart>LuaCs networking has no method to create messages</cwpmenu.bind.nostart>
   <cwpmenu.bind.nosend>LuaCs networking has no method to send messages</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>binding failed: [why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>These are your decisions; as shipped everything stays as it was. Buying: the money of whoever types !buy goes first, then the crew bank, and you are asked every time. Surgery: being asked is safer for you, but no answer means no operation and the injury may get worse. Wiring: saves you time, but the wire runs straight, and only devices without any wire are done.</cwpmenu.choices.note>
 </infotexts>

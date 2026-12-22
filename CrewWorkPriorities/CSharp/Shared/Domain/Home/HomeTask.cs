@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         Tidy,
         /// <summary>Bring the sub's things left in the station back aboard (P4; kind Restock).</summary>
         Return,
+        /// <summary>2.23.0 K5: wire a new device in the station to the nearest junction box (kind Restock; its own number, so packages adding tasks don't clash).</summary>
+        Wire = 50,
     }
 
     /// <summary>The fixed facts of each home task: its word, its label and the class its offers get.</summary>
@@ -46,6 +48,7 @@ namespace CrewWorkPriorities
             HomeTask.Spares => "補哨站備品",
             HomeTask.Tidy => "哨站收納",
             HomeTask.Return => "帶回船上",
+            HomeTask.Wire => "幫新裝置接電",
             _ => "無",
         };
 

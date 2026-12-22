@@ -300,6 +300,7 @@ namespace CrewWorkPriorities
         private static string TabName(SettingTab tab) => Text("cwp.tab." + tab.ToString().ToLowerInvariant(), tab switch
         {
             SettingTab.Overview => "總覽",
+            SettingTab.Choices => "你決定",
             SettingTab.Board => "工作板",
             SettingTab.Damage => "損管與維生",
             SettingTab.Medical => "醫療",

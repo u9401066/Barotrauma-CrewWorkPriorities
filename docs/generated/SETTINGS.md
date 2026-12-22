@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-724 keys: Feature 287, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+732 keys: Feature 291, Ops 16, Value 377, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -12,6 +12,19 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<CrewWorkPriorities enabled>` | Value | true |  | next round / 下回合 | CWP on | CWP 整個開關 |  |
+
+## Your call / 你決定
+
+| Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<HomeFixes wiring>` | Feature | false |  | now / 立即 | Wire new devices | 幫新裝置接電 | wiring="false"（功能開關，出廠值關 |
+| `<Purchase mode>` | Value | off | off, ask | now / 立即 | Buy what is missing | 代為採購 | mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。 |
+| `<Purchase cap>` | Value | 1000 | 0–100000 | now / 立即 | Most to spend per docking (mk) | 每次停靠最多花（馬克） | cap：每次停靠最多花多少 |
+| `<Purchase keep>` | Value | 3000 | 0–1000000 | now / 立即 | Money the payer keeps (mk) | 付錢的人至少留（馬克） | keep：付錢的人付得出的錢（錢包＋他能動用的船隊帳戶）買完至少留多少，不夠就不買。 |
+| `<Purchase lifesaving>` | Feature | true |  | now / 立即 | Buy life-saving things | 買救命的東西 | lifesaving：潛水衣、氧氣瓶、藥品、滅火器。 |
+| `<Purchase fuel>` | Feature | true |  | now / 立即 | Buy fuel | 買燃料 | fuel：燃料棒、電池、焊接燃料。 |
+| `<Purchase materials>` | Feature | false |  | now / 立即 | Buy materials | 買材料 | materials：製作和手術材料。 |
+| `<Consent mode>` | Value | lie | lie, ask, critical | now / 立即 | Conscious player: operate without asking? | 醒著的玩家：不問就能開刀嗎 | mode="lie"（出廠值，和以前一樣）：在病床或手術台旁（同一間、約 1.8 公尺內，躺不躺都算）就算同意。 |
 
 ## Work board / 工作板
 

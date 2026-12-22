@@ -88,6 +88,8 @@ namespace CrewWorkPriorities
                 return null;
             }
             why = PatientGate(p, w.Plan, out bool inPlace);
+            // 2.23.0 K5 (<Consent mode>): his word may have run out or been taken back since the pass wanted it.
+            why ??= ConsentGate(p, w.Plan, now, ask: false);
             if (why != null) { return null; }
             why = SurgeonGate(m, p, w.Plan, rules, out var restricted);
             if (why != null) { return null; }

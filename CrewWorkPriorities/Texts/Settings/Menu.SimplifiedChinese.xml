@@ -89,4 +89,5 @@
   <cwpmenu.bind.nostart>LuaCs 的网络服务找不到建立消息的方法</cwpmenu.bind.nostart>
   <cwpmenu.bind.nosend>LuaCs 的网络服务找不到发送消息的方法</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>绑定时出错：[why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>这一页的事要你决定，出厂值都和以前一样。采购：花的是打 !买 的人自己的钱，不够才用船队账户，每次都会先问。开刀：先问比较安心，但没回答就不开，伤势可能恶化。接线：省你的时间，但线是直直拉过去的，而且只接完全没有线的装置。</cwpmenu.choices.note>
 </infotexts>

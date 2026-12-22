@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         {
             Tick = (m, c) => Update(),
             Reset = Reset,
-            Sections = new[] { new SettingsSection("Surgery", Settings.Load) },
+            Sections = new[] { new SettingsSection("Surgery", Settings.Load), new SettingsSection("Consent", LoadConsent) },
             // 2.22.6 K2 (SPEC-2.22.6 §3.9): RescueActPrefix, GiveTreatmentPostfix and RescuePriorityPostfix are called from the
             // merged AIObjectiveRescue patches (Medical/Patches/RescuePatches), in their old order.
         };

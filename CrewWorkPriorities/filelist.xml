@@ -81,6 +81,9 @@
   <Text file="%ModDir%/Texts/Lines/Clinic.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Clinic.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Clinic.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Options.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Options.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Options.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.SimplifiedChinese.xml" />

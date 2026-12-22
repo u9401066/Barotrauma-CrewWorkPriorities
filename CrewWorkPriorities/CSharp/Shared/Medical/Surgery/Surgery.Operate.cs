@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
             handoffs.Clear();
             bedPulls.Clear();
             ResetWants();
+            ResetConsent();
             SurgeryJobs.Reset();
             ResetSupply();
             opStarted = opDone = opAborted = opClosedUp = 0;
@@ -244,6 +245,12 @@ namespace CrewWorkPriorities
             }
             double death = Triage.Of(p).Death;
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
+            // 2.23.0 K5 (<Consent mode>): a conscious player's own word first (Surgery.Consent.cs); nobody is granted it meanwhile.
+            if (ConsentGate(p, plan, now, ask: true) is string wait)
+            {
+                wants.Remove(p);
+                return Refuse(p, wait, now, 2.0);
+            }
             // 2.22.9 (§3.8, D-6.16): who operates is the board's grant (SurgeryJobs); PickSurgeon and surgeryroster are deleted.
             Want(p, plan, inPlace, now);
             if (wants.TryGetValue(p, out var w)) { w.UrgentOnly = cut; }
@@ -269,6 +276,7 @@ namespace CrewWorkPriorities
             opNotes.Remove(p);
             playerNotes.Remove(p);
             ForgetNoOperation(p);
+            ConsentUsed(p);
             var rules = MedicalKnowledge.SurgeryRules;
             // 2.22.10.2 K2: the operation's supply question (SupplySource), and what it uses (Keeps, the eviction check).
             // 2.22.10.2 review (supply-5): on behalf of the operation (its own claim on a picked item is no gate to it).

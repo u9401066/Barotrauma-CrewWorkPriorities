@@ -23,6 +23,16 @@ namespace CrewWorkPriorities
         Status,
         /// <summary>"!說明 / !help": the commands, to that player.</summary>
         Help,
+        /// <summary>2.23.0 K5: "!買 / !buy": buys the purchase list that was asked about.</summary>
+        Buy,
+        /// <summary>2.23.0 K5: "!不買 / !skip": no to the open question (the purchase list; "!skip" also an operation).</summary>
+        Skip,
+        /// <summary>2.23.0 K5: "!開刀 / !operate": the patient agrees to the operation he was asked about.</summary>
+        Operate,
+        /// <summary>2.23.0 K5: "!不開刀 / !refuse": the patient refuses it.</summary>
+        Refuse,
+        /// <summary>2.23.0 K5: "!接線 / !wire": wire the new device the player stands at.</summary>
+        Wire,
     }
 
     /// <summary>One parsed chat command: the verb, the item words as typed, the count, and the bot it names (if any).</summary>
@@ -75,6 +85,10 @@ namespace CrewWorkPriorities
         /// <summary>The Chinese verbs, matched as a prefix, longest first (Traditional and Simplified).</summary>
         private static readonly IReadOnlyList<(string Word, RequestVerb Verb)> CjkVerbs = new[]
         {
+            // 2.23.0 K5: the answers to the crew's questions ("不開刀" before "開刀" is only for the reader: they are prefixes).
+            ("不開刀", RequestVerb.Refuse), ("不开刀", RequestVerb.Refuse), ("開刀", RequestVerb.Operate), ("开刀", RequestVerb.Operate),
+            ("不買", RequestVerb.Skip), ("不买", RequestVerb.Skip), ("買", RequestVerb.Buy), ("买", RequestVerb.Buy),
+            ("接線", RequestVerb.Wire), ("接线", RequestVerb.Wire),
             ("給我", RequestVerb.Bring), ("给我", RequestVerb.Bring), ("缺料", RequestVerb.Need), ("製作", RequestVerb.Craft),
             ("制作", RequestVerb.Craft), ("說明", RequestVerb.Help), ("说明", RequestVerb.Help), ("幫助", RequestVerb.Help),
             ("帮助", RequestVerb.Help), ("狀態", RequestVerb.Status), ("状态", RequestVerb.Status), ("家裡", RequestVerb.Status),
@@ -88,6 +102,8 @@ namespace CrewWorkPriorities
             ("bring", RequestVerb.Bring), ("get", RequestVerb.Bring), ("fetch", RequestVerb.Bring), ("give", RequestVerb.Bring),
             ("craft", RequestVerb.Craft), ("make", RequestVerb.Craft), ("need", RequestVerb.Need), ("missing", RequestVerb.Need),
             ("cancel", RequestVerb.Cancel), ("status", RequestVerb.Status), ("home", RequestVerb.Status), ("help", RequestVerb.Help),
+            ("buy", RequestVerb.Buy), ("skip", RequestVerb.Skip), ("operate", RequestVerb.Operate), ("refuse", RequestVerb.Refuse),
+            ("wire", RequestVerb.Wire),
         };
 
         /// <summary>

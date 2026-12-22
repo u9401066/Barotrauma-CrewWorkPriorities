@@ -1088,6 +1088,46 @@ Feature switch (off = 2.22.10.1). Fixes of existing behaviour replaced the old c
 
 Approximations: A-10.12 to A-10.14 are rows of [the A-list](#the-approximations-a-list).
 
+## What the player decides (2.23.0)
+
+Three choices cost the players something, so they are theirs: as shipped nothing changes. They share the settings window's
+tab "Your call" (`SettingTab.Choices`) and one pure rule, `Domain/Home/PlayerQuestion`: an answer counts only for exactly
+what was asked and only for a while; silence is never a yes.
+
+**When does the crew spend a player's money or cut him open, and what stops it?**
+
+```mermaid
+flowchart TD
+    A["Something to decide:<br/>[CWP 採購] list or a surgery plan"] --> M{"Purchase mode=ask /<br/>Consent mode=ask, critical?"}
+    M -->|"off / lie (shipped)"| O["As 2.22.10.2: advice only /<br/>being by the bed is consent"]
+    M -->|yes| Q["Asked: a line, and privately<br/>the whole list / the injuries"]
+    Q -->|"no answer: 5 min / 2 min"| X["Nothing done"]
+    Q -->|"!skip, !refuse"| X
+    Q -->|"!buy, !operate"| C{"Right player, and list, prices<br/>or operations still the same?"}
+    C -->|"no permission / not the patient"| X
+    C -->|changed or too old| Q
+    C -->|yes| D["PurchaseItems by that player /<br/>the job goes to the board"]
+```
+
+- **Buying** (`Logistics/Purchase`, `<Purchase>`, off). The question takes the purchase list's advice line, once per
+  docking where a store sells something the ledger can't get at home. `Domain/Home/PurchaseRules` cuts the list to `cap`
+  per docking and to what the richest spender may pay above `keep`: life-saving, fuel, materials. `Compat.Purchase` is the
+  only caller of vanilla's `CargoManager.PurchaseItems`; it offers only what the store menu would (reputation, unlock, stock
+  less what is on order, a living merchant). Who may answer is vanilla's own test, `CampaignMode.AllowedToManageWallets`.
+  The payer is whoever types `!buy`: own wallet first, the crew bank for the rest. The goods are created at the next
+  round's start. **There is no `auto`:** on a server `GetWallet(null)` throws and a client's own wallet is always charged
+  first, so an unattended purchase would spend one player's money unasked. CWP never writes a balance.
+- **Consent** (`Medical/Surgery/Surgery.Consent.cs`, `<Consent>`, `lie`). The gate stands after every Neurotrauma and safety
+  gate, before the operation is wanted on the board, and again at the grant. The signature is each operation with its limb;
+  a plan that shrank is covered, one that grew is asked again. Only the patient's own line counts; the unconscious are saved
+  as before; an operation begun is always closed.
+- **Wiring help** (`Logistics/PowerWiring`, `<HomeFixes wiring>`, off). A device without any wire in our station becomes a home
+  job (`HomeTask.Wire`): on `!wire`, or by itself 60 s after it was put up this round. `Domain/Home/WireRules` holds the
+  refusals. One bot with both panels' skill brings a new wire and connects both ends in one step at the junction box, with
+  the calls and events of vanilla's own rewiring, so a trip cut short changes nothing. The grid sum is a small read-only
+  check (running reactors and generators against the load now, charging included); the station's full account is
+  `StationPower`'s. It stops while `StationAlarm.On`.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -1205,6 +1245,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | ballast while sinking, air and pressure on the alert, the air need (2.22.0) | `DamageControl/SealGuard/SealGuard.Sinking.cs`; `Teamwork/SubAlert/SubAlert.Air.cs`; `DamageControl/Dispatch/Dispatch.AirNeed.cs` |
 | the home loop, home jobs, sub watch, rest, `cwp_home` (2.22.1) | `Logistics/HomeLoop` |
 | player requests in chat, deliveries, fabricator help (2.22.1) | `Teamwork/Requests`; the grammar and matching: `Domain/Home/ChatRequest.cs`, `ItemMatch.cs` |
+| the players' answers `!buy` `!operate` `!wire`, buying, consent, wiring help (2.23.0) | `Teamwork/Requests/PlayerRequests.Decisions.cs`; `Logistics/Purchase`, `Medical/Surgery/Surgery.Consent.cs`, `Logistics/PowerWiring`; the shared question: `Domain/Home/PlayerQuestion.cs` |
 | the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |
 | stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
 | the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |

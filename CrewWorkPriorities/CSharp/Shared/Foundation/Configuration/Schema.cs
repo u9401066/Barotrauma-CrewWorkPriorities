@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>總覽: the master switch and the presets.</summary>
         Overview = 0,
+        /// <summary>你決定 (2.23.0 K5): what costs the players something: money, their consent, their wiring.</summary>
+        Choices,
         /// <summary>工作板.</summary>
         Board,
         /// <summary>損管與維生.</summary>
