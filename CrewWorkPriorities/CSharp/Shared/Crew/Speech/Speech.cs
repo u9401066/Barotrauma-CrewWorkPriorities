@@ -165,9 +165,9 @@ namespace CrewWorkPriorities
             }
             QuietLines = quiet.ToArray();
             // 2.24.0: every player reads the crew in his own language (false: all in the server's). Its language="…" is retired: one
-            // choice, the player's own, rules the lines, the settings window and F3 (Languages); a host's old value is taken over.
+            // choice, the player's own, rules the lines, the settings window and F3 (Languages). An old value is dropped, not taken
+            // over: it ruled the crew's lines only, and nobody who set it asked for F3 and the window in that language.
             PlayerLanguages.PerPlayer = r.Bool("perplayer", true);
-            if (UserSettings.FromUser("Speech", "language") && Languages.TakeOver(r.Element?.Attribute("language")?.Value)) { Log.Key(LogArea.Comms, $"[CWP 設定] <Speech language> 已移除，改成你自己的語言選擇：{Languages.NativeName(Languages.Choice)}（設定視窗最上面，或聊天打 !lang）", Color.LightGreen); }
             r.RetireWith("language", "<Speech language> 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang）");
             Lines.Forget();
         }

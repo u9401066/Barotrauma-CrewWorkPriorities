@@ -132,10 +132,10 @@ namespace CrewWorkPriorities
                 }
                 if (Executor.Trips.Active(manager, out _) != null) { continue; }
                 // Its home by the storage plan (the ownership boundary is inside it), else where it came from if that is still
-                // of its own place and has room.
+                // of its own place, has room and opens for it (a crewmate with the key may have brought it).
                 var target = Storage.HomeFor(weapon, bot);
                 var origin = record.Origin;
-                if (target == null && origin?.Item != null && !origin.Item.Removed && HomeScope.MayStore(weapon, origin.Item) && origin.Inventory.CanBePut(weapon)) { target = origin; }
+                if (target == null && origin?.Item != null && !origin.Item.Removed && origin.Item.HasAccess(bot) && HomeScope.MayStore(weapon, origin.Item) && origin.Inventory.CanBePut(weapon)) { target = origin; }
                 if (target == null)
                 {
                     issued.Remove(weapon);

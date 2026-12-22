@@ -101,4 +101,8 @@
   <cwpmenu.cabinet.wrong>Не на месте</cwpmenu.cabinet.wrong>
   <cwpmenu.cabinet.chat>Действует сразу; ответ придет в чат. Для нескольких видов напишите: !cabinet weapons ammo</cwpmenu.cabinet.chat>
   <cwpmenu.cabinet.now>Действует сразу, нажимать «Применить» не нужно.</cwpmenu.cabinet.now>
+  <cwpmenu.main.title>CWP: самые нужные настройки</cwpmenu.main.title>
+  <cwpmenu.main.full>Все настройки</cwpmenu.main.full>
+  <cwpmenu.main.where>Лобби: настройки модов; раунд: ESC</cwpmenu.main.where>
+  <cwpmenu.main.desc>Здесь только те настройки, которые меняют чаще всего. Полное окно (все настройки, поиск, наборы) открывается в лобби или редакторе: «Настройки › Настройки модов», а в раунде — по ESC. То, что вы измените здесь, вступит в силу в следующей игре.</cwpmenu.main.desc>
 </infotexts>

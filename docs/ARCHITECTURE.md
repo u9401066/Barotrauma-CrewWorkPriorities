@@ -683,8 +683,8 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   closing the menu drops the edits. The service exists from CWP's load to its `Dispose` (a lobby, a round, an editor);
   every entry from vanilla is caught, so a failure is an empty page and one F3 line.
 - **The main menu (2.25.0).** CWP's code doesn't run there; LuaCs shows what a package declares. `ModConfig.xml` declares
-  `Config/MainMenu.xml` (made from the schema by `tools/mainmenu.py`, `inspect.ps1 docs`: every switch, choice and number
-  except the Advanced tab; words and lists only in the full window) with `AllowChangesWhileExecuting="false"`, so those rows
+  `Config/MainMenu.xml` (made from the schema by `tools/mainmenu.py`, `inspect.ps1 docs`: at most 100 settings, those
+  players change most, named in that script; the first row says where the full window is) with `AllowChangesWhileExecuting="false"`, so those rows
   exist in the main menu only. **With a `ModConfig.xml` LuaCs runs only what it names:** it also declares the C# folder and
   the Lua folder, the same files in the same order as LuaCs's own discovery (R262), and DOCGEN fails when a folder with code
   is missing there. LuaCs keeps the values in `Data/Mods/<package>/SettingsData.xml`; `settings.xml` stays the one truth and

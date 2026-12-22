@@ -6,6 +6,11 @@
 // known intruder could reach it or the cabinet (CombatGear.IntruderContact), by a way clear of every intruder's room; one
 // that is being fought never goes; during a boarding at most half of the fighters are away at a time; and a trip is called
 // off the second its time runs out. A hostile craft, and an attack on the station still outside, open the armory early.
+//
+// Nobody carries heavy weapons from a locked cabinet to those who can't open it: the ones with the key (security, the captain)
+// are the ones at the guns and the helm when an enemy comes, and the best shots; they arm themselves. Only a bot with nothing
+// usable is brought something (Armory.Quartermaster.cs), never by one at a post. A cabinet half of the crew can't open is
+// named in the calm (Storage.Reach.cs), so the player can set another one for weapons.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -137,9 +142,7 @@ namespace CrewWorkPriorities
         {
             if (!Sidearm.Tiers) { return null; }
             if (Weapons.Get(held)?.Tier == WeaponTier.Heavy) { return ""; }
-            if (CombatRoles.Engaged(bot, out _)) { return "敵人就在旁邊"; }
-            if (Gunnery.HoldsPost(bot)) { return "在砲位上"; }
-            if (Dispatch.HasDuty(bot) || FireFighting.IsAssigned(bot)) { return "有損管工作"; }
+            if (Tied(bot) is string tied) { return tied; }
             if (!wasBoarded) { return null; }
             if (bot.IsMedic) { return "醫官留著救人"; }
             int fighters = 0, away = 0;
@@ -149,6 +152,18 @@ namespace CrewWorkPriorities
             }
             foreach (var p in pending.Values) { if (p.Upgrade) { away++; } }
             return away >= Math.Max(1, fighters / 2) ? "已經有一半的人去拿" : null;
+        }
+
+        /// <summary>
+        /// What keeps a bot where it is while weapons are handed out, for itself or for a crewmate: the enemy beside it, a gun, the
+        /// helm or another post (a Station lease, a tether), damage control, a fire team. Null: nothing.
+        /// </summary>
+        private static string Tied(Character bot)
+        {
+            if (CombatRoles.Engaged(bot, out _)) { return "敵人就在旁邊"; }
+            if (Gunnery.HoldsPost(bot)) { return "在砲位上"; }
+            if (Leases.Of(bot)?.Class == WorkClass.Station || Leases.TetherOf(bot) != null) { return "在崗位上"; }
+            return Dispatch.HasDuty(bot) || FireFighting.IsAssigned(bot) ? "有損管工作" : null;
         }
 
         /// <summary>Why the bot would be back too late with this weapon (null: in time): the armour planner's clock and route rule.</summary>

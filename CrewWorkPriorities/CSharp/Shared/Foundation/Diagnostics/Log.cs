@@ -118,16 +118,18 @@ namespace CrewWorkPriorities
             writing = true;
             try
             {
-                // 2.24.0: the repeats below are told by the text as written, whatever language it is shown in.
-                string said = InConsoleLanguage(level, text);
-                LogFile.Write(level, area, said);
-                if (!Fixes.LogTiers.On) { Print(said, color); LogConsole.CountPrinted(level); return; }
+                // 2.24.0: the repeats below are told by the text as written, whatever language it is shown in. 2.25.0: it is put
+                // into that language once, and only when it goes to the file or the console.
+                string said = null;
+                string Said() => said ??= InConsoleLanguage(level, text);
+                if (LogFile.Wanted) { LogFile.Write(level, area, Said()); }
+                if (!Fixes.LogTiers.On) { Print(Said(), color); LogConsole.CountPrinted(level); return; }
                 if (!Shown(area, level)) { LogConsole.CountSkipped(level); return; }
                 double now = Timing.TotalTime;
                 if (Repeated(text, now)) { LogConsole.CountRepeat(); return; }
                 // 2.22.2 review (foundation-6): a problem always prints; it still uses up the second's budget.
                 if (metered && Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }
-                Print(said, color);
+                Print(Said(), color);
                 LogConsole.CountPrinted(level);
             }
             catch (Exception)

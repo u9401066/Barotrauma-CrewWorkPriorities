@@ -90,6 +90,9 @@ namespace CrewWorkPriorities
         {
             if (bot == w.Bot || !ChoreBoard.Able(bot) || !HomeScope.IsHome(bot.Submarine) || ManagerOf(bot)?.CurrentObjective is AIObjectiveCombat) { return Appraisal.Blocked("不能去"); }
             if (IsLocked(w.Weapon, bot) || pending.ContainsKey(bot) || Bringing(bot)) { return Appraisal.Blocked("打不開或在忙別的"); }
+            // 2.25.0: the offer is Ship work, above a gun or the helm: nobody leaves a post for it, nor a medic the wounded.
+            if (Tied(bot) is string tied) { return Appraisal.Blocked(tied); }
+            if (bot.IsMedic) { return Appraisal.Blocked("醫官留著救人"); }
             return ChoreBoard.Trip(bot, w.Weapon.CurrentHull, w.Bot.CurrentHull, WorkClass.Ship, w.Weapon.ID);
         }
 

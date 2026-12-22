@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
                 {
                     box.Item.RemoveTag(tag);
                     // 2.22.1: no longer a player's choice (unless it is still the main cabinet of another kind they chose).
-                    if (box.Item.HasTag(PlayerHomeTag) && !KindIds.Select((_, k) => HomeTag((StoreKind)k)).Any(box.Item.HasTag)) { box.Item.RemoveTag(PlayerHomeTag); }
+                    if (box.Item.HasTag(PlayerHomeTag) && !KindIds.Select((_, k) => HomeTag((StoreKind)k)).Any(box.Item.HasTag)) { Unmark(box.Item); }
                     cleared++;
                 }
                 foreach (var key in plans.Keys.Where(k => k.Item2 == kind).ToList()) { plans.Remove(key); }
@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
             {
                 box.Item.RemoveTag(tag);
                 // 2.25.0: with its last kind gone it is no player's choice any more.
-                if (box.Item.HasTag(PlayerHomeTag) && MainKinds(box) == 0) { box.Item.RemoveTag(PlayerHomeTag); }
+                if (box.Item.HasTag(PlayerHomeTag) && MainKinds(box) == 0) { Unmark(box.Item); }
             }
             if (!item.HasTag(tag)) { item.AddTag(tag); }
             // 2.22.1: a player's main cabinet: the surplus never takes from it (Harbor), saved with the sub like the kind's tag.

@@ -103,7 +103,13 @@ namespace CrewWorkPriorities
             // The literal has no text of its own (a new one, or its values are texts of the code): by its words.
             if (form == null) { return PhraseTexts.Value(Text, language, remembered: false); }
             var said = new (string Key, string Value)[values.Length];
-            for (int i = 0; i < said.Length; i++) { said[i] = (values[i].Key, values[i].Made?.In(language) ?? PhraseTexts.Value(values[i].Value, language)); }
+            // A value inside the tag ("[CWP [0]] [1]") is the tag's: never translated.
+            string tagged = template.Substring(0, id == null ? TagLength(template) : 0);
+            for (int i = 0; i < said.Length; i++)
+            {
+                bool inTag = tagged.Length > 0 && tagged.Contains($"[{values[i].Key}]", StringComparison.Ordinal);
+                said[i] = (values[i].Key, inTag ? values[i].Value : values[i].Made?.In(language) ?? PhraseTexts.Value(values[i].Value, language));
+            }
             if (!Languages.IsCjk(language)) { Part(form, said); }
             return PhraseTexts.Tidy(Fill(form, said), language);
         }
@@ -155,6 +161,14 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(text) || !text.StartsWith("[CWP", StringComparison.Ordinal)) { return 0; }
             int end = text.IndexOf("] ", StringComparison.Ordinal);
             return end > 0 && end <= 24 ? end + 2 : 0;
+        }
+
+        /// <summary>Where the "[CWP tag]" that begins here ends; 0: none does.</summary>
+        internal static int TagEnd(string text, int start)
+        {
+            if (string.CompareOrdinal(text, start, "[CWP", 0, 4) != 0) { return 0; }
+            int end = text.IndexOf(']', start);
+            return end > 0 && end - start <= 24 ? end + 1 : 0;
         }
 
         /// <summary>The key of a literal: FNV-1a over its characters, eight hex digits (tools/inspect/Texts.cs makes the same).</summary>

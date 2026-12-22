@@ -30,7 +30,9 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    version to publish (`filelist.xml` `modversion`), with `PreviewImage.png`, and without `devtest.flag`,
    `devtest_cmd.txt`, `catalog.txt` (the install leaves those out).
 3. In the game: **Mods → Publish** (工作坊 → 發布), pick *Crew Work Priorities*.
-   - Title: `Crew Work Priorities — coordinated AI crew`
+   - Title: exactly `Crew Work Priorities`. The game makes the title the package's name, and LuaCs looks up the main menu's
+     texts and saves its settings by that name. The longer title (`Crew Work Priorities — coordinated AI crew｜會分工的 AI 船員`)
+     is typed on the item's Steam web page only (*Edit title & description*), after the upload
    - Description: paste `workshop/description.bbcode`
    - Tags: `gameplay mechanics` and `qol` (the game's tag ids, `Workshop.cs` :42 and :46, Ref R140)
    - Preview: Browse, file type *All files*, `workshop/preview.gif` (or `PreviewImage.png`); without choosing one an update

@@ -55,18 +55,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>
-        /// 2.24.0: &lt;Speech language&gt; is gone (it ruled the crew's lines only and left the window in the game's language). A
-        /// language a host had set there becomes his choice, once: when nothing was ever chosen on this machine. True when it did.
-        /// </summary>
-        internal static bool TakeOver(string setting)
-        {
-            string name = Named(setting);
-            if (name == null || File.Exists(ChoicePath)) { return false; }
-            Choose(name);
-            return true;
-        }
-
         /// <summary>Writes this machine's choice; a disk that refuses costs the choice at the next start, nothing now.</summary>
         private static void WriteChoice(string word)
         {

@@ -349,18 +349,12 @@ namespace CrewWorkPriorities
         /// <summary>Something a bot may move: not a player's placing, not a treasure or an issued weapon, not turret ammo, not left alone for now.</summary>
         private static bool Movable(Item item, Character character, double now)
         {
-            if (item.Removed || item.Illegitimate || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
+            if (item.Removed || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag)) { return false; }
             // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it). 2.23.0 K4: a haul's pieces and crate.
             if (InSalePile(item) || BulkHaul.Claims(item)) { return false; }
-            if (Precious.HasHome(item) || Armory.IsIssued(item)) { return false; }
-            // 2.21.1: a source of harm aboard (12-09: a medkit holding two Ignis Latex Canisters went to the cargo hold), or out of one.
-            if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
-            // Turret ammo has its own shelves and its own keeper (AmmoStock).
-            if (ItemCatalog.Of(item)?.TurretAmmo == true) { return false; }
-            // 2.21.2: the instruments kept by an operating table (TablePrep) stay there.
-            if (TablePrep.Staged(item)) { return false; }
+            if (Stays(item)) { return false; }
             // 2.22.1: a player's thing (in hand, just put down, made by them, in a machine they have open) is never taken (TakeGate).
             return TakeGate.May(item, character, Audit.Mechanism.Harbor);
         }

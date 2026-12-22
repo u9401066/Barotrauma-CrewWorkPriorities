@@ -12,9 +12,10 @@ CWP's code doesn't run in the main menu, but LuaCs lists the settings a package 
 It also checks that CrewWorkPriorities/ModConfig.xml names every folder of the mod that has code: with that file in place LuaCs
 runs only what it names.
 
-Declared: every switch, choice and number of every tab but Advanced (kept restore switches and the host's upkeep). Not
-declared: free text and word lists (LuaCs has one narrow text box), and <RuntimeFixes usersettings> (read from the shipped file
-only). The order is the settings window's: tab, then section. The value is the shipped one (priorities.xml, else the code's
+Declared: the settings a player changes most, SHOWN below and at most MOST of them: vanilla builds the page of the first mod in
+its list every time the main menu's Settings open, and LuaCs reads its file once per setting. The first row (NOTE) is no
+setting: it says where the full window is. Free text and word lists can't be declared (LuaCs has one narrow text box). The
+order is the settings window's: tab, then section. The value is the shipped one (priorities.xml, else the code's
 default); App/Settings/MainMenuStore.cs carries the player's changes into settings.xml, and `cwp_board check` compares these
 values with the ones the running game ships. LuaCs's format: docs/REFERENCES.md R262.
 """
@@ -27,7 +28,33 @@ from xml.sax.saxutils import escape, quoteattr
 CONFIG = 'CrewWorkPriorities/Config/MainMenu.xml'
 TEXTS = 'CrewWorkPriorities/Texts/MainMenu/MainMenu.{}.xml'
 SETTINGS_TEXTS = ('CrewWorkPriorities', 'Texts', 'Settings')
-SKIP = {'runtimefixes.usersettings'}
+# The published long title (Workshop page): a copy uploaded under it is a package of that name, and LuaCs asks for its texts by it.
+ALSO_NAMED = ('Crew Work Priorities — coordinated AI crew｜會分工的 AI 船員',)
+MOST = 100
+# The first row: its name, and the one choice it has (MainMenuStore.Note: never read as a setting).
+NOTE, NOTE_VALUE = 'fullmenu', 'where'
+# What the main menu shows: the "Your call" tab whole, and of the others what a player would know by name.
+WHOLE_TABS = {'choices'}
+SHOWN = """
+enabled
+minds.refuse minds.orders minds.lines teamwork.enabled teamwork.stretcher partners.medic partners.spotter partners.asks
+awareness.enabled boardfixes.idlewalk
+shipfixes.ascend shipfixes.pressuredoors shipfixes.powerfeed incidentfixes.recovery reactorfuel.enabled weldreach.enabled
+sealguard.enabled firesafety.enabled meltdown.enabled hazards.enabled upkeep.enabled outsiderescue.enabled doorways.closebehind
+doorways.idlespread selfrescue.cutdoors selfrescue.cutwalls
+surgery.enabled surgery.operate surgery.players surgery.outsiders medical.craft medical.safeblood bloodbank.enabled
+bloodbank.players bloodbank.passengers husks.enabled husks.craft husks.prevent buddyaid.enabled buddyaid.players passengers.care
+passengers.dwellers rounds.enabled resuscitation.cpr carefixes.clinic
+sidearm.enabled sidearm.peace sidearm.guards armory.enabled closecombat.enabled closecombat.discipline closecombat.warn
+battledoors.enabled kills.enabled gunnery.watch gunnery.callouts ammostock.enabled incidentfixes.salvage
+incidentfixes.salvagewrecks
+escort.enabled escort.collect escort.mine escort.reinforce mining.enabled departure.enabled departure.recall empties.enabled
+storage.enabled tidy.enabled floorsweep.enabled refuel.enabled helm.enabled lending.askplayers homefixes.requests
+homefixes.cleaning homefixes.stationdefence homefixes.stationhands homefixes.stock homefixes.craft homefixes.deconbin
+homefixes.summary homefixes.outposthands stockfixes.bulkhaul stockfixes.assign stockfixes.seakeep
+speech.enabled speech.perplayer runtimefixes.logfile runtimefixes.settingsmenu
+safetyfixes.backups
+""".split()
 MADE = 'Made by tools/inspect.ps1 docs (tools/mainmenu.py) from the settings schema. Do not edit by hand.'
 
 
@@ -47,7 +74,7 @@ def _show(f):
 
 def _encode(name):
     """XmlConvert.EncodeLocalName, for the characters a package name has here."""
-    return ''.join(c if re.match(r'[A-Za-z0-9_.\-]', c) else f'_x{ord(c):04X}_' for c in name)
+    return ''.join(c if re.match('[A-Za-z0-9_.\\-\u4e00-\u9fa5]', c) else f'_x{ord(c):04X}_' for c in name)
 
 
 def _step(lo, hi, value, whole):
@@ -127,22 +154,29 @@ def outputs(repo, tabs, rows, layout):
     """[(path, text)] of the declared settings and their texts in every language of Texts/Settings, and the problems."""
     problems = _undeclared(repo)
     name = ET.parse(os.path.join(repo, 'CrewWorkPriorities', 'filelist.xml')).getroot().get('name', '')
-    package = _encode(name.strip())
+    packages = [_encode(n.strip()) for n in (name, *ALSO_NAMED)]
     shipped = _shipped(repo)
     groups = {}  # (tab, section) -> its rows, sections in the order of their first row
     for r in rows:
         tab = layout.tab(r, layout.kind(r))
-        if tab == 'advanced' or r['key'] in SKIP:
+        if tab not in WHOLE_TABS and r['key'] not in SHOWN:
             continue
         made = _setting(r, shipped.get(r['key']))
         if made:
             groups.setdefault((tab, r['section']), []).append((r, *made))
         elif r['type'] in ('int', 'float'):
             problems.append(f'{CONFIG}: {r["key"]} has no literal default and priorities.xml ships none')
+    count = sum(len(g) for g in groups.values())
+    declared = {r['key'] for g in groups.values() for r, *_ in g}
+    problems += [f'tools/mainmenu.py SHOWN: {k} is no setting the main menu can show' for k in SHOWN if k not in declared]
+    if count > MOST:
+        problems.append(f'{CONFIG}: {count} settings, at most {MOST} (tools/mainmenu.py SHOWN)')
     order = sorted(groups, key=lambda g: tabs.index(g[0]))  # stable: the sections keep their order within a tab
     config = ['<?xml version="1.0" encoding="utf-8"?>\n', f'<!-- {MADE}\n',
               '     What the main menu (Settings > Mod Settings) shows of CWP; see App/Settings/MainMenuStore.cs. -->\n',
-              '<Configuration>\n  <Settings>\n']
+              '<Configuration>\n  <Settings>\n', f'    <Category Name="{NOTE}">\n',
+              f'      <Setting Name="{NOTE}" Type="listString" Value="{NOTE_VALUE}" AllowChangesWhileExecuting="false">'
+              f'<Values><Value Value="{NOTE_VALUE}" /></Values></Setting>\n', '    </Category>\n']
     for tab, section in order:
         config.append(f'    <Category Name="{tab}.{section or "root"}">\n')
         config += [f'      {xml}\n' for _, xml, _, _ in groups[(tab, section)]]
@@ -152,7 +186,7 @@ def outputs(repo, tabs, rows, layout):
     folder = os.path.join(repo, *SETTINGS_TEXTS)
     langs = sorted(m.group(1) for m in (re.match(r'^Labels\.(\w+)\.xml$', f) for f in os.listdir(folder)) if m)
     for lang in langs:
-        out.append((TEXTS.format(lang), _texts(folder, lang, package, order, groups, layout)))
+        out.append((TEXTS.format(lang), _texts(folder, lang, packages, order, groups, layout)))
     return out, problems
 
 
@@ -165,18 +199,22 @@ def _read(folder, name):
     return root.get('language', ''), {el.tag.lower(): (el.text or '').strip() for el in root}
 
 
-def _texts(folder, lang, package, order, groups, layout):
-    """One language's names and tooltips; what its Labels or Menu file lacks is taken from the English one."""
+def _texts(folder, lang, packages, order, groups, layout):
+    """One language's names and tooltips, under each name the package may have; what its Labels or Menu file lacks is taken from the English one."""
     language, own = _read(folder, f'Labels.{lang}.xml')
     words = {**_read(folder, 'Menu.English.xml')[1], **_read(folder, 'Labels.English.xml')[1], **_read(folder, f'Menu.{lang}.xml')[1], **own}
     out = ['<?xml version="1.0" encoding="utf-8"?>\n', f'<!-- {MADE} -->\n', f'<infotexts language={quoteattr(language)} nowhitespace="false">\n']
 
     def put(token, text):
-        out.append(f'  <{package}.{token}>{escape(text)}</{package}.{token}>\n')
+        out.extend(f'  <{package}.{token}>{escape(text)}</{package}.{token}>\n' for package in packages)
 
     def bound(f):
         return '…' if f is None else _show(f)
 
+    put(f'Category.{NOTE}.DisplayName', words.get('cwpmenu.main.title', 'Crew Work Priorities'))
+    put(f'{NOTE}.DisplayName', words.get('cwpmenu.main.full', 'All settings'))
+    put(f'{NOTE}.{NOTE_VALUE}.DisplayName', words.get('cwpmenu.main.where', 'Lobby, or ESC in a round'))
+    put(f'{NOTE}.Tooltip', words.get('cwpmenu.main.desc', ''))
     for tab, section in order:
         title = words.get(f'cwp.section.{section.lower()}', section) if section else words.get('cwpmenu.section.root', 'CWP')
         put(f'Category.{tab}.{section or "root"}.DisplayName', f'{words.get(f"cwp.tab.{tab}", tab)} › {title}')
