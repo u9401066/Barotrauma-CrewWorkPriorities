@@ -1,3 +1,7 @@
+2.23.0.1: hotfix for Steam subscribers
+- The Steam copy of 2.23.0 could not find its own settings, medical data and presets ("Could not read the preset file"). Fixed. Please update.
+- Known: many crew messages are still only in Chinese. Messages in your own language are planned for 2.24.0.
+
 2.23.0: The station is home
 
 New (each its own switch, on by default)

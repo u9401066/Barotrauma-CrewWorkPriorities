@@ -1,0 +1,2596 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.1: the lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- App/Domains/OutsideDomain.cs -->
+  <cwptext.e4b7553f>outside the sub</cwptext.e4b7553f>
+  <!-- App/Incidents/EnemyVessel.cs -->
+  <cwptext.4e083a8e>[0] s</cwptext.4e083a8e>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwptext.ecadcc86>unconscious</cwptext.ecadcc86>
+  <!-- App/Incidents/Incidents.Rooms.cs -->
+  <cwptext.5cc2ee27>none</cwptext.5cc2ee27>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwptext.d41faedf>outside</cwptext.d41faedf>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwptext.d4a9e75c>hit by a crewmate</cwptext.d4a9e75c>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwptext.4294ae63>none</cwptext.4294ae63>
+  <cwptext.d969ec27> and others ([0] in all)</cwptext.d969ec27>
+  <!-- App/Outcomes/Outcomes.DamageWork.cs -->
+  <cwptext.133be42e>the station</cwptext.133be42e>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwptext.9ca241db>fire</cwptext.9ca241db>
+  <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
+  <cwptext.10410dcb>helm</cwptext.10410dcb>
+  <cwptext.22855262>diving gear</cwptext.22855262>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwptext.6c35f026>player</cwptext.6c35f026>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwptext.facd0e4a>shut</cwptext.facd0e4a>
+  <cwptext.fb4f088d>open</cwptext.fb4f088d>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwptext.1c3bfa49>keep it dry</cwptext.1c3bfa49>
+  <cwptext.4d11e519>get out</cwptext.4d11e519>
+  <cwptext.9c8c6d51>big haul</cwptext.9c8c6d51>
+  <cwptext.efcd47e2>putting away</cwptext.efcd47e2>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwptext.226fd169>battle gear</cwptext.226fd169>
+  <!-- App/ShipSignalSource.cs -->
+  <cwptext.34913757>damage control</cwptext.34913757>
+  <cwptext.3b0d05e0>in a fight</cwptext.3b0d05e0>
+  <cwptext.417fce43>fire on the sub</cwptext.417fce43>
+  <cwptext.63a854ee>enemies boarding</cwptext.63a854ee>
+  <cwptext.899af0a9>the sub isn't calm</cwptext.899af0a9>
+  <!-- App/Wiring.cs -->
+  <cwptext.8f389bc8>reactor keeper</cwptext.8f389bc8>
+  <cwptext.c917d96d>fire team</cwptext.c917d96d>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwptext.e34c0fb4>someone else is repairing it</cwptext.e34c0fb4>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwptext.30ab38e5>the actuator failed to build vanilla's goal [0] times in a row (not a program error): [1]</cwptext.30ab38e5>
+  <cwptext.bb12583b>Make gave no goal</cwptext.bb12583b>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwptext.0cd839d7>sorting ammo</cwptext.0cd839d7>
+  <cwptext.28b34d37>home port hauling</cwptext.28b34d37>
+  <cwptext.2da629cf>topping up</cwptext.2da629cf>
+  <cwptext.515d6c60>restock</cwptext.515d6c60>
+  <cwptext.5a191aa0>prepare the operating table</cwptext.5a191aa0>
+  <cwptext.605efc2e>getting dressed</cwptext.605efc2e>
+  <cwptext.91f27db0>returning things</cwptext.91f27db0>
+  <cwptext.948d2287>bringing shells</cwptext.948d2287>
+  <cwptext.ccd84a46>clearing the way</cwptext.ccd84a46>
+  <cwptext.da767dab>making medicine</cwptext.da767dab>
+  <cwptext.dd83c44c>getting a weapon</cwptext.dd83c44c>
+  <cwptext.dea36c2b>refuelling</cwptext.dea36c2b>
+  <cwptext.efd2c602>getting ammo</cwptext.efd2c602>
+  <!-- Board/Execution/FailMemory.cs -->
+  <cwptext.33c63bb2>too dangerous, just got out of there</cwptext.33c63bb2>
+  <cwptext.f00c3ec7>[0] (again in [1] s)</cwptext.f00c3ec7>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwptext.180a2882>the job expired</cwptext.180a2882>
+  <cwptext.29abc513>the work board is full, dropped for now</cwptext.29abc513>
+  <cwptext.52755b32>finished</cwptext.52755b32>
+  <cwptext.59764735>couldn't hold it</cwptext.59764735>
+  <cwptext.b673c9d6>can't do it</cwptext.b673c9d6>
+  <cwptext.c8c4327d>not needed any more</cwptext.c8c4327d>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwptext.5e960d25>nothing to do</cwptext.5e960d25>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwptext.8d07c2da>recharging</cwptext.8d07c2da>
+  <cwptext.8e233199>change fuel</cwptext.8e233199>
+  <cwptext.94a31ed6>shells</cwptext.94a31ed6>
+  <cwptext.9d26af1c>other</cwptext.9d26af1c>
+  <cwptext.dc9fa5c0>empties</cwptext.dc9fa5c0>
+  <cwptext.f8c262ef>fire extinguisher</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Wave2.cs -->
+  <cwptext.3ea8cd4e>not in a room of the sub</cwptext.3ea8cd4e>
+  <cwptext.4647927c>too dangerous</cwptext.4647927c>
+  <cwptext.f994cc4f>can't get there</cwptext.f994cc4f>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwptext.5ed128ef>the job was withdrawn</cwptext.5ed128ef>
+  <!-- Board/Journal/Journal.People.cs -->
+  <cwptext.1f866da8>lives</cwptext.1f866da8>
+  <cwptext.4941684a>outside the sub</cwptext.4941684a>
+  <cwptext.bdfe1e02>sub</cwptext.bdfe1e02>
+  <!-- Board/Journal/Journal.cs -->
+  <cwptext.220f71df>fuel</cwptext.220f71df>
+  <cwptext.2af2f917>hand over</cwptext.2af2f917>
+  <!-- Board/Leases/Leases.Detour.cs -->
+  <cwptext.861c87d4>test: a lease that fails</cwptext.861c87d4>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwptext.5a6a2b3c>hurt</cwptext.5a6a2b3c>
+  <cwptext.8048a7f6>at [0]</cwptext.8048a7f6>
+  <cwptext.f7473df6>the work board is off</cwptext.f7473df6>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwptext.71599f1a> is down</cwptext.71599f1a>
+  <cwptext.ddd96dad>a player's order</cwptext.ddd96dad>
+  <!-- Board/Minds/Minds.Cover.cs -->
+  <cwptext.378a6292>whoever asked is down or gone</cwptext.378a6292>
+  <cwptext.861274a2>over 60 seconds</cwptext.861274a2>
+  <cwptext.a4c87742>whoever asked is no longer doing it</cwptext.a4c87742>
+  <cwptext.fe3ca57b>cover [0] ([1])</cwptext.fe3ca57b>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwptext.69c02f52>the minds are off</cwptext.69c02f52>
+  <!-- Board/Minds/Minds.Voice.cs -->
+  <cwptext.f4cf88a5>can't get away</cwptext.f4cf88a5>
+  <!-- Board/Risk/HazardMap.cs -->
+  <cwptext.a97574e4>nobody leaves the sub: the enemy sub is firing</cwptext.a97574e4>
+  <cwptext.d3f2075d>deadly pressure and no suit</cwptext.d3f2075d>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwptext.5323affe>down</cwptext.5323affe>
+  <!-- Board/Roster/PlayerWatch.Observe.cs -->
+  <cwptext.309a7276>repairs [0]</cwptext.309a7276>
+  <cwptext.58724136>helm</cwptext.58724136>
+  <!-- Board/Roster/Roster.Free.cs -->
+  <cwptext.17958a04>not aboard</cwptext.17958a04>
+  <cwptext.8895c903>hands full</cwptext.8895c903>
+  <cwptext.f3a391b8>can't move</cwptext.f3a391b8>
+  <!-- Board/Runtime/WorkBoard.Budget.cs -->
+  <cwptext.dce64b3c>the group's budget is spent (group [0]), kept for its more important jobs</cwptext.dce64b3c>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwptext.49459039>[0] times, [1] [2]</cwptext.49459039>
+  <cwptext.5c6fc964>the whole work board</cwptext.5c6fc964>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwptext.15416065>own risk</cwptext.15416065>
+  <cwptext.2eee7854>the job is blocked</cwptext.2eee7854>
+  <cwptext.52af202b>nobody bid</cwptext.52af202b>
+  <cwptext.59244285>too dangerous: [0], the same for [1] people</cwptext.59244285>
+  <cwptext.5fcc6e4b>nobody can deal with it</cwptext.5fcc6e4b>
+  <cwptext.6c905888>nobody can make it</cwptext.6c905888>
+  <cwptext.87354cc8>too late: [0] s to get there, [1] s to do it</cwptext.87354cc8>
+  <cwptext.96b22f31>can't get there: no way through</cwptext.96b22f31>
+  <cwptext.cb8d5cfd>deadly pressure and nobody has a suit</cwptext.cb8d5cfd>
+  <!-- Board/Runtime/WorkBoard.Why.cs -->
+  <cwptext.26ca2f33>someone could go, but it isn't worth it (the risk to themselves is the main cost)</cwptext.26ca2f33>
+  <cwptext.2869afc2>someone could go, but it isn't worth it (the supplies used are the main cost)</cwptext.2869afc2>
+  <cwptext.7500018f>nobody is free</cwptext.7500018f>
+  <cwptext.944cc2ee>someone could go, but it isn't worth it (going now saves nothing over going later)</cwptext.944cc2ee>
+  <cwptext.99eeb6b0>someone could go, but it isn't worth it (the walk is too long)</cwptext.99eeb6b0>
+  <cwptext.9fe56057>everyone is on something more important: lives [0], the sub [1]</cwptext.9fe56057>
+  <cwptext.b24e894b>someone could go, but it isn't worth it (leaving the post is the main cost)</cwptext.b24e894b>
+  <cwptext.bff45ded>someone could go, but it isn't worth it (without the risk it would be)</cwptext.bff45ded>
+  <cwptext.c2648cc3>someone could go and it's worth it, but not this time (just refused, still on another job, or too many changes)</cwptext.c2648cc3>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwptext.44d0dc97>[0] times</cwptext.44d0dc97>
+  <!-- Combat/AmmoStock/AIObjectiveMergeAmmo.cs -->
+  <cwptext.2ac7d799>can't get to [0]</cwptext.2ac7d799>
+  <cwptext.d3ffc8ab>can't get [0]</cwptext.d3ffc8ab>
+  <!-- Combat/AmmoStock/AmmoStock.Board.cs -->
+  <cwptext.31732cc5>load [0]</cwptext.31732cc5>
+  <cwptext.77534c73>swap the [2] at [1]% in [0] for the [3]% one</cwptext.77534c73>
+  <cwptext.8d53a245>put [0] into the free slot of [1]</cwptext.8d53a245>
+  <cwptext.94c17265>ammo: change the box in [0]</cwptext.94c17265>
+  <cwptext.f72c1814>no full box to swap in</cwptext.f72c1814>
+  <!-- Combat/AmmoStock/AmmoStock.Jobs.cs -->
+  <cwptext.03880d98>I'll merge the half-used [0].</cwptext.03880d98>
+  <cwptext.186c1373>recycle an empty ammo box into</cwptext.186c1373>
+  <cwptext.3bedcefb>I'll put away the [1] that [0] made.</cwptext.3bedcefb>
+  <cwptext.3c8e9cf8>I'll put the [0] on the floor back on [1].</cwptext.3c8e9cf8>
+  <cwptext.43909baf>I'll merge the leftover shells into the box [0] is loading.</cwptext.43909baf>
+  <cwptext.4d38ae93>[0] [1]: missing [2]</cwptext.4d38ae93>
+  <cwptext.5c305c65>[0] [1] ([2] reserve [3]/[4] boxes, materials: [5])</cwptext.5c305c65>
+  <cwptext.6534451a>take [1] out of [0] and put it in [2]</cwptext.6534451a>
+  <cwptext.6637d414>recycle</cwptext.6637d414>
+  <cwptext.70b94195>no fabricator aboard</cwptext.70b94195>
+  <cwptext.74139ea8>ammo rack (vanilla finds one)</cwptext.74139ea8>
+  <cwptext.7f16e8ce>make a new one from materials</cwptext.7f16e8ce>
+  <cwptext.8087812b>I'll put the empty ammo box on [0] for recycling.</cwptext.8087812b>
+  <cwptext.94c80f6b>merge leftovers: [0] at [1]% into the box at [2]% ([3] boxes of the kind aren't full)</cwptext.94c80f6b>
+  <cwptext.9f172488>I'll load a box of ammo into [0].</cwptext.9f172488>
+  <cwptext.ac46a9f9>I'll recycle an empty ammo box into [1] at [0].</cwptext.ac46a9f9>
+  <cwptext.b0fa290f>I'll take the empty [0] to [1] to scrap it.</cwptext.b0fa290f>
+  <cwptext.b3ad03e9>no ammo box we can make</cwptext.b3ad03e9>
+  <cwptext.c79bd07a>empty ammo box</cwptext.c79bd07a>
+  <cwptext.d3389db4>new</cwptext.d3389db4>
+  <cwptext.d4b1762e>put the [0] ([1]%) from the floor on [2]</cwptext.d4b1762e>
+  <cwptext.d4e4e97c>I'll put a full ammo box into [0].</cwptext.d4e4e97c>
+  <cwptext.d62723c5>short of materials</cwptext.d62723c5>
+  <cwptext.da5f6123>the fabricator can't make it (or we lack the blueprint)</cwptext.da5f6123>
+  <cwptext.dc5b01df>I'll make a new [1] at [0] (not enough spare for [2]).</cwptext.dc5b01df>
+  <cwptext.f2f70d61>put the empty ammo box [0] on [1] (for recycling)</cwptext.f2f70d61>
+  <cwptext.fa5fc315>top up the [1] in [0] ([2]% ← leftovers [3]%)</cwptext.fa5fc315>
+  <cwptext.facb39b2>scrap the empty [0] at [1] (gives nothing, just tidying)</cwptext.facb39b2>
+  <!-- Combat/AmmoStock/AmmoStock.Keeper.cs -->
+  <cwptext.427cd98f>not aboard or at a turret</cwptext.427cd98f>
+  <cwptext.67416438>fetching something else</cwptext.67416438>
+  <cwptext.a36ac8cd>someone else is doing it</cwptext.a36ac8cd>
+  <cwptext.e2cad9ed>ammo stock: sort, refill, make ammo</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
+  <cwptext.61185f4a>We're in port, remember to buy ammo: [0]</cwptext.61185f4a>
+  <cwptext.d143b81c>[0]: only [1] boxes in reserve (target [2], [3])</cwptext.d143b81c>
+  <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwptext.571b19a6>[0] is ready, in [1].</cwptext.571b19a6>
+  <cwptext.b2043b00>ammo stock@[0]</cwptext.b2043b00>
+  <!-- Combat/Armory/Armory.Arming.cs -->
+  <cwptext.08e844d0>I'm off to [0] to get [1]!</cwptext.08e844d0>
+  <cwptext.219ba898>the floor</cwptext.219ba898>
+  <cwptext.24030493>not enough weapons (nothing usable aboard[0])</cwptext.24030493>
+  <cwptext.323a4149>; can't carry [0] (hands and bag full)</cwptext.323a4149>
+  <cwptext.4105070d>[0] have no gun! There are [2] more in [1] ([3]), but we aren't allowed to open it. Captain or security, please hand them out!</cwptext.4105070d>
+  <cwptext.46e9b507>escorting on the crew's own account, the guard brings its own gear, not armed automatically</cwptext.46e9b507>
+  <cwptext.4eb6533c>; [0] without ammo</cwptext.4eb6533c>
+  <cwptext.54f0339b>following a player's order, not armed automatically</cwptext.54f0339b>
+  <cwptext.5d28b0a5>not enough weapons (can't reach the rest, maybe a door or the way there)</cwptext.5d28b0a5>
+  <cwptext.c93f0ce8>not enough weapons (the rest are locked or off limits)</cwptext.c93f0ce8>
+  <cwptext.e27e218b>escorting on the crew's own account, the guard brings its own gear; only ammo for the weapon in hand</cwptext.e27e218b>
+  <!-- Combat/Armory/Armory.Board.cs -->
+  <cwptext.6c19150f>can't open it or busy</cwptext.6c19150f>
+  <cwptext.d0b5e2d5>can't go</cwptext.d0b5e2d5>
+  <cwptext.d65e31c7>weapon pickup: [0] for [1]</cwptext.d65e31c7>
+  <!-- Combat/Armory/Armory.Quartermaster.cs -->
+  <cwptext.39d5556c>pick up@[0] for [1]</cwptext.39d5556c>
+  <cwptext.8909d922>pick up [0]</cwptext.8909d922>
+  <cwptext.94ea3be1>[0], you have no gun, I'll get you [2] from [1]!</cwptext.94ea3be1>
+  <!-- Combat/Armory/Armory.Returning.cs -->
+  <cwptext.0e21404f>Put [0] back in [1].</cwptext.0e21404f>
+  <!-- Combat/Armory/Sidearm.Board.cs -->
+  <cwptext.0c58beb0>standing ammo: [0]</cwptext.0c58beb0>
+  <cwptext.3b5a51c6>bring [0] a weapon: [1]</cwptext.3b5a51c6>
+  <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
+  <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Trip.cs -->
+  <cwptext.39e61e05>[0], you're unarmed, I'll get you [2] from [1].</cwptext.39e61e05>
+  <cwptext.3ef7339f>hand over [0]</cwptext.3ef7339f>
+  <cwptext.5c8fe38b>standing ammo [0]</cwptext.5c8fe38b>
+  <cwptext.6c4ef3e5>I'll carry [0], just in case.</cwptext.6c4ef3e5>
+  <cwptext.7d743e7c>get a standing weapon@[0]</cwptext.7d743e7c>
+  <cwptext.967353ed>standing weapon [0]</cwptext.967353ed>
+  <cwptext.a3b7a3ea>get standing ammo@[0]</cwptext.a3b7a3ea>
+  <cwptext.d27844b5>get [0] a weapon@[1]</cwptext.d27844b5>
+  <!-- Combat/Boarding/BattleDoors.cs -->
+  <cwptext.56e20fb9>Battle over, watertight doors open. [0] stay shut, there's water behind them.</cwptext.56e20fb9>
+  <cwptext.bc354a5a>Battle alert! Closing the watertight doors, shut them behind you.</cwptext.bc354a5a>
+  <cwptext.d8bf7c8e>Battle over, watertight doors open.</cwptext.d8bf7c8e>
+  <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwptext.12f225af>hurt themselves</cwptext.12f225af>
+  <cwptext.2804b3cc>has to go through water and there's no suit</cwptext.2804b3cc>
+  <cwptext.2fc49ee9>not aboard, and not by the enemy sub</cwptext.2fc49ee9>
+  <cwptext.3130a0d9>on the boarding team already</cwptext.3130a0d9>
+  <cwptext.3853cda0>the player needs no cover any more</cwptext.3853cda0>
+  <cwptext.895ca39b>no loaded gun</cwptext.895ca39b>
+  <cwptext.a7ea8672>can't be sent</cwptext.a7ea8672>
+  <cwptext.fa1c0292>too risky for themselves</cwptext.fa1c0292>
+  <!-- Combat/Boarding/Boarding.Tenure.cs -->
+  <cwptext.0cc4d267>[0] just took over and is getting ready (covertenure)</cwptext.0cc4d267>
+  <cwptext.3ef3efcc>[0] just took over (no change within [1] s, covertenure)</cwptext.3ef3efcc>
+  <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.a93fdf56>no more people needed</cwptext.a93fdf56>
+  <cwptext.ab820972>support outside for [0] ([1])</cwptext.ab820972>
+  <cwptext.e303b911>fewer supporters set</cwptext.e303b911>
+  <!-- Combat/Boarding/Boarding.WaterLines.cs -->
+  <cwptext.468f7fe4>in a ruin</cwptext.468f7fe4>
+  <cwptext.9acf8bab>in the water</cwptext.9acf8bab>
+  <cwptext.a5d539fa>on another sub</cwptext.a5d539fa>
+  <cwptext.af0aa30b>in a wreck</cwptext.af0aa30b>
+  <cwptext.e8eb16ec>at an outpost</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterWay.cs -->
+  <cwptext.7b554dbd>reinforcements outside are off</cwptext.7b554dbd>
+  <cwptext.a8c90130>no support needed any more</cwptext.a8c90130>
+  <cwptext.b3889280>not aboard and not nearby</cwptext.b3889280>
+  <cwptext.d94850d9>on the support team already</cwptext.d94850d9>
+  <cwptext.f201071b>only [0] on the sub can act (at least [1] stay)</cwptext.f201071b>
+  <!-- Combat/Boarding/Boarding.cs -->
+  <cwptext.9f7a2700>boarding support is off</cwptext.9f7a2700>
+  <cwptext.b32f628c>boarding</cwptext.b32f628c>
+  <cwptext.dd651663>boarding cover for [0] (enemy sub [1] [2])</cwptext.dd651663>
+  <cwptext.e13174d4>the enemy sub's turrets are still firing</cwptext.e13174d4>
+  <cwptext.e7c33f29>fewer boarders set</cwptext.e7c33f29>
+  <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwptext.49d59757>the patient is gone</cwptext.49d59757>
+  <cwptext.626a4f03>enemies in the patient's room, waiting until it's clear or someone covers</cwptext.626a4f03>
+  <cwptext.c8d91da5>no loaded gun (only a medic may go unarmed, and with cover)</cwptext.c8d91da5>
+  <!-- Combat/Boarding/Extract.cs -->
+  <cwptext.05e29e54>the patient woke up</cwptext.05e29e54>
+  <cwptext.7a1ff4a9>drag out [0] (enemy sub [1] [2])</cwptext.7a1ff4a9>
+  <cwptext.a6893eb9>back on the sub already</cwptext.a6893eb9>
+  <cwptext.b51f3e44>the patient died</cwptext.b51f3e44>
+  <cwptext.d276b0a7>off the enemy sub (the rescue outside takes over)</cwptext.d276b0a7>
+  <cwptext.ea1bda81>dragging out is off</cwptext.ea1bda81>
+  <!-- Combat/Boarding/RescueFight.cs -->
+  <cwptext.a49b1e0b>[0] is right next to [1] ([2]), clearing it first, then I'll get to them!</cwptext.a49b1e0b>
+  <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
+  <cwptext.256c9310>[0] is in the way (a creature that's no target)</cwptext.256c9310>
+  <cwptext.49188880>[0], can't hit [1], holding fire.</cwptext.49188880>
+  <cwptext.566c86f2>[0] can't hit [1]: [2], holding fire.</cwptext.566c86f2>
+  <cwptext.9df51ab5>the hull is in the way</cwptext.9df51ab5>
+  <cwptext.a0d8c239>there's a breakable rock in front</cwptext.a0d8c239>
+  <cwptext.b3857060>something is in the way</cwptext.b3857060>
+  <cwptext.bee70393>rock is in the way</cwptext.bee70393>
+  <cwptext.cd044a1a>the target</cwptext.cd044a1a>
+  <cwptext.d3e9eb9a>an inner wall is in the way</cwptext.d3e9eb9a>
+  <cwptext.f156c065>There's a breakable rock in the line of fire</cwptext.f156c065>
+  <cwptext.fa105952>not aimed</cwptext.fa105952>
+  <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
+  <cwptext.49d034e6>themselves</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
+  <cwptext.513bab98>right up close</cwptext.513bab98>
+  <!-- Combat/CloseCombat/CloseCombat.cs -->
+  <cwptext.36b8b617>[0], you're in my line of fire! Step aside so I can shoot.</cwptext.36b8b617>
+  <cwptext.3f010ef3>[0], get away from [1]! This round explodes, it'll catch you.</cwptext.3f010ef3>
+  <cwptext.6ad09fea>[0], move! You're between me and [1], my swing would hit you.</cwptext.6ad09fea>
+  <cwptext.94f44ff1>[0], duck! You're in my line of fire, stay low and I can shoot over you.</cwptext.94f44ff1>
+  <!-- Combat/Husks/HuskMeds.Doses.cs -->
+  <cwptext.5dcac170>to hold the parasite back ([0]%)</cwptext.5dcac170>
+  <cwptext.644d5f4e>contact with a husk, as a precaution</cwptext.644d5f4e>
+  <cwptext.769ff8d9>against husks</cwptext.769ff8d9>
+  <cwptext.802b169e>hold back the parasite</cwptext.802b169e>
+  <cwptext.8b2383f5>[0], you're close to a husk and carrying antibiotics, better take a shot (halves the infection for 10 minutes, a little organ damage).</cwptext.8b2383f5>
+  <cwptext.8d1be260>antibiotics ([0])</cwptext.8d1be260>
+  <cwptext.d3017129>antibiotics (for [0])</cwptext.d3017129>
+  <cwptext.e22e1b5d>[0], I gave you antibiotics ([1]).</cwptext.e22e1b5d>
+  <cwptext.f0a904b0>[0], you're carrying antibiotics, take a shot to hold the parasite back ([1]%)!</cwptext.f0a904b0>
+  <!-- Combat/Husks/Husks.Combat.cs -->
+  <cwptext.c805cf90>[0] isn't dead yet, stay back!</cwptext.c805cf90>
+  <!-- Combat/Husks/Husks.CureJobs.cs -->
+  <cwptext.24864c90>make the husk cure (in reserve)</cwptext.24864c90>
+  <cwptext.3c113b72>busy with something more urgent</cwptext.3c113b72>
+  <cwptext.b18d5d36>not a medic</cwptext.b18d5d36>
+  <cwptext.c82f3a50>make the husk cure (someone is infected)</cwptext.c82f3a50>
+  <cwptext.f682c1d1>someone else is making it</cwptext.f682c1d1>
+  <!-- Combat/Husks/Husks.Cures.cs -->
+  <cwptext.0121fe12>[0] is ready, in [1].</cwptext.0121fe12>
+  <cwptext.2b724402>Making [1] at [0], about [2] seconds.</cwptext.2b724402>
+  <cwptext.3b0dc7dd>make@[0]</cwptext.3b0dc7dd>
+  <cwptext.595e835c>[0] ([1] carries it)</cwptext.595e835c>
+  <cwptext.6cb68050>Can't make it now: [0].</cwptext.6cb68050>
+  <cwptext.7d0a201f>Still missing for it: [0].</cwptext.7d0a201f>
+  <cwptext.d0232286>[0] (on [1]'s body)</cwptext.d0232286>
+  <cwptext.dc1aafa9>take out [0]</cwptext.dc1aafa9>
+  <cwptext.f2b4830e>We can make [1] at [0] first, then [2].</cwptext.f2b4830e>
+  <cwptext.f3606b13>[0] (can be made, missing [1])</cwptext.f3606b13>
+  <cwptext.fb6e3c65>We have everything, [0] can make it.</cwptext.fb6e3c65>
+  <cwptext.fba950e9>There's no fabricator aboard that can make it.</cwptext.fba950e9>
+  <cwptext.fc56d8f5>Can't make [0]: [1]</cwptext.fc56d8f5>
+  <!-- Combat/Husks/Husks.Infections.cs -->
+  <cwptext.032f1c98>[0] has a husk infection ([1]%)[2]!</cwptext.032f1c98>
+  <cwptext.04288bbe>I'll bring it and give you the shot.</cwptext.04288bbe>
+  <cwptext.078d57cd>[0] is dead with a husk parasite inside ([1]%). The body may turn, stay back.</cwptext.078d57cd>
+  <cwptext.07f4c985>[0] is free of the parasite.</cwptext.07f4c985>
+  <cwptext.1d203a5f>Hold it back with antibiotics (works below 75%, a dose a minute, someone will give it).</cwptext.1d203a5f>
+  <cwptext.208c6512>You have [0] on you, take a shot right now!</cwptext.208c6512>
+  <cwptext.4cbe6bc7>A husk scratched me, I'm infected ([0]%)[1]!</cwptext.4cbe6bc7>
+  <cwptext.5f7caeea>We have [0] [1] aboard. [2]</cwptext.5f7caeea>
+  <cwptext.6d9bf97a>I</cwptext.6d9bf97a>
+  <cwptext.72c08165>Antibiotics buy time (work below 75%).</cwptext.72c08165>
+  <cwptext.80ba9f84>Get a shot from the doctor, fast.</cwptext.80ba9f84>
+  <cwptext.8428f8e9>There's no [0] aboard! [1]</cwptext.8428f8e9>
+  <cwptext.874ccc16>Get out of the fight, no more melee, and find a doctor fast.</cwptext.874ccc16>
+  <cwptext.8a0a089a>Get out of the fight, no more melee, and come to me for treatment.</cwptext.8a0a089a>
+  <cwptext.8ff3d9c0>[0] is dead, parasite at [1]%, the body will turn into a husk! Keep away, shoot it, don't search the body.</cwptext.8ff3d9c0>
+  <cwptext.c087a8cc>, final stage in about [0]</cwptext.c087a8cc>
+  <cwptext.f6e35aab>[0]'s parasite is in its final stage ([1]%)! Dying now means turning into a husk, [2] at once!</cwptext.f6e35aab>
+  <cwptext.f74578b9>[0]'s parasite is up to [1]%[2]!</cwptext.f74578b9>
+  <!-- Combat/Husks/Husks.Speech.cs -->
+  <cwptext.9828fd8b>[0] min</cwptext.9828fd8b>
+  <cwptext.b19a82e2>the sub</cwptext.b19a82e2>
+  <!-- Combat/Husks/Husks.cs -->
+  <cwptext.30be7227>I'll keep shooting until it's dead.</cwptext.30be7227>
+  <cwptext.8ebf4f28>[0] is dead for sure, it's safe to go near.</cwptext.8ebf4f28>
+  <cwptext.b1391edb> is playing dead</cwptext.b1391edb>
+  <cwptext.c7940ede>Medical: there's no [0] aboard! [1]</cwptext.c7940ede>
+  <cwptext.cf1ed491>[0][1] ([2]) but not dead, it'll get up again! Stay back, don't search it. [3]</cwptext.cf1ed491>
+  <cwptext.d0682dba>Medical: we have [0] [1] aboard (cures the parasite). If you get scratched, come to me.</cwptext.d0682dba>
+  <cwptext.e2db0ffb>Watch out, that's a husk aboard! One hit infects you, it kills within minutes and you turn after death. No melee, keep your distance and shoot; a husk that's down gets up again, so stay back until it's surely dead; if you're scratched, see the doctor at once.</cwptext.e2db0ffb>
+  <cwptext.fbcb5ffb>Anyone with a gun, finish it from a distance, or give it a shot of [0].</cwptext.fbcb5ffb>
+  <!-- Combat/Kills/InjuryLog.cs -->
+  <cwptext.0cbaddce>right arm</cwptext.0cbaddce>
+  <cwptext.26cbad10>the terrain ([0])</cwptext.26cbad10>
+  <cwptext.33968370>torso</cwptext.33968370>
+  <cwptext.71c22d33>the terrain</cwptext.71c22d33>
+  <cwptext.9c1d6583>right leg</cwptext.9c1d6583>
+  <cwptext.ada753ba>[1] by [0] ([2])</cwptext.ada753ba>
+  <cwptext.b2725c04>left leg</cwptext.b2725c04>
+  <cwptext.c4e830e5>left arm</cwptext.c4e830e5>
+  <cwptext.e2ef501b>hit</cwptext.e2ef501b>
+  <!-- Combat/Kills/Kills.cs -->
+  <cwptext.08fcd527>Done!</cwptext.08fcd527>
+  <cwptext.0f47975f>blood loss</cwptext.0f47975f>
+  <cwptext.1fb6f276>[0] [1][2] brought down [3]!</cwptext.1fb6f276>
+  <cwptext.30fc7ebc>Right where it hurts!</cwptext.30fc7ebc>
+  <cwptext.4cab6c00>with [0]</cwptext.4cab6c00>
+  <cwptext.7ea82cce>, up to [0] m out</cwptext.7ea82cce>
+  <cwptext.87790972>Yes!</cwptext.87790972>
+  <cwptext.a06931d4>its wounds</cwptext.a06931d4>
+  <cwptext.a1692a49>[0] [1][2] killed in a row: [3][4]!</cwptext.a1692a49>
+  <cwptext.a4f3c2f6>Nice work!</cwptext.a4f3c2f6>
+  <cwptext.a56932f5> and others</cwptext.a56932f5>
+  <cwptext.b0de81d1>[0] from [1] m away</cwptext.b0de81d1>
+  <cwptext.bbe42bca>[0] [1][2] got [3]!</cwptext.bbe42bca>
+  <cwptext.cb09227a>Beautiful!</cwptext.cb09227a>
+  <cwptext.f62ec113>Got it!</cwptext.f62ec113>
+  <!-- Combat/StationDefence/StationDefence.Force.cs -->
+  <cwptext.a535b0d4>watch the sub</cwptext.a535b0d4>
+  <!-- Combat/StationDefence/StationDefence.Report.cs -->
+  <cwptext.0450040a>we can't hold the station: enemies worth about [0] people, [1] of us can fight; everyone back to the sub, whether we leave is up to you</cwptext.0450040a>
+  <cwptext.3492539a>the enemies are gone; the wounded, fires and leaks first, the chores wait 2 minutes at most</cwptext.3492539a>
+  <cwptext.7df2d03d>[0] in the station, [1] of us can fight</cwptext.7df2d03d>
+  <cwptext.b4a86ccc>enemies outside, the chores wait</cwptext.b4a86ccc>
+  <cwptext.ff67c58d>Station alarm: [0]</cwptext.ff67c58d>
+  <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
+  <cwptext.14c6ee4c>[0] has hold of them already</cwptext.14c6ee4c>
+  <cwptext.14f8d6c3>evacuate [0]</cwptext.14f8d6c3>
+  <cwptext.4b85f9e5>not at home</cwptext.4b85f9e5>
+  <cwptext.60ec1882>fall back to the sub</cwptext.60ec1882>
+  <cwptext.67e2dce6>enemies on the way back to the sub</cwptext.67e2dce6>
+  <cwptext.a135b4ff>that's them</cwptext.a135b4ff>
+  <cwptext.e9a8f65f>someone else was called</cwptext.e9a8f65f>
+  <!-- Combat/StationDefence/StationDefence.cs -->
+  <cwptext.3b358cb0>station alarm</cwptext.3b358cb0>
+  <cwptext.dff699d3>enemies</cwptext.dff699d3>
+  <cwptext.fecce5c8> and others ([0] in all)</cwptext.fecce5c8>
+  <!-- Combat/Turrets/FieldsOfFire.cs -->
+  <cwptext.811eeb42>fields of fire</cwptext.811eeb42>
+  <!-- Combat/Turrets/FiringLanes.Crew.cs -->
+  <cwptext.ac2c34cf>hold: [0] is in the line of fire of [1], a turret without friendly fire protection</cwptext.ac2c34cf>
+  <!-- Combat/Turrets/FiringLanes.cs -->
+  <cwptext.853184fa>[0] ([1] is firing [2])</cwptext.853184fa>
+  <cwptext.cf5e5733>turret</cwptext.cf5e5733>
+  <!-- Combat/Turrets/Gunnery.Board.cs -->
+  <cwptext.201d058e>[0] is busy, I'll man [1].</cwptext.201d058e>
+  <!-- Combat/Turrets/Gunnery.Boss.cs -->
+  <cwptext.a635aedf>A huge creature! [1], [0]. Everyone to battle stations, suits on first!</cwptext.a635aedf>
+  <!-- Combat/Turrets/Gunnery.Callouts.cs -->
+  <cwptext.052c0ee0>sight</cwptext.052c0ee0>
+  <cwptext.12ffcb61>[0]: [1] spotted, [2]!</cwptext.12ffcb61>
+  <cwptext.2e29a963>[0], [1] m</cwptext.2e29a963>
+  <cwptext.42503b3b>[0] and others ([1] in all)</cwptext.42503b3b>
+  <cwptext.5785ad3e>sound</cwptext.5785ad3e>
+  <cwptext.5c697ca8>Heads up!</cwptext.5c697ca8>
+  <cwptext.5ebb0509>Periscope</cwptext.5ebb0509>
+  <cwptext.793c63b8>, and from [0] more directions</cwptext.793c63b8>
+  <cwptext.96800f43>[0] targets, the nearest is [1]</cwptext.96800f43>
+  <cwptext.a36443c1>Sonar</cwptext.a36443c1>
+  <cwptext.aa2bea79>More enemies:</cwptext.aa2bea79>
+  <cwptext.c81a667b>Battle stations!</cwptext.c81a667b>
+  <cwptext.eb98d95a>[1], [0] ([2] m)</cwptext.eb98d95a>
+  <cwptext.f67de0e0>[0] spotted [1] ([2])</cwptext.f67de0e0>
+  <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwptext.08648311>no watch needed</cwptext.08648311>
+  <cwptext.23223a65>keep watch</cwptext.23223a65>
+  <cwptext.868a8f17>no need to man the turret any more</cwptext.868a8f17>
+  <cwptext.d237bd51>battle stations are over</cwptext.d237bd51>
+  <cwptext.d8edd41d>next watch</cwptext.d8edd41d>
+  <!-- Combat/Turrets/Gunnery.Lead.cs -->
+  <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
+  <cwptext.9f756282>no known enemies</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwptext.35ceda0b>vitality [0]%</cwptext.35ceda0b>
+  <cwptext.78eed717>, [1] on the [0]</cwptext.78eed717>
+  <cwptext.f3d3e54d>I'm going to [0][1]!</cwptext.f3d3e54d>
+  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
+  <cwptext.1ae78ac0>Enemies about, I'll take over [0]!</cwptext.1ae78ac0>
+  <cwptext.e46d7cb3>My watch now. [0], get some rest.</cwptext.e46d7cb3>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.2b92bf77>Enemies about, I'm going to [0]!</cwptext.2b92bf77>
+  <cwptext.51b45ca8>can hit</cwptext.51b45ca8>
+  <cwptext.ce8c31f9>can't hit</cwptext.ce8c31f9>
+  <cwptext.e4919596>Enemies about, I'm going to help at [0]!</cwptext.e4919596>
+  <!-- Combat/Turrets/Gunnery.Standby.cs -->
+  <cwptext.54a88c1b>nobody needs to stay</cwptext.54a88c1b>
+  <cwptext.85057966>standing by (medical, [0])</cwptext.85057966>
+  <cwptext.a1ac986a>no need to stand by</cwptext.a1ac986a>
+  <cwptext.b1ae6a5c>standing by (damage control)</cwptext.b1ae6a5c>
+  <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.218c774c>bottom</cwptext.218c774c>
+  <cwptext.2514b383>right</cwptext.2514b383>
+  <cwptext.2ee5650c>left</cwptext.2ee5650c>
+  <cwptext.438eeb69>top</cwptext.438eeb69>
+  <cwptext.81cdb5c2>centre</cwptext.81cdb5c2>
+  <!-- Combat/Turrets/Gunnery.Watch.cs -->
+  <cwptext.a90e91d7>docked</cwptext.a90e91d7>
+  <cwptext.a9d8c73f>I'll keep watch at [0][1].</cwptext.a9d8c73f>
+  <!-- Combat/Turrets/Gunnery.cs -->
+  <cwptext.0646f674>upper left</cwptext.0646f674>
+  <cwptext.0a1f487f>upper right</cwptext.0a1f487f>
+  <cwptext.41cf2beb>periscope lookout</cwptext.41cf2beb>
+  <cwptext.a84a3411>lower left</cwptext.a84a3411>
+  <cwptext.e81cd462>lower right</cwptext.e81cd462>
+  <!-- Combat/Turrets/TurretAmmo.Board.cs -->
+  <cwptext.008d2dad>the turret needs nothing</cwptext.008d2dad>
+  <cwptext.3d9c1d76>fighting</cwptext.3d9c1d76>
+  <cwptext.5f80a93c>busy with something more important</cwptext.5f80a93c>
+  <cwptext.87fdf4d0>can't reach the loader</cwptext.87fdf4d0>
+  <cwptext.d8ba70ee>someone else is bringing it</cwptext.d8ba70ee>
+  <cwptext.f2eec52c>bring ammo: [0]</cwptext.f2eec52c>
+  <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
+  <cwptext.767112e7>bring ammo@[0]</cwptext.767112e7>
+  <cwptext.b98693f8>I'll bring ammo to [0]!</cwptext.b98693f8>
+  <!-- Crew/Awareness/Awareness.Chatter.cs -->
+  <cwptext.7a959a8f>[0] is overheating</cwptext.7a959a8f>
+  <!-- Crew/Awareness/Awareness.Clues.cs -->
+  <cwptext.14614710>smell of smoke</cwptext.14614710>
+  <cwptext.35938683>Something hit the hull near [0]!</cwptext.35938683>
+  <cwptext.6863a7f1>I smell smoke, seems to come from [0].</cwptext.6863a7f1>
+  <cwptext.8df66764>Explosion over by [0]!</cwptext.8df66764>
+  <cwptext.95c56bcb>explosion</cwptext.95c56bcb>
+  <cwptext.d6bd0988>Smoke in [0].</cwptext.d6bd0988>
+  <cwptext.d70f729b>impact</cwptext.d70f729b>
+  <!-- Crew/Awareness/Awareness.Sharing.cs -->
+  <cwptext.c69a3f63>I'm hurt outside the sub, need help!</cwptext.c69a3f63>
+  <cwptext.ce0abda5>[0] is hurt outside the sub!</cwptext.ce0abda5>
+  <!-- Crew/Awareness/Awareness.VanillaReports.cs -->
+  <cwptext.36ad83b0>passenger</cwptext.36ad83b0>
+  <cwptext.646cbc89>resident</cwptext.646cbc89>
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwptext.18e9023b> and more ([0] in all)</cwptext.18e9023b>
+  <cwptext.93d18371>reactor overheating</cwptext.93d18371>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwptext.16b1def3>outside</cwptext.16b1def3>
+  <cwptext.ec5e73ef> and more ([0] kinds)</cwptext.ec5e73ef>
+  <!-- Crew/HomeScope/HomeScope.Staffing.cs -->
+  <cwptext.0a4b6664>the sub needs hands</cwptext.0a4b6664>
+  <cwptext.1ee7fd20>we're about to leave</cwptext.1ee7fd20>
+  <cwptext.54d77cd2>[0] at the station are on it already</cwptext.54d77cd2>
+  <cwptext.7733e64b>station alarm</cwptext.7733e64b>
+  <cwptext.80ea1a84>the sub has the same work to do, the sub comes first</cwptext.80ea1a84>
+  <cwptext.8f43a164>[0] have to stay on the sub</cwptext.8f43a164>
+  <cwptext.a73e79a3>watches are paused</cwptext.a73e79a3>
+  <cwptext.dae32b19>fight fires</cwptext.dae32b19>
+  <cwptext.df24501d>about to leave, only those already at the station do it</cwptext.df24501d>
+  <!-- Crew/Identity/Sides.cs -->
+  <cwptext.0c6f126a>outside</cwptext.0c6f126a>
+  <cwptext.1388f0c2>on a wreck</cwptext.1388f0c2>
+  <cwptext.523dd285>on the enemy sub</cwptext.523dd285>
+  <cwptext.615092e7>at the station</cwptext.615092e7>
+  <cwptext.744aa657>on the sub</cwptext.744aa657>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwptext.30715b5d>medic</cwptext.30715b5d>
+  <cwptext.4b56a60a>work</cwptext.4b56a60a>
+  <cwptext.9b4dedd2>back to the sub</cwptext.9b4dedd2>
+  <cwptext.c4969e73>man a turret</cwptext.c4969e73>
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwptext.90174a3d>&gt;1 hour</cwptext.90174a3d>
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwptext.26482943>[0] of [1] rooms without air and no power</cwptext.26482943>
+  <cwptext.42614ced>no dry room left and the leaks still pour in</cwptext.42614ced>
+  <cwptext.5881c004>The worst is over, the good tools go back in a moment.</cwptext.5881c004>
+  <cwptext.659c1c39>[0] leaks, [1] who can weld</cwptext.659c1c39>
+  <cwptext.ac5c4f58>The worst is over.</cwptext.ac5c4f58>
+  <cwptext.acd3c223>the last dry rooms flood in about [0] s</cwptext.acd3c223>
+  <cwptext.af5e867a>We're in trouble: [0]! All hands on repairs, [1].</cwptext.af5e867a>
+  <cwptext.bcdf8c1a>set by a test</cwptext.bcdf8c1a>
+  <cwptext.c9fc879b>take out whatever helps</cwptext.c9fc879b>
+  <cwptext.e30cdc4a>the good tools may come out now</cwptext.e30cdc4a>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwptext.9399d6a1>[0] broken, [1] pumps or oxygen generators without power. Fix those boxes first!</cwptext.9399d6a1>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwptext.4839b073>overheating (temperature [0])</cwptext.4839b073>
+  <cwptext.85878244>no power</cwptext.85878244>
+  <cwptext.b3696b34>[0]: [1], I'm taking over!</cwptext.b3696b34>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwptext.89a1d8c2>The station is flooding in [0]! If you're at the station, put on a suit first.</cwptext.89a1d8c2>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwptext.571794ab>the sub is flooding</cwptext.571794ab>
+  <cwptext.680c9d76>The sub is flooding ([0] leaks, [1] rooms more than half full)! Suits on first, then keep repairing in the water.</cwptext.680c9d76>
+  <cwptext.9fad0b5a>a huge creature is close</cwptext.9fad0b5a>
+  <!-- DamageControl/Assessment/PowerFeed.Batteries.cs -->
+  <cwptext.648862ca>can't use this battery</cwptext.648862ca>
+  <cwptext.f9c692a6>charge battery: [0]</cwptext.f9c692a6>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwptext.2f657a22>fix the power: [0] ([1] has none)</cwptext.2f657a22>
+  <cwptext.3bf2fa44>not skilled enough</cwptext.3bf2fa44>
+  <!-- DamageControl/Dispatch/Dispatch.Actuate.cs -->
+  <cwptext.b8e93ae7>has to be welded from outside</cwptext.b8e93ae7>
+  <!-- DamageControl/Dispatch/Dispatch.Board.cs -->
+  <cwptext.0f135969>damage control: [0]</cwptext.0f135969>
+  <cwptext.2054cb54>patched, or no threat any more</cwptext.2054cb54>
+  <cwptext.2e4d98f4>the devices without power first</cwptext.2e4d98f4>
+  <cwptext.47e869c9>no welding at the station</cwptext.47e869c9>
+  <cwptext.53ad9312>damage control: pump out@[0]</cwptext.53ad9312>
+  <cwptext.7d705b9b>can't repair this</cwptext.7d705b9b>
+  <cwptext.91b8227d>can't send damage control now</cwptext.91b8227d>
+  <cwptext.c2638ea5>someone needs treatment badly (medics see to patients first)</cwptext.c2638ea5>
+  <cwptext.d89e425b>the leak is patched</cwptext.d89e425b>
+  <cwptext.da956fb2>the job was withdrawn</cwptext.da956fb2>
+  <cwptext.db3fa60c>the pump is on another sub</cwptext.db3fa60c>
+  <cwptext.f96ee50a>can't weld here</cwptext.f96ee50a>
+  <!-- DamageControl/Dispatch/Dispatch.Open.cs -->
+  <cwptext.929be75f>fire@[0][1]</cwptext.929be75f>
+  <cwptext.f8557f1d>someone went, or no threat any more</cwptext.f8557f1d>
+  <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
+  <cwptext.9a80e539>damage control: seal the leak@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwptext.30198914>oxygen generator [0]</cwptext.30198914>
+  <cwptext.566e6a91>seal the leak</cwptext.566e6a91>
+  <cwptext.63cf1c4c>repair [0]</cwptext.63cf1c4c>
+  <cwptext.71106996>pumping out</cwptext.71106996>
+  <cwptext.8e175dc8>reactor (power)</cwptext.8e175dc8>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwptext.2d83241c>reopening afterwards</cwptext.2d83241c>
+  <cwptext.362d2ab2>the door is broken or jammed</cwptext.362d2ab2>
+  <cwptext.66b1f8b9>no button within reach</cwptext.66b1f8b9>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwptext.1dba6d71>shut a door</cwptext.1dba6d71>
+  <cwptext.27dc6629>the button isn't in a room</cwptext.27dc6629>
+  <cwptext.aa00e0c7>shut the door@[0]</cwptext.aa00e0c7>
+  <cwptext.b99f78e3>the button is behind the fire</cwptext.b99f78e3>
+  <cwptext.cc9ea606>shut the door on the fire@[0]</cwptext.cc9ea606>
+  <cwptext.cf5e2dae>in the fire</cwptext.cf5e2dae>
+  <cwptext.fdcd868d>the station's doors aren't theirs</cwptext.fdcd868d>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwptext.1a762430>The fire in [0] is too big, I'll shut the door and starve it.</cwptext.1a762430>
+  <!-- DamageControl/Doors/DoorControl.Leases.cs -->
+  <cwptext.8355d5c0>door jobs take no lease any more</cwptext.8355d5c0>
+  <cwptext.c0835e22>the door job is over</cwptext.c0835e22>
+  <!-- DamageControl/Doors/DoorControl.ShutLog.cs -->
+  <cwptext.f8767059>the door is gone</cwptext.f8767059>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwptext.0ae6233d>someone needs to get through</cwptext.0ae6233d>
+  <cwptext.5b2e5cfc>[0] is flooding, I'll shut the door on the water.</cwptext.5b2e5cfc>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwptext.d4e89127>the button is only on the other side</cwptext.d4e89127>
+  <!-- DamageControl/Doors/DoorIntents.cs -->
+  <cwptext.04c29148>the board for doors is off</cwptext.04c29148>
+  <cwptext.14182903>flooding</cwptext.14182903>
+  <cwptext.28a19864>a player just used it (no lives at stake)</cwptext.28a19864>
+  <cwptext.2a46adb2>no decision</cwptext.2a46adb2>
+  <cwptext.30e7d4a9>it's as it should be</cwptext.30e7d4a9>
+  <cwptext.43933b80>battle doors</cwptext.43933b80>
+  <cwptext.482e8824>door round</cwptext.482e8824>
+  <cwptext.9429a70c>set remotely</cwptext.9429a70c>
+  <cwptext.b249e53d>[0] ([1], [2] [3] lives)</cwptext.b249e53d>
+  <cwptext.c7b76cb7>decided otherwise: [0]</cwptext.c7b76cb7>
+  <cwptext.cdef6301>nobody uses this door any more</cwptext.cdef6301>
+  <cwptext.d6b61c53>free the one who's stuck</cwptext.d6b61c53>
+  <cwptext.ea22db3a>a player just used it</cwptext.ea22db3a>
+  <!-- DamageControl/Fire/Extinguishers.Board.cs -->
+  <cwptext.07fd4410>no extinguisher to take</cwptext.07fd4410>
+  <cwptext.2037bb31>both hands full</cwptext.2037bb31>
+  <cwptext.eb8376e0>refill the extinguisher bracket</cwptext.eb8376e0>
+  <cwptext.f5d63718>out of reach or not aboard</cwptext.f5d63718>
+  <cwptext.fe2814f3>someone else is refilling it</cwptext.fe2814f3>
+  <!-- DamageControl/Fire/Extinguishers.Start.cs -->
+  <cwptext.301601bd>refill the extinguisher@[0]</cwptext.301601bd>
+  <cwptext.8c9fe13b>The extinguisher in [0] is nearly empty, I'll swap it.</cwptext.8c9fe13b>
+  <cwptext.b626d639>extinguisher [0]</cwptext.b626d639>
+  <cwptext.cd9887d7>The extinguisher bracket in [0] is empty, I'll put one in.</cwptext.cd9887d7>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwptext.a188e64c>Not enough extinguishers: [0] brackets ([1] empty), only [2] good ones[3], [4] short (buy at an outpost, or fabricate: 1 aluminium, 2 sodium)</cwptext.a188e64c>
+  <cwptext.e4a3c4c3>, [0] more below [1]%</cwptext.e4a3c4c3>
+  <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
+  <cwptext.11ba9e5c>wounded</cwptext.11ba9e5c>
+  <cwptext.170669b9>no extinguisher within reach ([0])</cwptext.170669b9>
+  <cwptext.313cd652>fetching blood for a patient</cwptext.313cd652>
+  <cwptext.4ba907a4>the fire is out</cwptext.4ba907a4>
+  <cwptext.805b84f2>can't go there now</cwptext.805b84f2>
+  <cwptext.8b36e830>can't beat it, shutting the doors to contain it</cwptext.8b36e830>
+  <cwptext.9812b510>outside the watch's area</cwptext.9812b510>
+  <cwptext.ab9b634b>doesn't know about this fire</cwptext.ab9b634b>
+  <cwptext.ae2a2eb2>no extinguisher within reach</cwptext.ae2a2eb2>
+  <cwptext.cf3a2cc7>the [0] who could go are on something more important</cwptext.cf3a2cc7>
+  <cwptext.d3ede206>firefighting isn't on their list now</cwptext.d3ede206>
+  <cwptext.d8160910>[0]fire safety [1]</cwptext.d8160910>
+  <cwptext.e97d9a4e>the fire isn't safe to go to</cwptext.e97d9a4e>
+  <cwptext.eda12fa7>no extinguisher [0]</cwptext.eda12fa7>
+  <!-- DamageControl/Fire/FireFighting.Board.cs -->
+  <cwptext.43ebc9c4>fire team@[0][1]</cwptext.43ebc9c4>
+  <cwptext.73ad7d72>the fire is out, or fewer people are needed</cwptext.73ad7d72>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwptext.3b3bffa2>the fire is out</cwptext.3b3bffa2>
+  <!-- DamageControl/Fire/FireFighting.Leases.cs -->
+  <cwptext.242558bb>no longer on the fire team</cwptext.242558bb>
+  <cwptext.6c55efdb>the work board picks the fire team now</cwptext.6c55efdb>
+  <cwptext.ae45cef4>the fire team takes no lease any more</cwptext.ae45cef4>
+  <cwptext.edff8dfb>fire team@[0]</cwptext.edff8dfb>
+  <!-- DamageControl/Fire/FireFighting.Why.cs -->
+  <cwptext.17b8fef2>nobody has firefighting on their work list</cwptext.17b8fef2>
+  <cwptext.50fc43ea>too dangerous: nobody can fight this fire safely</cwptext.50fc43ea>
+  <cwptext.5a65cfb1>the extinguishers are all at the other fires</cwptext.5a65cfb1>
+  <cwptext.724a2155>no usable extinguisher</cwptext.724a2155>
+  <cwptext.a2968dbe>[0] is on it already</cwptext.a2968dbe>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwptext.186bdb3e>Fire in [0]! I'm going to put it out[1], everyone else carry on!</cwptext.186bdb3e>
+  <cwptext.f1609793> with [0]</cwptext.f1609793>
+  <!-- DamageControl/Fire/FireSafety.Rules.cs -->
+  <cwptext.089fedf9>no safe spot</cwptext.089fedf9>
+  <cwptext.153a57a8>no air and no diving gear</cwptext.153a57a8>
+  <cwptext.32eea127>no spot outside the flames, and vitality [0]% is too low to work inside them</cwptext.32eea127>
+  <cwptext.63953442>just got out of the fire</cwptext.63953442>
+  <cwptext.6486d5d4>it doesn't get smaller and the only spots left are in the flames</cwptext.6486d5d4>
+  <cwptext.f59aa94b>couldn't take it and just got out</cwptext.f59aa94b>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwptext.a909a4dc>The fire is too big, I'm backing out!</cwptext.a909a4dc>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwptext.119eda78>[1] leaks near [0], I'll throw a foam grenade!</cwptext.119eda78>
+  <cwptext.668f15fd>The leak in [0] is too high to weld, I'll throw a foam grenade from below!</cwptext.668f15fd>
+  <cwptext.fb80feea>foam grenade@[0]</cwptext.fb80feea>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwptext.46522231>no known way around the flooding part</cwptext.46522231>
+  <cwptext.815fb948>it's through the flooding part</cwptext.815fb948>
+  <cwptext.d6d9fd76>no need to shut it any more</cwptext.d6d9fd76>
+  <cwptext.e447d404>shut the door to keep it dry: [0]</cwptext.e447d404>
+  <cwptext.f8d2ecce>the button is in the flooding part</cwptext.f8d2ecce>
+  <cwptext.f9744c09>is in the flooding part</cwptext.f9744c09>
+  <cwptext.fb922b2d>has to get out this way</cwptext.fb922b2d>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwptext.3c0ee99a>the door [0]↔[1]</cwptext.3c0ee99a>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwptext.04255b5e>change the rod→</cwptext.04255b5e>
+  <cwptext.16396ff6>add a rod so the old one burns out→</cwptext.16396ff6>
+  <cwptext.7d1ee111>take out a spare rod←</cwptext.7d1ee111>
+  <cwptext.919942ab>clear out the spent rods←</cwptext.919942ab>
+  <cwptext.c7dd1310>finish the rods left over→</cwptext.c7dd1310>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwptext.6c5750aa>The reactor is about to blow, get away from [0]!</cwptext.6c5750aa>
+  <cwptext.935c2b38>no longer aboard</cwptext.935c2b38>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwptext.1c8d434a>the reactor is broken (repairs are damage control's)</cwptext.1c8d434a>
+  <cwptext.425cd627>cool down</cwptext.425cd627>
+  <cwptext.45be5a32>watch</cwptext.45be5a32>
+  <cwptext.56425809>the reactor keeper is off</cwptext.56425809>
+  <cwptext.799e4c2c>a player is at the controls</cwptext.799e4c2c>
+  <cwptext.aa839767>reactor keeper: [0] ([1])</cwptext.aa839767>
+  <cwptext.bf0546c0>power up</cwptext.bf0546c0>
+  <cwptext.ecd312d9>set to automatic</cwptext.ecd312d9>
+  <cwptext.f21c8cda>someone has orders to run the reactor (orders come first)</cwptext.f21c8cda>
+  <cwptext.f87a0860>meltdown: nobody goes to the reactor</cwptext.f87a0860>
+  <cwptext.fefcabdc>the reactor isn't on the sub any more</cwptext.fefcabdc>
+  <!-- DamageControl/Reactor/ReactorFuel.Spares.cs -->
+  <cwptext.11a7e875>We're low on fuel! [0].</cwptext.11a7e875>
+  <cwptext.18db32d0>Fuel rods: [0] in the reactor at [1]%, [2] good spares ([3]%)[4][5][6]</cwptext.18db32d0>
+  <cwptext.4ded48f7>the current</cwptext.4ded48f7>
+  <cwptext.60225636>, about [0] in all</cwptext.60225636>
+  <cwptext.9c5147ec>to recycle</cwptext.9c5147ec>
+  <cwptext.9e5dbbfb>; [0] part-used to finish</cwptext.9e5dbbfb>
+  <cwptext.a8375f9f>; [0] spent, [1]</cwptext.a8375f9f>
+  <cwptext.acd8b637>the last trip's</cwptext.acd8b637>
+  <cwptext.b63de147>, about [1] minutes at [0] rate</cwptext.b63de147>
+  <cwptext.fb6829c1>taking up space, they can be scrapped</cwptext.fb6829c1>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwptext.746fb6c0>put away [0]</cwptext.746fb6c0>
+  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
+  <cwptext.0c67bc44>mind the reactor</cwptext.0c67bc44>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
+  <cwptext.00bb172b>reactor watch ([0], [1] s at the earliest)</cwptext.00bb172b>
+  <cwptext.1c04b287>the other reactor is being minded (one at a time)</cwptext.1c04b287>
+  <cwptext.1e6c1b55>enemies aboard</cwptext.1e6c1b55>
+  <cwptext.27993cc6>can't get to the cabinet with the next rod</cwptext.27993cc6>
+  <cwptext.32a82e14>fire or water on the way to the reactor</cwptext.32a82e14>
+  <cwptext.4aa1f216>emergency repairs</cwptext.4aa1f216>
+  <cwptext.4cf81d37>not on the main sub (left alone)</cwptext.4cf81d37>
+  <cwptext.4f69445f>fire in the reactor room</cwptext.4f69445f>
+  <cwptext.52804b86>the reactor room is flooded</cwptext.52804b86>
+  <cwptext.5b3ea375>no rod aboard to put in</cwptext.5b3ea375>
+  <cwptext.687d9e55>emergency repairs ([0])</cwptext.687d9e55>
+  <cwptext.7b1ccba3>plenty of time (about [0] s)</cwptext.7b1ccba3>
+  <cwptext.7e8857ad>minding the reactor is off</cwptext.7e8857ad>
+  <cwptext.88747465>the work board doesn't handle the reactor watch</cwptext.88747465>
+  <cwptext.8947ef09>no rod is burning</cwptext.8947ef09>
+  <cwptext.b4346f33>the rods aren't burning</cwptext.b4346f33>
+  <cwptext.ce008123>can be added so the old one burns out</cwptext.ce008123>
+  <cwptext.d263e27a>under manual control only a rod with the same heat goes in, none aboard</cwptext.d263e27a>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
+  <cwptext.45b58711>[0] s left</cwptext.45b58711>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
+  <cwptext.da4eaa4d>something else</cwptext.da4eaa4d>
+  <cwptext.ff266223>minding the reactor</cwptext.ff266223>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwptext.092aeee2>[0] is on it: [1] (as a normal rod change)</cwptext.092aeee2>
+  <cwptext.a0790ac0>The rod in [0] is nearly spent, I'll swap it.</cwptext.a0790ac0>
+  <cwptext.a1416435>The rod in [0] is nearly spent, I'll add one.</cwptext.a1416435>
+  <cwptext.cbd9adab>[0] is nearly out of fuel and there's no spare rod aboard!</cwptext.cbd9adab>
+  <cwptext.cfc3bd27>the reactor is off or broken</cwptext.cfc3bd27>
+  <cwptext.f1297958>overheating, taking out a rod first (as a normal rod change)</cwptext.f1297958>
+  <cwptext.f83c5a3b>Too many rods in [0], it's overheating, I'll pull one!</cwptext.f83c5a3b>
+  <!-- DamageControl/Recovery/Recovery.Doors.cs -->
+  <cwptext.7b048ba9>reopen afterwards: [0]</cwptext.7b048ba9>
+  <cwptext.90b7da05>no need to open it any more</cwptext.90b7da05>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs -->
+  <cwptext.c6f7d36d>can't find a way to swim to the outside of the leak (hull or rock in the way, [0] m short)</cwptext.c6f7d36d>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwptext.005debe9>I don't have the welder</cwptext.005debe9>
+  <cwptext.01fb1f34>can't get a suit</cwptext.01fb1f34>
+  <cwptext.0ae1f813>Couldn't weld the leak in [0] from outside either: [1].</cwptext.0ae1f813>
+  <cwptext.19e056b7>the weld doesn't take ([0] s of welding without progress, distance [1]px, reach [2]px)</cwptext.19e056b7>
+  <cwptext.1f73eea9>The leak in [0] is welded from outside, I'm back.</cwptext.1f73eea9>
+  <cwptext.51b716ac>the sub started moving ([0] m/s)</cwptext.51b716ac>
+  <cwptext.6135768e>can't get a welder</cwptext.6135768e>
+  <cwptext.62527a10>can't get out of the sub</cwptext.62527a10>
+  <cwptext.62c44e05>whoever went can't move</cwptext.62c44e05>
+  <cwptext.6ac6f68a>I'm hurt (vitality [0])</cwptext.6ac6f68a>
+  <cwptext.7c286ab6>the welder is out of fuel</cwptext.7c286ab6>
+  <cwptext.83d11be6>the welder is empty and there's no fuel to be had</cwptext.83d11be6>
+  <cwptext.8845e4f3>can't get to the outside of the leak ([0] m short, [1])</cwptext.8845e4f3>
+  <cwptext.a2a70115>took too long ([0] s)</cwptext.a2a70115>
+  <cwptext.a3f407c7>stretch [0] of [1]</cwptext.a3f407c7>
+  <cwptext.a7534424>the suit can't take this depth ([0] m, suit [1])</cwptext.a7534424>
+  <cwptext.a807d6bf>I'm not wearing a suit</cwptext.a807d6bf>
+  <cwptext.ad160165>[0] is close ([1] m)</cwptext.ad160165>
+  <cwptext.afb2d2cc>no inventory</cwptext.afb2d2cc>
+  <cwptext.c0d08fbf>it's sealed already</cwptext.c0d08fbf>
+  <cwptext.c2c2b63d>my oxygen tank is nearly empty ([0]%)</cwptext.c2c2b63d>
+  <cwptext.c7dce81d>no air</cwptext.c7dce81d>
+  <cwptext.cdf2391a>no route</cwptext.cdf2391a>
+  <cwptext.f8afc2d3>can't get [0] out</cwptext.f8afc2d3>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwptext.321d97ec>too far from the post</cwptext.321d97ec>
+  <cwptext.422d84db>no repairs at the station</cwptext.422d84db>
+  <cwptext.830750da>under water, waiting until it's pumped out</cwptext.830750da>
+  <cwptext.a2625975>no device</cwptext.a2625975>
+  <cwptext.f7dff578>the section is shut because of the fire</cwptext.f7dff578>
+  <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.20f531fb>can't be welded from inside</cwptext.20f531fb>
+  <cwptext.412799ef>not run by CWP</cwptext.412799ef>
+  <cwptext.4139af63>no foam grenade to use</cwptext.4139af63>
+  <cwptext.5a1bd63a>waiting for the water to swim up and weld</cwptext.5a1bd63a>
+  <cwptext.5dccd652>Can't reach the leak in [0] from inside, I'll suit up and weld it from outside.</cwptext.5dccd652>
+  <cwptext.63f6c195>someone is on the way with foam</cwptext.63f6c195>
+  <cwptext.91648ee6>has orders</cwptext.91648ee6>
+  <cwptext.eda47a0f>busy with something urgent</cwptext.eda47a0f>
+  <cwptext.f5132f32>someone is welding outside already</cwptext.f5132f32>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwptext.2755069f>tried it</cwptext.2755069f>
+  <cwptext.428b45a6>someone is welding another leak outside</cwptext.428b45a6>
+  <cwptext.49fb47d8>this wall doesn't face the sea</cwptext.49fb47d8>
+  <cwptext.55581463>whoever went is gone</cwptext.55581463>
+  <cwptext.597235d7>kept doing other things (lease ran out)</cwptext.597235d7>
+  <cwptext.9668d0b2>[0] is [1] m from the outside of the leak and no turret covers it</cwptext.9668d0b2>
+  <cwptext.b9171298>weld from outside@[0]</cwptext.b9171298>
+  <cwptext.d08f64d0>didn't get welded</cwptext.d08f64d0>
+  <cwptext.d3e6b6ad>the sub is still moving ([0] m/s)</cwptext.d3e6b6ad>
+  <cwptext.d553b086>switched off in the settings</cwptext.d553b086>
+  <cwptext.f18217d3>nobody can leave the sub right now</cwptext.f18217d3>
+  <cwptext.f2320ff5>just tried, later again</cwptext.f2320ff5>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwptext.20ef1d20>weld it from outside (not possible now: [0])</cwptext.20ef1d20>
+  <cwptext.2e60782d>throw a foam grenade (we only use those in an emergency)</cwptext.2e60782d>
+  <cwptext.3b1f40a7>[0] m off the floor</cwptext.3b1f40a7>
+  <cwptext.421f677d>throw a foam grenade (none aboard)</cwptext.421f677d>
+  <cwptext.557c7a5e>wait until the water is [0] m deep and swim up to it</cwptext.557c7a5e>
+  <cwptext.6e341f41>weld from outside</cwptext.6e341f41>
+  <cwptext.7359b591>It needs someone to [0]</cwptext.7359b591>
+  <cwptext.74bce181>throw a foam grenade</cwptext.74bce181>
+  <cwptext.7d49e836>There's [1] by the leak in [0], I'll patch it once that's over.</cwptext.7d49e836>
+  <cwptext.94ee3b8e>weld it from the other side of the wall</cwptext.94ee3b8e>
+  <cwptext.9c2974e4>The leak in [0] is [1], out of reach from the floor. I'll swim up and weld it when the water is higher (about [2] s), don't wait under it.</cwptext.9c2974e4>
+  <cwptext.c599516c>The leak in [0] is [1], it can't be fixed from inside, leaving it. [2].</cwptext.c599516c>
+  <cwptext.d10cd774>, or</cwptext.d10cd774>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwptext.55e8e9cd> and others</cwptext.55e8e9cd>
+  <cwptext.dd36e569>I can't reach the leak in [0], doing something else. Can anyone get over there?</cwptext.dd36e569>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwptext.0ad5b9c6>unarmed</cwptext.0ad5b9c6>
+  <cwptext.148834e7>inside</cwptext.148834e7>
+  <cwptext.1aa71751>intruders aboard</cwptext.1aa71751>
+  <cwptext.2d15976d>The leak in [0] can't wait, and there's still [2] [1]. Whoever patches it needs cover!</cwptext.2d15976d>
+  <cwptext.8feb11a6>There's [2] [1] by the leak in [0] and nobody armed is free to go. Leaving it for now, we need help!</cwptext.8feb11a6>
+  <cwptext.bb71c51d>The leak in [0] can't wait, but there's [2] [1] and nobody armed is free to go. We need help!</cwptext.bb71c51d>
+  <cwptext.ef00dbfa>[1] in [0], I'm going in to clear it. If you're unarmed, stay out for now!</cwptext.ef00dbfa>
+  <!-- Domain/Home/HomeMode.cs -->
+  <cwptext.1be2cd76>there's trouble</cwptext.1be2cd76>
+  <cwptext.7bee6514>getting ready to leave</cwptext.7bee6514>
+  <cwptext.8a319394>away from home</cwptext.8a319394>
+  <cwptext.f989d978>just docked</cwptext.f989d978>
+  <!-- Domain/Home/HomeResponse.cs -->
+  <cwptext.573d1a6e>fire</cwptext.573d1a6e>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwptext.03db8091>restocking</cwptext.03db8091>
+  <cwptext.044908ee>cleaning</cwptext.044908ee>
+  <cwptext.168fa14a>bring to a player</cwptext.168fa14a>
+  <cwptext.d3b8912d>scrap crate</cwptext.d3b8912d>
+  <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.d0b51215>may be taken</cwptext.d0b51215>
+  <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.501f37e3>oxygen tank</cwptext.501f37e3>
+  <cwptext.67aabcbb>spare fuel rods</cwptext.67aabcbb>
+  <cwptext.adef1fdc>station fuel</cwptext.adef1fdc>
+  <cwptext.b35b12e0>battery power</cwptext.b35b12e0>
+  <cwptext.c3613010>station oxygen tanks</cwptext.c3613010>
+  <cwptext.df8c01dc>diving suit</cwptext.df8c01dc>
+  <cwptext.f995f224>welder fuel</cwptext.f995f224>
+  <!-- Domain/Home/WireRules.cs -->
+  <cwptext.4aa22bb1>broken or not fixed in place yet</cwptext.4aa22bb1>
+  <cwptext.4ca53399>has wires already, we don't touch someone's wiring</cwptext.4ca53399>
+  <cwptext.5749ae16>how batteries and the reactor are wired is up to you</cwptext.5749ae16>
+  <cwptext.5b42f142>no wire or screwdriver at the station</cwptext.5b42f142>
+  <cwptext.82654d07>it would overload the line</cwptext.82654d07>
+  <cwptext.8b951404>no device of our station that needs wiring</cwptext.8b951404>
+  <cwptext.a29188b5>no powered junction box with a free socket nearby</cwptext.a29188b5>
+  <cwptext.b6446641>the power comes through a relay or a battery, can't tell how much is left</cwptext.b6446641>
+  <cwptext.cefda7dc>can be wired</cwptext.cefda7dc>
+  <cwptext.d8380999>the panel is locked, or the server forbids rewiring</cwptext.d8380999>
+  <cwptext.ea85c77f>nobody has enough electrical skill</cwptext.ea85c77f>
+  <!-- Domain/Machines/BotMachine.cs -->
+  <cwptext.abb86177>crewmate</cwptext.abb86177>
+  <!-- Domain/Machines/CasualtyMachine.cs -->
+  <cwptext.0a275b6f>being watched</cwptext.0a275b6f>
+  <cwptext.c90fa142>can't get there</cwptext.c90fa142>
+  <!-- Domain/Machines/RescueRunMachine.cs -->
+  <cwptext.6f07864f>waiting for cover</cwptext.6f07864f>
+  <!-- Domain/Machines/ShipModeMachine.cs -->
+  <cwptext.86936e67>taking in water</cwptext.86936e67>
+  <!-- Domain/Scheduling/EndCause.cs -->
+  <cwptext.0ca4f865>later</cwptext.0ca4f865>
+  <cwptext.178e604a>took it on just now but didn't go</cwptext.178e604a>
+  <cwptext.1b2dd380>refused</cwptext.1b2dd380>
+  <cwptext.25f003dc>handed over</cwptext.25f003dc>
+  <cwptext.2a64c1e8>never set out</cwptext.2a64c1e8>
+  <cwptext.2c30bd57>the rules forbid it</cwptext.2c30bd57>
+  <cwptext.36a61a20>down or unfit</cwptext.36a61a20>
+  <cwptext.3dcd2601>nowhere to put it</cwptext.3dcd2601>
+  <cwptext.3ec0f10a>this kind keeps failing</cwptext.3ec0f10a>
+  <cwptext.463b2b0a>done or not needed any more</cwptext.463b2b0a>
+  <cwptext.611e7276>stuck without progress</cwptext.611e7276>
+  <cwptext.636a9c9b>vanilla handles this kind of work for the round</cwptext.636a9c9b>
+  <cwptext.68e48c39>called off (too dangerous or no longer right)</cwptext.68e48c39>
+  <cwptext.71cee350>the button is on the other side</cwptext.71cee350>
+  <cwptext.7db1b138>out of welding fuel</cwptext.7db1b138>
+  <cwptext.8224ca17>nothing usable, waiting for medicine or a change</cwptext.8224ca17>
+  <cwptext.9be74814>reason not sorted</cwptext.9be74814>
+  <cwptext.ab55c766>ammo was just brought</cwptext.ab55c766>
+  <cwptext.bb5a92d7>can't get an extinguisher</cwptext.bb5a92d7>
+  <cwptext.c36d6d6b>no ammo yet, trying later</cwptext.c36d6d6b>
+  <cwptext.c7a23813>a reflex (getting out, saving themselves)</cwptext.c7a23813>
+  <cwptext.cc6ede4c>the spare can't be used</cwptext.cc6ede4c>
+  <cwptext.ce3e6254>someone else took it first</cwptext.ce3e6254>
+  <cwptext.d2ff8e73>can't go on</cwptext.d2ff8e73>
+  <cwptext.d5554811>went to do what vanilla finds more urgent</cwptext.d5554811>
+  <cwptext.dbcd2ebb>couldn't fetch it, CPR first</cwptext.dbcd2ebb>
+  <cwptext.eaa602d6>the door can't be set (a player just used it, or it wasn't decided)</cwptext.eaa602d6>
+  <cwptext.f1849e6c>asked the player about the relay</cwptext.f1849e6c>
+  <cwptext.f5b80959>enemies or creatures there</cwptext.f5b80959>
+  <!-- Domain/Scheduling/Risk.cs -->
+  <cwptext.92f0eafc>too dangerous: own risk [0], limit [1]</cwptext.92f0eafc>
+  <!-- Domain/Scheduling/RiskParts.cs -->
+  <cwptext.1b8b4eb7>radiation</cwptext.1b8b4eb7>
+  <cwptext.6f88de81>drowning</cwptext.6f88de81>
+  <cwptext.7cb9d8d6>pressure</cwptext.7cb9d8d6>
+  <!-- Domain/Scheduling/Value.cs -->
+  <cwptext.499a1e84>can't get there</cwptext.499a1e84>
+  <cwptext.83bd4cbe>too late</cwptext.83bd4cbe>
+  <cwptext.8cb781e9>beyond saving, not taking the risk</cwptext.8cb781e9>
+  <!-- Domain/Scheduling/WorkKey.cs -->
+  <cwptext.0e2ce697>carry a patient</cwptext.0e2ce697>
+  <cwptext.163ec0ed>put a suit away</cwptext.163ec0ed>
+  <cwptext.1a2fd44d>self-care</cwptext.1a2fd44d>
+  <cwptext.20f472a3>see a doctor</cwptext.20f472a3>
+  <cwptext.43a61641>fetch something</cwptext.43a61641>
+  <cwptext.64349745>put on a suit</cwptext.64349745>
+  <cwptext.6701ba29>errand</cwptext.6701ba29>
+  <cwptext.681d78de>damage control</cwptext.681d78de>
+  <cwptext.6e94888c>stand by</cwptext.6e94888c>
+  <cwptext.88b601a4>treat</cwptext.88b601a4>
+  <cwptext.99cbeae7>home port work</cwptext.99cbeae7>
+  <cwptext.f4dbb727>cover</cwptext.f4dbb727>
+  <cwptext.fd812fa0>drag out</cwptext.fd812fa0>
+  <!-- Domain/Supply/SupplyRules.cs -->
+  <cwptext.151535da>locked</cwptext.151535da>
+  <cwptext.1ae125d8>on the other side</cwptext.1ae125d8>
+  <cwptext.2c873f50>banned</cwptext.2c873f50>
+  <cwptext.2e189a7a>on someone else</cwptext.2e189a7a>
+  <cwptext.3b2b1ca7>someone is getting it already</cwptext.3b2b1ca7>
+  <cwptext.81ac47e0>none aboard</cwptext.81ac47e0>
+  <cwptext.919f8172>no permission</cwptext.919f8172>
+  <cwptext.98e9bbed>next to a hazard</cwptext.98e9bbed>
+  <cwptext.b57efde4>the station's</cwptext.b57efde4>
+  <cwptext.bb2cb18c>in a machine's output slot</cwptext.bb2cb18c>
+  <cwptext.c3feda0d>broken or used up</cwptext.c3feda0d>
+  <cwptext.d91cb64a>stolen goods</cwptext.d91cb64a>
+  <cwptext.e689afdb>kept in reserve</cwptext.e689afdb>
+  <!-- Duties/Investigation/Investigation.Board.cs -->
+  <cwptext.26c05b20>not on the same sub</cwptext.26c05b20>
+  <cwptext.3bd5e6af>needs treatment</cwptext.3bd5e6af>
+  <cwptext.3c794e6f>went but didn't get to see it</cwptext.3c794e6f>
+  <cwptext.66b8a8f5>doesn't know about this clue</cwptext.66b8a8f5>
+  <cwptext.9749bab1>had a look</cwptext.9749bab1>
+  <cwptext.9dd806dc>medics don't go to look at noises</cwptext.9dd806dc>
+  <cwptext.a6d4eade>look into: [0]</cwptext.a6d4eade>
+  <cwptext.e0b76f6f>not on our sub</cwptext.e0b76f6f>
+  <!-- Duties/Investigation/Investigation.cs -->
+  <cwptext.8b360e59>No fire in [0], the smoke may have drifted in from somewhere else.</cwptext.8b360e59>
+  <cwptext.ab88eac7>Had a look at [0], all fine.</cwptext.ab88eac7>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwptext.9c901b8a>[0], your tank [1]. I put in a new one!</cwptext.9c901b8a>
+  <cwptext.ee0c349c>I'm down to [0]% oxygen with no spare tank, I won't last long!</cwptext.ee0c349c>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwptext.163a098d>[0] is down, [1], I'm dragging them back to the sub! Cover me!</cwptext.163a098d>
+  <cwptext.852ce91d>nobody can hold them off</cwptext.852ce91d>
+  <cwptext.8f25a8b3>still enemies after [0] s of clearing</cwptext.8f25a8b3>
+  <cwptext.ae12b959>they won't last long</cwptext.ae12b959>
+  <cwptext.b419f061>too many enemies ([0])</cwptext.b419f061>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwptext.3e725f1d>Got it! I'm your [0], getting my gear first.</cwptext.3e725f1d>
+  <cwptext.55acccab>[0], I'm with you ([1]).</cwptext.55acccab>
+  <cwptext.6cef4074>We're back, I'll put away the [0] things I brought.</cwptext.6cef4074>
+  <cwptext.9bb4f878> (not aboard or out of reach: [0])</cwptext.9bb4f878>
+  <cwptext.e61caca0>[0], your [1] is ready[2], I'll follow when you head out.</cwptext.e61caca0>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwptext.11c45078>[0], I'm stuck in [1], working on it!</cwptext.11c45078>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwptext.f3ca59e6>[0], I can't find a usable suit, I can't come with you!</cwptext.f3ca59e6>
+  <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
+  <cwptext.1ce98c90>[0] enemies (the nearest is [1])</cwptext.1ce98c90>
+  <cwptext.26f942fd>they're gone</cwptext.26f942fd>
+  <cwptext.2bcde0d1>Something's there, [0], too dark to tell, holding fire. Anyone with a light, shine it that way!</cwptext.2bcde0d1>
+  <cwptext.3e5b76e9>All clear around here, [0].</cwptext.3e5b76e9>
+  <cwptext.421e74a1>killed [0]</cwptext.421e74a1>
+  <cwptext.42e5896c>I'll take [1], [0]!</cwptext.42e5896c>
+  <cwptext.7432e1e5>[0], [1] m</cwptext.7432e1e5>
+  <cwptext.efd18bc7>, coming for us</cwptext.efd18bc7>
+  <cwptext.f45af79a>[1], [0][2], opening fire!</cwptext.f45af79a>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwptext.5ba93288>[0], [1] is down, I'm dragging them back to the sub first!</cwptext.5ba93288>
+  <cwptext.93ae1c55>[0] is down, I'm dragging them back to the sub!</cwptext.93ae1c55>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwptext.1f2063a2>ammo for [0]</cwptext.1f2063a2>
+  <cwptext.45bb98a6>a bag ([0])</cwptext.45bb98a6>
+  <cwptext.730279a2>cutter</cwptext.730279a2>
+  <cwptext.9de8de06>[1] for [0]</cwptext.9de8de06>
+  <cwptext.b40e884c>spare [1] for [0]</cwptext.b40e884c>
+  <cwptext.b46b080c>an underwater scooter</cwptext.b46b080c>
+  <cwptext.bd921015>a spare oxygen tank</cwptext.bd921015>
+  <cwptext.f284c782>an oxygen tank for the suit</cwptext.f284c782>
+  <!-- Escort/Objective/AIObjectiveEscort.Lights.cs -->
+  <cwptext.4eadea72>light</cwptext.4eadea72>
+  <cwptext.4f912932>flashlight</cwptext.4f912932>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwptext.1d27e3f0>[0], my bag is full, I can't pick up any more.</cwptext.1d27e3f0>
+  <!-- Escort/Objective/AIObjectiveEscort.Space.cs -->
+  <cwptext.80f9023f>Bag's full, no room for the ore here. If you want it on the sub, give me the mining order.</cwptext.80f9023f>
+  <cwptext.b5fc8378>I have no cutter, so I can't help with ore, but I can pick plants by hand.</cwptext.b5fc8378>
+  <cwptext.bd6e0d11>My [0] is out of [1], I can't cut ore.</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwptext.0172b725>[0] has paralysis poison, [1] we have no antidote with us and the sub is [2] m away. Back to the sub, now!</cwptext.0172b725>
+  <cwptext.0b79b8d9>Look out! [1], [0]!</cwptext.0b79b8d9>
+  <cwptext.679243b9>Careful! [0], [1] m away, it's huge. Keep away, fall back to the sub if you have to.</cwptext.679243b9>
+  <cwptext.8de82bc8>getting worse</cwptext.8de82bc8>
+  <cwptext.db869662>, out cold in about [0] s</cwptext.db869662>
+  <cwptext.dc0144fc>can't move in about [0] s,</cwptext.dc0144fc>
+  <cwptext.f4d17550>[0] can't take much more ([1][2]) and nobody here can treat it. The sub is [3] m away: back now! If they go down, I'll drag them.</cwptext.f4d17550>
+  <!-- Escort/Order/Escort.Patches.cs -->
+  <cwptext.3d496446>Got it, heading back to the sub.</cwptext.3d496446>
+  <!-- Escort/Order/Escort.Reinforce.cs -->
+  <cwptext.aac94e54>guard</cwptext.aac94e54>
+  <cwptext.ff7107cc>reinforce@[0]</cwptext.ff7107cc>
+  <!-- Escort/Order/Escort.Sortie.cs -->
+  <cwptext.5d6d6c7b>guarding someone else already</cwptext.5d6d6c7b>
+  <cwptext.62852290>no suit to wear</cwptext.62852290>
+  <cwptext.6f01473d>reinforce → [0]</cwptext.6f01473d>
+  <cwptext.92aa966b>at least [0] stay on the sub</cwptext.92aa966b>
+  <cwptext.fbd3c93a>not this person's guard</cwptext.fbd3c93a>
+  <!-- Escort/Order/Escort.cs -->
+  <cwptext.6ce2e752>is down to [0]%</cwptext.6ce2e752>
+  <cwptext.798cc8cb>helper</cwptext.798cc8cb>
+  <cwptext.aff8ee51>is empty (or missing)</cwptext.aff8ee51>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwptext.54a8c00b>need someone's help</cwptext.54a8c00b>
+  <cwptext.8061c35b>The outer door of [0] is open, so the inner one won't open and I can't get out! Please shut [1] from outside!</cwptext.8061c35b>
+  <cwptext.a85e9f73>The inner door of [0] won't open, [1], I'm still in [2]!</cwptext.a85e9f73>
+  <cwptext.ec2b393b>cutting it open</cwptext.ec2b393b>
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwptext.051e213d>Careful! Unknown radiation source in [0], stay away for now!</cwptext.051e213d>
+  <cwptext.08440b1f>please put it in [0], throw it overboard or scrap it!</cwptext.08440b1f>
+  <cwptext.12f7a922> on [0]</cwptext.12f7a922>
+  <cwptext.3d77bad7>Careful! [1] in [0] gives everyone within [2] m [3] (even through a cabinet or box): [4]</cwptext.3d77bad7>
+  <cwptext.6f50e828>please scrap it or throw it overboard!</cwptext.6f50e828>
+  <cwptext.a5b0c88f>an unknown radiation source</cwptext.a5b0c88f>
+  <cwptext.b13509ad> in [1], [0]</cwptext.b13509ad>
+  <cwptext.b8e67664>Careful! [1] in [0] keeps giving off radiation (reaches [2] m, even through a cabinet). We're staying away, please scrap it or throw it overboard!</cwptext.b8e67664>
+  <cwptext.c568cbb9>radiation sickness</cwptext.c568cbb9>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.81f1ca25>[0], there's [2] in [1], I can't get past. I'll wait for you here!</cwptext.81f1ca25>
+  <cwptext.c1673a51>My suit won't take it any deeper ([0] m at most), I'll wait for you here.</cwptext.c1673a51>
+  <cwptext.dab6c9f5>There's [0] here, I'm backing out!</cwptext.dab6c9f5>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwptext.133382b3>an unknown danger ([0])</cwptext.133382b3>
+  <cwptext.2b50ec4a>a fire</cwptext.2b50ec4a>
+  <cwptext.532eeb3c>deadly pressure</cwptext.532eeb3c>
+  <cwptext.b5ef82e3>[0], it gives shocks</cwptext.b5ef82e3>
+  <cwptext.b758bcb2>Careful! There's [1] in [0], stay away!</cwptext.b758bcb2>
+  <cwptext.d28d3d5e>[0], it fires by itself</cwptext.d28d3d5e>
+  <cwptext.d3e49f3f>Watch out, there's [1] in [0], don't stay long.</cwptext.d3e49f3f>
+  <!-- Exploration/Hazards/Hazards.Emitters.cs -->
+  <cwptext.7ddbd3b6>[1] in [0]</cwptext.7ddbd3b6>
+  <cwptext.fa5b2aeb>[0] (through [1])</cwptext.fa5b2aeb>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwptext.641763f9>Careful! [0] got hurt by [1] here[2], everyone go around.</cwptext.641763f9>
+  <cwptext.853247c4> ([0] m from the sub, [1])</cwptext.853247c4>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwptext.1e308b1a>nothing worth taking</cwptext.1e308b1a>
+  <cwptext.21fe395f>Still to do: [0].</cwptext.21fe395f>
+  <cwptext.324a21bc>Everything works!</cwptext.324a21bc>
+  <cwptext.5666aa5e>I'm not there yet, take me there first and give the order again</cwptext.5666aa5e>
+  <cwptext.5b46f3e7>, loaded [0] fuel rods</cwptext.5b46f3e7>
+  <cwptext.aa703022>give me this order while standing in a wreck, a ruin, a beacon station or an outpost</cwptext.aa703022>
+  <cwptext.b3223280>, [0] left behind ([1])</cwptext.b3223280>
+  <cwptext.b866de81>this is no beacon station, nothing to repair</cwptext.b866de81>
+  <cwptext.cd0ea834>Fixed [0] devices, patched [1] leaks[2]. [3]</cwptext.cd0ea834>
+  <cwptext.d264d314>I left that place</cwptext.d264d314>
+  <cwptext.dcc3f80f>took [0] things ([1][2], worth about [3])</cwptext.dcc3f80f>
+  <cwptext.dfbb60da>Searched [0], [1][2].</cwptext.dfbb60da>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwptext.0839350e>the sonar has no power</cwptext.0839350e>
+  <cwptext.0d90061f>no fuel rod in the reactor</cwptext.0d90061f>
+  <cwptext.1a3e2d68>the reactor isn't running yet</cwptext.1a3e2d68>
+  <cwptext.220b0b5a>[0] wires not connected</cwptext.220b0b5a>
+  <cwptext.510807d7>[0] devices still broken</cwptext.510807d7>
+  <cwptext.8fa3cf61>[0] leaks left</cwptext.8fa3cf61>
+  <cwptext.e25c0f6f>the sonar needs switching to active</cwptext.e25c0f6f>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwptext.2c98cabe>[0], my oxygen only just gets me back. I'll swap tanks at the sub and come again!</cwptext.2c98cabe>
+  <cwptext.33a28d13>[0], [1] is good for [2] more seconds here, then we have to turn back.</cwptext.33a28d13>
+  <cwptext.40c53dd8>my oxygen</cwptext.40c53dd8>
+  <cwptext.6e6322ea>your oxygen</cwptext.6e6322ea>
+  <cwptext.99096ee6>[0], we're both out of ammo, time to pull out!</cwptext.99096ee6>
+  <cwptext.d92c05cf>[0], I'm out of ammo!</cwptext.d92c05cf>
+  <cwptext.f9cb01ca>[0], [1] is just enough to get back, turn around now!</cwptext.f9cb01ca>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwptext.388d78d4>[0] won't open, [1]. Can you open it from your side, or come back and lead the way?</cwptext.388d78d4>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwptext.401b29fa>player request</cwptext.401b29fa>
+  <!-- Foundation/Profiles/GearEntry.cs -->
+  <cwptext.8fd0fdb6>[0] or the like (treats [1])</cwptext.8fd0fdb6>
+  <cwptext.db88e6ca>medicine</cwptext.db88e6ca>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwptext.ef325924>can't get a usable diving suit</cwptext.ef325924>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.3b9a08e0>[0][1], I'll stop mining.</cwptext.3b9a08e0>
+  <cwptext.574279f1>[0]everything's moved, [1] things put away.</cwptext.574279f1>
+  <cwptext.b9b3e2cf>[0]the ore is done, [1] cut, [2] put away.</cwptext.b9b3e2cf>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwptext.31c32b25>Oxygen at [0]%</cwptext.31c32b25>
+  <cwptext.4cc09660>ore</cwptext.4cc09660>
+  <cwptext.7dfeb971>OK, no more waiting, I'm heading out now.</cwptext.7dfeb971>
+  <cwptext.93ae5b11>ore and plants</cwptext.93ae5b11>
+  <cwptext.b010e51e>OK, I'll get the [1] [0].</cwptext.b010e51e>
+  <cwptext.ef9bf7b6>No ore [0].</cwptext.ef9bf7b6>
+  <cwptext.ff555464>plants</cwptext.ff555464>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwptext.4e3d71b9>I have no cutter</cwptext.4e3d71b9>
+  <cwptext.772b779c>The [1] in [0] ran out</cwptext.772b779c>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwptext.7e80988a>[0] has the cutter and didn't lend it</cwptext.7e80988a>
+  <cwptext.8652d20f>Only [0]% oxygen left and no full tank aboard</cwptext.8652d20f>
+  <cwptext.c62f3fa9>[0], so I'll pick the plants first, they need no tool.</cwptext.c62f3fa9>
+  <cwptext.e9d9baf3>No usable cutter aboard</cwptext.e9d9baf3>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwptext.35c6252b>go</cwptext.35c6252b>
+  <cwptext.3863d8e2>it stayed unsafe outside ([0]), waited [1] times</cwptext.3863d8e2>
+  <cwptext.41172010>[0][1], heading back to the sub.</cwptext.41172010>
+  <cwptext.7a573017>go back out</cwptext.7a573017>
+  <cwptext.a7691a0f>[0]. I'll wait [1] and look again every [2] seconds. If you want me to [3] right away, give the same mining order again.</cwptext.a7691a0f>
+  <cwptext.d6a93e99>, out of our turrets' reach</cwptext.d6a93e99>
+  <cwptext.f3395cc3>[0], out of our turrets' reach</cwptext.f3395cc3>
+  <cwptext.fb48a82e>the exit and the mining spots</cwptext.fb48a82e>
+  <cwptext.ffffdf32>back at the sub</cwptext.ffffdf32>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwptext.2c31bf59>only [0]% oxygen left in the suit</cwptext.2c31bf59>
+  <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwptext.311bd697>OK, I'll bring these [0] [1] to the sub.</cwptext.311bd697>
+  <cwptext.58b09386>OK, I'll bring [0] to the sub.</cwptext.58b09386>
+  <cwptext.b5e426d6>hauling</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Mining.Threats.cs -->
+  <cwptext.c78427bd>[0] is [2] m from [1]</cwptext.c78427bd>
+  <!-- Hauling/Mining/Mining.cs -->
+  <cwptext.db53bf3b>within [1] m of [0]</cwptext.db53bf3b>
+  <cwptext.fc132009>within [0] m of the sub</cwptext.fc132009>
+  <!-- Integrations/Neurotrauma/NtBridge.cs -->
+  <cwptext.02fb2eab>Neurotrauma doesn't know this person yet</cwptext.02fb2eab>
+  <cwptext.0d38222f>error: [0]</cwptext.0d38222f>
+  <cwptext.ac62a0cd>Neurotrauma has no procedure for [0]</cwptext.ac62a0cd>
+  <cwptext.c09dae34>a different Neurotrauma version (the surgery kit can't be used from here)</cwptext.c09dae34>
+  <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
+  <cwptext.3f7c9b6c>can't open the cabinet it's in</cwptext.3f7c9b6c>
+  <cwptext.4901ccae>hands or body not free for it</cwptext.4901ccae>
+  <cwptext.6cb72408>couldn't get to the crate just now</cwptext.6cb72408>
+  <cwptext.83549b49>can't open [0]</cwptext.83549b49>
+  <cwptext.c2ab79c7>couldn't get to [0] just now</cwptext.c2ab79c7>
+  <cwptext.e1f31dac>big haul: [0]</cwptext.e1f31dac>
+  <cwptext.e50cc9fc>big haul [0]</cwptext.e50cc9fc>
+  <!-- Logistics/BulkHaul/BulkHaul.cs -->
+  <cwptext.0c8d32e4>, [0] to be refilled</cwptext.0c8d32e4>
+  <cwptext.0fc45347>waiting for someone free</cwptext.0fc45347>
+  <cwptext.14b4ef20>waiting for the machine</cwptext.14b4ef20>
+  <cwptext.35fd831f>empties: [0] ([1])</cwptext.35fd831f>
+  <cwptext.906632cd>empties: [0] is moving [2] in [1]</cwptext.906632cd>
+  <cwptext.a47cad92>empties: [0] to refill (no rack here can do it: install one, or refill them on the sub), spent rods [1]; put what you don't keep in the scrap crate and the crew will take the whole crate to be scrapped</cwptext.a47cad92>
+  <cwptext.a6b5f1c7>[0], only the crate to put back</cwptext.a6b5f1c7>
+  <cwptext.ac4085dd>empties: [0] to recycle[1]</cwptext.ac4085dd>
+  <cwptext.c946ea54>failed [0] times</cwptext.c946ea54>
+  <cwptext.ddca9263>about to leave port</cwptext.ddca9263>
+  <cwptext.e42f2550>[0], [1] left → [2]</cwptext.e42f2550>
+  <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
+  <cwptext.36c983fc>[0] is always in the way of the flame</cwptext.36c983fc>
+  <cwptext.3c044f3a>nobody to cover me, and this tool starts fires</cwptext.3c044f3a>
+  <cwptext.427207da>[0] s of flame and the nest isn't getting smaller ([1])</cwptext.427207da>
+  <cwptext.5fa99acd>nobody to cover me, and there are pests in the room</cwptext.5fa99acd>
+  <cwptext.827b3ed5>[0] doesn't reach the vent ([1] m short, or something is in between)</cwptext.827b3ed5>
+  <cwptext.92857d5b>the vent is gone</cwptext.92857d5b>
+  <!-- Logistics/Cleaning/AIObjectiveCleanRoom.cs -->
+  <cwptext.628b25ce>no usable cleaner</cwptext.628b25ce>
+  <!-- Logistics/Cleaning/AIObjectiveHouseTool.cs -->
+  <cwptext.3beb919c>can't get what it needs</cwptext.3beb919c>
+  <cwptext.47061ff7>it doesn't fit into [0]</cwptext.47061ff7>
+  <cwptext.5379befd>[0] can't be loaded</cwptext.5379befd>
+  <cwptext.5e6ad971>can't get into [0]</cwptext.5e6ad971>
+  <cwptext.8fca1009>a program error</cwptext.8fca1009>
+  <cwptext.e2a944f9>nothing left to load it with</cwptext.e2a944f9>
+  <cwptext.e57b1ea8>the tool is gone</cwptext.e57b1ea8>
+  <cwptext.f7c419ad>[1] took [0]</cwptext.f7c419ad>
+  <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
+  <cwptext.9a000833>[0] at the station went to clean</cwptext.9a000833>
+  <cwptext.aeafd107>clean: [0]</cwptext.aeafd107>
+  <cwptext.e28f84c8>not home any more</cwptext.e28f84c8>
+  <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
+  <cwptext.0e01b361>crafting</cwptext.0e01b361>
+  <cwptext.3ef0c682>not a single bottle</cwptext.3ef0c682>
+  <cwptext.4622bb9b>someone is using one, or it's locked or loaded with paint; waiting for it</cwptext.4622bb9b>
+  <cwptext.65bda05d>[0] is on the stock list</cwptext.65bda05d>
+  <cwptext.6aac1c8d>no usable cleaner ([0])</cwptext.6aac1c8d>
+  <cwptext.7647709d>[0]: [1] bottles on the sub ([2] kept), [3] at the station ([4] kept)</cwptext.7647709d>
+  <cwptext.77cf58d5>[0] queued for [1]</cwptext.77cf58d5>
+  <cwptext.9f0f86d0>you'd have to buy one</cwptext.9f0f86d0>
+  <cwptext.a42c296a>[0] (for cleaning)</cwptext.a42c296a>
+  <cwptext.c1ce4634>the sprayer is loaded with paint</cwptext.c1ce4634>
+  <cwptext.d021d747>you'd have to buy or make [0][1]</cwptext.d021d747>
+  <cwptext.ea9a82d2>no sprayer</cwptext.ea9a82d2>
+  <!-- Logistics/Cleaning/Cleaning.cs -->
+  <cwptext.3385769c>, it'll get dirty again</cwptext.3385769c>
+  <cwptext.42609bd4>[0] dirty rooms ([1]): the crew cleaned what it can reach, the rest is out of reach or on paint, please clean it yourself if you want</cwptext.42609bd4>
+  <cwptext.52aaf19b>enemies in the room</cwptext.52aaf19b>
+  <cwptext.6060131a>[0]: whoever is free will go</cwptext.6060131a>
+  <cwptext.8e7f79ca>cleaning is off</cwptext.8e7f79ca>
+  <cwptext.9c075af1>[0]: [1] is cleaning</cwptext.9c075af1>
+  <cwptext.9f0a49a8>, the vent will grow a nest</cwptext.9f0a49a8>
+  <cwptext.a7bb6abd>the room is on fire</cwptext.a7bb6abd>
+  <cwptext.d39e3e4c>[0] [1] (limit [2][3][4])</cwptext.d39e3e4c>
+  <cwptext.ded470b6>the station is on alert</cwptext.ded470b6>
+  <cwptext.ebc84bd2>[0]: just tried without luck, trying again within [1] minutes; clean it yourself if it's urgent</cwptext.ebc84bd2>
+  <cwptext.f87afdce>the room is gone</cwptext.f87afdce>
+  <cwptext.fa77482a>the room is flooded</cwptext.fa77482a>
+  <cwptext.faef2a8b>[0] dirty rooms, the worst: [1]</cwptext.faef2a8b>
+  <!-- Logistics/Cleaning/Nests.Board.cs -->
+  <cwptext.1f48c660>cover the nest burning</cwptext.1f48c660>
+  <cwptext.47195c22>covering</cwptext.47195c22>
+  <cwptext.4b3110fa>burning it themselves</cwptext.4b3110fa>
+  <cwptext.4b4e0926>burn the nest</cwptext.4b4e0926>
+  <cwptext.5f3f7ebf>burn the nest: [0]</cwptext.5f3f7ebf>
+  <cwptext.8cd60f95>someone else is covering</cwptext.8cd60f95>
+  <cwptext.b14133a2>someone else is burning it</cwptext.b14133a2>
+  <cwptext.c4ec2a8f>it took too long</cwptext.c4ec2a8f>
+  <cwptext.fbf6a5dd>cover the nest burning: [0]</cwptext.fbf6a5dd>
+  <!-- Logistics/Cleaning/Nests.Tools.cs -->
+  <cwptext.1ffc4adf>[0] right next to it could explode, please move it first</cwptext.1ffc4adf>
+  <cwptext.4b58e227>no tool that makes a flame (welder, flamer)</cwptext.4b58e227>
+  <cwptext.a446379f>not skilled enough, it grows faster than it burns</cwptext.a446379f>
+  <cwptext.fa111a1c>no tool that makes a flame (welder, flamer), please buy or make one</cwptext.fa111a1c>
+  <!-- Logistics/Cleaning/Nests.cs -->
+  <cwptext.1093f6c0>[0]: [1] is off to burn it[2]</cwptext.1093f6c0>
+  <cwptext.19106e87>waiting for someone free and armed</cwptext.19106e87>
+  <cwptext.3e512820>[0] nests, the one in the vent in [1] is at [2]</cwptext.3e512820>
+  <cwptext.40bd7688>burning nests is switched off</cwptext.40bd7688>
+  <cwptext.979cd960>, [0] covers</cwptext.979cd960>
+  <cwptext.e1392175>failed [0] times ([1])</cwptext.e1392175>
+  <!-- Logistics/CombatGear/CombatGear.Board.cs -->
+  <cwptext.bc9b0d7c>not this person's armour</cwptext.bc9b0d7c>
+  <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
+  <cwptext.2cce6417>carried by [0]</cwptext.2cce6417>
+  <cwptext.537bae9a>battle gear: [0] back on</cwptext.537bae9a>
+  <cwptext.5a7ea5d6>down</cwptext.5a7ea5d6>
+  <cwptext.65afa5e9>has a player's order</cwptext.65afa5e9>
+  <cwptext.a6e45eb1>battle gear: back to [0]</cwptext.a6e45eb1>
+  <cwptext.c31a2d19>battle gear: [0] back to [1]</cwptext.c31a2d19>
+  <!-- Logistics/CombatGear/CombatGear.Return.cs -->
+  <cwptext.04650d1d>battle gear: [0]→[1]</cwptext.04650d1d>
+  <cwptext.aa0a6e8d>battle gear: [0] returned to [1]</cwptext.aa0a6e8d>
+  <!-- Logistics/CombatGear/CombatGear.Trip.cs -->
+  <cwptext.693ab13b>called away</cwptext.693ab13b>
+  <cwptext.a62e90ce>battle gear: put on [0]</cwptext.a62e90ce>
+  <!-- Logistics/Departure/Departure.Home.cs -->
+  <cwptext.2ea99d55>swap oxygen tanks</cwptext.2ea99d55>
+  <cwptext.95de8f00>take [0] aboard</cwptext.95de8f00>
+  <cwptext.e5e9da14>leave [0] behind</cwptext.e5e9da14>
+  <!-- Logistics/Departure/Departure.Machine.cs -->
+  <cwptext.1799e4a8>left port</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Steps.cs -->
+  <cwptext.0d85b9da>a door to the sea is open ([0]), someone is on the way to shut it</cwptext.0d85b9da>
+  <cwptext.51fe9157>[0] leaks in the hull</cwptext.51fe9157>
+  <cwptext.7d114b1f>unconscious: [0]</cwptext.7d114b1f>
+  <cwptext.8d5dae6b>[0] (at the station, called back)</cwptext.8d5dae6b>
+  <cwptext.953f9150>leaks or flooding at the station: the residents staying there will suffer</cwptext.953f9150>
+  <cwptext.aa27f2da>flooded: [0]</cwptext.aa27f2da>
+  <cwptext.b82fd71c>fire at the station: the residents staying there will suffer</cwptext.b82fd71c>
+  <cwptext.ba284415>hurt: [0]</cwptext.ba284415>
+  <cwptext.cfb7d803>batteries at only [0]% ([1] of them)</cwptext.cfb7d803>
+  <cwptext.e03cf301>fire on the sub</cwptext.e03cf301>
+  <cwptext.e682dfb2>not aboard yet: [0][1][2]</cwptext.e682dfb2>
+  <cwptext.f5a0c623>[0] is off</cwptext.f5a0c623>
+  <cwptext.f7cd04c7>a door to the sea is broken ([0])</cwptext.f7cd04c7>
+  <!-- Logistics/Departure/Departure.cs -->
+  <cwptext.2a33dd9b>Departure check: good to go. [0]. [1]</cwptext.2a33dd9b>
+  <cwptext.2b02fe10>Departure check: don't leave yet! [0]. [1]</cwptext.2b02fe10>
+  <cwptext.32cd6092>First: [0]</cwptext.32cd6092>
+  <cwptext.4966b63b>[0]Note: [1]</cwptext.4966b63b>
+  <cwptext.4d491ab3>all safe</cwptext.4d491ab3>
+  <cwptext.a1cf56e5>Departure check: all safe, good to go. [0]</cwptext.a1cf56e5>
+  <cwptext.eb60047e>[0] (too little)</cwptext.eb60047e>
+  <!-- Logistics/Departure/Readiness.Devices.cs -->
+  <cwptext.5aa4465a>refit:</cwptext.5aa4465a>
+  <cwptext.c8f9513c>[0] [1] (below [2]%)</cwptext.c8f9513c>
+  <!-- Logistics/Departure/Readiness.Home.cs -->
+  <cwptext.3a5c4114>station [0] [1]/[2]</cwptext.3a5c4114>
+  <cwptext.599ce29b> (bringing [0])</cwptext.599ce29b>
+  <cwptext.84c4db66> and more ([0] in all)</cwptext.84c4db66>
+  <cwptext.9c3aa020>station [0] [1]/[2] ([3])</cwptext.9c3aa020>
+  <cwptext.a7a851bc>can't be restocked at home: [0][1]</cwptext.a7a851bc>
+  <cwptext.bc42bb4b> (making [0])</cwptext.bc42bb4b>
+  <cwptext.c75be605>being restocked: [0][1]</cwptext.c75be605>
+  <!-- Logistics/Departure/Readiness.cs -->
+  <cwptext.0d78efb6>antibiotics (against husks)</cwptext.0d78efb6>
+  <cwptext.2e412404>to be repaired: [0][1]</cwptext.2e412404>
+  <cwptext.58867d67>Ready check: nothing missing. [0].</cwptext.58867d67>
+  <cwptext.5fc9a9f0>medicine for [0]</cwptext.5fc9a9f0>
+  <cwptext.704fc9ec>painkillers (morphine and the like)</cwptext.704fc9ec>
+  <cwptext.76126db2>against bleeding (bandages and the like)</cwptext.76126db2>
+  <cwptext.8a29a2bb>no medical supplies of these kinds at all: [0][1]</cwptext.8a29a2bb>
+  <cwptext.a177f412>not aboard: [0][1]</cwptext.a177f412>
+  <cwptext.bb8ea342> (too little, needs [0] minutes or more)</cwptext.bb8ea342>
+  <cwptext.d477e40a>Ready check: [0]. [1].</cwptext.d477e40a>
+  <cwptext.dca83d4f>ammo: [0]</cwptext.dca83d4f>
+  <cwptext.e8307dd8>oxygen tanks (half full or more)</cwptext.e8307dd8>
+  <cwptext.f224bd95>[0] (all worn by [1])</cwptext.f224bd95>
+  <!-- Logistics/DivingGear/DivingGear.Board.cs -->
+  <cwptext.e956e835>holding the turret</cwptext.e956e835>
+  <cwptext.fc09d7de>put on a diving mask</cwptext.fc09d7de>
+  <!-- Logistics/DivingGear/DivingGear.Stowing.cs -->
+  <cwptext.6d2f57ba>No need for the suit now, putting it back in [0].</cwptext.6d2f57ba>
+  <cwptext.7cfd8d12>put away [0]</cwptext.7cfd8d12>
+  <!-- Logistics/DivingGear/DivingGear.Suiting.cs -->
+  <cwptext.20dc5926> is nearly under water</cwptext.20dc5926>
+  <cwptext.35e2e39c>[0]. Putting on a [1] first[2].</cwptext.35e2e39c>
+  <cwptext.5dcdc557>[0] is down to [1]% oxygen, [2].</cwptext.5dcdc557>
+  <cwptext.5ffdf9df>Not enough suits ([0] for [1] people): [2], [3] take masks.</cwptext.5ffdf9df>
+  <cwptext.696a98b7>no free suit aboard</cwptext.696a98b7>
+  <cwptext.a7b22163> (not enough suits, others need them more)</cwptext.a7b22163>
+  <cwptext.bd471626> has a leak</cwptext.bd471626>
+  <cwptext.c1894211> (can't get a suit)</cwptext.c1894211>
+  <cwptext.c915c324>diving mask</cwptext.c915c324>
+  <cwptext.caa702c8>The station is flooding where people are</cwptext.caa702c8>
+  <cwptext.d4c15260>swapping the tank first</cwptext.d4c15260>
+  <cwptext.f62720c1>using the spare I carry</cwptext.f62720c1>
+  <cwptext.fe9518f5>[0] first</cwptext.fe9518f5>
+  <!-- Logistics/DivingGear/SuitRun.cs -->
+  <cwptext.89e3eb5d>out of reach</cwptext.89e3eb5d>
+  <!-- Logistics/Empties/AIObjectiveShelfSwap.cs -->
+  <cwptext.784fbbce>the thing is gone</cwptext.784fbbce>
+  <!-- Logistics/Empties/Empties.Bin.cs -->
+  <cwptext.6bae1a3f>[0] can't open the crate for empties [1]</cwptext.6bae1a3f>
+  <cwptext.a79d6d26>[0] has no ordinary cabinet that could be the crate for empties</cwptext.a79d6d26>
+  <cwptext.c9680e91>the crate for empties is at the other place</cwptext.c9680e91>
+  <cwptext.d4a5ecc5>in the crate for empties already</cwptext.d4a5ecc5>
+  <cwptext.ec076067>the crate for empties [0] is full or doesn't take it</cwptext.ec076067>
+  <cwptext.ef2f0831>[0] couldn't get to the crate for empties [1] just now</cwptext.ef2f0831>
+  <!-- Logistics/Empties/Empties.Board.cs -->
+  <cwptext.43e55ebd>empties: [0]</cwptext.43e55ebd>
+  <cwptext.5fcfb966>only for whoever carries it</cwptext.5fcfb966>
+  <cwptext.8adcc5a0>what was recycled</cwptext.8adcc5a0>
+  <!-- Logistics/Empties/Empties.Classify.cs -->
+  <cwptext.e03737b2>not an empty</cwptext.e03737b2>
+  <!-- Logistics/Empties/Empties.Plan.cs -->
+  <cwptext.061718b9>about to leave, not taking it to the other place</cwptext.061718b9>
+  <cwptext.0f438589>[0] has a rack that refills, tidying up will bring it there</cwptext.0f438589>
+  <cwptext.3e5a6ff8>scrapping it gives nothing</cwptext.3e5a6ff8>
+  <cwptext.46f011e1>[0] has no rack that refills</cwptext.46f011e1>
+  <cwptext.522764bd>, and the other place's racks are full too (or can't be reached now)</cwptext.522764bd>
+  <cwptext.54f05c34>enough left (refilled below [0]%)</cwptext.54f05c34>
+  <cwptext.5b26670f>recycle at a fabricator</cwptext.5b26670f>
+  <cwptext.5c3096de> (cross="false", not taken to the other place)</cwptext.5c3096de>
+  <cwptext.7d37bb68>[0] has no rack for [1]</cwptext.7d37bb68>
+  <cwptext.802a5a1d>the racks in [0] are full, swapping it for a full one</cwptext.802a5a1d>
+  <cwptext.80d4087d>the racks in [0] that refill are full or out of reach</cwptext.80d4087d>
+  <cwptext.84e31b7d>[0], staying where it is</cwptext.84e31b7d>
+  <cwptext.90ef09e4>refilling</cwptext.90ef09e4>
+  <cwptext.b5524e63>belongs to the station, not scrapped</cwptext.b5524e63>
+  <cwptext.b6eee4a1>the deconstructor is busy, without power or missing</cwptext.b6eee4a1>
+  <cwptext.c42bc4e4>deconstructor</cwptext.c42bc4e4>
+  <cwptext.c51aa842>someone is using the deconstructor</cwptext.c51aa842>
+  <cwptext.dd1c06aa>being refilled on a rack</cwptext.dd1c06aa>
+  <!-- Logistics/Empties/Empties.Recycle.cs -->
+  <cwptext.23d6b9a9>this one doesn't fit the recipe</cwptext.23d6b9a9>
+  <cwptext.2a95828a>out of reach (locked or not ours)</cwptext.2a95828a>
+  <cwptext.366c681b>fabricator: [0]</cwptext.366c681b>
+  <cwptext.3a1cb88a>the used one</cwptext.3a1cb88a>
+  <cwptext.3c03e1e7>can't be made now</cwptext.3c03e1e7>
+  <cwptext.5e426a60>belongs to the station (not taken for recycling)</cwptext.5e426a60>
+  <cwptext.6da50f12>[0] (spare on the sub)</cwptext.6da50f12>
+  <cwptext.b56d6062>[0]×[1] (spare on the sub)</cwptext.b56d6062>
+  <cwptext.b79366f2>no recipe to recycle it</cwptext.b79366f2>
+  <cwptext.f739f5e0>missing [0]</cwptext.f739f5e0>
+  <cwptext.fd7d465c>another job has it booked</cwptext.fd7d465c>
+  <!-- Logistics/Empties/Empties.Routine.cs -->
+  <cwptext.b84e23c7>station: [0]</cwptext.b84e23c7>
+  <!-- Logistics/Empties/Empties.Trips.cs -->
+  <cwptext.049bb935>to be scrapped</cwptext.049bb935>
+  <cwptext.124e8f2f>[0] puts [1] ([2]) on [3] [4]</cwptext.124e8f2f>
+  <cwptext.16337d1d>refill [0] at the other place</cwptext.16337d1d>
+  <cwptext.19486fd1>waiting for a rack</cwptext.19486fd1>
+  <cwptext.4d8bea43>[1] from [0] to the rack [3] in [2] ([4], [5] → [6]; [7])</cwptext.4d8bea43>
+  <cwptext.615b126f>[1] from [0], [2], back to [3] ([4], [5] → [6])</cwptext.615b126f>
+  <cwptext.6a11bd6c>to be recycled</cwptext.6a11bd6c>
+  <cwptext.82d7f7b9>refilled</cwptext.82d7f7b9>
+  <cwptext.82e9674e>floor @ [0]</cwptext.82e9674e>
+  <cwptext.82f8942f>I'll take [0] over to be refilled.</cwptext.82f8942f>
+  <cwptext.849dbb93>that rack no longer refills,</cwptext.849dbb93>
+  <cwptext.8a1d4be1>[0] puts [1] ([2]) in the crate for empties [3] ([4])</cwptext.8a1d4be1>
+  <cwptext.8d062ba4>Bringing the refilled [0] back.</cwptext.8d062ba4>
+  <cwptext.9ef61ad2>recycle [0]×[1]</cwptext.9ef61ad2>
+  <cwptext.a29c835e>crate for empties [0]</cwptext.a29c835e>
+  <cwptext.c64fcd4f>scrap [0]</cwptext.c64fcd4f>
+  <cwptext.e2291b28>[0] puts [1] ([2]) into [3] ([4])</cwptext.e2291b28>
+  <cwptext.ec6ec494>carried</cwptext.ec6ec494>
+  <cwptext.f02c2f46>swap places [0][1]</cwptext.f02c2f46>
+  <cwptext.fdf3674b>bring back [0]</cwptext.fdf3674b>
+  <!-- Logistics/Harbor/Harbor.Advice.cs -->
+  <cwptext.0b47416b>; link [0] to an oxygen generator or vent and the station refills them by itself</cwptext.0b47416b>
+  <cwptext.0d451905>no place for [0] kinds ([1][2])</cwptext.0d451905>
+  <cwptext.25d2f53f>full areas in [0]: [1]</cwptext.25d2f53f>
+  <cwptext.5c43522d>[0] refillable oxygen tanks at the station, far over the target of [1] (kept for refilling; only full ones sell, put them in the scrap crate to scrap them)</cwptext.5c43522d>
+  <cwptext.68affe8d>; for the station to refill them it needs an oxygen tank shelf linked to an oxygen generator or vent</cwptext.68affe8d>
+  <cwptext.7a12a180>spent single-use oxygen cells at the station ×[0] (to scrap them, put them in the scrap crate: cwp_storage decon)</cwptext.7a12a180>
+  <cwptext.a296e03d>free space: sub [0], station [1]</cwptext.a296e03d>
+  <cwptext.be277369>empty [0] at the station (the station's, not taken for recycling; carry them aboard if you want that)</cwptext.be277369>
+  <cwptext.bed6053b>storage: [0]</cwptext.bed6053b>
+  <cwptext.c144ce9e>the most: [0] ×[1] ([2])</cwptext.c144ce9e>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>leaving port: the station's things go back to the station</cwptext.08a8f939>
+  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <cwptext.821006ad>only [0] on the sub, [1] kept there</cwptext.821006ad>
+  <cwptext.86c9ad59>no usable one on the sub either</cwptext.86c9ad59>
+  <cwptext.be8788af>station spares: [0] ×[1]</cwptext.be8788af>
+  <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.13261672>docked for [0] min</cwptext.13261672>
+  <cwptext.13b1995f>station tidying [0]</cwptext.13b1995f>
+  <cwptext.17fbc349>surplus to the station [0]</cwptext.17fbc349>
+  <cwptext.3e355cd7>done: [0]</cwptext.3e355cd7>
+  <cwptext.4d1b086e>up to you: [0]</cwptext.4d1b086e>
+  <cwptext.5494d9a1>station fuel +[0]</cwptext.5494d9a1>
+  <cwptext.7cab6b59>[0] empties waiting for a rack (none at the station can refill them[1])</cwptext.7cab6b59>
+  <cwptext.86aaa9ab>still missing: [0]</cwptext.86aaa9ab>
+  <cwptext.a1fd8f13>to do: [0]</cwptext.a1fd8f13>
+  <cwptext.a7e2c436>[0] player requests in progress</cwptext.a7e2c436>
+  <cwptext.a8c7237a>better buy: [0]</cwptext.a8c7237a>
+  <cwptext.acbbd77c>spent rods [0] (scrapped once they're in the scrap crate: cwp_storage decon)</cwptext.acbbd77c>
+  <cwptext.d0d44f73>on watch [0]</cwptext.d0d44f73>
+  <cwptext.d7c3eedc>trips for players [0]</cwptext.d7c3eedc>
+  <cwptext.dd2606f7>nothing yet</cwptext.dd2606f7>
+  <cwptext.e46415ad>station oxygen tanks +[0]</cwptext.e46415ad>
+  <cwptext.fbe83097>restocking trips [0]</cwptext.fbe83097>
+  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
+  <cwptext.490fb14a>the cabinets are nearly full</cwptext.490fb14a>
+  <cwptext.f57c4076>surplus to the station: [0] ×[1]</cwptext.f57c4076>
+  <!-- Logistics/Harbor/Harbor.Tidy.cs -->
+  <cwptext.05e6c0e4>station tidying: [0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.cs -->
+  <cwptext.d491ec30>there's trouble, no jobs at home for now</cwptext.d491ec30>
+  <!-- Logistics/HomeLoop/HomeLoop.cs -->
+  <cwptext.a571c092>jobs at home</cwptext.a571c092>
+  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
+  <cwptext.01ec01bd>watching the sub (a player is hurt at the station, may go and help)</cwptext.01ec01bd>
+  <cwptext.c990fd71>watching the sub</cwptext.c990fd71>
+  <!-- Logistics/HomeLoop/SubWatch.cs -->
+  <cwptext.1b9222b0>whoever minds the reactor keeps the watch</cwptext.1b9222b0>
+  <cwptext.7e28caf0>fewer than [0] bots able to work</cwptext.7e28caf0>
+  <cwptext.e1f77bea>the work board has no watch</cwptext.e1f77bea>
+  <!-- Logistics/Outfit/Outfit.Fit.cs -->
+  <cwptext.e3b032e0>the medic</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwptext.2e2135df>Changed into [0], better than what I had.</cwptext.2e2135df>
+  <!-- Logistics/Outfit/Outfit.cs -->
+  <cwptext.b3454a44>change into [0]</cwptext.b3454a44>
+  <!-- Logistics/Ownership/Ownership.Board.cs -->
+  <cwptext.b2d534f3>bring back [0]: [1]</cwptext.b2d534f3>
+  <cwptext.b3babcdc>[0] belongs to [1], I'll take it back.</cwptext.b3babcdc>
+  <cwptext.eb5e842f>nobody on the sub to spare</cwptext.eb5e842f>
+  <!-- Logistics/PowerWiring/AIObjectiveWireUp.cs -->
+  <cwptext.2d186320>no tool for the panel</cwptext.2d186320>
+  <cwptext.be4dcecb>no wire to be had</cwptext.be4dcecb>
+  <!-- Logistics/PowerWiring/PowerWiring.Connect.cs -->
+  <cwptext.32beb880>slipped and got a shock, stopping for now</cwptext.32beb880>
+  <cwptext.869b0e28>it had to be another junction box and there's no way to it</cwptext.869b0e28>
+  <cwptext.a9013a74>the wire won't connect</cwptext.a9013a74>
+  <cwptext.db52b3b3>the wire in hand can't be used any more</cwptext.db52b3b3>
+  <!-- Logistics/PowerWiring/PowerWiring.Judge.cs -->
+  <cwptext.fd7688cf> (the source gives [0] at most, [1] in use, this needs [2] kW)</cwptext.fd7688cf>
+  <!-- Logistics/PowerWiring/PowerWiring.cs -->
+  <cwptext.0919bcd2>no wiring now (off, away, an alarm or a recall)</cwptext.0919bcd2>
+  <cwptext.0b75b56f>wiring→[0]</cwptext.0b75b56f>
+  <cwptext.16878e98>[0] has no power yet: [1]</cwptext.16878e98>
+  <cwptext.1a43e7bf>waiting for someone free to wire it</cwptext.1a43e7bf>
+  <cwptext.389f888c>tried several times without luck</cwptext.389f888c>
+  <cwptext.a92577cb>someone is on the way to wire it</cwptext.a92577cb>
+  <cwptext.b84a17af>wire up [0]</cwptext.b84a17af>
+  <cwptext.b98e174b>[0] has no power: [1], please wire it yourself</cwptext.b98e174b>
+  <!-- Logistics/Purchase/Purchase.cs -->
+  <cwptext.3c30775f>[0] supplies to buy, [1] marks in all: !buy to confirm, !don't buy to skip</cwptext.3c30775f>
+  <!-- Logistics/Recharge/Recharge.Board.cs -->
+  <cwptext.166d5622>new battery: [1] in [0]</cwptext.166d5622>
+  <cwptext.407808ec>someone else carries it</cwptext.407808ec>
+  <cwptext.90fd5bf9>no spare scanner needs one</cwptext.90fd5bf9>
+  <cwptext.aa550117>new battery: [0]</cwptext.aa550117>
+  <cwptext.c8e02f36>new battery for the spare scanner</cwptext.c8e02f36>
+  <cwptext.df8ecdcf>hands full or not at home</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.Start.cs -->
+  <cwptext.1fac34b5>My [0] is low on [1], swapping it.</cwptext.1fac34b5>
+  <cwptext.3d187b1e>new battery</cwptext.3d187b1e>
+  <cwptext.7daaedf1>oxygen</cwptext.7daaedf1>
+  <cwptext.b510b809>a charged battery</cwptext.b510b809>
+  <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
+  <cwptext.12464a7e>Only [1]% oxygen left in the station's [0] and the station has no oxygen source. Everyone back to the sub or put on a mask!</cwptext.12464a7e>
+  <cwptext.1717771c>Only [1]% oxygen left in the station's [0]. That room has no oxygen source of its own (just the air next door), everyone back to the sub or put on a mask!</cwptext.1717771c>
+  <cwptext.678d895e>Only [1]% oxygen left in the station's [0]: [2] [3], it can't keep up. Everyone back to the sub or put on a mask!</cwptext.678d895e>
+  <cwptext.755dd347>Only [1]% oxygen left in the station's [0]: [2] [3] and there are no tanks left. Everyone back to the sub or put on a mask!</cwptext.755dd347>
+  <cwptext.78fe6059>[0]% left</cwptext.78fe6059>
+  <cwptext.83153d72>Only [1]% oxygen left in the station's [0]: [2] [3]. I'll swap the tank!</cwptext.83153d72>
+  <cwptext.af9e8645> is empty</cwptext.af9e8645>
+  <cwptext.b25be40a>Only [1]% oxygen left in the station's [0]: [2] [3] (we're set not to touch the station's machines). Everyone back to the sub or put on a mask!</cwptext.b25be40a>
+  <cwptext.dc38e990>Only [1]% oxygen left in the station's [0]: [2] [3] and nobody is free to swap the tank. Send someone or release an order, and everyone back to the sub or put on a mask!</cwptext.dc38e990>
+  <cwptext.ebb53925> and others ([0] rooms)</cwptext.ebb53925>
+  <!-- Logistics/Refuel/Refuel.Arrival.cs -->
+  <cwptext.117e3719>spares</cwptext.117e3719>
+  <cwptext.2a34c720>station spares</cwptext.2a34c720>
+  <cwptext.2fbb1f42>Station [0]: [1][2].</cwptext.2fbb1f42>
+  <cwptext.3fad7e88>, it won't last until we're back, [0]</cwptext.3fad7e88>
+  <cwptext.48fd3a26>repairs waiting at the station (we can still leave): [0][1]</cwptext.48fd3a26>
+  <cwptext.5d96d3dc> (we need [0])</cwptext.5d96d3dc>
+  <cwptext.67efb81f>missing on the sub but at the station: [0] (carry it over yourself if you want it, bots don't take the station's things aboard)</cwptext.67efb81f>
+  <cwptext.9ad05d83>[1] [0][2]</cwptext.9ad05d83>
+  <cwptext.b93b9938> ([0] kept)</cwptext.b93b9938>
+  <cwptext.e96ff1c2>no machine that needs fuel</cwptext.e96ff1c2>
+  <cwptext.f8e964b6>our station [0]: [1] | [2][3]</cwptext.f8e964b6>
+  <!-- Logistics/Refuel/Refuel.Board.cs -->
+  <cwptext.1c4fc69c>changing diving gear</cwptext.1c4fc69c>
+  <cwptext.58b8a3c2>nothing to put in</cwptext.58b8a3c2>
+  <cwptext.7d541549>can't get the spare</cwptext.7d541549>
+  <cwptext.9a2dc3b6>can't use this machine</cwptext.9a2dc3b6>
+  <cwptext.cf2b9c8d>someone else is swapping it</cwptext.cf2b9c8d>
+  <cwptext.f0c44bf3>[0], refuel: [1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Home.cs -->
+  <cwptext.c33364df>fill up before leaving</cwptext.c33364df>
+  <!-- Logistics/Refuel/Refuel.Jobs.cs -->
+  <cwptext.069aa4cf> holds [0], which doesn't belong there</cwptext.069aa4cf>
+  <cwptext.0819d900>Everyone back to the sub or put on a mask!</cwptext.0819d900>
+  <cwptext.0974e5f7>Everyone put on a mask!</cwptext.0974e5f7>
+  <cwptext.1b0476f1>the station and the sub</cwptext.1b0476f1>
+  <cwptext.43abd264>fill up</cwptext.43abd264>
+  <cwptext.60c8ef2e>[0]: I'll fill up [1] first so it lasts until we're back.</cwptext.60c8ef2e>
+  <cwptext.63498391>[0]: [1][2] and everyone is under orders or busy, nobody can swap the tank! Send someone or release an order.</cwptext.63498391>
+  <cwptext.910ae7b2>[0]: [1] is running low, I'll swap the [2].</cwptext.910ae7b2>
+  <cwptext.920bde02>[0]: [1][2], the sub isn't docked and nobody at the station can swap the tank! Swap it yourself or put on a mask.</cwptext.920bde02>
+  <cwptext.935fae45>[0]: [1][2] and there's no spare oxygen tank in [3]. [4]</cwptext.935fae45>
+  <cwptext.ac120fb6> has [0]% left[1]</cwptext.ac120fb6>
+  <cwptext.bdece4c5> has used up its [0] (0%)</cwptext.bdece4c5>
+  <cwptext.c0a50f38> (about [0] s)</cwptext.c0a50f38>
+  <!-- Logistics/Refuel/Refuel.Machines.cs -->
+  <cwptext.7a99f22b>not burning</cwptext.7a99f22b>
+  <cwptext.901545dd>consumption not measured yet</cwptext.901545dd>
+  <cwptext.fd45fb90>about [0] min</cwptext.fd45fb90>
+  <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
+  <cwptext.2854505d>vanilla doesn't let it be taken</cwptext.2854505d>
+  <cwptext.58fd6811>a heavy suit has to go through water (vanilla gives up)</cwptext.58fd6811>
+  <cwptext.6c6d35c4>salvage: [0]</cwptext.6c6d35c4>
+  <cwptext.80c48b8a>no room for it on the sub</cwptext.80c48b8a>
+  <cwptext.b43faf73>can't carry it</cwptext.b43faf73>
+  <cwptext.d24129e9>no certain route</cwptext.d24129e9>
+  <cwptext.d2d7ee1a>not on our sub</cwptext.d2d7ee1a>
+  <!-- Logistics/Salvage/WreckSalvage.Offers.cs -->
+  <cwptext.ab8ea1a3>salvage: [0][1]</cwptext.ab8ea1a3>
+  <!-- Logistics/Salvage/WreckSalvage.Sites.cs -->
+  <cwptext.d340a6a8>the way goes through [0]</cwptext.d340a6a8>
+  <!-- Logistics/Salvage/WreckSalvage.cs -->
+  <cwptext.a5102484>weapons</cwptext.a5102484>
+  <!-- Logistics/Stock/PurchaseList.cs -->
+  <cwptext.06c114e7>[0] ([1] marks, the shop has [2])</cwptext.06c114e7>
+  <cwptext.377aa6fb>[0] (price unknown)</cwptext.377aa6fb>
+  <!-- Logistics/Stock/StockLedger.Crafts.cs -->
+  <cwptext.0c1afbcd>doesn't know how, or isn't skilled enough</cwptext.0c1afbcd>
+  <cwptext.ae140a1f>the fabricator isn't in a room</cwptext.ae140a1f>
+  <cwptext.b3fbcf7e>restock [0]: make [2] at [1]</cwptext.b3fbcf7e>
+  <cwptext.f828f3f9>make [0]</cwptext.f828f3f9>
+  <!-- Logistics/Stock/StockLedger.Extra.cs -->
+  <cwptext.04aae31c>[0] ammo</cwptext.04aae31c>
+  <cwptext.55a4fc3f>O- blood pack (kept back)</cwptext.55a4fc3f>
+  <cwptext.8bfce816>blood pack</cwptext.8bfce816>
+  <cwptext.a4861fcd>battery charge</cwptext.a4861fcd>
+  <cwptext.bb26139e>storage space</cwptext.bb26139e>
+  <cwptext.d903c3bd>storage space ([0])</cwptext.d903c3bd>
+  <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.566469a4>restock [0]: put away [1]</cwptext.566469a4>
+  <cwptext.693ab13a>stock→[0]</cwptext.693ab13a>
+  <cwptext.a9af8a6f>put away already</cwptext.a9af8a6f>
+  <cwptext.bfe0d280>needed for surgery or a handover</cwptext.bfe0d280>
+  <!-- Logistics/Stock/StockLedger.Needs.cs -->
+  <cwptext.0075e976>the medics can make it themselves</cwptext.0075e976>
+  <cwptext.138f4df5>[0] empty, [1] have a place</cwptext.138f4df5>
+  <cwptext.1854e1b1>surplus goes to the for-sale cabinet</cwptext.1854e1b1>
+  <cwptext.1fcbe644>[0] charging jobs</cwptext.1fcbe644>
+  <cwptext.21be1022>[0] lying around</cwptext.21be1022>
+  <cwptext.31eb0122>can't charge (no reactor margin, overload, a player just changed it, or powerfeed is off)</cwptext.31eb0122>
+  <cwptext.41162254>the blood bank draws its own (the ready check says what's missing)</cwptext.41162254>
+  <cwptext.4c510901>surgery supplies (report only): better buy</cwptext.4c510901>
+  <cwptext.540b5f59>take [0] spare ones from the sub to the station</cwptext.540b5f59>
+  <cwptext.572f2135>none of the listed ways to get it works right now</cwptext.572f2135>
+  <cwptext.58bb723f>[0] in the scrap crate</cwptext.58bb723f>
+  <cwptext.64020ab0>[0] lying around (needed for surgery or a handover, put away later)</cwptext.64020ab0>
+  <cwptext.7760ae76>nobody can restock it</cwptext.7760ae76>
+  <cwptext.82f5790a>the medics can't make it: better buy</cwptext.82f5790a>
+  <cwptext.8741c149>materials for [0]</cwptext.8741c149>
+  <cwptext.96591e40>storage is full: sell or scrap the surplus (see [CWP 收納])</cwptext.96591e40>
+  <cwptext.994efa47>can't be had or made aboard: better buy</cwptext.994efa47>
+  <cwptext.a1a2c121>the ammo stock loads it</cwptext.a1a2c121>
+  <cwptext.a3ad3167>made at home as planned</cwptext.a3ad3167>
+  <cwptext.a9908520>[0] lying around, [1] to be had at the station</cwptext.a9908520>
+  <cwptext.bc9f8b09>take the surplus to the station while home</cwptext.bc9f8b09>
+  <!-- Logistics/Stock/SurgicalStock.cs -->
+  <cwptext.d9c55dad>[0] (operating table)</cwptext.d9c55dad>
+  <!-- Logistics/Storage/FloorSweep.Board.cs -->
+  <cwptext.5532c042>Putting away the [1] from [0].</cwptext.5532c042>
+  <cwptext.61a0bdf3>pick up: [0]</cwptext.61a0bdf3>
+  <cwptext.e895596c>There's [0] on the floor, I'll put it away.</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.cs -->
+  <cwptext.2d6a45fb>move [0] away</cwptext.2d6a45fb>
+  <cwptext.61c69384>[0] is blocking the way, I'll move it.</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Board.cs -->
+  <cwptext.0523fd31>for sale: [0]</cwptext.0523fd31>
+  <cwptext.0b104f99>pockets full</cwptext.0b104f99>
+  <cwptext.80122064>for sale</cwptext.80122064>
+  <cwptext.8564807c>gather [0]</cwptext.8564807c>
+  <cwptext.8b1132fa>not in this home</cwptext.8b1132fa>
+  <cwptext.92e347ac>put back</cwptext.92e347ac>
+  <cwptext.b4dfaa09>can't open this cabinet</cwptext.b4dfaa09>
+  <cwptext.c141b09a>gather</cwptext.c141b09a>
+  <cwptext.cd4d865a>put back [0]</cwptext.cd4d865a>
+  <cwptext.fcc3d3b2>for sale [0]</cwptext.fcc3d3b2>
+  <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwptext.0acf570b>unsorted</cwptext.0acf570b>
+  <cwptext.f1008ce8>not a bot CWP runs</cwptext.f1008ce8>
+  <!-- Logistics/Storage/Storage.Cold.cs -->
+  <cwptext.9fb65e81>cold storage</cwptext.9fb65e81>
+  <!-- Logistics/Storage/Storage.Map.cs -->
+  <cwptext.2334c0d9>next to [0] ([1] m)</cwptext.2334c0d9>
+  <cwptext.2d1f575d>room: [0]</cwptext.2d1f575d>
+  <cwptext.dd64b779>close to [0] ([1] m)</cwptext.dd64b779>
+  <cwptext.e6a0e77a>a door to the sea</cwptext.e6a0e77a>
+  <cwptext.f53f471a>[0] in the same room</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Reshelving.cs -->
+  <cwptext.0f4a7aff>Putting the [0] together in one cabinet.</cwptext.0f4a7aff>
+  <cwptext.34bae664>[0] is nearly spent, taking it away for [1].</cwptext.34bae664>
+  <cwptext.a499dc25>[0] is in the wrong place, taking it back to [1].</cwptext.a499dc25>
+  <!-- Logistics/Storage/Storage.Room.cs -->
+  <cwptext.361396cb>better sell or scrap some (cwp_storage sale &lt;cabinet ID&gt; sets a for-sale cabinet, cwp_storage decon &lt;cabinet ID&gt; a scrap crate)</cwptext.361396cb>
+  <cwptext.6075500c>, what should be scrapped can go in the scrap crate</cwptext.6075500c>
+  <cwptext.944c465c>move what can be sold to the for-sale cabinet #[0] (cwp_storage sale #[1])[2]</cwptext.944c465c>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwptext.133f1e4f>workbench</cwptext.133f1e4f>
+  <cwptext.1cfa0b34>airlock</cwptext.1cfa0b34>
+  <cwptext.60972fe7>engineering</cwptext.60972fe7>
+  <cwptext.b05f589a>armoury</cwptext.b05f589a>
+  <cwptext.b179d53e>cargo hold</cwptext.b179d53e>
+  <cwptext.c767267c>medical</cwptext.c767267c>
+  <cwptext.d12376e7>command room</cwptext.d12376e7>
+  <!-- Logistics/Storage/Tidy.Board.cs -->
+  <cwptext.19602098>only for themselves</cwptext.19602098>
+  <cwptext.5842c5fd>sort pockets</cwptext.5842c5fd>
+  <!-- Logistics/Storage/Tidy.Trips.cs -->
+  <cwptext.6216f601>Putting [0] into [1].</cwptext.6216f601>
+  <cwptext.c26a2c91>Dropping the [0], no use for it.</cwptext.c26a2c91>
+  <!-- Logistics/Storage/Tidy.cs -->
+  <cwptext.61b7b8d8>My bag is full, leaving [0] for now.</cwptext.61b7b8d8>
+  <!-- Logistics/Upkeep/Upkeep.Board.cs -->
+  <cwptext.63c5a03c>refit: [0]</cwptext.63c5a03c>
+  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
+  <cwptext.973da20e>restock the station</cwptext.973da20e>
+  <cwptext.a3d61201>refit</cwptext.a3d61201>
+  <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
+  <cwptext.1616646a>can't get to that sub</cwptext.1616646a>
+  <cwptext.5385499a>under orders, busy or can't get away</cwptext.5385499a>
+  <cwptext.8f88731a>not a bot</cwptext.8f88731a>
+  <cwptext.a9d58564>got an order</cwptext.a9d58564>
+  <cwptext.e6d571f7>vanilla doesn't let them repair it (can't be used, or fire or enemies in the room)</cwptext.e6d571f7>
+  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
+  <cwptext.10ee3db9>done</cwptext.10ee3db9>
+  <cwptext.484c70dd>broken off ([0])</cwptext.484c70dd>
+  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
+  <cwptext.0be254f1>can't get away or can't get it</cwptext.0be254f1>
+  <cwptext.150ffde2>The station is short of [0], I'll bring some over from the sub.</cwptext.150ffde2>
+  <cwptext.27a2d837>only for whoever does the round</cwptext.27a2d837>
+  <cwptext.281b9bda>maintenance round</cwptext.281b9bda>
+  <cwptext.30a50ae9>restock the station: [0]</cwptext.30a50ae9>
+  <cwptext.a95183cb>not the one doing the round, or can't get away</cwptext.a95183cb>
+  <cwptext.b6c4639f>restock the station→[0]</cwptext.b6c4639f>
+  <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
+  <cwptext.153f0974>not skilled enough (chance of success [0])</cwptext.153f0974>
+  <cwptext.893811cd>not at home or not able to work</cwptext.893811cd>
+  <cwptext.bdcf9a33>maintenance isn't on their list</cwptext.bdcf9a33>
+  <cwptext.ee458df7>on something more important</cwptext.ee458df7>
+  <!-- Logistics/Upkeep/Upkeep.cs -->
+  <cwptext.244a2d6d>the maintenance round will bring the sub's spare ones over</cwptext.244a2d6d>
+  <cwptext.dcb6f5ff>bring some over from the sub before leaving (&lt;Upkeep restock&gt; is off)</cwptext.dcb6f5ff>
+  <!-- Medical/Briefing/MedBrief.Deaths.cs -->
+  <cwptext.4e906102>Medical report: [0] died[1][2]. Last condition: [3]</cwptext.4e906102>
+  <cwptext.9ca2bb5c>; one to be rescued in the mission "[0]"</cwptext.9ca2bb5c>
+  <cwptext.f03ed890>Medical report: [0] [1] died[2]. Last condition: [3]; in the last minute: [4][5]</cwptext.f03ed890>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwptext.b79a341b>Diagnosis: [0] [1].</cwptext.b79a341b>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwptext.0fa9a14e>Missing [0] ([1] needs it): [2].</cwptext.0fa9a14e>
+  <cwptext.123263d1>Medical report: nobody is badly hurt or ill.</cwptext.123263d1>
+  <cwptext.17de54a1>down (vitality [0]%)</cwptext.17de54a1>
+  <cwptext.333db31d>vitality [0]%, [1]</cwptext.333db31d>
+  <cwptext.58555966>No [0] aboard ([1] needs it, at least [2]): [3].</cwptext.58555966>
+  <cwptext.6b601833>next to [0]</cwptext.6b601833>
+  <cwptext.be61b5af>Medical report:</cwptext.be61b5af>
+  <cwptext.d574d596>I have no medicine for these wounds. I'm waiting [0] and start as soon as some arrives.</cwptext.d574d596>
+  <cwptext.e98b75e6> (continued)</cwptext.e98b75e6>
+  <cwptext.f2462825>, and [0] more to look at</cwptext.f2462825>
+  <cwptext.fbd96988>by [1] in [0]</cwptext.fbd96988>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwptext.63bae760>[0], here's the [1], put it on, quick!</cwptext.63bae760>
+  <cwptext.c52884c7>[0], hold still, I'll put the [1] on you.</cwptext.c52884c7>
+  <cwptext.cda7e763>can't get [0]</cwptext.cda7e763>
+  <cwptext.ed6ed99a>can't get to [0]</cwptext.ed6ed99a>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwptext.4f387125>bring [0]@[1]</cwptext.4f387125>
+  <cwptext.570f069c>too far</cwptext.570f069c>
+  <cwptext.6930ebb4>no usable gear</cwptext.6930ebb4>
+  <cwptext.a7165636>no usable [0]</cwptext.a7165636>
+  <cwptext.ff5b207f>not on a connected sub</cwptext.ff5b207f>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwptext.1072cf25>can't cut this door</cwptext.1072cf25>
+  <cwptext.26c347f6>can't get to the other side</cwptext.26c347f6>
+  <cwptext.4fe810af>open the door for them</cwptext.4fe810af>
+  <cwptext.7dc41753>cut the door</cwptext.7dc41753>
+  <cwptext.b5b0a3b8>no cutting tool</cwptext.b5b0a3b8>
+  <cwptext.be16192e>[0] won't react, I'm cutting it open with [1], it'll need repairs!</cwptext.be16192e>
+  <cwptext.c3300a99>Hang on, [0], I'll go around and open [1] for you!</cwptext.c3300a99>
+  <cwptext.e51557e0>doors aren't cut</cwptext.e51557e0>
+  <!-- Medical/BuddyAid/BuddyAid.DragOut.cs -->
+  <cwptext.bedaca3c>[0] is down next to [1], I'll drag them clear!</cwptext.bedaca3c>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwptext.4335f675>No room with air nearby</cwptext.4335f675>
+  <cwptext.6901afab>Get to [0], fast ([1]% oxygen, about [2] m)</cwptext.6901afab>
+  <cwptext.9458f984>There's no air where [0] is, I'll drag them to [1]!</cwptext.9458f984>
+  <cwptext.b0d76330>Get back to the sub, fast</cwptext.b0d76330>
+  <cwptext.eb62a13d>[0], there's no air in [1] ([2]%)! [3], or put on a mask!</cwptext.eb62a13d>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwptext.3ad983bc>no doctor needed any more</cwptext.3ad983bc>
+  <cwptext.73a73c55>see a doctor [0]</cwptext.73a73c55>
+  <!-- Medical/Casualty/Casualty.Feed.cs -->
+  <cwptext.854fa221>the patient is gone</cwptext.854fa221>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwptext.0c4f8d1f>nothing aboard can treat it now ([0]) → light work for now (no helm, turrets or damage control), back to the medic when there's medicine</cwptext.0c4f8d1f>
+  <cwptext.295c6c4f>Something's badly wrong with me ([0]), I'm off to see [1]!</cwptext.295c6c4f>
+  <cwptext.3bdeeeba>Something's badly wrong with me ([0]), I'm falling back!</cwptext.3bdeeeba>
+  <cwptext.4dc3bb97>The medic has nothing for me right now. I'll do light work, call me when there's medicine.</cwptext.4dc3bb97>
+  <cwptext.4f34f0fd>stable (vitality [0]%; still [1], won't get worse by itself) → back to work</cwptext.4f34f0fd>
+  <cwptext.559804cb>I'm badly hurt, falling back to have [0] patch me up!</cwptext.559804cb>
+  <cwptext.67bfa871>stable (vitality [0]%) → back to work</cwptext.67bfa871>
+  <cwptext.d9e23188>I'm badly hurt, falling back!</cwptext.d9e23188>
+  <!-- Medical/Derivation/Derivation.Rules.cs -->
+  <cwptext.0c4a48d3>only works under conditions that can't be read</cwptext.0c4a48d3>
+  <cwptext.37e5a1d4>an explosive</cwptext.37e5a1d4>
+  <cwptext.37eee4eb>Neurotrauma handles this item in code, its definition doesn't show what it does</cwptext.37eee4eb>
+  <cwptext.3ba7c1ef>not medical (no medical, chem or syringe tag, not in the medical category: food, plants, seeds)</cwptext.3ba7c1ef>
+  <cwptext.415f152e>can't be used in the health interface (bots treat only with what works there)</cwptext.415f152e>
+  <cwptext.45dabae1>only changes the item itself, nothing on a person</cwptext.45dabae1>
+  <cwptext.4a77bf00>reduces nothing a crewmate can have</cwptext.4a77bf00>
+  <cwptext.4fe23a2f>worked out from the item's own effects</cwptext.4fe23a2f>
+  <cwptext.6cfa40d5>leaves something that doesn't go away by itself ([0])</cwptext.6cfa40d5>
+  <cwptext.8416e926>only works on whoever uses it (nothing on a patient)</cwptext.8416e926>
+  <cwptext.850b0335>side effects as bad as what it treats, or worse</cwptext.850b0335>
+  <cwptext.98514f8c>marked as a poison</cwptext.98514f8c>
+  <cwptext.b4541c73>mostly a boost (stimulants and the like), not a treatment</cwptext.b4541c73>
+  <cwptext.f6e5e6bc>only works with something loaded</cwptext.f6e5e6bc>
+  <cwptext.fe8d71d1>needs several skills (vanilla averages them, one skill can't promise success, and failing hurts)</cwptext.fe8d71d1>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwptext.9d1b5bcc>cardiac arrest</cwptext.9d1b5bcc>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwptext.abcdf7e0>head</cwptext.abcdf7e0>
+  <!-- Medical/FirstAid/FirstAidRules.Held.cs -->
+  <cwptext.0972c447>[0], you can keep hold of [1], I'll do first aid. It'd be easier with them on the floor.</cwptext.0972c447>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwptext.5ce36156>opiate overdose [0]%</cwptext.5ce36156>
+  <cwptext.fb34ff2a>respiratory arrest</cwptext.fb34ff2a>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwptext.4b40fed0>[0] [1] has something new: [2]. [3]</cwptext.4b40fed0>
+  <cwptext.56d78ecb>nothing that needs treatment</cwptext.56d78ecb>
+  <cwptext.91f4ef54>Had a look at [0] [1] (vitality [2]%): [3]. [4] [5] [6]</cwptext.91f4ef54>
+  <cwptext.9adfc392>As it stands, they're in mortal danger within [0] seconds.</cwptext.9adfc392>
+  <cwptext.ef951750>We're saving them now.</cwptext.ef951750>
+  <cwptext.f21bb872>, then [0]</cwptext.f21bb872>
+  <cwptext.f7c38289>[0][1], [2] aboard</cwptext.f7c38289>
+  <cwptext.fff5db6e>Unless it gets critical we only use medicine to spare ([0] of each kept for the crew).</cwptext.fff5db6e>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwptext.1783152e>[0] [1] is hurt, I'll see to it.</cwptext.1783152e>
+  <!-- Medical/FirstAid/Patients.Appraise.cs -->
+  <cwptext.3c248358>not medical work</cwptext.3c248358>
+  <cwptext.d2ba9a06>the medic is kept for patients</cwptext.d2ba9a06>
+  <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.b5056c59>not a patient</cwptext.b5056c59>
+  <!-- Medical/FirstAid/Patients.Offers.cs -->
+  <cwptext.63506d46>dealt with</cwptext.63506d46>
+  <cwptext.778e6fa3>dead</cwptext.778e6fa3>
+  <cwptext.d6bb4b7b>gone</cwptext.d6bb4b7b>
+  <!-- Medical/FirstAid/Patients.Publish.cs -->
+  <cwptext.9776cc72>treat [0]</cwptext.9776cc72>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwptext.1ad8b651>[0] is coming, I'm backing off, then I'll go up and help [1]!</cwptext.1ad8b651>
+  <cwptext.643bf9dd>Cover me, I'm going up to treat [0]!</cwptext.643bf9dd>
+  <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.27182cae>in the output slot of a fabricator or deconstructor</cwptext.27182cae>
+  <cwptext.4c341592>aboard</cwptext.4c341592>
+  <cwptext.58819df8>no blood pack that fits [0]</cwptext.58819df8>
+  <cwptext.60d3b12e>an integration says bots don't use it this way</cwptext.60d3b12e>
+  <cwptext.6d559a52>across the dock, on its way</cwptext.6d559a52>
+  <cwptext.78050e03>the station's</cwptext.78050e03>
+  <cwptext.7d566c19>nothing usable on me or within reach aboard: [0]</cwptext.7d566c19>
+  <cwptext.7db2c39f>it doesn't reduce this affliction</cwptext.7db2c39f>
+  <cwptext.c43630a6>the blood type isn't tested, so O- only, and none can be had aboard</cwptext.c43630a6>
+  <cwptext.c448fcf3>lying next to a hazard</cwptext.c448fcf3>
+  <cwptext.d3019fae>no known treatment[0]</cwptext.d3019fae>
+  <cwptext.d7f4829c>found not to work this round</cwptext.d7f4829c>
+  <cwptext.daed7069>kept for the critical ones</cwptext.daed7069>
+  <cwptext.e90e747f>the sub's, not for the station</cwptext.e90e747f>
+  <cwptext.ee812e5e>someone else</cwptext.ee812e5e>
+  <cwptext.f6889054>across the dock</cwptext.f6889054>
+  <cwptext.fe50e41f>no use for it now</cwptext.fe50e41f>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwptext.154cd727>life-saving supplies</cwptext.154cd727>
+  <cwptext.299e0f83>[0] (saving [1])</cwptext.299e0f83>
+  <cwptext.95f2c9a1>fetching it themselves</cwptext.95f2c9a1>
+  <cwptext.e8e7d86b>switch to [0]</cwptext.e8e7d86b>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwptext.422db601>CPR for [0] s ([1])</cwptext.422db601>
+  <cwptext.95692d2a>nobody did anything</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwptext.1550fcac>We have to bring people back alive on this trip. Take [0] when you go out; do CPR, stop the bleeding and give blood where you find them, then drag them to the sub. [1]</cwptext.1550fcac>
+  <cwptext.29f670a6>We have [0] aboard.</cwptext.29f670a6>
+  <cwptext.6df97ce4>No [0] aboard.</cwptext.6df97ce4>
+  <cwptext.a79a129c>first aid supplies</cwptext.a79a129c>
+  <cwptext.c0c92eaf>[0], if you go out to rescue someone, take [1]. Treat them where you find them, then drag them back. [2]</cwptext.c0c92eaf>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwptext.6c547cb1> in [0]</cwptext.6c547cb1>
+  <cwptext.7025698c>vanilla handles the board's help jobs</cwptext.7025698c>
+  <cwptext.70ca8805>bringacross is off</cwptext.70ca8805>
+  <cwptext.7901a13c>no CPR needed any more</cwptext.7901a13c>
+  <cwptext.7bca3bc3>passed away</cwptext.7bca3bc3>
+  <cwptext.914e6256> on a crewmate</cwptext.914e6256>
+  <cwptext.a3a093fc>undocked</cwptext.a3a093fc>
+  <cwptext.bed353a4>help: bring [0] to [1] ([2])</cwptext.bed353a4>
+  <cwptext.eb19f5be>what [0] needs is across the dock</cwptext.eb19f5be>
+  <cwptext.ebd08819>the CPR runner is off</cwptext.ebd08819>
+  <cwptext.f686f121>the rescuer left</cwptext.f686f121>
+  <cwptext.f84d2b72>no need to bring it any more</cwptext.f84d2b72>
+  <cwptext.fd21b549>[0] is doing CPR</cwptext.fd21b549>
+  <cwptext.ff2fcade>got it</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>no life saver within reach</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwptext.173faa69>[0] is holding them</cwptext.173faa69>
+  <cwptext.1bf7aa4d>[0] isn't next to them</cwptext.1bf7aa4d>
+  <cwptext.1e016061>at [0][1]</cwptext.1e016061>
+  <cwptext.4c806a9b>there's [1] [0][2]</cwptext.4c806a9b>
+  <cwptext.53017d2c>nothing usable on me or within reach aboard</cwptext.53017d2c>
+  <cwptext.5e5e968e>CPR is switched off (&lt;Resuscitation cpr&gt;)</cwptext.5e5e968e>
+  <cwptext.73337b27>[1] [0] aboard, but out of reach</cwptext.73337b27>
+  <cwptext.7f2c3661>the patient is awake</cwptext.7f2c3661>
+  <cwptext.8af77fd3>only [1] [0] left[2]</cwptext.8af77fd3>
+  <cwptext.8c5d8361>there's no air here, CPR won't help</cwptext.8c5d8361>
+  <cwptext.8ebf8d6c>I'll start with CPR</cwptext.8ebf8d6c>
+  <cwptext.947c8b4e>there was something usable but it wasn't used (last given: [0])</cwptext.947c8b4e>
+  <cwptext.98fcee56>there's no [0] aboard</cwptext.98fcee56>
+  <cwptext.bb96e1a3>no CPR: [0]</cwptext.bb96e1a3>
+  <cwptext.c5620e5f>nothing usable</cwptext.c5620e5f>
+  <cwptext.d3205f02>I'll keep them going right here</cwptext.d3205f02>
+  <cwptext.d38abeb8>I have [0] on me</cwptext.d38abeb8>
+  <cwptext.d3bc1dc6>last given was [0] (not a life saver)</cwptext.d3bc1dc6>
+  <cwptext.f126f983>can't do CPR ([0])</cwptext.f126f983>
+  <!-- Medical/FirstAid/SelfAid.cs -->
+  <cwptext.a262fd61>Nearly out of air, using [0] to hold on!</cwptext.a262fd61>
+  <cwptext.f0048a98>I'm badly hurt, using [0] on myself!</cwptext.f0048a98>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwptext.0eb1ed93>seeing to their own wounds</cwptext.0eb1ed93>
+  <cwptext.1d67257a>treating themselves for [0] ([1] first)</cwptext.1d67257a>
+  <cwptext.220d18df>damage control work</cwptext.220d18df>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwptext.31cbd224>[0], let me test your blood type, we'll need it for transfusions.</cwptext.31cbd224>
+  <cwptext.ab3a6f5d>not aboard or can't move</cwptext.ab3a6f5d>
+  <cwptext.bcd6c3fa>Testing my own blood type first.</cwptext.bcd6c3fa>
+  <cwptext.f939326f>blood test: [0]</cwptext.f939326f>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwptext.3505cc92>unknown</cwptext.3505cc92>
+  <!-- Medical/Knowledge/MedicalKnowledge.Assess.cs -->
+  <cwptext.14087ec4>past [0], [1] no longer works[2]</cwptext.14087ec4>
+  <cwptext.294201b0>missing [0]</cwptext.294201b0>
+  <cwptext.409d05a1>only [1] [0] left, kept for the critical ones</cwptext.409d05a1>
+  <cwptext.4646e56b>We have [0] ×[1] aboard, that can pause it if they can't hold on.</cwptext.4646e56b>
+  <cwptext.5fbbdde4>has [0], so no [1]</cwptext.5fbbdde4>
+  <cwptext.6750f56c>, needs surgery</cwptext.6750f56c>
+  <cwptext.a12ff663>[0] is out of reach</cwptext.a12ff663>
+  <cwptext.a2921618>treated for now, needs [0] later</cwptext.a2921618>
+  <cwptext.f16432bd>treated, waiting for it to work</cwptext.f16432bd>
+  <cwptext.f4f5e239>needs surgery</cwptext.f4f5e239>
+  <!-- Medical/Knowledge/MedicalKnowledge.Bans.cs -->
+  <cwptext.2c0d91f1>only [0] would treat it, and that's banned</cwptext.2c0d91f1>
+  <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
+  <cwptext.00666c68>[0] (the medic makes it when free)</cwptext.00666c68>
+  <cwptext.0ea5b3be>; outposts sell it too</cwptext.0ea5b3be>
+  <cwptext.46db745c>[0] first, then [1]</cwptext.46db745c>
+  <cwptext.5fc05263>can't be made, has to be bought at an outpost</cwptext.5fc05263>
+  <cwptext.606a0913>passed out [1] times in [0] minutes</cwptext.606a0913>
+  <cwptext.79f9e9f5>[0] ×[1] ([2] aboard)</cwptext.79f9e9f5>
+  <cwptext.7e40c948>the medical fabricator</cwptext.7e40c948>
+  <cwptext.cb083fdb>[0] can make it: [1][2]</cwptext.cb083fdb>
+  <cwptext.dc5d4c9a>can't be made or bought, only found</cwptext.dc5d4c9a>
+  <cwptext.f222d9b5>the fabricator</cwptext.f222d9b5>
+  <cwptext.fa5eb385> ([0] is still refilling it, move it away first)</cwptext.fa5eb385>
+  <!-- Medical/Knowledge/MedicalKnowledge.Derived.cs -->
+  <cwptext.0354ff71>&lt;Ban&gt; in medical.xml: [0]</cwptext.0354ff71>
+  <cwptext.06ff48bd>not added (its effects show nothing beyond the declaration)</cwptext.06ff48bd>
+  <cwptext.0a421137>automatic reading: the declaration fits no loaded affliction, filled in from the item's own effects</cwptext.0a421137>
+  <cwptext.257286f4>not added ([0])</cwptext.257286f4>
+  <cwptext.3dea4ee9>&lt;Avoid&gt; in medical.xml: [0]</cwptext.3dea4ee9>
+  <cwptext.5172a69d>medical.xml dropped everything worked out</cwptext.5172a69d>
+  <cwptext.644a0635>automatic reading is off (&lt;Medical derive="false"&gt;)</cwptext.644a0635>
+  <cwptext.bc450b05>switched off in medical.xml ([0])</cwptext.bc450b05>
+  <cwptext.dbcc9839>automatic reading: worked out from the item's own effects</cwptext.dbcc9839>
+  <!-- Medical/Knowledge/MedicalKnowledge.DoseAudit.cs -->
+  <cwptext.499d8a9d>[0] below [1]</cwptext.499d8a9d>
+  <cwptext.511922cc>not used now ([0])</cwptext.511922cc>
+  <cwptext.c0ca0ef4>[0] above [1]</cwptext.c0ca0ef4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Kit.cs -->
+  <cwptext.73a9315c>has to be bought</cwptext.73a9315c>
+  <cwptext.aaa3663e>the fabricator can make it ([0])</cwptext.aaa3663e>
+  <cwptext.ddea1b31>can only be found</cwptext.ddea1b31>
+  <!-- Medical/Knowledge/MedicalKnowledge.Limits.cs -->
+  <cwptext.34f92c7c>[0] below [1]</cwptext.34f92c7c>
+  <cwptext.47e2e6d6>can't be treated aboard</cwptext.47e2e6d6>
+  <cwptext.910a9a6c>[0] above [1]</cwptext.910a9a6c>
+  <!-- Medical/Knowledge/MedicalKnowledge.NtData.cs -->
+  <cwptext.4de5c2be>cleared by the stitches after an operation (for ordinary wounds the items declare their own)</cwptext.4de5c2be>
+  <cwptext.89a4bf71>the blood type has to match; only at 40 blood loss or more (or fibrillation, cardiac arrest), saline first at 30–40</cwptext.89a4bf71>
+  <cwptext.c04c8102>inherits [0]'s treatments, but Neurotrauma's code only knows the ID [1], so nothing happens (inherited, no basis; use [2])</cwptext.c04c8102>
+  <cwptext.c5f5cb3e>drainage: after opening the torso</cwptext.c5f5cb3e>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwptext.34c95601>CWP knows of nothing aboard that treats this, I'll do other things first; tell us what to use</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
+  <cwptext.dc8b9bf1>an operation bots don't do</cwptext.dc8b9bf1>
+  <cwptext.f0712198>stitches</cwptext.f0712198>
+  <!-- Medical/Knowledge/MedicalKnowledge.Producers.cs -->
+  <cwptext.06f67c81> or</cwptext.06f67c81>
+  <cwptext.226a1e3d>next: [0] first ([1]), then [2]</cwptext.226a1e3d>
+  <cwptext.263c1517>needs [0] first (missing [1])</cwptext.263c1517>
+  <cwptext.3ec9f88c>[1] only works after [0]</cwptext.3ec9f88c>
+  <cwptext.4be01f05>needs [0] first ([1] takes [2] skill)</cwptext.4be01f05>
+  <cwptext.781a655e>needs [0] first</cwptext.781a655e>
+  <cwptext.85abcf61>[0] needs [1] skill [2]</cwptext.85abcf61>
+  <cwptext.a265e68c>[2] only works after [0] ([1] not aboard or out of reach)</cwptext.a265e68c>
+  <cwptext.b8326401>[3] only works after [0] ([1] takes [2] skill)</cwptext.b8326401>
+  <cwptext.c30019c8>opiate overdose, no [0] for now ([1]), [2] after that</cwptext.c30019c8>
+  <cwptext.d2051647>opiate overdose, no [0] for now</cwptext.d2051647>
+  <cwptext.e78fe179> ([1] with [0])</cwptext.e78fe179>
+  <cwptext.eb8e7f41>[0] first, then [1]</cwptext.eb8e7f41>
+  <cwptext.fab86839>[0] needs [1] skill [2]</cwptext.fab86839>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwptext.122a90ae>, otherwise surgery</cwptext.122a90ae>
+  <cwptext.1c586bef>I've done what I can for [0], still there: [1].</cwptext.1c586bef>
+  <cwptext.28e8e9b6>don't know how to treat it</cwptext.28e8e9b6>
+  <cwptext.3a7b948b>[0] is on someone else, locked away or still in a machine, out of reach</cwptext.3a7b948b>
+  <cwptext.5a336b6b>gave [0], waiting for it to work</cwptext.5a336b6b>
+  <cwptext.6810063c>past [0], [1] no longer works[2]</cwptext.6810063c>
+  <cwptext.6be04561>no [0] aboard[1]</cwptext.6be04561>
+  <cwptext.83673e83>gave [0] for now, needs [1] later</cwptext.83673e83>
+  <cwptext.9cd9ed03>something else has to be done first</cwptext.9cd9ed03>
+  <cwptext.9f969d8b>[0] ([1] at the station)</cwptext.9f969d8b>
+  <cwptext.f2b550c4>has [0], so no [1]</cwptext.f2b550c4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Verify.cs -->
+  <cwptext.9a29020c>the item's own effects don't reduce this affliction</cwptext.9a29020c>
+  <cwptext.decdeeee>it only works on whoever uses it</cwptext.decdeeee>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.Run.cs -->
+  <cwptext.c2937bbb>can't get in through [0]</cwptext.c2937bbb>
+  <cwptext.da6b880b>[0] can't get out</cwptext.da6b880b>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwptext.11b38f71>can't get hold of the patient</cwptext.11b38f71>
+  <cwptext.1624b4f0>the patient is dead or gone</cwptext.1624b4f0>
+  <cwptext.2c6b6186>[0] is back aboard ([1]) and needs treatment!</cwptext.2c6b6186>
+  <cwptext.4935554e>can't get into the sub (no way through)</cwptext.4935554e>
+  <cwptext.c3fa2fe2>no safe room aboard to put them</cwptext.c3fa2fe2>
+  <cwptext.c8ac05f3>the rescuer is out of air</cwptext.c8ac05f3>
+  <cwptext.de9ec28b>the rescuer can't move</cwptext.de9ec28b>
+  <cwptext.f7fbca69>can't drag them into a room</cwptext.f7fbca69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwptext.07b0060d>drifted out of range</cwptext.07b0060d>
+  <cwptext.145aba58>[0] has hold of them already</cwptext.145aba58>
+  <cwptext.1aa81181>the patient is dead</cwptext.1aa81181>
+  <cwptext.2c549ec0> (nobody can go: [0])</cwptext.2c549ec0>
+  <cwptext.37128dc3>the suit worn isn't good enough</cwptext.37128dc3>
+  <cwptext.493d558a>[0] s outside without getting hold of them[1]</cwptext.493d558a>
+  <cwptext.4b32f44e>the setting for other ways back changed</cwptext.4b32f44e>
+  <cwptext.6b11f8e9>has escort orders</cwptext.6b11f8e9>
+  <cwptext.8462ca1a>the work board no longer handles rescues outside</cwptext.8462ca1a>
+  <cwptext.b4462192>[0] s on the way back, still not aboard[1]</cwptext.b4462192>
+  <cwptext.b87e60f1>the patient can move again</cwptext.b87e60f1>
+  <cwptext.ba76ee08>outside, not enough oxygen in the suit</cwptext.ba76ee08>
+  <cwptext.c066bb16>no diving suit</cwptext.c066bb16>
+  <cwptext.cb698b02>the escort outside is on it</cwptext.cb698b02>
+  <cwptext.dd1489c4>neither aboard nor outside</cwptext.dd1489c4>
+  <cwptext.df144c1e>hands not usable</cwptext.df144c1e>
+  <cwptext.dff245f9>waited [0] s for cover on the way back ([1] [2] m[3])</cwptext.dff245f9>
+  <cwptext.e3e9b5aa>aboard already</cwptext.e3e9b5aa>
+  <cwptext.f456e6e5>back aboard</cwptext.f456e6e5>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwptext.ff8f5106>[0] s outside and nobody can go[1]</cwptext.ff8f5106>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwptext.28b95121>[0] is out on a rescue</cwptext.28b95121>
+  <cwptext.306e8aa5>waiting for cover: [1] still [0]</cwptext.306e8aa5>
+  <cwptext.428c6bd4>where they were let go last time</cwptext.428c6bd4>
+  <cwptext.7804b3df>nearby</cwptext.7804b3df>
+  <cwptext.a7cbd3a6>rescue outside: waiting for someone to take over</cwptext.a7cbd3a6>
+  <cwptext.c5381efd>rescue outside: nobody can go ([0])</cwptext.c5381efd>
+  <cwptext.cf962733>bring back [0]</cwptext.cf962733>
+  <cwptext.f18019ea>aboard</cwptext.f18019ea>
+  <!-- Medical/OutsideRescue/OutsideRescue.Hold.cs -->
+  <cwptext.a30e9d58>, where they were let go last time</cwptext.a30e9d58>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwptext.636584b7>no cover came ([0] [1] m[2])</cwptext.636584b7>
+  <cwptext.818bfff9>tried [0] other ways, none works ([1])</cwptext.818bfff9>
+  <cwptext.98d64866>no other way in ([0])</cwptext.98d64866>
+  <cwptext.c2037b95>the firing didn't stop ([0])</cwptext.c2037b95>
+  <cwptext.eb90ca1e>rescue outside@[0]</cwptext.eb90ca1e>
+  <!-- Medical/OutsideRescue/OutsideRescue.cs -->
+  <cwptext.11d7f00c>the rescue outside failed ([0]), trying again later</cwptext.11d7f00c>
+  <cwptext.925a2983>vanilla handles rescues outside</cwptext.925a2983>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwptext.fdade9ac>blood bank</cwptext.fdade9ac>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwptext.0107ee36>looked at, vanilla first aid has nothing to do (until something changes)</cwptext.0107ee36>
+  <cwptext.195f65ce>vanilla first aid can't tell what to do</cwptext.195f65ce>
+  <cwptext.383443a9>waiting until it's calm</cwptext.383443a9>
+  <cwptext.87416cd8>just treated, will look again later</cwptext.87416cd8>
+  <cwptext.b9be555b>nobody has taken it yet</cwptext.b9be555b>
+  <cwptext.c18023ed>treatment of [0] put off: [1]</cwptext.c18023ed>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwptext.03ff2084>not a medic</cwptext.03ff2084>
+  <cwptext.14b3e8d1>waiting for surgery (on Surgery's list)</cwptext.14b3e8d1>
+  <cwptext.1fe1a22d>badly hurt themselves</cwptext.1fe1a22d>
+  <cwptext.2de3ecc2>nothing usable on them or within reach</cwptext.2de3ecc2>
+  <cwptext.381937ba>waiting for cover ([0] [1] m[2])</cwptext.381937ba>
+  <cwptext.3a281ba5>first aid isn't on their list</cwptext.3a281ba5>
+  <cwptext.421a8c62>a player is on it</cwptext.421a8c62>
+  <cwptext.43392a5b>[0] is on it</cwptext.43392a5b>
+  <cwptext.69ffc02e>not fit for duty</cwptext.69ffc02e>
+  <cwptext.6ef8c62a>the station's rules keep them away</cwptext.6ef8c62a>
+  <cwptext.77b49a53>nobody can go ([0])</cwptext.77b49a53>
+  <cwptext.901ac3fd>someone can go, after more urgent work</cwptext.901ac3fd>
+  <cwptext.ae061a38>nobody can go</cwptext.ae061a38>
+  <cwptext.b9212dae>nobody who can leave the sub</cwptext.b9212dae>
+  <cwptext.bb2d54d4>the roster doesn't allow it</cwptext.bb2d54d4>
+  <cwptext.dd7f3519>the rules for passengers</cwptext.dd7f3519>
+  <cwptext.f17fd2d0>doesn't know anyone is hurt</cwptext.f17fd2d0>
+  <cwptext.f7a37421>no medic and no medbay</cwptext.f7a37421>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwptext.0829262e>the medic was called away: down</cwptext.0829262e>
+  <cwptext.17561745>finishing a chore first</cwptext.17561745>
+  <cwptext.1c9cb676>the medic was called away</cwptext.1c9cb676>
+  <cwptext.363bd3aa>someone is on a ward round</cwptext.363bd3aa>
+  <cwptext.4440b769>, no working health scanner, only what the eye can see</cwptext.4440b769>
+  <cwptext.463bda2c>vanilla reshuffled the medic's work, the round starts over</cwptext.463bda2c>
+  <cwptext.6a95fbd1>the scanner is empty, charging it first</cwptext.6a95fbd1>
+  <cwptext.6ff456ab>nobody is due</cwptext.6ff456ab>
+  <cwptext.9e420809>the next round isn't due yet</cwptext.9e420809>
+  <cwptext.abdf1682>ward round</cwptext.abdf1682>
+  <cwptext.e0def3ef>the medic was called away: [0]</cwptext.e0def3ef>
+  <!-- Medical/Rounds/Rounds.Rules.cs -->
+  <cwptext.151d6f45>, [0] of them not scanned, only looked at</cwptext.151d6f45>
+  <cwptext.16689c93>the medic is hurt or not aboard</cwptext.16689c93>
+  <cwptext.1c503440>, [0] not seen</cwptext.1c503440>
+  <cwptext.23960ed4>so far</cwptext.23960ed4>
+  <cwptext.2f4e7e25>the medic is making medicine, drawing blood or testing it</cwptext.2f4e7e25>
+  <cwptext.4be5749a>the medic has a player's order</cwptext.4be5749a>
+  <cwptext.51ad80a0> | found: [0]</cwptext.51ad80a0>
+  <cwptext.5914a443> | missed: [0]</cwptext.5914a443>
+  <cwptext.5a0d3e47> | [0] still to see, next round</cwptext.5a0d3e47>
+  <cwptext.5ff994e3> (as last time)</cwptext.5ff994e3>
+  <cwptext.7473aeb0>[0]'s ward round, [1]: [2][3][4][5]</cwptext.7473aeb0>
+  <cwptext.757c0f32>[0] patients can be treated</cwptext.757c0f32>
+  <cwptext.75e63782>saw nobody</cwptext.75e63782>
+  <cwptext.7d8ed7b0> | nothing wrong</cwptext.7d8ed7b0>
+  <cwptext.a37285f1>, the other [0] are fine</cwptext.a37285f1>
+  <cwptext.b34b1a68> new</cwptext.b34b1a68>
+  <cwptext.b7ab9473>saw [0] people ([1][2])</cwptext.b7ab9473>
+  <cwptext.b856b36d>, [0] as last time</cwptext.b856b36d>
+  <cwptext.caec84cc>just started standing by a patient</cwptext.caec84cc>
+  <cwptext.cedf6cc1>, with a health scanner</cwptext.cedf6cc1>
+  <cwptext.dbe98aea> (those not scanned were only looked at)</cwptext.dbe98aea>
+  <cwptext.edba791f> and others ([0] in all)</cwptext.edba791f>
+  <cwptext.f7ed19b8>Ward round, [0]: [1][2] with[3] trouble[4][5][6][7].</cwptext.f7ed19b8>
+  <!-- Medical/Rounds/Rounds.Visits.cs -->
+  <cwptext.36ae76c7> in a stasis bag</cwptext.36ae76c7>
+  <cwptext.4ca9166f>[0], ward round: the scan shows nothing much.</cwptext.4ca9166f>
+  <cwptext.5f0293e7>can't get there (no way, or not safe)</cwptext.5f0293e7>
+  <cwptext.6278bfcd>the stopgap for [0] wears off in about [1] min, has to be renewed</cwptext.6278bfcd>
+  <cwptext.67d16181>[0], ward round: you're the same as last time.</cwptext.67d16181>
+  <cwptext.9178727d>[0]; trying again in [1] minutes</cwptext.9178727d>
+  <cwptext.bea80bc1>[0], ward round: something's wrong with you, I'm telling everyone on the radio.</cwptext.bea80bc1>
+  <cwptext.f3c7a449>[0], ward round: you look fine from the outside (I have no working scanner).</cwptext.f3c7a449>
+  <cwptext.fd92727c>the stopgap for [0] wore off ([1]), has to be renewed now</cwptext.fd92727c>
+  <!-- Medical/Rounds/Rounds.cs -->
+  <cwptext.37fadb4e>the medic can't go on</cwptext.37fadb4e>
+  <cwptext.6249c979>the medic is busy with something else: [0]</cwptext.6249c979>
+  <cwptext.67d46595>the round took too long</cwptext.67d46595>
+  <cwptext.cded4e0f>never caught up with them</cwptext.cded4e0f>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwptext.2244a0ee>can't get an empty blood pack</cwptext.2244a0ee>
+  <!-- Medical/Supplies/BloodBank.Board.cs -->
+  <cwptext.0aa2f537>can't draw their own</cwptext.0aa2f537>
+  <cwptext.44b7323e>draw from</cwptext.44b7323e>
+  <cwptext.d3657023> (for [0])</cwptext.d3657023>
+  <cwptext.eb277c5a>blood bank: [0] [1][2]</cwptext.eb277c5a>
+  <cwptext.f4f75ba4>test</cwptext.f4f75ba4>
+  <!-- Medical/Supplies/BloodBank.Donors.cs -->
+  <cwptext.03dd3802>would lose [0] (uneven blood loss resistance, above [1] isn't safe)</cwptext.03dd3802>
+  <cwptext.06077db9>gave blood [0] s ago</cwptext.06077db9>
+  <cwptext.14e1cef7>blood pressure [0] (needs [1] or more)</cwptext.14e1cef7>
+  <cwptext.19500db1>in the water</cwptext.19500db1>
+  <cwptext.2f0ddde4>blood type not tested</cwptext.2f0ddde4>
+  <cwptext.47b6ce75>hands not usable</cwptext.47b6ce75>
+  <cwptext.7ad49b53>gave blood this round</cwptext.7ad49b53>
+  <cwptext.9dd3d3d9>vitality [0]% (needs [1]% or more)</cwptext.9dd3d3d9>
+  <cwptext.a4978f08>is a player (we can only ask)</cwptext.a4978f08>
+  <cwptext.a5ca67d1>no blood to be drawn (blood loss resistance)</cwptext.a5ca67d1>
+  <cwptext.c49abf92>is bleeding</cwptext.c49abf92>
+  <cwptext.c4f55fe7>has [0]</cwptext.c4f55fe7>
+  <cwptext.c82f2b5f>isn't a passenger aboard</cwptext.c82f2b5f>
+  <cwptext.d178a4c0>can't get to [0] now (the room or the way isn't safe)</cwptext.d178a4c0>
+  <cwptext.f4f59a3d>needs treatment</cwptext.f4f59a3d>
+  <cwptext.fcf22182>medical skill [0] (needs [1], below that it draws 40)</cwptext.fcf22182>
+  <cwptext.ff9411e2>blood loss [0] (has to recover fully)</cwptext.ff9411e2>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwptext.19fd69e7>[0], [1] needs blood right now and we have none that fits, lend me a pack.</cwptext.19fd69e7>
+  <cwptext.3c89714a>Emergency: [0] needs blood right now and we have none that fits. Passenger [1], we're borrowing a pack from you. You'll be weak afterwards, but it's not dangerous.</cwptext.3c89714a>
+  <cwptext.3f9cd5f7>Your medical skill is below [0], drawing it yourself could take up to 40, that's dangerous. If you're willing, have [1] draw a pack for you with an empty blood pack, then give it to me.</cwptext.3f9cd5f7>
+  <cwptext.5b9e6c58>[0], we're short of [1] blood, lend me a pack. You'll be weak for a few minutes, that's normal.</cwptext.5b9e6c58>
+  <cwptext.75d108eb>[0] needs blood right now,</cwptext.75d108eb>
+  <cwptext.a2dff84d>If you're willing, draw a pack into an empty blood pack yourself and give it to me.</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0], [1] we need [2] blood. [3]</cwptext.b41e410f>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwptext.0356be55>The [0] is drawn, giving it to [1] right away.</cwptext.0356be55>
+  <cwptext.0daf0a18>One pack of [0] stored, we have [1] now.</cwptext.0daf0a18>
+  <cwptext.65c8c3f7> just gave blood</cwptext.65c8c3f7>
+  <cwptext.7bee8b8e>[0][1], not drawing any this time.</cwptext.7bee8b8e>
+  <cwptext.8e6f2dd7> can't give blood right now ([0])</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Stock.cs -->
+  <cwptext.06dd6e28>[0]/[1] packs</cwptext.06dd6e28>
+  <cwptext.0f40fe39> (O- only)</cwptext.0f40fe39>
+  <cwptext.316782ec>[0] ([1]) has only [2] usable packs[3]</cwptext.316782ec>
+  <cwptext.b75f5dd9>blood bank: [0]</cwptext.b75f5dd9>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwptext.12e07ffe>acidosis</cwptext.12e07ffe>
+  <cwptext.3ed7aa13>The pack just drawn from [0] is marked [1]. Don't transfuse it and keep it out of the medical cabinet.</cwptext.3ed7aa13>
+  <cwptext.5cd7acdf>alkalosis</cwptext.5cd7acdf>
+  <cwptext.f0c0d79d>sepsis</cwptext.f0c0d79d>
+  <!-- Medical/Supplies/CraftPlanner.cs -->
+  <cwptext.333842a2>[0] (the recipe needs it itself)</cwptext.333842a2>
+  <cwptext.4c5865f7>all materials are there</cwptext.4c5865f7>
+  <cwptext.4f25dc02>no fabricator aboard can make it (none of that kind, no recipe, or [0]'s skill is far too low)</cwptext.4f25dc02>
+  <cwptext.5c2aee58>[0] (the ones aboard are kept)</cwptext.5c2aee58>
+  <cwptext.8aa8e556>not enough materials</cwptext.8aa8e556>
+  <cwptext.de7b338e>make [0] first</cwptext.de7b338e>
+  <cwptext.e2b67ee2>[0], then make it</cwptext.e2b67ee2>
+  <cwptext.e923694a>scrap [0] for [1]</cwptext.e923694a>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwptext.05445b07>wears a helmet, scanner in the bag</cwptext.05445b07>
+  <cwptext.17767b9d>as before</cwptext.17767b9d>
+  <cwptext.1c0e6586>health scanner HUD in the bag</cwptext.1c0e6586>
+  <cwptext.3bd12d10>wears a health scanner HUD</cwptext.3bd12d10>
+  <cwptext.5f34f2da>no scanner aboard</cwptext.5f34f2da>
+  <cwptext.99d994d2>carries a health scanner</cwptext.99d994d2>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwptext.12e951b7>with a patient or on a round (nothing the patient needs now)</cwptext.12e951b7>
+  <cwptext.5304213c>medical supplies: make or fetch</cwptext.5304213c>
+  <cwptext.e241ea02>not a medic aboard</cwptext.e241ea02>
+  <cwptext.e9ad30cf>can't get to the fabricator</cwptext.e9ad30cf>
+  <cwptext.f56b42f3>no fabricator</cwptext.f56b42f3>
+  <cwptext.fe7e242a>the other medic has the materials</cwptext.fe7e242a>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwptext.1a219e33>the fabricator is busy or a player used it within 10 s</cwptext.1a219e33>
+  <cwptext.298b3fc3>holding their post</cwptext.298b3fc3>
+  <cwptext.2f1e5282>someone who can treat has to take it</cwptext.2f1e5282>
+  <cwptext.4957c500>fetch life-saving medicine: [0] → [1]</cwptext.4957c500>
+  <cwptext.8ba41105>make life-saving medicine: [0] → [1]</cwptext.8ba41105>
+  <cwptext.8ea393e9>about [0] s</cwptext.8ea393e9>
+  <cwptext.971777d9>on damage control</cwptext.971777d9>
+  <cwptext.b3dc5172>this one is too slow at it</cwptext.b3dc5172>
+  <cwptext.b7490b67>is the patient</cwptext.b7490b67>
+  <cwptext.c97f5c30>at their post</cwptext.c97f5c30>
+  <cwptext.dfe14edb>busy saving someone or the sub</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwptext.05706983>the fabricator's output is full (someone has to empty it)</cwptext.05706983>
+  <cwptext.431d669a>We're short of [0], I'll make one.</cwptext.431d669a>
+  <cwptext.7793edee>[0] needs [1], I'll make [2] first.</cwptext.7793edee>
+  <cwptext.8977b27a> (still working out how to make it)</cwptext.8977b27a>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwptext.1ab17c14>[0] needs [1], I'll scrap [2] for it.</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwptext.a2b925d7>waited too long</cwptext.a2b925d7>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwptext.9d11cdf4>called to [0]</cwptext.9d11cdf4>
+  <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
+  <cwptext.4431f23f>the patient got up</cwptext.4431f23f>
+  <cwptext.5be0b617>leaving them to [0] for treatment on the spot</cwptext.5be0b617>
+  <cwptext.64523fef>leaving them to [0] for CPR on the spot</cwptext.64523fef>
+  <cwptext.bb460603>[0] is holding the patient</cwptext.bb460603>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.b5c35660>the patient is gone</cwptext.b5c35660>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwptext.78376e46>[0] (nobody is doing CPR)</cwptext.78376e46>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwptext.46b0480c>the patient left the bed ([0], [1] s; the open wound isn't protected)</cwptext.46b0480c>
+  <cwptext.588a5941>[0] px from the bed, range [1] px</cwptext.588a5941>
+  <cwptext.6ce1e39b>no bed nearby</cwptext.6ce1e39b>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwptext.0521c011>not skilled enough</cwptext.0521c011>
+  <cwptext.0696ca60>[0] was cut open and nobody is closing the wound, someone bring [1]!</cwptext.0696ca60>
+  <cwptext.0c6cf87b>the first medic is gone</cwptext.0c6cf87b>
+  <cwptext.4da783ca>operating on someone else</cwptext.4da783ca>
+  <cwptext.573caa6b>[0] is gone ([1])</cwptext.573caa6b>
+  <cwptext.e60bca37>not a crewmate who can stitch</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
+  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <cwptext.15fb6a93>needs surgery: [0][1]</cwptext.15fb6a93>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwptext.33388bb0>in a stasis bag, outside or not crew</cwptext.33388bb0>
+  <cwptext.398a41a4>at the bed, but no safesurgery yet</cwptext.398a41a4>
+  <cwptext.3ada593d>[0] is on it</cwptext.3ada593d>
+  <cwptext.3fe45c96>[0], first aid first</cwptext.3fe45c96>
+  <cwptext.41fbaa2e>not at a bed (someone awake is only operated on at a bed)</cwptext.41fbaa2e>
+  <cwptext.438e0bb0>no Neurotrauma (or another surgery mod)</cwptext.438e0bb0>
+  <cwptext.43bcd627>we're being boarded</cwptext.43bcd627>
+  <cwptext.55d82327>on the way to the bed</cwptext.55d82327>
+  <cwptext.72edd195>not at a bed, unconscious [0] isn't deep enough (0.5 needed)</cwptext.72edd195>
+  <cwptext.909d3fa1>to the bed first (one is free)</cwptext.909d3fa1>
+  <cwptext.98bfeeb8>[0], first aid first (surgery during CPR only on the spot)</cwptext.98bfeeb8>
+  <cwptext.a34f2118>is a player (has to lie down on or stand at the bed or table, or be down)</cwptext.a34f2118>
+  <cwptext.b7eaa96e>players aren't moved, on the spot they must be out deeply enough ([0], 0.5 needed)</cwptext.b7eaa96e>
+  <cwptext.bdc33be7>the room isn't safe ([0])</cwptext.bdc33be7>
+  <cwptext.f5c6d4a5>has an open incision already (not made by a bot), left alone</cwptext.f5c6d4a5>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwptext.0223f272>the medic is hurt</cwptext.0223f272>
+  <cwptext.0b3c35c2>the patient woke up (the open wound isn't protected)</cwptext.0b3c35c2>
+  <cwptext.263c24ea>waited too long for [0] ([1] s)</cwptext.263c24ea>
+  <cwptext.26adbade>no painkiller I can give (pain relief [0], opiate overdose [1] of [2], [3] doses given[4])</cwptext.26adbade>
+  <cwptext.4cec71f2>surgery is switched off</cwptext.4cec71f2>
+  <cwptext.4f54134d>the painkiller wore off, [0]</cwptext.4f54134d>
+  <cwptext.5418f574>traumatic shock [0]</cwptext.5418f574>
+  <cwptext.65fb9b78>no [0] to put into [1]</cwptext.65fb9b78>
+  <cwptext.9469e192> (surgery kit)</cwptext.9469e192>
+  <cwptext.95c07add>no [0]</cwptext.95c07add>
+  <cwptext.a980dbd6>[0]'s operation is done.</cwptext.a980dbd6>
+  <cwptext.ae9db400>the player left the bed</cwptext.ae9db400>
+  <cwptext.b4fbcc06>the surgery kit only works within 2 m of the patient</cwptext.b4fbcc06>
+  <cwptext.b93ea92d>[0] had no effect ([1] times)</cwptext.b93ea92d>
+  <cwptext.bc01481f>interrupted</cwptext.bc01481f>
+  <cwptext.cf4a9e00>[0] doesn't fit into [1]</cwptext.cf4a9e00>
+  <cwptext.d295eda7>the operation took too long ([0] s)</cwptext.d295eda7>
+  <cwptext.f67ea64a>[0] can't hold [1]</cwptext.f67ea64a>
+  <cwptext.fc44ca98>Stopping [0]'s operation ([1]), I'll close the wound first.</cwptext.fc44ca98>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwptext.0612fcda>is a player (has to lie on a bed or operating table, or be down; not away from home, in a stasis bag or outside the crew)</cwptext.0612fcda>
+  <cwptext.3c9a119e>all we can do is give blood</cwptext.3c9a119e>
+  <cwptext.5ee8b1c8>medical.xml has no surgery rules</cwptext.5ee8b1c8>
+  <cwptext.6ae351a0>bots don't operate (&lt;Surgery operate="false"&gt;), a player has to</cwptext.6ae351a0>
+  <cwptext.6d7a6022>neither one of our bots nor someone the crew looks after</cwptext.6d7a6022>
+  <cwptext.7da7c36f>is a player (players aren't operated on, only told on the radio)</cwptext.7da7c36f>
+  <cwptext.a9d10079>no patient</cwptext.a9d10079>
+  <cwptext.b6a54632>a [0] only gets air and life saving (dwellers), no surgery</cwptext.b6a54632>
+  <cwptext.bdea70ba>[0] needs surgery for [1], but [2], [3].</cwptext.bdea70ba>
+  <cwptext.d93b3a09>no operation a bot can do</cwptext.d93b3a09>
+  <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
+  <cwptext.ee8df85d>CWP doesn't operate on a [0] (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
+  <cwptext.fd2319e5>all we can do is treat them on the spot</cwptext.fd2319e5>
+  <!-- Medical/Surgery/Surgery.Planner.cs -->
+  <cwptext.07b197eb>medical skill [0], opening and closing needs [1]</cwptext.07b197eb>
+  <cwptext.1d12116d>[0] (Neurotrauma's setting [1] is on, it needs another method)</cwptext.1d12116d>
+  <cwptext.33db35d0>[0] (not allowed in &lt;Surgery procedures&gt;)</cwptext.33db35d0>
+  <cwptext.7b92ee2a>[0] (missing [1])</cwptext.7b92ee2a>
+  <cwptext.8909b000>[0]: needs [1], bots don't do that</cwptext.8909b000>
+  <cwptext.a608f1e9>[0] (medical skill [1], needs [2])</cwptext.a608f1e9>
+  <cwptext.d7bf9adb>[0] (needs an amputation, an organ removed or a transplant, bots don't do that)</cwptext.d7bf9adb>
+  <cwptext.ed41ea0a>[0] (don't know which body part)</cwptext.ed41ea0a>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwptext.52a3c7f9>the medics are all on something more urgent</cwptext.52a3c7f9>
+  <cwptext.b3a1e89d>no usable treatment bed</cwptext.b3a1e89d>
+  <!-- Medical/Surgery/Surgery.Stations.cs -->
+  <cwptext.07059d35>can't get to the bed</cwptext.07059d35>
+  <cwptext.2b5d30e6>no treatment bed aboard</cwptext.2b5d30e6>
+  <cwptext.56bdb805>the bed is in [0], which is flooding</cwptext.56bdb805>
+  <cwptext.614851ab>residents are only moved inside the station: this bed isn't there</cwptext.614851ab>
+  <cwptext.9df2368a>[0] is at the bed already</cwptext.9df2368a>
+  <cwptext.afe4d46d>the bed gives no safesurgery (not used for now)</cwptext.afe4d46d>
+  <cwptext.b37f7802>someone took the bed</cwptext.b37f7802>
+  <cwptext.f26790e1>the bed is in [0], not safe there ([1])</cwptext.f26790e1>
+  <cwptext.fd78e49f>enemies</cwptext.fd78e49f>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwptext.5701743e>not at a bed and the patient isn't unconscious: opening them up would send them into shock</cwptext.5701743e>
+  <cwptext.6b505ce6>the painkiller wore off</cwptext.6b505ce6>
+  <cwptext.7fe658b0>it isn't safe any more (the patient left the bed or woke up)</cwptext.7fe658b0>
+  <cwptext.98cc8fe2>needs pain relief before the operation</cwptext.98cc8fe2>
+  <cwptext.dec90a23>all stitched up</cwptext.dec90a23>
+  <cwptext.f255ec29>not at a bed and the patient isn't out deeply enough</cwptext.f255ec29>
+  <!-- Medical/Surgery/Surgery.Surgeon.cs -->
+  <cwptext.1f1eadde>the patient has no pain relief and there's none I can give (medical skill [0], opiate overdose [1] of [2][3])</cwptext.1f1eadde>
+  <cwptext.622340f4>is doing CPR (someone else has to operate)</cwptext.622340f4>
+  <cwptext.75cd1c76>only [1] of [2] [0][3]</cwptext.75cd1c76>
+  <cwptext.b436c3e4>can't do it</cwptext.b436c3e4>
+  <cwptext.ed13d8db>not an AI</cwptext.ed13d8db>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwptext.1912db81>[0] is down, dragging them to the bed in [1].</cwptext.1912db81>
+  <cwptext.1d82f46f>[0] is getting worse, I'll treat them right here first.</cwptext.1d82f46f>
+  <cwptext.3372fad4>[0] needs surgery, I'll drag them to the bed.</cwptext.3372fad4>
+  <cwptext.6ea869d2>their wounds</cwptext.6ea869d2>
+  <cwptext.a48c83bf>[0] needs surgery for [1] and is at the bed in [2] already.</cwptext.a48c83bf>
+  <cwptext.daa2f5df>I'm going to the bed in [0].</cwptext.daa2f5df>
+  <cwptext.db5caca1>[0] stopped breathing and the bed is close, I'll drag them over for ventilation.</cwptext.db5caca1>
+  <cwptext.ddc07e6a>[0] needs surgery for [1] and is at the bed, but nobody can operate right now: [2].</cwptext.ddc07e6a>
+  <cwptext.ea06b880>[0] is in shock, I'll drag them to the bed.</cwptext.ea06b880>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwptext.9db83839>[0] ([1], already on the clinic's list, nothing urgent)</cwptext.9db83839>
+  <cwptext.b65b2981>[0] (not urgent, lives first)</cwptext.b65b2981>
+  <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.7221e894>needs surgery: [0]</cwptext.7221e894>
+  <cwptext.aa17aa47>nobody can operate now ([0])</cwptext.aa17aa47>
+  <cwptext.c6d77d80>vitality 0%, can't move</cwptext.c6d77d80>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwptext.0e10094f>can't get to the patient</cwptext.0e10094f>
+  <cwptext.0f40f0af>[0]; [1] people can't</cwptext.0f40f0af>
+  <cwptext.3c559037>someone is operating already</cwptext.3c559037>
+  <cwptext.54ad8aee>stitch up [0]</cwptext.54ad8aee>
+  <cwptext.8dbc2de9>operate on [0]</cwptext.8dbc2de9>
+  <cwptext.b1c837bf>not a medic who can operate</cwptext.b1c837bf>
+  <cwptext.fedc5d94>no free medic</cwptext.fedc5d94>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwptext.2e87ddf9>put [0] on [1] [2]</cwptext.2e87ddf9>
+  <cwptext.2fce58fd>put [0] into [2] of [1] (at the table [3]/[4])</cwptext.2fce58fd>
+  <cwptext.b1691890>slot [0] ([1])</cwptext.b1691890>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwptext.136a645b> (surgery only)</cwptext.136a645b>
+  <cwptext.49a85f5b> (rising fast)</cwptext.49a85f5b>
+  <cwptext.5d1287f1> (critical)</cwptext.5d1287f1>
+  <cwptext.8cd04ffc> (held down for now)</cwptext.8cd04ffc>
+  <cwptext.9fc14075> (rising)</cwptext.9fc14075>
+  <cwptext.a2d78ba2> (medicine no longer works, needs surgery)</cwptext.a2d78ba2>
+  <!-- Medical/Triage/Triage.Signs.cs -->
+  <cwptext.0a7820b8>arterial bleeding</cwptext.0a7820b8>
+  <cwptext.159d3003>sufforin poisoning</cwptext.159d3003>
+  <cwptext.15c19d5d>heart damage</cwptext.15c19d5d>
+  <cwptext.184e26c2>traumatic shock</cwptext.184e26c2>
+  <cwptext.235f7fe5>gangrene</cwptext.235f7fe5>
+  <cwptext.2bef81f2> (brings seizures and coma, keeps hurting the lungs)</cwptext.2bef81f2>
+  <cwptext.31f54a46>liver damage</cwptext.31f54a46>
+  <cwptext.3c166376>abdominal infection</cwptext.3c166376>
+  <cwptext.45fde52d>cyanide poisoning</cwptext.45fde52d>
+  <cwptext.5045aebb>passing out again and again</cwptext.5045aebb>
+  <cwptext.5ae0a6f5> (brings coma and seizures)</cwptext.5ae0a6f5>
+  <cwptext.5b50f0f2>pneumothorax</cwptext.5b50f0f2>
+  <cwptext.614030aa>heart attack</cwptext.614030aa>
+  <cwptext.864edbd0>carotid bleeding</cwptext.864edbd0>
+  <cwptext.8a3a9c21>hypoxemia</cwptext.8a3a9c21>
+  <cwptext.8d6441b1>morbusine poisoning</cwptext.8d6441b1>
+  <cwptext.90e9b42e>ventricular fibrillation</cwptext.90e9b42e>
+  <cwptext.95cc535d> times</cwptext.95cc535d>
+  <cwptext.b8cd27f6>brain damage</cwptext.b8cd27f6>
+  <cwptext.d4a6fd32>stroke</cwptext.d4a6fd32>
+  <cwptext.d7ddedec>internal bleeding</cwptext.d7ddedec>
+  <cwptext.dc98015e>aortic rupture</cwptext.dc98015e>
+  <cwptext.e2f120ce>kidney damage</cwptext.e2f120ce>
+  <cwptext.efac824a>cardiac tamponade</cwptext.efac824a>
+  <cwptext.f43454d0>organ damage</cwptext.f43454d0>
+  <cwptext.f8033e49> (brings seizures and coma; treat the cause of the hyperventilation first)</cwptext.f8033e49>
+  <cwptext.faf87da1>lung damage</cwptext.faf87da1>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwptext.2574af27>dead in about [0][1]</cwptext.2574af27>
+  <cwptext.93b9ded0>the round ends in about [0] (all players down[1])</cwptext.93b9ded0>
+  <cwptext.c6d09c14>[0] won't last long, [1], I'm on it!</cwptext.c6d09c14>
+  <cwptext.c7ebc829>unconscious in about [0][1]</cwptext.c7ebc829>
+  <cwptext.e966b93c>; death expected in [0]</cwptext.e966b93c>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwptext.4fb057d8>Only [1] [0] left, kept for the critical ones. [2]'s wound can wait, it heals by itself.</cwptext.4fb057d8>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwptext.0e7ca054>being watched, [0]</cwptext.0e7ca054>
+  <cwptext.18a078e5>[0], your [1] isn't bad and heals by itself [2], so I'm not using medicine. If you want it treated now, give me the rescue order.</cwptext.18a078e5>
+  <cwptext.2da0a94c>just hurt, waiting to see how it goes</cwptext.2da0a94c>
+  <cwptext.aea7926a>[0], healed in [1]</cwptext.aea7926a>
+  <cwptext.c78a3041>[0] a minute</cwptext.c78a3041>
+  <cwptext.f1ca8c75>in a few minutes</cwptext.f1ca8c75>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwptext.496cc619>[1] in [0] #[2]</cwptext.496cc619>
+  <cwptext.8418a8aa>[1] in [0] was left open, I'll shut it.</cwptext.8418a8aa>
+  <!-- Navigation/Doorways/Doorways.PatrolBoard.cs -->
+  <cwptext.3c252ee9>not aboard or hurt</cwptext.3c252ee9>
+  <cwptext.521f01ef>, enemies outside or the sea would come in</cwptext.521f01ef>
+  <cwptext.60c780c6>shut the door@[0] (open for [1] s, nobody using it[2])</cwptext.60c780c6>
+  <cwptext.b6aadf19>shut the door@[0] (left open by the crew in an emergency)</cwptext.b6aadf19>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwptext.17de6b49>People are outside, I'll take the helm and hold the sub steady.</cwptext.17de6b49>
+  <cwptext.28d21927>nobody needed at the helm</cwptext.28d21927>
+  <cwptext.c21e574a>Nobody's at the helm, I'll bring the sub to a stop.</cwptext.c21e574a>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwptext.48ac5b84>[0] ([1] people)</cwptext.48ac5b84>
+  <cwptext.ec015579>no bot aboard</cwptext.ec015579>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwptext.8bf12d61>[0] has the helm, I'm back to work.</cwptext.8bf12d61>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwptext.23583cfb>[0] hit a crewmate from [1]</cwptext.23583cfb>
+  <cwptext.3eab8176>enemy sub [0]</cwptext.3eab8176>
+  <cwptext.4abf07ff>within [0] m</cwptext.4abf07ff>
+  <cwptext.94b213dc>an enemy sub is within range ([0])</cwptext.94b213dc>
+  <cwptext.d92e4942>docked to the sub</cwptext.d92e4942>
+  <cwptext.f5141c83>[0] has turrets, [1]</cwptext.f5141c83>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwptext.08c2bf67>Nothing left for me here, heading back to the sub.</cwptext.08c2bf67>
+  <cwptext.fb2b5288>I've been out here too long, heading back to the sub.</cwptext.fb2b5288>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwptext.43e1f024>I'm [0] and can't find the way back! Come and lead me, or bring the sub closer.</cwptext.43e1f024>
+  <cwptext.4b2fdea0>I'm stuck outside and can't get back, [0]. Someone lead me!</cwptext.4b2fdea0>
+  <cwptext.5e1ab457>Still on my way back, [0] now.</cwptext.5e1ab457>
+  <cwptext.f0aec745>I'm [0], swimming back the way I came.</cwptext.f0aec745>
+  <!-- Navigation/Return/Trail.Recording.cs -->
+  <cwptext.184973c5>I'm back on the sub.</cwptext.184973c5>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwptext.909942ea>[1] m from the sub, [0]</cwptext.909942ea>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwptext.062e0d19>cutting doors is switched off</cwptext.062e0d19>
+  <cwptext.13d26ae3>[0] is welded shut, cutting it with [1]!</cwptext.13d26ae3>
+  <cwptext.2c4148f4>this door can't be cut</cwptext.2c4148f4>
+  <cwptext.2ef16222>I'm locked out! Cutting into the hull at [0], it'll need patching!</cwptext.2ef16222>
+  <cwptext.3687fece>just tried cutting, no luck</cwptext.3687fece>
+  <cwptext.579bd514>[0] won't open, I'm cutting it with [1], it'll need repairs!</cwptext.579bd514>
+  <cwptext.777c03c5>I'm stuck in [0], can't get through, need help!</cwptext.777c03c5>
+  <cwptext.8b1cffb2>I'm stuck in [0], [1] won't open. Can someone open it for me?</cwptext.8b1cffb2>
+  <cwptext.db7ab35d>I carry no usable cutter</cwptext.db7ab35d>
+  <cwptext.e959daf5>cutting it would flood a dry room</cwptext.e959daf5>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.3a65bb9a>something seems to block the way</cwptext.3a65bb9a>
+  <cwptext.4ba7e20b>[0], I'm stuck in [1] and can't keep up. Wait for me, or come back and lead the way!</cwptext.4ba7e20b>
+  <cwptext.6a19e07b>People keep getting stuck in [0], [1]!</cwptext.6a19e07b>
+  <cwptext.df4cc3d9>there seems to be no way through</cwptext.df4cc3d9>
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwptext.0548fce6>on a rescue outside</cwptext.0548fce6>
+  <cwptext.1541e6fb>can't get those medical supplies</cwptext.1541e6fb>
+  <cwptext.23248258>you're out of medicine and the patients are waiting</cwptext.23248258>
+  <cwptext.26d71b2b>medical supplies → [0]</cwptext.26d71b2b>
+  <cwptext.77ad003d>medical supplies [0]</cwptext.77ad003d>
+  <cwptext.8b40398a>hands full</cwptext.8b40398a>
+  <cwptext.8dc7c974>helping someone else</cwptext.8dc7c974>
+  <cwptext.ad7f0695>is the one to be supplied</cwptext.ad7f0695>
+  <cwptext.b28eeb7e>no spare medical supplies found</cwptext.b28eeb7e>
+  <cwptext.c1324e12>[0], [1], I'll bring you [2], keep going.</cwptext.c1324e12>
+  <cwptext.ed9acb68>medical supplies</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwptext.1060a7e2>[0], I know [1] better, I'll fix it, you go on.</cwptext.1060a7e2>
+  <cwptext.98e2bc01>isn't better at repairing this</cwptext.98e2bc01>
+  <cwptext.c4883dcd>is the one to be helped</cwptext.c4883dcd>
+  <cwptext.f0e46f9b>can't get that thing</cwptext.f0e46f9b>
+  <cwptext.fbc24a62>[0], I'll move the [1] in your way.</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwptext.3e06c0b6>carrying is over</cwptext.3e06c0b6>
+  <cwptext.55741a27>carry [0] → [1]</cwptext.55741a27>
+  <cwptext.5b548e09>[0] → the bed in [1]</cwptext.5b548e09>
+  <cwptext.c5e3c9f9>[0] is down, dragging them to [1].</cwptext.c5e3c9f9>
+  <cwptext.d2b14847>didn't get to: [0] ([1] is in [2])</cwptext.d2b14847>
+  <!-- Teamwork/Assistance/Teamwork.Supplies.cs -->
+  <cwptext.1ae7dbc8>your [0] is out of power</cwptext.1ae7dbc8>
+  <cwptext.40f5471d>you're nearly out of oxygen</cwptext.40f5471d>
+  <cwptext.5b528c97>stuck in [0], can't move [1] alone</cwptext.5b528c97>
+  <cwptext.abfae9a8>your welder is nearly out of fuel</cwptext.abfae9a8>
+  <cwptext.ce50b1e6>your [0] is empty</cwptext.ce50b1e6>
+  <cwptext.d319a3fa>oxygen tank ([0]% left)</cwptext.d319a3fa>
+  <cwptext.f25bb631>welding fuel ([0]% left)</cwptext.f25bb631>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwptext.0cd28153>take over (skill)</cwptext.0cd28153>
+  <cwptext.28b885f3>only a [1] chance of fixing [0]</cwptext.28b885f3>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwptext.08a681d6>bring materials</cwptext.08a681d6>
+  <cwptext.c3c3bc96>clear the way</cwptext.c3c3bc96>
+  <cwptext.cbec0ebf>bring magazines</cwptext.cbec0ebf>
+  <cwptext.effee3a9>bring the wounded back</cwptext.effee3a9>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwptext.1fb99777>[0], there's no spare [1] aboard, lend me yours.</cwptext.1fb99777>
+  <cwptext.2af5e51a>has none to lend or can't get away</cwptext.2af5e51a>
+  <cwptext.8969d95a>OK [0], I'll bring you [1].</cwptext.8969d95a>
+  <cwptext.e870bc81>lend [0]: [1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwptext.dcad6e0f>[0], you have the only [1] aboard, may I borrow it? Hand it over, drop it or put it in a cabinet.</cwptext.dcad6e0f>
+  <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
+  <cwptext.021538a5>the player went too far away</cwptext.021538a5>
+  <cwptext.0d490c5c>the player is gone</cwptext.0d490c5c>
+  <cwptext.3a6a7e3e>can't get to the player</cwptext.3a6a7e3e>
+  <cwptext.84b46561>stopped</cwptext.84b46561>
+  <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
+  <cwptext.efe5c74a>the player cancelled</cwptext.efe5c74a>
+  <!-- Teamwork/Requests/PlayerRequests.FabHelp.cs -->
+  <cwptext.bfab1565>the player changed the recipe or left the fabricator</cwptext.bfab1565>
+  <!-- Teamwork/Requests/PlayerRequests.Route.cs -->
+  <cwptext.1088325f>the player went too far away, putting it back</cwptext.1088325f>
+  <cwptext.e0f55c5d>[0], putting it back</cwptext.e0f55c5d>
+  <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.76029967>nothing there</cwptext.76029967>
+  <cwptext.7dccb822>brought part of it</cwptext.7dccb822>
+  <cwptext.bcb94302>can't find what was made</cwptext.bcb94302>
+  <cwptext.d362ee6e>delivered</cwptext.d362ee6e>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwptext.1193cf5a>the air around [0] is running out</cwptext.1193cf5a>
+  <cwptext.82698de5>[1] of air left around [0]</cwptext.82698de5>
+  <cwptext.9138ff1e>the pressure in [0] is deadly already</cwptext.9138ff1e>
+  <cwptext.c0125a73>the pressure in [0] will be deadly ([1])</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwptext.01fcb8e8>[0] enemies ([1])</cwptext.01fcb8e8>
+  <cwptext.0873867a>[0] leaks[1]</cwptext.0873867a>
+  <cwptext.09a15a99>no power</cwptext.09a15a99>
+  <cwptext.0fb9a888>station [0]</cwptext.0fb9a888>
+  <cwptext.1feb831c>There are people there, go and help!</cwptext.1feb831c>
+  <cwptext.41c28124>Get back to the sub, fast!</cwptext.41c28124>
+  <cwptext.496ec03b>[0] infected with husk parasites</cwptext.496ec03b>
+  <cwptext.49cd2524>[0] is down</cwptext.49cd2524>
+  <cwptext.66f13718>[0], things have settled down at [1].</cwptext.66f13718>
+  <cwptext.7d84d211>[0] enemies aboard ([1])</cwptext.7d84d211>
+  <cwptext.83576edb>flooding where people are ([0] leaks, [1] rooms under water)</cwptext.83576edb>
+  <cwptext.a2717e33>critical ([0])</cwptext.a2717e33>
+  <cwptext.bc55e8d2>Let's get back to the sub, fast!</cwptext.bc55e8d2>
+  <cwptext.c88b65a4>, [0] rooms flooded</cwptext.c88b65a4>
+  <cwptext.e346cc58>[0] dead so far</cwptext.e346cc58>
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwptext.a5016931>the fabricator is making something else</cwptext.a5016931>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwptext.138133e7>empty the fabricator: [0]</cwptext.138133e7>
+  <cwptext.836bfab5>not here or can't carry it</cwptext.836bfab5>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwptext.cf802c98>the fabricator can't be used</cwptext.cf802c98>
+  <cwptext.d5f4780d>no fabricator aboard that can make it</cwptext.d5f4780d>
+  <cwptext.f8590028>nobody has learned the recipe</cwptext.f8590028>
+  <!-- Work/Loadout/Loadout.Home.cs -->
+  <cwptext.1e87c9a5>board and get [0]</cwptext.1e87c9a5>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwptext.42f57b14>We have no usable [0] aboard, stock some when you get the chance.</cwptext.42f57b14>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwptext.52f5ace0>Putting on the better [0].</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>Switching to the better [0].</cwptext.7a1b2d9f>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwptext.1d5ce7a2>change into</cwptext.1d5ce7a2>
+  <cwptext.1fe3ec74>switch to</cwptext.1fe3ec74>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwptext.23f6e819>can't be welded or dangerous</cwptext.23f6e819>
+  <cwptext.502e5cab>couldn't get there twice, leaving it</cwptext.502e5cab>
+  <cwptext.61d6f292>I can't get to the leak in [0], doing something else. Can anyone get over there?</cwptext.61d6f292>
+  <cwptext.62df3a52>no leak</cwptext.62df3a52>
+  <cwptext.69d9c5c7>the leak is in the fire</cwptext.69d9c5c7>
+  <cwptext.e95f3689>the plan for sealing leaves this room out</cwptext.e95f3689>
+  <!-- Work/Scheduling/TaskSpawner.Targets.cs -->
+  <cwptext.12558754>mechanical</cwptext.12558754>
+  <cwptext.83b1e17b>Nothing [0] to repair, I'll help with the [1] ones.</cwptext.83b1e17b>
+  <cwptext.aad1c605>electrical</cwptext.aad1c605>
+  <!-- Work/StockTargets/DeconBins.Jobs.cs -->
+  <cwptext.9df9bc58>scrap crate: scrap [0]</cwptext.9df9bc58>
+  <cwptext.fa161943>back into the scrap crate→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/StockTargets.Count.cs -->
+  <cwptext.cbeb24fe>spent rods [0] (scrapped once they're in the scrap crate)</cwptext.cbeb24fe>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwptext.3bb18acd>make [1] at [0]</cwptext.3bb18acd>
+  <cwptext.899e7d11>comes out empty and has to be refilled</cwptext.899e7d11>
+  <cwptext.98333388>nobody at home can make it</cwptext.98333388>
+  <cwptext.f001555d>whoever is home</cwptext.f001555d>
+  <!-- Work/StockTargets/StockTargets.Jobs.cs -->
+  <cwptext.1b174563>put away [0] to restock [1]</cwptext.1b174563>
+  <cwptext.236cda39>restock from the station</cwptext.236cda39>
+  <cwptext.331df561>get [0] from the station to restock [1]</cwptext.331df561>
+  <!-- Work/StockTargets/StockTargets.Orders.cs -->
+  <cwptext.112c09be>[0] has no recipe at a fabricator</cwptext.112c09be>
+  <cwptext.1ee53590>automatic crafting is off (&lt;HomeFixes craft="false"&gt;)</cwptext.1ee53590>
+  <cwptext.32497a34>the fabricators are busy, it starts when one is free</cwptext.32497a34>
+  <cwptext.37cc8360>[0] at most in one go</cwptext.37cc8360>
+  <cwptext.649600e9>nothing to make</cwptext.649600e9>
+  <cwptext.91c4cf88>the crew only makes things while docked at home (with the work board on)</cwptext.91c4cf88>
+  <cwptext.db1aa080>it uses materials kept for life-saving stock (to be refilled later)</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Sea.cs -->
+  <cwptext.76dd5294>[0] empties, [1] to recycle</cwptext.76dd5294>
+</infotexts>

@@ -14,6 +14,9 @@
 #                           never a failure; inspect\DeadCode.cs). Builds both first (-NoBuild: use the last builds).
 #   .\inspect.ps1 docs [-Check]   2.22.10 (C0): the generated docs: the settings key list (work\settings.tsv), the machine
 #                           diagrams (replay machines --diagrams, K1) and python tools\docgen.py (K4; -Check compares, writes nothing).
+#   .\inspect.ps1 texts     2.23.1 (L1): work\texts.tsv, every Traditional Chinese literal that reaches a player (inspect\Texts.cs), for
+#                           python tools\texts.py (translations of the crew's lines). Builds first (-NoBuild: use the last builds;
+#                           -ServerOnly: without the client's build).
 . "$PSScriptRoot\env.ps1"
 # 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
 #   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; the pre-commit hook runs it (MACHINES) when Domain\ or tools\replay changes, and check-all runs it.
@@ -63,6 +66,18 @@ if ($Command -eq 'deadcode') {
         }
     }
     & dotnet $exe deadcode (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') (Join-Path $Work 'csc_luacs_Barotrauma.rsp') @Rest
+    exit $LASTEXITCODE
+}
+if ($Command -eq 'texts') {
+    $targets = if ($ServerOnly) { @('DedicatedServer') } else { @('DedicatedServer', 'Barotrauma') }
+    if (-not $NoBuild) {
+        foreach ($target in $targets) {
+            $build = @(& "$PSScriptRoot\build.ps1" -Target $target)
+            if ($build[-1] -notmatch 'errors=0') { $build; exit 1 }
+        }
+    }
+    $clientRsp = if ($ServerOnly) { '-' } else { Join-Path $Work 'csc_luacs_Barotrauma.rsp' }
+    & dotnet $exe texts (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') $clientRsp (Join-Path $Work 'texts.tsv')
     exit $LASTEXITCODE
 }
 if ($Command -in 'check', 'update') {

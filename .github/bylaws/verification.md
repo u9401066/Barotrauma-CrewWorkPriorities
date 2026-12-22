@@ -72,7 +72,7 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | --- | --- |
 | a doc in `.githooks/visual-docs.tsv` | `VISUALDOCS` |
 | `*.xml`; scripts in `tools/` or `.githooks/` | `XML`; `SCRIPTS` |
-| `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `BINDCHECK`, and `CHECKPATCH` when patches are touched |
+| `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
 | settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/`, a mod `medical*.xml` | `SETTINGS` (labels, and every `fix=` names a live switch) |

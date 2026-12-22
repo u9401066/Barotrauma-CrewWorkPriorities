@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 string hurtLine = hurt == reporter ? "我在艙外受傷了，需要支援！" : $"{hurt.DisplayName} 在艙外受傷了！";
                 // The player's own character (single player reports) speaks for the player, outside the bots' speech rules.
                 if (reporter.IsBot) { Speech.Say(reporter, Talk.Help, Topic.Rescue, hurtLine, $"cwpoutsidehurt{hurt.ID}", 60f); }
-                else { reporter.Speak(hurtLine, ChatMessageType.Radio, 0f, $"cwpoutsidehurt{hurt.ID}".ToIdentifier(), 60f); }
+                else { reporter.Speak(PhraseBook.Said(hurtLine), ChatMessageType.Radio, 0f, $"cwpoutsidehurt{hurt.ID}".ToIdentifier(), 60f); }
                 return;
             }
             saying = true;
