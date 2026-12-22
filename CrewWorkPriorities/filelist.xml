@@ -126,6 +126,7 @@
   <Text file="%ModDir%/Texts/Lines/House.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Recovery.Russian.xml" />
+  <Text file="%ModDir%/Texts/Lines/Said.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Logistics.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Damage.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Power.Russian.xml" />

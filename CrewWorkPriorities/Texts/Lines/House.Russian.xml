@@ -2,7 +2,7 @@
 <!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
 <infotexts language="Russian" nowhitespace="false">
   <cwpline.house.dock>Мы дома. Самое важное: [item].</cwpline.house.dock>
-  <cwpline.house.power>Станция: [status].</cwpline.house.power>
+  <cwpline.house.power>Станция, [status].</cwpline.house.power>
   <cwpline.house.list>Домашние дела:</cwpline.house.list>
   <cwpline.house.none>Домашние дела: делать нечего.</cwpline.house.none>
   <cwpline.house.line>[row] ([by])</cwpline.house.line>
