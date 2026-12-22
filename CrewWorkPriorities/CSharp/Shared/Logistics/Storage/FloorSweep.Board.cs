@@ -124,6 +124,7 @@ namespace CrewWorkPriorities
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, state),
+                Can = bot => Storage.MayPut(bot, state.Item, Timing.TotalTime),
                 ActFor = bot => ActFor(bot, state),
                 Wanted = () => Settings.Enabled && (state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Eligible(state.Item, Timing.TotalTime))),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),

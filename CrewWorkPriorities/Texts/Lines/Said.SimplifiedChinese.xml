@@ -1403,6 +1403,7 @@
   <!-- Logistics/Departure/OutpostHands.cs -->
   <cwptext.0d0565f0>回船做事：[0]</cwptext.0d0565f0>
   <cwptext.20833f8e>已经在船上</cwptext.20833f8e>
+  <cwptext.21298af5>做不了那里的工作（钥匙、技能或刚失败过）</cwptext.21298af5>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>整修：</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0][1]（低于 [2]%）</cwptext.c8f9513c>

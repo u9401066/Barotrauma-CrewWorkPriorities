@@ -131,6 +131,7 @@ namespace CrewWorkPriorities
             cj.Job = new BoardJob
             {
                 Appraise = (bot, o) => AppraiseCraft(bot, cj),
+                Can = bot => cj.Recipe != null && StockTargets.CanMake(cj.Fab, cj.Recipe, bot),
                 Act = lease => ActCraft(lease, cj),
                 Wanted = () => CraftWanted(cj),
                 Ended = (lease, end, why) => CraftEnded(cj, end, why),

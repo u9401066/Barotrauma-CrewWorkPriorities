@@ -1233,7 +1233,8 @@
 
   玩家搭檔（2.25.2，<Partners>）：船上每個人都是同一隊，艦長和玩家也是。船員請玩家幫忙，不指派；不搶你的傷患、崗位和工具；
     每件事只說一次，不理也可以。這些話只有你聽得到（用那個 bot 的無線電、你的語言）；戰鬥中只說人命和你的砲，
-    同一位玩家至少隔 gap 秒（預設 15，近似值）一句，平時 8 秒；全船危急時的台詞上限（<RuntimeFixes botlines shiplines>）照算。
+    同一位玩家至少隔 gap 秒（預設 15，近似值）一句，平時 8 秒；人命的話不等這個間隔。只有他聽得到，
+    所以不佔全船危急時的台詞上限（<RuntimeFixes botlines shiplines>），也不佔無線電的間隔。
     medic   治療時的副手：你抓著傷患或開著他的傷勢視窗 3 秒以上時，看他下一樣該用什麼（和醫官同一套規則，先救命；你在開刀就看下一步的
             工具，開完是縫線）。你身上沒有、旁邊 4 公尺內也沒有 → 工作板派一個有空的人拿來（每位傷患最多 5 趟，兩趟隔 12 秒）。
             救命的東西就在你身上或旁邊而 8 秒沒用、船上拿不到、或剩不到 60 秒時各提醒一次。拖著人走時不算在治療。
@@ -3650,7 +3651,8 @@
          故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾；停靠在家時，前面的事等了 30 秒以上，卻有空得出來的 bot 在做後面、工作板自己也算得比較低的事，就用紅字寫出兩件事和那個人（[CWP RESULT] order_inversions）。
          false＝不檢查。
        2.25.0（新行為，預設開）：outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時，
-         閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。自己的哨站不用這一項（那裡本來就兩邊都做）。
+         閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。
+         只叫做得了那裡工作的人（有鑰匙、有技能）；回船 45 秒還沒接到工作，那個房間休息 5 分鐘（人命和船的事不等）。自己的哨站不用這一項（那裡本來就兩邊都做）。
          F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
   <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
 

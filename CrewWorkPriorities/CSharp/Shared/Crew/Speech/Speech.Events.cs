@@ -21,8 +21,11 @@ namespace CrewWorkPriorities
     internal static partial class Speech
     {
         /// <summary>What the limits say about a line: pass (counted), exempt (said, not counted), or dropped and why.</summary>
-        /// <remarks>2.22.2 review (runtime-2): Calm, said in calm and not counted (calm lines filled the crisis windows).</remarks>
-        private enum Gate { Pass, Calm, Exempt, Same, Bot, Ship, Chatter }
+        /// <remarks>
+        /// 2.22.2 review (runtime-2): Calm, said in calm and not counted (calm lines filled the crisis windows). 2.25.2: Private, for
+        /// one player's ears, neither counted nor capped (it took the crew's damage and boarder lines their places in a fight).
+        /// </remarks>
+        private enum Gate { Pass, Calm, Private, Exempt, Same, Bot, Ship, Chatter }
 
         /// <summary>
         /// 2.22.2 review (runtime-2): a warning that someone's life hangs on hearing it now (get out of the blast, the fire,
@@ -61,8 +64,9 @@ namespace CrewWorkPriorities
         /// The limits' verdict on a line about to be said (nothing recorded yet): dropped when another bot owns its event, or
         /// (not exempt) when the bot or the ship is at its cap for the last minute. <paramref name="evKey"/>: the event the line
         /// is about (null: none; an exempt line without the caller's key has none, so two people's calls for help both go out).
+        /// <paramref name="alone"/>: for one player's ears (<see cref="Tell"/>), so the caps don't ask.
         /// </summary>
-        private static Gate Admit(Character bot, Talk kind, Topic topic, string text, string id, string eventKey, Stake stake, double now, out string evKey, out int exempt)
+        private static Gate Admit(Character bot, Talk kind, Topic topic, string text, string id, string eventKey, Stake stake, bool alone, double now, out string evKey, out int exempt)
         {
             evKey = null;
             exempt = 0;
@@ -75,6 +79,7 @@ namespace CrewWorkPriorities
                 return Gate.Same;
             }
             if (exempt != 0) { return Gate.Exempt; }
+            if (alone) { return Gate.Private; }
             if (!Policy.InCrisis) { return Gate.Calm; }
             if (kind == Talk.Chatter) { droppedChatter++; return Gate.Chatter; }
             if (botTimes.TryGetValue(bot, out var mine) && Trim(mine, now) >= Policy.BotCap) { droppedBot++; return Gate.Bot; }
@@ -100,7 +105,7 @@ namespace CrewWorkPriorities
             }
             capSaid++;
             // D7: the caps count only what is said in a crisis (a calm minute's talk no longer drops the first crisis lines).
-            if (gate == Gate.Calm) { return; }
+            if (gate == Gate.Calm || gate == Gate.Private) { return; }
             if (!botTimes.TryGetValue(bot, out var mine)) { botTimes[bot] = mine = new Queue<double>(); }
             mine.Enqueue(now);
             shipTimes.Enqueue(now);

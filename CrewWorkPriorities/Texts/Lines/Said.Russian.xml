@@ -1403,6 +1403,7 @@
   <!-- Logistics/Departure/OutpostHands.cs -->
   <cwptext.0d0565f0>назад на борт, есть работа: [0]</cwptext.0d0565f0>
   <cwptext.20833f8e>уже на борту</cwptext.20833f8e>
+  <cwptext.21298af5>не может сделать работу там (ключ, навык или недавняя неудача)</cwptext.21298af5>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>ремонт:</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0] [1] (ниже [2]%)</cwptext.c8f9513c>

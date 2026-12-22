@@ -78,6 +78,11 @@ namespace CrewWorkPriorities
         public object About;
         /// <summary>2.25.0: the source itself waits after a grant that started nothing (and for how long it knows better): the board adds no rest.</summary>
         public bool OwnWait;
+        /// <summary>
+        /// 2.25.2: the bot has what the job asks wherever it stands (the key to the cabinet, the skill), asked before a bot ashore is
+        /// sent back aboard for it (<see cref="BoardJobs.Could"/>). Null: the job asks nothing of the kind.
+        /// </summary>
+        public Func<Character, bool> Can;
     }
 
     /// <summary>
@@ -224,6 +229,29 @@ namespace CrewWorkPriorities
             var hull = Leases.HullOf(offer.SiteHull);
             float seconds = hull == null ? 0f : HullChart.Seconds(bot, hull);
             return float.IsInfinity(seconds) ? Appraisal.Blocked("走不到") : new Appraisal(seconds, false, 0f, default, 0f, 0f);
+        }
+
+        /// <summary>
+        /// 2.25.2: the bot could do this open work once aboard: the kind's free test without the bot's place and what it does now,
+        /// nothing remembered against it, and the job's own <see cref="BoardJob.Can"/> (a home job: its cost). An appraisal can't
+        /// say: from ashore it refuses for the place first. For work left lying aboard with the crew ashore (OutpostHands).
+        /// </summary>
+        internal static bool Could(Character bot, in WorkOffer offer)
+        {
+            try
+            {
+                var spec = Executor.Spec(offer.Key.Kind);
+                var need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer);
+                var aboard = new FreeNeed(need.Kind, need.Class, float.NaN, need.Site, need.Flags & ~(FreeFlags.Aboard | FreeFlags.MainSub), need.Claims);
+                if (Roster.WhyNot(bot, aboard) != null || FailMemory.Holds(bot, offer.Key, Timing.TotalTime) != null) { return false; }
+                return offer.Key.Kind switch
+                {
+                    WorkKind.Job => Of(offer.Key) is not BoardJob job || job.Can == null || job.Can(bot),
+                    WorkKind.Restock or WorkKind.Deliver => spec.Cost == null || !float.IsInfinity(spec.Cost(bot, offer)),
+                    _ => true,
+                };
+            }
+            catch (Exception e) { ModLog.Error("BoardJobs.Could", e); return false; }
         }
 
         /// <summary>

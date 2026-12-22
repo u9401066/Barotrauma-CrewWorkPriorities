@@ -60,6 +60,7 @@ namespace CrewWorkPriorities
             keeperJob ??= new BoardJob
             {
                 Appraise = (bot, offer) => AppraiseKeeper(bot),
+                Can = bot => !Gunnery.IsGunner(bot) && !keeperCant.Contains(bot),
                 Act = ActKeeper,
                 Wanted = KeeperWanted,
                 Ended = (lease, end, why) => KeeperEnded(lease),

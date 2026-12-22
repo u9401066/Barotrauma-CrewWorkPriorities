@@ -659,7 +659,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.20 | 2.25.2 | The forecast between the guns and the leaks plays 240 s, takes the dry rooms as one tank, calls a fight over 480 s endless, counts 70 % of the way to "too heavy" as afloat, and moves a hand to a gun for 5 % and off one for 50 % more ship per second of fight (`FightRepair`; situations: `inspect.ps1 fight`) | code |
 | A-25.21 | 2.25.2 | An enemy turret is worth 60 seconds of one gun, a monster 8 per 100 vitality (at most 240), corrected by what the guns really silenced against 90 s of expectation; 12 s of one hand per hole; rates are averages over 30 s; under fire until 20 s after the last round, bite or new hole; a sub too heavy sinks at 3 m/s until measured (`Gunnery.Balance`, `DamageControl.Attack`) | code |
 | A-25.22 | 2.25.2 | Under fire: a vital room's clock counts half, a room hit within 5 s waits when it can, an empty gun's ammunition and what cuts a gun off its power are worth half of everyone aboard (`SealGuard.UnderFire`, `TurretAmmo.Board`, `PowerFeed.Guns`) | code |
-| A-25.30 | 2.25.2 | Words to one player: 15 s apart in a fight and at a gun, 8 s in calm; a target must be hit now and 3 s from now, the same kind within 40° is no news for 45 s; a sub is asked to move at most 60 m (`Speech.Private`, `Partners.Spotter`, `Gunnery.Spotting`) | code, the 12-18 and 12-22 logs |
+| A-25.30 | 2.25.2 | Words to one player: 15 s apart in a fight and at a gun, 8 s in calm, a life at once; a target must be hit now and 3 s from now, the same kind within 40° is no news for 45 s; a sub is asked to move at most 60 m (`Speech.Private`, `Partners.Spotter`, `Gunnery.Spotting`) | code, the 12-18 and 12-22 logs |
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
 | A-25.41 | 2.25.2 | Carrying a downed player: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for its ventilation), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.CarryPlayers`) | code |
@@ -1543,7 +1543,7 @@ flowchart LR
     P["Teamwork/Partners"] -->|"what he lacks: one help job"| H["Teamwork.Help on the board"]
     P --> T["Speech.Tell"]
     A["TurretAmmo, HelmWatch"] --> T
-    T -->|"levels, mutes, crisis caps"| C["Compat.Voice: his client alone,<br/>in his language, in the bot's name"]
+    T -->|"levels, mutes, his own gap"| C["Compat.Voice: his client alone,<br/>in his language, in the bot's name"]
 ```
 
 **When does the spotter say something to a player at a gun, and when is he silent?**
@@ -1566,7 +1566,8 @@ flowchart TD
 - **The voice is not a bot's job.** Nobody leaves his work to be a spotter: the crew's contacts are the crew's knowledge. The one who
   goes (what a player at a patient lacks, a box of ammunition) is granted by the board like every errand.
 - **`Speech.Tell`** (`Speech.Private.cs`): a line for one player. `Word.Life` and `Word.Gun` pass in a fight, anything else only in calm; at
-  most one line per `<Partners gap>` (15 s) in a fight or at a gun, 8 s in calm. Refused means asked again while it is still true. In single
+  most one line per `<Partners gap>` (15 s) in a fight or at a gun, 8 s in calm, and a life waits for no gap. Only he hears it, so the crisis caps and the radio's
+  gaps don't count it (they are for the crew's own lines). Refused means asked again while it is still true. In single
   player it is simply said. The round line `搭檔：…` counts them.
 - **Right before useful.** `FieldsOfFire.Hits` is the test of the cover (condition, ammunition, power, kind, reach, arc) with the rock test
   always on; `Gunnery.Aimable` asks it for now and for 3 s from now. "Your gun can't turn there" comes only from vanilla's own arc test.

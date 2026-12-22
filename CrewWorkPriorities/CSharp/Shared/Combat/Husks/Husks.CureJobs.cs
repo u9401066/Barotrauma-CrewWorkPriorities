@@ -33,6 +33,7 @@ namespace CrewWorkPriorities
             cureJob ??= new BoardJob
             {
                 Appraise = (bot, offer) => AppraiseCure(bot),
+                Can = IsCrafter,
                 Act = ActCure,
                 Wanted = () => ChoreBoard.On && (job != null ? job.Lease != null : fetch != null ? fetch.Lease != null : CureWanted(Timing.TotalTime)),
                 Ended = (lease, end, why) => CureEnded(lease),
