@@ -1,6 +1,6 @@
 // 2.22.1 P2 (player requests): the answers (SPEC §5.3). A bot says the grant, delivery and failure lines (Lines, three
 // languages; local chat in the same room, else the radio); parse and match errors, the help and the status go privately to
-// the asker (a server message; the host's console in single player). Every answer is journaled "[CWP 玩家要求]".
+// the asker (a server message; single player: a line in the chat box). Every answer is journaled "[CWP 玩家要求]".
 using Barotrauma;
 using Barotrauma.Networking;
 using Microsoft.Xna.Framework;
@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             Replied(r);
         }
 
-        /// <summary>A private answer: a server message to the client; the host's console without one (single player, cwp_home bring).</summary>
+        /// <summary>A private answer: a server message to the client, single player's own chat box; else (typed at a server) its console.</summary>
         private static void Tell(Client client, string text)
         {
             if (string.IsNullOrEmpty(text)) { return; }

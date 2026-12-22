@@ -67,12 +67,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A player's choice is kept; the host's rules F3 and the log file on this machine too (Languages.Choose: on a listen
-        /// server his client has written the same file). False: no language is called that.
+        /// server his client has written the same file). Single player has no client: the choice of this machine is all. False: no
+        /// language is called that.
         /// </summary>
         private static bool Set(Client client, string word)
         {
             string name = Languages.Parse(word);
             if (name == null) { return false; }
+            if (client == null)
+            {
+                Languages.Choose(name);
+                warmed.Clear();
+                return true;
+            }
             string account = AccountOf(client);
             Chosen.TryGetValue(account, out string before);
             if (name == Languages.Auto) { Chosen.Remove(account); }
@@ -87,13 +94,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The chat's "!lang 日本語", "!語言 英文", "!lang auto"; alone it says the choice and what there is. The answer is private
-        /// and in the new language; the line itself is swallowed. Null: another line, left alone.
+        /// and in the new language; the line itself is swallowed. Null: another line, left alone. Without <paramref name="sender"/>:
+        /// single player.
         /// </summary>
         internal static object Chat(string text, Client sender)
         {
             try
             {
-                if (sender == null || !Config.IsAuthority || !Config.Enabled || !IsCommand(text, out string word)) { return null; }
+                if ((sender == null && GameMain.NetworkMember != null) || !Config.IsAuthority || !Config.Enabled || !IsCommand(text, out string word)) { return null; }
                 bool ask = word.Length == 0, known = !ask && Set(sender, word);
 #if SERVER
                 // His window follows: his client knows only what was chosen there.

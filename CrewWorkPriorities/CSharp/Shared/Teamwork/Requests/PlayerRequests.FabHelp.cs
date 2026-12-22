@@ -33,8 +33,8 @@ namespace CrewWorkPriorities
             public double Since;
         }
 
-        /// <summary>The selections by client (a client sends "" when none).</summary>
-        private static readonly Dictionary<Client, Selection> selections = new Dictionary<Client, Selection>();
+        /// <summary>The selections by client (a client sends "" when none), in single player by the character.</summary>
+        private static readonly Dictionary<object, Selection> selections = new Dictionary<object, Selection>();
         /// <summary>When each player's recipe was last helped automatically.</summary>
         private static readonly Dictionary<(Character, uint), double> helped = new Dictionary<(Character, uint), double>();
 
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                     return;
                 }
             }
-            else if (client != null && selections.TryGetValue(client, out var sel) && sel.Fabricator == fab && fab != null) { recipe = sel.Recipe; }
+            else if (selections.TryGetValue((object)client ?? player, out var sel) && sel.Fabricator == fab && fab != null) { recipe = sel.Recipe; }
             if (recipe == null)
             {
                 Tell(client, Lines.Get("request.fabask", "要做什麼？!缺 潛水衣"));
@@ -205,8 +205,26 @@ namespace CrewWorkPriorities
                 selections.Remove(client);
                 return;
             }
-            if (selections.TryGetValue(client, out var old) && old.Fabricator == fab && old.Recipe == recipe) { return; }
-            selections[client] = new Selection { Player = player, Fabricator = fab, Recipe = recipe, Since = Timing.TotalTime };
+            Selected(client, player, fab, recipe);
+        }
+
+        private static void Selected(object who, Character player, Item fab, FabricationRecipe recipe)
+        {
+            if (selections.TryGetValue(who, out var old) && old.Fabricator == fab && old.Recipe == recipe) { return; }
+            selections[who] = new Selection { Player = player, Fabricator = fab, Recipe = recipe, Since = Timing.TotalTime };
+        }
+
+        /// <summary>Single player (2.25.1): what the player has selected is read here, where he plays; no client sends it.</summary>
+        private static void LookOver()
+        {
+#if CLIENT
+            if (GameMain.NetworkMember != null) { return; }
+            var me = Character.Controlled;
+            var fab = AtFabricator(me);
+            var recipe = fab?.GetComponent<Fabricator>()?.SelectedItem;
+            if (recipe == null) { selections.Clear(); }
+            else { Selected(me, me, fab, recipe); }
+#endif
         }
 
         /// <summary>A recipe hash as the client's Lua wrote it (an integer, or a number in exponent form from Lua's tostring).</summary>
@@ -227,13 +245,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AutoHelp(double now)
         {
+            LookOver();
             DropStaleAuto();
             if (!Fixes.FabHelp.On || selections.Count == 0 || !BoardTakes()) { return; }
-            foreach (var (client, sel) in selections.ToList())
+            foreach (var (who, sel) in selections.ToList())
             {
                 if (!Here(sel.Player) || AtFabricator(sel.Player) != sel.Fabricator)
                 {
-                    selections.Remove(client);
+                    selections.Remove(who);
                     continue;
                 }
                 if (now - sel.Since < Fixes.FabDwell.Value) { continue; }
@@ -241,7 +260,7 @@ namespace CrewWorkPriorities
                 var key = (sel.Player, sel.Recipe.RecipeHash);
                 if (helped.TryGetValue(key, out double at) && now - at < AutoAgain) { continue; }
                 helped[key] = now;
-                Help(sel.Player, client, null, sel.Fabricator, sel.Recipe, auto: true);
+                Help(sel.Player, who as Client, null, sel.Fabricator, sel.Recipe, auto: true);
             }
         }
 
@@ -255,7 +274,7 @@ namespace CrewWorkPriorities
             foreach (var r in book)
             {
                 if (r.Closed || r.AutoRecipe == null) { continue; }
-                bool still = r.Client != null && selections.TryGetValue(r.Client, out var sel) && sel.Recipe == r.AutoRecipe && AtFabricator(r.Player) == sel.Fabricator;
+                bool still = selections.TryGetValue((object)r.Client ?? r.Player, out var sel) && sel.Recipe == r.AutoRecipe && AtFabricator(r.Player) == sel.Fabricator;
                 if (!still) { Close(r, "玩家換了配方或離開加工台"); }
             }
         }

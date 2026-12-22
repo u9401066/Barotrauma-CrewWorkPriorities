@@ -694,6 +694,9 @@ flowchart TD
   載入戰役時也會寫一次（`isSavingOnLoading`）。
 - **自己開房的玩家離開或關掉遊戲，不會結束回合。** `GameClient.OnClientPeerDisconnect` 請伺服器程式關閉（`ChildServerRelay.AttemptGracefulShutDown`），
   等 2 秒後強制結束；伺服器下一次更新時呼叫 `GameMain.CloseServer` → `GameServer.Quit`，沒有 `EndRound`、也不存檔。「exit」和「restart」也是同一條路。
+- **單人遊戲的聊天框會丟掉「;」前面的字**（`CrewManager` 的 `OnEnterMessage`、`GetChatMessageCommand`：當成無線電或私訊指令），所以 LuaCs 的 `chatMessage`
+  收到的那一行沒有前面的名字；原本打的那一行是 `ChatBox.ChatManager.messageList` 最新的一筆（索引 1）。單人遊戲的這個事件沒有 client，
+  而且每一行進聊天框的都會觸發，bot 說的也是。
 - **`GameSession.StartRound` 會重算每種病症的治療清單**（`AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities`），也在這時擺放物品；補丁在這裡加的東西
   整個回合都在，所以「這一回合沒有 CWP」要在它之前決定。
 

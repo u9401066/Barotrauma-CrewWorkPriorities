@@ -939,6 +939,10 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 - **A hosting player who quits or closes the game ends no round.** `GameClient.OnClientPeerDisconnect` asks the server
   process to shut down (`ChildServerRelay.AttemptGracefulShutDown`), waits 2 s and kills it; the server's next update calls
   `GameMain.CloseServer` → `GameServer.Quit`, without `EndRound` and without a save. "exit" and "restart" go the same way.
+- **Single player's chat box drops what stands before a ";"** (`CrewManager`'s `OnEnterMessage`, `GetChatMessageCommand`: a
+  radio or private-message command), so a line reaches LuaCs's `chatMessage` without the name in front; the typed line is
+  the newest in `ChatBox.ChatManager.messageList` (index 1). There the event has no client, and it fires for every line
+  put into the box, the bots' too.
 - **`GameSession.StartRound` refreshes every affliction's treatment list** (`AfflictionPrefab.
   LoadAllEffectsAndTreatmentSuitabilities`) and places the items; what a patch adds there stays for the whole round, so a
   round without CWP has to be decided before it.

@@ -132,13 +132,12 @@ namespace CrewWorkPriorities
             foreach (var (player, client) in Compat.Spenders()) { Send(player, client, now); }
         }
 
-        /// <summary>The whole list asked about, to one player who may answer (in single player the console).</summary>
+        /// <summary>The whole list asked about, to one player who may answer.</summary>
         private static void Send(Character player, Client client, double now)
         {
             string list = Lines.Get("purchase.list", "採購清單：[items]。共 [price] 馬克，由打 !買 的人付：先扣自己的錢包，不夠的扣船隊帳戶。貨在下一回合開始時送到船上貨艙。[min] 分鐘內有效。",
                 ("items", Words(asked)), ("price", PurchaseRules.Total(asked).ToString()), ("min", $"{AskFor / 60:0}"));
-            if (client == null) { Journal.Note("採購", list, always: true); }
-            else if (!Compat.DirectMessage(client, list)) { return; }
+            if (!Compat.DirectMessage(client, list)) { return; }
             sent[(object)client ?? player] = now;
         }
 

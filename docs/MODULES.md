@@ -350,7 +350,7 @@ What everything stands on: the module engine, the settings and profiles, what it
 
 Uses: Foundation/Configuration, Foundation/Diagnostics, Foundation/Languages, Foundation/Modules
 
-Used by: App, App/Outcomes, App/Reports, Board/Chart, Combat/Kills, Crew/Speech, Dev, Exploration/Travel, Foundation/Modules, Foundation/Safety, Integrations, Integrations/Neurotrauma, Logistics/Ownership, Logistics/PowerWiring, Logistics/Purchase, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Medical/Knowledge, Medical/Patches, Medical/Surgery, Teamwork/Requests
+Used by: App, App/Outcomes, App/Reports, Board/Chart, Combat/Kills, Combat/Turrets, Crew/Speech, Dev, Exploration/Travel, Foundation/Modules, Foundation/Safety, Integrations, Integrations/Neurotrauma, Logistics/Ownership, Logistics/PowerWiring, Logistics/Purchase, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Medical/Knowledge, Medical/Patches, Medical/Surgery, Teamwork/Requests
 
 ### Foundation/Compatibility/Facts
 
@@ -466,7 +466,7 @@ Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boar
 
 Uses: Foundation/Configuration, Foundation/Diagnostics, Foundation/Safety
 
-Used by: App, Board/Journal, Combat/Turrets, Crew/Speech, DamageControl/Repairs, Foundation/Compatibility, Foundation/Diagnostics, Logistics/Refuel, Teamwork/SubAlert
+Used by: App, Board/Journal, Crew/Speech, DamageControl/Repairs, Foundation/Compatibility, Foundation/Diagnostics, Logistics/Refuel, Teamwork/SubAlert
 
 ### Foundation/Modules
 
@@ -738,7 +738,7 @@ Used by: App, App/Outcomes, Board/Execution, Board/Leases, Combat/AmmoStock, Com
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, Crew/Speech, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Languages, Foundation/Safety
 
-Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Jobs, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/StationDefence, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/BulkHaul, Logistics/Cleaning, Logistics/Departure, Logistics/HomeLoop, Logistics/PowerWiring, Logistics/Purchase, Logistics/Salvage, Logistics/Stock, Medical/Casualty, Medical/FirstAid, Medical/Plan, Medical/Surgery, Medical/Triage, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Jobs, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/StationDefence, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/BulkHaul, Logistics/Cleaning, Logistics/Departure, Logistics/HomeLoop, Logistics/PowerWiring, Logistics/Salvage, Logistics/Stock, Medical/Casualty, Medical/FirstAid, Medical/Plan, Medical/Surgery, Medical/Triage, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
 
 ### Board/Leases
 
@@ -1047,7 +1047,7 @@ Used by: App, App/Outcomes, Combat/Boarding, Dev, Work/Priorities, Work/Scheduli
 | `TurretFirst` | The firing turret first (§20.4): for each enemy turret that launched in the last 10 s on a vessel in Working, a bot of ours at a turret that can reach it (the round's reach, vanilla's aiming arc) with no crewmate in the line aims at the mount and fires when vanilla's own checks allow (pointing at it, the line of sight hits the enemy sub, not ours). APPROX A14: a hit on the mount damages the turret item and can kill its operator through the breach; the operator sits at the controller inside the hull and is never aimed at. |  |
 | `TurretRounds` | What a turret's loaded round can reach, read from the content (cached per turret and round prefab): a hitscan beam its HitScanMaxRange, a kinetic round its muzzle speed (turret + round launchimpulse, m/s) times its life (the shortest timed removal on it) times the water drag, less when the turret or the round spreads; never past vanilla's 100 m consideration radius. 2.22.2 (SPEC M2, ADDENDUM §13 C3): moved unchanged out of TurretReach.Rules.cs when far fire was deleted; its readers are the firing lanes (the round's travel and spread) and the enemy-vessel signals. |  |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Board/Ship, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Gear, Domain/Machines, Domain/Mind, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Languages, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/Equipment, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Board/Ship, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Gear, Domain/Machines, Domain/Mind, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/Equipment, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
 Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/StationDefence, DamageControl/Assessment, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/Cleaning, Logistics/CombatGear, Logistics/DivingGear, Medical/Briefing, Medical/FirstAid, Medical/OutsideRescue, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Work/Priorities
 
@@ -1560,7 +1560,7 @@ Used by: App, Teamwork/Requests
 |---|---|---|
 | `Purchase` | 代為採購 (2.23.0, \<Purchase mode="ask">): docked where a store sells what the crew is short of, the list and its total are asked once per docking; "!買" by a player who may spend the crew's money buys exactly that list through vanilla's store, "!不買" ends it for this docking. The question expires, and a list or price that changed is asked again. | 代為採購, reset, `<Purchase>` |
 
-Uses: Board/Journal, Crew/Speech, Domain/Home, Domain/Ship, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Logistics/HomeLoop, Logistics/Stock
+Uses: Crew/Speech, Domain/Home, Domain/Ship, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Logistics/HomeLoop, Logistics/Stock
 
 Used by: App, Logistics/Stock, Teamwork/Requests
 
@@ -1961,6 +1961,7 @@ Puts it all together: the plugin, the module list and its order, the calls betwe
 | Class | What it does | Registers |
 |---|---|---|
 | `BoardKinds` (2 files) | Hands every kind's spec to the board's executor (App knows the features; the board doesn't): the medical kinds, the turret and helm kinds, the suits, the reactor warden and the minds' cover requests; and connects cwp_board's "check" (the live checks in Dev). Called once from Wiring. |  |
+| `ChatLine` | A chat line a player typed, from LuaCs's "chatMessage" (text, client, type, message), given to who may answer it: the language command, then the requests. On a server LuaCs raises it for what a client sends; in single player (2.25.1) for every line that enters the chat box, the bots' and CWP's own answers too, without a client: only the line of the character the player controls is read. |  |
 | `CrewWorkPrioritiesPlugin` | Semi-autonomous crew manager: per-job/per-character work priority lists, understaffing fallback, carried/worn loadouts, boarding weapon allocation and first-aid tweaks. Player orders always win. Starts everything: the features and their order are in `ModuleList`, the calls from lower to upper layers in `Wiring`, what items are good for comes from `ItemCatalog`. |  |
 | `Heartbeat` | The beat of the whole mod: every time vanilla re-ranks a bot's work, each feature gets its turn (`Modules.Tick`). | 主迴圈, 1 patch |
 | `ModuleList` | Every feature, in the order their per-bot hooks run (`Module.Tick`: what comes first gets the bot first), they are reset, read their settings and install their patches. What a feature registers is in its own class, in Register(). A new feature: write its Register(), then add it here. |  |
