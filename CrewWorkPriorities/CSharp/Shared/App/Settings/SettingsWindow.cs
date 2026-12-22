@@ -9,8 +9,7 @@
 // Ref R22: GUI.cs PauseMenu, PauseMenuOpen, HandlePersistingElements. Ref R23: vanilla SettingsMenu.cs (a tab strip of
 // buttons over one content frame whose pages are made visible one at a time; idea only). Ref R24: GUIFrame, GUILayoutGroup,
 // GUIButton, GUITextBlock (AutoScaleAndNormalize), GUITextBox, GUIListBox, RectTransform. Ref R29: TextManager.cs Get;
-// LocalizedString Loaded / UsingDefaultLanguageAsFallback (the same lookup as Crew/Speech/Lines.cs). Ref R33: GameSettings.cs
-// CurrentConfig.Language (the game language of Language()).
+// LocalizedString Loaded / UsingDefaultLanguageAsFallback (SettingsWindow.Language.cs, 2.24.0: the language row and the texts).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -28,9 +27,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>The name a single-player write gives the settings lines ("[CWP 設定] 設定視窗 改了 …").</summary>
         private const string Who = "設定視窗";
-
-        /// <summary>The languages CWP ships its settings texts in (TextManager's language names).</summary>
-        private static readonly string[] Shipped = { "English", "Traditional Chinese", "Simplified Chinese" };
 
         /// <summary>The window's frame (null: closed).</summary>
         private static GUIFrame frame;
@@ -67,9 +63,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Counts every change of the snapshot or of the pending edits: a list built for an older one is rebuilt when shown.</summary>
         private static int generation;
-
-        /// <summary>The last write's line and whether it went through (null: no write yet).</summary>
-        private static string lastLine;
 
         /// <summary>The last write went through.</summary>
         private static bool lastOk;
@@ -152,6 +145,7 @@ namespace CrewWorkPriorities
             frame = inTab ? new GUIFrame(new RectTransform(Vector2.One, menu.RectTransform), style: null)
                 : new GUIFrame(new RectTransform(new Vector2(0.62f, 0.78f), menu.RectTransform, Anchor.Center));
             var main = new GUILayoutGroup(new RectTransform(inTab ? Vector2.One : new Vector2(0.95f, 0.95f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.008f };
+            BuildLanguage(main);
             var top = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.06f), main.RectTransform), isHorizontal: true, childAnchor: Anchor.CenterLeft) { Stretch = true, RelativeSpacing = 0.01f };
             title = new GUITextBlock(new RectTransform(new Vector2(0.58f, 1f), top.RectTransform), "", font: GUIStyle.SubHeadingFont);
             new GUITextBlock(new RectTransform(new Vector2(0.08f, 1f), top.RectTransform), Text("cwpmenu.search", "搜尋"), textAlignment: Alignment.CenterRight);
@@ -317,68 +311,6 @@ namespace CrewWorkPriorities
             try { action?.Invoke(); }
             catch (Exception e) { SettingsMenu.Fail(what, e); }
             return true;
-        }
-
-        /// <summary>
-        /// A text of CWP's settings files (Texts/Settings: cwpmenu.*, cwp.setting.*, cwp.section.*, cwp.tab.*, cwp.choice.*) in
-        /// the game's language, through TextManager when CWP's own file has the tag (another mod may override it); in a language
-        /// CWP doesn't ship, CWP's English; else <paramref name="fallback"/>. Each (key, value) replaces "[key]".
-        /// </summary>
-        internal static string Text(string tag, string fallback, params (string Key, string Value)[] vars)
-        {
-            string language = Language();
-            string found = Lookup(tag, language);
-            if (found == null && !Shipped.Contains(language, StringComparer.OrdinalIgnoreCase)) { found = Lookup(tag, Shipped[0]); }
-            string text = found ?? fallback ?? "";
-            foreach (var (key, value) in vars ?? Array.Empty<(string, string)>())
-            {
-                if (!string.IsNullOrEmpty(key)) { text = text.Replace("[" + key + "]", value ?? ""); }
-            }
-            return text;
-        }
-
-        /// <summary>The text of a tag in a language from CWP's own settings files only, cached; null when they don't have it.</summary>
-        internal static string Lookup(string tag, string language)
-        {
-            if (string.IsNullOrEmpty(tag) || string.IsNullOrEmpty(language)) { return null; }
-            var key = (language, tag);
-            if (texts.TryGetValue(key, out string text)) { return text; }
-            text = null;
-            try
-            {
-                var lang = new LanguageIdentifier(language.ToIdentifier());
-                var id = tag.ToIdentifier();
-                if (TextManager.TextPacks.TryGetValue(lang, out var packs))
-                {
-                    foreach (var pack in packs)
-                    {
-                        string path = pack?.ContentFile?.Path?.Value;
-                        if (path == null || path.Replace('\\', '/').IndexOf("/Texts/Settings/", StringComparison.OrdinalIgnoreCase) < 0) { continue; }
-                        pack.VerifyLoaded();
-                        if (pack.Texts.TryGetValue(id, out var found) && found.Length > 0) { text = found[0].String; break; }
-                    }
-                }
-                if (text != null && string.Equals(language, Language(), StringComparison.OrdinalIgnoreCase))
-                {
-                    var current = TextManager.Get(id);
-                    if (current.Loaded && !current.UsingDefaultLanguageAsFallback) { text = current.Value; }
-                }
-            }
-            catch (Exception e)
-            {
-                SettingsMenu.Fail("讀取文字", e);
-                text = null;
-            }
-            if (texts.Count > 8192) { texts.Clear(); }
-            texts[key] = text;
-            return text;
-        }
-
-        /// <summary>The game's language ("Traditional Chinese"…); English when it can't be read.</summary>
-        private static string Language()
-        {
-            try { return GameSettings.CurrentConfig.Language.Value.Value; }
-            catch (Exception) { return Shipped[0]; }
         }
     }
 }

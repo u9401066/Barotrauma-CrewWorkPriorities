@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Board/Chart/HullChart.Keys.cs -->
+  <cwplog.c31b4618>自检：海图 ID 撞号（港口通道）：[0] 间和别的房间同号，海图把它们当成同一间（dockhulls 关闭）</cwplog.c31b4618>
+  <!-- Board/Chart/HullChart.cs -->
+  <cwplog.14276397>海图出错，本回合改用直线距离：[0] [1]</cwplog.14276397>
+  <cwplog.60db3306>海图</cwplog.60db3306>
+  <!-- Board/Chart/PathCache.cs -->
+  <cwplog.db4c11e8>路径快取</cwplog.db4c11e8>
+  <!-- Board/Domains/DomainHost.Console.cs -->
+  <cwplog.a5cfc292>[0]故障：“[1]”的[2]：[3]</cwplog.a5cfc292>
+  <!-- Board/Domains/DomainHost.cs -->
+  <cwplog.2fe9b177>全船领域</cwplog.2fe9b177>
+  <cwplog.5bdb798a>没有回答</cwplog.5bdb798a>
+  <cwplog.edaa2de7>全船领域“[0]”[1]</cwplog.edaa2de7>
+  <cwplog.ff4f2257>全船领域“[0]”的[1]连续 [2] 次出错（[3]），本回合停用这一格</cwplog.ff4f2257>
+  <!-- Board/Domains/Stage.cs -->
+  <cwplog.1260984c>准备</cwplog.1260984c>
+  <cwplog.313b523c>回报</cwplog.313b523c>
+  <cwplog.49dff37e>应对</cwplog.49dff37e>
+  <cwplog.562b6e32>察觉</cwplog.562b6e32>
+  <cwplog.7dbbee5f>善后</cwplog.7dbbee5f>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwplog.810f5df7>人不在了</cwplog.810f5df7>
+  <cwplog.ec9156e8>[0]：[1] 的监看出错（[2]）</cwplog.ec9156e8>
+  <cwplog.f8d50a46>完成</cwplog.f8d50a46>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwplog.1fa3a595>[0]：[1] 的 [2] 建不起来（[3]）</cwplog.1fa3a595>
+  <cwplog.c66149ee>[0]：[1] 收尾出错（[2]）</cwplog.c66149ee>
+  <!-- Board/Execution/Executor.TripEndings.cs -->
+  <cwplog.0e95a2bd>工作板收回</cwplog.0e95a2bd>
+  <cwplog.18d05166>还在做</cwplog.18d05166>
+  <cwplog.3b66d9b4>被同类的差事换掉</cwplog.3b66d9b4>
+  <cwplog.485eeb53>超过时限</cwplog.485eeb53>
+  <cwplog.528bc40a>条件不再成立</cwplog.528bc40a>
+  <cwplog.6fec1813>现在做 [0]</cwplog.6fec1813>
+  <cwplog.895108d3>自己放弃</cwplog.895108d3>
+  <cwplog.aa7d1149>做太久</cwplog.aa7d1149>
+  <cwplog.c458da8f>被更急的事抢先</cwplog.c458da8f>
+  <cwplog.c9531578>没有进展</cwplog.c9531578>
+  <cwplog.ea06332f>被拿掉</cwplog.ea06332f>
+  <!-- Board/Execution/Executor.TripGuard.cs -->
+  <cwplog.a6d45e20>[0] 的 [1] 被同类目标取代（[2]）→ 拒绝（Outranked）</cwplog.a6d45e20>
+  <cwplog.eb8fab3c>[0] 还在做</cwplog.eb8fab3c>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwplog.4d09469b>让给优先度 [0] 以上的差事</cwplog.4d09469b>
+  <cwplog.afe14e91>条件不再成立（[0]）</cwplog.afe14e91>
+  <!-- Board/Execution/Labels.cs -->
+  <cwplog.199fb7c0>标签 [0] 的选项应是 [1]，目标建成 [2]（列表图示可能不对）</cwplog.199fb7c0>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwplog.0d0bdbfa>工作板超过 [0] 件，生命和船的工作照收（没有可以先丢的杂务）</cwplog.0d0bdbfa>
+  <cwplog.a1502921>WorkFeed 订阅者</cwplog.a1502921>
+  <!-- Board/Incidents/IncidentBook.Hazard.cs -->
+  <cwplog.3a5462ef>[0] → 已派，但这个舱没有补洞的租约</cwplog.3a5462ef>
+  <cwplog.b54d6922>[0] → 已控制，但还有火源</cwplog.b54d6922>
+  <cwplog.f9bc16db>[0] → 已控制，但外破口还开着</cwplog.f9bc16db>
+  <!-- Board/Incidents/IncidentBook.cs -->
+  <cwplog.2f52e278>事故来源 [0].[1]</cwplog.2f52e278>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwplog.59235259>再开始；</cwplog.59235259>
+  <cwplog.8468e69a>｜回报：</cwplog.8468e69a>
+  <cwplog.851c2700>[0]：等事故稳定 → 收尾中（[1]清单：[2][3]）</cwplog.851c2700>
+  <cwplog.a77a38bd>[0] → [1] → 完成（用时 [2] 秒）[3]</cwplog.a77a38bd>
+  <cwplog.aa390138>[0] 逾时放弃：[1]</cwplog.aa390138>
+  <cwplog.dfa893bd>不需要</cwplog.dfa893bd>
+  <cwplog.e93315e9>[0] 略过（[1]）</cwplog.e93315e9>
+  <cwplog.ed49f7cf>逾时</cwplog.ed49f7cf>
+  <!-- Board/Incidents/RecoveryBook.Lists.cs -->
+  <cwplog.12d5f368>状态机不成立：[0] → 不做收尾</cwplog.12d5f368>
+  <cwplog.32d0112d>[0] 事故没稳定或船不安静就开始收尾</cwplog.32d0112d>
+  <cwplog.74d06cee>[0] 完成时还有门槛项目没做完</cwplog.74d06cee>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwplog.09cfbae8>物归原主</cwplog.09cfbae8>
+  <cwplog.190911ba>扫地</cwplog.190911ba>
+  <cwplog.1f35b921>配枪</cwplog.1f35b921>
+  <cwplog.3ce59d93>虫巢</cwplog.3ce59d93>
+  <cwplog.4f9aadce>清制造机</cwplog.4f9aadce>
+  <cwplog.72d38d0b>解药</cwplog.72d38d0b>
+  <cwplog.b4c53443>军需</cwplog.b4c53443>
+  <cwplog.b9b02df8>整理</cwplog.b9b02df8>
+  <cwplog.bcfc57a3>借出</cwplog.bcfc57a3>
+  <!-- Board/Jobs/BoardJobs.Legacy.cs -->
+  <cwplog.e53503d0>[0] 的结束处理出错（[1]）</cwplog.e53503d0>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwplog.5bff0fa1>[0] 的 Wanted 出错（[1]）</cwplog.5bff0fa1>
+  <cwplog.5c28679f>工作来源出错（[0]）</cwplog.5c28679f>
+  <!-- Board/Journal/BoardConsole.cs -->
+  <cwplog.2971fa5c>这个版本还没有工作板的自检</cwplog.2971fa5c>
+  <!-- Board/Journal/Journal.cs -->
+  <cwplog.059ebd32>原版 急救</cwplog.059ebd32>
+  <cwplog.23fc4323>心智</cwplog.23fc4323>
+  <cwplog.39ac8cd8>原版 整理</cwplog.39ac8cd8>
+  <cwplog.5aaf5800>原版 修理</cwplog.5aaf5800>
+  <cwplog.6c28d697>原版 战斗</cwplog.6c28d697>
+  <cwplog.733442f9>原版 灭火</cwplog.733442f9>
+  <cwplog.a324de03>闲着</cwplog.a324de03>
+  <cwplog.bf270648>原版 补洞</cwplog.bf270648>
+  <cwplog.bf8d0ad7>原版 避难</cwplog.bf8d0ad7>
+  <cwplog.c9620c43>操作 [0]</cwplog.c9620c43>
+  <cwplog.d557bc7e>走过去</cwplog.d557bc7e>
+  <cwplog.e32a8eb5>继续</cwplog.e32a8eb5>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwplog.5e23a156>授予</cwplog.5e23a156>
+  <cwplog.8dd6fe5e>先去[0]</cwplog.8dd6fe5e>
+  <cwplog.c08d1c23>[0] 不肯：[1]</cwplog.c08d1c23>
+  <cwplog.f6de6c3c>不是受管理的 bot</cwplog.f6de6c3c>
+  <cwplog.f8017c4f>没有人</cwplog.f8017c4f>
+  <!-- Board/Leases/Leases.Mirror.cs -->
+  <cwplog.90da8827>不合法的转移：[0] → [1]（[2]，[3]）</cwplog.90da8827>
+  <cwplog.f12a46f0>[0]：→ 照做，但 [1] 不在工作的房间</cwplog.f12a46f0>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwplog.655a6a27>到了</cwplog.655a6a27>
+  <cwplog.71a2a8d0>没在做（在做 [0]）</cwplog.71a2a8d0>
+  <cwplog.9093b335>反射动作（逃生）</cwplog.9093b335>
+  <cwplog.ef3a96f8>受伤或不适合值勤</cwplog.ef3a96f8>
+  <!-- Board/Leases/Leases.Watch.cs -->
+  <cwplog.1e476765>前往 [0] 秒（预估 [1] 秒、上限 [2] 秒），[3] 秒没有更近（还有 [4] 秒的路）</cwplog.1e476765>
+  <cwplog.b53bd379>卡住但没人可换（照做，不交出）：[0]：[1] [2]</cwplog.b53bd379>
+  <!-- Board/Leases/Leases.cs -->
+  <cwplog.5fe6a6aa>工作板重置（[0]）</cwplog.5fe6a6aa>
+  <!-- Board/Machines/Mirrors.cs -->
+  <cwplog.68f5133d>镜像不合法的转移：[0] [1] → [2]（[3]）</cwplog.68f5133d>
+  <cwplog.8b69a504>状态镜像</cwplog.8b69a504>
+  <!-- Board/Machines/Tracked.cs -->
+  <cwplog.6cbe7429>不变式：[0] [1]</cwplog.6cbe7429>
+  <!-- Board/Minds/Minds.Cost.cs -->
+  <cwplog.6caae63e>拒绝：[0]</cwplog.6caae63e>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwplog.6fd329cf>心智：[0] 全船能做的 bot 都拒绝了 [1] 秒（应该早就有人被指派）</cwplog.6fd329cf>
+  <!-- Board/Risk/HazardMap.Facts.cs -->
+  <cwplog.114d24d4>危险地图：烧伤抗性</cwplog.114d24d4>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwplog.43cd7585>状态机比旧判断松：[0] 状态机=[1]、旧=挡下（[2]）</cwplog.43cd7585>
+  <!-- Board/Roster/BotStates.cs -->
+  <cwplog.00e899e0>船员状态机</cwplog.00e899e0>
+  <cwplog.24119bbf>船员 [0] → 有空，但玩家命令还在</cwplog.24119bbf>
+  <cwplog.36413aed>正在逃生</cwplog.36413aed>
+  <cwplog.9a7fd4a7>船员 [0] → 工作中，但没有租约</cwplog.9a7fd4a7>
+  <!-- Board/Roster/IdleWatch.cs -->
+  <cwplog.1be0eb87>闲置统计</cwplog.1be0eb87>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwplog.000c81eb>工作板：名册</cwplog.000c81eb>
+  <cwplog.53133d30>工作板的决策步骤改到了 bot 的工作清单（应该只在套用时改）</cwplog.53133d30>
+  <cwplog.63de13c5>模式：[0]</cwplog.63de13c5>
+  <cwplog.b51d2711>工作板：求解</cwplog.b51d2711>
+  <cwplog.cbfb9774>不变量：[0]</cwplog.cbfb9774>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwplog.25252c5d>剩 [1] 秒，没人能去：[2]：[3]</cwplog.25252c5d>
+  <cwplog.5764068d>工作板：死信</cwplog.5764068d>
+  <cwplog.761d8054>工作板：安静死信</cwplog.761d8054>
+  <cwplog.ac8a07f3>剩 [1] 秒，没人能去：[2]：[3]（查看，不算危机）</cwplog.ac8a07f3>
+  <cwplog.c4c9bc39>没人能处理：[1]：[2]（[3]，不算危机）</cwplog.c4c9bc39>
+  <!-- Board/Runtime/WorkBoard.Record.cs -->
+  <cwplog.06011fea>录制求解：写到 [0]</cwplog.06011fea>
+  <cwplog.0a0d7525>工作板：录制求解</cwplog.0a0d7525>
+  <cwplog.c32602a9>录制求解：这回合已满 [0] MB，停止（录了 [1] 次）</cwplog.c32602a9>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwplog.1a7f3847>本回合：[0] [1]｜[2]</cwplog.1a7f3847>
+  <cwplog.235e8a6e>穿／收潜水服</cwplog.235e8a6e>
+  <cwplog.2f6b6b04>｜影子：[0]</cwplog.2f6b6b04>
+  <cwplog.421158b3>工作板（[0]）</cwplog.421158b3>
+  <cwplog.6450ad29>没有种类</cwplog.6450ad29>
+  <cwplog.763d20c7>｜本回合交给原版：[0]</cwplog.763d20c7>
+  <cwplog.83bce398>本回合：[0]（重开回合后照 priorities.xml）</cwplog.83bce398>
+  <cwplog.8c45c59b>关（全部交给原版）</cwplog.8c45c59b>
+  <cwplog.c98381d9>影子（只算不做）</cwplog.c98381d9>
+  <cwplog.ccbfee20>关（CWP 停用）</cwplog.ccbfee20>
+  <cwplog.d2da121a>关（连续出错，本回合交给原版）</cwplog.d2da121a>
+  <cwplog.ffe806b0>影子</cwplog.ffe806b0>
+  <!-- Board/Ship/ShipMode.cs -->
+  <cwplog.0c0f4f63>全船状态</cwplog.0c0f4f63>
+  <cwplog.307f9895>→ 航行，但还有事故开着（敌船交战 [0]、火 [1]、破洞 [2]）</cwplog.307f9895>
+  <cwplog.892aae30>全船状态：读讯号</cwplog.892aae30>
+</infotexts>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 (K1) mod safety: server messages to the clients who may manage the server. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- [mods]: the packages enabled last session and missing now. -->
+  <cwpline.safety.modsmissing>[CWP] В прошлый раз эти моды были включены, а сейчас их нет: [mods]. При загрузке ванильная игра удалит их предметы из сохранения.</cwpline.safety.modsmissing>
+  <!-- [count] items, [owners] "mod: n" list, [where] one of the backup lines below. -->
+  <cwpline.safety.unknownitems>[CWP] В сохранении есть предметы ([count]), моды которых не загружены ([owners]). Ванильная игра загрузит их и при следующем сохранении удалит (предметы текущей подлодки — в конце этого раунда). [where] Чтобы вернуть их: снова включи моды, скопируй резервную копию поверх сохранения и загрузи его.</cwpline.safety.unknownitems>
+  <cwpline.safety.backup.done>Резервная копия: [path].</cwpline.safety.backup.done>
+  <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
+  <cwpline.safety.unknownitems.kept>[CWP] В сохранении все еще есть предметы ([count]), моды которых не загружены ([owners]). Ванильная игра загрузит их и при следующем сохранении удалит (предметы текущей подлодки — в конце этого раунда). В этом сохранении они пока целы: снова включи моды и загрузи его. Уже удаленные предметы есть в более ранней резервной копии: [path] (если скопировать ее поверх сохранения, пропадут все раунды после нее).</cwpline.safety.unknownitems.kept>
+  <cwpline.safety.backup.off>(Резервные копии отключены.)</cwpline.safety.backup.off>
+</infotexts>

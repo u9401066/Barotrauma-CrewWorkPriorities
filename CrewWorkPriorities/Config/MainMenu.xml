@@ -853,7 +853,7 @@
       <Setting Name="speech.crewhold" Type="rangeFloat" Value="120" Min="1" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
       <Setting Name="speech.ownlines" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="speech.quiethold" Type="rangeFloat" Value="45" Min="1" Max="3600" Steps="73" AllowChangesWhileExecuting="false" />
-      <Setting Name="speech.language" Type="listString" Value="auto" AllowChangesWhileExecuting="false"><Values><Value Value="auto" /><Value Value="english" /><Value Value="traditional chinese" /><Value Value="simplified chinese" /></Values></Setting>
+      <Setting Name="speech.perplayer" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
     </Category>
     <Category Name="comms.Audit">
       <Setting Name="audit.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />

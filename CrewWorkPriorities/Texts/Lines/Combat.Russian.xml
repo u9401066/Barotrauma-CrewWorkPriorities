@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.combat.standaside>Отхожу, стреляй!</cwpline.combat.standaside>
+  <cwpline.combat.selfdefence>Меня схватили, отбиваюсь!</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>[player], я перед твоим орудием, не стреляй!</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>Я на линии огня, возвращаюсь внутрь!</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>[player], выхожу наружу, там [name]. Не стреляй!</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>[player], перед твоим орудием [name]. Не стреляй, выхожу на помощь!</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name] перед стволом: [turret] (около [m] м). Выстрел задержан. Стрелять можно, как только линия огня освободится.</cwpline.combat.guard.player>
+  <cwpline.combat.lane.move>[player], я перед твоим орудием, уже ухожу!</cwpline.combat.lane.move>
+  <cwpline.combat.guard.player.behind>[name] позади ствола: [turret] (около [m] м, в радиусе взрыва снаряда). Выстрел задержан, он пойдет, когда линия освободится.</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[name]: смерть от потери крови. На счету: [who].</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[name]: смерть от ран. На счету: [who].</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>я</cwpline.combat.kill.me>
+  <cwpline.combat.alert.holding>[player], [where] пока держится. Терпи, [name] уже в пути.</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>подлодка</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>станция</cwpline.combat.alert.where.station>
+  <cwpline.combat.sidearm.swap>Пока хватит и этого: [item]. В арсенал возвращается: [old].</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>На всякий случай буду носить с собой: [item].</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name], принесу тебе оружие: [item] ([where]).</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name], у тебя кончились патроны. Несу: [item] ([where])!</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>Беру оружие: [item] ([where])!</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>Оружие на месте: [item] ([where]).</cwpline.combat.arm.return>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>Так мы продержимся не дольше [sec] с! Кто у штурвала, уводите подлодку [dir]! Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>Так мы продержимся не дольше [sec] с! Увожу подлодку [dir], чтобы разорвать дистанцию. Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>Наши орудия до них не достают, а они до нас достают! Ведите подлодку [dir], оттуда орудия достанут; иначе уходите подальше.</cwpline.fight.spot>
+  <cwpline.fight.noreach>Наши орудия до них не достают, а они до нас достают! Уводите подлодку [dir] или разверните ее орудиями к врагу.</cwpline.fight.noreach>
+  <cwpline.fight.dir.right>вправо</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>вправо и вверх</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>вверх</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>влево и вверх</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>влево</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>влево и вниз</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>вниз</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>вправо и вниз</cwpline.fight.dir.downright>
+</infotexts>

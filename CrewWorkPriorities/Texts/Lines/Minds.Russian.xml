@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP7 minds: lines in character, order acknowledgements). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- mind.<act>[.<reason>].<group>.<n>: groups professional, laid-back, rude, tough, joker, fearful, crazy (vanilla's traits) and neutral (brokenenglish, unknown); [who] another bot who could go, [room] the room. -->
+  <cwpline.mind.word.someone>кто-то другой</cwpline.mind.word.someone>
+  <cwpline.mind.decline.danger.professional.1>Там враги. Без прикрытия не пойду, может взяться [who].</cwpline.mind.decline.danger.professional.1>
+  <cwpline.mind.decline.danger.professional.2>Идти туда без прикрытия — самоубийство. Лучше пусть займется [who].</cwpline.mind.decline.danger.professional.2>
+  <cwpline.mind.decline.danger.laid-back.1>Там какая-то дрянь. На этот раз пусть [who] сходит.</cwpline.mind.decline.danger.laid-back.1>
+  <cwpline.mind.decline.danger.laid-back.2>Не, туда, где эта тварь, не пойду. Может, [who] сходит.</cwpline.mind.decline.danger.laid-back.2>
+  <cwpline.mind.decline.danger.rude.1>Там враг, а посылаете МЕНЯ? Пусть [who] идет.</cwpline.mind.decline.danger.rude.1>
+  <cwpline.mind.decline.danger.rude.2>Подыхать за это не собираюсь. Пусть [who] идет.</cwpline.mind.decline.danger.rude.2>
+  <cwpline.mind.decline.danger.tough.1>Не страшно, но сейчас идти невыгодно. Сначала [who].</cwpline.mind.decline.danger.tough.1>
+  <cwpline.mind.decline.danger.tough.2>Их там слишком много. Пока [who] может их сдержать.</cwpline.mind.decline.danger.tough.2>
+  <cwpline.mind.decline.danger.joker.1>Враги? Ой, что-то живот прихватило. Может, [who]? Пожалуйста.</cwpline.mind.decline.danger.joker.1>
+  <cwpline.mind.decline.danger.joker.2>Эту вечеринку пропущу. Пусть [who] повеселится!</cwpline.mind.decline.danger.joker.2>
+  <cwpline.mind.decline.danger.fearful.1>Н-нет, там враг... может, [who] сходит?</cwpline.mind.decline.danger.fearful.1>
+  <cwpline.mind.decline.danger.fearful.2>Мне туда нельзя! Пожалуйста, пусть [who] идет.</cwpline.mind.decline.danger.fearful.2>
+  <cwpline.mind.decline.danger.crazy.1>Враг? Ха, сегодня нет настроения. Пусть [who] поиграет.</cwpline.mind.decline.danger.crazy.1>
+  <cwpline.mind.decline.danger.crazy.2>Этот скучный. Пусть [who] его потыкает.</cwpline.mind.decline.danger.crazy.2>
+  <cwpline.mind.decline.danger.neutral.1>Там враги. Не пойду, пусть [who] сходит.</cwpline.mind.decline.danger.neutral.1>
+  <cwpline.mind.decline.danger.neutral.2>Внутри враги. Лучше пусть [who] идет.</cwpline.mind.decline.danger.neutral.2>
+  <cwpline.mind.decline.exhausted.professional.1>Работаю слишком долго, начну ошибаться. Пусть [who] примет дело.</cwpline.mind.decline.exhausted.professional.1>
+  <cwpline.mind.decline.exhausted.professional.2>Мне нужна передышка. Пусть этим займется [who].</cwpline.mind.decline.exhausted.professional.2>
+  <cwpline.mind.decline.exhausted.laid-back.1>Сил нет... пусть [who] сделает.</cwpline.mind.decline.exhausted.laid-back.1>
+  <cwpline.mind.decline.exhausted.laid-back.2>У меня перерыв. Кажется, [who] сейчас без дела.</cwpline.mind.decline.exhausted.laid-back.2>
+  <cwpline.mind.decline.exhausted.rude.1>С ног валюсь. Есть же [who], вот туда и приставайте.</cwpline.mind.decline.exhausted.rude.1>
+  <cwpline.mind.decline.exhausted.rude.2>С меня хватит. Пусть [who] поработает.</cwpline.mind.decline.exhausted.rude.2>
+  <cwpline.mind.decline.exhausted.tough.1>На ногах еще стою, но [who] справится быстрее.</cwpline.mind.decline.exhausted.tough.1>
+  <cwpline.mind.decline.exhausted.tough.2>Ноги не держат. Теперь пусть [who] идет.</cwpline.mind.decline.exhausted.tough.2>
+  <cwpline.mind.decline.exhausted.joker.1>Батарейка села. Попробуйте модель с подзарядкой: [who].</cwpline.mind.decline.exhausted.joker.1>
+  <cwpline.mind.decline.exhausted.joker.2>Сил нет даже шутить. Пусть [who] идет, пожалуйста.</cwpline.mind.decline.exhausted.joker.2>
+  <cwpline.mind.decline.exhausted.fearful.1>Руки трясутся, сил нет... может, [who] сходит?</cwpline.mind.decline.exhausted.fearful.1>
+  <cwpline.mind.decline.exhausted.fearful.2>Больше не могу. Пусть [who] сделает, пожалуйста?</cwpline.mind.decline.exhausted.fearful.2>
+  <cwpline.mind.decline.exhausted.crazy.1>Мозги дымятся. Пусть приключения достанутся другим: [who], например.</cwpline.mind.decline.exhausted.crazy.1>
+  <cwpline.mind.decline.exhausted.crazy.2>Сон атакует! Пусть [who] идет вместо меня.</cwpline.mind.decline.exhausted.crazy.2>
+  <cwpline.mind.decline.exhausted.neutral.1>Сил совсем нет. Пусть [who] идет.</cwpline.mind.decline.exhausted.neutral.1>
+  <cwpline.mind.decline.exhausted.neutral.2>Мне нужен отдых. Это может сделать [who].</cwpline.mind.decline.exhausted.neutral.2>
+  <cwpline.mind.decline.shaken.professional.1>Сейчас я не в форме. Пусть этим займется [who].</cwpline.mind.decline.shaken.professional.1>
+  <cwpline.mind.decline.shaken.professional.2>Дайте минуту прийти в себя. Сначала пусть [who] идет.</cwpline.mind.decline.shaken.professional.2>
+  <cwpline.mind.decline.shaken.laid-back.1>В прошлый раз было жутковато. Пусть [who] идет.</cwpline.mind.decline.shaken.laid-back.1>
+  <cwpline.mind.decline.shaken.laid-back.2>Мне бы сначала успокоиться. Может, [who] поможет?</cwpline.mind.decline.shaken.laid-back.2>
+  <cwpline.mind.decline.shaken.rude.1>Отстаньте от меня. Вон есть [who].</cwpline.mind.decline.shaken.rude.1>
+  <cwpline.mind.decline.shaken.rude.2>Нет настроения. Пусть [who] идет.</cwpline.mind.decline.shaken.rude.2>
+  <cwpline.mind.decline.shaken.tough.1>Я в порядке... просто не сейчас. Пусть [who] идет.</cwpline.mind.decline.shaken.tough.1>
+  <cwpline.mind.decline.shaken.tough.2>Дайте отдышаться. Пока пусть [who] идет.</cwpline.mind.decline.shaken.tough.2>
+  <cwpline.mind.decline.shaken.joker.1>Сейчас даже шутка в голову не лезет. Пусть [who] идет.</cwpline.mind.decline.shaken.joker.1>
+  <cwpline.mind.decline.shaken.joker.2>Моя храбрость где-то потерялась. Пусть [who] поищет.</cwpline.mind.decline.shaken.joker.2>
+  <cwpline.mind.decline.shaken.fearful.1>М-меня до сих пор трясет... пожалуйста, пусть [who] идет.</cwpline.mind.decline.shaken.fearful.1>
+  <cwpline.mind.decline.shaken.fearful.2>Не могу, мне страшно. Может, [who] сходит?</cwpline.mind.decline.shaken.fearful.2>
+  <cwpline.mind.decline.shaken.crazy.1>Хе-хе... нет. Не сейчас. Пусть [who] идет.</cwpline.mind.decline.shaken.crazy.1>
+  <cwpline.mind.decline.shaken.crazy.2>Голоса велят сидеть на месте. Пусть [who] топает.</cwpline.mind.decline.shaken.crazy.2>
+  <cwpline.mind.decline.shaken.neutral.1>Меня до сих пор трясет... может, вместо меня [who]?</cwpline.mind.decline.shaken.neutral.1>
+  <cwpline.mind.decline.shaken.neutral.2>Мне не по себе. Лучше пусть [who] идет.</cwpline.mind.decline.shaken.neutral.2>
+  <cwpline.mind.decline.distrust.professional.1>Там кто-то размахивает оружием. В таких условиях не работаю.</cwpline.mind.decline.distrust.professional.1>
+  <cwpline.mind.decline.distrust.professional.2>Там кто-то неосторожно обращается с оружием. Пока не пойду.</cwpline.mind.decline.distrust.professional.2>
+  <cwpline.mind.decline.distrust.laid-back.1>Там кто-то с оружием в руках. Я, пожалуй, пас.</cwpline.mind.decline.distrust.laid-back.1>
+  <cwpline.mind.decline.distrust.laid-back.2>От этого стрелка мне в прошлый раз досталось. Не пойду.</cwpline.mind.decline.distrust.laid-back.2>
+  <cwpline.mind.decline.distrust.rude.1>Там этот идиот, который палит во все подряд. Ни за что.</cwpline.mind.decline.distrust.rude.1>
+  <cwpline.mind.decline.distrust.rude.2>Скажите этому стрелку, пусть сначала уберет пушку.</cwpline.mind.decline.distrust.rude.2>
+  <cwpline.mind.decline.distrust.tough.1>Врагов не боюсь, но к этому стрелку спиной не повернусь.</cwpline.mind.decline.distrust.tough.1>
+  <cwpline.mind.decline.distrust.tough.2>Там кто-то палит куда попало. Пойду, когда уйдет.</cwpline.mind.decline.distrust.tough.2>
+  <cwpline.mind.decline.distrust.joker.1>Там снайпер... из тех, что бьют по своим. Нет уж, спасибо.</cwpline.mind.decline.distrust.joker.1>
+  <cwpline.mind.decline.distrust.joker.2>Второй раз быть мишенью что-то не хочется.</cwpline.mind.decline.distrust.joker.2>
+  <cwpline.mind.decline.distrust.fearful.1>Т-там человек с оружием... мне от него уже досталось. Не хочу туда.</cwpline.mind.decline.distrust.fearful.1>
+  <cwpline.mind.decline.distrust.fearful.2>Там стреляют во все, что движется. Мне страшно...</cwpline.mind.decline.distrust.fearful.2>
+  <cwpline.mind.decline.distrust.crazy.1>Этот стрелок страшнее врагов, ха! Нет.</cwpline.mind.decline.distrust.crazy.1>
+  <cwpline.mind.decline.distrust.crazy.2>У нас с той пушкой старые счеты. Не пойду.</cwpline.mind.decline.distrust.crazy.2>
+  <cwpline.mind.decline.distrust.neutral.1>Там кто-то размахивает оружием. Не пойду.</cwpline.mind.decline.distrust.neutral.1>
+  <cwpline.mind.decline.distrust.neutral.2>В прошлый раз мне там прилетело от своих. Не пойду.</cwpline.mind.decline.distrust.neutral.2>
+  <cwpline.mind.decline.nottrade.professional.1>Не мой профиль. Лучше справится [who].</cwpline.mind.decline.nottrade.professional.1>
+  <cwpline.mind.decline.nottrade.professional.2>Пусть этим займется тот, кто разбирается: [who].</cwpline.mind.decline.nottrade.professional.2>
+  <cwpline.mind.decline.nottrade.laid-back.1>У меня это не очень получается. Лучше пусть [who].</cwpline.mind.decline.nottrade.laid-back.1>
+  <cwpline.mind.decline.nottrade.laid-back.2>Пусть сделает тот, кто умеет. Может, [who]?</cwpline.mind.decline.nottrade.laid-back.2>
+  <cwpline.mind.decline.nottrade.rude.1>Это не моя работа. Пусть [who] идет.</cwpline.mind.decline.nottrade.rude.1>
+  <cwpline.mind.decline.nottrade.rude.2>Не моя забота. Это умеет [who].</cwpline.mind.decline.nottrade.rude.2>
+  <cwpline.mind.decline.nottrade.tough.1>Могу и я, но [who] справится лучше.</cwpline.mind.decline.nottrade.tough.1>
+  <cwpline.mind.decline.nottrade.tough.2>В таком деле [who] лучше меня.</cwpline.mind.decline.nottrade.tough.2>
+  <cwpline.mind.decline.nottrade.joker.1>Если возьмусь я, что-нибудь взорвется. Безопаснее [who].</cwpline.mind.decline.nottrade.joker.1>
+  <cwpline.mind.decline.nottrade.joker.2>Пусть работает специалист: [who]. А я похлопаю.</cwpline.mind.decline.nottrade.joker.2>
+  <cwpline.mind.decline.nottrade.fearful.1>Вдруг я что-нибудь сломаю... [who] лучше разбирается.</cwpline.mind.decline.nottrade.fearful.1>
+  <cwpline.mind.decline.nottrade.fearful.2>У меня плохо получается. Может, [who] сделает?</cwpline.mind.decline.nottrade.fearful.2>
+  <cwpline.mind.decline.nottrade.crazy.1>Если возьмусь я, выйдет... творчески. Лучше пусть [who].</cwpline.mind.decline.nottrade.crazy.1>
+  <cwpline.mind.decline.nottrade.crazy.2>В этом разбирается [who]. А я пойду испорчу что-нибудь еще.</cwpline.mind.decline.nottrade.crazy.2>
+  <cwpline.mind.decline.nottrade.neutral.1>Не моя профессия. Лучше справится [who].</cwpline.mind.decline.nottrade.neutral.1>
+  <cwpline.mind.decline.nottrade.neutral.2>Пусть сделает [who], так будет надежнее.</cwpline.mind.decline.nottrade.neutral.2>
+  <!-- 2.21.1 (2b', <MindFixes noguess>): the refusals without a guessed name (no [who]). -->
+  <cwpline.mind.decline.danger.alone.professional.1>Там враги. Без прикрытия не пойду.</cwpline.mind.decline.danger.alone.professional.1>
+  <cwpline.mind.decline.danger.alone.professional.2>Идти туда без прикрытия — самоубийство. Не берусь.</cwpline.mind.decline.danger.alone.professional.2>
+  <cwpline.mind.decline.danger.alone.laid-back.1>Там какая-то дрянь. На этот раз без меня.</cwpline.mind.decline.danger.alone.laid-back.1>
+  <cwpline.mind.decline.danger.alone.laid-back.2>Не, туда, где эта тварь, не пойду.</cwpline.mind.decline.danger.alone.laid-back.2>
+  <cwpline.mind.decline.danger.alone.rude.1>Там враг, а посылаете МЕНЯ? Нет.</cwpline.mind.decline.danger.alone.rude.1>
+  <cwpline.mind.decline.danger.alone.rude.2>Подыхать за это не собираюсь.</cwpline.mind.decline.danger.alone.rude.2>
+  <cwpline.mind.decline.danger.alone.tough.1>Не страшно, но сейчас идти невыгодно.</cwpline.mind.decline.danger.alone.tough.1>
+  <cwpline.mind.decline.danger.alone.tough.2>Их там слишком много. Потом.</cwpline.mind.decline.danger.alone.tough.2>
+  <cwpline.mind.decline.danger.alone.joker.1>Враги? Ой, что-то живот прихватило.</cwpline.mind.decline.danger.alone.joker.1>
+  <cwpline.mind.decline.danger.alone.joker.2>Эту вечеринку пропущу.</cwpline.mind.decline.danger.alone.joker.2>
+  <cwpline.mind.decline.danger.alone.fearful.1>Н-нет, там враг...</cwpline.mind.decline.danger.alone.fearful.1>
+  <cwpline.mind.decline.danger.alone.fearful.2>Мне туда нельзя!</cwpline.mind.decline.danger.alone.fearful.2>
+  <cwpline.mind.decline.danger.alone.crazy.1>Враг? Ха, сегодня нет настроения.</cwpline.mind.decline.danger.alone.crazy.1>
+  <cwpline.mind.decline.danger.alone.crazy.2>Этот скучный. Не пойду.</cwpline.mind.decline.danger.alone.crazy.2>
+  <cwpline.mind.decline.danger.alone.neutral.1>Там враги. Не пойду.</cwpline.mind.decline.danger.alone.neutral.1>
+  <cwpline.mind.decline.danger.alone.neutral.2>Внутри враги. Туда не полезу.</cwpline.mind.decline.danger.alone.neutral.2>
+  <cwpline.mind.decline.exhausted.alone.professional.1>Работаю слишком долго, начну ошибаться. За это не возьмусь.</cwpline.mind.decline.exhausted.alone.professional.1>
+  <cwpline.mind.decline.exhausted.alone.professional.2>Мне нужна передышка. За это не возьмусь.</cwpline.mind.decline.exhausted.alone.professional.2>
+  <cwpline.mind.decline.exhausted.alone.laid-back.1>Сил нет... на этот раз пас.</cwpline.mind.decline.exhausted.alone.laid-back.1>
+  <cwpline.mind.decline.exhausted.alone.laid-back.2>У меня перерыв.</cwpline.mind.decline.exhausted.alone.laid-back.2>
+  <cwpline.mind.decline.exhausted.alone.rude.1>С ног валюсь. Хватит меня дергать.</cwpline.mind.decline.exhausted.alone.rude.1>
+  <cwpline.mind.decline.exhausted.alone.rude.2>С меня хватит.</cwpline.mind.decline.exhausted.alone.rude.2>
+  <cwpline.mind.decline.exhausted.alone.tough.1>На ногах еще стою, но быстро не выйдет.</cwpline.mind.decline.exhausted.alone.tough.1>
+  <cwpline.mind.decline.exhausted.alone.tough.2>Ноги не держат. Не в этот раз.</cwpline.mind.decline.exhausted.alone.tough.2>
+  <cwpline.mind.decline.exhausted.alone.joker.1>Батарейка села. Попробуйте модель с подзарядкой.</cwpline.mind.decline.exhausted.alone.joker.1>
+  <cwpline.mind.decline.exhausted.alone.joker.2>Сил нет даже шутить.</cwpline.mind.decline.exhausted.alone.joker.2>
+  <cwpline.mind.decline.exhausted.alone.fearful.1>Руки трясутся, сил нет...</cwpline.mind.decline.exhausted.alone.fearful.1>
+  <cwpline.mind.decline.exhausted.alone.fearful.2>Больше не могу. Можно мне отдохнуть, пожалуйста?</cwpline.mind.decline.exhausted.alone.fearful.2>
+  <cwpline.mind.decline.exhausted.alone.crazy.1>Мозги дымятся. Сегодня без приключений.</cwpline.mind.decline.exhausted.alone.crazy.1>
+  <cwpline.mind.decline.exhausted.alone.crazy.2>Сон атакует! Падаю.</cwpline.mind.decline.exhausted.alone.crazy.2>
+  <cwpline.mind.decline.exhausted.alone.neutral.1>Сил совсем нет. Не в этот раз.</cwpline.mind.decline.exhausted.alone.neutral.1>
+  <cwpline.mind.decline.exhausted.alone.neutral.2>Мне нужен отдых.</cwpline.mind.decline.exhausted.alone.neutral.2>
+  <cwpline.mind.decline.shaken.alone.professional.1>Сейчас я не в форме для этого.</cwpline.mind.decline.shaken.alone.professional.1>
+  <cwpline.mind.decline.shaken.alone.professional.2>Дайте минуту прийти в себя.</cwpline.mind.decline.shaken.alone.professional.2>
+  <cwpline.mind.decline.shaken.alone.laid-back.1>В прошлый раз было жутковато. Сейчас не пойду.</cwpline.mind.decline.shaken.alone.laid-back.1>
+  <cwpline.mind.decline.shaken.alone.laid-back.2>Мне бы сначала успокоиться.</cwpline.mind.decline.shaken.alone.laid-back.2>
+  <cwpline.mind.decline.shaken.alone.rude.1>Отстаньте от меня.</cwpline.mind.decline.shaken.alone.rude.1>
+  <cwpline.mind.decline.shaken.alone.rude.2>Нет настроения.</cwpline.mind.decline.shaken.alone.rude.2>
+  <cwpline.mind.decline.shaken.alone.tough.1>Я в порядке... просто не сейчас.</cwpline.mind.decline.shaken.alone.tough.1>
+  <cwpline.mind.decline.shaken.alone.tough.2>Дайте отдышаться.</cwpline.mind.decline.shaken.alone.tough.2>
+  <cwpline.mind.decline.shaken.alone.joker.1>Сейчас даже шутка в голову не лезет.</cwpline.mind.decline.shaken.alone.joker.1>
+  <cwpline.mind.decline.shaken.alone.joker.2>Моя храбрость где-то потерялась. Дайте минутку, поищу.</cwpline.mind.decline.shaken.alone.joker.2>
+  <cwpline.mind.decline.shaken.alone.fearful.1>М-меня до сих пор трясет...</cwpline.mind.decline.shaken.alone.fearful.1>
+  <cwpline.mind.decline.shaken.alone.fearful.2>Не могу, мне страшно.</cwpline.mind.decline.shaken.alone.fearful.2>
+  <cwpline.mind.decline.shaken.alone.crazy.1>Хе-хе... нет. Не сейчас.</cwpline.mind.decline.shaken.alone.crazy.1>
+  <cwpline.mind.decline.shaken.alone.crazy.2>Голоса велят сидеть на месте.</cwpline.mind.decline.shaken.alone.crazy.2>
+  <cwpline.mind.decline.shaken.alone.neutral.1>Меня до сих пор трясет... не в этот раз.</cwpline.mind.decline.shaken.alone.neutral.1>
+  <cwpline.mind.decline.shaken.alone.neutral.2>Мне не по себе. Не сейчас.</cwpline.mind.decline.shaken.alone.neutral.2>
+  <cwpline.mind.decline.nottrade.alone.professional.1>Не мой профиль. Пусть займется тот, кто разбирается.</cwpline.mind.decline.nottrade.alone.professional.1>
+  <cwpline.mind.decline.nottrade.alone.professional.2>Тут нужен человек, который разбирается.</cwpline.mind.decline.nottrade.alone.professional.2>
+  <cwpline.mind.decline.nottrade.alone.laid-back.1>У меня это не очень получается. Пусть сделает кто-то получше.</cwpline.mind.decline.nottrade.alone.laid-back.1>
+  <cwpline.mind.decline.nottrade.alone.laid-back.2>Пусть сделает тот, кто умеет.</cwpline.mind.decline.nottrade.alone.laid-back.2>
+  <cwpline.mind.decline.nottrade.alone.rude.1>Это не моя работа.</cwpline.mind.decline.nottrade.alone.rude.1>
+  <cwpline.mind.decline.nottrade.alone.rude.2>Не моя забота.</cwpline.mind.decline.nottrade.alone.rude.2>
+  <cwpline.mind.decline.nottrade.alone.tough.1>Могу и я, но кто-то справится лучше.</cwpline.mind.decline.nottrade.alone.tough.1>
+  <cwpline.mind.decline.nottrade.alone.tough.2>В таком деле есть люди и получше меня.</cwpline.mind.decline.nottrade.alone.tough.2>
+  <cwpline.mind.decline.nottrade.alone.joker.1>Если возьмусь я, что-нибудь взорвется.</cwpline.mind.decline.nottrade.alone.joker.1>
+  <cwpline.mind.decline.nottrade.alone.joker.2>Пусть работает специалист. А я похлопаю.</cwpline.mind.decline.nottrade.alone.joker.2>
+  <cwpline.mind.decline.nottrade.alone.fearful.1>Вдруг я что-нибудь сломаю...</cwpline.mind.decline.nottrade.alone.fearful.1>
+  <cwpline.mind.decline.nottrade.alone.fearful.2>У меня плохо получается...</cwpline.mind.decline.nottrade.alone.fearful.2>
+  <cwpline.mind.decline.nottrade.alone.crazy.1>Если возьмусь я, выйдет... творчески. Лучше не надо.</cwpline.mind.decline.nottrade.alone.crazy.1>
+  <cwpline.mind.decline.nottrade.alone.crazy.2>Пойду лучше испорчу что-нибудь другое.</cwpline.mind.decline.nottrade.alone.crazy.2>
+  <cwpline.mind.decline.nottrade.alone.neutral.1>Не моя профессия.</cwpline.mind.decline.nottrade.alone.neutral.1>
+  <cwpline.mind.decline.nottrade.alone.neutral.2>Пусть сделает тот, кто лучше разбирается.</cwpline.mind.decline.nottrade.alone.neutral.2>
+  <cwpline.mind.reluctant.professional.1>Не лучший вариант, но справлюсь.</cwpline.mind.reluctant.professional.1>
+  <cwpline.mind.reluctant.professional.2>Понятно. Уже иду.</cwpline.mind.reluctant.professional.2>
+  <cwpline.mind.reluctant.laid-back.1>Эх. Ладно, схожу.</cwpline.mind.reluctant.laid-back.1>
+  <cwpline.mind.reluctant.laid-back.2>Ладно, ладно, иду.</cwpline.mind.reluctant.laid-back.2>
+  <cwpline.mind.reluctant.rude.1>Опять я? ...Ладно.</cwpline.mind.reluctant.rude.1>
+  <cwpline.mind.reluctant.rude.2>Тьфу. Ладно.</cwpline.mind.reluctant.rude.2>
+  <cwpline.mind.reluctant.tough.1>Хорошо. Берусь.</cwpline.mind.reluctant.tough.1>
+  <cwpline.mind.reluctant.tough.2>Выбора нет. Иду.</cwpline.mind.reluctant.tough.2>
+  <cwpline.mind.reluctant.joker.1>Ладно, кому-то же надо быть героем.</cwpline.mind.reluctant.joker.1>
+  <cwpline.mind.reluctant.joker.2>Пойду, но жду прибавки к жалованию.</cwpline.mind.reluctant.joker.2>
+  <cwpline.mind.reluctant.fearful.1>...Л-ладно, иду.</cwpline.mind.reluctant.fearful.1>
+  <cwpline.mind.reluctant.fearful.2>Почему именно я... ладно, иду.</cwpline.mind.reluctant.fearful.2>
+  <cwpline.mind.reluctant.crazy.1>Давай, все равно делать нечего.</cwpline.mind.reluctant.crazy.1>
+  <cwpline.mind.reluctant.crazy.2>Ха, кто тут боится? Иду!</cwpline.mind.reluctant.crazy.2>
+  <cwpline.mind.reluctant.neutral.1>...Ладно, иду.</cwpline.mind.reluctant.neutral.1>
+  <cwpline.mind.reluctant.neutral.2>Хорошо, сделаю.</cwpline.mind.reluctant.neutral.2>
+  <cwpline.mind.drafted.professional.1>Этим никто не занят. Берусь.</cwpline.mind.drafted.professional.1>
+  <cwpline.mind.drafted.professional.2>Больше некому. Беру на себя.</cwpline.mind.drafted.professional.2>
+  <cwpline.mind.drafted.laid-back.1>Никто не идет? Тогда я.</cwpline.mind.drafted.laid-back.1>
+  <cwpline.mind.drafted.laid-back.2>Похоже, остаюсь только я.</cwpline.mind.drafted.laid-back.2>
+  <cwpline.mind.drafted.rude.1>Никто? Ладно, иду. Я вам это припомню.</cwpline.mind.drafted.rude.1>
+  <cwpline.mind.drafted.rude.2>Толку от вас никакого. Иду.</cwpline.mind.drafted.rude.2>
+  <cwpline.mind.drafted.tough.1>Никто? Значит, я.</cwpline.mind.drafted.tough.1>
+  <cwpline.mind.drafted.tough.2>Предоставьте это мне.</cwpline.mind.drafted.tough.2>
+  <cwpline.mind.drafted.joker.1>Короткая соломинка досталась мне? Ладно.</cwpline.mind.drafted.joker.1>
+  <cwpline.mind.drafted.joker.2>Похоже, сегодня главный приз мой.</cwpline.mind.drafted.joker.2>
+  <cwpline.mind.drafted.fearful.1>Е-если никто не идет... пойду я.</cwpline.mind.drafted.fearful.1>
+  <cwpline.mind.drafted.fearful.2>Остаюсь только я? ...Ладно, иду.</cwpline.mind.drafted.fearful.2>
+  <cwpline.mind.drafted.crazy.1>Наконец-то моя очередь!</cwpline.mind.drafted.crazy.1>
+  <cwpline.mind.drafted.crazy.2>Никому не нужно? Отлично, мое!</cwpline.mind.drafted.crazy.2>
+  <cwpline.mind.drafted.neutral.1>Если никто не идет, пойду я.</cwpline.mind.drafted.neutral.1>
+  <cwpline.mind.drafted.neutral.2>Больше некому. Иду.</cwpline.mind.drafted.neutral.2>
+  <cwpline.mind.volunteer.professional.1>Этим пока никто не занят. Беру на себя.</cwpline.mind.volunteer.professional.1>
+  <cwpline.mind.volunteer.professional.2>У меня есть время. Предоставьте это мне.</cwpline.mind.volunteer.professional.2>
+  <cwpline.mind.volunteer.laid-back.1>Никто не идет? Тогда я сделаю.</cwpline.mind.volunteer.laid-back.1>
+  <cwpline.mind.volunteer.laid-back.2>Все равно делать нечего, схожу.</cwpline.mind.volunteer.laid-back.2>
+  <cwpline.mind.volunteer.rude.1>Никто не шевелится? Тогда я.</cwpline.mind.volunteer.rude.1>
+  <cwpline.mind.volunteer.rude.2>Вас ждать до утра. Сделаю без вас.</cwpline.mind.volunteer.rude.2>
+  <cwpline.mind.volunteer.tough.1>Иду.</cwpline.mind.volunteer.tough.1>
+  <cwpline.mind.volunteer.tough.2>Это мое.</cwpline.mind.volunteer.tough.2>
+  <cwpline.mind.volunteer.joker.1>Нет желающих? Пора показать класс.</cwpline.mind.volunteer.joker.1>
+  <cwpline.mind.volunteer.joker.2>Чур, я! Не забудьте меня сфотографировать.</cwpline.mind.volunteer.joker.2>
+  <cwpline.mind.volunteer.fearful.1>Если никто не идет... могу я.</cwpline.mind.volunteer.fearful.1>
+  <cwpline.mind.volunteer.fearful.2>Д-давайте помогу.</cwpline.mind.volunteer.fearful.2>
+  <cwpline.mind.volunteer.crazy.1>Я! Звучит весело!</cwpline.mind.volunteer.crazy.1>
+  <cwpline.mind.volunteer.crazy.2>Иду, иду!</cwpline.mind.volunteer.crazy.2>
+  <cwpline.mind.volunteer.neutral.1>Никто не идет? Пойду я.</cwpline.mind.volunteer.neutral.1>
+  <cwpline.mind.volunteer.neutral.2>Займусь этим.</cwpline.mind.volunteer.neutral.2>
+  <cwpline.mind.askcover.professional.1>[room]: враги. Мне нужно прикрытие.</cwpline.mind.askcover.professional.1>
+  <cwpline.mind.askcover.professional.2>Захожу: [room]. Прошу прикрытия.</cwpline.mind.askcover.professional.2>
+  <cwpline.mind.askcover.laid-back.1>[room]: там кто-то есть. Кто со мной?</cwpline.mind.askcover.laid-back.1>
+  <cwpline.mind.askcover.laid-back.2>[room]: сходит кто-нибудь туда со мной?</cwpline.mind.askcover.laid-back.2>
+  <cwpline.mind.askcover.rude.1>[room]: враги. Кто с оружием, прикройте!</cwpline.mind.askcover.rude.1>
+  <cwpline.mind.askcover.rude.2>[room]: иду туда. У кого есть оружие, за мной.</cwpline.mind.askcover.rude.2>
+  <cwpline.mind.askcover.tough.1>[room]: захожу. Кто прикроет мне спину?</cwpline.mind.askcover.tough.1>
+  <cwpline.mind.askcover.tough.2>[room]: враги. Кто-нибудь, за мной.</cwpline.mind.askcover.tough.2>
+  <cwpline.mind.askcover.joker.1>[room]: там нас ждут враги. Кто хочет познакомиться вместе со мной?</cwpline.mind.askcover.joker.1>
+  <cwpline.mind.askcover.joker.2>[room]: враги. Мне нужен телохранитель.</cwpline.mind.askcover.joker.2>
+  <cwpline.mind.askcover.fearful.1>[room]: там враг... м-может, кто-нибудь пойдет со мной?</cwpline.mind.askcover.fearful.1>
+  <cwpline.mind.askcover.fearful.2>[room]: мне туда в одиночку нельзя! Прикройте кто-нибудь, пожалуйста!</cwpline.mind.askcover.fearful.2>
+  <cwpline.mind.askcover.crazy.1>[room]: вечеринка! Кто захватит пушку?</cwpline.mind.askcover.crazy.1>
+  <cwpline.mind.askcover.crazy.2>[room]: иду туда. Прихватите кого-нибудь, кто умеет стрелять.</cwpline.mind.askcover.crazy.2>
+  <cwpline.mind.askcover.neutral.1>[room]: враги. Кто меня прикроет?</cwpline.mind.askcover.neutral.1>
+  <cwpline.mind.askcover.neutral.2>[room]: захожу. Нужно прикрытие.</cwpline.mind.askcover.neutral.2>
+  <cwpline.mind.askcover.none.professional.1>Прикрытия нет. Захожу осторожно.</cwpline.mind.askcover.none.professional.1>
+  <cwpline.mind.askcover.none.professional.2>Прикрытия нет. Все равно иду.</cwpline.mind.askcover.none.professional.2>
+  <cwpline.mind.askcover.none.laid-back.1>Никто не может... ладно, схожу без вас.</cwpline.mind.askcover.none.laid-back.1>
+  <cwpline.mind.askcover.none.laid-back.2>Тогда иду без компании.</cwpline.mind.askcover.none.laid-back.2>
+  <cwpline.mind.askcover.none.rude.1>Никто? Забудьте, справлюсь без вас.</cwpline.mind.askcover.none.rude.1>
+  <cwpline.mind.askcover.none.rude.2>На вас все равно нельзя положиться.</cwpline.mind.askcover.none.rude.2>
+  <cwpline.mind.askcover.none.tough.1>Никто? Меня хватит.</cwpline.mind.askcover.none.tough.1>
+  <cwpline.mind.askcover.none.tough.2>Иду в одиночку.</cwpline.mind.askcover.none.tough.2>
+  <cwpline.mind.askcover.none.joker.1>Без компании? Значит, театр одного актера.</cwpline.mind.askcover.none.joker.1>
+  <cwpline.mind.askcover.none.joker.2>Ладно, сольный номер.</cwpline.mind.askcover.none.joker.2>
+  <cwpline.mind.askcover.none.fearful.1>Никто не может пойти со мной... п-пойду в одиночку.</cwpline.mind.askcover.none.fearful.1>
+  <cwpline.mind.askcover.none.fearful.2>Только я, и никого больше? ...Ладно.</cwpline.mind.askcover.none.fearful.2>
+  <cwpline.mind.askcover.none.crazy.1>В одиночку веселее!</cwpline.mind.askcover.none.crazy.1>
+  <cwpline.mind.askcover.none.crazy.2>Никто? Значит, все враги мои.</cwpline.mind.askcover.none.crazy.2>
+  <cwpline.mind.askcover.none.neutral.1>Никто не может пойти со мной... пойду в одиночку.</cwpline.mind.askcover.none.neutral.1>
+  <cwpline.mind.askcover.none.neutral.2>Прикрытия нет. Пойду в одиночку.</cwpline.mind.askcover.none.neutral.2>
+  <cwpline.mind.askhelp.professional.1>Мне нельзя оставить этот пост. Нужна помощь.</cwpline.mind.askhelp.professional.1>
+  <cwpline.mind.askhelp.professional.2>Мне нужно оставаться здесь. Кто может помочь?</cwpline.mind.askhelp.professional.2>
+  <cwpline.mind.askhelp.laid-back.1>Мне не отойти. Поможет кто-нибудь?</cwpline.mind.askhelp.laid-back.1>
+  <cwpline.mind.askhelp.laid-back.2>Кто-нибудь, подсобите, а?</cwpline.mind.askhelp.laid-back.2>
+  <cwpline.mind.askhelp.rude.1>Мне отсюда не уйти. Помогите кто-нибудь, живо!</cwpline.mind.askhelp.rude.1>
+  <cwpline.mind.askhelp.rude.2>Хватит стоять столбом, помогайте!</cwpline.mind.askhelp.rude.2>
+  <cwpline.mind.askhelp.tough.1>Здесь держусь. Нужна еще пара рук.</cwpline.mind.askhelp.tough.1>
+  <cwpline.mind.askhelp.tough.2>Кто-нибудь, сюда, мне не отойти.</cwpline.mind.askhelp.tough.2>
+  <cwpline.mind.askhelp.joker.1>Мне не разорваться. Кто хочет побыть моим клоном?</cwpline.mind.askhelp.joker.1>
+  <cwpline.mind.askhelp.joker.2>Требуется помощник. Оплата по договоренности.</cwpline.mind.askhelp.joker.2>
+  <cwpline.mind.askhelp.fearful.1>Мне нельзя отойти... поможет кто-нибудь?</cwpline.mind.askhelp.fearful.1>
+  <cwpline.mind.askhelp.fearful.2>Пожалуйста, помогите кто-нибудь!</cwpline.mind.askhelp.fearful.2>
+  <cwpline.mind.askhelp.crazy.1>Меня приклеило к этому месту! Кто придет?</cwpline.mind.askhelp.crazy.1>
+  <cwpline.mind.askhelp.crazy.2>Кто поможет, с тем поделюсь загадочной консервой!</cwpline.mind.askhelp.crazy.2>
+  <cwpline.mind.askhelp.neutral.1>Мне не отойти. Поможет кто-нибудь?</cwpline.mind.askhelp.neutral.1>
+  <cwpline.mind.askhelp.neutral.2>Мне здесь нужна помощь.</cwpline.mind.askhelp.neutral.2>
+  <cwpline.mind.proposerelief.professional.1>Я здесь уже давно. Пришлите, пожалуйста, смену.</cwpline.mind.proposerelief.professional.1>
+  <cwpline.mind.proposerelief.professional.2>Мне нужна смена. Дела передам как положено.</cwpline.mind.proposerelief.professional.2>
+  <cwpline.mind.proposerelief.laid-back.1>Торчу тут целую вечность. Кто поменяется?</cwpline.mind.proposerelief.laid-back.1>
+  <cwpline.mind.proposerelief.laid-back.2>Смена еще не пришла?</cwpline.mind.proposerelief.laid-back.2>
+  <cwpline.mind.proposerelief.rude.1>С меня хватит. Смените меня кто-нибудь!</cwpline.mind.proposerelief.rude.1>
+  <cwpline.mind.proposerelief.rude.2>Забирайте кто-нибудь, я больше не могу.</cwpline.mind.proposerelief.rude.2>
+  <cwpline.mind.proposerelief.tough.1>Еще продержусь, но пора меняться.</cwpline.mind.proposerelief.tough.1>
+  <cwpline.mind.proposerelief.tough.2>Найдите мне смену, нужно пополнить припасы.</cwpline.mind.proposerelief.tough.2>
+  <cwpline.mind.proposerelief.joker.1>По графику у меня уже выходной.</cwpline.mind.proposerelief.joker.1>
+  <cwpline.mind.proposerelief.joker.2>Смените меня, мне срочно нужен воображаемый кофе.</cwpline.mind.proposerelief.joker.2>
+  <cwpline.mind.proposerelief.fearful.1>Долго я не продержусь... сменит меня кто-нибудь?</cwpline.mind.proposerelief.fearful.1>
+  <cwpline.mind.proposerelief.fearful.2>Кто-нибудь, смените меня, пожалуйста!</cwpline.mind.proposerelief.fearful.2>
+  <cwpline.mind.proposerelief.crazy.1>Надоело! Пусть теперь кто-то другой!</cwpline.mind.proposerelief.crazy.1>
+  <cwpline.mind.proposerelief.crazy.2>Кто хочет попробовать? Твоя очередь!</cwpline.mind.proposerelief.crazy.2>
+  <cwpline.mind.proposerelief.neutral.1>Я тут уже достаточно. Кто сменит?</cwpline.mind.proposerelief.neutral.1>
+  <cwpline.mind.proposerelief.neutral.2>Мне нужна смена.</cwpline.mind.proposerelief.neutral.2>
+  <cwpline.mind.ack.yes.professional.1>Есть.</cwpline.mind.ack.yes.professional.1>
+  <cwpline.mind.ack.yes.professional.2>Понятно, выполняю.</cwpline.mind.ack.yes.professional.2>
+  <cwpline.mind.ack.yes.laid-back.1>Конечно.</cwpline.mind.ack.yes.laid-back.1>
+  <cwpline.mind.ack.yes.laid-back.2>Без проблем.</cwpline.mind.ack.yes.laid-back.2>
+  <cwpline.mind.ack.yes.rude.1>...Ладно.</cwpline.mind.ack.yes.rude.1>
+  <cwpline.mind.ack.yes.rude.2>Да, да.</cwpline.mind.ack.yes.rude.2>
+  <cwpline.mind.ack.yes.tough.1>Предоставь это мне.</cwpline.mind.ack.yes.tough.1>
+  <cwpline.mind.ack.yes.tough.2>Принято.</cwpline.mind.ack.yes.tough.2>
+  <cwpline.mind.ack.yes.joker.1>Всегда к услугам!</cwpline.mind.ack.yes.joker.1>
+  <cwpline.mind.ack.yes.joker.2>Уже иду, капитан!</cwpline.mind.ack.yes.joker.2>
+  <cwpline.mind.ack.yes.fearful.1>Х-хорошо.</cwpline.mind.ack.yes.fearful.1>
+  <cwpline.mind.ack.yes.fearful.2>И-иду.</cwpline.mind.ack.yes.fearful.2>
+  <cwpline.mind.ack.yes.crazy.1>Да!</cwpline.mind.ack.yes.crazy.1>
+  <cwpline.mind.ack.yes.crazy.2>Ха! Наконец-то!</cwpline.mind.ack.yes.crazy.2>
+  <cwpline.mind.ack.yes.neutral.1>Принято.</cwpline.mind.ack.yes.neutral.1>
+  <cwpline.mind.ack.yes.neutral.2>Понятно.</cwpline.mind.ack.yes.neutral.2>
+  <cwpline.mind.ack.feared.professional.1>[room]: там враги... понятно, буду действовать осторожно.</cwpline.mind.ack.feared.professional.1>
+  <cwpline.mind.ack.feared.professional.2>Понятно. [room]: сначала проверю, потом зайду.</cwpline.mind.ack.feared.professional.2>
+  <cwpline.mind.ack.feared.laid-back.1>[room]: там кто-то есть... ладно.</cwpline.mind.ack.feared.laid-back.1>
+  <cwpline.mind.ack.feared.laid-back.2>Эх, [room]. Ладно.</cwpline.mind.ack.feared.laid-back.2>
+  <cwpline.mind.ack.feared.rude.1>[room]: там враги, а посылаете меня? ...Ладно.</cwpline.mind.ack.feared.rude.1>
+  <cwpline.mind.ack.feared.rude.2>Тьфу. [room]. Ладно.</cwpline.mind.ack.feared.rude.2>
+  <cwpline.mind.ack.feared.tough.1>[room]: враги? Отлично.</cwpline.mind.ack.feared.tough.1>
+  <cwpline.mind.ack.feared.tough.2>[room]: иду. Пусть только сунутся.</cwpline.mind.ack.feared.tough.2>
+  <cwpline.mind.ack.feared.joker.1>[room]? Там же враги... конечно, поработаю приманкой.</cwpline.mind.ack.feared.joker.1>
+  <cwpline.mind.ack.feared.joker.2>[room], значит... напишите за меня завещание.</cwpline.mind.ack.feared.joker.2>
+  <cwpline.mind.ack.feared.fearful.1>[room]... мне обязательно туда идти? Есть.</cwpline.mind.ack.feared.fearful.1>
+  <cwpline.mind.ack.feared.fearful.2>[room]: там враг... х-хорошо, иду.</cwpline.mind.ack.feared.fearful.2>
+  <cwpline.mind.ack.feared.crazy.1>[room]: враги? Обалденно!</cwpline.mind.ack.feared.crazy.1>
+  <cwpline.mind.ack.feared.crazy.2>[room]! Встречайте меня!</cwpline.mind.ack.feared.crazy.2>
+  <cwpline.mind.ack.feared.neutral.1>Это обязательно?.. Есть.</cwpline.mind.ack.feared.neutral.1>
+  <cwpline.mind.ack.feared.neutral.2>[room]: враги... хорошо, иду.</cwpline.mind.ack.feared.neutral.2>
+</infotexts>

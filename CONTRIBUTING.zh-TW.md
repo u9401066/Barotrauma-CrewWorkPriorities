@@ -206,9 +206,28 @@ namespace CrewWorkPriorities
 （`Escort.CreateObjectivePrefix`）中建立工作目標。再次下達同一道指令時，原版會在呼叫 `CreateObjective` **之前**，
 先從 `CurrentOrders` 移除舊指令。所以要找正在執行的目標，請自己另外記錄。
 
+### 新增一種語言
+
+語言只是資料：表裡的一列加上它的檔案，程式裡沒有寫死任何語言。
+
+1. **表裡的一列。**在 `CrewWorkPriorities/Texts/Languages.xml` 加一個 `<language>`，檔案開頭的註解說明每個屬性。`name` 是遊戲自己對這種語言的
+   名稱（遊戲 `Content/Texts/<語言>` 檔案裡的 `language="…"`），`file` 是 CWP 檔名裡用的字，`native` 是設定視窗顯示的名字。還沒翻完時不要寫 `complete`。
+2. **設定視窗。**把 `Texts/Settings/Labels.English.xml` 和 `Menu.English.xml` 複製成 `….<file>.xml`，改掉開頭的 `language="…"`，翻譯標籤之間的文字。
+   標籤和 `[方括號裡的字]` 不要動。
+3. **船員的台詞。**每個 `Texts/Lines/*.English.xml`（`Said` 除外）和 `Texts/English.xml`（指令輪盤的指令）也一樣。
+4. **寫在程式裡的台詞。**`python tools/texts.py missing <file> said > todo.tsv` 會列出來（鍵、繁體中文、位置、`[0]`、`[1]` 是什麼、英文）；把
+   `鍵<TAB>譯文` 一行一句寫好，用 `python tools/texts.py fill <file> done.tsv` 交回去，它會寫出 `Said.<file>.xml` 和 `filelist.xml` 的那一行。
+   把 `said` 換成 `log` 就是翻譯 F3 和紀錄檔，這部分可以不做。
+5. **`filelist.xml`。**每個複製出來的檔案加一行 `<Text file="…" />`。
+6. **進遊戲看。**檔案都在，視窗的「Language / 語言」清單裡就會有它。缺的文字先用那一列的 `fallback` 語言，再用英文，所以沒翻完也能試用，甚至發行。
+7. **宣告翻完了。**除了 F3 之外都有就寫 `complete="lines"`（連 F3 也有就寫 `complete="true"`）：之後每句新文字，發行前都會檢查有沒有。
+
+不用這些工具也能幫忙：開 pull request 或 issue 附上一個翻好的檔案就很歡迎，只改一句也可以。玩家、物品和房間的名稱來自遊戲或模組，不在這裡翻譯。
+
 ## 程式風格
 
-- 註解和 `<summary>` 用英文；遊戲內的文字（名稱、bot 對話、主控台、設定說明）全部用繁體中文。
+- 註解和 `<summary>` 用英文；遊戲內的文字（名稱、bot 對話、主控台、設定說明）在程式裡用繁體中文寫，玩家看到的是自己選的語言
+  （[語言](docs/ARCHITECTURE.zh-TW.md#核心概念)）。
 - 註解說明**為什麼**這樣寫，特別是為了避開原版行為的程式，不要只是重複程式碼的意思。
 - 維持現有寫法：縮排 4 個空格，大括號獨立一行，型別很明顯時用 `var`。檔案使用不含 BOM 的 UTF-8。
 - 檔案最多 400 行，檔名是 `Type.cs` 或 `Type.Part.cs`。細節請看[程式架構](docs/ARCHITECTURE.zh-TW.md#檔案)。

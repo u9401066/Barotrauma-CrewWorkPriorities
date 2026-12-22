@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.stations.watch.parked>呼び出されたので、[gun]の当直はしばらく空きます。</cwpline.stations.watch.parked>
+  <cwpline.stations.suit.deferred>まだ砲座に残ります。この部屋が本当に浸水してきたら、潜水服を取りに行きます。</cwpline.stations.suit.deferred>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.helm.none>舵を取れる人がいません：[reason]。必要なら誰かに指示してください。</cwpline.helm.none>
+  <cwpline.gun.none>[turret]につける人がいません：[reason]。</cwpline.gun.none>
+</infotexts>

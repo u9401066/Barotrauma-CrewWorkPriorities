@@ -140,6 +140,8 @@ namespace CrewWorkPriorities
             }
         }
 
+        private static void Say(Verdict v, LineText text) => Say(v, text.Noted());
+
         private static void Say(Verdict v, string text)
         {
             var speaker = v.By != null && !v.By.Removed && !v.By.IsIncapacitated ? v.By : Character.CharacterList.FirstOrDefault(c => Config.IsManagedBot(c) && !c.IsIncapacitated);

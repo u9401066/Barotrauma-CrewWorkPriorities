@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwplog.c32080a3>一帶</cwplog.c32080a3>
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwplog.3b54c445>、泡沫手榴彈</cwplog.3b54c445>
+  <cwplog.44d6bfcf>危急：[0] → [1][2]</cwplog.44d6bfcf>
+  <cwplog.979fbb69>允許珍貴工具（[0]）</cwplog.979fbb69>
+  <cwplog.f486a158>未設定珍貴工具</cwplog.f486a158>
+  <!-- DamageControl/Assessment/DamageControl.Ledger.cs -->
+  <cwplog.0dd7a12d>[0] 一帶空氣 [1]</cwplog.0dd7a12d>
+  <cwplog.45bfb48b>電池沒電了</cwplog.45bfb48b>
+  <cwplog.5af1f3a0>全船已經過重</cwplog.5af1f3a0>
+  <cwplog.7fbfbb96>全船 [0]後過重</cwplog.7fbfbb96>
+  <cwplog.8667d2cf>[0] [1]淹滿</cwplog.8667d2cf>
+  <cwplog.967e5977>全船 [0]後到壓壞深度</cwplog.967e5977>
+  <cwplog.c361726c>電池 [0]後沒電</cwplog.c361726c>
+  <cwplog.d1c7d422>[0] 一帶空氣不夠了</cwplog.d1c7d422>
+  <cwplog.f8ca64a2>沒有電池，反應爐也沒在發電</cwplog.f8ca64a2>
+  <cwplog.fddc0b5d>全船已到壓壞深度</cwplog.fddc0b5d>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwplog.044c17fe>供電中斷：[0] 損毀，[1] 台泵浦/製氧機斷電 → 這些電箱優先修（其他損毀電箱排在後面）</cwplog.044c17fe>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwplog.0fa440db>上一位</cwplog.0fa440db>
+  <cwplog.7d208294>，保留 [0] 的溫度範圍（最佳 [1]–[2]）</cwplog.7d208294>
+  <cwplog.a0ed08a7>[0][1]，玩家不在控制台 → 交給 [2] 接手（只清「玩家用過」[3]）</cwplog.a0ed08a7>
+  <!-- DamageControl/Assessment/DamageControl.Sources.cs -->
+  <cwplog.3d64ecf7>發電機沒燃料</cwplog.3d64ecf7>
+  <cwplog.8636643b>發電機沒在發電</cwplog.8636643b>
+  <cwplog.f4e2adc1>[0]（[1]，在 [2]）</cwplog.f4e2adc1>
+  <!-- DamageControl/Assessment/DamageControl.Starved.cs -->
+  <cwplog.034e7b81>沒缺電</cwplog.034e7b81>
+  <cwplog.1366acd5>反應爐沒在發電</cwplog.1366acd5>
+  <cwplog.31eb2889>沒有電源接頭</cwplog.31eb2889>
+  <cwplog.3cdb4bf3>過載</cwplog.3cdb4bf3>
+  <cwplog.3e25cede>電源停了</cwplog.3e25cede>
+  <cwplog.4500b024>電源沒有出力</cwplog.4500b024>
+  <cwplog.5af077b6>[0]，供電 [1] kW</cwplog.5af077b6>
+  <cwplog.5f499a58>線路太長，沒有走完</cwplog.5f499a58>
+  <cwplog.6674795d>負載 [0] &gt; 供電 [1] kW</cwplog.6674795d>
+  <cwplog.93b57ae6>接不到任何電源</cwplog.93b57ae6>
+  <cwplog.9d439402>負載 [0]、供電 [1] kW</cwplog.9d439402>
+  <cwplog.ab0a4c3a>[0]（[1]）缺電 [2] 秒：原因 [3][4]</cwplog.ab0a4c3a>
+  <cwplog.bca9a268>沒電源</cwplog.bca9a268>
+  <cwplog.d2e63b2a>接得到電源，路上沒有壞掉或開著的</cwplog.d2e63b2a>
+  <cwplog.d52ceedb>電池沒電</cwplog.d52ceedb>
+  <cwplog.d9be555a>開關關著（設計）</cwplog.d9be555a>
+  <cwplog.df4304dc>斷線</cwplog.df4304dc>
+  <cwplog.df439373>繼電器開著</cwplog.df439373>
+  <!-- DamageControl/Assessment/DamageControl.StarvedWalk.cs -->
+  <cwplog.54921618>[0] 由 [1] 控制，在 [2]</cwplog.54921618>
+  <cwplog.5eedcebf>[0] 損壞，在 [1]</cwplog.5eedcebf>
+  <cwplog.787af518>[0]，在 [1]</cwplog.787af518>
+  <cwplog.8909c3ac>[0] 跳脫，在 [1]</cwplog.8909c3ac>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwplog.229e0167>→ 有人在的房間，算救命的工作</cwplog.229e0167>
+  <cwplog.447b5468>→ 沒有人在，算一般工作（船上的先）</cwplog.447b5468>
+  <cwplog.7339a841>哨站：[0]（破洞 [1]、淹水過半 [2] 間）[3]｜船的損管不受影響</cwplog.7339a841>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwplog.5ad8f5d4>進水（破洞 [0]、淹水過半 [1]/[2] 間）→ 全員先穿潛水衣，下水照常搶修</cwplog.5ad8f5d4>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwplog.0148e70d>[0]，[1] 條命</cwplog.0148e70d>
+  <cwplog.1f175065>[0] 人在缺氧倒數 [1] 秒</cwplog.1f175065>
+  <cwplog.86b870ce>[0]缺電（斷線：[1] [2]%）→ [3] 去修（[4]）</cwplog.86b870ce>
+  <cwplog.ee52d725>[0] 修好了（[1]；[2]應該有電了）</cwplog.ee52d725>
+  <cwplog.f6909cff>修電</cwplog.f6909cff>
+  <!-- DamageControl/Dispatch/Dispatch.AirNeed.cs -->
+  <cwplog.137b2f88>空氣在倒數（[0]），[1] [2]：沒派人（機制：空氣需求）</cwplog.137b2f88>
+  <cwplog.28db9977>壞了（0%）</cwplog.28db9977>
+  <cwplog.2c4598a9>沒電（[0]）</cwplog.2c4598a9>
+  <cwplog.3fa3c80a>壞了，可是泡在水裡要先抽水</cwplog.3fa3c80a>
+  <cwplog.5c1ca9a6>[0] 沒電（[1] 沒在供電）</cwplog.5c1ca9a6>
+  <cwplog.5f0767ee>空氣在倒數（[0]），[1] → 啟動損管派人（機制：空氣需求）</cwplog.5f0767ee>
+  <cwplog.7d1f47c2>磨損（[0]%，出力約 [1]%）</cwplog.7d1f47c2>
+  <cwplog.81d567f5>壞了，可是不算關鍵裝置</cwplog.81d567f5>
+  <cwplog.b1f6a4a7>壞了但還沒人發現</cwplog.b1f6a4a7>
+  <cwplog.e0f72222>沒電（原因還沒判出）</cwplog.e0f72222>
+  <!-- DamageControl/Dispatch/Dispatch.PowerFeed.cs -->
+  <cwplog.04e90975>只回報（反應爐壞了，修理是損管的工作）</cwplog.04e90975>
+  <cwplog.1319b962>交給反應爐主人上電</cwplog.1319b962>
+  <cwplog.151cbe9a>只回報（反應爐主人關閉）</cwplog.151cbe9a>
+  <cwplog.183e0c00>電池沒電 → 等充電工作（反應爐有餘量時）</cwplog.183e0c00>
+  <cwplog.1aa4e476>只回報（接不到電源，要接線）</cwplog.1aa4e476>
+  <cwplog.2200c473>[0] 沒燃料 → 交給換燃料（從存貨拿）</cwplog.2200c473>
+  <cwplog.29012de8>[0]（[1]）缺電（[2][3]）→ [4]</cwplog.29012de8>
+  <cwplog.3022e8bf>只回報（反應爐關著或由電路控制）</cwplog.3022e8bf>
+  <cwplog.47139384>[0] 關著 → 問玩家，不自己開</cwplog.47139384>
+  <cwplog.5d2d69bd>派人修 [0]（工作板）</cwplog.5d2d69bd>
+  <cwplog.60221bd1>交給反應爐主人改回自動（自動會跟著負載）</cwplog.60221bd1>
+  <cwplog.ac7affeb>只回報（不是反應爐供電）</cwplog.ac7affeb>
+  <cwplog.acbc5193>自檢：缺電有人處理（powerfeed）開著，但缺電原因診斷（starvedwhy）關著 → 斷線不修、繼電器不問、電源停不交出去，只剩電池充電</cwplog.acbc5193>
+  <cwplog.bc8ef455>只回報（玩家最後手動設定，不碰）</cwplog.bc8ef455>
+  <cwplog.c8cf7e1c>只回報（沒有壞，可能跳脫）</cwplog.c8cf7e1c>
+  <cwplog.dbff8392>只回報（哨站的反應爐由玩家操作）</cwplog.dbff8392>
+  <cwplog.dfaa981f>只回報</cwplog.dfaa981f>
+  <cwplog.ee160f65>損管已經派人修 [0]</cwplog.ee160f65>
+  <cwplog.f5273ad7>只回報（反應爐沒有燃料，船上也沒有燃料棒）</cwplog.f5273ad7>
+  <cwplog.fd55e13e>只回報（反應爐已經是自動控制）</cwplog.fd55e13e>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwplog.59e98379>損管調度</cwplog.59e98379>
+  <cwplog.f2d6c6e2>指派：交給原版（工作板關、影子模式，或損管本回合交給原版）</cwplog.f2d6c6e2>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwplog.16572df8>走不到 [0]#[1]（[2]）</cwplog.16572df8>
+  <cwplog.5dc6fdf1>開關進了火焰範圍</cwplog.5dc6fdf1>
+  <cwplog.ac4ac02b>按了 [0] 次都沒關上</cwplog.ac4ac02b>
+  <cwplog.e12406ed>按了 [0] 次都沒打開</cwplog.e12406ed>
+  <cwplog.f4f7a55c>門不讓寫：[0]</cwplog.f4f7a55c>
+  <cwplog.fc979758>走到了還是按不到</cwplog.fc979758>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwplog.a281e517>[0] 沒關上 [1]：[2]（[3] 秒內不再派）</cwplog.a281e517>
+  <!-- DamageControl/Doors/DoorControl.Fire.cs -->
+  <cwplog.219ebede>[0]（在做 [1]）</cwplog.219ebede>
+  <cwplog.3ca53ea0>[0] 關上後又被打開（[1]）→ [2] 秒後再關</cwplog.3ca53ea0>
+  <cwplog.5ac38d5e>不知道是誰</cwplog.5ac38d5e>
+  <cwplog.d783e1f2>關門隔火：[0] 關上後又被打開（[1]）→ [2] 秒後再關</cwplog.d783e1f2>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwplog.ae49f3c8>關門隔火：[0] 的火打不贏、火裡沒人 → [1] 去關 [2]（按 [3]）</cwplog.ae49f3c8>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwplog.29eb3ece>要從這裡經過</cwplog.29eb3ece>
+  <cwplog.3e24e5e6>[0] 的關門工作撤回：[1] [2]（[3] 不關了）</cwplog.3e24e5e6>
+  <cwplog.480dd0c4>還在淹水的那一區</cwplog.480dd0c4>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwplog.bf564d0a>[0] 的工作結束出錯（[1]）</cwplog.bf564d0a>
+  <cwplog.c7835110> ← [0]想[1]（[2] [3]）</cwplog.c7835110>
+  <!-- DamageControl/Fire/AIObjectiveLeaveFire.cs -->
+  <cwplog.4d6137cc>[0] 再進 [1] 撐不住（約 [2] 秒昏迷，進出要 [3] 秒）→ 留在安全處，命令 [4] 先等</cwplog.4d6137cc>
+  <cwplog.9edb40b3>[0] 去 [1] 的路在火裡停住 [2] 秒（原版走路 3 秒才放棄）→ 換一間</cwplog.9edb40b3>
+  <cwplog.e4b9b3fa>[0] 撐得住了或火滅了 → 回去執行命令 [1]</cwplog.e4b9b3fa>
+  <cwplog.f98c4d9d>[0] 去 [1] 的路一直走不通 → 交給原版找安全處 [2] 秒</cwplog.f98c4d9d>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwplog.5903bd3c>[0] 沒放成（[1][2]）→ [3] 秒後再看</cwplog.5903bd3c>
+  <cwplog.5e6b3ddd>每個架子都有能用的滅火器</cwplog.5e6b3ddd>
+  <cwplog.96a0393d>，那支被別人拿走了</cwplog.96a0393d>
+  <cwplog.b85c076d>滅火器整備</cwplog.b85c076d>
+  <cwplog.e95ac7fe>，一直在做別的，租約逾時</cwplog.e95ac7fe>
+  <cwplog.f78befed>火滅後檢查：[0]</cwplog.f78befed>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwplog.a2b64e51>[0] 第 [1] 個人：沒人能去（[2]）</cwplog.a2b64e51>
+  <cwplog.b3e9207a>原因不明</cwplog.b3e9207a>
+  <!-- DamageControl/Fire/FireFighting.Clock.cs -->
+  <cwplog.93b385dd>[0] 火寬 [1] px，代理時鐘 [2] 秒（[3]）</cwplog.93b385dd>
+  <cwplog.b15c7f43>[0]，取上限</cwplog.b15c7f43>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwplog.f2942237>火警：[0]（火勢 [1]px）→ 滅火班 [2]/[3] 人（能用的滅火器 [4] 支）：[5]</cwplog.f2942237>
+  <!-- DamageControl/Fire/FireSafety.Contain.cs -->
+  <cwplog.1d12f650>圍堵 [0]：[1] 先離開隔間（去 [2]）</cwplog.1d12f650>
+  <!-- DamageControl/Fire/FireSafety.Reactor.cs -->
+  <cwplog.14347d8f>[0] 剛退出火場，火沒變小前不再去碰控制台</cwplog.14347d8f>
+  <cwplog.1bf407fc>[0] 已經碰過，等自動控溫</cwplog.1bf407fc>
+  <cwplog.20572d7d>不去（等火小一點或換人）</cwplog.20572d7d>
+  <cwplog.2c4baf1c>反應爐控制台在火焰範圍外，[0] 去的路上要穿過火約 [1] 秒、撐得住約 [2] 秒 → [3]</cwplog.2c4baf1c>
+  <cwplog.3fc91147>約 [0] 秒後熔毀，</cwplog.3fc91147>
+  <cwplog.4c2d544c>反應爐控制台在火焰範圍內（火 [0]px）→ [1]</cwplog.4c2d544c>
+  <cwplog.5c04ae38>穿過去操作</cwplog.5c04ae38>
+  <cwplog.8ad74cef>等火滅了再操作</cwplog.8ad74cef>
+  <cwplog.aeb128c7>[0]有人在控制台約 [1] 秒能降回範圍，[2] 留在控制台操作（撐得住約 [3] 秒，進出要 [4] 秒）</cwplog.aeb128c7>
+  <cwplog.c2f8bc3d>[0][1] 來不及或撐不住（在控制台約 [2] 秒、撐得住約 [3] 秒）→ 不去</cwplog.c2f8bc3d>
+  <cwplog.f07c99c3>已經在自動控溫，[0] 不用再去碰</cwplog.f07c99c3>
+  <cwplog.fa4c2235>[0][1] 碰一下交給自動控溫（到那裡時火約 [2]px，撐得住約 [3] 秒，進出要 [4] 秒）</cwplog.fa4c2235>
+  <!-- DamageControl/Fire/FireSafety.Verdict.cs -->
+  <cwplog.1313d717>滅火器剩的量不夠（約 [0] 秒）</cwplog.1313d717>
+  <cwplog.2c249776>[0]：[1] 人噴了 [2] 秒沒變小（[3]px/s）→ 加派到 [4] 人（最多 [5]）</cwplog.2c249776>
+  <cwplog.4c2fa20c>（加派 [0] 人，[1]/[2]）</cwplog.4c2fa20c>
+  <cwplog.8cf389c2>[0]：火 [1]px／[2] 團，[3] → 打不贏，隔間裡的人先出來、再關門隔絕</cwplog.8cf389c2>
+  <cwplog.94c22870>沒有人能安全地過去</cwplog.94c22870>
+  <cwplog.e8b50819>[0] 人噴了 [1] 秒[2]，門 [3] 約 [4] 秒後在火焰範圍內（裡面的人出來要 [5] 秒）→ 現在就圍堵</cwplog.e8b50819>
+  <cwplog.ee48da91>[0] 人噴了 [1] 秒[2]，噴到的火沒有變小（[3]px/s）</cwplog.ee48da91>
+  <!-- DamageControl/Fire/FireSafety.Watch.cs -->
+  <cwplog.1801de39>所在的 [0] 火在變大，[1] 秒內就燒到這裡 → 先退出</cwplog.1801de39>
+  <cwplog.d48533d1>原版找安全處正把它往火裡帶（[0] 秒後進火焰範圍、[1] 秒內穿不過去）→ 改由 CWP 帶出去</cwplog.d48533d1>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwplog.36115619>[0] 在火焰範圍內 [1] 秒（[2]，火 [3]px，燒傷 [4]/s，約 [5] 秒昏迷，出去要 [6] 秒）→ 退出[7]</cwplog.36115619>
+  <cwplog.9fe51014>[0] 在火焰範圍內，照現在的走法 [1] 秒後還在火裡（[2]，火 [3]px）→ 不等 [4] 秒，先退出</cwplog.9fe51014>
+  <cwplog.ced41709>火場安全</cwplog.ced41709>
+  <cwplog.fc4b2bd9>（撐不住）</cwplog.fc4b2bd9>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwplog.34c3a234>（先去拿）</cwplog.34c3a234>
+  <cwplog.39c03ecd>泡沫手榴彈：[0][1] → [2] 搆不到的破洞（焊槍和水位都到不了）</cwplog.39c03ecd>
+  <cwplog.a76dfd0e>泡沫手榴彈：[0][1] → [2] 附近破洞 [3] 個</cwplog.a76dfd0e>
+  <cwplog.eeea2fbc>泡沫手榴彈</cwplog.eeea2fbc>
+  <!-- DamageControl/Pressure/PressureDoors.Compartments.cs -->
+  <cwplog.0d0bbc22>，關門保乾只關已經淹滿受壓的那一區（不看 doorhorizon 預測）</cwplog.0d0bbc22>
+  <cwplog.51f19af0>潛水衣路線（&lt;SuitRun enabled&gt;）關著，沒有水壓預測 → [0]</cwplog.51f19af0>
+  <cwplog.82fed691>不會提早撤離[0]</cwplog.82fed691>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwplog.54429a1d>撤離關門</cwplog.54429a1d>
+  <cwplog.92206efe>[0]一帶 已淨空 → 關門保乾：[1]（乾側 [2] 人，船 [3] 命）→ [4]</cwplog.92206efe>
+  <cwplog.d7bb2186>[0] 關上了 [1]（關門保乾）</cwplog.d7bb2186>
+  <!-- DamageControl/Pressure/PressureDoors.Players.cs -->
+  <cwplog.e582a993>[0] 不關：玩家 [1] 還在濕的那一邊 → 只喊</cwplog.e582a993>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwplog.05642df8>[0] 等 [1] 離開門口超過 [2] 秒 → [3]</cwplog.05642df8>
+  <cwplog.06e95369>[0] 保持開著：[1] 要從這裡[2]</cwplog.06e95369>
+  <cwplog.0be57690>玩家 [0]</cwplog.0be57690>
+  <cwplog.72009c0e>隔艙規則現在不關（水還不夠多），先開著</cwplog.72009c0e>
+  <cwplog.854efe0b>經過</cwplog.854efe0b>
+  <cwplog.aa70501a>[0] 不關：玩家 [1] 在那一區、門邊或剛動過這扇門</cwplog.aa70501a>
+  <cwplog.b5d6ef7b>出來</cwplog.b5d6ef7b>
+  <cwplog.b8477032>交給隔艙規則</cwplog.b8477032>
+  <!-- DamageControl/Reactor/AIObjectiveFuelWatch.cs -->
+  <cwplog.26c8c90b>走不到反應爐</cwplog.26c8c90b>
+  <cwplog.ecf47b45>被叫去做別的</cwplog.ecf47b45>
+  <!-- DamageControl/Reactor/AIObjectiveLeaveBlast.cs -->
+  <cwplog.74b08e3f>[0] 穿過火去 [1] 撐不住、被帶回來 → [2] 秒內不再穿過火</cwplog.74b08e3f>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwplog.28da70d3>拿不到備用燃料棒</cwplog.28da70d3>
+  <cwplog.5fdcfff7>反應爐壞了</cwplog.5fdcfff7>
+  <cwplog.6b8120c1>已經沒有多的燃料棒</cwplog.6b8120c1>
+  <cwplog.77849f0d>燃料棒已經有人放進去了</cwplog.77849f0d>
+  <cwplog.8afe5e91>備用燃料棒被別人拿走了</cwplog.8afe5e91>
+  <cwplog.fa694060>備用燃料棒不見了</cwplog.fa694060>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwplog.068c92ee>關機自己降溫</cwplog.068c92ee>
+  <cwplog.2757cdd5>就算有人在控制台手動，也要約 [0] 秒才降回範圍</cwplog.2757cdd5>
+  <cwplog.37ae6ab4>自動控溫</cwplog.37ae6ab4>
+  <cwplog.47475887>，正在撤離</cwplog.47475887>
+  <cwplog.7e3bcb54>[0] [1]（不用撤離）、</cwplog.7e3bcb54>
+  <cwplog.821e9a37>[0] 在 [1] 的爆炸範圍內（[2]px，[3]），約 [4] 秒後熔毀 → 撤離[5]</cwplog.821e9a37>
+  <cwplog.8853766f>[0]：[1] [2] 秒，分裂率 [3]→[4]、溫度 [5]→[6]，[7]</cwplog.8853766f>
+  <cwplog.88a1ef6d>控制台操作後分裂率和溫度都降不下來</cwplog.88a1ef6d>
+  <cwplog.9a1b0bf4>在控制台前</cwplog.9a1b0bf4>
+  <cwplog.af527967>降不下來</cwplog.af527967>
+  <cwplog.b5aa825c>（出口要穿過火，趁還過得去先走）</cwplog.b5aa825c>
+  <cwplog.b744a449>（自動控溫）</cwplog.b744a449>
+  <cwplog.bc5fc8f7>正在去控制台</cwplog.bc5fc8f7>
+  <cwplog.c84a7056> → 重新評估能不能救</cwplog.c84a7056>
+  <cwplog.cf52d697>熔毀撤離</cwplog.cf52d697>
+  <cwplog.d7394e0e>[0] 約 [1] 秒後熔毀，現在沒人能安全地救（接手人 [2][3]）→ 範圍內的人照走出去要的時間撤離</cwplog.d7394e0e>
+  <cwplog.e08ce5f1>[0] 約 [1] 秒後熔毀 → [2] 來得及降回範圍（手動約 [3] 秒）；範圍內除了 [4]，其他人照走出去要的時間撤離（降回範圍就不用）</cwplog.e08ce5f1>
+  <cwplog.e2dce3d3>又降下來了[0]</cwplog.e2dce3d3>
+  <cwplog.e37526ad>[0] 約 [1] 秒後熔毀 → [2]來得及降回範圍（約 [3] 秒，不用人操作）；[4]範圍內其他人照走出去要的時間撤離（降回範圍就不用）</cwplog.e37526ad>
+  <cwplog.f83144fe>[0]@[1] 約 [2] 秒後熔毀，救不回來（[3]）→ 爆炸範圍 [4]px（加 [5]）內的人撤離</cwplog.f83144fe>
+  <!-- DamageControl/Reactor/ReactorFuel.Errand.cs -->
+  <cwplog.6843d9c1>燃料管理</cwplog.6843d9c1>
+  <cwplog.eb118ad2>租約到期</cwplog.eb118ad2>
+  <!-- DamageControl/Reactor/ReactorFuel.Job.cs -->
+  <cwplog.26909fac>[0]：[1] 沒換成（[2]）→ [3] 秒後再看</cwplog.26909fac>
+  <cwplog.46e8430a>超過 [0] 秒</cwplog.46e8430a>
+  <cwplog.87ad4e2f>玩家在操作反應爐</cwplog.87ad4e2f>
+  <cwplog.e1fe4fdf>租約逾時（[0]）</cwplog.e1fe4fdf>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerReport.cs -->
+  <cwplog.0ae773c6>；玩家最後手動設定，不覆蓋</cwplog.0ae773c6>
+  <cwplog.29afbbaf>[0]：主人 [1]：[2] → [3]（船，[4] 條命）[5]</cwplog.29afbbaf>
+  <cwplog.cd9582ca>[0]：唯一主人：[1]（[2]）</cwplog.cd9582ca>
+  <cwplog.e5514a19>[0]：唯一主人：[1]（[2]）｜[3] → 讓出（反應爐改自動）</cwplog.e5514a19>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwplog.d32d8bce>[0]：主人 [1] 改回自動控制（玩家沒有手動設定）</cwplog.d32d8bce>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwplog.2ebff4e8>[0] 沒把 [1]（[2]%）放進 [3]（[4]）→ 留給整理</cwplog.2ebff4e8>
+  <cwplog.457ea092>[0] 拿出來的 [1] 找不到地方放（[2]）→ 先帶在身上，留給整理</cwplog.457ea092>
+  <cwplog.c004ca35>[0] 一直有別的事，[1]（[2]%）先帶在身上 → 留給整理</cwplog.c004ca35>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenTick.cs -->
+  <cwplog.f7e0f6b9>回去換燃料棒</cwplog.f7e0f6b9>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwplog.082ec5f2>[0] 剩 [1]%[2]</cwplog.082ec5f2>
+  <cwplog.1f60ba68>船上沒有還能燒的燃料棒（剩 [0]% 以上）</cwplog.1f60ba68>
+  <cwplog.492f68ab>沒人有空去換</cwplog.492f68ab>
+  <cwplog.7a231821>沒有燃料了</cwplog.7a231821>
+  <cwplog.9755d7da>[0] [1]，[2] → 燒完就會停電，請補貨</cwplog.9755d7da>
+  <cwplog.a58ecfe7>船上沒有能用的備用燃料棒（[0]% 以上）</cwplog.a58ecfe7>
+  <cwplog.a8f5ad0c>[0] [1]，[2]（稍後再試）</cwplog.a8f5ad0c>
+  <cwplog.d780b320>（約 [0] 秒燒完）</cwplog.d780b320>
+  <!-- DamageControl/Recovery/Recovery.cs -->
+  <cwplog.7884b560>收尾 [0]</cwplog.7884b560>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwplog.7c8bae94>[0] 放棄從船外焊 [1] 的破洞：[2][3]</cwplog.7c8bae94>
+  <cwplog.837ee2f3> → 回船</cwplog.837ee2f3>
+  <cwplog.f877188f>[0] 沒去成（[1] 的破洞）：[2]</cwplog.f877188f>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwplog.702a2b5d>維修規則</cwplog.702a2b5d>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwplog.7c5ffbb8>[0] → [1] 的破洞（離地板 [2]px，從裡面搆不到）：穿潛水衣從船外焊</cwplog.7c5ffbb8>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwplog.060d0e9d>[0] 的破洞旁邊有[1] → 危害還在時不派人去補</cwplog.060d0e9d>
+  <cwplog.0dca5356>搆不到</cwplog.0dca5356>
+  <cwplog.1bc98e36>[0]：[1] 的破洞[2]（離地板 [3]px、瞄準高度 [4]px、距離 [5]px／光束可及 [6]px、原版判定 [7]px、水深 [8]px、[9]）→ [10][11]</cwplog.1bc98e36>
+  <cwplog.42001da8>派人穿潛水衣從船外焊</cwplog.42001da8>
+  <cwplog.5d6cdb0e>丟泡沫手榴彈（危急中）</cwplog.5d6cdb0e>
+  <cwplog.7525594a>[0] 的破洞（離地板 [1]px）：[2]</cwplog.7525594a>
+  <cwplog.76224926>等水位：水深到 [0]px 就游上去焊（約 [1] 秒），在那之前全船不派人去站</cwplog.76224926>
+  <cwplog.76f58542>光束照著也沒進展</cwplog.76f58542>
+  <cwplog.b065a4a7>有命令，照做；</cwplog.b065a4a7>
+  <cwplog.cae8e884>裡面補不了，全船擱置（[0]）</cwplog.cae8e884>
+  <cwplog.d67f90dd>牆上</cwplog.d67f90dd>
+  <cwplog.ff7be525>地板或天花板</cwplog.ff7be525>
+  <!-- DamageControl/Repairs/WeldReach.cs -->
+  <cwplog.13403580>從地板焊</cwplog.13403580>
+  <cwplog.2c5f6a65>等水位</cwplog.2c5f6a65>
+  <cwplog.2d81b749>焊補可及</cwplog.2d81b749>
+  <cwplog.90e39ac4>路走完了還搆不到</cwplog.90e39ac4>
+  <cwplog.b09ec48a>補不了</cwplog.b09ec48a>
+  <cwplog.fc1a9384>游上去焊</cwplog.fc1a9384>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwplog.0927df1f>走過去：沒有路徑</cwplog.0927df1f>
+  <cwplog.22ad98a6>焊補進度</cwplog.22ad98a6>
+  <cwplog.2efdfac6>第二次了 → 3 分鐘內不再派他去</cwplog.2efdfac6>
+  <cwplog.34e51dea>[0]：[1] 的破洞焊了 [2] 秒沒進展（開口 [3]、距離 [4]px／光束可及 [5]px、原版判定 [6]px、離地板 [7]px、[8]、正在 [9]、焊槍到破洞之間先碰到 [10]）→ [11]</cwplog.34e51dea>
+  <cwplog.57bbd3c0>別的東西</cwplog.57bbd3c0>
+  <cwplog.5c8f12c4>焊</cwplog.5c8f12c4>
+  <cwplog.68196fcd>有命令，照做</cwplog.68196fcd>
+  <cwplog.7affcdcb>走過去：走不到</cwplog.7affcdcb>
+  <cwplog.cb677286>[0]（卡住 [1]%）</cwplog.cb677286>
+  <cwplog.df0d3e1b>別的牆（[0]）</cwplog.df0d3e1b>
+  <cwplog.dfacb19b>走過去：路徑走完</cwplog.dfacb19b>
+  <cwplog.e7a891b2>搆不到 → 全船擱置（[0]）</cwplog.e7a891b2>
+  <cwplog.ec15e412>先放下</cwplog.ec15e412>
+  <cwplog.f89f8d69>走過去：走中</cwplog.f89f8d69>
+  <cwplog.fc284ce9>破洞所在的牆</cwplog.fc284ce9>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwplog.07661a07>只影響浮力，先不補[0]</cwplog.07661a07>
+  <cwplog.182d2384>有武器，但這間現在不派更多人</cwplog.182d2384>
+  <cwplog.1b957ec7>已經等了 [0] 秒</cwplog.1b957ec7>
+  <cwplog.1e320075>沒有砲塔打得到：[0]</cwplog.1e320075>
+  <cwplog.2a057842>船 [0]內就保不住、[1] 秒都沒有帶武器的人能去 → 來不及了，照派 [2]</cwplog.2a057842>
+  <cwplog.2b5e807f>[0] 不派去 [1]：[2] [3]（[4]）→ [5]</cwplog.2b5e807f>
+  <cwplog.302a5420>沒有帶武器的人能去清，等配槍、等牠離開或玩家處理</cwplog.302a5420>
+  <cwplog.35f358b7>裡面有</cwplog.35f358b7>
+  <cwplog.4965a991>[0]，但沒有帶武器的人能去補 → 沒帶武器的還是不派，用無線電求援｜[1]</cwplog.4965a991>
+  <cwplog.74e49c3d>[0]（離破洞 [1] 公尺）</cwplog.74e49c3d>
+  <cwplog.7c673b34>只派帶武器的 [0] 去補，其他人等牠離開（[1]）</cwplog.7c673b34>
+  <cwplog.9ea33ecd>沒有帶武器的人能去補，等牠離開或被打掉（[0]）</cwplog.9ea33ecd>
+  <cwplog.b92fc12c>砲塔掩護：[0]</cwplog.b92fc12c>
+  <cwplog.ca69e7a7>[0]、等不了，只派帶武器的 [1][2][3]</cwplog.ca69e7a7>
+  <cwplog.e841ad65>[0]（破洞 [1][2][3]）</cwplog.e841ad65>
+  <cwplog.e8cba0d8>、[0]內會失去</cwplog.e8cba0d8>
+  <cwplog.ea1430ba>破洞外面有</cwplog.ea1430ba>
+  <cwplog.ec16d951>[0]內會失去</cwplog.ec16d951>
+  <cwplog.ecf6025f>，[0] 清敵人</cwplog.ecf6025f>
+  <cwplog.f2d336c1>、只影響浮力</cwplog.f2d336c1>
+  <cwplog.f87f9688>[0]（[1]）先進去清掉，清完再補</cwplog.f87f9688>
+  <cwplog.fc99c42b>射界關閉</cwplog.fc99c42b>
+  <!-- DamageControl/SealGuard/SealGuard.Sinking.cs -->
+  <cwplog.38ff4355>[0] 破洞 [1]</cwplog.38ff4355>
+  <cwplog.6b15ee71>；舊規則看 [0] 秒線會延後</cwplog.6b15ee71>
+  <cwplog.db6ae9e7>船已過重下沉：壓載艙破洞照補（壓壞時鐘 [0]；[1][2]）（機制：補洞安全）</cwplog.db6ae9e7>
+  <!-- DamageControl/SealGuard/SealGuard.cs -->
+  <cwplog.b1c557f3>補洞安全</cwplog.b1c557f3>
+</infotexts>

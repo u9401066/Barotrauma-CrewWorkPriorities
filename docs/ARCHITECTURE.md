@@ -212,6 +212,32 @@ turret: the gunnery planner (`Gunnery.Move` is the only way to reassign). Who is
 **Speech.** Every line goes through `Speech.Say`, with a kind (`Talk`) and a topic (`Topic`). It handles repeats, queues
 and the user's speech level.
 
+**Languages (2.24.0).** `Texts/Languages.xml` is the table of the languages CWP speaks; a language is one row there and its
+text files, no code ([how to add one](../CONTRIBUTING.md#adding-a-language)). Each player chooses his own, or follows his
+game's: `Languages.Choice` is kept on his machine (`ModConfigs/CrewWorkPriorities/language.txt`), chosen in the settings
+window's first row or with `!lang`. The settings window, F3 and the log file of a machine use its `Languages.Here`. The
+server learns each client's game language from vanilla and its choice from the message `cwp.lang` or the chat
+(`PlayerLanguages`, kept per account).
+
+- **The crew's lines, per player.** The bots speak in the server's game language (`Languages.Speech`; in single player the
+  player's). `SpokenLines` hooks vanilla where a chat message goes to one client (`GameServer.SendDirectChatMessage`) and puts
+  the text into his language there, so who hears it, radio range and garbling stay vanilla's. A failure sends the text as it was.
+- **How a text can be said again.** Lines with an id come from `Lines.Get`; older call sites pass a Traditional Chinese literal,
+  often `$"…"` with a reason or a name inside. They stay as they are: `$"…"` at the call binds to a `LineText` overload, which
+  keeps the literal and its values apart (`Phrase`, remembered in `PhraseBook` by the finished text); a line put together
+  before its call says `PhraseBook.Text($"…")`. The literal's own words are its key (`cwptext.<hash>` in
+  `Texts/Lines/Said.*.xml`, `cwplog.<hash>` in `Texts/Log`), so a changed literal can't keep an old text.
+- **A text that arrives finished** (a `?:`, a `+`) is cut into the literals it is made of (`PhraseTexts.Cut.cs`). Names come
+  first (`GameNames`: items, afflictions, rooms, creatures, jobs, people, submarines, stations): a known name is never taken for
+  words of a sentence, and one of the game's is given in the reader's language.
+- **What has no text** is said in the language's fallback, then in English, then as it was built: a line is never lost. In an
+  all Traditional Chinese game none of this runs (`Languages.Wanted`).
+- **F3 and the log file.** Problem and key lines are looked up like the crew's; detail lines only where their literal has a
+  text. The `[CWP …]` tag and the numbers never change ([tags in English](generated/F3-TAGS.md)).
+
+`tools/inspect/Texts.cs` finds the literals by following every spoken or logged text back to its source,
+[`tools/texts.py`](../tools/README.md#the-lines-written-as-literals-2231-2240) keeps the files, the hook's SAID says what is missing.
+
 **Settings.** Each feature's `Settings.Load(SectionReader)` reads its own element. Missing values use defaults, numbers
 stay within their limits, and any attribute nobody reads is reported as a typo. Elements registered by no feature are
 reported too. Saving the file reloads it within a few seconds, and `Config.Loaded` makes the bots' work start over.
@@ -1025,7 +1051,7 @@ files select them; the runtime self-checks print only on failure (`cwp_board che
 | V13 | A faulted stage hands its work to vanilla | lint R31, R36 | 舊路徑 |
 | V14 | Domain pure; Board names no feature | `inspect structure`, lint R13 | — |
 
-The texts and the docs have checks of their own: TEXTS (the three languages have the same keys, a translation's
+The texts and the docs have checks of their own: TEXTS (the languages have the same keys, a translation's
 placeholders are the default text's, every line id is used or listed in `tools/texts-families.txt`), HISTORY (moved
 changelog sections are the tag's text), STEAM (the Workshop texts' lengths) and DOCGEN (the generated docs are what the
 code makes). [tools/README](../tools/README.md) has the selection table.
@@ -1450,6 +1476,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim` (held while the job's holder is the bot; the lapse cancels the run) | With `jobswave2` off, the legacy run of carry-back, upkeep, empties and fabricator clearing holds the 2.22.6 errand claim again (2.22.7 review) |
 | `BoardJobs.JobBudget` (2.22.9) | `Escort.SortieBudget` | The crew sortie's hands count against the keepaboard budget of the board's solve (A-9.3) |
 | `SectionReader.Say`, `SectionReader.Language` (2.22.9) | `Lines.Get`, `Lines.Language` | The retired-settings note in the host's language |
+| `Languages.OtherReaders`, `Languages.OfClient`, `Compat.LanguageTold` (2.24.0) | `PlayerLanguages.Others`, `.Of`, `.FromClient` | Whether anyone reads another language, whose is which, and what a client says it chose |
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | The chart is one-way where a closed door's buttons are only on one side (2.22.8, doorboard; D-8.41) |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts` (`StockLedger.AnnounceLetters`) | The ledger's Announce rows as quiet dead letters `cwp_board why` finds (2.22.8 review deferral; D-8.41) |
 | `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
@@ -1517,7 +1544,9 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | walking times on the board | `Board/Chart/HullChart.cs`, `Domain/Chart/HullGraph*.cs` |
 | the journal and `cwp_board` | `Board/Journal` (`Journal*.cs`, `BoardConsole*.cs`); `cwp_board check`: `Dev/DevTest.LiveCheck.cs` and the `DevTest.*Smoke.cs` it calls |
 | personalities: traits, refusals, volunteers, cover, the order answer | `Board/Minds` (`Minds.Orders.cs` for `SetOrder`), `Domain/Mind` (`TraitTable`, `MindRules*`); the lines: `Texts/Lines/Minds.*.xml` |
-| a new bot line in three languages | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
+| a new language (2.24.0) | `Texts/Languages.xml` and its files ([CONTRIBUTING](../CONTRIBUTING.md#adding-a-language)) |
+| a new bot line in every language | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
+| the translation of a line written as a literal (2.23.1) | `Texts/Lines/Said.<Language>.xml` (F3's: `Texts/Log/`) through `tools/texts.py`; `Foundation/Languages` |
 | treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |

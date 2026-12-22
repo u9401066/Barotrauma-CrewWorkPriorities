@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Medical/Bans/Bans.cs -->
+  <cwplog.eabf4436>禁用清單</cwplog.eabf4436>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwplog.5898fbc5>[0] 確診 [1]：[2]</cwplog.5898fbc5>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwplog.e7c650f1>缺藥：[0]</cwplog.e7c650f1>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwplog.453749b0>超時（一直被更急的事打斷）</cwplog.453749b0>
+  <cwplog.602257dd>沒辦法把 [0] 給 [1]</cwplog.602257dd>
+  <cwplog.6434a1f1>[0] 沒能幫 [1]：[2]</cwplog.6434a1f1>
+  <cwplog.8322b332>拿不到給 [0] 的氧氣瓶</cwplog.8322b332>
+  <cwplog.cd744419>自己拿不到潛水裝</cwplog.cd744419>
+  <cwplog.d589c320>[0] 放不進 [1]</cwplog.d589c320>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwplog.0b5bad4b>沒有潛水裝快沒氣了</cwplog.0b5bad4b>
+  <cwplog.1b58f53a>[0] 需要[1]，但[2]沒有可用的（要有氧氣瓶；工作板）</cwplog.1b58f53a>
+  <cwplog.ab349a07>倒地沒有空氣</cwplog.ab349a07>
+  <cwplog.b863f3a7>能去的人那邊（[0]）都</cwplog.b863f3a7>
+  <cwplog.c184789e>[0] [1] → [2] 帶[3]過去[4]（工作板）</cwplog.c184789e>
+  <cwplog.ea1b8fbe>沒有潛水衣，在 [0]（[1]）</cwplog.ea1b8fbe>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwplog.68c47e25>[0] 卡在 [1]，但打開會讓水灌進較乾的艙房 → 不幫開</cwplog.68c47e25>
+  <cwplog.c8750152>（按開關沒反應，也沒辦法切開）</cwplog.c8750152>
+  <cwplog.ccc0c296>[0] 沒能幫 [1] 打開 [2][3]</cwplog.ccc0c296>
+  <!-- Medical/BuddyAid/BuddyAid.Doors.cs -->
+  <cwplog.d9104862>[0] 幫 [1]：[2]</cwplog.d9104862>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwplog.1c76c073>[0] 在沒有空氣的 [1]（氧氣 [2]%，自己的氧氣 [3]）→ 用無線電叫他[4]</cwplog.1c76c073>
+  <cwplog.464c61f0>[0] 拖不到 [1]（[2] 次）→ 換一個有空氣的房間或送面罩</cwplog.464c61f0>
+  <!-- Medical/BuddyAid/BuddyAid.cs -->
+  <cwplog.19f9ceb7>同伴互助</cwplog.19f9ceb7>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwplog.b7a2d8ac>傷兵後送</cwplog.b7a2d8ac>
+  <!-- Medical/Casualty/Casualty.Machine.cs -->
+  <cwplog.27730ca1>[0] 在 [1] 那邊 [2] 秒還沒好（生命 [3]%、出血 [4][5]；船上[6]能給的）→ 記下來，繼續等治療（機制：傷兵狀態機）</cwplog.27730ca1>
+  <cwplog.38bf3d3d>[0] 做輕的工作 [1] 分鐘了 → 重新評估（還不對勁就再去醫官那邊看一次）（機制：傷兵狀態機）</cwplog.38bf3d3d>
+  <cwplog.3e054ee9>[0] [1] 秒還到不了 [2] 那邊（在 [3]）→ 喊人幫忙，記成搬運需求（機制：傷兵狀態機）</cwplog.3e054ee9>
+  <cwplog.70adbdc8>[0] 過不去醫官那邊</cwplog.70adbdc8>
+  <cwplog.73931da2>狀態機不成立：[0] → 不用狀態機，照 2.21.3</cwplog.73931da2>
+  <cwplog.dd4bdd20>[0] 回去工作 [1] 秒又退下，生命沒有再掉（[2]% → [3]%）：恢復和受傷的判斷互相矛盾（機制：傷兵狀態機）</cwplog.dd4bdd20>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwplog.082a94be>傷勢嚴重（[0]；生命 [1]%，Neurotrauma 的傷不扣生命</cwplog.082a94be>
+  <cwplog.0ba55427>，船上沒有能治療的人，靠自己身上的藥</cwplog.0ba55427>
+  <cwplog.27abf205>[0] 不再和 [1] 纏鬥 → 撤退</cwplog.27abf205>
+  <cwplog.38cfd941>[0] [1]，在 [2]）→ 先退下來[3]</cwplog.38cfd941>
+  <cwplog.5f8f79d1>重傷（生命 [0]%、出血 [1][2][3]</cwplog.5f8f79d1>
+  <cwplog.9dc5b40c>找 [0] 治療，手上的工作先放著</cwplog.9dc5b40c>
+  <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
+  <cwplog.41ebf43a>診所：[0]：[1]；這裡的診所治得好，合計約 [2] 馬克（bot 不花錢，付不付由你）</cwplog.41ebf43a>
+  <cwplog.ba1a6640>[0]（[1]，約 [2] 馬克）</cwplog.ba1a6640>
+  <!-- Medical/Derivation/Derivation.Report.cs -->
+  <cwplog.b2d5483e>自動判讀其他模組的醫療物品 [0] 種（作者沒寫治療宣告，依物品自己的效果推得；沒效會自動停用）：[1][2]</cwplog.b2d5483e>
+  <cwplog.daf63b33>…另外 [0] 種（全部：cwp_meditems）</cwplog.daf63b33>
+  <!-- Medical/Derivation/Derivation.cs -->
+  <cwplog.b5f2f45c>自動判讀</cwplog.b5f2f45c>
+  <!-- Medical/Efficacy/DoseLog.Checks.cs -->
+  <cwplog.127aabf8>重複給藥</cwplog.127aabf8>
+  <cwplog.22cf1a75>血型不合（病人 [0]）</cwplog.22cf1a75>
+  <cwplog.375295ea>前置或順序</cwplog.375295ea>
+  <cwplog.3efb8af6>暫時處置太久</cwplog.3efb8af6>
+  <cwplog.51424a4a>腹腔還在清洗就縫合</cwplog.51424a4a>
+  <cwplog.675f35fd>[0]，拿得到 [1] 卻先處理別的</cwplog.675f35fd>
+  <cwplog.7ee63c40>輸血</cwplog.7ee63c40>
+  <cwplog.8a4f3062>血型沒驗過，給的卻不是 O-</cwplog.8a4f3062>
+  <cwplog.8d19f5ed>病人[0]</cwplog.8d19f5ed>
+  <cwplog.8fff617e>要先有 [0]</cwplog.8fff617e>
+  <cwplog.9f70f995>[0]前沒有止痛也沒有昏迷</cwplog.9f70f995>
+  <cwplog.a9892650>危急時先給了非救命的</cwplog.a9892650>
+  <cwplog.b47f6707>不能和 [0] 一起</cwplog.b47f6707>
+  <cwplog.c474c7b5>心跳停止時首席醫官在做別的</cwplog.c474c7b5>
+  <cwplog.c4d2000b>還沒[0]就[1]</cwplog.c4d2000b>
+  <cwplog.cb5c2136>[0] 還在</cwplog.cb5c2136>
+  <cwplog.d19a0957>[0]就給了</cwplog.d19a0957>
+  <cwplog.d5caa851>[0]還沒到 [1]（[2]）就[3]</cwplog.d5caa851>
+  <cwplog.d61e7571>說了開刀沒開</cwplog.d61e7571>
+  <cwplog.f955dcb3>（這個病人沒有給藥紀錄）</cwplog.f955dcb3>
+  <cwplog.fbf68e18>檢查([0])[1]：[2] ← [3]</cwplog.fbf68e18>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwplog.09fde65b>胸針</cwplog.09fde65b>
+  <cwplog.1d87bde6>止血帶</cwplog.1d87bde6>
+  <cwplog.1e43e317>，約 [0] 秒後[1]危急</cwplog.1e43e317>
+  <cwplog.d32ac367>[0] [1] [2] 秒，醫療最高的 [3]（醫療 [4]）還在做 [5]</cwplog.d32ac367>
+  <cwplog.e4300d72>提醒：[0] 的胸針快沒了（[1]），心包填塞或氣胸還在，[2] 秒沒有人換[3] ← [4]</cwplog.e4300d72>
+  <cwplog.fddf0825>[0] 的[1]已經 [2] 分鐘，沒有手術或後續處置的計畫</cwplog.fddf0825>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwplog.1a03b604>[0] → [1]（[2]）：[3] 為 [4]（[5] [6]／要求 [7]；[8]生命 [9]%）</cwplog.1a03b604>
+  <!-- Medical/Efficacy/Efficacy.Origin.cs -->
+  <cwplog.8353501f>…（全部：cwp_medreport）</cwplog.8353501f>
+  <cwplog.c8cfe6d5>其他模組的醫療物品 [0] 種（沒有經過 [1] 核對，先照它們自己的宣告使用，沒效會自動停用）：[2][3]</cwplog.c8cfe6d5>
+  <cwplog.ce6948b4>定義那些病症的模組</cwplog.ce6948b4>
+  <!-- Medical/Efficacy/Efficacy.cs -->
+  <cwplog.03dd0123>無效治療</cwplog.03dd0123>
+  <cwplog.1721e757>[0] 對 [1] 沒有效果（用了 [2] 次都沒降）→ 這一局不再用它治 [3]</cwplog.1721e757>
+  <cwplog.369fb9a4>[0] 用 [1] 治 [2] 的 [3]：[4] → [5]（[6] 秒，[7][8]）沒有降，第 [9] 次</cwplog.369fb9a4>
+  <cwplog.6c8418eb>，給了 [0] 次</cwplog.6c8418eb>
+  <cwplog.da787786>之前的趨勢不知道</cwplog.da787786>
+  <cwplog.f8e6dd53>之前每分鐘 [0]</cwplog.f8e6dd53>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwplog.47965019>血氧過低 [0]</cwplog.47965019>
+  <cwplog.9cde0f95>[0] [1] → [2] 不再給嗎啡等鴉片類止痛藥，改用其他藥</cwplog.9cde0f95>
+  <!-- Medical/FirstAid/FirstAidRules.cs -->
+  <cwplog.98b8431f>急救規則</cwplog.98b8431f>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwplog.700b90de>[0] 還不危急：[1] 船上只剩 [2]，留給船員（生命 [3]%）</cwplog.700b90de>
+  <!-- Medical/FirstAid/Passengers.Dwellers.cs -->
+  <cwplog.0a49cf60>會治療</cwplog.0a49cf60>
+  <cwplog.280efed8>居民 [0] [1] @ [2]（[3]）</cwplog.280efed8>
+  <cwplog.3db42324>只送空氣</cwplog.3db42324>
+  <cwplog.8f2822d5>只送空氣，但有生命危險：會救命</cwplog.8f2822d5>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwplog.47b36e88>｜目前沒有空著的醫師/急救員</cwplog.47b36e88>
+  <cwplog.6ceba9de>乘客照護</cwplog.6ceba9de>
+  <cwplog.93f992d3>受傷（生命 [0]%）</cwplog.93f992d3>
+  <cwplog.b0dcb6bc>｜危急：[0]</cwplog.b0dcb6bc>
+  <cwplog.d80a5018>乘客 [0] [1] @ [2][3]</cwplog.d80a5018>
+  <!-- Medical/FirstAid/Patients.Duplicates.cs -->
+  <cwplog.6dbfae20>[0] 同時有兩個照顧者：[1]（救治租約）、[2]（[3]），[4] 秒</cwplog.6dbfae20>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwplog.68b43c5b>後排救護</cwplog.68b43c5b>
+  <cwplog.70e7bc0e>[0]：[1] 逼近 → 中止治療 [2]，[3] 秒內不再上前</cwplog.70e7bc0e>
+  <!-- Medical/FirstAid/RescueGate.Down.cs -->
+  <cwplog.81a93a2a>倒地，沒有能用的東西：[0]；藥到了或情況變了再去（[1] 秒）</cwplog.81a93a2a>
+  <!-- Medical/FirstAid/RescueGate.Pause.cs -->
+  <cwplog.7063d309>放棄了，[0] 秒內不再去</cwplog.7063d309>
+  <!-- Medical/FirstAid/RescueGate.cs -->
+  <cwplog.245f546e>先觀察：[0]</cwplog.245f546e>
+  <cwplog.411056cd>（碼頭另一側的正在送過來）</cwplog.411056cd>
+  <cwplog.7b09dd4e>（站裡有 [0] [1]，病人在船上拿不到：要帶過來）</cwplog.7b09dd4e>
+  <cwplog.8056f56c>身上和船上拿得到的地方都沒有能用的東西</cwplog.8056f56c>
+  <cwplog.9db7ebcd>急救不空轉</cwplog.9db7ebcd>
+  <cwplog.c150afb7>[0] 不去處理 [1]（生命 [2]%）：[3]</cwplog.c150afb7>
+  <cwplog.e7cf35f6>（船上有 [0] [1]，病人在站裡拿不到：要帶過來）</cwplog.e7cf35f6>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwplog.23cabc7b>→ 工作板再找人</cwplog.23cabc7b>
+  <cwplog.3e2872e4>[0]：[1] CPR 中，[2] 只在碼頭另一側，沒人能送 → 自己去拿（[3]）</cwplog.3e2872e4>
+  <cwplog.509f718a>[0]：自己去碼頭另一側拿 [1] 沒拿到（[2]）[3]</cwplog.509f718a>
+  <cwplog.5411f95e>→ 先 CPR</cwplog.5411f95e>
+  <cwplog.8498aa13>[0]：沒人能從碼頭另一側送 [1]，自己去拿（[2]，[3] 要用）</cwplog.8498aa13>
+  <cwplog.b19fdb31>[0]：[1] 要的 [2] 只在碼頭另一側（[3]）→ 請人送過來</cwplog.b19fdb31>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwplog.d877e9fa>[0] 替 [1] 拿東西沒拿到（[2]）：[3] 秒內只用身上的，其餘時間 CPR</cwplog.d877e9fa>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwplog.01758931>沒有認得的急救用品</cwplog.01758931>
+  <cwplog.256398fe>｜缺：[0]</cwplog.256398fe>
+  <cwplog.29be49de>｜[0] 說</cwplog.29be49de>
+  <cwplog.5164840c>任務「[0]」要把人活著帶回來[1] → 帶 [2]；找到人先就地處理（CPR、止血、輸血）再拖回船｜船上：[3][4][5]</cwplog.5164840c>
+  <cwplog.ad4e19b1>，[0] 出去了</cwplog.ad4e19b1>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwplog.274bf0e2>，船上沒有別人</cwplog.274bf0e2>
+  <cwplog.30553611>，在碼頭另一側</cwplog.30553611>
+  <cwplog.31f3d7ec>，叫了 [0] 秒沒人來</cwplog.31f3d7ec>
+  <cwplog.3636fa55>，很近</cwplog.3636fa55>
+  <cwplog.b653c7a0>[0]：沒人能幫忙拿 [1]，自己去拿（來回約 [2] 秒[3]）</cwplog.b653c7a0>
+  <cwplog.c0fd015f>[0] 從碼頭另一側拿 [1] 給 [2]（[3] 要用，約 [4] 秒）</cwplog.c0fd015f>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwplog.6341ca49>東西</cwplog.6341ca49>
+  <cwplog.7d63a39a>救命的藥</cwplog.7d63a39a>
+  <cwplog.a57c2bd8>[0] [1] [2] [3] 秒沒有 CPR、沒有給[4]、也沒有去拿｜[5]｜[6] 在旁邊（最近一分鐘：[7]）</cwplog.a57c2bd8>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwplog.9e58111c>傷勢讓路</cwplog.9e58111c>
+  <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
+  <cwplog.30d5a35a>拿不到能用的血液分析儀</cwplog.30d5a35a>
+  <cwplog.c6b18a83>分析儀沒有結果</cwplog.c6b18a83>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwplog.54dc3ff6>驗血型</cwplog.54dc3ff6>
+  <!-- Medical/Knowledge/BloodTypes.Testing.cs -->
+  <cwplog.9717035c>[0] 沒驗成 [1] 的血型（[2]）</cwplog.9717035c>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwplog.258bab1a>[0] 的血型紀錄（[1]）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗</cwplog.258bab1a>
+  <cwplog.c6fd44f7>血型</cwplog.c6fd44f7>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwplog.10a7960d>沒有已知治法：[0]（[1]）— 可以在 medical.xml 寫 &lt;Treat&gt; 或 &lt;Chronic&gt;</cwplog.10a7960d>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwplog.40cbe4d1>[0] 處理完 [1]，還剩：[2]</cwplog.40cbe4d1>
+  <!-- Medical/Knowledge/MedicalKnowledge.cs -->
+  <cwplog.e3c23bec>醫療知識</cwplog.e3c23bec>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwplog.400b0acc>游泳</cwplog.400b0acc>
+  <cwplog.bbb409c0>[0] 放棄救 [1]：[2]</cwplog.bbb409c0>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwplog.2e37af44>等待：[0] 附近還有 [1]（[2] 公尺[3]）</cwplog.2e37af44>
+  <cwplog.c4bc3184>，傷患在失血，只等貼身的敵人</cwplog.c4bc3184>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwplog.6a7c8b47>沒人</cwplog.6a7c8b47>
+  <cwplog.b18516cd>[0] 的救援在「[1]」收到 [2]，表上沒有往放棄的路，仍照放棄處理</cwplog.b18516cd>
+  <cwplog.d1ef5f69>[0]：[1]，這次救援結束</cwplog.d1ef5f69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwplog.2bb80be7>[0] → 出艙救 [1]（[2] 公尺[3]；工作板）</cwplog.2bb80be7>
+  <cwplog.571d692b>被攻擊、去應戰了</cwplog.571d692b>
+  <cwplog.71fa204d>，從 [0]</cwplog.71fa204d>
+  <cwplog.93679edd>[0] 救 [1] 時[2]（[3] [4] 公尺），等掩護再派人</cwplog.93679edd>
+  <cwplog.d541606b>被叫走了</cwplog.d541606b>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwplog.163a13af>原路</cwplog.163a13af>
+  <cwplog.20fa61ed>[0]：等掩護（[1] [2] 公尺[3][4][5]）</cwplog.20fa61ed>
+  <cwplog.27fc755d>[0] 換路：[1] → [2]（[3] ×[4]）</cwplog.27fc755d>
+  <cwplog.2b1c78d7>；水中小隊已在找人</cwplog.2b1c78d7>
+  <cwplog.39e6358f>[0] 又走了換路前失敗的出口 [1]（救 [2]）</cwplog.39e6358f>
+  <cwplog.43157540>[0]：水中小隊 [1] 已出發，一起出去（[2] [3] 公尺）</cwplog.43157540>
+  <cwplog.d750c83e>，傷患在失血，只等 [0] 公尺內的敵人</cwplog.d750c83e>
+  <cwplog.eebd356b>；水中小隊還沒有人去</cwplog.eebd356b>
+  <!-- Medical/Patches/MemoSuitable.cs -->
+  <cwplog.19668026>（無人）</cwplog.19668026>
+  <cwplog.42213c95>不同的是 [0]；</cwplog.42213c95>
+  <cwplog.9f55e7d8>（有 Asked）</cwplog.9f55e7d8>
+  <cwplog.a5edb645>選藥快取抽查不一致（本回合停用快取，照常每次重算）：[0]</cwplog.a5edb645>
+  <cwplog.b5c6570a>[0][1] → [2]：快取 [3] 項[4]，重算 [5] 項[6]</cwplog.b5c6570a>
+  <!-- Medical/Patches/RescuePatches.Methods.cs -->
+  <cwplog.259a7d0a>醫療補丁 GiveTreatment：急救規則</cwplog.259a7d0a>
+  <cwplog.2dff4e11>醫療補丁 GetPriority 後：病床與手術</cwplog.2dff4e11>
+  <cwplog.2f992f11>醫療補丁 Act：同伴互助</cwplog.2f992f11>
+  <cwplog.31a17efd>醫療補丁 CheckObjectiveState：急救規則</cwplog.31a17efd>
+  <cwplog.36259f47>醫療補丁 ApplyTreatment：急救規則</cwplog.36259f47>
+  <cwplog.50629af6>醫療補丁 Act：病床與手術</cwplog.50629af6>
+  <cwplog.6d944205>醫療補丁 Act：急救規則</cwplog.6d944205>
+  <cwplog.874627e5>醫療補丁 OnAbandon：急救不空轉</cwplog.874627e5>
+  <cwplog.96c7f737>醫療補丁 OnAbandon：急救規則</cwplog.96c7f737>
+  <cwplog.9be3db08>醫療補丁 Act 後：急救規則</cwplog.9be3db08>
+  <cwplog.a51bb414>醫療補丁 GiveTreatment 後：病床與手術</cwplog.a51bb414>
+  <cwplog.ac16467b>醫療補丁 CheckObjectiveState 後：醫療知識</cwplog.ac16467b>
+  <cwplog.be3e656f>醫療補丁 GetPriority：後排救護</cwplog.be3e656f>
+  <cwplog.ea838f5a>醫療補丁 GetPriority 後：急救規則</cwplog.ea838f5a>
+  <cwplog.f1baf18b>醫療補丁 GiveTreatment 後：急救規則</cwplog.f1baf18b>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwplog.1971d730>找不到模組「[0]」：合併補丁裡它們的部分不會執行（模組改名了？）</cwplog.1971d730>
+  <cwplog.41eba698>病床與手術</cwplog.41eba698>
+  <cwplog.ff771faa>醫療補丁</cwplog.ff771faa>
+  <!-- Medical/Patches/TreatPatches.cs -->
+  <cwplog.27397a9b>醫療補丁 ApplyTreatment：Neurotrauma 急救</cwplog.27397a9b>
+  <cwplog.349cb51d>醫療補丁 ApplyTreatment 後：血庫</cwplog.349cb51d>
+  <cwplog.4669b09b>醫療補丁 ApplyTreatment：無效治療</cwplog.4669b09b>
+  <cwplog.5568ae84>醫療補丁 ApplyTreatment：給藥紀錄</cwplog.5568ae84>
+  <cwplog.6becbd92>醫療補丁 ApplyTreatment 後：血型</cwplog.6becbd92>
+  <cwplog.76f1ea9f>醫療補丁 ApplyTreatment：血型</cwplog.76f1ea9f>
+  <cwplog.bda2a884>醫療補丁 ApplyTreatment：血庫</cwplog.bda2a884>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwplog.254ee4bb>[0] 的延後治療：[1] → [2] 去（休息層 [3] 點）</cwplog.254ee4bb>
+  <cwplog.7bbd77d7>延後治療</cwplog.7bbd77d7>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwplog.3c358b1a>[0]；[1] 去（[2] 條命，技能 [3]）</cwplog.3c358b1a>
+  <cwplog.8f2abc08>[0]（生命 [1]%[2]）→ 計畫：[3]</cwplog.8f2abc08>
+  <cwplog.cb7d4d1e>[0]：[1]（來源：計畫）</cwplog.cb7d4d1e>
+  <cwplog.eee550bf>[0] 沒人治：[1]（來源：計畫）</cwplog.eee550bf>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwplog.447890dd>，帶著能用的健康掃描器</cwplog.447890dd>
+  <cwplog.b9bb2ca6>[0] 開始巡房：要看 [1] 人（[2][3]）[4]（工作板）</cwplog.b9bb2ca6>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwplog.04f9b37b>抽之前再看一次：[0]</cwplog.04f9b37b>
+  <cwplog.7e105046>抽之前再看一次：醫官[0]</cwplog.7e105046>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwplog.697f393f>緊急徵用：[0]，船員沒人能捐 → 向乘客 [1]（[2]）借一袋</cwplog.697f393f>
+  <cwplog.d06ce8b1>（等安全再驗：[0]）</cwplog.d06ce8b1>
+  <cwplog.dffd418b>[0]（[1]）需要輸血、船上沒有能用的血[2]</cwplog.dffd418b>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwplog.03ec64b6>[0] 沒驗成 [1] 的血型（[2]），[3] 秒後再試</cwplog.03ec64b6>
+  <cwplog.162399f9>[0] 抽 [1] 的血之後人不在了，沒辦法確認結果</cwplog.162399f9>
+  <cwplog.40ce83db>抽血的結果不對：[0] → 本回合停用血庫</cwplog.40ce83db>
+  <cwplog.6527b803>[0] 驗出 [1] 是 [2]（這一回合記得）</cwplog.6527b803>
+  <cwplog.6adbb47a>沒有出現血袋</cwplog.6adbb47a>
+  <cwplog.727af370>被叫去做更急的事</cwplog.727af370>
+  <cwplog.7906f91e>[0] 對 [1] 用了空血袋，[2]（Neurotrauma 改版了？）</cwplog.7906f91e>
+  <cwplog.7df63268>[0] 沒抽 [1] 的血：[2]</cwplog.7df63268>
+  <cwplog.cbca75bf>醫官倒下了</cwplog.cbca75bf>
+  <cwplog.df6dd1d4>失血只從 [0] 到 [1]（預計 +[2]）</cwplog.df6dd1d4>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwplog.3c59d35d>[0] 從 [1] 抽的血帶 [2] 標記（Neurotrauma：受血者會跟著敗血症或酸鹼失衡）→ 不算進血庫，別給人輸。已知限制：它會和同型乾淨的血袋疊在一起，bot 急救時分不出來、可能拿去輸，請自己拿出來另外放或丟掉</cwplog.3c59d35d>
+  <!-- Medical/Supplies/HealthScanner.Upkeep.cs -->
+  <cwplog.1aa02d52>船上沒有能用的充電座（沒電或沒有）</cwplog.1aa02d52>
+  <cwplog.406e2d39>充電座 [0] 個、放著 [1]/[2] 顆 → 等充電</cwplog.406e2d39>
+  <cwplog.4c655188>船上沒有別的電池</cwplog.4c655188>
+  <cwplog.5abe7376>船上沒有充飽的電池可以裝進 [0] @ [1]：[2]；[3]（10 分鐘內不再說）</cwplog.5abe7376>
+  <cwplog.d905660e>最滿的是 [0] [1]% @ [2]</cwplog.d905660e>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwplog.a50b1bbf>健康掃描器</cwplog.a50b1bbf>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwplog.17c7e0d9>做藥</cwplog.17c7e0d9>
+  <!-- Medical/Supplies/MedicalCrafting.Collect.cs -->
+  <cwplog.0323d5a2>[0] 沒取出 [1]（被別人拿走了，或拿不到）</cwplog.0323d5a2>
+  <cwplog.d38f1157>[0] 身上放不下，[1] 先留在[2]（[3] 秒後再看；留在機器裡急救拿不到）</cwplog.d38f1157>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwplog.27ce565c>[0]：[1] 做 1 批 [2]（擋住 [3] 的救命治療；[4]；人命 [5]）</cwplog.27ce565c>
+  <cwplog.691a3498>戰鬥中做藥</cwplog.691a3498>
+  <cwplog.6c3fd306>救命做藥</cwplog.6c3fd306>
+  <cwplog.7b56e35c>[0] 去[1]取出 [2]（[3] 等著用）</cwplog.7b56e35c>
+  <cwplog.c6107433>製造機玩家 10 秒內動過</cwplog.c6107433>
+  <cwplog.e22f23ab>危機做藥不合規則：[0] 做 [1] 給 [2]（[3]）</cwplog.e22f23ab>
+  <cwplog.ef4f114b>做的人手上還有救命或救船的工作</cwplog.ef4f114b>
+  <cwplog.f4eb7e01>計畫裡沒有這一樣擋住救命步驟</cwplog.f4eb7e01>
+  <cwplog.fc627692>時間不明</cwplog.fc627692>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwplog.25f59d18>被叫去做更急的事，過了 [0] 秒</cwplog.25f59d18>
+  <cwplog.3d1820a7>做</cwplog.3d1820a7>
+  <cwplog.4240d707>[0] 沒[1][2]（[3]，[4] 秒後再試）</cwplog.4240d707>
+  <cwplog.659609c1>拆</cwplog.659609c1>
+  <cwplog.76854f58>（給 [0] 用）</cwplog.76854f58>
+  <cwplog.d3f910f7>取出</cwplog.d3f910f7>
+  <cwplog.ebc5a896>人倒下了</cwplog.ebc5a896>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwplog.11a34bbf>沒有能用的製造機</cwplog.11a34bbf>
+  <cwplog.2e7cbbeb>缺 [0]（耐久不符，或剛被拿走）</cwplog.2e7cbbeb>
+  <cwplog.8044a021>，有傷患要用</cwplog.8044a021>
+  <cwplog.9d209f83>[0] 不夠（船上 [1]/[2][3]），現在做不了：[4]</cwplog.9d209f83>
+  <cwplog.e4a80fd1>醫官現在接不了這件事</cwplog.e4a80fd1>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwplog.3f1e6ae7>沒有物品 [0]</cwplog.3f1e6ae7>
+  <cwplog.50b08cd3>沒有能拆它的分解機</cwplog.50b08cd3>
+  <cwplog.cd04c376>[0] 拆了 [1]，但沒看到 [2]（被拿走了，或拆不出來）→ 這一趟不再拆這種，[3] [4] 秒後再試</cwplog.cd04c376>
+  <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
+  <cwplog.afd22bdc>手術缺 [0]（[1]；船上兩側能用的不夠）→ 有配方，排進醫療用品製作</cwplog.afd22bdc>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwplog.035475ac>[0] 沒做出來（製造被取消或材料被拿走），[1] 秒後再試</cwplog.035475ac>
+  <cwplog.113dbecb>醫療用品製作</cwplog.113dbecb>
+  <cwplog.27500551>這一趟已經做了 [0] 個 [1]，船上只算到 [2]/[3]（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做</cwplog.27500551>
+  <cwplog.76f63099>[0] 沒做出來（[1]），[2] [3] 秒後再試</cwplog.76f63099>
+  <cwplog.c5105c91>製造被取消或材料被拿走</cwplog.c5105c91>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwplog.17278bb7>[0] 替 [1] 開刀時[2]，回來先縫合</cwplog.17278bb7>
+  <cwplog.2ff75c5b>去拿 [0] 太久還沒拿到</cwplog.2ff75c5b>
+  <cwplog.d5e581f9>器械拿不齊（[0]）</cwplog.d5e581f9>
+  <cwplog.f51223cc>走了 [0] 秒還沒到病人身邊</cwplog.f51223cc>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwplog.3d87be42>一抓就被放開 [0] 次（中間有牆或地板）</cwplog.3d87be42>
+  <cwplog.42d31e8d>走到病人身邊太久（[0] 秒）</cwplog.42d31e8d>
+  <cwplog.43a65b74>床那裡不安全（[0]）</cwplog.43a65b74>
+  <cwplog.5ba23545>途中惡化：[0]</cwplog.5ba23545>
+  <cwplog.65062acb>抓不住 [0] 次</cwplog.65062acb>
+  <cwplog.6b9d88b1>拖不進範圍</cwplog.6b9d88b1>
+  <cwplog.d37c38a5>[0] 把 [1] 卡在 [2]（高 [3] px），先放手，回去從上面或梯子上重抓（第 [4] 次）</cwplog.d37c38a5>
+  <cwplog.e1bb8425>病人卡在艙口 [0] 次</cwplog.e1bb8425>
+  <!-- Medical/Surgery/AIObjectiveWalkToBed.cs -->
+  <cwplog.0ad16a1c>走不到（[0] 次）</cwplog.0ad16a1c>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwplog.9d247b0f>[0] 開刀前先替 [1] 插 [2]（心跳停止中；撐開後 Neurotrauma 就不准插針）</cwplog.9d247b0f>
+  <cwplog.baf005b0>；推定原因 [0] [1]（近似）</cwplog.baf005b0>
+  <cwplog.bb963a86>[0] 替 [1] [2]中開刀（[3] 在做 CPR）：[4][5]；&lt;CareFixes cutinarrest&gt;</cwplog.bb963a86>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwplog.f6b5fc64>[0] 中止替 [1] 開刀：[2]（[3]；病床寬限 [4] 秒）</cwplog.f6b5fc64>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwplog.221ffa32>要醫療 [0] 和[1]</cwplog.221ffa32>
+  <cwplog.6f96f4c4>沒有手術規則</cwplog.6f96f4c4>
+  <cwplog.99325fd6>[0] 開刀開到一半（[1]）→ [2] 去縫合</cwplog.99325fd6>
+  <cwplog.ed79584a>[0] 開刀開到一半，沒有人能縫合（[1]）→ 用無線電求助</cwplog.ed79584a>
+  <!-- Medical/Surgery/Surgery.Consent.cs -->
+  <cwplog.01e7b798>，[0] 問的</cwplog.01e7b798>
+  <cwplog.3bbaae0e>，私訊</cwplog.3bbaae0e>
+  <cwplog.72abe634>[0] 不要開刀：[1]（[2] 分鐘內不再問）</cwplog.72abe634>
+  <cwplog.8119d189>問 [0] 同不同意開刀：[1]（[2] 分鐘內有效[3]）</cwplog.8119d189>
+  <cwplog.cc79c369>[0] 同意開刀：[1]（[2] 分鐘內、只算這次）</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Fetch.cs -->
+  <cwplog.12c79d09>沒帶手術包</cwplog.12c79d09>
+  <cwplog.22e8a762>去拿 [0] [1] 次，拿到的都不是它</cwplog.22e8a762>
+  <cwplog.4dbd8da1>拿不到 [0]（[1]）</cwplog.4dbd8da1>
+  <cwplog.53d66342>沒拿到 [0]</cwplog.53d66342>
+  <cwplog.58aae2cf>拿不到 [0]（換了 [1] 次）</cwplog.58aae2cf>
+  <cwplog.949db1ad>船上沒有別的</cwplog.949db1ad>
+  <cwplog.9a1af743>（再一個）</cwplog.9a1af743>
+  <cwplog.b6d359fc>[0] 替 [1] 開刀前還缺：[2]（一次列出；[3]）</cwplog.b6d359fc>
+  <cwplog.dc990e68>；先騰位置：[0]</cwplog.dc990e68>
+  <cwplog.e16c0aad>[0] 去拿 [1] #[2]（[3][4][5]）</cwplog.e16c0aad>
+  <cwplog.ed2325a1>[0] 去拿 [1] #[2]，拿到的卻不是它（它在 [3]）</cwplog.ed2325a1>
+  <cwplog.f3ac2f10>帶著手術包</cwplog.f3ac2f10>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwplog.0390954c>[0]（[1]）沒有給 [2]（設定、電源或模組不同？）→ 10 分鐘內不用</cwplog.0390954c>
+  <cwplog.2f668a10>走了 [0] 秒還沒到（預計 [1] 秒）</cwplog.2f668a10>
+  <cwplog.4703b145>被叫去[0]，先放下 [1]</cwplog.4703b145>
+  <cwplog.7df6f11c>[0] [1]（等爬完梯子）</cwplog.7df6f11c>
+  <cwplog.b6961e71>放下 [0]：別把病人從病床旁拖走</cwplog.b6961e71>
+  <cwplog.d041338b>在做[0]（和 [1] 無關），放開 [2]</cwplog.d041338b>
+  <cwplog.da93f7e0>放下 [0]：開刀中的病人不能拖走</cwplog.da93f7e0>
+  <cwplog.e82eedf3>[0] 離開了病床範圍（[1] px），再拖回去</cwplog.e82eedf3>
+  <!-- Medical/Surgery/Surgery.Laid.cs -->
+  <cwplog.7f744304>身上沒有空位放 [0]，也沒有可以放下的東西</cwplog.7f744304>
+  <cwplog.e20880bc>[0] 要用的器械被擠掉 [1] 次 → 不再換來換去，把器械放到 [2] 旁邊用</cwplog.e20880bc>
+  <cwplog.f1a0721f>身上放不下要用的器械（互相擠掉 [0] 次）</cwplog.f1a0721f>
+  <cwplog.fd198626>[0] 拿 [1] 時把要用的 [2] 擠掉了 → 之後先騰位置、先拿手術包（&lt;CareFixes makeroom&gt;）</cwplog.fd198626>
+  <cwplog.fd3ab865>[0] 身上沒有空位 → 把 [1] 放在 [2] 旁邊，從那裡拿來用（&lt;CareFixes makeroom&gt;）</cwplog.fd3ab865>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwplog.5a234d38>醫官一直在忙別的</cwplog.5a234d38>
+  <cwplog.af62e11b>開刀交給原版（工作板的工作沒開：關、影子模式或本回合交給原版）：[0] 倒下了，bot 不會替他排開刀</cwplog.af62e11b>
+  <cwplog.b34a906d>傷勢預測約 [0] 秒，先急救</cwplog.b34a906d>
+  <cwplog.c2384eb1>醫官接到命令</cwplog.c2384eb1>
+  <cwplog.d250a4be>[0] 沒有替 [1] 開刀：[2]（還沒下刀）</cwplog.d250a4be>
+  <cwplog.e9fd4dce>醫官不在了</cwplog.e9fd4dce>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwplog.06fc0a00>[0]，縫不了</cwplog.06fc0a00>
+  <cwplog.16f3e130>[0] 放棄替 [1] [2]：[3] [4] 次沒有作用</cwplog.16f3e130>
+  <cwplog.3e225c8f>[0] 停下替 [1] 開刀：[2]，還有打開的部位 → 等人縫合</cwplog.3e225c8f>
+  <cwplog.77aaedce> ✗ 沒有作用（[0] → [1]，第 [2] 次）</cwplog.77aaedce>
+  <cwplog.82d7bbd1>[0] [1] 次都沒有縫起來</cwplog.82d7bbd1>
+  <cwplog.876d0433>[0] 中止替 [1] 開刀：[2] → 先把打開的部位縫起來（[3]）</cwplog.876d0433>
+  <cwplog.87c01bfe>走不到病人身邊</cwplog.87c01bfe>
+  <cwplog.ab240742>medical.xml 沒有開刀的資料</cwplog.ab240742>
+  <cwplog.ab894526>[0] 放棄替 [1] [2]：[3]</cwplog.ab894526>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwplog.292fc973> → 只能先輸血、補液撐著</cwplog.292fc973>
+  <cwplog.6a71c705>[0] [1] 要開刀（[2]），但做不了：[3][4][5]</cwplog.6a71c705>
+  <cwplog.6c48b77f>｜[0] 用無線電說</cwplog.6c48b77f>
+  <cwplog.8ddb857e> → 先就地處理</cwplog.8ddb857e>
+  <!-- Medical/Surgery/Surgery.Players.cs -->
+  <cwplog.79d3acee>[0] 不開刀：[1]</cwplog.79d3acee>
+  <!-- Medical/Surgery/Surgery.Promise.cs -->
+  <cwplog.b599fca1>[0] 說了「[1]」，[2] 在病床旁 [3] 秒，沒開始也沒說原因</cwplog.b599fca1>
+  <!-- Medical/Surgery/Surgery.Room.cs -->
+  <cwplog.1b8f5f4c>[0] 不拿 [1]：會把手上要用的 [2] 擠掉（[3]；&lt;CareFixes makeroom&gt;）</cwplog.1b8f5f4c>
+  <cwplog.40a83a3a>把 [0] 收進袋子</cwplog.40a83a3a>
+  <cwplog.54f4b0a0>先把帶著的器械放到病人旁邊</cwplog.54f4b0a0>
+  <cwplog.963c7bbe>把 [0] 放進旁邊的櫃子</cwplog.963c7bbe>
+  <cwplog.96bcfd80>放下 [0]（袋子和附近櫃子都放不下）</cwplog.96bcfd80>
+  <cwplog.ce9949d1>身上沒有可以放下的東西</cwplog.ce9949d1>
+  <cwplog.f993202f>[0] 拿器械前先騰位置：[1]（&lt;CareFixes makeroom&gt;）</cwplog.f993202f>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwplog.01d31251>[0] 在哨站受傷 [1] 秒沒人照顧：[2][3]</cwplog.01d31251>
+  <cwplog.14e81d17>（原因變了）</cwplog.14e81d17>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwplog.22d2bf1c>停下，不拖 [0] 了</cwplog.22d2bf1c>
+  <cwplog.754b8c11>沒把 [0] 拖到病床</cwplog.754b8c11>
+  <cwplog.9ac2814b>[0]：[1]（[2] 秒）→ [3] 秒內不再試</cwplog.9ac2814b>
+  <cwplog.e563b6fe>[0] 沒走到病床</cwplog.e563b6fe>
+  <cwplog.f8af3e8e>[0] 在病床旁，但沒人會開刀：[1]</cwplog.f8af3e8e>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwplog.0139068a>[0] 拿掉不急的術式：[1]（[2]，只做救命的：[3]；&lt;CareFixes urgentonly&gt;）</cwplog.0139068a>
+  <cwplog.26946f79>期限約 [0] 秒</cwplog.26946f79>
+  <cwplog.4ca38464>傷勢預測約 [0] 秒</cwplog.4ca38464>
+  <!-- Medical/Surgery/SurgeryJobs.Checks.cs -->
+  <cwplog.63714759>[0] 的傷口還開著，工作板的工作沒開（關、影子模式或本回合交給原版）→ 不派人縫合，已用無線電求助（[1]）</cwplog.63714759>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwplog.625e26ff>不急</cwplog.625e26ff>
+  <cwplog.7221dba0>開刀 [0] → [1]（技能 [2] ≥ [3]，路程 [4] 秒，[5]）；縫合 待命</cwplog.7221dba0>
+  <cwplog.78c8c43f>[0] 條命</cwplog.78c8c43f>
+  <cwplog.d24d5a53>開刀 [0] → 沒人能做（[1]）</cwplog.d24d5a53>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwplog.794be882>[0] 沒有 bot 能用的櫃子放 [1]</cwplog.794be882>
+  <cwplog.804235b0>[0]（[1]）[2]是空的，船上沒有可用的[3]</cwplog.804235b0>
+  <cwplog.8871b616>[0] 沒有放得下 [1] 的櫃子</cwplog.8871b616>
+  <cwplog.b7f37c27>被更急的事打斷</cwplog.b7f37c27>
+  <cwplog.e34a69e9>（交給庫存帳的手術耗材列補）</cwplog.e34a69e9>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwplog.3c457446>→ 醫官要看，可以繼續工作</cwplog.3c457446>
+  <cwplog.69a80f79>→ 不派工作、退下來治療</cwplog.69a80f79>
+  <cwplog.7dd57dca>（[0]）→ 醫官要看</cwplog.7dd57dca>
+  <cwplog.84ff44fc>[0]：[1]（[2]；生命 [3]%）[4][5]</cwplog.84ff44fc>
+  <cwplog.90fe5d99>，算急救</cwplog.90fe5d99>
+  <!-- Medical/Triage/Triage.Round.cs -->
+  <cwplog.14854a9d>開關關了</cwplog.14854a9d>
+  <cwplog.14f28103>醒來了</cwplog.14f28103>
+  <cwplog.330a2400>沒有人在救</cwplog.330a2400>
+  <cwplog.3f1d4669>離線或旁觀</cwplog.3f1d4669>
+  <cwplog.47cf972f>救不回來了</cwplog.47cf972f>
+  <cwplog.674142f5>回合鐘：[0] 全員倒下，[1] 正在救 → 回合先不結束（最多再撐 [2] 秒[3]）</cwplog.674142f5>
+  <cwplog.7f9d6d59>原版回合鐘停了</cwplog.7f9d6d59>
+  <cwplog.a3c9fa91>延長的時間用完了</cwplog.a3c9fa91>
+  <cwplog.a7bcfbea>；聊天室 [0] 秒內沒再延長才說</cwplog.a7bcfbea>
+  <cwplog.b81bd149>；[0] 秒內又倒下、沒再延長時聊天室說回合要結束</cwplog.b81bd149>
+  <cwplog.b9440de0>；再次延長，聊天室不再說</cwplog.b9440de0>
+  <cwplog.d62fb23c>；原版鐘停不到 [0] 秒又延長時聊天室不再說</cwplog.d62fb23c>
+  <cwplog.eb5fbb15>回合鐘：[0] 不再延長（[1]；共延長 [2] 秒；原版剩 [3] 秒）[4]</cwplog.eb5fbb15>
+  <!-- Medical/Triage/Triage.RoundEnds.cs -->
+  <cwplog.09731e35>回合鐘：[0] 過世了（原本等著說「[1]」）→ 聊天室說回合要結束（原版剩 [2] 秒）</cwplog.09731e35>
+  <cwplog.c2c7042a>回合鐘：[0] [1] 秒內沒再延長（[2]）→ 聊天室說回合要結束（原版剩 [3] 秒）</cwplog.c2c7042a>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwplog.05ba8fa5>，依最近的生命變化推算</cwplog.05ba8fa5>
+  <cwplog.2785e9d8>傷勢預測</cwplog.2785e9d8>
+  <cwplog.a44892e1>[0]：[1][2]｜[3] 正在處理</cwplog.a44892e1>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwplog.b79e75b6>[0] 船上只剩 [1]，留給危急的人：[2] 的傷會自己好、不危急，先不用</cwplog.b79e75b6>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwplog.419725b6>病人狀況變差（危急、倒地或生命徵象惡化）</cwplog.419725b6>
+  <cwplog.74a18111>又受傷了，還沒有趨勢</cwplog.74a18111>
+  <cwplog.a7c50dd0>[0] 秒沒有變小</cwplog.a7c50dd0>
+  <cwplog.a9442b8f>在上升，每分鐘 [0]</cwplog.a9442b8f>
+  <cwplog.b3a23ed3>到了上限 [0]</cwplog.b3a23ed3>
+  <cwplog.ce1f7011>[0]：[1] → 改為治療</cwplog.ce1f7011>
+  <cwplog.cfaa2b62>[0] [1]（觀察中，[2]）</cwplog.cfaa2b62>
+  <cwplog.eb401cc6>[0] 秒內會到 [1]，或病人撐不久</cwplog.eb401cc6>
+  <!-- Medical/Watch/Watch.cs -->
+  <cwplog.f35e818a>先觀察再治療</cwplog.f35e818a>
+</infotexts>

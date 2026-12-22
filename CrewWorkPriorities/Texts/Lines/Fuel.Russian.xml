@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP8 fuel: the reactor warden). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.fuel.grant>Послежу за последним стержнем в реакторе, следующий уже готов.</cwpline.fuel.grant>
+  <cwpline.fuel.far>Слежу за реактором, далеко отойти не могу.</cwpline.fuel.far>
+  <cwpline.fuel.recall>Стержень почти выгорел, возвращаюсь его менять.</cwpline.fuel.recall>
+  <cwpline.fuel.called>Меня вызывают. Стержень в реакторе выгорит примерно через [n] сек., кто присмотрит?</cwpline.fuel.called>
+  <cwpline.fuel.early>Мне пора, поэтому меняю стержень заранее, остаток положу обратно.</cwpline.fuel.early>
+  <cwpline.fuel.danger>Сейчас опасно, ставлю полный стержень, остаток дожжем потом.</cwpline.fuel.danger>
+  <cwpline.fuel.relief>[name], реактор на тебе, следующий стержень [where].</cwpline.fuel.relief>
+  <cwpline.fuel.nobody>Стержень в реакторе выгорит примерно через [n] сек., а поменять некому!</cwpline.fuel.nobody>
+  <cwpline.fuel.player>[player], стержню осталось [n] сек., следующий у меня.</cwpline.fuel.player>
+  <cwpline.fuel.where.cabinet>в шкафу</cwpline.fuel.where.cabinet>
+  <cwpline.fuel.where.reactor>возле реактора</cwpline.fuel.where.reactor>
+</infotexts>

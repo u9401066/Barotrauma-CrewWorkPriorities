@@ -1473,10 +1473,8 @@
   <Crew_x0020_Work_x0020_Priorities.speech.ownlines.Tooltip>原版「无法治疗」每个病人各自算，医官自己的话不会被别人刚说过而静音。\nspeech.ownlines　出厂值 true</Crew_x0020_Work_x0020_Priorities.speech.ownlines.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.speech.quiethold.DisplayName>杂音台词间隔（秒）</Crew_x0020_Work_x0020_Priorities.speech.quiethold.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.speech.quiethold.Tooltip>speech.quiethold　范围 1–3600　出厂值 45</Crew_x0020_Work_x0020_Priorities.speech.quiethold.Tooltip>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.DisplayName>台词语言</Crew_x0020_Work_x0020_Priorities.speech.language.DisplayName>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.Tooltip>speech.language　出厂值 auto</Crew_x0020_Work_x0020_Priorities.speech.language.Tooltip>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.auto.DisplayName>自动</Crew_x0020_Work_x0020_Priorities.speech.language.auto.DisplayName>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.english.DisplayName>English</Crew_x0020_Work_x0020_Priorities.speech.language.english.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.speech.perplayer.DisplayName>每个人用自己的语言</Crew_x0020_Work_x0020_Priorities.speech.perplayer.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.speech.perplayer.Tooltip>每个玩家看到的船员台词用他自己选的语言，没选就跟他的游戏语言。关：所有人都用服务器的语言。\nspeech.perplayer　出厂值 true</Crew_x0020_Work_x0020_Priorities.speech.perplayer.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.comms.Audit.DisplayName>通讯 › 稽核</Crew_x0020_Work_x0020_Priorities.Category.comms.Audit.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.audit.enabled.DisplayName>启用</Crew_x0020_Work_x0020_Priorities.audit.enabled.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.audit.enabled.Tooltip>稽核记录异常并印回合报告。\naudit.enabled　出厂值 true</Crew_x0020_Work_x0020_Priorities.audit.enabled.Tooltip>

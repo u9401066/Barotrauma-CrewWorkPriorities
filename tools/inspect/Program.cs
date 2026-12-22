@@ -20,8 +20,10 @@ namespace CwpInspect
                 case "settings": return Settings.Run(args[1..]);
                 // 2.22.10 (C0, SPEC-2.22.10 §4.4; K1 owns it after): unreferenced members in both builds, a report only.
                 case "deadcode": return DeadCode.Run(args[1..]);
+                // 2.24.0 (L1): every Traditional Chinese text that reaches a player, for tools/texts.py.
+                case "texts": return Texts.Run(args[1..]);
                 default:
-                    Console.WriteLine("commands: compare, registry, patches, structure, bands, settings, deadcode");
+                    Console.WriteLine("commands: compare, registry, patches, structure, bands, settings, deadcode, texts");
                     return 2;
             }
         }

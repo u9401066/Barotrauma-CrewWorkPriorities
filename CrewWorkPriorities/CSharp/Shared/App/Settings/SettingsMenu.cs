@@ -35,6 +35,9 @@ namespace CrewWorkPriorities
         /// <summary>The pause menu the button was last added to (one button per menu).</summary>
         private static GUIFrame addedTo;
 
+        /// <summary>The button of the menu open now.</summary>
+        private static GUIButton button;
+
         /// <summary>The "按鈕已加入" line was printed this session.</summary>
         private static bool toldAdded;
 
@@ -98,7 +101,7 @@ namespace CrewWorkPriorities
                 return;
             }
             int index = InsertIndex(column);
-            var button = new GUIButton(new RectTransform(new Vector2(1.0f, 0.1f), column.RectTransform), SettingsWindow.Text("cwpmenu.button", "CWP 設定"))
+            button = new GUIButton(new RectTransform(new Vector2(1.0f, 0.1f), column.RectTransform), SettingsWindow.Text("cwpmenu.button", "CWP 設定"))
             {
                 OnClicked = (b, o) => SettingsWindow.Guard("開啟設定視窗", SettingsWindow.Open),
             };
@@ -112,6 +115,12 @@ namespace CrewWorkPriorities
                 toldAdded = true;
                 Log.Key(LogArea.Safety, $"[CWP 設定選單] 按鈕已加入暫停選單（第 {column.GetChildIndex(button) + 1} 顆，共 {buttons.Count} 顆）", Color.LightGreen);
             }
+        }
+
+        /// <summary>2.24.0: the player's language changed: the button's text too.</summary>
+        internal static void Reword()
+        {
+            if (button != null) { button.Text = SettingsWindow.Text("cwpmenu.button", "CWP 設定"); }
         }
 
         /// <summary>The place right after vanilla's Settings button (found by its text); else after Resume and Settings.</summary>

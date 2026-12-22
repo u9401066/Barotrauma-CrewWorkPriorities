@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  2.24.0: the languages CWP can speak. One row a language; the code and the checks read this table, so a new language is one
+  row here, its files and their lines in filelist.xml. How to add one: CONTRIBUTING.md "Adding a language".
+    name      the game's own name of the language (the language="…" of its text files; Content/Texts of the game)
+    file      the part of CWP's file names: Texts/Lines/<Pkg>.<file>.xml, Texts/Settings/<Tab>.<file>.xml, Texts/<file>.xml
+    native    the name shown in the settings window and in !lang
+    words     what a player may also type after !lang (besides name, file and native)
+    command   the chat command in this language ("!語言"); !lang and !language always work
+    fallback  the language read first when a text is missing (then English)
+    cjk       true: written without spaces and with full-width marks
+    complete  true: the pre-commit hook asks for every text. "lines": the same without F3's and the log file's (Texts/Log), and
+              only before a release (a commit counts what is missing). Left out: nothing is asked for (the player reads English
+              where a text is missing)
+  A row whose files are not there yet is not offered to anyone.
+-->
+<languages>
+  <language name="English" file="English" native="English" words="en eng 英文 英語" complete="true" />
+  <language name="Traditional Chinese" file="TraditionalChinese" native="繁體中文" words="zh-tw tw cht 繁中 中文 zh chinese" command="語言" cjk="true" complete="true" />
+  <language name="Simplified Chinese" file="SimplifiedChinese" native="简体中文" words="zh-cn cn chs 简中 簡中" command="语言" fallback="Traditional Chinese" cjk="true" complete="true" />
+  <language name="Japanese" file="Japanese" native="日本語" words="ja jp jpn 日文 日語" command="言語" cjk="true" complete="lines" />
+  <language name="Russian" file="Russian" native="Русский" words="ru rus 俄文 俄語" command="язык" complete="lines" />
+</languages>

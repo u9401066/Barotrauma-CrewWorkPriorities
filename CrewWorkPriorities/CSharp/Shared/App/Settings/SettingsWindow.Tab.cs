@@ -31,12 +31,12 @@ namespace CrewWorkPriorities
         internal static void OpenIn(GUIFrame page)
         {
             var kept = inTab ? new Dictionary<string, string>(pending, StringComparer.Ordinal) : new Dictionary<string, string>();
-            string line = inTab ? lastLine : null;
+            var line = inTab ? lastWords : null;
             bool ok = lastOk;
             Closed();
             inTab = true;
             foreach (var edit in kept) { pending[edit.Key] = edit.Value; }
-            lastLine = line;
+            lastWords = line;
             lastOk = ok;
             Begin(page);
         }

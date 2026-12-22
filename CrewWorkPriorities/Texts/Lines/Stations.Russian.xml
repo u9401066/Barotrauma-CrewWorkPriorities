@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.stations.watch.parked>Меня вызывают, у орудия пока никто не дежурит: [gun].</cwpline.stations.watch.parked>
+  <cwpline.stations.suit.deferred>Остаюсь у орудия, за скафандром пойду, когда отсек начнет затапливать всерьез.</cwpline.stations.suit.deferred>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.helm.none>За штурвал встать некому: [reason]. Если нужно, отдай приказ.</cwpline.helm.none>
+  <cwpline.gun.none>[turret]: встать за орудие некому: [reason].</cwpline.gun.none>
+</infotexts>
