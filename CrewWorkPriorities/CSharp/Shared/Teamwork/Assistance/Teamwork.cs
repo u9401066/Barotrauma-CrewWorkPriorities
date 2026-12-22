@@ -36,8 +36,8 @@ namespace CrewWorkPriorities
             Sections = new[] { new SettingsSection("Teamwork", Settings.Load) }
         };
 
-        internal enum Kind { TakeOver, Supply, Stretcher, ClearPath, MedicSupply, AmmoShare }
-        private static readonly string[] KindNames = { "技能接手", "送料", "傷患後送", "清路", "醫療補給", "送彈匣" };
+        internal enum Kind { TakeOver, Supply, Stretcher, ClearPath, MedicSupply, AmmoShare, PlayerCare }
+        private static readonly string[] KindNames = { "技能接手", "送料", "傷患後送", "清路", "醫療補給", "送彈匣", "玩家副手" };
 
         private sealed class Job
         {
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
 
         private static readonly List<Job> jobs = new List<Job>();
         private static readonly Dictionary<string, double> cooldown = new Dictionary<string, double>();
-        private static readonly int[] done = new int[6], failed = new int[6];
+        private static readonly int[] done = new int[KindNames.Length], failed = new int[KindNames.Length];
         /// <summary>Path clearing is tracked by the floor sweep (the carrying itself): only the requests are counted here.</summary>
         private static int clearRequests;
         private const double ClearCooldown = 60.0;
@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
             cooldown.Clear();
             delivered.Clear();
             batteryAsked.Clear();
+            ashoreNoted.Clear();
             Array.Clear(done, 0, done.Length);
             Array.Clear(failed, 0, failed.Length);
             clearRequests = 0;
@@ -145,7 +146,7 @@ namespace CrewWorkPriorities
                 string notBrought = job.Kind == Kind.Stretcher ? CarryHanded(job.Objective as AIObjectiveToBed, job.Client, ok) : null;
                 if (notBrought != null) { ok = false; }
                 if (ok) { done[(int)job.Kind]++; } else { failed[(int)job.Kind]++; }
-                if (ok && job.Kind is Kind.Supply or Kind.MedicSupply or Kind.AmmoShare && job.Target != null)
+                if (ok && job.Kind is Kind.Supply or Kind.MedicSupply or Kind.AmmoShare or Kind.PlayerCare && job.Target != null)
                 {
                     if (delivered.Count > 128) { delivered.Clear(); }
                     delivered[job.Target] = (job.Client, now);

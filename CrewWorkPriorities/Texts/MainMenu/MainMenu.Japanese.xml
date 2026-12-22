@@ -182,10 +182,29 @@
   <Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>医者に医薬品を届けます。\nteamwork.medicsupply　初期値 true</Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>弾薬の分け合い</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>仲間同士で弾薬を分け合います。\nteamwork.ammoshare　初期値 true</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>前哨基地で倒れた人を連れ戻す</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>友好的な前哨基地にドッキング中、中で倒れたプレイヤーや乗組員をボットが艦内へ運ぶ。近くに敵がいれば行かない。オフ：誰も行かない。\nteamwork.ashore　初期値 true</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>スキルの差（%）</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>teamwork.skillgap　範囲 5～80　初期値 25</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>範囲（m）</Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>teamwork.range　範囲 5～100　初期値 30</Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>作業ボード › プレイヤーの相棒</Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>治療中の補佐</Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>負傷者の手当て中、足りない物をボットが持ってきて、命を救う物と残り時間を知らせる。患者はあなたのまま。\npartners.medic　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>砲座の観測手</Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>砲座にいるとき、その砲が届く目標の方向と距離、届かない目標を誰が相手にしているかを知らせる。\npartners.spotter　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>プレイヤーのソナー反応を伝える</Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>あるプレイヤーのソナーに新しい敵が映ると、砲座にいるほかのプレイヤーに伝える。\npartners.sonar　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>プレイヤーの砲座の弾薬</Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>運ぶ人が直接知らせる。あなたの砲が空ならもう一人が運び、艦内に予備がなければ知らせる。\npartners.ammo　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>乗組員がプレイヤーに頼む</Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>操舵中の人には砲が届く位置への移動や艦外の人を置いていかないこと、手の空いた人には無人の砲座や誰も行けない仕事を頼む。一度だけで、無視してもいい。!busy でしばらく止まる。\npartners.asks　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>二手に分かれたら護衛も分かれる</Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>艦外でプレイヤー二人が離れ、片方に護衛が二人以上いると、一人が単独の側につき、合流したら戻る。\npartners.split　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>!status で誰が何をしているか表示</Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>!status に操舵、砲座、手当て、修理、艦外、手の空いた人を表示する。プレイヤーも含む。\npartners.share　初期値 true</Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>戦闘中の声かけの間隔（秒）</Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>戦闘中、同じプレイヤーに声をかける間隔の下限。\npartners.gap　範囲 5～120　初期値 15</Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>ダメージコントロール › ダメージコントロールの修正</Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>火災の最長制限時間（秒）</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>damagefixes.fireclockmax　範囲 20～600　初期値 120</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>

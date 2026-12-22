@@ -77,6 +77,8 @@ namespace CrewWorkPriorities
             public ChatMessageType? Type;
             public bool Crew;
             public bool Fresh;
+            /// <summary>2.25.2: for this player's ears only (null: everyone who hears it).</summary>
+            public Character To;
             public double Asked;
             public double At;
         }
@@ -113,6 +115,7 @@ namespace CrewWorkPriorities
             quietSaid.Clear();
             Lines.Forget();
             ResetCaps();
+            ResetTold();
         }
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
@@ -195,7 +198,7 @@ namespace CrewWorkPriorities
         /// the caps on, counted against them (<see cref="Admitted"/>).
         /// </summary>
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
-            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake)
+            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null)
         {
             if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !CanSpeak(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
@@ -243,7 +246,7 @@ namespace CrewWorkPriorities
                 if (crew) { crewUntil[key] = now + hold; }
             }
             Admitted(gate, exempt, bot, evKey, now);
-            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, Asked = now, At = at };
+            var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, To = to, Asked = now, At = at };
             if (at - now < 0.05) { Send(line, now); }
             else { queue.Add(line); }
             return true;
@@ -305,15 +308,19 @@ namespace CrewWorkPriorities
         {
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
             // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
-            string text = SpokenLines.Out(line.Bot, line.Text);
-            sending = true;
-            try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
-            finally { sending = false; }
+            string text = line.Text;
+            if (line.To == null || !Compat.Voice(line.Bot, line.To, text))
+            {
+                text = SpokenLines.Out(line.Bot, line.Text);
+                sending = true;
+                try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
+                finally { sending = false; }
+            }
             said[(int)line.Kind]++;
             topicSaid[(int)line.Topic]++;
             if (!LogLines) { return; }
             string late = now - line.Asked >= 0.5 ? $"（等了 {now - line.Asked:0} 秒）" : "";
-            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{text}", Color.LightGray);
+            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{(line.To != null ? $"→ {line.To.Name}" : "")}{late}：{text}", Color.LightGray);
         }
 
         /// <summary>A one-off line about a state that ended: it may be said again as soon as the state comes back.</summary>

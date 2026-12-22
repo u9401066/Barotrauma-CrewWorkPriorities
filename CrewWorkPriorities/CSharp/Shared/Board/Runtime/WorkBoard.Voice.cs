@@ -1,5 +1,6 @@
 // 2.21.1 (2a', Q2 lease core): who says the backlog's radio line, and what is true for them to say.
 using Barotrauma;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -12,6 +13,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
+        /// <summary>2.25.2: the free player to ask for work in this room (null: nobody); App/Wiring.cs connects Partners.AskedByBoard.</summary>
+        internal static Func<Hull, Character> PlayerFor = site => null;
         /// <summary>The critical keys of the last line said (a key not among them is new).</summary>
         private static readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
         /// <summary>When "[left]我先放著" was last said.</summary>
@@ -56,7 +59,10 @@ namespace CrewWorkPriorities
                     how = speaker != null ? $"沒有有空的人，最近的沒被命令、在主船上的人（走 {s:0} 秒）" : null;
                     by = "沒被命令的人";
                 }
-                main = Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
+                // 2.25.2: a free player is asked by name (the same one line); else everyone, as before.
+                main = speaker != null && PlayerFor(Leases.HullOf(first.SiteHull)) is Character player
+                    ? Lines.Get("board.ask", "[player]，[first]沒人走得開，你能去嗎？", ("player", player.DisplayName), ("first", Spoken(first)))
+                    : Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
                 nobody = true;
             }
             if (speaker == null)

@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
         private static DecisionAbout Live =>
             (Purchase.Settings.Mode == "ask" ? DecisionAbout.Purchase : DecisionAbout.None) |
             (Surgery.ConsentMode != "lie" ? DecisionAbout.Surgery : DecisionAbout.None) |
-            (Fixes.HomeWiring.On ? DecisionAbout.Wiring : DecisionAbout.None);
+            (Fixes.HomeWiring.On ? DecisionAbout.Wiring : DecisionAbout.None) |
+            (Partners.Settings.Asks ? DecisionAbout.Help : DecisionAbout.None);
 
         /// <summary>
         /// Reads a line as an answer and acts on it. False: it isn't one (no such word, its choice off, an item request, or said
@@ -54,6 +55,7 @@ namespace CrewWorkPriorities
                     return about == DecisionAbout.Purchase ? Purchase.Confirm(player, client, now)
                         : about == DecisionAbout.Surgery ? Surgery.Consent(player, true, now) : PowerWiring.Request(player);
                 case DecisionKind.No:
+                    if (about == DecisionAbout.Help) { return Partners.Busy(player, now); }
                     if (about == DecisionAbout.Surgery || ((about & DecisionAbout.Surgery) != 0 && Surgery.ConsentAsked(player, now))) { return Surgery.Consent(player, false, now); }
                     string purchase = (about & DecisionAbout.Purchase) != 0 ? Purchase.Decline(player) : "";
                     return purchase.Length > 0 ? purchase : Lines.Get("decide.none", "現在沒有等你回答的問題。");
@@ -69,6 +71,7 @@ namespace CrewWorkPriorities
             if ((about & DecisionAbout.Purchase) != 0) { how += " " + Lines.Get("purchase.how", "要買：只打 !買，前後不加別的字；不要：!不買。"); }
             if ((about & DecisionAbout.Surgery) != 0) { how += " " + Lines.Get("consent.how", "同意開刀：只打 !開刀，前後不加別的字；不要：!不開刀。"); }
             if ((about & DecisionAbout.Wiring) != 0) { how += " " + Lines.Get("wiring.how", "要接線：站在裝置旁邊，只打 !接線。"); }
+            if ((about & DecisionAbout.Help) != 0) { how += " " + Lines.Get("partner.ask.how", "不想被找去幫忙：只打 !沒空。"); }
             return how;
         }
 
@@ -80,6 +83,7 @@ namespace CrewWorkPriorities
             if ((live & DecisionAbout.Purchase) != 0) { help += " " + Lines.Get("purchase.help", "採購：!買 確認清單、!不買 跳過（!buy、!skip）。"); }
             if ((live & DecisionAbout.Surgery) != 0) { help += " " + Lines.Get("consent.help", "開刀前會問你：!開刀 同意、!不開刀 拒絕（!operate、!refuse）。"); }
             if ((live & DecisionAbout.Wiring) != 0) { help += " " + Lines.Get("wiring.help", "站在新裝置旁邊打 !接線（!wire），有電氣技能的人會幫忙接電。"); }
+            if ((live & DecisionAbout.Help) != 0) { help += " " + Lines.Get("partner.ask.help", "船員會請你幫忙（不理也可以）；!沒空（!busy）讓他們一陣子別找你。"); }
             return help;
         }
     }

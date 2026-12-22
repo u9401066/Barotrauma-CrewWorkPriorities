@@ -113,8 +113,19 @@
       <Setting Name="teamwork.clearpath" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="teamwork.medicsupply" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="teamwork.ammoshare" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="teamwork.ashore" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="teamwork.skillgap" Type="rangeFloat" Value="25" Min="5" Max="80" Steps="76" AllowChangesWhileExecuting="false" />
       <Setting Name="teamwork.range" Type="rangeFloat" Value="30" Min="5" Max="100" Steps="96" AllowChangesWhileExecuting="false" />
+    </Category>
+    <Category Name="board.Partners">
+      <Setting Name="partners.medic" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.spotter" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.sonar" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.ammo" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.asks" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.split" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.share" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.gap" Type="rangeFloat" Value="15" Min="5" Max="120" Steps="116" AllowChangesWhileExecuting="false" />
     </Category>
     <Category Name="damage.DamageFixes">
       <Setting Name="damagefixes.fireclockmax" Type="rangeFloat" Value="120" Min="20" Max="600" Steps="117" AllowChangesWhileExecuting="false" />

@@ -182,10 +182,29 @@
   <Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>Medicine is brought to the medic.\nteamwork.medicsupply　shipped true</Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>Share ammo</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>Crewmates share ammunition.\nteamwork.ammoshare　shipped true</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>Fetch the downed from an outpost</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>Docked at a friendly outpost, a bot carries a player or crewmate who is down in there back aboard; nobody is sent with someone hostile near. Off: nobody goes.\nteamwork.ashore　shipped true</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>Skill gap (%)</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>teamwork.skillgap　range 5–80　shipped 25</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>Range (m)</Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>teamwork.range　range 5–100　shipped 30</Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>Work board › Teammates of the players</Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>A second at your patient</Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>While you treat someone, a bot brings what you lack and tells you what saves the life and how long is left; the patient stays yours.\npartners.medic　shipped true</Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>A spotter at your gun</Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>At a gun you hear which target that gun can hit, where and how far, or who has the one it can't.\npartners.spotter　shipped true</Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>Call a player's sonar contacts</Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>What one player's sonar finds is called to the other players at the guns.\npartners.sonar　shipped true</Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>Ammo for a player's gun</Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>The runner tells you, an empty gun of yours gets a runner of its own, and you hear when nothing is left aboard.\npartners.ammo　shipped true</Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>The crew asks players</Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>The pilot is asked for a better position for the guns and not to leave people outside; a free player for an empty gun or work nobody can take. Once each, you may ignore it; !busy stops it for a while.\npartners.asks　shipped true</Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>Escorts split with the group</Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>When two players outside walk apart and one has two or more escorts, one goes with the player who is alone and comes back when they meet again.\npartners.split　shipped true</Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>!status lists who does what</Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>!status also lists who is at the helm, the guns, the patients, the repairs, outside or free, players included.\npartners.share　shipped true</Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>Gap between lines in a fight (s)</Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>In a fight the same player is told something at most this often.\npartners.gap　range 5–120　shipped 15</Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>Damage control › Damage fixes</Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>Longest fire deadline (s)</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>damagefixes.fireclockmax　range 20–600　shipped 120</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>

@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
             public static bool ClearPath = true;
             public static bool MedicSupply = true;
             public static bool AmmoShare = true;
+            /// <summary>2.25.2: a crewmate or player down in a friendly outpost we are docked to is carried aboard.</summary>
+            public static bool Ashore = true;
             /// <summary>Takeover: the helper's chance of success must be at least this much higher (0..1).</summary>
             public static float SkillGap = 0.25f;
             /// <summary>How far a helper may be (pixels; set in metres).</summary>
@@ -29,6 +31,7 @@ namespace CrewWorkPriorities
                 ClearPath = r.Bool("clearpath", true);
                 MedicSupply = r.Bool("medicsupply", true);
                 AmmoShare = r.Bool("ammoshare", true);
+                Ashore = r.Bool("ashore", true);
                 SkillGap = r.Float("skillgap", 25f, 5f, 80f) / 100f;
                 Range = r.Float("range", 30f, 5f, 100f) * 100f;
             }

@@ -182,10 +182,29 @@
   <Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>把藥送給醫官。\nteamwork.medicsupply　出廠值 true</Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>分彈藥</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>隊友分彈藥。\nteamwork.ammoshare　出廠值 true</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>接回倒在據點的人</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>停靠友善據點時，倒在裡面的玩家或船員由一個 bot 抬回船上；旁邊有敵人就不派。關：沒人去接。\nteamwork.ashore　出廠值 true</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>技能差多少（%）</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>teamwork.skillgap　範圍 5–80　出廠值 25</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>範圍（公尺）</Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>teamwork.range　範圍 5–100　出廠值 30</Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>工作板 › 玩家搭檔</Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>治療時的副手</Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>你在處理傷患時，一個 bot 把你缺的東西拿來，並提醒救命的東西和剩下的時間；傷患還是你的。\npartners.medic　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>砲位的觀測手</Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>你坐在砲位時，告訴你那座砲打得到的目標、方向和距離，或打不到的由誰在打。\npartners.spotter　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>報出玩家聲納上的敵蹤</Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>一位玩家的聲納看到新的敵人時，告訴坐在砲位的其他玩家。\npartners.sonar　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>玩家砲位的彈藥</Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>送彈的人直接告訴你；你的砲空了會多派一個人送；船上沒有備彈時說一聲。\npartners.ammo　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>船員會請玩家幫忙</Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>請開船的人移個位置讓砲打得到、別丟下船外的人；請有空的玩家坐沒人的砲或處理沒人能去的事。只問一次，不理也可以，!沒空 讓他們一陣子別找你。\npartners.asks　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>隊伍分開時護衛也分開</Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>兩位玩家在船外走散，而其中一位帶著兩個以上的護衛時，一個改跟落單的那位，會合後再回來。\npartners.split　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>!狀態 列出誰在做什麼</Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>!狀態 多列出駕駛、砲位、傷患、搶修、船外和有空的人，玩家也在裡面。\npartners.share　出廠值 true</Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>戰鬥中兩句話的間隔（秒）</Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>戰鬥中對同一位玩家說的話至少隔這麼久。\npartners.gap　範圍 5–120　出廠值 15</Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>損管 › 損管修正</Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>火的時鐘上限（秒）</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>damagefixes.fireclockmax　範圍 20–600　出廠值 120</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>

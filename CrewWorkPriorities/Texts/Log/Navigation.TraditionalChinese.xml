@@ -46,7 +46,7 @@
   <!-- Navigation/Helm/HelmWatch.OpenRange.cs -->
   <cwplog.31d62496>沒有人開船、這樣打船會先撐不住 → 自動駕駛的待命點往[0]方移 [1] 公尺，拉開距離</cwplog.31d62496>
   <!-- Navigation/Helm/HelmWatch.PlayersOut.cs -->
-  <cwplog.77a0de09>[0] 開船，還有玩家在外面：[1]</cwplog.77a0de09>
+  <cwplog.3bc0b512>[0] 開船，還有人在外面：[1]</cwplog.3bc0b512>
   <!-- Navigation/Helm/HelmWatch.cs -->
   <cwplog.24495621>玩家離開駕駛台、船還在動</cwplog.24495621>
   <cwplog.7525ac3c>[0] 在船外</cwplog.7525ac3c>

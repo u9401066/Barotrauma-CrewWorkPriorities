@@ -470,6 +470,25 @@ Written from the code, not played. Alone, only the rows marked (alone) can happe
 | A orders a bot, then B orders the same bot | The bot tells A |
 | B stands in front of A's turret | A's shot is held and B is told privately; `laneplayers` off: the shot goes |
 
+### What to look at in the first 2.25.2 session: bots as teammates (`<Partners>`)
+
+Written from the code, not played. Every word to a player is `[CWP 對話] <bot>（…）→ <player>：…` in F3; the round line `搭檔：對單一玩家說 N 句（…），最忙的一分鐘 M 句`.
+On the logs of 12-18 and 12-22 the rules would have said at most 17 lines in a round of 53 minutes and 3 in the busiest minute.
+
+| Do | Look for |
+| --- | --- |
+| (alone) Sit at a gun during an alert, the barrel away from the enemy | Within a few seconds side, distance and name; true from that gun. No word when the barrel is on it, none for the next of the same swarm |
+| (alone) Sit at a gun on the far side of the enemy | Which gun has it and who is there, once a minute at most |
+| (alone) Empty your gun | The runner names you and the gun; with no ammunition aboard one line, and another gun when one helps |
+| (alone) At the helm, an enemy no gun can reach | After 4 s one request with the way and the metres; after the move the named gun fires. Silence is fine; `!busy` stops requests for ten minutes |
+| (alone) Hold a badly hurt bot with nothing in your pockets | `[CWP 協作] 玩家副手：…`, "still needs …, I'll get it", the item in your inventory; you keep the patient |
+| (alone) Cut a bot open without a hemostat or suture on you | The next tool is brought, at the end the suture |
+| (alone) Sail with a bot welding or rescuing in the water | One line with name and metres |
+| (alone) `!status` | Who does what, you included |
+| (alone) Go down inside a town's outpost, the sub docked | `[CWP 協作] 傷患後送：… （倒在據點裡）`, a bot carries you to the medbay; no guard reacts |
+| A at the sonar, B at a gun | B alone hears A's new contacts |
+| A and B out, A with two escorts, walk 30 m apart | One escort goes with B, says so, comes back when you meet |
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

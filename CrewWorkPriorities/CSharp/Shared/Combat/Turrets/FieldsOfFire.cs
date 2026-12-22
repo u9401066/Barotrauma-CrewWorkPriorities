@@ -99,22 +99,32 @@ namespace CrewWorkPriorities
 
         private static float Strength(Character c) => c.Params?.AI?.CombatStrength is float s && s > 0f ? s : c.MaxVitality;
 
-        /// <summary>How well one turret covers a point, for a hostile of this strength (null strength: any).</summary>
-        private static Cover CoverOf(Field f, Vector2 point, float? strength, out string why)
+        /// <summary>
+        /// One turret hits a point if someone fires it: it can fire now, suits a hostile of this strength (null: any), the point
+        /// is within its reach and arc, and (<paramref name="sight"/>) no rock is between them. <paramref name="why"/>: why not.
+        /// </summary>
+        private static bool Hits(Field f, Vector2 point, float? strength, bool sight, out string why)
         {
             why = f.Unusable;
-            if (why != null) { return Cover.None; }
+            if (why != null) { return false; }
             if (strength is float s && !Suits(f.Profile, s, Settings.Large))
             {
                 why = s >= Settings.Large ? "打不了大型的" : "打不了小又快的";
-                return Cover.None;
+                return false;
             }
-            if (!CanAim(f.Profile, f.Gun.Item.WorldPosition, f.Min, f.Max, f.Gun.Turret.AIRange, point, Settings.Reach, out why)) { return Cover.None; }
-            if (Settings.Sight && Submarine.CheckVisibility(ConvertUnits.ToSimUnits(f.Gun.Item.WorldPosition), ConvertUnits.ToSimUnits(point), ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) != null)
+            if (!CanAim(f.Profile, f.Gun.Item.WorldPosition, f.Min, f.Max, f.Gun.Turret.AIRange, point, Settings.Reach, out why)) { return false; }
+            if (sight && Submarine.CheckVisibility(ConvertUnits.ToSimUnits(f.Gun.Item.WorldPosition), ConvertUnits.ToSimUnits(point), ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) != null)
             {
                 why = "中間有岩壁";
-                return Cover.None;
+                return false;
             }
+            return true;
+        }
+
+        /// <summary>How well one turret covers a point, for a hostile of this strength (null strength: any).</summary>
+        private static Cover CoverOf(Field f, Vector2 point, float? strength, out string why)
+        {
+            if (!Hits(f, point, strength, Settings.Sight, out why)) { return Cover.None; }
             if (f.Seated != null)
             {
                 why = $"{f.Seated.Name} 在操作";

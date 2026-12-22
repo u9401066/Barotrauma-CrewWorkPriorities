@@ -55,14 +55,14 @@ namespace CrewWorkPriorities
                 // 2.25.1: a player whose client left is no patient: his body is only taken out of a room that kills.
                 bool left = !patient.IsIncapacitated;
                 if (left && Safe(patient.CurrentHull)) { continue; }
-                if (!(Patients.IsCrew(patient) || Passengers.TreatedNow(patient)) || patient.CurrentHull == null || !HomeScope.IsAtHome(patient)) { continue; }
+                if (!(Patients.IsCrew(patient) || Passengers.TreatedNow(patient)) || patient.CurrentHull == null || !(HomeScope.IsAtHome(patient) || MayFetchAshore(patient, now))) { continue; }
                 if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
                 // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
                 // neither is one whose room by the bed turned deadly (fire, flood: out of there first).
                 if (Surgery.Active && ((Surgery.InZone(patient) && Safe(patient.CurrentHull)) || Surgery.Carried(patient))) { continue; }
                 string key = $"stretcher:{patient.ID}";
                 if (Busy(key, now)) { continue; }
-                if (!left && (BeingTreated(patient, null) || Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f))) { continue; }
+                if (!left && (BeingTreated(patient, null) || (!IsAshore(patient) && Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)))) { continue; }
                 var destination = Destination(patient, out string why, out var bed);
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
                 // A dweller stays in the station (out of it they would be nobody's patient).
@@ -160,6 +160,8 @@ namespace CrewWorkPriorities
         {
             why = null;
             bed = null;
+            // 2.25.2: down in a friendly outpost: aboard first, the rest is decided there.
+            if (IsAshore(patient)) { why = "倒在據點裡"; return AboardFrom(patient); }
             var here = patient.CurrentHull;
             bool deadly = !Safe(here);
             var free = Caregivers().Where(m => MedicDuty.RescueTarget((HumanAIController)m.AIController) == null).ToList();
@@ -209,11 +211,12 @@ namespace CrewWorkPriorities
         /// <summary>The Carry task for a downed patient: Life out of a room that is killing them, else Support; their clock; a player's task for a player.</summary>
         internal static WorkOffer CarryOffer(Character patient, Hull destination)
         {
-            bool deadly = !Safe(patient.CurrentHull);
+            // 2.25.2: ashore nobody else can treat them (vanilla's first aid stays on its own sub and team): a life as well.
+            bool ashore = IsAshore(patient), deadly = ashore || !Safe(patient.CurrentHull);
             // 2.22.10.1: the patient's deadline (a downed player's round clock included).
             double deadline = Triage.Deadline(patient);
             float clock = double.IsInfinity(deadline) ? float.PositiveInfinity : (float)System.Math.Max(1.0, deadline);
-            var needs = WorkNeeds.BothHands | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
+            var needs = WorkNeeds.BothHands | (ashore ? WorkNeeds.Far : WorkNeeds.None) | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
             // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (null: Stakes.Default).
             return new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(destination)}", "協作", deadly ? 400f : 40f, clock,
                 patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f, stake: Patients.CarryStake(patient));

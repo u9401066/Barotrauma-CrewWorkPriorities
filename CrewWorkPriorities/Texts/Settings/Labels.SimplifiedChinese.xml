@@ -1030,8 +1030,26 @@
   <cwp.setting.teamwork.medicsupply.desc>把药送给医官。</cwp.setting.teamwork.medicsupply.desc>
   <cwp.setting.teamwork.ammoshare>分弹药</cwp.setting.teamwork.ammoshare>
   <cwp.setting.teamwork.ammoshare.desc>队友分弹药。</cwp.setting.teamwork.ammoshare.desc>
+  <cwp.setting.teamwork.ashore>接回倒在据点的人</cwp.setting.teamwork.ashore>
+  <cwp.setting.teamwork.ashore.desc>停靠友善据点时，倒在里面的玩家或船员由一个 bot 抬回船上；旁边有敌人就不派。关：没人去接。</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>技能差多少（%）</cwp.setting.teamwork.skillgap>
   <cwp.setting.teamwork.range>范围（公尺）</cwp.setting.teamwork.range>
+  <cwp.setting.partners.medic>治疗时的副手</cwp.setting.partners.medic>
+  <cwp.setting.partners.medic.desc>你在处理伤员时，一个 bot 把你缺的东西拿来，并提醒救命的东西和剩下的时间；伤员还是你的。</cwp.setting.partners.medic.desc>
+  <cwp.setting.partners.spotter>炮位的观测手</cwp.setting.partners.spotter>
+  <cwp.setting.partners.spotter.desc>你坐在炮位时，告诉你那座炮打得到的目标、方向和距离，或打不到的由谁在打。</cwp.setting.partners.spotter.desc>
+  <cwp.setting.partners.sonar>报出玩家声呐上的敌踪</cwp.setting.partners.sonar>
+  <cwp.setting.partners.sonar.desc>一位玩家的声呐看到新的敌人时，告诉坐在炮位的其他玩家。</cwp.setting.partners.sonar.desc>
+  <cwp.setting.partners.ammo>玩家炮位的弹药</cwp.setting.partners.ammo>
+  <cwp.setting.partners.ammo.desc>送弹的人直接告诉你；你的炮空了会多派一个人送；船上没有备弹时说一声。</cwp.setting.partners.ammo.desc>
+  <cwp.setting.partners.asks>船员会请玩家帮忙</cwp.setting.partners.asks>
+  <cwp.setting.partners.asks.desc>请开船的人移个位置让炮打得到、别丢下船外的人；请有空的玩家坐没人的炮或处理没人能去的事。只问一次，不理也可以，!没空 让他们一阵子别找你。</cwp.setting.partners.asks.desc>
+  <cwp.setting.partners.split>队伍分开时护卫也分开</cwp.setting.partners.split>
+  <cwp.setting.partners.split.desc>两位玩家在船外走散，而其中一位带着两个以上的护卫时，一个改跟落单的那位，会合后再回来。</cwp.setting.partners.split.desc>
+  <cwp.setting.partners.share>!状态 列出谁在做什么</cwp.setting.partners.share>
+  <cwp.setting.partners.share.desc>!状态 多列出驾驶、炮位、伤员、抢修、船外和有空的人，玩家也在里面。</cwp.setting.partners.share.desc>
+  <cwp.setting.partners.gap>战斗中两句话的间隔（秒）</cwp.setting.partners.gap>
+  <cwp.setting.partners.gap.desc>战斗中对同一位玩家说的话至少隔这么久。</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>启用</cwp.setting.lending.enabled>
   <cwp.setting.lending.enabled.desc>向队友借柜子里没有的东西。</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>问玩家</cwp.setting.lending.askplayers>
@@ -1192,6 +1210,7 @@
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
   <cwp.section.outfit>换装</cwp.section.outfit>
   <cwp.section.outsiderescue>船外救援</cwp.section.outsiderescue>
+  <cwp.section.partners>玩家搭档</cwp.section.partners>
   <cwp.section.passengers>乘客</cwp.section.passengers>
   <cwp.section.pockets>口袋收纳</cwp.section.pockets>
   <cwp.section.reactorfuel>反应堆燃料</cwp.section.reactorfuel>

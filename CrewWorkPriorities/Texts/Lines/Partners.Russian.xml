@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.2 bot lines to the players as teammates: spotter, second at a patient, requests, who does what. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- Where something is, seen from a gun or the sub (moving somewhere: cwpline.fight.dir.*). -->
+  <cwpline.partner.at.right>справа</cwpline.partner.at.right>
+  <cwpline.partner.at.upright>справа сверху</cwpline.partner.at.upright>
+  <cwpline.partner.at.up>сверху</cwpline.partner.at.up>
+  <cwpline.partner.at.upleft>слева сверху</cwpline.partner.at.upleft>
+  <cwpline.partner.at.left>слева</cwpline.partner.at.left>
+  <cwpline.partner.at.downleft>слева снизу</cwpline.partner.at.downleft>
+  <cwpline.partner.at.down>снизу</cwpline.partner.at.down>
+  <cwpline.partner.at.downright>справа снизу</cwpline.partner.at.downright>
+  <!-- The spotter, to a player at a gun. -->
+  <cwpline.partner.spot.first>[player], цель: [enemy], [m] м [dir]. Твое орудие достает!</cwpline.partner.spot.first>
+  <cwpline.partner.spot.next>[player], следующая цель: [enemy], [m] м [dir]!</cwpline.partner.spot.next>
+  <cwpline.partner.spot.turret>[player], орудие врага ведет огонь: [enemy], [m] м [dir]. Ты достаешь!</cwpline.partner.spot.turret>
+  <cwpline.partner.spot.theirs>[player], твое орудие туда не повернуть: [enemy], [dir]. Эту цель держит [gunner] ([gun]).</cwpline.partner.spot.theirs>
+  <cwpline.partner.spot.empty>[player], твое орудие туда не повернуть: [enemy], [dir]. Достает [gun], там сейчас никого.</cwpline.partner.spot.empty>
+  <cwpline.partner.sonar>[player], [finder] видит на сонаре: [enemy], [m] м [dir]!</cwpline.partner.sonar>
+  <!-- The ammunition of a player's gun. -->
+  <cwpline.partner.ammo.low>[player], [gun]: осталось [pct]%. Я за боеприпасами, стреляй дальше!</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.empty>[player], [gun]: пусто. Сейчас принесу боеприпасы!</cwpline.partner.ammo.empty>
+  <cwpline.partner.ammo.none>[player], [gun]: запаса на борту больше нет. Береги то, что осталось.</cwpline.partner.ammo.none>
+  <cwpline.partner.ammo.dry>[player], [gun]: пусто, и на борту ничего нет. Сидеть там больше незачем.</cwpline.partner.ammo.dry>
+  <cwpline.partner.ammo.other>[player], [gun]: запаса больше нет. [other]: заряды есть, цель достает, там сейчас никого.</cwpline.partner.ammo.other>
+  <!-- A player's second at a patient. -->
+  <cwpline.partner.care.bring>[player], пациенту ([patient]) еще нужно: [item]. Я принесу, продолжай!</cwpline.partner.care.bring>
+  <cwpline.partner.care.use>[player], сначала спаси жизнь! [patient], нужно: [item]. Это есть у тебя!</cwpline.partner.care.use>
+  <cwpline.partner.care.beside>[player], пациенту ([patient]) нужно: [item]. Это рядом с тобой ([box])!</cwpline.partner.care.beside>
+  <cwpline.partner.care.none>[player], на борту не достать: [item] ([patient]). Продержись на том, что есть!</cwpline.partner.care.none>
+  <cwpline.partner.care.late>[player], быстрее! [patient], осталось около [sec] с!</cwpline.partner.care.late>
+  <!-- What the crew asks of a player (never an order; !busy says no). -->
+  <cwpline.partner.ask.pilot>[pilot], наши орудия не достают: [enemy], [dir]. Можешь увести подлодку [move] примерно на [m] м? Тогда достанет [gun].</cwpline.partner.ask.pilot>
+  <cwpline.partner.ask.gun>[player], [gun] достает до цели ([enemy]), но нам не отойти. Сможешь сесть за орудие?</cwpline.partner.ask.gun>
+  <cwpline.partner.ask.busy>Понятно, ближайшие [min] мин. ни о чем не просим.</cwpline.partner.ask.busy>
+  <cwpline.partner.ask.how>Если не хочешь, чтобы тебя просили: просто !busy.</cwpline.partner.ask.how>
+  <cwpline.partner.ask.help>Экипаж может попросить о помощи (можно не отвечать); !busy, и тебя какое-то время не просят.</cwpline.partner.ask.help>
+  <cwpline.board.ask>[player], некому заняться: [first]. Сможешь?</cwpline.board.ask>
+  <!-- A group that splits up outside; how far out someone is. -->
+  <cwpline.escort.split>[first], вы разошлись. Я сопровождаю другого ([second]), с тобой остается [stays].</cwpline.escort.split>
+  <cwpline.helm.out.far>[name] ([m] м от борта)</cwpline.helm.out.far>
+  <!-- !status: who does what. -->
+  <cwpline.share.head>Кто чем занят:</cwpline.share.head>
+  <cwpline.share.line>[what]: [who]</cwpline.share.line>
+  <cwpline.share.player>[name] (игрок)</cwpline.share.player>
+  <cwpline.share.helm>Штурвал</cwpline.share.helm>
+  <cwpline.share.guns>Орудия</cwpline.share.guns>
+  <cwpline.share.patients>Раненые</cwpline.share.patients>
+  <cwpline.share.repairs>Ремонт и реактор</cwpline.share.repairs>
+  <cwpline.share.outside>Снаружи</cwpline.share.outside>
+  <cwpline.share.ordered>По приказу игрока</cwpline.share.ordered>
+  <cwpline.share.chores>Хозяйство</cwpline.share.chores>
+  <cwpline.share.free>Свободны</cwpline.share.free>
+  <cwpline.share.down>Без сознания</cwpline.share.down>
+</infotexts>

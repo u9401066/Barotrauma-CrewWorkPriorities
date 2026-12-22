@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.2 bot lines to the players as teammates: spotter, second at a patient, requests, who does what. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Where something is, seen from a gun or the sub (moving somewhere: cwpline.fight.dir.*). -->
+  <cwpline.partner.at.right>右方</cwpline.partner.at.right>
+  <cwpline.partner.at.upright>右上方</cwpline.partner.at.upright>
+  <cwpline.partner.at.up>上方</cwpline.partner.at.up>
+  <cwpline.partner.at.upleft>左上方</cwpline.partner.at.upleft>
+  <cwpline.partner.at.left>左方</cwpline.partner.at.left>
+  <cwpline.partner.at.downleft>左下方</cwpline.partner.at.downleft>
+  <cwpline.partner.at.down>下方</cwpline.partner.at.down>
+  <cwpline.partner.at.downright>右下方</cwpline.partner.at.downright>
+  <!-- The spotter, to a player at a gun. -->
+  <cwpline.partner.spot.first>[player]，[dir] [m] 公尺，[enemy]，你那座打得到！</cwpline.partner.spot.first>
+  <cwpline.partner.spot.next>[player]，下一個：[dir] [m] 公尺，[enemy]！</cwpline.partner.spot.next>
+  <cwpline.partner.spot.turret>[player]，敵船的[enemy]在開火，[dir] [m] 公尺，你打得到！</cwpline.partner.spot.turret>
+  <cwpline.partner.spot.theirs>[player]，[dir]的[enemy]你那座轉不過去，[gunner]的[gun]在打。</cwpline.partner.spot.theirs>
+  <cwpline.partner.spot.empty>[player]，[dir]的[enemy]你那座轉不過去，[gun]打得到，現在沒人坐。</cwpline.partner.spot.empty>
+  <cwpline.partner.sonar>[player]，[finder]在聲納上看到[enemy]，[dir] [m] 公尺！</cwpline.partner.sonar>
+  <!-- The ammunition of a player's gun. -->
+  <cwpline.partner.ammo.low>[player]，[gun]剩 [pct]%，我去拿彈藥，你繼續打！</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.empty>[player]，[gun]空了，我馬上拿彈藥過去！</cwpline.partner.ammo.empty>
+  <cwpline.partner.ammo.none>[player]，[gun]的備彈用完了，剩下的省著打。</cwpline.partner.ammo.none>
+  <cwpline.partner.ammo.dry>[player]，[gun]打空了，船上也沒有備彈，這座不用守了。</cwpline.partner.ammo.dry>
+  <cwpline.partner.ammo.other>[player]，[gun]沒有備彈了。[other]還有彈、打得到，現在沒人坐。</cwpline.partner.ammo.other>
+  <!-- A player's second at a patient. -->
+  <cwpline.partner.care.bring>[player]，[patient]還缺[item]，我去拿，你繼續！</cwpline.partner.care.bring>
+  <cwpline.partner.care.use>[player]，先救命：[patient]要用[item]，你身上就有！</cwpline.partner.care.use>
+  <cwpline.partner.care.beside>[player]，[patient]要用[item]，就在你旁邊的[box]裡！</cwpline.partner.care.beside>
+  <cwpline.partner.care.none>[player]，[patient]要的[item]船上拿不到了，用別的先撐住！</cwpline.partner.care.none>
+  <cwpline.partner.care.late>[player]，[patient]只剩大約 [sec] 秒，快！</cwpline.partner.care.late>
+  <!-- What the crew asks of a player (never an order; !busy says no). -->
+  <cwpline.partner.ask.pilot>[pilot]，[dir]的[enemy]我們的砲打不到。船能往[move]開大約 [m] 公尺嗎？這樣[gun]就打得到。</cwpline.partner.ask.pilot>
+  <cwpline.partner.ask.gun>[player]，[gun]打得到[enemy]，可是我們沒人走得開，你能去坐嗎？</cwpline.partner.ask.gun>
+  <cwpline.partner.ask.busy>知道了，[min] 分鐘內不再找你幫忙。</cwpline.partner.ask.busy>
+  <cwpline.partner.ask.how>不想被找去幫忙：只打 !沒空。</cwpline.partner.ask.how>
+  <cwpline.partner.ask.help>船員會請你幫忙（不理也可以）；!沒空（!busy）讓他們一陣子別找你。</cwpline.partner.ask.help>
+  <cwpline.board.ask>[player]，[first]沒人走得開，你能去嗎？</cwpline.board.ask>
+  <!-- A group that splits up outside; how far out someone is. -->
+  <cwpline.escort.split>[first]，你們分開了，我跟[second]走，[stays]留在你這邊。</cwpline.escort.split>
+  <cwpline.helm.out.far>[name]（離船 [m] 公尺）</cwpline.helm.out.far>
+  <!-- !status: who does what. -->
+  <cwpline.share.head>誰在做什麼：</cwpline.share.head>
+  <cwpline.share.line>[what]：[who]</cwpline.share.line>
+  <cwpline.share.player>[name]（玩家）</cwpline.share.player>
+  <cwpline.share.helm>駕駛</cwpline.share.helm>
+  <cwpline.share.guns>砲位</cwpline.share.guns>
+  <cwpline.share.patients>照顧傷患</cwpline.share.patients>
+  <cwpline.share.repairs>搶修和反應爐</cwpline.share.repairs>
+  <cwpline.share.outside>船外</cwpline.share.outside>
+  <cwpline.share.ordered>照玩家的命令</cwpline.share.ordered>
+  <cwpline.share.chores>雜務</cwpline.share.chores>
+  <cwpline.share.free>有空</cwpline.share.free>
+  <cwpline.share.down>倒下</cwpline.share.down>
+</infotexts>

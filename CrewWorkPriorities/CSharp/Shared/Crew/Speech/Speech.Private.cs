@@ -1,0 +1,109 @@
+// 2.25.2 (bots as the players' teammates): a crew line for one player's ears. The spotter's call for his gun, what his patient
+// lacks, what the crew asks of him: it goes to him alone, in the bot's name and in his language, so the radio stays free for
+// the others. Every other rule of the crew's speech holds (level, mutes, cooldowns, the crisis caps: SayLine), and two more:
+// in a fight only a life or his gun, and at most one line for him per <Partners gap> seconds.
+using Barotrauma;
+using Barotrauma.Networking;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>What a line for one player is about (2.25.2): what may still be said to him in a fight.</summary>
+    internal enum Word
+    {
+        /// <summary>Someone's life hangs on it.</summary>
+        Life,
+        /// <summary>His gun: a target, its ammunition.</summary>
+        Gun,
+        /// <summary>Anything else: only in calm.</summary>
+        Other,
+    }
+
+    /// <summary>Lines for one player (2.25.2).</summary>
+    internal static partial class Speech
+    {
+        /// <summary>Seconds between two lines for the same player in a fight (&lt;Partners gap&gt;), and in calm (APPROX A-25.30).</summary>
+        internal static float TellGap = 15f;
+        private const float CalmTellGap = 8f;
+
+        /// <summary>When each player was last told something.</summary>
+        private static readonly Dictionary<Character, double> toldAt = new Dictionary<Character, double>();
+        /// <summary>Lines said to single players this round by what they are about, those the gap or a fight held back, and the most in one minute.</summary>
+        private static readonly int[] told = new int[3];
+        private static readonly Queue<double> toldTimes = new Queue<double>();
+        private static int toldMost;
+
+        /// <summary>
+        /// Says <paramref name="text"/> (with his name in it) to <paramref name="player"/> alone. True: said; false: it may not
+        /// be now (a fight, his last line too short ago, no radio between them, the crew's own limits), and the caller asks
+        /// again while it is still true. Life lines carry the stake that skips the crisis caps.
+        /// </summary>
+        internal static bool Tell(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown = 30f)
+        {
+            double now = Timing.TotalTime;
+            if (!MayTell(player, word, now) || !Hears(bot, player)) { return false; }
+            var stake = word == Word.Life ? LifeWarning : default;
+            bool said;
+            // The event is this player's own line: another player's of the same words is no repetition.
+            try { said = SayLine(bot, word == Word.Other ? Talk.Report : Talk.Alert, topic, text, id, cooldown, 0f, null, false, true, $"{id}|{player.ID}", stake, player); }
+            catch (System.Exception e) { ModLog.Error("Speech.Tell", e); return false; }
+            if (!said) { return false; }
+            toldAt[player] = now;
+            told[(int)word]++;
+            toldTimes.Enqueue(now);
+            toldMost = System.Math.Max(toldMost, Trim(toldTimes, now));
+            return true;
+        }
+
+        /// <summary>A line about this may go to the player now: nothing but a life or his gun in a fight, and the gap since his last one.</summary>
+        internal static bool MayTell(Character player, Word word, double now)
+        {
+            if (!Players.Present(player)) { return false; }
+            bool fight = Policy.InCrisis;
+            if (fight && word == Word.Other) { return false; }
+            return !toldAt.TryGetValue(player, out double at) || now - at >= (fight || word == Word.Gun ? TellGap : CalmTellGap);
+        }
+
+        /// <summary>The player hears this bot: near him in the same place, or a radio at both ends.</summary>
+        internal static bool Hears(Character bot, Character player)
+        {
+            if (!CanSpeak(bot) || player == null) { return false; }
+            if (bot.CurrentHull != null && bot.CurrentHull == player.CurrentHull) { return true; }
+            return ChatMessage.CanUseRadio(bot, out var radio) && Awareness.Receives(player, radio);
+        }
+
+        /// <summary>
+        /// Who tells the player: <paramref name="prefer"/> (the one who saw it, the one who goes) if he can hear it, else the
+        /// nearest bot of ours he hears, those at home first. Null: nobody.
+        /// </summary>
+        internal static Character VoiceFor(Character player, Character prefer = null)
+        {
+            if (prefer != null && prefer.IsBot && Hears(prefer, player)) { return prefer; }
+            Character best = null;
+            float bestAt = float.MaxValue;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(c) || !Hears(c, player)) { continue; }
+                float d = Microsoft.Xna.Framework.Vector2.Distance(c.WorldPosition, player.WorldPosition) + (WorldState.IsAvailable(c) ? 0f : 1e5f);
+                if (d < bestAt) { (best, bestAt) = (c, d); }
+            }
+            return best;
+        }
+
+        /// <summary>The round line ("" when no player was told anything): lines for single players, and the most in one minute.</summary>
+        internal static string TellRoundLine()
+        {
+            int all = told[0] + told[1] + told[2];
+            return all == 0 ? "" : $"搭檔：對單一玩家說 {all} 句（人命 {told[(int)Word.Life]}、他的砲 {told[(int)Word.Gun]}、其他 {told[(int)Word.Other]}），最忙的一分鐘 {toldMost} 句";
+        }
+
+        /// <summary>Round start: nobody told anything.</summary>
+        private static void ResetTold()
+        {
+            toldAt.Clear();
+            toldTimes.Clear();
+            System.Array.Clear(told, 0, told.Length);
+            toldMost = 0;
+        }
+    }
+}

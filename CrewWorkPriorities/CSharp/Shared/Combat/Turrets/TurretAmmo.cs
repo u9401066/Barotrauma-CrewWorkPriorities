@@ -78,6 +78,7 @@ namespace CrewWorkPriorities
             spareCache.Clear();
             loaders.Clear();
             notes.Clear();
+            toldEmpty.Clear();
         }
 
         private static float RunPriority => Gunnery.Settings.CombatPriority - 0.1f;
@@ -109,14 +110,16 @@ namespace CrewWorkPriorities
                 Notes(g, s);
             }
             pending = null;
-            if (!Gunnery.Settings.AmmoRunner || !combat || AnyRun()) { return; }
+            // 2.25.2: a player's gun that is empty gets a runner of its own beside the one under way.
+            if (!Gunnery.Settings.AmmoRunner || !combat || Runs() >= 2) { return; }
+            bool second = AnyRun();
             // Crisis: every hand to damage control, the gunners reload themselves. 2.25.2 (fightback): not under fire, a gun
             // without ammunition ends nothing; the runner is one of the hands the balance counts.
             if (DamageControl.Level >= 2 && !Gunnery.Balanced) { return; }
             // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
             var gun = guns.Where(g => (g.Gunner != null || g.Busy) && states[g.Item] is State s && s.Refill && s.Loader != null && s.Spare > 0 &&
-                    now >= s.NoRunnerUntil && g.Objective?.SubObjectives.Any() != true)
-                .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
+                    now >= s.NoRunnerUntil && g.Objective?.SubObjectives.Any() != true && RunOf(g.Item) == null && (!second || EmptyForPlayer(g.Item)))
+                .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => EmptyForPlayer(g.Item)).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
             // 2.22.7 (K4, jobswave2): on the board the run is offered (TurretAmmo.Board.cs); off it the old pick sends someone.
             if (gun != null && ChoreBoard.On) { pending = gun; }
             // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
@@ -176,15 +179,17 @@ namespace CrewWorkPriorities
             string dry = $"dry:{g.Item.ID}";
             if (IsDry(g.Item))
             {
+                if (combat) { TellNoAmmo(g, dry); }
                 if (notes.Add(dry)) { Log($"[CWP] 彈藥：{g.Name} 沒彈藥了，船上也找不到備彈（暫不派人上這座砲塔）", Color.Orange); }
             }
-            else { notes.Remove(dry); }
+            else { notes.Remove(dry); toldEmpty.Remove(dry); }
             string low = $"low:{g.Item.ID}";
             if (combat && s.Refill && !s.Empty && s.Spare == 0 && (g.Gunner != null || g.Busy))
             {
+                TellNoAmmo(g, low);
                 if (notes.Add(low)) { Log($"[CWP] 彈藥：{g.Name} 剩 {s.Share * 100f:0}%，船上找不到備彈", Color.Orange); }
             }
-            else if (!s.Refill) { notes.Remove(low); }
+            else if (!s.Refill) { notes.Remove(low); toldEmpty.Remove(low); }
         }
 
         /// <summary>Drops finished or failed runs; a failed one keeps that turret without a runner for a while.</summary>

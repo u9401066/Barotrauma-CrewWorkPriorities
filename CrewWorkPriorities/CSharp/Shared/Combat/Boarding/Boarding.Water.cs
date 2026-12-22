@@ -167,7 +167,8 @@ namespace CrewWorkPriorities
             {
                 if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { return false; }
                 if (Players.Helpless(c) ? WorldState.Unplaced(c) : !Players.Is(c)) { return false; }
-                if (!Escort.IsAway(c)) { return false; }
+                // 2.25.2: down in a friendly outpost we are docked to: carried aboard over the dock, no swim (Teamwork.Ashore).
+                if (!Escort.IsAway(c) || (Players.Helpless(c) && Teamwork.IsAshore(c))) { return false; }
                 var place = Sides.PlaceOf(c);
                 if (place is Place.Home or Place.Station or Place.EnemyVessel or Place.Away) { return false; }
                 // 2.22.5 review (water-8): the respawn shuttle (Place.OtherVessel, TeamID None) is ours: nobody swims out to it.

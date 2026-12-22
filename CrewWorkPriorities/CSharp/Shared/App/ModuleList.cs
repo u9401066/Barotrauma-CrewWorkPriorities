@@ -168,6 +168,8 @@ namespace CrewWorkPriorities
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),
+            // 2.25.2: a player's second at a patient, his spotter at a gun, what the crew asks of him.
+            Partners.Register(),
             Lending.Register(),
             Kills.Register(),
             InjuryLog.Register(),

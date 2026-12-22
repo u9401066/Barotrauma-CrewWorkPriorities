@@ -182,10 +182,29 @@
   <Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>Лекарства приносят медику.\nteamwork.medicsupply　исходное значение true</Crew_x0020_Work_x0020_Priorities.teamwork.medicsupply.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>Делиться боеприпасами</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>Товарищи делятся боеприпасами.\nteamwork.ammoshare　исходное значение true</Crew_x0020_Work_x0020_Priorities.teamwork.ammoshare.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>Забирать упавших с аванпоста</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>При стыковке с дружественным аванпостом бот относит на борт игрока или члена экипажа без сознания; если рядом враг, никто не идет. Выкл.: никто не идет.\nteamwork.ashore　исходное значение true</Crew_x0020_Work_x0020_Priorities.teamwork.ashore.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>Разница в навыке (%)</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>teamwork.skillgap　диапазон 5–80　исходное значение 25</Crew_x0020_Work_x0020_Priorities.teamwork.skillgap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>Дальность (м)</Crew_x0020_Work_x0020_Priorities.teamwork.range.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>teamwork.range　диапазон 5–100　исходное значение 30</Crew_x0020_Work_x0020_Priorities.teamwork.range.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>Доска задач › Напарники игроков</Crew_x0020_Work_x0020_Priorities.Category.board.Partners.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>Помощник у пациента</Crew_x0020_Work_x0020_Priorities.partners.medic.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>Пока вы лечите, бот приносит недостающее и подсказывает, что спасет жизнь и сколько осталось времени; пациент остается вашим.\npartners.medic　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.medic.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>Наводчик у вашего орудия</Crew_x0020_Work_x0020_Priorities.partners.spotter.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>За орудием вы слышите, какую цель оно достает, где она и как далеко, или кто держит ту, что вам не достать.\npartners.spotter　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.spotter.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>Сообщать о целях с сонара игрока</Crew_x0020_Work_x0020_Priorities.partners.sonar.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>О том, что нашел сонар одного игрока, слышат другие игроки у орудий.\npartners.sonar　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.sonar.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>Боеприпасы для орудия игрока</Crew_x0020_Work_x0020_Priorities.partners.ammo.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>Подносчик сообщает вам лично, к пустому орудию идет отдельный человек, а когда на борту ничего нет, вы об этом узнаете.\npartners.ammo　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.ammo.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>Экипаж обращается к игрокам</Crew_x0020_Work_x0020_Priorities.partners.asks.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>Рулевого просят занять место, откуда достают орудия, и не бросать людей снаружи; свободного игрока просят сесть за пустое орудие или взять дело, на которое никого нет. По одному разу, можно не отвечать; !busy отключает на время.\npartners.asks　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.asks.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>Охрана делится вместе с группой</Crew_x0020_Work_x0020_Priorities.partners.split.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>Если двое игроков снаружи разошлись и у одного двое или больше сопровождающих, один идет с оставшимся в одиночку и возвращается, когда они снова вместе.\npartners.split　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.split.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>!status показывает, кто чем занят</Crew_x0020_Work_x0020_Priorities.partners.share.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>!status также показывает, кто у штурвала, у орудий, с ранеными, на ремонте, снаружи или свободен, включая игроков.\npartners.share　исходное значение true</Crew_x0020_Work_x0020_Priorities.partners.share.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>Пауза между репликами в бою (с)</Crew_x0020_Work_x0020_Priorities.partners.gap.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>В бою одному игроку говорят что-то не чаще этого.\npartners.gap　диапазон 5–120　исходное значение 15</Crew_x0020_Work_x0020_Priorities.partners.gap.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>Борьба за живучесть › Живучесть: исправления</Crew_x0020_Work_x0020_Priorities.Category.damage.DamageFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>Наибольший срок для пожара (с)</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>damagefixes.fireclockmax　диапазон 20–600　исходное значение 120</Crew_x0020_Work_x0020_Priorities.damagefixes.fireclockmax.Tooltip>

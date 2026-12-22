@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
             // ledger, Logistics/Storage/Tidy), Readiness (Logistics/Departure: the port checklist) and Lights (Escort/Equipment:
             // the escorts' flashlights) to Logistics; Refuel and Tidy (Logistics, missing from the table) added.
             // 2.22.4: MachineFixes (the ship mode, the crew member's machine, the lease mirror) with the board.
-            Put(SettingTab.Board, "Board", "BoardFixes", "Dispatch", "Teamwork", "Minds", "MindFixes", "Awareness", "Senses", "KnowingFixes",
+            Put(SettingTab.Board, "Board", "BoardFixes", "Dispatch", "Teamwork", "Partners", "Minds", "MindFixes", "Awareness", "Senses", "KnowingFixes",
                 "HandoverFixes", "Investigate", "MachineFixes");
             Put(SettingTab.Damage, "DamageFixes", "ShipFixes", "ActuatorFixes", "Hazards", "Dangers", "Crisis", "FireSafety", "FireTeam", "FarFire",
                 "Extinguishers", "FoamGrenade", "Doorways", "SealGuard", "SuitRun", "SuitChoice", "Swimming", "SelfRescue", "OutsideRescue",

@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
         Surgery = 2,
         /// <summary>Wiring a new device.</summary>
         Wiring = 4,
+        /// <summary>What the crew asks a player to do (2.25.2): only a no.</summary>
+        Help = 8,
     }
 
     /// <summary>One line read as an answer.</summary>
@@ -71,10 +73,11 @@ namespace CrewWorkPriorities
             ("接線", DecisionAbout.Wiring), ("接线", DecisionAbout.Wiring), ("wire", DecisionAbout.Wiring),
         };
 
-        /// <summary>The English no words (the Chinese ones are negated yes words).</summary>
+        /// <summary>The no words of their own (most Chinese ones are negated yes words).</summary>
         private static readonly IReadOnlyList<(string Word, DecisionAbout About)> NoWords = new[]
         {
             ("skip", DecisionAbout.Purchase | DecisionAbout.Surgery), ("refuse", DecisionAbout.Surgery),
+            ("busy", DecisionAbout.Help), ("沒空", DecisionAbout.Help), ("没空", DecisionAbout.Help),
         };
 
         /// <summary>What may stand before a Chinese negation, the negations (longest first), what may stand after it, and after the word.</summary>

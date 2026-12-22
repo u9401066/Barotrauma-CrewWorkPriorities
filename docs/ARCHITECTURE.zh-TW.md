@@ -548,6 +548,8 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.20 | 2.25.2 | 砲位和破洞的預估往前算 240 秒，把乾艙當成一個水箱，超過 480 秒的戰鬥當成打不完，離「過重」還有三成才算浮著；多一人上砲要多出 5 % 的「每秒戰鬥換到的船」，撤一人要多出 50 %（`FightRepair`；情境：`inspect.ps1 fight`） | code |
 | A-25.21 | 2.25.2 | 一座敵船砲塔算一座砲打 60 秒，怪物每 100 生命 8 秒（最多 240），再用砲真的打停了多少來修正（和 90 秒的預期比）；一人補一個洞 12 秒；速率是 30 秒平均；最後一發、一咬或新破洞後 20 秒內算挨打；過重的船在量到以前當成每秒沉 3 公尺（`Gunnery.Balance`、`DamageControl.Attack`） | code |
 | A-25.22 | 2.25.2 | 挨打時：要緊的房間倒數算一半，5 秒內被打中的房間能等就等，空砲的彈藥和讓砲沒電的東西各值船上一半的人（`SealGuard.UnderFire`、`TurretAmmo.Board`、`PowerFeed.Guns`） | code |
+| A-25.30 | 2.25.2 | 對單一玩家的話：戰鬥中和砲位上隔 15 秒，平時 8 秒；目標要現在和 3 秒後都打得到，40 度內的同類 45 秒內不算新的；請船移動最多 60 公尺（`Speech.Private`、`Partners.Spotter`、`Gunnery.Spotting`） | code、12-18 和 12-22 的紀錄 |
+| A-25.31 | 2.25.2 | 副手在手放上傷患 3 秒後才看；分數到最好的一半就算一樣好；每位傷患最多 5 趟、隔 12 秒；4 公尺內他自己拿（`Partners.Medic`） | code |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -1186,12 +1188,64 @@ flowchart TD
 - **`Party`（`Crew/Identity`）**：20 公尺內（已經在一起的放寬到 30 公尺）算一組。船外支援一組只發一份工作（`Boarding.WaterParty.cs`），
   船況通報一組只說一次、寫上名字（`SubAlert.Groups.cs`）。
 - **倒在沉船或遺跡、旁邊沒有敵人**：2.25.1 以前沒有人去接。原版急救只在自己和停靠的船上做，`OutsideRescue` 只管開放水域，船外支援要有敵人才派。
-  現在派一個 bot 去，不需要槍（`Boarding.Water.Fetch`）。還沒有涵蓋：友善前哨站裡面（`<Escort outposts>` 關時不算在外面）。
+  現在派一個 bot 去，不需要槍（`Boarding.Water.Fetch`）。友善前哨站裡面不用游過去：2.25.2 起從那裡抬回來（`Teamwork.Ashore.cs`，見下一節）。
 - **玩家在病人旁邊**：`PlayerWatch.HandsOn`（抓著、拖著、開著傷勢視窗）和 `Treating`（3 秒內用過東西，視窗開著時 15 秒，或在做 CPR）。能等的病人在他治療時歸他，
   危急或倒下的一起救。他做的 CPR 算數：心跳停止時的開刀、看護紀錄、醫官自己去拿藥都看得到（`Resuscitation.PlayerCpr.cs`）。
 - **玩家開到一半的刀**（`Surgery.LeftOpen.cs`）：15 秒沒有碰（人還在房間裡時 45 秒）先問他，再過 8 秒把「只縫合」的工作放上工作板；他又去碰病人就還給他。
 - **駕駛的人**：停靠時，哨站裡我方船員的命在離港前不受召回限制（`HomeScope.StationGate`），並告訴駕駛誰倒下、誰還在外面（`Departure.Pilot.cs`）；
   航行中他把船開走時也會說（`HelmWatch.PlayersOut.cs`）。
+
+## bot 是玩家的隊友（2.25.2）
+
+作者的原則：船上每個人都是同一隊，艦長和玩家也是。船員請玩家幫忙，從不指派；不搶玩家的傷患、崗位和工具；只問一次，不回答也算回答。
+`Teamwork/Partners` 決定什麼值得說，知識都是各功能自己的。
+
+**哪個模組知道什麼？一句話怎麼到一位玩家耳裡？**
+
+```mermaid
+flowchart LR
+    G["Gunnery：敵蹤、追蹤、最危險的敵人<br/>FieldsOfFire：射程、射界、岩壁、彈藥"] --> P
+    M["MedicalKnowledge、Resuscitation、Surgery.Next<br/>傷患下一樣要什麼"] --> P
+    W["PlayerWatch：每位玩家在做什麼"] --> P
+    B["WorkBoard.Voice：沒人能去的工作"] -->|"PlayerFor（App/Wiring）"| P
+    P["Teamwork/Partners"] -->|"他缺的東西：一份幫忙工作"| H["工作板上的 Teamwork.Help"]
+    P --> T["Speech.Tell"]
+    A["TurretAmmo、HelmWatch"] --> T
+    T -->|"等級、靜音、危急上限"| C["Compat.Voice：只給他的用戶端，<br/>用他的語言、那個 bot 的名字"]
+```
+
+**觀測手什麼時候對砲位上的玩家說話？什麼時候不說？**
+
+```mermaid
+flowchart TD
+    S["戰鬥崗位中，玩家坐在砲位滿 2 秒"] --> B{"有這座砲現在和 3 秒後都打得到、<br/>4.5 秒內有人看到的目標？"}
+    B -->|沒有| L{"最危險的敵人在它轉不過去的方向，<br/>而別座砲打得到？"}
+    L -->|是| O["說哪座在打，或哪座沒人<br/>（每分鐘一次）"]
+    L -->|否| X["不說話"]
+    B -->|有| V{"砲口已經對著它，<br/>或 45 秒內同一邊的同類？"}
+    V -->|是| X
+    V -->|否| N{"第一個？上一個死了或打不到滿 4 秒？<br/>或這個 5 秒內到船邊？"}
+    N -->|否| X
+    N -->|是| D{"離上一句滿 15 秒，有他聽得到的人？"}
+    D -->|否| R["下一秒再看"] --> B
+    D -->|是| Y["從那座砲算的方向、距離和名字"]
+```
+
+- **說話不是一份工作。** 沒有 bot 為了當觀測手離開手上的事：船員的敵蹤本來就是大家知道的。真的要有人走一趟的（玩家缺的藥、一箱彈藥）
+  和其他差事一樣由工作板派。
+- **`Speech.Tell`**（`Speech.Private.cs`）：只給一位玩家的話。戰鬥中只有 `Word.Life` 和 `Word.Gun` 能說，其他只在平時；戰鬥中或砲位上至少隔
+  `<Partners gap>`（15 秒），平時 8 秒。被擋下就在還是事實時再問。單人遊戲直接說。回合行 `搭檔：…` 記數。
+- **先求對，再求有用。** `FieldsOfFire.Hits` 就是判斷掩護的那個測試（狀況、彈藥、電力、種類、射程、射界），岩壁一定查；`Gunnery.Aimable` 問現在和
+  3 秒後。「你那座轉不過去」只來自原版自己的射界測試。
+- **傷患旁的副手**（`Partners.Medic.cs`）：和醫官同一個查詢，救命的先；玩家在開刀時看同一個步驟機的下一步（`Surgery.PlayerStep`）。他有最好的那幾種之一：
+  不說話。沒有：`Teamwork.BringToPlayer` 發一份幫忙工作，救命的算 Life 和病人的代價，但沒有時鐘（不會變死信：玩家就在他身邊）。
+- **開船的人**（`Partners.AskPilot`）：4 秒沒有砲打得到最危險的敵人，而且它還沒到船邊。`FieldsOfFire.MoveToBear` 算最短要移多少，才會在射界內側 15 度、射程內
+  （船不會轉向）；60 公尺以內才開口。挨打又還不了手時照舊由 `Gunnery.WayOut` 說。`HelmWatch.PlayersOut` 現在說每個人離船多遠，水裡的 bot 也算。
+- **有空的玩家**（`PlayerWatch`：沒在做船員需要他做的事）：請他坐 bot 去不了的砲；工作板那句「沒人走得開」改成指名問他。`!沒空`（`DecisionAbout.Help`）：
+  十分鐘不打擾。
+- **護衛分開**（`AIObjectiveEscort.Split.cs`）：兩個以上護衛中的一個改跟落單的玩家，會合再回來。命令還是第一位玩家的。
+- **倒在友善據點**（`Teamwork.Ashore.cs`，`<Teamwork ashore>`）：一份抬人工作，岸上或船上的人都能接，送到醫務室。不碰據點的任何東西；15 公尺內有敵人或船沒停靠著就不派。
+- **關掉**：每個開關單獨回到 2.25.1 的行為。開船那句話裡的距離沒有開關。
 
 ## 下層呼叫上層
 
@@ -1230,6 +1284,7 @@ flowchart TD
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | 按鈕只在一邊的關著的門在海圖上是單向的（2.22.8，doorboard；D-8.41） |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts`（`StockLedger.AnnounceLetters`） | 帳本只能宣布的列變成 `cwp_board why` 找得到的安靜死信（2.22.8 審查延後項；D-8.41） |
 | `BoardJobs.Sources`（2.22.8 新增） | `Teamwork.HelpJobs`（含 `Escort.PublishSorties`）、`PowerFeed.Batteries` | 協作工作和電池充電是工作板的工作（2.22.8） |
+| `WorkBoard.PlayerFor`（2.25.2；預設：沒有人） | `Partners.AskedByBoard` | 工作板的「沒人走得開」指名問有空的玩家 |
 | `BoardJobs.Suspended`（2.23.0） | `StationDefence.Suspends` | 哨站遇襲或清理時，工作板上的雜事停；電力、門、彈藥和救治照做 |
 | `BoardJobs.Sources`（2.23.0 新增） | `StationDefence.Publish` | 守不住哨站時，走回船上和把倒下的人拖回去 |
 
