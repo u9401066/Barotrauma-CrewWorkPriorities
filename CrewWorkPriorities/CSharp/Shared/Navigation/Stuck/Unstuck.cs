@@ -63,6 +63,8 @@ namespace CrewWorkPriorities
             /// <summary>Times a bot got stuck here while carrying off something it had just picked up from the floor here.</summary>
             public int Pickups;
             public bool TrapNoted;
+            /// <summary>2.23.1: a push freed someone here before: the next one gets it at once.</summary>
+            public bool Pushed;
         }
 
         /// <summary>
@@ -99,12 +101,15 @@ namespace CrewWorkPriorities
             spots.Clear();
             hotspots.Clear();
             noPathLogged.Clear();
+            silences.Clear();
         }
+
+        private static HotSpot HotAt(Vector2 position) => hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
 
         private static HotSpot RecordHot(Character character, Vector2 position, double now)
         {
             hotspots.RemoveAll(h => now - h.Last > HotMemory);
-            var spot = hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
+            var spot = HotAt(position);
             if (spot == null)
             {
                 spot = new HotSpot { Position = position, Hull = character.CurrentHull };
@@ -164,13 +169,14 @@ namespace CrewWorkPriorities
             }
             state.LastWalking = now;
             state.Walked += delta;
-            // Following someone: they're getting away.
-            if (state.Walked < (goTo.IsFollowOrder ? FollowWindow : Window) * (state.Level + 1)) { return; }
+            // Following someone: they're getting away. Where a push has freed someone before, there is nothing to find out.
+            bool known = hotspots.Count > 0 && character.CurrentHull != null && HotAt(position)?.Pushed == true;
+            if (state.Walked < (goTo.IsFollowOrder || known ? FollowWindow : Window) * (state.Level + 1)) { return; }
             state.Level++;
 
             int count = CountSpot(character, position, now, state.Level == 1);
             var hot = state.Level == 1 && character.CurrentHull != null ? RecordHot(character, position, now)
-                : hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
+                : HotAt(position);
             int crewCount = hot?.Count ?? 0;
             string repeat = count > 1 ? $"（{SpotMemory:0} 秒內第 {count} 次卡在這附近）" : crewCount > 1 ? $"（全船 {HotMemory / 60:0} 分鐘內第 {crewCount} 次有人卡在這裡）" : "";
             string where = Describe(character, ai, goTo, state.Walked);
@@ -181,13 +187,22 @@ namespace CrewWorkPriorities
             bool special = OutsideRescue.IsRescuer(character) || Escort.IsOut(character);
             bool outside = character.CurrentHull == null;
             var lead = goTo.IsFollowOrder ? goTo.Target as Character : null;
+            // 2.23.1: the same snag again (the engine room's #1138/#1139 → #1140 on 12-22, eight reports, each 16 s until the push).
+            if (state.Level == 1 && known && MayPush(character, special, outside) && SelfRescue.TryNudge(character, ai) is string pushed)
+            {
+                Log($"{where}｜這裡推過一次就過了 → {pushed}{repeat}");
+                states.Remove(character);
+                return;
+            }
+            // 2.23.1: the same place with no way at all: the reason once, then ever more seldom.
+            quiet |= NoWayHere(character, ai, count, now);
             if (state.Level == 1)
             {
                 // Reads the current path, so before it is reset.
                 // Something lying in the way: carried off (nothing else to do then).
                 string clear = special ? null : SelfRescue.ClearObstacle(character, ai);
                 // Swimming with its body against an edge (vanilla turns before it's through the opening): around it.
-                string around = clear == null ? Around(character, ai) : null;
+                string around = clear == null ? Around(character, ai, goTo.Target) : null;
                 // A rescuer in the water must not cut its way back in with the patient out there; nor an escort out with its charge.
                 string action = clear ?? around ?? (lead != null && count >= 2 && Travel.TakeTrail(character, lead) ? $"沿 {lead.Name} 走過的路跟上" : null) ??
                     (special ? (count >= 2 && !outside ? SelfRescue.Detour(character, ai) : null) : SelfRescue.OnStuck(character, ai, count, crewCount, goTo.Target));
@@ -204,8 +219,9 @@ namespace CrewWorkPriorities
             if (outside) { OutsideEdges.GaveUp(character, ai.PathSteering?.CurrentPath, state.Walked); }
             // Rerouting didn't help at a spot that already caught someone: a short push past the snag instead of giving up.
             if (lead != null) { AskToWait(character, lead); }
-            if ((!special || (!outside && WorldState.IsSite(character.Submarine))) && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
+            if (MayPush(character, special, outside) && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
             {
+                if (hot != null) { hot.Pushed = true; }
                 Log($"{where}｜重新規劃路線仍無效 → {nudged}");
                 states.Remove(character);
                 return;
@@ -228,15 +244,58 @@ namespace CrewWorkPriorities
             states.Remove(character);
         }
 
-        /// <summary>A way around whatever its body is pressed against, to the node it is heading for.</summary>
-        private static string Around(Character character, HumanAIController ai)
+        /// <summary>A way around whatever its body is pressed against: to its target when that is right here, else to the node it is heading for.</summary>
+        private static string Around(Character character, HumanAIController ai, ISpatialEntity target)
         {
             if (!Travel.Settings.Unsnag) { return null; }
+            // 2.23.1: out in the water with the goal itself in reach, the node is a detour (a miner hung 16 s at our hull's own
+            // points with the ore 2.7 m away).
+            if (character.Submarine == null && target != null && target.Submarine == null && LocalPath.InReach(character, target.WorldPosition) &&
+                LocalPath.Plan(character, target.WorldPosition, LocalPath.NearTarget) is string straight) { return straight; }
             var path = ai.PathSteering?.CurrentPath;
             if (path == null || path.Unreachable || path.Finished) { return null; }
             var node = path.CurrentNode;
             if (node != null && path.NextNode != null && Vector2.Distance(node.WorldPosition, character.WorldPosition) < 80f) { node = path.NextNode; }
-            return node == null || node.Submarine != character.Submarine ? null : LocalPath.Plan(character, node.WorldPosition);
+            // 2.23.1: the points around a sub's hull are that sub's but in no room; a swimmer beside it is in no sub. "Another
+            // sub's" refused every one of them, so out there nobody was ever steered round anything on the way to them.
+            bool sameWater = node != null && (node.Submarine == character.Submarine || (character.Submarine == null && node.CurrentHull == null));
+            return sameWater ? LocalPath.Plan(character, node.WorldPosition) : null;
+        }
+
+        private static bool MayPush(Character character, bool special, bool outside) => !special || (!outside && WorldState.IsSite(character.Submarine));
+
+        /// <summary>A bot in a site without any path, stuck at one spot again and again: when it was last reported, and the wait to the next time.</summary>
+        private sealed class Silence
+        {
+            public double Until;
+            public double Wait;
+        }
+
+        private static readonly Dictionary<Character, Silence> silences = new Dictionary<Character, Silence>();
+        /// <summary>From the third time at one spot on (two minutes' memory) the report is the reason, once, then after 60, 120, 240… s.</summary>
+        private const int NoWayTimes = 3;
+        private const double NoWayWait = 60.0;
+        private const double NoWayWaitMost = 480.0;
+
+        /// <summary>
+        /// 2.23.1 (&lt;Sites offisland&gt;): in a site with no path at all. The two lines per 9 s for three minutes (12-22) said each
+        /// time that there was no path, never why. True: said already, this one stays quiet (what is done goes on).
+        /// </summary>
+        private static bool NoWayHere(Character character, HumanAIController ai, int count, double now)
+        {
+            if (!Travel.Settings.OffIsland || character.CurrentHull == null || !WorldState.IsSite(character.Submarine) || !(ai.PathSteering?.CurrentPath?.Unreachable ?? true)) { return false; }
+            if (count < NoWayTimes)
+            {
+                if (count <= 1) { silences.Remove(character); }
+                return false;
+            }
+            if (!silences.TryGetValue(character, out var silence)) { silences[character] = silence = new Silence(); }
+            // R20 instance: one bot's report
+            if (now < silence.Until) { return true; }
+            silence.Wait = silence.Wait <= 0.0 ? NoWayWait : System.Math.Min(silence.Wait * 2.0, NoWayWaitMost);
+            silence.Until = now + silence.Wait;
+            Log($"{character.Name} 在{character.Submarine.Info?.Name}的{Place(character.CurrentHull)}第 {count} 次沒有路：{RouteMend.WhyNoWay(character)}（下次最快 {silence.Wait:0} 秒後再報）");
+            return true;
         }
 
         private static void AskToWait(Character character, Character lead) =>

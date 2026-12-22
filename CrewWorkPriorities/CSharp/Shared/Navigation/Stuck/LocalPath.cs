@@ -20,6 +20,12 @@ namespace CrewWorkPriorities
         private const float Cell = 0.45f;
         private const float Reach = 6f;
         private const int MaxNodes = 420;
+        /// <summary>2.23.1: a goal this near is planned to itself, not to the next node.</summary>
+        private const float TargetReach = 7.5f;
+        /// <summary>2.23.1: near enough to a thing on or in the rock (nobody gets to its middle).</summary>
+        internal const float NearTarget = 1f;
+        /// <summary>2.23.1: with no way all the way, one that gets this much nearer is taken (the next one is looked for from there).</summary>
+        private const float Gain = 1.5f;
         private const float Arrive = 0.3f;
         private const double TimePerMetre = 1.5;
 
@@ -114,13 +120,15 @@ namespace CrewWorkPriorities
         /// Looks for a way to the point (in the bot's sub, or both outside) and has the bot swim it. What was found, for
         /// the log; null: none (too far, walled off, or not swimming).
         /// </summary>
-        internal static string Plan(Character bot, Vector2 world)
+        /// <param name="near">Metres from the point that will do, with nothing solid in between (0: the point itself).</param>
+        internal static string Plan(Character bot, Vector2 world, float near = 0f)
         {
             if (!bot.AnimController.InWater || bot.IsClimbing) { return null; }
             Vector2 start = ToFrame(bot.WorldPosition, bot.Submarine);
             Vector2 goal = ToFrame(world, bot.Submarine);
-            if (Vector2.Distance(start, goal) > Reach) { goal = start + Vector2.Normalize(goal - start) * Reach; }
-            var points = Search(start, goal);
+            float reach = near > 0f ? TargetReach : Reach;
+            if (Vector2.Distance(start, goal) > reach) { goal = start + Vector2.Normalize(goal - start) * reach; }
+            var points = Search(start, goal, reach, near);
             if (points == null)
             {
                 missing++;
@@ -138,7 +146,10 @@ namespace CrewWorkPriorities
             return $"繞過擋住的邊緣（{points.Count} 段、{length:0.0} 公尺）";
         }
 
-        private static List<Vector2> Search(Vector2 start, Vector2 goal)
+        /// <summary>The point is near enough to be planned to itself.</summary>
+        internal static bool InReach(Character bot, Vector2 world) => Vector2.Distance(ToFrame(bot.WorldPosition, bot.Submarine), ToFrame(world, bot.Submarine)) <= TargetReach;
+
+        private static List<Vector2> Search(Vector2 start, Vector2 goal, float reach, float near)
         {
             // A* over points a cell apart; a wide ray joins two of them. From the start itself a single ray will do: it is
             // pressed against something.
@@ -147,13 +158,25 @@ namespace CrewWorkPriorities
             var from = new Dictionary<(int, int), (int, int)>();
             var closed = new HashSet<(int, int)>();
             open.Enqueue((0, 0), Vector2.Distance(start, goal));
+            // 2.23.1: the nearest place to the goal it can get to. A goal cut off at the reach often lies in the rock: nothing led
+            // there and the whole search was thrown away.
+            (int X, int Y) nearest = (0, 0);
+            float left = Vector2.Distance(start, goal);
+            List<Vector2> Partial() => nearest != (0, 0) && left <= Vector2.Distance(start, goal) - Gain ? Trace(nearest, from, At, At(nearest)) : null;
             Vector2 At((int X, int Y) c) => start + new Vector2(c.X * Cell, c.Y * Cell);
             while (open.TryDequeue(out var cell, out _))
             {
                 if (!closed.Add(cell)) { continue; }
-                if (closed.Count > MaxNodes) { return null; }
+                if (closed.Count > MaxNodes) { return Partial(); }
                 Vector2 here = At(cell);
                 bool first = cell == (0, 0);
+                float away = Vector2.Distance(here, goal);
+                if (away < left)
+                {
+                    left = away;
+                    nearest = cell;
+                }
+                if (!first && away <= near && Free(here, here + (goal - here) * Math.Max(0f, 1f - 0.4f / Math.Max(away, 0.4f)))) { return Trace(cell, from, At, here); }
                 // Not straight from where it is stuck: that is what it has been trying.
                 if (!first && Wide(here, goal)) { return Trace(cell, from, At, goal); }
                 for (int dx = -1; dx <= 1; dx++)
@@ -164,7 +187,7 @@ namespace CrewWorkPriorities
                         var next = (cell.X + dx, cell.Y + dy);
                         if (closed.Contains(next)) { continue; }
                         Vector2 there = At(next);
-                        if (Vector2.DistanceSquared(there, start) > Reach * Reach) { continue; }
+                        if (Vector2.DistanceSquared(there, start) > reach * reach) { continue; }
                         float total = cost[cell] + Vector2.Distance(here, there);
                         if (cost.TryGetValue(next, out float known) && known <= total) { continue; }
                         if (first ? !Free(here, there) : !Wide(here, there)) { continue; }
@@ -174,7 +197,7 @@ namespace CrewWorkPriorities
                     }
                 }
             }
-            return null;
+            return Partial();
         }
 
         private static List<Vector2> Trace((int, int) cell, Dictionary<(int, int), (int, int)> from, Func<(int X, int Y), Vector2> at, Vector2 goal)

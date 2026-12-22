@@ -83,6 +83,9 @@ namespace CrewWorkPriorities
                 try { HomeScope.RoundEnding(); }
                 catch (System.Exception e) { ModLog.Error("回合結束記原處", e); }
                 Outcomes.RoundEnded();
+                // 2.23.1: the sites' waypoints as the level made them, after the report has read the counts.
+                try { RouteMend.RoundEnding(); }
+                catch (System.Exception e) { ModLog.Error("路網還原", e); }
                 // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
                 Executor.Trips.RoundEnded();
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).

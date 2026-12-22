@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
             public Door DoorWorked;
             public double DoorSince;
             public double DoorSeen;
+            /// <summary>The ladder or the drop it is taking after the leader (Travel.Steps.cs).</summary>
+            public FloorStep Step;
         }
 
         private static ConditionalWeakTable<AIObjectiveGoTo, Exit> exits = new ConditionalWeakTable<AIObjectiveGoTo, Exit>();
@@ -89,6 +91,7 @@ namespace CrewWorkPriorities
         {
             exits = new ConditionalWeakTable<AIObjectiveGoTo, Exit>();
             chases.Clear();
+            noExits.Clear();
             goals.Clear();
             chasing.Clear();
             locks.Clear();

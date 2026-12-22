@@ -104,6 +104,8 @@ namespace CrewWorkPriorities
 
             // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
             Travel.Register(),
+            // 2.23.1: a site's waypoints joined up (for the round only), and off the groups that can't be.
+            RouteMend.Register(),
             Hazards.Register(),
             LevelDangers.Register(),
             Supplies.Register(),

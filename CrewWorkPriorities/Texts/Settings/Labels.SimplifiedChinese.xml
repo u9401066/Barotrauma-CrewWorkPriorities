@@ -632,6 +632,10 @@
   <cwp.setting.sites.holdsteer.desc>原版找不到路进地点时，CWP 照你游过的路一直带。</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>从外面开门</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>进去路上关着的门从外面打开。</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>接起地点的路网</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>把地点里孤立的路点接到其他路点，只在这一回合有效。</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>走出没有路的地方</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>在地点里没有路时跳过孤立的路点，爬带路的人的梯子或跟着跳下，原因只说一次。</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>修正衣物防护</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>修正其他模组把护甲防护或技能加成写错栏位的定义。</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>修正灭火器效果</cwp.setting.contentfixes.extinguisher>

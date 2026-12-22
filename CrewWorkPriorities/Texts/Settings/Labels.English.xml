@@ -632,6 +632,10 @@
   <cwp.setting.sites.holdsteer.desc>While vanilla finds no way into a site, CWP keeps steering along the player's route.</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>Open site doors from outside</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>A closed door of the site on the way in is opened from outside.</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>Join up site waypoints</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>Joins a site's waypoints that lead nowhere to the rest, for the round only.</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>Off a dead-end spot</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>With no path at a site, a bot leaves cut-off waypoints out, takes the leader's ladder or drop, and says why once.</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>Fix clothing protections</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>Fixes other mods' armour protections and skill bonuses written in the wrong field.</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>Fix extinguisher effect</cwp.setting.contentfixes.extinguisher>

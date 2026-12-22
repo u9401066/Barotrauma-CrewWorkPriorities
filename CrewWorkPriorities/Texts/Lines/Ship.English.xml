@@ -16,6 +16,7 @@
   <cwpline.ship.stayinside.back>The enemy sub is firing, I'm getting back inside!</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player], you have no diving suit, I'll bring you one!</cwpline.ship.playersuit.fetch>
   <cwpline.ship.stuck.edge>Can't get through here, I'll take another way in!</cwpline.ship.stuck.edge>
+  <cwpline.ship.stuck.noway>I can't get out of [room], there's no way through. Please come back for me!</cwpline.ship.stuck.noway>
   <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
   <cwpline.ship.evac.going>[room] turns lethal in about [n] seconds, I'm pulling back to [dest]!</cwpline.ship.evac.going>
   <cwpline.ship.evac.ordered>[player], [room] turns lethal in about [n] seconds and I'm still on your order. Should I get out?</cwpline.ship.evac.ordered>

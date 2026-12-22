@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。
 
-138 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+139 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -158,6 +158,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 查看]` |  | `Duties/Investigation/Investigation.Board.cs`, `Duties/Investigation/Investigation.cs` |
 | `[CWP 自救]` |  | `Navigation/Stuck/AIObjectiveBreach.cs`, `Navigation/Stuck/SelfRescue.cs` |
 | `[CWP 艙門]` |  | `Navigation/Doorways/Doorways.Closing.cs`, `Navigation/Doorways/Doorways.Courtesy.cs`, `Navigation/Doorways/Doorways.Patrol.cs`, `Navigation/Doorways/Doorways.PatrolBoard.cs` |
+| `[CWP 路網]` |  | `Exploration/Routes/RouteMend.OffIsland.cs`, `Exploration/Routes/RouteMend.cs`, `Exploration/Travel/Travel.Leaving.cs` |
 | `[CWP 陪同]` |  | `Escort/Order/Escort.cs` |
 
 ## Comms
