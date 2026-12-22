@@ -62,6 +62,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public object State;
         /// <summary>
+        /// 2.23.1: the most jobs of this source carried out at once (0: no limit): one solve grants no more, instead of granting
+        /// them all and letting the rest go with "沒得做了".
+        /// </summary>
+        public int AtOnce;
+        /// <summary>
         /// 2.22.10 audit (departure-1): the job's own free test (the Job kind's NeedOf), e.g. the departure recall's, which lets
         /// a wounded bot walk aboard. Null: the offer's default (<see cref="FreeNeed.For"/>).
         /// </summary>
@@ -110,6 +115,7 @@ namespace CrewWorkPriorities
             if (job.Wanted != null && !job.Wanted()) { return false; }
             if (Suspended(job.Offer) != null) { return false; }
             var key = job.Offer.Key;
+            if (RestsEmpty(key)) { return false; }
             // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
             if (job.Closed != null && !heard.Contains(key) && !Admit(job.Offer)) { return false; }
             if (!jobs.ContainsKey(key)) { Published++; }
@@ -219,6 +225,15 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Func<WorkKey, GrantBudget> JobBudget;
 
+        /// <summary>The feature's budget (<see cref="JobBudget"/>), else the source's own number at once (<see cref="BoardJob.AtOnce"/>).</summary>
+        private static GrantBudget BudgetFor(WorkKey key)
+        {
+            var budget = JobBudget != null ? JobBudget(key) : GrantBudget.NoBudget;
+            if (budget.Group != BudgetGroup.None) { return budget; }
+            int cap = Of(key)?.AtOnce ?? 0;
+            return cap > 0 ? new GrantBudget(BudgetGroup.JobSource + key.Sub, cap) : GrantBudget.NoBudget;
+        }
+
         /// <summary>The Job kind's spec: Board-solved, appraised and acted per job (the actuator runs it; the job's Ended after).</summary>
         public static KindSpec Spec() => new KindSpec(WorkKind.Job)
         {
@@ -233,7 +248,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (K2): a job with its own fixed priority keeps it while leased (as Actuator.FixedPriority for an un-leased run).
             Band = (lease, objective, ruled) => leased.TryGetValue(lease, out var job) && job.Priority != null ? job.Priority() : float.NaN,
             // 2.22.9 (K3 merge): read by the clearing's budget post-pass (WorkBoard.BudgetPass) before the grants are applied.
-            Budget = key => JobBudget != null ? JobBudget(key) : GrantBudget.NoBudget,
+            Budget = BudgetFor,
         };
 
         /// <summary>
@@ -250,7 +265,12 @@ namespace CrewWorkPriorities
                 leased[lease] = job;
                 lease.Plan ??= job;
                 act = job.Act != null ? job.Act(lease) : job.ActFor(lease.Bot);
-                if (act != null) { NoteGranted(job, lease.Bot); }
+                if (act == null) { NoteEmpty(job); }
+                else
+                {
+                    emptied.Remove(lease.Key);
+                    NoteGranted(job, lease.Bot);
+                }
             }
             // 2.22.7 (K2): a wave-2 job that gave nothing ran nothing: no Closed, no end counted. 2.22.7 merge: its own Ended still
             // runs once after the release, as for any job (K4's sources clear their lease reference there; a feature whose start
@@ -293,6 +313,7 @@ namespace CrewWorkPriorities
             gone.Clear();
             Published = 0;
             Withdrawn = 0;
+            ResetEmpty();
             ResetLegacy();
         }
     }

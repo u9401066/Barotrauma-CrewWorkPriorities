@@ -179,6 +179,7 @@ namespace CrewWorkPriorities
         {
             if (finished) { return; }
             finished = true;
+            int mined = cutLoose.Count;
             bool mining = IsMining || mined > 0 || trips > 0;
             ClearJobs(null);
             IsCompleted = true;
@@ -188,14 +189,15 @@ namespace CrewWorkPriorities
                 FinishSalvage(why);
                 return;
             }
+            var (taken, left) = CutElsewhere();
             string what = mining ? $"採礦{(why == null ? "完成" : "結束")}（{siteLabel ?? "指定的礦"}）：採下 {mined} 個" : "搬運完成：";
-            string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(failed.Count > 0 ? $"、{failed.Count} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
+            string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(taken > 0 ? $"、{taken} 個被別人拿走" : "")}{(left > 0 ? $"、{left} 個還在外面" : "")}{(failed.Count > 0 ? $"、{failed.Count} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
             Haul.Log(character, summary, why == null ? null : Color.Orange);
             string name = giver != null ? giver.DisplayName + "，" : "";
-            Speech.Say(character, Talk.Report, Topic.Escort, why != null ? $"{name}{why}，我先不採了。" : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。" : $"{name}東西搬完了，收好 {stowed} 件。", $"cwphauldone{character.ID}", 10f);
+            Speech.Say(character, Talk.Report, Topic.Escort, why != null ? $"{name}{why}，我先不採了。" : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。{(taken > 0 ? Lines.Get("mine.taken", "其中 [n] 個別人拿走了。", ("n", $"{taken}")) : "")}" : $"{name}東西搬完了，收好 {stowed} 件。", $"cwphauldone{character.ID}", 10f);
             // The order is done: back to the one it had before (an escort carries on escorting).
             var order = objectiveManager.CurrentOrders.FirstOrDefault(o => o?.Objective == this);
-            if (order != null) { objectiveManager.DismissSelf(order); }
+            if (order != null) { Haul.OrderDone(character, objectiveManager, order); }
         }
 
         public override void Reset()

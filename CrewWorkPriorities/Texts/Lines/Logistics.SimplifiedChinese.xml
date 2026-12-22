@@ -27,4 +27,6 @@
   <cwpline.storage.zone.airlock>出入口</cwpline.storage.zone.airlock>
   <cwpline.storage.zone.armory>军械</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>货舱</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>附近没有看到矿，有的话我再去采。</cwpline.mine.none>
+  <cwpline.mine.taken>其中 [n] 个别人拿走了。</cwpline.mine.taken>
 </infotexts>

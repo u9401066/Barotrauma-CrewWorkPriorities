@@ -223,6 +223,12 @@ namespace CrewWorkPriorities
             _ => 0f,
         };
 
+        /// <summary>
+        /// 2.23.1: use doesn't use it up (a diving suit is worn and put back): a unit that is counted again was only away, so
+        /// only what never comes back counts as used.
+        /// </summary>
+        public static bool Lasting(StockKind kind) => kind == StockKind.Suits;
+
         /// <summary>&lt;Target kind&gt;'s word to a kind (null: not a kind &lt;HomeStock&gt; knows).</summary>
         public static StockKind? KindOf(string word) => (word ?? "").Trim().ToLowerInvariant() switch
         {

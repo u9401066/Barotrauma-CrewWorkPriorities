@@ -1,0 +1,140 @@
+// 2.23.1 N2 (play 12-22: 390 of 401 "沒有地方收" answers of the floor sweep were "船上有空位的櫃子 X 打不開（上鎖或不能碰）", each
+// job offered to one bot after another): who of the crew can put a kind of thing away, known before the job is offered.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Cabinet access per kind and bot: for a thing to put away, the cabinets of its places that take it and have room, and
+    /// which bots may open one of them. Asked before a tidying job is offered (<see cref="AnyoneMayPut"/>) and by each bot's
+    /// appraisal (<see cref="MayPut"/>). When there is room but nobody of the crew may open it, that is a fact about the place
+    /// (<see cref="NoPlaceCause.LockedAll"/>): one line names the cabinet, and the shared memory rests the kind for everyone.
+    /// </summary>
+    internal static partial class Storage
+    {
+        /// <summary>Who may put one kind away at its places, as of the last look.</summary>
+        private sealed class Openers
+        {
+            /// <summary>Looked at again after this.</summary>
+            public double Until;
+            /// <summary>The bots that may open a cabinet with room for it (entity ids).</summary>
+            public readonly HashSet<int> Bots = new HashSet<int>();
+            /// <summary>Not a cabinet question (a refill shelf, cold storage, a crate that holds the kind): any bot is asked.</summary>
+            public bool Anyone;
+        }
+
+        private const double OpenersFor = 10.0;
+        private static readonly Dictionary<(ItemPrefab, HomePlace), Openers> openers = new Dictionary<(ItemPrefab, HomePlace), Openers>();
+        /// <summary>The kinds whose locked cabinets were named this round.</summary>
+        private static readonly HashSet<(ItemPrefab, HomePlace)> lockedSaid = new HashSet<(ItemPrefab, HomePlace)>();
+
+        /// <summary>The bot may open a cabinet with room for this thing (or it isn't a question of a cabinet). A set lookup within ten seconds of the last look.</summary>
+        internal static bool MayPut(Character bot, Item item, double now) =>
+            bot != null && (OpenersOf(item, now) is not Openers o || o.Anyone || o.Bots.Contains(bot.ID));
+
+        /// <summary>Some bot of ours may put this thing away now. Nobody: the shared memory has the reason (and says it once).</summary>
+        internal static bool AnyoneMayPut(Item item, double now) => OpenersOf(item, now) is not Openers o || o.Anyone || o.Bots.Count > 0;
+
+        private static Openers OpenersOf(Item item, double now)
+        {
+            if (item?.Prefab == null || !Settings.Enabled || !Settings.Homes) { return null; }
+            var key = (item.Prefab, HomeScope.PlaceOf(item.Submarine));
+            if (openers.TryGetValue(key, out var o) && now < o.Until) { return o; }
+            if (o == null)
+            {
+                if (openers.Count > 256) { openers.Clear(); }
+                openers[key] = o = new Openers();
+            }
+            o.Until = now + OpenersFor;
+            o.Bots.Clear();
+            EnsureMap(now);
+            foreach (var place in PlacesOf(item, null, HomeScope.Origin(item, quiet: true)))
+            {
+                foreach (var cabinet in WithRoom(item, place)) { AddOpeners(cabinet, o.Bots); }
+            }
+            // Nobody by the cabinets: one full search says why (and may know another way: a shelf that refills it, a crate).
+            o.Anyone = o.Bots.Count == 0 && SampleBot() is Character sample && ContainerFor(sample, item) != null;
+            return o;
+        }
+
+        /// <summary>The fixed cabinets of a place that take the thing by their rules and have room for it (as <see cref="CauseOf"/> counts them).</summary>
+        private static IEnumerable<Item> WithRoom(Item item, HomePlace place)
+        {
+            var zone = KindZone(KindOf(item.Prefab));
+            foreach (var box in boxes.Values)
+            {
+                if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null || box.Item == item.Container) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || !box.Container.Inventory.CanBePut(item) || !Takes(box, item, zone)) { continue; }
+                yield return box.Item;
+            }
+        }
+
+        /// <summary>Adds our bots that may open the cabinet and haven't found it out of reach.</summary>
+        private static void AddOpeners(Item cabinet, HashSet<int> into)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (into.Contains(c.ID) || !Opens(c, cabinet) || Unreachable(c, cabinet)) { continue; }
+                into.Add(c.ID);
+            }
+        }
+
+        /// <summary>One of our bots at home that may open the cabinet.</summary>
+        private static bool Opens(Character c, Item cabinet) =>
+            !c.Removed && !c.IsDead && Config.IsManagedBot(c) && HomeScope.IsHome(c.Submarine) && cabinet.HasAccess(c);
+
+        /// <summary>Some bot of ours may open the cabinet.</summary>
+        private static bool AnyoneOpens(Item cabinet)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (Opens(c, cabinet)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The asking bot's "locked" is everybody's: no cabinet of the place with room for the thing opens for any bot of ours.</summary>
+        private static NoPlaceCause LockedForAll(Item item, HomePlace place)
+        {
+            foreach (var cabinet in WithRoom(item, place))
+            {
+                if (AnyoneOpens(cabinet)) { return NoPlaceCause.Locked; }
+            }
+            return NoPlaceCause.LockedAll;
+        }
+
+        /// <summary>Once per kind, place and round: nobody can put it away, and which cabinets would do if they were open to the crew.</summary>
+        private static void SayLocked(Item sample, HomePlace place, double hold)
+        {
+            if (!lockedSaid.Add((sample.Prefab, place))) { return; }
+            var names = WithRoom(sample, place).Select(c => $"{c.Name} @ {HullName(c.CurrentHull)}（{WhyLocked(c)}）").Distinct().ToList();
+            Log.Key(LogArea.Logistics, $"[CWP 收納] {HomeScope.PlaceName(place)}有空位放 {sample.Name} 的櫃子，沒有一個 bot 打得開：{string.Join("、", names.Take(3))}{(names.Count > 3 ? $" 等 {names.Count} 個" : "")}" +
+                $" → 讓船員能開它，或騰出別的櫃子；先不派人收（{hold / 60:0} 分鐘後或打得開時再看）", Color.Orange);
+        }
+
+        /// <summary>Why a bot may not open it: told to leave it alone, or it asks for a card or can't be used.</summary>
+        private static string WhyLocked(Item cabinet) =>
+            cabinet.OrderedToBeIgnored || cabinet.HasTag(Tags.IgnoredByAI) ? "被設成忽略" : "上鎖或要特定的識別卡";
+
+        /// <summary>A locked entry of the memory is over: somebody may open one of its cabinets.</summary>
+        private static bool OpenedAgain(in NoPlaceEntry e)
+        {
+            if (e.Fits == null) { return false; }
+            foreach (var cabinet in e.Fits)
+            {
+                if (cabinet != null && !cabinet.Removed && AnyoneOpens(cabinet)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Round start.</summary>
+        private static void ResetAccess()
+        {
+            openers.Clear();
+            lockedSaid.Clear();
+        }
+    }
+}

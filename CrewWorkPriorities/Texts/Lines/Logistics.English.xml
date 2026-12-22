@@ -27,4 +27,6 @@
   <cwpline.storage.zone.airlock>the airlock</cwpline.storage.zone.airlock>
   <cwpline.storage.zone.armory>the armory</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>the cargo hold</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>No minerals near here. I'll go once there are some.</cwpline.mine.none>
+  <cwpline.mine.taken>Someone else took [n] of them.</cwpline.mine.taken>
 </infotexts>

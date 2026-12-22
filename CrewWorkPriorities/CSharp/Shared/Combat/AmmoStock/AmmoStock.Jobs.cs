@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             Start(bot, objective, what, source, now, say: say, done: () =>
                 Log($"[CWP 彈藥庫存] {bot.Name}：{target.Name} 補了 {objective.Moved:0}%（現在 {target.ConditionPercentage:0}%），" +
                     $"{(source.Removed || source.Condition <= 0f ? "殘彈箱空了（之後拿去回收）" : $"殘彈箱還剩 {source.ConditionPercentage:0}%")}", Color.LightGreen));
-            job.Feeds = true;
+            if (!probing) { job.Feeds = true; }
             return true;
         }
 
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
                     string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
                     Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
                         say: $"把{fab.Item.Name}做好的{item.Name}收好。");
-                    job.Feeds = true;
+                    if (!probing) { job.Feeds = true; }
                     return true;
                 }
             }
@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
             if (needy.Count == 0) { return false; }
             var bot = PickBot(mainSub, null, crafter: true);
             if (bot == null) { return false; }
+            double retry = nextMake;
             nextMake = now + MakeRetry;
             var fabs = Fabrication.Fabricators();
             if (fabs.Count == 0)
@@ -144,6 +145,8 @@ namespace CrewWorkPriorities
                 var plan = PlanBox(kind, bot, fabs, out string missing);
                 kind.Missing = missing;
                 if (plan == null) { continue; }
+                // Only looked (AmmoStock.Keeper.cs): the grant that follows makes it.
+                if (probing) { nextMake = retry; }
                 var (fab, recipe, items) = plan.Value;
                 bool recycle = IsRecycle(recipe);
                 var manager = ManagerOf(bot);
@@ -164,7 +167,7 @@ namespace CrewWorkPriorities
                     };
                     Log($"[CWP 彈藥庫存] {bot.Name}：{objective.Fabricator.Item.Name} 開始做 {objective.Recipe.TargetItem.Name.Value}（約 {objective.Fabricator.GetRequiredTime(objective.Recipe, bot):0} 秒）", Color.LightGreen);
                 }, fail: () => objective.Failure);
-                job.For = kind;
+                if (!probing) { job.For = kind; }
                 return true;
             }
             return false;

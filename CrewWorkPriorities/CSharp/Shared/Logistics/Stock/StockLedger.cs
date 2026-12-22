@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             public string Said = "";
             /// <summary>Game seconds of the last line about the row.</summary>
             public double SaidAt = double.NegativeInfinity;
-            /// <summary>The have at the previous count at sea (NaN: none yet), for the use per trip.</summary>
+            /// <summary>What was aboard at the previous count at sea, stocked or loose (NaN: none yet), for the use per trip.</summary>
             public float PrevHave = float.NaN;
             /// <summary>Units used this round at sea in a calm mode (A-7.1: the sum of the drops between counts).</summary>
             public float UsedCalm;

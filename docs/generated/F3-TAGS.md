@@ -18,7 +18,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 名冊]` |  | `Board/Roster/BotStates.Tick.cs` |
 | `[CWP 執行器]` |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` and 1 more |
 | `[CWP 工作]` |  | no literal (printed through a variable) |
-| `[CWP 工作板]` |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 15 more |
+| `[CWP 工作板]` |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |
 | `[CWP 心智]` |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` |  | `Board/Machines/Mirrors.cs`, `Board/Machines/Tracked.cs` |
@@ -121,7 +121,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 換裝]` |  | `Logistics/Outfit/Outfit.Log.cs`, `Logistics/Outfit/Outfit.Yield.cs`, `Logistics/Outfit/Outfit.cs` |
 | `[CWP 搬運]` |  | `Hauling/Haul/Haul.cs` |
 | `[CWP 攜帶]` |  | `Logistics/Equipment/CarryLedger.Decide.cs`, `Logistics/Equipment/CarryLedger.cs`, `Logistics/Storage/Tidy.Fire.cs`, `Logistics/Storage/Tidy.cs` |
-| `[CWP 收納]` |  | `App/Outcomes/Outcomes.Safety.cs`, `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Ownership/Ownership.Board.cs`, `Logistics/Ownership/Ownership.CarryBack.cs` and 12 more |
+| `[CWP 收納]` |  | `App/Outcomes/Outcomes.Safety.cs`, `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Ownership/Ownership.Board.cs`, `Logistics/Ownership/Ownership.CarryBack.cs` and 13 more |
 | `[CWP 整備]` |  | `Logistics/Departure/Readiness.Devices.cs`, `Logistics/Departure/Readiness.cs` |
 | `[CWP 潛水衣]` |  | `Logistics/DivingGear/DivingGear.Stowing.cs` |
 | `[CWP 潛水裝]` |  | `Logistics/DivingGear/DivingGear.Board.cs`, `Logistics/DivingGear/DivingGear.CarryHold.cs`, `Logistics/DivingGear/SuitChoice.cs`, `Logistics/DivingGear/SuitRun.Plan.cs` |
@@ -169,7 +169,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 感知]` |  | `Crew/Awareness/Awareness.CatchUp.cs`, `Teamwork/SubAlert/SubAlert.Tell.cs` |
 | `[CWP 線索]` |  | `Crew/Awareness/Awareness.Clues.cs` |
 | `[CWP 船況]` |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.cs` |
-| `[CWP 通報]` |  | `Teamwork/SubAlert/SubAlert.Air.cs` |
+| `[CWP 通報]` |  | `Teamwork/SubAlert/SubAlert.Air.cs`, `Teamwork/SubAlert/SubAlert.AirForecast.cs` |
 
 ## Safety
 

@@ -1,7 +1,7 @@
 // 2.22.7 (K4, SPEC-2.22.7 §3.7 W1): the ammo keeper's last claim (ErrandSource.AmmoKeeper, 2) as a shared wave-2 board job.
 // The keeper's work (collect what our batches made, top up, merge, make boxes, shelve empties, scrap crates) stays its own
 // chain, one job at a time, in the same peace-or-after-battle gate; the board picks who does it. One job "彈藥庫存" is
-// offered while nothing is under way; the grant runs the chain for the granted bot (PickBot returns it), the started job's
+// offered while nothing is under way and there is something to do (2.23.1: HasWork); the grant runs the chain for the granted bot (PickBot returns it), the started job's
 // objective is the lease's. A grant that finds nothing to start idles the offer for KeeperIdle seconds (MedicalCrafting's
 // rule). Rest layer, Support class, the keeper's priority as points. The loader swaps stay the 2.22.2 pilot (AmmoStock.Board).
 // Published from PublishJobs (App/BoardKinds.Jobs, the ammo pilot's slot): no App edit.
@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         private static BoardLease grantLease;
         /// <summary>The keeper's job is not offered before this (a grant found nothing).</summary>
         private static double keeperIdleUntil;
+        /// <summary>2.23.1: the chain only looks whether it would start something (<see cref="HasWork"/>): nothing is started or said.</summary>
+        private static bool probing;
         /// <summary>The keeper's board job (made once).</summary>
         private static BoardJob keeperJob;
 
@@ -49,9 +51,37 @@ namespace CrewWorkPriorities
                 Closed = ChoreBoard.Counted,
             };
             var key = new WorkKey(WorkKind.Job, Submarine.MainSub.ID, (int)ErrandSource.AmmoKeeper);
+            // 2.23.1 (play 12-22: 176 grants, one about every 30 s, came back with "現在沒有能做的"): looked before it is offered.
+            if (!BoardJobs.Busy(key) && BoardJobs.Of(key) == null && !HasWork(now))
+            {
+                keeperIdleUntil = now + KeeperIdle;
+                return;
+            }
             keeperJob.Offer = new WorkOffer(key, "彈藥庫存：整理、補箱、做彈藥", "AmmoStock", LeaseRules.ClassValue(WorkClass.Support), cls: WorkClass.Support, ttl: 3f,
                 stake: ChoreBoard.Rest(Settings.Priority));
             BoardJobs.Publish(keeperJob);
+        }
+
+        /// <summary>
+        /// The keeper's chain would start something now, asked with the first bot that could take the job (none: not offered).
+        /// Asked when the job is about to be offered, at most every <see cref="KeeperIdle"/> s while there is nothing to do.
+        /// </summary>
+        private static bool HasWork(double now)
+        {
+            Character bot = null;
+            foreach (var c in Character.CharacterList)
+            {
+                if (AppraiseKeeper(c).Feasible) { bot = c; break; }
+            }
+            if (bot == null) { return false; }
+            granted = bot;
+            probing = true;
+            try { return Chain(Submarine.MainSub, now); }
+            finally
+            {
+                granted = null;
+                probing = false;
+            }
         }
 
         /// <summary>
@@ -132,6 +162,7 @@ namespace CrewWorkPriorities
         {
             granted = null;
             grantLease = null;
+            probing = false;
             keeperIdleUntil = 0;
             keeperJob = null;
         }

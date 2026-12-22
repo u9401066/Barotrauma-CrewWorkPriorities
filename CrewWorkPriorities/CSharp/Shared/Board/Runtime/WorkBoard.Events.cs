@@ -111,9 +111,9 @@ namespace CrewWorkPriorities
                     double due = since + (offer.NoDecline ? ClearingMatrix.FloorCritical : ClearingMatrix.FloorOther);
                     if (due > now) { timerDue = Math.Min(timerDue, due); }
                 }
-                if (graceKeys.Contains(offer.Key) && holderBlockedSince.TryGetValue(offer.Key, out double blocked))
+                if (graceKeys.Contains(offer.Key) && holderBlockedSince.TryGetValue(offer.Key, out var blocked))
                 {
-                    double end = blocked + Weights.Default.HolderGrace;
+                    double end = blocked.Since + Weights.Default.HolderGrace;
                     if (end > now) { timerDue = Math.Min(timerDue, end); }
                 }
             }

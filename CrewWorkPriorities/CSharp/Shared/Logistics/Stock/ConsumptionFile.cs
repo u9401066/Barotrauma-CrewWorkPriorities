@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
         internal const double MinHours = 0.1;
         /// <summary>The trip length is the mean of this many last trips.</summary>
         private const int TripsKept = 10;
+        /// <summary>The file's version: 2 since 2.23.1 (a lasting stock's use counts only what never came back).</summary>
+        private const int Version = 2;
         /// <summary>The file's name.</summary>
         private const string FileName = "consumption.xml";
 
@@ -158,9 +160,12 @@ namespace CrewWorkPriorities
         private static void Read(XElement root)
         {
             if (root == null) { return; }
+            double version = Number(root, "version", 1.0);
             foreach (var e in root.Elements("Stock"))
             {
                 if (!Enum.TryParse((string)e.Attribute("kind") ?? "", out StockKind kind)) { continue; }
+                // Version 1 (until 2.23.0) counted every suit put down as used up: that history is wrong, it starts again.
+                if (version < Version && StockRules.Lasting(kind)) { continue; }
                 string variant = (string)e.Attribute("variant") ?? "";
                 var id = new StockId(kind, 0, variant.Length > 0 ? variant : null);
                 if (!Kept(id)) { continue; }
@@ -260,7 +265,7 @@ namespace CrewWorkPriorities
         /// <summary>The file's document (sorted by key, invariant numbers).</summary>
         private static XDocument Write()
         {
-            var root = new XElement("Consumption", new XAttribute("version", "1"));
+            var root = new XElement("Consumption", new XAttribute("version", Version));
             var ids = new List<StockId>(entries.Keys);
             ids.Sort(CompareIds);
             foreach (var id in ids)
