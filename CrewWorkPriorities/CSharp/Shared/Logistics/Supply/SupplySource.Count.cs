@@ -89,6 +89,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.10.2 recheck 3 (r3a-3): the gate a copy of <see cref="Explain"/> stops at for <paramref name="ask"/> with another
+        /// errand's claim left out (the same facts otherwise): a claimed copy the ask could never take once the claim lapses
+        /// (the other side, the station's, a reserve) answers that, not Claimed.
+        /// </summary>
+        internal static SupplyMiss JudgeUnclaimed(Item item, in SupplyAsk ask)
+        {
+            if (item == null || item.Removed) { return SupplyMiss.Broken; }
+            var f = Resolve(ask);
+            return SupplyRules.Judge(Facts(item, f, f.CountCross, false, false, f.LastResort, false, false, out _, out _));
+        }
+
+        /// <summary>
         /// A filter for vanilla's own search (an AIObjectiveGetItem's ItemFilter, buddy aid's gear): <paramref name="what"/> and in
         /// nobody's pocket and passing for <paramref name="ask"/>; the consumer's own only while it has one usable on that side;
         /// next to a source of harm only while no safe copy passes at all (a last resort: buddy aid brings air to someone who

@@ -171,7 +171,8 @@ namespace CrewWorkPriorities
         /// to lapse or arrive (bounded by the fetch's limit) instead of stopping the operation. 2.22.10.2 recheck 2: the copy given
         /// up on is fetched again when it is the only one (r2b-2; <see cref="MaxRepicks"/> bounds the tries); "claimed" is read
         /// from the copies themselves (r2a-2: some copy outside the surgeon's pocket is claimed and none is free), not from the one
-        /// best reason, which a pocketed copy outranks.
+        /// best reason, which a pocketed copy outranks. Recheck 3 (r3a-3): only a claimed copy that would pass once the claim
+        /// lapses (SupplySource.JudgeUnclaimed) is waited for.
         /// </summary>
         internal static Item PickFor(Op op, Character m, Identifier id, out string why, out bool claimed)
         {
@@ -189,16 +190,25 @@ namespace CrewWorkPriorities
             }
             if (item != null) { return item; }
             bool mine = false, other = false, free = false, held = false;
+            var under = SupplyMiss.NoneAboard;
             SupplySource.Explain(id, op.Ask, explained);
             foreach (var (copy, w) in explained)
             {
                 if (copy.GetRootInventoryOwner() == m) { mine = true; continue; }
                 other = true;
                 if (w == SupplyMiss.None) { free = true; }
-                else if (w == SupplyMiss.Claimed) { held = true; }
+                else if (w == SupplyMiss.Claimed)
+                {
+                    // 2.22.10.2 recheck 3 (r3a-3): Judge names a claim before the side, the owner and the reserve: only a claimed
+                    // copy this ask could take once the claim lapses is worth the wait; the others name their own gate.
+                    var after = SupplySource.JudgeUnclaimed(copy, op.Ask);
+                    if (after == SupplyMiss.None) { held = true; }
+                    else if (SupplyRules.Rank(after) < SupplyRules.Rank(under)) { under = after; }
+                }
             }
             explained.Clear();
             claimed = held && !free;
+            if (!claimed && miss == SupplyMiss.Claimed && under != SupplyMiss.NoneAboard) { miss = under; }
             why = $"拿不到 {ItemName(id)}（{(other ? SupplyRules.Words(miss) : mine ? "船上沒有別的" : SupplyRules.Words(SupplyMiss.NoneAboard))}）";
             return null;
         }

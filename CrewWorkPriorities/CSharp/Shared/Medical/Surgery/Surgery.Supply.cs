@@ -54,6 +54,10 @@ namespace CrewWorkPriorities
         private static Character gateSurgeon;
         /// <summary>A refused gate's missing items count this long (s).</summary>
         private const double MissingKeep = 60.0;
+        /// <summary>2.22.10.2 recheck 3 (r3a-2): when a caregiver's gate last passed, by patient (another's refusal then writes no record).</summary>
+        private static readonly Dictionary<Character, double> gatePassed = new Dictionary<Character, double>();
+        /// <summary>APPROX: one appraisal round of the board (1 s) and its jitter: a pass this recent outweighs another caregiver's refusal.</summary>
+        private const double PassHold = 1.5;
         /// <summary>The surgery tools of Neurotrauma's tag (NtBridge.SurgeryTools), copied so Keeps needs no interface enumerator.</summary>
         private static readonly HashSet<Identifier> surgeryTools = new HashSet<Identifier>();
         /// <summary>Within this of the operation's hands a planned or surgery tool is kept (px; the kit's own reach is 200).</summary>
@@ -150,20 +154,28 @@ namespace CrewWorkPriorities
             return into.Count;
         }
 
-        /// <summary>A surgeon's gate answered <paramref name="why"/> (null: it may operate): the items it missed are kept for MissingFor.</summary>
+        /// <summary>
+        /// A surgeon's gate answered <paramref name="why"/> (null: it may operate): the items it missed are kept for MissingFor.
+        /// Recheck 3 (r3a-2): a refusal while another caregiver's gate for <paramref name="p"/> passed within <see cref="PassHold"/>
+        /// writes nothing (the record would follow whichever bot the board appraised last, not one that can operate).
+        /// </summary>
         private static string Missed(Character p, string why)
         {
             if (p == null) { return why; }
-            if (why == null || gateMissing.Count == 0)
+            double now = Timing.TotalTime;
+            if (why == null)
             {
-                if (why == null) { missing.Remove(p); }
+                missing.Remove(p);
+                if (gatePassed.Count > 32) { gatePassed.Clear(); }
+                gatePassed[p] = now;
                 return why;
             }
+            if (gateMissing.Count == 0 || (gatePassed.TryGetValue(p, out double passed) && now - passed < PassHold)) { return why; }
             if (missing.Count > 32) { missing.Clear(); }
             var ids = missing.TryGetValue(p, out var record) ? record.Ids : new List<Identifier>();
             ids.Clear();
             ids.AddRange(gateMissing);
-            missing[p] = (Timing.TotalTime, ids, gateNeed, gateSurgeon);
+            missing[p] = (now, ids, gateNeed, gateSurgeon);
             return why;
         }
 
@@ -206,6 +218,7 @@ namespace CrewWorkPriorities
         private static void ResetSupply()
         {
             missing.Clear();
+            gatePassed.Clear();
             gateSurgeon = null;
             surgeryTools.Clear();
             urgentSaid.Clear();

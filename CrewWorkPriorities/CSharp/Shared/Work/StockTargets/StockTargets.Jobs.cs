@@ -108,13 +108,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second: a job the board no longer has is forgotten; a drawn spare in its bot's hands becomes the sub's (the
-        /// ownership guard would refuse a station thing in a sub cabinet); the player's crafts are followed.
+        /// ownership guard would refuse a station thing in a sub cabinet); a granted move or draw whose item, not yet picked up,
+        /// an operation or a hand-over now keeps (FloorSweep.Kept) is withdrawn; the player's crafts are followed.
         /// </summary>
         private static void Follow(double now)
         {
             foreach (var job in jobs.Values.ToList())
             {
                 if (HomeJobs.Of(job.Key) != job.Home) { jobs.Remove(job.Key); continue; }
+                // 2.22.10.2 recheck 3 (r3a-1, SPEC K3.2): Free only stops new moves; a granted one is stopped here (as FloorSweep.GuardKept).
+                if (job.Task == HomeTask.Stock && job.Bot != null && job.Item != null && !job.Item.Removed &&
+                    job.Item.GetRootInventoryOwner() is not Character && FloorSweep.Kept(job.Item))
+                {
+                    HomeJobs.Withdraw(job.Key, "開刀或交接要用");
+                    continue;
+                }
                 if (job.Draw && job.Bot != null && job.Item != null && !job.Item.Removed && job.Item.GetRootInventoryOwner() == job.Bot &&
                     (!HomeScope.Recorded(job.Item, out var origin) || origin != HomePlace.Sub))
                 {

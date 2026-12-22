@@ -13,7 +13,10 @@
   2.22.10.2 and the docs pairs. The release gate in range mode passed (failed=0 skipped=0). Recheck 2 (G47): the
   surgeon waits for a claimed copy even when it or a crewmate carries one, fetches a single copy again after an
   abandon, MissingFor asks as the surgeon, the stock ledger leaves an operation's kept items; a respiratory arrest
-  mid-operation is left for 2.23. Next: the range gate again, then the owner's push, tag `v2.22.10.2` and install.
+  mid-operation is left for 2.23. Recheck 3 (G48): a granted ledger or StockTargets move of a kept item stops
+  before the pickup, MissingFor ignores a refusal while another caregiver's gate passed, the surgeon waits only for a
+  claimed copy it could take once the claim lapses. Next: the range gate again, then the owner's push, tag
+  `v2.22.10.2` and install.
 - **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
   Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
   round 120 s after he went down). Three commits plus the release commit:

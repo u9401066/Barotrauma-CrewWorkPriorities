@@ -166,6 +166,9 @@ shipped; the owner tests in play.
   - [x] Recheck 2 (G47): the claimed-copy wait read from the copies, a single copy fetched again after an abandon,
     predicate picks never say 船上沒有, MissingFor asks as the gate's surgeon, the stock ledger leaves kept items, the
     mid-operation respiratory arrest documented as 2.23, the cutinarrest summary whole. Pre-commit selected checks only.
+  - [x] Recheck 3 (G48): granted stock moves of a kept item stopped before the pickup (and the row says why instead of
+    "buy"), MissingFor kept from a refusal while another caregiver's gate passed, the claimed wait only for a copy that
+    passes once the claim lapses (`SupplySource.JudgeUnclaimed`). Pre-commit selected checks only.
 - [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes

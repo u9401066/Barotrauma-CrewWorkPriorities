@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,25 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G48 - 2026-12-22 - 2.22.10.2 recheck 3: granted moves of kept items stopped, MissingFor from a passing caregiver, the claimed wait only for a takeable copy
+
+- Context: the third recheck of the 2.22.10.2 fixes (r3a-1..3, all verified minor).
+- Decision:
+  - A granted move of a kept item (`FloorSweep.Kept`) not yet picked up is stopped: the ledger's `AIObjectiveStockMove`
+    through its actuation's `Abort` ("開刀或交接要用"; `MoveEnded` notes it and sets the unit aside 5 min), StockTargets'
+    move or draw withdrawn in its once-a-second `Follow` (r3a-1), as `FloorSweep.GuardKept` stops vanilla's cleanup.
+    `MoveWhy` names the kept loose units instead of falling through to craft or "buy", and `PublishMoves` records the
+    wait so the gap self-check does not call it a missing job.
+  - `Surgery.Missed` writes no record from a refused gate while another caregiver's gate for the same patient passed
+    within 1.5 s (APPROX: one board appraisal round and its jitter), so MissingFor no longer follows whichever bot the
+    board appraised last (r3a-2).
+  - `PickFor` counts a Claimed copy as worth the wait only when `SupplySource.JudgeUnclaimed` (the same facts with the
+    claim left out) passes; otherwise the stop line names that copy's own gate (r3a-3). The gate order of
+    `SupplyRules.Judge` is unchanged (frozen, C0).
+- Effect: one `fix(2.22.10.2): recheck 3: …` commit; no new switch (Kept is empty while no operation or hand-over keeps
+  anything), no ratchet change.
+- Status: done. Pre-commit selected checks only; never run in game.
 
 ## G47 - 2026-12-22 - 2.22.10.2 recheck 2: the claimed wait read from the copies, a single copy fetched again, MissingFor as the surgeon, the ledger leaves kept items
 

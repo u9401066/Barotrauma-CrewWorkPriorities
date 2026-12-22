@@ -98,11 +98,16 @@ namespace CrewWorkPriorities
             row.Wait = null;
             if (n > 0) { row.JobAt = now; }
             int published = 0;
+            bool kept = false;
             foreach (var item in row.Count.Loose)
             {
                 if (n >= row.Missing || n >= room) { break; }
                 if (moves.TryGetValue(item.ID, out var held) && held.Bot != null) { continue; }
-                if (!Free(row, item, now)) { continue; }
+                if (!Free(row, item, now))
+                {
+                    kept |= FloorSweep.Kept(item);
+                    continue;
+                }
                 if (OfferMove(row, item))
                 {
                     n++;
@@ -110,6 +115,8 @@ namespace CrewWorkPriorities
                     row.JobAt = now;
                 }
             }
+            // 2.22.10.2 recheck 3 (r3a-1): only kept units (MoveWhy says so): a wait, not a missing job.
+            if (n == 0 && kept) { row.Wait = "開刀或交接要用"; }
             return published;
         }
 
@@ -202,7 +209,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A grant: the unit's home on our subs (Storage.HomeFor; none: set aside 5 minutes and the lease let go), the take gate,
-        /// then AIObjectiveStockMove to it (vanilla's GetItem and ContainItem), stopped once the ship leaves its calm mode.
+        /// then AIObjectiveStockMove to it (vanilla's GetItem and ContainItem), stopped once the ship leaves its calm mode or,
+        /// before the pickup, once the unit is kept (FloorSweep.Kept).
         /// </summary>
         private static Actuation ActMove(BoardLease lease, MoveJob mj)
         {
@@ -234,7 +242,10 @@ namespace CrewWorkPriorities
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / DistanceScale
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / DistanceScale,
                 Done = l => Arrived(mj),
-                Abort = l => ShipMode.Gate(ShipGate.Ledger) ? null : "船上有狀況",
+                // 2.22.10.2 recheck 3 (r3a-1, SPEC K3.2): Free only stops new moves; a granted one whose unit, not yet picked up,
+                // an operation or a hand-over now keeps is stopped too (as FloorSweep.GuardKept); MoveEnded notes it.
+                Abort = l => !ShipMode.Gate(ShipGate.Ledger) ? "船上有狀況" :
+                    item.GetRootInventoryOwner() is not Character && FloorSweep.Kept(item) ? "開刀或交接要用" : null,
                 StallAfter = Weights.Default.DefaultWork * 6f,
             };
         }

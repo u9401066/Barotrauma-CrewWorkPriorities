@@ -124,7 +124,8 @@ the release range gate).
 - **The surgeon fetches the item that was judged.** Everything missing is said once; the kit comes first when several
   of its tools are missing; the item picked is claimed for the operation, so no runner, resupply or table prep takes it
   meanwhile. When another errand holds the only copy, the surgeon waits for it (up to the fetch limit) instead of
-  cancelling, also when it carries one already or a crewmate holds another. With only one copy aboard, an abandoned
+  cancelling, also when it carries one already or a crewmate holds another; only for a copy it could take once the
+  errand lets go (not one on the other side of the dock or the station's), else it stops at once with that reason. With only one copy aboard, an abandoned
   fetch tries that copy again (three times) instead of stopping the operation. Re-picks are counted per item, not over
   the whole operation. A closer who takes over an open incision fetches with its own access and the life rule (it can
   use the other side of the dock).
@@ -150,12 +151,14 @@ the release range gate).
   fibrillation; an opiate is still preferred.
 - **Surgical consumables in the stock ledger** (`<StockFixes surgical>`): sutures (one fabricator batch, 16), one
   analgesic tank and one dialyzer or toxfilter per operating table, two of each urgent operation's consumable; implants
-  are reported only. The ledger never moves a suture or drainage a running operation keeps in its room.
+  are reported only. The ledger never moves a suture or drainage a running operation keeps in its room: a move already
+  under way stops before the pickup, and a row whose only loose units are kept says so instead of advising a craft or a
+  purchase.
   `<HomeStock append="true">` adds your own `<Target>` rows to the defaults instead of replacing them
   (default false: as before).
 - **Crafting for an operation** (`<CareFixes surgerycraft>`): an item a life operation lacks (too few usable on both
   sides, e.g. one suture for two limbs) goes to crisis crafting. An item on the other side of the dock is brought over
-  instead. A copy the surgeon may not open counts as missing.
+  instead. A copy the surgeon may not open counts as missing, but not while another caregiver who can operate has it.
 - **Home shopping list** (`<StockFixes homelist>`): docked at your station, once per docking, what home can't make up
   and you should buy at the next port (with prices when home has stores).
 - **Outpost clinic advice** (`<CareFixes clinic>`): docked at an outpost with a clinic, the medic says once per patient
