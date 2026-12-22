@@ -95,6 +95,9 @@
   <Text file="%ModDir%/Texts/Lines/StationDefence.English.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Options.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />

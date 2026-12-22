@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
             // trip to a locker, not left to the follow (that went for the way out and the locker in turns).
             if (NeedsSuit(now)) { wanted = Job.Suit; }
             // Out of a fire, gas, a turret's sight… first (for a charge down there, the rescue decides).
-            else if (InDanger(away && charge.IsIncapacitated)) { wanted = Job.Avoid; }
-            else if (away && charge.IsIncapacitated) { wanted = DownedJob(now, team); }
+            else if (InDanger(away && Players.Helpless(charge))) { wanted = Job.Avoid; }
+            else if (away && Players.Helpless(charge)) { wanted = DownedJob(now, team); }
             else if (PickAir(charge, now) is Character thirsty)
             {
                 airTarget = thirsty;

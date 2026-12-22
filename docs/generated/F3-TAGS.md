@@ -12,7 +12,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | Key | Printed in |
 | --- | --- | --- |
 | `[CWP 事故]` |  | `App/Outcomes/Outcomes.Incidents.cs`, `Board/Incidents/IncidentBook.Hazard.cs`, `Logistics/Salvage/PostBattle.cs` |
-| `[CWP 交班]` |  | no literal (printed through a variable) |
+| `[CWP 交班]` |  | `Escort/Order/Escort.Taken.cs` |
 | `[CWP 人手]` |  | no literal (printed through a variable) |
 | `[CWP 協作]` |  | `Medical/Surgery/AIObjectiveToBed.Room.cs`, `Teamwork/Assistance/Teamwork.Board.cs`, `Teamwork/Assistance/Teamwork.Help.cs`, `Teamwork/Assistance/Teamwork.LifeSaver.cs` and 4 more |
 | `[CWP 名冊]` |  | `Board/Roster/BotStates.Tick.cs` |
@@ -60,17 +60,17 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 巡房]` |  | `Medical/Rounds/Rounds.Board.cs`, `Medical/Rounds/Rounds.Visits.cs` |
 | `[CWP 後排救護]` |  | `Medical/FirstAid/RearAid.cs` |
 | `[CWP 急救]` |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 8 more |
-| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 12 more |
+| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 13 more |
 | `[CWP 手術台]` |  | `Medical/Surgery/TablePrep.cs` |
 | `[CWP 掃描器]` |  | `Medical/Supplies/HealthScanner.Choice.cs`, `Medical/Supplies/HealthScanner.Upkeep.cs` |
 | `[CWP 生命徵象]` |  | `Medical/Triage/Triage.Neurotrauma.cs` |
 | `[CWP 用藥]` |  | `Medical/FirstAid/FirstAidRules.Opiates.cs` |
-| `[CWP 病床]` |  | `Medical/Surgery/AIObjectiveToBed.cs`, `Medical/Surgery/AIObjectiveWalkToBed.cs`, `Medical/Surgery/Surgery.Guard.cs`, `Medical/Surgery/Surgery.Needs.cs` and 3 more |
+| `[CWP 病床]` |  | `Medical/Surgery/AIObjectiveToBed.cs`, `Medical/Surgery/AIObjectiveWalkToBed.cs`, `Medical/Surgery/Surgery.CarryPlayers.cs`, `Medical/Surgery/Surgery.Guard.cs` and 4 more |
 | `[CWP 禁用]` |  | `Medical/Bans/Bans.cs` |
 | `[CWP 給藥]` |  | `Medical/Efficacy/DoseLog.Checks.cs`, `Medical/Efficacy/DoseLog.Watch.cs`, `Medical/Efficacy/DoseLog.cs` |
 | `[CWP 缺藥]` |  | no literal (printed through a variable) |
 | `[CWP 自我治療]` |  | `Medical/FirstAid/SelfCare.cs` |
-| `[CWP 血庫]` |  | `Medical/Supplies/BloodBank.Board.cs`, `Medical/Supplies/BloodBank.Drawing.cs`, `Medical/Supplies/BloodBank.Follow.cs`, `Medical/Supplies/BloodBank.cs` |
+| `[CWP 血庫]` |  | `Medical/Supplies/BloodBank.Board.cs`, `Medical/Supplies/BloodBank.Drawing.cs`, `Medical/Supplies/BloodBank.Follow.cs`, `Medical/Supplies/BloodBank.Players.cs` and 1 more |
 | `[CWP 觀察]` |  | `Medical/Watch/Watch.Reserve.cs`, `Medical/Watch/Watch.Say.cs` |
 | `[CWP 醫療]` |  | `Medical/Briefing/MedBrief.Exam.cs`, `Medical/Briefing/MedBrief.cs`, `Medical/Efficacy/Efficacy.cs`, `Medical/Knowledge/BloodTypes.Board.cs` and 11 more |
 | `[CWP 醫療回報]` |  | `Medical/Briefing/MedBrief.Deaths.cs`, `Medical/Briefing/MedBrief.cs` |
@@ -137,7 +137,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 
 | Tag | Key | Printed in |
 | --- | --- | --- |
-| `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` and 1 more |
+| `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Pilot.cs` and 2 more |
 | `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/StationHands.cs` and 5 more |
 | `[CWP 接線]` |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
 | `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
@@ -155,7 +155,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 危害]` |  | `Exploration/Hazards/Hazards.Aboard.cs`, `Exploration/Hazards/Hazards.Avoidance.cs`, `Exploration/Hazards/Hazards.Detection.cs` |
 | `[CWP 危險迴避]` |  | `Exploration/Hazards/LevelDangers.cs` |
 | `[CWP 回船]` |  | `Navigation/Return/AIObjectiveComeAboard.cs`, `Navigation/Return/Stranded.cs`, `Navigation/Return/Trail.Home.cs`, `Navigation/Return/Trail.Recording.cs` |
-| `[CWP 掌舵]` |  | `Navigation/Helm/HelmWatch.Ascend.cs`, `Navigation/Helm/HelmWatch.Board.cs`, `Navigation/Helm/HelmWatch.Churn.cs`, `Navigation/Helm/HelmWatch.cs` |
+| `[CWP 掌舵]` |  | `Navigation/Helm/HelmWatch.Ascend.cs`, `Navigation/Helm/HelmWatch.Board.cs`, `Navigation/Helm/HelmWatch.Churn.cs`, `Navigation/Helm/HelmWatch.PlayersOut.cs` and 1 more |
 | `[CWP 探索]` |  | `Exploration/SiteWork/SiteWork.cs` |
 | `[CWP 查看]` |  | `Duties/Investigation/Investigation.Board.cs`, `Duties/Investigation/Investigation.cs` |
 | `[CWP 自救]` |  | `Navigation/Stuck/AIObjectiveBreach.cs`, `Navigation/Stuck/SelfRescue.cs` |
@@ -171,7 +171,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 對話]` |  | `Crew/Speech/Speech.cs` |
 | `[CWP 感知]` |  | `Crew/Awareness/Awareness.CatchUp.cs`, `Teamwork/SubAlert/SubAlert.Tell.cs` |
 | `[CWP 線索]` |  | `Crew/Awareness/Awareness.Clues.cs` |
-| `[CWP 船況]` |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.cs` |
+| `[CWP 船況]` |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.Groups.cs`, `Teamwork/SubAlert/SubAlert.cs` |
 | `[CWP 通報]` |  | `Teamwork/SubAlert/SubAlert.Air.cs`, `Teamwork/SubAlert/SubAlert.AirForecast.cs` |
 
 ## Safety

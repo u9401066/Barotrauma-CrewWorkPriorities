@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             var helper = lease?.Bot;
             if (helper?.AIController is not HumanAIController || !Settings.Enabled || !Settings.Stretcher) { return null; }
             if (lease.Key.Target <= 0 || lease.Key.Target > ushort.MaxValue || Entity.FindEntityByID((ushort)lease.Key.Target) is not Character patient) { return null; }
-            if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || patient.CurrentHull == null) { return null; }
+            if (patient.Removed || patient.IsDead || !Players.Helpless(patient) || patient.CurrentHull == null) { return null; }
             if (patient.SelectedBy != null && patient.SelectedBy != helper) { return null; }
             string key = $"stretcher:{patient.ID}";
             if (Running(key)) { return null; }

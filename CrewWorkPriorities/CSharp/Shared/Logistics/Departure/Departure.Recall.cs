@@ -45,7 +45,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The crew outside the sub now (APPROX A-10.8): living humans of our crew, bots we run and players, never a dweller, in a
         /// hull of a sub that is not a crew sub but is connected to the main sub (our station, the docked outpost and what is
-        /// docked to it). In the water is not "outside the sub" here. Also counts who of this recall came back. No allocation.
+        /// docked to it). In the water is not "outside the sub" here, except for a player (2.25.1): wherever he is but aboard, the
+        /// pilot would leave without him. Also counts who of this recall came back. No allocation.
         /// </summary>
         private static void ScanOutside(DepartureState state)
         {
@@ -56,7 +57,8 @@ namespace CrewWorkPriorities
             {
                 if (c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || HomeScope.IsDweller(c) || !(c.IsPlayer || Config.IsManagedBot(c))) { continue; }
                 var sub = (c.CurrentHull ?? c.AnimController?.CurrentHull)?.Submarine;
-                if (sub == null || WorldState.IsCrewSub(sub) || main == null || !sub.IsConnectedTo(main)) { continue; }
+                if (main == null || (sub != null && WorldState.IsCrewSub(sub)) || WorldState.Unplaced(c)) { continue; }
+                if ((sub == null || !sub.IsConnectedTo(main)) && !c.IsPlayer) { continue; }
                 outside.Add(c);
                 outsideSet.Add(c);
             }

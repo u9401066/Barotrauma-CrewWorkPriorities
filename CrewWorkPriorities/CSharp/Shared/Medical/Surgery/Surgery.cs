@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             public static bool Players = true;
             /// <summary>2.21.2: in peace the operating tables get a gas tank and a filter, and a surgical kit is kept in their room (false: as before).</summary>
             public static bool Prep = true;
+            /// <summary>2.25.1: bots carry a downed player to a bed or operating table (false: treated and operated on where he lies).</summary>
+            public static bool CarryPlayers = true;
 
             public static void Load(SectionReader r)
             {
@@ -111,6 +113,7 @@ namespace CrewWorkPriorities
                 ArrestFirst = r.Bool("arrestfirst", true);
                 Players = r.Bool("players", true);
                 Prep = r.Bool("prep", true);
+                CarryPlayers = r.Bool("carryplayers", true);
             }
         }
 
@@ -121,6 +124,9 @@ namespace CrewWorkPriorities
         internal sealed class Job
         {
             public Character Patient, Carrier;
+            /// <summary>2.25.1: the player who has the patient in his hands, and where they were when he took them.</summary>
+            public Character HeldBy;
+            public Vector2 HeldAt;
             public Station Station;
             public How How;
             public Need Need;
@@ -175,6 +181,7 @@ namespace CrewWorkPriorities
             fetchNoted.Clear();
             failures.Clear();
             ResetOps();
+            ResetCarryPlayers();
             dragged = stretchered = walked = stopped = failed = dropped = released = 0;
             nextTick = nextGuard = nextStations = 0;
         }
@@ -209,7 +216,8 @@ namespace CrewWorkPriorities
                 Examine(now);
                 Jobs(now);
                 if (Settings.Walk) { Walks(now); }
-                if (Settings.TellPlayers) { Players(now); }
+                if (Settings.TellPlayers) { CallPlayers(now); }
+                AskPlayersToCarry(now);
                 Operations(now, start: true);
                 // 2.22.8 (8M-2 (1), 8S-2): the promise check and the station's hurt players.
                 WatchPromises(now);

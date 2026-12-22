@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             {
                 shutSaid[door] = now;
                 Escort.Log(bot, $"{SelfRescue.Name(door)} 焊死或卡死了，{why} → 在門邊等 {Travel.LeaderName(bot)}", Color.Orange);
-                Speech.Say(bot, Talk.Help, Topic.Escort, $"{door.Item.Name}打不開，{why}。能不能從你那邊打開，或回來帶路？", $"cwpdoorshut{door.Item.ID}", 60f);
+                Speech.Say(bot, Talk.Help, Topic.Escort, $"{LeaderName(bot)}，{door.Item.Name}打不開，{why}。能不能從你那邊打開，或回來帶路？", $"cwpdoorshut{door.Item.ID}", 60f);
             }
             s.LastProgress = now;
             s.Until = Math.Max(s.Until, now + TrailSpell);
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        private static string LeaderName(Character bot) => Escort.Of(bot)?.Charge?.Name ?? "隊長";
+        internal static string LeaderName(Character bot) => Escort.Of(bot)?.Charge?.Name ?? "隊長";
 
         private static readonly Dictionary<Door, double> shutSaid = new Dictionary<Door, double>();
 

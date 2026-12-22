@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
                 depthCalled[bot] = now;
                 holds++;
                 Log.Line($"[CWP 危害] {bot.Name} 在深度 {Level.Loaded.GetRealWorldDepth(bot.WorldPosition.Y):0} 停下：潛水衣只撐到 {bot.PressureProtection:0}", Color.Orange);
-                Speech.Say(bot, Talk.Alert, Topic.Escort, $"再下去我的潛水衣會撐不住（最多 {bot.PressureProtection:0} 公尺），我在這裡等你。", $"cwpdepth{bot.ID}", 60f);
+                Speech.Say(bot, Talk.Alert, Topic.Escort, $"{Travel.LeaderName(bot)}，再下去我的潛水衣會撐不住（最多 {bot.PressureProtection:0} 公尺），我在這裡等你。", $"cwpdepth{bot.ID}", 60f);
             }
             bot.AIController.SteeringManager.Reset();
             return true;

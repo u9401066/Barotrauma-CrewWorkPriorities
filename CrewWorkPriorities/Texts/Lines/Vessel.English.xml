@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
-  <cwpline.vessel.board>I'm coming aboard with you, I've got your back!</cwpline.vessel.board>
+  <cwpline.vessel.board>[player], I'm coming aboard with you, I've got your back!</cwpline.vessel.board>
   <cwpline.vessel.extract>I'm going to drag [name] back from the enemy sub!</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room] is too dangerous ([why]), I'm pulling back!</cwpline.vessel.abort>
   <cwpline.vessel.retreat>It's too dangerous here, I'm heading back to our sub.</cwpline.vessel.retreat>

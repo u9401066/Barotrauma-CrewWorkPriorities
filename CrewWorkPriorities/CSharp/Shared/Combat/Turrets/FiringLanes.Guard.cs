@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
         private const double HoldCache = 0.1;
         /// <summary>The player is told at most this often (s).</summary>
         private const double TellPlayer = 4.0;
+        /// <summary>2.25.1: a player in front of the muzzle at most this often (s).</summary>
+        private const double TellInLane = 15.0;
         /// <summary>The journal line per turret at most this often (s).</summary>
         private const double HoldNote = 15.0;
 
@@ -71,7 +73,7 @@ namespace CrewWorkPriorities
                 var shooter = character ?? (__instance.IsBeingActivelyUsed ? __instance.User : null);
                 if (shooter == null || shooter.Removed || !Sides.IsCrew(shooter)) { return true; }
                 bool player = shooter.IsPlayer;
-                if (!player && !Config.IsManagedBot(shooter)) { return true; }
+                if (player ? !Fixes.LanePlayers.On : !Config.IsManagedBot(shooter)) { return true; }
                 // Not ready yet: vanilla only charges and says no.
                 if (__instance.reload > 0f || __instance.currentChargeTime < __instance.CurrentMaxChargeTime) { return true; }
                 var hold = InShot(__instance, shooter);
@@ -149,6 +151,12 @@ namespace CrewWorkPriorities
                 Journal.Note(Tag, $"{(player ? "玩家" : "bot 砲手")} {shooter.Name} @ {gun.Item.Name}：{near.Name}{(near.IsIncapacitated ? "（倒著）" : "")} 在砲口{(behind ? "後" : "前")} {metres} 公尺、" +
                     $"偏 {Metres(hold.Side)} 公尺（{WhyExposed(near, shooter)}）→ 這一砲不發，射線清了就照開（{(player ? "playerguard" : "turretlane")}；" +
                     $"本回合擋下玩家 {heldPlayer} 次扳機、bot {heldBot} 次，按一次扳機算一次）", always: true);
+            }
+            if (Players.Present(near) && (!told.TryGetValue(near, out double warned) || now - warned >= TellInLane))
+            {
+                // 2.25.1: the player in the way hears it himself (only bots were told to move).
+                told[near] = now;
+                TellPlayerText(near, Lines.Get("combat.guard.inlane", "[shooter]要用[turret]開砲，你在砲口前，讓開一下！", ("shooter", shooter.DisplayName), ("turret", gun.Item.Name)));
             }
             if (!player || (told.TryGetValue(shooter, out double at) && now - at < TellPlayer)) { return; }
             told[shooter] = now;

@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
         {
             if (job == Job.Drag && drag != null) { return drag.Patient == Charge ? null : drag.Patient; }
             if (now < dragRetry || Role == EscortRole.Medic) { return null; }
-            foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && c.IsIncapacitated).OrderBy(Triage.Rank))
+            foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && Players.Helpless(c)).OrderBy(Triage.Rank))
             {
                 // Somebody stays with the charge, unless the mate is dying: then even the last escort takes them home
                 // (2.20.4: with two guards out and one down, the other swam on beside the charge while he drifted off).

@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             open.Clear();
             foreach (var c in Character.CharacterList)
             {
-                if (c == null || c.Removed || c.IsDead || !c.IsPlayer || !c.IsHuman) { continue; }
+                if (!Players.Present(c)) { continue; }
                 if (c.SelectedItem is Item a && !a.Removed) { open.Add(a); }
                 if (c.SelectedSecondaryItem is Item b && !b.Removed) { open.Add(b); }
             }

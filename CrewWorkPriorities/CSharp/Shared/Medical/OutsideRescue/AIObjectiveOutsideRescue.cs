@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
             if (now < nextCheck) { return; }
             nextCheck = now + CheckInterval;
             if (Patient == null || Patient.Removed || Patient.IsDead) { Fail("傷患已死亡或消失", FailKind.Patient); return; }
-            if (!Patient.IsIncapacitated) { Succeed("已經恢復行動，不用拖了"); return; }
+            if (!Players.Helpless(Patient)) { Succeed("已經恢復行動，不用拖了"); return; }
             // An escort may start inside a wreck or ruin (not "available" to the crew there, but able).
             if ((!ByEscort && !WorldState.IsAvailable(character)) || character.IsIncapacitated || !WorldState.HasHands(character, both: true)) { Fail("救援者無法行動", FailKind.Rescuer); return; }
             // Out of a ruin and home from there takes an escort longer than fetching someone next to the sub.
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
         internal static string TowState(Character bot)
         {
             var body = bot.SelectedCharacter;
-            if (body == null || !body.IsIncapacitated) { return ""; }
+            if (body == null || !Players.Helpless(body)) { return ""; }
             Vector2 apart = body.WorldPosition - bot.WorldPosition;
             return $"｜拖著 {body.Name}（差 ({apart.X / 100f:0.0}, {apart.Y / 100f:0.0}) 公尺，{(bot.AnimController.SimplePhysicsEnabled ? "簡化物理：拉不動" : "完整物理")}）";
         }

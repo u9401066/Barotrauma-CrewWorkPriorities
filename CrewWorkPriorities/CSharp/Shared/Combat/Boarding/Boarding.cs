@@ -69,6 +69,8 @@ namespace CrewWorkPriorities
             public string BlockWhy;
             /// <summary>2.22.5 (W1): the water spell it belongs to (counts, lines); null for a cover the vessel publisher made.</summary>
             public Water.Episode Episode;
+            /// <summary>2.25.1: a water cover only to bring him home (down, nobody hostile near): one bot, no gun asked for.</summary>
+            public bool Fetch;
         }
 
         /// <summary>The covered players, by character id.</summary>

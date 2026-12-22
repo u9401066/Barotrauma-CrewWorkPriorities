@@ -72,7 +72,8 @@ namespace CrewWorkPriorities
         {
             foreach (var h in Character.CharacterList)
             {
-                if (h.SelectedCharacter is not Character patient || !Config.IsManagedBot(h) || !patient.IsHuman || !patient.IsIncapacitated) { continue; }
+                if (h.SelectedCharacter is not Character patient || !Config.IsManagedBot(h) || !patient.IsHuman) { continue; }
+                if (!patient.IsIncapacitated) { LetGoOfTheAwake(h, patient); continue; }
                 var job = JobOf(patient);
                 bool carrier = job != null && job.Stage == Stage.Moving && job.Carrier == h;
                 bool stray = false;
@@ -141,13 +142,20 @@ namespace CrewWorkPriorities
             {
                 var p = job.Patient;
                 if (p.Removed || p.IsDead) { EndJob(job, null); continue; }
-                if (p.IsIncapacitated && p.SelectedBy is Character mover && !mover.IsBot)
+                if (p.IsIncapacitated && PlayerWatch.HandsOn(p) is Character mover)
                 {
+                    // 2.25.1: he only has the health window open or treats them there: the transfer waits.
+                    if (!MovedByPlayer(job, mover))
+                    {
+                        if (job.Stage == Stage.Moving) { Unclaim(job, now); }
+                        continue;
+                    }
                     // A player drags them: their call. Not brought back, and not taken to a bed again for a while.
                     cooldowns[p] = now + Settings.Recall;
                     EndJob(job, $"{mover.Name} 把人搬走了，{Settings.Recall / 60f:0} 分鐘內不再送病床");
                     continue;
                 }
+                job.HeldBy = null;
                 string unusable = "病床不見了";
                 var own = job.How == How.Walk ? p.AIController as HumanAIController : null;
                 if (!stations.Contains(job.Station) || !StationUsable(job.Station, p, own, out unusable, capacity: false))

@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         {
             bool water = outside != null && InWater(outside);
             partyOffer = outside != null && !water;
-            offerWhy = partyOffer ? $"{outside.Name} 在別的船上" : why;
+            offerWhy = partyOffer ? $"{OutNames()} 在別的船上" : why;
             if (!WorkBoard.Active || helm?.Item == null) { offered = false; offeredSince = double.NaN; return; }
             float clock = water ? Supplies.AirLeft(outside) : float.PositiveInfinity;
             var w = Weights.Default;

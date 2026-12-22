@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             float runnerTrip = f.RunnerTrip;
             if (!known) { Teamwork.RunnerFor(rescuer, patient, ids, item, out runnerTrip); }
             float held = double.IsNaN(f.Since) ? 0f : (float)(now - f.Since);
-            var plan = FetchPlan(f.OwnTrip, runnerTrip, known, Alone(rescuer, patient), held, Settings.FetchWithin, Settings.CallWait);
+            var plan = FetchPlan(f.OwnTrip, runnerTrip, known, Alone(rescuer, patient), held, Settings.FetchWithin, Settings.CallWait, PlayerCpr(patient) != null);
             // Review round 4: vanilla's fetch by identifier would not cross the dock: the rescue's own get-item of that item, or
             // CPR while it may not try again yet (a failed one counts the copy stuck for the crisis craft, CprAcrossStuck).
             if (across && plan == CprFetch.SelfFetch)
@@ -194,8 +194,7 @@ namespace CrewWorkPriorities
                         selfFetches++;
                         string why = (f.Far ? "，在碼頭另一側" : "") + (Alone(f.Rescuer, f.Patient) ? "，船上沒有別人" : f.Called ? $"，叫了 {Settings.CallWait:0} 秒沒人來" : f.OwnTrip <= Settings.FetchWithin ? "，很近" : "");
                         CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：沒人能幫忙拿 {name}，自己去拿（來回約 {f.OwnTrip:0} 秒{why}）", Color.Orange);
-                        Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.self", "沒人能幫忙拿[item]，我自己去，CPR 先停一下。", ("item", name)),
-                            $"cwprunnerself{f.Patient.ID}", 60f);
+                        SaySelfFetch(f, name);
                     }
                     ResolveHelp(f, "自己去拿");
                     return;

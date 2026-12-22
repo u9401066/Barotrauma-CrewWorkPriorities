@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         private bool ChargeAirLow(Character charge, double now, out float level)
         {
             if (DivingGear.WornDivingGear(charge, out level) == null) { lowAirSince = double.NaN; return false; }
-            if (level >= (charge.IsIncapacitated ? 5f : ChargeTankLow)) { lowAirSince = double.NaN; return false; }
+            if (level >= (Players.Helpless(charge) ? 5f : ChargeTankLow)) { lowAirSince = double.NaN; return false; }
             if (double.IsNaN(lowAirSince)) { lowAirSince = now; }
             return now - lowAirSince >= LowAirConfirm;
         }
@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             // Sampled even while waiting: the reading has to stay low for a few seconds before anyone acts on it.
             bool low = ChargeAirLow(charge, now, out _);
             if (now < giveAirUntil || !low) { return false; }
-            bool downed = charge.IsIncapacitated;
+            bool downed = Players.Helpless(charge);
             if (!downed && Escort.SpareTank(charge, SpareTankMin) != null) { return false; }
             if (charge.CurrentHull != null && !charge.AnimController.HeadInWater && charge.CurrentHull.OxygenPercentage > 30f) { return false; }
             if (Escort.SpareTank(character, SpareTankMin) == null) { return false; }
@@ -73,9 +73,9 @@ namespace CrewWorkPriorities
 
         private static bool AirLow(Character c)
         {
-            if (c.Removed || c.IsDead || !c.NeedsAir || DivingGear.WornDivingGear(c, out float level) == null || level >= (c.IsIncapacitated ? 5f : ChargeTankLow)) { return false; }
+            if (c.Removed || c.IsDead || !c.NeedsAir || DivingGear.WornDivingGear(c, out float level) == null || level >= (Players.Helpless(c) ? 5f : ChargeTankLow)) { return false; }
             if (c.CurrentHull != null && !c.AnimController.HeadInWater && c.CurrentHull.OxygenPercentage > 30f) { return false; }
-            return c.IsIncapacitated || Escort.SpareTank(c, SpareTankMin) == null;
+            return Players.Helpless(c) || Escort.SpareTank(c, SpareTankMin) == null;
         }
 
         private bool GiveAir()
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             if (tank == null || charge == null) { return false; }
             giveAirUntil = Timing.TotalTime + 30.0;
             // Read again right at the swap: they may have put a full tank in themselves on the way.
-            if (DivingGear.WornDivingGear(charge, out float before) == null || before >= (charge.IsIncapacitated ? 5f : ChargeTankLow))
+            if (DivingGear.WornDivingGear(charge, out float before) == null || before >= (Players.Helpless(charge) ? 5f : ChargeTankLow))
             {
                 Escort.Log(character, $"{charge.Name} 的氧氣其實還有 {Math.Max(before, 0f):0}%，不用換");
                 return true;
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             }
             string was = Escort.TankText(before);
             Escort.Log(character, $"幫 {charge.Name} 的{done}（原本{was}）");
-            if (!charge.IsIncapacitated) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，你的氧氣瓶{was}，幫你換了一瓶新的！", $"cwpescortgaveair{character.ID}", 20f); }
+            if (!Players.Helpless(charge)) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，你的氧氣瓶{was}，幫你換了一瓶新的！", $"cwpescortgaveair{character.ID}", 20f); }
             return true;
         }
     }

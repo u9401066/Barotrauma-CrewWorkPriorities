@@ -17,6 +17,9 @@
       <Setting Name="purchase.fuel" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="purchase.materials" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
     </Category>
+    <Category Name="choices.Surgery">
+      <Setting Name="surgery.carryplayers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
     <Category Name="choices.Consent">
       <Setting Name="consent.mode" Type="listString" Value="lie" AllowChangesWhileExecuting="false"><Values><Value Value="lie" /><Value Value="ask" /><Value Value="critical" /></Values></Setting>
     </Category>
@@ -475,6 +478,7 @@
       <Setting Name="combatfixes.stayhold" Type="rangeFloat" Value="30" Min="5" Max="300" Steps="149" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.lanerange" Type="rangeFloat" Value="100" Min="20" Max="500" Steps="97" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.lanewidth" Type="rangeFloat" Value="1" Min="0.5" Max="5" Steps="91" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.laneplayers" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.armoryammo" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
     </Category>
     <Category Name="combat.IncidentFixes">

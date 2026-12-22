@@ -110,6 +110,19 @@ namespace CrewWorkPriorities
 #endif
         }
 
+        /// <summary>
+        /// 2.25.1: seconds the round lasts for him if someone keeps working on him: <see cref="RoundLeft"/> and what the hold may
+        /// still add (+infinity: vanilla isn't counting).
+        /// </summary>
+        internal static double RoundSpare(Character p)
+        {
+            double left = RoundLeft(p);
+#if SERVER
+            if (!double.IsInfinity(left) && Fixes.CareHoldRound.On && Settings.Enabled) { left += Math.Max(0f, HoldMax - holdUsed); }
+#endif
+            return left;
+        }
+
 #if SERVER
         /// <summary>A connected client's character, not in free cam (vanilla's own test).</summary>
         private static bool Downed(GameServer server, Character p)
@@ -252,10 +265,10 @@ namespace CrewWorkPriorities
         }
 
 #if SERVER
-        /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease, CPR on him, or his operation's surgeon.</summary>
+        /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease (2.25.1: Carry, on the way to him), CPR on him or carrying him, or his operation's surgeon.</summary>
         private static Character Worker(Character p)
         {
-            foreach (var key in new[] { Patients.TreatKey(p), Resuscitation.HelpKey(p) })
+            foreach (var key in new[] { Patients.TreatKey(p), Resuscitation.HelpKey(p), new WorkKey(WorkKind.Carry, p.ID) })
             {
                 if (Leases.Holder(key)?.Bot is Character holder && Working(holder)) { return holder; }
             }

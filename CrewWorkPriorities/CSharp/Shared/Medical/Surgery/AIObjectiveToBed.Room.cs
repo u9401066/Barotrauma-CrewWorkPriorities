@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
         {
             if (finished) { return; }
             if (Patient == null || Patient.Removed || Patient.IsDead || Room == null) { RoomFinish(false); }
-            else if (!Patient.IsIncapacitated) { RoomHanded("病人自己起來了"); }
+            else if (!Players.Helpless(Patient)) { RoomHanded("病人自己起來了"); }
             else if (Patient.SelectedBy != null && Patient.SelectedBy != character) { RoomHanded($"{Patient.SelectedBy.Name} 抓著病人"); }
             else if (HandOver() is string handed) { RoomHanded(handed); }
             else if (!Teamwork.Safe(Room) && character.SelectedCharacter == Patient) { RoomFinish(false); }

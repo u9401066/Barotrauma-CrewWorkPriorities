@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             internal static bool IsCharge(Character c)
             {
                 if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { return false; }
-                if (c.IsIncapacitated ? WorldState.Unplaced(c) : !PlayerWatch.IsHuman(c)) { return false; }
+                if (Players.Helpless(c) ? WorldState.Unplaced(c) : !Players.Is(c)) { return false; }
                 if (!Escort.IsAway(c)) { return false; }
                 var place = Sides.PlaceOf(c);
                 if (place is Place.Home or Place.Station or Place.EnemyVessel or Place.Away) { return false; }
@@ -174,36 +174,6 @@ namespace CrewWorkPriorities
                 // Ref R63: Submarine.cs IsRespawnShuttle :383 @ v1.15.40.0.
                 if ((c.CurrentHull ?? c.AnimController?.CurrentHull)?.Submarine is Submarine { IsRespawnShuttle: true }) { return false; }
                 return Escort.DistanceToCrewSub(c.WorldPosition) <= Escort.Settings.ReinforceRange;
-            }
-
-            /// <summary>Every charge: its threats and fighters read, the rule applied, its offers published (or held, or none).</summary>
-            private static void Scan(double now)
-            {
-                var w = Weights.Default;
-                float range = Fixes.WaterRange.Value * PixelsPerMetre;
-                int hands = Math.Min(Math.Max(1, (int)Math.Round(Fixes.BoardHands.Value)), Escort.Settings.Reinforcements);
-                bool reinforce = Escort.Settings.Reinforce && hands > 0;
-                string stay = StayInside.Holds;
-                NoteStay(stay, now);
-                foreach (var c in Character.CharacterList)
-                {
-                    if (!IsCharge(c)) { continue; }
-                    covers.TryGetValue(c.ID, out var cover);
-                    // The vessel publisher covered him this second: its offers (a stale vessel cover, enemyvessel off, is ours).
-                    if (cover != null && cover.Vessel != 0 && now - vesselAt < 0.5) { continue; }
-                    int n = Read(c, range, out float sum, out int fighters, out bool mateDown);
-                    float qRaw = sum - w.BoardThreat * fighters;
-                    bool down = c.IsIncapacitated;
-                    // §3.1: no threat near, or q_raw ≤ 0 with the charge up: he copes. Down with a threat near: always.
-                    bool need = reinforce && n > 0 && (qRaw > 0f || down);
-                    bool hold = cover?.Episode != null && HeldFor(c) && now - cover.Episode.LastNeed < HoldNeed;
-                    Remember(c, qRaw, n, need, now);
-                    if (!need && !hold) { continue; }
-                    float q = need ? Math.Clamp(qRaw, MinQ, MaxQ) : cover.Episode.Q;
-                    if (down || mateDown) { q = Math.Max(q, DownedQ); }
-                    // 2.22.6.1 H6 (boardwater): at an enemy vessel already contained, the stay window neither blocks nor recalls.
-                    Publish(c, cover, q, qRaw, n, need, Math.Max(1, hands), StayWaived(c) ? null : stay, now);
-                }
             }
 
             /// <summary>
@@ -237,7 +207,7 @@ namespace CrewWorkPriorities
                     if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { continue; }
                     // APPROX (A36): the fighters are crew away from the sub near the charge, not crew inside it.
                     if (c != charge && (Vector2.DistanceSquared(c.WorldPosition, at) > range2 || !Escort.IsAway(c))) { continue; }
-                    if (c.IsIncapacitated)
+                    if (Players.Helpless(c))
                     {
                         if (c != charge) { mateDown = true; }
                         continue;
@@ -252,7 +222,7 @@ namespace CrewWorkPriorities
             /// reinforcements), keys (Boarding, charge, 1..n), Ttl 3. Blocked while StayInside holds (its holders are released
             /// too: StayInside calls everyone in) or, for new sorties, while the charge lies in an unguarded lane of ours.
             /// </summary>
-            private static void Publish(Character c, Cover cover, float q, float qRaw, int n, bool need, int hands, string stay, double now)
+            private static void Publish(Character c, Cover cover, float q, float qRaw, int n, bool need, int hands, bool fetch, string stay, double now)
             {
                 if (cover == null)
                 {
@@ -271,6 +241,7 @@ namespace CrewWorkPriorities
                 cover.Near = n;
                 cover.Blocked = false;
                 cover.WaterTick = waterTick;
+                cover.Fetch = fetch;
                 if (need) { ep.LastNeed = now; }
                 ep.Q = q;
                 ep.QRaw = qRaw;
@@ -286,9 +257,9 @@ namespace CrewWorkPriorities
                 cover.BlockWhy = stay != null ? HazardMap.BarredOutside : ep.Lane;
                 var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
                 var stake = new Stake(Layer.Life, 1f, q, CoverSeconds);
-                var needs = WorkNeeds.Far | WorkNeeds.Armed | (PlayerWatch.IsHuman(c) ? WorkNeeds.ForPlayer : WorkNeeds.None);
+                var needs = WorkNeeds.Far | (fetch ? WorkNeeds.None : WorkNeeds.Armed) | (PlayerWatch.IsHuman(c) ? WorkNeeds.ForPlayer : WorkNeeds.None);
                 float clock = Clock(c, now);
-                string label = $"船外支援 {c.Name}（{PlaceWords(c)}）";
+                string label = $"{(fetch ? "接回倒下的" : "船外支援")} {(PartyOf(c) is List<Character> party ? string.Join("、", party.ConvertAll(m => m.Name)) : c.Name)}（{PlaceWords(c)}）";
                 for (int i = 1; i <= hands; i++)
                 {
                     var key = KeyOf(c, i);
@@ -315,12 +286,12 @@ namespace CrewWorkPriorities
                 }
                 if (cover.Hands > hands) { Withdraw(cover, hands, "支援人數調低"); }
                 cover.Hands = hands;
-                var by = EscortOf(c) ?? (c.IsIncapacitated ? null : c);
+                var by = EscortOf(c) ?? (Players.Helpless(c) ? null : c);
                 for (int k = 0; k < 3; k++)
                 {
                     if (nearest[k] >= 0) { FieldsOfFire.RequestCover(threats[nearest[k]], by ?? c, "船外的人被圍"); }
                 }
-                if (!ep.Asked)
+                if (!ep.Asked && !fetch)
                 {
                     ep.Asked = true;
                     Ask(c, n, stake);
@@ -339,6 +310,8 @@ namespace CrewWorkPriorities
                 threats.Clear();
                 drop.Clear();
                 notes.Clear();
+                parties.Clear();
+                awake.Clear();
                 waterLeases.Clear();
                 reasons.Clear();
                 exits.Clear();

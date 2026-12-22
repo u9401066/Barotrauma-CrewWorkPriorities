@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             // (2.22.10.1 review r3, correct-r3-1/medical-r3-1) so does the renewal of a hold that wears off (LifeWork).
             bool life = LifeWork(target);
             if (HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
-                !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, life, StationCapExempt(target))) { return false; }
+                !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, life, StationCapExempt(target), Sides.IsCrew(target))) { return false; }
             // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
             if (Roster.TetherBlocks(character, target?.CurrentHull, life)) { return false; }
             // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).

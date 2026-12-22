@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>One operation (kept while anything it opened is still open; its supply part is in Surgery.Supply.cs).</summary>
         internal sealed partial class Op
         {
-            public Character Patient, Surgeon, Closer;
+            public Character Patient, Surgeon, Closer, By; // By (2.25.1): the player who opened them and left (Surgery.LeftOpen.cs)
             public OpPlan Plan;
             public readonly OpProgress Progress = new OpProgress();
             public AIObjectiveOperate Objective;
@@ -78,6 +78,7 @@ namespace CrewWorkPriorities
             bedPulls.Clear();
             ResetWants();
             ResetConsent();
+            ResetLeftCuts();
             SurgeryJobs.Reset();
             ResetSupply();
             opStarted = opDone = opAborted = opClosedUp = 0;
@@ -114,7 +115,8 @@ namespace CrewWorkPriorities
 
         private static void Operations(double now, bool start)
         {
-            foreach (var op in ops.Values.ToList()) { Watch(op, now); }
+            foreach (var op in ops.Values.ToList()) { if (!BackToPlayer(op, now)) { Watch(op, now); } }
+            WatchLeftCuts(now);
             SayHandoffs(now);
             // 2.22.9 review (board-1): an incision left open while the board's jobs are off still gets the radio call.
             SurgeryJobs.OffBoard(now);
@@ -193,18 +195,21 @@ namespace CrewWorkPriorities
             // 2.20.7: CPR and the life-savers first in a cardiac arrest (DangerOf stops it at once) or a respiratory one nothing ventilates.
             string arrest = Settings.ArrestFirst ? Resuscitation.UncoveredArrest(p) : null;
             if (arrest != null && ArrestCover(p, plan, null) == null) { return $"{arrest}，先急救"; }
-            string why = PlaceGate(p, out inPlace);
+            string why = PlaceGate(p, arrest != null, out inPlace);
             // The cut in arrest is in place only: a bed's pull would fight the CPR hold (Surgery.BedRange.cs).
             return why == null && arrest != null && !inPlace ? $"{arrest}，先急救（邊 CPR 邊開刀只在就地開刀）" : why;
         }
 
-        /// <summary>The rest of the patient's gate: who they are, the room, the fight, the bed or the depth of unconsciousness.</summary>
-        private static string PlaceGate(Character p, out bool inPlace)
+        /// <summary>
+        /// The rest of the patient's gate: who they are, the room, the fight, the bed or the depth of unconsciousness. A player who
+        /// holds the patient has them, except (2.25.1) the one whose CPR lets this operation go on (<paramref name="covered"/>).
+        /// </summary>
+        private static string PlaceGate(Character p, bool covered, out bool inPlace)
         {
             inPlace = false;
             if (!MayMove(p) && !OperablePlayer(p)) { return Patients.IsPlayerPatient(p) ? "是玩家（要躺上或站到病床、手術台旁，或已經倒下）" : "停滯袋、船外或不是船員"; }
-            if (p.SelectedBy is Character holder && !holder.IsBot) { return $"{holder.Name} 正在處理"; }
-            if (JobOf(p) is Job moving && moving.Stage == Stage.Moving) { return "正在送去病床"; }
+            if (p.SelectedBy is Character holder && !holder.IsBot && !(covered && Resuscitation.PlayerCpr(p) == holder)) { return $"{holder.Name} 正在處理"; }
+            if (OnTheWay(p)) { return "正在送去病床"; }
             if (SurgeryStatesOn(p) && !ops.ContainsKey(p)) { return "身上已有開著的切口（不是 bot 開的），不碰"; }
             var hull = p.CurrentHull;
             if (hull == null || !Teamwork.Safe(hull) || hull.WaterPercentage >= 10f) { return $"房間不安全（{(hull == null ? "不在船艙裡" : Danger(hull))}）"; }
@@ -212,11 +217,11 @@ namespace CrewWorkPriorities
             if (WorldState.InCombat) { return "戰鬥中"; }
             float unconscious = MedicalKnowledge.Strongest(p, Unconsciousness);
             if (InZone(p) && MedicalKnowledge.Strongest(p, SafeSurgery) >= 30f) { return null; }
-            bool unmovablePlayer = Fixes.SurgeryPlayerGates.On && Patients.IsPlayerPatient(p); // Hotfix 2.22.6.1 (H1): never moved or laid on the bed: in place
+            bool unmovablePlayer = Fixes.SurgeryPlayerGates.On && Patients.IsPlayerPatient(p) && !BedFirst(p); // 2.25.1: in place unless he is carried to a bed first
             if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && (unmovablePlayer || BedFor(p, null, out _) == null))
             {
                 inPlace = true;
-                return unconscious >= 0.5f ? null : unmovablePlayer ? $"玩家不搬動，就地開刀要昏迷夠深（{unconscious:0.0}，要 0.5）" : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
+                return unconscious >= 0.5f ? null : unmovablePlayer ? $"就地替玩家開刀要昏迷夠深（{unconscious:0.0}，要 0.5）" : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
             }
             if (InZone(p)) { return "在病床旁，但還沒有 safesurgery"; }
             return unconscious >= 0.1f ? "先送到病床旁（有可用的病床）" : "不在病床旁（清醒的人只在病床旁開刀）";
@@ -241,7 +246,7 @@ namespace CrewWorkPriorities
             if (why != null)
             {
                 TellNoOperation(p, plan, why);
-                return Refuse(p, why, now, 10.0);
+                return Refuse(p, why, now, LookAgain(p, now));
             }
             double death = Triage.Of(p).Death;
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }

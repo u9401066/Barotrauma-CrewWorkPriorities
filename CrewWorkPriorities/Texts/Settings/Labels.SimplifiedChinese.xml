@@ -39,6 +39,8 @@
   <cwp.setting.combatfixes.lanewall.desc>人刚超出房间范围、但和射线之间有完整的墙（在破口焊补的人），不挡炮。关：超出房间范围就算（2.22.6）。</cwp.setting.combatfixes.lanewall.desc>
   <cwp.setting.combatfixes.laneshoo>叫挡炮口的人让开</cwp.setting.combatfixes.laneshoo>
   <cwp.setting.combatfixes.laneshoo.desc>挡住炮击的 bot 马上被叫离射线，没有出舱理由的就回船内。关：只靠平常的船员检查（2.22.6）。</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.laneplayers>玩家的炮口前有自己人时不发</cwp.setting.combatfixes.laneplayers>
+  <cwp.setting.combatfixes.laneplayers.desc>你开炮时，炮口前有自己人就先不发，射线清了才开火。关：照原版直接发射；bot 的炮照样会挡。</cwp.setting.combatfixes.laneplayers.desc>
   <cwp.setting.combatfixes.combataside>护卫交战中让开射线</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>护卫在陪同对象旁边交战时，也先让开对象的射线，和跟随时一样。关：只有跟随时让开（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>火的时钟上限（秒）</cwp.setting.damagefixes.fireclockmax>
@@ -952,6 +954,8 @@
   <cwp.setting.surgery.players.desc>在病床或手术台的玩家也动手术。</cwp.setting.surgery.players.desc>
   <cwp.setting.surgery.prep>整备手术台</cwp.setting.surgery.prep>
   <cwp.setting.surgery.prep.desc>平时帮手术台放气瓶和滤网，旁边放手术包。</cwp.setting.surgery.prep.desc>
+  <cwp.setting.surgery.carryplayers>倒下的玩家：搬到病床吗</cwp.setting.surgery.carryplayers>
+  <cwp.setting.surgery.carryplayers.desc>开（出厂值）：你倒下时，bot 先就地止血和 CPR，撑得到而且路上安全就把你搬到最近的病床或手术台旁。关：不搬，就地治疗和开刀，只请附近的玩家帮忙搬。</cwp.setting.surgery.carryplayers.desc>
   <cwp.setting.triage.enabled>启用</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>照多快会恶化排病人的先后。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>几秒内会昏迷算危急</cwp.setting.triage.soon>

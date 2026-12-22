@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         {
             if (!value || !Config.Enabled || !Config.IsAuthority) { return; }
             var bot = __instance.character;
-            if (bot?.SelectedCharacter is not Character body || !body.IsHuman || !body.IsIncapacitated || !bot.IsBot || !Config.IsManagedBot(bot)) { return; }
+            if (bot?.SelectedCharacter is not Character body || !body.IsHuman || !Players.Helpless(body) || !bot.IsBot || !Config.IsManagedBot(bot)) { return; }
             // <Surgery fullphysics> only for its own drags (no Neurotrauma: no beds, nothing changes).
             bool any = Settings.Enabled && Settings.FullPhysics;
             bool toBed = Surgery.Settings.FullPhysics && Surgery.Active && Surgery.JobOf(body) is Surgery.Job job && job.Carrier == bot;
@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             {
                 var bot = __instance.character;
                 if (!Settings.Enabled || !Settings.Grip || !Config.Enabled || !Config.IsAuthority || target == null || bot == null || !bot.IsBot || bot.SelectedCharacter != target ||
-                    !target.IsHuman || !target.IsIncapacitated || !__instance.InWater || bot.IsClimbing || !Config.IsManagedBot(bot)) { return; }
+                    !target.IsHuman || !Players.Helpless(target) || !__instance.InWater || bot.IsClimbing || !Config.IsManagedBot(bot)) { return; }
                 var mine = __instance.GetLimb(LimbType.Torso);
                 var torso = target.AnimController.GetLimb(LimbType.Torso) ?? target.AnimController.MainLimb;
                 if (mine == null || torso == null || torso.IsSevered) { return; }

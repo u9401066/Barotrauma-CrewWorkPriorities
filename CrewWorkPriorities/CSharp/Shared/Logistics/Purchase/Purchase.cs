@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
         private static List<PurchaseLine> asked = new List<PurchaseLine>();
         /// <summary>Who was sent the list asked about, and when: only they can say yes to it (by client; single player: by character).</summary>
         private static readonly Dictionary<object, double> sent = new Dictionary<object, double>();
+        /// <summary>2.25.1: who of those who may spend said no to this question.</summary>
+        private static readonly HashSet<Character> refused = new HashSet<Character>();
         /// <summary>Spent this docking; the players said no.</summary>
         private static int spent;
         private static bool declined;
@@ -124,6 +126,7 @@ namespace CrewWorkPriorities
         {
             asked = lines;
             sent.Clear();
+            refused.Clear();
             question.Ask(PurchaseRules.Signature(lines), now);
             string total = PurchaseRules.Total(lines).ToString();
             Log.Key(LogArea.Logistics, $"[CWP 採購] 問要不要買（{AskFor / 60:0} 分鐘內有效）：{Words(lines)}；共 {total} 馬克，上限 {Settings.Cap}（這次停靠已花 {spent}），至少留 {Settings.Keep}");
@@ -216,11 +219,20 @@ namespace CrewWorkPriorities
             return Lines.Get("purchase.done", "買好了：[items]，付了 [price] 馬克。貨在下一回合開始時送到船上貨艙。", ("items", what), ("price", paid.ToString()));
         }
 
-        /// <summary>"!不買": no question again this docking. "" when nothing was asked.</summary>
+        /// <summary>"!不買": no question again this docking once everyone who may spend said so. "" when nothing was asked.</summary>
         internal static string Decline(Character player)
         {
             if (asked.Count == 0) { return ""; }
-            if (!Compat.Spenders().Any(s => s.Player == player)) { return Lines.Get("purchase.denied", "你沒有動用船隊資金的權限，請有權限的人打 !買。"); }
+            var spenders = Compat.Spenders().ToList();
+            if (!spenders.Any(s => s.Player == player)) { return Lines.Get("purchase.denied", "你沒有動用船隊資金的權限，請有權限的人打 !買。"); }
+            // 2.25.1: his no is his own: the question stays open for the others who may spend.
+            refused.Add(player);
+            var others = spenders.Where(s => !refused.Contains(s.Player)).Select(s => s.Player).ToList();
+            if (others.Count > 0)
+            {
+                Log.Key(LogArea.Logistics, $"[CWP 採購] {player.Name} 說不買；{string.Join("、", others.Select(o => o.Name))} 還可以決定");
+                return Lines.Get("purchase.skip.own", "好，你不買。[others]還可以打 !買。", ("others", Party.Names(others)));
+            }
             Close();
             declined = true;
             Log.Key(LogArea.Logistics, $"[CWP 採購] {player.Name} 說不買，這次停靠不再問");
@@ -236,6 +248,7 @@ namespace CrewWorkPriorities
         {
             question.Clear();
             sent.Clear();
+            refused.Clear();
             asked = new List<PurchaseLine>();
         }
 

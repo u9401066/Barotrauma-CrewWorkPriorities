@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
             why = p == null || rules == null || !ops.TryGetValue(p, out var live) || live != op ? "不需要了" : CloserGate(closer, p, rules);
             if (why != null) { return null; }
             var manager = ((HumanAIController)closer.AIController).ObjectiveManager;
-            string left = op.Hands == null ? "原本的醫官不在" : $"{op.Hands.Name} 不在（{(op.Hands.IsIncapacitated ? "倒下" : "被叫走")}）";
+            string left = op.By != null ? $"{op.By.Name} 開的，沒有縫" : op.Hands == null ? "原本的醫官不在" : $"{op.Hands.Name} 不在（{(op.Hands.IsIncapacitated ? "倒下" : "被叫走")}）";
             op.Progress.Aborting ??= left;
             op.Progress.CloseOnly = true;
             op.Finished = false;

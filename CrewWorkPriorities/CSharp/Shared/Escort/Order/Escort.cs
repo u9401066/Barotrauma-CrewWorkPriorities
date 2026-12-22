@@ -139,13 +139,13 @@ namespace CrewWorkPriorities
             }
             var watched = new HashSet<Character>(charges);
             foreach (var charge in charges) { watched.UnionWith(MatesOf(charge)); }
-            foreach (var c in downedSince.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated || !watched.Contains(c)).ToList())
+            foreach (var c in downedSince.Keys.Where(c => c.Removed || c.IsDead || !Players.Helpless(c) || !watched.Contains(c)).ToList())
             {
                 downedSince.Remove(c);
             }
             foreach (var c in watched)
             {
-                if (c.IsIncapacitated && !downedSince.ContainsKey(c)) { downedSince[c] = now; }
+                if (Players.Helpless(c) && !downedSince.ContainsKey(c)) { downedSince[c] = now; }
             }
             foreach (var charge in treatGaveUp.Keys.Where(c => now - treatGaveUp[c] > GaveUpMemory).ToList()) { treatGaveUp.Remove(charge); }
             UpdateReinforce(now);

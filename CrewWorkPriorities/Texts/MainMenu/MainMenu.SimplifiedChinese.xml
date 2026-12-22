@@ -22,6 +22,9 @@
   <Crew_x0020_Work_x0020_Priorities.purchase.fuel.Tooltip>燃料棒、电池、焊接燃料。\npurchase.fuel　出厂值 true</Crew_x0020_Work_x0020_Priorities.purchase.fuel.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.purchase.materials.DisplayName>买材料</Crew_x0020_Work_x0020_Priorities.purchase.materials.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.purchase.materials.Tooltip>制作和手术用的材料。出厂值关：材料通常比较不急，会把上限用掉。\npurchase.materials　出厂值 false</Crew_x0020_Work_x0020_Priorities.purchase.materials.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.choices.Surgery.DisplayName>你决定 › 病床与手术</Crew_x0020_Work_x0020_Priorities.Category.choices.Surgery.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.DisplayName>倒下的玩家：搬到病床吗</Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.Tooltip>开（出厂值）：你倒下时，bot 先就地止血和 CPR，撑得到而且路上安全就把你搬到最近的病床或手术台旁。关：不搬，就地治疗和开刀，只请附近的玩家帮忙搬。\nsurgery.carryplayers　出厂值 true</Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.choices.Consent.DisplayName>你决定 › 开刀同意</Crew_x0020_Work_x0020_Priorities.Category.choices.Consent.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.consent.mode.DisplayName>醒着的玩家：不问就能开刀吗</Crew_x0020_Work_x0020_Priorities.consent.mode.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.consent.mode.Tooltip>到床边就开（lie，出厂值，和以前一样）：你在病床或手术台旁就算同意。询问（ask）：每次开刀前先问，只有你自己单独打 !开刀 才开，!不开刀 拒绝；代价是没回答就不开，伤势可能恶化。只在危急时（critical）：死亡倒数在跑时不问，其他时候先问。昏倒的人没办法回答，照以前一样救；瘫痪但醒着的人照样会问。“玩家喊话要东西”关着时收不到回答，醒着就不开刀。走开都会停（先缝好）；Neurotrauma 的止痛和手术台规则都不变。\nconsent.mode　出厂值 lie</Crew_x0020_Work_x0020_Priorities.consent.mode.Tooltip>
@@ -812,6 +815,8 @@
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanerange.Tooltip>combatfixes.lanerange　范围 20–500　出厂值 100</Crew_x0020_Work_x0020_Priorities.combatfixes.lanerange.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.DisplayName>射线半宽（公尺）</Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.Tooltip>combatfixes.lanewidth　范围 0.5–5　出厂值 1</Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.DisplayName>玩家的炮口前有自己人时不发</Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.Tooltip>你开炮时，炮口前有自己人就先不发，射线清了才开火。关：照原版直接发射；bot 的炮照样会挡。\ncombatfixes.laneplayers　出厂值 true</Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.DisplayName>船员自行出舱补弹药</Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.Tooltip>船员自行出舱（不是玩家命令的）替手上的枪补弹药，从不拿武器；护卫结束后才去补。关：原版（出舱不补弹药）。\ncombatfixes.armoryammo　出厂值 true</Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.combat.IncidentFixes.DisplayName>战斗 › 事故修正</Crew_x0020_Work_x0020_Priorities.Category.combat.IncidentFixes.DisplayName>

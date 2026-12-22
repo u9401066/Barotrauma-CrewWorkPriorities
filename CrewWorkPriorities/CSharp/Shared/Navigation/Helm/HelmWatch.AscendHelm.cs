@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHumanPlayer(c)) { continue; }
+                if (!Players.Present(c)) { continue; }
                 if (Steers(c.SelectedItem, h) || Steers(c.SelectedSecondaryItem, h)) { return c; }
             }
             return PlayerTouch.Since(h.Item, now) <= PlayerTouch.Window ? PlayerTouch.Who(h.Item) : null;

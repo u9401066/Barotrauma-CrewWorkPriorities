@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
                 if (gap && Settings.AskPlayers)
                 {
                     var players = Candidates(crew.Where(Askable), plan, stock);
-                    if (players.Count > 0) { Ask(players[0].Donor, players[0].Type, "血庫", now); }
+                    AskNext(players.Select(x => (x.Donor, x.Type)), "血庫", now);
                 }
                 Wait(gap ? $"血庫 {stock.Total}/{plan.T}，沒有能捐、血型又補得上的 bot（{Unable(crew)}）" : null);
                 return;
@@ -268,9 +268,11 @@ namespace CrewWorkPriorities
                     $"{donor.DisplayName}，{patient.DisplayName}急需輸血、船上沒有能用的血，先借你一袋。");
                 return;
             }
-            if (Settings.AskPlayers && crew.FirstOrDefault(c => c != patient && Askable(c) && Fits(BloodTypes.Known(c))) is Character player)
+            if (Settings.AskPlayers)
             {
-                Ask(player, BloodTypes.Known(player), $"{patient.DisplayName}急需輸血，", now);
+                AskNext(crew.Where(c => c != patient && Askable(c) && Fits(BloodTypes.Known(c)))
+                    .OrderByDescending(c => BloodTypes.FitFor(BloodTypes.PackFor(BloodTypes.Known(c)), ptype))
+                    .ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition)).Select(c => (c, BloodTypes.Known(c))), $"{patient.DisplayName}急需輸血，", now);
             }
             string crewWhy = busy ?? (crewMay ? Unable(crew) : "捐過血、還在恢復的船員已經夠多");
             if (!Settings.FromPassengers) { Wait($"{need}，沒有能捐的船員（{crewWhy}）；乘客不抽（passengers=\"never\"）"); return; }
@@ -320,44 +322,6 @@ namespace CrewWorkPriorities
             }
             Want(true, target, null, patient, false, priority, now, why, null);
             return true;
-        }
-
-        /// <summary>
-        /// A player who may be asked to give: aboard our sub, fit to give (<see cref="WhyNotBody"/>), and someone can draw it
-        /// safely (<see cref="SafeDrawer"/>).
-        /// </summary>
-        private static bool Askable(Character c) =>
-            Patients.IsPlayerPatient(c) && HomeScope.IsAtHome(c) && WhyNotBody(c) == null && SafeDrawer(c) != null;
-
-        /// <summary>
-        /// Who could draw this player's blood with a sure Neurotrauma check (medical 30 or more, the user's skill: below it
-        /// the draw may be 40, from 38 its model ends in cardiac arrest): the player themselves, else another player aboard;
-        /// null: nobody (then they aren't asked).
-        /// </summary>
-        private static Character SafeDrawer(Character player)
-        {
-            if (player.GetSkillLevel(MedicalSkill) >= DrawerSkill) { return player; }
-            return Character.CharacterList.FirstOrDefault(c => c != player && Patients.IsPlayerPatient(c) && Patients.IsCrew(c) && !c.IsIncapacitated &&
-                HomeScope.IsAtHome(c) && c.GetSkillLevel(MedicalSkill) >= DrawerSkill);
-        }
-
-        /// <summary>
-        /// Asks a player on the radio to give, drawn by themselves or (below medical 30) by another player who has it; at most
-        /// every &lt;BloodBank cooldown&gt; seconds each. Nobody draws a player's blood on their own.
-        /// </summary>
-        private static void Ask(Character player, string type, string forWhat, double now)
-        {
-            if (asked.TryGetValue(player, out double last) && now - last < Settings.Cooldown) { return; }
-            var medic = Character.CharacterList.FirstOrDefault(c => c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c));
-            if (medic == null || SafeDrawer(player) is not Character drawer) { return; }
-            // 2.22.2 §20.3 (nobedcall): no instruction to a player who is away, under attack or just hit.
-            if (Surgery.Untimely(player, now)) { Speech.CountUntimely(); return; }
-            asked[player] = now;
-            Log.Line($"[CWP 血庫] 問玩家 {player.Name}（{BloodTypes.Display(type)}）願不願意捐血：{forWhat}" +
-                $"{(drawer == player ? "（自己抽）" : $"（{player.Name} 醫療不到 {DrawerSkill:0}，請 {drawer.Name} 幫他抽）")}（不會自動抽玩家的血）", Color.LightBlue);
-            string how = drawer == player ? "願意的話自己用一個空血袋抽一袋，抽完交給我。"
-                : $"你的醫療不到 {DrawerSkill:0}，自己抽可能抽到 40，會有危險；願意的話請{drawer.DisplayName}用空血袋幫你抽一袋，抽完交給我。";
-            Speech.Say(medic, Talk.Help, Topic.Medic, $"{player.DisplayName}，{forWhat}缺{BloodTypes.Display(type)}的血。{how}", $"cwpbloodask{player.ID}", Settings.Cooldown);
         }
 
         /// <summary>

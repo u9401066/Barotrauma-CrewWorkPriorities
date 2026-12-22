@@ -142,11 +142,14 @@ namespace CrewWorkPriorities
         private static bool IsCandidate(Character c, out float distance)
         {
             distance = float.MaxValue;
-            if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Patients.IsCrew(c) || !c.IsIncapacitated) { return false; }
+            if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Patients.IsCrew(c) || !Players.Helpless(c)) { return false; }
             if (c.Submarine != null || (c.CurrentHull ?? c.AnimController?.CurrentHull) != null || WorldState.Unplaced(c)) { return false; }
             distance = DistanceToMainSub(c.WorldPosition);
             return distance <= Settings.Range;
         }
+
+        /// <summary>The crew knows this one needs fetching: told or seen, or gone silent on the radio (2.25.1: the water party asks it too).</summary>
+        internal static bool CrewKnows(Character patient) => Awareness.Known(Awareness.Kind.Patient, patient) || OnRadio(patient);
 
         /// <summary>Down with a working headset a conscious bot's radio receives: the crew hears them go silent.</summary>
         private static bool OnRadio(Character patient) =>

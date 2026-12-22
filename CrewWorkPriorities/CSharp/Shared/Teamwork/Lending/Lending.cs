@@ -242,16 +242,18 @@ namespace CrewWorkPriorities
             return Loadout.CarryFor(c, profile).Where(e => e.Matches(item)).All(e => Loadout.CountCarried(c, e) > e.Count);
         }
 
+        /// <summary>The nearest player who can be asked and has one (2.25.1; before, the first in the list), with the item.</summary>
         private static Character PlayerWith(Character borrower, Func<Item, bool> match, out Item item)
         {
-            item = null;
-            foreach (var c in Character.CharacterList)
+            Item found = null;
+            var holder = Players.NearestAble(borrower.WorldPosition, c =>
             {
-                if (!OnTeam(c) || !c.IsPlayer) { continue; }
-                item = c.Inventory.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true);
-                if (item != null) { return c; }
-            }
-            return null;
+                var theirs = OnTeam(c) ? c.Inventory.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true) : null;
+                return theirs != null;
+            });
+            if (holder != null) { found = holder.Inventory.FindItem(i => match(i) && !DivingGear.IsDivingGear(i.Container), recursive: true); }
+            item = found;
+            return holder;
         }
 
         public static string Summary() =>

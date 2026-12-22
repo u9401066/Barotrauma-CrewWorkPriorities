@@ -46,8 +46,8 @@ namespace CrewWorkPriorities
             var chargeHull = charge.CurrentHull ?? charge.AnimController?.CurrentHull;
             bool there = !home && botHull != null && chargeHull != null && botHull.Submarine == chargeHull.Submarine;
             if (!home && botHull != null && !there) { return "不在船上，也不在附近"; }
-            // 2. Armed: a gun with rounds on it, or (aboard) one to be had before the exit (Ref R50: not outside).
-            if (!Armed(bot) && !(home && GunAboard(bot))) { return "沒有有子彈的槍"; }
+            // 2. Armed: a gun with rounds on it, or (aboard) one to be had before the exit (Ref R50: not outside); not to bring home someone nobody threatens.
+            if (!cover.Fetch && !Armed(bot) && !(home && GunAboard(bot))) { return "沒有有子彈的槍"; }
             // 3. A suit with air worn, or (aboard) one to be had (OutsideRescue.SuitObtainable through the kit).
             bool suited = HumanAIController.HasDivingSuit(bot, OutsideRescue.MinTank, true, true);
             if (!suited && !(home && KitOf(bot).Suit)) { return "要出水但沒有能穿的潛水衣"; }
@@ -156,7 +156,8 @@ namespace CrewWorkPriorities
                 aboard = 0;
                 foreach (var c in Character.CharacterList)
                 {
-                    if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
+                    // 2.25.1: a player who is idle or gone is no hand that stays aboard (Players.Able).
+                    if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) && (!c.IsPlayer || Players.Able(c))) { aboard++; }
                 }
                 int leaving = HoldersAboard(out double granted) + Escort.SortiesAboard(out double sent);
                 spare = aboard - leaving - Escort.Settings.KeepAboard;
@@ -245,6 +246,8 @@ namespace CrewWorkPriorities
             /// <summary>A live water offer or a dead letter exists for <paramref name="charge"/> now (the shadow comparison and the self-check).</summary>
             public static bool Covers(Character charge)
             {
+                // 2.25.1: a party's offers are its first member's.
+                charge = PartyOf(charge)?[0] ?? charge;
                 if (charge == null || !covers.TryGetValue(charge.ID, out var cover) || cover.Vessel != 0) { return false; }
                 for (int i = 1; i <= cover.Hands; i++)
                 {
@@ -289,7 +292,7 @@ namespace CrewWorkPriorities
             /// reinforcement and the vessel path spares an extraction (Escort.UpdateReinforce, combat-7).
             /// </summary>
             internal static bool Dragging(Character bot, Character charge) =>
-                bot != null && !bot.Removed && !bot.IsDead && charge != null && !charge.Removed && !charge.IsDead && charge.IsIncapacitated &&
+                bot != null && !bot.Removed && !bot.IsDead && charge != null && !charge.Removed && !charge.IsDead && Players.Helpless(charge) &&
                 !HomeScope.IsAtHome(bot) && Sides.PlaceOf(charge) != Place.EnemyVessel;
 
             /// <summary>StayInside.Exempt's question: <paramref name="bot"/> holds a water place of <paramref name="charge"/> and is <see cref="Dragging"/> him home.</summary>

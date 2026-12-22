@@ -1,6 +1,7 @@
 // 2.22.1 P1 home loop: cwp_home (SPEC §3, §8.4): the home port's state on the console, and "bring …" for the host's
 // character (P2's PlayerRequests.FromConsole). Runs where the hook runs: the server, or single player.
 using Barotrauma;
+using Barotrauma.Networking;
 using System;
 using System.Linq;
 using System.Text;
@@ -27,7 +28,7 @@ namespace CrewWorkPriorities
                 if (verb.Equals("bring", StringComparison.OrdinalIgnoreCase) || verb == "拿" || verb == "送")
                 {
                     var host = HostCharacter();
-                    if (host == null) { return "[CWP 母港] 找不到主機的角色（要有一個活著的玩家角色）"; }
+                    if (host == null) { return "[CWP 母港] 找不到你的角色（要有一個活著的玩家角色）"; }
                     return PlayerRequests.FromConsole(space < 0 ? "" : text.Substring(space + 1).Trim(), host);
                 }
                 return Report(Timing.TotalTime);
@@ -72,12 +73,27 @@ namespace CrewWorkPriorities
             return sb.ToString();
         }
 
+        /// <summary>2.25.1: the client whose console command runs now (null: the host's own console).</summary>
+        private static Client asking;
+
         /// <summary>
-        /// The host's character: single player's controlled character; on a server the owner client's (GameServer.OwnerConnection);
+        /// 2.25.1: runs a console command for whoever typed it: the Lua bridge sends the client as the second value. Another
+        /// admin's "bring" and "route" were done for, and where stood, the host.
+        /// </summary>
+        internal static string For(object[] args, Func<string, string> command)
+        {
+            asking = args != null && args.Length > 1 ? args[1] as Client : null;
+            try { return command(args != null && args.Length > 0 ? args[0]?.ToString() : null); }
+            finally { asking = null; }
+        }
+
+        /// <summary>
+        /// The character of the client who typed the command (<see cref="For"/>); without one the host's: single player's controlled character; on a server the owner client's (GameServer.OwnerConnection);
         /// else the only living human player on our team. Null: none of these.
         /// </summary>
         internal static Character HostCharacter()
         {
+            if (asking != null) { return Players.Is(asking.Character) ? asking.Character : null; }
             if (GameMain.NetworkMember == null && Character.Controlled is Character controlled && !controlled.IsDead) { return controlled; }
 #if SERVER
             var server = GameMain.Server;

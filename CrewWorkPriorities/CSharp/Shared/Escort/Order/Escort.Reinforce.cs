@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
                 // retreats and is sent home as before.
                 if (s.Vessel != 0 && IncidentBook.State(IncidentKind.EnemyVessel, s.Vessel) == IncidentState.Working &&
                     !s.Bot.Removed && !s.Bot.IsDead && !HomeScope.IsAtHome(s.Bot) &&
-                    !(s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead && s.Charge.IsIncapacitated && Sides.PlaceOf(s.Charge) != Place.EnemyVessel))
+                    !(s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead && Players.Helpless(s.Charge) && Sides.PlaceOf(s.Charge) != Place.EnemyVessel))
                 {
                     Retreat(s, manager, Boarding.Firing);
                     continue;

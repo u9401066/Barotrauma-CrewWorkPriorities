@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
                 Tell(client, Lines.Get("request.nochar", "要有角色才能叫人。"));
                 return;
             }
+            if (req.Verb is RequestVerb.Bring or RequestVerb.Craft or RequestVerb.Need && NoHands(client)) { return; }
             switch (req.Verb)
             {
                 case RequestVerb.Help: Tell(client, HelpText()); break;
@@ -60,6 +61,14 @@ namespace CrewWorkPriorities
 
         /// <summary>The work board takes Deliver jobs now (the board on for deliver; &lt;HomeFixes loop&gt; retired into the base in 2.22.9).</summary>
         private static bool BoardTakes() => WorkBoard.IsOn(WorkKind.Deliver);
+
+        /// <summary>2.25.1: nobody could ever answer: no bot of the crew is alive (the book's steps run from the bots, so the request got no word at all). Said.</summary>
+        private static bool NoHands(Client client)
+        {
+            foreach (var c in Character.CharacterList) { if (Config.IsManagedBot(c) && !c.IsDead && !c.Removed) { return false; } }
+            Tell(client, Lines.Get("request.nobots", "現在沒有能幫忙的船員，要自己拿。"));
+            return true;
+        }
 
         /// <summary>"!拿 鋼 5": a request in the book, planned at once (so "nothing here" is said at once).</summary>
         private static void Bring(ChatRequest req, Character player, Client client, Character named)

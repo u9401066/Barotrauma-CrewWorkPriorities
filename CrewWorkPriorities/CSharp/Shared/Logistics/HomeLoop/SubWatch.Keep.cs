@@ -156,17 +156,21 @@ namespace CrewWorkPriorities
             if (lease != null) { Leases.SetTether(lease, null, Leash, "在留船值班"); }
         }
 
-        /// <summary>A player of ours in our station, serious or worse (Neurotrauma's signs, critical, down); null: none.</summary>
+        /// <summary>The player of ours in our station who is worst off by triage's rank (2.25.1; before, the first in the list), serious or worse; null: none.</summary>
         private static Character HurtPlayerInStation()
         {
             var station = HomeScope.Station;
             if (station == null) { return null; }
+            Character worst = null;
+            double worstRank = double.MaxValue;
             foreach (var c in Character.CharacterList)
             {
                 if (!Patients.IsPlayerPatient(c) || !Patients.IsCrew(c) || c.CurrentHull?.Submarine != station) { continue; }
-                if (c.IsIncapacitated || Triage.Serious(c) || Triage.Critical(c)) { return c; }
+                if (!c.IsIncapacitated && !Triage.Serious(c) && !Triage.Critical(c)) { continue; }
+                double rank = Triage.Rank(c);
+                if (worst == null || rank < worstRank) { (worst, worstRank) = (c, rank); }
             }
-            return null;
+            return worst;
         }
 
         /// <summary>Round start: the keep state (with <see cref="Reset"/>).</summary>

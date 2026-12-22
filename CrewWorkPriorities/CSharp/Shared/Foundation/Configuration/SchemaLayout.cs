@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly HashSet<string> features = new HashSet<string>(StringComparer.Ordinal)
         {
-            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "shipfixes.pressuredoors", "integrations.*",
+            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "combatfixes.laneplayers", "shipfixes.pressuredoors", "integrations.*",
             // 2.22.4 (SPEC-2.22.4 §8): the order ask is a new line, not an older path.
             "machinefixes.orderask",
             // 2.22.5 (C0, SPEC-2.22.5 §4.4, §8): recovery, the door restore and the departure devices are new behaviour (vanilla
@@ -170,6 +170,8 @@ namespace CrewWorkPriorities
             ["incidentfixes.checklist"] = SettingTab.Damage,
             // 2.23.0 K5: beside <Purchase> and <Consent>.
             ["homefixes.wiring"] = SettingTab.Choices,
+            // 2.25.1: the owner's decision of 2026-12-23 is a choice, not a detail of the medbay.
+            ["surgery.carryplayers"] = SettingTab.Choices,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>

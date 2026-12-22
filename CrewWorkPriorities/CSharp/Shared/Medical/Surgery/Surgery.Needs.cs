@@ -11,7 +11,8 @@ namespace CrewWorkPriorities
     /// Who is better off next to a bed, and whether this carrier takes this downed patient there now
     /// (<see cref="Decide"/>, one answer for the rescuer's drag, keeping its rescue alive, its priority and the
     /// stretcher; every "no" comes with its reason for the log). Only what the crew can know counts (a health scanner for
-    /// what only it shows), players and anyone in stasis are never moved, and the trip has to be short and safe: what
+    /// what only it shows), awake players and anyone in stasis are never moved (a downed player with &lt;Surgery carryplayers&gt;:
+    /// Surgery.CarryPlayers.cs), and the trip has to be short and safe: what
     /// has to be done in place comes first, and treating in place before the drag is limited (Surgery.InPlace.cs).
     /// </summary>
     internal static partial class Surgery
@@ -96,14 +97,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Why this one is never moved (null: may be): players, anyone not human or dead, in stasis, a husk, not of the crew
+        /// Why this one is never moved (null: may be): a player who is awake (or down, with carryplayers off), anyone not human or dead, in stasis, a husk, not of the crew
         /// (unless a passenger or a dweller the crew treats who is down: 2.20.7, dwellers too; only within the station,
         /// <see cref="Patients.StaysInPlace"/>), away from home (the crew sub, our station while it is home).
         /// </summary>
-        internal static string Unmovable(Character p)
+        internal static string Unmovable(Character p, bool byPlayer = false)
         {
             if (p == null || p.Removed || p.IsDead || !p.IsHuman) { return "不是活著的人"; }
-            if (Patients.IsPlayerPatient(p)) { return "是玩家（只用無線電提醒）"; }
+            if (Patients.IsPlayerPatient(p) && PlayerStays(p, byPlayer) is string stays) { return stays; }
             if (Triage.Held(p)) { return "在停滯袋裡"; }
             if (p.SpeciesName.Value.Contains("husk", StringComparison.OrdinalIgnoreCase)) { return "是殭屍"; }
             if (!Patients.IsCrew(p) && !(p.IsIncapacitated && Passengers.TreatedNow(p))) { return Patients.Outsider(p) ? $"{Patients.KindName(Patients.KindOf(p))}沒倒下，或不在治療範圍" : "不是船員"; }
@@ -112,7 +113,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.21.2 (&lt;Surgery players&gt;): a player of the crew at home who lies on or stands by a bed or operating table,
-        /// or is down: operated on where they are (never moved). 12-10: the captain's abdominal infection reached 100 and
+        /// or is down: operated on where they are. 12-10: the captain's abdominal infection reached 100 and
         /// sepsis 98 by the medbay's table, and the rule "players: only a radio hint" kept every surgeon away.
         /// </summary>
         internal static bool OperablePlayer(Character p) =>
@@ -229,12 +230,12 @@ namespace CrewWorkPriorities
             return d;
         }
 
-        private static Decision Evaluate(Character patient, Character carrier, bool scans, out Plan plan)
+        private static Decision Evaluate(Character patient, Character carrier, bool scans, out Plan plan, bool byPlayer = false)
         {
             plan = null;
             if (carrier != null && (!Config.IsManagedBot(carrier) || carrier == patient || carrier.IsIncapacitated)) { return Decision.None; }
             if (!patient.IsIncapacitated || patient.CurrentHull == null) { return Decision.None; }
-            if (Blocked(patient, carrier) is string blocked)
+            if (Blocked(patient, carrier, byPlayer) is string blocked)
             {
                 plan = new Plan { Why = blocked };
                 return Decision.None;
@@ -284,17 +285,19 @@ namespace CrewWorkPriorities
             else if (need.Surgical && carrier != null && TreatsFirst(patient, carrier)) { plan.Why = TreatFirstNote; }
             // Out of breath with a bag at hand: the oxygen back up first, then the drag (Surgery.InPlace.cs).
             else if (need.Ventilation && carrier != null && AirwayFirst(patient, carrier)) { plan.Why = AirwayFirstNote; }
+            else { plan.Why = BeforeCarrying(patient, carrier, plan); }
             if (plan.Why != null) { return Decision.InPlace; }
             plan.Why = need.Why;
             return Decision.Go;
         }
 
         /// <summary>Why nobody (or not this carrier) takes this downed patient anywhere now: held, carried, never moved, open, vanilla's own drag, there already (null: free).</summary>
-        private static string Blocked(Character patient, Character carrier)
+        private static string Blocked(Character patient, Character carrier, bool byPlayer)
         {
+            if ((PlayerWatch.HandsOn(patient) ?? PlayerWatch.Treating(patient)) is Character hands) { return $"{hands.Name} 正在處理"; }
             if (patient.SelectedBy != null && patient.SelectedBy != carrier) { return $"{patient.SelectedBy.Name} 抓著"; }
             if (JobOf(patient) is Job job && job.Carrier != null && job.Carrier != carrier && job.Stage == Stage.Moving) { return $"{job.Carrier.Name} 正在拖"; }
-            if (Unmovable(patient) is string never) { return never; }
+            if (Unmovable(patient, byPlayer) is string never) { return never; }
             // Being operated on, or open (whoever opened them): nobody drags them anywhere.
             if (Operating(patient) || SurgeryStatesOn(patient)) { return "正在開刀（身上有開著的部位）"; }
             // Vanilla first: its own drag out of a room that is killing them, its oxygen tank swap.
