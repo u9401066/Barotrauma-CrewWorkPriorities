@@ -2,6 +2,7 @@
 // humans (moved out of Boarding.Water.Build, same values) and the nearest outside enemy to a hull.
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -23,17 +24,18 @@ namespace CrewWorkPriorities
         internal static partial class Water
         {
             /// <summary>
-            /// 2.23.0 (the station's alert): the first enemy of this second's cache in the water within
-            /// <paramref name="range"/> px of <paramref name="sub"/>'s hull that <paramref name="known"/> accepts (null: none).
+            /// 2.23.0 (the station's alert): this second's threats in the water within <paramref name="range"/> px of the nearer
+            /// of the two hulls, with that distance.
             /// </summary>
-            internal static Character NearHull(Submarine sub, float range, Func<Character, bool> known)
+            internal static void OutsideInto(List<(Character Who, float Distance)> into, Submarine a, Submarine b, float range)
             {
-                if (sub == null || sub.Removed) { return null; }
+                into.Clear();
                 for (int i = 0; i < threats.Count; i++)
                 {
-                    if (hullOf[i] == null && !threats[i].Removed && Sides.HullDistance(sub, where[i]) <= range && known(threats[i])) { return threats[i]; }
+                    if (hullOf[i] != null || threats[i].Removed || threats[i].IsDead) { continue; }
+                    float d = Math.Min(a == null ? float.MaxValue : Sides.HullDistance(a, where[i]), b == null ? float.MaxValue : Sides.HullDistance(b, where[i]));
+                    if (d <= range) { into.Add((threats[i], d)); }
                 }
-                return null;
             }
         }
     }

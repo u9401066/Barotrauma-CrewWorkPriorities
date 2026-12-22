@@ -514,14 +514,14 @@ Start `Quiet`; 4 states, 12 transitions, 8 ignores; preempting: IntruderKnown.
 stateDiagram-v2
     [*] --> Quiet
     Quiet : 平時 · Ground
-    Alert : 警戒 · Timed · timeout 900 s
+    Alert : 警戒 · Timed · timeout 180 s
     Defend : 守站 · Timed · timeout 1800 s
     Clear : 清理 · Timed · timeout 120 s
     Quiet --> Alert : ThreatSeen
     Quiet --> Defend : IntruderKnown
     Alert --> Quiet : Left
     Alert --> Defend : IntruderKnown
-    Alert --> Clear : Settled / timeout 900 s
+    Alert --> Clear : Settled / timeout 180 s
     Defend --> Quiet : Left
     Defend --> Alert : ThreatSeen
     Defend --> Clear : Settled / timeout 1800 s

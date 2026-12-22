@@ -17,8 +17,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// I13 應變順序 (2.23.0, the table HomeResponse): at home, work of a higher row open for more than 30 s while a bot that
-        /// passes its free test and whose last appraisal of it was feasible works on a lower row. It decides nothing (the
-        /// board prices in lives); each pair is one red line naming both. Its cases are the open tabled offers looked at.
+        /// passes its free test works on a lower row, and the board's own last prices for that very bot say the waiting work is
+        /// worth more than what it holds (else the board chose, by design). It decides nothing; each pair is one red line naming both. Its cases are the open tabled offers looked at.
         /// </summary>
         private sealed class ResponseOrderMonitor : InvariantMonitor
         {
@@ -78,11 +78,19 @@ namespace CrewWorkPriorities
                     if (lease == null || lease.State == LeaseState.Parked || (waiting.PinnedTo != 0 && waiting.PinnedTo != bot.ID)) { continue; }
                     var worked = RowOf(lease.Offer);
                     if (!HomeResponse.Inverted(worked, row, waited) || Roster.WhyNot(bot, need) != null) { continue; }
-                    if (!WorkBoard.LastAppraisals.TryGetValue((bot.ID, waiting.Key), out var a) || !a.Feasible) { continue; }
+                    if (!WorthMore(bot, waiting.Key, lease.Key)) { continue; }
                     into.Add(new Violation(Id, $"{Id}:{waiting.Key}:{bot.ID}",
                         $"應變順序：「{waiting.Label}」（{(int)row} {HomeResponse.Words(row)}）等了 {waited:0} 秒，{bot.Name} 卻在做「{lease.Offer.Label}」（{(int)worked} {HomeResponse.Words(worked)}）",
                         waiting.Class, Audit.Mechanism.Clearing));
                 }
+            }
+
+            /// <summary>In the board's last solve the bot's cell for <paramref name="waiting"/> beat the one for what it holds: a higher layer, or more in the same one.</summary>
+            private static bool WorthMore(Character bot, WorkKey waiting, WorkKey held)
+            {
+                if (!WorkBoard.LastCells.TryGetValue((bot.ID, waiting), out var w) || !WorkBoard.LastCells.TryGetValue((bot.ID, held), out var h)) { return false; }
+                if (w.Block != null || h.Block != null) { return false; }
+                return w.Layer != h.Layer ? w.Layer < h.Layer : w.Total > h.Total;
             }
 
             /// <summary>

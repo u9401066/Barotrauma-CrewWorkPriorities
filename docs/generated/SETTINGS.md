@@ -525,7 +525,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes playerhold>` | Value | 120 | 0–1800 | now / 立即 | Leave players' things (s) | 玩家動過的東西多久不碰（秒） |  |
 | `<HomeFixes fabdwell>` | Value | 6 | 1–60 | now / 立即 | Recipe dwell (s) | 配方要停留多久才算缺料（秒） |  |
 | `<HomeFixes requestmax>` | Value | 20 | 1–100 | now / 立即 | Most items per request | 一次要東西最多幾個 |  |
-| `<HomeFixes stationdefence>` | Feature | true |  | now / 立即 | Defends the station | 哨站遇襲會防守 | stationdefence="true"：哨站遇襲會防守（狀態：平時 → 警戒 → 守站 → 清理 → 平時）： 警戒（敵船、60 秒內會到的怪物、或看得到的敵人在哨站或船 40 公尺內）和守站（知道哨站裡有敵人）時，雜事、補貨、整修、空罐和去哨站的差事都停，做到一半的放下（不算失敗） |
+| `<HomeFixes stationdefence>` | Feature | true |  | now / 立即 | Defends the station | 哨站遇襲會防守 | stationdefence="true"：哨站遇襲會防守（狀態：平時 → 警戒 → 守站 → 清理 → 平時）： 警戒（敵船 |
 | `<HomeFixes responseorder>` | Feature | true |  | now / 立即 | Check the order of answers | 應變順序自檢 | responseorder="true"：應變順序自檢（I13）：人命 → 入侵者 → 火 → 破洞進水 → 反應爐和氧氣 → 電力 → 可以等的傷患 → 巢穴 → 故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾 |
 | `<StationFixes trackseconds>` | Value | 60 | 15–300 | now / 立即 | Contact memory (s) | 聲納接觸記多久（秒） |  |
 | `<HomeFixes stock>` | Feature | true |  | now / 立即 | Restock at home | 在家補到目標量 | stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（目標量在 &lt;HomeStock&gt;）：先把船上散落的（地上、留在加工台或解構儀裡的） 收回該放的櫃子，再從哨站拿它留夠之後多的 |

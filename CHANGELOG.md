@@ -112,9 +112,10 @@ the release range gate).
   draw (battery charging apart) and says what is wrong and what fixes it. With Home & Harbor it names the cheapest
   generators to buy, with price, materials and research. Nothing is bought, wired or switched for you.
 - **The station under attack** (`<HomeFixes stationdefence>`). Chores and stock trips stop, also while the enemy is still
-  outside. Fighters gather before they go in against a strong enemy, then guard the people and the reactor; medics and
-  fixers stay behind; one bot keeps the ship. If the crew can't win, everyone goes back aboard and the downed are brought
-  along. The ship never undocks by itself.
+  outside; arming, ammunition, medicine and power go on. Everyone who fights boarders fights here, guards the people and
+  the reactor in between, and one bot keeps the ship. Against a strong enemy a lone fighter waits a moment for the others,
+  never while someone of yours is hurt or you are in there. Only when the crew can't win, and no player is in the station on
+  his feet, everyone goes back aboard, the fighters last, and the downed are brought along. The ship never undocks by itself.
 - **Bots keep the station clean** (`<HomeFixes cleaning>`). Rooms dirty enough for a nest to grow in their vents are
   cleaned, the dirtiest first, with a sprayer and spare ethanol. The generators' and the medic's share stays, your paint
   stays on, and the sprayer goes back. With no sprayer, one goes on the stock list to craft or buy.
@@ -138,7 +139,7 @@ the release range gate).
     box, on `!wire` or by itself after a minute. Existing wiring is never touched; an overload, too little skill, batteries
     and reactors are refused with the reason.
 - **A check of the order of answers at home** (`<HomeFixes responseorder>`, read only): a red F3 line when more urgent work
-  waits over 30 seconds while someone free for it does something less urgent.
+  waits over 30 seconds while someone free for it does something less urgent that the board itself rates lower.
 
 ### Fixed
 

@@ -1,7 +1,7 @@
 // 2.23.0 K2 (SPEC-2.23.0 §2; docs/design/2.23-STATION.md): the station under attack. The machine and its rules are Domain's
 // (StationDefenceMachine, StationDefenceRules); this file reads the signals, steps the machine once a second and sets
-// StationAlarm (its only writer); StationDefence.Force.cs weighs the two sides and holds a fighter back, .Posts.cs picks the
-// guard rooms, .Withdraw.cs brings everyone and the wounded aboard, .Report.cs counts and says.
+// StationAlarm (its only writer); StationDefence.Force.cs weighs the two sides and holds a fighter back, .Outside.cs
+// says which enemy outside counts, .Posts.cs picks the guard rooms, .Withdraw.cs brings everyone and the wounded aboard, .Report.cs counts and says.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -23,13 +23,7 @@ namespace CrewWorkPriorities
         private const int Key = 1;
         /// <summary>The step runs this often (game seconds).</summary>
         private const double StepEvery = 1.0;
-        /// <summary>A known enemy in the water this close (px, 40 m) to the station's or the docked sub's hull is a threat (APPROX A-23.21).</summary>
-        private const float NearPixels = 4000f;
-        /// <summary>A monster the gunnery watches that reaches the hull within this many seconds is a threat (APPROX A-23.21).</summary>
-        private const float ArrivesWithin = 60f;
-        /// <summary>An enemy vessel in one of these states is a threat outside.</summary>
-        private static readonly IncidentState[] VesselFights = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
-        /// <summary>A fire or breach in one of these states still needs hands.</summary>
+        /// <summary>A fire, a breach or an enemy vessel in one of these states still needs hands.</summary>
         private static readonly IncidentState[] HazardOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
 
         /// <summary>The tracked run (built on first use, so it registers with the I2 monitor once).</summary>
@@ -65,12 +59,10 @@ namespace CrewWorkPriorities
         {
             Stand();
             nextStep = 0;
-            ResetForce();
-            ResetPosts();
             ResetReport();
         }
 
-        /// <summary>Back to quiet with nothing running (the round's start, the switch off, a step that failed).</summary>
+        /// <summary>Back to quiet with nothing left of the alarm (the round's start, the switch off, a step that failed): no posts, no sides, no one ignored.</summary>
         private static void Stand()
         {
             machine?.End(Key);
@@ -79,6 +71,9 @@ namespace CrewWorkPriorities
             quietSince = double.NaN;
             intruders.Clear();
             EndWithdrawal();
+            EndAlarm();
+            ResetPosts();
+            ResetOutside();
         }
 
         /// <summary>Once a second; off or failing, the alarm is never left on (the chores wait for it).</summary>
@@ -104,16 +99,16 @@ namespace CrewWorkPriorities
         private static void Step(double now)
         {
             ReadIntruders();
-            ReadForce();
-            string outside = OutsideThreat();
-            var s = new StationDefenceRules.Signals(AtHome || (HomeScope.Station != null && HomeScope.StationLife), intruders.Count > 0, outside != null, Aftermath());
+            ReadForce(now);
             var m = Machine;
             if (!m.Has(Key)) { m.Begin(Key, "哨站", now); }
             // Twice: a ceiling's timeout is derived again at once, as the ship mode does (a stuck signal never drops the alarm for a second).
             for (int step = 0; step < 2; step++)
             {
+                string enemy = OutsideThreat(now);
+                var s = new StationDefenceRules.Signals(AtHome || (HomeScope.Station != null && HomeScope.StationLife), intruders.Count > 0, enemy != null, Aftermath());
                 var ev = StationDefenceRules.Next(s, State, ref quietSince, now);
-                var (state, changed, timedOut) = m.Step(Key, ev, now, Cause(ev, outside));
+                var (state, changed, timedOut) = m.Step(Key, ev, now, Cause(ev, enemy));
                 if (!changed) { break; }
                 var old = State;
                 State = state;
@@ -141,6 +136,7 @@ namespace CrewWorkPriorities
         internal static string Suspends(WorkOffer offer)
         {
             if (!StationAlarm.On || offer.Class < WorkClass.Upkeep || keepsGoing.Contains(offer.Key.Sub)) { return null; }
+            if (offer.Key.Sub == (int)ErrandSource.Refuel && Refuel.KeepsPowerOn(offer.Key.Target)) { return null; }
             return offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f ? null : "哨站警報";
         }
 
@@ -158,31 +154,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>
-        /// The enemy outside while docked at home, in words (null: none): an enemy vessel's open incident, a monster the
-        /// gunnery watches coming in, or a known enemy in the water by the station or the sub (the sub may have no gun).
-        /// </summary>
-        private static string OutsideThreat()
-        {
-            if (!AtHome) { return null; }
-            if (IncidentBook.Any(IncidentKind.EnemyVessel, VesselFights)) { return "敵船"; }
-            if (Gunnery.MonsterLead(out float arrival) && arrival <= ArrivesWithin) { return $"怪物靠近，約 {arrival:0} 秒"; }
-            var near = Boarding.Water.NearHull(HomeScope.Station, NearPixels, knownOutside) ?? Boarding.Water.NearHull(Submarine.MainSub, NearPixels, knownOutside);
-            return near == null ? null : $"{near.DisplayName} 在船外";
-        }
-
-        /// <summary>Someone of the crew at home sees it (through windows too), or it is attacking the station or the crew.</summary>
-        private static readonly Func<Character, bool> knownOutside = enemy =>
-        {
-            if (HomeFacts.IsPest(enemy)) { return false; }
-            foreach (var c in Character.CharacterList)
-            {
-                if (c.Removed || c.IsDead || c.IsIncapacitated || !c.IsHuman || !(Sides.IsCrew(c) || HomeScope.IsDweller(c)) || (!HomeScope.IsAtHome(c) && !HomeScope.IsDweller(c))) { continue; }
-                if (Microsoft.Xna.Framework.Vector2.DistanceSquared(c.WorldPosition, enemy.WorldPosition) <= NearPixels * NearPixels && Awareness.SeesThroughWindows(c, enemy)) { return true; }
-            }
-            return false;
-        };
-
         /// <summary>What the attack left that goes before the chores: a crew member at home down or urgent, an open fire or breach.</summary>
         private static bool Aftermath()
         {
@@ -196,11 +167,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The journal's reason of a change (null: the event's own name).</summary>
-        private static string Cause(StationDefenceEvent? ev, string outside) => ev switch
+        private static string Cause(StationDefenceEvent? ev, string enemy) => ev switch
         {
             StationDefenceEvent.IntruderKnown => $"哨站裡有 {Names()}",
-            StationDefenceEvent.ThreatSeen => $"外面有敵人：{outside}",
-            StationDefenceEvent.Settled => $"{Hysteresis.StationSettle:0} 秒沒有敵人",
+            StationDefenceEvent.ThreatSeen => $"外面有敵人：{enemy}",
+            StationDefenceEvent.Settled => $"{(State == StationDefenceState.Alert ? Hysteresis.StationAlertSettle : Hysteresis.StationSettle):0} 秒沒有敵人",
             StationDefenceEvent.Done => "傷患、火和破洞都處理了",
             StationDefenceEvent.Left => "離開哨站了",
             _ => null,

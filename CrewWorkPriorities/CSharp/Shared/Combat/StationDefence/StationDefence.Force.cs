@@ -1,5 +1,6 @@
-// 2.23.0 K2 (SPEC-2.23.0 §2): the two sides, and the fighter who waits. The strength rule is the outside reinforcement's own
-// (Escort.HelpRule on Boarding.ThreatUnits); who fights is CombatRoles', who is armed RescueFight's.
+// 2.23.0 K2 (SPEC-2.23.0 §2), reviewed: the two sides, and the few cases where a bot's fight waits. When in doubt it fights: a
+// wait is once per bot and alarm, and never while anyone of ours in the station is down, was hit lately or is a player on his
+// feet. The strength rule is the outside reinforcement's own (Escort.HelpRule on Boarding.ThreatUnits).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -10,44 +11,77 @@ namespace CrewWorkPriorities
     /// <summary>The station's defence: how strong each side is and which bot's fight waits now.</summary>
     internal static partial class StationDefence
     {
-        /// <summary>A fighter waits for the others at most this long before it goes in anyway (s) (APPROX A-23.23).</summary>
-        private const double GatherLimit = 20.0;
-        /// <summary>Fighters who still have to fetch a weapon count for the crew this long after the defence began (s) (APPROX A-23.23).</summary>
+        /// <summary>A fighter waits for the others at most this long, once per alarm (s) (APPROX A-23.23).</summary>
+        private const double GatherLimit = 10.0;
+        /// <summary>Fighters who still have to fetch a weapon count for the crew this long after the intruders were first known (s) (APPROX A-23.23).</summary>
         private const double ArmGrace = 45.0;
+        /// <summary>The order whose entry in a bot's profile makes it fight intruders.</summary>
+        private static readonly Identifier FightIntrudersId = "fightintruders".ToIdentifier();
 
-        /// <summary>Everyone at home who can fight: front-line bots free of a gun and the watch, armed players, armed guards of the station.</summary>
+        /// <summary>Everyone at home who fights intruders: the bots whose profile or order says so, armed players, armed people of the station.</summary>
         private static readonly List<Character> fighters = new List<Character>();
         /// <summary>The fighters who carry a weapon now.</summary>
         private static int armedFighters;
         /// <summary>The intruders' weight in armed humans (Boarding.ThreatUnits; a weaker creature counts <see cref="WeakUnits"/>).</summary>
         private static float units;
-        /// <summary>The weight of a creature below vanilla's danger floor (one of them alone is no reason to wait) (APPROX A-23.23).</summary>
+        /// <summary>The weight of a creature below vanilla's danger floor (APPROX A-23.23).</summary>
         private const float WeakUnits = 0.25f;
-        /// <summary>Since when each bot's fight has waited for the others (this defence).</summary>
-        private static readonly Dictionary<Character, double> waitingSince = new Dictionary<Character, double>();
+        /// <summary>Since when these intruders have been known (NaN: none); a second wave starts it again, and with it the arming grace.</summary>
+        private static double waveSince = double.NaN;
+        /// <summary>A player of ours is in the station, on his feet.</summary>
+        private static bool playerThere;
+        /// <summary>One of the crew (a player too) is down in the station.</summary>
+        private static bool crewDown;
+        /// <summary>Someone of ours in the station is down or an intruder hit someone lately: nobody waits.</summary>
+        private static bool trouble;
+        /// <summary>When each bot first waited for the others in this alarm (kept to its end: one wait).</summary>
+        private static readonly Dictionary<Character, double> waitedSince = new Dictionary<Character, double>();
         /// <summary>Why each bot's fight waits now, as last said (one detail line per change).</summary>
         private static readonly Dictionary<Character, string> heldWhy = new Dictionary<Character, string>();
 
-        /// <summary>Round start, or the defence over: nobody waits.</summary>
+        /// <summary>Round start, or the alarm over: nobody waits.</summary>
         private static void ResetForce()
         {
             fighters.Clear();
             armedFighters = 0;
             units = 0f;
-            waitingSince.Clear();
+            waveSince = double.NaN;
+            playerThere = crewDown = trouble = false;
+            waitedSince.Clear();
             heldWhy.Clear();
         }
 
         /// <summary>Both sides this second (only while intruders are known).</summary>
-        private static void ReadForce()
+        private static void ReadForce(double now)
         {
             fighters.Clear();
             armedFighters = 0;
             units = 0f;
-            if (intruders.Count == 0) { return; }
-            foreach (var e in intruders) { units += UnitsOf(e); }
+            playerThere = crewDown = trouble = false;
+            if (intruders.Count == 0)
+            {
+                waveSince = double.NaN;
+                return;
+            }
+            if (double.IsNaN(waveSince)) { waveSince = now; }
+            foreach (var e in intruders)
+            {
+                units += UnitsOf(e);
+                trouble |= HomeScope.AttackedRecently(e);
+            }
             foreach (var c in Character.CharacterList)
             {
+                if (c == null || c.Removed || c.IsDead || !c.IsHuman) { continue; }
+                bool crew = Sides.IsCrew(c);
+                if (HomeScope.InStation(c) && (crew || HomeScope.IsDweller(c)))
+                {
+                    if (c.IsIncapacitated)
+                    {
+                        trouble = true;
+                        crewDown |= crew;
+                    }
+                    else if (crew && PlayerWatch.IsHuman(c)) { playerThere = true; }
+                }
                 if (!Fights(c)) { continue; }
                 fighters.Add(c);
                 if (RescueFight.Armed(c)) { armedFighters++; }
@@ -58,23 +92,32 @@ namespace CrewWorkPriorities
         private static float UnitsOf(Character e) => Math.Max(WeakUnits, Boarding.ThreatUnits(e));
 
         /// <summary>
-        /// Can fight for the station now: a front-line bot (CombatRoles) that holds no gun and isn't the sub watch; a player
+        /// Counts for the station's fight: an able bot at home whose profile lists the fight (as the boarding alert calls them:
+        /// security, assistants, the captain, mechanics and engineers; one at a gun too) or who was ordered to it; a player
         /// or one of the station's own people at home with a weapon on them.
         /// </summary>
         private static bool Fights(Character c)
         {
-            if (c == null || c.Removed || c.IsDead || c.IsIncapacitated || !c.IsHuman || c.LockHands) { return false; }
-            if (Config.IsManagedBot(c)) { return CombatRoles.FrontLine(c, out _) && !Gunnery.HoldsPost(c) && !SubWatch.IsWatch(c); }
+            if (c.IsIncapacitated || c.LockHands) { return false; }
+            if (Config.IsManagedBot(c)) { return HomeScope.IsAtHome(c) && (CombatRoles.OrderedToFight(c) || ListsFight(Config.GetProfile(c))); }
             return ((PlayerWatch.IsHuman(c) && Sides.IsCrew(c) && HomeScope.IsAtHome(c)) || HomeScope.IsDweller(c)) && RescueFight.Armed(c);
+        }
+
+        /// <summary>The profile lists the fight against intruders itself (not as a fallback).</summary>
+        private static bool ListsFight(Profile profile)
+        {
+            if (profile == null) { return false; }
+            foreach (var entry in profile.Effective) { if (entry.Order == FightIntrudersId && !entry.IsFallback) { return true; } }
+            return false;
         }
 
         /// <summary>
         /// The crew can hold the station: somebody can fight, and the reinforcement's rule doesn't call them outnumbered. For
-        /// the first <see cref="ArmGrace"/> s a front-line bot still on its way to a weapon counts.
+        /// the first <see cref="ArmGrace"/> s of a wave a bot still on its way to a weapon counts.
         /// </summary>
         private static bool CanHold(double now)
         {
-            int hands = now - defendingSince < ArmGrace ? fighters.Count : armedFighters;
+            int hands = now - waveSince < ArmGrace ? fighters.Count : armedFighters;
             return hands > 0 && !Outmatched(units, hands);
         }
 
@@ -82,15 +125,13 @@ namespace CrewWorkPriorities
         private static bool Outmatched(float weight, int hands) => Escort.HelpRule(false, 0, (int)Math.Ceiling(weight), hands) != null;
 
         /// <summary>
-        /// The bot's fight loop waits now (PriorityRules gives it 0; a bot attacked still defends itself: vanilla adds that
-        /// fight apart from the loop). Only for intruders in the station, never with one on the sub: the crew is withdrawing;
-        /// the sub watch keeps the sub; medics and fixers stay behind while someone else can fight; a fighter who would be
-        /// outmatched alone waits for the others at its post, at most <see cref="GatherLimit"/> s, and not when one of the
-        /// crew is down beside the enemy or a player is already fighting there.
+        /// The bot's fight loop waits now (PriorityRules gives it 0, unless a crewmate is down by the enemy or it clears a
+        /// breached room; a bot attacked still defends itself: vanilla adds that fight apart from the loop). Only for intruders in
+        /// the station, never with one on the sub.
         /// </summary>
         internal static bool HoldsBack(AIObjectiveFightIntruders fight, Character bot)
         {
-            if (State != StationDefenceState.Defend || fight == null || bot == null) { return false; }
+            if (State != StationDefenceState.Defend || fight == null || bot == null || intruders.Count == 0) { return false; }
             Character nearest = null;
             float best = float.MaxValue;
             foreach (var e in fight.Targets)
@@ -100,11 +141,9 @@ namespace CrewWorkPriorities
                 float d = Vector2.DistanceSquared(e.WorldPosition, bot.WorldPosition);
                 if (d < best) { (nearest, best) = (e, d); }
             }
-            if (nearest == null || SealGuard.Clears(bot)) { return false; }
-            string why = WhyWait(bot, nearest);
+            string why = nearest == null ? null : WhyWait(bot, nearest);
             if (why == null)
             {
-                waitingSince.Remove(bot);
                 heldWhy.Remove(bot);
                 return false;
             }
@@ -116,42 +155,33 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>Why this bot doesn't go for <paramref name="enemy"/> now (null: it goes).</summary>
+        /// <summary>
+        /// Why this bot doesn't go for <paramref name="enemy"/> now (null: it goes): it is leaving a lost station; it is the sub
+        /// watch and someone else can fight; or it is outmatched where it stands while others are on their way, once per alarm
+        /// for <see cref="GatherLimit"/> s and not in <see cref="trouble"/> or with a player there.
+        /// </summary>
         private static string WhyWait(Character bot, Character enemy)
         {
-            if (Withdrawing) { return "打不過，撤回船上"; }
-            if (SubWatch.IsWatch(bot)) { return "留船值班"; }
-            if (CombatRoles.StaysLight(bot)) { return fighters.Count > 0 ? "有人能打，醫官和技師留在後面" : null; }
+            if (Withdrawing) { return Leaving(bot) ? "打不過，撤回船上" : null; }
+            if (fighters.Count > 1 && SubWatch.IsWatch(bot)) { return "留船值班"; }
+            if (trouble || playerThere) { return null; }
             double now = Timing.TotalTime;
+            bool waited = waitedSince.TryGetValue(bot, out double since);
+            if (waited && now - since >= GatherLimit) { return null; }
             float reach = CombatRoles.EngageRange * CombatRoles.EngageRange;
-            int near = 0;
-            bool player = false;
+            int near = 1;
             foreach (var f in fighters)
             {
-                if (f == bot || Vector2.DistanceSquared(f.WorldPosition, bot.WorldPosition) <= reach) { near++; }
-                if (f.IsPlayer && Vector2.DistanceSquared(f.WorldPosition, enemy.WorldPosition) <= reach) { player = true; }
+                if (f != bot && Vector2.DistanceSquared(f.WorldPosition, bot.WorldPosition) <= reach) { near++; }
             }
             float weight = 0f;
             foreach (var e in intruders)
             {
                 if (Vector2.DistanceSquared(e.WorldPosition, enemy.WorldPosition) <= reach) { weight += UnitsOf(e); }
             }
-            if (!waitingSince.TryGetValue(bot, out double since)) { waitingSince[bot] = since = now; }
-            int together = Math.Max(1, near);
-            return StationDefenceRules.WaitsForOthers(Outmatched(weight, together), together, fighters.Count, CrewDownBy(enemy), player, now - since, GatherLimit)
-                ? $"敵人約 {weight:0.#} 人份，身邊只有 {together} 人能打，等另外 {fighters.Count - together} 人" : null;
-        }
-
-        /// <summary>One of the crew is down in the enemy's room (then nobody waits: RescueFight).</summary>
-        private static bool CrewDownBy(Character enemy)
-        {
-            var hull = HomeScope.RoomOf(enemy);
-            if (hull == null) { return false; }
-            foreach (var c in Character.CharacterList)
-            {
-                if (!c.Removed && !c.IsDead && c.IsHuman && c.CurrentHull == hull && Sides.IsCrew(c) && RescueFight.Defenceless(c)) { return true; }
-            }
-            return false;
+            if (near >= fighters.Count || !Outmatched(weight, near)) { return null; }
+            if (!waited) { waitedSince[bot] = now; }
+            return $"敵人約 {weight:0.#} 人份，身邊只有 {near} 人能打，等另外 {fighters.Count - near} 人";
         }
     }
 }

@@ -38,9 +38,7 @@ namespace CrewWorkPriorities
         {
             if (when == Cond.None) { return true; }
             if (when.HasFlag(Cond.Combat) && !InCombat) { return false; }
-            // 2.23.0 (<HomeFixes stationdefence>): no peace while our station is under attack or being cleared, also with the enemy still
-            // outside and no gun firing (InCombat false): every trip and task that waits for peace stops here.
-            if (when.HasFlag(Cond.Peace) && (InCombat || StationAlarm.On)) { return false; }
+            if (when.HasFlag(Cond.Peace) && InCombat) { return false; }
             if (when.HasFlag(Cond.Docked) && !Docked) { return false; }
             if (when.HasFlag(Cond.Undocked) && Docked) { return false; }
             if (when.HasFlag(Cond.Outpost) && !AtOutpost) { return false; }

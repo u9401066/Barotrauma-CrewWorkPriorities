@@ -3580,15 +3580,16 @@
          技能不夠、哨站裡沒有電線或螺絲起子。玩家手上拿著電線時不自己去接。哨站遭襲時停手。F3：「[CWP 接線] …」。false＝原版（沒有人幫忙接）。
        2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝原版（沒有這個行為：沒有哨站傷患的時限和讓開）。2.22.10 起是功能開關（D-10.2）。
        2.23.0（新行為，預設開）：stationdefence="true"：哨站遇襲會防守（狀態：平時 → 警戒 → 守站 → 清理 → 平時）：
-         警戒（敵船、60 秒內會到的怪物、或看得到的敵人在哨站或船 40 公尺內）和守站（知道哨站裡有敵人）時，雜事、補貨、整修、空罐和去哨站的差事都停，做到一半的放下（不算失敗）；
-         電力、門、滅火器、彈藥和救治照做；哨站的敵人要打，但身邊的人不夠（出艙增援的同一條規則：3 人份以上而且超過兩倍）就在崗位等其他人，最多 20 秒；
-         有船員倒在敵人旁邊、或玩家已經在打，就不等；崗位是有人的房間和反應爐前面一間；醫官和技師留在後面；留船值班的人不去；
-         打不過（5 秒都打不過）就全部撤回船上，倒下的人拖上船，無線電說一次；船從不自己離港，要不要離港由你決定；
+         警戒（敵船；或水裡的敵人在攻擊；或船員知道的強敵在 60 公尺內一直靠近；同一個敵人只警戒一次，最多 180 秒，之後等牠攻擊、進來或離開才再算）和守站
+         （知道哨站裡有敵人）時，雜事、補貨、整修、空罐和去哨站的差事都停，做到一半的放下（不算失敗）；拿武器、彈藥、滅火器、藥品、電力、門和救治照做；
+         會打登艦者的人（保安、助手、艦長、技工、電工）都打；身邊的人不夠（出艙增援的同一條規則：3 人份以上而且超過兩倍）才等其他人，一次警報只等一次、最多 10 秒，
+         哨站裡我們的人有人倒下、30 秒內被打過、或有醒著的玩家在裡面就不等；沒事時守在有人的房間和反應爐前面一間；留船值班的人不去；
+         全部能打的人加起來也打不過（5 秒都是）、而且沒有醒著的玩家在哨站裡，才全部撤回船上：倒下的人拖上船，能打的掩護到最後，路被擋住的繼續打；船從不自己離港，要不要離港由你決定；
          清理：先等船員的急傷、火和破洞處理完，最多 2 分鐘，才恢復雜事。居民看到的敵人也會告訴船員；從海裡游進來的怪物一進來就算敵人（以前要咬到人才算）；
          通風口的害蟲不算遇襲。船需要每一雙手時，做到一半的哨站補貨也會停。
          F3：[CWP 守站] …；回合報告「守站：…」；[CWP RESULT] station_alerts alert_to_armed_s dwellers_lost crew_lost_station；自檢「守站 (a)(b)」。false＝原版的戰鬥和 2.22 的登艦反應。
        2.23.0（只看不改，預設開）：responseorder="true"：應變順序自檢（I13）：人命 → 入侵者 → 火 → 破洞進水 → 反應爐和氧氣 → 電力 → 可以等的傷患 → 巢穴 →
-         故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾；停靠在家時，前面的事等了 30 秒以上，卻有空得出來、做得到的 bot 在做後面的事，就用紅字寫出兩件事和那個人（[CWP RESULT] order_inversions）。
+         故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾；停靠在家時，前面的事等了 30 秒以上，卻有空得出來的 bot 在做後面、工作板自己也算得比較低的事，就用紅字寫出兩件事和那個人（[CWP RESULT] order_inversions）。
          false＝不檢查。 -->
   <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" />
 

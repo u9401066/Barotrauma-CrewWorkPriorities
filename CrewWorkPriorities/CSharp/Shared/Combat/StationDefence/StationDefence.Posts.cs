@@ -15,8 +15,16 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: how many people who don't fight are in each of the station's rooms.</summary>
         private static readonly Dictionary<Hull, int> people = new Dictionary<Hull, int>();
 
-        /// <summary>The room this bot stands guard in while it has nothing better to do (null: it isn't guarding).</summary>
-        internal static Hull PostOf(Character bot) => bot != null && postOf.TryGetValue(bot, out var hull) && !hull.Removed ? hull : null;
+        /// <summary>
+        /// The room this bot stays in while it has nothing better to do (null: as usual): its guard room; or, once the station is
+        /// given up and it is aboard, the room it is in, so it doesn't stroll back.
+        /// </summary>
+        internal static Hull PostOf(Character bot)
+        {
+            if (bot == null) { return null; }
+            if (Withdrawing && WorldState.IsAboard(bot, Submarine.MainSub)) { return bot.CurrentHull; }
+            return postOf.TryGetValue(bot, out var hull) && !hull.Removed ? hull : null;
+        }
 
         /// <summary>Round start: no posts.</summary>
         private static void ResetPosts()
@@ -57,7 +65,7 @@ namespace CrewWorkPriorities
             int index = 0;
             foreach (var f in fighters)
             {
-                if (!Config.IsManagedBot(f)) { continue; }
+                if (!Config.IsManagedBot(f) || Gunnery.HoldsPost(f) || SubWatch.IsWatch(f)) { continue; }
                 int post = StationDefenceRules.PostFor(index++, posts.Count);
                 if (post >= 0) { postOf[f] = posts[post]; }
             }

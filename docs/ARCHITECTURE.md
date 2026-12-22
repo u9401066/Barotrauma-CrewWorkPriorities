@@ -621,9 +621,9 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.12 | 2.22.10.2 | cutinarrest's cause of an arrest is presumed: a sign a needle holds (tamponade, pneumothorax) at its serious strength (5) or more that an urgent row of the plan treats; Neurotrauma gives a tamponade no arrest threshold of its own, so a serious one beside blood loss is still named the cause (the cut still needs someone at CPR; the F3 line says 推定) (`Surgery.ArrestCause`) | code |
 | A-10.13 | 2.22.10.2 | A caregiver sent on an errand costs a patient who needs a medic now a fixed 30 s (A2's WorkTreat), not that patient's own clock (`Teamwork.CareWait`; the real wait is a 2.23 item) | code |
 | A-10.14 | 2.22.10.2 | The hands a patient's care is already in (a Treat, surgery or closing lease, the operation's hands, a surgeon a waiting operation may get) cost twice A-10.13 for an errand (`Teamwork.HoldWait`) | code |
-| A-23.21 | 2.23.0 | The station's alert: a known enemy in the water within 40 m of the station's or the docked sub's hull, seen by a crew member or dweller through windows, or a monster the gunnery expects at the hull within 60 s (`StationDefence.OutsideThreat`) | code |
+| A-23.21 | 2.23.0 | The station's alert: an enemy in the water that attacks us or the hull (within 10 m of it, its own AI in the attack), or one of half an armed human or more, known to the crew, within 60 m and closer by 5 m than 5 s before; it steps down after 30 s without one and at most after 180 s, and an enemy that didn't attack by then is ignored until it does, comes inside or is more than 90 m away (`StationDefence.OutsideThreat`, `Hysteresis.StationAlertSettle`, `.StationAlertCeiling`) | code |
 | A-23.22 | 2.23.0 | After an attack the station's chores wait at most 120 s for the crew's urgent wounded, fires and breaches (`Hysteresis.StationClearCeiling`) | code |
-| A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits at most 20 s for the others; one still fetching a weapon counts for the first 45 s; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
+| A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits once per alarm, at most 10 s; one still fetching a weapon counts for the first 45 s of a wave; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
 | A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
 | A-23.25 | 2.23.0 | A guard room is at least 4 s of walking from the first intruder and costs it at most 1 s of detour on its way to what is guarded (`StationDefenceRules.OnTheWay`) | code |
 
@@ -1285,8 +1285,9 @@ stateDiagram-v2
 ## The station under attack (2.23.0)
 
 `Combat/StationDefence` steps one machine a second (`StationDefenceMachine`: Quiet, Alert, Defend, Clear) and is the only
-writer of `StationAlarm` (Crew), which every home chore asks: `Cond.Peace`, `HomeJobs`, `BoardJobs.Suspended`, the station
-gate and vanilla's cleanup. It holds a fighter's loop back until enough are there (`PriorityRules`), gives the guard rooms as
+writer of `StationAlarm` (Crew), which every home chore asks in its own place: `HomeJobs`, `BoardJobs.Suspended`, the station
+gate for upkeep and vanilla's cleanup. `Cond.Peace` doesn't: arming and medicine go on. It may hold a fighter's loop back a
+moment, once (`PriorityRules`), gives the guard rooms as
 idle rooms (`TaskSpawner.ApplyIdle`), and publishes the withdrawal's jobs. It has no solver of its own. `HomeResponse`
 (Domain) is the documented order of answers; invariant I13 only checks it. The audit, the dwellers' own behaviour and the
 limits are in the design doc: [2.23-STATION](design/2.23-STATION.md).

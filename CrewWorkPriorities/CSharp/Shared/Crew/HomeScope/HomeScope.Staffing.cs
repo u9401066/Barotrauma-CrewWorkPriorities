@@ -211,7 +211,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || bot == null || where == null || Station == null || where != Station || !IsHome(where) || !bot.IsBot || !Config.IsManagedBot(bot)) { return null; }
             // 2.23.0 (<HomeFixes stationdefence>): the station is under attack or being cleared: its ordinary upkeep waits.
-            if (!lifeCritical && StationAlarm.On && kind is HomeWork.Upkeep or HomeWork.Refuel)
+            if (!lifeCritical && StationAlarm.On && kind == HomeWork.Upkeep)
             {
                 if (!quiet) { NoteRefusal(bot, kind, AlarmWords); }
                 return AlarmWords;

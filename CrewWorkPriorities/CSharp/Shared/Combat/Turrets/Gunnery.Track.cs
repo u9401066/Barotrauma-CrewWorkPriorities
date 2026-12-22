@@ -41,6 +41,9 @@ namespace CrewWorkPriorities
         private static bool Tracked(Character enemy, double now) =>
             contacts.TryGetValue(enemy, out var contact) && now - contact.Seen <= TrackHorizon;
 
+        /// <summary>2.23.0 (the station's alert): the hostile is a contact the crew still tracks.</summary>
+        internal static bool HasContact(Character enemy) => Tracked(enemy, Timing.TotalTime);
+
         /// <summary>
         /// Where the crew thinks the hostile is: where it was last seen once that is longer ago than ContactMemory, else where
         /// it is (a fresh contact, or no contact at all).

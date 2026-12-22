@@ -518,9 +518,9 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-10.12 | 2.22.10.2 | cutinarrest 的心跳停止「病因」是推定的：胸針壓得住的病症（心包填塞、氣胸）到「嚴重」的強度（5）以上、計畫裡有急迫的術式在治它；Neurotrauma 沒有替心包填塞訂心跳停止的門檻，所以失血之外又有嚴重的心包填塞時仍算它是病因（開刀照樣要有人在做 CPR；F3 寫「推定」）（`Surgery.ArrestCause`） | code |
 | A-10.13 | 2.22.10.2 | 派醫護去跑腿，對現在需要醫官的病人的代價固定 30 秒（A2 的 WorkTreat），不是那個病人自己的期限（`Teamwork.CareWait`；真正的等待留到 2.23） | code |
 | A-10.14 | 2.22.10.2 | 病人的照護已經在他手上的人（治療、開刀、縫合的租約，手術的那雙手，等著的手術可能分到的主刀）去跑腿，代價是 A-10.13 的兩倍（`Teamwork.HoldWait`） | code |
-| A-23.21 | 2.23.0 | 哨站警戒：水裡的敵人離哨站或停靠的船殼 40 公尺內、而且有船員或居民看得到（隔窗也算），或砲手算 60 秒內會到船殼的怪物（`StationDefence.OutsideThreat`） | code |
+| A-23.21 | 2.23.0 | 哨站警戒：水裡的敵人在攻擊我們或船殼（離船殼 10 公尺內，牠自己的 AI 在攻擊），或船員知道的、半個有武裝的人以上的敵人在 60 公尺內、比 5 秒前近了 5 公尺；30 秒沒有這種敵人就解除，最多 180 秒；到那時還沒動手的敵人之後不管，直到牠攻擊、進來或離開到 90 公尺外（`StationDefence.OutsideThreat`、`Hysteresis.StationAlertSettle`、`.StationAlertCeiling`） | code |
 | A-23.22 | 2.23.0 | 攻擊後，哨站的雜事最多等 120 秒，讓船員的急傷、火和破洞先處理（`Hysteresis.StationClearCeiling`） | code |
-| A-23.23 | 2.23.0 | 守站的人：人不夠時最多等別人 20 秒；還在拿武器的人在前 45 秒算能打；低於原版危險下限的生物算四分之一個有武裝的人；5 秒都打不過就算守不住，10 秒都打得過就回去（`StationDefence.Force`、`.Withdraw`） | code |
+| A-23.23 | 2.23.0 | 守站的人：人不夠時每次警報只等一次，最多 10 秒；每一波的前 45 秒，還在拿武器的人算能打；低於原版危險下限的生物算四分之一個有武裝的人；5 秒都打不過就算守不住，10 秒都打得過就回去（`StationDefence.Force`、`.Withdraw`） | code |
 | A-23.24 | 2.23.0 | 連續 3 次（每秒一次，回合前 15 秒不算）看到不在任何房間裡的生物，就算從海裡來的；進到我們哨站、又不是圈養或寵物，就是入侵者（`HomeScope.TrackWild`） | code |
 | A-23.25 | 2.23.0 | 崗位房間離第一個入侵者至少走 4 秒，而且在牠去目標的路上最多多繞 1 秒（`StationDefenceRules.OnTheWay`） | code |
 
@@ -1030,7 +1030,7 @@ stateDiagram-v2
 ## 哨站遇襲（2.23.0）
 
 `Combat/StationDefence` 每秒走一次狀態機（`StationDefenceMachine`：平時、警戒、守站、清理），也是 `StationAlarm`（Crew）唯一的寫入者；
-家裡的雜事都問它：`Cond.Peace`、`HomeJobs`、`BoardJobs.Suspended`、哨站的人手閘門和原版的收拾。它讓人不夠的戰鬥員先等
+家裡的雜事各自問它：`HomeJobs`、`BoardJobs.Suspended`、哨站保養的閘門和原版的收拾。`Cond.Peace` 不問：拿武器和做藥照做。它最多讓戰鬥員先等一下、只一次
 （`PriorityRules`）、把崗位當成閒置房間（`TaskSpawner.ApplyIdle`）、發布撤回船上的工作；自己不排班。`HomeResponse`（Domain）是寫下來的
 應變順序，不變式 I13 只檢查。盤點、居民自己的行為和限制在設計文件：[2.23-STATION](design/2.23-STATION.zh-TW.md)。
 

@@ -255,7 +255,7 @@ calm, the times a sub chore's bid left the station bots out because someone aboa
 
 Since 2.23.0 also: `station_alerts` (alarms at our station), `alert_to_armed_s` (the longest wait from a known intruder to an
 armed fighter; −1: none), `dwellers_lost` and `crew_lost_station` (deaths during an alarm), `order_inversions` (I13: more
-urgent work waiting over 30 s while someone able did less urgent work).
+urgent work, worth more to the board for that bot too, waiting over 30 s while it did less urgent work).
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):

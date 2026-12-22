@@ -218,7 +218,7 @@ flowchart TD
 每一個都讀；它知道的清單在 [docs/generated/F3-TAGS.md](generated/F3-TAGS.md)。
 
 2.23.0 起還有：`station_alerts`（自家哨站的警報次數）、`alert_to_armed_s`（從知道有入侵者到有人拿著武器，最慢的一次；−1：沒量到）、
-`dwellers_lost`、`crew_lost_station`（警報中死亡的居民、在哨站死亡的船員）、`order_inversions`（I13：比較急的事等了 30 秒以上，做得到的人卻在做比較不急的事）。
+`dwellers_lost`、`crew_lost_station`（警報中死亡的居民、在哨站死亡的船員）、`order_inversions`（I13：比較急、工作板算起來也更值得的事等了 30 秒以上，做得到的人卻在做比較不急的事）。
 
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
 每行都寫出是哪個機制做的（`（機制：…）`）：
