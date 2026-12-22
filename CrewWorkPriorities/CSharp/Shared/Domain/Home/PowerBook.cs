@@ -41,9 +41,9 @@ namespace CrewWorkPriorities
         public float Load;
         /// <summary>What the batteries draw to charge.</summary>
         public float Recharge;
-        /// <summary>The part (grids joined without a battery) that is shortest: what its devices draw.</summary>
+        /// <summary>The grid that is shortest: what its devices draw.</summary>
         public float TightLoad;
-        /// <summary>What reaches that part for good now: its own sources and what its batteries are charged with (<see cref="PowerBook.Through"/>).</summary>
+        /// <summary>What reaches that grid for good now: its own sources and what relays and batteries bring (<see cref="PowerNet"/>).</summary>
         public float TightSupply;
         /// <summary>The same with every wired source running (fuelled, repaired).</summary>
         public float TightFull;
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         public int DryCount, DownCount, LooseCount;
         /// <summary>How many batteries and important loads have no power wire.</summary>
         public int LooseDevices;
-        /// <summary>Some grid has enough for its devices, not for its batteries' charging as well (<see cref="PowerBook.Crowded"/>).</summary>
+        /// <summary>A grid has enough for its devices, not for its batteries' charging as well.</summary>
         public bool Crowded;
     }
 
@@ -86,36 +86,6 @@ namespace CrewWorkPriorities
 
         /// <summary><paramref name="need"/> is more than <paramref name="supply"/> can give.</summary>
         public static bool Above(float need, float supply) => need > supply * Slack + Trifle;
-
-        /// <summary>
-        /// One grid has enough for its devices and too little for its batteries' charging as well. A battery that is the only
-        /// way from a generator to the devices sits on the generator's grid alone (no devices there): charging it less would
-        /// starve them, so that grid is never crowded.
-        /// </summary>
-        public static bool Crowded(float running, float load, float recharge) =>
-            load > Trifle && recharge > Trifle && !Above(load, running) && Above(load + recharge, running);
-
-        /// <summary>
-        /// What a battery passes on for good (kW): an empty one gives what it is charged with, its charging rate times the
-        /// voltage of the grid that charges it (<paramref name="supply"/> against <paramref name="draw"/>, never above 1) times
-        /// its efficiency, at most its own output.
-        /// </summary>
-        public static float Through(float rate, float supply, float draw, float efficiency, float maxOut)
-        {
-            if (rate <= 0f || supply <= 0f) { return 0f; }
-            float voltage = draw <= supply ? 1f : supply / draw;
-            return Math.Min(Math.Max(0f, maxOut), rate * voltage * efficiency);
-        }
-
-        /// <summary>
-        /// The charging rate (% of the most, in tens) with which the batteries would pass <paramref name="need"/> on; 0: no rate
-        /// does (<paramref name="most"/>: what they pass at full rate; <paramref name="room"/>: what the charging grid has for them).
-        /// </summary>
-        public static int RateFor(float need, float most, float room, float efficiency)
-        {
-            if (need <= 0f || most <= 0f || efficiency <= 0f || need > most || need / efficiency > room) { return 0; }
-            return Math.Min(100, (int)Math.Ceiling(need / most * 10f) * 10);
-        }
 
         /// <summary>
         /// The verdict and the kW missing (0 unless <see cref="PowerVerdict.Undersized"/> or <see cref="PowerVerdict.Blocked"/>).

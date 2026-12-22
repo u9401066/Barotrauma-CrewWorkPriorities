@@ -12,7 +12,7 @@
   <cwpline.house.pw.full>[trouble]. To do: [fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>power: the part with [what] isn't connected to any source and uses [load] kW[minutes]</cwpline.house.pw.cut>
   <cwpline.house.pw.behind>power: it doesn't get through, only [through] kW comes through [battery], recharging at [set]%, the devices behind it use [load] kW and the generators could give [run][minutes]</cwpline.house.pw.behind>
-  <cwpline.house.pw.apart>power: the part with [what] is short, it has [through] kW and uses [load] kW, and the power elsewhere doesn't reach it[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.apart>power: the part with [what] is short, it has [through] kW and uses [load] kW, the generators have enough but it doesn't get there[minutes]</cwpline.house.pw.apart>
   <cwpline.house.pw.heavy>power: enough for the devices but not for charging the batteries as well, [numbers]</cwpline.house.pw.heavy>
   <cwpline.house.pw.short>power: not enough, [numbers][minutes]</cwpline.house.pw.short>
   <cwpline.house.pw.unclear>power: enough by the numbers, yet [what] has none, [numbers]</cwpline.house.pw.unclear>
@@ -21,13 +21,12 @@
   <cwpline.house.pw.unplugged>[what] has no power wire, run one from it to a junction box</cwpline.house.pw.unplugged>
   <cwpline.house.pw.rate>, or set the battery's recharge rate to [pct]% or more</cwpline.house.pw.rate>
   <cwpline.house.pw.direct>wire the generator straight to the junction box behind the battery, not only through the battery[rate]</cwpline.house.pw.direct>
-  <cwpline.house.pw.bridge>run a wire over from the part that has power to spare</cwpline.house.pw.bridge>
+  <cwpline.house.pw.bridge>another part of the station has [kw] kW to spare, run a wire over from it</cwpline.house.pw.bridge>
   <cwpline.house.pw.remain>that still leaves [kw] kW missing, [buy]</cwpline.house.pw.remain>
   <cwpline.house.pw.missing>[kw] kW missing, [buy]</cwpline.house.pw.missing>
-  <cwpline.house.pw.floor>, but not below [kw] kW, the devices behind them need it</cwpline.house.pw.floor>
-  <cwpline.house.pw.lower>set those batteries' recharge rates to [kw] kW or less together[floor]</cwpline.house.pw.lower>
+  <cwpline.house.pw.lower>set the recharge rate of [what] to [pct]%</cwpline.house.pw.lower>
   <cwpline.house.pw.reactorlow>[what] gives too little, set it to automatic or turn it up (the crew doesn't run the station's reactor)</cwpline.house.pw.reactorlow>
-  <cwpline.house.pw.look>check the junction boxes, batteries and relays between it and the generator</cwpline.house.pw.look>
+  <cwpline.house.pw.look>check the junction boxes, batteries, relays and distributors between it and the generator</cwpline.house.pw.look>
   <cwpline.house.pw.fetch>[name] is on it</cwpline.house.pw.fetch>
   <cwpline.house.pw.swap>waiting for a swap, [fuel] in the station: [n]</cwpline.house.pw.swap>
   <cwpline.house.pw.nospare>there is none to put in, buy or craft [fuel] and put it in a station cabinet</cwpline.house.pw.nospare>
@@ -54,6 +53,13 @@
   <cwpline.house.pw.or>[a], or [b]</cwpline.house.pw.or>
   <cwpline.house.pw.marks>[n] marks</cwpline.house.pw.marks>
   <cwpline.house.pw.item>[item] ×[n] ([price])</cwpline.house.pw.item>
+  <cwpline.house.pw.starved>power: [what] has none, [numbers]</cwpline.house.pw.starved>
+  <cwpline.house.pw.around>no recharge rate fits, move the devices behind the battery to the generator's junction box</cwpline.house.pw.around>
+  <cwpline.house.pw.drain>power: the docked ship is short and draws on the station, [numbers]</cwpline.house.pw.drain>
+  <cwpline.house.pw.undrain>get the ship's reactor going, or switch off the relay between the hatch and the station</cwpline.house.pw.undrain>
+  <cwpline.house.pw.then>see what is still missing once it is whole</cwpline.house.pw.then>
+  <cwpline.house.pw.trace>check the way from there to the generator for a cut wire, a broken junction box or a relay that is off</cwpline.house.pw.trace>
+  <cwpline.house.pw.relay>[what] lets only [kw] kW through, move some devices to the junction box in front of it</cwpline.house.pw.relay>
   <cwpline.house.row.oxygen>Oxygen</cwpline.house.row.oxygen>
   <cwpline.house.row.fuel>Fuel</cwpline.house.row.fuel>
   <cwpline.house.row.left>, about [n] minutes left with the spares</cwpline.house.row.left>

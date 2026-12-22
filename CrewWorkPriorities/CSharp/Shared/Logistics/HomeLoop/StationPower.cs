@@ -69,7 +69,8 @@ namespace CrewWorkPriorities
             var worst = last[0];
             if (worst.Verdict != seen) { (seen, seenSince) = (worst.Verdict, now); }
             if (HomeLoop.Mode != HomeMode.Docked || !Household.MayTalk) { return; }
-            if (now - seenSince >= Settle && said != seen) { Changed(worst, now); }
+            // Never "enough" while a part without power waits for its broken box, open relay or switch.
+            if (now - seenSince >= Settle && said != seen && !(seen == PowerVerdict.Fine && last.Any(s => s.Others))) { Changed(worst, now); }
             if (worst.Verdict != PowerVerdict.Fine) { AtPanels(worst, now); }
         }
 

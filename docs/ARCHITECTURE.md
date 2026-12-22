@@ -1103,7 +1103,7 @@ say; nothing is bought, wired, switched or moved.
 ```mermaid
 flowchart LR
     G["Vanilla's grids<br/>Powered.Grids, each device's draw"] --> R["StationPower.Read<br/>systems, sources, loads, charging"]
-    R --> V["StationPower.Solve<br/>what gets past the batteries"]
+    R --> V["StationPower.Links, Solve, PowerNet<br/>what relays and batteries bring where"]
     V --> B["Domain/Home/PowerBook<br/>Through, Judge, Cheapest (pure)"]
     C["DLC device catalog<br/>ItemCatalog, CatalogItem"] -->|"HomeAndHarbor.Catalog"| H["HomeCatalog<br/>price, materials, research"]
     H --> A["StationPower.Advice"]
@@ -1117,18 +1117,23 @@ flowchart LR
   asked only when the list is shown or said. A row says what is wrong, what to do and who: 船員在做 (someone is on it),
   排隊 (the crew will), 要你決定 (only a player). `HouseWeight` follows the order of answers at home; the heaviest row is the
   one sentence on docking (the 2.22.1 "還缺" sentence is not said while the list is on: it is a row).
-- **The reading.** Every 5 s while docked at home `StationPower.Read` adds up what each device draws. Grids joined by a
-  relay that passes power are one group; groups joined by a battery are one system, because a generator behind a battery
-  feeds what is after it. The batteries' charging is kept apart from the load. A docked sub's grid counts when the port
-  passes power.
-- **Behind a battery** (`StationPower.Solve`, `PowerBook.Through`). A battery passes on for good only what it is charged
-  with: its recharge rate × the voltage of the charging grid × its efficiency; what it holds carries the rest for a while (the
-  minutes are said). Each part (a group) of the station is asked what reaches it that way; the shortest one is the system's.
+- **The reading.** Every 5 s while docked at home `StationPower.Read` adds up, per grid of vanilla's, what the sources give and
+  the devices draw; the batteries' charging is kept apart. Grids are joined by one-way links (`StationPower.Links`): a relay
+  that is on gives only at its output, at most its MaxPower; a battery gives at its output, for good only what it is charged
+  with (recharge rate × efficiency; what it holds carries the rest for a while, the minutes are said). A docked sub on the
+  output side of the hatch's relay therefore draws from the station and never feeds it.
+- **What gets where** (`StationPower.Solve`, `Domain/Home/PowerNet`). The net is solved for the most the devices can get, each
+  grid's own sources first. The shortest grid of the station with all that feeds it is what the verdict is about. The same solve
+  with other numbers answers the rest: with the dry sources running, with the batteries as wires (are they in the way?), and
+  at each charging rate vanilla has (tenths), so a rate that is named exists and works.
+- **Left alone or said carefully.** A grid without a source whose devices starve for a broken box, an open relay or a switch is
+  left to those answers. While a box of the station is broken the advice is to see again once it is whole. Behind a power
+  distributor the share that gets through isn't known: "look at the way", no figure of what is missing.
 - **The verdict** (`PowerBook.Judge`, pure), the first that applies: not enough even with everything running
   (Undersized, with the kW missing), no fuel, broken or stopped, not wired; enough together but not in one part (Blocked);
-  with enough everywhere: batteries charging on a grid that is enough for its devices alone (RechargeHeavy, with that grid's
-  own room and never below what the parts behind those batteries need), then what is out of use anyway. It is never "enough"
-  while a device on it starves (Unclear). A change is said once it has held 10 s; a player who opens a generator, battery or junction box of the
+  with enough everywhere: batteries charging on a grid that is enough for its devices alone (RechargeHeavy; a battery with both
+  sides on one grid gives back what it draws but for the loss), then what is out of use anyway. Never "enough" while a device
+  on it starves (Unclear, only where nothing else explains it). A change is said once it has held 10 s; a player who opens a generator, battery or junction box of the
   station hears it at most once a minute; never while the home is busy or the station alarm is on.
 - **The steps** (`StationPower.Advice`) come in the order to do them: fuel (who is on it, or what is missing), a repair or a
   switch, an unplugged generator, past the battery (wire the generator to the junction box behind it, or a higher recharge
@@ -1144,7 +1149,8 @@ flowchart LR
   generator that starves important loads is refuelled at priority 45 or more; the swap's 150 s count only the seconds
   worked at it, and a holder pulled away for 30 s (10 s for life support) hands it on.
 
-Approximations: several batteries charged by one grid are each asked against what the others draw now; materials count at their base
+Approximations: a short grid keeps its own power and what is behind it goes without, while in vanilla the voltage falls on both
+  sides (the total missing is the same); materials count at their base
 price whatever is in stock; a limit per module is read as room for one module's worth more.
 ## Cleaning and vent nests (2.23.0)
 
@@ -1265,7 +1271,8 @@ flowchart TD
   refusals. One bot with both panels' skill brings a new wire and connects both ends in one step at the junction box, with
   the calls and events of vanilla's own rewiring, so a trip cut short changes nothing. The grid sum is
   `StationPower.Capacity`, the same count as the power advice (what the grid's own sources give against its load, charging
-  included); a grid fed only through a relay or a battery is refused as unknown. It stops while `StationAlarm.On`.
+  included, nothing from behind a relay); a grid fed through a relay or a distributor, or by a battery alone, is refused as
+  unknown. It stops while `StationAlarm.On`.
 ## Hauls by crate and the station's hands (2.23.0)
 
 One trip per piece is what vanilla's deconstruct order, the empties routine and the decon bin do; a pile of forty empty
