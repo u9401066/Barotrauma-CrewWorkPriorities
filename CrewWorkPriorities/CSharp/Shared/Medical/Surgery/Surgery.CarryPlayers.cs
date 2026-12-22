@@ -14,8 +14,11 @@ namespace CrewWorkPriorities
     /// <summary>A downed player on the way to a bed (2.25.1).</summary>
     internal static partial class Surgery
     {
-        /// <summary>An operation waits this long (s) for the carry to begin, then it is done where he lies.</summary>
-        private const double CarryWait = 20.0;
+        /// <summary>
+        /// An operation waits this long (s) for the carry to begin, then it is done where he lies; longer while someone has his
+        /// Treat or Carry task: the medic treats first for up to <see cref="TreatFirstFor"/> s and then drags.
+        /// </summary>
+        private const double CarryWait = 20.0, CarryComing = 45.0;
         /// <summary>A player nearby is asked when nobody has begun to carry for this long (s); with carryplayers off right away.</summary>
         private const double AskCarryAfter = 10.0;
         /// <summary>The same player patient is asked for at most this often (s) and this many times until he is up.</summary>
@@ -63,8 +66,12 @@ namespace CrewWorkPriorities
             if (Unmovable(p) != null || Decide(p, null, Examined(p), out _) != Decision.Go) { carryDue.Remove(p); return false; }
             double now = Timing.TotalTime;
             if (!carryDue.TryGetValue(p, out double since)) { carryDue[p] = since = now; }
-            return now - since < CarryWait;
+            return now - since < (Coming(p) ? CarryComing : CarryWait);
         }
+
+        /// <summary>A bot has this patient's Treat or Carry task: someone is with him or on the way.</summary>
+        private static bool Coming(Character p) =>
+            Leases.Holder(Patients.TreatKey(p)) != null || Leases.Holder(new WorkKey(WorkKind.Carry, p.ID)) != null;
 
         /// <summary>On the way to a bed. A downed player whose carrier was called away isn't any more after <see cref="CarryWait"/> s (a bot's job keeps waiting for the next one).</summary>
         private static bool OnTheWay(Character p) =>
@@ -109,8 +116,7 @@ namespace CrewWorkPriorities
                 }
                 if (JobOf(p) is { Stage: not Stage.Moving } or { Carrier: not null } || Evaluate(p, null, Examined(p), out var plan, byPlayer: true) != Decision.Go) { carryDue.Remove(p); continue; }
                 if (!carryDue.TryGetValue(p, out double since)) { carryDue[p] = since = now; }
-                bool coming = Leases.Holder(Patients.TreatKey(p)) != null || Leases.Holder(new WorkKey(WorkKind.Carry, p.ID)) != null;
-                if (Settings.CarryPlayers && now - since < (coming ? 3.0 * AskCarryAfter : AskCarryAfter)) { continue; }
+                if (Settings.CarryPlayers && now - since < (Coming(p) ? CarryComing : AskCarryAfter)) { continue; }
                 carryAsked.TryGetValue(p, out var asked);
                 if (asked.Times >= AskCarryTimes || (asked.Times > 0 && now - asked.At < AskCarryEvery)) { continue; }
                 if (Players.NearestAble(p.WorldPosition, c => MayAskToCarry(c, p)) is not Character player || NearestBot(p) is not Character speaker) { continue; }
