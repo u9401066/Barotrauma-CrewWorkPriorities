@@ -257,6 +257,7 @@
   <cwptext.0cc4d267>[0]が引き継いだばかりで準備中（covertenure）</cwptext.0cc4d267>
   <cwptext.3ef3efcc>[0]が引き継いだばかり（[1]秒間は交代なし、covertenure）</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.3bb8aae8>倒れた[0]を連れ帰る（[1]）</cwptext.3bb8aae8>
   <cwptext.a93fdf56>これ以上の人数は不要</cwptext.a93fdf56>
   <cwptext.ab820972>[0]の艦外支援（[1]）</cwptext.ab820972>
   <cwptext.e303b911>支援の人数設定が減らされた</cwptext.e303b911>
@@ -1075,8 +1076,8 @@
   <cwptext.b8e67664>注意！[0]の[1]が放射線を出し続けています（[2] m以内に届き、キャビネットの中でも同じ）。私たちは近づかないので、分解するか艦外に捨ててください！</cwptext.b8e67664>
   <cwptext.c568cbb9>放射線障害</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.7580b023>[0]、これ以上深いと潜水服がもちません（最大[1] m）。ここで待っています。</cwptext.7580b023>
   <cwptext.81f1ca25>[0]、[1]に[2]があって通れません。ここで待っています！</cwptext.81f1ca25>
-  <cwptext.c1673a51>これ以上深いと潜水服がもちません（最大[0] m）。ここで待っています。</cwptext.c1673a51>
   <cwptext.dab6c9f5>ここに[0]があります、退避します！</cwptext.dab6c9f5>
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>不明な危険（[0]）</cwptext.133382b3>
@@ -1122,7 +1123,8 @@
   <cwptext.d92c05cf>[0]、弾切れです！</cwptext.d92c05cf>
   <cwptext.f9cb01ca>[0]、[1]は帰りの分しかありません。今すぐ引き返しましょう！</cwptext.f9cb01ca>
   <!-- Exploration/Travel/Travel.Doors.cs -->
-  <cwptext.388d78d4>[0]が開きません。[1]。そちら側から開けるか、戻って案内してくれませんか？</cwptext.388d78d4>
+  <cwptext.56c0ed19>[0]、[1]が開きません。[2]。そちら側から開けるか、戻って案内してくれませんか？</cwptext.56c0ed19>
+  <cwptext.72254a85>隊長</cwptext.72254a85>
   <!-- Foundation/Diagnostics/Audit.cs -->
   <cwptext.401b29fa>プレイヤーの依頼</cwptext.401b29fa>
   <!-- Foundation/Profiles/GearEntry.cs -->
@@ -2240,17 +2242,18 @@
   <!-- Medical/Supplies/BloodBank.Drawing.cs -->
   <cwptext.19fd69e7>[0]、[1]にすぐ輸血が必要ですが、使える血液が艦内にありません。1パック分けてください。</cwptext.19fd69e7>
   <cwptext.3c89714a>緊急です：[0]にすぐ輸血が必要ですが、使える血液が艦内にありません。乗客の[1]、1パック分けてください。採血後は少し体が重くなりますが、危険はありません。</cwptext.3c89714a>
-  <cwptext.3f9cd5f7>あなたの医療スキルは[0]未満です。自分で採ると最大40失うことがあり、危険です。よければ、[1]に空の血液パックで1パック採血してもらい、渡してください。</cwptext.3f9cd5f7>
   <cwptext.5b9e6c58>[0]、[1]の血液が足りません。1パック分けてください。数分間は体が重くなりますが、普通のことです。</cwptext.5b9e6c58>
   <cwptext.75d108eb>[0]にすぐ輸血が必要で、</cwptext.75d108eb>
-  <cwptext.a2dff84d>よければ、空の血液パックで自分から1パック採血して、渡してください。</cwptext.a2dff84d>
-  <cwptext.b41e410f>[0]、[1][2]の血液が足りません。[3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Follow.cs -->
   <cwptext.0356be55>[0]を採血しました。すぐに[1]へ輸血します。</cwptext.0356be55>
   <cwptext.0daf0a18>[0]を1パック保管しました。今は[1]パックあります。</cwptext.0daf0a18>
   <cwptext.65c8c3f7>は献血したばかりです</cwptext.65c8c3f7>
   <cwptext.7bee8b8e>[0][1]。今回は採血しません。</cwptext.7bee8b8e>
   <cwptext.8e6f2dd7>は今は献血できません（[0]）</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Players.cs -->
+  <cwptext.3f9cd5f7>あなたの医療スキルは[0]未満です。自分で採ると最大40失うことがあり、危険です。よければ、[1]に空の血液パックで1パック採血してもらい、渡してください。</cwptext.3f9cd5f7>
+  <cwptext.a2dff84d>よければ、空の血液パックで自分から1パック採血して、渡してください。</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0]、[1][2]の血液が足りません。[3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Stock.cs -->
   <cwptext.06dd6e28>[0]/[1]パック</cwptext.06dd6e28>
   <cwptext.0f40fe39>（O-のみ）</cwptext.0f40fe39>
@@ -2313,6 +2316,7 @@
   <cwptext.64523fef>[0]に任せてその場で心肺蘇生</cwptext.64523fef>
   <cwptext.bb460603>[0]が患者をつかんでいる</cwptext.bb460603>
   <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.25396d71>[0]が患者を処置中</cwptext.25396d71>
   <cwptext.b5c35660>患者がいなくなった</cwptext.b5c35660>
   <!-- Medical/Surgery/Surgery.Arrest.cs -->
   <cwptext.78376e46>[0]（心肺蘇生をする人がいない）</cwptext.78376e46>
@@ -2326,15 +2330,16 @@
   <cwptext.0c6cf87b>最初の医者がいなくなった</cwptext.0c6cf87b>
   <cwptext.4da783ca>別の人を手術中</cwptext.4da783ca>
   <cwptext.573caa6b>[0]がいなくなった（[1]）</cwptext.573caa6b>
+  <cwptext.ad68d727>[0]が切開し、縫合していない</cwptext.ad68d727>
   <cwptext.e60bca37>縫合できる仲間ではない</cwptext.e60bca37>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>手術を[0]分待ちましたが誰も来ないので、仕事に戻ります。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
   <cwptext.15fb6a93>要手術：[0][1]</cwptext.15fb6a93>
+  <cwptext.3ada593d>[0]が対応中</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滞バッグの中、艦外、または乗組員ではない</cwptext.33388bb0>
   <cwptext.398a41a4>ベッドのそばにいるが、まだ safesurgery がない</cwptext.398a41a4>
-  <cwptext.3ada593d>[0]が対応中</cwptext.3ada593d>
   <cwptext.3fe45c96>[0]、先に応急処置</cwptext.3fe45c96>
   <cwptext.41fbaa2e>ベッドのそばにいない（意識のある人はベッドのそばでのみ手術する）</cwptext.41fbaa2e>
   <cwptext.438e0bb0>Neurotrauma（または他の手術MOD）がない</cwptext.438e0bb0>
@@ -2343,8 +2348,8 @@
   <cwptext.72edd195>ベッドのそばにおらず、意識不明[0]では浅い（0.5必要）</cwptext.72edd195>
   <cwptext.909d3fa1>先にベッドへ（空きあり）</cwptext.909d3fa1>
   <cwptext.98bfeeb8>[0]、先に応急処置（心肺蘇生中の手術はその場でのみ）</cwptext.98bfeeb8>
+  <cwptext.9bfcf48a>その場でプレイヤーを手術するには十分深い意識不明が必要（[0]、0.5必要）</cwptext.9bfcf48a>
   <cwptext.a34f2118>プレイヤーである（ベッドか手術台で横になるか、そばに立つか、倒れている必要がある）</cwptext.a34f2118>
-  <cwptext.b7eaa96e>プレイヤーは動かさない。その場での手術には十分深い意識不明が必要（[0]、0.5必要）</cwptext.b7eaa96e>
   <cwptext.bdc33be7>部屋が安全ではない（[0]）</cwptext.bdc33be7>
   <cwptext.f5c6d4a5>すでに切開部がある（ボットによるものではない）ため、触れない</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
@@ -2619,20 +2624,21 @@
   <cwptext.82698de5>[0]付近の空気があと[1]</cwptext.82698de5>
   <cwptext.9138ff1e>[0]の水圧がもう致死的です</cwptext.9138ff1e>
   <cwptext.c0125a73>[0]の水圧が致死的になります（[1]）</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
+  <cwptext.1feb831c>人がいるので、助けに行ってください！</cwptext.1feb831c>
+  <cwptext.41c28124>急いで艦に戻ってください！</cwptext.41c28124>
+  <cwptext.66f13718>[0]、[1]の状況は落ち着きました。</cwptext.66f13718>
+  <cwptext.bc55e8d2>急いで艦に戻りましょう！</cwptext.bc55e8d2>
   <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwptext.01fcb8e8>敵が[0]体（[1]）</cwptext.01fcb8e8>
   <cwptext.0873867a>浸水箇所が[0]か所[1]</cwptext.0873867a>
   <cwptext.09a15a99>電力なし</cwptext.09a15a99>
   <cwptext.0fb9a888>基地の[0]</cwptext.0fb9a888>
-  <cwptext.1feb831c>人がいるので、助けに行ってください！</cwptext.1feb831c>
-  <cwptext.41c28124>急いで艦に戻ってください！</cwptext.41c28124>
   <cwptext.496ec03b>[0]人がハスクの寄生体に感染</cwptext.496ec03b>
   <cwptext.49cd2524>[0]がダウン</cwptext.49cd2524>
-  <cwptext.66f13718>[0]、[1]の状況は落ち着きました。</cwptext.66f13718>
   <cwptext.7d84d211>敵が[0]体侵入（[1]）</cwptext.7d84d211>
   <cwptext.83576edb>人のいる場所が浸水（浸水箇所[0]、水没[1]部屋）</cwptext.83576edb>
   <cwptext.a2717e33>緊急事態（[0]）</cwptext.a2717e33>
-  <cwptext.bc55e8d2>急いで艦に戻りましょう！</cwptext.bc55e8d2>
   <cwptext.c88b65a4>、水没[0]部屋</cwptext.c88b65a4>
   <cwptext.e346cc58>これまでに[0]人が死亡</cwptext.e346cc58>
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->

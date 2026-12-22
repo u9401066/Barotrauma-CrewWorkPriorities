@@ -43,13 +43,15 @@ namespace CrewWorkPriorities
         /// nobody else at home could answer a call (no crewmate able to move, no player), <paramref name="heldFor"/> seconds
         /// since the rescuer started waiting at CPR for it, <paramref name="fetchWithin"/> and <paramref name="callWait"/> the
         /// settings. A runner on its way is kept until it is overdue (twice its trip plus the call's wait); so is waiting for
-        /// runners that never arrive (each run asked for failed): overdue, the rescuer goes itself when it can.
+        /// runners that never arrive (each run asked for failed): overdue, the rescuer goes itself when it can. 2.25.1:
+        /// <paramref name="covered"/>: a player does the CPR, so the rescuer's own walk stops nothing: whoever is faster goes.
         /// </summary>
-        internal static CprFetch FetchPlan(float ownTrip, float runnerTrip, bool runnerKnown, bool alone, float heldFor, float fetchWithin, float callWait)
+        internal static CprFetch FetchPlan(float ownTrip, float runnerTrip, bool runnerKnown, bool alone, float heldFor, float fetchWithin, float callWait, bool covered = false)
         {
             bool canOwn = !float.IsInfinity(ownTrip) && !float.IsNaN(ownTrip);
             bool canRun = !float.IsInfinity(runnerTrip) && !float.IsNaN(runnerTrip);
             float overdue = (canRun ? 2f * runnerTrip : 0f) + callWait;
+            if (covered && !runnerKnown && canOwn && (!canRun || ownTrip <= runnerTrip)) { return CprFetch.SelfFetch; }
             if (runnerKnown)
             {
                 if (heldFor <= overdue || !canOwn) { return CprFetch.Runner; }

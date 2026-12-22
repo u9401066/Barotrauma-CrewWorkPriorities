@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             string evt = $"board:{cover.Vessel}:{player.ID}";
             if (said.Add(evt))
             {
-                Speech.Say(lease.Bot, Talk.Report, Topic.Escort, Lines.Get("vessel.board", "我跟你上敵船，掩護你！"), $"cwpboard{player.ID}", evt,
+                Speech.Say(lease.Bot, Talk.Report, Topic.Escort, Lines.Get("vessel.board", "[player]，我跟你上敵船，掩護你！", ("player", player.DisplayName)), $"cwpboard{player.ID}", evt,
                     lease.Offer.Stake, 60f, crew: true);
             }
         }

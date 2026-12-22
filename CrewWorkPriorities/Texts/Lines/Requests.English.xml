@@ -14,13 +14,13 @@
   <cwpline.request.craftstay>[item] ×[n] is queued for crafting; it will wait at the fabricator (the work board is off, so nobody can bring it).</cwpline.request.craftstay>
   <cwpline.request.orderlost>I couldn't bring the [item] that was made; look in the fabricator or the cabinets.</cwpline.request.orderlost>
   <cwpline.request.dip> (that's for the next trip; we'll restock it)</cwpline.request.dip>
-  <cwpline.request.done>[item] ×[n] is in your inventory.</cwpline.request.done>
+  <cwpline.request.done>[player], [item] ×[n] is in your inventory.</cwpline.request.done>
   <cwpline.request.expired>[item] waited too long, so I dropped it; ask again if you still need it.</cwpline.request.expired>
   <cwpline.request.fabask>What are you making? !need divingsuit</cwpline.request.fabask>
   <cwpline.request.fabgo>I'll get [lack].</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>Fabricator help is off (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item] has all its ingredients.</cwpline.request.fabnone>
-  <cwpline.request.feet>Your inventory is full; [item] ×[n] is at your feet.</cwpline.request.feet>
+  <cwpline.request.feet>[player], your inventory is full; [item] ×[n] is at your feet.</cwpline.request.feet>
   <cwpline.request.few>Only found [n] [item]; bringing those.</cwpline.request.few>
   <cwpline.request.gone>[item] is gone.</cwpline.request.gone>
   <cwpline.request.have>You already have [item].</cwpline.request.have>

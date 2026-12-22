@@ -218,8 +218,8 @@ namespace CrewWorkPriorities
             item != null && !item.Removed && item.Submarine == HomeScope.Station &&
             (item.GetComponent<PowerContainer>() != null || item.GetComponent<Reactor>() != null || item.GetComponent<PowerTransfer>() != null);
 
-        /// <summary>A living player of ours.</summary>
-        private static bool IsPlayer(Character c) => c != null && c.IsPlayer && !c.IsDead && !c.Removed && Sides.IsCrew(c);
+        /// <summary>A living player of ours who is there.</summary>
+        private static bool IsPlayer(Character c) => Players.Present(c) && Sides.IsCrew(c);
 
         /// <summary>Round start: nothing read, nothing said.</summary>
         internal static void Reset()

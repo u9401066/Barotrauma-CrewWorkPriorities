@@ -1,0 +1,116 @@
+// 2.25.1 (several players): an operation a player began and left. The operating pass doesn't touch a patient someone else opened
+// (PlaceGate), and the closing job knew only the bots' own operations, so a patient a player cut and walked away from stayed open
+// and nobody said a word. Now: 15 s without his hands on the patient or an item of his, he is asked first; a few seconds later
+// the closing goes on the board like any other (SurgeryJobs, the closer's gate), as an operation that is only closed. His hands on
+// the patient again before the first stitch: it is his operation again.
+using Barotrauma;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Patients a player (or nobody we know of) left open (2.25.1).</summary>
+    internal static partial class Surgery
+    {
+        /// <summary>Without a player's touch this long (s) an open patient counts as left; he is asked then, and the closing is wanted this much later.</summary>
+        private const double LeftAfter = 15.0, LeftGrace = 8.0;
+
+        /// <summary>A player who is still in the room is given this many times <see cref="LeftAfter"/>: he may be reading, or getting a tool there.</summary>
+        private const double StillThere = 3.0;
+
+        /// <summary>One patient open with no operation of ours.</summary>
+        private sealed class LeftCut
+        {
+            /// <summary>The player who last worked on them (null: none we saw).</summary>
+            public Character By;
+            /// <summary>The last touch, or when they were first seen open.</summary>
+            public double Touched;
+            /// <summary>When the player was asked (NaN: not yet).</summary>
+            public double AskedAt = double.NaN;
+        }
+
+        /// <summary>The patients open with no operation of ours.</summary>
+        private static readonly Dictionary<Character, LeftCut> leftCuts = new Dictionary<Character, LeftCut>();
+
+        /// <summary>Once a second from the operating pass: who is open, who touched them last, and whose closing is due.</summary>
+        private static void WatchLeftCuts(double now)
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null || !Settings.CloseUp || !Settings.Operate) { leftCuts.Clear(); return; }
+            foreach (var p in Character.CharacterList)
+            {
+                if (p.IsDead || p.Removed || !p.IsHuman || p.CurrentHull == null || !HomeScope.IsAtHome(p) || ops.ContainsKey(p) ||
+                    !(Patients.IsCrew(p) || Passengers.TreatedNow(p)) || !SurgeryStatesOn(p) || OpenLimbs(p, rules).Count == 0)
+                {
+                    leftCuts.Remove(p);
+                    continue;
+                }
+                if (!leftCuts.TryGetValue(p, out var cut)) { leftCuts[p] = cut = new LeftCut { Touched = now }; }
+                var last = PlayerWatch.LastTreated(p, out double at);
+                if (last != null && at >= cut.Touched) { (cut.By, cut.Touched) = (last, at); }
+                if (PlayerWatch.HandsOn(p) is Character hands) { (cut.By, cut.Touched) = (hands, now); }
+                if (now - cut.Touched < LeftAfter * (Players.Able(cut.By) && cut.By.CurrentHull == p.CurrentHull ? StillThere : 1.0)) { cut.AskedAt = double.NaN; continue; }
+                if (double.IsNaN(cut.AskedAt))
+                {
+                    cut.AskedAt = now;
+                    AskLeftCut(p, cut, now);
+                    continue;
+                }
+                if (now - cut.AskedAt < (cut.By != null ? LeftGrace : 0.0) || !SurgeryJobs.On) { continue; }
+                leftCuts.Remove(p);
+                CloseLeftCut(p, cut.By, OpenLimbs(p, rules), now);
+            }
+            if (leftCuts.Count > 16) { foreach (var gone in leftCuts.Keys.Where(c => c.Removed || c.IsDead).ToList()) { leftCuts.Remove(gone); } }
+        }
+
+        /// <summary>The player who began it hears it first, by name (no line when nobody we saw did it).</summary>
+        private static void AskLeftCut(Character p, LeftCut cut, double now)
+        {
+            Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 身上的切口開著，{(cut.By != null ? $"{cut.By.Name} 開到一半，" : "")}{now - cut.Touched:0} 秒沒有人碰 → {(cut.By != null ? "先問他" : "派人縫合")}", Microsoft.Xna.Framework.Color.Orange);
+            if (!Players.Present(cut.By) || NearestBot(p) is not Character speaker) { return; }
+            string line = cut.By == p
+                ? Lines.Get("surgery.left.self", "[player]，你的傷口還開著，我找人來縫合。", ("player", p.DisplayName))
+                : Lines.Get("surgery.left.ask", "[player]，[patient]的傷口還開著！你不繼續的話，我找人縫合。", ("player", cut.By.DisplayName), ("patient", p.DisplayName));
+            Speech.Say(speaker, Talk.Help, Topic.Medic, line, $"cwpleftcut{p.ID}", $"leftcut:{p.ID}", Speech.LifeWarning, 60f);
+        }
+
+        /// <summary>The closing is wanted: an operation that is only closed, with nobody's hands on it yet (the board grants the closer).</summary>
+        private static void CloseLeftCut(Character p, Character by, List<LimbType> open, double now)
+        {
+            var op = new Op { Patient = p, Plan = new OpPlan(), Started = now, Finished = true, By = by, NotPresentSince = now - Settings.CloseUpDelay };
+            op.Progress.CloseOnly = true;
+            op.Progress.Opened.UnionWith(open);
+            ops[p] = op;
+            Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 的切口沒有人收（{string.Join("、", open.Select(LimbName))}）→ 派人縫合", Microsoft.Xna.Framework.Color.Orange);
+        }
+
+        /// <summary>
+        /// A closing of someone else's cut goes back to a player who has the patient again before a closer is at work on it
+        /// (true: the operation is forgotten; he starts over with his own time).
+        /// </summary>
+        private static bool BackToPlayer(Op op, double now)
+        {
+            if (op.By == null || Present(op, now) || PlayerWatch.HandsOn(op.Patient) is not Character hands) { return false; }
+            Log.Key(LogArea.Medical, $"[CWP 手術] {hands.Name} 又在處理 {op.Patient.Name} 的切口 → 不派人縫合");
+            Finish(op, "玩家在處理");
+            ops.Remove(op.Patient);
+            return true;
+        }
+
+        /// <summary>The limbs open now by the opening steps' own states (drilled bones alone are no open wound a suture closes).</summary>
+        private static List<LimbType> OpenLimbs(Character p, MedicalKnowledge.SurgeryRulesRow rules)
+        {
+            var open = new List<LimbType>();
+            foreach (var a in p.CharacterHealth.GetAllAfflictions())
+            {
+                if (a.Strength <= 0.1f || !rules.Open.Any(s => s.State == a.Identifier)) { continue; }
+                var limb = Normalise(p.CharacterHealth.GetAfflictionLimb(a)?.type ?? LimbType.None);
+                if (limb != LimbType.None && !open.Contains(limb)) { open.Add(limb); }
+            }
+            return open;
+        }
+
+        /// <summary>Round start: nobody left open.</summary>
+        private static void ResetLeftCuts() => leftCuts.Clear();
+    }
+}

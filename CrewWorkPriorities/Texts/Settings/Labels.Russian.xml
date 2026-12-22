@@ -39,6 +39,8 @@
   <cwp.setting.combatfixes.lanewall.desc>Человек чуть за границей своего отсека, которого от линии огня отделяет целая стена (сварщик у пробоины), не задерживает выстрел. Выкл.: считаются все за границей отсека (2.22.6).</cwp.setting.combatfixes.lanewall.desc>
   <cwp.setting.combatfixes.laneshoo>Прогонять тех, кто мешает орудию</cwp.setting.combatfixes.laneshoo>
   <cwp.setting.combatfixes.laneshoo.desc>Боту, из-за которого задержан выстрел орудия, сразу велят уйти с линии огня, и он возвращается на борт, если снаружи у него нет дела. Выкл.: только обычная проверка команды (2.22.6).</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.laneplayers>Задерживать выстрел игрока по своим</cwp.setting.combatfixes.laneplayers>
+  <cwp.setting.combatfixes.laneplayers.desc>Если вы стреляете из орудия, а перед стволом кто-то из своих, выстрел задерживается, пока линия огня не освободится. Выкл.: как в ванильной игре, выстрел происходит сразу; выстрелы ботов задерживаются по-прежнему.</cwp.setting.combatfixes.laneplayers.desc>
   <cwp.setting.combatfixes.combataside>Охрана отходит с линии огня в бою</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>Охранник, который дерется рядом с подопечным, сначала уходит с его линии огня, как и при сопровождении. Выкл.: только при сопровождении (2.22.6).</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>Наибольший срок для пожара (с)</cwp.setting.damagefixes.fireclockmax>
@@ -954,6 +956,8 @@
   <cwp.setting.surgery.players.desc>Игрока, который стоит у койки или операционного стола либо лежит там без сознания, оперируют.</cwp.setting.surgery.players.desc>
   <cwp.setting.surgery.prep>Готовить операционные столы</cwp.setting.surgery.prep>
   <cwp.setting.surgery.prep.desc>В спокойное время в операционные столы ставят баллон и фильтр, а рядом кладут хирургический набор.</cwp.setting.surgery.prep.desc>
+  <cwp.setting.surgery.carryplayers>Игрок без сознания: нести к койке?</cwp.setting.surgery.carryplayers>
+  <cwp.setting.surgery.carryplayers.desc>Вкл. (исходное значение): если вы без сознания, боты на месте останавливают кровь и проводят реанимацию, а затем несут вас к ближайшей койке или операционному столу, если вы выдержите дорогу и путь безопасен. Выкл.: лечат и оперируют там, где вы лежите, а перенести просят только игрока поблизости.</cwp.setting.surgery.carryplayers.desc>
   <cwp.setting.triage.enabled>Включено</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>Очередность пациентов зависит от того, как скоро им станет хуже.</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>Срочно, если в пределах (с)</cwp.setting.triage.soon>

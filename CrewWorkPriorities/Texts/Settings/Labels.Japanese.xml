@@ -39,6 +39,8 @@
   <cwp.setting.combatfixes.lanewall.desc>部屋の輪郭からわずかに出ていても、射線との間に無傷の壁がある人（破損箇所の溶接中など）は、発射を妨げません。オフ：輪郭の外は射線に入ると数えます（2.22.6）。</cwp.setting.combatfixes.lanewall.desc>
   <cwp.setting.combatfixes.laneshoo>砲をふさぐ人に移動を伝える</cwp.setting.combatfixes.laneshoo>
   <cwp.setting.combatfixes.laneshoo.desc>砲台の発射を妨げているボットに、すぐ射線から出るよう伝えます。外にいる理由がなければ艦内に戻ります。オフ：通常の乗組員チェックだけ（2.22.6）。</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.laneplayers>味方が前にいればプレイヤーの砲撃を止める</cwp.setting.combatfixes.laneplayers>
+  <cwp.setting.combatfixes.laneplayers.desc>あなたが砲台を撃つとき、砲の前に味方がいれば、射線が空くまで発射を止めます。オフ：バニラどおりそのまま撃ちます。ボットの砲撃は変わらず止めます。</cwp.setting.combatfixes.laneplayers.desc>
   <cwp.setting.combatfixes.combataside>戦闘中、同行者が射線を空ける</cwp.setting.combatfixes.combataside>
   <cwp.setting.combatfixes.combataside.desc>同行対象のすぐそばで戦う同行者は、ついて行くときと同じように、まず対象の射線から外れます。オフ：ついて行くときだけ（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.fireclockmax>火災の最長制限時間（秒）</cwp.setting.damagefixes.fireclockmax>
@@ -954,6 +956,8 @@
   <cwp.setting.surgery.players.desc>ベッドや手術台にいるプレイヤー、またはそこで倒れているプレイヤーを手術します。</cwp.setting.surgery.players.desc>
   <cwp.setting.surgery.prep>手術台を準備</cwp.setting.surgery.prep>
   <cwp.setting.surgery.prep.desc>平時に、手術台にガスボンベとフィルターを、近くに手術キットを用意します。</cwp.setting.surgery.prep.desc>
+  <cwp.setting.surgery.carryplayers>倒れたプレイヤー：ベッドまで運ぶ？</cwp.setting.surgery.carryplayers>
+  <cwp.setting.surgery.carryplayers.desc>オン（初期値）：あなたが倒れると、ボットはその場で止血と心肺蘇生を行い、運んでも持ちこたえられ、道が安全なら、最寄りのベッドか手術台のそばまで運びます。オフ：運ばずにその場で治療と手術を行い、近くのプレイヤーにだけ運ぶよう頼みます。</cwp.setting.surgery.carryplayers.desc>
   <cwp.setting.triage.enabled>有効</cwp.setting.triage.enabled>
   <cwp.setting.triage.enabled.desc>どれだけ早く悪化するかで、患者の順番を決めます。</cwp.setting.triage.enabled.desc>
   <cwp.setting.triage.soon>緊急とみなす時間（秒）</cwp.setting.triage.soon>

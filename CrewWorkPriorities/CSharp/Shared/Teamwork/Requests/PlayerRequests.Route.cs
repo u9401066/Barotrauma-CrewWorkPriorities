@@ -304,10 +304,10 @@ namespace CrewWorkPriorities
                     SayTo(r, load.Bot, "request.input", "[item] ×[n] 放進 [machine] 了。", ("item", item), ("n", n), ("machine", o.IntoMachine?.Name ?? ""));
                     break;
                 case DeliverWhere.Feet:
-                    SayTo(r, load.Bot, "request.feet", "背包滿了，[item] ×[n] 放在你腳邊。", ("item", item), ("n", n));
+                    SayTo(r, load.Bot, "request.feet", "[player]，背包滿了，[item] ×[n] 放在你腳邊。", ("item", item), ("n", n), ("player", r.Player.DisplayName));
                     break;
                 default:
-                    SayTo(r, load.Bot, "request.done", "[item] ×[n] 放進你背包了。", ("item", item), ("n", n));
+                    SayTo(r, load.Bot, "request.done", "[player]，[item] ×[n] 放進你背包了。", ("item", item), ("n", n), ("player", r.Player.DisplayName));
                     break;
             }
         }

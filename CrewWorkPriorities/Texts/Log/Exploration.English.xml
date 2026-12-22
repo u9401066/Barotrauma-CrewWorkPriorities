@@ -64,7 +64,6 @@
   <!-- Exploration/Travel/Travel.Doors.cs -->
   <cwplog.344f5e4f>the [1] of [0] is welded shut or stuck and doesn't open from outside → waits for [2] to open it from inside or come back to lead the way</cwplog.344f5e4f>
   <cwplog.39242cb1>[0] is still shut after [1] s of trying (button out of reach, or someone always in the way) → leaves this door alone for [2] s</cwplog.39242cb1>
-  <cwplog.72254a85>the leader</cwplog.72254a85>
   <cwplog.7a45ae6d>[0] is welded shut or stuck, [1] → waits for [2] at the door</cwplog.7a45ae6d>
   <cwplog.af3c6cea>the [1] of [0] has no button outside → waits for [2] to open it or come back to lead the way</cwplog.af3c6cea>
   <!-- Exploration/Travel/Travel.Leaving.cs -->

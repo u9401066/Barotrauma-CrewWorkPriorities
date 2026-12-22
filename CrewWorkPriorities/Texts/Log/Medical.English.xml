@@ -344,6 +344,10 @@
   <cwplog.6f96f4c4>no surgery rules</cwplog.6f96f4c4>
   <cwplog.99325fd6>[0]'s operation was left half done ([1]) → [2] closes the wound</cwplog.99325fd6>
   <cwplog.ed79584a>[0]'s operation was left half done and nobody can close the wound ([1]) → calling for help on the radio</cwplog.ed79584a>
+  <!-- Medical/Surgery/Surgery.CarryPlayers.cs -->
+  <cwplog.6874f434>bots don't carry players</cwplog.6874f434>
+  <cwplog.e7c542b7>[0] should go to a bed ([1]), [2] → asking [3] to help</cwplog.e7c542b7>
+  <cwplog.f1c52219>no bot comes to carry</cwplog.f1c52219>
   <!-- Medical/Surgery/Surgery.Consent.cs -->
   <cwplog.01e7b798>, asked by [0]</cwplog.01e7b798>
   <cwplog.3bbaae0e>, in private</cwplog.3bbaae0e>
@@ -378,6 +382,13 @@
   <cwplog.f1a0721f>no room to carry the instruments (they pushed each other out [0] times)</cwplog.f1a0721f>
   <cwplog.fd198626>[0] pushed out [2], still needed, when taking [1] → makes room and takes the surgical kit first from now on (&lt;CareFixes makeroom&gt;)</cwplog.fd198626>
   <cwplog.fd3ab865>[0] has no free slot → puts [1] beside [2] and uses it from there (&lt;CareFixes makeroom&gt;)</cwplog.fd3ab865>
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
+  <cwplog.3b7c3919>[0] stopped halfway, </cwplog.3b7c3919>
+  <cwplog.5b4885e1>[0] is cut open, [1]nobody has touched them for [2] s → [3]</cwplog.5b4885e1>
+  <cwplog.60a97746>nobody closed [0]'s incision ([1]) → someone is sent to close it</cwplog.60a97746>
+  <cwplog.7fe6d3fd>someone is sent to close it</cwplog.7fe6d3fd>
+  <cwplog.ce166a6a>asking them first</cwplog.ce166a6a>
+  <cwplog.ea323b26>[0] is working on [1]'s incision again → nobody is sent to close it</cwplog.ea323b26>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwplog.5a234d38>the medic is always busy with something else</cwplog.5a234d38>
   <cwplog.af62e11b>Surgery is left to vanilla (the board's jobs are off, in shadow mode or vanilla's this round): [0] is down and no bot will arrange an operation</cwplog.af62e11b>

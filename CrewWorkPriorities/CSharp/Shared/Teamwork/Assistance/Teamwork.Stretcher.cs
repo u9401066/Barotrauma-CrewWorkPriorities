@@ -51,7 +51,10 @@ namespace CrewWorkPriorities
             if (WorldState.Boarded) { return; }
             foreach (var patient in Character.CharacterList)
             {
-                if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
+                if (patient.Removed || patient.IsDead || !Players.Helpless(patient) || !patient.IsHuman) { continue; }
+                // 2.25.1: a player whose client left is no patient: his body is only taken out of a room that kills.
+                bool left = !patient.IsIncapacitated;
+                if (left && Safe(patient.CurrentHull)) { continue; }
                 if (!(Patients.IsCrew(patient) || Passengers.TreatedNow(patient)) || patient.CurrentHull == null || !HomeScope.IsAtHome(patient)) { continue; }
                 if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
                 // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
@@ -59,7 +62,7 @@ namespace CrewWorkPriorities
                 if (Surgery.Active && ((Surgery.InZone(patient) && Safe(patient.CurrentHull)) || Surgery.Carried(patient))) { continue; }
                 string key = $"stretcher:{patient.ID}";
                 if (Busy(key, now)) { continue; }
-                if (BeingTreated(patient, null) || Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)) { continue; }
+                if (!left && (BeingTreated(patient, null) || Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f))) { continue; }
                 var destination = Destination(patient, out string why, out var bed);
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
                 // A dweller stays in the station (out of it they would be nobody's patient).

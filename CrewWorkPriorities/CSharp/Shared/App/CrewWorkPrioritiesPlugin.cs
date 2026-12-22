@@ -44,14 +44,14 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.carry", "cwp.carry", (object[] args) => CarryLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             // 2.22.1 母港自主: cwp_home (HomeLoop.Command), and the players' chat for their requests (LuaCs's chatMessage event:
             // text, sender; PlayerRequests.Chat answers null to leave the line alone).
-            LuaCsSetup.Instance.Hook.Add("cwp.home", "cwp.home", (object[] args) => HomeLoop.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("cwp.home", "cwp.home", (object[] args) => HomeLoop.For(args, HomeLoop.Command));
             // 2.22.2 (C0): the consoles of K1's operations (stubs until K1 fills them).
             LuaCsSetup.Instance.Hook.Add("cwp.log", "cwp.log", (object[] args) => LogConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.config", "cwp.config", (object[] args) => ConfigConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.items", "cwp.items", (object[] args) => ItemLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.med", "cwp.med", (object[] args) => MedStock.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             // 2.23.1: our own sub's routes, read and changed in play.
-            LuaCsSetup.Instance.Hook.Add("cwp.route", "cwp.route", (object[] args) => RouteBook.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("cwp.route", "cwp.route", (object[] args) => HomeLoop.For(args, RouteBook.Command));
             LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
                 args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender
                     ? PlayerLanguages.Chat(text, sender) ?? PlayerRequests.Chat(text, sender) : null);

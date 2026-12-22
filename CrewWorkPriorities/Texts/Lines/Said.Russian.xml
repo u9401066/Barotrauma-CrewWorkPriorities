@@ -257,6 +257,7 @@
   <cwptext.0cc4d267>[0] только что берет это на себя, идет подготовка (covertenure)</cwptext.0cc4d267>
   <cwptext.3ef3efcc>[0] только что берет это на себя (замены не будет [1] с, covertenure)</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.3bb8aae8>вернуть на борт: [0] без сознания ([1])</cwptext.3bb8aae8>
   <cwptext.a93fdf56>больше людей не нужно</cwptext.a93fdf56>
   <cwptext.ab820972>подмога снаружи: [0] ([1])</cwptext.ab820972>
   <cwptext.e303b911>число помощников уменьшено</cwptext.e303b911>
@@ -1075,8 +1076,8 @@
   <cwptext.b8e67664>Осторожно! [0]: [1] все время излучает радиацию (на [2] м, даже через шкаф). Мы не подходим, разберите это или выбросьте за борт!</cwptext.b8e67664>
   <cwptext.c568cbb9>лучевая болезнь</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.7580b023>[0], глубже мой скафандр не выдержит (предел [1] м), жду тебя здесь.</cwptext.7580b023>
   <cwptext.81f1ca25>[0], [1]: там [2], мне не пройти. Жду тебя здесь!</cwptext.81f1ca25>
-  <cwptext.c1673a51>Глубже мой скафандр не выдержит (предел [0] м), жду тебя здесь.</cwptext.c1673a51>
   <cwptext.dab6c9f5>Здесь [0], ухожу отсюда!</cwptext.dab6c9f5>
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>неизвестная опасность ([0])</cwptext.133382b3>
@@ -1122,7 +1123,8 @@
   <cwptext.d92c05cf>[0], у меня кончились патроны!</cwptext.d92c05cf>
   <cwptext.f9cb01ca>[0], [1]: хватит только на обратный путь, поворачиваем сейчас же!</cwptext.f9cb01ca>
   <!-- Exploration/Travel/Travel.Doors.cs -->
-  <cwptext.388d78d4>[0] не открывается, [1]. Откроешь со своей стороны? Или вернись и покажи дорогу.</cwptext.388d78d4>
+  <cwptext.56c0ed19>[0], [1] не открывается, [2]. Откроешь со своей стороны? Или вернись и покажи дорогу.</cwptext.56c0ed19>
+  <cwptext.72254a85>Командир</cwptext.72254a85>
   <!-- Foundation/Diagnostics/Audit.cs -->
   <cwptext.401b29fa>просьба игрока</cwptext.401b29fa>
   <!-- Foundation/Profiles/GearEntry.cs -->
@@ -2240,17 +2242,18 @@
   <!-- Medical/Supplies/BloodBank.Drawing.cs -->
   <cwptext.19fd69e7>[0], срочно нужна кровь для переливания ([1]), а подходящей у нас нет. Одолжи пакет.</cwptext.19fd69e7>
   <cwptext.3c89714a>Срочно: [0] ждет переливания, а подходящей крови у нас нет. Пассажир [1], берем у вас один пакет. Потом будет слабость, но это не опасно.</cwptext.3c89714a>
-  <cwptext.3f9cd5f7>У тебя навык медицины ниже [0], если брать кровь без помощи, можно потерять до 40, это опасно. Если согласие есть, пусть [1] возьмет у тебя пакет, нужен пустой пакет крови, а потом отдай его мне.</cwptext.3f9cd5f7>
   <cwptext.5b9e6c58>[0], у нас мало крови группы [1], одолжи пакет. Несколько минут будет слабость, это нормально.</cwptext.5b9e6c58>
   <cwptext.75d108eb>срочно нужно переливание, пациент [0],</cwptext.75d108eb>
-  <cwptext.a2dff84d>Если согласие есть, возьми у себя кровь в пустой пакет и отдай его мне.</cwptext.a2dff84d>
-  <cwptext.b41e410f>[0], [1] нужна кровь группы [2]. [3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Follow.cs -->
   <cwptext.0356be55>Готово, [0]. Сразу переливаю, пациент [1].</cwptext.0356be55>
   <cwptext.0daf0a18>[0]: один пакет в запас, теперь их у нас [1].</cwptext.0daf0a18>
   <cwptext.65c8c3f7>: кровь только что взята</cwptext.65c8c3f7>
   <cwptext.7bee8b8e>[0][1], на этот раз не беру.</cwptext.7bee8b8e>
   <cwptext.8e6f2dd7>: сейчас кровь брать нельзя ([0])</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Players.cs -->
+  <cwptext.3f9cd5f7>У тебя навык медицины ниже [0], если брать кровь без помощи, можно потерять до 40, это опасно. Если согласие есть, пусть [1] возьмет у тебя пакет, нужен пустой пакет крови, а потом отдай его мне.</cwptext.3f9cd5f7>
+  <cwptext.a2dff84d>Если согласие есть, возьми у себя кровь в пустой пакет и отдай его мне.</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0], [1] нужна кровь группы [2]. [3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Stock.cs -->
   <cwptext.06dd6e28>пакетов [0] из [1]</cwptext.06dd6e28>
   <cwptext.0f40fe39> (только O-)</cwptext.0f40fe39>
@@ -2313,6 +2316,7 @@
   <cwptext.64523fef>реанимирует на месте [0]</cwptext.64523fef>
   <cwptext.bb460603>[0] держит пациента</cwptext.bb460603>
   <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.25396d71>пациентом занимается [0]</cwptext.25396d71>
   <cwptext.b5c35660>пациента уже нет</cwptext.b5c35660>
   <!-- Medical/Surgery/Surgery.Arrest.cs -->
   <cwptext.78376e46>[0] (реанимацию никто не проводит)</cwptext.78376e46>
@@ -2326,15 +2330,16 @@
   <cwptext.0c6cf87b>прежнего медика нет</cwptext.0c6cf87b>
   <cwptext.4da783ca>оперирует другого</cwptext.4da783ca>
   <cwptext.573caa6b>[0]: уже нет ([1])</cwptext.573caa6b>
+  <cwptext.ad68d727>разрез от игрока [0], не зашито</cwptext.ad68d727>
   <cwptext.e60bca37>не умеет зашивать</cwptext.e60bca37>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
   <cwptext.15fb6a93>нужна операция: [0][1]</cwptext.15fb6a93>
+  <cwptext.3ada593d>[0] уже занимается</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>в стазис-мешке, снаружи или не из команды</cwptext.33388bb0>
   <cwptext.398a41a4>у койки, но safesurgery еще нет</cwptext.398a41a4>
-  <cwptext.3ada593d>[0] уже занимается</cwptext.3ada593d>
   <cwptext.3fe45c96>[0], сначала первая помощь</cwptext.3fe45c96>
   <cwptext.41fbaa2e>не у койки (человека в сознании оперируют только у койки)</cwptext.41fbaa2e>
   <cwptext.438e0bb0>нет Neurotrauma (или другого мода с хирургией)</cwptext.438e0bb0>
@@ -2343,8 +2348,8 @@
   <cwptext.72edd195>не у койки, а потеря сознания [0] недостаточно глубокая (нужно 0.5)</cwptext.72edd195>
   <cwptext.909d3fa1>сначала к койке (есть свободная)</cwptext.909d3fa1>
   <cwptext.98bfeeb8>[0], сначала первая помощь (операция во время реанимации только на месте)</cwptext.98bfeeb8>
+  <cwptext.9bfcf48a>чтобы оперировать игрока на месте, потеря сознания должна быть достаточно глубокой ([0], нужно 0.5)</cwptext.9bfcf48a>
   <cwptext.a34f2118>это игрок (нужно лечь на койку или стол, встать рядом либо быть без сознания)</cwptext.a34f2118>
-  <cwptext.b7eaa96e>игроков не переносим, а на месте потеря сознания должна быть достаточно глубокой ([0], нужно 0.5)</cwptext.b7eaa96e>
   <cwptext.bdc33be7>в помещении опасно ([0])</cwptext.bdc33be7>
   <cwptext.f5c6d4a5>уже есть открытый надрез (сделан не ботом), не трогаем</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
@@ -2619,20 +2624,21 @@
   <cwptext.82698de5>[0]: воздуха там и рядом еще на [1]</cwptext.82698de5>
   <cwptext.9138ff1e>[0]: давление уже смертельное</cwptext.9138ff1e>
   <cwptext.c0125a73>[0]: давление станет смертельным ([1])</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
+  <cwptext.1feb831c>Там люди, помогите им!</cwptext.1feb831c>
+  <cwptext.41c28124>Скорее на подлодку!</cwptext.41c28124>
+  <cwptext.66f13718>[0], [1]: все успокоилось.</cwptext.66f13718>
+  <cwptext.bc55e8d2>Скорее возвращаемся на подлодку!</cwptext.bc55e8d2>
   <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwptext.01fcb8e8>врагов: [0] ([1])</cwptext.01fcb8e8>
   <cwptext.0873867a>течей: [0][1]</cwptext.0873867a>
   <cwptext.09a15a99>нет энергии</cwptext.09a15a99>
   <cwptext.0fb9a888>станция [0]</cwptext.0fb9a888>
-  <cwptext.1feb831c>Там люди, помогите им!</cwptext.1feb831c>
-  <cwptext.41c28124>Скорее на подлодку!</cwptext.41c28124>
   <cwptext.496ec03b>зараженных паразитом: [0]</cwptext.496ec03b>
   <cwptext.49cd2524>[0] без сознания</cwptext.49cd2524>
-  <cwptext.66f13718>[0], [1]: все успокоилось.</cwptext.66f13718>
   <cwptext.7d84d211>врагов на борту: [0] ([1])</cwptext.7d84d211>
   <cwptext.83576edb>затапливает там, где люди (течей: [0], отсеков под водой: [1])</cwptext.83576edb>
   <cwptext.a2717e33>критическое положение ([0])</cwptext.a2717e33>
-  <cwptext.bc55e8d2>Скорее возвращаемся на подлодку!</cwptext.bc55e8d2>
   <cwptext.c88b65a4>, затоплено отсеков: [0]</cwptext.c88b65a4>
   <cwptext.e346cc58>погибших: [0]</cwptext.e346cc58>
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->

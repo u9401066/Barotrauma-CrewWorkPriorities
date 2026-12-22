@@ -34,6 +34,9 @@ namespace CrewWorkPriorities
                 var rescuer = __instance.character;
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || (patient.IsIncapacitated && (!DownNeedsItems(patient) || Usable(rescuer, patient)))) { return; }
+                // 2.25.1: vanilla leaves an awake patient a player holds or has the health window of open. That says nothing about the
+                // rescue, so no pause: the player has the task while he gives something (Patients.PlayerHolds), then the medic comes back.
+                if (PlayerWatch.HandsOn(patient) != null) { return; }
                 // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
                 if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
                 // 2.22.10.1 review round 2 (medical-r2-2): vanilla gave up on the remedy it can't find on this side while an

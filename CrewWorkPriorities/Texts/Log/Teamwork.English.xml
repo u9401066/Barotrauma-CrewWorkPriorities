@@ -33,9 +33,10 @@
   <cwplog.635ea3dc>[0] ([1] people in there) (by: sub alert)</cwplog.635ea3dc>
   <cwplog.8c4d7adf> → radio: [0] ([1]) (by: sub alert)</cwplog.8c4d7adf>
   <cwplog.b92c00f6>nobody can use a radio, trying again later</cwplog.b92c00f6>
-  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
   <cwplog.2b2e983d> | called back to the sub</cwplog.2b2e983d>
   <cwplog.55dc87a7>nobody can use a radio</cwplog.55dc87a7>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwplog.585b73ba> s ago told [1] that someone was on the way; they are still down and nobody's job points to them (stableline)</cwplog.585b73ba>
   <cwplog.e88ce4fe> → [0]: [1] is stable, they went down or are critical → not said to have "settled down", says [2] is on the way (stableline)</cwplog.e88ce4fe>
 </infotexts>

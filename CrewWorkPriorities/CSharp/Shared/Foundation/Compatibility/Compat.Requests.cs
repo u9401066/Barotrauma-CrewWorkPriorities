@@ -84,6 +84,26 @@ namespace CrewWorkPriorities
 #endif
         }
 
+        /// <summary>The character the client of this name plays now (null: no such client, single player, or not the server build). 2.25.1.</summary>
+        public static Character CharacterOf(string clientName)
+        {
+#if SERVER
+            if (clientName == null || GameMain.Server == null) { return null; }
+            foreach (var client in GameMain.Server.ConnectedClients) { if (client.Name == clientName) { return client.Character; } }
+#endif
+            return null;
+        }
+
+        /// <summary>Seconds without any input from the player's client (0: a bot, single player, the host, or not the server build). 2.25.1.</summary>
+        public static float IdleFor(Character c)
+        {
+#if SERVER
+            return ClientOf(c)?.KickAFKTimer ?? 0f;
+#else
+            return 0f;
+#endif
+        }
+
         /// <summary>
         /// What the chatMessage hook returns to swallow a line: MoonSharp's DynValue.True (LuaCs suppresses the message only
         /// for a Lua boolean true); null when MoonSharp isn't found, which leaves the line to vanilla.

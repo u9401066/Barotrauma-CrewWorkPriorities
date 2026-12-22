@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-755 keys: Feature 310, Ops 17, Value 380, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+757 keys: Feature 312, Ops 17, Value 380, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -24,6 +24,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Purchase lifesaving>` | Feature | true |  | now / 立即 | Buy life-saving things | 買救命的東西 | lifesaving：潛水衣、氧氣瓶、藥品、滅火器。 |
 | `<Purchase fuel>` | Feature | true |  | now / 立即 | Buy fuel | 買燃料 | fuel：燃料棒、電池、焊接燃料。 |
 | `<Purchase materials>` | Feature | false |  | now / 立即 | Buy materials | 買材料 | materials：製作和手術材料。 |
+| `<Surgery carryplayers>` | Feature | true |  | now / 立即 | Downed players: carry them to a bed? | 倒下的玩家：搬到病床嗎 | carryplayers="true"（2.25.1，作者 2026-12-23 決定，取代以前「倒下的玩家不搬動」 |
 | `<Consent mode>` | Value | lie | lie, ask, critical | now / 立即 | Conscious player: operate without asking? | 醒著的玩家：不問就能開刀嗎 | mode="lie"（出廠值，和以前一樣）：在病床或手術台旁（同一間、約 1.8 公尺內，躺不躺都算）就算同意。 |
 
 ## Work board / 工作板
@@ -403,6 +404,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CombatFixes stayhold>` | Value | 30 | 5–300 | now / 立即 | Hold after last sign (s) | 最後一次看到後維持多久（秒） |  |
 | `<CombatFixes lanerange>` | Value | 100 | 20–500 | now / 立即 | Lane length (m) | 射線長度（公尺） |  |
 | `<CombatFixes lanewidth>` | Value | 1 | 0.5–5 | now / 立即 | Lane half-width (m) | 射線半寬（公尺） |  |
+| `<CombatFixes laneplayers>` | Feature | true |  | now / 立即 | Hold a player's shot at our own people | 玩家的砲口前有自己人時不發 | laneplayers（2.25.1，預設 true）：你開砲時砲口前有自己人，這一砲先不發 |
 | `<CombatFixes armoryammo>` | Feature | true |  | now / 立即 | Ammo top-up for the crew's own sortie | 船員自行出艙補彈藥 | armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器 |
 | `<IncidentFixes enemyvessel>` | Feature | true |  | now / 立即 | Enemy vessel incidents | 敵船事故 | enemyvessel：range 公尺內的敵船是一件事故 |
 | `<IncidentFixes salvage>` | Feature | false |  | now / 立即 | Salvage from the enemy vessel | 拾回敵船物資 | salvage（預設 false，玩家自己決定 |

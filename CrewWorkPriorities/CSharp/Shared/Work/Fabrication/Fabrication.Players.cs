@@ -67,9 +67,6 @@ namespace CrewWorkPriorities
             orders[fab] = new OrderRun { Player = player, Product = product, Until = Timing.TotalTime + OrderFor };
         }
 
-        /// <summary>A human player's character, alive.</summary>
-        private static bool IsHumanPlayer(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
-
         /// <summary>
         /// Once a second: our handler goes on every fabricator at home that hasn't one yet (vanilla calls OnItemFabricated with
         /// the run's user for each output, Fabricator.cs:682); a deconstructor a human player switched on (its user,
@@ -87,7 +84,7 @@ namespace CrewWorkPriorities
             }
             foreach (var item in ItemScan.Of(ScanBucket.Deconstructor))
             {
-                if (item.GetComponent<Deconstructor>() is not Deconstructor d || d.OutputContainer == null || !d.IsActive || !IsHumanPlayer(d.user)) { continue; }
+                if (item.GetComponent<Deconstructor>() is not Deconstructor d || d.OutputContainer == null || !d.IsActive || !Players.Is(d.user)) { continue; }
                 if (playerRuns.TryGetValue(d, out var run) && run.Player == d.user) { playerRuns[d] = (run.Player, run.Before, now); }
                 else { playerRuns[d] = (d.user, new HashSet<Item>(d.OutputContainer.Inventory.AllItems), now); }
             }
@@ -122,7 +119,7 @@ namespace CrewWorkPriorities
         {
             if (item == null) { return; }
             double now = Timing.TotalTime;
-            if (IsHumanPlayer(user))
+            if (Players.Is(user))
             {
                 MarkMade(item, user, now);
                 return;

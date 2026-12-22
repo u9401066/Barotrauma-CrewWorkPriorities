@@ -33,9 +33,10 @@
   <cwplog.635ea3dc>[0]（[1] 人在裡面）（機制：船況通報）</cwplog.635ea3dc>
   <cwplog.8c4d7adf>→ 無線電：[0]（[1]）（機制：船況通報）</cwplog.8c4d7adf>
   <cwplog.b92c00f6>沒有能通話的船員，稍後再試</cwplog.b92c00f6>
-  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
   <cwplog.2b2e983d>｜叫回船</cwplog.2b2e983d>
   <cwplog.55dc87a7>沒有能通話的船員</cwplog.55dc87a7>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwplog.585b73ba>秒前對 [1] 說有人過去，他還倒著，沒有人的工作指向他（stableline）</cwplog.585b73ba>
   <cwplog.e88ce4fe>→ [0]：[1]穩住了，他倒下或命危 → 不說「穩定下來」，說 [2] 過去了（stableline）</cwplog.e88ce4fe>
 </infotexts>

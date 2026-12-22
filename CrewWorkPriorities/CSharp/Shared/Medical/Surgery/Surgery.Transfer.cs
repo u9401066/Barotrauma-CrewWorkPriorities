@@ -197,6 +197,9 @@ namespace CrewWorkPriorities
             job.Carrier = null;
             job.DropPendingSince = double.NaN;
             job.Stage = job.How == How.Walk ? Stage.Waiting : Stage.Parked;
+            // 2.25.1: the operating pass refused them while they were on the way: it looks again now.
+            opCooldowns.Remove(job.Patient);
+            nextOperate = 0;
             if (job.How == How.Walk && job.Need?.Surgical == true) { job.WaitUntil = now + Settings.Wait; }
             float px = Vector2.Distance(job.Patient.WorldPosition, Centre(job.Station));
             string took = double.IsNaN(job.DragStarted) ? $"花了 {now - job.Started:0} 秒" : $"拖了 {now - job.DragStarted:0} 秒（從開始 {now - job.Started:0} 秒）";

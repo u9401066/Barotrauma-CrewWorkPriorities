@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed) { return null; }
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHumanPlayer(c)) { continue; }
+                if (!Players.Is(c)) { continue; }
                 if (Uses(c.SelectedItem, item) || Uses(c.SelectedSecondaryItem, item)) { return c; }
             }
             return null;
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
             Refreshed = now;
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHumanPlayer(c)) { continue; }
+                if (!Players.Is(c)) { continue; }
                 Note(c.SelectedItem, c, now);
                 Note(c.SelectedSecondaryItem, c, now);
             }
@@ -84,9 +84,6 @@ namespace CrewWorkPriorities
             steered.Clear();
             Refreshed = double.NegativeInfinity;
         }
-
-        /// <summary>A human player's living character: the same definition as the board's PlayerWatch.IsHuman (a lower layer can't ask it).</summary>
-        private static bool IsHumanPlayer(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
 
         /// <summary>A selected item, the items linked to it and, for a nav terminal, the sub it steers are touched now.</summary>
         private static void Note(Item selected, Character who, double now)

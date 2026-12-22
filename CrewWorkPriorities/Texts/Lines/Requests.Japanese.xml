@@ -14,13 +14,13 @@
   <cwpline.request.craftstay>[item] ×[n]の製作を予約しました。できた物は組立機に置いておきます（作業ボードがオフのため、届けられません）。</cwpline.request.craftstay>
   <cwpline.request.orderlost>できあがった[item]を届けられませんでした。組立機かキャビネットの中を探してください。</cwpline.request.orderlost>
   <cwpline.request.dip>（次の航海用の分です。後で補充します）</cwpline.request.dip>
-  <cwpline.request.done>[item] ×[n]を持ち物に入れました。</cwpline.request.done>
+  <cwpline.request.done>[player]、[item] ×[n]を持ち物に入れました。</cwpline.request.done>
   <cwpline.request.expired>[item]は時間がかかりすぎたので取り消しました。まだ必要ならもう一度頼んでください。</cwpline.request.expired>
   <cwpline.request.fabask>何を作りますか？ !need divingsuit</cwpline.request.fabask>
   <cwpline.request.fabgo>[lack]を取ってきます。</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>組立機の材料運びはオフです（&lt;HomeFixes fabhelp&gt;）。</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item]の材料は全部そろっています。</cwpline.request.fabnone>
-  <cwpline.request.feet>持ち物がいっぱいなので、[item] ×[n]は足元に置きました。</cwpline.request.feet>
+  <cwpline.request.feet>[player]、持ち物がいっぱいなので、[item] ×[n]は足元に置きました。</cwpline.request.feet>
   <cwpline.request.few>[item]は[n]個しか見つかりませんでした。まずこれを届けます。</cwpline.request.few>
   <cwpline.request.gone>[item]がなくなっています。</cwpline.request.gone>
   <cwpline.request.have>[item]はもう持っています。</cwpline.request.have>

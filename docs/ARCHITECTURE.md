@@ -1442,6 +1442,49 @@ flowchart TD
   importance per kind, without the time a ship has left, and gives orders at the players' level; CWP uses only its rating of
   firing positions, as advice for the helm (`FiringSpot`, R270).
 
+## Several players (2.25.1)
+
+One place says who a player is and who belongs together; everything that asks, guards or informs players goes through it.
+Alone, a party has one member and nobody else is asked, so most of this section does nothing.
+
+**A player is down at home: who moves him, and when does he stay where he lies?**
+
+```mermaid
+flowchart TD
+    D["A player is down at home"] --> A{"Arrest, no breath, heavy bleeding<br/>or a failing chest needle?"}
+    A -->|yes| F["First aid where he lies"] --> A
+    A -->|no| B{"A usable bed, a dry way without fire or enemies,<br/>and time enough by the forecast and the round clock?"}
+    B -->|no| P["Treated and operated on where he lies"]
+    B -->|yes| H{"A player holds or treats him?"}
+    H -->|yes| W["Wait"] --> H
+    H -->|no| C["One carrier: the medic, else a stretcher helper"]
+    C -->|nobody for 10 s| Q["The nearest able player is asked by name"]
+    C -->|nobody for 20 s| P
+    C --> T["Treated and operated on by the bed"]
+    C -->|he wakes up| L["Let go"]
+```
+
+- **The owner's decision (2026-12-23): bots carry a downed player to a bed** (`<Surgery carryplayers>`, tab Your call, shipped
+  on). It replaces the rule of 2.21.2 that a downed player is never moved. He goes the way a downed bot goes
+  (`Surgery.Needs.Evaluate`); what is his alone is in `Surgery.CarryPlayers.cs`. Off: the old rule, and a player nearby is asked.
+  Whoever carries him counts as working on him, so `<CareFixes holdround>` keeps vanilla's 120 s round clock from ending the
+  round on the way, and an arrival makes the operating pass look again at once.
+- **`Players` (`Crew/Identity`)**: `Is` (whose character), `Present` (his client is connected), `Able` (up, with a hand, some input in
+  the last 60 s), `Helpless` (down, or his client left: vanilla keeps that body stunned). `WorldState.IsAble` is false for
+  a body whose client left. A helpless body outside or in a deadly room is brought to safety like a downed crew member.
+- **`Party` (`Crew/Identity`)**: people within 20 m (30 m once together) are one party. The water publisher makes one set of
+  offers for it (`Boarding.WaterParty.cs`), the sub alert says its news once with the names (`SubAlert.Groups.cs`).
+- **Down in a wreck or ruin with nobody hostile near**: until 2.25.1 nobody fetched him. Vanilla's first aid stays on its own and
+  docked subs, `OutsideRescue` wants open water, and the water party wanted an enemy. Now it sends one bot, who needs no gun
+  (`Boarding.Water.Fetch`). Not covered: a friendly outpost's rooms (`<Escort outposts>` false counts them as not away).
+- **A player at the patient.** `PlayerWatch.HandsOn` (held, dragged or the health window open) and `Treating` (an item in the last
+  3 s, 15 s with the window open, or CPR). He has a patient who can wait while he treats; an urgent or downed one is treated
+  alongside. His CPR counts for the cut in arrest, the watch and the medic's own trip to the cabinet (`Resuscitation.PlayerCpr.cs`).
+- **An operation a player left open** (`Surgery.LeftOpen.cs`): after 15 s without his touch (45 s while he is in the room) he is asked,
+  8 s later the closing is on the board as a close-only operation; his hands on the patient again take it back.
+- **The pilot.** In port, a life of the crew in our station passes the recall while the sub is docked (`HomeScope.StationGate`), and
+  the pilot hears who is down or still out (`Departure.Pilot.cs`). At sea he hears it when he sails off (`HelmWatch.PlayersOut.cs`).
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and

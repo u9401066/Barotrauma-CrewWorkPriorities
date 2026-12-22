@@ -75,7 +75,9 @@ namespace CrewWorkPriorities
                         StartCpr(__instance, rescuer, patient, "等人送救命品來");
                         return false;
                 }
-                if (patient.Oxygen < 0f || !CprHere(rescuer, patient) || Gives(rescuer, patient)) { return true; }
+                // 2.25.1: a player does the CPR: with nothing to give, vanilla would only take the patient off him for the same CPR.
+                bool byPlayer = PlayerCpr(patient) != null;
+                if ((patient.Oxygen < 0f && !byPlayer) || !CprHere(rescuer, patient) || Gives(rescuer, patient)) { return true; }
                 __instance.SteeringManager?.Reset();
                 __instance.treatmentTimer = 0.5f;
                 StartCpr(__instance, rescuer, patient, FetchFailed(rescuer, patient) ? "剛才去拿東西沒拿到" : "沒有拿得到的東西，原版會放棄");
@@ -101,6 +103,7 @@ namespace CrewWorkPriorities
                 if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || __instance.Abandon || !Ours(__instance, out var rescuer, out var patient)) { return; }
                 // Off to fetch something (Surgery.Transfer lets go first then): no CPR from where it walks.
                 if (__instance.getItemObjective != null || !CprHere(rescuer, patient)) { return; }
+                if (PlayerCpr(patient) is Character player) { LeaveCprTo(player, rescuer, patient); return; }
                 if (rescuer.SelectedCharacter == patient && rescuer.AnimController?.Anim == AnimController.Animation.CPR) { return; }
                 StartCpr(__instance, rescuer, patient, __instance.treatmentTimer > 1f ? "給藥之間" : patient.Oxygen >= 0f ? "原版不會做" : null);
             }
@@ -169,6 +172,7 @@ namespace CrewWorkPriorities
 
         private static void StartCpr(AIObjectiveRescue rescue, Character rescuer, Character patient, string note)
         {
+            if (PlayerCpr(patient) != null) { return; }
             rescuer.SelectCharacter(patient);
             rescuer.AnimController.Anim = AnimController.Animation.CPR;
             rescue.performedCpr = true;
@@ -200,13 +204,13 @@ namespace CrewWorkPriorities
             if (careLog.Count > 64) { foreach (var gone in careLog.Keys.Where(c => c.Removed).ToList()) { careLog.Remove(gone); } }
         }
 
-        /// <summary>Once a second: who is doing CPR on whom (vanilla's or ours: the animation with the patient held).</summary>
+        /// <summary>Once a second: who is doing CPR on whom (vanilla's or ours, 2.25.1 a player's too: the animation with the patient held).</summary>
         private static void SampleCare(double now)
         {
             foreach (var c in Character.CharacterList)
             {
                 if (Config.IsManagedBot(c) && Settings.HoldGuns) { MedicDuty.NoteSaving(c); }
-                if (!Config.IsManagedBot(c) || c.SelectedCharacter is not Character p || c.AnimController?.Anim != AnimController.Animation.CPR) { continue; }
+                if (!(Config.IsManagedBot(c) || Players.Present(c)) || c.SelectedCharacter is not Character p || c.AnimController?.Anim != AnimController.Animation.CPR) { continue; }
                 if (!cprSeen.TryGetValue(p, out var list)) { cprSeen[p] = list = new List<(double, Character)>(); }
                 list.Add((now, c));
                 list.RemoveAll(x => now - x.At > CareSpan);

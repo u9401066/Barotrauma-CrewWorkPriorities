@@ -95,6 +95,9 @@
   <Text file="%ModDir%/Texts/Lines/StationDefence.English.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Options.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
@@ -132,6 +135,7 @@
   <Text file="%ModDir%/Texts/Lines/Cleaning.Japanese.xml" />
   <Text file="%ModDir%/Texts/Lines/BulkHaul.Japanese.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.Japanese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.Japanese.xml" />
   <Text file="%ModDir%/Texts/Lines/Options.Japanese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.Japanese.xml" />
   <Text file="%ModDir%/Texts/Settings/Menu.Japanese.xml" />
@@ -166,6 +170,7 @@
   <Text file="%ModDir%/Texts/Lines/Options.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/BulkHaul.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/StationDefence.Russian.xml" />
+  <Text file="%ModDir%/Texts/Lines/Players.Russian.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.Russian.xml" />
   <Text file="%ModDir%/Texts/Settings/Menu.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Language.English.xml" />

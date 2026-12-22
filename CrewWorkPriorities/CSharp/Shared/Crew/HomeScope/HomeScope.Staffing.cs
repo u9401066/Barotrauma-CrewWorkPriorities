@@ -196,10 +196,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot may take this target where it is: always off the station; in our station while it is home, by <see cref="WhyNotAt"/>.
-        /// <paramref name="capExempt"/> (hotfix 2.22.6.1, H3): the station hands cap doesn't count (a player patient).
+        /// <paramref name="capExempt"/> (hotfix 2.22.6.1, H3): the station hands cap doesn't count (a player patient);
+        /// <paramref name="crewLife"/> (2.25.1): the life is one of the crew's (<see cref="StationGate"/>).
         /// </summary>
-        internal static bool MayWorkAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool capExempt = false) =>
-            WhyNotAt(bot, where, kind, lifeCritical, capExempt: capExempt) == null;
+        internal static bool MayWorkAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool capExempt = false, bool crewLife = false) =>
+            WhyNotAt(bot, where, kind, lifeCritical, capExempt: capExempt, crewLife: crewLife) == null;
 
         /// <summary>
         /// Why a managed bot doesn't take a target in our station now (null: it may): the gate (<see cref="StationGate"/>) on
@@ -207,7 +208,7 @@ namespace CrewWorkPriorities
         /// home, and anything while CWP is switched off are never asked. A refusal goes to the console now and then ("[CWP 哨站] X 先不做哨站的…"), unless
         /// <paramref name="quiet"/> (a dispatcher asking about every bot says its own one line instead).
         /// </summary>
-        internal static string WhyNotAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool quiet = false, bool capExempt = false)
+        internal static string WhyNotAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool quiet = false, bool capExempt = false, bool crewLife = false)
         {
             if (!Config.Enabled || bot == null || where == null || Station == null || where != Station || !IsHome(where) || !bot.IsBot || !Config.IsManagedBot(bot)) { return null; }
             // 2.23.0 (<HomeFixes stationdefence>): the station is under attack or being cleared: its ordinary upkeep waits.
@@ -232,7 +233,7 @@ namespace CrewWorkPriorities
             // A bot already on a station target keeps it while it is among the first to the cap, and isn't sent off by the watch.
             bool incumbent = stationWorkers.Contains(bot);
             string why = StationGate(lifeCritical, SubHasOpen(kind), incumbent ? WorkersAhead(bot) : stationWorkers.Count, StationCap(SubHasOrdinaryWork, Settings.StationHands),
-                aboardHands, SubWatchFor(WatchHeld(), Settings.SubWatch), SubNeedsHands(), Recall, InStation(bot), incumbent, capExempt);
+                aboardHands, SubWatchFor(WatchHeld(), Settings.SubWatch), SubNeedsHands(), Recall, InStation(bot), incumbent, capExempt, crewLife);
             if (why != null && !quiet) { NoteRefusal(bot, kind, why); }
             return why;
         }
@@ -244,12 +245,16 @@ namespace CrewWorkPriorities
         /// <paramref name="incumbent"/>, <paramref name="onStationJobs"/> counts only the workers who started before it).
         /// Hotfix 2.22.6.1 (H3, &lt;HomeFixes playercare&gt;): <paramref name="capExempt"/> lifts only the cap (a player patient:
         /// 12-18, every bot "哨站已經有 2 人在做" while the player's tamponade rose); the recall, the sub's own work and the sub
-        /// watch still hold, and the caller's tether test runs before this.
+        /// watch still hold, and the caller's tether test runs before this. 2.25.1: a life of our own crew
+        /// (<paramref name="crewLife"/>) passes the recall too: a player seated at the helm in port kept every medic aboard from a
+        /// player dying in the station. The sub is still docked then (the callers ask only while it is), and the pilot is told who is
+        /// down (Departure.Pilot.cs). A resident's life still waits for nobody aboard, so no medic is left behind for one.
         /// </summary>
         internal static string StationGate(bool lifeCritical, bool subOpenSameKind, int onStationJobs, int cap, int aboard, int subWatch, bool subNeedsHands, bool recall, bool inStation,
-            bool incumbent = false, bool capExempt = false)
+            bool incumbent = false, bool capExempt = false, bool crewLife = false)
         {
             if (capExempt) { cap = int.MaxValue; }
+            if (lifeCritical && crewLife) { return null; }
             if (lifeCritical) { return MayStaff(true, onStationJobs, cap, aboard, subWatch, subNeedsHands, recall, inStation) ? null : "要開船了，只有已經在哨站的人做"; }
             if (recall) { return "要開船了"; }
             if (subOpenSameKind) { return "船上還有同類的工作，船先"; }

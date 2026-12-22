@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (objective.Succeeded)
             {
-                if (!patient.IsIncapacitated) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
+                if (!Players.Helpless(patient)) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
                 string room = patient.CurrentHull != null ? Storage.HullName(patient.CurrentHull) : "船內";
                 if (run.Machine)
                 {

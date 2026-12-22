@@ -57,7 +57,8 @@ namespace CrewWorkPriorities
                     // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers);
                     // recheck 5 (r5a-1): so is a downed one the Extract publisher answers.
                     bool board = Boarding.Water.Answered(charge) || Extract.Covers(charge);
-                    if ((why != null) == board) { continue; }
+                    // 2.25.1: someone only to be brought home, nobody hostile near: the old rule never asked for that.
+                    if ((why != null) == board || Boarding.Water.Fetching(charge)) { continue; }
                     disagreeNow.Add(charge);
                     if (!disagreeing.Add(charge)) { continue; }
                     Boarding.Water.NoteDiff();

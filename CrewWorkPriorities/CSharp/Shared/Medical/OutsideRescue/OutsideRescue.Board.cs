@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
                 if (runs.ContainsKey(patient) || jobs.ContainsKey(patient) || !IsCandidate(patient, out _)) { continue; }
                 if (cooldowns.TryGetValue(patient, out var cooldown) && now < cooldown.Until) { continue; }
                 // Only what the crew knows about; someone dragging the patient already has them; escorts out there handle it.
-                if (!(Awareness.Known(Awareness.Kind.Patient, patient) || OnRadio(patient)) || patient.SelectedBy != null || Escort.Handles(patient)) { continue; }
+                if (!CrewKnows(patient) || patient.SelectedBy != null || Escort.Handles(patient)) { continue; }
                 Begin(patient, machine, now);
             }
             if (runList.Count == 0) { return; }
@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
             var patient = run.Patient;
             if (run.Machine != machine) { End(run, RunEnd.Cancelled, "出艙救援換路的設定改了"); return; }
             if (patient.Removed || patient.IsDead) { End(run, RunEnd.Over, "傷患已經死亡"); return; }
-            if (!patient.IsIncapacitated) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
+            if (!Players.Helpless(patient)) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
             // Consolidation review walk-1/fresh-1: a rescuer knocked down has its lease's end taken now (the spot where it went
             // down, back to Waiting with a hostile near), not 2+ s later while the board grants the next one into the hostile.
             Settle(run);

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.1 bot lines for several players (names in the line, one line per event). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- Names -->
+  <cwpline.players.more>[list] (всего [n])</cwpline.players.more>
+  <!-- The helm and the departure: who is still outside. -->
+  <cwpline.helm.playersout>[pilot], не уходи! Еще снаружи: [list].</cwpline.helm.playersout>
+  <cwpline.departure.pilot.down>[pilot], не отчаливай! Лежат снаружи и еще не на борту: [list].</cwpline.departure.pilot.down>
+  <cwpline.departure.pilot.players>[pilot], подожди с отплытием. Еще снаружи: [list].</cwpline.departure.pilot.players>
+  <cwpline.departure.inwater>в воде</cwpline.departure.inwater>
+  <cwpline.departure.elsewhere>в другом месте</cwpline.departure.elsewhere>
+  <!-- Someone down in a wreck or ruin with nobody hostile near. -->
+  <cwpline.water.fetch>[charge] лежит снаружи. Иду на помощь, вернемся вместе!</cwpline.water.fetch>
+  <!-- Medicine with a player at the patient. -->
+  <cwpline.care.runner.covered>[player], продолжай реанимацию, я за этим: [item]!</cwpline.care.runner.covered>
+  <cwpline.care.carry.ask>[player], нужна помощь: [patient], без сознания ([room]). Перетащи к койке ([bed]), там мы сможем лечить!</cwpline.care.carry.ask>
+  <cwpline.surgery.left.ask>[player], надрез не зашит: [patient]! Если не продолжишь, его зашьет кто-нибудь из нас.</cwpline.surgery.left.ask>
+  <cwpline.surgery.left.self>[player], твой надрез не зашит. Сейчас кто-нибудь зашьет.</cwpline.surgery.left.self>
+  <!-- Escorts and orders. -->
+  <cwpline.escort.guessed>[player], я по-прежнему тебя сопровождаю. Если приказ был не твой, пусть его отдадут заново.</cwpline.escort.guessed>
+  <cwpline.order.taken>[first], у меня новый приказ от другого игрока: [second]. Сначала выполню его.</cwpline.order.taken>
+  <!-- Answers in the chat. -->
+  <cwpline.purchase.skip.own>Хорошо, без тебя. Еще могут решить через !buy: [others].</cwpline.purchase.skip.own>
+  <cwpline.request.nobots>Сейчас помочь некому: нет ни одного живого бота.</cwpline.request.nobots>
+  <!-- Danger, to the player it is about. -->
+  <cwpline.meltdown.late>[list], реактор вот-вот взорвется! Не подходить: [room]!</cwpline.meltdown.late>
+  <cwpline.combat.guard.inlane>[shooter] хочет стрелять ([turret]), а ты перед стволом. Отойди!</cwpline.combat.guard.inlane>
+</infotexts>

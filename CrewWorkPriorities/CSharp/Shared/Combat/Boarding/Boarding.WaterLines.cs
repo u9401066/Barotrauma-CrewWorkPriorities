@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
             {
                 var by = EscortOf(charge);
                 if (by == null) { return; }
-                Speech.Say(by, Talk.Alert, Topic.Escort, Lines.Get("water.ask", "[charge]被[n]個敵人圍住，請求支援！", ("charge", charge.DisplayName), ("n", n.ToString())),
+                Speech.Say(by, Talk.Alert, Topic.Escort, Lines.Get("water.ask", "[charge]被[n]個敵人圍住，請求支援！", ("charge", Who(charge)), ("n", n.ToString())),
                     $"cwpreinforceask{charge.ID}", null, stake, 30f, crew: true);
             }
 
@@ -210,14 +210,14 @@ namespace CrewWorkPriorities
                         ep.DeadNoted = now;
                         Journal.Note(Tag, $"{charge.Name} {PlaceWords(charge)}，派不出人：{dead.Reason}", always: true);
                     }
-                    if (!PlayerWatch.IsHuman(charge) || charge.IsIncapacitated || now - dead.Since < NobodyAfter || now - ep.NobodySaid < NobodyEvery) { continue; }
+                    if (!Players.Is(charge) || Players.Helpless(charge) || now - dead.Since < NobodyAfter || now - ep.NobodySaid < NobodyEvery) { continue; }
                     // APPROX (A35): the enemy-vessel line that said "stay inside" is taken as said when the StayInside window opened.
                     if (dead.Reason == HazardMap.BarredOutside && now - stayOpenedAt < StaySaidWindow) { continue; }
                     var speaker = Speaker(charge);
                     if (speaker == null) { continue; }
                     ep.NobodySaid = now;
                     if (Speech.Say(speaker, Talk.Alert, Topic.Escort, Lines.Get("water.nobody", "[player]，船上派不出人去支援你（[why]），先往船上撤！",
-                        ("player", charge.DisplayName), ("why", SaidWhy(dead, ep))), $"cwpwaternobody{charge.ID}", $"water:{charge.ID}", Speech.LifeWarning, 60f))
+                        ("player", Who(charge)), ("why", SaidWhy(dead, ep))), $"cwpwaternobody{charge.ID}", $"water:{charge.ID}", Speech.LifeWarning, 60f))
                     {
                         Nobody++;
                     }
@@ -333,7 +333,8 @@ namespace CrewWorkPriorities
                 var stake = lease.Offer.Stake;
                 float cap = Risk.Cap(WorkClass.Life, stake.Lives * stake.Q, Weights.Default);
                 Journal.Note(Tag, $"{charge.Name} {PlaceWords(charge)}（敵人：{ThreatWords(charge)}，q {stake.Q:0.00}）→ {bot.Name} 跟出去（自身風險 {risk:0.00}，上限 {cap:0.00}）", always: true);
-                Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", charge.DisplayName)),
+                Speech.Say(bot, Talk.Report, Topic.Escort, cover.Fetch ? Lines.Get("water.fetch", "[charge]倒在外面，我去把人帶回來！", ("charge", charge.DisplayName))
+                    : Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", Who(charge))),
                     $"cwpreinforce{bot.ID}", null, stake, 30f, fresh: true);
             }
 

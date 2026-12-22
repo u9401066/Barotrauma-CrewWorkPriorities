@@ -67,9 +67,11 @@ namespace CrewWorkPriorities
             var subFacts = new List<Fact>();
             var stationFacts = new List<Fact>();
             int level = -1, stationLevel = -1;
+            listeners.Clear();
+            calmed.Clear();
             foreach (var player in Character.CharacterList)
             {
-                if (player.IsBot || player.Removed || player.IsDead || !player.IsHuman || !player.OnOurTeam()) { continue; }
+                if (!Players.Present(player) || !Sides.IsCrew(player)) { continue; }
                 CheckPromise(player, now);
                 var watch = Watch(player);
                 said.TryGetValue(player, out var last);
@@ -91,7 +93,6 @@ namespace CrewWorkPriorities
                 }
                 bool aboutSub = watch != Place.OnSub;
                 int heard = Heard(watch == Place.Away, watch == Place.InStation, level, stationLevel);
-                var news = watch == Place.Away ? parts.Concat(stationParts.Select(p => $"哨站{p}")).ToList() : aboutSub ? parts : stationParts;
                 string where = aboutSub ? "船上" : "哨站";
                 if (heard == 0)
                 {
@@ -107,19 +108,22 @@ namespace CrewWorkPriorities
                         if (!promised.ContainsKey(player)) { promised[player] = now; }
                         SpeakTo(player, Talk.Report, Lines.Get("combat.alert.holding", "[player]，[where]穩住了，你撐著，[name]過去了。",
                             ("player", player.DisplayName), ("where", aboutSub ? Lines.Get("combat.alert.where.sub", "船上") : Lines.Get("combat.alert.where.station", "哨站")),
-                            ("name", helper.DisplayName)), "cwpawayok", 30f);
+                            ("name", helper.DisplayName)), $"cwpawayhold{player.ID}", 30f);
                         Log.Key(LogArea.Combat, $"[CWP 船況] → {player.Name}：{where}穩住了，他倒下或命危 → 不說「穩定下來」，說 {helper.Name} 過去了（stableline）", Color.LightGreen);
                     }
-                    else if (last.Level >= 1)
-                    {
-                        SpeakTo(player, Talk.Report, $"{player.DisplayName}，{where}的狀況穩定下來了。", "cwpawayok", 30f);
-                        Log.Line($"[CWP 船況] → {player.Name}：{where}的狀況穩定下來了", Color.LightGreen);
-                    }
+                    else if (last.Level >= 1) { calmed.Add((player, aboutSub)); }
                     said.Remove(player);
                     continue;
                 }
-                var facts = watch == Place.Away ? subFacts.Concat(stationFacts).ToList() : aboutSub ? subFacts : stationFacts;
-                Report(player, last, heard, news, facts, aboutSub, watch, now);
+                listeners.Add(new Listener(player, last, heard, watch));
+            }
+            // 2.25.1: one line per party (SubAlert.Groups.cs).
+            SayCalm();
+            foreach (var group in Groups())
+            {
+                bool away = group[0].Watch == Place.Away, onSub = group[0].Watch == Place.OnSub;
+                Report(group, away ? parts.Concat(stationParts.Select(p => $"哨站{p}")).ToList() : onSub ? stationParts : parts,
+                    away ? subFacts.Concat(stationFacts).ToList() : onSub ? stationFacts : subFacts, now);
             }
             foreach (var gone in said.Keys.Where(c => c.Removed || c.IsDead).ToList()) { said.Remove(gone); }
         }
@@ -184,29 +188,6 @@ namespace CrewWorkPriorities
             if (!HomeScope.Joined || HomeScope.Station == null) { return Place.None; }
             if (HomeScope.InStation(player)) { return Place.InStation; }
             return WorldState.IsAboard(player, Submarine.MainSub) ? Place.OnSub : Place.None;
-        }
-
-        /// <summary>Says the news if it got worse, or again after a while.</summary>
-        private static void Report(Character player, Said last, int level, List<string> parts, List<Fact> facts, bool aboutSub, Place watch, double now)
-        {
-            if (last != null) { last.QuietSince = double.NaN; }
-            string text = string.Join("、", parts);
-            // Worse = a higher level than the last report (a dip and back within the quiet time doesn't count).
-            bool worse = last == null || level > last.Level;
-            double repeat = level >= 2 ? RepeatUrgent : RepeatWarn;
-            if (!worse && (now - last.Time < repeat || (text == last.Text && level < 2))) { return; }
-            said[player] = new Said { Level = level, Time = now, Text = text, Sub = aboutSub };
-            var speaker = Speaker(player);
-            bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
-            string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
-            string line = PhraseBook.Text($"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}");
-            // alerttell: the news goes out on the speaker's radio whether or not its chat line shows (<Speech mute="船況">, talk
-            // off or a gap only hide the words from the player): the crew learns the same as with the line said.
-            bool spoken = speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f);
-            if (speaker != null && (spoken || Speech.CanSpeak(speaker))) { Told(speaker, facts, now, muted: !spoken); }
-            string at = watch == Place.Away ? "在外面" : watch == Place.InStation ? "在哨站" : "在船上";
-            Log.Line($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
-                level >= 2 ? Color.Orange : Color.LightBlue);
         }
 
         /// <summary>

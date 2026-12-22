@@ -27,6 +27,8 @@ namespace CrewWorkPriorities
         private const float TreatReach = 200f;
         /// <summary>A treatment counts this many seconds after it was applied.</summary>
         private const float TreatWindow = 3f;
+        /// <summary>2.25.1: and this long while the player still has the patient (vanilla selects whose health window is open): reading, choosing the next item.</summary>
+        private const float OpenWindow = 15f;
 
         /// <summary>
         /// The players' observed damage-control work counts (Dispatch: a player welding a breach is one welder fewer to send, a
@@ -41,8 +43,8 @@ namespace CrewWorkPriorities
         /// <summary>The last treatment each player applied: to whom and when (game seconds).</summary>
         private static readonly Dictionary<Character, (Character Patient, double At)> treated = new Dictionary<Character, (Character, double)>();
 
-        /// <summary>A human player's living character (the one definition: IsPlayer, human, alive, not removed).</summary>
-        public static bool IsHuman(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
+        /// <summary>A human player's living character (<see cref="Players.Is"/>), also one whose client left: never leased. What a player does is read of those present.</summary>
+        public static bool IsHuman(Character c) => Players.Is(c);
 
         /// <summary>What the player is doing now (with the grace).</summary>
         public static PlayerDoing Doing(Character player)
@@ -86,7 +88,7 @@ namespace CrewWorkPriorities
             if (item == null) { return null; }
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHuman(c)) { continue; }
+                if (!Players.Present(c)) { continue; }
                 if (Works(c.SelectedItem, item) || Works(c.SelectedSecondaryItem, item)) { return c; }
             }
             return null;
@@ -113,7 +115,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The player treating this patient: doing CPR on it now, or having applied a treatment to it within the last 3 s
-        /// while within about 2 m (<see cref="NoteTreatment"/>). Holding or dragging alone is not treating (<see cref="Holding"/>).
+        /// while within about 2 m (<see cref="NoteTreatment"/>), 15 s while he still has hold of it or its health window open.
+        /// Holding alone is not treating (<see cref="HandsOn"/>).
         /// </summary>
         public static Character Treating(Character patient)
         {
@@ -121,11 +124,38 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHuman(c)) { continue; }
+                if (!Players.Present(c)) { continue; }
                 if (c.SelectedCharacter == patient && c.AnimController?.Anim == AnimController.Animation.CPR) { return c; }
-                if (treated.TryGetValue(c, out var t) && t.Patient == patient && now - t.At <= TreatWindow && Near(c, patient)) { return c; }
+                if (treated.TryGetValue(c, out var t) && t.Patient == patient && now - t.At <= (c.SelectedCharacter == patient ? OpenWindow : TreatWindow) && Near(c, patient)) { return c; }
             }
             return null;
+        }
+
+        /// <summary>
+        /// The player who has this patient in his hands: held, dragged, or with the health window open (vanilla selects the
+        /// character for each of them); null: none. Asked from the player's side: the patient's own SelectedBy is put aside while a
+        /// bot works alongside (FirstAidRules.Held). No allocation. 2.25.1.
+        /// </summary>
+        public static Character HandsOn(Character patient)
+        {
+            if (patient == null) { return null; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.SelectedCharacter == patient && c != patient && Players.Present(c)) { return c; }
+            }
+            return null;
+        }
+
+        /// <summary>The player who last gave <paramref name="patient"/> something, and when (null: none this round). 2.25.1.</summary>
+        public static Character LastTreated(Character patient, out double at)
+        {
+            at = double.NegativeInfinity;
+            Character who = null;
+            foreach (var pair in treated)
+            {
+                if (pair.Value.Patient == patient && pair.Value.At > at) { (who, at) = (pair.Key, pair.Value.At); }
+            }
+            return who;
         }
 
         /// <summary>

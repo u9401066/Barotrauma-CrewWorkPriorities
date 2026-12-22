@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
-  <cwpline.vessel.board>我跟你上敵船，掩護你！</cwpline.vessel.board>
+  <cwpline.vessel.board>[player]，我跟你上敵船，掩護你！</cwpline.vessel.board>
   <cwpline.vessel.extract>我去把[name]從敵船拖回來！</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room]太危險了（[why]），我先退出來！</cwpline.vessel.abort>
   <cwpline.vessel.retreat>這裡太危險，我先回船上。</cwpline.vessel.retreat>

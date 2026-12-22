@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         /// is not made (no bed, nobody can operate now, a fight, away from home), as its own line (<see cref="Renew"/>):
         /// renewing the needle needs no surgeon. Only under fire it waits.
         /// </summary>
-        private static void Players(double now)
+        private static void CallPlayers(double now)
         {
             foreach (var p in Character.CharacterList)
             {

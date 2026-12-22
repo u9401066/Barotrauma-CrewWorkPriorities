@@ -108,8 +108,12 @@ namespace CrewWorkPriorities
                     if (detail.Length > 0) { logged.Append('：').Append(detail); }
                     logged.Append('）');
                 }
+                // 2.25.1: a player who isn't in the port is named with where he is.
+                var place = why == WhyId.None ? Elsewhere(c) : "";
+                if (!place.IsEmpty) { logged.Append('（').Append(place.Zh).Append('）'); }
                 if (i >= SpokenNames) { continue; }
-                string item = why == WhyId.None ? c.Name : Lines.Get("departure.who", "[name]（[why]）", ("name", c.Name), ("why", WhyWords.Person(why)));
+                string words = why == WhyId.None ? place.Said : WhyWords.Person(why);
+                string item = words.Length == 0 ? c.Name : Lines.Get("departure.who", "[name]（[why]）", ("name", c.Name), ("why", words));
                 string joined = i == 0 ? item : Lines.Get("board.list", "[a]、[b]", ("a", spoken.ToString()), ("b", item));
                 spoken.Clear().Append(joined);
             }
@@ -133,7 +137,7 @@ namespace CrewWorkPriorities
         private static WhyId ReasonOf(Character c, double now, out string detail)
         {
             detail = "";
-            if (c.IsIncapacitated || c.IsUnconscious) { return WhyId.Downed; }
+            if (Players.Helpless(c) || c.IsUnconscious) { return WhyId.Downed; }
             var lease = Leases.Of(c);
             bool hasJob = recallJobs.TryGetValue(c, out var job);
             // Review departure-5, audit departure-4: still walking under its recall job is on the way, also when hurt.

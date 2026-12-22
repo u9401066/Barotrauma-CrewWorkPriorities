@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Japanese" nowhitespace="true">
-  <cwpline.vessel.board>一緒に乗り込みます、援護は任せて！</cwpline.vessel.board>
+  <cwpline.vessel.board>[player]、一緒に乗り込みます、援護は任せて！</cwpline.vessel.board>
   <cwpline.vessel.extract>[name]を敵艦から引きずり戻してきます！</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room]は危険すぎます（[why]）、引き返します！</cwpline.vessel.abort>
   <cwpline.vessel.retreat>ここは危険すぎます、自分たちの艦に戻ります。</cwpline.vessel.retreat>

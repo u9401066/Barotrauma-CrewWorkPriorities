@@ -14,13 +14,13 @@
   <cwpline.request.craftstay>[item] ×[n] 排进加工了，做好放在加工台（工作板没开，没办法送）。</cwpline.request.craftstay>
   <cwpline.request.orderlost>做好的 [item] 没办法送过去，在加工台或柜子里找找。</cwpline.request.orderlost>
   <cwpline.request.dip>（这是出港要用的，之后会补）</cwpline.request.dip>
-  <cwpline.request.done>[item] ×[n] 放进你背包了。</cwpline.request.done>
+  <cwpline.request.done>[player]，[item] ×[n] 放进你背包了。</cwpline.request.done>
   <cwpline.request.expired>[item] 等太久了，先取消；需要再叫一次。</cwpline.request.expired>
   <cwpline.request.fabask>要做什么？!缺 潜水服</cwpline.request.fabask>
   <cwpline.request.fabgo>我去拿 [lack]。</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>加工台缺料送过去没开（&lt;HomeFixes fabhelp&gt;）。</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item] 的材料都齐了。</cwpline.request.fabnone>
-  <cwpline.request.feet>背包满了，[item] ×[n] 放在你脚边。</cwpline.request.feet>
+  <cwpline.request.feet>[player]，背包满了，[item] ×[n] 放在你脚边。</cwpline.request.feet>
   <cwpline.request.few>[item] 只找到 [n] 个，先送这些。</cwpline.request.few>
   <cwpline.request.gone>[item] 不见了。</cwpline.request.gone>
   <cwpline.request.have>[item] 已经拿到了。</cwpline.request.have>

@@ -236,6 +236,13 @@ namespace CrewWorkPriorities
                 Finish(false, null, false);
                 return true;
             }
+            // 2.25.1: a player took them, or only opened their health window: the job waits for him, without a failure.
+            if (PlayerWatch.HandsOn(Patient) is Character player)
+            {
+                if (!keepHold) { MarkHanded($"{player.Name} 在處理病人"); }
+                Finish(false, null, false);
+                return true;
+            }
             if (Patient.SelectedBy != null && Patient.SelectedBy != character)
             {
                 Fail($"{Patient.SelectedBy.Name} 抓著病人", false);

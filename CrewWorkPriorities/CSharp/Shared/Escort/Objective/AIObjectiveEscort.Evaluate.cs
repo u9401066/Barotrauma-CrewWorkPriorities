@@ -31,28 +31,9 @@ namespace CrewWorkPriorities
         }
 
         private double noSuitUntil;
-        private double resolveRetry;
         private double holdSince = double.NaN;
         private double homeRetry;
         private bool noHome;
-
-        /// <summary>
-        /// A campaign save restores orders while characters spawn, so the giver may not exist yet. Single player: the
-        /// controlled character; multiplayer: the only player on the bot's team (with several it can't be told apart).
-        /// </summary>
-        private void ResolveCharge()
-        {
-            Character found = null;
-            if (GameMain.NetworkMember == null) { found = Character.Controlled; }
-            else
-            {
-                var players = Character.CharacterList.Where(c => !c.IsBot && !c.IsDead && !c.Removed && c.TeamID == character.TeamID).ToList();
-                if (players.Count == 1) { found = players[0]; }
-            }
-            if (found == null || found == character || found.TeamID != character.TeamID) { return; }
-            Charge = found;
-            Escort.Log(character, $"找回陪同對象：{found.Name}（{Escort.RoleName(Role)}）");
-        }
 
         private float OrderPriority => Auto ? Escort.ReinforcePriority : objectiveManager.IsOrder(this)
             ? Math.Max(objectiveManager.GetOrderPriority(this), AIObjectiveManager.LowestOrderPriority)
@@ -68,7 +49,7 @@ namespace CrewWorkPriorities
             if (Charge == null && now >= resolveRetry)
             {
                 resolveRetry = now + 5.0;
-                ResolveCharge();
+                ResolveCharge(now);
             }
             var charge = Charge;
             if (!started)
@@ -82,6 +63,12 @@ namespace CrewWorkPriorities
                     : Auto ? $"自行出艙陪同 {charge.Name}（船員自己派的，不是玩家命令；{Escort.RoleName(Role)}）"
                     : $"接到 {charge.Name} 的陪同出艙指令（{Escort.RoleName(Role)}）", charge == null ? Color.Orange : Color.LightGreen);
             }
+            if (charge != null && (charge.Removed || charge.IsDead) && now >= resolveRetry)
+            {
+                resolveRetry = now + 5.0;
+                if (FollowRespawn()) { charge = Charge; }
+            }
+            if (Compat.ClientOf(charge) is { } client) { chargeClient = client.Name; }
             if (charge == null || charge.Removed || charge.IsDead)
             {
                 if (phase != Phase.Idle && charge != null) { Escort.Log(character, $"陪同對象 {charge.Name} 已經不在了 → 停止陪同，回去工作", Color.Orange); }

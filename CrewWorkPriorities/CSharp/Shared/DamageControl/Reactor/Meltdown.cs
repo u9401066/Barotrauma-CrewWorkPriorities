@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
             /// <summary>The one saving it: the only one in the blast who stays past the walk out (<see cref="MustLeave"/>).</summary>
             public Character Saver;
             public bool Warned;
+            /// <summary>2.25.1: the players who heard the warning while they were in the blast; one who comes near later hears it too.</summary>
+            public readonly HashSet<Character> Heard = new HashSet<Character>();
             public readonly StallWatch Stall = new StallWatch();
             public readonly List<string> Evacuated = new List<string>();
         }
@@ -188,10 +190,10 @@ namespace CrewWorkPriorities
                 run.Plan = plan;
             }
             // The players near it only get the warning.
-            if (!run.Warned && Character.CharacterList.Any(c => !c.IsDead && !c.IsBot && c.OnOurTeam() && Threatened(c, item, run)))
-            {
-                Warn(item, run, Speech.Anyone());
-            }
+            var near = Character.CharacterList.Where(c => Players.Present(c) && Sides.IsCrew(c) && !run.Heard.Contains(c) && Threatened(c, item, run)).ToList();
+            if (near.Count == 0) { return; }
+            if (run.Warned) { WarnLate(item, near); } else { Warn(item, run, Speech.Anyone()); }
+            run.Heard.UnionWith(near);
         }
 
         /// <summary>
@@ -298,6 +300,11 @@ namespace CrewWorkPriorities
             Speech.Say(speaker, Talk.Alert, Topic.Damage, $"反應爐要爆了，離開{room}一帶！", $"cwpmeltdown{item.ID}", $"meltdown:{item.ID}", Speech.LifeWarning,
                 120f, crew: true, fresh: true);
         }
+
+        /// <summary>2.25.1: players who came into the blast after the warning: said again, to them by name.</summary>
+        private static void WarnLate(Item item, List<Character> players) =>
+            Speech.Say(Speech.Anyone(), Talk.Alert, Topic.Damage, Lines.Get("meltdown.late", "[list]，反應爐要爆了，別靠近[room]！", ("list", Party.Names(players)), ("room", Storage.HullName(item.CurrentHull))),
+                $"cwpmeltdown{item.ID}:{players[0].ID}", null, Speech.LifeWarning, 60f, fresh: true);
 
         private static void End(Item item, string why)
         {

@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The player is still someone to bring things to: alive, connected, on our team.</summary>
         private static bool Here(Character player) =>
-            player != null && !player.Removed && !player.IsDead && !Compat.Disconnected(player) && player.OnOurTeam();
+            Players.Present(player) && Sides.IsCrew(player);
 
         /// <summary>Round start: an empty book.</summary>
         private static void ResetBook()

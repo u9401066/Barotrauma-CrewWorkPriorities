@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
             if (Config.IsManagedBot(bot) && !RescueGate.Allows(bot, patient)) { return ("gate", RescueGate.Explain(bot, patient)); }
             if (bot != patient && Triage.Held(patient)) { return ("held", "停滯或刻意保留"); }
             if (bot != patient && HomeScope.Station != null && patient.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
-                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, life, FirstAidRules.StationCapExempt(patient))) { return ("station", "哨站的病人，不在這個 bot 的範圍"); }
+                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, life, FirstAidRules.StationCapExempt(patient), Sides.IsCrew(patient))) { return ("station", "哨站的病人，不在這個 bot 的範圍"); }
             if (bot != patient && Roster.TetherBlocks(bot, patient.CurrentHull, life)) { return ("tether", "崗位不能離開"); }
             if (bot != patient && !Patients.TreatAllows(bot, patient)) { return ("board", "工作板派給別人治療"); }
             return null;

@@ -186,7 +186,11 @@ namespace CrewWorkPriorities
             var state = MachineState;
             // Who is outside is asked every docked second (review departure-1: also in Idle, so an undock nobody announced still
             // names who stayed); after the undock the last scan stands. No allocation (ScanOutside).
-            if (docked != null) { ScanOutside(state); }
+            if (docked != null)
+            {
+                ScanOutside(state);
+                TellPilot(player, state);
+            }
             double helmFor = double.IsNaN(helmSince) ? 0 : now - helmSince;
             double noHelmFor = double.IsNaN(noHelmSince) ? 0 : now - noHelmSince;
             bool helmAfterEnd = !double.IsNaN(helmSince) && helmSince >= recallEndedAt;
@@ -263,6 +267,7 @@ namespace CrewWorkPriorities
         private static void EndRecall(DepartureState from, string why, double now)
         {
             recallEndedAt = now;
+            pilotHeard.Clear();
             if (from is not (DepartureState.Recalling or DepartureState.Missing)) { return; }
             Log.Detail(LogArea.Home, $"[CWP 出港] 召回結束：{why}{(outside.Count > 0 ? $"｜還在船外 {outside.Count} 人" : "")}");
             outside.Clear();
@@ -313,7 +318,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed && c.OnOurTeam() && c.SelectedItem?.GetComponent<Steering>() != null &&
+                if (Players.Present(c) && Sides.IsCrew(c) && c.SelectedItem?.GetComponent<Steering>() != null &&
                     WorldState.IsCrewSub(c.SelectedItem.Submarine))
                 {
                     return c;
@@ -330,6 +335,7 @@ namespace CrewWorkPriorities
             port = null;
             portName = "";
             readyWithoutHelm = 0;
+            pilotHeard.Clear();
             boardOffSaid = false;
             machine?.Reset();
         }

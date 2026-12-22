@@ -451,6 +451,25 @@ none of this has run in a game.
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.
 
+### What to look at in the first 2.25.1 session with two players (A and B)
+
+Written from the code, not played. Alone, only the rows marked (alone) can happen.
+
+| Do | Look for |
+| --- | --- |
+| (alone) Go down at home with bots aboard | First aid first; `[CWP 病床] … 把 … 拖到 … 的病床旁`; the round clock is held (`[CWP 急救] 回合鐘`); an operation by the bed. `carryplayers` off: `是玩家（<Surgery carryplayers> 關著，就地處理）`. |
+| (alone) Go down in a wreck or ruin, no enemy near, no escort | `接回倒下的 …`, the bot's line "is down out there", dragged home |
+| Swim out side by side near monsters | One offer `船外支援 A、B`, two guards in all |
+| Both outside while the sub gets a breach | One line with both names, and one "calm again" |
+| A in the station, B at the helm for 8 s; A goes down | A medic goes from the sub; B hears that A is down |
+| A swims while B casts off or sails | B hears A's name |
+| A treats an awake bot with the health window open | The medic keeps off while A gives items, comes back 15 s after the last one, no 60 s pause |
+| A does CPR on a downed bot | The medic doesn't do the same CPR: it gives items or goes for them |
+| A cuts a bot open and walks off | 15 s: A is asked; 8 s later a bot closes |
+| A's client leaves while outside | His body is brought in like a downed one |
+| A orders a bot, then B orders the same bot | The bot tells A |
+| B stands in front of A's turret | A's shot is held and B is told privately; `laneplayers` off: the shot goes |
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

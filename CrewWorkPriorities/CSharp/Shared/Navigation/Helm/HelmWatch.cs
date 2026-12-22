@@ -77,12 +77,10 @@ namespace CrewWorkPriorities
             ResetAscend();
             ResetChurn();
             ResetNoGrant();
+            ResetPlayersOut();
         }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
-
-        /// <summary>A real player (not a monster: vanilla's IsBot is false for every non-human AI).</summary>
-        private static bool IsHumanPlayer(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
 
         /// <summary>A player is steering right now: the watch steps back at once (priority 0) instead of a second later.</summary>
         public static bool PlayerAtHelm() => PlayerAt() != null;
@@ -95,7 +93,7 @@ namespace CrewWorkPriorities
         {
             if (helm == null) { return null; }
             if (On && PlayerWatch.AtItem(helm.Item) is Character p) { return p; }
-            return Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && AtHelm(c));
+            return Character.CharacterList.FirstOrDefault(c => Players.Present(c) && AtHelm(c));
         }
 
         public static void Update()
@@ -129,6 +127,7 @@ namespace CrewWorkPriorities
                 Unpublish();
                 Forced(HandOver.Order);
                 Release($"{player.Name} 接手駕駛", helmsman != null ? $"{player.DisplayName}來開了，我回去工作。" : null);
+                TellPilot(player, mainSub, now);
                 return;
             }
             // A bot the player ordered to the helm already steers.
@@ -141,7 +140,9 @@ namespace CrewWorkPriorities
                 Release($"{ordered.Name} 奉命駕駛", null);
                 return;
             }
-            var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.OnOurTeam() && !WorldState.Unplaced(c) && !WorldState.IsAboard(c, mainSub)) : null;
+            // 2.25.1: every player outside, the most pressing first (his air is the helm's clock).
+            if (Settings.Outside) { ReadPlayersOut(mainSub); } else { playersOut.Clear(); }
+            var outside = playersOut.FirstOrDefault();
             PlayerOutside = outside != null;
             bool manual = !helm.AutoPilot;
             bool moving = mainSub.Velocity.Length() > Settings.Speed;
@@ -158,7 +159,7 @@ namespace CrewWorkPriorities
             Hold(mainSub, outside, now);
             // A crisis needs every hand (the autopilot holds on its own); don't send someone just to call them back.
             bool crisis = DamageControl.Level >= 2 && !WorldState.InCombat;
-            string why = outside != null ? $"{outside.Name} 在船外" : "玩家離開駕駛台、船還在動";
+            string why = outside != null ? $"{OutNames()} 在船外" : "玩家離開駕駛台、船還在動";
             // 2.21.0: the helm on the work board while it needs a hand (the board picks who goes: Granted).
             if (Settings.Crew && !crisis) { Publish(outside, why, now); }
             else { Unpublish(); }

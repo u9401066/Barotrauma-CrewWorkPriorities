@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Russian" nowhitespace="false">
-  <cwpline.vessel.board>Иду на абордаж с тобой, прикрою!</cwpline.vessel.board>
+  <cwpline.vessel.board>[player], иду на абордаж с тобой, прикрою!</cwpline.vessel.board>
   <cwpline.vessel.extract>Вытащу с вражеской подлодки: [name]!</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room]: слишком опасно ([why]), отхожу!</cwpline.vessel.abort>
   <cwpline.vessel.retreat>Здесь слишком опасно, возвращаюсь на нашу подлодку.</cwpline.vessel.retreat>

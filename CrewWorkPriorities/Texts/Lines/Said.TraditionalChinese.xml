@@ -257,6 +257,7 @@
   <cwptext.0cc4d267>[0] 剛接手，還在準備（covertenure）</cwptext.0cc4d267>
   <cwptext.3ef3efcc>[0] 剛接手（[1] 秒內不換人，covertenure）</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.3bb8aae8>接回倒下的 [0]（[1]）</cwptext.3bb8aae8>
   <cwptext.a93fdf56>不需要再派人</cwptext.a93fdf56>
   <cwptext.ab820972>船外支援 [0]（[1]）</cwptext.ab820972>
   <cwptext.e303b911>支援人數調低</cwptext.e303b911>
@@ -1075,8 +1076,8 @@
   <cwptext.b8e67664>注意！[0]的[1]一直在放輻射（[2] 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！</cwptext.b8e67664>
   <cwptext.c568cbb9>輻射病</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.7580b023>[0]，再下去我的潛水衣會撐不住（最多 [1] 公尺），我在這裡等你。</cwptext.7580b023>
   <cwptext.81f1ca25>[0]，[1]有[2]，我過不去，在這裡等你！</cwptext.81f1ca25>
-  <cwptext.c1673a51>再下去我的潛水衣會撐不住（最多 [0] 公尺），我在這裡等你。</cwptext.c1673a51>
   <cwptext.dab6c9f5>這裡[0]，我先退出去！</cwptext.dab6c9f5>
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>不明的危險（[0]）</cwptext.133382b3>
@@ -1122,7 +1123,8 @@
   <cwptext.d92c05cf>[0]，我沒子彈了！</cwptext.d92c05cf>
   <cwptext.f9cb01ca>[0]，[1]只夠回船了，現在就回頭吧！</cwptext.f9cb01ca>
   <!-- Exploration/Travel/Travel.Doors.cs -->
-  <cwptext.388d78d4>[0]打不開，[1]。能不能從你那邊打開，或回來帶路？</cwptext.388d78d4>
+  <cwptext.56c0ed19>[0]，[1]打不開，[2]。能不能從你那邊打開，或回來帶路？</cwptext.56c0ed19>
+  <cwptext.72254a85>隊長</cwptext.72254a85>
   <!-- Foundation/Diagnostics/Audit.cs -->
   <cwptext.401b29fa>玩家要求</cwptext.401b29fa>
   <!-- Foundation/Profiles/GearEntry.cs -->
@@ -2240,17 +2242,18 @@
   <!-- Medical/Supplies/BloodBank.Drawing.cs -->
   <cwptext.19fd69e7>[0]，[1]急需輸血、船上沒有能用的血，先借你一袋。</cwptext.19fd69e7>
   <cwptext.3c89714a>緊急徵用：[0]急需輸血、船上沒有能用的血。乘客[1]，跟你借一袋血，抽完會有點虛，不會有危險。</cwptext.3c89714a>
-  <cwptext.3f9cd5f7>你的醫療不到 [0]，自己抽可能抽到 40，會有危險；願意的話請[1]用空血袋幫你抽一袋，抽完交給我。</cwptext.3f9cd5f7>
   <cwptext.5b9e6c58>[0]，血庫的[1]不夠，借你一袋血；之後幾分鐘會有點虛，正常的。</cwptext.5b9e6c58>
   <cwptext.75d108eb>[0]急需輸血，</cwptext.75d108eb>
-  <cwptext.a2dff84d>願意的話自己用一個空血袋抽一袋，抽完交給我。</cwptext.a2dff84d>
-  <cwptext.b41e410f>[0]，[1]缺[2]的血。[3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Follow.cs -->
   <cwptext.0356be55>[0]抽好了，馬上給[1]輸。</cwptext.0356be55>
   <cwptext.0daf0a18>[0]一袋入庫，現在有 [1] 袋。</cwptext.0daf0a18>
   <cwptext.65c8c3f7>剛捐過</cwptext.65c8c3f7>
   <cwptext.7bee8b8e>[0][1]，這次不抽。</cwptext.7bee8b8e>
   <cwptext.8e6f2dd7>現在不適合捐血（[0]）</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Players.cs -->
+  <cwptext.3f9cd5f7>你的醫療不到 [0]，自己抽可能抽到 40，會有危險；願意的話請[1]用空血袋幫你抽一袋，抽完交給我。</cwptext.3f9cd5f7>
+  <cwptext.a2dff84d>願意的話自己用一個空血袋抽一袋，抽完交給我。</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0]，[1]缺[2]的血。[3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Stock.cs -->
   <cwptext.06dd6e28>[0]/[1] 袋</cwptext.06dd6e28>
   <cwptext.0f40fe39>（只有 O-）</cwptext.0f40fe39>
@@ -2313,6 +2316,7 @@
   <cwptext.64523fef>交給 [0] 就地做 CPR</cwptext.64523fef>
   <cwptext.bb460603>[0] 抓著病人</cwptext.bb460603>
   <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.25396d71>[0] 在處理病人</cwptext.25396d71>
   <cwptext.b5c35660>病人已經不在了</cwptext.b5c35660>
   <!-- Medical/Surgery/Surgery.Arrest.cs -->
   <cwptext.78376e46>[0]（沒有人在做 CPR）</cwptext.78376e46>
@@ -2326,15 +2330,16 @@
   <cwptext.0c6cf87b>原本的醫官不在</cwptext.0c6cf87b>
   <cwptext.4da783ca>正在替別人開刀</cwptext.4da783ca>
   <cwptext.573caa6b>[0] 不在（[1]）</cwptext.573caa6b>
+  <cwptext.ad68d727>[0] 開的，沒有縫</cwptext.ad68d727>
   <cwptext.e60bca37>不是能縫合的船員</cwptext.e60bca37>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>等了 [0] 分鐘沒人來開刀，我先回去工作。</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
   <cwptext.15fb6a93>要開刀：[0][1]</cwptext.15fb6a93>
+  <cwptext.3ada593d>[0] 正在處理</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滯袋、船外或不是船員</cwptext.33388bb0>
   <cwptext.398a41a4>在病床旁，但還沒有 safesurgery</cwptext.398a41a4>
-  <cwptext.3ada593d>[0] 正在處理</cwptext.3ada593d>
   <cwptext.3fe45c96>[0]，先急救</cwptext.3fe45c96>
   <cwptext.41fbaa2e>不在病床旁（清醒的人只在病床旁開刀）</cwptext.41fbaa2e>
   <cwptext.438e0bb0>沒有 Neurotrauma（或其他手術模組）</cwptext.438e0bb0>
@@ -2343,8 +2348,8 @@
   <cwptext.72edd195>不在病床旁，昏迷 [0] 不夠深（要 0.5）</cwptext.72edd195>
   <cwptext.909d3fa1>先送到病床旁（有可用的病床）</cwptext.909d3fa1>
   <cwptext.98bfeeb8>[0]，先急救（邊 CPR 邊開刀只在就地開刀）</cwptext.98bfeeb8>
+  <cwptext.9bfcf48a>就地替玩家開刀要昏迷夠深（[0]，要 0.5）</cwptext.9bfcf48a>
   <cwptext.a34f2118>是玩家（要躺上或站到病床、手術台旁，或已經倒下）</cwptext.a34f2118>
-  <cwptext.b7eaa96e>玩家不搬動，就地開刀要昏迷夠深（[0]，要 0.5）</cwptext.b7eaa96e>
   <cwptext.bdc33be7>房間不安全（[0]）</cwptext.bdc33be7>
   <cwptext.f5c6d4a5>身上已有開著的切口（不是 bot 開的），不碰</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
@@ -2619,20 +2624,21 @@
   <cwptext.82698de5>[0]一帶空氣 [1]</cwptext.82698de5>
   <cwptext.9138ff1e>[0]已經是致命水壓</cwptext.9138ff1e>
   <cwptext.c0125a73>[0]將有致命水壓（[1]）</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
+  <cwptext.1feb831c>那邊有人，過去幫忙！</cwptext.1feb831c>
+  <cwptext.41c28124>快回船！</cwptext.41c28124>
+  <cwptext.66f13718>[0]，[1]的狀況穩定下來了。</cwptext.66f13718>
+  <cwptext.bc55e8d2>我們快回船！</cwptext.bc55e8d2>
   <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwptext.01fcb8e8>有 [0] 個敵人（[1]）</cwptext.01fcb8e8>
   <cwptext.0873867a>破洞 [0] 個[1]</cwptext.0873867a>
   <cwptext.09a15a99>沒有動力</cwptext.09a15a99>
   <cwptext.0fb9a888>哨站[0]</cwptext.0fb9a888>
-  <cwptext.1feb831c>那邊有人，過去幫忙！</cwptext.1feb831c>
-  <cwptext.41c28124>快回船！</cwptext.41c28124>
   <cwptext.496ec03b>[0] 人感染畫皮寄生蟲</cwptext.496ec03b>
   <cwptext.49cd2524>[0] 倒地</cwptext.49cd2524>
-  <cwptext.66f13718>[0]，[1]的狀況穩定下來了。</cwptext.66f13718>
   <cwptext.7d84d211>有 [0] 個敵人登艦（[1]）</cwptext.7d84d211>
   <cwptext.83576edb>有人的地方進水（破洞 [0] 個、淹水 [1] 間）</cwptext.83576edb>
   <cwptext.a2717e33>危急（[0]）</cwptext.a2717e33>
-  <cwptext.bc55e8d2>我們快回船！</cwptext.bc55e8d2>
   <cwptext.c88b65a4>、淹水 [0] 間</cwptext.c88b65a4>
   <cwptext.e346cc58>已經有 [0] 人陣亡</cwptext.e346cc58>
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->

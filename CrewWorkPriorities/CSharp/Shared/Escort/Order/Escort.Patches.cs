@@ -148,6 +148,8 @@ namespace CrewWorkPriorities
         {
             /// <summary>The escort order the bot had before (null: none).</summary>
             public AIObjectiveEscort Escort;
+            /// <summary>2.25.1: the player whose order the bot followed before (null: none).</summary>
+            public Character By;
             /// <summary>Minds turned vanilla's line off: ours answers in the postfix.</summary>
             public bool Ack;
         }
@@ -160,6 +162,7 @@ namespace CrewWorkPriorities
         public static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out OrderState __state)
         {
             EscortBefore(__instance, out __state.Escort);
+            __state.By = OrderedBy(___character);
             Minds.SetOrderPrefix(__instance, ___character, ref speak, out __state.Ack);
         }
 
@@ -171,6 +174,7 @@ namespace CrewWorkPriorities
         {
             EscortAfter(__instance, ___character, __state.Escort);
             Minds.SetOrderPostfix(__instance, ___character, order, __result, __state.Ack);
+            TellTaken(___character, __state.By);
             if (___character != null && Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.OrderChanged, ___character.ID, ___character.CurrentHull?.ID ?? 0); }
         }
 

@@ -14,13 +14,13 @@
   <cwpline.request.craftstay>[item] ×[n]: в очереди на изготовление, останется в фабрикаторе (доска задач выключена, принести некому).</cwpline.request.craftstay>
   <cwpline.request.orderlost>Готовый заказ доставить не получилось: [item]. Посмотри в фабрикаторе или в шкафах.</cwpline.request.orderlost>
   <cwpline.request.dip> (это запас на следующий выход, мы его пополним)</cwpline.request.dip>
-  <cwpline.request.done>[item] ×[n]: уже у тебя в инвентаре.</cwpline.request.done>
+  <cwpline.request.done>[player], [item] ×[n]: уже у тебя в инвентаре.</cwpline.request.done>
   <cwpline.request.expired>[item]: ожидание затянулось, просьба снята. Если еще нужно, попроси снова.</cwpline.request.expired>
   <cwpline.request.fabask>Что делаешь? !need divingsuit</cwpline.request.fabask>
   <cwpline.request.fabgo>Принесу: [lack].</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>Помощь у фабрикатора выключена (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item]: все ингредиенты на месте.</cwpline.request.fabnone>
-  <cwpline.request.feet>У тебя полный инвентарь, [item] ×[n] лежит у твоих ног.</cwpline.request.feet>
+  <cwpline.request.feet>[player], у тебя полный инвентарь, [item] ×[n] лежит у твоих ног.</cwpline.request.feet>
   <cwpline.request.few>Нашлось только [n]: [item]. Несу.</cwpline.request.few>
   <cwpline.request.gone>[item]: уже нет.</cwpline.request.gone>
   <cwpline.request.have>[item]: у тебя уже есть.</cwpline.request.have>

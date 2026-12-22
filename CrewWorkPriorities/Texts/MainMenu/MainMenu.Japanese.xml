@@ -22,6 +22,9 @@
   <Crew_x0020_Work_x0020_Priorities.purchase.fuel.Tooltip>燃料棒、バッテリーセル、溶接燃料。\npurchase.fuel　初期値 true</Crew_x0020_Work_x0020_Priorities.purchase.fuel.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.purchase.materials.DisplayName>材料を買う</Crew_x0020_Work_x0020_Priorities.purchase.materials.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.purchase.materials.Tooltip>製作と手術の材料。初期値はオフ：急ぐことはまれで、上限額を使い切ってしまうためです。\npurchase.materials　初期値 false</Crew_x0020_Work_x0020_Priorities.purchase.materials.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.Category.choices.Surgery.DisplayName>あなたの判断 › ベッドと手術</Crew_x0020_Work_x0020_Priorities.Category.choices.Surgery.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.DisplayName>倒れたプレイヤー：ベッドまで運ぶ？</Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.Tooltip>オン（初期値）：あなたが倒れると、ボットはその場で止血と心肺蘇生を行い、運んでも持ちこたえられ、道が安全なら、最寄りのベッドか手術台のそばまで運びます。オフ：運ばずにその場で治療と手術を行い、近くのプレイヤーにだけ運ぶよう頼みます。\nsurgery.carryplayers　初期値 true</Crew_x0020_Work_x0020_Priorities.surgery.carryplayers.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.choices.Consent.DisplayName>あなたの判断 › 手術の同意</Crew_x0020_Work_x0020_Priorities.Category.choices.Consent.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.consent.mode.DisplayName>意識のあるプレイヤー：確認せずに手術する？</Crew_x0020_Work_x0020_Priorities.consent.mode.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.consent.mode.Tooltip>ベッドのそばなら同意（lie、初期値、以前と同じ）：ベッドか手術台のそばにいることを同意とみなします。確認する（ask）：手術のたびに確認し、本人が !operate とだけ入力したときに始めます。!refuse なら行いません。その代わり、返事がなければ手術は行わず、けがが悪化することがあります。危険時のみ（critical）：死亡までの時間が迫っている間は確認せず、それ以外は確認します。意識のない人は返事ができないため、以前と同じように救命します。麻痺していても意識があれば確認します。「プレイヤーのアイテム依頼」がオフだと返事を読めないため、意識がある間は手術しません。その場を離れれば必ず中止します（先に縫合します）。Neurotraumaの鎮痛剤と手術台の条件は変わりません。\nconsent.mode　初期値 lie</Crew_x0020_Work_x0020_Priorities.consent.mode.Tooltip>
@@ -814,6 +817,8 @@
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanerange.Tooltip>combatfixes.lanerange　範囲 20～500　初期値 100</Crew_x0020_Work_x0020_Priorities.combatfixes.lanerange.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.DisplayName>射線の半幅（m）</Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.Tooltip>combatfixes.lanewidth　範囲 0.5～5　初期値 1</Crew_x0020_Work_x0020_Priorities.combatfixes.lanewidth.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.DisplayName>味方が前にいればプレイヤーの砲撃を止める</Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.Tooltip>あなたが砲台を撃つとき、砲の前に味方がいれば、射線が空くまで発射を止めます。オフ：バニラどおりそのまま撃ちます。ボットの砲撃は変わらず止めます。\ncombatfixes.laneplayers　初期値 true</Crew_x0020_Work_x0020_Priorities.combatfixes.laneplayers.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.DisplayName>乗組員の自主的な出動に弾薬を補充</Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.Tooltip>乗組員が自分の判断で（プレイヤーの指示なしに）艦外へ出るとき、手にしている銃の弾薬を補充します。武器は取りません。補充は護衛が終わってから行います。オフ：バニラ（出動時の弾薬補充なし）。\ncombatfixes.armoryammo　初期値 true</Crew_x0020_Work_x0020_Priorities.combatfixes.armoryammo.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.combat.IncidentFixes.DisplayName>戦闘 › 緊急事態の修正</Crew_x0020_Work_x0020_Priorities.Category.combat.IncidentFixes.DisplayName>

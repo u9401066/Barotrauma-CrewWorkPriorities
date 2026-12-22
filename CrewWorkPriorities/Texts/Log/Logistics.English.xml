@@ -106,6 +106,10 @@
   <cwplog.bcc47bd4>Leaving (a): [0] can walk back and has no orders, yet isn't aboard (cause unknown[1])</cwplog.bcc47bd4>
   <cwplog.ce79d4bc>still outside when we left ([0]): [1]</cwplog.ce79d4bc>
   <cwplog.f79414fa>not back ([0] s): [1]</cwplog.f79414fa>
+  <!-- Logistics/Departure/Departure.Pilot.cs -->
+  <cwplog.05ae8554>down out there</cwplog.05ae8554>
+  <cwplog.422a36cf>[0] is told: [1] [2]</cwplog.422a36cf>
+  <cwplog.c0c243ed>players still outside</cwplog.c0c243ed>
   <!-- Logistics/Departure/Departure.Recall.cs -->
   <cwplog.0d236f6e>; [0] under orders aren't called</cwplog.0d236f6e>
   <cwplog.37d3b5b7>Leaving (b): [0] is a player or under orders, yet got the job to come back</cwplog.37d3b5b7>
@@ -296,6 +300,7 @@
   <!-- Logistics/Purchase/Purchase.cs -->
   <cwplog.3356902b>the crew's account</cwplog.3356902b>
   <cwplog.5df20f3a>buying for others</cwplog.5df20f3a>
+  <cwplog.71e2eb6e>[0] says no to buying; [1] can still decide</cwplog.71e2eb6e>
   <cwplog.86b56c86>Nobody answered, not buying (!buy asks again)</cwplog.86b56c86>
   <cwplog.a14b8274>Asking whether to buy (valid for [0] minutes): [1]; [2] marks in all, limit [3] ([4] spent on this stop), at least [5] left</cwplog.a14b8274>
   <cwplog.bbaeef4e>their own wallet first, the crew's account for the rest</cwplog.bbaeef4e>

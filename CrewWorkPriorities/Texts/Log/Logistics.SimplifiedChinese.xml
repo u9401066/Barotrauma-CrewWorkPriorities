@@ -106,6 +106,10 @@
   <cwplog.bcc47bd4>出港 (a)：[0] 走得到、没有命令，却没回船（原因不明[1]）</cwplog.bcc47bd4>
   <cwplog.ce79d4bc>离港时还在外面（[0]）：[1]</cwplog.ce79d4bc>
   <cwplog.f79414fa>没回船（[0] 秒）：[1]</cwplog.f79414fa>
+  <!-- Logistics/Departure/Departure.Pilot.cs -->
+  <cwplog.05ae8554>倒在外面</cwplog.05ae8554>
+  <cwplog.422a36cf>告诉 [0]：[1] [2]</cwplog.422a36cf>
+  <cwplog.c0c243ed>玩家还在外面</cwplog.c0c243ed>
   <!-- Logistics/Departure/Departure.Recall.cs -->
   <cwplog.0d236f6e>；被命令的 [0] 人不叫</cwplog.0d236f6e>
   <cwplog.37d3b5b7>出港 (b)：[0] 是玩家或照命令做事，却拿到回船的工作</cwplog.37d3b5b7>
@@ -296,6 +300,7 @@
   <!-- Logistics/Purchase/Purchase.cs -->
   <cwplog.3356902b>船队帐户</cwplog.3356902b>
   <cwplog.5df20f3a>代为采购</cwplog.5df20f3a>
+  <cwplog.71e2eb6e>[0] 说不买；[1] 还可以决定</cwplog.71e2eb6e>
   <cwplog.86b56c86>没人回答，不买（要买再打 !买，会重新问一次）</cwplog.86b56c86>
   <cwplog.a14b8274>问要不要买（[0] 分钟内有效）：[1]；共 [2] 马克，上限 [3]（这次停靠已花 [4]），至少留 [5]</cwplog.a14b8274>
   <cwplog.bbaeef4e>先扣他的钱包，不够的扣船队帐户</cwplog.bbaeef4e>

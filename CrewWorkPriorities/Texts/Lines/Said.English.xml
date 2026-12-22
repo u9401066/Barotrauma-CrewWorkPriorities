@@ -257,6 +257,7 @@
   <cwptext.0cc4d267>[0] just took over and is getting ready (covertenure)</cwptext.0cc4d267>
   <cwptext.3ef3efcc>[0] just took over (no change within [1] s, covertenure)</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.3bb8aae8>bringing home [0], who is down ([1])</cwptext.3bb8aae8>
   <cwptext.a93fdf56>no more people needed</cwptext.a93fdf56>
   <cwptext.ab820972>support outside for [0] ([1])</cwptext.ab820972>
   <cwptext.e303b911>fewer supporters set</cwptext.e303b911>
@@ -1075,8 +1076,8 @@
   <cwptext.b8e67664>Careful! [1] in [0] keeps giving off radiation (reaches [2] m, even through a cabinet). We're staying away, please scrap it or throw it overboard!</cwptext.b8e67664>
   <cwptext.c568cbb9>radiation sickness</cwptext.c568cbb9>
   <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.7580b023>[0], my suit won't take it any deeper ([1] m at most), I'll wait for you here.</cwptext.7580b023>
   <cwptext.81f1ca25>[0], there's [2] in [1], I can't get past. I'll wait for you here!</cwptext.81f1ca25>
-  <cwptext.c1673a51>My suit won't take it any deeper ([0] m at most), I'll wait for you here.</cwptext.c1673a51>
   <cwptext.dab6c9f5>There's [0] here, I'm backing out!</cwptext.dab6c9f5>
   <!-- Exploration/Hazards/Hazards.Detection.cs -->
   <cwptext.133382b3>an unknown danger ([0])</cwptext.133382b3>
@@ -1122,7 +1123,8 @@
   <cwptext.d92c05cf>[0], I'm out of ammo!</cwptext.d92c05cf>
   <cwptext.f9cb01ca>[0], [1] is just enough to get back, turn around now!</cwptext.f9cb01ca>
   <!-- Exploration/Travel/Travel.Doors.cs -->
-  <cwptext.388d78d4>[0] won't open, [1]. Can you open it from your side, or come back and lead the way?</cwptext.388d78d4>
+  <cwptext.56c0ed19>[0], [1] won't open, [2]. Can you open it from your side, or come back and lead the way?</cwptext.56c0ed19>
+  <cwptext.72254a85>Leader</cwptext.72254a85>
   <!-- Foundation/Diagnostics/Audit.cs -->
   <cwptext.401b29fa>player request</cwptext.401b29fa>
   <!-- Foundation/Profiles/GearEntry.cs -->
@@ -2240,17 +2242,18 @@
   <!-- Medical/Supplies/BloodBank.Drawing.cs -->
   <cwptext.19fd69e7>[0], [1] needs blood right now and we have none that fits, lend me a pack.</cwptext.19fd69e7>
   <cwptext.3c89714a>Emergency: [0] needs blood right now and we have none that fits. Passenger [1], we're borrowing a pack from you. You'll be weak afterwards, but it's not dangerous.</cwptext.3c89714a>
-  <cwptext.3f9cd5f7>Your medical skill is below [0], drawing it yourself could take up to 40, that's dangerous. If you're willing, have [1] draw a pack for you with an empty blood pack, then give it to me.</cwptext.3f9cd5f7>
   <cwptext.5b9e6c58>[0], we're short of [1] blood, lend me a pack. You'll be weak for a few minutes, that's normal.</cwptext.5b9e6c58>
   <cwptext.75d108eb>[0] needs blood right now,</cwptext.75d108eb>
-  <cwptext.a2dff84d>If you're willing, draw a pack into an empty blood pack yourself and give it to me.</cwptext.a2dff84d>
-  <cwptext.b41e410f>[0], [1] we need [2] blood. [3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Follow.cs -->
   <cwptext.0356be55>The [0] is drawn, giving it to [1] right away.</cwptext.0356be55>
   <cwptext.0daf0a18>One pack of [0] stored, we have [1] now.</cwptext.0daf0a18>
   <cwptext.65c8c3f7> just gave blood</cwptext.65c8c3f7>
   <cwptext.7bee8b8e>[0][1], not drawing any this time.</cwptext.7bee8b8e>
   <cwptext.8e6f2dd7> can't give blood right now ([0])</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Players.cs -->
+  <cwptext.3f9cd5f7>Your medical skill is below [0], drawing it yourself could take up to 40, that's dangerous. If you're willing, have [1] draw a pack for you with an empty blood pack, then give it to me.</cwptext.3f9cd5f7>
+  <cwptext.a2dff84d>If you're willing, draw a pack into an empty blood pack yourself and give it to me.</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0], [1] we need [2] blood. [3]</cwptext.b41e410f>
   <!-- Medical/Supplies/BloodBank.Stock.cs -->
   <cwptext.06dd6e28>[0]/[1] packs</cwptext.06dd6e28>
   <cwptext.0f40fe39> (O- only)</cwptext.0f40fe39>
@@ -2313,6 +2316,7 @@
   <cwptext.64523fef>leaving them to [0] for CPR on the spot</cwptext.64523fef>
   <cwptext.bb460603>[0] is holding the patient</cwptext.bb460603>
   <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.25396d71>[0] is seeing to the patient</cwptext.25396d71>
   <cwptext.b5c35660>the patient is gone</cwptext.b5c35660>
   <!-- Medical/Surgery/Surgery.Arrest.cs -->
   <cwptext.78376e46>[0] (nobody is doing CPR)</cwptext.78376e46>
@@ -2326,15 +2330,16 @@
   <cwptext.0c6cf87b>the first medic is gone</cwptext.0c6cf87b>
   <cwptext.4da783ca>operating on someone else</cwptext.4da783ca>
   <cwptext.573caa6b>[0] is gone ([1])</cwptext.573caa6b>
+  <cwptext.ad68d727>[0] cut them open and didn't close them</cwptext.ad68d727>
   <cwptext.e60bca37>not a crewmate who can stitch</cwptext.e60bca37>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
   <!-- Medical/Surgery/Surgery.Needs.cs -->
   <cwptext.15fb6a93>needs surgery: [0][1]</cwptext.15fb6a93>
+  <cwptext.3ada593d>[0] is on it</cwptext.3ada593d>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>in a stasis bag, outside or not crew</cwptext.33388bb0>
   <cwptext.398a41a4>at the bed, but no safesurgery yet</cwptext.398a41a4>
-  <cwptext.3ada593d>[0] is on it</cwptext.3ada593d>
   <cwptext.3fe45c96>[0], first aid first</cwptext.3fe45c96>
   <cwptext.41fbaa2e>not at a bed (someone awake is only operated on at a bed)</cwptext.41fbaa2e>
   <cwptext.438e0bb0>no Neurotrauma (or another surgery mod)</cwptext.438e0bb0>
@@ -2343,8 +2348,8 @@
   <cwptext.72edd195>not at a bed, unconscious [0] isn't deep enough (0.5 needed)</cwptext.72edd195>
   <cwptext.909d3fa1>to the bed first (one is free)</cwptext.909d3fa1>
   <cwptext.98bfeeb8>[0], first aid first (surgery during CPR only on the spot)</cwptext.98bfeeb8>
+  <cwptext.9bfcf48a>to be operated on where they lie, a player must be out deeply enough ([0], 0.5 needed)</cwptext.9bfcf48a>
   <cwptext.a34f2118>is a player (has to lie down on or stand at the bed or table, or be down)</cwptext.a34f2118>
-  <cwptext.b7eaa96e>players aren't moved, on the spot they must be out deeply enough ([0], 0.5 needed)</cwptext.b7eaa96e>
   <cwptext.bdc33be7>the room isn't safe ([0])</cwptext.bdc33be7>
   <cwptext.f5c6d4a5>has an open incision already (not made by a bot), left alone</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
@@ -2619,20 +2624,21 @@
   <cwptext.82698de5>[1] of air left around [0]</cwptext.82698de5>
   <cwptext.9138ff1e>the pressure in [0] is deadly already</cwptext.9138ff1e>
   <cwptext.c0125a73>the pressure in [0] will be deadly ([1])</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
+  <cwptext.1feb831c>There are people there, go and help!</cwptext.1feb831c>
+  <cwptext.41c28124>Get back to the sub, fast!</cwptext.41c28124>
+  <cwptext.66f13718>[0], things have settled down at [1].</cwptext.66f13718>
+  <cwptext.bc55e8d2>Let's get back to the sub, fast!</cwptext.bc55e8d2>
   <!-- Teamwork/SubAlert/SubAlert.cs -->
   <cwptext.01fcb8e8>[0] enemies ([1])</cwptext.01fcb8e8>
   <cwptext.0873867a>[0] leaks[1]</cwptext.0873867a>
   <cwptext.09a15a99>no power</cwptext.09a15a99>
   <cwptext.0fb9a888>station [0]</cwptext.0fb9a888>
-  <cwptext.1feb831c>There are people there, go and help!</cwptext.1feb831c>
-  <cwptext.41c28124>Get back to the sub, fast!</cwptext.41c28124>
   <cwptext.496ec03b>[0] infected with husk parasites</cwptext.496ec03b>
   <cwptext.49cd2524>[0] is down</cwptext.49cd2524>
-  <cwptext.66f13718>[0], things have settled down at [1].</cwptext.66f13718>
   <cwptext.7d84d211>[0] enemies aboard ([1])</cwptext.7d84d211>
   <cwptext.83576edb>flooding where people are ([0] leaks, [1] rooms under water)</cwptext.83576edb>
   <cwptext.a2717e33>critical ([0])</cwptext.a2717e33>
-  <cwptext.bc55e8d2>Let's get back to the sub, fast!</cwptext.bc55e8d2>
   <cwptext.c88b65a4>, [0] rooms flooded</cwptext.c88b65a4>
   <cwptext.e346cc58>[0] dead so far</cwptext.e346cc58>
   <!-- Work/Fabrication/AIObjectiveFabricate.cs -->

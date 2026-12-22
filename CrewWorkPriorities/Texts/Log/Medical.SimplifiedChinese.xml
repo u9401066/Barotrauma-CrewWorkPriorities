@@ -344,6 +344,10 @@
   <cwplog.6f96f4c4>没有手术规则</cwplog.6f96f4c4>
   <cwplog.99325fd6>[0] 开刀开到一半（[1]）→ [2] 去缝合</cwplog.99325fd6>
   <cwplog.ed79584a>[0] 开刀开到一半，没有人能缝合（[1]）→ 用无线电求助</cwplog.ed79584a>
+  <!-- Medical/Surgery/Surgery.CarryPlayers.cs -->
+  <cwplog.6874f434>bot 不搬玩家</cwplog.6874f434>
+  <cwplog.e7c542b7>[0] 该送病床（[1]），[2] → 请 [3] 帮忙</cwplog.e7c542b7>
+  <cwplog.f1c52219>没有 bot 来搬</cwplog.f1c52219>
   <!-- Medical/Surgery/Surgery.Consent.cs -->
   <cwplog.01e7b798>，[0] 问的</cwplog.01e7b798>
   <cwplog.3bbaae0e>，私讯</cwplog.3bbaae0e>
@@ -378,6 +382,13 @@
   <cwplog.f1a0721f>身上放不下要用的器械（互相挤掉 [0] 次）</cwplog.f1a0721f>
   <cwplog.fd198626>[0] 拿 [1] 时把要用的 [2] 挤掉了 → 之后先腾位置、先拿手术包（&lt;CareFixes makeroom&gt;）</cwplog.fd198626>
   <cwplog.fd3ab865>[0] 身上没有空位 → 把 [1] 放在 [2] 旁边，从那里拿来用（&lt;CareFixes makeroom&gt;）</cwplog.fd3ab865>
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
+  <cwplog.3b7c3919>[0] 开到一半，</cwplog.3b7c3919>
+  <cwplog.5b4885e1>[0] 身上的切口开着，[1][2] 秒没有人碰 → [3]</cwplog.5b4885e1>
+  <cwplog.60a97746>[0] 的切口没有人收（[1]）→ 派人缝合</cwplog.60a97746>
+  <cwplog.7fe6d3fd>派人缝合</cwplog.7fe6d3fd>
+  <cwplog.ce166a6a>先问他</cwplog.ce166a6a>
+  <cwplog.ea323b26>[0] 又在处理 [1] 的切口 → 不派人缝合</cwplog.ea323b26>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwplog.5a234d38>医官一直在忙别的</cwplog.5a234d38>
   <cwplog.af62e11b>开刀交给原版（工作板的工作没开：关、影子模式或本回合交给原版）：[0] 倒下了，bot 不会替他排开刀</cwplog.af62e11b>

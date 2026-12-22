@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.1 bot lines for several players (names in the line, one line per event). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Names -->
+  <cwpline.players.more>[list] ([n] in all)</cwpline.players.more>
+  <!-- The helm and the departure: who is still outside. -->
+  <cwpline.helm.playersout>[pilot], [list] still outside: don't sail off!</cwpline.helm.playersout>
+  <cwpline.departure.pilot.down>[pilot], [list] down out there and not aboard yet: don't leave!</cwpline.departure.pilot.down>
+  <cwpline.departure.pilot.players>[pilot], [list] still outside: wait before you cast off.</cwpline.departure.pilot.players>
+  <cwpline.departure.inwater>in the water</cwpline.departure.inwater>
+  <cwpline.departure.elsewhere>somewhere else</cwpline.departure.elsewhere>
+  <!-- Someone down in a wreck or ruin with nobody hostile near. -->
+  <cwpline.water.fetch>[charge] is down out there. I'll bring them back!</cwpline.water.fetch>
+  <!-- Medicine with a player at the patient. -->
+  <cwpline.care.runner.covered>[player], keep up the CPR, I'll get the [item]!</cwpline.care.runner.covered>
+  <cwpline.care.carry.ask>[player], [patient] is down in [room]. Drag them next to the bed in [bed] so we can treat them!</cwpline.care.carry.ask>
+  <cwpline.surgery.left.ask>[player], [patient] is still cut open! If you don't go on, I'll have someone close it.</cwpline.surgery.left.ask>
+  <cwpline.surgery.left.self>[player], your wound is still open. I'll have someone close it.</cwpline.surgery.left.self>
+  <!-- Escorts and orders. -->
+  <cwpline.escort.guessed>[player], I'm still your escort; if it wasn't you, whoever gave the order please give it again.</cwpline.escort.guessed>
+  <cwpline.order.taken>[first], [second] has given me something else to do; I'm with [second] now.</cwpline.order.taken>
+  <!-- Answers in the chat. -->
+  <cwpline.purchase.skip.own>All right, not you. [others] can still say !buy.</cwpline.purchase.skip.own>
+  <cwpline.request.nobots>There's no crew member who could help right now; you'll have to get it yourself.</cwpline.request.nobots>
+  <!-- Danger, to the player it is about. -->
+  <cwpline.meltdown.late>[list], the reactor is about to blow! Stay away from [room]!</cwpline.meltdown.late>
+  <cwpline.combat.guard.inlane>[shooter] wants to fire [turret] and you're in front of the muzzle. Move aside!</cwpline.combat.guard.inlane>
+</infotexts>

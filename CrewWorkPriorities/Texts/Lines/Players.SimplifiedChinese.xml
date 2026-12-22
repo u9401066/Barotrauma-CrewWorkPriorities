@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.1 bot lines for several players (names in the line, one line per event). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Names -->
+  <cwpline.players.more>[list]等 [n] 人</cwpline.players.more>
+  <!-- The helm and the departure: who is still outside. -->
+  <cwpline.helm.playersout>[pilot]，[list]还在船外，别开走！</cwpline.helm.playersout>
+  <cwpline.departure.pilot.down>[pilot]，[list]倒在外面，还没上船，先别开走！</cwpline.departure.pilot.down>
+  <cwpline.departure.pilot.players>[pilot]，[list]还在外面，等一下再开船。</cwpline.departure.pilot.players>
+  <cwpline.departure.inwater>在水里</cwpline.departure.inwater>
+  <cwpline.departure.elsewhere>在别的地方</cwpline.departure.elsewhere>
+  <!-- Someone down in a wreck or ruin with nobody hostile near. -->
+  <cwpline.water.fetch>[charge]倒在外面，我去把人带回来！</cwpline.water.fetch>
+  <!-- Medicine with a player at the patient. -->
+  <cwpline.care.runner.covered>[player]，你继续 CPR，我去拿[item]！</cwpline.care.runner.covered>
+  <cwpline.care.carry.ask>[player]，[patient]倒在[room]，把人拖到[bed]的病床旁，我们才好救！</cwpline.care.carry.ask>
+  <cwpline.surgery.left.ask>[player]，[patient]的伤口还开着！你不继续的话，我找人缝合。</cwpline.surgery.left.ask>
+  <cwpline.surgery.left.self>[player]，你的伤口还开着，我找人来缝合。</cwpline.surgery.left.self>
+  <!-- Escorts and orders. -->
+  <cwpline.escort.guessed>[player]，我接着陪你出舱；不是你的话，请原本的人重新下令。</cwpline.escort.guessed>
+  <cwpline.order.taken>[first]，[second]要我去忙别的，我先听[second]的。</cwpline.order.taken>
+  <!-- Answers in the chat. -->
+  <cwpline.purchase.skip.own>好，你不买。[others]还可以打 !买。</cwpline.purchase.skip.own>
+  <cwpline.request.nobots>现在没有能帮忙的船员，要自己拿。</cwpline.request.nobots>
+  <!-- Danger, to the player it is about. -->
+  <cwpline.meltdown.late>[list]，反应炉要爆了，别靠近[room]！</cwpline.meltdown.late>
+  <cwpline.combat.guard.inlane>[shooter]要用[turret]开炮，你在炮口前，让开一下！</cwpline.combat.guard.inlane>
+</infotexts>

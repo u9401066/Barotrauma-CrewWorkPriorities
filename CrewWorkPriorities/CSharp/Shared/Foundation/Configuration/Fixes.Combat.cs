@@ -49,6 +49,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch LaneShoo = Add("CombatFixes", "laneshoo", true, "叫擋砲口的人讓開");
         /// <summary>
+        /// laneplayers (2.25.1; Feature; applies now): a player's own shot is held while one of ours is in front of the muzzle
+        /// (2.20.2, without a switch since 2.22.9). Off: vanilla, his shot goes; a bot's is held all the same.
+        /// </summary>
+        public static readonly Switch LanePlayers = Add("CombatFixes", "laneplayers", true, "玩家的砲口前有自己人時不發");
+        /// <summary>
         /// combataside (2.22.6.1 H8): an escort in a fight (vanilla's AIObjectiveCombat, where the escort's own Act does not
         /// run) steps out of its charge's line of fire first, as it does while following. Off: only while following (2.22.6).
         /// </summary>

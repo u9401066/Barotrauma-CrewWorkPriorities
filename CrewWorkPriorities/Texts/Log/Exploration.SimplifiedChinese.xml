@@ -64,7 +64,6 @@
   <!-- Exploration/Travel/Travel.Doors.cs -->
   <cwplog.344f5e4f>[0] 的 [1] 焊死或卡死了，从外面打不开 → 等 [2] 从里面开，或回来带路</cwplog.344f5e4f>
   <cwplog.39242cb1>[0] 试了 [1] 秒还是关着（按不到开关或门口一直有人）→ 先不管这扇门 [2] 秒</cwplog.39242cb1>
-  <cwplog.72254a85>队长</cwplog.72254a85>
   <cwplog.7a45ae6d>[0] 焊死或卡死了，[1] → 在门边等 [2]</cwplog.7a45ae6d>
   <cwplog.af3c6cea>[0] 的 [1] 外面没有开关，从外面打不开 → 等 [2] 开门或回来带路</cwplog.af3c6cea>
   <!-- Exploration/Travel/Travel.Leaving.cs -->
