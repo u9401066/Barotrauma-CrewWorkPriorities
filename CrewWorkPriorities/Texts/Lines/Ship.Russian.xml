@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.0 bot lines (P4: the ascend, air and pressure on the radio, the stranded casualty). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.ship.ascend.start>Мы тонем, веду подлодку вверх!</cwpline.ship.ascend.start>
+  <cwpline.ship.ascend.handback>[player], управление твое. Мы тонули, и мне пришлось вести подлодку вверх.</cwpline.ship.ascend.handback>
+  <cwpline.ship.ascend.handback.anyone>Штурвал твой. Мы тонули, и мне пришлось вести подлодку вверх.</cwpline.ship.ascend.handback.anyone>
+  <cwpline.ship.ascend.nopower>Мы тонем, а штурвал без питания, вверх не поднять!</cwpline.ship.ascend.nopower>
+  <cwpline.ship.ascend.broken>Мы тонем, а штурвал сломан, вверх не поднять!</cwpline.ship.ascend.broken>
+  <cwpline.ship.ascend.nohelm>Мы тонем, и нет рабочего штурвала, чтобы поднять подлодку!</cwpline.ship.ascend.nohelm>
+  <cwpline.ship.air.room>[room]: воздух там и рядом закончится примерно через [n] сек., внимание!</cwpline.ship.air.room>
+  <cwpline.ship.pressure.room>[room]: почти затоплено, примерно через [n] сек. давление станет смертельным. Кто без скафандра — выходите!</cwpline.ship.pressure.room>
+  <cwpline.ship.air.room.now>[room]: воздух там и рядом уже заканчивается, внимание!</cwpline.ship.air.room.now>
+  <cwpline.ship.pressure.room.now>[room]: давление уже смертельное. Кто без скафандра — выходите!</cwpline.ship.pressure.room.now>
+  <cwpline.ship.casualty.stranded>Мне не пройти, а впереди [medic]. Помогите кто-нибудь!</cwpline.ship.casualty.stranded>
+  <cwpline.ship.casualty.stranded.anyone>Мне не пройти в медотсек, помогите кто-нибудь!</cwpline.ship.casualty.stranded.anyone>
+  <cwpline.ship.stayinside.back>Вражеская подлодка стреляет, возвращаюсь внутрь!</cwpline.ship.stayinside.back>
+  <cwpline.ship.playersuit.fetch>[player], у тебя нет скафандра, сейчас принесу!</cwpline.ship.playersuit.fetch>
+  <cwpline.ship.stuck.edge>Здесь не пройти, зайду с другой стороны!</cwpline.ship.stuck.edge>
+  <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
+  <cwpline.ship.evac.going>[room]: примерно через [n] сек. там будет смертельно, отхожу. Цель: [dest]!</cwpline.ship.evac.going>
+  <cwpline.ship.evac.ordered>[player], [room]: примерно через [n] сек. там будет смертельно, а я все еще выполняю твой приказ. Мне уходить?</cwpline.ship.evac.ordered>
+  <cwpline.ship.evac.door.shout>[player], уходи оттуда: [room]! Нужно закрыть [door], чтобы осталось сухо: [dry]. Пока ты там, закрывать не буду!</cwpline.ship.evac.door.shout>
+  <cwpline.ship.evac.door.closing>[room]: никого не осталось, закрываю [door], чтобы осталось сухо: [dry]!</cwpline.ship.evac.door.closing>
+  <cwpline.ship.door.between>дверь между отсеками [a] и [b]</cwpline.ship.door.between>
+</infotexts>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P1 home loop: the rest, the watch). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.home.rest>Дома все сделано. Мы отдыхаем, зови, если что.</cwpline.home.rest>
+  <cwpline.home.watch>Останусь на борту на вахте. Зови, если что.</cwpline.home.watch>
+</infotexts>

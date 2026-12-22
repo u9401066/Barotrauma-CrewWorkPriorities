@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.5 (C0, SPEC-2.22.5 §9) bot lines: recovery (K2: recovery.done, recovery.door, recovery.door.fire, recovery.what.*), survey (K4: survey.go, survey.clue.*) and the departure devices (K4: ready.devices). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.recovery.done>Все прибрано: [what]. Снова в готовности.</cwpline.recovery.done>
+  <cwpline.recovery.door>[room]: уже сухо, снова открою: [door].</cwpline.recovery.door>
+  <cwpline.recovery.door.fire>[room]: пожар потушен, снова открою: [door].</cwpline.recovery.door.fire>
+  <cwpline.survey.go>Проверю: [room], там был [clue].</cwpline.survey.go>
+  <cwpline.ready.devices>Перед отплытием: [list]. Состояние ниже [pct]%, нужен ремонт.</cwpline.ready.devices>
+  <cwpline.recovery.what.breach>пробоина ([room])</cwpline.recovery.what.breach>
+  <cwpline.recovery.what.fire>пожар ([room])</cwpline.recovery.what.fire>
+  <cwpline.recovery.what.vessel>бой с судном [sub]</cwpline.recovery.what.vessel>
+  <cwpline.recovery.what.join>, </cwpline.recovery.what.join>
+  <cwpline.survey.clue.smoke>дым</cwpline.survey.clue.smoke>
+  <cwpline.survey.clue.blast>взрыв</cwpline.survey.clue.blast>
+  <cwpline.survey.clue.knock>стук</cwpline.survey.clue.knock>
+</infotexts>

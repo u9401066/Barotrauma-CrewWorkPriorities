@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.combat.standaside>Отхожу, стреляй!</cwpline.combat.standaside>
+  <cwpline.combat.selfdefence>Меня схватили, отбиваюсь!</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>[player], я перед твоим орудием, не стреляй!</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>Я на линии огня, возвращаюсь внутрь!</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>[player], выхожу наружу, там [name]. Не стреляй!</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>[player], перед твоим орудием [name]. Не стреляй, выхожу на помощь!</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name] перед стволом: [turret] (около [m] м). Выстрел задержан. Стрелять можно, как только линия огня освободится.</cwpline.combat.guard.player>
+  <cwpline.combat.lane.move>[player], я перед твоим орудием, уже ухожу!</cwpline.combat.lane.move>
+  <cwpline.combat.guard.player.behind>[name] позади ствола: [turret] (около [m] м, в радиусе взрыва снаряда). Выстрел задержан, он пойдет, когда линия освободится.</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[name]: смерть от потери крови. На счету: [who].</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[name]: смерть от ран. На счету: [who].</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>я</cwpline.combat.kill.me>
+  <cwpline.combat.alert.holding>[player], [where] пока держится. Терпи, [name] уже в пути.</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>подлодка</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>станция</cwpline.combat.alert.where.station>
+</infotexts>

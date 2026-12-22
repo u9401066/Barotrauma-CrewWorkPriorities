@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.stock.advise>Нам не хватает: [items]. Здесь это продают (примерно [price] кред.), купим?</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>Нам не хватает: [items]. Цены не видно, проверь магазины в этом порту.</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>Пустая тара: [item]. Пойду заправлю.</cwpline.stock.refill>
+  <cwpline.storage.full>[zone]: шкафы забиты. Продать или разобрать лишнее?</cwpline.storage.full>
+  <cwpline.salvage.go>Цель: [site]. Иду туда, принесу все полезное.</cwpline.salvage.go>
+  <cwpline.salvage.back>[site]: все ценное забрали: [summary].</cwpline.salvage.back>
+  <cwpline.salvage.stop>[site]: там [enemy], всем отходить!</cwpline.salvage.stop>
+  <cwpline.list.join>[a], [b]</cwpline.list.join>
+  <cwpline.salvage.none>ничего</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>оружие</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>боеприпасы</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>медикаменты</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>скафандры</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>ценности</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>прочие предметы</cwpline.salvage.role.other>
+  <cwpline.salvage.kind.wreck>обломки</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>руины</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>вражеское судно</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>зона без назначения</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>медотсек</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>мастерская</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>инженерный отсек</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>пункт управления</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>шлюз</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>арсенал</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>грузовой отсек</cwpline.storage.zone.cargo>
+</infotexts>
