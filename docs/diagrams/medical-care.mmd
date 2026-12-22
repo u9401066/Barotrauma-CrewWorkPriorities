@@ -1,0 +1,74 @@
+%% card: Medical care with Neurotrauma | Neurotrauma 醫療照護 | Triage ranks patients; one care plan picks the next step; the rescue gate finds the item; helpers fetch and carry. | 傷勢預測替病人排序；照護計畫決定下一步；急救不空轉找到要用的東西；助手跑腿與搬運。
+%% source (code at 2.22.10.1):
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Triage/Triage.cs, Triage.Forecast.cs, Triage.Neurotrauma.cs, Triage.Signs.cs,
+%%     Triage.Lapse.cs, Triage.Round.cs (HoldKeep 45, HoldMax 300, HoldSavable 10)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Plan/CarePlan.cs, CarePlan.Steps.cs; Domain/Medical/CareStep.cs (CareStep, CareBlock)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/FirstAid/RescueGate.cs, RescueGate.Missing.cs; Crew/HomeScope/HomeScope.Rules.cs
+%%     (RescueSource, RescueAcross)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/FirstAid/Resuscitation.Runner.cs (BoardGrace 3), Resuscitation.Across.cs;
+%%     Teamwork/Assistance/Teamwork.LifeSaver.cs, Teamwork.Stretcher.cs
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Supplies/MedicalCrafting.Crisis.cs
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.cs, Surgery.Needs.cs (Decide), Surgery.InPlace.cs (TreatFirstFor 20),
+%%     Surgery.Operate.cs, Surgery.Steps.cs, Surgery.Players.cs, TablePrep.cs
+%%   CrewWorkPriorities/CSharp/Shared/Integrations/Neurotrauma/NtBridge.cs, NtContract.cs; Medical/Derivation/Derivation.cs
+%%   CrewWorkPriorities/medical.xml, CrewWorkPriorities/Integrations/Neurotrauma/medical.xml (Treat, Bed, Station, Operation)
+%%   CHANGELOG.md 2.22.6 - 2.22.10.1
+flowchart LR
+    D1["NtBridge: Neurotrauma's own tables,<br/>checked every round<br/>Neurotrauma 反射讀取"]
+    D2["medical.xml + item XML:<br/>remedies, beds, operations<br/>醫療知識表＋物品定義"]
+    TRI["Triage: death forecast,<br/>vital signs, needle wear-off<br/>傷勢預測：死亡預估、<br/>生命徵象、胸針失效"]
+    CP["Care plan per patient:<br/>next step, clock, block reason<br/>照護計畫：下一步、時鐘、卡住原因"]
+    RT["Retrieve outside<br/>(the rescue run)<br/>出艙救回"]
+    AIR["To air · CPR<br/>拖到有空氣處・CPR"]
+    TR["Treat · transfuse<br/>給藥・輸血"]
+    CA["Carry<br/>搬運"]
+    OP["Operate<br/>手術"]
+
+    subgraph GATE["Rescue gate 急救不空轉"]
+        G{"Item for it?<br/>有東西可給？"}
+        S1["Carried or same side<br/>of the dock: go<br/>身上或碼頭同側：出發"]
+        S2["Only across the dock,<br/>life at stake<br/>只在碼頭另一側且危及生命"]
+        MISS["None, life at stake:<br/>crisis craft makes it<br/>沒有且危及生命：危急製作"]
+    end
+
+    subgraph AST["Runners and assistants 跑腿與助手"]
+        R1["Life-saver runner<br/>hands it to the medic<br/>救命品跑腿"]
+        OWN["No runner in 3 s:<br/>radio call or own fetch<br/>3 秒沒人：呼叫或自己拿"]
+        R2["Stretcher helper<br/>擔架幫手"]
+        R3["Table prep in peace<br/>平時備手術台"]
+    end
+
+    subgraph SUR["Surgery 手術"]
+        BED{"Bed usable,<br/>short safe trip?<br/>病床可用、路短安全？"}
+        DRAG["Drag a bot to the bed<br/>(a player is told)<br/>把 bot 拖去病床（玩家只告知）"]
+        INP["Out cold, no bed:<br/>operate in place<br/>昏迷沒病床：就地開刀"]
+        STEPS["Open, operate,<br/>always close<br/>切開、手術、一定縫合"]
+    end
+
+    subgraph RND["Round clock 回合鐘"]
+        RC["All players down:<br/>round ends in 120 s<br/>玩家全倒：120 秒後結束"]
+        HOLD["A bot saves you: held at<br/>45 s left, ≤ 300 s a round<br/>有人在救：撐住，每回合 ≤ 300 秒"]
+    end
+
+    D1 -.-> TRI
+    D2 -.-> TR
+    D2 -.-> BED
+    TRI --> CP
+    CP --> RT & AIR & TR & CA & OP
+    TR --> G
+    G -->|"yes 有"| S1
+    G -->|"across 另一側"| S2
+    G -->|"no 沒有"| MISS
+    S2 --> R1
+    AIR -->|"CPR"| R1
+    R1 --> OWN
+    CA --> R2
+    CA --> BED
+    OP --> BED
+    BED -->|"yes 是"| DRAG --> STEPS
+    BED -->|"no 否"| INP --> STEPS
+    R3 -.-> STEPS
+    RC --> HOLD
+    CP -->|"first aid, CPR or surgery under way<br/>正在急救、CPR 或開刀"| HOLD
+
+    LEG["Legend 圖例: solid = hands over 交給下一步<br/>dashed = data read or work done ahead<br/>虛線：讀取的資料或預先做好的事"]

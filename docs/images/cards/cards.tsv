@@ -1,2 +1,10 @@
 # docs/images/cards/cards.tsv: written by tools/make-cards.ps1, checked by the pre-commit hook (DIAGRAMS).
 # name<TAB>sha256 of docs/diagrams/<name>.mmd the card was made from<TAB>bytes of docs/images/cards/<name>.png<TAB>width x height
+architecture	584f6d42fdb43eff9747aff4d0797369eea72059390ad7f38fdd98dfb2218827	316810	1920x1080
+combat	9229b602dd9828fdb87fc93670b78364f293a5df53b8d27a909c7ef19471f86a	465895	1920x1080
+compatibility	bb2c96211bc6f2b9e20204519f70ffd9eedd8e7b3d963309656295a34546bc6e	475401	1920x1080
+home-port	983f2598adeea45baaf1901437d03ad15b8ce583289c8d9be727a90753afe444	371193	1920x1080
+logistics	8b24271d5a4f47fd49f17aec00026368243dfba76f6f7abfe9e9278677b3f570	442048	1920x1080
+medical-care	6615f631db92928c43c55f702661581f6712b06ab200488c207c7baaae8007e5	363759	1920x1080
+state-machines	a8a40a49fe04653b6ebf217a9d74fbcfc438e21f41aa55d3050b8dceb7dc5176	363381	1920x1080
+work-board	dffd4c4b8e403e2939e56037299ca955fbb71bffbff51d43c44f64fc49dd77ab	353870	1920x1080

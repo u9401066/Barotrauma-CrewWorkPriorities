@@ -1,2 +1,10 @@
 # docs/images/diagrams.tsv: written by tools/render-diagrams.ps1, checked by the pre-commit hook (DIAGRAMS).
 # name<TAB>sha256 of docs/diagrams/<name>.mmd (UTF-8, no BOM, LF)<TAB>bytes of docs/images/<name>.png<TAB>width x height
+architecture	584f6d42fdb43eff9747aff4d0797369eea72059390ad7f38fdd98dfb2218827	135187	2001x1352
+combat	9229b602dd9828fdb87fc93670b78364f293a5df53b8d27a909c7ef19471f86a	131843	2000x851
+compatibility	bb2c96211bc6f2b9e20204519f70ffd9eedd8e7b3d963309656295a34546bc6e	130373	2001x883
+home-port	983f2598adeea45baaf1901437d03ad15b8ce583289c8d9be727a90753afe444	152504	2000x1122
+logistics	8b24271d5a4f47fd49f17aec00026368243dfba76f6f7abfe9e9278677b3f570	130646	2001x833
+medical-care	6615f631db92928c43c55f702661581f6712b06ab200488c207c7baaae8007e5	146148	2000x1077
+state-machines	a8a40a49fe04653b6ebf217a9d74fbcfc438e21f41aa55d3050b8dceb7dc5176	174332	2000x1298
+work-board	dffd4c4b8e403e2939e56037299ca955fbb71bffbff51d43c44f64fc49dd77ab	131164	2000x1132

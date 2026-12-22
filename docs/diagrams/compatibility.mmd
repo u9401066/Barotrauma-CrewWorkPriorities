@@ -1,0 +1,59 @@
+%% card: Working with other mods | 與其他模組相容 | Adapters detect each mod and declare facts; patches that meet on one method are reported. | 轉接器偵測每個模組並宣告事實；改到同一個方法的補丁會被回報。
+%% source (CrewWorkPriorities/CSharp/Shared/ at this commit unless noted; never drawn):
+%%   Integrations/Integrations.cs (Code table, Load, LineOf, Core, CompatLines), CodeAdapter.cs (RoleOf), DataAdapter.cs
+%%   Integrations/Neurotrauma/NeurotraumaAdapter.cs (DeclareCore, Declare), NtBridge.cs (reflection), NtContract.cs
+%%   Integrations/EnhancedArmaments/EnhancedArmaments.cs, HaloWeapons/HaloWeapons.cs, HomeAndHarbor/HomeAndHarbor.cs
+%%   CrewWorkPriorities/Integrations/*/integration.xml (11 adapters; EnhancedImmersion, GlobalDarkness: detect and report
+%%   only; ArtifactsAndRuins, Barotraumatic, DeepSeaWarfare, EKMods, EnhancedArmaments, ImprovedHusks, Neurotrauma: medical.xml)
+%%   Foundation/Compatibility/Facts/IntegrationData.cs (Adapters, MedicalPacks), Facts/*.cs (the registries)
+%%   Medical/Knowledge/MedicalKnowledge.Table.cs (a Pack is read only when Config.AnyEnabled(mod))
+%%   Foundation/Compatibility/ContentFixes*.cs, CompatReport.cs (Harmony patch info + Lua Hook.Patch scan), Compat.Skips.cs
+%%   (SkipPolicy Expected / Guard / Observe, Seen(__runOriginal)), Bindings.cs ([CWP 相容] 綁定 N/N)
+%%   Foundation/Items/ItemCatalog.cs, Weapons.cs; tools/patchlist.txt (90 server patches on 88 methods, 68 with a
+%%   postfix, 22 prefix or transpiler only); tools/lint_cwp.py R26 (no mod identifier outside Integrations/)
+%% No colours (theme only).
+flowchart TB
+    %% Column 1: other mods' content, read by what it does
+    PK["Enabled packages<br/>vanilla + each mod<br/>啟用的模組"]
+    CF["Broken definitions<br/>repaired in memory<br/>ContentFixes 相容修正"]
+    DEF["Item definitions:<br/>components, tags,<br/>effects, treatments<br/>物品定義"]
+    CAT["Sorted by function,<br/>not by name<br/>ItemCatalog, Weapons<br/>依功能分類"]
+    MED["Medical packs<br/>Integrations/(mod)/medical.xml<br/>read only while<br/>that mod is enabled<br/>醫療資料包"]
+    PK --> DEF
+    CF --> DEF
+    DEF --> CAT
+    PK -->|"Pack mod=…"| MED
+
+    %% Column 2: one adapter per mod
+    DET["Each adapter detects<br/>its mod at round start<br/>Integrations/(mod)/<br/>integration.xml<br/>偵測模組"]
+    LN["[CWP 整合]<br/>one line per adapter<br/>整合回報"]
+    CODE["Code adapters:<br/>Neurotrauma, Enhanced<br/>Armaments, HaloWeapons,<br/>Home and Harbor<br/>程式轉接"]
+    NT["Neurotrauma's code<br/>read by reflection<br/>NtBridge 反射讀取"]
+    FACTS["Fact registries:<br/>item roles, self-only<br/>treatments, aliases,<br/>capabilities, home<br/>事實登記"]
+    NTC["Contract check<br/>every round: members,<br/>ids, version<br/>NtContract 契約檢查"]
+    DET --> LN
+    DET -->|"found, switch on<br/>找到且開關開"| CODE
+    CODE --> FACTS
+    NT -->|"core capabilities,<br/>either switch<br/>核心能力，不論開關"| FACTS
+    NT --> NTC
+
+    FEAT["CWP features ask<br/>the registries, never<br/>a mod name (lint R26)<br/>功能只問登記，<br/>不寫模組名"]
+    CAT --> FEAT
+    MED --> FEAT
+    FACTS --> FEAT
+
+    %% Column 3: patches on the same vanilla methods
+    CP["CWP: 90 Harmony<br/>patches on 88 methods,<br/>68 with a postfix<br/>tools/patchlist.txt"]
+    OP["Other mods' patches<br/>C# Harmony,<br/>Lua Hook.Patch<br/>其他模組的補丁"]
+    VM["Vanilla methods<br/>原版方法"]
+    BIND["Binding check at load<br/>[CWP 相容] 綁定 N/N:<br/>a missing target turns<br/>off only its part"]
+    SK["Original skipped by<br/>another mod's prefix:<br/>Expected, Guard, Observe<br/>Compat.Skips 原版被跳過"]
+    REP["Overlap report,<br/>first round start<br/>CompatReport<br/>重疊回報"]
+    CMD["cwp_compat: overlaps,<br/>skips, repairs, adapter<br/>fixes and 未修<br/>相容總表"]
+    CP --> BIND
+    CP --> VM
+    OP --> VM
+    VM -->|"__runOriginal in<br/>CWP's postfix"| SK
+    OP -->|"Harmony table,<br/>Lua scan"| REP
+    REP --> CMD
+    SK --> CMD

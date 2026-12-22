@@ -1,0 +1,58 @@
+%% card: The state machines and their hand-overs | 狀態機與交接 | 14 machines: incidents set the ship mode, the ship mode gates recovery and chores, leases drive each bot. | 14 台狀態機：事故決定船況，船況決定收尾與雜務，租約帶動每個船員的狀態。
+%% source (code at 2.22.10.1):
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Machines/MachineCatalog.cs (the 14 specs), ShipModeMachine.cs, IncidentMachine.cs,
+%%     RecoveryMachine.cs (RecoverySignals), BotMachine.cs (BotSignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
+%%     WardenMirror.cs, ClueMachine.cs, RescueRunMachine.cs, DepartureMachine.cs
+%%   CrewWorkPriorities/CSharp/Shared/App/ShipSignalSource.cs (EnemySeen, EnemyEngaged, HazardOpen; Abandon fed false;
+%%     RecoveryQuiet), App/RosterClaims.cs (Roster.Unfit = Casualty.IsWounded || Triage.OffDuty)
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/BotStates.cs
+%%   CrewWorkPriorities/CSharp/Shared/Board/Incidents/IncidentBook.cs; Medical/Casualty/Casualty.Feed.cs (casualty incident)
+%%   CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.Machine.cs (recall as pinned board jobs)
+%%   docs/generated/MACHINES.md (states, events, timeouts)
+flowchart LR
+    GAME(["Game: enemy subs, hull gaps, fires,<br/>combat, boarded, damage level<br/>遊戲狀態：敵船、破口、火、交戰、登艦、損管"])
+    CARE(["Care plan<br/>照護計畫"])
+    HURT(["Bot hurt, or off duty<br/>by Neurotrauma signs<br/>受傷或 NT 徵象不宜值勤"])
+    HELM(["Docked + a player<br/>holds the helm<br/>靠港＋玩家在駕駛台"])
+    BOARD(["Work board<br/>工作板"])
+
+    subgraph INC["Incidents 事故"]
+        EV["敵船 Enemy vessel · 破洞 Breach · 火災 Fire<br/>Detected → Unstaffed → Assigned → Working<br/>→ Contained → Recovered → Closed"]
+    end
+
+    SM["船況 Ship mode<br/>Docked · Cruising · Alert<br/>Combat · Flooding · Abandon*<br/>靠港・航行・警戒・戰鬥・進水・棄船"]
+    RC["收尾 Recovery<br/>Armed → Running<br/>→ Overdue → Complete"]
+    GT["Gates: chores, medical crafting,<br/>ward round, stock ledger<br/>閘門：雜務、醫療製作、巡房、庫存"]
+
+    subgraph MED["Medical 醫療"]
+        CI["傷患 Casualty incident<br/>(same states; clock alarms only)<br/>同樣狀態，只發逾時警報"]
+        RR["出艙救援 Outside rescue<br/>Waiting · Going · Retry<br/>Bringing → Done / GaveUp"]
+    end
+
+    LM["租約 Lease<br/>Travelling → Working<br/>Parked · Relieving → Ended"]
+    BM["船員 Bot<br/>Free · Working · PlayerOrdered<br/>Reflex · OffDuty · Down<br/>Outside · AtOutpost"]
+    CR["傷兵 Casualty retreat<br/>OnDuty → Retreating → InCare<br/>→ Settling · LightDuty"]
+    ES["陪同 Escort<br/>Prepare · Standby · Gather<br/>Follow · Return"]
+    WA["顧爐 Reactor warden<br/>Stage · Near · Recall<br/>Hold · Swapped"]
+    CL["線索 Clue<br/>Unseen → Offered<br/>→ Seen / Expired"]
+    DP["出港 Departure<br/>Idle → Checking → Ready<br/>Recalling → Missing"]
+
+    GAME --> EV
+    GAME -->|"combat, boarded: Engaged<br/>damage level 2, sinking: FloodCrisis"| SM
+    EV -->|"enemy Detected, Unstaffed;<br/>fire or breach open: ThreatSeen<br/>enemy Assigned, Working: Engaged"| SM
+    EV -->|"Contained: arm 啟動"| RC
+    SM -->|"Cruising, Alert, Docked: Ready<br/>otherwise: Hold"| RC
+    SM -.-> GT
+    CARE -->|"life care"| CI
+    CARE -->|"Retrieve step"| RR
+    HELM -->|"HelmHeld"| DP
+    DP -->|"Recalling: pinned<br/>recall jobs 召回工作"| BOARD
+    BOARD -->|"survey job: Offer"| CL
+    BOARD -->|"grant 派工"| LM
+    LM -->|"Leased / LeaseEnded"| BM
+    LM -.->|"held by its lease"| ES
+    LM -.->|"held by its lease"| WA
+    HURT --> CR
+    CR -->|"Unfit → OffDuty"| BM
+
+    LEG["Legend 圖例: rounded = input, not a machine 輸入<br/>box = state machine (F3 name, states) 狀態機<br/>dashed = gates or holds 閘門／持有<br/>* Abandon has no source yet 棄船目前沒有來源"]

@@ -1,0 +1,60 @@
+%% card: Home port and outposts | 母港與哨站 | Docked at your Home & Harbor station or any outpost: home jobs, dock watch, residents, the recall. | 停靠自家哨站或任何哨站：家務、留船值班、居民、出港召回，以及誰能拿哪一邊的東西。
+%% source (code at this commit, paths under CrewWorkPriorities/CSharp/Shared/):
+%%   Crew/HomeScope/HomeScope.cs (IsHome, IsLifeHome, Refresh), HomeScope.Rules.cs (Counts, MayDraw, MayStaff,
+%%     StationCap, SubWatchFor), HomeScope.Staffing.cs (the station gate), HomeScope.Harbor.cs (ResidentRepairs,
+%%     IsHarborMachine, IsPen), HomeScope.Settings.cs (<Home stationhands subwatch linger recalldwell>)
+%%   Domain/Home/HomeMode.cs (HomeModes.Decide, Rests), Domain/Home/HomeTask.cs
+%%   Logistics/HomeLoop/HomeLoop.cs (Step, BusyCause), HomeJobs.cs (Publish), SubWatch.cs (Keep lease)
+%%   Teamwork/Requests/PlayerRequests*.cs (Deliver, FabHelp), Work/StockTargets/StockTargets*.cs, DeconBins*.cs
+%%   Logistics/Harbor/Harbor.Carries.cs, Harbor.Spares.cs, Harbor.Surplus.cs, Harbor.Tidy.cs,
+%%     Harbor.Leaving.cs (the station's things stay)
+%%   Board/Runtime/WorkBoard.Clearing.cs (DockScope, <BoardFixes dockscope>)
+%%   Domain/Machines/DepartureMachine.cs, Logistics/Departure/Departure.Home.cs (LeaveBehind,
+%%     TakeAlong), Departure.Recall.cs, Departure.Missing.cs, Departure.Machine.cs
+%%   Logistics/Departure/Readiness.cs (checklist docked at any outpost)
+flowchart LR
+    DOCK(["Docked<br/>停靠"])
+    DOCK -->|"any outpost<br/>任何哨站"| RL["Readiness list<br/>on the radio<br/>出港前整備清單"]
+    DOCK -->|"own station<br/>自家哨站"| HOME["Sub + station<br/>are one home<br/>船和哨站同一個家"]
+    HOME -->|"undocked,<br/>crew inside<br/>沒接上但有人"| LIFE["Station: air and<br/>machines only<br/>哨站只顧維生"]
+
+    subgraph LOOP["Home loop 母港自主 · HomeMode"]
+        JOBS["Work board while docked:<br/>home jobs when calm<br/>停靠的工作看板：<br/>沒狀況才派家務"]
+        WATCH["Dock watch<br/>keeps the sub<br/>留船值班"]
+        GATE["Station gate:<br/>stationhands, sub first<br/>哨站人數上限，船優先"]
+        RES["Residents' repairs,<br/>pens, planters: left alone<br/>居民的事不碰"]
+        SCOPE["Sub chores to bots<br/>aboard first<br/>船上雜事給船上的人"]
+        REST["Nothing left:<br/>crew rests<br/>做完了：休息"]
+    end
+    HOME -->|"requests, stock targets,<br/>station spares, surplus, tidy<br/>玩家要求、庫存目標、<br/>哨站備品、收納"| JOBS
+    JOBS -->|"Keep lease"| WATCH
+    WATCH -->|"the rest may go<br/>其他人可去"| GATE
+    GATE -.-> RES
+    JOBS -->|"sub chores<br/>船上雜事"| SCOPE
+    SCOPE -->|"all done<br/>做完"| REST
+
+    DRAW["Item of the other place?<br/>另一邊的東西？<br/>MayDraw"]
+    EVEN(["Even its reserve<br/>保留量也拿"])
+    ABOVE(["Only above its reserve<br/>只拿保留量以上"])
+    NEVER(["Never<br/>不拿"])
+    HOME ---->|"taking an item<br/>拿東西"| DRAW
+    DRAW -->|"rescue, none usable<br/>救命且自己沒得用"| EVEN
+    DRAW -->|"restock; critical, none usable<br/>補貨；緊急且自己沒得用"| ABOVE
+    DRAW -->|"normal 一般"| NEVER
+
+    subgraph DEP["Departure 出港 · DepartureMachine"]
+        HELM["Player at the helm<br/>recalldwell s<br/>玩家在駕駛台"]
+        CHK{{"Everyone aboard?<br/>都在船上？"}}
+        CALL["Recalling:<br/>walk-aboard jobs<br/>召回中：上船工作"]
+        MISS["Missing: named,<br/>with a reason<br/>有人沒回：點名說原因"]
+        LEAVE["Own station: work stops,<br/>its things stay,<br/>lent tanks come along<br/>哨站工作停、東西留下、<br/>借出的瓶帶回"]
+        GO(["Ready to leave<br/>待命出港"])
+    end
+    DOCK -->|"leaving<br/>要出港"| HELM
+    HELM --> CHK
+    CHK -->|"no 否"| CALL
+    CALL -->|"recallwait s"| MISS
+    MISS -->|"all aboard 到齊"| GO
+    CALL -->|"all aboard 到齊"| GO
+    CHK -->|"yes 是"| GO
+    CALL -->|"own station<br/>自家哨站"| LEAVE

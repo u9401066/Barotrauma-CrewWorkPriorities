@@ -1,0 +1,71 @@
+%% card: Combat and damage control | 戰鬥與損管 | What the crew knows starts each response; a contained incident opens a recovery checklist. | 船員知道的事觸發每個應變；事件控制住之後開一張收尾清單。
+%% source (CrewWorkPriorities/CSharp/Shared/ at this commit; never drawn):
+%%   Combat/Turrets/Gunnery.cs, Gunnery.Rotation.cs (Alarm), TurretAmmo.cs, FiringLanes.Guard.cs (TryLaunch prefix), TurretFirst.cs
+%%   Crew/Situation/WorldState.cs (InCombat, Boarded); Combat/Boarding/BattleDoors.cs (InCombat, not Boarded, not docked)
+%%   Combat/Boarding/Boarding.Water.cs (2.22.5: IsCharge, threats near a charge)
+%%   Combat/Armory/Armory.cs (Boarded), Combat/CloseCombat/CloseCombat.cs, CloseCombat.Gate.cs, CloseCombat.StandAside.cs
+%%   Logistics/CombatGear/CombatGear.Plan.cs (T1 boarded, T2 hostile craft closing)
+%%   App/Incidents/EnemyVessel.cs, Breach.Feed.cs, Fire.Feed.cs; Board/Incidents/IncidentBook.cs
+%%   Combat/Boarding/Boarding.cs, Extract.cs (both blocked while the vessel fires)
+%%   Board/Incidents/RecoveryBook.cs, RecoveryBook.Lists.cs; DamageControl/Recovery/Recovery.Items.cs (BuildBreach,
+%%   BuildFire, BuildVessel: the gate items), Domain/Recovery/RecoveryItems.cs
+%%   DamageControl/SealGuard/SealGuard.cs, DamageControl/Dispatch/Dispatch.cs, DamageControl/Doors/DoorControl.cs,
+%%   DoorControl.Fire.cs, DamageControl/Fire/FireFighting.cs, FireSafety.cs
+%% Columns, left to right: outside the hull, boarders aboard, enemy vessel and incidents, damage control. No subgraphs:
+%% with them the layout grows to about 3000 px and the card's text gets too small. No colours (theme only).
+flowchart TB
+    %% Outside the hull 船外
+    S1["Hostile outside<br/>sonar, periscope,<br/>heard<br/>船外敵人"]
+    G1["Battle stations,<br/>ammo runner<br/>Gunnery, TurretAmmo<br/>戰鬥部署、送彈"]
+    G3["Crew at the muzzle:<br/>shot held<br/>FiringLanes<br/>射線防誤擊"]
+    D1["Battle doors<br/>shut<br/>BattleDoors<br/>戰備水密門"]
+    S4["Player outside<br/>near threats, or<br/>anyone down outside<br/>船外玩家遇敵、<br/>有人倒在船外"]
+    O3["Open-water party<br/>(2.22.5)<br/>Boarding.Water<br/>船外支援"]
+    S1 -->|"battle alarm<br/>戰鬥警報"| G1
+    G1 -->|"every shot<br/>每一發"| G3
+    S1 -->|"fighting,<br/>none aboard<br/>交戰、船內沒敵人"| D1
+    S4 --> O3
+
+    %% Boarders aboard 防登艦
+    S3["Boarders<br/>aboard<br/>敵人登艦"]
+    C1["Arm the crew<br/>Armory<br/>配發武器"]
+    C2["Fire gate: shot<br/>cone vs crew limbs<br/>CloseCombat<br/>開火閘門"]
+    C3["Non-fighters<br/>stand aside<br/>StandAside<br/>非戰鬥員讓開"]
+    K["Combat<br/>loadout<br/>CombatGear<br/>戰鬥裝備"]
+    S3 --> C1
+    C1 -->|"every shot<br/>每一發"| C2
+    S3 --> C3
+    S3 --> K
+
+    %% Enemy vessel 敵船
+    S2["Enemy vessel<br/>in range<br/>敵船進入範圍"]
+    IB["Incident book:<br/>vessel, breach, fire<br/>Detected → Working<br/>→ Contained<br/>IncidentBook 事件簿"]
+    G4["Firing turret<br/>first<br/>TurretFirst<br/>先打敵砲"]
+    O1["Boarding party<br/>covers a player<br/>Boarding<br/>登艦掩護"]
+    O2["Bring the<br/>downed home<br/>Extract<br/>救回倒地者"]
+    RB["Recovery<br/>checklist, once<br/>the ship is quiet<br/>RecoveryBook<br/>收尾清單"]
+    GT["Gates: doors, survey,<br/>suits, extinguishers,<br/>reload, armour<br/>門、巡查、潛水衣、<br/>滅火器、補彈、護甲"]
+    S2 -->|"craft closing<br/>敵船逼近"| K
+    S2 --> IB
+    IB -->|"it fired<br/>敵砲開火"| G4
+    IB -->|"not while<br/>it fires<br/>開火時不去"| O1
+    IB --> O2
+    IB -->|"Contained<br/>控制住"| RB
+    RB --> GT
+
+    %% Damage control 損管
+    S5["Breach,<br/>flooding<br/>破洞、進水"]
+    S6["Fire<br/>火災"]
+    D2["Who seals<br/>which room<br/>SealGuard<br/>補洞安全"]
+    D3["One job each<br/>by clock: seal,<br/>pump, power<br/>Dispatch<br/>損管調度"]
+    D5["Fire team<br/>FireFighting<br/>消防隊"]
+    D6["Spray from<br/>outside the flames,<br/>leave in time<br/>FireSafety<br/>火場安全"]
+    D4["Shut doors on<br/>water or fire<br/>DoorControl<br/>關門"]
+    S5 --> IB
+    S6 --> IB
+    S5 --> D2
+    D2 --> D3
+    S5 --> D4
+    S6 --> D5
+    D5 --> D6
+    D6 -->|"can't win<br/>打不贏"| D4
