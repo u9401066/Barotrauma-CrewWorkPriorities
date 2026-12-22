@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- App/BoardKinds.Logistics.cs -->
+  <cwplog.0a87da6e>borrowing work</cwplog.0a87da6e>
+  <cwplog.0d820768>empties work</cwplog.0d820768>
+  <cwplog.27c9fcd5>battery swap work</cwplog.27c9fcd5>
+  <cwplog.2ca247f7>stock ledger work</cwplog.2ca247f7>
+  <cwplog.413e309b>tidying work</cwplog.413e309b>
+  <cwplog.446024fd>ammunition work</cwplog.446024fd>
+  <cwplog.458c88f1>armory work</cwplog.458c88f1>
+  <cwplog.50d513d6>bulk hauling work</cwplog.50d513d6>
+  <cwplog.517568a6>crafting work</cwplog.517568a6>
+  <cwplog.65d97de3>returning work</cwplog.65d97de3>
+  <cwplog.769ff075>stock</cwplog.769ff075>
+  <cwplog.a4483bb0>extinguisher work</cwplog.a4483bb0>
+  <cwplog.adcecf94>sidearm work</cwplog.adcecf94>
+  <cwplog.b5ec9751>floor cleaning work</cwplog.b5ec9751>
+  <cwplog.b799a8b6>husk antidote work</cwplog.b799a8b6>
+  <cwplog.bad93f89>storing work</cwplog.bad93f89>
+  <cwplog.c422a0cf>upkeep work</cwplog.c422a0cf>
+  <cwplog.c427f464>nest work</cwplog.c427f464>
+  <cwplog.cf1cf821>sending crew back aboard from an outpost</cwplog.cf1cf821>
+  <cwplog.e355f8d2>departure work</cwplog.e355f8d2>
+  <cwplog.ed167b0e>refuelling work</cwplog.ed167b0e>
+  <cwplog.fa5011f4>combat gear work</cwplog.fa5011f4>
+  <!-- App/BoardKinds.cs -->
+  <cwplog.3dc33d5d>blood typing work</cwplog.3dc33d5d>
+  <cwplog.51d4d2e3>shared treatment work</cwplog.51d4d2e3>
+  <cwplog.5b6e1b4c>medical supply work</cwplog.5b6e1b4c>
+  <cwplog.78cd16e8>crewmate aid work</cwplog.78cd16e8>
+  <cwplog.7fef36eb>outside rescue work</cwplog.7fef36eb>
+  <cwplog.89f17fd7>teamwork chores</cwplog.89f17fd7>
+  <cwplog.9b7778dc>surgery work</cwplog.9b7778dc>
+  <cwplog.a29c6fc8>deferred treatment work</cwplog.a29c6fc8>
+  <cwplog.bd52a6e9>ward round work</cwplog.bd52a6e9>
+  <cwplog.e55a6e90>battery charging work</cwplog.e55a6e90>
+  <cwplog.eba1e76f>blood bank work</cwplog.eba1e76f>
+  <!-- App/CrewWorkPrioritiesPlugin.cs -->
+  <cwplog.038263aa>CWP is off: none of its behaviour patches this round (the settings menu and the compatibility fixes stay)</cwplog.038263aa>
+  <cwplog.0eccd3e5>The compatibility report comes at the start of the first round (Lua mods patch only then); cwp_compat shows it any time</cwplog.0eccd3e5>
+  <cwplog.149ccffa>waypoints put back</cwplog.149ccffa>
+  <cwplog.1eaa4c77>writing the usage record</cwplog.1eaa4c77>
+  <cwplog.232e0f97>route memory</cwplog.232e0f97>
+  <cwplog.2b8b9671>reading the usage record</cwplog.2b8b9671>
+  <cwplog.4696a225>CWP is on: patches applied again ([0])</cwplog.4696a225>
+  <cwplog.723583bf>Item catalogue: [0] items scanned (mods included) and sorted by what they do; cwp_catalog writes them out to check</cwplog.723583bf>
+  <cwplog.d30660dd>voyage ledger</cwplog.d30660dd>
+  <cwplog.e9688893>remembering places at round end</cwplog.e9688893>
+  <!-- App/Domains/CombatDomain.cs -->
+  <cwplog.ab8e4237>combat</cwplog.ab8e4237>
+  <!-- App/Domains/CommsDomain.cs -->
+  <cwplog.548bf16b>communication</cwplog.548bf16b>
+  <!-- App/Domains/CrewDomain.cs -->
+  <cwplog.80557969>crew</cwplog.80557969>
+  <!-- App/Domains/DamageDomain.cs -->
+  <cwplog.a454e45c>damage control</cwplog.a454e45c>
+  <!-- App/Domains/EconomyDomain.cs -->
+  <cwplog.313617bb>economy</cwplog.313617bb>
+  <!-- App/Domains/HomeDomain.cs -->
+  <cwplog.af34dc74>home port</cwplog.af34dc74>
+  <!-- App/Domains/LifeSupportDomain.cs -->
+  <cwplog.37ee0c2f>life support</cwplog.37ee0c2f>
+  <!-- App/Domains/LogisticsDomain.cs -->
+  <cwplog.ed7b628e>logistics</cwplog.ed7b628e>
+  <!-- App/Domains/MedicalDomain.cs -->
+  <cwplog.ce9ef5bd>medical</cwplog.ce9ef5bd>
+  <!-- App/Domains/MissionDomain.cs -->
+  <cwplog.2a423c0b>missions and events</cwplog.2a423c0b>
+  <!-- App/Domains/NavigationDomain.cs -->
+  <cwplog.a4810d61>navigation</cwplog.a4810d61>
+  <!-- App/Domains/PowerDomain.cs -->
+  <cwplog.f34eabad>power</cwplog.f34eabad>
+  <!-- App/Domains/UpkeepDomain.cs -->
+  <cwplog.08353acc>maintenance</cwplog.08353acc>
+  <!-- App/Heartbeat.cs -->
+  <cwplog.b985eff0>main loop</cwplog.b985eff0>
+  <!-- App/Incidents/HazardIncidents.cs -->
+  <cwplog.0449cb4a>incidents</cwplog.0449cb4a>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwplog.2f84f2d8>critical</cwplog.2f84f2d8>
+  <cwplog.d0a05735>serious</cwplog.d0a05735>
+  <!-- App/Incidents/Incidents.Crisis.cs -->
+  <cwplog.19a91e04>off</cwplog.19a91e04>
+  <cwplog.2212ad76>breach [0]</cwplog.2212ad76>
+  <cwplog.468f2248>update</cwplog.468f2248>
+  <cwplog.953077d9>no fuel</cwplog.953077d9>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwplog.03e243de>event record</cwplog.03e243de>
+  <cwplog.4ecb9f57> and more ([0] rooms in all)</cwplog.4ecb9f57>
+  <!-- App/Outcomes/Outcomes.Actuator.cs -->
+  <cwplog.0744fc50>[0] is more than half flooded ([1]%): [2] was free and could take damage control but wasn't sent ([3])</cwplog.0744fc50>
+  <cwplog.e202af80>dispatch</cwplog.e202af80>
+  <cwplog.f5c82f58>work board</cwplog.f5c82f58>
+  <!-- App/Outcomes/Outcomes.ClockOwner.cs -->
+  <cwplog.04b44d0e>last free: [0] [1] s</cwplog.04b44d0e>
+  <cwplog.2d8e485c>nobody took it on, or said so</cwplog.2d8e485c>
+  <cwplog.4747b56b>no reason</cwplog.4747b56b>
+  <cwplog.845bd86d>nobody free; for [0] s already (limit [1] s)</cwplog.845bd86d>
+  <cwplog.aaf97d1e>declared that nobody can ([0]), but never said it aloud</cwplog.aaf97d1e>
+  <!-- App/Outcomes/Outcomes.Clocks.cs -->
+  <cwplog.0071cb91>crush depth</cwplog.0071cb91>
+  <cwplog.1709d3cf>ballast or airlock breach (buoyancy)</cwplog.1709d3cf>
+  <cwplog.194d1127>oxygen [0]</cwplog.194d1127>
+  <cwplog.29f4277e>the nearest idle one, [0], needs [1] s to walk there</cwplog.29f4277e>
+  <cwplog.4272881b>power [0]</cwplog.4272881b>
+  <cwplog.4b123721>equipment [0]</cwplog.4b123721>
+  <cwplog.6b40d6a7>reactor overheating [0]</cwplog.6b40d6a7>
+  <cwplog.71bbc47f>[0] (damage control not started)</cwplog.71bbc47f>
+  <cwplog.7a2e89bd>[0] breaches</cwplog.7a2e89bd>
+  <cwplog.9c498164>nobody on it for [0] s (limit [1] s)</cwplog.9c498164>
+  <cwplog.b42f906d>[0]@[1] ([2] s left; idle: [3]; [4])</cwplog.b42f906d>
+  <cwplog.f260262b>standing water, pumps not pumping</cwplog.f260262b>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwplog.1ee4ea83>[0] is alive inside the sub but gone from every bot's list of targets (vanilla clears it when a looped fight ends)</cwplog.1ee4ea83>
+  <cwplog.2f4ec1f3>[0] fired while [1] was grappling with [2]</cwplog.2f4ec1f3>
+  <cwplog.339df695>[0] fired while [1] was grappling with [2] (injury log: [3] m from the enemy when hit by a crewmate)</cwplog.339df695>
+  <cwplog.5ab3c4e7>hit while backing off: [1] beat [0] for [2] s with nowhere to go and no self-defence yet</cwplog.5ab3c4e7>
+  <cwplog.97dcdcc4>backing off failed: [0] still fights [1] (not retreating)</cwplog.97dcdcc4>
+  <cwplog.a82d7819>[0], armed, fought [1] hand to hand ([2] was shooting; injury log)</cwplog.a82d7819>
+  <cwplog.bd3ddb79>hit while backing off and nobody shot: [1] beat [0] for [2] s and nobody fired at it</cwplog.bd3ddb79>
+  <cwplog.cf620308>backed off for only [0] s before self-defence: [1] against [2] ([3])</cwplog.cf620308>
+  <cwplog.e2d7e647>overrode a wounded retreat: [0] was retreating but attacked [1]</cwplog.e2d7e647>
+  <cwplog.eec0a660>teamwork</cwplog.eec0a660>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwplog.21132dbb>no AI</cwplog.21132dbb>
+  <cwplog.32dd45bf>player: [0]</cwplog.32dd45bf>
+  <cwplog.3a882179>yes</cwplog.3a882179>
+  <cwplog.775aae96>in [0] | cause [1] | suit [2] | doing [3] | lease [4] | order [5]</cwplog.775aae96>
+  <cwplog.ca525bad>[0] (under orders)</cwplog.ca525bad>
+  <cwplog.eb3bd9be>[0] (last second alive)</cwplog.eb3bd9be>
+  <cwplog.f86217b3>[0] (paused)</cwplog.f86217b3>
+  <!-- App/Outcomes/Outcomes.DamageWork.cs -->
+  <cwplog.7b3878be>door</cwplog.7b3878be>
+  <!-- App/Outcomes/Outcomes.Gear.cs -->
+  <cwplog.05cc3339>a player just touched it</cwplog.05cc3339>
+  <cwplog.2b96fd4e>combat readiness</cwplog.2b96fd4e>
+  <cwplog.4e426a14>a medic's or engineer's gear isn't changed: [0] put on [1] ([2])</cwplog.4e426a14>
+  <cwplog.60d4724a>enemy sub not tracked: [0] is within 30 m and none of the [1] enemies aboard is a known target (no battle gear before contact)</cwplog.60d4724a>
+  <cwplog.7a534f2c>suit taken off: [0] put on [1] instead of [2]</cwplog.7a534f2c>
+  <cwplog.868580d3>touched a player's things: [0] put on [1] ([2])</cwplog.868580d3>
+  <cwplog.bf37dff7>armour just put on was changed by something else: [1] on [0] (now in that slot: [2])</cwplog.bf37dff7>
+  <cwplog.c97205fc>suit taken off: when [0] changed back the slot held [1]</cwplog.c97205fc>
+  <cwplog.e9bbe79b>lost something while changing: [1] of [0] → [2]</cwplog.e9bbe79b>
+  <!-- App/Outcomes/Outcomes.GearRecords.cs -->
+  <cwplog.016fd567>; down</cwplog.016fd567>
+  <cwplog.0eab071e>changed back and on again: [0] put on [2] again [1] s after changing back (everyday dressing should do that)</cwplog.0eab071e>
+  <cwplog.1bec35b6>lost something while changing: [1] of [0] → floor @[2] ([3])</cwplog.1bec35b6>
+  <cwplog.25ca276d>weapon first: [0] went for [1] while still picking up a weapon</cwplog.25ca276d>
+  <cwplog.34956721>queued but didn't go: [0]'s trip for [1] never got its turn in 10 s (doing [2])</cwplog.34956721>
+  <cwplog.5eb90b86>unknown</cwplog.5eb90b86>
+  <cwplog.67255f48>met the enemy while changing: [0] went for [1], [2] was [3] m away (estimated [4] s, took [5] s)</cwplog.67255f48>
+  <cwplog.7391f677>two went for the same thing: [1] of [0] is on [2] ([3])</cwplog.7391f677>
+  <cwplog.a593d5f9>something more urgent</cwplog.a593d5f9>
+  <cwplog.aaa8777d>[0] still wears [1] (should have changed back [2] s ago: [3][4])</cwplog.aaa8777d>
+  <cwplog.be78641f>changing gear in a fight: [0] went for [1] ([2])</cwplog.be78641f>
+  <cwplog.d35f00ba>a medic's or engineer's gear isn't changed: [0] went for [1] ([2])</cwplog.d35f00ba>
+  <cwplog.efd80010>changing gear in a dangerous room: [0] went for [1] and is in [2] ([3])</cwplog.efd80010>
+  <cwplog.f1372d31>two went for the same thing: [0] ([1], [2])</cwplog.f1372d31>
+  <!-- App/Outcomes/Outcomes.HomeLoop.cs -->
+  <cwplog.6b75d12d>I10 docked for [0] s with nobody on watch aboard ([1]; [2] bots able to)</cwplog.6b75d12d>
+  <cwplog.74962002>I9 [0] idle at home for [1] s while "[2]" ([3]) is still not taken</cwplog.74962002>
+  <cwplog.896c1378>[0] has the watch but isn't aboard</cwplog.896c1378>
+  <cwplog.aacf4142>nobody has the watch</cwplog.aacf4142>
+  <!-- App/Outcomes/Outcomes.HomeStock.cs -->
+  <cwplog.36fcc905>I6 at sea: a shortage became neither work nor an explanation: [0]</cwplog.36fcc905>
+  <cwplog.6b7018ce>I6 [0] [1]/[2]: short for [3] s and nobody restocks it ([4]; [5] lying about, [6] at the station, [7] can be made)</cwplog.6b7018ce>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwplog.a9987060>breach</cwplog.a9987060>
+  <cwplog.ecf43d69>[0] [1]: nobody sent and no reason given (free: [2]; unattended for [3] s)</cwplog.ecf43d69>
+  <!-- App/Outcomes/Outcomes.Invariants.cs -->
+  <cwplog.e510b89b>outcome watch: invariant [0]</cwplog.e510b89b>
+  <!-- App/Outcomes/Outcomes.Losses.cs -->
+  <cwplog.3c7c4a24>[0] went down: [1]</cwplog.3c7c4a24>
+  <cwplog.70c39862>[0] died ([1]); idle at the time: [2]</cwplog.70c39862>
+  <cwplog.c53a6518>[0] out of fuel for [1] s (load [2]%); idle at the time: [3]</cwplog.c53a6518>
+  <cwplog.ed33fe8f>[0] is more than half flooded ([1]%); idle at the time: [2]</cwplog.ed33fe8f>
+  <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
+  <cwplog.454976fb>surgery</cwplog.454976fb>
+  <!-- App/Outcomes/Outcomes.Orders.cs -->
+  <cwplog.1afca33c>look after [0]</cwplog.1afca33c>
+  <cwplog.2022a085>weld the leak in [0]</cwplog.2022a085>
+  <cwplog.8b954ff4>no work</cwplog.8b954ff4>
+  <cwplog.b0f9e0a3>[0] and the player [1] were both at [2] ([3] s)</cwplog.b0f9e0a3>
+  <cwplog.c20a7ccf>[0] still does "[3]" [2] s after the order "[1]" (order p=[4], now p=[5])</cwplog.c20a7ccf>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwplog.3a7ea085>I5 [0]: [1] touched it [2] s ago, [3] changed it without saying so ([4])</cwplog.3a7ea085>
+  <cwplog.6ad9cfc3>I5 [0]: [1] is using it, [2] wrote to it all the same ([3])</cwplog.6ad9cfc3>
+  <cwplog.b1f2f58f>device</cwplog.b1f2f58f>
+  <!-- App/Outcomes/Outcomes.Progress.cs -->
+  <cwplog.1740f222>I2 the state machine's spec isn't valid: [0] (its timeouts can't be relied on)</cwplog.1740f222>
+  <cwplog.666beecd>I2 [0] [1]: [2] for [3] s (limit [4] s), neither moved on nor handed over</cwplog.666beecd>
+  <!-- App/Outcomes/Outcomes.Requests.cs -->
+  <cwplog.5dab328e>I11 #[0] [1] asked for [2]: [3]</cwplog.5dab328e>
+  <cwplog.78fc2c24>answered only after [0] s</cwplog.78fc2c24>
+  <cwplog.80f1e395>I11 #[0] [1] asked for [2]: for [3] s nobody took it, delivered it or said why ([4] on the work board)</cwplog.80f1e395>
+  <cwplog.af0dffd4>I12 [0] took [1]: [2] ([3])</cwplog.af0dffd4>
+  <cwplog.b1f2c30d>no answer after [0] s</cwplog.b1f2c30d>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwplog.0d3adf23>performance</cwplog.0d3adf23>
+  <cwplog.3f2f3e18>counts</cwplog.3f2f3e18>
+  <cwplog.525bc058>self-check</cwplog.525bc058>
+  <cwplog.7e19738f>outcome watch: round start</cwplog.7e19738f>
+  <cwplog.88c33f04>ended</cwplog.88c33f04>
+  <cwplog.959f7236>exception</cwplog.959f7236>
+  <cwplog.9eac1a12>outcome watch: round report [0]</cwplog.9eac1a12>
+  <cwplog.a8519a92>report</cwplog.a8519a92>
+  <cwplog.af479eaf>compatibility</cwplog.af479eaf>
+  <cwplog.c83a6fc5>casualties</cwplog.c83a6fc5>
+  <cwplog.cb21e9e6>audit</cwplog.cb21e9e6>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwplog.1eb5ce89>salvage</cwplog.1eb5ce89>
+  <cwplog.66e8da5d>item removal</cwplog.66e8da5d>
+  <cwplog.6bc79dce>mod safety: save</cwplog.6bc79dce>
+  <cwplog.97485fbb>compatibility: skipped counts</cwplog.97485fbb>
+  <cwplog.b49a3f7d>mod safety: mods</cwplog.b49a3f7d>
+  <cwplog.e7e2ffe8>chores</cwplog.e7e2ffe8>
+  <!-- App/Outcomes/Outcomes.SingleWriter.cs -->
+  <cwplog.2c0096ab>I7 [0]#[1] changed by two writers within a second ([2]): [3] → [4]</cwplog.2c0096ab>
+  <!-- App/Outcomes/Outcomes.StationDefence.cs -->
+  <cwplog.35ed3969>response order: "[0]" ([1] [2]) waited [3] s while [4] was on "[5]" ([6] [7])</cwplog.35ed3969>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwplog.011492a9>outcome watch: [0]</cwplog.011492a9>
+  <cwplog.02631612>open water</cwplog.02631612>
+  <cwplog.6199bb31>roster</cwplog.6199bb31>
+  <cwplog.65d54b1c>outcome monitor</cwplog.65d54b1c>
+  <cwplog.89f3fcc7>look</cwplog.89f3fcc7>
+  <cwplog.8c23f95d>close teamwork</cwplog.8c23f95d>
+  <cwplog.97c53859>executor</cwplog.97c53859>
+  <cwplog.a71090b7>duplicate</cwplog.a71090b7>
+  <cwplog.b6523b57>invariant</cwplog.b6523b57>
+  <cwplog.b724a988>outside rescue</cwplog.b724a988>
+  <cwplog.cf4613d6>finishing</cwplog.cf4613d6>
+  <cwplog.d211761a>order</cwplog.d211761a>
+  <cwplog.dd59c145>clock</cwplog.dd59c145>
+  <!-- App/Reports/Reports.cs -->
+  <cwplog.97b83e50>work tracking</cwplog.97b83e50>
+  <!-- App/Settings/LanguageClient.cs -->
+  <cwplog.9d6d1bfc>switching language</cwplog.9d6d1bfc>
+  <!-- App/Settings/MainMenuStore.cs -->
+  <cwplog.3957b671>main menu settings</cwplog.3957b671>
+  <cwplog.9e590e2f>the main menu's copy of the settings</cwplog.9e590e2f>
+  <!-- App/Settings/ModSettingsTab.cs -->
+  <cwplog.1c049eee>apply</cwplog.1c049eee>
+  <cwplog.4f3adb88>adding the Mod Settings tab</cwplog.4f3adb88>
+  <cwplog.663d7016>showing the Mod Settings tab</cwplog.663d7016>
+  <cwplog.7ae48f81>closing the Mod Settings tab</cwplog.7ae48f81>
+  <cwplog.8d8b15ec>leaving the Mod Settings tab</cwplog.8d8b15ec>
+  <cwplog.c5c3fc31>building the Mod Settings tab</cwplog.c5c3fc31>
+  <cwplog.cf2d9b5b>reset all</cwplog.cf2d9b5b>
+  <cwplog.facd59a8>Mod Settings tab</cwplog.facd59a8>
+  <!-- App/Settings/SettingsClient.Language.cs -->
+  <cwplog.5804d376>telling the server the language</cwplog.5804d376>
+  <cwplog.ea1a3e59>reading the language</cwplog.ea1a3e59>
+  <!-- App/Settings/SettingsClient.cs -->
+  <cwplog.0a88872d>[0] → off: in multiplayer the settings window can only show, not change</cwplog.0a88872d>
+  <cwplog.17c25784>Start(string) not found</cwplog.17c25784>
+  <cwplog.3aa54dba>Can't set up the settings sync: [0]</cwplog.3aa54dba>
+  <cwplog.3eba967e>reading the result</cwplog.3eba967e>
+  <cwplog.42fe3879>Receive(string, NetMessageReceived(IReadMessage)) not found</cwplog.42fe3879>
+  <cwplog.435cb2bd>LuaCs has no Networking</cwplog.435cb2bd>
+  <cwplog.46a028d8>waiting for the server</cwplog.46a028d8>
+  <cwplog.83080233>SendToServer(IWriteMessage, DeliveryMethod) not found</cwplog.83080233>
+  <cwplog.8fbc9732>reading the server's settings</cwplog.8fbc9732>
+  <cwplog.b09145a3>The server doesn't answer (it may not have CWP 2.22.3 or later)</cwplog.b09145a3>
+  <cwplog.ee92d0ad>Failed: can't read the settings the server sent (another format? starts with "[0]")</cwplog.ee92d0ad>
+  <!-- App/Settings/SettingsMenu.cs -->
+  <cwplog.27cf77e3>Failed: [0] ([1]: [2])[3]</cwplog.27cf77e3>
+  <cwplog.6b645751>Button added to the pause menu (number [0] of [1])</cwplog.6b645751>
+  <cwplog.7dd4ec8d>Can't find the pause menu's button column (did vanilla change it?)</cwplog.7dd4ec8d>
+  <cwplog.bfc646c4>settings menu</cwplog.bfc646c4>
+  <cwplog.c5f63041>opening the settings window</cwplog.c5f63041>
+  <cwplog.dbb2c49e>pause menu button</cwplog.dbb2c49e>
+  <!-- App/Settings/SettingsWindow.Cabinet.cs -->
+  <cwplog.ee88d60c>setting a cabinet</cwplog.ee88d60c>
+  <!-- App/Settings/SettingsWindow.Footer.cs -->
+  <cwplog.56d27bc4>confirmation</cwplog.56d27bc4>
+  <cwplog.75009c14>waiting for the result</cwplog.75009c14>
+  <cwplog.c88cc34d>presets</cwplog.c88cc34d>
+  <!-- App/Settings/SettingsWindow.Language.cs -->
+  <cwplog.85051e78>choosing the language</cwplog.85051e78>
+  <cwplog.fc652f49>reading texts</cwplog.fc652f49>
+  <!-- App/Settings/SettingsWindow.Rows.cs -->
+  <cwplog.6109397c>resetting a setting</cwplog.6109397c>
+  <cwplog.ff2db740>changing a setting</cwplog.ff2db740>
+  <!-- App/Settings/SettingsWindow.cs -->
+  <cwplog.30fb8b4b>switching tabs</cwplog.30fb8b4b>
+  <cwplog.5317f14a>search</cwplog.5317f14a>
+  <!-- App/ShipSignalSource.cs -->
+  <cwplog.7b7df7f2>enemies aboard</cwplog.7b7df7f2>
+  <!-- App/Wiring.cs -->
+  <cwplog.06246da9>incident log</cwplog.06246da9>
+  <cwplog.40643b82>fire crew work</cwplog.40643b82>
+  <cwplog.79333dee>power shortage handling</cwplog.79333dee>
+  <cwplog.907aaae5>door decisions</cwplog.907aaae5>
+  <cwplog.e4ddb085>ship mode</cwplog.e4ddb085>
+</infotexts>

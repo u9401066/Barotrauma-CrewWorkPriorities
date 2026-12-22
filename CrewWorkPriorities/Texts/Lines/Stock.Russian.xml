@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P3 stock targets: crafting and the decon bin). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.stock.craft>[item]: осталось мало. Изготовлю [n] шт., [machine].</cwpline.stock.craft>
+  <cwpline.stock.ready>[player], твой заказ готов: [item]. Забирай: [machine].</cwpline.stock.ready>
+</infotexts>

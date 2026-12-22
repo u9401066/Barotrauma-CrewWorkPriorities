@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (GameMain.Server == null) { return false; }
-                GameMain.Server.SendDirectChatMessage(text, client, ChatMessageType.Server);
+                GameMain.Server.SendDirectChatMessage(PhraseBook.Said(text, Languages.OfClient?.Invoke(client)), client, ChatMessageType.Server);
                 return true;
             }
             catch (Exception e)

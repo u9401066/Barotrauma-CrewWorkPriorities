@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
         private static void Said(string line, string chat)
         {
             Journal.Note("急救", line, always: true);
-            if (chat != null) { GameMain.Server?.SendChatMessage(chat, ChatMessageType.Server); }
+            if (chat != null) { GameMain.Server?.SendChatMessage(SpokenLines.Out(null, chat), ChatMessageType.Server); }
         }
 #endif
     }

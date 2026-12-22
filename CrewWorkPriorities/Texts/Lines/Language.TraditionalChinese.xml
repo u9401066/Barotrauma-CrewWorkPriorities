@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0 (L1): the answers of !lang (Crew/Speech/PlayerLanguages.cs). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.lang.now>船員現在用 [name] 跟你說話。要換就打 !lang 加上語言：[list]，或 !lang auto（跟你的遊戲一樣）。</cwpline.lang.now>
+  <cwpline.lang.set>好，之後用 [name] 跟你說。</cwpline.lang.set>
+  <cwpline.lang.unknown>沒有「[word]」這個語言。可以用：[list]、auto。</cwpline.lang.unknown>
+  <cwpline.lang.help>換語言：!lang English（或 !語言 英文）、!lang auto。</cwpline.lang.help>
+</infotexts>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.5 (C0, SPEC-2.22.5 §9) bot lines: recovery (K2: recovery.done, recovery.door, recovery.door.fire, recovery.what.*), survey (K4: survey.go, survey.clue.*) and the departure devices (K4: ready.devices). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.recovery.done>[what]の後始末が完了しました。待機態勢に戻ります。</cwpline.recovery.done>
+  <cwpline.recovery.door>[room]の水が引いたので、[door]を開け直します。</cwpline.recovery.door>
+  <cwpline.recovery.door.fire>[room]の火が消えたので、[door]を開け直します。</cwpline.recovery.door.fire>
+  <cwpline.survey.go>さっきの[clue]を確かめに、[room]を見てきます。</cwpline.survey.go>
+  <cwpline.ready.devices>出港前に：[list]の状態が[pct]%を下回っています。整備が必要です。</cwpline.ready.devices>
+  <cwpline.recovery.what.breach>[room]の艦体破損</cwpline.recovery.what.breach>
+  <cwpline.recovery.what.fire>[room]の火災</cwpline.recovery.what.fire>
+  <cwpline.recovery.what.vessel>[sub]との戦闘</cwpline.recovery.what.vessel>
+  <cwpline.recovery.what.join>、</cwpline.recovery.what.join>
+  <cwpline.survey.clue.smoke>煙</cwpline.survey.clue.smoke>
+  <cwpline.survey.clue.blast>爆発音</cwpline.survey.clue.blast>
+  <cwpline.survey.clue.knock>衝突音</cwpline.survey.clue.knock>
+</infotexts>

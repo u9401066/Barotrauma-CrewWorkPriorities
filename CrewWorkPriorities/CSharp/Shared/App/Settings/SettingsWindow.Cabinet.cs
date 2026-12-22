@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
                 isHorizontal: true, childAnchor: Anchor.CenterLeft) { RelativeSpacing = 0.01f };
             var kinds = (StoreKind[])Enum.GetValues(typeof(StoreKind));
             var drop = new GUIDropDown(new RectTransform(new Vector2(0.24f, 0.9f), line.RectTransform), elementCount: 8);
-            foreach (var k in kinds) { drop.AddItem(Text("cwpline.storage.kind." + Storage.KindId(k), Storage.KindName(k)), k); }
+            foreach (var k in kinds) { drop.AddItem(PhraseTexts.Line("storage.kind." + Storage.KindId(k), Languages.Here) ?? Storage.KindName(k), k); }
             drop.Select(Array.IndexOf(kinds, cabinetKind));
             drop.OnSelected = (c, o) =>
             {

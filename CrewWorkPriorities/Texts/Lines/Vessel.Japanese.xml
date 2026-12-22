@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.vessel.board>[player]、一緒に乗り込みます、援護は任せて！</cwpline.vessel.board>
+  <cwpline.vessel.extract>[name]を敵艦から引きずり戻してきます！</cwpline.vessel.extract>
+  <cwpline.vessel.abort>[room]は危険すぎます（[why]）、引き返します！</cwpline.vessel.abort>
+  <cwpline.vessel.retreat>ここは危険すぎます、自分たちの艦に戻ります。</cwpline.vessel.retreat>
+  <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
+  <cwpline.water.ask>[charge]が[n]体の敵に囲まれています、応援を頼みます！</cwpline.water.ask>
+  <cwpline.water.go>了解、武装して[charge]の援護に出ます！</cwpline.water.go>
+  <cwpline.water.nobody>[player]、艦内から応援に出られる人がいません（[why]）。艦まで下がってください！</cwpline.water.nobody>
+  <cwpline.water.why.stay>艦内待機時間（敵の砲台が射程内）</cwpline.water.why.stay>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
+  <cwpline.water.why.lane>射線に入る</cwpline.water.why.lane>
+  <cwpline.water.why.risk>外は危険すぎる</cwpline.water.why.risk>
+  <cwpline.water.why.busy>全員手が離せない</cwpline.water.why.busy>
+  <cwpline.water.why.nobody>外に出られる人がいない</cwpline.water.why.nobody>
+</infotexts>

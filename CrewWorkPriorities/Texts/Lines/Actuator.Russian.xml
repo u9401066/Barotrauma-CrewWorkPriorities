@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K4 bot lines (the actuator). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
+  <cwpline.actuator.risk.retreat>[room]: слишком опасно ([term]), выхожу оттуда!</cwpline.actuator.risk.retreat>
+  <!-- 2.22.2 review: the hazard words of the risk lines (the worst risk term) and a place outside the hulls. -->
+  <cwpline.risk.term.pressure>смертельное давление</cwpline.risk.term.pressure>
+  <cwpline.risk.term.drowning>можно захлебнуться</cwpline.risk.term.drowning>
+  <cwpline.risk.term.lowair>нечем дышать</cwpline.risk.term.lowair>
+  <cwpline.risk.term.fire>огонь</cwpline.risk.term.fire>
+  <cwpline.risk.term.radiation>радиация</cwpline.risk.term.radiation>
+  <cwpline.risk.term.hostile>враги</cwpline.risk.term.hostile>
+  <cwpline.risk.term.lane>огонь орудий</cwpline.risk.term.lane>
+  <cwpline.risk.term.high>слишком большой риск</cwpline.risk.term.high>
+  <cwpline.room.outside>Снаружи</cwpline.room.outside>
+</infotexts>

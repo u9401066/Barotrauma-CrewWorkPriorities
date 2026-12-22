@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.1 bot lines for several players (names in the line, one line per event). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- Names -->
+  <cwpline.players.more>[list]（計[n]人）</cwpline.players.more>
+  <!-- The helm and the departure: who is still outside. -->
+  <cwpline.helm.playersout>[pilot]、[list]がまだ艦外にいます。船を出さないでください！</cwpline.helm.playersout>
+  <cwpline.departure.pilot.down>[pilot]、[list]が外で倒れていて、まだ艦に戻っていません。出港しないでください！</cwpline.departure.pilot.down>
+  <cwpline.departure.pilot.players>[pilot]、[list]がまだ外にいます。出港は少し待ってください。</cwpline.departure.pilot.players>
+  <cwpline.departure.inwater>水中</cwpline.departure.inwater>
+  <cwpline.departure.elsewhere>別の場所</cwpline.departure.elsewhere>
+  <!-- Someone down in a wreck or ruin with nobody hostile near. -->
+  <cwpline.water.fetch>[charge]が外で倒れています。連れて帰ります！</cwpline.water.fetch>
+  <!-- Medicine with a player at the patient. -->
+  <cwpline.care.runner.covered>[player]、心肺蘇生を続けてください。[item]は私が取ってきます！</cwpline.care.runner.covered>
+  <cwpline.care.carry.ask>[player]、[patient]が[room]で倒れています。[bed]のベッドのそばまで運んでください、そこなら治療できます！</cwpline.care.carry.ask>
+  <cwpline.surgery.left.ask>[player]、[patient]の傷口が開いたままです！続けないなら、誰かに縫合させます。</cwpline.surgery.left.ask>
+  <cwpline.surgery.left.self>[player]、傷口が開いたままです。誰かに縫合させます。</cwpline.surgery.left.self>
+  <!-- Escorts and orders. -->
+  <cwpline.escort.guessed>[player]、引き続き艦外に同行します。別の人の指示だった場合は、その人がもう一度出してください。</cwpline.escort.guessed>
+  <cwpline.order.taken>[first]、[second]から別の指示を受けたので、今はそちらに従います。</cwpline.order.taken>
+  <!-- Answers in the chat. -->
+  <cwpline.purchase.skip.own>わかりました。[others]はまだ !buy で決められます。</cwpline.purchase.skip.own>
+  <cwpline.request.nobots>今は手伝える乗組員がいません。自分で取りに行ってください。</cwpline.request.nobots>
+  <!-- Danger, to the player it is about. -->
+  <cwpline.meltdown.late>[list]、原子炉が爆発します！[room]に近づかないでください！</cwpline.meltdown.late>
+  <cwpline.combat.guard.inlane>[shooter]が[turret]を撃とうとしています。砲の前にいるので、どいてください！</cwpline.combat.guard.inlane>
+</infotexts>

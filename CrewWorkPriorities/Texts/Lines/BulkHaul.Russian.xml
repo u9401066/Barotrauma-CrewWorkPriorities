@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K4 bot lines (hauls by crate). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- A bot takes up a haul; [what]: the pieces and how many, e.g. "Oxygen Tank ×40". -->
+  <cwpline.bulk.start>[what]: по одному носить слишком долго, заберу все в ящике.</cwpline.bulk.start>
+</infotexts>

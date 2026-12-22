@@ -231,10 +231,34 @@ objectives in a prefix on vanilla's `CreateObjective` (`Escort.CreateObjectivePr
 again, vanilla removes the old one from `CurrentOrders` **before** calling `CreateObjective`. To find a running
 objective, keep your own list.
 
+### Adding a language
+
+A language is data: one row and its files. Nothing in the code names a language.
+
+1. **The row.** Add a `<language>` to `CrewWorkPriorities/Texts/Languages.xml`; the comment at its top explains each
+   attribute. `name` is the game's own name of the language (`language="…"` in the game's `Content/Texts/<Language>`),
+   `file` the part used in CWP's file names, `native` what the settings window shows. Leave `complete` out while you work.
+2. **The settings window.** Copy `Texts/Settings/Labels.English.xml` and `Menu.English.xml` to `….<file>.xml`, change the
+   `language="…"` at the top and translate the texts between the tags. Tags and `[words in brackets]` stay as they are.
+3. **The crew's lines.** The same with every `Texts/Lines/*.English.xml` except `Said`, and with `Texts/English.xml` (the
+   orders of the command wheel).
+4. **The lines written in the code.** `python tools/texts.py missing <file> said > todo.tsv` lists them (key, Traditional
+   Chinese, place, what `[0]`, `[1]`… are, English); write lines of `key<TAB>your text` and give them back with
+   `python tools/texts.py fill <file> done.tsv`. It writes `Said.<file>.xml` and its line in `filelist.xml`. The same with
+   `log` instead of `said` translates F3 and the log file; that part is optional.
+5. **`filelist.xml`.** One `<Text file="…" />` line for each file you copied.
+6. **Look at it.** With the files in place the language is in the window's *Language* list. What is missing is shown in
+   the row's `fallback` language, then in English, so an unfinished language can be tried and even released.
+7. **Say it is whole.** Set `complete="lines"` when everything but F3's lines is there (`complete="true"` with those too): from
+   then on the hook asks for every new text before a release.
+
+You don't need the tools to help: a pull request or an issue with one translated file is welcome, and so is a correction of
+a single line. Player, item and room names come from the game or the mods and are not translated here.
+
 ## Style
 
-- Comments and summaries are in English. All in-game text (names, bot lines, the console, settings notes) is in
-  Traditional Chinese.
+- Comments and summaries are in English. In-game text (names, bot lines, the console, settings notes) is written in
+  Traditional Chinese in the code; players read it in their own language ([languages](docs/ARCHITECTURE.md#main-ideas)).
 - Comments explain *why*, especially when the code works around vanilla behaviour. Don't just restate the code.
 - Match the existing style: four spaces, braces on their own line, `var` where the type is obvious. Use UTF-8 without a
   byte order mark.

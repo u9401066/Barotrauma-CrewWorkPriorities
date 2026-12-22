@@ -259,7 +259,8 @@ namespace CrewWorkPriorities
                 var stake = new Stake(Layer.Life, 1f, q, CoverSeconds);
                 var needs = WorkNeeds.Far | (fetch ? WorkNeeds.None : WorkNeeds.Armed) | (PlayerWatch.IsHuman(c) ? WorkNeeds.ForPlayer : WorkNeeds.None);
                 float clock = Clock(c, now);
-                string label = $"{(fetch ? "接回倒下的" : "船外支援")} {(PartyOf(c) is List<Character> party ? string.Join("、", party.ConvertAll(m => m.Name)) : c.Name)}（{PlaceWords(c)}）";
+                string who = PartyOf(c) is List<Character> party ? string.Join("、", party.ConvertAll(m => m.Name)) : c.Name;
+                string label = fetch ? $"接回倒下的 {who}（{PlaceWords(c)}）" : $"船外支援 {who}（{PlaceWords(c)}）";
                 for (int i = 1; i <= hands; i++)
                 {
                     var key = KeyOf(c, i);

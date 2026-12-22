@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P2 player requests: the replies in chat). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.request.ok>[player], уже иду за этим: [item] ×[n].</cwpline.request.ok>
+  <cwpline.request.ack>Принято: [item]. Жду, пока кто-нибудь освободится.</cwpline.request.ack>
+  <cwpline.request.ambiguous>Что именно нужно: [list]?</cwpline.request.ambiguous>
+  <cwpline.request.busy>Все заняты более срочными делами, [item] немного подождет.</cwpline.request.busy>
+  <cwpline.request.cancel>Просьбы отменены: [n].</cwpline.request.cancel>
+  <cwpline.request.cancelnone>У тебя нет просьб, которые можно отменить.</cwpline.request.cancelnone>
+  <cwpline.request.clamp>Не больше [n] за раз.</cwpline.request.clamp>
+  <cwpline.request.craft>Это можно изготовить: !craft [item]</cwpline.request.craft>
+  <cwpline.request.craftno>Не получится изготовить: [item]. Причина: [why]</cwpline.request.craftno>
+  <cwpline.request.craftok>[item] ×[n]: в очереди на изготовление, принесу, когда будет готово.</cwpline.request.craftok>
+  <cwpline.request.craftstay>[item] ×[n]: в очереди на изготовление, останется в фабрикаторе (доска задач выключена, принести некому).</cwpline.request.craftstay>
+  <cwpline.request.orderlost>Готовый заказ доставить не получилось: [item]. Посмотри в фабрикаторе или в шкафах.</cwpline.request.orderlost>
+  <cwpline.request.dip> (это запас на следующий выход, мы его пополним)</cwpline.request.dip>
+  <cwpline.request.done>[player], [item] ×[n]: уже у тебя в инвентаре.</cwpline.request.done>
+  <cwpline.request.expired>[item]: ожидание затянулось, просьба снята. Если еще нужно, попроси снова.</cwpline.request.expired>
+  <cwpline.request.fabask>Что делаешь? !need divingsuit</cwpline.request.fabask>
+  <cwpline.request.fabgo>Принесу: [lack].</cwpline.request.fabgo>
+  <cwpline.request.fabhelpoff>Помощь у фабрикатора выключена (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
+  <cwpline.request.fabnone>[item]: все ингредиенты на месте.</cwpline.request.fabnone>
+  <cwpline.request.feet>[player], у тебя полный инвентарь, [item] ×[n] лежит у твоих ног.</cwpline.request.feet>
+  <cwpline.request.few>Нашлось только [n]: [item]. Несу.</cwpline.request.few>
+  <cwpline.request.gone>[item]: уже нет.</cwpline.request.gone>
+  <cwpline.request.have>[item]: у тебя уже есть.</cwpline.request.have>
+  <cwpline.request.help>Команды (начинаются с !): !bring &lt;предмет&gt; [n], !craft &lt;предмет&gt; [n], !need [product] (изделие, у фабрикатора), !cancel, !status, !help. По имени бота: !Brady bring steel 5, !bring steel 5 @Brady, Brady; bring steel. Китайские команды тоже работают.</cwpline.request.help>
+  <cwpline.request.input>[item] ×[n]: загружено, [machine].</cwpline.request.input>
+  <cwpline.request.noboard>Доска задач выключена, возьми, пожалуйста, без нас.</cwpline.request.noboard>
+  <cwpline.request.nochar>Чтобы звать на помощь, нужен персонаж.</cwpline.request.nochar>
+  <cwpline.request.nocraft>Что изготовить? Например: !craft divingsuit</cwpline.request.nocraft>
+  <cwpline.request.noitem>Что принести? Например: !bring steel 5</cwpline.request.noitem>
+  <cwpline.request.none>Ни на борту, ни на станции нет: [item].</cwpline.request.none>
+  <cwpline.request.noneaboard>На борту нет: [item].</cwpline.request.noneaboard>
+  <cwpline.request.norecipe>[item]: в фабрикаторе не изготовить.</cwpline.request.norecipe>
+  <cwpline.request.returned>[player]: уже слишком далеко, [item] снова тут: [container].</cwpline.request.returned>
+  <cwpline.request.retry>[item]: в этот раз донести не получилось ([why]). Пока лежит тут: [container], скоро попробую снова.</cwpline.request.retry>
+  <cwpline.request.failed>[item]: донести не получилось ([why]). Лежит тут: [container]. Если еще нужно, попроси снова.</cwpline.request.failed>
+  <cwpline.request.scarce>Осталось только [n]; раньше об этом просит [other].</cwpline.request.scarce>
+  <cwpline.request.status>Дом: [mode]; дела: [backlog]; твои просьбы: [n].</cwpline.request.status>
+  <cwpline.request.store>На станции есть в продаже: [item].</cwpline.request.store>
+  <cwpline.request.unknown>Не нашлось ничего похожего на «[query]».</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>Шкафы: открой шкаф и напиши !cabinet weapons, и он будет только для оружия; !cabinet скажет, для чего он.</cwpline.request.help.cabinet>
+</infotexts>

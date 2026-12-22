@@ -148,8 +148,8 @@ namespace CrewWorkPriorities
             var item = Item.ItemList.Where(i => !i.Removed && i.Prefab.Identifier == id && i.GetRootInventoryOwner() is not Character && HomeScope.IsHome(i.Submarine))
                 .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, p.WorldPosition)).FirstOrDefault();
             if (item == null) { return ""; }
-            string box = item.RootContainer is Item container ? $"的{container.Name}" : "";
-            return $"在{Storage.HullName(item.CurrentHull)}{box}";
+            string room = Storage.HullName(item.CurrentHull);
+            return item.RootContainer is Item container ? $"在{room}的{container.Name}" : $"在{room}";
         }
 
         /// <summary>Why nobody is doing CPR on them now (null: it can be done, or isn't needed).</summary>

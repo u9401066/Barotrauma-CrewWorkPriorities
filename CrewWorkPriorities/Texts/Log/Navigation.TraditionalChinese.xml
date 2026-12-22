@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Navigation/Doorways/Doorways.Closing.cs -->
+  <cwplog.0e7bcd48>[0] 被 [1] 夾住 → [2]脫身</cwplog.0e7bcd48>
+  <cwplog.8e26abcd>碰不到按鈕，直接打開</cwplog.8e26abcd>
+  <cwplog.bdc483da>按 [0]#[1] 打開</cwplog.bdc483da>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwplog.0b95ba5a>[0] 沒關成 [1]（[2]）→ [3] 秒後再看</cwplog.0b95ba5a>
+  <cwplog.49aca246>[0] 開著 [1] 秒沒人用[2] → [3] 去關</cwplog.49aca246>
+  <cwplog.cf93fd13>（外面有敵人或海水會灌進來）</cwplog.cf93fd13>
+  <cwplog.e9f515c3>被別的事打斷</cwplog.e9f515c3>
+  <!-- Navigation/Doorways/Doorways.cs -->
+  <cwplog.4d5d51b5>門口禮讓與巡艙口</cwplog.4d5d51b5>
+  <!-- Navigation/Helm/HelmWatch.Ascend.cs -->
+  <cwplog.1466d0a1>不在關卡裡</cwplog.1466d0a1>
+  <cwplog.1b544069>船在下沉，自動駕駛往上開（[0] 掌舵；[1]）（機制：上浮）</cwplog.1b544069>
+  <cwplog.1ebd6d51>&lt;Helm enabled&gt; 關掉了</cwplog.1ebd6d51>
+  <cwplog.1f1e8232>、乾艙淹了 [0]%</cwplog.1f1e8232>
+  <cwplog.34c6c95e>[0]，沒辦法上浮（壓壞時鐘 [1]）（機制：上浮）</cwplog.34c6c95e>
+  <cwplog.46a97a55>駕駛台沒電</cwplog.46a97a55>
+  <cwplog.49a3d1ad>&lt;ShipFixes ascend&gt; 關掉了</cwplog.49a3d1ad>
+  <cwplog.55063a14>駕駛台壞了</cwplog.55063a14>
+  <cwplog.685a6bf6>[0] 奉命駕駛（命令優先）</cwplog.685a6bf6>
+  <cwplog.6e53a448> → 自動駕駛改回原地待命</cwplog.6e53a448>
+  <cwplog.803a8b63>船上沒有駕駛台</cwplog.803a8b63>
+  <cwplog.a59901a0>停靠了</cwplog.a59901a0>
+  <cwplog.adf1fe3d>（還是過重）</cwplog.adf1fe3d>
+  <cwplog.ae64031c>全船領域沒有再呼叫上浮</cwplog.ae64031c>
+  <cwplog.b377fb50>CWP 關閉</cwplog.b377fb50>
+  <cwplog.c20d9c97>已經 [0] 秒沒在下沉[1]</cwplog.c20d9c97>
+  <cwplog.d4252dbe>玩家接手，交還（[0]；[1]；上浮了 [2] 秒）（機制：上浮）</cwplog.d4252dbe>
+  <cwplog.e5ac224e>停止上浮：[0][1]（上浮了 [2] 秒）（機制：上浮）</cwplog.e5ac224e>
+  <cwplog.eaef05a0>玩家在駕駛台</cwplog.eaef05a0>
+  <cwplog.f328aa0e>有人改了駕駛台的自動駕駛</cwplog.f328aa0e>
+  <cwplog.f5cfdc3d>壓壞時鐘 [0][1]</cwplog.f5cfdc3d>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwplog.1761990b>[0] 去不了駕駛台（[1]），1 分鐘後再試；自動駕駛仍原地待命</cwplog.1761990b>
+  <cwplog.20b6ee20>[0] 在別的船上</cwplog.20b6ee20>
+  <cwplog.66eb769f>駕駛值班</cwplog.66eb769f>
+  <!-- Navigation/Helm/HelmWatch.Churn.cs -->
+  <cwplog.e5328523>換手太快：[0] → [1]，距上次換手 [2] 秒，不是因為倒下、命令或不適</cwplog.e5328523>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwplog.f699f91a>駕駛：工作板 [0] 秒沒派到人（[1]）→ 交給原版｜[2]</cwplog.f699f91a>
+  <!-- Navigation/Helm/HelmWatch.PlayersOut.cs -->
+  <cwplog.77a0de09>[0] 開船，還有玩家在外面：[1]</cwplog.77a0de09>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwplog.24495621>玩家離開駕駛台、船還在動</cwplog.24495621>
+  <cwplog.7525ac3c>[0] 在船外</cwplog.7525ac3c>
+  <!-- Navigation/Idling/IdleRooms.cs -->
+  <cwplog.67780d6a>閒著的人待哪裡</cwplog.67780d6a>
+  <!-- Navigation/Return/StayInside.Breach.cs -->
+  <cwplog.92be7315>[0] 在 [1] 補破口時游到牆外 → 先回房間裡（stayholes；[2]）</cwplog.92be7315>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwplog.3ca49653>敵船 [0] 秒沒有動靜</cwplog.3ca49653>
+  <cwplog.63d7b00d>（自檢）[0] 秒前判定敵船已壓制而解除，又出現：[1]（armedwindow）</cwplog.63d7b00d>
+  <cwplog.7831bde0>[0] → 解除（開了 [1] 秒；擋下 [2] 人的出艙路線、叫回 [3] 人）</cwplog.7831bde0>
+  <cwplog.9c306297>[0] → 非救命的工作不出艙，在船外的人回船內（stayinside）</cwplog.9c306297>
+  <cwplog.cfa1886f>[0] 已壓制（我方穩住），砲塔沒人操作、[1] 秒沒開火</cwplog.cfa1886f>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwplog.0bf14354>自動回船</cwplog.0bf14354>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwplog.b5236aef>[0] 沒有回船的路（[1]）→ 留在原地等人帶路</cwplog.b5236aef>
+  <cwplog.d5e33def>[0] 照原路也過不去（[1]）→ 交回原版尋路 [2] 秒後再試</cwplog.d5e33def>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwplog.87b608d4>回航路線</cwplog.87b608d4>
+  <!-- Navigation/Routes/RouteBook.Console.cs -->
+  <cwplog.176845fb>清掉了：[0]</cwplog.176845fb>
+  <cwplog.184164db>記下了：[0]</cwplog.184164db>
+  <cwplog.2b1b8000>[0]：你封的（沒有別的路才走）</cwplog.2b1b8000>
+  <cwplog.69a71fda>，多算 [0] 公尺的路</cwplog.69a71fda>
+  <cwplog.b9cf7f07>這艘船的路線記憶清空了（[0] 段、[1] 個地方）</cwplog.b9cf7f07>
+  <cwplog.baad4fe2>[0]：你接的（只在回合中，不寫進船的檔案）</cwplog.baad4fe2>
+  <cwplog.be5b9c89>[0]：卡過 [1] 次[2]</cwplog.be5b9c89>
+  <cwplog.c27b4964>[0]（路點不在了）</cwplog.c27b4964>
+  <cwplog.f5527c20>，還不到 3 次，照走</cwplog.f5527c20>
+  <!-- Navigation/Routes/RouteBook.File.cs -->
+  <cwplog.69abd7b2>讀不到路線記憶（[0]），這回合從頭記，也不覆寫它：[1]</cwplog.69abd7b2>
+  <cwplog.da40c284>寫不出路線記憶（[0]）：[1]</cwplog.da40c284>
+  <!-- Navigation/Routes/RouteBook.cs -->
+  <cwplog.36733cc2>[0] 的[1]這一段（#[2] → #[3]）已經卡了 [4] 次 → 有別的路就走別的路，下一回合也記得（cwp_route list 看清單、unblock 清掉）</cwplog.36733cc2>
+  <cwplog.5d47afe4>船內路線記憶</cwplog.5d47afe4>
+  <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
+  <cwplog.132c3978>船殼不見了</cwplog.132c3978>
+  <cwplog.29ba5b6a>光束會打到[0]</cwplog.29ba5b6a>
+  <cwplog.4a41826f>[0] 的船殼</cwplog.4a41826f>
+  <cwplog.4d388460>[0] 不在身上</cwplog.4d388460>
+  <cwplog.5474ba2b>從 [0] 的破口進到船內（記得補洞）</cwplog.5474ba2b>
+  <cwplog.a0eff743>切不動（[0] 秒沒有進展）</cwplog.a0eff743>
+  <cwplog.a63efb82>切開了 [0]</cwplog.a63efb82>
+  <cwplog.abc5b926>[0] 壞了或氧氣罐用完</cwplog.abc5b926>
+  <cwplog.ac24c720>[0]，[1] 秒都沒辦法切</cwplog.ac24c720>
+  <cwplog.d207c5a6>切開了但游不進去</cwplog.d207c5a6>
+  <cwplog.dacac5db>走不回 [0]</cwplog.dacac5db>
+  <cwplog.ebfe808e>[0] 已經開了</cwplog.ebfe808e>
+  <!-- Navigation/Stuck/OutsideEdges.cs -->
+  <cwplog.091ee26e>，拖著人的也換路</cwplog.091ee26e>
+  <cwplog.f34d7603>船外卡點</cwplog.f34d7603>
+  <cwplog.fe36953f>[0] 在船外 [1]#[2][3] 過不去（[4] 秒） → [5] 秒內大家船外的路線避開這一段，改走別的入口[6]（outsideedge）</cwplog.fe36953f>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwplog.41409bbe>身上沒有能用的電漿切割器（要裝氧氣罐），無線電求救</cwplog.41409bbe>
+  <cwplog.5bde766b>無線電求救</cwplog.5bde766b>
+  <!-- Navigation/Stuck/SelfRescue.Obstacles.cs -->
+  <cwplog.b701787a>推到下一個路點 #[0]（[1] m，中間沒有牆，物理卡住）</cwplog.b701787a>
+  <!-- Navigation/Stuck/SelfRescue.cs -->
+  <cwplog.077bc180>[0] 對他封鎖 [1] 秒，改走別條路</cwplog.077bc180>
+  <cwplog.c0244020>卡住自救</cwplog.c0244020>
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
+  <cwplog.1130768e>[0]（[1],[2]）[3] 分鐘內第 [4] 次有人卡住（[5]）→ [6]</cwplog.1130768e>
+  <cwplog.58a0db2b>[0] 在[1]的[2]第 [3] 次沒有路：[4]（下次最快 [5] 秒後再報）</cwplog.58a0db2b>
+  <cwplog.65c20e16>附近：[0]</cwplog.65c20e16>
+  <cwplog.67aa3efe>[0]（關著）</cwplog.67aa3efe>
+  <cwplog.707f5cda>附近沒有看得到的雜物或關著的門（可能是路點或樓梯的問題）</cwplog.707f5cda>
+  <cwplog.81e13911>[0]（[1],[2]）是陷阱：去那裡撿東西的人第 [3] 次出不來 → [4] 分鐘內那裡的東西不派人撿（地板巡查與原版清理都一樣）</cwplog.81e13911>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwplog.0a3f78b3>[0]｜重新規劃路線仍無效 → [1]</cwplog.0a3f78b3>
+  <cwplog.147734c7>[0]｜重新規劃路線仍無效 → 沿 [1] 走過的路跟上</cwplog.147734c7>
+  <cwplog.16905c03>[0]｜處理：[1][2]</cwplog.16905c03>
+  <cwplog.29f92b36>｜在水中</cwplog.29f92b36>
+  <cwplog.3d5364b7>｜在梯子上</cwplog.3d5364b7>
+  <cwplog.62bd17c8>卡住偵測</cwplog.62bd17c8>
+  <cwplog.667bf6de>[0]｜重新規劃路線仍無效 → 放棄這個目標，改做別的（重要目標稍後重試）</cwplog.667bf6de>
+  <cwplog.786d639c>[0]｜重新規劃路線仍無效（玩家指令，不放棄；請改下別的指令或移動它）</cwplog.786d639c>
+  <cwplog.78881b57>沿 [0] 走過的路跟上</cwplog.78881b57>
+  <cwplog.8646e6c3>（[0] 秒內第 [1] 次卡在這附近）</cwplog.8646e6c3>
+  <cwplog.9a9f72b0>重新規劃路線</cwplog.9a9f72b0>
+  <cwplog.a1084826>[0]｜這裡推過一次就過了 → [1][2]</cwplog.a1084826>
+  <cwplog.aec059bd>（全船 [0] 分鐘內第 [1] 次有人卡在這裡）</cwplog.aec059bd>
+  <cwplog.cf04052f>[0][[1]] @[2]（[3],[4]） [5] 秒沒前進｜在做 [6]，要去 [7]@[8]（[9] m）｜[10][11][12][13]</cwplog.cf04052f>
+  <!-- Navigation/Swimming/Swimming.cs -->
+  <cwplog.96a74eb8>[0]（游泳修正已停用）</cwplog.96a74eb8>
+</infotexts>

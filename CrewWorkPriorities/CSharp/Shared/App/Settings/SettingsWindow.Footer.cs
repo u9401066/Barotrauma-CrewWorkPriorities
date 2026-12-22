@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
             {
                 ops.Clear();
                 lastOk = false;
-                lastLine = Text("cwpmenu.sendfail", "送不出去：[why]", ("why", BindText()));
+                lastWords = () => Text("cwpmenu.sendfail", "送不出去：[why]", ("why", BindText()));
                 RefreshChrome();
                 return;
             }
@@ -321,7 +321,7 @@ namespace CrewWorkPriorities
             inFlight = null;
             ops.Clear();
             lastOk = false;
-            lastLine = Text("cwpmenu.noresult", "伺服器沒有回覆這次套用（可能沒裝 CWP 2.22.3 以上）");
+            lastWords = () => Text("cwpmenu.noresult", "伺服器沒有回覆這次套用（可能沒裝 CWP 2.22.3 以上）");
             RefreshChrome();
         }
 
@@ -333,7 +333,7 @@ namespace CrewWorkPriorities
         private static void Took(SettingsVerdict verdict, Dictionary<string, string> sent)
         {
             lastOk = verdict.Ok;
-            lastLine = Describe(verdict);
+            lastWords = () => Describe(verdict);
             if (verdict.Ok && sent != null)
             {
                 if (GameMain.NetworkMember == null || (snapshot != null && snapshot.Revision >= verdict.Revision)) { Unpend(sent); }

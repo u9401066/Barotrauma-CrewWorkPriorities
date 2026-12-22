@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwplog.50263e8c>伤人的</cwplog.50263e8c>
+  <cwplog.51dcd810>、自己已经辐射病 [0]</cwplog.51dcd810>
+  <cwplog.69b2873d>[0] 不进 [1] 的范围（[2] 不急[3]）→ 这趟不去</cwplog.69b2873d>
+  <cwplog.6bc1bc84>[0] 在 [1] 的范围里（[2]，辐射病 [3]）→ 先离开</cwplog.6bc1bc84>
+  <cwplog.6cd549d9>危急抢修</cwplog.6cd549d9>
+  <cwplog.80ea12a5>找到[0]来源：[1]的 [2]（[3] 在 [4] 米内，[5] +[6]／秒；物品效果：[7] 米内每秒 [8] +[9][10]）</cwplog.80ea12a5>
+  <cwplog.9e10eaa0>；放进 [0] 就挡得住</cwplog.9e10eaa0>
+  <cwplog.aa0e1354>[0] 通报：[1]</cwplog.aa0e1354>
+  <cwplog.ccb8ab47>救人</cwplog.ccb8ab47>
+  <cwplog.df2c28ea>逃生</cwplog.df2c28ea>
+  <cwplog.e9abac00>[0] 在 [1] 辐射病 +[2]／秒，找不到来源 → 这里 [3] 米内 [4] 秒不靠近</cwplog.e9abac00>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwplog.0d546367>[0] 在 [1]里 → 退到 [2]</cwplog.0d546367>
+  <cwplog.1044427e>[0] 没有别的路[1] → 穿过去（[2]）</cwplog.1044427e>
+  <cwplog.7988b519>[0] 停在 [1]：前面的 [2] [3]</cwplog.7988b519>
+  <cwplog.7f20198b>[0] 穿过 [1] 的范围：[2]</cwplog.7f20198b>
+  <cwplog.85729598>、氧气快没了</cwplog.85729598>
+  <cwplog.ca22ffd9>[0] 在深度 [1] 停下：潜水服只撑到 [2]</cwplog.ca22ffd9>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwplog.14d3f8b8>[0] 发现 [1] [2]（[3] 米）</cwplog.14d3f8b8>
+  <cwplog.511b195e>[0] 在 [1] 受伤（[2] +[3]，附近没有敌人）→ 这里 [4] 米内 [5] 秒不靠近</cwplog.511b195e>
+  <!-- Exploration/Hazards/Hazards.cs -->
+  <cwplog.3ece615c>环境危害</cwplog.3ece615c>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwplog.063318d1>自动危险回避</cwplog.063318d1>
+  <cwplog.91edec44>[0] 碰到会伤人的地方（[1]）→ 往外游</cwplog.91edec44>
+  <cwplog.a8561466>[0] 在船外被[1]弄伤[2] → 记下这个位置，[3] 分钟内大家绕开</cwplog.a8561466>
+  <!-- Exploration/Routes/RouteMend.OffIsland.cs -->
+  <cwplog.0ca74944>这个地点没有路点</cwplog.0ca74944>
+  <cwplog.559e738e>[0]（[1] [2]、[3] [4] 米）</cwplog.559e738e>
+  <cwplog.5c454814>附近没有路点，最近的在[0]</cwplog.5c454814>
+  <cwplog.75f9c1b5>路点是相连的，中间有门打不开，或被水、火挡住</cwplog.75f9c1b5>
+  <cwplog.c7360201>不在任何船或地点里</cwplog.c7360201>
+  <cwplog.d9bac6a4>他脚边的 [0] 个路点和其他路不相连[1]</cwplog.d9bac6a4>
+  <cwplog.e87dd1a2>，最近一个连得到的在[0]</cwplog.e87dd1a2>
+  <!-- Exploration/Routes/RouteMend.cs -->
+  <cwplog.4f18ba75>往下跳</cwplog.4f18ba75>
+  <cwplog.4fadf64d>爬梯子</cwplog.4fadf64d>
+  <cwplog.7847652e>接不上</cwplog.7847652e>
+  <cwplog.8defae15>淹水时游过去</cwplog.8defae15>
+  <cwplog.ad74b2ad>地点路网</cwplog.ad74b2ad>
+  <cwplog.df924f13>[0]：[1] 组路点和其他路不相连 → [2][3]</cwplog.df924f13>
+  <cwplog.ecd6086d>｜[0] 个点悬空（脚下没有地板、梯子），没淹水时不用</cwplog.ecd6086d>
+  <cwplog.f32fdba0>走得过去</cwplog.f32fdba0>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwplog.93e83603>拿不了 [0]（值 [1][2]）</cwplog.93e83603>
+  <cwplog.acbf523a>，没有空位</cwplog.acbf523a>
+  <cwplog.dbd8430f>｜没做的：[0]</cwplog.dbd8430f>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwplog.48cc1668>探索工作</cwplog.48cc1668>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwplog.0d36268c>没有弹药了</cwplog.0d36268c>
+  <cwplog.7eed55c8>氧气还能撑 [0] 秒，回船约 [1] 秒（[2] 米）</cwplog.7eed55c8>
+  <cwplog.973ec772>[0] [1] → 最多再待 [2] 秒</cwplog.973ec772>
+  <cwplog.c563f0f8>[0] [1] → 该回头了</cwplog.c563f0f8>
+  <cwplog.dd068ecd>补给与撤退</cwplog.dd068ecd>
+  <cwplog.de545855>氧气还能撑 [0] 秒，回船约 [1] 秒 → 自己先回船换氧气，换好再出来</cwplog.de545855>
+  <cwplog.f1a68885>护卫都没有弹药了 → 该撤了</cwplog.f1a68885>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwplog.344f5e4f>[0] 的 [1] 焊死或卡死了，从外面打不开 → 等 [2] 从里面开，或回来带路</cwplog.344f5e4f>
+  <cwplog.39242cb1>[0] 试了 [1] 秒还是关着（按不到开关或门口一直有人）→ 先不管这扇门 [2] 秒</cwplog.39242cb1>
+  <cwplog.7a45ae6d>[0] 焊死或卡死了，[1] → 在门边等 [2]</cwplog.7a45ae6d>
+  <cwplog.af3c6cea>[0] 的 [1] 外面没有开关，从外面打不开 → 等 [2] 开门或回来带路</cwplog.af3c6cea>
+  <!-- Exploration/Travel/Travel.Leaving.cs -->
+  <cwplog.5704f87c>[0] 在[1]的[2]试了 [3] 轮，每个出口都走不到：[4] → [5] 秒后再试，之后越隔越久（最多 [6] 秒）</cwplog.5704f87c>
+  <!-- Exploration/Travel/Travel.cs -->
+  <cwplog.b22aea6b>地点移动</cwplog.b22aea6b>
+</infotexts>

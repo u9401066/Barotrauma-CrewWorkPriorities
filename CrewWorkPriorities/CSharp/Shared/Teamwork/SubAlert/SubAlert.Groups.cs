@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
             var speaker = Speaker(people);
             bool escort = speaker != null && people.Contains(Escort.Of(speaker)?.Charge);
             string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
-            string line = $"{Party.Names(people)}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}";
+            string line = PhraseBook.Text($"{Party.Names(people)}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}");
             // alerttell: the news goes out on the speaker's radio whether or not its chat line shows (<Speech mute="船況">, talk
             // off or a gap only hide the words from the player): the crew learns the same as with the line said.
             bool spoken = speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f);
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             {
                 var people = about.Select(c => c.Player).ToList();
                 string where = about.Key ? "船上" : "哨站";
-                if (Speaker(people) is Character speaker) { Speak(speaker, Talk.Report, $"{Party.Names(people)}，{where}的狀況穩定下來了。", "cwpawayok", 30f); }
+                if (Speaker(people) is Character speaker) { Speak(speaker, Talk.Report, PhraseBook.Text($"{Party.Names(people)}，{where}的狀況穩定下來了。"), "cwpawayok", 30f); }
                 Log.Line($"[CWP 船況] → {string.Join("、", people.Select(p => p.Name))}：{where}的狀況穩定下來了", Color.LightGreen);
             }
         }

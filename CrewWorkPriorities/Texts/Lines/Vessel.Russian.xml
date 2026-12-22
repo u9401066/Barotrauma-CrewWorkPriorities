@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K3 bot lines (the enemy vessel: the boarding party, the extraction, the risk abort). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.vessel.board>[player], иду на абордаж с тобой, прикрою!</cwpline.vessel.board>
+  <cwpline.vessel.extract>Вытащу с вражеской подлодки: [name]!</cwpline.vessel.extract>
+  <cwpline.vessel.abort>[room]: слишком опасно ([why]), отхожу!</cwpline.vessel.abort>
+  <cwpline.vessel.retreat>Здесь слишком опасно, возвращаюсь на нашу подлодку.</cwpline.vessel.retreat>
+  <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
+  <cwpline.water.ask>[charge] в окружении, врагов: [n]. Нужна подмога!</cwpline.water.ask>
+  <cwpline.water.go>Принято, беру оружие и выхожу наружу. [charge], держись!</cwpline.water.go>
+  <cwpline.water.nobody>[player], с борта к тебе никто не выйдет ([why]). Отходи к подлодке!</cwpline.water.nobody>
+  <cwpline.water.why.stay>сейчас наружу нельзя: рядом вражеские орудия</cwpline.water.why.stay>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §9): the open-water backup reasons as ids (K2 replaces the free-text why). -->
+  <cwpline.water.why.lane>там линия огня</cwpline.water.why.lane>
+  <cwpline.water.why.risk>снаружи слишком опасно</cwpline.water.why.risk>
+  <cwpline.water.why.busy>все заняты</cwpline.water.why.busy>
+  <cwpline.water.why.nobody>никто не может выйти</cwpline.water.why.nobody>
+</infotexts>

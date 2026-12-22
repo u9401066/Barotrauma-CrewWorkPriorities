@@ -249,6 +249,7 @@
   <cwp.setting.root.trace>Log every job change</cwp.setting.root.trace>
   <cwp.setting.root.trace.desc>Every job change of every bot is written to the console. For debugging.</cwp.setting.root.trace.desc>
   <cwp.setting.logging.detail>Detail areas (comma separated)</cwp.setting.logging.detail>
+  <cwp.setting.logging.detail.desc>F3 also shows the detail lines of these areas; the log file always has them.</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>Personality strength</cwp.setting.minds.strength>
   <cwp.setting.minds.refuse>Bots may refuse</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>Bots may decline a job for a stated reason when someone else can do it; never life work or a clock.</cwp.setting.minds.refuse.desc>
@@ -444,9 +445,10 @@
   <cwp.setting.speech.crewhold>Once-per-crew hold (s)</cwp.setting.speech.crewhold>
   <cwp.setting.speech.ownlines>Per-patient lines</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>Vanilla's "can't treat" line counts per patient, and a medic's own lines aren't muted by others.</cwp.setting.speech.ownlines.desc>
+  <cwp.setting.speech.perplayer>Each player in their own language</cwp.setting.speech.perplayer>
+  <cwp.setting.speech.perplayer.desc>Every player reads the crew's lines in the language they chose, or their game's. Off: everyone reads them in the server's language.</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>Noise line hold (s)</cwp.setting.speech.quiethold>
   <cwp.setting.speech.quietlines>Noise lines</cwp.setting.speech.quietlines>
-  <cwp.setting.speech.language>Line language</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>Flood clock (s)</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>Breaches per welder</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>Reactor hands</cwp.setting.dispatch.reactorhands>
@@ -1245,7 +1247,6 @@
   <cwp.choice.critical>Critical only</cwp.choice.critical>
   <cwp.choice.downed>Downed</cwp.choice.downed>
   <cwp.choice.emergency>Emergency</cwp.choice.emergency>
-  <cwp.choice.english>English</cwp.choice.english>
   <cwp.choice.full>Full</cwp.choice.full>
   <cwp.choice.line>In character</cwp.choice.line>
   <cwp.choice.never>Never</cwp.choice.never>
@@ -1261,10 +1262,8 @@
   <cwp.choice.safe>Safe</cwp.choice.safe>
   <cwp.choice.shadow>Shadow</cwp.choice.shadow>
   <cwp.choice.sidearm>A pistol</cwp.choice.sidearm>
-  <cwp.choice.simplified_chinese>Simplified Chinese</cwp.choice.simplified_chinese>
   <cwp.choice.skill>By skill</cwp.choice.skill>
   <cwp.choice.spent>Spent</cwp.choice.spent>
-  <cwp.choice.traditional_chinese>Traditional Chinese</cwp.choice.traditional_chinese>
   <cwp.choice.unconscious>Unconscious</cwp.choice.unconscious>
   <cwp.choice.vanilla>Vanilla</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>Buy what is missing</cwp.setting.purchase.mode>

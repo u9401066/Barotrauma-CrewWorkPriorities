@@ -1,0 +1,2701 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- App/Domains/OutsideDomain.cs -->
+  <cwptext.e4b7553f>снаружи подлодки</cwptext.e4b7553f>
+  <!-- App/Incidents/EnemyVessel.cs -->
+  <cwptext.4e083a8e>[0] с</cwptext.4e083a8e>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwptext.ecadcc86>без сознания</cwptext.ecadcc86>
+  <!-- App/Incidents/Incidents.Rooms.cs -->
+  <cwptext.5cc2ee27>нет</cwptext.5cc2ee27>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwptext.d41faedf>снаружи</cwptext.d41faedf>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwptext.d4a9e75c>огонь по своим</cwptext.d4a9e75c>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwptext.4294ae63>никого</cwptext.4294ae63>
+  <cwptext.d969ec27> и другие (всего [0])</cwptext.d969ec27>
+  <!-- App/Outcomes/Outcomes.DamageWork.cs -->
+  <cwptext.133be42e>станция</cwptext.133be42e>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwptext.9ca241db>пожар</cwptext.9ca241db>
+  <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
+  <cwptext.10410dcb>штурвал</cwptext.10410dcb>
+  <cwptext.22855262>водолазное снаряжение</cwptext.22855262>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwptext.6c35f026>игрок</cwptext.6c35f026>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwptext.facd0e4a>закрыть</cwptext.facd0e4a>
+  <cwptext.fb4f088d>открыть</cwptext.fb4f088d>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwptext.1c3bfa49>чтобы осталось сухо</cwptext.1c3bfa49>
+  <cwptext.4d11e519>эвакуация</cwptext.4d11e519>
+  <cwptext.9c8c6d51>большая переноска</cwptext.9c8c6d51>
+  <cwptext.efcd47e2>раскладывание вещей</cwptext.efcd47e2>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwptext.226fd169>боевое снаряжение</cwptext.226fd169>
+  <!-- App/ShipSignalSource.cs -->
+  <cwptext.34913757>идет борьба за живучесть</cwptext.34913757>
+  <cwptext.3b0d05e0>идет бой</cwptext.3b0d05e0>
+  <cwptext.417fce43>на подлодке пожар</cwptext.417fce43>
+  <cwptext.63a854ee>враги идут на абордаж</cwptext.63a854ee>
+  <cwptext.899af0a9>на подлодке неспокойно</cwptext.899af0a9>
+  <!-- App/Wiring.cs -->
+  <cwptext.8f389bc8>ответственный за реактор</cwptext.8f389bc8>
+  <cwptext.c917d96d>пожарная команда</cwptext.c917d96d>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwptext.e34c0fb4>чинит кто-то другой</cwptext.e34c0fb4>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwptext.30ab38e5>исполнитель не смог создать ванильную задачу [0] раз подряд (это не ошибка программы): [1]</cwptext.30ab38e5>
+  <cwptext.bb12583b>Make не дал задачи</cwptext.bb12583b>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwptext.0cd839d7>сортировка боеприпасов</cwptext.0cd839d7>
+  <cwptext.28b34d37>переноска в домашнем порту</cwptext.28b34d37>
+  <cwptext.2da629cf>пополнение</cwptext.2da629cf>
+  <cwptext.515d6c60>пополнение запасов</cwptext.515d6c60>
+  <cwptext.5a191aa0>подготовка операционного стола</cwptext.5a191aa0>
+  <cwptext.605efc2e>переодевание</cwptext.605efc2e>
+  <cwptext.91f27db0>возврат вещей</cwptext.91f27db0>
+  <cwptext.948d2287>доставка снарядов</cwptext.948d2287>
+  <cwptext.ccd84a46>расчистка пути</cwptext.ccd84a46>
+  <cwptext.da767dab>изготовление лекарств</cwptext.da767dab>
+  <cwptext.dd83c44c>получение оружия</cwptext.dd83c44c>
+  <cwptext.dea36c2b>заправка топливом</cwptext.dea36c2b>
+  <cwptext.efd2c602>пополнение боеприпасов</cwptext.efd2c602>
+  <!-- Board/Execution/FailMemory.cs -->
+  <cwptext.33c63bb2>слишком опасно, только что пришлось уйти оттуда</cwptext.33c63bb2>
+  <cwptext.f00c3ec7>[0] (снова через [1] с)</cwptext.f00c3ec7>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwptext.180a2882>срок задачи вышел</cwptext.180a2882>
+  <cwptext.29abc513>доска задач переполнена, пока отложено</cwptext.29abc513>
+  <cwptext.52755b32>сделано</cwptext.52755b32>
+  <cwptext.59764735>удержать не удалось</cwptext.59764735>
+  <cwptext.b673c9d6>сделать не получится</cwptext.b673c9d6>
+  <cwptext.c8c4327d>больше не нужно</cwptext.c8c4327d>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwptext.5e960d25>делать нечего</cwptext.5e960d25>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwptext.8d07c2da>зарядка</cwptext.8d07c2da>
+  <cwptext.8e233199>замена топлива</cwptext.8e233199>
+  <cwptext.94a31ed6>снаряды</cwptext.94a31ed6>
+  <cwptext.9d26af1c>прочее</cwptext.9d26af1c>
+  <cwptext.dc9fa5c0>пустая тара</cwptext.dc9fa5c0>
+  <cwptext.f8c262ef>огнетушитель</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Wave2.cs -->
+  <cwptext.3ea8cd4e>не в отсеке подлодки</cwptext.3ea8cd4e>
+  <cwptext.4647927c>слишком опасно</cwptext.4647927c>
+  <cwptext.f994cc4f>туда не добраться</cwptext.f994cc4f>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwptext.5ed128ef>задача отозвана</cwptext.5ed128ef>
+  <!-- Board/Journal/Journal.People.cs -->
+  <cwptext.1f866da8>жизни</cwptext.1f866da8>
+  <cwptext.4941684a>снаружи подлодки</cwptext.4941684a>
+  <cwptext.bdfe1e02>подлодка</cwptext.bdfe1e02>
+  <!-- Board/Journal/Journal.cs -->
+  <cwptext.220f71df>топливо</cwptext.220f71df>
+  <cwptext.2af2f917>передача смены</cwptext.2af2f917>
+  <!-- Board/Leases/Leases.Detour.cs -->
+  <cwptext.861c87d4>проверка: закрепление, которое дает сбой</cwptext.861c87d4>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwptext.5a6a2b3c>есть ранения</cwptext.5a6a2b3c>
+  <cwptext.8048a7f6>место: [0]</cwptext.8048a7f6>
+  <cwptext.f7473df6>доска задач выключена</cwptext.f7473df6>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwptext.71599f1a> без сознания</cwptext.71599f1a>
+  <cwptext.ddd96dad>приказ игрока</cwptext.ddd96dad>
+  <!-- Board/Minds/Minds.Cover.cs -->
+  <cwptext.378a6292>тот, кто просил, без сознания или его уже нет</cwptext.378a6292>
+  <cwptext.861274a2>больше 60 секунд</cwptext.861274a2>
+  <cwptext.a4c87742>тот, кто просил, этим больше не занят</cwptext.a4c87742>
+  <cwptext.fe3ca57b>прикрытие: [0] ([1])</cwptext.fe3ca57b>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwptext.69c02f52>характеры выключены</cwptext.69c02f52>
+  <!-- Board/Minds/Minds.Voice.cs -->
+  <cwptext.f4cf88a5>отойти нельзя</cwptext.f4cf88a5>
+  <!-- Board/Risk/HazardMap.cs -->
+  <cwptext.a97574e4>выходить нельзя: вражеская подлодка стреляет</cwptext.a97574e4>
+  <cwptext.d3f2075d>смертельное давление, а скафандра нет</cwptext.d3f2075d>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwptext.5323affe>без сознания</cwptext.5323affe>
+  <!-- Board/Roster/PlayerWatch.Observe.cs -->
+  <cwptext.309a7276>ремонт: [0]</cwptext.309a7276>
+  <cwptext.58724136>штурвал</cwptext.58724136>
+  <!-- Board/Roster/Roster.Free.cs -->
+  <cwptext.17958a04>не на борту</cwptext.17958a04>
+  <cwptext.8895c903>руки заняты</cwptext.8895c903>
+  <cwptext.f3a391b8>не может двигаться</cwptext.f3a391b8>
+  <!-- Board/Runtime/WorkBoard.Budget.cs -->
+  <cwptext.dce64b3c>запас группы исчерпан (группа [0]), остаток для ее более важных дел</cwptext.dce64b3c>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwptext.49459039>[0] раз, [1] [2]</cwptext.49459039>
+  <cwptext.5c6fc964>вся доска задач</cwptext.5c6fc964>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwptext.15416065>риск для себя</cwptext.15416065>
+  <cwptext.2eee7854>задаче что-то мешает</cwptext.2eee7854>
+  <cwptext.52af202b>никто не взялся</cwptext.52af202b>
+  <cwptext.59244285>слишком опасно: [0], и так для всех ([1] чел.)</cwptext.59244285>
+  <cwptext.5fcc6e4b>справиться некому</cwptext.5fcc6e4b>
+  <cwptext.6c905888>изготовить некому</cwptext.6c905888>
+  <cwptext.87354cc8>слишком поздно: добираться [0] с, работать [1] с</cwptext.87354cc8>
+  <cwptext.96b22f31>не добраться: прохода нет</cwptext.96b22f31>
+  <cwptext.cb8d5cfd>смертельное давление, а скафандров ни у кого нет</cwptext.cb8d5cfd>
+  <!-- Board/Runtime/WorkBoard.Why.cs -->
+  <cwptext.26ca2f33>пойти есть кому, но оно того не стоит (главная цена — риск для себя)</cwptext.26ca2f33>
+  <cwptext.2869afc2>пойти есть кому, но оно того не стоит (главная цена — расход припасов)</cwptext.2869afc2>
+  <cwptext.7500018f>свободных нет</cwptext.7500018f>
+  <cwptext.944cc2ee>пойти есть кому, но оно того не стоит (сейчас это даст не больше, чем потом)</cwptext.944cc2ee>
+  <cwptext.99eeb6b0>пойти есть кому, но оно того не стоит (слишком долго идти)</cwptext.99eeb6b0>
+  <cwptext.9fe56057>все заняты более важным: жизни [0], подлодка [1]</cwptext.9fe56057>
+  <cwptext.b24e894b>пойти есть кому, но оно того не стоит (главная цена — оставленный пост)</cwptext.b24e894b>
+  <cwptext.bff45ded>пойти есть кому, но оно того не стоит (не будь риска для себя, стоило бы)</cwptext.bff45ded>
+  <cwptext.c2648cc3>пойти есть кому, и дело того стоит, но не в этот раз (недавний отказ, другая работа или слишком много замен)</cwptext.c2648cc3>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwptext.44d0dc97>[0] раз</cwptext.44d0dc97>
+  <!-- Combat/AmmoStock/AIObjectiveMergeAmmo.cs -->
+  <cwptext.2ac7d799>не добраться: [0]</cwptext.2ac7d799>
+  <cwptext.d3ffc8ab>не достать: [0]</cwptext.d3ffc8ab>
+  <!-- Combat/AmmoStock/AmmoStock.Board.cs -->
+  <cwptext.31732cc5>зарядить: [0]</cwptext.31732cc5>
+  <cwptext.77534c73>[0]: замена, [2] ([1]%) на такой же, но [3]%</cwptext.77534c73>
+  <cwptext.8d53a245>[1]: поставить в свободную ячейку: [0]</cwptext.8d53a245>
+  <cwptext.94c17265>боеприпасы: [0], смена ящика</cwptext.94c17265>
+  <cwptext.f72c1814>нет полного ящика на замену</cwptext.f72c1814>
+  <!-- Combat/AmmoStock/AmmoStock.Jobs.cs -->
+  <cwptext.03880d98>Объединю начатые ящики: [0].</cwptext.03880d98>
+  <cwptext.186c1373>из пустого ящика:</cwptext.186c1373>
+  <cwptext.3bedcefb>[0]: уберу на место то, что готово: [1].</cwptext.3bedcefb>
+  <cwptext.3c8e9cf8>Подниму с пола и верну: [0]. Место: [1].</cwptext.3c8e9cf8>
+  <cwptext.43909baf>[0]: солью остатки в ящик, который там стоит.</cwptext.43909baf>
+  <cwptext.4d38ae93>[0] [1], не хватает: [2]</cwptext.4d38ae93>
+  <cwptext.5c305c65>[0] [1] ([2]: запас [3] из [4] ящ., материалы: [5])</cwptext.5c305c65>
+  <cwptext.6534451a>[0]: вынуть и убрать: [1]. Место: [2]</cwptext.6534451a>
+  <cwptext.6637d414>переработка</cwptext.6637d414>
+  <cwptext.70b94195>на борту нет фабрикатора</cwptext.70b94195>
+  <cwptext.74139ea8>полка с боеприпасами (ее найдет ванильная игра)</cwptext.74139ea8>
+  <cwptext.7f16e8ce>изготовить новый из материалов</cwptext.7f16e8ce>
+  <cwptext.8087812b>Отнесу пустой ящик на переработку: [0].</cwptext.8087812b>
+  <cwptext.94c80f6b>объединить остатки: [0] [1]% в ящик, где [2]% (неполных такого вида: [3])</cwptext.94c80f6b>
+  <cwptext.9f172488>[0]: заряжу ящик боеприпасов.</cwptext.9f172488>
+  <cwptext.ac46a9f9>[0]: переделаю там пустой ящик, получится [1].</cwptext.ac46a9f9>
+  <cwptext.b0fa290f>[0]: пусто, отнесу на разборку. Место: [1].</cwptext.b0fa290f>
+  <cwptext.b3ad03e9>нет ящиков боеприпасов, которые мы умеем делать</cwptext.b3ad03e9>
+  <cwptext.c79bd07a>пустой ящик от боеприпасов</cwptext.c79bd07a>
+  <cwptext.d3389db4>новый ящик:</cwptext.d3389db4>
+  <cwptext.d4b1762e>поднять с пола: [0] ([1]%). Место: [2]</cwptext.d4b1762e>
+  <cwptext.d4e4e97c>[0]: поставлю полный ящик боеприпасов.</cwptext.d4e4e97c>
+  <cwptext.d62723c5>не хватает материалов</cwptext.d62723c5>
+  <cwptext.da5f6123>фабрикатор этого не умеет (или у нас нет чертежа)</cwptext.da5f6123>
+  <cwptext.dc5b01df>[0]: изготовлю там: [1] ([2]: запаса мало).</cwptext.dc5b01df>
+  <cwptext.f2f70d61>поднять с пола пустой ящик: [0]. Место: [1] (на переработку)</cwptext.f2f70d61>
+  <cwptext.fa5fc315>[0]: пополнение, [1] ([2]% ← остатки [3]%)</cwptext.fa5fc315>
+  <cwptext.facb39b2>разобрать пустое: [0]. Место: [1] (ничего не даст, просто уборка)</cwptext.facb39b2>
+  <!-- Combat/AmmoStock/AmmoStock.Keeper.cs -->
+  <cwptext.427cd98f>не на борту или у орудия</cwptext.427cd98f>
+  <cwptext.67416438>несет что-то другое</cwptext.67416438>
+  <cwptext.a36ac8cd>этим занят кто-то другой</cwptext.a36ac8cd>
+  <cwptext.ca27df7f>для нынешнего дела не подходит (шкаф или навык)</cwptext.ca27df7f>
+  <cwptext.e2cad9ed>запас боеприпасов: сортировка, пополнение, изготовление</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
+  <cwptext.61185f4a>Мы в порту, не забудь купить боеприпасы: [0]</cwptext.61185f4a>
+  <cwptext.d143b81c>[0]: в запасе только [1] ящ. (цель [2], [3])</cwptext.d143b81c>
+  <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwptext.571b19a6>[0]: готово. Лежит тут: [1].</cwptext.571b19a6>
+  <cwptext.b2043b00>запас боеприпасов@[0]</cwptext.b2043b00>
+  <!-- Combat/Armory/Armory.Arming.cs -->
+  <cwptext.219ba898>на полу</cwptext.219ba898>
+  <cwptext.24030493>оружия не хватает (на борту нет ничего пригодного[0])</cwptext.24030493>
+  <cwptext.323a4149>; [0] не унести (руки и сумка полны)</cwptext.323a4149>
+  <cwptext.4105070d>[0]: нет оружия! [1]: там есть еще [2] ([3]), но открыть нам нельзя. Капитан или охрана, раздайте его!</cwptext.4105070d>
+  <cwptext.46e9b507>сопровождение по решению команды, охранник берет снаряжение без нашей помощи, автоматически не выдается</cwptext.46e9b507>
+  <cwptext.4eb6533c>; [0] без боеприпасов</cwptext.4eb6533c>
+  <cwptext.54f0339b>выполняет приказ игрока, автоматически не выдается</cwptext.54f0339b>
+  <cwptext.5d28b0a5>оружия не хватает (до остального не добраться: дверь или дорога)</cwptext.5d28b0a5>
+  <cwptext.c93f0ce8>оружия не хватает (остальное заперто или нам нельзя)</cwptext.c93f0ce8>
+  <cwptext.e27e218b>сопровождение по решению команды, снаряжение охранник берет без нашей помощи; только боеприпасы к оружию в руках</cwptext.e27e218b>
+  <!-- Combat/Armory/Armory.Board.cs -->
+  <cwptext.6c19150f>не открыть или есть другое дело</cwptext.6c19150f>
+  <cwptext.d0b5e2d5>пойти не может</cwptext.d0b5e2d5>
+  <cwptext.d65e31c7>получить оружие: [0], для [1]</cwptext.d65e31c7>
+  <!-- Combat/Armory/Armory.Quartermaster.cs -->
+  <cwptext.39d5556c>получение@[0] для [1]</cwptext.39d5556c>
+  <cwptext.8909d922>получить: [0]</cwptext.8909d922>
+  <cwptext.94ea3be1>[0], у тебя нет оружия, несу: [2]! Лежит тут: [1].</cwptext.94ea3be1>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwptext.2fa40dc0>зарядка: [0]</cwptext.2fa40dc0>
+  <cwptext.666561b2>шкаф не открыть, или боеприпасы не с подлодки</cwptext.666561b2>
+  <cwptext.938c2f9b>зарядка: [0]</cwptext.938c2f9b>
+  <cwptext.b9a7b568>боеприпасы уже заняты</cwptext.b9a7b568>
+  <cwptext.f4960ac7>нет свободной ячейки</cwptext.f4960ac7>
+  <!-- Combat/Armory/Sidearm.Board.cs -->
+  <cwptext.0c58beb0>боеприпасы при себе: [0]</cwptext.0c58beb0>
+  <cwptext.3b5a51c6>[0]: принести оружие, [1]</cwptext.3b5a51c6>
+  <cwptext.a4406320>оружие при себе: [0] берет: [1]</cwptext.a4406320>
+  <cwptext.a803b94f>тот шкаф не открыть</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Trip.cs -->
+  <cwptext.3ef7339f>передать: [0]</cwptext.3ef7339f>
+  <cwptext.5c8fe38b>боеприпасы при себе: [0]</cwptext.5c8fe38b>
+  <cwptext.7d743e7c>взять оружие при себе@[0]</cwptext.7d743e7c>
+  <cwptext.967353ed>оружие при себе: [0]</cwptext.967353ed>
+  <cwptext.a3b7a3ea>взять боеприпасы при себе@[0]</cwptext.a3b7a3ea>
+  <cwptext.d27844b5>принести оружие для [0]@[1]</cwptext.d27844b5>
+  <!-- Combat/Boarding/BattleDoors.cs -->
+  <cwptext.56e20fb9>Бой окончен, двери открыты. Закрытыми остались: [0], за ними вода.</cwptext.56e20fb9>
+  <cwptext.bc354a5a>Боевая тревога! Закрываем герметичные двери, закрывайте их за собой.</cwptext.bc354a5a>
+  <cwptext.d8bf7c8e>Бой окончен, герметичные двери открыты.</cwptext.d8bf7c8e>
+  <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwptext.12f225af>есть свои ранения</cwptext.12f225af>
+  <cwptext.2804b3cc>придется идти через воду, а скафандра нет</cwptext.2804b3cc>
+  <cwptext.2fc49ee9>не на борту и не у вражеской подлодки</cwptext.2fc49ee9>
+  <cwptext.3130a0d9>уже в абордажной группе</cwptext.3130a0d9>
+  <cwptext.3853cda0>игроку больше не нужно прикрытие</cwptext.3853cda0>
+  <cwptext.895ca39b>нет заряженного оружия</cwptext.895ca39b>
+  <cwptext.a7ea8672>послать нельзя</cwptext.a7ea8672>
+  <cwptext.fa1c0292>слишком большой риск для себя</cwptext.fa1c0292>
+  <!-- Combat/Boarding/Boarding.Tenure.cs -->
+  <cwptext.0cc4d267>[0] только что берет это на себя, идет подготовка (covertenure)</cwptext.0cc4d267>
+  <cwptext.3ef3efcc>[0] только что берет это на себя (замены не будет [1] с, covertenure)</cwptext.3ef3efcc>
+  <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.3bb8aae8>вернуть на борт: [0] без сознания ([1])</cwptext.3bb8aae8>
+  <cwptext.a93fdf56>больше людей не нужно</cwptext.a93fdf56>
+  <cwptext.ab820972>подмога снаружи: [0] ([1])</cwptext.ab820972>
+  <cwptext.e303b911>число помощников уменьшено</cwptext.e303b911>
+  <!-- Combat/Boarding/Boarding.WaterLines.cs -->
+  <cwptext.468f7fe4>в руинах</cwptext.468f7fe4>
+  <cwptext.9acf8bab>в воде</cwptext.9acf8bab>
+  <cwptext.a5d539fa>на другой подлодке</cwptext.a5d539fa>
+  <cwptext.af0aa30b>в обломках</cwptext.af0aa30b>
+  <cwptext.e8eb16ec>на аванпосте</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterWay.cs -->
+  <cwptext.7b554dbd>подкрепление снаружи выключено</cwptext.7b554dbd>
+  <cwptext.a8c90130>подмога больше не нужна</cwptext.a8c90130>
+  <cwptext.b3889280>не на борту и не рядом</cwptext.b3889280>
+  <cwptext.d94850d9>уже в группе подмоги</cwptext.d94850d9>
+  <cwptext.f201071b>на подлодке могут действовать только [0] (остаться должны хотя бы [1])</cwptext.f201071b>
+  <!-- Combat/Boarding/Boarding.cs -->
+  <cwptext.9f7a2700>поддержка абордажа выключена</cwptext.9f7a2700>
+  <cwptext.b32f628c>абордаж</cwptext.b32f628c>
+  <cwptext.dd651663>прикрытие абордажа: [0] (вражеская подлодка [1] [2])</cwptext.dd651663>
+  <cwptext.e13174d4>орудия вражеской подлодки все еще стреляют</cwptext.e13174d4>
+  <cwptext.e7c33f29>абордажная группа уменьшена</cwptext.e7c33f29>
+  <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwptext.49d59757>пациента уже нет</cwptext.49d59757>
+  <cwptext.626a4f03>там, где пациент, враги, ждем, пока их не станет или кто-то не прикроет</cwptext.626a4f03>
+  <cwptext.c8d91da5>нет заряженного оружия (без оружия можно только медику, и с прикрытием)</cwptext.c8d91da5>
+  <!-- Combat/Boarding/Extract.cs -->
+  <cwptext.05e29e54>пациент уже в сознании</cwptext.05e29e54>
+  <cwptext.7a1ff4a9>вытащить: [0] (вражеская подлодка [1] [2])</cwptext.7a1ff4a9>
+  <cwptext.a6893eb9>уже снова на подлодке</cwptext.a6893eb9>
+  <cwptext.b51f3e44>пациент умер</cwptext.b51f3e44>
+  <cwptext.d276b0a7>уже не на вражеской подлодке (дальше спасение снаружи)</cwptext.d276b0a7>
+  <cwptext.ea1bda81>вытаскивание выключено</cwptext.ea1bda81>
+  <!-- Combat/Boarding/RescueFight.cs -->
+  <cwptext.a49b1e0b>[1]: рядом [0] ([2]). Сначала уберу врага, потом на помощь!</cwptext.a49b1e0b>
+  <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
+  <cwptext.256c9310>мешает [0] (существо, это не цель)</cwptext.256c9310>
+  <cwptext.49188880>[0], отсюда не попасть: [1]. Не стреляю.</cwptext.49188880>
+  <cwptext.566c86f2>[0]: не попасть, цель [1]: [2]. Не стреляю.</cwptext.566c86f2>
+  <cwptext.9df51ab5>мешает корпус</cwptext.9df51ab5>
+  <cwptext.a0d8c239>впереди камень, который можно разбить</cwptext.a0d8c239>
+  <cwptext.b3857060>что-то мешает</cwptext.b3857060>
+  <cwptext.bee70393>мешает скала</cwptext.bee70393>
+  <cwptext.cd044a1a>цель</cwptext.cd044a1a>
+  <cwptext.d3e9eb9a>мешает внутренняя стена</cwptext.d3e9eb9a>
+  <cwptext.f156c065>На линии огня камень, который можно разбить</cwptext.f156c065>
+  <cwptext.fa105952>не наведено</cwptext.fa105952>
+  <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
+  <cwptext.49d034e6>на себя</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
+  <cwptext.513bab98>вплотную</cwptext.513bab98>
+  <!-- Combat/CloseCombat/CloseCombat.cs -->
+  <cwptext.36b8b617>[0], ты на моей линии огня! Отойди в сторону, чтобы можно было стрелять.</cwptext.36b8b617>
+  <cwptext.3f010ef3>[0], отойди подальше, там [1]! Мой снаряд взрывается, тебя заденет.</cwptext.3f010ef3>
+  <cwptext.6ad09fea>[0], в сторону! Ты между мной и целью ([1]), мой удар попадет по тебе.</cwptext.6ad09fea>
+  <cwptext.94f44ff1>[0], пригнись! Ты на моей линии огня, пригнись, и я выстрелю поверх.</cwptext.94f44ff1>
+  <!-- Combat/Husks/HuskMeds.Doses.cs -->
+  <cwptext.5dcac170>чтобы сдержать паразита ([0]%)</cwptext.5dcac170>
+  <cwptext.644d5f4e>контакт с хаском, для профилактики</cwptext.644d5f4e>
+  <cwptext.769ff8d9>против хасков</cwptext.769ff8d9>
+  <cwptext.802b169e>сдержать паразита</cwptext.802b169e>
+  <cwptext.8b2383f5>[0], ты вплотную к хаску, и у тебя есть антибиотики. Лучше сделай укол (10 минут заражение идет вдвое медленнее, органам слегка достанется).</cwptext.8b2383f5>
+  <cwptext.8d1be260>антибиотики ([0])</cwptext.8d1be260>
+  <cwptext.d3017129>антибиотики (кому: [0])</cwptext.d3017129>
+  <cwptext.e22e1b5d>[0], ввожу тебе антибиотики ([1]).</cwptext.e22e1b5d>
+  <cwptext.f0a904b0>[0], у тебя есть антибиотики, сделай укол, чтобы сдержать паразита ([1]%)!</cwptext.f0a904b0>
+  <!-- Combat/Husks/Husks.Combat.cs -->
+  <cwptext.c805cf90>[0] еще шевелится, не подходите!</cwptext.c805cf90>
+  <!-- Combat/Husks/Husks.CureJobs.cs -->
+  <cwptext.24864c90>изготовить лекарство от паразита (про запас)</cwptext.24864c90>
+  <cwptext.3c113b72>есть более срочное дело</cwptext.3c113b72>
+  <cwptext.b18d5d36>не медик</cwptext.b18d5d36>
+  <cwptext.c82f3a50>изготовить лекарство от паразита (есть зараженные)</cwptext.c82f3a50>
+  <cwptext.f682c1d1>изготавливает кто-то другой</cwptext.f682c1d1>
+  <!-- Combat/Husks/Husks.Cures.cs -->
+  <cwptext.0121fe12>[0]: готово. Лежит тут: [1].</cwptext.0121fe12>
+  <cwptext.2b724402>[0]: изготавливаю, результат: [1], примерно [2] с.</cwptext.2b724402>
+  <cwptext.3b0dc7dd>изготовление@[0]</cwptext.3b0dc7dd>
+  <cwptext.595e835c>[0] ([1] носит с собой)</cwptext.595e835c>
+  <cwptext.6cb68050>Сейчас не изготовить: [0].</cwptext.6cb68050>
+  <cwptext.7d0a201f>Для этого еще не хватает: [0].</cwptext.7d0a201f>
+  <cwptext.d0232286>[0] (на теле, [1])</cwptext.d0232286>
+  <cwptext.dc1aafa9>вынуть: [0]</cwptext.dc1aafa9>
+  <cwptext.f2b4830e>[0]: можно по порядку: сначала [1], потом [2].</cwptext.f2b4830e>
+  <cwptext.f3606b13>[0] (можно изготовить, не хватает: [1])</cwptext.f3606b13>
+  <cwptext.fb6e3c65>Все есть, изготовить можно тут: [0].</cwptext.fb6e3c65>
+  <cwptext.fba950e9>На борту нет фабрикатора, который это умеет.</cwptext.fba950e9>
+  <cwptext.fc56d8f5>[0]: не изготовить. [1]</cwptext.fc56d8f5>
+  <!-- Combat/Husks/Husks.Infections.cs -->
+  <cwptext.032f1c98>[0]: заражение паразитом ([1]%)[2]!</cwptext.032f1c98>
+  <cwptext.04288bbe>Принесу и сделаю укол.</cwptext.04288bbe>
+  <cwptext.078d57cd>[0]: смерть, внутри паразит ([1]%). Тело может превратиться в хаска, не подходите.</cwptext.078d57cd>
+  <cwptext.07f4c985>[0]: паразита больше нет.</cwptext.07f4c985>
+  <cwptext.1d203a5f>Сдерживайте его антибиотиками (помогают до 75%, по дозе в минуту, кто-нибудь сделает укол).</cwptext.1d203a5f>
+  <cwptext.208c6512>У тебя с собой [0], сделай укол прямо сейчас!</cwptext.208c6512>
+  <cwptext.4cbe6bc7>Меня поцарапал хаск, во мне паразит ([0]%)[1]!</cwptext.4cbe6bc7>
+  <cwptext.5f7caeea>На борту есть [1], доз: [0]. [2]</cwptext.5f7caeea>
+  <cwptext.6d9bf97a>я</cwptext.6d9bf97a>
+  <cwptext.72c08165>Антибиотики помогут выиграть время (действуют до 75%).</cwptext.72c08165>
+  <cwptext.80ba9f84>Срочно к врачу за уколом.</cwptext.80ba9f84>
+  <cwptext.8428f8e9>[0]: на борту этого нет! [1]</cwptext.8428f8e9>
+  <cwptext.874ccc16>Выходи из боя, никакой рукопашной, срочно ищи врача.</cwptext.874ccc16>
+  <cwptext.8a0a089a>Выходи из боя, никакой рукопашной, иди ко мне лечиться.</cwptext.8a0a089a>
+  <cwptext.8ff3d9c0>[0]: смерть, паразит [1]%, тело превратится в хаска! Держитесь подальше, стреляйте, тело не обыскивайте.</cwptext.8ff3d9c0>
+  <cwptext.c087a8cc>, последняя стадия примерно через [0]</cwptext.c087a8cc>
+  <cwptext.f6e35aab>[0]: паразит уже в последней стадии ([1]%)! Умереть сейчас — значит стать хаском, срочно нужен укол: [2]!</cwptext.f6e35aab>
+  <cwptext.f74578b9>[0]: паразита уже [1]%[2]!</cwptext.f74578b9>
+  <!-- Combat/Husks/Husks.Speech.cs -->
+  <cwptext.9828fd8b>[0] мин</cwptext.9828fd8b>
+  <cwptext.b19a82e2>подлодка</cwptext.b19a82e2>
+  <!-- Combat/Husks/Husks.cs -->
+  <cwptext.30be7227>Буду стрелять, пока не умрет.</cwptext.30be7227>
+  <cwptext.8ebf4f28>[0]: точно мертв, можно подходить.</cwptext.8ebf4f28>
+  <cwptext.b1391edb> притворяется мертвым</cwptext.b1391edb>
+  <cwptext.c7940ede>Медицина: на борту нет вот чего: [0]! [1]</cwptext.c7940ede>
+  <cwptext.cf1ed491>[0][1] ([2]), но еще жив и снова встанет! Не подходите и не обыскивайте. [3]</cwptext.cf1ed491>
+  <cwptext.d0682dba>Медицина: на борту есть [1], доз: [0] (лечит от паразита). Если вас поцарапают, идите ко мне.</cwptext.d0682dba>
+  <cwptext.e2db0ffb>Осторожно, на борту хаск! Один удар заражает, паразит убивает за минуты, а после смерти вы превратитесь сами. Никакой рукопашной, стреляйте издалека. Упавший хаск встает снова, не подходите, пока он точно не мертв. Если вас поцарапали, сразу к врачу.</cwptext.e2db0ffb>
+  <cwptext.fbcb5ffb>У кого есть оружие, добейте издалека или сделайте ему укол: [0].</cwptext.fbcb5ffb>
+  <!-- Combat/Kills/InjuryLog.cs -->
+  <cwptext.0cbaddce>правая рука</cwptext.0cbaddce>
+  <cwptext.26cbad10>рельеф ([0])</cwptext.26cbad10>
+  <cwptext.33968370>торс</cwptext.33968370>
+  <cwptext.71c22d33>рельеф</cwptext.71c22d33>
+  <cwptext.9c1d6583>правая нога</cwptext.9c1d6583>
+  <cwptext.ada753ba>кто: [0], [1] ([2])</cwptext.ada753ba>
+  <cwptext.b2725c04>левая нога</cwptext.b2725c04>
+  <cwptext.c4e830e5>левая рука</cwptext.c4e830e5>
+  <cwptext.e2ef501b>попадание</cwptext.e2ef501b>
+  <!-- Combat/Kills/Kills.cs -->
+  <cwptext.08fcd527>Готово!</cwptext.08fcd527>
+  <cwptext.0f47975f>потеря крови</cwptext.0f47975f>
+  <cwptext.1fb6f276>[0] [1][2] — победа, минус [3]!</cwptext.1fb6f276>
+  <cwptext.30fc7ebc>Прямо в яблочко!</cwptext.30fc7ebc>
+  <cwptext.4cab6c00>орудие [0]</cwptext.4cab6c00>
+  <cwptext.7ea82cce>, до [0] м</cwptext.7ea82cce>
+  <cwptext.87790972>Да!</cwptext.87790972>
+  <cwptext.a06931d4>раны</cwptext.a06931d4>
+  <cwptext.a1692a49>[0] [1][2] — серия, минус [3][4]!</cwptext.a1692a49>
+  <cwptext.a4f3c2f6>Отличная работа!</cwptext.a4f3c2f6>
+  <cwptext.a56932f5> и др.</cwptext.a56932f5>
+  <cwptext.b0de81d1>[0] с [1] м</cwptext.b0de81d1>
+  <cwptext.bbe42bca>[0] [1][2] — минус [3]!</cwptext.bbe42bca>
+  <cwptext.cb09227a>Красота!</cwptext.cb09227a>
+  <cwptext.f62ec113>Есть!</cwptext.f62ec113>
+  <!-- Combat/StationDefence/StationDefence.Force.cs -->
+  <cwptext.a535b0d4>вахта на подлодке</cwptext.a535b0d4>
+  <!-- Combat/StationDefence/StationDefence.Report.cs -->
+  <cwptext.0450040a>станцию не удержать: врагов примерно на [0] чел., бойцов у нас [1]; все обратно на подлодку, отчаливать или нет, решать вам</cwptext.0450040a>
+  <cwptext.3492539a>врагов больше нет; сначала раненые, пожары и течи, мелкие дела подождут не больше 2 минут</cwptext.3492539a>
+  <cwptext.7df2d03d>на станции [0], бойцов у нас [1]</cwptext.7df2d03d>
+  <cwptext.b4a86ccc>снаружи враги, мелкие дела подождут</cwptext.b4a86ccc>
+  <cwptext.ff67c58d>Тревога на станции: [0]</cwptext.ff67c58d>
+  <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
+  <cwptext.14c6ee4c>[0] уже держит человека</cwptext.14c6ee4c>
+  <cwptext.14f8d6c3>эвакуация: [0]</cwptext.14f8d6c3>
+  <cwptext.4b85f9e5>не дома</cwptext.4b85f9e5>
+  <cwptext.60ec1882>отход на подлодку</cwptext.60ec1882>
+  <cwptext.67e2dce6>на пути к подлодке враги</cwptext.67e2dce6>
+  <cwptext.a135b4ff>это и есть тот человек</cwptext.a135b4ff>
+  <cwptext.e9a8f65f>звали кого-то другого</cwptext.e9a8f65f>
+  <!-- Combat/StationDefence/StationDefence.cs -->
+  <cwptext.3b358cb0>тревога на станции</cwptext.3b358cb0>
+  <cwptext.dff699d3>враги</cwptext.dff699d3>
+  <cwptext.fecce5c8> и другие (всего [0])</cwptext.fecce5c8>
+  <!-- Combat/Turrets/FieldsOfFire.cs -->
+  <cwptext.811eeb42>секторы обстрела</cwptext.811eeb42>
+  <!-- Combat/Turrets/FiringLanes.Crew.cs -->
+  <cwptext.ac2c34cf>ждем: [0] на линии огня, орудие [1] без защиты от стрельбы по своим</cwptext.ac2c34cf>
+  <!-- Combat/Turrets/FiringLanes.cs -->
+  <cwptext.853184fa>[0] ([1], [2], ведет огонь)</cwptext.853184fa>
+  <cwptext.cf5e5733>орудие</cwptext.cf5e5733>
+  <!-- Combat/Turrets/Gunnery.Board.cs -->
+  <cwptext.201d058e>[0]: появилось другое дело. К орудию встаю я: [1].</cwptext.201d058e>
+  <!-- Combat/Turrets/Gunnery.Boss.cs -->
+  <cwptext.a635aedf>Огромная тварь! [1], [0]. Все по боевым постам, сначала скафандры!</cwptext.a635aedf>
+  <!-- Combat/Turrets/Gunnery.Callouts.cs -->
+  <cwptext.052c0ee0>визуально</cwptext.052c0ee0>
+  <cwptext.12ffcb61>[0]: [1], [2]!</cwptext.12ffcb61>
+  <cwptext.2e29a963>[0], [1] м</cwptext.2e29a963>
+  <cwptext.42503b3b>[0] и другие (всего [1])</cwptext.42503b3b>
+  <cwptext.5785ad3e>на слух</cwptext.5785ad3e>
+  <cwptext.5c697ca8>Внимание!</cwptext.5c697ca8>
+  <cwptext.5ebb0509>Перископ</cwptext.5ebb0509>
+  <cwptext.793c63b8>, и еще направлений: [0]</cwptext.793c63b8>
+  <cwptext.96800f43>целей [0], ближе всех [1]</cwptext.96800f43>
+  <cwptext.a36443c1>Сонар</cwptext.a36443c1>
+  <cwptext.aa2bea79>Еще враги:</cwptext.aa2bea79>
+  <cwptext.c81a667b>По боевым постам!</cwptext.c81a667b>
+  <cwptext.eb98d95a>[0] — [1] ([2] м)</cwptext.eb98d95a>
+  <cwptext.f67de0e0>[0]: обнаружено [1] ([2])</cwptext.f67de0e0>
+  <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwptext.08648311>дежурство не нужно</cwptext.08648311>
+  <cwptext.23223a65>дежурство</cwptext.23223a65>
+  <cwptext.868a8f17>у орудия больше никто не нужен</cwptext.868a8f17>
+  <cwptext.d237bd51>боевые посты сняты</cwptext.d237bd51>
+  <cwptext.d8edd41d>следующая смена</cwptext.d8edd41d>
+  <!-- Combat/Turrets/Gunnery.Lead.cs -->
+  <cwptext.88f22a26>[0], [1]</cwptext.88f22a26>
+  <cwptext.9f756282>врагов не видно</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwptext.35ceda0b>живучесть [0]%</cwptext.35ceda0b>
+  <cwptext.78eed717>, [0] — [1]</cwptext.78eed717>
+  <cwptext.f3d3e54d>Иду к орудию: [0][1]!</cwptext.f3d3e54d>
+  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
+  <cwptext.1ae78ac0>Рядом враги, к орудию встаю я: [0]!</cwptext.1ae78ac0>
+  <cwptext.e46d7cb3>Моя смена. [0], отдыхай.</cwptext.e46d7cb3>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.2b92bf77>Рядом враги, иду к орудию: [0]!</cwptext.2b92bf77>
+  <cwptext.51b45ca8>достает</cwptext.51b45ca8>
+  <cwptext.ce8c31f9>не достает</cwptext.ce8c31f9>
+  <cwptext.e4919596>Рядом враги, иду помогать к орудию: [0]!</cwptext.e4919596>
+  <!-- Combat/Turrets/Gunnery.Standby.cs -->
+  <cwptext.54a88c1b>оставаться никому не нужно</cwptext.54a88c1b>
+  <cwptext.85057966>готовность (медик, [0])</cwptext.85057966>
+  <cwptext.a1ac986a>готовность больше не нужна</cwptext.a1ac986a>
+  <cwptext.b1ae6a5c>готовность (борьба за живучесть)</cwptext.b1ae6a5c>
+  <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.03f852f9>внизу слева</cwptext.03f852f9>
+  <cwptext.05fefac0>вверху слева</cwptext.05fefac0>
+  <cwptext.218c774c>снизу</cwptext.218c774c>
+  <cwptext.2514b383>справа</cwptext.2514b383>
+  <cwptext.2ee5650c>слева</cwptext.2ee5650c>
+  <cwptext.438eeb69>сверху</cwptext.438eeb69>
+  <cwptext.4e2ca2da>внизу справа</cwptext.4e2ca2da>
+  <cwptext.5419b907>вверху справа</cwptext.5419b907>
+  <cwptext.81cdb5c2>в центре</cwptext.81cdb5c2>
+  <!-- Combat/Turrets/Gunnery.Watch.cs -->
+  <cwptext.a90e91d7>в доке</cwptext.a90e91d7>
+  <cwptext.a9d8c73f>Буду дежурить у орудия: [0][1].</cwptext.a9d8c73f>
+  <!-- Combat/Turrets/Gunnery.cs -->
+  <cwptext.0646f674>слева сверху</cwptext.0646f674>
+  <cwptext.0a1f487f>справа сверху</cwptext.0a1f487f>
+  <cwptext.41cf2beb>наблюдение в перископ</cwptext.41cf2beb>
+  <cwptext.a84a3411>слева снизу</cwptext.a84a3411>
+  <cwptext.e81cd462>справа снизу</cwptext.e81cd462>
+  <!-- Combat/Turrets/TurretAmmo.Board.cs -->
+  <cwptext.008d2dad>орудию ничего не нужно</cwptext.008d2dad>
+  <cwptext.3d9c1d76>идет бой</cwptext.3d9c1d76>
+  <cwptext.5f80a93c>есть дело поважнее</cwptext.5f80a93c>
+  <cwptext.87fdf4d0>до зарядника не достать</cwptext.87fdf4d0>
+  <cwptext.d8ba70ee>несет кто-то другой</cwptext.d8ba70ee>
+  <cwptext.f2eec52c>доставка боеприпасов: [0]</cwptext.f2eec52c>
+  <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
+  <cwptext.767112e7>доставка боеприпасов@[0]</cwptext.767112e7>
+  <cwptext.b98693f8>Несу боеприпасы к орудию: [0]!</cwptext.b98693f8>
+  <!-- Crew/Awareness/Awareness.Chatter.cs -->
+  <cwptext.7a959a8f>[0]: перегрев</cwptext.7a959a8f>
+  <!-- Crew/Awareness/Awareness.Clues.cs -->
+  <cwptext.14614710>запах дыма</cwptext.14614710>
+  <cwptext.35938683>[0]: рядом что-то ударило в корпус!</cwptext.35938683>
+  <cwptext.6863a7f1>Пахнет дымом, кажется, тянет отсюда: [0].</cwptext.6863a7f1>
+  <cwptext.8df66764>[0]: там взрыв!</cwptext.8df66764>
+  <cwptext.95c56bcb>взрыв</cwptext.95c56bcb>
+  <cwptext.d6bd0988>[0]: дым.</cwptext.d6bd0988>
+  <cwptext.d70f729b>удар</cwptext.d70f729b>
+  <!-- Crew/Awareness/Awareness.Sharing.cs -->
+  <cwptext.c69a3f63>Я снаружи, у меня ранения, нужна помощь!</cwptext.c69a3f63>
+  <cwptext.ce0abda5>[0]: ранения, снаружи подлодки!</cwptext.ce0abda5>
+  <!-- Crew/Awareness/Awareness.VanillaReports.cs -->
+  <cwptext.36ad83b0>пассажир</cwptext.36ad83b0>
+  <cwptext.646cbc89>житель</cwptext.646cbc89>
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwptext.18e9023b> и другое (всего [0])</cwptext.18e9023b>
+  <cwptext.93d18371>перегрев реактора</cwptext.93d18371>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwptext.16b1def3>снаружи</cwptext.16b1def3>
+  <cwptext.ec5e73ef> и другое (видов: [0])</cwptext.ec5e73ef>
+  <!-- Crew/HomeScope/HomeScope.Staffing.cs -->
+  <cwptext.0a4b6664>подлодке нужны руки</cwptext.0a4b6664>
+  <cwptext.1ee7fd20>скоро отплываем</cwptext.1ee7fd20>
+  <cwptext.54d77cd2>на станции этим уже занимаются: [0]</cwptext.54d77cd2>
+  <cwptext.7733e64b>на станции тревога</cwptext.7733e64b>
+  <cwptext.80ea1a84>на подлодке есть такая же работа, подлодка важнее</cwptext.80ea1a84>
+  <cwptext.8f43a164>на подлодке должны остаться: [0]</cwptext.8f43a164>
+  <cwptext.a73e79a3>вахты приостановлены</cwptext.a73e79a3>
+  <cwptext.dae32b19>тушение пожаров</cwptext.dae32b19>
+  <cwptext.df24501d>скоро отплываем, делают только те, кто уже на станции</cwptext.df24501d>
+  <!-- Crew/Identity/Sides.cs -->
+  <cwptext.0c6f126a>снаружи</cwptext.0c6f126a>
+  <cwptext.1388f0c2>в обломках</cwptext.1388f0c2>
+  <cwptext.523dd285>на вражеской подлодке</cwptext.523dd285>
+  <cwptext.615092e7>на станции</cwptext.615092e7>
+  <cwptext.744aa657>на подлодке</cwptext.744aa657>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwptext.30715b5d>медицина</cwptext.30715b5d>
+  <cwptext.4b56a60a>работа</cwptext.4b56a60a>
+  <cwptext.9b4dedd2>возвращение на борт</cwptext.9b4dedd2>
+  <cwptext.c4969e73>место у орудия</cwptext.c4969e73>
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwptext.90174a3d>больше часа</cwptext.90174a3d>
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwptext.26482943>отсеков без воздуха [0] из [1], и энергии нет</cwptext.26482943>
+  <cwptext.42614ced>сухих отсеков не осталось, а течи все льют</cwptext.42614ced>
+  <cwptext.5881c004>Худшее позади, хорошие инструменты скоро вернутся на место.</cwptext.5881c004>
+  <cwptext.659c1c39>пробоин [0], сварщиков [1]</cwptext.659c1c39>
+  <cwptext.ac5c4f58>Худшее позади.</cwptext.ac5c4f58>
+  <cwptext.acd3c223>последние сухие отсеки затопит примерно через [0] с</cwptext.acd3c223>
+  <cwptext.af5e867a>Дело плохо: [0]! Все на ремонт, [1].</cwptext.af5e867a>
+  <cwptext.bcdf8c1a>задано проверкой</cwptext.bcdf8c1a>
+  <cwptext.c9fc879b>берите все, что поможет</cwptext.c9fc879b>
+  <cwptext.e30cdc4a>хорошие инструменты теперь можно брать</cwptext.e30cdc4a>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwptext.9399d6a1>[0]: поломка. Без питания насосов и генераторов кислорода: [1]. Сначала чините эти щитки!</cwptext.9399d6a1>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwptext.4839b073>перегрев (температура [0])</cwptext.4839b073>
+  <cwptext.85878244>нет энергии</cwptext.85878244>
+  <cwptext.b3696b34>[0]: [1], беру это на себя!</cwptext.b3696b34>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwptext.89a1d8c2>Станцию затапливает: [0]! Кто на станции, сначала наденьте скафандр.</cwptext.89a1d8c2>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwptext.571794ab>подлодку затапливает</cwptext.571794ab>
+  <cwptext.680c9d76>Подлодку затапливает (пробоин [0], отсеков затоплено больше чем наполовину: [1])! Сначала скафандры, потом чиним дальше в воде.</cwptext.680c9d76>
+  <cwptext.9fad0b5a>рядом огромная тварь</cwptext.9fad0b5a>
+  <!-- DamageControl/Assessment/PowerFeed.Batteries.cs -->
+  <cwptext.648862ca>с этой батареей ничего не сделать</cwptext.648862ca>
+  <cwptext.f9c692a6>зарядка батареи: [0]</cwptext.f9c692a6>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwptext.2f657a22>вернуть энергию: [0] ([1] без питания)</cwptext.2f657a22>
+  <cwptext.3bf2fa44>не хватает навыка</cwptext.3bf2fa44>
+  <!-- DamageControl/Dispatch/Dispatch.Actuate.cs -->
+  <cwptext.b8e93ae7>заваривать нужно снаружи</cwptext.b8e93ae7>
+  <!-- DamageControl/Dispatch/Dispatch.Board.cs -->
+  <cwptext.0f135969>борьба за живучесть: [0]</cwptext.0f135969>
+  <cwptext.2054cb54>пробоина заделана или больше не опасна</cwptext.2054cb54>
+  <cwptext.2e4d98f4>сначала устройства без питания</cwptext.2e4d98f4>
+  <cwptext.47e869c9>на станции не завариваем</cwptext.47e869c9>
+  <cwptext.53ad9312>борьба за живучесть: откачка@[0]</cwptext.53ad9312>
+  <cwptext.7d705b9b>это не починить</cwptext.7d705b9b>
+  <cwptext.91b8227d>сейчас послать на аварию нельзя</cwptext.91b8227d>
+  <cwptext.c2638ea5>кому-то срочно нужно лечение (медики сначала к пациентам)</cwptext.c2638ea5>
+  <cwptext.d89e425b>пробоина заделана</cwptext.d89e425b>
+  <cwptext.da956fb2>задача отозвана</cwptext.da956fb2>
+  <cwptext.db3fa60c>насос на другой подлодке</cwptext.db3fa60c>
+  <cwptext.f96ee50a>здесь не заварить</cwptext.f96ee50a>
+  <!-- DamageControl/Dispatch/Dispatch.Open.cs -->
+  <cwptext.929be75f>огонь@[0][1]</cwptext.929be75f>
+  <cwptext.f8557f1d>туда уже идут, или опасности больше нет</cwptext.f8557f1d>
+  <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
+  <cwptext.9a80e539>борьба за живучесть: заделать пробоину@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwptext.30198914>генератор кислорода [0]</cwptext.30198914>
+  <cwptext.566e6a91>заделать пробоину</cwptext.566e6a91>
+  <cwptext.63cf1c4c>чинить: [0]</cwptext.63cf1c4c>
+  <cwptext.71106996>откачка</cwptext.71106996>
+  <cwptext.8e175dc8>реактор (энергия)</cwptext.8e175dc8>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwptext.2d83241c>открыть после происшествия</cwptext.2d83241c>
+  <cwptext.362d2ab2>дверь сломана или заклинила</cwptext.362d2ab2>
+  <cwptext.66b1f8b9>до кнопки не достать</cwptext.66b1f8b9>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwptext.1dba6d71>закрыть дверь</cwptext.1dba6d71>
+  <cwptext.27dc6629>кнопка не в отсеке</cwptext.27dc6629>
+  <cwptext.aa00e0c7>закрыть дверь@[0]</cwptext.aa00e0c7>
+  <cwptext.b99f78e3>кнопка за огнем</cwptext.b99f78e3>
+  <cwptext.cc9ea606>закрыть дверь от огня@[0]</cwptext.cc9ea606>
+  <cwptext.cf5e2dae>в огне</cwptext.cf5e2dae>
+  <cwptext.fdcd868d>двери станции не его дело</cwptext.fdcd868d>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwptext.1a762430>[0]: пожар слишком большой, закрою дверь, чтобы ему не хватило воздуха.</cwptext.1a762430>
+  <!-- DamageControl/Doors/DoorControl.Leases.cs -->
+  <cwptext.8355d5c0>дела с дверями больше не закрепляются</cwptext.8355d5c0>
+  <cwptext.c0835e22>дело с дверью закончено</cwptext.c0835e22>
+  <!-- DamageControl/Doors/DoorControl.ShutLog.cs -->
+  <cwptext.f8767059>двери уже нет</cwptext.f8767059>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwptext.0ae6233d>кому-то нужно пройти</cwptext.0ae6233d>
+  <cwptext.5b2e5cfc>[0]: затапливает, закрою дверь от воды.</cwptext.5b2e5cfc>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwptext.d4e89127>кнопка только с другой стороны</cwptext.d4e89127>
+  <!-- DamageControl/Doors/DoorIntents.cs -->
+  <cwptext.04c29148>доска для дверей выключена</cwptext.04c29148>
+  <cwptext.14182903>затопление</cwptext.14182903>
+  <cwptext.28a19864>дверь только что трогал игрок (жизням ничего не грозит)</cwptext.28a19864>
+  <cwptext.2a46adb2>решения нет</cwptext.2a46adb2>
+  <cwptext.30e7d4a9>все уже как надо</cwptext.30e7d4a9>
+  <cwptext.43933b80>двери в бою</cwptext.43933b80>
+  <cwptext.482e8824>обход дверей</cwptext.482e8824>
+  <cwptext.9429a70c>переключено удаленно</cwptext.9429a70c>
+  <cwptext.b249e53d>[0] ([1], [2], жизней: [3])</cwptext.b249e53d>
+  <cwptext.c7b76cb7>решено иначе: [0]</cwptext.c7b76cb7>
+  <cwptext.cdef6301>эта дверь больше никому не нужна</cwptext.cdef6301>
+  <cwptext.d6b61c53>освободить застрявшего</cwptext.d6b61c53>
+  <cwptext.ea22db3a>только что трогал игрок</cwptext.ea22db3a>
+  <!-- DamageControl/Fire/Extinguishers.Board.cs -->
+  <cwptext.07fd4410>огнетушителя взять негде</cwptext.07fd4410>
+  <cwptext.2037bb31>обе руки заняты</cwptext.2037bb31>
+  <cwptext.eb8376e0>пополнить крепление огнетушителя</cwptext.eb8376e0>
+  <cwptext.f5d63718>не достать или не на борту</cwptext.f5d63718>
+  <cwptext.fe2814f3>пополняет кто-то другой</cwptext.fe2814f3>
+  <!-- DamageControl/Fire/Extinguishers.Start.cs -->
+  <cwptext.301601bd>пополнить огнетушитель@[0]</cwptext.301601bd>
+  <cwptext.8c9fe13b>[0]: огнетушитель почти пуст, заменю.</cwptext.8c9fe13b>
+  <cwptext.b626d639>огнетушитель [0]</cwptext.b626d639>
+  <cwptext.cd9887d7>[0]: крепление огнетушителя пустое, поставлю новый.</cwptext.cd9887d7>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwptext.a188e64c>Огнетушителей не хватает: креплений [0] (пустых [1]), годных только [2][3], не хватает [4] (купить на аванпосте или изготовить: алюминий 1, натрий 2)</cwptext.a188e64c>
+  <cwptext.e4a3c4c3>, еще [0] ниже [1]%</cwptext.e4a3c4c3>
+  <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
+  <cwptext.11ba9e5c>раненые</cwptext.11ba9e5c>
+  <cwptext.170669b9>огнетушитель не достать ([0])</cwptext.170669b9>
+  <cwptext.313cd652>несет кровь для пациента</cwptext.313cd652>
+  <cwptext.4ba907a4>пожар уже потушен</cwptext.4ba907a4>
+  <cwptext.805b84f2>сейчас туда нельзя</cwptext.805b84f2>
+  <cwptext.8b36e830>не потушить, закрываем двери вокруг</cwptext.8b36e830>
+  <cwptext.9812b510>вне зоны вахты</cwptext.9812b510>
+  <cwptext.ab9b634b>не знает об этом пожаре</cwptext.ab9b634b>
+  <cwptext.ae2a2eb2>огнетушитель не достать</cwptext.ae2a2eb2>
+  <cwptext.cf3a2cc7>все, кто мог бы пойти ([0]), заняты более важным</cwptext.cf3a2cc7>
+  <cwptext.d3ede206>тушения пожаров сейчас нет в списке работ</cwptext.d3ede206>
+  <cwptext.d8160910>[0]у огня небезопасно: [1]</cwptext.d8160910>
+  <cwptext.e97d9a4e>к огню идти небезопасно</cwptext.e97d9a4e>
+  <cwptext.eda12fa7>нет огнетушителя: [0]</cwptext.eda12fa7>
+  <!-- DamageControl/Fire/FireFighting.Board.cs -->
+  <cwptext.43ebc9c4>пожарная команда@[0][1]</cwptext.43ebc9c4>
+  <cwptext.73ad7d72>пожар потушен или нужно меньше людей</cwptext.73ad7d72>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwptext.3b3bffa2>пожар потушен</cwptext.3b3bffa2>
+  <!-- DamageControl/Fire/FireFighting.Leases.cs -->
+  <cwptext.242558bb>уже не в пожарной команде</cwptext.242558bb>
+  <cwptext.6c55efdb>пожарную команду теперь выбирает доска задач</cwptext.6c55efdb>
+  <cwptext.ae45cef4>пожарная команда больше не закрепляется</cwptext.ae45cef4>
+  <cwptext.edff8dfb>пожарная команда@[0]</cwptext.edff8dfb>
+  <!-- DamageControl/Fire/FireFighting.Why.cs -->
+  <cwptext.17b8fef2>ни у кого в списке работ нет тушения пожаров</cwptext.17b8fef2>
+  <cwptext.50fc43ea>слишком опасно: безопасно потушить не сможет никто</cwptext.50fc43ea>
+  <cwptext.5a65cfb1>все огнетушители на других пожарах</cwptext.5a65cfb1>
+  <cwptext.724a2155>нет годного огнетушителя</cwptext.724a2155>
+  <cwptext.a2968dbe>[0] уже тушит</cwptext.a2968dbe>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwptext.186bdb3e>[0]: пожар! Иду тушить[1], остальные, работайте дальше!</cwptext.186bdb3e>
+  <cwptext.f1609793> (вместе со мной: [0])</cwptext.f1609793>
+  <!-- DamageControl/Fire/FireSafety.Rules.cs -->
+  <cwptext.089fedf9>нет безопасного места</cwptext.089fedf9>
+  <cwptext.153a57a8>нет ни воздуха, ни водолазного снаряжения</cwptext.153a57a8>
+  <cwptext.32eea127>вне огня места нет, а живучести [0]% мало, чтобы работать в огне</cwptext.32eea127>
+  <cwptext.63953442>только что из огня</cwptext.63953442>
+  <cwptext.6486d5d4>пламя не уменьшается, а свободное место только в огне</cwptext.6486d5d4>
+  <cwptext.f59aa94b>пришлось отступить от жара</cwptext.f59aa94b>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwptext.a909a4dc>Огонь слишком сильный, отхожу!</cwptext.a909a4dc>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwptext.119eda78>[0]: рядом пробоин [1], брошу пенную гранату!</cwptext.119eda78>
+  <cwptext.668f15fd>[0]: пробоина слишком высоко, не заварить, брошу снизу пенную гранату!</cwptext.668f15fd>
+  <cwptext.fb80feea>пенная граната@[0]</cwptext.fb80feea>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwptext.46522231>обходной путь мимо затопленной зоны неизвестен</cwptext.46522231>
+  <cwptext.815fb948>путь через затопленную зону</cwptext.815fb948>
+  <cwptext.d6d9fd76>закрывать больше не нужно</cwptext.d6d9fd76>
+  <cwptext.e447d404>закрыть дверь, чтобы осталось сухо: [0]</cwptext.e447d404>
+  <cwptext.f8d2ecce>кнопка в затопленной зоне</cwptext.f8d2ecce>
+  <cwptext.f9744c09>в затопленной зоне</cwptext.f9744c09>
+  <cwptext.fb922b2d>самим нужно выйти этим путем</cwptext.fb922b2d>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwptext.3c0ee99a>дверь [0]↔[1]</cwptext.3c0ee99a>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwptext.04255b5e>замена стержня→</cwptext.04255b5e>
+  <cwptext.16396ff6>добавить стержень, чтобы старый догорел→</cwptext.16396ff6>
+  <cwptext.7d1ee111>вынуть лишний стержень←</cwptext.7d1ee111>
+  <cwptext.919942ab>убрать выгоревшие стержни←</cwptext.919942ab>
+  <cwptext.c7dd1310>дожечь остатки стержней→</cwptext.c7dd1310>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwptext.6c5750aa>Реактор сейчас взорвется, уходите подальше: [0]!</cwptext.6c5750aa>
+  <cwptext.935c2b38>уже не на борту</cwptext.935c2b38>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwptext.1c8d434a>реактор сломан (ремонт — дело аварийной команды)</cwptext.1c8d434a>
+  <cwptext.425cd627>охлаждение</cwptext.425cd627>
+  <cwptext.45be5a32>дежурство</cwptext.45be5a32>
+  <cwptext.56425809>ответственный за реактор выключен</cwptext.56425809>
+  <cwptext.799e4c2c>за пультом игрок</cwptext.799e4c2c>
+  <cwptext.aa839767>ответственный за реактор: [0] ([1])</cwptext.aa839767>
+  <cwptext.bf0546c0>запуск</cwptext.bf0546c0>
+  <cwptext.ecd312d9>переключение на автоматику</cwptext.ecd312d9>
+  <cwptext.f21c8cda>кому-то приказано заниматься реактором (приказы важнее)</cwptext.f21c8cda>
+  <cwptext.f87a0860>расплавление: к реактору никто не идет</cwptext.f87a0860>
+  <cwptext.fefcabdc>реактора на подлодке больше нет</cwptext.fefcabdc>
+  <!-- DamageControl/Reactor/ReactorFuel.Spares.cs -->
+  <cwptext.11a7e875>Топлива мало! [0].</cwptext.11a7e875>
+  <cwptext.18db32d0>Топливо: стержней в реакторе [0], осталось [1]%, годных в запасе [2] ([3]%)[4][5][6]</cwptext.18db32d0>
+  <cwptext.4ded48f7>как сейчас</cwptext.4ded48f7>
+  <cwptext.60225636>, всего примерно [0]</cwptext.60225636>
+  <cwptext.9c5147ec>в переработку</cwptext.9c5147ec>
+  <cwptext.9e5dbbfb>; начатых дожечь: [0]</cwptext.9e5dbbfb>
+  <cwptext.a8375f9f>; выгоревших [0], [1]</cwptext.a8375f9f>
+  <cwptext.acd8b637>как в прошлом рейсе</cwptext.acd8b637>
+  <cwptext.b63de147>, при расходе [0] хватит примерно на [1] мин</cwptext.b63de147>
+  <cwptext.fb6829c1>занимают место, их можно разобрать</cwptext.fb6829c1>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwptext.746fb6c0>убрать: [0]</cwptext.746fb6c0>
+  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
+  <cwptext.0c67bc44>присмотр за реактором</cwptext.0c67bc44>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
+  <cwptext.00bb172b>дежурство у реактора ([0], не раньше чем через [1] с)</cwptext.00bb172b>
+  <cwptext.1c04b287>у другого реактора уже дежурят (только у одного за раз)</cwptext.1c04b287>
+  <cwptext.1e6c1b55>на борту враги</cwptext.1e6c1b55>
+  <cwptext.27993cc6>до шкафа со следующим стержнем не добраться</cwptext.27993cc6>
+  <cwptext.32a82e14>по пути к реактору огонь или вода</cwptext.32a82e14>
+  <cwptext.4aa1f216>аварийный ремонт</cwptext.4aa1f216>
+  <cwptext.4cf81d37>не на главной подлодке (не трогаем)</cwptext.4cf81d37>
+  <cwptext.4f69445f>в реакторном отсеке пожар</cwptext.4f69445f>
+  <cwptext.52804b86>реакторный отсек затоплен</cwptext.52804b86>
+  <cwptext.5b3ea375>на борту нет стержня на замену</cwptext.5b3ea375>
+  <cwptext.687d9e55>аварийный ремонт ([0])</cwptext.687d9e55>
+  <cwptext.7b1ccba3>времени достаточно (примерно [0] с)</cwptext.7b1ccba3>
+  <cwptext.7e8857ad>дежурство у реактора выключено</cwptext.7e8857ad>
+  <cwptext.88747465>доска задач не занимается дежурством у реактора</cwptext.88747465>
+  <cwptext.8947ef09>ни один стержень не горит</cwptext.8947ef09>
+  <cwptext.b4346f33>стержни не горят</cwptext.b4346f33>
+  <cwptext.ce008123>можно добавить, чтобы старый догорел</cwptext.ce008123>
+  <cwptext.d263e27a>при ручном управлении меняют только на стержень с таким же нагревом, а на борту такого нет</cwptext.d263e27a>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
+  <cwptext.45b58711>осталось [0] с</cwptext.45b58711>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
+  <cwptext.da4eaa4d>другое дело</cwptext.da4eaa4d>
+  <cwptext.ff266223>присматривает за реактором</cwptext.ff266223>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwptext.092aeee2>[0], работа: [1] (как обычная замена стержня)</cwptext.092aeee2>
+  <cwptext.a0790ac0>[0]: стержень почти выгорел, заменю.</cwptext.a0790ac0>
+  <cwptext.a1416435>[0]: стержень почти выгорел, добавлю еще один.</cwptext.a1416435>
+  <cwptext.cbd9adab>[0]: топливо почти кончилось, а запасных стержней на борту нет!</cwptext.cbd9adab>
+  <cwptext.cfc3bd27>реактор выключен или сломан</cwptext.cfc3bd27>
+  <cwptext.f1297958>перегрев, сначала вынуть стержень (как обычная замена стержня)</cwptext.f1297958>
+  <cwptext.f83c5a3b>[0]: слишком много стержней, перегрев, один выну!</cwptext.f83c5a3b>
+  <!-- DamageControl/Recovery/Recovery.Doors.cs -->
+  <cwptext.7b048ba9>открыть после происшествия: [0]</cwptext.7b048ba9>
+  <cwptext.90b7da05>открывать больше не нужно</cwptext.90b7da05>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs -->
+  <cwptext.c6f7d36d>не найти, как доплыть к пробоине снаружи (мешает корпус или скала, не хватает [0] м)</cwptext.c6f7d36d>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwptext.005debe9>у меня нет с собой сварочного аппарата</cwptext.005debe9>
+  <cwptext.01fb1f34>скафандр не достать</cwptext.01fb1f34>
+  <cwptext.0ae1f813>[0]: заварить пробоину снаружи тоже не получилось: [1].</cwptext.0ae1f813>
+  <cwptext.19e056b7>не заваривается ([0] с сварки без толку, расстояние [1]px, достает на [2]px)</cwptext.19e056b7>
+  <cwptext.1f73eea9>[0]: пробоина заварена снаружи, возвращаюсь.</cwptext.1f73eea9>
+  <cwptext.51b716ac>подлодка пошла ([0] м/с)</cwptext.51b716ac>
+  <cwptext.6135768e>сварочный аппарат не достать</cwptext.6135768e>
+  <cwptext.62527a10>из подлодки не выйти</cwptext.62527a10>
+  <cwptext.62c44e05>тот, кто пошел, не может двигаться</cwptext.62c44e05>
+  <cwptext.6ac6f68a>у меня ранения (живучесть [0])</cwptext.6ac6f68a>
+  <cwptext.7c286ab6>в сварочном аппарате кончилось топливо</cwptext.7c286ab6>
+  <cwptext.83d11be6>сварочный аппарат пуст, а топлива не достать</cwptext.83d11be6>
+  <cwptext.8845e4f3>до пробоины снаружи не доплыть (не хватает [0] м, [1])</cwptext.8845e4f3>
+  <cwptext.a2a70115>слишком долго ([0] с)</cwptext.a2a70115>
+  <cwptext.a3f407c7>участок пути [0] из [1]</cwptext.a3f407c7>
+  <cwptext.a7534424>скафандр не выдержит такой глубины ([0] м, скафандр [1])</cwptext.a7534424>
+  <cwptext.a807d6bf>на мне нет скафандра</cwptext.a807d6bf>
+  <cwptext.ad160165>рядом [0] ([1] м)</cwptext.ad160165>
+  <cwptext.afb2d2cc>нет инвентаря</cwptext.afb2d2cc>
+  <cwptext.c0d08fbf>уже заделано</cwptext.c0d08fbf>
+  <cwptext.c2c2b63d>мой кислородный баллон почти пуст ([0]%)</cwptext.c2c2b63d>
+  <cwptext.c7dce81d>нет воздуха</cwptext.c7dce81d>
+  <cwptext.cdf2391a>нет пути</cwptext.cdf2391a>
+  <cwptext.f8afc2d3>не вынуть: [0]</cwptext.f8afc2d3>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwptext.321d97ec>слишком далеко от поста</cwptext.321d97ec>
+  <cwptext.422d84db>на станции не чиним</cwptext.422d84db>
+  <cwptext.830750da>под водой, ждем, пока откачают</cwptext.830750da>
+  <cwptext.a2625975>нет устройства</cwptext.a2625975>
+  <cwptext.f7dff578>отсек закрыт из-за пожара</cwptext.f7dff578>
+  <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.20f531fb>изнутри не заварить</cwptext.20f531fb>
+  <cwptext.412799ef>CWP этим не управляет</cwptext.412799ef>
+  <cwptext.4139af63>нет пенной гранаты</cwptext.4139af63>
+  <cwptext.5a1bd63a>ждем, пока вода поднимется, чтобы доплыть и заварить</cwptext.5a1bd63a>
+  <cwptext.5dccd652>[0]: до пробоины изнутри не достать, надену скафандр и заварю снаружи.</cwptext.5dccd652>
+  <cwptext.63f6c195>пену уже несут</cwptext.63f6c195>
+  <cwptext.91648ee6>есть приказ</cwptext.91648ee6>
+  <cwptext.eda47a0f>есть срочное дело</cwptext.eda47a0f>
+  <cwptext.f5132f32>снаружи уже кто-то заваривает</cwptext.f5132f32>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwptext.2755069f>попытка уже была</cwptext.2755069f>
+  <cwptext.428b45a6>снаружи уже заваривают другую пробоину</cwptext.428b45a6>
+  <cwptext.49fb47d8>эта стена не выходит в море</cwptext.49fb47d8>
+  <cwptext.55581463>того, кто пошел, больше нет</cwptext.55581463>
+  <cwptext.597235d7>делались другие дела (срок закрепления вышел)</cwptext.597235d7>
+  <cwptext.9668d0b2>рядом с пробоиной снаружи [0], [1] м, и ни одно орудие ее не прикрывает</cwptext.9668d0b2>
+  <cwptext.b9171298>заварить снаружи@[0]</cwptext.b9171298>
+  <cwptext.d08f64d0>осталось незаваренным</cwptext.d08f64d0>
+  <cwptext.d3e6b6ad>подлодка еще движется ([0] м/с)</cwptext.d3e6b6ad>
+  <cwptext.d553b086>выключено в настройках</cwptext.d553b086>
+  <cwptext.f18217d3>сейчас никто не может выйти наружу</cwptext.f18217d3>
+  <cwptext.f2320ff5>только что пробовали, повторим позже</cwptext.f2320ff5>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwptext.20ef1d20>заварить снаружи (сейчас нельзя: [0])</cwptext.20ef1d20>
+  <cwptext.2e60782d>бросить пенную гранату (мы бережем их для крайних случаев)</cwptext.2e60782d>
+  <cwptext.3b1f40a7>в [0] м от пола</cwptext.3b1f40a7>
+  <cwptext.421f677d>бросить пенную гранату (на борту нет)</cwptext.421f677d>
+  <cwptext.557c7a5e>подождать, пока воды будет [0] м, и доплыть</cwptext.557c7a5e>
+  <cwptext.6e341f41>заварить снаружи</cwptext.6e341f41>
+  <cwptext.7359b591>Нужно [0]</cwptext.7359b591>
+  <cwptext.74bce181>бросить пенную гранату</cwptext.74bce181>
+  <cwptext.7d49e836>[0]: у пробоины [1], заделаю, когда это кончится.</cwptext.7d49e836>
+  <cwptext.94ee3b8e>заварить с другой стороны стены</cwptext.94ee3b8e>
+  <cwptext.9c2974e4>[0]: пробоина [1], с пола не достать. Когда вода поднимется (примерно через [2] с), доплыву и заварю, внизу не стойте.</cwptext.9c2974e4>
+  <cwptext.c599516c>[0]: пробоина [1], изнутри не заделать, пока оставляю. [2].</cwptext.c599516c>
+  <cwptext.d10cd774> или</cwptext.d10cd774>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwptext.55e8e9cd> и другие</cwptext.55e8e9cd>
+  <cwptext.dd36e569>[0]: до пробоины мне не достать, займусь другим. Кто-нибудь может туда добраться?</cwptext.dd36e569>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwptext.0ad5b9c6>без оружия</cwptext.0ad5b9c6>
+  <cwptext.148834e7>внутри</cwptext.148834e7>
+  <cwptext.1aa71751>на борту враги</cwptext.1aa71751>
+  <cwptext.2d15976d>[0]: пробоина больше не ждет, а [1] все еще [2]. Тому, кто ее заделывает, нужно прикрытие!</cwptext.2d15976d>
+  <cwptext.8feb11a6>[0]: [1] у пробоины [2], а вооруженных свободных нет. Пока оставляю, нужна помощь!</cwptext.8feb11a6>
+  <cwptext.bb71c51d>[0]: пробоина больше не ждет, но [1] [2], а вооруженных свободных нет. Нужна помощь!</cwptext.bb71c51d>
+  <cwptext.ef00dbfa>[0]: внутри [1], иду расчистить. Кто без оружия, пока не заходите!</cwptext.ef00dbfa>
+  <!-- Domain/Home/HomeMode.cs -->
+  <cwptext.1be2cd76>есть неприятности</cwptext.1be2cd76>
+  <cwptext.7bee6514>готовимся к отплытию</cwptext.7bee6514>
+  <cwptext.8a319394>не дома</cwptext.8a319394>
+  <cwptext.f989d978>только что причалили</cwptext.f989d978>
+  <!-- Domain/Home/HomeResponse.cs -->
+  <cwptext.573d1a6e>огонь</cwptext.573d1a6e>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwptext.03db8091>пополнение запасов</cwptext.03db8091>
+  <cwptext.044908ee>уборка</cwptext.044908ee>
+  <cwptext.168fa14a>доставка игроку</cwptext.168fa14a>
+  <cwptext.d3b8912d>ящик для разборки</cwptext.d3b8912d>
+  <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.d0b51215>можно брать</cwptext.d0b51215>
+  <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.501f37e3>кислородный баллон</cwptext.501f37e3>
+  <cwptext.67aabcbb>запасные топливные стержни</cwptext.67aabcbb>
+  <cwptext.adef1fdc>топливо станции</cwptext.adef1fdc>
+  <cwptext.b35b12e0>заряд батарей</cwptext.b35b12e0>
+  <cwptext.c3613010>кислородные баллоны станции</cwptext.c3613010>
+  <cwptext.df8c01dc>скафандр</cwptext.df8c01dc>
+  <cwptext.f995f224>сварочное топливо</cwptext.f995f224>
+  <!-- Domain/Home/WireRules.cs -->
+  <cwptext.4aa22bb1>сломано или еще не закреплено на месте</cwptext.4aa22bb1>
+  <cwptext.4ca53399>провода уже есть, чужую проводку мы не трогаем</cwptext.4ca53399>
+  <cwptext.5749ae16>как подключать батареи и реактор, решать вам</cwptext.5749ae16>
+  <cwptext.5b42f142>на станции нет ни провода, ни отвертки</cwptext.5b42f142>
+  <cwptext.82654d07>сеть будет перегружена</cwptext.82654d07>
+  <cwptext.8b951404>на нашей станции это подключать не нужно</cwptext.8b951404>
+  <cwptext.a29188b5>рядом нет кабельной коробки под напряжением со свободным местом</cwptext.a29188b5>
+  <cwptext.b6446641>питание идет через реле или батарею, непонятно, сколько осталось</cwptext.b6446641>
+  <cwptext.cefda7dc>подключить можно</cwptext.cefda7dc>
+  <cwptext.d8380999>панель заблокирована, или сервер запрещает менять проводку</cwptext.d8380999>
+  <cwptext.ea85c77f>ни у кого не хватает навыка электрики</cwptext.ea85c77f>
+  <!-- Domain/Machines/BotMachine.cs -->
+  <cwptext.abb86177>член команды</cwptext.abb86177>
+  <!-- Domain/Machines/CasualtyMachine.cs -->
+  <cwptext.0a275b6f>под наблюдением</cwptext.0a275b6f>
+  <cwptext.c90fa142>туда не добраться</cwptext.c90fa142>
+  <!-- Domain/Machines/RescueRunMachine.cs -->
+  <cwptext.6f07864f>ждет прикрытия</cwptext.6f07864f>
+  <!-- Domain/Machines/ShipModeMachine.cs -->
+  <cwptext.86936e67>прибывает вода</cwptext.86936e67>
+  <!-- Domain/Scheduling/EndCause.cs -->
+  <cwptext.0ca4f865>позже</cwptext.0ca4f865>
+  <cwptext.178e604a>дело только что взято, но никто не пошел</cwptext.178e604a>
+  <cwptext.1b2dd380>отказ</cwptext.1b2dd380>
+  <cwptext.25f003dc>дело передано</cwptext.25f003dc>
+  <cwptext.2a64c1e8>так и не вышел в путь</cwptext.2a64c1e8>
+  <cwptext.2c30bd57>запрещено правилами</cwptext.2c30bd57>
+  <cwptext.36a61a20>без сознания или не в состоянии</cwptext.36a61a20>
+  <cwptext.3dcd2601>некуда положить</cwptext.3dcd2601>
+  <cwptext.3ec0f10a>такие дела раз за разом срываются</cwptext.3ec0f10a>
+  <cwptext.463b2b0a>сделано или больше не нужно</cwptext.463b2b0a>
+  <cwptext.611e7276>застревание, дело не движется</cwptext.611e7276>
+  <cwptext.636a9c9b>в этом раунде такими делами занимается ванильная игра</cwptext.636a9c9b>
+  <cwptext.68e48c39>отменено (слишком опасно или уже неуместно)</cwptext.68e48c39>
+  <cwptext.71cee350>кнопка с другой стороны</cwptext.71cee350>
+  <cwptext.7db1b138>кончилось сварочное топливо</cwptext.7db1b138>
+  <cwptext.8224ca17>нет ничего подходящего, ждем лекарств или перемен</cwptext.8224ca17>
+  <cwptext.9be74814>причина не разобрана</cwptext.9be74814>
+  <cwptext.ab55c766>боеприпасы только что принесли</cwptext.ab55c766>
+  <cwptext.bb5a92d7>огнетушитель не достать</cwptext.bb5a92d7>
+  <cwptext.c36d6d6b>боеприпасов пока нет, повторим позже</cwptext.c36d6d6b>
+  <cwptext.c7a23813>рефлекс (уйти из опасности, спастись)</cwptext.c7a23813>
+  <cwptext.cc6ede4c>запасное не подходит</cwptext.cc6ede4c>
+  <cwptext.ce3e6254>кто-то другой успел раньше</cwptext.ce3e6254>
+  <cwptext.d2ff8e73>дальше никак</cwptext.d2ff8e73>
+  <cwptext.d5554811>нашлось дело, более срочное для ванильной игры</cwptext.d5554811>
+  <cwptext.dbcd2ebb>принести не получилось, сначала реанимация</cwptext.dbcd2ebb>
+  <cwptext.eaa602d6>дверь трогать нельзя (ее только что трогал игрок, или это не решено)</cwptext.eaa602d6>
+  <cwptext.f1849e6c>игроку уже задан вопрос о реле</cwptext.f1849e6c>
+  <cwptext.f5b80959>там враги или твари</cwptext.f5b80959>
+  <!-- Domain/Scheduling/Risk.cs -->
+  <cwptext.92f0eafc>слишком опасно: риск для себя [0], предел [1]</cwptext.92f0eafc>
+  <!-- Domain/Scheduling/RiskParts.cs -->
+  <cwptext.1b8b4eb7>радиация</cwptext.1b8b4eb7>
+  <cwptext.6f88de81>можно утонуть</cwptext.6f88de81>
+  <cwptext.7cb9d8d6>давление</cwptext.7cb9d8d6>
+  <!-- Domain/Scheduling/Value.cs -->
+  <cwptext.499a1e84>туда не добраться</cwptext.499a1e84>
+  <cwptext.83bd4cbe>слишком поздно</cwptext.83bd4cbe>
+  <cwptext.8cb781e9>уже не спасти, рисковать незачем</cwptext.8cb781e9>
+  <!-- Domain/Scheduling/WorkKey.cs -->
+  <cwptext.0e2ce697>переноска пациента</cwptext.0e2ce697>
+  <cwptext.163ec0ed>возврат скафандра на место</cwptext.163ec0ed>
+  <cwptext.1a2fd44d>самолечение</cwptext.1a2fd44d>
+  <cwptext.20f472a3>поход к врачу</cwptext.20f472a3>
+  <cwptext.43a61641>что-то принести</cwptext.43a61641>
+  <cwptext.64349745>надеть скафандр</cwptext.64349745>
+  <cwptext.6701ba29>поручение</cwptext.6701ba29>
+  <cwptext.681d78de>борьба за живучесть</cwptext.681d78de>
+  <cwptext.6e94888c>готовность</cwptext.6e94888c>
+  <cwptext.88b601a4>лечение</cwptext.88b601a4>
+  <cwptext.99cbeae7>работа в домашнем порту</cwptext.99cbeae7>
+  <cwptext.f4dbb727>прикрытие</cwptext.f4dbb727>
+  <cwptext.fd812fa0>вытащить</cwptext.fd812fa0>
+  <!-- Domain/Supply/SupplyRules.cs -->
+  <cwptext.151535da>заперто</cwptext.151535da>
+  <cwptext.1ae125d8>на другой стороне</cwptext.1ae125d8>
+  <cwptext.2c873f50>запрещено</cwptext.2c873f50>
+  <cwptext.2e189a7a>у кого-то другого</cwptext.2e189a7a>
+  <cwptext.3b2b1ca7>это уже кто-то несет</cwptext.3b2b1ca7>
+  <cwptext.81ac47e0>на борту нет</cwptext.81ac47e0>
+  <cwptext.919f8172>нет доступа</cwptext.919f8172>
+  <cwptext.98e9bbed>рядом с опасным местом</cwptext.98e9bbed>
+  <cwptext.b57efde4>принадлежит станции</cwptext.b57efde4>
+  <cwptext.bb2cb18c>в выходной ячейке машины</cwptext.bb2cb18c>
+  <cwptext.c3feda0d>сломано или израсходовано</cwptext.c3feda0d>
+  <cwptext.d91cb64a>краденое</cwptext.d91cb64a>
+  <cwptext.e689afdb>неприкосновенный запас</cwptext.e689afdb>
+  <!-- Duties/Investigation/Investigation.Board.cs -->
+  <cwptext.26c05b20>не на той же подлодке</cwptext.26c05b20>
+  <cwptext.3bd5e6af>нужно лечиться</cwptext.3bd5e6af>
+  <cwptext.3c794e6f>осмотреть не удалось</cwptext.3c794e6f>
+  <cwptext.66b8a8f5>не знает об этом признаке</cwptext.66b8a8f5>
+  <cwptext.9749bab1>осмотрено</cwptext.9749bab1>
+  <cwptext.9dd806dc>медики не ходят проверять шум</cwptext.9dd806dc>
+  <cwptext.a6d4eade>проверить: [0]</cwptext.a6d4eade>
+  <cwptext.e0b76f6f>не на нашей подлодке</cwptext.e0b76f6f>
+  <!-- Duties/Investigation/Investigation.cs -->
+  <cwptext.8b360e59>[0]: огня нет, дым, наверное, принесло откуда-то еще.</cwptext.8b360e59>
+  <cwptext.ab88eac7>[0]: все проверено, порядок.</cwptext.ab88eac7>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwptext.9c901b8a>[0], твой баллон: [1]. Ставлю новый!</cwptext.9c901b8a>
+  <cwptext.ee0c349c>У меня [0]% кислорода и нет запасного баллона, долго не протяну!</cwptext.ee0c349c>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwptext.163a098d>[0] без сознания, [1], тащу на подлодку! Прикройте!</cwptext.163a098d>
+  <cwptext.852ce91d>сдержать их некому</cwptext.852ce91d>
+  <cwptext.8f25a8b3>прошло [0] с зачистки, а враги еще есть</cwptext.8f25a8b3>
+  <cwptext.ae12b959>долго не протянет</cwptext.ae12b959>
+  <cwptext.b419f061>врагов слишком много ([0])</cwptext.b419f061>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwptext.3e725f1d>Принято! Моя роль: [0]. Сначала возьму снаряжение.</cwptext.3e725f1d>
+  <cwptext.55acccab>[0], я с тобой ([1]).</cwptext.55acccab>
+  <cwptext.6cef4074>Мы вернулись, разложу то, что у меня с собой (вещей: [0]).</cwptext.6cef4074>
+  <cwptext.9bb4f878> (нет на борту или не достать: [0])</cwptext.9bb4f878>
+  <cwptext.e61caca0>[0], все готово, моя роль: [1][2]. Выйдешь наружу — пойду следом.</cwptext.e61caca0>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwptext.11c45078>[0], мне отсюда не выбраться: [1]. Что-нибудь придумаю!</cwptext.11c45078>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwptext.f3ca59e6>[0], годного скафандра нигде нет, пойти с тобой не могу!</cwptext.f3ca59e6>
+  <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
+  <cwptext.1ce98c90>врагов [0] (ближайший: [1])</cwptext.1ce98c90>
+  <cwptext.26f942fd>их больше нет</cwptext.26f942fd>
+  <cwptext.2bcde0d1>[0]: там что-то есть, слишком темно, не стреляю. У кого есть свет, посветите туда!</cwptext.2bcde0d1>
+  <cwptext.3e5b76e9>Вокруг чисто, [0].</cwptext.3e5b76e9>
+  <cwptext.421e74a1>убито: [0]</cwptext.421e74a1>
+  <cwptext.42e5896c>Беру на себя: [1], [0]!</cwptext.42e5896c>
+  <cwptext.7432e1e5>[0], [1] м</cwptext.7432e1e5>
+  <cwptext.efd18bc7>, идут прямо на нас</cwptext.efd18bc7>
+  <cwptext.f45af79a>[0]: [1][2], открываю огонь!</cwptext.f45af79a>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwptext.5ba93288>[0], [1] без сознания, сначала дотащу до подлодки!</cwptext.5ba93288>
+  <cwptext.93ae1c55>[0] без сознания, тащу на подлодку!</cwptext.93ae1c55>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwptext.1f2063a2>боеприпасы (для: [0])</cwptext.1f2063a2>
+  <cwptext.45bb98a6>сумка ([0])</cwptext.45bb98a6>
+  <cwptext.730279a2>резак</cwptext.730279a2>
+  <cwptext.9de8de06>[1] (для: [0])</cwptext.9de8de06>
+  <cwptext.b40e884c>[1] про запас (для: [0])</cwptext.b40e884c>
+  <cwptext.b46b080c>подводный скутер</cwptext.b46b080c>
+  <cwptext.bd921015>запасной кислородный баллон</cwptext.bd921015>
+  <cwptext.f284c782>кислородный баллон для скафандра</cwptext.f284c782>
+  <!-- Escort/Objective/AIObjectiveEscort.Lights.cs -->
+  <cwptext.4eadea72>свет</cwptext.4eadea72>
+  <cwptext.4f912932>фонарик</cwptext.4f912932>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwptext.1d27e3f0>[0], у меня полная сумка, больше ничего не влезет.</cwptext.1d27e3f0>
+  <!-- Escort/Objective/AIObjectiveEscort.Space.cs -->
+  <cwptext.80f9023f>Сумка полна, минералы отсюда мне не унести. Если они нужны на подлодке, дай мне приказ «Добывать минералы».</cwptext.80f9023f>
+  <cwptext.b5fc8378>У меня нет резака, с минералами не помогу, но растения могу собрать руками.</cwptext.b5fc8378>
+  <cwptext.bd6e0d11>[0]: кончилось вот что: [1]. Минералы резать нечем.</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwptext.0172b725>[0]: паралитический яд, [1] антидота у нас с собой нет, а до подлодки [2] м. Сейчас же на подлодку!</cwptext.0172b725>
+  <cwptext.0b79b8d9>Осторожно! [0]: [1]!</cwptext.0b79b8d9>
+  <cwptext.679243b9>Внимание! [0], [1] м от нас, огромная тварь. Не приближайтесь, если что, отходите на подлодку.</cwptext.679243b9>
+  <cwptext.8de82bc8>становится хуже</cwptext.8de82bc8>
+  <cwptext.db869662>, потеря сознания примерно через [0] с</cwptext.db869662>
+  <cwptext.dc0144fc>паралич примерно через [0] с,</cwptext.dc0144fc>
+  <cwptext.f4d17550>[0] долго не протянет ([1][2]), а лечить здесь некому. До подлодки [3] м, сейчас же назад! Если что, дотащу.</cwptext.f4d17550>
+  <!-- Escort/Order/Escort.Patches.cs -->
+  <cwptext.3d496446>Принято, возвращаюсь на подлодку.</cwptext.3d496446>
+  <!-- Escort/Order/Escort.Reinforce.cs -->
+  <cwptext.aac94e54>охранник</cwptext.aac94e54>
+  <cwptext.ff7107cc>подкрепление@[0]</cwptext.ff7107cc>
+  <!-- Escort/Order/Escort.Sortie.cs -->
+  <cwptext.5d6d6c7b>уже охраняет кого-то другого</cwptext.5d6d6c7b>
+  <cwptext.62852290>нет скафандра</cwptext.62852290>
+  <cwptext.6f01473d>подкрепление → [0]</cwptext.6f01473d>
+  <cwptext.92aa966b>на подлодке должны остаться хотя бы [0]</cwptext.92aa966b>
+  <cwptext.fbd3c93a>охраняет не этого человека</cwptext.fbd3c93a>
+  <!-- Escort/Order/Escort.cs -->
+  <cwptext.6ce2e752>осталось [0]%</cwptext.6ce2e752>
+  <cwptext.798cc8cb>помощник</cwptext.798cc8cb>
+  <cwptext.aff8ee51>пусто (или баллона нет)</cwptext.aff8ee51>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwptext.54a8c00b>нужна чья-то помощь</cwptext.54a8c00b>
+  <cwptext.8061c35b>[0]: внешняя дверь открыта, поэтому внутренняя не открывается, и мне не выйти! Закройте снаружи: [1]!</cwptext.8061c35b>
+  <cwptext.a85e9f73>[0]: внутренняя дверь не открывается, [1], я все еще тут: [2]!</cwptext.a85e9f73>
+  <cwptext.ec2b393b>вскрываю резаком</cwptext.ec2b393b>
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwptext.051e213d>Осторожно! [0]: неизвестный источник радиации, пока не подходите!</cwptext.051e213d>
+  <cwptext.08440b1f>положите в [0], выбросьте за борт или разберите!</cwptext.08440b1f>
+  <cwptext.12f7a922>[0] (на человеке)</cwptext.12f7a922>
+  <cwptext.3d77bad7>Осторожно! [0]: [1]. Всем в радиусе [2] м грозит [3] (даже через шкаф или ящик): [4]</cwptext.3d77bad7>
+  <cwptext.6f50e828>разберите или выбросьте за борт!</cwptext.6f50e828>
+  <cwptext.a5b0c88f>неизвестный источник радиации</cwptext.a5b0c88f>
+  <cwptext.b13509ad>[0], [1]</cwptext.b13509ad>
+  <cwptext.b8e67664>Осторожно! [0]: [1] все время излучает радиацию (на [2] м, даже через шкаф). Мы не подходим, разберите это или выбросьте за борт!</cwptext.b8e67664>
+  <cwptext.c568cbb9>лучевая болезнь</cwptext.c568cbb9>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.7580b023>[0], глубже мой скафандр не выдержит (предел [1] м), жду тебя здесь.</cwptext.7580b023>
+  <cwptext.81f1ca25>[0], [1]: там [2], мне не пройти. Жду тебя здесь!</cwptext.81f1ca25>
+  <cwptext.dab6c9f5>Здесь [0], ухожу отсюда!</cwptext.dab6c9f5>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwptext.133382b3>неизвестная опасность ([0])</cwptext.133382b3>
+  <cwptext.2b50ec4a>пожар</cwptext.2b50ec4a>
+  <cwptext.532eeb3c>смертельное давление</cwptext.532eeb3c>
+  <cwptext.b5ef82e3>[0] (бьет током)</cwptext.b5ef82e3>
+  <cwptext.b758bcb2>Осторожно! [0]: там [1], не подходите!</cwptext.b758bcb2>
+  <cwptext.d28d3d5e>[0] (стреляет без стрелка)</cwptext.d28d3d5e>
+  <cwptext.d3e49f3f>Внимание, [0]: там [1], не задерживайтесь.</cwptext.d3e49f3f>
+  <!-- Exploration/Hazards/Hazards.Emitters.cs -->
+  <cwptext.7ddbd3b6>[1] ([0])</cwptext.7ddbd3b6>
+  <cwptext.fa5b2aeb>[0] (через: [1])</cwptext.fa5b2aeb>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwptext.641763f9>Осторожно! Здесь опасно: [1]. Уже есть раненый: [0][2]. Обходите стороной.</cwptext.641763f9>
+  <cwptext.853247c4> ([0] м от подлодки, [1])</cwptext.853247c4>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwptext.1e308b1a>ничего стоящего</cwptext.1e308b1a>
+  <cwptext.21fe395f>Осталось: [0].</cwptext.21fe395f>
+  <cwptext.324a21bc>Все работает!</cwptext.324a21bc>
+  <cwptext.5666aa5e>Я еще не там, сначала доведи меня туда и повтори приказ</cwptext.5666aa5e>
+  <cwptext.5b46f3e7>, загружено топливных стержней: [0]</cwptext.5b46f3e7>
+  <cwptext.aa703022>этот приказ нужно давать в обломках, руинах, на радиомаяке или аванпосте</cwptext.aa703022>
+  <cwptext.b3223280>, не унести: [0] ([1])</cwptext.b3223280>
+  <cwptext.b866de81>это не радиомаяк, чинить нечего</cwptext.b866de81>
+  <cwptext.cd0ea834>Починено устройств: [0], заделано течей: [1][2]. [3]</cwptext.cd0ea834>
+  <cwptext.d264d314>мы оттуда ушли</cwptext.d264d314>
+  <cwptext.dcc3f80f>взято вещей: [0] ([1][2], на сумму около [3])</cwptext.dcc3f80f>
+  <cwptext.dfbb60da>[0]: обыск закончен, [1][2].</cwptext.dfbb60da>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwptext.0839350e>у сонара нет питания</cwptext.0839350e>
+  <cwptext.0d90061f>в реакторе нет топливного стержня</cwptext.0d90061f>
+  <cwptext.1a3e2d68>реактор еще не запущен</cwptext.1a3e2d68>
+  <cwptext.220b0b5a>проводов не подключено: [0]</cwptext.220b0b5a>
+  <cwptext.510807d7>устройств еще сломано: [0]</cwptext.510807d7>
+  <cwptext.8fa3cf61>течей осталось: [0]</cwptext.8fa3cf61>
+  <cwptext.e25c0f6f>сонар нужно переключить в активный режим</cwptext.e25c0f6f>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwptext.2c98cabe>[0], кислорода мне хватит только на обратный путь. Сменю баллон на подлодке и вернусь!</cwptext.2c98cabe>
+  <cwptext.33a28d13>[0], [1]: хватит еще на [2] с, потом нужно поворачивать назад.</cwptext.33a28d13>
+  <cwptext.40c53dd8>мой кислород</cwptext.40c53dd8>
+  <cwptext.6e6322ea>твой кислород</cwptext.6e6322ea>
+  <cwptext.99096ee6>[0], у нас обоих кончились патроны, пора уходить!</cwptext.99096ee6>
+  <cwptext.d92c05cf>[0], у меня кончились патроны!</cwptext.d92c05cf>
+  <cwptext.f9cb01ca>[0], [1]: хватит только на обратный путь, поворачиваем сейчас же!</cwptext.f9cb01ca>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwptext.56c0ed19>[0], [1] не открывается, [2]. Откроешь со своей стороны? Или вернись и покажи дорогу.</cwptext.56c0ed19>
+  <cwptext.72254a85>Командир</cwptext.72254a85>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwptext.401b29fa>просьба игрока</cwptext.401b29fa>
+  <!-- Foundation/Profiles/GearEntry.cs -->
+  <cwptext.8fd0fdb6>[0] или что-то похожее (лечит: [1])</cwptext.8fd0fdb6>
+  <cwptext.db88e6ca>медикаменты</cwptext.db88e6ca>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwptext.ef325924>годный скафандр не достать</cwptext.ef325924>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.340a9fd2>[0]: жила выработана, добыто [1], убрано [2].[3]</cwptext.340a9fd2>
+  <cwptext.3b9a08e0>[0][1], прекращаю добычу.</cwptext.3b9a08e0>
+  <cwptext.574279f1>[0]все перенесено, убрано вещей: [1].</cwptext.574279f1>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwptext.31c32b25>Кислорода осталось [0]%</cwptext.31c32b25>
+  <cwptext.4cc09660>минералы</cwptext.4cc09660>
+  <cwptext.7dfeb971>Хорошо, больше не жду, выхожу сейчас же.</cwptext.7dfeb971>
+  <cwptext.93ae5b11>минералы и растения</cwptext.93ae5b11>
+  <cwptext.b010e51e>Хорошо, иду собирать: [1]. Место: [0].</cwptext.b010e51e>
+  <cwptext.ef9bf7b6>Минералов не видно: [0].</cwptext.ef9bf7b6>
+  <cwptext.ff555464>растения</cwptext.ff555464>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwptext.4e3d71b9>У меня нет резака</cwptext.4e3d71b9>
+  <cwptext.772b779c>[0]: кончилось вот что: [1]</cwptext.772b779c>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwptext.7e80988a>Резак у другого: [0], одолжить не получилось</cwptext.7e80988a>
+  <cwptext.8652d20f>Осталось [0]% кислорода, а полного баллона на борту нет</cwptext.8652d20f>
+  <cwptext.c62f3fa9>[0], поэтому сначала соберу растения, им инструмент не нужен.</cwptext.c62f3fa9>
+  <cwptext.e9d9baf3>На борту нет годного резака</cwptext.e9d9baf3>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwptext.35c6252b>выходить</cwptext.35c6252b>
+  <cwptext.3863d8e2>снаружи все время опасно ([0]), ожиданий было: [1]</cwptext.3863d8e2>
+  <cwptext.41172010>[0][1], возвращаюсь на подлодку.</cwptext.41172010>
+  <cwptext.7a573017>выходить снова</cwptext.7a573017>
+  <cwptext.a7691a0f>[0]. Подожду [1], проверяю каждые [2] с. Если нужно [3] сейчас же, повтори тот же приказ о добыче.</cwptext.a7691a0f>
+  <cwptext.d6a93e99>, наши орудия туда не достают</cwptext.d6a93e99>
+  <cwptext.f3395cc3>[0], наши орудия туда не достают</cwptext.f3395cc3>
+  <cwptext.fb48a82e>выход и места добычи</cwptext.fb48a82e>
+  <cwptext.ffffdf32>на подлодке</cwptext.ffffdf32>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwptext.2c31bf59>в скафандре осталось [0]% кислорода</cwptext.2c31bf59>
+  <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwptext.311bd697>Хорошо, отнесу на подлодку: [1], [0] шт.</cwptext.311bd697>
+  <cwptext.58b09386>Хорошо, отнесу на подлодку: [0].</cwptext.58b09386>
+  <cwptext.b5e426d6>переноска</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Mining.Threats.cs -->
+  <cwptext.c78427bd>[0] в [2] м ([1])</cwptext.c78427bd>
+  <!-- Hauling/Mining/Mining.cs -->
+  <cwptext.db53bf3b>[0], в радиусе [1] м</cwptext.db53bf3b>
+  <cwptext.fc132009>вокруг подлодки, в радиусе [0] м</cwptext.fc132009>
+  <!-- Integrations/ArtifactsAndRuins/medical.xml -->
+  <cwptext.2ed2d4c9>сыворотка-образец: укол вызывает жертвоприношение, инопланетное заражение (кому) или потерю голоса (+100 за 10 с); только для изготовления противоядия</cwptext.2ed2d4c9>
+  <cwptext.5356c03e>сыворотка генетического дефекта: вызывает генетические дефекты, которые сами не проходят (от +25 до +100), это не лечение</cwptext.5356c03e>
+  <cwptext.af5b8092>лекарства нет; болезнь телепортации: больше не телепортироваться, очень медленно проходит сама</cwptext.af5b8092>
+  <cwptext.e89096c2>не лечение: сканер на людей не действует; телепорт возвращает человека на подлодку и вызывает болезнь телепортации</cwptext.e89096c2>
+  <!-- Integrations/Barotraumatic/medical.xml -->
+  <cwptext.9fd1a818>этого паразита ничем не убрать; при 50 и ниже сам убывает на 0,1 в секунду</cwptext.9fd1a818>
+  <!-- Integrations/DeepSeaWarfare/medical.xml -->
+  <cwptext.2b12e771>порох: по ошибке доступен в окне здоровья; на человеке сразу взрывается (ожог 80 и оглушение 6 в радиусе 2,5 м)</cwptext.2b12e771>
+  <!-- Integrations/EnhancedArmaments/medical.xml -->
+  <cwptext.e6003bd2>материал химического оружия, жжёт или заражает (помечен medical, доступен в окне здоровья), это не лекарство</cwptext.e6003bd2>
+  <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.487a1388>лекарства нет; снять с головы должен помочь кто-то другой</cwptext.487a1388>
+  <cwptext.b66d3045>противоядия нет: примерно через 3 минуты полная неподвижность; выше 75 приносит заражение хаском (нужен calyxanide)</cwptext.b66d3045>
+  <!-- Integrations/Neurotrauma/NtBridge.cs -->
+  <cwptext.02fb2eab>Neurotrauma еще не знает этого человека</cwptext.02fb2eab>
+  <cwptext.0d38222f>ошибка: [0]</cwptext.0d38222f>
+  <cwptext.ac62a0cd>в Neurotrauma нет процедуры для [0]</cwptext.ac62a0cd>
+  <cwptext.c09dae34>другая версия Neurotrauma (использовать отсюда хирургический набор нельзя)</cwptext.c09dae34>
+  <!-- Integrations/Neurotrauma/medical.genes.xml -->
+  <cwptext.50a31147>вызвано испорченным геном: вынуть этот ген из генного сплайсера</cwptext.50a31147>
+  <!-- Integrations/Neurotrauma/medical.missions.xml -->
+  <cwptext.7d078fb1>препарат клинических испытаний: в рейсе даёт побочные эффекты на сердце, нервы или кровь; кому давать, решает игрок</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>можно только доставить до места назначения</cwptext.b2e4d5ab>
+  <!-- Integrations/Neurotrauma/medical.records.xml -->
+  <cwptext.fffed492>планшет с историей болезни не лечит: на пациенте он лишь открывает запись тому, кто его применил (у бота нет экрана, ничего не будет)</cwptext.fffed492>
+  <!-- Integrations/Neurotrauma/medical.xml -->
+  <cwptext.015a3d7f>при 15 и ниже само убывает на 0,05 в секунду; от 15 до 20 не меняется, выше 25 может порезать артерию</cwptext.015a3d7f>
+  <cwptext.0257d35c>остановка крови, затем восстановление или переливание</cwptext.0257d35c>
+  <cwptext.0711dcc5>противоядие</cwptext.0711dcc5>
+  <cwptext.15df3ee1>фиксация черепа или шейного отдела</cwptext.15df3ee1>
+  <cwptext.17aeea53>обработка ожога</cwptext.17aeea53>
+  <cwptext.1af21ae5>при 50 и ниже заживает само; заражается быстрее всего (сила/100 в секунду), выше 30 сильное заражение за несколько минут</cwptext.1af21ae5>
+  <cwptext.205dbdc3>пока рана мала, само убывает на 0,1 в секунду; выше 50 возможен сепсис</cwptext.205dbdc3>
+  <cwptext.28b4a861>при 50 и ниже само убывает на 0,05 в секунду, выше 50 не заживает</cwptext.28b4a861>
+  <cwptext.2d41f35c>дренирование грудной клетки</cwptext.2d41f35c>
+  <cwptext.3d95c89d>заживает само; заражается быстрее пореза (сила/150 в секунду)</cwptext.3d95c89d>
+  <cwptext.441bf441>расширение раны</cwptext.441bf441>
+  <cwptext.4cc33cbe>забор крови означает кровопотерю у донора</cwptext.4cc33cbe>
+  <cwptext.4e1d6587>удаление органов: боты этого не делают</cwptext.4e1d6587>
+  <cwptext.4efd96cf>пересадка</cwptext.4efd96cf>
+  <cwptext.57d44003>глубокая обработка раны</cwptext.57d44003>
+  <cwptext.589261c7>ампутация</cwptext.589261c7>
+  <cwptext.5ec1f1e6>операция и шов при 12 и выше</cwptext.5ec1f1e6>
+  <cwptext.640617b4>фиксация кости</cwptext.640617b4>
+  <cwptext.67766f9b>лекарства нет: само проходит примерно за 10 с; лечить причину (лучевая болезнь, ацидоз или алкалоз, инсульт, ломка)</cwptext.67766f9b>
+  <cwptext.6f09a24a>удаление инородного тела</cwptext.6f09a24a>
+  <cwptext.738dd943>операция и шов</cwptext.738dd943>
+  <cwptext.7e9d66c2>остановка крови</cwptext.7e9d66c2>
+  <cwptext.7ff04ec9>орган уже удалён, поможет только пересадка (боты её не делают)</cwptext.7ff04ec9>
+  <cwptext.82f4f157>отказ органа, поможет только пересадка (боты её не делают)</cwptext.82f4f157>
+  <cwptext.8b6e8dfb>фиксация костей конечности</cwptext.8b6e8dfb>
+  <cwptext.8d639273>фиксация рёбер</cwptext.8d639273>
+  <cwptext.9085504d>ушивание внутреннего кровотечения</cwptext.9085504d>
+  <cwptext.98822df0>вправление ключом после обезболивания</cwptext.98822df0>
+  <cwptext.9b05984a>сверление кости</cwptext.9b05984a>
+  <cwptext.9b3547e2>само убывает на 0,1 в секунду; останавливать при кровопотере больше 20 (в NT 2.1.0 больше 80 на одной части тела при каждом обновлении становится артериальным)</cwptext.9b3547e2>
+  <cwptext.9d716da1>спинальный имплант</cwptext.9d716da1>
+  <cwptext.abe305c0>операция и дренирование</cwptext.abe305c0>
+  <cwptext.ac73e0ed>вызывает реакцию на переливание (100) и психоз (с Neurotrauma 2.0.14 кровопотерю уже не усиливает, но и самой реакции достаточно, чтобы убить)</cwptext.ac73e0ed>
+  <cwptext.ad78c322>при 6 и ниже проходит само (около 80 с за раз), в это время возможны кома и судороги; стрептокиназу не колоть</cwptext.ad78c322>
+  <cwptext.af86b8d2>восстановление артерии</cwptext.af86b8d2>
+  <cwptext.afa4d417>при 15 и ниже медленно проходит само; устранять причину (сепсис, жгут)</cwptext.afa4d417>
+  <cwptext.b5be38eb>само убывает на 0,0125 в секунду, со льдом быстрее</cwptext.b5be38eb>
+  <cwptext.b7ba031b>восстановление аорты</cwptext.b7ba031b>
+  <cwptext.b901bd8b>разряд (aed)</cwptext.b901bd8b>
+  <cwptext.bc940bc8>лекарства нет: само убывает на 0,5 в секунду (лишь на 0,2 при ацидозе или алкалозе выше 20, повреждении сердца выше 30, лёгких выше 40 или нехватке кислорода); лечить причину, выше 40 сердце может остановиться</cwptext.bc940bc8>
+  <cwptext.bd8701df>при 50 и ниже заживает само; выше 20 рана постепенно заражается</cwptext.bd8701df>
+  <cwptext.bdb7b020>разрез</cwptext.bdb7b020>
+  <cwptext.c34780db>дренирование</cwptext.c34780db>
+  <cwptext.c399f64a>восстановление сонной артерии</cwptext.c399f64a>
+  <cwptext.c88317cb>промывание брюшной полости</cwptext.c88317cb>
+  <cwptext.d13ce083>промывание брюшной полости</cwptext.d13ce083>
+  <cwptext.d7d1e109>выше 15 уже не убывает, поможет только ампутация (боты её не делают)</cwptext.d7d1e109>
+  <cwptext.db59c748>трепанация при инсульте</cwptext.db59c748>
+  <cwptext.ddacd5d2>ампутация (отпилит даже голову): боты этого не делают</cwptext.ddacd5d2>
+  <cwptext.e18ad9e4>каликсанид (calyxanide)</cwptext.e18ad9e4>
+  <cwptext.e36c3762>место рядом с медицинской койкой (−2 в секунду)</cwptext.e36c3762>
+  <cwptext.e5c6a481>дренирование перикарда</cwptext.e5c6a481>
+  <cwptext.e8c286c0>от 6 и выше нужно вскрывать череп (разрез и расширение на голове, затем шов)</cwptext.e8c286c0>
+  <cwptext.ea0b8296>в стазис-мешке: всё приостановлено, лекарства и разряды тратятся впустую; сначала доставить туда, где можно лечить</cwptext.ea0b8296>
+  <cwptext.ec1fb92b>жгут на голове смертелен</cwptext.ec1fb92b>
+  <cwptext.f686a8c1>жгут на туловище не действует, только зря потрачен</cwptext.f686a8c1>
+  <cwptext.f94f4bc7>операция с фиксацией кости</cwptext.f94f4bc7>
+  <cwptext.fdc5f94d>хирургическая обработка</cwptext.fdc5f94d>
+  <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
+  <cwptext.3f7c9b6c>шкаф, где это лежит, не открыть</cwptext.3f7c9b6c>
+  <cwptext.4901ccae>руки или место на себе заняты</cwptext.4901ccae>
+  <cwptext.6cb72408>только что не удалось добраться до ящика</cwptext.6cb72408>
+  <cwptext.83549b49>не открыть: [0]</cwptext.83549b49>
+  <cwptext.c2ab79c7>только что не удалось добраться: [0]</cwptext.c2ab79c7>
+  <cwptext.e1f31dac>большая переноска: [0]</cwptext.e1f31dac>
+  <cwptext.e50cc9fc>большая переноска [0]</cwptext.e50cc9fc>
+  <!-- Logistics/BulkHaul/BulkHaul.cs -->
+  <cwptext.0c8d32e4>, на заправку: [0]</cwptext.0c8d32e4>
+  <cwptext.0fc45347>ждем, пока кто-то освободится</cwptext.0fc45347>
+  <cwptext.14b4ef20>ждем, пока освободится машина</cwptext.14b4ef20>
+  <cwptext.35fd831f>пустая тара: [0] ([1])</cwptext.35fd831f>
+  <cwptext.906632cd>пустая тара: [0] несет [2], в чем: [1]</cwptext.906632cd>
+  <cwptext.a47cad92>пустая тара: на заправку [0] (здесь нет подходящей полки: установите ее или заправляйте на подлодке), выгоревших стержней [1]; ненужное положите в ящик для разборки, и команда отнесет весь ящик на разборку</cwptext.a47cad92>
+  <cwptext.a6b5f1c7>[0], осталось вернуть ящик на место</cwptext.a6b5f1c7>
+  <cwptext.ac4085dd>пустая тара: в переработку [0][1]</cwptext.ac4085dd>
+  <cwptext.c946ea54>неудачных попыток: [0]</cwptext.c946ea54>
+  <cwptext.ddca9263>скоро отплытие</cwptext.ddca9263>
+  <cwptext.e42f2550>[0], осталось [1] → [2]</cwptext.e42f2550>
+  <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
+  <cwptext.36c983fc>[0] все время на пути огня</cwptext.36c983fc>
+  <cwptext.3c044f3a>прикрыть некому, а от этого инструмента бывает пожар</cwptext.3c044f3a>
+  <cwptext.427207da>огонь горит [0] с, а гнездо не уменьшается ([1])</cwptext.427207da>
+  <cwptext.5fa99acd>прикрыть некому, а в помещении вредители</cwptext.5fa99acd>
+  <cwptext.827b3ed5>[0] не достает до вентиляции (не хватает [1] м, или что-то мешает)</cwptext.827b3ed5>
+  <cwptext.92857d5b>вентиляции больше нет</cwptext.92857d5b>
+  <!-- Logistics/Cleaning/AIObjectiveCleanRoom.cs -->
+  <cwptext.628b25ce>нет годного чистящего средства</cwptext.628b25ce>
+  <!-- Logistics/Cleaning/AIObjectiveHouseTool.cs -->
+  <cwptext.3beb919c>не достать то, чем его заправляют</cwptext.3beb919c>
+  <cwptext.47061ff7>не помещается: [0]</cwptext.47061ff7>
+  <cwptext.5379befd>[0]: не заправить</cwptext.5379befd>
+  <cwptext.5e6ad971>не войти: [0]</cwptext.5e6ad971>
+  <cwptext.8fca1009>ошибка программы</cwptext.8fca1009>
+  <cwptext.e2a944f9>заправлять больше нечем</cwptext.e2a944f9>
+  <cwptext.e57b1ea8>инструмента больше нет</cwptext.e57b1ea8>
+  <cwptext.f7c419ad>[0]: сейчас у другого, [1]</cwptext.f7c419ad>
+  <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
+  <cwptext.9a000833>[0] со станции уже убирает</cwptext.9a000833>
+  <cwptext.aeafd107>уборка: [0]</cwptext.aeafd107>
+  <cwptext.e28f84c8>уже не дома</cwptext.e28f84c8>
+  <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
+  <cwptext.0e01b361>изготовление</cwptext.0e01b361>
+  <cwptext.3ef0c682>ни одной бутылки</cwptext.3ef0c682>
+  <cwptext.4622bb9b>распылитель у кого-то в руках, заперт или заправлен краской; ждем, пока освободится</cwptext.4622bb9b>
+  <cwptext.65bda05d>[0]: в списке запасов</cwptext.65bda05d>
+  <cwptext.6aac1c8d>нет годного чистящего средства ([0])</cwptext.6aac1c8d>
+  <cwptext.7647709d>[0]: на подлодке [1] (оставить [2]), на станции [3] (оставить [4])</cwptext.7647709d>
+  <cwptext.77cf58d5>[0]: в очереди, [1]</cwptext.77cf58d5>
+  <cwptext.9f0f86d0>нужно, чтобы вы купили новый</cwptext.9f0f86d0>
+  <cwptext.a42c296a>[0] (для уборки)</cwptext.a42c296a>
+  <cwptext.c1ce4634>распылитель заправлен краской</cwptext.c1ce4634>
+  <cwptext.d021d747>нужно, чтобы вы купили или изготовили: [0][1]</cwptext.d021d747>
+  <cwptext.ea9a82d2>нет распылителя</cwptext.ea9a82d2>
+  <!-- Logistics/Cleaning/Cleaning.cs -->
+  <cwptext.3385769c>, снова загрязнится</cwptext.3385769c>
+  <cwptext.42609bd4>грязных помещений [0] ([1]): команда убрала все, до чего достает, остальное не достать или на краске, при желании уберите сами</cwptext.42609bd4>
+  <cwptext.52aaf19b>в помещении враги</cwptext.52aaf19b>
+  <cwptext.6060131a>[0]: пойдет тот, кто освободится</cwptext.6060131a>
+  <cwptext.8e7f79ca>уборка выключена</cwptext.8e7f79ca>
+  <cwptext.9c075af1>[0]: убирает [1]</cwptext.9c075af1>
+  <cwptext.9f0a49a8>, в вентиляции вырастет гнездо</cwptext.9f0a49a8>
+  <cwptext.a7bb6abd>в помещении пожар</cwptext.a7bb6abd>
+  <cwptext.d39e3e4c>[0] [1] (порог [2][3][4])</cwptext.d39e3e4c>
+  <cwptext.ded470b6>на станции тревога</cwptext.ded470b6>
+  <cwptext.ebc84bd2>[0]: только что не получилось, повторим в течение [1] мин; если срочно, уберите сами</cwptext.ebc84bd2>
+  <cwptext.f87afdce>помещения больше нет</cwptext.f87afdce>
+  <cwptext.fa77482a>помещение затоплено</cwptext.fa77482a>
+  <cwptext.faef2a8b>грязных помещений [0], хуже всего: [1]</cwptext.faef2a8b>
+  <!-- Logistics/Cleaning/Nests.Board.cs -->
+  <cwptext.1f48c660>прикрытие при выжигании гнезда</cwptext.1f48c660>
+  <cwptext.47195c22>уже прикрывает</cwptext.47195c22>
+  <cwptext.4b3110fa>выжигает сейчас</cwptext.4b3110fa>
+  <cwptext.4b4e0926>выжигание гнезда</cwptext.4b4e0926>
+  <cwptext.5f3f7ebf>выжигание гнезда: [0]</cwptext.5f3f7ebf>
+  <cwptext.8cd60f95>прикрывает кто-то другой</cwptext.8cd60f95>
+  <cwptext.b14133a2>выжигает кто-то другой</cwptext.b14133a2>
+  <cwptext.c4ec2a8f>слишком долго</cwptext.c4ec2a8f>
+  <cwptext.fbf6a5dd>прикрытие при выжигании гнезда: [0]</cwptext.fbf6a5dd>
+  <!-- Logistics/Cleaning/Nests.Tools.cs -->
+  <cwptext.1ffc4adf>рядом [0], это может взорваться, сначала уберите</cwptext.1ffc4adf>
+  <cwptext.4b58e227>нет инструмента, который дает пламя (сварочный аппарат, огнемет)</cwptext.4b58e227>
+  <cwptext.a446379f>не хватает навыка, гнездо растет быстрее, чем горит</cwptext.a446379f>
+  <cwptext.fa111a1c>нет инструмента, который дает пламя (сварочный аппарат, огнемет), купите или изготовьте его</cwptext.fa111a1c>
+  <!-- Logistics/Cleaning/Nests.cs -->
+  <cwptext.1093f6c0>[0]: выжигать идет [1][2]</cwptext.1093f6c0>
+  <cwptext.19106e87>ждем свободного человека с оружием</cwptext.19106e87>
+  <cwptext.3e512820>гнезд [0], в вентиляции: [1], выросло на [2]</cwptext.3e512820>
+  <cwptext.40bd7688>выжигание гнезд выключено</cwptext.40bd7688>
+  <cwptext.979cd960>, прикрывает [0]</cwptext.979cd960>
+  <cwptext.e1392175>неудачных попыток: [0] ([1])</cwptext.e1392175>
+  <!-- Logistics/CombatGear/CombatGear.Board.cs -->
+  <cwptext.bc9b0d7c>это не его броня</cwptext.bc9b0d7c>
+  <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
+  <cwptext.2cce6417>теперь это носит [0]</cwptext.2cce6417>
+  <cwptext.537bae9a>боевое снаряжение: снова надеть [0]</cwptext.537bae9a>
+  <cwptext.5a7ea5d6>без сознания</cwptext.5a7ea5d6>
+  <cwptext.65afa5e9>есть приказ игрока</cwptext.65afa5e9>
+  <cwptext.a6e45eb1>боевое снаряжение: переодеться обратно, [0]</cwptext.a6e45eb1>
+  <cwptext.c31a2d19>боевое снаряжение: вернуть [0]. Место: [1]</cwptext.c31a2d19>
+  <!-- Logistics/CombatGear/CombatGear.Return.cs -->
+  <cwptext.04650d1d>боевое снаряжение: [0]→[1]</cwptext.04650d1d>
+  <cwptext.aa0a6e8d>боевое снаряжение: сдать [0]. Место: [1]</cwptext.aa0a6e8d>
+  <!-- Logistics/CombatGear/CombatGear.Trip.cs -->
+  <cwptext.693ab13b>вызвали на другое дело</cwptext.693ab13b>
+  <cwptext.a62e90ce>боевое снаряжение: надеть [0]</cwptext.a62e90ce>
+  <!-- Logistics/Departure/Departure.Home.cs -->
+  <cwptext.2ea99d55>замена кислородных баллонов</cwptext.2ea99d55>
+  <cwptext.95de8f00>взять на борт: [0]</cwptext.95de8f00>
+  <cwptext.e5e9da14>оставить: [0]</cwptext.e5e9da14>
+  <!-- Logistics/Departure/Departure.Machine.cs -->
+  <cwptext.1799e4a8>мы вышли из порта</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Steps.cs -->
+  <cwptext.0d85b9da>открыта дверь в море ([0]), ее уже идут закрывать</cwptext.0d85b9da>
+  <cwptext.51fe9157>пробоин в корпусе: [0]</cwptext.51fe9157>
+  <cwptext.7d114b1f>без сознания: [0]</cwptext.7d114b1f>
+  <cwptext.8d5dae6b>[0] (на станции, вызов отправлен)</cwptext.8d5dae6b>
+  <cwptext.953f9150>на станции пробоины или вода: пострадают оставшиеся жители</cwptext.953f9150>
+  <cwptext.aa27f2da>затоплено: [0]</cwptext.aa27f2da>
+  <cwptext.b82fd71c>на станции пожар: пострадают оставшиеся жители</cwptext.b82fd71c>
+  <cwptext.ba284415>ранения: [0]</cwptext.ba284415>
+  <cwptext.cfb7d803>батареи заряжены только на [0]% (всего батарей: [1])</cwptext.cfb7d803>
+  <cwptext.e03cf301>на подлодке пожар</cwptext.e03cf301>
+  <cwptext.e682dfb2>еще не на борту: [0][1][2]</cwptext.e682dfb2>
+  <cwptext.f5a0c623>[0]: выключено</cwptext.f5a0c623>
+  <cwptext.f7cd04c7>сломана дверь в море ([0])</cwptext.f7cd04c7>
+  <!-- Logistics/Departure/Departure.cs -->
+  <cwptext.2a33dd9b>Проверка перед отплытием: можно отчаливать. [0]. [1]</cwptext.2a33dd9b>
+  <cwptext.2b02fe10>Проверка перед отплытием: пока не отчаливать! [0]. [1]</cwptext.2b02fe10>
+  <cwptext.32cd6092>Сначала: [0]</cwptext.32cd6092>
+  <cwptext.4966b63b>[0]Обратите внимание: [1]</cwptext.4966b63b>
+  <cwptext.4d491ab3>все в безопасности</cwptext.4d491ab3>
+  <cwptext.a1cf56e5>Проверка перед отплытием: все в порядке, можно отчаливать. [0]</cwptext.a1cf56e5>
+  <cwptext.eb60047e>[0] (слишком мало)</cwptext.eb60047e>
+  <!-- Logistics/Departure/OutpostHands.cs -->
+  <cwptext.0d0565f0>назад на борт, есть работа: [0]</cwptext.0d0565f0>
+  <cwptext.20833f8e>уже на борту</cwptext.20833f8e>
+  <!-- Logistics/Departure/Readiness.Devices.cs -->
+  <cwptext.5aa4465a>ремонт:</cwptext.5aa4465a>
+  <cwptext.c8f9513c>[0] [1] (ниже [2]%)</cwptext.c8f9513c>
+  <!-- Logistics/Departure/Readiness.Home.cs -->
+  <cwptext.3a5c4114>станция: [0] [1] из [2]</cwptext.3a5c4114>
+  <cwptext.599ce29b> (несет [0])</cwptext.599ce29b>
+  <cwptext.84c4db66> и другое (всего [0])</cwptext.84c4db66>
+  <cwptext.9c3aa020>станция: [0] [1] из [2] ([3])</cwptext.9c3aa020>
+  <cwptext.a7a851bc>дома не пополнить: [0][1]</cwptext.a7a851bc>
+  <cwptext.bc42bb4b> (изготавливает [0])</cwptext.bc42bb4b>
+  <cwptext.c75be605>пополняется: [0][1]</cwptext.c75be605>
+  <!-- Logistics/Departure/Readiness.cs -->
+  <cwptext.0d78efb6>антибиотики (против хасков)</cwptext.0d78efb6>
+  <cwptext.2e412404>ждет ремонта: [0][1]</cwptext.2e412404>
+  <cwptext.58867d67>Проверка готовности: все на месте. [0].</cwptext.58867d67>
+  <cwptext.5fc9a9f0>лекарства (от чего: [0])</cwptext.5fc9a9f0>
+  <cwptext.704fc9ec>обезболивающие (морфин и подобные)</cwptext.704fc9ec>
+  <cwptext.76126db2>кровоостанавливающие (бинты и подобные)</cwptext.76126db2>
+  <cwptext.8a29a2bb>совсем нет медикаментов: [0][1]</cwptext.8a29a2bb>
+  <cwptext.a177f412>нет на борту: [0][1]</cwptext.a177f412>
+  <cwptext.bb8ea342> (слишком мало, нужно хотя бы на [0] мин)</cwptext.bb8ea342>
+  <cwptext.d477e40a>Проверка готовности: [0]. [1].</cwptext.d477e40a>
+  <cwptext.dca83d4f>боеприпасы: [0]</cwptext.dca83d4f>
+  <cwptext.e8307dd8>кислородные баллоны (полные хотя бы наполовину)</cwptext.e8307dd8>
+  <cwptext.f224bd95>[0] (все надеты: [1])</cwptext.f224bd95>
+  <!-- Logistics/DivingGear/DivingGear.Board.cs -->
+  <cwptext.e956e835>держит орудие</cwptext.e956e835>
+  <cwptext.fc09d7de>надеть подводную маску</cwptext.fc09d7de>
+  <!-- Logistics/DivingGear/DivingGear.Stowing.cs -->
+  <cwptext.6d2f57ba>Скафандр больше не нужен, возвращаю на место: [0].</cwptext.6d2f57ba>
+  <cwptext.7cfd8d12>убрать: [0]</cwptext.7cfd8d12>
+  <!-- Logistics/DivingGear/DivingGear.Suiting.cs -->
+  <cwptext.20dc5926>: почти затоплено</cwptext.20dc5926>
+  <cwptext.35e2e39c>[0]. Сначала надену: [1][2].</cwptext.35e2e39c>
+  <cwptext.5dcdc557>[0]: осталось [1]% кислорода, [2].</cwptext.5dcdc557>
+  <cwptext.5ffdf9df>Скафандров не хватает ([0] на [1] чел.): [2]; маски берут: [3].</cwptext.5ffdf9df>
+  <cwptext.696a98b7>свободных скафандров на борту нет</cwptext.696a98b7>
+  <cwptext.a7b22163> (скафандров не хватает, другим нужнее)</cwptext.a7b22163>
+  <cwptext.bd471626>: пробоина, прибывает вода</cwptext.bd471626>
+  <cwptext.c1894211> (скафандр не достать)</cwptext.c1894211>
+  <cwptext.c915c324>подводная маска</cwptext.c915c324>
+  <cwptext.caa702c8>Станцию затапливает там, где есть люди</cwptext.caa702c8>
+  <cwptext.d4c15260>сначала сменю баллон</cwptext.d4c15260>
+  <cwptext.f62720c1>беру свой запасной</cwptext.f62720c1>
+  <cwptext.fe9518f5>сначала [0]</cwptext.fe9518f5>
+  <!-- Logistics/DivingGear/SuitRun.cs -->
+  <cwptext.89e3eb5d>не достать</cwptext.89e3eb5d>
+  <!-- Logistics/Empties/AIObjectiveShelfSwap.cs -->
+  <cwptext.784fbbce>этой вещи больше нет</cwptext.784fbbce>
+  <!-- Logistics/Empties/Empties.Bin.cs -->
+  <cwptext.6bae1a3f>[0] не может открыть ящик для пустой тары, [1]</cwptext.6bae1a3f>
+  <cwptext.a79d6d26>[0]: нет обычного шкафа, который подошел бы для пустой тары</cwptext.a79d6d26>
+  <cwptext.c9680e91>ящик для пустой тары на другой стороне</cwptext.c9680e91>
+  <cwptext.d4a5ecc5>уже в ящике для пустой тары</cwptext.d4a5ecc5>
+  <cwptext.ec076067>ящик для пустой тары полон или не принимает это, [0]</cwptext.ec076067>
+  <cwptext.ef2f0831>[0] сейчас не может добраться до ящика для пустой тары, [1]</cwptext.ef2f0831>
+  <!-- Logistics/Empties/Empties.Board.cs -->
+  <cwptext.43e55ebd>пустая тара: [0]</cwptext.43e55ebd>
+  <cwptext.5fcfb966>только для того, кто это несет</cwptext.5fcfb966>
+  <cwptext.8adcc5a0>то, что переработано</cwptext.8adcc5a0>
+  <!-- Logistics/Empties/Empties.Classify.cs -->
+  <cwptext.e03737b2>не пустая тара</cwptext.e03737b2>
+  <!-- Logistics/Empties/Empties.Plan.cs -->
+  <cwptext.061718b9>скоро отплытие, на другую сторону не понесем</cwptext.061718b9>
+  <cwptext.0f438589>[0]: есть полка, которая заправляет, при раскладывании это попадет туда</cwptext.0f438589>
+  <cwptext.3e5a6ff8>разборка ничего не даст</cwptext.3e5a6ff8>
+  <cwptext.46f011e1>[0]: нет полки, которая заправляет</cwptext.46f011e1>
+  <cwptext.522764bd>, на другой стороне полки тоже полны (или сейчас туда нельзя)</cwptext.522764bd>
+  <cwptext.54f05c34>еще достаточно (отдельно заправляем, если меньше [0]%)</cwptext.54f05c34>
+  <cwptext.5b26670f>переработка в фабрикаторе</cwptext.5b26670f>
+  <cwptext.5c3096de> (cross="false", на другую сторону не носим)</cwptext.5c3096de>
+  <cwptext.7d37bb68>[0]: нет полки для этого, [1]</cwptext.7d37bb68>
+  <cwptext.802a5a1d>[0]: полки полны, меняем на заправленный</cwptext.802a5a1d>
+  <cwptext.80d4087d>[0]: полки для заправки полны или до них не добраться</cwptext.80d4087d>
+  <cwptext.84e31b7d>[0], ждет на месте</cwptext.84e31b7d>
+  <cwptext.90ef09e4>заправка</cwptext.90ef09e4>
+  <cwptext.b5524e63>принадлежит станции, не разбираем</cwptext.b5524e63>
+  <cwptext.b6eee4a1>деконструктор занят, без питания или его нет</cwptext.b6eee4a1>
+  <cwptext.c42bc4e4>деконструктор</cwptext.c42bc4e4>
+  <cwptext.c51aa842>деконструктором кто-то пользуется</cwptext.c51aa842>
+  <cwptext.dd1c06aa>заправляется на полке</cwptext.dd1c06aa>
+  <!-- Logistics/Empties/Empties.Recycle.cs -->
+  <cwptext.23d6b9a9>именно эта вещь не подходит к рецепту</cwptext.23d6b9a9>
+  <cwptext.2a95828a>не достать (заперто или не наше)</cwptext.2a95828a>
+  <cwptext.366c681b>фабрикатор: [0]</cwptext.366c681b>
+  <cwptext.3a1cb88a>использованное</cwptext.3a1cb88a>
+  <cwptext.3c03e1e7>сейчас не изготовить</cwptext.3c03e1e7>
+  <cwptext.5e426a60>принадлежит станции (в переработку не берем)</cwptext.5e426a60>
+  <cwptext.6da50f12>[0] (лишнее на подлодке)</cwptext.6da50f12>
+  <cwptext.b56d6062>[0]×[1] (лишнее на подлодке)</cwptext.b56d6062>
+  <cwptext.b79366f2>нет рецепта для переработки</cwptext.b79366f2>
+  <cwptext.f739f5e0>не хватает: [0]</cwptext.f739f5e0>
+  <cwptext.fd7d465c>занято под другую работу</cwptext.fd7d465c>
+  <!-- Logistics/Empties/Empties.Routine.cs -->
+  <cwptext.b84e23c7>станция: [0]</cwptext.b84e23c7>
+  <!-- Logistics/Empties/Empties.Trips.cs -->
+  <cwptext.049bb935>на разборку</cwptext.049bb935>
+  <cwptext.124e8f2f>[0]: [1] ([2]), куда: [3] [4]</cwptext.124e8f2f>
+  <cwptext.16337d1d>заправка на другой стороне: [0]</cwptext.16337d1d>
+  <cwptext.19486fd1>ждем полку</cwptext.19486fd1>
+  <cwptext.4d8bea43>[1], откуда: [0], на полку: [2][3] ([4], [5] → [6]; [7])</cwptext.4d8bea43>
+  <cwptext.615b126f>[1], откуда: [0], [2], обратно: [3] ([4], [5] → [6])</cwptext.615b126f>
+  <cwptext.6a11bd6c>на переработку</cwptext.6a11bd6c>
+  <cwptext.82d7f7b9>заправлено</cwptext.82d7f7b9>
+  <cwptext.82e9674e>пол @ [0]</cwptext.82e9674e>
+  <cwptext.82f8942f>[0]: отнесу на заправку на другую сторону.</cwptext.82f8942f>
+  <cwptext.849dbb93>та полка больше не заправляет,</cwptext.849dbb93>
+  <cwptext.8a1d4be1>[0]: [1] ([2]) в ящик для пустой тары, [3] ([4])</cwptext.8a1d4be1>
+  <cwptext.8d062ba4>[0]: заправлено, несу обратно.</cwptext.8d062ba4>
+  <cwptext.9ef61ad2>переработка: [0]×[1]</cwptext.9ef61ad2>
+  <cwptext.a29c835e>ящик для пустой тары [0]</cwptext.a29c835e>
+  <cwptext.c64fcd4f>разборка: [0]</cwptext.c64fcd4f>
+  <cwptext.e2291b28>[0]: [1] ([2]), куда: [3] ([4])</cwptext.e2291b28>
+  <cwptext.ec6ec494>при себе</cwptext.ec6ec494>
+  <cwptext.f02c2f46>поменять местами [0][1]</cwptext.f02c2f46>
+  <cwptext.fdf3674b>принести обратно: [0]</cwptext.fdf3674b>
+  <!-- Logistics/Harbor/Harbor.Advice.cs -->
+  <cwptext.0b47416b>; подключите [0] к генератору кислорода или воздухозабору, и станция будет заправлять их сама</cwptext.0b47416b>
+  <cwptext.0d451905>некуда положить, видов: [0] ([1][2])</cwptext.0d451905>
+  <cwptext.25d2f53f>[0]: заполнены зоны: [1]</cwptext.25d2f53f>
+  <cwptext.5c43522d>заправляемых кислородных баллонов на станции [0], намного больше цели [1] (держим для заправки; продать можно только полные, на разборку положите в ящик для разборки)</cwptext.5c43522d>
+  <cwptext.68affe8d>; чтобы станция заправляла их сама, нужна полка для кислородных баллонов, подключенная к генератору кислорода или воздухозабору</cwptext.68affe8d>
+  <cwptext.7a12a180>на станции отработанные одноразовые кислородные элементы ×[0] (чтобы разобрать, положите их в ящик для разборки: cwp_storage decon)</cwptext.7a12a180>
+  <cwptext.a296e03d>свободное место: подлодка [0], станция [1]</cwptext.a296e03d>
+  <cwptext.be277369>на станции пустое: [0] (принадлежит станции, в переработку не берем; если нужно, перенесите на борт)</cwptext.be277369>
+  <cwptext.bed6053b>хранение: [0]</cwptext.bed6053b>
+  <cwptext.c144ce9e>больше всего: [0] ×[1] ([2])</cwptext.c144ce9e>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>отплытие: вещи станции возвращаются на станцию</cwptext.08a8f939>
+  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <cwptext.821006ad>на подлодке только [0], оставить нужно [1]</cwptext.821006ad>
+  <cwptext.86c9ad59>на подлодке тоже нет ничего годного</cwptext.86c9ad59>
+  <cwptext.be8788af>запас для станции: [0] ×[1]</cwptext.be8788af>
+  <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.13261672>стоянка [0] мин</cwptext.13261672>
+  <cwptext.13b1995f>станция, раскладывание: [0]</cwptext.13b1995f>
+  <cwptext.17fbc349>излишки на станцию: [0]</cwptext.17fbc349>
+  <cwptext.3e355cd7>сделано: [0]</cwptext.3e355cd7>
+  <cwptext.4d1b086e>решать вам: [0]</cwptext.4d1b086e>
+  <cwptext.5494d9a1>топливо станции +[0]</cwptext.5494d9a1>
+  <cwptext.7cab6b59>пустая тара ждет полку: [0] (на станции заправлять негде[1])</cwptext.7cab6b59>
+  <cwptext.86aaa9ab>все еще не хватает: [0]</cwptext.86aaa9ab>
+  <cwptext.a1fd8f13>предстоит: [0]</cwptext.a1fd8f13>
+  <cwptext.a7e2c436>просьб игроков в работе: [0]</cwptext.a7e2c436>
+  <cwptext.a8c7237a>лучше купить: [0]</cwptext.a8c7237a>
+  <cwptext.acbbd77c>выгоревших стержней [0] (разберем, когда окажутся в ящике для разборки: cwp_storage decon)</cwptext.acbbd77c>
+  <cwptext.d0d44f73>на вахте [0]</cwptext.d0d44f73>
+  <cwptext.d7c3eedc>доставок игрокам: [0]</cwptext.d7c3eedc>
+  <cwptext.dd2606f7>пока ничего</cwptext.dd2606f7>
+  <cwptext.e46415ad>кислородные баллоны станции +[0]</cwptext.e46415ad>
+  <cwptext.fbe83097>походов за запасами: [0]</cwptext.fbe83097>
+  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
+  <cwptext.490fb14a>шкафы почти полны</cwptext.490fb14a>
+  <cwptext.f57c4076>излишки на станцию: [0] ×[1]</cwptext.f57c4076>
+  <!-- Logistics/Harbor/Harbor.Tidy.cs -->
+  <cwptext.05e6c0e4>раскладывание на станции: [0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.cs -->
+  <cwptext.d491ec30>есть неприятности, домашние дела подождут</cwptext.d491ec30>
+  <!-- Logistics/HomeLoop/HomeLoop.cs -->
+  <cwptext.a571c092>домашние дела</cwptext.a571c092>
+  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
+  <cwptext.01ec01bd>на вахте на подлодке (на станции ранен игрок, помочь можно)</cwptext.01ec01bd>
+  <cwptext.c990fd71>на вахте на подлодке</cwptext.c990fd71>
+  <!-- Logistics/HomeLoop/SubWatch.cs -->
+  <cwptext.1b9222b0>вахту несет тот, кто следит за реактором</cwptext.1b9222b0>
+  <cwptext.7e28caf0>работать могут меньше [0] ботов</cwptext.7e28caf0>
+  <cwptext.e1f77bea>на доске задач нет вахты</cwptext.e1f77bea>
+  <!-- Logistics/Outfit/Outfit.Fit.cs -->
+  <cwptext.e3b032e0>медик</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwptext.2e2135df>Теперь на мне [0], так лучше, чем было.</cwptext.2e2135df>
+  <!-- Logistics/Outfit/Outfit.cs -->
+  <cwptext.b3454a44>переодеться: [0]</cwptext.b3454a44>
+  <!-- Logistics/Ownership/Ownership.Board.cs -->
+  <cwptext.b2d534f3>вернуть [0]: [1]</cwptext.b2d534f3>
+  <cwptext.b3babcdc>[0]: верну туда, где этому место ([1]).</cwptext.b3babcdc>
+  <cwptext.eb5e842f>на подлодке нет свободных людей</cwptext.eb5e842f>
+  <!-- Logistics/PowerWiring/AIObjectiveWireUp.cs -->
+  <cwptext.2d186320>нет инструмента для панели</cwptext.2d186320>
+  <cwptext.be4dcecb>провода не достать</cwptext.be4dcecb>
+  <!-- Logistics/PowerWiring/PowerWiring.Connect.cs -->
+  <cwptext.32beb880>рука соскользнула, ударило током, пока прекращаю</cwptext.32beb880>
+  <cwptext.869b0e28>коробка нужна уже другая, а до нее не добраться</cwptext.869b0e28>
+  <cwptext.a9013a74>провод не подключается</cwptext.a9013a74>
+  <cwptext.db52b3b3>провод в руках больше не годится</cwptext.db52b3b3>
+  <!-- Logistics/PowerWiring/PowerWiring.Judge.cs -->
+  <cwptext.fd7688cf> (источник дает не больше [0], занято [1], а нужно [2] кВт)</cwptext.fd7688cf>
+  <!-- Logistics/PowerWiring/PowerWiring.cs -->
+  <cwptext.0919bcd2>сейчас не подключаем (выключено, не дома, тревога или сбор на борт)</cwptext.0919bcd2>
+  <cwptext.0b75b56f>проводка→[0]</cwptext.0b75b56f>
+  <cwptext.16878e98>[0]: питания еще нет, [1]</cwptext.16878e98>
+  <cwptext.1a43e7bf>ждем, пока кто-то освободится и подключит</cwptext.1a43e7bf>
+  <cwptext.389f888c>несколько попыток, и все неудачные</cwptext.389f888c>
+  <cwptext.a92577cb>подключать уже идут</cwptext.a92577cb>
+  <cwptext.b84a17af>подключить: [0]</cwptext.b84a17af>
+  <cwptext.b98e174b>[0]: нет питания, [1], подключите, пожалуйста, сами</cwptext.b98e174b>
+  <!-- Logistics/Purchase/Purchase.cs -->
+  <cwptext.3c30775f>припасов к покупке [0], всего [1] кред.: !buy — согласиться, !skip — отказаться</cwptext.3c30775f>
+  <!-- Logistics/Recharge/Recharge.Board.cs -->
+  <cwptext.166d5622>новый аккумулятор: [1] ([0])</cwptext.166d5622>
+  <cwptext.407808ec>это несет кто-то другой</cwptext.407808ec>
+  <cwptext.90fd5bf9>запасным сканерам это не нужно</cwptext.90fd5bf9>
+  <cwptext.aa550117>новый аккумулятор: [0]</cwptext.aa550117>
+  <cwptext.c8e02f36>новый аккумулятор для запасного сканера</cwptext.c8e02f36>
+  <cwptext.df8ecdcf>руки заняты или не дома</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.Start.cs -->
+  <cwptext.1fac34b5>[0]: скоро кончится [1], меняю.</cwptext.1fac34b5>
+  <cwptext.3d187b1e>новый аккумулятор</cwptext.3d187b1e>
+  <cwptext.7daaedf1>кислород</cwptext.7daaedf1>
+  <cwptext.b510b809>заряженный аккумулятор</cwptext.b510b809>
+  <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
+  <cwptext.12464a7e>Станция, [0]: осталось [1]% кислорода, а источника кислорода на станции нет. Все на подлодку или наденьте маски!</cwptext.12464a7e>
+  <cwptext.1717771c>Станция, [0]: осталось [1]% кислорода. Своего источника кислорода там нет (только воздух из соседних помещений), все на подлодку или наденьте маски!</cwptext.1717771c>
+  <cwptext.678d895e>Станция, [0]: осталось [1]% кислорода, [2] [3], подачи не хватает. Все на подлодку или наденьте маски!</cwptext.678d895e>
+  <cwptext.755dd347>Станция, [0]: осталось [1]% кислорода, [2] [3], баллонов больше нет. Все на подлодку или наденьте маски!</cwptext.755dd347>
+  <cwptext.78fe6059>осталось [0]%</cwptext.78fe6059>
+  <cwptext.83153d72>Станция, [0]: осталось [1]% кислорода, [2] [3]. Иду менять баллон!</cwptext.83153d72>
+  <cwptext.af9e8645>пусто</cwptext.af9e8645>
+  <cwptext.b25be40a>Станция, [0]: осталось [1]% кислорода, [2] [3] (по настройкам машины станции мы не трогаем). Все на подлодку или наденьте маски!</cwptext.b25be40a>
+  <cwptext.dc38e990>Станция, [0]: осталось [1]% кислорода, [2] [3], а менять баллон некому. Пошлите кого-нибудь или отмените приказ, а остальные на подлодку или наденьте маски!</cwptext.dc38e990>
+  <cwptext.ebb53925> и другие (помещений: [0])</cwptext.ebb53925>
+  <!-- Logistics/Refuel/Refuel.Arrival.cs -->
+  <cwptext.117e3719>запас</cwptext.117e3719>
+  <cwptext.2a34c720>запас станции</cwptext.2a34c720>
+  <cwptext.2fbb1f42>Станция [0]: [1][2].</cwptext.2fbb1f42>
+  <cwptext.3fad7e88>, до возвращения не хватит, [0]</cwptext.3fad7e88>
+  <cwptext.48fd3a26>на станции ждет ремонта (отплытию не мешает): [0][1]</cwptext.48fd3a26>
+  <cwptext.5d96d3dc> (нужно [0])</cwptext.5d96d3dc>
+  <cwptext.67efb81f>на подлодке не хватает, а на станции есть: [0] (если нужно, перенесите сами, боты вещи станции на борт не берут)</cwptext.67efb81f>
+  <cwptext.9ad05d83>[0]: [1][2]</cwptext.9ad05d83>
+  <cwptext.b93b9938> (оставить [0])</cwptext.b93b9938>
+  <cwptext.e96ff1c2>нет машин, которым нужно топливо</cwptext.e96ff1c2>
+  <cwptext.f8e964b6>наша станция [0]: [1] | [2][3]</cwptext.f8e964b6>
+  <!-- Logistics/Refuel/Refuel.Board.cs -->
+  <cwptext.1c4fc69c>меняет водолазное снаряжение</cwptext.1c4fc69c>
+  <cwptext.58b8a3c2>поставить нечего</cwptext.58b8a3c2>
+  <cwptext.7d541549>запасное не достать</cwptext.7d541549>
+  <cwptext.9a2dc3b6>этой машиной пользоваться нельзя</cwptext.9a2dc3b6>
+  <cwptext.cf2b9c8d>меняет кто-то другой</cwptext.cf2b9c8d>
+  <cwptext.f0c44bf3>[0], заправка: [1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Home.cs -->
+  <cwptext.c33364df>заправка перед отплытием</cwptext.c33364df>
+  <!-- Logistics/Refuel/Refuel.Jobs.cs -->
+  <cwptext.069aa4cf>внутри [0], этому там не место</cwptext.069aa4cf>
+  <cwptext.0819d900>Все на подлодку или наденьте маски!</cwptext.0819d900>
+  <cwptext.0974e5f7>Всем надеть маски!</cwptext.0974e5f7>
+  <cwptext.1b0476f1>станция и подлодка</cwptext.1b0476f1>
+  <cwptext.43abd264>заправка доверху</cwptext.43abd264>
+  <cwptext.60c8ef2e>[0], [1]: заправлю заранее, чтобы хватило до возвращения.</cwptext.60c8ef2e>
+  <cwptext.63498391>[0], [1] [2]. Все выполняют приказы или заняты, сменить баллон некому! Пошлите кого-нибудь или отмените приказ.</cwptext.63498391>
+  <cwptext.910ae7b2>[0], [1]: скоро опустеет, иду менять: [2].</cwptext.910ae7b2>
+  <cwptext.920bde02>[0], [1] [2]. Подлодка не в доке, и на станции сменить баллон некому! Смените сами или наденьте маску.</cwptext.920bde02>
+  <cwptext.935fae45>[0], [1] [2], запасных кислородных баллонов нет ([3]). [4]</cwptext.935fae45>
+  <cwptext.ac120fb6>осталось [0]%[1]</cwptext.ac120fb6>
+  <cwptext.bdece4c5>израсходовано (0%): [0]</cwptext.bdece4c5>
+  <cwptext.c0a50f38> (примерно на [0] с)</cwptext.c0a50f38>
+  <!-- Logistics/Refuel/Refuel.Machines.cs -->
+  <cwptext.7a99f22b>не горит</cwptext.7a99f22b>
+  <cwptext.901545dd>расход еще не измерен</cwptext.901545dd>
+  <cwptext.fd45fb90>примерно [0] мин</cwptext.fd45fb90>
+  <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
+  <cwptext.2854505d>ванильная игра не дает это взять</cwptext.2854505d>
+  <cwptext.58fd6811>тяжелый скафандр пришлось бы нести через воду (ванильная игра отказывается)</cwptext.58fd6811>
+  <cwptext.6c6d35c4>добыча: [0]</cwptext.6c6d35c4>
+  <cwptext.80c48b8a>на подлодке нет места</cwptext.80c48b8a>
+  <cwptext.b43faf73>не унести</cwptext.b43faf73>
+  <cwptext.d24129e9>нет надежного пути</cwptext.d24129e9>
+  <cwptext.d2d7ee1a>не на нашей подлодке</cwptext.d2d7ee1a>
+  <!-- Logistics/Salvage/WreckSalvage.Offers.cs -->
+  <cwptext.ab8ea1a3>добыча: [0][1]</cwptext.ab8ea1a3>
+  <!-- Logistics/Salvage/WreckSalvage.Sites.cs -->
+  <cwptext.d340a6a8>путь идет через опасное место, [0]</cwptext.d340a6a8>
+  <!-- Logistics/Salvage/WreckSalvage.cs -->
+  <cwptext.a5102484>оружие</cwptext.a5102484>
+  <!-- Logistics/Stock/PurchaseList.cs -->
+  <cwptext.06c114e7>[0] ([1] кред., в магазине [2])</cwptext.06c114e7>
+  <cwptext.377aa6fb>[0] (цена неизвестна)</cwptext.377aa6fb>
+  <!-- Logistics/Stock/StockLedger.Crafts.cs -->
+  <cwptext.0c1afbcd>не умеет или не хватает навыка</cwptext.0c1afbcd>
+  <cwptext.ae140a1f>фабрикатор не в отсеке</cwptext.ae140a1f>
+  <cwptext.b3fbcf7e>пополнить [0]: изготовить [2], [1]</cwptext.b3fbcf7e>
+  <cwptext.f828f3f9>изготовить: [0]</cwptext.f828f3f9>
+  <!-- Logistics/Stock/StockLedger.Extra.cs -->
+  <cwptext.04aae31c>боеприпасы ([0])</cwptext.04aae31c>
+  <cwptext.55a4fc3f>пакет крови O- (неприкосновенный)</cwptext.55a4fc3f>
+  <cwptext.8bfce816>пакет крови</cwptext.8bfce816>
+  <cwptext.a4861fcd>заряд аккумуляторов</cwptext.a4861fcd>
+  <cwptext.bb26139e>место на складе</cwptext.bb26139e>
+  <cwptext.d903c3bd>место на складе ([0])</cwptext.d903c3bd>
+  <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.39cd9efb>не открыть шкаф, куда это помещается</cwptext.39cd9efb>
+  <cwptext.566469a4>пополнить [0]: убрать на место [1]</cwptext.566469a4>
+  <cwptext.693ab13a>запасы→[0]</cwptext.693ab13a>
+  <cwptext.a9af8a6f>уже на месте</cwptext.a9af8a6f>
+  <cwptext.bfe0d280>нужно для операции или передачи</cwptext.bfe0d280>
+  <cwptext.c8fd803b>все подходящие шкафы на борту заполнены или закрыты: сначала освободите место или откройте шкаф</cwptext.c8fd803b>
+  <!-- Logistics/Stock/StockLedger.Needs.cs -->
+  <cwptext.0075e976>медики могут изготовить это сами</cwptext.0075e976>
+  <cwptext.138f4df5>пустых [0], место есть для [1]</cwptext.138f4df5>
+  <cwptext.1854e1b1>излишки идут в шкаф для продажи</cwptext.1854e1b1>
+  <cwptext.1fcbe644>работ по зарядке: [0]</cwptext.1fcbe644>
+  <cwptext.21be1022>лежит где попало: [0]</cwptext.21be1022>
+  <cwptext.31eb0122>зарядить нельзя (у реактора нет запаса, перегрузка, это только что менял игрок, или powerfeed выключен)</cwptext.31eb0122>
+  <cwptext.41162254>банк крови берет кровь сам (чего не хватает, скажет проверка готовности)</cwptext.41162254>
+  <cwptext.4c510901>хирургические материалы (только доклад): лучше купить</cwptext.4c510901>
+  <cwptext.540b5f59>взять лишнее с подлодки на станцию: [0]</cwptext.540b5f59>
+  <cwptext.572f2135>сейчас не подходит ни один из перечисленных способов</cwptext.572f2135>
+  <cwptext.58bb723f>в ящике для разборки: [0]</cwptext.58bb723f>
+  <cwptext.64020ab0>лежит где попало: [0] (нужно для операции или передачи, уберем потом)</cwptext.64020ab0>
+  <cwptext.7760ae76>пополнить некому</cwptext.7760ae76>
+  <cwptext.82f5790a>медики этого не изготовят: лучше купить</cwptext.82f5790a>
+  <cwptext.8741c149>материалов хватит на [0]</cwptext.8741c149>
+  <cwptext.96591e40>склад полон: продайте или разберите излишки (см. [CWP 收納])</cwptext.96591e40>
+  <cwptext.994efa47>на борту не достать и не изготовить: лучше купить</cwptext.994efa47>
+  <cwptext.a1a2c121>зарядит запас боеприпасов</cwptext.a1a2c121>
+  <cwptext.a3ad3167>изготавливается дома по плану</cwptext.a3ad3167>
+  <cwptext.a9908520>лежит где попало [0], на станции можно взять [1]</cwptext.a9908520>
+  <cwptext.bc9f8b09>дома отнести излишки на станцию</cwptext.bc9f8b09>
+  <cwptext.bfbadd10>разбросано [0], [1]</cwptext.bfbadd10>
+  <!-- Logistics/Stock/SurgicalStock.cs -->
+  <cwptext.d9c55dad>[0] (операционный стол)</cwptext.d9c55dad>
+  <!-- Logistics/Storage/FloorSweep.Board.cs -->
+  <cwptext.5532c042>[0]: вынимаю и убираю на место: [1].</cwptext.5532c042>
+  <cwptext.61a0bdf3>подобрать: [0]</cwptext.61a0bdf3>
+  <cwptext.e895596c>На полу лежит [0], уберу.</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.cs -->
+  <cwptext.2d6a45fb>убрать с дороги: [0]</cwptext.2d6a45fb>
+  <cwptext.61c69384>На дороге [0], уберу.</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Board.cs -->
+  <cwptext.0523fd31>на продажу: [0]</cwptext.0523fd31>
+  <cwptext.0b104f99>карманы полны</cwptext.0b104f99>
+  <cwptext.616a32e4>нужный шкаф не открыть, или к нему не пройти</cwptext.616a32e4>
+  <cwptext.80122064>на продажу</cwptext.80122064>
+  <cwptext.8564807c>собрать вместе: [0]</cwptext.8564807c>
+  <cwptext.8b1132fa>не в этом доме</cwptext.8b1132fa>
+  <cwptext.92e347ac>вернуть на место</cwptext.92e347ac>
+  <cwptext.b4dfaa09>этот шкаф не открыть</cwptext.b4dfaa09>
+  <cwptext.c141b09a>собрать вместе</cwptext.c141b09a>
+  <cwptext.cd4d865a>вернуть на место: [0]</cwptext.cd4d865a>
+  <cwptext.fcc3d3b2>на продажу: [0]</cwptext.fcc3d3b2>
+  <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwptext.0acf570b>без зоны</cwptext.0acf570b>
+  <cwptext.f1008ce8>этим ботом CWP не управляет</cwptext.f1008ce8>
+  <!-- Logistics/Storage/Storage.Cold.cs -->
+  <cwptext.9fb65e81>холодильник</cwptext.9fb65e81>
+  <!-- Logistics/Storage/Storage.Map.cs -->
+  <cwptext.2334c0d9>рядом: [0] ([1] м)</cwptext.2334c0d9>
+  <cwptext.2d1f575d>помещение: [0]</cwptext.2d1f575d>
+  <cwptext.dd64b779>недалеко: [0] ([1] м)</cwptext.dd64b779>
+  <cwptext.e6a0e77a>дверь в море</cwptext.e6a0e77a>
+  <cwptext.f53f471a>в том же помещении [0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Reshelving.cs -->
+  <cwptext.0f4a7aff>[0]: складываю все в один шкаф.</cwptext.0f4a7aff>
+  <cwptext.34bae664>[0]: почти пусто, забираю ([1]).</cwptext.34bae664>
+  <cwptext.a499dc25>[0]: лежит не там, верну на место: [1].</cwptext.a499dc25>
+  <!-- Logistics/Storage/Storage.Room.cs -->
+  <cwptext.361396cb>лучше продать или разобрать лишнее (cwp_storage sale &lt;ID шкафа&gt; назначает шкаф для продажи, cwp_storage decon &lt;ID шкафа&gt; — ящик для разборки)</cwptext.361396cb>
+  <cwptext.6075500c>, а то, что пора разобрать, положите в ящик для разборки</cwptext.6075500c>
+  <cwptext.944c465c>все, что можно продать, перенесите в шкаф для продажи #[0] (cwp_storage sale #[1])[2]</cwptext.944c465c>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwptext.133f1e4f>верстак</cwptext.133f1e4f>
+  <cwptext.1cfa0b34>шлюз</cwptext.1cfa0b34>
+  <cwptext.60972fe7>инженерный отсек</cwptext.60972fe7>
+  <cwptext.b05f589a>арсенал</cwptext.b05f589a>
+  <cwptext.b179d53e>грузовой отсек</cwptext.b179d53e>
+  <cwptext.c767267c>медотсек</cwptext.c767267c>
+  <cwptext.d12376e7>пункт управления</cwptext.d12376e7>
+  <!-- Logistics/Storage/Tidy.Board.cs -->
+  <cwptext.19602098>только для себя</cwptext.19602098>
+  <cwptext.5842c5fd>навести порядок в карманах</cwptext.5842c5fd>
+  <!-- Logistics/Storage/Tidy.Trips.cs -->
+  <cwptext.6216f601>[0]: убираю на место, [1].</cwptext.6216f601>
+  <cwptext.c26a2c91>[0]: мне это ни к чему, оставляю здесь.</cwptext.c26a2c91>
+  <!-- Logistics/Storage/Tidy.cs -->
+  <cwptext.61b7b8d8>[0]: пока оставлю, у меня полная сумка.</cwptext.61b7b8d8>
+  <!-- Logistics/Upkeep/Upkeep.Board.cs -->
+  <cwptext.63c5a03c>ремонт: [0]</cwptext.63c5a03c>
+  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
+  <cwptext.973da20e>пополнение станции</cwptext.973da20e>
+  <cwptext.a3d61201>ремонт</cwptext.a3d61201>
+  <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
+  <cwptext.1616646a>до той подлодки не добраться</cwptext.1616646a>
+  <cwptext.5385499a>есть приказ, другое дело или нельзя отойти</cwptext.5385499a>
+  <cwptext.8f88731a>не бот</cwptext.8f88731a>
+  <cwptext.a9d58564>получен приказ</cwptext.a9d58564>
+  <cwptext.e6d571f7>ванильная игра не дает ему это чинить (нельзя пользоваться, или в помещении огонь или враги)</cwptext.e6d571f7>
+  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
+  <cwptext.10ee3db9>закончен</cwptext.10ee3db9>
+  <cwptext.484c70dd>прерван ([0])</cwptext.484c70dd>
+  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
+  <cwptext.0be254f1>отойти нельзя или это не достать</cwptext.0be254f1>
+  <cwptext.150ffde2>[0]: на станции не хватает, принесу с подлодки.</cwptext.150ffde2>
+  <cwptext.27a2d837>только для того, кто делает обход</cwptext.27a2d837>
+  <cwptext.281b9bda>обход с осмотром устройств</cwptext.281b9bda>
+  <cwptext.30a50ae9>пополнить станцию: [0]</cwptext.30a50ae9>
+  <cwptext.a95183cb>обход делает не он, или отойти нельзя</cwptext.a95183cb>
+  <cwptext.b6c4639f>пополнить станцию→[0]</cwptext.b6c4639f>
+  <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
+  <cwptext.153f0974>не хватает навыка (шанс успеха [0])</cwptext.153f0974>
+  <cwptext.893811cd>не дома или не может работать</cwptext.893811cd>
+  <cwptext.bdcf9a33>обслуживания нет в его списке работ</cwptext.bdcf9a33>
+  <cwptext.ee458df7>есть дело поважнее</cwptext.ee458df7>
+  <!-- Logistics/Upkeep/Upkeep.cs -->
+  <cwptext.244a2d6d>лишнее с подлодки перенесут при обходе</cwptext.244a2d6d>
+  <cwptext.dcb6f5ff>перенесите немного с подлодки перед отплытием (&lt;Upkeep restock&gt; выключено)</cwptext.dcb6f5ff>
+  <!-- Medical/Briefing/MedBrief.Deaths.cs -->
+  <cwptext.4e906102>Медицинский доклад: смерть, [0][1][2]. Последнее состояние: [3]</cwptext.4e906102>
+  <cwptext.9ca2bb5c>; человек из спасательного задания «[0]»</cwptext.9ca2bb5c>
+  <cwptext.f03ed890>Медицинский доклад: смерть, [0] [1][2]. Последнее состояние: [3]; за последнюю минуту: [4][5]</cwptext.f03ed890>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwptext.b79a341b>Диагноз: [0], [1].</cwptext.b79a341b>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwptext.0fa9a14e>Не хватает: [0] (кому нужно: [1]). [2].</cwptext.0fa9a14e>
+  <cwptext.123263d1>Медицинский доклад: тяжелораненых и тяжелобольных нет.</cwptext.123263d1>
+  <cwptext.17de54a1>без сознания (живучесть [0]%)</cwptext.17de54a1>
+  <cwptext.333db31d>живучесть [0]%, [1]</cwptext.333db31d>
+  <cwptext.58555966>На борту нет: [0] (кому нужно: [1], не меньше [2]). [3].</cwptext.58555966>
+  <cwptext.6b601833>рядом [0]</cwptext.6b601833>
+  <cwptext.be61b5af>Медицинский доклад:</cwptext.be61b5af>
+  <cwptext.d574d596>От этого у меня сейчас нет лекарств. Жду здесь ([0]) и начну, как только их принесут.</cwptext.d574d596>
+  <cwptext.e98b75e6> (продолжение)</cwptext.e98b75e6>
+  <cwptext.f2462825>, и осмотреть нужно еще [0]</cwptext.f2462825>
+  <cwptext.fbd96988>[0], рядом [1]</cwptext.fbd96988>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwptext.63bae760>[0], вот, [1], надевай скорее!</cwptext.63bae760>
+  <cwptext.c52884c7>[0], не двигайся, сейчас надену на тебя: [1].</cwptext.c52884c7>
+  <cwptext.cda7e763>не достать: [0]</cwptext.cda7e763>
+  <cwptext.ed6ed99a>не добраться, там [0]</cwptext.ed6ed99a>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwptext.4f387125>доставка: [0]@[1]</cwptext.4f387125>
+  <cwptext.570f069c>слишком далеко</cwptext.570f069c>
+  <cwptext.6930ebb4>нет годного снаряжения</cwptext.6930ebb4>
+  <cwptext.a7165636>нет в исправном виде: [0]</cwptext.a7165636>
+  <cwptext.ff5b207f>не на пристыкованной подлодке</cwptext.ff5b207f>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwptext.1072cf25>эту дверь резать нельзя</cwptext.1072cf25>
+  <cwptext.26c347f6>на другую сторону не попасть</cwptext.26c347f6>
+  <cwptext.4fe810af>открыть дверь другому</cwptext.4fe810af>
+  <cwptext.7dc41753>вскрыть дверь резаком</cwptext.7dc41753>
+  <cwptext.b5b0a3b8>нечем резать</cwptext.b5b0a3b8>
+  <cwptext.be16192e>[0]: не открывается, режу, инструмент: [1]. Потом понадобится ремонт!</cwptext.be16192e>
+  <cwptext.c3300a99>[0], держись, обойду и открою тебе: [1]!</cwptext.c3300a99>
+  <cwptext.e51557e0>двери не режем</cwptext.e51557e0>
+  <!-- Medical/BuddyAid/BuddyAid.DragOut.cs -->
+  <cwptext.bedaca3c>[0] без сознания, рядом [1]. Вытащу оттуда!</cwptext.bedaca3c>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwptext.4335f675>Рядом нет помещения с воздухом</cwptext.4335f675>
+  <cwptext.6901afab>Скорее туда, где воздух: [0] (кислорода [1]%, примерно [2] м)</cwptext.6901afab>
+  <cwptext.9458f984>[0] там, где нет воздуха! Тащу туда, где он есть: [1]!</cwptext.9458f984>
+  <cwptext.b0d76330>Скорее на подлодку</cwptext.b0d76330>
+  <cwptext.eb62a13d>[0], там нет воздуха: [1] ([2]%)! [3], или надень маску!</cwptext.eb62a13d>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwptext.3ad983bc>врач больше не нужен</cwptext.3ad983bc>
+  <cwptext.73a73c55>к врачу: [0]</cwptext.73a73c55>
+  <!-- Medical/Casualty/Casualty.Feed.cs -->
+  <cwptext.854fa221>пациента уже нет</cwptext.854fa221>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwptext.0c4f8d1f>на борту этого сейчас не вылечить ([0]) → пока легкая работа (без штурвала, орудий и аварий), снова к медику, когда будут лекарства</cwptext.0c4f8d1f>
+  <cwptext.295c6c4f>Со мной что-то совсем не так ([0]), отхожу. Меня осмотрит [1]!</cwptext.295c6c4f>
+  <cwptext.3bdeeeba>Со мной что-то совсем не так ([0]), отхожу!</cwptext.3bdeeeba>
+  <cwptext.4dc3bb97>У медика сейчас для меня ничего нет. Займусь легкой работой, позовите, когда будут лекарства.</cwptext.4dc3bb97>
+  <cwptext.4f34f0fd>состояние стабильное (живучесть [0]%; остается: [1], само хуже не станет) → снова за работу</cwptext.4f34f0fd>
+  <cwptext.559804cb>У меня тяжелые ранения, отхожу. Меня перевяжет [0]!</cwptext.559804cb>
+  <cwptext.67bfa871>состояние стабильное (живучесть [0]%) → снова за работу</cwptext.67bfa871>
+  <cwptext.d9e23188>У меня тяжелые ранения, отхожу!</cwptext.d9e23188>
+  <!-- Medical/Derivation/Derivation.Rules.cs -->
+  <cwptext.0c4a48d3>действует только при условиях, которые нельзя прочитать</cwptext.0c4a48d3>
+  <cwptext.37e5a1d4>взрывчатка</cwptext.37e5a1d4>
+  <cwptext.37eee4eb>этим предметом Neurotrauma управляет в коде, по описанию не видно, что он делает</cwptext.37eee4eb>
+  <cwptext.3ba7c1ef>не медицина (нет тегов medical, chem или syringe, не в медицинской категории: еда, растения, семена)</cwptext.3ba7c1ef>
+  <cwptext.415f152e>не применить через окно здоровья (боты лечат только тем, что там работает)</cwptext.415f152e>
+  <cwptext.45dabae1>меняет только сам предмет, на человека не действует</cwptext.45dabae1>
+  <cwptext.4a77bf00>не лечит ничего, что бывает у команды</cwptext.4a77bf00>
+  <cwptext.4fe23a2f>выведено из действия самого предмета</cwptext.4fe23a2f>
+  <cwptext.6cfa40d5>оставляет то, что само не проходит ([0])</cwptext.6cfa40d5>
+  <cwptext.8416e926>действует только на того, кто применяет (пациенту не поможет)</cwptext.8416e926>
+  <cwptext.850b0335>побочные эффекты не лучше того, что он лечит, или хуже</cwptext.850b0335>
+  <cwptext.98514f8c>помечено как яд</cwptext.98514f8c>
+  <cwptext.b4541c73>в основном усиление (стимуляторы и подобное), а не лечение</cwptext.b4541c73>
+  <cwptext.f6e5e6bc>работает, только если что-то вставлено</cwptext.f6e5e6bc>
+  <cwptext.fe8d71d1>нужно несколько навыков (ванильная игра берет среднее, один навык успеха не гарантирует, а неудача вредит)</cwptext.fe8d71d1>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwptext.9d1b5bcc>остановка сердца</cwptext.9d1b5bcc>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwptext.abcdf7e0>голова</cwptext.abcdf7e0>
+  <!-- Medical/FirstAid/FirstAidRules.Held.cs -->
+  <cwptext.0972c447>[0], держи дальше, [1] получит первую помощь от меня. Удобнее было бы на полу.</cwptext.0972c447>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwptext.5ce36156>передозировка опиатами [0]%</cwptext.5ce36156>
+  <cwptext.fb34ff2a>остановка дыхания</cwptext.fb34ff2a>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwptext.4b40fed0>[0] [1], новое в состоянии: [2]. [3]</cwptext.4b40fed0>
+  <cwptext.56d78ecb>лечить нечего</cwptext.56d78ecb>
+  <cwptext.91f4ef54>Осмотр: [0] [1] (живучесть [2]%): [3]. [4] [5] [6]</cwptext.91f4ef54>
+  <cwptext.9adfc392>В таком состоянии смертельная опасность наступит примерно через [0] с.</cwptext.9adfc392>
+  <cwptext.ef951750>Спасаем прямо сейчас.</cwptext.ef951750>
+  <cwptext.f21bb872>, потом [0]</cwptext.f21bb872>
+  <cwptext.f7c38289>лечение: [0][1], на борту [2]</cwptext.f7c38289>
+  <cwptext.fff5db6e>Пока нет прямой опасности, тратим только лишние лекарства (для команды оставляем по [0] шт.).</cwptext.fff5db6e>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwptext.1783152e>[0] [1]: ранения, займусь этим.</cwptext.1783152e>
+  <!-- Medical/FirstAid/Patients.Appraise.cs -->
+  <cwptext.3c248358>не медицинская работа</cwptext.3c248358>
+  <cwptext.d2ba9a06>медик нужен для пациентов</cwptext.d2ba9a06>
+  <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.b5056c59>не пациент</cwptext.b5056c59>
+  <!-- Medical/FirstAid/Patients.Offers.cs -->
+  <cwptext.63506d46>помощь оказана</cwptext.63506d46>
+  <cwptext.778e6fa3>смерть</cwptext.778e6fa3>
+  <cwptext.d6bb4b7b>уже нет</cwptext.d6bb4b7b>
+  <!-- Medical/FirstAid/Patients.Publish.cs -->
+  <cwptext.9776cc72>лечение ([0])</cwptext.9776cc72>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwptext.1ad8b651>Сюда идет [0], отхожу, а потом вернусь и помогу. Держись, [1]!</cwptext.1ad8b651>
+  <cwptext.643bf9dd>Прикройте, иду лечить! Пациент: [0]!</cwptext.643bf9dd>
+  <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.27182cae>в выходной ячейке фабрикатора или деконструктора</cwptext.27182cae>
+  <cwptext.4c341592>на борту</cwptext.4c341592>
+  <cwptext.58819df8>нет подходящего пакета крови ([0])</cwptext.58819df8>
+  <cwptext.60d3b12e>по данным поддержки мода боты так это не применяют</cwptext.60d3b12e>
+  <cwptext.6d559a52>по ту сторону стыковки, уже несут</cwptext.6d559a52>
+  <cwptext.78050e03>принадлежит станции</cwptext.78050e03>
+  <cwptext.7d566c19>ничего подходящего ни с собой, ни на борту в пределах досягаемости: [0]</cwptext.7d566c19>
+  <cwptext.7db2c39f>от этого недуга не помогает</cwptext.7db2c39f>
+  <cwptext.c43630a6>группа крови не проверена, поэтому только O-, а на борту ее не достать</cwptext.c43630a6>
+  <cwptext.c448fcf3>лежит рядом с опасным местом</cwptext.c448fcf3>
+  <cwptext.d3019fae>лечение неизвестно[0]</cwptext.d3019fae>
+  <cwptext.d7f4829c>в этом раунде уже не помогло</cwptext.d7f4829c>
+  <cwptext.daed7069>оставлено для самых тяжелых</cwptext.daed7069>
+  <cwptext.e90e747f>принадлежит подлодке, не для станции</cwptext.e90e747f>
+  <cwptext.ee812e5e>кто-то другой</cwptext.ee812e5e>
+  <cwptext.f6889054>по ту сторону стыковки</cwptext.f6889054>
+  <cwptext.fe50e41f>сейчас это не нужно</cwptext.fe50e41f>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwptext.154cd727>средства спасения</cwptext.154cd727>
+  <cwptext.299e0f83>[0] (для спасения: [1])</cwptext.299e0f83>
+  <cwptext.95f2c9a1>идет за этим без помощника</cwptext.95f2c9a1>
+  <cwptext.e8e7d86b>заменить на [0]</cwptext.e8e7d86b>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwptext.422db601>реанимация [0] с ([1])</cwptext.422db601>
+  <cwptext.95692d2a>никто ничего не делал</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwptext.1550fcac>В этом рейсе нужно вернуть людей живыми. Выходя наружу, возьмите с собой: [0]. Реанимируйте, останавливайте кровь и переливайте ее на месте, потом тащите на подлодку. [1]</cwptext.1550fcac>
+  <cwptext.29f670a6>На борту есть: [0].</cwptext.29f670a6>
+  <cwptext.6df97ce4>На борту нет: [0].</cwptext.6df97ce4>
+  <cwptext.a79a129c>средства первой помощи</cwptext.a79a129c>
+  <cwptext.c0c92eaf>[0], если пойдешь кого-то спасать, возьми с собой: [1]. Сначала помощь на месте, потом тащи обратно. [2]</cwptext.c0c92eaf>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwptext.6c547cb1>, [0]</cwptext.6c547cb1>
+  <cwptext.7025698c>делами доски о помощи занимается ванильная игра</cwptext.7025698c>
+  <cwptext.70ca8805>bringacross выключено</cwptext.70ca8805>
+  <cwptext.7901a13c>реанимация больше не нужна</cwptext.7901a13c>
+  <cwptext.7bca3bc3>спасти не удалось</cwptext.7bca3bc3>
+  <cwptext.914e6256> у товарища</cwptext.914e6256>
+  <cwptext.a3a093fc>подлодка уже отстыкована</cwptext.a3a093fc>
+  <cwptext.bed353a4>помощь: [0], кому: [1] ([2])</cwptext.bed353a4>
+  <cwptext.eb19f5be>[0] ждет того, что лежит по ту сторону стыковки</cwptext.eb19f5be>
+  <cwptext.ebd08819>помощник при реанимации выключен</cwptext.ebd08819>
+  <cwptext.f686f121>спасатель ушел</cwptext.f686f121>
+  <cwptext.f84d2b72>нести больше не нужно</cwptext.f84d2b72>
+  <cwptext.fd21b549>[0] проводит реанимацию</cwptext.fd21b549>
+  <cwptext.ff2fcade>уже в руках</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>средства спасения не достать</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwptext.173faa69>[0] держит человека</cwptext.173faa69>
+  <cwptext.1bf7aa4d>[0] не рядом</cwptext.1bf7aa4d>
+  <cwptext.4c806a9b>[0]: [1] шт. [2]</cwptext.4c806a9b>
+  <cwptext.53017d2c>ничего подходящего ни с собой, ни на борту в пределах досягаемости</cwptext.53017d2c>
+  <cwptext.5e5e968e>реанимация выключена (&lt;Resuscitation cpr&gt;)</cwptext.5e5e968e>
+  <cwptext.73337b27>[0]: на борту [1], но не достать</cwptext.73337b27>
+  <cwptext.7f2c3661>пациент в сознании</cwptext.7f2c3661>
+  <cwptext.8af77fd3>[0]: осталось только [1] [2]</cwptext.8af77fd3>
+  <cwptext.8c5d8361>здесь нет воздуха, реанимация не поможет</cwptext.8c5d8361>
+  <cwptext.8ebf8d6c>Начну с реанимации</cwptext.8ebf8d6c>
+  <cwptext.947c8b4e>подходящее было, но его не применили (последнее, что дали: [0])</cwptext.947c8b4e>
+  <cwptext.98fcee56>на борту нет: [0]</cwptext.98fcee56>
+  <cwptext.b0180a87>[1] ([0])</cwptext.b0180a87>
+  <cwptext.bb96e1a3>без реанимации: [0]</cwptext.bb96e1a3>
+  <cwptext.c5620e5f>ничего подходящего</cwptext.c5620e5f>
+  <cwptext.d3205f02>Поддержу жизнь прямо здесь</cwptext.d3205f02>
+  <cwptext.d38abeb8>у меня с собой [0]</cwptext.d38abeb8>
+  <cwptext.d3bc1dc6>последнее, что дали: [0] (это жизнь не спасает)</cwptext.d3bc1dc6>
+  <cwptext.f126f983>реанимация невозможна ([0])</cwptext.f126f983>
+  <!-- Medical/FirstAid/SelfAid.cs -->
+  <cwptext.a262fd61>Воздух кончается, держусь на этом: [0]!</cwptext.a262fd61>
+  <cwptext.f0048a98>У меня тяжелые ранения, лечусь, чем есть: [0]!</cwptext.f0048a98>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwptext.0eb1ed93>занимается своими ранами</cwptext.0eb1ed93>
+  <cwptext.1d67257a>самолечение [0] (сначала [1])</cwptext.1d67257a>
+  <cwptext.220d18df>борьба за живучесть</cwptext.220d18df>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwptext.31cbd224>[0], давай проверю твою группу крови, пригодится для переливания.</cwptext.31cbd224>
+  <cwptext.ab3a6f5d>не на борту или не может двигаться</cwptext.ab3a6f5d>
+  <cwptext.bcd6c3fa>Сначала проверю группу своей крови.</cwptext.bcd6c3fa>
+  <cwptext.f939326f>анализ крови: [0]</cwptext.f939326f>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwptext.3505cc92>неизвестно</cwptext.3505cc92>
+  <!-- Medical/Knowledge/MedicalKnowledge.Assess.cs -->
+  <cwptext.14087ec4>больше [0], [1] уже не помогает[2]</cwptext.14087ec4>
+  <cwptext.294201b0>не хватает: [0]</cwptext.294201b0>
+  <cwptext.409d05a1>[0]: осталось только [1], бережем для самых тяжелых</cwptext.409d05a1>
+  <cwptext.4646e56b>На борту есть [0] ×[1], если станет совсем плохо, это приостановит болезнь.</cwptext.4646e56b>
+  <cwptext.5fbbdde4>есть [0], поэтому нельзя [1]</cwptext.5fbbdde4>
+  <cwptext.6750f56c>, нужна операция</cwptext.6750f56c>
+  <cwptext.a12ff663>[0]: не достать</cwptext.a12ff663>
+  <cwptext.a2921618>пока помогли, позже понадобится [0]</cwptext.a2921618>
+  <cwptext.f16432bd>лечение дано, ждем действия</cwptext.f16432bd>
+  <cwptext.f4f5e239>нужна операция</cwptext.f4f5e239>
+  <!-- Medical/Knowledge/MedicalKnowledge.Bans.cs -->
+  <cwptext.2c0d91f1>помогает только [0], а это запрещено</cwptext.2c0d91f1>
+  <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
+  <cwptext.00666c68>[0] (медик изготовит, когда освободится)</cwptext.00666c68>
+  <cwptext.0ea5b3be>; продается и на аванпостах</cwptext.0ea5b3be>
+  <cwptext.46db745c>сначала [0], потом [1]</cwptext.46db745c>
+  <cwptext.5fc05263>изготовить нельзя, нужно купить на аванпосте</cwptext.5fc05263>
+  <cwptext.606a0913>потерь сознания [1] за [0] мин</cwptext.606a0913>
+  <cwptext.79f9e9f5>[0] ×[1] (на борту [2])</cwptext.79f9e9f5>
+  <cwptext.7e40c948>медицинский фабрикатор</cwptext.7e40c948>
+  <cwptext.cb083fdb>[0], можно изготовить: [1][2]</cwptext.cb083fdb>
+  <cwptext.dc5d4c9a>ни изготовить, ни купить, только найти</cwptext.dc5d4c9a>
+  <cwptext.f222d9b5>фабрикатор</cwptext.f222d9b5>
+  <cwptext.fa5eb385> (причина все еще рядом, сначала уберите: [0])</cwptext.fa5eb385>
+  <!-- Medical/Knowledge/MedicalKnowledge.Derived.cs -->
+  <cwptext.0354ff71>&lt;Ban&gt; в medical.xml: [0]</cwptext.0354ff71>
+  <cwptext.06ff48bd>не добавлено (действие не показывает ничего сверх заявленного)</cwptext.06ff48bd>
+  <cwptext.0a421137>автоопределение: заявленное не подходит ни к одному загруженному недугу, дополнено по действию самого предмета</cwptext.0a421137>
+  <cwptext.257286f4>не добавлено ([0])</cwptext.257286f4>
+  <cwptext.3dea4ee9>&lt;Avoid&gt; в medical.xml: [0]</cwptext.3dea4ee9>
+  <cwptext.5172a69d>medical.xml отменил все выведенное</cwptext.5172a69d>
+  <cwptext.644a0635>автоопределение выключено (&lt;Medical derive="false"&gt;)</cwptext.644a0635>
+  <cwptext.bc450b05>выключено в medical.xml ([0])</cwptext.bc450b05>
+  <cwptext.dbcc9839>автоопределение: выведено из действия самого предмета</cwptext.dbcc9839>
+  <!-- Medical/Knowledge/MedicalKnowledge.DoseAudit.cs -->
+  <cwptext.499d8a9d>[0] меньше [1]</cwptext.499d8a9d>
+  <cwptext.511922cc>сейчас не применяется ([0])</cwptext.511922cc>
+  <cwptext.c0ca0ef4>[0] больше [1]</cwptext.c0ca0ef4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Kit.cs -->
+  <cwptext.73a9315c>нужно купить</cwptext.73a9315c>
+  <cwptext.aaa3663e>изготовит фабрикатор ([0])</cwptext.aaa3663e>
+  <cwptext.ddea1b31>можно только найти</cwptext.ddea1b31>
+  <!-- Medical/Knowledge/MedicalKnowledge.Limits.cs -->
+  <cwptext.34f92c7c>[0] меньше [1]</cwptext.34f92c7c>
+  <cwptext.47e2e6d6>на борту не вылечить</cwptext.47e2e6d6>
+  <cwptext.910a9a6c>[0] больше [1]</cwptext.910a9a6c>
+  <!-- Medical/Knowledge/MedicalKnowledge.NtData.cs -->
+  <cwptext.4de5c2be>проходит, когда зашивают после операции (для обычных ран у предметов свои указания)</cwptext.4de5c2be>
+  <cwptext.89a4bf71>группа крови должна подходить; только при кровопотере от 40 (или при фибрилляции, остановке сердца), при 30–40 сначала физраствор</cwptext.89a4bf71>
+  <cwptext.c04c8102>наследует лечение от [0], но код Neurotrauma знает только ID [1], поэтому ничего не происходит (наследование без основания; применяйте [2])</cwptext.c04c8102>
+  <cwptext.c5f5cb3e>дренаж: после вскрытия торса</cwptext.c5f5cb3e>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwptext.34c95601>CWP не знает, что на борту от этого помогает, пока займусь другим; скажите, чем лечить</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
+  <cwptext.dc8b9bf1>операция, которую боты не делают</cwptext.dc8b9bf1>
+  <cwptext.f0712198>зашивание</cwptext.f0712198>
+  <!-- Medical/Knowledge/MedicalKnowledge.Producers.cs -->
+  <cwptext.06f67c81> или</cwptext.06f67c81>
+  <cwptext.226a1e3d>дальше: сначала [0] ([1]), потом [2]</cwptext.226a1e3d>
+  <cwptext.263c1517>сначала нужно [0] (не хватает: [1])</cwptext.263c1517>
+  <cwptext.3ec9f88c>[1] поможет только после того, как применят [0]</cwptext.3ec9f88c>
+  <cwptext.4be01f05>сначала нужно [0] ([1]: навык [2])</cwptext.4be01f05>
+  <cwptext.781a655e>сначала нужно [0]</cwptext.781a655e>
+  <cwptext.85abcf61>[0]: нужен навык [1] [2]</cwptext.85abcf61>
+  <cwptext.a265e68c>[2] поможет только после того, как применят [0] (нет на борту или не достать: [1])</cwptext.a265e68c>
+  <cwptext.b8326401>[3] поможет только после того, как применят [0] ([1]: навык [2])</cwptext.b8326401>
+  <cwptext.c30019c8>передозировка опиатами, пока нельзя: [0] ([1]), а после этого можно [2]</cwptext.c30019c8>
+  <cwptext.d2051647>передозировка опиатами, пока нельзя: [0]</cwptext.d2051647>
+  <cwptext.e78fe179> ([1], если есть [0])</cwptext.e78fe179>
+  <cwptext.eb8e7f41>сначала [0], потом [1]</cwptext.eb8e7f41>
+  <cwptext.fab86839>[0]: нужен навык [1] [2]</cwptext.fab86839>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwptext.122a90ae>, иначе нужна операция</cwptext.122a90ae>
+  <cwptext.1c586bef>[0]: все, что в моих силах, сделано. Остается: [1].</cwptext.1c586bef>
+  <cwptext.28e8e9b6>неизвестно, как это лечить</cwptext.28e8e9b6>
+  <cwptext.3a7b948b>[0]: у кого-то другого, заперто или еще в машине, не достать</cwptext.3a7b948b>
+  <cwptext.5a336b6b>уже дано: [0], ждем действия</cwptext.5a336b6b>
+  <cwptext.6810063c>больше [0], [1] уже не помогает[2]</cwptext.6810063c>
+  <cwptext.6be04561>на борту нет: [0][1]</cwptext.6be04561>
+  <cwptext.83673e83>пока дано: [0], позже понадобится [1]</cwptext.83673e83>
+  <cwptext.9cd9ed03>сначала нужно сделать другое</cwptext.9cd9ed03>
+  <cwptext.9f969d8b>[0] (на станции есть [1])</cwptext.9f969d8b>
+  <cwptext.f2b550c4>есть [0], поэтому нельзя [1]</cwptext.f2b550c4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Verify.cs -->
+  <cwptext.9a29020c>по действию предмета видно, что от этого недуга он не помогает</cwptext.9a29020c>
+  <cwptext.decdeeee>действует только на того, кто применяет</cwptext.decdeeee>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.Run.cs -->
+  <cwptext.c2937bbb>здесь не войти: [0]</cwptext.c2937bbb>
+  <cwptext.da6b880b>[0] не может выйти</cwptext.da6b880b>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwptext.11b38f71>не удается схватить пациента</cwptext.11b38f71>
+  <cwptext.1624b4f0>пациент мертв или пропал</cwptext.1624b4f0>
+  <cwptext.2c6b6186>[0] снова на борту ([1]), нужно лечение!</cwptext.2c6b6186>
+  <cwptext.4935554e>на подлодку не попасть (нет прохода)</cwptext.4935554e>
+  <cwptext.c3fa2fe2>на борту нет безопасного места, куда положить</cwptext.c3fa2fe2>
+  <cwptext.c8ac05f3>у спасателя кончился воздух</cwptext.c8ac05f3>
+  <cwptext.de9ec28b>спасатель не может двигаться</cwptext.de9ec28b>
+  <cwptext.f7fbca69>не удается затащить в отсек</cwptext.f7fbca69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwptext.07b0060d>отнесло слишком далеко</cwptext.07b0060d>
+  <cwptext.145aba58>[0] уже держит человека</cwptext.145aba58>
+  <cwptext.1aa81181>пациент мертв</cwptext.1aa81181>
+  <cwptext.2c549ec0> (пойти некому: [0])</cwptext.2c549ec0>
+  <cwptext.37128dc3>надетый скафандр не годится</cwptext.37128dc3>
+  <cwptext.493d558a>прошло [0] с снаружи, а схватить так и не удалось[1]</cwptext.493d558a>
+  <cwptext.4b32f44e>изменилась настройка «Спасение снаружи ищет другой путь»</cwptext.4b32f44e>
+  <cwptext.6b11f8e9>есть приказ о сопровождении</cwptext.6b11f8e9>
+  <cwptext.8462ca1a>доска задач больше не занимается спасением снаружи</cwptext.8462ca1a>
+  <cwptext.b4462192>прошло [0] с на обратном пути, а на борт так и не попали[1]</cwptext.b4462192>
+  <cwptext.b87e60f1>пациент снова может двигаться</cwptext.b87e60f1>
+  <cwptext.ba76ee08>снаружи, в скафандре мало кислорода</cwptext.ba76ee08>
+  <cwptext.c066bb16>нет скафандра</cwptext.c066bb16>
+  <cwptext.cb698b02>этим занимаются сопровождающие снаружи</cwptext.cb698b02>
+  <cwptext.dd1489c4>ни на борту, ни снаружи</cwptext.dd1489c4>
+  <cwptext.df144c1e>руки не действуют</cwptext.df144c1e>
+  <cwptext.dff245f9>на обратном пути [0] с ждали прикрытия ([1] [2] м[3])</cwptext.dff245f9>
+  <cwptext.e3e9b5aa>уже на борту</cwptext.e3e9b5aa>
+  <cwptext.f456e6e5>снова на борту</cwptext.f456e6e5>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwptext.ff8f5106>прошло [0] с снаружи, а пойти некому[1]</cwptext.ff8f5106>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwptext.28b95121>[0] снаружи, идет спасение</cwptext.28b95121>
+  <cwptext.306e8aa5>ждем прикрытия: [0] все еще [1]</cwptext.306e8aa5>
+  <cwptext.428c6bd4>там, где пришлось отпустить в прошлый раз,</cwptext.428c6bd4>
+  <cwptext.7804b3df>рядом</cwptext.7804b3df>
+  <cwptext.a7cbd3a6>спасение снаружи: ждем, кто возьмется</cwptext.a7cbd3a6>
+  <cwptext.c5381efd>спасение снаружи: пойти некому ([0])</cwptext.c5381efd>
+  <cwptext.cf962733>вернуть на борт: [0]</cwptext.cf962733>
+  <cwptext.f18019ea>на борту</cwptext.f18019ea>
+  <!-- Medical/OutsideRescue/OutsideRescue.Hold.cs -->
+  <cwptext.a30e9d58>, там, где пришлось отпустить в прошлый раз</cwptext.a30e9d58>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwptext.636584b7>прикрытие так и не пришло ([0] [1] м[2])</cwptext.636584b7>
+  <cwptext.818bfff9>других путей испробовано [0], ни один не годится ([1])</cwptext.818bfff9>
+  <cwptext.98d64866>другого входа нет ([0])</cwptext.98d64866>
+  <cwptext.c2037b95>стрельба так и не прекратилась ([0])</cwptext.c2037b95>
+  <cwptext.eb90ca1e>спасение снаружи@[0]</cwptext.eb90ca1e>
+  <!-- Medical/OutsideRescue/OutsideRescue.cs -->
+  <cwptext.11d7f00c>спасение снаружи не удалось ([0]), повторим позже</cwptext.11d7f00c>
+  <cwptext.925a2983>спасением снаружи занимается ванильная игра</cwptext.925a2983>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwptext.fdade9ac>банк крови</cwptext.fdade9ac>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwptext.0107ee36>осмотр был, ванильной первой помощи делать нечего (пока что-то не изменится)</cwptext.0107ee36>
+  <cwptext.195f65ce>ванильная первая помощь не понимает, что делать</cwptext.195f65ce>
+  <cwptext.383443a9>ждем спокойного времени</cwptext.383443a9>
+  <cwptext.87416cd8>лечение только что было, посмотрим позже</cwptext.87416cd8>
+  <cwptext.b9be555b>пока никто не взялся</cwptext.b9be555b>
+  <cwptext.c18023ed>лечение отложено, [0]: [1]</cwptext.c18023ed>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwptext.03ff2084>не медик</cwptext.03ff2084>
+  <cwptext.14b3e8d1>ждет операции (в очереди Surgery)</cwptext.14b3e8d1>
+  <cwptext.1fe1a22d>есть свои тяжелые ранения</cwptext.1fe1a22d>
+  <cwptext.2de3ecc2>ничего подходящего ни с собой, ни поблизости</cwptext.2de3ecc2>
+  <cwptext.381937ba>ждем прикрытия ([0] [1] м[2])</cwptext.381937ba>
+  <cwptext.3a281ba5>первой помощи нет в списке работ</cwptext.3a281ba5>
+  <cwptext.421a8c62>этим занимается игрок</cwptext.421a8c62>
+  <cwptext.43392a5b>[0] уже помогает</cwptext.43392a5b>
+  <cwptext.69ffc02e>нести службу не позволяет здоровье</cwptext.69ffc02e>
+  <cwptext.6ef8c62a>не пускают правила станции</cwptext.6ef8c62a>
+  <cwptext.77b49a53>пойти некому ([0])</cwptext.77b49a53>
+  <cwptext.901ac3fd>пойти есть кому, после более срочных дел</cwptext.901ac3fd>
+  <cwptext.ae061a38>пойти некому</cwptext.ae061a38>
+  <cwptext.b9212dae>нет никого, кто может выйти наружу</cwptext.b9212dae>
+  <cwptext.bb2d54d4>не позволяет распределение людей</cwptext.bb2d54d4>
+  <cwptext.dd7f3519>правила для пассажиров</cwptext.dd7f3519>
+  <cwptext.f17fd2d0>не знает о раненых</cwptext.f17fd2d0>
+  <cwptext.f7a37421>нет ни медика, ни медотсека</cwptext.f7a37421>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwptext.0829262e>медика отозвали: без сознания</cwptext.0829262e>
+  <cwptext.17561745>сначала закончит мелкое дело</cwptext.17561745>
+  <cwptext.1c9cb676>медика отозвали</cwptext.1c9cb676>
+  <cwptext.363bd3aa>кто-то уже делает обход</cwptext.363bd3aa>
+  <cwptext.4440b769>, годного сканера здоровья нет, только внешний осмотр</cwptext.4440b769>
+  <cwptext.463bda2c>ванильная игра переставила дела медика, обход начнется заново</cwptext.463bda2c>
+  <cwptext.6a95fbd1>сканер разряжен, сначала зарядка</cwptext.6a95fbd1>
+  <cwptext.6ff456ab>пока никого не пора осматривать</cwptext.6ff456ab>
+  <cwptext.9e420809>следующий обход еще не скоро</cwptext.9e420809>
+  <cwptext.abdf1682>обход пациентов</cwptext.abdf1682>
+  <cwptext.e0def3ef>медика отозвали: [0]</cwptext.e0def3ef>
+  <!-- Medical/Rounds/Rounds.Rules.cs -->
+  <cwptext.151d6f45>, из них без сканера, только внешний осмотр: [0]</cwptext.151d6f45>
+  <cwptext.16689c93>у медика ранения, или его нет на борту</cwptext.16689c93>
+  <cwptext.1c503440>, не осмотрено: [0]</cwptext.1c503440>
+  <cwptext.23960ed4>прерван</cwptext.23960ed4>
+  <cwptext.2f4e7e25>медик готовит лекарства, берет кровь или делает анализ</cwptext.2f4e7e25>
+  <cwptext.4be5749a>у медика приказ игрока</cwptext.4be5749a>
+  <cwptext.51ad80a0> | найдено: [0]</cwptext.51ad80a0>
+  <cwptext.5914a443> | не осмотрены: [0]</cwptext.5914a443>
+  <cwptext.5a0d3e47> | еще осмотреть: [0], в следующий обход</cwptext.5a0d3e47>
+  <cwptext.5ff994e3> (как в прошлый раз)</cwptext.5ff994e3>
+  <cwptext.7473aeb0>Обход ([0]) [1]: [2][3][4][5]</cwptext.7473aeb0>
+  <cwptext.757c0f32>можно лечить пациентов: [0]</cwptext.757c0f32>
+  <cwptext.75e63782>никого не видно</cwptext.75e63782>
+  <cwptext.7d8ed7b0> | все в порядке</cwptext.7d8ed7b0>
+  <cwptext.a37285f1>, у остальных ([0]) все в порядке</cwptext.a37285f1>
+  <cwptext.b34b1a68> новые</cwptext.b34b1a68>
+  <cwptext.b7ab9473>осмотрено [0] ([1][2])</cwptext.b7ab9473>
+  <cwptext.b856b36d>, как в прошлый раз: [0]</cwptext.b856b36d>
+  <cwptext.caec84cc>дежурит у пациента</cwptext.caec84cc>
+  <cwptext.cedf6cc1>, сканером здоровья</cwptext.cedf6cc1>
+  <cwptext.dbe98aea> (без сканера был только внешний осмотр)</cwptext.dbe98aea>
+  <cwptext.edba791f> и другие (всего [0])</cwptext.edba791f>
+  <cwptext.f7ed19b8>Обход [0]: [1][2], есть[3] проблемы[4][5][6][7].</cwptext.f7ed19b8>
+  <!-- Medical/Rounds/Rounds.Visits.cs -->
+  <cwptext.36ae76c7> в стазис-мешке</cwptext.36ae76c7>
+  <cwptext.4ca9166f>[0], обход: сканер ничего серьезного не показал.</cwptext.4ca9166f>
+  <cwptext.5f0293e7>туда не добраться (нет пути или опасно)</cwptext.5f0293e7>
+  <cwptext.6278bfcd>[0]: временное средство перестанет действовать примерно через [1] мин, нужна замена</cwptext.6278bfcd>
+  <cwptext.67d16181>[0], обход: у тебя все как в прошлый раз.</cwptext.67d16181>
+  <cwptext.9178727d>[0]; повторим через [1] мин</cwptext.9178727d>
+  <cwptext.bea80bc1>[0], обход: с тобой что-то не так, сообщаю всем по рации.</cwptext.bea80bc1>
+  <cwptext.f3c7a449>[0], обход: внешне все в порядке (годного сканера у меня нет).</cwptext.f3c7a449>
+  <cwptext.fd92727c>[0]: временное средство больше не действует ([1]), замена нужна прямо сейчас</cwptext.fd92727c>
+  <!-- Medical/Rounds/Rounds.cs -->
+  <cwptext.37fadb4e>медик не может продолжать</cwptext.37fadb4e>
+  <cwptext.6249c979>у медика другое дело: [0]</cwptext.6249c979>
+  <cwptext.67d46595>обход затянулся</cwptext.67d46595>
+  <cwptext.cded4e0f>догнать так и не удалось</cwptext.cded4e0f>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwptext.2244a0ee>пустой пакет крови не достать</cwptext.2244a0ee>
+  <!-- Medical/Supplies/BloodBank.Board.cs -->
+  <cwptext.0aa2f537>у себя кровь брать нельзя</cwptext.0aa2f537>
+  <cwptext.44b7323e>забор крови:</cwptext.44b7323e>
+  <cwptext.d3657023> (для: [0])</cwptext.d3657023>
+  <cwptext.eb277c5a>банк крови: [0] [1][2]</cwptext.eb277c5a>
+  <cwptext.f4f75ba4>анализ:</cwptext.f4f75ba4>
+  <!-- Medical/Supplies/BloodBank.Donors.cs -->
+  <cwptext.03dd3802>потеря составит [0] (сопротивление кровопотере неравномерно, больше [1] опасно)</cwptext.03dd3802>
+  <cwptext.06077db9>кровь уже взята [0] с назад</cwptext.06077db9>
+  <cwptext.14e1cef7>давление [0] (нужно от [1])</cwptext.14e1cef7>
+  <cwptext.19500db1>в воде</cwptext.19500db1>
+  <cwptext.2f0ddde4>группа крови не проверена</cwptext.2f0ddde4>
+  <cwptext.47b6ce75>руки не действуют</cwptext.47b6ce75>
+  <cwptext.7ad49b53>кровь в этом раунде уже взята</cwptext.7ad49b53>
+  <cwptext.9dd3d3d9>живучесть [0]% (нужно от [1]%)</cwptext.9dd3d3d9>
+  <cwptext.a4978f08>это игрок (можно только попросить)</cwptext.a4978f08>
+  <cwptext.a5ca67d1>крови не взять (сопротивление кровопотере)</cwptext.a5ca67d1>
+  <cwptext.c49abf92>идет кровь</cwptext.c49abf92>
+  <cwptext.c4f55fe7>в крови [0]</cwptext.c4f55fe7>
+  <cwptext.c82f2b5f>не пассажир на борту</cwptext.c82f2b5f>
+  <cwptext.d178a4c0>сейчас не добраться, там [0] (помещение или путь опасны)</cwptext.d178a4c0>
+  <cwptext.f4f59a3d>нужно лечение</cwptext.f4f59a3d>
+  <cwptext.fcf22182>навык медицины [0] (нужно [1], при меньшем возьмет 40)</cwptext.fcf22182>
+  <cwptext.ff9411e2>кровопотеря [0] (должна пройти полностью)</cwptext.ff9411e2>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwptext.19fd69e7>[0], срочно нужна кровь для переливания ([1]), а подходящей у нас нет. Одолжи пакет.</cwptext.19fd69e7>
+  <cwptext.3c89714a>Срочно: [0] ждет переливания, а подходящей крови у нас нет. Пассажир [1], берем у вас один пакет. Потом будет слабость, но это не опасно.</cwptext.3c89714a>
+  <cwptext.5b9e6c58>[0], у нас мало крови группы [1], одолжи пакет. Несколько минут будет слабость, это нормально.</cwptext.5b9e6c58>
+  <cwptext.75d108eb>срочно нужно переливание, пациент [0],</cwptext.75d108eb>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwptext.0356be55>Готово, [0]. Сразу переливаю, пациент [1].</cwptext.0356be55>
+  <cwptext.0daf0a18>[0]: один пакет в запас, теперь их у нас [1].</cwptext.0daf0a18>
+  <cwptext.65c8c3f7>: кровь только что взята</cwptext.65c8c3f7>
+  <cwptext.7bee8b8e>[0][1], на этот раз не беру.</cwptext.7bee8b8e>
+  <cwptext.8e6f2dd7>: сейчас кровь брать нельзя ([0])</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Players.cs -->
+  <cwptext.3f9cd5f7>У тебя навык медицины ниже [0], если брать кровь без помощи, можно потерять до 40, это опасно. Если согласие есть, пусть [1] возьмет у тебя пакет, нужен пустой пакет крови, а потом отдай его мне.</cwptext.3f9cd5f7>
+  <cwptext.a2dff84d>Если согласие есть, возьми у себя кровь в пустой пакет и отдай его мне.</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0], [1] нужна кровь группы [2]. [3]</cwptext.b41e410f>
+  <!-- Medical/Supplies/BloodBank.Stock.cs -->
+  <cwptext.06dd6e28>пакетов [0] из [1]</cwptext.06dd6e28>
+  <cwptext.0f40fe39> (только O-)</cwptext.0f40fe39>
+  <cwptext.316782ec>[0] ([1]): годных пакетов только [2][3]</cwptext.316782ec>
+  <cwptext.b75f5dd9>банк крови: [0]</cwptext.b75f5dd9>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwptext.12e07ffe>ацидоз</cwptext.12e07ffe>
+  <cwptext.3ed7aa13>Только что взятый пакет, донор [0], с пометкой: [1]. Не переливайте его и не кладите в аптечку.</cwptext.3ed7aa13>
+  <cwptext.5cd7acdf>алкалоз</cwptext.5cd7acdf>
+  <cwptext.f0c0d79d>сепсис</cwptext.f0c0d79d>
+  <!-- Medical/Supplies/CraftPlanner.cs -->
+  <cwptext.333842a2>[0] (нужно самому рецепту)</cwptext.333842a2>
+  <cwptext.4c5865f7>все материалы есть</cwptext.4c5865f7>
+  <cwptext.4f25dc02>ни один фабрикатор на борту этого не изготовит (нет такого, нет рецепта, или навык слишком мал: [0])</cwptext.4f25dc02>
+  <cwptext.5c2aee58>[0] (то, что на борту, бережем)</cwptext.5c2aee58>
+  <cwptext.8aa8e556>не хватает материалов</cwptext.8aa8e556>
+  <cwptext.de7b338e>сначала изготовить: [0]</cwptext.de7b338e>
+  <cwptext.e2b67ee2>[0], потом изготовить</cwptext.e2b67ee2>
+  <cwptext.e923694a>разобрать [0], получится [1]</cwptext.e923694a>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwptext.05445b07>в шлеме, сканер в сумке</cwptext.05445b07>
+  <cwptext.17767b9d>как раньше</cwptext.17767b9d>
+  <cwptext.1c0e6586>экран сканера здоровья в сумке</cwptext.1c0e6586>
+  <cwptext.3bd12d10>в экране сканера здоровья</cwptext.3bd12d10>
+  <cwptext.5f34f2da>на борту нет сканера</cwptext.5f34f2da>
+  <cwptext.99d994d2>с ручным сканером здоровья</cwptext.99d994d2>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwptext.12e951b7>у пациента или на обходе (это не то, что нужно пациенту сейчас)</cwptext.12e951b7>
+  <cwptext.5304213c>медикаменты: изготовить или принести</cwptext.5304213c>
+  <cwptext.e241ea02>не медик на борту</cwptext.e241ea02>
+  <cwptext.e9ad30cf>до фабрикатора не добраться</cwptext.e9ad30cf>
+  <cwptext.f56b42f3>нет фабрикатора</cwptext.f56b42f3>
+  <cwptext.fe7e242a>материалы у другого медика</cwptext.fe7e242a>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwptext.1a219e33>фабрикатор занят или последние 10 с им пользовался игрок</cwptext.1a219e33>
+  <cwptext.298b3fc3>на своем посту</cwptext.298b3fc3>
+  <cwptext.2f1e5282>взять должен тот, кто умеет лечить</cwptext.2f1e5282>
+  <cwptext.4957c500>принести спасительное лекарство: [0] → [1]</cwptext.4957c500>
+  <cwptext.8ba41105>изготовить спасительное лекарство: [0] → [1]</cwptext.8ba41105>
+  <cwptext.8ea393e9>примерно [0] с</cwptext.8ea393e9>
+  <cwptext.971777d9>на аварийных работах</cwptext.971777d9>
+  <cwptext.b3dc5172>делает это слишком медленно</cwptext.b3dc5172>
+  <cwptext.b7490b67>это и есть пациент</cwptext.b7490b67>
+  <cwptext.c97f5c30>на посту</cwptext.c97f5c30>
+  <cwptext.dfe14edb>спасает чью-то жизнь или подлодку</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwptext.05706983>выход фабрикатора полон (кто-то должен его освободить)</cwptext.05706983>
+  <cwptext.431d669a>[0]: у нас мало, изготовлю.</cwptext.431d669a>
+  <cwptext.7793edee>[0]: не хватает [1], сначала изготовлю [2].</cwptext.7793edee>
+  <cwptext.8977b27a> (еще рассчитываем, как это изготовить)</cwptext.8977b27a>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwptext.1ab17c14>[0]: не хватает [1], разберу ради этого [2].</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwptext.a2b925d7>слишком долго ждали</cwptext.a2b925d7>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwptext.9d11cdf4>вызвали на другое дело, [0]</cwptext.9d11cdf4>
+  <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
+  <cwptext.4431f23f>пациент уже на ногах</cwptext.4431f23f>
+  <cwptext.5be0b617>лечит на месте [0]</cwptext.5be0b617>
+  <cwptext.64523fef>реанимирует на месте [0]</cwptext.64523fef>
+  <cwptext.bb460603>[0] держит пациента</cwptext.bb460603>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.25396d71>пациентом занимается [0]</cwptext.25396d71>
+  <cwptext.b5c35660>пациента уже нет</cwptext.b5c35660>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwptext.78376e46>[0] (реанимацию никто не проводит)</cwptext.78376e46>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwptext.46b0480c>пациент отошел от койки ([0], [1] с; открытая рана не защищена)</cwptext.46b0480c>
+  <cwptext.588a5941>до койки [0] px, предел [1] px</cwptext.588a5941>
+  <cwptext.6ce1e39b>рядом нет койки</cwptext.6ce1e39b>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwptext.0521c011>не хватает навыка</cwptext.0521c011>
+  <cwptext.0696ca60>[0]: надрез открыт, а зашивать некому! Кто-нибудь, принесите [1]!</cwptext.0696ca60>
+  <cwptext.0c6cf87b>прежнего медика нет</cwptext.0c6cf87b>
+  <cwptext.4da783ca>оперирует другого</cwptext.4da783ca>
+  <cwptext.573caa6b>[0]: уже нет ([1])</cwptext.573caa6b>
+  <cwptext.ad68d727>разрез от игрока [0], не зашито</cwptext.ad68d727>
+  <cwptext.e60bca37>не умеет зашивать</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
+  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <cwptext.15fb6a93>нужна операция: [0][1]</cwptext.15fb6a93>
+  <cwptext.3ada593d>[0] уже занимается</cwptext.3ada593d>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwptext.33388bb0>в стазис-мешке, снаружи или не из команды</cwptext.33388bb0>
+  <cwptext.398a41a4>у койки, но safesurgery еще нет</cwptext.398a41a4>
+  <cwptext.3fe45c96>[0], сначала первая помощь</cwptext.3fe45c96>
+  <cwptext.41fbaa2e>не у койки (человека в сознании оперируют только у койки)</cwptext.41fbaa2e>
+  <cwptext.438e0bb0>нет Neurotrauma (или другого мода с хирургией)</cwptext.438e0bb0>
+  <cwptext.43bcd627>нас берут на абордаж</cwptext.43bcd627>
+  <cwptext.55d82327>уже несут к койке</cwptext.55d82327>
+  <cwptext.72edd195>не у койки, а потеря сознания [0] недостаточно глубокая (нужно 0.5)</cwptext.72edd195>
+  <cwptext.909d3fa1>сначала к койке (есть свободная)</cwptext.909d3fa1>
+  <cwptext.98bfeeb8>[0], сначала первая помощь (операция во время реанимации только на месте)</cwptext.98bfeeb8>
+  <cwptext.9bfcf48a>чтобы оперировать игрока на месте, потеря сознания должна быть достаточно глубокой ([0], нужно 0.5)</cwptext.9bfcf48a>
+  <cwptext.a34f2118>это игрок (нужно лечь на койку или стол, встать рядом либо быть без сознания)</cwptext.a34f2118>
+  <cwptext.bdc33be7>в помещении опасно ([0])</cwptext.bdc33be7>
+  <cwptext.f5c6d4a5>уже есть открытый надрез (сделан не ботом), не трогаем</cwptext.f5c6d4a5>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwptext.0223f272>у медика ранения</cwptext.0223f272>
+  <cwptext.0b3c35c2>пациент в сознании (открытая рана не защищена)</cwptext.0b3c35c2>
+  <cwptext.263c24ea>слишком долго ждали: [0] ([1] с)</cwptext.263c24ea>
+  <cwptext.26adbade>нет обезболивающего, которое можно дать (обезболивание [0], передозировка опиатами [1] из [2], доз дано [3][4])</cwptext.26adbade>
+  <cwptext.4cec71f2>хирургия выключена</cwptext.4cec71f2>
+  <cwptext.4f54134d>обезболивание прошло, [0]</cwptext.4f54134d>
+  <cwptext.5418f574>травматический шок [0]</cwptext.5418f574>
+  <cwptext.65fb9b78>[1]: вставить нечего, нет [0]</cwptext.65fb9b78>
+  <cwptext.9469e192> (хирургический набор)</cwptext.9469e192>
+  <cwptext.95c07add>не хватает: [0]</cwptext.95c07add>
+  <cwptext.a980dbd6>[0]: операция закончена.</cwptext.a980dbd6>
+  <cwptext.ae9db400>игрок отошел от койки</cwptext.ae9db400>
+  <cwptext.b4fbcc06>хирургический набор работает только в 2 м от пациента</cwptext.b4fbcc06>
+  <cwptext.b93ea92d>[0] не действует (раз: [1])</cwptext.b93ea92d>
+  <cwptext.bc01481f>прервано</cwptext.bc01481f>
+  <cwptext.cf4a9e00>[0] не помещается: [1]</cwptext.cf4a9e00>
+  <cwptext.d295eda7>операция затянулась ([0] с)</cwptext.d295eda7>
+  <cwptext.f67ea64a>[0] не вмещает это: [1]</cwptext.f67ea64a>
+  <cwptext.fc44ca98>[0]: прерываю операцию ([1]), сначала зашью рану.</cwptext.fc44ca98>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwptext.0612fcda>это игрок (нужно лечь на койку или операционный стол либо быть без сознания; не вне дома, не в стазис-мешке и не чужие)</cwptext.0612fcda>
+  <cwptext.3c9a119e>пока можно только перелить кровь</cwptext.3c9a119e>
+  <cwptext.5ee8b1c8>в medical.xml нет правил для хирургии</cwptext.5ee8b1c8>
+  <cwptext.6ae351a0>боты не оперируют (&lt;Surgery operate="false"&gt;), нужен игрок</cwptext.6ae351a0>
+  <cwptext.6d7a6022>не наш бот и не тот, о ком заботится команда</cwptext.6d7a6022>
+  <cwptext.7da7c36f>это игрок (игроков не оперируем, только сообщаем по рации)</cwptext.7da7c36f>
+  <cwptext.a9d10079>нет пациента</cwptext.a9d10079>
+  <cwptext.b6a54632>[0]: положены только воздух и спасение жизни (dwellers), без операций</cwptext.b6a54632>
+  <cwptext.bdea70ba>[0]: нужна операция, [1], но [2], [3].</cwptext.bdea70ba>
+  <cwptext.d93b3a09>нет операции, которую умеет бот</cwptext.d93b3a09>
+  <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
+  <cwptext.ee8df85d>[0]: таких CWP не оперирует (&lt;Surgery outsiders="false"&gt;)</cwptext.ee8df85d>
+  <cwptext.fd2319e5>пока можно только лечить на месте</cwptext.fd2319e5>
+  <!-- Medical/Surgery/Surgery.Planner.cs -->
+  <cwptext.07b197eb>навык медицины [0], чтобы вскрыть и зашить, нужно [1]</cwptext.07b197eb>
+  <cwptext.1d12116d>[0] (включена настройка Neurotrauma [1], нужен другой способ)</cwptext.1d12116d>
+  <cwptext.33db35d0>[0] (не разрешено в &lt;Surgery procedures&gt;)</cwptext.33db35d0>
+  <cwptext.7b92ee2a>[0] (не хватает: [1])</cwptext.7b92ee2a>
+  <cwptext.8909b000>[0]: нужно [1], боты этого не делают</cwptext.8909b000>
+  <cwptext.a608f1e9>[0] (навык медицины [1], нужно [2])</cwptext.a608f1e9>
+  <cwptext.d7bf9adb>[0] (нужна ампутация, удаление органа или пересадка, боты этого не делают)</cwptext.d7bf9adb>
+  <cwptext.ed41ea0a>[0] (неизвестно, какая часть тела)</cwptext.ed41ea0a>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwptext.52a3c7f9>все медики заняты более срочными делами</cwptext.52a3c7f9>
+  <cwptext.b3a1e89d>нет годной койки для лечения</cwptext.b3a1e89d>
+  <!-- Medical/Surgery/Surgery.Stations.cs -->
+  <cwptext.07059d35>до койки не добраться</cwptext.07059d35>
+  <cwptext.2b5d30e6>на борту нет койки для лечения</cwptext.2b5d30e6>
+  <cwptext.56bdb805>койка здесь: [0], а туда прибывает вода</cwptext.56bdb805>
+  <cwptext.614851ab>жителей переносим только внутри станции: эта койка не там</cwptext.614851ab>
+  <cwptext.9df2368a>у койки уже [0]</cwptext.9df2368a>
+  <cwptext.afe4d46d>койка не дает safesurgery (пока не используем)</cwptext.afe4d46d>
+  <cwptext.b37f7802>койка уже занята</cwptext.b37f7802>
+  <cwptext.f26790e1>койка здесь: [0], а там опасно ([1])</cwptext.f26790e1>
+  <cwptext.fd78e49f>враги</cwptext.fd78e49f>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwptext.5701743e>не у койки, и пациент в сознании: вскрытие вызовет шок</cwptext.5701743e>
+  <cwptext.6b505ce6>обезболивание прошло</cwptext.6b505ce6>
+  <cwptext.7fe658b0>уже небезопасно (пациент отошел от койки или пришел в сознание)</cwptext.7fe658b0>
+  <cwptext.98cc8fe2>перед операцией нужно обезболить</cwptext.98cc8fe2>
+  <cwptext.dec90a23>все зашито</cwptext.dec90a23>
+  <cwptext.f255ec29>не у койки, а потеря сознания недостаточно глубокая</cwptext.f255ec29>
+  <!-- Medical/Surgery/Surgery.Surgeon.cs -->
+  <cwptext.1f1eadde>пациент без обезболивания, и дать нечего (навык медицины [0], передозировка опиатами [1] из [2][3])</cwptext.1f1eadde>
+  <cwptext.622340f4>проводит реанимацию (оперировать должен кто-то другой)</cwptext.622340f4>
+  <cwptext.75cd1c76>[0]: есть только [1] из [2][3]</cwptext.75cd1c76>
+  <cwptext.b436c3e4>сделать это не может</cwptext.b436c3e4>
+  <cwptext.ed13d8db>не ИИ</cwptext.ed13d8db>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwptext.1912db81>[0] без сознания, тащу к койке: [1].</cwptext.1912db81>
+  <cwptext.1d82f46f>[0]: становится хуже, сначала лечу прямо здесь.</cwptext.1d82f46f>
+  <cwptext.3372fad4>[0]: нужна операция, тащу к койке.</cwptext.3372fad4>
+  <cwptext.6ea869d2>раны</cwptext.6ea869d2>
+  <cwptext.a48c83bf>[0]: нужна операция, [1]. Пациент уже у койки: [2].</cwptext.a48c83bf>
+  <cwptext.daa2f5df>Иду к койке: [0].</cwptext.daa2f5df>
+  <cwptext.db5caca1>[0]: дыхание остановилось, койка близко, тащу туда на вентиляцию легких.</cwptext.db5caca1>
+  <cwptext.ddc07e6a>[0]: нужна операция, [1]. Пациент у койки, но оперировать сейчас некому: [2].</cwptext.ddc07e6a>
+  <cwptext.ea06b880>[0]: шок, тащу к койке.</cwptext.ea06b880>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwptext.9db83839>[0] ([1], уже в очереди клиники, не срочно)</cwptext.9db83839>
+  <cwptext.b65b2981>[0] (не срочно, сначала жизнь)</cwptext.b65b2981>
+  <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.7221e894>нужна операция: [0]</cwptext.7221e894>
+  <cwptext.aa17aa47>сейчас оперировать некому ([0])</cwptext.aa17aa47>
+  <cwptext.c6d77d80>живучесть 0%, двигаться не может</cwptext.c6d77d80>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwptext.0e10094f>до пациента не добраться</cwptext.0e10094f>
+  <cwptext.0f40f0af>[0]; не могут, человек: [1]</cwptext.0f40f0af>
+  <cwptext.3c559037>кто-то уже оперирует</cwptext.3c559037>
+  <cwptext.4d34fba7>без сознания, без движения или не на борту</cwptext.4d34fba7>
+  <cwptext.54ad8aee>зашить: [0]</cwptext.54ad8aee>
+  <cwptext.8dbc2de9>операция: [0]</cwptext.8dbc2de9>
+  <cwptext.b1c837bf>не медик, который умеет оперировать</cwptext.b1c837bf>
+  <cwptext.fedc5d94>нет свободного медика</cwptext.fedc5d94>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwptext.2e87ddf9>положить [0] на стол: [1] [2]</cwptext.2e87ddf9>
+  <cwptext.2fce58fd>положить [0]: [1], [2] (у стола [3] из [4])</cwptext.2fce58fd>
+  <cwptext.b1691890>ячейка [0] ([1])</cwptext.b1691890>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwptext.136a645b> (только операция)</cwptext.136a645b>
+  <cwptext.49a85f5b> (быстро растет)</cwptext.49a85f5b>
+  <cwptext.5d1287f1> (критично)</cwptext.5d1287f1>
+  <cwptext.8cd04ffc> (пока сдерживается)</cwptext.8cd04ffc>
+  <cwptext.9fc14075> (растет)</cwptext.9fc14075>
+  <cwptext.a2d78ba2> (лекарства уже не помогают, нужна операция)</cwptext.a2d78ba2>
+  <!-- Medical/Triage/Triage.Signs.cs -->
+  <cwptext.0a7820b8>артериальное кровотечение</cwptext.0a7820b8>
+  <cwptext.159d3003>отравление страданитом</cwptext.159d3003>
+  <cwptext.15c19d5d>повреждение сердца</cwptext.15c19d5d>
+  <cwptext.184e26c2>травматический шок</cwptext.184e26c2>
+  <cwptext.235f7fe5>гангрена</cwptext.235f7fe5>
+  <cwptext.2bef81f2> (вызывает судороги и кому, постоянно вредит легким)</cwptext.2bef81f2>
+  <cwptext.31f54a46>повреждение печени</cwptext.31f54a46>
+  <cwptext.3c166376>инфекция брюшной полости</cwptext.3c166376>
+  <cwptext.45fde52d>отравление цианидом</cwptext.45fde52d>
+  <cwptext.5045aebb>повторные потери сознания</cwptext.5045aebb>
+  <cwptext.5ae0a6f5> (вызывает кому и судороги)</cwptext.5ae0a6f5>
+  <cwptext.5b50f0f2>пневмоторакс</cwptext.5b50f0f2>
+  <cwptext.614030aa>сердечный приступ</cwptext.614030aa>
+  <cwptext.864edbd0>кровотечение сонной артерии</cwptext.864edbd0>
+  <cwptext.8a3a9c21>гипоксемия</cwptext.8a3a9c21>
+  <cwptext.8d6441b1>отравление морбузином</cwptext.8d6441b1>
+  <cwptext.90e9b42e>фибрилляция сердца</cwptext.90e9b42e>
+  <cwptext.95cc535d> раз</cwptext.95cc535d>
+  <cwptext.b8cd27f6>повреждение мозга</cwptext.b8cd27f6>
+  <cwptext.d4a6fd32>инсульт</cwptext.d4a6fd32>
+  <cwptext.d7ddedec>внутреннее кровотечение</cwptext.d7ddedec>
+  <cwptext.dc98015e>разрыв аорты</cwptext.dc98015e>
+  <cwptext.e2f120ce>повреждение почек</cwptext.e2f120ce>
+  <cwptext.efac824a>тампонада сердца</cwptext.efac824a>
+  <cwptext.f43454d0>повреждение органов</cwptext.f43454d0>
+  <cwptext.f8033e49> (вызывает судороги и кому; сначала лечить причину гипервентиляции)</cwptext.f8033e49>
+  <cwptext.faf87da1>повреждение легких</cwptext.faf87da1>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwptext.2574af27>смерть примерно через [0][1]</cwptext.2574af27>
+  <cwptext.93b9ded0>раунд закончится примерно через [0] (все игроки без сознания[1])</cwptext.93b9ded0>
+  <cwptext.c6d09c14>[0] долго не протянет, [1]. Займусь этим!</cwptext.c6d09c14>
+  <cwptext.c7ebc829>потеря сознания примерно через [0][1]</cwptext.c7ebc829>
+  <cwptext.e966b93c>; смерть ожидается через [0]</cwptext.e966b93c>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwptext.4fb057d8>[0]: осталось только [1], бережем для самых тяжелых. [2], твоя рана подождет, заживет сама.</cwptext.4fb057d8>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwptext.0e7ca054>под наблюдением, [0]</cwptext.0e7ca054>
+  <cwptext.18a078e5>[0], вот что у тебя: [1]. Это не страшно, пройдет само ([2]), поэтому лекарства не трачу. Если хочешь лечиться сейчас, отдай мне приказ «Вылечить и спасти».</cwptext.18a078e5>
+  <cwptext.2da0a94c>ранение свежее, смотрим, как пойдет</cwptext.2da0a94c>
+  <cwptext.aea7926a>[0], заживет через [1]</cwptext.aea7926a>
+  <cwptext.c78a3041>[0] в минуту</cwptext.c78a3041>
+  <cwptext.f1ca8c75>за несколько минут</cwptext.f1ca8c75>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwptext.496cc619>[1] #[2] ([0])</cwptext.496cc619>
+  <cwptext.8418a8aa>[0]: осталось открытым, закрою: [1].</cwptext.8418a8aa>
+  <!-- Navigation/Doorways/Doorways.PatrolBoard.cs -->
+  <cwptext.3c252ee9>не на борту или есть ранения</cwptext.3c252ee9>
+  <cwptext.521f01ef>, могут войти враги или вода</cwptext.521f01ef>
+  <cwptext.60c780c6>закрыть дверь@[0] (открыта [1] с, никто не ходит[2])</cwptext.60c780c6>
+  <cwptext.b6aadf19>закрыть дверь@[0] (команда оставила открытой во время аварии)</cwptext.b6aadf19>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwptext.17de6b49>Наши люди снаружи, встану за штурвал и удержу подлодку на месте.</cwptext.17de6b49>
+  <cwptext.28d21927>за штурвалом никто не нужен</cwptext.28d21927>
+  <cwptext.c21e574a>За штурвалом никого, остановлю подлодку.</cwptext.c21e574a>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwptext.48ac5b84>[0] ([1] чел.)</cwptext.48ac5b84>
+  <cwptext.ec015579>на борту нет ботов</cwptext.ec015579>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwptext.8bf12d61>За штурвалом теперь [0], возвращаюсь к работе.</cwptext.8bf12d61>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwptext.23583cfb>стрелок [0] попадает по нашим, откуда: [1]</cwptext.23583cfb>
+  <cwptext.3eab8176>вражеская подлодка [0]</cwptext.3eab8176>
+  <cwptext.4abf07ff>в пределах [0] м</cwptext.4abf07ff>
+  <cwptext.94b213dc>вражеская подлодка на расстоянии выстрела ([0])</cwptext.94b213dc>
+  <cwptext.d92e4942>пристыкована к нам</cwptext.d92e4942>
+  <cwptext.f5141c83>[0] с орудиями, [1]</cwptext.f5141c83>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwptext.08c2bf67>Здесь мне делать больше нечего, возвращаюсь на подлодку.</cwptext.08c2bf67>
+  <cwptext.fb2b5288>Я здесь уже слишком долго, возвращаюсь на подлодку.</cwptext.fb2b5288>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwptext.43e1f024>Я здесь: [0], не могу найти дорогу назад! Приведите меня или подгоните подлодку ближе.</cwptext.43e1f024>
+  <cwptext.4b2fdea0>Мне не вернуться, я снаружи: [0]. Приведите меня кто-нибудь!</cwptext.4b2fdea0>
+  <cwptext.5e1ab457>Еще возвращаюсь на подлодку, сейчас я здесь: [0].</cwptext.5e1ab457>
+  <cwptext.f0aec745>Я здесь: [0], плыву назад тем же путем.</cwptext.f0aec745>
+  <!-- Navigation/Return/Trail.Recording.cs -->
+  <cwptext.184973c5>Я снова на подлодке.</cwptext.184973c5>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwptext.909942ea>[1] м от подлодки, [0]</cwptext.909942ea>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwptext.062e0d19>вскрытие дверей резаком выключено</cwptext.062e0d19>
+  <cwptext.13d26ae3>[0]: заварено наглухо, режу, инструмент: [1]!</cwptext.13d26ae3>
+  <cwptext.2c4148f4>эту дверь не вскрыть</cwptext.2c4148f4>
+  <cwptext.2ef16222>Мне не попасть внутрь! Режу корпус, место: [0]. Потом нужно заделать!</cwptext.2ef16222>
+  <cwptext.3687fece>резать только что пробовали, не вышло</cwptext.3687fece>
+  <cwptext.579bd514>[0]: не открывается, режу, инструмент: [1]. Потом понадобится ремонт!</cwptext.579bd514>
+  <cwptext.777c03c5>Мне не пройти, я здесь: [0]. Нужна помощь!</cwptext.777c03c5>
+  <cwptext.8b1cffb2>Мне не выйти, я здесь: [0], не открывается [1]. Откроет кто-нибудь?</cwptext.8b1cffb2>
+  <cwptext.db7ab35d>нет с собой годного резака</cwptext.db7ab35d>
+  <cwptext.e959daf5>если вскрыть, затопит сухой отсек</cwptext.e959daf5>
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
+  <cwptext.3a65bb9a>похоже, что-то мешает пройти</cwptext.3a65bb9a>
+  <cwptext.6a19e07b>[0]: здесь все время кто-то застревает, [1]!</cwptext.6a19e07b>
+  <cwptext.df4cc3d9>похоже, прохода нет</cwptext.df4cc3d9>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.4ba7e20b>[0], отстаю, никак не пройти: [1]. Подожди или вернись и покажи дорогу!</cwptext.4ba7e20b>
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwptext.0548fce6>спасает кого-то снаружи</cwptext.0548fce6>
+  <cwptext.1541e6fb>эти медикаменты не достать</cwptext.1541e6fb>
+  <cwptext.23248258>у тебя кончились лекарства, а пациенты ждут</cwptext.23248258>
+  <cwptext.26d71b2b>медикаменты → [0]</cwptext.26d71b2b>
+  <cwptext.77ad003d>медикаменты: [0]</cwptext.77ad003d>
+  <cwptext.8b40398a>руки заняты</cwptext.8b40398a>
+  <cwptext.8dc7c974>помогает кому-то другому</cwptext.8dc7c974>
+  <cwptext.ad7f0695>это тот, кому несут</cwptext.ad7f0695>
+  <cwptext.b28eeb7e>запасных медикаментов не нашлось</cwptext.b28eeb7e>
+  <cwptext.c1324e12>[0], [1]. Несу тебе: [2], продолжай.</cwptext.c1324e12>
+  <cwptext.ed9acb68>медикаменты</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwptext.1060a7e2>[0], я лучше разбираюсь, ремонт за мной: [1]. А ты занимайся своим делом.</cwptext.1060a7e2>
+  <cwptext.98e2bc01>чинит это не лучше</cwptext.98e2bc01>
+  <cwptext.c4883dcd>это тот, кому нужна помощь</cwptext.c4883dcd>
+  <cwptext.f0e46f9b>эту вещь не достать</cwptext.f0e46f9b>
+  <cwptext.fbc24a62>[0], уберу то, что тебе мешает: [1].</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwptext.3e06c0b6>переноска закончена</cwptext.3e06c0b6>
+  <cwptext.55741a27>переноска: [0] → [1]</cwptext.55741a27>
+  <cwptext.5b548e09>[0] → койка ([1])</cwptext.5b548e09>
+  <cwptext.c5e3c9f9>[0] без сознания, тащу. Куда: [1].</cwptext.c5e3c9f9>
+  <cwptext.d2b14847>не донести: [0] ([1], сейчас тут: [2])</cwptext.d2b14847>
+  <!-- Teamwork/Assistance/Teamwork.Supplies.cs -->
+  <cwptext.1ae7dbc8>[0]: нет заряда</cwptext.1ae7dbc8>
+  <cwptext.40f5471d>у тебя почти кончился кислород</cwptext.40f5471d>
+  <cwptext.5b528c97>застревание ([0]), в одиночку не сдвинуть: [1]</cwptext.5b528c97>
+  <cwptext.abfae9a8>в твоем сварочном аппарате почти кончилось топливо</cwptext.abfae9a8>
+  <cwptext.ce50b1e6>[0]: патроны кончились</cwptext.ce50b1e6>
+  <cwptext.d319a3fa>кислородный баллон (осталось [0]%)</cwptext.d319a3fa>
+  <cwptext.f25bb631>сварочное топливо (осталось [0]%)</cwptext.f25bb631>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwptext.0cd28153>перенять работу (навык)</cwptext.0cd28153>
+  <cwptext.28b885f3>шанс починить всего [1], [0]</cwptext.28b885f3>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwptext.08a681d6>поднести материалы</cwptext.08a681d6>
+  <cwptext.c3c3bc96>расчистить путь</cwptext.c3c3bc96>
+  <cwptext.cbec0ebf>поднести магазины</cwptext.cbec0ebf>
+  <cwptext.effee3a9>эвакуация раненых</cwptext.effee3a9>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwptext.1fb99777>[0], на борту нет лишнего, одолжи свое: [1].</cwptext.1fb99777>
+  <cwptext.2af5e51a>одолжить нечего или отойти нельзя</cwptext.2af5e51a>
+  <cwptext.8969d95a>Хорошо, [0], несу тебе: [1].</cwptext.8969d95a>
+  <cwptext.e870bc81>одолжить [0]: [1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwptext.dcad6e0f>[0], на борту это есть только у тебя: [1]. Одолжишь? Отдай мне, брось на пол или положи в шкаф.</cwptext.dcad6e0f>
+  <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
+  <cwptext.021538a5>игрок уже слишком далеко</cwptext.021538a5>
+  <cwptext.0d490c5c>игрока уже нет</cwptext.0d490c5c>
+  <cwptext.3a6a7e3e>до игрока не добраться</cwptext.3a6a7e3e>
+  <cwptext.84b46561>остановлено</cwptext.84b46561>
+  <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
+  <cwptext.efe5c74a>игрок отменил просьбу</cwptext.efe5c74a>
+  <!-- Teamwork/Requests/PlayerRequests.FabHelp.cs -->
+  <cwptext.bfab1565>игрок сменил рецепт или отошел от фабрикатора</cwptext.bfab1565>
+  <!-- Teamwork/Requests/PlayerRequests.Route.cs -->
+  <cwptext.1088325f>игрок уже слишком далеко, вещь возвращается на место</cwptext.1088325f>
+  <cwptext.e0f55c5d>[0], вещь возвращается на место</cwptext.e0f55c5d>
+  <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.4796e38f>!bring [0]</cwptext.4796e38f>
+  <cwptext.76029967>там ничего нет</cwptext.76029967>
+  <cwptext.7dccb822>принесена часть</cwptext.7dccb822>
+  <cwptext.bcb94302>готовый заказ не найти</cwptext.bcb94302>
+  <cwptext.d362ee6e>доставлено</cwptext.d362ee6e>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwptext.1193cf5a>[0]: воздух там и рядом кончается</cwptext.1193cf5a>
+  <cwptext.82698de5>[0]: воздуха там и рядом еще на [1]</cwptext.82698de5>
+  <cwptext.9138ff1e>[0]: давление уже смертельное</cwptext.9138ff1e>
+  <cwptext.c0125a73>[0]: давление станет смертельным ([1])</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.Groups.cs -->
+  <cwptext.1feb831c>Там люди, помогите им!</cwptext.1feb831c>
+  <cwptext.41c28124>Скорее на подлодку!</cwptext.41c28124>
+  <cwptext.66f13718>[0], [1]: все успокоилось.</cwptext.66f13718>
+  <cwptext.bc55e8d2>Скорее возвращаемся на подлодку!</cwptext.bc55e8d2>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwptext.01fcb8e8>врагов: [0] ([1])</cwptext.01fcb8e8>
+  <cwptext.0873867a>течей: [0][1]</cwptext.0873867a>
+  <cwptext.09a15a99>нет энергии</cwptext.09a15a99>
+  <cwptext.0fb9a888>станция [0]</cwptext.0fb9a888>
+  <cwptext.496ec03b>зараженных паразитом: [0]</cwptext.496ec03b>
+  <cwptext.49cd2524>[0] без сознания</cwptext.49cd2524>
+  <cwptext.7d84d211>врагов на борту: [0] ([1])</cwptext.7d84d211>
+  <cwptext.83576edb>затапливает там, где люди (течей: [0], отсеков под водой: [1])</cwptext.83576edb>
+  <cwptext.a2717e33>критическое положение ([0])</cwptext.a2717e33>
+  <cwptext.c88b65a4>, затоплено отсеков: [0]</cwptext.c88b65a4>
+  <cwptext.e346cc58>погибших: [0]</cwptext.e346cc58>
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwptext.a5016931>фабрикатор изготавливает что-то другое</cwptext.a5016931>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwptext.138133e7>освободить фабрикатор: [0]</cwptext.138133e7>
+  <cwptext.836bfab5>не здесь или не может унести</cwptext.836bfab5>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwptext.cf802c98>фабрикатор использовать нельзя</cwptext.cf802c98>
+  <cwptext.d5f4780d>на борту нет фабрикатора, который это умеет</cwptext.d5f4780d>
+  <cwptext.f8590028>рецепт никому не известен</cwptext.f8590028>
+  <!-- Work/Loadout/Loadout.Home.cs -->
+  <cwptext.1e87c9a5>зайти на борт и взять: [0]</cwptext.1e87c9a5>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwptext.42f57b14>На борту ничего годного не нашлось: [0]. При случае пополните запас.</cwptext.42f57b14>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwptext.52f5ace0>Надеваю то, что получше: [0].</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>Беру то, что получше: [0].</cwptext.7a1b2d9f>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwptext.1d5ce7a2>надеть:</cwptext.1d5ce7a2>
+  <cwptext.1fe3ec74>сменить на:</cwptext.1fe3ec74>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwptext.23f6e819>не заварить или опасно</cwptext.23f6e819>
+  <cwptext.502e5cab>две попытки дойти не удались, оставляем</cwptext.502e5cab>
+  <cwptext.61d6f292>[0]: до течи мне не добраться, займусь другим. Кто-нибудь может туда дойти?</cwptext.61d6f292>
+  <cwptext.62df3a52>течи нет</cwptext.62df3a52>
+  <cwptext.69d9c5c7>течь в огне</cwptext.69d9c5c7>
+  <cwptext.e95f3689>в плане заделки этого отсека нет</cwptext.e95f3689>
+  <!-- Work/Scheduling/TaskSpawner.Targets.cs -->
+  <cwptext.12558754>механика</cwptext.12558754>
+  <cwptext.83b1e17b>[0]: чинить нечего. Помогу с другим: [1].</cwptext.83b1e17b>
+  <cwptext.aad1c605>электрика</cwptext.aad1c605>
+  <!-- Work/StockTargets/DeconBins.Jobs.cs -->
+  <cwptext.9df9bc58>ящик для разборки: разобрать [0]</cwptext.9df9bc58>
+  <cwptext.fa161943>обратно в ящик для разборки→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/StockTargets.Count.cs -->
+  <cwptext.cbeb24fe>выгоревших стержней [0] (разберем, когда окажутся в ящике для разборки)</cwptext.cbeb24fe>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwptext.3bb18acd>изготовить: [1], [0]</cwptext.3bb18acd>
+  <cwptext.899e7d11>получится пустым, нужно будет заправить</cwptext.899e7d11>
+  <cwptext.98333388>дома этого никто не изготовит</cwptext.98333388>
+  <cwptext.9f7a1e72> (в море остается по [0] каждого материала)</cwptext.9f7a1e72>
+  <cwptext.f001555d>тот, кто дома</cwptext.f001555d>
+  <!-- Work/StockTargets/StockTargets.Jobs.cs -->
+  <cwptext.1b174563>убрать на место [0], пополнить [1]</cwptext.1b174563>
+  <cwptext.236cda39>пополнить со станции</cwptext.236cda39>
+  <cwptext.331df561>взять на станции [0], пополнить [1]</cwptext.331df561>
+  <!-- Work/StockTargets/StockTargets.Orders.cs -->
+  <cwptext.112c09be>[0]: нет рецепта для фабрикатора</cwptext.112c09be>
+  <cwptext.1ee53590>автоизготовление выключено (&lt;HomeFixes craft="false"&gt;)</cwptext.1ee53590>
+  <cwptext.32497a34>фабрикаторы заняты, начнем, когда один освободится</cwptext.32497a34>
+  <cwptext.37cc8360>не больше [0] за раз</cwptext.37cc8360>
+  <cwptext.649600e9>изготавливать нечего</cwptext.649600e9>
+  <cwptext.91c4cf88>команда изготавливает вещи только дома в доке (при включенной доске задач)</cwptext.91c4cf88>
+  <cwptext.db1aa080>уйдут материалы, отложенные для спасения жизни (пополним позже)</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Sea.cs -->
+  <cwptext.76dd5294>пустая тара: [0], в переработку [1]</cwptext.76dd5294>
+  <!-- medical.xml -->
+  <cwptext.df33a842>рана от ампутации: при 10 и ниже само убывает на 0,5 в секунду; лечить кровотечение и боль</cwptext.df33a842>
+</infotexts>

@@ -73,6 +73,9 @@ namespace CrewWorkPriorities
             Print(line, Color.LightSteelBlue, always ? LogLevel.Key : LogLevel.Detail);
         }
 
+        /// <summary><see cref="Note(string, string, bool)"/> for a line given as <c>$"…"</c>: its parts are kept for the console's language (2.24.0).</summary>
+        public static void Note(string tag, LineText text, bool always = false) => Note(tag, text.Noted(), always);
+
         /// <summary>A line only printed with &lt;Board log="all"&gt; (shadow decisions, per-tick notes); always kept in the ring.</summary>
         public static void Verbose(string tag, string text)
         {

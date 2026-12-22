@@ -249,6 +249,7 @@
   <cwp.setting.root.trace>记录每次换工作</cwp.setting.root.trace>
   <cwp.setting.root.trace.desc>每个 bot 每次换工作都印到控制台。除错用。</cwp.setting.root.trace.desc>
   <cwp.setting.logging.detail>打开细节行的区域（逗号分开）</cwp.setting.logging.detail>
+  <cwp.setting.logging.detail.desc>F3 也显示这些区域的细节行；日志文件一直都有。</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>性格强度</cwp.setting.minds.strength>
   <cwp.setting.minds.refuse>可以拒绝</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>有别人能做时，bot 可以说出理由拒绝；救命和有时限的工作不会拒绝。</cwp.setting.minds.refuse.desc>
@@ -444,9 +445,10 @@
   <cwp.setting.speech.crewhold>全船只说一次维持几秒</cwp.setting.speech.crewhold>
   <cwp.setting.speech.ownlines>每个病人各自算</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>原版「无法治疗」每个病人各自算，医官自己的话不会被别人刚说过而静音。</cwp.setting.speech.ownlines.desc>
+  <cwp.setting.speech.perplayer>每个人用自己的语言</cwp.setting.speech.perplayer>
+  <cwp.setting.speech.perplayer.desc>每个玩家看到的船员台词用他自己选的语言，没选就跟他的游戏语言。关：所有人都用服务器的语言。</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>杂音台词间隔（秒）</cwp.setting.speech.quiethold>
   <cwp.setting.speech.quietlines>杂音台词</cwp.setting.speech.quietlines>
-  <cwp.setting.speech.language>台词语言</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>几秒内淹满算危急</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>每个焊工对付几个破洞</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>反应堆最多几人</cwp.setting.dispatch.reactorhands>
@@ -1245,7 +1247,6 @@
   <cwp.choice.critical>只在危急时</cwp.choice.critical>
   <cwp.choice.downed>倒地的</cwp.choice.downed>
   <cwp.choice.emergency>紧急时</cwp.choice.emergency>
-  <cwp.choice.english>English</cwp.choice.english>
   <cwp.choice.full>完整</cwp.choice.full>
   <cwp.choice.line>带性格的回答</cwp.choice.line>
   <cwp.choice.never>从不</cwp.choice.never>
@@ -1261,10 +1262,8 @@
   <cwp.choice.safe>安全的</cwp.choice.safe>
   <cwp.choice.shadow>只算不做</cwp.choice.shadow>
   <cwp.choice.sidearm>手枪</cwp.choice.sidearm>
-  <cwp.choice.simplified_chinese>简体中文</cwp.choice.simplified_chinese>
   <cwp.choice.skill>照技能</cwp.choice.skill>
   <cwp.choice.spent>用完的</cwp.choice.spent>
-  <cwp.choice.traditional_chinese>繁体中文</cwp.choice.traditional_chinese>
   <cwp.choice.unconscious>昏迷的</cwp.choice.unconscious>
   <cwp.choice.vanilla>原版</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>代为采购</cwp.setting.purchase.mode>
