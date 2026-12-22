@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
             var top = rows.OrderByDescending(r => r.Row.Weight).First();
             var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
-            string text = Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", Line(top.Row)));
+            string text = Lines.Get("house.dock", "到家了，最要緊的是：[item]。", ("item", SaidLine(top.Row)));
             if (Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwphousedock", 60f, crew: true) && top.Name == PowerName) { StationPower.Told(now); }
         }
 
@@ -69,10 +69,10 @@ namespace CrewWorkPriorities
         {
             if (!On || HomeLoop.Stay == HomeMode.Away) { return ""; }
             var rows = Rows();
-            if (rows.Count == 0) { return "家務清單：沒有要處理的。"; }
-            var sb = new StringBuilder("家務清單：");
+            if (rows.Count == 0) { return Lines.Get("house.none", "家務清單：沒有要處理的。"); }
+            var sb = new StringBuilder(Lines.Get("house.list", "家務清單："));
             int n = 0;
-            foreach (var (_, row) in rows.OrderByDescending(r => r.Row.Weight)) { sb.Append($"\n{++n}. {Line(row)}"); }
+            foreach (var (_, row) in rows.OrderByDescending(r => r.Row.Weight)) { sb.Append($"\n{++n}. {SaidLine(row)}"); }
             return sb.ToString();
         }
 
@@ -86,15 +86,18 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A row with who it waits for.</summary>
-        private static string Line(in HouseRow row) => $"{row.Text}（{ByWords(row.By)}）";
+        /// <summary>A row with who it waits for, for the console.</summary>
+        private static string Line(in HouseRow row) => $"{row.Text}（{ByWords(row.By).Zh}）";
+
+        /// <summary>A row with who it waits for, in the speech language (the radio, "!status").</summary>
+        private static string SaidLine(in HouseRow row) => Lines.Get("house.line", "[row]（[by]）", ("row", row.Said ?? row.Text), ("by", ByWords(row.By).Said));
 
         /// <summary>Who a row waits for, in words.</summary>
-        internal static string ByWords(HouseBy by) => by switch
+        private static Worded ByWords(HouseBy by) => by switch
         {
-            HouseBy.Crew => "船員在做",
-            HouseBy.Queued => "排隊",
-            _ => "要你決定",
+            HouseBy.Crew => Worded.Line("house.by.crew", "船員在做"),
+            HouseBy.Queued => Worded.Line("house.by.queued", "排隊"),
+            _ => Worded.Line("house.by.player", "要你決定"),
         };
 
         /// <summary>Round start: nothing said, no power read.</summary>

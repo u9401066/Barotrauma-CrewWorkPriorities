@@ -40,7 +40,7 @@
   <cwpline.wiring.no.notready>[device] is broken or not fixed in place.</cwpline.wiring.no.notready>
   <cwpline.wiring.no.choice>[device] is a battery or a reactor; how it is wired is your decision, please do it yourself.</cwpline.wiring.no.choice>
   <cwpline.wiring.no.box>No junction box on a grid with a free place is near [device].</cwpline.wiring.no.box>
-  <cwpline.wiring.no.unknown>The nearest junction box is fed through a relay; we can't tell whether it has enough for [device]. Please wire it yourself.</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.unknown>The nearest junction box is fed through a relay or a battery; we can't tell whether it has enough for [device]. Please wire it yourself.</cwpline.wiring.no.unknown>
   <cwpline.wiring.no.overload>[device] would overload the grid. Add a generator or switch something off first.</cwpline.wiring.no.overload>
   <cwpline.wiring.no.skill>Nobody has the electrical skill to wire [device].</cwpline.wiring.no.skill>
   <cwpline.wiring.no.parts>There is no wire or screwdriver to take in the station; [device] can't be wired.</cwpline.wiring.no.parts>

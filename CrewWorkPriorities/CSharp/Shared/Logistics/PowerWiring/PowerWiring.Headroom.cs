@@ -10,20 +10,22 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Whether the grid at <paramref name="box"/> can take <paramref name="need"/> more kW (None: it can; Unknown, Overload),
         /// with what its sources give at most (NaN: not known) and what it draws now, charging included. Fed through a relay it
-        /// isn't known: a relay breaks above its own limit.
+        /// isn't known: a relay breaks above its own limit. Nor fed through a battery alone: it passes on what it is charged with.
         /// </summary>
         private static WireMiss Headroom(Connection box, float need, out float supply, out float load)
         {
-            if (!StationPower.Capacity(box.Grid, out supply, out load) || HasRelay(box.Grid)) { supply = float.NaN; }
+            if (!StationPower.Capacity(box.Grid, out supply, out load) || FedThrough(box.Grid, supply)) { supply = float.NaN; }
             return need > 0f ? WireRules.Grid(supply, load, need) : WireMiss.None;
         }
 
-        /// <summary>A relay gives power into the grid.</summary>
-        private static bool HasRelay(GridInfo grid)
+        /// <summary>A relay gives power into the grid, or a battery does and no source of its own is on it (<paramref name="supply"/> 0).</summary>
+        private static bool FedThrough(GridInfo grid, float supply)
         {
             foreach (var c in grid.Connections)
             {
-                if (c.IsOutput && c.Item?.GetComponent<RelayComponent>() != null) { return true; }
+                if (!c.IsPower || !c.IsOutput || c.Item == null) { continue; }
+                if (c.Item.GetComponent<RelayComponent>() != null) { return true; }
+                if (supply <= 0f && c.Item.GetComponent<PowerContainer>() != null && !DamageControl.IsFuelGenerator(c.Item)) { return true; }
             }
             return false;
         }

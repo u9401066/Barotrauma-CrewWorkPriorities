@@ -1,7 +1,7 @@
 // 2.23.0 K1 (SPEC-2.23.0 §1): reading the station's power from vanilla's own grids (Powered.Grids and each device's draw, as
 // UpdatePower left them this frame; Ref R212). Grids a relay joins count as one group; groups a battery joins (its input on one,
-// its output on another) as one system, because a generator behind a battery feeds what is after it. APPROX: what a battery lets
-// through is not limited to its recharge rate here. A docked sub's grid is part of the system when the port passes power.
+// its output on another) as one system, because a generator behind a battery feeds what is after it; how much of it gets there is
+// StationPower.Solve.cs. A docked sub's grid is part of the system when the port passes power.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -28,10 +28,21 @@ namespace CrewWorkPriorities
             public readonly HashSet<Item> Loads = new HashSet<Item>();
             /// <summary>One of its devices is on our station, and one of them matters (a source, a battery, an important load).</summary>
             public bool AtStation, Matters;
-            /// <summary>Its devices are wired together, with no source or battery on it, while the station has one elsewhere.</summary>
+            /// <summary>Its devices are wired together with no source on it, while the station has one elsewhere.</summary>
             public bool Cut;
-            /// <summary>The trouble and its remedy in words, made once per reading (<see cref="Full"/>).</summary>
-            public string Text;
+            /// <summary>The batteries through which its shortest part gets a source's power (empty: it doesn't).</summary>
+            public readonly List<Item> Batteries = new List<Item>();
+            /// <summary>Their charging rate as set (%), and the one with which they would pass enough on (0: none does); how long what they hold lasts (min).</summary>
+            public int SetPercent, RatePercent;
+            public float TightMinutes = float.PositiveInfinity;
+            /// <summary>The crowded grid's own numbers (kW): what it has, its devices and batteries draw, the room for charging, the least the parts behind need.</summary>
+            public float CrowdRunning, CrowdLoad, CrowdRecharge, CrowdRoom, CrowdFloor;
+            /// <summary>Its running reactors the crew doesn't run (our station's), and a device starving on it (null: none).</summary>
+            public readonly List<Item> PlayersReactors = new List<Item>();
+            public Item Starving;
+            /// <summary>The trouble and its remedy in words, made once per reading (<see cref="Full"/>), and who does it.</summary>
+            public Worded? Text;
+            public HouseBy By;
         }
 
         /// <summary>One group of grids (joined by relays) while reading.</summary>
@@ -39,8 +50,10 @@ namespace CrewWorkPriorities
         {
             /// <summary>Its parent in the relay join, and in the battery join (itself: a root).</summary>
             public Group Wire, System;
-            /// <summary>What it gives, its devices draw and its batteries draw (kW).</summary>
-            public float Running, Load, Recharge;
+            /// <summary>What it gives, would give fuelled and repaired as well, its devices draw and its batteries draw (kW).</summary>
+            public float Running, Idle, Load, Recharge;
+            /// <summary>A device of our station is on it.</summary>
+            public bool Ours;
         }
 
         /// <summary>The groups by vanilla's grid (this read only).</summary>
@@ -51,15 +64,11 @@ namespace CrewWorkPriorities
         /// <summary>The systems our station has a part in, the worst first; what has no grid at all goes to the biggest.</summary>
         private static List<PowerSystem> Read(Submarine station)
         {
-            groups.Clear();
-            systems.Clear();
+            Forget();
             foreach (var p in Powered.PoweredList) { Join(p); }
             var lost = new PowerSystem { AtStation = true };
             foreach (var p in Powered.PoweredList) { Count(p, station, lost); }
-            foreach (var g in groups.Values)
-            {
-                if (Root(g) == g && PowerBook.Crowded(g.Running, g.Load, g.Recharge)) { SystemOf(g).Facts.Crowded = true; }
-            }
+            Solve();
             var list = systems.Values.Where(s => s.AtStation && s.Matters).OrderByDescending(s => s.Facts.Load).ToList();
             if (lost.Dry.Count + lost.Down.Count + lost.Loose.Count + lost.Loads.Count > 0)
             {
@@ -69,12 +78,22 @@ namespace CrewWorkPriorities
             foreach (var s in list)
             {
                 s.Verdict = PowerBook.Judge(s.Facts, out s.ShortKw);
-                if (s.Verdict != PowerVerdict.Undersized || Sources(s) > 0f || s.Facts.Stored > 0f || !list.Any(o => Sources(o) > 0f)) { continue; }
-                (s.Cut, s.Verdict, s.ShortKw) = (true, PowerVerdict.Unwired, 0f);
+                if (s.Verdict == PowerVerdict.Undersized && Sources(s) <= 0f && list.Any(o => Sources(o) > 0f)) { (s.Cut, s.Verdict, s.ShortKw) = (true, PowerVerdict.Unwired, 0f); }
+                // Never "enough" while something on it starves for power (the starved diagnosis' own causes; a broken line and a relay have their own answers).
+                if (PowerBook.Short(s.Facts) || s.Verdict == PowerVerdict.RechargeHeavy) { continue; }
+                s.Starving = s.Loads.FirstOrDefault(i => i.Submarine == station && DamageControl.CauseOf(i) is StarvedCause.Overload or StarvedCause.SourceDown);
+                if (s.Starving != null) { s.Verdict = PowerVerdict.Unclear; }
             }
+            Forget();
+            return list.OrderByDescending(s => PowerBook.Short(s.Facts) || s.Starving != null).ThenByDescending(s => (int)s.Verdict).ThenByDescending(s => s.ShortKw).ToList();
+        }
+
+        /// <summary>Nothing of a read is kept.</summary>
+        private static void Forget()
+        {
             groups.Clear();
             systems.Clear();
-            return list.OrderByDescending(s => PowerBook.Above(s.Facts.Load, s.Facts.Running)).ThenByDescending(s => (int)s.Verdict).ThenByDescending(s => s.ShortKw).ToList();
+            feeders.Clear();
         }
 
         /// <summary>
@@ -85,15 +104,13 @@ namespace CrewWorkPriorities
         {
             running = draw = 0f;
             if (grid == null) { return false; }
-            groups.Clear();
-            systems.Clear();
+            Forget();
             foreach (var p in Powered.PoweredList) { Join(p); }
             var lost = new PowerSystem();
             foreach (var p in Powered.PoweredList) { Count(p, null, lost); }
             var g = Root(GroupOf(grid));
             (running, draw) = (g.Running, g.Load + g.Recharge);
-            groups.Clear();
-            systems.Clear();
+            Forget();
             return true;
         }
 
@@ -153,7 +170,7 @@ namespace CrewWorkPriorities
             system.Matters |= ours && (p is PowerContainer || DamageControl.IsImportantLoad(p));
             if (p is PowerContainer pc)
             {
-                system.Facts.Stored += pc.Charge;
+                AddFeeder(item, pc, input, output);
                 if (input?.Grid == null) { return; }
                 system.Facts.Recharge += pc.CurrPowerConsumption;
                 Root(GroupOf(input.Grid)).Recharge += pc.CurrPowerConsumption;
@@ -162,11 +179,32 @@ namespace CrewWorkPriorities
             if (input?.Grid == null || p.CurrPowerConsumption <= 0f) { return; }
             float draw = p.CurrPowerConsumption;
             system.Facts.Load += draw;
-            Root(GroupOf(input.Grid)).Load += draw;
+            var part = Root(GroupOf(input.Grid));
+            part.Load += draw;
+            part.Ours |= ours;
             system.Loads.Add(item);
             if (p is OxygenGenerator or Pump or Steering || !ours) { return; }
             system.Optional.TryGetValue(item.Name, out var had);
             system.Optional[item.Name] = (had.Kw + draw, had.Count + 1);
+        }
+
+        /// <summary>A working battery, for what it passes on (<see cref="Solve"/>); one whose output is switched off passes nothing.</summary>
+        private static void AddFeeder(Item item, PowerContainer pc, Connection input, Connection output)
+        {
+            if (output?.Grid == null || pc.OutputDisabled || item.Condition <= 0f) { return; }
+            feeders.Add(new Feeder
+            {
+                Item = item,
+                In = input?.Grid == null ? null : GroupOf(input.Grid),
+                Out = GroupOf(output.Grid),
+                Rate = pc.ExponentialRechargeSpeed ? pc.RechargeRatio * pc.RechargeRatio * pc.MaxRechargeSpeed : pc.RechargeSpeed,
+                MaxRate = pc.MaxRechargeSpeed,
+                Draw = pc.CurrPowerConsumption,
+                MaxOut = pc.MaxOutPut,
+                Efficiency = pc.Efficiency,
+                Usable = System.Math.Max(0f, pc.Charge - 0.1f * pc.Capacity),
+                Exponential = pc.ExponentialRechargeSpeed,
+            });
         }
 
         /// <summary>
@@ -189,18 +227,21 @@ namespace CrewWorkPriorities
             {
                 system.Facts.Dry += kw;
                 system.Facts.DryCount += ours ? 1 : 0;
+                if (group != null) { Root(group).Idle += kw; }
                 system.Dry.Insert(ours ? 0 : system.Dry.Count, item);
             }
             else if (item.Condition <= 0f || !Gives(p))
             {
                 system.Facts.Down += kw;
                 system.Facts.DownCount += ours ? 1 : 0;
+                if (group != null) { Root(group).Idle += kw; }
                 system.Down.Insert(ours ? 0 : system.Down.Count, item);
             }
             else
             {
                 system.Facts.Running += kw;
                 if (group != null) { Root(group).Running += kw; }
+                if (p is Reactor && !WorldState.IsCrewSub(item.Submarine)) { system.PlayersReactors.Add(item); }
             }
         }
 

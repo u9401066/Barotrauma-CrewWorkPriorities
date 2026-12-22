@@ -109,7 +109,8 @@ the release range gate).
   alarm, power, oxygen, fuel, stock, water, dirt, nests, broken devices, empties. Each row says who does it: the crew now,
   queued, or you. The most important one is said once on docking.
 - **Station power advice** (`<HomeFixes powersense>`). The crew compares what the generators can give with what the devices
-  draw (battery charging apart) and says what is wrong and what fixes it. With Home & Harbor it names the cheapest
+  draw (battery charging apart), also what really gets past a battery in between, and says what is wrong and what to do
+  first: fuel, a repair, a wire, and only then what is still missing. With Home & Harbor it names the cheapest
   generators to buy, with price, materials and research. Nothing is bought, wired or switched for you.
 - **The station under attack** (`<HomeFixes stationdefence>`). Chores and stock trips stop, also while the enemy is still
   outside. Fighters gather before they go in against a strong enemy, then guard the people and the reactor; medics and

@@ -1,6 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power, K1). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. [item] and [status] are the list's own words (Traditional Chinese). -->
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <cwpline.house.dock>到家了，最要紧的是：[item]。</cwpline.house.dock>
   <cwpline.house.power>哨站[status]。</cwpline.house.power>
+  <cwpline.house.list>家务清单：</cwpline.house.list>
+  <cwpline.house.none>家务清单：没有要处理的。</cwpline.house.none>
+  <cwpline.house.line>[row]（[by]）</cwpline.house.line>
+  <cwpline.house.by.crew>船员在做</cwpline.house.by.crew>
+  <cwpline.house.by.queued>排队</cwpline.house.by.queued>
+  <cwpline.house.by.player>要你决定</cwpline.house.by.player>
+  <cwpline.house.pw.full>[trouble]：[fix]</cwpline.house.pw.full>
+  <cwpline.house.pw.cut>用电：[what]那一路没有接到任何电源，要用电 [load] kW[minutes]</cwpline.house.pw.cut>
+  <cwpline.house.pw.behind>用电：电过不来，隔着[battery]（充电率 [set]%）只送得到 [through] kW，后面用电 [load] kW，发电的能给 [run][minutes]</cwpline.house.pw.behind>
+  <cwpline.house.pw.apart>用电：[what]那一路不够，只有 [through] kW、用电 [load] kW，别路的电过不来[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.heavy>用电：设备够用，加上电池充电就不够，[numbers]</cwpline.house.pw.heavy>
+  <cwpline.house.pw.short>用电：供电不够，[numbers][minutes]</cwpline.house.pw.short>
+  <cwpline.house.pw.unclear>用电：算起来够，[what]却缺电，[numbers]</cwpline.house.pw.unclear>
+  <cwpline.house.pw.enough>用电：够了，[numbers]</cwpline.house.pw.enough>
+  <cwpline.house.pw.join>从那一路的接线盒接一条电线到发电的那一路</cwpline.house.pw.join>
+  <cwpline.house.pw.unplugged>[what]没有接电线，从它的电源接头接一条到接线盒</cwpline.house.pw.unplugged>
+  <cwpline.house.pw.rate>，或把电池的充电率调到 [pct]% 以上</cwpline.house.pw.rate>
+  <cwpline.house.pw.direct>把发电机直接接到后面的接线盒，不要只隔着电池[rate]</cwpline.house.pw.direct>
+  <cwpline.house.pw.bridge>从有余电的那一路接一条电线过去</cwpline.house.pw.bridge>
+  <cwpline.house.pw.remain>这样也还差 [kw] kW，[buy]</cwpline.house.pw.remain>
+  <cwpline.house.pw.missing>差 [kw] kW，[buy]</cwpline.house.pw.missing>
+  <cwpline.house.pw.floor>，但不要低于 [kw] kW，后面的设备靠它</cwpline.house.pw.floor>
+  <cwpline.house.pw.lower>把那一路电池的充电率调到合计 [kw] kW 以下[floor]</cwpline.house.pw.lower>
+  <cwpline.house.pw.reactorlow>[what]给得不够，把它改成自动或调高输出（船员不管哨站的反应堆）</cwpline.house.pw.reactorlow>
+  <cwpline.house.pw.look>看它到发电机中间的接线盒、电池和继电器</cwpline.house.pw.look>
+  <cwpline.house.pw.fetch>[name] 去换了</cwpline.house.pw.fetch>
+  <cwpline.house.pw.swap>等着换，哨站备用[fuel] [n]</cwpline.house.pw.swap>
+  <cwpline.house.pw.nospare>没有能换的，买或做[fuel]放进哨站的柜子</cwpline.house.pw.nospare>
+  <cwpline.house.pw.fuel>[what]没有燃料，[who]</cwpline.house.pw.fuel>
+  <cwpline.house.pw.rods.player>燃料棒要你放，船员不管哨站的反应堆</cwpline.house.pw.rods.player>
+  <cwpline.house.pw.rods.crew>管反应堆的人会放燃料棒</cwpline.house.pw.rods.crew>
+  <cwpline.house.pw.rods.none>船上也没有燃料棒</cwpline.house.pw.rods.none>
+  <cwpline.house.pw.broken>[what]坏了，[who]</cwpline.house.pw.broken>
+  <cwpline.house.pw.repairing>[name] 在修</cwpline.house.pw.repairing>
+  <cwpline.house.pw.waitrepair>等着修</cwpline.house.pw.waitrepair>
+  <cwpline.house.pw.off.crew>[what]关着，管反应堆的人会打开</cwpline.house.pw.off.crew>
+  <cwpline.house.pw.off.player>[what]关着，要你打开</cwpline.house.pw.off.player>
+  <cwpline.house.pw.stopped>[what]有燃料但没在发电，去看那个房间有没有氧气、有没有泡水，或它是不是被关掉</cwpline.house.pw.stopped>
+  <cwpline.house.pw.numbers>能供 [run]、用电 [load] kW[charge]</cwpline.house.pw.numbers>
+  <cwpline.house.pw.charge>（电池充电另外要 [kw]）</cwpline.house.pw.charge>
+  <cwpline.house.pw.minutes>，电池还能撑约 [n] 分钟</cwpline.house.pw.minutes>
+  <cwpline.house.pw.some>有些设备</cwpline.house.pw.some>
+  <cwpline.house.pw.device>[item]（[room]）[more]</cwpline.house.pw.device>
+  <cwpline.house.pw.more>等 [n] 台</cwpline.house.pw.more>
+  <cwpline.house.pw.buy>可以装 [set]，从设备目录买</cwpline.house.pw.buy>
+  <cwpline.house.pw.research>要先研究 [research]，才能装 [set]</cwpline.house.pw.research>
+  <cwpline.house.pw.needmore>要加发电设备</cwpline.house.pw.needmore>
+  <cwpline.house.pw.off>先关掉 [off]</cwpline.house.pw.off>
+  <cwpline.house.pw.or>[a]，或[b]</cwpline.house.pw.or>
+  <cwpline.house.pw.marks>[n] 马克</cwpline.house.pw.marks>
+  <cwpline.house.pw.item>[item] ×[n]（[price]）</cwpline.house.pw.item>
+  <cwpline.house.row.oxygen>氧气</cwpline.house.row.oxygen>
+  <cwpline.house.row.fuel>燃料</cwpline.house.row.fuel>
+  <cwpline.house.row.left>，连备用的还能用约 [n] 分钟</cwpline.house.row.left>
+  <cwpline.house.row.dispensers>供氧机</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>发电机</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]：[n] 台[machine]要换[item]（最低 [low]%[left]）</cwpline.house.row.due>
+  <cwpline.house.row.fetch>[name] 去换了</cwpline.house.row.fetch>
+  <cwpline.house.row.nospare>没有能换的，买或做[item]放进哨站的柜子</cwpline.house.row.nospare>
+  <cwpline.house.row.spares>[kind]：哨站备用[item] [have]/[want][left]</cwpline.house.row.spares>
+  <cwpline.house.row.carry>从船上搬</cwpline.house.row.carry>
+  <cwpline.house.row.nonespare>船上没有多的</cwpline.house.row.nonespare>
+  <cwpline.house.row.buy>[why]，买或做[item]</cwpline.house.row.buy>
+  <cwpline.house.row.kinds>有些东西</cwpline.house.row.kinds>
+  <cwpline.house.row.stock>库存：家里补不到[what]，要买或带回来</cwpline.house.row.stock>
+  <cwpline.house.row.water>进水：[n] 间，[rooms]</cwpline.house.row.water>
+  <cwpline.house.row.welding>[name] 在补漏</cwpline.house.row.welding>
+  <cwpline.house.row.leaks>[n] 个漏洞等着补</cwpline.house.row.leaks>
+  <cwpline.house.row.pumping>抽水机在抽</cwpline.house.row.pumping>
+  <cwpline.house.row.nopump>哨站没有能动的抽水机，装一台或先让它有电</cwpline.house.row.nopump>
+  <cwpline.house.row.broken>设备：[n] 件要修，最差的是[item]（[room]）[pct]%</cwpline.house.row.broken>
+  <cwpline.house.row.repairing>[name] 在修</cwpline.house.row.repairing>
+  <cwpline.house.row.residents>哨站居民在修</cwpline.house.row.residents>
 </infotexts>

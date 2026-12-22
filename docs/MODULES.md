@@ -88,7 +88,7 @@ Used by: Combat/Turrets, Dev, Logistics/CombatGear, Logistics/Outfit
 | `PlayerFirstVerdict` | Why a bot may not take an item (Free: it may). |  |
 | `PlayerQuestion` | A question put to a player before something is done with his money or his body (2.23.0): an answer counts only for exactly what was asked (`Subject`) and only for a while. Silence is never a yes. |  |
 | `PowerBook` | The rules on `PowerFacts`. |  |
-| `PowerFacts` | One power system's numbers (kW; stored: kW·min). |  |
+| `PowerFacts` | One power system's numbers (kW). |  |
 | `PowerOption` | One kind of source that can be bought: its power, its price, how many may still be placed. |  |
 | `PowerVerdict` | What is the matter with a power system (one verdict: the first that applies, see `PowerBook.Judge`). |  |
 | `PurchaseLine` | One line of a purchase: what, where, how many, at what price. |  |
@@ -595,6 +595,7 @@ Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domai
 | `SpeechLevel` | How much the bots say (\<Speech level>): nothing, only what matters, also reports, or everything. |  |
 | `Talk` | How much a line matters; the speech level decides which kinds are said. |  |
 | `Topic` | What a line is about: muted one by one with \<Speech mute>, counted in cwp_status. |  |
+| `Worded` | A phrase in the console's Traditional Chinese and in the speech language. A plain string (a name, a number) is the same in both. |  |
 
 Uses: Crew/Awareness, Crew/Identity, Crew/Situation, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
@@ -1244,7 +1245,7 @@ What is broken and how bad it is; leaks, fires, doors, the reactor and repairs.
 
 Uses: Board/Domains, Board/Execution, Board/Incidents, Board/Jobs, Board/Leases, Board/Risk, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, DamageControl/SealGuard, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/Equipment, Logistics/Stock, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Work/RosterSweep
 
-Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Exploration/Hazards, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Stock, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/SubAlert, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Exploration/Hazards, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/PowerWiring, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Stock, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/SubAlert, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### DamageControl/Dispatch
 
@@ -1480,7 +1481,7 @@ Used by: App, App/Domains, Dev, Logistics/Cleaning, Logistics/Departure, Logisti
 | `HouseWeight` | The rows' weights, in the order of answers at home (SPEC-2.23.0 §2): a source adds or takes a few points for how bad it is, and never reaches the next one. |  |
 | `Household` (3 files) | The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 5 alarm, 10 power, 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties, 510 purchase, 520 wiring. The rows of this package are in Household.Rows.cs, what is said and shown in Household.Say.cs. | 家務清單, tick, reset |
 | `StationHands` | Idle people of our own station lending a hand with a station chore (2.23.0, \<HomeFixes stationhands>): one objective for one dweller who has no workstation and is idling, below every order and emergency of theirs, withdrawn at any alert. They never touch the sub, a player's things, medicine or weapons (`MayTouch`). | 哨站幫手, tick, reset |
-| `StationPower` (3 files) | 哨站用電 (2.23.0): every 5 s while docked at home the station's power systems are read and judged; a settled change of the verdict is one console line and one sentence, a player who opens a power device of the station hears it at most once a minute, and the household list and the starved loads' answers (Dispatch.PowerFeed) read the last verdict. |  |
+| `StationPower` (5 files) | 哨站用電 (2.23.0): every 5 s while docked at home the station's power systems are read and judged; a settled change of the verdict is one console line and one sentence, a player who opens a power device of the station hears it at most once a minute, and the household list and the starved loads' answers (Dispatch.PowerFeed) read the last verdict. |  |
 | `SubWatch` (3 files) | 留船值班 (SPEC §4): while docked at home one bot holds the Keep lease, a tether aboard the sub (the reactor, fires, leaks); the station gate then lets everyone else work in the station. A reactor warden tethered aboard counts as the watch (one tether per bot), so no Keep offer is published then. |  |
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Board/Ship, Combat/Roles, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Reactor, Domain/Home, Domain/Machines, Domain/Scheduling, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Medical/Casualty, Medical/FirstAid, Medical/Triage, Teamwork/Requests
@@ -1516,7 +1517,7 @@ Used by: App, App/Outcomes, App/Reports, Dev, Logistics/BulkHaul, Logistics/Comb
 | `AIObjectiveWireUp` | One new device wired (2.23.0, `PowerWiring`): fetch a new wire and the tool the panels ask for, stand at the device for a moment, then at the junction box, and connect both ends there. Until that moment nothing is changed, so an order, an alarm or an injury on the way costs only the trip. |  |
 | `PowerWiring` (4 files) | 接線幫手 (2.23.0): the station's new devices without any wire as jobs of the home loop (kind Restock, HomeTask.Wire). What may be wired and to which box is PowerWiring.Judge.cs; one bot with the panels' skill fetches a wire and the tool from the station, looks at the device, then at the box, and connects both ends at once (`AIObjectiveWireUp`), so a trip cut short leaves nothing half wired. | 接線幫手, tick, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Journal, Board/Leases, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, Domain/Home, Domain/Scheduling, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/HomeLoop, Logistics/Supply
+Uses: Board/Chart, Board/Execution, Board/Journal, Board/Leases, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Home, Domain/Scheduling, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/HomeLoop, Logistics/Supply
 
 Used by: App, Teamwork/Requests
 

@@ -389,6 +389,7 @@ Not run in the game yet. Dock at your own Home & Harbor station, best with a gen
 | --- | --- |
 | The household list (`<HomeFixes household>`) | Once per docking `[CWP 母港] 家務清單：…` and one sentence on the radio; `!status` and `cwp_home` end with the numbered list, each row with 船員在做, 排隊 or 要你決定. |
 | The station's power (`<HomeFixes powersense>`) | `[CWP 電力] 哨站用電：…` when a verdict has held 10 s, later changes as `（不夠 → 夠）`. Compare 用電 with a junction box's load and 能供 with the generators you have. The recharge of a battery you just wired is in the brackets, not in 用電. |
+| A battery between the generator and the devices | `電過不來，隔著電池（充電率 50%）只送得到 238 kW…：把發電機直接接到後面的接線盒…`; the number should be close to the 供電 of the starved load's own line once the battery is empty. After a second generator on the same battery it must not say 夠了 while a device starves. |
 | A starved load without a reactor | `[CWP 電力] X 缺電（過載：…）→ 用電：供電不夠，…：可以裝 …` instead of `只回報（不是反應爐供電）`. |
 | Someone opens a generator, battery or junction box | The nearest crewmate says it, at most once a minute per player. |
 | The refuel swap | `酒精發電機 … 換上 …（花了 n 秒）`; no `沒換成（超過 150 秒）` while the bot tidies up. A bot kept away: `不換了（一直在做更急的事，換人）` and another one within seconds. |

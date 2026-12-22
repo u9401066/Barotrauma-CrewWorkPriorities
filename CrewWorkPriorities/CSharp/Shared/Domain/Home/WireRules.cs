@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         PlayersChoice,
         /// <summary>No junction box of the station near enough with a free place on a live grid.</summary>
         NoBox,
-        /// <summary>The grid's supply can't be told (it comes through a relay).</summary>
+        /// <summary>The grid's supply can't be told (it comes through a relay or a battery).</summary>
         Unknown,
         /// <summary>The grid would be overloaded.</summary>
         Overload,
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             WireMiss.NotReady => "壞了，或還沒固定好",
             WireMiss.PlayersChoice => "電池和反應爐怎麼接要你決定",
             WireMiss.NoBox => "附近沒有接著電、還有空位的接線盒",
-            WireMiss.Unknown => "電是從繼電器來的，算不出還剩多少",
+            WireMiss.Unknown => "電是從繼電器或電池來的，算不出還剩多少",
             WireMiss.Overload => "接上去會超載",
             WireMiss.Skill => "沒有人的電氣技能夠",
             _ => "哨站裡沒有電線或螺絲起子",
