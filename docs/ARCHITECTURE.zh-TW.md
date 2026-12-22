@@ -953,6 +953,38 @@ flowchart TD
 - **一小步一小步**：伺服器自己的噴灑器程式什麼都不塗，所以 CWP 呼叫 `Hull.CleanSection`：每 0.5 秒最多 32 格（兩個網路事件），每格分到噴灑器力道的一份。
 - **蟲巢是工作板的工作，不是家裡的工作**：害蟲會讓母港循環一直「有狀況」，不燒掉就一直來，所以入侵者只有害蟲時照做。優先度 40，高於換燃料和家裡的工作，低於傷患和修理。
 - **火焰是原版的**：bot 按住瞄準和開火；通風口每秒少「火焰傷害 × 0.01」、長回 1/60。焊槍燒滿的約 12 秒、不起火；噴火器約 4 秒、會起火，所以焊槍優先。
+## 由玩家決定的事（2.23.0）
+
+有三件事會讓玩家付出代價，所以由玩家決定，出廠值都和以前一樣。它們放在設定選單的「你決定」分頁（`SettingTab.Choices`），共用一條純規則
+`Domain/Home/PlayerQuestion`：回答只對問的那件事有效，而且會過期；沒回答永遠不算同意。
+
+**船員什麼時候會花玩家的錢、替他開刀，什麼會擋下來？**
+
+```mermaid
+flowchart TD
+    A["有事要決定：<br/>[CWP 採購] 清單或開刀計畫"] --> M{"Purchase mode=ask／<br/>Consent mode=ask、critical？"}
+    M -->|"off／lie（出廠值）"| O["和 2.22.10.2 一樣：只建議／<br/>在病床旁就算同意"]
+    M -->|是| Q["問一次：說一句，<br/>並私訊完整清單／傷勢"]
+    Q -->|"沒回答：5 分／2 分"| X["什麼都不做"]
+    Q -->|"!不買、!不開刀"| X
+    Q -->|"!買、!開刀"| C{"是對的人，而且清單、價格<br/>或術式都沒變？"}
+    C -->|沒有權限／不是病人| X
+    C -->|變了或太舊| Q
+    C -->|是| D["用他的錢呼叫 PurchaseItems／<br/>工作交給工作板"]
+```
+
+- **代為採購**（`Logistics/Purchase`、`<Purchase>`，關）。在有商店賣「家裡補不到的東西」的地方，每次停靠問一次，取代原本的建議句。
+  `Domain/Home/PurchaseRules` 把清單裁到每次停靠的 `cap`，以及最有錢的付款人留下 `keep` 之後付得出的數目，順序是救命、燃料、材料。
+  只有 `Compat.Purchase` 會呼叫原版的 `CargoManager.PurchaseItems`；只列商店選單真的賣的（聲望、解鎖、庫存扣掉已訂的、商人還活著）。
+  誰能回答用原版自己的判斷 `CampaignMode.AllowedToManageWallets`。付錢的是打 `!買` 的人：先扣自己的錢包，不夠的扣船隊帳戶。
+  貨在下一回合開始時產生。**沒有 `auto`：**伺服器上 `GetWallet(null)` 會丟例外，而且一定先扣某位客戶端自己的錢包，
+  沒人看著的採購等於沒問就花一位玩家的錢。CWP 從不直接改餘額。
+- **開刀同意**（`Medical/Surgery/Surgery.Consent.cs`、`<Consent>`，`lie`）。這一關排在 Neurotrauma 和安全的每一關之後、手術排上工作板之前，
+  派工時再問一次。簽章是每一項術式加部位；變少的計畫算同意過，變多就重問。只有病人自己說的算；昏迷的人照以前救；已經動刀的一定縫好。
+- **接線幫手**（`Logistics/PowerWiring`、`<HomeFixes wiring>`，關）。我們哨站裡一條線都沒有的裝置變成一件家裡的工作（`HomeTask.Wire`）：
+  打 `!接線`，或這一回合裝上 60 秒後自動。不接的理由在 `Domain/Home/WireRules`。一個兩邊面板技能都夠的 bot 帶一條新電線，
+  在接線盒旁一次接好兩端，用的是原版改線的呼叫和網路事件，所以中途被叫走什麼都沒改。電網的加總是一個只讀的小檢查
+  （運轉中的反應爐和發電機，對上現在的負載，充電也算）；哨站完整的帳是 `StationPower` 的。`StationAlarm.On` 時停手。
 
 ## 下層呼叫上層
 
@@ -1066,6 +1098,7 @@ flowchart TD
 | 下沉時壓載照補、空氣和水壓通報、空氣需求（2.22.0） | `DamageControl/SealGuard/SealGuard.Sinking.cs`；`Teamwork/SubAlert/SubAlert.Air.cs`；`DamageControl/Dispatch/Dispatch.AirNeed.cs` |
 | 母港心跳、家裡的工作、留船值班、休息、`cwp_home`（2.22.1） | `Logistics/HomeLoop` |
 | 聊天要東西、送東西、加工台缺料（2.22.1） | `Teamwork/Requests`；文法和比對：`Domain/Home/ChatRequest.cs`、`ItemMatch.cs` |
+| 玩家的回答 `!買` `!開刀` `!接線`、代為採購、開刀同意、接線幫手（2.23.0） | `Teamwork/Requests/PlayerRequests.Decisions.cs`；`Logistics/Purchase`、`Medical/Surgery/Surgery.Consent.cs`、`Logistics/PowerWiring`；共用的提問：`Domain/Home/PlayerQuestion.cs` |
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
 | 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
 | 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |

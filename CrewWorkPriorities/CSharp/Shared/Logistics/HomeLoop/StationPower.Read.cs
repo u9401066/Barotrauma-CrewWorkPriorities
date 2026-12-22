@@ -77,6 +77,26 @@ namespace CrewWorkPriorities
             return list.OrderByDescending(s => PowerBook.Above(s.Facts.Load, s.Facts.Running)).ThenByDescending(s => (int)s.Verdict).ThenByDescending(s => s.ShortKw).ToList();
         }
 
+        /// <summary>
+        /// What the sources wired to <paramref name="grid"/> give at most now and what it draws, charging included (kW), by the same
+        /// count as the verdicts: the wiring help's overload check (PowerWiring.Headroom). A battery is no source here. False: no grid.
+        /// </summary>
+        internal static bool Capacity(GridInfo grid, out float running, out float draw)
+        {
+            running = draw = 0f;
+            if (grid == null) { return false; }
+            groups.Clear();
+            systems.Clear();
+            foreach (var p in Powered.PoweredList) { Join(p); }
+            var lost = new PowerSystem();
+            foreach (var p in Powered.PoweredList) { Count(p, null, lost); }
+            var g = Root(GroupOf(grid));
+            (running, draw) = (g.Running, g.Load + g.Recharge);
+            groups.Clear();
+            systems.Clear();
+            return true;
+        }
+
         /// <summary>What every source on it would give together (kW).</summary>
         private static float Sources(PowerSystem s) => s.Facts.Running + s.Facts.Dry + s.Facts.Down + s.Facts.Loose;
 

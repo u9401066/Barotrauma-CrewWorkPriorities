@@ -53,9 +53,11 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Fixes.Requests.On || !Config.Enabled || !Config.IsAuthority || sender == null || string.IsNullOrEmpty(text)) { return null; }
+                if (!Config.Enabled || !Config.IsAuthority || sender == null || string.IsNullOrEmpty(text)) { return null; }
                 // 2.22.7 S7-13 (<HomeFixes widthfold>): the grammar folds full-width itself (NFKC does nothing on the dedicated server).
                 if (!ChatGrammar.TryParse(text, out var req, Fixes.WidthFold.On)) { return null; }
+                // 2.23.0 K5: an answer to the crew's own question is read with the item requests off too.
+                if (!Fixes.Requests.On && !IsDecision(req.Verb)) { return null; }
                 bool vanillaNamed = VanillaNamed(text, req.Addressee);
                 var named = BotNamed(req.Addressee);
                 if (vanillaNamed && named == null) { return null; }
@@ -74,12 +76,12 @@ namespace CrewWorkPriorities
         /// <summary>cwp_home bring &lt;item&gt; [n] from the console (the host, single player included): a request for the host's character.</summary>
         public static string FromConsole(string args, Character host)
         {
-            if (!Fixes.Requests.On) { return "[CWP 玩家要求] <HomeFixes requests> 關著（2.22.0：不受理）"; }
             if (host == null) { return "[CWP 玩家要求] " + Lines.Get("request.nochar", "要有角色才能叫人。"); }
             string line = (args ?? "").Trim();
             if (line.Length == 0) { return "[CWP 玩家要求] " + HelpText(); }
             string command = line[0] == '!' || line[0] == '！' ? line : "!拿 " + line;
             if (!ChatGrammar.TryParse(command, out var req, Fixes.WidthFold.On)) { return $"[CWP 玩家要求] 看不懂：{line}"; }
+            if (!Fixes.Requests.On && !IsDecision(req.Verb)) { return "[CWP 玩家要求] <HomeFixes requests> 關著（2.22.0：不受理）"; }
             try { Handle(req, host, null, BotNamed(req.Addressee)); }
             catch (Exception e)
             {

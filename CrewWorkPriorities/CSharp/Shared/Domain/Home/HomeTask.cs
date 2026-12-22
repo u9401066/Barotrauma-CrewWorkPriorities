@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         Return,
         /// <summary>Clean a dirty room (2.23.0 K3; kind Restock, chore class). A fixed number: other packages append too.</summary>
         Clean = 20,
+        /// <summary>2.23.0 K5: wire a new device in the station to the nearest junction box (kind Restock; its own number, so packages adding tasks don't clash).</summary>
+        Wire = 50,
     }
 
     /// <summary>The fixed facts of each home task: its word, its label and the class its offers get.</summary>
@@ -49,6 +51,7 @@ namespace CrewWorkPriorities
             HomeTask.Tidy => "哨站收納",
             HomeTask.Return => "帶回船上",
             HomeTask.Clean => "打掃",
+            HomeTask.Wire => "幫新裝置接電",
             _ => "無",
         };
 

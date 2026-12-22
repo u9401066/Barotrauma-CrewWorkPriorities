@@ -886,6 +886,21 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   0 to 0.5 is above the user's degree of success: a hand below the tool's skill burns slower. (Ref R231, R233)
 - **Vanilla's flame tools take oxygen tanks as fuel, and explode.** Their required contained item lists `oxygensource`, and
   a use effect blows the tank up one second later: never load one for a bot. (Ref R233)
+## Buying and rewiring from code (2.23.0)
+
+- **On a server a purchase needs a client, and that client pays first.** `MultiPlayerCampaign.GetWallet(null)` throws.
+  `TryDeductFunds` takes the client's own wallet, then, if `AllowedToManageWallets` (ManageMoney, ManageCampaign, the owner;
+  anyone when nobody able to act has it), the bank for the rest. In single player there is one bank and no client. (Ref R251)
+- **`CargoManager.PurchaseItems` checks little.** It takes the store's price, pays line by line and drops unpaid lines from the
+  list it was given; it checks neither the stock, the reputation, an unlock nor the merchant: the store menu and
+  `ServerRead` do. The menu's purchases also need the buyer within 250 px of the merchant, unless the server allows remote
+  campaign interactions. (Ref R250)
+- **Bought goods come at the next round's start**, in crates in the main sub's cargo room (`CreatePurchasedItems` in
+  `StartGame`), unless the buyer may have and asks for immediate delivery. (Ref R250)
+- **A rewiring is three writes and three events.** The server takes a player's change with `Wire.TryConnect` (its end, a node at
+  the item, a wire event), then `Connection.TryAddLink`, per end, and one event per panel. With both ends on, the wire
+  leaves the inventory by itself. A junction box's power pin is declared as an output, and takes either direction. A bot
+  that has the panel's skill can't be shocked: `DegreeOfSuccess` is then at least 0.5. (Ref R253)
 
 ## Server
 

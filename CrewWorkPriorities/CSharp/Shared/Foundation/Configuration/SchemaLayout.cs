@@ -105,6 +105,8 @@ namespace CrewWorkPriorities
             // 2.23.0 (K3, SPEC-2.23.0 §3): cleaning dirty rooms at home and burning out vent nests are new behaviour (false: no CWP
             // code for it runs). HomeFixes' Logistics tab; both apply at once (read every step).
             "homefixes.cleaning", "homefixes.nests",
+            // 2.23.0 K5 (SPEC-2.23.0 §5): the wiring help (default false: nothing is wired; tab Choices, applies at once).
+            "homefixes.wiring",
         };
 
         /// <summary>
@@ -155,6 +157,8 @@ namespace CrewWorkPriorities
             // damage control's (as recovery's switches above).
             ["actuatorfixes.labels"] = SettingTab.Board,
             ["incidentfixes.checklist"] = SettingTab.Damage,
+            // 2.23.0 K5: beside <Purchase> and <Consent>.
+            ["homefixes.wiring"] = SettingTab.Choices,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>
@@ -246,6 +250,8 @@ namespace CrewWorkPriorities
             Put(SettingTab.Logistics, "Supplies", "Storage", "Pockets", "Precious", "Empties", "FloorSweep", "Lending", "Outfit", "GearFixes",
                 "Home", "HomeFixes", "HomePort", "HomeRequests", "HomeStock", "StationFixes", "Departure", "Escort", "Sites",
                 "SiteWork", "Mining", "Trail", "Helm", "Carry", "Readiness", "Lights", "Refuel", "Tidy", "StockFixes");
+            // 2.23.0 K5: what the player decides.
+            Put(SettingTab.Choices, "Purchase", "Consent");
             Put(SettingTab.Comms, "Speech", "Logging", "Audit", "RuntimeFixes");
             // Neurotrauma's section names its own tab (SettingsSection.Tab, Integrations/Neurotrauma; a mod's name stays out of here, R26).
             Put(SettingTab.Compat, "Integrations", "ContentFixes", "SafetyFixes");

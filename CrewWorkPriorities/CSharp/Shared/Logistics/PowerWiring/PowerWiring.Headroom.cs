@@ -1,0 +1,31 @@
+// 2.23.0 K5 (SPEC-2.23.0 §5): whether a grid can take another load. The numbers are StationPower's (K1): one count of what the
+// station's sources give and its devices draw. Read only.
+using Barotrauma.Items.Components;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The wiring's overload check (2.23.0).</summary>
+    internal static partial class PowerWiring
+    {
+        /// <summary>
+        /// Whether the grid at <paramref name="box"/> can take <paramref name="need"/> more kW (None: it can; Unknown, Overload),
+        /// with what its sources give at most (NaN: not known) and what it draws now, charging included. Fed through a relay it
+        /// isn't known: a relay breaks above its own limit.
+        /// </summary>
+        private static WireMiss Headroom(Connection box, float need, out float supply, out float load)
+        {
+            if (!StationPower.Capacity(box.Grid, out supply, out load) || HasRelay(box.Grid)) { supply = float.NaN; }
+            return need > 0f ? WireRules.Grid(supply, load, need) : WireMiss.None;
+        }
+
+        /// <summary>A relay gives power into the grid.</summary>
+        private static bool HasRelay(GridInfo grid)
+        {
+            foreach (var c in grid.Connections)
+            {
+                if (c.IsOutput && c.Item?.GetComponent<RelayComponent>() != null) { return true; }
+            }
+            return false;
+        }
+    }
+}

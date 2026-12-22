@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
                 "戰後");
             // 2.22.10 (C0, SPEC-2.22.10 §4.4, §10.1): 出港 (the departure machine and the recall).
             // 2.23.0 (K3): 清潔 (dirty rooms), 蟲巢 (vent nests).
-            Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港", "清潔", "蟲巢");
+            // 2.23.0 (K5): 接線 (the wiring help).
+            Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港", "清潔", "蟲巢", "接線");
             // 2.22.10 (K4, DOCGEN's tag check): 不出艙 (the stay-inside window, Navigation/Return/StayInside) had no area.
             Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避", "不出艙");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");

@@ -394,6 +394,20 @@ trip, with a pet or an oil-stained machine room. The `infestvent` console comman
 | Round lines | `清潔：打掃 n 間…` and `蟲巢：燒掉 n 個…` in the round report. |
 
 `cwp_board check` group 哨站 adds 「通風口的蟲巢讀得到」: every vent at home answers the DLC reader.
+### Lines to look for in the first 2.23.0 rounds: the player's choices
+
+Only the pre-commit hook's selected checks ran; none of this has run in a game or on a server. The three choices are off as
+shipped: with the defaults none of the lines below appears. Turn one on in the settings window's tab "Your call".
+
+| What to try | Look for |
+| --- | --- |
+| `<Purchase mode="ask">`, dock where a store sells what the ledger can't get at home | `[CWP 採購] 問要不要買（5 分鐘內有效）：…；共 n 馬克，上限 …，至少留 …`; each player who may spend gets the list privately. `!buy` → `[CWP 採購] … 同意，買了 …；付 n 馬克（先扣他的錢包，不夠的扣船隊帳戶）`. Check that the wallet and the bank moved by exactly that, and that the crates are in the cargo hold after the next round starts. |
+| `!buy` after buying one of the things yourself in the store | "The list or a price has changed; nothing bought", and a new list. |
+| `!buy` by a player without the money permission; five minutes without an answer | "You may not spend the crew's money"; `[CWP 採購] 沒人回答，不買…`. |
+| `<Consent mode="ask">`, stand by the bed with an injury that needs surgery | `[CWP 手術] 問 … 同不同意開刀：…`; nothing starts before `!operate` → `… 同意開刀：…`; `!refuse` → `… 不要開刀：…`. Walk away during the operation: it closes up and stops, as before. |
+| `<Consent mode="critical">` with a death forecast | No question; the operation starts by the bed. |
+| `<HomeFixes wiring>`, put up a lamp or a machine in your station and type `!wire` next to it | `[CWP 接線] … 要幫 … 接電：排進去了`, then `[CWP 接線] B 把 … 接到 …（它要 n kW，…）`. Every client should see the wire, and the panel shows it after a rejoin. |
+| The same on a grid with too little power, on a battery, on something already wired | `[CWP 接線] 不幫 … 接電：接上去會超載（電源最多 …，現在用 …，它要 … kW）`, or the other reasons, and the answer in chat. |
 
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.

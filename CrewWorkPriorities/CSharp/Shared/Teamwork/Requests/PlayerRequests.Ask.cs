@@ -51,6 +51,7 @@ namespace CrewWorkPriorities
                 case RequestVerb.Bring: Bring(req, player, client, named); break;
                 case RequestVerb.Craft: Craft(req, player, client); break;
                 case RequestVerb.Need: Need(req, player, client, named); break;
+                default: Decide(req, player, client); break;
             }
         }
 

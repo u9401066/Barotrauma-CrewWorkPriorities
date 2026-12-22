@@ -141,6 +141,9 @@ namespace CrewWorkPriorities
             // 2.23.0 (K3): dirty rooms cleaned at home, vent nests burned out.
             Cleaning.Register(),
             Nests.Register(),
+            // 2.23.0 K5: what the player decides: buying the list, wiring new devices (the surgery consent is Surgery's).
+            Purchase.Register(),
+            PowerWiring.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

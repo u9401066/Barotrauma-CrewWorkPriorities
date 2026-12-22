@@ -19,7 +19,8 @@ here can matter to everyone who hosts with it.
 ## What to report privately
 
 - A way for a player who isn't the host to change the settings, run a `cwp_*` console command, or get more than the
-  chat requests (`!bring`, `!craft`, `!need`, `!cancel`, `!status`, `!help`) allow.
+  chat requests (`!bring`, `!craft`, `!need`, `!cancel`, `!status`, `!help`; 2.23.0: `!buy`, `!skip`, `!operate`, `!refuse`, `!wire`)
+  allow; above all, spending money without vanilla's permission, or answering for another player.
 - A chat line, an item or a settings file that crashes the host or makes CWP read or write files outside its own
   places (`ModConfigs/CrewWorkPriorities/settings.xml` and `settings.prev.xml`; `medical.txt`, `catalog.txt` and the
   board's `record_*.jsonl` written by console commands).

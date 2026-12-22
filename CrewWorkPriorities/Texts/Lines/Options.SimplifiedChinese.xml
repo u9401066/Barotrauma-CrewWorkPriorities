@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K5 bot lines and answers (SPEC-2.23.0 section 5): what the player decides (purchase, surgery consent, wiring help). Tags are "cwpline.&lt;id&gt;" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.purchase.ask>这里买得到 [n] 样缺的东西，共 [price] 马克。要买打 !买，不要打 !不买。</cwpline.purchase.ask>
+  <cwpline.purchase.list>采购清单：[items]。共 [price] 马克，由打 !买 的人付：先扣自己的钱包，不够的扣船队账户。货在下一回合开始时送到船上货舱。[min] 分钟内有效。</cwpline.purchase.list>
+  <cwpline.purchase.off>代为采购关着（设置菜单“你决定”分页可以改成询问）。</cwpline.purchase.off>
+  <cwpline.purchase.nothere>现在不能买：要停靠在有商店的地方，而且库存账要开着。</cwpline.purchase.nothere>
+  <cwpline.purchase.denied>你没有动用船队资金的权限，请有权限的人打 !买。</cwpline.purchase.denied>
+  <cwpline.purchase.nothing>现在没有要买的（不缺、这里没卖，或上限和要留的钱不够）。</cwpline.purchase.nothing>
+  <cwpline.purchase.changed>清单或价格变了，还没买。看过新的清单再打一次 !买。</cwpline.purchase.changed>
+  <cwpline.purchase.again>这是现在的清单，还没买。同意的话再打一次 !买。</cwpline.purchase.again>
+  <cwpline.purchase.poor>你付得出 [have] 马克，买完会少于要留的 [keep]，没买。</cwpline.purchase.poor>
+  <cwpline.purchase.failed>商店没有卖成，钱没有扣。</cwpline.purchase.failed>
+  <cwpline.purchase.done>买好了：[items]，付了 [price] 马克。货在下一回合开始时送到船上货舱。</cwpline.purchase.done>
+  <cwpline.purchase.skip>好，这次停靠不买。</cwpline.purchase.skip>
+  <cwpline.purchase.help>采购：!买 确认清单、!不买 跳过（!buy、!skip）。</cwpline.purchase.help>
+  <cwpline.consent.ask>[player]，要替你开刀处理[what]，可以吗？会先给止痛药，开的时候别离开病床旁。同意打 !开刀，不要打 !不开刀。</cwpline.consent.ask>
+  <cwpline.consent.lie>现在不用打指令：到病床或手术台旁就算同意，走开就停（设置菜单“你决定”分页可以改成先问）。</cwpline.consent.lie>
+  <cwpline.consent.nosurgery>现在 bot 不开刀。</cwpline.consent.nosurgery>
+  <cwpline.consent.noneed>你现在没有要开的刀。</cwpline.consent.noneed>
+  <cwpline.consent.again>先看一下要开什么刀（刚才问你的那句），同意的话再打一次 !开刀。</cwpline.consent.again>
+  <cwpline.consent.yes>收到，留在病床旁，有空的医官会来开刀。走开就会停。</cwpline.consent.yes>
+  <cwpline.consent.yes.bed>收到，请在 [min] 分钟内到病床或手术台旁，医官会在那里开刀。</cwpline.consent.yes.bed>
+  <cwpline.consent.no>好，不开。改变主意随时打 !开刀；昏倒了还是会救你。</cwpline.consent.no>
+  <cwpline.consent.running>已经在开刀了。要停就离开病床旁，会先缝好。</cwpline.consent.running>
+  <cwpline.consent.help>开刀前会问你：!开刀 同意、!不开刀 拒绝（!operate、!refuse）。</cwpline.consent.help>
+  <cwpline.decide.bare>这个指令后面不加东西：单独打 !买、!不买、!开刀、!不开刀 或 !接线。要东西请用 !拿。</cwpline.decide.bare>
+  <cwpline.decide.none>现在没有等你回答的问题。</cwpline.decide.none>
+  <cwpline.wiring.help>站在新装置旁边打 !接线（!wire），有电气技能的人会帮忙接电。</cwpline.wiring.help>
+  <cwpline.wiring.off>帮忙接线关着（设置菜单“你决定”分页可以打开）。</cwpline.wiring.off>
+  <cwpline.wiring.nothome>只在停靠自己的哨站时帮忙接线。</cwpline.wiring.nothome>
+  <cwpline.wiring.busy>现在有更急的事，等一下再打一次 !接线。</cwpline.wiring.busy>
+  <cwpline.wiring.nothing>旁边没有要接电的装置，请站近一点。</cwpline.wiring.nothing>
+  <cwpline.wiring.already>[device] 已经排进去了，有空的人就来接。</cwpline.wiring.already>
+  <cwpline.wiring.ok>收到，有电气技能的人会来帮 [device] 接电。</cwpline.wiring.ok>
+  <cwpline.wiring.gaveup>[device] 没接成，要请你自己接。</cwpline.wiring.gaveup>
+  <cwpline.wiring.done>[device] 接好电了，接到 [box]。</cwpline.wiring.done>
+  <cwpline.wiring.no.haswire>[device] 已经有电线了，我们不动接好的线。</cwpline.wiring.no.haswire>
+  <cwpline.wiring.no.locked>[device] 的面板锁着，或服务器不准改线。</cwpline.wiring.no.locked>
+  <cwpline.wiring.no.notready>[device] 坏了，或还没固定好。</cwpline.wiring.no.notready>
+  <cwpline.wiring.no.choice>[device] 是电池或反应堆，怎么接要你决定，请自己接。</cwpline.wiring.no.choice>
+  <cwpline.wiring.no.box>[device] 附近没有接着电、还有空位的接线盒。</cwpline.wiring.no.box>
+  <cwpline.wiring.no.unknown>最近的接线盒电是从继电器来的，算不出够不够 [device] 用，请自己接。</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.overload>[device] 接上去会超载，先加发电机或关掉别的装置。</cwpline.wiring.no.overload>
+  <cwpline.wiring.no.skill>没有人的电气技能够接 [device]。</cwpline.wiring.no.skill>
+  <cwpline.wiring.no.parts>哨站里没有可以拿的电线或螺丝刀，不能接 [device]。</cwpline.wiring.no.parts>
+</infotexts>

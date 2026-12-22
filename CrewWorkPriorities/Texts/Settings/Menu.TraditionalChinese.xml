@@ -89,4 +89,5 @@
   <cwpmenu.bind.nostart>LuaCs 的網路服務找不到建立訊息的方法</cwpmenu.bind.nostart>
   <cwpmenu.bind.nosend>LuaCs 的網路服務找不到送出訊息的方法</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>綁定時出錯：[why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>這一頁的事要你決定，出廠值都和以前一樣。採購：花的是打 !買 的人自己的錢，不夠才用船隊帳戶，每次都會先問。開刀：先問比較安心，但沒回答就不開，傷勢可能惡化。接線：省你的時間，但線是直直拉過去的，而且只接完全沒有線的裝置。</cwpmenu.choices.note>
 </infotexts>

@@ -2189,7 +2189,7 @@
   你會注意到的（說明寫在各開關旁）：
     · 庫存帳（<StockFixes ledger>）：目標照 D5（潛水衣＝船員＋1、每件 2 罐氧氣、2 罐滿的焊料）；在港口再依這團的用量 × 航程補足。
       做東西照 <HomeFixes craft>（現在海上也管，只在平靜時、不吃救命保留量、計畫做得出來才做）。藥品只計數，醫官做不出的才建議購買。
-    · 採購清單（<StockFixes advisebuy>）：停在有商店的港口（不是自己的站點），每次停靠說一次缺什麼，讀得到價格就附總價；CWP 從不替你買。
+    · 採購清單（<StockFixes advisebuy>）：停在有商店的港口（不是自己的站點），每次停靠說一次缺什麼，讀得到價格就附總價；要替你買得先開 <Purchase mode="ask">，而且你打「!買」才買（2.23.0）。
     · 用量紀錄（<StockFixes persist triphours keeptrips>）：ModConfigs/CrewWorkPriorities/campaigns/<存檔>_<種子>/ 下的 consumption.xml、trips.jsonl，
       只在房主電腦、不進存檔；讀不到的檔案那回合絕不覆寫。
     · 收納空間（<StockFixes storage>）：空位不到 10% 算滿、15% 才算有空位；能賣的多餘東西放到 cwp_storage sale <編號> 指定的待售櫃；
@@ -3554,13 +3554,18 @@
            焊槍每秒燒掉 10%（扣掉長回來的約 8%，長滿的約 12 秒）、不會起火，所以先用焊槍；噴火器快，但會起火，一定要有人掩護、4 公尺內沒有會爆炸的東西。
            等掩護最多 20 秒，沒有人就只用不會起火的工具、房間裡沒有害蟲時才自己燒。有人或會爆炸的東西在火焰的路上就放開扳機。
            警戒時不燒，但只剩蟲巢自己的害蟲時照燒（不燒它們一直來）。沒有工具、旁邊有會爆炸的東西時用無線電說一次。
-           F3：「[CWP 蟲巢] …的通風口有蟲巢…」「… 帶 焊槍 去燒…」「…的蟲巢清掉了」。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" />
+           F3：「[CWP 蟲巢] …的通風口有蟲巢…」「… 帶 焊槍 去燒…」「…的蟲巢清掉了」。
+       2.23.0：wiring="false"（功能開關，出廠值關；設定視窗「你決定」分頁）：幫新裝置接電：停靠自己的哨站時，這一回合新裝、一條線都沒有的裝置放了 60 秒沒人接，
+         或玩家在裝置旁邊打「!接線」（!wire），有電氣技能的 bot（工程師優先）從哨站拿一條全新的電線和螺絲起子，接到最近（1500 像素內）的接線盒。
+         兩端一次接好，中途被叫走就什麼都沒動。只接電源、不動任何已經有的線；不接並說原因的：已經有線、面板鎖著或伺服器不准改線、壞了或沒固定、
+         電池和反應爐（怎麼接要你決定）、附近沒有接著電又有空位的接線盒、電從繼電器來（算不出餘量）、會超載（電網的電源最多給的 < 現在的負載＋它要的，充電也算負載）、
+         技能不夠、哨站裡沒有電線或螺絲起子。玩家手上拿著電線時不自己去接。哨站遭襲時停手。F3：「[CWP 接線] …」。false＝原版（沒有人幫忙接）。 -->
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
        persist：把每趟用掉多少記在房主電腦上的檔案（不進存檔），讓目標量照這團的實際用量調整；false＝不讀不寫，用預設用量。改了下一回合生效。
-       advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格）；CWP 從不替你買；false＝不列。需要 ledger。
+       advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格）；除非開了 &lt;Purchase mode="ask"&gt; 並打「!買」，CWP 不替你買；false＝不列。需要 ledger。
        storage：收納有容量：櫃子快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale）；false＝只印「沒有地方收」。
          12-18 修正（同一個開關）：容量只算能用的一般空格（充氣架、充電座、冷藏、拿不到、上鎖、火場、輻射範圍的不算）；「滿了」那行寫「還差 N 格」、
          同種疊上還放得下幾件、最多的是什麼；待售櫃照「戰利品和衣物 → 原料 → 工具零件 → 救命類多出來的」順序，只收狀況 90% 以上的；
@@ -3593,6 +3598,28 @@
        （照手術台自己的槽位）、引流管 2、針照醫療包的數量、骨釘 1（只報告）加進庫存目標（加在後面，從不取代）；缺了依序搬、拿、做、建議買。
        F3 看「[CWP 庫存]」的手術耗材列。false＝2.22.10.1（沒有手術耗材的列）。 -->
   <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" triphours="1" keeptrips="200" />
+
+  <!-- 代為採購（2.23.0，設定視窗「你決定」分頁；出廠值 off＝和以前一樣只建議、不買）。
+       mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。
+         有權動用船隊資金的玩家打「!買」（!buy）才買，「!不買」（!skip）這次停靠不再問；5 分鐘沒回答就不買。
+         打 !買 時會重算一次：東西、數量、價格只要和問的時候不同，就不買、重新問。沒有問過就打 !買 也是先列清單。
+         錢：用原版的購買流程，先扣打 !買 的人自己的錢包，不夠的扣船隊帳戶（原版規則：ManageMoney、ManageCampaign 權限或房主；都沒人有權限時照原版放寬）。
+         貨：和在商店買一樣，下一回合開始時裝箱送到船上的貨艙。
+         沒有 auto：專用伺服器上原版一定要從某位玩家的錢包扣款（沒有客戶端就不能付），不能不問就花他的錢；寫 auto 會警告並當成 off。
+       cap：每次停靠最多花多少；清單先放救命的，再燃料，最後材料，放不下的裁掉。
+       keep：付錢的人付得出的錢（錢包＋他能動用的船隊帳戶）買完至少留多少，不夠就不買。
+       lifesaving：潛水衣、氧氣瓶、藥品、滅火器。fuel：燃料棒、電池、焊接燃料。materials：製作和手術材料。
+       要開著 <StockFixes ledger advisebuy>（自己哨站的清單還要 homelist）。F3：「[CWP 採購] …」。 -->
+  <Purchase mode="off" cap="1000" keep="3000" lifesaving="true" fuel="true" materials="false" />
+
+  <!-- 開刀同意（2.23.0，設定視窗「你決定」分頁）：bot 替醒著的玩家開刀前要不要問。
+       mode="lie"（出廠值，和以前一樣）：在病床或手術台旁（同一間、約 1.8 公尺內，躺不躺都算）就算同意。
+       mode="ask"：每次開刀前先問，只有病人自己打「!開刀」（!operate）才開，「!不開刀」（!refuse）10 分鐘內不再問；問題 2 分鐘有效，同意 4 分鐘內有效而且只算問的那幾項，
+         多一項或換部位會重新問。代價：沒回答就不開，傷勢可能惡化。
+       mode="critical"：預測會死的時候（死亡倒數在跑）不問，其他時候和 ask 一樣。
+       三種都一樣：昏倒的人不能回答，照以前救；Neurotrauma 的規則不變（要止痛或昏迷、要在病床或手術台旁）；玩家走開就停，先縫好。
+       F3：「[CWP 手術] 問 … 同不同意開刀」「… 同意開刀」「… 不要開刀」。 -->
+  <Consent mode="lie" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：lives、layers、risk、paths、events、deadletter、damageboard、jobs、shadowappraise、helmhold、poststakes；文中它們的說明只是行為說明，「false＝…」已不適用。
