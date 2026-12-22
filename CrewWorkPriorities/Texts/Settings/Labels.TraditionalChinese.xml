@@ -1091,6 +1091,11 @@
   <cwp.setting.carefixes.memokey.desc>適合治療的快取也看庫存和救護者身上的東西，給藥或手術進行中不用快取；不一致時先列出不同的東西。關：2.22.7 的快取。</cwp.setting.carefixes.memokey.desc>
   <cwp.setting.carefixes.arrestfirst>有人心跳停止時醫官先救</cwp.setting.carefixes.arrestfirst>
   <cwp.setting.carefixes.arrestfirst.desc>任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。關：砲位可能留住醫官。</cwp.setting.carefixes.arrestfirst.desc>
+  <!-- 2.23.0 K3: cleaning and vent nests -->
+  <cwp.setting.homefixes.cleaning>在家打掃房間</cwp.setting.homefixes.cleaning>
+  <cwp.setting.homefixes.cleaning.desc>停靠在自己的 Home &amp; Harbor 哨站時，髒到通風口會長蟲巢的房間由 bot 用噴灑器和清潔劑（乙醇）打掃，最髒的先；不動發電機和醫藥要留的量，不碰油漆過的牆。船員都在忙時，閒著的哨站居民可以幫忙。沒有噴灑器時排進庫存目標。關：原版，沒有人打掃。</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.nests>燒掉通風口的蟲巢</cwp.setting.homefixes.nests>
+  <cwp.setting.homefixes.nests.desc>船員看過的蟲巢（船上或自己哨站的通風口）由一個 bot 用焊槍（或噴火器）燒掉，另一個帶武器的人帶滅火器掩護；旁邊有會爆炸的東西、有人在火焰的路上、警戒中（蟲巢自己的害蟲除外）都不燒。關：原版，蟲巢由你處理。</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>執行器修正</cwp.section.actuatorfixes>
   <cwp.section.ammostock>彈藥庫存</cwp.section.ammostock>
   <cwp.section.armory>入侵配槍</cwp.section.armory>

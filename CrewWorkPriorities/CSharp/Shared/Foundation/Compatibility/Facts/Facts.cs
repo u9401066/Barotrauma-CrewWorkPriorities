@@ -61,6 +61,7 @@ namespace CrewWorkPriorities
             AfflictionAliases.Clear();
             Capabilities.Clear();
             HomeFacts.Clear();
+            VentFacts.Clear();
         }
     }
 }

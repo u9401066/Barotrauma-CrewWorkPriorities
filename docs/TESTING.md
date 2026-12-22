@@ -366,6 +366,22 @@ in someone's hands; every runner took the very copy that was judged), NT 契約 
 and skill hints read from Neurotrauma), and 手術 gains the table prep check `物資規則說 B 能拿，整備卻找不到`.
 `[CWP 自檢] 手術耗材列…` right after a settings reload is not printed any more: the check waits for the next count.
 
+### Lines to look for in the first 2.23.0 rounds: cleaning and nests
+
+Offline checks only; never run in the game. Dock at your own Home & Harbor station (4 modules or more for nests) after a
+trip, with a pet or an oil-stained machine room. The `infestvent` console command (a cheat of the DLC) makes a nest at once.
+
+| What changed (switch) | Look for |
+| --- | --- |
+| Dirty rooms are cleaned (`<HomeFixes cleaning>`) | `[CWP 清潔] 要打掃 n 間，最髒 …`, then `X 打掃 room：髒度 0.31 → 0.02（…門檻 0.2），24 秒、清潔劑 18%`. Watch the wall: it clears patch by patch, painted walls keep their paint. The sprayer is back in its cabinet. |
+| No sprayer, or no liquid to spare | `沒有噴灑器，…排進製作了` or `…要你買或做一個`; `沒有能用的清潔劑（乙醇：船上 n 瓶、要留 k，…）`: the bottles kept are never used. |
+| A resident helps | After 20 s with no free crew: `船員都在忙，哨站的 X 幫忙打掃 room`, only with the station's own sprayer and liquid. |
+| Vent nests are burned out (`<HomeFixes nests>`) | `[CWP 蟲巢] … 的通風口有蟲巢`, `X 帶 焊槍 去燒 …`, `Y 去掩護 X`, `… 的蟲巢清掉了`. A full nest takes a skilled welder about 12 s. Nobody fires with a person or a tank in the line. |
+| What only you can solve | `先不清：沒有能噴火的工具…` or `旁邊有會爆炸的 …，請先搬走`, once on the radio. |
+| Round lines | `清潔：打掃 n 間…` and `蟲巢：燒掉 n 個…` in the round report. |
+
+`cwp_board check` group 哨站 adds 「通風口的蟲巢讀得到」: every vent at home answers the DLC reader.
+
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.
 

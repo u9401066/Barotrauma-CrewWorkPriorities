@@ -864,6 +864,63 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 
 近似：A-10.12 到 A-10.14 在 [A 清單](#近似清單a-清單)。
 
+## 打掃和通風口蟲巢（2.23.0）
+
+Home & Harbor：回合在自己的哨站開始、離上次停靠至少過了一個世界步時，髒房間的通風口可能長蟲巢，蟲巢再放出害蟲。`Logistics/Cleaning`
+裡的兩個功能分別處理原因和結果：`Cleaning`（`<HomeFixes cleaning>`）和 `Nests`（`<HomeFixes nests>`）。它們只透過 `VentFacts` 認識 DLC，
+由它的轉接程式填（`HomeAndHarbor.Infestation.cs`，用反射）；沒有 DLC 時兩個都不做事。
+
+**打掃和燒蟲巢讀什麼、改什麼、經過誰？**
+
+```mermaid
+flowchart LR
+    HH["Home & Harbor<br/>InfestableVentComponent"] -->|反射| AD["HomeAndHarbor.Infestation.cs"]
+    AD --> VF["VentFacts<br/>門檻 0.2／0.5、污漬 1/20、通風口狀態"]
+    HULL["原版 Hull<br/>髒度、污漬"] --> CL["Cleaning<br/>該掃的房間，最髒的先"]
+    VF --> CL
+    VF --> NE["Nests<br/>知道的蟲巢"]
+    ST["SupplySource、TakeGate、<br/>StockLedger、Harbor"] -->|"什麼能拿、<br/>什麼要留"| CL
+    ST --> NE
+    CL -->|HomeTask.Clean| HJ["HomeJobs，restock 類"]
+    CL -->|"20 秒沒有人有空"| SH["StationHands<br/>閒著的居民"]
+    NE -->|"NestBurn、NestGuard"| BJ["BoardJobs，job 類"]
+    HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
+    SH --> CR
+    BJ --> BN["AIObjectiveBurnNest 和<br/>AIObjectiveGuardNest"]
+    CL --> HO["家務清單的列"]
+    NE --> HO
+```
+
+**船員照什麼順序處理蟲巢，什麼時候停？**
+
+```mermaid
+flowchart TD
+    S["有船員看過那間"] --> A{"警戒、失火、淹水或召回？"}
+    A -->|"是，而且不只是蟲巢的害蟲"| W["等：先不清"]
+    A -->|否| T{"有噴火的工具、旁邊沒有會爆炸的？"}
+    T -->|沒有| P["無線電說一次，家務清單寫出來"]
+    T -->|有| B["一個人去燒：拿工具，焊槍優先"]
+    B --> G["一個帶武器的人帶滅火器掩護"]
+    G --> C{"20 秒內有人掩護？"}
+    C -->|"沒有：工具會起火，或房間有害蟲"| F["放棄，1 分鐘後再試，之後更久"]
+    C -->|"有，或用焊槍且沒有害蟲"| L{"火焰路上沒有人和會爆炸的？"}
+    L -->|"25 秒都有"| F
+    L -->|沒有| H["燒到蟲巢不見"]
+    H -->|"8 秒沒變小"| F
+    H --> D["工具放回櫃子：清掉了"]
+    A -.->|"途中每秒再問"| H
+```
+
+- **房間什麼時候該掃**（`Domain/Home/DirtRules.cs`）：髒度＝平均髒度＋污漬數 ÷ 20，和 DLC 自己的門檻比。哨站裡通風口會長巢的房間從一半開始
+  （會再髒的，也就是有寵物或這次停靠淹過水的，從四分之一）；家裡其他房間到整個門檻才掃。DLC 從不弄髒停靠的船、也不在船上長巢：
+  原版找物品時不算接在一起但種類不同的船。
+- **不用掉別人的量**：清潔劑（原版是乙醇）也是燃料和藥材。開過的瓶子先用；整瓶的只用超過各方要留的（船上：整備清單加醫官的份、庫存帳目標、
+  醫療包；哨站：機器的備品目標）。裝著油漆的噴灑器和油漆過的牆不碰。
+- **沒有噴灑器**就多一個庫存目標（`StockTargets.Settings.House`）：現有的計畫會去做，做不了的在採購清單上。
+- **一小步一小步**：伺服器自己的噴灑器程式什麼都不塗，所以 CWP 呼叫 `Hull.CleanSection`：每 0.5 秒最多 32 格（兩個網路事件），每格分到噴灑器力道的一份。
+- **蟲巢是工作板的工作，不是家裡的工作**：害蟲會讓母港循環一直「有狀況」，不燒掉就一直來，所以入侵者只有害蟲時照做。優先度 40，高於換燃料和家裡的工作，低於傷患和修理。
+- **火焰是原版的**：bot 按住瞄準和開火；通風口每秒少「火焰傷害 × 0.01」、長回 1/60。焊槍燒滿的約 12 秒、不起火；噴火器約 4 秒、會起火，所以焊槍優先。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -979,6 +1036,7 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
 | 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
 | 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
+| 打掃髒房間、燒掉通風口蟲巢（2.23.0，`<HomeFixes cleaning nests>`） | `Logistics/Cleaning`；算式：`Domain/Home/DirtRules.cs`；DLC 的事實：`Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`，經由 `Foundation/Compatibility/Facts/VentFacts.cs` |
 | 傷兵狀態機（2.22.0，`<CareFixes casualtymachine>`） | `Domain/Machines/CasualtyMachine.cs`（規格）、`Medical/Casualty/Casualty.Machine.cs` |
 | 可能隨遊戲版本變動的原版介面、載入時的綁定那一行 | `Foundation/Compatibility/Compat.cs`、`Bindings.cs` |
 

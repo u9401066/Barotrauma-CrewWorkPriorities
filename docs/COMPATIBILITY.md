@@ -158,7 +158,7 @@ missing ids are named in the round-start `[CWP 整合]` / `[CWP 相容]` lines.
 | Enhanced Armaments (*switch*) | 2764968387 | 1.46 | the adapter code (armour, weapon and ammunition roles) and a medical pack |
 | HaloWeapons (*switch*) | 2613399046 | 1.2 | the adapter code (`hemostaticfoam`) |
 | Deep Sea Warfare (*switch*) | 3147664299 | 1.1.41 | a medical pack (`combatmedicalkit`) |
-| Home & Harbor (DLC, *switch*) | 3714450 | 2026-12 | the dwellers' machines (resource generators, pens) and outpost pests |
+| Home & Harbor (DLC, *switch*) | 3714450 | 2026-12 | the dwellers' machines (resource generators, pens) and outpost pests; since 2.23.0 the infestation rule and the vents' nests (read by reflection; a changed member is one red line and both features stay off) |
 | Enhanced Immersion (*switch*) | 2968896556 | 1.0.27 | detection and report only |
 | Complete Global Darkness (*switch*) | 2874526487 | 1.0.6 | detection and report only |
 | Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | a medical pack |

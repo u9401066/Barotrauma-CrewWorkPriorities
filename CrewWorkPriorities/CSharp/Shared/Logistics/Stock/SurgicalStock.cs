@@ -272,6 +272,8 @@ namespace CrewWorkPriorities
             {
                 if (row.Count == null || row.Count.Target.Kind != StockKind.Material || Fixes.StockSurgical.On || countedOn) { continue; }
                 string key = row.Count.Target.Key;
+                // 2.23.0 K3: the household's own rows (the cleaning's sprayer) aren't surgical.
+                if (StockTargets.Settings.House.FindIndex(c => c.Key == key) >= 0) { continue; }
                 if (configured.FindIndex(c => c.Key == key) < 0) { problems.Add($"手術耗材列關著，庫存帳還在數 {row.Label}（關掉要等於 2.22.10.1）"); }
             }
             var rules = MedicalKnowledge.SurgeryRules;

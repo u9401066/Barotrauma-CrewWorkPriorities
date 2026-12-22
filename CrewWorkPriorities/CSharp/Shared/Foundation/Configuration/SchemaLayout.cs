@@ -99,6 +99,9 @@ namespace CrewWorkPriorities
             // <HomeStock append> is an observed module switch (a Feature on HomeStock's Logistics tab, default false).
             "carefixes.urgentonly", "carefixes.cutinarrest", "carefixes.makeroom", "carefixes.prepurgent",
             "carefixes.propofol", "carefixes.surgerycraft", "carefixes.clinic", "stockfixes.surgical", "stockfixes.homelist",
+            // 2.23.0 (K3, SPEC-2.23.0 §3): cleaning dirty rooms at home and burning out vent nests are new behaviour (false: no CWP
+            // code for it runs). HomeFixes' Logistics tab; both apply at once (read every step).
+            "homefixes.cleaning", "homefixes.nests",
         };
 
         /// <summary>

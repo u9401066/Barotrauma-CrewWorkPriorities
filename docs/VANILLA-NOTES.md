@@ -867,6 +867,26 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   multiplier), and `int.MaxValue` where the location has no outpost. CWP only reads it: it never heals or pays.
   (Ref R168, R169)
 
+## Dirt, sprayers and vent nests (2.23.0)
+
+- **A bot's sprayer cleans nothing.** The server's `Sprayer.Use` only returns true; the client applies colour or cleaning
+  only for the character it controls and sends the changed sections. The liquid is still used up on the server (the use
+  effect: ethanol 0.75 per second). CWP therefore calls `Hull.CleanSection` on the server. (Ref R232)
+- **`Hull.CleanSection` also wears down stains.** Every decal over the section loses strength / (its size in 10,000 px,
+  1 to 25); at 0.001 or less the hull drops it at its next update, so `DecalCount` falls. It takes paint off too, whatever
+  the colour. (Ref R232)
+- **What it costs.** Each call walks all sections of the hull for its mean dirtiness. Changed sections go out in groups of
+  16, one event a group, at most every 0.5 s and only with a client near; all decals of a hull in one event. (Ref R232)
+- **`Hull.AverageDirtiness` counts only sections in the wall's own dirt colour,** so a painted section is never dirty.
+- **Home & Harbor dirties and infests only the station,** never the docked sub: `Submarine.GetItems(true)` and
+  `GetHulls(true)` leave out connected subs of another type. Both happen on arrival: dirt when the outpost is entered, nests
+  when the round starts, so what is clean at departure starts the next visit clean. (Ref R230)
+- **A repair tool's flame reaches a vent only while a nest is in it** (the component then adds a wall-category body). Any
+  repair tool with FireDamage counts; a tool cutting structures would damage the wall behind. A tick fails when a throw of
+  0 to 0.5 is above the user's degree of success: a hand below the tool's skill burns slower. (Ref R231, R233)
+- **Vanilla's flame tools take oxygen tanks as fuel, and explode.** Their required contained item lists `oxygensource`, and
+  a use effect blows the tank up one second later: never load one for a bot. (Ref R233)
+
 ## Server
 
 - **When every player is down and nobody can respawn, the round ends after 120 seconds.** "Down" is vanilla's

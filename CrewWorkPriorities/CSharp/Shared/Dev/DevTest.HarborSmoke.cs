@@ -30,6 +30,7 @@ namespace CrewWorkPriorities
             HarborDeparture();
             HarborHandover();
             CanisterSmoke();
+            VentReader();
         }
 
         /// <summary>

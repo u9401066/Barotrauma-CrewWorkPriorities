@@ -63,22 +63,52 @@ namespace CrewWorkPriorities
 
             /// <summary>
             /// 2.22.10.2 K5: the targets in force become <see cref="Configured"/> followed by <paramref name="extra"/> (SurgicalStock's
-            /// rows; none: the configured list itself). A row whose key a configured target has already is left out (the
+            /// rows; none: the configured list itself; 2.23.0: and the household's rows, <see cref="House"/>). A row whose key a configured target has already is left out (the
             /// player's own target wins). Called only when the surgical rows changed.
             /// </summary>
             internal static void WithExtra(List<StockTarget> extra)
             {
-                if (extra == null || extra.Count == 0)
+                lastExtra = extra;
+                if ((extra == null || extra.Count == 0) && House.Count == 0)
                 {
                     Targets = Configured;
                     return;
                 }
                 var list = new List<StockTarget>(Configured);
-                foreach (var t in extra)
+                void Append(List<StockTarget> rows)
                 {
-                    if (list.FindIndex(c => c.Key == t.Key) < 0) { list.Add(t); }
+                    foreach (var t in rows)
+                    {
+                        if (list.FindIndex(c => c.Key == t.Key) < 0) { list.Add(t); }
+                    }
                 }
+                if (extra != null) { Append(extra); }
+                Append(House);
                 Targets = list;
+            }
+
+            /// <summary>The surgical rows last appended (<see cref="WithHouse"/> keeps them).</summary>
+            private static List<StockTarget> lastExtra;
+
+            /// <summary>2.23.0 K3: the household's rows (the cleaning's sprayer), appended after the surgical ones; none by default.</summary>
+            internal static readonly List<StockTarget> House = new List<StockTarget>();
+
+            /// <summary>
+            /// 2.23.0 K3: the household's rows become <paramref name="rows"/>, and the targets in force are built again when that
+            /// changes them (or a settings load dropped them). Asked every few seconds; no change: nothing is built.
+            /// </summary>
+            internal static void WithHouse(List<StockTarget> rows)
+            {
+                bool same = rows.Count == House.Count;
+                for (int i = 0; same && i < rows.Count; i++)
+                {
+                    string key = rows[i].Key;
+                    same = House[i].Key == key && Targets.FindIndex(t => t.Key == key) >= 0;
+                }
+                if (same) { return; }
+                House.Clear();
+                House.AddRange(rows);
+                WithExtra(lastExtra);
             }
 
             /// <summary>One &lt;Target kind side per count extra craft life label item make&gt;; null (with a warning) when it can't be one.</summary>

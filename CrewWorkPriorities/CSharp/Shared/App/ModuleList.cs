@@ -136,6 +136,9 @@ namespace CrewWorkPriorities
             PlayerRequests.Register(),
             StockTargets.Register(),
             Harbor.Register(),
+            // 2.23.0 (K3): dirty rooms cleaned at home, vent nests burned out.
+            Cleaning.Register(),
+            Nests.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

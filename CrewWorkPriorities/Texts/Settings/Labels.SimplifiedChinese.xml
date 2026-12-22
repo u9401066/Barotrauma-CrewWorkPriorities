@@ -1091,6 +1091,11 @@
   <cwp.setting.carefixes.memokey.desc>适合治疗的缓存也看库存和救护者身上的东西，给药或手术进行中不用缓存；不一致时先列出不同的东西。关：2.22.7 的缓存。</cwp.setting.carefixes.memokey.desc>
   <cwp.setting.carefixes.arrestfirst>有人心跳停止时医官先救</cwp.setting.carefixes.arrestfirst>
   <cwp.setting.carefixes.arrestfirst.desc>任何人（玩家或 bot）心跳停止时，最好的医官离开炮位去急救，也不派不救命的制作。关：炮位可能留住医官。</cwp.setting.carefixes.arrestfirst.desc>
+  <!-- 2.23.0 K3: cleaning and vent nests -->
+  <cwp.setting.homefixes.cleaning>在家打扫房间</cwp.setting.homefixes.cleaning>
+  <cwp.setting.homefixes.cleaning.desc>停靠在自己的 Home &amp; Harbor 哨站时，脏到通风口会长虫巢的房间由 bot 用喷洒器和清洁剂（乙醇）打扫，最脏的先；不动发电机和医药要留的量，不碰油漆过的墙。船员都在忙时，闲着的哨站居民可以帮忙。没有喷洒器时排进库存目标。关：原版，没有人打扫。</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.nests>烧掉通风口的虫巢</cwp.setting.homefixes.nests>
+  <cwp.setting.homefixes.nests.desc>船员看过的虫巢（船上或自己哨站的通风口）由一个 bot 用焊枪（或喷火器）烧掉，另一个带武器的人带灭火器掩护；旁边有会爆炸的东西、有人在火焰的路上、警戒中（虫巢自己的害虫除外）都不烧。关：原版，虫巢由你处理。</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>执行器修正</cwp.section.actuatorfixes>
   <cwp.section.ammostock>弹药库存</cwp.section.ammostock>
   <cwp.section.armory>入侵配枪</cwp.section.armory>
