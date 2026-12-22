@@ -3,7 +3,6 @@
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <cwpline.purchase.ask>这里买得到 [n] 样缺的东西，共 [price] 马克。要买打 !买，不要打 !不买。</cwpline.purchase.ask>
   <cwpline.purchase.list>采购清单：[items]。共 [price] 马克，由打 !买 的人付：先扣自己的钱包，不够的扣船队账户。货在下一回合开始时送到船上货舱。[min] 分钟内有效。</cwpline.purchase.list>
-  <cwpline.purchase.off>代为采购关着（设置菜单“你决定”分页可以改成询问）。</cwpline.purchase.off>
   <cwpline.purchase.nothere>现在不能买：要停靠在有商店的地方，而且库存账要开着。</cwpline.purchase.nothere>
   <cwpline.purchase.denied>你没有动用船队资金的权限，请有权限的人打 !买。</cwpline.purchase.denied>
   <cwpline.purchase.nothing>现在没有要买的（不缺、这里没卖，或上限和要留的钱不够）。</cwpline.purchase.nothing>
@@ -15,7 +14,6 @@
   <cwpline.purchase.skip>好，这次停靠不买。</cwpline.purchase.skip>
   <cwpline.purchase.help>采购：!买 确认清单、!不买 跳过（!buy、!skip）。</cwpline.purchase.help>
   <cwpline.consent.ask>[player]，要替你开刀处理[what]，可以吗？会先给止痛药，开的时候别离开病床旁。同意打 !开刀，不要打 !不开刀。</cwpline.consent.ask>
-  <cwpline.consent.lie>现在不用打指令：到病床或手术台旁就算同意，走开就停（设置菜单“你决定”分页可以改成先问）。</cwpline.consent.lie>
   <cwpline.consent.nosurgery>现在 bot 不开刀。</cwpline.consent.nosurgery>
   <cwpline.consent.noneed>你现在没有要开的刀。</cwpline.consent.noneed>
   <cwpline.consent.again>先看一下要开什么刀（刚才问你的那句），同意的话再打一次 !开刀。</cwpline.consent.again>
@@ -24,10 +22,8 @@
   <cwpline.consent.no>好，不开。改变主意随时打 !开刀；昏倒了还是会救你。</cwpline.consent.no>
   <cwpline.consent.running>已经在开刀了。要停就离开病床旁，会先缝好。</cwpline.consent.running>
   <cwpline.consent.help>开刀前会问你：!开刀 同意、!不开刀 拒绝（!operate、!refuse）。</cwpline.consent.help>
-  <cwpline.decide.bare>这个指令后面不加东西：单独打 !买、!不买、!开刀、!不开刀 或 !接线。要东西请用 !拿。</cwpline.decide.bare>
   <cwpline.decide.none>现在没有等你回答的问题。</cwpline.decide.none>
   <cwpline.wiring.help>站在新装置旁边打 !接线（!wire），有电气技能的人会帮忙接电。</cwpline.wiring.help>
-  <cwpline.wiring.off>帮忙接线关着（设置菜单“你决定”分页可以打开）。</cwpline.wiring.off>
   <cwpline.wiring.nothome>只在停靠自己的哨站时帮忙接线。</cwpline.wiring.nothome>
   <cwpline.wiring.busy>现在有更急的事，等一下再打一次 !接线。</cwpline.wiring.busy>
   <cwpline.wiring.nothing>旁边没有要接电的装置，请站近一点。</cwpline.wiring.nothing>
@@ -44,4 +40,10 @@
   <cwpline.wiring.no.overload>[device] 接上去会超载，先加发电机或关掉别的装置。</cwpline.wiring.no.overload>
   <cwpline.wiring.no.skill>没有人的电气技能够接 [device]。</cwpline.wiring.no.skill>
   <cwpline.wiring.no.parts>哨站里没有可以拿的电线或螺丝刀，不能接 [device]。</cwpline.wiring.no.parts>
+  <cwpline.decide.unclear>没看懂，什么都没做。</cwpline.decide.unclear>
+  <cwpline.decide.chat>同意要由本人在聊天里打，控制台分不出是谁打的。什么都没做。</cwpline.decide.chat>
+  <cwpline.purchase.how>要买：只打 !买，前后不加别的字；不要：!不买。</cwpline.purchase.how>
+  <cwpline.consent.how>同意开刀：只打 !开刀，前后不加别的字；不要：!不开刀。</cwpline.consent.how>
+  <cwpline.consent.nochat>[player]，开刀前要先问你，但聊天要求关着、收不到你的回答，所以你醒着时不开刀。</cwpline.consent.nochat>
+  <cwpline.wiring.how>要接线：站在装置旁边，只打 !接线。</cwpline.wiring.how>
 </infotexts>

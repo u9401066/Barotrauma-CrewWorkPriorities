@@ -209,7 +209,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string Request(Character player)
         {
-            if (!Fixes.HomeWiring.On) { return Lines.Get("wiring.off", "幫忙接線關著（設定選單「你決定」分頁可以打開）。"); }
             if (!HomeScope.Joined || HomeScope.Station == null) { return Lines.Get("wiring.nothome", "只在停靠自己的哨站時幫忙接線。"); }
             if (!Open || !HomeJobs.Takes(WorkKind.Restock)) { return Lines.Get("wiring.busy", "現在有更急的事，等一下再打一次 !接線。"); }
             var device = At(player);

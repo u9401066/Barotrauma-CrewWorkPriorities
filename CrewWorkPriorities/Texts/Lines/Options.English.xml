@@ -3,7 +3,6 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.purchase.ask>We can buy [n] things we are short of here, [price] mk in all. Type !buy to buy them, !skip not to.</cwpline.purchase.ask>
   <cwpline.purchase.list>Shopping list: [items]. [price] mk in all, paid by whoever types !buy: from their own wallet first, the rest from the crew bank. The goods are in the sub's cargo hold when the next round starts. Good for [min] minutes.</cwpline.purchase.list>
-  <cwpline.purchase.off>Buying for you is off (set it to Ask on the "Your call" tab of the settings).</cwpline.purchase.off>
   <cwpline.purchase.nothere>Can't buy now: we must be docked where there is a store, with the stock ledger on.</cwpline.purchase.nothere>
   <cwpline.purchase.denied>You may not spend the crew's money. Someone who may must type !buy.</cwpline.purchase.denied>
   <cwpline.purchase.nothing>Nothing to buy now (nothing missing, not sold here, or not within the limit and the money to keep).</cwpline.purchase.nothing>
@@ -15,7 +14,6 @@
   <cwpline.purchase.skip>All right, nothing bought this time in port.</cwpline.purchase.skip>
   <cwpline.purchase.help>Shopping: !buy to agree to the list, !skip not to.</cwpline.purchase.help>
   <cwpline.consent.ask>[player], may I operate on you for [what]? You get a painkiller first; stay by the bed while I do. Type !operate to agree, !refuse not to.</cwpline.consent.ask>
-  <cwpline.consent.lie>No need to type: being by the bed or operating table is your agreement, walking away ends it (the "Your call" tab of the settings can make us ask first).</cwpline.consent.lie>
   <cwpline.consent.nosurgery>The bots don't operate now.</cwpline.consent.nosurgery>
   <cwpline.consent.noneed>There is nothing to operate on you for now.</cwpline.consent.noneed>
   <cwpline.consent.again>Read first what the operation is (the question just asked), then type !operate again to agree.</cwpline.consent.again>
@@ -24,10 +22,8 @@
   <cwpline.consent.no>All right, no operation. Type !operate if you change your mind; if you pass out we will still save you.</cwpline.consent.no>
   <cwpline.consent.running>The operation is under way. To stop it, leave the bed; you are closed up first.</cwpline.consent.running>
   <cwpline.consent.help>You are asked before an operation: !operate to agree, !refuse not to.</cwpline.consent.help>
-  <cwpline.decide.bare>Nothing goes after this command: type just !buy, !skip, !operate, !refuse or !wire. To ask for an item use !bring.</cwpline.decide.bare>
   <cwpline.decide.none>No question is waiting for your answer.</cwpline.decide.none>
   <cwpline.wiring.help>Type !wire next to a new device and someone with the electrical skill wires it.</cwpline.wiring.help>
-  <cwpline.wiring.off>Wiring help is off (the "Your call" tab of the settings turns it on).</cwpline.wiring.off>
   <cwpline.wiring.nothome>We only wire while docked at our own station.</cwpline.wiring.nothome>
   <cwpline.wiring.busy>Something more urgent is going on; type !wire again in a while.</cwpline.wiring.busy>
   <cwpline.wiring.nothing>No device that needs power is near you; stand closer.</cwpline.wiring.nothing>
@@ -44,4 +40,10 @@
   <cwpline.wiring.no.overload>[device] would overload the grid. Add a generator or switch something off first.</cwpline.wiring.no.overload>
   <cwpline.wiring.no.skill>Nobody has the electrical skill to wire [device].</cwpline.wiring.no.skill>
   <cwpline.wiring.no.parts>There is no wire or screwdriver to take in the station; [device] can't be wired.</cwpline.wiring.no.parts>
+  <cwpline.decide.unclear>Not understood; nothing was done.</cwpline.decide.unclear>
+  <cwpline.decide.chat>A yes must be typed in chat by the player himself; the console can't tell who typed it. Nothing was done.</cwpline.decide.chat>
+  <cwpline.purchase.how>To buy: type just !buy, with nothing before or after it. Not to: !skip.</cwpline.purchase.how>
+  <cwpline.consent.how>To agree to the operation: type just !operate, with nothing before or after it. Not to: !refuse.</cwpline.consent.how>
+  <cwpline.consent.nochat>[player], I have to ask you before an operation, but chat requests are off and I can't get your answer, so I won't operate while you are awake.</cwpline.consent.nochat>
+  <cwpline.wiring.how>To have a device wired: stand next to it and type just !wire.</cwpline.wiring.how>
 </infotexts>

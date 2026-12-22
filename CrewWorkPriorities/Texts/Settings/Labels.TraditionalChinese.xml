@@ -203,7 +203,7 @@
   <cwp.setting.stockfixes.persist>記錄消耗</cwp.setting.stockfixes.persist>
   <cwp.setting.stockfixes.persist.desc>把每趟用掉多少記在房主電腦上的檔案（不進存檔），讓目標量照這團的實際用量調整。關：不讀不寫，用預設用量。下一回合生效。</cwp.setting.stockfixes.persist.desc>
   <cwp.setting.stockfixes.advisebuy>建議購買</cwp.setting.stockfixes.advisebuy>
-  <cwp.setting.stockfixes.advisebuy.desc>船上補不到也做不出的東西列成建議購買清單，在有商店的港口附上價格。CWP 從不替你買。需要「庫存帳」。</cwp.setting.stockfixes.advisebuy.desc>
+  <cwp.setting.stockfixes.advisebuy.desc>船上補不到也做不出的東西列成建議購買清單，在有商店的港口附上價格。這只是清單：你開了「代為採購」並打 !買，船員才會買。需要「庫存帳」。</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>收納容量</cwp.setting.stockfixes.storage>
   <cwp.setting.stockfixes.storage.desc>櫃子有容量：快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃。關：只印「沒有地方收」。</cwp.setting.stockfixes.storage.desc>
   <cwp.setting.stockfixes.noplace>沒地方放的記憶共用</cwp.setting.stockfixes.noplace>
@@ -223,7 +223,7 @@
   <cwp.setting.stockfixes.surgical>手術耗材入庫存帳</cwp.setting.stockfixes.surgical>
   <cwp.setting.stockfixes.surgical.desc>縫線（一批 16 條）、每張手術台的麻醉氣瓶和透析器或濾毒濾芯、引流管、針、骨釘加進庫存目標（加在後面，不取代）；缺了就搬、拿、做或建議買。要開庫存帳。關：沒有手術耗材的列。</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.stockfixes.homelist>在家說下個港口要買什麼</cwp.setting.stockfixes.homelist>
-  <cwp.setting.stockfixes.homelist.desc>停在自己的站點時，每次停靠說一次下個港口要買什麼（站點有商店時附價格）。需要「建議購買」和「庫存帳」。CWP 從不替你買。關：只在有商店的港口說。</cwp.setting.stockfixes.homelist.desc>
+  <cwp.setting.stockfixes.homelist.desc>停在自己的站點時，每次停靠說一次下個港口要買什麼（站點有商店時附價格）。需要「建議購買」和「庫存帳」。這只是清單：你開了「代為採購」並打 !買，船員才會買。關：只在有商店的港口說。</cwp.setting.stockfixes.homelist.desc>
   <cwp.setting.stockfixes.bulkhaul>大批空罐用箱子搬</cwp.setting.stockfixes.bulkhaul>
   <cwp.setting.stockfixes.bulkhaul.desc>去處相同（拆解機、會充的架子、空罐箱）的一大批空罐，或你標記要拆、放進拆解箱的東西，用空箱子收齊、一次搬過去、一件一件放進去，箱子放回原處。機器裝滿後自己拆，不用人等。關：一趟一件。</cwp.setting.stockfixes.bulkhaul.desc>
   <cwp.setting.stockfixes.bulkmin>幾件以上用箱子</cwp.setting.stockfixes.bulkmin>
@@ -1246,7 +1246,7 @@
   <cwp.choice.unconscious>昏迷的</cwp.choice.unconscious>
   <cwp.choice.vanilla>原版</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>代為採購</cwp.setting.purchase.mode>
-  <cwp.setting.purchase.mode.desc>關（出廠值）：只說缺什麼，不買。詢問：停靠在有商店的地方時，列出缺的東西和總價問一次；有權動用船隊資金的人打 !買 才買，!不買 跳過。代價是錢：先扣打 !買 的人自己的錢包，不夠的扣船隊帳戶；貨在下一回合開始時送到船上貨艙。5 分鐘沒回答就不買；清單或價格變了會重新問。要開著「庫存帳」和「建議購買」。沒有全自動：伺服器上一定要扣某位玩家的錢包，沒有他同意就不該花。</cwp.setting.purchase.mode.desc>
+  <cwp.setting.purchase.mode.desc>關（出廠值）：只說缺什麼，不買。詢問：停靠在有商店的地方時，列出缺的東西和總價問一次；有權動用船隊資金、也收到清單的人單獨打 !買 才買，!不買 跳過。代價是錢：先扣打 !買 的人自己的錢包，不夠的扣船隊帳戶；貨在下一回合開始時送到船上貨艙。5 分鐘沒回答就不買；清單或價格變了會重新問。要開著「庫存帳」、「建議購買」和「玩家喊話要東西」（才會讀聊天）。沒有全自動：伺服器上一定要扣某位玩家的錢包，沒有他同意就不該花。</cwp.setting.purchase.mode.desc>
   <cwp.setting.purchase.cap>每次停靠最多花（馬克）</cwp.setting.purchase.cap>
   <cwp.setting.purchase.cap.desc>清單會裁到這個金額：先救命的，再燃料，最後材料。</cwp.setting.purchase.cap.desc>
   <cwp.setting.purchase.keep>付錢的人至少留（馬克）</cwp.setting.purchase.keep>
@@ -1258,7 +1258,7 @@
   <cwp.setting.purchase.materials>買材料</cwp.setting.purchase.materials>
   <cwp.setting.purchase.materials.desc>製作和手術用的材料。出廠值關：材料通常比較不急，會把上限用掉。</cwp.setting.purchase.materials.desc>
   <cwp.setting.consent.mode>醒著的玩家：不問就能開刀嗎</cwp.setting.consent.mode>
-  <cwp.setting.consent.mode.desc>到床邊就開（lie，出廠值，和以前一樣）：你在病床或手術台旁就算同意。詢問（ask）：每次開刀前先問，只有你自己打 !開刀 才開，!不開刀 拒絕；代價是沒回答就不開，傷勢可能惡化。只在危急時（critical）：死亡倒數在跑時不問，其他時候先問。昏倒的人沒辦法回答，照以前一樣救。走開都會停（先縫好）；Neurotrauma 的止痛和手術台規則都不變。</cwp.setting.consent.mode.desc>
+  <cwp.setting.consent.mode.desc>到床邊就開（lie，出廠值，和以前一樣）：你在病床或手術台旁就算同意。詢問（ask）：每次開刀前先問，只有你自己單獨打 !開刀 才開，!不開刀 拒絕；代價是沒回答就不開，傷勢可能惡化。只在危急時（critical）：死亡倒數在跑時不問，其他時候先問。昏倒的人沒辦法回答，照以前一樣救；癱瘓但醒著的人照樣會問。「玩家喊話要東西」關著時收不到回答，醒著就不開刀。走開都會停（先縫好）；Neurotrauma 的止痛和手術台規則都不變。</cwp.setting.consent.mode.desc>
   <cwp.setting.homefixes.wiring>幫新裝置接電</cwp.setting.homefixes.wiring>
   <cwp.setting.homefixes.wiring.desc>出廠值關。開：停靠自己的哨站時，這一回合新裝、完全沒有電線的裝置放了一分鐘沒人接，或你在旁邊打 !接線，有電氣技能的人就從哨站拿一條新電線，接到最近的接線盒。代價：線是直直拉過去的，不一定好看；用掉一條電線。不動任何接好的線；會超載、技能不夠、面板鎖著、電池和反應爐都不接，會說原因。</cwp.setting.homefixes.wiring.desc>
   <cwp.section.purchase>代為採購</cwp.section.purchase>

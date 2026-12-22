@@ -25,6 +25,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed class PlayerQuestion
     {
+        /// <summary>
+        /// A yes sooner than this after the question isn't an answer to it (s): a repeated or late message, or one typed before
+        /// the question was there to read.
+        /// </summary>
+        public const double ReadFor = 3.0;
+
         /// <summary>What was asked, as a signature ("" when nothing was).</summary>
         public string Subject { get; private set; } = "";
         /// <summary>When it was asked, and when it was answered (NaN: not).</summary>
@@ -44,12 +50,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The player answers. True: the answer counts, because the question is still open and still about
-        /// <paramref name="subject"/> (what would be done now).
+        /// The player answers. True: the answer counts, because the question is still open, still about
+        /// <paramref name="subject"/> (what would be done now) and, for a yes, was there to read (<see cref="ReadFor"/>).
         /// </summary>
         public bool Answer(bool yes, string subject, double now, double askFor)
         {
             if (State(subject, now, askFor, 0.0, 0.0) != QuestionState.Waiting) { return false; }
+            if (yes && now - AskedAt < ReadFor) { return false; }
             agreed = yes;
             AnsweredAt = now;
             return true;

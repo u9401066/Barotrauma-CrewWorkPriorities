@@ -129,11 +129,13 @@ the release range gate).
   themselves, never at an alarm. They never touch the ship, your things, medicine or weapons.
 - **"Your call", a new settings tab:**
   - Buying what is missing (`<Purchase mode="ask">`, off): docked at a store, the crew lists what it can't get at home and
-    the total. `!buy` buys exactly that list, `!skip` doesn't. The wallet of whoever types `!buy` pays first, the crew bank
-    the rest; the goods are in the cargo hold when the next round starts. There is a limit per docking and an amount to
-    keep, and a changed list or price is asked again.
-  - Consent to surgery (`<Consent mode="ask|critical">`): a conscious player is asked before each operation; only his own
-    `!operate` starts it, `!refuse` doesn't. As shipped (`lie`), being by the bed is consent, as before.
+    the total. `!buy` buys exactly that list, `!skip` doesn't; only the word typed alone counts, by someone who was
+    sent the list. The wallet of whoever types `!buy` pays first, the crew bank the rest; the goods are in the cargo
+    hold when the next round starts. There is a limit per docking and an amount to keep, and a changed list or price
+    is asked again.
+  - Consent to surgery (`<Consent mode="ask|critical">`): a conscious player is asked before each operation; only his
+    own `!operate`, typed alone, starts it, `!refuse` doesn't; paralysed but awake he is asked too. As shipped
+    (`lie`), being by the bed is consent, as before.
   - Wiring help (`<HomeFixes wiring>`, off): a new device in your station without any wire gets one to the nearest junction
     box, on `!wire` or by itself after a minute. Existing wiring is never touched; an overload, too little skill, batteries
     and reactors are refused with the reason.

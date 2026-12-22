@@ -54,6 +54,22 @@ namespace CrewWorkPriorities
                 Want("！拿 鋼 ５", RequestVerb.Bring, "鋼", 5, "", true);
                 Want("Brady；拿 鋼", RequestVerb.Bring, "鋼", 1, "Brady", null);
             }
+            // 2.23.0: a yes is only the bare word ("!don't buy" once bought); each line's reading, and none of them an item request.
+            void Answers(string line, DecisionKind kind, DecisionAbout about)
+            {
+                tried++;
+                var d = DecisionGrammar.Read(line);
+                if (d.Kind != kind || (kind != DecisionKind.None && d.About != about)) { bad.Add($"「{line}」→{d.Kind}/{d.About}（應為 {kind}/{about}）"); }
+                if (ChatGrammar.TryParse(line, out var asked, fold)) { bad.Add($"「{line}」→當成要東西了（{asked.Verb}）"); }
+            }
+            foreach (var line in new[] { "!buy", "!BUY ", "!買", "！買", "! 买" }) { Answers(line, DecisionKind.Yes, DecisionAbout.Purchase); }
+            foreach (var line in new[] { "!don't buy", "!do not buy", "!不買", "!不要 買", "!先不要 買", "Brady; don't buy" }) { Answers(line, DecisionKind.No, DecisionAbout.Purchase); }
+            foreach (var line in new[] { "!買 鋼 5", "!Brady buy", "!buy @Brady", "!\"buy\"", "!buy?", "!買 !不買", "!不要不買", "Brady; buy", "Brady; !buy" }) { Answers(line, DecisionKind.Unclear, DecisionAbout.Purchase); }
+            foreach (var line in new[] { "buy", "I will buy it", "\"!buy\"", "yes" }) { Answers(line, DecisionKind.None, DecisionAbout.None); }
+            foreach (var line in new[] { "!operate", "!開刀" }) { Answers(line, DecisionKind.Yes, DecisionAbout.Surgery); }
+            foreach (var line in new[] { "!don't operate", "!no operate", "!別 開刀", "!不要 開刀", "!不開刀", "!refuse" }) { Answers(line, DecisionKind.No, DecisionAbout.Surgery); }
+            Answers("!skip", DecisionKind.No, DecisionAbout.Purchase | DecisionAbout.Surgery);
+            Answers("!don't wire", DecisionKind.Unclear, DecisionAbout.Wiring);
             tried++;
             if (ChatGrammar.TryParse("hello", out var hello, fold) || !hello.IsNone) { bad.Add($"「hello」→當成指令了（{hello.Verb}）"); }
             // 2.22.1 review: a full-width "；" in ordinary chat reads as the "Name;" form without "!", which Chat handles only

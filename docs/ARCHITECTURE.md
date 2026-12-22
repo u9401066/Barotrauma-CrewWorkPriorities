@@ -1204,6 +1204,14 @@ Three choices cost the players something, so they are theirs: as shipped nothing
 tab "Your call" (`SettingTab.Choices`) and one pure rule, `Domain/Home/PlayerQuestion`: an answer counts only for exactly
 what was asked and only for a while; silence is never a yes.
 
+**A yes is only the bare word.** The answers have their own pure grammar, `Domain/Home/DecisionGrammar`; the item requests'
+grammar, which takes a bot's name and arguments around its verb, never reads them. A yes is a chat line that is exactly
+`!` and the word (width, case and outer spaces aside; the radio prefix `r;` is the channel). `!don't buy`, `!不要 買` are a
+no; `!買 鋼 5`, `!Brady buy`, `Brady; buy` do nothing and are answered with how to say it. A yes also needs the player to
+have been sent the question himself, at least 3 s before (a repeated or late message). A server's console takes no yes:
+commands sent by any player with console rights run there as the host. The words exist only while their choice is on and
+`<HomeFixes requests>` reads chat; otherwise the line is what it was in 2.22.10.2.
+
 **When does the crew spend a player's money or cut him open, and what stops it?**
 
 ```mermaid
@@ -1213,9 +1221,10 @@ flowchart TD
     M -->|yes| Q["Asked: a line, and privately<br/>the whole list / the injuries"]
     Q -->|"no answer: 5 min / 2 min"| X["Nothing done"]
     Q -->|"!skip, !refuse"| X
-    Q -->|"!buy, !operate"| C{"Right player, and list, prices<br/>or operations still the same?"}
+    Q -->|"exactly !buy, !operate"| C{"Right player, asked himself<br/>3 s ago or more, and list, prices<br/>or operations still the same?"}
+    Q -->|"anything around the word"| H["Nothing done,<br/>told how to answer"]
     C -->|"no permission / not the patient"| X
-    C -->|changed or too old| Q
+    C -->|"changed, too old, not sent to him"| Q
     C -->|yes| D["PurchaseItems by that player /<br/>the job goes to the board"]
 ```
 
@@ -1229,8 +1238,10 @@ flowchart TD
   first, so an unattended purchase would spend one player's money unasked. CWP never writes a balance.
 - **Consent** (`Medical/Surgery/Surgery.Consent.cs`, `<Consent>`, `lie`). The gate stands after every Neurotrauma and safety
   gate, before the operation is wanted on the board, and again at the grant. The signature is each operation with its limb;
-  a plan that shrank is covered, one that grew is asked again. Only the patient's own line counts; the unconscious are saved
-  as before; an operation begun is always closed.
+  a plan that shrank is covered, one that grew is asked again. Only the patient's own line counts; the unconscious
+  (vitality 0, or Neurotrauma's unconsciousness from 0.1, its own gate's test) are saved as before, the paralysed but awake
+  are asked. With chat requests off no answer can come, so nobody awake is operated on, and he is told. An operation begun
+  is always closed.
 - **Wiring help** (`Logistics/PowerWiring`, `<HomeFixes wiring>`, off). A device without any wire in our station becomes a home
   job (`HomeTask.Wire`): on `!wire`, or by itself 60 s after it was put up this round. `Domain/Home/WireRules` holds the
   refusals. One bot with both panels' skill brings a new wire and connects both ends in one step at the junction box, with
