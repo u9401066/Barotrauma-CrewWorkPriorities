@@ -3532,8 +3532,18 @@
            false＝原版（沒有這個行為：回合結束時不記；離港時照樣記）。2.22.10 起 stationadvice、widthfold、endtags 是功能開關（D-10.2）。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
        2.22.8：keepwatch="true"（12-18 遊戲紀錄 §3.1 8S-1）：留船值班不亂換人：值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。false＝2.22.7 的值班。
-       2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝原版（沒有這個行為：沒有哨站傷患的時限和讓開）。2.22.10 起是功能開關（D-10.2）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" />
+       2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝原版（沒有這個行為：沒有哨站傷患的時限和讓開）。2.22.10 起是功能開關（D-10.2）。
+       2.23.0：powersense="true"（12-21 遊戲紀錄）：哨站用電夠不夠和怎麼補：停靠時每 5 秒讀一次哨站的電網：發電機和反應爐最多能供多少、設備用多少（電池充電另外算）、燃料還能撐多久，
+           判斷是 沒燃料／不夠／充電太快／沒接線／停著／夠，並說怎麼補。要買設備時讀遊戲內容自己的設備目錄（Home &amp; Harbor），列出蓋得過缺口的最便宜組合：價格、材料、要先做的研究；沒有設備目錄就只說缺多少、可以先關掉什麼。
+           改變時說一次（撐住 10 秒才算），玩家打開哨站的發電機、電池、接線盒時說一次（每人最多 60 秒一次）；出事時不說。只建議：不買、不接線、不動開關和充電率。
+           F3：「[CWP 電力] 哨站（夠 → 不夠）用電：供電不夠，能供 400、用電 509 kW（電池充電另外要 300），全部開著也差 109 kW：可以裝 酒精發電機 ×1（…）」；
+           缺電的負載那行也改寫這個結論（原本只寫「只回報（不是反應爐供電）」）。近似：電池後面的設備算在同一個系統，不算電池充電率的上限；材料價用基本價；每個模組的上限當成還能放一個模組的量。
+         household="true"：家務清單：「!狀態」（!status）和 cwp_home 最後多一張清單：用電、氧氣、燃料、進水、壞掉的設備、空罐，照要緊的程度排，每件寫誰做：船員在做／排隊／要你決定，和怎麼做；
+           靠港安定後說一次最要緊的一件（F3：「[CWP 母港] 家務清單：…」）；要你決定的也寫進停靠摘要的「要你決定」。
+           兩個都是功能開關，false＝原版（沒有這個行為）。
+       2.23.0 修正（沒有開關）：在家停靠時，手上有工作板雜務（換燃料、換氧氣瓶、掃地…）的人，原版的「整理物品」不再搶先（12-21：接了哨站發電機換燃料的人去收東西 150 秒）；
+           讓重要設備沒電的空發電機優先度至少 45（一般是 &lt;Refuel priority&gt; 30）；換燃料的 150 秒只算真的在做的時間，被別的急事拖住 30 秒（維生 10 秒）就換人。 -->
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。

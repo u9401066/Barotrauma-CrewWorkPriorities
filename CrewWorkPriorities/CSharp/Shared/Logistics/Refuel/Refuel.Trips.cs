@@ -19,6 +19,19 @@ namespace CrewWorkPriorities
             if (machine?.Job != null) { machine.Job.State = null; }
         }
 
+        /// <summary>
+        /// 2.23.0 (K1, play 12-21: a station generator stood empty for 150 s with its swap granted, while its bot tidied up): the
+        /// holder has been busy with something no lease knows for longer than the preempt limit. No failure: the swap is put
+        /// down, the bot is kept off this machine for a moment and someone else is asked at once.
+        /// </summary>
+        private static void HandOn(Machine machine, Job job, double now)
+        {
+            const string why = "一直在做更急的事，換人";
+            if (job.Lease != null) { FailMemory.Note(job.Bot, job.Lease.Key, EndCause.Stalled, now, why, (float)(job.Objective.Critical ? CriticalPreempt : PreemptLimit)); }
+            Release(machine, job, why);
+            machine.CooldownUntil = now + UpdateInterval;
+        }
+
         /// <summary>A bot is on the way with this spare (no allocation: called per spare and machine).</summary>
         private static bool SpareTaken(Barotrauma.Item item)
         {

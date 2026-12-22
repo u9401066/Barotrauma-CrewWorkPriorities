@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
         {
             if (!stay.On || HomeScope.Station == null) { return ""; }
             string missing = Missing();
-            string decide = Decide();
+            string decide = Decide(full);
             string buy = BuyWords();
             var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0} 分" };
             if (full)
@@ -141,6 +141,14 @@ namespace CrewWorkPriorities
         private static string Missing()
         {
             var words = new List<string>();
+            StuckGaps(words);
+            foreach (var line in spareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
+            return string.Join("、", words.Distinct().Take(6));
+        }
+
+        /// <summary>The stock targets home can't fill, both sides ("潛水衣 6/9", or with what is lacking).</summary>
+        internal static void StuckGaps(List<string> words)
+        {
             summaryGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, summaryGaps);
             StockTargets.Gaps(HomeSide.Station, summaryGaps);
@@ -149,8 +157,6 @@ namespace CrewWorkPriorities
                 string label = g.Target.Label.Length > 0 ? g.Target.Label : g.Target.Kind.ToString();
                 words.Add(g.Lack.Length > 0 ? $"{label}（{g.Lack}）" : $"{label} {g.Have}/{g.Want}");
             }
-            foreach (var line in spareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
-            return string.Join("、", words.Distinct().Take(6));
         }
 
         /// <summary>Scratch: the purchase list's lines for the summary.</summary>
@@ -169,8 +175,11 @@ namespace CrewWorkPriorities
             return words;
         }
 
-        /// <summary>What only a player can decide: spent rods with no recycle path, spent tanks waiting for a shelf.</summary>
-        private static string Decide()
+        /// <summary>
+        /// What only a player can decide: spent rods with no recycle path, spent tanks waiting for a shelf; 2.23.0 K1
+        /// (&lt;HomeFixes household&gt;): in the docking line also the household list's rows (cwp_home and "!狀態" show the list).
+        /// </summary>
+        private static string Decide(bool full)
         {
             var words = new List<string>();
             // The stock targets count the spent rods every 5 s (<HomeFixes stock>); else the empties pass's last count.
@@ -180,13 +189,17 @@ namespace CrewWorkPriorities
             if (Empties.WaitingInPlace > 0) { words.Add($"空罐 {Empties.WaitingInPlace} 個在等充氣/充電架（哨站沒有會充的架子{LinkAdvice()}）"); }
             // 2.22.7 (12-18): the station's canisters (<HomeFixes stationadvice>) and the storage line (<StockFixes storage>), Harbor.Advice.cs.
             Advice(words);
+            if (!full) { Household.AddDecisions(words); }
             return string.Join("、", words);
         }
 
-        /// <summary>Once per stay: the watch (else a crew member at home) says the "還缺" part on the radio, if there is one.</summary>
+        /// <summary>
+        /// Once per stay: the watch (else a crew member at home) says the "還缺" part on the radio, if there is one. 2.23.0 K1:
+        /// not while the household list is on: its docking line says the one item that matters most, this one among them.
+        /// </summary>
         private static void SayMissing()
         {
-            if (stay.Said) { return; }
+            if (stay.Said || Fixes.HouseholdList.On) { return; }
             string missing = Missing();
             if (missing.Length == 0) { return; }
             stay.Said = true;

@@ -49,6 +49,7 @@ namespace CrewWorkPriorities
             if (!PowerFeed.On) { return; }
             var problems = new List<string>();
             PowerFeed.SelfCheck(problems);
+            StationPower.SelfCheck(problems);
             foreach (string problem in problems) { Check(problem, false); }
             if (problems.Count == 0) { Check("電力：斷線有修理工作、原因正確、過載不充電（繼電器只問不開由靜態規則 CWP120 檢查）", true); }
         }

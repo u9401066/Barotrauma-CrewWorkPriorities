@@ -45,7 +45,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 船外焊補]` |  | `DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs`, `DamageControl/Repairs/AIObjectiveOutsideWeld.cs`, `DamageControl/Repairs/WeldReach.Outside.cs` |
 | `[CWP 門]` |  | `DamageControl/Doors/DoorControl.Board.cs`, `DamageControl/Doors/DoorIntents.Board.cs`, `Navigation/Doorways/DoorGate.cs`, `Navigation/Doorways/DoorTouch.cs` |
 | `[CWP 關門]` |  | `DamageControl/Doors/AIObjectiveDoor.cs` |
-| `[CWP 電力]` |  | `App/Domains/PowerDomain.cs`, `DamageControl/Assessment/DamageControl.Starved.cs`, `DamageControl/Assessment/PowerFeed.Batteries.cs`, `DamageControl/Assessment/PowerFeed.Repairs.cs` and 1 more |
+| `[CWP 電力]` |  | `App/Domains/PowerDomain.cs`, `DamageControl/Assessment/DamageControl.Starved.cs`, `DamageControl/Assessment/PowerFeed.Batteries.cs`, `DamageControl/Assessment/PowerFeed.Repairs.cs` and 2 more |
 
 ## Medical
 
@@ -136,7 +136,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | --- | --- | --- |
 | `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` |
 | `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` and 4 more |
-| `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` |
+| `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
 | `[CWP 玩家要求]` |  | `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
 
 ## Movement
@@ -172,7 +172,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | Key | Printed in |
 | --- | --- | --- |
 | `[CWP 例外]` |  | `Dev/DevTest.LiveCheck.cs`, `Foundation/Diagnostics/ModLog.cs` |
-| `[CWP 整合]` | key | `Integrations/Integrations.cs` |
+| `[CWP 整合]` | key | `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/Integrations.cs` |
 | `[CWP 模組安全]` | key | `Foundation/Safety/ModList.cs`, `Foundation/Safety/SaveGuard.cs` |
 | `[CWP 相容]` | key | `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs`, `Foundation/Compatibility/Compat.Skips.cs` and 5 more |
 | `[CWP 設定]` | key | `App/CrewWorkPrioritiesPlugin.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 8 more |

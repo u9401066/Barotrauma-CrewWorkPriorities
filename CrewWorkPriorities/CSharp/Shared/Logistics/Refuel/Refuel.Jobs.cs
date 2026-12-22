@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public double Started;
             /// <summary>When the swap was last what the bot was actually doing.</summary>
             public double LastCurrent;
+            /// <summary>2.23.0 (K1): seconds the swap was what the bot was doing (the time limit counts these only), and when that was last looked at.</summary>
+            public double Worked, LookedAt;
             /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the 2.22.6 pick and its errand claim).</summary>
             public BoardLease Lease;
         }
@@ -68,7 +70,7 @@ namespace CrewWorkPriorities
                 o.Critical = critical;
                 // A top-up that became due meanwhile is an ordinary swap now (2.20.7).
                 if (state.Due) { o.Leaving = false; }
-                o.Urgency = critical ? CriticalPriority : o.Leaving ? TopUpPriority : Settings.Priority;
+                o.Urgency = critical ? CriticalPriority : o.Leaving ? TopUpPriority : OrdinaryPriority(machine, now);
                 if (!o.Swapped) { Executor.Trips.SetPriority(o, o.Urgency); }
                 // A top-up no longer wanted (the recall's grace is over, a fight, the station left): put down.
                 if (o.Leaving && !o.Swapped && !state.TopUp && !state.Due && o.Unneeded == null)
@@ -106,7 +108,7 @@ namespace CrewWorkPriorities
                 machine.Note = null;
                 return;
             }
-            float priority = critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority;
+            float priority = critical ? CriticalPriority : topUp ? TopUpPriority : OrdinaryPriority(machine, now);
             var need = NeedOf(critical);
             float level = state.Level;
             string what = WhatsIn(machine, state);
@@ -233,12 +235,12 @@ namespace CrewWorkPriorities
             }
             // Right before the swap the machine is asked again (2.20.7): a tank a player put in meanwhile isn't swapped out.
             var objective = new AIObjectiveRefuel(bot, manager, machine.Item, machine.Container, spare, i => Fits(machine, i.Prefab),
-                critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority, Settings.Priority, s => NotNeeded(machine, s, topUp))
+                critical ? CriticalPriority : topUp ? TopUpPriority : OrdinaryPriority(machine, now), Settings.Priority, s => NotNeeded(machine, s, topUp))
             { Critical = critical, Leaving = topUp, Reown = FuelDrawn(machine, spare) ? machine.Place : null };
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
-            var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now, Lease = lease };
+            var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now, LookedAt = now, Lease = lease };
             SetTrip(machine, job);
             // 2.21: an Errand lease, present by the swap's own test (at it, or pulled away less than its preempt limit).
             // 2.22.7: only off the board (jobswave2=false); a board grant is its own lease.
@@ -328,7 +330,15 @@ namespace CrewWorkPriorities
                 Log(machine.Place, $"{Label(machine.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒）", Color.LightGreen);
                 return;
             }
-            if (manager?.CurrentObjective == objective) { job.LastCurrent = now; }
+            // 2.23.0 (K1, play 12-21): a parked lease keeps its own clock (the board resumes or ends it); otherwise only the
+            // seconds the bot really worked at the swap count against the time limit.
+            if (job.Lease != null && job.Lease.State == LeaseState.Parked) { job.LastCurrent = now; }
+            else if (manager?.CurrentObjective == objective)
+            {
+                job.Worked += Math.Min(now - job.LookedAt, 2.0 * UpdateInterval);
+                job.LastCurrent = now;
+            }
+            job.LookedAt = now;
             var botSub = job.Bot.Submarine;
             string why = job.Bot.Removed || job.Bot.IsDead || !WorldState.IsAble(job.Bot) ? "無法行動"
                 : !MayGo(HomeScope.Available(job.Bot), botSub == machine.Sub, botSub != null && machine.Sub != null && botSub.IsConnectedTo(machine.Sub)) ? "船已經離開，過不去"
@@ -336,8 +346,12 @@ namespace CrewWorkPriorities
                 : manager == null || !manager.Objectives.Contains(objective) ? "改做更急的事"
                 : objective.Abandon ? "做不到"
                 : job.Lease == null && now - job.LastCurrent > (objective.Critical ? CriticalPreempt : PreemptLimit) ? "一直在做更急的事，換人"
-                : now - job.Started > JobTimeout ? $"超過 {JobTimeout:0} 秒" : null;
-            if (why == null) { return; }
+                : job.Worked > JobTimeout ? $"做了 {JobTimeout:0} 秒還沒換好" : null;
+            if (why == null)
+            {
+                if (now - job.LastCurrent > (objective.Critical ? CriticalPreempt : PreemptLimit)) { HandOn(machine, job, now); }
+                return;
+            }
             // A top-up is an idle bot's chore: taken off it by real work is no failure, it is offered again later.
             if (objective.Leaving && objective.Failure == null && !objective.Abandon && why != "無法行動")
             {

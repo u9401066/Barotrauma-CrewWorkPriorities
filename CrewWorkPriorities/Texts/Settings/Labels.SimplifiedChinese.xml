@@ -1050,6 +1050,10 @@
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牵绳范围内就算在岗，不管在做什么；原版清掉的值班目标会补回；战斗或淹水时不换值班。关：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>哨站伤患有医官或理由</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>在哨站受伤的玩家 30 秒内有医官到床边（船上或哨站的医疗室），或说明原因；玩家情况严重时值班的牵绳让开。关：原版（没有哨站伤患的时限，值班牵绳不让开）。</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.homefixes.powersense>哨站用电够不够和怎么补</cwp.setting.homefixes.powersense>
+  <cwp.setting.homefixes.powersense.desc>停靠自家哨站时每 5 秒比较哨站发电能供多少、设备用多少（电池充电另外算），说出哪里不对、怎么补：加燃料、修理、接电线、把充电率调低，或从设备目录买最便宜的发电机（写出价格、材料和要先做的研究；设备目录要有 Home &amp; Harbor）。玩家打开哨站的发电机、电池、接线盒时也会听到，最多每分钟一次。不会替你买、接线或开关任何东西。关：原版（没有这个行为）。</cwp.setting.homefixes.powersense.desc>
+  <cwp.setting.homefixes.household>家务清单</cwp.setting.homefixes.household>
+  <cwp.setting.homefixes.household.desc>「!状态」和 cwp_home 列出船上和哨站要处理的事（用电、氧气、燃料、进水、坏掉的设备、空罐），每件写出谁做：船员在做、排队、要你决定。靠港时说一次最要紧的一件，要你决定的也写进停靠摘要。关：原版（没有这张清单）。</cwp.setting.homefixes.household.desc>
   <cwp.setting.carefixes.opiateguard>鸦片类药物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 时：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的强效鸦片 20 以上）或鸦片过量 10 以上的病人不给鸦片类药物，缺药清单和制作目标也不列；手术麻醉只看过量 25。没有 Neurotrauma 时不变。关：只在过量 25 以上挡。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急时先救命</cwp.setting.carefixes.lifefirst>

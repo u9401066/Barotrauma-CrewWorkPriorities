@@ -366,6 +366,20 @@ in someone's hands; every runner took the very copy that was judged), NT 契約 
 and skill hints read from Neurotrauma), and 手術 gains the table prep check `物資規則說 B 能拿，整備卻找不到`.
 `[CWP 自檢] 手術耗材列…` right after a settings reload is not printed any more: the check waits for the next count.
 
+### Lines to look for in the first 2.23.0 rounds: household and station power
+
+Not run in the game yet. Dock at your own Home & Harbor station, best with a generator that is empty or too small.
+
+| What changed (switch) | Look for |
+| --- | --- |
+| The household list (`<HomeFixes household>`) | Once per docking `[CWP 母港] 家務清單：…` and one sentence on the radio; `!status` and `cwp_home` end with the numbered list, each row with 船員在做, 排隊 or 要你決定. |
+| The station's power (`<HomeFixes powersense>`) | `[CWP 電力] 哨站用電：…` when a verdict has held 10 s, later changes as `（不夠 → 夠）`. Compare 用電 with a junction box's load and 能供 with the generators you have. The recharge of a battery you just wired is in the brackets, not in 用電. |
+| A starved load without a reactor | `[CWP 電力] X 缺電（過載：…）→ 用電：供電不夠，…：可以裝 …` instead of `只回報（不是反應爐供電）`. |
+| Someone opens a generator, battery or junction box | The nearest crewmate says it, at most once a minute per player. |
+| The refuel swap | `酒精發電機 … 換上 …（花了 n 秒）`; no `沒換成（超過 150 秒）` while the bot tidies up. A bot kept away: `不換了（一直在做更急的事，換人）` and another one within seconds. |
+
+`cwp_board check` 電力 adds (e): the devices' draws added up against vanilla's own grid load, for grids without a relay.
+
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.
 

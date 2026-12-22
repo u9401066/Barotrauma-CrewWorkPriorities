@@ -864,6 +864,40 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 
 近似：A-10.12 到 A-10.14 在 [A 清單](#近似清單a-清單)。
 
+## 家務清單和哨站用電（2.23.0）
+
+`<HomeFixes>` 上兩個功能開關（關＝原版，什麼都不跑）：`household` 和 `powersense`。兩個都只讀、只說：不買、不接線、不動開關、不搬東西。
+
+**家務清單的每一行和用電的結論從哪裡來，誰會讀？**
+
+```mermaid
+flowchart LR
+    G["原版的電網<br/>Powered.Grids、每台設備的用電"] --> R["StationPower.Read<br/>系統、電源、負載、充電"]
+    R --> B["Domain/Home/PowerBook<br/>Judge、Cheapest（純規則）"]
+    C["DLC 的設備目錄<br/>ItemCatalog、CatalogItem"] -->|"HomeAndHarbor.Catalog"| H["HomeCatalog<br/>價格、材料、研究"]
+    H --> A["StationPower.Advice"]
+    B --> A
+    A --> L["Household.Register<br/>用電、氧氣、燃料、庫存、進水、<br/>設備、空罐、其他功能的行"]
+    A --> F["Dispatch.PowerFeed<br/>缺電負載的回答"]
+    L --> S["!狀態、cwp_home、<br/>停靠摘要、靠港說一句"]
+```
+
+- **清單。** `Household`（`Logistics/HomeLoop`）每一行一個來源（`Register(name, order, Func<HouseRow?>)`），只有要顯示或要說時才問。
+  每一行說哪裡不對、怎麼做、誰做：船員在做、排隊、要你決定。`HouseWeight` 照在家時的回應順序；最重的那一行就是靠港時說的那一句
+  （清單開著時不再另外說 2.22.1 的「還缺」那句，它是清單裡的一行）。
+- **讀電網。** 停靠時每 5 秒，`StationPower.Read` 把每台設備的用電加起來。通電的繼電器兩邊算同一組；電池兩邊算同一個系統，
+  因為電池前面的發電機也在供電池後面的設備。電池充電和設備用電分開算。對接口有通電時，停靠的船也算在內。
+- **結論**（`PowerBook.Judge`，純規則），照順序取第一個：全部開著也不夠（Undersized，寫差多少 kW）、沒燃料、壞了或停著、沒接線；
+  電夠時：同一個電網上設備夠用、加上電池充電就不夠（RechargeHeavy；電池是唯一一條路時不算），再來才是現在沒用到的問題。
+  改變撐住 10 秒才說一次；玩家打開哨站的發電機、電池、接線盒時最多每分鐘說一次；家裡在忙或哨站有警報時不說。
+- **要買什麼**從遊戲內容讀（`HomeCatalog`，由 Home & Harbor 的轉接程式填）：`PowerBook.Cheapest` 從研究已完成的電源裡挑蓋得過缺口的最便宜組合，
+  沒有就說要先做哪個研究。沒有設備目錄時只說缺多少、可以先關掉什麼。
+- **接了的雜務不會被整理搶走。** 在家時，手上有工作板雜務（`Job` 租約）的人，原版「整理物品」的優先度壓在那件雜務之下
+  （`HomeLoop.CleanupCap`；到 2.22.10.2 為止只有「送」和「補庫存」有這個上限）。讓重要設備沒電的空發電機，換燃料的優先度至少 45；
+  換燃料的 150 秒只算真的在做的時間，被別的事拖住 30 秒（維生 10 秒）就換人。
+
+近似：電池的充電率不當成它能送出多少電的上限；材料一律用基本價，不扣現有的；每個模組的上限當成還能放一個模組的量。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -979,6 +1013,7 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 | 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
 | 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
 | 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
+| 家務清單、哨站用電和該買什麼（2.23.0） | `Logistics/HomeLoop`（`Household`、`StationPower`），規則：`Domain/Home/PowerBook.cs`；DLC 的設備目錄：`Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | 傷兵狀態機（2.22.0，`<CareFixes casualtymachine>`） | `Domain/Machines/CasualtyMachine.cs`（規格）、`Medical/Casualty/Casualty.Machine.cs` |
 | 可能隨遊戲版本變動的原版介面、載入時的綁定那一行 | `Foundation/Compatibility/Compat.cs`、`Bindings.cs` |
 

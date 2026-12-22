@@ -136,6 +136,8 @@ namespace CrewWorkPriorities
             PlayerRequests.Register(),
             StockTargets.Register(),
             Harbor.Register(),
+            // 2.23.0 K1: the household list and the station's power (reads the features above, says one line per docking).
+            Household.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

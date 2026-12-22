@@ -36,23 +36,54 @@ namespace CrewWorkPriorities
     }
 
     /// <summary>
-    /// The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked
-    /// only when the list is shown or said; a source answers null when it has nothing to report.
+    /// The rows' weights, in the order of answers at home (SPEC-2.23.0 §2): a source adds or takes a few points for how bad it
+    /// is, and never reaches the next one.
     /// </summary>
-    internal static class Household
+    internal static class HouseWeight
     {
+        /// <summary>Water in the rooms.</summary>
+        public const float Water = 80f;
+        /// <summary>Air.</summary>
+        public const float Oxygen = 75f;
+        /// <summary>Power.</summary>
+        public const float Power = 70f;
+        /// <summary>Pest nests.</summary>
+        public const float Nests = 60f;
+        /// <summary>Broken devices.</summary>
+        public const float Broken = 55f;
+        /// <summary>Stock and fuel.</summary>
+        public const float Stock = 50f;
+        /// <summary>Dirt.</summary>
+        public const float Dirt = 45f;
+        /// <summary>Empties and tidying.</summary>
+        public const float Empties = 40f;
+    }
+
+    /// <summary>
+    /// The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked
+    /// only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 10 power,
+    /// 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties. The rows of this package are in
+    /// Household.Rows.cs, what is said and shown in Household.Say.cs.
+    /// </summary>
+    internal static partial class Household
+    {
+        /// <summary>The sources by their place in the list.</summary>
         private static readonly SortedDictionary<int, (string Name, Func<HouseRow?> Row)> sources = new SortedDictionary<int, (string, Func<HouseRow?>)>();
 
         /// <summary>Adds a source at <paramref name="order"/> (idempotent: the same order replaces).</summary>
         internal static void Register(string name, int order, Func<HouseRow?> row) => sources[order] = (name, row);
 
-        /// <summary>The rows there are now, in the sources' order.</summary>
+        /// <summary>The rows there are now, in the sources' order (a source that fails is logged and left out).</summary>
         internal static List<(string Name, HouseRow Row)> Rows()
         {
             var rows = new List<(string, HouseRow)>();
             foreach (var source in sources.Values)
             {
-                if (source.Row() is HouseRow row) { rows.Add((source.Name, row)); }
+                try
+                {
+                    if (source.Row() is HouseRow row) { rows.Add((source.Name, row)); }
+                }
+                catch (Exception e) { ModLog.Error($"家務清單：{source.Name}", e); }
             }
             return rows;
         }

@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
             if (jobs.Count > JobLines) { sb.Append($"\n  …還有 {jobs.Count - JobLines} 件"); }
             string summary = SummaryText();
             if (summary.Length > 0) { sb.Append('\n').Append(summary); }
+            string house = Household.Status();
+            if (house.Length > 0) { sb.Append('\n').Append(house); }
             return sb.ToString();
         }
 

@@ -99,6 +99,9 @@ namespace CrewWorkPriorities
             // <HomeStock append> is an observed module switch (a Feature on HomeStock's Logistics tab, default false).
             "carefixes.urgentonly", "carefixes.cutinarrest", "carefixes.makeroom", "carefixes.prepurgent",
             "carefixes.propofol", "carefixes.surgerycraft", "carefixes.clinic", "stockfixes.surgical", "stockfixes.homelist",
+            // 2.23.0 K1 (SPEC-2.23.0 §1): the station's power advice and the household list are new behaviour (false: neither
+            // exists); HomeFixes' Logistics tab, both at once (read every 5 s and per question).
+            "homefixes.powersense", "homefixes.household",
         };
 
         /// <summary>

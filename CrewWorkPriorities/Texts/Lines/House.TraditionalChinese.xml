@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power, K1). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. [item] and [status] are the list's own words (Traditional Chinese). -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.house.dock>到家了，最要緊的是：[item]。</cwpline.house.dock>
+  <cwpline.house.power>哨站[status]。</cwpline.house.power>
+</infotexts>

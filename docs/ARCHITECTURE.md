@@ -1088,6 +1088,49 @@ Feature switch (off = 2.22.10.1). Fixes of existing behaviour replaced the old c
 
 Approximations: A-10.12 to A-10.14 are rows of [the A-list](#the-approximations-a-list).
 
+## The household list and the station's power (2.23.0)
+
+Two Feature switches on `<HomeFixes>` (off = vanilla, nothing of it runs): `household` and `powersense`. Both only read and
+say; nothing is bought, wired, switched or moved.
+
+**Where do the household rows and the power verdict come from, and who reads them?**
+
+```mermaid
+flowchart LR
+    G["Vanilla's grids<br/>Powered.Grids, each device's draw"] --> R["StationPower.Read<br/>systems, sources, loads, charging"]
+    R --> B["Domain/Home/PowerBook<br/>Judge, Cheapest (pure)"]
+    C["DLC device catalog<br/>ItemCatalog, CatalogItem"] -->|"HomeAndHarbor.Catalog"| H["HomeCatalog<br/>price, materials, research"]
+    H --> A["StationPower.Advice"]
+    B --> A
+    A --> L["Household.Register<br/>power, oxygen, fuel, stock, water,<br/>devices, empties, other features' rows"]
+    A --> F["Dispatch.PowerFeed<br/>the starved loads' answer"]
+    L --> S["!status, cwp_home,<br/>docked summary, one docking line"]
+```
+
+- **The list.** `Household` (`Logistics/HomeLoop`) holds one source per row (`Register(name, order, Func<HouseRow?>)`),
+  asked only when the list is shown or said. A row says what is wrong, what to do and who: 船員在做 (someone is on it),
+  排隊 (the crew will), 要你決定 (only a player). `HouseWeight` follows the order of answers at home; the heaviest row is the
+  one sentence on docking (the 2.22.1 "還缺" sentence is not said while the list is on: it is a row).
+- **The reading.** Every 5 s while docked at home `StationPower.Read` adds up what each device draws. Grids joined by a
+  relay that passes power are one group; groups joined by a battery are one system, because a generator behind a battery
+  feeds what is after it. The batteries' charging is kept apart from the load. A docked sub's grid counts when the port
+  passes power.
+- **The verdict** (`PowerBook.Judge`, pure), the first that applies: not enough even with everything running
+  (Undersized, with the kW missing), no fuel, broken or stopped, not wired; with enough power: batteries charging on a grid
+  that is enough for its devices alone (RechargeHeavy; never for a battery that is the only way to the devices), then what
+  is out of use anyway. A change is said once it has held 10 s; a player who opens a generator, battery or junction box of the
+  station hears it at most once a minute; never while the home is busy or the station alarm is on.
+- **What to buy** is read from the content (`HomeCatalog`, filled by the Home & Harbor adapter): `PowerBook.Cheapest` picks the
+  cheapest set of sources that covers the shortage from those whose research is done, else names the research. Without a
+  catalog only the shortage and what could be switched off are said.
+- **A granted chore is not starved by tidying.** At home, vanilla's cleanup of a bot that holds a board chore (a `Job` lease) is
+  capped one below that chore (`HomeLoop.CleanupCap`; until 2.22.10.2 only Deliver and Restock leases had it). An empty
+  generator that starves important loads is refuelled at priority 45 or more; the swap's 150 s count only the seconds
+  worked at it, and a holder pulled away for 30 s (10 s for life support) hands it on.
+
+Approximations: a battery's recharge rate is not taken as a limit on what passes through it; materials count at their base
+price whatever is in stock; a limit per module is read as room for one module's worth more.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -1208,6 +1251,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |
 | stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
 | the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
+| the household list, the station's power and what to buy for it (2.23.0) | `Logistics/HomeLoop` (`Household`, `StationPower`), the rules: `Domain/Home/PowerBook.cs`; the DLC's catalog: `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
 | the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |
 | a vanilla binding that may drift, the load-time binding line | `Foundation/Compatibility/Compat.cs`, `Bindings.cs` |
 

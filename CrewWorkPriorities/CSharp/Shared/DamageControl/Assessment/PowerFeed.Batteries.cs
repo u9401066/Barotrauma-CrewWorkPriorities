@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
             foreach (var item in ItemScan.Of(ScanBucket.PowerContainer))
             {
                 if (item == null || item.Removed || item.Condition <= 0f || item.GetComponent<Pickable>() != null || !HomeScope.IsHome(item.Submarine) || WorldState.IsDecor(item)) { continue; }
-                if (item.GetComponent<PowerContainer>() is not PowerContainer pc || pc.OutputDisabled) { continue; }
+                if (item.GetComponent<PowerContainer>() is not PowerContainer pc || pc.OutputDisabled || DamageControl.IsFuelGenerator(item)) { continue; }
                 if (pc.ChargePercentage >= target || pc.RechargeRatio >= ChargeRatio - 0.01f) { continue; }
                 if (!charges.TryGetValue(item, out var charge)) { charges[item] = charge = new Charge { Item = item, Pc = pc }; }
                 float draw = System.Math.Max(0f, pc.MaxRechargeSpeed * ChargeRatio - pc.RechargeSpeed);

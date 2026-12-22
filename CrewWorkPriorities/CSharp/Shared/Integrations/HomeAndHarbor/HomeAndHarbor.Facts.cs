@@ -37,6 +37,7 @@ namespace CrewWorkPriorities
             HomeFacts.ResidentMachineType(ResourceGenerator);
             HomeFacts.PenType(CreatureGenerator);
             HomeFacts.PestTag(OutpostPest);
+            DeclareCatalog();
         }
 
         /// <summary>

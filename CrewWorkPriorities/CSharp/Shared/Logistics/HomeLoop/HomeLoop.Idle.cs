@@ -45,7 +45,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The cap on vanilla's cleanup (PriorityRules) for a bot holding a Deliver or Restock lease while docked: &lt;HomeFixes
-        /// jobpriority&gt; − 1, so the spin doesn't pre-empt the home job. NaN: no cap (another objective, an order, no such lease).
+        /// jobpriority&gt; − 1, so the spin doesn't pre-empt the home job. 2.23.0 (K1, play 12-21): the same for a board chore (a Job
+        /// lease: a generator's fuel, a tank, a sweep), one below its own objective: the profile's tidying (about 41) kept a
+        /// bot off the swap it had been granted (30) until its time was up. NaN: no cap (another objective, an order, no such lease).
         /// </summary>
         internal static float CleanupCap(AIObjective objective)
         {
@@ -54,7 +56,17 @@ namespace CrewWorkPriorities
             var manager = objective.objectiveManager;
             if (manager == null || manager.IsOrder(objective) || !Config.IsManagedBot(bot)) { return float.NaN; }
             var lease = Leases.Of(bot);
-            return lease != null && (lease.Kind == WorkKind.Deliver || lease.Kind == WorkKind.Restock) ? Fixes.HomeJobPriority.Value - 1f : float.NaN;
+            if (lease == null) { return float.NaN; }
+            if (lease.Kind == WorkKind.Deliver || lease.Kind == WorkKind.Restock) { return Fixes.HomeJobPriority.Value - 1f; }
+            return lease.Kind == WorkKind.Job ? BelowJob(lease.Objective, manager) : float.NaN;
+        }
+
+        /// <summary>One below a granted chore's objective while it is alive on the bot (NaN: gone, given up, or ranked at the bottom).</summary>
+        private static float BelowJob(AIObjective job, AIObjectiveManager manager)
+        {
+            if (job == null || job.IsCompleted || job.Abandon || !manager.Objectives.Contains(job)) { return float.NaN; }
+            float own = Executor.Trips.TryGet(job, out var trip) ? Executor.Trips.PriorityFor(trip) : job.Priority;
+            return own > 1f ? own - 1f : float.NaN;
         }
 
         /// <summary>The bot's cleanup dropped <see cref="SpinCount"/> targets unfinished in the last <see cref="SpinWindow"/> s.</summary>

@@ -82,6 +82,10 @@ Used by: Combat/Turrets, Dev, Logistics/CombatGear, Logistics/Outfit
 | `MatchResult` | The answer: the best candidate, how it matched, and the runners-up when it is ambiguous. |  |
 | `PlayerFirstRule` | 不拿玩家的東西 (SPEC §5.6): the one rule every taker asks while at home. |  |
 | `PlayerFirstVerdict` | Why a bot may not take an item (Free: it may). |  |
+| `PowerBook` | The rules on `PowerFacts`. |  |
+| `PowerFacts` | One power system's numbers (kW; stored: kW·min). |  |
+| `PowerOption` | One kind of source that can be bought: its power, its price, how many may still be placed. |  |
+| `PowerVerdict` | What is the matter with a power system (one verdict: the first that applies, see `PowerBook.Judge`). |  |
 | `RequestVerb` | What a player's chat command asks for (SPEC §5.1). |  |
 | `StockGap` | One target's state now: how many there are, how many are wanted, and how the gap can be closed. |  |
 | `StockRules` | The default stock targets (design D5; P3 reads \<HomeStock> over them). |  |
@@ -332,7 +336,9 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Combat/Kills, Dev, Explora
 | `Detection` | Whether one other mod is enabled, and as what (2.22.2 §24.2). |  |
 | `Facts` | What one adapter declares through (2.22.2 §24.2): the registries' declarations, counted per adapter for its load line ("事實：只對自己用 1、物品角色 23"). |  |
 | `HazardEmitters` | Items or afflictions of another mod that hurt whoever is near (2.22.2 §24.2), with the hazard's word. Empty: none. |  |
+| `HomeCatalog` | The station catalogs' offers, declared by an adapter; empty without one. |  |
 | `HomeFacts` | What another mod adds to a home station (2.22.7 §3.10): the component types of the dwellers' own machines (workstations, pens, planters, which fill and empty themselves), the pens' generator type, and the tags of the station's vent pests. Declared by an adapter by name (CWP references no other mod's assembly); the queries are cached per prefab. |  |
+| `HomeOffer` | One thing a station catalog sells: what it costs, what research it needs and how many may be placed. |  |
 | `IIntegration` | One adapter for one other mod (2.22.2 §24): how it is detected, the facts it declares about that mod's content, and its in-memory fixes. Core and feature code never name another mod; they ask the registries (lint R26). |  |
 | `IntegrationData` | Reads the integrations' data files (CrewWorkPriorities/Integrations/\<Mod>/*.xml): the medical packs in their original order (`MedicalPacks`) and each adapter's detection data (`Adapters`). |  |
 | `ItemRole` | What another mod's item is for, as its adapter declares it. |  |
@@ -341,7 +347,7 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Combat/Kills, Dev, Explora
 
 Uses: Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App/Outcomes, App/Reports, Combat/Boarding, Crew/HomeScope, Dev, Exploration/Hazards, Foundation/Items, Integrations, Integrations/EnhancedArmaments, Integrations/HaloWeapons, Integrations/HomeAndHarbor, Integrations/Neurotrauma, Logistics/Salvage, Medical/Clinic, Medical/Efficacy, Medical/Knowledge, Medical/Surgery, Medical/Triage
+Used by: App/Outcomes, App/Reports, Combat/Boarding, Crew/HomeScope, Dev, Exploration/Hazards, Foundation/Items, Integrations, Integrations/EnhancedArmaments, Integrations/HaloWeapons, Integrations/HomeAndHarbor, Integrations/Neurotrauma, Logistics/HomeLoop, Logistics/Salvage, Medical/Clinic, Medical/Efficacy, Medical/Knowledge, Medical/Surgery, Medical/Triage
 
 ### Foundation/Configuration
 
@@ -349,7 +355,7 @@ Used by: App/Outcomes, App/Reports, Combat/Boarding, Crew/HomeScope, Dev, Explor
 |---|---|---|
 | `Config` | priorities.xml: the core work-priority settings and the profiles are read here; every feature's own element (\<Gunnery>, \<Husks>…) is read by that feature's Settings class, named in its `Module.Sections`. The file is polled and reloaded when it changes. |  |
 | `ConfigConsole` | The console's cwp_config (2.22.2 §10): the host's settings.xml. |  |
-| `Fixes` (26 files) | The switches of the 2.21.3 behaviour fixes: one settings element per area (\<HandoverFixes>, \<DamageFixes>, \<KnowingFixes>, \<CareFixes>, \<MindFixes>, \<StationFixes>, \<CombatFixes>, \<GearFixes>; 2.22.0: \<ShipFixes>; 2.22.1: \<HomeFixes>; 2.22.2: \<BoardFixes>, \<ActuatorFixes>, \<RuntimeFixes>, \<SafetyFixes>, \<IncidentFixes>, \<Integrations>), each attribute a switch whose safe default is the fix on and whose "false" is 2.21.0. 2.22.9 (D1): cwp_board legacy is retired, and so are the evidenced restore switches (Fixes.Retired.cs); the round-start line lists the rest by kind. | 2.21.3 修正, `<HandoverFixes>` `<DamageFixes>` `<KnowingFixes>` `<CareFixes>` `<MindFixes>` `<StationFixes>` `<CombatFixes>` `<GearFixes>` `<ShipFixes>` `<HomeFixes>` `<BoardFixes>` `<ActuatorFixes>` `<RuntimeFixes>` `<SafetyFixes>` `<IncidentFixes>` `<Integrations>` `<MachineFixes>` `<StockFixes>` |
+| `Fixes` (27 files) | The switches of the 2.21.3 behaviour fixes: one settings element per area (\<HandoverFixes>, \<DamageFixes>, \<KnowingFixes>, \<CareFixes>, \<MindFixes>, \<StationFixes>, \<CombatFixes>, \<GearFixes>; 2.22.0: \<ShipFixes>; 2.22.1: \<HomeFixes>; 2.22.2: \<BoardFixes>, \<ActuatorFixes>, \<RuntimeFixes>, \<SafetyFixes>, \<IncidentFixes>, \<Integrations>), each attribute a switch whose safe default is the fix on and whose "false" is 2.21.0. 2.22.9 (D1): cwp_board legacy is retired, and so are the evidenced restore switches (Fixes.Retired.cs); the round-start line lists the rest by kind. | 2.21.3 修正, `<HandoverFixes>` `<DamageFixes>` `<KnowingFixes>` `<CareFixes>` `<MindFixes>` `<StationFixes>` `<CombatFixes>` `<GearFixes>` `<ShipFixes>` `<HomeFixes>` `<BoardFixes>` `<ActuatorFixes>` `<RuntimeFixes>` `<SafetyFixes>` `<IncidentFixes>` `<Integrations>` `<MachineFixes>` `<StockFixes>` |
 | `KeptKey` | 2.22.10 (D-10.1): one batch-B Restore switch kept until 2.23, with the version that added it and its reason. |  |
 | `OldDefault` | One shipped default that a later version changed. |  |
 | `OldDefaults` | The old shipped defaults (2.22.10 §3.12). Import treats a value equal to the default of the file's version as "not the host's choice" (the current default applies) and says which version changed it. priorities.xml has no version attribute, so `VersionOf` reads one from the content: a copy with a key 2.22.7 added is "2.22.7" (an old value there, such as outsideretry="false", is the host's choice and is imported); any other copy has no version and matches every old default, as 2.22.2's list did (2.22.10 recheck 2, r2a-1: the outsideretry row stays live for 2.22.6.x copies). |  |
@@ -483,7 +489,7 @@ What the features share: the situation, what each crew member senses and knows, 
 
 Uses: Crew/HomeScope, Crew/Identity, Crew/Senses, Crew/Situation, Crew/Speech, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Domains, App/Incidents, App/Reports, Board/Chart, Board/Incidents, Board/Minds, Combat/Boarding, Combat/Husks, Combat/Turrets, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Pressure, DamageControl/Reactor, DamageControl/SealGuard, Dev, Duties/Investigation, Logistics/DivingGear, Logistics/Refuel, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Teamwork/SubAlert, Work/Scheduling
+Used by: App, App/Domains, App/Incidents, App/Reports, Board/Chart, Board/Incidents, Board/Minds, Combat/Boarding, Combat/Husks, Combat/Turrets, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Pressure, DamageControl/Reactor, DamageControl/SealGuard, Dev, Duties/Investigation, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Refuel, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Teamwork/SubAlert, Work/Scheduling
 
 ### Crew/Events
 
@@ -521,7 +527,7 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Risk,
 
 Uses: Crew/HomeScope, Crew/Situation, Foundation/Configuration
 
-Used by: App/Incidents, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, Dev, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Travel, Hauling/Haul, Logistics/Ownership, Logistics/Salvage, Logistics/Storage, Medical/Efficacy, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return
+Used by: App/Incidents, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, Dev, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Travel, Hauling/Haul, Logistics/HomeLoop, Logistics/Ownership, Logistics/Salvage, Logistics/Storage, Medical/Efficacy, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return
 
 ### Crew/Ledger
 
@@ -1217,7 +1223,7 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Combat/Ammo
 |---|---|---|
 | `Dispatch` (16 files) | 損管調度 (damage-control dispatch). Up to 2.17.1 damage control went by rings around a "dry base" that was worked out anew each second: as breached rooms flooded they dropped out of the base, the base looked sealed, and the repairs (the reactor first) went ahead of 45 open breaches. Now every threat has a clock, how many seconds until something is lost (`DamageControl.Threats`), and once a second each available bot gets one job (seal, power, pumps, a device, oxygen) by those clocks, the shortest first: lives first (fire safety, the downed, suits stay as they are), then whatever is lost soonest. The reactor gets at most `Settings.ReactorHands`, players and ordered bots on it included. | 損管調度, reset, `<Dispatch>` |
 
-Uses: Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Risk, Board/Roster, Board/Runtime, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Refuel, Medical/Casualty, Medical/FirstAid, Medical/Supplies, Navigation/Return, Work/Scheduling
+Uses: Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Risk, Board/Roster, Board/Runtime, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/HomeLoop, Logistics/Refuel, Medical/Casualty, Medical/FirstAid, Medical/Supplies, Navigation/Return, Work/Scheduling
 
 Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Repairs, DamageControl/SealGuard, Dev, Logistics/CombatGear, Logistics/Upkeep, Medical/FirstAid, Teamwork/Assistance, Work/Priorities, Work/Scheduling
 
@@ -1289,7 +1295,7 @@ Used by: App, App/Outcomes, DamageControl/Assessment, DamageControl/Doors, Dev
 
 Uses: Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Risk, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Fuel, Domain/Machines, Domain/Scheduling, Domain/Ship, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/Empties, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Surgery, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Domains, App/Outcomes, App/Reports, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Recovery, Dev, Exploration/Hazards, Exploration/SiteWork, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Refuel, Logistics/Upkeep, Work/Priorities, Work/StockTargets
+Used by: App, App/Domains, App/Outcomes, App/Reports, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Recovery, Dev, Exploration/Hazards, Exploration/SiteWork, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Refuel, Logistics/Upkeep, Work/Priorities, Work/StockTargets
 
 ### DamageControl/Recovery
 
@@ -1377,7 +1383,7 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, DamageContr
 
 Uses: Board/Execution, Board/Jobs, Board/Leases, Board/Roster, Combat/AmmoStock, Combat/Armory, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Reactor, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Foundation/Safety, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/HomeLoop, Logistics/Ownership, Logistics/Stock, Logistics/Storage, Medical/Knowledge, Medical/Supplies, Work/Fabrication, Work/RosterSweep
 
-Used by: App, App/Reports, Combat/AmmoStock, DamageControl/Reactor, Dev, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Stock, Logistics/Storage, Medical/Supplies, Work/StockTargets
+Used by: App, App/Reports, Combat/AmmoStock, DamageControl/Reactor, Dev, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Stock, Logistics/Storage, Medical/Supplies, Work/StockTargets
 
 ### Logistics/Equipment
 
@@ -1416,13 +1422,15 @@ Used by: App, App/Domains, Dev, Logistics/Departure, Logistics/HomeLoop, Logisti
 | `HomeLoop` (4 files) | 母港自主 (2.22.1, SPEC §3): docked at our own station, idle time restores stocks. This module keeps the loop's mode (HomeMode), decides when the crew rests, and answers cwp_home. The jobs themselves are HomeJobs' (published by the requests, the stock targets and the station's upkeep); the sub watch is SubWatch's. | 母港自主, tick, reset |
 | `HouseBy` | Who a household item waits for. |  |
 | `HouseRow` | One line of the household list: what is wrong or under way, who it waits for and how much it matters. |  |
-| `Household` | The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked only when the list is shown or said; a source answers null when it has nothing to report. |  |
+| `HouseWeight` | The rows' weights, in the order of answers at home (SPEC-2.23.0 §2): a source adds or takes a few points for how bad it is, and never reaches the next one. |  |
+| `Household` (3 files) | The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 10 power, 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties. The rows of this package are in Household.Rows.cs, what is said and shown in Household.Say.cs. | 家務清單, tick, reset |
 | `StationHands` | Idle people of our own station lending a hand with a station chore (2.23.0): one objective for one dweller who has no workstation and is idling, below every order and emergency of theirs, withdrawn at any alert. They never touch the sub, a player's things, medicine or weapons. |  |
+| `StationPower` (3 files) | 哨站用電 (2.23.0): every 5 s while docked at home the station's power systems are read and judged; a settled change of the verdict is one console line and one sentence, a player who opens a power device of the station hears it at most once a minute, and the household list and the starved loads' answers (Dispatch.PowerFeed) read the last verdict. |  |
 | `SubWatch` (3 files) | 留船值班 (SPEC §4): while docked at home one bot holds the Keep lease, a tether aboard the sub (the reactor, fires, leaks); the station gate then lets everyone else work in the station. A reactor warden tethered aboard counts as the watch (one tether per bot), so no Keep offer is published then. |  |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Board/Ship, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Home, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Harbor, Medical/Casualty, Medical/FirstAid, Medical/Triage, Teamwork/Requests
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Board/Ship, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Reactor, Domain/Home, Domain/Machines, Domain/Scheduling, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Empties, Logistics/Harbor, Logistics/Refuel, Medical/Casualty, Medical/FirstAid, Medical/Triage, Teamwork/Requests
 
-Used by: App, App/Domains, App/Outcomes, Dev, Logistics/Departure, Logistics/Empties, Logistics/Harbor, Logistics/Refuel, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Teamwork/Requests, Work/Priorities, Work/Scheduling, Work/StockTargets
+Used by: App, App/Domains, App/Outcomes, DamageControl/Dispatch, Dev, Logistics/Departure, Logistics/Empties, Logistics/Harbor, Logistics/Refuel, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Teamwork/Requests, Work/Priorities, Work/Scheduling, Work/StockTargets
 
 ### Logistics/Outfit
 
@@ -1466,7 +1474,7 @@ Used by: App, App/Reports, Dev, Logistics/Equipment, Medical/Supplies, Work/Load
 
 Uses: Board/Execution, Board/Jobs, Board/Leases, Board/Roster, Combat/Armory, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Foundation/Safety, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Storage, Logistics/Upkeep, Medical/Casualty, Work/Loadout, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, DamageControl/Dispatch, Dev, Logistics/Departure, Logistics/Harbor, Logistics/Upkeep, Work/StockTargets
+Used by: App, App/Reports, DamageControl/Dispatch, Dev, Logistics/Departure, Logistics/Harbor, Logistics/HomeLoop, Logistics/Upkeep, Work/StockTargets
 
 ### Logistics/Salvage
 
@@ -1786,7 +1794,7 @@ Used by: Integrations
 
 | Class | What it does | Registers |
 |---|---|---|
-| `HomeAndHarbor` (2 files) | Home & Harbor Expansion (DLC 3714450; 2.22.7 §3.10): detected by its DLC app id as 2.22.2 does (integration.xml), it declares the station's own machinery and pests to `HomeFacts` by name, so no Home & Harbor name is left in the home code. Without the DLC the facts are empty and every home query answers as if those types and tags didn't exist. With it, the names are declared whatever \<Integrations homeandharbor> says (2.22.6 knew them always; the switch decides only the load line's count, `DeclareBase`). |  |
+| `HomeAndHarbor` (3 files) | Home & Harbor Expansion (DLC 3714450; 2.22.7 §3.10): detected by its DLC app id as 2.22.2 does (integration.xml), it declares the station's own machinery and pests to `HomeFacts` by name, so no Home & Harbor name is left in the home code. Without the DLC the facts are empty and every home query answers as if those types and tags didn't exist. With it, the names are declared whatever \<Integrations homeandharbor> says (2.22.6 knew them always; the switch decides only the load line's count, `DeclareBase`). |  |
 
 Uses: Foundation/Compatibility/Facts, Foundation/Diagnostics, Integrations
 

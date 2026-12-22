@@ -57,6 +57,9 @@
   <Text file="%ModDir%/Texts/Lines/Actuator.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Actuator.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Actuator.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/House.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/House.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/House.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.SimplifiedChinese.xml" />

@@ -26,6 +26,16 @@ namespace CrewWorkPriorities
         private static bool PowerDrawDue(Machine machine, bool topUp, double now) =>
             Fixes.ShipPowerFeed.On && !topUp && !machine.Oxygen && powerMarks.TryGetValue(machine.Item, out double at) && now - at <= PowerMarkFresh;
 
+        /// <summary>
+        /// 2.23.0 (K1): an ordinary swap of a generator whose stop starves important loads ranks above every chore (the
+        /// profile's tidying is about 41), below care, damage control and orders.
+        /// </summary>
+        private const float PowerPriority = 45f;
+
+        /// <summary>An ordinary swap's priority: &lt;Refuel priority&gt;, at least <see cref="PowerPriority"/> while its stop starves important loads.</summary>
+        private static float OrdinaryPriority(Machine machine, double now) =>
+            PowerDrawDue(machine, false, now) ? System.Math.Max(Settings.Priority, PowerPriority) : Settings.Priority;
+
         /// <summary>Round start: no marks.</summary>
         private static void ResetPower() => powerMarks.Clear();
     }
