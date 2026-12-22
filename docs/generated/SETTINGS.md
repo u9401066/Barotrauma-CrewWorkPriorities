@@ -260,7 +260,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes makeroom>` | Feature | true |  | now / 立即 | Make room for surgical tools | 開刀拿器械先騰位置 | makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包 |
 | `<CareFixes prepurgent>` | Feature | true |  | now / 立即 | Prepare tables when a life depends on it | 有人等救命刀時整備手術台 | prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。 |
 | `<CareFixes propofol>` | Feature | true |  | now / 立即 | Propofol for surgery without opiates | 沒鴉片時用 propofol 麻醉開刀 | propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol （Neurotrauma CS 2.1.1 的程式：一劑 anesthesia +1，有 ntsp_properfol 天賦 +15，之後每秒 +0.3… |
-| `<CareFixes surgerycraft>` | Feature | true |  | now / 立即 | Craft missing surgical supplies | 缺手術用品時做 | surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥 |
+| `<CareFixes surgerycraft>` | Feature | true |  | now / 立即 | Craft missing surgical supplies | 缺手術用品時做 | surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥（2.23.1：不急的手術缺的，例如骨釘， 排進平時的醫療用品製作，不用 craftincrisis） |
 | `<CareFixes clinic>` | Feature | true |  | now / 立即 | Outpost clinic advice | 哨站診所建議 | clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次： 誰、什麼傷、大約多少錢（用遊戲自己的價格） |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |
 | `<Husks meleeguard>` | Feature | true |  | now / 立即 | No melee against husks | 不和畫皮近戰 |  |

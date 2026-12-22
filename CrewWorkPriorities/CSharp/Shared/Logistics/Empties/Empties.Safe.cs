@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
             public readonly HashSet<Identifier> Drained = new HashSet<Identifier>();
             /// <summary>Identifiers and tags of things some container raises the condition of (shelves, docks, a mod's refill station).</summary>
             public readonly HashSet<Identifier> Refilled = new HashSet<Identifier>();
+            /// <summary>2.23.1: the same by the container that does it, for the verdict's words and the check (<see cref="RefillersOf"/>).</summary>
+            public readonly List<(ItemPrefab Container, List<Identifier> Reached)> Refillers = new List<(ItemPrefab, List<Identifier>)>();
             /// <summary>Identifiers of things a fabrication recipe takes at 0 %.</summary>
             public readonly HashSet<Identifier> TakenIds = new HashSet<Identifier>();
             /// <summary>Tags of things a fabrication recipe takes at 0 %.</summary>
@@ -83,7 +85,12 @@ namespace CrewWorkPriorities
                 why = "沒拆：有配方收 0% 的它";
                 return false;
             }
-            if (Matches(facts.Refilled, prefab)) { why = "沒拆：有容器能把它充回來"; return false; }
+            if (Matches(facts.Refilled, prefab))
+            {
+                var by = RefillersOf(prefab).Select(p => p.Name.Value).Distinct().ToList();
+                why = $"沒拆：有容器能把它充回來（{string.Join("、", by.Take(3))}{(by.Count > 3 ? $" 等 {by.Count} 種" : "")}）";
+                return false;
+            }
             var outputs = prefab.DeconstructItems.Where(d => d.RequiredOtherItem.Length == 0).ToList();
             var atZero = outputs.Where(d => YieldsAt(d, 0f)).ToList();
             if (atZero.Count == 0) { why = "沒拆：拆了也拿不到東西"; return false; }
@@ -245,7 +252,7 @@ namespace CrewWorkPriorities
                 try
                 {
                     var root = prefab.ConfigElement?.Element;
-                    if (root != null) { ScanContainer(root, facts); }
+                    if (root != null) { ScanContainer(prefab, root, facts); }
                     foreach (var recipe in prefab.FabricationRecipes?.Values ?? Enumerable.Empty<FabricationRecipe>())
                     {
                         foreach (var req in recipe.RequiredItems)
@@ -271,7 +278,7 @@ namespace CrewWorkPriorities
         /// The effects of one prefab on what it contains: an effect inside a Containable reaches that Containable's items, one
         /// elsewhere (the welder's tool, the container itself) every item it may contain, unless the effect names its targets.
         /// </summary>
-        private static void ScanContainer(XElement root, ScrapFacts facts)
+        private static void ScanContainer(ItemPrefab container, XElement root, ScrapFacts facts)
         {
             List<Identifier> all = null;
             foreach (var effect in root.Descendants().Where(e => Is(e, "StatusEffect")))
@@ -284,12 +291,17 @@ namespace CrewWorkPriorities
                 // 2.22.6.1 (canisters-2, <ShipFixes refilltag>): a refill limited by the contained item's own tag (vanilla's
                 // shelves: <Conditional HasTag="refillableoxygensource"/>) reaches only that tag, not all its Containable takes.
                 if (reached.Count == 0 && change > 0f && facts.TagFiltered && RequiredTags(effect) is List<Identifier> tags) { reached = tags; }
+                // 2.23.1: the same limit written as a requirement (vanilla's and most mods' diving suits, topped up in a powered
+                // locker: <RequiredItem items="refillableoxygensource" type="Contained"/>). Without it every suit "refilled" any
+                // oxygen source it takes, a single-use cell too. A suit has one tank slot, so what it requires is what it fills.
+                if (reached.Count == 0 && change > 0f && facts.TagFiltered && RequiredContained(effect) is List<Identifier> required) { reached = required; }
                 if (reached.Count == 0)
                 {
                     var holder = InContainable(effect, root);
                     reached = holder != null ? Ids(holder, ItemsAttributes) : all ??= root.Descendants().Where(e => Is(e, "Containable")).SelectMany(c => Ids(c, ItemsAttributes)).ToList();
                 }
                 (change > 0f ? facts.Refilled : facts.Drained).UnionWith(reached);
+                if (change > 0f) { facts.Refillers.Add((container, reached)); }
             }
         }
 
@@ -313,6 +325,29 @@ namespace CrewWorkPriorities
                 tags.AddRange(Words(text).Select(w => w.ToIdentifier()));
             }
             return tags.Count > 0 && (and || conditions.Count == 1) ? tags : null;
+        }
+
+        /// <summary>2.23.1: what a contained item must be for the effect to act: its RequiredItem children of type Contained (null: none).</summary>
+        private static List<Identifier> RequiredContained(XElement effect)
+        {
+            List<Identifier> ids = null;
+            foreach (var e in effect.Elements().Where(e => Is(e, "RequiredItem") || Is(e, "RequiredItems")))
+            {
+                if (!string.Equals(Attr(e, "type"), "contained", StringComparison.OrdinalIgnoreCase)) { continue; }
+                (ids ??= new List<Identifier>()).AddRange(Ids(e, ItemsAttributes));
+            }
+            return ids?.Count > 0 ? ids : null;
+        }
+
+        /// <summary>2.23.1: the containers of the loaded content that raise this thing's condition (the verdict "有容器能把它充回來").</summary>
+        internal static List<ItemPrefab> RefillersOf(ItemPrefab prefab)
+        {
+            var found = new List<ItemPrefab>();
+            foreach (var (container, reached) in Facts().Refillers)
+            {
+                if (!found.Contains(container) && reached.Any(id => id == prefab.Identifier || id == prefab.VariantOf || prefab.Tags.Contains(id))) { found.Add(container); }
+            }
+            return found;
         }
 
         /// <summary>The condition an effect adds (negative: takes); null when it doesn't change it, or sets it to 0 or below.</summary>

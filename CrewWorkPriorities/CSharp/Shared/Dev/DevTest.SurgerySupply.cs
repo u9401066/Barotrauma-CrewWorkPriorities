@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 手術 (SPEC K2, §4): NtBridge.KitCarried for every bot carrying medical.xml's kit (a mod kit that answers the same call
         /// only when loaded); urgentonly drops the non-urgent rows of a down patient's plan (the wants and the operations it cut);
-        /// the fetched item is the picked one; makeroom stops a ping-pong (no operation with two evictions); a cut in an arrest is
+        /// the fetched item is the picked one; makeroom stops a ping-pong (no operation of the round with two evictions, 2.23.1: also one over by now); a cut in an arrest is
         /// covered by CPR (cutinarrest); the operating tables' stocked slots name Medical prefabs (TablePrep.Stocked).
         /// </summary>
         private static void SurgerySupplySmoke()
@@ -33,7 +33,6 @@ namespace CrewWorkPriorities
             {
                 string who = $"{op.Hands?.Name ?? "?"} → {op.Patient.Name}";
                 if (op.Mismatches > 0) { fetch ??= $"{who}：拿到的不是判斷的那一件 {op.Mismatches} 次"; }
-                if (Fixes.CareMakeRoom.On && op.Evictions >= 2) { pong ??= $"{who}：要用的器械被擠掉 {op.Evictions} 次"; }
                 bool cutting = !op.Finished && op.Progress.Opened.Count > 0 && op.Progress.Aborting == null && !op.Progress.CloseOnly;
                 if (cutting && Resuscitation.CardiacArrest(op.Patient) && Surgery.CprCover(op.Patient, op.Hands) == null &&
                     (double.IsNaN(op.CoverAt) || now - op.CoverAt > 5.0))
@@ -41,6 +40,7 @@ namespace CrewWorkPriorities
                     arrest ??= $"{who}：心跳停止、沒有人做 CPR，還在開刀（最後有人做 CPR：{(double.IsNaN(op.CoverAt) ? "從來沒有" : $"{now - op.CoverAt:0} 秒前")}）";
                 }
             }
+            if (Fixes.CareMakeRoom.On && Surgery.WorstEvictions >= 2) { pong = $"這一局有一次手術，要用的器械被擠掉 {Surgery.WorstEvictions} 次"; }
             Check("手術 (h)：去拿的就是判斷的那一件（#編號一致）", fetch == null, fetch ?? "");
             Check("手術 (i)：makeroom 沒有來回擠掉要用的器械", pong == null, pong ?? "");
             Check("手術 (j)：心跳停止中開刀一定有人在做 CPR（cutinarrest）", arrest == null, arrest ?? "");

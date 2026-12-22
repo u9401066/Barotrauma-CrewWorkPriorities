@@ -25,8 +25,6 @@ namespace CrewWorkPriorities
         private static readonly List<(Identifier Id, bool More)> fetchList = new List<(Identifier, bool)>();
         /// <summary>One identifier for SupplySource.Pick (reused).</summary>
         private static readonly List<Identifier> pickIds = new List<Identifier>(1);
-        /// <summary>The list said last per operation (once per change).</summary>
-        private static readonly Dictionary<Op, string> missingSaid = new Dictionary<Op, string>();
         /// <summary>An abandoned fetch picks again this many times before the operation is off (per item: reset when the item changes or arrives).</summary>
         private const int MaxRepicks = 3;
         /// <summary>2.22.10.2 review (medical-3): the arrest needle's fetch gives up after this (s), and the operation goes on without it.</summary>
@@ -38,7 +36,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Fetching(Op op, Character m, Identifier? id, double now)
         {
-            int have = id is Identifier carried ? Carried(m, carried) : 0;
+            int have = id is Identifier carried ? OnHand(op, m, carried) : 0;
             if (id == op.FetchId)
             {
                 // One more of the same (a second suture) is a new fetch: its time counts from the last one brought.
@@ -95,7 +93,7 @@ namespace CrewWorkPriorities
                 var v = ViewOf(op, danger: false);
                 var states = OpenStates(op.Plan, rules);
                 int open = op.Progress.Opened.Count(l => IsOpen(v, l, states));
-                int have = Carried(m, rules.Close);
+                int have = OnHand(op, m, rules.Close);
                 return have >= Math.Max(1, open) || open == 0 ? null : (rules.Close, have > 0);
             }
             if (op.Progress.Opened.Count > 0) { return null; }
@@ -112,7 +110,7 @@ namespace CrewWorkPriorities
             int kitTools = 0;
             foreach (var (id, count) in ItemsFor(op.Plan, rules))
             {
-                int have = Carried(m, id);
+                int have = OnHand(op, m, id);
                 if (have >= count || (have == 0 && kit && KitFor(m, id))) { continue; }
                 fetchList.Add((id, have > 0));
                 if (have == 0 && rules.KitTools.Contains(id) && NtBridge.HasKitTool(id.Value)) { kitTools++; }
@@ -136,7 +134,7 @@ namespace CrewWorkPriorities
             return fetchList[0];
         }
 
-        /// <summary>2.22.10.2 K2: the whole list of what is still missing before the first cut, once per change (Detail).</summary>
+        /// <summary>2.22.10.2 K2: the whole list of what is still missing before the first cut, once per list and operation (Detail; 2.23.1: two lists in turn wrote 1919 lines).</summary>
         private static void SayMissing(Op op, Character m)
         {
             var text = new StringBuilder();
@@ -146,11 +144,7 @@ namespace CrewWorkPriorities
                 text.Append(ItemName(id));
                 if (more) { text.Append("（再一個）"); }
             }
-            string list = text.ToString();
-            if (missingSaid.TryGetValue(op, out var said) && said == list) { return; }
-            if (missingSaid.Count > 32) { missingSaid.Clear(); }
-            missingSaid[op] = list;
-            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 替 {op.Patient.Name} 開刀前還缺：{list}（一次列出；{(NtBridge.KitCarried(m) ? "帶著手術包" : "沒帶手術包")}）", Color.LightBlue);
+            Once(op, $"[CWP 手術] {m.Name} 替 {op.Patient.Name} 開刀前還缺：{text}（一次列出；{(NtBridge.KitCarried(m) ? "帶著手術包" : "沒帶手術包")}）", Color.LightBlue);
         }
 
         /// <summary>A backpack slot (Any) of the medic is empty.</summary>
@@ -232,9 +226,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A fetch of <paramref name="item"/> starts: it is the operation's picked item (Keeps holds it), what the surgeon carries
-        /// of the plan is counted (the eviction check), room is made for it (&lt;CareFixes makeroom&gt;), and the line names its #ID.
+        /// of the plan is counted (the eviction check), and the line names its #ID and the <paramref name="room"/> made for it
+        /// (&lt;CareFixes makeroom&gt;, null: none needed yet; 2.23.1: once per item, the room is made by RoomAhead and BeforeTake).
         /// </summary>
-        internal static void FetchStart(Op op, Character m, Item item)
+        internal static void FetchStart(Op op, Character m, Item item, string room)
         {
             ReleasePick(op);
             op.Picked = item;
@@ -242,15 +237,14 @@ namespace CrewWorkPriorities
             // (vanilla's one-item fetch gives up once someone else holds it, Ref R158).
             SupplySource.Claim(item, SurgeryJobs.OperateKey(op.Patient));
             op.CarriedBefore.Clear();
-            foreach (var id in op.Needs) { op.CarriedBefore[id] = Carried(m, id); }
-            string room = MakeRoom(op, m, item);
-            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 去拿 {item.Name} #{item.ID}（{Storage.HullName(item.CurrentHull)}" +
+            foreach (var id in op.Needs) { op.CarriedBefore[id] = OnHand(op, m, id); }
+            Once(op, $"[CWP 手術] {m.Name} 去拿 {item.Name} #{item.ID}（{Storage.HullName(item.CurrentHull)}" +
                 $"{(item.Container != null ? $"的{item.Container.Name}" : "")}{(room != null ? $"；先騰位置：{room}" : "")}）", Color.LightBlue);
         }
 
         /// <summary>
-        /// The fetch ended as done: the picked item must be the one now carried (else counted for the self-check); with makeroom on,
-        /// a planned item carried before and gone now was evicted by vanilla's equip (ping-pong): the next fetches make room first.
+        /// The fetch ended as done: the picked item must be the one now carried (else counted for the self-check, and the operation
+        /// is off after <see cref="MaxMismatches"/>); a planned item on hand before and gone now was lost to it (<see cref="Evicted"/>).
         /// </summary>
         internal static void FetchDone(Op op, Character m)
         {
@@ -261,19 +255,20 @@ namespace CrewWorkPriorities
             {
                 op.Mismatches++;
                 Log.Problem(LogArea.Medical, $"[CWP 手術] {m.Name} 去拿 {item.Name} #{item.ID}，拿到的卻不是它（它在 {Storage.HullName(item.CurrentHull)}）", Color.Orange);
-            }
-            if (Fixes.CareMakeRoom.On)
-            {
-                foreach (var pair in op.CarriedBefore)
+                if (op.Mismatches >= MaxMismatches)
                 {
-                    if (Carried(m, pair.Key) >= pair.Value) { continue; }
-                    op.Evictions++;
-                    op.RoomFirst = true;
-                    Log.Key(LogArea.Medical, $"[CWP 手術] {m.Name} 拿 {item?.Name ?? "?"} 時把要用的 {ItemName(pair.Key)} 擠掉了 → 之後先騰位置、先拿手術包（第 {op.Evictions} 次；<CareFixes makeroom>）", Color.Orange);
-                    break;
+                    op.CarriedBefore.Clear();
+                    FetchFailed(op, item.Prefab.Identifier, $"去拿 {item.Name} {op.Mismatches} 次，拿到的都不是它");
+                    return;
                 }
             }
+            Identifier? lost = null;
+            foreach (var pair in op.CarriedBefore)
+            {
+                if (OnHand(op, m, pair.Key) < pair.Value) { lost = pair.Key; break; }
+            }
             op.CarriedBefore.Clear();
+            if (lost is Identifier gone) { Evicted(op, m, item, gone); }
         }
 
         /// <summary>
@@ -286,6 +281,12 @@ namespace CrewWorkPriorities
             ReleasePick(op);
             op.GaveUp = gaveUp;
             op.CarriedBefore.Clear();
+            // 2.23.1: refused at the take for want of a slot (BeforeTake): the tools are laid by the patient first, no re-pick is used up.
+            if (op.LayNow)
+            {
+                op.GaveUp = null;
+                return true;
+            }
             // 2.22.10.2 review (medical-3): the optional arrest needle is not fetched again: the operation goes on without it.
             if (IsNeedle(op, id))
             {

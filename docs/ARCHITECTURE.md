@@ -1486,9 +1486,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
   method by method (see [TESTING](TESTING.md#checking-a-refactoring)). The split into submodules in 2.15.0 was checked
   this way: 2361 of 2385 methods were identical, and each of the other 24 is a deliberate change.
 - **Deterministic timer offsets, no jitter (D11, 2.22.4).** `Cadence.Due` offsets a timer's first
-  due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
-  period, so the timers that use it stop firing on the same frame. No `Random`: rates stay exact and a round replays the
-  same. Since 2.22.9 (the slicer retired) every `Due` with a step over 1 s gets the offset; steps of 1 s or less and
+  due time within its period, in 1/8 s steps, so the timers that use it stop firing on the same frame. No `Random`: rates
+  stay exact and a round replays the same. 2.23.1: the timers of one period are placed evenly (the golden ratio's sequence,
+  in the order they first run, from a start given by the round's `Level.Seed`; before, a hash of the caller could give several
+  the same 1/8 s), and a timer keeps its phase (the next due time is on its own grid, not `now + step`): module ticks come
+  only about ten times a second, so timers that once met on one stayed together for the round (13 and 14 due at once on 12-22). Since 2.22.9 (the slicer retired) every `Due` with a step over 1 s gets the offset; steps of 1 s or less and
   `Cadence.DueNow` never do. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
   Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) got no offset. 2.22.10 moves the
   module timers onto `Cadence.Due`, or `Cadence.DueNow` (no first-run offset) for life-critical modules; a per-object

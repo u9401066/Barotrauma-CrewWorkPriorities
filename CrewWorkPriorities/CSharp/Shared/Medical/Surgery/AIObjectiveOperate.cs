@@ -85,7 +85,9 @@ namespace CrewWorkPriorities
                 fetching = want;
                 if (want == null) { RemoveSubObjective(ref getItem); }
             }
-            if (fetching is { } fetch)
+            // 2.23.1 (makeroom): no slot could be freed: to the patient first, the tools are laid there (below) and the fetch goes on.
+            if (Op.LayNow) { RemoveSubObjective(ref getItem); }
+            else if (fetching is { } fetch)
             {
                 if (Surgery.FetchOverdue(Op, fetch.Id, now, FetchLimit))
                 {
@@ -128,7 +130,10 @@ namespace CrewWorkPriorities
                         Surgery.FetchFailed(Op, fetch.Id, why);
                         return;
                     }
-                    Surgery.FetchStart(Op, character, item);
+                    // 2.23.1: the same item twice within 2 s waits; room is there or can be made, or the tools are laid by the patient.
+                    if (!Surgery.MayFetch(Op, character, fetch.Id, now)) { nextPick = now + 0.25; return; }
+                    if (!Surgery.RoomAhead(Op, character, item, out string room) && Surgery.LayOrStop(Op, character, fetch.Id)) { return; }
+                    Surgery.FetchStart(Op, character, item, room);
                     TryAddSubObjective(ref getItem, () => made,
                         onCompleted: () =>
                         {
@@ -179,6 +184,12 @@ namespace CrewWorkPriorities
             // Near enough: the walk is over whether vanilla's GoTo finished or not.
             RemoveSubObjective(ref goTo);
             walkingSince = double.NaN;
+            if (Op.LayNow)
+            {
+                Surgery.LayTools(Op, character);
+                (fetching, nextFetch) = (null, 0);
+                return;
+            }
             // Stand by the patient while working (vanilla's idle steering would walk off).
             (character.AIController as HumanAIController)?.SteeringManager?.Reset();
             // 2.21.1 (C-09): pulling a patient who drifted out of the bed's range back to it (Surgery.BedRange.cs).

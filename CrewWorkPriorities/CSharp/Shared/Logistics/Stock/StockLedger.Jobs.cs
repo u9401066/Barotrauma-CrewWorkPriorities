@@ -51,6 +51,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<int> heardMoves = new HashSet<int>();
         /// <summary>Scratch: the jobs to forget.</summary>
         private static readonly List<int> staleJobs = new List<int>();
+        /// <summary>2.23.1: why loose units stay where they lie, in words.</summary>
+        private const string NoRoomWords = "船上能放它的櫃子都滿了：先空出位置才收得進去";
         /// <summary>Items another planner has on its list (Fabrication.ClaimedItems), asked once per second when a move is looked for.</summary>
         private static HashSet<Item> claimed;
 
@@ -98,7 +100,7 @@ namespace CrewWorkPriorities
             row.Wait = null;
             if (n > 0) { row.JobAt = now; }
             int published = 0;
-            bool kept = false;
+            bool kept = false, full = false;
             foreach (var item in row.Count.Loose)
             {
                 if (n >= row.Missing || n >= room) { break; }
@@ -106,6 +108,7 @@ namespace CrewWorkPriorities
                 if (!Free(row, item, now))
                 {
                     kept |= FloorSweep.Kept(item);
+                    full |= Storage.KnownNoPlace(item);
                     continue;
                 }
                 if (OfferMove(row, item))
@@ -116,11 +119,12 @@ namespace CrewWorkPriorities
                 }
             }
             // 2.22.10.2 recheck 3 (r3a-1): only kept units (MoveWhy says so): a wait, not a missing job.
-            if (n == 0 && kept) { row.Wait = "開刀或交接要用"; }
+            // 2.23.1: only units no cabinet has room for: a wait with its reason (said by MoveWhy), until one is emptied.
+            if (n == 0 && (kept || full)) { row.Wait = kept ? "開刀或交接要用" : NoRoomWords; }
             return published;
         }
 
-        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, not a player's fresh output, not kept for an operation or a hand-over (FloorSweep.Kept), and the players-first rule lets go.</summary>
+        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, not a player's fresh output, not kept for an operation or a hand-over (FloorSweep.Kept), not one no cabinet has room for (2.23.1), and the players-first rule lets go.</summary>
         private static bool Free(Row row, Item item, double now)
         {
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || StockTargets.Skipped(item, now)) { return false; }
@@ -129,6 +133,8 @@ namespace CrewWorkPriorities
             if (BoardJobs.Busy(new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.FloorSweep))) { return false; }
             // 2.22.10.2 recheck 2 (r2b-3, SPEC K3.2): what a running operation keeps (Surgery.Keeps) or a hand-over set down is no move's.
             if (FloorSweep.Kept(item)) { return false; }
+            // 2.23.1: the crew knows no cabinet has room for the kind (Storage's shared memory): no trip for it.
+            if (Storage.KnownNoPlace(item)) { return false; }
             claimed ??= Fabrication.ClaimedItems();
             return !claimed.Contains(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
         }
@@ -149,9 +155,12 @@ namespace CrewWorkPriorities
             var stake = new Stake(Layer.Rest, 0f, 0f, MoveWork, prevented: row.LivesPerUnit, points: row.Value);
             mj.Job.Offer = new WorkOffer(mj.Key, mj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
                 siteHull: item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            if (!BoardJobs.Publish(mj.Job)) { return false; }
+            // 2.23.1: heard first: Publish asks MoveWanted, which asks heardMoves, so the other way round no move was ever published
+            // away from home (play 12-22: 補回 搬 0 in five rounds, "潛水衣（沒有工作）" in the self-check).
             heardMoves.Add(item.ID);
-            return true;
+            if (BoardJobs.Publish(mj.Job)) { return true; }
+            heardMoves.Remove(item.ID);
+            return false;
         }
 
         /// <summary>Builds a unit's move job and its callbacks once.</summary>

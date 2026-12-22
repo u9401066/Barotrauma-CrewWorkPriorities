@@ -221,6 +221,7 @@ namespace CrewWorkPriorities
             gatePassed.Clear();
             gateSurgeon = null;
             surgeryTools.Clear();
+            ResetLaid();
             urgentSaid.Clear();
             fetchSaid.Clear();
         }

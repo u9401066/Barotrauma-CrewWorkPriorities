@@ -41,10 +41,26 @@ namespace CrewWorkPriorities
         /// <summary>Ticks this round.</summary>
         internal static int Ticks { get; private set; }
         /// <summary>
-        /// Ticks over <see cref="TickBudgetMs"/> this round once Perf's warm-up is over (the same span as the tick's Perf slot:
-        /// the round's first tick builds the chart and runs the board's code for the first time, 61 ms in the 2.21.3 run).
+        /// Ticks over <see cref="TickBudgetMs"/> this round once it has settled (<see cref="SettleSeconds"/>; 2.23.1, before: Perf's
+        /// 20 s warm-up, in which 32 of 41 ticks were over it on 12-22 while the whole station's work came onto the board).
         /// </summary>
         internal static int SlowTicks { get; private set; }
+        /// <summary>2.23.1: the board's cost is measured from this many seconds into the round (all the work is published, the routes are cached).</summary>
+        internal const double SettleSeconds = 120.0;
+        /// <summary>2.23.1: the settled ticks that only watched and those that solved, with their stopwatch ticks.</summary>
+        private static int quietTicks, solveTicks;
+        private static long quietTime, solveTime;
+        /// <summary>This tick's second half solved (else nothing was due).</summary>
+        private static bool solved;
+        /// <summary>2.23.1: the settled ticks without and with a solve, and the average ms of each (0: none).</summary>
+        internal static (int Quiet, double QuietMs, int Solves, double SolveMs) SettledCost
+        {
+            get
+            {
+                double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                return (quietTicks, quietTicks == 0 ? 0 : quietTime * ms / quietTicks, solveTicks, solveTicks == 0 ? 0 : solveTime * ms / solveTicks);
+            }
+        }
         /// <summary>The last tick's milliseconds.</summary>
         internal static double LastTickMs { get; private set; }
         /// <summary>2.22.4: this second's roster half ran and its solve half is still to come (phase 6, or right after on the lazy path).</summary>
@@ -200,10 +216,14 @@ namespace CrewWorkPriorities
         {
             solvePending = false;
             LastTickMs = tickTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            bool settled = Active && Timing.TotalTime - WorldState.RoundStart >= SettleSeconds;
+            if (settled && solved) { solveTicks++; solveTime += tickTicks; }
+            else if (settled) { quietTicks++; quietTime += tickTicks; }
+            solved = false;
             tickTicks = 0;
             if (LastTickMs > TickBudgetMs)
             {
-                if (Perf.Warm) { SlowTicks++; }
+                if (settled) { SlowTicks++; }
                 overBudget++;
             }
             else { overBudget = 0; }
@@ -231,6 +251,7 @@ namespace CrewWorkPriorities
                 CleanTick();
                 return;
             }
+            solved = true;
             long solve = Perf.Begin();
             try
             {
@@ -320,7 +341,9 @@ namespace CrewWorkPriorities
             modeSaid = false;
             overBudget = 0;
             budgetSaid = false;
-            Reentries = Mutations = Ticks = SlowTicks = 0;
+            Reentries = Mutations = Ticks = SlowTicks = quietTicks = solveTicks = 0;
+            quietTime = solveTime = 0;
+            solved = false;
             LastTickMs = 0;
             lastBids.Clear();
             LastGrants.Clear();
