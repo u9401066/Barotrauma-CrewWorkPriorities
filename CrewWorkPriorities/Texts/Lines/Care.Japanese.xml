@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP5 medical: Treat, Carry, SeekCare, the g2 runner). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- g2, the CPR runner: [p] the patient, [state] the arrest (not used in English), [runner] who runs, [item] the life-saver, [where] the room and cabinet. -->
+  <cwpline.care.runner.ask>[p]が心停止しています。心肺蘇生で手が離せません。[runner]、[item]を持ってきてください！</cwpline.care.runner.ask>
+  <cwpline.care.runner.ok>了解、[item]を取ってきます。</cwpline.care.runner.ok>
+  <cwpline.care.runner.call>[p]が心停止しています！誰か[where]から[item]を持ってきてくれませんか？心肺蘇生中です。</cwpline.care.runner.call>
+  <cwpline.care.runner.self>[item]を持ってこられる人がいないので、自分で取りに行きます。心肺蘇生を少し中断します。</cwpline.care.runner.self>
+  <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
+  <cwpline.care.runner.across>[runner]、[p]に必要な[item]はドッキングの向こう側にあります。持ってきてください！</cwpline.care.runner.across>
+  <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
+  <cwpline.care.surgery.handoff>手術に行きます。原子炉は[who]に任せます。</cwpline.care.surgery.handoff>
+  <cwpline.care.surgery.handoff.none>手術に行きます。原子炉の担当を外れます。</cwpline.care.surgery.handoff.none>
+  <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
+  <cwpline.care.nobody>[player]、今はそちらに行ける人がいません（[why]）。[advice]</cwpline.care.nobody>
+  <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->
+  <cwpline.care.why.missing>艦内に[item]がない</cwpline.care.why.missing>
+  <cwpline.care.why.reach>必要な薬に今は手が届かない</cwpline.care.why.reach>
+  <cwpline.care.why.cover>外に[enemy]がいて援護が必要</cwpline.care.why.cover>
+  <cwpline.care.why.outside>今は誰も艦外に出られない</cwpline.care.why.outside>
+  <cwpline.care.why.rule>ルール上、近づけない</cwpline.care.why.rule>
+  <cwpline.care.why.surgery>手術の順番待ち</cwpline.care.why.surgery>
+  <cwpline.care.why.busy>行ける人は全員手が離せない</cwpline.care.why.busy>
+  <cwpline.care.advice.come>歩けるなら医務室まで来てください。</cwpline.care.advice.come>
+  <cwpline.care.advice.self>[item]を持っていますね。まず自分で使ってください。</cwpline.care.advice.self>
+  <cwpline.care.deferred>後回しにしていた[patient]の治療を今から行います。</cwpline.care.deferred>
+  <cwpline.care.craft.crisis>[item]が切れていて、[patient]に必要です。今から作ります！</cwpline.care.craft.crisis>
+  <cwpline.outside.go>外に出て[patient]を連れ戻します！</cwpline.outside.go>
+  <cwpline.outside.wait>[patient]の近くに[enemy]がいます。援護を待ってから外に出ます！</cwpline.outside.wait>
+  <cwpline.outside.retry>ここは通れません。[exit]から出て[patient]のところへ向かいます！</cwpline.outside.retry>
+  <cwpline.outside.giveup>[patient]を連れ戻せません（[why]）。助けが必要です！</cwpline.outside.giveup>
+  <!-- 2.22.6 recheck 3 (r3b-1): outside.giveup's [why], short and in the speech language (the detailed reason stays in the log). -->
+  <cwpline.outside.why.cover>援護が来ず、[enemy]がまだ外にいる</cwpline.outside.why.cover>
+  <cwpline.outside.why.lane>砲台がまだ外へ撃っている</cwpline.outside.why.lane>
+  <cwpline.outside.why.noway>通れる道が見つからない</cwpline.outside.why.noway>
+  <cwpline.outside.why.time>時間がかかりすぎている</cwpline.outside.why.time>
+  <cwpline.outside.why.nobody>外に出られる人がいない</cwpline.outside.why.nobody>
+  <cwpline.outside.why.gear>潜水装備がもたない</cwpline.outside.why.gear>
+  <cwpline.outside.why.grip>つかんでもすぐ離れてしまう</cwpline.outside.why.grip>
+  <cwpline.outside.why.room>艦内に安全な部屋がない</cwpline.outside.why.room>
+  <cwpline.outside.why.lost>救助中に問題が起きた</cwpline.outside.why.lost>
+  <cwpline.evac.carry>[room]はもう長くもちません。[patient]を連れて退避します！</cwpline.evac.carry>
+  <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
+  <cwpline.care.bed.surgeonwill>[player]、[reason]。[room]のベッドか手術台のそばに来てください（同じ部屋で約1.8 m以内。横にならなくても大丈夫です）。[surgeon]が手術に向かいます。手術中は離れないでください。</cwpline.care.bed.surgeonwill>
+  <cwpline.care.station.reason>[player]、基地で負傷しています：[why]。</cwpline.care.station.reason>
+  <cwpline.care.bed.surgeonme>[player]、[reason]。[room]のベッドか手術台のそばに来てください（同じ部屋で約1.8 m以内。横にならなくても大丈夫です）。私が手術します。手術中は離れないでください。</cwpline.care.bed.surgeonme>
+  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
+  <cwpline.care.bed.deadline>[holder]の効果は約[s]秒後に切れ、その後[what]が急速に悪化します。</cwpline.care.bed.deadline>
+  <cwpline.care.bed.deadline.min>[holder]の効果は約[m]分後に切れ、その後[what]が急速に悪化します。</cwpline.care.bed.deadline.min>
+  <cwpline.care.bed.lapsed>[holder]の効果が切れ、[what]が悪化しています（[n]）。今すぐお願いします。</cwpline.care.bed.lapsed>
+  <cwpline.care.bed.renew>[player]、[deadline]新しいものに替える必要があります。</cwpline.care.bed.renew>
+  <!-- 2.22.10.1 review round 6 (medical-r6-4): the renewal once the hold has worn off, one sentence ([holder], [what], [n] as above). -->
+  <cwpline.care.bed.renew.lapsed>[player]、[holder]の効果が切れ、[what]が悪化しています（[n]）。今すぐ新しいものが必要です。</cwpline.care.bed.renew.lapsed>
+  <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
+  <cwpline.care.roundhold.start>[name]はまだ助かります。[bot]が対応中です。ラウンドはまだ終わりません（最長であと[max]秒）。</cwpline.care.roundhold.start>
+  <cwpline.care.roundhold.end.dead>ラウンドの延長を終了します（患者が死亡）。最長で約[left]秒後に終わります。</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.noworker>ラウンドの延長を終了します（治療中の人がいない）。約[left]秒後に終わります。</cwpline.care.roundhold.end.noworker>
+  <cwpline.care.roundhold.end.notsavable>ラウンドの延長を終了します（患者は助からない状態）。約[left]秒後に終わります。</cwpline.care.roundhold.end.notsavable>
+  <cwpline.care.roundhold.end.cap>ラウンドの延長を終了します（延長時間を使い切った）。約[left]秒後に終わります。</cwpline.care.roundhold.end.cap>
+  <cwpline.care.roundhold.end.off>ラウンドの延長を終了します（設定がオフ）。約[left]秒後に終わります。</cwpline.care.roundhold.end.off>
+  <cwpline.care.roundhold.end.gone>ラウンドの延長を終了します（患者がゲームから退出）。約[left]秒後に終わります。</cwpline.care.roundhold.end.gone>
+  <cwpline.care.bed.need>手術が必要です</cwpline.care.bed.need>
+  <cwpline.care.station.nobed>空いているベッドがない</cwpline.care.station.nobed>
+  <cwpline.care.station.busy>医者は全員もっと急ぎの仕事をしている</cwpline.care.station.busy>
+  <cwpline.care.station.other>医者がまだ来られない</cwpline.care.station.other>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.care.surgery.go>[patient]には手術が必要です。私がやります。</cwpline.care.surgery.go>
+  <cwpline.care.surgery.close>[patient]の切開部がまだ開いています。縫合します。</cwpline.care.surgery.close>
+  <cwpline.care.surgery.none>[patient]には手術が必要ですが、できる人がいません：[reason]。</cwpline.care.surgery.none>
+  <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
+  <cwpline.care.need.surgery>[what]の手術が必要です</cwpline.care.need.surgery>
+  <!-- 2.22.10 (K2, NOTES-K2 §1): the bed call (a zh-TW literal before) and the bed reasons outside zh-TW; [what] is the affliction's game name. -->
+  <cwpline.care.bed.call>[player]、[reason]。[room]のベッドで横になるか、同じ部屋でベッドから約1.8 m以内にいてください。その方が安全です。</cwpline.care.bed.call>
+  <cwpline.care.need.bed>[what]の症状があります</cwpline.care.need.bed>
+  <cwpline.care.need.rest>ベッドで安静にする必要があります</cwpline.care.need.rest>
+</infotexts>

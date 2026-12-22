@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Japanese" nowhitespace="true">
+  <ordername.cwpescort>艦外に同行</ordername.cwpescort>
+  <orderoptions.cwpescort>職務に応じて,護衛,救護,助手</orderoptions.cwpescort>
+  <orderdialog.cwpescort>[name]、艦外に出るときは同行しろ！</orderdialog.cwpescort>
+  <orderdialog.cwpescort.auto>[name]、艦外に出るときは同行して、得意なことで手伝え！</orderdialog.cwpescort.auto>
+  <orderdialog.cwpescort.guard>[name]、艦外に出るときは同行して、護衛を頼む！</orderdialog.cwpescort.guard>
+  <orderdialog.cwpescort.medic>[name]、艦外に出るときは同行して、救護を頼む！</orderdialog.cwpescort.medic>
+  <orderdialog.cwpescort.assist>[name]、艦外に出るときは同行して、採集と運搬を手伝え！</orderdialog.cwpescort.assist>
+  <orderdialogself.cwpescort>一緒に行きます！</orderdialogself.cwpescort>
+  <orderdialogself.cwpescort.auto>一緒に行きます！</orderdialogself.cwpescort.auto>
+  <orderdialogself.cwpescort.guard>護衛として同行します！</orderdialogself.cwpescort.guard>
+  <orderdialogself.cwpescort.medic>救護役として同行します！</orderdialogself.cwpescort.medic>
+  <orderdialogself.cwpescort.assist>手伝いとして同行します！</orderdialogself.cwpescort.assist>
+  <orderdialog.dismissed.cwpescort>[name]、艦外への同行はもういい。</orderdialog.dismissed.cwpescort>
+  <ordername.cwpmine>採掘に行く</ordername.cwpmine>
+  <orderoptions.cwpmine>自分の近く,潜水艦の周り</orderoptions.cwpmine>
+  <orderdialog.cwpmine>[name]、外に出て採掘しろ！</orderdialog.cwpmine>
+  <orderdialog.cwpmine.near>[name]、この辺りの鉱物を採掘しろ！</orderdialog.cwpmine.near>
+  <orderdialog.cwpmine.sub>[name]、潜水艦の周りの鉱物を採掘しろ！</orderdialog.cwpmine.sub>
+  <orderdialogself.cwpmine>採掘に行ってきます。</orderdialogself.cwpmine>
+  <orderdialogself.cwpmine.near>この辺りの鉱物を採掘します。</orderdialogself.cwpmine.near>
+  <orderdialogself.cwpmine.sub>潜水艦の周りの鉱物を採掘します。</orderdialogself.cwpmine.sub>
+  <orderdialog.dismissed.cwpmine>[name]、採掘はもういい。</orderdialog.dismissed.cwpmine>
+  <ordername.cwphaul>艦内に運び込む</ordername.cwphaul>
+  <orderdialog.cwphaul>[name]、これを艦内に運んで片付けろ！</orderdialog.cwphaul>
+  <orderdialogself.cwphaul>艦内に運び込みます。</orderdialogself.cwphaul>
+  <orderdialog.dismissed.cwphaul>[name]、運搬はもういい。</orderdialog.dismissed.cwphaul>
+  <ordername.cwpsite>探索作業</ordername.cwpsite>
+  <orderoptions.cwpsite>この部屋を捜索,ビーコンステーションを復旧</orderoptions.cwpsite>
+  <orderdialog.cwpsite>[name]、ここで作業に取りかかれ！</orderdialog.cwpsite>
+  <orderdialog.cwpsite.search>[name]、この部屋を捜索して、価値のある物を持ち帰れ！</orderdialog.cwpsite.search>
+  <orderdialog.cwpsite.restore>[name]、このビーコンステーションを復旧させろ！</orderdialog.cwpsite.restore>
+  <orderdialogself.cwpsite>ここは任せてください。</orderdialogself.cwpsite>
+  <orderdialogself.cwpsite.search>この部屋を捜索します。</orderdialogself.cwpsite.search>
+  <orderdialogself.cwpsite.restore>このビーコンステーションを復旧させます。</orderdialogself.cwpsite.restore>
+  <orderdialog.dismissed.cwpsite>[name]、ここはひとまず放っておけ。</orderdialog.dismissed.cwpsite>
+  <!-- 2.22.2: hidden orders, only labels in the crew list for CWP's own work (never given as orders) -->
+  <ordername.cwpcarry>負傷者を搬送中</ordername.cwpcarry>
+  <ordername.cwpdoor>ドアの対応中</ordername.cwpdoor>
+  <ordername.cwpstandby>待機中</ordername.cwpstandby>
+  <ordername.cwpretreat>安全な場所へ退避中</ordername.cwpretreat>
+</infotexts>

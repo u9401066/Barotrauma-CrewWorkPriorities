@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K5 bot lines and answers (SPEC-2.23.0 section 5): what the player decides (purchase, surgery consent, wiring help). Tags are "cwpline.&lt;id&gt;" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.purchase.ask>不足している物が[n]種類、ここで買えます。合計[price]マルクです。買うなら !buy、買わないなら !skip と入力してください。</cwpline.purchase.ask>
+  <cwpline.purchase.list>買い物リスト：[items]。合計[price]マルクで、!buy と入力した人が支払います。まず本人のウォレットから、足りない分は乗組員の銀行口座から引かれます。品物は次のラウンド開始時に潜水艦の貨物室に届きます。有効期間は[min]分です。</cwpline.purchase.list>
+  <cwpline.purchase.nothere>今は買えません。ショップのある場所にドッキングしていて、備蓄台帳がオンになっている必要があります。</cwpline.purchase.nothere>
+  <cwpline.purchase.denied>あなたには乗組員のお金を使う権限がありません。権限のある人が !buy と入力してください。</cwpline.purchase.denied>
+  <cwpline.purchase.nothing>今は買う物がありません（不足がない、ここで売っていない、または上限額や手元に残す金額に収まらない）。</cwpline.purchase.nothing>
+  <cwpline.purchase.changed>リストか価格が変わったため、何も買っていません。新しいリストを確認してから、もう一度 !buy と入力してください。</cwpline.purchase.changed>
+  <cwpline.purchase.again>これが現在のリストです。まだ何も買っていません。よければもう一度 !buy と入力してください。</cwpline.purchase.again>
+  <cwpline.purchase.poor>支払えるのは[have]マルクです。これを買うと、手元に残す[keep]マルクを下回ります。何も買っていません。</cwpline.purchase.poor>
+  <cwpline.purchase.failed>ショップでの購入に失敗しました。お金は引かれていません。</cwpline.purchase.failed>
+  <cwpline.purchase.done>購入しました：[items]、[price]マルク。品物は次のラウンド開始時に潜水艦の貨物室に届きます。</cwpline.purchase.done>
+  <cwpline.purchase.skip>わかりました。今回の寄港では何も買いません。</cwpline.purchase.skip>
+  <cwpline.purchase.help>買い物：!buy でリストを承認、!skip で見送り。</cwpline.purchase.help>
+  <cwpline.consent.ask>[player]、[what]の手術をしてもいいですか？先に鎮痛剤を打ちます。手術中はベッドのそばを離れないでください。同意するなら !operate、断るなら !refuse と入力してください。</cwpline.consent.ask>
+  <cwpline.consent.nosurgery>今、ボットは手術を行いません。</cwpline.consent.nosurgery>
+  <cwpline.consent.noneed>今のところ、あなたに必要な手術はありません。</cwpline.consent.noneed>
+  <cwpline.consent.again>まずどんな手術か（先ほどの質問）を確認し、同意するならもう一度 !operate と入力してください。</cwpline.consent.again>
+  <cwpline.consent.yes>わかりました。ベッドのそばにいてください。手の空いた医者が手術します。離れると中止になります。</cwpline.consent.yes>
+  <cwpline.consent.yes.bed>わかりました。[min]分以内にベッドか手術台のそばに来てください。医者がそこで手術します。</cwpline.consent.yes.bed>
+  <cwpline.consent.no>わかりました、手術はしません。気が変わったら !operate と入力してください。意識を失った場合は、これまでどおり救命します。</cwpline.consent.no>
+  <cwpline.consent.running>手術はもう始まっています。やめるにはベッドを離れてください。先に縫合して閉じます。</cwpline.consent.running>
+  <cwpline.consent.help>手術の前に確認します：!operate で同意、!refuse で拒否。</cwpline.consent.help>
+  <cwpline.decide.none>あなたの返事を待っている質問はありません。</cwpline.decide.none>
+  <cwpline.wiring.help>新しい機器のそばで !wire と入力すると、電気工学スキルのある人が配線します。</cwpline.wiring.help>
+  <cwpline.wiring.nothome>配線を手伝うのは、自分たちの基地にドッキングしている間だけです。</cwpline.wiring.nothome>
+  <cwpline.wiring.busy>もっと急ぎの用件があります。しばらくしてからもう一度 !wire と入力してください。</cwpline.wiring.busy>
+  <cwpline.wiring.nothing>近くに電力の必要な機器がありません。もっと近づいてください。</cwpline.wiring.nothing>
+  <cwpline.wiring.already>[device]はもうリストに入っています。手の空いた人が配線します。</cwpline.wiring.already>
+  <cwpline.wiring.ok>わかりました。電気工学スキルのある人が[device]を配線します。</cwpline.wiring.ok>
+  <cwpline.wiring.gaveup>[device]を配線できませんでした。自分で配線してください。</cwpline.wiring.gaveup>
+  <cwpline.wiring.done>[device]の配線が終わりました。接続先は[box]です。</cwpline.wiring.done>
+  <cwpline.wiring.no.haswire>[device]にはもう電線がつながっています。既存の配線には手を付けません。</cwpline.wiring.no.haswire>
+  <cwpline.wiring.no.locked>[device]のパネルがロックされているか、サーバーで再配線が許可されていません。</cwpline.wiring.no.locked>
+  <cwpline.wiring.no.notready>[device]が壊れているか、まだ固定されていません。</cwpline.wiring.no.notready>
+  <cwpline.wiring.no.choice>[device]はバッテリーか原子炉です。つなぎ方はあなたが決めることなので、自分で配線してください。</cwpline.wiring.no.choice>
+  <cwpline.wiring.no.box>[device]の近くに、通電していて空きのある配電盤がありません。</cwpline.wiring.no.box>
+  <cwpline.wiring.no.unknown>一番近い配電盤はリレーかバッテリー経由で給電されていて、[device]の分が足りるか判断できません。自分で配線してください。</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.overload>[device]をつなぐと電力網が過負荷になります。先に発電機を追加するか、何かの電源を切ってください。</cwpline.wiring.no.overload>
+  <cwpline.wiring.no.skill>[device]を配線できる電気工学スキルを持つ人がいません。</cwpline.wiring.no.skill>
+  <cwpline.wiring.no.parts>基地に使える電線かドライバーがないため、[device]を配線できません。</cwpline.wiring.no.parts>
+  <cwpline.decide.unclear>理解できませんでした。何も行っていません。</cwpline.decide.unclear>
+  <cwpline.decide.chat>同意は本人がチャットに入力する必要があります。コンソールでは誰が入力したか区別できません。何も行っていません。</cwpline.decide.chat>
+  <cwpline.purchase.how>買うには、前後に何も付けずに !buy とだけ入力してください。買わない場合：!skip</cwpline.purchase.how>
+  <cwpline.consent.how>手術に同意するには、前後に何も付けずに !operate とだけ入力してください。断る場合：!refuse</cwpline.consent.how>
+  <cwpline.consent.nochat>[player]、手術の前にあなたの同意が必要ですが、チャットでの依頼機能がオフで返事を受け取れません。そのため、意識がある間は手術しません。</cwpline.consent.nochat>
+  <cwpline.wiring.how>機器を配線してもらうには、その機器のそばに立って !wire とだけ入力してください。</cwpline.wiring.how>
+</infotexts>

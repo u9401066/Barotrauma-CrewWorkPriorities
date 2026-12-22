@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
+  <cwpline.board.task.who>[task]（[who]）</cwpline.board.task.who>
+  <cwpline.board.list>[a]、[b]</cwpline.board.list>
+  <cwpline.board.others>残り</cwpline.board.others>
+  <cwpline.board.waiting>[what] [n]件</cwpline.board.waiting>
+  <cwpline.board.kind.treat>手当て</cwpline.board.kind.treat>
+  <cwpline.board.kind.carry>負傷者の搬送</cwpline.board.kind.carry>
+  <cwpline.board.kind.seekcare>受診</cwpline.board.kind.seekcare>
+  <cwpline.board.kind.selfcare>自分の手当て</cwpline.board.kind.selfcare>
+  <cwpline.board.kind.gun>砲座</cwpline.board.kind.gun>
+  <cwpline.board.kind.watch>砲台の当直</cwpline.board.kind.watch>
+  <cwpline.board.kind.helm>操舵</cwpline.board.kind.helm>
+  <cwpline.board.kind.standby>待機</cwpline.board.kind.standby>
+  <cwpline.board.kind.suitup>潜水服の着用</cwpline.board.kind.suitup>
+  <cwpline.board.kind.stowsuit>潜水服の片付け</cwpline.board.kind.stowsuit>
+  <cwpline.board.kind.fuel>原子炉の燃料番</cwpline.board.kind.fuel>
+  <cwpline.board.kind.help>救命用品の運搬</cwpline.board.kind.help>
+  <cwpline.board.kind.cover>援護</cwpline.board.kind.cover>
+  <cwpline.board.kind.relief>交代</cwpline.board.kind.relief>
+  <cwpline.board.kind.fireteam>消火班</cwpline.board.kind.fireteam>
+  <cwpline.board.kind.duty>ダメージコントロール</cwpline.board.kind.duty>
+  <cwpline.board.kind.door>ドアの閉鎖</cwpline.board.kind.door>
+  <cwpline.board.kind.errand>用事</cwpline.board.kind.errand>
+  <cwpline.board.kind.keep>艦の当直</cwpline.board.kind.keep>
+  <cwpline.board.kind.deliver>プレイヤーへの届け物</cwpline.board.kind.deliver>
+  <cwpline.board.kind.restock>母港の仕事</cwpline.board.kind.restock>
+  <cwpline.board.kind.job>作業</cwpline.board.kind.job>
+  <cwpline.board.kind.boarding>乗り込み班</cwpline.board.kind.boarding>
+  <cwpline.board.kind.extract>負傷者の引きずり出し</cwpline.board.kind.extract>
+  <cwpline.board.class.life>人命</cwpline.board.class.life>
+  <cwpline.board.class.ship>艦</cwpline.board.class.ship>
+  <cwpline.board.class.station>持ち場</cwpline.board.class.station>
+  <cwpline.board.class.support>支援</cwpline.board.class.support>
+  <cwpline.board.class.upkeep>保守</cwpline.board.class.upkeep>
+  <cwpline.board.class.chore>雑務</cwpline.board.class.chore>
+  <!-- 2.21.1 (2a'): the backlog line said by someone it is true of; (4f) a holder the arrival watchdog relieves. -->
+  <cwpline.board.nobody>[first]に手を回せる人がいません。誰か行けますか？</cwpline.board.nobody>
+  <cwpline.board.late>[first]には[n]秒ほど遅れます。もっと近い人はいますか？</cwpline.board.late>
+  <cwpline.board.left>人手不足です！[left]は後回しにします。[rest]</cwpline.board.left>
+  <cwpline.board.stalled>あっちへは通り抜けられません。誰か代わってください。</cwpline.board.stalled>
+  <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
+  <cwpline.bot.ordered.needed>[player]、[room]で[what]の人手が必要です。手が空いているのは私だけですが、まだあなたの指示の途中です。行ってもいいですか？</cwpline.bot.ordered.needed>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.settings.retired>廃止された設定[n]件を無視しました：[keys]。</cwpline.settings.retired>
+  <cwpline.settings.retired.off>最初の[k]件はあなたがオフにしていたもので、今は常にオンです。</cwpline.settings.retired.off>
+  <cwpline.settings.retired.more>…ほか[n]件</cwpline.settings.retired.more>
+  <cwpline.board.legacy.retired>cwp_board legacy は2.22.9で廃止されました。機能をオフにすると、今はバニラの動作になります。</cwpline.board.legacy.retired>
+  <cwpline.board.isolated>[kind]でエラーが続いたため、このラウンドはバニラに任せます：[why]。</cwpline.board.isolated>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.7, §9): the person form of a WhyId (Board/Journal/WhyWords.Person), "[name]（[why]）". -->
+  <cwpline.why.busy>別のことで手一杯</cwpline.why.busy>
+  <cwpline.why.nobody>動ける人がいない</cwpline.why.nobody>
+  <cwpline.why.unreachable>たどり着けない</cwpline.why.unreachable>
+  <cwpline.why.noskill>スキル不足</cwpline.why.noskill>
+  <cwpline.why.notool>工具がない</cwpline.why.notool>
+  <cwpline.why.nogear>潜水装備がない</cwpline.why.nogear>
+  <cwpline.why.noair>酸素が足りない</cwpline.why.noair>
+  <cwpline.why.danger>危険すぎる</cwpline.why.danger>
+  <cwpline.why.ordered>指示を実行中</cwpline.why.ordered>
+  <cwpline.why.downed>倒れている</cwpline.why.downed>
+  <cwpline.why.cover>援護待ち</cwpline.why.cover>
+  <cwpline.why.saving>救助中</cwpline.why.saving>
+  <cwpline.why.other>原因不明</cwpline.why.other>
+  <cwpline.why.hurt>負傷中</cwpline.why.hurt>
+  <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
+  <cwpline.why.ontheway>まだ移動中</cwpline.why.ontheway>
+  <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
+  <cwpline.why.notnow>まだ急ぎではない</cwpline.why.notnow>
+  <cwpline.why.costly>貴重な物資を使ってしまう</cwpline.why.costly>
+</infotexts>
