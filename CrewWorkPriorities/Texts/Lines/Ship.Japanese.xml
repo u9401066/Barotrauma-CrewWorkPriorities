@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.0 bot lines (P4: the ascend, air and pressure on the radio, the stranded casualty). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.ship.ascend.start>艦が沈んでいます、浮上させます！</cwpline.ship.ascend.start>
+  <cwpline.ship.ascend.handback>[player]、舵を返します。艦が沈んでいたので、浮上させていました。</cwpline.ship.ascend.handback>
+  <cwpline.ship.ascend.handback.anyone>舵を任せます。艦が沈んでいたので、浮上させていました。</cwpline.ship.ascend.handback.anyone>
+  <cwpline.ship.ascend.nopower>艦が沈んでいますが、航法装置に電気が来ていないので浮上できません！</cwpline.ship.ascend.nopower>
+  <cwpline.ship.ascend.broken>艦が沈んでいますが、航法装置が壊れているので浮上できません！</cwpline.ship.ascend.broken>
+  <cwpline.ship.ascend.nohelm>艦が沈んでいますが、使える航法装置がないので浮上できません！</cwpline.ship.ascend.nohelm>
+  <cwpline.ship.air.room>[room]付近の空気が約[n]秒後になくなります、注意してください！</cwpline.ship.air.room>
+  <cwpline.ship.pressure.room>[room]はもうすぐ水没します。約[n]秒後に水圧が致死的になります。潜水服のない人は外へ出てください！</cwpline.ship.pressure.room>
+  <cwpline.ship.air.room.now>[room]付近の空気がもうなくなりかけています、注意してください！</cwpline.ship.air.room.now>
+  <cwpline.ship.pressure.room.now>[room]の水圧はもう致死的です。潜水服のない人は外へ出てください！</cwpline.ship.pressure.room.now>
+  <cwpline.ship.casualty.stranded>[medic]のところへ行けません、誰か助けてください！</cwpline.ship.casualty.stranded>
+  <cwpline.ship.casualty.stranded.anyone>医務室へ行けません、誰か助けてください！</cwpline.ship.casualty.stranded.anyone>
+  <cwpline.ship.stayinside.back>敵艦が撃ってきています、艦内に戻ります！</cwpline.ship.stayinside.back>
+  <cwpline.ship.playersuit.fetch>[player]、潜水服がありませんね。持ってきます！</cwpline.ship.playersuit.fetch>
+  <cwpline.ship.stuck.edge>ここは通れません、別の道から戻ります！</cwpline.ship.stuck.edge>
+  <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
+  <cwpline.ship.evac.going>[room]は約[n]秒後に致死的な水圧になります。[dest]へ退避します！</cwpline.ship.evac.going>
+  <cwpline.ship.evac.ordered>[player]、[room]は約[n]秒後に致死的な水圧になりますが、まだあなたの指示の途中です。退避してもいいですか？</cwpline.ship.evac.ordered>
+  <cwpline.ship.evac.door.shout>[player]、[room]から出てください！[dry]を守るために[door]を閉める必要がありますが、あなたがいる間は閉めません！</cwpline.ship.evac.door.shout>
+  <cwpline.ship.evac.door.closing>[room]にはもう誰もいません。[dry]を守るために[door]を閉めます！</cwpline.ship.evac.door.closing>
+  <cwpline.ship.door.between>[a]と[b]の間のドア</cwpline.ship.door.between>
+</infotexts>

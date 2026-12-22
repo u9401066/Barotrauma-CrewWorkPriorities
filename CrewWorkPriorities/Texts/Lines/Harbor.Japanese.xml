@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P4 station: the docked summary's radio sentence, the departure's put-down). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.harbor.summary>ドッキングから[min]分。基地で補充できない物：[missing]。</cwpline.harbor.summary>
+  <cwpline.harbor.putdown>先に基地の物を戻してから、艦に乗ります。</cwpline.harbor.putdown>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.3, §9): the departure recall (K3 speaks them; the old literal recall lines go). -->
+  <cwpline.departure.recall>出港します。[place]にいる人は全員、艦に戻ってください！</cwpline.departure.recall>
+  <cwpline.departure.missing>まだ艦に戻っていない人：[list]。</cwpline.departure.missing>
+  <cwpline.departure.left>出港しました。[list]がまだ[place]にいます。</cwpline.departure.left>
+  <cwpline.departure.who>[name]（[why]）</cwpline.departure.who>
+  <!-- 2.22.10 (K3, NOTES-K3 §4): more than four names; [list] is the first four, [n] everyone not back. -->
+  <cwpline.departure.more>[list]（計[n]人）</cwpline.departure.more>
+  <!-- 2.22.10 review (experience-8): a bot finishing life-critical work in our station before it walks aboard (was a zh-TW literal); [item] is the game's name of the machine or device. -->
+  <cwpline.departure.stay.rescue>基地で救助中です。終わったら艦に乗ります。</cwpline.departure.stay.rescue>
+  <cwpline.departure.stay.oxygen>基地で酸素ボンベを交換中です。終わったら艦に乗ります。</cwpline.departure.stay.oxygen>
+  <cwpline.departure.stay.topup>基地で[item]を補充中です。終わったら艦に乗ります。</cwpline.departure.stay.topup>
+  <cwpline.departure.stay.fire>基地で消火中です。終わったら艦に乗ります。</cwpline.departure.stay.fire>
+  <cwpline.departure.stay.leak>基地で浸水箇所を溶接中です。終わったら艦に乗ります。</cwpline.departure.stay.leak>
+  <cwpline.departure.stay.repair>基地で[item]を修理中です。終わったら艦に乗ります。</cwpline.departure.stay.repair>
+</infotexts>

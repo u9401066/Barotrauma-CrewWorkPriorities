@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.stock.advise>[items]が不足しています。ここで買えます（約[price]マルク）。買いますか？</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>[items]が不足しています。価格が読み取れないので、この港のショップを確認してください。</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>空の[item]を補充してきます。</cwpline.stock.refill>
+  <cwpline.storage.full>[zone]のロッカーがいっぱいです。余っている物は売るか分解しますか？</cwpline.storage.full>
+  <cwpline.salvage.go>[site]に入って、使える物を持ち帰ります。</cwpline.salvage.go>
+  <cwpline.salvage.back>[site]の使える物は全部回収しました：[summary]。</cwpline.salvage.back>
+  <cwpline.salvage.stop>[site]に[enemy]がいます。全員、退避してください！</cwpline.salvage.stop>
+  <cwpline.list.join>[a]、[b]</cwpline.list.join>
+  <cwpline.salvage.none>なし</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>武器</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>弾薬</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>医薬品</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>潜水服</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>貴重品</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>その他のアイテム</cwpline.salvage.role.other>
+  <cwpline.salvage.kind.wreck>難破船</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>遺跡</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>敵艦</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>未分類の区画</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>医務区画</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>作業場</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>技工区画</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>司令室</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>エアロック</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>武器庫</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>貨物室</cwpline.storage.zone.cargo>
+</infotexts>

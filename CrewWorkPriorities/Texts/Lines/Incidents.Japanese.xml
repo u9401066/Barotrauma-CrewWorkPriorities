@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders (SPEC-2.22.4 §9). -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- The line a bot says once per incident run when it is unstaffed, no reason is declared and nobody is free (or no welding fuel). -->
+  <cwpline.incident.breach.nobody>[room]で艦体破損、対応できる人がいません（[why]）！</cwpline.incident.breach.nobody>
+  <cwpline.incident.fire.nobody>[room]で火災、対応できる人がいません（[why]）！</cwpline.incident.fire.nobody>
+  <!-- [why]: the roster's reason nobody is free, or the blocker. -->
+  <cwpline.incident.why.saving>全員が救助中</cwpline.incident.why.saving>
+  <cwpline.incident.why.ordered>全員が指示を実行中</cwpline.incident.why.ordered>
+  <cwpline.incident.why.busy>全員手が離せない</cwpline.incident.why.busy>
+  <cwpline.incident.why.nobody>動ける人がいない</cwpline.incident.why.nobody>
+  <cwpline.incident.why.nofuel>溶接燃料がない</cwpline.incident.why.nofuel>
+</infotexts>

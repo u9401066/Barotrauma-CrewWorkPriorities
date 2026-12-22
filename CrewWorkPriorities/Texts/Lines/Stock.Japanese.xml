@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P3 stock targets: crafting and the decon bin). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.stock.craft>[item]が不足しています。[machine]で[n]個作ります。</cwpline.stock.craft>
+  <cwpline.stock.ready>[player]、頼まれていた[item]が[machine]でできています。</cwpline.stock.ready>
+</infotexts>

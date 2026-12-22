@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (feature B, the combat loadout: CombatGear). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [item] is the armour's name. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.gear.suitup>敵が来るまでまだ少しあります。先に[item]を着てきます。</cwpline.gear.suitup>
+  <cwpline.gear.abort>時間がない、防具は諦めます。</cwpline.gear.abort>
+  <cwpline.gear.restore>戦闘終了、[item]を戻してきます。</cwpline.gear.restore>
+  <cwpline.gear.none>使える防具がないので、このまま戦います。</cwpline.gear.none>
+</infotexts>

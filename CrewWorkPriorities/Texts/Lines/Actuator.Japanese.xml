@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K4 bot lines (the actuator). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
+  <cwpline.actuator.risk.retreat>[room]は危険すぎます（[term]）、退避します！</cwpline.actuator.risk.retreat>
+  <!-- 2.22.2 review: the hazard words of the risk lines (the worst risk term) and a place outside the hulls. -->
+  <cwpline.risk.term.pressure>致死的な水圧</cwpline.risk.term.pressure>
+  <cwpline.risk.term.drowning>溺水</cwpline.risk.term.drowning>
+  <cwpline.risk.term.lowair>酸素不足</cwpline.risk.term.lowair>
+  <cwpline.risk.term.fire>火災</cwpline.risk.term.fire>
+  <cwpline.risk.term.radiation>放射線</cwpline.risk.term.radiation>
+  <cwpline.risk.term.hostile>敵</cwpline.risk.term.hostile>
+  <cwpline.risk.term.lane>砲台の射線</cwpline.risk.term.lane>
+  <cwpline.risk.term.high>危険度が高い</cwpline.risk.term.high>
+  <cwpline.room.outside>艦外</cwpline.room.outside>
+</infotexts>
