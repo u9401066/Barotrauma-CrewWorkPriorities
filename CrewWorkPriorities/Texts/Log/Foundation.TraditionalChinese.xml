@@ -10,12 +10,16 @@
   <cwplog.b05b78ab>（原因不明）</cwplog.b05b78ab>
   <!-- Foundation/Compatibility/Compat.Purchase.cs -->
   <cwplog.c3ddc595>採購報價</cwplog.c3ddc595>
+  <!-- Foundation/Compatibility/Compat.Requests.cs -->
+  <cwplog.172f1d40>（找不到）→ 停用：「名字; 指令」那一行不吞掉（原版會說找不到玩家，要求照樣受理）</cwplog.172f1d40>
+  <cwplog.abe2b2f8>（找不到）→ 停用：客戶端回報的配方（!缺 &lt;產品&gt; 照樣可用）</cwplog.abe2b2f8>
   <!-- Foundation/Compatibility/Compat.Settings.cs -->
   <cwplog.0f2d3f2c>設定同步：已綁定 cwp.cfg.get/set（LuaCs Networking）</cwplog.0f2d3f2c>
   <cwplog.11a55bb7>讀取</cwplog.11a55bb7>
   <cwplog.1894c931>看不懂 [0] 送來的設定[1]請求（格式不是 [2]？之後同類的不再說）</cwplog.1894c931>
   <cwplog.35721274>修改</cwplog.35721274>
   <cwplog.b6086e31>[0] 不是房主</cwplog.b6086e31>
+  <cwplog.cdfebc3e>（設定同步無法綁定：[0]）→ 停用：多人遊戲的設定視窗只能看、不能改</cwplog.cdfebc3e>
   <!-- Foundation/Compatibility/Compat.Skips.cs -->
   <cwplog.0d1ef7a2>只會縮小結果，不會把別的模組排除的人加回來</cwplog.0d1ef7a2>
   <cwplog.3b5d70b3>照舊用結果，只計數</cwplog.3b5d70b3>
@@ -24,6 +28,8 @@
   <cwplog.ad31e0c0>預期：另一個模組換掉了原版的治療，CWP 的補償照算</cwplog.ad31e0c0>
   <!-- Foundation/Compatibility/Compat.Store.cs -->
   <cwplog.0613457d>商店報價</cwplog.0613457d>
+  <!-- Foundation/Compatibility/Compat.cs -->
+  <cwplog.d6e8664f>（找不到，遊戲版本不同？）→ 停用：可達性的路徑檢查（FindPath 回傳空：出艙行程、收納、病床的路徑判斷跳過）</cwplog.d6e8664f>
   <!-- Foundation/Compatibility/CompatReport.cs -->
   <cwplog.a7153246>檢查失敗：[0]</cwplog.a7153246>
   <!-- Foundation/Compatibility/ContentFixes.Extinguisher.cs -->
@@ -39,6 +45,7 @@
   <cwplog.e06445da>[0] 的「[1]」：技能加成寫成 [2]，遊戲裡沒有這個技能 → 已改成 [3]（[4]，原本這項加成沒有作用）</cwplog.e06445da>
   <!-- Foundation/Compatibility/ContentFixes.cs -->
   <cwplog.87afd33b>相容修正（掃描）</cwplog.87afd33b>
+  <cwplog.c4714bbf>（不明模組）</cwplog.c4714bbf>
   <cwplog.df442e9a>相容修正</cwplog.df442e9a>
   <!-- Foundation/Compatibility/Facts/Detection.cs -->
   <cwplog.c8d2dd69>整合偵測</cwplog.c8d2dd69>
@@ -50,6 +57,7 @@
   <cwplog.3abcc85b>&lt;[0]&gt;（[1]）讀取失敗，這段還沒讀到的設定沿用舊值：[2]</cwplog.3abcc85b>
   <cwplog.458befe9>設定檔有不認得的 &lt;[0]&gt;（打錯字？這段不會生效）[1]</cwplog.458befe9>
   <cwplog.476720d8>&lt;[0]&gt; 出現 [1] 次，只用最後一個</cwplog.476720d8>
+  <cwplog.50e99938>（使用者設定）</cwplog.50e99938>
   <cwplog.5d242c06>已載入設定：[0] 個 profile、[1] 個職業、[2] 個角色、[3][4] 個補位工作、[5]/[6] 段模組設定、[7] 個警告（enabled=[8][9][10]）</cwplog.5d242c06>
   <cwplog.664e0bed>其他職業用 [0]、</cwplog.664e0bed>
   <cwplog.66d4e255>，工作追蹤開啟</cwplog.66d4e255>
@@ -70,8 +78,14 @@
   <cwplog.d5ce2616>鴉片類藥物禁忌</cwplog.d5ce2616>
   <!-- Foundation/Configuration/Fixes.Retired.cs -->
   <cwplog.247b5db2>敵船開火不出艙</cwplog.247b5db2>
+  <cwplog.e945529b>到達看門狗</cwplog.e945529b>
+  <!-- Foundation/Configuration/Fixes.Stock.cs -->
+  <cwplog.5ea74404>庫存帳</cwplog.5ea74404>
   <!-- Foundation/Configuration/Fixes.cs -->
   <cwplog.027fc36a>2.21.3 修正</cwplog.027fc36a>
+  <!-- Foundation/Configuration/SectionReader.cs -->
+  <cwplog.5638ee52>&lt;[0] [1]&gt; 已移除，不再讀取（可以從設定檔刪掉）</cwplog.5638ee52>
+  <cwplog.97f43ee4>[0]：[1]="[2]" 無效（可用 [3]），改用 [4]</cwplog.97f43ee4>
   <!-- Foundation/Configuration/SettingsPresets.cs -->
   <cwplog.d58479a8>預設組合檔 Presets/[0].xml 讀不懂：[1]</cwplog.d58479a8>
   <!-- Foundation/Configuration/SettingsService.Edit.cs -->
@@ -81,22 +95,30 @@
   <cwplog.5204bd02>（預設組合：[0][1]）</cwplog.5204bd02>
   <cwplog.54e4bc3d>｜改了 [0] 項：[1]</cwplog.54e4bc3d>
   <cwplog.59de0647>（重新載入失敗：舊設定照用，原因見上面）</cwplog.59de0647>
+  <cwplog.6f1569b4>…等 [0] 項</cwplog.6f1569b4>
   <cwplog.8c3e9a9b>[0] 套用：沒有改變（和現在一樣）[1]</cwplog.8c3e9a9b>
   <cwplog.a8e4126c>（已修改）</cwplog.a8e4126c>
   <!-- Foundation/Configuration/SettingsService.State.cs -->
+  <cwplog.1bb6b6e8>（空）</cwplog.1bb6b6e8>
   <cwplog.33bea73d>原版</cwplog.33bea73d>
   <cwplog.93cd35a5>平衡</cwplog.93cd35a5>
   <cwplog.961a4158>全自動</cwplog.961a4158>
   <!-- Foundation/Configuration/SettingsService.cs -->
+  <cwplog.0d4f330f>只從模組附的 priorities.xml 讀</cwplog.0d4f330f>
   <cwplog.13464331>（settings.prev.xml 沒動：剛才的檔沒有改變，或只是沒改過的預設組合）</cwplog.13464331>
   <cwplog.4f120308>（舊檔存為 settings.prev.xml）</cwplog.4f120308>
   <cwplog.579a8559>換回上一份失敗：[0]</cwplog.579a8559>
+  <cwplog.5f3c8c3b>不認得</cwplog.5f3c8c3b>
   <cwplog.652a8c54>拒絕 [0] 項：[1][2]</cwplog.652a8c54>
   <cwplog.8c428e9d>[0] 換回上一份設定（剛才的存為 settings.prev.xml）[1][2][3]</cwplog.8c428e9d>
   <cwplog.9d936aac>｜CWP 的動作立刻停下，下一回合起拿掉修補（其他模組的物品定義修正照常；其他模組的轉接仍掛著但不動作）</cwplog.9d936aac>
+  <cwplog.a47b7fc3>改了</cwplog.a47b7fc3>
+  <cwplog.a63d9f22>匯入，改了</cwplog.a63d9f22>
+  <cwplog.cc0d0a13>還原了</cwplog.cc0d0a13>
   <cwplog.ec082c1f>版本過期（基準 [0]，目前 [1]）</cwplog.ec082c1f>
   <cwplog.fa55ab76>[0] 套用預設組合「[1]」[2][3][4][5]</cwplog.fa55ab76>
   <!-- Foundation/Configuration/UserSettings.cs -->
+  <cwplog.29fafc09>｜不認得 [0] 項：[1][2]</cwplog.29fafc09>
   <cwplog.a0b815b4>使用者設定 [0] 讀不懂，這次全部用模組附的設定（檔案沒有改動）：[1]</cwplog.a0b815b4>
   <cwplog.dad6f545>使用者設定 [0]：沒有讀（&lt;RuntimeFixes usersettings="false"&gt;）</cwplog.dad6f545>
   <cwplog.fac59eb0>使用者設定 [0]：覆蓋 [1] 項[2]</cwplog.fac59eb0>
@@ -125,11 +147,13 @@
   <cwplog.1bd0e384>船況通報</cwplog.1bd0e384>
   <cwplog.5f6ade51>工作排程與補貨</cwplog.5f6ade51>
   <cwplog.d9b9b84a>庫存目標</cwplog.d9b9b84a>
+  <cwplog.ee827493>[CWP 稽核]【[0]】[1]（機制：[2]）</cwplog.ee827493>
   <!-- Foundation/Diagnostics/LogFile.cs -->
   <cwplog.64e29223>紀錄檔寫不進去，這次開伺服器不再寫：[0]</cwplog.64e29223>
   <!-- Foundation/Diagnostics/ModLog.cs -->
   <cwplog.537c8fb8>[0]（第 [1] 次）：[2] [3][4]</cwplog.537c8fb8>
   <!-- Foundation/Diagnostics/Perf.Window.cs -->
+  <cwplog.042e7cb1>，最慢的子項「[0]」 [1] 毫秒</cwplog.042e7cb1>
   <cwplog.f8b9591f>最近 [0] 秒：CWP 用掉伺服器 [1]% 的時間（最多的是「[2]」）；單次最長 [3] 毫秒（「[4]」[5]），超過 [6] 毫秒的有 [7] 次。cwp_perf 看各功能</cwplog.f8b9591f>
   <!-- Foundation/Items/ItemCatalog.cs -->
   <cwplog.922654df>物品目錄：[0] 分類失敗：[1]</cwplog.922654df>

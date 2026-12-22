@@ -190,12 +190,23 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 **對話**：所有台詞都經過 `Speech.Say`，並標明類型（`Talk`）和主題（`Topic`）。它會處理重複、排隊，以及玩家設定的對話等級。
 
-**台詞的語言（2.23.1）**：有編號的台詞由 `Lines.Get` 取得；大約 260 個呼叫處還是直接寫繁體中文，常是 `$"…"`，裡面還有別的模組給的原因或名稱。
-這些呼叫處不改。說話語言不是繁體中文時（`Languages.Wanted`），呼叫處的 `$"…"` 會走 `Speech.Say` 的 `LineText` 版本，記下句型和填進去的值
-（`Phrase`，用完成的句子記在 `PhraseBook`），說出口前由 `PhraseBook.Said` 換成說話語言。句型本身的字就是它的鍵（`Texts/Lines/Said.*.xml` 裡的
-`cwptext.<雜湊>`）。已經組好才傳進來的句子（`?:`、`+`、變數）會切回組成它的句型（`PhraseTexts.Words.cs`）。沒有譯文就用英文，再沒有就照原句說，
-絕不會少一句。繁體中文的遊戲完全不跑這一段。`tools/inspect/Texts.cs` 從每一句說出口的話往回追，找出原始碼裡的句型；
-[`tools/texts.py`](../tools/README.md#the-crews-lines-as-literals-2231) 維護這些檔案，提交檢查 SAID 會說缺什麼。
+**語言（2.24.0）**：`Texts/Languages.xml` 是 CWP 會說的語言表；一種語言就是表裡的一列加上它的文字檔，不用改程式
+（[怎麼新增](../CONTRIBUTING.zh-TW.md#新增一種語言)）。每個玩家自己選，或跟著自己的遊戲語言：`Languages.Choice` 存在他的電腦
+（`ModConfigs/CrewWorkPriorities/language.txt`），在設定視窗第一列或用「!語言」選。那台電腦的設定視窗、F3 和紀錄檔都用
+`Languages.Here`。伺服器從原版知道每個客戶端的遊戲語言，從 `cwp.lang` 訊息或聊天知道他的選擇（`PlayerLanguages`，按帳號記住）。
+
+- **船員的話，每個玩家各自的語言**：bot 用伺服器的遊戲語言說話（`Languages.Speech`；單人時是玩家的）。`SpokenLines` 掛在原版把聊天訊息
+  送給單一客戶端的地方（`GameServer.SendDirectChatMessage`），在那裡換成他的語言，所以誰聽得到、無線電距離和雜訊都還是原版的。失敗就照原文送出。
+- **一句話怎麼換成別的語言**：有編號的台詞由 `Lines.Get` 取得；較早的呼叫處直接寫繁體中文，常是 `$"…"`，裡面有原因或名稱。這些呼叫處不改：
+  呼叫處的 `$"…"` 會走 `LineText` 版本，把句型和填進去的值分開記下（`Phrase`，用完成的句子記在 `PhraseBook`）；先組好再說的句子寫成
+  `PhraseBook.Text($"…")`。句型本身的字就是它的鍵（`Texts/Lines/Said.*.xml` 的 `cwptext.<雜湊>`、`Texts/Log` 的 `cwplog.<雜湊>`），改了字就不會留著舊譯文。
+- **已經組好才傳進來的句子**（`?:`、`+`）會切回組成它的句型（`PhraseTexts.Cut.cs`）。先認名稱（`GameNames`：物品、症狀、房間、生物、職業、人、
+  潛艇、哨站）：認得的名稱絕不會被當成句子裡的字，遊戲自己的名稱會換成讀的人的語言。
+- **沒有譯文**就用那個語言的備用語言，再來英文，最後照原句：絕不會少一句。全部人都用繁體中文時完全不跑這一段（`Languages.Wanted`）。
+- **F3 和紀錄檔**：問題和重點行和台詞一樣查；細節行只有句型本身有譯文才換。`[CWP …]` 標籤和數字不變（[標籤的英文](generated/F3-TAGS.md)）。
+
+`tools/inspect/Texts.cs` 從每一句說出口或寫進紀錄的話往回追，找出原始碼裡的句型；
+[`tools/texts.py`](../tools/README.md#the-lines-written-as-literals-2231-2240) 維護這些檔案，提交檢查 SAID 會說缺什麼。
 
 **設定**：每個功能的 `Settings.Load(SectionReader)` 讀取自己的元素。沒寫的用預設值，數字會限制在範圍內，
 沒人讀取的屬性會當成打錯字回報；沒有任何功能登錄的元素也一樣。存檔後幾秒內會自動重新載入，並透過 `Config.Loaded`
@@ -813,7 +824,7 @@ D1：2.20.7 的路徑都沒了。P1/P2、`cwp_board legacy`、`Roster.Verdicts`�
 | V13 | 出錯的階段把工作交還原版 | lint R31、R36 | 舊路徑 |
 | V14 | Domain 是純的；Board 不提功能 | `inspect structure`、lint R13 | — |
 
-文字和文件有自己的檢查：TEXTS（三種語言的鍵相同、譯文的佔位符都在預設文字裡、每個台詞編號都有用到或列在 `tools/texts-families.txt`）、
+文字和文件有自己的檢查：TEXTS（各語言的鍵相同、譯文的佔位符都在預設文字裡、每個台詞編號都有用到或列在 `tools/texts-families.txt`）、
 HISTORY（搬走的更新紀錄段落和標籤時的原文相同）、STEAM（工作坊文字的長度）和 DOCGEN（產生的文件就是程式產生的樣子）。選擇表在
 [tools/README](../tools/README.md)。
 
@@ -1124,6 +1135,7 @@ stateDiagram-v2
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim`（bot 是工作持有人時保持；逾時取消執行） | `jobswave2` 關掉時，物歸原主、保養、空罐、清製造機的舊路徑照 2.22.6 再認領差事（2.22.7 審查） |
 | `BoardJobs.JobBudget`（2.22.9） | `Escort.SortieBudget` | 船員出艙增援的人手算進工作板求解的留船預算（A-9.3） |
 | `SectionReader.Say`、`SectionReader.Language`（2.22.9） | `Lines.Get`、`Lines.Language` | 退役設定的說明用主機的語言 |
+| `Languages.OtherReaders`、`Languages.OfClient`、`Compat.LanguageTold`（2.24.0） | `PlayerLanguages.Others`、`.Of`、`.FromClient` | 有沒有人讀別的語言、誰讀哪一種、客戶端說它選了什麼 |
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | 按鈕只在一邊的關著的門在海圖上是單向的（2.22.8，doorboard；D-8.41） |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts`（`StockLedger.AnnounceLetters`） | 帳本只能宣布的列變成 `cwp_board why` 找得到的安靜死信（2.22.8 審查延後項；D-8.41） |
 | `BoardJobs.Sources`（2.22.8 新增） | `Teamwork.HelpJobs`（含 `Escort.PublishSorties`）、`PowerFeed.Batteries` | 協作工作和電池充電是工作板的工作（2.22.8） |
@@ -1187,8 +1199,9 @@ stateDiagram-v2
 | 工作板上的走路時間 | `Board/Chart/HullChart.cs`、`Domain/Chart/HullGraph*.cs` |
 | 紀錄和 `cwp_board` | `Board/Journal`（`Journal*.cs`、`BoardConsole*.cs`）；`cwp_board check`：`Dev/DevTest.LiveCheck.cs` 和它呼叫的 `DevTest.*Smoke.cs` |
 | 性格：特質、拒絕、自願、掩護、回答命令 | `Board/Minds`（`SetOrder` 在 `Minds.Orders.cs`）、`Domain/Mind`（`TraitTable`、`MindRules*`）；台詞：`Texts/Lines/Minds.*.xml` |
-| 新增一句三種語言的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
-| 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`；`Foundation/Languages` |
+| 新增一種語言（2.24.0） | `Texts/Languages.xml` 和它的檔案（[貢獻指南](../CONTRIBUTING.zh-TW.md#新增一種語言)） |
+| 新增一句每種語言都有的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
+| 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`（F3 的在 `Texts/Log/`）；`Foundation/Languages` |
 | 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |

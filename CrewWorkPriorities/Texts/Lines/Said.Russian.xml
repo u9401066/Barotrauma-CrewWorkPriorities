@@ -1960,7 +1960,6 @@
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] держит человека</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] не рядом</cwptext.1bf7aa4d>
-  <cwptext.1e016061>[0][1]</cwptext.1e016061>
   <cwptext.4c806a9b>[0]: [1] шт. [2]</cwptext.4c806a9b>
   <cwptext.53017d2c>ничего подходящего ни с собой, ни на борту в пределах досягаемости</cwptext.53017d2c>
   <cwptext.5e5e968e>реанимация выключена (&lt;Resuscitation cpr&gt;)</cwptext.5e5e968e>
@@ -1971,6 +1970,7 @@
   <cwptext.8ebf8d6c>Начну с реанимации</cwptext.8ebf8d6c>
   <cwptext.947c8b4e>подходящее было, но его не применили (последнее, что дали: [0])</cwptext.947c8b4e>
   <cwptext.98fcee56>на борту нет: [0]</cwptext.98fcee56>
+  <cwptext.b0180a87>[1] ([0])</cwptext.b0180a87>
   <cwptext.bb96e1a3>без реанимации: [0]</cwptext.bb96e1a3>
   <cwptext.c5620e5f>ничего подходящего</cwptext.c5620e5f>
   <cwptext.d3205f02>Поддержу жизнь прямо здесь</cwptext.d3205f02>

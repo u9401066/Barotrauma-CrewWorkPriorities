@@ -114,11 +114,11 @@ a selected run a full pass.
   so a new code folder without its line there never runs (DOCGEN checks it).
 - **Files:** `Type.cs` or `Type.Part.cs`, at most 400 lines. All parts of a class are in one folder, and every class and
   part has a `/// <summary>`.
-- **Languages:** comments and summaries are in English. Console and journal lines are in Traditional Chinese with an
-  area tag (`[CWP 燃料]`…). New bot lines go through `Lines.Get(id, zhTw, …)` with the tag in all three
-  `Texts/Lines/<Pkg>.{English,TraditionalChinese,SimplifiedChinese}.xml`; older lines are Traditional Chinese literals,
-  whose texts are in `Texts/Lines/Said.*.xml` by a key of their own words (2.23.1): after changing one, run
-  `inspect.ps1 texts`, then `python tools/texts.py missing English`, translate, `fill` ([tools](tools/README.md#the-crews-lines-as-literals-2231)).
+- **Languages:** comments and summaries are in English. Console and journal lines are written in Traditional Chinese with an
+  area tag (`[CWP 燃料]`…); each player reads them, and the bots, in his own language (2.24.0). New bot lines go through
+  `Lines.Get(id, zhTw, …)` with the tag in `Texts/Lines/<Pkg>.<Language>.xml` of every language of `Texts/Languages.xml`;
+  literals have their texts in `Texts/Lines/Said.*.xml` and `Texts/Log/*.xml` by a key of their own words: after changing one,
+  run `inspect.ps1 texts`, then `python tools/texts.py missing English`, translate, `fill` ([tools](tools/README.md#the-lines-written-as-literals-2231-2240)).
   Documentation with a `.zh-TW.md` version has to be updated in both languages.
 - **Docs first, diagrams with them:** the design doc, ARCHITECTURE, TESTING or the `priorities.xml` notes say what
   changes before the code does, and the README pair stays current. Every README and key doc, in both languages, has two

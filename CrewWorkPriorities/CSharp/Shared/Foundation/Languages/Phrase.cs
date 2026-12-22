@@ -102,9 +102,25 @@ namespace CrewWorkPriorities
             string form = Form(language);
             // The literal has no text of its own (a new one, or its values are texts of the code): by its words.
             if (form == null) { return PhraseTexts.Value(Text, language, remembered: false); }
-            var said = new (string, string)[values.Length];
+            var said = new (string Key, string Value)[values.Length];
             for (int i = 0; i < said.Length; i++) { said[i] = (values[i].Key, values[i].Made?.In(language) ?? PhraseTexts.Value(values[i].Value, language)); }
+            if (!Languages.IsCjk(language)) { Part(form, said); }
             return PhraseTexts.Tidy(Fill(form, said), language);
+        }
+
+        /// <summary>
+        /// Two values side by side, one of them Chinese as built ("[0][1]" with 指揮室 and 起火), need a space between them in a
+        /// language that writes words apart.
+        /// </summary>
+        private void Part(string form, (string Key, string Value)[] said)
+        {
+            for (int i = 1; i < said.Length; i++)
+            {
+                string left = said[i - 1].Value, right = said[i].Value;
+                if (left.Length == 0 || right.Length == 0 || !char.IsLetterOrDigit(left[left.Length - 1]) || !char.IsLetterOrDigit(right[0])) { continue; }
+                if (!HasIdeograph(values[i - 1].Value) && !HasIdeograph(values[i].Value)) { continue; }
+                if (form.Contains($"[{said[i - 1].Key}][{said[i].Key}]", StringComparison.Ordinal)) { said[i].Value = " " + right; }
+            }
         }
 
         /// <summary>The parts of a row in a language, with its mark between them (none: a space after a sentence, where the language writes one).</summary>

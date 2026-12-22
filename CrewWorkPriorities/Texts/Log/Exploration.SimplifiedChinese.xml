@@ -47,10 +47,26 @@
   <cwplog.df924f13>[0]：[1] 组路点和其他路不相连 → [2][3]</cwplog.df924f13>
   <cwplog.ecd6086d>｜[0] 个点悬空（脚下没有地板、梯子），没淹水时不用</cwplog.ecd6086d>
   <cwplog.f32fdba0>走得过去</cwplog.f32fdba0>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwplog.93e83603>拿不了 [0]（值 [1][2]）</cwplog.93e83603>
+  <cwplog.acbf523a>，没有空位</cwplog.acbf523a>
+  <cwplog.dbd8430f>｜没做的：[0]</cwplog.dbd8430f>
   <!-- Exploration/SiteWork/SiteWork.cs -->
   <cwplog.48cc1668>探索工作</cwplog.48cc1668>
   <!-- Exploration/Supplies/Supplies.cs -->
+  <cwplog.0d36268c>没有弹药了</cwplog.0d36268c>
+  <cwplog.7eed55c8>氧气还能撑 [0] 秒，回船约 [1] 秒（[2] 米）</cwplog.7eed55c8>
+  <cwplog.973ec772>[0] [1] → 最多再待 [2] 秒</cwplog.973ec772>
+  <cwplog.c563f0f8>[0] [1] → 该回头了</cwplog.c563f0f8>
   <cwplog.dd068ecd>补给与撤退</cwplog.dd068ecd>
+  <cwplog.de545855>氧气还能撑 [0] 秒，回船约 [1] 秒 → 自己先回船换氧气，换好再出来</cwplog.de545855>
+  <cwplog.f1a68885>护卫都没有弹药了 → 该撤了</cwplog.f1a68885>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwplog.344f5e4f>[0] 的 [1] 焊死或卡死了，从外面打不开 → 等 [2] 从里面开，或回来带路</cwplog.344f5e4f>
+  <cwplog.39242cb1>[0] 试了 [1] 秒还是关着（按不到开关或门口一直有人）→ 先不管这扇门 [2] 秒</cwplog.39242cb1>
+  <cwplog.72254a85>队长</cwplog.72254a85>
+  <cwplog.7a45ae6d>[0] 焊死或卡死了，[1] → 在门边等 [2]</cwplog.7a45ae6d>
+  <cwplog.af3c6cea>[0] 的 [1] 外面没有开关，从外面打不开 → 等 [2] 开门或回来带路</cwplog.af3c6cea>
   <!-- Exploration/Travel/Travel.Leaving.cs -->
   <cwplog.5704f87c>[0] 在[1]的[2]试了 [3] 轮，每个出口都走不到：[4] → [5] 秒后再试，之后越隔越久（最多 [6] 秒）</cwplog.5704f87c>
   <!-- Exploration/Travel/Travel.cs -->

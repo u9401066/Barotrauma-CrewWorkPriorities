@@ -10,16 +10,96 @@
   <cwplog.f57b86f6>拿出又收起來</cwplog.f57b86f6>
   <!-- Escort/Equipment/Scooters.cs -->
   <cwplog.c21b9d51>助推器</cwplog.c21b9d51>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwplog.403b378e>氧氣剩 [0]% 且沒有備用瓶（用完會自己回船換）</cwplog.403b378e>
+  <cwplog.76ce9fc2>沒辦法幫 [0] 換氧氣瓶</cwplog.76ce9fc2>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwplog.99b0bd90>先保持距離</cwplog.99b0bd90>
+  <cwplog.a874ac4b>先清除</cwplog.a874ac4b>
+  <cwplog.c262fe7e>[0] 倒下，旁邊有 [1]（[2] 公尺）→ [3]</cwplog.c262fe7e>
+  <cwplog.dab9705b>[0] 倒下，[1] → 不再清敵，直接拖回船</cwplog.dab9705b>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwplog.2ba33066>陪同對象 [0] 已經不在了 → 停止陪同，回去工作</cwplog.2ba33066>
+  <cwplog.816e7eeb>有陪同出艙指令，但找不到下令的人（讀檔時還沒生成？）→ 稍後再找，找不到請重新下令</cwplog.816e7eeb>
+  <cwplog.923b92ff>接到 [0] 的陪同出艙指令（[1]）</cwplog.923b92ff>
+  <cwplog.b1433a69>自行出艙陪同 [0]（船員自己派的，不是玩家命令；[1]）</cwplog.b1433a69>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwplog.0946aa58>卡在 [0] [1] 秒沒有進展（[2]：[3]）→ 重新找路（第 [4] 次）</cwplog.0946aa58>
+  <cwplog.541ab97d>沒有子工作</cwplog.541ab97d>
+  <cwplog.608042ad>拿潛水衣</cwplog.608042ad>
+  <cwplog.6ffcdd96>退不出[0]（[1] 秒沒有移動）→ 先跟著 [2]</cwplog.6ffcdd96>
+  <cwplog.7674fcbe>跟出去</cwplog.7674fcbe>
+  <cwplog.db92e426>一直出不去 → 先回去工作 30 秒再試</cwplog.db92e426>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwplog.55108246>跟不上：找不到潛水衣（或氧氣瓶）→ 先回去工作，1 分鐘後再試</cwplog.55108246>
+  <cwplog.9f10baa5>游 [0] 秒還進不了[1]的開口 → 先照原版跟隨，[2] 秒後再試</cwplog.9f10baa5>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwplog.133dd272>沒辦法繼續治療 [0]（[1] 秒後再看）</cwplog.133dd272>
+  <cwplog.2d03ae82>放在地上（[0]，沒有櫃子收得下）</cwplog.2d03ae82>
+  <cwplog.500c6eb1>[0] [1]（還有 [2] 件）</cwplog.500c6eb1>
+  <cwplog.539e89e0>收進 [0]</cwplog.539e89e0>
+  <cwplog.5ace254a>收好了</cwplog.5ace254a>
+  <cwplog.8695a71a>找不到地方放 [0]，先帶在身上</cwplog.8695a71a>
+  <!-- Escort/Objective/AIObjectiveEscort.Kit.cs -->
+  <cwplog.0bba5761>（路線不通或被拿走）</cwplog.0bba5761>
+  <cwplog.2cf6579e>[0] 一直拿到又不見（身上放不下或被收走）→ [1] 分鐘內不再拿</cwplog.2cf6579e>
+  <cwplog.2fe96aae>沒拿到 [0][1]，[2] 秒後再試</cwplog.2fe96aae>
+  <cwplog.39f67557>身上沒空位放 [0]（口袋和背包都滿了，也找不到背包）→ 先不帶，有空位再拿</cwplog.39f67557>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwplog.d0dc3059>[0] 拿在手上（背包和袋子都滿了）</cwplog.d0dc3059>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwplog.2b4f1dee>背包滿了，旁邊的東西撿不下</cwplog.2b4f1dee>
+  <!-- Escort/Objective/AIObjectiveEscort.Room.cs -->
+  <cwplog.116991db>（自檢）為了 [0] 放下雜物，槍裡和身上的子彈都沒有變多（escortammo）</cwplog.116991db>
+  <cwplog.31f907f2>氧氣優先：先騰出一格</cwplog.31f907f2>
+  <cwplog.48c2097e>身上放不下 [0]，而且 [1] 收不掉（[2]）→ [3]</cwplog.48c2097e>
+  <cwplog.796686d7>剛試過，沒有櫃子收得下</cwplog.796686d7>
+  <cwplog.80778584>騰位給 [0]：[1] 沒有櫃子、這間也沒有容器收得下 → 先放在 [2] 的地上</cwplog.80778584>
+  <cwplog.8db8ca56>不等了，這次先不帶</cwplog.8db8ca56>
+  <cwplog.babde8a3>現在不是平時，不收東西</cwplog.babde8a3>
+  <cwplog.e071aa26>戰鬥中 [0] 用完、身上沒空位 → 把最不值錢的 [1] 放在 [2] 的地上，騰位拿彈藥（escortammo）</cwplog.e071aa26>
+  <cwplog.e2ef7570>戰鬥中、槍沒有備彈：先放下最不值錢的一件</cwplog.e2ef7570>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwplog.4a7b6237>沒拿到 [0]（路線不通或被拿走）→ 換一件</cwplog.4a7b6237>
+  <cwplog.89355bfb>跟不上：[0] → 先回去工作，1 分鐘後再試</cwplog.89355bfb>
+  <cwplog.b3e170b5>船上找不到能用的潛水衣（都有人穿、上鎖或拿不到）</cwplog.b3e170b5>
+  <cwplog.f1f2974f>拿 [0] 超過 [1] 秒還沒穿上（卡住？）→ 換一件</cwplog.f1f2974f>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwplog.442a1171>[0] 撐不住了（[1][2]），隊上沒有能治的，離船約 [3] 公尺 → 叫大家回船</cwplog.442a1171>
+  <cwplog.5b9bb885>[0] 靠近 [1]，但身上沒有能用的武器</cwplog.5b9bb885>
+  <cwplog.738a4238>麻痹 [0]</cwplog.738a4238>
+  <cwplog.9945b623>[0] 秒後動不了</cwplog.9945b623>
+  <cwplog.9eab9e34>還在加重</cwplog.9eab9e34>
+  <cwplog.a86aa080>大型生物 [0]（生命 [1]）在 [2] 公尺外，沒有攻擊就不主動打</cwplog.a86aa080>
+  <cwplog.a8955f3f>[0] 靠近，但自己[1] → 不迎擊</cwplog.a8955f3f>
+  <cwplog.c23bb60d>[0] 麻痹 [1]（[2]），離船約 [3] 公尺，隊上沒有解藥 → 叫大家回船</cwplog.c23bb60d>
   <!-- Escort/Objective/AIObjectiveEscort.cs -->
   <cwplog.0ab19386>陪同中的戰鬥</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1]，先不派人：[2]（lanerescue）</cwplog.09937a4f>
+  <cwplog.3576af77>敵人 [0] 隻，能打的只有 [1] 人</cwplog.3576af77>
+  <cwplog.4735f91b>有 [0] 人倒下，旁邊還有敵人</cwplog.4735f91b>
+  <cwplog.541c5571>[0] [1]（[2]，工作板）</cwplog.541c5571>
+  <cwplog.63e3801a>工作板的租約已經不在</cwplog.63e3801a>
   <cwplog.8cea9c8c>[0] [1] → 派 [2] 帶武器出艙（[3] 公尺，武器 [4]）</cwplog.8cea9c8c>
+  <cwplog.a1da2e29>倒下了，旁邊還有敵人</cwplog.a1da2e29>
   <cwplog.a613b1e2>[0] [1]，但派不出人：[2]</cwplog.a613b1e2>
+  <cwplog.e80cd425>工作板的租約結束：[0]</cwplog.e80cd425>
   <cwplog.eb4352f3>有人手，但沒有能穿的潛水衣</cwplog.eb4352f3>
+  <cwplog.f1f24645>不再陪著 [0]（[1]），撤回船上</cwplog.f1f24645>
   <cwplog.f4c18467>沒有閒著的人</cwplog.f4c18467>
   <!-- Escort/Order/Escort.Sortie.cs -->
   <cwplog.19bd85cf>[0] [1] → 派 [2] 帶武器出艙（[3] 公尺，武器 [4]；工作板）</cwplog.19bd85cf>
+  <cwplog.5f07693a>增援</cwplog.5f07693a>
   <!-- Escort/Order/Escort.cs -->
   <cwplog.d1cee933>陪同出艙</cwplog.d1cee933>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwplog.023d7431>在 [0] [1] 秒還出不去 → 換一個出口</cwplog.023d7431>
+  <cwplog.5eae1a9e>[0] 秒還走不到 [1] → 換一個出口</cwplog.5eae1a9e>
+  <cwplog.689922c8>[0]是連動的氣閘，裡面的門關著 → 等它打開（外面的門[1]、氣閘積水 [2]%、裡門耐久 [3]%[4]）</cwplog.689922c8>
+  <cwplog.7195cfcd>[0] 這艘船找不到能出去的出口</cwplog.7195cfcd>
+  <cwplog.79a74a95>關了 [0] 秒</cwplog.79a74a95>
+  <cwplog.a2a27a58>走不到 [0] → 換一個出口</cwplog.a2a27a58>
+  <cwplog.a757489e>開著</cwplog.a757489e>
+  <cwplog.f8a3ddf2>[0] 的 [1] 打不開（沒權限或沒有開關）→ 換一個出口</cwplog.f8a3ddf2>
 </infotexts>

@@ -24,6 +24,11 @@ namespace CwpInspect
             /// <summary>The texts that leave the mod, with the kind of line each is in.</summary>
             private readonly List<(ExpressionSyntax Text, string Kind)> sinks = new List<(ExpressionSyntax, string)>();
 
+            /// <summary>Every call of a method of ours, by the method (for the features' own Log(text, colour)).</summary>
+            private readonly Dictionary<ISymbol, List<(IMethodSymbol Method, SyntaxNode Call, SemanticModel Model)>> calls = new Dictionary<ISymbol, List<(IMethodSymbol, SyntaxNode, SemanticModel)>>(SymbolEqualityComparer.Default);
+            /// <summary>Methods that log what they are given in the colour they are given: their callers decide the level.</summary>
+            private readonly Queue<(IMethodSymbol Method, string Inner)> loggers = new Queue<(IMethodSymbol, string)>();
+
             /// <summary>The colours of a problem line (Log.Warm).</summary>
             private static readonly string[] warm = { "Red", "OrangeRed", "Orange", "DarkOrange", "Yellow", "Gold" };
             /// <summary>The key tags (LogAreas.keyTags).</summary>
@@ -41,6 +46,7 @@ namespace CwpInspect
             public void Walk()
             {
                 foreach (var tree in compilation.SyntaxTrees) { Index(tree); }
+                Loggers();
                 foreach (var (text, kind) in sinks) { Later(text, kind); }
                 Follow();
             }
@@ -109,6 +115,12 @@ namespace CwpInspect
                 if (!(model.GetSymbolInfo(call).Symbol is IMethodSymbol method)) { return; }
                 bool own = method.Locations.Any(l => l.IsInSource);
                 var target = method.ReducedFrom ?? method;
+                if (own && !dev)
+                {
+                    if (!calls.TryGetValue(target.OriginalDefinition, out var there)) { calls[target.OriginalDefinition] = there = new List<(IMethodSymbol, SyntaxNode, SemanticModel)>(); }
+                    there.Add((target, call, model));
+                    if (target.ContainingType?.Name == "Log" && target.Name is "Line" or "Report") { Logger(model, call, call.ToString()); }
+                }
                 int shift = method.ReducedFrom != null ? 1 : 0;
                 for (int i = 0; i < list.Arguments.Count; i++)
                 {
@@ -136,6 +148,34 @@ namespace CwpInspect
                 {
                     if (own && shift == 1) { Into(target.Parameters[0], m.Expression); }
                     if (!own && (method.Name.StartsWith("Append") || method.Name is "Add" or "Insert" or "Enqueue" or "Push" or "AddRange" or "TryAdd")) { Fill(model, m.Expression, list); }
+                }
+            }
+
+            /// <summary>A log call whose colour is a parameter of the method it is in: that method's callers are the log calls.</summary>
+            private void Logger(SemanticModel model, SyntaxNode call, string inner)
+            {
+                bool given = call.DescendantNodes().OfType<IdentifierNameSyntax>().Any(n => model.GetSymbolInfo(n).Symbol is IParameterSymbol p && p.Type.ToString().Contains("Color"));
+                var method = call.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault();
+                if (given && method != null && model.GetDeclaredSymbol(method) is IMethodSymbol m) { loggers.Enqueue((m, inner)); }
+            }
+
+            /// <summary>The calls of those methods: their texts, at the level their colour (or the tag inside) gives.</summary>
+            private void Loggers()
+            {
+                var done = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+                while (loggers.Count > 0)
+                {
+                    var (method, inner) = loggers.Dequeue();
+                    if (!done.Add(method.OriginalDefinition) || method.ContainingType?.Name == "Log" || !calls.TryGetValue(method.OriginalDefinition, out var there)) { continue; }
+                    foreach (var (_, call, model) in there)
+                    {
+                        string kind = LogKind("Line", inner + call);
+                        if (call is InvocationExpressionSyntax i && kind != "detail")
+                        {
+                            foreach (var a in i.ArgumentList.Arguments.Where(a => model.GetTypeInfo(a.Expression).Type?.SpecialType == SpecialType.System_String)) { sinks.Add((a.Expression, kind)); }
+                        }
+                        Logger(model, call, inner);
+                    }
                 }
             }
 

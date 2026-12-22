@@ -2,11 +2,31 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Combat/AmmoStock/AIObjectiveMergeAmmo.cs -->
+  <cwplog.0ddd29e9>[0] 被别人拿走了</cwplog.0ddd29e9>
+  <cwplog.2aa164e0>构不到 [0]</cwplog.2aa164e0>
+  <cwplog.2fccbc61>合不起来</cwplog.2fccbc61>
+  <cwplog.9e97be8c>不用合了（已经满了或空了）</cwplog.9e97be8c>
+  <cwplog.e945b715>弹药箱不见了</cwplog.e945b715>
   <!-- Combat/AmmoStock/AIObjectiveStockMove.cs -->
+  <cwplog.288d99a7>[0] 启动不了（没电？）</cwplog.288d99a7>
+  <cwplog.47517185>身上放不下 [0]</cwplog.47517185>
+  <cwplog.ae51fffb>放不进 [0]</cwplog.ae51fffb>
+  <cwplog.e3fb56fe>[0] 坏了或不见了</cwplog.e3fb56fe>
   <cwplog.ebe07918>[0] 不见了</cwplog.ebe07918>
+  <!-- Combat/AmmoStock/AmmoStock.Board.cs -->
+  <cwplog.5fd03438>[0]：[1] 装好了（工作板）</cwplog.5fd03438>
+  <cwplog.63a85c13>[0]：[1] 没装成（[2]）</cwplog.63a85c13>
+  <cwplog.ccec644b>装填</cwplog.ccec644b>
+  <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
+  <cwplog.c8a04fa3>不足：[0]</cwplog.c8a04fa3>
   <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwplog.0775ad31>被战斗或更急的事打断</cwplog.0775ad31>
   <cwplog.39180c7a>太久没完成</cwplog.39180c7a>
   <cwplog.7e430fa8>[0]：没完成（[1]）：[2]</cwplog.7e430fa8>
+  <cwplog.90476c10>放弃</cwplog.90476c10>
+  <cwplog.ad3d37e0>[0] 做好了 [1]</cwplog.ad3d37e0>
+  <cwplog.dff85361>[0] 做 [1] 中断了</cwplog.dff85361>
   <!-- Combat/AmmoStock/AmmoStock.cs -->
   <cwplog.8f4ea616>弹药库存</cwplog.8f4ea616>
   <!-- Combat/Armory/Armory.Arming.cs -->
@@ -52,9 +72,12 @@
   <cwplog.b446dea8>[0] 没拿到 [1]（路线不通或被拿走）→ 先找别把</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->
   <cwplog.3fbcdadb>进入战斗（敌人在船外）→ 关上 [0] 扇舱间的门[1]</cwplog.3fbcdadb>
+  <cwplog.407a05c3>战斗关门</cwplog.407a05c3>
   <cwplog.7c9e53b2>战备水密门</cwplog.7c9e53b2>
   <cwplog.92e17253>，[0] 扇有人站在门口，等一下再关</cwplog.92e17253>
   <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwplog.51f9dde0>登舰掩护 [0]</cwplog.51f9dde0>
+  <cwplog.c894dc10>船外支援 [0]</cwplog.c894dc10>
   <cwplog.cba1c131>[0] 在敌船 [1] [2]（敌人 [3]：[4]）→ [5]（[6]；自身风险 [7]）跟进</cwplog.cba1c131>
   <!-- Combat/Boarding/Boarding.WaterLines.cs -->
   <cwplog.5ffee19c> 只 </cwplog.5ffee19c>
@@ -63,6 +86,7 @@
   <!-- Combat/Boarding/Boarding.cs -->
   <cwplog.50bac460>敌船</cwplog.50bac460>
   <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwplog.0ef7672f>把 [0] 从敌船拖出来</cwplog.0ef7672f>
   <cwplog.1542d4ef>[0] 倒在敌船 [1] [2]（敌人 [3]）→ [4] </cwplog.1542d4ef>
   <cwplog.40161571>去救</cwplog.40161571>
   <cwplog.57c01f27>拖出来</cwplog.57c01f27>
@@ -89,6 +113,8 @@
   <cwplog.b3990b81>在射线上（房间里人多，从严）</cwplog.b3990b81>
   <cwplog.c2b142a5>在射线上</cwplog.c2b142a5>
   <!-- Combat/CloseCombat/CloseCombat.Shooters.cs -->
+  <cwplog.02dbbbb7>刚误伤过队友，先停火 [0] 秒</cwplog.02dbbbb7>
+  <cwplog.9a06d0d7>已经有 [0] 人在打（同一只在船内最多 [1] 个射手）</cwplog.9a06d0d7>
   <cwplog.a710427c>[0] 暂停开火（[1]）：[2]</cwplog.a710427c>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>有人</cwplog.d5725f15>
@@ -147,8 +173,13 @@
   <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
   <cwplog.1afc13c3>有玩家在哨站里 → 不撤，回去一起守</cwplog.1afc13c3>
   <cwplog.282eb503>又打得过了（敌人约 [0] 人份，能打的 [1] 人）→ 回哨站守</cwplog.282eb503>
+  <cwplog.ab106d6b>守站撤离</cwplog.ab106d6b>
   <!-- Combat/StationDefence/StationDefence.cs -->
   <cwplog.f5e45923>哨站防守</cwplog.f5e45923>
+  <!-- Combat/Turrets/FieldsOfFire.cs -->
+  <cwplog.932bd675>船上没有炮塔（或炮塔值班关着）</cwplog.932bd675>
+  <cwplog.c894f0c5>[0]，但叫了 [1] 秒还没人到</cwplog.c894f0c5>
+  <cwplog.d0ef7e6e>中间有岩壁</cwplog.d0ef7e6e>
   <!-- Combat/Turrets/FiringLanes.Crew.cs -->
   <cwplog.1b83937b>[0] 在船外 [1] 的射线上（离炮塔 [2] 米）→ [3]改走射线外的路[4]</cwplog.1b83937b>
   <cwplog.a1d70f67>、回船内</cwplog.a1d70f67>
@@ -171,20 +202,91 @@
   <!-- Combat/Turrets/FiringLanes.cs -->
   <cwplog.a214419d>炮口</cwplog.a214419d>
   <cwplog.f0b89dd0>炮口射线</cwplog.f0b89dd0>
+  <!-- Combat/Turrets/Gunnery.Assignment.cs -->
+  <cwplog.747c8520>炮手调度：[0]（武器 [1]）↔ [2]（武器 [3]）：[4] 去 [5]（威胁 [6]），[7] 去 [8]（威胁 [9]）</cwplog.747c8520>
+  <cwplog.e31414ad>炮手调度：[0]（武器 [1]）[2] → [3]（威胁 [4] → [5]）</cwplog.e31414ad>
   <!-- Combat/Turrets/Gunnery.Board.cs -->
   <cwplog.0096528f>租约结束</cwplog.0096528f>
+  <cwplog.9e3f6259>收到玩家指令</cwplog.9e3f6259>
+  <cwplog.a0529219>炮塔值班暂停：[0] 在处理 [1]，没有空闲的人接手</cwplog.a0529219>
+  <cwplog.a08e04a7>玩家接手</cwplog.a08e04a7>
+  <cwplog.afb323a6>[0]：[1]，[2] 继续值班</cwplog.afb323a6>
+  <cwplog.b35f580e>被叫去做别的（[0]）</cwplog.b35f580e>
+  <!-- Combat/Turrets/Gunnery.Boss.cs -->
+  <cwplog.08590fcf>BOSS 战：[0]（战力 [1]、生命 [2]）在[3] → 能瞄准它的炮塔全部上人、岗位不撤、只留一人补洞、全员先穿潜水服</cwplog.08590fcf>
   <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwplog.03b423e9>战斗岗位：[0] 被指派到 [1]（[2]；能去的人都推辞了）</cwplog.03b423e9>
+  <cwplog.04f3a7c2>到不了炮塔</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.Handover.cs -->
+  <cwplog.12b87729>[0] [1]，[2] 继续值班</cwplog.12b87729>
+  <cwplog.212bb38d>无法行动</cwplog.212bb38d>
+  <cwplog.6e1df092>[0] 秒还没到</cwplog.6e1df092>
+  <cwplog.f284c7ae>值班交接取消：[0]</cwplog.f284c7ae>
   <!-- Combat/Turrets/Gunnery.Leases.cs -->
+  <cwplog.23295cae>[0] 没接（[1]），[2] 继续值班</cwplog.23295cae>
   <cwplog.38e756fe>炮位交给原版（工作板的炮位没开）</cwplog.38e756fe>
   <cwplog.9b1f9cb8>没接（[0]）</cwplog.9b1f9cb8>
   <cwplog.eb32dc4e>玩家在用 [0]</cwplog.eb32dc4e>
+  <cwplog.f134f6f9>已关闭</cwplog.f134f6f9>
+  <cwplog.fae5ea29>[0] 的租约结束，[1] 继续值班</cwplog.fae5ea29>
+  <!-- Combat/Turrets/Gunnery.Plan.cs -->
+  <cwplog.0d24f04c>威胁 [0] → [1]</cwplog.0d24f04c>
+  <cwplog.17131e5c>射界有敌踪 [0]，还没进射程</cwplog.17131e5c>
+  <cwplog.2922e0d9>[0] 打不到任何已知敌人</cwplog.2922e0d9>
+  <cwplog.5f080404>战斗岗位：[0]（武器 [1]）→ [2]（[3]，[4]）｜可用 [5] 人，要上炮 [6] 座（有敌踪的炮塔 [7]、已在岗位 [8]），留 [9] 人[10]</cwplog.5f080404>
+  <cwplog.6268131a>威胁 [0]</cwplog.6268131a>
+  <cwplog.932c302b>炮位调整：[0]（武器 [1]）[2] → [3]（[4]，走约 [5] 秒）</cwplog.932c302b>
+  <cwplog.96041afa>走约 [0] 秒</cwplog.96041afa>
+  <cwplog.9f70a97d>打得到领头的敌人，还没进射程</cwplog.9f70a97d>
+  <cwplog.9fce59fc>规划错误：[0] 有 [1] 个岗位（[2]）</cwplog.9fce59fc>
+  <cwplog.f58cc78b>已经在那座</cwplog.f58cc78b>
+  <cwplog.fe6dca38>掩护船外工作的人</cwplog.fe6dca38>
+  <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwplog.306d0ff9>BOSS 战，只留一人补洞</cwplog.306d0ff9>
+  <cwplog.4e421464>BOSS 战＋危急损管</cwplog.4e421464>
+  <cwplog.5c1d0a60>战斗岗位：[0]（武器 [1]）→ [2]（[3]）｜可用 [4] 人，要上炮 [5] 座（有敌踪的炮塔 [6]），留 [7] 人[8]</cwplog.5c1d0a60>
+  <cwplog.7e094f62>戒备：[0] 射程内有 [1]（还没开火）→ 战斗岗位上炮</cwplog.7e094f62>
+  <cwplog.87328311>危急损管</cwplog.87328311>
+  <cwplog.97e0f5e7>炮塔没弹药，装填失败</cwplog.97e0f5e7>
+  <cwplog.e5487ab4>有伤员要医官看</cwplog.e5487ab4>
+  <cwplog.eee908e8>损管/急救</cwplog.eee908e8>
+  <cwplog.fbc28bf6>待命（船没受损，至少留一人应变）</cwplog.fbc28bf6>
+  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
+  <cwplog.1816c037>值班交接：敌踪 → 换上 [0]（武器 [1]），[2]（武器 [3]）下来｜[4]</cwplog.1816c037>
+  <cwplog.f007746e>炮塔换班：[0] 已值班 [1] 分钟，没有人能接（其他人都在忙、有指令、受伤或没有炮塔可用），继续值班，[2] 秒后再试</cwplog.f007746e>
   <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwplog.27c8e429>伤势严重，先去治疗</cwplog.27c8e429>
+  <cwplog.51fbc34a>炮塔暂时不能用（起火、进水或缺氧）</cwplog.51fbc34a>
+  <cwplog.7f31bbac>[0] 秒没有敌踪</cwplog.7f31bbac>
+  <cwplog.89fee383>[0] 留在 [1]（打得到）</cwplog.89fee383>
+  <cwplog.8aa87f88>值班交接：敌踪（[0]）→ [1]（武器 [2]）去 [3]，[4]（武器 [5]）在 [6] 等他坐好再下来</cwplog.8aa87f88>
+  <cwplog.b1f8e832>敌踪：[0]，第二炮手 [1]（武器 [2]）去 [3]｜[4]</cwplog.b1f8e832>
+  <cwplog.cbfca408>战斗岗位：值班的人留在原来的炮塔，转为岗位（[0]）</cwplog.cbfca408>
   <cwplog.eb683e70>第二炮手 [0] 从 [1] 下来（[2]）</cwplog.eb683e70>
   <!-- Combat/Turrets/Gunnery.Standby.cs -->
   <cwplog.d76ac214>医疗回报</cwplog.d76ac214>
+  <!-- Combat/Turrets/Gunnery.Watch.cs -->
+  <cwplog.107bc847>炮塔值班：目前没有可以站岗的 bot（都有玩家指令、无法行动或没有可用炮塔）</cwplog.107bc847>
+  <cwplog.30f19428>炮塔值班：[0] @ [1] 值不了班（[2]），重新安排</cwplog.30f19428>
+  <cwplog.33da59c3>[0] 不再由本模组管理</cwplog.33da59c3>
+  <cwplog.53d8ef21>[0] 伤势严重（[1]），先去治疗</cwplog.53d8ef21>
+  <cwplog.7db28697>[0] 无法行动</cwplog.7db28697>
+  <cwplog.a367b2af>[0] 奉命操炮</cwplog.a367b2af>
+  <cwplog.e4790df1>刚离港</cwplog.e4790df1>
+  <cwplog.ef25928c>重伤</cwplog.ef25928c>
+  <cwplog.f6b90916>[0] 是医官，有伤员要看</cwplog.f6b90916>
+  <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
+  <cwplog.f5836a88>弹药：[0] 剩 [1]%，没人有空送，炮手打完自己装</cwplog.f5836a88>
   <!-- Combat/Turrets/TurretAmmo.cs -->
+  <cwplog.31c9e075>弹药：[0] 剩 [1]%，船上找不到备弹</cwplog.31c9e075>
+  <cwplog.70720765>改做更急的事</cwplog.70720765>
   <cwplog.aa011723>炮塔送弹</cwplog.aa011723>
+  <cwplog.b0ae32a0>弹药：[0] 没弹药了，船上也找不到备弹（暂不派人上这座炮塔）</cwplog.b0ae32a0>
+  <cwplog.d47b404d>，炮手打完自己装</cwplog.d47b404d>
+  <cwplog.d611f639>弹药：[0] 没送到 [1]（[2]）[3]</cwplog.d611f639>
+  <cwplog.e036a456>战斗结束</cwplog.e036a456>
+  <cwplog.e4de5eaa>找不到弹药或到不了</cwplog.e4de5eaa>
   <!-- Combat/Turrets/TurretFirst.cs -->
   <cwplog.17f0b9ba>[0] 操作，</cwplog.17f0b9ba>
   <cwplog.18704771>优先打敌船炮塔：[0]（[1][2] 秒前开火）→ [3] [4]</cwplog.18704771>

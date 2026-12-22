@@ -1960,7 +1960,6 @@
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0]が患者をつかんでいる</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0]がそばにいない</cwptext.1bf7aa4d>
-  <cwptext.1e016061>（[0][1]）</cwptext.1e016061>
   <cwptext.4c806a9b>[0]が[1]個ある[2]</cwptext.4c806a9b>
   <cwptext.53017d2c>手持ちにも艦内の手の届く所にも使える物がない</cwptext.53017d2c>
   <cwptext.5e5e968e>心肺蘇生が設定でオフ（&lt;Resuscitation cpr&gt;）</cwptext.5e5e968e>
@@ -1971,6 +1970,7 @@
   <cwptext.8ebf8d6c>まず心肺蘇生をします</cwptext.8ebf8d6c>
   <cwptext.947c8b4e>使える物があるのに使っていない（最後に使った物：[0]）</cwptext.947c8b4e>
   <cwptext.98fcee56>艦内に[0]がない</cwptext.98fcee56>
+  <cwptext.b0180a87>（[0]の[1]）</cwptext.b0180a87>
   <cwptext.bb96e1a3>心肺蘇生なし：[0]</cwptext.bb96e1a3>
   <cwptext.c5620e5f>使える物がない</cwptext.c5620e5f>
   <cwptext.d3205f02>まずここで持ちこたえさせます</cwptext.d3205f02>

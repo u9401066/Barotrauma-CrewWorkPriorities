@@ -64,9 +64,9 @@ namespace CrewWorkPriorities
         private const int MostWork = 250000;
         [ThreadStatic] private static int work;
         /// <summary>Values inside values: at most this deep.</summary>
-        private const int Deepest = 4;
+        private const int Deepest = 5;
         /// <summary>What an untranslated Chinese character, a sentence inside a value, one more piece, a character outside every literal and a value with half a pair of brackets cost.</summary>
-        private const int RawCost = 100, SentenceCost = 40, PieceCost = 10, LooseCost = 1, BracketCost = 80;
+        private const int RawCost = 100, SentenceCost = 40, PieceCost = 10, LooseCost = 1, BracketCost = 80, Never = 1 << 28;
 
         /// <summary>A text of which more than this part would stay outside every literal is left whole.</summary>
         private const float MostLoose = 0.5f, MostLooseInLog = 0.2f;
@@ -136,6 +136,7 @@ namespace CrewWorkPriorities
             if (depth >= Deepest || work >= MostWork) { return raw; }
             if (text.IndexOf('\n') >= 0) { return Apart(text, '\n', language, set, depth); }
             if (text.Length <= Longest) { return Cut(text, language, set, depth); }
+            if (Whole(text, language, set, depth) is Looked line) { return line; }
             foreach (char mark in strong)
             {
                 if (text.IndexOf(mark) >= 0) { return Apart(text, mark, language, set, depth); }

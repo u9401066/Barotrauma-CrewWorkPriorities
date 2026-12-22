@@ -5,6 +5,7 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwplog.83238ce8>警报：[0] → 船上的人都知道了</cwplog.83238ce8>
   <cwplog.b4d6180d>感知</cwplog.b4d6180d>
+  <cwplog.de348239>伤员</cwplog.de348239>
   <!-- Crew/Events/ShipEvents.cs -->
   <cwplog.0c8ece1f>船上事件</cwplog.0c8ece1f>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
@@ -30,6 +31,7 @@
   <!-- Crew/Speech/Speech.cs -->
   <cwplog.17004d05>&lt;Speech language&gt; 已移除，改成你自己的语言选择：[0]（设置窗口最上面，或聊天打 !lang）</cwplog.17004d05>
   <cwplog.46a3e755>自我照护</cwplog.46a3e755>
+  <cwplog.954d023e>互助</cwplog.954d023e>
   <cwplog.aa388e11>协作</cwplog.aa388e11>
   <cwplog.e441f177>对话</cwplog.e441f177>
   <!-- Crew/Speech/SpokenLines.cs -->

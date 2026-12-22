@@ -5,6 +5,7 @@
   <!-- Crew/Awareness/Awareness.cs -->
   <cwplog.83238ce8>Alert: [0] → everyone on the sub knows</cwplog.83238ce8>
   <cwplog.b4d6180d>perception</cwplog.b4d6180d>
+  <cwplog.de348239>casualty</cwplog.de348239>
   <!-- Crew/Events/ShipEvents.cs -->
   <cwplog.0c8ece1f>events aboard</cwplog.0c8ece1f>
   <!-- Crew/HomeScope/HomeScope.Origin.cs -->
@@ -30,6 +31,7 @@
   <!-- Crew/Speech/Speech.cs -->
   <cwplog.17004d05>&lt;Speech language&gt; is gone, it is your own language choice now: [0] (top of the settings window, or !lang in the chat)</cwplog.17004d05>
   <cwplog.46a3e755>self-care</cwplog.46a3e755>
+  <cwplog.954d023e>mutual aid</cwplog.954d023e>
   <cwplog.aa388e11>teamwork</cwplog.aa388e11>
   <cwplog.e441f177>dialogue</cwplog.e441f177>
   <!-- Crew/Speech/SpokenLines.cs -->

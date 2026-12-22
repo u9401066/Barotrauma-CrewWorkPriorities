@@ -43,6 +43,9 @@
   <cwplog.e5328523>换手太快：[0] → [1]，距上次换手 [2] 秒，不是因为倒下、命令或不适</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>驾驶：工作板 [0] 秒没派到人（[1]）→ 交给原版｜[2]</cwplog.f699f91a>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwplog.24495621>玩家离开驾驶台、船还在动</cwplog.24495621>
+  <cwplog.7525ac3c>[0] 在船外</cwplog.7525ac3c>
   <!-- Navigation/Idling/IdleRooms.cs -->
   <cwplog.67780d6a>闲着的人待哪里</cwplog.67780d6a>
   <!-- Navigation/Return/StayInside.Breach.cs -->
@@ -52,6 +55,7 @@
   <cwplog.63d7b00d>（自检）[0] 秒前判定敌船已压制而解除，又出现：[1]（armedwindow）</cwplog.63d7b00d>
   <cwplog.7831bde0>[0] → 解除（开了 [1] 秒；挡下 [2] 人的出舱路线、叫回 [3] 人）</cwplog.7831bde0>
   <cwplog.9c306297>[0] → 非救命的工作不出舱，在船外的人回船内（stayinside）</cwplog.9c306297>
+  <cwplog.cfa1886f>[0] 已压制（我方稳住），炮塔没人操作、[1] 秒没开火</cwplog.cfa1886f>
   <!-- Navigation/Return/Stranded.cs -->
   <cwplog.0bf14354>自动回船</cwplog.0bf14354>
   <!-- Navigation/Return/Trail.Home.cs -->
@@ -67,6 +71,7 @@
   <cwplog.b9cf7f07>这艘船的路线记忆清空了（[0] 段、[1] 个地方）</cwplog.b9cf7f07>
   <cwplog.baad4fe2>[0]：你接的（只在回合中，不写进船的档案）</cwplog.baad4fe2>
   <cwplog.be5b9c89>[0]：卡过 [1] 次[2]</cwplog.be5b9c89>
+  <cwplog.c27b4964>[0]（路点不在了）</cwplog.c27b4964>
   <cwplog.f5527c20>，还不到 3 次，照走</cwplog.f5527c20>
   <!-- Navigation/Routes/RouteBook.File.cs -->
   <cwplog.69abd7b2>读不到路线记忆（[0]），这回合从头记，也不覆写它：[1]</cwplog.69abd7b2>
@@ -76,6 +81,7 @@
   <cwplog.5d47afe4>船内路线记忆</cwplog.5d47afe4>
   <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
   <cwplog.132c3978>船壳不见了</cwplog.132c3978>
+  <cwplog.29ba5b6a>光束会打到[0]</cwplog.29ba5b6a>
   <cwplog.4a41826f>[0] 的船壳</cwplog.4a41826f>
   <cwplog.4d388460>[0] 不在身上</cwplog.4d388460>
   <cwplog.5474ba2b>从 [0] 的破口进到船内（记得补洞）</cwplog.5474ba2b>
@@ -93,18 +99,24 @@
   <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
   <cwplog.41409bbe>身上没有能用的电浆切割器（要装氧气罐），无线电求救</cwplog.41409bbe>
   <cwplog.5bde766b>无线电求救</cwplog.5bde766b>
+  <!-- Navigation/Stuck/SelfRescue.Obstacles.cs -->
+  <cwplog.b701787a>推到下一个路点 #[0]（[1] m，中间没有墙，物理卡住）</cwplog.b701787a>
   <!-- Navigation/Stuck/SelfRescue.cs -->
+  <cwplog.077bc180>[0] 对他封锁 [1] 秒，改走别条路</cwplog.077bc180>
   <cwplog.c0244020>卡住自救</cwplog.c0244020>
   <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwplog.1130768e>[0]（[1],[2]）[3] 分钟内第 [4] 次有人卡住（[5]）→ [6]</cwplog.1130768e>
   <cwplog.58a0db2b>[0] 在[1]的[2]第 [3] 次没有路：[4]（下次最快 [5] 秒后再报）</cwplog.58a0db2b>
   <cwplog.65c20e16>附近：[0]</cwplog.65c20e16>
+  <cwplog.67aa3efe>[0]（关着）</cwplog.67aa3efe>
   <cwplog.707f5cda>附近没有看得到的杂物或关着的门（可能是路点或楼梯的问题）</cwplog.707f5cda>
   <cwplog.81e13911>[0]（[1],[2]）是陷阱：去那里捡东西的人第 [3] 次出不来 → [4] 分钟内那里的东西不派人捡（地板巡查与原版清理都一样）</cwplog.81e13911>
   <!-- Navigation/Stuck/Unstuck.cs -->
   <cwplog.0a3f78b3>[0]｜重新规划路线仍无效 → [1]</cwplog.0a3f78b3>
   <cwplog.147734c7>[0]｜重新规划路线仍无效 → 沿 [1] 走过的路跟上</cwplog.147734c7>
   <cwplog.16905c03>[0]｜处理：[1][2]</cwplog.16905c03>
+  <cwplog.29f92b36>｜在水中</cwplog.29f92b36>
+  <cwplog.3d5364b7>｜在梯子上</cwplog.3d5364b7>
   <cwplog.62bd17c8>卡住侦测</cwplog.62bd17c8>
   <cwplog.667bf6de>[0]｜重新规划路线仍无效 → 放弃这个目标，改做别的（重要目标稍后重试）</cwplog.667bf6de>
   <cwplog.786d639c>[0]｜重新规划路线仍无效（玩家指令，不放弃；请改下别的指令或移动它）</cwplog.786d639c>
@@ -113,6 +125,7 @@
   <cwplog.9a9f72b0>重新规划路线</cwplog.9a9f72b0>
   <cwplog.a1084826>[0]｜这里推过一次就过了 → [1][2]</cwplog.a1084826>
   <cwplog.aec059bd>（全船 [0] 分钟内第 [1] 次有人卡在这里）</cwplog.aec059bd>
+  <cwplog.cf04052f>[0][[1]] @[2]（[3],[4]） [5] 秒没前进｜在做 [6]，要去 [7]@[8]（[9] m）｜[10][11][12][13]</cwplog.cf04052f>
   <!-- Navigation/Swimming/Swimming.cs -->
   <cwplog.96a74eb8>[0]（游泳修正已停用）</cwplog.96a74eb8>
 </infotexts>

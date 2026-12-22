@@ -29,29 +29,65 @@
   <!-- Board/Execution/Actuator.cs -->
   <cwplog.1fa3a595>[0]: can't build [2] for [1] ([3])</cwplog.1fa3a595>
   <cwplog.c66149ee>[0]: cleaning up [1] failed ([2])</cwplog.c66149ee>
+  <!-- Board/Execution/Executor.TripEndings.cs -->
+  <cwplog.0e95a2bd>taken back by the work board</cwplog.0e95a2bd>
+  <cwplog.18d05166>still at it</cwplog.18d05166>
+  <cwplog.3b66d9b4>replaced by an errand of the same kind</cwplog.3b66d9b4>
+  <cwplog.485eeb53>over the time limit</cwplog.485eeb53>
+  <cwplog.528bc40a>its reason is gone</cwplog.528bc40a>
+  <cwplog.6fec1813>now doing [0]</cwplog.6fec1813>
+  <cwplog.895108d3>gave up</cwplog.895108d3>
+  <cwplog.aa7d1149>took too long</cwplog.aa7d1149>
+  <cwplog.c458da8f>something more urgent came first</cwplog.c458da8f>
+  <cwplog.c9531578>no progress</cwplog.c9531578>
+  <cwplog.ea06332f>was removed</cwplog.ea06332f>
   <!-- Board/Execution/Executor.TripGuard.cs -->
   <cwplog.a6d45e20>[1] of [0] was replaced by a goal of the same kind ([2]) → refused (Outranked)</cwplog.a6d45e20>
+  <cwplog.eb8fab3c>[0] is still at it</cwplog.eb8fab3c>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwplog.4d09469b>gave way to an errand of priority [0] or more</cwplog.4d09469b>
+  <cwplog.afe14e91>its reason is gone ([0])</cwplog.afe14e91>
   <!-- Board/Execution/Labels.cs -->
   <cwplog.199fb7c0>label [0] should have the option [1] but the goal was built with [2] (the crew list's icon may be wrong)</cwplog.199fb7c0>
   <!-- Board/Feed/WorkFeed.cs -->
   <cwplog.0d0bdbfa>More than [0] jobs on the work board; life and ship work is still taken (no chore to drop first)</cwplog.0d0bdbfa>
   <cwplog.a1502921>WorkFeed subscriber</cwplog.a1502921>
+  <!-- Board/Incidents/IncidentBook.Hazard.cs -->
+  <cwplog.3a5462ef>[0] → assigned, but nobody has a leak lease for this room</cwplog.3a5462ef>
+  <cwplog.b54d6922>[0] → under control, but something still burns</cwplog.b54d6922>
+  <cwplog.f9bc16db>[0] → under control, but an outer breach is still open</cwplog.f9bc16db>
   <!-- Board/Incidents/IncidentBook.cs -->
   <cwplog.2f52e278>incident source [0].[1]</cwplog.2f52e278>
   <!-- Board/Incidents/RecoveryBook.Lines.cs -->
   <cwplog.59235259>started again;</cwplog.59235259>
+  <cwplog.8468e69a> | report: </cwplog.8468e69a>
   <cwplog.851c2700>[0]: waiting for calm → recovery ([1]list: [2][3])</cwplog.851c2700>
   <cwplog.a77a38bd>[0] → [1] → done (took [2] s)[3]</cwplog.a77a38bd>
   <cwplog.aa390138>[0] given up after its time limit: [1]</cwplog.aa390138>
   <cwplog.dfa893bd>not needed</cwplog.dfa893bd>
   <cwplog.e93315e9>[0] skipped ([1])</cwplog.e93315e9>
+  <cwplog.ed49f7cf>timed out</cwplog.ed49f7cf>
   <!-- Board/Incidents/RecoveryBook.Lists.cs -->
   <cwplog.12d5f368>State machine not valid: [0] → no recovery work</cwplog.12d5f368>
+  <cwplog.32d0112d>[0] started its recovery before the incident was stable or the ship quiet</cwplog.32d0112d>
+  <cwplog.74d06cee>[0] closed with required items not done</cwplog.74d06cee>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwplog.09cfbae8>things back to their places</cwplog.09cfbae8>
+  <cwplog.190911ba>floor cleaning</cwplog.190911ba>
+  <cwplog.1f35b921>arming</cwplog.1f35b921>
+  <cwplog.3ce59d93>nests</cwplog.3ce59d93>
+  <cwplog.4f9aadce>clearing fabricators</cwplog.4f9aadce>
+  <cwplog.72d38d0b>antidote</cwplog.72d38d0b>
+  <cwplog.b4c53443>munitions</cwplog.b4c53443>
+  <cwplog.b9b02df8>tidying</cwplog.b9b02df8>
+  <cwplog.bcfc57a3>lending</cwplog.bcfc57a3>
   <!-- Board/Jobs/BoardJobs.Legacy.cs -->
   <cwplog.e53503d0>Ending [0] failed ([1])</cwplog.e53503d0>
   <!-- Board/Jobs/BoardJobs.cs -->
   <cwplog.5bff0fa1>Wanted of [0] failed ([1])</cwplog.5bff0fa1>
   <cwplog.5c28679f>A source of jobs failed ([0])</cwplog.5c28679f>
+  <!-- Board/Journal/BoardConsole.cs -->
+  <cwplog.2971fa5c>this version has no self-check of the work board yet</cwplog.2971fa5c>
   <!-- Board/Journal/Journal.cs -->
   <cwplog.059ebd32>vanilla first aid</cwplog.059ebd32>
   <cwplog.23fc4323>mind</cwplog.23fc4323>
@@ -68,9 +104,12 @@
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwplog.5e23a156>grant</cwplog.5e23a156>
   <cwplog.8dd6fe5e>to [0] first</cwplog.8dd6fe5e>
+  <cwplog.c08d1c23>[0] refuses: [1]</cwplog.c08d1c23>
+  <cwplog.f6de6c3c>not a managed bot</cwplog.f6de6c3c>
   <cwplog.f8017c4f>nobody</cwplog.f8017c4f>
   <!-- Board/Leases/Leases.Mirror.cs -->
   <cwplog.90da8827>Illegal transition: [0] → [1] ([2], [3])</cwplog.90da8827>
+  <cwplog.f12a46f0>[0]: → done as asked, but [1] isn't in the room of the work</cwplog.f12a46f0>
   <!-- Board/Leases/Leases.Sweep.cs -->
   <cwplog.655a6a27>there</cwplog.655a6a27>
   <cwplog.71a2a8d0>not on it (doing [0])</cwplog.71a2a8d0>
@@ -96,7 +135,9 @@
   <cwplog.43cd7585>The state machine is laxer than the old test: [0] machine=[1], old=blocked ([2])</cwplog.43cd7585>
   <!-- Board/Roster/BotStates.cs -->
   <cwplog.00e899e0>crew state machine</cwplog.00e899e0>
+  <cwplog.24119bbf>crew member [0] → free, but a player's order still stands</cwplog.24119bbf>
   <cwplog.36413aed>escaping</cwplog.36413aed>
+  <cwplog.9a7fd4a7>crew member [0] → working, but without a lease</cwplog.9a7fd4a7>
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>idle time count</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->
@@ -117,6 +158,7 @@
   <cwplog.c32602a9>Recording the solves: [0] MB reached this round, stopped ([1] recorded)</cwplog.c32602a9>
   <!-- Board/Runtime/WorkBoard.cs -->
   <cwplog.1a7f3847>This round: [0] [1] | [2]</cwplog.1a7f3847>
+  <cwplog.235e8a6e>putting on or away a diving suit</cwplog.235e8a6e>
   <cwplog.2f6b6b04> | shadow: [0]</cwplog.2f6b6b04>
   <cwplog.421158b3>work board ([0])</cwplog.421158b3>
   <cwplog.6450ad29>no kinds</cwplog.6450ad29>
@@ -129,5 +171,6 @@
   <cwplog.ffe806b0>shadow</cwplog.ffe806b0>
   <!-- Board/Ship/ShipMode.cs -->
   <cwplog.0c0f4f63>ship state</cwplog.0c0f4f63>
+  <cwplog.307f9895>→ sailing, but incidents are still open (enemy sub engaged [0], fire [1], breach [2])</cwplog.307f9895>
   <cwplog.892aae30>ship state: reading signals</cwplog.892aae30>
 </infotexts>

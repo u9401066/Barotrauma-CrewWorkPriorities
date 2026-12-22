@@ -127,6 +127,38 @@ namespace CrewWorkPriorities
         private static bool StandsName(string text, int start, int end) =>
             end - start > 2 || ((start == 0 || !Phrase.IsIdeograph(text[start - 1])) && (end >= text.Length || !Phrase.IsIdeograph(text[end])));
 
+        /// <summary>Where a fixed part comes next; one that closes a bracket: past the brackets the value before it opened itself.</summary>
+        private static int Next(string text, string part, int from)
+        {
+            int first = text.IndexOf(part, from, StringComparison.Ordinal);
+            if (first < 0 || part[0] != '）') { return first; }
+            int open = 0;
+            for (int i = from; i < text.Length; i++)
+            {
+                if (text[i] == '（') { open++; }
+                else if (text[i] == '）' && open-- == 0) { return string.CompareOrdinal(text, i, part, 0, part.Length) == 0 ? i : first; }
+            }
+            return first;
+        }
+
+        /// <summary>
+        /// A long text as one literal with its values ("出港前整備：[0]。[1]。"), each value looked up by itself; null when it is
+        /// none. Cheap: only literals that begin where the text begins and end where it ends.
+        /// </summary>
+        private static Looked? Whole(string text, string language, Set set, int depth)
+        {
+            Patterns all;
+            lock (gate) { all = Matcher(language, set); }
+            var c = new Cutting { Text = text, Language = language, Set = set, Depth = depth, Best = new Step[text.Length + 1], Edge = new bool[text.Length + 1] };
+            for (int i = 0; i < text.Length; i++) { c.Best[i].Cost = Never; }
+            var step = new Step { Cost = Never };
+            foreach (var p in all.WithValues)
+            {
+                if (p.Fixed[0].Length > 1 && text.StartsWith(p.Fixed[0], StringComparison.Ordinal) && text.EndsWith(p.Fixed[p.Fixed.Length - 1], StringComparison.Ordinal) && InOrder(text, p)) { Try(c, 0, p, ref step); }
+            }
+            return step.Said == null ? (Looked?)null : new Looked { Said = Tidy(step.Said, language), Cost = step.Cost, Loose = step.Cost / RawCost };
+        }
+
         /// <summary>Tries a literal with values at a place: each value as short as it can be; the last one to the end or to the next mark.</summary>
         private static void Try(Cutting c, int start, Pattern p, ref Step step)
         {
@@ -138,7 +170,7 @@ namespace CrewWorkPriorities
             {
                 // Values side by side: the first has it all.
                 string part = p.Fixed[i], after = p.Fixed[i + 1];
-                int next = part.Length == 0 ? -1 : text.IndexOf(part, at, StringComparison.Ordinal);
+                int next = part.Length == 0 ? -1 : Next(text, part, at);
                 if (part.Length > 0 && next < 0) { return; }
                 // Only a space between two values ("Oxygen Tank 85 個"): the last one before what follows; a name has spaces too.
                 if (next >= 0 && after.Length > 0 && part.Trim().Length == 0 && text.IndexOf(after, next + part.Length, StringComparison.Ordinal) is int limit && limit > 0)
@@ -151,7 +183,7 @@ namespace CrewWorkPriorities
             string last = p.Fixed[p.Fixed.Length - 1];
             if (last.Length > 0)
             {
-                int next = text.IndexOf(last, at, StringComparison.Ordinal);
+                int next = Next(text, last, at);
                 if (next >= 0) { Close(c, start, next, next + last.Length, spans, p, ref step); }
                 return;
             }

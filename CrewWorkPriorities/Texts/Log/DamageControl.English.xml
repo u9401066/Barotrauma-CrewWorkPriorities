@@ -2,6 +2,8 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwplog.c32080a3>around here</cwplog.c32080a3>
   <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
   <cwplog.3b54c445>, foam grenades</cwplog.3b54c445>
   <cwplog.44d6bfcf>Emergency: [0] → [1][2]</cwplog.44d6bfcf>
@@ -9,11 +11,14 @@
   <cwplog.f486a158>no good tools set</cwplog.f486a158>
   <!-- DamageControl/Assessment/DamageControl.Ledger.cs -->
   <cwplog.0dd7a12d>around [0] air for [1]</cwplog.0dd7a12d>
+  <cwplog.45bfb48b>the battery is flat</cwplog.45bfb48b>
   <cwplog.5af1f3a0>the whole sub is too heavy already</cwplog.5af1f3a0>
   <cwplog.7fbfbb96>the whole sub too heavy in [0]</cwplog.7fbfbb96>
   <cwplog.8667d2cf>[0] flooded [1]</cwplog.8667d2cf>
   <cwplog.967e5977>the whole sub at crush depth in [0]</cwplog.967e5977>
+  <cwplog.c361726c>batteries flat in [0]</cwplog.c361726c>
   <cwplog.d1c7d422>not enough air around [0]</cwplog.d1c7d422>
+  <cwplog.f8ca64a2>no battery, and the reactor isn't generating</cwplog.f8ca64a2>
   <cwplog.fddc0b5d>the whole sub is at crush depth</cwplog.fddc0b5d>
   <!-- DamageControl/Assessment/DamageControl.Power.cs -->
   <cwplog.044c17fe>Power cut: [0] broken, [1] pumps or oxygen generators without power → these boxes first (other broken ones wait)</cwplog.044c17fe>
@@ -21,6 +26,10 @@
   <cwplog.0fa440db>the last one</cwplog.0fa440db>
   <cwplog.7d208294>, keeps the temperature range of [0] (best [1]–[2])</cwplog.7d208294>
   <cwplog.a0ed08a7>[0][1] and no player at the controls → [2] takes over (clears "used by a player" only[3])</cwplog.a0ed08a7>
+  <!-- DamageControl/Assessment/DamageControl.Sources.cs -->
+  <cwplog.3d64ecf7>the generator is out of fuel</cwplog.3d64ecf7>
+  <cwplog.8636643b>the generator isn't generating</cwplog.8636643b>
+  <cwplog.f4e2adc1>[0] ([1], in [2])</cwplog.f4e2adc1>
   <!-- DamageControl/Assessment/DamageControl.Starved.cs -->
   <cwplog.034e7b81>has power</cwplog.034e7b81>
   <cwplog.1366acd5>the reactor isn't generating</cwplog.1366acd5>
@@ -56,6 +65,7 @@
   <cwplog.1f175065>[0] people run out of air in [1] s</cwplog.1f175065>
   <cwplog.86b870ce>[0] has no power (broken line: [1] [2]%) → [3] goes to fix it ([4])</cwplog.86b870ce>
   <cwplog.ee52d725>[0] fixed it ([1]; [2] should have power now)</cwplog.ee52d725>
+  <cwplog.f6909cff>power repairs</cwplog.f6909cff>
   <!-- DamageControl/Dispatch/Dispatch.AirNeed.cs -->
   <cwplog.137b2f88>The air is running out ([0]), [1] [2]: nobody sent (by: air need)</cwplog.137b2f88>
   <cwplog.28db9977>broken (0%)</cwplog.28db9977>
@@ -152,8 +162,11 @@
   <!-- DamageControl/Fire/FireSafety.Verdict.cs -->
   <cwplog.1313d717>not enough left in the extinguishers (about [0] s)</cwplog.1313d717>
   <cwplog.2c249776>[0]: [1] sprayed for [2] s and it doesn't get smaller ([3]px/s) → up to [4] people ([5] at most)</cwplog.2c249776>
+  <cwplog.4c2fa20c> ([0] more sent, [1]/[2])</cwplog.4c2fa20c>
   <cwplog.8cf389c2>[0]: fire [1]px in [2] patches, [3] → can't be beaten, everyone out of the compartment, then the doors are shut on it</cwplog.8cf389c2>
   <cwplog.94c22870>nobody can get there safely</cwplog.94c22870>
+  <cwplog.e8b50819>[0] people sprayed for [1] s[2], door [3] is within the fire in about [4] s (those inside need [5] s to come out) → contained now</cwplog.e8b50819>
+  <cwplog.ee48da91>[0] people sprayed for [1] s[2], the fire they hit isn't getting smaller ([3] px/s)</cwplog.ee48da91>
   <!-- DamageControl/Fire/FireSafety.Watch.cs -->
   <cwplog.1801de39>the fire in [0] is growing and gets here within [1] s → pulling back</cwplog.1801de39>
   <cwplog.d48533d1>vanilla's search for safety was leading them into the fire (in it in [0] s, not through within [1] s) → CWP leads them out</cwplog.d48533d1>
@@ -187,10 +200,19 @@
   <cwplog.b5d6ef7b>coming out</cwplog.b5d6ef7b>
   <cwplog.b8477032>left to the compartment rule</cwplog.b8477032>
   <!-- DamageControl/Reactor/AIObjectiveFuelWatch.cs -->
+  <cwplog.26c8c90b>no way to the reactor</cwplog.26c8c90b>
   <cwplog.ecf47b45>called to something else</cwplog.ecf47b45>
   <!-- DamageControl/Reactor/AIObjectiveLeaveBlast.cs -->
   <cwplog.74b08e3f>[0] couldn't take going through the fire to [1] and was brought back → not through fire for [2] s</cwplog.74b08e3f>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwplog.28da70d3>can't get a spare fuel rod</cwplog.28da70d3>
+  <cwplog.5fdcfff7>the reactor is broken</cwplog.5fdcfff7>
+  <cwplog.6b8120c1>no surplus fuel rods any more</cwplog.6b8120c1>
+  <cwplog.77849f0d>someone put a fuel rod in already</cwplog.77849f0d>
+  <cwplog.8afe5e91>someone else took the spare fuel rod</cwplog.8afe5e91>
+  <cwplog.fa694060>the spare fuel rod is gone</cwplog.fa694060>
   <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwplog.068c92ee>shut down and left to cool</cwplog.068c92ee>
   <cwplog.2757cdd5>even with someone at the controls it takes about [0] s to come back in range</cwplog.2757cdd5>
   <cwplog.37ae6ab4>automatic control</cwplog.37ae6ab4>
   <cwplog.47475887>, getting out</cwplog.47475887>
@@ -212,8 +234,12 @@
   <cwplog.f83144fe>[0]@[1] melts down in about [2] s and can't be saved ([3]) → everyone within the blast of [4]px (plus [5]) leaves</cwplog.f83144fe>
   <!-- DamageControl/Reactor/ReactorFuel.Errand.cs -->
   <cwplog.6843d9c1>fuel management</cwplog.6843d9c1>
+  <cwplog.eb118ad2>the lease ran out</cwplog.eb118ad2>
   <!-- DamageControl/Reactor/ReactorFuel.Job.cs -->
+  <cwplog.26909fac>[0]: [1] wasn't swapped ([2]) → another look in [3] s</cwplog.26909fac>
   <cwplog.46e8430a>over [0] s</cwplog.46e8430a>
+  <cwplog.87ad4e2f>a player is at the reactor</cwplog.87ad4e2f>
+  <cwplog.e1fe4fdf>the lease timed out ([0])</cwplog.e1fe4fdf>
   <!-- DamageControl/Reactor/ReactorFuel.OwnerReport.cs -->
   <cwplog.0ae773c6>; a player set it by hand last, not overridden</cwplog.0ae773c6>
   <cwplog.29afbbaf>[0]: keeper [1]: [2] → [3] (sub, [4] lives)[5]</cwplog.29afbbaf>
@@ -221,6 +247,21 @@
   <cwplog.e5514a19>[0]: one keeper: [1] ([2]) | [3] → hands over (reactor set to automatic)</cwplog.e5514a19>
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwplog.d32d8bce>[0]: the keeper [1] sets it back to automatic (no player set it by hand)</cwplog.d32d8bce>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwplog.2ebff4e8>[0] didn't put [1] ([2]%) into [3] ([4]) → left to the tidying</cwplog.2ebff4e8>
+  <cwplog.457ea092>[0] found no place for [1] taken out ([2]) → carries it for now, left to the tidying</cwplog.457ea092>
+  <cwplog.c004ca35>[0] was always busy, carries [1] ([2]%) for now → left to the tidying</cwplog.c004ca35>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenTick.cs -->
+  <cwplog.f7e0f6b9>going back to swap the fuel rod</cwplog.f7e0f6b9>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwplog.082ec5f2>[0] at [1]%[2]</cwplog.082ec5f2>
+  <cwplog.1f60ba68>no fuel rod aboard that still burns (at least [0]% left)</cwplog.1f60ba68>
+  <cwplog.492f68ab>nobody free to swap it</cwplog.492f68ab>
+  <cwplog.7a231821>no fuel left</cwplog.7a231821>
+  <cwplog.9755d7da>[0] [1], [2] → the power goes when it burns up, please restock</cwplog.9755d7da>
+  <cwplog.a58ecfe7>no usable spare fuel rod aboard (at least [0]%)</cwplog.a58ecfe7>
+  <cwplog.a8f5ad0c>[0] [1], [2] (another try later)</cwplog.a8f5ad0c>
+  <cwplog.d780b320> (burnt up in about [0] s)</cwplog.d780b320>
   <!-- DamageControl/Recovery/Recovery.cs -->
   <cwplog.7884b560>finishing [0]</cwplog.7884b560>
   <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->

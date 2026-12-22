@@ -69,12 +69,12 @@ flowchart TD
 | --- | --- |
 | 登記在 `.githooks/visual-docs.tsv` 的文件 | `VISUALDOCS` |
 | `*.xml`；`tools/` 或 `.githooks/` 裡的腳本 | `XML`；`SCRIPTS` |
-| `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`SAID`（2.23.1；`Texts/Lines/Said.*` 也會選到）、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
+| `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`SAID`（2.23.1；`Texts/Lines/Said.*` 和 `medical*.xml` 也會選到）、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
 | 客戶端程式（`CSharp/Client`、`#if CLIENT`） | 再加 `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`、`tools/replay/`（重播建置會編譯的部分） | `MACHINES` |
 | 設定相關程式（`Foundation/Configuration/`、`SchemaLayout*.cs`、功能的 `*.Settings.cs`，或含有 `new SettingsSection(`、`Fixes.Add…(`、`new SettingInfo`、`r.Bool("…")` 這類讀取呼叫的 `.cs`）、`Texts/Settings/`、模組的 `medical*.xml` | `SETTINGS`（標籤，以及每個 `fix=` 都指向現存開關） |
 | `docs/generated/`、設定和狀態機的程式、`Texts/Settings/`、DOCGEN 讀的手寫文件、含 `[CWP ` 標籤、`Journal.Note(`、`Ref Rn` 或 `new SettingsSection(` 的模組 `.cs`／`.lua`（2.22.10） | `DOCGEN`（`inspect.ps1 docs -Check`：產生的文件等於程式；手寫文件提到的設定存在；A 清單和參考資料對得上） |
-| `Texts/`、`tools/texts-families.txt`、呼叫 `Lines.` 的 `.cs`（2.22.10） | `TEXTS`（三種語言、同樣的 id 和佔位符、沒有沒用的 id） |
+| `Texts/`、`tools/texts-families.txt`、呼叫 `Lines.` 的 `.cs`（2.22.10） | `TEXTS`（`Texts/Languages.xml` 的語言、同樣的 id 和佔位符、沒有沒用的 id） |
 | `CHANGELOG*.md`、`docs/history/`（2.22.10） | `HISTORY`（搬過去的段落和標籤逐位元組相同；每個版本一次；最新標籤的每個版本都還找得到） |
 | `workshop/`、預覽圖（2.22.10） | `STEAM`（工作坊文字的大小、預覽圖、GitHub 說明） |
 | `docs/diagrams/`、`docs/images/`、`tools/diagrams/`、`render-diagrams.ps1`、`make-cards.ps1` | `DIAGRAMS`（每個圖表原始檔都算繪過：涵蓋原始檔、主題和算繪工具的算繪鍵記在 `docs/images/diagrams.tsv`，PNG 和卡片都是最新的；每張圖片不超過 1 MiB；只比對雜湊，不算繪） |

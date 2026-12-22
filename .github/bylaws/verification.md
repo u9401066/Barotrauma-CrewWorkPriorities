@@ -72,12 +72,12 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | --- | --- |
 | a doc in `.githooks/visual-docs.tsv` | `VISUALDOCS` |
 | `*.xml`; scripts in `tools/` or `.githooks/` | `XML`; `SCRIPTS` |
-| `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
+| `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `GREPS` (A4, A8), `LINT` on those files with their ratchets, `BUILD DedicatedServer` + `INSPECT`, `SAID` (2.23.1; also for `Texts/Lines/Said.*` and `medical*.xml`), `BINDCHECK`, and `CHECKPATCH` when patches are touched |
 | client code (`CSharp/Client`, `#if CLIENT`) | also `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`, `tools/replay/` (what the replay build compiles) | `MACHINES` |
 | settings code (`Foundation/Configuration/`, `SchemaLayout*.cs`, a feature's `*.Settings.cs`, or a `.cs` with `new SettingsSection(`, `Fixes.Add…(`, `new SettingInfo` or a reader call such as `r.Bool("…")`), `Texts/Settings/`, a mod `medical*.xml` | `SETTINGS` (labels, and every `fix=` names a live switch) |
 | `docs/generated/`, settings and machine code, `Texts/Settings/`, the hand docs DOCGEN reads, any mod `.cs`/`.lua` with a `[CWP ` tag, `Journal.Note(`, a `Ref Rn` cite or `new SettingsSection(` (2.22.10) | `DOCGEN` (`inspect.ps1 docs -Check`: generated docs equal the code; hand docs name live settings; the A-list and references match) |
-| `Texts/`, `tools/texts-families.txt`, a `.cs` that calls `Lines.` (2.22.10) | `TEXTS` (three languages, the same ids and placeholders, no unused id) |
+| `Texts/`, `tools/texts-families.txt`, a `.cs` that calls `Lines.` (2.22.10) | `TEXTS` (the languages of `Texts/Languages.xml`, the same ids and placeholders, no unused id) |
 | `CHANGELOG*.md`, `docs/history/` (2.22.10) | `HISTORY` (moved sections byte-identical to their tag; each version once; every version of the newest tag still somewhere) |
 | `workshop/`, the preview image (2.22.10) | `STEAM` (the Workshop texts' size, the preview, the GitHub description) |
 | `docs/diagrams/`, `docs/images/`, `tools/diagrams/`, `render-diagrams.ps1`, `make-cards.ps1` | `DIAGRAMS` (every diagram source rendered: its render key, over the source, the theme and the renderer, in `docs/images/diagrams.tsv`, its PNG and card current; every image at most 1 MiB; hashes only, no rendering) |

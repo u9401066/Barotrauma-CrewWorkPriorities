@@ -1960,7 +1960,6 @@
   <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
   <cwptext.173faa69>[0] is holding them</cwptext.173faa69>
   <cwptext.1bf7aa4d>[0] isn't next to them</cwptext.1bf7aa4d>
-  <cwptext.1e016061>at [0][1]</cwptext.1e016061>
   <cwptext.4c806a9b>there's [1] [0][2]</cwptext.4c806a9b>
   <cwptext.53017d2c>nothing usable on me or within reach aboard</cwptext.53017d2c>
   <cwptext.5e5e968e>CPR is switched off (&lt;Resuscitation cpr&gt;)</cwptext.5e5e968e>
@@ -1971,6 +1970,7 @@
   <cwptext.8ebf8d6c>I'll start with CPR</cwptext.8ebf8d6c>
   <cwptext.947c8b4e>there was something usable but it wasn't used (last given: [0])</cwptext.947c8b4e>
   <cwptext.98fcee56>there's no [0] aboard</cwptext.98fcee56>
+  <cwptext.b0180a87>in [1] ([0])</cwptext.b0180a87>
   <cwptext.bb96e1a3>no CPR: [0]</cwptext.bb96e1a3>
   <cwptext.c5620e5f>nothing usable</cwptext.c5620e5f>
   <cwptext.d3205f02>I'll keep them going right here</cwptext.d3205f02>

@@ -8,10 +8,42 @@
   <cwplog.b3872303>reached a key device in</cwplog.b3872303>
   <cwplog.c66ba002>spread to</cwplog.c66ba002>
   <cwplog.d3e87b82>reached explosives in</cwplog.d3e87b82>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwplog.18bd0890>wiring a new device</cwplog.18bd0890>
+  <cwplog.38759a82>taking back to the sub</cwplog.38759a82>
+  <cwplog.6c72180e>restocking the station's spares</cwplog.6c72180e>
+  <cwplog.aceece29>storing at the station</cwplog.aceece29>
+  <cwplog.d70b6435>bringing materials to the fabricator</cwplog.d70b6435>
+  <cwplog.e5058b2d>crafting for the stock</cwplog.e5058b2d>
+  <cwplog.e535401f>moving surplus to the station</cwplog.e535401f>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwplog.60448219>in the deconstruct bin</cwplog.60448219>
+  <cwplog.79b13b45>a player has it open</cwplog.79b13b45>
   <cwplog.92818f9a>being hauled by the crate</cwplog.92818f9a>
+  <cwplog.97e7b212>on a player</cwplog.97e7b212>
+  <cwplog.982f2591>a player just made it</cwplog.982f2591>
+  <cwplog.ac8ccc9c>a player just put it there</cwplog.ac8ccc9c>
+  <cwplog.f2509993>a resident's</cwplog.f2509993>
   <!-- Domain/Machines/MachineCatalog.cs -->
   <cwplog.0bea9b2f>state machine: no spec</cwplog.0bea9b2f>
+  <!-- Domain/Machines/MachineSpec.Validate.cs -->
+  <cwplog.706e8c26> (and [0] more)</cwplog.706e8c26>
+  <cwplog.bed9f7b1>state machine "[0]": [1][2]</cwplog.bed9f7b1>
   <!-- Domain/Machines/RescueRunMachine.cs -->
   <cwplog.b22abb0f>outside</cwplog.b22abb0f>
+  <!-- Domain/Recovery/RecoveryItems.cs -->
+  <cwplog.03674c6e>armour</cwplog.03674c6e>
+  <cwplog.738ac184>reloading</cwplog.738ac184>
+  <cwplog.9d00f0fb>can be salvaged</cwplog.9d00f0fb>
+  <cwplog.a946c88f>rounds</cwplog.a946c88f>
+  <!-- Domain/Scheduling/BoardInvariants.cs -->
+  <cwplog.01fc960d>[0] has two exclusive leases at once: [1] and [2]</cwplog.01fc960d>
+  <cwplog.187e7c4e>personality strength 0, yet [0] has a personal weight on [1]: [2][3]</cwplog.187e7c4e>
+  <cwplog.31fc77d3>job [0] has two reliefs at once</cwplog.31fc77d3>
+  <cwplog.3f226dea> (and refused)</cwplog.3f226dea>
+  <cwplog.43a418f2>player [0] got lease [1] (players are only watched, never assigned)</cwplog.43a418f2>
+  <cwplog.99c2c4bd>[0] is held by two places at once: [1] and [2]</cwplog.99c2c4bd>
+  <cwplog.b25f890a>[1], holder of lease [0], isn't on the roster</cwplog.b25f890a>
+  <cwplog.bd0b4e99>[0] has a job of someone else's own, [1] (only [2] may have it)</cwplog.bd0b4e99>
+  <cwplog.d261bf94>job [0] has two holders</cwplog.d261bf94>
 </infotexts>

@@ -2,10 +2,71 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Hauling/Gathering/AIObjectiveGather.cs -->
+  <cwplog.1d3f18d7>[0] 先采走了</cwplog.1d3f18d7>
+  <cwplog.8437d52b>没采到 [0]：[1]</cwplog.8437d52b>
   <!-- Hauling/Gathering/AIObjectiveHandPick.cs -->
+  <cwplog.4c682c6e>伸手碰不到（离 [0] 米）</cwplog.4c682c6e>
+  <cwplog.89781a94>徒手采了 [0] 次都没采下来</cwplog.89781a94>
+  <cwplog.9876ad00>游不过去</cwplog.9876ad00>
   <cwplog.b19074eb>超时</cwplog.b19074eb>
   <!-- Hauling/Gathering/Gathering.cs -->
   <cwplog.da604a75>采集</cwplog.da604a75>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwplog.213718cf>它和旁边的 [0] 件</cwplog.213718cf>
+  <cwplog.2f5c9ac5>游不到 [0]（离 [1] 米，直线和照路点都试过）→ 跳过[2]</cwplog.2f5c9ac5>
+  <cwplog.3d6fe4e3>没拿到潜水服（第 [0] 次[1]）：[2]</cwplog.3d6fe4e3>
+  <cwplog.4132d786>[0]；在 [1]；船上的潜水服：[2]</cwplog.4132d786>
+  <cwplog.58f4048f>要拿 [0]@[1]（离 [2] 米，[3]）</cwplog.58f4048f>
+  <cwplog.69ebdb78>拿不到 [0]（[1]，游不过去或被挡住）→ 先搬别的</cwplog.69ebdb78>
+  <cwplog.71b8feba>没挑到目标</cwplog.71b8feba>
+  <cwplog.73251bb8>，[0] 秒后再试</cwplog.73251bb8>
+  <cwplog.95ef1bfc>碰不到</cwplog.95ef1bfc>
+  <cwplog.a8eeb119>碰得到</cwplog.a8eeb119>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwplog.29403aa7>指定的矿</cwplog.29403aa7>
+  <cwplog.58f73552>、[0] 个还在外面</cwplog.58f73552>
+  <cwplog.70a5c33f>没有柜子放得下 [0] → 放在 [1] 的地上｜[2]</cwplog.70a5c33f>
+  <cwplog.8662fece>搬运完成：</cwplog.8662fece>
+  <cwplog.99949c37>、[0] 个被别人拿走</cwplog.99949c37>
+  <cwplog.ada10a0e>[0][1]收好 [2] 件[3][4][5][6][7]</cwplog.ada10a0e>
+  <cwplog.b5bdab57>、[0] 件拿不到或采不到</cwplog.b5bdab57>
+  <cwplog.bae5fc4f>、[0] 件没柜子放得下放在地上</cwplog.bae5fc4f>
+  <cwplog.c43beb9f>[0] 试了 [1] 次都收不进柜子 → 带到干燥的房间放下</cwplog.c43beb9f>
+  <cwplog.c8f8ece3>带着 [0] 件回船</cwplog.c8f8ece3>
+  <cwplog.e3ffad4d>采矿[0]（[1]）：采下 [2] 个</cwplog.e3ffad4d>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwplog.8aa925cd>同样的采矿指令又下了一次（还在等敌人离开）→ 不等了，这个指令不再因为敌人留在船上或回船（原版的自卫、逃跑照常）</cwplog.8aa925cd>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwplog.b58f28ca>到不了 [0] → 采别的</cwplog.b58f28ca>
+  <cwplog.f9c33a58>[0] 太深，潜水服受不了 → 跳过</cwplog.f9c33a58>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwplog.0378401d>背包</cwplog.0378401d>
+  <cwplog.08fac1de>[0] → 换别的切割器</cwplog.08fac1de>
+  <cwplog.78e1faac>[0] → 只采植物</cwplog.78e1faac>
+  <cwplog.99841fb6>没弄到[0]</cwplog.99841fb6>
+  <cwplog.f2300304>收东西</cwplog.f2300304>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwplog.7d6fa00c>[0][1] → 先回船（带着 [2] 件），之后再继续</cwplog.7d6fa00c>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwplog.394eb13e>拾回：没拿到满的氧气罐 → 这次不出去</cwplog.394eb13e>
+  <cwplog.63d3d0ca>、[0] 件拿不到</cwplog.63d3d0ca>
+  <cwplog.8b2b8e36>拾回：氧气只剩 [0]% → 不再拿，[1]</cwplog.8b2b8e36>
+  <cwplog.99619143>拾回：[0] → 不再拿，带着 [1] 件回船收好（只回程）</cwplog.99619143>
+  <cwplog.de2b8fab>拾回[0]：收好 [1] 件[2][3][4]</cwplog.de2b8fab>
   <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwplog.13013bad>[0]：还有 [1] 件，身上 [2] 件，已收好 [3] 件</cwplog.13013bad>
   <cwplog.3c4cd2c8>采矿</cwplog.3c4cd2c8>
+  <cwplog.e0da22eb>[0] 掉在 [1] → 捡回来再收</cwplog.e0da22eb>
+  <!-- Hauling/Mining/AIObjectiveEscortMine.cs -->
+  <cwplog.2c841b73>[0]，[1] 秒都没办法切（距离 [2]，枪口前 [3]/[4]，光束偏 [5]/[6]）</cwplog.2c841b73>
+  <cwplog.3435b917>队友在射线上</cwplog.3435b917>
+  <cwplog.68bdce1a>还没对准</cwplog.68bdce1a>
+  <cwplog.8de8dd37>切割器不在身上或坏了</cwplog.8de8dd37>
+  <cwplog.bb42279a>什么都没有</cwplog.bb42279a>
+  <cwplog.d05db0e3>船壳</cwplog.d05db0e3>
+  <cwplog.d77fe238>切不动（光束开着 [0] 秒没有进展，枪口前 [1]/[2]，光束偏 [3]/[4]，打到 [5]，进度 [6]/[7]）</cwplog.d77fe238>
+  <cwplog.eedb47b6>这个矿</cwplog.eedb47b6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwplog.6074f8ae>[0] 没有能用的[1]</cwplog.6074f8ae>
 </infotexts>

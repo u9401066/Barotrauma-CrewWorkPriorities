@@ -10,16 +10,96 @@
   <cwplog.f57b86f6>taken out and put away again</cwplog.f57b86f6>
   <!-- Escort/Equipment/Scooters.cs -->
   <cwplog.c21b9d51>scooters</cwplog.c21b9d51>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwplog.403b378e>oxygen at [0]% and no spare tank (goes back to the sub alone to swap when it's used up)</cwplog.403b378e>
+  <cwplog.76ce9fc2>can't change the oxygen tank of [0]</cwplog.76ce9fc2>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwplog.99b0bd90>keeping a distance first</cwplog.99b0bd90>
+  <cwplog.a874ac4b>clearing it first</cwplog.a874ac4b>
+  <cwplog.c262fe7e>[0] is down with [1] beside ([2] m) → [3]</cwplog.c262fe7e>
+  <cwplog.dab9705b>[0] is down, [1] → no more clearing, straight back to the sub with him</cwplog.dab9705b>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwplog.2ba33066>[0], the one escorted, is gone → the escort ends, back to work</cwplog.2ba33066>
+  <cwplog.816e7eeb>has an escort order, but whoever gave it isn't found (not there yet after loading?) → another look later; if it stays so, please give the order again</cwplog.816e7eeb>
+  <cwplog.923b92ff>got an order from [0] to escort outside ([1])</cwplog.923b92ff>
+  <cwplog.b1433a69>goes out to escort [0] alone (sent by the crew, no player's order; [1])</cwplog.b1433a69>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwplog.0946aa58>stuck at [0], no progress for [1] s ([2]: [3]) → looking for another way (time [4])</cwplog.0946aa58>
+  <cwplog.541ab97d>no sub-task</cwplog.541ab97d>
+  <cwplog.608042ad>getting a diving suit</cwplog.608042ad>
+  <cwplog.6ffcdd96>can't back out of [0] (no movement for [1] s) → follows [2] for now</cwplog.6ffcdd96>
+  <cwplog.7674fcbe>following outside</cwplog.7674fcbe>
+  <cwplog.db92e426>can't get out → 30 s of work first, then another try</cwplog.db92e426>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwplog.55108246>can't follow: no diving suit (or oxygen tank) found → back to work, another try in a minute</cwplog.55108246>
+  <cwplog.9f10baa5>swam for [0] s and still not in the opening of [1] → follows vanilla's way for now, another try in [2] s</cwplog.9f10baa5>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwplog.133dd272>can't go on treating [0] (another look in [1] s)</cwplog.133dd272>
+  <cwplog.2d03ae82>put on the floor ([0], no cabinet takes it)</cwplog.2d03ae82>
+  <cwplog.500c6eb1>[0] [1] ([2] more to go)</cwplog.500c6eb1>
+  <cwplog.539e89e0>put into [0]</cwplog.539e89e0>
+  <cwplog.5ace254a>put away</cwplog.5ace254a>
+  <cwplog.8695a71a>no place for [0], carrying it for now</cwplog.8695a71a>
+  <!-- Escort/Objective/AIObjectiveEscort.Kit.cs -->
+  <cwplog.0bba5761> (no way there, or taken by someone)</cwplog.0bba5761>
+  <cwplog.2cf6579e>[0] keeps vanishing after it's taken (no room on them, or someone takes it) → left alone for [1] min</cwplog.2cf6579e>
+  <cwplog.2fe96aae>didn't get [0][1], another try in [2] s</cwplog.2fe96aae>
+  <cwplog.39f67557>no free slot for [0] (pockets and bag full, no bag found) → goes without it until there's room</cwplog.39f67557>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwplog.d0dc3059>[0] carried in hand (bags are full)</cwplog.d0dc3059>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwplog.2b4f1dee>the bag is full, can't pick up what lies here</cwplog.2b4f1dee>
+  <!-- Escort/Objective/AIObjectiveEscort.Room.cs -->
+  <cwplog.116991db> (self-check) dropped things for [0], yet no more ammo in the gun or on them (escortammo)</cwplog.116991db>
+  <cwplog.31f907f2>oxygen first: frees a slot</cwplog.31f907f2>
+  <cwplog.48c2097e>no room for [0], and [1] can't be put away ([2]) → [3]</cwplog.48c2097e>
+  <cwplog.796686d7>tried just now, no cabinet takes it</cwplog.796686d7>
+  <cwplog.80778584>making room for [0]: no cabinet and no container here takes [1] → on the floor of [2] for now</cwplog.80778584>
+  <cwplog.8db8ca56>no more waiting, goes without it this time</cwplog.8db8ca56>
+  <cwplog.babde8a3>not a quiet time, nothing is put away</cwplog.babde8a3>
+  <cwplog.e071aa26>out of [0] in a fight with no free slot → puts [1], the least valuable, on the floor of [2] to make room for ammo (escortammo)</cwplog.e071aa26>
+  <cwplog.e2ef7570>in a fight and no spare ammo: puts down the least valuable thing first</cwplog.e2ef7570>
+  <!-- Escort/Objective/AIObjectiveEscort.Suit.cs -->
+  <cwplog.4a7b6237>didn't get [0] (no way there, or taken by someone) → another one</cwplog.4a7b6237>
+  <cwplog.89355bfb>can't follow: [0] → back to work, another try in a minute</cwplog.89355bfb>
+  <cwplog.b3e170b5>no usable diving suit aboard (all worn, locked or out of reach)</cwplog.b3e170b5>
+  <cwplog.f1f2974f>took [0] over [1] s ago and still isn't wearing it (stuck?) → another one</cwplog.f1f2974f>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwplog.442a1171>[0] can't hold on ([1][2]), nobody in the team can treat it, about [3] m from the sub → calls everyone back to the sub</cwplog.442a1171>
+  <cwplog.5b9bb885>[0] is near [1], but there's no usable weapon on them</cwplog.5b9bb885>
+  <cwplog.738a4238>paralysis [0]</cwplog.738a4238>
+  <cwplog.9945b623>can't move in [0] s</cwplog.9945b623>
+  <cwplog.9eab9e34>still getting worse</cwplog.9eab9e34>
+  <cwplog.a86aa080>the big creature [0] (health [1]) is [2] m away; not attacked unless it attacks</cwplog.a86aa080>
+  <cwplog.a8955f3f>[0] is near, but [1] themselves → doesn't engage</cwplog.a8955f3f>
+  <cwplog.c23bb60d>[0] paralysis [1] ([2]), about [3] m from the sub, no antidote in the team → calls everyone back to the sub</cwplog.c23bb60d>
   <!-- Escort/Objective/AIObjectiveEscort.cs -->
   <cwplog.0ab19386>combat while escorting</cwplog.0ab19386>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwplog.09937a4f>[0] [1], nobody sent for now: [2] (lanerescue)</cwplog.09937a4f>
+  <cwplog.3576af77>[0] enemies, only [1] who can fight</cwplog.3576af77>
+  <cwplog.4735f91b>[0] down, with enemies beside</cwplog.4735f91b>
+  <cwplog.541c5571>[0] [1] ([2], work board)</cwplog.541c5571>
+  <cwplog.63e3801a>the work board's lease is gone</cwplog.63e3801a>
   <cwplog.8cea9c8c>[0] [1] → [2] goes out armed ([3] m, weapon [4])</cwplog.8cea9c8c>
+  <cwplog.a1da2e29>down, with enemies beside</cwplog.a1da2e29>
   <cwplog.a613b1e2>[0] [1], but nobody to send: [2]</cwplog.a613b1e2>
+  <cwplog.e80cd425>the work board's lease is over: [0]</cwplog.e80cd425>
   <cwplog.eb4352f3>there are hands, but no suit to wear</cwplog.eb4352f3>
+  <cwplog.f1f24645>no longer with [0] ([1]), going back to the sub</cwplog.f1f24645>
   <cwplog.f4c18467>nobody idle</cwplog.f4c18467>
   <!-- Escort/Order/Escort.Sortie.cs -->
   <cwplog.19bd85cf>[0] [1] → [2] goes out armed ([3] m, weapon [4]; work board)</cwplog.19bd85cf>
+  <cwplog.5f07693a>reinforcements</cwplog.5f07693a>
   <!-- Escort/Order/Escort.cs -->
   <cwplog.d1cee933>escort outside</cwplog.d1cee933>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwplog.023d7431>still can't get out after [1] s in [0] → another exit</cwplog.023d7431>
+  <cwplog.5eae1a9e>not at [1] after [0] s → another exit</cwplog.5eae1a9e>
+  <cwplog.689922c8>[0] is an interlocked airlock with its inner door shut → waits for it to open (outer door [1], [2]% water in the airlock, inner door at [3]%[4])</cwplog.689922c8>
+  <cwplog.7195cfcd>[0]: this sub has no exit that leads out</cwplog.7195cfcd>
+  <cwplog.79a74a95>shut for [0] s</cwplog.79a74a95>
+  <cwplog.a2a27a58>no way to [0] → another exit</cwplog.a2a27a58>
+  <cwplog.a757489e>open</cwplog.a757489e>
+  <cwplog.f8a3ddf2>the [1] of [0] doesn't open (no access or no button) → another exit</cwplog.f8a3ddf2>
 </infotexts>

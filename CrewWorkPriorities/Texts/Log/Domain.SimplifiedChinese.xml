@@ -8,10 +8,42 @@
   <cwplog.b3872303>烧到关键装置</cwplog.b3872303>
   <cwplog.c66ba002>延烧到</cwplog.c66ba002>
   <cwplog.d3e87b82>烧到会爆的</cwplog.d3e87b82>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwplog.18bd0890>帮新装置接电</cwplog.18bd0890>
+  <cwplog.38759a82>带回船上</cwplog.38759a82>
+  <cwplog.6c72180e>补哨站备品</cwplog.6c72180e>
+  <cwplog.aceece29>哨站收纳</cwplog.aceece29>
+  <cwplog.d70b6435>送料到加工台</cwplog.d70b6435>
+  <cwplog.e5058b2d>制作补库存</cwplog.e5058b2d>
+  <cwplog.e535401f>多的搬去哨站</cwplog.e535401f>
   <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwplog.60448219>在拆解箱里</cwplog.60448219>
+  <cwplog.79b13b45>玩家正打开</cwplog.79b13b45>
   <cwplog.92818f9a>整箱搬运中</cwplog.92818f9a>
+  <cwplog.97e7b212>在玩家身上</cwplog.97e7b212>
+  <cwplog.982f2591>玩家刚做好的</cwplog.982f2591>
+  <cwplog.ac8ccc9c>玩家刚放的</cwplog.ac8ccc9c>
+  <cwplog.f2509993>居民的</cwplog.f2509993>
   <!-- Domain/Machines/MachineCatalog.cs -->
   <cwplog.0bea9b2f>状态机：没有规格</cwplog.0bea9b2f>
+  <!-- Domain/Machines/MachineSpec.Validate.cs -->
+  <cwplog.706e8c26>（另有 [0] 个）</cwplog.706e8c26>
+  <cwplog.bed9f7b1>状态机“[0]”：[1][2]</cwplog.bed9f7b1>
   <!-- Domain/Machines/RescueRunMachine.cs -->
   <cwplog.b22abb0f>出舱</cwplog.b22abb0f>
+  <!-- Domain/Recovery/RecoveryItems.cs -->
+  <cwplog.03674c6e>护甲</cwplog.03674c6e>
+  <cwplog.738ac184>补弹</cwplog.738ac184>
+  <cwplog.9d00f0fb>可拾回</cwplog.9d00f0fb>
+  <cwplog.a946c88f>巡查</cwplog.a946c88f>
+  <!-- Domain/Scheduling/BoardInvariants.cs -->
+  <cwplog.01fc960d>[0] 同时有两个独占租约：[1] 和 [2]</cwplog.01fc960d>
+  <cwplog.187e7c4e>性格强度 0 但 [0] 对 [1] 有个人加减 [2][3]</cwplog.187e7c4e>
+  <cwplog.31fc77d3>工作 [0] 同时有两个接班的人</cwplog.31fc77d3>
+  <cwplog.3f226dea>（还拒绝了）</cwplog.3f226dea>
+  <cwplog.43a418f2>玩家 [0] 拿到了租约 [1]（玩家只能被观察，不能被指派）</cwplog.43a418f2>
+  <cwplog.99c2c4bd>[0] 同时被两处拴住：[1] 和 [2]</cwplog.99c2c4bd>
+  <cwplog.b25f890a>租约 [0] 的持有者 [1] 不在名册上</cwplog.b25f890a>
+  <cwplog.bd0b4e99>[0] 拿着别人自己的事 [1]（只能是 [2] 的）</cwplog.bd0b4e99>
+  <cwplog.d261bf94>工作 [0] 有两个持有者</cwplog.d261bf94>
 </infotexts>

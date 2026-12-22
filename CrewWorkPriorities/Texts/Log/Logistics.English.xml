@@ -3,7 +3,10 @@
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
   <!-- Logistics/BulkHaul/AIObjectiveBulkHaul.cs -->
+  <cwplog.0cf137a4>the place to put it is gone</cwplog.0cf137a4>
+  <cwplog.1105e8e7>the crate is gone</cwplog.1105e8e7>
   <cwplog.35afb0f1>no room for the rest</cwplog.35afb0f1>
+  <cwplog.43769848>[0] took the crate away</cwplog.43769848>
   <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
   <cwplog.1ac1bc86>called to something else</cwplog.1ac1bc86>
   <cwplog.447f8411>someone else tries</cwplog.447f8411>
@@ -31,6 +34,7 @@
   <cwplog.8912a96b>; [0] still in the crate, put away as usual</cwplog.8912a96b>
   <cwplog.ac02b8a7>[0]/[1] in [2] s, [3] s each (one by one about [4] s each)</cwplog.ac02b8a7>
   <cwplog.c2ecfae5>nothing moved ([0])</cwplog.c2ecfae5>
+  <cwplog.c9595cb0>the crate isn't at home</cwplog.c9595cb0>
   <cwplog.f270b51d>stopped: [0]</cwplog.f270b51d>
   <cwplog.f3269007>big haul [0]: [1] → [2], [3][4][5][6]</cwplog.f3269007>
   <cwplog.f898bba9>waited [0] minutes, [1]</cwplog.f898bba9>
@@ -57,13 +61,24 @@
   <cwplog.b27f3637>There's a nest in the vent of [0] (at [1]; once grown, something crawls out every 45 s or so)</cwplog.b27f3637>
   <cwplog.f568c9a3>The nest in [0] is gone[1]</cwplog.f568c9a3>
   <cwplog.fb1b6250>nest clearing</cwplog.fb1b6250>
+  <!-- Logistics/CombatGear/CombatGear.Carry.cs -->
+  <cwplog.7bcd9ee3>[0], another try in [1] s</cwplog.7bcd9ee3>
   <!-- Logistics/CombatGear/CombatGear.Log.cs -->
   <cwplog.25f3da7f>everyday dressing</cwplog.25f3da7f>
+  <cwplog.3b778741>, put back on them</cwplog.3b778741>
+  <cwplog.9db643d5>[0] dropped [1] into [2] while changing[3] (mechanism: [4])</cwplog.9db643d5>
+  <cwplog.bb67b110>, couldn't be put back</cwplog.bb67b110>
   <cwplog.ca0b337c>[0]: [1] (by: [2])</cwplog.ca0b337c>
   <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
+  <cwplog.226a47a3>the room is dangerous ([0])</cwplog.226a47a3>
+  <cwplog.3bdf7a66>fighting again</cwplog.3bdf7a66>
+  <cwplog.3ec9b4e3>enemies are still there</cwplog.3ec9b4e3>
   <cwplog.49f6cb04>wearing a diving suit</cwplog.49f6cb04>
+  <cwplog.4bf922b6>changing gear in quiet times</cwplog.4bf922b6>
+  <cwplog.5767fb75>empty</cwplog.5767fb75>
   <cwplog.60e6890d>still fighting</cwplog.60e6890d>
   <cwplog.9134c0a3>waiting for the work board</cwplog.9134c0a3>
+  <cwplog.a1dfaf7b>quiet for [0]/[1] s</cwplog.a1dfaf7b>
   <cwplog.bebcb72d>[0] can't change back: [1] (failed three times)</cwplog.bebcb72d>
   <cwplog.cb8a56bd>waiting for the job in hand ([0])</cwplog.cb8a56bd>
   <!-- Logistics/CombatGear/CombatGear.Trip.cs -->
@@ -71,6 +86,8 @@
   <cwplog.1ed01915>on fire</cwplog.1ed01915>
   <cwplog.905bed01>[0]'s trip for [1] was replaced by another change of clothes ([2]: [3])</cwplog.905bed01>
   <cwplog.a4d9cb7f>hazard</cwplog.a4d9cb7f>
+  <cwplog.bb54525d>from [0]</cwplog.bb54525d>
+  <cwplog.d121fa86>estimated [0] s, really [1] s</cwplog.d121fa86>
   <!-- Logistics/CombatGear/CombatGear.cs -->
   <cwplog.116a8289>queued</cwplog.116a8289>
   <cwplog.3061ecd8>returned to the cabinet</cwplog.3061ecd8>
@@ -111,9 +128,11 @@
   <!-- Logistics/DivingGear/DivingGear.Board.cs -->
   <cwplog.04f6f477>[0] s ahead (fixed, no estimate of the way yet)</cwplog.04f6f477>
   <cwplog.1bfc7994>[0] (only [1] s to spare, [2] s needed)</cwplog.1bfc7994>
+  <cwplog.2aa0f895>stays at the gun, the room isn't flooding</cwplog.2aa0f895>
   <cwplog.4bdcf9ed>[0]: [1] [2], [3]; the grace ended because of [4] → leaves the turret to suit up (by: [5] suitlead)</cwplog.4bdcf9ed>
   <cwplog.514c58c3>dangerous in [0] s</cwplog.514c58c3>
   <cwplog.72005191>no flooding clock</cwplog.72005191>
+  <cwplog.ab3d031d>a player is outside, stays at the helm</cwplog.ab3d031d>
   <cwplog.c36999d7>their own room</cwplog.c36999d7>
   <cwplog.e82fb210>[0] s ahead = [1] s for the way + [2] s</cwplog.e82fb210>
   <!-- Logistics/DivingGear/DivingGear.CarryHold.cs -->
@@ -162,10 +181,15 @@
   <cwplog.61a3bcee>deadly in about [0] s</cwplog.61a3bcee>
   <cwplog.f387731a>won't fill up under pressure</cwplog.f387731a>
   <!-- Logistics/DivingGear/SuitRun.cs -->
+  <cwplog.2ddab3d9>a room on the way</cwplog.2ddab3d9>
+  <cwplog.40a8decc>the room with the diving suit</cwplog.40a8decc>
   <cwplog.62ad8acd>diving suit route</cwplog.62ad8acd>
   <!-- Logistics/Empties/AIObjectiveShelfSwap.cs -->
   <cwplog.02bad4a2>[0]: swaps [1] ([2]%) for [3], takes the full [4] to [5] (the rack was full, one trip)</cwplog.02bad4a2>
+  <cwplog.0ed03074>the rack is gone</cwplog.0ed03074>
   <cwplog.151467e7>[0]: the full [1] doesn't fit into [2], carries it (put away later)</cwplog.151467e7>
+  <cwplog.39d3ec0d>can't put up [0]</cwplog.39d3ec0d>
+  <cwplog.f01c8ce8>nothing charged on [0] to swap</cwplog.f01c8ce8>
   <!-- Logistics/Empties/Empties.Bin.cs -->
   <cwplog.074668dd>[0]: no cabinet with bin="[1]" (tag, item ID or name), using the crate for empties picked automatically</cwplog.074668dd>
   <cwplog.0f022c08>The crate for empties [0]#[1] ([2]) doesn't take small things like oxygen tanks (only crates), another cabinet is used</cwplog.0f022c08>
@@ -175,6 +199,7 @@
   <cwplog.ebe58a29>recycling of empties</cwplog.ebe58a29>
   <!-- Logistics/Empties/Empties.Recycle.cs -->
   <cwplog.107d9621>[0] recycled [1] ×[2] ([3]) → put into a cabinet in a moment</cwplog.107d9621>
+  <cwplog.1277a4c7>recycled [0] stays in [1] ([2])</cwplog.1277a4c7>
   <cwplog.14caa860>[0] stopped recycling [1] (no power, cancelled, or the material was taken)</cwplog.14caa860>
   <!-- Logistics/Empties/Empties.Safe.cs -->
   <cwplog.7260ddb2>left by the deconstructor</cwplog.7260ddb2>
@@ -184,10 +209,15 @@
   <cwplog.084c94a9>on the floor</cwplog.084c94a9>
   <cwplog.18657aad>still carried</cwplog.18657aad>
   <cwplog.f6b6d3a5>[0] didn't get [1] done ([2]; [3] [4]) → not again for [5] minutes</cwplog.f6b6d3a5>
+  <!-- Logistics/Empties/Empties.cs -->
+  <cwplog.aade7c3d>[1] carried by [0] has nowhere to go ([2])</cwplog.aade7c3d>
+  <cwplog.bf9176fd>[1] carried by [0] belongs to the station, not possible now ([2])</cwplog.bf9176fd>
   <!-- Logistics/Equipment/AIObjectiveSwap.cs -->
   <cwplog.1343dc7d>no way there</cwplog.1343dc7d>
   <cwplog.3c19c788>no full oxygen tank to be had</cwplog.3c19c788>
   <cwplog.6e248c81>no charged battery to be had</cwplog.6e248c81>
+  <!-- Logistics/Equipment/CarryLedger.Equip.cs -->
+  <cwplog.fd8fba1c>[0] couldn't put on [1]: [2] is in its place and there's no room in the bags (vanilla would drop it or not change)</cwplog.fd8fba1c>
   <!-- Logistics/Equipment/Pockets.cs -->
   <cwplog.0a80509f>tidying pockets</cwplog.0a80509f>
   <!-- Logistics/Equipment/Precious.cs -->
@@ -196,6 +226,8 @@
   <cwplog.f4a16d48>[0] can't put [1] back into a cabinet, keeps it (tidying up will put it away)</cwplog.f4a16d48>
   <!-- Logistics/Equipment/Toolkit.cs -->
   <cwplog.3492db42>repair tools</cwplog.3492db42>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwplog.7532e61a>[0] came aboard with the station's [1] (goes back with 'things back to their places' at the next docking)</cwplog.7532e61a>
   <!-- Logistics/Harbor/Harbor.cs -->
   <cwplog.c49abd18>station management</cwplog.c49abd18>
   <!-- Logistics/HomeLoop/HomeBacklog.cs -->
@@ -239,8 +271,11 @@
   <!-- Logistics/Outfit/Outfit.Log.cs -->
   <cwplog.cc2ecfcf>[0] didn't change into [1] ([2]) → not again for 10 minutes</cwplog.cc2ecfcf>
   <!-- Logistics/Outfit/Outfit.Swap.cs -->
+  <cwplog.195799cd>elsewhere</cwplog.195799cd>
   <cwplog.4c5020e3>no cabinet</cwplog.4c5020e3>
+  <cwplog.6c95a168>no room for what's in the pockets</cwplog.6c95a168>
   <cwplog.71205b85>diving suits stay on</cwplog.71205b85>
+  <cwplog.7f1676aa>no room in the cabinet</cwplog.7f1676aa>
   <cwplog.c7ffec2b>the slot is empty</cwplog.c7ffec2b>
   <!-- Logistics/Outfit/Outfit.cs -->
   <cwplog.e2f34b94>automatic dressing</cwplog.e2f34b94>
@@ -275,6 +310,33 @@
   <cwplog.23edc273>[0] [1]: the old [2] ([3]%) was merged into the same kind in [4] (now [5]%)</cwplog.23edc273>
   <cwplog.5ce8d081>[0] [1]: the old [2] ([3]%) went into [4][5]</cwplog.5ce8d081>
   <cwplog.a4676d29>, kept here as a spare (no rack here can refill it)</cwplog.a4676d29>
+  <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
+  <cwplog.21f0bad6>[0]: oxygen [1]% ([2] people in the worst one): [3]</cwplog.21f0bad6>
+  <cwplog.b37c04c6> ([0] people)</cwplog.b37c04c6>
+  <cwplog.d547f3cc> | lowest oxygen in the station's rooms: [0] [1]%[2]</cwplog.d547f3cc>
+  <!-- Logistics/Refuel/Refuel.Arrival.cs -->
+  <cwplog.52360bd0>arrived at our station [0]: [1][2][3]</cwplog.52360bd0>
+  <!-- Logistics/Refuel/Refuel.Board.cs -->
+  <cwplog.0c408c43>spare of the [0], passed on to the [1]</cwplog.0c408c43>
+  <cwplog.3d2fc803> | topped up before leaving (below [0]%)</cwplog.3d2fc803>
+  <cwplog.5651f935>work board: [0]</cwplog.5651f935>
+  <cwplog.755ddc51>the [0]'s</cwplog.755ddc51>
+  <cwplog.7674673e>the [0]'s, borrowed for life support</cwplog.7674673e>
+  <cwplog.76774c18>[0] → [1] goes to put in [2] ([3]%, [4]) | work board[5]</cwplog.76774c18>
+  <cwplog.8acc59f1> | life support, first</cwplog.8acc59f1>
+  <cwplog.9e3acced>, should be above [0]% before leaving</cwplog.9e3acced>
+  <cwplog.b9f90eef>nothing to swap in at the [0] ([1])</cwplog.b9f90eef>
+  <cwplog.c01e9357> (life support, another try later)</cwplog.c01e9357>
+  <cwplog.ff8f6bc8> (another try later)</cwplog.ff8f6bc8>
+  <!-- Logistics/Refuel/Refuel.Jobs.cs -->
+  <cwplog.18e5b0f5>always on something more urgent, someone else goes</cwplog.18e5b0f5>
+  <cwplog.22dc7bf6>ordinary refuelling at the [0] waits: [1]</cwplog.22dc7bf6>
+  <cwplog.23da0f71>[0]% or more</cwplog.23da0f71>
+  <cwplog.42c31506>[0] is broken, no swap until it is repaired</cwplog.42c31506>
+  <cwplog.857af303>nobody free to swap it</cwplog.857af303>
+  <cwplog.89c37202>not swapped after [0] s</cwplog.89c37202>
+  <cwplog.c05f6179>the sub has left, no way over</cwplog.c05f6179>
+  <cwplog.e1ca1788>[0] → [1] goes to put in [2] ([3]%, [4])[5]</cwplog.e1ca1788>
   <!-- Logistics/Refuel/Refuel.Leaving.cs -->
   <cwplog.9e6859d9>Leaving soon: the life support of the station [0][1] (wanted: oxygen [2]%, fuel [3]%)[4]</cwplog.9e6859d9>
   <cwplog.b647f4fe> is above what we need before leaving</cwplog.b647f4fe>
@@ -444,9 +506,29 @@
   <cwplog.830f839b>[0]'s bag is full, not getting [1] for now (everything carried is needed)</cwplog.830f839b>
   <!-- Logistics/Supply/SupplySource.Claims.cs -->
   <cwplog.03408fce>Supplies: [0] (by: supply source)</cwplog.03408fce>
+  <cwplog.50084ca4>Item.HasAccess: not for AI, can't be interacted with, or its container doesn't allow it</cwplog.50084ca4>
   <cwplog.ed199067>[0] went for [1] and didn't get it: vanilla forbids it ([2]), yet the supply rules said it may be taken</cwplog.ed199067>
   <!-- Logistics/Supply/SupplySource.cs -->
   <cwplog.527ef4bd>[0] is going for [1], but it is [2]: the caller didn't ask the supply rules first</cwplog.527ef4bd>
+  <!-- Logistics/Upkeep/Upkeep.Restock.cs -->
+  <cwplog.3bcfb234>the station has [0] (keeps [1]), that's enough</cwplog.3bcfb234>
+  <cwplog.7af20247>the station has only [1] of [0] (needs [2]), [3], nothing is moved</cwplog.7af20247>
+  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
+  <cwplog.1a77250e>to repair [0] ([1])</cwplog.1a77250e>
+  <cwplog.432a17f6> | [0] rooms not looked at yet</cwplog.432a17f6>
+  <cwplog.596e239a>nothing found</cwplog.596e239a>
+  <cwplog.63a91188> | couldn't go to: [0][1]</cwplog.63a91188>
+  <cwplog.6878e8f4>machines to refill [0] ([1])</cwplog.6878e8f4>
+  <cwplog.6ecd7ed4>[0] (no way there)</cwplog.6ecd7ed4>
+  <cwplog.6ffa2083>a station room (the station was left)</cwplog.6ffa2083>
+  <cwplog.73adbd20>upkeep round [0] done[1]: [2] looked at [3] rooms (sub [4][5]) | [6][7][8]</cwplog.73adbd20>
+  <cwplog.b4f1db05>, station [0]</cwplog.b4f1db05>
+  <cwplog.cab46756>empties [0]</cwplog.cab46756>
+  <cwplog.e1010e39>a station room (about to depart)</cwplog.e1010e39>
+  <cwplog.fd5a08b0>worn, can be refitted [0]</cwplog.fd5a08b0>
+  <cwplog.ff92dbc5>found: [0]</cwplog.ff92dbc5>
+  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
+  <cwplog.f981ad1d>no cabinet at the station takes [0], not moved for now</cwplog.f981ad1d>
   <!-- Logistics/Upkeep/Upkeep.cs -->
   <cwplog.e1e885a4>upkeep at home</cwplog.e1e885a4>
 </infotexts>

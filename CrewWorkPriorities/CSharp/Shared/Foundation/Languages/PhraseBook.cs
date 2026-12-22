@@ -37,6 +37,12 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// For a line put together before its call (a variable, one of two texts): <c>PhraseBook.Text($"…")</c> is the text, and
+        /// what it is made of is remembered, so that its values are never taken for its words.
+        /// </summary>
+        internal static string Text(LineText text) => text.Noted();
+
         /// <summary>The phrase of exactly this text; null: not remembered.</summary>
         internal static Phrase Find(string text)
         {

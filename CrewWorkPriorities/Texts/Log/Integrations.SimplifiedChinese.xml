@@ -9,8 +9,15 @@
   <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs -->
   <cwplog.4c7711c4>Home &amp; Harbor 的通风口虫巢读不到（DLC 改版了？）：bot 不清虫巢，也不为虫巢打扫</cwplog.4c7711c4>
   <!-- Integrations/Integrations.cs -->
+  <cwplog.082c20e5>[0]：没有启用</cwplog.082c20e5>
+  <cwplog.2c8edf40>[0]：侦测出错</cwplog.2c8edf40>
+  <cwplog.6ce61f9d>[0]：启用｜事实：[1][2]｜修正：[3]｜未修：[4][5]</cwplog.6ce61f9d>
   <cwplog.9dbf0c6e>整合</cwplog.9dbf0c6e>
+  <cwplog.9ed018c4>[0]：启用｜转接关（&lt;Integrations [1]="false"&gt;）[2]</cwplog.9ed018c4>
+  <cwplog.cc92637f>（见 cwp_compat）</cwplog.cc92637f>
   <!-- Integrations/Neurotrauma/NeurotraumaCare.cs -->
   <cwplog.1d6a2c23>Neurotrauma 急救</cwplog.1d6a2c23>
   <cwplog.d57d5ee0>Neurotrauma 关掉了原版 bot 的急救；CWP 管理的 bot 照常急救（&lt;Neurotrauma bots="false"&gt; 可关）</cwplog.d57d5ee0>
+  <!-- Integrations/Neurotrauma/NtContract.cs -->
+  <cwplog.b1543372>（找不到）→ [0]</cwplog.b1543372>
 </infotexts>

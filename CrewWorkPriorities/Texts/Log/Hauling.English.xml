@@ -2,10 +2,71 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
+  <!-- Hauling/Gathering/AIObjectiveGather.cs -->
+  <cwplog.1d3f18d7>[0] took it first</cwplog.1d3f18d7>
+  <cwplog.8437d52b>didn't mine [0]: [1]</cwplog.8437d52b>
   <!-- Hauling/Gathering/AIObjectiveHandPick.cs -->
+  <cwplog.4c682c6e>out of reach ([0] m away)</cwplog.4c682c6e>
+  <cwplog.89781a94>tried [0] times by hand and it didn't come off</cwplog.89781a94>
+  <cwplog.9876ad00>can't swim there</cwplog.9876ad00>
   <cwplog.b19074eb>took too long</cwplog.b19074eb>
   <!-- Hauling/Gathering/Gathering.cs -->
   <cwplog.da604a75>gathering</cwplog.da604a75>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwplog.213718cf>this and [0] things beside it</cwplog.213718cf>
+  <cwplog.2f5c9ac5>can't swim to [0] ([1] m away, tried straight and by waypoints) → skipped[2]</cwplog.2f5c9ac5>
+  <cwplog.3d6fe4e3>didn't get a diving suit (time [0][1]): [2]</cwplog.3d6fe4e3>
+  <cwplog.4132d786>[0]; in [1]; diving suits aboard: [2]</cwplog.4132d786>
+  <cwplog.58f4048f>wants [0]@[1] ([2] m away, [3])</cwplog.58f4048f>
+  <cwplog.69ebdb78>can't get [0] ([1], no way to swim there or something in between) → takes others first</cwplog.69ebdb78>
+  <cwplog.71b8feba>no target chosen</cwplog.71b8feba>
+  <cwplog.73251bb8>, another try in [0] s</cwplog.73251bb8>
+  <cwplog.95ef1bfc>out of reach</cwplog.95ef1bfc>
+  <cwplog.a8eeb119>within reach</cwplog.a8eeb119>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwplog.29403aa7>the ore pointed at</cwplog.29403aa7>
+  <cwplog.58f73552>, [0] still outside</cwplog.58f73552>
+  <cwplog.70a5c33f>no cabinet takes [0] → put on the floor of [1] | [2]</cwplog.70a5c33f>
+  <cwplog.8662fece>hauling done: </cwplog.8662fece>
+  <cwplog.99949c37>, [0] taken by others</cwplog.99949c37>
+  <cwplog.ada10a0e>[0][1][2] put away[3][4][5][6][7]</cwplog.ada10a0e>
+  <cwplog.b5bdab57>, [0] couldn't be reached or mined</cwplog.b5bdab57>
+  <cwplog.bae5fc4f>, [0] put on the floor for lack of cabinets</cwplog.bae5fc4f>
+  <cwplog.c43beb9f>[0] couldn't be put away after [1] tries → takes it to a dry room and puts it down</cwplog.c43beb9f>
+  <cwplog.c8f8ece3>going back to the sub with [0]</cwplog.c8f8ece3>
+  <cwplog.e3ffad4d>mining[0] ([1]): [2] mined</cwplog.e3ffad4d>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwplog.8aa925cd>the same mining order again (while waiting for enemies to leave) → no more waiting, this order no longer keeps them on the sub or sends them back because of enemies (vanilla's self-defence and flight stay)</cwplog.8aa925cd>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwplog.b58f28ca>can't get to [0] → mines something else</cwplog.b58f28ca>
+  <cwplog.f9c33a58>[0] is too deep for the diving suit → skipped</cwplog.f9c33a58>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwplog.0378401d>bag</cwplog.0378401d>
+  <cwplog.08fac1de>[0] → another cutter</cwplog.08fac1de>
+  <cwplog.78e1faac>[0] → only picks plants</cwplog.78e1faac>
+  <cwplog.99841fb6>didn't get [0]</cwplog.99841fb6>
+  <cwplog.f2300304>putting things away</cwplog.f2300304>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwplog.7d6fa00c>[0][1] → back to the sub first (with [2]), goes on afterwards</cwplog.7d6fa00c>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwplog.394eb13e>salvage: no full oxygen tank to be had → doesn't go out this time</cwplog.394eb13e>
+  <cwplog.63d3d0ca>, [0] out of reach</cwplog.63d3d0ca>
+  <cwplog.8b2b8e36>salvage: only [0]% oxygen left → takes no more, [1]</cwplog.8b2b8e36>
+  <cwplog.99619143>salvage: [0] → takes no more, brings [1] back to the sub (way back only)</cwplog.99619143>
+  <cwplog.de2b8fab>salvage[0]: [1] put away[2][3][4]</cwplog.de2b8fab>
   <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwplog.13013bad>[0]: [1] still there, [2] carried, [3] put away</cwplog.13013bad>
   <cwplog.3c4cd2c8>mining</cwplog.3c4cd2c8>
+  <cwplog.e0da22eb>[0] fell in [1] → picks it up again and puts it away</cwplog.e0da22eb>
+  <!-- Hauling/Mining/AIObjectiveEscortMine.cs -->
+  <cwplog.2c841b73>[0], no way to cut for [1] s (distance [2], ahead of the nozzle [3]/[4], beam off by [5]/[6])</cwplog.2c841b73>
+  <cwplog.3435b917>a crewmate in the line of fire</cwplog.3435b917>
+  <cwplog.68bdce1a>not lined up yet</cwplog.68bdce1a>
+  <cwplog.8de8dd37>the cutter isn't carried or is broken</cwplog.8de8dd37>
+  <cwplog.bb42279a>nothing</cwplog.bb42279a>
+  <cwplog.d05db0e3>the hull</cwplog.d05db0e3>
+  <cwplog.d77fe238>can't cut it (beam on for [0] s without progress, ahead of the nozzle [1]/[2], beam off by [3]/[4], hitting [5], progress [6]/[7])</cwplog.d77fe238>
+  <cwplog.eedb47b6>this ore</cwplog.eedb47b6>
+  <!-- Hauling/Mining/Cutters.cs -->
+  <cwplog.6074f8ae>[0] has no working [1]</cwplog.6074f8ae>
 </infotexts>

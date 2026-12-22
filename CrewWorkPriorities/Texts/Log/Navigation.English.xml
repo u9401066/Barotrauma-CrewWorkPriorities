@@ -43,6 +43,9 @@
   <cwplog.e5328523>The helm changed hands too fast: [0] → [1], [2] s after the last change, not for a collapse, an order or illness</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>Helm: the board sent nobody for [0] s ([1]) → left to vanilla | [2]</cwplog.f699f91a>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwplog.24495621>the player left the helm with the sub still moving</cwplog.24495621>
+  <cwplog.7525ac3c>[0] is outside</cwplog.7525ac3c>
   <!-- Navigation/Idling/IdleRooms.cs -->
   <cwplog.67780d6a>where idle crew stay</cwplog.67780d6a>
   <!-- Navigation/Return/StayInside.Breach.cs -->
@@ -52,6 +55,7 @@
   <cwplog.63d7b00d> (self-check) lifted [0] s ago because the enemy sub was held down, now it's back: [1] (armedwindow)</cwplog.63d7b00d>
   <cwplog.7831bde0>[0] → lifted (it was on for [1] s; kept [2] from going out, called [3] back)</cwplog.7831bde0>
   <cwplog.9c306297>[0] → only life-saving work leaves the sub, whoever is outside comes back in (stayinside)</cwplog.9c306297>
+  <cwplog.cfa1886f>[0] suppressed (we hold it), nobody at its turrets, no shot for [1] s</cwplog.cfa1886f>
   <!-- Navigation/Return/Stranded.cs -->
   <cwplog.0bf14354>automatic return</cwplog.0bf14354>
   <!-- Navigation/Return/Trail.Home.cs -->
@@ -67,6 +71,7 @@
   <cwplog.b9cf7f07>this sub's route memory is empty now ([0] stretches, [1] places)</cwplog.b9cf7f07>
   <cwplog.baad4fe2>[0]: joined by you (for the round only, not written into the sub's file)</cwplog.baad4fe2>
   <cwplog.be5b9c89>[0]: caught someone [1] times[2]</cwplog.be5b9c89>
+  <cwplog.c27b4964>[0] (its waypoint is gone)</cwplog.c27b4964>
   <cwplog.f5527c20>, fewer than 3, used as usual</cwplog.f5527c20>
   <!-- Navigation/Routes/RouteBook.File.cs -->
   <cwplog.69abd7b2>can't read the route memory ([0]); it starts empty this round and the file isn't overwritten: [1]</cwplog.69abd7b2>
@@ -76,6 +81,7 @@
   <cwplog.5d47afe4>route memory of the sub</cwplog.5d47afe4>
   <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
   <cwplog.132c3978>the hull is gone</cwplog.132c3978>
+  <cwplog.29ba5b6a>the beam would hit [0]</cwplog.29ba5b6a>
   <cwplog.4a41826f>the hull of [0]</cwplog.4a41826f>
   <cwplog.4d388460>[0] isn't carried</cwplog.4d388460>
   <cwplog.5474ba2b>into the sub through the hole at [0] (weld it afterwards)</cwplog.5474ba2b>
@@ -93,18 +99,24 @@
   <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
   <cwplog.41409bbe>no usable plasma cutter carried (it needs an oxygen tank), calling for help on the radio</cwplog.41409bbe>
   <cwplog.5bde766b>calling for help on the radio</cwplog.5bde766b>
+  <!-- Navigation/Stuck/SelfRescue.Obstacles.cs -->
+  <cwplog.b701787a>pushed to the next waypoint #[0] ([1] m, no wall between, physics stuck)</cwplog.b701787a>
   <!-- Navigation/Stuck/SelfRescue.cs -->
+  <cwplog.077bc180>[0] closed to them for [1] s, another way</cwplog.077bc180>
   <cwplog.c0244020>getting unstuck</cwplog.c0244020>
   <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwplog.1130768e>[0] ([1],[2]): someone got stuck there for the [4]th time in [3] minutes ([5]) → [6]</cwplog.1130768e>
   <cwplog.58a0db2b>[0] at [2] of [1] has no way (time [3]): [4] (reported again after [5] s at the earliest)</cwplog.58a0db2b>
   <cwplog.65c20e16>nearby: [0]</cwplog.65c20e16>
+  <cwplog.67aa3efe>[0] (shut)</cwplog.67aa3efe>
   <cwplog.707f5cda>no items or closed doors to be seen nearby (perhaps the waypoints or a ladder)</cwplog.707f5cda>
   <cwplog.81e13911>[0] ([1],[2]) is a trap: whoever went there to pick something up couldn't get out for the [3]rd time → nobody is sent to pick things up there for [4] minutes (floor rounds and vanilla's cleaning alike)</cwplog.81e13911>
   <!-- Navigation/Stuck/Unstuck.cs -->
   <cwplog.0a3f78b3>[0] | a new route didn't help → [1]</cwplog.0a3f78b3>
   <cwplog.147734c7>[0] | a new route didn't help → follows the way [1] took</cwplog.147734c7>
   <cwplog.16905c03>[0] | response: [1][2]</cwplog.16905c03>
+  <cwplog.29f92b36> | in the water</cwplog.29f92b36>
+  <cwplog.3d5364b7> | on a ladder</cwplog.3d5364b7>
   <cwplog.62bd17c8>stuck detection</cwplog.62bd17c8>
   <cwplog.667bf6de>[0] | a new route didn't help → gives up this goal and does something else (important ones are tried again later)</cwplog.667bf6de>
   <cwplog.786d639c>[0] | a new route didn't help (a player's order, not given up; please give another order or move it)</cwplog.786d639c>
@@ -113,6 +125,7 @@
   <cwplog.9a9f72b0>a new route</cwplog.9a9f72b0>
   <cwplog.a1084826>[0] | got through here with one push before → [1][2]</cwplog.a1084826>
   <cwplog.aec059bd> (time [1] someone got stuck here within [0] minutes, whole sub)</cwplog.aec059bd>
+  <cwplog.cf04052f>[0][[1]] @[2] ([3],[4]) no progress for [5] s | doing [6], on the way to [7]@[8] ([9] m) | [10][11][12][13]</cwplog.cf04052f>
   <!-- Navigation/Swimming/Swimming.cs -->
   <cwplog.96a74eb8>[0] (swimming fix off)</cwplog.96a74eb8>
 </infotexts>

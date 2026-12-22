@@ -47,10 +47,26 @@
   <cwplog.df924f13>[0]: [1] groups of waypoints lead nowhere else → [2][3]</cwplog.df924f13>
   <cwplog.ecd6086d> | [0] points hang in the air (no floor or ladder below), not used unless flooded</cwplog.ecd6086d>
   <cwplog.f32fdba0>can walk there</cwplog.f32fdba0>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwplog.93e83603>can't take [0] (worth [1][2])</cwplog.93e83603>
+  <cwplog.acbf523a>, no room</cwplog.acbf523a>
+  <cwplog.dbd8430f> | not done: [0]</cwplog.dbd8430f>
   <!-- Exploration/SiteWork/SiteWork.cs -->
   <cwplog.48cc1668>exploration work</cwplog.48cc1668>
   <!-- Exploration/Supplies/Supplies.cs -->
+  <cwplog.0d36268c>out of ammo</cwplog.0d36268c>
+  <cwplog.7eed55c8>oxygen for another [0] s, about [1] s back to the sub ([2] m)</cwplog.7eed55c8>
+  <cwplog.973ec772>[0] [1] → stays [2] s more at the most</cwplog.973ec772>
+  <cwplog.c563f0f8>[0] [1] → time to turn back</cwplog.c563f0f8>
   <cwplog.dd068ecd>resupply and retreat</cwplog.dd068ecd>
+  <cwplog.de545855>oxygen for another [0] s, about [1] s back to the sub → goes back alone, changes the tank and comes out again</cwplog.de545855>
+  <cwplog.f1a68885>the guards are all out of ammo → time to pull out</cwplog.f1a68885>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwplog.344f5e4f>the [1] of [0] is welded shut or stuck and doesn't open from outside → waits for [2] to open it from inside or come back to lead the way</cwplog.344f5e4f>
+  <cwplog.39242cb1>[0] is still shut after [1] s of trying (button out of reach, or someone always in the way) → leaves this door alone for [2] s</cwplog.39242cb1>
+  <cwplog.72254a85>the leader</cwplog.72254a85>
+  <cwplog.7a45ae6d>[0] is welded shut or stuck, [1] → waits for [2] at the door</cwplog.7a45ae6d>
+  <cwplog.af3c6cea>the [1] of [0] has no button outside → waits for [2] to open it or come back to lead the way</cwplog.af3c6cea>
   <!-- Exploration/Travel/Travel.Leaving.cs -->
   <cwplog.5704f87c>[0] in the [2] of [1] tried [3] rounds and could reach no exit: [4] → again in [5] s, then at longer and longer gaps (at most [6] s)</cwplog.5704f87c>
   <!-- Exploration/Travel/Travel.cs -->

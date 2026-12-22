@@ -29,29 +29,65 @@
   <!-- Board/Execution/Actuator.cs -->
   <cwplog.1fa3a595>[0]：[1] 的 [2] 建不起來（[3]）</cwplog.1fa3a595>
   <cwplog.c66149ee>[0]：[1] 收尾出錯（[2]）</cwplog.c66149ee>
+  <!-- Board/Execution/Executor.TripEndings.cs -->
+  <cwplog.0e95a2bd>工作板收回</cwplog.0e95a2bd>
+  <cwplog.18d05166>還在做</cwplog.18d05166>
+  <cwplog.3b66d9b4>被同類的差事換掉</cwplog.3b66d9b4>
+  <cwplog.485eeb53>超過時限</cwplog.485eeb53>
+  <cwplog.528bc40a>條件不再成立</cwplog.528bc40a>
+  <cwplog.6fec1813>現在做 [0]</cwplog.6fec1813>
+  <cwplog.895108d3>自己放棄</cwplog.895108d3>
+  <cwplog.aa7d1149>做太久</cwplog.aa7d1149>
+  <cwplog.c458da8f>被更急的事搶先</cwplog.c458da8f>
+  <cwplog.c9531578>沒有進展</cwplog.c9531578>
+  <cwplog.ea06332f>被拿掉</cwplog.ea06332f>
   <!-- Board/Execution/Executor.TripGuard.cs -->
   <cwplog.a6d45e20>[0] 的 [1] 被同類目標取代（[2]）→ 拒絕（Outranked）</cwplog.a6d45e20>
+  <cwplog.eb8fab3c>[0] 還在做</cwplog.eb8fab3c>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwplog.4d09469b>讓給優先度 [0] 以上的差事</cwplog.4d09469b>
+  <cwplog.afe14e91>條件不再成立（[0]）</cwplog.afe14e91>
   <!-- Board/Execution/Labels.cs -->
   <cwplog.199fb7c0>標籤 [0] 的選項應是 [1]，目標建成 [2]（列表圖示可能不對）</cwplog.199fb7c0>
   <!-- Board/Feed/WorkFeed.cs -->
   <cwplog.0d0bdbfa>工作板超過 [0] 件，生命和船的工作照收（沒有可以先丟的雜務）</cwplog.0d0bdbfa>
   <cwplog.a1502921>WorkFeed 訂閱者</cwplog.a1502921>
+  <!-- Board/Incidents/IncidentBook.Hazard.cs -->
+  <cwplog.3a5462ef>[0] → 已派，但這個艙沒有補洞的租約</cwplog.3a5462ef>
+  <cwplog.b54d6922>[0] → 已控制，但還有火源</cwplog.b54d6922>
+  <cwplog.f9bc16db>[0] → 已控制，但外破口還開著</cwplog.f9bc16db>
   <!-- Board/Incidents/IncidentBook.cs -->
   <cwplog.2f52e278>事故來源 [0].[1]</cwplog.2f52e278>
   <!-- Board/Incidents/RecoveryBook.Lines.cs -->
   <cwplog.59235259>再開始；</cwplog.59235259>
+  <cwplog.8468e69a>｜回報：</cwplog.8468e69a>
   <cwplog.851c2700>[0]：等事故穩定 → 收尾中（[1]清單：[2][3]）</cwplog.851c2700>
   <cwplog.a77a38bd>[0] → [1] → 完成（用時 [2] 秒）[3]</cwplog.a77a38bd>
   <cwplog.aa390138>[0] 逾時放棄：[1]</cwplog.aa390138>
   <cwplog.dfa893bd>不需要</cwplog.dfa893bd>
   <cwplog.e93315e9>[0] 略過（[1]）</cwplog.e93315e9>
+  <cwplog.ed49f7cf>逾時</cwplog.ed49f7cf>
   <!-- Board/Incidents/RecoveryBook.Lists.cs -->
   <cwplog.12d5f368>狀態機不成立：[0] → 不做收尾</cwplog.12d5f368>
+  <cwplog.32d0112d>[0] 事故沒穩定或船不安靜就開始收尾</cwplog.32d0112d>
+  <cwplog.74d06cee>[0] 完成時還有門檻項目沒做完</cwplog.74d06cee>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwplog.09cfbae8>物歸原主</cwplog.09cfbae8>
+  <cwplog.190911ba>掃地</cwplog.190911ba>
+  <cwplog.1f35b921>配槍</cwplog.1f35b921>
+  <cwplog.3ce59d93>蟲巢</cwplog.3ce59d93>
+  <cwplog.4f9aadce>清製造機</cwplog.4f9aadce>
+  <cwplog.72d38d0b>解藥</cwplog.72d38d0b>
+  <cwplog.b4c53443>軍需</cwplog.b4c53443>
+  <cwplog.b9b02df8>整理</cwplog.b9b02df8>
+  <cwplog.bcfc57a3>借出</cwplog.bcfc57a3>
   <!-- Board/Jobs/BoardJobs.Legacy.cs -->
   <cwplog.e53503d0>[0] 的結束處理出錯（[1]）</cwplog.e53503d0>
   <!-- Board/Jobs/BoardJobs.cs -->
   <cwplog.5bff0fa1>[0] 的 Wanted 出錯（[1]）</cwplog.5bff0fa1>
   <cwplog.5c28679f>工作來源出錯（[0]）</cwplog.5c28679f>
+  <!-- Board/Journal/BoardConsole.cs -->
+  <cwplog.2971fa5c>這個版本還沒有工作板的自檢</cwplog.2971fa5c>
   <!-- Board/Journal/Journal.cs -->
   <cwplog.059ebd32>原版 急救</cwplog.059ebd32>
   <cwplog.23fc4323>心智</cwplog.23fc4323>
@@ -68,9 +104,12 @@
   <!-- Board/Leases/Leases.Grant.cs -->
   <cwplog.5e23a156>授予</cwplog.5e23a156>
   <cwplog.8dd6fe5e>先去[0]</cwplog.8dd6fe5e>
+  <cwplog.c08d1c23>[0] 不肯：[1]</cwplog.c08d1c23>
+  <cwplog.f6de6c3c>不是受管理的 bot</cwplog.f6de6c3c>
   <cwplog.f8017c4f>沒有人</cwplog.f8017c4f>
   <!-- Board/Leases/Leases.Mirror.cs -->
   <cwplog.90da8827>不合法的轉移：[0] → [1]（[2]，[3]）</cwplog.90da8827>
+  <cwplog.f12a46f0>[0]：→ 照做，但 [1] 不在工作的房間</cwplog.f12a46f0>
   <!-- Board/Leases/Leases.Sweep.cs -->
   <cwplog.655a6a27>到了</cwplog.655a6a27>
   <cwplog.71a2a8d0>沒在做（在做 [0]）</cwplog.71a2a8d0>
@@ -96,7 +135,9 @@
   <cwplog.43cd7585>狀態機比舊判斷鬆：[0] 狀態機=[1]、舊=擋下（[2]）</cwplog.43cd7585>
   <!-- Board/Roster/BotStates.cs -->
   <cwplog.00e899e0>船員狀態機</cwplog.00e899e0>
+  <cwplog.24119bbf>船員 [0] → 有空，但玩家命令還在</cwplog.24119bbf>
   <cwplog.36413aed>正在逃生</cwplog.36413aed>
+  <cwplog.9a7fd4a7>船員 [0] → 工作中，但沒有租約</cwplog.9a7fd4a7>
   <!-- Board/Roster/IdleWatch.cs -->
   <cwplog.1be0eb87>閒置統計</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->
@@ -117,6 +158,7 @@
   <cwplog.c32602a9>錄製求解：這回合已滿 [0] MB，停止（錄了 [1] 次）</cwplog.c32602a9>
   <!-- Board/Runtime/WorkBoard.cs -->
   <cwplog.1a7f3847>本回合：[0] [1]｜[2]</cwplog.1a7f3847>
+  <cwplog.235e8a6e>穿／收潛水衣</cwplog.235e8a6e>
   <cwplog.2f6b6b04>｜影子：[0]</cwplog.2f6b6b04>
   <cwplog.421158b3>工作板（[0]）</cwplog.421158b3>
   <cwplog.6450ad29>沒有種類</cwplog.6450ad29>
@@ -129,5 +171,6 @@
   <cwplog.ffe806b0>影子</cwplog.ffe806b0>
   <!-- Board/Ship/ShipMode.cs -->
   <cwplog.0c0f4f63>全船狀態</cwplog.0c0f4f63>
+  <cwplog.307f9895>→ 航行，但還有事故開著（敵船交戰 [0]、火 [1]、破洞 [2]）</cwplog.307f9895>
   <cwplog.892aae30>全船狀態：讀訊號</cwplog.892aae30>
 </infotexts>

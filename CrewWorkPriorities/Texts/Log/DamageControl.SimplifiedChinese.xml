@@ -2,6 +2,8 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwplog.c32080a3>一带</cwplog.c32080a3>
   <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
   <cwplog.3b54c445>、泡沫手榴弹</cwplog.3b54c445>
   <cwplog.44d6bfcf>危急：[0] → [1][2]</cwplog.44d6bfcf>
@@ -9,11 +11,14 @@
   <cwplog.f486a158>未设置珍贵工具</cwplog.f486a158>
   <!-- DamageControl/Assessment/DamageControl.Ledger.cs -->
   <cwplog.0dd7a12d>[0] 一带空气 [1]</cwplog.0dd7a12d>
+  <cwplog.45bfb48b>电池没电了</cwplog.45bfb48b>
   <cwplog.5af1f3a0>全船已经过重</cwplog.5af1f3a0>
   <cwplog.7fbfbb96>全船 [0]后过重</cwplog.7fbfbb96>
   <cwplog.8667d2cf>[0] [1]淹满</cwplog.8667d2cf>
   <cwplog.967e5977>全船 [0]后到压坏深度</cwplog.967e5977>
+  <cwplog.c361726c>电池 [0]后没电</cwplog.c361726c>
   <cwplog.d1c7d422>[0] 一带空气不够了</cwplog.d1c7d422>
+  <cwplog.f8ca64a2>没有电池，反应堆也没在发电</cwplog.f8ca64a2>
   <cwplog.fddc0b5d>全船已到压坏深度</cwplog.fddc0b5d>
   <!-- DamageControl/Assessment/DamageControl.Power.cs -->
   <cwplog.044c17fe>供电中断：[0] 损毁，[1] 台泵浦/制氧机断电 → 这些电箱优先修（其他损毁电箱排在后面）</cwplog.044c17fe>
@@ -21,6 +26,10 @@
   <cwplog.0fa440db>上一位</cwplog.0fa440db>
   <cwplog.7d208294>，保留 [0] 的温度范围（最佳 [1]–[2]）</cwplog.7d208294>
   <cwplog.a0ed08a7>[0][1]，玩家不在控制台 → 交给 [2] 接手（只清“玩家用过”[3]）</cwplog.a0ed08a7>
+  <!-- DamageControl/Assessment/DamageControl.Sources.cs -->
+  <cwplog.3d64ecf7>发电机没燃料</cwplog.3d64ecf7>
+  <cwplog.8636643b>发电机没在发电</cwplog.8636643b>
+  <cwplog.f4e2adc1>[0]（[1]，在 [2]）</cwplog.f4e2adc1>
   <!-- DamageControl/Assessment/DamageControl.Starved.cs -->
   <cwplog.034e7b81>没缺电</cwplog.034e7b81>
   <cwplog.1366acd5>反应堆没在发电</cwplog.1366acd5>
@@ -56,6 +65,7 @@
   <cwplog.1f175065>[0] 人在缺氧倒数 [1] 秒</cwplog.1f175065>
   <cwplog.86b870ce>[0]缺电（断线：[1] [2]%）→ [3] 去修（[4]）</cwplog.86b870ce>
   <cwplog.ee52d725>[0] 修好了（[1]；[2]应该有电了）</cwplog.ee52d725>
+  <cwplog.f6909cff>修电</cwplog.f6909cff>
   <!-- DamageControl/Dispatch/Dispatch.AirNeed.cs -->
   <cwplog.137b2f88>空气在倒数（[0]），[1] [2]：没派人（机制：空气需求）</cwplog.137b2f88>
   <cwplog.28db9977>坏了（0%）</cwplog.28db9977>
@@ -152,8 +162,11 @@
   <!-- DamageControl/Fire/FireSafety.Verdict.cs -->
   <cwplog.1313d717>灭火器剩的量不够（约 [0] 秒）</cwplog.1313d717>
   <cwplog.2c249776>[0]：[1] 人喷了 [2] 秒没变小（[3]px/s）→ 加派到 [4] 人（最多 [5]）</cwplog.2c249776>
+  <cwplog.4c2fa20c>（加派 [0] 人，[1]/[2]）</cwplog.4c2fa20c>
   <cwplog.8cf389c2>[0]：火 [1]px／[2] 团，[3] → 打不赢，隔间里的人先出来、再关门隔绝</cwplog.8cf389c2>
   <cwplog.94c22870>没有人能安全地过去</cwplog.94c22870>
+  <cwplog.e8b50819>[0] 人喷了 [1] 秒[2]，门 [3] 约 [4] 秒后在火焰范围内（里面的人出来要 [5] 秒）→ 现在就围堵</cwplog.e8b50819>
+  <cwplog.ee48da91>[0] 人喷了 [1] 秒[2]，喷到的火没有变小（[3]px/s）</cwplog.ee48da91>
   <!-- DamageControl/Fire/FireSafety.Watch.cs -->
   <cwplog.1801de39>所在的 [0] 火在变大，[1] 秒内就烧到这里 → 先退出</cwplog.1801de39>
   <cwplog.d48533d1>原版找安全处正把它往火里带（[0] 秒后进火焰范围、[1] 秒内穿不过去）→ 改由 CWP 带出去</cwplog.d48533d1>
@@ -187,10 +200,19 @@
   <cwplog.b5d6ef7b>出来</cwplog.b5d6ef7b>
   <cwplog.b8477032>交给隔舱规则</cwplog.b8477032>
   <!-- DamageControl/Reactor/AIObjectiveFuelWatch.cs -->
+  <cwplog.26c8c90b>走不到反应堆</cwplog.26c8c90b>
   <cwplog.ecf47b45>被叫去做别的</cwplog.ecf47b45>
   <!-- DamageControl/Reactor/AIObjectiveLeaveBlast.cs -->
   <cwplog.74b08e3f>[0] 穿过火去 [1] 撑不住、被带回来 → [2] 秒内不再穿过火</cwplog.74b08e3f>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwplog.28da70d3>拿不到备用燃料棒</cwplog.28da70d3>
+  <cwplog.5fdcfff7>反应堆坏了</cwplog.5fdcfff7>
+  <cwplog.6b8120c1>已经没有多的燃料棒</cwplog.6b8120c1>
+  <cwplog.77849f0d>燃料棒已经有人放进去了</cwplog.77849f0d>
+  <cwplog.8afe5e91>备用燃料棒被别人拿走了</cwplog.8afe5e91>
+  <cwplog.fa694060>备用燃料棒不见了</cwplog.fa694060>
   <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwplog.068c92ee>关机自己降温</cwplog.068c92ee>
   <cwplog.2757cdd5>就算有人在控制台手动，也要约 [0] 秒才降回范围</cwplog.2757cdd5>
   <cwplog.37ae6ab4>自动控温</cwplog.37ae6ab4>
   <cwplog.47475887>，正在撤离</cwplog.47475887>
@@ -212,8 +234,12 @@
   <cwplog.f83144fe>[0]@[1] 约 [2] 秒后熔毁，救不回来（[3]）→ 爆炸范围 [4]px（加 [5]）内的人撤离</cwplog.f83144fe>
   <!-- DamageControl/Reactor/ReactorFuel.Errand.cs -->
   <cwplog.6843d9c1>燃料管理</cwplog.6843d9c1>
+  <cwplog.eb118ad2>租约到期</cwplog.eb118ad2>
   <!-- DamageControl/Reactor/ReactorFuel.Job.cs -->
+  <cwplog.26909fac>[0]：[1] 没换成（[2]）→ [3] 秒后再看</cwplog.26909fac>
   <cwplog.46e8430a>超过 [0] 秒</cwplog.46e8430a>
+  <cwplog.87ad4e2f>玩家在操作反应堆</cwplog.87ad4e2f>
+  <cwplog.e1fe4fdf>租约逾时（[0]）</cwplog.e1fe4fdf>
   <!-- DamageControl/Reactor/ReactorFuel.OwnerReport.cs -->
   <cwplog.0ae773c6>；玩家最后手动设置，不覆盖</cwplog.0ae773c6>
   <cwplog.29afbbaf>[0]：主人 [1]：[2] → [3]（船，[4] 条命）[5]</cwplog.29afbbaf>
@@ -221,6 +247,21 @@
   <cwplog.e5514a19>[0]：唯一主人：[1]（[2]）｜[3] → 让出（反应堆改自动）</cwplog.e5514a19>
   <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
   <cwplog.d32d8bce>[0]：主人 [1] 改回自动控制（玩家没有手动设置）</cwplog.d32d8bce>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwplog.2ebff4e8>[0] 没把 [1]（[2]%）放进 [3]（[4]）→ 留给整理</cwplog.2ebff4e8>
+  <cwplog.457ea092>[0] 拿出来的 [1] 找不到地方放（[2]）→ 先带在身上，留给整理</cwplog.457ea092>
+  <cwplog.c004ca35>[0] 一直有别的事，[1]（[2]%）先带在身上 → 留给整理</cwplog.c004ca35>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenTick.cs -->
+  <cwplog.f7e0f6b9>回去换燃料棒</cwplog.f7e0f6b9>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwplog.082ec5f2>[0] 剩 [1]%[2]</cwplog.082ec5f2>
+  <cwplog.1f60ba68>船上没有还能烧的燃料棒（剩 [0]% 以上）</cwplog.1f60ba68>
+  <cwplog.492f68ab>没人有空去换</cwplog.492f68ab>
+  <cwplog.7a231821>没有燃料了</cwplog.7a231821>
+  <cwplog.9755d7da>[0] [1]，[2] → 烧完就会停电，请补货</cwplog.9755d7da>
+  <cwplog.a58ecfe7>船上没有能用的备用燃料棒（[0]% 以上）</cwplog.a58ecfe7>
+  <cwplog.a8f5ad0c>[0] [1]，[2]（稍后再试）</cwplog.a8f5ad0c>
+  <cwplog.d780b320>（约 [0] 秒烧完）</cwplog.d780b320>
   <!-- DamageControl/Recovery/Recovery.cs -->
   <cwplog.7884b560>收尾 [0]</cwplog.7884b560>
   <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->

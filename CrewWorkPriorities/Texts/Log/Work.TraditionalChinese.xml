@@ -38,4 +38,14 @@
   <cwplog.c9896718>[0]：[1] 的破洞兩次都到不了 → [2] 分鐘內不再派他去，先做別的</cwplog.c9896718>
   <!-- Work/Scheduling/TaskSpawner.cs -->
   <cwplog.5b2bf983>[0]：[1] 與排序較前的 [2] 是同一類工作，遊戲限制每個 bot 只能有一個，已略過</cwplog.5b2bf983>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwplog.aca5dff6>空著的加工台做不了（輸出格滿、配方或技能）</cwplog.aca5dff6>
+  <cwplog.ebaa75ed>加工台都在忙或玩家在用</cwplog.ebaa75ed>
+  <!-- Work/StockTargets/StockTargets.cs -->
+  <cwplog.233e695b>自動製作關著</cwplog.233e695b>
+  <cwplog.5d3c1c46>哨站的備品都有人拿著或剛失敗過</cwplog.5d3c1c46>
+  <cwplog.7016c747>工作板現在不收家裡的工作</cwplog.7016c747>
+  <cwplog.b7d242c9>不在停靠工作的狀態</cwplog.b7d242c9>
+  <cwplog.db48ce40>散落的都有人拿著、被保留或剛失敗過</cwplog.db48ce40>
+  <cwplog.f401a8bf>能做卻沒有排到製作</cwplog.f401a8bf>
 </infotexts>
