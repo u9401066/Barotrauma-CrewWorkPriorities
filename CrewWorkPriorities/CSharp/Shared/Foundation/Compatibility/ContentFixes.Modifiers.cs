@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
         /// <summary>Postfix on DamageModifier's constructor (wearables, limbs, ragdolls, a client's prefab tooltips).</summary>
         private static void ModifierPostfix(DamageModifier __instance, ContentXElement element, string parentDebugName)
         {
-            if (!Settings.Wearables) { return; }
+            if (!Settings.Wearables || PlayMode.LeftAlone) { return; }
             try { Repair(__instance, element?.ContentPackage, parentDebugName); }
             catch (Exception e) { ModLog.Error("相容修正（防護）", e); }
         }

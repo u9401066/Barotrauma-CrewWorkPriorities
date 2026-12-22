@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
                 "preset" => Text("cwpmenu.result.preset", "已套用預設組合「[name]」（改了 [n] 項）。", ("name", PresetName(v.Arg)), ("n", n)),
                 "prev" => Text("cwpmenu.result.prev", "已換回上一份設定（改了 [n] 項）。", ("n", n)),
                 "stale" => Text("cwpmenu.stale", "設定剛被別人改過，已重新載入，請再套用一次"),
-                "notowner" => Text("cwpmenu.result.notowner", "只有房主可以修改設定。"),
+                "notowner" => Text("cwpmenu.result.notowner", "只有房主和有全部權限的玩家可以修改設定。"),
                 "disabled" => Text("cwpmenu.disabled", "伺服器關閉了設定選單"),
                 "malformed" => Text("cwpmenu.result.malformed", "伺服器看不懂這個請求（你和伺服器的 CWP 版本不同？）"),
                 "badfile" => Text("cwpmenu.result.badfile", "settings.xml 讀不懂，沒有寫入；先修好或刪掉它。"),

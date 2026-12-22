@@ -1,6 +1,6 @@
 // contract 2.22.2 C0 (SPEC-2.22.2.md M3; ADDENDUM §19.2, C5, C24, C25). Owner after fan-out: K3 (refines PlaceOf's Away into
 // Water / EnemyVessel / OtherVessel / Outpost / Wreck / Ruin and moves the friend-or-foe callers onto IsCrew). Frozen: the
-// signatures and the Place values (append only). IsCrew delegates to OurTeam and never re-derives the PvP rule.
+// signatures and the Place values (append only). IsCrew delegates to OurTeam.
 // Ref R18: SubmarineInfo.cs Type, SubmarineEncounterMission.cs Team, Content/Missions.xml teams; Ref R19:
 // HumanAIController.cs IsFriendly, Character.cs IsFriendly (API use).
 using Barotrauma;
@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class Sides
     {
-        /// <summary>The character is crew (our team by OurTeam; in PvP both teams are, C24).</summary>
+        /// <summary>The character is crew (our team by OurTeam).</summary>
         public static bool IsCrew(Character c) => c != null && c.OnOurTeam();
 
         /// <summary>
@@ -110,23 +110,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// An enemy vessel (§19.2): a loaded sub that is not home, not an outpost, wreck, ruin or beacon, whose team is neither
-        /// ours (by OurTeam, so never in PvP: C24) nor a friendly NPC's. Vanilla's hostile encounter missions put their sub in
+        /// ours (by OurTeam) nor a friendly NPC's. Vanilla's hostile encounter missions put their sub in
         /// "Team2" (Content/Missions.xml, the SubmarineEncounterMission entries; SubmarineEncounterMission sets
         /// MissionSub.TeamID = Team, ds_all.cs 30101 @ v1.15.40.0); the friendly ones in "FriendlyNPC".
         /// </summary>
         public static bool IsEnemyVessel(Submarine sub) => sub != null && !sub.Removed && PlaceOf(sub) == Place.EnemyVessel;
 
-        /// <summary>
-        /// A team hostile to the crew: not ours by <see cref="OurTeam.Team"/> (None in PvP: both player teams are ours, as
-        /// OurTeam.OnOurTeam answers for characters) and not FriendlyNPC.
-        /// </summary>
-        public static bool HostileTeam(CharacterTeamType team)
-        {
-            if (team == CharacterTeamType.FriendlyNPC) { return false; }
-            bool player = team == CharacterTeamType.Team1 || team == CharacterTeamType.Team2;
-            var ours = OurTeam.Team;
-            return !(player && (ours == CharacterTeamType.None || team == ours));
-        }
+        /// <summary>A team hostile to the crew: not ours by <see cref="OurTeam.Team"/> and not FriendlyNPC.</summary>
+        public static bool HostileTeam(CharacterTeamType team) => team != CharacterTeamType.FriendlyNPC && team != OurTeam.Team;
 
         /// <summary>A character in the water this close to an enemy vessel's hull (px, 30 m) counts as at it (§19.3, §20.1).</summary>
         public const float NearHull = 3000f;

@@ -677,18 +677,22 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   argument, request id, the edits) and `cwp.cfg.result` (server → the sender: ok, revision, request id, a result code,
   count and argument, the zh-TW line, the refused keys with their reasons). Headers are `|`-separated, fields U+001F,
   rows U+001E. The server answers every get (one per client per second; a get that comes sooner is answered when the
-  second is up), takes a set only from the owner of a listen server (`SettingsAccess`; a dedicated server has no owner,
-  so it is read-only), and sends every subscriber the new revision after a change. The window words every result in the
+  second is up), takes a set only from the owner of a listen server or (2.25.1) a player with every permission
+  (`SettingsAccess`; a dedicated server has no owner), and sends every subscriber the new revision after a change. The window words every result in the
   player's language from its codes (`SettingsWindow.Verdict`); the zh-TW line is for the log. The server reads its own
   `settingsmenu` once at launch (`reason=disabled` when it was off).
-- **The master gate** (`CrewWorkPrioritiesPlugin.RoundGate`, at each round start on the authority): with `enabled="false"`
-  every CWP patch is removed (`UnpatchSelf`), CWP's objectives come off the bots, and only modules marked
-  `KeepWhenDisabled` are patched again: the settings menu (so CWP can be turned back on) and the content fixes (other
-  mods' definitions). `Config.Enabled` stays false until the gate patches again at a later round start, so the Lua-hook
+- **The master gate** (`App/RoundGate`, a prefix of `GameSession.StartRound`, so before anything of the round is made; also
+  when CWP is loaded into a running round, as LuaCs does for a tutorial): with `enabled="false"` (on the authority), or in
+  a mode CWP leaves alone (2.25.1, `PlayMode.LeftAlone`: PvP and the tutorials; on every computer), every CWP patch is removed (`UnpatchSelf`), CWP's objectives come off the bots, and only modules marked
+  `KeepWhenDisabled` are patched again: the gate, the settings menu (so CWP can be turned back on) and the content fixes
+  (other mods' definitions; in a mode left alone they repair nothing). CWP's orders leave the command menu in a mode left
+  alone. `Config.Enabled` stays false until the gate patches again at a later round start, so the Lua-hook
   entry points (chat requests) take no work the unpatched round would never run. Integrations bindings made at load stay
   bound but idle. While gated, `Bindings` and `cwp_compat` say the patches are off. A mid-round off sets `Config.Enabled`
   false at once (SPEC §2.6: the board releases every lease, every rule goes quiet); only the unpatching waits for the next
   round start (recheck 5 dropped recheck 4's hold until the round's end).
+- **The round's end** (`App/RoundClose`, 2.25.1), once per round: LuaCs's `roundEnd` (before `EndRound` and before
+  `LoadPreviousSave`), and in single player vanilla's Save & Quit and Quit, which call neither.
 - **Evacuation** (`Logistics/DivingGear/SuitRun.Evac`): each second, after the suit run's plan, a bot without a suit is
   due when its room's crew-known time to lethal pressure is less than the walk out plus `evacmargin` (or the pressure
   already runs). A due bot's pinned SuitUp offer carries a Life stake (`DivingGear.Board`), every other lease but its own
@@ -1036,8 +1040,9 @@ these files (outside `Dev/`): `App/CrewWorkPrioritiesPlugin.cs`, `App/Reports/Re
 `SettingsService.cs`, `UserSettingsFile.cs`, `Foundation/Diagnostics/Log.cs`, `LogFile.cs`, `Foundation/Safety/ModList.cs`,
 `SaveGuard.cs`, `Logistics/Stock/ConsumptionFile.cs`, `TripLedger.cs`, `Medical/Derivation/Derivation.Report.cs`,
 `Medical/Knowledge/BloodTypes.cs` and `MedicalKnowledge.Report.cs`. What they write: `settings.xml` and its per-version
-backups, `logs/cwp_*.log`, `consumption.xml` and `trips.jsonl` (D8), the reports (`catalog.txt`, `medical.txt`,
-`meditems.txt`, the board dump and records), the mod-list snapshot and the save guard's backup.
+backups, `logs/cwp_*.log` (a multiplayer client: `client_*.log`), `routes.xml`, `consumption.xml` and `trips.jsonl` (D8), the reports (`catalog.txt`, `medical.txt`,
+`meditems.txt`, the board dump and records), the mod-list snapshot and the save guard's backup. `HostFiles.MayWrite`
+(2.25.1): what CWP learns by itself is not written from an editor, its test or a tutorial.
 
 ### Single writers (V5)
 

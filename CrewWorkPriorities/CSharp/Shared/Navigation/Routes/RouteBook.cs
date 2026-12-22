@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
             public string Sub;
             /// <summary>The two points' places in the sub file's coordinates.</summary>
             public Vector2 A, B;
-            /// <summary>Learned: how often a bot got stuck on it, fading a little each round.</summary>
+            /// <summary>Learned: how often a bot got stuck on it, fading a little each round this sub is played.</summary>
             public float Count;
             /// <summary>This round's points (null: the sub isn't here, or was changed there).</summary>
             public WayPoint From, To;
@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
         private static bool resolved, dirty;
         /// <summary>2.25.0: this round's book holds what the file had. Never written back without it.</summary>
         private static bool read;
+        /// <summary>The subs whose entries have faded this round (<see cref="Age"/>).</summary>
+        private static readonly HashSet<string> aged = new HashSet<string>();
         private static int stripped;
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
@@ -73,6 +75,7 @@ namespace CrewWorkPriorities
             stretches.Clear();
             spots.Clear();
             costs.Clear();
+            aged.Clear();
             resolved = dirty = read = false;
             stripped = 0;
             if (On && Config.IsAuthority) { Load(); }
@@ -118,6 +121,7 @@ namespace CrewWorkPriorities
             resolved = true;
             foreach (var sub in OurSubs().ToList())
             {
+                Age(sub.Info.Name);
                 RecallSpots(sub);
                 var here = stretches.Where(s => s.Sub == sub.Info.Name).ToList();
                 if (here.Count == 0) { continue; }

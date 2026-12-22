@@ -28,7 +28,8 @@ namespace CrewWorkPriorities
         {
             // 2.22.3 review (settings-6): the repairs stay through the master gate (enabled="false"), as the vanilla preset
             // says: they repair other mods' definitions, which isn't CWP's crew behaviour, and items, crew and monsters made
-            // after a gated round starts would otherwise keep the broken modifiers on the server only (clients aren't gated).
+            // after a gated round starts would otherwise keep the broken modifiers on the server only (clients aren't gated by the
+            // setting). In a mode CWP leaves alone (2.25.1) every computer knows the mode, and nothing is repaired: each asks it.
             KeepWhenDisabled = true,
             Reset = Reset,
             Sections = new[] { new SettingsSection("ContentFixes", Settings.Load) },
@@ -125,6 +126,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Sweep()
         {
+            if (PlayMode.LeftAlone) { return; }
             if (Settings.Wearables)
             {
                 var touched = new HashSet<Wearable>();

@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
         /// <summary>Postfix on Wearable's constructor: the item's skill bonuses as they were just read.</summary>
         private static void WearablePostfix(Wearable __instance, Item item)
         {
-            if (!Settings.Wearables || __instance.SkillModifiers == null || __instance.SkillModifiers.Count == 0) { return; }
+            if (!Settings.Wearables || __instance.SkillModifiers == null || __instance.SkillModifiers.Count == 0 || PlayMode.LeftAlone) { return; }
             try { RepairSkills(__instance.SkillModifiers, item?.Prefab?.ContentPackage, item?.Name); }
             catch (Exception e) { ModLog.Error("相容修正（技能）", e); }
         }

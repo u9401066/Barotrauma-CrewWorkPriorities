@@ -16,6 +16,9 @@ namespace CrewWorkPriorities
             Fixes.Register(),
             Audit.Register(),
             Outcomes.Register(),
+            // 2.25.1: whether CWP is on for the round (settings, mode), and the round's end, once.
+            RoundGate.Register(),
+            RoundClose.Register(),
             // 2.20.6: where home is (the sub, and our own station while joined), before every feature that asks it.
             HomeScope.Register(),
             // 2.22.2: the other mods' adapters (detected and their facts declared at the round start, one load line each).

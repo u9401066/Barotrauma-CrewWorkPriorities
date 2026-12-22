@@ -1,3 +1,5 @@
+GameSession|StartRound|LevelData,Boolean|RoundGate|prefix=StartRoundPrefix
+[client] GameMain|QuitToMainMenu|Boolean|RoundClose|prefix=QuitPrefix
 [client] GUI|TogglePauseMenu||SettingsMenu|postfix=PauseMenuPostfix
 [client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix

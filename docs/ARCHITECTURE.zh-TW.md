@@ -559,14 +559,18 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   經 LuaCs 網路（反射，R31）：`cwp.cfg.get`（玩家→伺服器：結構描述和模組版本）、`cwp.cfg.state`（伺服器→玩家：每頁最多 12 000 位元組；
   第一次或版本不同送完整列，之後送精簡列）、`cwp.cfg.set`（玩家→伺服器：根據的版本、apply｜reset｜preset、參數、請求編號、修改）、
   `cwp.cfg.result`（伺服器→送出的人：成功與否、版本、請求編號、結果代碼、數量、參數、繁中行、被拒絕的鍵和原因）。標頭用 `|` 分隔，
-  欄位 U+001F，列 U+001E。伺服器回答每一次讀取（每個玩家每秒一次；太早的等那一秒過了再回答），只接受自己開房的房主送來的寫入
-  （`SettingsAccess`；專用伺服器沒有房主，只能看），有改變就把新版本送給所有訂閱的人。視窗用結果代碼以玩家的語言顯示
+  欄位 U+001F，列 U+001E。伺服器回答每一次讀取（每個玩家每秒一次；太早的等那一秒過了再回答），只接受自己開房的房主、或（2.25.1）有全部權限的玩家
+  送來的寫入（`SettingsAccess`；專用伺服器沒有房主），有改變就把新版本送給所有訂閱的人。視窗用結果代碼以玩家的語言顯示
   （`SettingsWindow.Verdict`），繁中行寫在紀錄。伺服器自己的 `settingsmenu` 只在啟動時讀一次（關著就回 `reason=disabled`）。
-- **總開關**（`CrewWorkPrioritiesPlugin.RoundGate`，權威端每回合開始時）：`enabled="false"` 時拿掉 CWP 所有補丁（`UnpatchSelf`），
-  拿掉 bot 身上 CWP 的目標，只重新掛上標了 `KeepWhenDisabled` 的模組：設定選單（才能再打開 CWP）和相容修正（其他模組的定義）。
+- **總開關**（`App/RoundGate`，`GameSession.StartRound` 的前置補丁，在回合的任何東西做出來之前；CWP 被載入到已經在跑的回合時也判斷一次，
+  LuaCs 對教學就是這樣）：`enabled="false"`（權威端），或 CWP 不插手的模式（2.25.1，`PlayMode.LeftAlone`：PvP 和教學；每台電腦）時，
+  拿掉 CWP 所有補丁（`UnpatchSelf`），拿掉 bot 身上 CWP 的目標，只重新掛上標了 `KeepWhenDisabled` 的模組：閘門自己、設定選單
+  （才能再打開 CWP）和相容修正（其他模組的定義；不插手的模式裡什麼都不修）。不插手的模式裡，指令選單也沒有 CWP 的命令。
   `Config.Enabled` 一直是 false，直到之後某個回合開始時重新掛上補丁，所以 Lua 掛鉤的入口（聊天請求）不會收下修補沒掛上的回合永遠
   不會執行的工作。載入時綁好的 Integrations 仍掛著但不動作。停用時 `Bindings` 和 `cwp_compat` 會註明補丁已拿掉。回合中關掉：`Config.Enabled` 立刻變成 false
   （SPEC §2.6：工作板放掉所有租約，各規則停下），只有拿掉補丁要等下一回合開始（複查 5 取消了複查 4 的「撐到回合結束」）。
+- **回合結束**（`App/RoundClose`，2.25.1），每回合一次：LuaCs 的 `roundEnd`（在 `EndRound` 和 `LoadPreviousSave` 之前），單人遊戲再加上
+  原版的「儲存並離開」和「離開」（那兩個都不經過前面兩個）。
 - **撤離**（`Logistics/DivingGear/SuitRun.Evac`）：每秒在潛水衣計畫之後，沒穿潛水衣的 bot 在它房間船員知道的「離致命水壓的時間」
   小於「走出去的時間 + `evacmargin`」（或已經在受水壓）時該撤。該撤的 bot 釘住的 SuitUp 工作帶人命層的利害（`DivingGear.Board`），
   除了它自己需要的以外，其他租約都以 Preempted 撤離 放掉，用逃生優先度去做。玩家的命令讓它留著（只問一次）。撤離會持續到 bot 走出
@@ -817,9 +821,9 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 `App/Reports/Reports.Catalog.cs`、`Board/Journal/BoardConsole.Dump.cs`、`Board/Runtime/WorkBoard.Record.cs`、
 `Foundation/Configuration/ConfigConsole.cs`、`SettingsService.cs`、`UserSettingsFile.cs`、`Foundation/Diagnostics/Log.cs`、`LogFile.cs`、
 `Foundation/Safety/ModList.cs`、`SaveGuard.cs`、`Logistics/Stock/ConsumptionFile.cs`、`TripLedger.cs`、`Medical/Derivation/Derivation.Report.cs`、
-`Medical/Knowledge/BloodTypes.cs`、`MedicalKnowledge.Report.cs`。寫的是：`settings.xml` 和每個版本的備份、`logs/cwp_*.log`、
-`consumption.xml` 和 `trips.jsonl`（D8）、各種報告（`catalog.txt`、`medical.txt`、`meditems.txt`、工作板傾印和紀錄）、模組清單快照、
-存檔保護的備份。
+`Medical/Knowledge/BloodTypes.cs`、`MedicalKnowledge.Report.cs`。寫的是：`settings.xml` 和每個版本的備份、`logs/cwp_*.log`（多人遊戲的玩家端：`client_*.log`）、
+`routes.xml`、`consumption.xml` 和 `trips.jsonl`（D8）、各種報告（`catalog.txt`、`medical.txt`、`meditems.txt`、工作板傾印和紀錄）、模組清單快照、
+存檔保護的備份。`HostFiles.MayWrite`（2.25.1）：CWP 自己學到的東西，在編輯器、編輯器的測試和教學裡不寫。
 
 ### 單一寫入者（V5）
 

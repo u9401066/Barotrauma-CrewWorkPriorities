@@ -2384,7 +2384,8 @@
       改的東西按「套用」才寫入，「放棄修改」或關掉視窗就丟掉，「全部重設」回到出廠值（舊檔存成 settings.prev.xml；目前是沒改過的預設組合時保留原本的上一份，結果會說）。
     · 預設組合：原版（下一回合起 CWP 的行為修補全部拿掉；相容修正照常，其他模組的轉接仍掛著但不動作）、平衡（出廠值）、
       全自動（平衡＋拾回敵船物資＋聽到警報換戰鬥裝備）。舊檔存成 settings.prev.xml，「上一份」或 cwp_config preset prev 換回來。
-    · 多人遊戲只有房主（自己開房的擁有者、單人遊戲的玩家）能改；其他人只能看。專用伺服器沒有房主，只能看：在伺服器主控台用 cwp_config。
+    · 多人遊戲房主（自己開房的擁有者、單人遊戲的玩家）能改，2.25.1 起有全部權限的玩家也能；其他人只能看。專用伺服器沒有房主，
+      就由有全部權限的玩家改，或在伺服器主控台用 cwp_config。
     · 總開關（根元素 enabled）：關掉時 CWP 的動作立刻停下（工作板放掉所有工作，bot 照原版做事），修補在下一回合開始時拿掉；
       打開在下一回合開始時生效；關著時不理會聊天請求。
     · 撤離（<ShipFixes evacuate evacmargin>）：沒穿潛水衣的 bot 在離致命水壓的時間 < 走出去的時間 + 15 秒時就走，手上的工作先放下；
@@ -4214,7 +4215,7 @@
   <AmmoStock enabled="true" merge="true" topup="true" make="auto" reserve="1" scrapcrates="true" priority="30" />
   <!-- 卡住自救：反覆卡住時改走別條路、用電漿切割器切開門（艙外可切船殼）進去、或無線電求救 -->
   <!-- routes（2.23.1）：自己船上的路線記憶，跨回合。同一段路卡 3 次以上就多算 25 公尺（每多一次再加 25，最多 200），有差不多長的別條路就改走別條；
-       每回合淡掉兩成。推一下就過的地方、去撿東西會出不來的地方也記得。你也可以站在那裡打 cwp_route block（封掉）、link（接起身邊兩個路點）、
+       開那艘船的每一回合淡掉兩成。推一下就過的地方、去撿東西會出不來的地方也記得。你也可以站在那裡打 cwp_route block（封掉）、link（接起身邊兩個路點）、
        unblock、clear。記在 ModConfigs/CrewWorkPriorities/routes.xml，船的檔案和存檔不會被改（接的路點存檔前先拿掉）。false = 照 2.23.0 -->
   <SelfRescue enabled="true" cutdoors="true" cutwalls="true" breachafter="3" blockseconds="90" clearitems="true" nudge="true" routes="true" />
   <!-- 同伴互助：幫倒地缺氧的隊友戴面罩/換氧氣瓶、拿面罩給玩家、從另一側幫求救的人開（或切開）門；船上和自家哨站都算。
