@@ -2,6 +2,8 @@
 // fields are frozen, new ones appended). Pure: BCL only.
 // 2.22.7 C0 (SPEC-2.22.7 §3.1): StockRules.Remedies and DefaultRate per kind (K1 adds the new rows: turret ammo, battery,
 // medicine, blood, storage; the existing rows and their numbers are unchanged, so StockTargets docked is as 2.22.6).
+// 2.22.10.2 K5 (SPEC-2.22.10.2 §2 K5.1): Also appended (the operating table's filter slot takes a dialyzer or a tox filter:
+// one target, several identifiers or tags that count for it).
 using System;
 using System.Collections.Generic;
 
@@ -52,10 +54,15 @@ namespace CrewWorkPriorities
         public readonly string Label;
         /// <summary>P3 (appended): the item identifier crafted toward it ("" : the kind's default, StockRules.DefaultMake).</summary>
         public readonly string Make;
+        /// <summary>
+        /// 2.22.10.2 K5 (appended): further identifiers or tags that count for a named target besides <see cref="Variant"/> (the
+        /// table's filter slot: dialyzer, then tox filter); empty for every other target (null only in a default struct).
+        /// </summary>
+        public readonly string[] Also;
 
         /// <summary>Builds a target.</summary>
         public StockTarget(StockKind kind, string variant, HomeSide side, TargetScale scale, float per, int extra, bool craft, bool lifeCritical, string label,
-            string make = "")
+            string make = "", string[] also = null)
         {
             Kind = kind;
             Variant = variant ?? "";
@@ -67,6 +74,7 @@ namespace CrewWorkPriorities
             LifeCritical = lifeCritical;
             Label = label ?? "";
             Make = make ?? "";
+            Also = also ?? Array.Empty<string>();
         }
 
         /// <summary>The identifier crafted toward it: <see cref="Make"/>, else the variant, else the kind's default ("" : none).</summary>

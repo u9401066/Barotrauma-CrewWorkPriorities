@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.10.2 bot lines (K5: the surgical stock rows and the outpost clinic's advice (SPEC K5)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<!-- 2.22.10.2 bot lines (K5: the outpost clinic's advice, SPEC K5.4, and the home stay's shopping line stock.advise.home, SPEC K5.2). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.clinic.advice.item>[patient]的[what]</cwpline.clinic.advice.item>
+  <cwpline.clinic.advice>[items]船上治不了，這裡的診所治得好，約 [price] 馬克。付不付由你，我們不花錢。</cwpline.clinic.advice>
+  <cwpline.stock.advise.home>家裡補不到[items]，下一個港口記得買。</cwpline.stock.advise.home>
 </infotexts>

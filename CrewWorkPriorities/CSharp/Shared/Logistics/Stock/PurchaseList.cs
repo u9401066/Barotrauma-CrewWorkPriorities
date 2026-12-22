@@ -3,6 +3,10 @@
 // GetAdjustedItemBuyPrice; Location.cs @ 0d8280eb13). Docked at a location with stores that is not our own station, the list
 // is said once per stay: one "[CWP 採購]" key line and the bot line stock.advise / stock.advise.noprice (chatter, calm only:
 // D7; the first crew bot with a radio, Speech.Anyone).
+// 2.22.10.2 K5 (SPEC-2.22.10.2 §2 K5.2): docked at our own station the list is said once per docking too, as what to buy at
+// the next port (stock.advise.home, no price), or with the prices when the home location has stores of its own (Location.Stores
+// is null or empty where it has none: Ref R154, Location.cs UpdateStoreIdentifiers @ 0d8280eb13; then as at a store). The readiness
+// list's 「家裡補不到」 keeps naming the stuck targets; this says what of it is bought.
 using Barotrauma;
 using System.Collections.Generic;
 
@@ -30,15 +34,23 @@ namespace CrewWorkPriorities
         private static readonly List<string> scratch = new List<string>();
 
         /// <summary>Docked at an outpost with stores that is not our own station (the prices are read there).</summary>
-        internal static bool AtStore
+        internal static bool AtStore => WorldState.Docked && WorldState.AtOutpost && HomeScope.Station == null && HereStores;
+
+        /// <summary>2.22.10.2 K5: docked at our own station with it joined (the home stay's list: what to buy at the next port).</summary>
+        internal static bool AtHome => WorldState.Docked && HomeScope.Station != null && HomeScope.Joined;
+
+        /// <summary>The current location has stores of its own (Location.Stores: null or empty where it has none).</summary>
+        private static bool HereStores
         {
             get
             {
-                if (!WorldState.Docked || !WorldState.AtOutpost || HomeScope.Station != null) { return false; }
                 var stores = GameMain.GameSession?.Campaign?.Map?.CurrentLocation?.Stores;
                 return stores != null && stores.Count > 0;
             }
         }
+
+        /// <summary>Prices can be read here: at a store, or (2.22.10.2 K5) at home when its location has stores.</summary>
+        private static bool Priced => AtStore || (AtHome && HereStores);
 
         /// <summary>The list's lines now ("潛水衣 ×1（1200 馬克，商店有 3）"), into <paramref name="into"/> (cleared first); the count.</summary>
         internal static int Lines(List<string> into)
@@ -62,7 +74,7 @@ namespace CrewWorkPriorities
             if (!Listed(row)) { return ""; }
             string text = $"{row.Label} ×{row.Missing}";
             var prefab = PrefabOf(row);
-            if (!AtStore || prefab == null) { return text; }
+            if (!Priced || prefab == null) { return text; }
             return Compat.StoreOffer(prefab, out int price, out int available) ? $"{text}（{price} 馬克，商店有 {available}）" : $"{text}（價格讀不到）";
         }
 
@@ -80,17 +92,20 @@ namespace CrewWorkPriorities
         /// <summary>What would be bought for a row: the target's crafted item (its MakeId), a medicine's own item; null: none known.</summary>
         private static ItemPrefab PrefabOf(StockLedger.Row row)
         {
-            string id = row.Count != null ? row.Count.Target.MakeId : row.Id.Kind == StockKind.Medicine ? row.Id.Variant : null;
+            string id = row.Count != null ? row.Count.Target.MakeId : row.Id.Kind is StockKind.Medicine or StockKind.Material ? row.Id.Variant : null;
             return !string.IsNullOrEmpty(id) && ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var prefab) ? prefab : null;
         }
 
         /// <summary>
         /// At each ledger count: once per stay at a store, after <see cref="SayAfter"/> seconds, in a calm mode, the list as one
         /// "[CWP 採購]" key line and the bot line stock.advise (with the total price) or stock.advise.noprice (chatter).
+        /// 2.22.10.2 K5: once per docking at home too: with no stores there as what to buy at the next port (stock.advise.home).
         /// </summary>
         internal static void Step(double now)
         {
-            if (!AtStore)
+            bool store = AtStore;
+            bool home = !store && AtHome;
+            if (!store && !home)
             {
                 staySince = double.NaN;
                 said = false;
@@ -100,13 +115,17 @@ namespace CrewWorkPriorities
             if (said || !On || !ShipMode.Gate(ShipGate.Ledger) || now - staySince < SayAfter) { return; }
             if (Lines(scratch) == 0) { return; }
             said = true;
-            Log.Key(LogArea.Logistics, $"[CWP 採購] 建議購買：{string.Join("、", scratch)}");
-            Say();
+            bool nextPort = home && !HereStores;
+            Log.Key(LogArea.Logistics, nextPort ? $"[CWP 採購] 家裡補不到，下一個港口要買：{string.Join("、", scratch)}" : $"[CWP 採購] 建議購買：{string.Join("、", scratch)}");
+            Say(nextPort);
             scratch.Clear();
         }
 
-        /// <summary>The stay's bot line: up to 3 items "[item] ×[n]" and the total price of those with one.</summary>
-        private static void Say()
+        /// <summary>
+        /// The stay's bot line: up to 3 items "[item] ×[n]" and the total price of those with one; <paramref name="nextPort"/>
+        /// (2.22.10.2 K5, at home with no stores): what to buy at the next port, no price.
+        /// </summary>
+        private static void Say(bool nextPort)
         {
             string items = "";
             int total = 0, shown = 0;
@@ -123,8 +142,11 @@ namespace CrewWorkPriorities
             if (shown == 0) { return; }
             var speaker = Speech.Anyone();
             if (speaker == null) { return; }
-            // Said only at a store (Step): no price read is "look here", never "at the next port" (experience-1).
-            string text = total > 0
+            // Said only at a store (Step): no price read is "look here", never "at the next port" (experience-1). 2.22.10.2 K5:
+            // at home without stores it is "at the next port", and only there.
+            string text = nextPort
+                ? global::CrewWorkPriorities.Lines.Get("stock.advise.home", "家裡補不到[items]，下一個港口記得買。", ("items", items))
+                : total > 0
                 ? global::CrewWorkPriorities.Lines.Get("stock.advise", "船上缺[items]，這裡買得到（約 [price] 馬克），要買嗎？", ("items", items), ("price", total.ToString()))
                 : global::CrewWorkPriorities.Lines.Get("stock.advise.noprice", "船上缺[items]，價格讀不到，看看這裡的商店有沒有。", ("items", items));
             Speech.Say(speaker, Talk.Chatter, Topic.Readiness, text, "cwpstockadvise", 600f, crew: true);

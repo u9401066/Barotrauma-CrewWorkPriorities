@@ -80,7 +80,8 @@ namespace CrewWorkPriorities
                     // 2.22.7 review (ledger-9): a medicine the medic makes aboard is not advised (MedicalCrafting stays its owner).
                     if (row.Id.Kind == StockKind.Medicine) { return row.Id.Variant != null && MedicalCrafting.MakesAboard(row.Id.Variant.ToIdentifier()) ? null : "醫護做不出：建議購買"; }
                     // 2.22.7 review (ledger-2): free cabinet room is not bought (the storage line says what to do).
-                    return row.Id.Kind == StockKind.Storage ? null : "船上補不到也做不出：建議購買";
+                    // 2.22.10.2 K5: a surgical report row (implants) is advice only, made or not.
+                    return row.Id.Kind == StockKind.Storage ? null : SurgicalReport(row) ? "手術耗材（只報告）：建議購買" : "船上補不到也做不出：建議購買";
                 case RemedyKind.Announce:
                     return row.Id.Kind == StockKind.Battery ? "充電工作做不了（反應爐沒有餘量、過載、玩家剛動過，或 powerfeed 關）"
                         : row.Id.Kind == StockKind.Blood ? "血庫自己抽血（整備清單會說缺多少）"

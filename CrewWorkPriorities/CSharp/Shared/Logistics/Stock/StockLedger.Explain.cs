@@ -175,7 +175,8 @@ namespace CrewWorkPriorities
         /// Self-check 物流 (§10.3, printed only when wrong), into <paramref name="problems"/>: (a) every row has a target (or is
         /// report only) and a remedy (I6); (b) every gap older than 30 s of calm has its work, its advice or its announcement;
         /// (c) one writer per stock (no StockId twice in the last second's levels); (d) every reader read the ledger's target
-        /// while the ledger wrote targets (Recovery, Readiness, Harbor and HazardMap's welding fuel reserve).
+        /// while the ledger wrote targets (Recovery, Readiness, Harbor and HazardMap's welding fuel reserve); 2.22.10.2 K5 (e)
+        /// the surgical rows (SurgicalStock.SelfCheck).
         /// </summary>
         internal static void SelfCheck(List<string> problems)
         {
@@ -202,6 +203,7 @@ namespace CrewWorkPriorities
             {
                 problems.Add($"目標只有一個來源：焊料保留量用了 {HazardMap.ReserveSource}");
             }
+            SurgicalStock.SelfCheck(problems); // 2.22.10.2 K5: off means 2.22.10.1; on, the closing item has its row.
         }
 
         /// <summary>

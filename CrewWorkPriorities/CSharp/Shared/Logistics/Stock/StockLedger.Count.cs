@@ -230,16 +230,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Drops the rows not seen lately: a target or turret row not in this count, a medicine, blood or storage row not in the
-        /// last slow count (they are counted every 30 s), a battery row once the battery's level is gone.
+        /// Drops the rows not seen lately: a target or turret row not in this count, a medicine, blood, storage or surgical report
+        /// row not in the last slow count (they are counted every 30 s), a battery row once the battery's level is gone.
         /// </summary>
         private static void DropUnseen(double now)
         {
             unseen.Clear();
             foreach (var row in order)
             {
-                bool slow = row.Id.Kind is StockKind.Medicine or StockKind.Blood or StockKind.Storage;
-                if (double.IsNaN(row.SeenAt) || now - row.SeenAt > (slow ? SlowEvery + CountEvery * 2 : 0.5)) { unseen.Add(row); }
+                // 2.22.10.2 K5: a surgical report row is a slow row; with <StockFixes surgical> off it goes at once.
+                bool report = SurgicalReport(row);
+                bool slow = row.Id.Kind is StockKind.Medicine or StockKind.Blood or StockKind.Storage || report;
+                if (double.IsNaN(row.SeenAt) || now - row.SeenAt > (slow ? SlowEvery + CountEvery * 2 : 0.5) || (report && !Fixes.StockSurgical.On)) { unseen.Add(row); }
             }
             foreach (var row in unseen)
             {

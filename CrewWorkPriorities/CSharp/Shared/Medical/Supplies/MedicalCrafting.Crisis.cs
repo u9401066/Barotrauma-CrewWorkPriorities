@@ -12,6 +12,9 @@
 // patient's plan is still Life, even after the made item ends the plan's Missing (supplies-1; until the batch time × 1.5 +
 // 120 s, APPROX A60); "under way" is a fabricator
 // making the remedy now, not the normal job's retry table (supplies-3: a 60 s, 300 s or endless pause never blocks a life).
+// 2.22.10.2 K5 (SPEC-2.22.10.2 §2 K5.3, <CareFixes surgerycraft>): an item whose lack stopped a Life patient's operation at its
+// last gate (Surgery.MissingFor, K2: none on either side of the dock, never "on the other side", which bringacross fetches)
+// and that has a fabricator recipe is one more block, as a Miss.NoneAboard remedy is (MedicalCrafting.SurgeryCraft.cs).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -66,6 +69,7 @@ namespace CrewWorkPriorities
         {
             blocks.Clear();
             CarePlan.LifeBlocks(blocks);
+            if (Fixes.CareSurgeryCraft.On) { SurgeryBlocks(blocks); }
             int blocked = blocks.Count;
             MadeForLife(now);
             if (blocks.Count == 0) { return; }
@@ -281,6 +285,7 @@ namespace CrewWorkPriorities
             offered.Clear();
             notOffered.Clear();
             crisisBatches.Clear();
+            ResetSurgeryCraft();
             batchesGone.Clear();
             crisisFabs = null;
             crisisDecons = null;

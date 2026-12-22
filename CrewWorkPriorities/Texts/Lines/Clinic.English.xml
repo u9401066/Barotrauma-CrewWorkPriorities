@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.10.2 bot lines (K5: the surgical stock rows and the outpost clinic's advice (SPEC K5)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<!-- 2.22.10.2 bot lines (K5: the outpost clinic's advice, SPEC K5.4, and the home stay's shopping line stock.advise.home, SPEC K5.2). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
+  <cwpline.clinic.advice.item>[patient]'s [what]</cwpline.clinic.advice.item>
+  <cwpline.clinic.advice>We can't treat [items] aboard, but the clinic here can, for about [price] mk. Your call: we bots don't spend money.</cwpline.clinic.advice>
+  <cwpline.stock.advise.home>Home can't make up [items]. Remember to buy them at the next port.</cwpline.stock.advise.home>
 </infotexts>

@@ -74,7 +74,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 醫療]` |  | `Medical/Briefing/MedBrief.Exam.cs`, `Medical/Briefing/MedBrief.cs`, `Medical/Efficacy/Efficacy.cs`, `Medical/Knowledge/BloodTypes.Board.cs` and 11 more |
 | `[CWP 醫療回報]` |  | `Medical/Briefing/MedBrief.Deaths.cs`, `Medical/Briefing/MedBrief.cs` |
 | `[CWP 醫療補丁]` |  | `Medical/Patches/RescuePatches.cs` |
-| `[CWP 醫藥]` |  | `Medical/Briefing/MedBrief.Slices.cs`, `Medical/Patches/MemoSuitable.cs`, `Medical/Supplies/MedicalCrafting.Crisis.cs`, `Medical/Supplies/MedicalCrafting.CrisisJob.cs` |
+| `[CWP 醫藥]` |  | `Medical/Briefing/MedBrief.Slices.cs`, `Medical/Clinic/OutpostClinic.Advice.cs`, `Medical/Patches/MemoSuitable.cs`, `Medical/Supplies/MedicalCrafting.Crisis.cs` and 2 more |
 | `[CWP 防疫]` |  | `Combat/Husks/HuskMeds.Doses.cs`, `Combat/Husks/HuskMeds.cs` |
 
 ## Combat
@@ -109,7 +109,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 口袋]` |  | `Logistics/Equipment/Pockets.cs` |
 | `[CWP 回收]` |  | `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Departure/Departure.Home.cs`, `Logistics/Empties/AIObjectiveShelfSwap.cs`, `Logistics/Empties/Empties.Bin.cs` and 5 more |
 | `[CWP 地板]` |  | `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/FloorSweep.Trips.cs`, `Logistics/Storage/FloorSweep.cs` |
-| `[CWP 庫存]` |  | `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/TripLedger.cs`, `Work/Fabrication/Fabrication.Players.cs` and 2 more |
+| `[CWP 庫存]` |  | `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs`, `Logistics/Stock/TripLedger.cs` and 3 more |
 | `[CWP 彈藥庫存]` |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Report.cs` and 1 more |
 | `[CWP 戰備]` |  | `Logistics/CombatGear/CombatGear.Guards.cs`, `Logistics/CombatGear/CombatGear.Log.cs`, `Logistics/CombatGear/CombatGear.Plan.cs` |
 | `[CWP 戰後]` |  | `Logistics/Salvage/PostBattle.cs` |
