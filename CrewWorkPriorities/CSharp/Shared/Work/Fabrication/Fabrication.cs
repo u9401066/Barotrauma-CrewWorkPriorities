@@ -296,6 +296,7 @@ namespace CrewWorkPriorities
         internal static HashSet<Item> ClaimedItems()
         {
             var claimed = new HashSet<Item>();
+            BulkHaul.AddClaims(claimed); // 2.23.0 K4: the pieces and the crate of a haul
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }

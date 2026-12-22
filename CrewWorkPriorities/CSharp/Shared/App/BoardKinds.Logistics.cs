@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             CombatGear.Publish,
             // 2.22.10 (K3, SPEC-2.22.10 §3.3, NOTES-K3 §2): the departure recall's pinned jobs (ErrandSource.Recall).
             Departure.Publish,
+            // 2.23.0 (K4): the hauls by crate (ErrandSource.BulkHaul).
+            BulkHaul.Publish,
         };
 
         /// <summary>The sources' names, in the same order (their error lines).</summary>
@@ -55,6 +57,7 @@ namespace CrewWorkPriorities
             "屍化解藥工作",
             "戰鬥裝備工作",
             "出港工作",
+            "大批搬運工作",
         };
 
         /// <summary>2.22.7 (SPEC-2.22.7 §11): one own perf slot per source, so each one's cost reads on the 效能 line.</summary>

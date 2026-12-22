@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K4 bot lines (hauls by crate). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- A bot takes up a haul; [what]: the pieces and how many, e.g. "Oxygen Tank ×40". -->
+  <cwpline.bulk.start>[what]一件一件搬太慢，我用箱子一次搬。</cwpline.bulk.start>
+</infotexts>

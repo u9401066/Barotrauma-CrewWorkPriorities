@@ -63,6 +63,8 @@ namespace CrewWorkPriorities
             long started = Perf.Begin();
             float vanilla = __result;
             Rank(__instance, ref __result);
+            // 2.23.0 K4: a resident's chore ranks above idling and tidying, below everything else of its own (StationHands).
+            if (StationHands.Rank(__instance, out float chore)) { Set(__instance, ref __result, chore); }
             // 2.22.1 (<HomeFixes loop>): at home, vanilla's cleanup doesn't pre-empt a bot's Deliver or Restock job (HomeLoop.CleanupCap; NaN: no cap).
             float homeCap = HomeLoop.CleanupCap(__instance);
             if (__result > homeCap) { Set(__instance, ref __result, homeCap); }

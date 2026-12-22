@@ -224,6 +224,10 @@
   <cwp.setting.stockfixes.surgical.desc>缝线（一批 16 条）、每张手术台的麻醉气瓶和透析器或滤毒滤芯、引流管、针、骨钉加进库存目标（加在后面，不取代）；缺了就搬、拿、做或建议买。要开库存账。关：没有手术耗材的列。</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.stockfixes.homelist>在家说下个港口要买什么</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>停在自己的站点时，每次停靠说一次下个港口要买什么（站点有商店时附价格）。需要“建议购买”和“库存账”。CWP 从不替你买。关：只在有商店的港口说。</cwp.setting.stockfixes.homelist.desc>
+  <cwp.setting.stockfixes.bulkhaul>大批空罐用箱子搬</cwp.setting.stockfixes.bulkhaul>
+  <cwp.setting.stockfixes.bulkhaul.desc>去处相同（拆解机、会充的架子、空罐箱）的一大批空罐，或你标记要拆、放进拆解箱的东西，用空箱子收齐、一次搬过去、一件一件放进去，箱子放回原处。机器装满后自己拆，不用人等。关：一趟一件。</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkmin>几件以上用箱子</cwp.setting.stockfixes.bulkmin>
+  <cwp.setting.stockfixes.bulkmin.desc>去处相同的东西至少这么多件才用箱子搬。跟着“大批空罐用箱子搬”。</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
@@ -1050,6 +1054,8 @@
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牵绳范围内就算在岗，不管在做什么；原版清掉的值班目标会补回；战斗或淹水时不换值班。关：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>哨站伤患有医官或理由</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>在哨站受伤的玩家 30 秒内有医官到床边（船上或哨站的医疗室），或说明原因；玩家情况严重时值班的牵绳让开。关：原版（没有哨站伤患的时限，值班牵绳不让开）。</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.homefixes.stationhands>闲着的居民帮忙</cwp.setting.homefixes.stationhands>
+  <cwp.setting.homefixes.stationhands.desc>自己哨站里没有工作站、没有命令、正闲着的居民帮忙做哨站的杂事：整箱搬空罐、打扫。他们自己的事永远优先，有警报就停。从不碰船、你的东西、药品和武器。关：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.carefixes.opiateguard>鸦片类药物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 时：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的强效鸦片 20 以上）或鸦片过量 10 以上的病人不给鸦片类药物，缺药清单和制作目标也不列；手术麻醉只看过量 25。没有 Neurotrauma 时不变。关：只在过量 25 以上挡。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急时先救命</cwp.setting.carefixes.lifefirst>

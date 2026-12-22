@@ -1088,6 +1088,52 @@ Feature switch (off = 2.22.10.1). Fixes of existing behaviour replaced the old c
 
 Approximations: A-10.12 to A-10.14 are rows of [the A-list](#the-approximations-a-list).
 
+## Hauls by crate and the station's hands (2.23.0)
+
+One trip per piece is what vanilla's deconstruct order, the empties routine and the decon bin do; a pile of forty empty
+tanks took the better part of an hour. `<StockFixes bulkhaul bulkmin>` carries a pile with one exit in a crate.
+
+**How does a pile get to its exit, and what happens when the bot is called away?**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting: pile found, crate worth it, pieces and crate claimed
+    Waiting --> Filling: the board grants it, or an idle resident takes it
+    Filling --> Delivering: crate full, or nothing left
+    Delivering --> Filling: crate empty, pieces left
+    Delivering --> AwaitsMachine: deconstructor full or busy for more than 20 s, crate put down beside it
+    AwaitsMachine --> Waiting: it takes pieces again
+    Filling --> Waiting: alarm, order, better work, crate put down in a dry room
+    Delivering --> Waiting: alarm, order, better work, crate put down in a dry room
+    Delivering --> [*]: all delivered, crate back in its place
+    Waiting --> [*]: crate gone, nobody for 10 minutes, or 2 failed runs, pieces go one by one again
+```
+
+- **Only the carrying is new.** Where a piece goes is still `Empties.PlanFor` (refill and recycle first); `BulkHaul.FromSurvey`
+  groups the routine's survey by exit. The players' decon bin and what they marked for deconstruction (`Item.DeconstructItems`)
+  are piles too. A recycle kind goes to the bin beside the fabricator, and the batches are fetched from there: a fabricator's
+  own input would block other recipes.
+- **Worth it** is arithmetic in `Domain/Home/BulkRules.cs`: at least `bulkmin` pieces, a crate that takes them, fewer seconds
+  than one by one. A second bot joins only when it brings the end 60 s closer; with a slow deconstructor it never does.
+- **What fits is the content's.** A crate is a holdable, and an oxygen tank stacks to 1 in a holdable's inventory: a metal crate
+  takes 20 tanks, not 160. A vanilla deconstructor's input takes 24 (3 slots of 8) and works them off without anyone there.
+- **Safe scrap with a load (S7).** Everything in the input must be a piece this haul put there, each judged again right before
+  it goes in (used up by its own function, not a player's, the machine makes something of it), nobody else at the machine, and
+  it isn't running for someone else. A refused piece is laid beside the machine. The crate itself never goes in: vanilla would
+  spill its contents into the output and destroy it.
+- **Claims.** Pieces and crate are in `BulkHaul.Claims`, asked by `FloorSweep.Kept` (so vanilla's cleanup, which empties every
+  standing crate tagged `allowcleanup`, and its deconstruct order leave them alone), `Fabrication.ClaimedItems` and
+  `Storage.Movable`. The ammo keeper keeps the last empty crate from the deconstructor.
+- **The haul outlives its run.** It is a board job (`ErrandSource.BulkHaul`); the objective holds nothing but its walks, so the
+  next bot goes on with the same crate.
+- **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`): an idle resident of our station gets the
+  caller's objective in its own list, ranked by `StationHands.Rank` (from `PriorityRules`' postfix) whatever the objective says
+  itself: 3.5, above idling (1) and tidying (3) and below every order, and 0 while anything else of its own asks for it (fire,
+  rescue, intruders, a leak, refuelling, its safety). No order or workstation, not a merchant, hands free. It is taken back at
+  any alert, at the recall, or after 30 s of something else. `MayTouch` keeps them off the sub's and the players' things,
+  medicine, weapons and ammunition. Hauls wholly inside the station are offered to them before the board; cleaning asks
+  them when no crew member is free.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -1174,6 +1220,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | where things are stored | `Logistics/Storage`: `Storage.Plan.cs` (each kind's main cabinet), `Storage.Home.cs` (`HomeFor`, asked by every put-away path), `Storage.Gather.cs` (gathering), `Storage.Refill.cs` (does a shelf really refill) |
 | what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
 | where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
+| large piles of them by crate; residents who lend a hand (2.23.0) | `Logistics/BulkHaul`, the arithmetic in `Domain/Home/BulkRules.cs`; `Logistics/HomeLoop/StationHands.cs` |
 | home upkeep: the overhaul while docked, the upkeep round, the station's restock | `Logistics/Upkeep`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |

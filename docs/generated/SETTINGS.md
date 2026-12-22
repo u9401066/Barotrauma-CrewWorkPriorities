@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-724 keys: Feature 287, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+727 keys: Feature 289, Ops 16, Value 374, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -476,6 +476,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `<StockFixes bulkhaul>` | Feature | true |  | now / 立即 | Large piles by crate | 大批空罐用箱子搬 | bulkhaul="true"：大批空罐用箱子搬：去處相同的東西至少 bulkmin 件（2–60，預設 6）、離去處有幾公尺以上時， 一個 bot 拿一個空的、沒上鎖、沒人的貨箱（沒有貨箱就用內容收得下的其他手提箱子），走一圈就近收齊，搬到去處一件一件放進去，箱子放回原處。 |
+| `<StockFixes bulkmin>` | Value | 6 | 2–60 | now / 立即 | Pieces worth a crate | 幾件以上用箱子 |  |
+| `<HomeFixes stationhands>` | Feature | true |  | now / 立即 | Idle residents help | 閒著的居民幫忙 | stationhands="true"：閒著的居民幫忙：自己哨站裡沒有工作站、沒有命令、正在閒晃的居民，接一件哨站的雜事 （整箱搬空罐、打掃），優先度只比閒晃和收拾高：命令、滅火、救人、打入侵者、補洞、加燃料都先做 |
 | `<GearFixes approach>` | Feature | true |  | now / 立即 | Gear up as an enemy sub closes | 敵船接近先換裝 | approach：敵方人員的船 approachwindow 秒內（30–300）會到時就先換 |
 | `<GearFixes approachwindow>` | Value | 120 | 30–300 | now / 立即 | Approach warning (s) | 敵船多久會到就開始換（秒） |  |
 | `<GearFixes alarm>` | Feature | false |  | now / 立即 | Gear up on monster alarm | 怪物警報換裝 | alarm：true＝怪物來襲的戰鬥警報也讓保安先換（多數怪物不會登艦，預設 false） |

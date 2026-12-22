@@ -131,8 +131,8 @@ namespace CrewWorkPriorities
 
         /// <summary>This bot's empties trip takes it into our station (one of the station's workers, like the carry-back).</summary>
         internal static bool OnStationJob(Character c) =>
-            c != null && HomeScope.Station != null && TripOf(c) is Trip t &&
-            (t.Item?.Submarine == HomeScope.Station || t.Target?.Submarine == HomeScope.Station);
+            c != null && HomeScope.Station != null && (BulkHaul.OnStationJob(c) || (TripOf(c) is Trip t &&
+            (t.Item?.Submarine == HomeScope.Station || t.Target?.Submarine == HomeScope.Station)));
 
         /// <summary>
         /// The trip would take a bot from the sub into our station (its target or machine is there) and the station gate

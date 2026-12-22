@@ -642,6 +642,18 @@ flowchart TD
   `Location.GetAdjustedHealCost`（聲望和價格倍數）調整；沒有前哨站的地點是 `int.MaxValue`。CWP 只讀：從不治療也不付錢。
   （Ref R168、R169）
 
+## 箱子、拆解機和居民（2.23.0）
+
+- **箱子裝得下的氧氣瓶比格數看起來少很多。** `ItemPrefab.GetMaxStackSize(Inventory)` 對手提（不能裝在牆上的）或穿戴的容器用
+  `maxstacksizeholdableorwearableinventory`；氧氣瓶在那裡是 1，所以金屬箱（20 格、每格最多 32）只裝 20 個。在櫃子或機器裡是一格 8 個。（Ref R241）
+- **拆解機會自己把整個輸入拆完**：從最後一格一件一件拆，其他的往後移（`MoveInputQueue`）。運轉時輸入格是 `Locked`，但只有
+  `Character.CanAccessInventory` 會看：玩家加不進去，直接呼叫 `TryPutItem` 的程式可以。（Ref R240、R242）
+- **拆解一個容器不會拆它裡面的東西**：內容物掉到輸出格（或地上），容器消失。（Ref R240）
+- **原版的收拾會清空每個放著的、有 `allowcleanup` 標籤的箱子**（金屬箱、爆裂物箱、化學藥劑箱、醫療箱），一趟一件；拆解命令自己的目標判斷也是問
+  `AIObjectiveCleanupItems.IsValidTarget`。（Ref R240）
+- **兩手拿滿東西照樣能爬梯、開門**：`BothHandsDisabled` 是被銬住或沒有手。（Ref R243）
+- **Home & Harbor 閒著的居民**：閒晃的優先度是 1，他職業最弱的自主工作大約 1.5（59 × 49.5 % × 0.05）；指派的工作站是另外一個命令。（Ref R244）
+
 ## 伺服器
 
 - **所有玩家都倒下、也沒有人能重生時，回合會在 120 秒後結束。** 「倒下」是原版的 `IsIncapacitated`（昏迷也算，不只死亡）；

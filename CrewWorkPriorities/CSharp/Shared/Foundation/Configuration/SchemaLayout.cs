@@ -99,6 +99,9 @@ namespace CrewWorkPriorities
             // <HomeStock append> is an observed module switch (a Feature on HomeStock's Logistics tab, default false).
             "carefixes.urgentonly", "carefixes.cutinarrest", "carefixes.makeroom", "carefixes.prepurgent",
             "carefixes.propofol", "carefixes.surgerycraft", "carefixes.clinic", "stockfixes.surgical", "stockfixes.homelist",
+            // 2.23.0 (K4, SPEC-2.23.0 §4): hauls by crate and the residents' help are new behaviour; false runs no CWP code for them
+            // (one piece per trip; residents as their own mod has them). bulkmin goes with bulkhaul. Both apply at once.
+            "stockfixes.bulkhaul", "homefixes.stationhands",
         };
 
         /// <summary>

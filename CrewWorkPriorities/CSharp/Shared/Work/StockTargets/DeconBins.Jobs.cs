@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Publish(double now)
         {
-            if (!Fixes.DeconBin.On) { return; }
+            if (!Fixes.DeconBin.On || BulkHaul.OnDeconBin) { return; } // 2.23.0 K4: a full bin goes by crate
             Look(now);
             int open = StockTargets.Jobs.Count(j => j.Task == HomeTask.Decon);
             foreach (var item in waiting.ToList())

@@ -56,7 +56,11 @@ namespace CrewWorkPriorities
         {
             pass = new Pass { Started = now };
             passes++;
-            foreach (var (item, from) in TakeSurvey(now))
+            var survey = TakeSurvey(now);
+            // 2.23.0 K4 (<StockFixes bulkhaul>): large piles with one exit go by crate; this pass finds their pieces claimed (Busy).
+            try { BulkHaul.FromSurvey(survey, now); }
+            catch (Exception e) { ModLog.Error("BulkHaul.FromSurvey", e); }
+            foreach (var (item, from) in survey)
             {
                 pass.Queue.Enqueue((item, from));
                 switch (from)

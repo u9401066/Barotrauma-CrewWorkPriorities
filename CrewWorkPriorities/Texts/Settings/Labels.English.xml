@@ -224,6 +224,10 @@
   <cwp.setting.stockfixes.surgical.desc>Sutures (one batch of 16), each operating table's analgesic tank and dialyzer or tox filter, drainage, needles and implants get stock rows added after the targets; a shortage is moved, drawn, crafted or advised. Needs the stock ledger. Off: no surgical rows.</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.stockfixes.homelist>Shopping list at home</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>Docked at your own station, the purchase list is said once per docking as what to buy at the next port (with prices when the station has stores). Needs 'Suggest purchases' and 'Stock ledger'. CWP never buys for you. Off: the list is said only at a port with stores.</cwp.setting.stockfixes.homelist.desc>
+  <cwp.setting.stockfixes.bulkhaul>Large piles by crate</cwp.setting.stockfixes.bulkhaul>
+  <cwp.setting.stockfixes.bulkhaul.desc>A pile of empties with one way out (deconstructor, refill shelf, empties bin), or of what you marked or put in the decon bin, is gathered in an empty crate, carried in one go and unloaded piece by piece; the crate goes back. A machine full of pieces works on by itself. Off: one piece per trip.</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkmin>Pieces worth a crate</cwp.setting.stockfixes.bulkmin>
+  <cwp.setting.stockfixes.bulkmin.desc>The fewest pieces with the same way out that are carried by crate. Goes with 'Large piles by crate'.</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>
@@ -1050,6 +1054,8 @@
   <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>Station patients get a medic or a reason</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>A player hurt at the station gets a medic at a bed (the ship's or the station's) or a stated reason within 30 seconds; the watch tether gives way for a player in serious condition. Off: vanilla (no station-patient clock and no tether yield).</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.homefixes.stationhands>Idle residents help</cwp.setting.homefixes.stationhands>
+  <cwp.setting.homefixes.stationhands.desc>An idle resident of your own station (no workstation, no order) lends a hand with a station chore: hauling empties, cleaning. Whatever they have to do themselves comes first; at any alarm they stop. They never touch the ship, your things, medicine or weapons. Off: residents do only their own work.</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.carefixes.opiateguard>Opiate contraindications</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>With Neurotrauma: no opiate for a patient in respiratory or cardiac arrest, with hypoxemia 30 or more (20 for Deep Sea Warfare's enriched opiates), or with opiate overdose 10 or more; such opiates also leave the missing list and the craft targets. Surgery anaesthesia keeps the overdose-25 limit only. Without Neurotrauma nothing changes. Off: blocked only at overdose 25.</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>Life first when acute</cwp.setting.carefixes.lifefirst>

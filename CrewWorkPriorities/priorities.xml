@@ -3530,10 +3530,14 @@
            船員身上帶著的算船上（下一回合船員從船上開始）。下一回合找到哨站時記回原處，哨站的 Gel Pack 留在口袋裡不會被當成船上的收進船上的櫃子。
            F3：「[CWP 回收] 回合結束時還停靠在 …：N 件放在另一邊的東西記在物品上…」；自檢「endtags 停靠中結束回合：放錯邊的東西都帶著原處記號」。
            false＝原版（沒有這個行為：回合結束時不記；離港時照樣記）。2.22.10 起 stationadvice、widthfold、endtags 是功能開關（D-10.2）。
+       2.23.0（新行為，預設開）：stationhands="true"：閒著的居民幫忙：自己哨站裡沒有工作站、沒有命令、正在閒晃的居民，接一件哨站的雜事
+         （整箱搬空罐、打掃），優先度只比閒晃和收拾高：命令、滅火、救人、打入侵者、補洞、加燃料都先做；站著不動的（商人之類）不找。
+         有警報、要出港、他有別的事 30 秒就收回。從不碰船、玩家的東西、藥品、武器和彈藥。F3「[CWP 哨站] 居民 … 閒著，幫忙：…」。
+         false＝原版（居民只做他們自己的事）。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
        2.22.8：keepwatch="true"（12-18 遊戲紀錄 §3.1 8S-1）：留船值班不亂換人：值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。false＝2.22.7 的值班。
        2.22.8：stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。false＝原版（沒有這個行為：沒有哨站傷患的時限和讓開）。2.22.10 起是功能開關（D-10.2）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" />
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" stationhands="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3569,8 +3573,16 @@
        false＝2.22.10.1（只在有商店、不是自己站點的港口說）。
        2.22.10.2（新行為，預設開，要 ledger）：surgical="true"：手術耗材入庫存帳：縫線（醫療加工台一批 16 條）、每張手術台各一個麻醉氣瓶和一個透析器或濾毒濾芯
        （照手術台自己的槽位）、引流管 2、針照醫療包的數量、骨釘 1（只報告）加進庫存目標（加在後面，從不取代）；缺了依序搬、拿、做、建議買。
-       F3 看「[CWP 庫存]」的手術耗材列。false＝2.22.10.1（沒有手術耗材的列）。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" triphours="1" keeptrips="200" />
+       F3 看「[CWP 庫存]」的手術耗材列。false＝2.22.10.1（沒有手術耗材的列）。
+       2.23.0（新行為，預設開）：bulkhaul="true"：大批空罐用箱子搬：去處相同的東西至少 bulkmin 件（2–60，預設 6）、離去處有幾公尺以上時，
+         一個 bot 拿一個空的、沒上鎖、沒人的貨箱（沒有貨箱就用內容收得下的其他手提箱子），走一圈就近收齊，搬到去處一件一件放進去，箱子放回原處。
+         去處照空罐回收自己的決定：會充的架子（充氣、充電先做）、空罐箱（等回收的放到合成機旁邊，之後就近做）、拆解機；
+         另外你放進拆解箱的、和你標記「拆解」的東西也整批拿去拆（這兩種不看距離）。箱子本身從不放進拆解機（裡面的東西會掉到輸出格，箱子不見）。
+         一趟幾件看內容：金屬箱 20 格，氧氣瓶在手提的箱子裡一格只能放 1 個，所以一趟 20 個；原版拆解機輸入 3 格、一格 8 個，一次放得下 24 個，放好就自己拆，沒人等。
+         bot 口袋裡的不收；帶著箱子時有警報、命令或別的急事，箱子放在附近乾燥、不擋門和梯子的地方，記著，有空的人再接手（10 分鐘沒人接就照平常一件一件搬）。
+         安全拆解的規則照舊：機器裡只能有這一批的東西，每件啟動前再看一次，有人在用機器就等；玩家碰過的用完空罐不拆。沒有空箱子就照樣一趟一件；留一個空貨箱不拿去拆。
+         F3「[CWP 回收] 大批搬運：…」寫估計和實際每件幾秒；結算行「大批搬運」。false＝2.22.10（一趟一件）。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：lives、layers、risk、paths、events、deadletter、damageboard、jobs、shadowappraise、helmhold、poststakes；文中它們的說明只是行為說明，「false＝…」已不適用。
