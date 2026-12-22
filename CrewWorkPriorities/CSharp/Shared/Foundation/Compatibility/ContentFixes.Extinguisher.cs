@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void RepairPostfix(RepairTool __instance, Vector2 rayStart, Vector2 rayEnd, float deltaTime, Character user, List<Body> ignoredBodies, float maxFraction)
         {
-            if (__instance.ExtinguishAmount <= 0f || !__instance.IgnoreCharacters || !Settings.Extinguisher || !Config.IsAuthority) { return; }
+            if (__instance.ExtinguishAmount <= 0f || !__instance.IgnoreCharacters || !Settings.Extinguisher || !Config.IsAuthority || PlayMode.LeftAlone) { return; }
             try
             {
                 var tool = __instance.Item;

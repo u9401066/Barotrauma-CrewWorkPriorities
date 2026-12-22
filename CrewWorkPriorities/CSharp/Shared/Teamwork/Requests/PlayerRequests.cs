@@ -45,17 +45,17 @@ namespace CrewWorkPriorities
         internal static double SteppedAt => steppedAt;
 
         /// <summary>
-        /// A chat line from a connected player (LuaCs chatMessage: text, the sender). Returns what the hook returns: null
+        /// A chat line from a player (App/ChatLine): the text, his character, his client (null: single player). Returns what the hook returns: null
         /// leaves the message alone; a Lua true (DynValue) swallows a "BotName; …" line vanilla would drop as "player not
         /// found". Only commands are read; ordinary chat is never touched.
         /// </summary>
-        public static object Chat(string text, Client sender)
+        public static object Chat(string text, Character player, Client client)
         {
             try
             {
-                if (!Fixes.Requests.On || !Config.Enabled || !Config.IsAuthority || sender == null || string.IsNullOrEmpty(text)) { return null; }
+                if (!Fixes.Requests.On || !Config.Enabled || !Config.IsAuthority || string.IsNullOrEmpty(text)) { return null; }
                 // 2.23.0 K5: an answer to the crew's own question (only while its choice is on; Decisions.cs).
-                if (Decided(text, sender.Character, sender, false, out bool swallow)) { return swallow ? Compat.LuaTrue : null; }
+                if (Decided(text, player, client, false, out bool swallow)) { return swallow ? Compat.LuaTrue : null; }
                 // 2.22.7 S7-13 (<HomeFixes widthfold>): the grammar folds full-width itself (NFKC does nothing on the dedicated server).
                 if (!ChatGrammar.TryParse(text, out var req, Fixes.WidthFold.On)) { return null; }
                 bool vanillaNamed = VanillaNamed(text, req.Addressee);
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 if (req.Verb == RequestVerb.Cabinet && !Fixes.CabinetAssign.On) { return null; }
                 // Without "!" only "OurBot；…" is a command: 「好；要先補氧氣」 (the width fold or NFKC reads "；" as ";") is ordinary chat.
                 if (!req.Bang && named == null) { return null; }
-                Handle(req, sender.Character, sender, named);
+                Handle(req, player, client, named);
                 return vanillaNamed ? Compat.LuaTrue : null;
             }
             catch (Exception e)

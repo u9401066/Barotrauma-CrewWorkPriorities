@@ -70,6 +70,15 @@ flowchart LR
   origintags="false">` writes none). Vanilla ignores unknown tags. The personality trait is read, never written; minds,
   leases and the work board start empty every round.
 
+### Ways to play (2.25.1)
+
+| Way | CWP |
+| --- | --- |
+| Single-player campaign, multiplayer campaign, missions, sandbox | on; the chat commands (`!bring steel 5`, `!lang`, `Brady; bring steel`) work in single player too, answered in the chat box |
+| PvP, the tutorials | off for the round, whatever the settings say: the bots, the items and the command menu are the game's. The console says it once; the next round of another kind has CWP again. |
+| The submarine editor's test | on, so a sub can be tried with the crew; nothing learned there is written (routes, the mod list) |
+| Dedicated server without an owner | on; a player with every permission changes the settings, in the window or with `cwp_config` |
+
 ### After a game, LuaCs or mod update
 
 **After a game, LuaCs or mod update, what do I look at, in what order, and when do I stop?**

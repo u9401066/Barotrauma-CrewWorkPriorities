@@ -38,16 +38,9 @@
   <cwplog.e55a6e90>电池充电工作</cwplog.e55a6e90>
   <cwplog.eba1e76f>血库工作</cwplog.eba1e76f>
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
-  <cwplog.038263aa>CWP 已停用：本回合不挂 CWP 的行为修补（保留设置选单和相容修正）</cwplog.038263aa>
   <cwplog.0eccd3e5>相容性报告会在第一回合开始时列出（Lua 模组那时才装好补丁）；cwp_compat 随时可看</cwplog.0eccd3e5>
-  <cwplog.149ccffa>路网还原</cwplog.149ccffa>
-  <cwplog.1eaa4c77>消耗纪录写入</cwplog.1eaa4c77>
-  <cwplog.232e0f97>路线记忆</cwplog.232e0f97>
   <cwplog.2b8b9671>消耗纪录读取</cwplog.2b8b9671>
-  <cwplog.4696a225>CWP 已启用：修补已重新挂上（[0] 个）</cwplog.4696a225>
   <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
-  <cwplog.d30660dd>航程帐</cwplog.d30660dd>
-  <cwplog.e9688893>回合结束记原处</cwplog.e9688893>
   <!-- App/Domains/CombatDomain.cs -->
   <cwplog.ab8e4237>战斗</cwplog.ab8e4237>
   <!-- App/Domains/CommsDomain.cs -->
@@ -236,6 +229,20 @@
   <cwplog.dd59c145>时钟</cwplog.dd59c145>
   <!-- App/Reports/Reports.cs -->
   <cwplog.97b83e50>工作追踪</cwplog.97b83e50>
+  <!-- App/RoundClose.cs -->
+  <cwplog.149ccffa>路网还原</cwplog.149ccffa>
+  <cwplog.232e0f97>路线记忆</cwplog.232e0f97>
+  <cwplog.40659f6a>回合收尾</cwplog.40659f6a>
+  <cwplog.70266ab9>没有结束回合就离开，游戏没有存档：路线记忆照记，这一趟的航程和用量不记</cwplog.70266ab9>
+  <cwplog.d30660dd>航程帐</cwplog.d30660dd>
+  <cwplog.e9688893>回合结束记原处</cwplog.e9688893>
+  <cwplog.f29c3a1b>消耗纪录</cwplog.f29c3a1b>
+  <!-- App/RoundGate.cs -->
+  <cwplog.038263aa>CWP 已停用：本回合不挂 CWP 的行为修补（保留设置选单和相容修正）</cwplog.038263aa>
+  <cwplog.4696a225>CWP 已启用：修补已重新挂上（[0] 个）</cwplog.4696a225>
+  <cwplog.d9b72a2d>[0]：CWP 不插手，这一回合完全照原版；换回其他模式自动恢复</cwplog.d9b72a2d>
+  <cwplog.f69d1c2e>教学</cwplog.f69d1c2e>
+  <cwplog.fad33589>回合闸门</cwplog.fad33589>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>切换语言</cwplog.9d6d1bfc>
   <!-- App/Settings/MainMenuStore.cs -->

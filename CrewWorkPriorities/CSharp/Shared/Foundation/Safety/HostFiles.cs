@@ -18,6 +18,23 @@ namespace CrewWorkPriorities
         /// <summary>The host's CWP folder (SaveUtil.DefaultSaveFolder/ModConfigs/CrewWorkPriorities).</summary>
         public static string Root => System.IO.Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", Mod);
 
+        /// <summary>
+        /// 2.25.1: what CWP learns by itself (the routes, the enabled-mod snapshot) may be written: not from a test in an
+        /// editor, a tutorial, or an editor (CWP runs there without a session). What the player saves himself is always written.
+        /// </summary>
+        public static bool MayWrite
+        {
+            get
+            {
+                if (PlayMode.IsTest || PlayMode.IsTutorial) { return false; }
+#if SERVER
+                return true;
+#else
+                return GameMain.NetworkMember != null || GameMain.GameSession != null;
+#endif
+            }
+        }
+
         /// <summary>A path under the host's CWP folder ("logs", "cwp.log" → …/ModConfigs/CrewWorkPriorities/logs/cwp.log).</summary>
         public static string Path(params string[] parts)
         {

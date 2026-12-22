@@ -15,10 +15,10 @@
   <cwplog.abe2b2f8>（找不到）→ 停用：客戶端回報的配方（!缺 &lt;產品&gt; 照樣可用）</cwplog.abe2b2f8>
   <!-- Foundation/Compatibility/Compat.Settings.cs -->
   <cwplog.0f2d3f2c>設定同步：已綁定 cwp.cfg.get/set（LuaCs Networking）</cwplog.0f2d3f2c>
+  <cwplog.102077cd>[0] 不是房主，也沒有全部權限</cwplog.102077cd>
   <cwplog.11a55bb7>讀取</cwplog.11a55bb7>
   <cwplog.1894c931>看不懂 [0] 送來的設定[1]請求（格式不是 [2]？之後同類的不再說）</cwplog.1894c931>
   <cwplog.35721274>修改</cwplog.35721274>
-  <cwplog.b6086e31>[0] 不是房主</cwplog.b6086e31>
   <cwplog.cdfebc3e>（設定同步無法綁定：[0]）→ 停用：多人遊戲的設定視窗只能看、不能改</cwplog.cdfebc3e>
   <!-- Foundation/Compatibility/Compat.Skips.cs -->
   <cwplog.0d1ef7a2>只會縮小結果，不會把別的模組排除的人加回來</cwplog.0d1ef7a2>

@@ -1,6 +1,6 @@
 // 2.22.7 K1 (SPEC-2.22.7 §3.5, design C3/D8, §4.3; contract C0). Host only (a client never reads or writes), never in the save:
-// ModConfigs/CrewWorkPriorities/campaigns/<save>_<seed hash>/consumption.xml. File IO only at the round start and end (App
-// calls Load and Save there), never in a tick; an error is one [CWP 庫存] Problem line and the default rates.
+// ModConfigs/CrewWorkPriorities/campaigns/<save>_<seed hash>/consumption.xml. File IO only at the round start (App calls Load)
+// and with the campaign's save after its end (Close; CampaignSave), never in a tick; an error is one [CWP 庫存] Problem line and the default rates.
 // The folder's key: the save file's name (GameSession.DataPath, CampaignDataPath, SaveUtil.cs :18: SavePath, else LoadPath) and the
 // first 8 hex digits of an FNV-1a hash of the campaign map's seed (Map.Seed, Map.cs :74), so two campaigns on one save name
 // never share a history. Ref R91: Barotrauma v1.15.40.0 SaveUtil.DefaultSaveFolder (SaveUtil.cs :87), as BoardConsole.Dump uses it.
@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 消耗紀錄 (2.22.7 §3.5, &lt;StockFixes persist&gt;): units used per hour at sea per stock, smoothed per trip (APPROX A-7.1),
-    /// read at the round start and written at its end; missing or unreadable means the default rates.
+    /// read at the round start and written with the campaign's save after its end; missing or unreadable means the default rates.
     /// </summary>
     internal static class ConsumptionFile
     {
@@ -207,10 +207,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Round end (App, host only, after TripLedger.Close): this round's use at sea joins each stock's history (the rate smoothed
-        /// per trip, α 0.3) and the file is written; a round of less than 6 minutes at sea changes nothing.
+        /// Round end (App, host only): this round's use at sea, for the campaign's next save (<see cref="CampaignSave"/>); a
+        /// round of less than 6 minutes at sea changes nothing.
         /// </summary>
-        internal static void Save()
+        internal static void Close()
         {
             if (!Active || !Config.IsAuthority || !StockLedger.On) { return; }
             double hours = StockLedger.SeaHours;
@@ -223,19 +223,29 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Logistics, $"[CWP 庫存] 消耗紀錄這回合開頭讀不到，沒有覆寫（campaigns/{Path.GetFileName(folder)}/{FileName}）：這回合的用量沒記到");
                 return;
             }
+            var round = new List<(StockId Id, float Calm, float Incident)>();
+            foreach (var row in StockLedger.All)
+            {
+                if (row.Persist && Kept(row.Id)) { round.Add((row.Id, row.UsedCalm, row.UsedIncident)); }
+            }
+            CampaignSave.OnSave(() => Save(folder, round, hours));
+        }
+
+        /// <summary>The campaign was saved: the round's use joins each stock's history (the rate smoothed per trip, α 0.3) and the file is written.</summary>
+        private static void Save(string folder, List<(StockId Id, float Calm, float Incident)> round, double hours)
+        {
             long started = Perf.Begin();
             string path = Path.Combine(folder, FileName);
             try
             {
-                foreach (var row in StockLedger.All)
+                foreach (var (id, calm, incident) in round)
                 {
-                    if (!row.Persist || !Kept(row.Id)) { continue; }
-                    if (!entries.TryGetValue(row.Id, out var e)) { entries[row.Id] = e = new Entry(); }
-                    double used = row.UsedCalm + row.UsedIncident;
+                    if (!entries.TryGetValue(id, out var e)) { entries[id] = e = new Entry(); }
+                    double used = calm + incident;
                     e.Hours += hours;
                     e.Used += used;
-                    e.Calm += row.UsedCalm;
-                    e.Incident += row.UsedIncident;
+                    e.Calm += calm;
+                    e.Incident += incident;
                     e.Rate = StockMath.Smoothed(e.Rate, (float)(used / hours), Alpha);
                 }
                 Directory.CreateDirectory(folder);

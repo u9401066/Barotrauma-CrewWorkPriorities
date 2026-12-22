@@ -294,14 +294,14 @@ namespace CrewWorkPriorities
             if (snapshot == null)
             {
                 if (timedOut) { return (Text("cwpmenu.noserver", "伺服器沒有回應（可能沒裝 CWP 2.22.3 以上）"), GUIStyle.Orange); }
-                return (Text("cwpmenu.loading", "正在向伺服器讀取設定…") + (SettingsAccess.LocalMayEdit ? "" : "　" + Text("cwpmenu.readonly", "只有房主可以修改；你看到的是伺服器目前的設定")), GUIStyle.TextColorDim);
+                return (Text("cwpmenu.loading", "正在向伺服器讀取設定…") + (SettingsAccess.LocalMayEdit ? "" : "　" + Text("cwpmenu.readonly", "只有房主和有全部權限的玩家可以修改；你看到的是伺服器目前的設定")), GUIStyle.TextColorDim);
             }
             switch (snapshot.Reason)
             {
                 case "disabled": return (Text("cwpmenu.disabled", "伺服器關閉了設定選單"), GUIStyle.Orange);
-                case "noowner": return (Text("cwpmenu.noowner", "這台專用伺服器沒有房主，視窗只能看；請用伺服器主控台的 cwp_config 或直接改檔案"), GUIStyle.Orange);
+                case "noowner": return (Text("cwpmenu.noowner", "這台專用伺服器沒有房主：有全部權限的玩家可以修改，你只能看"), GUIStyle.Orange);
             }
-            if (!snapshot.MayEdit) { return (Text("cwpmenu.readonly", "只有房主可以修改；你看到的是伺服器目前的設定"), GUIStyle.Orange); }
+            if (!snapshot.MayEdit) { return (Text("cwpmenu.readonly", "只有房主和有全部權限的玩家可以修改；你看到的是伺服器目前的設定"), GUIStyle.Orange); }
             return ("", GUIStyle.TextColorNormal);
         }
 

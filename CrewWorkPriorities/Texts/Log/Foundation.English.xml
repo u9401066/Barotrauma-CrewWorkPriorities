@@ -15,10 +15,10 @@
   <cwplog.abe2b2f8> (not found) → off: the recipe a client reports (!need &lt;product&gt; still works)</cwplog.abe2b2f8>
   <!-- Foundation/Compatibility/Compat.Settings.cs -->
   <cwplog.0f2d3f2c>Settings sync: cwp.cfg.get/set bound (LuaCs Networking)</cwplog.0f2d3f2c>
+  <cwplog.102077cd>[0] is not the host and doesn't have every permission</cwplog.102077cd>
   <cwplog.11a55bb7>read</cwplog.11a55bb7>
   <cwplog.1894c931>Can't read the settings request ([1]) from [0] (not format [2]? further ones of the kind aren't mentioned)</cwplog.1894c931>
   <cwplog.35721274>write</cwplog.35721274>
-  <cwplog.b6086e31>[0] isn't the host</cwplog.b6086e31>
   <cwplog.cdfebc3e> (settings sync can't bind: [0]) → off: the settings window in multiplayer can only show, not change</cwplog.cdfebc3e>
   <!-- Foundation/Compatibility/Compat.Skips.cs -->
   <cwplog.0d1ef7a2>it only narrows the result, never brings back someone another mod ruled out</cwplog.0d1ef7a2>

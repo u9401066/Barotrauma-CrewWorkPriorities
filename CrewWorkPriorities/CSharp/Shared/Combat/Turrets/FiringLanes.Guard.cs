@@ -244,17 +244,10 @@ namespace CrewWorkPriorities
             return $"在{room}，那間通海";
         }
 
-        /// <summary>A line to one player: a server message to that client (MP), the console in single player.</summary>
+        /// <summary>A line to one player; the console when it can't reach him.</summary>
         private static void TellPlayerText(Character player, string text)
         {
-#if SERVER
-            var client = GameMain.Server?.ConnectedClients?.FirstOrDefault(c => c.Character == player);
-            if (client != null)
-            {
-                GameMain.Server.SendDirectChatMessage($"[CWP] {PhraseBook.Said(text, PlayerLanguages.Of(client))}", client, ChatMessageType.Server);
-                return;
-            }
-#endif
+            if (Compat.DirectMessage(Compat.ClientOf(player), text)) { return; }
             Log.Line($"[CWP {Tag}] → {player.Name}：{text}", Color.Orange);
         }
     }

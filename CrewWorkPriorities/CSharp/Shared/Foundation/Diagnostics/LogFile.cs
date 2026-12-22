@@ -1,7 +1,8 @@
 // 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §9.1): nothing is lost when the console shows less. Every CWP line of every level is
 // written with a timestamp to ModConfigs/CrewWorkPriorities/logs/cwp_<yyyyMMdd_HHmmss>.log: buffered, flushed at most once a
 // second (from the heartbeat; 2.22.2 review: also at round end and when the plugin is disposed, a reload or the server's
-// shutdown), one file per server start, the last 10 kept. Switch <RuntimeFixes logfile>.
+// shutdown), one file per server start, the last 10 kept. Switch <RuntimeFixes logfile>. 2.25.1: a multiplayer client writes
+// client_<…>.log, the last 3: on the host's computer it runs beside the server and used up half of the server's ten files.
 using Barotrauma;
 using System;
 using System.IO;
@@ -15,6 +16,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>How many log files are kept (the oldest are deleted when a new one starts).</summary>
         private const int Kept = 10;
+        private const int KeptClient = 3;
 
         /// <summary>The buffer is written out at least this often (milliseconds of wall clock).</summary>
         private const long FlushEvery = 1000;
@@ -24,6 +26,9 @@ namespace CrewWorkPriorities
 
         /// <summary>Lines not written yet.</summary>
         private static readonly StringBuilder buffer = new StringBuilder();
+
+        /// <summary>This is a multiplayer client (seen when a line was written: on the way out the connection is gone first).</summary>
+        private static bool client;
 
         /// <summary>This server start's file (null until the first line).</summary>
         private static string path;
@@ -53,6 +58,7 @@ namespace CrewWorkPriorities
         internal static void Write(LogLevel level, LogArea area, string text)
         {
             if (!Wanted) { return; }
+            client |= !Config.IsAuthority;
             buffer.Append(DateTime.Now.ToString("HH:mm:ss.fff")).Append(' ').Append(Letter(level)).Append(' ')
                 .Append(LogAreas.NameOf(area)).Append(' ').Append(text.Replace("\r", "").Replace("\n", "\n    ")).Append('\n');
             Lines++;
@@ -88,12 +94,13 @@ namespace CrewWorkPriorities
             buffer.Clear();
         }
 
-        /// <summary>A new file for this server start; keeps the newest <see cref="Kept"/> files (this one included).</summary>
+        /// <summary>A new file for this server start; keeps the newest <see cref="Kept"/> files of its kind (this one included).</summary>
         private static string Start()
         {
             Directory.CreateDirectory(Folder);
-            string file = Path.Combine(Folder, $"cwp_{DateTime.Now:yyyyMMdd_HHmmss}.log");
-            var old = Directory.GetFiles(Folder, "cwp_*.log").OrderByDescending(f => f, StringComparer.Ordinal).Skip(Kept - 1).ToList();
+            string kind = client ? "client_" : "cwp_";
+            string file = Path.Combine(Folder, $"{kind}{DateTime.Now:yyyyMMdd_HHmmss}.log");
+            var old = Directory.GetFiles(Folder, kind + "*.log").OrderByDescending(f => f, StringComparer.Ordinal).Skip((client ? KeptClient : Kept) - 1).ToList();
             foreach (var f in old)
             {
                 try { File.Delete(f); } catch (Exception) { /* in use by another server: kept */ }

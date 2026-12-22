@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class RouteBook
     {
         private const string FileName = "routes.xml";
-        /// <summary>A place where pushes helped is forgotten after this many rounds without one.</summary>
+        /// <summary>A place where pushes helped is forgotten after this many rounds on its sub without one.</summary>
         private const int SpotRounds = 10;
         /// <summary>Two places this near (px) are one.</summary>
         private const float SpotNear = 150f;
@@ -47,15 +47,12 @@ namespace CrewWorkPriorities
                     foreach (var e in sub.Elements("Stretch"))
                     {
                         if (!Enum.TryParse((string)e.Attribute("kind") ?? "", out Kind kind) || !Place(e, "from", out var a) || !Place(e, "to", out var b)) { continue; }
-                        float count = Number(e, "count") * Fade;
-                        if (kind == Kind.Learned && count < Forgotten) { continue; }
-                        stretches.Add(new Stretch { Kind = kind, Sub = name, A = a, B = b, Count = count });
+                        stretches.Add(new Stretch { Kind = kind, Sub = name, A = a, B = b, Count = Number(e, "count") });
                     }
                     foreach (var e in sub.Elements("Spot"))
                     {
-                        int rounds = (int)Number(e, "rounds") + 1;
-                        if (!Place(e, "at", out var at) || rounds > SpotRounds) { continue; }
-                        spots.Add(new Spot { Sub = name, At = at, Pushed = (string)e.Attribute("pushed") == "true", Pickups = (int)Number(e, "pickups"), Rounds = rounds });
+                        if (!Place(e, "at", out var at)) { continue; }
+                        spots.Add(new Spot { Sub = name, At = at, Pushed = (string)e.Attribute("pushed") == "true", Pickups = (int)Number(e, "pickups"), Rounds = (int)Number(e, "rounds") });
                     }
                 }
             }
@@ -66,6 +63,20 @@ namespace CrewWorkPriorities
                 spots.Clear();
                 Log.Problem(LogArea.Movement, $"[CWP 路網] 讀不到路線記憶（{FileName}），這回合從頭記，也不覆寫它：{e.Message}");
             }
+        }
+
+        /// <summary>
+        /// A round on this sub: what was learned about it fades once, and what faded away is forgotten. 2.25.1: only the sub
+        /// that is played (every sub's memory used to fade at every round start, also in the editor's test).
+        /// </summary>
+        private static void Age(string sub)
+        {
+            if (!aged.Add(sub)) { return; }
+            foreach (var s in stretches) { if (s.Sub == sub && s.Kind == Kind.Learned) { s.Count *= Fade; } }
+            foreach (var s in spots) { if (s.Sub == sub) { s.Rounds++; } }
+            int gone = stretches.RemoveAll(s => s.Sub == sub && s.Kind == Kind.Learned && s.Count < Forgotten) +
+                spots.RemoveAll(s => s.Sub == sub && s.Rounds > SpotRounds);
+            if (gone > 0) { dirty = true; }
         }
 
         private static bool Place(XElement e, string name, out Vector2 place)
@@ -86,6 +97,7 @@ namespace CrewWorkPriorities
         /// <summary>Writes the book; what went wrong, else null.</summary>
         private static string Save()
         {
+            if (!HostFiles.MayWrite) { return "編輯器的測試不寫路線記憶"; }
             if (!read || unreadable) { return "這回合讀不到檔案，不覆寫"; }
             if (!dirty && stretches.Count == 0 && spots.Count == 0) { return null; }
             try

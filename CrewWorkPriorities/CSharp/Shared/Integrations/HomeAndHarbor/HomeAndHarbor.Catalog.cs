@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             {
                 researchLooked = true;
                 const BindingFlags open = BindingFlags.Public | BindingFlags.NonPublic;
-                var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(ResearchType)).FirstOrDefault(t => t != null);
+                var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(ResearchType)).LastOrDefault(t => t != null);
                 managerOf = type?.GetMethod("TryGetResearchManagerForCampaign", open | BindingFlags.Static);
                 isFinished = type?.GetMethod("IsFinished", open | BindingFlags.Instance, null, new[] { typeof(Identifier) }, null);
                 if (managerOf == null || isFinished == null) { Log.Problem(LogArea.Report, "[CWP 整合] Home & Harbor：找不到研究紀錄（版本不同？），哨站用電的購買建議不檢查研究"); }

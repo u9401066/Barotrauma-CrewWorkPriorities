@@ -38,16 +38,9 @@
   <cwplog.e55a6e90>battery charging work</cwplog.e55a6e90>
   <cwplog.eba1e76f>blood bank work</cwplog.eba1e76f>
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
-  <cwplog.038263aa>CWP is off: none of its behaviour patches this round (the settings menu and the compatibility fixes stay)</cwplog.038263aa>
   <cwplog.0eccd3e5>The compatibility report comes at the start of the first round (Lua mods patch only then); cwp_compat shows it any time</cwplog.0eccd3e5>
-  <cwplog.149ccffa>waypoints put back</cwplog.149ccffa>
-  <cwplog.1eaa4c77>writing the usage record</cwplog.1eaa4c77>
-  <cwplog.232e0f97>route memory</cwplog.232e0f97>
   <cwplog.2b8b9671>reading the usage record</cwplog.2b8b9671>
-  <cwplog.4696a225>CWP is on: patches applied again ([0])</cwplog.4696a225>
   <cwplog.723583bf>Item catalogue: [0] items scanned (mods included) and sorted by what they do; cwp_catalog writes them out to check</cwplog.723583bf>
-  <cwplog.d30660dd>voyage ledger</cwplog.d30660dd>
-  <cwplog.e9688893>remembering places at round end</cwplog.e9688893>
   <!-- App/Domains/CombatDomain.cs -->
   <cwplog.ab8e4237>combat</cwplog.ab8e4237>
   <!-- App/Domains/CommsDomain.cs -->
@@ -236,6 +229,20 @@
   <cwplog.dd59c145>clock</cwplog.dd59c145>
   <!-- App/Reports/Reports.cs -->
   <cwplog.97b83e50>work tracking</cwplog.97b83e50>
+  <!-- App/RoundClose.cs -->
+  <cwplog.149ccffa>waypoints put back</cwplog.149ccffa>
+  <cwplog.232e0f97>route memory</cwplog.232e0f97>
+  <cwplog.40659f6a>end of the round</cwplog.40659f6a>
+  <cwplog.70266ab9>left without ending the round and the game wasn't saved: what was learned about the routes is kept, this trip and what it used up are not</cwplog.70266ab9>
+  <cwplog.d30660dd>voyage ledger</cwplog.d30660dd>
+  <cwplog.e9688893>remembering places at round end</cwplog.e9688893>
+  <cwplog.f29c3a1b>consumption record</cwplog.f29c3a1b>
+  <!-- App/RoundGate.cs -->
+  <cwplog.038263aa>CWP is off: none of its behaviour patches this round (the settings menu and the compatibility fixes stay)</cwplog.038263aa>
+  <cwplog.4696a225>CWP is on: patches applied again ([0])</cwplog.4696a225>
+  <cwplog.d9b72a2d>[0]: CWP stays out of it, this round is entirely vanilla; it comes back by itself in any other mode</cwplog.d9b72a2d>
+  <cwplog.f69d1c2e>tutorial</cwplog.f69d1c2e>
+  <cwplog.fad33589>round gate</cwplog.fad33589>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>switching language</cwplog.9d6d1bfc>
   <!-- App/Settings/MainMenuStore.cs -->

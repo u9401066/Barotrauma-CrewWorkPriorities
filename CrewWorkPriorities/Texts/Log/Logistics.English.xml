@@ -383,6 +383,8 @@
   <cwplog.d9b3bd17>hauling [0][1]</cwplog.d9b3bd17>
   <cwplog.e66416a9>[0] goes to [1] [2] for salvage: [3] ([4]; put into [5])</cwplog.e66416a9>
   <cwplog.f098cf2c>, carries the heavy suit in hand</cwplog.f098cf2c>
+  <!-- Logistics/Stock/CampaignSave.cs -->
+  <cwplog.eca756ad>campaign records</cwplog.eca756ad>
   <!-- Logistics/Stock/ConsumptionFile.cs -->
   <cwplog.17639f53>The use record couldn't be read at the start of the round and wasn't overwritten (campaigns/[0]/[1]): this round's use isn't recorded</cwplog.17639f53>
   <cwplog.4b94acb2>Can't write the use record (campaigns/[0]/[1]): this round's use isn't recorded ([2])</cwplog.4b94acb2>

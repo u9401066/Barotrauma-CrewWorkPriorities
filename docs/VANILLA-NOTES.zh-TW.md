@@ -182,7 +182,7 @@ flowchart TD
   `TryArm` 會讓進攻中的 bot 去拿別的武器，所以弱的近戰武器只能在近距離幫忙。
 - **在我們船上的 Team2 人類不算友方**：`SpotEnemies`／`ReportProblems` 一看到就加戰鬥（沒有戰鬥在跑時，對每個看得到的入侵者加 Offensive 或 Defensive）。
 - **`Submarine.MainSubs[1]` 不只是 PvP**（1.15.40）：`SubmarineEncounterMission` 在那一格空著時把敵船設成 `Submarine.AnotherMainSub`（＝`MainSubs[1]`），
-  所以「有第二艘主船」也可能是敵船任務。PvP 要看遊戲模式（`PvPMode` 是 internal；它的預設 `GameModePreset.PvP`）。2.22.0.1（`<CombatFixes encounterteam>`）。
+  所以「有第二艘主船」也可能是敵船任務。PvP 要看遊戲模式（`PvPMode` 是 internal；它的預設 `GameModePreset.PvP`）。
 - **牆段沒打穿之前擋得住子彈**（1.15.40）：`Structure.SectionBodyDisabled` 是 `damage >= MaxHealth`；`UpdateSections` 為其他每一段建碰撞體，
   所以漏水的牆段（損傷 10% 起就有破洞，`SectionIsLeaking`，最多開到 0.75）照樣擋子彈。子彈碰到船體時會在那一點找牆或物品的碰撞體
   （`Projectile.ShouldIgnoreSubmarineCollision`），找不到才穿過去：整段打穿的地方，或在船殼外。電磁槍矢打到東西就消失。
@@ -531,7 +531,7 @@ flowchart TD
   統一文字大小並重算外框高度。`CreateButton` 把 `PauseMenuOpen` 設成 false，不經過 `TogglePauseMenu`。
 - **LuaCs 網路**：`Receive(id, callback)` 存成 `netReceives[id] = callback`，同一個 id 再綁一次是取代，不是多一個；處理函式丟出的例外由
   `HandleNetMessage` 接住；伺服器端從 `ConnectedClients` 找送出的人，所以不會是 null。
-- **房主。** `GameServer.OwnerConnection` 是自己開房的那個玩家的連線；專用伺服器沒有（CWP 的設定對每個玩家都只能看）。玩家端看的是
+- **房主。** `GameServer.OwnerConnection` 是自己開房的那個玩家的連線；專用伺服器沒有（CWP 這時接受有全部權限的玩家，`ClientPermissions.All`）。玩家端看的是
   `GameClient.IsServerOwner`。
 - **水壓。** 房間滿了、`LethalPressure` 到門檻就會壓死人；沒保護的角色 `PressureTimer` 上升，過了 `PressureKillDelay` 就死。密封的潛水衣
   算 `IsProtectedFromPressure`。
@@ -682,6 +682,23 @@ flowchart TD
   `AIObjectiveCleanupItems.IsValidTarget`。（Ref R240）
 - **兩手拿滿東西照樣能爬梯、開門**：`BothHandsDisabled` 是被銬住或沒有手。（Ref R243）
 - **Home & Harbor 閒著的居民**：閒晃的優先度是 1，他職業最弱的自主工作大約 1.5（59 × 49.5 % × 0.05）；指派的工作站是另外一個命令。（Ref R244）
+
+## 模式和回合的結束（2.25.1）
+
+- **LuaCs 從大廳、回合或編輯器開始才執行模組**（LuaCs 1.0.125 `LuaCsSetup.OnScreenSelected`）。教學和快速開始先呼叫 `StartRound`、再選遊戲畫面，
+  所以模組收不到那一回合的 `roundStart`；單人戰役（新開或讀檔）在回合之前就啟動模組。
+- **單人遊戲的回合可以不經過 `EndRound` 就結束。** 「儲存並離開」和「離開」走 `GameMain.QuitToMainMenu(bool)`，存檔後丟掉整個 session，沒有
+  `roundEnd`。輸掉的回合則會觸發兩次：全滅時的 `EndRound`，接著是 `LoadPreviousSave`。
+- **戰役什麼時候存檔。** 有人活著、前往下一個關卡時，在 `EndRound` 之後；單人遊戲的「儲存並離開」；伺服器的 `SaveAndQuitRound`（暫停選單的「儲存並回大廳」，
+  只有在友善前哨站）。選單單純的「結束回合」、輸掉的回合、「離開」、關掉遊戲都不存。伺服器在回合開始途中也會存一次（`StartGame`，第一次生成船員 bot 時），
+  載入戰役時也會寫一次（`isSavingOnLoading`）。
+- **自己開房的玩家離開或關掉遊戲，不會結束回合。** `GameClient.OnClientPeerDisconnect` 請伺服器程式關閉（`ChildServerRelay.AttemptGracefulShutDown`），
+  等 2 秒後強制結束；伺服器下一次更新時呼叫 `GameMain.CloseServer` → `GameServer.Quit`，沒有 `EndRound`、也不存檔。「exit」和「restart」也是同一條路。
+- **單人遊戲的聊天框會丟掉「;」前面的字**（`CrewManager` 的 `OnEnterMessage`、`GetChatMessageCommand`：當成無線電或私訊指令），所以 LuaCs 的 `chatMessage`
+  收到的那一行沒有前面的名字；原本打的那一行是 `ChatBox.ChatManager.messageList` 最新的一筆（索引 1）。單人遊戲的這個事件沒有 client，
+  而且每一行進聊天框的都會觸發，bot 說的也是。
+- **`GameSession.StartRound` 會重算每種病症的治療清單**（`AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities`），也在這時擺放物品；補丁在這裡加的東西
+  整個回合都在，所以「這一回合沒有 CWP」要在它之前決定。
 
 ## 伺服器
 

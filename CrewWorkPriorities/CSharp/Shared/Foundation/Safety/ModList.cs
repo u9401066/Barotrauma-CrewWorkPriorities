@@ -52,7 +52,8 @@ namespace CrewWorkPriorities
         {
             // 2.22.2 review (runtime-5): only where CWP acts (the server, single player); a client with CWP wrote its own
             // snapshot over the server's (one machine shares the save folder) and could print the server's missing mods.
-            if (taken || !Fixes.SafetyModList.On || !Config.IsAuthority) { return; }
+            // 2.25.1: not in an editor or its test either: it would become "last time" and hide what is missing from the save.
+            if (taken || !Fixes.SafetyModList.On || !Config.IsAuthority || !HostFiles.MayWrite) { return; }
             taken = true;
             try
             {

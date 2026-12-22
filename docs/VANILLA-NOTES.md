@@ -242,7 +242,7 @@ flowchart TD
   Defensive for every visible intruder when no combat runs).
 - **`Submarine.MainSubs[1]` isn't only PvP** (1.15.40). `SubmarineEncounterMission` sets `Submarine.AnotherMainSub`
   (= `MainSubs[1]`) to its enemy sub when the slot is free, so "a second main sub" also means an enemy-sub mission. PvP is
-  the game mode (`PvPMode`, internal; its preset `GameModePreset.PvP`). 2.22.0.1 (`<CombatFixes encounterteam>`).
+  the game mode (`PvPMode`, internal; its preset `GameModePreset.PvP`).
 - **A wall section stops a projectile until it is destroyed** (1.15.40). `Structure.SectionBodyDisabled` is
   `damage >= MaxHealth`; `UpdateSections` builds a collision body for every other section, so a leaking section (a gap
   from 10 % damage, `SectionIsLeaking`, open up to 0.75) still blocks shots. A projectile that touches the sub's body
@@ -722,7 +722,7 @@ been seen in the game yet.
   the handler instead of adding one; a handler's exception is caught by `HandleNetMessage`; on the server the sender is
   looked up in `ConnectedClients`, so it is never null.
 - **The owner.** `GameServer.OwnerConnection` is the connection of the player who started a listen server; a dedicated
-  server has none (CWP's settings are then read-only for every client). `GameClient.IsServerOwner` is the client's view.
+  server has none (CWP then takes a client with every permission, `ClientPermissions.All`). `GameClient.IsServerOwner` is the client's view.
 - **Pressure.** A room crushes when it is full and its `LethalPressure` reaches the threshold; an unprotected character's
   `PressureTimer` then rises and kills after `PressureKillDelay`. `IsProtectedFromPressure` covers a sealed suit.
 - **`Door.lastUser` is set only by `ToggleState` and the "toggle" input of `ReceiveSignal`.** "set_state" (many subs'
@@ -923,6 +923,29 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 - **Both hands full doesn't stop a character from climbing or opening doors:** `BothHandsDisabled` is locked or lost hands. (Ref R243)
 - **An idle Home & Harbor resident ranks idling at 1** and its weakest autonomous objective at about 1.5 (59 × 49.5 % × 0.05); an
   assigned workstation is an order on top. (Ref R244)
+
+## Modes and the end of a round (2.25.1)
+
+- **LuaCs runs a mod only from a lobby, a round or an editor on** (LuaCs 1.0.125 `LuaCsSetup.OnScreenSelected`). A tutorial
+  and the quick start call `StartRound` first and select the game screen after, so a mod gets no `roundStart` for that
+  round; a new or loaded single-player campaign starts the mods before its round.
+- **A single-player round can end without `EndRound`.** Save & Quit and Quit go through `GameMain.QuitToMainMenu(bool)`,
+  which saves and drops the session; no `roundEnd`. A lost round fires it twice: `EndRound` at the game over, then
+  `LoadPreviousSave`.
+- **When the campaign is saved.** After `EndRound` on the way to the next level with someone alive, by single player's Save &
+  Quit, and by the server's `SaveAndQuitRound` (the pause menu's "Save & Quit to lobby", friendly outpost only). Never by
+  the menu's plain End Round, a lost round, Quit, or closing the game. The server also saves while a round starts
+  (`StartGame`, when it has just made the crew's bots), and loading a campaign writes it once (`isSavingOnLoading`).
+- **A hosting player who quits or closes the game ends no round.** `GameClient.OnClientPeerDisconnect` asks the server
+  process to shut down (`ChildServerRelay.AttemptGracefulShutDown`), waits 2 s and kills it; the server's next update calls
+  `GameMain.CloseServer` → `GameServer.Quit`, without `EndRound` and without a save. "exit" and "restart" go the same way.
+- **Single player's chat box drops what stands before a ";"** (`CrewManager`'s `OnEnterMessage`, `GetChatMessageCommand`: a
+  radio or private-message command), so a line reaches LuaCs's `chatMessage` without the name in front; the typed line is
+  the newest in `ChatBox.ChatManager.messageList` (index 1). There the event has no client, and it fires for every line
+  put into the box, the bots' too.
+- **`GameSession.StartRound` refreshes every affliction's treatment list** (`AfflictionPrefab.
+  LoadAllEffectsAndTreatmentSuitabilities`) and places the items; what a patch adds there stays for the whole round, so a
+  round without CWP has to be decided before it.
 
 ## Server
 

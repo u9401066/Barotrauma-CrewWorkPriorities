@@ -35,7 +35,8 @@ flowchart LR
   drones). Never from someone else's hands, never cargo-mission items or store goods, and never from an outpost, except
   for the upkeep of the crew's own outpost (section 10).
 - The bots' decisions run where the bots are simulated: on the server, or in single player. The repairs of broken
-  definitions (section 9: protections, skill bonuses) run on every machine with CWP, so a client's tooltips show the
+  definitions (section 9: protections, skill bonuses) run on every machine with CWP (not in PvP or a
+  tutorial, which CWP leaves alone), so a client's tooltips show the
   repaired values; only the extinguisher's added effect is server-side.
 
 ## 1. Medical items

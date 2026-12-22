@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Networking;
 using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
@@ -18,8 +19,8 @@ namespace CrewWorkPriorities
 
         private const string Usage = "cwp_route list（清單）、block（封掉你站的那一段）、unblock [編號]（清掉那一段）、link（把你身邊最近兩個沒相連的路點接起來）、clear（清掉這艘船的全部）";
 
-        /// <summary>The console command; its answer.</summary>
-        internal static string Command(string args)
+        /// <summary>The console command, sent by <paramref name="sender"/> (null: typed at the host); its answer.</summary>
+        internal static string Command(string args, Client sender = null)
         {
             if (!On) { return "[CWP 路網] <SelfRescue routes> 關著"; }
             if (Submarine.MainSub == null || !resolved) { return "[CWP 路網] 回合開始幾秒後才能用"; }
@@ -29,9 +30,9 @@ namespace CrewWorkPriorities
             string answer = verb switch
             {
                 "list" => List(),
-                "block" => Block(),
-                "unblock" => Unblock(number),
-                "link" => Link(),
+                "block" => Block(sender),
+                "unblock" => Unblock(number, sender),
+                "link" => Link(sender),
                 "clear" => Clear(),
                 _ => Usage
             };
@@ -71,10 +72,10 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>The host's character aboard one of our subs; else why not.</summary>
-        private static Character Standing(out string why)
+        /// <summary>The character of who asks, aboard one of our subs; else why not.</summary>
+        private static Character Standing(Client sender, out string why)
         {
-            var c = HomeLoop.HostCharacter();
+            var c = HomeLoop.Asker(sender);
             why = c == null ? "找不到你的角色" : c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine) ? "要站在我們的船裡" : null;
             return why == null ? c : null;
         }
@@ -88,9 +89,9 @@ namespace CrewWorkPriorities
             return Vector2.Distance(p, a.WorldPosition + ab * t);
         }
 
-        private static string Block()
+        private static string Block(Client sender)
         {
-            if (Standing(out string why) is not Character c) { return why; }
+            if (Standing(sender, out string why) is not Character c) { return why; }
             WayPoint from = null, to = null;
             float nearest = Here;
             foreach (var a in Points(c.Submarine))
@@ -110,9 +111,9 @@ namespace CrewWorkPriorities
             return Add(Kind.Block, from, to);
         }
 
-        private static string Link()
+        private static string Link(Client sender)
         {
-            if (Standing(out string why) is not Character c) { return why; }
+            if (Standing(sender, out string why) is not Character c) { return why; }
             var near = Points(c.Submarine).Select(w => (Point: w, Away: Vector2.Distance(w.WorldPosition, c.WorldPosition)))
                 .Where(p => p.Away < LinkMost).OrderBy(p => p.Away).Take(12).ToList();
             // The two nearest that aren't linked yet and see each other (never through a wall or a shut door).
@@ -135,12 +136,12 @@ namespace CrewWorkPriorities
             return Changed($"記下了：{Words(s)}");
         }
 
-        private static string Unblock(string number)
+        private static string Unblock(string number, Client sender)
         {
             var ours = Ours();
             Stretch s = null;
             if (int.TryParse(number, out int n)) { s = n >= 1 && n <= ours.Count ? ours[n - 1] : null; }
-            else if (Standing(out string why) is Character c)
+            else if (Standing(sender, out string why) is Character c)
             {
                 s = ours.Where(x => x.From != null && x.To != null && DistanceTo(c.WorldPosition, x.From, x.To) < Here)
                     .OrderBy(x => DistanceTo(c.WorldPosition, x.From, x.To)).FirstOrDefault();

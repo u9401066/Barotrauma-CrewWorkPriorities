@@ -117,9 +117,9 @@ namespace CrewWorkPriorities
             if (server != null)
             {
                 var owner = server.OwnerConnection;
-                var wrong = server.ConnectedClients.Where(c => (owner == null || c.Connection != owner) && SettingsAccess.MayEdit(c))
-                    .Select(c => $"設定選單：{c.Name} 不是房主卻可以改設定（房主 {(owner == null ? "沒有" : "有")}）").ToList();
-                Sweep("設定選單 只有房主可以改設定", wrong, server.ConnectedClients.Count, "個客戶端");
+                var wrong = server.ConnectedClients.Where(c => (owner == null || c.Connection != owner) && !c.HasPermission(Barotrauma.Networking.ClientPermissions.All) && SettingsAccess.MayEdit(c))
+                    .Select(c => $"設定選單：{c.Name} 不是房主也沒有全部權限，卻可以改設定（房主 {(owner == null ? "沒有" : "有")}）").ToList();
+                Sweep("設定選單 只有房主和有全部權限的玩家可以改設定", wrong, server.ConnectedClients.Count, "個客戶端");
                 return;
             }
 #endif

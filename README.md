@@ -304,7 +304,7 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 
 - **The window:** press ESC. The pause menu has a **CWP Settings** (CWP 設定) button under vanilla's Settings. It has tabs
   per system and a search, and the labels are in your game language. Changes wait until Apply. In multiplayer only the
-  host can change settings; a dedicated server's window is read-only (use `cwp_config` on its console).
+  host and players with every permission can change settings; on a dedicated server also `cwp_config` in its console.
 - **Presets:** 原版 (vanilla: from the next round CWP's behaviour is off), 平衡 (balanced: the shipped values), 全自動
   (autonomy: balanced plus salvage and combat gear at the alarm). The previous file is kept as `settings.prev.xml`
   (`cwp_config preset prev`).

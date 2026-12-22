@@ -383,6 +383,8 @@
   <cwplog.d9b3bd17>搬运[0][1]</cwplog.d9b3bd17>
   <cwplog.e66416a9>[0] 去[1] [2] 拾回：[3]（[4]；收进 [5]）</cwplog.e66416a9>
   <cwplog.f098cf2c>，重潜水服用手拿</cwplog.f098cf2c>
+  <!-- Logistics/Stock/CampaignSave.cs -->
+  <cwplog.eca756ad>战役纪录</cwplog.eca756ad>
   <!-- Logistics/Stock/ConsumptionFile.cs -->
   <cwplog.17639f53>消耗纪录这回合开头读不到，没有覆写（campaigns/[0]/[1]）：这回合的用量没记到</cwplog.17639f53>
   <cwplog.4b94acb2>写不出消耗纪录（campaigns/[0]/[1]）：这回合的用量没记到（[2]）</cwplog.4b94acb2>

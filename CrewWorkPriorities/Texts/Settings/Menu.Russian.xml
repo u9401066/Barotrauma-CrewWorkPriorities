@@ -4,10 +4,10 @@
   <cwpmenu.button>Настройки CWP</cwpmenu.button>
   <cwpmenu.title>CWP [version]: настройки</cwpmenu.title>
   <cwpmenu.search>Поиск</cwpmenu.search>
-  <cwpmenu.readonly>Менять их может только хост; здесь показаны текущие настройки сервера</cwpmenu.readonly>
+  <cwpmenu.readonly>Менять их могут только хост и игроки со всеми правами; здесь показаны текущие настройки сервера</cwpmenu.readonly>
   <cwpmenu.noserver>Сервер не ответил (возможно, там нет CWP 2.22.3 или новее)</cwpmenu.noserver>
   <cwpmenu.disabled>На сервере окно настроек отключено</cwpmenu.disabled>
-  <cwpmenu.noowner>У этого выделенного сервера нет владельца, поэтому окно только для просмотра; используйте cwp_config в консоли сервера или отредактируйте файл</cwpmenu.noowner>
+  <cwpmenu.noowner>У этого выделенного сервера нет владельца: менять настройки могут игроки со всеми правами, вам доступен только просмотр</cwpmenu.noowner>
   <cwpmenu.loading>Загрузка настроек с сервера…</cwpmenu.loading>
   <cwpmenu.bindfail>Не удалось запустить синхронизацию настроек: [why]</cwpmenu.bindfail>
   <cwpmenu.versions>На сервере CWP [server], у вас [mine]</cwpmenu.versions>
@@ -61,7 +61,7 @@
   <cwpmenu.result.reset>Возвращено к исходным значениям: [n].</cwpmenu.result.reset>
   <cwpmenu.result.preset>Применен набор «[name]» (изменено: [n]).</cwpmenu.result.preset>
   <cwpmenu.result.prev>Возвращены предыдущие настройки (изменено: [n]).</cwpmenu.result.prev>
-  <cwpmenu.result.notowner>Менять настройки может только хост.</cwpmenu.result.notowner>
+  <cwpmenu.result.notowner>Менять настройки могут только хост и игроки со всеми правами.</cwpmenu.result.notowner>
   <cwpmenu.result.malformed>Сервер не смог прочитать запрос (у вас и у сервера разные версии CWP?)</cwpmenu.result.malformed>
   <cwpmenu.result.badfile>Не удалось прочитать settings.xml, поэтому ничего не записано; сначала исправьте или удалите его.</cwpmenu.result.badfile>
   <cwpmenu.result.nothing>Ни одна настройка не применена.</cwpmenu.result.nothing>

@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
         /// <summary>The mod-safety checks.</summary>
         private static void SafetySmoke()
         {
-            if (Fixes.SafetyModList.On)
+            if (Fixes.SafetyModList.On && HostFiles.MayWrite)
             {
                 string file = Path.Combine(ModList.Folder, "enabled.xml");
                 Check("模組安全 模組清單快照寫了", ModList.Taken && File.Exists(file), file);

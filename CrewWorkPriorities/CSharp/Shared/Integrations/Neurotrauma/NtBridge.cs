@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
                 if (!looked)
                 {
                     looked = true;
-                    assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Neurotrauma");
+                    // The last one: after LuaCs reloaded its mods the one before may still be in memory, and nothing runs it.
+                    assembly = AppDomain.CurrentDomain.GetAssemblies().LastOrDefault(a => a.GetName().Name == "Neurotrauma");
                 }
                 return assembly;
             }

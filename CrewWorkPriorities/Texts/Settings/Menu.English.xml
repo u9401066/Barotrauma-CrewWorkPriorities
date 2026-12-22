@@ -4,10 +4,10 @@
   <cwpmenu.button>CWP Settings</cwpmenu.button>
   <cwpmenu.title>CWP [version] Settings</cwpmenu.title>
   <cwpmenu.search>Search</cwpmenu.search>
-  <cwpmenu.readonly>Only the host can change these; you are seeing the server's current settings</cwpmenu.readonly>
+  <cwpmenu.readonly>Only the host and players with every permission can change these; you are seeing the server's current settings</cwpmenu.readonly>
   <cwpmenu.noserver>The server did not answer (it may not run CWP 2.22.3 or later)</cwpmenu.noserver>
   <cwpmenu.disabled>The server has the settings window turned off</cwpmenu.disabled>
-  <cwpmenu.noowner>This dedicated server has no owner, so the window is read-only; use cwp_config in the server console or edit the file</cwpmenu.noowner>
+  <cwpmenu.noowner>This dedicated server has no owner: players with every permission can change these, you can only look</cwpmenu.noowner>
   <cwpmenu.loading>Loading settings from the server…</cwpmenu.loading>
   <cwpmenu.bindfail>Settings sync could not bind: [why]</cwpmenu.bindfail>
   <cwpmenu.versions>The server runs CWP [server], you run [mine]</cwpmenu.versions>
@@ -61,7 +61,7 @@
   <cwpmenu.result.reset>[n] settings are back to their shipped values.</cwpmenu.result.reset>
   <cwpmenu.result.preset>Applied the preset "[name]" ([n] changed).</cwpmenu.result.preset>
   <cwpmenu.result.prev>Swapped back to the previous settings ([n] changed).</cwpmenu.result.prev>
-  <cwpmenu.result.notowner>Only the host can change settings.</cwpmenu.result.notowner>
+  <cwpmenu.result.notowner>Only the host and players with every permission can change settings.</cwpmenu.result.notowner>
   <cwpmenu.result.malformed>The server could not read this request (do you and the server run different CWP versions?)</cwpmenu.result.malformed>
   <cwpmenu.result.badfile>settings.xml could not be read, so nothing was written; fix or delete it first.</cwpmenu.result.badfile>
   <cwpmenu.result.nothing>No setting was applied.</cwpmenu.result.nothing>

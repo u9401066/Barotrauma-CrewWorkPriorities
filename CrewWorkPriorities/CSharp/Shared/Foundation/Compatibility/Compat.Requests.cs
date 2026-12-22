@@ -41,16 +41,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A private server message to one client (the parse and match errors, the help, the status). False when it can't be
-        /// sent (no client, not the server build, no server running).
+        /// A private message to one player (the parse and match errors, the help, the status, a question): a server message to his
+        /// client; in single player (2.25.1), where there is none, a line in his chat box. False when it can't be shown.
         /// </summary>
         public static bool DirectMessage(Client client, string text)
         {
-            if (client == null || string.IsNullOrEmpty(text)) { return false; }
+            if (string.IsNullOrEmpty(text)) { return false; }
 #if SERVER
             try
             {
-                if (GameMain.Server == null) { return false; }
+                if (client == null || GameMain.Server == null) { return false; }
                 GameMain.Server.SendDirectChatMessage(PhraseBook.Said(text, Languages.OfClient?.Invoke(client)), client, ChatMessageType.Server);
                 return true;
             }
@@ -60,7 +60,14 @@ namespace CrewWorkPriorities
                 return false;
             }
 #else
-            return false;
+            if (GameMain.NetworkMember != null || GameMain.GameSession?.CrewManager?.ChatBox == null) { return false; }
+            // After this frame: the line it answers is on its way into the chat box.
+            CoroutineManager.Invoke(() =>
+            {
+                try { GameMain.GameSession?.CrewManager?.AddSinglePlayerChatMessage("", PhraseBook.Said(text), ChatMessageType.Server, null); }
+                catch (Exception e) { ModLog.Error("Compat.DirectMessage", e); }
+            });
+            return true;
 #endif
         }
 

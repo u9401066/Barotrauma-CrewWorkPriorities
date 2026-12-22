@@ -4,10 +4,10 @@
   <cwpmenu.button>CWP設定</cwpmenu.button>
   <cwpmenu.title>CWP [version] 設定</cwpmenu.title>
   <cwpmenu.search>検索</cwpmenu.search>
-  <cwpmenu.readonly>変更できるのはホストだけです。表示しているのはサーバーの現在の設定です</cwpmenu.readonly>
+  <cwpmenu.readonly>変更できるのはホストと、すべての権限を持つプレイヤーだけです。表示しているのはサーバーの現在の設定です</cwpmenu.readonly>
   <cwpmenu.noserver>サーバーから応答がありません（CWP 2.22.3以降が動いていない可能性があります）</cwpmenu.noserver>
   <cwpmenu.disabled>サーバーで設定ウィンドウがオフになっています</cwpmenu.disabled>
-  <cwpmenu.noowner>この専用サーバーにはオーナーがいないため、ウィンドウは閲覧専用です。サーバーコンソールの cwp_config を使うか、ファイルを編集してください</cwpmenu.noowner>
+  <cwpmenu.noowner>この専用サーバーにはオーナーがいません。すべての権限を持つプレイヤーが変更できます。あなたは閲覧のみです</cwpmenu.noowner>
   <cwpmenu.loading>サーバーから設定を読み込み中…</cwpmenu.loading>
   <cwpmenu.bindfail>設定の同期を初期化できませんでした：[why]</cwpmenu.bindfail>
   <cwpmenu.versions>サーバーのCWPは[server]、あなたのCWPは[mine]です</cwpmenu.versions>
@@ -61,7 +61,7 @@
   <cwpmenu.result.reset>[n]件の設定を初期値に戻しました。</cwpmenu.result.reset>
   <cwpmenu.result.preset>プリセット「[name]」を適用しました（[n]件変更）。</cwpmenu.result.preset>
   <cwpmenu.result.prev>前回の設定に入れ替えました（[n]件変更）。</cwpmenu.result.prev>
-  <cwpmenu.result.notowner>設定を変更できるのはホストだけです。</cwpmenu.result.notowner>
+  <cwpmenu.result.notowner>設定を変更できるのはホストと、すべての権限を持つプレイヤーだけです。</cwpmenu.result.notowner>
   <cwpmenu.result.malformed>サーバーがこのリクエストを読み取れませんでした（あなたとサーバーでCWPのバージョンが違いませんか？）</cwpmenu.result.malformed>
   <cwpmenu.result.badfile>settings.xml を読み取れなかったため、何も書き込みませんでした。先に修正するか削除してください。</cwpmenu.result.badfile>
   <cwpmenu.result.nothing>適用された設定はありません。</cwpmenu.result.nothing>

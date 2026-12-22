@@ -94,14 +94,14 @@ namespace CrewWorkPriorities
                 }
             }
             Check("敵我：Sides 和原版 IsFriendly 一致（倒地、寵物、上銬、友善 NPC 是列出的例外）", wrong.Count == 0, string.Join("；", wrong.Take(6)));
-            if (OurTeam.IsPvP || OurTeam.Team != CharacterTeamType.Team1) { return; }
+            if (OurTeam.Team != CharacterTeamType.Team1) { return; }
             var team2 = Character.CharacterList.Where(c => !c.Removed && c.TeamID == CharacterTeamType.Team2 && Sides.IsCrew(c)).Select(c => c.Name).ToList();
-            Check("敵我：非 PvP 時 Team2 不算船員", team2.Count == 0, string.Join("、", team2.Take(6)));
+            Check("敵我：Team2 不算船員", team2.Count == 0, string.Join("、", team2.Take(6)));
         }
 
         /// <summary>
         /// §19.2: everyone in a room of a home sub is at Home; a character in no room is in the Water; an enemy vessel's team
-        /// is never ours, and in PvP there is none (C24).
+        /// is never ours.
         /// </summary>
         private static void PlaceCheck()
         {
@@ -117,10 +117,9 @@ namespace CrewWorkPriorities
             foreach (var sub in Submarine.Loaded)
             {
                 if (sub == null || !Sides.IsEnemyVessel(sub)) { continue; }
-                if (OurTeam.IsPvP) { wrong.Add($"PvP 卻有敵船 {sub.Info?.Name}"); }
                 if (sub.TeamID == OurTeam.Team) { wrong.Add($"敵船 {sub.Info?.Name} 是我們的隊伍 {sub.TeamID}"); }
             }
-            Check("地點：自己船上是 Home、船外是 Water；敵船不是我們的隊伍，PvP 沒有敵船", wrong.Count == 0, string.Join("；", wrong.Take(6)));
+            Check("地點：自己船上是 Home、船外是 Water；敵船不是我們的隊伍", wrong.Count == 0, string.Join("；", wrong.Take(6)));
         }
     }
 }

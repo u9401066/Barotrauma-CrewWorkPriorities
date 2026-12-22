@@ -4,10 +4,10 @@
   <cwpmenu.button>CWP 设置</cwpmenu.button>
   <cwpmenu.title>CWP [version] 设置</cwpmenu.title>
   <cwpmenu.search>搜索</cwpmenu.search>
-  <cwpmenu.readonly>只有房主可以修改；你看到的是服务器当前的设置</cwpmenu.readonly>
+  <cwpmenu.readonly>只有房主和有全部权限的玩家可以修改；你看到的是服务器当前的设置</cwpmenu.readonly>
   <cwpmenu.noserver>服务器没有响应（可能没装 CWP 2.22.3 以上）</cwpmenu.noserver>
   <cwpmenu.disabled>服务器关闭了设置菜单</cwpmenu.disabled>
-  <cwpmenu.noowner>这台专用服务器没有房主，窗口只能看；请用服务器控制台的 cwp_config 或直接改文件</cwpmenu.noowner>
+  <cwpmenu.noowner>这台专用服务器没有房主：有全部权限的玩家可以修改，你只能看</cwpmenu.noowner>
   <cwpmenu.loading>正在向服务器读取设置…</cwpmenu.loading>
   <cwpmenu.bindfail>设置同步无法绑定：[why]</cwpmenu.bindfail>
   <cwpmenu.versions>服务器的 CWP 是 [server]，你的是 [mine]</cwpmenu.versions>
@@ -61,7 +61,7 @@
   <cwpmenu.result.reset>[n] 项设置回到出厂值。</cwpmenu.result.reset>
   <cwpmenu.result.preset>已应用预设组合「[name]」（改了 [n] 项）。</cwpmenu.result.preset>
   <cwpmenu.result.prev>已换回上一份设置（改了 [n] 项）。</cwpmenu.result.prev>
-  <cwpmenu.result.notowner>只有房主可以修改设置。</cwpmenu.result.notowner>
+  <cwpmenu.result.notowner>只有房主和有全部权限的玩家可以修改设置。</cwpmenu.result.notowner>
   <cwpmenu.result.malformed>服务器看不懂这个请求（你和服务器的 CWP 版本不同？）</cwpmenu.result.malformed>
   <cwpmenu.result.badfile>settings.xml 读不懂，没有写入；先修好或删掉它。</cwpmenu.result.badfile>
   <cwpmenu.result.nothing>没有应用任何设置。</cwpmenu.result.nothing>

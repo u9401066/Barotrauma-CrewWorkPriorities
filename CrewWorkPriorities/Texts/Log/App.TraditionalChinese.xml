@@ -38,16 +38,9 @@
   <cwplog.e55a6e90>電池充電工作</cwplog.e55a6e90>
   <cwplog.eba1e76f>血庫工作</cwplog.eba1e76f>
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
-  <cwplog.038263aa>CWP 已停用：本回合不掛 CWP 的行為修補（保留設定選單和相容修正）</cwplog.038263aa>
   <cwplog.0eccd3e5>相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看</cwplog.0eccd3e5>
-  <cwplog.149ccffa>路網還原</cwplog.149ccffa>
-  <cwplog.1eaa4c77>消耗紀錄寫入</cwplog.1eaa4c77>
-  <cwplog.232e0f97>路線記憶</cwplog.232e0f97>
   <cwplog.2b8b9671>消耗紀錄讀取</cwplog.2b8b9671>
-  <cwplog.4696a225>CWP 已啟用：修補已重新掛上（[0] 個）</cwplog.4696a225>
   <cwplog.723583bf>物品目錄：掃描 [0] 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查</cwplog.723583bf>
-  <cwplog.d30660dd>航程帳</cwplog.d30660dd>
-  <cwplog.e9688893>回合結束記原處</cwplog.e9688893>
   <!-- App/Domains/CombatDomain.cs -->
   <cwplog.ab8e4237>戰鬥</cwplog.ab8e4237>
   <!-- App/Domains/CommsDomain.cs -->
@@ -236,6 +229,20 @@
   <cwplog.dd59c145>時鐘</cwplog.dd59c145>
   <!-- App/Reports/Reports.cs -->
   <cwplog.97b83e50>工作追蹤</cwplog.97b83e50>
+  <!-- App/RoundClose.cs -->
+  <cwplog.149ccffa>路網還原</cwplog.149ccffa>
+  <cwplog.232e0f97>路線記憶</cwplog.232e0f97>
+  <cwplog.40659f6a>回合收尾</cwplog.40659f6a>
+  <cwplog.70266ab9>沒有結束回合就離開，遊戲沒有存檔：路線記憶照記，這一趟的航程和用量不記</cwplog.70266ab9>
+  <cwplog.d30660dd>航程帳</cwplog.d30660dd>
+  <cwplog.e9688893>回合結束記原處</cwplog.e9688893>
+  <cwplog.f29c3a1b>消耗紀錄</cwplog.f29c3a1b>
+  <!-- App/RoundGate.cs -->
+  <cwplog.038263aa>CWP 已停用：本回合不掛 CWP 的行為修補（保留設定選單和相容修正）</cwplog.038263aa>
+  <cwplog.4696a225>CWP 已啟用：修補已重新掛上（[0] 個）</cwplog.4696a225>
+  <cwplog.d9b72a2d>[0]：CWP 不插手，這一回合完全照原版；換回其他模式自動恢復</cwplog.d9b72a2d>
+  <cwplog.f69d1c2e>教學</cwplog.f69d1c2e>
+  <cwplog.fad33589>回合閘門</cwplog.fad33589>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>切換語言</cwplog.9d6d1bfc>
   <!-- App/Settings/MainMenuStore.cs -->

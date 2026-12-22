@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
                 nearLines.Add($"  {pair.Key} ← {string.Join("、", pair.Value.Select(m => $"{m}（Lua）"))}");
             }
 
-            if (Modules.Gated) { sb.Append("[CWP 相容] 本回合 CWP 停用（enabled=\"false\"）：行為修補已拿掉，下面只算還掛著的（設定選單、相容修正）。\n"); }
+            if (Modules.Gated) { sb.Append($"[CWP 相容] 本回合 CWP 停用（{(PlayMode.LeftAlone ? "PvP 和教學 CWP 不插手" : "enabled=\"false\"")}）：行為修補已拿掉，下面只算還掛著的（設定選單、相容修正）。\n"); }
             sb.Append($"[CWP 相容] CWP 改了 {live.Count} 個原版方法；");
             sb.Append(shared == 0 ? "沒有其他模組改到同一個方法。" : $"其中 {shared} 個也被其他模組改了（可能互相影響，有問題時先停用該模組測試）：");
             foreach (var line in sameLines) { sb.Append('\n').Append(line); }

@@ -1,3 +1,8 @@
+GameSession|StartRound|LevelData,Boolean|RoundGate|prefix=StartRoundPrefix
+[client] GameMain|QuitToMainMenu|Boolean|RoundClose|prefix=QuitPrefix
+[client] GameMain|OnExiting|*|RoundClose|prefix=ExitPrefix
+[server] GameServer|Quit|*|RoundClose|prefix=ShutdownPrefix
+SaveUtil|SaveGame|CampaignDataPath,Boolean|CampaignSave|postfix=SavedPostfix
 [client] GUI|TogglePauseMenu||SettingsMenu|postfix=PauseMenuPostfix
 [client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
 [server] GameServer|SendChatMessage|*|SpokenLines|prefix=BroadcastPrefix;finalizer=BroadcastFinalizer
