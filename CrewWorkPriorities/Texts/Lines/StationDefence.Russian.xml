@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K2, the station under attack). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.defence.alert>К станции идут враги! Все дела на станции прекращаем. Всем приготовиться.</cwpline.defence.alert>
+  <cwpline.defence.defend>На станции враги: [who]! Бойцы, собираемся и вперед. Остальные, бросайте все и держитесь подальше.</cwpline.defence.defend>
+  <cwpline.defence.withdraw>Станцию не удержать: врагов больше, чем нам по силам (бойцов: [n])! Все на борт, раненых забрать с собой. Отчаливать или нет, решать тебе.</cwpline.defence.withdraw>
+  <cwpline.defence.clear>Станция наша. Можно возвращаться к своим делам.</cwpline.defence.clear>
+</infotexts>

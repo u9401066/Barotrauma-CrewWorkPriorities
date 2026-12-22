@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
+  <cwpline.board.task.who>[task] ([who])</cwpline.board.task.who>
+  <cwpline.board.list>[a], [b]</cwpline.board.list>
+  <cwpline.board.others>остальное</cwpline.board.others>
+  <cwpline.board.waiting>[what] ([n])</cwpline.board.waiting>
+  <cwpline.board.kind.treat>первая помощь</cwpline.board.kind.treat>
+  <cwpline.board.kind.carry>переноска раненого</cwpline.board.kind.carry>
+  <cwpline.board.kind.seekcare>поход к медику</cwpline.board.kind.seekcare>
+  <cwpline.board.kind.selfcare>самолечение</cwpline.board.kind.selfcare>
+  <cwpline.board.kind.gun>место у орудия</cwpline.board.kind.gun>
+  <cwpline.board.kind.watch>дежурство у орудия</cwpline.board.kind.watch>
+  <cwpline.board.kind.helm>место у штурвала</cwpline.board.kind.helm>
+  <cwpline.board.kind.standby>готовность</cwpline.board.kind.standby>
+  <cwpline.board.kind.suitup>надевание скафандра</cwpline.board.kind.suitup>
+  <cwpline.board.kind.stowsuit>возврат скафандра на место</cwpline.board.kind.stowsuit>
+  <cwpline.board.kind.fuel>присмотр за топливом реактора</cwpline.board.kind.fuel>
+  <cwpline.board.kind.help>доставка средств спасения</cwpline.board.kind.help>
+  <cwpline.board.kind.cover>прикрытие</cwpline.board.kind.cover>
+  <cwpline.board.kind.relief>смена на посту</cwpline.board.kind.relief>
+  <cwpline.board.kind.fireteam>пожарная команда</cwpline.board.kind.fireteam>
+  <cwpline.board.kind.duty>борьба за живучесть</cwpline.board.kind.duty>
+  <cwpline.board.kind.door>закрытие двери</cwpline.board.kind.door>
+  <cwpline.board.kind.errand>поручение</cwpline.board.kind.errand>
+  <cwpline.board.kind.keep>вахта на подлодке</cwpline.board.kind.keep>
+  <cwpline.board.kind.deliver>доставка игроку</cwpline.board.kind.deliver>
+  <cwpline.board.kind.restock>работа в домашнем порту</cwpline.board.kind.restock>
+  <cwpline.board.kind.job>работа</cwpline.board.kind.job>
+  <cwpline.board.kind.boarding>абордажная группа</cwpline.board.kind.boarding>
+  <cwpline.board.kind.extract>эвакуация человека</cwpline.board.kind.extract>
+  <cwpline.board.class.life>спасение жизней</cwpline.board.class.life>
+  <cwpline.board.class.ship>корабль</cwpline.board.class.ship>
+  <cwpline.board.class.station>посты</cwpline.board.class.station>
+  <cwpline.board.class.support>поддержка</cwpline.board.class.support>
+  <cwpline.board.class.upkeep>обслуживание</cwpline.board.class.upkeep>
+  <cwpline.board.class.chore>мелкие дела</cwpline.board.class.chore>
+  <!-- 2.21.1 (2a'): the backlog line said by someone it is true of; (4f) a holder the arrival watchdog relieves. -->
+  <cwpline.board.nobody>Некому заняться: [first]. Кто может пойти?</cwpline.board.nobody>
+  <cwpline.board.late>Опоздаю на [n] сек.: [first]. Кто ближе?</cwpline.board.late>
+  <cwpline.board.left>Рук не хватает! Придется отложить: [left]. [rest]</cwpline.board.left>
+  <cwpline.board.stalled>Мне туда не пройти. Пусть возьмется кто-то другой.</cwpline.board.stalled>
+  <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
+  <cwpline.bot.ordered.needed>[player], нужен человек: [room], [what]. Кроме меня, идти некому, но я все еще выполняю твой приказ. Мне идти?</cwpline.bot.ordered.needed>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.settings.retired>Устаревшие настройки пропущены ([n]): [keys].</cwpline.settings.retired>
+  <cwpline.settings.retired.off>Первые [k] из них были выключены вами, теперь они всегда включены.</cwpline.settings.retired.off>
+  <cwpline.settings.retired.more>… и еще [n]</cwpline.settings.retired.more>
+  <cwpline.board.legacy.retired>Команда cwp_board legacy убрана в 2.22.9: теперь выключенная функция означает поведение ванильной игры.</cwpline.board.legacy.retired>
+  <cwpline.board.isolated>[kind]: сбой за сбоем, до конца раунда этим занимается ванильная игра. Причина: [why].</cwpline.board.isolated>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.7, §9): the person form of a WhyId (Board/Journal/WhyWords.Person), "[name]（[why]）". -->
+  <cwpline.why.busy>есть другое дело</cwpline.why.busy>
+  <cwpline.why.nobody>никто не может</cwpline.why.nobody>
+  <cwpline.why.unreachable>туда не добраться</cwpline.why.unreachable>
+  <cwpline.why.noskill>не хватает навыка</cwpline.why.noskill>
+  <cwpline.why.notool>нет инструмента</cwpline.why.notool>
+  <cwpline.why.nogear>нет водолазного снаряжения</cwpline.why.nogear>
+  <cwpline.why.noair>мало воздуха</cwpline.why.noair>
+  <cwpline.why.danger>слишком опасно</cwpline.why.danger>
+  <cwpline.why.ordered>выполняет приказ</cwpline.why.ordered>
+  <cwpline.why.downed>без сознания</cwpline.why.downed>
+  <cwpline.why.cover>ждет прикрытия</cwpline.why.cover>
+  <cwpline.why.saving>спасает человека</cwpline.why.saving>
+  <cwpline.why.other>причина неизвестна</cwpline.why.other>
+  <cwpline.why.hurt>есть ранения</cwpline.why.hurt>
+  <!-- 2.22.10 review (departure-5): the departure's "not back" reason for a bot still walking aboard under its recall job. -->
+  <cwpline.why.ontheway>еще в пути</cwpline.why.ontheway>
+  <!-- 2.22.10 recheck 4 (r4a-2): someone could go, but the board found it not worth it now: no gain now / the stock is the largest cost. -->
+  <cwpline.why.notnow>пока не срочно</cwpline.why.notnow>
+  <cwpline.why.costly>уйдут редкие припасы</cwpline.why.costly>
+</infotexts>

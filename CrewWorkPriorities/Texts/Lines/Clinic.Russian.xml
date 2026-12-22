@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K5: the outpost clinic's advice, SPEC K5.4, and the home stay's shopping line stock.advise.home, SPEC K5.2). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.clinic.advice.item>[what] ([patient])</cwpline.clinic.advice.item>
+  <cwpline.clinic.advice>На борту мы это не вылечим: [items]. Здешняя клиника вылечит, примерно за [price] кред. Решать тебе: боты деньги не тратят.</cwpline.clinic.advice>
+  <cwpline.stock.advise.home>Дома этого не достать: [items]. Не забудь купить в следующем порту.</cwpline.stock.advise.home>
+  <cwpline.clinic.advice.long>Операция будет долгой: [items]. Здешняя клиника справится быстрее, примерно за [price] кред. Решать тебе: боты деньги не тратят.</cwpline.clinic.advice.long>
+</infotexts>

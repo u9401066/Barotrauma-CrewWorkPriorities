@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.3 (K1): the settings window's own strings, cwpmenu.*; [name]-style placeholders. Setting, tab, section and choice names live in Labels.* (K4). -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpmenu.button>Настройки CWP</cwpmenu.button>
+  <cwpmenu.title>CWP [version]: настройки</cwpmenu.title>
+  <cwpmenu.search>Поиск</cwpmenu.search>
+  <cwpmenu.readonly>Менять их может только хост; здесь показаны текущие настройки сервера</cwpmenu.readonly>
+  <cwpmenu.noserver>Сервер не ответил (возможно, там нет CWP 2.22.3 или новее)</cwpmenu.noserver>
+  <cwpmenu.disabled>На сервере окно настроек отключено</cwpmenu.disabled>
+  <cwpmenu.noowner>У этого выделенного сервера нет владельца, поэтому окно только для просмотра; используйте cwp_config в консоли сервера или отредактируйте файл</cwpmenu.noowner>
+  <cwpmenu.loading>Загрузка настроек с сервера…</cwpmenu.loading>
+  <cwpmenu.bindfail>Не удалось запустить синхронизацию настроек: [why]</cwpmenu.bindfail>
+  <cwpmenu.versions>На сервере CWP [server], у вас [mine]</cwpmenu.versions>
+  <cwpmenu.apply>Применить ([n])</cwpmenu.apply>
+  <cwpmenu.waiting>Ожидание сервера…</cwpmenu.waiting>
+  <cwpmenu.discard>Отменить изменения</cwpmenu.discard>
+  <cwpmenu.discardnote>Непримененные изменения пропадут, если закрыть окно</cwpmenu.discardnote>
+  <cwpmenu.resetall>Сбросить все</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>Все настройки вернутся к исходным значениям (списки профессий, персонажей и прочие списки в settings.xml останутся; текущий файл сохранится как settings.prev.xml, и вариант «Предыдущие» вернет его; если это неизмененный набор, останется более ранняя резервная копия). Продолжить?</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>Вернуть исходное значение (подействует после кнопки «Применить»)</cwpmenu.resetone>
+  <cwpmenu.retry>Повторить</cwpmenu.retry>
+  <cwpmenu.close>Закрыть</cwpmenu.close>
+  <cwpmenu.confirm.title>Настройки CWP</cwpmenu.confirm.title>
+  <cwpmenu.preset>Набор: [name]</cwpmenu.preset>
+  <cwpmenu.modified>(изменен)</cwpmenu.modified>
+  <cwpmenu.presets>Наборы настроек</cwpmenu.presets>
+  <cwpmenu.preset.pick>Набор…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>Применить набор</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>(нет)</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>Ванильный</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>Сбалансированный</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>Полная автономность</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>Предыдущие</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>Набор «[name]» заменит текущие настройки; старый файл сохранится как settings.prev.xml (если это неизмененный набор, останется более ранняя резервная копия). [what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>Работа CWP прекратится сразу; со следующего раунда все патчи поведения CWP будут сняты, и боты станут ванильными. Исправления предметов из других модов останутся, а адаптеры для других модов останутся подключены, но без дела (полностью все исчезнет только после перезапуска игры).</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>Исходные настройки CWP.</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>Сбалансированный набор, а также: сбор припасов на зачищенных вражеских судах и в ближайших обломках и руинах, где уже побывала команда (боты в скафандрах доплывут сами), и переодевание в боевое снаряжение по тревоге из-за чудовищ.</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>Вернуть предыдущий файл настроек; текущий станет предыдущим.</cwpmenu.prev.what>
+  <cwpmenu.nextround>Подействует в следующем раунде</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>Подействует после перезапуска</cwpmenu.nextlaunch>
+  <cwpmenu.stale>Настройки только что изменил кто-то другой, они загружены заново; примените еще раз</cwpmenu.stale>
+  <cwpmenu.elements>Этот тип меняется в settings.xml</cwpmenu.elements>
+  <cwpmenu.section.root>Основное</cwpmenu.section.root>
+  <cwpmenu.advanced.note>Здесь переключатели возврата, оставленные до решения в версии 2.23, и служебные настройки хоста. Если выключить переключатель возврата, CWP будет действовать как в предыдущей версии.</cwpmenu.advanced.note>
+  <cwpmenu.empty>На этой вкладке нет настроек.</cwpmenu.empty>
+  <cwpmenu.nomatch>Подходящих настроек нет.</cwpmenu.nomatch>
+  <cwpmenu.more>Еще [n]; уточните поиск.</cwpmenu.more>
+  <cwpmenu.tip.range>диапазон [min]–[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>исходное значение [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>Настройки, отличные от исходных: [n] (выделены оранжевым)</cwpmenu.overrides>
+  <cwpmenu.lastwrite>Последнее применение</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>Пока ничего не применялось.</cwpmenu.nowrite>
+  <cwpmenu.done>Применено.</cwpmenu.done>
+  <cwpmenu.notdone>Ничего не записано.</cwpmenu.notdone>
+  <cwpmenu.rejected>Не применено: [list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>Не удалось отправить: [why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>Сервер не ответил на это применение (возможно, там нет CWP 2.22.3 или новее)</cwpmenu.noresult>
+  <!-- 2.22.3 review (client-1): results, refused-key reasons and bind failures in the player's language. -->
+  <cwpmenu.result.changed>Изменено настроек: [n].</cwpmenu.result.changed>
+  <cwpmenu.result.nochange>Ничего не изменилось (все как сейчас).</cwpmenu.result.nochange>
+  <cwpmenu.result.reset>Возвращено к исходным значениям: [n].</cwpmenu.result.reset>
+  <cwpmenu.result.preset>Применен набор «[name]» (изменено: [n]).</cwpmenu.result.preset>
+  <cwpmenu.result.prev>Возвращены предыдущие настройки (изменено: [n]).</cwpmenu.result.prev>
+  <cwpmenu.result.notowner>Менять настройки может только хост.</cwpmenu.result.notowner>
+  <cwpmenu.result.malformed>Сервер не смог прочитать запрос (у вас и у сервера разные версии CWP?)</cwpmenu.result.malformed>
+  <cwpmenu.result.badfile>Не удалось прочитать settings.xml, поэтому ничего не записано; сначала исправьте или удалите его.</cwpmenu.result.badfile>
+  <cwpmenu.result.nothing>Ни одна настройка не применена.</cwpmenu.result.nothing>
+  <cwpmenu.result.nofile>Файла пользовательских настроек пока нет, сбрасывать нечего.</cwpmenu.result.nofile>
+  <cwpmenu.result.noreset>В вашем файле настроек нет ни одной из этих настроек.</cwpmenu.result.noreset>
+  <cwpmenu.result.prevfail>Предыдущих настроек нет, возвращать нечего (settings.prev.xml отсутствует или не читается).</cwpmenu.result.prevfail>
+  <cwpmenu.result.previo>Замены не было: не удалось прочитать или записать файл (причина в консоли). Файл settings.xml остался прежним.</cwpmenu.result.previo>
+  <cwpmenu.result.badpreset>Неизвестный набор «[name]».</cwpmenu.result.badpreset>
+  <cwpmenu.result.presetmissing>Не удалось прочитать файл набора Presets/[name].xml (мод установлен не полностью?)</cwpmenu.result.presetmissing>
+  <cwpmenu.result.saved>Старый файл сохранен как settings.prev.xml.</cwpmenu.result.saved>
+  <cwpmenu.result.keptprev>Файл settings.prev.xml остался прежним (файл не менялся или был неизмененным набором).</cwpmenu.result.keptprev>
+  <cwpmenu.result.reloadfail>Перезагрузка не удалась, действуют старые настройки (см. консоль).</cwpmenu.result.reloadfail>
+  <cwpmenu.result.fileoff>В priorities.xml задано usersettings="false", поэтому settings.xml сейчас не читается.</cwpmenu.result.fileoff>
+  <cwpmenu.why.control>содержит управляющий символ</cwpmenu.why.control>
+  <cwpmenu.why.bool>допустимо true или false</cwpmenu.why.bool>
+  <cwpmenu.why.number>нужно число</cwpmenu.why.number>
+  <cwpmenu.why.range>вне диапазона [range]</cwpmenu.why.range>
+  <cwpmenu.why.choice>допустимо: [list]</cwpmenu.why.choice>
+  <cwpmenu.why.words>неизвестно: [list] (допустимо: [choices])</cwpmenu.why.words>
+  <cwpmenu.why.unknown>неизвестная настройка</cwpmenu.why.unknown>
+  <cwpmenu.why.shippedonly>читается только из priorities.xml, который идет с модом</cwpmenu.why.shippedonly>
+  <cwpmenu.bind.noclient>нет подключения</cwpmenu.bind.noclient>
+  <cwpmenu.bind.nonetworking>в LuaCs нет сетевой службы</cwpmenu.bind.nonetworking>
+  <cwpmenu.bind.noreceive>в сетевой службе LuaCs нет метода для приема сообщений</cwpmenu.bind.noreceive>
+  <cwpmenu.bind.nostart>в сетевой службе LuaCs нет метода для создания сообщений</cwpmenu.bind.nostart>
+  <cwpmenu.bind.nosend>в сетевой службе LuaCs нет метода для отправки сообщений</cwpmenu.bind.nosend>
+  <cwpmenu.bind.exception>ошибка подключения: [why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>Это решать вам; в исходных настройках все остается как раньше. Покупки: сначала тратятся деньги того, кто написал !buy, затем банк команды, и каждый раз вас спросят. Операции: с вопросом вам спокойнее, но без ответа операции не будет, и травма может усугубиться. Проводка: экономит ваше время, но провод идет по прямой, и подключаются только устройства совсем без проводов.</cwpmenu.choices.note>
+</infotexts>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 K5 bot lines and answers (SPEC-2.23.0 section 5): what the player decides (purchase, surgery consent, wiring help). Tags are "cwpline.&lt;id&gt;" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.purchase.ask>Здесь можно купить то, чего нам не хватает: позиций [n], всего [price] кред. Напиши !buy, чтобы купить, или !skip, чтобы отказаться.</cwpline.purchase.ask>
+  <cwpline.purchase.list>Список покупок: [items]. Всего [price] кред. Платит тот, кто напишет !buy: сначала из своего бумажника, остальное из банка команды. Товары появятся в грузовом отсеке подлодки в начале следующего раунда. Действует [min] мин.</cwpline.purchase.list>
+  <cwpline.purchase.nothere>Сейчас купить нельзя: нужно стоять в порту с магазином, и учет запасов должен быть включен.</cwpline.purchase.nothere>
+  <cwpline.purchase.denied>Тебе нельзя тратить деньги команды. Написать !buy должен тот, кому можно.</cwpline.purchase.denied>
+  <cwpline.purchase.nothing>Сейчас покупать нечего (всего хватает, здесь этого не продают, или не позволяют лимит и неприкосновенный остаток).</cwpline.purchase.nothing>
+  <cwpline.purchase.changed>Список или цена изменились, ничего не куплено. Прочитай новый список и снова напиши !buy.</cwpline.purchase.changed>
+  <cwpline.purchase.again>Вот список на текущий момент, пока ничего не куплено. Если все устраивает, напиши !buy еще раз.</cwpline.purchase.again>
+  <cwpline.purchase.poor>Тебе доступно [have] кред. После покупки осталось бы меньше неприкосновенного остатка ([keep]). Ничего не куплено.</cwpline.purchase.poor>
+  <cwpline.purchase.failed>Магазин не продал товар, деньги не списаны.</cwpline.purchase.failed>
+  <cwpline.purchase.done>Куплено: [items], за [price] кред. Товары появятся в грузовом отсеке подлодки в начале следующего раунда.</cwpline.purchase.done>
+  <cwpline.purchase.skip>Хорошо, в этом порту ничего не покупаем.</cwpline.purchase.skip>
+  <cwpline.purchase.help>Покупки: !buy — согласиться со списком, !skip — отказаться.</cwpline.purchase.help>
+  <cwpline.consent.ask>[player], можно тебя прооперировать? Причина: [what]. Сначала дам обезболивающее, во время операции не отходи от койки. Напиши !operate, чтобы согласиться, или !refuse, чтобы отказаться.</cwpline.consent.ask>
+  <cwpline.consent.nosurgery>Сейчас боты не оперируют.</cwpline.consent.nosurgery>
+  <cwpline.consent.noneed>Сейчас тебе не нужна операция.</cwpline.consent.noneed>
+  <cwpline.consent.again>Сначала прочитай, что это за операция (вопрос только что был в чате), а потом напиши !operate еще раз, чтобы согласиться.</cwpline.consent.again>
+  <cwpline.consent.yes>Понятно. Оставайся у койки, оперирует первый свободный медик. Если отойдешь, операция прервется.</cwpline.consent.yes>
+  <cwpline.consent.yes.bed>Понятно. Подойди к койке или операционному столу в течение [min] мин., медик будет оперировать там.</cwpline.consent.yes.bed>
+  <cwpline.consent.no>Хорошо, без операции. Передумаешь — напиши !operate. Если потеряешь сознание, мы все равно будем тебя спасать.</cwpline.consent.no>
+  <cwpline.consent.running>Операция уже идет. Чтобы остановить ее, отойди от койки: сначала тебя зашьют.</cwpline.consent.running>
+  <cwpline.consent.help>Перед операцией тебя спросят: !operate — согласиться, !refuse — отказаться.</cwpline.consent.help>
+  <cwpline.decide.none>Сейчас нет вопросов, которые ждут твоего ответа.</cwpline.decide.none>
+  <cwpline.wiring.help>Напиши !wire рядом с новым устройством, и кто-нибудь с навыком электрики его подключит.</cwpline.wiring.help>
+  <cwpline.wiring.nothome>Проводку мы делаем только у своей станции.</cwpline.wiring.nothome>
+  <cwpline.wiring.busy>Сейчас есть дела поважнее, напиши !wire чуть позже.</cwpline.wiring.busy>
+  <cwpline.wiring.nothing>Рядом с тобой нет устройств, которым нужно питание. Подойди ближе.</cwpline.wiring.nothing>
+  <cwpline.wiring.already>[device]: уже в списке, подключит тот, кто освободится.</cwpline.wiring.already>
+  <cwpline.wiring.ok>Понятно. [device]: подключит кто-нибудь с навыком электрики.</cwpline.wiring.ok>
+  <cwpline.wiring.gaveup>[device]: подключить не получилось, сделай это, пожалуйста, своими руками.</cwpline.wiring.gaveup>
+  <cwpline.wiring.done>[device]: подключено к [box].</cwpline.wiring.done>
+  <cwpline.wiring.no.haswire>[device]: провод уже есть, готовую проводку мы не трогаем.</cwpline.wiring.no.haswire>
+  <cwpline.wiring.no.locked>[device]: панель заблокирована, или сервер не разрешает менять проводку.</cwpline.wiring.no.locked>
+  <cwpline.wiring.no.notready>[device]: сломано или не закреплено на месте.</cwpline.wiring.no.notready>
+  <cwpline.wiring.no.choice>[device]: это батарея или реактор, как их подключать, решать тебе. Сделай это, пожалуйста, своими руками.</cwpline.wiring.no.choice>
+  <cwpline.wiring.no.box>[device]: рядом нет подключенной к сети кабельной коробки со свободным местом.</cwpline.wiring.no.box>
+  <cwpline.wiring.no.unknown>Ближайшая кабельная коробка питается через реле или батарею, и непонятно, хватит ли ее мощности: [device]. Подключи, пожалуйста, своими руками.</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.overload>[device]: сеть будет перегружена. Сначала добавь генератор или выключи что-нибудь.</cwpline.wiring.no.overload>
+  <cwpline.wiring.no.skill>[device]: ни у кого нет нужного навыка электрики.</cwpline.wiring.no.skill>
+  <cwpline.wiring.no.parts>[device]: подключить нечем, на станции нет свободного провода или отвертки.</cwpline.wiring.no.parts>
+  <cwpline.decide.unclear>Непонятно, ничего не сделано.</cwpline.decide.unclear>
+  <cwpline.decide.chat>Согласие игрок должен написать в чате лично: консоль не различает, кто это написал. Ничего не сделано.</cwpline.decide.chat>
+  <cwpline.purchase.how>Чтобы купить, напиши только !buy, без лишних слов. Чтобы отказаться — !skip.</cwpline.purchase.how>
+  <cwpline.consent.how>Чтобы согласиться на операцию, напиши только !operate, без лишних слов. Чтобы отказаться — !refuse.</cwpline.consent.how>
+  <cwpline.consent.nochat>[player], перед операцией нужно твое согласие, но просьбы через чат отключены, и ответа я не получу. Поэтому, пока ты в сознании, операции не будет.</cwpline.consent.nochat>
+  <cwpline.wiring.how>Чтобы подключить устройство, встань рядом с ним и напиши только !wire.</cwpline.wiring.how>
+</infotexts>

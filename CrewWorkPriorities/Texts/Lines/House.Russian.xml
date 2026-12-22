@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.house.dock>Мы дома. Самое важное: [item].</cwpline.house.dock>
+  <cwpline.house.power>Станция: [status].</cwpline.house.power>
+  <cwpline.house.list>Домашние дела:</cwpline.house.list>
+  <cwpline.house.none>Домашние дела: делать нечего.</cwpline.house.none>
+  <cwpline.house.line>[row] ([by])</cwpline.house.line>
+  <cwpline.house.by.crew>команда занимается</cwpline.house.by.crew>
+  <cwpline.house.by.queued>в очереди</cwpline.house.by.queued>
+  <cwpline.house.by.player>решать тебе</cwpline.house.by.player>
+  <cwpline.house.pw.full>[trouble]. Что делать: [fix]</cwpline.house.pw.full>
+  <cwpline.house.pw.cut>энергия: участок, где [what], не подключен ни к одному источнику, а потребляет [load] кВт[minutes]</cwpline.house.pw.cut>
+  <cwpline.house.pw.behind>энергия: не доходит, [battery] (зарядка [set]%) пропускает только [through] кВт, устройства за ней потребляют [load] кВт, а генераторы могли бы дать [run][minutes]</cwpline.house.pw.behind>
+  <cwpline.house.pw.apart>энергия: участку, где [what], не хватает: приходит [through] кВт, нужно [load] кВт, у генераторов хватает, но туда не доходит[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.heavy>энергия: устройствам хватает, но на зарядку батарей уже нет, [numbers]</cwpline.house.pw.heavy>
+  <cwpline.house.pw.short>энергия: не хватает, [numbers][minutes]</cwpline.house.pw.short>
+  <cwpline.house.pw.unclear>энергия: по цифрам хватает, но [what] без питания, [numbers]</cwpline.house.pw.unclear>
+  <cwpline.house.pw.enough>энергия: хватает, [numbers]</cwpline.house.pw.enough>
+  <cwpline.house.pw.join>протянуть провод от кабельной коробки этого участка к участку с генераторами</cwpline.house.pw.join>
+  <cwpline.house.pw.unplugged>[what]: нет провода питания, протянуть его к кабельной коробке</cwpline.house.pw.unplugged>
+  <cwpline.house.pw.rate>, либо поставить зарядку батареи на [pct]% или выше</cwpline.house.pw.rate>
+  <cwpline.house.pw.direct>подключить генератор прямо к кабельной коробке за батареей, а не только через батарею[rate]</cwpline.house.pw.direct>
+  <cwpline.house.pw.bridge>на другом участке станции лишние [kw] кВт, протянуть провод оттуда</cwpline.house.pw.bridge>
+  <cwpline.house.pw.remain>даже тогда не хватит [kw] кВт, [buy]</cwpline.house.pw.remain>
+  <cwpline.house.pw.missing>не хватает [kw] кВт, [buy]</cwpline.house.pw.missing>
+  <cwpline.house.pw.lower>[what]: поставить зарядку на [pct]%</cwpline.house.pw.lower>
+  <cwpline.house.pw.reactorlow>[what]: выдает слишком мало, включить автоматику или прибавить мощность (реактором станции команда не управляет)</cwpline.house.pw.reactorlow>
+  <cwpline.house.pw.look>проверить кабельные коробки, батареи, реле и распределители между ним и генератором</cwpline.house.pw.look>
+  <cwpline.house.pw.fetch>этим занимается [name]</cwpline.house.pw.fetch>
+  <cwpline.house.pw.swap>ждет замены, на станции есть [fuel]: [n]</cwpline.house.pw.swap>
+  <cwpline.house.pw.nospare>заменить нечем, купить или изготовить и положить в шкаф на станции: [fuel]</cwpline.house.pw.nospare>
+  <cwpline.house.pw.fuel>[what]: нет топлива, [who]</cwpline.house.pw.fuel>
+  <cwpline.house.pw.rods.player>стержни загружать тебе, реактором станции команда не управляет</cwpline.house.pw.rods.player>
+  <cwpline.house.pw.rods.crew>стержни загрузит тот, кто следит за реактором</cwpline.house.pw.rods.crew>
+  <cwpline.house.pw.rods.none>на подлодке стержней тоже нет</cwpline.house.pw.rods.none>
+  <cwpline.house.pw.broken>[what]: поломка, [who]</cwpline.house.pw.broken>
+  <cwpline.house.pw.repairing>чинит [name]</cwpline.house.pw.repairing>
+  <cwpline.house.pw.waitrepair>ждет ремонта</cwpline.house.pw.waitrepair>
+  <cwpline.house.pw.off.crew>[what]: выключено, включит тот, кто за это отвечает</cwpline.house.pw.off.crew>
+  <cwpline.house.pw.off.player>[what]: выключено, включать тебе</cwpline.house.pw.off.player>
+  <cwpline.house.pw.stopped>[what]: топливо есть, а энергии нет, проверить, есть ли в помещении воздух, нет ли воды и не выключено ли оно</cwpline.house.pw.stopped>
+  <cwpline.house.pw.numbers>источники дают [run], потребление [load] кВт[charge]</cwpline.house.pw.numbers>
+  <cwpline.house.pw.charge> (зарядка батарей требует еще [kw])</cwpline.house.pw.charge>
+  <cwpline.house.pw.minutes>, батарей хватит примерно на [n] мин.</cwpline.house.pw.minutes>
+  <cwpline.house.pw.some>некоторые устройства</cwpline.house.pw.some>
+  <cwpline.house.pw.device>[item] ([room])[more]</cwpline.house.pw.device>
+  <cwpline.house.pw.more>, всего таких [n]</cwpline.house.pw.more>
+  <cwpline.house.pw.buy>можно добавить из каталога устройств: [set]</cwpline.house.pw.buy>
+  <cwpline.house.pw.research>сначала исследовать: [research], потом можно добавить: [set]</cwpline.house.pw.research>
+  <cwpline.house.pw.needmore>нужно больше генераторов</cwpline.house.pw.needmore>
+  <cwpline.house.pw.off>пока выключить: [off]</cwpline.house.pw.off>
+  <cwpline.house.pw.or>[a] или [b]</cwpline.house.pw.or>
+  <cwpline.house.pw.marks>[n] кред.</cwpline.house.pw.marks>
+  <cwpline.house.pw.item>[item] ×[n] ([price])</cwpline.house.pw.item>
+  <cwpline.house.pw.starved>энергия: [what] без питания, [numbers]</cwpline.house.pw.starved>
+  <cwpline.house.pw.around>подходящей скорости зарядки нет, переключить устройства за батареей на кабельную коробку генератора</cwpline.house.pw.around>
+  <cwpline.house.pw.drain>энергия: пристыкованному судну не хватает, и оно берет энергию станции, [numbers]</cwpline.house.pw.drain>
+  <cwpline.house.pw.undrain>запустить реактор судна или выключить реле между люком и станцией</cwpline.house.pw.undrain>
+  <cwpline.house.pw.then>после ремонта посмотреть, чего еще не хватает</cwpline.house.pw.then>
+  <cwpline.house.pw.trace>проверить путь оттуда до генератора: нет ли перерезанного провода, сломанной кабельной коробки или выключенного реле</cwpline.house.pw.trace>
+  <cwpline.house.pw.relay>[what] пропускает только [kw] кВт, часть устройств переключить на кабельную коробку перед ним</cwpline.house.pw.relay>
+  <cwpline.house.row.oxygen>Кислород</cwpline.house.row.oxygen>
+  <cwpline.house.row.fuel>Топливо</cwpline.house.row.fuel>
+  <cwpline.house.row.left>, вместе с запасом хватит примерно на [n] мин.</cwpline.house.row.left>
+  <cwpline.house.row.dispensers>кислородные аппараты</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>генераторы</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]: [machine] ([n] шт.), требуется замена: [item] (минимум [low]%[left])</cwpline.house.row.due>
+  <cwpline.house.row.fetch>этим занимается [name]</cwpline.house.row.fetch>
+  <cwpline.house.row.nospare>заменить нечем, купить или изготовить и положить в шкаф на станции: [item]</cwpline.house.row.nospare>
+  <cwpline.house.row.spares>[kind]: запас на станции: [item], [have] из [want][left]</cwpline.house.row.spares>
+  <cwpline.house.row.carry>принесут с подлодки</cwpline.house.row.carry>
+  <cwpline.house.row.nonespare>на подлодке лишнего нет</cwpline.house.row.nonespare>
+  <cwpline.house.row.buy>[why], купить или изготовить: [item]</cwpline.house.row.buy>
+  <cwpline.house.row.kinds>некоторые предметы (список в консоли F3)</cwpline.house.row.kinds>
+  <cwpline.house.row.stock>Запасы: дома не достать: [what]. Купить или привезти</cwpline.house.row.stock>
+  <cwpline.house.row.water>Вода: затоплено помещений [n], [rooms]</cwpline.house.row.water>
+  <cwpline.house.row.welding>[name] заваривает течи</cwpline.house.row.welding>
+  <cwpline.house.row.leaks>течей ждут сварки: [n]</cwpline.house.row.leaks>
+  <cwpline.house.row.pumping>насосы откачивают</cwpline.house.row.pumping>
+  <cwpline.house.row.nopump>на станции нет рабочего насоса, добавить его или сначала подать питание</cwpline.house.row.nopump>
+  <cwpline.house.row.broken>Устройства: в ремонт [n], хуже всего [item] ([room]), [pct]%</cwpline.house.row.broken>
+  <cwpline.house.row.repairing>чинит [name]</cwpline.house.row.repairing>
+  <cwpline.house.row.residents>чинят жители станции</cwpline.house.row.residents>
+</infotexts>
