@@ -21,6 +21,7 @@
   <cwpline.combat.sidearm.swap>The [item] will do for now, the [old] goes back to the armory.</cwpline.combat.sidearm.swap>
   <cwpline.combat.sidearm.fetch>I'll keep a [item] on me, just in case.</cwpline.combat.sidearm.fetch>
   <cwpline.combat.sidearm.bring>[name], I'll get you a [item] from the [where].</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name], your gun is empty. Getting you the [item] from the [where]!</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>Getting the [item] from the [where]!</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>The [item] is back in the [where].</cwpline.combat.arm.return>
 </infotexts>

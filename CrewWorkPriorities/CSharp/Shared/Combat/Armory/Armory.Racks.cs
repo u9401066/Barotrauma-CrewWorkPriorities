@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
             var empty = new List<(Item Weapon, WeaponInfo Info)>();
             foreach (var weapon in LooseWeapons(now))
             {
-                if (!IsLoose(weapon) || Weapons.Get(weapon) is not { Tier: WeaponTier.Heavy } info) { continue; }
+                if (!IsLoose(weapon) || Promised(weapon) || Weapons.Get(weapon) is not { Tier: WeaponTier.Heavy } info) { continue; }
                 racked++;
                 if (info.Ammo.Length == 0 || LoadedAmmo(weapon, info) > 0f) { rackLoaded++; }
                 else if (weapon.Container != null && weapon.OwnInventory != null && !(rackFailed.TryGetValue(weapon, out double until) && now < until)) { empty.Add((weapon, info)); }
@@ -58,21 +58,38 @@ namespace CrewWorkPriorities
                 Item best = null;
                 foreach (var ammo in AmmoAboard(info, now))
                 {
-                    if (ammo.Removed || ammo.Condition <= 0f || ammo.GetRootInventoryOwner() is Character || !weapon.OwnInventory.CanBePut(ammo)) { continue; }
+                    if (!RackRounds(ammo) || !weapon.OwnInventory.CanBePut(ammo)) { continue; }
                     if (best == null || ammo.ConditionPercentage > best.ConditionPercentage) { best = ammo; }
                 }
                 // Somebody has to be able to open both cabinets.
-                if (best == null || !Character.CharacterList.Any(c => Config.IsManagedBot(c) && !IsLocked(weapon, c) && !IsLocked(best, c))) { continue; }
+                if (best == null || !Character.CharacterList.Any(c => Config.IsManagedBot(c) && MayRack(weapon, best, c))) { continue; }
                 rackWeapon = weapon;
                 rackRounds = best;
                 return;
             }
         }
 
+        /// <summary>
+        /// 2.25.0: rounds this job may use at all: aboard our own sub (the list has every item there is: the station's, a foreign
+        /// outpost's, a wreck's), and nothing a player has just made or put there.
+        /// </summary>
+        private static bool RackRounds(Item ammo) =>
+            ammo != null && !ammo.Removed && ammo.Condition > 0f && ammo.GetRootInventoryOwner() is not Character && WorldState.IsCrewSub(ammo.Submarine) &&
+            TakeGate.Judge(ammo) == PlayerFirstVerdict.Free;
+
+        /// <summary>The bot can open both cabinets, and the rounds are the sub's own to take (not stolen, not the station's).</summary>
+        private static bool MayRack(Item weapon, Item ammo, Character bot) => !IsLocked(weapon, bot) && !IsLocked(ammo, bot) && Loadout.IsRestockSource(ammo, bot);
+
+        /// <summary>
+        /// The calm: the armory is closed, or open only for a bot under an order to fight (2.25.0: one standing order kept the
+        /// racks empty all round).
+        /// </summary>
+        private static bool RackTime => Sidearm.Tiers && cause is DrawCause.None or DrawCause.Order && ShipMode.Gate(ShipGate.Sidearm);
+
         /// <summary>Once a second (from <see cref="Publish"/>): the loading job, in the calm.</summary>
         private static void PublishRacks(double now)
         {
-            if (!Sidearm.Tiers || Drawing || !ShipMode.Gate(ShipGate.Sidearm)) { return; }
+            if (!RackTime) { return; }
             bool running = rackTrip != null && !rackTrip.IsCompleted && !rackTrip.Abandon;
             if (!running && Cadence.Due(ref nextRack, now, RackEvery)) { LookOverRacks(now); }
             if (rackWeapon == null) { return; }
@@ -80,7 +97,7 @@ namespace CrewWorkPriorities
             {
                 Appraise = (bot, offer) => AppraiseRack(bot),
                 Act = ActRack,
-                Wanted = () => Sidearm.Tiers && !Drawing && rackWeapon != null && ShipMode.Gate(ShipGate.Sidearm),
+                Wanted = () => RackTime && rackWeapon != null,
                 Ended = (lease, end, why) => EndRack(lease.Bot, why),
                 Group = BoardGroup,
                 Closed = ChoreBoard.Counted,
@@ -96,7 +113,8 @@ namespace CrewWorkPriorities
         private static Appraisal AppraiseRack(Character bot)
         {
             if (rackWeapon == null || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
-            if (IsLocked(rackWeapon, bot) || IsLocked(rackRounds, bot)) { return Appraisal.Blocked("打不開那個櫃子"); }
+            if (rackTrip == null && !RackRounds(rackRounds)) { return Appraisal.Blocked("彈藥已經有人用了"); }
+            if (IsLocked(rackWeapon, bot) || (!rackRounds.IsOwnedBy(bot) && !MayRack(rackWeapon, rackRounds, bot))) { return Appraisal.Blocked("打不開那個櫃子，或彈藥不是船上的"); }
             if (bot.Inventory is not CharacterInventory inv || !inv.IsAnySlotAvailable(rackRounds)) { return Appraisal.Blocked("背包沒有空位"); }
             return ChoreBoard.Trip(bot, (rackRounds.RootContainer ?? rackRounds).CurrentHull, (rackWeapon.RootContainer ?? rackWeapon).CurrentHull, WorkClass.Support, rackRounds.ID);
         }
@@ -104,7 +122,7 @@ namespace CrewWorkPriorities
         private static Actuation ActRack(BoardLease lease)
         {
             var bot = lease.Bot;
-            if (rackWeapon == null || rackWeapon.Removed || ManagerOf(bot) is not AIObjectiveManager manager) { return null; }
+            if (rackWeapon == null || rackWeapon.Removed || !RackRounds(rackRounds) || !MayRack(rackWeapon, rackRounds, bot) || ManagerOf(bot) is not AIObjectiveManager manager) { return null; }
             var trip = new AIObjectiveLoadRack(bot, manager, rackWeapon, rackRounds);
             if (!Executor.Trips.Add(manager, trip, new TripInfo(GearKind.Stock, $"上膛{rackWeapon.Name}", Sidearm.Settings.Priority, Cond.Peace))) { return null; }
             rackTrip = trip;

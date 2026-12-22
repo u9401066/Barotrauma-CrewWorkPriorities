@@ -125,9 +125,13 @@ namespace CrewWorkPriorities
         /// as RescueGate.HardGatedOnly counts a remedy; never one on the other side of the dock (bringacross brings that). Recheck 2
         /// (r2a-4): asked as the gate's surgeon, so one that surgeon may not open counts as missing and its own pocket as usable.
         /// </summary>
-        internal static int MissingFor(Character p, List<Identifier> into)
+        internal static int MissingFor(Character p, List<Identifier> into) => MissingFor(p, into, null);
+
+        /// <summary><see cref="MissingFor(Character, List{Identifier})"/> with how many more usable copies of each it takes (2.25.0).</summary>
+        internal static int MissingFor(Character p, List<Identifier> into, List<int> more)
         {
             into?.Clear();
+            more?.Clear();
             if (into == null || p == null || !missing.TryGetValue(p, out var record)) { return 0; }
             if (Timing.TotalTime - record.At > MissingKeep || p.Removed || p.IsDead)
             {
@@ -149,10 +153,15 @@ namespace CrewWorkPriorities
                     else if (why == SupplyMiss.OtherSide) { across = true; }
                 }
                 explained.Clear();
-                if (usable < need && !across) { into.Add(id); }
+                if (usable >= need || across) { continue; }
+                into.Add(id);
+                more?.Add(need - usable);
             }
             return into.Count;
         }
+
+        /// <summary>2.25.0: a caregiver's gate for this patient passed after <paramref name="at"/>, or the operation is under way: nothing is missing any more.</summary>
+        internal static bool Supplied(Character p, double at) => OpOf(p) != null || (gatePassed.TryGetValue(p, out double passed) && passed > at);
 
         /// <summary>
         /// A surgeon's gate answered <paramref name="why"/> (null: it may operate): the items it missed are kept for MissingFor.

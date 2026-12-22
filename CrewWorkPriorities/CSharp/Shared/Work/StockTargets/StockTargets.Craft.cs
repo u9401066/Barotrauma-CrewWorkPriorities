@@ -119,9 +119,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The planner's world for one product: its recipes and its ingredients' own, the whole materials the first crafter may
-        /// use (not claimed, not a player's fresh output), and the floors given (no salvage: deconstructing is the bin's only).
+        /// use (not claimed, not a player's fresh output), and the floors given (no salvage: deconstructing is the bin's only);
+        /// <paramref name="keep"/>: the floor of every material (<see cref="SeaKeep"/>).
         /// </summary>
-        private static CraftPlanner.World WorldFor(Pass pass, Identifier product, IReadOnlyDictionary<Identifier, int> floors)
+        private static CraftPlanner.World WorldFor(Pass pass, Identifier product, IReadOnlyDictionary<Identifier, int> floors, int keep = 0)
         {
             var w = new CraftPlanner.World { Chains = true, Salvage = false, Have = pass.Have };
             w.Recipes[product] = RecipesOf(pass, product);
@@ -138,7 +139,8 @@ namespace CrewWorkPriorities
             {
                 pass.Have[id] = Materials(id).Count(i => !i.Removed && i.ConditionPercentage >= Whole && !pass.Claimed.Contains(i) && !Fabrication.PlayerMade(i) && Fabrication.Usable(i, crafter));
             }
-            foreach (var (id, n) in pass.Kit) { if (id != product) { w.Floor[id] = n; } }
+            if (keep > 0) { foreach (var id in ids) { if (id != product) { w.Floor[id] = keep; } } }
+            foreach (var (id, n) in pass.Kit) { if (id != product) { w.Floor[id] = Math.Max(w.Floor.GetValueOrDefault(id), n); } }
             if (floors != null) { foreach (var (id, n) in floors) { if (id != product) { w.Floor[id] = Math.Max(w.Floor.GetValueOrDefault(id), n); } } }
             return w;
         }
@@ -201,11 +203,12 @@ namespace CrewWorkPriorities
         /// <summary>Plans one target over the floors given; fills its gap's Craftable and Lack; returns the final recipe (null: no plan).</summary>
         private static CraftPlanner.Recipe PlanRow(Pass pass, Row row, IReadOnlyDictionary<Identifier, int> floors)
         {
-            var world = WorldFor(pass, row.Target.MakeId.ToIdentifier(), floors);
+            var world = WorldFor(pass, row.Target.MakeId.ToIdentifier(), floors, SeaKeep(row.Target));
             var plan = row.Plan = CraftPlanner.Make(row.Target.MakeId.ToIdentifier(), world);
             if (!plan.Ok)
             {
-                row.Gap = WithCraft(row, 0, CraftPlanner.DescribeLack(plan, Name, "在家的人"));
+                int keep = SeaKeep(row.Target);
+                row.Gap = WithCraft(row, 0, CraftPlanner.DescribeLack(plan, Name, "在家的人") + (keep > 0 ? $"（海上每種材料留 {keep} 個不用）" : ""));
                 return null;
             }
             var final = plan.Steps[plan.Steps.Count - 1].Recipe;
@@ -213,12 +216,13 @@ namespace CrewWorkPriorities
             return final;
         }
 
-        /// <summary>The floors a run takes its ingredients above: a player's order none (the player wins), a stock target the kit's, and a non-life one the life reserve too.</summary>
+        /// <summary>The floors a run takes its ingredients above: a player's order none (the player wins), a stock target the kit's, a non-life one the life reserve too, and at sea <see cref="SeaKeep"/>.</summary>
         private static Dictionary<Identifier, int> FloorsFor(StockJob job)
         {
             var floors = new Dictionary<Identifier, int>();
             if (job.Order != null) { return floors; }
-            if (craftPass != null) { foreach (var (id, n) in craftPass.Kit) { floors[id] = n; } }
+            if (SeaKeep(job.Target) is int keep and > 0) { foreach (var id in job.Recipe.RequiredItems.SelectMany(r => r.ItemPrefabs)) { floors[id.Identifier] = keep; } }
+            if (craftPass != null) { foreach (var (id, n) in craftPass.Kit) { floors[id] = Math.Max(floors.GetValueOrDefault(id), n); } }
             if (!job.Target.LifeCritical) { foreach (var (id, n) in lifeReserve) { floors[id] = Math.Max(floors.GetValueOrDefault(id), n); } }
             return floors;
         }
@@ -368,6 +372,7 @@ namespace CrewWorkPriorities
             if (job.Objective is AIObjectiveFabricate o && o.Started)
             {
                 if (job.Final && job.Order != null) { job.Order.Left--; }
+                if (job.Order == null) { StockLedger.NoteMaterials(o); }
                 return;
             }
             if (job.Bot == null) { return; }

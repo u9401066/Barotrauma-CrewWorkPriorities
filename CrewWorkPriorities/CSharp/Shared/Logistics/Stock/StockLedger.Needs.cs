@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
             {
                 if (Free(row, item, now)) { n++; }
                 else if (FloorSweep.Kept(item)) { kept++; }
-                else if (Storage.KnownNoPlace(item)) { full++; }
+                else if (NoPlaceFor(item, now)) { full++; }
             }
             return n;
         }

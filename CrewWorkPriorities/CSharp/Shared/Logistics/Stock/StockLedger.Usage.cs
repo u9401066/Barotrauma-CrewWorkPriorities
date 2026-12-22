@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
         private static readonly int[] restored = new int[32];
         /// <summary>Salvaged units this round by role (K3's salvage reports them, <see cref="Salvaged"/>).</summary>
         private static readonly Dictionary<string, int> salvaged = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>2.25.0: what the stock crafts put into the machines this round, by name (at home and at sea; not a player's orders).</summary>
+        private static readonly Dictionary<string, int> materials = new Dictionary<string, int>(StringComparer.Ordinal);
         /// <summary>Game seconds the round's first watched second (the trip line's start).</summary>
         internal static double RoundFrom { get; private set; } = double.NaN;
 
@@ -48,6 +50,26 @@ namespace CrewWorkPriorities
         {
             if (n <= 0 || (int)how >= restored.Length) { return; }
             restored[(int)how] += n;
+        }
+
+        /// <summary>2.25.0: a stock craft started: its ingredients count as used.</summary>
+        internal static void NoteMaterials(AIObjectiveFabricate craft)
+        {
+            foreach (var item in craft.Ingredients) { materials[item.Name] = (materials.TryGetValue(item.Name, out int had) ? had : 0) + 1; }
+        }
+
+        /// <summary>The round line's "｜製作用掉材料：…" ("" when nothing was made).</summary>
+        private static string MaterialWords()
+        {
+            if (materials.Count == 0) { return ""; }
+            var sb = new StringBuilder("｜製作用掉材料：");
+            bool first = true;
+            foreach (var pair in materials)
+            {
+                sb.Append(first ? "" : "、").Append(pair.Key).Append(' ').Append(pair.Value);
+                first = false;
+            }
+            return sb.ToString();
         }
 
         /// <summary>K3's salvage brought <paramref name="n"/> units of a role home (the trip line's "salvage by role"; also Restored).</summary>
@@ -153,6 +175,7 @@ namespace CrewWorkPriorities
             Array.Clear(episodes, 0, episodes.Length);
             Array.Clear(restored, 0, restored.Length);
             salvaged.Clear();
+            materials.Clear();
         }
     }
 }

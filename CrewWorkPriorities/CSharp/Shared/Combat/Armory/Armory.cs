@@ -64,6 +64,8 @@ namespace CrewWorkPriorities
         private sealed class AmmoState
         {
             public AIObjective Objective;
+            /// <summary>2.25.0: the weapon the rounds are for.</summary>
+            public Item Gun;
             public float UnitsAtStart;
             public double NextTry;
             /// <summary>8C-12: the trip is a sortie's top-up (counted only once it brought rounds: review combat-8).</summary>

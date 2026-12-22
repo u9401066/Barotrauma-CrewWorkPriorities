@@ -218,6 +218,7 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             if (objective != null && objective.Started)
             {
+                NoteMaterials(objective);
                 if (cj.Final && cj.Recipe != null)
                 {
                     int units = System.Math.Max(1, cj.Recipe.Amount) * System.Math.Max(1, objective.BatchesStarted);

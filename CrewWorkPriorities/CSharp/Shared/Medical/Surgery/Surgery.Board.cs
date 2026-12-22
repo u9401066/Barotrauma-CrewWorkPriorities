@@ -143,6 +143,7 @@ namespace CrewWorkPriorities
             ReleasePick(op);
             (op.GaveUp, op.Repicks, op.WaitSaid) = (null, 0, Identifier.Empty);
             op.CarriedBefore.Clear();
+            StartClosing(op);
             op.Ask = SupplyAsk.Surgery(closer, p, null, life: true).WithKey(SurgeryJobs.OperateKey(p));
             op.Objective = new AIObjectiveOperate(closer, manager, op);
             // V1 grant: the closer the board granted (2.22.9)

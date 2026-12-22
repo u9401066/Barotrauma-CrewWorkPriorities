@@ -29,6 +29,14 @@ namespace CrewWorkPriorities
             if (state != null && now < state.NextTry) { return; }
             // Nothing that fits and still shoots within reach: no point searching the cabinets mid-fight.
             if (AmmoSupply(info, bot) <= 0f) { return; }
+            // 2.25.0: spare rounds are fetched by the heavy weapon's rule (Armory.Draw.cs): back before the enemy, by a clear way. A
+            // dry gun is worth no more than none: its rounds are fetched whatever the clock says.
+            bool hurry = Sidearm.Tiers && !Dry(weapon, bot, info);
+            if (hurry && WhyNoRounds(bot, info, now) is string stay)
+            {
+                NoteStay(bot, weapon, $"先不去拿備彈，{stay}");
+                return;
+            }
 
             float priority = ArmPriority(arm) - AmmoPriorityOffset;
             var active = Executor.Trips.Active(manager, out var activeInfo);
@@ -42,7 +50,7 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false,
                 // A spent magazine keeps the ammo tag: only ones that still shoot.
-                ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && Loadout.IsRestockSource(i, bot) && !InsideWeapon(i) && !IsLocked(i, bot)
+                ItemFilter = i => MayFetch(i, info, bot) && (!hurry || LateFor(bot, i, Timing.TotalTime) == null)
             };
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, DrawCond));
             if (state == null)
@@ -51,7 +59,46 @@ namespace CrewWorkPriorities
                 ammo[bot] = state;
             }
             state.Objective = objective;
+            state.Gun = weapon;
             state.UnitsAtStart = units;
+        }
+
+        /// <summary>Ammunition for the weapon the bot may get: it still shoots, the sub's own, loose, in a cabinet it can open.</summary>
+        private static bool MayFetch(Item item, WeaponInfo info, Character bot) =>
+            Weapons.IsUsableAmmoFor(item, info) && Loadout.IsRestockSource(item, bot) && !InsideWeapon(item) && !IsLocked(item, bot);
+
+        /// <summary>Not a round for it, in it or in the pockets.</summary>
+        private static bool Dry(Item weapon, Character bot, WeaponInfo info) => info.Ammo.Length > 0 && !IsLoaded(weapon, bot, info) && SpareAmmo(bot, info) <= 0f;
+
+        /// <summary>2.25.0: why the bot doesn't go for spare rounds now: it is in the fight, or would be late from every cabinet that has some (null: it may go).</summary>
+        private static string WhyNoRounds(Character bot, WeaponInfo info, double now)
+        {
+            if (wasBoarded && CombatRoles.Engaged(bot, out _)) { return "敵人就在旁邊"; }
+            string late = null;
+            foreach (var item in AmmoAboard(info, now))
+            {
+                if (item.Removed || item.GetRootInventoryOwner() is Character || !MayFetch(item, info, bot)) { continue; }
+                if (LateFor(bot, item, now) is not string why) { return null; }
+                late ??= why;
+            }
+            return late;
+        }
+
+        /// <summary>2.25.0: once a second in a boarding: a trip for spare rounds the enemy would beat after all is called off (not a dry gun's).</summary>
+        private static void CallOffRounds()
+        {
+            foreach (var pair in ammo)
+            {
+                var bot = pair.Key;
+                var state = pair.Value;
+                if (state.Objective is not AIObjectiveGetItem trip || state.Gun == null || state.Gun.Removed || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(trip)) { continue; }
+                if (Weapons.Get(state.Gun) is not WeaponInfo info || Dry(state.Gun, bot, info)) { continue; }
+                string why = trip.TargetItem is Item rounds ? WhyLate(bot, rounds) : CombatRoles.Engaged(bot, out _) ? "敵人到了" : null;
+                if (why == null) { continue; }
+                calledOff++;
+                Executor.Trips.Drop(m, trip, TripEnd.Preempted, why);
+                NoteStay(bot, state.Gun, $"不去拿備彈了，{why}");
+            }
         }
 
         /// <summary>

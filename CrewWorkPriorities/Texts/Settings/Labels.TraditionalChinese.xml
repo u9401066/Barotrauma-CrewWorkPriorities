@@ -1285,6 +1285,8 @@
   <cwp.setting.stockfixes.assign.desc>打開櫃子，打字「!櫃子 武器」（或用這一頁最上面那一列）：這些東西先放這裡，別的東西最後才放、有空就搬走。「!櫃子」看它放什麼，「!櫃子 忘掉」取消，「!櫃子 清單」「!櫃子 放錯」看指定過的櫃子和放錯地方的東西。跟著船存檔。關：這個指令只是普通聊天。</cwp.setting.stockfixes.assign.desc>
   <cwp.setting.stockfixes.armorykey>軍械先找有鑰匙的人收</cwp.setting.stockfixes.armorykey>
   <cwp.setting.stockfixes.armorykey.desc>地上的武器、彈藥、炸藥先由打得開軍械櫃的人收；三分鐘沒人來，才讓打得開別的櫃子的人收。武器和彈藥在一樣合適的櫃子裡選最多人打得開的。關：誰打得開任何一個放得下的櫃子就誰收。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.seakeep>海上每種材料留幾個</cwp.setting.stockfixes.seakeep>
+  <cwp.setting.stockfixes.seakeep.desc>在海上自動補庫存而製作時，每種材料至少留這麼多，給修理、醫官和你自己製作用。救命的庫存、焊槍燃料、燃料棒不受限，停在自己家時也不受限。0：不另外留。</cwp.setting.stockfixes.seakeep.desc>
   <cwp.setting.boardfixes.idlewalk>閒著時遠的雜事也去做</cwp.setting.boardfixes.idlewalk>
   <cwp.setting.boardfixes.idlewalk.desc>閒著的 bot 連走三分鐘以內的雜事也接；更近的人、更要緊的事還是先。關：走過去的代價比那件事的價值高就放著（最小的雜事約 30 秒）。</cwp.setting.boardfixes.idlewalk.desc>
   <cwp.setting.homefixes.outposthands>船上有事就從據點派人回去</cwp.setting.homefixes.outposthands>

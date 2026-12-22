@@ -43,6 +43,27 @@ namespace CrewWorkPriorities
 
         private static void ResetLaid() => WorstEvictions = 0;
 
+        /// <summary>The operation only closes what is open now: a close-up, or one that was stopped.</summary>
+        private static bool Closing(Op op) => op.Progress.CloseOnly || op.Progress.Aborting != null;
+
+        /// <summary>
+        /// 2.25.0: the closing starts with its own counts, whoever closes. With the operation's (tools fetched wrongly or pushed out,
+        /// sutures that didn't hold) one more miss ended the closing, and the incision stayed open.
+        /// </summary>
+        private static void StartClosing(Op op)
+        {
+            op.Mismatches = op.Evictions = 0;
+            op.RoomFirst = op.LayNow = false;
+            op.Fetched.Clear();
+            op.Misses.Clear();
+        }
+
+        /// <summary>
+        /// 2.25.0: closing, the suture is all that is needed: it may push any other tool out of the hands (the kit, which can't be
+        /// laid down and has no slot), rather than leave the wound open.
+        /// </summary>
+        private static bool ClosesWith(Op op, Identifier id) => Closing(op) && MedicalKnowledge.SurgeryRules is MedicalKnowledge.SurgeryRulesRow rules && id == rules.Close;
+
         /// <summary>A line of an operation that a repeat of the same state would write again: written once per operation (Fact D of 12-22: 5875 lines).</summary>
         private static void Once(Op op, string line, Color color, bool key = false)
         {
@@ -117,12 +138,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// No slot can be freed for the next tool: true, the tools carried are laid by the patient first, or with none to lay the
-        /// operation stops with the reason. False: the hands are free of its tools, so the take may use them (BeforeTake guards it).
+        /// operation stops with the reason. False: the hands are free of its tools, or it closes and needs only this one: the take
+        /// may use them (BeforeTake guards it).
         /// </summary>
         internal static bool LayOrStop(Op op, Character m, Identifier id)
         {
             if (!m.HeldItems.Any(i => Planned(op, i))) { return false; }
             if (Layable(op, m)) { op.LayNow = true; }
+            else if (ClosesWith(op, id)) { return false; }
             else { FetchFailed(op, id, $"身上沒有空位放 {ItemName(id)}，也沒有可以放下的東西"); }
             return true;
         }

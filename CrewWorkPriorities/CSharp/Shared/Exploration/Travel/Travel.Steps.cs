@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         private const float LadderNear = 110f;
         /// <summary>
         /// The deepest drop after a leader (px), platform to platform: who hits the floor faster than vanilla's ImpactTolerance (7.5
-        /// m/s, a fall of 2.87 m) is hurt, and Neurotrauma may break a leg over it. Deeper ways down go platform by platform.
+        /// m/s, a fall of 2.87 m) is hurt, and Neurotrauma may break a leg over it. Deeper ways down go platform by platform. APPROX A-25.4.
         /// </summary>
         private const float StepDrop = 280f;
         /// <summary>The feet this far under the platform they left: it no longer holds them (vanilla: 5 and 16 px), so the next one may.</summary>

@@ -57,7 +57,8 @@ namespace CrewWorkPriorities
                 foreach (var (bot, arm, manager) in bots)
                 {
                     if (pending.ContainsKey(bot)) { continue; }
-                    var held = BestHeld(bot, arm, out float heldScore);
+                    // 2.25.0: a dry gun with no round aboard for it is no weapon: that bot is armed first, and none of the reasons to stay is its.
+                    var held = BestUsable(bot, arm, out float heldScore);
                     if ((pass == 0) != (held == null)) { continue; }
                     // A more urgent CWP errand (e.g. a medic restocking) finishes first; retried next plan.
                     if (Executor.Trips.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Executor.Trips.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
@@ -217,6 +218,13 @@ namespace CrewWorkPriorities
                 }
             }
             return best;
+        }
+
+        /// <summary><see cref="BestHeld"/>, but null when all it has is a gun that can't shoot and for which there is nothing.</summary>
+        internal static Item BestUsable(Character bot, ArmEntry arm, out float score)
+        {
+            var held = BestHeld(bot, arm, out score);
+            return score > UselessScore ? held : null;
         }
 
         private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, Item held, float heldScore, HashSet<Item> locked, double now,
