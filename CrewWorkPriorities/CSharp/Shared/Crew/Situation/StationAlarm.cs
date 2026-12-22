@@ -1,0 +1,16 @@
+// contract 2.23.0 (C0). Owner after fan-out: K2 (StationDefence sets it). Below the features, so that every home chore can ask it.
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Our station is under attack or being cleared (2.23.0): home chores, hauls, cleaning and wiring neither start nor go on
+    /// while <see cref="On"/>. Written only by the station defence.
+    /// </summary>
+    internal static class StationAlarm
+    {
+        /// <summary>The station defence is not quiet.</summary>
+        internal static bool On { get; private set; }
+
+        /// <summary>The station defence's state changed (its only writer), or the round starts (false).</summary>
+        internal static void Set(bool on) => On = on;
+    }
+}

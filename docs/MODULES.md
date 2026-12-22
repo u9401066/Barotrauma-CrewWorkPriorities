@@ -554,6 +554,7 @@ Used by: App, App/Incidents, App/Reports, Crew/Awareness, Dev, Duties/Investigat
 | Class | What it does | Registers |
 |---|---|---|
 | `ShipFacts` | Plain facts about our sub, known to anyone or not: which holes are leaks, which reactors run too hot. |  |
+| `StationAlarm` | Our station is under attack or being cleared (2.23.0): home chores, hauls, cleaning and wiring neither start nor go on while `On`. Written only by the station defence. |  |
 | `WorldState` (4 files) | Per-second cache of situation flags and of which tasks the available crew already covers. | 世界狀態, reset |
 
 Uses: Crew/Awareness, Crew/HomeScope, Crew/Identity, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles
@@ -1413,6 +1414,10 @@ Used by: App, App/Domains, Dev, Logistics/Departure, Logistics/HomeLoop, Logisti
 | `HomeJob` | One home job a feature offers: the board's offer, and how the granted bot does it (SPEC §3.3). |  |
 | `HomeJobs` (2 files) | The home jobs on the board (SPEC §3.3): one registry for every home kind, so the loop ranks requests, stocks and the station's upkeep on one scale. Publish re-offers each live job once a second (WorkFeed ttl) while the loop is docked; the Deliver and Restock specs (BoardKinds) dispatch grant, presence and end to the job. A job is finished here when its objective completes (the feed resolves it, the lease ends Done); an objective that gives up releases the lease and the job is offered again, at most `MaxFailures` times. Start's objective is added to the bot's list unless it is already alive there (vanilla keeps one objective per type unless it allows more: a publisher that returns a vanilla type replaces the bot's own of that type). |  |
 | `HomeLoop` (4 files) | 母港自主 (2.22.1, SPEC §3): docked at our own station, idle time restores stocks. This module keeps the loop's mode (HomeMode), decides when the crew rests, and answers cwp_home. The jobs themselves are HomeJobs' (published by the requests, the stock targets and the station's upkeep); the sub watch is SubWatch's. | 母港自主, tick, reset |
+| `HouseBy` | Who a household item waits for. |  |
+| `HouseRow` | One line of the household list: what is wrong or under way, who it waits for and how much it matters. |  |
+| `Household` | The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked only when the list is shown or said; a source answers null when it has nothing to report. |  |
+| `StationHands` | Idle people of our own station lending a hand with a station chore (2.23.0): one objective for one dweller who has no workstation and is idling, below every order and emergency of theirs, withdrawn at any alert. They never touch the sub, a player's things, medicine or weapons. |  |
 | `SubWatch` (3 files) | 留船值班 (SPEC §4): while docked at home one bot holds the Keep lease, a tether aboard the sub (the reactor, fires, leaks); the station gate then lets everyone else work in the station. A reactor warden tethered aboard counts as the watch (one tether per bot), so no Keep offer is published then. |  |
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Board/Ship, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Home, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Harbor, Medical/Casualty, Medical/FirstAid, Medical/Triage, Teamwork/Requests
