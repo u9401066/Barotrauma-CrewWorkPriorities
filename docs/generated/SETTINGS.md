@@ -246,8 +246,8 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes cutinarrest>` | Feature | true |  | now / 立即 | Operate during CPR when it treats the cause | 有人做 CPR 時照開救命刀 | cutinarrest="true"：有人做 CPR 時照開救命刀：心跳或呼吸停止時，就地的急迫手術只有在另一個 bot 正在做 CPR（1.5 秒內）或 AutoPulse 在運作、 計畫治的正是停止的病因（心包填塞、氣胸）、手邊或附近有胸針就先插針再下刀（Neurotrauma 撐開後不能插針）時才繼續 |
 | `<CareFixes makeroom>` | Feature | true |  | now / 立即 | Make room for surgical tools | 開刀拿器械先騰位置 | makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包 |
 | `<CareFixes prepurgent>` | Feature | true |  | now / 立即 | Prepare tables when a life depends on it | 有人等救命刀時整備手術台 | prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。 |
-| `<CareFixes pressure>` | Feature | true |  | now / 立即 | Lower high blood pressure | 降高血壓 | pressure="true"：降高血壓（要 Neurotrauma）：血壓太高時用硝化甘油或降壓藥（medical.xml 裡 fix="pressure" 的列）。 |
-| `<CareFixes propofol>` | Feature | true |  | now / 立即 | Propofol for surgery without opiates | 沒鴉片時用 propofol 麻醉開刀 | propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol （一劑 anesthesia +1，有 ntsp_properfol 天賦 +15 |
+| `<CareFixes pressure>` | Feature | true |  | now / 立即 | Lower high blood pressure | 降高血壓 | pressure="true"：降高血壓（要 Neurotrauma）：2.22.10.2 沒有做，目前沒有作用：Neurotrauma 的血壓（bloodpressure）是增益型的狀態， medical.xml 的 Treat 列對不上它，「高於多少才治」寫不出來 |
+| `<CareFixes propofol>` | Feature | true |  | now / 立即 | Propofol for surgery without opiates | 沒鴉片時用 propofol 麻醉開刀 | propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol （Neurotrauma CS 2.1.1 的程式：一劑 anesthesia +1，有 ntsp_properfol 天賦 +15，之後每秒 +0.3… |
 | `<CareFixes surgerycraft>` | Feature | true |  | now / 立即 | Craft missing surgical supplies | 缺手術用品時做 | surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥 |
 | `<CareFixes clinic>` | Feature | true |  | now / 立即 | Outpost clinic advice | 哨站診所建議 | clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次： 誰、什麼傷、大約多少錢（用遊戲自己的價格） |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |

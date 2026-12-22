@@ -95,7 +95,10 @@ namespace CrewWorkPriorities
                 bool planned = Definitive(c);
                 Temporary(c, Tourniqueted, TourniquetItem, MedicalKnowledge.StrengthAt(health, Tourniqueted, null) > 0f, TourniquetFor, planned, now, "止血帶");
                 float needle = MedicalKnowledge.StrengthAt(health, NeedleC, null);
-                Temporary(c, NeedleC, NeedleItem, needle > 0f, NeedleFor, planned, now, "胸針");
+                // 2.22.10.1 leftover (2.22.10.2 K4): with <CareFixes wearoff> a needle whose held sign has a lapse clock has its
+                // renewal planned by the deadline call (Triage.LapseOf: the Treat task turns Life, the player is told), so a long
+                // needle is not "nothing planned". Off: LapseOf is null, as 2.22.10.1.
+                Temporary(c, NeedleC, NeedleItem, needle > 0f, NeedleFor, planned || Triage.LapseOf(c) != null, now, "胸針");
                 bool chest = MedicalKnowledge.StrengthAt(health, Tamponade, null) >= TamponadeThere ||
                     MedicalKnowledge.StrengthAt(health, Pneumothorax, null) >= PneumothoraxThere;
                 // Review medical-5: only a needle that was in wears off; a patient who never had one isn't warned about it.
@@ -106,7 +109,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>One temporary measure on one patient: on longer than <paramref name="limit"/> with nothing definitive planned → (7).</summary>
+        /// <summary>
+        /// One temporary measure on one patient: on longer than <paramref name="limit"/> with nothing definitive planned → (7).
+        /// <paramref name="planned"/>: definitive care (<see cref="Definitive"/>), or for the needle its renewal on a deadline.
+        /// </summary>
         private static void Temporary(Character c, Identifier state, Identifier item, bool on, double limit, bool planned, double now, string word)
         {
             var key = (c, state);

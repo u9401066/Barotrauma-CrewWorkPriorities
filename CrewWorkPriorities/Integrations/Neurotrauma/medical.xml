@@ -12,14 +12,14 @@
     <Produce item="antibleeding1,antibleeding2" state="bandaged" note="Neurotrauma 程式：在用的部位加 bandaged、清掉 bandageddirty" />
     <!-- 石膏：成功率是醫療技能/40，失敗也會用掉，所以 strict：醫療 40 以上的人才上；要那個部位先有繃帶（前置步驟會先包），
          上好後繃帶被石膏取代，石膏還在時不再包、不再上 -->
-    <Treat item="gypsum" affliction="fracturedextremity" limb="arms,legs" requires="bandaged" given="plastercast" forbids="surgeryincision" skill="medical:40" strict="true" effect="60"
+    <Treat item="gypsum" affliction="fracturedextremity" limb="arms,legs" requires="bandaged" given="plastercast" forbids="surgeryincision" strict="true" effect="60"
            note="先包繃帶再上石膏；失敗石膏照樣用掉但沒效果；之後骨折每秒 −1/3 慢慢癒合，用創傷剪拆" />
     <!-- 扳手復位：要求醫療 60，有止痛（analgesia）或腎上腺素（afadrenaline）時 30；成功率是技能/要求，失敗會把那隻手腳弄斷，
          所以 strict。醫療 30–60 的人先打止痛藥（前置步驟），止痛起來再復位；止痛藥本身也要技能夠才打（鴉片 40、嗎啡 50、
          芬太尼 72，原版技能不到有機會失敗，失敗的鴉片類中毒更重），所以醫療 30–40 的人沒有能確定打成功的止痛藥時只包繃帶。
          Neurotrauma 認得的其他扳手照這一條。
          腎上腺素的 afadrenaline 是 Neurotrauma 程式加的，刻意不寫成 <Produce>：已經有的算數，但 bot 不會為了脫臼去打腎上腺素。 -->
-    <Treat item="wrench" affliction="dislocation" skill="medical:60" strict="true" eased="analgesia,afadrenaline" easedskill="30" kit="false" effect="50"
+    <Treat item="wrench" affliction="dislocation" strict="true" eased="analgesia,afadrenaline" easedskill="30" kit="false" effect="50"
            note="成功脫臼立刻消失；失敗那個部位骨折；沒止痛時不論成敗都劇痛" />
     <!-- 復位不了時先包起來：脫臼的部位有繃帶（或石膏）時 Neurotrauma 不再讓它造成內傷與劇痛 -->
     <Treat item="antibleeding1,antibleeding2" affliction="dislocation" given="bandaged,bandageddirty,plastercast" temporary="true" then="止痛後用扳手復位"
@@ -35,7 +35,7 @@
     <!-- given（2.20.5）：那個部位已經有止血帶（tourniqueted）時不再上。Neurotrauma 對已經有止血帶的部位什麼都不做、止血帶也不會用掉，
          以前這一條沒有寫，船上還有第二條止血帶時 bot 會每 2 秒對同一隻手腳再上一次。
          from="1"（2.20.5）：動脈出血的強度從 1 開始每秒 +1，但從第一秒起就每秒失血 1.5（Extremities.xml）；以前要等強度到 10 才算要治療，白流 10 秒。 -->
-    <Treat item="tourniquet" affliction="arterialcut" limb="arms,legs" from="1" given="tourniqueted" skill="medical:30" temporary="true" then="開刀後縫合" effect="60"
+    <Treat item="tourniquet" affliction="arterialcut" limb="arms,legs" from="1" given="tourniqueted" temporary="true" then="開刀後縫合" effect="60"
            note="只能用在手腳；留太久會壞疽（平均約 5 分鐘到 15，之後只能截肢）；失敗會鈍傷，止血帶不會用掉" />
     <!-- 2.20.5：止血帶宣告的是整個「動脈」類（type arterialcut），主動脈破裂、頸動脈出血到 10 以上時原版的急救也會拿它；
          不在手腳上的病症 bot 會用在軀幹，Neurotrauma 在軀幹只把止血帶用掉、什麼都不做（NTItemsData.cs tourniquet）。from="999"：這個宣告不算。 -->
@@ -82,9 +82,9 @@
          2.20.5（NTAfflictionsToAdd.cs pneumothorax、tamponade；Lungs.xml）：Neurotrauma 給 bot 的氣胸治療門檻是 30，針其實 15 就有效：
          氣胸 15 起、心包填塞 5 起就插（以前等到 30 和 10）。醫療 20 的檢定失敗（機率 1 − 技能/20）會器官損傷 +10、軀幹出血 +10，
          針還在手上、2 秒後再試一次，所以 strict：醫療 20 以上的人才插。 -->
-    <Treat fix="!needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="!needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin" given="needlec" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；15 起才有效，只能壓在 15 上下；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
-    <Treat fix="!needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin" given="needlec" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="!needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin" given="needlec" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；只能壓在 5 上下；失敗會器官損傷與出血" />
     <!-- 2.22.8（8M-5，<CareFixes needlerenew>；NT needlec 每秒 −0.15，強度 1 以上就壓得住；再插一次直接設回 100、沒有懲罰；Ref R125）：
          針快退掉時就再插：needlec 低於 15（約 100 秒後退光）就補一針，不等它退光讓氣胸、心包填塞再漲上去（12-18：心包填塞 5 → 42）。
@@ -93,9 +93,9 @@
          2.22.10.1 review round 6（medical-r6-1）：針插著時 NT 不會把它壓在定點，而是每一步在定點上下跳 2（心包填塞 5.0／7.0 或 4.3／6.3，
          氣胸 14 到 16），所以針還插著、要換針時，這兩行從 from 再低 2 起算（心包填塞 3、氣胸 13；MedicalKnowledge.RenewSwing），
          不會只在跳高的那一步才給換；第一次插針還是照 from。 -->
-    <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="needlerenew" item="needle" affliction="pneumothorax" limb="torso" from="15" forbids="retractedskin,needlec:30" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；15 起才有效，只能壓在 15 上下；針效低於 30 就再插；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
-    <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:30" skill="medical:20" strict="true" temporary="true" then="開刀後引流" effect="60"
+    <Treat fix="needlerenew" item="needle" affliction="tamponade" limb="torso" from="5" forbids="retractedskin,needlec:30" strict="true" temporary="true" then="開刀後引流" effect="60"
            note="只能用在軀幹；只能壓在 5 上下；針效低於 30 就再插；失敗會器官損傷與出血" />
     <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
     <!-- 失血：30 以下又止住血就讓它自己恢復（血每秒回 0.1）；30 起先打食鹽水／林格氏液撐血壓；40 以上（或心室顫動、心跳停止）輸血。
@@ -106,15 +106,15 @@
          血壓已經超過 110 時不再補液（2.20.5）：肝、腎損傷會把血壓再放大（各最多 1.5 倍），超過 150 每次更新都可能心肌梗塞或中風。
          剛捐過血的人（<BloodBank>）不為抽掉的血輸血或補液。船上要有食鹽水 4 袋、林格氏液 2 袋（kit） -->
     <!-- 2.21.1（audit-nt-b B4）：補液會帶來酸鹼中毒，已經酸中毒（食鹽水）或鹼中毒（林格氏液）20 以上時改用另一種，不再加重。 -->
-    <Treat item="antibloodloss1" affliction="bloodloss" from="30" given="afsaline" forbids="bloodpressure:110,acidosis:20" skill="medical:10" temporary="true" then="止血，等自然恢復或輸血" effect="40" kit="4"
+    <Treat item="antibloodloss1" affliction="bloodloss" from="30" given="afsaline" forbids="bloodpressure:110,acidosis:20" temporary="true" then="止血，等自然恢復或輸血" effect="40" kit="4"
            note="不補血量，只撐血壓（一袋約 3 分鐘）；會酸中毒（一袋約 +20），已經酸中毒 20 以上時改用林格氏液；血壓超過 110 不打" />
-    <Treat item="ringerssolution" affliction="bloodloss" from="30" given="afringerssolution" forbids="bloodpressure:110,alkalosis:20" skill="medical:20" temporary="true" then="止血，等自然恢復或輸血" effect="35" kit="2"
+    <Treat item="ringerssolution" affliction="bloodloss" from="30" given="afringerssolution" forbids="bloodpressure:110,alkalosis:20" temporary="true" then="止血，等自然恢復或輸血" effect="35" kit="2"
            note="血壓再撐一段；會鹼中毒（一袋約 +20），已經鹼中毒 20 以上時改用食鹽水；血壓超過 110 不打" />
     <Treat item="antibloodloss2" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" effect="100" note="O- 血袋：失血 40 以上才用（一袋 −30）" />
     <!-- 2.22.8（8M-6，<CareFixes deusizine>；NT Override.xml deusizine：宣告 type bloodloss 適用 30，成功 20 秒內失血每秒 −2.5、血壓每秒 +2，醫療 72；Ref R125）：
          神效劑治失血只在輸血的門檻（40 以上，或心室顫動、心跳停止）才算，血壓超過 110 不打。以前沒有這一行，宣告值讓失血 20 多就喊「缺神效劑」。
          開關關掉時沒有這一行（回到照宣告）。 -->
-    <Treat fix="deusizine" item="deusizine" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" forbids="bloodpressure:110" skill="medical:72" strict="true" medic="true" effect="30" kit="false"
+    <Treat fix="deusizine" item="deusizine" affliction="bloodloss" from="40" orwith="fibrillation,cardiacarrest" forbids="bloodpressure:110" strict="true" medic="true" effect="30" kit="false"
            note="20 秒內失血 −50、血壓 +40；失血 40 以上（或心室顫動、心跳停止）才用；醫療 72 以上的醫官才打；血壓超過 110 不打" />
     <!-- 酸鹼（2.20.5；NTAfflictionsToAdd.cs acidosis、alkalosis、afsaline、afringerssolution）：兩者各自每秒只退 0.03，同時有就一比一互相抵銷。
          酸中毒來自心跳或呼吸停止（每秒 +0.18）、鴉片類讓呼吸變淺（+0.09）、食鹽水（一袋約 +20）、腎損傷 80 以上；鹼中毒來自過度換氣、林格氏液。
@@ -124,9 +124,9 @@
          2.21.1（audit-nt-b B2）：補液只是抵掉，原因還在時一袋追不上：鹼中毒多半是過度換氣（氣胸 15 以上要引流、敗血症 15 以上、血壓 80 以下、
          缺氧血症 10 以上、腎上腺素）或嘔吐；酸中毒是呼吸停止沒通氣、鴉片類 30 以上、腎損傷。過度換氣每秒 +0.09，比自己退（0.03）快三倍。
          12-09 Ruthie 鹼中毒 100 撐了 17 分鐘（反覆癲癇昏迷），引流以後兩分鐘就清掉。Triage 2.21.1 起把兩者當生命徵象（30 嚴重、60 危急）。 -->
-    <Treat item="ringerssolution" affliction="acidosis" from="30" given="afringerssolution" forbids="bloodpressure:110" skill="medical:20" effect="50" kit="2"
+    <Treat item="ringerssolution" affliction="acidosis" from="30" given="afringerssolution" forbids="bloodpressure:110" effect="50" kit="2"
            note="30 以上才打：林格氏液的鹼中毒一比一抵掉酸中毒（一袋約 20）；血壓會 +30 約 3 分鐘，超過 110 不打" />
-    <Treat item="antibloodloss1" affliction="alkalosis" from="30" given="afsaline" forbids="bloodpressure:110" skill="medical:10" effect="50" kit="4"
+    <Treat item="antibloodloss1" affliction="alkalosis" from="30" given="afsaline" forbids="bloodpressure:110" effect="50" kit="4"
            note="30 以上才打：食鹽水的酸中毒一比一抵掉鹼中毒（一袋約 20）；血壓會 +30 約 3 分鐘，超過 110 不打" />
     <!-- 內出血（2.20.5；NTAfflictionsToAdd.cs internalbleeding、iced，NTItemsData.cs gelipack）：每秒失血 強度×0.025，自己每秒只凝 0.02×凝血。
          8 以下沒事，12 以上累積的失血會超過 40（0.625×強度²−5×強度+10），40 等於每秒失血 0.9。以前 40 以上才開刀、以下說「會自己凝血」。
@@ -145,21 +145,21 @@
          2.20.0：strict（技能不到不打）、medic（只有醫官打；實測一個醫療 30 的船員替自己打，心臟、腎臟一路壞到 100）、
          缺氧血症超過 30 或血壓低於 70 時不打（先處理缺氧、血壓）。
          2.20.5：腦損傷 40 以下不打（from）：沒有別的原因在推它時每秒自己退 0.25（40 約 160 秒），一劑卻要賠心臟、腎臟各 10。 -->
-    <Treat item="mannitol" affliction="neurotrauma" from="40" given="afmannitol" skill="medical:60" strict="true" medic="true" forbids="hypoxemia:30,bloodpressure&lt;70" effect="40"
+    <Treat item="mannitol" affliction="neurotrauma" from="40" given="afmannitol" strict="true" medic="true" forbids="hypoxemia:30,bloodpressure&lt;70" effect="40"
            note="只有醫官、醫療 60 以上；40 以上才打；血壓 ≥70 且缺氧血症 ≤30 才有效，否則先處理缺氧與血壓；每劑都傷心臟、腎臟，一次一劑" />
     <!-- 硫胺（afthiamine 還在時恢復 5 倍：每秒 0.01 變 0.05，NTStats.cs specificOrganDamageHealMultiplier）只對心、肺、肝、腎、骨有用；
          器官到 99 就固定在 100、不會再好（HF.OrganDamageCalc），所以 98 以上不給（upto）。
          2.20.5：「器官損傷」organdamage 不走這個算法（它自己每秒 −0.01），硫胺對它沒用，拿掉；骨質損傷 bonedamage 有用，加上。
          腎臟（HF.KidneyDamageCalc）在 50 到 51 之間完全不會恢復（等於壞了一顆腎），51 以上只會降到 51：那一段不給硫胺（以前每 200 秒白打一劑）。 -->
-    <Treat item="thiamine" affliction="heartdamage,lungdamage,liverdamage,bonedamage" given="afthiamine" upto="98" skill="medical:10" effect="20" note="只是加快恢復（5 倍，一劑約 200 秒）；損傷到 100 的器官不會再好" />
-    <Treat item="thiamine" affliction="kidneydamage" given="afthiamine" upto="49.99" skill="medical:10" effect="20" note="只是加快恢復；腎損傷 50 到 51 不會再好" />
-    <Treat item="thiamine" affliction="kidneydamage" given="afthiamine" from="51.01" upto="98" skill="medical:10" effect="20" note="只是加快恢復，最多降到 51（之後不會再好）" />
+    <Treat item="thiamine" affliction="heartdamage,lungdamage,liverdamage,bonedamage" given="afthiamine" upto="98" effect="20" note="只是加快恢復（5 倍，一劑約 200 秒）；損傷到 100 的器官不會再好" />
+    <Treat item="thiamine" affliction="kidneydamage" given="afthiamine" upto="49.99" effect="20" note="只是加快恢復；腎損傷 50 到 51 不會再好" />
+    <Treat item="thiamine" affliction="kidneydamage" given="afthiamine" from="51.01" upto="98" effect="20" note="只是加快恢復，最多降到 51（之後不會再好）" />
     <!-- 2.21.1（Override.xml deusizine：成功 20 秒內 type organdamage 每秒 −1，醫療 72；副作用一般燒傷 +4、血壓 +40）：器官損傷有藥。
          30 以下讓它自己退（每秒 0.01），不為它冒副作用。以前這裡是 <Chronic>「沒有專用的藥」。 -->
-    <Treat item="deusizine" affliction="organdamage" from="30" skill="medical:72" strict="true" medic="true" effect="40" kit="false"
+    <Treat item="deusizine" affliction="organdamage" from="30" strict="true" medic="true" effect="40" kit="false"
            note="20 秒內 −20；醫療 72 以上的醫官才打（副作用：燒傷 +4、血壓 +40）；30 以下自己退" />
     <!-- 2.21.1（audit-nt-a §3.2：醫療 50；失敗時五個器官各 +10）：液態氧化石只是撐住缺氧血症。 -->
-    <Treat item="liquidoxygenite" affliction="hypoxemia" from="30" skill="medical:50" strict="true" effect="60" kit="false"
+    <Treat item="liquidoxygenite" affliction="hypoxemia" from="30" strict="true" effect="60" kit="false"
            note="只是撐住：30 秒內 −100；每次五個器官各 +6（失敗 +10），醫療 50 以上才用；真正的處理是通氣、找原因" />
     <!-- 2.21.1（NT XML/Afflictions/Overrides.xml:20,90,168）：Neurotrauma 把三種毒改成看不到圖示、10 以上每秒 +1～+5、只造成缺氧血症（每秒 +11～+30），
          治療門檻卻是 30／40／75：原版要等快死了才給解毒劑。10 起就給（原版解毒劑醫療 40，成功每秒 −10、10 秒）；
@@ -197,14 +197,14 @@
          每劑作用期間肝、腎 +0.175/秒、心、肺 +0.1/秒、器官 +0.2/秒（一劑約 +10–20）。原版 bot 的重複給藥分數是「敗血症² − 100×藥效」，
          敗血症高時藥效還在就再打：實測疊了 5 劑，心、肺、肝、腎都到 100。2.20.0：腹腔感染以前沒人知道抗生素能治（Neurotrauma 和這個表都沒寫），
          現在 1 以上（原版門檻 10）就給；藥效還在時兩種都不再給（given），一次一劑。 -->
-    <Treat item="antibiotics" affliction="infectedcavity" from="1" upto="20" given="afantibiotics" skill="medical:25" effect="60"
+    <Treat item="antibiotics" affliction="infectedcavity" from="1" upto="20" given="afantibiotics" effect="60"
            note="腹腔感染 20 以下一劑就清得掉；超過 20 抗生素沒用，要開刀清腹腔；每劑都傷肝腎心肺，一次一劑，藥效過了再看" />
-    <Treat item="antibiotics" affliction="sepsis" from="1" given="afantibiotics" skill="medical:25" effect="50"
+    <Treat item="antibiotics" affliction="sepsis" from="1" given="afantibiotics" effect="50"
            note="作用中敗血症每秒 −1；每劑都傷肝腎心肺，一次一劑，藥效過了再給" />
     <!-- 皮蟲感染（2.20.5；Override.xml antibiotics：Neurotrauma 的抗生素宣告能治皮蟲感染 30）：一劑給寄生抗性 huskinfectionresistance +600（每秒 −1，10 分鐘），
          感染 75 以下另外每秒 −0.5、60 秒；清不乾淨，要皮蟲淨（calyxanide）。每劑照樣傷肝腎心肺，所以抗性或藥效還在時不再打（以前藥效一過就再打一劑）。
          裝了 Improved Husks 時感染長得快得多：75 以下一兩分鐘內壓到 5 左右，75 到 98 只能壓在 85 左右。 -->
-    <Treat item="antibiotics" affliction="huskinfection" upto="98" given="huskinfectionresistance,afantibiotics" skill="medical:25" temporary="true" then="皮蟲淨（calyxanide）" effect="30" kit="false"
+    <Treat item="antibiotics" affliction="huskinfection" upto="98" given="huskinfectionresistance,afantibiotics" temporary="true" then="皮蟲淨（calyxanide）" effect="30" kit="false"
            note="只能壓住：一劑給 10 分鐘寄生抗性；抗性或藥效還在不再打；每劑都傷肝腎心肺" />
     <!-- 腹腔感染超過 20：只有開刀清洗（下面的 <Operation id="cavity">）。寫成要先撐開的條目，「還剩」才會說「超過 20，抗生素沒用了，要開刀」，
          倒下的人才會被送到病床旁；噴霧器船上要有 1 個（kit），食鹽水照上面的 4 袋 -->
@@ -219,16 +219,16 @@
     <Treat item="antibleeding1,antibleeding2" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
            effect="60" kit="false" note="新繃帶換掉髒繃帶（只在有傷口或感染的部位）" />
     <Treat item="traumashears" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
-           forbids="plastercast,tourniqueted" skill="medical:10" strict="true" effect="100" kit="false" note="會連石膏、止血帶一起剪掉；醫療 10 檢定失敗會割傷" />
+           forbids="plastercast,tourniqueted" strict="true" effect="100" kit="false" note="會連石膏、止血帶一起剪掉；醫療 10 檢定失敗會割傷" />
     <Treat item="divingknife" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
-           forbids="tourniqueted" skill="medical:30" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
+           forbids="tourniqueted" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
     <!-- 噴霧器宣告能治傷口感染（45），但要先裝消毒水 antiseptic 才有作用（NTItemsData.cs antisepticspray：空的只會讓自己冷卻 2 秒），bot 不會裝；
          清腹腔時裝的是食鹽水。from="999"：這個宣告不算（2.20.5：開完刀身上只有噴霧器的醫官會對著感染的傷口空噴）。 -->
     <Treat item="antisepticspray" affliction="infectedwound" from="999" effect="1" kit="false" note="要先裝消毒水才有用，bot 不裝；感染用藥膏或抗生素膠" />
     <!-- 燒傷（2.20.5；NTAfflictionsToAdd.cs burn，NTItemsData.cs ointment、antibleeding2，Override.xml antibleeding3）：50 以下自己慢慢好（繃帶、藥膏加快）；
          50 以上（三度）完全不會好，還一直讓那個部位感染（每秒 燒傷/100）。藥膏和 Plastiseal（antibleeding2）對 50 以上的燒傷沒有作用（upto）；
          抗生素膠（antibleeding3）不看強度，一次 −15，只用在 50 以上（50 以下藥膏一樣好、也會自己好，膠比較貴）；真正的治法是開刀：那個部位撐開後用 Plastiseal，整片燒傷清掉（下面的 Operation burn）。 -->
-    <Treat item="ointment" affliction="burn" upto="50" skill="medical:10" effect="30" note="只對 50 以下的燒傷有效（一次 −7 到 −12）" />
+    <Treat item="ointment" affliction="burn" upto="50" effect="30" note="只對 50 以下的燒傷有效（一次 −7 到 −12）" />
     <Treat item="antibleeding2" affliction="burn" upto="50" effect="35" kit="false" note="只對 50 以下的燒傷有效（一次 −12 到 −24）" />
     <Treat item="antibleeding2" affliction="burn" from="50.01" requires="retractedskin" effect="100" kit="false"
            note="手術：燒傷的部位開刀撐開後用 Plastiseal，整片燒傷清掉，再縫合" />
@@ -236,8 +236,8 @@
          有 50% 機率心肌梗塞 100。原版的檢定只在技能不到 55 時才可能失敗，所以 strict：醫療 55 以上的人才用（2.20.5；以前任何人都會拿它止血）。
          from：繃帶一次止血 24（醫療 10 以上），24 以下用繃帶就好；燒傷 50 以下藥膏一樣有效。沒有 from 時膠的 80、60 每次都贏過繃帶和藥膏，
          醫療 55 以上的醫官會把每個小傷都用掉一個膠（一份配方 4 個要 2 個抗生素、穩定劑和彈性蛋白）。 -->
-    <Treat item="antibleeding3" affliction="bleeding,bleedingnonstop" from="24.01" skill="medical:55" strict="true" effect="80" kit="false" note="出血超過 24（一個繃帶止不住）才用；醫療 55 以上才用：失敗又在流血時 50% 機率心肌梗塞" />
-    <Treat item="antibleeding3" affliction="burn" from="50.01" skill="medical:55" strict="true" effect="60" kit="false" note="50 以上的燒傷不開刀時只有它有效（一次 −15）；醫療 55 以上才用" />
+    <Treat item="antibleeding3" affliction="bleeding,bleedingnonstop" from="24.01" strict="true" effect="80" kit="false" note="出血超過 24（一個繃帶止不住）才用；醫療 55 以上才用：失敗又在流血時 50% 機率心肌梗塞" />
+    <Treat item="antibleeding3" affliction="burn" from="50.01" strict="true" effect="60" kit="false" note="50 以上的燒傷不開刀時只有它有效（一次 −15）；醫療 55 以上才用" />
     <!-- 2.21.1 醫療 hotfix：其他模組的燒傷類病症（type="burn"：Enhanced Armaments 的 Ignis Latex Burns scp_firelatexburn、EK 的凍傷 freeze…）。
          Neurotrauma CS 2.1.0 的藥膏（NTItemsData.cs ointment）和 Plastiseal（antibleeding2）在程式裡用 HF.AddAfflictionLimb("burn", 負值)，
          實際上是原版的 CharacterHealth.ReduceAfflictionOnLimb(limb, "burn")。它比對 Identifier 或 AfflictionType，所以那個部位所有 type="burn" 的病症都會降
@@ -246,23 +246,23 @@
          （失敗又在流血時有 50% 機率心肌梗塞），所以 strict。
          這些病症多半不會自己好（scp_firelatexburn 沒有 strengthchange，每點扣 1.5 生命），每個部位常常只有 2–9，原版的門檻 10 永遠不治，所以藥膏和 Plastiseal 從 0.5 就治（審查 12-09：from="2" 會在每個部位留下 2 以下、永遠扣生命的殘餘），抗生素膠留在 2。
          2.21.0 以前只有寫了 affliction="burn" 的行，套不到它們：12-09 整船被 Ignis Latex 燒，船上有 8 條藥膏卻沒人用，醫官一直說缺 UNSC Hemostatic Foam。 -->
-    <Treat item="ointment" type="burn" from="0.5" forbids="burn:50" skill="medical:10" effect="55"
+    <Treat item="ointment" type="burn" from="0.5" forbids="burn:50" effect="55"
            note="那個部位一次 −12（醫療 10 檢定失敗 −7.2）；那個部位的一般燒傷超過 50 時沒有作用；同一部位還有一般燒傷時兩者平分" />
     <Treat item="antibleeding2" type="burn" from="0.5" forbids="burn:50,retractedskin:98.9" effect="45" kit="false"
            note="那個部位一次 −24（醫療 22 檢定失敗 −12）；一般燒傷超過 50 或已經撐開時沒有作用" />
-    <Treat item="antibleeding3" type="burn" from="2" skill="medical:55" strict="true" effect="35" kit="false"
+    <Treat item="antibleeding3" type="burn" from="2" strict="true" effect="35" kit="false"
            note="那個部位一次 −15（失敗 −10）；醫療 55 以上才用：失敗又在流血時 50% 機率心肌梗塞" />
     <!-- 著火（Neurotrauma 覆寫成 type burn，最多 15，自己退或入水就熄）和酸燒傷（Neurotrauma 每次更新都整個轉成一般燒傷 burn）：
          上面依類型的行不套用。治的是它們留下的 burn。 -->
     <Ignore affliction="burning,acidburn" why="burning 是著火狀態（自己退或入水就熄），acidburn 會被 Neurotrauma 立刻轉成 burn；要治的是 burn" />
     <!-- 2.21.1（NTItemsData.cs suture）：縫一般傷口是 醫療（裝了 Surgery Plus 時看手術）/30 的機率檢定，失敗時內傷 +6、縫線照樣用掉。
          縫線的 XML 宣告割傷、槍傷、咬傷、爆炸傷各 20：以前醫療不到 30 的 bot 也拿它縫小傷口。 -->
-    <Treat item="suture" affliction="lacerations,gunshotwound,bitewounds,explosiondamage" skill="medical:30" strict="true" effect="20" kit="false"
+    <Treat item="suture" affliction="lacerations,gunshotwound,bitewounds,explosiondamage" strict="true" effect="20" kit="false"
            note="醫療 30 以上才縫：失敗會內傷 +6，縫線照樣用掉" />
-    <Treat item="suture" affliction="bleeding,bleedingnonstop" skill="medical:30" strict="true" effect="40" kit="false"
+    <Treat item="suture" affliction="bleeding,bleedingnonstop" strict="true" effect="40" kit="false"
            note="止血也是同一個檢定（成功 −40）：醫療不到 30 的人用繃帶或 Plastiseal（審查 12-09）" />
     <Treat item="antibleeding2" affliction="infectedwound" from="999" effect="1" kit="false" note="Plastiseal 在 Neurotrauma 下不治感染（物品宣告 6，程式不碰感染）；感染用藥膏或抗生素膠" />
-    <Treat item="antibleeding3" affliction="infectedwound" skill="medical:55" strict="true" effect="100" kit="false" note="感染清掉；醫療 55 以上才用" />
+    <Treat item="antibleeding3" affliction="infectedwound" strict="true" effect="100" kit="false" note="感染清掉；醫療 55 以上才用" />
     <!-- 鑷子只在開刀撐開後用（2.19.1 起 requires retractedskin）：沒撐開時是「野戰模式」，每次創傷性休克 +5（不管有沒有止痛），
          沒有槍傷、爆炸傷時只會弄傷人。15 以下的異物會自己慢慢退 -->
     <Treat item="tweezers" affliction="foreignbody" requires="retractedskin" from="15" skill="surgery:30" effect="60" note="開刀撐開後才用；不開刀的野戰模式每次休克 +5" />
@@ -278,18 +278,18 @@
          現在 30 以上（會呼吸停止的那條線；以下 40 秒內自己退完，不值得一劑鴉片類）、還沒有鎮靜時先打一劑止痛
          （鴉片醫療 40、嗎啡 50：技能不到會失敗、中毒更重，所以 strict；鴉片類中毒 10 以上不打），再照下面的 Bed shock 送病床。
          芬太尼（醫療 72、一劑中毒最多 +40）不用。 -->
-    <Treat item="antidama1" affliction="traumaticshock" from="30" given="analgesia" forbids="anesthesia:10,drunk:20,opiateoverdose:10" skill="medical:50" strict="true"
+    <Treat item="antidama1" affliction="traumaticshock" from="30" given="analgesia" forbids="anesthesia:10,drunk:20,opiateoverdose:10" strict="true"
            temporary="true" then="放到病床旁（每秒 −2）" effect="40" kit="false" note="嗎啡：30 以上給鎮靜，休克在病床旁才退得快；一劑最多加鴉片類中毒 30" />
-    <Treat item="opium" affliction="traumaticshock" from="30" given="analgesia" forbids="anesthesia:10,drunk:20,opiateoverdose:10" skill="medical:40" strict="true"
+    <Treat item="opium" affliction="traumaticshock" from="30" given="analgesia" forbids="anesthesia:10,drunk:20,opiateoverdose:10" strict="true"
            temporary="true" then="放到病床旁（每秒 −2）" effect="35" kit="false" note="鴉片：30 以上給鎮靜，休克在病床旁才退得快；一劑最多加鴉片類中毒 25" />
     <!-- 鴉片類藥物中毒（2.20.5；NTAfflictionsToAdd.cs opiateoverdose，Override.xml antinarc）：30 以下沒有任何症狀，50 以下每秒自己退 0.4（以上 0.1）；
          30 以上呼吸變淺（酸中毒），60 以上呼吸停止。納洛酮（antinarc，醫療 39）30 秒內中毒 −60，但止痛 analgesia 也 −60：
          以前原版門檻 10 就打，開刀中醫官剛打的止痛（中毒上限 30）會被旁邊的人用納洛酮解掉。現在 30 以上才打。
          醫療不到 39 可能失敗（只 −30，50% 機率昏迷 +16）；因為 60 以上會呼吸停止，不設 strict：沒有別人時技能不夠的人照樣打。 -->
-    <Treat item="antinarc" affliction="opiateoverdose" from="30" skill="medical:39" effect="60" kit="false" note="30 以上才打（以下沒有症狀、自己會退）；會連止痛一起解掉" />
+    <Treat item="antinarc" affliction="opiateoverdose" from="30" effect="60" kit="false" note="30 以上才打（以下沒有症狀、自己會退）；會連止痛一起解掉" />
     <!-- 酒精戒斷（2.20.5；NTAfflictionsToAdd.cs alcoholwithdrawal，Override.xml antipsychosis）：50 以上每次更新 強度/1000 機率癲癇；
          氟哌啶醇（antipsychosis，醫療 37）成功 −100、失敗 −25，物品自己沒有宣告。50 以下只是冒汗、噁心，不處理。 -->
-    <Treat item="antipsychosis" affliction="alcoholwithdrawal" from="50" skill="medical:37" effect="60" kit="false" note="50 以上會癲癇才打：成功 −100、失敗 −25" />
+    <Treat item="antipsychosis" affliction="alcoholwithdrawal" from="50" effect="60" kit="false" note="50 以上會癲癇才打：成功 −100、失敗 −25" />
 
     <!-- 病床（<Surgery>）：Neurotrauma 的醫院床 opdeco_hospitalbed 和手術台 operatingtable 對床中心 2 公尺（200 px）內的人每秒給 safesurgery 70、
          人工通氣 100（Override.xml、OtherEquipment.xml；不用躺上去，昏迷的人也躺不住醫院床，所以 bot 把人放在床邊）。
@@ -314,10 +314,22 @@
          撐開、鑽骨時要在病床旁（safesurgery）或昏迷，否則每秒創傷性休克 +2（麻醉藥本身不算）。技能看醫療（沒裝 NT Surgery Plus 時）：
          成功率是 醫療/要求，所以 bot 只在 醫療 ≥ 要求時做（切開、撐開、縫合、鑷子 30；鑽骨、骨內固定、脊髓植入 45）。
          切口不會自己關、縫合是唯一的關法：中途停下也一定先縫合。 -->
-    <SurgeryRules kit="surgerykit" kittools="advscalpel,advhemostat,advretractors,surgicaldrill,tweezers" close="suture" closeskill="30" closelabel="縫合" ready="99"
-                  painkillers="opium:25,antidama1:30,antidama2:40" overdose="30"
-                  lock="suture,drainage,osteosynthesisimplants,spinalimplant,tweezers,gypsum,needle,traumashears,advscalpel,advhemostat,advretractors,surgicaldrill,endovascballoon,medstent,antisepticspray"
-                  note="一劑最多加的鴉片類中毒：鴉片 25、嗎啡 30、芬太尼 40（30 以上呼吸變淺，60 以上呼吸停止）" />
+    <!-- 2.22.10.2 K4：手術包代替哪些工具，讀 Neurotrauma 自己的按鈕表（ButtonDefinitions：每個要 surgerykit 的按鈕跑的物品，
+         器官刀和鋸子 bot 不用）；開刀中鎖住的，是每個帶 surgerytool 標籤的物品（Neurotrauma 和照它做的模組），加上 lockalso
+         （石膏、消毒噴霧沒有標籤）。以前寫在這裡的 kittools、lock 兩串清單刪了。
+         <Anesthetic>（<CareFixes propofol>；docs/REFERENCES.md R156）：沒有能給的鴉片、或病人快要鴉片中毒時，K2 的止痛挑選改用它。Neurotrauma CS 2.1.1 的程式：
+         propofol 一劑麻醉 +1（有 ntsp_properfol 天賦 +15；已經 15 以上就設回 15），之後麻醉每秒 +0.3，約 47 秒到 15、約 5.5 分鐘到 99 清掉；
+         麻醉在 15 以下時讓止痛維持在 5（開刀的「有止痛」門檻是 1），15 以上每秒 safesurgery +3、清掉疼痛、創傷性休克每秒 −2；
+         副作用：每次更新 6% 機率吐血、視線模糊、意識混亂、發燒、癲癇、心室顫動 5～35 或精神病。first aid 不用它（沒有 Treat 列）。
+         <Never>：只有 bot 不做的手術（移植、截肢）治得好的，開刀計畫在「不做」裡寫出來（和下面的 <Chronic> 同一組）。 -->
+    <SurgeryRules kit="surgerykit" close="suture" closeskill="30" closelabel="縫合" ready="99"
+                  painkillers="opium:25,antidama1:30,antidama2:40" overdose="30" lockalso="gypsum,antisepticspray"
+                  note="一劑最多加的鴉片類中毒：鴉片 25、嗎啡 30、芬太尼 40（30 以上呼吸變淺，60 以上呼吸停止）">
+      <Anesthetic fix="propofol" item="propofol" />
+      <Never affliction="heartdamage,lungdamage,liverdamage,kidneydamage" from="99" label="移植" />
+      <Never affliction="heartremoved,lungremoved,liverremoved,kidneyremoved,brainremoved" label="移植" />
+      <Never affliction="gangrene" from="15" label="截肢" />
+    </SurgeryRules>
     <Open item="advscalpel" state="surgeryincision" skill="30" label="切開" />
     <Open item="advhemostat" state="clampedbleeding" label="止血" />
     <Open item="advretractors" state="retractedskin" skill="30" safe="true" label="撐開" />
@@ -431,9 +443,8 @@
     <Avoid item="alienblood" why="會輸血反應（100）與精神病（Neurotrauma 2.0.14 起它不再讓失血變重，但反應本身就夠致命）" />
     <Avoid item="emptybloodpack" why="抽血會讓被抽的人失血" />
     <!-- 2.20.5 外來物品稽核：攝魂工具是 wrench／divingknife 的變體，連 Neurotrauma 加上去的治療宣告一起繼承，Neurotrauma 的處理卻只認物品 ID。
-         它們還是好用的工具和武器，所以不禁用（<Ban>），只是不拿來治療 -->
-    <Avoid item="wrenchdementonite" why="攝魂扳手：繼承了「復位脫臼」的宣告，但 Neurotrauma 不認得它，用了什麼都不會發生（用一般扳手）" />
-    <Avoid item="divingknifedementonite" why="攝魂潛水刀：割不掉髒繃帶，每用一次病人還有 5% 機率精神病 +5（用一般潛水刀或創傷剪）" />
+         2.22.10.2 K4：逐件的 <Avoid> 改成一條規則（MedicalKnowledge.NtData.cs FindInherited）：variant 的父物品有 Neurotrauma 的程式、
+         它自己沒有、自己的效果又撐不起宣告的，一律不拿來治療（cwp_medical 列為「繼承、沒有根據」）。它們還是好用的工具和武器，所以不禁用（<Ban>）。 -->
 
     <!-- 多步驟處置 -->
     <Procedure id="開刀" steps="advscalpel（切開，等到 ≥99）→ advhemostat（夾住，等到 ≥99）→ advretractors（撐開，等到 ≥99）→ 術式 → suture（縫合）"

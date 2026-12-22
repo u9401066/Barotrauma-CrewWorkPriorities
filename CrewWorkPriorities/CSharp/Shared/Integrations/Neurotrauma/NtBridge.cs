@@ -78,8 +78,16 @@ namespace CrewWorkPriorities
 
         public static string ItemMod(string id) => Dictionary("NTItems", "NTItemsModDefinerRegistry") is IDictionary d && d.Contains(id) ? d[id]?.ToString() : null;
 
-        /// <summary>Items with Neurotrauma code behind them (it, its add-ons).</summary>
-        public static List<string> CodedItems() => Dictionary("NTItems", "NTItemsRegistry")?.Keys.Cast<object>().Select(k => k.ToString()).ToList() ?? new List<string>();
+        /// <summary>
+        /// Items with Neurotrauma code behind them (it, its add-ons): by identifier (NTItemsRegistry) and, 2.22.10.2 K4, by a
+        /// tag it runs code for (NTTagItemsRegistry, <see cref="AddTagCoded"/>).
+        /// </summary>
+        public static List<string> CodedItems()
+        {
+            var items = Dictionary("NTItems", "NTItemsRegistry")?.Keys.Cast<object>().Select(k => k.ToString()).ToList() ?? new List<string>();
+            AddTagCoded(items);
+            return items;
+        }
 
         /// <summary>What the suture (or drainage) clears, and what must be there for it (Case: drainage).</summary>
         public static List<(string Affliction, string Case)> Clears(bool drainage)
@@ -186,6 +194,9 @@ namespace CrewWorkPriorities
             Table("NTAfflictions", "NTAfflictionsPrefabModDefinerRegistry", "不知道病症是哪個附加模組的", filled: false);
             Table("NTItems", "NTItemsRegistry", "手術包的工具不能用、不知道哪些物品有 Neurotrauma 的程式");
             Table("NTItems", "NTItemsModDefinerRegistry", "不知道物品是哪個附加模組的", filled: false);
+            // 2.22.10.2 K4: the tag registry (empty in Neurotrauma itself) and the buttons the kit's tools are read from.
+            Table("NTItems", "NTTagItemsRegistry", "不知道哪些物品依標籤有 Neurotrauma 的程式", filled: false);
+            Table("ButtonDefinitions", "Entries", "不知道手術包有哪些工具（手術包不能代替工具）");
             Table("NTItems", "SutureAfflictions", "不知道縫合能清掉什麼（開刀的報告會少）");
             Table("NTItems", "DrainageAfflictions", "不知道引流能清掉什麼");
             Table("NTItems", "HematologyDetectable", "不知道血液分析儀看得到什麼");
@@ -199,6 +210,8 @@ namespace CrewWorkPriorities
             list.Add(("NTAfflictionPrefab.Symptom", first == null || Member(first, "Symptom") is bool ? null : "症狀會被當成要治的病"));
             object suture = Dictionary("NTItems", "SutureAfflictions")?.Values.Cast<object>().FirstOrDefault();
             list.Add(("ItemsAfflictionInfos.AfflictionID", suture == null || Member(suture, "AfflictionID") != null ? null : "不知道縫合能清掉什麼"));
+            object button = (Static("ButtonDefinitions", "Entries") as IEnumerable)?.Cast<object>().FirstOrDefault();
+            list.Add(("ButtonData.ItemIdentifier/RequiredItemIdentifier", button == null || (Member(button, "ItemIdentifier") != null && Member(button, "RequiredItemIdentifier") != null) ? null : "不知道手術包有哪些工具"));
             list.Add(("HF.GetSurgerySkill(Character)", Assembly?.GetType("Neurotrauma.HF")?.GetMethod("GetSurgerySkill", Any, null, new[] { typeof(Character) }, null) != null ? null : "手術技能改看醫療技能"));
             list.Add(("NTHuman.getNTHumanFromCharacter(Character)", Assembly?.GetType("Neurotrauma.NTHuman")?.GetMethod("getNTHumanFromCharacter", Any, null, new[] { typeof(Character) }, null) != null ? null : "手術包的工具不能用"));
             var infos = Assembly?.GetType("Neurotrauma.NTItems+ItemUpdateFunctionInfos");

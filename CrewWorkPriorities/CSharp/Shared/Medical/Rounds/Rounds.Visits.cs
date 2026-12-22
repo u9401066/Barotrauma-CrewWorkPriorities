@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             bool scanned = Surgery.ExamineBy(medic, p);
             visited[p] = (now, scanned);
             string finding = MedBrief.Examine(medic, p, out bool news);
+            finding = WearingOff(p, finding, ref news);
             // A passenger or dweller: looked over as at a first treatment (their chart, the report on the radio).
             if (Patients.Outsider(p)) { Passengers.ExamineOnRound(p, medic); }
             r.Seen.Add((p.Name, finding, scanned, news));
@@ -88,6 +89,19 @@ namespace CrewWorkPriorities
             }
             r.Due.Remove(p);
             NextTarget(r, now);
+        }
+
+        /// <summary>
+        /// 2.22.10.1 leftover (2.22.10.2 K4): a temporary hold that may be renewed now or has worn off (Triage.WearingOff, only
+        /// with &lt;CareFixes wearoff&gt;) is news whatever the diagnosis line said before: its deadline is added to the finding
+        /// and the round's radio names the patient. Off: unchanged.
+        /// </summary>
+        private static string WearingOff(Character p, string finding, ref bool news)
+        {
+            if (!Triage.WearingOff(p) || Triage.LapseOf(p) is not Triage.Lapse l) { return finding; }
+            news = true;
+            string hold = l.Lapsed ? $"{l.Sign}的暫時處置已經失效（{l.Strength:0}），要馬上換" : $"{l.Sign}的暫時處置約 {l.Wears / 60.0:0.#} 分鐘後失效，要換";
+            return finding == null ? hold : $"{finding}；{hold}";
         }
 
         /// <summary>This one isn't seen this round, and not tried again for a while, longer with every miss in a row (<see cref="RetryDelay"/>): on to the next.</summary>

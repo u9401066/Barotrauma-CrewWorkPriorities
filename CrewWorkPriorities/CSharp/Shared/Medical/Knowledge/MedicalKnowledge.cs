@@ -180,6 +180,7 @@ namespace CrewWorkPriorities
             devices.Clear();
             ResetDerived();
             ResetBans();
+            ResetNtData();
             try
             {
                 foreach (var prefab in AfflictionPrefab.Prefabs)
@@ -204,7 +205,9 @@ namespace CrewWorkPriorities
                 }
                 AddDeclared();
                 LoadTable();
+                ApplySkillHints(); // 2.22.10.2 K4: the items' own skill hints, medical.xml only where stricter
                 if (NtBridge.Present) { AddNeurotrauma(); } // R37 nt-presence: the rows its own code needs (suture, drainage, its registries)
+                FindInherited(); // 2.22.10.2 K4: variants of a coded item that inherit its declaration and nothing else
                 AddDerived(); // what declares nothing and has no row: by its own effects
                 VerifyDeclared(); // 2.21.1: what the items' own effects don't back
                 // Last: only the states the entries above ask for are looked for in the items.
@@ -227,73 +230,6 @@ namespace CrewWorkPriorities
                         if (c.Prefab.Identifier != pair.Key && c.Prefab.AfflictionType != pair.Key) { continue; }
                         Add(c, new Remedy { Item = item.Identifier, Effect = pair.Value, Source = Source.Declared });
                     }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Entries of Neurotrauma's suture and drainage tables that only count with one of its settings (NTItemsData;
-        /// NT_HardmodeAorticRupture keeps suture from closing an aortic rupture). Kept when the setting (false when missing)
-        /// equals When. The tamponade changed twice: 2.0.13 suture with the setting off and drainage with it on; 2.0.14h1
-        /// both with it off; 2.0.18 drainage with it off, suture only with it on ("Open / Close Surgery" cures it). This is
-        /// 2.0.18's; until 2.20.1 it was 2.0.13's, which hid the drainage that works by default.
-        /// </summary>
-        private static readonly (string Affliction, bool Drainage, string Setting, bool When)[] NeurotraumaGates =
-        {
-            ("tamponade", false, "NT_OpenCloseTamponade", true),
-            ("tamponade", true, "NT_OpenCloseTamponade", false),
-            ("aorticrupture", false, "NT_HardmodeAorticRupture", false),
-        };
-
-        private static bool Gated(string affliction, bool drainage) =>
-            NeurotraumaGates.Any(g => g.Affliction == affliction && g.Drainage == drainage && (NtBridge.Setting(g.Setting) is true) != g.When);
-
-        /// <summary>
-        /// What Neurotrauma says at run time: suture and drainage tables, blood packs, wrenches. Its tables' own conditions
-        /// are code CWP can't read; what they share is the skin opened and held back there (retractedskin). A drainage
-        /// entry's Case is what must be there for it, which for Neurotrauma's own is the affliction itself.
-        /// </summary>
-        private static void AddNeurotrauma()
-        {
-            foreach (var (affliction, _) in NtBridge.Clears(drainage: false))
-            {
-                if (!Gated(affliction, drainage: false) && conditions.TryGetValue(affliction.ToIdentifier(), out var c))
-                {
-                    Add(c, new Remedy { Item = "suture".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Requires = "retractedskin", Note = "開刀撐開後縫合時清除（一般傷口另有物品自己的宣告）" });
-                }
-            }
-            foreach (var (affliction, required) in NtBridge.Clears(drainage: true))
-            {
-                if (Gated(affliction, drainage: true) || !conditions.TryGetValue(affliction.ToIdentifier(), out var c)) { continue; }
-                // With only the Case required (the affliction itself) drainage "held" on a closed chest, was picked over the
-                // needle (100 against 60) and did nothing, every 2 s (Neurotrauma neither drains then nor uses it up).
-                string requires = required.Length > 0 && required != affliction ? $"retractedskin,{required}" : "retractedskin";
-                Add(c, new Remedy { Item = "drainage".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Limb = "torso", Requires = requires, Note = "引流：軀幹開刀撐開後" });
-            }
-            foreach (var pack in NtBridge.BloodPacks()) { bloodPacks.Add(pack.ToIdentifier()); }
-            if (conditions.TryGetValue("bloodloss".ToIdentifier(), out var bloodloss))
-            {
-                foreach (var pack in bloodPacks)
-                {
-                    Add(bloodloss, new Remedy { Item = pack, Effect = 100f, Source = Source.Neurotrauma, From = 40f, OrWith = "fibrillation,cardiacarrest",
-                        Note = "血型要相容；失血 40 以上（或心室顫動、心跳停止）才用，30–40 先打食鹽水" });
-                }
-            }
-            if (conditions.TryGetValue("dislocation".ToIdentifier(), out var dislocation))
-            {
-                // Every wrench Neurotrauma knows (an add-on can add some) follows medical.xml's entry for one of them; without
-                // one, its code (NTItemsData WrenchFunctionality): 60, 30 with a painkiller or adrenaline working, a chance
-                // of skill/required, and failing breaks the limb, so only someone sure of it reduces.
-                var wrenches = NtBridge.Wrenches().Select(w => w.ToIdentifier()).ToList();
-                var rule = dislocation.Remedies.FirstOrDefault(r => r.Source == Source.Table && wrenches.Contains(r.Item)) ?? new Remedy
-                {
-                    Effect = 50f, Skill = "medical:60", Strict = true, Eased = "analgesia,afadrenaline", EasedSkill = 30f, Kit = false,
-                    Note = "失敗會骨折；有止痛（或腎上腺素）時只要 30",
-                };
-                foreach (var wrench in wrenches)
-                {
-                    if (!ItemPrefab.Prefabs.ContainsKey(wrench) || dislocation.Remedies.Any(r => r.Item == wrench && r.Source == Source.Table)) { continue; }
-                    Add(dislocation, rule.CopyFor(wrench, Source.Neurotrauma));
                 }
             }
         }
@@ -356,7 +292,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Never use this item there (medical.xml &lt;Avoid&gt;): why, or null.</summary>
+        /// <summary>
+        /// Never use this item there (medical.xml &lt;Avoid&gt;; 2.22.10.2 K4: or anywhere, a variant whose declaration is
+        /// only inherited from an item Neurotrauma runs code for, <see cref="Inherited"/>): why, or null.
+        /// </summary>
         public static string Avoided(Identifier item, LimbType? limb)
         {
             Build();
@@ -364,7 +303,7 @@ namespace CrewWorkPriorities
             {
                 if (id == item && (where.Length == 0 || (limb.HasValue && LimbMatches(where, limb.Value)))) { return why; }
             }
-            return null;
+            return inherited.Count > 0 && inherited.TryGetValue(item, out var unbackedWhy) ? unbackedWhy : null;
         }
 
         /// <summary>"torso", "head", "arms", "legs", "leftarm"…, comma-separated.</summary>

@@ -1072,7 +1072,7 @@
   <cwp.setting.carefixes.prepurgent>Prepare tables when a life depends on it</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>The operating tables are also made ready outside peace while a patient's care plan is life-critical, preferably by assistants. Off: only in peace.</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.pressure>Lower high blood pressure</cwp.setting.carefixes.pressure>
-  <cwp.setting.carefixes.pressure.desc>With Neurotrauma, high blood pressure is lowered with nitroglycerin or pressure medicine. Off: only the rule against saline above 110.</cwp.setting.carefixes.pressure.desc>
+  <cwp.setting.carefixes.pressure.desc>Not built yet (planned for 2.23): Neurotrauma's blood pressure is a buff that medical.xml rows can't target, so on and off both keep only the rule against saline above 110.</cwp.setting.carefixes.pressure.desc>
   <cwp.setting.carefixes.propofol>Propofol for surgery without opiates</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>With Neurotrauma, propofol numbs a patient for surgery when no opiate may be given or the patient is near an opiate overdose. Off: opiates only.</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>Craft missing surgical supplies</cwp.setting.carefixes.surgerycraft>
