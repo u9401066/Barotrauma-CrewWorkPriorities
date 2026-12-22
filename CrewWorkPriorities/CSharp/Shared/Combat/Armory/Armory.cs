@@ -176,12 +176,7 @@ namespace CrewWorkPriorities
                 if (bot.Removed || bot.IsDead || p.Weapon.Removed) { continue; }
                 if (p.Weapon.GetRootInventoryOwner() == bot)
                 {
-                    if (!p.Keep && p.Origin?.Item != null && !issued.ContainsKey(p.Weapon))
-                    {
-                        issued[p.Weapon] = new Issue { Bot = bot, Origin = p.Origin };
-                        var weapon = p.Weapon;
-                        CarryLedger.Claim(bot, weapon, "登艦配槍", "登艦時配發（入侵結束後歸還）", () => IsIssued(weapon));
-                    }
+                    if (!p.Keep) { NoteIssued(bot, p.Weapon, p.Origin); }
                 }
                 else if (p.Objective.Abandon)
                 {
@@ -197,6 +192,14 @@ namespace CrewWorkPriorities
             foreach (var key in failed.Where(f => f.Value <= now).Select(f => f.Key).ToList()) { failed.Remove(key); }
             SettleHandovers(now);
             foreach (var bot in ammo.Keys.Where(c => c.Removed || c.IsDead).ToList()) { ammo.Remove(bot); }
+        }
+
+        /// <summary>The bot has a weapon the armory gave it, out of a cabinet: its until the alarm is over (<see cref="ReturnWeapons"/>).</summary>
+        private static void NoteIssued(Character bot, Item weapon, ItemContainer origin)
+        {
+            if (origin?.Item == null || issued.ContainsKey(weapon)) { return; }
+            issued[weapon] = new Issue { Bot = bot, Origin = origin };
+            CarryLedger.Claim(bot, weapon, "登艦配槍", "登艦時配發（入侵結束後歸還）", () => IsIssued(weapon));
         }
 
         // ---------- reporting ----------

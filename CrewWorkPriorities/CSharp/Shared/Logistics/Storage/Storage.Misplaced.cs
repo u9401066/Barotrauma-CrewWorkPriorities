@@ -14,10 +14,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The item is in the wrong cabinet: one a player set for other kinds; or, in a cabinet nobody set, one of a zone that is not
-        /// its own nor a fair second choice, unless the cabinet is its kind's main one or labelled for it, or a player put it there.
+        /// its own nor a fair second choice, unless the cabinet is its kind's main one or labelled for it, or a player put it there. Never what the crew doesn't move (2.25.0: it was counted as left to carry for good).
         /// </summary>
         private static bool Wrong(Box box, Item item)
         {
+            if (Stays(item)) { return false; }
             var kind = KindOf(item.Prefab);
             switch (AssignedFor(box, kind))
             {
@@ -29,11 +30,30 @@ namespace CrewWorkPriorities
             return want != box.Zone && !Fallback(want, box.Zone) && !box.Item.HasTag(HomeTag(kind)) && LabelHere(box.Container, item) < 5f;
         }
 
+        /// <summary>
+        /// What the crew never carries from cabinet to cabinet, whoever is asked: a treasure with its own place, an issued weapon, a
+        /// source of harm (2.21.1, 12-09: a medkit holding two Ignis Latex Canisters went to the cargo hold) or what lies in one,
+        /// turret ammunition (its own shelves and keeper, AmmoStock), the instruments kept by an operating table (TablePrep).
+        /// </summary>
+        private static bool Stays(Item item) =>
+            item.Illegitimate || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container) ||
+            ItemCatalog.Of(item)?.TurretAmmo == true || TablePrep.Staged(item);
+
+        /// <summary>What lies in a cabinet the players set for other things and is left there, by name; "" when none.</summary>
+        private static string StayWords(Box box) => box.Container?.Inventory == null ? "" :
+            Named(box.Container.Inventory.AllItems.Where(i => AssignedFor(box, KindOf(i.Prefab)) == Assigned.ForOthers && Stays(i)));
+
+        /// <summary>The sentence about <see cref="StayWords"/>; "" for none.</summary>
+        private static string Staying(string stays) =>
+            stays.Length == 0 ? "" : Lines.Get("storage.cab.staying", "[items]不是放這裡的，但船員不搬，要你自己拿走。", ("items", stays));
+
         /// <summary>The things lying wrongly in one cabinet ("鋼 ×4、繃帶"); "" when none.</summary>
-        private static string WrongWords(Box box)
+        private static string WrongWords(Box box) => box.Container?.Inventory == null ? "" : Named(box.Container.Inventory.AllItems.Where(i => Wrong(box, i)));
+
+        /// <summary>Things by name, the most first, a few of them.</summary>
+        private static string Named(IEnumerable<Item> items)
         {
-            if (box.Container?.Inventory == null) { return ""; }
-            var names = box.Container.Inventory.AllItems.Where(i => Wrong(box, i)).GroupBy(i => i.Name).OrderByDescending(g => g.Count()).ToList();
+            var names = items.GroupBy(i => i.Name).OrderByDescending(g => g.Count()).ToList();
             var shown = names.Take(WrongNames).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key);
             return SaidList(shown) + (names.Count > WrongNames ? "…" : "");
         }

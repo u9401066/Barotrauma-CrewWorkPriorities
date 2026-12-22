@@ -35,26 +35,37 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             if (!Ashore) { return; }
-            int wanted = Hands - Aboard();
+            int aboard = Aboard();
+            // Those on their way back count as well (2.25.0: each second asked for two more while the first two walked).
+            int wanted = Hands - aboard - BoardJobs.Running(Source);
             if (wanted <= 0) { return; }
             rooms.Clear();
             foreach (var e in WorkFeed.Live())
             {
                 var o = e.Offer;
                 if (e.State != FeedState.Open || o.Advisory || o.PinnedTo != 0 || (o.Key.Kind == WorkKind.Job && o.Key.Sub == Source) || now - e.FirstSeen < LeftFor || Leases.Holder(o.Key)?.Bot != null) { continue; }
-                if (Leases.HullOf(o.SiteHull) is Hull room && WorldState.IsCrewSub(room.Submarine) && !rooms.Contains(room)) { rooms.Add(room); }
+                if (Leases.HullOf(o.SiteHull) is Hull room && WorldState.IsCrewSub(room.Submarine) && !rooms.Contains(room) && !BoardJobs.Busy(JobFor(room).Offer.Key)) { rooms.Add(room); }
                 if (rooms.Count >= wanted) { break; }
             }
-            foreach (var room in rooms) { BoardJobs.Publish(JobFor(room)); }
+            foreach (var room in rooms)
+            {
+                var job = JobFor(room);
+                job.AtOnce = Hands - aboard;
+                BoardJobs.Publish(job);
+            }
         }
 
-        /// <summary>Our bots aboard that could work.</summary>
+        /// <summary>
+        /// Our bots aboard that may take chores, at one now or not: no order, no tether to a post, nothing that keeps them from working
+        /// (2.25.0: the reactor warden and one with an order counted, and nobody came back for the work they can't do).
+        /// </summary>
         private static int Aboard()
         {
             int n = 0;
             foreach (var bot in Roster.Bots)
             {
-                if (WorldState.IsAble(bot) && WorldState.IsAboard(bot, Submarine.MainSub)) { n++; }
+                if (!WorldState.IsAboard(bot, Submarine.MainSub) || (Leases.Of(bot) is BoardLease l && l.Kind == WorkKind.Job && l.Key.Sub == Source)) { continue; }
+                if (Roster.WhyNot(bot, new FreeNeed(WorkKind.Job, WorkClass.Chore, float.NaN, null, FreeFlags.Far, FreeClaims.Escape | FreeClaims.Unfit)) == null) { n++; }
             }
             return n;
         }

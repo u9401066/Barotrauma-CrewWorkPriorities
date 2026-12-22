@@ -219,6 +219,7 @@ namespace CrewWorkPriorities
             if (objective != null && objective.Started)
             {
                 NoteMaterials(objective);
+                StockTargets.NoteSeaRun(objective, cj.Final);
                 if (cj.Final && cj.Recipe != null)
                 {
                     int units = System.Math.Max(1, cj.Recipe.Amount) * System.Math.Max(1, objective.BatchesStarted);

@@ -65,6 +65,7 @@
   <cwpline.storage.cab.list>Назначенные шкафы:</cwpline.storage.cab.list>
   <cwpline.storage.cab.listnone>Назначенных шкафов пока нет. Открой любой и напиши «!cabinet weapons».</cwpline.storage.cab.listnone>
   <cwpline.storage.cab.row>[cabinet] ([room]): [what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.staying>Тоже не для этого шкафа: [items]. Мы такое не переносим; если нужно, переложи вручную.</cwpline.storage.cab.staying>
   <cwpline.storage.cab.wrongall>Не на месте (перенесем, когда будет время):</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>Все лежит на своих местах.</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>И еще шкафов: [n].</cwpline.storage.cab.more>

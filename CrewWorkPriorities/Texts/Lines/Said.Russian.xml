@@ -203,6 +203,8 @@
   <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
   <cwptext.571b19a6>[0]: готово. Лежит тут: [1].</cwptext.571b19a6>
   <cwptext.b2043b00>запас боеприпасов@[0]</cwptext.b2043b00>
+  <!-- Combat/Armory/Armory.Ammo.cs -->
+  <cwptext.7e961c6f>враг совсем рядом</cwptext.7e961c6f>
   <!-- Combat/Armory/Armory.Arming.cs -->
   <cwptext.219ba898>на полу</cwptext.219ba898>
   <cwptext.24030493>оружия не хватает (на борту нет ничего пригодного[0])</cwptext.24030493>
@@ -215,9 +217,14 @@
   <cwptext.c93f0ce8>оружия не хватает (остальное заперто или нам нельзя)</cwptext.c93f0ce8>
   <cwptext.e27e218b>сопровождение по решению команды, снаряжение охранник берет без нашей помощи; только боеприпасы к оружию в руках</cwptext.e27e218b>
   <!-- Combat/Armory/Armory.Board.cs -->
+  <cwptext.44f5f3eb>медик остается с ранеными</cwptext.44f5f3eb>
   <cwptext.6c19150f>не открыть или есть другое дело</cwptext.6c19150f>
   <cwptext.d0b5e2d5>пойти не может</cwptext.d0b5e2d5>
   <cwptext.d65e31c7>получить оружие: [0], для [1]</cwptext.d65e31c7>
+  <!-- Combat/Armory/Armory.Draw.cs -->
+  <cwptext.c8841f63>занят борьбой за живучесть</cwptext.c8841f63>
+  <cwptext.c97f5c30>на посту</cwptext.c97f5c30>
+  <cwptext.fedff256>на посту у орудия</cwptext.fedff256>
   <!-- Combat/Armory/Armory.Quartermaster.cs -->
   <cwptext.39d5556c>получение@[0] для [1]</cwptext.39d5556c>
   <cwptext.8909d922>получить: [0]</cwptext.8909d922>
@@ -2294,7 +2301,6 @@
   <cwptext.971777d9>на аварийных работах</cwptext.971777d9>
   <cwptext.b3dc5172>делает это слишком медленно</cwptext.b3dc5172>
   <cwptext.b7490b67>это и есть пациент</cwptext.b7490b67>
-  <cwptext.c97f5c30>на посту</cwptext.c97f5c30>
   <cwptext.dfe14edb>спасает чью-то жизнь или подлодку</cwptext.dfe14edb>
   <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
   <cwptext.05706983>выход фабрикатора полон (кто-то должен его освободить)</cwptext.05706983>
