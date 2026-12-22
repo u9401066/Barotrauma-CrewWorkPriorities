@@ -20,5 +20,14 @@ namespace CrewWorkPriorities
         /// <summary>What the requirement excludes although it carries an ammo tag (excludeditems=...).</summary>
         public Identifier[] AmmoExcluded = Array.Empty<Identifier>();
         public string AmmoSource = "無";
+        /// <summary>2.25.0: worn in peace, kept in the armory, never without being told, or a blade.</summary>
+        public WeaponTier Tier;
+        /// <summary>Why, and how doubtful that is (0 to 1).</summary>
+        public string TierWhy = "";
+        public float TierDoubt;
+        /// <summary>What the tier was decided from.</summary>
+        public WeaponTraits Traits;
+        /// <summary>A magazine that goes in runs the gun's condition to 0 for a moment (<see cref="Weapons.Works"/>).</summary>
+        public bool DipsOnReload;
     }
 }

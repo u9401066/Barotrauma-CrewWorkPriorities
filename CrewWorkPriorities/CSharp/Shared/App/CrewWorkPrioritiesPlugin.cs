@@ -29,6 +29,7 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.reload", "cwp.reload", (object[] args) => Reload());
             LuaCsSetup.Instance.Hook.Add("cwp.status", "cwp.status", (object[] args) => Reports.Status());
             LuaCsSetup.Instance.Hook.Add("cwp.catalog", "cwp.catalog", (object[] args) => Reports.WriteCatalog());
+            LuaCsSetup.Instance.Hook.Add("cwp.weapons", "cwp.weapons", (object[] args) => Reports.WeaponTable(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.trace", "cwp.trace", (object[] args) => Reports.ToggleTrace());
             LuaCsSetup.Instance.Hook.Add("cwp.storage", "cwp.storage", (object[] args) => Storage.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.ready", "cwp.ready", (object[] args) => Readiness.Report());

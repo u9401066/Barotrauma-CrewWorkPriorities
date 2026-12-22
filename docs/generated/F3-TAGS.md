@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。
 
-138 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+139 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -89,7 +89,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 射擊]` |  | `Combat/CloseCombat/CloseCombat.Discipline.cs` |
 | `[CWP 射界]` |  | `Combat/Turrets/FieldsOfFire.cs`, `Combat/Turrets/Gunnery.Fight.cs`, `Combat/Turrets/Gunnery.Plan.cs`, `Combat/Turrets/Gunnery.Sector.cs` and 2 more |
 | `[CWP 射線]` |  | `Combat/CloseCombat/CloseCombat.FireLine.cs` |
-| `[CWP 常備]` |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Trip.cs`, `Combat/Armory/Sidearm.cs` |
+| `[CWP 常備]` |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Tier.cs`, `Combat/Armory/Sidearm.Trip.cs` and 1 more |
 | `[CWP 拖出]` |  | no literal (printed through a variable) |
 | `[CWP 擊殺]` |  | `Combat/Kills/Kills.cs` |
 | `[CWP 救援]` |  | `Combat/Boarding/Extract.cs` |
@@ -98,6 +98,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 水密門]` |  | `Combat/Boarding/BattleDoors.cs` |
 | `[CWP 登艦]` |  | `Combat/Boarding/Boarding.cs` |
 | `[CWP 砲口]` |  | `Combat/Turrets/FiringLanes.cs` |
+| `[CWP 軍械]` |  | `Combat/Armory/Armory.Draw.cs`, `Combat/Armory/Armory.Racks.cs` |
 
 ## Logistics
 

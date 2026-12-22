@@ -180,6 +180,20 @@ strong gun with one magazine loses to a weaker one with plenty, and an empty gun
 nothing. Magazines count by the rounds left in them, spent ones not at all, and a round inside a magazine of the same
 gun is not a spare of its own.
 
+**Tiers (2.25.0).** With `<Sidearm peace="sidearm">` (default) a weapon is worn in peace, kept in the armory, or left
+alone, by its definition and not by its mod:
+
+| Tier | What it is | When a bot has it |
+| --- | --- | --- |
+| Sidearm | A gun held in one hand that goes into a backpack slot; a gun tagged as a pistol that is aimed with both | Always, loaded, with `ammo` spare stacks |
+| Heavy | Held with both hands, too big for a backpack slot, or a one-handed gun as strong as a submachine gun (combat value 75 and up) or a shotgun (80 damage a shot) | Drawn for a boarding, a station attack, an escort or sortie, a hostile craft closing (`heavyfor`), or an order to fight; back with its rounds afterwards |
+| Special | Its usual round bursts (200 px and wider), breaks walls or burns; a stunner; hardly any damage; combat value 0 | Only when `<Arm items>` names it or a player hands it over |
+| Melee | No ranged component | When there is no gun |
+
+The usual round is the plain bullet when the gun takes one: a rifle with a grenade launcher under the barrel is a rifle.
+`cwp_weapons` lists every loaded weapon with its tier and the reason; `tools\inspect.ps1 weapons` makes the same table for
+every installed mod without the game.
+
 **Turret ammunition.** A turret's loaders are the containers linked to it that its link rules allow; its ammo is
 whatever those containers accept. A free crewmate brings ammo to a manned turret below half a load, and the gunner
 waits up to 25 s for it. In peace `<AmmoStock>` keeps loaders that take items tagged `ammobox`: it tops loaded boxes
@@ -201,7 +215,11 @@ reach.
 <Weapon items="somemodrifle" score="80" ammo="somemodmagazine" />
 <Weapon items="somemodflaregun" exclude="true" />
 <Weapon items="somemodspear" weapon="true" />
+<Weapon items="somemodpistol" tier="sidearm" />
 ```
+
+`tier` is `sidearm`, `heavy`, `special` or `melee`. A correction for one mod's weapons can ship as the same element
+inside `Integrations/<Mod>/integration.xml`; the host's own rules win.
 
 `<Arm items="…" prefer="list">` restricts a profile to certain weapons in that order.
 

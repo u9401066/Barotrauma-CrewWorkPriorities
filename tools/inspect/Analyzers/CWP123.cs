@@ -29,7 +29,7 @@ namespace CwpInspect
         /// <summary>F-23: the files outside Dev/ that may write files.</summary>
         private static readonly HashSet<string> Writers = new HashSet<string>(StringComparer.Ordinal)
         {
-            "App/CrewWorkPrioritiesPlugin.cs", "App/Reports/Reports.Catalog.cs", "Board/Journal/BoardConsole.Dump.cs",
+            "App/CrewWorkPrioritiesPlugin.cs", "App/Reports/Reports.Catalog.cs", "App/Reports/Reports.Weapons.cs", "Board/Journal/BoardConsole.Dump.cs",
             "Board/Runtime/WorkBoard.Record.cs", "Foundation/Configuration/ConfigConsole.cs", "Foundation/Configuration/SettingsService.cs",
             "Foundation/Configuration/UserSettingsFile.cs", "Foundation/Diagnostics/Log.cs", "Foundation/Diagnostics/LogFile.cs",
             "Foundation/Safety/ModList.cs", "Foundation/Safety/SaveGuard.cs", "Logistics/Stock/ConsumptionFile.cs",

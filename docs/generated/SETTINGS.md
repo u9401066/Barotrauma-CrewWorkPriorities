@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-741 keys: Feature 299, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+744 keys: Feature 300, Ops 16, Value 380, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -428,6 +428,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Sidearm maxrank>` | Value | 9 | 0–99 | now / 立即 | Highest arm rank | 最多到第幾順位 |  |
 | `<Sidearm lock>` | Feature | true |  | now / 立即 | Keep one sidearm | 鎖定一把 | lock（2.20.7）：鎖定一把，只在不見了、壞了、沒彈藥，或另一把連續兩次高出 margin% 時才換 |
 | `<Sidearm margin>` | Value | 25 | 0–500 | now / 立即 | Better by (%) to swap | 好多少才換（%） |  |
+| `<Sidearm peace>` | Value | sidearm | sidearm, best | now / 立即 | Carried in peace | 平時帶什麼 | peace（2.25.0）：sidearm = 平時只帶手槍，重火力留在軍械庫 |
+| `<Sidearm heavyfor>` | Value | boarding,station,escort,enemy |  | now / 立即 | Draw heavy weapons for | 哪些時候拿重火力 | heavyfor：哪些時候拿重火力（boarding 登艦、station 哨站遭襲、escort 陪同和自行出艙、enemy 敵船接近） |
+| `<Sidearm guards>` | Feature | false |  | now / 立即 | Guards keep heavy weapons | 保安平時也帶重火力 | guards：true = 保安平時也帶重火力 |
 | `<BattleDoors enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 戰備水密門：跟船外敵人交戰時關上艙間的門，戰後打開（有進水/火的保持關閉） |
 | `<BattleDoors hatches>` | Feature | true |  | now / 立即 | Hatches too | 艙口也關 |  |
 | `<BattleDoors reopen>` | Feature | true |  | now / 立即 | Reopen after battle | 戰後打開 |  |

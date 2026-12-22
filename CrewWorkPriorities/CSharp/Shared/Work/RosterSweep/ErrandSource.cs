@@ -113,5 +113,7 @@ namespace CrewWorkPriorities
         StationRetreat = 52,
         /// <summary>2.23.0 (K2): dragging the downed aboard in that withdrawal (a BoardJob, StationDefence).</summary>
         StationWounded = 53,
+        /// <summary>2.25.0 (W1): loading a heavy weapon in its cabinet (a BoardJob, Armory).</summary>
+        RackLoad = 54,
     }
 }

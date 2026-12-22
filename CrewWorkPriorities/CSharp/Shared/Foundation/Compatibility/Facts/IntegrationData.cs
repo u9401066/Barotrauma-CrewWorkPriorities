@@ -44,6 +44,9 @@ namespace CrewWorkPriorities
             return packs;
         }
 
+        /// <summary>2.25.0 (W1): the &lt;Weapon&gt; rules of every integration.xml (tier, score, ammo of one mod's weapons).</summary>
+        public static List<XElement> WeaponRules() => Adapters().SelectMany(e => e.Elements("Weapon")).ToList();
+
         /// <summary>
         /// Every adapter's detection data, from Integrations/&lt;Mod&gt;/integration.xml (&lt;Integration key name packages
         /// workshop dlc owns /&gt;): the same file lint R26 reads for the mod identifiers. Unreadable files are skipped.

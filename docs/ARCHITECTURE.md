@@ -626,6 +626,8 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits once per alarm, at most 10 s; one still fetching a weapon counts for the first 45 s of a wave; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
 | A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
 | A-23.25 | 2.23.0 | A guard room is at least 4 s of walking from the first intruder and costs it at most 1 s of detour on its way to what is guarded (`StationDefenceRules.OnTheWay`) | code |
+| A-25.1 | 2.25.0 | With enemies inside, a bot that has a pistol goes for a heavy weapon only when the walk (at most 30 s) plus 4 s ends before the nearest intruder's, half of the fighters at most at a time; a sortie sent out at once makes the detour for one within 12 s (`Armory.Draw`) | code |
+| A-25.2 | 2.25.0 | A weapon's tier: a blast of 200 px or 100 damage to walls is special; under 10 damage a shot and 20 a second is no weapon to wound with; one-handed without a pistol tag, a combat value of 75 is a submachine gun's and 80 damage a shot a shotgun's; a pistol of 120 a shot isn't worn (`WeaponTierRules`; the table: `inspect.ps1 weapons`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 

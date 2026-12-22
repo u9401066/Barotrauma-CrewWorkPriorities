@@ -147,6 +147,18 @@ flowchart LR
 槍的價值看補給：裝著彈、身上的備彈、船上還拿得到的彈藥。一個彈匣的強槍比不上彈藥充足的弱槍，
 空槍又沒東西可裝就毫無價值。彈匣照裡面剩的子彈算，打空的不算；裝在同一把槍彈匣裡的子彈不另外算成備彈。
 
+**分級（2.25.0）。** `<Sidearm peace="sidearm">`（預設）時，一把武器是平時帶著、留在軍械庫還是不碰，看它自己的定義，不看是哪個模組的：
+
+| 分級 | 是什麼 | 什麼時候帶 |
+| --- | --- | --- |
+| 隨身（sidearm） | 單手拿、放得進背包格的槍；標了手槍、雙手瞄準的也算 | 一直帶著，上好膛，備 `ammo` 份彈藥 |
+| 重火力（heavy） | 雙手拿、放不進背包格，或單手但有衝鋒槍（戰鬥值 75 以上）、霰彈槍（一發 80 傷害）的威力 | 敵人登艦、哨站遭襲、陪同或自行出艙、敵船接近（`heavyfor`），或玩家下令迎戰；之後連彈藥放回去 |
+| 特殊（special） | 平常的子彈會爆炸（200 px 以上）、打穿牆或點火；電擊用；幾乎沒有傷害；戰鬥值 0 | 只有 `<Arm items>` 指名或玩家自己交給他 |
+| 近戰（melee） | 沒有遠程元件 | 沒有槍的時候 |
+
+槍吃得下一般子彈時，就照一般子彈算：槍管下掛榴彈發射器的步槍還是步槍。`cwp_weapons` 列出載入的每把武器的分級和原因；
+`tools\inspect.ps1 weapons` 不用開遊戲，替裝了的每個模組列出同一張表。
+
 **砲塔彈藥。** 砲塔的裝填器是連在砲塔上、砲塔的連線規則允許的容器；能放進這些容器的就是它的彈藥。
 有人在操作的砲塔彈藥不到半滿時，有空的船員會送彈過去，砲手最多等 25 秒。平時 `<AmmoStock>` 照顧能放
 「標了 `ammobox` 的物品」的裝填器：用剩的補滿裝著的彈藥箱、把打空的（低於 `<Gunnery lowammo>`）換成九成以上的、
@@ -164,7 +176,11 @@ flowchart LR
 <Weapon items="somemodrifle" score="80" ammo="somemodmagazine" />
 <Weapon items="somemodflaregun" exclude="true" />
 <Weapon items="somemodspear" weapon="true" />
+<Weapon items="somemodpistol" tier="sidearm" />
 ```
+
+`tier` 可寫 `sidearm`、`heavy`、`special`、`melee`。某個模組的修正也可以用同樣的元素寫在 `Integrations/<模組>/integration.xml`
+隨 CWP 附上；主機自己的規則優先。
 
 `<Arm items="…" prefer="list">` 讓某個 profile 只拿這些武器，並照列出的順序挑。
 

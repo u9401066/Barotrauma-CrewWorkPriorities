@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         public bool? Include;
         public float? Score;
         public Identifier[] Ammo;
+        /// <summary>2.25.0: the tier, in place of the one read from the definition.</summary>
+        public WeaponTier? Tier;
 
         public bool Matches(ItemPrefab prefab) => Items.Any(id => prefab.Identifier == id || prefab.Tags.Contains(id));
     }
