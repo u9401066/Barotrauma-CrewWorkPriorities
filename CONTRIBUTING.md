@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
 
 ### Adding an order
 
-Orders are content: add them to `Orders.xml` and to all three files in `Texts/`. The four existing orders create their
+Orders are content: add them to `Orders.xml` and to the file of every language in `Texts/`. The four existing orders create their
 objectives in a prefix on vanilla's `CreateObjective` (`Escort.CreateObjectivePrefix`). When the same order is given
 again, vanilla removes the old one from `CurrentOrders` **before** calling `CreateObjective`. To find a running
 objective, keep your own list.

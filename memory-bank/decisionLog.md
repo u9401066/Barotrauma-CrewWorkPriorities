@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」、2.25.2 一次發布、每個玩家自己的語言、平時帶手槍、倒下的玩家搬到病床、大家是同一隊、敵船船員的程度由玩家選、好幾組船員用一個引擎），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,82 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G56 - 2026-12-23 - Several crews: one engine and tagged messages (2.26.0, 2.27.0)
+
+- Context: the owner wants enemy crews and PvP teams to be able to use CWP. The code is written for one crew (about 2,900 static fields hold
+  its state), so a second copy or a second code base was the alternative.
+- Options: a small module of its own for enemy crews; the crew handed on as a parameter everywhere (about 33,000 changed lines); one
+  engine whose state belongs to the crew it acts for, reached under the old names (declarations only, done by a tool).
+- Decision: one engine, the state per crew in objects, "the crew it acts for now" set at every entry from the game. What happens is one
+  stream of messages tagged with whose it is and who knows of it; a crew reads only what it knows, so an enemy never knows more than
+  its own people. Without a crew at an entry CWP does nothing and says so in red, never "ours" by default.
+- Consequences: 2.26.0 is steps 1 to 4 (tool and ratchets, speed, conversion by area, new objects instead of resets) with unchanged
+  behaviour; the second crew comes in 2.27.0, first watching only. Expected cost of the first part: 0.3 to 1.2 ms per second, an estimate.
+- Status: decided, not begun in this repository.
+
+## G55 - 2026-12-23 - How well enemy crews work together is the player's choice, shipped as vanilla
+
+- Context: with a crew that works as a team, should the crews of enemy submarines too?
+- Decision: a setting (`<EnemyCrew skill="vanilla|trained|veteran">`, planned), default vanilla: then CWP touches nothing of theirs. Better
+  teamwork only, never better aim, knowledge or numbers. Human crews of enemy submarines; the host decides in multiplayer.
+- Consequences: planned for 2.27.0 with PvP, on G56's engine; nothing of it is in 2.25.2. Until then CWP stays off in PvP.
+- Status: decided, open.
+
+## G54 - 2026-12-23 - Everyone aboard is part of one team; players are asked, never assigned
+
+- Context: how should bots help a player who treats, sits at a gun or steers, and may they ask him for something?
+- Decision: the captain and the players are cogs like everyone. The crew says what the team needs as a request, once, and accepts silence
+  or `!busy`; it never takes a patient, a post or a tool out of a player's hands. The words are for that player's ears only and don't
+  use up the crew's radio; in a fight only a life or his gun. `!status` shows everyone's share, players too.
+- Also under fire: guns and leaks are split by a forecast (`<CombatFixes fightback>`), not by fixed shares, because repairs alone lose
+  against an attacker nobody shoots at. A player at a gun or welding counts as a hand.
+- Consequences: `Teamwork/Partners`, `Speech.Tell`, `Domain/Ship/FightRepair`; one switch each. Vanilla's own knowledge is reused
+  (treatments, firing positions as advice). "Players are counted, never assigned" (Constitution Article 6) stays as it is.
+- Status: done in 2.25.2, not played.
+
+## G53 - 2026-12-23 - A downed player is carried to a bed by default; one rule for every life
+
+- Context: since 2.21.2 a downed player was never moved, so an operation that needs a bed never happened. The audit for several players
+  asked for the owner's decision.
+- Decision: bots carry a downed player to a bed or operating table, shipped on (`<Surgery carryplayers>`, tab Your call). This replaces the
+  2.21.2 rule. Carrying must never cost a life that treating on the spot would have saved: the walk, the trip and the operation must fit
+  into the time Neurotrauma's own rates leave him, else he is treated where he lies. The same rule holds for a bot, a passenger and a
+  dweller. Off: the old rule, and a player nearby is asked to carry.
+- Also from the two audits: PvP and the tutorials are left to the game; CWP works in single player, hosted, and on a dedicated server
+  whose players with every permission may change the settings; a round vanilla did not save is not recorded.
+- Consequences: `Surgery.CarryPlayers`, `Surgery.TimeForBed`, `Domain/Medical/LifeLine` (A-25.40, A-25.41, estimates).
+- Status: done in 2.25.2, not played.
+
+## G52 - 2026-12-22 - Pistols in peace, heavy weapons in the armory
+
+- Context: assistants walked about with assault rifles; with 14 weapon packages a list per mod can't be kept.
+- Decision: in peace the crew carries a pistol-type sidearm. Heavy weapons wait loaded in the armory and are drawn for boarders, a station
+  attack, a trip outside, a hostile craft closing in or a player's order. The tier is read from the item's definition; data corrects single
+  weapons. `<Sidearm peace="best">` is the old way, `guards` lets security keep them.
+- Consequences: whoever can't open the armory fights with the pistol, and the crew says which cabinet is the obstacle. Nobody at a post
+  carries heavy weapons around to others.
+- Status: done in 2.25.2, not played.
+
+## G51 - 2026-12-22 - Each player's own language, by his own choice
+
+- Context: a subscriber with an English game read Chinese lines; the owner wants a player's language simply followed.
+- Decision: the default follows each player's own game language; each player may choose another for himself (first row of the settings
+  window, `!lang`), without host rights. It governs the lines he reads, the window, and F3 and the log on his machine. A language is data
+  (`Texts/Languages.xml` and files), no code. Shipped: English, Traditional Chinese, Simplified Chinese, Japanese, Russian.
+- Consequences: `<Speech language>` is dropped and an old value is not taken over as a choice; `[CWP …]` tags are never translated. A missing
+  text is reported at a commit and fails at the release gate. No native speaker has read the last three.
+- Status: done in 2.25.2, not played.
+
+## G50 - 2026-12-23 - One release, 2.25.2, for everything since 2.23.0
+
+- Context: 2.23.1 (fixes of the 12-22 session), 2.24.0 (languages), 2.25.0 (weapons, cabinets, idle hands, settings tab), 2.25.1 (the two
+  audits) and 2.25.2 (fighting back, teammates) were planned as steps.
+- Decision: one release under the last number, so that the owner and the players test once. Comments and notes in the code keep the number of
+  the step they were made for; `ModConfig.xml` is part of the mod from now on and names every folder with code.
+- Consequences: a large change without a played round in between; three review rounds took its place, and the changelog says so plainly and
+  names what to check first. CWP's clock in a single-player pause is part of it (`GameClock`, the last code step).
+- Status: decided; the release gate and the release are open.
 
 ## G49 - 2026-12-22 - 2.23.0: the station is home; what costs the player something is the player's choice
 

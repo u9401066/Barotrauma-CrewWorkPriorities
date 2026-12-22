@@ -97,7 +97,7 @@ a selected run a full pass.
   and always answered. The mind can't refuse a running life or ship clock, a player as the one who gains, a chore, or
   work nobody else can do; floors are enforced where grants happen, not inside the mind.
 - **Off means vanilla** (decision D1, done in 2.22.9). A feature has a Feature switch (its element in `priorities.xml`
-  with its zh-TW note, a SchemaLayout entry and labels in three languages); off runs no CWP code for that behaviour and
+  with its zh-TW note, a SchemaLayout entry and labels in every language); off runs no CWP code for that behaviour and
   vanilla acts. Board code in an owner runs inside `WorkBoard.Guard(kind, board)`: repeated exceptions hand that kind
   to vanilla for the round (`WorkBoard.Isolate`, said in red). A fix to existing behaviour replaces the old code
   directly, with no restore switch, removing superseded APIs, aliases and legacy branches and updating callers and docs

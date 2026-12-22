@@ -33,10 +33,17 @@ short memory of the patterns behind them.
 - **Numbers are named:** priority bands in `Foundation/Priorities/Bands.cs` (CWP100), cost-model numbers in
   `Domain/Scheduling/Weights.cs` (CWP102); estimates are marked APPROX with an id (A1...) and listed in ARCHITECTURE.
 - **Files:** `Type.cs` or `Type.Part.cs`, at most 400 lines, one folder per class, a `/// <summary>` on each.
-- **Languages:** code comments English; console and journal lines Traditional Chinese with an area tag; new bot lines
-  through `Lines.Get` in English, Traditional Chinese and Simplified Chinese.
-- **Switches:** every new behaviour has a switch; until 2.22.9 "off" means the previous version (`cwp_board legacy` =
-  2.20.7). From 2.22.9 (D1) restore switches go and "off" means vanilla. Superseded code is removed in the same change,
+- **Languages:** code comments English; bot, console and journal lines are written in Traditional Chinese and read by each player in his own
+  language (G51). A new bot line goes through `Lines.Get` with a text for every language of `Texts/Languages.xml`; a literal gets its texts
+  through `inspect.ps1 texts` and `tools/texts.py`. A `[CWP …]` tag is never translated.
+- **Ask, don't assign (G54).** What the crew wants from a player is a request to him alone (`Speech.Tell`), once, and silence is an answer.
+  A player's patient, post and tools are his; a player at work counts as a hand.
+- **Several players:** never "the first player": ask `Players` and `Party`. One event is one line with the names in it.
+- **Forecast instead of fixed shares:** where two needs compete for hands (guns and leaks, a bed and the patient's time) a pure rule in
+  `Domain` plays the choices ahead (`FightRepair`, `LifeLine`); its numbers are on the A-list and its cases in `tools/samples`.
+- **Read the definition, not the mod:** weapon tiers, treatments and storage kinds come from the item's own data; a correction is data too.
+- **Switches:** every new behaviour has a switch and "off" means vanilla (D1, since 2.22.9); for a refinement of CWP's own rule it means
+  the rule before it. A plain bug fix gets no switch. Superseded code is removed in the same change,
   with its callers and docs; history stays in the CHANGELOG and tags.
 - **References:** every external source is a row in `docs/REFERENCES.md` and a `// Ref Rn` comment at the use site.
 

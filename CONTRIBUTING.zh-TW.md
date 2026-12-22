@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
 
 ### 新增指令
 
-指令是遊戲內容，要加進 `Orders.xml` 和 `Texts/` 裡的三個語言檔。現有的四個指令都是在原版 `CreateObjective` 的 prefix
+指令是遊戲內容，要加進 `Orders.xml` 和 `Texts/` 裡每種語言的檔案。現有的四個指令都是在原版 `CreateObjective` 的 prefix
 （`Escort.CreateObjectivePrefix`）中建立工作目標。再次下達同一道指令時，原版會在呼叫 `CreateObjective` **之前**，
 先從 `CurrentOrders` 移除舊指令。所以要找正在執行的目標，請自己另外記錄。
 

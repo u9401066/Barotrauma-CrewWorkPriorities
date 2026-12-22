@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正）、2.22.10.2（救命的醫官，已發布）、2.23.0（哨站就是家，等發布）、之後的項目。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，最新發布的是 2.23.0.1）、進行中的 2.25.2（2.23.0 之後做的全部內容一次發布，等最後的合併、範圍檢查和發布）、之後的 2.26.0（一個引擎、好幾組船員）和 2.27.0（敵船船員和 PvP）。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -10,9 +10,21 @@ The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [
 Dates are release dates from the CHANGELOG, with the release or hotfix branch where one exists. "Static checks only" means nothing in that version ran in the game before it
 shipped; the owner tests in play.
 
+### 2.23 line: the station is home
+
+- [x] **2.23.0.1** (2026-12-23, tag `v2.23.0.1` = facb4974) Hotfix: the published copy, named after the Workshop title, finds its own package
+  (by name, Workshop id or a title starting with the name). Static checks only.
+- [x] **2.23.0** (2026-12-22, tag `v2.23.0` = 7bf0095a) The station is home: household list and station power advice, the station's
+  defence with the order of answers (I13), cleaning and vent nests, hauls by crate with the residents' help, the player's choices (purchase,
+  consent to surgery, wiring); review round 1 and recheck 1 (G49). Static checks before the release; **played on 12-22** (five rounds,
+  hosted, one player with bots), which drove the fixes in 2.25.2.
+
 ### 2.22 line: the whole ship as one closed system
 
-- [x] **2.22.10.1** (2026-12-21, `dev-2.22`, not yet tagged) Hotfix from the first 2.22.10 round: life-savers, tools
+- [x] **2.22.10.2** (2026-12-22, tag `v2.22.10.2` = 7951e0f4) The life-critical medic: one supply rule, Neurotrauma's data as the source,
+  assistants fetch while the medic operates, surgical stock rows, clinic advice (G44-G48). Static checks only.
+
+- [x] **2.22.10.1** (2026-12-21, tag `v2.22.10.1`) Hotfix from the first 2.22.10 round: life-savers, tools
   and sutures brought over the dock as that one item (`<CareFixes bringacross>`), the wearing-off chest needle as Life
   work with a lapse clock and a deadline call (`<CareFixes wearoff>`, needlerenew from 30), the 120 s round clock when
   every player is down and its hold (`<CareFixes roundclock>`, `<CareFixes holdround>`). Static checks only. Review
@@ -144,17 +156,19 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.23.0: the station is home** (`dev-2.23`; design [2.23-STATION](../docs/design/2.23-STATION.md), G49; new behaviour,
-  each with a Feature switch).
-  - [x] Contracts (`Household`, `StationHands`, `StationAlarm`), five packages built side by side and merged: the household
-    list and station power advice, the station's defence with the order of answers (I13), cleaning and vent nests, hauls
-    by crate with the residents' help, the player's choices (purchase, consent to surgery, wiring).
-  - [x] Review round 1 (four reviewers, about 15 important findings, all fixed): among them a refusal read as a purchase or as
-    consent, fighters waiting for ever, a withdrawal after a won fight, a battery in series called enough, the generator's
-    spare ethanol used for cleaning, a haul's crate carried off.
-  - [x] Recheck 1 (two reviewers, the fixes only): the carry out of a lost station, unarmed fighters, claims after undocking,
-    the relay direction and two misleading power sentences.
-  - [ ] Release gate, push, tag `v2.23.0`, install; then the owner's first round.
+- [ ] **2.25.2: one release for everything since 2.23.0** (`dev-2.25`; G50-G54). Static checks only; nothing of it has run in a game.
+  - [x] Fixes of the 12-22 session (N1-N3): waypoints of sites joined, our sub's bad stretches remembered, idle crew spread; miners deliver
+    first, jobs stay with their holder, no empty chores; the surgery swap loop, implants made aboard, wrong self-checks.
+  - [x] Languages (L1-L3): each player's own, five languages, the crew's 214 literal lines and their reasons as texts, F3's problem and key
+    lines in English.
+  - [x] Weapon tiers, cabinets set by players, idle time counted and used, the full settings in the game's Mod Settings tab, up to 100 in the
+    main menu (W1-W3, S1).
+  - [x] Two audits: game modes (PvP and tutorials left alone, a round ends once, chat commands in single player) and several players
+    (parties, a player's CPR, operations left open, the pilot told, downed players carried to a bed).
+  - [x] Fighting back while repairing; the crew as teammates of the players; the downed fetched out of a friendly outpost.
+  - [x] Review rounds 1 to 3 (seven reports), their findings fixed; those on the fight under fire are finished on their own branch.
+  - [x] Release documents: changelog, README, ROADMAP, memory bank, Workshop texts, version, gallery cards.
+  - [ ] Merge the last combat fixes; the range gate from `v2.23.0.1`; push, tag, GitHub Release, install; the owner's first round.
 
 - [x] **2.22.10.2: the life-critical medic** (`dev-2.22`; SPEC-2.22.10.2, G44; the owner's new behaviour in an
   X.Y.Z.N version, Art. 11 deviation recorded).
@@ -181,13 +195,12 @@ shipped; the owner tests in play.
   - [x] Recheck 3 (G48): granted stock moves of a kept item stopped before the pickup (and the row says why instead of
     "buy"), MissingFor kept from a refusal while another caregiver's gate passed, the claimed wait only for a copy that
     passes once the claim lapses (`SupplySource.JudgeUnclaimed`). Pre-commit selected checks only.
-- [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
+- [x] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes
     (Missing held, dwell from docking, live dock, board-off hand-off), timer check, dockscope switch, reasons, docs,
     version 2.22.10, CHANGELOG roll-up, ROADMAP 2.23, hard lint rules, NOTES removed (G25-G27).
-  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.9..HEAD` on a clean tree, tag `v2.22.10`, GitHub Release,
-    `gh repo edit` from `workshop/github-about.txt` (main session).
+  - [x] Release gate, tag `v2.22.10`, GitHub Release (2026-12-21).
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 - [x] **Rendered diagrams** (2026-12-22, branch `visual-docs` from 3da5087, not pushed): twelve Workshop diagrams of the
@@ -196,9 +209,11 @@ shipped; the owner tests in play.
 
 ## Next
 
-- [ ] **After 2.23.0** The 48 kept switches decided by an owner round, Gun/Watch on the board, S2 (R38/R23), the cuts listed
-  in ROADMAP 2.23; missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
-  localisation (see ROADMAP).
+- [ ] **2.26.0** One engine for several crews, steps 1 to 4, behaviour unchanged: the tool with its table and ratchets, the stock recount and
+  the paired keys, the conversion by area, new state objects instead of resets (G56, ROADMAP).
+- [ ] **2.27.0** The enemy crews' skill as the player's choice, shipped as vanilla, and PvP (G55, G56).
+- [ ] The leftovers of 2.25.2 (what only play can show, native readers), the 48 kept switches, Gun/Watch on the
+  board, S2 (R38/R23) and the older lists: see ROADMAP.
 
 ## Blocked
 

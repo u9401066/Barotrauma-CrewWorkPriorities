@@ -61,7 +61,18 @@ flowchart LR
 - **Ship model (2.22.0+):** 14 domains x 5 stages (prepare, detect, respond, recover, report), ledger of countdowns and
   stocks, invariant monitors I1-I8, `ShipMode` (L0), `BotStates` (L3), incidents (`IncidentBook`: enemy sub, breach,
   fire, casualty), recovery checklists.
-- **Client:** the settings window (2.22.3) lives only in the client build; servers and clients without CWP never see it.
+- **Client:** the settings window (2.22.3) lives only in the client build; since 2.25.2 also as a page of the game's Settings > Mod
+  Settings (`App/Settings/ModSettingsTab`). In the main menu CWP's code doesn't run: LuaCs shows what `ModConfig.xml` declares
+  (`Config/MainMenu.xml`, at most 100 settings, generated), and `MainMenuStore` carries a change into `settings.xml`.
+- **Which rounds (2.25.2):** `App/RoundGate` decides before the round is made whether CWP runs (off in PvP and the tutorials,
+  `PlayMode.LeftAlone`); `App/RoundClose` runs the round's end once, however the round is left; `CampaignSave` writes the trip and the
+  consumption with vanilla's save.
+- **Languages (2.25.2):** the bots speak in the server's language; `SpokenLines` swaps the text where vanilla sends a chat message to
+  one client. A line keeps its literal and values (`LineText`, `PhraseBook`), its translation is keyed by the literal's own words.
+- **Players (2.25.2):** `Crew/Identity/Players` (present, able, helpless) and `Party` (who is out together) are asked by everything that
+  guards, asks or tells a player; `Speech.Tell` is the one way to say a line to one player.
+- **Under fire (2.25.2):** `Domain/Ship/FightRepair` forecasts every split of the hands between guns and leaks; `Gunnery.Balance` feeds it and
+  tells the gunnery plan, the roster (`KeptAtPost`), the sealing order, ammunition and power.
 
 **In what order does one second of CWP run, and where does it stop?**
 
@@ -76,7 +87,7 @@ flowchart TD
   D --> F
   E1 --> F
   F --> G{"feature hook throws?"}
-  G -->|yes| G1["caught per feature, counted in cwp_status;<br/>WorkBoard.Guard falls back (until 2.22.9)"]
+  G -->|yes| G1["caught per feature, counted in cwp_status;<br/>WorkBoard.Guard hands a failing kind to vanilla"]
   G -->|no| H["WorkBoard.Apply at the bot's next sort"]
   H --> I["vanilla runs the objective"]
 ```
@@ -84,7 +95,9 @@ flowchart TD
 ## Where state lives
 
 - In memory only, cleared each round (`Modules.ResetAll`), except: the combat-gear tag `cwpcombatgear` on worn armour,
-  blood types per campaign (never written under the test flag), and from 2.22.7 the D8 consumption file on the host.
+  blood types per campaign (never written under the test flag), from 2.22.7 the D8 consumption file on the host, and from 2.25.2
+  `routes.xml` (bad stretches of our own subs), `language.txt` and `player-languages.txt` in `ModConfigs/CrewWorkPriorities`, and the
+  cabinet tags `cwphome:<kind>`, `cwphomeset`, `cwphomeonly` in the sub's save. The sub's waypoints are never saved changed.
 - Settings: `priorities.xml` holds defaults; user overrides in `ModConfigs/CrewWorkPriorities/settings.xml`, so updates
   never overwrite user edits.
 - Logs: the game's console logs; `tools/digest.py` summarises them.
@@ -109,9 +122,9 @@ flowchart TD
 
 ## Planned changes
 
-- 2.22.8 (built): W4/W5 leftovers and I6 at sea are done. `ClaimBook` is kept for the legacy switches and P2 (D-8.17;
-  lint R35 is 0 outside the legacy tags).
-- 2.22.9: `ClaimBook` goes with the legacy switches; the lease is then the only record of who does what. The owner's
-  rod swap folds into `AIObjectiveSwap` (D-8.32).
-- 2.22.9: the legacy fallbacks and restore switches go (D1); a guarded fault returns that work to vanilla. The wave-2
-  features' private trip tables fold into the board job (D-7.2, from the 2.22.7 review).
+- 2.26.0 (G56): the state of a crew moves from static fields into objects, one set per crew, reached under the old names; the code acts for
+  "the crew now", set at every entry from the game. Things of the world (level, items, clock, settings, texts, log) stay single.
+  `Domain` is not touched. Behaviour unchanged.
+- 2.27.0 (G55, G56): a second crew (an enemy crew, the other PvP team) on the same engine; events tagged with whose they are and who knows
+  of them.
+- `ClaimBook` and the rod swap outside `AIObjectiveSwap` go with the kept restore switches (D-8.17, D-8.32), which are undecided.

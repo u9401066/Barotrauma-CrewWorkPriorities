@@ -1,61 +1,37 @@
-2.23.0.1: hotfix for Steam subscribers
-- The Steam copy of 2.23.0 could not find its own settings, medical data and presets ("Could not read the preset file"). Fixed. Please update.
-- Known: many crew messages are still only in Chinese. Messages in your own language are planned for 2.24.0.
+2.25.2: Your crew fights back, and helps you
 
-2.23.0: The station is home
+Not run in the game yet: static checks and three reviews only. Please back up your save first.
 
-New (each its own switch, on by default)
-- !status lists what the ship and your Home & Harbor station need and who does it: the crew now, queued, or you (<HomeFixes household>).
-- Station power advice: enough or not, how much is missing, what to add, with price, materials and research (<HomeFixes powersense>).
-- The station under attack: chores stop, everyone who can fight does, one bot keeps the ship; only when the fight is really lost and no player is awake in there does everyone go back aboard with the downed (<HomeFixes stationdefence>).
-- Bots clean rooms before pests nest in the vents (<HomeFixes cleaning>) and burn nests out with a covering crewmate (<HomeFixes nests>).
-- Six or more empties with the same way out go in one crate, also what you put in the decon bin (<StockFixes bulkhaul>). Idle residents help (<HomeFixes stationhands>).
+- Under fire the crew splits its hands between guns and leaks instead of leaving the guns.
+- Treating someone? A bot brings what you lack. At a gun? You hear what it can hit. The crew asks, never orders; !busy stops it.
+- Go down at home and bots carry you to a bed when there is time and the way is safe (switch on the tab Your call). Someone down in a wreck, ruin or friendly outpost is fetched.
+- Every player reads the crew in his own language: English, 繁體中文, 简体中文, 日本語, Русский (first row of the settings window, or !lang). The last three were not read by a native speaker yet; many F3 details are still Chinese.
+- Pistols in peace, heavy weapons in the armory until needed. !cabinet weapons says what a cabinet is for.
+- All settings also in Settings > Mod Settings (in a lobby or a round).
+- Dead-end waypoints in wrecks and beacon stations are joined; bad spots of your own sub are remembered.
+- Chat commands work in single player. PvP and tutorials are left to the game.
+- Fixed: the medic swapping tools without end, jobs changing hands every second, miners stuck at the hatch.
 
-Your call (new settings tab, as shipped nothing changes)
-- <Purchase mode="ask">: the crew lists what is missing and the total; !buy buys exactly that, !skip doesn't.
-- <Consent mode="ask|critical">: you are asked before surgery while awake; !operate or !refuse.
-- <HomeFixes wiring>: a new device without any wire gets one to the nearest junction box; !wire.
-
-Fixed
-- A bot sent to refuel the station's generator no longer goes tidying until its time runs out.
-- A power shortage at the station says what to do.
-- Monsters that swim into the station count as enemies at once; residents tell the crew about intruders.
-
-What to watch in F3
-- [CWP 母港] 家務清單 ; [CWP 電力] 哨站用電 ; [CWP 守站] ; [CWP 清潔] ; [CWP 蟲巢] ; [CWP 回收] 大批搬運
-
-Tested: static checks only, never run in game.
-
-Players are counted but never assigned. Your orders always win.
-
+If the mod doesn't load, delete ModConfig.xml in its folder and tell us.
+Your orders always win.
 Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
 ----
 
-2.23.0：哨站就是家
+2.25.2：船員會還手，也會幫你
 
-新增（每項都有自己的開關，預設開）
-- 「!狀態」列出船上和你的 Home & Harbor 哨站要處理的事，寫誰做：船員在做、排隊、要你決定（<HomeFixes household>）。
-- 哨站用電建議：夠不夠、差多少、該補什麼，附價格、材料和研究（<HomeFixes powersense>）。
-- 哨站遇襲：雜事停下，會打的都去打，船上留一個人；真的打不過、而且沒有醒著的玩家在裡面，才帶著倒下的人全部撤回船上（<HomeFixes stationdefence>）。
-- 在通風口長蟲巢前打掃房間（<HomeFixes cleaning>）；蟲巢由兩個人一組燒掉（<HomeFixes nests>）。
-- 去處相同的空罐六件以上裝箱一次搬，你放進拆解箱的也一樣（<StockFixes bulkhaul>）；閒著的居民會幫忙（<HomeFixes stationhands>）。
+還沒在遊戲裡跑過，只有靜態檢查和三輪審查。請先備份存檔。
 
-你決定（新的設定分頁，出廠值和以前一樣）
-- <Purchase mode="ask">：船員列出缺的東西和總價，「!買」照單買，「!不買」跳過。
-- <Consent mode="ask|critical">：醒著開刀前先問你，「!開刀」或「!不開刀」。
-- <HomeFixes wiring>：完全沒有電線的新裝置接到最近的接線盒，「!接線」。
+- 挨打時，船員把人手分給開砲和補洞，不再丟下砲位。
+- 你在治療時，bot 把缺的東西拿來；你坐在砲位時，告訴你打得到什麼。只請求、不命令，打「!沒空」就不找你。
+- 你在家裡倒下時，來得及、路上也安全，bot 就把你搬到病床（開關在「你決定」分頁）。倒在沉船、遺跡或友善據點裡的人會有人去接。
+- 每位玩家用自己的語言看船員的話：英文、繁中、簡中、日文、俄文（設定視窗第一列，或「!語言」）。後三種還沒有母語者看過；很多 F3 細節仍是中文。
+- 平時帶手槍，重火力留在軍械庫，需要時才拿。「!櫃子 武器」指定櫃子放什麼。
+- 完整設定也在「設置 → 模組設置」（大廳或回合中）。
+- 沉船和信標站不相連的路點會接起來；自己船上常卡人的地方會記得。
+- 單人遊戲也能用聊天指令。PvP 和教學完全交給原版。
+- 修正：醫官不停換器械、同一件工作每秒換人、採礦的人卡在艙口。
 
-修正
-- 被派去替哨站發電機換燃料的 bot 不再跑去整理東西，拖到時間用完。
-- 哨站缺電時會說該怎麼辦。
-- 游進哨站的怪物馬上算敵人；居民會把入侵者告訴船員。
-
-F3 要看什麼
-- [CWP 母港] 家務清單；[CWP 電力] 哨站用電；[CWP 守站]；[CWP 清潔]；[CWP 蟲巢]；[CWP 回收] 大批搬運
-
-測試：只有靜態檢查，從沒在遊戲裡跑過。
-
-玩家算人手但從不被指派。你的命令永遠優先。
-
+如果模組沒載入，刪掉模組資料夾裡的 ModConfig.xml 並告訴我們。
+你的命令永遠優先。
 完整更新紀錄：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

@@ -36,14 +36,15 @@ the root cause: no shared shape, so every feature decided on its own "what is sh
 ## What the player sees
 
 - **Your orders always win** (automatic work stays below 60) and are always answered.
-- **Players are counted, never assigned.** Bots leave your seat alone and send one hand less to the breach you weld.
+- **Players are counted, never assigned.** Bots leave your seat alone and send one hand less to the breach you weld. Since 2.25.2 they
+  help a player at work and may ask him for something, once; silence is fine.
 - **Every life weighs the same** (player = bot = passenger). Never a second casualty.
 - **Bots act on what the crew knows** (seen, heard, radio, alarms, skill), not on the game's truth.
 - **Nothing silent:** a refusal, a hand-over, a give-up or "nobody can go" is said, with one reason.
 - **Personality:** a bot's vanilla trait shapes who volunteers or refuses; a life, a player or a chore cannot be refused.
 - **Switches:** almost every behaviour can be turned off in `priorities.xml`, in `ModConfigs/CrewWorkPriorities/settings.xml`
-  (overrides that survive updates) or in the in-game settings window (host only). Until 2.22.9 `cwp_board legacy`
-  returns a round to 2.20.7; after D1, off means vanilla.
+  (overrides that survive updates) or in the in-game settings window (the host and players with every permission). Off means vanilla (D1).
+- **Your own language** (2.25.2): each player reads the crew, the window and F3 in the language of his choice.
 
 ## Where the player looks
 

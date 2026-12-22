@@ -27,13 +27,19 @@
 
 ### 還剩下的開關
 
-完整清單、預設值、範圍和說明在 [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)。2.22.10.2：287 個功能開關（false = 那個行為用原版）、
-373 個數值、16 個維運設定，以及分頁「進階（暫留，2.23 決定）」上 **48 個暫留的還原開關**，它們的 false 仍跑 2.22.8 的行為。
-留著是因為擁有者還沒在 2.22.8 或 2.22.9 玩過一回合（D-10.1），由 2.23 決定。2.22.10 有五個舊還原開關改成功能開關（D-10.2）：
+完整清單、預設值、範圍和說明在 [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)。2.25.2：320 個功能開關（false = 那個行為用原版；
+後來才加的細部改進是用前一版的做法）、381 個數值、17 個維運設定，以及分頁「進階（暫留，2.23 決定）」上 **48 個暫留的還原開關**，它們的 false
+仍跑 2.22.8 的行為。留著是因為擁有者當時還沒在 2.22.8 或 2.22.9 玩過一回合（D-10.1）；2.23.0 和 2.25.2 都沒有刪，還沒決定。2.22.10 有五個舊還原開關改成功能開關（D-10.2）：
 `<HomeFixes stationadvice endtags widthfold stationpatient>` 和 `<CombatFixes armoryammo>`。2.22.10 新增：`<Departure recall="true" recallwait="90">` 和 `<BoardFixes dockscope="true">`。
 2.22.10.1 新增四個功能開關：`<CareFixes bringacross wearoff roundclock holdround>`（都是 true）。
 2.22.10.2 新增十個功能開關：`<CareFixes urgentonly cutinarrest makeroom prepurgent propofol surgerycraft clinic>`、
 `<StockFixes surgical homelist>`（true）和 `<HomeStock append>`（false）。
+2.23.0 新增十二個功能開關：`<HomeFixes household powersense stationdefence cleaning nests stationhands responseorder>`、`<StockFixes bulkhaul>`、
+`<Purchase lifesaving fuel>`（true）、`<HomeFixes wiring>` 和 `<Purchase materials>`（false）。
+2.25.2 新增 21 個功能開關：`<CombatFixes fightback laneplayers>`、`<Partners medic spotter sonar ammo asks split share>`、`<Surgery carryplayers>`、
+`<Teamwork ashore>`、`<Speech perplayer>`、`<StockFixes assign armorykey>`、`<Sites mend offisland>`、`<SelfRescue routes>`、`<Doorways idlespread>`、
+`<BoardFixes idlewalk>`、`<HomeFixes outposthands>`（true）和 `<Sidearm guards>`（false）；數值 `<Sidearm peace heavyfor>`、`<StockFixes seakeep>`、
+`<Partners gap>`；以及 `<RuntimeFixes modsettings>`。
 
 ### 重要指令
 
@@ -56,6 +62,10 @@
 | 2.22.6 keepaboard 是固定規則 | 2.22.9：工作板上的派工預算 |
 | 2.20.6 出港召回（只在自己的站，直接命令每個 NPC） | 2.22.10：出港狀態機，任何哨站，召回是工作板工作 |
 | 2.22.0-2.22.8 的修正開關（97 個）和 `<Board claims>` | 2.22.9：退役，一律開 |
+| 2.21.2 倒下的玩家從不搬動 | 2.25.2：來得及、路上安全就搬到病床（`<Surgery carryplayers>`） |
+| 2.21.0 全部台詞用同一種語言（`<Speech language>`） | 2.25.2：每個玩家自己的語言（`<Speech perplayer>`、`!語言`） |
+| 2.9.0 平時每個人都帶最好的武器 | 2.25.2：平時帶手槍，重火力留在軍械庫（`<Sidearm peace>`） |
+| 挨打時開砲和搶修的固定比例（`<Gunnery repairshare crisisshare>`） | 2.25.2：用預估決定人手怎麼分（`<CombatFixes fightback>`） |
 
 ### 移除的設定
 
@@ -81,10 +91,115 @@
 | `<ShipFixes>` | 2.22.9 | ballastsinking, airneed, playersuit, outsideedge, evacuate, suitdeadline |
 | `<StationFixes>` | 2.22.9 | suitlead, gunpost, recall, contentcache, perf, track, sonarhide, stowfire |
 | `<Dispatch>` | （自己的說明） | margin |
+| `<Speech>` | 2.25.2 | language（不再讀取，改由每個玩家自己選，`!語言`） |
 
 2.22.10 從退役表拿掉（D-10.23）：2.22.2 隨 2.21.3 戰鬥補丁一起退役的十二個 `<CombatFixes>` 設定（meleeassist、assistrange、meleestick、callback、
 callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee）和 `<Dispatch enabled>`。舊檔還寫著的，改成一般的「不認得的屬性」
 警告，每次載入每個設定一行。
+
+## [2.25.2] - 2026-12-23
+
+2.23.0 之後做的全部內容，一次發布；2.23.1、2.24.0、2.25.0、2.25.1 都沒有單獨發布過。來源是 2.23.0 第一次實際遊玩（12-22）、一位訂閱者的回報，
+和一次把所有遊玩方式都查過的檢查。
+
+**測試：只有靜態檢查，從沒在遊戲裡跑過**（每次提交的 pre-commit 選定檢查、兩邊組建、三輪審查、發布前的範圍檢查）。第一局前請先備份存檔。
+
+### 邊打邊修
+
+- 挨打時，船員比較船壞得多快、自己補得多快，決定幾個人開砲、幾個人補洞（`<CombatFixes fightback>`）。目標是：打得到對方的砲一直有人、有彈藥，
+  危急時也一樣，除非把砲手叫去補洞才保得住船。12-18 那場，敵船第一次攻擊打了 366 發、我方只還了 70 發，一部分原因就是砲手一直被叫走。
+- 砲手不再被叫去看被打中的聲響。要緊的房間先補，敵船在旁邊時照樣從船內焊。
+- 預估船會先撐不住時，告訴你往哪裡撤。沒人開船時，駕駛台可能自己拉開距離；你設的航向不會動。
+
+### bot 是你的隊友
+
+船員把你當成隊伍的一員：會請你幫忙，不會指派你，也不會搶走你的傷患、崗位或工具。
+
+- **你在治療時**（`<Partners medic>`）：bot 把你缺的東西拿來，並告訴你什麼能救命、時間什麼時候會不夠。
+- **你坐在砲位時**（`<Partners spotter ammo sonar>`）：告訴你那座砲打得到什麼、在哪裡、多遠；你的砲轉不過去的，說是誰在打。送彈的人會告訴你
+  彈藥要來了，你的砲打空時多派一個人送。
+- **只請求、不命令**（`<Partners asks>`）：請開船的人換個位置，請有空的玩家處理沒人能去的事。不理也可以，或打 `!沒空`，十分鐘內不找你。
+- 這些話只有你聽得到。戰鬥中只說人命和你的砲，最多 15 秒一句；人命的事不用等。
+- `!狀態` 也列出誰在做什麼，你也在裡面（`<Partners share>`）。有玩家自己走開時，一個護衛會跟過去（`<Partners split>`）。
+
+### 倒下時
+
+- 你在家裡倒下時，bot 先就地急救；來得及搬過去再開刀、路上也安全，才把你搬到病床或手術台旁（`<Surgery carryplayers>`，在「你決定」分頁；
+  以前倒下的玩家從不搬動）。主動脈或頸動脈破裂、心跳停止、大量內出血時馬上就地處理。bot 和乘客也用同一條規則。沒有 bot 能搬時，請最近、有空的玩家幫忙。
+- 倒在沉船或遺跡、旁邊沒有敵人的人，現在會有人去接；以前沒有人去。倒在船停靠的友善據點裡也一樣（`<Teamwork ashore>`）。
+- 醫官不再把縫線和手術包換來換去（12-22 大約一分鐘換了 1,911 次）：先騰出位置，騰不出來就把器械放在病人旁邊用。
+- 不急的手術缺的東西（例如植入物）會在船上做，做好的直接從加工台拿。
+- 醫官看得出玩家在做 CPR 或治療；你開到一半走開的刀，會先問你，再替你縫好。
+- bot 正要去接你時，120 秒的回合倒數也會停住（每回合一樣最多 300 秒）。
+
+### 每個玩家自己的語言
+
+- 船員的話、設定視窗、F3 和紀錄檔都跟著每位玩家自己的遊戲語言，也可以在設定視窗第一列「Language / 語言」或打 `!語言` 選。馬上生效，不用房主權限
+  （`<Speech perplayer>`）。
+- 新增日文和俄文，加上英文、繁體中文、簡體中文共五種。214 句原本只有中文的台詞都翻好了。
+- F3 的問題和重點行有英文和中文（日文、俄文玩家看到英文）；大部分細節行和 `cwp_` 指令的輸出仍是中文。
+- 日文、俄文、簡體中文還沒有母語者看過，歡迎指正。
+- `<Speech language>` 拿掉了，舊的值不再使用，會說一次。
+
+### 遊戲自己的設定選單
+
+- 進入大廳或回合後，完整設定也在遊戲的「設置 → 模組設置」裡（`<RuntimeFixes modsettings>`）。在主選單，同一個分頁列出最常用的 100 項；
+  在那裡改的，下次開單人遊戲或自己開房時生效。
+
+### 武器和櫃子
+
+- 船員平時只帶手槍。步槍、霰彈槍、衝鋒槍上好膛留在軍械庫，敵人登艦、哨站遭襲、有人陪你出艙、敵船接近或你下令迎戰時才去拿
+  （`<Sidearm peace heavyfor guards>`；`peace="best"` 是舊做法）。火箭筒、噴火器、電擊槍不會拿，除非你交給他。武器模組不用列清單，每把照自己的定義
+  分級，`cwp_weapons` 看結果。
+- 打開櫃子打 `!櫃子 武器`（或彈藥、藥品、工具、潛水…）就能指定它放什麼（`<StockFixes assign>`）。
+- 地上的武器由打得開軍械櫃的人收（`<StockFixes armorykey>`），並告訴你哪個上鎖的櫃子大部分的人打不開。
+
+### 走路和卡住
+
+- 很多信標站、沉船的路點分成互不相連的幾組；現在只要身體過得去，就在這一回合接起來（`<Sites mend offisland>`）。游泳的人又會繞過邊緣，
+  船在移動時也看得出有人卡住。
+- 船上常卡人的路段會記得；`cwp_route` 可以封掉、接起或清掉。船的檔案不會被改（`<SelfRescue routes>`）。
+- 閒著的人分散到各個房間，不再擠在駕駛台（`<Doorways idlespread>`）。
+
+### 工作和補給
+
+- 接到工作的人會做到完，同一件工作不再每秒換人。掃地只派給打得開、而且有空位的櫃子的人。
+- 採礦的人先把東西全部收好才再出去；沒有切割器時先採徒手能採的。
+- 不在家時，船員現在真的會收好散落的補給、做缺的東西；以前這些工作從來沒有派出去。出海時每種材料至少留 6 個（`<StockFixes seakeep>`），
+  救命用品、焊槍燃料、燃料棒不受限。
+- 閒著的人願意走比較遠去做雜事（`<BoardFixes idlewalk>`）；停在據點時，船上有事會回船做（`<HomeFixes outposthands>`）。
+- 空氣預報撐得住才警告。
+
+### 各種遊玩方式
+
+- **多人：**停靠時有玩家坐在駕駛台，不再讓醫官去不了哨站救快死的船員。一起在外面的人共用一組護衛，消息只說一次。斷線或發呆的玩家不算人手。
+  讀檔後護衛找得回玩家，開船的人會聽到誰還在外面。
+- **PvP 和教學**完全交給原版。以前 PvP 裡 CWP 把兩隊當成同一組船員。
+- **單人：**聊天指令可以用了；遊戲暫停時 CWP 的時間也停；「儲存並離開」會留下這一回合的紀錄。
+- **自己開房：**中途離開也留下報告和學到的路線；航程和用量只算有存檔的回合。
+- **專用伺服器：**有全部權限的玩家可以在視窗裡改設定。
+
+### 修正
+
+- 好幾個每回合都失敗的自檢、慢的計時器擠在同一格畫面、回合開始時把武器「換」成同一把、做完的採礦指令每回合又出現、潛水衣被算成用掉。
+
+### 先確認這幾件
+
+1. 在大廳按 ESC 有「CWP 設定」。LuaCs 現在照模組的 `ModConfig.xml` 載入；如果模組沒載入，刪掉那個檔案並告訴我們。
+2. 開局約一分鐘打 `cwp_board check`：沒有紅字。
+3. 戰鬥時看 `[CWP 攻防] …`，和回合結束時砲位有人的時間。
+4. 在沉船或信標站看 `[CWP 路網] …`；`[CWP 手術] …` 不再有「擠掉了」。
+
+### 已知問題
+
+- 新規則裡的很多秒數和距離是估計值，列在 [ARCHITECTURE](docs/ARCHITECTURE.zh-TW.md)（A-25.x）。
+
+### 給開發者
+
+- `Texts/Languages.xml` 是語言的表，加一種語言只要資料（[怎麼加](CONTRIBUTING.zh-TW.md)）；hook 的 SAID 檢查列出還沒有譯文的句子。`ModConfig.xml` 要寫出
+  每個有程式的資料夾。
+- 共用的部分：`Players` 和 `Party`（`Crew/Identity`）、`Speech.Tell`（只對一位玩家說的話）、`Teamwork/Partners`、`Domain/Ship/FightRepair`、
+  `Domain/Medical/LifeLine`、`RouteMend` 和 `RouteBook`、`App/RoundGate` 和 `App/RoundClose`。新工具：`inspect.ps1 weapons`、`texts`、`fight`。
 
 ## [2.23.0.1] - 2026-12-23
 

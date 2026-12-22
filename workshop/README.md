@@ -27,7 +27,8 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    the features changed, redraw the preview into the repository:
    `python tools\make-preview.py` (Pillow; both files) (it never writes
    into the game folder) and commit it. Then run `tools/install-to-game.ps1`: `LocalMods/CrewWorkPriorities` must be the
-   version to publish (`filelist.xml` `modversion`), with `PreviewImage.png`, and without `devtest.flag`,
+   version to publish (`filelist.xml` `modversion`), with `PreviewImage.png` and `ModConfig.xml` (since 2.25.2 LuaCs runs only what that
+   file names), and without `devtest.flag`,
    `devtest_cmd.txt`, `catalog.txt` (the install leaves those out).
 3. In the game: **Mods → Publish** (工作坊 → 發布), pick *Crew Work Priorities*.
    - Title: exactly `Crew Work Priorities`. The game makes the title the package's name, and LuaCs looks up the main menu's
@@ -43,7 +44,8 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    attribute into the repository's `filelist.xml` and commit it, so later updates go to the same item.
    (`tools/sync-from-game.ps1` also works if the repository has no newer changes.)
 5. Test the upload: on a save without the local copy (or rename `LocalMods/CrewWorkPriorities` temporarily), subscribe,
-   enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定：…` and `[CWP 相容]`.
+   enable LuaCs + the workshop copy, look first in the main menu at Settings > Mod Settings > Crew Work Priorities: the rows must have names, not keys (keys mean the
+   package got another name than the texts expect). Then start a round and look for `[CWP] 已載入設定：…` and `[CWP 相容]`.
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
 
@@ -74,6 +76,9 @@ Each card's diagram text is at least 12 px high on the 1920x1080 card (`make-car
 a diagram too dense for that is split in two, as the work board, the architecture, medical care and the state machines
 are. The footer says the CWP version from `filelist.xml`: **at a version bump, make the cards again**
 (`tools\make-cards.ps1`, then commit them) before uploading, and replace the cards in the gallery when they changed.
+
+The description's languages line follows `CrewWorkPriorities/Texts/Languages.xml`, and says which texts no native speaker has read; its
+testing line says plainly when the version has not been played yet: change it once it has.
 
 The description shows two of the rendered diagrams (`docs/images/<name>.png`, not the cards): work-board after the
 introduction and medical-care after the crew list (the diagrams are labelled in both languages; more would push the
@@ -109,6 +114,8 @@ invented demo). Press F12 in Steam during a round; each shot below shows somethi
 | 7 | `cwp_board why <bot>` in the console: the lives gained, what was subtracted, the runner-up | The work board |
 | 8 | The end of a round: the `[CWP 回合]` report and the `[CWP RESULT]` line | Reading a round |
 | 9 | The command wheel on an item showing **Haul it aboard / 搬回船上** | New orders |
+| 10 | The settings window's first row, **Language / 語言**, open, and the game's Settings > Mod Settings tab with CWP's page | Languages, Settings (2.25.2) |
+| 11 | You at a gun with the crew's line naming a target, and F3 with `[CWP 攻防]` while others weld | Combat (2.25.2) |
 
 A shot that shows a player's or a server's name is cropped or blurred before it is uploaded (the repository is
 public).
