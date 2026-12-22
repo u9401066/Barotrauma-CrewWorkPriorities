@@ -37,26 +37,35 @@ namespace CrewWorkPriorities
         {
             var b = Refuel.Brief(oxygen, Timing.TotalTime);
             if (b.Machines == 0) { return null; }
-            string kind = oxygen ? "氧氣" : "燃料";
-            string left = float.IsNaN(b.Minutes) ? "" : $"，連備用的還能用約 {b.Minutes:0} 分鐘";
+            var kind = oxygen ? Worded.Line("house.row.oxygen", "氧氣") : Worded.Line("house.row.fuel", "燃料");
+            var left = float.IsNaN(b.Minutes) ? default : Worded.Line("house.row.left", "，連備用的還能用約 [n] 分鐘", ("n", $"{b.Minutes:0}"));
             float weight = oxygen ? HouseWeight.Oxygen : HouseWeight.Stock;
             if (b.Due > 0 && (oxygen || !StationPower.SaysFuel))
             {
-                string due = $"{kind}：{b.Due} 台{(oxygen ? "供氧機" : "發電機")}要換{b.Name}（最低 {b.Lowest:0}%{left}）";
-                if (b.Hand != null && b.Due == 1) { return new HouseRow($"{due}，{b.Hand.Name} 去換了", HouseBy.Crew, weight); }
-                if (b.Spare) { return new HouseRow(due, b.Hand != null ? HouseBy.Crew : HouseBy.Queued, weight + 1f); }
-                return new HouseRow($"{due}，沒有能換的：買或做{b.Name}，放進哨站的櫃子", HouseBy.Player, weight + 4f);
+                var machine = oxygen ? Worded.Line("house.row.dispensers", "供氧機") : Worded.Line("house.row.generators", "發電機");
+                var due = Worded.Line("house.row.due", "[kind]：[n] 台[machine]要換[item]（最低 [low]%[left]）",
+                    ("kind", kind), ("n", $"{b.Due}"), ("machine", machine), ("item", b.Name), ("low", $"{b.Lowest:0}"), ("left", left));
+                if (b.Hand != null && b.Due == 1) { return Row(And(due, Worded.Line("house.row.fetch", "[name] 去換了", ("name", b.Hand.Name))), HouseBy.Crew, weight); }
+                if (b.Spare) { return Row(due, b.Hand != null ? HouseBy.Crew : HouseBy.Queued, weight + 1f); }
+                return Row(And(due, Worded.Line("house.row.nospare", "沒有能換的，買或做[item]放進哨站的櫃子", ("item", b.Name))), HouseBy.Player, weight + 4f);
             }
             foreach (var line in Harbor.SpareLines)
             {
                 if (line.Oxygen != oxygen || line.Have >= line.Target) { continue; }
-                string words = $"{kind}：哨站備用{line.Name} {line.Have}/{line.Target}{left}";
-                return line.Stuck.Length > 0
-                    ? new HouseRow($"{words}，{line.Stuck}：買或做{line.Name}", HouseBy.Player, HouseWeight.Stock + 1f)
-                    : new HouseRow($"{words}，從船上搬", HouseBy.Queued, HouseWeight.Stock - 1f);
+                var words = Worded.Line("house.row.spares", "[kind]：哨站備用[item] [have]/[want][left]",
+                    ("kind", kind), ("item", line.Name), ("have", $"{line.Have}"), ("want", $"{line.Target}"), ("left", left));
+                if (line.Stuck.Length == 0) { return Row(And(words, Worded.Line("house.row.carry", "從船上搬")), HouseBy.Queued, HouseWeight.Stock - 1f); }
+                var stuck = new Worded(line.Stuck, Lines.Free(line.Stuck, "house.row.nonespare", "船上沒有多的"));
+                return Row(And(words, Worded.Line("house.row.buy", "[why]，買或做[item]", ("why", stuck), ("item", line.Name))), HouseBy.Player, HouseWeight.Stock + 1f);
             }
             return null;
         }
+
+        /// <summary>A row from a phrase.</summary>
+        private static HouseRow Row(Worded words, HouseBy by, float weight) => new HouseRow(words.Zh, by, weight, words.Said);
+
+        /// <summary>Two phrases of one row.</summary>
+        private static Worded And(params Worded[] parts) => Worded.Join("，", ", ", parts);
 
         /// <summary>The stock targets nobody can fill from home (Harbor's "還缺"; the station's own spares have their rows above).</summary>
         private static HouseRow? Stock()
@@ -64,8 +73,11 @@ namespace CrewWorkPriorities
             var lacking = new List<string>();
             Harbor.StuckGaps(lacking);
             var words = lacking.Distinct().ToList();
-            return words.Count == 0 ? null
-                : new HouseRow($"庫存：家裡補不到 {string.Join("、", words.Take(4))}{(words.Count > 4 ? $" 等 {words.Count} 項" : "")}，要買或帶回來", HouseBy.Player, HouseWeight.Stock + 2f);
+            if (words.Count == 0) { return null; }
+            // The targets' labels are Traditional Chinese: another language gets how many there are.
+            string list = $"{string.Join("、", words.Take(4))}{(words.Count > 4 ? $" 等 {words.Count} 項" : "")}";
+            var what = new Worded(list, Lines.Free(list, "house.row.kinds", "有些東西"));
+            return Row(Worded.Line("house.row.stock", "庫存：家裡補不到[what]，要買或帶回來", ("what", what)), HouseBy.Player, HouseWeight.Stock + 2f);
         }
 
         /// <summary>Rooms of the station with water in them: someone welding, leaks waiting, a pump at work, or nothing that would dry them.</summary>
@@ -75,15 +87,16 @@ namespace CrewWorkPriorities
             if (station == null) { return null; }
             var wet = Hull.HullList.Where(h => h.Submarine == station && !h.IsWetRoom && h.WaterPercentage >= WetRoom).OrderByDescending(h => h.WaterPercentage).ToList();
             if (wet.Count == 0) { return null; }
-            string words = $"進水：{string.Join("、", wet.Take(2).Select(h => $"{Awareness.RoomName(h)} {h.WaterPercentage:0}%"))}{(wet.Count > 2 ? $" 等 {wet.Count} 間" : "")}";
+            var rooms = Worded.Join("、", ", ", wet.Take(2).Select(h => (Worded)$"{Awareness.RoomName(h)} {h.WaterPercentage:0}%"));
+            var words = Worded.Line("house.row.water", "進水：[n] 間，[rooms]", ("n", $"{wet.Count}"), ("rooms", rooms));
             float weight = HouseWeight.Water + System.Math.Min(4f, wet[0].WaterPercentage / 25f);
             int leaks = Gap.GapList.Count(g => g.Submarine == station && !g.IsRoomToRoom && g.Open > 0f && g.ConnectedDoor == null);
             var welder = leaks == 0 ? null : HandAt<AIObjectiveFixLeak>(o => o.Leak?.Submarine == station);
-            if (welder != null) { return new HouseRow($"{words}，{welder.Name} 在補漏", HouseBy.Crew, weight); }
-            if (leaks > 0) { return new HouseRow($"{words}，{leaks} 個漏洞等著補", HouseBy.Queued, weight); }
+            if (welder != null) { return Row(And(words, Worded.Line("house.row.welding", "[name] 在補漏", ("name", welder.Name))), HouseBy.Crew, weight); }
+            if (leaks > 0) { return Row(And(words, Worded.Line("house.row.leaks", "[n] 個漏洞等著補", ("n", $"{leaks}"))), HouseBy.Queued, weight); }
             bool pump = ItemScan.Of(ScanBucket.Pump).Any(i => !i.Removed && i.Submarine == station && i.Condition > 0f && i.GetComponent<Pump>()?.HasPower == true);
-            return pump ? new HouseRow($"{words}，抽水機在抽", HouseBy.Queued, weight - 5f)
-                : new HouseRow($"{words}，哨站沒有能動的抽水機：裝一台，或先讓它有電", HouseBy.Player, weight);
+            return pump ? Row(And(words, Worded.Line("house.row.pumping", "抽水機在抽")), HouseBy.Queued, weight - 5f)
+                : Row(And(words, Worded.Line("house.row.nopump", "哨站沒有能動的抽水機，裝一台或先讓它有電")), HouseBy.Player, weight);
         }
 
         /// <summary>Devices of the sub and the station below their repair threshold.</summary>
@@ -93,11 +106,12 @@ namespace CrewWorkPriorities
                 i.Repairables.Any(r => r.IsBelowRepairThreshold)).OrderBy(i => i.ConditionPercentage).ToList();
             if (low.Count == 0) { return null; }
             var worst = low[0];
-            string words = $"設備：{low.Count} 件要修，最差的是 {worst.Name}（{Awareness.RoomName(worst.CurrentHull)}）{worst.ConditionPercentage:0}%";
+            var words = Worded.Line("house.row.broken", "設備：[n] 件要修，最差的是[item]（[room]）[pct]%",
+                ("n", $"{low.Count}"), ("item", worst.Name), ("room", Awareness.RoomName(worst.CurrentHull)), ("pct", $"{worst.ConditionPercentage:0}"));
             float weight = HouseWeight.Broken + (worst.Condition <= 0f ? 2f : 0f);
             var hand = HandAt<AIObjectiveRepairItem>(o => low.Contains(o.Item));
-            if (hand != null) { return new HouseRow($"{words}，{hand.Name} 在修", HouseBy.Crew, weight); }
-            return low.Any(HomeScope.ResidentRepairs) ? new HouseRow($"{words}，哨站居民在修", HouseBy.Crew, weight) : new HouseRow(words, HouseBy.Queued, weight);
+            if (hand != null) { return Row(And(words, Worded.Line("house.row.repairing", "[name] 在修", ("name", hand.Name))), HouseBy.Crew, weight); }
+            return low.Any(HomeScope.ResidentRepairs) ? Row(And(words, Worded.Line("house.row.residents", "哨站居民在修")), HouseBy.Crew, weight) : Row(words, HouseBy.Queued, weight);
         }
 
         /// <summary>A crew bot whose objective of this type (with its steps) is the one asked for (null: nobody).</summary>

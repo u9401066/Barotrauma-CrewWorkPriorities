@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         private const double PanelEvery = 60.0;
         /// <summary>A report older than this isn't answered with (s).</summary>
         private const double Stale = 15.0;
+        /// <summary>A starved load's answer reads the grids again when the last reading is older than this (s).</summary>
+        private const double Reread = 1.0;
 
         /// <summary>The last reading, the worst system first (empty: away, switched off, or no power device at all).</summary>
         private static List<PowerSystem> last = new List<PowerSystem>();
@@ -80,10 +82,10 @@ namespace CrewWorkPriorities
             var before = said;
             said = worst.Verdict;
             bool fine = worst.Verdict == PowerVerdict.Fine;
-            string words = fine ? $"用電：夠了，能供 {Kw(worst.Facts.Running)}、用電 {Kw(worst.Facts.Load)} kW" : Full(worst, now);
+            var words = fine ? Trouble(worst) : Full(worst, now);
             if (!fine || before != null)
             {
-                Log.Key(LogArea.Damage, $"[CWP 電力] 哨站{(before == null ? "" : $"（{Words(before.Value)} → {Words(worst.Verdict)}）")}{words}", fine ? Color.LightGreen : Color.Orange);
+                Log.Key(LogArea.Damage, $"[CWP 電力] 哨站{(before == null ? "" : $"（{Words(before.Value)} → {Words(worst.Verdict)}）")}{words.Zh}", fine ? Color.LightGreen : Color.Orange);
             }
             if (fine ? !aloud : before == null && Fixes.HouseholdList.On) { return; }
             // Batteries charging slowly while every device runs is for the list and the console, not for the radio.
@@ -119,10 +121,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One sentence on the radio.</summary>
-        private static void Say(Character speaker, string words, string id)
+        private static void Say(Character speaker, Worded words, string id)
         {
             if (speaker == null) { return; }
-            Speech.Say(speaker, Talk.Report, Topic.Damage, Lines.Get("house.power", "哨站[status]。", ("status", words)), id, (float)PanelEvery, crew: true);
+            Speech.Say(speaker, Talk.Report, Topic.Damage, Lines.Get("house.power", "哨站[status]。", ("status", words.Said)), id, (float)PanelEvery, crew: true);
         }
 
         /// <summary>The household list's power row (null: all well, or not read).</summary>
@@ -130,25 +132,41 @@ namespace CrewWorkPriorities
         {
             var worst = Worst;
             if (worst == null || worst.Verdict == PowerVerdict.Fine) { return null; }
-            var by = Remedy(worst, now).By;
+            var words = Full(worst, now);
             // Without power now it outranks everything of its kind; what isn't needed now is a note.
-            float extra = PowerBook.Above(worst.Facts.Load, worst.Facts.Running) ? 4f : worst.Verdict == PowerVerdict.RechargeHeavy ? 0f : -8f;
-            return new HouseRow(Full(worst, now), by, HouseWeight.Power + extra);
+            float extra = PowerBook.Short(worst.Facts) || worst.Starving != null ? 4f : worst.Verdict == PowerVerdict.RechargeHeavy ? 0f : -8f;
+            return new HouseRow(words.Zh, worst.By, HouseWeight.Power + extra, words.Said);
         }
 
         /// <summary>The power row already says that the generators have no fuel.</summary>
-        internal static bool SaysFuel => Fixes.HouseholdList.On && Worst is PowerSystem s && s.Dry.Count > 0 && s.Verdict is PowerVerdict.NoFuel or PowerVerdict.Undersized;
+        internal static bool SaysFuel => Fixes.HouseholdList.On && Worst is PowerSystem s && s.Dry.Count > 0 && (s.Verdict == PowerVerdict.NoFuel || PowerBook.Short(s.Facts));
 
         /// <summary>
-        /// The starved loads' answer (Dispatch.PowerFeed) for a load on one of our station's systems: the verdict and what fixes
-        /// it; null: not such a load, nothing read, or nothing wrong with the system (then the feed's own words stand).
+        /// The starved loads' answer (Dispatch.PowerFeed), for the console: for a load of our station always something (its
+        /// system's verdict and what fixes it; read again when the last reading is older than the shortage); null: no load of
+        /// our station, or switched off (then the feed's own words stand).
         /// </summary>
         internal static string AnswerFor(Item load)
         {
-            if (!On || load == null || Timing.TotalTime - readAt > Stale) { return null; }
+            if (!On || load == null || load.Submarine != HomeScope.Station) { return null; }
+            double now = Timing.TotalTime;
+            var system = SystemWith(load);
+            // The feed asks once per shortage: never answered from a reading before the wire was moved.
+            if (now - readAt > Reread)
+            {
+                last = Read(HomeScope.Station);
+                readAt = now;
+                system = SystemWith(load);
+            }
+            return system == null || system.Verdict == PowerVerdict.Fine ? "用電：這一路讀不出電源，看它的電線、接線盒和電池" : Full(system, now).Zh;
+        }
+
+        /// <summary>The system a load of the last reading is on (null: none).</summary>
+        private static PowerSystem SystemWith(Item load)
+        {
             foreach (var s in last)
             {
-                if (s.Verdict != PowerVerdict.Fine && (s.Loads.Contains(load) || s.Loose.Contains(load))) { return Full(s, Timing.TotalTime); }
+                if (s.Loads.Contains(load) || s.Loose.Contains(load)) { return s; }
             }
             return null;
         }
@@ -181,14 +199,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The trouble and its remedy in one sentence (made once per reading: the starved loads ask every second).</summary>
-        private static string Full(PowerSystem s, double now)
-        {
-            if (s.Text != null) { return s.Text; }
-            string fix = Remedy(s, now).Words;
-            return s.Text = fix.Length > 0 ? $"{Trouble(s, now)}：{fix}" : Trouble(s, now);
-        }
-
         /// <summary>A verdict in a word or two.</summary>
         private static string Words(PowerVerdict verdict) => verdict switch
         {
@@ -197,6 +207,8 @@ namespace CrewWorkPriorities
             PowerVerdict.Broken => "停著",
             PowerVerdict.Unwired => "沒接線",
             PowerVerdict.RechargeHeavy => "充電太快",
+            PowerVerdict.Blocked => "電過不來",
+            PowerVerdict.Unclear => "有設備缺電",
             _ => "夠",
         };
 

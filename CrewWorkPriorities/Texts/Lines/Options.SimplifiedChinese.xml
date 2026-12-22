@@ -40,7 +40,7 @@
   <cwpline.wiring.no.notready>[device] 坏了，或还没固定好。</cwpline.wiring.no.notready>
   <cwpline.wiring.no.choice>[device] 是电池或反应堆，怎么接要你决定，请自己接。</cwpline.wiring.no.choice>
   <cwpline.wiring.no.box>[device] 附近没有接着电、还有空位的接线盒。</cwpline.wiring.no.box>
-  <cwpline.wiring.no.unknown>最近的接线盒电是从继电器来的，算不出够不够 [device] 用，请自己接。</cwpline.wiring.no.unknown>
+  <cwpline.wiring.no.unknown>最近的接线盒电是从继电器或电池来的，算不出够不够 [device] 用，请自己接。</cwpline.wiring.no.unknown>
   <cwpline.wiring.no.overload>[device] 接上去会超载，先加发电机或关掉别的装置。</cwpline.wiring.no.overload>
   <cwpline.wiring.no.skill>没有人的电气技能够接 [device]。</cwpline.wiring.no.skill>
   <cwpline.wiring.no.parts>哨站里没有可以拿的电线或螺丝刀，不能接 [device]。</cwpline.wiring.no.parts>

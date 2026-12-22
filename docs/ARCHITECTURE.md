@@ -1103,7 +1103,8 @@ say; nothing is bought, wired, switched or moved.
 ```mermaid
 flowchart LR
     G["Vanilla's grids<br/>Powered.Grids, each device's draw"] --> R["StationPower.Read<br/>systems, sources, loads, charging"]
-    R --> B["Domain/Home/PowerBook<br/>Judge, Cheapest (pure)"]
+    R --> V["StationPower.Solve<br/>what gets past the batteries"]
+    V --> B["Domain/Home/PowerBook<br/>Through, Judge, Cheapest (pure)"]
     C["DLC device catalog<br/>ItemCatalog, CatalogItem"] -->|"HomeAndHarbor.Catalog"| H["HomeCatalog<br/>price, materials, research"]
     H --> A["StationPower.Advice"]
     B --> A
@@ -1120,11 +1121,21 @@ flowchart LR
   relay that passes power are one group; groups joined by a battery are one system, because a generator behind a battery
   feeds what is after it. The batteries' charging is kept apart from the load. A docked sub's grid counts when the port
   passes power.
+- **Behind a battery** (`StationPower.Solve`, `PowerBook.Through`). A battery passes on for good only what it is charged
+  with: its recharge rate × the voltage of the charging grid × its efficiency; what it holds carries the rest for a while (the
+  minutes are said). Each part (a group) of the station is asked what reaches it that way; the shortest one is the system's.
 - **The verdict** (`PowerBook.Judge`, pure), the first that applies: not enough even with everything running
-  (Undersized, with the kW missing), no fuel, broken or stopped, not wired; with enough power: batteries charging on a grid
-  that is enough for its devices alone (RechargeHeavy; never for a battery that is the only way to the devices), then what
-  is out of use anyway. A change is said once it has held 10 s; a player who opens a generator, battery or junction box of the
+  (Undersized, with the kW missing), no fuel, broken or stopped, not wired; enough together but not in one part (Blocked);
+  with enough everywhere: batteries charging on a grid that is enough for its devices alone (RechargeHeavy, with that grid's
+  own room and never below what the parts behind those batteries need), then what is out of use anyway. It is never "enough"
+  while a device on it starves (Unclear). A change is said once it has held 10 s; a player who opens a generator, battery or junction box of the
   station hears it at most once a minute; never while the home is busy or the station alarm is on.
+- **The steps** (`StationPower.Advice`) come in the order to do them: fuel (who is on it, or what is missing), a repair or a
+  switch, an unplugged generator, past the battery (wire the generator to the junction box behind it, or a higher recharge
+  rate when that is enough), and only then what is still missing with all of it running. A reactor in the station is the
+  player's: the reactor owner looks after the crew's sub only.
+- **Two languages at once.** Each phrase is a `Worded` (`Crew/Speech/Worded.cs`): Traditional Chinese for the console, the
+  speech language for the radio and `!status` (`HouseRow.Said`).
 - **What to buy** is read from the content (`HomeCatalog`, filled by the Home & Harbor adapter): `PowerBook.Cheapest` picks the
   cheapest set of sources that covers the shortage from those whose research is done, else names the research. Without a
   catalog only the shortage and what could be switched off are said.
@@ -1133,7 +1144,7 @@ flowchart LR
   generator that starves important loads is refuelled at priority 45 or more; the swap's 150 s count only the seconds
   worked at it, and a holder pulled away for 30 s (10 s for life support) hands it on.
 
-Approximations: a battery's recharge rate is not taken as a limit on what passes through it; materials count at their base
+Approximations: several batteries charged by one grid are each asked against what the others draw now; materials count at their base
 price whatever is in stock; a limit per module is read as room for one module's worth more.
 ## Cleaning and vent nests (2.23.0)
 
@@ -1241,9 +1252,9 @@ flowchart TD
 - **Wiring help** (`Logistics/PowerWiring`, `<HomeFixes wiring>`, off). A device without any wire in our station becomes a home
   job (`HomeTask.Wire`): on `!wire`, or by itself 60 s after it was put up this round. `Domain/Home/WireRules` holds the
   refusals. One bot with both panels' skill brings a new wire and connects both ends in one step at the junction box, with
-  the calls and events of vanilla's own rewiring, so a trip cut short changes nothing. The grid sum is a small read-only
-  check (running reactors and generators against the load now, charging included); the station's full account is
-  `StationPower`'s. It stops while `StationAlarm.On`.
+  the calls and events of vanilla's own rewiring, so a trip cut short changes nothing. The grid sum is
+  `StationPower.Capacity`, the same count as the power advice (what the grid's own sources give against its load, charging
+  included); a grid fed only through a relay or a battery is refused as unknown. It stops while `StationAlarm.On`.
 ## Hauls by crate and the station's hands (2.23.0)
 
 One trip per piece is what vanilla's deconstruct order, the empties routine and the decon bin do; a pile of forty empty

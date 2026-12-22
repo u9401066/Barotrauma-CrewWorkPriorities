@@ -12,17 +12,21 @@ namespace CrewWorkPriorities
         Fine = 0,
         /// <summary>Enough for the devices, not for the batteries charging on the same grid as well.</summary>
         RechargeHeavy,
-        /// <summary>A power device or an important load has no power wire at all.</summary>
+        /// <summary>A power device or an important load has no power wire at all, or a whole part has no source on it.</summary>
         Unwired,
         /// <summary>A source is broken, or has fuel and gives nothing.</summary>
         Broken,
         /// <summary>A source has no fuel.</summary>
         NoFuel,
+        /// <summary>By the numbers there is enough, and a device on it still starves.</summary>
+        Unclear,
+        /// <summary>There is enough, but not where it is used: a battery in between lets less through, or another part has it.</summary>
+        Blocked,
         /// <summary>Not enough even with every source running.</summary>
         Undersized,
     }
 
-    /// <summary>One power system's numbers (kW; stored: kW·min).</summary>
+    /// <summary>One power system's numbers (kW).</summary>
     internal struct PowerFacts
     {
         /// <summary>The most the sources running now can give.</summary>
@@ -37,8 +41,12 @@ namespace CrewWorkPriorities
         public float Load;
         /// <summary>What the batteries draw to charge.</summary>
         public float Recharge;
-        /// <summary>What the batteries hold.</summary>
-        public float Stored;
+        /// <summary>The part (grids joined without a battery) that is shortest: what its devices draw.</summary>
+        public float TightLoad;
+        /// <summary>What reaches that part for good now: its own sources and what its batteries are charged with (<see cref="PowerBook.Through"/>).</summary>
+        public float TightSupply;
+        /// <summary>The same with every wired source running (fuelled, repaired).</summary>
+        public float TightFull;
         /// <summary>How many of the station's own sources have no fuel, are broken or stopped, or have no power wire.</summary>
         public int DryCount, DownCount, LooseCount;
         /// <summary>How many batteries and important loads have no power wire.</summary>
@@ -88,9 +96,32 @@ namespace CrewWorkPriorities
             load > Trifle && recharge > Trifle && !Above(load, running) && Above(load + recharge, running);
 
         /// <summary>
-        /// The verdict and the kW missing (0 unless <see cref="PowerVerdict.Undersized"/>). Too little now: Undersized when even
-        /// everything together isn't enough, else what would close the gap: fuel, then a repair, then a wire. Enough now: the
-        /// batteries' charging, then what is out of use anyway.
+        /// What a battery passes on for good (kW): an empty one gives what it is charged with, its charging rate times the
+        /// voltage of the grid that charges it (<paramref name="supply"/> against <paramref name="draw"/>, never above 1) times
+        /// its efficiency, at most its own output.
+        /// </summary>
+        public static float Through(float rate, float supply, float draw, float efficiency, float maxOut)
+        {
+            if (rate <= 0f || supply <= 0f) { return 0f; }
+            float voltage = draw <= supply ? 1f : supply / draw;
+            return Math.Min(Math.Max(0f, maxOut), rate * voltage * efficiency);
+        }
+
+        /// <summary>
+        /// The charging rate (% of the most, in tens) with which the batteries would pass <paramref name="need"/> on; 0: no rate
+        /// does (<paramref name="most"/>: what they pass at full rate; <paramref name="room"/>: what the charging grid has for them).
+        /// </summary>
+        public static int RateFor(float need, float most, float room, float efficiency)
+        {
+            if (need <= 0f || most <= 0f || efficiency <= 0f || need > most || need / efficiency > room) { return 0; }
+            return Math.Min(100, (int)Math.Ceiling(need / most * 10f) * 10);
+        }
+
+        /// <summary>
+        /// The verdict and the kW missing (0 unless <see cref="PowerVerdict.Undersized"/> or <see cref="PowerVerdict.Blocked"/>).
+        /// Too little now: Undersized when even everything together isn't enough, else what would close the gap: fuel, then a
+        /// repair, then a wire. Enough together, too little in one part: fuel or a repair when that closes it, else Blocked.
+        /// Enough everywhere: the batteries' charging, then what is out of use anyway.
         /// </summary>
         public static PowerVerdict Judge(in PowerFacts f, out float shortKw)
         {
@@ -106,15 +137,24 @@ namespace CrewWorkPriorities
                 if (f.Dry > 0f && !Above(f.Load, f.Running + f.Dry)) { return PowerVerdict.NoFuel; }
                 return f.Down > 0f && !Above(f.Load, f.Running + f.Dry + f.Down) ? PowerVerdict.Broken : PowerVerdict.Unwired;
             }
+            if (Above(f.TightLoad, f.TightSupply))
+            {
+                if (!Above(f.TightLoad, f.TightFull)) { return f.Dry > 0f ? PowerVerdict.NoFuel : PowerVerdict.Broken; }
+                shortKw = f.TightLoad - f.TightSupply;
+                return PowerVerdict.Blocked;
+            }
             if (f.Crowded) { return PowerVerdict.RechargeHeavy; }
             if (f.LooseCount > 0 || f.LooseDevices > 0) { return PowerVerdict.Unwired; }
             if (f.DownCount > 0) { return PowerVerdict.Broken; }
             return f.DryCount > 0 ? PowerVerdict.NoFuel : PowerVerdict.Fine;
         }
 
-        /// <summary>Minutes the batteries cover what the sources don't (infinite: nothing missing; 0: nothing stored).</summary>
-        public static float BatteryMinutes(in PowerFacts f) =>
-            f.Load <= f.Running ? float.PositiveInfinity : Math.Max(0f, f.Stored) / (f.Load - f.Running);
+        /// <summary>The devices are short now or will be when the batteries run down.</summary>
+        public static bool Short(in PowerFacts f) => Above(f.Load, f.Running) || Above(f.TightLoad, f.TightSupply);
+
+        /// <summary>Minutes <paramref name="stored"/> (kW·min) covers <paramref name="missingKw"/> (infinite: nothing missing).</summary>
+        public static float BatteryMinutes(float stored, float missingKw) =>
+            missingKw <= 0f ? float.PositiveInfinity : Math.Max(0f, stored) / missingKw;
 
         /// <summary>
         /// The cheapest numbers of each option that together cover <paramref name="shortKw"/> (null: they can't). A small exact

@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
                 WireMiss.NotReady => Lines.Get("wiring.no.notready", "[device] 壞了，或還沒固定好。", name),
                 WireMiss.PlayersChoice => Lines.Get("wiring.no.choice", "[device] 是電池或反應爐，怎麼接要你決定，請自己接。", name),
                 WireMiss.NoBox => Lines.Get("wiring.no.box", "[device] 附近沒有接著電、還有空位的接線盒。", name),
-                WireMiss.Unknown => Lines.Get("wiring.no.unknown", "最近的接線盒電是從繼電器來的，算不出夠不夠 [device] 用，請自己接。", name),
+                WireMiss.Unknown => Lines.Get("wiring.no.unknown", "最近的接線盒電是從繼電器或電池來的，算不出夠不夠 [device] 用，請自己接。", name),
                 WireMiss.Overload => Lines.Get("wiring.no.overload", "[device] 接上去會超載，先加發電機或關掉別的裝置。", name),
                 WireMiss.Skill => Lines.Get("wiring.no.skill", "沒有人的電氣技能夠接 [device]。", name),
                 WireMiss.NoParts => Lines.Get("wiring.no.parts", "哨站裡沒有可以拿的電線或螺絲起子，不能接 [device]。", name),

@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                         FeedOverload(f);
                         break;
                     case StarvedCause.NoSource:
-                        Answered(f, PowerFeed.Answer.NoSource, StationPower.AnswerFor(f.Load) ?? "只回報（接不到電源，要接線）");
+                        if (!AlreadyAnswered(f)) { Answered(f, PowerFeed.Answer.NoSource, StationPower.AnswerFor(f.Load) ?? "只回報（接不到電源，要接線）"); }
                         break;
                     default:
                         Answered(f, PowerFeed.Answer.Other, "只回報");
@@ -120,6 +120,12 @@ namespace CrewWorkPriorities
                 Answered(f, PowerFeed.Answer.Generator, $"{blocker.Name} 沒燃料 → 交給換燃料（從存貨拿）");
                 return;
             }
+            if (AlreadyAnswered(f)) { return; }
+            if (PlayersReactor(f))
+            {
+                Answered(f, PowerFeed.Answer.Other, StationPower.AnswerFor(f.Load) ?? "只回報（哨站的反應爐由玩家操作）");
+                return;
+            }
             if (f.Source != null)
             {
                 // Review reactor-power-10: the owner's reading drops a source down the player shut off (LastUserWasPlayer).
@@ -142,9 +148,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void FeedOverload(in StarvedFact f)
         {
+            if (AlreadyAnswered(f)) { return; }
             var reactor = f.Source?.GetComponent<Barotrauma.Items.Components.Reactor>();
             // 2.23.0 (K1, play 12-21): no reactor on it: at our station the reading's verdict and what fixes it, not "report only".
-            if (reactor == null) { Answered(f, PowerFeed.Answer.Other, StationPower.AnswerFor(f.Load) ?? "只回報（不是反應爐供電）"); }
+            if (PlayersReactor(f)) { Answered(f, PowerFeed.Answer.Other, StationPower.AnswerFor(f.Load) ?? "只回報（哨站的反應爐由玩家操作）"); }
+            else if (reactor == null) { Answered(f, PowerFeed.Answer.Other, StationPower.AnswerFor(f.Load) ?? "只回報（不是反應爐供電）"); }
             else if (!ReactorOwner.On) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐主人關閉）"); }
             else if (reactor.AutoTemp) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐已經是自動控制）"); }
             else if (reactor.LastUserWasPlayer) { Answered(f, PowerFeed.Answer.Other, "只回報（玩家最後手動設定，不碰）"); }
@@ -152,11 +160,18 @@ namespace CrewWorkPriorities
             else { Answered(f, PowerFeed.Answer.Reactor, "交給反應爐主人改回自動（自動會跟著負載）"); }
         }
 
+        /// <summary>2.23.0: the shortage hangs on a reactor the reactor owner doesn't look after (our station's: ReactorFuel.OwnerStep takes the crew's sub only).</summary>
+        private static bool PlayersReactor(in StarvedFact f) => f.Source != null && !WorldState.IsCrewSub(f.Source.Submarine);
+
+        /// <summary>This load's shortage has its answer already (the same cause and episode).</summary>
+        private static bool AlreadyAnswered(in StarvedFact f) =>
+            feedSaid.TryGetValue(f.Load, out var said) && said.Cause == f.Cause && said.Since == f.Since;
+
         /// <summary>The answer said once per load, cause and episode ([CWP 電力], Key) and counted.</summary>
         private static void Answered(in StarvedFact f, PowerFeed.Answer answer, string words)
         {
             var load = f.Load;
-            if (feedSaid.TryGetValue(load, out var said) && said.Cause == f.Cause && said.Since == f.Since) { return; }
+            if (AlreadyAnswered(f)) { return; }
             feedSaid[load] = (f.Cause, f.Since);
             PowerFeed.Count(answer);
             string detail = f.Detail.Length > 0 ? $"：{f.Detail}" : "";

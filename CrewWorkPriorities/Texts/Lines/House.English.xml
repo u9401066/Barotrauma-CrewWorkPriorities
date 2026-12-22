@@ -1,6 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power, K1). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. [item] and [status] are the list's own words (Traditional Chinese). -->
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.house.dock>We're home. Most important: [item].</cwpline.house.dock>
-  <cwpline.house.power>At the station: [status].</cwpline.house.power>
+  <cwpline.house.power>At the station, [status].</cwpline.house.power>
+  <cwpline.house.list>Household:</cwpline.house.list>
+  <cwpline.house.none>Household: nothing to do.</cwpline.house.none>
+  <cwpline.house.line>[row] ([by])</cwpline.house.line>
+  <cwpline.house.by.crew>the crew is on it</cwpline.house.by.crew>
+  <cwpline.house.by.queued>queued</cwpline.house.by.queued>
+  <cwpline.house.by.player>up to you</cwpline.house.by.player>
+  <cwpline.house.pw.full>[trouble]. To do: [fix]</cwpline.house.pw.full>
+  <cwpline.house.pw.cut>power: the part with [what] isn't connected to any source and uses [load] kW[minutes]</cwpline.house.pw.cut>
+  <cwpline.house.pw.behind>power: it doesn't get through, only [through] kW comes through [battery], recharging at [set]%, the devices behind it use [load] kW and the generators could give [run][minutes]</cwpline.house.pw.behind>
+  <cwpline.house.pw.apart>power: the part with [what] is short, it has [through] kW and uses [load] kW, and the power elsewhere doesn't reach it[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.heavy>power: enough for the devices but not for charging the batteries as well, [numbers]</cwpline.house.pw.heavy>
+  <cwpline.house.pw.short>power: not enough, [numbers][minutes]</cwpline.house.pw.short>
+  <cwpline.house.pw.unclear>power: enough by the numbers, yet [what] has none, [numbers]</cwpline.house.pw.unclear>
+  <cwpline.house.pw.enough>power: enough, [numbers]</cwpline.house.pw.enough>
+  <cwpline.house.pw.join>run a wire from that part's junction box to the part with the generators</cwpline.house.pw.join>
+  <cwpline.house.pw.unplugged>[what] has no power wire, run one from it to a junction box</cwpline.house.pw.unplugged>
+  <cwpline.house.pw.rate>, or set the battery's recharge rate to [pct]% or more</cwpline.house.pw.rate>
+  <cwpline.house.pw.direct>wire the generator straight to the junction box behind the battery, not only through the battery[rate]</cwpline.house.pw.direct>
+  <cwpline.house.pw.bridge>run a wire over from the part that has power to spare</cwpline.house.pw.bridge>
+  <cwpline.house.pw.remain>that still leaves [kw] kW missing, [buy]</cwpline.house.pw.remain>
+  <cwpline.house.pw.missing>[kw] kW missing, [buy]</cwpline.house.pw.missing>
+  <cwpline.house.pw.floor>, but not below [kw] kW, the devices behind them need it</cwpline.house.pw.floor>
+  <cwpline.house.pw.lower>set those batteries' recharge rates to [kw] kW or less together[floor]</cwpline.house.pw.lower>
+  <cwpline.house.pw.reactorlow>[what] gives too little, set it to automatic or turn it up (the crew doesn't run the station's reactor)</cwpline.house.pw.reactorlow>
+  <cwpline.house.pw.look>check the junction boxes, batteries and relays between it and the generator</cwpline.house.pw.look>
+  <cwpline.house.pw.fetch>[name] is on it</cwpline.house.pw.fetch>
+  <cwpline.house.pw.swap>waiting for a swap, [fuel] in the station: [n]</cwpline.house.pw.swap>
+  <cwpline.house.pw.nospare>there is none to put in, buy or craft [fuel] and put it in a station cabinet</cwpline.house.pw.nospare>
+  <cwpline.house.pw.fuel>[what] has no fuel, [who]</cwpline.house.pw.fuel>
+  <cwpline.house.pw.rods.player>the rods are yours to load, the crew doesn't run the station's reactor</cwpline.house.pw.rods.player>
+  <cwpline.house.pw.rods.crew>whoever runs the reactor will load rods</cwpline.house.pw.rods.crew>
+  <cwpline.house.pw.rods.none>there are no rods aboard either</cwpline.house.pw.rods.none>
+  <cwpline.house.pw.broken>[what] is broken, [who]</cwpline.house.pw.broken>
+  <cwpline.house.pw.repairing>[name] is repairing it</cwpline.house.pw.repairing>
+  <cwpline.house.pw.waitrepair>waiting for a repair</cwpline.house.pw.waitrepair>
+  <cwpline.house.pw.off.crew>[what] is off, whoever runs it will switch it on</cwpline.house.pw.off.crew>
+  <cwpline.house.pw.off.player>[what] is off, switching it on is up to you</cwpline.house.pw.off.player>
+  <cwpline.house.pw.stopped>[what] has fuel but gives nothing, check its room for air and water and whether it was switched off</cwpline.house.pw.stopped>
+  <cwpline.house.pw.numbers>supply [run], use [load] kW[charge]</cwpline.house.pw.numbers>
+  <cwpline.house.pw.charge> (charging batteries takes another [kw])</cwpline.house.pw.charge>
+  <cwpline.house.pw.minutes>, the batteries last about [n] more minutes</cwpline.house.pw.minutes>
+  <cwpline.house.pw.some>some devices</cwpline.house.pw.some>
+  <cwpline.house.pw.device>[item] ([room])[more]</cwpline.house.pw.device>
+  <cwpline.house.pw.more>, one of [n]</cwpline.house.pw.more>
+  <cwpline.house.pw.buy>you could add [set] from the device catalog</cwpline.house.pw.buy>
+  <cwpline.house.pw.research>research [research] first, then you can add [set]</cwpline.house.pw.research>
+  <cwpline.house.pw.needmore>it needs more generators</cwpline.house.pw.needmore>
+  <cwpline.house.pw.off>switch off [off] for now</cwpline.house.pw.off>
+  <cwpline.house.pw.or>[a], or [b]</cwpline.house.pw.or>
+  <cwpline.house.pw.marks>[n] marks</cwpline.house.pw.marks>
+  <cwpline.house.pw.item>[item] ×[n] ([price])</cwpline.house.pw.item>
+  <cwpline.house.row.oxygen>Oxygen</cwpline.house.row.oxygen>
+  <cwpline.house.row.fuel>Fuel</cwpline.house.row.fuel>
+  <cwpline.house.row.left>, about [n] minutes left with the spares</cwpline.house.row.left>
+  <cwpline.house.row.dispensers>oxygen machine(s)</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>generator(s)</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]: [n] [machine] need fresh [item] (lowest [low]%[left])</cwpline.house.row.due>
+  <cwpline.house.row.fetch>[name] is on it</cwpline.house.row.fetch>
+  <cwpline.house.row.nospare>there is none to put in, buy or craft [item] and put it in a station cabinet</cwpline.house.row.nospare>
+  <cwpline.house.row.spares>[kind]: spare [item] in the station [have]/[want][left]</cwpline.house.row.spares>
+  <cwpline.house.row.carry>carried over from the ship</cwpline.house.row.carry>
+  <cwpline.house.row.nonespare>the ship has none to spare</cwpline.house.row.nonespare>
+  <cwpline.house.row.buy>[why], buy or craft [item]</cwpline.house.row.buy>
+  <cwpline.house.row.kinds>some items (listed in the F3 console)</cwpline.house.row.kinds>
+  <cwpline.house.row.stock>Stock: home can't supply [what], buy them or bring them back</cwpline.house.row.stock>
+  <cwpline.house.row.water>Water: [n] room(s), [rooms]</cwpline.house.row.water>
+  <cwpline.house.row.welding>[name] is welding the leaks</cwpline.house.row.welding>
+  <cwpline.house.row.leaks>[n] leak(s) waiting to be welded</cwpline.house.row.leaks>
+  <cwpline.house.row.pumping>the pumps are at work</cwpline.house.row.pumping>
+  <cwpline.house.row.nopump>the station has no working pump, add one or get it power first</cwpline.house.row.nopump>
+  <cwpline.house.row.broken>Devices: [n] to repair, the worst is [item] ([room]) at [pct]%</cwpline.house.row.broken>
+  <cwpline.house.row.repairing>[name] is repairing</cwpline.house.row.repairing>
+  <cwpline.house.row.residents>the residents are repairing</cwpline.house.row.residents>
 </infotexts>

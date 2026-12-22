@@ -25,10 +25,13 @@ namespace CrewWorkPriorities
         public readonly HouseBy By;
         /// <summary>How much it matters (the highest is said on docking).</summary>
         public readonly float Weight;
+        /// <summary>The words in the speech language, for the radio and "!status" (a source that has none: <see cref="Text"/>).</summary>
+        public readonly string Said;
 
         /// <summary>A row.</summary>
-        public HouseRow(string text, HouseBy by, float weight)
+        public HouseRow(string text, HouseBy by, float weight, string said = null)
         {
+            Said = said ?? text;
             Text = text;
             By = by;
             Weight = weight;

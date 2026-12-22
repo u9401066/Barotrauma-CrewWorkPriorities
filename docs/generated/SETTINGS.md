@@ -516,7 +516,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes jobpriority>` | Value | 24 | 5–55 | now / 立即 | Home job priority | 家裡工作的優先度 |  |
 | `<HomeFixes restafter>` | Value | 30 | 0–600 | now / 立即 | Rest after (s) | 待辦清空多久後休息（秒） |  |
 | `<HomeFixes stationpatient>` | Feature | true |  | now / 立即 | Station patients get a medic or a reason | 哨站傷患有醫官或理由 | stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因 |
-| `<HomeFixes powersense>` | Feature | true |  | now / 立即 | Station power advice | 哨站用電夠不夠和怎麼補 | powersense="true"（12-21 遊戲紀錄）：哨站用電夠不夠和怎麼補：停靠時每 5 秒讀一次哨站的電網：發電機和反應爐最多能供多少、設備用多少（電池充電另外算）、燃料還能撐多久， 判斷是 沒燃料／不夠／充電太快／沒接線／停著／夠，並說怎麼補。 |
+| `<HomeFixes powersense>` | Feature | true |  | now / 立即 | Station power advice | 哨站用電夠不夠和怎麼補 | powersense="true"（12-21 遊戲紀錄）：哨站用電夠不夠和怎麼補：停靠時每 5 秒讀一次哨站的電網：發電機和反應爐最多能供多少、設備用多少（電池充電另外算）、燃料還能撐多久， 判斷是 沒燃料／不夠／電過不來／充電太快／沒接線／停著／夠，並照順序說怎麼補：燃料（誰去了或缺什麼）、修理、接線、繞過電池，… |
 | `<HomeFixes household>` | Feature | true |  | now / 立即 | Household list | 家務清單 | household="true"：家務清單：「!狀態」（!status）和 cwp_home 最後多一張清單：用電、氧氣、燃料、進水、壞掉的設備、空罐，照要緊的程度排，每件寫誰做：船員在做／排隊／要你決定，和怎麼做 |
 | `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他 （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊） |
 | `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時） |
