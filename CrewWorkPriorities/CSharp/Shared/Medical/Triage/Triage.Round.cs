@@ -265,25 +265,36 @@ namespace CrewWorkPriorities
         }
 
 #if SERVER
-        /// <summary>A bot of ours, able, at home, working on the player now: the Treat or Help lease (2.25.1: Carry, on the way to him), CPR on him or carrying him, or his operation's surgeon.</summary>
+        /// <summary>
+        /// A bot of ours, able, working on the player now: at home the Treat or Help lease or his operation's surgeon; anywhere
+        /// (2.25.2, review P4: a town, a wreck, the water, an enemy vessel) whoever has hold of him (CPR, a carry) or the lease to
+        /// bring him home (Carry, the outside rescue, Extract, Boarding). <see cref="HoldMax"/> caps all of it.
+        /// </summary>
         private static Character Worker(Character p)
         {
-            foreach (var key in new[] { Patients.TreatKey(p), Resuscitation.HelpKey(p), new WorkKey(WorkKind.Carry, p.ID) })
+            foreach (var key in new[] { Patients.TreatKey(p), Resuscitation.HelpKey(p) })
             {
                 if (Leases.Holder(key)?.Bot is Character holder && Working(holder)) { return holder; }
             }
-            if (p.SelectedBy is Character cpr && Working(cpr)) { return cpr; }
+            foreach (var key in new[] { new WorkKey(WorkKind.Carry, p.ID), new WorkKey(WorkKind.Job, p.ID, (int)ErrandSource.OutsideRescue), new WorkKey(WorkKind.Extract, p.ID) })
+            {
+                if (Leases.Holder(key)?.Bot is Character holder && Up(holder)) { return holder; }
+            }
+            if (Boarding.HolderFor(p) is Character guard && Up(guard)) { return guard; }
+            if (p.SelectedBy is Character cpr && Up(cpr)) { return cpr; }
             return Surgery.AtWork(p) && SurgeryJobs.HolderOf(p) is Character surgeon && Working(surgeon) ? surgeon : null;
         }
 
         /// <summary>A rescue is under way that the forecast doesn't count: a bot of ours does CPR on him (or holds him), or his Treat lease holder is beside him.</summary>
         private static bool Rescued(Character p) =>
-            (p.SelectedBy is Character cpr && Working(cpr)) ||
+            (p.SelectedBy is Character cpr && Up(cpr)) ||
             (Leases.Holder(Patients.TreatKey(p))?.Bot is Character holder && Working(holder) && holder.CurrentHull != null && holder.CurrentHull == p.CurrentHull);
 
-        /// <summary>A managed bot of our team, alive, able and at home.</summary>
-        private static bool Working(Character bot) =>
-            Config.IsManagedBot(bot) && Sides.IsCrew(bot) && !bot.IsDead && !bot.IsIncapacitated && HomeScope.IsAtHome(bot);
+        /// <summary>A managed bot of our team, alive and able, wherever it is.</summary>
+        private static bool Up(Character bot) => Config.IsManagedBot(bot) && Sides.IsCrew(bot) && !bot.IsDead && !bot.Removed && !bot.IsIncapacitated;
+
+        /// <summary><see cref="Up"/>, and at home.</summary>
+        private static bool Working(Character bot) => Up(bot) && HomeScope.IsAtHome(bot);
 
         /// <summary>The journal line ("[CWP 急救] 回合鐘：…", a key line) and (when <paramref name="chat"/> isn't null) the chat line to everyone.</summary>
         private static void Said(string line, string chat)

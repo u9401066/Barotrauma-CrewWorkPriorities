@@ -13,8 +13,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class WorkBoard
     {
-        /// <summary>2.25.2: the free player to ask for work in this room (null: nobody); App/Wiring.cs connects Partners.AskedByBoard.</summary>
-        internal static Func<Hull, Character> PlayerFor = site => null;
+        /// <summary>2.25.2: the free player to ask for this work (null: nobody), never the one it is about; App/Wiring.cs connects Partners.AskedByBoard.</summary>
+        internal static Func<WorkOffer, Character> PlayerFor = offer => null;
+        /// <summary>2.25.2: he was asked, that is, the line was really said; App/Wiring.cs connects Partners.NoteAskedByBoard.</summary>
+        internal static Action<Character> PlayerAsked = player => { };
         /// <summary>The critical keys of the last line said (a key not among them is new).</summary>
         private static readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
         /// <summary>When "[left]我先放著" was last said.</summary>
@@ -29,7 +31,7 @@ namespace CrewWorkPriorities
         private static void SayTruly(double now, List<WorkOffer> critical, bool firstUnstaffed, string criticalSet, string waitWords)
         {
             var first = critical[0];
-            Character speaker = null;
+            Character speaker = null, asked = null;
             string main = null, how = null, by = null;
             bool nobody = false;
             if (!firstUnstaffed && LateRow(first.Key) is BacklogRow row && Member(row.By) is Character scheduled && Voices(scheduled, needFree: false))
@@ -60,7 +62,7 @@ namespace CrewWorkPriorities
                     by = "沒被命令的人";
                 }
                 // 2.25.2: a free player is asked by name (the same one line); else everyone, as before.
-                main = speaker != null && PlayerFor(Leases.HullOf(first.SiteHull)) is Character player
+                main = speaker != null && (asked = PlayerFor(first)) is Character player
                     ? Lines.Get("board.ask", "[player]，[first]沒人走得開，你能去嗎？", ("player", player.DisplayName), ("first", Spoken(first)))
                     : Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
                 nobody = true;
@@ -100,7 +102,10 @@ namespace CrewWorkPriorities
             Defer(who, () =>
             {
                 if (nobody && firstUnstaffed && IncidentBook.VoicesFor(said)) { return; }
-                if (Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true) && nobody) { IncidentBook.BoardSaid(said); }
+                if (!Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true)) { return; }
+                // Asked only now: a line that was dropped asked nobody.
+                if (asked != null) { PlayerAsked(asked); }
+                if (nobody) { IncidentBook.BoardSaid(said); }
             });
         }
 

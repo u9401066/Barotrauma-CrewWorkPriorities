@@ -68,16 +68,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// For the board's "nobody can get away" (WorkBoard.PlayerFor): the free player to ask by name for work in this room, counted
-        /// as asked. Null: nobody free, or the requests are off, and everyone is asked as before.
+        /// For the board's "nobody can get away" (WorkBoard.PlayerFor): the free player to ask by name for this work, never the one it
+        /// is about (his own treatment, his own carry). Null: nobody free, or the requests are off, and everyone is asked as before.
+        /// He counts as asked once the line was said (<see cref="NoteAskedByBoard"/>).
         /// </summary>
-        internal static Character AskedByBoard(Hull site)
+        internal static Character AskedByBoard(WorkOffer offer)
         {
-            double now = Timing.TotalTime;
-            if (!Settings.Asks || Free(site, site?.WorldPosition ?? Submarine.MainSub?.WorldPosition ?? Vector2.Zero, now) is not Character p) { return null; }
-            NoteAsked(p, null, now);
-            return p;
+            var site = Leases.HullOf(offer.SiteHull);
+            return Settings.Asks ? Free(site, site?.WorldPosition ?? Submarine.MainSub?.WorldPosition ?? Vector2.Zero, Timing.TotalTime, offer.Key.Target) : null;
         }
+
+        /// <summary>The board's line asked this player.</summary>
+        internal static void NoteAskedByBoard(Character player) => NoteAsked(player, null, Timing.TotalTime);
 
         /// <summary>"!busy": this player isn't asked for a while; what he hears back.</summary>
         internal static string Busy(Character player, double now)
@@ -89,9 +91,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The nearest player who can do something now, is at home within reach and is at nothing the crew needs him for: no helm,
         /// gun, reactor, patient, weld, repair or machine; he hasn't said he is busy, and nobody asked him a moment ago.
+        /// <paramref name="about"/>: the entity id the work is about (himself: not asked).
         /// </summary>
-        private static Character Free(Hull site, Vector2 at, double now) => Players.NearestAble(at, c =>
-            Sides.IsCrew(c) && HomeScope.IsAtHome(c) && c.SelectedCharacter == null && PlayerWatch.Doing(c) == PlayerDoing.Nothing && MayAsk(c, now) &&
+        private static Character Free(Hull site, Vector2 at, double now, int about = 0) => Players.NearestAble(at, c =>
+            c.ID != about && Sides.IsCrew(c) && HomeScope.IsAtHome(c) && c.SelectedCharacter == null && PlayerWatch.Doing(c) == PlayerDoing.Nothing && MayAsk(c, now) &&
             Vector2.Distance(c.WorldPosition, at) <= AskRange && (site == null || !float.IsInfinity(HullChart.Seconds(c, site))));
 
         /// <summary>The player who steers our sub now (null: none).</summary>

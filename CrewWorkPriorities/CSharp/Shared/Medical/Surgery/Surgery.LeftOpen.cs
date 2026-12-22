@@ -1,8 +1,9 @@
 // 2.25.1 (several players): an operation a player began and left. The operating pass doesn't touch a patient someone else opened
 // (PlaceGate), and the closing job knew only the bots' own operations, so a patient a player cut and walked away from stayed open
-// and nobody said a word. Now: 15 s without his hands on the patient or an item of his, he is asked first; a few seconds later
-// the closing goes on the board like any other (SurgeryJobs, the closer's gate), as an operation that is only closed. His hands on
-// the patient again before the first stitch: it is his operation again.
+// and nobody said a word. Now: without his hands on the patient or an item of his for a while, he is asked first; then the closing
+// goes on the board like any other (SurgeryJobs, the closer's gate), as an operation that is only closed. His hands on the patient
+// or an item of his before the first stitch: it is his operation again. 2.25.2 (review P2, P7): a player who cuts himself open is
+// at work on himself while he is up, and one who only steps next door for a tool is at work too.
 using Barotrauma;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,11 +13,12 @@ namespace CrewWorkPriorities
     /// <summary>Patients a player (or nobody we know of) left open (2.25.1).</summary>
     internal static partial class Surgery
     {
-        /// <summary>Without a player's touch this long (s) an open patient counts as left; he is asked then, and the closing is wanted this much later.</summary>
-        private const double LeftAfter = 15.0, LeftGrace = 8.0;
-
-        /// <summary>A player who is still in the room is given this many times <see cref="LeftAfter"/>: he may be reading, or getting a tool there.</summary>
-        private const double StillThere = 3.0;
+        /// <summary>Without a player's touch an open patient counts as left after this long (s): nobody's or a stranger's cut; the player's who is out of reach; the player's who is near (or it is his own).</summary>
+        private const double LeftAfter = 15.0, AwayFor = 30.0, NearFor = 60.0;
+        /// <summary>He is asked then, and the closing is wanted this much later (s): long enough to come back to the patient.</summary>
+        private const double LeftGrace = 15.0;
+        /// <summary>Near: the patient's room, or this short a walk from it (s).</summary>
+        private const float NearWalk = 10f;
 
         /// <summary>One patient open with no operation of ours.</summary>
         private sealed class LeftCut
@@ -49,7 +51,9 @@ namespace CrewWorkPriorities
                 var last = PlayerWatch.LastTreated(p, out double at);
                 if (last != null && at >= cut.Touched) { (cut.By, cut.Touched) = (last, at); }
                 if (PlayerWatch.HandsOn(p) is Character hands) { (cut.By, cut.Touched) = (hands, now); }
-                if (now - cut.Touched < LeftAfter * (Players.Able(cut.By) && cut.By.CurrentHull == p.CurrentHull ? StillThere : 1.0)) { cut.AskedAt = double.NaN; continue; }
+                // Nobody else touched him: a player who is up and cut open does it himself (or someone we didn't see: he is asked too).
+                if (cut.By == null && Players.Able(p)) { cut.By = p; }
+                if (now - cut.Touched < Allowed(cut.By, p)) { cut.AskedAt = double.NaN; continue; }
                 if (double.IsNaN(cut.AskedAt))
                 {
                     cut.AskedAt = now;
@@ -63,13 +67,22 @@ namespace CrewWorkPriorities
             if (leftCuts.Count > 16) { foreach (var gone in leftCuts.Keys.Where(c => c.Removed || c.IsDead).ToList()) { leftCuts.Remove(gone); } }
         }
 
+        /// <summary>How long (s) this player may be without a touch before the cut counts as left.</summary>
+        private static double Allowed(Character by, Character p)
+        {
+            if (!Players.Able(by)) { return LeftAfter; }
+            if (by == p || (by.CurrentHull != null && OneRoom(by.CurrentHull, p.CurrentHull))) { return NearFor; }
+            float walk = HullChart.Seconds(by, p.CurrentHull, running: true, out _);
+            return walk <= NearWalk ? NearFor : AwayFor;
+        }
+
         /// <summary>The player who began it hears it first, by name (no line when nobody we saw did it).</summary>
         private static void AskLeftCut(Character p, LeftCut cut, double now)
         {
             Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 身上的切口開著，{(cut.By != null ? $"{cut.By.Name} 開到一半，" : "")}{now - cut.Touched:0} 秒沒有人碰 → {(cut.By != null ? "先問他" : "派人縫合")}", Microsoft.Xna.Framework.Color.Orange);
             if (!Players.Present(cut.By) || NearestBot(p) is not Character speaker) { return; }
             string line = cut.By == p
-                ? Lines.Get("surgery.left.self", "[player]，你的傷口還開著，我找人來縫合。", ("player", p.DisplayName))
+                ? Lines.Get("surgery.left.self", "[player]，你的傷口還開著！你不自己繼續的話，我找人縫合。", ("player", p.DisplayName))
                 : Lines.Get("surgery.left.ask", "[player]，[patient]的傷口還開著！你不繼續的話，我找人縫合。", ("player", cut.By.DisplayName), ("patient", p.DisplayName));
             Speech.Say(speaker, Talk.Help, Topic.Medic, line, $"cwpleftcut{p.ID}", $"leftcut:{p.ID}", Speech.LifeWarning, 60f);
         }
@@ -85,12 +98,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A closing of someone else's cut goes back to a player who has the patient again before a closer is at work on it
-        /// (true: the operation is forgotten; he starts over with his own time).
+        /// A closing of a player's cut goes back to a player who has the patient again, or used something on them (himself included)
+        /// since, before a closer is at work on it (true: the operation is forgotten; he starts over with his own time).
         /// </summary>
         private static bool BackToPlayer(Op op, double now)
         {
-            if (op.By == null || Present(op, now) || PlayerWatch.HandsOn(op.Patient) is not Character hands) { return false; }
+            if (op.By == null || Present(op, now)) { return false; }
+            var hands = PlayerWatch.HandsOn(op.Patient) ?? (PlayerWatch.LastTreated(op.Patient, out double at) is Character again && at > op.Started ? again : null);
+            if (hands == null) { return false; }
             Log.Key(LogArea.Medical, $"[CWP 手術] {hands.Name} 又在處理 {op.Patient.Name} 的切口 → 不派人縫合");
             Finish(op, "玩家在處理");
             ops.Remove(op.Patient);
@@ -111,6 +126,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Round start: nobody left open.</summary>
-        private static void ResetLeftCuts() => leftCuts.Clear();
+        private static void ResetLeftCuts()
+        {
+            leftCuts.Clear();
+            knownCuts.Clear();
+        }
     }
 }

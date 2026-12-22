@@ -15,7 +15,7 @@
   <cwpline.care.runner.covered>[player], keep up the CPR, I'll get the [item]!</cwpline.care.runner.covered>
   <cwpline.care.carry.ask>[player], [patient] is down in [room]. Drag them next to the bed in [bed] so we can treat them!</cwpline.care.carry.ask>
   <cwpline.surgery.left.ask>[player], [patient] is still cut open! If you don't go on, I'll have someone close it.</cwpline.surgery.left.ask>
-  <cwpline.surgery.left.self>[player], your wound is still open. I'll have someone close it.</cwpline.surgery.left.self>
+  <cwpline.surgery.left.self>[player], your wound is still open! If you don't go on yourself, I'll have someone close it.</cwpline.surgery.left.self>
   <!-- Escorts and orders. -->
   <cwpline.escort.guessed>[player], I'm still your escort; if it wasn't you, whoever gave the order please give it again.</cwpline.escort.guessed>
   <cwpline.order.taken>[first], [second] has given me something else to do; I'm with [second] now.</cwpline.order.taken>

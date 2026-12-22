@@ -268,10 +268,11 @@ namespace CrewWorkPriorities
                 Fail(double.IsNaN(job.DragStarted) ? $"走到病人身邊太久（{now - job.Started:0} 秒）" : "逾時", false);
                 return pending != null || finished;
             }
-            if (!holding || now < nextCheck) { return false; }
+            // 2.25.2: a player is watched from the first step towards him, not from the grip: an operation where he lies waits for this carry.
+            if ((!holding && !Patients.IsPlayerPatient(Patient)) || now < nextCheck) { return false; }
             nextCheck = now + 1.0;
             if (Surgery.Worsened(job, character, out string worse)) { Fail($"途中惡化：{worse}", true); }
-            else if (!Surgery.LiveRouteSafe(character, Patient, out string route)) { Fail(route, true); }
+            else if (holding && !Surgery.LiveRouteSafe(character, Patient, out string route)) { Fail(route, true); }
             return pending != null || finished;
         }
 

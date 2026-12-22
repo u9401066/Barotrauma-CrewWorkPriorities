@@ -182,14 +182,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One of the player's Boarding offers is held by a bot.</summary>
-        private static bool HeldFor(Character player)
+        private static bool HeldFor(Character player) => HolderFor(player) != null;
+
+        /// <summary>The bot that holds the first of the player's Boarding offers that is held (null: none).</summary>
+        internal static Character HolderFor(Character player)
         {
-            if (!covers.TryGetValue(player.ID, out var cover)) { return false; }
+            if (player == null || !covers.TryGetValue(player.ID, out var cover)) { return null; }
             for (int i = 1; i <= cover.Hands; i++)
             {
-                if (Leases.Holder(KeyOf(player, i)) != null) { return true; }
+                if (Leases.Holder(KeyOf(player, i))?.Bot is Character bot) { return bot; }
             }
-            return false;
+            return null;
         }
 
         /// <summary>The Boarding key of the player's <paramref name="hand"/>-th place in the party (§20.1: sub = 1..boardhands).</summary>

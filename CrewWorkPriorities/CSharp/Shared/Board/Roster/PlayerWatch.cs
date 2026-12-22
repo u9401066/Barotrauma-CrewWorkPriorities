@@ -43,6 +43,9 @@ namespace CrewWorkPriorities
         /// <summary>The last treatment each player applied: to whom and when (game seconds).</summary>
         private static readonly Dictionary<Character, (Character Patient, double At)> treated = new Dictionary<Character, (Character, double)>();
 
+        /// <summary>2.25.2: when each player last used an item on himself.</summary>
+        private static readonly Dictionary<Character, double> selfTreated = new Dictionary<Character, double>();
+
         /// <summary>A human player's living character (<see cref="Players.Is"/>), also one whose client left: never leased. What a player does is read of those present.</summary>
         public static bool IsHuman(Character c) => Players.Is(c);
 
@@ -146,7 +149,7 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>The player who last gave <paramref name="patient"/> something, and when (null: none this round). 2.25.1.</summary>
+        /// <summary>The player who last gave <paramref name="patient"/> something, himself included (2.25.2), and when (null: none this round). 2.25.1.</summary>
         public static Character LastTreated(Character patient, out double at)
         {
             at = double.NegativeInfinity;
@@ -155,6 +158,7 @@ namespace CrewWorkPriorities
             {
                 if (pair.Value.Patient == patient && pair.Value.At > at) { (who, at) = (pair.Key, pair.Value.At); }
             }
+            if (patient != null && selfTreated.TryGetValue(patient, out double self) && self > at) { (who, at) = (patient, self); }
             return who;
         }
 
@@ -164,7 +168,9 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void NoteTreatment(Character user, Character patient)
         {
-            if (!IsHuman(user) || patient == null || patient == user) { return; }
+            if (!IsHuman(user) || patient == null) { return; }
+            // 2.25.2: what he gives himself is no hold on a patient, but the crew sees he is at work on himself (Surgery.LeftOpen).
+            if (patient == user) { selfTreated[user] = Timing.TotalTime; return; }
             treated[user] = (patient, Timing.TotalTime);
             TreatmentHooked = true;
         }
@@ -213,6 +219,7 @@ namespace CrewWorkPriorities
         {
             holds.Clear();
             treated.Clear();
+            selfTreated.Clear();
             turrets.Clear();
             notes.Clear();
             operated.Clear();

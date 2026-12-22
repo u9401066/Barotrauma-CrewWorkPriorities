@@ -159,6 +159,7 @@ namespace CrewWorkPriorities
             WorkBoard.AtHome = HomeScope.IsAtHome;
             // 2.25.2: work nobody can take is asked of a free player by name.
             WorkBoard.PlayerFor = Partners.AskedByBoard;
+            WorkBoard.PlayerAsked = Partners.NoteAskedByBoard;
             // 2.23.0 (K2): the chores stop while our station is under attack or being cleared.
             BoardJobs.Suspended = StationDefence.Suspends;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the

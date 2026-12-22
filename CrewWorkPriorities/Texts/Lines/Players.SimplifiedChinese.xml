@@ -15,7 +15,7 @@
   <cwpline.care.runner.covered>[player]，你继续 CPR，我去拿[item]！</cwpline.care.runner.covered>
   <cwpline.care.carry.ask>[player]，[patient]倒在[room]，把人拖到[bed]的病床旁，我们才好救！</cwpline.care.carry.ask>
   <cwpline.surgery.left.ask>[player]，[patient]的伤口还开着！你不继续的话，我找人缝合。</cwpline.surgery.left.ask>
-  <cwpline.surgery.left.self>[player]，你的伤口还开着，我找人来缝合。</cwpline.surgery.left.self>
+  <cwpline.surgery.left.self>[player]，你的伤口还开着！你不自己继续的话，我找人缝合。</cwpline.surgery.left.self>
   <!-- Escorts and orders. -->
   <cwpline.escort.guessed>[player]，我接着陪你出舱；不是你的话，请原本的人重新下令。</cwpline.escort.guessed>
   <cwpline.order.taken>[first]，[second]要我去忙别的，我先听[second]的。</cwpline.order.taken>
