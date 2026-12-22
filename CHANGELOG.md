@@ -173,6 +173,11 @@ the release range gate).
   under fire have not been seen in a round.
 - Outside home, vanilla's tidying can still take a bot off a refuelling job.
 
+### Docs and images
+
+- A thirteenth diagram, "The station is home", and the medical ones brought up to date (one supply rule, urgent surgery only
+  on the dying); the gallery cards remade for 2.23.0.
+
 ### For developers
 
 - Shared pieces: `Logistics/HomeLoop/Household` (rows, `HouseWeight`), `StationPower` over `Domain/Home/PowerBook` (also the

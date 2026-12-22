@@ -1,0 +1,46 @@
+%% card: The station is home | 把哨站當家 | One household list: who does what. In an attack chores stop and everyone who can fight does; what costs you something is your choice. | 一張家務清單寫明誰做什麼。遇襲時雜事停下、會打的都去打；要你付出代價的事由你選。
+%% source (code at 2.23.0, paths under CrewWorkPriorities/CSharp/Shared/):
+%%   Logistics/HomeLoop/Household.cs, Household.Rows.cs, Household.Say.cs, StationPower.cs, StationPower.Advice.cs,
+%%     StationHands.cs; Domain/Home/PowerBook.cs, PowerNet.cs
+%%   Combat/StationDefence/*.cs, Domain/Machines/StationDefenceMachine.cs, Crew/Situation/StationAlarm.cs
+%%   Logistics/Cleaning/Cleaning.cs, Nests.cs; Logistics/BulkHaul/BulkHaul.cs
+%%   Logistics/Purchase/Purchase.cs, Medical/Surgery/Surgery.Consent.cs, Logistics/PowerWiring/PowerWiring.cs,
+%%     Domain/Home/DecisionGrammar.cs
+%%   docs/design/2.23-STATION.md
+flowchart LR
+    LIST["Household list<br/>家務清單<br/>!status · !狀態"]
+    CREW["The crew does it<br/>船員在做、排隊"]
+    YOU["You decide<br/>要你決定"]
+    LIST --> CREW & YOU
+
+    subgraph CH["Chores 家務"]
+        PW["Power: enough?<br/>what to add<br/>電夠不夠、補什麼"]
+        CL["Clean rooms, burn nests<br/>打掃、燒蟲巢"]
+        CR["6+ empties: one crate<br/>空罐六件以上裝箱搬"]
+    end
+    CREW --> PW
+    CREW --> CL
+    CREW --> CR
+    RS["Idle residents<br/>閒著的居民"]
+    CL -.- RS
+    CR -.- RS
+
+    subgraph YC["Your call 你決定"]
+        BUY["Buy the list 代為採購<br/>!buy · !買"]
+        OPR["Surgery while awake 醒著開刀<br/>!operate · !開刀"]
+        WIR["Wire a new device 接新裝置<br/>!wire · !接線"]
+    end
+    YOU --> BUY
+    YOU --> OPR
+    YOU --> WIR
+
+    subgraph AT["Under attack 遇襲"]
+        AL["Chores stop,<br/>everyone who can fights<br/>雜事停，會打的都去打"]
+        LOST{"Really lost, no<br/>player awake inside?<br/>真的打不過，<br/>沒有醒著的玩家？"}
+        BACK["Back aboard<br/>with the downed<br/>帶倒下的人回船"]
+        CLR["Wounded, fires,<br/>breaches, then chores<br/>先傷患、火、破洞，<br/>再回去做家務"]
+        AL --> LOST
+        LOST -->|"yes 是"| BACK
+        LOST -->|"no 否"| CLR
+    end
+    CREW -->|"attacked<br/>遇襲"| AL

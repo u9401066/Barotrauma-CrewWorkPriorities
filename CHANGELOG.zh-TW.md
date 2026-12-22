@@ -145,6 +145,10 @@ callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget
 - 這些還沒在遊戲裡看過：玩家端看到的新電線、打掃高處的通風口、帶著箱子爬梯子、交火中撤退。
 - 不在家時，原版的整理物品仍可能把接了換燃料的人拉走。
 
+### 文件和圖片
+
+- 新增第 13 張示意圖「把哨站當家」，兩張醫療圖更新（一條物資規則、快死的只開救命刀）；圖庫卡片重做成 2.23.0。
+
 ### 給開發者
 
 - 共用的部分：`Logistics/HomeLoop/Household`（列、`HouseWeight`）、`StationPower` 和 `Domain/Home/PowerBook`（接線的過載檢查也用它的

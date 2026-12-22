@@ -1,5 +1,5 @@
 %% card: Carry, surgery and the round clock | 搬運、手術與回合鐘 | A patient goes to a usable bed or is operated on in place; every operation is closed; a bot saving you holds the round. | 病人送到可用的病床或就地開刀；手術一定縫合；有人在救你時回合會撐住。
-%% source (code at 2.22.10.1):
+%% source (code at 2.23.0):
 %%   CrewWorkPriorities/CSharp/Shared/Medical/Triage/Triage.cs, Triage.Forecast.cs, Triage.Neurotrauma.cs, Triage.Signs.cs,
 %%     Triage.Lapse.cs, Triage.Round.cs (HoldKeep 45, HoldMax 300, HoldSavable 10)
 %%   CrewWorkPriorities/CSharp/Shared/Medical/Plan/CarePlan.cs, CarePlan.Steps.cs; Domain/Medical/CareStep.cs (CareStep, CareBlock)
@@ -12,7 +12,7 @@
 %%     Surgery.Operate.cs, Surgery.Steps.cs, Surgery.Players.cs, TablePrep.cs
 %%   CrewWorkPriorities/CSharp/Shared/Integrations/Neurotrauma/NtBridge.cs, NtContract.cs; Medical/Derivation/Derivation.cs
 %%   CrewWorkPriorities/medical.xml, CrewWorkPriorities/Integrations/Neurotrauma/medical.xml (Treat, Bed, Station, Operation)
-%%   CHANGELOG.md 2.22.6 - 2.22.10.1
+%%   CHANGELOG.md 2.22.6 - 2.23.0
 %% Triage, the care plan and the rescue gate are docs/diagrams/medical-care.mmd (split so each card's text stays readable).
 flowchart LR
     CP(["Care plan per patient<br/>照護計畫<br/>(medical-care)"])
@@ -22,14 +22,14 @@ flowchart LR
 
     subgraph AST["Helpers 助手"]
         R2["Stretcher helper<br/>擔架幫手"]
-        R3["Table prep in peace<br/>平時備手術台"]
+        R3["Fetch tools,<br/>prepare the table<br/>拿器械、備手術台"]
     end
 
     subgraph SUR["Surgery 手術"]
         BED{"Bed usable,<br/>short safe trip?<br/>病床可用、<br/>路短安全？"}
         DRAG["Drag a bot to the bed<br/>(a player is told)<br/>把 bot 拖去病床<br/>（玩家則只提醒）"]
         INP["Out cold, no bed:<br/>operate in place<br/>昏迷沒病床：就地開刀"]
-        STEPS["Open, operate,<br/>always close<br/>切開、手術、一定縫合"]
+        STEPS["Open, operate, close;<br/>dying: urgent only<br/>切開、手術、縫合；<br/>快死的只開救命刀"]
     end
 
     subgraph RND["Round clock 回合鐘"]

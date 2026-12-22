@@ -60,10 +60,11 @@ screenshots (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-vi
 | 6 | `docs/images/cards/medical-surgery.png` | Carry, surgery and the round clock | 搬運、手術與回合鐘 |
 | 7 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
 | 8 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
-| 9 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
-| 10 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
-| 11 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
-| 12 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+| 9 | `docs/images/cards/station-home.png` | The station is home | 把哨站當家 |
+| 10 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
+| 11 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
+| 12 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
+| 13 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
 
 Each card's diagram text is at least 12 px high on the 1920x1080 card (`make-cards.ps1` prints it and warns below 12 px);
 a diagram too dense for that is split in two, as the work board, the architecture, medical care and the state machines
