@@ -1,4 +1,7 @@
 // 2.22.1 P3: <HomeStock> in priorities.xml, read over StockRules.Defaults (SPEC §6.1).
+// 2.22.10.2 K5 (SPEC-2.22.10.2 §2 K5.1): <HomeStock append="true"> adds the <Target> children to the defaults (a child with a
+// default's kind, variant and side takes that default's place); the targets in force are the configured ones plus the surgical
+// rows <StockFixes surgical> appends (SurgicalStock.Refresh, never replacing any).
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -11,8 +14,13 @@ namespace CrewWorkPriorities
         /// <summary>&lt;HomeStock&gt;: the targets (no &lt;Target&gt; children: StockRules.Defaults) and how many jobs run at once.</summary>
         internal static class Settings
         {
-            /// <summary>The targets in force.</summary>
-            public static List<StockTarget> Targets = new List<StockTarget>(StockRules.Defaults);
+            /// <summary>The targets read from &lt;HomeStock&gt; (the defaults, the &lt;Target&gt; children, or both with append).</summary>
+            public static List<StockTarget> Configured = new List<StockTarget>(StockRules.Defaults);
+            /// <summary>
+            /// The targets in force: <see cref="Configured"/>, then the surgical rows (2.22.10.2 K5, &lt;StockFixes surgical&gt;). A new
+            /// list whenever either changes (the count's row pool starts over with it).
+            /// </summary>
+            public static List<StockTarget> Targets = Configured;
             /// <summary>What the station keeps of a kind it has no target of its own for, when the sub draws from it.</summary>
             public static int StationKeep = 1;
             /// <summary>Move and draw jobs offered at once (crafts: one per fabricator).</summary>
@@ -34,7 +42,43 @@ namespace CrewWorkPriorities
                 {
                     if (Read(r, e) is StockTarget t) { targets.Add(t); }
                 }
-                Targets = targets.Count > 0 ? targets : new List<StockTarget>(StockRules.Defaults);
+                Configured = targets.Count == 0 ? new List<StockTarget>(StockRules.Defaults) : Append ? WithDefaults(targets) : targets;
+                Targets = Configured;
+            }
+
+            /// <summary>
+            /// 2.22.10.2 K5 (append): the defaults with the &lt;Target&gt; children after them; a child with a default's key (kind,
+            /// variant, side) takes that default's place, so no stock is counted twice.
+            /// </summary>
+            private static List<StockTarget> WithDefaults(List<StockTarget> targets)
+            {
+                var list = new List<StockTarget>(StockRules.Defaults);
+                foreach (var t in targets)
+                {
+                    int at = list.FindIndex(d => d.Key == t.Key);
+                    if (at >= 0) { list[at] = t; } else { list.Add(t); }
+                }
+                return list;
+            }
+
+            /// <summary>
+            /// 2.22.10.2 K5: the targets in force become <see cref="Configured"/> followed by <paramref name="extra"/> (SurgicalStock's
+            /// rows; none: the configured list itself). A row whose key a configured target has already is left out (the
+            /// player's own target wins). Called only when the surgical rows changed.
+            /// </summary>
+            internal static void WithExtra(List<StockTarget> extra)
+            {
+                if (extra == null || extra.Count == 0)
+                {
+                    Targets = Configured;
+                    return;
+                }
+                var list = new List<StockTarget>(Configured);
+                foreach (var t in extra)
+                {
+                    if (list.FindIndex(c => c.Key == t.Key) < 0) { list.Add(t); }
+                }
+                Targets = list;
             }
 
             /// <summary>One &lt;Target kind side per count extra craft life label item make&gt;; null (with a warning) when it can't be one.</summary>

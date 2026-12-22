@@ -227,8 +227,9 @@ namespace CrewWorkPriorities
             foreach (var row in order)
             {
                 if (row.Missing <= 0 || row.Side != HomeSide.Sub) { continue; }
+                // 2.22.10.2 K5: a surgical report row (material, no target) fits by its variant as a medicine's does.
                 bool fits = row.Count != null ? StockTargets.PrefabMay(row.Count.Target, prefab)
-                    : row.Id.Kind == StockKind.Medicine && row.Id.Variant != null && prefab.Identifier == row.Id.Variant;
+                    : row.Id.Kind is StockKind.Medicine or StockKind.Material && row.Id.Variant != null && prefab.Identifier == row.Id.Variant;
                 if (fits && row.LivesPerUnit > lives) { lives = row.LivesPerUnit; }
             }
             return lives;
@@ -257,6 +258,7 @@ namespace CrewWorkPriorities
             ResetUsage();
             ResetLines();
             PurchaseList.Reset();
+            SurgicalStock.Reset();
         }
     }
 }

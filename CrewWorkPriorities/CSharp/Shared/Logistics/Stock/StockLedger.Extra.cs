@@ -2,6 +2,8 @@
 // targets. Medicine and blood are report only (MedicalCrafting and the blood bank stay their owners and their targets,
 // unchanged: the rows read MedicalKnowledge.Kit and BloodBank.Targets as they are); the battery only announces (2.22.8's power
 // owner acts; A33 → A-7.9: 50 % of the charge); the storage zones are K2's Storage.RoomRows; the turrets K4's AmmoStock reports.
+// 2.22.10.2 K5 (SPEC-2.22.10.2 §2 K5.1, <StockFixes surgical>): the surgical consumables only non-urgent operations use
+// (SurgicalStock.Reports: implants) are report-only material rows here, counted as the medic counts (CountAboard), advised.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -27,6 +29,7 @@ namespace CrewWorkPriorities
         {
             CountMedicine(port, trip, now);
             CountBlood(now);
+            if (Fixes.StockSurgical.On) { CountSurgical(now); }
             if (Fixes.StockStorage.On) { CountStorage(now); }
         }
 
@@ -58,6 +61,42 @@ namespace CrewWorkPriorities
                 Finish(row, 1f, now);
             }
         }
+
+        /// <summary>
+        /// 2.22.10.2 K5: one report-only material row per surgical consumable only non-urgent operations use (SurgicalStock.Reports:
+        /// the implants, 1 each), counted aboard as the medic counts (MedicalKnowledge.CountAboard); its only remedy is advice
+        /// (Possible: no move or craft for a row without a target). A configured target of the item counts it instead.
+        /// </summary>
+        private static void CountSurgical(double now)
+        {
+            var list = SurgicalStock.Reports;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var (item, label, want) = list[i];
+                var id = new StockId(StockKind.Material, 0, item);
+                if (byId.TryGetValue(id, out var have) && have.Count != null) { continue; }
+                var row = RowFor(id);
+                row.Side = HomeSide.Sub;
+                row.Label = label;
+                row.Unit = "個";
+                row.Life = false;
+                row.ReportOnly = true;
+                row.Persist = false;
+                row.WriteStock = true;
+                row.Remedies = StockRules.Remedies(StockKind.Material, HomeSide.Sub);
+                row.Have = MedicalKnowledge.CountAboard(item.ToIdentifier());
+                row.Capacity = float.PositiveInfinity;
+                row.Base = want;
+                row.Extra = 0f;
+                Arithmetic(row, true, 0f, false);
+                row.LivesPerUnit = Weights.Default.ReserveLivesOther;
+                row.Value = HomeValue.OfStock(HomeTask.Stock, StockKind.Material, (int)row.Have, row.Want);
+                Finish(row, 1f, now);
+            }
+        }
+
+        /// <summary>A report-only surgical row (2.22.10.2 K5): a material row with no target behind it.</summary>
+        internal static bool SurgicalReport(Row row) => row != null && row.Count == null && row.Id.Kind == StockKind.Material;
 
         /// <summary>
         /// The blood bank's two numbers as report-only rows (with blood types, Neurotrauma or the capability, and drawing on):

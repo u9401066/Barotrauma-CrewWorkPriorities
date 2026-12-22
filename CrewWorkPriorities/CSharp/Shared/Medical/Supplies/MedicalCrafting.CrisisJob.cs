@@ -148,7 +148,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The self-check's re-read at the grant (§10.3 醫藥 (d)), by other means than the appraisal: the plan lists this very
-        /// item as the patient's Life block (read again), it isn't blood, the holder has no other Life or Ship lease (any hold but
+        /// item as the patient's Life block (read again; 2.22.10.2 K5 surgerycraft: or the operation's own last gate misses it,
+        /// Surgery.MissingFor read again), it isn't blood, the holder has no other Life or Ship lease (any hold but
         /// its own pinned needs), and the fabricator the batch went to wasn't touched by a player within 10 s.
         /// </summary>
         private static void CheckGrant(BoardLease lease, Character bot, Character p, Identifier remedy, Fabricator fab, double now)
@@ -157,6 +158,7 @@ namespace CrewWorkPriorities
             CarePlan.LifeBlocks(recheck);
             bool step = false;
             foreach (var (q, r) in recheck) { step |= q == p && r == remedy; }
+            if (!step && Fixes.CareSurgeryCraft.On) { step = SurgeryMisses(p, remedy); }
             bool other = false;
             foreach (var l in Leases.All(bot))
             {

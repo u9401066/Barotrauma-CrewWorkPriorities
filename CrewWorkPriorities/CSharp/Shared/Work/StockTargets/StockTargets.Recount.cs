@@ -47,6 +47,9 @@ namespace CrewWorkPriorities
         {
             into.Clear();
             crew = CrewCount();
+            // 2.22.10.2 K5 (<StockFixes surgical>): the surgical rows are appended or taken away first (at most every 30 s, a new
+            // target list only when they changed), so this count and the docked view count the same targets.
+            SurgicalStock.Refresh(Timing.TotalTime);
             var targets = Settings.Targets;
             if (!ReferenceEquals(slotsFor, targets))
             {

@@ -179,11 +179,24 @@ namespace CrewWorkPriorities
             return list;
         }
 
-        /// <summary>The prefab can be one of the target's (by its tags and the catalog's roles; a named target by identifier or tag).</summary>
+        /// <summary>
+        /// The prefab can be one of the target's (by its tags and the catalog's roles; a named target by identifier or tag, or by
+        /// one of its <see cref="StockTarget.Also"/> names: 2.22.10.2 K5, the table's filter slot).
+        /// </summary>
         internal static bool PrefabMay(StockTarget t, ItemPrefab p)
         {
             if (p == null || ItemBans.Banned(p)) { return false; }
-            if (t.Variant.Length > 0) { return p.Identifier == t.Variant || p.Tags.Contains(t.Variant.ToIdentifier()); }
+            if (t.Variant.Length > 0)
+            {
+                if (Named(p, t.Variant)) { return true; }
+                var also = t.Also;
+                if (also == null) { return false; }
+                for (int i = 0; i < also.Length; i++)
+                {
+                    if (Named(p, also[i])) { return true; }
+                }
+                return false;
+            }
             var facts = ItemCatalog.Of(p);
             return t.Kind switch
             {
@@ -196,6 +209,9 @@ namespace CrewWorkPriorities
                 _ => false,
             };
         }
+
+        /// <summary>The prefab is <paramref name="name"/> by identifier or carries it as a tag.</summary>
+        private static bool Named(ItemPrefab p, string name) => name.Length > 0 && (p.Identifier == name || p.Tags.Contains(name.ToIdentifier()));
 
         /// <summary>The fire extinguisher's tag (vanilla tools.xml).</summary>
         private static readonly Identifier ExtinguisherTag = "fireextinguisher".ToIdentifier();
