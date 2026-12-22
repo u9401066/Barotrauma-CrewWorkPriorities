@@ -1,0 +1,2 @@
+# docs/images/diagrams.tsv: written by tools/render-diagrams.ps1, checked by the pre-commit hook (DIAGRAMS).
+# name<TAB>sha256 of docs/diagrams/<name>.mmd (UTF-8, no BOM, LF)<TAB>bytes of docs/images/<name>.png<TAB>width x height

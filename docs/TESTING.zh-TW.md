@@ -86,6 +86,7 @@ flowchart TD
 | TEXTS（2.22.10） | 文字檔三種語言的鍵不同；譯文有預設文字沒有的佔位符；程式要的台詞編號沒定義，或定義了卻沒用到（家族和保留的編號在 `tools/texts-families.txt`） |
 | HISTORY（2.22.10） | `docs/history/` 的更新紀錄段落和發布標籤時的原文不同，或某個版本出現兩次 |
 | STEAM（2.22.10） | 工作坊說明或更新說明超過 7,800 個 UTF-8 位元組、BBCode 沒配對、預覽圖超過 1 MiB、GitHub 簡介超過 350 字或 20 個主題 |
+| DIAGRAMS（只在 hook） | `docs/diagrams/` 的圖表原始檔改了卻沒重新算繪 PNG、PNG 或圖庫卡片不是清單記錄的那張，或 `docs/images/` 底下的圖片超過 1 MiB（只比對雜湊；算繪由 `tools/render-diagrams.ps1` 做） |
 
 遊戲更新後，請先執行 `publicize.ps1`，再執行 `check-all.ps1`。開發途中用 `inspect.ps1 check` 比較快（只建置一次）。
 

@@ -1,0 +1,2 @@
+# docs/images/cards/cards.tsv: written by tools/make-cards.ps1, checked by the pre-commit hook (DIAGRAMS).
+# name<TAB>sha256 of docs/diagrams/<name>.mmd the card was made from<TAB>bytes of docs/images/cards/<name>.png<TAB>width x height

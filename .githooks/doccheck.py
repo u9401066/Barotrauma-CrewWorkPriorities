@@ -1,4 +1,4 @@
-"""The pre-commit hook's document checks TEXTS, HISTORY and STEAM (2.22.10, SPEC-2.22.10 §3.13; K4). Imported by
+"""The pre-commit hook's document checks TEXTS, HISTORY, STEAM (2.22.10, SPEC-2.22.10 §3.13; K4) and DIAGRAMS. Imported by
 .githooks/precommit.py, which selects them; Python 3.8+, standard library only (keep it free of newer syntax, as precommit.py).
 
 Each check takes `get(path)`: the bytes of a file as the hook checks it (the staged text for a staged file, else the working
@@ -21,9 +21,17 @@ tree; None when the file does not exist), and returns (good, summary, details).
            A-10.3), the description's [tags] balanced; CrewWorkPriorities/PreviewImage.png a PNG of at most 1 MiB (the game's
            own MaxThumbnailSize); workshop/github-about.txt a description of at most 350 characters and at most 20 valid
            topics. Ref R140 (the game's publish tab sets no length, MaxThumbnailSize, the tag ids), Ref R141 (Steam's 8,000).
+  DIAGRAMS every docs/diagrams/<name>.mmd has its row in docs/images/diagrams.tsv (written by tools/render-diagrams.ps1)
+           with the source's SHA-256 (UTF-8 without a BOM, CRLF -> LF) and the bytes and size of docs/images/<name>.png,
+           which exists; every card docs/images/cards/<name>.png (tools/make-cards.ps1) is 1920x1080 and has its row in
+           docs/images/cards/cards.tsv with the hash of the current source; no row without its source or card; every PNG
+           under docs/images is a PNG of at most 1 MiB (Workshop images and the README's). It compares hashes and never
+           renders (no browser in a hook): a changed source is rendered again by hand and committed with its PNG.
 """
+import hashlib
 import os
 import re
+import struct
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -303,3 +311,108 @@ def check_steam(get):
         problems += [f'workshop/github-about.txt: topic "{t}" is not lower-case letters, digits and hyphens (at most 50)'
                      for t in topics if not re.match(r'^[a-z0-9][a-z0-9-]{0,49}$', t)]
     return not problems, 'STEAM ' + ', '.join(parts) + f' problems={len(problems)}', problems
+
+
+# ---- DIAGRAMS ----
+
+DIAGRAM_SOURCES = 'docs/diagrams/'
+IMAGES = 'docs/images/'
+DIAGRAM_MANIFEST = 'docs/images/diagrams.tsv'
+CARDS = 'docs/images/cards/'
+CARD_MANIFEST = 'docs/images/cards/cards.tsv'
+CARD_SIZE = (1920, 1080)
+IMAGE_BYTES = 1024 * 1024
+
+
+def source_hash(data):
+    """The diagram source's hash as tools/render-diagrams.ps1 writes it: SHA-256 of the UTF-8 text without a BOM, CRLF -> LF."""
+    return hashlib.sha256(data.decode('utf-8-sig', 'replace').replace('\r\n', '\n').encode('utf-8')).hexdigest()
+
+
+def _png_size(data):
+    """(width, height) from a PNG's IHDR chunk, or None when data is not a PNG."""
+    if data is None or len(data) < 24 or not data.startswith(b'\x89PNG\r\n\x1a\n') or data[12:16] != b'IHDR':
+        return None
+    return struct.unpack('>II', data[16:24])
+
+
+def _manifest(get, path, problems):
+    """{name: (sha256, bytes, 'WxH')} of a tab-separated manifest; a malformed row is a problem."""
+    rows = {}
+    for n, line in enumerate((_text(get(path)) or '').splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        cols = line.split('\t')
+        if len(cols) != 4 or not re.match(r'^[0-9a-f]{64}$', cols[1]) or not cols[2].isdigit() or not re.match(r'^\d+x\d+$', cols[3]):
+            problems.append(f'{path}:{n}: expected name<TAB>sha256<TAB>bytes<TAB>WxH')
+            continue
+        if cols[0] in rows:
+            problems.append(f'{path}:{n}: {cols[0]} is listed twice')
+        rows[cols[0]] = (cols[1], int(cols[2]), cols[3])
+    return rows
+
+
+def check_diagrams(get):
+    """DIAGRAMS: every docs/diagrams/<name>.mmd rendered and committed with its PNG (docs/images/diagrams.tsv has its row,
+    the source's hash, the PNG's bytes and size); every card in docs/images/cards made from the current source
+    (cards.tsv) and 1920x1080; every PNG under docs/images a PNG of at most 1 MiB. Compares hashes only, never renders."""
+    problems = []
+    sources = {p[len(DIAGRAM_SOURCES):-4]: p for p in _tracked(DIAGRAM_SOURCES)
+               if p.endswith('.mmd') and '/' not in p[len(DIAGRAM_SOURCES):]}
+    images = [p for p in _tracked(IMAGES) if p.lower().endswith('.png')]
+    rows = _manifest(get, DIAGRAM_MANIFEST, problems) if (sources or get(DIAGRAM_MANIFEST) is not None) else {}
+    if sources and get(DIAGRAM_MANIFEST) is None:
+        problems.append(f'{DIAGRAM_MANIFEST} is missing: run tools/render-diagrams.ps1 and commit what it writes')
+    rerender = 'powershell.exe -NoProfile -File tools\\render-diagrams.ps1 -Only '
+    current = {}
+    for name in sorted(sources):
+        src = get(sources[name])
+        if src is None:
+            continue
+        current[name] = sha = source_hash(src)
+        png_path = f'{IMAGES}{name}.png'
+        row = rows.get(name)
+        if row is None:
+            problems.append(f'{sources[name]}: not in {DIAGRAM_MANIFEST}: never rendered ({rerender}{name})')
+            continue
+        if row[0] != sha:
+            problems.append(f'{sources[name]}: changed since its PNG was rendered ({rerender}{name}, commit the PNG and the manifest)')
+        png = get(png_path)
+        if png is None:
+            problems.append(f'{png_path} is missing ({rerender}{name})')
+            continue
+        size = _png_size(png)
+        if size is None:
+            continue  # reported below with every image
+        if len(png) != row[1] or '%dx%d' % size != row[2]:
+            problems.append(f'{png_path}: {len(png)} bytes {size[0]}x{size[1]}, the manifest says {row[1]} bytes {row[2]} '
+                            f'(the PNG is not the one rendered with this manifest: {rerender}{name})')
+    problems += [f'{DIAGRAM_MANIFEST}: {name} has no docs/diagrams/{name}.mmd (render again to drop the row)'
+                 for name in sorted(rows) if name not in sources]
+    cards = {p[len(CARDS):-4]: p for p in images if p.startswith(CARDS) and '/' not in p[len(CARDS):]}
+    card_rows = _manifest(get, CARD_MANIFEST, problems) if (cards or get(CARD_MANIFEST) is not None) else {}
+    remake = 'powershell.exe -NoProfile -File tools\\make-cards.ps1 -Only '
+    for name in sorted(cards):
+        row = card_rows.get(name)
+        if row is None:
+            problems.append(f'{cards[name]}: not in {CARD_MANIFEST} (made by hand? {remake}{name})')
+        elif name not in current:
+            problems.append(f'{cards[name]}: no docs/diagrams/{name}.mmd (delete the card, or add the source back)')
+        elif row[0] != current[name]:
+            problems.append(f'{cards[name]}: made from an older docs/diagrams/{name}.mmd ({remake}{name})')
+        size = _png_size(get(cards[name]))
+        if size is not None and size != CARD_SIZE:
+            problems.append(f'{cards[name]}: {size[0]}x{size[1]}, a card is {CARD_SIZE[0]}x{CARD_SIZE[1]}')
+    problems += [f'{CARD_MANIFEST}: {name} has no card PNG (make it again to drop the row)' for name in sorted(card_rows) if name not in cards]
+    total = 0
+    for path in images:
+        data = get(path)
+        if data is None:
+            continue
+        total += len(data)
+        if _png_size(data) is None:
+            problems.append(f'{path} is not a PNG')
+        if len(data) > IMAGE_BYTES:
+            problems.append(f'{path}: {len(data)} bytes, over 1 MiB (Steam and the game refuse larger images)')
+    return (not problems, f'DIAGRAMS sources={len(sources)} rendered={len([n for n in sources if n in rows])} cards={len(cards)} '
+            f'images={len(images)} ({total // 1024} KiB) problems={len(problems)}', problems)

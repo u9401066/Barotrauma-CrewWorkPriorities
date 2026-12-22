@@ -33,7 +33,7 @@ for stream in (sys.stdout, sys.stderr):
         pass
 
 # 2.22.10 (K4): the document checks TEXTS, HISTORY and STEAM live in .githooks/doccheck.py (python -I leaves the script's
-# folder off sys.path, so it is added by its absolute path, nothing else).
+# folder off sys.path, so it is added by its absolute path, nothing else); DIAGRAMS (the rendered Workshop diagrams) too.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import doccheck  # noqa: E402
 
@@ -599,6 +599,9 @@ def select(scope):
     lines_files += [p for p in any_text(cs, re.compile(r'\bLines\.')) if p not in lines_files]
     history = [p for p in files if re.match(r'^CHANGELOG(\.zh-TW)?\.md$', p) or p.startswith('docs/history/') or p == '.githooks/doccheck.py']
     steam = [p for p in files if p.startswith('workshop/') or p in ('CrewWorkPriorities/PreviewImage.png', '.githooks/doccheck.py')]
+    # The diagram sources, their PNGs and cards, the manifests and the two tools that write them (bylaw docs-visual, Art. 8).
+    diagrams = [p for p in files if p.startswith(('docs/diagrams/', 'docs/images/', 'tools/diagrams/'))
+                or p in ('tools/render-diagrams.ps1', 'tools/make-cards.ps1', '.githooks/doccheck.py')]
 
     get = scope.new  # staged: the index (every path, changed or not); range: the working tree
 
@@ -640,6 +643,8 @@ def select(scope):
         sel.append(('HISTORY', n(history), lambda: check_doccheck(get, doccheck.check_history)))
     if steam:
         sel.append(('STEAM', n(steam), lambda: check_doccheck(get, doccheck.check_steam)))
+    if diagrams:
+        sel.append(('DIAGRAMS', n(diagrams), lambda: check_doccheck(get, doccheck.check_diagrams)))
     if docgen:
         sel.append(('DOCGEN', n(docgen), check_docgen))
     build_why = cs + tools_build + inspect_inputs + [p for p in patch_files if p not in cs]
