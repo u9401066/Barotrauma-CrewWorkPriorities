@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
             if (!subs.Contains(main)) { subs.Add(main); }
             Docking();
             int signature = Signature(out int soft);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (graph != HullGraph.Empty && signature == builtSignature)
             {
                 // 2.22.10 (APPROX A-10.7): only the soft part changed: wait until it held SoftStable seconds (a flicker never rebuilds).

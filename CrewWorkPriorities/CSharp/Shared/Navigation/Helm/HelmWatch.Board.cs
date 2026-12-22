@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             if (bot == null || bot != helmsman || watch == null) { return false; }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool present = manager.CurrentObjective == watch || (Executor.Alive(manager, watch) && helm?.Item != null && Approaching(bot, helm.Item, now));
             if (present) { awaySince = double.NaN; }
             else if (double.IsNaN(awaySince)) { awaySince = now; }
@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease?.Bot;
             if (bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!offered || helm?.Item == null || now < failedUntil)
             {
                 Leases.Release(lease, LeaseEnd.Released, !offered ? "不用人掌舵了" : "駕駛台暫時去不了");
@@ -298,7 +298,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 return (Live(helmLease) ? helmLease : null, double.IsNaN(awaySince) ? 0.0 : now - awaySince, double.IsNaN(playerSince) ? 0.0 : now - playerSince);
             }
         }

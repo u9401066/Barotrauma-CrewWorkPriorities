@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// <summary>Every device of home: why it isn't overhauled now; and each that could be, whether anyone can do it and vanilla really takes it.</summary>
         private static void OverhaulSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var devices = Item.RepairableItems.Where(Upkeep.OverhaulKind).ToList();
             var why = devices.GroupBy(i => Upkeep.OverhaulWhyNotFor(i, now) ?? "現在會整修").OrderByDescending(g => g.Count());
             Log($"整修：家裡 {devices.Count} 個裝置｜{string.Join("、", why.Select(g => $"{g.Key} {g.Count()}"))}");

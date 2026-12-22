@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A pistol aboard the bot could go and get now.</summary>
         private static bool PistolToHave(Character bot, ArmEntry arm) =>
-            Tiers && bot.Inventory is CharacterInventory inv && Choose(bot, arm, inv, Timing.TotalTime, true, out _, out _) != null;
+            Tiers && bot.Inventory is CharacterInventory inv && Choose(bot, arm, inv, GameClock.Now, true, out _, out _) != null;
 
         /// <summary>
         /// What the bot should fetch: with nothing it may wear, the best pistol aboard; an unarmed one with none to be had the

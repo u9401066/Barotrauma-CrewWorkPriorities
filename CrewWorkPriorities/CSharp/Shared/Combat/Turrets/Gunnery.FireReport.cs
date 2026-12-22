@@ -31,10 +31,10 @@ namespace CrewWorkPriorities
         internal static int CalledOff => calledOff;
 
         /// <summary>The crew is calling the way out, or has just done so: nobody asks the pilot for anything else (Partners.AskPilot).</summary>
-        internal static bool CallingAway => !double.IsNaN(losingSince) || Timing.TotalTime - wayOutAt < AdviceGap;
+        internal static bool CallingAway => !double.IsNaN(losingSince) || GameClock.Now - wayOutAt < AdviceGap;
 
         /// <summary>The way out was called a moment ago and the call named who is still outside: the pilot isn't told again (HelmWatch.TellPilot).</summary>
-        internal static bool NamedOutside => wayOutNamed && Timing.TotalTime - wayOutAt < AdviceGap;
+        internal static bool NamedOutside => wayOutNamed && GameClock.Now - wayOutAt < AdviceGap;
 
         /// <summary>One update's seconds of the fight.</summary>
         private static void CountFire(double dt, double now)

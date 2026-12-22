@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool KeepsPowerOn(int machineId)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var machine in machines) { if (machine.Item.ID == machineId) { return PowerDrawDue(machine, false, now); } }
             return false;
         }

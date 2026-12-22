@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
         internal static void Update()
         {
             if (job == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var current = job;
             var manager = (current.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && manager.Objectives.Contains(current.Objective) && !current.Objective.Abandon && current.Bot.IsBot && WorldState.IsAvailable(current.Bot);

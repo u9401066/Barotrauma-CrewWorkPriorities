@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             string key = string.Join("|",
                 DamageControl.ReactorBroken, DamageControl.Breaches > 0, DamageControl.FloodedRooms > 0, DamageControl.StaleRooms > 0,
                 DamageControl.ReactorOnline, DamageControl.ReactorUrgent, stage.Split('（')[0]);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (key == crisisKey || (crisisKey != null && now - crisisLoggedAt < SummaryInterval)) { return; }
             Log($"損管：{(crisisKey == null ? "啟動" : "更新")}（{string.Join("、", reasons)}）｜電力：{power}｜階段：{stage}");
             crisisKey = key;

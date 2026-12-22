@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
                 }
                 if (list.Any(l => l.Objective == objective)) { return; }
                 var bot = manager.HumanAIController?.Character;
-                list.Add(new Live { Objective = objective, Info = info, Bot = bot, Started = Timing.TotalTime });
+                list.Add(new Live { Objective = objective, Info = info, Bot = bot, Started = GameClock.Now });
                 objective.Completed += () => Mark(objective, TripEnd.Completed, null);
                 objective.Abandoned += () => MarkAbandoned(objective);
             }
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             {
                 if (objective == null || !table.TryGetValue(objective, out var info) || endings.TryGetValue(objective, out _)) { return; }
                 var entry = FindLive(objective);
-                var ending = new TripEnding { End = end, By = by, At = Timing.TotalTime, Trip = info.Describe(), Priority = info.Priority, Started = entry?.Started ?? Timing.TotalTime };
+                var ending = new TripEnding { End = end, By = by, At = GameClock.Now, Trip = info.Describe(), Priority = info.Priority, Started = entry?.Started ?? GameClock.Now };
                 endings.Add(objective, ending);
                 // 2.22.7 (K2): self-check 執行器 (b) and (c), the round's tally (Executor.TripGuard.cs).
                 CountEnding(objective, info, end);

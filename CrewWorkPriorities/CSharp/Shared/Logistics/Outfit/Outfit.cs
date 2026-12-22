@@ -287,17 +287,17 @@ namespace CrewWorkPriorities
         /// <summary>Someone else is on the way to put it on, or it is reserved for someone else.</summary>
         private static bool Claimed(Item item, Character character) =>
             states.Any(p => p.Key != character && p.Value.Objective?.Target == item) ||
-            (reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until);
+            (reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until);
 
         private static readonly Dictionary<Item, (Character By, double Until)> reserved = new Dictionary<Item, (Character, double)>();
 
         /// <summary>Someone other than <paramref name="character"/> is on the way to put it on (a bag, an escort's suit).</summary>
         internal static bool IsReserved(Item item, Character character) =>
-            item != null && reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until;
+            item != null && reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until;
 
         /// <summary>Who is on the way to put it on right now (null: nobody).</summary>
         internal static Character ReservedBy(Item item) =>
-            item != null && reserved.TryGetValue(item, out var r) && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until ? r.By : null;
+            item != null && reserved.TryGetValue(item, out var r) && !r.By.Removed && !r.By.IsDead && GameClock.Now < r.Until ? r.By : null;
 
         /// <summary>An escort is on its way to put this bag (or suit) on: no one else's outfit swap goes for it meanwhile.</summary>
         internal static void Reserve(Item item, Character by, double seconds)
@@ -307,11 +307,11 @@ namespace CrewWorkPriorities
             {
                 // 2.21.3 review: only what has run out or lost its holder goes (clearing it all dropped the combat loadout's
                 // hour-long hold on the everyday garment); still full, the one that ends soonest goes.
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 foreach (var gone in reserved.Where(kv => kv.Key.Removed || kv.Value.By.Removed || kv.Value.By.IsDead || now >= kv.Value.Until).Select(kv => kv.Key).ToList()) { reserved.Remove(gone); }
                 if (reserved.Count > 64) { reserved.Remove(reserved.OrderBy(kv => kv.Value.Until).First().Key); }
             }
-            reserved[item] = (by, Timing.TotalTime + seconds);
+            reserved[item] = (by, GameClock.Now + seconds);
         }
 
         /// <summary>

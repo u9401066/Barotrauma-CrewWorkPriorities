@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         /// <summary>Gave up (not pulled away or no longer needed).</summary>
         public bool Failed { get; private set; }
         private readonly BuddyAid.Need need;
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         private AIObjectiveFindDivingGear ownGear;
         private bool ownGearChecked;
         private AIObjectiveGetItem getGear;
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 Abandon = true;
             }
-            else if (Timing.TotalTime - started > TimeLimit * 2f)
+            else if (GameClock.Now - started > TimeLimit * 2f)
             {
                 Fail("超時（一直被更急的事打斷）");
                 Priority = 0f;

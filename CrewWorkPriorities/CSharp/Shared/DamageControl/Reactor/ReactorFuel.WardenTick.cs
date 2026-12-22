@@ -298,7 +298,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A player at the controls handled the reactor's rods in the last 10 s (the warden leaves the swap to them).</summary>
         private static bool PlayerHandling(Item reactor) =>
-            watches.TryGetValue(reactor, out var watch) && PlayerWatch.AtItem(reactor) != null && Timing.TotalTime - watch.ContentsChangedAt < 10.0;
+            watches.TryGetValue(reactor, out var watch) && PlayerWatch.AtItem(reactor) != null && GameClock.Now - watch.ContentsChangedAt < 10.0;
 
         /// <summary>The rods in the reactor changed not by the warden while a player was at the controls (the player handled them).</summary>
         private static void NoteContents(Watch watch, double now)
@@ -348,7 +348,7 @@ namespace CrewWorkPriorities
                 manager?.Objectives.Remove(w.Objective);
             }
             if (wardens.TryGetValue(watch.Item, out var current) && current == w) { wardens.Remove(watch.Item); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool covered = early || (w.Objective != null && !double.IsNaN(w.Objective.SwappedAt) && now - w.Objective.SwappedAt < 10.0) || end == LeaseEnd.Done;
             NoteEnd(watch, bot, v.Expected, covered, $"{end}：{why}");
             if (w.Ending == null && !early) { Journal.Note(Journal.Fuel, $"{bot?.Name ?? "?"} 不再顧 {watch.Item.Name}（{why}）"); }

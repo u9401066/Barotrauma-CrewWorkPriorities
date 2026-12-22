@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Appraisal Appraise(Character bot, WorkOffer offer)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (bot == memoBot && now == memoAt && offer.Key.Equals(memoKey)) { return memo; }
             Appraisal a;
             if (bot == null) { a = Appraisal.Blocked(CarePlan.BarWords(TreatBar.Unable)); }
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         internal static TreatTally TallyOf(Character p)
         {
             if (p == null || !tallies.TryGetValue(p.ID, out var t)) { return null; }
-            double age = Timing.TotalTime - t.At;
+            double age = GameClock.Now - t.At;
             if (age <= TallyFresh) { return t; }
             // 2.22.6 recheck 4 (r4a-4): this solve or the previous one exactly (the solve count starts again each round, so an
             // earlier round's higher count is never taken for this one's).
@@ -350,7 +350,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Audit.Count(Audit.Mechanism.Treat, "退避 20 秒");
-            if (PatientOf(lease) is Character p) { FailMemory.Note(lease.Bot, BackOffKey(p), EndCause.TreatBackOff, Timing.TotalTime); }
+            if (PatientOf(lease) is Character p) { FailMemory.Note(lease.Bot, BackOffKey(p), EndCause.TreatBackOff, GameClock.Now); }
         }
 
         /// <summary>A board SeekCare grant: the wounded bot's seek objective is bound (its presence: the objective alive).</summary>

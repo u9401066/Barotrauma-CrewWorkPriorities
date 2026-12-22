@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void CountCut()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cut != null) { workedAt = now; }
             bool working = now - workedAt <= WorkWindow;
             attached.RemoveWhere(i =>
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         {
             if (Mining.TooDeep(character, item))
             {
-                failed[item] = Timing.TotalTime + ItemCooldown * 5;
+                failed[item] = GameClock.Now + ItemCooldown * 5;
                 Haul.Log(character, $"{item.Name} 太深，潛水裝受不了 → 跳過", Color.Orange);
                 return;
             }
@@ -87,13 +87,13 @@ namespace CrewWorkPriorities
                     }
                     else
                     {
-                        HeadHome($"{empty.Name} 的{Cutters.FuelName(empty)}用完了", Timing.TotalTime, danger: false);
+                        HeadHome($"{empty.Name} 的{Cutters.FuelName(empty)}用完了", GameClock.Now, danger: false);
                         return;
                     }
                 }
                 if (cutter == null)
                 {
-                    HeadHome("身上沒有切割器", Timing.TotalTime, danger: false);
+                    HeadHome("身上沒有切割器", GameClock.Now, danger: false);
                     return;
                 }
                 tool = cutter.GetComponent<RepairTool>();
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref fetch);
-                        failed[target] = Timing.TotalTime + ItemCooldown;
+                        failed[target] = GameClock.Now + ItemCooldown;
                         Haul.Log(character, $"到不了 {target.Name} → 採別的", Color.Orange);
                     });
                 return;
@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref cut);
-                    failed[mineral] = Timing.TotalTime + ItemCooldown;
+                    failed[mineral] = GameClock.Now + ItemCooldown;
                 });
         }
     }

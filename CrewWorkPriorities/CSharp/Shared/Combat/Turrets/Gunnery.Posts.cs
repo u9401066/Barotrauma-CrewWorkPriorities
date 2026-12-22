@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
         /// <summary>The gunner says where it goes and where the hostile is.</summary>
         private static void SayPost(Character bot, Gun gun, Submarine mainSub)
         {
-            string where = gun.Lead != null ? $"，{Bearing(PosOf(gun.Lead, Timing.TotalTime) - mainSub.WorldPosition)}方有{gun.Lead.DisplayName}" : "";
+            string where = gun.Lead != null ? $"，{Bearing(PosOf(gun.Lead, GameClock.Now) - mainSub.WorldPosition)}方有{gun.Lead.DisplayName}" : "";
             Speech.Say(bot, Talk.Report, Topic.Gunnery, $"我去{gun.Name}{where}！", "cwppost", 30f, fresh: true);
         }
 

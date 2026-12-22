@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
 
         private static bool Stop(AIObjectiveGoTo goTo, Character bot, Hazard ahead)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!waits.TryGetValue(bot, out var wait) || wait.Key != ahead.Key || now - wait.Last > 5.0)
             {
                 double pass = wait?.PassUntil ?? 0.0;
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Standing at the edge of something right now (not stuck).</summary>
-        internal static bool IsHolding(Character bot) => waits.TryGetValue(bot, out var wait) && Timing.TotalTime - wait.Last < 1.0 && Timing.TotalTime >= wait.PassUntil;
+        internal static bool IsHolding(Character bot) => waits.TryGetValue(bot, out var wait) && GameClock.Now - wait.Last < 1.0 && GameClock.Now >= wait.PassUntil;
 
         /// <summary>In the water, the way leads deeper than its suit takes: no farther down.</summary>
         private static bool TooDeep(AIObjectiveGoTo goTo, Character bot)
@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             Vector2 target = goTo.Target.WorldPosition;
             float limit = bot.PressureProtection - Settings.DepthMargin;
             if (target.Y >= bot.WorldPosition.Y || Level.Loaded.GetRealWorldDepth(target.Y) <= limit || Level.Loaded.GetRealWorldDepth(bot.WorldPosition.Y) <= limit - 10f) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!depthCalled.TryGetValue(bot, out double last) || now - last > CallInterval)
             {
                 depthCalled[bot] = now;

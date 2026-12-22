@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.6.1 H5 (laneshoo): a shot of this turret was held within <see cref="FireMemory"/> s (its lane stays in use).</summary>
         private static bool HeldLately(Turret gun) =>
-            Fixes.LaneShoo.On && lastHeld.TryGetValue(gun, out double at) && Timing.TotalTime - at < FireMemory;
+            Fixes.LaneShoo.On && lastHeld.TryGetValue(gun, out double at) && GameClock.Now - at < FireMemory;
 
         /// <summary>
         /// Prefix of Turret.TryLaunch(deltaTime, character, ignorePower): false holds the shot (the result false, as vanilla's
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Hold InShot(Turret gun, Character shooter)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (holdCache.TryGetValue(gun, out var cached) && now - cached.At < HoldCache) { return cached; }
             float travel = TravelOf(gun, out float half);
             var lane = Build(gun, shooter, travel, half);
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Held(Turret gun, Character shooter, in Hold hold, bool player)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var near = hold.Near;
             float along = hold.Along;
             // 2.22.6.1 H5 (muzzlefrom): along is from the muzzle; behind it (a blast round) is said so, not clamped to 0.

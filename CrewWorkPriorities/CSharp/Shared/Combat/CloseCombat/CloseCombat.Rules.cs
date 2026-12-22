@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Coordinate(Rule rule, Character bot, string detail, string why = null, double? at = null)
         {
-            double now = at ?? Timing.TotalTime;
+            double now = at ?? GameClock.Now;
             Audit.Count(Coord, CounterOf(rule, why));
             Count(WordOf(rule));
             if (bot == null) { return; }

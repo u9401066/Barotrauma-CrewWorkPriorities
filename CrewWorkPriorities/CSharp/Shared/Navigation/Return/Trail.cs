@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
         internal static string DebugState(Character bot) =>
-            steering.TryGetValue(bot, out var s) && Timing.TotalTime - s.LastCall < 0.5 ? $"回航路線：往 {s.Goal}（第 {s.Index} 點）" : lastSkip.TryGetValue(bot, out string why) ? $"回航路線沒接手：{why}" : "回航路線沒接手";
+            steering.TryGetValue(bot, out var s) && GameClock.Now - s.LastCall < 0.5 ? $"回航路線：往 {s.Goal}（第 {s.Index} 點）" : lastSkip.TryGetValue(bot, out string why) ? $"回航路線沒接手：{why}" : "回航路線沒接手";
 
         private static string Describe(ISpatialEntity target) => target switch
         {
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
             string skip = lastSkip.TryGetValue(bot, out var why) ? $"｜{why}" : "";
             if (!steering.TryGetValue(bot, out var s)) { return "沒在用路線" + skip; }
             string route = s.Route == null ? "沒有路線" : $"路線 {s.Index}/{s.Route.Points.Count}，卡住 {s.Stucks} 次";
-            return $"{route}｜{s.Decision}｜目的地 {s.Goal}｜{Timing.TotalTime - s.LastCall:0.0} 秒前{skip}";
+            return $"{route}｜{s.Decision}｜目的地 {s.Goal}｜{GameClock.Now - s.LastCall:0.0} 秒前{skip}";
         }
 
         public static string Summary()

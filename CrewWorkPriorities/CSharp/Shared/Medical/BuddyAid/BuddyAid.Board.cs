@@ -290,7 +290,7 @@ namespace CrewWorkPriorities
                 Make = (l, manager) =>
                 {
                     objective = new AIObjectiveBuddyAir(l.Bot, manager, patient, need);
-                    airJobs[patient] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime };
+                    airJobs[patient] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = GameClock.Now };
                     buddyGrants[l] = (patient, objective);
                     return objective;
                 },
@@ -304,7 +304,7 @@ namespace CrewWorkPriorities
             buddyGrants.Remove(lease);
             var patient = job.Patient;
             if (airJobs.TryGetValue(patient, out var held) && held.Objective == grant.Objective) { airJobs.Remove(patient); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (grant.Objective.IsCompleted) { airCooldown[patient] = now + GivenCooldown; }
             else if (grant.Objective is AIObjectiveBuddyAir air && air.Failed) { airCooldown[patient] = now + FailCooldown; }
         }

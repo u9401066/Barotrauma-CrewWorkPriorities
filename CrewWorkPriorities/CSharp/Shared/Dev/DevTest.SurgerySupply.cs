@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         {
             var rules = MedicalKnowledge.SurgeryRules;
             if (rules == null || !Capabilities.Has(Capability.Surgery)) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             KitCheck(rules);
             UrgentCheck(now);
             string fetch = null, pong = null, arrest = null;

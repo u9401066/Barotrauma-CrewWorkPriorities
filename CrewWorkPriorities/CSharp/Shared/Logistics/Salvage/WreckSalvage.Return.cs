@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// The worn tank is under Haul.SalvageAirLeave but a full one (Haul.SalvageTankFull) is at hand: carried by
         /// <paramref name="bot"/>, or lying in a cabinet or on a shelf of our subs (the haul swaps it in before it sets out).
         /// </summary>
-        private static bool TankAtHand(Character bot) => Escort.SpareTank(bot, Haul.SalvageTankFull) != null || FullTankAboard(Timing.TotalTime);
+        private static bool TankAtHand(Character bot) => Escort.SpareTank(bot, Haul.SalvageTankFull) != null || FullTankAboard(GameClock.Now);
 
         /// <summary>
         /// A full tank nobody wears or holds lies on our subs (scanned at most every <see cref="TankScanEvery"/> s, over

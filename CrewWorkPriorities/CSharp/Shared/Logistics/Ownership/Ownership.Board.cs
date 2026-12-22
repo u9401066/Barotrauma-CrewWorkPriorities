@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
                 ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => state.Bot != null || (Open() && Valid(state, Timing.TotalTime)),
+                Wanted = () => state.Bot != null || (Open() && Valid(state, GameClock.Now)),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
                 AtOnce = 1,
@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, Back b)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || trip != null || b.Bot != null || !Open() || !Valid(b, now) || !BotFits(bot, manager)) { return null; }
             if ((b.Carrier != 0 && bot.ID != b.Carrier) || !WalkAllowed(bot, b)) { return null; }
@@ -207,7 +207,7 @@ namespace CrewWorkPriorities
             if (b.Bot == null) { return null; }
             if (!b.Bot.IsBot || !WorldState.IsAvailable(b.Bot)) { return "人走不開"; }
             if (!Open()) { return "不是平時了或站不在了"; }
-            if (Timing.TotalTime - b.Started >= TripTimeout)
+            if (GameClock.Now - b.Started >= TripTimeout)
             {
                 b.TimedOut = true;
                 return $"帶回原處超過 {TripTimeout:0} 秒";
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
         private static void Closed(Back b, Character bot, EndCause cause, string why)
         {
             if (b.Bot == null || bot != b.Bot) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             b.Bot = null;
             if (trip == b) { trip = null; }
             var item = b.Item;

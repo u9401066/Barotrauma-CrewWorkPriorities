@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
         /// <summary>The bot's kit (cached for a second: the suit test scans the items aboard).</summary>
         internal static Kit KitOf(Character bot)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (kits.TryGetValue(bot, out var kit) && now - kit.At < 1.0) { return kit; }
             var gun = RoundsGun(bot);
             bool suit = HumanAIController.HasDivingSuit(bot, OutsideRescue.MinTank, true, true) || OutsideRescue.SuitObtainable(bot);
@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool ArmedNow(Character c)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (kits.TryGetValue(c, out var kit) && now - kit.At < 1.0) { return kit.Armed; }
             if (armed.TryGetValue(c, out var a) && now - a.At < 1.0) { return a.Armed; }
             bool yes = RoundsGun(c) != null;

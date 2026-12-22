@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         private static bool Fresh()
         {
             if (!Snapshot) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             EnsureFront(now);
             // The front was walked with the switch off (it was turned on since): walked again now with the tables.
             if (!front.PrefabsBuilt) { Refresh(now); }

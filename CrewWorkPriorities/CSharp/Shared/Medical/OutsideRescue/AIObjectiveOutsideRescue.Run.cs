@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             RemoveSubObjective(ref leave);
             pathExit = null;
-            nextGoTo = Timing.TotalTime + RetryDelay;
+            nextGoTo = GameClock.Now + RetryDelay;
             return true;
         }
 

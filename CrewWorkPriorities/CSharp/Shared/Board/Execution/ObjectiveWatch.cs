@@ -61,14 +61,14 @@ namespace CrewWorkPriorities
         private void Selected()
         {
             selArmed = false;
-            lease.SelectedAt = Timing.TotalTime;
+            lease.SelectedAt = GameClock.Now;
         }
 
         /// <summary>Vanilla deselected it: when, and what the holder's AI had current instead (only fields; a read of the manager).</summary>
         private void Deselected()
         {
             deselArmed = false;
-            lease.DeselectedAt = Timing.TotalTime;
+            lease.DeselectedAt = GameClock.Now;
             lease.DeselectedFor = (lease.Bot?.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
         }
 
@@ -76,14 +76,14 @@ namespace CrewWorkPriorities
         private void Completed()
         {
             doneArmed = false;
-            CompletedAt = Timing.TotalTime;
+            CompletedAt = GameClock.Now;
         }
 
         /// <summary>Vanilla abandoned it (only a field).</summary>
         private void Abandoned()
         {
             abandonArmed = false;
-            AbandonedAt = Timing.TotalTime;
+            AbandonedAt = GameClock.Now;
         }
     }
 }

@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             retry.Clear();
             misses.Clear();
             // The first round comes an interval into the game round: the caregiver gets its gear (the scanner) first.
-            lastStart = lastStep = Timing.TotalTime;
+            lastStart = lastStep = GameClock.Now;
             nextStep = 0.0;
             busy = null;
             TestOff = false;
@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextStep, now, StepEvery)) { return; }
             double elapsed = Math.Min(now - lastStep, 2.0 * StepEvery);
             lastStep = now;
@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Enabled || TestOff) { return TestOff ? "巡房：關閉（測試中的其他情境）" : "巡房：關閉"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string state = round != null
                 ? (busy != null ? $"暫停（{busy}）" : $"{round.Medic?.Name} 巡房中{(round.Target != null ? $" → {round.Target.Name}" : "")}") + $"，還有 {round.Due.Count} 人"
                 : busy != null ? $"現在不巡（{busy}）"

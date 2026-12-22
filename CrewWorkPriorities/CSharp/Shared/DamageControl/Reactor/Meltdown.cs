@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
 
         private static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             foreach (var reactor in ShipFacts.Reactors) { Watch(reactor, now); }
             foreach (var gone in runs.Keys.Where(i => !ShipFacts.Reactors.Any(r => r.Item == i)).ToList()) { End(gone, "不在船上了"); }
@@ -242,11 +242,11 @@ namespace CrewWorkPriorities
             if (c.CurrentHull == null || c.Submarine != item.Submarine) { return false; }
             float reach = BlastRange(item.Prefab) + Settings.Margin;
             float d = Vector2.Distance(c.WorldPosition, item.WorldPosition);
-            float left = run.Left - (float)(Timing.TotalTime - run.At);
+            float left = run.Left - (float)(GameClock.Now - run.At);
             if (d >= reach) { return false; }
             if (MustLeave(left, WalkOut(c, d, reach), Settings.Lead, run.Doomed, saver: c == run.Saver)) { return true; }
             if (!Trapped(c.CurrentHull)) { return false; }
-            trapped = TrappedStart(run.Plan == "", double.IsNaN(run.NobodySince) ? 0.0 : Timing.TotalTime - run.NobodySince,
+            trapped = TrappedStart(run.Plan == "", double.IsNaN(run.NobodySince) ? 0.0 : GameClock.Now - run.NobodySince,
                 c == DamageControl.ReactorHand(item) || FireFighting.IsAssigned(c));
             return trapped;
         }
@@ -286,7 +286,7 @@ namespace CrewWorkPriorities
             evacuations++;
             if (trapped) { trappedStarts++; }
             run.Evacuated.Add(c.Name);
-            float left = run.Left - (float)(Timing.TotalTime - run.At);
+            float left = run.Left - (float)(GameClock.Now - run.At);
             Log.Line($"[CWP 熔毀] {c.Name} 在 {item.Name} 的爆炸範圍內（{Vector2.Distance(c.WorldPosition, item.WorldPosition):0}px，{Storage.HullName(c.CurrentHull)}），約 {left:0} 秒後熔毀 → 撤離{(trapped ? "（出口要穿過火，趁還過得去先走）" : "")}", Color.Orange);
             if (!run.Warned) { Warn(item, run, c); }
         }

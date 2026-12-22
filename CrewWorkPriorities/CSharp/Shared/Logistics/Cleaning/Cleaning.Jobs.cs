@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             var objective = job.Objective;
             if (objective?.Failure is string failure)
             {
-                if (rooms.TryGetValue(job.Hull, out var room)) { room.SkipUntil = Timing.TotalTime + SkipFor; }
+                if (rooms.TryGetValue(job.Hull, out var room)) { room.SkipUntil = GameClock.Now + SkipFor; }
                 Journal.Note(Tag, $"{lease?.Bot?.Name ?? "?"} 沒打掃成 {Storage.HullName(job.Hull)}：{failure}，{SkipFor / 60:0} 分鐘內不再去", always: true);
             }
             else if (objective != null && !objective.IsCompleted) { Journal.Note(Tag, $"{lease?.Bot?.Name ?? "?"} 先不打掃 {Storage.HullName(job.Hull)}：{why}"); }

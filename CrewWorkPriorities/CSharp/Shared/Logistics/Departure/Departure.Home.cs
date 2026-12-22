@@ -54,14 +54,14 @@ namespace CrewWorkPriorities
         /// The recall is on and still within its grace for life-critical station work (2.20.7: the station's machines are
         /// topped up to their leave level in it, Refuel.Leaving.cs).
         /// </summary>
-        internal static bool RecallGrace => Recalling && Timing.TotalTime - recallAt < CriticalGrace;
+        internal static bool RecallGrace => Recalling && GameClock.Now - recallAt < CriticalGrace;
 
         /// <summary>
         /// The walk aboard: above the profile's work (below the fire team and the downed) while a life-critical job may still
         /// finish; once its time is up, ahead of everything but orders.
         /// </summary>
         internal static float RecallPriority(Character c) =>
-            Timing.TotalTime - recallAt < CriticalGrace ? Math.Min(Config.TopPriority + 0.2f, AIObjectiveManager.LowestOrderPriority - 0.25f) : AIObjectiveManager.LowestOrderPriority - 0.1f;
+            GameClock.Now - recallAt < CriticalGrace ? Math.Min(Config.TopPriority + 0.2f, AIObjectiveManager.LowestOrderPriority - 0.25f) : AIObjectiveManager.LowestOrderPriority - 0.1f;
 
         /// <summary>Round start: the recall's state, its sets and counts.</summary>
         private static void ResetRecall()
@@ -114,9 +114,9 @@ namespace CrewWorkPriorities
                         var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
                         var put = item;
                         var act = BoardJobs.Carry(c, move, new TripInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None),
-                            abort: _ => Timing.TotalTime - now >= PutAwayLimit ? "收東西太久" : null,
+                            abort: _ => GameClock.Now - now >= PutAwayLimit ? "收東西太久" : null,
                             // Putting it away took too long (busier work, no way to the cabinet): down where the bot is.
-                            stopped: (l, o) => { if (put.GetRootInventoryOwner() == c && Timing.TotalTime - now >= PutAwayLimit) { put.Drop(c); } });
+                            stopped: (l, o) => { if (put.GetRootInventoryOwner() == c && GameClock.Now - now >= PutAwayLimit) { put.Drop(c); } });
                         if (act == null) { continue; }
                         if (leftCounted.Add(item)) { leftBehind++; }
                         Log.Detail(LogArea.Home, $"[CWP 出港] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
             alongTried.Add(best);
             var get = new AIObjectiveGetItem(c, best, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             var act = BoardJobs.Carry(c, get, new TripInfo(GearKind.Stow, $"帶上船{best.Name}", RecallPriority(c), Cond.None),
-                abort: _ => Timing.TotalTime - now >= PutAwayLimit ? "拿東西太久" : null);
+                abort: _ => GameClock.Now - now >= PutAwayLimit ? "拿東西太久" : null);
             if (act == null) { return null; }
             takenAlong++;
             Audit.Count("出港召回", "順路帶船上的瓶子（件）");
@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
 
         /// <summary>cwp_status: the departure (state, how long, who is outside) and the round's recalls.</summary>
         internal static string RecallSummary() =>
-            $"出航召回：{(Recalling ? $"{StateWords}（{Timing.TotalTime - recallAt:0} 秒，在船外 {outside.Count} 人、做完救命工作再上船 {staying.Count} 人）" : StateWords)}" +
+            $"出航召回：{(Recalling ? $"{StateWords}（{GameClock.Now - recallAt:0} 秒，在船外 {outside.Count} 人、做完救命工作再上船 {staying.Count} 人）" : StateWords)}" +
             $"｜召回 {recalls} 次、留下哨站的東西 {leftBehind} 件、順路帶回船上的東西 {takenAlong} 件";
     }
 }

@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
                 var container = __instance?.Container?.Item;
                 if (container == null || !IsHomeStorage(container.RootContainer ?? container)) { return; }
                 if (placedByPlayer.Count > 2048) { placedByPlayer.Clear(); }
-                placedByPlayer[item] = Timing.TotalTime;
+                placedByPlayer[item] = GameClock.Now;
                 if (!item.HasTag(PlacedTag)) { item.AddTag(PlacedTag); }
             }
             catch (Exception e) { ModLog.Error("Storage.PlayerPut", e); }
@@ -260,7 +260,7 @@ namespace CrewWorkPriorities
             shelf = full = null;
             then = null;
             if (!Fixes.ShelfSwap.On || spent == null || bot == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             EnsureMap(now);
             float best = float.MaxValue;
             foreach (var refiller in Refillers(battery))

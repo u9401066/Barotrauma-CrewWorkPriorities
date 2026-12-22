@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool KeptForPlayers(Item gear)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - keptAt > 5.0)
             {
                 keptAt = now;

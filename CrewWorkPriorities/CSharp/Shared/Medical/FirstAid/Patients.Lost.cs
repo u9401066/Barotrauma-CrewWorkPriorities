@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         internal static string LostEvidence(Character patient, bool watched, double freeSince, double treatedAt, double firstSeen, string free)
         {
             if (patient == null) { return ""; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var parts = new List<string>();
             if (!watched) { parts.Add("沒有近距監看的紀錄（不知道旁邊有沒有空著的人、有沒有人處理過）"); }
             else

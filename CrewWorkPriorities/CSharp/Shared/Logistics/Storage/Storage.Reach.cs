@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         private static int Reach(Item cabinet, StoreKind kind)
         {
             if (!Fixes.ArmoryKey.On || kind is not (StoreKind.Weapon or StoreKind.Ammo)) { return 0; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (reachOf.TryGetValue(cabinet, out var known) && now < known.Until) { return known.Hands; }
             int hands = 0;
             foreach (var c in Character.CharacterList) { if (Armed(c) && cabinet.HasAccess(c)) { hands++; } }

@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         {
             Check("守站 (a)：警報和守站狀態一致", StationAlarm.On == (StationDefence.State != StationDefenceState.Quiet) && (Fixes.HomeStationDefence.On || !StationAlarm.On),
                 $"警報 {(StationAlarm.On ? "開" : "關")}、狀態 {StationDefence.State}、開關 {(Fixes.HomeStationDefence.On ? "開" : "關")}");
-            if (StationDefence.AlarmFor(Timing.TotalTime) < 5.0) { return; }
+            if (StationDefence.AlarmFor(GameClock.Now) < 5.0) { return; }
             foreach (var lease in Leases.Table)
             {
                 bool chore = lease.Live && lease.State != LeaseState.Parked && (lease.Kind == WorkKind.Restock || (lease.Kind == WorkKind.Job && StationDefence.Suspends(lease.Offer) != null));

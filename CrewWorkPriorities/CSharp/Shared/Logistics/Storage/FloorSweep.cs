@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 2.22.10.2 K3: whatever <FloorSweep> says, vanilla's cleanup never carries off what an operation keeps.
             GuardKept(now);
             if (!Settings.Enabled) { return; }
@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             // vanilla's cleanup stops walking to it as well; off: the sweep's own 3-minute kind wait below.
             if (Storage.KnownNoPlace(item)) { return true; }
             if (skip.Count == 0 && prefabFails.Count == 0 && noPlace.Count == 0) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // A kind with no cabinet at this place: vanilla would walk over, find none and give up, again and again.
             return (skip.TryGetValue(item, out var s) && now < s.Until && s.Failures >= 2) ||
                 (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) ||

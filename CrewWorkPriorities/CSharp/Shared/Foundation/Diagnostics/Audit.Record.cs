@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         /// <summary>lines="all": a counter as it changes, at most every <see cref="CountGap"/> s per counter.</summary>
         private static void PrintCount((string Mech, string Name) key, int n, long total)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (countPrinted.TryGetValue(key, out double last) && now - last < CountGap) { return; }
             countPrinted[key] = now;
             Print($"[CWP 稽核] 計數 {key.Mech}：{key.Name} {(n > 0 ? "+" : "")}{n}（本回合 {total}）", Color.LightGray);

@@ -943,6 +943,9 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   radio or private-message command), so a line reaches LuaCs's `chatMessage` without the name in front; the typed line is
   the newest in `ChatBox.ChatManager.messageList` (index 1). There the event has no client, and it fires for every line
   put into the box, the bots' too.
+- **`Timing.TotalTime` runs on while a single-player game is paused** (pause menu, F3, the window without focus with
+  `PauseOnFocusLost`), and LuaCs's `think` still fires; `Timing.TotalTimeUnpaused` stands still. On the server both advance
+  together. A client counts as paused in a multiplayer lobby with a menu open.
 - **`GameSession.StartRound` refreshes every affliction's treatment list** (`AfflictionPrefab.
   LoadAllEffectsAndTreatmentSuitabilities`) and places the items; what a patch adds there stays for the whole round, so a
   round without CWP has to be decided before it.

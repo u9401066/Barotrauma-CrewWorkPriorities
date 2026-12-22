@@ -107,10 +107,10 @@ namespace CrewWorkPriorities
             if (nest.Burner != null || bot?.AIController is not HumanAIController ai || StopWhy(nest) != null) { return null; }
             if (ToolFor(nest, bot, out _) is not Item tool || (!tool.IsOwnedBy(bot) && !TakeGate.May(tool, bot, Tag))) { return null; }
             var objective = new AIObjectiveBurnNest(bot, ai.ObjectiveManager, nest, tool);
-            double started = Timing.TotalTime;
-            var act = BoardJobs.Carry(bot, objective, Info(nest, "燒蟲巢"), abort: lease => StopWhy(nest) ?? (Timing.TotalTime - started > TryLimit ? "太久了" : null));
+            double started = GameClock.Now;
+            var act = BoardJobs.Carry(bot, objective, Info(nest, "燒蟲巢"), abort: lease => StopWhy(nest) ?? (GameClock.Now - started > TryLimit ? "太久了" : null));
             if (act == null) { return null; }
-            act.AbortTimedOut = lease => Timing.TotalTime - started > TryLimit;
+            act.AbortTimedOut = lease => GameClock.Now - started > TryLimit;
             (nest.Burner, nest.Burn, nest.By) = (bot, objective, bot);
             string room = Storage.HullName(nest.Hull);
             var flame = Burns(tool);
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             failed++;
             nest.LastFailure = reason;
             double skip = System.Math.Min(SkipMost, SkipFor * ++nest.Tries);
-            nest.SkipUntil = Timing.TotalTime + skip;
+            nest.SkipUntil = GameClock.Now + skip;
             Journal.Note(Tag, $"{bot?.Name ?? "?"} 沒燒掉 {Storage.HullName(nest.Hull)} 的蟲巢：{reason}，{skip:0} 秒後再試", always: true);
         }
 

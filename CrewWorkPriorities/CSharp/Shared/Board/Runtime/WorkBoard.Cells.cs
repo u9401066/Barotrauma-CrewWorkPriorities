@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             a = default;
             // 2.22.2 review fix (§4.7): the failure memory blocks the cell for every board kind (the grant's Award never asked
             // it, so a boarding hand pulled out as too dangerous was given the same key at the next solve). Not its holder.
-            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, Timing.TotalTime) is string kept)
+            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, GameClock.Now) is string kept)
             {
                 a = Appraisal.Blocked(kept);
                 return true;

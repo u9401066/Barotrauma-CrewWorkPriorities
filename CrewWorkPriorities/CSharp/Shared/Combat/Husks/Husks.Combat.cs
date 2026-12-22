@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
                 var enemy = __instance.Enemy;
                 var bot = __instance.character;
                 if (!IsDown(enemy) || !Speaks(bot) || Submarine.MainSub == null || !HomeScope.IsAtHome(enemy)) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 bot.DisableLine("targetdown");
                 if (lastDownCall.TryGetValue(enemy, out double last) && now - last < DownRepeat)
                 {

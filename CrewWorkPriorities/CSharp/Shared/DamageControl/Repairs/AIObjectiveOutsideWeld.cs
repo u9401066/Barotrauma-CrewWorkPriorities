@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         /// <summary>For cwp_status.</summary>
         public string State => GoingHome ? "回船中" : !tripStarted ? "準備中" : character.CurrentHull != null ? "出艙中" : welding ? "焊補中" : "游過去";
 
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         private readonly HashSet<Hull> badHulls = new HashSet<Hull>();
         private AIObjectiveGetItem getTool;
         private AIObjectiveContainItem refuel;
@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             }
             else
             {
-                Evaluate(Timing.TotalTime);
+                Evaluate(GameClock.Now);
                 Priority = Finished || Abandon ? 0f : WeldReach.OutsidePriority;
             }
             return Priority;
@@ -319,7 +319,7 @@ namespace CrewWorkPriorities
             {
                 if (note == null)
                 {
-                    Log.Line($"[CWP 船外焊補] {character.Name} 從船外把 {room} 的破洞焊好了（{Timing.TotalTime - started:0} 秒），回船", Color.LightGreen);
+                    Log.Line($"[CWP 船外焊補] {character.Name} 從船外把 {room} 的破洞焊好了（{GameClock.Now - started:0} 秒），回船", Color.LightGreen);
                     Speech.Say(character, Talk.Report, Topic.Damage, $"{room}的破洞從船外焊好了，我回來了。", $"cwpoutsidewelddone{character.ID}", 30f, crew: true);
                 }
                 else { Log.Line($"[CWP 船外焊補] {character.Name}：{room} 的破洞{note}，不用去了", Color.LightGreen); }

@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         {
             WaterLines();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             double last = Boarding.Water.LastTick;
             Check("開放水域：發布者每秒都有跑", !double.IsNaN(last) && now - last <= 2.5, double.IsNaN(last) ? "這回合還沒跑過" : $"上次 {now - last:0.0} 秒前");
             if (!Boarding.Water.Live) { return; }

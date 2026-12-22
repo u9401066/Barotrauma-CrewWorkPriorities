@@ -52,12 +52,12 @@ namespace CrewWorkPriorities
                         Blocked = Rerouted,
                         Covered = () => CoveredBy(l.Bot, patient),
                     };
-                    var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = Timing.TotalTime };
+                    var job = new Job { Rescuer = l.Bot, Patient = patient, Objective = objective, LastCurrent = GameClock.Now };
                     jobs[patient] = job;
                     rescuers[l.Bot] = job;
                     granted[l] = objective;
                     run.Lease = l;
-                    run.GrantAt = Timing.TotalTime;
+                    run.GrantAt = GameClock.Now;
                     nobodySaid.Remove(patient);
                     run.Objective = objective;
                     return objective;
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                 run.Objective = null;
             }
             if (run.Ended || objective == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (objective.Succeeded)
             {
                 if (!Players.Helpless(patient)) { End(run, RunEnd.Over, "傷患已經恢復行動"); return; }
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
         private static bool FoughtOff(Character rescuer, double now)
         {
             if ((rescuer.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveCombat) { return true; }
-            return rescuer.LastAttacker is Character attacker && HomeScope.HostileHere(attacker) && now - rescuer.LastDamageTime < 15.0;
+            return rescuer.LastAttacker is Character attacker && HomeScope.HostileHere(attacker) && GameClock.Since(rescuer.LastDamageTime) < 15.0;
         }
 
         /// <summary>The run's status for the casualty lines (Status): waiting for cover, who is out, or why nobody is.</summary>
@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
                 detail = run.LastBlock;
                 return OutsideWhy.Nobody;
             }
-            if (cooldowns.TryGetValue(patient, out var c) && Timing.TotalTime < c.Until && !string.IsNullOrEmpty(c.Reason))
+            if (cooldowns.TryGetValue(patient, out var c) && GameClock.Now < c.Until && !string.IsNullOrEmpty(c.Reason))
             {
                 detail = c.Reason;
                 return OutsideWhy.Paused;

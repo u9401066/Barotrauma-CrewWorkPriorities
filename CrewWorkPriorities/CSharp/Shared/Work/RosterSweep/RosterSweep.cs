@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                 Leased = Leases.Of(bot) != null,
                 Managed = Config.IsManagedBot(bot),
                 Flags = need.Flags,
-                At = Timing.TotalTime,
+                At = GameClock.Now,
             };
             if (tether != null && free && (need.Flags & FreeFlags.Far) != 0)
             {

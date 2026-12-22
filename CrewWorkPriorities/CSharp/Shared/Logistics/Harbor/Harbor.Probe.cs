@@ -11,10 +11,10 @@ namespace CrewWorkPriorities
         internal static bool InStay => stay.On;
 
         /// <summary>Game seconds since this stay began (0 when no stay).</summary>
-        internal static double StayAge => stay.On ? Timing.TotalTime - stay.Since : 0;
+        internal static double StayAge => stay.On ? GameClock.Now - stay.Since : 0;
 
         /// <summary>The surplus rule would let this item go to the station now (the smoke check asks it about real items).</summary>
-        internal static bool SurplusMay(Item item) => MayMove(item, Timing.TotalTime);
+        internal static bool SurplusMay(Item item) => MayMove(item, GameClock.Now);
 
         /// <summary>The items the open carries hold, with their task (surplus, spares, tidy) and their bot (null: offered, not granted).</summary>
         internal static IEnumerable<(HomeTask Task, Item Item, Character Bot)> Carried =>

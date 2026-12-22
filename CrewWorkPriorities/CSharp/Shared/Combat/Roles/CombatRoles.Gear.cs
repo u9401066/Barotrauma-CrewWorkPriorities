@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
                     if ((e.CurrentHull != null && e.CurrentHull == bot.CurrentHull) || bot.CanSeeTarget(e)) { enemy = e; return true; }
                 }
             }
-            if (Timing.TotalTime - InjuryLog.LastHostileHit(bot) < HitRecently)
+            if (GameClock.Now - InjuryLog.LastHostileHit(bot) < HitRecently)
             {
                 // The hostile one (a friendly hit after it would name a crewmate: review fix).
                 InjuryLog.LastHostileHitBy(bot, out enemy, out _);

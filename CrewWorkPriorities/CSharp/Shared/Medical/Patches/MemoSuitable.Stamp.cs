@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.CareMemoKey.On) { return false; }
             var patient = health.Character;
-            if (patient != null && Timing.TotalTime - DoseLog.LastDoseAt(patient) < DoseQuiet) { return Count(); }
+            if (patient != null && GameClock.Now - DoseLog.LastDoseAt(patient) < DoseQuiet) { return Count(); }
             if (health.GetAllAfflictions() is not ICollection<Affliction> all) { return false; }
             int n = all.Count;
             if (afflictionBuffer.Length < n) { afflictionBuffer = new Affliction[System.Math.Max(n, afflictionBuffer.Length * 2)]; }

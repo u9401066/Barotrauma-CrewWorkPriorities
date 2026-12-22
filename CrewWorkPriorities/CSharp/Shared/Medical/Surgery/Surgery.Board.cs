@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
         /// (StartGranted, CloseGranted), so a live or parked lease alone no longer counts.
         /// </summary>
         internal static bool AtWork(Character p) =>
-            p != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && Present(op, Timing.TotalTime);
+            p != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && Present(op, GameClock.Now);
 
         /// <summary>
         /// The operation's hands are at work on it: up, before the end, the operation on its list and either its current
@@ -227,7 +227,7 @@ namespace CrewWorkPriorities
         /// come from its Act, so they stay exempt): a former surgeon granted Treat on an incision left open is checked.
         /// </summary>
         internal static bool OperatedBy(Character p, Character bot) =>
-            p != null && bot != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && op.Hands == bot && Present(op, Timing.TotalTime);
+            p != null && bot != null && ops.Count != 0 && ops.TryGetValue(p, out var op) && op.Hands == bot && Present(op, GameClock.Now);
 
         /// <summary>A bot that can work: there, alive and not down.</summary>
         private static bool Up(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated;

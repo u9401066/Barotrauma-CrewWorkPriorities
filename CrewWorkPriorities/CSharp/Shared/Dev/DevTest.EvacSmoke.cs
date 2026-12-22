@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>The group "撤離": every EvacDue bot's plan and route, the pressure door jobs' recount, no held-open door with a close job, the Life lease (§8.3).</summary>
         private static void EvacSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var e in SuitRun.Evacuations())
             {
                 var bot = e.Bot;

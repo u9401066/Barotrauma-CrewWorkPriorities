@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Knife KnifeFor(Character p)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (knives.TryGetValue(p, out var known) && now >= known.At && now - known.At < 1.0) { return known.Where; }
             var where = Knife.None;
             if (MedicalKnowledge.SurgeryRules != null && Settings.Operate && SurgeryJobs.On && Fight() == null &&
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
         /// <summary>There is a usable bed and time to get to it (<see cref="NoTimeForBed"/>), or he was just brought to one (its effect is a moment away): no operation where he lies.</summary>
         private static bool TimeForBed(Character p)
         {
-            if (JobOf(p) is Job there && Timing.TotalTime - there.Arrived < 5.0) { return true; }
+            if (JobOf(p) is Job there && GameClock.Now - there.Arrived < 5.0) { return true; }
             return BedFor(p, null, out _) is Station bed && NoTimeForBed(p, null, Eta(p, bed), NeedOf(p, null, Examined(p), SurgeryFor(downed: true))) == null;
         }
 

@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         internal static void NoteNonOwnerZero(Character bot)
         {
             if (bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (nonOwnerAt.TryGetValue(bot, out double at) && now - at < 60.0) { return; }
             nonOwnerAt[bot] = now;
             nonOwnerZero++;
@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
         internal static void OwnerSelfCheck(List<string> problems)
         {
             if (problems == null || !OwnerOn) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var watch in watches.Values)
             {
                 var item = watch.Item;

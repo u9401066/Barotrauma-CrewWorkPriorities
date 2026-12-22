@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
         internal static bool SelfCareFutile(Character patient)
         {
             if (patient == null || !Present) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (futile.TryGetValue(patient, out var known) && now - known.At < 2.0 && now >= known.At) { return known.Futile; }
             if (futile.Count > 128) { futile.Clear(); }
             bool value = !MedicalKnowledge.CanTreat(patient, patient);

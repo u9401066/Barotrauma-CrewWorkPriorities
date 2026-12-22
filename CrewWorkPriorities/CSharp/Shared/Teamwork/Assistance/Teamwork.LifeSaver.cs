@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             Item preferred = null, bool across = false)
         {
             if (!Settings.Enabled || !Config.IsAuthority || runner == null || rescuer == null || patient == null || ids == null || ids.Count == 0) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string key = LifeSaverKey(patient);
             // A stopped run waiting for Settle doesn't count (a relieved runner's run, cancelled before the new runner's).
             if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running) { return running.Objective as AIObjectiveHandOver; }

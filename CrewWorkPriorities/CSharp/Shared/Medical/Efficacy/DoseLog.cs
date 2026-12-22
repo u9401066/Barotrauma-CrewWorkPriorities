@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             var health = patient.CharacterHealth;
             var id = item.Prefab.Identifier;
             var a = MedicalKnowledge.IntendedFor(health, id, limb, user);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var e = new Entry
             {
                 Bot = user, Patient = patient, Item = id, For = a, Before = a?.Strength ?? 0f, Limb = limb, At = now,

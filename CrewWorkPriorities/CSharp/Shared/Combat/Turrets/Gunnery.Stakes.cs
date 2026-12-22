@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             bool on = PostStakesOn;
             if (on == postStakesWere) { return; }
             postStakesWere = on;
-            PostStakesSince = on ? Timing.TotalTime : double.NaN;
+            PostStakesSince = on ? GameClock.Now : double.NaN;
             if (!Config.IsAuthority) { return; }
             var w = Weights.Default;
             Journal.Note(Journal.Board, on

@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
         private static void HarborDomain()
         {
             var d = new HomeDomain();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool docked = HomeScope.Joined && HomeScope.Station != null;
             var cells = new (string Name, bool? On, Stage Answer)[]
             {

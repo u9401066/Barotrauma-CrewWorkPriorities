@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Travel.Settings.OffIsland || !Concerns(___character) || !searchers.TryGetValue(___character, out var s) || Timing.TotalTime >= s.LeaveOutUntil) { return; }
+                if (!Travel.Settings.OffIsland || !Concerns(___character) || !searchers.TryGetValue(___character, out var s) || GameClock.Now >= s.LeaveOutUntil) { return; }
                 var before = startNodeFilter;
                 float feet = Feet(___character);
                 bool swims = ___character.AnimController.InWater;
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Concerns(___character)) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!searchers.TryGetValue(___character, out var s))
                 {
                     if (searchers.Count > 64) { searchers.Clear(); }

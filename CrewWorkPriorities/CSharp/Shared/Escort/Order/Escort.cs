@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
 
             var charges = new HashSet<Character>();

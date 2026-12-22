@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         public static void AddOrderPostfix(Order order, bool __result)
         {
             if (!__result || order == null) { return; }
-            lastOrder = (order.OrderGiver, order.Identifier, Timing.TotalTime);
+            lastOrder = (order.OrderGiver, order.Identifier, GameClock.Now);
             if (speaking) { return; }
             try { Reported(order.OrderGiver, order, order.TargetEntity as Hull); }
             catch (Exception e) { ModLog.Error("Awareness.AddOrder", e); }
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         private const double AskHold = 120.0;
 
         /// <summary>A player asked for first aid for them within <see cref="AskHold"/> s (they are a patient event however light their wounds look).</summary>
-        internal static bool Asked(Character c) => c != null && asked.TryGetValue(c, out double until) && Timing.TotalTime < until;
+        internal static bool Asked(Character c) => c != null && asked.TryGetValue(c, out double until) && GameClock.Now < until;
 
         /// <summary>
         /// The passengers and dwellers the crew looks after (<see cref="CaredPatient"/>) in the rooms a player called first aid
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Called(Character reporter, HashSet<Hull> hulls)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.IsHuman || c.OnOurTeam() || c.CurrentHull == null || !hulls.Contains(c.CurrentHull) || !CaredPatient(c)) { continue; }

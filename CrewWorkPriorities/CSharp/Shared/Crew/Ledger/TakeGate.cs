@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         /// <summary>Re-reads what every living human player has selected, at most every <see cref="OpenEvery"/> seconds.</summary>
         private static void RefreshOpen()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - openAt < OpenEvery && now >= openAt) { return; }
             openAt = now;
             open.Clear();

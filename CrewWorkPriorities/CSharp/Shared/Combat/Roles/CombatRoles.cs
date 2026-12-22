@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Character SecurityPresent()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - security.At < RoleCache && (security.Who == null || Able(security.Who))) { return security.Who; }
             var who = Character.CharacterList.FirstOrDefault(c => Able(c) && Inside(c) && IsSecurityJob(c));
             security = (now, who);
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         /// <summary>The lowest &lt;Arm rank&gt; among the managed bots with an &lt;Arm&gt; that don't stay light (int.MaxValue: none).</summary>
         internal static int LowestArmRank()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 hold: the cached lowest rank's age
             if (now - lowestRank.At < RoleCache) { return lowestRank.Rank; }
             int rank = int.MaxValue;
@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
         {
             why = "不是我們管的 bot";
             if (!Config.IsManagedBot(c)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (frontLine.TryGetValue(c, out var known) && now - known.At < RoleCache)
             {
                 why = known.Why;
@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
         internal static bool ArmedHostile(Character e)
         {
             if (e == null || e.Removed || e.IsDead) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (armed.TryGetValue(e, out var known) && now - known.At < RoleCache) { return known.Yes; }
             bool yes = HomeScope.HostileHere(e) && Inside(e) &&
                 ((e.IsHuman && e.Inventory?.FindItem(IsArm, recursive: true) != null) || Husks.IsHusk(e) || Fixes.StandAsideAll.On);
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
             {
                 return CurrentCombats(g).Any(o => o.Enemy == e && (o.Mode == AIObjectiveCombat.CombatMode.Offensive || o.Mode == AIObjectiveCombat.CombatMode.Defensive));
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (sight.TryGetValue((g, e), out var s) && now - s.At < SightCache) { return s.Sees; }
             bool sees = g.CanSeeTarget(e);
             if (sight.Count > 64) { sight.Clear(); }
@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
         internal static IReadOnlyList<Character> Engagers(Character e)
         {
             if (e == null) { return System.Array.Empty<Character>(); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (engagers.TryGetValue(e, out var known) && now - known.At < SightCache) { return known.Who; }
             var who = Character.CharacterList.Where(g => g != e && ArmedEngager(g, e)).ToList();
             if (engagers.Count > 32) { engagers.Clear(); }

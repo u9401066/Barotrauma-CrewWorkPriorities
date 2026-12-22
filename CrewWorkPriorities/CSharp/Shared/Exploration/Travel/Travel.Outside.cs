@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         {
             // A way round is searched at most once a second (it is a search, and none found stays none for a moment).
             var s = Of(bot);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 instance: one traveller's entry plan
             if (now < s.NextEntryPlan) { return false; }
             s.NextEntryPlan = now + 1.0;
@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Following into a site from the water: CWP has the steering now (the smoke check reads it).</summary>
         internal static bool OwnsEntry(Character bot) =>
-            bot != null && chases.TryGetValue(bot, out var s) && s.Ours && Timing.TotalTime - s.OwnerSeen < 2.0;
+            bot != null && chases.TryGetValue(bot, out var s) && s.Ours && GameClock.Now - s.OwnerSeen < 2.0;
 
         /// <summary>When vanilla's pathfinder was last asked for this bot and what it said (the smoke check reads it).</summary>
         internal static bool VanillaHasWay(Character bot) => bot != null && chases.TryGetValue(bot, out var s) && s.VanillaWay;

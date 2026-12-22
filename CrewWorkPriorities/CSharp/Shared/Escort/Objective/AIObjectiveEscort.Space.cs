@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         private bool StepAside(float deltaTime)
         {
             var charge = Charge;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Escort.Settings.KeepClear || job is Job.Treat or Job.Drag or Job.GiveAir or Job.Suit or Job.Kit or Job.Unload || character.IsClimbing ||
                 now < asideRestUntil || !LineOfFire(charge, out Vector2 direction, out float length))
             {
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
                 if (Math.Abs(direction.X) < 0.3f) { return false; }
                 steer = new Vector2(-Math.Sign(direction.X), 0f);
             }
-            if (!steppingAside && Note("aside", Timing.TotalTime, 60.0)) { Escort.Log(character, $"擋在 {charge.Name} 前面（{along / 100f:0.#} 公尺，中間沒有牆）→ 讓開"); }
+            if (!steppingAside && Note("aside", GameClock.Now, 60.0)) { Escort.Log(character, $"擋在 {charge.Name} 前面（{along / 100f:0.#} 公尺，中間沒有牆）→ 讓開"); }
             steppingAside = true;
             SteeringManager.Reset();
             SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(steer));
@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
         internal bool AsideInFight(float deltaTime)
         {
             if (!StepAside(deltaTime)) { return false; }
-            if (Note("combataside", Timing.TotalTime, 10.0)) { Escort.Log(character, $"交戰中讓開 {Charge?.Name ?? "?"} 的射線（combataside）"); }
+            if (Note("combataside", GameClock.Now, 10.0)) { Escort.Log(character, $"交戰中讓開 {Charge?.Name ?? "?"} 的射線（combataside）"); }
             return true;
         }
 

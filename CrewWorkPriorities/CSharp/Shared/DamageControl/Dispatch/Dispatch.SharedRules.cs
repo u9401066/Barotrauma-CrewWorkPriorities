@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         /// <summary>A shared rule decided something (counted once per second; no allocation: called from the priority patches).</summary>
         internal static void NoteShared()
         {
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second == sharedAt) { return; }
             sharedAt = second;
             SharedSeconds++;
@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// <summary>The A2 seal safety kept a welder sealing (counted once per second).</summary>
         internal static void NoteSealSafety()
         {
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second == sealSafetyAt) { return; }
             sealSafetyAt = second;
             SealSafetySeconds++;

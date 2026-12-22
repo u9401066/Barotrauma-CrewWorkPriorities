@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         /// <summary>Still within the in-place time (it starts when the carrier gets to the patient; on the way it holds the drag back).</summary>
         private static bool Window(Dictionary<Character, double> started, Character patient, Character carrier, double limit)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool there = Vector2.Distance(carrier.WorldPosition, patient.WorldPosition) < AtPatient;
             if (!started.TryGetValue(patient, out double since) || now - since > 10 * TreatFirstFor)
             {

@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         {
             string when = double.IsNegativeInfinity(lastTick) || double.IsNaN(lastTick)
                 ? "這一回合還沒跑過（沒有回合，或回合剛開始）"
-                : $"最後一次在回合第 {Clock(lastTick - WorldState.RoundStart)}（{Math.Max(0, Timing.TotalTime - lastTick):0} 秒前）";
+                : $"最後一次在回合第 {Clock(lastTick - WorldState.RoundStart)}（{Math.Max(0, GameClock.Now - lastTick):0} 秒前）";
             string off = Config.Enabled ? "" : "；CWP 已關閉（<CrewWorkPriorities enabled=\"false\">）：下面是程式涵蓋的範圍，現在全部是原版行為";
             return $"{MatrixTag}全船能力矩陣：{domains.Count} 個領域 × 5 格，{when}{off}" + Environment.NewLine +
                 "● 有　◐ 部分　○ 只有原版　✕ 沒有　關 設定關閉　故障 本回合停用　？ 還沒回答；數字是那一格這一秒產生的筆數";

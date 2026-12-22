@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             }
             looked = Sorted(list);
             lookedBy = medic;
-            lookedAt = Timing.TotalTime;
+            lookedAt = GameClock.Now;
         }
 
         /// <summary>The finished look, when its caregiver can still speak for it and it is recent; taken once.</summary>
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             }
             if (!over) { return; }
             StepsOverCap++;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - overCapSaidAt < 30.0 && now >= overCapSaidAt) { return; }
             overCapSaidAt = now;
             Log.Detail(LogArea.Medical, $"[CWP 醫藥] 醫療回報一步 {ms:0.0} ms，超過畫格上限 {Fixes.FrameCap.Value:0} ms：{step}", Microsoft.Xna.Framework.Color.Orange);
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.6 K2: the kept assessment of <paramref name="patient"/> for <paramref name="medic"/>, when there is one (null info: nothing worth saying).</summary>
         private static bool CachedBrief(Character patient, Character medic, out MedicalKnowledge.BriefInfo info)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             long print = Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L;
             info = null;
             if (!briefs.TryGetValue(patient, out var known) || !(Fixes.Snapshot.On ? known.Print == print : known.Medic == medic) || now < known.At || now - known.At >= BriefCache) { return false; }
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
         private static void KeepBrief(Character patient, Character medic, MedicalKnowledge.BriefInfo info)
         {
             if (briefs.Count > 64) { briefs.Clear(); }
-            briefs[patient] = (Timing.TotalTime, medic, Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L, info);
+            briefs[patient] = (GameClock.Now, medic, Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L, info);
         }
 
         /// <summary>Round start: no look carried over, the step times at zero.</summary>

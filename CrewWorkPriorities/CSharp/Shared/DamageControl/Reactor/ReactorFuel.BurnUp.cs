@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             // Burning: 2.20.7's measured rate, or (2.21.0 fixes) vanilla's own condition read now.
             bool burning = watch != null && (Fixes ? Burning(watch) : watch.Rate > 0f);
             bool extra = Settings.Leftovers && Surplus(container, needed).Count > 0;
-            bool relieved = relievedAt.TryGetValue(reactorItem, out double at) && Timing.TotalTime - at < AfterRelieve;
+            bool relieved = relievedAt.TryGetValue(reactorItem, out double at) && GameClock.Now - at < AfterRelieve;
             bool free = rod != null && container.CanBeContained(rod) && (Settings.Leftovers ? Room(container) : container.Inventory.CanBePut(rod));
             bool operated = OperatedByBot(reactorItem);
             if (BurnUpWanted(Settings.BurnUp, reactor.AutoTemp, Settings.Balance, reactor.CurrentlyControlledBySignals || operated, rods.Count > 0 && carry >= needed, extra, free,

@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool AnyCrewArrest()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - arrestSeenAt < 1.0 && now >= arrestSeenAt) { return arrestSeen; }
             arrestSeenAt = now;
             arrestSeen = CrewNeedingCpr() != null;

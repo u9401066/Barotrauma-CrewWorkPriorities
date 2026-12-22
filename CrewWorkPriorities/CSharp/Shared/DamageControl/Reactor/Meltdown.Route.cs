@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Seconds until this reactor's run-up ends in the blast (infinite: none running).</summary>
         internal static float SecondsLeft(Item reactor) =>
-            reactor != null && runs.TryGetValue(reactor, out var run) ? run.Left - (float)(Timing.TotalTime - run.At) : float.PositiveInfinity;
+            reactor != null && runs.TryGetValue(reactor, out var run) ? run.Left - (float)(GameClock.Now - run.At) : float.PositiveInfinity;
 
         /// <summary>Some running meltdown's blast and margin cover the bot.</summary>
         internal static bool Covers(Character c)
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         internal static bool Burning(Hull h)
         {
             if (h == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - burnsAt > 0.25 || now < burnsAt)
             {
                 burns.Clear();

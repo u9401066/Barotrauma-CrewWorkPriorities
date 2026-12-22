@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         /// <summary>Starts a new frame's caches when the game time moved.</summary>
         private static void Frame()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now == factsAt) { return; }
             factsAt = now;
             hulls.Clear();

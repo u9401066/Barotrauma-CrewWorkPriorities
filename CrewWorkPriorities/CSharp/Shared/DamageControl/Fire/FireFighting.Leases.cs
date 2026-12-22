@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The board took this bot off the team a moment ago (claims on): it isn't added back yet.</summary>
         private static bool LostLease(Character c) =>
-            lost.Count > 0 && lost.TryGetValue(c, out double at) && Timing.TotalTime - at < LostFor && WorkBoard.IsOn(WorkKind.FireTeam);
+            lost.Count > 0 && lost.TryGetValue(c, out double at) && GameClock.Now - at < LostFor && WorkBoard.IsOn(WorkKind.FireTeam);
 
         /// <summary>After the team's refresh: every member holds its lease (claims on), the others' are released; off: nothing (2.20.7).</summary>
         private static void SyncLeases()
@@ -135,13 +135,13 @@ namespace CrewWorkPriorities
             string clocks = $"火 {ClockWords(fire.Clock)}，{duty.Label} {ClockWords(duty.Offer.Clock)}";
             if (LeaseRules.WorthOf(fire, ClearingHouse.Horizon) >= duty.Worth)
             {
-                yielding[bot] = Timing.TotalTime;
+                yielding[bot] = GameClock.Now;
                 Audit.Count(Audit.Mechanism.FireTeam, "被拒等損管放手");
                 Journal.Verbose(Journal.Handover, $"滅火隊：{bot.Name} 還拿著損管任務（{why}；{clocks}）→ 火不比它輕，損管會讓出來，先留在隊上，下一秒再拿");
                 return;
             }
             assigned.Remove(bot);
-            lost[bot] = Timing.TotalTime;
+            lost[bot] = GameClock.Now;
             offers.Remove(bot);
             teamComplete = false;
             Audit.Count(Audit.Mechanism.FireTeam, "被拒換人（損管更急）");
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             if (!assigned.Remove(bot)) { return; }
             var cause = book.LastCause(bot);
             bool penalised = EndCauses.Penalised(cause);
-            if (penalised) { lost[bot] = Timing.TotalTime; }
+            if (penalised) { lost[bot] = GameClock.Now; }
             else { Audit.Count(Audit.Mechanism.FireTeam, "離隊不記退避"); }
             offers.Remove(bot);
             teamComplete = false;
@@ -249,7 +249,7 @@ namespace CrewWorkPriorities
         private static int CountedMembers()
         {
             if (!CountsLeases) { return assigned.Count; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var bot in assigned.ToList())
             {
                 string why = book.RefusedWhy(bot);

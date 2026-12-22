@@ -19,11 +19,11 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority || !Config.Enabled || !Escort.Settings.Enabled) { return; }
             // Priorities are only sorted once a second; the errands change faster than that.
-            Evaluate(Timing.TotalTime);
+            Evaluate(GameClock.Now);
             if (Charge == null || Charge.Removed) { ClearJobs(); return; }
             if (job != Job.Follow) { ForceWalkTemporarily = false; }
-            WatchStuck(Timing.TotalTime);
-            CheckAmmoDrop(Timing.TotalTime);
+            WatchStuck(GameClock.Now);
+            CheckAmmoDrop(GameClock.Now);
             // In the way of the charge's cutter or gun: nothing else until it's out of the line.
             if (StepAside(deltaTime) || KeepApart(deltaTime)) { return; }
             switch (job)

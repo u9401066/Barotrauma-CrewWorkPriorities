@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             if (steering.TryGetValue(bot, out var s))
             {
                 s.Goal = Describe(goTo.Target);
-                s.LastCall = Timing.TotalTime;
+                s.LastCall = GameClock.Now;
             }
             return !handled;
         }
@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
 
         private static bool SteerHome(Character bot, Vector2 destination, float deltaTime)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!steering.TryGetValue(bot, out var s))
             {
                 s = new Steer();
@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
                 if (points[i].Inside || Vector2.DistanceSquared(points[i], bot.WorldPosition) > JoinRange * JoinRange * 4f || !Clear(bot, points[i])) { continue; }
                 s.Index = i;
                 s.BestDistance = float.MaxValue;
-                s.LastProgress = Timing.TotalTime;
+                s.LastProgress = GameClock.Now;
                 s.Decision = "跳過在沉船或遺跡裡的那段";
                 return true;
             }

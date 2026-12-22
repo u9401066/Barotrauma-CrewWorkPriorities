@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>This medic is on a job for medicine, or carries what it salvaged for one: its ward round waits.</summary>
-        internal static bool Holds(Character medic) => medic != null && (job?.Bot == medic || (carrier == medic && Timing.TotalTime < carrierUntil));
+        internal static bool Holds(Character medic) => medic != null && (job?.Bot == medic || (carrier == medic && GameClock.Now < carrierUntil));
 
         private static string Verb(JobKind kind) => kind switch { JobKind.Salvage => "拆", JobKind.Collect => "取出", _ => "做" };
 

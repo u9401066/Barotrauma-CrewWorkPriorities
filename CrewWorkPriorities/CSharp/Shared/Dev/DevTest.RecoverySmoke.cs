@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            RecoveryCovered(Timing.TotalTime);
+            RecoveryCovered(GameClock.Now);
             RecoveryItemsSane();
             var touched = new List<string>();
             foreach (var r in Recovery.Restores)

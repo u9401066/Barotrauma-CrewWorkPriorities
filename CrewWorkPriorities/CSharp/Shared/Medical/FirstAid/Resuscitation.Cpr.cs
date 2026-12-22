@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
                 if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || !Ours(__instance, out var rescuer, out var patient)) { return true; }
                 // 2.21.0 g2 (<Resuscitation runner>, Resuscitation.Runner.cs): the one at the patient stays at CPR while a
                 // crewmate brings the life-saver, or calls for it; it goes itself only when that is quick or nobody comes.
-                switch (DecideFetch(__instance, rescuer, patient, Timing.TotalTime))
+                switch (DecideFetch(__instance, rescuer, patient, GameClock.Now))
                 {
                     case CprFetch.AtHand:
                     case CprFetch.SelfFetch:
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         /// its own sub-key of the patient's Treat key (<see cref="FetchKey"/>: it switches the fetch to CPR, it never holds the
         /// Treat lease); 2.22.9 (D1): the old table is deleted with the switch.
         /// </summary>
-        private static bool FetchFailed(Character rescuer, Character patient) => FailMemory.IsHeld(rescuer, FetchKey(patient), Timing.TotalTime);
+        private static bool FetchFailed(Character rescuer, Character patient) => FailMemory.IsHeld(rescuer, FetchKey(patient), GameClock.Now);
 
         /// <summary>The sub-key of a patient's Treat key that holds a failed fetch (never offered or leased; RescueGate.PauseSub is 1).</summary>
         internal const int FetchSub = 2;
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Settings.Cpr || !Config.Enabled || !Config.IsAuthority || __instance?.getItemObjective == null || !Ours(__instance, out var rescuer, out var patient) || !NeedsCpr(patient)) { return; }
-                FailMemory.Note(rescuer, FetchKey(patient), EndCause.FetchFailed, Timing.TotalTime);
+                FailMemory.Note(rescuer, FetchKey(patient), EndCause.FetchFailed, GameClock.Now);
                 CrewWorkPriorities.Log.Line($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 拿東西沒拿到（{ArrestOf(patient) ?? "倒地"}）：{FetchFailedFor:0} 秒內只用身上的，其餘時間 CPR", Color.Orange);
             }
             catch (Exception e) { ModLog.Error("Resuscitation.RescueAbandon", e); }
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
             rescuer.SelectCharacter(patient);
             rescuer.AnimController.Anim = AnimController.Animation.CPR;
             rescue.performedCpr = true;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cprNoted.TryGetValue(patient, out double last) && now - last < CprNoteEvery) { return; }
             if (cprNoted.Count > 64) { cprNoted.Clear(); }
             cprNoted[patient] = now;
@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsAuthority || __instance?.Target is not Character patient || item?.Prefab == null || !Config.IsManagedBot(__instance.character)) { return; }
                 if (patient == __instance.character) { return; }
-                Log(patient, new Care { At = Timing.TotalTime, What = item.Prefab.Name.Value, By = __instance.character, Life = IsLifeSaver(item.Prefab.Identifier, patient) });
+                Log(patient, new Care { At = GameClock.Now, What = item.Prefab.Name.Value, By = __instance.character, Life = IsLifeSaver(item.Prefab.Identifier, patient) });
             }
             catch (Exception e) { ModLog.Error("Resuscitation.ApplyTreatment", e); }
         }
@@ -220,11 +220,11 @@ namespace CrewWorkPriorities
 
         /// <summary>Someone did CPR on them within the last <paramref name="seconds"/>.</summary>
         internal static bool CprWithin(Character p, double seconds) =>
-            p != null && cprSeen.TryGetValue(p, out var list) && list.Any(x => Timing.TotalTime - x.At <= seconds);
+            p != null && cprSeen.TryGetValue(p, out var list) && list.Any(x => GameClock.Now - x.At <= seconds);
 
         /// <summary>Something was given within the last <paramref name="seconds"/> (only a life-saver: <paramref name="life"/>).</summary>
         private static bool GivenWithin(Character p, double seconds, bool life) =>
-            p != null && careLog.TryGetValue(p, out var list) && list.Any(c => Timing.TotalTime - c.At <= seconds && (!life || c.Life));
+            p != null && careLog.TryGetValue(p, out var list) && list.Any(c => GameClock.Now - c.At <= seconds && (!life || c.Life));
 
         /// <summary>The last item given to them (null: none in the log).</summary>
         private static string LastGiven(Character p, bool life) =>
@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string CareText(Character p, double seconds)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var parts = new List<string>();
             if (cprSeen.TryGetValue(p, out var cpr))
             {

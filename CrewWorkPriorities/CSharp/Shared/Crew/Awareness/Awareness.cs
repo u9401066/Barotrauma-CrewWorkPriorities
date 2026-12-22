@@ -159,11 +159,11 @@ namespace CrewWorkPriorities
 
         /// <summary>When the crew last saw the room's water (now with awareness off; never: negative infinity).</summary>
         internal static double WaterSeenAt(Hull hull) =>
-            !Enabled ? Timing.TotalTime : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
+            !Enabled ? GameClock.Now : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
 
         /// <summary>The room was seen recently enough for its last values to stand (60 s plus stalehold).</summary>
         private static bool Observation(Hull hull, out (float Water, float Oxygen, double Time) o) =>
-            observed.TryGetValue(hull, out o) && Timing.TotalTime - o.Time < Kept;
+            observed.TryGetValue(hull, out o) && GameClock.Now - o.Time < Kept;
 
         /// <summary>How long a room's last seen values stand (seconds): 60 and the hold (&lt;KnowingFixes stalehold&gt;; 2.22.9: stale retired, always).</summary>
         private static double Kept => ObservationTtl + Fixes.StaleHold.Value;
@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
                 if (events.Count > 0 || observed.Count > 0) { Reset(); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             ScanEvents(Submarine.MainSub);
             GatherCrew();
             if (now >= nextDetectorScan)

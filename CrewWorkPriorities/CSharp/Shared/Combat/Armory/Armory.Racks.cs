@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             }
             else if (trip.Failure != null)
             {
-                rackFailed[rackWeapon] = Timing.TotalTime + RackRetry;
+                rackFailed[rackWeapon] = GameClock.Now + RackRetry;
                 Log.Detail(LogArea.Combat, $"[CWP 軍械] {bot?.Name}：{rackWeapon.Name} 沒能上膛（{trip.Failure}）", Color.Orange);
             }
             rackWeapon = null;

@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         private static WorkOffer OfferFor(Gun g, int sub = 0, float? value = null)
         {
             if (sub == 0 && value == null && g?.Item != null && gunOffers.TryGetValue(g.Item, out var known)) { return known; }
-            bool clocked = (WorldState.InCombat || Timing.TotalTime < alertUntil) && FreshLead;
+            bool clocked = (WorldState.InCombat || GameClock.Now < alertUntil) && FreshLead;
             float clock = clocked ? Math.Max(1f, leadArrival) : float.PositiveInfinity;
             // 2.25.2: a gun that reaches the attacker under fire is the ship's own work (its class and worth), so it is manned before
             // a look at a noise or a worn pump; a hole about to sink the ship still weighs more.

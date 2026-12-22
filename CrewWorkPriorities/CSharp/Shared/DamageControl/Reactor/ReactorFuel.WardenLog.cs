@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
             if (records.Count >= RecordKeep) { records.RemoveAt(0); }
             records.Add(new WardenRecord
             {
-                Time = Timing.TotalTime, Kind = kind, Reactor = $"{watch.Item.Name}#{watch.Item.ID}", Bot = bot?.Name ?? "", Detail = detail ?? "", Value = value, Why = why ?? "", Seconds = seconds
+                Time = GameClock.Now, Kind = kind, Reactor = $"{watch.Item.Name}#{watch.Item.ID}", Bot = bot?.Name ?? "", Detail = detail ?? "", Value = value, Why = why ?? "", Seconds = seconds
             });
         }
 

@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         internal static string CarryScanGap()
         {
             if (!Config.Enabled || !Config.IsAuthority || !Settings.Enabled || !Settings.Stretcher || !CarryComputed) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!double.IsNaN(carryPassAt) && now - carryPassAt <= 10.0) { return null; }
             foreach (var c in Character.CharacterList)
             {

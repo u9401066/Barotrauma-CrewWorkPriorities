@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
 
         /// <summary>2.21.1: a player took or put this item somewhere within the last <paramref name="seconds"/>, or carries it now.</summary>
         internal static bool PlayerTouchedWithin(Item item, double seconds) =>
-            item != null && ((playerTouched.TryGetValue(item, out double at) && Timing.TotalTime - at < seconds) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
+            item != null && ((playerTouched.TryGetValue(item, out double at) && GameClock.Now - at < seconds) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
 
         /// <summary>2.22.1: the player who last took or put the item somewhere this round, or carries it now (null: none known).</summary>
         internal static Character PlayerToucher(Item item)
@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
                     playerToucher.Remove(gone);
                 }
             }
-            playerTouched[item] = Timing.TotalTime;
+            playerTouched[item] = GameClock.Now;
             if (who != null) { playerToucher[item] = who; }
         }
 
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         {
             HomePlace? own = HomeScope.Recorded(item, out var recorded) ? recorded : (HomePlace?)null;
             var before = item.GetRootInventoryOwner();
-            bool fresh = item.ParentInventory == null && Timing.TotalTime - item.SpawnTime < FreshAge;
+            bool fresh = item.ParentInventory == null && GameClock.Since(item.SpawnTime) < FreshAge;
             var lying = HomeScope.PlaceOf((before as Item)?.Submarine ?? item.Submarine);
             // From someone's hands: the crew's carried things are the sub's; a dweller's belong where the dweller is.
             var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && Sides.IsCrew(carrier), fresh, lying);
@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             if (!HomeScope.GuardRefuses(character.IsPlayer, Sides.IsCrew(character), origin, place)) { return false; }
             // Vanilla may drop it now (nowhere to store it): the record keeps where it goes back to.
             if (!HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, origin); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!refusalLogged.TryGetValue(item, out double last) || now - last >= RefusalLogHold)
             {
                 if (refusalLogged.Count > 256) { refusalLogged.Clear(); }

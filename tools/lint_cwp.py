@@ -136,6 +136,10 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                MayDraw(, Loadout.IsRestockSource(, .Illegitimate) in a file that also scans the item list (Item.ItemList,
                ItemScan.World, ItemScan.ByPrefab(, ItemScan.Tagged(). Comments and strings do not count. The count may only
                fall; baseline in tools/ratchet.txt, set by the integrator at the 2.22.10.2 merges (73).
+2.25.1:
+  R41 error    Timing.TotalTime and TotalTimeUnpaused only in Foundation/Modules/GameClock.cs: vanilla's TotalTime runs on while
+               a single-player game is paused, so jobs ended as stuck and questions ran out in the pause menu. GameClock.Now is
+               CWP's clock; GameClock.Real for what goes on in a pause (the console's budget); GameClock.Since asks a vanilla field kept in TotalTime.
 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
   error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
   comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
@@ -221,6 +225,7 @@ rules = [
     ('R8', re.compile(r'\bIsHostile\('), {'WorldState.Threats.cs'}, ('HomeScope.',), None),
     ('R9', re.compile(r'SettingsSection\(\s*"HomePort"'), {'Refuel.cs'}, (), None),
     ('R15', re.compile(r'\.Mode\s*=(?!=)\s*((AIObjectiveCombat\.)?CombatMode\.|\w+\.initialMode\b)'), {'CloseCombat.StandAside.cs', 'Casualty.cs'}, (), None),
+    ('R41', re.compile(r'\bTiming\.TotalTime(Unpaused)?\b'), {'GameClock.cs'}, (), None),
     ('R16', re.compile(r'\bOutfit\.(PutOn|TakeOffInto)\('), {'AIObjectiveChangeClothes.cs', 'CombatGear.Restore.cs'}, (), None),
 ]
 

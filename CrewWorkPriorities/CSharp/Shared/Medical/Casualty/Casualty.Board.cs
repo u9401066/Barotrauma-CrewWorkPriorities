@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
         private static void SeekOnBoard(Character c, AIObjectiveSeekCare seek)
         {
             if (!WorkBoard.Active || seek == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (seekPublished.TryGetValue(c, out double last) && now - last < 1.0) { return; }
             seekPublished[c] = now;
             var signs = Triage.VitalsOf(c);

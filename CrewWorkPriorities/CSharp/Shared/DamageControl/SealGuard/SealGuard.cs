@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
                 watch.Clear();
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var gap in DamageControl.KnownBreaches)
             {
                 if (gap.linkedTo.OfType<Hull>().FirstOrDefault() is not Hull hull) { continue; }

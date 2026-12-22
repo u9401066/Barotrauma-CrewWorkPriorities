@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         private static AIObjective Start(StockTargets.StockJob job, Character bot)
         {
             var item = job.Item;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (item.Removed || !Holds(item) || bot.AIController is not HumanAIController ai) { return null; }
             if (TakeGate.Judge(item, null, forDeconBin: true) != PlayerFirstVerdict.Free) { return null; }
             var machine = Machine(item, bot.WorldPosition, now) ?? job.Machine;

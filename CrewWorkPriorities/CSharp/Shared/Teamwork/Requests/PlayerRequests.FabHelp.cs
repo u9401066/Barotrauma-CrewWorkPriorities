@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
                 if (!auto) { Tell(client, Lines.Get("request.fabnone", "[item] 的材料都齊了。", ("item", recipe.TargetItem.Name.Value))); }
                 return false;
             }
-            var r = NewRequest(player, client, HomeTask.FabHelp, named, Timing.TotalTime);
+            var r = NewRequest(player, client, HomeTask.FabHelp, named, GameClock.Now);
             r.Fabricator = fab != null && !HomeScope.IsHarborMachine(fab) ? fab : null;
             r.AtFabricator = fab != null;
             if (auto) { r.AutoRecipe = recipe; }
@@ -211,7 +211,7 @@ namespace CrewWorkPriorities
         private static void Selected(object who, Character player, Item fab, FabricationRecipe recipe)
         {
             if (selections.TryGetValue(who, out var old) && old.Fabricator == fab && old.Recipe == recipe) { return; }
-            selections[who] = new Selection { Player = player, Fabricator = fab, Recipe = recipe, Since = Timing.TotalTime };
+            selections[who] = new Selection { Player = player, Fabricator = fab, Recipe = recipe, Since = GameClock.Now };
         }
 
         /// <summary>Single player (2.25.1): what the player has selected is read here, where he plays; no client sends it.</summary>

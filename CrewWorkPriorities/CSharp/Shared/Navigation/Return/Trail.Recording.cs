@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextRecord, now, RecordInterval)) { return; }
             foreach (var c in Character.CharacterList)
             {

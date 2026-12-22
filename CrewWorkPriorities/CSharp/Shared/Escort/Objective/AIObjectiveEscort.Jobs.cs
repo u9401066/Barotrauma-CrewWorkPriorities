@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         {
             var need = kitNeed;
             if (need == null) { ClearJobs(); return; }
-            if (kitObjective == null && (need.Have() >= need.Count || (kitBackoff.TryGetValue(need.Key, out var backoff) && Timing.TotalTime < backoff.NextTry)))
+            if (kitObjective == null && (need.Have() >= need.Count || (kitBackoff.TryGetValue(need.Key, out var backoff) && GameClock.Now < backoff.NextTry)))
             {
                 ClearJobs();
                 kitCheckUntil = 0.0;
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             {
                 // Still no slot (the stray things couldn't be put away yet): wait instead of juggling it through the hands.
                 kitBackoff.TryGetValue(need.Key, out var wait);
-                kitBackoff[need.Key] = (Timing.TotalTime + 15.0, wait.Failures);
+                kitBackoff[need.Key] = (GameClock.Now + 15.0, wait.Failures);
                 kitCheckUntil = 0.0;
                 JobDone();
                 return;
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             }
             if (treat != null && !subObjectives.Contains(treat)) { treat = null; }
             if (patient == null || patient.Removed || patient.IsDead ||
-                (treat == null && treatCooldown.TryGetValue(patient, out double until) && Timing.TotalTime < until))
+                (treat == null && treatCooldown.TryGetValue(patient, out double until) && GameClock.Now < until))
             {
                 ClearJobs();
                 JobDone();
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
                 {
                     RemoveSubObjective(ref treat);
                     // Done for now: don't start another round of the same check on the next frame.
-                    treatCooldown[patient] = Timing.TotalTime + 5.0;
+                    treatCooldown[patient] = GameClock.Now + 5.0;
                     JobDone();
                     Escort.Log(character, $"{patient.Name} 處理好了（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）");
                 },
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref treat);
                     LetGo(patient);
                     JobDone();
-                    treatCooldown[patient] = Timing.TotalTime + TreatCooldown;
+                    treatCooldown[patient] = GameClock.Now + TreatCooldown;
                     if (patient == Charge && patient.IsIncapacitated) { Escort.GaveUpTreating(patient); }
                     Escort.Log(character, $"沒辦法繼續治療 {patient.Name}（{TreatCooldown:0} 秒後再看）", Color.Orange);
                 });
@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
         private void ActDrag()
         {
             if (drag != null && !subObjectives.Contains(drag)) { drag = null; }
-            if (drag == null && Timing.TotalTime < dragRetry)
+            if (drag == null && GameClock.Now < dragRetry)
             {
                 ClearJobs();
                 JobDone();
@@ -134,14 +134,14 @@ namespace CrewWorkPriorities
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref drag);
-                    dragRetry = Timing.TotalTime + 5.0;
+                    dragRetry = GameClock.Now + 5.0;
                     JobDone();
                 },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref drag);
                     LetGo(patient);
-                    dragRetry = Timing.TotalTime + 10.0;
+                    dragRetry = GameClock.Now + 10.0;
                     JobDone();
                 });
             // Its checks (patient recovered, enemy close, timeout, air) run in GetPriority, which a sub-objective doesn't get.
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref reach);
-                    itemCooldown[item] = Timing.TotalTime + ItemCooldown;
+                    itemCooldown[item] = GameClock.Now + ItemCooldown;
                     SetPick(null);
                     JobDone();
                 });
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref mine);
-                    itemCooldown[item] = Timing.TotalTime + ItemCooldown;
+                    itemCooldown[item] = GameClock.Now + ItemCooldown;
                     SetMine(null);
                     JobDone();
                 });
@@ -210,7 +210,7 @@ namespace CrewWorkPriorities
         {
             var charge = airTarget ?? Charge;
             if (reach != null && (!subObjectives.Contains(reach) || reach.Target != charge)) { RemoveSubObjective(ref reach); }
-            if (reach == null && Timing.TotalTime < giveAirUntil)
+            if (reach == null && GameClock.Now < giveAirUntil)
             {
                 ClearJobs();
                 JobDone();
@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref reach);
-                    giveAirUntil = Math.Max(giveAirUntil, Timing.TotalTime + 15.0);
+                    giveAirUntil = Math.Max(giveAirUntil, GameClock.Now + 15.0);
                     JobDone();
                 });
         }
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
             var item = stowTarget;
             if (stow != null && (!subObjectives.Contains(stow) || stowing != item)) { RemoveSubObjective(ref stow); }
             if (item == null || item.Removed || item.GetRootInventoryOwner() != character || !haul.Contains(item) ||
-                (stow == null && itemCooldown.TryGetValue(item, out double until) && Timing.TotalTime < until))
+                (stow == null && itemCooldown.TryGetValue(item, out double until) && GameClock.Now < until))
             {
                 if (item != null && (item.Removed || item.GetRootInventoryOwner() != character)) { haul.Remove(item); }
                 ClearJobs();
@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
                 Escort.Log(character, $"{item.Name} {where}（還有 {haul.Count} 件）", item.Container != null ? Color.LightGreen : Color.Orange);
                 return;
             }
-            itemCooldown[item] = Timing.TotalTime + ItemCooldown * 5;
+            itemCooldown[item] = GameClock.Now + ItemCooldown * 5;
             haul.Remove(item);
             if (stashed) { stashFailed.Add(item); }
             Escort.Log(character, $"找不到地方放 {item.Name}，先帶在身上", Color.Orange);

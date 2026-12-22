@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             var lane = LaneHolding(bot);
             // 2.22.6.1 H5 (lanewall): out of its room's rectangle but behind an intact wall from the lane: not out there.
             if (lane == null || !Exposed(bot, lane.Nearest(bot.WorldPosition))) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!laneNoted.TryGetValue(bot, out double noted) || now - noted >= SayAgain)
             {
                 laneNoted[bot] = now;

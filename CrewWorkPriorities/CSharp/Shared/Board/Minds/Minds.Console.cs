@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                 {
                     return "[CWP 心智] 用法：cwp_board minds <0..1|clear>（本回合有效，不寫入設定）";
                 }
-                RefreshStrength(Timing.TotalTime, true);
+                RefreshStrength(GameClock.Now, true);
             }
             int bots = Roster.Hands;
             string round = float.IsNaN(RoundStrength) ? "" : $"，本回合覆寫 {RoundStrength:0.##}";

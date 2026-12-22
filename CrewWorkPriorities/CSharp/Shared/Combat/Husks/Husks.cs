@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
         internal static bool IsDown(Character c) =>
             IsHusk(c) && !c.Removed && !c.IsDead && (c.IsIncapacitated || c.IsUnconscious || PlayingDead(c));
 
-        private static bool StaleDown(Character c) => down.TryGetValue(c, out var s) && Timing.TotalTime - s.Since > DownAlertLimit;
+        private static bool StaleDown(Character c) => down.TryGetValue(c, out var s) && GameClock.Now - s.Since > DownAlertLimit;
 
         /// <summary>An unconscious husk aboard is still an intruder: no standing down until it is dead.</summary>
         internal static bool StaysHostile(Character c) =>
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
         internal static bool HasGun(Character bot)
         {
             if (bot?.Inventory == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (guns.TryGetValue(bot, out var cached) && now - cached.Time < 1.0) { return cached.Value; }
             bool value = bot.Inventory.FindAllItems(i =>
                 i.Condition > 0f && Weapons.Get(i) is WeaponInfo info && info.IsWeapon && info.Ranged &&
@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
         internal static void Update()
         {
             if (!Active) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }

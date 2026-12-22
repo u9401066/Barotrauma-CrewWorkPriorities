@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The turret still needs the run Update chose: a loader slot to fill, fresh ammo aboard, not cooling after a failed run.</summary>
         private static bool Needs(Item turret) =>
-            states.TryGetValue(turret, out var s) && s.Refill && s.Loader != null && s.Spare > 0 && Timing.TotalTime >= s.NoRunnerUntil;
+            states.TryGetValue(turret, out var s) && s.Refill && s.Loader != null && s.Spare > 0 && GameClock.Now >= s.NoRunnerUntil;
 
         /// <summary>
         /// The old runner test as an appraisal: able, not a gunner, aboard, can reach the loader, not fighting, not changing

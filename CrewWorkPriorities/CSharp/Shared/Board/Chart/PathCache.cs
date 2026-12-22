@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             // 2.22.8 (8S-3, dockhulls): a docking passage's hull shares its freed id with another entity; its routes are not
             // kept under that id (the caller falls back to the chart).
             if (from.IdFreed && Fixes.BoardDockHulls.On) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Sync(now);
             queries++;
             var t = Traveller(bot, now);

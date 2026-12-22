@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // R20 instance: this haul's stow retry
-            if (Timing.TotalTime < nextStow) { return; }
+            if (GameClock.Now < nextStow) { return; }
             stowTarget = item;
             var container = noCabinet.Contains(item) ? null : IsSalvage ? SalvageContainer(item) : Storage.ContainerFor(character, item);
             if (container == null)
@@ -88,9 +88,9 @@ namespace CrewWorkPriorities
                 if (dryItem != item)
                 {
                     dryItem = item;
-                    dryUntil = Timing.TotalTime + DryTime;
+                    dryUntil = GameClock.Now + DryTime;
                 }
-                if (room == null || Timing.TotalTime > dryUntil || (character.CurrentHull is Hull here && !Escort.IsExit(here) && OutsideRescue.Settled(here)))
+                if (room == null || GameClock.Now > dryUntil || (character.CurrentHull is Hull here && !Escort.IsExit(here) && OutsideRescue.Settled(here)))
                 {
                     item.Drop(character);
                     carried.Remove(item);
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             }
             // Cleaning up isn't allowed outside: half out of the hatch it's dropped at once, that says nothing about the
             // cabinet. Not down there either (the hatch opens and it's gone): tried again, then in a dry room further in.
-            nextStow = Timing.TotalTime + StowRetry;
+            nextStow = GameClock.Now + StowRetry;
             if (!OnSub) { return; }
             stowFailures.TryGetValue(item, out int failures);
             stowFailures[item] = ++failures;

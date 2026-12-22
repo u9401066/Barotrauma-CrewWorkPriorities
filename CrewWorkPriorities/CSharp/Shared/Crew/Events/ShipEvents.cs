@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         /// <summary>Publishes an event now and marks its dirty area.</summary>
         public static void Publish(ShipEventKind kind, int entity = 0, int hull = 0, float value = 0f)
         {
-            ring[published % Capacity] = new ShipEvent(kind, entity, hull, value, Timing.TotalTime);
+            ring[published % Capacity] = new ShipEvent(kind, entity, hull, value, GameClock.Now);
             published++;
             Dirty.Mark(AreaOf(kind));
         }

@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
                     Destination = (bot, it) => Storage.ContainerFor(bot, it),
                     Reown = false,
                     Label = $"哨站收納：{item.Name}",
-                    Cost = bot => Storage.MayPut(bot, item, Timing.TotalTime) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity,
+                    Cost = bot => Storage.MayPut(bot, item, GameClock.Now) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity,
                     Still = () => item.ParentInventory == null,
                 };
                 if (Offer(carry, HomeValue.OfChore(HomeTask.Tidy, InWay(item, doors) ? 3f : 1f))) { open++; }

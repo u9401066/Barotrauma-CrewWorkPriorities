@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         {
             var hand = Hand(bot);
             if (hand.Held == held) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool flip = now - hand.Changed < QuickFlip && veto == null && hand.LastVeto == null;
             hand.Held = held;
             hand.Changed = now;
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         /// <summary>Changes recorded within the last <paramref name="window"/> seconds, oldest first (the smoke check reads them).</summary>
         internal static List<Change> RecentChanges(double window)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return flips.Where(c => now - c.Time <= window && !c.Bot.Removed).ToList();
         }
     }

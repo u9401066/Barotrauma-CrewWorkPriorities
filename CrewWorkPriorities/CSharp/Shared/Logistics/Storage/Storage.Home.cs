@@ -69,11 +69,11 @@ namespace CrewWorkPriorities
         {
             if (bot == null || cabinet == null) { return; }
             if (unreachable.Count > 256) { unreachable.Clear(); }
-            unreachable[(bot, cabinet)] = Timing.TotalTime + UnreachableTime;
+            unreachable[(bot, cabinet)] = GameClock.Now + UnreachableTime;
         }
 
         /// <summary>This bot found no way to this cabinet (or machine) less than 10 minutes ago (<see cref="MarkUnreachable"/>).</summary>
-        internal static bool Unreachable(Character bot, Item cabinet) => unreachable.TryGetValue((bot, cabinet), out double until) && Timing.TotalTime < until;
+        internal static bool Unreachable(Character bot, Item cabinet) => unreachable.TryGetValue((bot, cabinet), out double until) && GameClock.Now < until;
 
         private static void Reason(Item item, string why)
         {
@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
                 Reason(item, $"{bot.Name} 在外面");
                 return null;
             }
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             var origin = HomeScope.Origin(item, quiet: true);
             var places = PlacesOf(item, forced, origin);
             string why = null;

@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
         /// <summary>Nobody asks again once it's there: an open loan would keep its lender from ever lending anything else.</summary>
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (loans.Count == 0 || now < nextUpdate) { return; }
             nextUpdate = now + 1.0;
             foreach (var (id, loan) in loans.ToList())

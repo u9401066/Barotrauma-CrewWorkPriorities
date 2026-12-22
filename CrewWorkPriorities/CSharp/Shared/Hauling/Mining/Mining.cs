@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             var giver = order.OrderGiver;
             bool sub = order.Option == SubOption || giver == null || giver.Removed;
             haul.SiteKind = sub ? "sub" : "near";
-            if (old != null && MineWait.Insists(old.Wait, old.SiteKind == haul.SiteKind, Timing.TotalTime)) { haul.Wait.Insist = true; }
+            if (old != null && MineWait.Insists(old.Wait, old.SiteKind == haul.SiteKind, GameClock.Now)) { haul.Wait.Insist = true; }
             Vector2 at = giver?.WorldPosition ?? Vector2.Zero;
             haul.Mine(giver, sub
                 ? i => OutsideHull(i.WorldPosition) < Settings.SubRange
@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
         /// <summary>Every mineral in the level, stuck to the rock or cut loose.</summary>
         internal static IEnumerable<Item> Minerals()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= nextScan)
             {
                 nextScan = now + ScanInterval;

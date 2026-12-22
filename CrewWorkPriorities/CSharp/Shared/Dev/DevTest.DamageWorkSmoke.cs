@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             {
                 Check("門 (a)：每扇門最多一個寫入者（DoorJob）", DoorGate.TwoWriters == 0, $"{DoorGate.TwoWriters} 次，例如 {DoorGate.TwoWritersSample}");
                 Check("門 (b)：玩家剛動過的門，工作板的工作沒有寫", DoorTouch.TouchViolations == 0, $"{DoorTouch.TouchViolations} 次");
-                int off = DoorIntents.Mismatched(Timing.TotalTime, out string sample);
+                int off = DoorIntents.Mismatched(GameClock.Now, out string sample);
                 Check("門 (c)：每個門的租約都照門的決定", off == 0, $"{off} 個，例如 {sample}");
             }
             if (DoorTouch.Unexplained > 0)

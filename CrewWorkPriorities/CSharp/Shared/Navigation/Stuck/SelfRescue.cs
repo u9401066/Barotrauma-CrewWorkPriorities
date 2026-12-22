@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             bool urgent = outside && (count >= UrgentCount || OutOfAir(character));
             // Outside the air (or the pressure) runs out: a door it may cut right there is reason enough.
             int breachAfter = outside ? (door != null && Settings.CutDoors && CanCut(door, character, urgent) ? 1 : 2) : Settings.BreachAfter;
-            bool cooling = cooldowns.TryGetValue(character, out double until) && Timing.TotalTime < until;
+            bool cooling = cooldowns.TryGetValue(character, out double until) && GameClock.Now < until;
             if (!cooling && count >= breachAfter && TryBreach(character, ai.ObjectiveManager, door, path, outside, urgent) is string started) { return started; }
             var actions = new List<string>();
             if (!outside && (count >= 2 || crewCount >= 2) && BlockEdge(character, path, out string edge)) { actions.Add($"{edge} 對他封鎖 {Settings.BlockSeconds:0} 秒，改走別條路"); }
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
                 {
                     if ((block.From == a && block.To == b) || (block.From == b && block.To == a))
                     {
-                        if (Timing.TotalTime >= block.Until) { break; }
+                        if (GameClock.Now >= block.Until) { break; }
                         __result = null;
                         return;
                     }
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             }
             else
             {
-                cooldowns[character] = Timing.TotalTime + FailCooldown;
+                cooldowns[character] = GameClock.Now + FailCooldown;
             }
             (character.AIController as HumanAIController)?.PathSteering?.ResetPath();
             Log.Line($"[CWP 自救] {character.Name}：{text}", success ? Color.LightGreen : Color.Orange);

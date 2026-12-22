@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             bool docked = WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome);
             bool deadLetter = WorkBoard.DeadLetterOpen();
             bool recall = HomeScope.Recall;
-            if (engaged) { EngagedSeenAt = Barotrauma.Timing.TotalTime; }
+            if (engaged) { EngagedSeenAt = GameClock.Now; }
             // The 2.22.3 answers (the radio's old flags and Wiring's Unsettled, HomeScope.SubNeedsHands, the after-battle gate).
             // 2.22.10 (K1 merge, NOTES-K1 §1.4, R39): the 2.22.3 calm inlined (IncidentBook.Calm is gone): no enemy vessel open,
             // no dead letter.

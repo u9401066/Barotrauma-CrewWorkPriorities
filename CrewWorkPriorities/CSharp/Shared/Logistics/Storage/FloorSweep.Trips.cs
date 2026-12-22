@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         internal static bool IsSetAside(Item item)
         {
             if (setAside.Count == 0 || item == null || !setAside.TryGetValue(item, out var s)) { return false; }
-            if (item.Removed || s.For == null || s.For.Removed || s.For.IsDead || Timing.TotalTime > s.Until || item.GetRootInventoryOwner() is Character)
+            if (item.Removed || s.For == null || s.For.Removed || s.For.IsDead || GameClock.Now > s.Until || item.GetRootInventoryOwner() is Character)
             {
                 setAside.Remove(item);
                 return false;
@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         private static void Closed(Sweep s, Character bot, EndCause cause, string why)
         {
             if (s.Bot == null || bot != s.Bot) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             s.Bot = null;
             var item = s.Item;
             if (item.Removed) { return; }

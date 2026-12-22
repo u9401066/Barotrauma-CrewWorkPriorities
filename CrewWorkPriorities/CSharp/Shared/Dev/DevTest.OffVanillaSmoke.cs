@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         private static void SurgeryBoardSmoke()
         {
             if (!SurgeryJobs.On && Surgery.WantList.Count == 0) { return; }
-            string why = SurgeryJobs.Check(Timing.TotalTime);
+            string why = SurgeryJobs.Check(GameClock.Now);
             Check("手術 (a-e)：手術租約、治療讓開、縫合、說話的人、手術工作上板", why == null, why ?? "");
         }
 

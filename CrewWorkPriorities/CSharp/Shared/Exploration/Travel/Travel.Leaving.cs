@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             fail.Count++;
             fail.At = bot.WorldPosition;
             double wait = Math.Min(LeaveRetry * Math.Pow(2.0, fail.Count - 1), NoExitLongest);
-            fail.Until = Timing.TotalTime + wait;
+            fail.Until = GameClock.Now + wait;
             if (fail.Count != NoExitSay) { return; }
             string room = Storage.HullName(bot.CurrentHull);
             CrewWorkPriorities.Log.Problem(LogArea.Movement, $"[CWP 路網] {bot.Name} 在{site.Info?.Name}的{room}試了 {fail.Count} 輪，每個出口都走不到：{RouteMend.WhyNoWay(bot)} → " +
@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         {
             if (!Outside(goTo, bot)) { return false; }
             var exit = exits.GetOrCreateValue(goTo);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool failed = noExits.TryGetValue(bot, out var fail);
             if (failed && Vector2.DistanceSquared(fail.At, bot.WorldPosition) > NoExitMoved * NoExitMoved)
             {
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     goTo.RemoveSubObjective(ref exit.Leave);
-                    exit.Retry = Timing.TotalTime + LeaveRetry;
+                    exit.Retry = GameClock.Now + LeaveRetry;
                     NoteNoExit(bot, site);
                 });
             leaves++;

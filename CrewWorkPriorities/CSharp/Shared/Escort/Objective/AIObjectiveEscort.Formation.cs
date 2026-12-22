@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
                 !character.AnimController.InWater || !charge.AnimController.InWater) { return false; }
             // Vanilla's swim toward the enemy would go on beside this.
             combat.RemoveFollowTarget();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             shift = CloseCombat.HeldUp(character, now) ? Math.Min(shift + 150f * deltaTime, MaxShift) : Math.Max(shift - 50f * deltaTime, 0f);
             if (now >= nextStation)
             {
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool HoldGround(AIObjectiveCombat combat, Character enemy)
         {
-            if (character.AnimController.InWater || character.IsClimbing || CloseCombat.HeldUp(character, Timing.TotalTime)) { return false; }
+            if (character.AnimController.InWater || character.IsClimbing || CloseCombat.HeldUp(character, GameClock.Now)) { return false; }
             float distance = Vector2.Distance(character.WorldPosition, enemy.WorldPosition);
             if (distance > HoldRange || distance < HoldClose || !character.CanSeeTarget(enemy)) { return false; }
             combat.RemoveFollowTarget();
@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             float side = index % 2 == 0 ? 1f : -1f;
             var (lateral, ahead) = StationOffset(index, shift);
             float out1 = lateral;
-            if (shift > 100f && Note("stepahead", Timing.TotalTime, 20.0))
+            if (shift > 100f && Note("stepahead", GameClock.Now, 20.0))
             {
                 Escort.Log(character, $"{charge.Name} 擋在射線上 → 往前站到 {charge.Name} 和 {enemy.DisplayName} 之間再開火");
             }
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
         /// <summary>One guard says what is being shot at and where; the others only say so when they take another target.</summary>
         private void CallTarget(Character charge, Character enemy, List<AIObjectiveEscort> team, bool attacking)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!fights.TryGetValue(charge, out var fight)) { fights[charge] = fight = new Fight(); }
             fight.Last = now;
             fight.Enemies[enemy] = enemy.DisplayName;
@@ -218,7 +218,7 @@ namespace CrewWorkPriorities
         /// <summary>Something out there in the dark: named by bearing only, and left alone while it leaves the team alone.</summary>
         private void CallDark(Character charge, Character unseen)
         {
-            if (!Note($"dark{unseen.ID}", Timing.TotalTime)) { return; }
+            if (!Note($"dark{unseen.ID}", GameClock.Now)) { return; }
             string where = Where(charge, unseen);
             Escort.Log(character, $"{where}有 {unseen.DisplayName}，沒有燈照到也沒在攻擊 → 先不開火");
             Speech.Say(character, Talk.Alert, Topic.Escort, $"{where}好像有東西，太暗看不清楚，先不開火。有燈照一下那邊！", $"cwpescortdark_{charge.ID}", 30f, crew: true);
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
         private void CallClear(Character charge, bool threat)
         {
             if (!fights.TryGetValue(charge, out var fight)) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (threat || fight.Enemies.Keys.Any(e => !e.Removed && !e.IsDead && !e.IsIncapacitated && WithinLeash(e))) { fight.Last = now; }
             // R20 hold: a charge's fight ends after ClearAfter without enemies
             if (now - fight.Last < ClearAfter) { return; }

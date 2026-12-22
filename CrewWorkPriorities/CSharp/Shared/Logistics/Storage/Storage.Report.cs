@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return "[CWP] 只有主機端能看分區（請在 server 主控台執行）"; }
             mapUntil = double.NegativeInfinity;
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             var sb = new StringBuilder();
             sb.AppendLine($"[CWP] 分區收納：{ZoneCounts()}（範圍 {Settings.Range / 100f:0} 公尺；歸位 {(Settings.Reshelve ? "開" : "關")}；主櫃 {(Settings.Homes ? "開" : "關")}；集中 {(Settings.Homes && Settings.Gather ? "開" : "關")}）");
             if (Settings.Homes) { sb.AppendLine(HomesReport()); }
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         /// <summary>The main cabinet of each kind at each place and the share of that stock in it.</summary>
         private static string HomesReport()
         {
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             var sb = new StringBuilder();
             sb.Append($"[CWP] 主櫃（{ScatterLine()}）：");
             foreach (var row in Scatter())

@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // R20 hold: the sub's first seconds
-            if (resolved || Submarine.MainSub == null || Timing.TotalTime - WorldState.RoundStart < Settle) { return; }
+            if (resolved || Submarine.MainSub == null || GameClock.Now - WorldState.RoundStart < Settle) { return; }
             Resolve();
         }
 

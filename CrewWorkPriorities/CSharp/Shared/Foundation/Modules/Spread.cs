@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             passes[i] = pass;
             budgets[i] = msPerFrame;
             fresh[i] = freshSeconds > 0 ? freshSeconds : DefaultFresh;
-            started[i] = Barotrauma.Timing.TotalTime;
+            started[i] = GameClock.Now;
             slots[i] = Perf.Of(name);
         }
 

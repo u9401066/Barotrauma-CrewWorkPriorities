@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         internal static Hull RoomOf(Character c) => c == null ? null : Hull(c);
 
         /// <summary>Hit a crew member or a dweller within <see cref="AttackMemory"/> s (as of the last refresh).</summary>
-        internal static bool AttackedRecently(Character c) => attackedAt.TryGetValue(c, out double at) && Timing.TotalTime - at < AttackMemory;
+        internal static bool AttackedRecently(Character c) => attackedAt.TryGetValue(c, out double at) && GameClock.Now - at < AttackMemory;
 
         /// <summary>2.23.0: the creature was out in the water this round (<see cref="TrackWild"/>); never with &lt;HomeFixes stationdefence&gt; off.</summary>
         private static bool CameIn(Character c) => Fixes.HomeStationDefence.On && outsideLooks.TryGetValue(c, out int looks) && looks >= WildAfter;

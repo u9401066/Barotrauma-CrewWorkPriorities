@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("狀態鏡像")
         {
             Reset = Reset,
-            Tick = (manager, character) => Sweep(Timing.TotalTime),
+            Tick = (manager, character) => Sweep(GameClock.Now),
         };
 
         /// <summary>Runs past their state's horizon now, both mirrors (the round line; no alarm).</summary>

@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         internal static void Step()
         {
             if (!Fixes.CareClinic.On || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { Forget(); return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref next, now, LookEvery)) { return; }
             if (!Open(out var location)) { Forget(); return; }
             if (!ShipMode.Gate(ShipGate.Calm)) { return; }

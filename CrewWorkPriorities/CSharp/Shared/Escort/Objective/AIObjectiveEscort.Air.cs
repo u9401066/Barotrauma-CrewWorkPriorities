@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             var tank = Escort.SpareTank(character, SpareTankMin);
             var charge = airTarget ?? Charge;
             if (tank == null || charge == null) { return false; }
-            giveAirUntil = Timing.TotalTime + 30.0;
+            giveAirUntil = GameClock.Now + 30.0;
             // Read again right at the swap: they may have put a full tank in themselves on the way.
             if (DivingGear.WornDivingGear(charge, out float before) == null || before >= (Players.Helpless(charge) ? 5f : ChargeTankLow))
             {

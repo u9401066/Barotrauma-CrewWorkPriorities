@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void StateMachineSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int ok = 0, all = 0;
             var bad = new List<string>();
             foreach (var spec in MachineCatalog.All())

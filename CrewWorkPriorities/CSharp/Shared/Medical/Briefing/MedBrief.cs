@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         /// empty when the report is off or nobody has looked for half a minute.
         /// </summary>
         internal static IReadOnlyCollection<Identifier> MissingNow =>
-            Settings.Enabled && Timing.TotalTime - missingAt < MissingFor ? missingNow : (IReadOnlyCollection<Identifier>)Array.Empty<Identifier>();
+            Settings.Enabled && GameClock.Now - missingAt < MissingFor ? missingNow : (IReadOnlyCollection<Identifier>)Array.Empty<Identifier>();
         private static string lastKey = "";
         private static double lastAt = double.NegativeInfinity, nextUpdate;
         private static int reports, diagnoses;
@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
         /// round waits for a standby only so long (<see cref="Rounds.StandbyHolds"/>): with a patient nothing aboard
         /// treats the standby lasts the whole trip, and nobody else was ever looked at.
         /// </summary>
-        internal static double StandbyFor(Character medic) => StandbyPlace(medic) != null ? Timing.TotalTime - standby[medic].Since : -1.0;
+        internal static double StandbyFor(Character medic) => StandbyPlace(medic) != null ? GameClock.Now - standby[medic].Since : -1.0;
 
         /// <summary>
         /// The pure rule: stand by while someone serious can be given nothing, unless the caregiver is badly hurt or under
@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (TakeLooked(now, out var looked, out var lookedBy)) { Act(lookedBy, looked, now); }
             if (!Cadence.Due(ref nextUpdate, now, Step)) { return; }
             if (Submarine.MainSub == null) { return; }
@@ -346,7 +346,7 @@ namespace CrewWorkPriorities
                 var medic = Speaker();
                 if (medic == null) { return "[CWP] 醫療回報：沒有能回報的船員"; }
                 var patients = Patients(medic);
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 briefs.Clear();
                 patients = Patients(medic);
                 foreach (var id in patients.SelectMany(e => e.Missing)) { missingSaid.Remove(id); }

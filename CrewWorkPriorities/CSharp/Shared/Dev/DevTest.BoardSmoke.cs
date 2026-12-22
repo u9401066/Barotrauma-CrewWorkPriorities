@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// <summary>Runs the board checks on the live crew and sub; each failure names the bot, the task and the objective.</summary>
         private static void BoardSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!liveRun) { Log($"工作板煙霧測試：{WorkBoard.ModeLine()}｜待辦 {WorkFeed.Count}、租約 {Leases.Count}、排隊 {WorkBoard.Queued}、第 {WorkBoard.Ticks} 拍"); }
             BoardLeaseChecks(now);
             BoardBandChecks(now);
@@ -239,9 +239,9 @@ namespace CrewWorkPriorities
                 else if (lease == null) { Check("工作板（侵入）：測試租約拿得到", false, $"{verdict}：{why}"); }
                 else
                 {
-                    lease.LastBeat = Timing.TotalTime - 120.0;
+                    lease.LastBeat = GameClock.Now - 120.0;
                     bool crashed = false;
-                    try { Leases.Sweep(Timing.TotalTime); }
+                    try { Leases.Sweep(GameClock.Now); }
                     catch (Exception e) { crashed = true; Log($"工作板（侵入）：掃描丟出例外 {e.Message}", Color.Red); }
                     Check("工作板（侵入）：出錯的在場判斷只算缺席並記一次錯，不會讓掃描當掉", !crashed && lease.State == LeaseState.Parked && WorkBoard.StrikesOf(WorkKind.Errand) > before,
                         $"狀態 {lease.State}、錯誤次數 {before} → {WorkBoard.StrikesOf(WorkKind.Errand)}");
@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
             var onAfter = WorkBoard.AllKinds.Where(WorkBoard.IsOn).ToList();
             Check("工作板（侵入）：開回來後負責的種類一樣", onBefore.SequenceEqual(onAfter),
                 $"之前 {string.Join("、", onBefore.Select(WorkKinds.Label))}｜之後 {string.Join("、", onAfter.Select(WorkKinds.Label))}");
-            After(5, "工作板孤兒", () => BoardOrphanChecks(Timing.TotalTime));
+            After(5, "工作板孤兒", () => BoardOrphanChecks(GameClock.Now));
         }
     }
 }

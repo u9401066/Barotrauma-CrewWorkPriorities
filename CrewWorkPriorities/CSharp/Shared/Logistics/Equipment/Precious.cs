@@ -192,8 +192,8 @@ namespace CrewWorkPriorities
             if (crisis && !wasCrisis) { RecordHomes(); }
             wasCrisis = crisis;
             ClaimCarried();
-            if (homes.Count == 0 || crisis || Timing.TotalTime - DamageControl.CrisisEnded < ReturnDelay) { return; }
-            ReturnItems(Timing.TotalTime);
+            if (homes.Count == 0 || crisis || GameClock.Now - DamageControl.CrisisEnded < ReturnDelay) { return; }
+            ReturnItems(GameClock.Now);
         }
 
         /// <summary>Remembers the container every stored precious item sits in.</summary>

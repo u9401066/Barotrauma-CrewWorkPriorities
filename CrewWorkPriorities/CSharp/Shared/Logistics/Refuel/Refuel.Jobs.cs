@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
                 if (JobOf(c) is Job held && !Preempts(critical, held.Objective.Critical)) { continue; }
                 if (!item.IsInteractable(c) || !item.HasAccess(c)) { continue; }
                 if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Executor.Trips.PriorityFor(busy) >= priority)) { continue; }
-                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate || PowerDrawDue(machine, false, Timing.TotalTime), quiet: true) is string why)
+                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate || PowerDrawDue(machine, false, GameClock.Now), quiet: true) is string why)
                 {
                     gate ??= $"{PlaceWord(machine.Place)}一般的換燃料先等：{why}";
                     continue;
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
                 RosterSweep.Claim(bot, ErrandSource.Refuel, machine.Item.ID, $"{(topUp ? "補滿" : "補燃料")}@{machine.Item.Name}", "Refuel", critical ? WorkClass.Ship : WorkClass.Upkeep,
                 machine.Item.CurrentHull, objective, held: () => TripOf(machine) == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                 working: () => Executor.Alive(ManagerOf(bot), objective) && (ManagerOf(bot)?.CurrentObjective == objective ||
-                    Timing.TotalTime - job.LastCurrent <= (objective.Critical ? CriticalPreempt : PreemptLimit)));
+                    GameClock.Now - job.LastCurrent <= (objective.Critical ? CriticalPreempt : PreemptLimit)));
             }
             machine.Note = null;
             Log(machine.Place, $"{Label(machine.Item)} {text}", critical ? Color.Orange : Color.LightBlue);

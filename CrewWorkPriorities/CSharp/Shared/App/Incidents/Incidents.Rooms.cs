@@ -29,9 +29,9 @@ namespace CrewWorkPriorities
                 $"｜著火：{Rooms(hulls.Where(h => h.FireSources.Count > 0))}" +
                 $"｜缺電（開著但沒電）：泵浦 {pumps.Count(Starved)}/{pumps.Count}、製氧機 {oxygen.Count(Starved)}/{oxygen.Count}";
             // Water levels shift constantly while flooding; don't log more often than every few seconds.
-            if (summary == hullSummary || Timing.TotalTime - hullLoggedAt < HullInterval) { return; }
+            if (summary == hullSummary || GameClock.Now - hullLoggedAt < HullInterval) { return; }
             hullSummary = summary;
-            hullLoggedAt = Timing.TotalTime;
+            hullLoggedAt = GameClock.Now;
             Log($"船況：{summary}");
         }
 

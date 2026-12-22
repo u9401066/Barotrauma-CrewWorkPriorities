@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                 Act = lease => ActHelp(state, lease),
                 // Held by its run once started (the board keeps a held job only while it is still wanted); else while a scan reports it.
                 Wanted = () => HelpOnBoard && Settings.Enabled && helpNeeds.TryGetValue(state.Key, out var n) && n == state &&
-                    (state.Started ? BoardJobs.Busy(state.Job.Offer.Key) : Timing.TotalTime - state.Seen <= HelpFresh),
+                    (state.Started ? BoardJobs.Busy(state.Job.Offer.Key) : GameClock.Now - state.Seen <= HelpFresh),
                 Priority = () => state.Priority,
                 Group = HelpGroup,
                 About = key, // 2.25.0: the key is the item; who needs it, and for what, changes
@@ -227,7 +227,7 @@ namespace CrewWorkPriorities
             act.Make = (l, manager) =>
             {
                 var objective = make(l, manager);
-                Start(Kind.TakeOver, need.Key, helper, fixer, item, objective, item.Name, need.Hold, Timing.TotalTime, board: true);
+                Start(Kind.TakeOver, need.Key, helper, fixer, item, objective, item.Name, need.Hold, GameClock.Now, board: true);
                 if (!manager.Objectives.Contains(objective)) { return null; }
                 need.Started = true;
                 Dispatch.HandOver(fixer, helper, item);
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
                 {
                     var objective = new AIObjectiveHandOver(helper, manager, spare, client, need.Priority);
                     // 2.22.10.2 review (spec-9): the start and the end lines name the same item #id.
-                    Start(need.Kind, need.Key, helper, client, spare, objective, $"{need.What} {SupplySource.Name(spare)}", need.Hold, Timing.TotalTime, board: true);
+                    Start(need.Kind, need.Key, helper, client, spare, objective, $"{need.What} {SupplySource.Name(spare)}", need.Hold, GameClock.Now, board: true);
                     if (!manager.Objectives.Contains(objective)) { return null; }
                     need.Started = true;
                     Log.Key(LogArea.Board, $"[CWP 協作] {KindNames[(int)need.Kind]}：{client.Name} {need.Because}（{Room(client)}）→ {helper.Name} 拿 {SupplySource.Name(spare)} 送過去（工作板）", Color.LightBlue);
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
             {
                 Make = (l, manager) =>
                 {
-                    double now = Timing.TotalTime;
+                    double now = GameClock.Now;
                     if (FloorSweep.Clear(helper, item, now) == null || FloorSweep.ClearObjective(item, helper) is not AIObjective objective) { return null; }
                     need.Started = true;
                     cooldown[need.Key] = now + need.Hold;

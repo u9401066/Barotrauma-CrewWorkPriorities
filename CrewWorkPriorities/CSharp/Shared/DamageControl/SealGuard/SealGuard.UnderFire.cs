@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// <summary>A room the ship can't do without in this fight: a manned or reaching gun's controls, the reactor, the helm, the medicine.</summary>
         private static bool Vital(Hull hull)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 hold: the vital rooms' age
             if (now - vitalAt > 5.0)
             {

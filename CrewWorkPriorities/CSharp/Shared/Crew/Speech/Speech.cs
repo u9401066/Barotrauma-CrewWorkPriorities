@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !CanSpeak(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
             if (Muted.Contains(topic)) { mutedTopic++; return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = string.IsNullOrEmpty(id) ? Identifier.Empty : id.ToIdentifier();
             double hold = Math.Max(0f, cooldown) * CooldownScale;
             if (!key.IsEmpty && hold > 0)
@@ -284,7 +284,7 @@ namespace CrewWorkPriorities
         public static void Flush()
         {
             if (queue.Count == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             for (int i = 0; i < queue.Count; i++)
             {
                 var line = queue[i];

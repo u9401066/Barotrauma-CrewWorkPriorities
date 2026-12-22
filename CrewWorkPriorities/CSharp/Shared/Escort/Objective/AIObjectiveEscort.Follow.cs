@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo EnsureFollow()
         {
             if (follow != null && !subObjectives.Contains(follow)) { follow = null; }
-            if (follow != null || Timing.TotalTime < followRetry) { return follow; }
+            if (follow != null || GameClock.Now < followRetry) { return follow; }
             int index = Math.Max(0, Escort.TeamOf(Charge).OrderBy(e => e.character.ID).ToList().FindIndex(e => e == this));
             TryAddSubObjective(ref follow,
                 () => new AIObjectiveGoTo(Charge, character, objectiveManager, repeat: true, getDivingGearIfNeeded: true, priorityModifier: 1f)
@@ -43,8 +43,8 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref follow);
-                    followRetry = Timing.TotalTime + 5.0;
-                    double now = Timing.TotalTime;
+                    followRetry = GameClock.Now + 5.0;
+                    double now = GameClock.Now;
                     if (!HumanAIController.HasDivingSuit(character) && character.CurrentHull != null && HomeScope.IsHome(character.Submarine))
                     {
                         noSuitUntil = now + 60.0;
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
             if (goTo != null && character.CurrentHull == null)
             {
                 // Just out of the hatch: straight away from it first (the path starts at the hatch's waypoint, back inside).
-                goTo.UsePathingOutside = !(Timing.TotalTime < straightUntil || (outside && (Trail.InSight(character, charge) || Detour(charge))));
+                goTo.UsePathingOutside = !(GameClock.Now < straightUntil || (outside && (Trail.InSight(character, charge) || Detour(charge))));
             }
             ForceWalkTemporarily = goTo != null && !goTo.ShouldRun(true);
             if (goTo != null && goTo.IsCloseEnough) { Scooters.PutAway(character, charge); }
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool Detour(Character charge)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 instance: this escort objective's no-detour window
             if (now < noDetourUntil) { return true; }
             if (!Travel.FarRound(character, charge.WorldPosition, out float limit)) { return false; }
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool EnterByGap(Character charge, float deltaTime)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var room = charge?.CurrentHull;
             if (character.CurrentHull != null)
             {
@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
             // Docked to where the charge is: the docking hatch joins the paths.
             if (charge.Submarine != null && character.Submarine.IsConnectedTo(charge.Submarine)) { return false; }
             // Vanilla gave up on the way to them a moment ago ("沒法到那兒"): out through the exit even when they're close.
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < followRetry && now >= noSuitUntil && HumanAIController.HasDivingSuit(character)) { return true; }
             return Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > 450f * 450f;
         }
@@ -292,7 +292,7 @@ namespace CrewWorkPriorities
         private void ActExit(float deltaTime)
         {
             if (leave != null && !subObjectives.Contains(leave)) { leave = null; }
-            if (leave == null && Timing.TotalTime < leaveRetry)
+            if (leave == null && GameClock.Now < leaveRetry)
             {
                 // No way out found a moment ago: let vanilla try meanwhile.
                 var goTo = EnsureFollow();
@@ -309,12 +309,12 @@ namespace CrewWorkPriorities
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref leave);
-                    straightUntil = Timing.TotalTime + StraightAfterExit;
+                    straightUntil = GameClock.Now + StraightAfterExit;
                 },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref leave);
-                    leaveRetry = Timing.TotalTime + 15.0;
+                    leaveRetry = GameClock.Now + 15.0;
                 });
         }
     }

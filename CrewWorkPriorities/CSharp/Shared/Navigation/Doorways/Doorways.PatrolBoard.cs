@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
             }
             if (lease?.Objective is not AIObjectiveDoor objective || objective.Refused || objective.Failure == null) { return; }
             failed++;
-            cooldown[door] = Timing.TotalTime + FailCooldown;
+            cooldown[door] = GameClock.Now + FailCooldown;
             Log.Key(LogArea.Damage, $"[CWP 艙門] {lease.Bot?.Name} 沒關成 {Label(door)}（{objective.Failure}）→ {FailCooldown:0} 秒後再看", Color.Orange);
         }
     }

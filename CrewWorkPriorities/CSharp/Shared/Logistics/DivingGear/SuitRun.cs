@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
         internal static void Unreachable(Character c, Hull room)
         {
             if (c == null || room == null || !plans.TryGetValue(c, out var p)) { return; }
-            p.Avoid[room] = Timing.TotalTime + RejectFor;
+            p.Avoid[room] = GameClock.Now + RejectFor;
             if (p.Refuge == room) { p.Refuge = null; }
             nextUpdate = 0.0;
         }
@@ -227,7 +227,7 @@ namespace CrewWorkPriorities
         /// <summary>This suit is out for the bot for a while (the way failed, it was taken, it can't be had): planned again at once.</summary>
         private static void Reject(Character c, Plan p, Item suit, string why)
         {
-            p.Rejected[suit] = Timing.TotalTime + RejectFor;
+            p.Rejected[suit] = GameClock.Now + RejectFor;
             p.Feasible.Remove(suit);
             p.RejectWhy = why;
             rejects++;

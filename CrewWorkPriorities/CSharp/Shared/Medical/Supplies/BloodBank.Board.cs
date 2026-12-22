@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
         private static Actuation Act(BoardLease lease, Wanted w)
         {
             var medic = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!OnBoard || job != null || want != w || medic?.AIController is not HumanAIController ai) { return null; }
             if (WhyNotDrawer(medic) != null || medic == w.Donor || !Approachable(medic, w.Donor) || (w.Test && BloodTypes.TestRunning)) { return null; }
             want = null;
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
             var objective = (AIObjective)j.Draw ?? j.Test;
             if (objective.IsCompleted || (j.Draw != null && j.Draw.DrawnAt >= 0.0) || lease.EndCause is EndCause.Failed or EndCause.Unreachable or EndCause.Stalled or EndCause.NoShow) { return; }
             job = null;
-            nextUpdate = System.Math.Min(nextUpdate, Timing.TotalTime + 1.0);
+            nextUpdate = System.Math.Min(nextUpdate, GameClock.Now + 1.0);
             Log.Detail(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 先放下「{j.What}」：工作板收回（{why}）", Color.LightBlue);
         }
 

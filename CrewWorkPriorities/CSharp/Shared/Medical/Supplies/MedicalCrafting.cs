@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             TrackCarried(now);
             PlanStep(now);
             if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 if (list.Any(t => t.Item == id) || !ItemPrefab.Prefabs.TryGet(id, out var prefab) || prefab.FabricationRecipes.Count == 0) { continue; }
                 list.Add(new Target { Item = id, Name = prefab.Name.Value, For = "現在的傷患", Need = 1, Patient = true });
             }
-            SurgeryTargets(list, Timing.TotalTime);
+            SurgeryTargets(list, GameClock.Now);
             var stock = MedicalKnowledge.StockOf(list.Select(t => t.Item).ToHashSet());
             foreach (var t in list)
             {

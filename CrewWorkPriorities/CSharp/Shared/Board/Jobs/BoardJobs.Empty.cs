@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private static bool RestsEmpty(BoardJob job)
         {
             if (emptied.Count == 0 || !emptied.TryGetValue((job.Offer.Key, job.About), out var e)) { return false; }
-            if (MayRest(job)) { return Timing.TotalTime < e.Until; }
+            if (MayRest(job)) { return GameClock.Now < e.Until; }
             emptied.Remove((job.Offer.Key, job.About));
             return false;
         }
@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             EmptyGrants++;
             if (job == null || !MayRest(job)) { return; }
             var key = (job.Offer.Key, job.About);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int count = emptied.TryGetValue(key, out var e) && now - e.At < EmptyMemory ? e.Count + 1 : 1;
             double wait = count < EmptyTries ? 0.0 : Math.Min(EmptyWaitMax, EmptyWait * (1 << Math.Min(count - EmptyTries, 4)));
             if (emptied.Count > 512) { emptied.Clear(); }

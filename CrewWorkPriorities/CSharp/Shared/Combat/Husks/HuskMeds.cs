@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
         /// <summary>Called from <see cref="Husks.Update"/> (once a second).</summary>
         internal static void Update(Submarine mainSub)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, Interval)) { return; }
             Prune(now);
             if (!Settings.Enabled || Settings.Items.Length == 0)

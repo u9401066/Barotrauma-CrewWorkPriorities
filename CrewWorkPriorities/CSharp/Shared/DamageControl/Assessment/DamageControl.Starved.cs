@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
                 starvedTickAt = double.NaN;
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             starvedTickAt = now;
             int signature = GridSignature();
             foreach (var powered in Powered.PoweredList)
@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
             item != null && StarvedFresh && starvedLoads.TryGetValue(item, out var load) && load.LastSeen == starvedTickAt ? load.Cause : StarvedCause.None;
 
         /// <summary>The last tick ran within <see cref="StarvedStale"/> seconds, with the switch on (its causes are this second's).</summary>
-        internal static bool StarvedFresh => !double.IsNaN(starvedTickAt) && Timing.TotalTime - starvedTickAt <= StarvedStale;
+        internal static bool StarvedFresh => !double.IsNaN(starvedTickAt) && GameClock.Now - starvedTickAt <= StarvedStale;
 
         /// <summary>For the live check: whether the last tick looked at this load and found it starved (null: not looked at).</summary>
         internal static bool? StarvedAtTick(Item item) => item != null && starvedSeen.TryGetValue(item, out bool starved) ? starved : (bool?)null;

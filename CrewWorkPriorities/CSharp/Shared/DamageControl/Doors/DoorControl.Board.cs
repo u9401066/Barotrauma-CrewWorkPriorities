@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
         {
             if (boardLeases.TryGetValue(door, out var held) && held == lease) { boardLeases.Remove(door); }
             if (door?.Item == null || door.Item.Removed) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (door.IsClosed)
             {
                 Shut(door);

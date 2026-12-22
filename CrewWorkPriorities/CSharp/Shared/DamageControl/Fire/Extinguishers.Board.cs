@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         /// <summary>The grant: the spare still free, then Begin with the lease. Taken meanwhile: no actuation.</summary>
         private static Actuation Act(Item bracket, BoardLease lease)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (job != null || !due.Live || due.Bracket != bracket || lease.Bot == null || !ChoreBoard.On) { return null; }
             var spare = due.Spare;
             if (spare == null || spare.Removed || !IsSpare(spare, now)) { return null; }
@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
         {
             if (job == null || job.Lease != lease) { return; }
             job.Lease = null;
-            Follow(Timing.TotalTime, ended: true);
+            Follow(GameClock.Now, ended: true);
         }
 
         /// <summary>Round start: the board's side forgotten.</summary>

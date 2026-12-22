@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
         private static void Clearable(Op op, Character m, CharacterInventory inv, Item wanted)
         {
             clearable.Clear();
-            var loose = new HashSet<Item>(CarryLedger.Orphans(m, Tidy.KeptWhy(m), Timing.TotalTime, slotsOnly: true));
+            var loose = new HashSet<Item>(CarryLedger.Orphans(m, Tidy.KeptWhy(m), GameClock.Now, slotsOnly: true));
             for (int i = 0; i < inv.Capacity; i++)
             {
                 if (inv.SlotTypes[i] != InvSlotType.Any || inv.GetItemAt(i) is not Item first) { continue; }

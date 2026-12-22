@@ -111,12 +111,12 @@ namespace CrewWorkPriorities
 
         /// <summary>A supply handed to <paramref name="character"/> in the last few minutes.</summary>
         internal static bool Delivered(Item item, Character character) =>
-            item != null && delivered.TryGetValue(item, out var d) && d.To == character && Timing.TotalTime - d.At < DeliveredHold;
+            item != null && delivered.TryGetValue(item, out var d) && d.To == character && GameClock.Now - d.At < DeliveredHold;
 
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             Settle(now);
             if (!Settings.Enabled || Submarine.MainSub is not Submarine mainSub) { return; }

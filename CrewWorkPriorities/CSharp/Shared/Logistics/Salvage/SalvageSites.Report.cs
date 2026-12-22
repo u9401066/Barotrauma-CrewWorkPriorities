@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             if (sub == null || sub.Removed) { return "地點沒了"; }
             if (HostileNow(sub)) { return EndCauses.Words(EndCause.SiteHostile); }
             if (!sites.TryGetValue(sub.ID, out var s)) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (s.Place == Place.Wreck && sub.WreckAI != null && sub.WreckAI.IsAlive) { return "核心還活著"; }
             if (s.Place == Place.Ruin && now - s.GuardAt < StreakGap) { return "遺跡守衛還在"; }
             var main = Submarine.MainSub;
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
         {
             if (check == null || !Fixes.IncidentSalvageWrecks.On) { return; }
             WreckSalvage.CheckSiteRuns(check);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var s in list)
             {
                 if (!WreckSalvage.AnyRunOn(s.Sub)) { continue; }

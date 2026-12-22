@@ -270,7 +270,7 @@ namespace CrewWorkPriorities
             foreach (var run in runList)
             {
                 if (run.Ended || !run.Machine || run.Patient.ID != key) { continue; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 double inState = InState(run, now);
                 if (StateOf(run) != RescueRunState.Bringing || double.IsNaN(run.BringSince) || Math.Abs(now - inState - run.BringSince) > 0.01) { return false; }
                 double held = HeldFor(run, now);

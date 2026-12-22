@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
         public Vector2? ThreatAt { get; private set; }
         /// <summary>The sub <see cref="ThreatAt"/> is kept relative to (the rescuer's, else the main sub; 2.22.6 recheck 5, r5a-2: the sub moves).</summary>
         public Submarine ThreatSub { get; private set; }
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         private readonly HashSet<Hull> badHulls = new HashSet<Hull>();
         private AIObjectiveFindDivingGear findGear;
         private AIObjectiveGoTo goTo;
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
             }
             else
             {
-                Evaluate(Timing.TotalTime);
+                Evaluate(GameClock.Now);
                 Priority = Finished || Abandon ? 0f : OutsideRescue.Priority;
             }
             return Priority;
@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (Finished) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!tripStarted)
             {
                 if (!SuitReady())
@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    nextGoTo = Timing.TotalTime + RetryDelay;
+                    nextGoTo = GameClock.Now + RetryDelay;
                     // 2.22.6 (outsideretry): a board run takes another way at the first failure instead of the same go-to again.
                     if (RunMode) { Reroute($"走不到 {Patient.Name} 身邊"); }
                     else if (++goToFailures >= MaxGoToFailures) { Fail($"走不到 {Patient.Name} 身邊", FailKind.Way); }
@@ -308,7 +308,7 @@ namespace CrewWorkPriorities
                 {
                     RemoveSubObjective(ref goTo);
                     DropDestination();
-                    nextGoTo = Timing.TotalTime + RetryDelay;
+                    nextGoTo = GameClock.Now + RetryDelay;
                     if (RunMode) { Reroute("進不了船內（路線不通）"); }
                     else if (++destinations >= MaxDestinations) { Fail("進不了船內（路線不通）", FailKind.Way); }
                 });

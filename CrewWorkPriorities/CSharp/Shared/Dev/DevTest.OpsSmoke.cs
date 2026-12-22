@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         private static void SnapshotSmoke()
         {
             if (!ItemScan.Snapshot || Submarine.MainSub == null) { return; }
-            ItemScan.Refresh(Timing.TotalTime);
+            ItemScan.Refresh(GameClock.Now);
             var direct = new Dictionary<Identifier, int>();
             foreach (var item in ItemScan.World)
             {
@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             Check("台詞 上限計數不為負", said >= 0 && exempt >= 0 && dropped >= 0, $"說出 {said}、豁免 {exempt}、省略 {dropped}");
             foreach (var bot in Character.CharacterList.Where(Config.IsManagedBot))
             {
-                var (mine, ship) = Speech.CapLoad(bot, Timing.TotalTime);
+                var (mine, ship) = Speech.CapLoad(bot, GameClock.Now);
                 if (mine > (int)Fixes.BotLines.Value || ship > (int)Fixes.ShipLines.Value)
                 {
                     Check("台詞 一分鐘內沒有超過上限", false, $"{bot.Name} {mine}/{Fixes.BotLines.Value:0}、全船 {ship}/{Fixes.ShipLines.Value:0}");

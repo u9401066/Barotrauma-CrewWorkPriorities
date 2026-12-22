@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
         private static string Overview()
         {
             var sb = new StringBuilder();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             sb.Append(Tag).Append("模式：").Append(WorkBoard.ModeLine());
             sb.Append($"\n  待辦 {WorkFeed.Count} 件、租約 {Leases.Count} 個、排隊中的動作 {WorkBoard.Queued} 個、海圖第 {HullChart.Version} 版");
             foreach (var e in WorkFeed.Live().OrderBy(e => e.Offer.Class).ThenBy(e => e.Offer.Clock))

@@ -79,13 +79,13 @@ namespace CrewWorkPriorities
                 Log($"情境 {label}：隊長在 {Storage.HullName(e.Leader.CurrentHull)}（水 {e.Leader.CurrentHull?.WaterPercentage ?? 0f:0}%），" + string.Join("、", e.Team.Select(c => $"{c.Name} {Gap(e, c) / 100f:0.0} 公尺")));
                 foreach (var c in e.Team) { byEnemy[c] = byFriend[c] = byOther[c] = 0f; }
                 CloseCombat.Trace = new Dictionary<string, int>();
-                double start = Timing.TotalTime, cleared = double.NaN;
+                double start = GameClock.Now, cleared = double.NaN;
                 Wave("前方", 1);
                 After(20, "fight rear", () => Wave("後方", -1));
                 void Sample()
                 {
                     if (e.Done) { return; }
-                    double t = Timing.TotalTime - start;
+                    double t = GameClock.Now - start;
                     var room = SiteWork.RoomOf(e.Leader.CurrentHull);
                     bool alive = false;
                     foreach (var m in enemies)

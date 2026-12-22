@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
             if ((Patients.NeedsNoItem(patient) && !DownAndWaiting(rescuer, patient)) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
             // 2.22.6 (rescueboard, SPEC-2.22.6 §3.11): the pause is the failure memory's (RescueGate.Pause.cs).
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
         {
             if (rescuer == null || patient == null || patient.Removed || patient.IsDead || !(Patients.IsUrgent(patient) || Triage.WearingOff(patient)) ||
                 !Allow(rescuer, patient)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!retried.TryGetValue((rescuer, patient), out double last) || now - last >= NoteEvery)
             {
                 if (retried.Count > 128) { retried.Clear(); }
@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 // 2.21.0 g2: a life-saver is asked for in a fight too (Lending's life flag), with the CPR runner on.
                 bool life = Resuscitation.Settings.Runner && Resuscitation.IsLifeSaver(id, patient);
-                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, Timing.TotalTime, life: life);
+                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, GameClock.Now, life: life);
                 return;
             }
         }
@@ -245,7 +245,7 @@ namespace CrewWorkPriorities
         internal static bool Treatable(Character patient)
         {
             if (patient?.CharacterHealth == null || patient.IsDead) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (treatable.TryGetValue(patient, out var known) && now >= known.At && now - known.At < CacheTime) { return known.Can; }
             if (treatable.Count > 128) { treatable.Clear(); }
             bool can = false;

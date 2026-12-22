@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help)
-                    && (OutOfPlace?.Invoke(to, Timing.TotalTime, awayOk) ?? false))
+                    && (OutOfPlace?.Invoke(to, GameClock.Now, awayOk) ?? false))
                 {
                     CountUntimely();
                     return false;
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help)
-                    && (OutOfPlace?.Invoke(to, Timing.TotalTime, false) ?? false))
+                    && (OutOfPlace?.Invoke(to, GameClock.Now, false) ?? false))
                 {
                     CountUntimely();
                     return false;

@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             if (knownCuts.Count > 16) { knownCuts.Clear(); }
             knownCuts.Add(p);
             urgent = plan.Urgent;
-            var op = new Op { Patient = p, Plan = plan, Started = Timing.TotalTime };
+            var op = new Op { Patient = p, Plan = plan, Started = GameClock.Now };
             op.Progress.Opened.UnionWith(open);
             var view = ViewOf(op, danger: false);
             view.Numb = view.NumbToStart = view.Safe = view.Deep = true;

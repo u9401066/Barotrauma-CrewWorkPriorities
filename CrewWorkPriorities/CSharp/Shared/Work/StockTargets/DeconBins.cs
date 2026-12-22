@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                Look(Timing.TotalTime);
+                Look(GameClock.Now);
                 return waiting.Count;
             }
         }
@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                Look(Timing.TotalTime);
+                Look(GameClock.Now);
                 return waiting;
             }
         }
@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                Look(Timing.TotalTime);
+                Look(GameClock.Now);
                 return bins;
             }
         }
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
         /// <summary>The bins at home and what waits in each.</summary>
         private static string List()
         {
-            Look(Timing.TotalTime);
+            Look(GameClock.Now);
             if (bins.Count == 0) { return "[CWP] 還沒有拆解箱（cwp_storage decon <櫃子 ID> 指定；ID 是 cwp_storage 列出的 #數字）"; }
             var lines = bins.Select(b =>
             {

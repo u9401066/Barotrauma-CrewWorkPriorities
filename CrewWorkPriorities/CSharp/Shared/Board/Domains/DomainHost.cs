@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         public static void Tick()
         {
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - lastTick < TickGap && now >= lastTick) { return; }
             lastTick = now;
             long started = Perf.Begin();

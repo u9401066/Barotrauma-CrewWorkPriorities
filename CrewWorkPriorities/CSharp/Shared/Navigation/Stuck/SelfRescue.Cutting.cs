@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             else if (!SafeToOpen(door, false)) { why = "切開會淹到乾的房間"; }
             else if (!CanCut(door, bot, false)) { why = "這扇門切不開"; }
             else if (FindCutter(bot, fetch: false) is not RepairTool cutter) { why = "身上沒有能用的切割器"; }
-            else if (cooldowns.TryGetValue(bot, out double until) && Timing.TotalTime < until) { why = "剛剛沒切開"; }
+            else if (cooldowns.TryGetValue(bot, out double until) && GameClock.Now < until) { why = "剛剛沒切開"; }
             else
             {
                 Start(bot, ai.ObjectiveManager, new AIObjectiveBreach(bot, ai.ObjectiveManager, cutter, door));
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
         internal static bool OtherCutter(Character bot, Door door) =>
             Settings.Enabled && Settings.CutDoors && SafeToOpen(door, false) && Character.CharacterList.Any(c => c != bot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) &&
                 c.Submarine == door.Item.Submarine && Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < 1500f * 1500f &&
-                !(cooldowns.TryGetValue(c, out double until) && Timing.TotalTime < until) && FindCutter(c, fetch: false) != null);
+                !(cooldowns.TryGetValue(c, out double until) && GameClock.Now < until) && FindCutter(c, fetch: false) != null);
 
         private static void Start(Character character, AIObjectiveManager manager, AIObjectiveBreach breach)
         {
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
             var from = path.Nodes[path.CurrentIndex - 1];
             var to = path.CurrentNode;
             if (!blocks.TryGetValue(character, out var list)) { blocks[character] = list = new List<Block>(); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             list.RemoveAll(b => b.Until < now || (b.From == from && b.To == to));
             list.Add(new Block { From = from, To = to, Until = now + Settings.BlockSeconds });
             edge = $"路段 #{from.ID}→#{to.ID}";

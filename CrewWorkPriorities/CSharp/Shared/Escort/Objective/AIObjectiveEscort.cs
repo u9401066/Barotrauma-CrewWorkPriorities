@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
 
         private Phase phase = Phase.Prepare;
         private Job job = Job.None;
-        private readonly double created = Timing.TotalTime;
+        private readonly double created = GameClock.Now;
         private double nextEval;
         private double homeSince = double.NaN;
         private double excursionStart = double.NaN;

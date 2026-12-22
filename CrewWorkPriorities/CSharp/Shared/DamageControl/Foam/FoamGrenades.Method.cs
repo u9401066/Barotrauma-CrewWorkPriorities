@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         {
             if (bot != null && boardRuns.TryGetValue(bot, out var mine) && mine == run) { boardRuns.Remove(bot); }
             if (run == null || !run.Armed) { return; }
-            recent.Add((run.DropPosition, Timing.TotalTime));
+            recent.Add((run.DropPosition, GameClock.Now));
             if (requested == run.Target) { requested = null; }
             failures = 0;
         }
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         /// <summary>The stored fresh grenades aboard (<see cref="GrenadeStored"/>'s walk), listed at most once a second.</summary>
         private static void ListStored()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref storedNext, now, StoredRefresh)) { return; }
             stored.Clear();
             GrenadeStored(stored);

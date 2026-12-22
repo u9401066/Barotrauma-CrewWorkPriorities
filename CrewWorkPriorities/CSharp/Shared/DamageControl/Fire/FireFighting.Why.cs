@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         /// <summary>Working extinguishers at home (counted at most once a second: it walks the item list).</summary>
         private static int WorkingExtinguishers()
         {
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second == extinguishersAt) { return extinguishersWorking; }
             extinguishersAt = second;
             extinguishersWorking = Extinguishers.WorkingAtHome();

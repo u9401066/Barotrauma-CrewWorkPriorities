@@ -299,7 +299,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool OnlyAirMissing()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= airCheckedAt && now - airCheckedAt < 1.0) { return airOnly; }
             airCheckedAt = now;
             airOnly = character.AIController is HumanAIController ai && ai.UnsafeHulls.All(h => h == null || h.Removed ||

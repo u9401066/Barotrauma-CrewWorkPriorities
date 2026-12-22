@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A job wants this fabricator but its output is full: its finished items get taken out.</summary>
-        internal static void Want(Fabricator fab) => wanted[fab] = Timing.TotalTime;
+        internal static void Want(Fabricator fab) => wanted[fab] = GameClock.Now;
 
         /// <summary>
         /// The nearest fabricator that makes this recipe for this bot and could start it now: not busy, room in the output.
@@ -327,7 +327,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             StampBatches(now);
             Listen(now);
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }

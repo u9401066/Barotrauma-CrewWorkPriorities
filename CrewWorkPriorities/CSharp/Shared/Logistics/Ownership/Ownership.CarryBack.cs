@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || HomeScope.Station == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Cadence.Due(ref nextStamp, now, StampInterval)) { StampCarried(); }
         }
 

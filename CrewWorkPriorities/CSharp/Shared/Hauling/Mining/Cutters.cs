@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
         internal static bool FuelAboard(Character bot, Item tool)
         {
             if (Needs(tool) == null || CarriedFuel(bot, tool).Any()) { return true; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (aboard.TryGetValue(tool.Prefab, out var cached) && now < cached.Until) { return cached.Found; }
             bool found = Item.ItemList.Any(i => IsFuelSource(bot, tool, i, FuelLeft * 2f));
             aboard[tool.Prefab] = (found, now + AboardTime);

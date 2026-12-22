@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         {
             if (!events.TryGetValue((kind, target), out var e))
             {
-                e = new Event { Kind = kind, Target = target, Since = Timing.TotalTime };
+                e = new Event { Kind = kind, Target = target, Since = GameClock.Now };
                 events[(kind, target)] = e;
             }
             e.Alive = true;

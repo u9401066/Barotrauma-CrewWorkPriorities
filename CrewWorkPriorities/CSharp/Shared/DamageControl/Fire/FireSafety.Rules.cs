@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         {
             why = null;
             if (!On || c == null || hull == null) { return true; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (c, hull);
             if (checks.TryGetValue(key, out var known) && now - known.At < 1.0) { why = known.Why; return why == null; }
             why = Check(c, hull);
@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
 
         private static void Refused(Character c, Hull hull, string why)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (refusedAt.TryGetValue((c, hull), out double last) && now - last < 30.0) { return; }
             refusedAt[(c, hull)] = now;
             refusals++;

@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         internal static Item Committed(Character bot)
         {
             if (bot == null || !commits.TryGetValue(bot, out var c)) { return null; }
-            if (Timing.TotalTime - c.At > HoldTime || !Available(bot, c.Item))
+            if (GameClock.Now - c.At > HoldTime || !Available(bot, c.Item))
             {
                 commits.Remove(bot);
                 return null;
@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Hold(Character bot, Item target, AIObjectiveFindDivingGear find)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (commits.TryGetValue(bot, out var c) && c.Item != target && find?.getDivingGear?.ignoredItems.Contains(c.Item) == true) { commits.Remove(bot); }
             if (commits.Count > 64) { commits.Clear(); }
             commits[bot] = (target, now);

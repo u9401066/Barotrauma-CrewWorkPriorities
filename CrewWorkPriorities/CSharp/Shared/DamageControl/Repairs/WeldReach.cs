@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
         internal static bool Holds(Gap gap) => gap != null && verdicts.Count > 0 && verdicts.ContainsKey(gap);
 
         /// <summary>This bot welds this gap under the longer reach right now.</summary>
-        internal static bool Extends(Character c, Gap gap) => c != null && extensions.TryGetValue(c, out var e) && e.Gap == gap && Timing.TotalTime < e.Until;
+        internal static bool Extends(Character c, Gap gap) => c != null && extensions.TryGetValue(c, out var e) && e.Gap == gap && GameClock.Now < e.Until;
 
         /// <summary>Vanilla's reach for this tool and bot, the beam's when the bot stands under a gap only the beam gets to.</summary>
         public static void ReachPostfix(RepairTool __instance, Character character, ref float __result)
@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (extensions.Count == 0 || character == null || !extensions.TryGetValue(character, out var e)) { return; }
-                if (e.Tool == __instance && Timing.TotalTime < e.Until && e.Reach > __result) { __result = e.Reach; }
+                if (e.Tool == __instance && GameClock.Now < e.Until && e.Reach > __result) { __result = e.Reach; }
             }
             catch (Exception e) { ModLog.Error("WeldReach.CalculateReach", e); }
         }
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
 
         private static void Update(AIObjectiveManager manager, Character c)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= nextReview)
             {
                 nextReview = now + 1.0;

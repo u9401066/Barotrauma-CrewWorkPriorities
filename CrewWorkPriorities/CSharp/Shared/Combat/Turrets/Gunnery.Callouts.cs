@@ -128,11 +128,11 @@ namespace CrewWorkPriorities
             $"{Bearings[Side(enemy, mainSub)]}方 {Meters(enemy, mainSub):0} 公尺";
 
         /// <summary>The side the hostile is on, as the crew knows it (its last seen position once it is out of sight, 6b).</summary>
-        private static int Side(Character enemy, Submarine mainSub) => BearingIndex(PosOf(enemy, Timing.TotalTime) - mainSub.WorldPosition);
+        private static int Side(Character enemy, Submarine mainSub) => BearingIndex(PosOf(enemy, GameClock.Now) - mainSub.WorldPosition);
 
         /// <summary>Its distance from the sub in metres, as the crew knows it (<see cref="PosOf"/>).</summary>
         private static float Meters(Character enemy, Submarine mainSub) =>
-            Vector2.Distance(PosOf(enemy, Timing.TotalTime), mainSub.WorldPosition) * Physics.DisplayToRealWorldRatio;
+            Vector2.Distance(PosOf(enemy, GameClock.Now), mainSub.WorldPosition) * Physics.DisplayToRealWorldRatio;
 
         /// <summary>
         /// Battle stations on the radio: when they start, where the known hostiles are, side by side ("戰鬥崗位！左下方

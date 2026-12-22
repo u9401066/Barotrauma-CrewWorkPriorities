@@ -360,7 +360,7 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority) { return "[CWP] 只有主機端能指定待售櫃（請在 server 主控台執行）"; }
             if (!RoomOn) { return "[CWP] 待售櫃沒開（<StockFixes storage=\"false\">）"; }
             var parts = (args ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             if (parts.Length == 0)
             {
                 // 2.22.7 recheck 4 (r4b-3): one pile per home place, each listed.

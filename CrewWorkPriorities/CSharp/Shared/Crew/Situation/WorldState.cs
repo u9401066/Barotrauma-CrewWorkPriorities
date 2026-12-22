@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         public static double RoundStart { get; private set; }
 
         /// <summary>Seconds since the main sub left the dock (or since the round started undocked); 0 while docked.</summary>
-        public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : Timing.TotalTime - undockedSince;
+        public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : GameClock.Now - undockedSince;
         public static bool AtOutpost { get; private set; }
         /// <summary>Docked and joined to our own station (<see cref="HomeScope.Joined"/>): the profile condition when="home".</summary>
         public static bool AtHome { get; private set; }
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
-            RoundStart = Timing.TotalTime;
+            RoundStart = GameClock.Now;
             nextRefresh = 0;
             lastIntruderTime = double.NegativeInfinity;
             lastCombatTime = double.NegativeInfinity;
@@ -86,8 +86,8 @@ namespace CrewWorkPriorities
         public static void Refresh(bool force = false)
         {
             if (!force && FrameDriver.Alive) { return; }
-            if (!force && Timing.TotalTime < nextRefresh) { return; }
-            nextRefresh = Timing.TotalTime + RefreshInterval;
+            if (!force && GameClock.Now < nextRefresh) { return; }
+            nextRefresh = GameClock.Now + RefreshInterval;
             // 2.22.4 (K1, §3.6, A13/A17): every lazy run is counted (the round's 退回舊路) with its problem line.
             if (!force) { FrameDriver.NoteLazy(); }
             long started = Perf.Begin();
@@ -116,10 +116,10 @@ namespace CrewWorkPriorities
             var mainSub = Submarine.MainSub;
             Docked = mainSub != null && mainSub.DockedTo.Any();
             if (Docked) { undockedSince = double.PositiveInfinity; }
-            else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = Timing.TotalTime; }
+            else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = GameClock.Now; }
             AtOutpost = Level.IsLoadedFriendlyOutpost;
             // The home scope first: what follows (and every reader after this second) asks it.
-            HomeScope.Refresh(mainSub, Timing.TotalTime);
+            HomeScope.Refresh(mainSub, GameClock.Now);
             AtHome = Docked && HomeScope.Joined;
             Awareness.Refresh();
             // Who is in which room of home and how much air it has (data only, whatever awareness knows).
@@ -140,19 +140,19 @@ namespace CrewWorkPriorities
                 else if (OutsideSpotter(mainSub) is Character spotter) { combat = $"{spotter.Name} 在船外發現敵人"; }
             }
             HomeScope.SetStationIntruders(StationOwnIntruders());
-            if (intruders.Count > 0) { lastIntruderTime = Timing.TotalTime; }
-            Boarded = Timing.TotalTime - lastIntruderTime < BoardedHoldTime;
-            if (Boarded) { LastBoardedTime = Timing.TotalTime; }
-            if (combat != null) { lastCombatTime = Timing.TotalTime; }
-            InCombat = Timing.TotalTime - lastCombatTime < CombatHoldTime;
+            if (intruders.Count > 0) { lastIntruderTime = GameClock.Now; }
+            Boarded = GameClock.Now - lastIntruderTime < BoardedHoldTime;
+            if (Boarded) { LastBoardedTime = GameClock.Now; }
+            if (combat != null) { lastCombatTime = GameClock.Now; }
+            InCombat = GameClock.Now - lastCombatTime < CombatHoldTime;
             if (Config.IsAuthority)
             {
                 if (combat != null && double.IsNaN(fightStart))
                 {
-                    fightStart = Timing.TotalTime;
+                    fightStart = GameClock.Now;
                     Log.Problem(LogArea.Other, $"[CWP] 進入戰鬥：{combat}", Color.Orange);
                 }
-                else if (!double.IsNaN(fightStart) && Timing.TotalTime - lastCombatTime >= CombatQuietLog)
+                else if (!double.IsNaN(fightStart) && GameClock.Now - lastCombatTime >= CombatQuietLog)
                 {
                     Log.Key(LogArea.Other, $"[CWP] 戰鬥結束（歷時 {lastCombatTime - fightStart:0} 秒）", Color.LightGreen);
                     fightStart = double.NaN;

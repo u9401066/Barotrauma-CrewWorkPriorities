@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool MakeRoom(KitNeed need)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // The unload chore only runs in peace: otherwise nothing is on its way anywhere.
             bool calm = WorldState.Holds(Cond.Peace) && !DamageControl.Active;
             // Stray things already on their way back to the cabinets: the room comes once they're put away.
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             if (drop.GetRootInventoryOwner() == character) { return false; }
             haul.Remove(drop);
             AmmoDrops++;
-            ammoDropAt = Timing.TotalTime;
+            ammoDropAt = GameClock.Now;
             ammoDropNeed = need;
             ammoDropRounds = AmmoCarried(need);
             Escort.Log(character, $"戰鬥中 {need.Label} 用完、身上沒空位 → 把最不值錢的 {drop.Name} 放在 {Storage.HullName(character.CurrentHull)} 的地上，騰位拿彈藥（escortammo）", Color.Orange);

@@ -142,13 +142,13 @@ namespace CrewWorkPriorities
         internal static void NoteTreating(Character patient)
         {
             if (treatedAt.Count > 64) { treatedAt.Clear(); }
-            treatedAt[patient] = Timing.TotalTime;
+            treatedAt[patient] = GameClock.Now;
         }
 
         /// <summary>Somebody out there was at it within the last seconds.</summary>
         internal static bool TreatedLately(Character patient, double now) => treatedAt.TryGetValue(patient, out double at) && now - at < TreatMemory;
 
-        internal static void GaveUpTreating(Character charge) => treatGaveUp[charge] = Timing.TotalTime;
+        internal static void GaveUpTreating(Character charge) => treatGaveUp[charge] = GameClock.Now;
 
         internal static bool TreatGaveUp(Character charge, double now) =>
             treatGaveUp.TryGetValue(charge, out double when) && now - when < GaveUpMemory;

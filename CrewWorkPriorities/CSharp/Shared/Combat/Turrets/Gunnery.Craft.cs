@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             eta = float.PositiveInfinity;
             var main = Submarine.MainSub;
             if (main == null) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Submarine best = null;
             foreach (var sub in Submarine.Loaded)
             {
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             docked = false;
             var main = Submarine.MainSub;
             if (main == null) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Submarine near = null;
             foreach (var sub in Submarine.Loaded)
             {
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             aboard = 0;
             var main = Submarine.MainSub;
             if (main == null) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var sub in Submarine.Loaded)
             {
                 if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || HomeScope.IsHome(sub)) { continue; }

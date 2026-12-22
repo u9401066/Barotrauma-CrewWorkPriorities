@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         /// <summary>From the per-bot tick; every two seconds for everyone out with escorts.</summary>
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < nextUpdate || !Config.IsAuthority) { return; }
             nextUpdate = now + Interval;
             foreach (var c in leaving.Keys.Where(c => c.Removed || c.IsDead || (c.CurrentHull != null && HomeScope.IsHome(c.Submarine)) || Escort.Of(c) == null).ToList()) { leaving.Remove(c); }
@@ -218,7 +218,7 @@ namespace CrewWorkPriorities
         /// <summary>The leader has got nearer to the sub over the last few seconds.</summary>
         private static bool HeadingHome(Character charge)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float distance = Trail.LengthHome(charge);
             if (progress.Count > 32) { progress.Clear(); }
             if (!progress.TryGetValue(charge, out var before) || now - before.At > 20.0)

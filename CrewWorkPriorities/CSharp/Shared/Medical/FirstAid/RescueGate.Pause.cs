@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                 // 2.22.10.1 review round 2 (medical-r2-2): vanilla gave up on the remedy it can't find on this side while an
                 // errand brings it over the dock to this rescuer: no pause, so its gate keeps asking for (and keeps up) that errand.
                 if (Resuscitation.AcrossErrand(rescuer, patient)) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 NotePause(rescuer, patient, now);
                 waits++;
                 Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{Settings.Wait:0} 秒內不再去");
@@ -71,9 +71,9 @@ namespace CrewWorkPriorities
         private static void ForgetPause(Character rescuer, Character patient)
         {
             if (rescuer == null || patient == null) { return; }
-            if (pauseSince.Remove((rescuer, patient)) || FailMemory.IsHeld(rescuer, PauseKey(patient), Timing.TotalTime))
+            if (pauseSince.Remove((rescuer, patient)) || FailMemory.IsHeld(rescuer, PauseKey(patient), GameClock.Now))
             {
-                FailMemory.Note(rescuer, PauseKey(patient), EndCause.RescuePause, Timing.TotalTime, seconds: 0f);
+                FailMemory.Note(rescuer, PauseKey(patient), EndCause.RescuePause, GameClock.Now, seconds: 0f);
             }
             Forget(rescuer, patient);
         }

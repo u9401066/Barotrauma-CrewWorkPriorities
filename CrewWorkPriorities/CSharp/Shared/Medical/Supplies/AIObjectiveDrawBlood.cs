@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             DoseLog.OwnUse++; // recheck 2 (r2c-3): not a rescuer's choice for check (2)
             try { pack.ApplyTreatment(character, Donor, torso); }
             finally { DoseLog.OwnUse--; }
-            DrawnAt = Timing.TotalTime;
+            DrawnAt = GameClock.Now;
             IsCompleted = true;
         }
 

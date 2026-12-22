@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         internal static void ReadBy(string reader, bool fromLedger)
         {
             if (string.IsNullOrEmpty(reader)) { return; }
-            reads[reader] = (fromLedger, ShipLedger.Wants.Count > 0, Timing.TotalTime);
+            reads[reader] = (fromLedger, ShipLedger.Wants.Count > 0, GameClock.Now);
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
         internal static void SelfCheck(List<string> problems)
         {
             if (problems == null || !On || double.IsNaN(CountedAt)) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int ok = 0;
             string bad = null;
             foreach (var row in order)

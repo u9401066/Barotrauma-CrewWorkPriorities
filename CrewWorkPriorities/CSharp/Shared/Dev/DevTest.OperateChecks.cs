@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             {
                 var op = new Surgery.Op { Patient = p, Surgeon = medic, Plan = new Surgery.OpPlan() };
                 var objective = new AIObjectiveOperate(medic, mai.ObjectiveManager, op);
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 (op.FetchId, op.FetchSince) = ("suture".ToIdentifier(), now - AIObjectiveOperate.FetchLimit - 1.0);
                 bool overdue = Surgery.FetchOverdue(op, "suture".ToIdentifier(), now, AIObjectiveOperate.FetchLimit);
                 bool other = Surgery.FetchOverdue(op, "drainage".ToIdentifier(), now, AIObjectiveOperate.FetchLimit);

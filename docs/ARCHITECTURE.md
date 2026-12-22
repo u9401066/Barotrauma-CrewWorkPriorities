@@ -9,6 +9,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
+- Its clock is `GameClock.Now` (`Foundation/Modules`, 2.25.1), which stands still while a single-player game is paused; the
+  frame hook does nothing then but write the log file. On a server nothing pauses.
 - It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (90 patches on 88
   methods in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.

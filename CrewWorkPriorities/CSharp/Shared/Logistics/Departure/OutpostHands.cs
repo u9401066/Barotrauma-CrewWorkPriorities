@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         private static void Came(Site site, Character bot)
         {
             if (bot == null || !WorldState.IsAboard(bot, Submarine.MainSub)) { return; }
-            (site.Came, site.CameAt) = (bot, Timing.TotalTime);
+            (site.Came, site.CameAt) = (bot, GameClock.Now);
         }
 
         /// <summary>The grant: the recall's walk aboard, wanted while we are docked here.</summary>

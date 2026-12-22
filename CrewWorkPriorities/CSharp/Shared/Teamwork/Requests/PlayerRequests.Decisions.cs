@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         private static string Answer(DecisionKind kind, DecisionAbout about, Character player, Client client, bool console)
         {
             if (!CanAsk(player)) { return Lines.Get("request.nochar", "要有角色才能叫人。"); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             switch (kind)
             {
                 case DecisionKind.Yes:

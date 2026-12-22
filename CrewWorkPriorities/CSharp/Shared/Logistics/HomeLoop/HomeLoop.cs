@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         private static void Tick(AIObjectiveManager manager, Character bot)
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             try { Sample(manager, bot, now); }
             catch (Exception e) { ModLog.Error("HomeLoop.Sample", e); }
             if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }

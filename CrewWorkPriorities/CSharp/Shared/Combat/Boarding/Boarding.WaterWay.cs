@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool GunAboard(Character bot)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (guns.TryGetValue(bot, out var g) && now - g.At < 1.0) { return g.Yes; }
             bool yes = false;
             if (Armory.CanFetch(bot))
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             /// </summary>
             internal static int SpareHands()
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (now == spareAt) { return spare; }
                 spareAt = now;
                 aboard = 0;
@@ -262,7 +262,7 @@ namespace CrewWorkPriorities
             /// letter (<see cref="Covers"/>), or the vessel publisher covered him this second (its offers, not ours).
             /// </summary>
             internal static bool Answered(Character charge) =>
-                Covers(charge) || (charge != null && covers.TryGetValue(charge.ID, out var cover) && cover.Vessel != 0 && Timing.TotalTime - vesselAt < 1.5);
+                Covers(charge) || (charge != null && covers.TryGetValue(charge.ID, out var cover) && cover.Vessel != 0 && GameClock.Now - vesselAt < 1.5);
 
             /// <summary>The key is a place of a water cover now (the self-check's (c)).</summary>
             internal static bool IsWater(WorkKey key) => key.Kind == WorkKind.Boarding && CoverOf(key) is Cover { Vessel: 0 };

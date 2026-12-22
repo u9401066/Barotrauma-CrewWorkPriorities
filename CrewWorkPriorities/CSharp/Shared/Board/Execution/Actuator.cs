@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
             if (lease == null || !byLease.TryGetValue(lease, out var run) || run.Stopped) { return; }
             var cause = lease.EndCause;
             Stop(run, cause, why);
-            if (lease.Bot != null) { FailMemory.Note(lease.Bot, lease.Key, cause, Timing.TotalTime, why); }
+            if (lease.Bot != null) { FailMemory.Note(lease.Bot, lease.Key, cause, GameClock.Now, why); }
         }
 
         /// <summary>Labels the objective, adds it to the bot's list and records the run (null: vanilla didn't keep it).</summary>
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
                 if (other.Lease != null && other.Lease.Live) { End(other, LeaseEnd.Expired, EndCause.Outranked, "被同類的新目標換掉"); }
             }
             replaced.Clear();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var run = new ActRun
             {
                 Lease = lease, Bot = bot, Manager = manager, Act = act, Objective = objective, Group = group, What = what, Priority = priority,

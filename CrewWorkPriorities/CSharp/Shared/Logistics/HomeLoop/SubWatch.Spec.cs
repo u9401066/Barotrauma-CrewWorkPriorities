@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(objective);
             Executor.Bind(lease, objective);
             Grants++;
-            NoteGrant(bot, Timing.TotalTime);
+            NoteGrant(bot, GameClock.Now);
             Journal.Note(Audit.Mechanism.HomePort, $"{bot.Name} 留船值班（{HullChart.RoomName(site)}）", always: true);
             Speech.Say(bot, Talk.Report, Topic.Work, Lines.Get("home.watch", "我留在船上值班，有事叫我。"), "cwphomewatch", 300f, crew: true);
         }

@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
         private static Actuation ActOwn(Want w, BoardLease lease)
         {
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var arm = ArmOf(bot);
             if (bot != w.Bot || arm == null || HasTrip(bot) || !ShipMode.Gate(ShipGate.Sidearm) || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
             grantLease = lease;
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
         private static Actuation ActHandover(Want w, BoardLease lease)
         {
             var keyholder = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var arm = ArmOf(w.Bot);
             if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !ShipMode.Gate(ShipGate.Sidearm) || Worn(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
             grantLease = lease;
@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
         {
             if (TripOf(bot) is not Job job || job.Lease != lease) { return; }
             job.Lease = null;
-            if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, Timing.TotalTime, BoardJobs.Interrupted(lease.EndCause)); }
+            if (ManagerOf(bot) is AIObjectiveManager manager) { Settle(manager, bot, GameClock.Now, BoardJobs.Interrupted(lease.EndCause)); }
             else { ClearTrip(bot); }
         }
 

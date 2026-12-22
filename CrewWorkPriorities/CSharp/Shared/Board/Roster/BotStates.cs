@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>The bot's state (Free when it has no run, or its run wasn't stepped in the last 2.5 s).</summary>
         public static BotState Of(Character bot)
         {
-            if (bot == null || machine == null || !seen.TryGetValue(bot.ID, out var last) || Timing.TotalTime - last.At > FreshFor) { return BotState.Free; }
+            if (bot == null || machine == null || !seen.TryGetValue(bot.ID, out var last) || GameClock.Now - last.At > FreshFor) { return BotState.Free; }
             return machine.TryGet(bot.ID, out var run) ? run.State : BotState.Free;
         }
 

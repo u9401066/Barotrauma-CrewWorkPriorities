@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             if (item == null || item.Removed) { return false; }
             if (Claimed(item, out var other) && !other.Equals(by)) { return false; }
             if (claims.Count > 128) { claims.Clear(); }
-            claims[item] = (by, Timing.TotalTime);
+            claims[item] = (by, GameClock.Now);
             return true;
         }
 
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         {
             by = default;
             if (item == null || !claims.TryGetValue(item, out var c)) { return false; }
-            if (item.Removed || Timing.TotalTime - c.At >= ClaimSeconds || item.GetRootInventoryOwner() is Character)
+            if (item.Removed || GameClock.Now - c.At >= ClaimSeconds || item.GetRootInventoryOwner() is Character)
             {
                 claims.Remove(item);
                 return false;
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// <summary>One "[CWP 自檢] 物資" line about a copy, at most every <see cref="SelfCheckEvery"/> s per copy (only when something is wrong).</summary>
         private static void SelfCheck(Item item, string text)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (item != null && checkSaid.TryGetValue(item, out double at) && now - at < SelfCheckEvery) { return; }
             if (checkSaid.Count > 64) { checkSaid.Clear(); }
             if (item != null) { checkSaid[item] = now; }

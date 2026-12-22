@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
 
         /// <summary>This rescuer went for a life-saver itself for this patient within the last <paramref name="seconds"/> (logged).</summary>
         internal static bool SelfFetchLogged(Character rescuer, Character patient, double seconds) =>
-            selfFetched.TryGetValue((rescuer, patient), out double at) && Timing.TotalTime - at <= seconds;
+            selfFetched.TryGetValue((rescuer, patient), out double at) && GameClock.Now - at <= seconds;
 
         /// <summary>
         /// The runner rule at a decision of the rescue (null: not its case, 2.20.7 decides): what to do about a life-saver

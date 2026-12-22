@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
                     if (!SupplySource.Claim(spare, SupplyKey(medic))) { return null; }
                     var objective = new AIObjectiveHandOver(helper, manager, spare, medic, SupplyPriority);
                     // 2.22.10.2 review (spec-9): the end line names the same #id as this start line (SPEC §4).
-                    Start(Kind.MedicSupply, key, helper, medic, spare, objective, $"醫療用品 {SupplySource.Name(spare)}", MedicCooldown, Timing.TotalTime, board: true);
+                    Start(Kind.MedicSupply, key, helper, medic, spare, objective, $"醫療用品 {SupplySource.Name(spare)}", MedicCooldown, GameClock.Now, board: true);
                     if (!manager.Objectives.Contains(objective))
                     {
                         SupplySource.Unclaim(spare, SupplyKey(medic));
@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
             {
                 Make = (l, manager) =>
                 {
-                    var made = StartStretcher(helper, patient, destination, why ?? "工作板", bed, key, Timing.TotalTime, board: true);
+                    var made = StartStretcher(helper, patient, destination, why ?? "工作板", bed, key, GameClock.Now, board: true);
                     // 2.22.6 merge: the scan skips a patient being dragged, so KeepCarries keeps the granted Carry task on the
                     // feed while the drag runs and resolves it Done when it is over (as 2.21.0's own carries).
                     if (made != null && l != null && !l.Offer.Key.IsEmpty) { carries[patient.ID] = (l.Offer, helper); }

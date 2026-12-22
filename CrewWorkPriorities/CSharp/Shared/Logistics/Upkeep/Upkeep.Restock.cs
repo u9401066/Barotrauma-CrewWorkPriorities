@@ -272,7 +272,7 @@ namespace CrewWorkPriorities
             var t = trip;
             if (t == null || t.Bot != bot || t.Item != item) { return; }
             trip = null;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             MarkCarried(t);
             bool arrived = !item.Removed && item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station;
             if (arrived)

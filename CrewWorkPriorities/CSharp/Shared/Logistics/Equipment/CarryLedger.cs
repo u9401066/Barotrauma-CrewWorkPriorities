@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
                     Tidy.Ungive(item);
                 }
                 if (Settings.Off) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (before == taker)
                 {
                     // Moved within the bot (the pockets, loading a gun, into the hands): it keeps its story.
@@ -228,10 +228,10 @@ namespace CrewWorkPriorities
             if (Settings.Off || bot == null || item == null || item.Removed || item.GetRootInventoryOwner() != bot) { return; }
             if (!entries.TryGetValue(item, out var e) || e.Bot != bot)
             {
-                e = new Entry { Item = item, Bot = bot, At = Timing.TotalTime, Taker = "（帶在身上，之後才登記）", Where = item.Container?.Name ?? "身上" };
+                e = new Entry { Item = item, Bot = bot, At = GameClock.Now, Taker = "（帶在身上，之後才登記）", Where = item.Container?.Name ?? "身上" };
                 entries[item] = e;
             }
-            claim.Since = Timing.TotalTime;
+            claim.Since = GameClock.Now;
             e.Claims.RemoveAll(c => c.Owner == claim.Owner);
             e.Claims.Add(claim);
             claimed++;

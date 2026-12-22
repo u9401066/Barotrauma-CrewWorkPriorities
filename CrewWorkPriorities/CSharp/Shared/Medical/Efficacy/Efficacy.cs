@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
             var a = MedicalKnowledge.IntendedFor(health, id, limb, user);
             if (a == null) { return; }
             Record(user, patient, id, a, limb);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int index = a.Prefab.LimbSpecific ? health.GetAfflictionLimb(a)?.HealthIndex ?? limb?.HealthIndex ?? -1 : -1;
             var key = (patient, a.Identifier, index);
             // Given again soon after: the history right before holds that treatment's own drop, not the course, so the
@@ -238,7 +238,7 @@ namespace CrewWorkPriorities
                 doses.Clear();
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, 1.0)) { return; }
             for (int i = doses.Count - 1; i >= 0; i--)
             {

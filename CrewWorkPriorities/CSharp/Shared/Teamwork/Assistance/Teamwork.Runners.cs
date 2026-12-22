@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             if (runner == null) { return 0f; }
             if (HoldsCare(runner, out why)) { return HoldWait; }
             if (!WorldState.IsCaregiver(runner) || patient == null || patient.Removed || patient.IsDead) { return 0f; }
-            if (SurgeonWanted(patient, Timing.TotalTime))
+            if (SurgeonWanted(patient, GameClock.Now))
             {
                 why = "是病人在等的主刀人選";
                 return HoldWait;

@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
                     ? BoardJobs.ChoreAppraisal(bot, state.Borrower.CurrentHull, Weights.Default.DefaultWork, WorkClass.Support)
                     : Appraisal.Blocked("身上沒有能借的或走不開"),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => Settings.Enabled && (loans.ContainsKey((state.Borrower, state.Key)) || Open(state, Timing.TotalTime)),
+                Wanted = () => Settings.Enabled && (loans.ContainsKey((state.Borrower, state.Key)) || Open(state, GameClock.Now)),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
             };
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, LoanJob lj)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var id = (lj.Borrower, lj.Key);
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || loans.ContainsKey(id) || !LenderFits(bot, lj, out var item)) { return null; }
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
             if (!loans.TryGetValue((lj.Borrower, lj.Key), out var loan) || loan.Job == null) { return null; }
             if (!OnTeam(lj.Borrower)) { return "對方不在了"; }
             if (loan.Item.Removed) { return "東西不見了"; }
-            return Timing.TotalTime - loan.Started < Timeout ? null : $"超過 {Timeout:0} 秒";
+            return GameClock.Now - loan.Started < Timeout ? null : $"超過 {Timeout:0} 秒";
         }
 
         /// <summary>
@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
             var id = (lj.Borrower, lj.Key);
             if (!loans.TryGetValue(id, out var loan) || loan.Lender != bot || loan.Job != lj.Job) { return; }
             loans.Remove(id);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!loan.Item.Removed && loan.Item.GetRootInventoryOwner() == lj.Borrower)
             {
                 lent++;

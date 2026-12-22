@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         {
             var bot = __instance.Character;
             if (!Settings.CloseBehind || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (nextLook.TryGetValue(bot, out double next) && now < next) { return; }
             nextLook[bot] = now + LookInterval;
             try

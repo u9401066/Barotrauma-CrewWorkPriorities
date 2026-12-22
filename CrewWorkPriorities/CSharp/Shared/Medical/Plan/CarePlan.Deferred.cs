@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
         private static void FollowUpEnded(Character p, LeaseEnd end)
         {
             if (p == null) { return; }
-            followEnded[p.ID] = Timing.TotalTime;
+            followEnded[p.ID] = GameClock.Now;
             published.Remove(p.ID);
             if (!reached.Remove(p.ID) || end != LeaseEnd.Done || Of(p) is not Plan plan) { return; }
             if (visited.Count > 64) { visited.Clear(); }

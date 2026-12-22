@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.HomeKeepWatch.On || current == null || !current.Live || current.Bot is not Character holder || holder == bot) { return false; }
             if (holder.IsDead || holder.Removed || holder.IsIncapacitated) { return false; }
-            return ShipBusy() || Timing.TotalTime - current.GrantedAt < KeepTenure;
+            return ShipBusy() || GameClock.Now - current.GrantedAt < KeepTenure;
         }
 
         /// <summary>The ship is in combat, flooding or abandoning (the ship mode while it is live, else the old flags).</summary>

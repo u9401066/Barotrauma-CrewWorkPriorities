@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                     if (outer.IsOpen) { outer.TrySetState(false, false, true); }
                     if (inner != null && inner.IsOpen) { inner.TrySetState(false, false, true); }
                     bot.TeleportTo(outward ? Room() : outer.Item.WorldPosition + new Vector2(0f, up ? 350f : -350f));
-                    began = Timing.TotalTime;
+                    began = GameClock.Now;
                     Config.Enabled = !plain;
                     Doorways.Trace = trace && trip == 0;
                     After(1, "home go", () =>
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                             : bot.CurrentHull != null && bot.CurrentHull != chamber && bot.CurrentHull.Submarine == sub;
                         if (!inside && tick < (Each - 3) * 5) { return; }
                         done = true;
-                        double took = Timing.TotalTime - began - 1;
+                        double took = GameClock.Now - began - 1;
                         results.Add(inside ? took : -1);
                         After(2, "home end", () => { if (order != null) { bot.SetOrder(order.GetDismissal(), isNewOrder: true, speak: false); } });
                         After(1.5, "home doors", () =>

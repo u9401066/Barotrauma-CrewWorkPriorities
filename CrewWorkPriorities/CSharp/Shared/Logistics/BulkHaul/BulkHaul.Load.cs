@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         {
             h.Left.Remove(item);
             h.Load.Add(item);
-            h.ProgressAt = Timing.TotalTime;
+            h.ProgressAt = GameClock.Now;
             if (h.Cross) { HomeScope.TagOrigin(item, HomeScope.Origin(item, quiet: true)); }
         }
 
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         {
             foreach (var item in h.Load.Where(i => i.Removed || i.Container != h.Crate).ToList()) { Leave(h, item, "不在箱子裡了"); }
             h.Delivering = h.Load.Count > 0;
-            h.ProgressAt = Timing.TotalTime;
+            h.ProgressAt = GameClock.Now;
         }
 
         /// <summary>

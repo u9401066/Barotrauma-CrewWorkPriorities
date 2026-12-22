@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             if (Withdrawing) { return Leaving(bot) ? "打不過，撤回船上" : null; }
             if (fighters.Count > 1 && SubWatch.IsWatch(bot)) { return "留船值班"; }
             if (trouble || playerThere) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool waited = waitedSince.TryGetValue(bot, out double since);
             if (waited && now - since >= GatherLimit) { return null; }
             float reach = CombatRoles.EngageRange * CombatRoles.EngageRange;

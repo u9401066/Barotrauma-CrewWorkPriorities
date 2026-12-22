@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         /// <summary>Registers this package's sources.</summary>
         private static void RegisterRows()
         {
-            Register(PowerName, 10, () => StationPower.Row(Timing.TotalTime));
+            Register(PowerName, 10, () => StationPower.Row(GameClock.Now));
             Register("氧氣", 20, () => Machines(oxygen: true));
             Register("燃料", 30, () => Machines(oxygen: false));
             Register(StockName, 35, Stock);
@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static HouseRow? Machines(bool oxygen)
         {
-            var b = Refuel.Brief(oxygen, Timing.TotalTime);
+            var b = Refuel.Brief(oxygen, GameClock.Now);
             if (b.Machines == 0) { return null; }
             var kind = oxygen ? Worded.Line("house.row.oxygen", "氧氣") : Worded.Line("house.row.fuel", "燃料");
             var left = float.IsNaN(b.Minutes) ? default : Worded.Line("house.row.left", "，連備用的還能用約 [n] 分鐘", ("n", $"{b.Minutes:0}"));

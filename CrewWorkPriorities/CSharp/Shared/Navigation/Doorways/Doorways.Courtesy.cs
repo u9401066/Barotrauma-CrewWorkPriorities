@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
                 if (!HomeScope.IsHome(__instance.Item.Submarine)) { return; }
                 Changes++;
                 // 2.22.8 (K2, §3.4): who really moved it (only on a change; no allocation).
-                if (Config.IsAuthority) { DoorTouch.Saw(__instance, __instance.IsOpen, Timing.TotalTime); }
+                if (Config.IsAuthority) { DoorTouch.Saw(__instance, __instance.IsOpen, GameClock.Now); }
                 // 2.22.2 (ADDENDUM §7.2): a door of home opened or closed (the path cache and the board's re-solve hear it).
                 // Review fix: only a door the crew couldn't open again when closed (stuck, jammed, no access): an ordinary door
                 // costs vanilla's path no penalty open or closed, and every toggle re-solved the board and dropped the cached
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
                 if (Config.IsAuthority && Restricts(__instance)) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
                 waitSince.Remove(__instance);
                 var by = __instance.lastUser;
-                if (__instance.IsOpen) { opened[__instance] = (by, by == null ? 0 : Side(__instance, by), Timing.TotalTime); }
+                if (__instance.IsOpen) { opened[__instance] = (by, by == null ? 0 : Side(__instance, by), GameClock.Now); }
                 else { opened.Remove(__instance); }
                 if (Trace)
                 {
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             if (user != null && (forceSelectKey || forceUseKey || user.IsKeyHit(InputType.Select) || user.IsKeyHit(InputType.Use)) &&
                 (__instance.GetComponent<Controller>() != null || __instance.GetComponent<Door>() != null))
             {
-                DoorTouch.Pressed(__instance, user, Timing.TotalTime);
+                DoorTouch.Pressed(__instance, user, GameClock.Now);
             }
             if (!forceSelectKey || user == null || !user.IsBot) { return true; }
             try
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                 if (Trace)
                 {
                     var p = Path(user);
-                    Log.Line($"[CWP 艙門] {Timing.TotalTime:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(DoorGate.Pressing ? "，CWP" : "")}）" +
+                    Log.Line($"[CWP 艙門] {GameClock.Now:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(DoorGate.Pressing ? "，CWP" : "")}）" +
                         $"高 {user.WorldPosition.Y - door.Item.WorldPosition.Y:0}，{(p == null ? "沒有路線" : $"目前 #{p.CurrentNode.ID}，下一點 #{p.NextNode?.ID}")} → {why ?? "可以"}", Color.Gray);
                 }
                 if (why == null) { return true; }
@@ -122,18 +122,18 @@ namespace CrewWorkPriorities
                 if (wrong != null && RightButton(user, door, out var wanted) is Item right)
                 {
                     redirected++;
-                    if (Trace || !notes.TryGetValue(wanted, out double nextNote) || Timing.TotalTime >= nextNote)
+                    if (Trace || !notes.TryGetValue(wanted, out double nextNote) || GameClock.Now >= nextNote)
                     {
-                        notes[wanted] = Timing.TotalTime + 30.0;
+                        notes[wanted] = GameClock.Now + 30.0;
                         Log.Line($"[CWP 艙門] {user.Name} 不按 {Label(door)} 的 {__instance.Name}#{__instance.ID}，改按 {Label(wanted)} 的 {right.Name}#{right.ID}", Color.LightGray);
                     }
                     __result = DoorGate.Press(right, user, DoorWriter.Traversal);
                     return false;
                 }
                 if (door.IsOpen) { held++; }
-                if (!notes.TryGetValue(door, out double next) || Timing.TotalTime >= next || Trace)
+                if (!notes.TryGetValue(door, out double next) || GameClock.Now >= next || Trace)
                 {
-                    notes[door] = Timing.TotalTime + 30.0;
+                    notes[door] = GameClock.Now + 30.0;
                     Log.Line($"[CWP 艙門] {user.Name} 先不{(door.IsOpen ? "關" : "開")} {Label(door)}：{why}", Color.LightGray);
                 }
                 __result = false;
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             if (sensor?.Item == null || sensor.Item.Removed || !sensor.TriggersOn(user)) { return null; }
             Vector2 d = user.WorldPosition - (sensor.Item.WorldPosition + sensor.TransformedDetectOffset);
             if (Math.Abs(d.X) <= sensor.RangeX && Math.Abs(d.Y) <= sensor.RangeY) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (door, user);
             if (!sensorWait.TryGetValue(key, out var wait) || now - wait.Last > 2.0) { wait.Since = now; }
             sensorWait[key] = (wait.Since, now);
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
             if (pressed == door.Item || Path(user) is not SteeringPath path || InTheWay(door, user, path)) { return null; }
             if (door.IsOpen)
             {
-                if (passed.TryGetValue((door, user), out double at) && Timing.TotalTime - at < BehindTime) { return null; }
+                if (passed.TryGetValue((door, user), out double at) && GameClock.Now - at < BehindTime) { return null; }
                 // Closing behind itself: one of the nodes it passed last.
                 for (int i = Math.Max(path.CurrentIndex - 4, 0); i < path.CurrentIndex && i < path.Nodes.Count; i++)
                 {
@@ -296,7 +296,7 @@ namespace CrewWorkPriorities
         {
             onPurpose |= DoorGate.Pressing;
             if (!Settings.Enabled || !Settings.Courtesy || door.IsBroken || !Narrow(door)) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (c != closer && Counts(c) && InDoorway(door, c) && harmless?.Invoke(c) != true) { return $"{c.Name} 在門口"; }

@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool CanTreatNow(Character medic, Character patient)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (medic, patient);
             if (canTreat.TryGetValue(key, out var known) && now >= known.At && now - known.At < TreatCacheTime) { return known.Can; }
             if (canTreat.Count > 64) { canTreat.Clear(); }
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (!Active) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (job != null) { Follow(now); }
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.9 (D1, rescueboard retired): the bank decides only for the board; with the board's jobs off it stays vanilla.

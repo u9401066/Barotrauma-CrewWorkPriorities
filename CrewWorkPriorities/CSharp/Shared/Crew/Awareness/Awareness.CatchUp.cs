@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         private static void Slept(Character c)
         {
             if (slept.Count > 64) { foreach (var gone in slept.Keys.Where(k => k.Removed || k.IsDead).ToList()) { slept.Remove(gone); } }
-            slept[c] = Timing.TotalTime;
+            slept[c] = GameClock.Now;
         }
 
         /// <summary>One of them is awake (not unconscious, dead or gone).</summary>

@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (finished) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!started)
             {
                 if (site == null || !WorldState.IsSite(site)) { Finish("要站在沉船、遺跡、信標站或站點裡下這個指令"); return; }
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             target = entity;
             what = text;
             job = objective;
-            jobStarted = Timing.TotalTime;
+            jobStarted = GameClock.Now;
             SiteWork.Log(character, text);
             objective.Completed += () =>
             {

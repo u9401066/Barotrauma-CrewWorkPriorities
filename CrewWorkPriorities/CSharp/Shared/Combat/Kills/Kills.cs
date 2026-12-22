@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             var turret = Weapon(cause, killer, out string with);
             Vector2 from = turret?.Item.WorldPosition ?? killer.WorldPosition;
             float distance = Vector2.Distance(from, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 8C-9: the killer's own last hit gives the distance; long before the death, the wound killed it.
             string late = null;
             double hitAt = now;
@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
 
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Subscribe(now);
             if (streaks.Count == 0 || now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;

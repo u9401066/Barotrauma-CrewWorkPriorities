@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
             bool scans = Examined(c) || Scans(c);
             var need = NeedOf(c, Casualty.Caregiver(c) ?? c, scans, SurgeryFor(downed: false));
             if (need == null) { return null; }
-            if (need.Cause != null && recalls.TryGetValue((c, need.Cause.Identifier), out double until) && Timing.TotalTime < until) { return null; }
+            if (need.Cause != null && recalls.TryGetValue((c, need.Cause.Identifier), out double until) && GameClock.Now < until) { return null; }
             return need;
         }
 

@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             var gap = run.Gap;
             if (bot == null || gap == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool open = !gap.Removed && gap.Open > 0f;
             if (open && run.Method != WeldReach.Method.Foam && WeldReach.FuelOut(bot))
             {

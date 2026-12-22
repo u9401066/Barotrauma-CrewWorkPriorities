@@ -85,8 +85,8 @@ namespace CrewWorkPriorities
         /// <summary>Steps this bot's run (no run: nothing changes).</summary>
         private static (CasualtyState State, bool Changed, bool TimedOut) Step(Character c, CasualtyEvent? ev, string why = null)
         {
-            steppedAt[c.ID] = Timing.TotalTime;
-            return tracker.Step(c.ID, ev, Timing.TotalTime, why);
+            steppedAt[c.ID] = GameClock.Now;
+            return tracker.Step(c.ID, ev, GameClock.Now, why);
         }
 
         /// <summary>The bot's run, begun (on duty) if it has none.</summary>
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         {
             if (!tracker.Has(c.ID))
             {
-                tracker.Begin(c.ID, c.Name, Timing.TotalTime, why);
+                tracker.Begin(c.ID, c.Name, GameClock.Now, why);
                 runners[c.ID] = c;
             }
             tracker.TryGet(c.ID, out var run);
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         {
             SweepRuns();
             var run = RunOf(c, why);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (run.State == CasualtyState.OnDuty && settled.TryGetValue(c.ID, out var back) && now - back.At < trackerSettle && vitality >= back.Vitality - 1f)
             {
                 Flips++;
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool MachineSettled(Character c, bool recovered, float vitality, Triage.Vitals signs)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var run = RunOf(c, "已在後送中");
             if (run.State == CasualtyState.OnDuty) { run = new MachineRun<CasualtyState>(Step(c, CasualtyEvent.Wounded, "已在後送中").State, now); }
             if (run.State != CasualtyState.Settling && !recovered && steppedAt.TryGetValue(c.ID, out double at) && now - at < MachineGap) { return false; }
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         private static bool LightDutyReview(Character c)
         {
             if (tracker == null || !tracker.TryGet(c.ID, out var run) || run.State != CasualtyState.LightDuty) { return false; }
-            if (steppedAt.TryGetValue(c.ID, out double at) && Timing.TotalTime - at < MachineGap) { return false; }
+            if (steppedAt.TryGetValue(c.ID, out double at) && GameClock.Now - at < MachineGap) { return false; }
             var t = Step(c, null);
             if (!t.TimedOut || t.State != CasualtyState.OnDuty) { return false; }
             Journal.Note("傷兵", $"{c.Name} 做輕的工作 {CasualtyMachine.LightTimeout / 60f:0} 分鐘了 → 重新評估（還不對勁就再去醫官那邊看一次）（機制：傷兵狀態機）", always: true);

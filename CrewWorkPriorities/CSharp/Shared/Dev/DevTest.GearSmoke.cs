@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         private static void GearOrdered()
         {
             float gear = Fixes.GearPriority.Value;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var bot in ManagedBots().Where(b => (b.AIController as HumanAIController)?.ObjectiveManager?.CurrentOrder != null))
             {
                 var order = ((HumanAIController)bot.AIController).ObjectiveManager.CurrentOrder;
@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
         /// <summary>S-GE 6: who may armour (= S-CC 3's list) and, for each, the top pick per slot with its gain and walk; never a medic or fixer (IB8).</summary>
         private static void GearFighters()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var bot in ManagedBots())
             {
                 bool yes = CombatGear.ArmourCandidate(bot, out string why);

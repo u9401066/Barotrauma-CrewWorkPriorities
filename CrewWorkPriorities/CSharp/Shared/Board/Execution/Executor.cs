@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
                 // Every call on a bound objective is recorded (also the untouched ones): the smoke check compares the result with
                 // the objective's priority after the whole CalculatePriority (a later postfix overwriting the band shows there).
                 // (Still bound: a strike inside may have ended its leases, and an unbound objective must leave no record behind.)
-                if (isBound && bound.ContainsKey(objective)) { last[objective] = (ruled, changed ? priority : ruled, changed, Timing.TotalTime); }
+                if (isBound && bound.ContainsKey(objective)) { last[objective] = (ruled, changed ? priority : ruled, changed, GameClock.Now); }
                 Perf.End(perf ??= Perf.Part(WorkBoard.PerfApply), started);
             }
             return changed;
@@ -215,7 +215,7 @@ namespace CrewWorkPriorities
         private static void Listen(BoardLease lease)
         {
             var objective = lease.Objective;
-            if (InCurrent(lease.Bot, objective)) { lease.SelectedAt = Timing.TotalTime; }
+            if (InCurrent(lease.Bot, objective)) { lease.SelectedAt = GameClock.Now; }
             lease.Watch = new ObjectiveWatch(lease, objective);
             lease.Watch.Rearm();
         }
@@ -370,7 +370,7 @@ namespace CrewWorkPriorities
             foreach (var pair in history)
             {
                 var l = pair.Value;
-                bool gone = l == null || (!l.Live && (Timing.TotalTime - l.EndedAt > 600.0 || l.Bot == null || l.Bot.Removed || l.Bot.IsDead));
+                bool gone = l == null || (!l.Live && (GameClock.Now - l.EndedAt > 600.0 || l.Bot == null || l.Bot.Removed || l.Bot.IsDead));
                 if (pair.Key.IsCompleted || pair.Key.Abandon || gone) { dead.Add(pair.Key); }
             }
             foreach (var o in dead) { history.Remove(o); }

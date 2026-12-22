@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
             string missing = Missing();
             string decide = Decide(full);
             string buy = BuyWords();
-            var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0} 分" };
+            var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (GameClock.Now - stay.Since) / 60):0} 分" };
             if (full)
             {
                 parts.Add($"值班 {SubWatch.Watcher?.Name ?? "沒有"}");
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
             var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
             if (speaker == null) { return; }
             string text = Lines.Get("harbor.summary", "停靠 [min] 分鐘了，家裡補不到的：[missing]。",
-                ("min", $"{Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0}"), ("missing", missing));
+                ("min", $"{Math.Max(0, (GameClock.Now - stay.Since) / 60):0}"), ("missing", missing));
             Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwpharborsummary", 600f, crew: true);
         }
     }

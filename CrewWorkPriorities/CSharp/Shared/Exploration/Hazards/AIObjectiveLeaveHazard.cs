@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= nextPlan)
             {
                 nextPlan = now + PlanInterval;

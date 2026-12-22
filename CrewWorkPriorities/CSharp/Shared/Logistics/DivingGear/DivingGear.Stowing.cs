@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void StowDeadline(double quietSince)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             SweepWorn(now);
             double deadline = quietSince + Fixes.SuitMinutes.Value * 60.0;
             foreach (var pair in worn)
@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static int WornSince(double since)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             SweepWorn(now);
             int n = 0, late = 0;
             double first = double.PositiveInfinity;
@@ -345,7 +345,7 @@ namespace CrewWorkPriorities
         internal static void DeadlineProblems(List<string> wrong, out int late)
         {
             late = 0;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var pair in worn)
             {
                 if (!PastDeadline(pair.Key, now)) { continue; }

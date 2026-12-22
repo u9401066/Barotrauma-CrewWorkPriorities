@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         /// <summary>From <see cref="SelfRescue.NodePenaltyPostfix"/>: a bot in the water with its goal elsewhere doesn't go in there.</summary>
         internal static bool KeepsOutOf(Character bot, WayPoint node)
         {
-            if (goals.Count == 0 || !Settings.Leave || node?.CurrentHull == null || bot.CurrentHull != null || !goals.TryGetValue(bot, out var goal) || Timing.TotalTime - goal.At > 1.0) { return false; }
+            if (goals.Count == 0 || !Settings.Leave || node?.CurrentHull == null || bot.CurrentHull != null || !goals.TryGetValue(bot, out var goal) || GameClock.Now - goal.At > 1.0) { return false; }
             return WorldState.IsSite(node.Submarine) && node.Submarine != goal.To && (goal.To == null || !goal.To.IsConnectedTo(node.Submarine));
         }
 
@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
                 if (!vanilla)
                 {
                     if (steeredAt.Count > 64) { steeredAt.Clear(); }
-                    steeredAt[bot] = Timing.TotalTime;
+                    steeredAt[bot] = GameClock.Now;
                 }
                 return vanilla;
             }
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             // Not through a wreck or ruin its goal isn't in (vanilla's way "home" led back in through the next hatch).
             if (bot.CurrentHull == null)
             {
-                goals[bot] = (goTo.Target?.Submarine, Timing.TotalTime);
+                goals[bot] = (goTo.Target?.Submarine, GameClock.Now);
                 if (Settings.FollowTrail && FollowOutside(goTo, bot, deltaTime)) { return false; }
             }
             return Trail.GoToAct(goTo, bot, deltaTime);
@@ -175,6 +175,6 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, double> steeredAt = new Dictionary<Character, double>();
 
         /// <summary>CWP steers the bot's go-to right now (within the last 1.5 s): vanilla's missing path isn't the bot's.</summary>
-        internal static bool Steering(Character bot) => bot != null && steeredAt.TryGetValue(bot, out double at) && Timing.TotalTime - at < 1.5;
+        internal static bool Steering(Character bot) => bot != null && steeredAt.TryGetValue(bot, out double at) && GameClock.Now - at < 1.5;
     }
 }

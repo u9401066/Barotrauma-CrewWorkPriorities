@@ -70,9 +70,9 @@ namespace CrewWorkPriorities
         {
             if (!Patients.IsPlayerPatient(p)) { return BedFor(p, null, out _) != null && (KnifeFor(p) != Knife.Here || TimeForBed(p)); }
             // Just brought: the bed's own effect (safesurgery) is a moment away, no operation in place now.
-            if (JobOf(p) is Job there && Timing.TotalTime - there.Arrived < 5.0) { return true; }
+            if (JobOf(p) is Job there && GameClock.Now - there.Arrived < 5.0) { return true; }
             if (Unmovable(p) != null || Decide(p, null, Examined(p), out _) != Decision.Go) { carryDue.Remove(p); return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!carryDue.TryGetValue(p, out double since)) { carryDue[p] = since = now; }
             return now - since < (Coming(p) ? CarryComing : CarryWait);
         }
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool OnTheWay(Character p) =>
             JobOf(p) is { Stage: Stage.Moving } job &&
-            !(job.Carrier == null && ((Patients.IsPlayerPatient(p) && Timing.TotalTime - job.Unclaimed > CarryWait) || (p.IsIncapacitated && !TimeForBed(p))));
+            !(job.Carrier == null && ((Patients.IsPlayerPatient(p) && GameClock.Now - job.Unclaimed > CarryWait) || (p.IsIncapacitated && !TimeForBed(p))));
 
         /// <summary>Seconds until the operating pass looks at a refused patient again: soon for one just brought to a bed (its effect comes in a moment), for a downed player and for whoever is running out of time.</summary>
         private static double LookAgain(Character p, double now) =>

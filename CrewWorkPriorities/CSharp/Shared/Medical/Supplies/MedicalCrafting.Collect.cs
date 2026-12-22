@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
             bool got = !j.Output.Removed && j.Output.GetRootInventoryOwner() == j.Bot;
             if (!got)
             {
-                leftAlone[j.Output] = Timing.TotalTime + ShortRetry;
+                leftAlone[j.Output] = GameClock.Now + ShortRetry;
                 Log.Problem(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 沒取出 {Name(j.Item)}（被別人拿走了，或拿不到）", Color.Orange);
                 return;
             }

@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
             mj.Job = new BoardJob
             {
                 Appraise = (bot, o) => AppraiseMove(bot, mj),
-                Can = bot => !mj.Item.IgnoreByAI(bot) && Storage.MayPut(bot, mj.Item, Timing.TotalTime),
+                Can = bot => !mj.Item.IgnoreByAI(bot) && Storage.MayPut(bot, mj.Item, GameClock.Now),
                 Act = lease => ActMove(lease, mj),
                 Wanted = () => MoveWanted(mj),
                 Ended = (lease, end, why) => MoveEnded(lease, mj, end, why),
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
             if (!mine && (item.Removed || target == null || StockTargets.SpotOf(target.Target, item) != StockTargets.Spot.SubLoose)) { return Appraisal.Blocked("已經收好了"); }
             if (!mine && item.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
             // 2.25.0: the grant's own search (HomeFor) would find nothing for this bot and set the unit aside for everyone.
-            if (!mine && !Storage.MayPut(bot, item, Timing.TotalTime)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
+            if (!mine && !Storage.MayPut(bot, item, GameClock.Now)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
             float seconds = HullChart.Seconds(bot, hull, running: false, out bool exact);
@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
             var home = Storage.HomeFor(item, bot);
             if (home == null || home.Item.Removed || !WorldState.IsCrewSub(home.Item.Submarine))
             {
-                StockTargets.Skip(item, Timing.TotalTime);
+                StockTargets.Skip(item, GameClock.Now);
                 Note($"{bot.Name}：{item.Name} 在船上沒有地方收（{Storage.HomeReason(item)}），5 分鐘內不再搬");
                 return null;
             }
@@ -288,7 +288,7 @@ namespace CrewWorkPriorities
                 Restored(RemedyKind.Move, 1);
                 return;
             }
-            StockTargets.Skip(mj.Item, Timing.TotalTime);
+            StockTargets.Skip(mj.Item, GameClock.Now);
             if (mj.Item.GetRootInventoryOwner() == bot && bot.AIController is HumanAIController ai) { ai.StoreItem(mj.Item); }
             Note($"{bot.Name} 收 {mj.Item.Name} 沒完成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}），5 分鐘內不再搬");
         }

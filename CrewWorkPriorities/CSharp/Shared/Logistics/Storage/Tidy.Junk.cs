@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             var profile = Config.GetProfile(character);
             if (profile == null || character.Inventory is not CharacterInventory inv || character.AIController is not HumanAIController ai) { return new List<Item>(); }
             var kept = Kept(character, profile, Loadout.CarryFor(character, profile), ai, inv, full: false);
-            return CarryLedger.Settings.On ? CarryLedger.Orphans(character, kept, Timing.TotalTime) : OldJunk(character, inv, kept);
+            return CarryLedger.Settings.On ? CarryLedger.Orphans(character, kept, GameClock.Now) : OldJunk(character, inv, kept);
         }
 
         /// <summary>The item the bot's tidying trip is carrying now (null: none).</summary>

@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             if (room == null) { Log("要有一個沒人看得到的房間", Color.Orange); return; }
             string name = blast ? "blast" : "knock";
             // The clue is looked up by when, not where: a hit on the outer wall may count for the room next to it.
-            double start = Timing.TotalTime;
+            double start = GameClock.Now;
             if (blast)
             {
                 // No damage, a little push: harmless, but not a mere sound effect (those aren't heard as explosions).

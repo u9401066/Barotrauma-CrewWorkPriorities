@@ -12,11 +12,11 @@ namespace CrewWorkPriorities
             if (home != null && !subObjectives.Contains(home)) { home = null; }
             if (home == null)
             {
-                homeHull = Timing.TotalTime < homeRetry ? null : PickHome();
+                homeHull = GameClock.Now < homeRetry ? null : PickHome();
                 if (homeHull == null)
                 {
                     // Nowhere livable aboard right now (no air, flooded): find safety decides; look again in a while.
-                    if (Timing.TotalTime >= homeRetry) { homeRetry = Timing.TotalTime + 10.0; }
+                    if (GameClock.Now >= homeRetry) { homeRetry = GameClock.Now + 10.0; }
                     noHome = true;
                     JobDone();
                     return;

@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
         {
             bool trends = Efficacy.On;
             if (!On && !trends) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, 1.0)) { return; }
             bool rows = On && MedicalKnowledge.HasWatchRows;
             if (!rows && !trends) { return; }
@@ -218,7 +218,7 @@ namespace CrewWorkPriorities
             if (a == null) { return null; }
             if (tracks.TryGetValue(a, out var t)) { return t; }
             if (!On || !Patient(patient) || a.Strength <= 0f || MedicalKnowledge.WatchRow(a.Identifier) is not Row row) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             tracks[a] = t = new Track { Patient = patient, Row = row };
             Sample(t, now, a.Strength);
             Evaluate(t, a, now, Exempt(patient));
@@ -230,7 +230,7 @@ namespace CrewWorkPriorities
         /// samples kept here; NaN when it isn't sampled or the history is shorter (Efficacy's natural course before a treatment).
         /// </summary>
         internal static float TrendOf(Affliction a, double span) =>
-            a != null && tracks.TryGetValue(a, out var t) ? Rate(t.Samples, Timing.TotalTime, span) : float.NaN;
+            a != null && tracks.TryGetValue(a, out var t) ? Rate(t.Samples, GameClock.Now, span) : float.NaN;
 
         /// <summary>
         /// This affliction is being watched: nothing is given for it now. <paramref name="user"/> (may be null): a rescuer
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
         {
             if (patient == null || a == null || row == null) { return false; }
             var t = TrackOf(patient, a);
-            float rate = t == null ? float.NaN : Rate(t.Samples, Timing.TotalTime, Span);
+            float rate = t == null ? float.NaN : Rate(t.Samples, GameClock.Now, Span);
             return Minor(a.Strength, row.Turns, rate, Settings.Rise / 60f, SecondsTo(a.Strength, rate, row.Turns), row.Within,
                 MedicalKnowledge.WatchUnless(row, patient.CharacterHealth), t?.GaveUp == true);
         }

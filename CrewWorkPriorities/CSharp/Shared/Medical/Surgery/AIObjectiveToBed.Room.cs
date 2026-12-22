@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool Critical()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= nextCritical)
             {
                 nextCritical = now + 1.0;
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
             if (medic == null) { return null; }
             if (onClock || Critical())
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (medic != medicSeen || now >= nextKitLook)
                 {
                     (medicSeen, nextKitLook) = (medic, now + 1.0);
@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
         /// <summary>The stretcher's step: grip, drag to the deep point, let go inside.</summary>
         private void RoomAct()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool holding = character.SelectedCharacter == Patient;
             if (wasHolding && !holding && ++roomLostGrips > MaxLostGrips)
             {
@@ -243,12 +243,12 @@ namespace CrewWorkPriorities
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    if (character.SelectedCharacter == Patient && double.IsNaN(arrivedAt)) { arrivedAt = Timing.TotalTime; }
+                    if (character.SelectedCharacter == Patient && double.IsNaN(arrivedAt)) { arrivedAt = GameClock.Now; }
                 },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    nextGoTo = Timing.TotalTime + RetryDelay;
+                    nextGoTo = GameClock.Now + RetryDelay;
                     if (++roomGoToFailures >= MaxGoToFailures) { RoomFinish(false); }
                 });
         }

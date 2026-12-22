@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         internal static int SpunOut => spinOut.Count;
 
         /// <summary>The items left out of vanilla's cleanup for spinning (the smoke check asks the filter about them).</summary>
-        internal static IEnumerable<Item> SpunOutItems => spinOut.Where(p => Timing.TotalTime < p.Value).Select(p => p.Key);
+        internal static IEnumerable<Item> SpunOutItems => spinOut.Where(p => GameClock.Now < p.Value).Select(p => p.Key);
 
         /// <summary>Round start (from Reset).</summary>
         private static void ResetHarbor()
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
                 }
                 if (!Watching()) { return; }
                 attempts.Remove(attempt);
-                attempts.Add(attempt, new Attempt { Started = Timing.TotalTime, Container = item.Container, At = item.WorldPosition });
+                attempts.Add(attempt, new Attempt { Started = GameClock.Now, Container = item.Container, At = item.WorldPosition });
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupStart", e); }
         }
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
                 if (__instance is not AIObjectiveCleanupItem attempt || !attempts.TryGetValue(attempt, out var start)) { return; }
                 attempts.Remove(attempt);
                 var item = attempt.item;
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (item == null || item.Removed || !Watching() || now - start.Started > SpinWindow) { return; }
                 if (item.GetRootInventoryOwner() is Character || item.Container != start.Container || Vector2.Distance(item.WorldPosition, start.At) > SpinMove) { return; }
                 int count = spins.TryGetValue(item, out var s) && now - s.Last < SpinChain ? s.Count + 1 : 1;
@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
         internal static bool HarborRefuses(Item item, Character character)
         {
             if (item == null || character == null || !character.OnOurTeam() || !Watching()) { return false; }
-            if (spinOut.TryGetValue(item, out double until) && Timing.TotalTime < until) { return true; }
+            if (spinOut.TryGetValue(item, out double until) && GameClock.Now < until) { return true; }
             if (CleanupCrateHome(item, character)) { return true; }
             return !TakeGate.May(item, character, Audit.Mechanism.Harbor);
         }
@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
         private static bool CleanupCrateHome(Item item, Character character)
         {
             if (!Fixes.CleanupCrates.On || item.Container is not Item crate || !crate.HasTag(Tags.AllowCleanup)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (crateHome.TryGetValue(item, out var known) && now < known.Until) { return known.Refuse; }
             var home = Storage.HomeFor(item, character);
             bool refuse = home == null || home.Item == crate;

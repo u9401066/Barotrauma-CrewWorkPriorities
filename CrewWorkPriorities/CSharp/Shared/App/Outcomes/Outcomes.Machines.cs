@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             if (BotStates.Ticks == 0) { return ""; }
             var m = BotStates.Machine;
             return $"名冊：狀態機 {m.Count} 人；等候(dwell) 擋下 {m.Blocked} 次；與舊判斷不一致 {BotStates.Disagreements} 次（比舊的鬆 {BotStates.Looser}）；" +
-                $"超過觀察時限 {m.PastHorizon(Barotrauma.Timing.TotalTime)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次";
+                $"超過觀察時限 {m.PastHorizon(GameClock.Now)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次";
         }
 
         /// <summary>
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         internal static int Unreported()
         {
             if (invariantTicks == 0) { return 0; }
-            double now = Barotrauma.Timing.TotalTime;
+            double now = GameClock.Now;
             var late = new List<MachineLate>();
             MachineWatch.Overdue(now, late);
             violated.TryGetValue("I2", out var said);

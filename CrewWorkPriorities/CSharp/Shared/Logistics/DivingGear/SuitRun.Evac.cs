@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
             }
             // 2.22.3 recheck (r4b-1): a risky way is judged again every RiskAgain s and for a new destination until the bot starts
             // (a fire put out or a crawler gone no longer keeps the old rules for the whole episode).
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!e.Started && e.Dest != null && (!e.Risky || e.Dest != e.RiskyDest || now - e.RiskyAt >= RiskAgain))
             {
                 bool risky = WayRisky(c, e.Dest, out string risk);

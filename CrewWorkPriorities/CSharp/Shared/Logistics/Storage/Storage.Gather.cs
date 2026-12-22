@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
         internal static void Update()
         {
             StepHarbor();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 2.22.7 (K2): the zones' room every 30 s; the moves end through their board jobs (Storage.Board.cs: Closed).
             StepRoom(now);
             DropStale(now);

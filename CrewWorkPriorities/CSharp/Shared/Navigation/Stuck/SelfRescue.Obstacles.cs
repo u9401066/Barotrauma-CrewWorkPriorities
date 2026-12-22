@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             var item = FindObstacle(character, ai, out _);
             if (item == null) { return null; }
             // Can't pick it up itself (hands full, no room): a crewmate comes and carries it off.
-            return FloorSweep.Clear(character, item, Timing.TotalTime) ?? Teamwork.RequestClear(character, item);
+            return FloorSweep.Clear(character, item, GameClock.Now) ?? Teamwork.RequestClear(character, item);
         }
 
         /// <summary>

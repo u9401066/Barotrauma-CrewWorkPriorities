@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool WeldToolsAboard()
         {
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second == weldToolsAt) { return weldTools; }
             weldToolsAt = second;
             weldTools = false;
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
         {
             if (bot == null || hull == null || !handOf.TryGetValue(bot, out var hand)) { return false; }
             if (!hand.Welds || (boardUrgent && hand.Medic)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool anyOffer = false;
             foreach (var pair in offered)
             {

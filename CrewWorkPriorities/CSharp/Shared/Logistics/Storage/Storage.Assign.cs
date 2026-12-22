@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static int Assign(Box box, List<StoreKind> kinds, string who, out string stays)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             for (int k = 0; k < KindIds.Length; k++)
             {
                 var kind = (StoreKind)k;
@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
                 plans.Remove((box.Place, kind));
             }
             Unmark(box.Item);
-            LookAgain(Timing.TotalTime);
+            LookAgain(GameClock.Now);
             Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家取消指定：{Where(box)}（{who}）→ 照平常收", Color.LightBlue);
             return true;
         }
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
         private static Box CabinetAt(Character player, out string answer)
         {
             answer = null;
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             if (player.SelectedItem is Item open && open.GetComponent<ItemContainer>() != null)
             {
                 if (boxes.TryGetValue(open.RootContainer ?? open, out var opened)) { return Fixed(opened, ref answer); }
@@ -230,7 +230,7 @@ namespace CrewWorkPriorities
                 tell(Lines.Get("storage.cab.off", "分區收納關著，指定了也沒有用。"));
                 return;
             }
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             if (listWords.Contains(text)) { tell(ListText()); return; }
             if (wrongWords.Contains(text)) { tell(WrongText()); return; }
             var kinds = new List<StoreKind>();

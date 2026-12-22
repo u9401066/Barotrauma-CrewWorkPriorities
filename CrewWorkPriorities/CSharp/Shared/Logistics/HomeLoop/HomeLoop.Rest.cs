@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
         {
             if (!Resting || !Fixes.HomeRest.On || Mode != HomeMode.Docked || bot == null || !Config.IsManagedBot(bot) || SubWatch.IsWatch(bot)) { return null; }
             if (Submarine.MainSub == null) { return null; }
-            return ProfileRoom(bot) ?? DockRoom(Timing.TotalTime);
+            return ProfileRoom(bot) ?? DockRoom(GameClock.Now);
         }
 
         /// <summary>The rest step: the empty clock, the rest begun (said once) when it has run &lt;HomeFixes restafter&gt; s, ended by any work.</summary>

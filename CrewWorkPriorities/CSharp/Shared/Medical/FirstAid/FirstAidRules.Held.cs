@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
                 patient.selectedBy = null;
                 __state = holder;
                 if (!down) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (heldSaid.TryGetValue(patient, out double said) && now - said < 60.0) { return; }
                 if (heldSaid.Count > 64) { heldSaid.Clear(); }
                 heldSaid[patient] = now;

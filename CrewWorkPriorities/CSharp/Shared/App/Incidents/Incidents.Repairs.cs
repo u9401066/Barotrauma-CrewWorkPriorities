@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             if (fixers.Count > 0) { parts.Add($"維修人員：{string.Join("；", fixers.Select(f => $"{f.Bot.Name} 在做 {Busy(f.Manager)}"))}"); }
 
             string key = string.Join("|", keyParts);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - repairLoggedAt < (key == repairKey ? RepairRepeat : SummaryInterval)) { return; }
             Log($"維修概況：{string.Join("｜", parts)}");
             repairKey = key;

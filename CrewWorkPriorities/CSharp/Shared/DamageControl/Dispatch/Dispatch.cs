@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
                 ToVanilla();
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var crew = Crew(out int occupied, out bool urgentPatient);
             Remember(crew, urgentPatient);
             // The reactor's hand gets its job only if it can be given one; otherwise the job is open (else nobody could take it).
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
         /// <summary>Someone of the crew needs urgent care (worked out at most twice a second).</summary>
         private static bool UrgentPatient()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - urgentAt < 0.5) { return urgentNow; } // R20 hold: the urgent-patient answer's half-second cache age
             urgentAt = now;
             return urgentNow = Character.CharacterList.Any(c => c.IsHuman && !c.IsDead && c.OnOurTeam() && Patients.IsUrgentPatient(c));

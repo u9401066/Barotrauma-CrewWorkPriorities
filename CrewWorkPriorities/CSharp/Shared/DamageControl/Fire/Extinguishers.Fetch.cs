@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         internal static float FetchSeconds(Character bot, Hull fire, bool running)
         {
             if (bot == null || fire == null) { return float.PositiveInfinity; }
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second != fetchSecond)
             {
                 fetchSecond = second;

@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             var ours = RunOf(d);
             if (d.IsActive && ours == null) { return "拆解機在拆別的東西"; }
             if (d.InputContainer.Inventory.AllItems.Any(i => ours?.Pieces.ContainsKey(i) != true)) { return "拆解機裡有別人的東西"; }
-            if (ours?.Started == true && !d.IsActive && !d.InputContainer.Inventory.IsEmpty() && PlayerTouch.Since(d.Item, Timing.TotalTime) < Fixes.PlayerHold.Value) { return "玩家剛關掉拆解機"; }
+            if (ours?.Started == true && !d.IsActive && !d.InputContainer.Inventory.IsEmpty() && PlayerTouch.Since(d.Item, GameClock.Now) < Fixes.PlayerHold.Value) { return "玩家剛關掉拆解機"; }
             return FreeSlots(d.OutputContainer.Inventory) == 0 ? "拆解機的輸出格滿了" : null;
         }
 
@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             if (Empties.AtMachine(d.Item, bot) is Character user) { return $"{user.Name} 在用拆解機"; }
             if (d.InputContainer.Inventory.AllItems.Any(i => !r.Pieces.ContainsKey(i))) { return "拆解機裡有別人的東西"; }
             StartLoad(r, bot);
-            h.ProgressAt = Timing.TotalTime;
+            h.ProgressAt = GameClock.Now;
             return d.IsActive || d.InputContainer.Inventory.IsEmpty() ? null : "拆解機啟動不了";
         }
 
@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             h.Load.Remove(item);
             claims.Remove(item);
             h.Done++;
-            h.ProgressAt = Timing.TotalTime;
+            h.ProgressAt = GameClock.Now;
         }
 
         /// <summary>A piece is left out of the haul (someone took it, out of reach, refused): everyone's again.</summary>
@@ -275,7 +275,7 @@ namespace CrewWorkPriorities
         private static void StowOutput(Deconstructor d)
         {
             if (d.OutputContainer == null || FreeSlots(d.OutputContainer.Inventory) > 0) { return; }
-            Empties.StowOutput(d.OutputContainer.Inventory.AllItems.Where(o => TakeGate.Judge(o) == PlayerFirstVerdict.Free).ToList(), Timing.TotalTime);
+            Empties.StowOutput(d.OutputContainer.Inventory.AllItems.Where(o => TakeGate.Judge(o) == PlayerFirstVerdict.Free).ToList(), GameClock.Now);
         }
     }
 }

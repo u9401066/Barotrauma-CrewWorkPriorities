@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         internal static int IsolatedCount => isolations.Count;
 
         /// <summary>Isolate's record (before its line and its lease ends); <see cref="WorkKind.None"/>: the whole board (Compute's strikes).</summary>
-        private static void NoteIsolated(WorkKind kind, string why) => isolations.Add((kind, why ?? "", Timing.TotalTime));
+        private static void NoteIsolated(WorkKind kind, string why) => isolations.Add((kind, why ?? "", GameClock.Now));
 
         /// <summary>A lease ended Isolated (Leases.End): its kind must not read on any more.</summary>
         internal static void NoteIsolatedEnd(WorkKind kind)

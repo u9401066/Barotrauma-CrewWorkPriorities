@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
                 Log.Detail(LogArea.Damage, $"[CWP 撤離] {label} 關上後被玩家 {by.Name} 打開 → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
                 return false;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!pressure)
             {
                 Log.Detail(LogArea.Damage, $"[CWP] 關門隔艙：{label} 關上後又被打開（{by.Name}）→ {DroppedCooldown:0} 秒後再關", Color.LightBlue);

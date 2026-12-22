@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             /// <summary>A new frame when the game time or the driver's count changed: the last one is judged (after the warm-up).</summary>
             private static void Roll()
             {
-                double now = Barotrauma.Timing.TotalTime;
+                double now = GameClock.Now;
                 if (now == frameTime && serial == frameSerial) { return; }
                 if (warm && frameTicks > 0)
                 {

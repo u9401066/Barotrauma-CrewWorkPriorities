@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             }
             if (!liveRun) { Log($"  原處記號：{tagged} 件帶著記號"); }
             Check("哨站氧氣瓶：找到哨站後，帶記號而放錯邊的東西都記回原處", unrecorded.Count == 0, Few(unrecorded));
-            var late = Empties.BackOverdue(Timing.TotalTime, 30.0);
+            var late = Empties.BackOverdue(GameClock.Now, 30.0);
             Check("哨站氧氣瓶：借放在另一處、已充滿超過 30 秒而有人有空的，都在帶回", late.Count == 0, Few(late));
         }
 
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
             }
             if (dead.Count > 0) { Log($"  放在不會充的架子上的：{Few(dead)}"); }
             // Each spent one on a dead shelf is on the routine's list (it is taken off or its reason said), unless it waits after a failed trip.
-            var listed = new HashSet<Item>(Empties.Survey(Timing.TotalTime).Select(x => x.Item));
+            var listed = new HashSet<Item>(Empties.Survey(GameClock.Now).Select(x => x.Item));
             var unseen = Item.ItemList.Where(i => !i.Removed && i.Container != null && HomeScope.IsHome(i.Submarine) && Storage.IsRefillable(i, out bool b) &&
                 Storage.IsRefillerKind(i.Container, b) && !Storage.RefillerWorks(i.Container) && i.ConditionPercentage < Storage.RefillTripBelow && !listed.Contains(i) && !i.Illegitimate && !Empties.Waiting(i))
                 .Select(EmptyLabel).ToList();
@@ -264,7 +264,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SurveySmoke()
         {
-            var list = Empties.Survey(Timing.TotalTime);
+            var list = Empties.Survey(GameClock.Now);
             var anyBot = Character.CharacterList.Where(c => c.IsBot && !c.IsDead && !c.Removed && Config.IsManagedBot(c) && c.CurrentHull != null && HomeScope.IsAtHome(c))
                 .OrderBy(c => WorldState.IsCrewSub(c.Submarine) ? 0 : 1).FirstOrDefault();
             if (anyBot == null)

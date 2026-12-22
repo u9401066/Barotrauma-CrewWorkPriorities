@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
         private static void Run(bool rotate, bool all)
         {
             if (!Audit.On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextTick, now, TickGap)) { return; }
             if (!startSaid) { SayStart(force: false); }
             long started = Perf.Begin();

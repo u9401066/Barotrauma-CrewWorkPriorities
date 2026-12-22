@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             if (!ChoreBoard.Able(bot) || ManagerOf(bot) is not AIObjectiveManager manager || !Ready(bot, manager)) { return Appraisal.Blocked("手上沒空或不在家"); }
             if (o.Scanners)
             {
-                var (scanner, _) = HealthScanner.NextSpare(bot, Timing.TotalTime);
+                var (scanner, _) = HealthScanner.NextSpare(bot, GameClock.Now);
                 return scanner == null ? Appraisal.Blocked("沒有要換的備用掃描器") : ChoreBoard.Trip(bot, null, (scanner.RootContainer ?? scanner).CurrentHull, WorkClass.Upkeep);
             }
             if (o.Owner != null) { return bot == o.Owner ? ChoreBoard.Trip(bot, null, bot.CurrentHull, WorkClass.Upkeep) : Appraisal.Blocked("是別人身上的"); }
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         private static Actuation Act(Offered o, BoardLease lease)
         {
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (job != null || bot == null || !ChoreBoard.On || ManagerOf(bot) is not AIObjectiveManager manager || !Ready(bot, manager)) { return null; }
             Item gear = o.Gear, spent;
             bool battery;
@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
             var current = job;
             if (current == null || current.Lease != lease) { return; }
             double limit = current.Objective.Swapped && !current.Objective.IsCompleted ? JobTimeout + ReturnTimeout : JobTimeout;
-            Finish(current, ManagerOf(current.Bot), false, limit, Timing.TotalTime);
+            Finish(current, ManagerOf(current.Bot), false, limit, GameClock.Now);
         }
 
         /// <summary>A bot's objective manager (null: not a human AI).</summary>

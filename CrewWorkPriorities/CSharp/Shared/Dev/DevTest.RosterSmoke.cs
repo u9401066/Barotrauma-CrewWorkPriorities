@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void ClaimLeasesSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // A member or a door job is added and its lease asked for in the same refresh, so neither has a grace (an age of 0
             // would excuse every bot and the check could never fail); a fire team held on after the last flame asks only for the
             // offers it had (a team kept from before the claims were switched on has none: excused while nothing burns).

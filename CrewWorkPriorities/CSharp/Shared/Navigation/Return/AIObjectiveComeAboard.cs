@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         public override bool KeepDivingGearOn => true;
         public override bool ForceRun => true;
 
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         private readonly HashSet<Hull> bad = new HashSet<Hull>();
         private AIObjectiveGoTo goTo;
         private Hull target;
@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 return Priority;
             }
-            if (Timing.TotalTime - started > Timeout && !AtHome())
+            if (GameClock.Now - started > Timeout && !AtHome())
             {
                 Abandon = true;
                 Priority = 0f;
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 insideSince = double.NaN;
                 return false;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (double.IsNaN(insideSince)) { insideSince = now; }
             if (!Trail.Settings.Settle || Settled(character.CurrentHull) || now - insideSince > SettleLimit) { return true; }
             // Asked every frame: whether any proper room is left is looked at once a second.
@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
         public override bool CheckObjectiveState()
         {
             if (!Done()) { return false; }
-            double inside = double.IsNaN(insideSince) ? 0.0 : Timing.TotalTime - insideSince;
+            double inside = double.IsNaN(insideSince) ? 0.0 : GameClock.Now - insideSince;
             Log.Line($"[CWP 回船] {character.Name} 回到{(WorldState.IsCrewSub(character.Submarine) ? "船" : "哨站")}內（{character.CurrentHull.DisplayName.Value}" +
                 $"{(Settled(character.CurrentHull) ? "" : "，沒有可以待的房間，就停在這裡")}{(inside >= 1.0 ? $"，進來後再走了 {inside:0} 秒" : "")}）", Color.LightGreen);
             return true;

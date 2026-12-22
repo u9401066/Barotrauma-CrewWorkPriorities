@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Appraise = (bot, o) => Appraise(bot, r, p),
                 Act = lease => Act(lease, r, p),
-                Wanted = () => r.Pending == p ? PendingValid(r, Timing.TotalTime) : Running(r, p),
+                Wanted = () => r.Pending == p ? PendingValid(r, GameClock.Now) : Running(r, p),
                 Closed = (bot, cause, why) => Closed(r, p, cause, why),
                 Group = "戰備",
             };
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation Act(BoardLease lease, GearRecord r, PendingTrip p)
         {
-            if (r.Pending != p || !PendingValid(r, Timing.TotalTime)) { return null; }
+            if (r.Pending != p || !PendingValid(r, GameClock.Now)) { return null; }
             var bot = lease?.Bot ?? r.Bot;
             var manager = ManagerOf(bot);
             if (bot != r.Bot || manager == null) { return null; }
@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                 if (p.Fetch) { r.AbortWhy ??= "工作板：加不進去"; }
                 return null;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             p.Then(now);
             return new Actuation
             {

@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         private static void Pump()
         {
             if (Querying || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now != frameAt)
             {
                 frameAt = now;
@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
         private static Character Representative(byte cls)
         {
             Character best = null;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var bot in Roster.Bots)
             {
                 if (bot == null || bot.Removed || bot.IsDead || bot.IsIncapacitated || bot.CurrentHull == null || !Config.IsManagedBot(bot)) { continue; }

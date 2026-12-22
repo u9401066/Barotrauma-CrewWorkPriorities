@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void HomePortSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             HomeModeCheck(now);
             HomeKindsCheck();
             HomeBacklogCheck();

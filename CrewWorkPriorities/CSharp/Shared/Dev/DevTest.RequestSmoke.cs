@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
         private static void RequestsCheck()
         {
             if (!Fixes.Requests.On) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var all = PlayerRequests.Requests().ToList();
             if (all.Count == 0) { return; }
             var late = all.Where(r => (double.IsNaN(r.RepliedAt) ? now : r.RepliedAt) - r.AskedAt > 3.0).Select(r => $"#{r.Serial} {r.Player} {r.Words}").ToList();

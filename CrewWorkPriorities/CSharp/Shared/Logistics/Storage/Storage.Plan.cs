@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Plan PlanFor(HomePlace place, StoreKind kind, Item sample)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (plans.TryGetValue((place, kind), out var plan))
             {
                 bool mainGone = plan.Main != null && (plan.Main.Item.Removed || !boxes.ContainsKey(plan.Main.Item));
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
         /// <summary>The player picks a kind's main cabinet (cwp_storage home &lt;kind&gt; &lt;item id&gt;), or lets it be chosen again ("auto").</summary>
         private static string SetHome(StoreKind kind, string target)
         {
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             var tag = HomeTag(kind);
             if (string.Equals(target, "auto", StringComparison.OrdinalIgnoreCase))
             {
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
             // 2.22.1: a player's main cabinet: the surplus never takes from it (Harbor), saved with the sub like the kind's tag.
             if (!item.HasTag(PlayerHomeTag)) { item.AddTag(PlayerHomeTag); }
             plans.Remove((chosen.Place, kind));
-            LookAgain(Timing.TotalTime);
+            LookAgain(GameClock.Now);
             Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）→ {Where(chosen)}（玩家指定）", Color.LightBlue);
             return $"[CWP] {KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）的主櫃改成 {Where(chosen)}";
         }

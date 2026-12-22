@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
         private void ActSuit()
         {
             ClearJobs(Job.Suit);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (suitUp != null && !subObjectives.Contains(suitUp)) { suitUp = null; }
             if (suitUp != null && now - suitStarted > SuitLimit)
             {

@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             // 2.22.6 review (supplies-2): the made remedy goes into the pocket of the one who takes it out, and nothing hands it
             // on in a fight (lending waits for calm): only a bot that may treat the patient takes it out.
             if (output != null && !Patients.MayTreatAtAll(bot, true)) { return Appraisal.Blocked("取出的藥要由能治的人拿"); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float craft = 0f;
             if (output == null)
             {
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         private static Actuation ActCrisis(BoardLease lease, Character p, Identifier remedy, Stake stake)
         {
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!OnBoard || job != null || p.IsDead || p.Removed || bot?.AIController is not HumanAIController ai) { return null; }
             crisisFabs ??= Fabrication.Machines().Fabs;
             var output = OutputOf(remedy, out var machine, now);

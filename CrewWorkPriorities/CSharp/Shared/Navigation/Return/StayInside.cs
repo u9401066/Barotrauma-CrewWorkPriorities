@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         private static void Tick(AIObjectiveManager manager, Character bot)
         {
             if (!Config.IsAuthority || !Config.Enabled) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Refresh(now);
             if (!open || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated || (bot.Submarine != null && !HomeScope.IsHome(bot.Submarine)))
             {
@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Review combat-4: a craft that doesn't hold the window (no working turret, or settled) is skipped in the search (APPROX: A-8.12).</summary>
-        private static readonly Func<Submarine, bool> Quiet = sub => !Armed(sub) || Settled(sub, Timing.TotalTime) != null;
+        private static readonly Func<Submarine, bool> Quiet = sub => !Armed(sub) || Settled(sub, GameClock.Now) != null;
 
         /// <summary>The craft carries a turret that still works (looked up once per craft and round).</summary>
         private static bool Armed(Submarine craft)
@@ -270,7 +270,7 @@ namespace CrewWorkPriorities
         {
             if (IncidentBook.State(IncidentKind.EnemyVessel, craft.ID) is not (IncidentState.Contained or IncidentState.Recovered or IncidentState.Closed)) { return null; }
             if (!turrets.TryGetValue(craft, out var list)) { return null; }
-            float clock = (float)Timing.TotalTimeUnpaused;
+            float clock = (float)GameClock.Now;
             for (int i = 0; i < list.Count; i++)
             {
                 var item = list[i];

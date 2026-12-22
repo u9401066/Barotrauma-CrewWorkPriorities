@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
                 length += Vector2.Distance(at, p);
                 at = p;
             }
-            ways[bot] = new Way { Sub = bot.Submarine, Points = points, Until = Timing.TotalTime + 2.0 + length * TimePerMetre };
+            ways[bot] = new Way { Sub = bot.Submarine, Points = points, Until = GameClock.Now + 2.0 + length * TimePerMetre };
             return $"繞過擋住的邊緣（{points.Count} 段、{length:0.0} 公尺）";
         }
 
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
         internal static bool Steer(Character bot, float deltaTime)
         {
             if (ways.Count == 0 || !ways.TryGetValue(bot, out var way)) { return false; }
-            if (bot.Submarine != way.Sub || Timing.TotalTime > way.Until || !bot.AnimController.InWater || bot.IsIncapacitated ||
+            if (bot.Submarine != way.Sub || GameClock.Now > way.Until || !bot.AnimController.InWater || bot.IsIncapacitated ||
                 bot.AIController is not HumanAIController ai)
             {
                 ways.Remove(bot);

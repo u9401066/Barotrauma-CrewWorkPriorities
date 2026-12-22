@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false,
                 // A spent magazine keeps the ammo tag: only ones that still shoot.
-                ItemFilter = i => MayFetch(i, info, bot) && (!hurry || LateFor(bot, i, Timing.TotalTime) == null)
+                ItemFilter = i => MayFetch(i, info, bot) && (!hurry || LateFor(bot, i, GameClock.Now) == null)
             };
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, DrawCond));
             if (state == null)
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         public static float AmmoSupply(WeaponInfo info, Character bot)
         {
             if (info == null || info.Ammo.Length == 0) { return float.MaxValue; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (supplyCache.TryGetValue((info.Prefab, bot), out var hit) && now - hit.Time < SupplyCacheTime) { return hit.Units; }
             float units = 0f;
             foreach (var item in AmmoAboard(info, now))

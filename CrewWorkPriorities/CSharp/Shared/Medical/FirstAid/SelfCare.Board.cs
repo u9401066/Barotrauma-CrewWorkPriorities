@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (!WorkBoard.Active) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (advised.TryGetValue(c, out double last) && now - last < 1.0) { return; }
             if (advised.Count > 64) { advised.Clear(); }
             advised[c] = now;

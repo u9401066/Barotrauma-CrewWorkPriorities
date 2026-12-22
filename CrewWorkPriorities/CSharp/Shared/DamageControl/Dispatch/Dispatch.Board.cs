@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         private static bool PresentOnBoard(BoardLease lease)
         {
             if (lease?.Bot == null) { return false; }
-            if (Actuator.Of(lease) is Actuator.ActRun run) { return ActingOnRun(lease, run.Objective, Timing.TotalTime); }
+            if (Actuator.Of(lease) is Actuator.ActRun run) { return ActingOnRun(lease, run.Objective, GameClock.Now); }
             return duties.ContainsKey(lease.Bot) && DutyObjective((lease.Bot.AIController as HumanAIController)?.ObjectiveManager, lease.Bot) != null;
         }
 
@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
             if (boardUrgent && hand.Medic) { return Appraisal.Blocked("有人急需治療（醫護先顧傷患）"); }
             if (!Qualifies(hand, d.Job)) { return Appraisal.Blocked(d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
             float method = float.NaN;
-            string why = FailMemory.Holds(bot, offer.Key, Timing.TotalTime) ?? Denied(bot, d, out method);
+            string why = FailMemory.Holds(bot, offer.Key, GameClock.Now) ?? Denied(bot, d, out method);
             if (why != null) { return Appraisal.Blocked(why); }
             // 2.22.2 review fix (A7): running for Life and Ship duties; the hard rules block as in the board's shared appraisal.
             bool running = d.Offer.Stake.Layer != Layer.Rest, exact = false;

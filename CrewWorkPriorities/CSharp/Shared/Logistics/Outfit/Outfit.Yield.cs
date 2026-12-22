@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
         {
             if (item == null || other == null || keeping || Fighter(other, out _)) { return null; }
             RatingRound();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
             return kept.TryGetValue(item, out var fighter) && fighter != other && !fighter.Removed && !fighter.IsDead ? fighter : null;
         }
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             var slot = CombatSlot(item);
             if (slot == InvSlotType.None || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { return null; }
             RatingRound();
-            double at = Timing.TotalTime;
+            double at = GameClock.Now;
             if (at - keptAt >= KeptInterval) { RefreshKept(at); }
             foreach (var f in Character.CharacterList)
             {

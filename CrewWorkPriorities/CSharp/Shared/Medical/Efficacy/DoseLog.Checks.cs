@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             string line = $"[CWP 給藥] 檢查({check}){CheckNames[check]}：{why} ← {quoted ?? "（這個病人沒有給藥紀錄）"}";
             if (lastWrong.Count >= 8) { lastWrong.RemoveAt(0); }
             lastWrong.Add(line);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (check, patient, item);
             if (printed.TryGetValue(key, out double at) && now - at < PrintEvery && now >= at) { return; }
             if (printed.Count > 256) { printed.Clear(); }

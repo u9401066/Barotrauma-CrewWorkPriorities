@@ -297,7 +297,7 @@ namespace CrewWorkPriorities
                     else if (!Risk.WithinCap(ship ? WorkClass.Ship : WorkClass.Upkeep, risk, lives, Weights.Default, out string capped)) { why = capped ?? "太危險"; }
                     if (why == null)
                     {
-                        lastFeasible[clue.Id] = Timing.TotalTime;
+                        lastFeasible[clue.Id] = GameClock.Now;
                         return new Appraisal(seconds, exact, risk, parts, 0f, 0f);
                     }
                 }
@@ -329,7 +329,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             if (bot?.AIController is not HumanAIController || clue.Resolved || !OnBoard) { return null; }
             float priority = PriorityOf(clue);
-            var survey = new Survey { Clue = clue, Started = Timing.TotalTime };
+            var survey = new Survey { Clue = clue, Started = GameClock.Now };
             surveys[lease] = survey;
             clue.Investigator = bot;
             sent++;
@@ -344,7 +344,7 @@ namespace CrewWorkPriorities
                 Label = InspectLabel,
                 Make = (l, m) => survey.Objective = new AIObjectiveInvestigate(l.Bot, m, clue, priority),
                 Done = l => clue.Resolved,
-                Abort = l => Timing.TotalTime - survey.Started > Settings.Timeout ? "太久" : null,
+                Abort = l => GameClock.Now - survey.Started > Settings.Timeout ? "太久" : null,
             };
         }
 

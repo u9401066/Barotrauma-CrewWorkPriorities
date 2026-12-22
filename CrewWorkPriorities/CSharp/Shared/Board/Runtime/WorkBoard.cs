@@ -247,7 +247,7 @@ namespace CrewWorkPriorities
         /// <summary>The board's state now on plain values (smoke checks, dumps, the self-check).</summary>
         public static BoardSnapshot Snapshot()
         {
-            var s = new BoardSnapshot { Now = Timing.TotalTime, Strength = Minds.Strength };
+            var s = new BoardSnapshot { Now = GameClock.Now, Strength = Minds.Strength };
             foreach (var e in WorkFeed.Live()) { s.Offers.Add(e.Offer); }
             s.Members.AddRange(Roster.Rows);
             foreach (var l in Leases.Table) { s.Leases.Add(l.ToRow()); }

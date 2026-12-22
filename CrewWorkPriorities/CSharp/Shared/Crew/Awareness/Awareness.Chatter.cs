@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
 
         private static bool AllowLine(Character who, string message)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (recentLines.TryGetValue(message, out double said) && now - said < RepeatLine) { mutedLines++; return false; }
             bool urgent = lastOrder.Giver == who && now - lastOrder.Time < 0.5 && UrgentReports.Contains(lastOrder.Order);
             if (!urgent && (now < nextLine || (nextLineBy.TryGetValue(who, out double next) && now < next))) { mutedLines++; return false; }

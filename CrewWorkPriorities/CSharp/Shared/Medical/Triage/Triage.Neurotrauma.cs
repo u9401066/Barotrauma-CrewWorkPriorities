@@ -264,7 +264,7 @@ namespace CrewWorkPriorities
         internal static Vitals VitalsOf(Character c)
         {
             if (!VitalsActive || c == null || c.Removed || c.IsDead || c.CharacterHealth == null || !c.IsHuman) { return NoVitals; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (vitals.TryGetValue(c, out var known) && now - known.At < VitalsCacheTime && now >= known.At) { return known.Value; }
             if (vitals.Count > 256) { vitals.Clear(); }
             Vitals value;
@@ -321,7 +321,7 @@ namespace CrewWorkPriorities
             string key = level == null ? null : $"{level}{(v.OffDuty ? "·停工" : "")}{(v.Acute ? "·急" : "")}";
             lastSaid.TryGetValue(c, out string before);
             if (key == before) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lastSaidAt.TryGetValue(c, out var said) && now - said.At < SayEvery && v.Level <= said.Level) { return; }
             lastSaid[c] = key;
             lastSaidAt[c] = (now, v.Level);

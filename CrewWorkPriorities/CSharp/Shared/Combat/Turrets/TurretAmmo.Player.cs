@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         /// <summary>Nothing left aboard for the player's gun: said once, with the gun he could use instead when there is one.</summary>
         private static void TellNoAmmo(Gunnery.Gun g, string key)
         {
-            if (toldEmpty.Contains(key) || PlayerAt(g.Item) is not Character p || !Speech.MayTell(p, Word.Gun, Timing.TotalTime) || Speech.VoiceFor(p) is not Character voice) { return; }
+            if (toldEmpty.Contains(key) || PlayerAt(g.Item) is not Character p || !Speech.MayTell(p, Word.Gun, GameClock.Now) || Speech.VoiceFor(p) is not Character voice) { return; }
             Gunnery.Gun other = null;
             if (Gunnery.Lead is Character enemy && FieldsOfFire.Other(g, enemy, enemy.WorldPosition, out var gunner) is Gunnery.Gun free && gunner == null) { other = free; }
             string text = other != null

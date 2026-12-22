@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A raised air need starts damage control (read by DamageControl.Refresh with the other triggers).</summary>
         internal static bool AirStarts =>
-            Config.Enabled && Config.IsAuthority && Timing.TotalTime - airStartAt < AirHold;
+            Config.Enabled && Config.IsAuthority && GameClock.Now - airStartAt < AirHold;
 
         /// <summary>
         /// The 維生 domain's Respond cell: the air need when a known air countdown within the dispatch's horizon runs and a

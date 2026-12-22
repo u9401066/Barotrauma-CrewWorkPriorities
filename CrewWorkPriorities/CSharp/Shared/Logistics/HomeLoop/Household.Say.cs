@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
         private static void Step()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             try { StationPower.Step(now); }
             catch (System.Exception e) { ModLog.Error("StationPower.Step", e); }

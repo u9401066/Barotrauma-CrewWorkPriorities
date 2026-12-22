@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// <summary>From the per-bot tick; looks once a second.</summary>
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < nextScan || !Config.IsAuthority) { return; }
             nextScan = now + ScanInterval;
             hazards.Clear();
@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
 
         private static void Remember(Hazard hazard)
         {
-            hazard.Until = Timing.TotalTime + Settings.Memory;
+            hazard.Until = GameClock.Now + Settings.Memory;
             remembered.RemoveAll(h => h.Key == hazard.Key);
             remembered.Add(hazard);
         }

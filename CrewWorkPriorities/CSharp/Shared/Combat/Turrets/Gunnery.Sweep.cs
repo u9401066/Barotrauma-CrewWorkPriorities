@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
             float arc = max - min;
             if (arc < 0.2f) { return false; }
             // Turrets don't all sweep in step.
-            double t = Timing.TotalTime + turret.Item.ID % 97;
+            double t = GameClock.Now + turret.Item.ID % 97;
             float angle;
             if (arc >= MathHelper.TwoPi - 0.05f)
             {

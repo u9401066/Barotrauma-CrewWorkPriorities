@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                 FirstAidRules.TreatmentRules(health, suitability, user, limb, ignoreHidden, predictFuture);
                 return;
             }
-            long now = (long)Math.Floor(Timing.TotalTime);
+            long now = (long)Math.Floor(GameClock.Now);
             if (now != second) { Clear(); second = now; }
             var s = Enter();
             try

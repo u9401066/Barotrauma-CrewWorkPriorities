@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, Clearing c)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || clearing != null || c.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !Due(c) || !Fits(bot, c)) { return null; }
             var item = c.Item;
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
         {
             if (c.Bot == null) { return null; }
             if (c.Bot.IsDead || c.Bot.Removed) { return "人不在了"; }
-            if (Timing.TotalTime - c.Started >= ClearTimeout)
+            if (GameClock.Now - c.Started >= ClearTimeout)
             {
                 c.TimedOut = (c.Bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective == c.Objective;
                 return $"超過 {ClearTimeout:0} 秒";

@@ -61,10 +61,10 @@ namespace CrewWorkPriorities
         internal static float Eta(Character patient, Station s) => Distance(patient.WorldPosition, Centre(s)) / DragSpeed + 5f;
 
         /// <summary>A caregiver with a health scanner was near them in the last 10 minutes and could see them.</summary>
-        internal static bool Examined(Character p) => p != null && examined.TryGetValue(p, out double at) && Timing.TotalTime - at < ExaminedFor;
+        internal static bool Examined(Character p) => p != null && examined.TryGetValue(p, out double at) && GameClock.Now - at < ExaminedFor;
 
         /// <summary>The test harness: count them as examined now.</summary>
-        internal static void SetExamined(Character p) { if (p != null) { examined[p] = Timing.TotalTime; } }
+        internal static void SetExamined(Character p) { if (p != null) { examined[p] = GameClock.Now; } }
 
         /// <summary>Close enough to this caregiver and in its sight: what a scanner on it would be shown of them.</summary>
         private static bool InExamReach(Character medic, Character p) =>
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         internal static bool ExamineBy(Character medic, Character patient)
         {
             if (medic == null || patient == null || !MedicalKnowledge.HasScanner(medic) || !InExamReach(medic, patient)) { return false; }
-            examined[patient] = Timing.TotalTime;
+            examined[patient] = GameClock.Now;
             return true;
         }
 
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         internal static Need NeedOf(Character patient, Character viewer, bool scans, bool surgery)
         {
             if (patient?.CharacterHealth == null) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (patient, scans, surgery);
             if (needs.TryGetValue(key, out var known) && now - known.At < 1.0) { return known.N; }
             if (needs.Count > 256) { needs.Clear(); }
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
         {
             plan = null;
             if (!Active || patient == null) { return Decision.None; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (patient, carrier);
             if (decisions.TryGetValue(key, out var known) && now - known.At < 1.0)
             {
@@ -247,9 +247,9 @@ namespace CrewWorkPriorities
                 return Decision.None;
             }
             plan = new Plan { Need = need };
-            if (cooldowns.TryGetValue(patient, out double until) && Timing.TotalTime < until)
+            if (cooldowns.TryGetValue(patient, out double until) && GameClock.Now < until)
             {
-                plan.Why = $"{need.Why}，上次沒送成（{LastFailure(patient) ?? "?"}），{until - Timing.TotalTime:0} 秒後再試";
+                plan.Why = $"{need.Why}，上次沒送成（{LastFailure(patient) ?? "?"}），{until - GameClock.Now:0} 秒後再試";
                 return Decision.None;
             }
             // 2.20.7: no drag for surgery (or shock) while the heart or the breathing is stopped (the bed does nothing for an arrest and
@@ -317,7 +317,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool DragRouteSafe(Character patient, Character carrier, ISpatialEntity target, Hull hull, out string why)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (routes.TryGetValue((patient, target), out var known) && now - known.At < 2.0)
             {
                 why = known.Why;

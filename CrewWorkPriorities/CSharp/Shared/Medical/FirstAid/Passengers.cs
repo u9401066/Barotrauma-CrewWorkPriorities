@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
         internal static void Learned(Character medic, Character patient)
         {
             if (medic == null || patient == null || !WorldState.IsCaregiver(medic) || !Patients.Outsider(patient) || !learned.Add((medic, patient))) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!hurtSince.TryGetValue(patient, out double since)) { hurtSince[patient] = since = now; }
             learnedCount++;
             learnedSeconds += now - since;
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         internal static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextCheck, now, CheckInterval)) { return; }
             treating.RemoveWhere(pair => pair.Medic.Removed || pair.Medic.AIController is not HumanAIController mai || MedicDuty.RescueTarget(mai) != pair.Passenger);
             foreach (var c in Character.CharacterList)

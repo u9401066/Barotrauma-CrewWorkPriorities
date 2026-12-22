@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             // Without a mod that has steps (vanilla) nothing makes a state anything needs: no cost at all. A patient with
             // nothing an entry needs a step for (most of them) costs one look at their afflictions.
             if (producers.Count == 0 || !health.GetAllAfflictions().Any(a => a.Strength > 0f && stepAfflictions.Contains(a.Identifier))) { return NoSteps; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (health, limb?.HealthIndex ?? -1, user);
             int signature = Signature(health, now);
             if (stepCache.TryGetValue(key, out var known) && known.Signature == signature && now >= known.At && now - known.At < StepCacheTime) { return known.Steps; }
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
 
         private static void NoteStep(Character patient, Step s)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (patient, s.For.Identifier, s.Item);
             if (stepNoted.TryGetValue(key, out double last) && now - last < StepNoteEvery) { return; }
             if (stepNoted.Count > 256) { stepNoted.Clear(); }

@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         internal static Appraisal Appraise(Character bot, WorkOffer offer)
         {
             if (bot == null || !offered.TryGetValue(offer.Key, out var hull) || hull.Removed) { return Appraisal.Blocked("工作撤回了"); }
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (second != cellSecond)
             {
                 cellCache.Clear();
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         private static Appraisal Cell(Character bot, Hull hull, Stake stake)
         {
             if (hull.FireSources.Count == 0) { return Appraisal.Blocked("火已經滅了"); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (FailMemory.Holds(bot, NoGearKey, now) is string noGear) { return Blocked(hull, BlockKind.NoExtinguisher, "沒有拿得到的滅火器（" + noGear + "）"); }
             for (int s = 0; s < MaxKeys; s++)
             {
@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
         /// <summary>The hull's tally for this second (reset when the second changed).</summary>
         private static BlockTally TallyOf(Hull hull)
         {
-            long second = (long)Timing.TotalTime;
+            long second = (long)GameClock.Now;
             if (!tallies.TryGetValue(hull, out var t)) { tallies[hull] = t = new BlockTally(); }
             if (t.Second != second)
             {
@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string BlockedWhy(Hull hull)
         {
-            if (!tallies.TryGetValue(hull, out var t) || (long)Timing.TotalTime - t.Second > TallyKeep) { return null; }
+            if (!tallies.TryGetValue(hull, out var t) || (long)GameClock.Now - t.Second > TallyKeep) { return null; }
             if (t.Feasible > 0) { return $"能去的 {t.Feasible} 人在做更要緊的事"; }
             if (t.NoExtinguisher + t.Safety + t.Other == 0) { return null; }
             string why = "";
@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
         private static bool PresentOnBoard(BoardLease lease)
         {
             if (lease?.Bot == null || Actuator.Of(lease) is not Actuator.ActRun run || run.Objective == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (actingAt.Count > 16)
             {
                 actingGone.Clear();
@@ -260,7 +260,7 @@ namespace CrewWorkPriorities
             // abandon) is not a missing extinguisher; the lease key's default failure memory applies instead.
             if (team.AbandonedForOther || l.Bot.CurrentHull == null) { return; }
             noGearEnds++;
-            FailMemory.Note(l.Bot, NoGearKey, EndCause.NoExtinguisher, Timing.TotalTime, "拿不到滅火器");
+            FailMemory.Note(l.Bot, NoGearKey, EndCause.NoExtinguisher, GameClock.Now, "拿不到滅火器");
         };
 
         /// <summary>The total width of the hull's fires (px).</summary>

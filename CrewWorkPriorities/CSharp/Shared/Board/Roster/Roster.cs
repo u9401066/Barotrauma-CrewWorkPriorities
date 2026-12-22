@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         /// <summary>Rebuilds the rows (WorkBoard.Compute step 1, 1 Hz, after HomeScope's staffing; also caches Hands). PlayerWatch is re-read first.</summary>
         public static void Refresh()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             PlayerWatch.Refresh();
             rows.Clear();
             bots.Clear();
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
         internal static double RefreshedAt => refreshedAt;
 
         /// <summary>The rows are from this second (the board's tick ran).</summary>
-        internal static bool Fresh => Timing.TotalTime - refreshedAt <= FreshFor;
+        internal static bool Fresh => GameClock.Now - refreshedAt <= FreshFor;
 
         /// <summary>n for Few(n): managed bots that are fit and not under a player order (counted once per board tick in Refresh; a scan when the rows are stale).</summary>
         public static int Hands

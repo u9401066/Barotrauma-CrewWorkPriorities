@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
                 topUpLeft = 0;
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var station = HomeScope.Station;
             bool stationLife = station != null && HomeScope.StationLife;

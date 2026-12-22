@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
         private static void Emit(GearEventKind kind, GearRecord r, Character hostile, string text)
         {
             if (events.Count > 256) { events.RemoveRange(0, 64); }
-            events.Add(new GearEvent(kind, r.Bot, r.Slot, r.Armour, r.Everyday, hostile, text, Timing.TotalTime));
+            events.Add(new GearEvent(kind, r.Bot, r.Slot, r.Armour, r.Everyday, hostile, text, GameClock.Now));
         }
 
         /// <summary>
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             Count("換裝掉東西");
             Log($"[CWP 戰備] {bot?.Name} 換裝時 {item?.Name} 掉到 {where}{(back ? "，已放回身上" : "，放不回去")}（機制：{Mechanism}）", Color.Orange);
             if (events.Count > 256) { events.RemoveRange(0, 64); }
-            events.Add(new GearEvent(GearEventKind.Stray, bot, InvSlotType.None, item, null, null, where, Timing.TotalTime));
+            events.Add(new GearEvent(GearEventKind.Stray, bot, InvSlotType.None, item, null, null, where, GameClock.Now));
         }
 
         /// <summary>The events since the last call (the monitors' once-a-second read).</summary>

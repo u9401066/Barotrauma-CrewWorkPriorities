@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (Finished) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!RecipientHere)
             {
                 Stop("玩家不在了");
@@ -258,8 +258,8 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    nextWalk = Timing.TotalTime + RetryWalk;
-                    if (double.IsNaN(waitSince)) { waitSince = Timing.TotalTime; }
+                    nextWalk = GameClock.Now + RetryWalk;
+                    if (double.IsNaN(waitSince)) { waitSince = GameClock.Now; }
                 });
             if (!double.IsNaN(waitSince) && now - waitSince > WaitFor) { StartReturn("走不到玩家那裡"); }
         }

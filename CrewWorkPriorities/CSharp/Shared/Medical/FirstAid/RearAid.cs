@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             if (medic.CurrentHull == null || BadlyHurt(medic) || Casualty.IsWounded(medic)) { return false; }
             if (!Patients.IsVipPatient(patient) && !BadlyHurt(patient)) { return false; }
             if (!Config.IsManagedBot(medic) || medic.AIController is not HumanAIController ai) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cache.TryGetValue((medic, patient), out var hit) && now - hit.Time < CacheTime) { return hit.Result; }
             bool result = Evaluate(medic, patient, ai, now);
             cache[(medic, patient)] = (now, result);

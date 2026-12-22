@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
                     rescue.RemoveSubObjective(ref rescue.getItemObjective);
                     // Review round 5 (correct-r5-1): unlike vanilla's handler this one keeps the rescue, so the failure is
                     // recorded the moment it happens; else the next frame's GiveTreatment starts the same fetch again.
-                    if (f.OwnRun == get) { f.OwnFailed = Timing.TotalTime; }
+                    if (f.OwnRun == get) { f.OwnFailed = GameClock.Now; }
                 }))
             {
                 f.OwnFailed = now;

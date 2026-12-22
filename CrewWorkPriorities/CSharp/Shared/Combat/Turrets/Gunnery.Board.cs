@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Item, double> playerSince = new Dictionary<Item, double>();
 
         /// <summary>For the smoke check: seconds a player has been at this turret (0: none, or the Gun kind off).</summary>
-        internal static double PlayerFor(Gun g) => g?.Item != null && playerSince.TryGetValue(g.Item, out double since) ? Timing.TotalTime - since : 0.0;
+        internal static double PlayerFor(Gun g) => g?.Item != null && playerSince.TryGetValue(g.Item, out double since) ? GameClock.Now - since : 0.0;
 
         /// <summary>The Gun kind's spec (owner-solved: the seat planner).</summary>
         public static KindSpec GunSpec() => new KindSpec(WorkKind.Gun)
@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
                 if (mate == bot) { task = mateWatch; gun = GunOf(mateWatch); }
             }
             else if (posts.TryGetValue(bot, out var post) && post.Lease == lease) { task = post.Objective; gun = post.Gun; }
-            return Seen(lease, bot, task, gun, Timing.TotalTime, suitTrip: true);
+            return Seen(lease, bot, task, gun, GameClock.Now, suitTrip: true);
         }
 
         /// <summary>
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease?.Bot;
             if (bot == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lease.Key.Sub == 1) { return incoming == bot && (Seen(lease, bot, incomingWatch, incomingGun, now, suitTrip: false) || AwayFor(lease, now) < HandoverDelay); }
             if (watcher != bot) { return false; }
             if (Seen(lease, bot, watch, GunOf(watch), now, suitTrip: false)) { return true; }
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             bool seated = gun != null && watcher.IsAnySelectedItem(gun.Controller.Item);
             string what = Executor.Trips.Describe(ManagerOf(watcher)?.CurrentObjective);
             var old = watcher;
-            if (StandIn(mainSub, prefab, Timing.TotalTime, seated, what))
+            if (StandIn(mainSub, prefab, GameClock.Now, seated, what))
             {
                 // Make before break: the parked lease expires while the next one may still walk; that mustn't call it off.
                 if (incoming != null && watcher == old) { leaving = old; }
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             if (WorldState.InCombat || DamageControl.Level >= 2) { return; }
             if (!OrderPrefab.Prefabs.TryGet(OperateWeapons, out OrderPrefab prefab)) { return; }
             var old = watcher;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var gun = HandOver(reliever, prefab, now, keepSeat: true);
             if (gun == null) { return; }
             NoteHandOver(now, $"{old.Name} → {reliever.Name}（換班）");
@@ -282,7 +282,7 @@ namespace CrewWorkPriorities
         /// <summary>For the smoke check: each live post / watch / second-gunner lease and how long its holder has done something else (0: at it).</summary>
         internal static IEnumerable<(BoardLease Lease, double Away)> SeatLeases()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var mine = posts.Values.Select(p => p.Lease).Concat(new[] { watchLease, incomingLease, mateLease });
             foreach (var lease in mine.Where(Live).ToList())
             {

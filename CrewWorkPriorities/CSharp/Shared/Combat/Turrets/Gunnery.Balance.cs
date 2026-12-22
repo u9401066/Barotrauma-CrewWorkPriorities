@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
         internal static void VesselSeen(int key, int able)
         {
             int most = enemyTurrets.TryGetValue(key, out var was) ? Math.Max(was.Most, able) : able;
-            enemyTurrets[key] = (able, most, Timing.TotalTime);
+            enemyTurrets[key] = (able, most, GameClock.Now);
         }
 
         /// <summary>A turret launched (FiringLanes' postfix on Turret.TryLaunch, where every round leaves): counted, and an enemy vessel's is incoming fire.</summary>
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             if (sub == null) { return; }
             if (WorldState.IsCrewSub(sub)) { if (underFire) { roundsOut++; } return; }
             if (!Sides.IsEnemyVessel(sub) || Submarine.MainSub is not Submarine main || Gap(sub, main) > Fixes.IncidentRange.Value * 100f) { return; }
-            lastIncoming = Timing.TotalTime;
+            lastIncoming = GameClock.Now;
             roundsIn++;
         }
 
@@ -231,7 +231,7 @@ namespace CrewWorkPriorities
         /// lookout who is left must not be called away in that gap); a station otherwise.
         /// </summary>
         private static WorkClass PostClass(Gun g) => Balanced && g != null &&
-            (facts.GunsReach + facts.GunsFixed == 0 || (reachedAt.TryGetValue(g.Item, out double at) && Timing.TotalTime - at < ReachHold)) ? WorkClass.Ship : WorkClass.Station;
+            (facts.GunsReach + facts.GunsFixed == 0 || (reachedAt.TryGetValue(g.Item, out double at) && GameClock.Now - at < ReachHold)) ? WorkClass.Ship : WorkClass.Station;
 
         /// <summary>
         /// What drafting a bot from the ship's work costs (s): never before 2.25.2. Under fire a look at a noise is nothing, a

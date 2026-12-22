@@ -151,13 +151,13 @@ namespace CrewWorkPriorities
             if (!BoardJobs.Wave2)
             {
                 // Fresh for the adapter's Wanted while it starts, then no want is left behind (nothing is published off the board).
-                w.WantAt = Timing.TotalTime;
+                w.WantAt = GameClock.Now;
                 bool started = BoardJobs.Legacy(w.Job, () => bot); // R36 kept jobswave2 2.22.10
                 w.WantAt = 0;
                 return started;
             }
             if (w.WantAt <= 0) { wants.Add(w); }
-            w.WantAt = Timing.TotalTime;
+            w.WantAt = GameClock.Now;
             return true;
         }
 
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
                 ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => Settings.Enabled && (TripWith(state.Item) || (Peace() && Fresh(state, Timing.TotalTime))),
+                Wanted = () => Settings.Enabled && (TripWith(state.Item) || (Peace() && Fresh(state, GameClock.Now))),
                 Closed = (bot, cause, why) => TripEnded(bot, state, cause, why),
                 Group = Group,
             };

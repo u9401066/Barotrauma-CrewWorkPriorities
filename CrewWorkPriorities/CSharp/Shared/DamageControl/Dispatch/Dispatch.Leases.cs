@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         {
             if (room == null) { return; }
             string name = PlayerWatch.RoomName(room);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (welders.TryGetValue(name, out var last) && last.Players == players && now - last.At < WeldNoteEvery) { return; }
             if (players == 0 && !welders.ContainsKey(name)) { return; }
             welders[name] = (players, now);

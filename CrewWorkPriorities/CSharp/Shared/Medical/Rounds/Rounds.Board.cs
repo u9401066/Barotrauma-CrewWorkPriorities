@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
         /// <summary>The 2.22.5 caregiver rules for one bot as blocks; its preference order as seconds.</summary>
         private static Appraisal Appraise(Character bot)
         {
-            string why = Unready(bot, Timing.TotalTime);
+            string why = Unready(bot, GameClock.Now);
             if (why != null) { return Appraisal.Blocked(why); }
             float seconds = (WorldState.IsCrewSub(bot.Submarine) ? 0f : AwaySeconds) + (MedicalKnowledge.HasScanner(bot) ? 0f : NoScannerSeconds) + (bot.IsMedic ? 0f : NotMedicSeconds);
             return new Appraisal(seconds, false, 0f, default, 0f, 0f);
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         private static Actuation Act(BoardLease lease)
         {
             var medic = lease?.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (round != null || medic?.AIController is not HumanAIController || !OnBoard) { return null; }
             var due = DueList(medic, now);
             if (due.Count == 0) { return null; }
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             }
             if (removed && bot?.AIController is HumanAIController ai && !Ordered(ai.ObjectiveManager))
             {
-                FailMemory.Note(bot, lease.Key, EndCause.Revoked, Timing.TotalTime, null, 0f);
+                FailMemory.Note(bot, lease.Key, EndCause.Revoked, GameClock.Now, null, 0f);
                 CloseForBoard("原版重排了醫官的工作，巡房重新排");
                 return;
             }

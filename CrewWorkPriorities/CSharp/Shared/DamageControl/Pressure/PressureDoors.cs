@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Fixes.PressureDoors.On && Config.Enabled && Config.IsAuthority) { Touches(now); }
             if (Config.Enabled && Config.IsAuthority && DamageControl.Flooding) { NoForecast(); }
             if (!Active)
@@ -312,7 +312,7 @@ namespace CrewWorkPriorities
         internal static List<Door> HeldDoors(double seconds)
         {
             var doors = new List<Door>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var pair in heldSince) { if (HoldsOpen(pair.Key) && now - pair.Value >= seconds) { doors.Add(pair.Key); } }
             return doors;
         }
@@ -325,7 +325,7 @@ namespace CrewWorkPriorities
         internal static List<Door> UnclosedReleased(double seconds)
         {
             var doors = new List<Door>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var door in released)
             {
                 if (door?.Item == null || door.Item.Removed || !door.IsOpen || DoorControl.Assigned(door) || leasedDoors.ContainsKey(door)) { continue; }

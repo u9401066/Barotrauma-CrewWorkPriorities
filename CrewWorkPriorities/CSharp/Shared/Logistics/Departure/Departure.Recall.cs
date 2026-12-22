@@ -273,7 +273,7 @@ namespace CrewWorkPriorities
                 return null;
             }
             if ((bot.AIController as HumanAIController)?.ObjectiveManager is not AIObjectiveManager manager) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (AtHomePort && HomeScope.InStation(bot))
             {
                 if (LeaveBehind(bot, manager, now) is Actuation put) { return put; }

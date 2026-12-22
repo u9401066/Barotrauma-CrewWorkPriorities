@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             };
             if (!HomeJobs.Publish(job.Home))
             {
-                refusedAt = Timing.TotalTime;
+                refusedAt = GameClock.Now;
                 return false;
             }
             jobs[job.Key] = job;
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             };
             string label = draw ? $"從哨站拿{item.Name}補{t.Label}" : $"把{item.Name}收好補{t.Label}";
             return Offer(job, label, value, item.CurrentHull, draw ? HomePlace.Station : HomePlace.Sub,
-                draw ? null : bot => Storage.MayPut(bot, item, Timing.TotalTime) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity, bot => StartMove(job, bot), null,
+                draw ? null : bot => Storage.MayPut(bot, item, GameClock.Now) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity, bot => StartMove(job, bot), null,
                 () => !item.Removed && (job.Bot != null ? item.GetRootInventoryOwner() == job.Bot || Waiting(job) : Waiting(job) && RowOpen(t.Key)));
         }
 
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
             }
             if (container == null)
             {
-                Skip(item, Timing.TotalTime);
+                Skip(item, GameClock.Now);
                 Note($"{bot.Name}：{item.Name} 在船上沒有地方收（{Storage.HomeReason(item)}），{SkipFor / 60:0} 分鐘內不再搬");
                 return null;
             }
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
         {
             job.Over = true;
             if (jobs.TryGetValue(job.Key, out var held) && held == job) { jobs.Remove(job.Key); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             switch (job.Task)
             {
                 case HomeTask.Craft: CraftEnded(job, end, why, now); return;

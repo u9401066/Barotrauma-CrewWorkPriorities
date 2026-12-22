@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool OwnRefills(HomePlace place, bool battery)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Storage.Refillers(battery).Any(r => HomeScope.PlaceOf(r.Submarine) == place))
             {
                 refillerSeen[(place, battery)] = now;
@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
             bool safe = Settings.Scrap == "safe";
             if (safe)
             {
-                if (scrapHeld.TryGetValue(item, out var held) && Timing.TotalTime < held.Until) { why = held.Why; return null; }
+                if (scrapHeld.TryGetValue(item, out var held) && GameClock.Now < held.Until) { why = held.Why; return null; }
                 var yielding = machines.Where(d => MachineYields(item, d.Item)).ToList();
                 if (yielding.Count == 0 && machines.Any()) { why = "拆了也拿不到東西"; return null; }
                 machines = yielding;
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
             var list = new List<(Item, Source)>();
             foreach (var _ in SurveySteps(now, list)) { yield return null; }
             surveyed = list;
-            surveyedAt = Timing.TotalTime;
+            surveyedAt = GameClock.Now;
         }
 
         /// <summary>

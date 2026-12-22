@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         private static string Line(double hours)
         {
             var sb = new StringBuilder("{");
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             sb.Append("\"start\":").Append(Num(double.IsNaN(StockLedger.RoundFrom) ? 0 : StockLedger.RoundFrom));
             sb.Append(",\"end\":").Append(Num(now));
             sb.Append(",\"date\":").Append(Str(DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)));

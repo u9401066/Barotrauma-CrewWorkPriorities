@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             {
                 if (state == value) { return; }
                 state = value;
-                Mirrors.Warden(character.ID, character.Name, (WardenStep)value, Timing.TotalTime, this);
+                Mirrors.Warden(character.ID, character.Name, (WardenStep)value, GameClock.Now, this);
             }
         }
         /// <summary>The next rod (set by the reactor fuel every second).</summary>
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             Loaded = rod;
             Early = early;
             EarlyWhy = why;
-            SwappedAt = Timing.TotalTime;
+            SwappedAt = GameClock.Now;
             Rod = null;
             Worn = null;
             Recall = false;

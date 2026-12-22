@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         /// <summary>Every <see cref="ReadEvery"/> s: the vents read, the nests kept up to date, the tools looked up while there is one.</summary>
         private static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, ReadEvery)) { return; }
             try
             {

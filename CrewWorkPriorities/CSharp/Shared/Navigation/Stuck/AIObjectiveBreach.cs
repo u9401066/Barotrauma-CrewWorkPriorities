@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         private readonly int[] sections;
         private readonly Hull entry;
         private readonly RepairTool tool;
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         /// <summary>The player order at the start; a new one ends self-rescue (which outranks orders).</summary>
         private readonly AIObjective startOrder;
         private AIObjectiveGetItem getTool;
@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 Abandon = true;
             }
-            else if (Timing.TotalTime - started > Limit * 2f)
+            else if (GameClock.Now - started > Limit * 2f)
             {
                 Fail("超時（一直被更急的事打斷）");
                 Priority = 0f;

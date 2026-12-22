@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         {
             var hull = Nearest(position, sub);
             if (hull == null || range <= 0f) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             noises.RemoveAll(n => now - n.Time > NoiseTtl);
             var noise = new Noise { Kind = kind, Position = position, Hull = hull, Sub = sub, Range = range, Time = now, What = what };
             noises.Add(noise);
@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
                 var sub = __instance.Submarine;
                 // Our station's walls too while it is home (it would stay deaf otherwise); never another outpost's.
                 if (sub == null || !HomeScope.IsHome(sub)) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 foreach (var n in noises)
                 {
                     if (n.Kind == NoiseKind.Knock && now - n.Time < KnockMerge && Vector2.DistanceSquared(n.Position, worldPosition) < 300f * 300f) { return; }

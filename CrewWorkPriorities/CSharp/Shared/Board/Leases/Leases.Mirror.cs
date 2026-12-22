@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             if (mirror == null || lease.Id <= 0 || !mirror.TryGet(lease.Id, out var run)) { return; }
             var phase = LeaseMirror.Of(to);
             if (LeaseMirror.Move(run.State, phase) is not LeaseMove move) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (mirror.Spec.TryNext(run.State, move, out _))
             {
                 checking = lease;

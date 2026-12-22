@@ -213,7 +213,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return "[CWP 攜帶] 只在伺服器或單人模式有資料"; }
             string filter = string.IsNullOrWhiteSpace(args) ? null : args.Trim();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var lines = new List<string> { $"[CWP 攜帶] 帳本 {Settings.Ledger}｜{Summary()}" };
             foreach (var bot in Character.CharacterList)
             {

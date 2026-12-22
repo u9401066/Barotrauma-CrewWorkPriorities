@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static List<(string Label, Func<Item, bool> Matches)> MissingSupplyKinds()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var result = new List<(string, Func<Item, bool>)>();
             foreach (var pair in supplies)
             {

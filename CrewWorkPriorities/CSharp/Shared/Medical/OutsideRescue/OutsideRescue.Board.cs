@@ -287,12 +287,12 @@ namespace CrewWorkPriorities
                     {
                         // Consolidation review fresh-6: someone can go, so no refusal is "nobody can go" (in this solve either).
                         run.LastBlock = null;
-                        run.FitAt = Timing.TotalTime;
+                        run.FitAt = GameClock.Now;
                         return new Appraisal(seconds, false, risk, parts, 0f, 0f);
                     }
                 }
             }
-            if (run.FitAt != Timing.TotalTime) { run.LastBlock = why; }
+            if (run.FitAt != GameClock.Now) { run.LastBlock = why; }
             return Appraisal.Blocked(why);
         }
 

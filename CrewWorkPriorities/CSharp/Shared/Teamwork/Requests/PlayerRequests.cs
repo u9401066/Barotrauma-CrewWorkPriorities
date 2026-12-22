@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// <summary>The module's tick (per bot sort): steps the book at most once a second.</summary>
         private static void Tick()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - steppedAt < 1.0 && now >= steppedAt) { return; }
             steppedAt = now;
             if (!Config.IsAuthority || !Fixes.Requests.On) { return; }

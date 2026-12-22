@@ -374,7 +374,7 @@ namespace CrewWorkPriorities
             }
             if (enemy == null || enemy.IsHuman || enemy.CurrentHull != null || Submarine.MainSub == null) { return false; }
             if (manager.CurrentOrder is AIObjectiveGoTo || manager.HasActiveObjective<AIObjectiveRescue>() || Escort.IsOut(character)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // A new fight (not just the next priority check of this one) starts a new attempt.
             if (!outsideRetreat.TryGetValue(character, out var state) || now - state.Last > 10.0)
             {

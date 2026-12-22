@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Approachable(Character medic, Character target) =>
             target?.CurrentHull != null && !FireSafety.Exposed(target) && !(medic?.AIController is HumanAIController ai && ai.UnsafeHulls.Contains(target.CurrentHull)) &&
-            !(unreachable.TryGetValue(target, out double until) && Timing.TotalTime < until);
+            !(unreachable.TryGetValue(target, out double until) && GameClock.Now < until);
 
         /// <summary>Said when a donor or someone to test is where the medic can't go now (<see cref="Approachable"/>).</summary>
         private static string Unsafe(Character target) => $"{target.Name} 那裡現在過不去（房間或路上不安全）";

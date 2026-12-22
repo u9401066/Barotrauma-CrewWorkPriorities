@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             var abort = job.Abort;
             if (bot.AIController is not HumanAIController ai) { return null; }
             var manager = ai.ObjectiveManager;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             AIObjective objective;
             string what, line;
             string fromText = FromText(item, from, bot);
@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string TripAbort(EmptyJob job)
         {
-            if (job.Job.State is not Trip trip || Timing.TotalTime - trip.Started < TripTimeout) { return null; }
+            if (job.Job.State is not Trip trip || GameClock.Now - trip.Started < TripTimeout) { return null; }
             trip.TimedOut = trip.Manager.CurrentObjective == trip.Objective;
             return "空罐回收做太久";
         }
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             job.Job.State = null;
             tripJobs.Remove(job);
             if (routineTrip == trip) { routineTrip = null; }
-            Judge(trip, Timing.TotalTime, cause, why);
+            Judge(trip, GameClock.Now, cause, why);
         }
 
         /// <summary>How the trip ended, counted for the round and the routine, and said in one line when it didn't work.</summary>

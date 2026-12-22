@@ -26,10 +26,10 @@ namespace CrewWorkPriorities
         public static void DamagePrefix(Character __instance, Character attacker, out bool __state)
         {
             __state = false;
-            if (current != null || attacker == null || (directVictim != null && directAt == Timing.TotalTime)) { return; }
+            if (current != null || attacker == null || (directVictim != null && directAt == GameClock.Now)) { return; }
             directVictim = __instance;
             directAttacker = attacker;
-            directAt = Timing.TotalTime;
+            directAt = GameClock.Now;
             __state = true;
         }
 
@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             if (victim == null || killer == null) { return false; }
             if (current == null)
             {
-                if (directVictim != victim || directAttacker != killer || directAt != Timing.TotalTime) { return false; }
+                if (directVictim != victim || directAttacker != killer || directAt != GameClock.Now) { return false; }
                 metres = Vector2.Distance(killer.WorldPosition, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
                 return true;
             }

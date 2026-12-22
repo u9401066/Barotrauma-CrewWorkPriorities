@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
         /// <summary>Keeps a line in the ring with the round's clock in front.</summary>
         private static void Store(string line)
         {
-            double t = Math.Max(0.0, Timing.TotalTime - WorldState.RoundStart);
+            double t = Math.Max(0.0, GameClock.Now - WorldState.RoundStart);
             ring.Enqueue($"{(int)(t / 60):00}:{(int)(t % 60):00} {line}");
             while (ring.Count > Keep) { ring.Dequeue(); }
         }
@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
         /// <summary>Prints a line unless the same line was printed within <see cref="RepeatGap"/>.</summary>
         private static void Print(string line, Color color, LogLevel level)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (printed.TryGetValue(line, out double at) && now - at < RepeatGap) { return; }
             if (printed.Count > 512) { printed.Clear(); }
             printed[line] = now;

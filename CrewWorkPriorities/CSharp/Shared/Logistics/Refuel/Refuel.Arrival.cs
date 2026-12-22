@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Arrival(Submarine station)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var list = machines.Where(m => m.Sub == station).ToList();
             var (oxygen, fuel, oxygenName, fuelName) = CountStationSpares(now);
             int oxygenMachines = list.Count(m => m.Oxygen), fuelMachines = list.Count - oxygenMachines;
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             var list = machines.Where(m => m.Sub == station).ToList();
             if (list.Count > 0)
             {
-                var (oxygen, fuel, oxygenName, fuelName) = CountStationSpares(Timing.TotalTime);
+                var (oxygen, fuel, oxygenName, fuelName) = CountStationSpares(GameClock.Now);
                 int oxygenMachines = list.Count(m => m.Oxygen), fuelMachines = list.Count - oxygenMachines;
                 bool shortage = SparesShort(oxygenMachines, oxygen, HomeScope.Settings.ReserveOxygen) || SparesShort(fuelMachines, fuel, HomeScope.Settings.ReserveFuel);
                 string spares = SpareText("備品", oxygenMachines, oxygen, oxygenName, fuelMachines, fuel, fuelName), late = shortage ? $"，撐不到下次回來，{Upkeep.RestockNote()}" : "";

@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             nextStep = 0;
-            lastStep = Timing.TotalTime;
+            lastStep = GameClock.Now;
             ResetOverhaul();
             ResetRound();
             ResetRestock();
@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, StepEvery)) { return; }
             double elapsed = Math.Min(now - lastStep, 2.0 * StepEvery);
             lastStep = now;

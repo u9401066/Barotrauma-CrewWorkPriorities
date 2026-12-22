@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             // Nobody waits for anybody with a body in tow: they may have seconds left.
             if (bot.SelectedCharacter?.IsIncapacitated == true) { return false; }
             if (!WorldState.IsSite(room.Submarine) || !Linked(room, bot, out var outer, out _) || outer.IsOpen) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Character.CharacterList.Any(c => c != bot && Config.IsManagedBot(c) && !c.IsDead && !c.IsIncapacitated && c.Submarine == room.Submarine && c.CurrentHull != null && c.CurrentHull != room &&
                 AIObjectiveLeaveSub.IsHeadingOut(c)))
             {
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         {
             var room = bot.CurrentHull;
             if (room == null || lead.CurrentHull == room) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             locks.TryGetValue(room, out var state);
             if (state != null && now < state.Retry) { return false; }
             if (!Linked(room, bot, out var outer, out bool innerShut)) { return false; }

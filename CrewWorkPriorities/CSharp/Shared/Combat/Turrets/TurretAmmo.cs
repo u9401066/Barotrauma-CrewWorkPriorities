@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
                 if (states.Count == 0 || character == null || !Config.Enabled || !Config.IsAuthority) { return true; }
                 var turret = __instance.Item;
                 if (!states.TryGetValue(turret, out var s) || !LiveEmpty(turret)) { return true; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; }
                 if (RunOf(turret) is Run run && run.Bot != character && objective.CurrentSubObjective == null && now - s.EmptySince < RunnerWait)
                 {

@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 reactor.PowerOn = true;
                 reactor.AutoTemp = true;
             });
-            double started = Timing.TotalTime;
+            double started = GameClock.Now;
             float maxTemp = 0f, minVoltage = 10f;
             int fires = 0, hot = 0;
             bool counting = false;
@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
                     if (worn != null && mode != "double") { worn.Condition = worn.MaxCondition * 0.06f; }
                 });
                 counting = true;
-                Log($"情境 fuel {mode}：開始（穩定運轉 {Timing.TotalTime - started:0} 秒後）：{ReactorFuel.Summary()}");
+                Log($"情境 fuel {mode}：開始（穩定運轉 {GameClock.Now - started:0} 秒後）：{ReactorFuel.Summary()}");
             });
             for (int sec = 1; sec <= 140; sec++)
             {
@@ -152,13 +152,13 @@ namespace CrewWorkPriorities
             var hurt = ManagedBots().LastOrDefault();
             if (hatch == null || hurt == null) { Log("要有通海的艙口和一個 bot", Color.Orange); return; }
             Log("情境 check：先照現況檢查一次");
-            Departure.Run(false, Timing.TotalTime);
+            Departure.Run(false, GameClock.Now);
             hatch.TrySetState(true, isNetworkMessage: false, sendNetworkMessage: true);
             hurt.CharacterHealth.ApplyAffliction(hurt.AnimController.MainLimb, AfflictionPrefab.Prefabs["lacerations".ToIdentifier()].Instantiate(50f));
             After(2, "check run", () =>
             {
                 Log($"情境 check：打開 {Doorways.Label(hatch)}，{hurt.Name} 受傷（{hurt.HealthPercentage:0}%）");
-                Departure.Run(false, Timing.TotalTime);
+                Departure.Run(false, GameClock.Now);
             });
             for (int t = 5; t <= 60; t += 5)
             {

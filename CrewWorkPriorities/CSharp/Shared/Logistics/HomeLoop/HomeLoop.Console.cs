@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
                     if (who == null) { return sender != null ? "[CWP 母港] 你現在沒有活著的角色可以送" : "[CWP 母港] 找不到主機的角色（要有一個活著的玩家角色）"; }
                     return PlayerRequests.FromConsole(space < 0 ? "" : text.Substring(space + 1).Trim(), who);
                 }
-                return Report(Timing.TotalTime);
+                return Report(GameClock.Now);
             }
             catch (Exception e)
             {

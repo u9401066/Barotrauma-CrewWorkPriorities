@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             since = double.NaN;
             warm = false;
             nextReport = 0;
-            roundAt = Timing.TotalTime;
+            roundAt = GameClock.Now;
             Clear();
             // 2.22.2 (K1, §9.1): the console's round counters start with the round too.
             LogConsole.ResetRound();
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
                 slot.Ticks += took;
                 if (call) { slot.Calls++; }
                 if (took * msPerTick >= SlowMs) { slot.Slow++; }
-                if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Timing.TotalTime; }
+                if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = GameClock.Now; }
                 Push(slot, took, end);
                 if (inner > 0) { Push(diagnosticMark, inner, end); }
                 return;
@@ -247,7 +247,7 @@ namespace CrewWorkPriorities
             if (took > slot.MaxTicks)
             {
                 slot.MaxTicks = took;
-                slot.MaxAt = Timing.TotalTime;
+                slot.MaxAt = GameClock.Now;
                 slot.MaxPart = part;
                 slot.MaxPartTicks = partTicks;
             }
@@ -297,7 +297,7 @@ namespace CrewWorkPriorities
         /// <summary>Once per bot and second: starts the clock after the warm-up and reports what's too much since the last line.</summary>
         public static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (double.IsNaN(since)) { since = now; }
             if (!warm)
             {
@@ -331,7 +331,7 @@ namespace CrewWorkPriorities
         /// <summary>cwp_status's line.</summary>
         public static string Summary()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!warm) { return "效能：剛開局，還在暖機"; }
             var worst = slots.Values.Where(s => !s.Diagnostic).OrderByDescending(s => s.MaxTicks).First();
             return $"效能：平均每秒 {Share(now) * 10.0:0.0} 毫秒（伺服器時間的 {Share(now):0.00}%），單次最長 {worst.MaxTicks * msPerTick:0.0} 毫秒（{worst.Name}）；cwp_perf 看各功能";
@@ -340,7 +340,7 @@ namespace CrewWorkPriorities
         /// <summary>cwp_perf</summary>
         public static string Report()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!warm) { return "[CWP 效能] 剛開局，還在暖機（20 秒），請稍後再看"; }
             double seconds = Math.Max(now - since, 1.0);
             var sb = new StringBuilder();

@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             item.CurrentHull != null ? $"{Storage.HullName(item.CurrentHull)}{(WorldState.IsCrewSub(item.Submarine) ? "" : $"@{item.Submarine?.Info?.Name}")}" : "船外";
 
         /// <summary>The last time the order manager asked for its priority (not anymore once the order is gone).</summary>
-        internal double LastUpdate { get; private set; } = Timing.TotalTime;
+        internal double LastUpdate { get; private set; } = GameClock.Now;
 
         /// <summary>The same order again: what the replaced one already carries and put away goes on with this one.</summary>
         internal void TakeOver(AIObjectiveHaul old)
@@ -93,9 +93,9 @@ namespace CrewWorkPriorities
 
         public override float GetPriority()
         {
-            LastUpdate = Timing.TotalTime;
+            LastUpdate = GameClock.Now;
             // Nothing to mine around here, or waiting aboard for the danger out there to pass: its usual work meanwhile.
-            if (finished || StillResting() || !Config.Enabled || !Config.IsAuthority || (wait.Waiting(Timing.TotalTime) && Aboard && carried.Count == 0))
+            if (finished || StillResting() || !Config.Enabled || !Config.IsAuthority || (wait.Waiting(GameClock.Now) && Aboard && carried.Count == 0))
             {
                 Priority = 0f;
                 return Priority;
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (finished || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Settle();
             CountCut();
             // 2.22.7 (K3): a salvage haul's items may lie in a container or on a wreck's corpse; only gone or taken ones leave the list.

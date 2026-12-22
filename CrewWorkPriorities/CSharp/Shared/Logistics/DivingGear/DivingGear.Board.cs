@@ -238,6 +238,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static System.Collections.Generic.List<(Character Bot, bool Seated, float Clock, double Since)> DeferredSuits() =>
             states.Where(p => p.Key != null && !p.Key.Removed && Gunnery.Parked(p.Value.SuitLease))
-                .Select(p => (p.Key, Seated(p.Key), RoomClock(p.Key), Timing.TotalTime - p.Value.SuitCheckedAt)).ToList();
+                .Select(p => (p.Key, Seated(p.Key), RoomClock(p.Key), GameClock.Now - p.Value.SuitCheckedAt)).ToList();
     }
 }

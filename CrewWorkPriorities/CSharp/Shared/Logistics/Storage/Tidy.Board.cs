@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             Appraise = (bot, offer) => bot != state.Bot ? Appraisal.Blocked("只給自己") :
                 BoardJobs.ChoreAppraisal(bot, state.WantTarget?.CurrentHull ?? bot.CurrentHull, Weights.Default.DefaultWork, WorkClass.Chore),
             ActFor = bot => ActFor(bot, state),
-            Wanted = () => Settings.Enabled && (state.Objective != null || (ShipMode.Gate(ShipGate.ChoresNoBoarding) && Offered(state, Timing.TotalTime))),
+            Wanted = () => Settings.Enabled && (state.Objective != null || (ShipMode.Gate(ShipGate.ChoresNoBoarding) && Offered(state, GameClock.Now))),
             Closed = (bot, cause, why) => Closed(state, bot, cause, why),
             Group = Group,
         };
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, State state)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || bot != state.Bot || !ShipMode.Gate(ShipGate.ChoresNoBoarding) || !Offered(state, now)) { return null; }
             var item = state.Want;
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string AbortTidy(State state)
         {
-            if (state.Objective == null || Timing.TotalTime - state.Started < TripTimeout) { return null; }
+            if (state.Objective == null || GameClock.Now - state.Started < TripTimeout) { return null; }
             var manager = (state.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             state.TimedOut = manager?.CurrentObjective == state.Objective;
             return manager == null ? "人不在了" : Storage.WhyOff(manager, state.Objective, true, TripTimeout);

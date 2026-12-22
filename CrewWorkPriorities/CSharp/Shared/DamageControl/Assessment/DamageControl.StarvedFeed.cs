@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
         private static bool CauseAt(Item reactor, StarvedCause cause)
         {
             if (reactor == null || !StarvedFresh) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var load in starvedLoads.Values)
             {
                 if (load.Source == reactor && load.Cause == cause && Settled(load, now)) { return true; }
@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             get
             {
                 if (!StarvedFresh) { return false; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 foreach (var load in starvedLoads.Values)
                 {
                     if (load.Cause == StarvedCause.Overload && Settled(load, now)) { return true; }
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         {
             into.Clear();
             if (!StarvedFresh) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var pair in starvedLoads)
             {
                 var load = pair.Value;

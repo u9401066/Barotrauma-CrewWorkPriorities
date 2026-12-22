@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             lastWalked.Clear();
             walkable.Clear();
             // The first round comes an interval into the game round.
-            lastRoundStart = Timing.TotalTime;
+            lastRoundStart = GameClock.Now;
             rounds = roomsSeen = roundFinds = 0;
             roundBusy = lastRoundLine = null;
             askedFirst.Clear();
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         {
             if (!RoundHolds(c) || walk.Target != room) { return; }
             walk.Looked += deltaTime;
-            if (walk.Looked >= LookTime) { Visit(walk, room, Timing.TotalTime); }
+            if (walk.Looked >= LookTime) { Visit(walk, room, GameClock.Now); }
         }
 
         /// <summary>From the objective: vanilla's walk gave up on the way (no path, a room it won't enter).</summary>
@@ -259,9 +259,9 @@ namespace CrewWorkPriorities
             var w = walk;
             walk = null;
             if (w == null) { return; }
-            if (w.Walker != null) { lastWalked[w.Walker] = Timing.TotalTime; }
+            if (w.Walker != null) { lastWalked[w.Walker] = GameClock.Now; }
             // Recheck 2 (r2b-2): due now, not 0 (Cadence.Due reads 0 as a round start and would wait its offset first).
-            nextRestock = Timing.TotalTime;
+            nextRestock = GameClock.Now;
             lastRoundLine = RoundLine(w, interrupted);
             int finds = w.Broken.Count + w.Worn + w.Leaks + w.LowMachines.Count + w.Empties;
             roundFinds += finds;
@@ -288,7 +288,7 @@ namespace CrewWorkPriorities
         private static string RoundSummary()
         {
             if (!Settings.Round) { return "保養巡檢：關閉"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string state = walk != null
                 ? (roundBusy != null ? $"暫停（{roundBusy}）" : $"{walk.Walker?.Name} 巡檢中{(walk.Target != null ? $" → {Storage.HullName(walk.Target)}" : "")}") + $"，還有 {walk.Due.Count} 間"
                 : roundBusy != null ? $"現在不巡（{roundBusy}）"

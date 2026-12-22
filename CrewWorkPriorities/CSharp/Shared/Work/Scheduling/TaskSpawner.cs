@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
                 state = new BotState();
                 states[character] = state;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!force && now < state.NextScan)
             {
                 // Water coming in doesn't wait for the next scan: a bot without a suit heads for one right away.
@@ -314,7 +314,7 @@ namespace CrewWorkPriorities
             foreach (var gs in state.Gear.Values.Where(g => g.Objective == objective))
             {
                 gs.Objective = null;
-                gs.NextTry = Timing.TotalTime + GearRetryInterval;
+                gs.NextTry = GameClock.Now + GearRetryInterval;
             }
             // An upgrade already picked up is still finished (and the old one put back) on the next pass.
             foreach (var us in state.Upgrades.Values.Where(u => u.Objective == objective && u.Target?.GetRootInventoryOwner() != character))

@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
 
         private static void Examine(Character p, Character medic, bool urgent)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             charts.TryGetValue(p, out var chart);
             if (chart != null && now - chart.At < RecheckAfter) { return; }
             List<MedicalKnowledge.Finding> found;

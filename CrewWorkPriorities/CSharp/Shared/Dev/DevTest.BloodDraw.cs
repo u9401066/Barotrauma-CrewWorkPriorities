@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             }
             BloodBank.Settings.Enabled = !off;
             BloodBank.DecideNow();
-            if (Timing.TotalTime - WorldState.RoundStart < 60.0) { Log("注意：回合開始還不到 60 秒，血庫要等到 60 秒後才抽", Color.Orange); }
+            if (GameClock.Now - WorldState.RoundStart < 60.0) { Log("注意：回合開始還不到 60 秒，血庫要等到 60 秒後才抽", Color.Orange); }
             Log($"情境 bloodbank{(down ? " down" : emergency ? " emergency" : viaPassenger ? " passenger" : "")}{(off ? " off（對照：不抽血）" : "")}：醫師 {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkillId):0}），" +
                 $"看 {seconds} 秒｜{BloodBank.Summary()}");
             var watch = new Dictionary<Character, DonorWatch>();

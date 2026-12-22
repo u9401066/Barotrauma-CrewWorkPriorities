@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.0: an ascend whose Respond stage stopped running goes back to the hold (HelmWatch.Ascend.cs).
             AscendWatchdog(now);
@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
                 helm.PosToMaintain = holdPos;
                 helm.unsentChanges = true;
             }
-            Changed(bot, Timing.TotalTime);
+            Changed(bot, GameClock.Now);
             helmsman = bot;
             watch = created;
             lastNote = null;

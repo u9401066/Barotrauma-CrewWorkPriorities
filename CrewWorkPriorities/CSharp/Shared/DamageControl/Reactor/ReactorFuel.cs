@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }

@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         public static void AsideStep(AIObjectiveManager manager, Character bot)
         {
             if (!Active) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextAside, now, AsideGap)) { return; }
             long started = Perf.Begin();
             try { AsideTick(now); }

@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         {
             goal = spot;
             Vector2 origin = Leak.Submarine?.WorldPosition ?? Vector2.Zero;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (route == null || now > routeNext)
             {
                 routeNext = now + RoutePlanInterval;

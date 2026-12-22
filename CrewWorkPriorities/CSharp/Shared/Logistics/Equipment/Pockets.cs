@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         public static void Tick(AIObjectiveManager manager, Character character)
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || character == null || !Config.IsManagedBot(character)) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (next.TryGetValue(character, out double due) && now < due) { return; }
             if (next.Count > 256) { next.Clear(); }
             next[character] = now + Interval;
@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
         internal static int PackNow(Character character, int max = 10)
         {
             if (!Settings.Enabled || character == null || character.IsDead || character.IsIncapacitated || character.LockHands || character.Inventory is not CharacterInventory inv) { return 0; }
-            return Pack(character, inv, max, Timing.TotalTime);
+            return Pack(character, inv, max, GameClock.Now);
         }
 
         private static int Pack(Character character, CharacterInventory inv, int max, double now)

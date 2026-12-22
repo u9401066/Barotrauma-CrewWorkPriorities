@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
         internal static bool Exempt(Character c)
         {
             if (c?.CharacterHealth == null || drawn.Count == 0 || !drawn.TryGetValue(c, out var d) || c.IsDead) { return false; }
-            if (Timing.TotalTime - d.At > Settings.Cooldown || Timing.TotalTime < d.At) { return false; }
+            if (GameClock.Now - d.At > Settings.Cooldown || GameClock.Now < d.At) { return false; }
             if (Level(c, BloodLossId) > ExemptUpTo || c.Bleeding > 0f) { return false; }
             foreach (var id in LapseArrestIds)
             {
@@ -153,13 +153,13 @@ namespace CrewWorkPriorities
             a != null && (a.Identifier == BloodLossId || (a.Identifier == HeartRateId && a.Strength < HeartRateUpTo)) && Exempt(c);
 
         /// <summary>Seconds since this person last gave blood (null: not this round).</summary>
-        internal static double? SinceDrawn(Character c) => c != null && drawn.TryGetValue(c, out var d) ? Timing.TotalTime - d.At : (double?)null;
+        internal static double? SinceDrawn(Character c) => c != null && drawn.TryGetValue(c, out var d) ? GameClock.Now - d.At : (double?)null;
 
         /// <summary>The test harness: count this person as having just given blood (true), or as not having given (false).</summary>
         internal static void SetDrawn(Character c, bool now)
         {
             if (c == null) { return; }
-            if (now) { drawn[c] = new Donation { At = Timing.TotalTime, Before = 0f, After = Level(c, BloodLossId) }; }
+            if (now) { drawn[c] = new Donation { At = GameClock.Now, Before = 0f, After = Level(c, BloodLossId) }; }
             else
             {
                 drawn.Remove(c);
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
         internal static void DecideNow()
         {
             // 2.22.10 (§3.4): the update is a Cadence timer now, whose 0 means "first run, wait the offset": due now instead.
-            nextUpdate = Timing.TotalTime;
+            nextUpdate = GameClock.Now;
             nextStart = 0;
             lastWhy = disabled = null;
         }
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
                 float after = Level(character, BloodLossId);
                 float expected = EstimatedDraw(character);
                 if (after - __state.X < Math.Max(MinDrained, DrainedShare * (float.IsInfinity(expected) ? DrawAmount : expected))) { return; }
-                drawn[character] = new Donation { At = Timing.TotalTime, Before = __state.X, After = after, By = user };
+                drawn[character] = new Donation { At = GameClock.Now, Before = __state.X, After = after, By = user };
                 // A passenger gives once a round, by whomever it was drawn.
                 if (Passengers.IsPassenger(character)) { passengerDrawn.Add(character); }
                 bool ours = job?.Draw != null && job.Draw.Donor == character && job.Medic == user;
@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return $"血庫：不抽血（捐血後的保護照常）｜本回合捐血 {drawn.Count} 人"; }
             var stock = Count();
             var plan = Targets();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var recovering = drawn.Where(p => !p.Key.Removed && now - p.Value.At < Settings.Cooldown)
                 .Select(p => $"{p.Key.Name} {now - p.Value.At:0} 秒前（失血 {Level(p.Key, BloodLossId):0}{(Exempt(p.Key) ? "，不輸血" : "")}）").ToList();
             return $"血庫：庫存 {stock.Total}/{plan.T}（上限 {plan.M}；O- {stock.Of("o_negative")}/{plan.R}{(stock.Tainted > 0 ? $"；帶標記的 {stock.Tainted} 袋不算" : "")}）" +

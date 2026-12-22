@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         private static void PerfSmoke()
         {
             if (!FrameDriver.Alive) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             PhasesRan(now);
             // With the slicer on, every lazy run is a fallback (the slicer switched on mid-round: the runs before are not).
             Check($"畫格驅動這回合沒有停過（舊的每秒一次跑了 {FrameDriver.LazyRuns} 次）", FrameDriver.Fallbacks == 0,

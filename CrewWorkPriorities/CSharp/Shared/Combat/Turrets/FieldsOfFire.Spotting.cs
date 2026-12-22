@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         internal static Gunnery.Gun Other(Gunnery.Gun except, Character enemy, Vector2 at, out Character gunner)
         {
             gunner = null;
-            Refresh(Timing.TotalTime);
+            Refresh(GameClock.Now);
             Field best = null;
             foreach (var f in fields)
             {
@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         internal static Gunnery.Gun Nearest(Character enemy, Vector2 at, out Vector2 move)
         {
             move = Vector2.Zero;
-            Refresh(Timing.TotalTime);
+            Refresh(GameClock.Now);
             Field best = null;
             foreach (var f in fields)
             {
@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         /// <summary>The turret's field as of this second (null: not one of ours).</summary>
         private static Field FieldOf(Gunnery.Gun gun)
         {
-            Refresh(Timing.TotalTime);
+            Refresh(GameClock.Now);
             foreach (var f in fields) { if (f.Gun == gun && !gun.Item.Removed) { return f; } }
             return null;
         }

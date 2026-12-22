@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             if (offer.Key.IsEmpty || !WorkBoard.IsOn(kind)) { why = "工作板沒開"; return AdmitVerdict.Refuse; }
             // 2.21.1 (S1): an open, read-only offer is on the feed to be seen, never granted.
             if (offer.Advisory) { why = AdvisoryRefusal; return AdmitVerdict.Refuse; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (byKey.TryGetValue(offer.Key, out var held) && held.Bot == bot)
             {
                 Again(held, offer, need, objective, presence, ended, now);
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         {
             if (bot == null || PlayerWatch.IsHuman(bot) || bot.IsPlayer || !Config.IsManagedBot(bot)) { why = PlayerRefusal; return null; }
             if (offer.Advisory) { why = AdvisoryRefusal; return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (byKey.TryGetValue(offer.Key, out var held) && held.Bot == bot)
             {
                 held.Offer = offer;

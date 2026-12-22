@@ -112,12 +112,12 @@ namespace CrewWorkPriorities
         internal static DoorIntent Winner(Door door)
         {
             if (door == null || !slots.TryGetValue(door, out var s)) { return default; }
-            int w = WinnerIndex(s, Timing.TotalTime);
+            int w = WinnerIndex(s, GameClock.Now);
             return w < 0 ? default : s.Intents[w];
         }
 
         /// <summary>The door has a live intent now (DoorTouch's traced lines only for these).</summary>
-        internal static bool Watched(Door door) => door != null && slots.TryGetValue(door, out var s) && WinnerIndex(s, Timing.TotalTime) >= 0;
+        internal static bool Watched(Door door) => door != null && slots.TryGetValue(door, out var s) && WinnerIndex(s, GameClock.Now) >= 0;
 
         /// <summary>The winner in words for the lines ("關（淹水，船 0.80 條命）"; "沒有決定").</summary>
         internal static string WinnerWords(Door door) => Words(Winner(door));

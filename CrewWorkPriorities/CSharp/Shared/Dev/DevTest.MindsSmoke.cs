@@ -153,8 +153,8 @@ namespace CrewWorkPriorities
             }
             float s = MindRules.Effective(Minds.Settings.Strength, 3);
             var state = new MindState { Stress = 100f };
-            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime);
-            var v = MindRules.ConsiderWith(offer, TraitVector.Neutral, state, s, 1, Timing.TotalTime, ctx);
+            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, GameClock.Now);
+            var v = MindRules.ConsiderWith(offer, TraitVector.Neutral, state, s, 1, GameClock.Now, ctx);
             bool danger = v.Declines && v.Reason == DeclineReason.Danger;
             Check($"心智（三人船，強度 {s:0.##}）：中性的 bot 壓力 100 也不會因為危險拒絕「{offer.Label}」", !danger, $"{v.Act}／{v.Reason}");
         }
@@ -211,9 +211,9 @@ namespace CrewWorkPriorities
                 if (plan.Bots != null && plan.Guns != null && plan.Bots.Count > 0)
                 {
                     var guns = plan.Guns.ToList();
-                    var with = Gunnery.HandsFor(plan.Bots, guns, Timing.TotalTime);
+                    var with = Gunnery.HandsFor(plan.Bots, guns, GameClock.Now);
                     Minds.Bypass = true;
-                    var without = Gunnery.HandsFor(plan.Bots, guns, Timing.TotalTime);
+                    var without = Gunnery.HandsFor(plan.Bots, guns, GameClock.Now);
                     Minds.Bypass = false;
                     var differ = with.Zip(without, (a, b) => (a, b)).Select((p, i) => (p, i))
                         .Where(x => BitConverter.SingleToInt32Bits(x.p.a.Draft) != BitConverter.SingleToInt32Bits(x.p.b.Draft))

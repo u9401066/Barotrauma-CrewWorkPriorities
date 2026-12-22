@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         internal static void Tick()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextWatch, now, WatchStep)) { return; }
             try
             {

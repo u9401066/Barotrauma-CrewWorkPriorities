@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
             foreach (var item in Item.ItemList)
             {
                 if (!Loadable(item, bot) || !container.CanBeContained(item)) { continue; }
-                if (badSpares.TryGetValue(item, out double until) && Timing.TotalTime < until) { continue; }
+                if (badSpares.TryGetValue(item, out double until) && GameClock.Now < until) { continue; }
                 // 2.21.0: a rod a warden keeps for a reactor is that reactor's warden's (it may choose it again).
                 if (StagedFor(item) is Item reactorOf && !(plan.Warden && reactorOf == watch.Item)) { continue; }
                 if (bot != null && (!item.IsInteractable(bot) || Armory.IsLocked(item, bot))) { continue; }

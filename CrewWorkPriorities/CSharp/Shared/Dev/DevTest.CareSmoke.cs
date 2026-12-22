@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             }
             TreatLeaseSmoke();
             CareOrderSmoke();
-            var unattended = Patients.Unattended(Timing.TotalTime, 5.0);
+            var unattended = Patients.Unattended(GameClock.Now, 5.0);
             Sweep("救治：危急的病人同一間有空著的人超過 5 秒，一定有人在處理", unattended, Patients.Watched, "個危急的病人");
             // 2.21.1 (R-03): the round's record of one patient with two caregivers for over 5 s (expected none).
             Sweep("救治：同一個病人沒有兩個照顧者超過 5 秒（R-03）", Patients.TwoCaregivers(), Patients.CaregiversWatched, "件救治租約");
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
 
             var open = new List<string>();
             int lives = 0;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var p in Character.CharacterList)
             {
                 if (!Patients.CareOffer(p, out var offer) || offer.Class != WorkClass.Life) { continue; }
@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
                 if (!liveRun) { Log("略過照顧者順序的比對：caregivers=\"skill\" 或心智強度不是 0", Color.Orange); }
                 return;
             }
-            var differs = Patients.OrderDiffers(Timing.TotalTime, 10.0);
+            var differs = Patients.OrderDiffers(GameClock.Now, 10.0);
             int treated = Character.CharacterList.Count(p => Character.CharacterList.Any(c => c != p && c.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == p));
             Sweep("救治：照顧者順序（2.20.7 的優先順序）選的人就是在處理的人（不一致超過 10 秒才算）", differs, treated, "個正在處理的病人");
         }

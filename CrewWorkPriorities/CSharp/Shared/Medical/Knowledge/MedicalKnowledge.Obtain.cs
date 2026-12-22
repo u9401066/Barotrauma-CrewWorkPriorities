@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static int ObtainRank(Identifier item)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < obtainAt || now - obtainAt >= 1.0)
             {
                 obtainRanks.Clear();

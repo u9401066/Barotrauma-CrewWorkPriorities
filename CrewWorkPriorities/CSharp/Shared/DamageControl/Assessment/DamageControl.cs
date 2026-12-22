@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
         /// <summary>The breaches the crew knows of, as of the last refresh.</summary>
         internal static IReadOnlyList<Gap> KnownBreaches { get; private set; } = new List<Gap>();
         /// <summary>For the test harness: seconds until damage control ends if nothing starts it again (0: not running).</summary>
-        internal static double ActiveLeft => Active ? Math.Max(0, HoldTime - (Timing.TotalTime - lastTrigger)) : 0;
+        internal static double ActiveLeft => Active ? Math.Max(0, HoldTime - (GameClock.Now - lastTrigger)) : 0;
         public static bool ReactorBroken { get; private set; }
         public static int Breaches { get; private set; }
         public static int FloodedRooms { get; private set; }
@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             FloodedRooms = hulls.Count(h => Awareness.Water(h) > FloodedWater);
             StaleRooms = hulls.Count(h => Awareness.Oxygen(h) < LowOxygen);
 
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // How long until what is lost, before deciding whether to start (the clocks may start it too).
             UpdateClocks(breaches, now);
             // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster. Nor are breaches into

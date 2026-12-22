@@ -303,7 +303,7 @@ namespace CrewWorkPriorities
                 if (Fixes.CombatGunnerGrace.On) { CrewWorkPriorities.Log.Problem(LogArea.Combat, line, Color.Orange); }
                 else { Log(line, Color.LightGreen); }
             }
-            mateEndAt = Timing.TotalTime;
+            mateEndAt = GameClock.Now;
             mateEndFree = reason == null || HardRelease(reason);
             mate = null;
             mateWatch = null;

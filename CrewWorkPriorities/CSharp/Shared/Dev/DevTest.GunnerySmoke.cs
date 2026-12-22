@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
             var outside = crew.Where(c => c.CurrentHull == null || !HomeScope.IsAtHome(c)).Select(c => c.Name).ToList();
             Check($"砲位：戰鬥崗位能派的人都在船上或自家哨站的房間裡（{crew.Count} 人）", outside.Count == 0, $"在外面：{string.Join("、", outside)}");
             var cand = guns.Take(Gunnery.MaxPlanGuns).ToList();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var hands = Gunnery.HandsFor(crew, cand, now);
             float sw = Math.Max(Gunnery.Settings.SwitchCost, 1f);
             var wrong = new List<string>();

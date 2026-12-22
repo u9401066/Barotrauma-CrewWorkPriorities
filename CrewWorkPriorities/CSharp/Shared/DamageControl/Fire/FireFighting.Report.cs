@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             {
                 // 2.22.9 recheck 2 (r2a-1): handed to vanilla, no fire is contained as "nobody can get there" while a bot could go
                 // (more than 5 s: FireSafety's 3 s steadiness and a second of refresh).
-                double at = Timing.TotalTime;
+                double at = GameClock.Now;
                 foreach (var pair in noHandsSince)
                 {
                     if (at - pair.Value <= 5.0) { continue; }
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             check("每個 FireTeam 租約都由工作板授予（滅火隊目標都有租約）", stray == 0, stray == 0 ? "" : $"{stray} 個沒有租約，例如 {strayWho}");
             int held = TeamClaims.Count;
             check("滅火隊的舊登記簿沒有租約", held == 0 && claimsWhileBoard == 0, $"現在 {held}、本局 {claimsWhileBoard}");
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var pair in unheldSince)
             {
                 if (now - pair.Value <= DeadLetterAfter + 2.0) { continue; }

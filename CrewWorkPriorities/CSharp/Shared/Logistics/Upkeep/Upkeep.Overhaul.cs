@@ -253,7 +253,7 @@ namespace CrewWorkPriorities
             var item = job.Item;
             if (bot == null) { return null; }
             if (item.Removed) { return "東西不見了"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float cond = item.ConditionPercentage;
             if (cond > job.Last + 0.05f)
             {
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
             var item = job.Item;
             if (item.Removed) { return; }
             float cond = item.ConditionPercentage;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (OverhaulDoneNow(job))
             {
                 overhauled++;

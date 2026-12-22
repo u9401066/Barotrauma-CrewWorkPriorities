@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                 return Appraisal.Blocked(why);
             }
             var a = ChoreBoard.Trip(bot, null, item.CurrentHull, fix.Class);
-            if (a.Feasible) { fix.FeasibleAt = Timing.TotalTime; } else { fix.Blocked = "走不到"; }
+            if (a.Feasible) { fix.FeasibleAt = GameClock.Now; } else { fix.Blocked = "走不到"; }
             return a;
         }
 

@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         {
             SurveyLines();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             ClueRuns(now);
             var wrong = new List<string>();
             DivingGear.DeadlineProblems(wrong, out int late);

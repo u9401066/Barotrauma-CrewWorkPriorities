@@ -51,9 +51,9 @@ namespace CrewWorkPriorities
             int amount = Math.Max(1, free.Steps[free.Steps.Count - 1].Recipe.Amount);
             int runs = Math.Clamp((int)Math.Ceiling(Math.Max(1, count) / (double)amount), 1, MaxRuns);
             orders.RemoveAll(o => o.Player == player && o.Prefab == prefab);
-            orders.Add(new CraftOrder { Player = player, Prefab = prefab, Left = runs, At = Timing.TotalTime });
+            orders.Add(new CraftOrder { Player = player, Prefab = prefab, Left = runs, At = GameClock.Now });
             craftPass = pass;
-            PublishOrders(Timing.TotalTime);
+            PublishOrders(GameClock.Now);
             bool started = jobs.Values.Any(j => j.Order?.Player == player && j.Order.Prefab == prefab);
             var notes = new List<string>();
             if (!kept.Ok) { notes.Add("會用到留給救命庫存的材料（之後再補）"); }

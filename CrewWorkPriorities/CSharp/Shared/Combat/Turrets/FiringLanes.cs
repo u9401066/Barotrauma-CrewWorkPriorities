@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
         /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>
         internal static List<Lane> Active()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 hold: the cached lanes' age (rebuilt on demand)
             if (now - lanesAt < Refresh) { return lanes; }
             lanesAt = now;
@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
         {
             var user = gun.User;
             if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !Sides.IsCrew(user)) { return false; }
-            double since = Timing.TotalTimeUnpaused - gun.LastFiredTime;
+            double since = GameClock.Now - gun.LastFiredTime;
             if (since >= 0.0 && since < FireMemory) { return true; }
             if (gun.currentChargeTime > 0f) { return true; }
             // 2.22.6.1 H5 (laneshoo): a shot held lately keeps the lane (the crew check sees who holds it).

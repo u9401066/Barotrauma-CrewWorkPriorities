@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Settings.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextPlan, now, PlanInterval)) { return; }
 
             WorldState.Refresh();

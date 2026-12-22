@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || !Surgery.Settings.Enabled || !Surgery.Settings.Prep || !Capabilities.Has(Capability.Surgery)) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Settle(now);
             if (job != null || now < next) { return; }
             next = now + Interval;
@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
         /// <summary>The rooms with an operating table at home, kept 10 seconds.</summary>
         private static HashSet<Hull> TableRooms()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - tableRoomsAt < Interval && now >= tableRoomsAt) { return tableRooms; }
             tableRoomsAt = now;
             tableRooms.Clear();
@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Item Find(Item table, Character hand, Func<Item, bool> wanted)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Fixes.TablePrepSafe.On || hand == null) { return FindAnyAtHome(table, wanted, now); } // R36 kept prepsafe 2.22.10
             var ask = AskAt(table, hand);
             return SupplySource.Pick(i => wanted(i) && !i.HiddenInGame && !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) && !Busy(i) &&

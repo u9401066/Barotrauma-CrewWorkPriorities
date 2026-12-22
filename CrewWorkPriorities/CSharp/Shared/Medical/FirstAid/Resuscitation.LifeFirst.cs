@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             if (Probing == 0 && !MedicalKnowledge.LookingUp)
             {
                 if (lifeCuts.Count > 64) { lifeCuts.Clear(); }
-                lifeCuts[(patient, user)] = (Timing.TotalTime, life.First(id => Obtainable(id, user, patient)));
+                lifeCuts[(patient, user)] = (GameClock.Now, life.First(id => Obtainable(id, user, patient)));
             }
             int dropped = 0;
             foreach (var id in list.Keys.ToList())
@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             if (user == null || !LifeCase(patient)) { return false; }
             var life = LifeAfflictions(patient);
             if (life.Contains(forAffliction)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (saverSeen.TryGetValue((patient, user), out var seen) && now - seen.At < 1.0 && now >= seen.At) { return seen.Can; }
             bool can = false;
             foreach (var id in life)
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
         internal static Identifier? CutFor(Character patient, Character rescuer, double within)
         {
             if (patient == null || rescuer == null || !lifeCuts.TryGetValue((patient, rescuer), out var cut)) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return now >= cut.At && now - cut.At <= within ? cut.Saver : null;
         }
 
@@ -215,7 +215,7 @@ namespace CrewWorkPriorities
         private static void NoteLifeFirst(Character patient, Character user, List<Identifier> life)
         {
             if (Probing > 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lifeNoted.TryGetValue(patient, out double last) && now - last < 30.0) { return; }
             if (lifeNoted.Count > 64) { lifeNoted.Clear(); }
             lifeNoted[patient] = now;

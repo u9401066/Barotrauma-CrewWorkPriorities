@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A hostile was seen in or near the site within the last second (rule 4's stop, the jobs' Abort).</summary>
-        internal static bool HostileNow(Submarine sub) => sub != null && sites.TryGetValue(sub.ID, out var s) && Timing.TotalTime - s.HostileAt < StreakGap;
+        internal static bool HostileNow(Submarine sub) => sub != null && sites.TryGetValue(sub.ID, out var s) && GameClock.Now - s.HostileAt < StreakGap;
 
         /// <summary>
         /// The site may be salvaged now (§3.9 rules 1-6); <paramref name="why"/> the first rule that fails, in words (null: it may).
@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
         internal static bool Salvageable(Submarine sub, out string why)
         {
             why = null;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Fixes.IncidentSalvageWrecks.On || !BoardJobs.On) { why = "沉船遺跡拾回關閉"; return false; }
             var place = Sides.PlaceOf(sub);
             if (sub == null || sub.Removed || place is not (Place.Wreck or Place.Ruin) || sub.TeamID == CharacterTeamType.FriendlyNPC)

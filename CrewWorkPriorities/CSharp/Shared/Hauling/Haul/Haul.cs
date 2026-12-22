@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot's haul (or mining) that is still going on, replaced just now.</summary>
         internal static AIObjectiveHaul Running(Dictionary<Character, AIObjectiveHaul> list, Character bot) =>
-            list.TryGetValue(bot, out var haul) && !haul.IsCompleted && !haul.Abandon && Timing.TotalTime - haul.LastUpdate < StillRunning ? haul : null;
+            list.TryGetValue(bot, out var haul) && !haul.IsCompleted && !haul.Abandon && GameClock.Now - haul.LastUpdate < StillRunning ? haul : null;
 
         public static void Reset()
         {

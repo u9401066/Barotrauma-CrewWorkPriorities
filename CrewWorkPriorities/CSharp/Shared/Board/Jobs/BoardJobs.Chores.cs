@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
         {
             var key = offer.Key;
             var w = Weights.Default;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool busy = Busy(key);
             bool vital = offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f;
             bool prevents = offer.Stake.Prevented > 0f;
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
             cappedPreventLast.Clear();
             foreach (int source in cappedPreventNow) { cappedPreventLast.Add(source); }
             cappedPreventNow.Clear();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             staleKeys.Clear();
             foreach (var pair in liveSince)
             {

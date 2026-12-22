@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             if (w?.Objective == null || !Executor.Alive(ManagerOf(lease.Bot), w.Objective)) { return false; }
             if (RosterSweep.Doing(lease.Bot, w.Objective)) { return true; }
             if (w.Walk <= w.Leash + 0.5f || w.Walk <= 3f) { return true; }
-            return w.Recalled && Timing.TotalTime - w.BestWalkAt < 5.0;
+            return w.Recalled && GameClock.Now - w.BestWalkAt < 5.0;
         }
 
         /// <summary>
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "反應爐不見了");
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (WardenAt(watch.Item) is Warden old && old.Lease != lease) { Forget(old, "換人留守"); }
             CancelRodJob(watch, bot, now);
             var v = watch.View;
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
             if (o == null || v.Critical == null || !HandRodOutlasts(w) || !(v.Expected < ReliefSeconds(w))) { return false; }
             o.Worn = v.Critical;
             if (!o.SwapEarly(why)) { return false; }
-            SwapDone(w, Timing.TotalTime);
+            SwapDone(w, GameClock.Now);
             return true;
         }
 

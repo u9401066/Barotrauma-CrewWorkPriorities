@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         internal static string Summary()
         {
             if (records.Count == 0) { return "戰備換裝：待命，沒有換上的護甲"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return "戰備換裝：" + string.Join("、", records.Values.Select(r => $"{r.Bot.Name} {SlotWords(r.Slot)} {r.Armour?.Name}（{StateWords(r.State)}" +
                 (now < r.RetryAt ? $"；延後：{r.RetryWhy}" : r.Waiting != null ? $"；等：{r.Waiting}" : "") + "）"));
         }
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             WorldState.Refresh();
             Triggers(now);

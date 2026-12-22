@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextReport, now, ReportInterval)) { return; }
             if (Character.CharacterList.Any(c => ArmOf(c) != null && HomeScope.IsHome(c.Submarine))) { Log.Line($"[CWP 常備] {Summary()}", Color.LightBlue); }
         }

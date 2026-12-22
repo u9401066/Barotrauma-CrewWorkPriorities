@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextGuard, now, 0.5)) { return; }
             try
             {
@@ -270,7 +270,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return "病床：關閉"; }
             if (MedicalKnowledge.Station == null) { return "病床：沒有 Neurotrauma（medical.xml 沒有 <Station>），不動作"; }
             if (stations.Count == 0) { return "病床：船上沒有會給 safesurgery 的設備"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var beds = stations.GroupBy(s => Storage.HullName(s.Hull)).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key);
             var parked = jobs.Values.Where(j => j.Stage != Stage.Moving)
                 .Select(j => $"{j.Patient.Name}（{j.Need?.Why ?? "?"}{(j.Stage == Stage.Waiting && !double.IsNaN(j.Arrived) ? $" {(now - j.Arrived) / 60.0:0}:{(now - j.Arrived) % 60.0:00}" : "")}）").ToList();
@@ -295,7 +295,7 @@ namespace CrewWorkPriorities
             if (notes.TryGetValue(patient, out var last) && last == why) { return; }
             if (notes.Count > 128) { notes.Clear(); }
             notes[patient] = why;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (printed.TryGetValue((patient, why), out double at) && now - at < 30.0) { return; }
             if (printed.Count > 256) { printed.Clear(); }
             printed[(patient, why)] = now;

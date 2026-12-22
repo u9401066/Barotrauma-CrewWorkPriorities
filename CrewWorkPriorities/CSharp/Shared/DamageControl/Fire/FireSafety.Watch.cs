@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         {
             if (c.CurrentHull is not Hull hull || (hull.FireSources.Count == 0 && !reachedRooms.Contains(hull)) || leaving.Contains(c) || c.IsIncapacitated || !Config.IsManagedBot(c)) { return false; }
             var s = StateOf(c);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (s.Escape != null || !WatchDue(now, s.WatchedAt, s.ForcedAt)) { return false; }
             s.WatchedAt = now;
             if (!LeaveNow(c, s, ai.ObjectiveManager, now)) { return false; }

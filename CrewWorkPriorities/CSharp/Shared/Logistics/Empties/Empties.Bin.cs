@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         internal static Item BinOf(HomePlace place)
         {
             if (place == HomePlace.Away) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (chosenBins.TryGetValue(place, out var bin) && bin != null && !bin.Removed && binCheckedAt.TryGetValue(place, out double at) && now - at < BinCheck) { return bin; }
             binCheckedAt[place] = now;
             var cabinets = Storage.MapCabinets().Where(c => Storage.CabinetInfo(c, out _, out var p, out bool crate) && p == place && !crate).ToList();

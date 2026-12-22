@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         private static void UpdateJobs()
         {
             if (!Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 2.22.5 (K2, R3): the shut log first: doors opened by anyone leave it, players at a logged door are noted.
             WatchLog(now);
             foreach (var pair in jobs.ToList())
@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
             Shut(door);
             pressureShut.Add(door);
             // 2.22.5 (K2, R3): logged for recovery (the dry side is PressureDoors'; unknown here).
-            LogShut(door, ShutReason.Pressure, null, Timing.TotalTime);
+            LogShut(door, ShutReason.Pressure, null, GameClock.Now);
         }
 
         /// <summary>2.22.5 (K2): the side of a fire door outside the burning compartment of <paramref name="room"/> (null: unknown).</summary>

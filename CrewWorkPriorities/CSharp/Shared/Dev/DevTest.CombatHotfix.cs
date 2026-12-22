@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         private static void OwnSortieCheck()
         {
             if (!Fixes.OwnSortie.On) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var wrong = new List<string>();
             int looked = 0;
             foreach (var lease in Leases.All())

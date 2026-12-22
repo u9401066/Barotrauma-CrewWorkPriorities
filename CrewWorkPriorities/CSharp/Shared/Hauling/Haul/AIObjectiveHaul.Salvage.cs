@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             var owner = item.GetRootInventoryOwner();
             if (owner == character) { return false; }
             if (owner is Character c && (!c.IsDead || Sides.IsCrew(c))) { return true; }
-            return WorldState.IsCrewSub(item.Submarine) || SalvageSites.PlayerSince(item, Timing.TotalTime) < SalvagePlayerWindow;
+            return WorldState.IsCrewSub(item.Submarine) || SalvageSites.PlayerSince(item, GameClock.Now) < SalvagePlayerWindow;
         }
 
         /// <summary>A player had the item this recently: it is theirs to take (WreckSalvage's window, §3.9).</summary>

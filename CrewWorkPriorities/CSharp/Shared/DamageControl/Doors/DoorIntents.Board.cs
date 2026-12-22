@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal Appraise(Character bot, WorkOffer offer)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (FailMemory.Holds(bot, offer.Key, now) is string kept) { return Appraisal.Blocked(kept); }
             var door = DoorOf(offer.Key);
             var plan = OfferedPlan(door);
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             catch (System.Exception e) { Log.Problem(LogArea.Damage, $"[CWP 門] {Doorways.Label(g.Door)} 的工作結束出錯（{e.Message}）"); }
             if (g.Door?.Item != null && !g.Door.Item.Removed && !Differs(g.Door, g.Want)) { Done++; }
             if (lease.Bot == null || lease.Objective is not AIObjectiveDoor objective) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (objective.Refused) { FailMemory.Note(lease.Bot, lease.Key, EndCause.DoorRefused, now, objective.Failure); }
             else if (objective.OtherSide) { FailMemory.Note(lease.Bot, lease.Key, EndCause.ButtonOtherSide, now, objective.Failure); }
         }

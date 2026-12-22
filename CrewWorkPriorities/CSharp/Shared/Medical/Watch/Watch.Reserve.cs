@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// <summary>How many are aboard (MedicalKnowledge.CountAboard), at most a second old.</summary>
         private static int Aboard(Identifier item)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < countedAt || now - countedAt >= CountTime)
             {
                 counted = MedicalKnowledge.CountAboard(asked);

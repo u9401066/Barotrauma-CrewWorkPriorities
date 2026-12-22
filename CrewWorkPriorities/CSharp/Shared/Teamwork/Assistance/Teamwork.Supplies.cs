@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         internal static string RequestClear(Character stuck, Item item)
         {
             if (!Settings.Enabled || !Settings.ClearPath || item == null || !Config.IsAuthority) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string key = $"clear:{item.ID}";
             if (Busy(key, now)) { return $"{item.Name} 擋路，已經請人來搬"; }
             // 2.22.8 (K4, helpboard): the board picks who carries it off (Teamwork.Help.cs).
@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
             string key = $"battery:{gear.ID}";
             if (jobs.Any(j => j.Key == key)) { return true; }
             // Asked from every restock pass: the search through the sub at most every few seconds.
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (batteryAsked.TryGetValue(key, out double next) && now < next) { return HelpOnBoard && HelpWanted(key); }
             if (batteryAsked.Count > 64) { batteryAsked.Clear(); }
             batteryAsked[key] = now + BatteryAskEvery;
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             if (gear == null) { return -1.0; }
             string key = $"battery:{gear.ID}";
             var job = jobs.FirstOrDefault(j => j.Key == key);
-            return job == null ? -1.0 : Timing.TotalTime - job.Started;
+            return job == null ? -1.0 : GameClock.Now - job.Started;
         }
 
         // ---------------- 醫療補給 ----------------

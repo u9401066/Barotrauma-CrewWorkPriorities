@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         private static bool On => Fixes.PowerSense.On && Config.Enabled && HomeScope.Joined && HomeScope.Station != null;
 
         /// <summary>The worst system of the last reading (null: none, or too old).</summary>
-        private static PowerSystem Worst => On && last.Count > 0 && Timing.TotalTime - readAt <= Stale ? last[0] : null;
+        private static PowerSystem Worst => On && last.Count > 0 && GameClock.Now - readAt <= Stale ? last[0] : null;
 
         /// <summary>Every 5 s (Household's step): read, judge, and say what changed.</summary>
         internal static void Step(double now)
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
         internal static string AnswerFor(Item load)
         {
             if (!On || load == null || load.Submarine != HomeScope.Station) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var system = SystemWith(load);
             // The feed asks once per shortage: never answered from a reading before the wire was moved.
             if (now - readAt > Reread)

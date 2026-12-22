@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             Log($"情境 operate {name}{(run.Variant.Length > 0 ? " " + run.Variant : "")}：病人 {run.Patient.Name}（{c.Id} {c.Strength:0}{(c.Limb != LimbType.Torso ? "@" + c.Limb : "")}）在 {Storage.HullName(run.Patient.CurrentHull)}" +
                 $"（距床 {Vector2.Distance(run.Patient.WorldPosition, Surgery.Centre(run.Bed)):0} px），醫官 {run.Medic.Name} 醫療 {run.Medic.GetSkillLevel(MedicalSkillId):0}，{(run.Variant == "kit" ? "手術包" : "實體器械")}，看 {seconds} 秒｜{PhysicsReport()}");
             bool finished = false;
-            run.Start = Timing.TotalTime;
+            run.Start = GameClock.Now;
             if (run.Variant == "interrupt") { After(0.05, "operate interrupt", () => InterruptWatch(run, () => finished)); }
             for (int s = 1; s <= seconds; s++)
             {
@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
                 After(0.05, "operate interrupt", () => InterruptWatch(run, over));
                 return;
             }
-            double at = Timing.TotalTime - run.Start;
+            double at = GameClock.Now - run.Start;
             run.OrderAt = Math.Max(1, (int)Math.Ceiling(at));
             run.Order = new Order(OrderPrefab.Prefabs["repairsystems".ToIdentifier()], null, null, null).WithManualPriority(CharacterInfo.HighestManualOrderPriority);
             run.Medic.SetOrder(run.Order, isNewOrder: true, speak: false);

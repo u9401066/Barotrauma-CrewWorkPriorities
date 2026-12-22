@@ -77,11 +77,11 @@ namespace CrewWorkPriorities
         internal static Character AskedByBoard(WorkOffer offer)
         {
             var site = Leases.HullOf(offer.SiteHull);
-            return Settings.Asks ? Free(site, site?.WorldPosition ?? Submarine.MainSub?.WorldPosition ?? Vector2.Zero, Timing.TotalTime, offer.Key.Target) : null;
+            return Settings.Asks ? Free(site, site?.WorldPosition ?? Submarine.MainSub?.WorldPosition ?? Vector2.Zero, GameClock.Now, offer.Key.Target) : null;
         }
 
         /// <summary>The board's line asked this player.</summary>
-        internal static void NoteAskedByBoard(Character player) => NoteAsked(player, null, Timing.TotalTime);
+        internal static void NoteAskedByBoard(Character player) => NoteAsked(player, null, GameClock.Now);
 
         /// <summary>"!busy": this player isn't asked for a while; what he hears back.</summary>
         internal static string Busy(Character player, double now)

@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                     e.Opened.Add(door);
                 }
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var c in e.Team)
             {
                 if (c.Removed || c.IsDead || c.IsIncapacitated) { continue; }

@@ -96,8 +96,8 @@ namespace CrewWorkPriorities
         {
             if (Haul.Delivering || Haul.Returning) { return null; }
             // R20 instance: this run's look at what is left
-            if (Timing.TotalTime < nextLook && (piece == null || Haul.Left.Contains(piece))) { return piece; }
-            nextLook = Timing.TotalTime + 1.0;
+            if (GameClock.Now < nextLook && (piece == null || Haul.Left.Contains(piece))) { return piece; }
+            nextLook = GameClock.Now + 1.0;
             return piece = BulkHaul.NextPiece(Haul, character);
         }
 
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             Stop();
             TryAddSubObjective(ref getCrate,
                 () => new AIObjectiveGetItem(character, Haul.Crate, objectiveManager, equip: true) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false },
-                onCompleted: () => { RemoveSubObjective(ref getCrate); Haul.ProgressAt = Timing.TotalTime; },
+                onCompleted: () => { RemoveSubObjective(ref getCrate); Haul.ProgressAt = GameClock.Now; },
                 onAbandon: () => { RemoveSubObjective(ref getCrate); Fail($"拿不到 {Haul.Crate.Name}", Haul.Crate); });
         }
 
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             if (!Reach(to, to)) { return; }
             if (!Pace()) { return; }
             if (Haul.Machine != null) { FeedMachine(); }
-            else if (!BulkHaul.PutOne(Haul, character)) { BulkHaul.GiveUp(Haul, "剩下的沒有地方放", Timing.TotalTime); }
+            else if (!BulkHaul.PutOne(Haul, character)) { BulkHaul.GiveUp(Haul, "剩下的沒有地方放", GameClock.Now); }
         }
 
         /// <summary>One step at the deconstructor; while it needs longer the crate is put down beside it and somebody comes back.</summary>
@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
                     AwaitMachine(why);
                     break;
                 case BulkHaul.Fed.Stay:
-                    Haul.ProgressAt = Timing.TotalTime;
+                    Haul.ProgressAt = GameClock.Now;
                     break;
             }
         }
@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
                         DebugLogWhenFails = false,
                     };
                 },
-                onCompleted: () => { RemoveSubObjective(ref goTo); Haul.ProgressAt = Timing.TotalTime; },
+                onCompleted: () => { RemoveSubObjective(ref goTo); Haul.ProgressAt = GameClock.Now; },
                 onAbandon: () => { RemoveSubObjective(ref goTo); approaches = MaxApproaches + 1; });
             return false;
         }
@@ -253,8 +253,8 @@ namespace CrewWorkPriorities
         private bool Pace()
         {
             // R20 instance: this bot's hands
-            if (Timing.TotalTime < nextHandle) { return false; }
-            nextHandle = Timing.TotalTime + BulkRules.HandleBulk;
+            if (GameClock.Now < nextHandle) { return false; }
+            nextHandle = GameClock.Now + BulkRules.HandleBulk;
             return true;
         }
 

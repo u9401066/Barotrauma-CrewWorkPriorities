@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             bool extended = Extends(c, gap);
             if (!extended && (fix.operateObjective != null || d < limit)) { return false; }
             if (extended) { distrusted.Add(gap); }
-            Judge(c, ordered ? null : fix, gap, d, vanilla, extended ? Math.Min(limit, d - 1f) : limit, Timing.TotalTime, extended ? "光束照著也沒進展" : "搆不到");
+            Judge(c, ordered ? null : fix, gap, d, vanilla, extended ? Math.Min(limit, d - 1f) : limit, GameClock.Now, extended ? "光束照著也沒進展" : "搆不到");
             return Holds(gap);
         }
 
@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
             if (hazard == null || hazard.Hull != null) { return null; }
             if (Fix(manager) is AIObjectiveFixLeak fix && fix.Leak == gap && fix.operateObjective != null) { return null; }
             if (!hazard.Lethal && HazardYields(DamageControl.BreachClock(gap), SealGuard.Settings.Force)) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!hazardNoted.TryGetValue(gap, out double last) || now - last > 60.0)
             {
                 hazardNoted[gap] = now;

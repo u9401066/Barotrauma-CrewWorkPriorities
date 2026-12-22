@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             latest = breaches;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             recent.RemoveAll(r => now - r.Time >= Settings.Cooldown);
             if (job != null)
             {
@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
         internal static bool Busy(Gap gap) => gap != null && (requested == gap || (job != null && !job.Objective.Armed && job.Objective.Target == gap) || BoardBusy(gap));
 
         /// <summary>A grenade went off within range of this place in the last <see cref="Settings.Cooldown"/> seconds.</summary>
-        internal static bool FoamedNear(Vector2 world) => recent.Any(r => Timing.TotalTime - r.Time < Settings.Cooldown && Vector2.DistanceSquared(r.Position, world) < Settings.Radius * Settings.Radius);
+        internal static bool FoamedNear(Vector2 world) => recent.Any(r => GameClock.Now - r.Time < Settings.Cooldown && Vector2.DistanceSquared(r.Position, world) < Settings.Radius * Settings.Radius);
 
         /// <summary>Breaches within range of the cluster centre.</summary>
         private static int Count(Vector2 center, List<Gap> breaches)

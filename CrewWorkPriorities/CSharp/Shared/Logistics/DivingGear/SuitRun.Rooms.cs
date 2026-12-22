@@ -128,14 +128,14 @@ namespace CrewWorkPriorities
         {
             if (h == null) { return 0f; }
             if (!roomStates.TryGetValue(h, out var r)) { return float.PositiveInfinity; }
-            return Math.Max(0f, r.Lethal - (float)(Timing.TotalTime - sampledAt));
+            return Math.Max(0f, r.Lethal - (float)(GameClock.Now - sampledAt));
         }
 
         /// <summary>
         /// 2.22.3 (K3): <see cref="Lethal"/> only while this second's sample stands (PressureDoors reads it outside the suit
         /// run; between samples an old one says nothing about now): +infinity when stale, not sampled or no room.
         /// </summary>
-        internal static float KnownLethal(Hull h) => h != null && roomStates.ContainsKey(h) && Fresh(Timing.TotalTime) ? Lethal(h) : float.PositiveInfinity;
+        internal static float KnownLethal(Hull h) => h != null && roomStates.ContainsKey(h) && Fresh(GameClock.Now) ? Lethal(h) : float.PositiveInfinity;
 
         /// <summary>2.22.3 (K3): the room's pressure as the crew knows it (only once it is known to be full; 0 otherwise or no room).</summary>
         internal static float CrewPressure(Hull h) => h == null ? 0f : KnownPressure(h);

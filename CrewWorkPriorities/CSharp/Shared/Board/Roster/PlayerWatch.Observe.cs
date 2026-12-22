@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         /// <summary>Re-reads every player (Roster.Refresh, from the board's 1 Hz tick; on demand when stale).</summary>
         public static void Refresh()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             refreshedAt = now;
             foreach (var c in Character.CharacterList)
             {
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         /// <summary>Reads the players again when nobody did for a second (the board not ticking).</summary>
         private static void EnsureFresh()
         {
-            if (Timing.TotalTime - refreshedAt > StaleAfter) { Refresh(); }
+            if (GameClock.Now - refreshedAt > StaleAfter) { Refresh(); }
         }
 
         /// <summary>How long a hold outlasts the player walking away.</summary>

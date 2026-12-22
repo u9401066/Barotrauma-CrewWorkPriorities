@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
                 return null;
             }
             var entry = EntryOf(patient, medic);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             news = SayDiagnosis(medic, patient, entry, now, round: true, speak: Settings.Enabled && Settings.Diagnose);
             if (!Settings.Enabled) { return entry.Text; }
             if (entry.Missing.Count == 0)

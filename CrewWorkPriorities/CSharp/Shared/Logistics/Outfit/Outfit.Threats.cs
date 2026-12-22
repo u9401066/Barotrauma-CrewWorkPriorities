@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
             if (item == null || character == null || keeping) { return false; }
             RatingRound();
             if (Fighter(character, out _)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - keptAt >= KeptInterval) { RefreshKept(now); }
             if (!kept.TryGetValue(item, out var fighter) || fighter == character || fighter.Removed || fighter.IsDead) { return false; }
             if (keptNoted.Count < 512 && keptNoted.Add((character, item)))
@@ -261,7 +261,7 @@ namespace CrewWorkPriorities
             why = "沒有人";
             if (c == null) { return false; }
             // Cached 1 s: the peace scan asks once per loose item, and the rule scans the crew (R3 review: cache churn).
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (fighters.TryGetValue(c, out var seen) && now >= seen.At && now - seen.At < 1.0) { why = seen.Why; return seen.Yes; }
             bool yes = CombatRoles.ArmourCandidate(c, out why);
             if (fighters.Count > 64) { fighters.Clear(); }

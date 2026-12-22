@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
                 {
                     // 2.21.3 NO_MELEE: a non-fighter has no melee weapon against an armed boarder someone else shoots at (IA2).
                     if (MeleeForbidden(bot, enemy)) { __result = 0f; }
-                    else if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, Timing.TotalTime)) { __result = 0f; }
+                    else if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, GameClock.Now)) { __result = 0f; }
                 }
                 else if (weapon is RangedWeapon ranged && InBlast(bot, enemy, BlastRadius(ranged)) != null)
                 {
@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
                 var enemy = __instance.Enemy;
                 var weapon = __instance.Weapon;
                 if (enemy == null || weapon == null || !Config.IsManagedBot(bot)) { return true; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 var component = __instance.WeaponComponent;
                 // A round that can't reach the enemy is ammo thrown away (out in the open water by default).
                 if (component is RangedWeapon gun && Settings.FireLine != "off")

@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             {
                 var held = new System.Collections.Generic.List<Item>(job.Objective.TakenOut);
                 if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot) { held.Add(spare); }
-                QueueStow(job.Bot, held, Timing.TotalTime);
+                QueueStow(job.Bot, held, GameClock.Now);
             }
             CrewWorkPriorities.Log.Detail(LogArea.Damage, $"[CWP 反應爐] {Label(watch.Item)}：{job.Bot.Name} 的「{job.Objective.What}」先停（{why}）");
         }

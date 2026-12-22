@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                 if (node == null || next == null) { return; }
                 if (Passed(___character, hull, node, next)) { path.SkipToNextNode(); }
 
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (nextLook.TryGetValue(___character, out double due) && now < due) { return; }
                 if (nextLook.Count > 256) { nextLook.Clear(); }
                 nextLook[___character] = now + LookInterval;

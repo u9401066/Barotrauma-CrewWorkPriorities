@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         {
             why = null;
             if (!Resuscitation.Settings.HoldGuns || !NoteSaving(medic)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!saving.TryGetValue(medic, out var last) || now - last.At > GunHold || last.Patient.Removed || last.Patient.IsDead || !Patients.IsUrgent(last.Patient))
             {
                 saving.Remove(medic);
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         {
             if (medic == null || !WorldState.IsCaregiver(medic) || medic.AIController is not HumanAIController ai) { return false; }
             var patient = RescueTarget(ai);
-            if (patient != null && patient != medic && Patients.InCare(patient, medic) && Patients.IsUrgent(patient)) { saving[medic] = (patient, Timing.TotalTime); }
+            if (patient != null && patient != medic && Patients.InCare(patient, medic) && Patients.IsUrgent(patient)) { saving[medic] = (patient, GameClock.Now); }
             return true;
         }
 

@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         /// <summary>Every cabinet of the map (the sub's, and our station's while joined), the map brought up to date first.</summary>
         internal static List<Item> MapCabinets()
         {
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             return boxes.Keys.Where(i => !i.Removed).ToList();
         }
 
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Item MainOf(HomePlace place, StoreKind kind, Item sample = null)
         {
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             if (sample != null) { return PlanFor(place, kind, sample).Main?.Item; }
             if (plans.TryGetValue((place, kind), out var plan) && plan.Main != null && !plan.Main.Item.Removed) { return plan.Main.Item; }
             return boxes.Values.FirstOrDefault(b => b.Place == place && !b.Mobile && b.Item.HasTag(HomeTag(kind)))?.Item;

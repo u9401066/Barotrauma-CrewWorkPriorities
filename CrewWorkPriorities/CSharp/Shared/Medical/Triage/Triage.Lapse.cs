@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.CareWearOff.On || c?.CharacterHealth == null || c.IsDead || !VitalsActive) { return null; }
             float marker = MedicalKnowledge.Strongest(c, NeedleMarker);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (marker > 0f)
             {
                 if (needleSeen.Count > 128) { needleSeen.Clear(); }

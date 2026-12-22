@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             public bool Net = true;
             /// <summary>Bots a player order sends to the reactor: not counted as "the reactor before the hull" (only in the head count).</summary>
             public readonly HashSet<Character> Ordered = new HashSet<Character>();
-            public double Started = Timing.TotalTime, SealedAt = -1, FirstWeld = -1;
+            public double Started = GameClock.Now, SealedAt = -1, FirstWeld = -1;
             /// <summary>WeldWatch's round-wide count when this meter started (the result line gives this run's own).</summary>
             private readonly int stallsBefore = WeldWatch.Stalls;
             public float ReactorFirst, InRangeMax, Overstay = float.NegativeInfinity, MinVitality = 100f;
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
 
             public void Sample(float dt)
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 int onReactor = Character.CharacterList.Count(c => c.IsPlayer && !c.IsDead && Reactor != null && c.SelectedItem == Reactor);
                 int unordered = onReactor, operating = onReactor, repairing = 0, ordered = 0, assigned = 0;
                 bool welding = false, heldOver = false;
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 string doing = ((HumanAIController)c.AIController).ObjectiveManager.CurrentObjective?.Identifier.Value ?? "無";
                 var hull = c.CurrentHull;
                 bool move = hull == null || FireSafety.InDanger(c.WorldPosition, 300f, hull) || hull.WaterPercentage >= 10f || hull.LethalPressure > 0f || OpenToSea(hull);
-                Log($"FAIL：{c.Name} 撐不住（生命 {vitality:0}%、燒傷 {burn:0}、傷 {damage:0}、出血 {c.Bleeding:0}、在火焰範圍內 {(inRange.TryGetValue(c, out var r) ? Timing.TotalTime - r.Since : 0):0.0} 秒、" +
+                Log($"FAIL：{c.Name} 撐不住（生命 {vitality:0}%、燒傷 {burn:0}、傷 {damage:0}、出血 {c.Bleeding:0}、在火焰範圍內 {(inRange.TryGetValue(c, out var r) ? GameClock.Now - r.Since : 0):0.0} 秒、" +
                     $"做 {doing}、在 {Storage.HullName(hull)}）→ 安全網：{(move ? "移出並" : "原地")}治療（燒傷、傷、出血）", Color.Red);
                 if (move && Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && h.FireSources.Count == 0 && !h.IsWetRoom && h.WaterPercentage < 10f && h.LethalPressure <= 0f &&
                     NetRoomFits(h.Rect.Width, h.Rect.Height) && !OpenToSea(h) && !FireSafety.InDanger(h.WorldPosition, 300f))

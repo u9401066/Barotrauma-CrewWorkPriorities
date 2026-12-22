@@ -102,6 +102,8 @@ namespace CrewWorkPriorities
                     if (!Config.IsAuthority) { return null; }
                     ModList.Tick();
                     LogFile.Tick();
+                    // 2.25.1: LuaCs calls this in a pause too (single player); the crew's clock stands still then (GameClock).
+                    if (CoroutineManager.Paused) { return null; }
                     Perf.FrameMark.Open();
                     try { FrameDriver.Frame(); }
                     finally { Perf.FrameMark.Close(); }

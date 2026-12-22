@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
                 if (Pockets.FreeAnySlots(inv) + Pockets.FreeBagSlots(character) > missing) { return; }
             }
             // The helper's is for ore.
-            var bag = Outfit.FindBag(character, Timing.TotalTime, Role == EscortRole.Assist ? Outfit.Ore : null);
+            var bag = Outfit.FindBag(character, GameClock.Now, Role == EscortRole.Assist ? Outfit.Ore : null);
             if (bag == null) { return; }
             list.Insert(0, new KitNeed
             {
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             {
                 var weapon = best;
                 var replaced = held;
-                if (Note($"pick{weapon.ID}", Timing.TotalTime, 600.0))
+                if (Note($"pick{weapon.ID}", GameClock.Now, 600.0))
                 {
                     static float Shown(float s) => s >= 1000f ? s - 1000f : s;
                     Escort.Log(character, $"選武器：{weapon.Name}（排名 {Weapons.Get(weapon).Score:0}，{AmmoNote(weapon)}，評分 {Shown(bestScore):0.#}）" +

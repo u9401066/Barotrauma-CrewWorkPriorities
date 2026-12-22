@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             // V1 grant: the blood test the board granted (ActTest)
             manager.AddObjective(objective);
             if (!manager.Objectives.Contains(objective)) { return null; }
-            test = (medic, objective, Timing.TotalTime);
+            test = (medic, objective, GameClock.Now);
             testLease = lease;
             typingTarget = null;
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去幫 {target.Name} 驗血型（工作板）", Color.LightBlue);
@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
             var o = test.Objective;
             if (o == null || o.IsCompleted || lease.EndCause is EndCause.Failed or EndCause.Unreachable or EndCause.Stalled or EndCause.NoShow)
             {
-                nextTest = Timing.TotalTime;
+                nextTest = GameClock.Now;
                 return;
             }
             Log.Detail(LogArea.Medical, $"[CWP 醫療] {test.Medic.Name} 先放下幫 {o.Target.Name} 驗血型：工作板收回（{why}）", Color.LightBlue);

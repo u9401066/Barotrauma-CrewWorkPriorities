@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
         internal static bool IsTrap(Vector2 position)
         {
             if (hotspots.Count == 0) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return hotspots.Any(h => h.Pickups >= TrapAt && now - h.Last < HotMemory && Vector2.DistanceSquared(h.Position, position) <= TrapRadius * TrapRadius);
         }
 
@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
 
         /// <summary>From the route book at the round start: a place on our sub (in its frame) where a push helped, or picking up trapped bots, in earlier rounds.</summary>
         internal static void Recall(Submarine sub, Vector2 place, bool pushed, int pickups) =>
-            hotspots.Add(new HotSpot { Place = new Trail.Crumb(place + sub.Position, sub), Hull = Hull.FindHull(place + sub.Position), Last = Timing.TotalTime, Pushed = pushed, Pickups = pickups });
+            hotspots.Add(new HotSpot { Place = new Trail.Crumb(place + sub.Position, sub), Hull = Hull.FindHull(place + sub.Position), Last = GameClock.Now, Pushed = pushed, Pickups = pickups });
 
         /// <summary>For the route book at the round's end: this round's places aboard our subs worth keeping (in the sub's frame).</summary>
         internal static IEnumerable<(Submarine Sub, Vector2 Place, bool Pushed, int Pickups)> Remembered() =>

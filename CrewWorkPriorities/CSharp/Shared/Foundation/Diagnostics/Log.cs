@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 if (LogFile.Wanted) { LogFile.Write(level, area, Said()); }
                 if (!Fixes.LogTiers.On) { Print(Said(), color); LogConsole.CountPrinted(level); return; }
                 if (!Shown(area, level)) { LogConsole.CountSkipped(level); return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Real;
                 if (Repeated(text, now)) { LogConsole.CountRepeat(); return; }
                 // 2.22.2 review (foundation-6): a problem always prints; it still uses up the second's budget.
                 if (metered && Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }

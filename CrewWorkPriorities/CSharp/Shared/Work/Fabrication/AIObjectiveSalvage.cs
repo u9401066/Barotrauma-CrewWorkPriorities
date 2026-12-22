@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
             ItemLedger.Deconstruct(Machine, character, "分解取料"); // 2.22.2 (ADDENDUM §11.3): through the item-removal ledger.
             if (!Machine.IsActive) { Fail("分解機沒有啟動"); return; }
             Started = true;
-            startedAt = Timing.TotalTime;
+            startedAt = GameClock.Now;
             // Vanilla's time for one item at this machine, with room for low voltage; a talent only makes it shorter.
             limit = Source.Prefab.DeconstructTime / System.Math.Max(0.1f, Machine.DeconstructionSpeed) * 3.0 + 30.0;
         }
@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
         /// <summary>The machine runs: stay by it until the item is gone, then take what it was deconstructed for.</summary>
         private void Watch(Item station, float deltaTime)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool gone = Source.Removed || Entity.Spawner?.IsInRemoveQueue(Source) == true;
             if (!gone && Source.ParentInventory != Machine.InputContainer.Inventory)
             {

@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Hull MedicalHull(Vector2 pos)
         {
-            EnsureMap(Timing.TotalTime);
+            EnsureMap(GameClock.Now);
             return anchors
                 .Where(a => a.Zone == Zone.Medical && a.Hull != null && !a.Hull.Removed && WorldState.IsCrewSub(a.Hull.Submarine))
                 .OrderByDescending(a => a.Rank)

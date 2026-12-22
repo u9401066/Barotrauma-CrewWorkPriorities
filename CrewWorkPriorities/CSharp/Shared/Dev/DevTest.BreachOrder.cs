@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
                 foreach (var h in rooms)
                 {
                     float inflow = made.Where(g => g.linkedTo.Contains(h)).Sum(g => DamageControl.BreachInflow(g.Size, g.Open));
-                    if (inflow > 0f) { predicted[h] = (Timing.TotalTime, DamageControl.FillSeconds(h.Volume, h.WaterVolume, inflow)); }
+                    if (inflow > 0f) { predicted[h] = (GameClock.Now, DamageControl.FillSeconds(h.Volume, h.WaterVolume, inflow)); }
                 }
                 if (parts.Contains("fire") && rooms.FirstOrDefault() is Hull burning)
                 {
@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                     foreach (var h in predicted.Keys.ToList())
                     {
                         if (h.WaterPercentage < 98f) { continue; }
-                        float actual = (float)(Timing.TotalTime - predicted[h].At);
+                        float actual = (float)(GameClock.Now - predicted[h].At);
                         errors.Add(Math.Abs(predicted[h].Seconds - actual) / Math.Max(1f, actual));
                         Log($"情境 breachorder：{Storage.HullName(h)} 淹滿，預測 {predicted[h].Seconds:0} 秒、實際 {actual:0} 秒");
                         predicted.Remove(h);

@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
         private static void Upkeep()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpkeep, now, UpkeepInterval)) { return; }
             ListSpares(now);
             ForgetCharged();

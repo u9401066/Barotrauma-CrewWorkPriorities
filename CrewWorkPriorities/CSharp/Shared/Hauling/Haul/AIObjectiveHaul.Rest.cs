@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         {
             if (!resting) { return false; }
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null || Submarine.MainSub.Velocity.Length() > HelmWatch.Settings.Speed) { return true; }
-            Refill(Timing.TotalTime);
+            Refill(GameClock.Now);
             if (queue.Count == 0) { return true; }
             resting = false;
             TellFound();

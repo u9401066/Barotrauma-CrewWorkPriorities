@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Op.LastActed = now;
             if (Patient.Removed || Patient.IsDead)
             {

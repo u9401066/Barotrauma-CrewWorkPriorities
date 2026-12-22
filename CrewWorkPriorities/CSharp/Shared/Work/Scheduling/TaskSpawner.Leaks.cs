@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void RetryLeaks(Character character, HashSet<Gap> ignored)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (leakGiveUps.Count > 512)
             {
                 leakGiveUps.Clear();
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         /// &lt;DamageFixes leakmemory&gt; is retired (always on); this file's own count only says when the second give-up came.
         /// </summary>
         private static bool HeldFor(Character character, Gap gap) =>
-            character != null && gap != null && FailMemory.IsHeld(character, Dispatch.SealKey(gap), Timing.TotalTime);
+            character != null && gap != null && FailMemory.IsHeld(character, Dispatch.SealKey(gap), GameClock.Now);
 
         /// <summary>The second give-up: the failure memory keeps the bot off this gap for <see cref="LeakHold"/> s.</summary>
         private static void Hold(Character character, Gap gap, double now) =>
@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool LeakGivenUp(Character character, Gap gap)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (character, gap);
             leakGiveUps.TryGetValue(key, out var g);
             leakGiveUps[key] = g = (Counted(g.Count, now - g.Last), now);

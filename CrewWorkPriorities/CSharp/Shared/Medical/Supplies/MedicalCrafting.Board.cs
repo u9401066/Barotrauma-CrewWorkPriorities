@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         private static Appraisal AppraiseNormal(Character bot, WorkOffer offer)
         {
             if (!bot.IsBot || !bot.IsMedic || !Config.IsManagedBot(bot) || !WorldState.IsAvailable(bot) || !HomeScope.IsHome(bot.Submarine)) { return Appraisal.Blocked("不是在船上的醫官"); }
-            if (carrier != null && carrier != bot && Timing.TotalTime < carrierUntil) { return Appraisal.Blocked("材料在另一位醫官身上"); }
+            if (carrier != null && carrier != bot && GameClock.Now < carrierUntil) { return Appraisal.Blocked("材料在另一位醫官身上"); }
             if (Casualty.IsWounded(bot) || MedicalKnowledge.NeedsCare(bot)) { return Appraisal.Blocked("自己受傷"); }
             if (!Takes(BoardDuty(bot), normalPatient, indirect: false)) { return Appraisal.Blocked("在顧病人或巡房（不是病人現在要的藥）"); }
             if (boardFabs == null || boardFabs.Count == 0) { return Appraisal.Blocked("沒有製造機"); }
@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
                 if (s < walk) { (walk, exact) = (s, e); }
             }
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return Appraisal.Blocked("走不到製造機"); }
-            float batch = normalRecipe != null ? CraftSeconds(normalRecipe, null, bot, Timing.TotalTime) : 0f;
+            float batch = normalRecipe != null ? CraftSeconds(normalRecipe, null, bot, GameClock.Now) : 0f;
             if (float.IsNaN(batch) || float.IsInfinity(batch)) { batch = Weights.Default.DefaultWork; }
             return new Appraisal(walk + batch, exact, 0f, default, 0f, 0f);
         }
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
         private static Actuation ActNormal(BoardLease lease)
         {
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!OnBoard || job != null || boardFabs == null || bot?.AIController is not HumanAIController ai || !MayCraft()) { return null; }
             if (!StartFor(bot, ai, BoardDuty(bot), boardFabs, boardDecons, now) || job == null)
             {
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
         {
             var j = job;
             if (j == null || j.Lease != lease) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (j.Objective.IsCompleted || lease.EndCause is EndCause.Failed or EndCause.Unreachable or EndCause.Stalled or EndCause.NoShow)
             {
                 nextUpdate = now;

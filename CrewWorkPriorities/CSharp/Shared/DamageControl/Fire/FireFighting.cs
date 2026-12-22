@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             }
             subFire = burning.Any(h => WorldState.IsCrewSub(h.Submarine));
             stationFire = burning.Any(h => HomeScope.PlaceOf(h.Submarine) == HomePlace.Station);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (burning.Count == 0)
             {
                 teams.Clear();

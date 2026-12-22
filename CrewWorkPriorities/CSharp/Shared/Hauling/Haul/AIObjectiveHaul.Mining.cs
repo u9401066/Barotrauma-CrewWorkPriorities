@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             giver = orderGiver;
             site = where;
             siteLabel = label;
-            Refill(Timing.TotalTime);
+            Refill(GameClock.Now);
             if (RestIfNothing()) { return; }
             TellFound();
         }

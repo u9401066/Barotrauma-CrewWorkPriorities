@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         {
             clocks.Clear();
             if (!Config.IsAuthority || burning.Count == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - hazardsAt >= HazardRescan) { ScanHazards(now); }
             foreach (var hull in burning)
             {

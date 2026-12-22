@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
             var both = new List<string>();
             var noCabinet = new List<string>();
             var noSpare = new List<string>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int fullTanks = Item.ItemList.Count(i => !i.Removed && i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= 80f && WorldState.IsCrewSub(i.Submarine) && i.GetRootInventoryOwner() is not Character);
             foreach (var c in Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsDead && c.Inventory != null))
             {
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
                     var b = list[i];
                     if (a.Veto == null && b.Veto == null && b.Time - a.Time < Escort.Settings.ScooterHold - 0.05)
                     {
-                        flips.Add($"{group.Key.Name} {b.Time - a.Time:0.0} 秒內{(a.Held ? "拿出又收起" : "收起又拿出")}（{Timing.TotalTime - b.Time:0} 秒前）");
+                        flips.Add($"{group.Key.Name} {b.Time - a.Time:0.0} 秒內{(a.Held ? "拿出又收起" : "收起又拿出")}（{GameClock.Now - b.Time:0} 秒前）");
                     }
                 }
             }

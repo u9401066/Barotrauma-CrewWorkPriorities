@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
             float nearA = mid - (fires[0].WorldPosition.X + fires[0].Size.X), nearB = fires[1].WorldPosition.X - mid;
             bool fair = Near(nearA, 100f, 2f) && Near(nearB, 100f, 2f) && fires.Take(2).All(f => Near(f.Size.X, 40f, 0.5f));
             var meter = new Meter();
-            double start = Timing.TotalTime;
+            double start = GameClock.Now;
             Log($"情境 escape（每團每秒長 {grow:0}px{(off ? "、off" : "")}）：{bot.Name} 在 {Storage.HullName(room)}（寬 {room.Rect.Width}px）中間站著，兩側火緣 {nearA:0}／{nearB:0}px、寬 {fires[0].Size.X:0}px，房間兩端也起火｜" +
                 $"站著不動約 {EscapeFirstReach(Math.Min(nearA, nearB), 40f, grow):0.00} 秒後燒到｜門 {doors.Count(d => d.IsOpen)}/{doors.Count} 開" + (lowAir ? $"｜氧氣壓在 20%（{bot.Name}{(HumanAIController.HasDivingGear(bot) ? "有" : "沒有")}潛水裝備）" : ""));
             double escapeAt = -1, outAt = -1, burntAt = -1, seenAt = -1, movingAt = -1;
@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
             void Frame()
             {
                 if (done) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 double at = now - start;
                 frame++;
                 foreach (var f in room.FireSources.ToList()) { f.Size = new Vector2(Math.Max(f.Size.X, Math.Min(room.Rect.Width, 40f + grow * (float)at)), f.Size.Y); }
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
             }
             void Quarter(double at, bool exposed, bool escaping)
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 // Vanilla's finding safety in charge while CWP takes the bot out (lowair: it went for a mask through the flames).
                 if (FireSafety.Guiding(bot) && manager.CurrentObjective is AIObjectiveFindSafety) { vanilla++; }
                 meter.Sample(0.25f);

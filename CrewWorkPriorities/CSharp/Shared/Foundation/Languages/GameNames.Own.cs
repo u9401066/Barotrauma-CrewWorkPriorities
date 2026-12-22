@@ -21,8 +21,8 @@ namespace CrewWorkPriorities
         /// <summary>Once in five seconds: who and what is here now (from the game's own thread only).</summary>
         internal static void Look()
         {
-            if (!Languages.Wanted || Math.Abs(Timing.TotalTime - lookedAt) < LookEvery) { return; }
-            lookedAt = Timing.TotalTime;
+            if (!Languages.Wanted || Math.Abs(GameClock.Real - lookedAt) < LookEvery) { return; }
+            lookedAt = GameClock.Real;
             var now = new HashSet<string>(StringComparer.Ordinal);
             void Take(string name) { if (name != null && name.Length > 1 && Phrase.HasIdeograph(name)) { now.Add(name); } }
             foreach (var c in Character.CharacterList) { Take(c.Name); Take(c.Info?.Name); Take(c.Info?.DisplayName); }

@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || character == null || !Config.IsManagedBot(character) || character.AIController is not HumanAIController ai) { return; }
             var goTo = manager.GetActiveObjective() as AIObjectiveGoTo;
             bool walking = Walking(manager, ai, goTo);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var position = character.WorldPosition;
             if (!states.TryGetValue(character, out var state) || Vector2.DistanceSquared(position, state.Anchor) > Radius * Radius)
             {

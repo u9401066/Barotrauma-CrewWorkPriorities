@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             }
             Item.Drop(character);
             if (Item.GetRootInventoryOwner() == character) { return false; }
-            FloorSweep.SetAside(Item, Recipient, Timing.TotalTime);
+            FloorSweep.SetAside(Item, Recipient, GameClock.Now);
             SetDown = $"放在 {Recipient.Name} 腳邊";
             Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.floor", "[who]，你身上放不下，[item]放在你腳邊。",
                 ("who", who), ("item", Item.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);

@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             var bot = objective.character;
             var manager = objective.objectiveManager;
             if (bot == null || manager == null || manager.IsOrder(objective)) { return false; }
-            if (Spinning(bot, Timing.TotalTime)) { return true; }
+            if (Spinning(bot, GameClock.Now)) { return true; }
             return loop.CurrentSubObjective is AIObjectiveCleanupItem target && target.item != null && TakeGate.Judge(target.item) != PlayerFirstVerdict.Free;
         }
 

@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         {
             FuelGeneratorChargeSmoke();
             if (!Fixes.StarvedWhy.On || !DamageControl.StarvedFresh) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var missing = new List<string>();
             var noCause = new List<string>();
             var wrong = new List<string>();

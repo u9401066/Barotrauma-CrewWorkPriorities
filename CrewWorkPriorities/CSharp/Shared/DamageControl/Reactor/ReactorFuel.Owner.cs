@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool RegularHandAboard(Watch watch)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (regularHands.TryGetValue(watch.Item, out var known) && now - known.At < 1.0) { return known.Any; }
             if (regularHands.Count > 16) { regularHands.Clear(); }
             bool any = false;
@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
                 case ReactorMode.Auto:
                     return Executor.Alive(ManagerOf(lease.Bot), seat.Operate);
                 case ReactorMode.Swap:
-                    return (jobs.TryGetValue(watch.Item, out var job) && job.Bot == lease.Bot) || Timing.TotalTime - seat.SwapAsk < SwapAskHold;
+                    return (jobs.TryGetValue(watch.Item, out var job) && job.Bot == lease.Bot) || GameClock.Now - seat.SwapAsk < SwapAskHold;
                 default:
                     // Between two executors (the switch waits for the holder's safe point): present.
                     return seat.Pending != NoExec || seat.Exec == NoExec;

@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
         /// playerhold&gt; seconds (TakeGate.PlayerMade; PlayerFirstRule's playerMade fact).
         /// </summary>
         internal static bool PlayerMade(Item item) =>
-            item != null && playerMade.TryGetValue(item, out double at) && Timing.TotalTime - at < Fixes.PlayerHold.Value;
+            item != null && playerMade.TryGetValue(item, out double at) && GameClock.Now - at < Fixes.PlayerHold.Value;
 
         /// <summary>The player an output of <see cref="PlayerMade"/> is for (null: none known).</summary>
         internal static Character MadeFor(Item item) => item != null && madeFor.TryGetValue(item, out var who) ? who : null;
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
         internal static void Order(Fabricator fab, Character player, Identifier product)
         {
             if (fab == null || player == null) { return; }
-            orders[fab] = new OrderRun { Player = player, Product = product, Until = Timing.TotalTime + OrderFor };
+            orders[fab] = new OrderRun { Player = player, Product = product, Until = GameClock.Now + OrderFor };
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         private static void Made(Fabricator fab, Item item, Character user)
         {
             if (item == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Players.Is(user))
             {
                 MarkMade(item, user, now);

@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         private static void TraceEndings(AIObjectiveManager manager, Character character)
         {
             Executor.Trips.Sweep(manager);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var ending in Executor.Trips.TakeEndings(character))
             {
                 var key = (character, $"{ending.Trip}|{ending.End}");

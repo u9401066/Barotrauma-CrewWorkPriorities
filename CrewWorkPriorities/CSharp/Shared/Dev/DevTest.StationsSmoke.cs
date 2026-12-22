@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
                 if (!liveRun) { Log("砲位：這回合還沒有做過戰鬥崗位的規劃，略過「工作板的花費 = 砲位自己的規劃」的比較"); }
                 return;
             }
-            var (legacy, board) = Gunnery.LastPlanHands(Timing.TotalTime);
+            var (legacy, board) = Gunnery.LastPlanHands(GameClock.Now);
             float sw = Gunnery.Settings.SwitchCost;
             var oldSeats = Gunnery.AssignSeats(last.GunViews, legacy, last.Seats, sw);
             var newSeats = Gunnery.AssignSeats(last.GunViews, board, last.Seats, sw);
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             var cand = Gunnery.Guns.Where(g => g?.Item != null && !g.Item.Removed && g.Controller != null).Take(Gunnery.MaxPlanGuns).ToList();
             var crew = Gunnery.PostCrew();
             if (cand.Count == 0 || crew.Count == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var with = Gunnery.HandsFor(crew, cand, now, board: true, minds: true);
             var without = Gunnery.HandsFor(crew, cand, now, board: true, minds: false);
             if (Minds.Strength != 0f)

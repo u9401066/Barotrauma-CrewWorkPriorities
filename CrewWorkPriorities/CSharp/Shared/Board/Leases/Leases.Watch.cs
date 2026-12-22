@@ -34,13 +34,13 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot handed this task over as stuck within <see cref="StalledFor"/> seconds ("換人吧": someone else first).</summary>
         internal static bool StalledRecently(Character bot, WorkKey key) =>
-            bot != null && stalled.Count > 0 && stalled.TryGetValue((bot.ID, key), out double at) && Timing.TotalTime - at < StalledFor;
+            bot != null && stalled.Count > 0 && stalled.TryGetValue((bot.ID, key), out double at) && GameClock.Now - at < StalledFor;
 
         /// <summary>Records a stuck hand-over (and forgets old ones).</summary>
         private static void Stalled(BoardLease lease)
         {
             if (lease.Bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (stalled.Count > 64)
             {
                 var old = new List<(int, WorkKey)>();

@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         internal static void Learn(Character victim, string what)
         {
             if (!Settings.Enabled || victim == null || victim.CurrentHull != null || victim.Submarine != null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Vector2 at = victim.WorldPosition;
             // Known already (the level's own, or learnt a moment ago).
             if (spots.Any(s => now < s.Until && Vector2.DistanceSquared(s.At, at) < (s.Radius + Settings.Margin) * (s.Radius + Settings.Margin))) { return; }
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
                 if (Level.Loaded == null || c.IsIncapacitated || !Config.IsManagedBot(c)) { return; }
                 if (scanned != Level.Loaded) { Scan(); }
                 if (spots.Count == 0) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!nearby.TryGetValue(c, out var known) || now - known.At >= NearEvery || now < known.At)
                 {
                     var list = known.Near ?? new List<Spot>();

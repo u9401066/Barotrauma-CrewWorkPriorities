@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         {
             if (bot == null) { return; }
             if (!declines.TryGetValue(bot, out var list)) { declines[bot] = list = new List<(string, string, double)>(); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             list.RemoveAll(d => d.Label == label || now - d.At > DeclineShown);
             list.Add((label ?? "", reason ?? "", now));
         }
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             var leases = Leases.All(bot).ToList();
             if (leases.Count == 0) { sb.Append("沒有租約｜在做 ").Append(Leases.Doing(manager)); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool first = true;
             foreach (var l in leases)
             {
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         public static string Who()
         {
             var sb = new StringBuilder();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (c == null || c.Removed || c.IsDead || !c.OnOurTeam() || !c.IsHuman) { continue; }
@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
         /// <summary>Records a bot's last lease event for <see cref="Why"/>.</summary>
         private static void Remember(Character bot, string what, string why)
         {
-            if (bot != null) { lastEvent[bot] = (what ?? "", why ?? "", Timing.TotalTime); }
+            if (bot != null) { lastEvent[bot] = (what ?? "", why ?? "", GameClock.Now); }
         }
 
         /// <summary>Forgets the per-person records (round start).</summary>

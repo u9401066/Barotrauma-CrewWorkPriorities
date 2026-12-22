@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                 Appraise = (bot, offer) => AppraiseSortie(state, bot),
                 Act = lease => ActSortie(state, lease),
                 Wanted = () => SortieOnBoard && Settings.Reinforce && !state.Charge.Removed && !state.Charge.IsDead &&
-                    (Timing.TotalTime - state.Seen <= SortieFresh || SortieOf(state) != null),
+                    (GameClock.Now - state.Seen <= SortieFresh || SortieOf(state) != null),
                 Ended = (lease, end, why) => SortieEnded(state, lease),
                 Priority = () => ReinforcePriority,
                 Group = SortieGroup,
@@ -230,7 +230,7 @@ namespace CrewWorkPriorities
         private static AIObjective StartCalled(SortieCall call, Character bot, AIObjectiveManager manager)
         {
             var charge = call.Charge;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var sortie = StartSortie(bot, manager, charge, GuardOption, board: false, now);
             NoteSend(now, gap: call.Gap);
             float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
@@ -254,7 +254,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease?.Bot;
             if (bot == null) { return; }
-            if (!sorties.TryGetValue(bot, out var s) || s.Charge != call.Charge) { FailMemory.Note(bot, lease.Key, EndCause.Done, Timing.TotalTime, "增援結束"); }
+            if (!sorties.TryGetValue(bot, out var s) || s.Charge != call.Charge) { FailMemory.Note(bot, lease.Key, EndCause.Done, GameClock.Now, "增援結束"); }
         }
 
         /// <summary>Round start: the calls.</summary>

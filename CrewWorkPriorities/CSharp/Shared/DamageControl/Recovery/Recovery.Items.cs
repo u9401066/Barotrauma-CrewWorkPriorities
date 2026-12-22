@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             if (!Upkeep.Surveyable(hull)) { return Waive("巡查到不了的房間"); }
             if (!surveyFrom.TryGetValue(hullId, out double from))
             {
-                from = Timing.TotalTime;
+                from = GameClock.Now;
                 surveyFrom[hullId] = from;
             }
             if (Upkeep.Visited(hull, from) || Investigation.SeenIn(hull, from))
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static ItemProbe ProbeSuits()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             DivingGear.StowDeadline(now);
             int worn = DivingGear.WornSince(double.IsNaN(suitsSince) ? now : suitsSince);
             suitsWant = Math.Max(suitsWant, worn);
@@ -210,7 +210,7 @@ namespace CrewWorkPriorities
             if (!Extinguishers.Settings.Enabled) { return Waive("滅火器整備關閉"); }
             var hull = HullOf(hullId);
             if (hull == null) { return Waive("房間不見了"); }
-            double since = extSince.TryGetValue(hullId, out double s) ? s : Timing.TotalTime;
+            double since = extSince.TryGetValue(hullId, out double s) ? s : GameClock.Now;
             var (returned, taken) = Extinguishers.Returns(hull, since);
             if (returned >= taken)
             {
@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
         private static ItemProbe ProbeReload()
         {
             if (!AmmoStock.Settings.Enabled) { return Waive("補彈關閉"); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - reloadProbedAt > ReloadProbeGap) { reloadIdleSince = double.NaN; }
             reloadProbedAt = now;
             int needy = AmmoStock.NeedyLoaders();

@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
                 // 2.22.8 (K2): the reopening is this rule's Rest intent; a door another rule wants shut stays shut (kept).
                 if (DoorIntents.BoardDecides)
                 {
-                    DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Battle, 0, Timing.TotalTime));
+                    DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Battle, 0, GameClock.Now));
                     if (!DoorGate.Allows(door, true, DoorWriter.Battle))
                     {
                         keptNames.Add($"{Name(hulls[0])}|{Name(hulls[1])}");
@@ -249,7 +249,7 @@ namespace CrewWorkPriorities
         {
             if (DoorIntents.BoardDecides)
             {
-                DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Ship, Weights.Default.DeviceLives, DoorWhy.Battle, 0, Timing.TotalTime));
+                DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Ship, Weights.Default.DeviceLives, DoorWhy.Battle, 0, GameClock.Now));
                 if (!DoorGate.Allows(door, false, DoorWriter.Battle)) { return false; }
             }
             DoorGate.Set(door, false, DoorWriter.Battle, "戰鬥關門");

@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
         public static Character Treating(Character patient)
         {
             if (patient == null) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var c in Character.CharacterList)
             {
                 if (!Players.Present(c)) { continue; }
@@ -170,8 +170,8 @@ namespace CrewWorkPriorities
         {
             if (!IsHuman(user) || patient == null) { return; }
             // 2.25.2: what he gives himself is no hold on a patient, but the crew sees he is at work on himself (Surgery.LeftOpen).
-            if (patient == user) { selfTreated[user] = Timing.TotalTime; return; }
-            treated[user] = (patient, Timing.TotalTime);
+            if (patient == user) { selfTreated[user] = GameClock.Now; return; }
+            treated[user] = (patient, GameClock.Now);
             TreatmentHooked = true;
         }
 

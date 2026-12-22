@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
                     if (!c.IsBot || c.Removed || c.IsDead) { continue; }
                     if (Of(c) is AIObjectiveEscort escort && escort.Charge == dropper && escort.Role == EscortRole.Assist)
                     {
-                        dropped[__instance] = (dropper, Timing.TotalTime);
+                        dropped[__instance] = (dropper, GameClock.Now);
                         return;
                     }
                 }

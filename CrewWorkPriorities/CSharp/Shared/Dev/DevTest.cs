@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             if (GameMain.Server != null && GameMain.GameSession?.IsRunning == true) { GameMain.Server.EndRoundTimer = 0f; }
 #endif
             SetPhysics();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Level.Loaded != level)
             {
                 // A new round: what an unfinished scenario still had to do would act on characters that are gone.
@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        private static void After(double seconds, string name, Action act) => scheduled.Add((Timing.TotalTime + seconds, name, act));
+        private static void After(double seconds, string name, Action act) => scheduled.Add((GameClock.Now + seconds, name, act));
 
         private static void Run(string command)
         {

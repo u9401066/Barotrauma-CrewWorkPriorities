@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             w.Rod = null;
             w.Cabinet = null;
             w.Claimed = false;
-            w.StagedAt = Timing.TotalTime;
+            w.StagedAt = GameClock.Now;
             var rod = ChooseRod(watch, bot, WardenPlanFor(watch));
             if (rod == null) { return; }
             w.Rod = rod;
@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             if (!Settings.PutAway || bot == null || bot.IsDead || rod == null || rod.Removed || rod.GetRootInventoryOwner() != bot || LeavesForGood(w)) { return false; }
             if (w.Claimed) { CarryLedger.Release(bot, rod, WardenOwner); }
             w.Claimed = false;
-            QueueStow(bot, new[] { rod }, Timing.TotalTime);
+            QueueStow(bot, new[] { rod }, GameClock.Now);
             w.Rod = null;
             w.Cabinet = null;
             return true;

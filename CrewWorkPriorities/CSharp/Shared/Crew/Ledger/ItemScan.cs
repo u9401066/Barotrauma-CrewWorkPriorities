@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// <summary>The items of a bucket as of the last scan, rescanning first when it is due (a game second; sliced: none yet, or stalled).</summary>
         public static IReadOnlyList<Item> Of(ScanBucket bucket)
         {
-            EnsureFront(Timing.TotalTime);
+            EnsureFront(GameClock.Now);
             int i = (int)bucket;
             return i >= 0 && i < front.Buckets.Length ? front.Buckets[i] : (IReadOnlyList<Item>)Array.Empty<Item>();
         }
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
         private static IEnumerator Pass()
         {
             var b = back;
-            Begin(b, Timing.TotalTime);
+            Begin(b, GameClock.Now);
             for (int from = 0; from < b.Count; from += Slice)
             {
                 Walk(b, from, Math.Min(b.Count, from + Slice));

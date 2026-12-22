@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A care follow-up job's appraisal (CarePlan.Deferred): the Treat appraisal for the job's patient, with the job's key and class.</summary>
         internal static Appraisal AppraiseCare(Character bot, WorkOffer offer) =>
-            bot == null ? Appraisal.Blocked(CarePlan.BarWords(TreatBar.Unable)) : AppraiseTreat(bot, offer, Timing.TotalTime);
+            bot == null ? Appraisal.Blocked(CarePlan.BarWords(TreatBar.Unable)) : AppraiseTreat(bot, offer, GameClock.Now);
 
         /// <summary>A care follow-up grant (CarePlan.Deferred): the Treat grant's path (the patient off the ignore list, onto the reports, the gate's pause ended).</summary>
         internal static void GrantCare(BoardLease lease) => TreatGranted(lease);

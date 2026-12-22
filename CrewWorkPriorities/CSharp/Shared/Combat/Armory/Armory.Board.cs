@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         {
             var keyholder = lease.Bot;
             if (!ChoreBoard.On || keyholder == null || !w.Live || handovers.ContainsKey(w.Bot) || w.Weapon.Removed || IsLocked(w.Weapon, keyholder)) { return null; }
-            var h = BeginHandover(w.Bot, w.Arm, w.Weapon, keyholder, Timing.TotalTime, lease);
+            var h = BeginHandover(w.Bot, w.Arm, w.Weapon, keyholder, GameClock.Now, lease);
             return h == null ? null : ChoreBoard.Bound(h.Objective, (float)HandoverLimit);
         }
 
@@ -129,7 +129,7 @@ namespace CrewWorkPriorities
             if (!handovers.TryGetValue(bot, out var h) || h.Lease != lease) { return; }
             h.Lease = null;
             h.Lapsed = true;
-            SettleHandovers(Timing.TotalTime);
+            SettleHandovers(GameClock.Now);
         }
 
         /// <summary>A hand-over's board lease, if still live, is let go (out of the table first, so its Ended finds nothing).</summary>

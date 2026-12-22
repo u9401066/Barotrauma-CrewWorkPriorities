@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.FollowTrail || bot.CurrentHull == null || lead.Submarine != bot.Submarine || !WorldState.IsSite(bot.Submarine) || !Trail.HasRoute(lead)) { return false; }
             var s = Of(bot);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 instance: one traveller's pause
             if (now < s.PauseUntil) { return false; }
             Begin(s, now);
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         private static bool FollowInside(AIObjectiveGoTo goTo, Character bot, float deltaTime)
         {
             if (!goTo.IsFollowOrder || goTo.Target is not Character lead || lead == bot || bot.AIController is not HumanAIController ai) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var s = Of(bot);
             if (goTo.IsCloseEnough || bot.SelectedCharacter != null || lead.Submarine != bot.Submarine)
             {
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
                 // Gone in somewhere: vanilla knows doors; only where it has no way, or one all the way round. One owner
                 // with a hold (Travel.Outside), not 12 s turns with 4 s back to a vanilla that has no path.
                 var s = Of(bot);
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (Settings.HoldSteer ? !OwnsOutside(bot, lead, s, now) : !TakesOver(bot, s, now, NoGoodWay(bot, lead))) { return false; }
                 if (Settings.OutsideDoors && DoorIntoSite(bot, lead, hull.Submarine, s, deltaTime, now)) { return true; }
                 if (!Trail.SteerAfter(goTo, bot, lead, deltaTime, entering: true))
@@ -212,9 +212,9 @@ namespace CrewWorkPriorities
                 }
             }
             else if (!Trail.SteerAfter(goTo, bot, lead, deltaTime)) { return false; }
-            if (!chasing.TryGetValue(bot, out double said) || Timing.TotalTime - said > 60.0)
+            if (!chasing.TryGetValue(bot, out double said) || GameClock.Now - said > 60.0)
             {
-                chasing[bot] = Timing.TotalTime;
+                chasing[bot] = GameClock.Now;
                 Escort.Log(bot, $"{(hull != null ? $"{lead.Name} 進了{hull.Submarine.Info?.Name}" : $"看不到 {lead.Name}（中間有岩壁或船殼）")} → 照他游過的路線跟過去", Color.LightBlue);
             }
             return true;

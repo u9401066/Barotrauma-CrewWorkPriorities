@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
         {
             if (!MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return null; }
             if (!ItemPrefab.Prefabs.TryGet(item, out var prefab) || prefab.FabricationRecipes.Count == 0) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 2.22.2 (snapshot, SPEC §3.3): never planned inside the report's call; the last plan up to 10 s old, else the
             // medic's own beat plans it (PlanStep) and the report says it is being worked out.
             if (ItemScan.Snapshot)

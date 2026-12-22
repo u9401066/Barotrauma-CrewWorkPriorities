@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
 
         private void Plan()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < nextPlan) { return; } // R20 instance: this objective's own replan timer
             nextPlan = now + PlanInterval;
             var previous = room;
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
         /// <summary>Clear of every flame's reach by half the standoff, for one second plus the time before going back in.</summary>
         public override bool CheckObjectiveState()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (character.IsIncapacitated || FireSafety.InDanger(character.WorldPosition, FireSafety.Settings.Standoff / 2f, character.CurrentHull) || FireSafety.Exposed(character))
             {
                 // In the flames again: the full escape priority, the hold is weighed afresh once clear.
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
         /// <summary>The go-to gave up on the room (or stood still in the flames): another one for a while, after <see cref="MaxAbandons"/> vanilla's finding safety.</summary>
         private void GiveUp()
         {
-            if (room != null) { avoid[room] = Timing.TotalTime + AvoidFor; }
+            if (room != null) { avoid[room] = GameClock.Now + AvoidFor; }
             Retarget();
             abandons++;
             nextPlan = 0;
@@ -276,7 +276,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void WatchStall()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var at = character.WorldPosition;
             if (now - lastAct > 0.25 || !FireSafety.Exposed(character) || Vector2.DistanceSquared(at, stallFrom) > StallDistance * StallDistance)
             {

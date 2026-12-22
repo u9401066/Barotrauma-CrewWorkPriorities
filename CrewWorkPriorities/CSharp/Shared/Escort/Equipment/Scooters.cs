@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             if (!Gate) { return null; }
             // Towing someone who is down: speed is what counts (2.20.4: one hand holds, the scooter pulls, as a player would).
             if (bot.SelectedCharacter is { IsIncapacitated: true }) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveCombat { Abandon: false } combat && combat.Enemy != null && !combat.Enemy.IsDead))
             {
                 lastFight[bot] = now;
@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
             var hand = Track(bot, held);
             veto = WhyNot(bot, ai);
             if (veto != null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return Want(held != null, distance, now - hand.Changed, now - hand.Inside, mimic,
                 Escort.Settings.ScooterOn, Escort.Settings.ScooterOff, Escort.Settings.ScooterHold, Escort.Settings.ScooterHatch);
         }
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             {
                 var bot = __instance.character;
                 if (bot == null || !Config.Enabled || !Config.IsAuthority || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (bot.CurrentHull != null) { Hand(bot).Inside = now; }
                 if (!bot.AnimController.InWater) { return; }
                 var held = Held(bot);

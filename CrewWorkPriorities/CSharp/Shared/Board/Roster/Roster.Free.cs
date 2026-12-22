@@ -159,7 +159,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static int Alternatives(in FreeNeed need, Character except, WorkKey key = default)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var cacheKey = (need.Class, key, need.Kind, need.Flags, need.Claims, need.Site?.ID ?? 0, need.BusyAbove);
             if (!alternatives.TryGetValue(cacheKey, out var cached) || now - cached.At > FreshFor)
             {

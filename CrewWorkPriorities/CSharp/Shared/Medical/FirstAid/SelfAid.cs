@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority || !Config.IsManagedBot(character) || Config.GetProfile(character) == null) { return; }
             if (character.IsIncapacitated || character.BothHandsDisabled || character.Inventory == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (nextUse.TryGetValue(character, out double next) && now < next) { return; }
             bool critical = Triage.Critical(character);
             var hypoxia = character.CharacterHealth.GetAffliction(AfflictionPrefab.OxygenLow.Identifier, allowLimbAfflictions: false);

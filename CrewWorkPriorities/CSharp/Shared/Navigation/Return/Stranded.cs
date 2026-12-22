@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         public static void Update(AIObjectiveManager manager, Character bot)
         {
             if (!Config.IsAuthority || !Config.Enabled || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (bot.CurrentHull != null && InSite(bot.Submarine))
             {
                 outsideSince.Remove(bot);
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Idle in a site this long so far (the smoke check reads it); 0 if not idling there.</summary>
-        internal static double IdleFor(Character bot) => idleSince.TryGetValue(bot, out double since) ? Timing.TotalTime - since : 0.0;
+        internal static double IdleFor(Character bot) => idleSince.TryGetValue(bot, out double since) ? GameClock.Now - since : 0.0;
 
         /// <summary>
         /// Home now: adds the come-aboard (unless one runs already) and says why, "[CWP 回船] X 被解除陪同 → 回主艦". It gets
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
         internal static bool SendHome(AIObjectiveManager manager, Character bot, string why, string say)
         {
             if (manager == null || bot == null || bot.IsDead || manager.Objectives.Any(o => o is AIObjectiveComeAboard)) { return false; }
-            retry[bot] = Timing.TotalTime + Retry;
+            retry[bot] = GameClock.Now + Retry;
             // V1 reflex: the bot's own way back aboard (self-safety, stranded outside or sent home by a feature's safety rule)
             manager.AddObjective(new AIObjectiveComeAboard(bot, manager));
             Log.Line($"[CWP 回船] {bot.Name} {why} → 回主艦", Color.LightBlue);

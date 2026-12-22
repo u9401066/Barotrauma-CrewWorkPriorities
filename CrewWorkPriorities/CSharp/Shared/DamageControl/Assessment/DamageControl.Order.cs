@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
         public static Item NextOutage(Item current, Character bot, AIObjectiveRepairItems repairs)
         {
             if (outages.Count == 0 || current.ConditionPercentage < TriageCondition || !IsCritical(current) || Loss(current) >= FailingLoss) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float currentWeight = -1f;
             Item best = null;
             float bestWeight = 0f;
@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Set aside by this bot to get a device that was out running first; it comes back once none is out.</summary>
         public static bool IsDeferred(Item item, Character bot) =>
-            outages.Count > 0 && deferred.TryGetValue((bot, item), out double until) && Timing.TotalTime < until;
+            outages.Count > 0 && deferred.TryGetValue((bot, item), out double until) && GameClock.Now < until;
 
         public static bool Covers(AIObjectiveRepairItems repair, Item item) =>
             repair.RelevantSkill.IsEmpty || item.Repairables.Any(r => r.RequiredSkills.Any(s => s.Identifier == repair.RelevantSkill));

@@ -341,7 +341,7 @@ namespace CrewWorkPriorities
         private static bool Rerouted(AIObjectiveOutsideRescue objective, string reason, Hull failed)
         {
             if (objective?.Patient == null || !runs.TryGetValue(objective.Patient, out var run) || !run.Machine || run.Ended) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (failed != null) { run.Failed.Add(failed); }
             var state = StateOf(run);
             if (state != RescueRunState.Retry) { state = Fire(run, RescueRunEvent.Blocked, now, reason); }

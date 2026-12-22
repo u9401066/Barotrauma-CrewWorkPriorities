@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
         internal static void Clear()
         {
             firing.Clear();
-            refreshedAt = Timing.TotalTime;
+            refreshedAt = GameClock.Now;
         }
 
         /// <summary>A firing turret of a vessel in Working (only while &lt;IncidentFixes turretfirst&gt; is on).</summary>
@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
             if (firing.Count == 0 || turret?.Item == null || character == null) { return false; }
             if (!Config.IsAuthority || !Config.IsManagedBot(character) || !HomeScope.IsHome(turret.Item.Submarine)) { return false; }
             if (character.SelectedItem?.GetComponent<Controller>() == null) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - refreshedAt > Stale) { return false; }
             if (!picks.TryGetValue(turret, out var pick))
             {
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         /// <summary>The line from our turret to the enemy's mount meets the enemy's own hull only at the mount: one on the far side of that hull can't be hit from here.</summary>
         private static bool Faces(Turret turret, Item mount)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (turret.Item.ID, mount.ID);
             // R20 hold: the answer's age per pair
             if (facing.TryGetValue(key, out var known) && now - known.At < 2.0) { return known.Faces; }
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
         /// <summary>The enemy turret that fired last of those within this turret's round's reach and arc and on our side of its hull (null: none); 2.25.2, the spotter's.</summary>
         internal static Item Target(Turret turret)
         {
-            if (firing.Count == 0 || turret?.Item == null || Timing.TotalTime - refreshedAt > Stale) { return null; }
+            if (firing.Count == 0 || turret?.Item == null || GameClock.Now - refreshedAt > Stale) { return null; }
             Item best = null;
             float since = float.MaxValue;
             var round = TurretRounds.RoundOf(turret);

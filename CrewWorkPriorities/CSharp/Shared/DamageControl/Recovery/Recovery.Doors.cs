@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             dj.Job.Offer = new WorkOffer(dj.Key, dj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
                 siteHull: door.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
             // 2.22.8 (K2, §3.2): with the board deciding doors, the restore is this rule's intent (Rest; a close outranks it).
-            if (DoorIntents.BoardDecides) { DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Restore, door.Item.ID, Timing.TotalTime), dj.Job); }
+            if (DoorIntents.BoardDecides) { DoorIntents.Want(door, new DoorIntent(DoorWant.Open, Layer.Rest, 0f, DoorWhy.Restore, door.Item.ID, GameClock.Now), dj.Job); }
             else { BoardJobs.Publish(dj.Job); }
         }
 
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             var door = entry.Door;
             double shutAt = entry.Time;
-            if (bot == null || !Wanted(door) || DoorControl.RestoreBlock(door, shutAt, Timing.TotalTime) != null) { return null; }
+            if (bot == null || !Wanted(door) || DoorControl.RestoreBlock(door, shutAt, GameClock.Now) != null) { return null; }
             var button = DoorControl.FindButton(door, bot, null);
             if (button == null) { return null; }
             Log.Detail(LogArea.Damage, $"[CWP 收尾] 重開 {Doorways.Label(door)}（{bot.Name}）");
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             if (door?.Item == null || door.Item.Removed) { return "門不見了"; }
             if (door.IsOpen) { return null; }
             if (!RecoveryBook.Pending(RecoveryItemKind.Doors, door.Item.ID)) { return "收尾不需要了"; }
-            return DoorControl.RestoreBlock(door, shutAt, Timing.TotalTime);
+            return DoorControl.RestoreBlock(door, shutAt, GameClock.Now);
         }
 
         /// <summary>
@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
         private static void Ended(BoardLease lease, Door door)
         {
             if (door?.Item == null || door.Item.Removed || !door.IsOpen) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             doorSaid.Remove(door.Item.ID);
             double pressed = (lease?.Objective as AIObjectiveDoor)?.PressedAt ?? double.NaN;
             double since = PlayerSince(door, now);
@@ -273,7 +273,7 @@ namespace CrewWorkPriorities
             if (door?.Item == null || door.Item.Removed) { return Waive("門不見了"); }
             if (door.IsOpen) { return Done(); }
             if (!DoorControl.TryLogged(door, out var entry)) { return Waive("不在關門紀錄（有人開過又關上）"); }
-            string block = DoorControl.RestoreBlock(door, entry.Time, Timing.TotalTime, out bool final);
+            string block = DoorControl.RestoreBlock(door, entry.Time, GameClock.Now, out bool final);
             if (block != null && final)
             {
                 if (block == "玩家動過" && skipped.Add(id))

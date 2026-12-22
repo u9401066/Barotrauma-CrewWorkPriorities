@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!Settings.Watch && !Settings.Swap && Settings.CombatGunners <= 0)
             {
@@ -339,12 +339,12 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Watch && !Settings.Swap) { return "砲塔：值班與砲手調度已關閉"; }
             string duty = (watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
-                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）")) +
+                (double.IsNaN(awaySince) ? "" : $"（暫離 {GameClock.Now - awaySince:0} 秒）")) +
                 (mate == null ? "" : $"＋第二砲手 {mate.Name} @ {GunOf(mateWatch)?.Name ?? "?"}") + RosterText();
             string list = guns.Count == 0 ? "（沒有砲塔）" : string.Join("、", guns.Select(g =>
                 $"{g.Name} 威脅 {g.Threat:0.#} {(g.Gunner != null ? g.Gunner.Name : g.Busy ? "有人" : "無人")}"));
             string stations = posts.Count == 0 ? "" : $"｜戰鬥崗位 {string.Join("、", posts.Select(p => $"{p.Key.Name}@{p.Value.Gun.Name}"))}（留 {Reserve} 人損管/急救）";
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var seen = contacts.Values.Where(c => now - c.Seen <= ContactMemory).ToList();
             string known = !Awareness.Enabled ? "" : seen.Count == 0 ? "｜已知敵蹤：無"
                 : $"｜已知敵蹤：{string.Join("、", seen.GroupBy(c => c.How).Select(g => $"{g.Key} {g.Count()}"))}";

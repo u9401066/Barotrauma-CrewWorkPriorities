@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void OnWorn(GearRecord r, AIObjectiveChangeClothes trip)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var f = r.Bot;
             r.Everyday = trip.Old;
             r.EverydayAt = trip.Old != null && trip.Old.GetRootInventoryOwner() != f ? (trip.Old.ParentInventory as ItemInventory)?.Container : null;

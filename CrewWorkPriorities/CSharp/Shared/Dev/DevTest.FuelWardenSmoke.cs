@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             var bad = new List<string>();
             var both = new List<string>();
             var life = new List<string>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var p in live)
             {
                 var bot = p.Bot;
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
             }
             var uncovered = new List<string>();
             var danger = new List<string>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int looked = 0;
             foreach (var item in reactors.Where(r => r.Submarine == Submarine.MainSub))
             {

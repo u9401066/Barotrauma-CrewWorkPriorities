@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
             outsideFor = v;
             outsideLapsed = false;
             trips++;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (v.Method != Method.Outside)
             {
                 v.Method = Method.Outside;
@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
             if (verdicts.TryGetValue(gap, out var v) && v.Method != Method.Foam)
             {
                 v.Method = Method.Foam;
-                v.JobSince = Timing.TotalTime;
+                v.JobSince = GameClock.Now;
             }
             Log.Detail(LogArea.Damage, $"[CWP 焊補] 破洞 G{gap.ID}（{FoamGrenades.Name(gap)}，船殼外側）→ {bot.Name} 泡沫（危機，{(faster ? "比焊快" : "裡面焊不到")}）", Color.Orange);
             Speech.Say(bot, Talk.Report, Topic.Foam, $"{FoamGrenades.Name(gap)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam",

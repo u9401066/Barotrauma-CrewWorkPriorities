@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
                     return false;
                 }
                 if (CrewLines.Length == 0 && QuietLines.Length == 0) { return true; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (CrewLines.Any(prefix => id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)))
                 {
                     var key = CrewLineKey(__instance, identifier, message);

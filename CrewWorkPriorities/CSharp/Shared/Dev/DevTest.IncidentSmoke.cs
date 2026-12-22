@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         {
             IncidentLines();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (IncidentBook.Enabled(IncidentKind.Breach)) { BreachIncidents(now); }
             if (IncidentBook.Enabled(IncidentKind.Fire)) { FireIncidents(now); }
         }

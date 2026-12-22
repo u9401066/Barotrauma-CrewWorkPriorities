@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
                 Log("攜帶：現在沒有受管理的 bot，略過身上的檢查", Color.Orange);
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var noRecord = new List<string>();
             var both = new List<string>();
             var gifts = new List<string>();

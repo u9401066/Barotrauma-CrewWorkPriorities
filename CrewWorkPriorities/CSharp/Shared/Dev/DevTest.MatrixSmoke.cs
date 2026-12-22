@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void MatrixTicking()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - Roster.RefreshedAt > MatrixLag) { return; }
             double age = now - DomainHost.LastTick;
             Check("全船矩陣：每秒都有在跑", age <= MatrixLag,

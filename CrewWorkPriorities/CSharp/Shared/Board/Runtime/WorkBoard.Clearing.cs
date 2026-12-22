@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             if (!consider) { return made; }
             if (cellsOn)
             {
-                CellsToRows(offer, Timing.TotalTime);
+                CellsToRows(offer, GameClock.Now);
                 made = rowsNow.Count;
             }
             // Who is asked (the mind's answer recorded, journalled and said): nobody while another bot holds the task (it is
@@ -282,7 +282,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void VoiceDecline(Character bot, in WorkOffer offer, MindVerdict verdict)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var k = (bot.ID, offer.Key);
             if (declineSaid.TryGetValue(k, out double at) && now - at < DeclineVoiceGap) { return; }
             declineSaid[k] = now;

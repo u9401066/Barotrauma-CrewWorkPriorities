@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             if (reason != null) { Log($"[CWP] 砲塔值班解除：{reason}", Color.LightGreen); }
             // The watch ends for a reason (docked, ordered, off): its second gunner too; a handover keeps it.
             if (reason != null) { ReleaseMate(reason); }
-            offAt[watcher] = Timing.TotalTime;
+            offAt[watcher] = GameClock.Now;
             stint = 0.0;
             stayNoted = double.NaN;
             watcher = null;

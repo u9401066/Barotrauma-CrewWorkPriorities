@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.10 (§3.3): the departure machine runs under <Departure recall>, whatever <Departure enabled> says.
             UpdateRecall(now);

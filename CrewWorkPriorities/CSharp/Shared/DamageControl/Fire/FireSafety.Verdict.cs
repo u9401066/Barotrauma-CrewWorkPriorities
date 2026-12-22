@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
         internal static void Sprayed(Hull hull, Character c, float x, float aimX, float range)
         {
             if (!rooms.TryGetValue(hull, out var room)) { rooms[hull] = room = new Room(); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - room.SprayedAt > SprayGap)
             {
                 room.Region.Clear();
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
                 return;
             }
             MarkReached(burning);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var stock = Extinguishing();
             foreach (var hull in burning)
             {

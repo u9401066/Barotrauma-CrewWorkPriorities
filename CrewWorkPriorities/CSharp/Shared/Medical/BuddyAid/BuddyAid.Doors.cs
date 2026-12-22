@@ -22,13 +22,13 @@ namespace CrewWorkPriorities
         public static void RequestDoor(Character stuck, Door door)
         {
             if (!Settings.Enabled || !Settings.Doors || doorJobs.ContainsKey(stuck)) { return; }
-            requests[stuck] = (door, Timing.TotalTime);
+            requests[stuck] = (door, GameClock.Now);
         }
 
         internal static void BreachDone(Character helper, Character stuck, bool success, string text)
         {
             if (success) { SelfRescue.Unblock(stuck); }
-            else { doorCooldown[stuck] = Timing.TotalTime + FailCooldown; }
+            else { doorCooldown[stuck] = GameClock.Now + FailCooldown; }
             Log.Line($"[CWP 互助] {helper.Name} 幫 {stuck.Name}：{text}", success ? Color.LightGreen : Color.Orange);
         }
 

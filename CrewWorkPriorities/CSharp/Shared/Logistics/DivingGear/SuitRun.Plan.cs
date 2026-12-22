@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
 
         private static void Update()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!DamageControl.SuitUp)
             {

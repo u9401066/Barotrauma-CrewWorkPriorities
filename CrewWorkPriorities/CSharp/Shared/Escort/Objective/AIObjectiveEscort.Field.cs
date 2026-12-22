@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             if (!Hazards.Any || !WorldState.IsSite(character.Submarine)) { return false; }
             var hazard = Hazards.At(character);
             if (hazard == null || (rescue && !hazard.Lethal)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 instance: this escort objective's no-avoid window
             if (now < noAvoidUntil) { return false; }
             // Getting nowhere (a way it can't take counts too): following the leader out of it is better than standing in it.
@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
             if (job == Job.Avoid && avoid != null && avoidTo != null && Hazards.At(character, avoidTo.WorldPosition, avoidTo.CurrentHull) == null) { return true; }
             avoidTo = Hazards.SafeSpot(character);
             if (avoidTo == null) { return false; }
-            if (Note("danger", Timing.TotalTime, 10.0)) { Hazards.Escaping(character, hazard, avoidTo); }
+            if (Note("danger", GameClock.Now, 10.0)) { Hazards.Escaping(character, hazard, avoidTo); }
             return true;
         }
 

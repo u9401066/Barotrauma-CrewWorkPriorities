@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
                 if (WorldState.IsCrewSub(hull.Submarine)) { subFire = true; }
                 if (HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station) { stationFire = true; }
             }
-            if (burning.Count > 0) { lastFireTime = Timing.TotalTime; }
+            if (burning.Count > 0) { lastFireTime = GameClock.Now; }
             wasBurning = burning.Count > 0;
             assigned.Clear();
             teams.Clear();
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
                 }
             }
             FireSafety.UpdateRooms(burning, burning.Count > 0 ? PoolFighters : NoFighters);
-            WatchVanillaHands(Timing.TotalTime);
+            WatchVanillaHands(GameClock.Now);
         }
 
         /// <summary>
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
                 if (HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station) { stationFire = true; }
             }
             ForgetCold();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (burning.Count == 0)
             {
                 teams.Clear();

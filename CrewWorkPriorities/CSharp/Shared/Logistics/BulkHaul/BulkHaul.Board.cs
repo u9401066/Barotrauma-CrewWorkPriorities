@@ -111,14 +111,14 @@ namespace CrewWorkPriorities
             h.Resident = resident;
             h.Run = run;
             h.TimedOut = false;
-            h.RunSince = h.ProgressAt = Timing.TotalTime;
+            h.RunSince = h.ProgressAt = GameClock.Now;
         }
 
         /// <summary>The run's own stop: hauling not allowed now, or stuck, or far too long (a failure).</summary>
         private static string AbortRun(Haul h)
         {
             if (WhyStop(h) is string why) { return why; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (h.Run?.Working != true) { h.ProgressAt = now; }
             if (now - h.RunSince < RunLimit && now - h.ProgressAt < StuckAfter) { return null; }
             h.TimedOut = true;
@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
         private static void Closed(Haul h, Character bot, bool interrupted, string why)
         {
             if (h.Bot != bot || bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var run = h.Run;
             h.Worked += now - h.RunSince;
             h.Bot = null;

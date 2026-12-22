@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             refused = null;
             if (button == null || bot == null) { return false; }
             var door = Doorways.DoorFor(button);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (door != null && writer == DoorWriter.Job)
             {
                 refused = Refusal(door, bot, now);
@@ -126,13 +126,13 @@ namespace CrewWorkPriorities
             if (!Allows(door, open, writer))
             {
                 RefusedWinner++;
-                Note(door, $"{why}：和這扇門的決定不符（{DoorIntents.WinnerWords(door)}）", Timing.TotalTime);
+                Note(door, $"{why}：和這扇門的決定不符（{DoorIntents.WinnerWords(door)}）", GameClock.Now);
                 return;
             }
             DoorTouch.GateBegin(null, writer);
             try { door.TrySetState(open, false, true); }
             finally { DoorTouch.GateEnd(); }
-            Recorded(door, writer, null, Timing.TotalTime);
+            Recorded(door, writer, null, GameClock.Now);
         }
 
         /// <summary>

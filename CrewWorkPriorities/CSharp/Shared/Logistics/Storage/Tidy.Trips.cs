@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         private static void Closed(State state, Character character, EndCause cause, string why)
         {
             if (state.Objective == null || character != state.Bot) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var item = state.Item;
             var target = state.Target;
             state.Objective = null;

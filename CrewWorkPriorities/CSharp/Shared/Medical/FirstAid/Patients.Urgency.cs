@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
         internal static bool AirLife(Character c)
         {
             if (c == null || c.Removed || c.IsDead) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Triage.Held(c) && FirstAidRules.LifeCritical(c))
             {
                 if (lifeUntil.Count > 64) { foreach (var gone in lifeUntil.Where(p => p.Key.Removed || p.Key.IsDead || now >= p.Value).Select(p => p.Key).ToList()) { lifeUntil.Remove(gone); } }

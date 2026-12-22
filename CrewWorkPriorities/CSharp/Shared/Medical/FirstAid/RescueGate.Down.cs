@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
 
         /// <summary>This rescuer gave up on that downed patient a moment ago, and only items would help.</summary>
         private static bool DownAndWaiting(Character rescuer, Character patient) =>
-            PausedSince(rescuer, patient, Timing.TotalTime) != null && DownNeedsItems(patient);
+            PausedSince(rescuer, patient, GameClock.Now) != null && DownNeedsItems(patient);
 
         /// <summary>The line said when giving up on a downed patient with nothing to give.</summary>
         private static string DownNote(Character rescuer, Character patient) =>

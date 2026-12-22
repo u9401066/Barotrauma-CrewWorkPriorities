@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
                 return;
             }
             var gap = fix.Leak;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!states.TryGetValue(c, out var s) || s.Gap != gap) { states[c] = s = new State { Gap = gap, Best = gap.Open }; }
             float reach = WeldReach.VanillaReach(tool, c), limit = WeldReach.LimitFor(tool, c, gap);
             float d = Vector2.Distance(gap.WorldPosition, c.AnimController.AimSourceWorldPos);

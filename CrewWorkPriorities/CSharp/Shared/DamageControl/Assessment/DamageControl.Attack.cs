@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
         internal static int HolesMended { get; private set; }
 
         /// <summary>A breach of this room opened further within <paramref name="seconds"/>: it is being shot at.</summary>
-        internal static bool BrokenLately(Hull hull, double seconds) => hull != null && openedIn.TryGetValue(hull, out double at) && Timing.TotalTime - at < seconds;
+        internal static bool BrokenLately(Hull hull, double seconds) => hull != null && openedIn.TryGetValue(hull, out double at) && GameClock.Now - at < seconds;
 
         /// <summary>What a working, powered pump could take out per second: a dry one stands still, and starts with the water (0: broken, off its power, disabled).</summary>
         private static float PumpCapacity(Pump pump) => pump.Item.Condition <= 0f || pump.Disabled || !pump.HasPower ? 0f

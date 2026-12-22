@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
                 // Aboard only: outside, a body let go of sinks.
                 if (medic.SelectedCharacter != patient || !patient.IsIncapacitated || medic.IsClimbing || patient.CurrentHull == null) { return; }
                 medic.DeselectCharacter();
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (fetchNoted.TryGetValue(patient, out double last) && now - last < FetchNoteEvery) { return; }
                 fetchNoted[patient] = now;
                 string what = string.Join("、", __instance.getItemObjective.IdentifiersOrTags?.Take(2).Select(i => i.Value) ?? Enumerable.Empty<string>());
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
                 if (carrying)
                 {
                     ranked += Stickiness;
-                    double now = Timing.TotalTime;
+                    double now = GameClock.Now;
                     if (rescuer.IsClimbing && rescuer.SelectedCharacter == patient)
                     {
                         if (double.IsNaN(job.ClimbSince)) { job.ClimbSince = now; }
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
         /// <summary>A transfer starts (or a job that lost its carrier gets a new one): logged and said once per job.</summary>
         internal static Job StartJob(Character patient, Plan plan, Character carrier, How how)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool fresh = !jobs.TryGetValue(patient, out var job);
             if (fresh)
             {
@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
         /// <summary>The patient is by the bed: parked (downed) or waiting (awake); confirmed 2.5 s later.</summary>
         internal static void Arrive(Job job, string how)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             job.Arrived = now;
             job.ConfirmAt = now + 2.5;
             job.Confirmed = false;
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void TransferFailed(Job job, Character carrier, string why, bool shortCooldown)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float cd = shortCooldown ? Math.Max(10f, Settings.Cooldown / 4f) : Settings.Cooldown;
             cooldowns[job.Patient] = now + cd;
             decisions.Clear();
@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
         /// <summary>The carrier stopped without a reason to report (handed over to a medic, deselected): the job waits for a new one.</summary>
         internal static void Released(Job job, Character carrier)
         {
-            if (job.Carrier == carrier) { Unclaim(job, Timing.TotalTime); }
+            if (job.Carrier == carrier) { Unclaim(job, GameClock.Now); }
         }
 
         /// <summary>The job is over (why: logged when given). A conscious bot gets off the bed.</summary>

@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         /// <summary>A welder sent to <paramref name="gap"/>: switching if its last breach is another one, still open, and still being worked.</summary>
         private static void WatchSwitch(Character bot, Gap gap)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lastSeal.TryGetValue(bot, out var last) && last.Gap != gap && !last.Gap.Removed && last.Gap.Open > 0f &&
                 (BreachOpen(last.Gap) ?? now - last.At < SwitchWindow)) { sealSwitches++; }
             lastSeal[bot] = (gap, now);

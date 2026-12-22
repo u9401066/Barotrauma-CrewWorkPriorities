@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
         {
             if (!On || !Config.IsAuthority) { return; }
             long started = Perf.Begin();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             offeredAt = now;
             foreach (var w in Surgery.WantList)
             {
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             var p = rec.Who;
             if (!On || p.Removed || p.IsDead) { return false; }
             if (Surgery.OpOf(p) is Surgery.Op op) { return !op.Finished && op.Closer == null && op.Surgeon != null && Leases.Holder(OperateKey(p))?.Bot == op.Surgeon; }
-            return Surgery.WantOf(p, Timing.TotalTime) != null;
+            return Surgery.WantOf(p, GameClock.Now) != null;
         }
 
         /// <summary>The closing job is still wanted: the operation open and left alone, or its closer's lease live.</summary>
@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             {
                 var p = rec.Who;
                 if (Surgery.OpOf(p) is Surgery.Op op) { return bot == op.Surgeon ? new Appraisal(0f, true, 0f, default, 0f, 0f) : Appraisal.Blocked("已經有人在開刀"); }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 var w = Surgery.WantOf(p, now);
                 var rules = MedicalKnowledge.SurgeryRules;
                 if (w == null || rules == null) { return Appraisal.Blocked("不需要了"); }
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
         private static Appraisal Walk(Record rec, Character bot, Character p, bool life, float extra)
         {
             float seconds = HullChart.Seconds(bot, p.CurrentHull, running: life, out bool exact);
-            if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Block(rec, bot, "走不到病人那裡", Timing.TotalTime); }
+            if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return Block(rec, bot, "走不到病人那裡", GameClock.Now); }
             // 2.22.9 review (board-3): an untethered appraisal forgets an older snapshot (no hand-over line for a tether given up long ago).
             if (Leases.TetherOf(bot) is BoardLease tether) { tethers[bot] = (tether.Key, tether.Label); }
             else { tethers.Remove(bot); }
@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
         {
             var p = rec.Who;
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Surgery.OpOf(p) is Surgery.Op running)
             {
                 // The same surgeon granted again (its lease handed on to itself): its running objective.
@@ -311,7 +311,7 @@ namespace CrewWorkPriorities
         {
             var p = rec.Who;
             var bot = lease.Bot;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (Surgery.OpOf(p) is not Surgery.Op op) { return null; }
             if (op.Closer == bot && !op.Finished) { return new Actuation { Make = (l, m) => op.Objective }; }
             var objective = Surgery.CloseGranted(op, bot, now, out string why);

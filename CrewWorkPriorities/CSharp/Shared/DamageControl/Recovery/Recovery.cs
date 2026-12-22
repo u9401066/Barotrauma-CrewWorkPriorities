@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
                     case RecoveryItemKind.Reload: return ProbeReload();
                     case RecoveryItemKind.Armour: return ProbeArmour();
                 }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (reports.TryGetValue((kind, subject), out var kept) && now < kept.Until) { return kept.Probe; }
                 var probe = ProbeReport(kind, subject);
                 if (reports.Count > 64) { reports.Clear(); }
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         public static void PublishJobs(double now) => PublishDoors(now);
 
         /// <summary>Says "[what]收尾完成，回到備戰。" by a bot, merged with others completing within 10 s; chatter (calm only, D7). <paramref name="what"/>: the incident's speech key.</summary>
-        public static void SayDone(string what) => QueueDone(what, Timing.TotalTime);
+        public static void SayDone(string what) => QueueDone(what, GameClock.Now);
 
         /// <summary>
         /// Once a second (2.22.10, SPEC-2.22.10 §3.11: App/Wiring.IncidentsAndShipMode, phase 4, right after RecoveryBook.Tick, the

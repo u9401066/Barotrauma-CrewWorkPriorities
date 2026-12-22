@@ -142,9 +142,9 @@ namespace CrewWorkPriorities
                 if (rescuer == null || patient == null || patient == rescuer || patient.IsDead || !patient.IsIncapacitated || __instance.SubObjectives.Any()) { return; }
                 if (!Config.IsManagedBot(rescuer) || rescuer.Submarine == null || patient.CurrentHull is not Hull room || !HomeScope.IsLifeHome(room.Submarine)) { return; }
                 // 2.21.1: down in the reach of something aboard that harms them (an Ignis Latex Canister): out of it first.
-                if (DragOut(__instance, rescuer, patient, Timing.TotalTime)) { return; }
+                if (DragOut(__instance, rescuer, patient, GameClock.Now)) { return; }
                 if (!Airless(room.OxygenPercentage, patient.AnimController.HeadInWater) || HasAir(patient)) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 var current = __instance.safeHull;
                 assigned.TryGetValue(__instance, out var mine);
                 // 2.22.9 (D1, rescueboard retired): the drag to air is the first step of the patient's Treat lease (vanilla's

@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         internal static void Forget()
         {
             indexAt = double.NegativeInfinity;
-            if (ItemScan.Snapshot) { ItemScan.Refresh(Timing.TotalTime); }
+            if (ItemScan.Snapshot) { ItemScan.Refresh(GameClock.Now); }
         }
 
         /// <summary>The usable items of <paramref name="id"/> anywhere (callers judge them); never null.</summary>
@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         /// <summary>The index is cleared (snapshot) or rebuilt from the whole list (no snapshot) once it is older than <see cref="IndexSeconds"/>.</summary>
         private static void Refresh()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= indexAt && now - indexAt < IndexSeconds) { return; }
             indexAt = now;
             index.Clear();

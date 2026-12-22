@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
         /// <summary>The grant: the keeper's chain for the granted bot. Nothing to start: no actuation, the offer idles.</summary>
         private static Actuation ActKeeper(BoardLease lease)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var mainSub = Submarine.MainSub;
             if (!KeeperOnBoard || job != null || lease.Bot == null || mainSub == null || CalmOver()) { return null; }
             double make = nextMake;
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
         {
             if (!KeeperOnBoard || !Settings.Enabled) { return false; }
             if (job != null) { return job.Lease != null; }
-            return Timing.TotalTime >= keeperIdleUntil && !CalmOver();
+            return GameClock.Now >= keeperIdleUntil && !CalmOver();
         }
 
         /// <summary>A keeper's lease ended: the job is settled now (its objective is out of the bot's list: done, failed or interrupted).</summary>
@@ -211,7 +211,7 @@ namespace CrewWorkPriorities
         {
             if (job == null || job.Lease != lease) { return; }
             job.Lease = null;
-            SettleJob(Timing.TotalTime);
+            SettleJob(GameClock.Now);
         }
 
         /// <summary>A settled job's board lease, if still live, is let go (out of <see cref="job"/> next, so its Ended finds nothing).</summary>

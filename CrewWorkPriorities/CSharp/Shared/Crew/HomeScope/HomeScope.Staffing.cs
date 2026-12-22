@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
                 subRepairIdle.Clear();
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var targeted = new HashSet<Entity>();
             foreach (var c in Character.CharacterList)
             {
@@ -285,7 +285,7 @@ namespace CrewWorkPriorities
 
         private static void NoteRefusal(Character bot, HomeWork kind, string why)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (refusalSaid.TryGetValue((bot, kind), out double last) && now - last < RefusalLogEvery) { return; }
             if (refusalSaid.Count > 256) { refusalSaid.Clear(); }
             refusalSaid[(bot, kind)] = now;

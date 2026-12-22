@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
         {
             Step();
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!WorldState.Docked || !WorldState.AtOutpost || Submarine.MainSub == null)
             {
@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.2 (snapshot): the stepped list (Readiness.Steps.cs), the last one while a new one is being built.
             if (ItemScan.Snapshot) { return Fresh(ProblemsCache, out var fresh) ? fresh : cachedProblems?.ToList() ?? new List<string>(); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cachedProblems == null || now - cachedAt > ProblemsCache || now < cachedAt)
             {
                 cachedProblems = Check(out _);

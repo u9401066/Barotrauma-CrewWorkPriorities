@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
             /// <summary>The shadow's words for the board's side: "要求（q 0.42）", "沒有要求（q_raw −0.10）", "沒有讀到".</summary>
             internal static string Explain(Character charge)
             {
-                if (charge == null || !notes.TryGetValue(charge.ID, out var note) || Timing.TotalTime - note.At > 5.0) { return "沒有讀到（不是船外的對象）"; }
+                if (charge == null || !notes.TryGetValue(charge.ID, out var note) || GameClock.Now - note.At > 5.0) { return "沒有讀到（不是船外的對象）"; }
                 return note.Need ? $"要求（敵人 {note.Threats}，q_raw {note.QRaw:0.00}）" : $"沒有要求（敵人 {note.Threats}，q_raw {note.QRaw:0.00}）";
             }
 
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             /// outside rescue's self-check (b) asks for cover only where the water party answers; false while it is not live).
             /// </summary>
             internal static bool Needs(Character charge) =>
-                charge != null && notes.TryGetValue(charge.ID, out var note) && note.Need && Timing.TotalTime - note.At <= 2.0;
+                charge != null && notes.TryGetValue(charge.ID, out var note) && note.Need && GameClock.Now - note.At <= 2.0;
 
             /// <summary>One disagreement of the old HelpRule with the board (Escort.ShadowHelp).</summary>
             internal static void NoteDiff() => Diff++;

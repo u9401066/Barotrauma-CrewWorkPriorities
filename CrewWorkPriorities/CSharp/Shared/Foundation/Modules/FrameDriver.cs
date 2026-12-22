@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Driving()) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!Alive) { DrivenSince = now; }
                 lastDriven = now;
                 fellBack = false;
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 return !double.IsNaN(lastDriven) && now >= lastDriven && now - lastDriven < AliveFor;
             }
         }
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             if (sub == null || sub != armedSub || !Config.Enabled || Modules.Gated) { return; }
             // A lazy run before the round's first driven frame within the first 2 s after the reset is
             // the start (the reset and the first think can be a frame apart), not a fallback.
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (double.IsNaN(lastDriven) && now >= armedAt && now - armedAt < AliveFor) { return; }
             LazyRuns++;
             if (fellBack) { return; }
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
         internal static void Reset()
         {
             armedSub = Submarine.MainSub;
-            armedAt = Timing.TotalTime;
+            armedAt = GameClock.Now;
             lastDriven = double.NaN;
             DrivenSince = double.NaN;
             cycleSecond = long.MinValue;

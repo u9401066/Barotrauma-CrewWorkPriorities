@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, Move m)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || m.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !moves.Contains(m)) { return null; }
             if (Running(null) >= MaxMoves || bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return null; }
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
             if (m.Bot == null) { return null; }
             var manager = (m.Bot.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && m.Bot.IsBot && WorldState.IsAvailable(m.Bot);
-            if (running && Timing.TotalTime - m.Started < MoveTimeout) { return null; }
+            if (running && GameClock.Now - m.Started < MoveTimeout) { return null; }
             m.TimedOut = running && manager.CurrentObjective == m.Objective;
             return manager == null ? "人不在了" : WhyOff(manager, m.Objective, running, MoveTimeout);
         }
@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
         {
             if (m.Bot == null || bot != m.Bot) { return; }
             moves.Remove(m);
-            if (!m.Item.Removed) { Settle(m, cause, why, Timing.TotalTime); }
+            if (!m.Item.Removed) { Settle(m, cause, why, GameClock.Now); }
             m.Bot = null;
         }
     }

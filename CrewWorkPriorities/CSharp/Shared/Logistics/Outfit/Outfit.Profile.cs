@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         /// <summary>2.21.3: the everyday swaps leave the bot's slot alone now (the live check's "held" answer).</summary>
         internal static bool LeavesAlone(Character character, InvSlotType slot) =>
             character != null && Config.GetProfile(character) is Profile profile &&
-            LeftAlone(character, profile, slot, character.Inventory?.GetItemInLimbSlot(slot), Timing.TotalTime, out _);
+            LeftAlone(character, profile, slot, character.Inventory?.GetItemInLimbSlot(slot), GameClock.Now, out _);
 
         /// <summary>The entry is a floor for Outfit rather than a pin (overprofile, upgrade="true", protective items listed).</summary>
         private static bool Yields(WearEntry entry) =>
@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         /// <summary>The best protection among the entry's items anywhere (<see cref="DefaultFloor"/> if none is found; 0 if they don't protect).</summary>
         private static float Floor(WearEntry entry)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (floors.TryGetValue(entry, out var known) && now < known.Until) { return known.Floor; }
             float best = -1f;
             foreach (var item in Item.ItemList)

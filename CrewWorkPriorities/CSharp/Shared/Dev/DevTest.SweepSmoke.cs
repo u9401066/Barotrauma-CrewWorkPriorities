@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
                 }
                 if (v.Tethered && v.New && (v.Flags & FreeFlags.Far) != 0 && !v.LifeFloor)
                 {
-                    farFree.Add($"{who}：顧反應爐中卻被當成有空接遠處的事（{Timing.TotalTime - v.At:0} 秒前）");
+                    farFree.Add($"{who}：顧反應爐中卻被當成有空接遠處的事（{GameClock.Now - v.At:0} 秒前）");
                 }
             }
             Check($"名冊判斷點：判斷紀錄都是受管理的 bot（{compared} 筆，其中 {tethered} 筆在栓繩中）", unexplained.Count == 0, Few(unexplained));
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
                 if (!liveRun) { Log("  差事租約：工作板沒開（或差事交給原版），各模組自己逾時"); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var rows = RosterSweep.Errands();
             var live = new HashSet<BoardLease>(Leases.All().Where(l => l.Kind == WorkKind.Errand));
             var noLease = new List<string>();

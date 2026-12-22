@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
                 bot => StartCraft(job, bot),
                 lease => job.Objective is AIObjectiveFabricate o && !o.Abandon && !PlayerAt(fab.Item),
                 () => job.Bot != null ? job.Objective is AIObjectiveFabricate o && !o.Started && !o.Abandon
-                    : !fab.Item.Removed && WhyBusy(fab, Timing.TotalTime, out _) == null && stillWanted());
+                    : !fab.Item.Removed && WhyBusy(fab, GameClock.Now, out _) == null && stillWanted());
         }
 
         /// <summary>The bot's seconds to walk to the machine's room (the hull chart; its straight line when the chart has none).</summary>
@@ -318,7 +318,7 @@ namespace CrewWorkPriorities
         {
             var fab = job.Fab;
             var recipe = job.Recipe;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (bot == null || manager == null || WhyBusy(fab, now, out _) != null || !CanMake(fab, recipe, bot)) { return null; }
             var pool = PoolFor(bot, recipe, FloorsFor(job));
             var missing = Fabrication.Gather(recipe, pool, Fabrication.ClaimedItems(), out var items);

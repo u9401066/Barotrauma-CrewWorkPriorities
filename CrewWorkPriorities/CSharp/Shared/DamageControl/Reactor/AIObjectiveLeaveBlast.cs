@@ -68,9 +68,9 @@ namespace CrewWorkPriorities
             }
             // The fire escape took it out of the flames on the way through them: that crossing is off for a while (the two
             // took turns, 95 back down and 94 up again: live run 128).
-            if (way.Kind == Meltdown.WayKind.Cross && FireSafety.Escaping(character) && Timing.TotalTime >= refusedUntil)
+            if (way.Kind == Meltdown.WayKind.Cross && FireSafety.Escaping(character) && GameClock.Now >= refusedUntil)
             {
-                refusedUntil = Timing.TotalTime + AvoidFor;
+                refusedUntil = GameClock.Now + AvoidFor;
                 nextPlan = 0;
                 Log.Line($"[CWP 熔毀] {character.Name} 穿過火去 {Storage.HullName(way.Room)} 撐不住、被帶回來 → {AvoidFor:0} 秒內不再穿過火", Color.Orange);
             }
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             }
             GoToward(room, onAbandon: () =>
             {
-                avoid[room] = Timing.TotalTime + AvoidFor;
+                avoid[room] = GameClock.Now + AvoidFor;
                 Retarget();
                 way = default;
                 nextPlan = 0;
@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
 
         private void Plan()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now < nextPlan) { return; } // R20 instance: this objective's own replan timer
             nextPlan = now + PlanInterval;
             foreach (var gone in avoid.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { avoid.Remove(gone); }

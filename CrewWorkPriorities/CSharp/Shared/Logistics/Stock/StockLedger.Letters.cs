@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             if (into == null) { return; }
             into.Clear();
             if (!On || Covered || !ShipMode.Gate(ShipGate.Ledger)) { return; }
-            double now = Barotrauma.Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var row in order)
             {
                 if (GapUncovered(row, now) is string why) { into.Add($"{row.Label}（{why}）"); }

@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
             source = DoorSource.Unknown;
             var connections = door.Item.Connections;
             if (connections == null) { return false; }
-            double unpaused = Timing.TotalTimeUnpaused, freshest = double.NegativeInfinity;
+            double unpaused = GameClock.Now, freshest = double.NegativeInfinity;
             Signal signal = default;
             bool found = false;
             foreach (var c in connections)

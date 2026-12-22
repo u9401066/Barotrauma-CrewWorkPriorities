@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void CareBoardSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string a = CarePlan.CheckOneTask();
             Check("醫藥 (a)：每個病人只有一個 Treat 工作", a == null, a ?? "");
             string b = CarePlan.CheckReasons(now);
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 Check("醫藥 (g)：醫療回報每一步都在畫格上限內", MedBrief.StepsOverCap == 0,
                     $"最長一步 {MedBrief.LongestStepMs:0.0} ms（{MedBrief.SlowestStep ?? "—"}；上限 {Fixes.FrameCap.Value:0} ms），超過 {MedBrief.StepsOverCap} 次，有回收的 {MedBrief.StepsWithGc} 步不算");
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             double pause = FailMemory.LongestLeft(EndCause.RescuePause, now);
             double fetch = FailMemory.LongestLeft(EndCause.FetchFailed, now);
             double back = FailMemory.LongestLeft(EndCause.TreatBackOff, now);
@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             Check("出艙救援 (a)：每次結束都有一句話和原因", OutsideRescue.Silent == 0,
                 $"換路 {OutsideRescue.Retries}、放棄 {OutsideRescue.GaveUp}、沉默放棄 {OutsideRescue.Silent}");
             var list = new List<string>();
-            OutsideRescue.Uncovered(Timing.TotalTime, 5.0, list);
+            OutsideRescue.Uncovered(GameClock.Now, 5.0, list);
             Check("出艙救援 (b)：等掩護時有水中小隊或寫明的原因", list.Count == 0, $"等掩護卻沒有水中小隊也沒有死信：{string.Join("、", list)}");
             Check("出艙救援 (c)：換路不走失敗過的出口", OutsideRescue.ExitReused == 0, $"換路後又走了失敗過的出口 {OutsideRescue.ExitReused} 次");
         }

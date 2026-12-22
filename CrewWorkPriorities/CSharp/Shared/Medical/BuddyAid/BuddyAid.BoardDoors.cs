@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
         /// <summary>A cutter in hand or to fetch (SelfRescue.FindCutter), read at most once a second per bot.</summary>
         private static bool HasCutter(Character bot)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cutters.TryGetValue(bot, out var c) && now - c.At < 1.0) { return c.Has; }
             if (cutters.Count > 64) { cutters.Clear(); }
             bool has = SelfRescue.FindCutter(bot, fetch: true) != null;
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                     AIObjective objective = job.Cut
                         ? new AIObjectiveBreach(l.Bot, manager, cutter, door) { Helping = stuck, HelpPriority = priority, Urgent = urgent }
                         : AIObjectiveDoor.ForStuck(l.Bot, manager, door, stuck, job.Side, priority);
-                    doorJobs[stuck] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = Timing.TotalTime };
+                    doorJobs[stuck] = new Job { Helper = l.Bot, Objective = objective, LastCurrent = GameClock.Now };
                     buddyGrants[l] = (stuck, objective);
                     return objective;
                 },
@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
             if (doorJobs.TryGetValue(stuck, out var held) && held.Objective == objective) { doorJobs.Remove(stuck); }
             var door = job.Door;
             if (stuck.Removed || stuck.IsDead || door.Item.Removed) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var open = objective as AIObjectiveDoor;
             if (door.CanBeTraversed)
             {

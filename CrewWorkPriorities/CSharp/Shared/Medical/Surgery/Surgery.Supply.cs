@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             into?.Clear();
             more?.Clear();
             if (into == null || p == null || !missing.TryGetValue(p, out var record)) { return 0; }
-            if (Timing.TotalTime - record.At > MissingKeep || p.Removed || p.IsDead)
+            if (GameClock.Now - record.At > MissingKeep || p.Removed || p.IsDead)
             {
                 missing.Remove(p);
                 return 0;
@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
         private static string Missed(Character p, string why)
         {
             if (p == null) { return why; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (why == null)
             {
                 missing.Remove(p);

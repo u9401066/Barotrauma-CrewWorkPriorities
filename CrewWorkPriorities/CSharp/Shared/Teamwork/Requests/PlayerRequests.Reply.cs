@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         /// <summary>The first answer's time (I11).</summary>
         private static void Replied(Request r)
         {
-            if (double.IsNaN(r.RepliedAt)) { r.RepliedAt = Timing.TotalTime; }
+            if (double.IsNaN(r.RepliedAt)) { r.RepliedAt = GameClock.Now; }
         }
 
         /// <summary>The bot that answers for the crew: the nearest managed bot that can speak (same sub first); null: none.</summary>

@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
         {
             var prefab = item?.Prefab;
             if (prefab == null || places.Length == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             CountCause(prefab, places[0], first, now);
             if (places.Length > 1) { CountCause(prefab, places[1], second, now); }
             if (!NoPlaceOn || places[0] == HomePlace.Away || !Rememberable(item) || !Shared(first) || (places.Length > 1 && !Shared(second))) { return; }
@@ -225,7 +225,7 @@ namespace CrewWorkPriorities
         internal static bool KnownNoPlace(Item item)
         {
             if (noPlaceMemory.Count == 0 || item?.Prefab == null || !NoPlaceOn || !Rememberable(item)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var places = PlacesOf(item, null, HomeScope.Origin(item, quiet: true));
             foreach (var place in places)
             {
@@ -318,7 +318,7 @@ namespace CrewWorkPriorities
             if (!NoPlaceOn || !Config.IsAuthority || noPlaceMemory.Count == 0) { return; }
             var bot = SampleBot();
             if (bot == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int looked = 0;
             var stale = new List<string>();
             foreach (var pair in noPlaceMemory)

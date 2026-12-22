@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Appraisal Appraise(Character bot, WorkOffer offer)
         {
-            if (FailMemory.Holds(bot, offer.Key, Timing.TotalTime) is string kept) { return Appraisal.Blocked(kept); }
+            if (FailMemory.Holds(bot, offer.Key, GameClock.Now) is string kept) { return Appraisal.Blocked(kept); }
             var job = Of(offer.Key);
             if (job == null) { return Appraisal.Blocked("工作已撤回"); }
             if (job.Appraise != null) { return job.Appraise(bot, offer); }
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 var spec = Executor.Spec(offer.Key.Kind);
                 var need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer);
                 var aboard = new FreeNeed(need.Kind, need.Class, float.NaN, need.Site, need.Flags & ~(FreeFlags.Aboard | FreeFlags.MainSub), need.Claims);
-                if (Roster.WhyNot(bot, aboard) != null || FailMemory.Holds(bot, offer.Key, Timing.TotalTime) != null) { return false; }
+                if (Roster.WhyNot(bot, aboard) != null || FailMemory.Holds(bot, offer.Key, GameClock.Now) != null) { return false; }
                 return offer.Key.Kind switch
                 {
                     WorkKind.Job => Of(offer.Key) is not BoardJob job || job.Can == null || job.Can(bot),
@@ -328,7 +328,7 @@ namespace CrewWorkPriorities
             job.Ended?.Invoke(lease, end, why);
             // 2.22.7: the same end with its cause (the wave-2 sources set Closed; K2 counts it for the round line 雜務).
             if (job.Closed == null) { return; }
-            var cause = Refine(lease.EndCause, lease.Objective, lease.Bot, lease.Key, Timing.TotalTime, ref why);
+            var cause = Refine(lease.EndCause, lease.Objective, lease.Bot, lease.Key, GameClock.Now, ref why);
             NoteEnd(job, cause, why);
             job.Closed(lease.Bot, cause, why);
         }

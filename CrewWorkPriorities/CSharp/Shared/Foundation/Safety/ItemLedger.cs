@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         /// <summary>One entry: kept for cwp_items, written to the log file (a Logistics detail line).</summary>
         private static void Record(string what, Item item, float condition, Character by, string why, Item into)
         {
-            double t = Math.Max(0.0, Timing.TotalTime - roundStart);
+            double t = Math.Max(0.0, GameClock.Now - roundStart);
             string room = item?.CurrentHull?.DisplayName?.Value ?? into?.CurrentHull?.DisplayName?.Value ?? "船外";
             string line = string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00} {2} {3}（{4}，狀態 {5:0}%）← {6}｜{7}｜{8}",
                 (int)(t / 60), (int)(t % 60), what, item?.Prefab?.Name?.Value ?? "?", item?.Prefab?.Identifier.Value ?? "?",
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         internal static void ResetRound()
         {
             deconstructed = combined = 0;
-            roundStart = Timing.TotalTime;
+            roundStart = GameClock.Now;
         }
 
         /// <summary>

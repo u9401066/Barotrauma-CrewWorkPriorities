@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Character GateNear(Turret gun, Character user, Vector2 to, float unknownWidth, out float along)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (gateCache.TryGetValue(gun, out var cached) && now - cached.At < HoldCache)
             {
                 along = cached.Along;

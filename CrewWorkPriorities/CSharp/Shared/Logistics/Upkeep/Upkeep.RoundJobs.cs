@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             float turn = 0f;
             if (lastWalked.TryGetValue(bot, out double at))
             {
-                turn = TurnSeconds * (float)Math.Max(0.0, 1.0 - (Timing.TotalTime - at) / (3.0 * Math.Max(1.0, Settings.Interval)));
+                turn = TurnSeconds * (float)Math.Max(0.0, 1.0 - (GameClock.Now - at) / (3.0 * Math.Max(1.0, Settings.Interval)));
             }
             return new Appraisal(Weights.Default.DefaultWork + turn, false, 0f, default, 0f, 0f);
         }
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             {
                 if ((BoardJobs.Wave2 && (!roundDue || !MayWalkBoard(bot))) || Busy() != null) { return null; }
                 roundDue = false;
-                if (!StartRoundFor(bot, Timing.TotalTime)) { return null; }
+                if (!StartRoundFor(bot, GameClock.Now)) { return null; }
             }
             else if (walk.Walker != bot) { return null; }
             var objective = new AIObjectiveUpkeepRound(bot, manager);
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool RestockValid(RestockCarry r)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var item = r.Item;
             if (now - r.WantAt > 2 * RestockEvery + 2.0 || !Settings.Enabled || !Settings.Restock || HomeScope.Station == null || !HomeScope.Joined || HomeScope.Recall) { return false; }
             if (item.Removed || (restockSkip.TryGetValue(item, out double until) && now < until) || RestockYields) { return false; }
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation RestockActFor(Character bot, RestockCarry r)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var item = r.Item;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || trip != null || !RestockValid(r) || !CarrierFits(bot, item)) { return null; }
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             if (t.Bot.IsDead || !WorldState.IsAble(t.Bot)) { return "做不到"; }
             if (HomeScope.Recall) { return "要開船了"; }
             if (Busy() is string busy) { return busy; }
-            if (Timing.TotalTime - t.Started >= TripLimit)
+            if (GameClock.Now - t.Started >= TripLimit)
             {
                 t.TimedOut = (t.Bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective == t.Objective;
                 return $"超過 {TripLimit:0} 秒";

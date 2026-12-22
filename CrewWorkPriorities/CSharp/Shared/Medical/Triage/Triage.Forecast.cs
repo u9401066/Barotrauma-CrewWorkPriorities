@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         internal static double Exposure(Character c, float extra)
         {
             if (!Settings.Enabled || c == null || c.Removed || c.IsDead || c.GodMode || c.CharacterHealth == null || c.CharacterHealth.Unkillable) { return double.PositiveInfinity; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (exposures.TryGetValue(c, out var known) && now - known.At < ExposureCache && Math.Abs(known.Extra - extra) < 0.5f) { return known.Down; }
             if (exposures.Count > 64) { exposures.Clear(); }
             double down = Forecast(c, extra).Unconscious;

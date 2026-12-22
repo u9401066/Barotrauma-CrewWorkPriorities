@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         /// <summary>The away alert's air and pressure parts (the soonest first, at most two of each); raises the level.</summary>
         private static void AirParts(List<string> parts, ref int level)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var kind in new[] { StockKind.Air, StockKind.Pressure })
             {
                 var items = new List<(Countdown D, Hull Hull)>();

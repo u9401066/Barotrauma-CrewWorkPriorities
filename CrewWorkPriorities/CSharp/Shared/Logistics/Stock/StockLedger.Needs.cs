@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
             // wants that item at once; none named: Empties only brings its routine's next round forward.
             int target = row.First is RemedyKind.Refill or RemedyKind.Recycle && row.Count?.EmptySample is Item sample && !sample.Removed ? sample.ID : 0;
             // 2.22.7 review (ledger-1): a sale-pile remedy names one surplus item of the full zone (Storage.FindSales moves it).
-            if (row.First == RemedyKind.SalePile) { target = Storage.SaleCandidate(row.Id, Timing.TotalTime)?.ID ?? 0; }
+            if (row.First == RemedyKind.SalePile) { target = Storage.SaleCandidate(row.Id, GameClock.Now)?.ID ?? 0; }
             if (row.WaysFirst != row.First || row.Ways.Length == 0 || row.WaysTarget != target)
             {
                 row.Ways = WaysFrom(row.Remedies, row.First, target);

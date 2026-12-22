@@ -274,7 +274,7 @@ namespace CrewWorkPriorities
             goTo.Abandon = true;
             tripsDropped++;
             string said = $"{bot.ID}{ahead.Key}";
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (called.TryGetValue(said, out double last) && now - last < CallInterval) { return; }
             called[said] = now;
             string job = bot.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentObjective is AIObjective o ? Executor.Trips.Describe(o) : "工作";

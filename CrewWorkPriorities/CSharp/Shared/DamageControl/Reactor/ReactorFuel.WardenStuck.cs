@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, double> stuck = new Dictionary<Character, double>();
 
         /// <summary>The bot couldn't do the warden's job a moment ago (WardenCost: +infinity).</summary>
-        private static bool Stuck(Character bot) => bot != null && stuck.TryGetValue(bot, out double until) && Timing.TotalTime < until;
+        private static bool Stuck(Character bot) => bot != null && stuck.TryGetValue(bot, out double until) && GameClock.Now < until;
 
         /// <summary>
         /// Danger arose during the stretch: at the reactor with a fuller rod in hand it swaps now (a peace-time leftover in

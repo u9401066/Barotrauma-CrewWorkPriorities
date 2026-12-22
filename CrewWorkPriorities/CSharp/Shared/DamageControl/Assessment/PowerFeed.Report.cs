@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         {
             if (problems == null || !On) { return; }
             if (!Fixes.StarvedWhy.On) { problems.Add("電力：缺電有人處理（powerfeed）開著，但缺電原因診斷（starvedwhy）關著 → 斷線、繼電器、電源停都不會處理"); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // (a)
             DamageControl.StarvedFacts(checkFacts);
             foreach (var f in checkFacts)

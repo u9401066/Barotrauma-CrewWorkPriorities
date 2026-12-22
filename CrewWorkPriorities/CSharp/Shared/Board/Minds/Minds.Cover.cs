@@ -230,7 +230,7 @@ namespace CrewWorkPriorities
         private static float CoverPriority(BoardLease lease, AIObjectiveGoTo follow, Character asker)
         {
             bool live = WorkBoard.Active && Leases.Holder(lease.Key) == lease;
-            bool over = Timing.TotalTime - lease.GrantedAt > CoverFor || asker == null || asker.Removed || asker.IsDead;
+            bool over = GameClock.Now - lease.GrantedAt > CoverFor || asker == null || asker.Removed || asker.IsDead;
             if (live && !over) { return CoverBand; }
             if (follow != null) { follow.Abandon = true; }
             if (live && ending.Add(lease)) { WorkBoard.Defer(lease.Bot, () => Leases.Release(lease, LeaseEnd.Done, "掩護結束")); }

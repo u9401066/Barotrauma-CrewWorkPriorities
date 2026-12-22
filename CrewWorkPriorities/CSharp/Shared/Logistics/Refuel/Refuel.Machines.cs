@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
             float level = FuelLevel(machine, out _);
             var item = Burning(machine);
             float left = SecondsLeft(level, machine.Rate);
-            bool measuredLongEnough = machine.Place != HomePlace.Station || Timing.TotalTime - stationSince > SampleTime * 2;
+            bool measuredLongEnough = machine.Place != HomePlace.Station || GameClock.Now - stationSince > SampleTime * 2;
             string time = level <= 0f ? "空了" : float.IsPositiveInfinity(left) ? (machine.Rate <= 0f && machine.Sampled != null && measuredLongEnough ? "沒在燒" : "耗用還沒量到")
                 : $"約 {left / 60f:0.#} 分鐘";
             return $"{machine.Item.Name} {(item != null ? $"{item.Name} " : "")}{level:0}%（{time}）";

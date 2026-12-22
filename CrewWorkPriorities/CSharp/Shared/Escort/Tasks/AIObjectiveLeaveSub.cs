@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, double> heading = new Dictionary<Character, double>();
 
         /// <summary>On its way out of the sub it's in right now.</summary>
-        internal static bool IsHeadingOut(Character c) => heading.TryGetValue(c, out double at) && Timing.TotalTime - at < 3.0;
+        internal static bool IsHeadingOut(Character c) => heading.TryGetValue(c, out double at) && GameClock.Now - at < 3.0;
 
         private readonly Func<Vector2> toward;
         private readonly Func<Hull> preferred;
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
         /// <summary>Someone's still in there and the outer door being open keeps the inner one shut: shuts it from outside.</summary>
         private bool ShutBehind(float deltaTime)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (shutting && now > shutUntil) { return false; }
             var button = Travel.ShutBehind(character, exitHull, out var outer);
             if (button == null || character.CurrentHull != null) { return false; }
@@ -151,10 +151,10 @@ namespace CrewWorkPriorities
                 outSince = double.NaN;
                 return false;
             }
-            if (double.IsNaN(outSince)) { outSince = Timing.TotalTime; }
+            if (double.IsNaN(outSince)) { outSince = GameClock.Now; }
             // A ruin's porch is the ruin's but in no room, and turns a corner: out of the rooms for a while counts too.
             // Not "in no sub": vanilla sets that as soon as the head is through the hatch, and the bot swam straight back in.
-            return exitGap == null || Timing.TotalTime - outSince > OutTime ||
+            return exitGap == null || GameClock.Now - outSince > OutTime ||
                 Vector2.DistanceSquared(character.WorldPosition, exitGap.WorldPosition) > ClearOf * ClearOf;
         }
 
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
                 if (!ShutBehind(deltaTime)) { Finish(true); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             heading[character] = now;
             if (character.CurrentHull != null && needed?.Invoke() == false)
             {
@@ -309,7 +309,7 @@ namespace CrewWorkPriorities
         private bool AwaitInner(Hull hull)
         {
             if (WorldState.IsCrewSub(hull.Submarine) || !Travel.Linked(hull, character, out var outer, out bool innerShut) || !innerShut) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (double.IsNaN(innerSince)) { innerSince = now; }
             if (now - innerSince > InnerWait) { return false; }
             nextTry = now + InnerRetry;

@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         private static bool PlayerOpNote(Character p, string why)
         {
             if (!Fixes.SurgeryPlayerGates.On || !Patients.IsPlayerPatient(p)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string gist = NoteGist(why);
             playerNotes.TryGetValue(p, out var note);
             note.Seen = gist;

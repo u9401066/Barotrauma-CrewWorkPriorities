@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         /// <summary>The look: the jobs still wanted are kept, new devices noticed, those left alone long enough offered.</summary>
         private static void Tick()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextLook, now, LookEvery)) { return; }
             if (!Open)
             {

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void ActuatorSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var run in Actuator.Runs)
             {
                 if (run.Stopped || run.Lease == null || !run.Lease.Live || now - run.StartedAt < LabelWithin) { continue; }

@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             // 2.22.2 (K1): mod safety and the round's ops counts, whatever the audit switch says (Outcomes.Safety.cs).
             SafetyRoundStarted();
             startSaid = endSaid = false;
-            startedAt = Timing.TotalTime;
+            startedAt = GameClock.Now;
             if (!Audit.On || !Config.IsAuthority) { startSaid = endSaid = true; return; }
             SayStart(force: false);
         }
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             {
                 int botCount = Character.CharacterList.Count(Config.IsManagedBot);
                 int playerCount = Character.CharacterList.Count(c => PlayerWatch.IsHuman(c) && c.OnOurTeam());
-                if (!force && botCount + playerCount == 0 && Timing.TotalTime - startedAt < 30.0) { return; }
+                if (!force && botCount + playerCount == 0 && GameClock.Now - startedAt < 30.0) { return; }
                 startSaid = true;
                 string sub = Submarine.MainSub?.Info?.Name ?? "沒有";
                 string minds = Minds.Strength.ToString("0.00", CultureInfo.InvariantCulture);
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             SayStart(force: true);
             var lines = new List<string>();
             string live = Part("自檢", () => hurry ? "自檢：伺服器正在關，沒有跑" : Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
-            double seconds = Timing.TotalTime - startedAt;
+            double seconds = GameClock.Now - startedAt;
             lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}"));
             lines.Add(live);
             lines.Add(Part("傷亡", () => $"傷亡：死亡 {deaths.Count}（{DeathWords()}）｜倒下 {downs} 次｜記錄的損失 {Audit.LostCount}"));

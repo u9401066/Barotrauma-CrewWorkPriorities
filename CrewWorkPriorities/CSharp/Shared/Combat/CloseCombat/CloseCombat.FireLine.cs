@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
             if (enemy.AnimController?.Limbs == null) { return null; }
             // Latched on: shoot back whatever the geometry says.
             if (EnemyAIController.IsLatchedTo(enemy, bot)) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lineCache.TryGetValue(bot, out var cached) && cached.Enemy == enemy && now - cached.Time < LineCacheTime) { return cached.Result; }
             string result = Evaluate();
             lineCache[bot] = (now, enemy, result);
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
                 {
                     __result = false;
                     Count("砲塔停火：自己人太近");
-                    double at = Timing.TotalTime;
+                    double at = GameClock.Now;
                     if (rockLog.TryGetValue(__instance.Item, out double said) && at - said < 30.0) { return; }
                     rockLog[__instance.Item] = at;
                     Log.Line(muzzle
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
                 if (why == null) { return; }
                 __result = false;
                 var turret = __instance.Item;
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (rockLog.TryGetValue(turret, out double last) && now - last < 30.0) { return; }
                 rockLog[turret] = now;
                 string aim = target is Character t ? t.DisplayName : target is Item i ? i.Name : "目標";

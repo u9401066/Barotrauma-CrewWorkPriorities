@@ -245,7 +245,7 @@ namespace CrewWorkPriorities
                 if (patient == null || patient.IsDead || patient.Removed || !Config.IsManagedBot(medic)) { return; }
                 // In a stasis bag (<Hold>) the rescue is only over because nothing can be done meanwhile.
                 if (OnHold(patient) != null) { return; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (leftoverSaid.TryGetValue(patient, out double last) && now - last < 180.0) { return; }
                 var left = Leftovers(patient, medic);
                 if (left == null) { return; }
@@ -322,7 +322,7 @@ namespace CrewWorkPriorities
         public static bool NeedsCare(Character c)
         {
             if (!Active || c?.CharacterHealth == null || c.IsDead) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cared.TryGetValue(c, out var known) && now >= known.At && now - known.At < CareCacheTime) { return known.Value; }
             if (cared.Count > 256) { cared.Clear(); }
             bool value = OnHold(c) == null && c.CharacterHealth.GetAllAfflictions().Any(a => NeedsCare(a, c.CharacterHealth));

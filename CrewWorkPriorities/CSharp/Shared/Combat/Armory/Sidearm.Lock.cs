@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
             var old = LockOf(bot);
             // Never for itself: that counted as a change and let go of the weapon's own claim on the carry ledger.
             if (old == weapon) { return; }
-            locks[bot] = new Locked { Weapon = weapon, Since = Timing.TotalTime };
+            locks[bot] = new Locked { Weapon = weapon, Since = GameClock.Now };
             if (old != null) { switches++; }
             CarryLedger.Claim(bot, weapon, "常備武器", "鎖定的常備武器", () => LockOf(bot) == weapon && weapon.GetRootInventoryOwner() == bot);
             if (old != null) { CarryLedger.Release(bot, old, "常備武器"); }
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         private static void Review(Character bot)
         {
             if (!Settings.Lock || !Config.IsAuthority || bot == null || bot.IsDead || bot.Removed) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (nextReview.TryGetValue(bot, out double due) && now < due) { return; }
             if (nextReview.Count > 256) { nextReview.Clear(); }
             nextReview[bot] = now + ReviewInterval;

@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                 bool atHand = Surgery.AtHand(p, medic);
                 if (!atHand) { Log($"略過「就地處置有時限」：{medic.Name} 身上沒有能給 {p.Name} 的東西（要去拿的不算：拿了會帶到病床）", Color.Orange); return; }
                 Surgery.DecideNow();
-                Surgery.SetTreatingFirst(p, Timing.TotalTime);
+                Surgery.SetTreatingFirst(p, GameClock.Now);
                 var first = Surgery.Decide(p, medic, true, out var pf);
                 if (first == Surgery.Decision.InPlace && pf?.Why != Surgery.TreatFirstNote)
                 {
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 Check($"肋骨骨折、{medic.Name} 身上有能用的：先就地處置", first == Surgery.Decision.InPlace && pf?.Why == Surgery.TreatFirstNote, $"{first}：{pf?.Why}");
-                Surgery.SetTreatingFirst(p, Timing.TotalTime - Surgery.TreatFirstFor - 1.0);
+                Surgery.SetTreatingFirst(p, GameClock.Now - Surgery.TreatFirstFor - 1.0);
                 var later = Surgery.Decide(p, medic, true, out var pl);
                 Check($"就地處置 {Surgery.TreatFirstFor:0} 秒後：不再等，送病床（之後在床邊繼續處置）", later == Surgery.Decision.Go, $"{later}：{pl?.Why}");
             }

@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
         /// <summary>Every flame aboard any sub, refreshed at most five times a second.</summary>
         internal static List<FireSource> Fires()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - firesAt < 0.2) { return fires; } // R20 hold: the flame list's 0.2 s cache age
             firesAt = now;
             fires.Clear();
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
         internal static bool Burns(FireSource f, Character c)
         {
             if (f.Submarine != c.Submarine || !f.IsInDamageRange(c, f.DamageRange)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (c, f);
             if (reaches.TryGetValue(key, out var known) && now - known.At < 0.2) { return known.Ok; }
             bool ok = Reaches(f, c.WorldPosition, c.CurrentHull, 0f);
@@ -220,14 +220,14 @@ namespace CrewWorkPriorities
 
         /// <summary>Taken out of a fire because it wouldn't have held out, a short while ago: not sent back yet.</summary>
         internal static bool RetreatedForLife(Character c) =>
-            states.TryGetValue(c, out var s) && s.ForLife && Timing.TotalTime - s.EscapedAt < RetreatMemory;
+            states.TryGetValue(c, out var s) && s.ForLife && GameClock.Now - s.EscapedAt < RetreatMemory;
 
         /// <summary>Lets a bot stay in the flames a little longer than <see cref="Settings.Exposure"/> for a job it can afford.</summary>
         internal static void Allow(Character c, float seconds, bool reactor = false)
         {
             var s = StateOf(c);
             s.Allowance = Math.Max(0f, seconds);
-            s.AllowedUntil = Timing.TotalTime + AllowWindow;
+            s.AllowedUntil = GameClock.Now + AllowWindow;
             s.ForReactor = reactor;
         }
 
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool ReactorTrip(Character c) =>
             On && c != null && states.TryGetValue(c, out var s) && s.Escape == null &&
-            Timing.TotalTime < Math.Max(s.ForReactor ? s.AllowedUntil : double.NegativeInfinity, s.RunUntil);
+            GameClock.Now < Math.Max(s.ForReactor ? s.AllowedUntil : double.NegativeInfinity, s.RunUntil);
 
         /// <summary>
         /// Vanilla's finding safety goes before CWP's way out of the flames (and the reactor trip) only for air: drowning,
@@ -274,7 +274,7 @@ namespace CrewWorkPriorities
                 if (states.Remove(c)) { leaving.Remove(c); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var s = StateOf(c);
             // The escape still running (or holding the bot out)?
             if (s.Escape != null && (s.Escape.IsCompleted || s.Escape.Abandon || !manager.Objectives.Contains(s.Escape)))

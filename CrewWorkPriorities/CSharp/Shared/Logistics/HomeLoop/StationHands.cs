@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Offer(string tag, Func<Character, AIObjectiveManager, AIObjective> make, Func<Character, bool> ok, Hull near)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (string.IsNullOrEmpty(tag) || make == null || near == null || near.Submarine != HomeScope.Station || WhyNot() != null) { return false; }
             if (hands.Count >= MaxHands || Holder(tag) != null || (waits.TryGetValue(tag, out double until) && now < until)) { return false; }
             Character best = null;
@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (hands.Count == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, 1.0)) { return; }
             for (int i = hands.Count - 1; i >= 0; i--)
             {
@@ -232,7 +232,7 @@ namespace CrewWorkPriorities
         private static void TakeBack(Hand h, string why)
         {
             hands.Remove(h);
-            resting[h.Who] = Timing.TotalTime + RestFor;
+            resting[h.Who] = GameClock.Now + RestFor;
             if (!h.Run.IsCompleted) { h.Run.Abandon = true; }
             var manager = (h.Who.AIController as HumanAIController)?.ObjectiveManager;
             if (manager != null && manager.Objectives.Contains(h.Run))

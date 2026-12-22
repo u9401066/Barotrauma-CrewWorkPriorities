@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
             var rooming = e.Team.ToDictionary(c => c, c => 0);
             void Begin()
             {
-                began = Timing.TotalTime;
+                began = GameClock.Now;
                 if (!gas)
                 {
                     float y = room.WorldRect.Y - room.WorldRect.Height + 20f;
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 foreach (var c in e.Team.Where(c => !c.Removed && !c.IsDead && !double.IsNaN(began) && In(c)))
                 {
                     seconds[c]++;
-                    if (double.IsNaN(entered[c])) { entered[c] = Timing.TotalTime - began; }
+                    if (double.IsNaN(entered[c])) { entered[c] = GameClock.Now - began; }
                 }
                 After(0.1, "hazard sample", Sample);
             }
@@ -203,12 +203,12 @@ namespace CrewWorkPriorities
                 var victim = e.Team[0];
                 Hurt(victim, "lacerations", 70f);
                 Hurt(victim, "gunshotwound", bad ? 50f : 40f);
-                double start = Timing.TotalTime;
+                double start = GameClock.Now;
                 Log($"情境 casualty{(nomedic ? " nomedic" : "")}{(bad ? " bad" : "")}：{victim.Name}（護衛）倒在 {Storage.HullName(victim.CurrentHull)}（{e.Site.Info?.Name}），生命 {victim.Vitality:0}，{Triage.Describe(victim) ?? "穩定"}；隊長離 {Gap(e, victim) / 100f:0} 公尺");
                 double treated = double.NaN, up = double.NaN, dragged = double.NaN, outside = double.NaN, aboard = double.NaN;
                 void Watch()
                 {
-                    double t = Timing.TotalTime - start;
+                    double t = GameClock.Now - start;
                     if (e.Done) { return; }
                     // "steady": stays out cold without suffocating, to see whether the dragging itself gets there.
                     if (parts.Contains("steady") && !victim.IsDead) { victim.Oxygen = 100f; }
@@ -258,14 +258,14 @@ namespace CrewWorkPriorities
                     float percent = (Supplies.WayHome(c) * Supplies.Settings.Margin + Supplies.Settings.Reserve + 40f) / Math.Max(Supplies.AirLeft(c) / Math.Max(level, 1f), 0.1f);
                     worn.Condition = worn.MaxCondition * MathHelper.Clamp(percent / 100f, 0.02f, 1f);
                 }
-                double start = Timing.TotalTime;
+                double start = GameClock.Now;
                 After(3, "air now", () => Log($"　　扣氧氣之後：" + string.Join("｜", e.Team.Select(c => $"{c.Name} 還能撐 {Supplies.AirLeft(c):0} 秒，還能再待 {Supplies.Spare(c):0} 秒"))));
                 var home = new Dictionary<Character, double>();
                 var again = new HashSet<Character>();
                 void Watch(int n)
                 {
                     if (e.Done) { return; }
-                    double t = Timing.TotalTime - start;
+                    double t = GameClock.Now - start;
                     foreach (var c in e.Team.Where(c => !c.IsDead))
                     {
                         bool aboard = c.CurrentHull != null && WorldState.IsCrewSub(c.Submarine);
@@ -335,11 +335,11 @@ namespace CrewWorkPriorities
                             After(0.5, "work contents", () => Log($"　　{cabinet.Name} 現在有：{string.Join("、", cabinet.OwnInventory.AllItems.Select(i => $"{i.Name}（值 {SiteWork.Worth(i):0}{(SiteWork.Wanted(i, bot) ? "，要" : "")}）"))}"));
                         }
                     }
-                    double start = Timing.TotalTime;
+                    double start = GameClock.Now;
                     After(1, "work give", () => bot.SetOrder(EscortOrder(SiteWork.OrderId, restore ? "restore" : "search", e.Leader), isNewOrder: true, speak: false));
                     void Watch()
                     {
-                        double t = Timing.TotalTime - start;
+                        double t = GameClock.Now - start;
                         if (e.Done) { return; }
                         bool going = t < 4.0 || SiteWork.Of(bot) != null;
                         if (going && t < 400.0 && !bot.IsDead) { After(1, "work watch", Watch); return; }

@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
         private static string DangerOf(Op op, OpView v)
         {
             var p = op.Patient;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool cut = op.Progress.Opened.Count > 0;
             // 2.21.2: a player may be operated on while at the bed or down (OperablePlayer); walking away ends it (closed up first).
             if (!p.IsBot && !OperablePlayer(p)) { return "玩家離開了病床"; }
@@ -329,7 +329,7 @@ namespace CrewWorkPriorities
         private static void Completed(Op op, OpView v)
         {
             var results = op.Plan.Limbs.SelectMany(l => l.Ops.Select(o => $"{o.Name}{(op.Progress.Failed.Contains(o.Id) ? " 放棄" : Present(o, v, l.Limb, o.Steps.Where(s => s.Cures.Length > 0).Select(s => s.Until).DefaultIfEmpty(1f).Min()) ? " ✗ 還在" : " ✓")}")).ToList();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (op.Progress.Aborting == null) { opDone++; }
             Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 替 {op.Patient.Name} 開刀完成：{string.Join("、", results)}（從下刀 {(double.IsNaN(op.FirstCut) ? 0 : now - op.FirstCut):0} 秒，休克最高 {op.PeakShock:0}，止痛藥 {op.Doses} 劑）", Color.LightGreen);
             if (op.Hands != null) { Speech.Say(op.Hands, Talk.Report, Topic.Medic, $"{op.Patient.DisplayName}的手術做完了。", $"cwpopdone{op.Patient.ID}", 60f); }
@@ -342,7 +342,7 @@ namespace CrewWorkPriorities
             why ??= $"拿不到 {ItemName(id)}";
             // 2.22.10.2 review (correctness-3, medical-3): the arrest needle is optional: its failed fetch goes on without it.
             if (op.Progress.Opened.Count == 0 && NeedleFailed(op, id, why)) { return; }
-            if (op.Progress.Opened.Count == 0) { opCooldowns[op.Patient] = Timing.TotalTime + Settings.Cooldown; }
+            if (op.Progress.Opened.Count == 0) { opCooldowns[op.Patient] = GameClock.Now + Settings.Cooldown; }
             Stopped(op, why);
         }
 

@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             slot.Ticks += took * weight;
             slot.Calls += weight;
             if (took * msPerTick >= SlowMs) { slot.Slow++; }
-            if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Barotrauma.Timing.TotalTime; }
+            if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = GameClock.Now; }
             if (took > slot.WindowMax) { slot.WindowMax = took; }
         }
     }

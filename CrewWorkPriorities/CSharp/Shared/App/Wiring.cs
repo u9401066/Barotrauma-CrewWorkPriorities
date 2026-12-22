@@ -53,10 +53,10 @@ namespace CrewWorkPriorities
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
                 // 2.22.4: the roster half, the crew members' machines (L3) from it, then the solve half (phases 5 and 6).
                 WorkBoard.ComputeRoster();
-                BotStates.Tick(Barotrauma.Timing.TotalTime);
+                BotStates.Tick(GameClock.Now);
                 WorkBoard.ComputeSolve();
                 // 2.22.2: the actuator watches the leases it runs (done, unreachable, stalled, revoked, too dangerous).
-                Actuator.Watch(Barotrauma.Timing.TotalTime);
+                Actuator.Watch(GameClock.Now);
                 // 2.21.1: the outcome monitors (read-only), after every decision of this second.
                 Outcomes.Tick();
                 TraceIncidents();
@@ -69,8 +69,8 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
             Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); BoardPublishers(); }, 2f, false);
             Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentsAndShipMode(); }, 2f, false);
-            Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
-            Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
+            Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(GameClock.Now); }, 1.5f, false);
+            Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(GameClock.Now); }, 2f, false);
             Phases.Set(Phase.Outcomes, Outcomes.Slice, 1f, true);
             // 2.22.4 review (runtime-3): deferred, phase 7 still looks at the crew, the clocks and the losses every second.
             Phases.SetLight(Phase.Outcomes, Outcomes.Core);
@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void BoardPublishers()
         {
-            double now = Barotrauma.Timing.TotalTime;
+            double now = GameClock.Now;
             long started = Perf.Begin();
             try { FireFighting.Publish(now); }
             catch (System.Exception e) { ModLog.Error("滅火隊工作", e); }
@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
             // 2.22.5 (C0, SPEC-2.22.5 §3.1 "Publisher placement", §6): the open-water threat cache and offers (K1; solved in phase
             // 6 of the same second), then recovery's checklists (K2), each in its own try like the two above. Both slicer modes
             // run this method (Phase.Domains and the lazy chain), so slicer=false calls them at the same point.
-            double now = Barotrauma.Timing.TotalTime;
+            double now = GameClock.Now;
             try { Boarding.Water.Tick(now); }
             catch (System.Exception e) { ModLog.Error("開放水域", e); }
             try { RecoveryBook.Tick(now); }

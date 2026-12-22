@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         internal static void Tick(AIObjectiveManager manager, Character bot)
         {
             if (!Config.Enabled || !Config.IsAuthority || bot == null || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (nextTick.TryGetValue(bot, out double due) && now < due) { return; }
             if (nextTick.Count > 256) { nextTick.Clear(); }
             nextTick[bot] = now + TickInterval;
@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
             {
                 how = $"{room}，{blocker.Name} 放背包格";
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (bot, blocker.Prefab);
             bool log = !(freeLogged.TryGetValue(key, out double last) && now - last < FreeLogHold);
             if (log)

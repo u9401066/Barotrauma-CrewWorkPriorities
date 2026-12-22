@@ -36,11 +36,11 @@ namespace CrewWorkPriorities
         internal static void Asked(Character user, CharacterHealth health, Limb limb)
         {
             if (lookingUp > 0) { return; }
-            asked = (user, health, limb, Timing.TotalTime);
+            asked = (user, health, limb, GameClock.Now);
         }
 
         /// <summary>For the test harness: the patient the next item score is for.</summary>
-        internal static CharacterHealth AskedHealth => asked.At == Timing.TotalTime ? asked.Health : null;
+        internal static CharacterHealth AskedHealth => asked.At == GameClock.Now ? asked.Health : null;
 
         /// <summary>
         /// What vanilla would consider using (asked as its rescuer asks, with this user's filters), for CWP's own decisions
@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static CharacterHealth AskedAbout(Item item)
         {
-            if (asked.Health == null || asked.At != Timing.TotalTime || asked.Health.Character == null) { return null; }
+            if (asked.Health == null || asked.At != GameClock.Now || asked.Health.Character == null) { return null; }
             var owner = item.GetRootInventoryOwner();
             return owner != null && (owner == asked.User || (owner == asked.Health.Character && asked.Health.Character.IsIncapacitated)) ? asked.Health : null;
         }

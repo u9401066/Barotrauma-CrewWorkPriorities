@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         internal static bool MissionCritical(Character c)
         {
             if (c == null || c.Removed || c.IsDead || !Outsider(c)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (missionCache.TryGetValue(c, out var known) && now - known.At < 1.0) { return known.Critical; }
             if (missionCache.Count > 64) { missionCache.Clear(); }
             bool critical = MissionOf(c) != null;

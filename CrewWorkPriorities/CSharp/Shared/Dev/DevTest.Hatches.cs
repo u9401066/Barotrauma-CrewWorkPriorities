@@ -35,13 +35,13 @@ namespace CrewWorkPriorities
             Log($"情境 hatch（禮讓{(courtesy ? "開" : "關")}）：{Doorways.Label(pair.Door)}，{bots[0].Name} 從 {Storage.HullName(top)} 下去、{bots[1].Name} 從 {Storage.HullName(bottom)} 上來，來回 5 趟");
             void Leg(Character bot, Hull to, int left)
             {
-                double began = Timing.TotalTime;
+                double began = GameClock.Now;
                 var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
                 var go = new AIObjectiveTestGo(bot, manager, to);
                 manager.AddObjective(go);
                 void Poll()
                 {
-                    double took = Timing.TotalTime - began;
+                    double took = GameClock.Now - began;
                     if (bot.CurrentHull != to && took < 40) { After(0.25, "hatch poll", Poll); return; }
                     manager.Objectives.Remove(go);
                     legs++;
@@ -58,10 +58,10 @@ namespace CrewWorkPriorities
                 Leg(bots[0], bottom, 10);
                 Leg(bots[1], top, 10);
             });
-            double endAt = Timing.TotalTime + 420;
+            double endAt = GameClock.Now + 420;
             void Done()
             {
-                if (legs < 20 && Timing.TotalTime < endAt) { After(1, "hatch wait", Done); return; }
+                if (legs < 20 && GameClock.Now < endAt) { After(1, "hatch wait", Done); return; }
                 Doorways.Settings.Courtesy = true;
                 Log($"情境 hatch 結果（禮讓{(courtesy ? "開" : "關")}）：{legs} 趟，平均 {total / Math.Max(legs, 1):0.0} 秒、最久 {worst:0} 秒、沒到 {late} 趟｜門開關 {Doorways.Changes - changes} 次｜{Doorways.Summary()}", late > 0 ? Color.Orange : Color.LightGreen);
             }
@@ -99,14 +99,14 @@ namespace CrewWorkPriorities
                 After(3, "chamber start", () =>
                 {
                     bot.TeleportTo(node.WorldPosition + new Vector2(0f, 40f));
-                    double began = Timing.TotalTime;
+                    double began = GameClock.Now;
                     var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
                     var go = new AIObjectiveTestGo(bot, manager, goal);
                     manager.AddObjective(go);
                     bool wasOpen = false, through = false;
                     void Poll()
                     {
-                        double took = Timing.TotalTime - began;
+                        double took = GameClock.Now - began;
                         if (outer.IsOpen && !wasOpen) { outerOpened++; }
                         wasOpen = outer.IsOpen;
                         // Past the inner hatch, really: a metre beyond it, not bobbing in its opening.

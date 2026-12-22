@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // R20 instance: this objective's next go-to
-            if (Timing.TotalTime < nextGoTo) { return; }
+            if (GameClock.Now < nextGoTo) { return; }
             // Out in open water a straight swim beats the level's waypoint graph; into a wreck it needs the path.
             bool open = character.CurrentHull == null && AIObjectiveGoTo.GetTargetHull(Target) == null;
             GoToward(() => new AIObjectiveGoTo(Spot(), character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: closeEnough)
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             onAbandon: () =>
             {
                 Retarget();
-                nextGoTo = Timing.TotalTime + RetryDelay;
+                nextGoTo = GameClock.Now + RetryDelay;
                 if (++failures >= MaxGoToFailures) { Finish(false); }
             }, onCompleted: Retarget);
         }

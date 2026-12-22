@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
             if (!carries.ContainsKey(carry.Key) || HomeScope.Recall || !HomeScope.Joined) { return false; }
             var o = carry.Objective;
             if (carry.Bot != null) { return o != null && !o.IsCompleted && !o.Abandon; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return carry.Still() && carry.Items.Any(i => Takeable(i, null, now));
         }
 
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
         private static AIObjective Start(Carry carry, Character bot)
         {
             if (bot?.AIController is not HumanAIController ai || bot.Inventory is not CharacterInventory inv) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int free = Pockets.FreeAnySlots(inv);
             var items = carry.Items.Where(i => Takeable(i, bot, now)).Take(Math.Min(free, LoadMax)).ToList();
             carry.StartHeld = false;
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
             var objective = carry.Objective;
             int stored = objective?.Stored ?? 0;
             if (stored > 0) { CountDone(carry, stored); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (bot?.AIController is HumanAIController ai)
             {
                 if (objective != null && ai.ObjectiveManager.Objectives.Contains(objective)) { ai.ObjectiveManager.Objectives.Remove(objective); }

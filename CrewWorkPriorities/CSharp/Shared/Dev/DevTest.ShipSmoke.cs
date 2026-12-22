@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
         /// <summary>The group "船況修正" (read-only; only failures print).</summary>
         private static void ShipSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             BallastSinkingCheck(now);
             AscendCheck(now);
             AscendWiringCheck();

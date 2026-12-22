@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
                 __instance.TargetFissionRate = MathHelper.Clamp(__instance.TargetFissionRate * factor, 0f, 100f);
                 __instance.unsentChanges = true;
                 balanced++;
-                if (!Cadence.Due(ref balanceNote, Timing.TotalTime, 1.0)) { return; }
+                if (!Cadence.Due(ref balanceNote, GameClock.Now, 1.0)) { return; }
                 Log($"[CWP 燃料] {Label(__instance.Item)} 燃料量 {before:0} → {after:0}：自動控制把分裂率 {old:0} 調成 {__instance.FissionRate:0}（發熱不變，溫度 {__instance.Temperature:0}）", Color.LightBlue);
             }
             catch (Exception e) { ModLog.Error("ReactorFuel.Balance", e); }

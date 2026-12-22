@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
         {
             if (bot?.AIController is not HumanAIController ai || charge == null) { return null; }
             if (sorties.TryGetValue(bot, out var old)) { old.Objective.Abandon = true; }
-            var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, Timing.TotalTime);
+            var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, GameClock.Now);
             sortie.Vessel = vessel;
             Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）", Color.Orange);
             if (!medic) { FiringLanes.Announce(bot, charge); }
@@ -309,7 +309,7 @@ namespace CrewWorkPriorities
             if (away)
             {
                 s.Board = false;
-                s.Since = Timing.TotalTime;
+                s.Since = GameClock.Now;
                 // 2.22.2 deep review 2: the lease's vessel recorded at the grant first (a pair already more than NearHull
                 // out in the water has no vessel by position), else where they are now.
                 if (s.Vessel == 0) { s.Vessel = Sides.VesselOf(s.Charge)?.ID ?? Sides.VesselOf(s.Bot)?.ID ?? 0; }

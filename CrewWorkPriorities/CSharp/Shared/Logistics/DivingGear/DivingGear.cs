@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
                 if (WornDivingGear(character, out _) is Item worn && HomeScope.Station != null &&
                     !HomeScope.MayStore(HomeScope.Origin(worn, quiet: true), HomeScope.PlaceOf(character.Submarine))) { return false; }
                 var state = Get(character);
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (NeedsGear(__instance, character))
                 {
                     state.LastNeeded = now;

@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         internal static string RoundLine()
         {
             if (!warm) { return "效能：回合太短，還在暖機（沒有量）"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
             double share = Share(now);
             var sb = new StringBuilder($"效能：正式 平均每秒 {share * 10.0:0.00} 毫秒（{share:0.00}%）、自檢 {DiagnosticShare(now) * 10.0:0.00} 毫秒｜");
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         {
             string log = string.Format(CultureInfo.InvariantCulture, " log_peak={0}", LogConsole.PeakPerMinute);
             if (!warm) { return log; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             double world = slots.Values.Where(s => s.Own && !s.Phase).Select(s => s.MaxTicks * msPerTick).DefaultIfEmpty(0.0).Max();
             return string.Format(CultureInfo.InvariantCulture, " perf_avg={0:0.00} perf_slow={1} world_max={2:0.0}{3}", Share(now) * 10.0, SlowCalls(), world, log);
         }

@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool TakeRows(List<StockTargets.Row> into)
         {
-            if (into == null || !Fresh(Timing.TotalTime)) { return false; }
+            if (into == null || !Fresh(GameClock.Now)) { return false; }
             into.Clear();
             into.AddRange(counted);
             return true;
@@ -213,7 +213,7 @@ namespace CrewWorkPriorities
         internal static void Turret(Item turret, int have, int want)
         {
             if (turret == null || turret.Removed || !On) { return; }
-            turrets[turret.ID] = (turret, Math.Max(0, have), Math.Max(0, want), Timing.TotalTime);
+            turrets[turret.ID] = (turret, Math.Max(0, have), Math.Max(0, want), GameClock.Now);
         }
 
         /// <summary>

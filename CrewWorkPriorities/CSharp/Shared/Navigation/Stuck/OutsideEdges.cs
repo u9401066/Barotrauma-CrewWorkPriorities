@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         internal static void GaveUp(Character bot, SteeringPath path, double seconds)
         {
             if (bot == null || bot.CurrentHull != null || path == null || path.CurrentNode == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var current = path.CurrentNode;
             var previous = path.CurrentIndex > 0 ? path.Nodes[path.CurrentIndex - 1] : null;
             bool fresh = false;
@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (node?.Waypoint == null || nextNode?.Waypoint == null) { return; }
-                if (!edges.TryGetValue((node.Waypoint, nextNode.Waypoint), out var edge) || Timing.TotalTime > edge.Until) { return; }
+                if (!edges.TryGetValue((node.Waypoint, nextNode.Waypoint), out var edge) || GameClock.Now > edge.Until) { return; }
                 var c = __instance.character;
                 if (c == null || !Config.IsManagedBot(c)) { return; }
                 __result += Penalty;

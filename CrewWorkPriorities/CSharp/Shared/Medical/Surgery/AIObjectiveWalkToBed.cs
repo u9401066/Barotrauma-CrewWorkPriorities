@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         {
             var job = Surgery.JobOf(character);
             if (!Mine || job == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (character.SelectedBy != null && phase != Phase.Lying)
             {
                 SteeringManager.Reset();
@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
                         {
                             // As the drag does: a short wait, and after 3 failures the job ends with a cooldown (Casualty gets the bot back).
                             RemoveSubObjective(ref goTo);
-                            nextGoTo = Timing.TotalTime + RetryDelay;
+                            nextGoTo = GameClock.Now + RetryDelay;
                             if (Surgery.JobOf(character) is Surgery.Job j && j.Walker == this && ++j.GoToFailures >= MaxGoToFailures)
                             {
                                 Surgery.TransferFailed(j, character, $"走不到（{j.GoToFailures} 次）", false);
@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
         public override void OnDeselected()
         {
             GetOff();
-            if (phase != Phase.Going) { Enter(Phase.Standing, Timing.TotalTime); }
+            if (phase != Phase.Going) { Enter(Phase.Standing, GameClock.Now); }
             base.OnDeselected();
         }
 

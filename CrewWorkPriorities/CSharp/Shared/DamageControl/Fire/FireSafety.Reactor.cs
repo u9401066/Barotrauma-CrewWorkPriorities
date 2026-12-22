@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         private static TouchVerdict Verdict(Character hand, Reactor reactor, out float life, out float trip, out float width, out float cool)
         {
             var fresh = Fresh(hand, reactor, out life, out trip, out width, out cool);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // A hand not looked at for a while starts from what it is now.
             var (held, pending, since, _) = settled.TryGetValue(hand, out var s) && now - s.Last < 5.0 ? s : (fresh, fresh, now, now);
             (held, pending, since) = Settle(held, pending, since, fresh, now, VerdictHold);
@@ -129,14 +129,14 @@ namespace CrewWorkPriorities
         /// of what it fled. Live run 128: a hand out of the flames was picked again at once and sent back into a growing fire.
         /// </summary>
         internal static bool FreshFromFire(Character c, Item reactor) =>
-            c != null && (Escaping(c) || (states.TryGetValue(c, out var s) && FreshFromFire(Timing.TotalTime - s.EscapedAt, s.FledWidth, reactor == null ? 0f : ConsoleFire(reactor))));
+            c != null && (Escaping(c) || (states.TryGetValue(c, out var s) && FreshFromFire(GameClock.Now - s.EscapedAt, s.FledWidth, reactor == null ? 0f : ConsoleFire(reactor))));
 
         /// <summary><see cref="FreshFromFire(Character, Item)"/> on numbers (seconds since it got out, the flames it fled and those at the controls now, px). Checked by cwp:selftest.</summary>
         internal static bool FreshFromFire(double ago, float fled, float now) =>
             ago < RetreatMemory || (ago < TouchedMemory && fled > 0f && now >= ShrunkShare * fled);
 
         /// <summary>The hand let go of the controls in the flames less than <see cref="TouchedMemory"/> ago (it waits for the automatic control).</summary>
-        private static bool Touched(Character hand) => states.TryGetValue(hand, out var s) && Timing.TotalTime - s.Released < TouchedMemory;
+        private static bool Touched(Character hand) => states.TryGetValue(hand, out var s) && GameClock.Now - s.Released < TouchedMemory;
 
         /// <summary>
         /// With the controls in the flames, the hand really goes for them: to stay, or to touch them once while it hasn't yet
@@ -171,9 +171,9 @@ namespace CrewWorkPriorities
             float result = Goes(verdict, touched, fresh) ? normal : 0f;
             // Staying: what it has been in the flames already, plus the cooling still to do and the way out (the burns are
             // still watched as anywhere: it leaves once it wouldn't hold out).
-            if (verdict == TouchVerdict.Stay) { Allow(hand, (s != null && !double.IsNaN(s.Since) ? (float)(Timing.TotalTime - s.Since) : 0f) + trip + cool + 1f, reactor: true); }
+            if (verdict == TouchVerdict.Stay) { Allow(hand, (s != null && !double.IsNaN(s.Since) ? (float)(GameClock.Now - s.Since) : 0f) + trip + cool + 1f, reactor: true); }
             else if (result > 0f) { Allow(hand, trip + 0.5f, reactor: true); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!touchNotes.TryGetValue(hand, out var note) || note.Verdict != verdict || note.Fresh != fresh || now - note.At > 15.0)
             {
                 touchNotes[hand] = (now, verdict, fresh);
@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
         {
             if (!On || hand == null || reactor?.Item?.CurrentHull == null || hand.SelectedItem == reactor.Item) { return true; }
             if (Escaping(hand)) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!crossings.TryGetValue(hand, out var known) || now - known.At > 0.5 || now < known.At)
             {
                 bool fire = Meltdown.FireOnWay(hand, reactor.Item.CurrentHull, out float px, out float burn);
@@ -306,7 +306,7 @@ namespace CrewWorkPriorities
             if (!burns || !Clear(reactor.Item) || !UnsafeOnlyForFire(hand, room)) { return; }
             var at = hand.CurrentHull;
             if (at != room && !room.linkedTo.Contains(at) && (at == null || ai.UnsafeHulls.Contains(at))) { return; }
-            StateOf(hand).RunUntil = Timing.TotalTime + AllowWindow;
+            StateOf(hand).RunUntil = GameClock.Now + AllowWindow;
         }
     }
 }

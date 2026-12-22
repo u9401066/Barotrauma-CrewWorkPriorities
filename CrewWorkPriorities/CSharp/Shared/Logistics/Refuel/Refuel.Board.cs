@@ -158,15 +158,15 @@ namespace CrewWorkPriorities
             if (!MayGo(HomeScope.Available(bot), bot.Submarine == sub, bot.Submarine != null && sub != null && bot.Submarine.IsConnectedTo(sub))) { return Appraisal.Blocked("過不去"); }
             if (!item.IsInteractable(bot) || !item.HasAccess(bot)) { return Appraisal.Blocked("用不了這台機器"); }
             if (Executor.Trips.Active(ManagerOf(bot), out var busy) != null && busy.Kind == GearKind.Dive) { return Appraisal.Blocked("在換潛水裝備"); }
-            if (HomeScope.WhyNotAt(bot, sub, HomeWork.Refuel, d.Critical || (d.TopUp && HomeScope.Recall) || PowerDrawDue(machine, d.TopUp, Timing.TotalTime), quiet: true) is string why) { return Appraisal.Blocked(why); }
+            if (HomeScope.WhyNotAt(bot, sub, HomeWork.Refuel, d.Critical || (d.TopUp && HomeScope.Recall) || PowerDrawDue(machine, d.TopUp, GameClock.Now), quiet: true) is string why) { return Appraisal.Blocked(why); }
             var spare = held?.Objective.Spare ?? d.Spare;
             var cls = d.Critical ? WorkClass.Life : WorkClass.Upkeep;
             if (spare == null || spare.Removed) { return Appraisal.Blocked("沒有能換的"); }
             // 2.22.8 (K3, W5): the offer's spare is one this bot couldn't get lately: priced on the bot's own pick (the grant's), else blocked.
             // 2.25.0: or one in a cabinet it can't open (the grant came back empty, and two of those rested the whole job).
-            if (held == null && (FailMemory.IsHeld(bot, SpareKey(spare), Timing.TotalTime) || (!spare.IsOwnedBy(bot) && !MayTake(spare, bot))))
+            if (held == null && (FailMemory.IsHeld(bot, SpareKey(spare), GameClock.Now) || (!spare.IsOwnedBy(bot) && !MayTake(spare, bot))))
             {
-                spare = PickSpare(machine, bot, d.Level, d.Need, Timing.TotalTime, d.TopUp);
+                spare = PickSpare(machine, bot, d.Level, d.Need, GameClock.Now, d.TopUp);
                 if (spare == null) { return Appraisal.Blocked("備品拿不到"); }
             }
             if (spare.IsOwnedBy(bot)) { return ChoreBoard.Trip(bot, null, item.CurrentHull, cls); }
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease.Bot;
             var d = machine.Due;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (bot == null || !BoardOn || machine.Item.Removed || TripOf(machine) != null || !machine.Offering) { return null; }
             var spare = PickSpare(machine, bot, d.Level, d.Need, now, d.TopUp);
             if (spare == null) { return null; }
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
         {
             if (machine.Bound != null && machine.BoundBot == lease.Bot) { (machine.Bound, machine.BoundBot) = (null, null); }
             if (TripOf(machine) is not Job job || job.Lease != lease) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             string words = string.IsNullOrEmpty(why) ? EndCauses.Words(lease.EndCause) : why;
             if (EndCauses.Penalised(lease.EndCause))
             {

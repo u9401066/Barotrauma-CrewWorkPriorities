@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         /// <summary>The live check: the vessel's signals read again now (nothing is reported to the book), so they can be compared in the same frame.</summary>
         internal static void ReadAgain(Vessel v)
         {
-            if (v?.Sub != null && !v.Sub.Removed && Submarine.MainSub is Submarine main) { Read(v, main, Timing.TotalTime); }
+            if (v?.Sub != null && !v.Sub.Removed && Submarine.MainSub is Submarine main) { Read(v, main, GameClock.Now); }
         }
 
         /// <summary>Reads one vessel's signals this second (the game side of §19.3; server truth for who is alive, APPROX A12).</summary>
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             v.Launched = false;
             v.Fresh.Clear();
             float silent = Fixes.SilentAfter.Value;
-            float clock = (float)Timing.TotalTimeUnpaused;
+            float clock = (float)GameClock.Now;
             foreach (var item in v.Turrets)
             {
                 if (item.Removed || item.Condition <= 0f || item.GetComponent<Turret>() is not Turret turret) { continue; }
@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
         /// <summary>Vanilla's own power test, held <see cref="PowerHold"/> s.</summary>
         private static bool Powered(Vessel v, Item item, Turret turret)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool powered;
             try { powered = turret.HasPowerToShoot(); }
             catch (Exception) { powered = false; }
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
         {
             float silent = Fixes.SilentAfter.Value;
             if (v.Launched) { return "敵船砲塔開火"; }
-            float clock = (float)Timing.TotalTimeUnpaused;
+            float clock = (float)GameClock.Now;
             foreach (var g in Gunnery.Guns)
             {
                 var t = g?.Turret;

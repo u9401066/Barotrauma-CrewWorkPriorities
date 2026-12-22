@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
                 Refused++;
                 Audit.Count("執行器", "拒絕取代");
                 var bot = manager.HumanAIController?.Character;
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (bot == null || (refuseSaid.TryGetValue(bot.ID, out double said) && now - said < RefuseLineEvery)) { return; }
                 refuseSaid[bot.ID] = now;
                 Log.Problem(LogArea.Board, $"[CWP 執行器] {bot.Name} 的 {Describe(keep)} 被同類目標取代（{info.Describe()}）→ 拒絕（Outranked）");
@@ -233,7 +233,7 @@ namespace CrewWorkPriorities
             internal static double PlaceFailuresBaseline()
             {
                 if (PlaceFailuresLast < 0) { return -1; }
-                double hours = (Timing.TotalTime - roundStartedAt) / 3600.0;
+                double hours = (GameClock.Now - roundStartedAt) / 3600.0;
                 return lastRoundHours > 0.01 && hours > lastRoundHours ? PlaceFailuresLast * hours / lastRoundHours : PlaceFailuresLast;
             }
 
@@ -248,7 +248,7 @@ namespace CrewWorkPriorities
             /// </summary>
             internal static void RoundEnded()
             {
-                if (roundSeen && double.IsNaN(roundEndedAt)) { roundEndedAt = Timing.TotalTime; }
+                if (roundSeen && double.IsNaN(roundEndedAt)) { roundEndedAt = GameClock.Now; }
             }
 
             /// <summary>Round start (ResetEndings): the counters start again, the placing failures kept as the next baseline.</summary>
@@ -257,11 +257,11 @@ namespace CrewWorkPriorities
                 if (roundSeen)
                 {
                     PlaceFailuresLast = PlaceFailures;
-                    double ended = double.IsNaN(roundEndedAt) ? Timing.TotalTime : roundEndedAt;
+                    double ended = double.IsNaN(roundEndedAt) ? GameClock.Now : roundEndedAt;
                     lastRoundHours = (ended - roundStartedAt) / 3600.0;
                 }
                 roundEndedAt = double.NaN;
-                roundStartedAt = Timing.TotalTime;
+                roundStartedAt = GameClock.Now;
                 roundSeen = true;
                 Refused = 0;
                 SilentReplaced = 0;

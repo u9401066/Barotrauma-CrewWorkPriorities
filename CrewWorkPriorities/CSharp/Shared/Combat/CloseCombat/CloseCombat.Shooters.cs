@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         {
             Hull a = bot.CurrentHull, b = enemy.CurrentHull;
             if (a == null || b == null) { return 0; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (crowdCache.TryGetValue(bot, out var known) && now - known.At < CrowdCacheTime && known.A == a && known.B == b) { return known.Count; }
             int count = 1;
             foreach (var c in Character.CharacterList)

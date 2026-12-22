@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                     HandBack(character, containableItem, "不在家（船上或接上的自家哨站）");
                     return true;
                 }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 // FIXPLAN-1218 S7-1 (<StockFixes noplace>): a kind the crew already found nowhere for at this place is
                 // "nothing" at once, without another search or line (vanilla's cleanup and unequipping asked it 277 times in
                 // one 12-18 round).
@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
         private static void HandBack(Character character, Item item, string why)
         {
             if (character == null || item == null || !Sides.IsCrew(character) || character.IsPlayer) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
@@ -230,7 +230,7 @@ namespace CrewWorkPriorities
             character != null && item != null && place != HomePlace.Away ? Home(item, character, place, null)?.Item : null;
 
         /// <summary>The "要收 X → cabinet" line for a trip that doesn't go through vanilla's search (tidying): once a minute per item.</summary>
-        internal static void NoteDecision(Character character, Item item, Item container) => LogDecision(character, item, container, Timing.TotalTime);
+        internal static void NoteDecision(Character character, Item item, Item container) => LogDecision(character, item, container, GameClock.Now);
 
         private static void LogDecision(Character character, Item item, Item container, double now)
         {

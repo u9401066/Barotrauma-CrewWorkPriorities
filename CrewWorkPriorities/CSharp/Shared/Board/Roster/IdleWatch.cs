@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
 
         private static void Look()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Config.Enabled || !Config.IsAuthority || !Cadence.Due(ref nextLook, now, Every)) { return; }
             double dt = Math.Min(now - lastLook, 2 * Every);
             lastLook = now;
@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
         private static void Reset()
         {
             nextLook = 0.0;
-            lastLook = Timing.TotalTime;
+            lastLook = GameClock.Now;
             total = idle = purpose = open = nothing = 0.0;
             purposes.Clear();
             reasons.Clear();

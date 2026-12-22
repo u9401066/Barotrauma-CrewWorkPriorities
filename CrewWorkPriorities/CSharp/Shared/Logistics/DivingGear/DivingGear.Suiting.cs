@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot's own room floods soon (or did within <see cref="OwnHold"/> seconds), whatever the crew-wide alarm says.</summary>
         internal static bool OwnFlood(Character character) =>
-            character != null && states.TryGetValue(character, out var state) && Timing.TotalTime - state.OwnAt < OwnHold;
+            character != null && states.TryGetValue(character, out var state) && GameClock.Now - state.OwnAt < OwnHold;
 
         /// <summary>
         /// This bot should be in a diving suit: the crew-wide alarm, our station's call to the people in it (2.20.6,

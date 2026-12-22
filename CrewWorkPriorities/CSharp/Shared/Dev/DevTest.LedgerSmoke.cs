@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
         {
             double at = ShipLedger.At;
             if (double.IsNaN(at) || DomainHost.All.Count == 0) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             double clocksAge = DamageControl.ClocksAt - at;
             var bad = new List<string>();
             var compared = new List<string>();
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             var direct = DirectCounts(buckets);
             if (!scanned.SequenceEqual(direct))
             {
-                ItemScan.Refresh(Timing.TotalTime);
+                ItemScan.Refresh(GameClock.Now);
                 scanned = buckets.Select(b => ItemScan.Of(b).Count).ToArray();
                 direct = DirectCounts(buckets);
             }

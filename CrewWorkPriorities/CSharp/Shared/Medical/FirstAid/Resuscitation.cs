@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
         internal static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, Step)) { return; }
             SampleCare(now);
             if (Settings.Watch > 0f) { WatchPatients(now); }

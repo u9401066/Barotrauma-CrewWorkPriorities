@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
             var lead = items[0];
             if (OnSiteRun(bot, lead)) { return new Appraisal(0f, true, 0f, default, 0f, 0f, pickup: lead.ID); }
             if (!WorldState.IsCrewSub(bot.Submarine)) { return Appraisal.Blocked("不在我們船上"); }
-            if (airRest.TryGetValue((bot.ID, site.ID), out var rest) && Timing.TotalTime >= rest.Until) { airRest.Remove((bot.ID, site.ID)); }
+            if (airRest.TryGetValue((bot.ID, site.ID), out var rest) && GameClock.Now >= rest.Until) { airRest.Remove((bot.ID, site.ID)); }
             else if (rest.Why != null) { return Appraisal.Blocked(rest.Why); }
             if (lead.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
             var hull = HullOf(lead);
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease?.Bot;
             if (bot?.AIController is not HumanAIController ai || !SitesOn) { return null; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!SalvageSites.Salvageable(site, out _)) { return null; }
             fitted.Clear();
             foreach (var item in items)
@@ -303,22 +303,22 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             var site = SalvageSites.Of(run.Site);
             // 2.22.7 review (salvage-7): what is still on the carrier is followed and counted once aboard (WreckSalvage.Aftercare).
-            int n = CountRun(run.Items, bot, site, Timing.TotalTime);
+            int n = CountRun(run.Items, bot, site, GameClock.Now);
             if (site != null && n > 0) { site.LastHand = bot; }
             string where = $"{SalvageSites.Kind(Sides.PlaceOf(run.Site))} {SalvageSites.NameOf(run.Site)}";
             if (n > 0) { Log.Key(LogArea.Logistics, $"[CWP 拾回] {bot.Name} 從{where} 帶回 {n}/{run.Items.Count} 件{(n < run.Items.Count && !string.IsNullOrEmpty(why) ? $"（其餘：{why}）" : "")}"); }
             else { Log.Key(LogArea.Logistics, $"[CWP 拾回] {bot.Name} 在{where} 沒帶回東西（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）"); }
             if (SalvageSites.HostileNow(run.Site))
             {
-                FailMemory.Note(bot, lease.Key, EndCause.SiteHostile, Timing.TotalTime, EndCauses.Words(EndCause.SiteHostile));
+                FailMemory.Note(bot, lease.Key, EndCause.SiteHostile, GameClock.Now, EndCauses.Words(EndCause.SiteHostile));
             }
             // 2.22.7 recheck 3 (r3a-4): stopped aboard for air (a suit taken with a half-empty tank): the revoke leaves no hold,
             // so this bot is kept off the site for AirRest (a powered locker refills the tank meanwhile) instead of a grant loop.
             // Recheck 4 (r4a-1): per site (airRest, every bundle of it), the board's own hold on this key kept as well.
             else if ((run.Objective as AIObjectiveHaul)?.SalvageAirOut is string air)
             {
-                FailMemory.Note(bot, lease.Key, EndCause.Refused, Timing.TotalTime, air, AirRest);
-                if (run.Site != null) { airRest[(bot.ID, run.Site.ID)] = (Timing.TotalTime + AirRest, air); }
+                FailMemory.Note(bot, lease.Key, EndCause.Refused, GameClock.Now, air, AirRest);
+                if (run.Site != null) { airRest[(bot.ID, run.Site.ID)] = (GameClock.Now + AirRest, air); }
             }
         }
 

@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
                 Appraise = (bot, offer) => AppraiseCure(bot),
                 Can = IsCrafter,
                 Act = ActCure,
-                Wanted = () => ChoreBoard.On && (job != null ? job.Lease != null : fetch != null ? fetch.Lease != null : CureWanted(Timing.TotalTime)),
+                Wanted = () => ChoreBoard.On && (job != null ? job.Lease != null : fetch != null ? fetch.Lease != null : CureWanted(GameClock.Now)),
                 Ended = (lease, end, why) => CureEnded(lease),
                 Group = CureGroup,
                 Closed = ChoreBoard.Counted, // 2.22.7 merge: a wave-2 job (capped, counted in 雜務, end refined)
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// <summary>The grant: the crafter's part for the granted medic (collect, or make). Nothing started: no actuation (the plan's own wait applies).</summary>
         private static Actuation ActCure(BoardLease lease)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!ChoreBoard.On || lease.Bot == null || !CureWanted(now)) { return null; }
             if (!CraftFor(lease.Bot, now, lease)) { return null; }
             cureDue = false;
@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
         /// <summary>A cure lease ended: the craft or fetch is settled now (its objective is out of the medic's list).</summary>
         private static void CureEnded(BoardLease lease)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (job != null && job.Lease == lease)
             {
                 job.Lease = null;

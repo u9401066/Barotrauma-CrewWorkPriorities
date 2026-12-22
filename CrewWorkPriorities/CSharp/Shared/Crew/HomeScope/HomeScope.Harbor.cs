@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         {
             var station = Station;
             if (item == null || station == null || item.Submarine != station) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - residentsAt >= 1.0 || now < residentsAt)
             {
                 residentsAt = now;
@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         {
             var station = Station;
             if (hull == null || station == null || hull.Submarine != station || HomeFacts.PenTypeCount == 0) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= pensUntil)
             {
                 pensUntil = now + PenInterval;

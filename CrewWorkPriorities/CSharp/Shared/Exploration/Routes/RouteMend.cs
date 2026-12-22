@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
                 if (seen.Count > 0) { Undo(); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // R20 hold: the level's first seconds
             if (now - WorldState.RoundStart < Settle || Submarine.Unloading) { return; }
             if (Cadence.Due(ref nextWater, now, WaterInterval)) { Water(); }

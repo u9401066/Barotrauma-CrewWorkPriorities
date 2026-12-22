@@ -108,11 +108,11 @@ namespace CrewWorkPriorities
                 if (!machine)
                 {
                     if (!recovered || !state.BySigns) { state.FitSince = double.NaN; }
-                    else if (double.IsNaN(state.FitSince)) { state.FitSince = Timing.TotalTime; }
-                    if (recovered && state.BySigns && Timing.TotalTime - state.FitSince < SignsSettle) { recovered = false; }
+                    else if (double.IsNaN(state.FitSince)) { state.FitSince = GameClock.Now; }
+                    if (recovered && state.BySigns && GameClock.Now - state.FitSince < SignsSettle) { recovered = false; }
                 }
                 if (!recovered && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !Surgery.Walking(c) &&
-                    LightDuty(state.BySigns, signs.Acute, Timing.TotalTime - state.Since, RescueGate.Treatable(c)))
+                    LightDuty(state.BySigns, signs.Acute, GameClock.Now - state.Since, RescueGate.Treatable(c)))
                 {
                     if (machine) { MachineLight(c); }
                     lightDuty.Add(c);
@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
                     lightDuty.Remove(c);
                     if (machine && RescueGate.Treatable(c)) { cause = CasualtyEvent.MedicineArrived; }
                 }
-                state = new State { Since = Timing.TotalTime };
+                state = new State { Since = GameClock.Now };
                 states[c] = state;
                 var medic = Partner(c);
                 bool quiet = signs.OffDuty && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading;

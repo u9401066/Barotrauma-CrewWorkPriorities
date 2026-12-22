@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
         {
             leasedDoors.Remove(door);
             var bot = lease?.Bot;
-            if (aborted.Remove(door) && bot != null && !door.IsClosed) { FailMemory.Note(bot, lease.Key, EndCause.Revoked, Timing.TotalTime); }
+            if (aborted.Remove(door) && bot != null && !door.IsClosed) { FailMemory.Note(bot, lease.Key, EndCause.Revoked, GameClock.Now); }
             if (door?.Item == null || door.Item.Removed || !door.IsClosed) { return; }
             DoorControl.MarkShut(door);
             closedCount++;

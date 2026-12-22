@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                 return;
             }
             EndDisabled();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             RunSources(now);
             retiring.Clear();
             foreach (var pair in runs)

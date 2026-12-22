@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             CrewWorkPriorities.Labels.Stamp(manager);
             if (queue.Count == 0) { return; }
             long started = Perf.Begin();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             bool wide = wideDue;
             wideDue = false;
             // Callbacks may queue more for the same bot (a release that ends a parked lease): a few passes.
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         internal static void Queue(Character bot, WorkKind kind, Action action)
         {
             if (action == null) { return; }
-            queue.Add(new Pending(bot, kind, action, Timing.TotalTime));
+            queue.Add(new Pending(bot, kind, action, GameClock.Now));
         }
 
         /// <summary>The bot re-ranks its work at its next update (vanilla's own sort, never SortObjectives called here).</summary>

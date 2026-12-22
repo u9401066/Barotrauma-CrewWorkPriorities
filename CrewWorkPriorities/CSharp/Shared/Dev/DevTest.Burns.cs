@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             if (small && outside == null) { BurnSkipped("touch/run：反應爐房旁邊沒有沒著火的房間"); return; }
             float grow = Option(parts, "grow", 6f);
             int touchesBefore = FireSafety.Touches, unreachedBefore = DoorControl.Unreached, flipsBefore = FireSafety.Flips, minTeam = FireFighting.Settings.MinTeam;
-            var s = new Burn { Start = Timing.TotalTime };
+            var s = new Burn { Start = GameClock.Now };
             FireSafety.ForgetVerdict(room);
             foreach (var c in bots) { c.GodMode = false; }
             if (small) { foreach (var c in bots.Where(c => cleared.Contains(c.CurrentHull))) { c.TeleportTo(StandIn(outside)); } }

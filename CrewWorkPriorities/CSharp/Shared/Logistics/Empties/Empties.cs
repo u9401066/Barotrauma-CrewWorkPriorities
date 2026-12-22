@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             nextUpdate = nextStep = 0;
-            nextRun = Timing.TotalTime + FirstRun;
+            nextRun = GameClock.Now + FirstRun;
             wasDocked = false;
             skip.Clear();
             noted.Clear();
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                 if (item.GetRootInventoryOwner() != bot || !bot.IsBot || !Config.IsManagedBot(bot)) { return false; }
                 if (TripOf(bot) is Trip under) { return under.Item == item; }
                 // A failed trip waits its 10 minutes here too (tidying hands the same item over again every couple of minutes).
-                if (Skipped(item, Timing.TotalTime)) { return false; }
+                if (Skipped(item, GameClock.Now)) { return false; }
                 var kind = Classify(item);
                 if (kind == EmptyKind.Keep || !Peace() || !WorldState.IsAvailable(bot) || bot.CurrentHull == null || !HomeScope.IsAtHome(bot)) { return false; }
                 if (bot.AIController is not HumanAIController) { return false; }
@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
         /// <summary>A line about one item at most every 10 minutes.</summary>
         private static void Note(Item item, string text, Color color)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (noted.TryGetValue(item, out double at) && now - at < SkipTime) { return; }
             if (noted.Count > 256) { noted.Clear(); }
             noted[item] = now;
@@ -163,13 +163,13 @@ namespace CrewWorkPriorities
         private static bool Skipped(Item item, double now) => skip.TryGetValue(item, out double until) && now < until;
 
         /// <summary>The item waits after a trip with it failed (the routine and <see cref="Stow"/> leave it out for now; for the smoke check).</summary>
-        internal static bool Waiting(Item item) => item != null && Skipped(item, Timing.TotalTime);
+        internal static bool Waiting(Item item) => item != null && Skipped(item, GameClock.Now);
 
         /// <summary>Once a second (from the per-bot hook): trips settled, batches watched, and in peace the routine's next step.</summary>
         private static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             try
             {
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
             string bins = string.Join("、", chosenBins.Where(p => p.Value != null && !p.Value.Removed).Select(p => $"{HomeScope.PlaceName(p.Key)} {p.Value.Name}#{p.Value.ID}"));
             return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}（scrap={Settings.Scrap}）、放進空罐箱 {binned}、沒完成 {failures}" +
                 $"｜空罐箱：{(bins.Length > 0 ? bins : "還沒選")}" +
-                (pass != null ? $"｜日常進行中（第 {passes} 輪，剩 {pass.Queue.Count} 件）" : $"｜下一輪約 {Math.Max(0, nextRun - Timing.TotalTime) / 60:0} 分鐘後") +
+                (pass != null ? $"｜日常進行中（第 {passes} 輪，剩 {pass.Queue.Count} 件）" : $"｜下一輪約 {Math.Max(0, nextRun - GameClock.Now) / 60:0} 分鐘後") +
                 (tripJobs.Count > 0 ? $"｜進行中：{string.Join("、", tripJobs.Select(j => j.Job.State).OfType<Trip>().Select(t => $"{t.Bot.Name} {t.What}"))}" : "");
         }
     }

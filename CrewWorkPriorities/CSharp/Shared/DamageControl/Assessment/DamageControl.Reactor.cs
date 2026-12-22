@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Seconds since this reactor's hand was picked (infinite: it has none).</summary>
         internal static double HandSeconds(Item reactor) =>
-            reactor != null && reactorHands.ContainsKey(reactor) && handSince.TryGetValue(reactor, out double since) ? Timing.TotalTime - since : double.PositiveInfinity;
+            reactor != null && reactorHands.ContainsKey(reactor) && handSince.TryGetValue(reactor, out double since) ? GameClock.Now - since : double.PositiveInfinity;
 
         private static ReactorNeed Evaluate(Reactor reactor)
         {
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                 // PickHand's own pick is the legacy path.
                 var hand = ReactorOwner.On ? OwnerHand(reactor) : PickHand(item, reactor, previous);
                 if (hand == null) { continue; }
-                if (hand != previous) { handSince[item] = Timing.TotalTime; }
+                if (hand != previous) { handSince[item] = GameClock.Now; }
                 reactorHands[item] = hand;
                 if (reactor.LastUserWasPlayer && WasPlayerSetter != null)
                 {
@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                     // 70) until the hand reached the controls.
                     WasPlayerSetter.Invoke(reactor, new object[] { false });
                     // 2.22.8 (C0, SPEC-2.22.8 §3.10): the I7 record of the reactor's writes (the hand took the controls over).
-                    DeviceWrites.Record(item, ShipWrites.Reactor, ReactorOwner.On ? ReactorFuel.OwnerWriter : "接手", hand, true, Timing.TotalTime);
+                    DeviceWrites.Record(item, ShipWrites.Reactor, ReactorOwner.On ? ReactorFuel.OwnerWriter : "接手", hand, true, GameClock.Now);
                     string why = need == ReactorNeed.Overheat ? $"過熱（溫度 {reactor.Temperature:0}）" : "沒有供電";
                     string range = OptimalRange(reactor) is Vector2 optimal ? $"，保留 {reactor.LastUser?.Name ?? "上一位"} 的溫度範圍（最佳 {optimal.X:0}–{optimal.Y:0}）" : "";
                     Log.Line($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
                 }
             }
             // The hand keeps it a while (two fire-fighters took turns every 1-3 seconds), unless it no longer qualifies.
-            if (safety && held != null && best != held && handSince.TryGetValue(item, out double since) && Timing.TotalTime - since < Dispatch.Settings.Hold &&
+            if (safety && held != null && best != held && handSince.TryGetValue(item, out double since) && GameClock.Now - since < Dispatch.Settings.Hold &&
                 !FireFighting.IsAssigned(held) && !(dispatched && !Dispatch.CanTake(held)))
             {
                 return held;

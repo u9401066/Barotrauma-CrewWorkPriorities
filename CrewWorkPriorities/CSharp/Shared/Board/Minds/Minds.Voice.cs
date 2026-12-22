@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
             if (bot == null || verdict.Act == MindAct.Accept || !Config.IsAuthority) { return; }
             var mind = Of(bot);
             if (mind == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var once = (bot.ID, verdict.Act, offer.Key);
             if (voiced.TryGetValue(once, out double until) && now < until) { return; }
             if (voiced.Count > 256) { Prune(now); }

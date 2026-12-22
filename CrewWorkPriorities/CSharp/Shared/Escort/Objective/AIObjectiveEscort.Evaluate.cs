@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 return Priority;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Evaluate(now);
             Priority = phase switch
             {

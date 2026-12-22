@@ -74,9 +74,9 @@ namespace CrewWorkPriorities
             if (!routes.TryGetValue(lead, out var route)) { return false; }
             var points = route.Points;
             bool Here(int i) => i >= 0 && i < points.Count && Reachable(points[i], bot);
-            if (Timing.TotalTime >= nextScan || !Here(index))
+            if (GameClock.Now >= nextScan || !Here(index))
             {
-                nextScan = Timing.TotalTime + ScanInterval;
+                nextScan = GameClock.Now + ScanInterval;
                 int best = -1, close = -1;
                 for (int i = points.Count - 1; i >= 0 && best < 0; i--)
                 {
@@ -159,7 +159,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || bot?.AIController is not HumanAIController ai) { return false; }
             if (!routes.TryGetValue(charge, out var route) || !route.Active || route.Points.Count < 2) { return false; }
             var points = route.Points;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!chase.TryGetValue(bot, out var state))
             {
                 if (chase.Count > 64) { chase.Clear(); }

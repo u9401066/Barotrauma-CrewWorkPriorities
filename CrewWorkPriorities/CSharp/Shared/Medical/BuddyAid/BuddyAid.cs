@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority || !Config.Enabled || !Settings.Enabled || !Settings.ToAir) { return; }
-            TellPlayers(Timing.TotalTime);
+            TellPlayers(GameClock.Now);
         }
     }
 }

@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         internal static double Line(Character p, string cured = null)
         {
             if (!VitalsActive || p?.CharacterHealth == null || p.IsDead || p.Removed || !p.IsHuman || Held(p)) { return double.PositiveInfinity; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (lines.TryGetValue((p, cured), out var known) && now >= known.At && now - known.At < 1.0) { return known.Left; }
             if (lines.Count > 64) { lines.Clear(); }
             var signs = SignsOf(p);

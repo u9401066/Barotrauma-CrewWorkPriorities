@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || !Settings.Round || hulls == null || hulls.Count == 0 || Submarine.MainSub == null) { return false; }
             if (!RoundCalm()) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (walk != null)
             {
                 int added = 0;

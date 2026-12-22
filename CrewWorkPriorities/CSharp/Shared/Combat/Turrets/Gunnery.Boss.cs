@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         /// <summary>A boss is close: every turret that can bear is manned, posts stay, everyone suits up.</summary>
-        public static bool BossActive => Settings.BossStrength > 0f && Timing.TotalTime < bossUntil;
+        public static bool BossActive => Settings.BossStrength > 0f && GameClock.Now < bossUntil;
         public static Character Boss => BossActive ? boss : null;
 
         internal static bool IsBoss(Character enemy)

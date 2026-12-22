@@ -311,8 +311,8 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void PollForChanges(bool force = false)
         {
-            if (!force && Timing.TotalTime < nextPollTime) { return; }
-            nextPollTime = Timing.TotalTime + PollInterval;
+            if (!force && GameClock.Now < nextPollTime) { return; }
+            nextPollTime = GameClock.Now + PollInterval;
             try
             {
                 string path = Path.Combine(ModDir, FileName);

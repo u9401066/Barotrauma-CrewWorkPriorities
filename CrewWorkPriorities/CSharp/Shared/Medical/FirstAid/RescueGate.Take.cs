@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             if (lifeOnly && (life.Count == 0 || life.Any(id => SupplySource.Has(id, gate)))) { return false; }
             var ids = life.Count > 0 ? life : Patients.IsUrgent(patient) ? ranked : null;
             if (ids == null || SupplySource.PickAcross(ids, AcrossAsk(rescuer, patient), out _) is not Item item) { return false; }
-            return Resuscitation.AskAcross(rescuer, patient, new[] { item.Prefab.Identifier }, item, Timing.TotalTime);
+            return Resuscitation.AskAcross(rescuer, patient, new[] { item.Prefab.Identifier }, item, GameClock.Now);
         }
     }
 }

@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
             else if (s.Hull.WaterPercentage >= 10f) { why = $"病床在 {Room(s.Hull)}，那裡進水了"; }
             else if (ai != null && ai.GetHullSafety(s.Hull, patient) < 40f) { why = $"病床在 {Room(s.Hull)}，那裡不安全（{Danger(s.Hull)}）"; }
             else if (ai != null && ai.UnreachableHulls.Contains(s.Hull)) { why = "病床走不到"; }
-            else if (s.SuspectUntil > Timing.TotalTime) { why = "病床沒有給 safesurgery（暫停使用）"; }
+            else if (s.SuspectUntil > GameClock.Now) { why = "病床沒有給 safesurgery（暫停使用）"; }
             else if (capacity && Occupants(s, patient, need) is var there && there.Count >= Capacity) { why = $"病床旁已經有 {string.Join("、", there.Select(c => c.Name))}"; }
             return why == null;
         }

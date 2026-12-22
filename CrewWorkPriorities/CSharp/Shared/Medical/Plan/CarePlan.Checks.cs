@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
         private static void TaskEnded(int id)
         {
             if (taskEnded.Count > 256) { taskEnded.Clear(); }
-            taskEnded[id] = Timing.TotalTime;
+            taskEnded[id] = GameClock.Now;
         }
     }
 }

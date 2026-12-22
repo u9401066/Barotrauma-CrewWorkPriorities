@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void PlayerNoteSmoke()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var failures = new List<string>();
             int count = 0;
             foreach (var p in Character.CharacterList.Where(Patients.IsPlayerPatient).ToList())
@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             var placed = "cwpplayerplaced".ToIdentifier();
             var failures = new List<string>();
             int count = 0;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var table in ItemScan.World.Where(i => !i.Removed && i.CurrentHull != null && i.HasTag("operatingtable".ToIdentifier()) &&
                 HomeScope.PlaceOf(i.Submarine) != HomePlace.Away).ToList())
             {

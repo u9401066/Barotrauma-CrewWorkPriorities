@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             if (!entries.TryGetValue(key, out var e) || !e.IsLive) { return; }
             e.State = FeedState.Resolved;
             e.Why = string.IsNullOrEmpty(why) ? Words(outcome) : why;
-            e.LastHeard = Timing.TotalTime;
+            e.LastHeard = GameClock.Now;
             live--;
             Leases.ReleaseKey(key, LeaseEnd.Done, e.Why);
             Deliver(FeedEvent.Resolved, e);
@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
         /// <summary>Inserts or updates one offer (no delivery in progress).</summary>
         private static void Upsert(in WorkOffer offer)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (entries.TryGetValue(offer.Key, out var e) && e.IsLive)
             {
                 bool material = Material(e.Offer, offer);

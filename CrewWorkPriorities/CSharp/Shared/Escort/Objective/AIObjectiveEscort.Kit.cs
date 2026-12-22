@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
         private void KitDone(KitNeed need, bool completed)
         {
             RemoveSubObjective(ref kitObjective);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             float have = need.Have();
             kitCheckUntil = 0.0;
             JobDone();

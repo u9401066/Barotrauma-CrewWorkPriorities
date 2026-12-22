@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             {
                 // Landing can hurt: that's over now.
                 foreach (var c in patients) { c.CharacterHealth.RemoveAllAfflictions(); }
-                double start = Timing.TotalTime;
+                double start = GameClock.Now;
                 var first = new Dictionary<Character, (double Faint, double Death, string Text)>();
                 var faint = new Dictionary<Character, double>();
                 var death = new Dictionary<Character, double>();
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 Log($"情境 forecast：{room.DisplayName?.Value}，{string.Join("｜", patients.Select((c, i) => $"{c.Name} {cases[i].Name}"))}");
                 After(3, "forecast first", () =>
                 {
-                    double t = Timing.TotalTime - start;
+                    double t = GameClock.Now - start;
                     foreach (var c in patients)
                     {
                         var o = Triage.Of(c);
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
                     int tick = s;
                     After(2 + s * 0.5, "forecast watch", () =>
                     {
-                        double t = Timing.TotalTime - start;
+                        double t = GameClock.Now - start;
                         // Normally from the bots' own ticks, and theirs are off.
                         Triage.Update();
                         // Bots that came in meanwhile (a server replaces the dead) don't treat anyone either.

@@ -124,9 +124,9 @@ namespace CrewWorkPriorities
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, state),
-                Can = bot => Storage.MayPut(bot, state.Item, Timing.TotalTime),
+                Can = bot => Storage.MayPut(bot, state.Item, GameClock.Now),
                 ActFor = bot => ActFor(bot, state),
-                Wanted = () => Settings.Enabled && (state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Eligible(state.Item, Timing.TotalTime))),
+                Wanted = () => Settings.Enabled && (state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Eligible(state.Item, GameClock.Now))),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
                 AtOnce = MaxJobs,
@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (!BotFits(bot, manager, out var inv)) { return Appraisal.Blocked("手上或身上不方便"); }
             if (!CanCarry(bot, inv, s.Item)) { return Appraisal.Blocked("身上放不下"); }
-            if (s.Bot != bot && !Storage.MayPut(bot, s.Item, Timing.TotalTime)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
+            if (s.Bot != bot && !Storage.MayPut(bot, s.Item, GameClock.Now)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
             var hull = s.Item.CurrentHull ?? s.Item.Container?.CurrentHull;
             return BoardJobs.ChoreAppraisal(bot, hull, Weights.Default.DefaultWork, WorkClass.Chore, s.Item.ID);
         }
@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation ActFor(Character bot, Sweep s)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var item = s.Item;
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || s.Bot != null || !ShipMode.Gate(ShipGate.Chores) || !Eligible(item, now) || !BotFits(bot, manager, out var inv)) { return null; }
@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
             if (s.Bot == null) { return null; }
             if (!s.Bot.IsBot || !WorldState.IsAvailable(s.Bot)) { return "人走不開"; }
             if (!ShipMode.Gate(ShipGate.Chores)) { return "不是平時了"; }
-            if (Timing.TotalTime - s.Started >= JobTimeout)
+            if (GameClock.Now - s.Started >= JobTimeout)
             {
                 s.TimedOut = true;
                 return $"{JobTimeout:0} 秒還沒做完";

@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             if (patient == null) { return null; }
             if (runs.TryGetValue(patient, out var run) && !run.Ended) { return RunStatus(run); }
             if (jobs.TryGetValue(patient, out var job) && !job.Objective.Abandon && !job.Objective.Finished) { return $"{job.Rescuer.Name} 出艙救援中"; }
-            if (cooldowns.TryGetValue(patient, out var cooldown) && Timing.TotalTime < cooldown.Until) { return $"出艙救援失敗（{cooldown.Reason}），稍後重試"; }
+            if (cooldowns.TryGetValue(patient, out var cooldown) && GameClock.Now < cooldown.Until) { return $"出艙救援失敗（{cooldown.Reason}），稍後重試"; }
             return waits.TryGetValue(patient, out var wait) ? wait.Reason : null;
         }
 
@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextUpdate, now, Interval)) { return; }
             if (!OnBoard)
             {

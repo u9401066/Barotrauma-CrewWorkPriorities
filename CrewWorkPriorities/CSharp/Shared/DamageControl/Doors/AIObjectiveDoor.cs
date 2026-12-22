@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.5 review (recovery-5): game seconds of the open mode's last press (NaN: it never pressed), so a restore counts only the bot's own opening.</summary>
         public double PressedAt { get; private set; } = double.NaN;
         /// <summary>The stuck mode: when it was made.</summary>
-        private readonly double started = Timing.TotalTime;
+        private readonly double started = GameClock.Now;
         /// <summary>The stuck mode: seconds acted.</summary>
         private float elapsed;
         private Item button;
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 Abandon = true;
             }
-            else if (Timing.TotalTime - started > StuckTimeLimit * 2f)
+            else if (GameClock.Now - started > StuckTimeLimit * 2f)
             {
                 Priority = 0f;
                 Abandon = true;
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
                     : Doorways.HoldOpen(Door, character, onPurpose: true, harmless: pushHarmless);
                 if (wait != null)
                 {
-                    if (double.IsNaN(WaitingSince)) { WaitingSince = Timing.TotalTime; }
+                    if (double.IsNaN(WaitingSince)) { WaitingSince = GameClock.Now; }
                     WaitingFor = wait;
                     return;
                 }
@@ -239,7 +239,7 @@ namespace CrewWorkPriorities
                     DoorControl.Release(Door, "收尾重開");
                 }
                 pressTimer = PressInterval;
-                if (Opens) { PressedAt = Timing.TotalTime; }
+                if (Opens) { PressedAt = GameClock.Now; }
                 Press();
                 return;
             }
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 pressTimer = PressInterval;
-                PressedAt = Timing.TotalTime;
+                PressedAt = GameClock.Now;
                 Press();
                 return;
             }

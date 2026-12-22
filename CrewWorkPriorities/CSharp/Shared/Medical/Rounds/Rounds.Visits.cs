@@ -41,12 +41,12 @@ namespace CrewWorkPriorities
             if (!Holds(medic) || round.Target != target) { return; }
             round.Looked += deltaTime;
             if (round.Looked < Settings.Examine) { return; }
-            try { Finish(round, Timing.TotalTime); }
+            try { Finish(round, GameClock.Now); }
             catch (Exception e)
             {
                 ModLog.Error("Rounds.Finish", e);
                 // Never the same look again every frame: this one counts as seen, with nothing to say.
-                visited[target] = (Timing.TotalTime, false);
+                visited[target] = (GameClock.Now, false);
                 if (round != null)
                 {
                     round.Due.Remove(target);
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         /// <summary>From the objective: vanilla's walk gave up on the way to them (no path, a room it won't enter).</summary>
         internal static void Unreachable(Character medic, Character target)
         {
-            if (Holds(medic) && round.Target == target) { Miss(target, "走不到（沒有路，或那裡不安全）", Timing.TotalTime); }
+            if (Holds(medic) && round.Target == target) { Miss(target, "走不到（沒有路，或那裡不安全）", GameClock.Now); }
         }
 
         /// <summary>

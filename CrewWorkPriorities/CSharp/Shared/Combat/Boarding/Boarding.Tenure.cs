@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         {
             if (lease == null) { return; }
             var key = lease.Key;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             coverGrants.TryGetValue(key, out var g);
             coverLast.TryGetValue(key, out var last);
             if (coverGrants.Count > 64) { coverGrants.Clear(); coverLast.Clear(); }
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             // still has to fetch the gun aboard (WaterWhyNot: GunAboard), and its preparing tenure is what keeps the cover.
             bool preparing = lease.Objective is AIObjectiveEscort escort && escort.Preparing;
             bool down = holder.Removed || holder.IsDead || holder.IsIncapacitated || HolderUnfit(holder) || (!preparing && OutOfRounds(holder, key.Kind));
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!LeaseRules.KeepsCover(lease.GrantedAt, now, preparing, down))
             {
                 // Counted once per lease when the tenure would still have held but for the holder being unable.

@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
         internal static Outlook Of(Character c)
         {
             if (!Settings.Enabled || c == null || c.Removed || c.IsDead || c.GodMode || c.CharacterHealth == null || c.CharacterHealth.Unkillable) { return Fine; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (outlooks.TryGetValue(c, out var known) && now - known.At < CacheTime) { return known; }
             if (outlooks.Count > 256) { outlooks.Clear(); }
             var outlook = Held(c) ? new Outlook() : Forecast(c, trend: !BloodBank.Exempt(c));
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // 2.22.10.1 (<CareFixes holdround>): vanilla's round clock while every player is down (Triage.Round.cs), on its own
             // cadence and also with <Triage> off, so a hold ends ("off") instead of being left behind (review round-r1-3); review
             // round 3 (round-r3-3): also with CWP's master switch off, for the same reason.

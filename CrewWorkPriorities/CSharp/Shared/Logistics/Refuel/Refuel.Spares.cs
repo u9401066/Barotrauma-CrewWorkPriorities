@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
         /// <summary>Our station has a working tank shelf (Storage.Refillers; looked for at most every 5 s).</summary>
         internal static bool StationRefills()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now >= stationRefillAt && now - stationRefillAt < SparesInterval) { return stationRefills; }
             stationRefillAt = now;
             stationRefills = HomeScope.Station != null && Storage.Refillers(false).Any(r => HomeScope.PlaceOf(r.Submarine) == HomePlace.Station);
@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
             if (!refillable)
             {
                 if (!Fixes.CellsUse.On || old.Condition <= 0f || old.IsFullCondition) { return null; }
-                RefreshSpares(Timing.TotalTime);
+                RefreshSpares(GameClock.Now);
                 // 2.22.7 review (canisters-4): never a partner in a crate vanilla's cleanup empties, nor across the ownership line.
                 partner = spares.Where(s => s.Place == machine.Place && s.Item != old && !s.Item.Removed && s.Item.Prefab == old.Prefab && s.Item.Condition > 0f &&
                         !s.Item.IsFullCondition && s.Item.Container is Item c && Storage.HoldsSpares(c) && c.HasAccess(bot) && c.IsInteractable(bot) &&
@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
             // 2.22.7 review 2 (r2a-1): kept partials don't count as the station's reserve (Counts), so full tanks keep coming
             // and a partial is used only once a machine is low: keep at most <Home reserveoxygen> of them, the rest go to the
             // empties as before (they piled up in the outpost cabinets).
-            RefreshSpares(Timing.TotalTime);
+            RefreshSpares(GameClock.Now);
             int kept = spares.Count(s => s.Place == HomePlace.Station && s.Item != old && !s.Item.Removed && s.Item.GetRootInventoryOwner() is not Character &&
                 Fits(machine, s.Item.Prefab) && s.Item.ConditionPercentage >= PartialKeep && !Counts(machine, s.Item.ConditionPercentage));
             if (kept >= HomeScope.Settings.ReserveOxygen) { return null; }

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         public static void Park(BoardLease lease, string why)
         {
             if (lease == null || !lease.Live || lease.State == LeaseState.Parked) { return; }
-            ParkNow(lease, ParkCause.Owner, why, null, Timing.TotalTime);
+            ParkNow(lease, ParkCause.Owner, why, null, GameClock.Now);
         }
 
         /// <summary>Resumes a parked lease (refused while the holder has another live exclusive lease).</summary>
@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             {
                 if (CurrentOf(lease.Bot, lease) != null) { return; }
             }
-            ResumeNow(lease, Timing.TotalTime);
+            ResumeNow(lease, GameClock.Now);
         }
 
         /// <summary>Ends it; the kind's OnEnd runs (queued for the holder's next Apply) and the journal says why.</summary>
@@ -215,7 +215,7 @@ namespace CrewWorkPriorities
             {
                 MirrorEnd(l);
                 l.Live = false;
-                l.EndedAt = Timing.TotalTime;
+                l.EndedAt = GameClock.Now;
                 // Reset's OnEnd and Ended run right after: they read the objective the lease ran.
                 Executor.Detach(l);
             }
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
         {
             MirrorEnd(lease);
             lease.Live = false;
-            lease.EndedAt = Timing.TotalTime;
+            lease.EndedAt = GameClock.Now;
             all.Remove(lease);
             if (byKey.TryGetValue(lease.Key, out var same) && same == lease) { byKey.Remove(lease.Key); }
             if (lease.Bot != null && byBot.TryGetValue(lease.Bot, out var list))

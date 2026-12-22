@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         public EndCause LastCause(Character bot) => bot != null && causes.TryGetValue(bot, out var cause) ? cause : EndCause.Unknown;
 
         /// <summary>The bot's lease through this owner ended within <paramref name="seconds"/>.</summary>
-        public bool EndedWithin(Character bot, double seconds) => bot != null && endedAt.TryGetValue(bot, out double at) && Timing.TotalTime - at <= seconds;
+        public bool EndedWithin(Character bot, double seconds) => bot != null && endedAt.TryGetValue(bot, out double at) && GameClock.Now - at <= seconds;
 
         /// <summary>
         /// The owner gives (or keeps giving) <paramref name="bot"/> the task <paramref name="offer"/>: asks for the lease, or
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
         private void Forget(Character bot)
         {
             held.Remove(bot);
-            endedAt[bot] = Timing.TotalTime;
+            endedAt[bot] = GameClock.Now;
         }
 
         /// <summary>The lease is still one of its holder's live leases (parked ones included).</summary>
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
         /// <summary>A refusal line, at most every 30 s per bot and task.</summary>
         private void NoteRefused(Character bot, in WorkOffer offer, string why)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var key = (bot, offer.Key);
             if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
             if (noted.Count > 256) { noted.Clear(); }

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
                 RoomAct();
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var job = Surgery.JobOf(Patient);
             if (job == null || job.Station != bed) { Finish(false, null, false); return; }
             bool holding = character.SelectedCharacter == Patient;
@@ -143,12 +143,12 @@ namespace CrewWorkPriorities
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    if (character.SelectedCharacter == Patient && double.IsNaN(spotAt)) { spotAt = Timing.TotalTime; }
+                    if (character.SelectedCharacter == Patient && double.IsNaN(spotAt)) { spotAt = GameClock.Now; }
                 },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref goTo);
-                    nextGoTo = Timing.TotalTime + RetryDelay;
+                    nextGoTo = GameClock.Now + RetryDelay;
                     if (Surgery.JobOf(Patient) is Surgery.Job j && ++j.GoToFailures >= MaxGoToFailures) { Fail("走不到", false); }
                 });
         }
@@ -285,7 +285,7 @@ namespace CrewWorkPriorities
             {
                 pending = why;
                 pendingShort = shortCooldown;
-                pendingSince = Timing.TotalTime;
+                pendingSince = GameClock.Now;
                 return;
             }
             Finish(false, why, shortCooldown);

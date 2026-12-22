@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Tell(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown = 30f)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!MayTell(player, word, now) || !Hears(bot, player)) { return false; }
             var stake = word == Word.Life ? LifeWarning : default;
             bool said;

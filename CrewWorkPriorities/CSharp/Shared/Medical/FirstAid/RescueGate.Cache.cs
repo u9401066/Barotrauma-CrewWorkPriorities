@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         {
             if (bot == null || patient == null) { return Allows(bot, patient); }
             CacheAsks++;
-            long second = (long)Math.Floor(Timing.TotalTime);
+            long second = (long)Math.Floor(GameClock.Now);
             if (second != allowsSecond || FailMemory.Noted != allowsNoted)
             {
                 allowsCache.Clear();

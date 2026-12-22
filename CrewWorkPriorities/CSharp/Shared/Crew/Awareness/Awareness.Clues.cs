@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             if (clue == null || clue.Resolved) { return; }
             clue.Resolved = true;
             clue.Outcome = outcome;
-            clue.ResolvedAt = Timing.TotalTime;
+            clue.ResolvedAt = GameClock.Now;
             if (clue.Kind == ClueKind.Smoke && !outcome.StartsWith("找到")) { smokeQuietUntil = clue.ResolvedAt + SmokeQuiet; }
             Log.Line($"[CWP 線索] {ClueName(clue.Kind)}（{RoomName(clue.Hull)}，其實是 {clue.Cause}）：{outcome}" +
                 $"（{clue.ResolvedAt - clue.First:0} 秒{(clue.Investigator != null ? $"，{clue.Investigator.Name} 去看" : "")}）", Color.LightGreen);

@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
         {
             byGun = null;
             if (!Settings.Enabled || enemy == null || enemy.Removed) { return false; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Refresh(now);
             var cover = Best(enemy.WorldPosition, Strength(enemy), out _, out byGun);
             if (cover == Cover.Manned) { return true; }
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
         {
             byGun = null;
             if (!Settings.Enabled) { return false; }
-            Refresh(Timing.TotalTime);
+            Refresh(GameClock.Now);
             var cover = Best(point, null, out _, out byGun);
             return cover == Cover.Manned || (includeMannable && cover == Cover.Mannable);
         }
@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
         /// <summary>A usable turret that could aim at the point, manned or not (the test harness picks a spot with it).</summary>
         internal static Gunnery.Gun AimableAt(Vector2 point, float strength)
         {
-            Refresh(Timing.TotalTime);
+            Refresh(GameClock.Now);
             return fields.FirstOrDefault(f => !f.Gun.Item.Removed && f.Unusable == null && Suits(f.Profile, strength, Settings.Large) &&
                 CanAim(f.Profile, f.Gun.Item.WorldPosition, f.Min, f.Max, f.Gun.Turret.AIRange, point, Settings.Reach, out _))?.Gun;
         }
@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
         internal static void RequestCover(Character enemy, Character by, string reason)
         {
             if (!Settings.Enabled || enemy == null || enemy.Removed) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             // Pruned with the gunnery's update; this keeps it small should the gunnery be switched off.
             if (requests.Count > 16) { CoverAsked(now); }
             bool known = requests.TryGetValue(enemy, out var r);
@@ -241,7 +241,7 @@ namespace CrewWorkPriorities
             var limits = gun.Turret.RotationLimits;
             var profile = ProfileOf(gun.Item, gun.Turret);
             float min = MathHelper.ToRadians(limits.X), max = MathHelper.ToRadians(limits.Y);
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return requests.Any(kv => !kv.Key.Removed && now - kv.Value.Last <= Settings.Hold && Suits(profile, Strength(kv.Key), Settings.Large) &&
                 CanAim(profile, gun.Item.WorldPosition, min, max, gun.Turret.AIRange, kv.Key.WorldPosition, Settings.Reach, out _));
         }
@@ -249,7 +249,7 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Enabled) { return "射界：已關閉"; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             Refresh(now);
             string list = fields.Count == 0 ? "沒有砲塔" : string.Join("、", fields.Select(f =>
                 $"{f.Gun.Name}[{f.Profile.Name} {Reach(f.Profile, f.Gun.Turret.AIRange, Settings.Reach) / 100f:0} 公尺" +

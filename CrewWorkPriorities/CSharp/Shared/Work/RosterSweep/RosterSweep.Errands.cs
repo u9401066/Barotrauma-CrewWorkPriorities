@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void ReleaseCleared()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (errands.Count == 0 || now < nextScan) { return; }
             nextScan = now + 1.0;
             try
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             e.Lapse = lapse;
             e.Releasing = false;
             e.ClearedAt = double.NaN;
-            e.Since = Timing.TotalTime;
+            e.Since = GameClock.Now;
             var entry = e;
             var offer = new WorkOffer(key, label, module, LeaseRules.ClassValue(cls), siteHull: site?.ID ?? 0, cls: cls, pinnedTo: bot.ID, ttl: 1e6f);
             var need = new FreeNeed(WorkKind.Errand, cls, float.NaN, site, FreeFlags.AllowOrdered, FreeClaims.None);
@@ -171,8 +171,8 @@ namespace CrewWorkPriorities
                 {
                     // A second's grace: an owner may register the job just before it sets its latch (MedicalCrafting.Assign).
                     // R20 instance: one errand's own registration grace (per job, not a module timer).
-                    if (Timing.TotalTime - e.Since < 1.0) { return true; }
-                    if (!e.Releasing) { MarkCleared(e, Timing.TotalTime); }
+                    if (GameClock.Now - e.Since < 1.0) { return true; }
+                    if (!e.Releasing) { MarkCleared(e, GameClock.Now); }
                     return false;
                 }
                 return e.Working?.Invoke() ?? Doing(e.Bot, e.Objective);

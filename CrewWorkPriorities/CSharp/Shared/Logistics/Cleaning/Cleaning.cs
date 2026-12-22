@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
         private static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextStep, now, 1.0)) { return; }
             try
             {
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
         /// <summary>Another room is due that may be cleaned now (the sprayer isn't carried back in between).</summary>
         internal static bool MoreToDo(Hull after)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (var room in due)
             {
                 if (room.Hull != after && now >= room.SkipUntil && room.Due && StopWhy(room.Hull) == null) { return true; }
@@ -323,7 +323,7 @@ namespace CrewWorkPriorities
             const float weight = HouseWeight.Dirt;
             if (Working is string who) { return new HouseRow($"{text}：{who} 在打掃", HouseBy.Crew, weight); }
             if (Lack.Length > 0) { return new HouseRow($"{text}：{Lack}", LackIsQueued ? HouseBy.Queued : HouseBy.Player, weight); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (due.TrueForAll(r => now < r.SkipUntil)) { return new HouseRow($"{text}：剛試過沒成，{SkipFor / 60:0} 分鐘內再試，急的話請自己掃", HouseBy.Player, weight); }
             return new HouseRow($"{text}：有空的人會去", HouseBy.Queued, weight);
         }

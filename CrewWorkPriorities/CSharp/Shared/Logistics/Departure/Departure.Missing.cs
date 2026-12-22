@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             if (leftSaid || outside.Count == 0) { return; }
             leftSaid = true;
             left += outside.Count;
-            BuildNames(Timing.TotalTime, count: recalled && !missingSaid, reasons: recalled);
+            BuildNames(GameClock.Now, count: recalled && !missingSaid, reasons: recalled);
             Log.Problem(LogArea.Home, $"[CWP 出港] 離港時還在外面（{portName}）：{logged}", Color.Orange);
             Speech.Say(Speaker(), Talk.Alert, Topic.Readiness,
                 Lines.Get("departure.left", "已經離港，[list]還在[place]。", ("list", spoken.ToString()), ("place", portName)), "cwprecallleft", 60f, crew: true);

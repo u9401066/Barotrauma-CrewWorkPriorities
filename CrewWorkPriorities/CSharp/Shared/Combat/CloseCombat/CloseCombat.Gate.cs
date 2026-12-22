@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
                 bool fire = MayUse(__instance);
                 firing = fire ? __instance.character : null;
                 firingEnemy = fire ? __instance.Enemy : null;
-                firingAt = Timing.TotalTime;
+                firingAt = GameClock.Now;
                 return fire;
             }
             finally { Perf.SampleEnd(UseWeaponSlot, sampled); }
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             {
                 if (!Active || !Settings.Gate || character == null || __instance?.Item == null) { return true; }
                 bool managed = Config.IsManagedBot(character);
-                bool checkedNow = firing == character && firingAt == Timing.TotalTime;
+                bool checkedNow = firing == character && firingAt == GameClock.Now;
                 if (!managed || __instance.ReloadTimer > 0f) { return true; }
                 // A round is about to leave: the pause between bursts holds it, whichever way the trigger was pulled.
                 if (checkedNow)
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                         return false;
                     }
                     // 2.21.3 review: one record per round that leaves, not per permitted frame (UseWeapon runs every frame).
-                    if (firingEnemy != null) { Fired(character, firingEnemy, Timing.TotalTime, __instance.FindProjectile()?.FriendlyFire == false); }
+                    if (firingEnemy != null) { Fired(character, firingEnemy, GameClock.Now, __instance.FindProjectile()?.FriendlyFire == false); }
                     return true;
                 }
                 var weapon = __instance.Item;
@@ -105,13 +105,13 @@ namespace CrewWorkPriorities
                 {
                     if (!HoldBurst(character, __instance, ref __result)) { return false; }
                     Count("按鍵擊發");
-                    if (combat?.Enemy != null) { Fired(character, combat.Enemy, Timing.TotalTime, __instance.FindProjectile()?.FriendlyFire == false); }
+                    if (combat?.Enemy != null) { Fired(character, combat.Enemy, GameClock.Now, __instance.FindProjectile()?.FriendlyFire == false); }
                     return true;
                 }
                 Count("按鍵擊發被擋");
                 character.ClearInput(InputType.Shoot);
                 __result = false;
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!gateLog.TryGetValue(character, out double last) || now - last >= LogRepeat)
                 {
                     if (gateLog.Count > 64) { gateLog.Clear(); }
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         /// <summary>True: the round may go. False: between two bursts (the key is let go, nothing is fired).</summary>
         private static bool HoldBurst(Character character, RangedWeapon gun, ref bool result)
         {
-            if (BurstAllows(character, gun, Timing.TotalTime)) { return true; }
+            if (BurstAllows(character, gun, GameClock.Now)) { return true; }
             character.ClearInput(InputType.Shoot);
             result = false;
             return false;

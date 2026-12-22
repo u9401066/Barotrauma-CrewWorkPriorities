@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.IsAuthority || !Config.Enabled || !Awareness.Settings.AwayAlerts) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, Interval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }

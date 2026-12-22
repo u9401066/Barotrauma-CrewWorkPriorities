@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (computing) { Reentries++; return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.DueNow(ref nextTick, now, TickGap)) { return; }
             // A tick whose solve half never came (the frame driver stopped between phases) is closed as it stands.
             if (solvePending) { FinishTick(); }
@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
         {
             solvePending = false;
             LastTickMs = tickTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            bool settled = Active && Timing.TotalTime - WorldState.RoundStart >= SettleSeconds;
+            bool settled = Active && GameClock.Now - WorldState.RoundStart >= SettleSeconds;
             if (settled && solved) { solveTicks++; solveTime += tickTicks; }
             else if (settled) { quietTicks++; quietTime += tickTicks; }
             solved = false;

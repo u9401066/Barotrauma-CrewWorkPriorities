@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
                     if (water >= LeakWater && Awareness.Occupied(hull)) { StationSuitUp = true; }
                 }
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             int raw = StationLevel(occupied, empty);
             StationLevelNow = HeldLevel(raw, stationWasLevel, now - stationLevelAt, StationLevelHold);
             if (raw >= StationLevelNow) { stationLevelAt = now; }

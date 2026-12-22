@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
             int end = variant switch { "outside" => 304, "water" => 154, "beam" => 94, _ => 124 };
             if (crisis)
             {
-                DamageControl.TestCrisisUntil = Timing.TotalTime + end;
+                DamageControl.TestCrisisUntil = GameClock.Now + end;
                 if (Prefab("fixfoamgrenade", out var grenade) && welder.Inventory != null) { Entity.Spawner.AddItemToSpawnQueue(grenade, welder.Inventory); }
             }
             var made = new List<Barotrauma.Gap>();

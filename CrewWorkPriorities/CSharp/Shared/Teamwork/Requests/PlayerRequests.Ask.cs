@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             }
             var prefab = Match(req.Item, client);
             if (prefab == null) { return; }
-            var r = NewRequest(player, client, HomeTask.Deliver, named, Timing.TotalTime);
+            var r = NewRequest(player, client, HomeTask.Deliver, named, GameClock.Now);
             r.Parts.Add(new Part { Prefab = prefab, Name = prefab.Name.Value, Want = Clamp(req.Count, r) });
             Journal.Note(Tag, $"#{r.Serial} {player.Name} 要 {r.Words}{(named != null ? $"（指名 {named.Name}）" : "")}");
             Plan(r);
@@ -143,10 +143,10 @@ namespace CrewWorkPriorities
             if (r == null)
             {
                 orderClients.TryGetValue(player, out var client);
-                r = NewRequest(player, client, HomeTask.Deliver, null, Timing.TotalTime);
+                r = NewRequest(player, client, HomeTask.Deliver, null, GameClock.Now);
                 r.Order = item.Prefab;
                 // Answered and explained already: the "!做" reply said it is brought when done (I11's reply and reason).
-                r.RepliedAt = Timing.TotalTime;
+                r.RepliedAt = GameClock.Now;
                 r.Reasoned = true;
                 r.Parts.Add(new Part { Prefab = item.Prefab, Name = item.Prefab.Name.Value, Want = 0 });
             }
@@ -248,7 +248,7 @@ namespace CrewWorkPriorities
         /// <summary>The candidates with how many stacks of each the crew can reach now (for the tie-break of an ambiguous query).</summary>
         private static List<MatchCandidate> WithReach(List<MatchCandidate> list)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - reachAt > ReachEvery || now < reachAt)
             {
                 reachAt = now;

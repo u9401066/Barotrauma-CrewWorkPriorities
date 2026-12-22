@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                 // Paralysis alone didn't keep them down: in run 132 a first-aider's paralysis cure woke the shock patient,
                 // who then walked off. Neurotrauma's unconsciousness isn't cured by it.
                 if (keepDown) { Afflict(p, "unconsciousness", 100f, scratch); }
-                bool beforeArrival = run.ArrivedAt < 0 || Timing.TotalTime - run.ArrivedAt < 15.0;
+                bool beforeArrival = run.ArrivedAt < 0 || GameClock.Now - run.ArrivedAt < 15.0;
                 switch (run.Variant)
                 {
                     case "ntdown":
@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
                 if (Prefab("healthscanner", out var scanner) && run.Medic.Inventory != null) { Entity.Spawner.AddItemToSpawnQueue(scanner, run.Medic.Inventory); }
                 Surgery.SetExamined(run.Patient);
             }
-            run.Start = Timing.TotalTime;
+            run.Start = GameClock.Now;
             run.StartDistance = Vector2.Distance(run.Patient.WorldPosition, Surgery.Centre(run.Bed));
             run.LastPos = run.Patient.WorldPosition;
             Log($"情境 bed {run.Variant}{(run.Far ? " far" : "")}{(run.FarMedic ? " farmedic" : "")}{(run.Busy ? " busy" : "")}{(run.Event != null ? " " + run.Event : "")}{(run.Off ? " off（對照：不送病床）" : "")}：" +
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
         {
             var p = run.Patient;
             var bed = run.Bed;
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (p.Removed) { return; }
             float d = Vector2.Distance(p.WorldPosition, Surgery.Centre(bed));
             bool same = Surgery.SameRoom(p.CurrentHull, bed);

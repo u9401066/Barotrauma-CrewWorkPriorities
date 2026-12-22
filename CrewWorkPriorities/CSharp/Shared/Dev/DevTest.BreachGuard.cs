@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             LockSub(parts);
             bool saved = SealGuard.Settings.Enabled;
             SealGuard.Settings.Enabled = !run.Off;
-            run.Start = Timing.TotalTime;
+            run.Start = GameClock.Now;
             After(3, "breachguard holes", () =>
             {
                 // crowd: small holes (0.3 of the wall's health: 12 % open, a seventh of a big hole's inflow per hole), or the
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
 
         private static void GuardSecond(GuardRun run, int sec)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var h = run.Hostile;
             bool alive = h != null && !h.Removed && !h.IsDead;
             if (alive)

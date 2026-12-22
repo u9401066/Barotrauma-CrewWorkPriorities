@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Update()
         {
-            if (!Config.Trace || !Cadence.Due(ref nextUpdate, Timing.TotalTime, UpdateInterval) || Submarine.MainSub == null) { return; }
+            if (!Config.Trace || !Cadence.Due(ref nextUpdate, GameClock.Now, UpdateInterval) || Submarine.MainSub == null) { return; }
             bots.Clear();
             foreach (var c in Character.CharacterList)
             {
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                 return;
             }
             var (detailKey, text) = detail();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (entry != null && entry.State == state && entry.Key == detailKey && now - entry.LoggedAt < repeat) { return; }
             string change = entry == null || entry.State == state ? state : $"{entry.State}→{state}";
             Log($"{label}：{change}（{numbers}）｜{text}");

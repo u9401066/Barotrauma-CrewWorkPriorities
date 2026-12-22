@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Fresh(double maxAge, out List<string> problems)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (cachedProblems != null && now >= cachedAt && now - cachedAt <= maxAge)
             {
                 problems = cachedProblems.ToList();
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 if (!Spread.Running(JobName)) { Spread.Add(JobName, Job, 0f, JobFresh); }
                 return;
             }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now == lastStep) { return; }
             lastStep = now;
             StepOnce(now);
@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
         /// <summary>The build as a spread job: one requirement per MoveNext until it is done (or gone).</summary>
         private static IEnumerator Job()
         {
-            while (StepOnce(Timing.TotalTime)) { yield return null; }
+            while (StepOnce(GameClock.Now)) { yield return null; }
         }
 
         /// <summary>One requirement of the build in progress; false when there is none left (done: the cached list; failed: dropped).</summary>

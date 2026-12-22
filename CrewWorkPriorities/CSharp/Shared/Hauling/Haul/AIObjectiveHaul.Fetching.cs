@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref fetch);
                 return false;
             }
-            double until = Timing.TotalTime + ItemCooldown;
+            double until = GameClock.Now + ItemCooldown;
             int near = 0;
             foreach (var i in queue)
             {
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref leave);
-                        failed[target] = Timing.TotalTime + ItemCooldown;
+                        failed[target] = GameClock.Now + ItemCooldown;
                     });
                 return;
             }
@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref fetch);
-                    failed[it] = Timing.TotalTime + ItemCooldown;
+                    failed[it] = GameClock.Now + ItemCooldown;
                     Haul.Log(character, $"拿不到 {it.Name}（{Where(it)}，游不過去或被擋住）→ 先搬別的", Color.Orange);
                 });
         }
@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
             }
             ClearJobs(suitUp);
             // R20 instance: this haul's suit retry
-            if (Timing.TotalTime < nextSuit) { return true; }
+            if (GameClock.Now < nextSuit) { return true; }
             TryAddSubObjective(ref suitUp, () => new AIObjectiveFindDivingGear(character, needsDivingSuit: !immune, objectiveManager),
                 onCompleted: () => RemoveSubObjective(ref suitUp),
                 onAbandon: () =>
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
                     // Vanilla gives up at the first locker it can't reach or take from; the next try picks again.
                     string report = SuitReport();
                     RemoveSubObjective(ref suitUp);
-                    nextSuit = Timing.TotalTime + SuitRetry;
+                    nextSuit = GameClock.Now + SuitRetry;
                     suitFailures++;
                     Haul.Log(character, $"沒拿到潛水衣（第 {suitFailures} 次{(suitFailures < MaxSuitFailures ? $"，{SuitRetry:0} 秒後再試" : "")}）：{report}", Color.Orange);
                     if (suitFailures >= MaxSuitFailures) { Finish("拿不到能用的潛水衣"); }

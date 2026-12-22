@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
         {
             if (!BoardDecides || !DamageControl.IsReactor(item) || !duties.TryGetValue(fixer, out var a) || a.Job.Duty != Duty.Power) { return; }
             duties.Remove(fixer);
-            duties[helper] = new Assignment { Job = a.Job, Since = Timing.TotalTime };
+            duties[helper] = new Assignment { Job = a.Job, Since = GameClock.Now };
         }
     }
 }

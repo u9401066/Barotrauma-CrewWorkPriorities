@@ -78,6 +78,11 @@ a selected run a full pass.
   `c.OnOurTeam()` for "crew", "friend" and "not a threat" alike, also in code merged from a branch older than 2.21.2
   (the 2.21.3 merge found two such places); a Team2 human aboard is a hostile, and a dev scenario that needs an enemy
   human spawns it on `CharacterTeamType.Team2`.
+- **CWP's clock is `GameClock.Now` (2.25.1)**, which stands still while a single-player game is paused; vanilla's
+  `Timing.TotalTime` runs on. Lint R41 fails on `Timing.TotalTime` and `TotalTimeUnpaused` outside
+  `Foundation/Modules/GameClock.cs`. `GameClock.Since(x)` asks a vanilla field kept in `TotalTime` (`Item.SpawnTime`,
+  `Character.LastDamageTime`; check the decompile for a new one); `GameClock.Real` is only for what goes on in a pause (the
+  console's line budget). Files and the network use the wall clock.
 - **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
   `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and
   `CombatGear.Restore.cs` (lint R16).

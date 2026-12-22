@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                RefreshStrength(Timing.TotalTime, false);
+                RefreshStrength(GameClock.Now, false);
                 return strength;
             }
         }
@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                 var mind = Of(bot);
                 if (mind == null) { return 0f; }
                 bool points = Executor.Spec(offer.Key.Kind).Solver == KindSolver.Board;
-                var ctx = ContextFor(mind, offer, points, Timing.TotalTime, false, out _);
+                var ctx = ContextFor(mind, offer, points, GameClock.Now, false, out _);
                 float term = MindRules.TermWith(offer.Key.Kind, offer.Class, offer.HasClock, mind.Vector, mind.State, s, neutral, ctx);
                 return points ? -term : term;
             }
@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         public static MindVerdict Consider(Character bot, in WorkOffer offer, int alternatives)
         {
             if (Bypass || bot == null) { return MindVerdict.Neutral; }
-            try { return ConsiderNow(bot, offer, alternatives, Timing.TotalTime); }
+            try { return ConsiderNow(bot, offer, alternatives, GameClock.Now); }
             catch (Exception e) { ModLog.Error("Minds.Consider", e); return MindVerdict.Neutral; }
         }
 
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         /// such bots). Never while the minds are off (strength 0): an earlier decline doesn't outlive them.
         /// </summary>
         public static bool Declined(Character bot, in WorkKey key) =>
-            bot != null && !Bypass && SettingNow > 0f && minds.TryGetValue(bot, out var mind) && mind.State.HasDeclined(key, Timing.TotalTime);
+            bot != null && !Bypass && SettingNow > 0f && minds.TryGetValue(bot, out var mind) && mind.State.HasDeclined(key, GameClock.Now);
 
         /// <summary>The 1 Hz step (WorkBoard.Compute step 5): decay, and the appraisal pulled from Awareness and the crew.</summary>
         public static void Tick(double now)

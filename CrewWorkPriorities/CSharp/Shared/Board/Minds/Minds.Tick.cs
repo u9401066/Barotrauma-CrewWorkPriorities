@@ -261,7 +261,7 @@ namespace CrewWorkPriorities
             switch (ev)
             {
                 case MindEvent.FriendlyHit:
-                    double now = Timing.TotalTime;
+                    double now = GameClock.Now;
                     var pair = (bot.ID, other?.ID ?? 0);
                     if (lastHit.TryGetValue(pair, out double at) && now - at < HitEvery) { return; }
                     if (lastHit.Count > 256) { lastHit.Clear(); }

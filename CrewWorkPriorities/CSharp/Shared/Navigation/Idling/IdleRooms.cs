@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
         /// <summary>What the rooms are, looked at once a minute.</summary>
         private static void Survey()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - roomsAt < RoomsFor) { return; } // R20 hold: rooms don't change
             roomsAt = now;
             rooms.Clear();
@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
                     stands.Remove(bot);
                     return true;
                 }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!stands.TryGetValue(bot, out var s))
                 {
                     if (stands.Count > 64) { stands.Clear(); }
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
         /// <summary>Who idles where, for the next time someone says a room is crowded.</summary>
         private static void Report()
         {
-            if (!Config.Enabled || !Config.IsAuthority || !Cadence.Due(ref nextReport, Timing.TotalTime, ReportInterval)) { return; }
+            if (!Config.Enabled || !Config.IsAuthority || !Cadence.Due(ref nextReport, GameClock.Now, ReportInterval)) { return; }
             var here = Idle().Where(i => i.Bot.CurrentHull != null).GroupBy(i => i.Bot.CurrentHull).OrderByDescending(g => g.Count()).ToList();
             if (here.Count == 0) { return; }
             most = Math.Max(most, here[0].Count());

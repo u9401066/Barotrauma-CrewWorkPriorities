@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             }
             int signature = 17;
             foreach (var item in brokenLinks) { signature = unchecked(signature * 31 + item.ID); }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (signature == pathSignature && now < nextPathScan) { return; }
             pathSignature = signature;
             nextPathScan = now + PathRescan;

@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
                 if (c?.CurrentHull == null || hull == null || c.IsClimbing || hull.FireSources.Count == 0 || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return true; }
                 var item = c.Inventory?.FindItemByTag(Tags.FireExtinguisher);
                 if (item == null || item.Condition <= 0f || !c.HasEquippedItem(item) || item.GetComponent<RepairTool>() is not RepairTool tool) { return true; }
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 if (!spots.TryGetValue(c, out var spot)) { spots[c] = spot = new Spot(); }
                 if (spot.Hull != hull || now - spot.At > 0.25 || spot.Target == null || spot.Target.Removed)
                 {

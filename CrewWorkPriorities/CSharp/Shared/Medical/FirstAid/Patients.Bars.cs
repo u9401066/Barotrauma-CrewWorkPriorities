@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
         /// The Treat back-off holds this pair now: FailMemory's TreatBackOff (§3.11) on its own sub-key (BackOffKey, 2.22.6
         /// review; the owner's own 2.21.1 table went with its order in 2.22.9).
         /// </summary>
-        private static bool BackedOff(Character bot, Character p) => FailMemory.IsHeld(bot, BackOffKey(p), Timing.TotalTime);
+        private static bool BackedOff(Character bot, Character p) => FailMemory.IsHeld(bot, BackOffKey(p), GameClock.Now);
 
         /// <summary>
         /// <see cref="RescueAllOf"/> without LINQ (the appraisal asks it for every bot and patient each second): the rescue

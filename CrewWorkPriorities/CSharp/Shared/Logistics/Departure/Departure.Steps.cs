@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             checkedStop = stop;
             checkedNotice = notice;
             checkedPort = port;
-            checkedAt = Timing.TotalTime;
+            checkedAt = GameClock.Now;
         }
 
         /// <summary>The sliced check's findings, when they are for this kind of departure and recent; taken once.</summary>

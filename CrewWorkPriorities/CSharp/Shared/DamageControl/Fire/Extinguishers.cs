@@ -123,7 +123,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             // 2.22.5 (K4, <IncidentFixes recovery>): which brackets lost their extinguisher when (recovery's Extinguishers item),
             // even with the bracket upkeep itself off.
@@ -344,7 +344,7 @@ namespace CrewWorkPriorities
         internal static (int Returned, int Taken) Returns(Hull fireHull, double since)
         {
             if (!Fixes.IncidentRecovery.On) { return (0, 0); }
-            if (fireHull != null) { fireRooms[fireHull] = Timing.TotalTime; }
+            if (fireHull != null) { fireRooms[fireHull] = GameClock.Now; }
             int returned = 0, taken = 0;
             foreach (var pair in bracketWatch)
             {

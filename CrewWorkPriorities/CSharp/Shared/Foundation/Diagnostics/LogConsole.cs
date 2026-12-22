@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             if (level == LogLevel.Problem) { problem++; }
             else if (level == LogLevel.Detail) { detail++; }
             else { key++; }
-            long m = (long)Math.Floor(Barotrauma.Timing.TotalTime / 60.0);
+            long m = (long)Math.Floor(GameClock.Real / 60.0);
             if (m != minute) { minute = m; inMinute = 0; }
             inMinute++;
             if (inMinute > peakMinute) { peakMinute = inMinute; }

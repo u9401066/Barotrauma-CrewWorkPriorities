@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
                 blocked = true;
             }
             if (!blocked) { return; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (overdoseNoted.TryGetValue(patient, out double last) && now - last < 120.0) { return; }
             if (overdoseNoted.Count > 64) { overdoseNoted.Clear(); }
             overdoseNoted[patient] = now;

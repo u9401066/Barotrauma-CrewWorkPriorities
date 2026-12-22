@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
         /// really out in the water.
         /// </summary>
         public static bool Unplaced(Character c) =>
-            c != null && c.CurrentHull == null && c.Submarine == null && Timing.TotalTime - RoundStart < PlacementGrace;
+            c != null && c.CurrentHull == null && c.Submarine == null && GameClock.Now - RoundStart < PlacementGrace;
 
         private const double PlacementGrace = 20.0;
 

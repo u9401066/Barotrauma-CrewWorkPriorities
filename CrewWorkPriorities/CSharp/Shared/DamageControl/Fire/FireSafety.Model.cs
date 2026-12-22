@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         internal static float BurnFactor(Character c)
         {
             if (c?.AnimController?.Limbs == null) { return 1f; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (burnFactors.TryGetValue(c, out var known) && now - known.At < 1.0) { return known.K; }
             float sum = 0f;
             int n = 0;
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
 
         internal static Spray Extinguishing()
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             if (now - sprayAt < 1.0) { return spray; } // R20 hold: the spray model's one-second cache age
             sprayAt = now;
             var s = new Spray();

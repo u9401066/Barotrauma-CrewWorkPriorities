@@ -46,9 +46,9 @@ namespace CrewWorkPriorities
                     var other = own == Mechanical ? Electrical : Mechanical;
                     bool otherCovered = WorldState.Covers(own == Mechanical ? RepairElectrical : RepairMechanical);
                     bool help = otherCovered && HelpOther(repair, character, own, other);
-                    if (help && repair.RelevantSkill == own && (!helpNoted.TryGetValue(character, out double noted) || Timing.TotalTime >= noted))
+                    if (help && repair.RelevantSkill == own && (!helpNoted.TryGetValue(character, out double noted) || GameClock.Now >= noted))
                     {
-                        helpNoted[character] = Timing.TotalTime + HelpNoteInterval;
+                        helpNoted[character] = GameClock.Now + HelpNoteInterval;
                         Log.Line($"[CWP] {character.Name}：沒有{SkillName(own)}裝置要修，先支援{SkillName(other)}維修", Color.LightBlue);
                         Speech.Say(character, Talk.Chatter, Topic.Work, $"沒有{SkillName(own)}裝置要修，我去幫忙修{SkillName(other)}的。", "cwphelprepair", 300f);
                     }

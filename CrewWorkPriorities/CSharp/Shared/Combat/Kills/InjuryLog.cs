@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
                 var hits = Real(__result.Afflictions);
                 if (hits.Count == 0 && __result.Damage < 1f) { return; }
                 string weapon = Weapon(source, attacker);
-                double now = Timing.TotalTime;
+                double now = GameClock.Now;
                 var key = (victim, attacker, weapon);
                 if (!tallies.TryGetValue(key, out var tally))
                 {
@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string WhoHit(Character victim, double seconds)
         {
-            if (victim == null || !lastBy.TryGetValue(victim, out var hit) || Timing.TotalTime - hit.At > seconds) { return null; }
+            if (victim == null || !lastBy.TryGetValue(victim, out var hit) || GameClock.Now - hit.At > seconds) { return null; }
             return $"被 {hit.Who} {(hit.Friendly ? "誤傷" : "打中")}（{hit.Weapon}）";
         }
 
@@ -336,11 +336,11 @@ namespace CrewWorkPriorities
         {
             var weapon = source ?? attacker.HeldItems.FirstOrDefault(Weapons.IsWeapon);
             bool melee = MeleeHit(attacker, victim, source) && (current != null || weapon?.GetComponent<RangedWeapon>() == null);
-            crewHits.Add((attacker, victim, Timing.TotalTime, melee));
+            crewHits.Add((attacker, victim, GameClock.Now, melee));
             if (crewHits.Count > 400) { crewHits.RemoveRange(0, 100); }
             var launcher = source?.GetComponent<Projectile>()?.Launcher;
             float metres = Vector2.Distance(launcher?.WorldPosition ?? attacker.WorldPosition, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
-            lastCrewHit[victim] = (attacker, Timing.TotalTime, metres);
+            lastCrewHit[victim] = (attacker, GameClock.Now, metres);
         }
 
         /// <summary>8C-9: the crew's last hit on <paramref name="victim"/> (one not of the crew): by whom, when, from how many metres. False: none this round.</summary>
@@ -357,7 +357,7 @@ namespace CrewWorkPriorities
         /// <summary>How many crewmates the shooter hit in the last <paramref name="seconds"/> (for the friendly-fire rules).</summary>
         internal static int FriendlyHitsBy(Character shooter, double seconds)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             return friendly.Count(f => f.Shooter == shooter && now - f.At <= seconds);
         }
 

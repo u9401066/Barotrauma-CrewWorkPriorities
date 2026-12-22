@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             var item = h.Box.Inventory.AllItems.FirstOrDefault(i => h.Load.Contains(i) && into.CanBePut(i));
             if (item == null || !h.Source.HasAccess(bot) || !into.TryPutItem(item, bot)) { h.Delivering = false; return; }
             Leave(h, item, "放回原來的櫃子");
-            h.ProgressAt = Timing.TotalTime;
+            h.ProgressAt = GameClock.Now;
         }
 
         /// <summary>

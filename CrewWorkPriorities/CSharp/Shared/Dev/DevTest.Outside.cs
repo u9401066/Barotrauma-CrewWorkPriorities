@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
                 var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
                 find = new AIObjectiveFindDivingGear(bot, needsDivingSuit: true, manager);
                 Executor.Trips.Add(manager, find, new TripInfo(GearKind.Carry, "測試潛水衣", 69f, Cond.None));
-                started = Timing.TotalTime;
+                started = GameClock.Now;
                 last = bot.WorldPosition;
             });
             bool over = false;
@@ -167,9 +167,9 @@ namespace CrewWorkPriorities
                     if (worn != null && air > 5f)
                     {
                         over = true;
-                        End($"穿上 {worn.DescriptionTag}（{worn.Name}，氧氣 {air:0}%），花了 {Timing.TotalTime - started:0} 秒，走了 {walked / 100f:0} 公尺");
+                        End($"穿上 {worn.DescriptionTag}（{worn.Name}，氧氣 {air:0}%），花了 {GameClock.Now - started:0} 秒，走了 {walked / 100f:0} 公尺");
                     }
-                    else if (Timing.TotalTime - started > 75)
+                    else if (GameClock.Now - started > 75)
                     {
                         over = true;
                         End($"75 秒還沒穿好（{(worn == null ? "沒穿" : $"穿了 {worn.DescriptionTag}，氧氣 {air:0}%")}），走了 {walked / 100f:0} 公尺");

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Actuation OverhaulActFor(Character bot, Job job)
         {
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             var item = job.Item;
             if (bot == null || job.Bot != null || overhauls.ContainsKey(bot) || overhauls.Count >= Settings.OverhaulHands) { return null; }
             if (Settings.Overhaul <= 0f || !DockedSafe || Busy() != null || !OverhaulKind(item) || OverhaulWhyNotFor(item, now) != null) { return null; }

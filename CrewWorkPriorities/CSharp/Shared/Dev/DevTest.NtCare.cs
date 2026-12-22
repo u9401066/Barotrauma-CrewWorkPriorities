@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
             Log($"情境 {label}：病人 {patient.Name}（{Doing(patient)}），醫官 {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkillId):0}）；醫官身上放 {string.Join("、", c.Items)}；{c.Seconds} 秒");
             After(1, label, () =>
             {
-                run.Start = Timing.TotalTime;
+                run.Start = GameClock.Now;
                 if (kind == "organs")
                 {
                     Hurt(patient, "heartdamage", 92f);

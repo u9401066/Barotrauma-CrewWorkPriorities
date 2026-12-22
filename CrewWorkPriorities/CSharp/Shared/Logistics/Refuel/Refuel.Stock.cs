@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         {
             var lines = new List<StockLine>();
             if (!Settings.Enabled || !Settings.Station || HomeScope.Station == null || !HomeScope.Joined) { return lines; }
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             foreach (bool oxygen in new[] { true, false })
             {
                 if (!machines.Any(m => m.Place == HomePlace.Station && m.Oxygen == oxygen && !m.Item.Removed)) { continue; }
@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
         internal static List<MachineProbe> ProbeMachines()
         {
             var list = new List<MachineProbe>();
-            double now = Timing.TotalTime;
+            double now = GameClock.Now;
             RefreshSpares(now);
             foreach (var m in machines.Where(m => !m.Item.Removed && m.Container.Inventory != null).ToList())
             {
