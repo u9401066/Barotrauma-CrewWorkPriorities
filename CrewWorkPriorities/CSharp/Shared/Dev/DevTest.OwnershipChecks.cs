@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (K4, H1): the type names are Home & Harbor's adapter's (HomeFacts); declared only while the DLC is enabled.
             bool harbor = HomeFacts.MachineTypeCount > 0;
             Check(harbor ? "Home & Harbor 的工作站、畜欄、種植箱（資源產生器）不當櫃子；一般櫃子照舊" : "沒有 Home & Harbor：沒有東西算居民的機器；一般櫃子照舊",
-                HomeScope.IsHarborMachineType(new[] { "WorkstationComponent", HomeAndHarbor.ResourceGenerator, "ItemComponent", "Object" }) == harbor &&
+                HomeScope.IsHarborMachineType(new[] { HomeAndHarbor.Workstation, HomeAndHarbor.ResourceGenerator, "ItemComponent", "Object" }) == harbor &&
                 HomeScope.IsHarborMachineType(new[] { HomeAndHarbor.CreatureGenerator, HomeAndHarbor.ResourceGenerator, "ItemComponent", "Object" }) == harbor &&
                 !HomeScope.IsHarborMachineType(new[] { "ItemContainer", "ItemComponent", "Object" }));
         }

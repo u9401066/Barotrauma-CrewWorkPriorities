@@ -1130,6 +1130,69 @@ flowchart LR
 
 Approximations: a battery's recharge rate is not taken as a limit on what passes through it; materials count at their base
 price whatever is in stock; a limit per module is read as room for one module's worth more.
+## Cleaning and vent nests (2.23.0)
+
+Home & Harbor lets a nest grow in a vent of our station when a round starts there after a visit at least one world step
+ago and the vent's room is dirty; the nest then sends out pests. Two features in `Logistics/Cleaning` deal with cause and
+effect: `Cleaning` (`<HomeFixes cleaning>`) and `Nests` (`<HomeFixes nests>`). They know the DLC only through `VentFacts`,
+which its adapter fills (`HomeAndHarbor.Infestation.cs`, by reflection); without it both do nothing.
+
+**What do cleaning and burning a nest read, what do they change, and through whom?**
+
+```mermaid
+flowchart LR
+    HH["Home & Harbor<br/>InfestableVentComponent"] -->|reflection| AD["HomeAndHarbor.Infestation.cs"]
+    AD --> VF["VentFacts<br/>rule 0.2 / 0.5 / 1/20, vent state"]
+    HULL["Vanilla Hull<br/>dirtiness, stains"] --> CL["Cleaning<br/>rooms due, dirtiest first"]
+    VF --> CL
+    VF --> NE["Nests<br/>known nests"]
+    ST["SupplySource, TakeGate,<br/>StockLedger, Harbor"] -->|"what may be taken,<br/>what stays"| CL
+    ST --> NE
+    CL -->|HomeTask.Clean| HJ["HomeJobs, kind Restock"]
+    CL -->|"nobody free for 20 s"| SH["StationHands<br/>an idle resident"]
+    NE -->|"NestBurn, NestGuard"| BJ["BoardJobs, kind Job"]
+    HJ --> CR["AIObjectiveCleanRoom<br/>Hull.CleanSection"]
+    SH --> CR
+    BJ --> BN["AIObjectiveBurnNest and<br/>AIObjectiveGuardNest"]
+    CL --> HO["Household rows"]
+    NE --> HO
+```
+
+**In what order does the crew answer a nest, and when does it stop?**
+
+```mermaid
+flowchart TD
+    S["A crew member has seen the room"] --> A{"Alarm, fire, flood or recall?"}
+    A -->|"yes, and not only the nest's pests"| W["Wait: 先不清"]
+    A -->|no| T{"A flame tool, nothing explosive by the vent?"}
+    T -->|no| P["Said on the radio and in the household list"]
+    T -->|yes| B["One burns: fetch the tool, a welder first"]
+    B --> G["An armed one covers with an extinguisher"]
+    G --> C{"Covered within 20 s?"}
+    C -->|"no: a tool that starts fires, or pests in the room"| F["Give up, try again in 1 minute, then later"]
+    C -->|"yes, or a welder and no pests"| L{"Line clear of people and explosives?"}
+    L -->|"no for 25 s"| F
+    L -->|yes| H["Flame until the nest is gone"]
+    H -->|"8 s without shrinking"| F
+    H --> D["Tool back in its cabinet: 清掉了"]
+    A -.->|"asked every second meanwhile"| H
+```
+
+- **When a room is due** (`Domain/Home/DirtRules.cs`): its dirt is the mean dirtiness plus stains / 20, held against the
+  DLC's own threshold. From half of it (a quarter where dirt comes back: a pet, a flood this stay), and only for rooms of
+  the station with a vent that can be infested; any other room at home from the whole threshold on. The DLC never dirties
+  or infests the docked sub itself: vanilla's item search leaves out a connected sub of another type.
+- **Nobody's stock is used up.** The liquid (vanilla: ethanol) is fuel and medicine too. Opened bottles go first; whole
+  ones only above the most any user keeps (the sub's readiness list with the medic's share, the ledger's targets, the
+  medical kit; the station machines' spares target). A sprayer holding paint and painted walls are left alone.
+- **No sprayer** becomes one more stock target (`StockTargets.Settings.House`), so the existing planner crafts it or the
+  purchase list advises it.
+- **Small steps.** The server's own sprayer code paints nothing, so CWP calls `Hull.CleanSection`: at most 32 sections
+  (two network events) every 0.5 s, each losing its share of the sprayer's strength.
+- **Nests are board jobs, not home jobs:** pests keep the home loop busy and come back until the nest is burned, so the
+  jobs run while the only intruders are pests. They rank (40) above refuelling and home jobs, under wounds and repairs.
+- **The flame is vanilla's.** The bot holds aim and fire; the vent takes FireDamage x 0.01 per second and grows 1/60 back:
+  a welder needs about 12 s for a full nest and starts no fires, a flamer about 4 s and does, so the welder goes first.
 
 ## Calls from a lower to an upper layer
 
@@ -1252,6 +1315,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
 | the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
 | the household list, the station's power and what to buy for it (2.23.0) | `Logistics/HomeLoop` (`Household`, `StationPower`), the rules: `Domain/Home/PowerBook.cs`; the DLC's catalog: `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs` |
+| cleaning dirty rooms, burning out vent nests (2.23.0, `<HomeFixes cleaning nests>`) | `Logistics/Cleaning`; the arithmetic: `Domain/Home/DirtRules.cs`; what the DLC says: `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs` through `Foundation/Compatibility/Facts/VentFacts.cs` |
 | the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |
 | a vanilla binding that may drift, the load-time binding line | `Foundation/Compatibility/Compat.cs`, `Bindings.cs` |
 

@@ -59,6 +59,7 @@ namespace CrewWorkPriorities
             AIObjectiveLeaveFire or AIObjectiveLeaveBlast or AIObjectiveLeaveHazard or AIObjectiveAirPocket => Retreat,
             AIObjectiveDeliver => GetItem,
             AIObjectiveHarborCarry => HomeLabel(o),
+            AIObjectiveCleanRoom => Cleanup, // 2.23.0 K3
             _ => Executor.Trips.TryGet(o, out var info) ? TripLabel(info.Kind) : Identifier.Empty,
         };
 

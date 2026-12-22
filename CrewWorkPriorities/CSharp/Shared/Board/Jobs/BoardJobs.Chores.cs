@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// <summary>The round line's groups in order (the wave-2 features' BoardJob.Group words, §10.2).</summary>
         private static readonly string[] ChoreGroups =
         {
-            "收納", "掃地", "整理", "空罐", "換燃料", "充電", "保養", "物歸原主", "滅火器", "清製造機", "借出", "砲彈", "配槍", "軍需", "戰備", "解藥",
+            "收納", "掃地", "整理", "空罐", "換燃料", "充電", "保養", "物歸原主", "滅火器", "清製造機", "借出", "砲彈", "配槍", "軍需", "戰備", "解藥", "蟲巢",
         };
 
         /// <summary>Runs started this round per group (index of <see cref="ChoreGroups"/>; the last slot: any other group).</summary>

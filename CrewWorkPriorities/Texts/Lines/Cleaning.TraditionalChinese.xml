@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K3: cleaning dirty rooms at home, burning out vent nests). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders; [room] is the game's name of the room. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.clean.go>我去打掃[room]。</cwpline.clean.go>
+  <cwpline.nest.go>[room]的通風口長了蟲巢，我去燒掉。</cwpline.nest.go>
+  <cwpline.nest.done>[room]的蟲巢燒掉了。</cwpline.nest.done>
+  <cwpline.nest.stuck>[room]的通風口有蟲巢，我們清不了：[why]。</cwpline.nest.stuck>
+</infotexts>

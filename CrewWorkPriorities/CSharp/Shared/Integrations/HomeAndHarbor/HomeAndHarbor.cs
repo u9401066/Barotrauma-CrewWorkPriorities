@@ -19,7 +19,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public HomeAndHarbor(DataAdapter data) : base(data)
         {
-            if (Data.Detect().Found) { DeclareBase(); }
+            if (Data.Detect().Found)
+            {
+                DeclareBase();
+                DeclareInfestation(); // 2.23.0 K3: the vents and the dirt rule (HomeAndHarbor.Infestation.cs)
+            }
         }
 
         /// <summary>The resident machine and pen types and the pest tag (HomeAndHarbor.Facts.cs).</summary>

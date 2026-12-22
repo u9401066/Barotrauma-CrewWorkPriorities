@@ -1095,6 +1095,11 @@
   <cwp.setting.carefixes.memokey.desc>The suitable-treatments memo also keys on the stock and the rescuer's inventory and is skipped while a dose or a surgery runs; a mismatch names the changed item first. Off: the 2.22.7 memo.</cwp.setting.carefixes.memokey.desc>
   <cwp.setting.carefixes.arrestfirst>Cardiac arrest before a gun post</cwp.setting.carefixes.arrestfirst>
   <cwp.setting.carefixes.arrestfirst.desc>While anyone (player or bot) is in cardiac arrest, the best medic leaves a gun post to resuscitate, and no crafting that saves no life is handed out. Off: a gun post may keep the medic.</cwp.setting.carefixes.arrestfirst.desc>
+  <!-- 2.23.0 K3: cleaning and vent nests -->
+  <cwp.setting.homefixes.cleaning>Clean dirty rooms at home</cwp.setting.homefixes.cleaning>
+  <cwp.setting.homefixes.cleaning.desc>Docked at our own Home &amp; Harbor station, rooms dirty enough for a nest to grow in their vents are cleaned with a sprayer and its cleaning liquid (ethanol), the dirtiest first; never below what the generators and the medicine keep, never over painted walls. With no crew free, an idle station resident may help. No sprayer: one is put on the stock list. Off: vanilla, nobody cleans.</cwp.setting.homefixes.cleaning.desc>
+  <cwp.setting.homefixes.nests>Burn out vent nests</cwp.setting.homefixes.nests>
+  <cwp.setting.homefixes.nests.desc>A nest the crew has seen in a vent of the ship or our station is burned out with a welding tool (or a flamer) while an armed crewmate covers with an extinguisher; not with anything explosive by the vent, a person in the flame's way or during an alert (the nest's own pests excepted). Off: vanilla, the nest is yours.</cwp.setting.homefixes.nests.desc>
   <cwp.section.actuatorfixes>Actuator fixes</cwp.section.actuatorfixes>
   <cwp.section.ammostock>Ammo stock</cwp.section.ammostock>
   <cwp.section.armory>Armory</cwp.section.armory>

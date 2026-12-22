@@ -131,7 +131,7 @@ CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Aband
 | Enhanced Armaments（*開關*） | 2764968387 | 1.46 | 轉接程式（護甲、武器、彈藥的角色）和一個醫療包 |
 | HaloWeapons（*開關*） | 2613399046 | 1.2 | 轉接程式（`hemostaticfoam`） |
 | Deep Sea Warfare（*開關*） | 3147664299 | 1.1.41 | 一個醫療包（`combatmedicalkit`） |
-| Home & Harbor（DLC，*開關*） | 3714450 | 2026-12 | 居民的機器（資源產生器、畜欄）和港口害蟲 |
+| Home & Harbor（DLC，*開關*） | 3714450 | 2026-12 | 居民的機器（資源產生器、畜欄）和港口害蟲；2.23.0 起長蟲巢的規則和通風口的蟲巢（用反射讀；成員改了就一行紅字，兩個功能都停） |
 | Enhanced Immersion（*開關*） | 2968896556 | 1.0.27 | 只偵測和回報 |
 | Complete Global Darkness（*開關*） | 2874526487 | 1.0.6 | 只偵測和回報 |
 | Artifacts and Ruins Enhanced | 3218219821 | 1.0.20 | 一個醫療包 |

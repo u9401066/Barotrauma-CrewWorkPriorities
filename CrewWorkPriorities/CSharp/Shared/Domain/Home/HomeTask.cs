@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         Tidy,
         /// <summary>Bring the sub's things left in the station back aboard (P4; kind Restock).</summary>
         Return,
+        /// <summary>Clean a dirty room (2.23.0 K3; kind Restock, chore class). A fixed number: other packages append too.</summary>
+        Clean = 20,
     }
 
     /// <summary>The fixed facts of each home task: its word, its label and the class its offers get.</summary>
@@ -46,6 +48,7 @@ namespace CrewWorkPriorities
             HomeTask.Spares => "補哨站備品",
             HomeTask.Tidy => "哨站收納",
             HomeTask.Return => "帶回船上",
+            HomeTask.Clean => "打掃",
             _ => "無",
         };
 
@@ -53,7 +56,7 @@ namespace CrewWorkPriorities
         public static WorkClass ClassOf(HomeTask task) => task switch
         {
             HomeTask.Deliver or HomeTask.FabHelp => WorkClass.Support,
-            HomeTask.Tidy => WorkClass.Chore,
+            HomeTask.Tidy or HomeTask.Clean => WorkClass.Chore,
             _ => WorkClass.Upkeep,
         };
 

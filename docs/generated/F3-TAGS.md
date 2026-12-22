@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。
 
-134 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+136 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -137,7 +137,9 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` |
 | `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` and 4 more |
 | `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
+| `[CWP 清潔]` |  | `Logistics/Cleaning/Cleaning.cs` |
 | `[CWP 玩家要求]` |  | `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
+| `[CWP 蟲巢]` |  | `Logistics/Cleaning/Nests.cs` |
 
 ## Movement
 
@@ -172,7 +174,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | Key | Printed in |
 | --- | --- | --- |
 | `[CWP 例外]` |  | `Dev/DevTest.LiveCheck.cs`, `Foundation/Diagnostics/ModLog.cs` |
-| `[CWP 整合]` | key | `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/Integrations.cs` |
+| `[CWP 整合]` | key | `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`, `Integrations/Integrations.cs` |
 | `[CWP 模組安全]` | key | `Foundation/Safety/ModList.cs`, `Foundation/Safety/SaveGuard.cs` |
 | `[CWP 相容]` | key | `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs`, `Foundation/Compatibility/Compat.Skips.cs` and 5 more |
 | `[CWP 設定]` | key | `App/CrewWorkPrioritiesPlugin.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 8 more |

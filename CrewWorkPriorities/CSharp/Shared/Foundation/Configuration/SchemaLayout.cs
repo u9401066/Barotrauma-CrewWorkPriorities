@@ -102,6 +102,9 @@ namespace CrewWorkPriorities
             // 2.23.0 K1 (SPEC-2.23.0 §1): the station's power advice and the household list are new behaviour (false: neither
             // exists); HomeFixes' Logistics tab, both at once (read every 5 s and per question).
             "homefixes.powersense", "homefixes.household",
+            // 2.23.0 (K3, SPEC-2.23.0 §3): cleaning dirty rooms at home and burning out vent nests are new behaviour (false: no CWP
+            // code for it runs). HomeFixes' Logistics tab; both apply at once (read every step).
+            "homefixes.cleaning", "homefixes.nests",
         };
 
         /// <summary>

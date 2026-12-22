@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
                 : HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
             // CWP's own jobs that count among the station's workers (the cap): the carry-back trip, a swap at a station machine.
             // 2.22.1: and a home job on the station's side (HomeJobs).
-            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c);
+            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c) || HomeJobs.OnStationJob(c) || Nests.OnStationJob(c);
             // 2.22.1 母港自主: the sub watch held aboard (the station gate), and what the take gate needs from the features:
             // a player's recent move (Ownership), a player's own craft (Fabrication, P3 sets it), the decon bin (P3).
             HomeScope.WatchHeld = () => SubWatch.Held;

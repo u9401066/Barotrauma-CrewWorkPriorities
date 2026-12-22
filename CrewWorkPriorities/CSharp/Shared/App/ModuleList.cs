@@ -138,6 +138,9 @@ namespace CrewWorkPriorities
             Harbor.Register(),
             // 2.23.0 K1: the household list and the station's power (reads the features above, says one line per docking).
             Household.Register(),
+            // 2.23.0 (K3): dirty rooms cleaned at home, vent nests burned out.
+            Cleaning.Register(),
+            Nests.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),
