@@ -192,13 +192,16 @@ namespace CrewWorkPriorities
             Close(c, start, text.Length, text.Length, spans, p, ref step);
         }
 
+        /// <summary>A way that costs more than the one found, or as much without reaching further: the longest piece says the most.</summary>
+        private static bool Dearer(int cost, int end, Step found) => cost > found.Cost || (cost == found.Cost && end <= found.End);
+
         /// <summary>The literal with its last value ending at <paramref name="lastTo"/>: taken when it is the cheapest way so far.</summary>
         private static void Close(Cutting c, int start, int lastTo, int end, (int From, int To)[] spans, Pattern p, ref Step step)
         {
             string text = c.Text;
             if (end <= start || !Stands(c, start, end, p) || (p.Weak && (start > 0 || end < text.Length))) { return; }
             int cost = c.Best[end].Cost + PieceCost;
-            if (cost >= step.Cost) { return; }
+            if (Dearer(cost, end, step)) { return; }
             var said = new (string, string)[p.Names.Length];
             int from = start + p.Fixed[0].Length, open = 0;
             for (int i = 0; i < said.Length; i++)
@@ -221,7 +224,7 @@ namespace CrewWorkPriorities
                 cost += there.Cost + value.Count(m => m == '。' || m == '！' || m == '？') * SentenceCost;
                 // "3）" of "（船上 3）": a value doesn't close a bracket it didn't open.
                 if (value.Count(m => m == '）') != value.Count(m => m == '（')) { cost += BracketCost; }
-                if (cost >= step.Cost) { return; }
+                if (Dearer(cost, end, step)) { return; }
                 said[open] = (p.Names[open], core.Length == 0 ? value : value.Replace(core, there.Said));
                 open = i + 1;
                 if (!final) { from = to + p.Fixed[i + 1].Length; }
