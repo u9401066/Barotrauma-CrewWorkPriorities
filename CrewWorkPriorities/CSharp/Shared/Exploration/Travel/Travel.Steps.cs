@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.23.1 (&lt;Sites offisland&gt;): to another floor along the leader's way, where vanilla has no path at all: up or down the
-    /// ladder they took, or down through the platform (or off the ledge) they left. On dry floors the trail was only followed
+    /// ladder they took, or down through the platform (or off the ledge) they left, one platform at a time. On dry floors the trail was only followed
     /// level before ("ladders and stairs are vanilla's"), so a bot whose searches all failed stood on its mezzanine.
     /// </summary>
     internal static partial class Travel
@@ -16,8 +16,15 @@ namespace CrewWorkPriorities
         private const double StepLimit = 12.0;
         /// <summary>The ladder's middle this far from where they left the floor.</summary>
         private const float LadderNear = 110f;
-        /// <summary>The deepest drop after a leader (px): more than vanilla's own 3.75 m only because the leader went there; it can cost a bruise.</summary>
-        private const float StepDrop = 450f;
+        /// <summary>
+        /// The deepest drop after a leader (px), platform to platform: who hits the floor faster than vanilla's ImpactTolerance (7.5
+        /// m/s, a fall of 2.87 m) is hurt, and Neurotrauma may break a leg over it. Deeper ways down go platform by platform. APPROX A-25.4.
+        /// </summary>
+        private const float StepDrop = 280f;
+        /// <summary>The feet this far under the platform they left: it no longer holds them (vanilla: 5 and 16 px), so the next one may.</summary>
+        private const float Through = 30f;
+        /// <summary>Fallen at least this far and standing: landed.</summary>
+        private const float Landed = 50f;
 
         /// <summary>One change of floor under way.</summary>
         private sealed class FloorStep
@@ -28,6 +35,8 @@ namespace CrewWorkPriorities
             /// <summary>Where to leave the floor and where to end up, in the sub's frame.</summary>
             public float X, Y;
             public float From;
+            /// <summary>The feet when it started (a drop leaves the platform under them).</summary>
+            public float Feet;
             public double Until;
             public bool Left;
         }
@@ -64,7 +73,8 @@ namespace CrewWorkPriorities
                     if (!RouteMend.Landing(bot, x, StepDrop, out _)) { return false; }
                 }
             }
-            s.Step = new FloorStep { Ladder = ladder, Sub = sub, X = x - sub.Position.X, Y = after.Y - sub.Position.Y, From = bot.WorldPosition.Y - sub.Position.Y, Until = now + StepLimit };
+            s.Step = new FloorStep { Ladder = ladder, Sub = sub, X = x - sub.Position.X, Y = after.Y - sub.Position.Y, From = bot.WorldPosition.Y - sub.Position.Y,
+                Feet = RouteMend.Feet(bot), Until = now + StepLimit };
             Escort.Log(bot, $"沒有路線到 {lead.Name}，他從這裡{(after.Y < bot.WorldPosition.Y ? "下去" : "上去")}了 {Math.Abs(after.Y - bot.WorldPosition.Y) / 100f:0.#} 公尺 → " +
                 (ladder != null ? "爬同一座梯子" : "從同一個地方跳下去"), Color.LightBlue);
             return true;
@@ -76,7 +86,17 @@ namespace CrewWorkPriorities
             var step = s.Step;
             if (step == null) { return false; }
             float y = bot.WorldPosition.Y - bot.Submarine?.Position.Y ?? 0f;
-            bool there = step.Ladder != null ? Math.Abs(y - step.Y) < 45f : step.From - y > WalkRise && bot.AnimController.OnGround;
+            bool there = step.Ladder != null ? Math.Abs(y - step.Y) < 45f : step.From - y > Landed && bot.AnimController.OnGround;
+            // On a platform between here and where they landed: on through that one, too.
+            if (there && step.Ladder == null && y - step.Y > WalkRise && bot.Submarine == step.Sub && !bot.AnimController.InWater &&
+                RouteMend.Landing(bot, step.X + step.Sub.Position.X, StepDrop, out _))
+            {
+                RouteMend.stepsDown++;
+                step.From = y;
+                step.Feet = RouteMend.Feet(bot);
+                step.Left = there = false;
+                step.Until = now + StepLimit;
+            }
             // R20 instance: one traveller's step
             if (there || now > step.Until || bot.Submarine != step.Sub || bot.AnimController.InWater)
             {
@@ -107,9 +127,10 @@ namespace CrewWorkPriorities
             }
             else if (step.Left || Math.Abs(side) < 25f)
             {
-                // Straight down: vanilla lets go of the platform for that (HumanAIController, "ignorePlatforms").
+                // Straight down: vanilla lets go of the platform for that (HumanAIController, "ignorePlatforms"), and of every
+                // other one as long as it lasts, so only until the feet are through this one: the next catches them (2.25.0).
                 step.Left = true;
-                ai.SteeringManager.SteeringManual(deltaTime, new Vector2(0f, -1f));
+                if (RouteMend.Feet(bot) > step.Feet - Through) { ai.SteeringManager.SteeringManual(deltaTime, new Vector2(0f, -1f)); }
                 return true;
             }
             bot.ReleaseSecondaryItem();

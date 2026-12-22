@@ -265,6 +265,8 @@ namespace CrewWorkPriorities
             Identifier? lost = null;
             foreach (var pair in op.CarriedBefore)
             {
+                // Closing, only a suture is a loss (2.25.0, ClosesWith).
+                if (Closing(op) && !ClosesWith(op, pair.Key)) { continue; }
                 if (OnHand(op, m, pair.Key) < pair.Value) { lost = pair.Key; break; }
             }
             op.CarriedBefore.Clear();

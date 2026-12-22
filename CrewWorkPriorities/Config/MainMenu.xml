@@ -586,6 +586,7 @@
       <Setting Name="stockfixes.bulkmin" Type="rangeFloat" Value="6" Min="2" Max="60" Steps="59" AllowChangesWhileExecuting="false" />
       <Setting Name="stockfixes.assign" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="stockfixes.armorykey" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="stockfixes.seakeep" Type="rangeFloat" Value="6" Min="0" Max="50" Steps="51" AllowChangesWhileExecuting="false" />
       <Setting Name="stockfixes.ledger" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="stockfixes.advisebuy" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="stockfixes.storage" Type="bool" Value="true" AllowChangesWhileExecuting="false" />

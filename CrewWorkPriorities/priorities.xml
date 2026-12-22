@@ -1440,6 +1440,7 @@
       拿重火力的時機（heavyfor，逗號分開）：boarding 敵人登艦、station 哨站遭襲（敵人還在外面就先拿）、escort 陪同和自行出艙、
       enemy 敵船接近或靠上來；玩家下令迎戰的人一定會拿。敵人已經在船內時：走到櫃子的時間 + 4 秒比敵人到得早、路上不經過敵人的房間、
       沒在交戰、不在砲位、不是醫官的人才去，而且同時最多一半的人去；來不及的先用手槍，路上變成來不及就放棄。
+      去拿備彈也照這個規矩。槍裡和口袋都沒子彈、船上也沒有能裝的，算沒有武器：先發給他。
       警報解除 returnafter 秒後連彈藥收回；剛收回又開打，下一次多等（<GearFixes flapquiet>）。
       guards="true"：保安平時也帶重火力。peace="best"：每個人平時就帶最好的一把（2.23.0 的做法）。
     剩下的武器都在需要 ID 的保險櫃（K-01 Nautilus 有 23 把）時，船上有權限、手邊沒急事的人（保安、艦長）去拿出來交給他，
@@ -3671,8 +3672,11 @@
        2.25.0：armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收；3 分鐘沒人來，才讓打得開別的櫃子的人收
          （10 分鐘，軍械區的優先）。沒有一個 bot 打得開時，無線電說一次是哪個櫃子（每個櫃子每回合一次）。
          武器和彈藥收進櫃子時，同一級、標籤一樣合的櫃子裡選最多會用槍的人打得開的（平時大家帶手槍，敵人來才去拿步槍）；有空位的軍械櫃
-         一半以上的人都打不開時，無線電說一次是哪個。原版把很多槍的標籤指定給上鎖的櫃子，標籤還是先看；要放別的櫃子就指定（!櫃子 武器）。false＝誰打得開任何一個放得下的櫃子就誰收。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" />
+         一半以上的人都打不開時，無線電說一次是哪個。原版把很多槍的標籤指定給上鎖的櫃子，標籤還是先看；要放別的櫃子就指定（!櫃子 武器）。false＝誰打得開任何一個放得下的櫃子就誰收。
+       2.25.0：seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。
+         救命的（潛水衣、縫線…）、焊槍燃料、燃料棒不受限；停在自己家時也不受限。0＝只留醫療包和救命目標要的。
+         回合的庫存那行有「製作用掉材料：…」。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" seakeep="6" />
 
   <!-- 代為採購（2.23.0，設定視窗「你決定」分頁；出廠值 off＝和以前一樣只建議、不買）。
        mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。
@@ -4297,7 +4301,8 @@
        路點開始找路，剛好是孤立的那組時，到哪裡都是「走不到」（12-22：陪同在信標站的船員艙站了六分鐘，旁邊就是梯子）。
        mend       回合開始後把每組孤立的路點接到其他路點，只接身體真的過得去的：沿著地板走、梯子、往下跳（只能下不能上），再不行就是淹水時才用的
                   游泳路線；腳踩不到的懸空路點沒淹水時不用。找路還是原版的。只動關卡自己的地點，不動我們的船、哨站和任何會存檔的東西，回合結束還原。
-       offisland  接不起來、還是沒有路的時候：3 秒後這個人找路時跳過腳邊孤立的路點；跟著人時可以爬帶路的人爬過的梯子、從他跳下去的地方跳下去；
+       offisland  接不起來、還是沒有路的時候：3 秒後這個人找路時跳過腳邊孤立的路點；跟著人時可以爬帶路的人爬過的梯子、從他跳下去的地方跳下去
+                  （一層平台一層平台下，一次最多 2.8 公尺：再高落地會受傷）；
                   出口都走不到就說一次原因，隔 10、20、40、最多 80 秒再試（以前每 10 秒重試同樣三個出口、每 9 秒報一次卡住）。
        false = 照 2.23.0。主控台「[CWP 路網]」 -->
   <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" mend="true" offisland="true" />

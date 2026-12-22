@@ -134,6 +134,12 @@ namespace CrewWorkPriorities
                 if (___standStillTimer <= 0f) { return true; }
                 var bot = __instance.character;
                 if (!Concerns(bot) || bot.IsClimbing || bot.AnimController.InWater || bot.CurrentHull == null) { return true; }
+                // 2.25.0: on a chair it is where it belongs, also beside a door (vanilla would seat it there again, back and forth).
+                if (bot.SelectedSecondaryItem != null)
+                {
+                    stands.Remove(bot);
+                    return true;
+                }
                 double now = Timing.TotalTime;
                 if (!stands.TryGetValue(bot, out var s))
                 {

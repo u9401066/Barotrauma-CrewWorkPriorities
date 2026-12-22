@@ -118,6 +118,11 @@ namespace CrewWorkPriorities
             return fits.ToArray();
         }
 
+        /// <summary>One of the entry's cabinets has room for its kind now (the sample, or the kind once it is gone).</summary>
+        private static bool HasRoomFor(in NoPlaceEntry e, ItemPrefab prefab, Item cabinet) =>
+            cabinet != null && !cabinet.Removed && boxes.TryGetValue(cabinet, out var box) && box.Container?.Inventory is ItemInventory inv &&
+            (e.Sample != null && !e.Sample.Removed ? inv.CanBePut(e.Sample) : inv.CanProbablyBePut(prefab));
+
         /// <summary>
         /// storage-1: a cabinet that takes the entry's kind has room for it again (the sample, or the kind once it is gone).
         /// 2.22.7 review 2 (r2a-2): or a crate of <paramref name="place"/> that already holds the kind has room, as Candidates'
@@ -129,9 +134,7 @@ namespace CrewWorkPriorities
             bool alive = e.Sample != null && !e.Sample.Removed;
             foreach (var cabinet in e.Fits)
             {
-                if (cabinet == null || cabinet.Removed || !boxes.TryGetValue(cabinet, out var box) || box.Container?.Inventory == null) { continue; }
-                var inv = box.Container.Inventory;
-                if (alive ? inv.CanBePut(e.Sample) : inv.CanProbablyBePut(prefab)) { return true; }
+                if (HasRoomFor(e, prefab, cabinet)) { return true; }
             }
             foreach (var box in boxes.Values)
             {
@@ -255,12 +258,16 @@ namespace CrewWorkPriorities
             foreach (var pair in noPlaceMemory)
             {
                 var e = pair.Value;
-                bool grew = now < e.Until && (e.Cause == NoPlaceCause.Full ? KindHasRoom(e, pair.Key.Item1, pair.Key.Item2) : e.Cause == NoPlaceCause.LockedAll && OpenedAgain(e));
+                bool grew = now < e.Until && RoomAgain(e, pair.Key.Item1, pair.Key.Item2);
                 if (now >= e.Until || grew) { noPlaceDrop.Add(pair.Key); }
                 if (grew) { forgotByRoom++; }
             }
             foreach (var key in noPlaceDrop) { noPlaceMemory.Remove(key); }
         }
+
+        /// <summary>What the entry remembers is over: a full place has room again, a locked one opens.</summary>
+        private static bool RoomAgain(in NoPlaceEntry e, ItemPrefab prefab, HomePlace place) =>
+            e.Cause == NoPlaceCause.Full ? KindHasRoom(e, prefab, place) : e.Cause == NoPlaceCause.LockedAll && OpenedAgain(e, prefab);
 
         /// <summary>
         /// S7-1: a trip that stopped far from its cabinet means "no way there" only when the bot got no closer than
@@ -321,7 +328,7 @@ namespace CrewWorkPriorities
                 if (e.Cause == NoPlaceCause.Fire || now >= e.Until || now - e.At < RoomEvery + 5.0 || e.Sample == null || e.Sample.Removed ||
                     e.Sample.Prefab != pair.Key.Item1 || !Rememberable(e.Sample)) { continue; }
                 looked++;
-                if (e.Cause == NoPlaceCause.Full ? KindHasRoom(e, pair.Key.Item1, pair.Key.Item2) : e.Cause == NoPlaceCause.LockedAll && OpenedAgain(e)) { continue; }
+                if (RoomAgain(e, pair.Key.Item1, pair.Key.Item2)) { continue; }
                 var list = Candidates(e.Sample, bot, pair.Key.Item2, HomeScope.Origin(e.Sample, quiet: true), null, null);
                 if (list.Count > 0) { stale.Add($"{pair.Key.Item1.Name}（{HomeScope.PlaceName(pair.Key.Item2)}，記住的是{CauseShort(e.Cause)}，現在 {Where(Best(list).Box)} 收得下）"); }
             }

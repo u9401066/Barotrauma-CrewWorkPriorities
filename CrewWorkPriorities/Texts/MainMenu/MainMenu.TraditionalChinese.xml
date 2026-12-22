@@ -1012,6 +1012,8 @@
   <Crew_x0020_Work_x0020_Priorities.stockfixes.assign.Tooltip>打開櫃子，打字「!櫃子 武器」（或用這一頁最上面那一列）：這些東西先放這裡，別的東西最後才放、有空就搬走。「!櫃子」看它放什麼，「!櫃子 忘掉」取消，「!櫃子 清單」「!櫃子 放錯」看指定過的櫃子和放錯地方的東西。跟著船存檔。關：這個指令只是普通聊天。\nstockfixes.assign　出廠值 true</Crew_x0020_Work_x0020_Priorities.stockfixes.assign.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.stockfixes.armorykey.DisplayName>軍械先找有鑰匙的人收</Crew_x0020_Work_x0020_Priorities.stockfixes.armorykey.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.stockfixes.armorykey.Tooltip>地上的武器、彈藥、炸藥先由打得開軍械櫃的人收；三分鐘沒人來，才讓打得開別的櫃子的人收。武器和彈藥在一樣合適的櫃子裡選最多人打得開的。關：誰打得開任何一個放得下的櫃子就誰收。\nstockfixes.armorykey　出廠值 true</Crew_x0020_Work_x0020_Priorities.stockfixes.armorykey.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.stockfixes.seakeep.DisplayName>海上每種材料留幾個</Crew_x0020_Work_x0020_Priorities.stockfixes.seakeep.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.stockfixes.seakeep.Tooltip>在海上自動補庫存而製作時，每種材料至少留這麼多，給修理、醫官和你自己製作用。救命的庫存、焊槍燃料、燃料棒不受限，停在自己家時也不受限。0：不另外留。\nstockfixes.seakeep　範圍 0–50　出廠值 6</Crew_x0020_Work_x0020_Priorities.stockfixes.seakeep.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.stockfixes.ledger.DisplayName>庫存帳</Crew_x0020_Work_x0020_Priorities.stockfixes.ledger.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.stockfixes.ledger.Tooltip>潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量；少了就排成工作（搬、充、回收、做、拾回）或建議購買。關：只有停靠在家時才補（2.22.1）。\nstockfixes.ledger　出廠值 true</Crew_x0020_Work_x0020_Priorities.stockfixes.ledger.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.stockfixes.advisebuy.DisplayName>建議購買</Crew_x0020_Work_x0020_Priorities.stockfixes.advisebuy.DisplayName>

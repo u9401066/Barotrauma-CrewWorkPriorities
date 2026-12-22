@@ -128,6 +128,7 @@ namespace CrewWorkPriorities
                 Wanted = () => OnBoard && MayCraft() && (job == null || (job.CrisisFor == null && job.Lease != null && job.Lease.Key.Equals(key))),
                 Ended = Ended,
                 Group = BoardGroup,
+                OwnWait = true, // 2.25.0: one key for every medicine; an empty grant waits IdleAfterEmptyGrant
             });
         }
 

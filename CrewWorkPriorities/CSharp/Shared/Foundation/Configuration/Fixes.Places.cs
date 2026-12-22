@@ -1,4 +1,4 @@
-// 2.25.0 W2 and W3. All four are read at use time and apply at once.
+// 2.25.0 W2 and W3 (and seakeep, from the review). All are read at use time and apply at once.
 namespace CrewWorkPriorities
 {
     /// <summary>2.25.0: the players' cabinets, the armory's key holders, and what idle hands may still do.</summary>
@@ -15,6 +15,11 @@ namespace CrewWorkPriorities
         /// first; when none of them comes, to whoever can open another one. Off: whoever can open any cabinet that takes them.
         /// </summary>
         public static readonly Switch ArmoryKey = Add("StockFixes", "armorykey", true, "軍械先找有鑰匙的人收");
+        /// <summary>
+        /// seakeep (review round 1; with &lt;HomeFixes craft&gt;): the stock ledger's crafts at sea leave this many of every material aboard,
+        /// unless they are for a life-critical stock, welding fuel or fuel rods. 0: only the medical kit's and the life reserve's floors.
+        /// </summary>
+        public static readonly Number SeaKeep = AddNumber("StockFixes", "seakeep", 6f, 0f, 50f);
         /// <summary>
         /// idlewalk (W3, Feature): an idle bot's walk doesn't make a chore worthless (up to Weights.IdleWalkMax seconds): a nearer bot or
         /// a better job still comes first. Off: a chore is left lying when the walk costs more than it is worth (30 s for the least).

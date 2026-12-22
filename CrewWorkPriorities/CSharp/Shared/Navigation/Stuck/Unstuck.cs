@@ -71,8 +71,9 @@ namespace CrewWorkPriorities
             }
             state.LastWalking = now;
             state.Walked += delta;
-            // Following someone: they're getting away. Where a push has freed someone before, there is nothing to find out.
-            bool known = hotspots.Count > 0 && character.CurrentHull != null && HotAt(position)?.Pushed == true;
+            // Following someone: they're getting away. Where a push has freed someone before, there is nothing to find out; but
+            // who keeps snagging there all the same goes the long way (what lies there, a way round, cutting through).
+            bool known = state.Level == 0 && hotspots.Count > 0 && character.CurrentHull != null && HotAt(position)?.Pushed == true && Times(character, position, now) < EarlyPushes;
             if (state.Walked < (goTo.IsFollowOrder || known ? FollowWindow : Window) * (state.Level + 1)) { return; }
             state.Level++;
 
@@ -89,6 +90,8 @@ namespace CrewWorkPriorities
             bool special = OutsideRescue.IsRescuer(character) || Escort.IsOut(character);
             bool outside = character.CurrentHull == null;
             var lead = goTo.IsFollowOrder ? goTo.Target as Character : null;
+            // 2.23.1: which stretch it was, kept for the rounds to come (aboard our own sub only). 2.25.0: also when a push frees it.
+            if (state.Level == 1 && !outside) { RouteBook.Stuck(character, ai.PathSteering?.CurrentPath); }
             // 2.23.1: the same snag again (the engine room's #1138/#1139 → #1140 on 12-22, eight reports, each 16 s until the push).
             if (state.Level == 1 && known && MayPush(character, special, outside) && SelfRescue.TryNudge(character, ai) is string pushed)
             {
@@ -97,8 +100,6 @@ namespace CrewWorkPriorities
                 states.Remove(character);
                 return;
             }
-            // 2.23.1: which stretch it was, kept for the rounds to come (aboard our own sub only).
-            if (state.Level == 1 && !outside) { RouteBook.Stuck(character, ai.PathSteering?.CurrentPath); }
             // 2.23.1: the same place with no way at all: the reason once, then ever more seldom.
             quiet |= NoWayHere(character, ai, count, now);
             if (state.Level == 1)

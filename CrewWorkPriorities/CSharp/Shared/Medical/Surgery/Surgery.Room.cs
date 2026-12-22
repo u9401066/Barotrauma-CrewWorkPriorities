@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
             foreach (var held in bot.HeldItems)
             {
                 if (held == item || !Planned(op, held) || inv.IsAnySlotAvailable(held)) { continue; }
+                if (ClosesWith(op, item.Prefab.Identifier) && held.Prefab != item.Prefab && !Layable(op, bot)) { continue; }
                 op.LayNow |= Layable(op, bot);
                 Once(op, $"[CWP 手術] {bot.Name} 不拿 {item.Name}：會把手上要用的 {held.Name} 擠掉（{(op.LayNow ? "先把帶著的器械放到病人旁邊" : "身上沒有可以放下的東西")}；<CareFixes makeroom>）", Microsoft.Xna.Framework.Color.Orange);
                 return false;

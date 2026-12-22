@@ -175,20 +175,25 @@ namespace CrewWorkPriorities
         private static void CallOffLate(double now)
         {
             if (!Sidearm.Tiers || !wasBoarded) { return; }
+            CallOffRounds();
             foreach (var pair in pending)
             {
                 var bot = pair.Key;
                 var p = pair.Value;
-                if (!p.Upgrade || p.Weapon.Removed || p.Weapon.GetRootInventoryOwner() == bot || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(p.Objective)) { continue; }
-                string why = CombatRoles.Engaged(bot, out _) ? "敵人到了" :
-                    !ContactClock.StillInTime(CombatGear.Eta(bot, p.Weapon), ArmMargin, CombatGear.IntruderContact(bot, p.Weapon)) ? "敵人會先到" :
-                    !CombatGear.RouteClear(bot, p.Weapon) ? "路上有敵人" : null;
-                if (why == null) { continue; }
+                if (!p.Upgrade || p.Weapon.Removed || ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(p.Objective)) { continue; }
+                if (WhyLate(bot, p.Weapon) is not string why) { continue; }
                 calledOff++;
                 Executor.Trips.Drop(m, p.Objective, TripEnd.Preempted, why);
                 NoteStay(bot, null, $"不去拿 {p.Weapon.Name} 了，{why}");
             }
         }
+
+        /// <summary>Why the bot, on its way to the thing, should turn round now (null: it goes on, or has it already).</summary>
+        private static string WhyLate(Character bot, Item item) =>
+            item.Removed || item.GetRootInventoryOwner() == bot ? null :
+            CombatRoles.Engaged(bot, out _) ? "敵人到了" :
+            !ContactClock.StillInTime(CombatGear.Eta(bot, item), ArmMargin, CombatGear.IntruderContact(bot, item)) ? "敵人會先到" :
+            !CombatGear.RouteClear(bot, item) ? "路上有敵人" : null;
 
         /// <summary>A bot fights with what it has: once per bot and alarm.</summary>
         private static void NoteStay(Character bot, Item held, string why)

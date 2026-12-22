@@ -178,13 +178,16 @@ namespace CrewWorkPriorities
         private static string WhyLocked(Item cabinet) =>
             cabinet.OrderedToBeIgnored || cabinet.HasTag(Tags.IgnoredByAI) ? "被設成忽略" : "上鎖或要特定的識別卡";
 
-        /// <summary>A locked entry of the memory is over: somebody may open one of its cabinets.</summary>
-        private static bool OpenedAgain(in NoPlaceEntry e)
+        /// <summary>
+        /// A locked entry of the memory is over: somebody may open one of its cabinets, and there is room in it (2.25.0: an open
+        /// but full one was there all along, so the entry was dropped and written again every 30 s).
+        /// </summary>
+        private static bool OpenedAgain(in NoPlaceEntry e, ItemPrefab prefab)
         {
             if (e.Fits == null) { return false; }
             foreach (var cabinet in e.Fits)
             {
-                if (cabinet != null && !cabinet.Removed && AnyoneOpens(cabinet)) { return true; }
+                if (HasRoomFor(e, prefab, cabinet) && AnyoneOpens(cabinet)) { return true; }
             }
             return false;
         }

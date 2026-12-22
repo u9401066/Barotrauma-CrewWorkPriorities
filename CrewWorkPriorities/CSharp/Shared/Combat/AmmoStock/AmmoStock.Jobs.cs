@@ -143,7 +143,8 @@ namespace CrewWorkPriorities
             foreach (var kind in needy)
             {
                 var plan = PlanBox(kind, bot, fabs, out string missing);
-                kind.Missing = missing;
+                // While looking, the first bot's reason stands for all who can't.
+                if (plan != null || !probing || keeperCant.Count == 0) { kind.Missing = missing; }
                 if (plan == null) { continue; }
                 // Only looked (AmmoStock.Keeper.cs): the grant that follows makes it.
                 if (probing) { nextMake = retry; }

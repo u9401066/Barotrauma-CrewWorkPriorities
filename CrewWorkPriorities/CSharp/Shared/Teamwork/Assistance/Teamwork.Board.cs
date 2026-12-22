@@ -96,6 +96,7 @@ namespace CrewWorkPriorities
                 job.Spare = SupplySource.Pick(SupplyMatch, SupplyAsk.Delivery(medic, DrawNeed.Rescue, 0, SupplyKey(medic)), out _);
             }
             if (job.Spare == null || job.Spare.Removed) { return; }
+            job.Job.About = job.Spare; // 2.25.0: the next spare is another try
             job.Job.Offer = new WorkOffer(SupplyKey(medic), $"醫療補給 → {medic.Name}", "Teamwork",
                 LeaseRules.ClassValue(WorkClass.Support), siteHull: job.Spare.CurrentHull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f);
             BoardJobs.Publish(job.Job);

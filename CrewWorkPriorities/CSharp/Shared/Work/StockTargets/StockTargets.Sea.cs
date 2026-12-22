@@ -14,6 +14,14 @@ namespace CrewWorkPriorities
     internal static partial class StockTargets
     {
         /// <summary>
+        /// 2.25.0 (&lt;StockFixes seakeep&gt;, APPROX A-25.3): how many of every material a craft for this target leaves aboard at sea, for repairs, the
+        /// medics and what the players make themselves: nothing can be bought out there. 0 docked at home, and for what keeps people
+        /// or the ship alive (a life-critical target, welding fuel, fuel rods).
+        /// </summary>
+        private static int SeaKeep(StockTarget t) =>
+            !StockLedger.PlansAtSea || t.LifeCritical || t.Kind is StockKind.WeldFuel or StockKind.FuelRods ? 0 : (int)System.Math.Round(Fixes.SeaKeep.Value);
+
+        /// <summary>
         /// Plans the ledger's open sub rows at sea (their gaps are the reorder gaps): the life reserve starts over and is filled
         /// by the life-critical rows' batches, as docked. Nothing is published.
         /// </summary>

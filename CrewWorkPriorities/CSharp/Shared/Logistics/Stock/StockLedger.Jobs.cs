@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
         /// <summary>Scratch: the jobs to forget.</summary>
         private static readonly List<int> staleJobs = new List<int>();
         /// <summary>2.23.1: why loose units stay where they lie, in words.</summary>
-        private const string NoRoomWords = "船上能放它的櫃子都滿了：先空出位置才收得進去";
+        private const string NoRoomWords = "船上能放它的櫃子都滿了或打不開：先空出位置或打開櫃子才收得進去";
         /// <summary>Items another planner has on its list (Fabrication.ClaimedItems), asked once per second when a move is looked for.</summary>
         private static HashSet<Item> claimed;
 
@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
                 if (!Free(row, item, now))
                 {
                     kept |= FloorSweep.Kept(item);
-                    full |= Storage.KnownNoPlace(item);
+                    full |= NoPlaceFor(item, now);
                     continue;
                 }
                 if (OfferMove(row, item))
@@ -133,11 +133,16 @@ namespace CrewWorkPriorities
             if (BoardJobs.Busy(new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.FloorSweep))) { return false; }
             // 2.22.10.2 recheck 2 (r2b-3, SPEC K3.2): what a running operation keeps (Surgery.Keeps) or a hand-over set down is no move's.
             if (FloorSweep.Kept(item)) { return false; }
-            // 2.23.1: the crew knows no cabinet has room for the kind (Storage's shared memory): no trip for it.
-            if (Storage.KnownNoPlace(item)) { return false; }
+            if (NoPlaceFor(item, now)) { return false; }
             claimed ??= Fabrication.ClaimedItems();
             return !claimed.Contains(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
         }
+
+        /// <summary>
+        /// 2.23.1: the crew knows no cabinet has room for the kind (Storage's shared memory), or, 2.25.0, none of us can open one
+        /// that has: no trip for it (the floor sweep's own test, Storage.Access.cs).
+        /// </summary>
+        private static bool NoPlaceFor(Item item, double now) => Storage.KnownNoPlace(item) || !Storage.AnyoneMayPut(item, now);
 
         /// <summary>2.22.7 review (jobs-4): the ledger's move of this unit is offered this second or under way (the floor sweep leaves it).</summary>
         internal static bool MoveLive(Item item) =>
@@ -205,6 +210,8 @@ namespace CrewWorkPriorities
             var target = mj.Row.Count;
             if (!mine && (item.Removed || target == null || StockTargets.SpotOf(target.Target, item) != StockTargets.Spot.SubLoose)) { return Appraisal.Blocked("已經收好了"); }
             if (!mine && item.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
+            // 2.25.0: the grant's own search (HomeFor) would find nothing for this bot and set the unit aside for everyone.
+            if (!mine && !Storage.MayPut(bot, item, Timing.TotalTime)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
             float seconds = HullChart.Seconds(bot, hull, running: false, out bool exact);

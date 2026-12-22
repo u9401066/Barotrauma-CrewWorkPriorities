@@ -309,6 +309,7 @@ namespace CrewWorkPriorities
             if (op.Progress.Aborting != null) { return; }
             op.Progress.Aborting = why;
             op.Pending = null;
+            StartClosing(op);
             opAborted++;
             AuditAbort(op, why);
             Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 中止替 {op.Patient.Name} 開刀：{why} → 先把打開的部位縫起來（{string.Join("、", op.Progress.Opened.Where(l => !op.Progress.Closed.Contains(l)).Select(LimbName))}）", Color.Orange);
