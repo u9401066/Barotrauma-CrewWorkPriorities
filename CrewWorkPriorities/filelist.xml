@@ -6,6 +6,9 @@
   <Text file="%ModDir%/Texts/TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Said.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Said.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Said.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Board.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Board.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Board.SimplifiedChinese.xml" />

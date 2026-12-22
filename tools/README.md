@@ -91,6 +91,7 @@ The selection table (`select()` in `.githooks/precommit.py` is the same table in
 | `MACHINES` | `CSharp/Shared/Domain/`, `replay/` (what `replay.csproj` compiles; the checker runs `Domain/Machines/MachineCatalog.All()`) | `inspect.ps1 machines` (builds `replay/`, runs the static machine checker) |
 | `BUILD DedicatedServer` + `INSPECT` | any `.cs` under `CrewWorkPriorities/CSharp`; `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt`, `patchlist.txt`, `docs/MODULES.md`, `bindcheck.ps1`, `checkpatch.ps1` | one build against LuaCs's references, then `inspect.ps1 check -NoBuild -ServerOnly` (patch list, structure, module index, semantic rules) |
 | `BUILD Barotrauma` (client) | a changed `.cs` under `CSharp/Client` or with an `#if`/`#elif` naming `CLIENT` (old or new version); `build.ps1`, `env.ps1`, `inspect.ps1`, `inspect/`, `structure.txt` | the client build too, and `inspect.ps1 check -NoBuild` checks both structures |
+| `SAID` (2.23.1) | whatever selects `BUILD`; `Texts/Lines/Said.*.xml`, `texts.py` (then the client build too) | `inspect.ps1 texts -NoBuild`, then `texts.py check`: every line of the crew written as a Traditional Chinese literal has its text in English and 简体中文, no text is left of a literal that is gone, no `[number]` its source lacks. What is missing is **reported** at a commit (the line is said in Traditional Chinese until then) and fails in range mode |
 | `BINDCHECK` | any `.cs` under `CSharp`; `bindcheck.ps1`, `build.ps1`, `env.ps1` | `bindcheck.ps1` on each dll just built |
 | `CHECKPATCH` | a `.cs` with `.Patch(` or a `…Prefix`/`…Postfix`/`…Finalizer`/`…Transpiler` method (old or new version); `patchlist.txt`, `checkpatch.ps1` | `checkpatch.ps1` on each dll just built |
 | `TEXTS` (2.22.10) | anything under `CrewWorkPriorities/Texts/`, `tools/texts-families.txt`, `.githooks/doccheck.py`, or a staged `.cs` under `CSharp/Shared` with `Lines.` | `doccheck.py` TEXTS on the staged text: every line file and settings label file has the same ids in English, 繁體中文 and 简体中文; a translation's `[placeholders]` are a subset of the Traditional Chinese ones (`literal` ids exempt); every `Lines.Get("id"…)` the code asks for exists, or matches a declared `family` glob (ids built at run time); an id nothing asks for fails unless listed as `unused` with a reason; a stale `unused`/`literal` entry fails. Why: a line missing in one language prints the zh-TW fallback in play, which no build notices |
@@ -158,6 +159,24 @@ in older logs at vanilla's `Round started.`. Standard library only; no JSON outp
 | `samples/digest-sample.txt` | 290 lines cut from a real 2.20.7 play log (two rounds, the 164.8 ms hitch), **de-identified**: every player name is `Player1…`, every bot or NPC name `Bot1…`. The repository is public: a new sample must be de-identified the same way before it is committed. |
 | `samples/digest-format.txt` | Synthetic lines in the exact formats 2.21.1 prints (`[CWP 回合]`, `[CWP 例外]`, `[CWP 稽核]`, `[CWP RESULT]`), so a change to one of them that the digest no longer reads fails the hook's `DIGEST` check (and `check-all`). |
 
+## The crew's lines as literals (2.23.1)
+
+Many lines of the crew are written in the code as Traditional Chinese literals, and so are the reasons and conditions put
+into them. `inspect.ps1 texts` reads the source with the compiler's model, starts at every call that says something and
+follows the text back (locals, parameters, fields, returns, `?:`, joins) to the literals; `Texts/Lines/Said.<Language>.xml`
+holds their texts, keyed by the literal's own words, so call sites need no id and a changed literal can't keep an old text.
+
+```powershell
+.\inspect.ps1 texts                                  # the list (work\texts.tsv)
+python texts.py update                               # new literals into the files; 简体中文 is made from them
+python texts.py missing English > work\todo.tsv      # key, Traditional Chinese, place, what [0], [1]… are
+python texts.py fill English work\done.tsv           # lines of "key<TAB>text"
+python texts.py check
+```
+
+In a text, `[0]`, `[1]`… may stand in any order or be left out; a text that is put after a name begins with a space, one put
+after a sentence doesn't.
+
 ## inspect.ps1
 
 Checks that need to understand the code. The tool itself is in `inspect/` and is built automatically when it changes.
@@ -168,6 +187,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
 | `inspect.ps1 docs [-Check]` | 2.22.10: writes the generated docs: `inspect settings` (the key list, `work/settings.tsv`), `replay machines --diagrams` (the machine dump, `work/machines.json`), then `python -I tools/docgen.py <repo> <tsv>`, which writes `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md`. `-Check` writes nothing and fails on a difference or a problem (the hook's DOCGEN). Never edit a generated doc by hand. |
 | `inspect.ps1 deadcode [out.md]` | 2.22.10: builds the server and the client and lists the methods, properties, fields, types and enum values with no reference in either build (`inspect/DeadCode.cs`; overrides, Harmony hosts and the like are left out). A report, never a failure: reflection targets and XML-named members still need a human reading before anything is deleted. `-NoBuild` uses the last builds. |
+| `inspect.ps1 texts` | 2.23.1: lists every Traditional Chinese literal that reaches a player in `work/texts.tsv` (below). `-NoBuild` uses the last builds, `-ServerOnly` leaves the client's out. |
 | `inspect.ps1 replay <record_*.jsonl> [-Weights <file>]` | Builds and runs the replay runner (above). |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |

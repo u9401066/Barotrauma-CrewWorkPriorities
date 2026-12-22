@@ -1,0 +1,2596 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.1: the lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- App/Domains/OutsideDomain.cs -->
+  <cwptext.e4b7553f>船外</cwptext.e4b7553f>
+  <!-- App/Incidents/EnemyVessel.cs -->
+  <cwptext.4e083a8e>[0] 秒</cwptext.4e083a8e>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwptext.ecadcc86>昏迷</cwptext.ecadcc86>
+  <!-- App/Incidents/Incidents.Rooms.cs -->
+  <cwptext.5cc2ee27>無</cwptext.5cc2ee27>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwptext.d41faedf>艙外</cwptext.d41faedf>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwptext.d4a9e75c>誤傷</cwptext.d4a9e75c>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwptext.4294ae63>沒有</cwptext.4294ae63>
+  <cwptext.d969ec27> 等 [0] 人</cwptext.d969ec27>
+  <!-- App/Outcomes/Outcomes.DamageWork.cs -->
+  <cwptext.133be42e>哨站</cwptext.133be42e>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwptext.9ca241db>火災</cwptext.9ca241db>
+  <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
+  <cwptext.10410dcb>駕駛</cwptext.10410dcb>
+  <cwptext.22855262>潛水裝</cwptext.22855262>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwptext.6c35f026>玩家</cwptext.6c35f026>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwptext.facd0e4a>關</cwptext.facd0e4a>
+  <cwptext.fb4f088d>開</cwptext.fb4f088d>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwptext.1c3bfa49>關門保乾</cwptext.1c3bfa49>
+  <cwptext.4d11e519>撤離</cwptext.4d11e519>
+  <cwptext.9c8c6d51>大批搬運</cwptext.9c8c6d51>
+  <cwptext.efcd47e2>收納</cwptext.efcd47e2>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwptext.226fd169>戰備換裝</cwptext.226fd169>
+  <!-- App/ShipSignalSource.cs -->
+  <cwptext.34913757>損管中</cwptext.34913757>
+  <cwptext.3b0d05e0>戰鬥中</cwptext.3b0d05e0>
+  <cwptext.417fce43>船上失火</cwptext.417fce43>
+  <cwptext.63a854ee>有敵人登艦</cwptext.63a854ee>
+  <cwptext.899af0a9>船上不平靜</cwptext.899af0a9>
+  <!-- App/Wiring.cs -->
+  <cwptext.8f389bc8>反應爐主人</cwptext.8f389bc8>
+  <cwptext.c917d96d>滅火隊</cwptext.c917d96d>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwptext.e34c0fb4>別人在修</cwptext.e34c0fb4>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwptext.30ab38e5>執行器連續 [0] 次建不起原版目標（不是程式例外）：[1]</cwptext.30ab38e5>
+  <cwptext.bb12583b>Make 沒有給目標</cwptext.bb12583b>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwptext.0cd839d7>整理彈藥</cwptext.0cd839d7>
+  <cwptext.28b34d37>母港搬運</cwptext.28b34d37>
+  <cwptext.2da629cf>補充</cwptext.2da629cf>
+  <cwptext.515d6c60>補給</cwptext.515d6c60>
+  <cwptext.5a191aa0>手術台整備</cwptext.5a191aa0>
+  <cwptext.605efc2e>穿戴</cwptext.605efc2e>
+  <cwptext.91f27db0>歸還</cwptext.91f27db0>
+  <cwptext.948d2287>送砲彈</cwptext.948d2287>
+  <cwptext.ccd84a46>搬開擋路</cwptext.ccd84a46>
+  <cwptext.da767dab>合成</cwptext.da767dab>
+  <cwptext.dd83c44c>領武器</cwptext.dd83c44c>
+  <cwptext.dea36c2b>補燃料</cwptext.dea36c2b>
+  <cwptext.efd2c602>補彈藥</cwptext.efd2c602>
+  <!-- Board/Execution/FailMemory.cs -->
+  <cwptext.33c63bb2>太危險，剛撤出來</cwptext.33c63bb2>
+  <cwptext.f00c3ec7>[0]（[1] 秒後再試）</cwptext.f00c3ec7>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwptext.180a2882>工作過期</cwptext.180a2882>
+  <cwptext.29abc513>工作板太滿，先丟掉</cwptext.29abc513>
+  <cwptext.52755b32>做完了</cwptext.52755b32>
+  <cwptext.59764735>沒保住</cwptext.59764735>
+  <cwptext.b673c9d6>做不到</cwptext.b673c9d6>
+  <cwptext.c8c4327d>不需要了</cwptext.c8c4327d>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwptext.5e960d25>沒有要做的</cwptext.5e960d25>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwptext.8d07c2da>充電</cwptext.8d07c2da>
+  <cwptext.8e233199>換燃料</cwptext.8e233199>
+  <cwptext.94a31ed6>砲彈</cwptext.94a31ed6>
+  <cwptext.9d26af1c>其他</cwptext.9d26af1c>
+  <cwptext.dc9fa5c0>空罐</cwptext.dc9fa5c0>
+  <cwptext.f8c262ef>滅火器</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Wave2.cs -->
+  <cwptext.3ea8cd4e>不在船艙裡</cwptext.3ea8cd4e>
+  <cwptext.4647927c>太危險</cwptext.4647927c>
+  <cwptext.f994cc4f>走不到</cwptext.f994cc4f>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwptext.5ed128ef>工作已撤回</cwptext.5ed128ef>
+  <!-- Board/Journal/Journal.People.cs -->
+  <cwptext.1f866da8>人命</cwptext.1f866da8>
+  <cwptext.4941684a>在船外</cwptext.4941684a>
+  <cwptext.bdfe1e02>船</cwptext.bdfe1e02>
+  <!-- Board/Journal/Journal.cs -->
+  <cwptext.220f71df>燃料</cwptext.220f71df>
+  <cwptext.2af2f917>交班</cwptext.2af2f917>
+  <!-- Board/Leases/Leases.Detour.cs -->
+  <cwptext.861c87d4>測試：會出錯的租約</cwptext.861c87d4>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwptext.5a6a2b3c>受傷了</cwptext.5a6a2b3c>
+  <cwptext.8048a7f6>在[0]</cwptext.8048a7f6>
+  <cwptext.f7473df6>工作板沒開</cwptext.f7473df6>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwptext.71599f1a>倒下了</cwptext.71599f1a>
+  <cwptext.ddd96dad>玩家命令</cwptext.ddd96dad>
+  <!-- Board/Minds/Minds.Cover.cs -->
+  <cwptext.378a6292>要求的人倒下或不在了</cwptext.378a6292>
+  <cwptext.861274a2>超過 60 秒</cwptext.861274a2>
+  <cwptext.a4c87742>要求的人不再做那件事</cwptext.a4c87742>
+  <cwptext.fe3ca57b>掩護 [0]（[1]）</cwptext.fe3ca57b>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwptext.69c02f52>心智關閉</cwptext.69c02f52>
+  <!-- Board/Minds/Minds.Voice.cs -->
+  <cwptext.f4cf88a5>走不開</cwptext.f4cf88a5>
+  <!-- Board/Risk/HazardMap.cs -->
+  <cwptext.a97574e4>禁止出艙：敵船開火中</cwptext.a97574e4>
+  <cwptext.d3f2075d>水壓致死，沒有潛水衣</cwptext.d3f2075d>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwptext.5323affe>倒地</cwptext.5323affe>
+  <!-- Board/Roster/PlayerWatch.Observe.cs -->
+  <cwptext.309a7276>修理 [0]</cwptext.309a7276>
+  <cwptext.58724136>駕駛台</cwptext.58724136>
+  <!-- Board/Roster/Roster.Free.cs -->
+  <cwptext.17958a04>不在船上</cwptext.17958a04>
+  <cwptext.8895c903>手不空</cwptext.8895c903>
+  <cwptext.f3a391b8>不能行動</cwptext.f3a391b8>
+  <!-- Board/Runtime/WorkBoard.Budget.cs -->
+  <cwptext.dce64b3c>同組預算已滿（第 [0] 組），留給更要緊的同組工作</cwptext.dce64b3c>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwptext.49459039>[0] 次，[1] [2]</cwptext.49459039>
+  <cwptext.5c6fc964>整個工作板</cwptext.5c6fc964>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwptext.15416065>自身風險</cwptext.15416065>
+  <cwptext.2eee7854>工作被擋住</cwptext.2eee7854>
+  <cwptext.52af202b>沒有人出價</cwptext.52af202b>
+  <cwptext.59244285>太危險：[0]，[1] 人都一樣</cwptext.59244285>
+  <cwptext.5fcc6e4b>沒有人能處理</cwptext.5fcc6e4b>
+  <cwptext.6c905888>沒有人能做</cwptext.6c905888>
+  <cwptext.87354cc8>來不及：最快 [0] 秒到、要做 [1] 秒</cwptext.87354cc8>
+  <cwptext.96b22f31>到不了：沒有路</cwptext.96b22f31>
+  <cwptext.cb8d5cfd>水壓致死，沒人有潛水衣</cwptext.cb8d5cfd>
+  <!-- Board/Runtime/WorkBoard.Why.cs -->
+  <cwptext.26ca2f33>有人能去，但算起來不值得（自身風險是最大的代價）</cwptext.26ca2f33>
+  <cwptext.2869afc2>有人能去，但算起來不值得（用掉的物資是最大的代價）</cwptext.2869afc2>
+  <cwptext.7500018f>沒有人有空</cwptext.7500018f>
+  <cwptext.944cc2ee>有人能去，但算起來不值得（現在去不比晚點去多救什麼）</cwptext.944cc2ee>
+  <cwptext.99eeb6b0>有人能去，但算起來不值得（走過去太久）</cwptext.99eeb6b0>
+  <cwptext.9fe56057>人手都在更要緊的事：人命 [0]、船 [1]</cwptext.9fe56057>
+  <cwptext.b24e894b>有人能去，但算起來不值得（離崗是最大的代價）</cwptext.b24e894b>
+  <cwptext.bff45ded>有人能去，但算起來不值得（少了自身風險就值得去）</cwptext.bff45ded>
+  <cwptext.c2648cc3>有人能去、也值得去，但這次沒派（剛拒絕過、還在別的工作上，或換人上限擋下）</cwptext.c2648cc3>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwptext.44d0dc97>[0] 次</cwptext.44d0dc97>
+  <!-- Combat/AmmoStock/AIObjectiveMergeAmmo.cs -->
+  <cwptext.2ac7d799>走不到 [0]</cwptext.2ac7d799>
+  <cwptext.d3ffc8ab>拿不到 [0]</cwptext.d3ffc8ab>
+  <!-- Combat/AmmoStock/AmmoStock.Board.cs -->
+  <cwptext.31732cc5>裝填[0]</cwptext.31732cc5>
+  <cwptext.77534c73>把[0]裡剩 [1]% 的 [2] 換成 [3]% 的</cwptext.77534c73>
+  <cwptext.8d53a245>把 [0] 裝進[1]的空格</cwptext.8d53a245>
+  <cwptext.94c17265>彈藥：[0] 換箱</cwptext.94c17265>
+  <cwptext.f72c1814>沒有可換的滿箱</cwptext.f72c1814>
+  <!-- Combat/AmmoStock/AmmoStock.Jobs.cs -->
+  <cwptext.03880d98>把沒用完的[0]合併起來。</cwptext.03880d98>
+  <cwptext.186c1373>回收空彈藥箱做成</cwptext.186c1373>
+  <cwptext.3bedcefb>把[0]做好的[1]收好。</cwptext.3bedcefb>
+  <cwptext.3c8e9cf8>把地上的[0]放回[1]。</cwptext.3c8e9cf8>
+  <cwptext.43909baf>把殘彈併進[0]裝填中的彈藥箱。</cwptext.43909baf>
+  <cwptext.4d38ae93>[0] [1] 缺 [2]</cwptext.4d38ae93>
+  <cwptext.5c305c65>[0] [1]（[2] 備用 [3]/[4] 箱，材料：[5]）</cwptext.5c305c65>
+  <cwptext.6534451a>從[0]取出 [1] 收進 [2]</cwptext.6534451a>
+  <cwptext.6637d414>回收</cwptext.6637d414>
+  <cwptext.70b94195>船上沒有加工台</cwptext.70b94195>
+  <cwptext.74139ea8>彈藥架（原版找）</cwptext.74139ea8>
+  <cwptext.7f16e8ce>用材料做新的</cwptext.7f16e8ce>
+  <cwptext.8087812b>把空彈藥箱放上[0]，等回收。</cwptext.8087812b>
+  <cwptext.94c80f6b>合併殘彈：[0] [1]% 倒進 [2]% 那箱（同種 [3] 箱沒滿）</cwptext.94c80f6b>
+  <cwptext.9f172488>幫[0]裝一箱彈藥。</cwptext.9f172488>
+  <cwptext.ac46a9f9>我去[0]把空彈藥箱回收做成[1]。</cwptext.ac46a9f9>
+  <cwptext.b0fa290f>把空的[0]拿去[1]拆掉。</cwptext.b0fa290f>
+  <cwptext.b3ad03e9>沒有可製造的彈藥箱</cwptext.b3ad03e9>
+  <cwptext.c79bd07a>空彈藥箱</cwptext.c79bd07a>
+  <cwptext.d3389db4>新做</cwptext.d3389db4>
+  <cwptext.d4b1762e>把地上的 [0]（[1]%）放上[2]</cwptext.d4b1762e>
+  <cwptext.d4e4e97c>幫[0]換一箱滿的彈藥。</cwptext.d4e4e97c>
+  <cwptext.d62723c5>缺材料</cwptext.d62723c5>
+  <cwptext.da5f6123>加工台不能做（或缺藍圖）</cwptext.da5f6123>
+  <cwptext.dc5b01df>我去[0]做新的[1]（[2]備用不夠）。</cwptext.dc5b01df>
+  <cwptext.f2f70d61>把地上的空彈藥箱 [0] 放上[1]（等回收）</cwptext.f2f70d61>
+  <cwptext.fa5fc315>補滿[0]裝填中的 [1]（[2]% ← 殘彈 [3]%）</cwptext.fa5fc315>
+  <cwptext.facb39b2>把空的 [0] 拿去[1]拆掉（沒有產出，只是清掉）</cwptext.facb39b2>
+  <!-- Combat/AmmoStock/AmmoStock.Keeper.cs -->
+  <cwptext.427cd98f>不在船上或在砲位</cwptext.427cd98f>
+  <cwptext.67416438>在拿別的東西</cwptext.67416438>
+  <cwptext.a36ac8cd>別人在做</cwptext.a36ac8cd>
+  <cwptext.e2cad9ed>彈藥庫存：整理、補箱、做彈藥</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
+  <cwptext.61185f4a>靠港了，記得補砲彈：[0]</cwptext.61185f4a>
+  <cwptext.d143b81c>[0] 備用只剩 [1] 箱（目標 [2]，[3]）</cwptext.d143b81c>
+  <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwptext.571b19a6>[0]做好了，在[1]。</cwptext.571b19a6>
+  <cwptext.b2043b00>彈藥庫存@[0]</cwptext.b2043b00>
+  <!-- Combat/Armory/Armory.Arming.cs -->
+  <cwptext.08e844d0>我去[0]拿[1]！</cwptext.08e844d0>
+  <cwptext.219ba898>地上</cwptext.219ba898>
+  <cwptext.24030493>武器不足（船上沒有可用的武器[0]）</cwptext.24030493>
+  <cwptext.323a4149>；[0] 把身上放不下（手上/背包滿）</cwptext.323a4149>
+  <cwptext.4105070d>[0] 沒有槍！[1] 裡還有 [2] 把（[3]），但我們沒有權限打開，有權限的人（艦長、保安）請拿出來發！</cwptext.4105070d>
+  <cwptext.46e9b507>自行出艙陪同中（船員自己派的），由護衛自己帶裝備，不自動配發</cwptext.46e9b507>
+  <cwptext.4eb6533c>；[0] 把沒彈藥</cwptext.4eb6533c>
+  <cwptext.54f0339b>執行玩家指令中，不自動配發</cwptext.54f0339b>
+  <cwptext.5d28b0a5>武器不足（剩下的拿不到，可能門禁或路線不通）</cwptext.5d28b0a5>
+  <cwptext.c93f0ce8>武器不足（剩下的都上鎖/無權限）</cwptext.c93f0ce8>
+  <cwptext.e27e218b>自行出艙陪同中（船員自己派的），由護衛自己帶裝備；只補手上武器的彈藥</cwptext.e27e218b>
+  <!-- Combat/Armory/Armory.Board.cs -->
+  <cwptext.6c19150f>打不開或在忙別的</cwptext.6c19150f>
+  <cwptext.d0b5e2d5>不能去</cwptext.d0b5e2d5>
+  <cwptext.d65e31c7>代領：[0] 給 [1]</cwptext.d65e31c7>
+  <!-- Combat/Armory/Armory.Quartermaster.cs -->
+  <cwptext.39d5556c>代領@[0]給[1]</cwptext.39d5556c>
+  <cwptext.8909d922>代領[0]</cwptext.8909d922>
+  <cwptext.94ea3be1>[0]，你沒槍，我去 [1] 拿 [2] 給你！</cwptext.94ea3be1>
+  <!-- Combat/Armory/Armory.Returning.cs -->
+  <cwptext.0e21404f>[0]放回[1]了。</cwptext.0e21404f>
+  <!-- Combat/Armory/Sidearm.Board.cs -->
+  <cwptext.0c58beb0>常備彈藥：[0]</cwptext.0c58beb0>
+  <cwptext.3b5a51c6>拿武器給 [0]：[1]</cwptext.3b5a51c6>
+  <cwptext.a4406320>常備武器：[0] 拿 [1]</cwptext.a4406320>
+  <cwptext.a803b94f>打不開那個櫃子</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Trip.cs -->
+  <cwptext.39e61e05>[0]，你身上沒武器，我去[1]拿把[2]給你。</cwptext.39e61e05>
+  <cwptext.3ef7339f>遞交[0]</cwptext.3ef7339f>
+  <cwptext.5c8fe38b>常備彈藥[0]</cwptext.5c8fe38b>
+  <cwptext.6c4ef3e5>我去拿把[0]帶在身上，以防萬一。</cwptext.6c4ef3e5>
+  <cwptext.7d743e7c>拿常備武器@[0]</cwptext.7d743e7c>
+  <cwptext.967353ed>常備武器[0]</cwptext.967353ed>
+  <cwptext.a3b7a3ea>拿常備彈藥@[0]</cwptext.a3b7a3ea>
+  <cwptext.d27844b5>幫[0]拿武器@[1]</cwptext.d27844b5>
+  <!-- Combat/Boarding/BattleDoors.cs -->
+  <cwptext.56e20fb9>解除戰備，水密門打開了，[0] 扇有進水先關著。</cwptext.56e20fb9>
+  <cwptext.bc354a5a>戰鬥警報！水密門關閉，過門記得隨手關。</cwptext.bc354a5a>
+  <cwptext.d8bf7c8e>解除戰備，水密門打開了。</cwptext.d8bf7c8e>
+  <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwptext.12f225af>自己受傷</cwptext.12f225af>
+  <cwptext.2804b3cc>要出水但沒有能穿的潛水衣</cwptext.2804b3cc>
+  <cwptext.2fc49ee9>不在船上，也不在敵船旁</cwptext.2fc49ee9>
+  <cwptext.3130a0d9>已經在登艦隊裡</cwptext.3130a0d9>
+  <cwptext.3853cda0>玩家不需要掩護了</cwptext.3853cda0>
+  <cwptext.895ca39b>沒有有子彈的槍</cwptext.895ca39b>
+  <cwptext.a7ea8672>不能派</cwptext.a7ea8672>
+  <cwptext.fa1c0292>自身風險太高</cwptext.fa1c0292>
+  <!-- Combat/Boarding/Boarding.Tenure.cs -->
+  <cwptext.0cc4d267>[0] 剛接手，還在準備（covertenure）</cwptext.0cc4d267>
+  <cwptext.3ef3efcc>[0] 剛接手（[1] 秒內不換人，covertenure）</cwptext.3ef3efcc>
+  <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.a93fdf56>不需要再派人</cwptext.a93fdf56>
+  <cwptext.ab820972>船外支援 [0]（[1]）</cwptext.ab820972>
+  <cwptext.e303b911>支援人數調低</cwptext.e303b911>
+  <!-- Combat/Boarding/Boarding.WaterLines.cs -->
+  <cwptext.468f7fe4>在遺跡</cwptext.468f7fe4>
+  <cwptext.9acf8bab>在水中</cwptext.9acf8bab>
+  <cwptext.a5d539fa>在別的船</cwptext.a5d539fa>
+  <cwptext.af0aa30b>在殘骸</cwptext.af0aa30b>
+  <cwptext.e8eb16ec>在前哨站</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterWay.cs -->
+  <cwptext.7b554dbd>船外增援關閉</cwptext.7b554dbd>
+  <cwptext.a8c90130>不需要支援了</cwptext.a8c90130>
+  <cwptext.b3889280>不在船上，也不在附近</cwptext.b3889280>
+  <cwptext.d94850d9>已經在支援隊裡</cwptext.d94850d9>
+  <cwptext.f201071b>船上只剩 [0] 人能行動（至少留 [1] 人）</cwptext.f201071b>
+  <!-- Combat/Boarding/Boarding.cs -->
+  <cwptext.9f7a2700>登艦支援關閉</cwptext.9f7a2700>
+  <cwptext.b32f628c>登艦</cwptext.b32f628c>
+  <cwptext.dd651663>登艦掩護 [0]（敵船 [1] [2]）</cwptext.dd651663>
+  <cwptext.e13174d4>敵船砲塔還在開火</cwptext.e13174d4>
+  <cwptext.e7c33f29>登艦人數調低</cwptext.e7c33f29>
+  <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwptext.49d59757>傷患不在了</cwptext.49d59757>
+  <cwptext.626a4f03>傷患房間有敵人，等房間清空或有人掩護</cwptext.626a4f03>
+  <cwptext.c8d91da5>沒有有子彈的槍（只有醫官能空手去，且要有掩護）</cwptext.c8d91da5>
+  <!-- Combat/Boarding/Extract.cs -->
+  <cwptext.05e29e54>傷患醒了</cwptext.05e29e54>
+  <cwptext.7a1ff4a9>拖出 [0]（敵船 [1] [2]）</cwptext.7a1ff4a9>
+  <cwptext.a6893eb9>已經回到船上</cwptext.a6893eb9>
+  <cwptext.b51f3e44>傷患死亡</cwptext.b51f3e44>
+  <cwptext.d276b0a7>不在敵船上了（船外救援接手）</cwptext.d276b0a7>
+  <cwptext.ea1bda81>拖出關閉</cwptext.ea1bda81>
+  <!-- Combat/Boarding/RescueFight.cs -->
+  <cwptext.a49b1e0b>[0]在[1]旁邊（[2]），先把它清掉再進去救人！</cwptext.a49b1e0b>
+  <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
+  <cwptext.256c9310>[0] 擋在前面（不是目標的生物）</cwptext.256c9310>
+  <cwptext.49188880>[0]，打不到[1]，先不開槍。</cwptext.49188880>
+  <cwptext.566c86f2>[0]打不到[1]：[2]，先不開砲。</cwptext.566c86f2>
+  <cwptext.9df51ab5>被船殼擋住</cwptext.9df51ab5>
+  <cwptext.a0d8c239>前面有還沒清掉的可破壞岩石</cwptext.a0d8c239>
+  <cwptext.b3857060>被障礙物擋住</cwptext.b3857060>
+  <cwptext.bee70393>被岩壁擋住</cwptext.bee70393>
+  <cwptext.cd044a1a>目標</cwptext.cd044a1a>
+  <cwptext.d3e9eb9a>被船艙牆壁擋住</cwptext.d3e9eb9a>
+  <cwptext.f156c065>射線上是還沒清掉的可破壞岩石</cwptext.f156c065>
+  <cwptext.fa105952>沒瞄準</cwptext.fa105952>
+  <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
+  <cwptext.49d034e6>自己</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
+  <cwptext.513bab98>近身</cwptext.513bab98>
+  <!-- Combat/CloseCombat/CloseCombat.cs -->
+  <cwptext.36b8b617>[0]，你在我的射線上！往旁邊閃，我才能開槍。</cwptext.36b8b617>
+  <cwptext.3f010ef3>[0]，離[1]遠一點！我這發會爆炸，會炸到你。</cwptext.3f010ef3>
+  <cwptext.6ad09fea>[0]，閃開！你擋在我和[1]中間，我揮下去會砍到你。</cwptext.6ad09fea>
+  <cwptext.94f44ff1>[0]，蹲下！你擋到我的射線，蹲低我就能從你頭上開槍。</cwptext.94f44ff1>
+  <!-- Combat/Husks/HuskMeds.Doses.cs -->
+  <cwptext.5dcac170>壓住寄生蟲（[0]%）</cwptext.5dcac170>
+  <cwptext.644d5f4e>近身接觸畫皮，預防</cwptext.644d5f4e>
+  <cwptext.769ff8d9>防畫皮</cwptext.769ff8d9>
+  <cwptext.802b169e>壓住寄生蟲</cwptext.802b169e>
+  <cwptext.8b2383f5>[0]，你在跟畫皮近身，身上有抗生素可以先打一針（10 分鐘內感染速度減半，會有點器官損傷）。</cwptext.8b2383f5>
+  <cwptext.8d1be260>抗生素（[0]）</cwptext.8d1be260>
+  <cwptext.d3017129>抗生素（給 [0]）</cwptext.d3017129>
+  <cwptext.e22e1b5d>[0]，幫你打了抗生素（[1]）。</cwptext.e22e1b5d>
+  <cwptext.f0a904b0>[0]，你身上有抗生素，打一針壓住寄生蟲（[1]%）！</cwptext.f0a904b0>
+  <!-- Combat/Husks/Husks.Combat.cs -->
+  <cwptext.c805cf90>[0]還沒死，別靠近！</cwptext.c805cf90>
+  <!-- Combat/Husks/Husks.CureJobs.cs -->
+  <cwptext.24864c90>合成屍化解藥（備用）</cwptext.24864c90>
+  <cwptext.3c113b72>在做更急的事</cwptext.3c113b72>
+  <cwptext.b18d5d36>不是醫官</cwptext.b18d5d36>
+  <cwptext.c82f3a50>合成屍化解藥（有人感染）</cwptext.c82f3a50>
+  <cwptext.f682c1d1>別人在合成</cwptext.f682c1d1>
+  <!-- Combat/Husks/Husks.Cures.cs -->
+  <cwptext.0121fe12>[0] 合成好了，在[1]。</cwptext.0121fe12>
+  <cwptext.2b724402>開始在[0]合成 [1]，大約 [2] 秒。</cwptext.2b724402>
+  <cwptext.3b0dc7dd>合成@[0]</cwptext.3b0dc7dd>
+  <cwptext.595e835c>[0]（[1]身上有）</cwptext.595e835c>
+  <cwptext.6cb68050>現在不能合成：[0]。</cwptext.6cb68050>
+  <cwptext.7d0a201f>合成還缺：[0]。</cwptext.7d0a201f>
+  <cwptext.d0232286>[0]（[1]屍體上有）</cwptext.d0232286>
+  <cwptext.dc1aafa9>取出[0]</cwptext.dc1aafa9>
+  <cwptext.f2b4830e>可以先在[0]做[1]，再合成 [2]。</cwptext.f2b4830e>
+  <cwptext.f3606b13>[0]（可合成，缺 [1]）</cwptext.f3606b13>
+  <cwptext.fb6e3c65>材料齊全，可以在[0]合成。</cwptext.fb6e3c65>
+  <cwptext.fba950e9>船上沒有能合成它的製造機。</cwptext.fba950e9>
+  <cwptext.fc56d8f5>沒辦法合成 [0]：[1]</cwptext.fc56d8f5>
+  <!-- Combat/Husks/Husks.Infections.cs -->
+  <cwptext.032f1c98>[0] 感染了畫皮寄生蟲（[1]%）[2]！</cwptext.032f1c98>
+  <cwptext.04288bbe>我拿去幫你打。</cwptext.04288bbe>
+  <cwptext.078d57cd>[0] 死了，體內有畫皮寄生蟲（[1]%），遺體可能屍變，先別靠近。</cwptext.078d57cd>
+  <cwptext.07f4c985>[0] 的寄生蟲已經清除了。</cwptext.07f4c985>
+  <cwptext.1d203a5f> 先用抗生素壓住（75% 前有效，每分鐘一劑，會有人幫忙打）。</cwptext.1d203a5f>
+  <cwptext.208c6512>你身上就有 [0]，馬上自己打一針！</cwptext.208c6512>
+  <cwptext.4cbe6bc7>我被畫皮抓傷，感染了寄生蟲（[0]%）[1]！</cwptext.4cbe6bc7>
+  <cwptext.5f7caeea>船上有 [0] 支 [1]，[2]</cwptext.5f7caeea>
+  <cwptext.6d9bf97a>我</cwptext.6d9bf97a>
+  <cwptext.72c08165> 先打抗生素拖時間（75% 前有效）。</cwptext.72c08165>
+  <cwptext.80ba9f84>快找醫生打一針。</cwptext.80ba9f84>
+  <cwptext.8428f8e9>船上沒有 [0]！[1]</cwptext.8428f8e9>
+  <cwptext.874ccc16> 先退出戰鬥、別再近戰，快找醫生。</cwptext.874ccc16>
+  <cwptext.8a0a089a> 先退出戰鬥、別再近戰，到我這裡治療。</cwptext.8a0a089a>
+  <cwptext.8ff3d9c0>[0] 死了，寄生蟲 [1]%，遺體會屍變成畫皮！大家離遠一點，用槍處理，別去搜屍。</cwptext.8ff3d9c0>
+  <cwptext.c087a8cc>，約 [0] 後進入末期</cwptext.c087a8cc>
+  <cwptext.f6e35aab>[0]的寄生蟲已到末期（[1]%）！這時死掉會屍變成畫皮，[2] 要馬上打！</cwptext.f6e35aab>
+  <cwptext.f74578b9>[0]的寄生蟲升到 [1]%[2]！</cwptext.f74578b9>
+  <!-- Combat/Husks/Husks.Speech.cs -->
+  <cwptext.9828fd8b>[0] 分鐘</cwptext.9828fd8b>
+  <cwptext.b19a82e2>船上</cwptext.b19a82e2>
+  <!-- Combat/Husks/Husks.cs -->
+  <cwptext.30be7227>我用槍補到它死。</cwptext.30be7227>
+  <cwptext.8ebf4f28>[0]確認死亡，可以靠近了。</cwptext.8ebf4f28>
+  <cwptext.b1391edb>在裝死</cwptext.b1391edb>
+  <cwptext.c7940ede>醫務報告：船上沒有 [0]！[1]</cwptext.c7940ede>
+  <cwptext.cf1ed491>[0][1]（[2]），還沒死，會再爬起來！別靠近、別搜屍，[3]</cwptext.cf1ed491>
+  <cwptext.d0682dba>醫務報告：船上有 [0] 支 [1]（寄生蟲解藥），被抓傷就來找我。</cwptext.d0682dba>
+  <cwptext.e2db0ffb>注意，上船的是畫皮！被它打中會感染寄生蟲，幾分鐘內致命、死後還會屍變。別近戰，用槍保持距離；倒地的畫皮會再爬起來，確認死亡前別靠近；被抓傷的人馬上找醫生。</cwptext.e2db0ffb>
+  <cwptext.fbcb5ffb>有槍的從遠處補槍，或打一針 [0]。</cwptext.fbcb5ffb>
+  <!-- Combat/Kills/InjuryLog.cs -->
+  <cwptext.0cbaddce>右手</cwptext.0cbaddce>
+  <cwptext.26cbad10>地形（[0]）</cwptext.26cbad10>
+  <cwptext.33968370>軀幹</cwptext.33968370>
+  <cwptext.71c22d33>地形</cwptext.71c22d33>
+  <cwptext.9c1d6583>右腳</cwptext.9c1d6583>
+  <cwptext.ada753ba>被 [0] [1]（[2]）</cwptext.ada753ba>
+  <cwptext.b2725c04>左腳</cwptext.b2725c04>
+  <cwptext.c4e830e5>左手</cwptext.c4e830e5>
+  <cwptext.e2ef501b>打中</cwptext.e2ef501b>
+  <!-- Combat/Kills/Kills.cs -->
+  <cwptext.08fcd527>解決了！</cwptext.08fcd527>
+  <cwptext.0f47975f>失血</cwptext.0f47975f>
+  <cwptext.1fb6f276>[0][1][2]打倒了 [3]！</cwptext.1fb6f276>
+  <cwptext.30fc7ebc>正中要害！</cwptext.30fc7ebc>
+  <cwptext.4cab6c00>用[0]</cwptext.4cab6c00>
+  <cwptext.7ea82cce>，最遠 [0] 公尺</cwptext.7ea82cce>
+  <cwptext.87790972>太好了！</cwptext.87790972>
+  <cwptext.a06931d4>傷重</cwptext.a06931d4>
+  <cwptext.a1692a49>[0][1][2]連續打死 [3][4]！</cwptext.a1692a49>
+  <cwptext.a4f3c2f6>幹得好！</cwptext.a4f3c2f6>
+  <cwptext.a56932f5> 等</cwptext.a56932f5>
+  <cwptext.b0de81d1>[0]在 [1] 公尺外</cwptext.b0de81d1>
+  <cwptext.bbe42bca>[0][1][2]打死 [3]！</cwptext.bbe42bca>
+  <cwptext.cb09227a>漂亮！</cwptext.cb09227a>
+  <cwptext.f62ec113>打中了！</cwptext.f62ec113>
+  <!-- Combat/StationDefence/StationDefence.Force.cs -->
+  <cwptext.a535b0d4>留船值班</cwptext.a535b0d4>
+  <!-- Combat/StationDefence/StationDefence.Report.cs -->
+  <cwptext.0450040a>哨站守不住：敵人約 [0] 人份，能打的 [1] 人；全部撤回船上，要不要離港由你決定</cwptext.0450040a>
+  <cwptext.3492539a>敵人沒了，先救傷患、滅火、補洞，雜事最多再等 2 分鐘</cwptext.3492539a>
+  <cwptext.7df2d03d>哨站裡有 [0]，能打的 [1] 人</cwptext.7df2d03d>
+  <cwptext.b4a86ccc>外面有敵人，雜事先停</cwptext.b4a86ccc>
+  <cwptext.ff67c58d>哨站警報：[0]</cwptext.ff67c58d>
+  <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
+  <cwptext.14c6ee4c>[0] 已經抓著他</cwptext.14c6ee4c>
+  <cwptext.14f8d6c3>撤離傷患 [0]</cwptext.14f8d6c3>
+  <cwptext.4b85f9e5>不在家裡</cwptext.4b85f9e5>
+  <cwptext.60ec1882>撤回船上</cwptext.60ec1882>
+  <cwptext.67e2dce6>回船的路上有敵人</cwptext.67e2dce6>
+  <cwptext.a135b4ff>是他自己</cwptext.a135b4ff>
+  <cwptext.e9a8f65f>叫的是別人</cwptext.e9a8f65f>
+  <!-- Combat/StationDefence/StationDefence.cs -->
+  <cwptext.3b358cb0>哨站警報</cwptext.3b358cb0>
+  <cwptext.dff699d3>敵人</cwptext.dff699d3>
+  <cwptext.fecce5c8>等 [0] 個</cwptext.fecce5c8>
+  <!-- Combat/Turrets/FieldsOfFire.cs -->
+  <cwptext.811eeb42>射界</cwptext.811eeb42>
+  <!-- Combat/Turrets/FiringLanes.Crew.cs -->
+  <cwptext.ac2c34cf>等待：[0] 在 [1] 的射線上，那座砲沒有防誤傷</cwptext.ac2c34cf>
+  <!-- Combat/Turrets/FiringLanes.cs -->
+  <cwptext.853184fa>[0]（[1] [2]在開砲）</cwptext.853184fa>
+  <cwptext.cf5e5733>砲塔</cwptext.cf5e5733>
+  <!-- Combat/Turrets/Gunnery.Board.cs -->
+  <cwptext.201d058e>[0]去忙了，[1]我來顧。</cwptext.201d058e>
+  <!-- Combat/Turrets/Gunnery.Boss.cs -->
+  <cwptext.a635aedf>大型怪物！[0]有 [1]，全員就戰鬥崗位，先穿好潛水衣！</cwptext.a635aedf>
+  <!-- Combat/Turrets/Gunnery.Callouts.cs -->
+  <cwptext.052c0ee0>目視</cwptext.052c0ee0>
+  <cwptext.12ffcb61>[0]發現[1]，在[2]！</cwptext.12ffcb61>
+  <cwptext.2e29a963>[0]方 [1] 公尺</cwptext.2e29a963>
+  <cwptext.42503b3b>[0] 等 [1] 個</cwptext.42503b3b>
+  <cwptext.5785ad3e>聽到</cwptext.5785ad3e>
+  <cwptext.5c697ca8>戒備！</cwptext.5c697ca8>
+  <cwptext.5ebb0509>潛望鏡</cwptext.5ebb0509>
+  <cwptext.793c63b8>，另外還有 [0] 個方向</cwptext.793c63b8>
+  <cwptext.96800f43>[0] 個目標，最近的是 [1]</cwptext.96800f43>
+  <cwptext.a36443c1>聲納</cwptext.a36443c1>
+  <cwptext.aa2bea79>又有敵人：</cwptext.aa2bea79>
+  <cwptext.c81a667b>戰鬥崗位！</cwptext.c81a667b>
+  <cwptext.eb98d95a>[0]方 [1]（[2] 公尺）</cwptext.eb98d95a>
+  <cwptext.f67de0e0>[0]發現 [1]（[2]）</cwptext.f67de0e0>
+  <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwptext.08648311>不用值班</cwptext.08648311>
+  <cwptext.23223a65>值班</cwptext.23223a65>
+  <cwptext.868a8f17>砲塔不用再上砲</cwptext.868a8f17>
+  <cwptext.d237bd51>戰鬥崗位解除</cwptext.d237bd51>
+  <cwptext.d8edd41d>接班</cwptext.d8edd41d>
+  <!-- Combat/Turrets/Gunnery.Lead.cs -->
+  <cwptext.88f22a26>[0] 方位 [1]</cwptext.88f22a26>
+  <cwptext.9f756282>沒有已知敵蹤</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwptext.35ceda0b>生命 [0]%</cwptext.35ceda0b>
+  <cwptext.78eed717>，[0]方有[1]</cwptext.78eed717>
+  <cwptext.f3d3e54d>我去[0][1]！</cwptext.f3d3e54d>
+  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
+  <cwptext.1ae78ac0>有敵蹤，[0]換我來！</cwptext.1ae78ac0>
+  <cwptext.e46d7cb3>換我值班，[0]去休息吧。</cwptext.e46d7cb3>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.2b92bf77>有敵蹤，我去[0]！</cwptext.2b92bf77>
+  <cwptext.51b45ca8>打得到</cwptext.51b45ca8>
+  <cwptext.ce8c31f9>打不到</cwptext.ce8c31f9>
+  <cwptext.e4919596>有敵蹤，我去[0]幫忙！</cwptext.e4919596>
+  <!-- Combat/Turrets/Gunnery.Standby.cs -->
+  <cwptext.54a88c1b>不用留人</cwptext.54a88c1b>
+  <cwptext.85057966>待命（醫療，[0]）</cwptext.85057966>
+  <cwptext.a1ac986a>不用再待命</cwptext.a1ac986a>
+  <cwptext.b1ae6a5c>待命（損管）</cwptext.b1ae6a5c>
+  <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.218c774c>下</cwptext.218c774c>
+  <cwptext.2514b383>右</cwptext.2514b383>
+  <cwptext.2ee5650c>左</cwptext.2ee5650c>
+  <cwptext.438eeb69>上</cwptext.438eeb69>
+  <cwptext.81cdb5c2>中</cwptext.81cdb5c2>
+  <!-- Combat/Turrets/Gunnery.Watch.cs -->
+  <cwptext.a90e91d7>停靠中</cwptext.a90e91d7>
+  <cwptext.a9d8c73f>我去[0]值班[1]。</cwptext.a9d8c73f>
+  <!-- Combat/Turrets/Gunnery.cs -->
+  <cwptext.0646f674>左上</cwptext.0646f674>
+  <cwptext.0a1f487f>右上</cwptext.0a1f487f>
+  <cwptext.41cf2beb>潛望鏡遠望</cwptext.41cf2beb>
+  <cwptext.a84a3411>左下</cwptext.a84a3411>
+  <cwptext.e81cd462>右下</cwptext.e81cd462>
+  <!-- Combat/Turrets/TurretAmmo.Board.cs -->
+  <cwptext.008d2dad>砲塔沒有要補的</cwptext.008d2dad>
+  <cwptext.3d9c1d76>在戰鬥</cwptext.3d9c1d76>
+  <cwptext.5f80a93c>在做更要緊的事</cwptext.5f80a93c>
+  <cwptext.87fdf4d0>碰不到裝填口</cwptext.87fdf4d0>
+  <cwptext.d8ba70ee>別人在送</cwptext.d8ba70ee>
+  <cwptext.f2eec52c>送彈：[0]</cwptext.f2eec52c>
+  <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
+  <cwptext.767112e7>送彈@[0]</cwptext.767112e7>
+  <cwptext.b98693f8>我去幫[0]補彈藥！</cwptext.b98693f8>
+  <!-- Crew/Awareness/Awareness.Chatter.cs -->
+  <cwptext.7a959a8f>[0]過熱</cwptext.7a959a8f>
+  <!-- Crew/Awareness/Awareness.Clues.cs -->
+  <cwptext.14614710>煙味</cwptext.14614710>
+  <cwptext.35938683>[0]附近有東西撞到船殼！</cwptext.35938683>
+  <cwptext.6863a7f1>我聞到煙味，好像是從[0]那邊來的。</cwptext.6863a7f1>
+  <cwptext.8df66764>[0]那邊有爆炸聲！</cwptext.8df66764>
+  <cwptext.95c56bcb>爆炸聲</cwptext.95c56bcb>
+  <cwptext.d6bd0988>[0]有煙味。</cwptext.d6bd0988>
+  <cwptext.d70f729b>撞擊聲</cwptext.d70f729b>
+  <!-- Crew/Awareness/Awareness.Sharing.cs -->
+  <cwptext.c69a3f63>我在艙外受傷了，需要支援！</cwptext.c69a3f63>
+  <cwptext.ce0abda5>[0] 在艙外受傷了！</cwptext.ce0abda5>
+  <!-- Crew/Awareness/Awareness.VanillaReports.cs -->
+  <cwptext.36ad83b0>乘客</cwptext.36ad83b0>
+  <cwptext.646cbc89>居民</cwptext.646cbc89>
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwptext.18e9023b> 等 [0] 件</cwptext.18e9023b>
+  <cwptext.93d18371>反應爐過熱</cwptext.93d18371>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwptext.16b1def3>外面</cwptext.16b1def3>
+  <cwptext.ec5e73ef> 等 [0] 種</cwptext.ec5e73ef>
+  <!-- Crew/HomeScope/HomeScope.Staffing.cs -->
+  <cwptext.0a4b6664>船上需要人手</cwptext.0a4b6664>
+  <cwptext.1ee7fd20>要開船了</cwptext.1ee7fd20>
+  <cwptext.54d77cd2>哨站已經有 [0] 人在做</cwptext.54d77cd2>
+  <cwptext.7733e64b>哨站警報中</cwptext.7733e64b>
+  <cwptext.80ea1a84>船上還有同類的工作，船先</cwptext.80ea1a84>
+  <cwptext.8f43a164>船上要留 [0] 人</cwptext.8f43a164>
+  <cwptext.a73e79a3>值班暫停中</cwptext.a73e79a3>
+  <cwptext.dae32b19>滅火</cwptext.dae32b19>
+  <cwptext.df24501d>要開船了，只有已經在哨站的人做</cwptext.df24501d>
+  <!-- Crew/Identity/Sides.cs -->
+  <cwptext.0c6f126a>在外面</cwptext.0c6f126a>
+  <cwptext.1388f0c2>在沉船</cwptext.1388f0c2>
+  <cwptext.523dd285>在敵船</cwptext.523dd285>
+  <cwptext.615092e7>在哨站</cwptext.615092e7>
+  <cwptext.744aa657>在船上</cwptext.744aa657>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwptext.30715b5d>救護</cwptext.30715b5d>
+  <cwptext.4b56a60a>工作</cwptext.4b56a60a>
+  <cwptext.9b4dedd2>回船</cwptext.9b4dedd2>
+  <cwptext.c4969e73>砲位</cwptext.c4969e73>
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwptext.90174a3d>&gt;1 小時</cwptext.90174a3d>
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwptext.26482943>缺氧 [0]/[1] 間且沒有電力</cwptext.26482943>
+  <cwptext.42614ced>已沒有乾燥房間、破洞仍在進水</cwptext.42614ced>
+  <cwptext.5881c004>危急解除了，珍貴工具等一下收回原處。</cwptext.5881c004>
+  <cwptext.659c1c39>破洞 [0]／能焊的人 [1]</cwptext.659c1c39>
+  <cwptext.ac5c4f58>危急解除了。</cwptext.ac5c4f58>
+  <cwptext.acd3c223>乾艙約 [0] 秒後全部淹滿</cwptext.acd3c223>
+  <cwptext.af5e867a>情況危急：[0]！全力搶修，[1]。</cwptext.af5e867a>
+  <cwptext.bcdf8c1a>測試指定</cwptext.bcdf8c1a>
+  <cwptext.c9fc879b>能用的都拿出來</cwptext.c9fc879b>
+  <cwptext.e30cdc4a>珍貴工具可以拿出來用了</cwptext.e30cdc4a>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwptext.9399d6a1>[0] 壞了，[1] 台泵浦/製氧機沒電，先修這些電箱！</cwptext.9399d6a1>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwptext.4839b073>過熱（溫度 [0]）</cwptext.4839b073>
+  <cwptext.85878244>沒有供電</cwptext.85878244>
+  <cwptext.b3696b34>[0][1]，我來接手！</cwptext.b3696b34>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwptext.89a1d8c2>哨站[0]在進水！在哨站的人先穿潛水衣。</cwptext.89a1d8c2>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwptext.571794ab>船艙進水</cwptext.571794ab>
+  <cwptext.680c9d76>船艙進水了（破洞 [0] 個、[1] 間淹水過半）！大家先穿潛水衣，下水照常搶修。</cwptext.680c9d76>
+  <cwptext.9fad0b5a>大型怪物接近</cwptext.9fad0b5a>
+  <!-- DamageControl/Assessment/PowerFeed.Batteries.cs -->
+  <cwptext.648862ca>用不了這個電池</cwptext.648862ca>
+  <cwptext.f9c692a6>電池充電：[0]</cwptext.f9c692a6>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwptext.2f657a22>修電：[0]（[1]缺電）</cwptext.2f657a22>
+  <cwptext.3bf2fa44>技術不夠</cwptext.3bf2fa44>
+  <!-- DamageControl/Dispatch/Dispatch.Actuate.cs -->
+  <cwptext.b8e93ae7>要從外面焊</cwptext.b8e93ae7>
+  <!-- DamageControl/Dispatch/Dispatch.Board.cs -->
+  <cwptext.0f135969>損管：[0]</cwptext.0f135969>
+  <cwptext.2054cb54>破洞補好了，或威脅沒了</cwptext.2054cb54>
+  <cwptext.2e4d98f4>先修斷電的裝置</cwptext.2e4d98f4>
+  <cwptext.47e869c9>哨站不給焊</cwptext.47e869c9>
+  <cwptext.53ad9312>損管：抽水@[0]</cwptext.53ad9312>
+  <cwptext.7d705b9b>修不了這個</cwptext.7d705b9b>
+  <cwptext.91b8227d>現在不能派損管</cwptext.91b8227d>
+  <cwptext.c2638ea5>有人急需治療（醫護先顧傷患）</cwptext.c2638ea5>
+  <cwptext.d89e425b>破洞已經補好</cwptext.d89e425b>
+  <cwptext.da956fb2>工作撤回了</cwptext.da956fb2>
+  <cwptext.db3fa60c>泵浦在另一艘船上</cwptext.db3fa60c>
+  <cwptext.f96ee50a>不能焊這裡</cwptext.f96ee50a>
+  <!-- DamageControl/Dispatch/Dispatch.Open.cs -->
+  <cwptext.929be75f>火@[0][1]</cwptext.929be75f>
+  <cwptext.f8557f1d>有人去了，或威脅沒了</cwptext.f8557f1d>
+  <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
+  <cwptext.9a80e539>損管：封破洞@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwptext.30198914>製氧機 [0]</cwptext.30198914>
+  <cwptext.566e6a91>封破洞</cwptext.566e6a91>
+  <cwptext.63cf1c4c>修 [0]</cwptext.63cf1c4c>
+  <cwptext.71106996>抽水</cwptext.71106996>
+  <cwptext.8e175dc8>反應爐（電力）</cwptext.8e175dc8>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwptext.2d83241c>收尾重開</cwptext.2d83241c>
+  <cwptext.362d2ab2>門壞了或卡死</cwptext.362d2ab2>
+  <cwptext.66b1f8b9>找不到按得到的開關</cwptext.66b1f8b9>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwptext.1dba6d71>關門</cwptext.1dba6d71>
+  <cwptext.27dc6629>開關不在船艙裡</cwptext.27dc6629>
+  <cwptext.aa00e0c7>關門@[0]</cwptext.aa00e0c7>
+  <cwptext.b99f78e3>要穿過火場才到得了開關</cwptext.b99f78e3>
+  <cwptext.cc9ea606>關門隔火@[0]</cwptext.cc9ea606>
+  <cwptext.cf5e2dae>在火場裡</cwptext.cf5e2dae>
+  <cwptext.fdcd868d>站上的門不歸他</cwptext.fdcd868d>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwptext.1a762430>[0]的火太大了，我去把門關上，讓它缺氧。</cwptext.1a762430>
+  <!-- DamageControl/Doors/DoorControl.Leases.cs -->
+  <cwptext.8355d5c0>關門不再登記租約</cwptext.8355d5c0>
+  <cwptext.c0835e22>門的工作結束</cwptext.c0835e22>
+  <!-- DamageControl/Doors/DoorControl.ShutLog.cs -->
+  <cwptext.f8767059>門不見了</cwptext.f8767059>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwptext.0ae6233d>有人要經過</cwptext.0ae6233d>
+  <cwptext.5b2e5cfc>[0]在淹水，我去把門關上隔水。</cwptext.5b2e5cfc>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwptext.d4e89127>按鈕只在另一邊</cwptext.d4e89127>
+  <!-- DamageControl/Doors/DoorIntents.cs -->
+  <cwptext.04c29148>門的工作板關閉</cwptext.04c29148>
+  <cwptext.14182903>淹水</cwptext.14182903>
+  <cwptext.28a19864>玩家剛動過（不是人命）</cwptext.28a19864>
+  <cwptext.2a46adb2>沒有決定</cwptext.2a46adb2>
+  <cwptext.30e7d4a9>已經是要的樣子</cwptext.30e7d4a9>
+  <cwptext.43933b80>戰鬥門</cwptext.43933b80>
+  <cwptext.482e8824>巡門</cwptext.482e8824>
+  <cwptext.9429a70c>遠端寫入</cwptext.9429a70c>
+  <cwptext.b249e53d>[0]（[1]，[2] [3] 條命）</cwptext.b249e53d>
+  <cwptext.c7b76cb7>決定改了：[0]</cwptext.c7b76cb7>
+  <cwptext.cdef6301>沒有人要動這扇門了</cwptext.cdef6301>
+  <cwptext.d6b61c53>救卡住的人</cwptext.d6b61c53>
+  <cwptext.ea22db3a>玩家剛動過</cwptext.ea22db3a>
+  <!-- DamageControl/Fire/Extinguishers.Board.cs -->
+  <cwptext.07fd4410>沒有可拿的滅火器</cwptext.07fd4410>
+  <cwptext.2037bb31>雙手沒空</cwptext.2037bb31>
+  <cwptext.eb8376e0>補滅火器架</cwptext.eb8376e0>
+  <cwptext.f5d63718>拿不到或不在船上</cwptext.f5d63718>
+  <cwptext.fe2814f3>別人在補</cwptext.fe2814f3>
+  <!-- DamageControl/Fire/Extinguishers.Start.cs -->
+  <cwptext.301601bd>補滅火器@[0]</cwptext.301601bd>
+  <cwptext.8c9fe13b>[0]的滅火器快沒了，我換一支。</cwptext.8c9fe13b>
+  <cwptext.b626d639>滅火器 [0]</cwptext.b626d639>
+  <cwptext.cd9887d7>[0]的滅火器架是空的，我去補一支。</cwptext.cd9887d7>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwptext.a188e64c>滅火器不夠：架子 [0] 個（空的 [1] 個），能用的只有 [2] 支[3]，還缺 [4] 支（前哨站買，或用製造機做：鋁 1、鈉 2）</cwptext.a188e64c>
+  <cwptext.e4a3c4c3>，另外 [0] 支不到 [1]%</cwptext.e4a3c4c3>
+  <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
+  <cwptext.11ba9e5c>傷兵</cwptext.11ba9e5c>
+  <cwptext.170669b9>沒有拿得到的滅火器（[0]）</cwptext.170669b9>
+  <cwptext.313cd652>在幫病人拿血</cwptext.313cd652>
+  <cwptext.4ba907a4>火已經滅了</cwptext.4ba907a4>
+  <cwptext.805b84f2>現在不能去那邊</cwptext.805b84f2>
+  <cwptext.8b36e830>打不贏，先關門圍堵</cwptext.8b36e830>
+  <cwptext.9812b510>超出看守範圍</cwptext.9812b510>
+  <cwptext.ab9b634b>不知道這場火</cwptext.ab9b634b>
+  <cwptext.ae2a2eb2>沒有拿得到的滅火器</cwptext.ae2a2eb2>
+  <cwptext.cf3a2cc7>能去的 [0] 人在做更要緊的事</cwptext.cf3a2cc7>
+  <cwptext.d3ede206>工作表現在沒有滅火</cwptext.d3ede206>
+  <cwptext.d8160910>[0]火場安全 [1]</cwptext.d8160910>
+  <cwptext.e97d9a4e>火場不安全</cwptext.e97d9a4e>
+  <cwptext.eda12fa7>沒有滅火器 [0]</cwptext.eda12fa7>
+  <!-- DamageControl/Fire/FireFighting.Board.cs -->
+  <cwptext.43ebc9c4>滅火隊@[0][1]</cwptext.43ebc9c4>
+  <cwptext.73ad7d72>火滅了，或不需要這麼多人</cwptext.73ad7d72>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwptext.3b3bffa2>火已撲滅</cwptext.3b3bffa2>
+  <!-- DamageControl/Fire/FireFighting.Leases.cs -->
+  <cwptext.242558bb>不在滅火隊了</cwptext.242558bb>
+  <cwptext.6c55efdb>滅火隊改由工作板授予</cwptext.6c55efdb>
+  <cwptext.ae45cef4>滅火隊不再登記租約</cwptext.ae45cef4>
+  <cwptext.edff8dfb>滅火隊@[0]</cwptext.edff8dfb>
+  <!-- DamageControl/Fire/FireFighting.Why.cs -->
+  <cwptext.17b8fef2>沒有人的工作表有滅火</cwptext.17b8fef2>
+  <cwptext.50fc43ea>太危險：沒人能安全滅這場火</cwptext.50fc43ea>
+  <cwptext.5a65cfb1>滅火器都分給別的火場了</cwptext.5a65cfb1>
+  <cwptext.724a2155>沒有能用的滅火器</cwptext.724a2155>
+  <cwptext.a2968dbe>[0] 在滅（自己的滅火工作）</cwptext.a2968dbe>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwptext.186bdb3e>[0]失火，我[1]去滅火，其他人繼續工作！</cwptext.186bdb3e>
+  <cwptext.f1609793>和[0]</cwptext.f1609793>
+  <!-- DamageControl/Fire/FireSafety.Rules.cs -->
+  <cwptext.089fedf9>沒有安全的站位</cwptext.089fedf9>
+  <cwptext.153a57a8>缺氧、沒有潛水裝備</cwptext.153a57a8>
+  <cwptext.32eea127>沒有範圍外的站位，生命 [0]% 不夠在範圍內噴</cwptext.32eea127>
+  <cwptext.63953442>剛退出火場</cwptext.63953442>
+  <cwptext.6486d5d4>噴了沒變小、只剩火焰範圍內的站位</cwptext.6486d5d4>
+  <cwptext.f59aa94b>剛撐不住退出來</cwptext.f59aa94b>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwptext.a909a4dc>火太大了，我先退出來！</cwptext.a909a4dc>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwptext.119eda78>[0]附近有 [1] 個破洞，我去丟泡沫手榴彈！</cwptext.119eda78>
+  <cwptext.668f15fd>[0]的破洞太高焊不到，我去底下丟泡沫手榴彈！</cwptext.668f15fd>
+  <cwptext.fb80feea>泡沫手榴彈@[0]</cwptext.fb80feea>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwptext.46522231>還不知道不經過淹水區的路</cwptext.46522231>
+  <cwptext.815fb948>要穿過淹水的那一區</cwptext.815fb948>
+  <cwptext.d6d9fd76>不需要關了</cwptext.d6d9fd76>
+  <cwptext.e447d404>關門保乾：[0]</cwptext.e447d404>
+  <cwptext.f8d2ecce>開關在淹水的那一區裡</cwptext.f8d2ecce>
+  <cwptext.f9744c09>在淹水的那一區裡</cwptext.f9744c09>
+  <cwptext.fb922b2d>自己要從這裡出來</cwptext.fb922b2d>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwptext.3c0ee99a>[0]↔[1]的門</cwptext.3c0ee99a>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwptext.04255b5e>換燃料棒→</cwptext.04255b5e>
+  <cwptext.16396ff6>加燃料棒讓舊的燒完→</cwptext.16396ff6>
+  <cwptext.7d1ee111>拿出多的燃料棒←</cwptext.7d1ee111>
+  <cwptext.919942ab>清掉燒完的燃料棒←</cwptext.919942ab>
+  <cwptext.c7dd1310>燒完剩下的燃料棒→</cwptext.c7dd1310>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwptext.6c5750aa>反應爐要爆了，離開[0]一帶！</cwptext.6c5750aa>
+  <cwptext.935c2b38>不在船上了</cwptext.935c2b38>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwptext.1c8d434a>反應爐壞了（修理是損管的工作）</cwptext.1c8d434a>
+  <cwptext.425cd627>降溫</cwptext.425cd627>
+  <cwptext.45be5a32>看守</cwptext.45be5a32>
+  <cwptext.56425809>反應爐主人關閉</cwptext.56425809>
+  <cwptext.799e4c2c>玩家在控制台</cwptext.799e4c2c>
+  <cwptext.aa839767>反應爐主人：[0]（[1]）</cwptext.aa839767>
+  <cwptext.bf0546c0>上電</cwptext.bf0546c0>
+  <cwptext.ecd312d9>改自動</cwptext.ecd312d9>
+  <cwptext.f21c8cda>有人奉命操作反應爐（命令優先）</cwptext.f21c8cda>
+  <cwptext.f87a0860>熔毀撤離：沒人去反應爐</cwptext.f87a0860>
+  <cwptext.fefcabdc>反應爐不在船上了</cwptext.fefcabdc>
+  <!-- DamageControl/Reactor/ReactorFuel.Spares.cs -->
+  <cwptext.11a7e875>燃料不多了！[0]。</cwptext.11a7e875>
+  <cwptext.18db32d0>燃料：爐內 [0] 根剩 [1]%，備用能用 [2] 根（[3]%）[4][5][6]</cwptext.18db32d0>
+  <cwptext.4ded48f7>現在</cwptext.4ded48f7>
+  <cwptext.60225636>，合計約 [0] 根</cwptext.60225636>
+  <cwptext.9c5147ec>待回收</cwptext.9c5147ec>
+  <cwptext.9e5dbbfb>；[0] 根剩的待用完</cwptext.9e5dbbfb>
+  <cwptext.a8375f9f>；用完的 [0] 根[1]</cwptext.a8375f9f>
+  <cwptext.acd8b637>上一趟</cwptext.acd8b637>
+  <cwptext.b63de147>，以[0]的耗用約 [1] 分鐘</cwptext.b63de147>
+  <cwptext.fb6829c1>佔空間，可以拆解回收</cwptext.fb6829c1>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwptext.746fb6c0>收好[0]</cwptext.746fb6c0>
+  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
+  <cwptext.0c67bc44>燃料留守</cwptext.0c67bc44>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
+  <cwptext.00bb172b>燃料留守（[0]，最快 [1] 秒）</cwptext.00bb172b>
+  <cwptext.1c04b287>另一座反應爐已經有人留守（一次只留守一座）</cwptext.1c04b287>
+  <cwptext.1e6c1b55>有敵人登船</cwptext.1e6c1b55>
+  <cwptext.27993cc6>放下一根燃料棒的櫃子那邊過不去</cwptext.27993cc6>
+  <cwptext.32a82e14>去反應爐的路上起火或淹水</cwptext.32a82e14>
+  <cwptext.4aa1f216>危急搶修中</cwptext.4aa1f216>
+  <cwptext.4cf81d37>不在主船上（不管）</cwptext.4cf81d37>
+  <cwptext.4f69445f>反應爐房間起火</cwptext.4f69445f>
+  <cwptext.52804b86>反應爐房間淹水</cwptext.52804b86>
+  <cwptext.5b3ea375>船上沒有能換上的燃料棒</cwptext.5b3ea375>
+  <cwptext.687d9e55>危急搶修中（[0]）</cwptext.687d9e55>
+  <cwptext.7b1ccba3>還久（約 [0] 秒）</cwptext.7b1ccba3>
+  <cwptext.7e8857ad>燃料留守關閉</cwptext.7e8857ad>
+  <cwptext.88747465>工作板的燃料留守沒開</cwptext.88747465>
+  <cwptext.8947ef09>沒有在燒的燃料棒</cwptext.8947ef09>
+  <cwptext.b4346f33>燃料棒沒在燒</cwptext.b4346f33>
+  <cwptext.ce008123>可以加在旁邊讓舊的燒完</cwptext.ce008123>
+  <cwptext.d263e27a>手動控制時只換熱量相同的，船上沒有</cwptext.d263e27a>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
+  <cwptext.45b58711>剩 [0] 秒</cwptext.45b58711>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
+  <cwptext.da4eaa4d>別的事</cwptext.da4eaa4d>
+  <cwptext.ff266223>在顧反應爐</cwptext.ff266223>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwptext.092aeee2>[0] 正在[1]（照一般換棒）</cwptext.092aeee2>
+  <cwptext.a0790ac0>[0]的燃料棒快燒完了，我去換一根。</cwptext.a0790ac0>
+  <cwptext.a1416435>[0]的燃料棒快燒完了，我去再放一根。</cwptext.a1416435>
+  <cwptext.cbd9adab>[0]快沒燃料了，船上沒有備用燃料棒！</cwptext.cbd9adab>
+  <cwptext.cfc3bd27>反應爐關著或壞了</cwptext.cfc3bd27>
+  <cwptext.f1297958>過熱，先拿掉多的燃料棒（照一般換棒）</cwptext.f1297958>
+  <cwptext.f83c5a3b>[0]燃料棒太多，過熱了，我去拿掉！</cwptext.f83c5a3b>
+  <!-- DamageControl/Recovery/Recovery.Doors.cs -->
+  <cwptext.7b048ba9>收尾重開：[0]</cwptext.7b048ba9>
+  <cwptext.90b7da05>不需要開了</cwptext.90b7da05>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs -->
+  <cwptext.c6f7d36d>找不到游到破洞外側的路（外側被船體或岩石擋住，還差 [0] 公尺）</cwptext.c6f7d36d>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwptext.005debe9>焊槍不在身上</cwptext.005debe9>
+  <cwptext.01fb1f34>拿不到潛水衣</cwptext.01fb1f34>
+  <cwptext.0ae1f813>[0]的破洞從船外也沒焊成：[1]。</cwptext.0ae1f813>
+  <cwptext.19e056b7>焊不動（光束開著 [0] 秒沒有進展，距離 [1]px／可及 [2]px）</cwptext.19e056b7>
+  <cwptext.1f73eea9>[0]的破洞從船外焊好了，我回來了。</cwptext.1f73eea9>
+  <cwptext.51b716ac>船開動了（每秒 [0] 公尺）</cwptext.51b716ac>
+  <cwptext.6135768e>拿不到焊槍</cwptext.6135768e>
+  <cwptext.62527a10>出不了艙</cwptext.62527a10>
+  <cwptext.62c44e05>去的人無法行動</cwptext.62c44e05>
+  <cwptext.6ac6f68a>受傷了（生命 [0]）</cwptext.6ac6f68a>
+  <cwptext.7c286ab6>焊槍沒燃料了</cwptext.7c286ab6>
+  <cwptext.83d11be6>焊槍沒燃料，也拿不到</cwptext.83d11be6>
+  <cwptext.8845e4f3>游不到破洞外側（還差 [0] 公尺、[1]）</cwptext.8845e4f3>
+  <cwptext.a2a70115>超時（[0] 秒）</cwptext.a2a70115>
+  <cwptext.a3f407c7>路線第 [0]/[1] 段</cwptext.a3f407c7>
+  <cwptext.a7534424>潛水衣撐不到這個深度（[0] 公尺，潛水衣 [1]）</cwptext.a7534424>
+  <cwptext.a807d6bf>潛水衣不在身上</cwptext.a807d6bf>
+  <cwptext.ad160165>[0] 靠近了（[1] 公尺）</cwptext.ad160165>
+  <cwptext.afb2d2cc>沒有物品欄</cwptext.afb2d2cc>
+  <cwptext.c0d08fbf>已經封好了</cwptext.c0d08fbf>
+  <cwptext.c2c2b63d>氧氣瓶快沒了（[0]%）</cwptext.c2c2b63d>
+  <cwptext.c7dce81d>缺氧</cwptext.c7dce81d>
+  <cwptext.cdf2391a>沒有路線</cwptext.cdf2391a>
+  <cwptext.f8afc2d3>沒辦法拿出 [0]</cwptext.f8afc2d3>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwptext.321d97ec>離崗位太遠</cwptext.321d97ec>
+  <cwptext.422d84db>哨站不給修</cwptext.422d84db>
+  <cwptext.830750da>泡在水裡，等抽乾</cwptext.830750da>
+  <cwptext.a2625975>沒有裝置</cwptext.a2625975>
+  <cwptext.f7dff578>艙段因火封閉</cwptext.f7dff578>
+  <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.20f531fb>裡面焊不到</cwptext.20f531fb>
+  <cwptext.412799ef>不歸 CWP 管</cwptext.412799ef>
+  <cwptext.4139af63>沒有泡沫手榴彈可用</cwptext.4139af63>
+  <cwptext.5a1bd63a>等水位再游上去焊</cwptext.5a1bd63a>
+  <cwptext.5dccd652>[0]的破洞從裡面搆不到，我穿潛水衣從船外焊。</cwptext.5dccd652>
+  <cwptext.63f6c195>已經有人去丟泡沫</cwptext.63f6c195>
+  <cwptext.91648ee6>有命令在身</cwptext.91648ee6>
+  <cwptext.eda47a0f>在做別的急事</cwptext.eda47a0f>
+  <cwptext.f5132f32>已經有人在船外焊</cwptext.f5132f32>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwptext.2755069f>試過了</cwptext.2755069f>
+  <cwptext.428b45a6>已經有人在船外焊別的破洞</cwptext.428b45a6>
+  <cwptext.49fb47d8>這面牆不通船外</cwptext.49fb47d8>
+  <cwptext.55581463>去的人不在了</cwptext.55581463>
+  <cwptext.597235d7>一直在做別的（租約逾時）</cwptext.597235d7>
+  <cwptext.9668d0b2>[0] 離破洞外側 [1] 公尺，沒有砲塔掩護</cwptext.9668d0b2>
+  <cwptext.b9171298>船外焊補@[0]</cwptext.b9171298>
+  <cwptext.d08f64d0>沒焊成</cwptext.d08f64d0>
+  <cwptext.d3e6b6ad>船還在動（每秒 [0] 公尺）</cwptext.d3e6b6ad>
+  <cwptext.d553b086>設定關了</cwptext.d553b086>
+  <cwptext.f18217d3>現在沒有人手能出艙</cwptext.f18217d3>
+  <cwptext.f2320ff5>剛試過，稍後再去</cwptext.f2320ff5>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwptext.20ef1d20>從船外焊（現在不行：[0]）</cwptext.20ef1d20>
+  <cwptext.2e60782d>丟泡沫手榴彈（危急時我們才會用）</cwptext.2e60782d>
+  <cwptext.3b1f40a7>離地 [0] 公尺</cwptext.3b1f40a7>
+  <cwptext.421f677d>丟泡沫手榴彈（船上沒有）</cwptext.421f677d>
+  <cwptext.557c7a5e>等水淹到 [0] 公尺深再游上去</cwptext.557c7a5e>
+  <cwptext.6e341f41>從船外焊</cwptext.6e341f41>
+  <cwptext.7359b591>要[0]</cwptext.7359b591>
+  <cwptext.74bce181>丟泡沫手榴彈</cwptext.74bce181>
+  <cwptext.7d49e836>[0]的破洞旁邊有[1]，等它過了再補。</cwptext.7d49e836>
+  <cwptext.94ee3b8e>從牆的另一邊焊</cwptext.94ee3b8e>
+  <cwptext.9c2974e4>[0]的破洞[1]，從地板搆不到。水再淹高一點（約 [2] 秒）就游上去焊，先別去底下站。</cwptext.9c2974e4>
+  <cwptext.c599516c>[0]的破洞[1]，從裡面補不了，先擱著。[2]。</cwptext.c599516c>
+  <cwptext.d10cd774>，或</cwptext.d10cd774>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwptext.55e8e9cd>等</cwptext.55e8e9cd>
+  <cwptext.dd36e569>[0]的破洞我焊不到，先做別的，誰能過去補一下？</cwptext.dd36e569>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwptext.0ad5b9c6>沒帶武器</cwptext.0ad5b9c6>
+  <cwptext.148834e7>裡面</cwptext.148834e7>
+  <cwptext.1aa71751>船上有入侵者</cwptext.1aa71751>
+  <cwptext.2d15976d>[0]的破洞不能再等了，[1]還有[2]，補洞的人需要掩護！</cwptext.2d15976d>
+  <cwptext.8feb11a6>[0]的破洞[1]有[2]，沒有帶武器的人能去，先不補，需要支援！</cwptext.8feb11a6>
+  <cwptext.bb71c51d>[0]的破洞不能再等了，可是[1]有[2]，沒有帶武器的人能去補，需要支援！</cwptext.bb71c51d>
+  <cwptext.ef00dbfa>[0]裡有[1]，我先進去清掉，沒帶武器的先別進來！</cwptext.ef00dbfa>
+  <!-- Domain/Home/HomeMode.cs -->
+  <cwptext.1be2cd76>有狀況</cwptext.1be2cd76>
+  <cwptext.7bee6514>準備出港</cwptext.7bee6514>
+  <cwptext.8a319394>不在家</cwptext.8a319394>
+  <cwptext.f989d978>剛靠港</cwptext.f989d978>
+  <!-- Domain/Home/HomeResponse.cs -->
+  <cwptext.573d1a6e>火</cwptext.573d1a6e>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwptext.03db8091>補庫存</cwptext.03db8091>
+  <cwptext.044908ee>打掃</cwptext.044908ee>
+  <cwptext.168fa14a>送給玩家</cwptext.168fa14a>
+  <cwptext.d3b8912d>拆解箱</cwptext.d3b8912d>
+  <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.d0b51215>可以拿</cwptext.d0b51215>
+  <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.501f37e3>氧氣瓶</cwptext.501f37e3>
+  <cwptext.67aabcbb>備用燃料棒</cwptext.67aabcbb>
+  <cwptext.adef1fdc>哨站燃料</cwptext.adef1fdc>
+  <cwptext.b35b12e0>電池</cwptext.b35b12e0>
+  <cwptext.c3613010>哨站氧氣瓶</cwptext.c3613010>
+  <cwptext.df8c01dc>潛水衣</cwptext.df8c01dc>
+  <cwptext.f995f224>焊槍燃料</cwptext.f995f224>
+  <!-- Domain/Home/WireRules.cs -->
+  <cwptext.4aa22bb1>壞了，或還沒固定好</cwptext.4aa22bb1>
+  <cwptext.4ca53399>已經有電線了，不動別人接的線</cwptext.4ca53399>
+  <cwptext.5749ae16>電池和反應爐怎麼接要你決定</cwptext.5749ae16>
+  <cwptext.5b42f142>哨站裡沒有電線或螺絲起子</cwptext.5b42f142>
+  <cwptext.82654d07>接上去會超載</cwptext.82654d07>
+  <cwptext.8b951404>不是我們哨站裡要接電的裝置</cwptext.8b951404>
+  <cwptext.a29188b5>附近沒有接著電、還有空位的接線盒</cwptext.a29188b5>
+  <cwptext.b6446641>電是從繼電器或電池來的，算不出還剩多少</cwptext.b6446641>
+  <cwptext.cefda7dc>可以接</cwptext.cefda7dc>
+  <cwptext.d8380999>面板鎖著，或伺服器不准改線</cwptext.d8380999>
+  <cwptext.ea85c77f>沒有人的電氣技能夠</cwptext.ea85c77f>
+  <!-- Domain/Machines/BotMachine.cs -->
+  <cwptext.abb86177>船員</cwptext.abb86177>
+  <!-- Domain/Machines/CasualtyMachine.cs -->
+  <cwptext.0a275b6f>觀察中</cwptext.0a275b6f>
+  <cwptext.c90fa142>過不去</cwptext.c90fa142>
+  <!-- Domain/Machines/RescueRunMachine.cs -->
+  <cwptext.6f07864f>等掩護</cwptext.6f07864f>
+  <!-- Domain/Machines/ShipModeMachine.cs -->
+  <cwptext.86936e67>進水</cwptext.86936e67>
+  <!-- Domain/Scheduling/EndCause.cs -->
+  <cwptext.0ca4f865>晚點再做</cwptext.0ca4f865>
+  <cwptext.178e604a>剛才拿了沒去</cwptext.178e604a>
+  <cwptext.1b2dd380>被拒絕</cwptext.1b2dd380>
+  <cwptext.25f003dc>交出去了</cwptext.25f003dc>
+  <cwptext.2a64c1e8>沒出發</cwptext.2a64c1e8>
+  <cwptext.2c30bd57>規則不讓做</cwptext.2c30bd57>
+  <cwptext.36a61a20>倒下或不適合</cwptext.36a61a20>
+  <cwptext.3dcd2601>沒有地方放</cwptext.3dcd2601>
+  <cwptext.3ec0f10a>這種東西一直失敗</cwptext.3ec0f10a>
+  <cwptext.463b2b0a>做完或不需要了</cwptext.463b2b0a>
+  <cwptext.611e7276>卡住沒進展</cwptext.611e7276>
+  <cwptext.636a9c9b>這類工作本回合交給原版</cwptext.636a9c9b>
+  <cwptext.68e48c39>收回（太危險或不該做了）</cwptext.68e48c39>
+  <cwptext.71cee350>按鈕在另一邊</cwptext.71cee350>
+  <cwptext.7db1b138>焊料用完</cwptext.7db1b138>
+  <cwptext.8224ca17>沒有能用的東西，等藥或情況變</cwptext.8224ca17>
+  <cwptext.9be74814>原因未分類</cwptext.9be74814>
+  <cwptext.ab55c766>剛送過彈</cwptext.ab55c766>
+  <cwptext.bb5a92d7>拿不到滅火器</cwptext.bb5a92d7>
+  <cwptext.c36d6d6b>還沒有彈藥，晚點再試</cwptext.c36d6d6b>
+  <cwptext.c7a23813>反射動作（逃生、自救）</cwptext.c7a23813>
+  <cwptext.cc6ede4c>備品不能用</cwptext.cc6ede4c>
+  <cwptext.ce3e6254>別人先拿了</cwptext.ce3e6254>
+  <cwptext.d2ff8e73>做不下去</cwptext.d2ff8e73>
+  <cwptext.d5554811>去做原版認為更急的</cwptext.d5554811>
+  <cwptext.dbcd2ebb>拿東西失敗，先做 CPR</cwptext.dbcd2ebb>
+  <cwptext.eaa602d6>門不讓寫（玩家剛動或不是決定）</cwptext.eaa602d6>
+  <cwptext.f1849e6c>已問過玩家繼電器</cwptext.f1849e6c>
+  <cwptext.f5b80959>現場有敵人或怪物</cwptext.f5b80959>
+  <!-- Domain/Scheduling/Risk.cs -->
+  <cwptext.92f0eafc>太危險：自身風險 [0] 超過上限 [1]</cwptext.92f0eafc>
+  <!-- Domain/Scheduling/RiskParts.cs -->
+  <cwptext.1b8b4eb7>輻射</cwptext.1b8b4eb7>
+  <cwptext.6f88de81>溺水</cwptext.6f88de81>
+  <cwptext.7cb9d8d6>水壓</cwptext.7cb9d8d6>
+  <!-- Domain/Scheduling/Value.cs -->
+  <cwptext.499a1e84>到不了</cwptext.499a1e84>
+  <cwptext.83bd4cbe>來不及</cwptext.83bd4cbe>
+  <cwptext.8cb781e9>已經救不回來，不冒險</cwptext.8cb781e9>
+  <!-- Domain/Scheduling/WorkKey.cs -->
+  <cwptext.0e2ce697>抬人</cwptext.0e2ce697>
+  <cwptext.163ec0ed>收潛水衣</cwptext.163ec0ed>
+  <cwptext.1a2fd44d>自己治療</cwptext.1a2fd44d>
+  <cwptext.20f472a3>求醫</cwptext.20f472a3>
+  <cwptext.43a61641>幫忙拿東西</cwptext.43a61641>
+  <cwptext.64349745>穿潛水衣</cwptext.64349745>
+  <cwptext.6701ba29>差事</cwptext.6701ba29>
+  <cwptext.681d78de>損管任務</cwptext.681d78de>
+  <cwptext.6e94888c>待命</cwptext.6e94888c>
+  <cwptext.88b601a4>救治</cwptext.88b601a4>
+  <cwptext.99cbeae7>母港工作</cwptext.99cbeae7>
+  <cwptext.f4dbb727>掩護</cwptext.f4dbb727>
+  <cwptext.fd812fa0>拖出</cwptext.fd812fa0>
+  <!-- Domain/Supply/SupplyRules.cs -->
+  <cwptext.151535da>上鎖</cwptext.151535da>
+  <cwptext.1ae125d8>另一側</cwptext.1ae125d8>
+  <cwptext.2c873f50>禁用</cwptext.2c873f50>
+  <cwptext.2e189a7a>在別人身上</cwptext.2e189a7a>
+  <cwptext.3b2b1ca7>已有人去拿</cwptext.3b2b1ca7>
+  <cwptext.81ac47e0>船上沒有</cwptext.81ac47e0>
+  <cwptext.919f8172>沒有權限</cwptext.919f8172>
+  <cwptext.98e9bbed>危險源旁</cwptext.98e9bbed>
+  <cwptext.b57efde4>站方</cwptext.b57efde4>
+  <cwptext.bb2cb18c>成品槽</cwptext.bb2cb18c>
+  <cwptext.c3feda0d>壞了或用完</cwptext.c3feda0d>
+  <cwptext.d91cb64a>贓物</cwptext.d91cb64a>
+  <cwptext.e689afdb>留作備量</cwptext.e689afdb>
+  <!-- Duties/Investigation/Investigation.Board.cs -->
+  <cwptext.26c05b20>不在同一艘船</cwptext.26c05b20>
+  <cwptext.3bd5e6af>自己要治療</cwptext.3bd5e6af>
+  <cwptext.3c794e6f>去過了沒看成</cwptext.3c794e6f>
+  <cwptext.66b8a8f5>不知道這條線索</cwptext.66b8a8f5>
+  <cwptext.9749bab1>看過了</cwptext.9749bab1>
+  <cwptext.9dd806dc>醫護不去看聲響</cwptext.9dd806dc>
+  <cwptext.a6d4eade>查看：[0]</cwptext.a6d4eade>
+  <cwptext.e0b76f6f>不在自己船上</cwptext.e0b76f6f>
+  <!-- Duties/Investigation/Investigation.cs -->
+  <cwptext.8b360e59>[0]沒看到火，煙可能是從別處飄過來的。</cwptext.8b360e59>
+  <cwptext.ab88eac7>[0]看過了，沒事。</cwptext.ab88eac7>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwptext.9c901b8a>[0]，你的氧氣瓶[1]，幫你換了一瓶新的！</cwptext.9c901b8a>
+  <cwptext.ee0c349c>我的氧氣只剩 [0]%，也沒有備用瓶了，撐不久！</cwptext.ee0c349c>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwptext.163a098d>[0] 倒下了，[1]，我先把人拖回船！掩護我！</cwptext.163a098d>
+  <cwptext.852ce91d>沒有人能擋</cwptext.852ce91d>
+  <cwptext.8f25a8b3>清了 [0] 秒還有敵人</cwptext.8f25a8b3>
+  <cwptext.ae12b959>傷患撐不久</cwptext.ae12b959>
+  <cwptext.b419f061>敵人太多（[0] 隻）</cwptext.b419f061>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwptext.3e725f1d>收到！我當[0]，先去拿裝備。</cwptext.3e725f1d>
+  <cwptext.55acccab>[0]，我跟著你（[1]）。</cwptext.55acccab>
+  <cwptext.6cef4074>回到船上了，我把帶回來的 [0] 件東西放好。</cwptext.6cef4074>
+  <cwptext.9bb4f878>（船上沒有或拿不到：[0]）</cwptext.9bb4f878>
+  <cwptext.e61caca0>[0]，[1]準備好了[2]，你出艙時我就跟上。</cwptext.e61caca0>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwptext.11c45078>[0]，我卡在[1]出不去，正在想辦法！</cwptext.11c45078>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwptext.f3ca59e6>[0]，我找不到能用的潛水衣，沒辦法跟你出去！</cwptext.f3ca59e6>
+  <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
+  <cwptext.1ce98c90>[0] 名敵人（最近的是[1]）</cwptext.1ce98c90>
+  <cwptext.26f942fd>牠們走了</cwptext.26f942fd>
+  <cwptext.2bcde0d1>[0]好像有東西，太暗看不清楚，先不開火。有燈照一下那邊！</cwptext.2bcde0d1>
+  <cwptext.3e5b76e9>附近安全了，[0]。</cwptext.3e5b76e9>
+  <cwptext.421e74a1>解決了 [0]</cwptext.421e74a1>
+  <cwptext.42e5896c>我打[0]的 [1]！</cwptext.42e5896c>
+  <cwptext.7432e1e5>[0] [1] 公尺</cwptext.7432e1e5>
+  <cwptext.efd18bc7>，衝著我們來</cwptext.efd18bc7>
+  <cwptext.f45af79a>[0]有 [1][2]，開火！</cwptext.f45af79a>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwptext.5ba93288>[0]，[1] 倒下了，我先把他拖回船上！</cwptext.5ba93288>
+  <cwptext.93ae1c55>[0] 倒下了，我把他拖回船上！</cwptext.93ae1c55>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwptext.1f2063a2>[0] 的彈藥</cwptext.1f2063a2>
+  <cwptext.45bb98a6>背包（[0]）</cwptext.45bb98a6>
+  <cwptext.730279a2>切割器</cwptext.730279a2>
+  <cwptext.9de8de06>[0] 的[1]</cwptext.9de8de06>
+  <cwptext.b40e884c>[0] 備用的[1]</cwptext.b40e884c>
+  <cwptext.b46b080c>推進器</cwptext.b46b080c>
+  <cwptext.bd921015>備用氧氣瓶</cwptext.bd921015>
+  <cwptext.f284c782>潛水裝的氧氣瓶</cwptext.f284c782>
+  <!-- Escort/Objective/AIObjectiveEscort.Lights.cs -->
+  <cwptext.4eadea72>燈</cwptext.4eadea72>
+  <cwptext.4f912932>手電筒</cwptext.4f912932>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwptext.1d27e3f0>[0]，我的背包滿了，撿不下了。</cwptext.1d27e3f0>
+  <!-- Escort/Objective/AIObjectiveEscort.Space.cs -->
+  <cwptext.80f9023f>背包滿了，旁邊的礦我裝不下了。要我搬回船上，請用「採礦」指令。</cwptext.80f9023f>
+  <cwptext.b5fc8378>我沒有切割器，礦沒辦法幫忙採，植物我可以徒手採。</cwptext.b5fc8378>
+  <cwptext.bd6e0d11>我的[0]沒有[1]了，沒辦法採礦。</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwptext.0172b725>[0]中了麻痹毒，[1]隊上沒有解藥，船在 [2] 公尺外，現在回船！</cwptext.0172b725>
+  <cwptext.0b79b8d9>小心！[0]有 [1]！</cwptext.0b79b8d9>
+  <cwptext.679243b9>注意！[0] 在 [1] 公尺外，太大隻了，別靠近，必要時撤回船上。</cwptext.679243b9>
+  <cwptext.8de82bc8>傷勢惡化</cwptext.8de82bc8>
+  <cwptext.db869662>，約 [0] 秒後昏迷</cwptext.db869662>
+  <cwptext.dc0144fc>約 [0] 秒後就動不了，</cwptext.dc0144fc>
+  <cwptext.f4d17550>[0] 撐不住了（[1][2]），這裡沒有能治的，船在 [3] 公尺外：現在回船！倒下的話我拖他。</cwptext.f4d17550>
+  <!-- Escort/Order/Escort.Patches.cs -->
+  <cwptext.3d496446>收到，我先回船上。</cwptext.3d496446>
+  <!-- Escort/Order/Escort.Reinforce.cs -->
+  <cwptext.aac94e54>護衛</cwptext.aac94e54>
+  <cwptext.ff7107cc>增援@[0]</cwptext.ff7107cc>
+  <!-- Escort/Order/Escort.Sortie.cs -->
+  <cwptext.5d6d6c7b>已經在護衛別人</cwptext.5d6d6c7b>
+  <cwptext.62852290>沒有能穿的潛水衣</cwptext.62852290>
+  <cwptext.6f01473d>增援 → [0]</cwptext.6f01473d>
+  <cwptext.92aa966b>船上至少留 [0] 人</cwptext.92aa966b>
+  <cwptext.fbd3c93a>不是這個人的護衛</cwptext.fbd3c93a>
+  <!-- Escort/Order/Escort.cs -->
+  <cwptext.6ce2e752>只剩 [0]%</cwptext.6ce2e752>
+  <cwptext.798cc8cb>助手</cwptext.798cc8cb>
+  <cwptext.aff8ee51>空了（或沒裝氧氣瓶）</cwptext.aff8ee51>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwptext.54a8c00b>需要有人幫忙</cwptext.54a8c00b>
+  <cwptext.8061c35b>[0]外面的門開著，裡面的門就不會開，我出不去！請從外面把 [1] 關上！</cwptext.8061c35b>
+  <cwptext.a85e9f73>[0]裡面的門打不開，[1]，我還在[2]！</cwptext.a85e9f73>
+  <cwptext.ec2b393b>正在切開</cwptext.ec2b393b>
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwptext.051e213d>注意！[0]有不明的輻射來源，先別靠近！</cwptext.051e213d>
+  <cwptext.08440b1f>請放進 [0]，或丟出船外、拆解！</cwptext.08440b1f>
+  <cwptext.12f7a922>[0] 身上</cwptext.12f7a922>
+  <cwptext.3d77bad7>注意！[0]的[1]會讓 [2] 公尺內的人得到[3]（隔著櫃子、箱子也一樣）：[4]</cwptext.3d77bad7>
+  <cwptext.6f50e828>請把它拆解或丟出船外！</cwptext.6f50e828>
+  <cwptext.a5b0c88f>不明的輻射來源</cwptext.a5b0c88f>
+  <cwptext.b13509ad>[0] [1] 裡</cwptext.b13509ad>
+  <cwptext.b8e67664>注意！[0]的[1]一直在放輻射（[2] 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！</cwptext.b8e67664>
+  <cwptext.c568cbb9>輻射病</cwptext.c568cbb9>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.81f1ca25>[0]，[1]有[2]，我過不去，在這裡等你！</cwptext.81f1ca25>
+  <cwptext.c1673a51>再下去我的潛水衣會撐不住（最多 [0] 公尺），我在這裡等你。</cwptext.c1673a51>
+  <cwptext.dab6c9f5>這裡[0]，我先退出去！</cwptext.dab6c9f5>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwptext.133382b3>不明的危險（[0]）</cwptext.133382b3>
+  <cwptext.2b50ec4a>起火</cwptext.2b50ec4a>
+  <cwptext.532eeb3c>致命水壓</cwptext.532eeb3c>
+  <cwptext.b5ef82e3>會放電的[0]</cwptext.b5ef82e3>
+  <cwptext.b758bcb2>小心！[0]有[1]，別靠近！</cwptext.b758bcb2>
+  <cwptext.d28d3d5e>會自動開火的[0]</cwptext.d28d3d5e>
+  <cwptext.d3e49f3f>注意，[0]有[1]，別待太久。</cwptext.d3e49f3f>
+  <!-- Exploration/Hazards/Hazards.Emitters.cs -->
+  <cwptext.7ddbd3b6>[0]的 [1]</cwptext.7ddbd3b6>
+  <cwptext.fa5b2aeb>[0]（經由 [1]）</cwptext.fa5b2aeb>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwptext.641763f9>小心！[0]在這裡被[1]弄傷了[2]，大家繞開。</cwptext.641763f9>
+  <cwptext.853247c4>（離船 [0] 公尺，[1]方）</cwptext.853247c4>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwptext.1e308b1a>沒有值得拿的東西</cwptext.1e308b1a>
+  <cwptext.21fe395f>還差：[0]。</cwptext.21fe395f>
+  <cwptext.324a21bc>都正常了！</cwptext.324a21bc>
+  <cwptext.5666aa5e>我還沒到那裡，先帶我過去再下指令</cwptext.5666aa5e>
+  <cwptext.5b46f3e7>、放了 [0] 支燃料棒</cwptext.5b46f3e7>
+  <cwptext.aa703022>要站在沉船、遺跡、信標站或站點裡下這個指令</cwptext.aa703022>
+  <cwptext.b3223280>，[0] 件帶不走（[1]）</cwptext.b3223280>
+  <cwptext.b866de81>這裡不是信標站，不用修</cwptext.b866de81>
+  <cwptext.cd0ea834>修好 [0] 個設備、補了 [1] 個洞[2]。[3]</cwptext.cd0ea834>
+  <cwptext.d264d314>我離開那裡了</cwptext.d264d314>
+  <cwptext.dcc3f80f>拿了 [0] 件（[1][2]，約值 [3]）</cwptext.dcc3f80f>
+  <cwptext.dfbb60da>[0]搜完了，[1][2]。</cwptext.dfbb60da>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwptext.0839350e>聲納沒有電</cwptext.0839350e>
+  <cwptext.0d90061f>反應爐沒有燃料棒</cwptext.0d90061f>
+  <cwptext.1a3e2d68>反應爐還沒啟動</cwptext.1a3e2d68>
+  <cwptext.220b0b5a>[0] 條電線沒接好</cwptext.220b0b5a>
+  <cwptext.510807d7>[0] 個設備還壞著</cwptext.510807d7>
+  <cwptext.8fa3cf61>還有 [0] 個破洞</cwptext.8fa3cf61>
+  <cwptext.e25c0f6f>聲納要切到主動模式</cwptext.e25c0f6f>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwptext.2c98cabe>[0]，我的氧氣再不走就回不去了，我先回船換瓶再來！</cwptext.2c98cabe>
+  <cwptext.33a28d13>[0]，[1]最多再待 [2] 秒，就要回頭了。</cwptext.33a28d13>
+  <cwptext.40c53dd8>我的氧氣</cwptext.40c53dd8>
+  <cwptext.6e6322ea>你的氧氣</cwptext.6e6322ea>
+  <cwptext.99096ee6>[0]，我們都沒子彈了，該撤了！</cwptext.99096ee6>
+  <cwptext.d92c05cf>[0]，我沒子彈了！</cwptext.d92c05cf>
+  <cwptext.f9cb01ca>[0]，[1]只夠回船了，現在就回頭吧！</cwptext.f9cb01ca>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwptext.388d78d4>[0]打不開，[1]。能不能從你那邊打開，或回來帶路？</cwptext.388d78d4>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwptext.401b29fa>玩家要求</cwptext.401b29fa>
+  <!-- Foundation/Profiles/GearEntry.cs -->
+  <cwptext.8fd0fdb6>[0]等（治 [1]）</cwptext.8fd0fdb6>
+  <cwptext.db88e6ca>藥品</cwptext.db88e6ca>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwptext.ef325924>拿不到能用的潛水衣</cwptext.ef325924>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.3b9a08e0>[0][1]，我先不採了。</cwptext.3b9a08e0>
+  <cwptext.574279f1>[0]東西搬完了，收好 [1] 件。</cwptext.574279f1>
+  <cwptext.b9b3e2cf>[0]礦採完了，採下 [1] 個，收好 [2] 件。</cwptext.b9b3e2cf>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwptext.31c32b25>氧氣剩 [0]%</cwptext.31c32b25>
+  <cwptext.4cc09660>礦</cwptext.4cc09660>
+  <cwptext.7dfeb971>好，不等了，我現在就出去。</cwptext.7dfeb971>
+  <cwptext.93ae5b11>礦和植物</cwptext.93ae5b11>
+  <cwptext.b010e51e>好，我去採[0]的[1]。</cwptext.b010e51e>
+  <cwptext.ef9bf7b6>[0]沒有看到礦。</cwptext.ef9bf7b6>
+  <cwptext.ff555464>植物</cwptext.ff555464>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwptext.4e3d71b9>身上沒有切割器</cwptext.4e3d71b9>
+  <cwptext.772b779c>[0] 的[1]用完了</cwptext.772b779c>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwptext.7e80988a>切割器在 [0] 身上，沒借到</cwptext.7e80988a>
+  <cwptext.8652d20f>氧氣只剩 [0]%，船上沒有滿的氧氣瓶</cwptext.8652d20f>
+  <cwptext.c62f3fa9>[0]，我先採不用工具的植物。</cwptext.c62f3fa9>
+  <cwptext.e9d9baf3>船上沒有能用的切割器</cwptext.e9d9baf3>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwptext.35c6252b>去</cwptext.35c6252b>
+  <cwptext.3863d8e2>外面一直不安全（[0]），等了 [1] 次</cwptext.3863d8e2>
+  <cwptext.41172010>[0][1]，我先回船上。</cwptext.41172010>
+  <cwptext.7a573017>回去採</cwptext.7a573017>
+  <cwptext.a7691a0f>[0]，我先[1]等，每 [2] 秒看一次。要我馬上[3]，就再下一次同樣的採礦指令。</cwptext.a7691a0f>
+  <cwptext.d6a93e99>，砲塔掩護不到</cwptext.d6a93e99>
+  <cwptext.f3395cc3>[0]，砲塔掩護不到</cwptext.f3395cc3>
+  <cwptext.fb48a82e>出口和採集點</cwptext.fb48a82e>
+  <cwptext.ffffdf32>回船上</cwptext.ffffdf32>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwptext.2c31bf59>潛水裝氧氣只剩 [0]%</cwptext.2c31bf59>
+  <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwptext.311bd697>好，我把這 [0] 個[1]搬回船上。</cwptext.311bd697>
+  <cwptext.58b09386>好，我把[0]搬回船上。</cwptext.58b09386>
+  <cwptext.b5e426d6>搬運</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Mining.Threats.cs -->
+  <cwptext.c78427bd>[0] 離[1] [2] 公尺</cwptext.c78427bd>
+  <!-- Hauling/Mining/Mining.cs -->
+  <cwptext.db53bf3b>[0]附近 [1] 公尺內</cwptext.db53bf3b>
+  <cwptext.fc132009>潛艇周圍 [0] 公尺內</cwptext.fc132009>
+  <!-- Integrations/Neurotrauma/NtBridge.cs -->
+  <cwptext.02fb2eab>Neurotrauma 還沒登記這個人</cwptext.02fb2eab>
+  <cwptext.0d38222f>例外：[0]</cwptext.0d38222f>
+  <cwptext.ac62a0cd>Neurotrauma 沒有 [0] 的程式</cwptext.ac62a0cd>
+  <cwptext.c09dae34>Neurotrauma 的版本不同（找不到手術包的呼叫方式）</cwptext.c09dae34>
+  <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
+  <cwptext.3f7c9b6c>東西在的櫃子打不開</cwptext.3f7c9b6c>
+  <cwptext.4901ccae>手上或身上不方便</cwptext.4901ccae>
+  <cwptext.6cb72408>剛才走不到箱子</cwptext.6cb72408>
+  <cwptext.83549b49>打不開 [0]</cwptext.83549b49>
+  <cwptext.c2ab79c7>剛才走不到 [0]</cwptext.c2ab79c7>
+  <cwptext.e1f31dac>大批搬運：[0]</cwptext.e1f31dac>
+  <cwptext.e50cc9fc>大批[0]</cwptext.e50cc9fc>
+  <!-- Logistics/BulkHaul/BulkHaul.cs -->
+  <cwptext.0c8d32e4>，[0] 件等充</cwptext.0c8d32e4>
+  <cwptext.0fc45347>等有空的人</cwptext.0fc45347>
+  <cwptext.14b4ef20>等機器空出來</cwptext.14b4ef20>
+  <cwptext.35fd831f>空罐：[0]（[1]）</cwptext.35fd831f>
+  <cwptext.906632cd>空罐：[0] 用[1]搬 [2]</cwptext.906632cd>
+  <cwptext.a47cad92>空罐：[0] 件等充（這裡沒有會充的架子：裝一個，或帶回船上充）、用完的燃料棒 [1]；不留的放進拆解箱，船員會整箱拿去拆</cwptext.a47cad92>
+  <cwptext.a6b5f1c7>[0]，剩把箱子放回去</cwptext.a6b5f1c7>
+  <cwptext.ac4085dd>空罐：[0] 件要回收[1]</cwptext.ac4085dd>
+  <cwptext.c946ea54>試了 [0] 次都沒做成</cwptext.c946ea54>
+  <cwptext.ddca9263>要出港了</cwptext.ddca9263>
+  <cwptext.e42f2550>[0]，還有 [1] 件 → [2]</cwptext.e42f2550>
+  <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
+  <cwptext.36c983fc>[0] 一直在火焰的路上</cwptext.36c983fc>
+  <cwptext.3c044f3a>沒有人掩護，這把工具會起火</cwptext.3c044f3a>
+  <cwptext.427207da>火焰開著 [0] 秒，蟲巢沒變小（[1]）</cwptext.427207da>
+  <cwptext.5fa99acd>沒有人掩護，房間裡有害蟲</cwptext.5fa99acd>
+  <cwptext.827b3ed5>[0] 夠不到通風口（還差 [1] 公尺，或中間有東西）</cwptext.827b3ed5>
+  <cwptext.92857d5b>通風口不在了</cwptext.92857d5b>
+  <!-- Logistics/Cleaning/AIObjectiveCleanRoom.cs -->
+  <cwptext.628b25ce>沒有能用的清潔劑</cwptext.628b25ce>
+  <!-- Logistics/Cleaning/AIObjectiveHouseTool.cs -->
+  <cwptext.3beb919c>拿不到要裝的東西</cwptext.3beb919c>
+  <cwptext.47061ff7>裝不進 [0]</cwptext.47061ff7>
+  <cwptext.5379befd>[0] 裝不了</cwptext.5379befd>
+  <cwptext.5e6ad971>走不進 [0]</cwptext.5e6ad971>
+  <cwptext.8fca1009>程式出錯</cwptext.8fca1009>
+  <cwptext.e2a944f9>沒有能裝的了</cwptext.e2a944f9>
+  <cwptext.e57b1ea8>工具不見了</cwptext.e57b1ea8>
+  <cwptext.f7c419ad>[0] 被 [1] 拿走了</cwptext.f7c419ad>
+  <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
+  <cwptext.9a000833>哨站的 [0] 去打掃了</cwptext.9a000833>
+  <cwptext.aeafd107>打掃：[0]</cwptext.aeafd107>
+  <cwptext.e28f84c8>不在家了</cwptext.e28f84c8>
+  <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
+  <cwptext.0e01b361>製作</cwptext.0e01b361>
+  <cwptext.3ef0c682>一瓶都沒有</cwptext.3ef0c682>
+  <cwptext.4622bb9b>有一個在別人手上、鎖著或裝著油漆，等它空出來</cwptext.4622bb9b>
+  <cwptext.65bda05d>[0] 排進庫存目標</cwptext.65bda05d>
+  <cwptext.6aac1c8d>沒有能用的清潔劑（[0]）</cwptext.6aac1c8d>
+  <cwptext.7647709d>[0]：船上 [1] 瓶、要留 [2]，哨站 [3] 瓶、要留 [4]</cwptext.7647709d>
+  <cwptext.77cf58d5>[0] 排進[1]了</cwptext.77cf58d5>
+  <cwptext.9f0f86d0>要你買一個</cwptext.9f0f86d0>
+  <cwptext.a42c296a>[0]（打掃用）</cwptext.a42c296a>
+  <cwptext.c1ce4634>噴灑器裝著油漆</cwptext.c1ce4634>
+  <cwptext.d021d747>要你買或做一個 [0][1]</cwptext.d021d747>
+  <cwptext.ea9a82d2>沒有噴灑器</cwptext.ea9a82d2>
+  <!-- Logistics/Cleaning/Cleaning.cs -->
+  <cwptext.3385769c>，會再髒</cwptext.3385769c>
+  <cwptext.42609bd4>髒的房間 [0] 間（[1]）：bot 夠得到的都掃了，剩的夠不到或在油漆上，要的話請自己清</cwptext.42609bd4>
+  <cwptext.52aaf19b>房間裡有敵人</cwptext.52aaf19b>
+  <cwptext.6060131a>[0]：有空的人會去</cwptext.6060131a>
+  <cwptext.8e7f79ca>打掃關著</cwptext.8e7f79ca>
+  <cwptext.9c075af1>[0]：[1] 在打掃</cwptext.9c075af1>
+  <cwptext.9f0a49a8>，通風口會長蟲巢</cwptext.9f0a49a8>
+  <cwptext.a7bb6abd>房間失火</cwptext.a7bb6abd>
+  <cwptext.d39e3e4c>[0] [1]（門檻 [2][3][4]）</cwptext.d39e3e4c>
+  <cwptext.ded470b6>哨站警戒中</cwptext.ded470b6>
+  <cwptext.ebc84bd2>[0]：剛試過沒成，[1] 分鐘內再試，急的話請自己掃</cwptext.ebc84bd2>
+  <cwptext.f87afdce>房間不在了</cwptext.f87afdce>
+  <cwptext.fa77482a>房間淹水</cwptext.fa77482a>
+  <cwptext.faef2a8b>髒的房間 [0] 間，最髒 [1]</cwptext.faef2a8b>
+  <!-- Logistics/Cleaning/Nests.Board.cs -->
+  <cwptext.1f48c660>掩護燒蟲巢</cwptext.1f48c660>
+  <cwptext.47195c22>在掩護</cwptext.47195c22>
+  <cwptext.4b3110fa>自己在燒</cwptext.4b3110fa>
+  <cwptext.4b4e0926>燒蟲巢</cwptext.4b4e0926>
+  <cwptext.5f3f7ebf>燒蟲巢：[0]</cwptext.5f3f7ebf>
+  <cwptext.8cd60f95>別人在掩護</cwptext.8cd60f95>
+  <cwptext.b14133a2>別人在燒</cwptext.b14133a2>
+  <cwptext.c4ec2a8f>太久了</cwptext.c4ec2a8f>
+  <cwptext.fbf6a5dd>掩護燒蟲巢：[0]</cwptext.fbf6a5dd>
+  <!-- Logistics/Cleaning/Nests.Tools.cs -->
+  <cwptext.1ffc4adf>旁邊有會爆炸的 [0]，請先搬走</cwptext.1ffc4adf>
+  <cwptext.4b58e227>沒有能噴火的工具（焊槍、噴火器）</cwptext.4b58e227>
+  <cwptext.a446379f>手不夠穩，燒的比長的慢</cwptext.a446379f>
+  <cwptext.fa111a1c>沒有能噴火的工具（焊槍、噴火器），請買或做一把</cwptext.fa111a1c>
+  <!-- Logistics/Cleaning/Nests.cs -->
+  <cwptext.1093f6c0>[0]：[1] 去燒了[2]</cwptext.1093f6c0>
+  <cwptext.19106e87>等有空、帶武器的人</cwptext.19106e87>
+  <cwptext.3e512820>蟲巢 [0] 個，[1] 的通風口長到 [2]</cwptext.3e512820>
+  <cwptext.40bd7688>清蟲巢關著</cwptext.40bd7688>
+  <cwptext.979cd960>，[0] 掩護</cwptext.979cd960>
+  <cwptext.e1392175>試了 [0] 次沒成（[1]）</cwptext.e1392175>
+  <!-- Logistics/CombatGear/CombatGear.Board.cs -->
+  <cwptext.bc9b0d7c>不是這個人的護甲</cwptext.bc9b0d7c>
+  <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
+  <cwptext.2cce6417>在 [0] 身上</cwptext.2cce6417>
+  <cwptext.537bae9a>戰備：穿回[0]</cwptext.537bae9a>
+  <cwptext.5a7ea5d6>倒下</cwptext.5a7ea5d6>
+  <cwptext.65afa5e9>有玩家命令</cwptext.65afa5e9>
+  <cwptext.a6e45eb1>戰備：換回[0]</cwptext.a6e45eb1>
+  <cwptext.c31a2d19>戰備：[0]放回[1]</cwptext.c31a2d19>
+  <!-- Logistics/CombatGear/CombatGear.Return.cs -->
+  <cwptext.04650d1d>戰備：[0]→[1]</cwptext.04650d1d>
+  <cwptext.aa0a6e8d>戰備：[0]送回[1]</cwptext.aa0a6e8d>
+  <!-- Logistics/CombatGear/CombatGear.Trip.cs -->
+  <cwptext.693ab13b>被叫走</cwptext.693ab13b>
+  <cwptext.a62e90ce>戰備：穿[0]</cwptext.a62e90ce>
+  <!-- Logistics/Departure/Departure.Home.cs -->
+  <cwptext.2ea99d55>換氧氣瓶</cwptext.2ea99d55>
+  <cwptext.95de8f00>帶上船[0]</cwptext.95de8f00>
+  <cwptext.e5e9da14>留下[0]</cwptext.e5e9da14>
+  <!-- Logistics/Departure/Departure.Machine.cs -->
+  <cwptext.1799e4a8>離港了</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Steps.cs -->
+  <cwptext.0d85b9da>通海的門開著（[0]），已派人去關</cwptext.0d85b9da>
+  <cwptext.51fe9157>船殼破洞 [0] 個</cwptext.51fe9157>
+  <cwptext.7d114b1f>昏迷：[0]</cwptext.7d114b1f>
+  <cwptext.8d5dae6b>[0]（在站裡，已叫回）</cwptext.8d5dae6b>
+  <cwptext.953f9150>站裡有破洞或淹水：留守的居民會受影響</cwptext.953f9150>
+  <cwptext.aa27f2da>淹水：[0]</cwptext.aa27f2da>
+  <cwptext.b82fd71c>站裡有火：留守的居民會受影響</cwptext.b82fd71c>
+  <cwptext.ba284415>受傷：[0]</cwptext.ba284415>
+  <cwptext.cfb7d803>電池只剩 [0]%（[1] 顆）</cwptext.cfb7d803>
+  <cwptext.e03cf301>船上有火</cwptext.e03cf301>
+  <cwptext.e682dfb2>還沒上船：[0][1][2]</cwptext.e682dfb2>
+  <cwptext.f5a0c623>[0]關著</cwptext.f5a0c623>
+  <cwptext.f7cd04c7>通海的門壞了（[0]）</cwptext.f7cd04c7>
+  <!-- Logistics/Departure/Departure.cs -->
+  <cwptext.2a33dd9b>出航前檢查：可以出發。[0]。[1]</cwptext.2a33dd9b>
+  <cwptext.2b02fe10>出航前檢查，先不要開船！[0]。[1]</cwptext.2b02fe10>
+  <cwptext.32cd6092>先處理：[0]</cwptext.32cd6092>
+  <cwptext.4966b63b>[0]注意：[1]</cwptext.4966b63b>
+  <cwptext.4d491ab3>都安全</cwptext.4d491ab3>
+  <cwptext.a1cf56e5>出航前檢查：都安全，可以出發。[0]</cwptext.a1cf56e5>
+  <cwptext.eb60047e>[0]（太少）</cwptext.eb60047e>
+  <!-- Logistics/Departure/Readiness.Devices.cs -->
+  <cwptext.5aa4465a>整修：</cwptext.5aa4465a>
+  <cwptext.c8f9513c>[0][1]（低於 [2]%）</cwptext.c8f9513c>
+  <!-- Logistics/Departure/Readiness.Home.cs -->
+  <cwptext.3a5c4114>哨站[0] [1]/[2]</cwptext.3a5c4114>
+  <cwptext.599ce29b>（在搬 [0]）</cwptext.599ce29b>
+  <cwptext.84c4db66> 等 [0] 項</cwptext.84c4db66>
+  <cwptext.9c3aa020>哨站[0] [1]/[2]（[3]）</cwptext.9c3aa020>
+  <cwptext.a7a851bc>家裡補不到：[0][1]</cwptext.a7a851bc>
+  <cwptext.bc42bb4b>（正在做 [0]）</cwptext.bc42bb4b>
+  <cwptext.c75be605>補給中：[0][1]</cwptext.c75be605>
+  <!-- Logistics/Departure/Readiness.cs -->
+  <cwptext.0d78efb6>抗生素（防畫皮）</cwptext.0d78efb6>
+  <cwptext.2e412404>待修：[0][1]</cwptext.2e412404>
+  <cwptext.58867d67>出港前整備：都齊了。[0]。</cwptext.58867d67>
+  <cwptext.5fc9a9f0>治 [0] 的藥</cwptext.5fc9a9f0>
+  <cwptext.704fc9ec>止痛（嗎啡等）</cwptext.704fc9ec>
+  <cwptext.76126db2>止血（繃帶等）</cwptext.76126db2>
+  <cwptext.8a29a2bb>醫療用品一個都沒有：[0][1]</cwptext.8a29a2bb>
+  <cwptext.a177f412>船上沒有：[0][1]</cwptext.a177f412>
+  <cwptext.bb8ea342>（太少，要 [0] 分鐘以上）</cwptext.bb8ea342>
+  <cwptext.d477e40a>出港前整備：[0]。[1]。</cwptext.d477e40a>
+  <cwptext.dca83d4f>砲彈：[0]</cwptext.dca83d4f>
+  <cwptext.e8307dd8>氧氣瓶（半瓶以上）</cwptext.e8307dd8>
+  <cwptext.f224bd95>[0]（都穿在 [1] 身上）</cwptext.f224bd95>
+  <!-- Logistics/DivingGear/DivingGear.Board.cs -->
+  <cwptext.e956e835>守著砲位</cwptext.e956e835>
+  <cwptext.fc09d7de>戴潛水面罩</cwptext.fc09d7de>
+  <!-- Logistics/DivingGear/DivingGear.Stowing.cs -->
+  <cwptext.6d2f57ba>用不到潛水衣了，我先收回[0]。</cwptext.6d2f57ba>
+  <cwptext.7cfd8d12>收[0]</cwptext.7cfd8d12>
+  <!-- Logistics/DivingGear/DivingGear.Suiting.cs -->
+  <cwptext.20dc5926>一帶快淹滿</cwptext.20dc5926>
+  <cwptext.35e2e39c>[0]，我先去穿[1][2]。</cwptext.35e2e39c>
+  <cwptext.5dcdc557>[0]的氧氣剩 [1]%，[2]。</cwptext.5dcdc557>
+  <cwptext.5ffdf9df>潛水衣不夠（[0] 件給 [1] 人）：[2]，[3] 改戴面罩。</cwptext.5ffdf9df>
+  <cwptext.696a98b7>船上沒有空的潛水衣</cwptext.696a98b7>
+  <cwptext.a7b22163>（潛水衣不夠，先讓給別人）</cwptext.a7b22163>
+  <cwptext.bd471626>有破洞進水</cwptext.bd471626>
+  <cwptext.c1894211>（拿不到潛水衣）</cwptext.c1894211>
+  <cwptext.c915c324>潛水面罩</cwptext.c915c324>
+  <cwptext.caa702c8>哨站有人的地方在進水</cwptext.caa702c8>
+  <cwptext.d4c15260>先去換氧氣瓶</cwptext.d4c15260>
+  <cwptext.f62720c1>用身上的備用瓶</cwptext.f62720c1>
+  <cwptext.fe9518f5>[0] 先穿</cwptext.fe9518f5>
+  <!-- Logistics/DivingGear/SuitRun.cs -->
+  <cwptext.89e3eb5d>拿不到</cwptext.89e3eb5d>
+  <!-- Logistics/Empties/AIObjectiveShelfSwap.cs -->
+  <cwptext.784fbbce>東西不見了</cwptext.784fbbce>
+  <!-- Logistics/Empties/Empties.Bin.cs -->
+  <cwptext.6bae1a3f>[0] 打不開空罐箱 [1]</cwptext.6bae1a3f>
+  <cwptext.a79d6d26>[0]沒有能當空罐箱的一般櫃子</cwptext.a79d6d26>
+  <cwptext.c9680e91>空罐箱是另一處的</cwptext.c9680e91>
+  <cwptext.d4a5ecc5>已經在空罐箱裡</cwptext.d4a5ecc5>
+  <cwptext.ec076067>空罐箱 [0] 滿了或放不進</cwptext.ec076067>
+  <cwptext.ef2f0831>[0] 剛才走不到空罐箱 [1]</cwptext.ef2f0831>
+  <!-- Logistics/Empties/Empties.Board.cs -->
+  <cwptext.43e55ebd>空罐：[0]</cwptext.43e55ebd>
+  <cwptext.5fcfb966>只給帶著的人</cwptext.5fcfb966>
+  <cwptext.8adcc5a0>回收好的</cwptext.8adcc5a0>
+  <!-- Logistics/Empties/Empties.Classify.cs -->
+  <cwptext.e03737b2>不是空罐</cwptext.e03737b2>
+  <!-- Logistics/Empties/Empties.Plan.cs -->
+  <cwptext.061718b9>要開船了，不拿到另一處充</cwptext.061718b9>
+  <cwptext.0f438589>[0]有會充的架子，收納的歸位會送過去</cwptext.0f438589>
+  <cwptext.3e5a6ff8>拆了也拿不到東西</cwptext.3e5a6ff8>
+  <cwptext.46f011e1>[0]沒有會充的架子</cwptext.46f011e1>
+  <cwptext.522764bd>，另一處會充的架子也滿了（或現在不能去）</cwptext.522764bd>
+  <cwptext.54f05c34>還夠（[0]% 以下才專程去充）</cwptext.54f05c34>
+  <cwptext.5b26670f>合成機回收</cwptext.5b26670f>
+  <cwptext.5c3096de>（cross="false"，不到另一處充）</cwptext.5c3096de>
+  <cwptext.7d37bb68>[0]沒有會[1]的架子</cwptext.7d37bb68>
+  <cwptext.802a5a1d>[0]的架子都滿了，換一個充好的下來</cwptext.802a5a1d>
+  <cwptext.80d4087d>[0]會充的架子都滿了或走不到</cwptext.80d4087d>
+  <cwptext.84e31b7d>[0]，原地等</cwptext.84e31b7d>
+  <cwptext.90ef09e4>充氣</cwptext.90ef09e4>
+  <cwptext.b5524e63>是哨站的，不拆</cwptext.b5524e63>
+  <cwptext.b6eee4a1>拆解機在忙、沒電或沒有</cwptext.b6eee4a1>
+  <cwptext.c42bc4e4>拆解機</cwptext.c42bc4e4>
+  <cwptext.c51aa842>有人在用拆解機</cwptext.c51aa842>
+  <cwptext.dd1c06aa>正在架子上充</cwptext.dd1c06aa>
+  <!-- Logistics/Empties/Empties.Recycle.cs -->
+  <cwptext.23d6b9a9>這一件不合配方</cwptext.23d6b9a9>
+  <cwptext.2a95828a>拿不到（鎖著或不是我們的）</cwptext.2a95828a>
+  <cwptext.366c681b>合成機：[0]</cwptext.366c681b>
+  <cwptext.3a1cb88a>用完的那件</cwptext.3a1cb88a>
+  <cwptext.3c03e1e7>現在不能做</cwptext.3c03e1e7>
+  <cwptext.5e426a60>是哨站的東西（不拿來回收）</cwptext.5e426a60>
+  <cwptext.6da50f12>[0]（船上多的）</cwptext.6da50f12>
+  <cwptext.b56d6062>[0]×[1]（船上多的）</cwptext.b56d6062>
+  <cwptext.b79366f2>沒有回收配方</cwptext.b79366f2>
+  <cwptext.f739f5e0>缺 [0]</cwptext.f739f5e0>
+  <cwptext.fd7d465c>被別的工作預訂了</cwptext.fd7d465c>
+  <!-- Logistics/Empties/Empties.Routine.cs -->
+  <cwptext.b84e23c7>哨站：[0]</cwptext.b84e23c7>
+  <!-- Logistics/Empties/Empties.Trips.cs -->
+  <cwptext.049bb935>等拆解</cwptext.049bb935>
+  <cwptext.124e8f2f>[0] 把 [1]（[2]）放上 [3] [4]</cwptext.124e8f2f>
+  <cwptext.16337d1d>跨處充[0]</cwptext.16337d1d>
+  <cwptext.19486fd1>等有架子充</cwptext.19486fd1>
+  <cwptext.4d8bea43>[0]的 [1] 拿到[2]的架子[3]（[4]，[5] → [6]；[7]）</cwptext.4d8bea43>
+  <cwptext.615b126f>[0]的 [1] [2]帶回[3]（[4]，[5] → [6]）</cwptext.615b126f>
+  <cwptext.6a11bd6c>等回收</cwptext.6a11bd6c>
+  <cwptext.82d7f7b9>充好</cwptext.82d7f7b9>
+  <cwptext.82e9674e>地上 @ [0]</cwptext.82e9674e>
+  <cwptext.82f8942f>[0]拿去另一邊充。</cwptext.82f8942f>
+  <cwptext.849dbb93>那個架子不充了，</cwptext.849dbb93>
+  <cwptext.8a1d4be1>[0] 把 [1]（[2]）放進空罐箱 [3]（[4]）</cwptext.8a1d4be1>
+  <cwptext.8d062ba4>充好的[0]拿回去。</cwptext.8d062ba4>
+  <cwptext.9ef61ad2>回收[0]×[1]</cwptext.9ef61ad2>
+  <cwptext.a29c835e>空罐箱[0]</cwptext.a29c835e>
+  <cwptext.c64fcd4f>拆[0]</cwptext.c64fcd4f>
+  <cwptext.e2291b28>[0] 把 [1]（[2]）收進 [3]（[4]）</cwptext.e2291b28>
+  <cwptext.ec6ec494>身上</cwptext.ec6ec494>
+  <cwptext.f02c2f46>換位[0][1]</cwptext.f02c2f46>
+  <cwptext.fdf3674b>帶回[0]</cwptext.fdf3674b>
+  <!-- Logistics/Harbor/Harbor.Advice.cs -->
+  <cwptext.0b47416b>；把 [0] 連到製氧機或進氣口，哨站就能自己充</cwptext.0b47416b>
+  <cwptext.0d451905>沒地方放 [0] 種（[1][2]）</cwptext.0d451905>
+  <cwptext.25d2f53f>[0]有區滿了：[1]</cwptext.25d2f53f>
+  <cwptext.5c43522d>哨站能充的氧氣瓶 [0] 個，遠超過目標 [1]（留著充；滿的才賣得掉，要拆請放進拆解箱）</cwptext.5c43522d>
+  <cwptext.68affe8d>；要讓哨站自己充，得有連著製氧機或進氣口的氧氣瓶架</cwptext.68affe8d>
+  <cwptext.7a12a180>哨站用完的一次性氧氣電池 ×[0]（要拆請放進拆解箱：cwp_storage decon）</cwptext.7a12a180>
+  <cwptext.a296e03d>空格 船上 [0]、哨站 [1]</cwptext.a296e03d>
+  <cwptext.be277369>哨站空的 [0]（是哨站的，不拿來回收；要回收請搬上船）</cwptext.be277369>
+  <cwptext.bed6053b>收納：[0]</cwptext.bed6053b>
+  <cwptext.c144ce9e>最多 [0] ×[1]（[2]）</cwptext.c144ce9e>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>出港：哨站的東西放回哨站</cwptext.08a8f939>
+  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <cwptext.821006ad>船上只有 [0] 個、要留 [1] 個</cwptext.821006ad>
+  <cwptext.86c9ad59>船上也沒有能用的</cwptext.86c9ad59>
+  <cwptext.be8788af>補哨站備品：[0] ×[1]</cwptext.be8788af>
+  <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.13261672>停靠 [0] 分</cwptext.13261672>
+  <cwptext.13b1995f>哨站收納 [0]</cwptext.13b1995f>
+  <cwptext.17fbc349>多的搬去哨站 [0]</cwptext.17fbc349>
+  <cwptext.3e355cd7>做完：[0]</cwptext.3e355cd7>
+  <cwptext.4d1b086e>要你決定：[0]</cwptext.4d1b086e>
+  <cwptext.5494d9a1>哨站燃料 +[0]</cwptext.5494d9a1>
+  <cwptext.7cab6b59>空罐 [0] 個在等充氣/充電架（哨站沒有會充的架子[1]）</cwptext.7cab6b59>
+  <cwptext.86aaa9ab>還缺：[0]</cwptext.86aaa9ab>
+  <cwptext.a1fd8f13>待辦：[0]</cwptext.a1fd8f13>
+  <cwptext.a7e2c436>玩家要求 [0] 件處理中</cwptext.a7e2c436>
+  <cwptext.a8c7237a>建議購買：[0]</cwptext.a8c7237a>
+  <cwptext.acbbd77c>用完的燃料棒 [0]（放進拆解箱就會拆：cwp_storage decon）</cwptext.acbbd77c>
+  <cwptext.d0d44f73>值班 [0]</cwptext.d0d44f73>
+  <cwptext.d7c3eedc>送給玩家 [0] 趟</cwptext.d7c3eedc>
+  <cwptext.dd2606f7>還沒有</cwptext.dd2606f7>
+  <cwptext.e46415ad>哨站氧氣瓶 +[0]</cwptext.e46415ad>
+  <cwptext.fbe83097>補庫存 [0] 趟</cwptext.fbe83097>
+  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
+  <cwptext.490fb14a>櫃子快滿了</cwptext.490fb14a>
+  <cwptext.f57c4076>多的搬去哨站：[0] ×[1]</cwptext.f57c4076>
+  <!-- Logistics/Harbor/Harbor.Tidy.cs -->
+  <cwptext.05e6c0e4>哨站收納：[0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.cs -->
+  <cwptext.d491ec30>有狀況，先不接家裡的工作</cwptext.d491ec30>
+  <!-- Logistics/HomeLoop/HomeLoop.cs -->
+  <cwptext.a571c092>家裡的工作</cwptext.a571c092>
+  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
+  <cwptext.01ec01bd>在留船值班（哨站有玩家受傷，可以去救）</cwptext.01ec01bd>
+  <cwptext.c990fd71>在留船值班</cwptext.c990fd71>
+  <!-- Logistics/HomeLoop/SubWatch.cs -->
+  <cwptext.1b9222b0>顧反應爐的人值班</cwptext.1b9222b0>
+  <cwptext.7e28caf0>能做事的 bot 不到 [0] 個</cwptext.7e28caf0>
+  <cwptext.e1f77bea>工作板沒有值班</cwptext.e1f77bea>
+  <!-- Logistics/Outfit/Outfit.Fit.cs -->
+  <cwptext.e3b032e0>醫官</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwptext.2e2135df>換上[0]了，比原本的好用。</cwptext.2e2135df>
+  <!-- Logistics/Outfit/Outfit.cs -->
+  <cwptext.b3454a44>換穿[0]</cwptext.b3454a44>
+  <!-- Logistics/Ownership/Ownership.Board.cs -->
+  <cwptext.b2d534f3>帶回[0]：[1]</cwptext.b2d534f3>
+  <cwptext.b3babcdc>[0]是[1]的，我拿回去。</cwptext.b3babcdc>
+  <cwptext.eb5e842f>船上抽不出人</cwptext.eb5e842f>
+  <!-- Logistics/PowerWiring/AIObjectiveWireUp.cs -->
+  <cwptext.2d186320>沒有面板要的工具</cwptext.2d186320>
+  <cwptext.be4dcecb>沒有電線可以拿</cwptext.be4dcecb>
+  <!-- Logistics/PowerWiring/PowerWiring.Connect.cs -->
+  <cwptext.32beb880>手滑被電到，先停手</cwptext.32beb880>
+  <cwptext.869b0e28>接線盒換了一個，走不到</cwptext.869b0e28>
+  <cwptext.a9013a74>電線接不上去</cwptext.a9013a74>
+  <cwptext.db52b3b3>手上的電線不能用了</cwptext.db52b3b3>
+  <!-- Logistics/PowerWiring/PowerWiring.Judge.cs -->
+  <cwptext.fd7688cf>（電源最多 [0]，現在用 [1]，它要 [2] kW）</cwptext.fd7688cf>
+  <!-- Logistics/PowerWiring/PowerWiring.cs -->
+  <cwptext.0919bcd2>現在不接線（關著、離港、警報或召回）</cwptext.0919bcd2>
+  <cwptext.0b75b56f>接線→[0]</cwptext.0b75b56f>
+  <cwptext.16878e98>[0] 還沒接電：[1]</cwptext.16878e98>
+  <cwptext.1a43e7bf>等有空的人接</cwptext.1a43e7bf>
+  <cwptext.389f888c>試了幾次都沒接成</cwptext.389f888c>
+  <cwptext.a92577cb>有人去接了</cwptext.a92577cb>
+  <cwptext.b84a17af>幫 [0] 接電</cwptext.b84a17af>
+  <cwptext.b98e174b>[0] 沒接電：[1]，請自己接</cwptext.b98e174b>
+  <!-- Logistics/Purchase/Purchase.cs -->
+  <cwptext.3c30775f>要買 [0] 樣補給，共 [1] 馬克：!買 確認、!不買 跳過</cwptext.3c30775f>
+  <!-- Logistics/Recharge/Recharge.Board.cs -->
+  <cwptext.166d5622>換電池：[0] 的 [1]</cwptext.166d5622>
+  <cwptext.407808ec>是別人身上的</cwptext.407808ec>
+  <cwptext.90fd5bf9>沒有要換的備用掃描器</cwptext.90fd5bf9>
+  <cwptext.aa550117>換電池：[0]</cwptext.aa550117>
+  <cwptext.c8e02f36>備用掃描器換電池</cwptext.c8e02f36>
+  <cwptext.df8ecdcf>手上沒空或不在家</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.Start.cs -->
+  <cwptext.1fac34b5>[0]的[1]快沒了，我換一個。</cwptext.1fac34b5>
+  <cwptext.3d187b1e>換電池</cwptext.3d187b1e>
+  <cwptext.7daaedf1>氧氣</cwptext.7daaedf1>
+  <cwptext.b510b809>充飽的電池</cwptext.b510b809>
+  <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
+  <cwptext.12464a7e>哨站[0]氧氣只剩 [1]%，哨站沒有供氧的機器，大家回船上或戴面罩！</cwptext.12464a7e>
+  <cwptext.1717771c>哨站[0]氧氣只剩 [1]%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！</cwptext.1717771c>
+  <cwptext.678d895e>哨站[0]氧氣只剩 [1]%，[2][3]，供氧跟不上，大家先回船上或戴面罩！</cwptext.678d895e>
+  <cwptext.755dd347>哨站[0]氧氣只剩 [1]%，[2][3]，沒有氧氣瓶了，大家回船上或戴面罩！</cwptext.755dd347>
+  <cwptext.78fe6059>剩 [0]%</cwptext.78fe6059>
+  <cwptext.83153d72>哨站[0]氧氣只剩 [1]%，[2][3]，我去換氧氣瓶！</cwptext.83153d72>
+  <cwptext.af9e8645>空了</cwptext.af9e8645>
+  <cwptext.b25be40a>哨站[0]氧氣只剩 [1]%，[2][3]（設定不管哨站的機器），大家回船上或戴面罩！</cwptext.b25be40a>
+  <cwptext.dc38e990>哨站[0]氧氣只剩 [1]%，[2][3]，沒有人有空去換氧氣瓶，請派人去換或解除命令，大家先回船上或戴面罩！</cwptext.dc38e990>
+  <cwptext.ebb53925>等 [0] 個房間</cwptext.ebb53925>
+  <!-- Logistics/Refuel/Refuel.Arrival.cs -->
+  <cwptext.117e3719>備品</cwptext.117e3719>
+  <cwptext.2a34c720>哨站備用</cwptext.2a34c720>
+  <cwptext.2fbb1f42>哨站[0]：[1][2]。</cwptext.2fbb1f42>
+  <cwptext.3fad7e88>，撐不到下次回來，[0]</cwptext.3fad7e88>
+  <cwptext.48fd3a26>哨站待修（不擋出港）：[0][1]</cwptext.48fd3a26>
+  <cwptext.5d96d3dc>（要 [0]）</cwptext.5d96d3dc>
+  <cwptext.67efb81f>船上缺的，站裡有：[0]（要的話自己搬，bot 不會把哨站的東西搬上船）</cwptext.67efb81f>
+  <cwptext.9ad05d83>[0] [1] 個[2]</cwptext.9ad05d83>
+  <cwptext.b93b9938>（留 [0]）</cwptext.b93b9938>
+  <cwptext.e96ff1c2>沒有要補燃料的機器</cwptext.e96ff1c2>
+  <cwptext.f8e964b6>自家哨站[0]：[1]｜[2][3]</cwptext.f8e964b6>
+  <!-- Logistics/Refuel/Refuel.Board.cs -->
+  <cwptext.1c4fc69c>在換潛水裝備</cwptext.1c4fc69c>
+  <cwptext.58b8a3c2>沒有能換的</cwptext.58b8a3c2>
+  <cwptext.7d541549>備品拿不到</cwptext.7d541549>
+  <cwptext.9a2dc3b6>用不了這台機器</cwptext.9a2dc3b6>
+  <cwptext.cf2b9c8d>別人在換</cwptext.cf2b9c8d>
+  <cwptext.f0c44bf3>[0]換燃料：[1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Home.cs -->
+  <cwptext.c33364df>離家補滿</cwptext.c33364df>
+  <!-- Logistics/Refuel/Refuel.Jobs.cs -->
+  <cwptext.069aa4cf>裡面是 [0]，不該放這裡</cwptext.069aa4cf>
+  <cwptext.0819d900>大家回船上或戴面罩！</cwptext.0819d900>
+  <cwptext.0974e5f7>大家戴面罩！</cwptext.0974e5f7>
+  <cwptext.1b0476f1>哨站和船上</cwptext.1b0476f1>
+  <cwptext.43abd264>補滿</cwptext.43abd264>
+  <cwptext.60c8ef2e>[0]的[1]我先換滿，離開後才撐得到下次回來。</cwptext.60c8ef2e>
+  <cwptext.63498391>[0]的[1][2]，大家都有命令在身或在忙，沒有人能去換氧氣瓶！請派人去換，或解除命令。</cwptext.63498391>
+  <cwptext.910ae7b2>[0]的[1]快沒了，我去換[2]。</cwptext.910ae7b2>
+  <cwptext.920bde02>[0]的[1][2]，船沒有停靠，哨站裡沒有人能去換氧氣瓶！請自己換或戴面罩。</cwptext.920bde02>
+  <cwptext.935fae45>[0]的[1][2]，[3]都沒有能換的氧氣瓶了，[4]</cwptext.935fae45>
+  <cwptext.ac120fb6>剩 [0]%[1]</cwptext.ac120fb6>
+  <cwptext.bdece4c5>裡面的 [0] 用完了（0%）</cwptext.bdece4c5>
+  <cwptext.c0a50f38>（約 [0] 秒）</cwptext.c0a50f38>
+  <!-- Logistics/Refuel/Refuel.Machines.cs -->
+  <cwptext.7a99f22b>沒在燒</cwptext.7a99f22b>
+  <cwptext.901545dd>耗用還沒量到</cwptext.901545dd>
+  <cwptext.fd45fb90>約 [0] 分鐘</cwptext.fd45fb90>
+  <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
+  <cwptext.2854505d>原版不讓拿</cwptext.2854505d>
+  <cwptext.58fd6811>重潛水衣要走水路（原版會放棄）</cwptext.58fd6811>
+  <cwptext.6c6d35c4>拾回：[0]</cwptext.6c6d35c4>
+  <cwptext.80c48b8a>船上沒地方放</cwptext.80c48b8a>
+  <cwptext.b43faf73>身上放不下</cwptext.b43faf73>
+  <cwptext.d24129e9>沒有確定的路線</cwptext.d24129e9>
+  <cwptext.d2d7ee1a>不在我們船上</cwptext.d2d7ee1a>
+  <!-- Logistics/Salvage/WreckSalvage.Offers.cs -->
+  <cwptext.ab8ea1a3>拾回：[0][1]</cwptext.ab8ea1a3>
+  <!-- Logistics/Salvage/WreckSalvage.Sites.cs -->
+  <cwptext.d340a6a8>路線經過[0]</cwptext.d340a6a8>
+  <!-- Logistics/Salvage/WreckSalvage.cs -->
+  <cwptext.a5102484>武器</cwptext.a5102484>
+  <!-- Logistics/Stock/PurchaseList.cs -->
+  <cwptext.06c114e7>[0]（[1] 馬克，商店有 [2]）</cwptext.06c114e7>
+  <cwptext.377aa6fb>[0]（價格讀不到）</cwptext.377aa6fb>
+  <!-- Logistics/Stock/StockLedger.Crafts.cs -->
+  <cwptext.0c1afbcd>不會做或技能不夠</cwptext.0c1afbcd>
+  <cwptext.ae140a1f>加工台不在船艙裡</cwptext.ae140a1f>
+  <cwptext.b3fbcf7e>補[0]：用[1]做[2]</cwptext.b3fbcf7e>
+  <cwptext.f828f3f9>做[0]</cwptext.f828f3f9>
+  <!-- Logistics/Stock/StockLedger.Extra.cs -->
+  <cwptext.04aae31c>[0] 砲彈</cwptext.04aae31c>
+  <cwptext.55a4fc3f>O- 血袋（保留）</cwptext.55a4fc3f>
+  <cwptext.8bfce816>血袋</cwptext.8bfce816>
+  <cwptext.a4861fcd>電池電量</cwptext.a4861fcd>
+  <cwptext.bb26139e>收納空間</cwptext.bb26139e>
+  <cwptext.d903c3bd>收納空間（[0]）</cwptext.d903c3bd>
+  <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.566469a4>補[0]：收好[1]</cwptext.566469a4>
+  <cwptext.693ab13a>庫存→[0]</cwptext.693ab13a>
+  <cwptext.a9af8a6f>已經收好了</cwptext.a9af8a6f>
+  <cwptext.bfe0d280>開刀或交接要用</cwptext.bfe0d280>
+  <!-- Logistics/Stock/StockLedger.Needs.cs -->
+  <cwptext.0075e976>醫護做得出，照 2.22.6 自己做</cwptext.0075e976>
+  <cwptext.138f4df5>空的 [0] 個，[1] 有位子</cwptext.138f4df5>
+  <cwptext.1854e1b1>多的放到待售櫃</cwptext.1854e1b1>
+  <cwptext.1fcbe644>充電工作 [0] 個</cwptext.1fcbe644>
+  <cwptext.21be1022>散落 [0]</cwptext.21be1022>
+  <cwptext.31eb0122>充電工作做不了（反應爐沒有餘量、過載、玩家剛動過，或 powerfeed 關）</cwptext.31eb0122>
+  <cwptext.41162254>血庫自己抽血（整備清單會說缺多少）</cwptext.41162254>
+  <cwptext.4c510901>手術耗材（只報告）：建議購買</cwptext.4c510901>
+  <cwptext.540b5f59>船上多的 [0] 個帶去哨站</cwptext.540b5f59>
+  <cwptext.572f2135>列出的補救方式現在都做不到</cwptext.572f2135>
+  <cwptext.58bb723f>拆解箱有 [0] 件</cwptext.58bb723f>
+  <cwptext.64020ab0>散落 [0]（開刀或交接要用，之後再收）</cwptext.64020ab0>
+  <cwptext.7760ae76>沒有人能補</cwptext.7760ae76>
+  <cwptext.82f5790a>醫護做不出：建議購買</cwptext.82f5790a>
+  <cwptext.8741c149>材料夠做 [0]</cwptext.8741c149>
+  <cwptext.96591e40>收納滿了：賣掉或拆掉多的（見 [CWP 收納]）</cwptext.96591e40>
+  <cwptext.994efa47>船上補不到也做不出：建議購買</cwptext.994efa47>
+  <cwptext.a1a2c121>砲彈庫存去裝</cwptext.a1a2c121>
+  <cwptext.a3ad3167>在家照計畫做</cwptext.a3ad3167>
+  <cwptext.a9908520>散落 [0]、哨站可拿 [1]</cwptext.a9908520>
+  <cwptext.bc9f8b09>在家把多的搬去哨站</cwptext.bc9f8b09>
+  <!-- Logistics/Stock/SurgicalStock.cs -->
+  <cwptext.d9c55dad>[0]（手術台）</cwptext.d9c55dad>
+  <!-- Logistics/Storage/FloorSweep.Board.cs -->
+  <cwptext.5532c042>把[0]裡的[1]收好。</cwptext.5532c042>
+  <cwptext.61a0bdf3>掃地：[0]</cwptext.61a0bdf3>
+  <cwptext.e895596c>地上有[0]，我收起來。</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.cs -->
+  <cwptext.2d6a45fb>搬開[0]</cwptext.2d6a45fb>
+  <cwptext.61c69384>有[0]擋在路上，我先把它搬開。</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Board.cs -->
+  <cwptext.0523fd31>待售：[0]</cwptext.0523fd31>
+  <cwptext.0b104f99>口袋滿了</cwptext.0b104f99>
+  <cwptext.80122064>待售</cwptext.80122064>
+  <cwptext.8564807c>集中[0]</cwptext.8564807c>
+  <cwptext.8b1132fa>不在這個家</cwptext.8b1132fa>
+  <cwptext.92e347ac>歸位</cwptext.92e347ac>
+  <cwptext.b4dfaa09>打不開這個櫃子</cwptext.b4dfaa09>
+  <cwptext.c141b09a>集中</cwptext.c141b09a>
+  <cwptext.cd4d865a>歸位[0]</cwptext.cd4d865a>
+  <cwptext.fcc3d3b2>待售[0]</cwptext.fcc3d3b2>
+  <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwptext.0acf570b>未分區</cwptext.0acf570b>
+  <cwptext.f1008ce8>不是 CWP 管的 bot</cwptext.f1008ce8>
+  <!-- Logistics/Storage/Storage.Cold.cs -->
+  <cwptext.9fb65e81>冷藏</cwptext.9fb65e81>
+  <!-- Logistics/Storage/Storage.Map.cs -->
+  <cwptext.2334c0d9>在[0]旁邊（[1] 公尺）</cwptext.2334c0d9>
+  <cwptext.2d1f575d>房間：[0]</cwptext.2d1f575d>
+  <cwptext.dd64b779>靠近[0]（[1] 公尺）</cwptext.dd64b779>
+  <cwptext.e6a0e77a>通往海裡的門</cwptext.e6a0e77a>
+  <cwptext.f53f471a>同房間有[0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Reshelving.cs -->
+  <cwptext.0f4a7aff>把[0]收到同一個櫃子。</cwptext.0f4a7aff>
+  <cwptext.34bae664>[0]快沒了，拿去[1]。</cwptext.34bae664>
+  <cwptext.a499dc25>[0]放錯地方了，我拿回[1]。</cwptext.a499dc25>
+  <!-- Logistics/Storage/Storage.Room.cs -->
+  <cwptext.361396cb>建議賣掉或拆掉（cwp_storage sale &lt;櫃子 ID&gt; 指定待售櫃、cwp_storage decon &lt;櫃子 ID&gt; 指定拆解箱）</cwptext.361396cb>
+  <cwptext.6075500c>、拆解箱可以放要拆的</cwptext.6075500c>
+  <cwptext.944c465c>能賣的多餘東西搬去待售櫃 #[0]（cwp_storage sale #[1]）[2]</cwptext.944c465c>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwptext.133f1e4f>工作檯</cwptext.133f1e4f>
+  <cwptext.1cfa0b34>出入口</cwptext.1cfa0b34>
+  <cwptext.60972fe7>工程區</cwptext.60972fe7>
+  <cwptext.b05f589a>軍械</cwptext.b05f589a>
+  <cwptext.b179d53e>貨艙</cwptext.b179d53e>
+  <cwptext.c767267c>醫療區</cwptext.c767267c>
+  <cwptext.d12376e7>主控室</cwptext.d12376e7>
+  <!-- Logistics/Storage/Tidy.Board.cs -->
+  <cwptext.19602098>只給自己</cwptext.19602098>
+  <cwptext.5842c5fd>整理口袋</cwptext.5842c5fd>
+  <!-- Logistics/Storage/Tidy.Trips.cs -->
+  <cwptext.6216f601>把[0]收進[1]。</cwptext.6216f601>
+  <cwptext.c26a2c91>把用不到的[0]放下。</cwptext.c26a2c91>
+  <!-- Logistics/Storage/Tidy.cs -->
+  <cwptext.61b7b8d8>背包滿了，[0]先不拿。</cwptext.61b7b8d8>
+  <!-- Logistics/Upkeep/Upkeep.Board.cs -->
+  <cwptext.63c5a03c>整修：[0]</cwptext.63c5a03c>
+  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
+  <cwptext.973da20e>哨站補貨</cwptext.973da20e>
+  <cwptext.a3d61201>整修</cwptext.a3d61201>
+  <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
+  <cwptext.1616646a>走不到那艘</cwptext.1616646a>
+  <cwptext.5385499a>有命令、在忙或走不開</cwptext.5385499a>
+  <cwptext.8f88731a>不是 bot</cwptext.8f88731a>
+  <cwptext.a9d58564>接到命令</cwptext.a9d58564>
+  <cwptext.e6d571f7>原版不讓這個人修（不能操作、房間有火或敵人）</cwptext.e6d571f7>
+  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
+  <cwptext.10ee3db9>完畢</cwptext.10ee3db9>
+  <cwptext.484c70dd>中斷（[0]）</cwptext.484c70dd>
+  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
+  <cwptext.0be254f1>走不開或拿不到</cwptext.0be254f1>
+  <cwptext.150ffde2>哨站的[0]不夠了，我從船上搬過去。</cwptext.150ffde2>
+  <cwptext.27a2d837>只給巡檢的人</cwptext.27a2d837>
+  <cwptext.281b9bda>保養巡檢</cwptext.281b9bda>
+  <cwptext.30a50ae9>補貨到哨站：[0]</cwptext.30a50ae9>
+  <cwptext.a95183cb>不是巡檢的人或走不開</cwptext.a95183cb>
+  <cwptext.b6c4639f>補貨到哨站→[0]</cwptext.b6c4639f>
+  <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
+  <cwptext.153f0974>技能不夠（成功率 [0]）</cwptext.153f0974>
+  <cwptext.893811cd>不在家或不能做事</cwptext.893811cd>
+  <cwptext.bdcf9a33>工作清單沒有維修</cwptext.bdcf9a33>
+  <cwptext.ee458df7>在做更重要的事</cwptext.ee458df7>
+  <!-- Logistics/Upkeep/Upkeep.cs -->
+  <cwptext.244a2d6d>保養會從船上多的搬過去</cwptext.244a2d6d>
+  <cwptext.dcb6f5ff>出港前從船上搬一些過去（&lt;Upkeep restock&gt; 關著）</cwptext.dcb6f5ff>
+  <!-- Medical/Briefing/MedBrief.Deaths.cs -->
+  <cwptext.4e906102>醫療回報：[0] 死亡[1][2]。最後的狀況：[3]</cwptext.4e906102>
+  <cwptext.9ca2bb5c>；任務「[0]」要救的人</cwptext.9ca2bb5c>
+  <cwptext.f03ed890>醫療回報：[0][1] 死亡[2]。最後的狀況：[3]；最後一分鐘：[4][5]</cwptext.f03ed890>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwptext.b79a341b>確診：[0] [1]。</cwptext.b79a341b>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwptext.0fa9a14e>缺[0]（[1]要用）：[2]。</cwptext.0fa9a14e>
+  <cwptext.123263d1>醫療回報：目前沒有重傷病的人。</cwptext.123263d1>
+  <cwptext.17de54a1>倒地（生命 [0]%）</cwptext.17de54a1>
+  <cwptext.333db31d>生命 [0]%、[1]</cwptext.333db31d>
+  <cwptext.58555966>船上沒有[0]（[1]要用，至少 [2] 個）：[3]。</cwptext.58555966>
+  <cwptext.6b601833>[0]旁邊</cwptext.6b601833>
+  <cwptext.be61b5af>醫療回報：</cwptext.be61b5af>
+  <cwptext.d574d596>這些傷病我現在沒有藥能治，我在[0]待命，藥一到就處理。</cwptext.d574d596>
+  <cwptext.e98b75e6>（續）</cwptext.e98b75e6>
+  <cwptext.f2462825>，另外 [0] 人也要看</cwptext.f2462825>
+  <cwptext.fbd96988>[0]的[1]旁</cwptext.fbd96988>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwptext.63bae760>[0]，[1]給你，快戴上！</cwptext.63bae760>
+  <cwptext.c52884c7>[0]，別動，我幫你戴上[1]。</cwptext.c52884c7>
+  <cwptext.cda7e763>拿不到[0]</cwptext.cda7e763>
+  <cwptext.ed6ed99a>走不到 [0] 身邊</cwptext.ed6ed99a>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwptext.4f387125>送[0]@[1]</cwptext.4f387125>
+  <cwptext.570f069c>太遠</cwptext.570f069c>
+  <cwptext.6930ebb4>沒有可用的裝備</cwptext.6930ebb4>
+  <cwptext.a7165636>沒有可用的[0]</cwptext.a7165636>
+  <cwptext.ff5b207f>不在相連的船上</cwptext.ff5b207f>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwptext.1072cf25>不能切這扇門</cwptext.1072cf25>
+  <cwptext.26c347f6>走不到另一側</cwptext.26c347f6>
+  <cwptext.4fe810af>幫開門</cwptext.4fe810af>
+  <cwptext.7dc41753>切門</cwptext.7dc41753>
+  <cwptext.b5b0a3b8>沒有切割工具</cwptext.b5b0a3b8>
+  <cwptext.be16192e>[0]按了沒反應，我用[1]切開它，之後要修！</cwptext.be16192e>
+  <cwptext.c3300a99>[0]，等一下，我去另一邊幫你開[1]！</cwptext.c3300a99>
+  <cwptext.e51557e0>不切門</cwptext.e51557e0>
+  <!-- Medical/BuddyAid/BuddyAid.DragOut.cs -->
+  <cwptext.bedaca3c>[0]倒在[1]旁邊，我先把他拖出來！</cwptext.bedaca3c>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwptext.4335f675>附近沒有有空氣的房間</cwptext.4335f675>
+  <cwptext.6901afab>快到[0]（氧氣 [1]%，約 [2] 公尺）</cwptext.6901afab>
+  <cwptext.9458f984>[0]那裡沒有空氣，我先把他拖到[1]！</cwptext.9458f984>
+  <cwptext.b0d76330>快回船上</cwptext.b0d76330>
+  <cwptext.eb62a13d>[0]，[1]沒有空氣（[2]%）！[3]，或戴上面罩！</cwptext.eb62a13d>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwptext.3ad983bc>不用找醫官了</cwptext.3ad983bc>
+  <cwptext.73a73c55>求醫 [0]</cwptext.73a73c55>
+  <!-- Medical/Casualty/Casualty.Feed.cs -->
+  <cwptext.854fa221>病人不在了</cwptext.854fa221>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwptext.0c4f8d1f>船上現在沒有能治的（[0]）→ 先回去做輕的工作（不掌舵、不上砲塔、不派損管），有藥了再回來找醫官</cwptext.0c4f8d1f>
+  <cwptext.295c6c4f>我身體很不對勁（[0]），先退下來找[1]看！</cwptext.295c6c4f>
+  <cwptext.3bdeeeba>我身體很不對勁（[0]），先退下來！</cwptext.3bdeeeba>
+  <cwptext.4dc3bb97>醫官現在沒有藥能給我，我先回去做輕的工作，有藥了再叫我。</cwptext.4dc3bb97>
+  <cwptext.4f34f0fd>傷勢穩定了（生命 [0]%；還有 [1]，不會自己惡化）→ 回去工作</cwptext.4f34f0fd>
+  <cwptext.559804cb>我傷得很重，先退下來找[0]包紮！</cwptext.559804cb>
+  <cwptext.67bfa871>傷勢穩定了（生命 [0]%）→ 回去工作</cwptext.67bfa871>
+  <cwptext.d9e23188>我傷得很重，先退下來！</cwptext.d9e23188>
+  <!-- Medical/Derivation/Derivation.Rules.cs -->
+  <cwptext.0c4a48d3>要程式判斷不了的條件才有作用</cwptext.0c4a48d3>
+  <cwptext.37e5a1d4>爆裂物</cwptext.37e5a1d4>
+  <cwptext.37eee4eb>Neurotrauma 用程式處理這個物品，物品的定義看不出實際效果</cwptext.37eee4eb>
+  <cwptext.3ba7c1ef>不是醫療用品（沒有 medical、chem、syringe 標籤，也不在醫療類：食物、植物、種子）</cwptext.3ba7c1ef>
+  <cwptext.415f152e>不能在健康介面用（bot 急救只會用健康介面能用的物品）</cwptext.415f152e>
+  <cwptext.45dabae1>只改物品自己的狀態，對人沒有作用</cwptext.45dabae1>
+  <cwptext.4a77bf00>不降任何船員會有的病症</cwptext.4a77bf00>
+  <cwptext.4fe23a2f>依物品自己的效果推得</cwptext.4fe23a2f>
+  <cwptext.6cfa40d5>會留下不會自己退的狀態（[0]）</cwptext.6cfa40d5>
+  <cwptext.8416e926>只作用在使用的人自己身上（拿來用在病人身上沒有效果）</cwptext.8416e926>
+  <cwptext.850b0335>副作用和它治的差不多或更多</cwptext.850b0335>
+  <cwptext.98514f8c>標成毒物</cwptext.98514f8c>
+  <cwptext.b4541c73>主要是增益（興奮劑之類），不是治療</cwptext.b4541c73>
+  <cwptext.f6e5e6bc>要先裝東西才有作用</cwptext.f6e5e6bc>
+  <cwptext.fe8d71d1>要好幾種技能（原版的檢定取平均，只看一種技能保證不了成功，失敗會傷人）</cwptext.fe8d71d1>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwptext.9d1b5bcc>心跳停止</cwptext.9d1b5bcc>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwptext.abcdf7e0>頭</cwptext.abcdf7e0>
+  <!-- Medical/FirstAid/FirstAidRules.Held.cs -->
+  <cwptext.0972c447>[0]，你抓著沒關係，[1] 我來急救；放在地上我比較好做。</cwptext.0972c447>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwptext.5ce36156>鴉片類藥物中毒 [0]%</cwptext.5ce36156>
+  <cwptext.fb34ff2a>呼吸停止</cwptext.fb34ff2a>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwptext.4b40fed0>[0][1]有新狀況：[2]。[3]</cwptext.4b40fed0>
+  <cwptext.56d78ecb>沒有要處理的傷病</cwptext.56d78ecb>
+  <cwptext.91f4ef54>看過[0][1]了（生命 [2]%）：[3]。[4][5][6]</cwptext.91f4ef54>
+  <cwptext.9adfc392>照現在的情況約 [0] 秒內有生命危險。</cwptext.9adfc392>
+  <cwptext.ef951750>現在就搶救。</cwptext.ef951750>
+  <cwptext.f21bb872>再用[0]</cwptext.f21bb872>
+  <cwptext.f7c38289>用[0][1]，船上 [2]</cwptext.f7c38289>
+  <cwptext.fff5db6e>不危急時只用船上有剩的藥（每樣留 [0] 份給船員），危急才全力搶救。</cwptext.fff5db6e>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwptext.1783152e>[0][1]受傷了，我去處理。</cwptext.1783152e>
+  <!-- Medical/FirstAid/Patients.Appraise.cs -->
+  <cwptext.3c248358>不是醫療工作</cwptext.3c248358>
+  <cwptext.d2ba9a06>醫官留著治人</cwptext.d2ba9a06>
+  <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.b5056c59>不是病人</cwptext.b5056c59>
+  <!-- Medical/FirstAid/Patients.Offers.cs -->
+  <cwptext.63506d46>處理好了</cwptext.63506d46>
+  <cwptext.778e6fa3>死了</cwptext.778e6fa3>
+  <cwptext.d6bb4b7b>不在了</cwptext.d6bb4b7b>
+  <!-- Medical/FirstAid/Patients.Publish.cs -->
+  <cwptext.9776cc72>救治 [0]</cwptext.9776cc72>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwptext.1ad8b651>[0]逼近，我先退開，等一下再上去救[1]！</cwptext.1ad8b651>
+  <cwptext.643bf9dd>掩護我，我上去治療[0]！</cwptext.643bf9dd>
+  <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.27182cae>在製造機或分解機的成品槽</cwptext.27182cae>
+  <cwptext.4c341592>船上 </cwptext.4c341592>
+  <cwptext.58819df8>沒有合 [0] 的血袋</cwptext.58819df8>
+  <cwptext.60d3b12e>整合事實：bot 不這樣用</cwptext.60d3b12e>
+  <cwptext.6d559a52>在碼頭另一側，正在送過來</cwptext.6d559a52>
+  <cwptext.78050e03>是站方的</cwptext.78050e03>
+  <cwptext.7d566c19>身上和船上拿得到的地方都沒有能用的東西：[0]</cwptext.7d566c19>
+  <cwptext.7db2c39f>效果不降這個病症</cwptext.7db2c39f>
+  <cwptext.c43630a6>血型沒驗過，只能用 O-，船上拿不到</cwptext.c43630a6>
+  <cwptext.c448fcf3>放在危險源旁邊</cwptext.c448fcf3>
+  <cwptext.d3019fae>沒有已知治法[0]</cwptext.d3019fae>
+  <cwptext.d7f4829c>這一局學到沒效</cwptext.d7f4829c>
+  <cwptext.daed7069>留給危急的人</cwptext.daed7069>
+  <cwptext.e90e747f>是船上的，不給站方</cwptext.e90e747f>
+  <cwptext.ee812e5e>別人</cwptext.ee812e5e>
+  <cwptext.f6889054>在碼頭另一側</cwptext.f6889054>
+  <cwptext.fe50e41f>現在用不上</cwptext.fe50e41f>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwptext.154cd727>救命品</cwptext.154cd727>
+  <cwptext.299e0f83>[0]（救 [1]）</cwptext.299e0f83>
+  <cwptext.95f2c9a1>自己去拿</cwptext.95f2c9a1>
+  <cwptext.e8e7d86b>換 [0] 救</cwptext.e8e7d86b>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwptext.422db601>CPR [0] 秒（[1]）</cwptext.422db601>
+  <cwptext.95692d2a>沒有人處理</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwptext.1550fcac>這趟要把人活著帶回來：出去救人帶[0]，找到人先就地 CPR、止血、輸血，再拖回船。[1]</cwptext.1550fcac>
+  <cwptext.29f670a6>船上有[0]。</cwptext.29f670a6>
+  <cwptext.6df97ce4>船上沒有[0]。</cwptext.6df97ce4>
+  <cwptext.a79a129c>急救用品</cwptext.a79a129c>
+  <cwptext.c0c92eaf>[0]，出去救人的話帶[1]，找到人先就地處理再拖回來。[2]</cwptext.c0c92eaf>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwptext.6c547cb1>的[0]</cwptext.6c547cb1>
+  <cwptext.7025698c>工作板的幫忙交給原版</cwptext.7025698c>
+  <cwptext.70ca8805>bringacross 關了</cwptext.70ca8805>
+  <cwptext.7901a13c>不用 CPR 了</cwptext.7901a13c>
+  <cwptext.7bca3bc3>過世了</cwptext.7bca3bc3>
+  <cwptext.914e6256>隊友身上</cwptext.914e6256>
+  <cwptext.a3a093fc>碼頭分開了</cwptext.a3a093fc>
+  <cwptext.bed353a4>幫忙拿 [0] 給 [1]（[2]）</cwptext.bed353a4>
+  <cwptext.eb19f5be>[0] 要的在碼頭另一側</cwptext.eb19f5be>
+  <cwptext.ebd08819>CPR 跑腿關了</cwptext.ebd08819>
+  <cwptext.f686f121>救的人離開了</cwptext.f686f121>
+  <cwptext.f84d2b72>不用再送了</cwptext.f84d2b72>
+  <cwptext.fd21b549>[0] CPR 中</cwptext.fd21b549>
+  <cwptext.ff2fcade>拿到了</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>沒有拿得到的救命品</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwptext.173faa69>[0] 抓著人</cwptext.173faa69>
+  <cwptext.1bf7aa4d>[0] 不在旁邊</cwptext.1bf7aa4d>
+  <cwptext.1e016061>在[0][1]</cwptext.1e016061>
+  <cwptext.4c806a9b>[0]有 [1] 個[2]</cwptext.4c806a9b>
+  <cwptext.53017d2c>身上和船上拿得到的地方都沒有能用的</cwptext.53017d2c>
+  <cwptext.5e5e968e>CPR 設定關閉（&lt;Resuscitation cpr&gt;）</cwptext.5e5e968e>
+  <cwptext.73337b27>[0]船上 [1] 個但拿不到</cwptext.73337b27>
+  <cwptext.7f2c3661>病人還醒著</cwptext.7f2c3661>
+  <cwptext.8af77fd3>[0]只剩 [1] 個[2]</cwptext.8af77fd3>
+  <cwptext.8c5d8361>這裡沒有空氣，CPR 沒有效</cwptext.8c5d8361>
+  <cwptext.8ebf8d6c>我先 CPR</cwptext.8ebf8d6c>
+  <cwptext.947c8b4e>有東西能用卻沒有用（最近給的：[0]）</cwptext.947c8b4e>
+  <cwptext.98fcee56>船上沒有[0]</cwptext.98fcee56>
+  <cwptext.bb96e1a3>沒有 CPR：[0]</cwptext.bb96e1a3>
+  <cwptext.c5620e5f>沒有能用的</cwptext.c5620e5f>
+  <cwptext.d3205f02>我先就地撐著</cwptext.d3205f02>
+  <cwptext.d38abeb8>[0]在我身上</cwptext.d38abeb8>
+  <cwptext.d3bc1dc6>最近給的是 [0]（不是救命的）</cwptext.d3bc1dc6>
+  <cwptext.f126f983>沒辦法 CPR（[0]）</cwptext.f126f983>
+  <!-- Medical/FirstAid/SelfAid.cs -->
+  <cwptext.a262fd61>快沒氧氣了，先用[0]撐一下！</cwptext.a262fd61>
+  <cwptext.f0048a98>我傷得很重，先用[0]自救！</cwptext.f0048a98>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwptext.0eb1ed93>回頭處理自己的傷</cwptext.0eb1ed93>
+  <cwptext.1d67257a>自己治療 [0]（先[1]）</cwptext.1d67257a>
+  <cwptext.220d18df>損管工作</cwptext.220d18df>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwptext.31cbd224>[0]，我幫你驗一下血型，輸血時用得到。</cwptext.31cbd224>
+  <cwptext.ab3a6f5d>不在船上或不能動</cwptext.ab3a6f5d>
+  <cwptext.bcd6c3fa>我先驗一下自己的血型。</cwptext.bcd6c3fa>
+  <cwptext.f939326f>驗血型：[0]</cwptext.f939326f>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwptext.3505cc92>未知</cwptext.3505cc92>
+  <!-- Medical/Knowledge/MedicalKnowledge.Assess.cs -->
+  <cwptext.14087ec4>超過 [0]，[1]沒用了[2]</cwptext.14087ec4>
+  <cwptext.294201b0>缺[0]</cwptext.294201b0>
+  <cwptext.409d05a1>[0]只剩 [1]，留給危急的人</cwptext.409d05a1>
+  <cwptext.4646e56b>船上有[0]×[1]，撐不住時可以讓病情暫停。</cwptext.4646e56b>
+  <cwptext.5fbbdde4>有[0]，不能用[1]</cwptext.5fbbdde4>
+  <cwptext.6750f56c>，要開刀</cwptext.6750f56c>
+  <cwptext.a12ff663>[0]拿不到</cwptext.a12ff663>
+  <cwptext.a2921618>已暫時處置，之後要[0]</cwptext.a2921618>
+  <cwptext.f16432bd>已處理，等藥效</cwptext.f16432bd>
+  <cwptext.f4f5e239>要開刀</cwptext.f4f5e239>
+  <!-- Medical/Knowledge/MedicalKnowledge.Bans.cs -->
+  <cwptext.2c0d91f1>只有禁用的[0]能治</cwptext.2c0d91f1>
+  <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
+  <cwptext.00666c68>[0]（醫官有空就做）</cwptext.00666c68>
+  <cwptext.0ea5b3be>；站點也有賣</cwptext.0ea5b3be>
+  <cwptext.46db745c>先用[0]，再用[1]</cwptext.46db745c>
+  <cwptext.5fc05263>做不出來，要到站點買</cwptext.5fc05263>
+  <cwptext.606a0913>[0] 分鐘內昏迷 [1] 次</cwptext.606a0913>
+  <cwptext.79f9e9f5>[0]×[1]（船上 [2]）</cwptext.79f9e9f5>
+  <cwptext.7e40c948>醫療加工台</cwptext.7e40c948>
+  <cwptext.cb083fdb>[0]可做：[1][2]</cwptext.cb083fdb>
+  <cwptext.dc5d4c9a>做不出來也買不到，只能找</cwptext.dc5d4c9a>
+  <cwptext.f222d9b5>製造機</cwptext.f222d9b5>
+  <cwptext.fa5eb385>（[0]還在補，先移開）</cwptext.fa5eb385>
+  <!-- Medical/Knowledge/MedicalKnowledge.Derived.cs -->
+  <cwptext.0354ff71>medical.xml 的 &lt;Ban&gt;：[0]</cwptext.0354ff71>
+  <cwptext.06ff48bd>沒有補（效果推不出宣告以外的病症）</cwptext.06ff48bd>
+  <cwptext.0a421137>自動判讀：宣告對不上載入的病症，依物品自己的效果補上</cwptext.0a421137>
+  <cwptext.257286f4>沒有補（[0]）</cwptext.257286f4>
+  <cwptext.3dea4ee9>medical.xml 的 &lt;Avoid&gt;：[0]</cwptext.3dea4ee9>
+  <cwptext.5172a69d>medical.xml 把推得的都取消了</cwptext.5172a69d>
+  <cwptext.644a0635>自動判讀關著（&lt;Medical derive="false"&gt;）</cwptext.644a0635>
+  <cwptext.bc450b05>medical.xml 關掉了（[0]）</cwptext.bc450b05>
+  <cwptext.dbcc9839>自動判讀：依物品自己的效果推得</cwptext.dbcc9839>
+  <!-- Medical/Knowledge/MedicalKnowledge.DoseAudit.cs -->
+  <cwptext.499d8a9d>[0]不到 [1]</cwptext.499d8a9d>
+  <cwptext.511922cc>現在不用（[0]）</cwptext.511922cc>
+  <cwptext.c0ca0ef4>[0]超過 [1]</cwptext.c0ca0ef4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Kit.cs -->
+  <cwptext.73a9315c>要買</cwptext.73a9315c>
+  <cwptext.aaa3663e>製造機可做（[0]）</cwptext.aaa3663e>
+  <cwptext.ddea1b31>只能找到</cwptext.ddea1b31>
+  <!-- Medical/Knowledge/MedicalKnowledge.Limits.cs -->
+  <cwptext.34f92c7c>[0] 低於 [1]</cwptext.34f92c7c>
+  <cwptext.47e2e6d6>船上治不了</cwptext.47e2e6d6>
+  <cwptext.910a9a6c>[0] 超過 [1]</cwptext.910a9a6c>
+  <!-- Medical/Knowledge/MedicalKnowledge.NtData.cs -->
+  <cwptext.4de5c2be>開刀撐開後縫合時清除（一般傷口另有物品自己的宣告）</cwptext.4de5c2be>
+  <cwptext.89a4bf71>血型要相容；失血 40 以上（或心室顫動、心跳停止）才用，30–40 先打食鹽水</cwptext.89a4bf71>
+  <cwptext.c04c8102>繼承了 [0] 的治療宣告，但 Neurotrauma 的程式只認 [1] 這個 ID，它用了什麼都不會發生（繼承、沒有根據；用 [2]）</cwptext.c04c8102>
+  <cwptext.c5f5cb3e>引流：軀幹開刀撐開後</cwptext.c5f5cb3e>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwptext.34c95601>CWP 不知道船上有什麼能治，我先處理別的；請告訴我們要用什麼</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
+  <cwptext.dc8b9bf1>bot 不做的手術</cwptext.dc8b9bf1>
+  <cwptext.f0712198>縫合</cwptext.f0712198>
+  <!-- Medical/Knowledge/MedicalKnowledge.Producers.cs -->
+  <cwptext.06f67c81> 或 </cwptext.06f67c81>
+  <cwptext.226a1e3d>下一步：先用 [0]（[1]），再用 [2]</cwptext.226a1e3d>
+  <cwptext.263c1517>要先有[0]（缺[1]）</cwptext.263c1517>
+  <cwptext.3ec9f88c>要先有 [0] 才能用 [1]</cwptext.3ec9f88c>
+  <cwptext.4be01f05>要先有[0]（[1]要技能 [2]）</cwptext.4be01f05>
+  <cwptext.781a655e>要先有[0]</cwptext.781a655e>
+  <cwptext.85abcf61>[0]要技能 [1][2]</cwptext.85abcf61>
+  <cwptext.a265e68c>要先有 [0]（船上沒有或拿不到 [1]）才能用 [2]</cwptext.a265e68c>
+  <cwptext.b8326401>要先有 [0]（[1] 要技能 [2]）才能用 [3]</cwptext.b8326401>
+  <cwptext.c30019c8>鴉片類藥物中毒，暫時不能用 [0]（[1]），之後才能用 [2]</cwptext.c30019c8>
+  <cwptext.d2051647>鴉片類中毒，暫時不能用[0]</cwptext.d2051647>
+  <cwptext.e78fe179>（有 [0] 時 [1]）</cwptext.e78fe179>
+  <cwptext.eb8e7f41>先用[0]再用[1]</cwptext.eb8e7f41>
+  <cwptext.fab86839>[0] 要技能 [1][2]</cwptext.fab86839>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwptext.122a90ae>，不然要開刀</cwptext.122a90ae>
+  <cwptext.1c586bef>[0]身上我能處理的都處理了，還有[1]。</cwptext.1c586bef>
+  <cwptext.28e8e9b6>不知道怎麼治</cwptext.28e8e9b6>
+  <cwptext.3a7b948b>[0] 在別人身上、鎖著或還在機器裡，拿不到</cwptext.3a7b948b>
+  <cwptext.5a336b6b>已用過 [0]，等它見效</cwptext.5a336b6b>
+  <cwptext.6810063c>超過 [0]，[1] 沒用了[2]</cwptext.6810063c>
+  <cwptext.6be04561>船上沒有 [0][1]</cwptext.6be04561>
+  <cwptext.83673e83>已先用 [0] 暫時處置，之後要[1]</cwptext.83673e83>
+  <cwptext.9cd9ed03>要先做別的處置</cwptext.9cd9ed03>
+  <cwptext.9f969d8b>[0]（站裡有 [1]）</cwptext.9f969d8b>
+  <cwptext.f2b550c4>有 [0]，不能用 [1]</cwptext.f2b550c4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Verify.cs -->
+  <cwptext.9a29020c>物品自己的效果不降這個病症</cwptext.9a29020c>
+  <cwptext.decdeeee>效果只作用在使用的人自己身上</cwptext.decdeeee>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.Run.cs -->
+  <cwptext.c2937bbb>從[0]進不去</cwptext.c2937bbb>
+  <cwptext.da6b880b>[0] 出不去</cwptext.da6b880b>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwptext.11b38f71>一直抓不住傷患</cwptext.11b38f71>
+  <cwptext.1624b4f0>傷患已死亡或消失</cwptext.1624b4f0>
+  <cwptext.2c6b6186>[0] 已帶回船內（[1]），需要治療！</cwptext.2c6b6186>
+  <cwptext.4935554e>進不了船內（路線不通）</cwptext.4935554e>
+  <cwptext.c3fa2fe2>船內沒有安全的房間可以安置</cwptext.c3fa2fe2>
+  <cwptext.c8ac05f3>救援者缺氧</cwptext.c8ac05f3>
+  <cwptext.de9ec28b>救援者無法行動</cwptext.de9ec28b>
+  <cwptext.f7fbca69>拖不進房間</cwptext.f7fbca69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwptext.07b0060d>漂出救援範圍</cwptext.07b0060d>
+  <cwptext.145aba58>[0] 已經抓著人</cwptext.145aba58>
+  <cwptext.1aa81181>傷患已經死亡</cwptext.1aa81181>
+  <cwptext.2c549ec0>（沒有人能去：[0]）</cwptext.2c549ec0>
+  <cwptext.37128dc3>穿著的潛水衣不夠用</cwptext.37128dc3>
+  <cwptext.493d558a>出艙 [0] 秒還沒抓到人[1]</cwptext.493d558a>
+  <cwptext.4b32f44e>出艙救援換路的設定改了</cwptext.4b32f44e>
+  <cwptext.6b11f8e9>有護送命令</cwptext.6b11f8e9>
+  <cwptext.8462ca1a>出艙救援不經工作板了</cwptext.8462ca1a>
+  <cwptext.b4462192>帶回 [0] 秒還沒進船[1]</cwptext.b4462192>
+  <cwptext.b87e60f1>傷患已經恢復行動</cwptext.b87e60f1>
+  <cwptext.ba76ee08>在船外，潛水衣的氧氣不夠</cwptext.ba76ee08>
+  <cwptext.c066bb16>沒有潛水衣</cwptext.c066bb16>
+  <cwptext.cb698b02>船外的護送隊在處理</cwptext.cb698b02>
+  <cwptext.dd1489c4>不在船上，也不在船外</cwptext.dd1489c4>
+  <cwptext.df144c1e>雙手不能用</cwptext.df144c1e>
+  <cwptext.dff245f9>帶回途中等掩護 [0] 秒（[1] [2] 公尺[3]）</cwptext.dff245f9>
+  <cwptext.e3e9b5aa>已在船內</cwptext.e3e9b5aa>
+  <cwptext.f456e6e5>已經回到船內</cwptext.f456e6e5>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwptext.ff8f5106>出艙 [0] 秒沒有人能去[1]</cwptext.ff8f5106>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwptext.28b95121>[0] 出艙救援中</cwptext.28b95121>
+  <cwptext.306e8aa5>等掩護：[0]還有 [1]</cwptext.306e8aa5>
+  <cwptext.428c6bd4>上次放手的地方</cwptext.428c6bd4>
+  <cwptext.7804b3df>附近</cwptext.7804b3df>
+  <cwptext.a7cbd3a6>出艙救援：等人接手</cwptext.a7cbd3a6>
+  <cwptext.c5381efd>出艙救援：沒有人能去（[0]）</cwptext.c5381efd>
+  <cwptext.cf962733>帶回 [0]</cwptext.cf962733>
+  <cwptext.f18019ea>船內</cwptext.f18019ea>
+  <!-- Medical/OutsideRescue/OutsideRescue.Hold.cs -->
+  <cwptext.a30e9d58>，在上次放手的地方</cwptext.a30e9d58>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwptext.636584b7>等不到掩護（[0] [1] 公尺[2]）</cwptext.636584b7>
+  <cwptext.818bfff9>換了 [0] 次路還是過不去（[1]）</cwptext.818bfff9>
+  <cwptext.98d64866>沒有別的出口（[0]）</cwptext.98d64866>
+  <cwptext.c2037b95>等不到開火停下（[0]）</cwptext.c2037b95>
+  <cwptext.eb90ca1e>出艙救援@[0]</cwptext.eb90ca1e>
+  <!-- Medical/OutsideRescue/OutsideRescue.cs -->
+  <cwptext.11d7f00c>出艙救援失敗（[0]），稍後重試</cwptext.11d7f00c>
+  <cwptext.925a2983>出艙救援交給原版</cwptext.925a2983>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwptext.fdade9ac>血庫</cwptext.fdade9ac>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwptext.0107ee36>看過了，原版急救沒有能做的（等病況變化）</cwptext.0107ee36>
+  <cwptext.195f65ce>原版急救看不出要做什麼</cwptext.195f65ce>
+  <cwptext.383443a9>等平靜再做</cwptext.383443a9>
+  <cwptext.87416cd8>剛處理過，稍後再看</cwptext.87416cd8>
+  <cwptext.b9be555b>還沒有人接</cwptext.b9be555b>
+  <cwptext.c18023ed>延後治療 [0]：[1]</cwptext.c18023ed>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwptext.03ff2084>不是照護者</cwptext.03ff2084>
+  <cwptext.14b3e8d1>等手術（Surgery 排程）</cwptext.14b3e8d1>
+  <cwptext.1fe1a22d>自己受重傷</cwptext.1fe1a22d>
+  <cwptext.2de3ecc2>身上和拿得到的地方沒有能用的</cwptext.2de3ecc2>
+  <cwptext.381937ba>等掩護（[0] [1] 公尺[2]）</cwptext.381937ba>
+  <cwptext.3a281ba5>沒有急救的工作</cwptext.3a281ba5>
+  <cwptext.421a8c62>玩家在處理</cwptext.421a8c62>
+  <cwptext.43392a5b>[0] 在處理</cwptext.43392a5b>
+  <cwptext.69ffc02e>身體不適合值勤</cwptext.69ffc02e>
+  <cwptext.6ef8c62a>哨站的規則不讓去</cwptext.6ef8c62a>
+  <cwptext.77b49a53>沒有人能去（[0]）</cwptext.77b49a53>
+  <cwptext.901ac3fd>有人能去，排在更急的工作後面</cwptext.901ac3fd>
+  <cwptext.ae061a38>沒有人能去</cwptext.ae061a38>
+  <cwptext.b9212dae>沒有能出艙的人</cwptext.b9212dae>
+  <cwptext.bb2d54d4>名冊不讓</cwptext.bb2d54d4>
+  <cwptext.dd7f3519>乘客規則</cwptext.dd7f3519>
+  <cwptext.f17fd2d0>不知道有人受傷</cwptext.f17fd2d0>
+  <cwptext.f7a37421>沒有照護者也沒有醫務室</cwptext.f7a37421>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwptext.0829262e>醫官被叫走了：倒下了</cwptext.0829262e>
+  <cwptext.17561745>手上的雜事先做完</cwptext.17561745>
+  <cwptext.1c9cb676>醫官被叫走了</cwptext.1c9cb676>
+  <cwptext.363bd3aa>已經有人在巡房</cwptext.363bd3aa>
+  <cwptext.4440b769>，沒有能用的健康掃描器，只看外表看得出來的</cwptext.4440b769>
+  <cwptext.463bda2c>原版重排了醫官的工作，巡房重新排</cwptext.463bda2c>
+  <cwptext.6a95fbd1>掃描器沒電，先充電</cwptext.6a95fbd1>
+  <cwptext.6ff456ab>沒人到期</cwptext.6ff456ab>
+  <cwptext.9e420809>還沒到下一輪</cwptext.9e420809>
+  <cwptext.abdf1682>巡房</cwptext.abdf1682>
+  <cwptext.e0def3ef>醫官被叫走了：[0]</cwptext.e0def3ef>
+  <!-- Medical/Rounds/Rounds.Rules.cs -->
+  <cwptext.151d6f45>，其中 [0] 人沒有掃描到，只看外表</cwptext.151d6f45>
+  <cwptext.16689c93>醫官自己受傷或不在船上</cwptext.16689c93>
+  <cwptext.1c503440>，[0] 人沒看到</cwptext.1c503440>
+  <cwptext.23960ed4>先到這裡</cwptext.23960ed4>
+  <cwptext.2f4e7e25>醫官正在備藥、抽血或驗血型</cwptext.2f4e7e25>
+  <cwptext.4be5749a>醫官有玩家的命令</cwptext.4be5749a>
+  <cwptext.51ad80a0>｜發現：[0]</cwptext.51ad80a0>
+  <cwptext.5914a443>｜沒看成：[0]</cwptext.5914a443>
+  <cwptext.5a0d3e47>｜還沒看 [0] 人，有空再巡</cwptext.5a0d3e47>
+  <cwptext.5ff994e3>（和上次一樣）</cwptext.5ff994e3>
+  <cwptext.7473aeb0>[0] 巡房[1]：[2][3][4][5]</cwptext.7473aeb0>
+  <cwptext.757c0f32>有 [0] 個傷患能治</cwptext.757c0f32>
+  <cwptext.75e63782>沒有看到任何人</cwptext.75e63782>
+  <cwptext.7d8ed7b0>｜都沒有狀況</cwptext.7d8ed7b0>
+  <cwptext.a37285f1>，其他 [0] 人沒問題</cwptext.a37285f1>
+  <cwptext.b34b1a68>新的</cwptext.b34b1a68>
+  <cwptext.b7ab9473>看了 [0] 人（[1][2]）</cwptext.b7ab9473>
+  <cwptext.b856b36d>，[0] 人和上次一樣</cwptext.b856b36d>
+  <cwptext.caec84cc>剛開始在病人旁待命</cwptext.caec84cc>
+  <cwptext.cedf6cc1>，用健康掃描器</cwptext.cedf6cc1>
+  <cwptext.dbe98aea>（沒有掃描器的只看了外表）</cwptext.dbe98aea>
+  <cwptext.edba791f>等 [0] 人</cwptext.edba791f>
+  <cwptext.f7ed19b8>巡房[0]：[1][2]有[3]狀況[4][5][6][7]。</cwptext.f7ed19b8>
+  <!-- Medical/Rounds/Rounds.Visits.cs -->
+  <cwptext.36ae76c7>在停滯袋裡</cwptext.36ae76c7>
+  <cwptext.4ca9166f>[0]，巡房看過了，掃描起來沒什麼問題。</cwptext.4ca9166f>
+  <cwptext.5f0293e7>走不到（沒有路，或那裡不安全）</cwptext.5f0293e7>
+  <cwptext.6278bfcd>[0]的暫時處置約 [1] 分鐘後失效，要換</cwptext.6278bfcd>
+  <cwptext.67d16181>[0]，巡房看過了，你的狀況和上次一樣。</cwptext.67d16181>
+  <cwptext.9178727d>[0]；[1] 分鐘後再試</cwptext.9178727d>
+  <cwptext.bea80bc1>[0]，巡房看過了，你身上有狀況，我用無線電報給大家。</cwptext.bea80bc1>
+  <cwptext.f3c7a449>[0]，巡房看過了，外表看不出問題（我沒有能用的掃描器）。</cwptext.f3c7a449>
+  <cwptext.fd92727c>[0]的暫時處置已經失效（[1]），要馬上換</cwptext.fd92727c>
+  <!-- Medical/Rounds/Rounds.cs -->
+  <cwptext.37fadb4e>醫官不能繼續</cwptext.37fadb4e>
+  <cwptext.6249c979>醫官在忙別的：[0]</cwptext.6249c979>
+  <cwptext.67d46595>巡太久了</cwptext.67d46595>
+  <cwptext.cded4e0f>一直沒追上</cwptext.cded4e0f>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwptext.2244a0ee>拿不到空血袋</cwptext.2244a0ee>
+  <!-- Medical/Supplies/BloodBank.Board.cs -->
+  <cwptext.0aa2f537>不能抽自己</cwptext.0aa2f537>
+  <cwptext.44b7323e>抽</cwptext.44b7323e>
+  <cwptext.d3657023>（給 [0]）</cwptext.d3657023>
+  <cwptext.eb277c5a>血庫：[0] [1][2]</cwptext.eb277c5a>
+  <cwptext.f4f75ba4>驗</cwptext.f4f75ba4>
+  <!-- Medical/Supplies/BloodBank.Donors.cs -->
+  <cwptext.03dd3802>會被抽 [0]（失血抗性不平均，超過 [1] 不安全）</cwptext.03dd3802>
+  <cwptext.06077db9>[0] 秒前才捐過</cwptext.06077db9>
+  <cwptext.14e1cef7>血壓 [0]（要 [1] 以上）</cwptext.14e1cef7>
+  <cwptext.19500db1>在水裡</cwptext.19500db1>
+  <cwptext.2f0ddde4>血型還沒驗</cwptext.2f0ddde4>
+  <cwptext.47b6ce75>手不能用</cwptext.47b6ce75>
+  <cwptext.7ad49b53>本回合捐過了</cwptext.7ad49b53>
+  <cwptext.9dd3d3d9>生命 [0]%（要 [1]% 以上）</cwptext.9dd3d3d9>
+  <cwptext.a4978f08>是玩家（只能問，不能抽）</cwptext.a4978f08>
+  <cwptext.a5ca67d1>抽不出血（失血抗性）</cwptext.a5ca67d1>
+  <cwptext.c49abf92>在流血</cwptext.c49abf92>
+  <cwptext.c4f55fe7>有[0]</cwptext.c4f55fe7>
+  <cwptext.c82f2b5f>不是船上的乘客</cwptext.c82f2b5f>
+  <cwptext.d178a4c0>[0] 那裡現在過不去（房間或路上不安全）</cwptext.d178a4c0>
+  <cwptext.f4f59a3d>需要治療</cwptext.f4f59a3d>
+  <cwptext.fcf22182>醫療 [0]（要 [1]，不到會抽 40）</cwptext.fcf22182>
+  <cwptext.ff9411e2>失血 [0]（要完全恢復）</cwptext.ff9411e2>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwptext.19fd69e7>[0]，[1]急需輸血、船上沒有能用的血，先借你一袋。</cwptext.19fd69e7>
+  <cwptext.3c89714a>緊急徵用：[0]急需輸血、船上沒有能用的血。乘客[1]，跟你借一袋血，抽完會有點虛，不會有危險。</cwptext.3c89714a>
+  <cwptext.3f9cd5f7>你的醫療不到 [0]，自己抽可能抽到 40，會有危險；願意的話請[1]用空血袋幫你抽一袋，抽完交給我。</cwptext.3f9cd5f7>
+  <cwptext.5b9e6c58>[0]，血庫的[1]不夠，借你一袋血；之後幾分鐘會有點虛，正常的。</cwptext.5b9e6c58>
+  <cwptext.75d108eb>[0]急需輸血，</cwptext.75d108eb>
+  <cwptext.a2dff84d>願意的話自己用一個空血袋抽一袋，抽完交給我。</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0]，[1]缺[2]的血。[3]</cwptext.b41e410f>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwptext.0356be55>[0]抽好了，馬上給[1]輸。</cwptext.0356be55>
+  <cwptext.0daf0a18>[0]一袋入庫，現在有 [1] 袋。</cwptext.0daf0a18>
+  <cwptext.65c8c3f7>剛捐過</cwptext.65c8c3f7>
+  <cwptext.7bee8b8e>[0][1]，這次不抽。</cwptext.7bee8b8e>
+  <cwptext.8e6f2dd7>現在不適合捐血（[0]）</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Stock.cs -->
+  <cwptext.06dd6e28>[0]/[1] 袋</cwptext.06dd6e28>
+  <cwptext.0f40fe39>（只有 O-）</cwptext.0f40fe39>
+  <cwptext.316782ec>[0]（[1]）能用的只有 [2] 袋[3]</cwptext.316782ec>
+  <cwptext.b75f5dd9>血庫：[0]</cwptext.b75f5dd9>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwptext.12e07ffe>酸中毒</cwptext.12e07ffe>
+  <cwptext.3ed7aa13>剛從[0]抽的那袋帶[1]標記，別給人輸，也別放進醫療櫃。</cwptext.3ed7aa13>
+  <cwptext.5cd7acdf>鹼中毒</cwptext.5cd7acdf>
+  <cwptext.f0c0d79d>敗血症</cwptext.f0c0d79d>
+  <!-- Medical/Supplies/CraftPlanner.cs -->
+  <cwptext.333842a2>[0]（配方要用它自己）</cwptext.333842a2>
+  <cwptext.4c5865f7>材料都有</cwptext.4c5865f7>
+  <cwptext.4f25dc02>船上的製造機做不出來（沒有那種製造機、沒學配方，或[0]的技能差太多）</cwptext.4f25dc02>
+  <cwptext.5c2aee58>[0]（船上的要留著）</cwptext.5c2aee58>
+  <cwptext.8aa8e556>材料不夠</cwptext.8aa8e556>
+  <cwptext.de7b338e>先做[0]</cwptext.de7b338e>
+  <cwptext.e2b67ee2>[0]，再合成</cwptext.e2b67ee2>
+  <cwptext.e923694a>拿[0]去拆出[1]</cwptext.e923694a>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwptext.05445b07>戴頭盔、掃描器收在背包</cwptext.05445b07>
+  <cwptext.17767b9d>照舊</cwptext.17767b9d>
+  <cwptext.1c0e6586>頭戴式掃描器收在背包</cwptext.1c0e6586>
+  <cwptext.3bd12d10>戴頭戴式掃描器</cwptext.3bd12d10>
+  <cwptext.5f34f2da>船上沒有掃描器</cwptext.5f34f2da>
+  <cwptext.99d994d2>帶手持掃描器</cwptext.99d994d2>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwptext.12e951b7>在顧病人或巡房（不是病人現在要的藥）</cwptext.12e951b7>
+  <cwptext.5304213c>醫療用品：補做或取出</cwptext.5304213c>
+  <cwptext.e241ea02>不是在船上的醫官</cwptext.e241ea02>
+  <cwptext.e9ad30cf>走不到製造機</cwptext.e9ad30cf>
+  <cwptext.f56b42f3>沒有製造機</cwptext.f56b42f3>
+  <cwptext.fe7e242a>材料在另一位醫官身上</cwptext.fe7e242a>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwptext.1a219e33>製造機忙或玩家 10 秒內動過</cwptext.1a219e33>
+  <cwptext.298b3fc3>守著崗位</cwptext.298b3fc3>
+  <cwptext.2f1e5282>取出的藥要由能治的人拿</cwptext.2f1e5282>
+  <cwptext.4957c500>取藥救命：[0] → [1]</cwptext.4957c500>
+  <cwptext.8ba41105>做藥救命：[0] → [1]</cwptext.8ba41105>
+  <cwptext.8ea393e9>約 [0] 秒</cwptext.8ea393e9>
+  <cwptext.971777d9>在損管</cwptext.971777d9>
+  <cwptext.b3dc5172>這人做太慢</cwptext.b3dc5172>
+  <cwptext.b7490b67>就是病人</cwptext.b7490b67>
+  <cwptext.c97f5c30>在崗位上</cwptext.c97f5c30>
+  <cwptext.dfe14edb>手上有救命或救船的工作</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwptext.05706983>製造機輸出格滿了（等人取出）</cwptext.05706983>
+  <cwptext.431d669a>[0]不夠，我去做一個。</cwptext.431d669a>
+  <cwptext.7793edee>[0]缺[1]，我先做[2]。</cwptext.7793edee>
+  <cwptext.8977b27a>（製作規劃計算中）</cwptext.8977b27a>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwptext.1ab17c14>[0]缺[1]，我拿[2]去拆。</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwptext.a2b925d7>等太久</cwptext.a2b925d7>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwptext.9d11cdf4>被叫去[0]</cwptext.9d11cdf4>
+  <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
+  <cwptext.4431f23f>病人自己起來了</cwptext.4431f23f>
+  <cwptext.5be0b617>交給 [0] 就地治療</cwptext.5be0b617>
+  <cwptext.64523fef>交給 [0] 就地做 CPR</cwptext.64523fef>
+  <cwptext.bb460603>[0] 抓著病人</cwptext.bb460603>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.b5c35660>病人已經不在了</cwptext.b5c35660>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwptext.78376e46>[0]（沒有人在做 CPR）</cwptext.78376e46>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwptext.46b0480c>病人離開了病床範圍（[0]，[1] 秒；撐開的部位沒有保護）</cwptext.46b0480c>
+  <cwptext.588a5941>距床 [0] px／範圍 [1] px</cwptext.588a5941>
+  <cwptext.6ce1e39b>附近沒有病床</cwptext.6ce1e39b>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwptext.0521c011>技能不足</cwptext.0521c011>
+  <cwptext.0696ca60>[0]開刀開到一半沒人縫，需要有人帶[1]過去！</cwptext.0696ca60>
+  <cwptext.0c6cf87b>原本的醫官不在</cwptext.0c6cf87b>
+  <cwptext.4da783ca>正在替別人開刀</cwptext.4da783ca>
+  <cwptext.573caa6b>[0] 不在（[1]）</cwptext.573caa6b>
+  <cwptext.e60bca37>不是能縫合的船員</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwptext.9851edea>等了 [0] 分鐘沒人來開刀，我先回去工作。</cwptext.9851edea>
+  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <cwptext.15fb6a93>要開刀：[0][1]</cwptext.15fb6a93>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwptext.33388bb0>停滯袋、船外或不是船員</cwptext.33388bb0>
+  <cwptext.398a41a4>在病床旁，但還沒有 safesurgery</cwptext.398a41a4>
+  <cwptext.3ada593d>[0] 正在處理</cwptext.3ada593d>
+  <cwptext.3fe45c96>[0]，先急救</cwptext.3fe45c96>
+  <cwptext.41fbaa2e>不在病床旁（清醒的人只在病床旁開刀）</cwptext.41fbaa2e>
+  <cwptext.438e0bb0>沒有 Neurotrauma（或其他手術模組）</cwptext.438e0bb0>
+  <cwptext.43bcd627>被登艦</cwptext.43bcd627>
+  <cwptext.55d82327>正在送去病床</cwptext.55d82327>
+  <cwptext.72edd195>不在病床旁，昏迷 [0] 不夠深（要 0.5）</cwptext.72edd195>
+  <cwptext.909d3fa1>先送到病床旁（有可用的病床）</cwptext.909d3fa1>
+  <cwptext.98bfeeb8>[0]，先急救（邊 CPR 邊開刀只在就地開刀）</cwptext.98bfeeb8>
+  <cwptext.a34f2118>是玩家（要躺上或站到病床、手術台旁，或已經倒下）</cwptext.a34f2118>
+  <cwptext.b7eaa96e>玩家不搬動，就地開刀要昏迷夠深（[0]，要 0.5）</cwptext.b7eaa96e>
+  <cwptext.bdc33be7>房間不安全（[0]）</cwptext.bdc33be7>
+  <cwptext.f5c6d4a5>身上已有開著的切口（不是 bot 開的），不碰</cwptext.f5c6d4a5>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwptext.0223f272>醫官自己受傷</cwptext.0223f272>
+  <cwptext.0b3c35c2>病人醒來了（撐開的部位沒有保護）</cwptext.0b3c35c2>
+  <cwptext.263c24ea>等[0]太久（[1] 秒）</cwptext.263c24ea>
+  <cwptext.26adbade>沒有能打的止痛藥（止痛 [0]、鴉片類中毒 [1]／上限 [2]、已打 [3] 劑[4]）</cwptext.26adbade>
+  <cwptext.4cec71f2>開刀功能關閉</cwptext.4cec71f2>
+  <cwptext.4f54134d>止痛退了，[0]</cwptext.4f54134d>
+  <cwptext.5418f574>創傷性休克 [0]</cwptext.5418f574>
+  <cwptext.65fb9b78>沒有[0]可以裝進[1]</cwptext.65fb9b78>
+  <cwptext.9469e192>（手術包）</cwptext.9469e192>
+  <cwptext.95c07add>沒有[0]</cwptext.95c07add>
+  <cwptext.a980dbd6>[0]的手術做完了。</cwptext.a980dbd6>
+  <cwptext.ae9db400>玩家離開了病床</cwptext.ae9db400>
+  <cwptext.b4fbcc06>手術包要 2 公尺內看得到病人</cwptext.b4fbcc06>
+  <cwptext.b93ea92d>[0]沒有作用（[1] 次）</cwptext.b93ea92d>
+  <cwptext.bc01481f>被打斷</cwptext.bc01481f>
+  <cwptext.cf4a9e00>[0]裝不進[1]</cwptext.cf4a9e00>
+  <cwptext.d295eda7>手術太久（[0] 秒）</cwptext.d295eda7>
+  <cwptext.f67ea64a>[0]裝不了[1]</cwptext.f67ea64a>
+  <cwptext.fc44ca98>[0]的手術先停下來（[1]），我先把傷口縫起來。</cwptext.fc44ca98>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwptext.0612fcda>是玩家（要躺上病床、手術台，或已經倒下；不在家、在停滯袋裡或不是船員的不開）</cwptext.0612fcda>
+  <cwptext.3c9a119e>只能先輸血撐著</cwptext.3c9a119e>
+  <cwptext.5ee8b1c8>medical.xml 沒有手術規則</cwptext.5ee8b1c8>
+  <cwptext.6ae351a0>bot 不開刀（&lt;Surgery operate="false"&gt;），要玩家來開</cwptext.6ae351a0>
+  <cwptext.6d7a6022>不是我方 bot，也不是船員照顧的人</cwptext.6d7a6022>
+  <cwptext.7da7c36f>是玩家（玩家不開刀，只用無線電提醒）</cwptext.7da7c36f>
+  <cwptext.a9d10079>沒有病人</cwptext.a9d10079>
+  <cwptext.b6a54632>[0]只照顧到送空氣、救命（dwellers），不開刀</cwptext.b6a54632>
+  <cwptext.bdea70ba>[0]的[1]要開刀，但[2]，[3]。</cwptext.bdea70ba>
+  <cwptext.d93b3a09>沒有 bot 會做的術式</cwptext.d93b3a09>
+  <cwptext.e23bbe16>沒有醫官</cwptext.e23bbe16>
+  <cwptext.ee8df85d>CWP 不替[0]開刀（&lt;Surgery outsiders="false"&gt;）</cwptext.ee8df85d>
+  <cwptext.fd2319e5>只能先就地處理</cwptext.fd2319e5>
+  <!-- Medical/Surgery/Surgery.Planner.cs -->
+  <cwptext.07b197eb>醫療 [0]／開刀和縫合要 [1]</cwptext.07b197eb>
+  <cwptext.1d12116d>[0]（Neurotrauma 設定 [1] 開著，要用別的方法）</cwptext.1d12116d>
+  <cwptext.33db35d0>[0]（&lt;Surgery procedures&gt; 沒開放）</cwptext.33db35d0>
+  <cwptext.7b92ee2a>[0]（缺 [1]）</cwptext.7b92ee2a>
+  <cwptext.8909b000>[0]：要[1]，bot 不做</cwptext.8909b000>
+  <cwptext.a608f1e9>[0]（醫療 [1]／要 [2]）</cwptext.a608f1e9>
+  <cwptext.d7bf9adb>[0]（要截肢、摘器官或移植，bot 不做）</cwptext.d7bf9adb>
+  <cwptext.ed41ea0a>[0]（不知道在哪個部位）</cwptext.ed41ea0a>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwptext.52a3c7f9>醫護都在做更急的事</cwptext.52a3c7f9>
+  <cwptext.b3a1e89d>沒有能用的病床</cwptext.b3a1e89d>
+  <!-- Medical/Surgery/Surgery.Stations.cs -->
+  <cwptext.07059d35>病床走不到</cwptext.07059d35>
+  <cwptext.2b5d30e6>船上沒有病床</cwptext.2b5d30e6>
+  <cwptext.56bdb805>病床在 [0]，那裡進水了</cwptext.56bdb805>
+  <cwptext.614851ab>居民只在哨站裡移動：這張病床不在哨站</cwptext.614851ab>
+  <cwptext.9df2368a>病床旁已經有 [0]</cwptext.9df2368a>
+  <cwptext.afe4d46d>病床沒有給 safesurgery（暫停使用）</cwptext.afe4d46d>
+  <cwptext.b37f7802>病床被拿走了</cwptext.b37f7802>
+  <cwptext.f26790e1>病床在 [0]，那裡不安全（[1]）</cwptext.f26790e1>
+  <cwptext.fd78e49f>有敵人</cwptext.fd78e49f>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwptext.5701743e>不在病床旁，病人也沒有昏迷：撐開時會創傷性休克</cwptext.5701743e>
+  <cwptext.6b505ce6>止痛退了</cwptext.6b505ce6>
+  <cwptext.7fe658b0>安全條件不成立（離開病床範圍、病人醒來）</cwptext.7fe658b0>
+  <cwptext.98cc8fe2>開刀前要先止痛</cwptext.98cc8fe2>
+  <cwptext.dec90a23>都縫好了</cwptext.dec90a23>
+  <cwptext.f255ec29>不在病床旁，病人昏得不夠深</cwptext.f255ec29>
+  <!-- Medical/Surgery/Surgery.Surgeon.cs -->
+  <cwptext.1f1eadde>病人沒有止痛，也沒有能打的止痛藥（醫療 [0]、鴉片類中毒 [1]／上限 [2][3]）</cwptext.1f1eadde>
+  <cwptext.622340f4>自己正在做 CPR（要別人開刀）</cwptext.622340f4>
+  <cwptext.75cd1c76>[0]只有 [1] 條／要 [2] 條[3]</cwptext.75cd1c76>
+  <cwptext.b436c3e4>做不了</cwptext.b436c3e4>
+  <cwptext.ed13d8db>不是 AI</cwptext.ed13d8db>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwptext.1912db81>[0]倒下了，我把人拖到[1]的病床旁邊。</cwptext.1912db81>
+  <cwptext.1d82f46f>[0]情況變差，我先就地處理。</cwptext.1d82f46f>
+  <cwptext.3372fad4>[0]要開刀，我先把人拖到病床旁邊。</cwptext.3372fad4>
+  <cwptext.6ea869d2>傷</cwptext.6ea869d2>
+  <cwptext.a48c83bf>[0]的[1]要開刀，人已經在[2]病床旁邊了。</cwptext.a48c83bf>
+  <cwptext.daa2f5df>我去[0]病床那邊。</cwptext.daa2f5df>
+  <cwptext.db5caca1>[0]呼吸停了，病床很近，我先把人拖過去接人工通氣。</cwptext.db5caca1>
+  <cwptext.ddc07e6a>[0]的[1]要開刀，人在病床旁邊了，但現在沒人能開：[2]。</cwptext.ddc07e6a>
+  <cwptext.ea06b880>[0]休克了，我先把人拖到病床旁邊。</cwptext.ea06b880>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwptext.9db83839>[0]（[1]，已在診所排了，不急的刀不開）</cwptext.9db83839>
+  <cwptext.b65b2981>[0]（不急，先救命）</cwptext.b65b2981>
+  <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.7221e894>要開刀：[0]</cwptext.7221e894>
+  <cwptext.aa17aa47>現在沒人能開（[0]）</cwptext.aa17aa47>
+  <cwptext.c6d77d80>生命 0%，動不了</cwptext.c6d77d80>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwptext.0e10094f>走不到病人那裡</cwptext.0e10094f>
+  <cwptext.0f40f0af>[0]；共 [1] 人不行</cwptext.0f40f0af>
+  <cwptext.3c559037>已經有人在開刀</cwptext.3c559037>
+  <cwptext.54ad8aee>縫合 [0]</cwptext.54ad8aee>
+  <cwptext.8dbc2de9>開刀 [0]</cwptext.8dbc2de9>
+  <cwptext.b1c837bf>不是能開刀的醫官</cwptext.b1c837bf>
+  <cwptext.fedc5d94>沒有空的醫官</cwptext.fedc5d94>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwptext.2e87ddf9>放 [0] 上 [1] [2]</cwptext.2e87ddf9>
+  <cwptext.2fce58fd>把 [0] 放到 [1] 的 [2]（手術台旁 [3]/[4]）</cwptext.2fce58fd>
+  <cwptext.b1691890>第 [0] 格（[1]）</cwptext.b1691890>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwptext.136a645b>（只能動手術）</cwptext.136a645b>
+  <cwptext.49a85f5b>（快速上升）</cwptext.49a85f5b>
+  <cwptext.5d1287f1>（危急）</cwptext.5d1287f1>
+  <cwptext.8cd04ffc>（暫時壓住）</cwptext.8cd04ffc>
+  <cwptext.9fc14075>（上升中）</cwptext.9fc14075>
+  <cwptext.a2d78ba2>（藥沒用了，要開刀）</cwptext.a2d78ba2>
+  <!-- Medical/Triage/Triage.Signs.cs -->
+  <cwptext.0a7820b8>動脈出血</cwptext.0a7820b8>
+  <cwptext.159d3003>窒死毒劑中毒</cwptext.159d3003>
+  <cwptext.15c19d5d>心臟損傷</cwptext.15c19d5d>
+  <cwptext.184e26c2>創傷性休克</cwptext.184e26c2>
+  <cwptext.235f7fe5>壞疽</cwptext.235f7fe5>
+  <cwptext.2bef81f2>（會癲癇昏迷、持續傷肺）</cwptext.2bef81f2>
+  <cwptext.31f54a46>肝損傷</cwptext.31f54a46>
+  <cwptext.3c166376>腹腔感染</cwptext.3c166376>
+  <cwptext.45fde52d>氰化物中毒</cwptext.45fde52d>
+  <cwptext.5045aebb>反覆昏迷</cwptext.5045aebb>
+  <cwptext.5ae0a6f5>（會昏迷、癲癇）</cwptext.5ae0a6f5>
+  <cwptext.5b50f0f2>氣胸</cwptext.5b50f0f2>
+  <cwptext.614030aa>心肌梗塞</cwptext.614030aa>
+  <cwptext.864edbd0>頸動脈出血</cwptext.864edbd0>
+  <cwptext.8a3a9c21>缺氧血症</cwptext.8a3a9c21>
+  <cwptext.8d6441b1>升天毒劑中毒</cwptext.8d6441b1>
+  <cwptext.90e9b42e>心室顫動</cwptext.90e9b42e>
+  <cwptext.95cc535d> 次</cwptext.95cc535d>
+  <cwptext.b8cd27f6>腦損傷</cwptext.b8cd27f6>
+  <cwptext.d4a6fd32>中風</cwptext.d4a6fd32>
+  <cwptext.d7ddedec>內出血</cwptext.d7ddedec>
+  <cwptext.dc98015e>主動脈破裂</cwptext.dc98015e>
+  <cwptext.e2f120ce>腎損傷</cwptext.e2f120ce>
+  <cwptext.efac824a>心包填塞</cwptext.efac824a>
+  <cwptext.f43454d0>器官損傷</cwptext.f43454d0>
+  <cwptext.f8033e49>（會癲癇昏迷；先處理過度換氣的原因）</cwptext.f8033e49>
+  <cwptext.faf87da1>肺損傷</cwptext.faf87da1>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwptext.2574af27>約 [0]後死亡[1]</cwptext.2574af27>
+  <cwptext.93b9ded0>約 [0]後回合結束（玩家全倒[1]）</cwptext.93b9ded0>
+  <cwptext.c6d09c14>[0]撐不了多久，[1]，我先處理！</cwptext.c6d09c14>
+  <cwptext.c7ebc829>約 [0]後昏迷[1]</cwptext.c7ebc829>
+  <cwptext.e966b93c>；預估 [0]後死亡</cwptext.e966b93c>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwptext.4fb057d8>[0]只剩最後 [1] 個，先留給危急的人；[2]的傷不急，會自己好。</cwptext.4fb057d8>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwptext.0e7ca054>觀察中，[0]</cwptext.0e7ca054>
+  <cwptext.18a078e5>[0]，你的[1]不重，[2]會自己好，我先不用藥；要現在處理就對我下急救命令。</cwptext.18a078e5>
+  <cwptext.2da0a94c>剛受傷，還在看趨勢</cwptext.2da0a94c>
+  <cwptext.aea7926a>[0]，[1]後好</cwptext.aea7926a>
+  <cwptext.c78a3041>每分鐘 [0]</cwptext.c78a3041>
+  <cwptext.f1ca8c75>幾分鐘內</cwptext.f1ca8c75>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwptext.496cc619>[0]的[1]#[2]</cwptext.496cc619>
+  <cwptext.8418a8aa>[0]的[1]沒關，我去關上。</cwptext.8418a8aa>
+  <!-- Navigation/Doorways/Doorways.PatrolBoard.cs -->
+  <cwptext.3c252ee9>不在船上或受傷</cwptext.3c252ee9>
+  <cwptext.521f01ef>，外面有敵人或海水會灌進來</cwptext.521f01ef>
+  <cwptext.60c780c6>關門@[0]（開著 [1] 秒沒人用[2]）</cwptext.60c780c6>
+  <cwptext.b6aadf19>關門@[0]（事故中船員打開後沒關）</cwptext.b6aadf19>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwptext.17de6b49>有人在船外，我去駕駛台把船穩住。</cwptext.17de6b49>
+  <cwptext.28d21927>不用人掌舵</cwptext.28d21927>
+  <cwptext.c21e574a>駕駛台沒人，我去把船停穩。</cwptext.c21e574a>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwptext.48ac5b84>[0] [1] 人</cwptext.48ac5b84>
+  <cwptext.ec015579>船上沒有 bot</cwptext.ec015579>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwptext.8bf12d61>[0]來開了，我回去工作。</cwptext.8bf12d61>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwptext.23583cfb>[0] 從 [1] 打中船員</cwptext.23583cfb>
+  <cwptext.3eab8176>敵船 [0]</cwptext.3eab8176>
+  <cwptext.4abf07ff>在 [0] 公尺內</cwptext.4abf07ff>
+  <cwptext.94b213dc>敵船在開火範圍內（[0]）</cwptext.94b213dc>
+  <cwptext.d92e4942>靠在船上</cwptext.d92e4942>
+  <cwptext.f5141c83>[0] 有砲塔，[1]</cwptext.f5141c83>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwptext.08c2bf67>這裡沒我的事了，我先回船上。</cwptext.08c2bf67>
+  <cwptext.fb2b5288>我在外面太久了，先回船上。</cwptext.fb2b5288>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwptext.43e1f024>我在[0]，找不到回船的路！請來帶路，或把船開近一點。</cwptext.43e1f024>
+  <cwptext.4b2fdea0>我卡在外面回不去，在[0]，需要人帶路！</cwptext.4b2fdea0>
+  <cwptext.5e1ab457>還在回船的路上，現在在[0]。</cwptext.5e1ab457>
+  <cwptext.f0aec745>我在[0]，照原路游回船上。</cwptext.f0aec745>
+  <!-- Navigation/Return/Trail.Recording.cs -->
+  <cwptext.184973c5>我回到船上了。</cwptext.184973c5>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwptext.909942ea>船的[0]方 [1] 公尺</cwptext.909942ea>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwptext.062e0d19>切門的功能關著</cwptext.062e0d19>
+  <cwptext.13d26ae3>[0]焊死了，我用[1]切開！</cwptext.13d26ae3>
+  <cwptext.2c4148f4>這扇門切不開</cwptext.2c4148f4>
+  <cwptext.2ef16222>我被困在艙外進不去，從[0]切開船殼進去，之後要補洞！</cwptext.2ef16222>
+  <cwptext.3687fece>剛剛沒切開</cwptext.3687fece>
+  <cwptext.579bd514>[0]打不開，我用[1]把它切開，之後要修！</cwptext.579bd514>
+  <cwptext.777c03c5>我卡在[0]過不去，需要幫忙！</cwptext.777c03c5>
+  <cwptext.8b1cffb2>我卡在[0]，[1]打不開，誰來幫我開一下？</cwptext.8b1cffb2>
+  <cwptext.db7ab35d>身上沒有能用的切割器</cwptext.db7ab35d>
+  <cwptext.e959daf5>切開會淹到乾的房間</cwptext.e959daf5>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.3a65bb9a>好像有東西擋在路上</cwptext.3a65bb9a>
+  <cwptext.4ba7e20b>[0]，我卡在[1]跟不上，等我一下，或回來帶路！</cwptext.4ba7e20b>
+  <cwptext.6a19e07b>[0]這裡一直有人卡住，[1]！</cwptext.6a19e07b>
+  <cwptext.df4cc3d9>路好像不通</cwptext.df4cc3d9>
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwptext.0548fce6>正在出艙救人</cwptext.0548fce6>
+  <cwptext.1541e6fb>拿不到那份醫療用品</cwptext.1541e6fb>
+  <cwptext.23248258>身上沒有藥了，傷患還在等</cwptext.23248258>
+  <cwptext.26d71b2b>醫療補給 → [0]</cwptext.26d71b2b>
+  <cwptext.77ad003d>醫療用品 [0]</cwptext.77ad003d>
+  <cwptext.8b40398a>手上沒空</cwptext.8b40398a>
+  <cwptext.8dc7c974>正在幫別人</cwptext.8dc7c974>
+  <cwptext.ad7f0695>是要補給的人</cwptext.ad7f0695>
+  <cwptext.b28eeb7e>找不到備用的醫療用品</cwptext.b28eeb7e>
+  <cwptext.c1324e12>[0]，[1]，我拿[2]過去給你，你繼續做。</cwptext.c1324e12>
+  <cwptext.ed9acb68>醫療補給</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwptext.1060a7e2>[0]，[1]我比較熟，我來修，你去忙別的。</cwptext.1060a7e2>
+  <cwptext.98e2bc01>修這個沒比較熟</cwptext.98e2bc01>
+  <cwptext.c4883dcd>是要幫的人</cwptext.c4883dcd>
+  <cwptext.f0e46f9b>拿不到那樣東西</cwptext.f0e46f9b>
+  <cwptext.fbc24a62>[0]，擋路的[1]我來搬。</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwptext.3e06c0b6>抬人結束</cwptext.3e06c0b6>
+  <cwptext.55741a27>抬人 [0] → [1]</cwptext.55741a27>
+  <cwptext.5b548e09>[0] → [1] 的病床</cwptext.5b548e09>
+  <cwptext.c5e3c9f9>[0]倒下了，我把人拖去[1]。</cwptext.c5e3c9f9>
+  <cwptext.d2b14847>沒拖到：[0]（[1] 在 [2]）</cwptext.d2b14847>
+  <!-- Teamwork/Assistance/Teamwork.Supplies.cs -->
+  <cwptext.1ae7dbc8>[0]沒電了</cwptext.1ae7dbc8>
+  <cwptext.40f5471d>氧氣快沒了</cwptext.40f5471d>
+  <cwptext.5b528c97>卡在 [0]，自己搬不動 [1]</cwptext.5b528c97>
+  <cwptext.abfae9a8>焊槍快沒燃料了</cwptext.abfae9a8>
+  <cwptext.ce50b1e6>[0]打空了</cwptext.ce50b1e6>
+  <cwptext.d319a3fa>氧氣瓶（剩 [0]%）</cwptext.d319a3fa>
+  <cwptext.f25bb631>焊槍燃料（剩 [0]%）</cwptext.f25bb631>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwptext.0cd28153>技能接手</cwptext.0cd28153>
+  <cwptext.28b885f3>修 [0] 的成功率只有 [1]</cwptext.28b885f3>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwptext.08a681d6>送料</cwptext.08a681d6>
+  <cwptext.c3c3bc96>清路</cwptext.c3c3bc96>
+  <cwptext.cbec0ebf>送彈匣</cwptext.cbec0ebf>
+  <cwptext.effee3a9>傷患後送</cwptext.effee3a9>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwptext.1fb99777>[0]，船上沒有多的[1]，你的借我用一下。</cwptext.1fb99777>
+  <cwptext.2af5e51a>身上沒有能借的或走不開</cwptext.2af5e51a>
+  <cwptext.8969d95a>好，[0]，我把[1]拿過去給你。</cwptext.8969d95a>
+  <cwptext.e870bc81>借給[0]：[1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwptext.dcad6e0f>[0]，船上只剩你身上有[1]，可以借我嗎？給我、放地上或放進櫃子都可以。</cwptext.dcad6e0f>
+  <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
+  <cwptext.021538a5>玩家走遠了</cwptext.021538a5>
+  <cwptext.0d490c5c>玩家不在了</cwptext.0d490c5c>
+  <cwptext.3a6a7e3e>走不到玩家那裡</cwptext.3a6a7e3e>
+  <cwptext.84b46561>停了</cwptext.84b46561>
+  <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
+  <cwptext.efe5c74a>玩家取消</cwptext.efe5c74a>
+  <!-- Teamwork/Requests/PlayerRequests.FabHelp.cs -->
+  <cwptext.bfab1565>玩家換了配方或離開加工台</cwptext.bfab1565>
+  <!-- Teamwork/Requests/PlayerRequests.Route.cs -->
+  <cwptext.1088325f>玩家走遠了，放回去</cwptext.1088325f>
+  <cwptext.e0f55c5d>[0]，放回去</cwptext.e0f55c5d>
+  <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.76029967>沒有東西</cwptext.76029967>
+  <cwptext.7dccb822>送了一部分</cwptext.7dccb822>
+  <cwptext.bcb94302>做好的找不到</cwptext.bcb94302>
+  <cwptext.d362ee6e>送到了</cwptext.d362ee6e>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwptext.1193cf5a>[0]一帶空氣不夠了</cwptext.1193cf5a>
+  <cwptext.82698de5>[0]一帶空氣 [1]</cwptext.82698de5>
+  <cwptext.9138ff1e>[0]已經是致命水壓</cwptext.9138ff1e>
+  <cwptext.c0125a73>[0]將有致命水壓（[1]）</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwptext.01fcb8e8>有 [0] 個敵人（[1]）</cwptext.01fcb8e8>
+  <cwptext.0873867a>破洞 [0] 個[1]</cwptext.0873867a>
+  <cwptext.09a15a99>沒有動力</cwptext.09a15a99>
+  <cwptext.0fb9a888>哨站[0]</cwptext.0fb9a888>
+  <cwptext.1feb831c>那邊有人，過去幫忙！</cwptext.1feb831c>
+  <cwptext.41c28124>快回船！</cwptext.41c28124>
+  <cwptext.496ec03b>[0] 人感染畫皮寄生蟲</cwptext.496ec03b>
+  <cwptext.49cd2524>[0] 倒地</cwptext.49cd2524>
+  <cwptext.66f13718>[0]，[1]的狀況穩定下來了。</cwptext.66f13718>
+  <cwptext.7d84d211>有 [0] 個敵人登艦（[1]）</cwptext.7d84d211>
+  <cwptext.83576edb>有人的地方進水（破洞 [0] 個、淹水 [1] 間）</cwptext.83576edb>
+  <cwptext.a2717e33>危急（[0]）</cwptext.a2717e33>
+  <cwptext.bc55e8d2>我們快回船！</cwptext.bc55e8d2>
+  <cwptext.c88b65a4>、淹水 [0] 間</cwptext.c88b65a4>
+  <cwptext.e346cc58>已經有 [0] 人陣亡</cwptext.e346cc58>
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwptext.a5016931>製造機正在做別的東西</cwptext.a5016931>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwptext.138133e7>清製造機：[0]</cwptext.138133e7>
+  <cwptext.836bfab5>不在這裡或拿不了</cwptext.836bfab5>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwptext.cf802c98>製造機不能用</cwptext.cf802c98>
+  <cwptext.d5f4780d>船上沒有能做的製造機</cwptext.d5f4780d>
+  <cwptext.f8590028>還沒學會配方</cwptext.f8590028>
+  <!-- Work/Loadout/Loadout.Home.cs -->
+  <cwptext.1e87c9a5>上船拿[0]</cwptext.1e87c9a5>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwptext.42f57b14>船上找不到能用的[0]，有機會的話補一些上船。</cwptext.42f57b14>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwptext.52f5ace0>換上比較好的[0]。</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>換用比較好的[0]。</cwptext.7a1b2d9f>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwptext.1d5ce7a2>換穿</cwptext.1d5ce7a2>
+  <cwptext.1fe3ec74>換用</cwptext.1fe3ec74>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwptext.23f6e819>焊不到或有危險</cwptext.23f6e819>
+  <cwptext.502e5cab>兩次都到不了，先放著</cwptext.502e5cab>
+  <cwptext.61d6f292>[0]的破洞我過不去，先做別的，誰能過去補一下？</cwptext.61d6f292>
+  <cwptext.62df3a52>沒有破洞</cwptext.62df3a52>
+  <cwptext.69d9c5c7>破洞在火裡</cwptext.69d9c5c7>
+  <cwptext.e95f3689>封焊分配沒給這間</cwptext.e95f3689>
+  <!-- Work/Scheduling/TaskSpawner.Targets.cs -->
+  <cwptext.12558754>機械</cwptext.12558754>
+  <cwptext.83b1e17b>沒有[0]裝置要修，我去幫忙修[1]的。</cwptext.83b1e17b>
+  <cwptext.aad1c605>電子</cwptext.aad1c605>
+  <!-- Work/StockTargets/DeconBins.Jobs.cs -->
+  <cwptext.9df9bc58>拆解箱：拆[0]</cwptext.9df9bc58>
+  <cwptext.fa161943>放回拆解箱→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/StockTargets.Count.cs -->
+  <cwptext.cbeb24fe>用完的燃料棒 [0]（放進拆解箱就會拆）</cwptext.cbeb24fe>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwptext.3bb18acd>用[0]做[1]</cwptext.3bb18acd>
+  <cwptext.899e7d11>做出來是空的，要另外充</cwptext.899e7d11>
+  <cwptext.98333388>在家沒有能做的人</cwptext.98333388>
+  <cwptext.f001555d>在家的人</cwptext.f001555d>
+  <!-- Work/StockTargets/StockTargets.Jobs.cs -->
+  <cwptext.1b174563>把[0]收好補[1]</cwptext.1b174563>
+  <cwptext.236cda39>從哨站補</cwptext.236cda39>
+  <cwptext.331df561>從哨站拿[0]補[1]</cwptext.331df561>
+  <!-- Work/StockTargets/StockTargets.Orders.cs -->
+  <cwptext.112c09be>[0] 沒有加工台的配方</cwptext.112c09be>
+  <cwptext.1ee53590>自動製作關著（&lt;HomeFixes craft="false"&gt;）</cwptext.1ee53590>
+  <cwptext.32497a34>加工台都在忙，空出來就做</cwptext.32497a34>
+  <cwptext.37cc8360>一次最多做 [0] 個</cwptext.37cc8360>
+  <cwptext.649600e9>沒有要做的東西</cwptext.649600e9>
+  <cwptext.91c4cf88>只有停靠在家（工作板開著）時才會幫忙做</cwptext.91c4cf88>
+  <cwptext.db1aa080>會用到留給救命庫存的材料（之後再補）</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Sea.cs -->
+  <cwptext.76dd5294>空罐 [0] 個，[1] 可回收</cwptext.76dd5294>
+</infotexts>

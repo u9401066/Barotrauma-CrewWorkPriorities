@@ -190,6 +190,13 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 **對話**：所有台詞都經過 `Speech.Say`，並標明類型（`Talk`）和主題（`Topic`）。它會處理重複、排隊，以及玩家設定的對話等級。
 
+**台詞的語言（2.23.1）**：有編號的台詞由 `Lines.Get` 取得；大約 260 個呼叫處還是直接寫繁體中文，常是 `$"…"`，裡面還有別的模組給的原因或名稱。
+這些呼叫處不改。說話語言不是繁體中文時（`Languages.Wanted`），呼叫處的 `$"…"` 會走 `Speech.Say` 的 `LineText` 版本，記下句型和填進去的值
+（`Phrase`，用完成的句子記在 `PhraseBook`），說出口前由 `PhraseBook.Said` 換成說話語言。句型本身的字就是它的鍵（`Texts/Lines/Said.*.xml` 裡的
+`cwptext.<雜湊>`）。已經組好才傳進來的句子（`?:`、`+`、變數）會切回組成它的句型（`PhraseTexts.Words.cs`）。沒有譯文就用英文，再沒有就照原句說，
+絕不會少一句。繁體中文的遊戲完全不跑這一段。`tools/inspect/Texts.cs` 從每一句說出口的話往回追，找出原始碼裡的句型；
+[`tools/texts.py`](../tools/README.md#the-crews-lines-as-literals-2231) 維護這些檔案，提交檢查 SAID 會說缺什麼。
+
 **設定**：每個功能的 `Settings.Load(SectionReader)` 讀取自己的元素。沒寫的用預設值，數字會限制在範圍內，
 沒人讀取的屬性會當成打錯字回報；沒有任何功能登錄的元素也一樣。存檔後幾秒內會自動重新載入，並透過 `Config.Loaded`
 讓 bot 重新安排工作。
@@ -1165,6 +1172,7 @@ stateDiagram-v2
 | 紀錄和 `cwp_board` | `Board/Journal`（`Journal*.cs`、`BoardConsole*.cs`）；`cwp_board check`：`Dev/DevTest.LiveCheck.cs` 和它呼叫的 `DevTest.*Smoke.cs` |
 | 性格：特質、拒絕、自願、掩護、回答命令 | `Board/Minds`（`SetOrder` 在 `Minds.Orders.cs`）、`Domain/Mind`（`TraitTable`、`MindRules*`）；台詞：`Texts/Lines/Minds.*.xml` |
 | 新增一句三種語言的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
+| 直接寫在程式裡的台詞的譯文（2.23.1） | 用 `tools/texts.py` 改 `Texts/Lines/Said.<語言>.xml`；`Foundation/Languages` |
 | 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |

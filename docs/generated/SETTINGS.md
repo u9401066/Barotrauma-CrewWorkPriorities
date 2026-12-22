@@ -717,7 +717,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Speech ownlines>` | Feature | true |  | now / 立即 | Per-patient lines | 每個病人各自算 | ownlines（2.20.7，預設 true）：原版「無法為 X 治療」每個病人各自算 crewhold（原版的識別碼不含名字，說過一次全船 2 分鐘對誰都不再說） |
 | `<Speech quiethold>` | Value | 45 | 1–3600 | now / 立即 | Noise line hold (s) | 雜訊台詞間隔（秒） |  |
 | `<Speech quietlines>` | Value | fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear |  | now / 立即 | Noise lines | 雜訊台詞 |  |
-| `<Speech language>` | Value | auto | auto, english, traditional chinese, simplified chinese | now / 立即 | Line language | 台詞語言 | language（2.21.0，預設 auto）：2.21 新台詞（工作板、性格、燃料留守…）用的語言：auto 跟遊戲的語言，或 English、Traditional Chinese、Simplified Chinese |
+| `<Speech language>` | Value | auto | auto, english, traditional chinese, simplified chinese | now / 立即 | Line language | 台詞語言 | language（2.21.0，預設 auto）：bot 台詞用的語言（2.23.1 起包括所有台詞）：auto 跟遊戲的語言，或 English、Traditional Chinese、Simplified Chinese |
 | `<Audit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 稽核（2.21.3）：只讀，不改任何 bot 的行為。 |
 | `<Audit lines>` | Value | problems | problems, all, off | now / 立即 | Audit lines | 稽核印哪些 | lines：problems（只印異常和回合報告）／all（連計數也即時印）／off（只記錄，cwp_status 看得到） |
 

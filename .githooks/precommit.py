@@ -432,11 +432,27 @@ def check_doccheck(scope_get, fn):
     return ok_if(good, summary, details)
 
 
-def check_build(client, bind, patch):
+def check_said(client, strict):
+    """2.23.1 (L1): SAID: the crew's lines written as literals (inspect.ps1 texts over the builds just made) have their texts in
+    Texts/Lines/Said.*.xml (tools/texts.py check). What is missing is reported in staged mode (the line is said in Traditional
+    Chinese until then) and fails the release gate."""
+    code, out = ps("& \"$Repo\\tools\\inspect.ps1\" texts -NoBuild" + ('' if client else ' -ServerOnly') + '; exit $LASTEXITCODE')
+    if code != 0:
+        return Result('FAILED', out[-1] if out else 'no output', out[-10:])
+    args = [sys.executable, '-I', 'tools/texts.py', 'check'] + ([] if client else ['--server'])
+    p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    lines = [x for x in p.stdout.decode('utf-8', 'replace').splitlines() if x.strip()]
+    summary = lines[-1] if lines else 'no output'
+    if p.returncode != 0 and not strict and summary.startswith('SAID '):
+        summary += ' (reported only; the release gate asks for them)'
+    return ok_if(p.returncode == 0 or (not strict and summary.startswith('SAID ')), summary, [x.strip() for x in lines[:-1]])
+
+
+def check_build(client, bind, patch, strict=False):
     """One build per target against LuaCs's references (what the game compiles), inspect check on it, then bindcheck and
     checkpatch on the built dll. Returns a list of (name, Result)."""
     targets = ['DedicatedServer'] + (['Barotrauma'] if client else [])
-    names = [f'BUILD {t}' for t in targets] + ['INSPECT'] + (['BINDCHECK'] if bind else []) + (['CHECKPATCH'] if patch else [])
+    names = [f'BUILD {t}' for t in targets] + ['INSPECT', 'SAID'] + (['BINDCHECK'] if bind else []) + (['CHECKPATCH'] if patch else [])
     gone = missing('build-server', 'game-server', *(['build-client', 'game-client'] if client else []))
     if gone:
         why = 'a build was not possible here: missing ' + ', '.join(gone) + ' (set BAROTRAUMA_DIR or LUACS_DIR, run tools/publicize.ps1)'
@@ -453,6 +469,7 @@ def check_build(client, bind, patch):
     code, out = ps("& \"$Repo\\tools\\inspect.ps1\" check -NoBuild" + ('' if client else ' -ServerOnly') + '; exit $LASTEXITCODE')
     summary = '; '.join(dict.fromkeys(x for x in out if re.match(r'^(PATCHLIST|STRUCTURE|RULES)\b', x))) or (out[-1] if out else 'no output')
     results.append(('INSPECT', ok_if(code == 0, f'inspect check ({"server and client" if client else "server only"}): {summary}', out[-40:])))
+    results.append(('SAID', check_said(client, strict)))
     if bind:
         for t in targets:
             code, out = ps(f"& \"$Repo\\tools\\bindcheck.ps1\" -Dll (Join-Path $Work 'cwp_luacs_{t}.dll')")
@@ -647,11 +664,12 @@ def select(scope):
         sel.append(('DIAGRAMS', n(diagrams), lambda: check_doccheck(get, doccheck.check_diagrams)))
     if docgen:
         sel.append(('DOCGEN', n(docgen), check_docgen))
-    build_why = cs + tools_build + inspect_inputs + [p for p in patch_files if p not in cs]
+    said = [p for p in files if p == 'tools/texts.py' or p.startswith('CrewWorkPriorities/Texts/Lines/Said.')]
+    build_why = cs + tools_build + inspect_inputs + said + [p for p in patch_files if p not in cs]
     if build_why:
-        client = bool(client_files) or bool(tools_build)
-        reason = n(build_why) + ('; client build: ' + n(client_files or tools_build) if client else '; server only')
-        sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files))))
+        client = bool(client_files) or bool(tools_build) or bool(said)
+        reason = n(build_why) + ('; client build: ' + n(client_files or tools_build or said) if client else '; server only')
+        sel.append(('BUILD', reason, lambda: check_build(client, bind, bool(patch_files), not scope.staged)))
     return sel
 
 

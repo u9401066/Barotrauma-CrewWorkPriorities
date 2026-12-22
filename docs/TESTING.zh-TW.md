@@ -84,6 +84,7 @@ flowchart TD
 | 文件檢查（2.22.4，A10：`GREPS A10 … missing=0`） | ARCHITECTURE（兩種語言）或設計文件沒提到 ShipMode、BotStates、破洞和火災事故、FrameDriver 和相位 |
 | DOCGEN（2.22.10：`inspect.ps1 docs -Check`） | 產生的文件（`docs/generated/SETTINGS.md`、`MACHINES.md`、`F3-TAGS.md`）和程式產生的不同；手寫文件裡的 `<段 屬性>` 既不是設定也沒退役；近似清單對照 `APPROX` 編號（V11）；轉接沒有開關或 REFERENCES 列；README 指令表對照註冊的指令；參考資料沒對上或沒被引用 |
 | TEXTS（2.22.10） | 文字檔三種語言的鍵不同；譯文有預設文字沒有的佔位符；程式要的台詞編號沒定義，或定義了卻沒用到（家族和保留的編號在 `tools/texts-families.txt`） |
+| SAID（2.23.1） | 直接用繁體中文寫在程式裡的台詞（或台詞裡的原因）在 `Texts/Lines/Said.*.xml` 沒有譯文：提交時只回報，發行關卡會擋下 |
 | HISTORY（2.22.10） | `docs/history/` 的更新紀錄段落和發布標籤時的原文不同，或某個版本出現兩次 |
 | STEAM（2.22.10） | 工作坊說明或更新說明超過 7,800 個 UTF-8 位元組、BBCode 沒配對、預覽圖超過 1 MiB、GitHub 簡介超過 350 字或 20 個主題 |
 | DIAGRAMS（只在 hook） | `docs/diagrams/` 的圖表原始檔、主題或圖表工具改了卻沒重新算繪 PNG、PNG 或圖庫卡片不是清單記錄的那張，或 `docs/images/` 底下的圖片超過 1 MiB（只比對雜湊；算繪由 `tools/render-diagrams.ps1` 做） |
