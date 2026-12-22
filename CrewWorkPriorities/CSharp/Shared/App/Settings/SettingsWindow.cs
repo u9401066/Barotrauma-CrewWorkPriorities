@@ -1,6 +1,7 @@
 #if CLIENT
 // 2.22.3 K1 (SPEC-2.22.3 §3.2, §5 K1 tasks 2-6): the settings window, a frame on the pause menu (it goes away with the menu
-// on ESC, V5/V6: children of PauseMenu are drawn and updated with it). This part: the window's state, opening and closing,
+// on ESC, V5/V6: children of PauseMenu are drawn and updated with it), or since 2.25.0 a page of the game's own Mod Settings
+// tab (SettingsWindow.Tab.cs). This part: the window's state, opening and closing,
 // the header and the tab strip, a new snapshot and the texts. The rows are in SettingsWindow.Rows.cs, the footer, presets
 // and writes in SettingsWindow.Footer.cs, the server's side of a multiplayer session in SettingsClient.cs. Whole file client
 // only (lint R28). Nothing is built per frame: the window is built on open, a tab's list on its first showing (and again
@@ -30,7 +31,7 @@ namespace CrewWorkPriorities
         /// <summary>The window's frame (null: closed).</summary>
         private static GUIFrame frame;
 
-        /// <summary>The pause menu the window was opened on (a new menu means the window is gone).</summary>
+        /// <summary>The frame the window was opened in: the pause menu (a new menu means the window is gone) or the tab's page.</summary>
         private static GUIFrame owner;
 
         /// <summary>The header's lines: the title, the preset, the notice (read only, no answer…) and the last write's result.</summary>
@@ -92,8 +93,14 @@ namespace CrewWorkPriorities
             if (menu == null || !GUI.PauseMenuOpen) { return; }
             if (frame != null && owner == menu) { return; }
             Closed();
-            owner = menu;
-            Build(menu);
+            Begin(menu);
+        }
+
+        /// <summary>Builds the window in <paramref name="parent"/> and asks for the settings (single player: at once).</summary>
+        private static void Begin(GUIFrame parent)
+        {
+            owner = parent;
+            Build(parent);
             if (GameMain.NetworkMember == null)
             {
                 Show(SettingsService.State(mayEdit: true));
@@ -112,6 +119,7 @@ namespace CrewWorkPriorities
             if (frame != null) { frame.RectTransform.Parent = null; }
             frame = null;
             owner = null;
+            inTab = false;
             content = null;
             search = null;
             searchList = null;
@@ -134,8 +142,9 @@ namespace CrewWorkPriorities
         /// <summary>Builds the frame: header, tab strip, content frame and footer (§3.2 layout, top to bottom).</summary>
         private static void Build(GUIFrame menu)
         {
-            frame = new GUIFrame(new RectTransform(new Vector2(0.62f, 0.78f), menu.RectTransform, Anchor.Center));
-            var main = new GUILayoutGroup(new RectTransform(new Vector2(0.95f, 0.95f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.008f };
+            frame = inTab ? new GUIFrame(new RectTransform(Vector2.One, menu.RectTransform), style: null)
+                : new GUIFrame(new RectTransform(new Vector2(0.62f, 0.78f), menu.RectTransform, Anchor.Center));
+            var main = new GUILayoutGroup(new RectTransform(inTab ? Vector2.One : new Vector2(0.95f, 0.95f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.008f };
             BuildLanguage(main);
             var top = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.06f), main.RectTransform), isHorizontal: true, childAnchor: Anchor.CenterLeft) { Stretch = true, RelativeSpacing = 0.01f };
             title = new GUITextBlock(new RectTransform(new Vector2(0.58f, 1f), top.RectTransform), "", font: GUIStyle.SubHeadingFont);
@@ -145,10 +154,15 @@ namespace CrewWorkPriorities
             presetLine = Line(main);
             notice = Line(main);
             result = Line(main);
-            var strip = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.05f), main.RectTransform), isHorizontal: true) { Stretch = true, RelativeSpacing = 0.004f };
-            foreach (SettingTab tab in Enum.GetValues(typeof(SettingTab)))
+            var tabs = (SettingTab[])Enum.GetValues(typeof(SettingTab));
+            GUILayoutGroup strip = null;
+            foreach (var tab in tabs)
             {
                 var t = tab;
+                if (tabButtons.Count % TabsPerRow(tabs.Length) == 0)
+                {
+                    strip = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.05f), main.RectTransform), isHorizontal: true) { Stretch = true, RelativeSpacing = 0.004f };
+                }
                 tabButtons[tab] = new GUIButton(new RectTransform(new Vector2(1f, 1f), strip.RectTransform), TabName(tab), style: "GUITabButton")
                 {
                     OnClicked = (b, o) => Guard("切換分頁", () => SelectTab(t)),
@@ -175,6 +189,7 @@ namespace CrewWorkPriorities
             Settle(s);
             var keys = new HashSet<string>((s.Rows ?? Array.Empty<SettingRow>()).Select(r => r.Key), StringComparer.Ordinal);
             foreach (var key in pending.Keys.Where(k => !keys.Contains(k)).ToList()) { pending.Remove(key); }
+            DropDone(s);
             generation++;
             // 2.22.9 (C0, SPEC-2.22.9 §4.4): the Advanced tab (kept Restore switches, host upkeep) is hidden when nothing is on it.
             if (tabButtons.TryGetValue(SettingTab.Advanced, out var advanced)) { advanced.Visible = (s.Rows ?? Array.Empty<SettingRow>()).Any(r => r.Tab == SettingTab.Advanced); }
@@ -289,31 +304,6 @@ namespace CrewWorkPriorities
             if (!snapshot.MayEdit) { return (Text("cwpmenu.readonly", "只有房主可以修改；你看到的是伺服器目前的設定"), GUIStyle.Orange); }
             return ("", GUIStyle.TextColorNormal);
         }
-
-        /// <summary>A tab's name (cwp.tab.&lt;tab&gt;; the Traditional Chinese name of §4.2 when CWP's texts don't have it).</summary>
-        private static string TabName(SettingTab tab) => Text("cwp.tab." + tab.ToString().ToLowerInvariant(), tab switch
-        {
-            SettingTab.Overview => "總覽",
-            SettingTab.Choices => "你決定",
-            SettingTab.Board => "工作板",
-            SettingTab.Damage => "損管與維生",
-            SettingTab.Medical => "醫療",
-            SettingTab.Combat => "戰鬥",
-            SettingTab.Logistics => "物流與母港",
-            SettingTab.Comms => "通訊與紀錄",
-            SettingTab.Compat => "相容與安全",
-            _ => "進階（暫留，2.23 決定）",
-        });
-
-        /// <summary>A preset's name in the player's language ("" or unknown: 「（沒有）」 / the file name).</summary>
-        private static string PresetName(string name) => string.IsNullOrEmpty(name) ? Text("cwpmenu.preset.none", "（沒有）") : name switch
-        {
-            "vanilla" => Text("cwpmenu.preset.vanilla", "原版"),
-            "balanced" => Text("cwpmenu.preset.balanced", "平衡"),
-            "autonomy" => Text("cwpmenu.preset.autonomy", "全自動"),
-            "prev" => Text("cwpmenu.preset.prev", "上一份"),
-            _ => name,
-        };
 
         /// <summary>Runs a handler of the window (a click, a change); a failure is one "[CWP 設定選單] 失敗" line, never vanilla's. True (a click is handled).</summary>
         internal static bool Guard(string what, Action action)

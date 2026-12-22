@@ -39,6 +39,16 @@ if ($Command -eq 'docs') {
     else { 'DOCGEN tools\docgen.py not there yet' }
     exit $failed
 }
+# 2.25.0 (W1): .\inspect.ps1 weapons [out.tsv] — every weapon of vanilla and of every installed mod with its tier and the reason,
+# made by the mod's own reader and rule (tools\weapons); a report for the eye, never a check.
+if ($Command -eq 'weapons') {
+    $weaponsOut = Join-Path $Work 'weapons'
+    $log = & dotnet build (Join-Path $PSScriptRoot 'weapons') -c Release -v q -nologo -o $weaponsOut 2>&1
+    if ($LASTEXITCODE -ne 0) { $log; 'WEAPONS build failed'; exit 1 }
+    [string[]]$to = if ($Rest.Count -gt 0) { $Rest } else { @(Join-Path $Work 'weapons.tsv') }
+    & dotnet (Join-Path $weaponsOut 'cwp-weapons.dll') $Game (Split-Path $LuaCsInstalled) $ModSource @to
+    exit $LASTEXITCODE
+}
 if ($Command -eq 'replay') {
     $replayOut = Join-Path $Work 'replay'
     $log = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o $replayOut 2>&1

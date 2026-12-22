@@ -165,6 +165,7 @@ namespace CrewWorkPriorities
             Wanted = () => Of(p) is Plan plan && plan.FollowUp && AnyFollowUp(plan) && CalmNow(),
             Ended = (lease, end, why) => FollowUpEnded(p, end),
             Group = "延後治療",
+            OwnWait = true, // 2.25.0: one key for all of a patient's follow-ups; every end waits FollowUpRetry
         };
 
         /// <summary>

@@ -5,6 +5,7 @@ family board.class.* Board/BoardWords: "board.class." + the job class name
 family board.kind.* Board/BoardWords: "board.kind." + the board kind name
 family mind.* Crew/Mind speech: "mind." + the speech act (ack, askcover, askhelp, decline, drafted, proposerelief, reluctant, volunteer)
 family storage.zone.* Logistics storage words: "storage.zone." + the zone name
+family storage.kind.* Logistics storage words: "storage.kind." + the kind id (Storage.KindWords, the settings window's cabinet row)
 # Brackets that are text, not placeholders.
 literal request.help the !help reply: [n], [product] and their translations are the command's own argument names
 # Defined, not asked for yet. Dead lines are deleted by the integrator (Texts/ is the integrator's); the contracts below are

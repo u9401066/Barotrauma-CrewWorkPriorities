@@ -31,9 +31,9 @@ namespace CrewWorkPriorities
         /// </summary>
         public override Stage Detect(DetectContext c)
         {
-            StockLedger.Count(c);
+            int written = StockLedger.Count(c);
             return StockLedger.On
-                ? Stage.Partial("每種庫存都有目標、用量、補救；用量在存過一趟之後才是這個戰役自己的（之前是估計值）", StockLedger.All.Count)
+                ? Stage.Partial("每種庫存都有目標、用量、補救；用量在存過一趟之後才是這個戰役自己的（之前是估計值）", written)
                 : Stage.Partial("只有反應爐燃料和機器的槽算剩餘時間；其他都是數量對固定最低值", 0);
         }
 

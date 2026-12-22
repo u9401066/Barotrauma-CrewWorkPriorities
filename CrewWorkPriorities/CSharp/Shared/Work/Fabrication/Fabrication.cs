@@ -252,6 +252,13 @@ namespace CrewWorkPriorities
         internal static bool NotForTaking(Item item) =>
             item.Container is Item holder && (holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency));
 
+        /// <summary>
+        /// 2.23.1: finished and free to take by hand: in the output of a fabricator or a deconstructor (never its input). Vanilla's
+        /// search by tag skips it (<see cref="NotForTaking"/>); a fetch of that very item does not (AIObjectiveGetItem's one-item target).
+        /// </summary>
+        internal static bool InOutput(Item item) =>
+            Salvaged(item) || (item.Container?.GetComponent<Fabricator>() is Fabricator f && item.ParentInventory == f.OutputContainer?.Inventory);
+
         private static bool NoTake(Item item)
         {
             for (var parent = item.Container; parent != null; parent = parent.Container)

@@ -139,6 +139,10 @@ namespace CrewWorkPriorities
         public readonly float WorkDuty = 20f;
         /// <summary>d of closing a door, seconds (A2).</summary>
         public readonly float WorkDoor = 5f;
+        /// <summary>2.25.0: an idle bot walks this far for a chore at most, seconds (IdleWalk).</summary>
+        public readonly float IdleWalkMax = 180f;
+        /// <summary>2.25.0: the share of a chore's worth that an idle bot's walk leaves at least (halved at IdleWalkMax).</summary>
+        public readonly float IdleWalkShare = 0.1f;
         /// <summary>Seconds a holder whose own cell went blocked keeps its column (Block.Held for others; §22 fix 2).</summary>
         public readonly float HolderGrace = 5f;
         /// <summary>Rest-layer points of "keep station for the party": the helm while a player is in another vessel or an outpost (§22 fix 3).</summary>

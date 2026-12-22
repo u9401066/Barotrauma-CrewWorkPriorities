@@ -31,7 +31,8 @@ namespace CrewWorkPriorities
         {
             pendingTidy = 0;
             if (!docked) { return; }
-            var loose = FloorSweep.StationLoose.Where(i => !Claimed(i) && Takeable(i, null, now) && i.ParentInventory == null && !i.Removed).ToList();
+            var loose = FloorSweep.StationLoose.Where(i => !Claimed(i) && Takeable(i, null, now) && i.ParentInventory == null && !i.Removed &&
+                !Storage.KnownNoPlace(i)).ToList();
             if (loose.Count == 0) { return; }
             var station = HomeScope.Station;
             var doors = ItemScan.Of(ScanBucket.Door).Where(d => !d.Removed && d.Submarine == station).Select(d => d.WorldPosition).ToList();
@@ -43,6 +44,9 @@ namespace CrewWorkPriorities
                     pendingTidy++;
                     continue;
                 }
+                // 2.23.1: a station item no bot may put away (every cabinet full or closed to them) is not offered (160 grants in
+                // the 12-22 session ended with "開始不了").
+                if (!Storage.AnyoneMayPut(item, now)) { continue; }
                 var carry = new Carry
                 {
                     Task = HomeTask.Tidy,
@@ -51,6 +55,7 @@ namespace CrewWorkPriorities
                     Destination = (bot, it) => Storage.ContainerFor(bot, it),
                     Reown = false,
                     Label = $"哨站收納：{item.Name}",
+                    Cost = bot => Storage.MayPut(bot, item, Timing.TotalTime) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity,
                     Still = () => item.ParentInventory == null,
                 };
                 if (Offer(carry, HomeValue.OfChore(HomeTask.Tidy, InWay(item, doors) ? 3f : 1f))) { open++; }

@@ -43,6 +43,8 @@
   <cwplog.e5328523>换手太快：[0] → [1]，距上次换手 [2] 秒，不是因为倒下、命令或不适</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>驾驶：工作板 [0] 秒没派到人（[1]）→ 交给原版｜[2]</cwplog.f699f91a>
+  <!-- Navigation/Idling/IdleRooms.cs -->
+  <cwplog.67780d6a>闲着的人待哪里</cwplog.67780d6a>
   <!-- Navigation/Return/StayInside.Breach.cs -->
   <cwplog.92be7315>[0] 在 [1] 补破口时游到墙外 → 先回房间里（stayholes；[2]）</cwplog.92be7315>
   <!-- Navigation/Return/StayInside.cs -->
@@ -57,6 +59,21 @@
   <cwplog.d5e33def>[0] 照原路也过不去（[1]）→ 交回原版寻路 [2] 秒后再试</cwplog.d5e33def>
   <!-- Navigation/Return/Trail.cs -->
   <cwplog.87b608d4>回航路线</cwplog.87b608d4>
+  <!-- Navigation/Routes/RouteBook.Console.cs -->
+  <cwplog.176845fb>清掉了：[0]</cwplog.176845fb>
+  <cwplog.184164db>记下了：[0]</cwplog.184164db>
+  <cwplog.2b1b8000>[0]：你封的（没有别的路才走）</cwplog.2b1b8000>
+  <cwplog.69a71fda>，多算 [0] 米的路</cwplog.69a71fda>
+  <cwplog.b9cf7f07>这艘船的路线记忆清空了（[0] 段、[1] 个地方）</cwplog.b9cf7f07>
+  <cwplog.baad4fe2>[0]：你接的（只在回合中，不写进船的档案）</cwplog.baad4fe2>
+  <cwplog.be5b9c89>[0]：卡过 [1] 次[2]</cwplog.be5b9c89>
+  <cwplog.f5527c20>，还不到 3 次，照走</cwplog.f5527c20>
+  <!-- Navigation/Routes/RouteBook.File.cs -->
+  <cwplog.69abd7b2>读不到路线记忆（[0]），这回合从头记，也不覆写它：[1]</cwplog.69abd7b2>
+  <cwplog.da40c284>写不出路线记忆（[0]）：[1]</cwplog.da40c284>
+  <!-- Navigation/Routes/RouteBook.cs -->
+  <cwplog.36733cc2>[0] 的[1]这一段（#[2] → #[3]）已经卡了 [4] 次 → 有别的路就走别的路，下一回合也记得（cwp_route list 看清单、unblock 清掉）</cwplog.36733cc2>
+  <cwplog.5d47afe4>船内路线记忆</cwplog.5d47afe4>
   <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
   <cwplog.132c3978>船壳不见了</cwplog.132c3978>
   <cwplog.4a41826f>[0] 的船壳</cwplog.4a41826f>
@@ -78,20 +95,23 @@
   <cwplog.5bde766b>无线电求救</cwplog.5bde766b>
   <!-- Navigation/Stuck/SelfRescue.cs -->
   <cwplog.c0244020>卡住自救</cwplog.c0244020>
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
+  <cwplog.1130768e>[0]（[1],[2]）[3] 分钟内第 [4] 次有人卡住（[5]）→ [6]</cwplog.1130768e>
+  <cwplog.58a0db2b>[0] 在[1]的[2]第 [3] 次没有路：[4]（下次最快 [5] 秒后再报）</cwplog.58a0db2b>
+  <cwplog.65c20e16>附近：[0]</cwplog.65c20e16>
+  <cwplog.707f5cda>附近没有看得到的杂物或关着的门（可能是路点或楼梯的问题）</cwplog.707f5cda>
+  <cwplog.81e13911>[0]（[1],[2]）是陷阱：去那里捡东西的人第 [3] 次出不来 → [4] 分钟内那里的东西不派人捡（地板巡查与原版清理都一样）</cwplog.81e13911>
   <!-- Navigation/Stuck/Unstuck.cs -->
   <cwplog.0a3f78b3>[0]｜重新规划路线仍无效 → [1]</cwplog.0a3f78b3>
-  <cwplog.1130768e>[0]（[1],[2]）[3] 分钟内第 [4] 次有人卡住（[5]）→ [6]</cwplog.1130768e>
   <cwplog.147734c7>[0]｜重新规划路线仍无效 → 沿 [1] 走过的路跟上</cwplog.147734c7>
   <cwplog.16905c03>[0]｜处理：[1][2]</cwplog.16905c03>
   <cwplog.62bd17c8>卡住侦测</cwplog.62bd17c8>
-  <cwplog.65c20e16>附近：[0]</cwplog.65c20e16>
   <cwplog.667bf6de>[0]｜重新规划路线仍无效 → 放弃这个目标，改做别的（重要目标稍后重试）</cwplog.667bf6de>
-  <cwplog.707f5cda>附近没有看得到的杂物或关着的门（可能是路点或楼梯的问题）</cwplog.707f5cda>
   <cwplog.786d639c>[0]｜重新规划路线仍无效（玩家指令，不放弃；请改下别的指令或移动它）</cwplog.786d639c>
   <cwplog.78881b57>沿 [0] 走过的路跟上</cwplog.78881b57>
-  <cwplog.81e13911>[0]（[1],[2]）是陷阱：去那里捡东西的人第 [3] 次出不来 → [4] 分钟内那里的东西不派人捡（地板巡查与原版清理都一样）</cwplog.81e13911>
   <cwplog.8646e6c3>（[0] 秒内第 [1] 次卡在这附近）</cwplog.8646e6c3>
   <cwplog.9a9f72b0>重新规划路线</cwplog.9a9f72b0>
+  <cwplog.a1084826>[0]｜这里推过一次就过了 → [1][2]</cwplog.a1084826>
   <cwplog.aec059bd>（全船 [0] 分钟内第 [1] 次有人卡在这里）</cwplog.aec059bd>
   <!-- Navigation/Swimming/Swimming.cs -->
   <cwplog.96a74eb8>[0]（游泳修正已停用）</cwplog.96a74eb8>

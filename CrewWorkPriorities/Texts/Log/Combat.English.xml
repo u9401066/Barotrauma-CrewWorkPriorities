@@ -11,8 +11,20 @@
   <cwplog.8f4ea616>ammunition stock</cwplog.8f4ea616>
   <!-- Combat/Armory/Armory.Arming.cs -->
   <cwplog.b3450fdc>Weapons: [0]</cwplog.b3450fdc>
+  <!-- Combat/Armory/Armory.Draw.cs -->
+  <cwplog.2acbf228>armory open: whoever has the time gets a heavy weapon, the others use a pistol first</cwplog.2acbf228>
+  <cwplog.473602d0>enemy sub closing in</cwplog.473602d0>
+  <cwplog.61e78084>all clear: after [0] s without news the heavy weapons and ammunition go back to the armory ([1])[2]</cwplog.61e78084>
+  <cwplog.68c402a5>; opened again just after the last time, so it waits longer</cwplog.68c402a5>
+  <cwplog.7f6d3636>station attacked</cwplog.7f6d3636>
+  <cwplog.8498b50b>all clear</cwplog.8498b50b>
+  <cwplog.a297af19>pistols only (&lt;Sidearm heavyfor&gt; doesn't have this)</cwplog.a297af19>
+  <cwplog.a7a76993>[0] → [1] ([2] on the rack)</cwplog.a7a76993>
+  <cwplog.c82ace9c>a player ordered to fight</cwplog.c82ace9c>
   <!-- Combat/Armory/Armory.Quartermaster.cs -->
   <cwplog.1ab17c8a>Weapon pickup: [0] couldn't give [1] to [2]</cwplog.1ab17c8a>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwplog.c4db23f1>[0] heavy weapons ([1] loaded)</cwplog.c4db23f1>
   <!-- Combat/Armory/Armory.Returning.cs -->
   <cwplog.080097e9>cabinet</cwplog.080097e9>
   <cwplog.a3c55a42>[0] has no cabinet for the issued [1] ([2]) → keeps it, tidying up will put it away</cwplog.a3c55a42>
@@ -25,7 +37,6 @@
   <cwplog.26615edf>[0] has no standing weapon: [1]</cwplog.26615edf>
   <cwplog.849242dd>the other [0] are in cabinets they can't open (security or captain ID)</cwplog.849242dd>
   <cwplog.d1ad8844>no spare weapon aboard</cwplog.d1ad8844>
-  <cwplog.f4960ac7>no room in the bag</cwplog.f4960ac7>
   <!-- Combat/Armory/Sidearm.Lock.cs -->
   <cwplog.3a49ddcb>is broken</cwplog.3a49ddcb>
   <cwplog.63fe40d3>standing weapon</cwplog.63fe40d3>
@@ -33,6 +44,10 @@
   <cwplog.90898cbe>is no longer carried</cwplog.90898cbe>
   <cwplog.aa9f276a>is gone</cwplog.aa9f276a>
   <cwplog.e02689ef>has no usable ammo aboard</cwplog.e02689ef>
+  <!-- Combat/Armory/Sidearm.Tier.cs -->
+  <cwplog.1bbefeca>the other [0] are all in cabinets nobody can open</cwplog.1bbefeca>
+  <cwplog.79475372>no spare pistol aboard</cwplog.79475372>
+  <cwplog.c2e55bef>[0] should carry a pistol in peace, but [1] → keeps [2] for now ([3])</cwplog.c2e55bef>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwplog.b446dea8>[0] didn't get [1] (no way through, or taken) → looking for another</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->

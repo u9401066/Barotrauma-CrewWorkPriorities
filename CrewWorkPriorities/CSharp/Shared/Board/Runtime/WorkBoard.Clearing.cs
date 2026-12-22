@@ -101,36 +101,6 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<WorkKey, Layer> grantLayers = new Dictionary<WorkKey, Layer>();
         /// <summary>The layer of each grant of the last solve (the live check's layer order).</summary>
         internal static IReadOnlyDictionary<WorkKey, Layer> LastGrantLayers => grantLayers;
-        /// <summary>Since when each held key's holder has had no open cell of its own (§22 fix 2).</summary>
-        private static readonly Dictionary<WorkKey, double> holderBlockedSince = new Dictionary<WorkKey, double>();
-        /// <summary>The keys in their holder's grace this solve (reused).</summary>
-        private static readonly HashSet<WorkKey> graceKeys = new HashSet<WorkKey>();
-
-        /// <summary>
-        /// §22 fix 2: the held board offers whose holder has no feasible bid of its own (a briefly higher objective, a busy
-        /// cell) for less than Weights.HolderGrace seconds: nobody else is granted them meanwhile.
-        /// </summary>
-        private static HashSet<WorkKey> Graced(double now)
-        {
-            graceKeys.Clear();
-            float grace = Weights.Default.HolderGrace;
-            foreach (var offer in boardOffers)
-            {
-                var key = offer.Key;
-                var holder = Leases.Holder(key)?.Bot;
-                if (holder == null) { holderBlockedSince.Remove(key); continue; }
-                bool open = false;
-                foreach (var b in boardBids)
-                {
-                    if (b.MemberId == holder.ID && b.Key.Equals(key) && !float.IsNaN(b.Total) && !float.IsInfinity(b.Total)) { open = true; break; }
-                }
-                if (open) { holderBlockedSince.Remove(key); continue; }
-                if (!holderBlockedSince.TryGetValue(key, out double since)) { holderBlockedSince[key] = since = now; }
-                if (now - since < grace) { graceKeys.Add(key); }
-            }
-            return graceKeys;
-        }
-
         /// <summary>
         /// The bids of the bots that pass the offer's free test; <paramref name="consider"/>: with the mind's term and verdict
         /// (board-solved). Life work nobody bids on while a tether is out is bid on again with the life floor (a tethered bot
@@ -211,12 +181,13 @@ namespace CrewWorkPriorities
             bool stationOnly = false)
         {
             var key = offer.Key;
+            var holding = Leases.Holder(key);
             candidates.Clear();
             foreach (var bot in bots)
             {
                 if (offer.PinnedTo != 0 && bot.ID != offer.PinnedTo) { continue; }
                 if (stationOnly && !HomeScope.InStation(bot)) { continue; }
-                try { if (Roster.WhyNot(bot, need) == null) { candidates.Add(bot); } }
+                try { if (Roster.WhyNot(bot, AskedOf(bot, holding, need)) == null) { candidates.Add(bot); } }
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }
             scopedNow = scope ? DockScope(offer) : 0;
@@ -264,7 +235,7 @@ namespace CrewWorkPriorities
             // done; being a bidder isn't being asked), else down the bidders by their bid until one doesn't decline, as an
             // owner asks down its list. The others are asked dry: the verdict shapes the bid, nothing is kept or said (one
             // the plan picks all the same is asked for real at its grant: its cover request, decline or act is its own).
-            bool held = Leases.Holder(key)?.Bot != null;
+            bool held = holding?.Bot != null;
             rowsNow.Sort((a, b) => { int c = (b.Neutral + b.Personal).CompareTo(a.Neutral + a.Personal); return c != 0 ? c : a.Bot.ID.CompareTo(b.Bot.ID); });
             bool deciding = !held && IsOn(key.Kind);
             bool asking = deciding;

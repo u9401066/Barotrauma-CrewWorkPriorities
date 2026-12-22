@@ -4,6 +4,12 @@
 // rates stay exact, and the same level and code give the same offsets. Steps of 1 s or less get no offset (round-start
 // modules keep their first run). Since 2.22.9 (the slicer retired, always on) every Due with a step over 1 s gets the offset;
 // DueNow never does (2.22.10 audit timers-2).
+// 2.23.1 (計時器 (a) failed with 13 and 14 on 12-22): two things undid that. next = now + step dropped a timer's own phase at
+// every firing, and a module tick comes only about ten times a second, so timers with the same step that once met on a tick
+// stayed together for the round; and a hash gives some of the 17 five-second timers the same eighth. Now a timer keeps its phase
+// (the next due time is on its own grid), and the timers of one step are placed evenly, in the order they first run: the golden
+// ratio's sequence from a start that comes from the seed (Weyl; Ref R40's idea). Simulated on the 46 timers of 2.23.0 with 8
+// and 10 bots, 40 rounds each: the old way went over 12 in 75 of 80 rounds, this one never (at most 10).
 // Idea only (no code copied): deterministic hashed offsets for periodic jobs, as Jenkins' "H" cron syntax (Ref R40).
 // Lint R20: new module timers use this instead of a raw "if (now < next) return; next = now + step" pair.
 // 2.22.10 K1 (SPEC-2.22.10 §3.4, §10.3 計時器): the timers due on one frame are counted (two ints, no allocation), the peak after
@@ -21,8 +27,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// A module's own timer in one call (SPEC-2.22.2 §3.2): true at most once per <c>step</c> seconds. 2.22.4 spreads the
-    /// first due time of each timer site over the step (a fixed offset from its key, or from its member and line), so timers
-    /// with the same step stop firing on the same frame.
+    /// first due time of each timer site over the step, so timers with the same
+    /// step stop firing on the same frame; 2.23.1: evenly over the step, and each timer keeps its phase for the round.
     /// </summary>
     internal static class Cadence
     {
@@ -31,6 +37,12 @@ namespace CrewWorkPriorities
 
         /// <summary>The round's seed (from the level's seed; 0 without one).</summary>
         private static int roundSeed;
+        /// <summary>Per step, how many timers got their offset this round.</summary>
+        private static readonly Dictionary<double, int> offsets = new Dictionary<double, int>();
+        /// <summary>The golden ratio's fractional part: its multiples fill an interval evenly however many there are.</summary>
+        private const double GoldenShare = 0.6180339887498949;
+        /// <summary>A timer this late (s) starts a new phase instead of keeping its own (it was never started, or its feature was off).</summary>
+        private const double PhaseKept = 3600.0;
 
         /// <summary>2.22.10: the peak is read only after the round's first minute (the round-start burst is by design).</summary>
         private const double SettleSeconds = 60.0;
@@ -40,13 +52,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.10 (C0's table, NOTES-C0-timers "life-critical"; self-check 計時器 (b)): the files whose timers may use
         /// <see cref="DueNow"/> (Life publishers and safety watches). A package that reclassifies a site adds its file here.
+        /// 2.23.1: Triage.Round.cs (the hold of vanilla's end-of-round clock while a downed player is being saved, added in
+        /// 2.22.10.1 after this table): the check named it in every round since.
         /// </summary>
         private static readonly string[] LifeFiles =
         {
             "Board/Runtime/WorkBoard.Compute.cs", "Combat/Husks/HuskMeds.cs", "DamageControl/Reactor/Meltdown.cs",
             "Logistics/DivingGear/SuitRun.Plan.cs", "Logistics/Refuel/Refuel.AirWarn.cs", "Medical/FirstAid/Passengers.cs",
             "Medical/FirstAid/Resuscitation.cs", "Medical/OutsideRescue/OutsideRescue.cs", "Medical/Rounds/Rounds.cs",
-            "Medical/Supplies/MedicalCrafting.cs", "Medical/Surgery/Surgery.cs", "Medical/Triage/Triage.cs", "Medical/Watch/Watch.cs",
+            "Medical/Supplies/MedicalCrafting.cs", "Medical/Surgery/Surgery.cs", "Medical/Triage/Triage.cs", "Medical/Triage/Triage.Round.cs", "Medical/Watch/Watch.cs",
             "Navigation/Doorways/Doorways.Patrol.cs", "Navigation/Return/StayInside.cs", "Teamwork/Assistance/Teamwork.cs",
         };
 
@@ -72,15 +86,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// True when <paramref name="now"/> reached <paramref name="next"/>; then <paramref name="next"/> becomes now + step.
-        /// A timer at its round-start value (<paramref name="next"/> 0) with a step over 1 s first waits its offset (APPROX A-10.1).
-        /// <paramref name="key"/> names the timer (0: the site, from <paramref name="member"/> and <paramref name="line"/>, filled by the compiler).
+        /// A timer at its round-start value (<paramref name="next"/> 0) with a step over 1 s first waits its offset (APPROX A-10.1)
+        /// and then keeps that phase: 2.23.1, the next due time is the timer's own grid's next point after now, not now + step.
         /// </summary>
-        public static bool Due(ref double next, double now, double step, int key = 0,
-            [CallerMemberName] string member = "", [CallerLineNumber] int line = 0)
+        public static bool Due(ref double next, double now, double step)
         {
             if (next == 0.0 && step > 1.0)
             {
-                double offset = Offset(key != 0 ? key : SiteHash(member, line), step);
+                double offset = NextOffset(step);
                 if (offset > 0.0)
                 {
                     next = now + offset;
@@ -89,7 +102,8 @@ namespace CrewWorkPriorities
                 }
             }
             if (now < next) { return false; }
-            next = now + step;
+            double late = now - next;
+            next = step > 1.0 && late < PhaseKept ? next + step * (Math.Floor(late / step) + 1.0) : now + step;
             if (step > 1.0) { CountDue(now); }
             return true;
         }
@@ -147,32 +161,34 @@ namespace CrewWorkPriorities
             strayNow.Add(rel);
         }
 
-        /// <summary>The offset of a timer with this hash and step: (hash ^ seed) mod (step in eighths), in seconds; 0 below 1 s steps.</summary>
-        internal static double Offset(int hash, double step)
+        /// <summary>
+        /// The offset of the next timer with this step: the n-th point of the golden ratio's sequence over the step (each new point
+        /// falls into the widest gap), from a start that comes from the step and the round's seed, on the eighths' grid.
+        /// </summary>
+        private static double NextOffset(double step)
         {
-            if (step <= 1.0) { return 0.0; }
             int slots = (int)(step * Grid);
             if (slots <= 1) { return 0.0; }
-            uint mixed = (uint)(hash ^ roundSeed) * 2654435761u;
-            return (mixed % (uint)slots) / (double)Grid;
+            int n = offsets.TryGetValue(step, out int given) ? given : 0;
+            offsets[step] = n + 1;
+            double start = (uint)(step.GetHashCode() ^ roundSeed) * 2654435761u / (double)uint.MaxValue;
+            double at = start + n * GoldenShare;
+            return Math.Floor((at - Math.Floor(at)) * slots) / Grid;
         }
 
-        /// <summary>A stable hash of the timer's site (FNV-1a over the member's characters and the line; string.GetHashCode varies per process).</summary>
-        private static int SiteHash(string member, int line)
+        /// <summary>A stable hash of the level's seed (FNV-1a; string.GetHashCode varies per process).</summary>
+        private static int SeedHash(string seed)
         {
             uint hash = 2166136261;
-            if (member != null)
-            {
-                for (int i = 0; i < member.Length; i++) { hash = (hash ^ member[i]) * 16777619; }
-            }
-            hash = (hash ^ (uint)line) * 16777619;
+            for (int i = 0; i < seed.Length; i++) { hash = (hash ^ seed[i]) * 16777619; }
             return (int)hash;
         }
 
         /// <summary>Round start (the frame driver's reset): the seed from the level's seed (stable per level, no dice).</summary>
         internal static void NewRound(string levelSeed)
         {
-            roundSeed = string.IsNullOrEmpty(levelSeed) ? 0 : SiteHash(levelSeed, 0);
+            roundSeed = string.IsNullOrEmpty(levelSeed) ? 0 : SeedHash(levelSeed);
+            offsets.Clear();
             frameAt = roundStart = double.NaN;
             frameDue = 0;
             FramePeak = 0;

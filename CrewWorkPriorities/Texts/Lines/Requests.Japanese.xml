@@ -40,4 +40,5 @@
   <cwpline.request.status>基地：[mode]、残っている仕事：[backlog]、あなたの依頼：[n]件。</cwpline.request.status>
   <cwpline.request.store>[item]は基地で売っています。</cwpline.request.store>
   <cwpline.request.unknown>「[query]」という物は見つかりません。</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>キャビネット：開いて !cabinet weapons と言えば武器専用になる。!cabinet で何用かを確認。</cwpline.request.help.cabinet>
 </infotexts>

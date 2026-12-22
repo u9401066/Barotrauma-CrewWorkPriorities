@@ -111,6 +111,7 @@ namespace CrewWorkPriorities
                     (state.Started ? BoardJobs.Busy(state.Job.Offer.Key) : Timing.TotalTime - state.Seen <= HelpFresh),
                 Priority = () => state.Priority,
                 Group = HelpGroup,
+                About = key, // 2.25.0: the key is the item; who needs it, and for what, changes
             };
             helpNeeds[key] = need;
             return true;

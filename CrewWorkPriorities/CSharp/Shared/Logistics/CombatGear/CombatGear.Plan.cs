@@ -309,29 +309,37 @@ namespace CrewWorkPriorities
         internal static float ContactFor(Character f, Item item)
         {
             if (TestContact >= 0f) { return TestContact; }
-            if (t1)
-            {
-                var at = item == null ? f.WorldPosition : (item.RootContainer ?? item).WorldPosition;
-                var atHull = item == null ? f.CurrentHull : (item.RootContainer ?? item).CurrentHull;
-                float best = float.PositiveInfinity;
-                foreach (var i in WorldState.Intruders)
-                {
-                    if (i == null || i.IsDead || i.Removed) { continue; }
-                    float pace = ContactClock.Pace(i.IsHuman, Husks.IsHusk(i));
-                    float t = Math.Min(Walk(i.WorldPosition, i.CurrentHull, f.WorldPosition, f.CurrentHull), Walk(i.WorldPosition, i.CurrentHull, at, atHull));
-                    best = Math.Min(best, t * pace);
-                }
-                return best;
-            }
+            if (t1) { return IntruderContact(f, item); }
             if (t2) { return ContactClock.FromArrival(craftEta); }
             if (t3) { return ContactClock.FromArrival(alarmArrival); }
             return float.PositiveInfinity;
         }
 
-        /// <summary>The way to the item keeps clear of every intruder's room (no intruder: yes).</summary>
-        internal static bool Avoids(Character f, Item item)
+        /// <summary>Seconds until the nearest known intruder can be at the bot or at the item (null: at the bot), by its pace (infinite: no intruder).</summary>
+        internal static float IntruderContact(Character f, Item item)
         {
-            if (!t1) { return true; }
+            var at = item == null ? f.WorldPosition : (item.RootContainer ?? item).WorldPosition;
+            var atHull = item == null ? f.CurrentHull : (item.RootContainer ?? item).CurrentHull;
+            float best = float.PositiveInfinity;
+            foreach (var i in WorldState.Intruders)
+            {
+                if (i == null || i.IsDead || i.Removed) { continue; }
+                float pace = ContactClock.Pace(i.IsHuman, Husks.IsHusk(i));
+                float t = Math.Min(Walk(i.WorldPosition, i.CurrentHull, f.WorldPosition, f.CurrentHull), Walk(i.WorldPosition, i.CurrentHull, at, atHull));
+                best = Math.Min(best, t * pace);
+            }
+            return best;
+        }
+
+        /// <summary>A hostile craft closing on us or docked to us (T2; the armory draws its heavy weapons then, 2.25.0).</summary>
+        internal static bool Approach => t2;
+
+        /// <summary>The way to the item keeps clear of every intruder's room (no intruder: yes).</summary>
+        internal static bool Avoids(Character f, Item item) => !t1 || RouteClear(f, item);
+
+        /// <summary>The way to the item keeps clear of every known intruder's room.</summary>
+        internal static bool RouteClear(Character f, Item item)
+        {
             var at = (item.RootContainer ?? item).WorldPosition;
             var atHull = (item.RootContainer ?? item).CurrentHull;
             float dba = Walk(f.WorldPosition, f.CurrentHull, at, atHull);

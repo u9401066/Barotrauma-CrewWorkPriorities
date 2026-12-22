@@ -159,6 +159,8 @@
   <cwp.setting.runtimefixes.eventhold>Event speaker hold (s)</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>Settings window in pause menu</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu, and on a server the settings window for everyone who joins. Takes effect at the next launch of the game or server; cwp_config keeps working.</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.modsettings>Settings window in the Mod Settings tab</cwp.setting.runtimefixes.modsettings>
+  <cwp.setting.runtimefixes.modsettings.desc>The same window in the game's own Settings menu, tab Mod Settings, once you are in a lobby or a game. Takes effect the next time you enter a lobby or start a game.</cwp.setting.runtimefixes.modsettings.desc>
   <cwp.setting.safetyfixes.modlist>Mod list check</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>The enabled mods are recorded; one missing since last time is said in red.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Items from missing mods</cwp.setting.safetyfixes.unknownitems>
@@ -287,6 +289,12 @@
   <cwp.setting.sidearm.lock>Keep one sidearm</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>A bot keeps one sidearm and swaps only when it is lost, broken, empty or clearly worse.</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>Better by (%) to swap</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>Carried in peace</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm: only a pistol; rifles, shotguns and submachine guns stay in the armory until they are needed. best: always the best weapon.</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>Draw heavy weapons for</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>Separate with commas: boarding (enemies aboard), station (our station attacked), escort (escorts and sorties), enemy (a hostile craft closing). An order to fight always draws them.</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>Guards keep heavy weapons</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>On: security carries rifle-class weapons in peace too; the others follow the setting above.</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>Enabled</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>Turns battle doors on or off.</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>Hatches too</cwp.setting.battledoors.hatches>
@@ -634,6 +642,10 @@
   <cwp.setting.sites.holdsteer.desc>While vanilla finds no way into a site, CWP keeps steering along the player's route.</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>Open site doors from outside</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>A closed door of the site on the way in is opened from outside.</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>Join up site waypoints</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>Joins a site's waypoints that lead nowhere to the rest, for the round only.</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>Off a dead-end spot</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>With no path at a site, a bot leaves cut-off waypoints out, takes the leader's ladder or drop, and says why once.</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>Fix clothing protections</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>Fixes other mods' armour protections and skill bonuses written in the wrong field.</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>Fix extinguisher effect</cwp.setting.contentfixes.extinguisher>
@@ -968,6 +980,8 @@
   <cwp.setting.doorways.closebehind.desc>The last bot through closes it.</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>Close after (s)</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>Priority</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>Spread idle crew</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>Idle bots pick rooms with fewer idle crewmates, and don't stand in doorways or on ladders.</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>Enabled</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>When you leave the helm while moving, the autopilot holds and a bot takes the helm.</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>Priority</cwp.setting.helm.priority>
@@ -994,6 +1008,8 @@
   <cwp.setting.selfrescue.clearitems.desc>Something lying in the way is carried off.</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>Nudge</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>Last resort: put the bot on the next path node when close.</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>Remember bad stretches</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>Stretches of your sub that keep catching bots cost more, over rounds; cwp_route changes them. Your sub file is never changed.</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>Enabled</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>Bots swim with shortcuts and curves, without switching back and forth.</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>Enabled</cwp.setting.teamwork.enabled>
@@ -1086,13 +1102,13 @@
   <cwp.setting.carefixes.cutinarrest>Operate during CPR when it treats the cause</cwp.setting.carefixes.cutinarrest>
   <cwp.setting.carefixes.cutinarrest.desc>In cardiac or respiratory arrest an urgent operation where the patient lies goes on only while someone else (a bot or a player) does CPR or an AutoPulse runs, its plan treats the arrest's cause (tamponade, pneumothorax), and a chest needle at hand goes in before the incision. Once cut, only a cardiac arrest stops it (a respiratory arrest that begins mid-operation does not). The shock abort stays. Off: the best medic does CPR and the operation waits.</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>Make room for surgical tools</cwp.setting.carefixes.makeroom>
-  <cwp.setting.carefixes.makeroom.desc>A surgeon with no free slot takes the surgical kit first, else stows an unowned item the plan does not need in a pocket or a nearby cabinet, and only as a last resort drops an unowned non-essential one (never weapons, diving gear, someone else's or a player's item, never a planned tool); tools no longer swap back and forth. Off: vanilla's swap.</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.makeroom.desc>A surgeon with no free slot takes the surgical kit first, else puts away what the operation needs least (medicine this patient has no use for included) in a bag or any cabinet in reach, and only as a last resort on the floor (never weapons, diving gear, a player's item or a planned tool). With nothing to put away, the tools are laid beside the patient and used from there. Off: vanilla's swap.</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>Prepare tables when a life depends on it</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>The operating tables are also made ready outside peace while a patient's care plan is life-critical, preferably by assistants. Off: only in peace.</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.propofol>Propofol for surgery without opiates</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>With Neurotrauma, propofol numbs a patient for surgery when no opiate may be given or the patient is near an opiate overdose. Risks (Neurotrauma 2.1.1, approximate): each dose slows breathing while it lasts, anaesthesia lowers the blood pressure by up to 15, and a side-effect roll can bring vomiting blood, a seizure, a fibrillating heart or psychosis; opiates slow breathing too. Off: opiates only.</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>Craft missing surgical supplies</cwp.setting.carefixes.surgerycraft>
-  <cwp.setting.carefixes.surgerycraft.desc>A surgery that cannot start for a missing item with a recipe hands it to the crisis crafting, and a table slot with nothing aboard goes to the surgical stock rows; an item on the other side of the dock is brought, not made. Needs 'Craft missing medicine in a crisis'. Off: only said.</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.surgerycraft.desc>A surgery that cannot start for a missing item with a recipe hands it to the crisis crafting (a surgery that is not urgent: to the normal medical crafting), and a table slot with nothing aboard goes to the surgical stock rows; an item on the other side of the dock is brought, not made. Needs 'Craft missing medicine in a crisis'. Off: only said.</cwp.setting.carefixes.surgerycraft.desc>
   <cwp.setting.carefixes.clinic>Outpost clinic advice</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>Docked at an outpost whose medical clinic can heal an injury that cannot be treated aboard, the medic tells you once who, what and roughly the price. Bots never spend money; paying is yours. Off: no clinic advice.</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
@@ -1221,6 +1237,7 @@
   <cwp.choice.auto>Auto</cwp.choice.auto>
   <cwp.choice.cabinet>Cabinet</cwp.choice.cabinet>
   <cwp.choice.care>Full care</cwp.choice.care>
+  <cwp.choice.best>The best weapon</cwp.choice.best>
   <cwp.choice.changes>Changes</cwp.choice.changes>
   <cwp.choice.contact>On contact</cwp.choice.contact>
   <cwp.choice.critical>Critical only</cwp.choice.critical>
@@ -1240,6 +1257,7 @@
   <cwp.choice.report>Report</cwp.choice.report>
   <cwp.choice.safe>Safe</cwp.choice.safe>
   <cwp.choice.shadow>Shadow</cwp.choice.shadow>
+  <cwp.choice.sidearm>A pistol</cwp.choice.sidearm>
   <cwp.choice.skill>By skill</cwp.choice.skill>
   <cwp.choice.spent>Spent</cwp.choice.spent>
   <cwp.choice.unconscious>Unconscious</cwp.choice.unconscious>
@@ -1264,4 +1282,14 @@
   <cwp.section.consent>Consent to surgery</cwp.section.consent>
   <cwp.tab.choices>Your call</cwp.tab.choices>
   <cwp.choice.lie>By the bed</cwp.choice.lie>
+  <cwp.setting.stockfixes.assign>Cabinets set by players</cwp.setting.stockfixes.assign>
+  <cwp.setting.stockfixes.assign.desc>Open a cabinet and type "!cabinet weapons" (or use the row at the top of this tab): it is for those kinds first, everything else goes there last and is carried out when there is time. "!cabinet" says what it is for, "!cabinet forget" undoes it, "!cabinet list" and "!cabinet wrong" show the cabinets set and what lies in the wrong place. Kept with the sub. Off: the command is ordinary chat.</cwp.setting.stockfixes.assign.desc>
+  <cwp.setting.stockfixes.armorykey>Weapons: key holders first</cwp.setting.stockfixes.armorykey>
+  <cwp.setting.stockfixes.armorykey.desc>Weapons, ammunition and explosives lying about are put away by someone who can open the armory's cabinets; if nobody comes for three minutes, whoever can open another cabinet does it. Weapons and ammunition go where the most armed crew can open the cabinet, when tier and label are equal. Off: whoever can open any cabinet that takes them.</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.seakeep>Materials kept at sea</cwp.setting.stockfixes.seakeep>
+  <cwp.setting.stockfixes.seakeep.desc>At sea, crafting for the stock leaves this many of each material aboard for repairs, the medics and your own crafting. Life-saving stock, welding fuel and fuel rods are not limited, nor is anything docked at home. 0: no such limit.</cwp.setting.stockfixes.seakeep.desc>
+  <cwp.setting.boardfixes.idlewalk>Idle crew walk further for chores</cwp.setting.boardfixes.idlewalk>
+  <cwp.setting.boardfixes.idlewalk.desc>An idle bot takes a chore up to three minutes' walk away; someone nearer or a better job still comes first. Off: a chore is left lying when the walk costs more than it is worth (about 30 seconds for the smallest).</cwp.setting.boardfixes.idlewalk.desc>
+  <cwp.setting.homefixes.outposthands>Back aboard when there is work</cwp.setting.homefixes.outposthands>
+  <cwp.setting.homefixes.outposthands.desc>Docked at someone else's outpost with the crew ashore and work waiting on the sub, up to two idle bots go back aboard. Off: they stay ashore until the departure recall.</cwp.setting.homefixes.outposthands.desc>
 </infotexts>

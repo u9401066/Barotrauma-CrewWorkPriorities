@@ -195,6 +195,7 @@
   <cwptext.427cd98f>not aboard or at a turret</cwptext.427cd98f>
   <cwptext.67416438>fetching something else</cwptext.67416438>
   <cwptext.a36ac8cd>someone else is doing it</cwptext.a36ac8cd>
+  <cwptext.ca27df7f>its present job can't use it (cabinet or skill)</cwptext.ca27df7f>
   <cwptext.e2cad9ed>ammo stock: sort, refill, make ammo</cwptext.e2cad9ed>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>We're in port, remember to buy ammo: [0]</cwptext.61185f4a>
@@ -203,7 +204,6 @@
   <cwptext.571b19a6>[0] is ready, in [1].</cwptext.571b19a6>
   <cwptext.b2043b00>ammo stock@[0]</cwptext.b2043b00>
   <!-- Combat/Armory/Armory.Arming.cs -->
-  <cwptext.08e844d0>I'm off to [0] to get [1]!</cwptext.08e844d0>
   <cwptext.219ba898>the floor</cwptext.219ba898>
   <cwptext.24030493>not enough weapons (nothing usable aboard[0])</cwptext.24030493>
   <cwptext.323a4149>; can't carry [0] (hands and bag full)</cwptext.323a4149>
@@ -222,18 +222,20 @@
   <cwptext.39d5556c>pick up@[0] for [1]</cwptext.39d5556c>
   <cwptext.8909d922>pick up [0]</cwptext.8909d922>
   <cwptext.94ea3be1>[0], you have no gun, I'll get you [2] from [1]!</cwptext.94ea3be1>
-  <!-- Combat/Armory/Armory.Returning.cs -->
-  <cwptext.0e21404f>Put [0] back in [1].</cwptext.0e21404f>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwptext.2fa40dc0>loading: [0]</cwptext.2fa40dc0>
+  <cwptext.666561b2>can't open that cabinet, or the ammunition isn't the sub's</cwptext.666561b2>
+  <cwptext.938c2f9b>loading [0]</cwptext.938c2f9b>
+  <cwptext.b9a7b568>the ammunition is taken already</cwptext.b9a7b568>
+  <cwptext.f4960ac7>no free slot in the bag</cwptext.f4960ac7>
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>standing ammo: [0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>bring [0] a weapon: [1]</cwptext.3b5a51c6>
   <cwptext.a4406320>standing weapon: [0] takes [1]</cwptext.a4406320>
   <cwptext.a803b94f>can't open that cabinet</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
-  <cwptext.39e61e05>[0], you're unarmed, I'll get you [2] from [1].</cwptext.39e61e05>
   <cwptext.3ef7339f>hand over [0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>standing ammo [0]</cwptext.5c8fe38b>
-  <cwptext.6c4ef3e5>I'll carry [0], just in case.</cwptext.6c4ef3e5>
   <cwptext.7d743e7c>get a standing weapon@[0]</cwptext.7d743e7c>
   <cwptext.967353ed>standing weapon [0]</cwptext.967353ed>
   <cwptext.a3b7a3ea>get standing ammo@[0]</cwptext.a3b7a3ea>
@@ -1129,9 +1131,9 @@
   <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
   <cwptext.ef325924>can't get a usable diving suit</cwptext.ef325924>
   <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.340a9fd2>The [0] deposit is mined out, [1] taken, [2] put away.[3]</cwptext.340a9fd2>
   <cwptext.3b9a08e0>[0][1], I'll stop mining.</cwptext.3b9a08e0>
   <cwptext.574279f1>[0]everything's moved, [1] things put away.</cwptext.574279f1>
-  <cwptext.b9b3e2cf>[0]the ore is done, [1] cut, [2] put away.</cwptext.b9b3e2cf>
   <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
   <cwptext.31c32b25>Oxygen at [0]%</cwptext.31c32b25>
   <cwptext.4cc09660>ore</cwptext.4cc09660>
@@ -1389,6 +1391,9 @@
   <cwptext.4d491ab3>all safe</cwptext.4d491ab3>
   <cwptext.a1cf56e5>Departure check: all safe, good to go. [0]</cwptext.a1cf56e5>
   <cwptext.eb60047e>[0] (too little)</cwptext.eb60047e>
+  <!-- Logistics/Departure/OutpostHands.cs -->
+  <cwptext.0d0565f0>back aboard for work: [0]</cwptext.0d0565f0>
+  <cwptext.20833f8e>aboard already</cwptext.20833f8e>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>refit:</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0] [1] (below [2]%)</cwptext.c8f9513c>
@@ -1679,10 +1684,12 @@
   <cwptext.bb26139e>storage space</cwptext.bb26139e>
   <cwptext.d903c3bd>storage space ([0])</cwptext.d903c3bd>
   <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.39cd9efb>can't open a cabinet it fits in</cwptext.39cd9efb>
   <cwptext.566469a4>restock [0]: put away [1]</cwptext.566469a4>
   <cwptext.693ab13a>stock→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>put away already</cwptext.a9af8a6f>
   <cwptext.bfe0d280>needed for surgery or a handover</cwptext.bfe0d280>
+  <cwptext.c8fd803b>every cabinet aboard that takes it is full or can't be opened: make room or open one first</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>the medics can make it themselves</cwptext.0075e976>
   <cwptext.138f4df5>[0] empty, [1] have a place</cwptext.138f4df5>
@@ -1705,6 +1712,7 @@
   <cwptext.a3ad3167>made at home as planned</cwptext.a3ad3167>
   <cwptext.a9908520>[0] lying around, [1] to be had at the station</cwptext.a9908520>
   <cwptext.bc9f8b09>take the surplus to the station while home</cwptext.bc9f8b09>
+  <cwptext.bfbadd10>[0] lying about, [1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0] (operating table)</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
@@ -1717,6 +1725,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>for sale: [0]</cwptext.0523fd31>
   <cwptext.0b104f99>pockets full</cwptext.0b104f99>
+  <cwptext.616a32e4>can't open or reach the cabinet for it</cwptext.616a32e4>
   <cwptext.80122064>for sale</cwptext.80122064>
   <cwptext.8564807c>gather [0]</cwptext.8564807c>
   <cwptext.8b1132fa>not in this home</cwptext.8b1132fa>
@@ -2428,6 +2437,7 @@
   <cwptext.0e10094f>can't get to the patient</cwptext.0e10094f>
   <cwptext.0f40f0af>[0]; [1] people can't</cwptext.0f40f0af>
   <cwptext.3c559037>someone is operating already</cwptext.3c559037>
+  <cwptext.4d34fba7>down, unable to move or not aboard</cwptext.4d34fba7>
   <cwptext.54ad8aee>stitch up [0]</cwptext.54ad8aee>
   <cwptext.8dbc2de9>operate on [0]</cwptext.8dbc2de9>
   <cwptext.b1c837bf>not a medic who can operate</cwptext.b1c837bf>
@@ -2533,11 +2543,12 @@
   <cwptext.8b1cffb2>I'm stuck in [0], [1] won't open. Can someone open it for me?</cwptext.8b1cffb2>
   <cwptext.db7ab35d>I carry no usable cutter</cwptext.db7ab35d>
   <cwptext.e959daf5>cutting it would flood a dry room</cwptext.e959daf5>
-  <!-- Navigation/Stuck/Unstuck.cs -->
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwptext.3a65bb9a>something seems to block the way</cwptext.3a65bb9a>
-  <cwptext.4ba7e20b>[0], I'm stuck in [1] and can't keep up. Wait for me, or come back and lead the way!</cwptext.4ba7e20b>
   <cwptext.6a19e07b>People keep getting stuck in [0], [1]!</cwptext.6a19e07b>
   <cwptext.df4cc3d9>there seems to be no way through</cwptext.df4cc3d9>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.4ba7e20b>[0], I'm stuck in [1] and can't keep up. Wait for me, or come back and lead the way!</cwptext.4ba7e20b>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwptext.0548fce6>on a rescue outside</cwptext.0548fce6>
   <cwptext.1541e6fb>can't get those medical supplies</cwptext.1541e6fb>
@@ -2663,6 +2674,7 @@
   <cwptext.3bb18acd>make [1] at [0]</cwptext.3bb18acd>
   <cwptext.899e7d11>comes out empty and has to be refilled</cwptext.899e7d11>
   <cwptext.98333388>nobody at home can make it</cwptext.98333388>
+  <cwptext.9f7a1e72> (at sea [0] of each material are left alone)</cwptext.9f7a1e72>
   <cwptext.f001555d>whoever is home</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>put away [0] to restock [1]</cwptext.1b174563>

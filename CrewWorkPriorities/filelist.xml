@@ -173,6 +173,11 @@
   <Text file="%ModDir%/Texts/Lines/Language.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Language.Japanese.xml" />
   <Text file="%ModDir%/Texts/Lines/Language.Russian.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.English.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.Japanese.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.Russian.xml" />
   <Text file="%ModDir%/Texts/Lines/Said.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Said.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Said.SimplifiedChinese.xml" />

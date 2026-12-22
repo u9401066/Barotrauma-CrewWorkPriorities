@@ -29,6 +29,7 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.reload", "cwp.reload", (object[] args) => Reload());
             LuaCsSetup.Instance.Hook.Add("cwp.status", "cwp.status", (object[] args) => Reports.Status());
             LuaCsSetup.Instance.Hook.Add("cwp.catalog", "cwp.catalog", (object[] args) => Reports.WriteCatalog());
+            LuaCsSetup.Instance.Hook.Add("cwp.weapons", "cwp.weapons", (object[] args) => Reports.WeaponTable(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.trace", "cwp.trace", (object[] args) => Reports.ToggleTrace());
             LuaCsSetup.Instance.Hook.Add("cwp.storage", "cwp.storage", (object[] args) => Storage.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.ready", "cwp.ready", (object[] args) => Readiness.Report());
@@ -49,6 +50,8 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.config", "cwp.config", (object[] args) => ConfigConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.items", "cwp.items", (object[] args) => ItemLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.med", "cwp.med", (object[] args) => MedStock.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            // 2.23.1: our own sub's routes, read and changed in play.
+            LuaCsSetup.Instance.Hook.Add("cwp.route", "cwp.route", (object[] args) => RouteBook.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
                 args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender
                     ? PlayerLanguages.Chat(text, sender) ?? PlayerRequests.Chat(text, sender) : null);
@@ -87,6 +90,11 @@ namespace CrewWorkPriorities
                 try { HomeScope.RoundEnding(); }
                 catch (System.Exception e) { ModLog.Error("回合結束記原處", e); }
                 Outcomes.RoundEnded();
+                // 2.23.1: the sites' waypoints as the level made them, after the report has read the counts.
+                try { RouteMend.RoundEnding(); }
+                catch (System.Exception e) { ModLog.Error("路網還原", e); }
+                try { RouteBook.RoundEnding(); }
+                catch (System.Exception e) { ModLog.Error("路線記憶", e); }
                 // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
                 Executor.Trips.RoundEnded();
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).
@@ -136,6 +144,11 @@ namespace CrewWorkPriorities
             // Orders/jobs/items from other mods are only guaranteed to exist once loading is done.
             // 2.22.2: the load lines are key lines (a bare "[CWP] …" line is Detail since the review fix of LogAreas.IsKeyTag).
             Config.Report(Config.Load());
+            // 2.25.0 S1: what the player changed in the main menu goes into settings.xml; CWP's page in the game's Settings menu.
+            MainMenuStore.Start();
+#if CLIENT
+            ModSettingsTab.Start();
+#endif
             Log.Key(LogArea.Other, $"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
             Log.Key(LogArea.Other, "[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
             // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
@@ -222,6 +235,10 @@ namespace CrewWorkPriorities
 
         public void Dispose()
         {
+#if CLIENT
+            // 2.25.0 S1: vanilla's Settings menu keeps no page (and no reference) of an unloaded CWP.
+            ModSettingsTab.Stop();
+#endif
             harmony?.UnpatchSelf();
             harmony = null;
             // This assembly's own objectives would keep running old code after a reload.

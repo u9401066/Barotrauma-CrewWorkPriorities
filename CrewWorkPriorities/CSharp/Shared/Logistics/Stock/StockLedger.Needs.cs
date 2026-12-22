@@ -102,26 +102,32 @@ namespace CrewWorkPriorities
             if (r == null) { return null; }
             if (row.Side == HomeSide.Station) { return Covered && r.Gap.Drawable > 0 ? $"船上多的 {r.Gap.Drawable} 個帶去哨站" : null; }
             int draw = Covered ? r.Gap.Drawable : 0;
-            int kept = 0;
-            int loose = Covered ? r.Loose.Count : FreeLoose(row, now, out kept);
+            int kept = 0, full = 0;
+            int loose = Covered ? r.Loose.Count : FreeLoose(row, now, out kept, out full);
             if (!Covered && BoardJobs.On && loose + draw <= 0 && kept > 0)
             {
                 // 2.22.10.2 recheck 3 (r3a-1): the only loose units are kept (an operation, a hand-over): moved after it, not bought or made.
                 return $"散落 {kept}（開刀或交接要用，之後再收）";
             }
+            // 2.23.1: aboard, but no cabinet has room for them: said as that (more of them would find no place either).
+            if (!Covered && BoardJobs.On && loose + draw <= 0 && full > 0) { return $"散落 {full}，{NoRoomWords}"; }
             if (loose + draw <= 0 || (!Covered && !BoardJobs.On)) { return null; }
             return draw > 0 ? $"散落 {loose}、哨站可拿 {draw}" : $"散落 {loose}";
         }
 
-        /// <summary>The row's loose units the ledger may move now (<see cref="Free"/>); <paramref name="kept"/>: the others FloorSweep.Kept holds.</summary>
-        private static int FreeLoose(Row row, double now, out int kept)
+        /// <summary>
+        /// The row's loose units the ledger may move now (<see cref="Free"/>); <paramref name="kept"/>: the others FloorSweep.Kept
+        /// holds; <paramref name="full"/>: those no cabinet has room for (Storage.KnownNoPlace).
+        /// </summary>
+        private static int FreeLoose(Row row, double now, out int kept, out int full)
         {
             int n = 0;
-            kept = 0;
+            kept = full = 0;
             foreach (var item in row.Count.Loose)
             {
                 if (Free(row, item, now)) { n++; }
                 else if (FloorSweep.Kept(item)) { kept++; }
+                else if (NoPlaceFor(item, now)) { full++; }
             }
             return n;
         }

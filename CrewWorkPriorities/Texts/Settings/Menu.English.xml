@@ -93,4 +93,12 @@
   <cwpmenu.language.auto>Auto (game language: [name])</cwpmenu.language.auto>
   <cwpmenu.language.note>Only for you, takes effect at once</cwpmenu.language.note>
   <cwpmenu.language.tip>This window, what the crew says to you, and F3 and the log file on your computer use this language. Players without the CWP window can type !lang in the chat.</cwpmenu.language.tip>
+  <cwpmenu.cabinet>The cabinet you have open or stand next to</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>Is for this</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>What is it for?</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>Forget it</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>Cabinets set</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>Misplaced</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>Takes effect at once; the answer comes in chat. For several kinds type it: !cabinet weapons ammo.</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>Takes effect at once; no need to press Apply.</cwpmenu.cabinet.now>
 </infotexts>

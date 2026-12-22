@@ -4,6 +4,7 @@
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <!-- App/BoardKinds.Logistics.cs -->
   <cwplog.769ff075>库存</cwplog.769ff075>
+  <cwplog.cf1cf821>据点派人回船</cwplog.cf1cf821>
   <!-- App/BoardKinds.cs -->
   <cwplog.3dc33d5d>验血型工作</cwplog.3dc33d5d>
   <cwplog.51d4d2e3>协同医疗工作</cwplog.51d4d2e3>
@@ -19,7 +20,9 @@
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
   <cwplog.038263aa>CWP 已停用：本回合不挂 CWP 的行为修补（保留设置选单和相容修正）</cwplog.038263aa>
   <cwplog.0eccd3e5>相容性报告会在第一回合开始时列出（Lua 模组那时才装好补丁）；cwp_compat 随时可看</cwplog.0eccd3e5>
+  <cwplog.149ccffa>路网还原</cwplog.149ccffa>
   <cwplog.1eaa4c77>消耗纪录写入</cwplog.1eaa4c77>
+  <cwplog.232e0f97>路线记忆</cwplog.232e0f97>
   <cwplog.2b8b9671>消耗纪录读取</cwplog.2b8b9671>
   <cwplog.4696a225>CWP 已启用：修补已重新挂上（[0] 个）</cwplog.4696a225>
   <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
@@ -173,6 +176,18 @@
   <cwplog.97b83e50>工作追踪</cwplog.97b83e50>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>切换语言</cwplog.9d6d1bfc>
+  <!-- App/Settings/MainMenuStore.cs -->
+  <cwplog.3957b671>主选单设置</cwplog.3957b671>
+  <cwplog.9e590e2f>主选单设置的副本</cwplog.9e590e2f>
+  <!-- App/Settings/ModSettingsTab.cs -->
+  <cwplog.1c049eee>套用</cwplog.1c049eee>
+  <cwplog.4f3adb88>加入模组设置分页</cwplog.4f3adb88>
+  <cwplog.663d7016>显示模组设置分页</cwplog.663d7016>
+  <cwplog.7ae48f81>关闭模组设置分页</cwplog.7ae48f81>
+  <cwplog.8d8b15ec>离开模组设置分页</cwplog.8d8b15ec>
+  <cwplog.c5c3fc31>建立模组设置分页</cwplog.c5c3fc31>
+  <cwplog.cf2d9b5b>全部重设</cwplog.cf2d9b5b>
+  <cwplog.facd59a8>模组设置分页</cwplog.facd59a8>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>告诉服务器语言</cwplog.5804d376>
   <cwplog.ea1a3e59>读取语言</cwplog.ea1a3e59>
@@ -194,8 +209,9 @@
   <cwplog.bfc646c4>设置选单</cwplog.bfc646c4>
   <cwplog.c5f63041>开启设置窗口</cwplog.c5f63041>
   <cwplog.dbb2c49e>暂停选单按钮</cwplog.dbb2c49e>
+  <!-- App/Settings/SettingsWindow.Cabinet.cs -->
+  <cwplog.ee88d60c>指定柜子</cwplog.ee88d60c>
   <!-- App/Settings/SettingsWindow.Footer.cs -->
-  <cwplog.1c049eee>套用</cwplog.1c049eee>
   <cwplog.56d27bc4>确认</cwplog.56d27bc4>
   <cwplog.75009c14>等待套用结果</cwplog.75009c14>
   <cwplog.c88cc34d>默认组合</cwplog.c88cc34d>
@@ -208,6 +224,8 @@
   <!-- App/Settings/SettingsWindow.cs -->
   <cwplog.30fb8b4b>切换分页</cwplog.30fb8b4b>
   <cwplog.5317f14a>搜寻</cwplog.5317f14a>
+  <!-- App/ShipSignalSource.cs -->
+  <cwplog.7b7df7f2>敌人登舰</cwplog.7b7df7f2>
   <!-- App/Wiring.cs -->
   <cwplog.06246da9>事故簿</cwplog.06246da9>
   <cwplog.40643b82>灭火队工作</cwplog.40643b82>

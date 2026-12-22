@@ -7,6 +7,7 @@ local COMMANDS = {
     { name = "reload", help = "重新載入 priorities.xml" },
     { name = "status", help = "顯示每個 bot 的工作排程、攜帶物品與人手缺口" },
     { name = "catalog", help = "輸出所有指令/職業/profile/衝突檢查到 catalog.txt" },
+    { name = "weapons", args = true, help = "武器分級（2.25.0）：每把武器平時帶著（隨身）、留在軍械庫（重火力）、沒交代不拿（特殊）還是近戰，和原因；可加關鍵字過濾，例如 cwp_weapons Halo" },
     { name = "trace", help = "切換工作追蹤（bot 每次換工作記一行；結束遊戲後存到 ConsoleLogs）" },
     { name = "storage", args = true, help = "列出每個櫃子屬於哪一區、每類東西的主櫃、裡面放了什麼；cwp_storage home 列出主櫃，cwp_storage home <種類> <櫃子編號> 指定主櫃（auto 改回自動）" },
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
@@ -23,6 +24,8 @@ local COMMANDS = {
     { name = "log", args = true, help = "主控台紀錄（2.22.2）：cwp_log <區域|all> key|detail|off 打開或關閉某一區的細節；紀錄檔都寫在 ModConfigs/CrewWorkPriorities/logs" },
     { name = "config", args = true, help = "使用者設定（2.22.2）：cwp_config 看兩個檔的位置和覆蓋幾項；get/set/reset <段>.<屬性> [值]、schema、import <改過的 priorities.xml>、preset vanilla|balanced|autonomy|prev（2.22.3）" },
     { name = "items", args = true, help = "物品（2.22.2）：cwp_items removed [n] 列出 CWP 拆掉或合併掉的東西；cwp_items unknown 列出存檔裡模組沒載入的物品" },
+    -- 2.23.1
+    { name = "route", args = true, help = "船內路線（2.23.1）：cwp_route list 列出容易卡的路段；站在那裡打 block 封掉、link 接起身邊兩個路點、unblock [編號] 清掉；clear 清空。只改路線記憶，不改船的檔案" },
     { name = "med", args = true, help = "醫藥庫存（2.22.2）：船上每種藥有多少、在哪裡、為什麼不能用" },
 }
 

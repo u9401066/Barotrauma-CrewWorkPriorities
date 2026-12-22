@@ -140,6 +140,7 @@ namespace CrewWorkPriorities
                 Wanted = () => state.Bot != null || (Open() && Valid(state, Timing.TotalTime)),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
+                AtOnce = 1,
             };
             backs.Add(item.ID, b.Job, b);
             return b;

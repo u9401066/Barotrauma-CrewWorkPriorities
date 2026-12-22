@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。
 
-138 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+141 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -18,13 +18,14 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 名冊]` |  | `Board/Roster/BotStates.Tick.cs` |
 | `[CWP 執行器]` |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` and 1 more |
 | `[CWP 工作]` |  | no literal (printed through a variable) |
-| `[CWP 工作板]` |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 15 more |
+| `[CWP 工作板]` |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 16 more |
 | `[CWP 心智]` |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` |  | `Board/Machines/Mirrors.cs`, `Board/Machines/Tracked.cs` |
 | `[CWP 狀態機]` |  | no literal (printed through a variable) |
 | `[CWP 矩陣]` |  | `Board/Domains/DomainHost.Console.cs` |
 | `[CWP 租約]` |  | `Board/Leases/Leases.Mirror.cs` |
+| `[CWP 閒置]` |  | `Board/Roster/IdleWatch.cs` |
 
 ## Damage
 
@@ -59,7 +60,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 巡房]` |  | `Medical/Rounds/Rounds.Board.cs`, `Medical/Rounds/Rounds.Visits.cs` |
 | `[CWP 後排救護]` |  | `Medical/FirstAid/RearAid.cs` |
 | `[CWP 急救]` |  | `Medical/FirstAid/FirstAidRules.Held.cs`, `Medical/FirstAid/MedicDuty.cs`, `Medical/FirstAid/RescueGate.cs`, `Medical/FirstAid/Resuscitation.Across.cs` and 8 more |
-| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 11 more |
+| `[CWP 手術]` |  | `Medical/Surgery/AIObjectiveOperate.cs`, `Medical/Surgery/Surgery.Arrest.cs`, `Medical/Surgery/Surgery.BedRange.cs`, `Medical/Surgery/Surgery.Board.cs` and 12 more |
 | `[CWP 手術台]` |  | `Medical/Surgery/TablePrep.cs` |
 | `[CWP 掃描器]` |  | `Medical/Supplies/HealthScanner.Choice.cs`, `Medical/Supplies/HealthScanner.Upkeep.cs` |
 | `[CWP 生命徵象]` |  | `Medical/Triage/Triage.Neurotrauma.cs` |
@@ -89,7 +90,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 射擊]` |  | `Combat/CloseCombat/CloseCombat.Discipline.cs` |
 | `[CWP 射界]` |  | `Combat/Turrets/FieldsOfFire.cs`, `Combat/Turrets/Gunnery.Fight.cs`, `Combat/Turrets/Gunnery.Plan.cs`, `Combat/Turrets/Gunnery.Sector.cs` and 2 more |
 | `[CWP 射線]` |  | `Combat/CloseCombat/CloseCombat.FireLine.cs` |
-| `[CWP 常備]` |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Trip.cs`, `Combat/Armory/Sidearm.cs` |
+| `[CWP 常備]` |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Tier.cs`, `Combat/Armory/Sidearm.Trip.cs` and 1 more |
 | `[CWP 拖出]` |  | no literal (printed through a variable) |
 | `[CWP 擊殺]` |  | `Combat/Kills/Kills.cs` |
 | `[CWP 救援]` |  | `Combat/Boarding/Extract.cs` |
@@ -98,6 +99,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 水密門]` |  | `Combat/Boarding/BattleDoors.cs` |
 | `[CWP 登艦]` |  | `Combat/Boarding/Boarding.cs` |
 | `[CWP 砲口]` |  | `Combat/Turrets/FiringLanes.cs` |
+| `[CWP 軍械]` |  | `Combat/Armory/Armory.Draw.cs`, `Combat/Armory/Armory.Racks.cs` |
 
 ## Logistics
 
@@ -121,7 +123,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 換裝]` |  | `Logistics/Outfit/Outfit.Log.cs`, `Logistics/Outfit/Outfit.Yield.cs`, `Logistics/Outfit/Outfit.cs` |
 | `[CWP 搬運]` |  | `Hauling/Haul/Haul.cs` |
 | `[CWP 攜帶]` |  | `Logistics/Equipment/CarryLedger.Decide.cs`, `Logistics/Equipment/CarryLedger.cs`, `Logistics/Storage/Tidy.Fire.cs`, `Logistics/Storage/Tidy.cs` |
-| `[CWP 收納]` |  | `App/Outcomes/Outcomes.Safety.cs`, `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Ownership/Ownership.Board.cs`, `Logistics/Ownership/Ownership.CarryBack.cs` and 12 more |
+| `[CWP 收納]` |  | `App/Outcomes/Outcomes.Safety.cs`, `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Ownership/Ownership.Board.cs`, `Logistics/Ownership/Ownership.CarryBack.cs` and 15 more |
 | `[CWP 整備]` |  | `Logistics/Departure/Readiness.Devices.cs`, `Logistics/Departure/Readiness.cs` |
 | `[CWP 潛水衣]` |  | `Logistics/DivingGear/DivingGear.Stowing.cs` |
 | `[CWP 潛水裝]` |  | `Logistics/DivingGear/DivingGear.Board.cs`, `Logistics/DivingGear/DivingGear.CarryHold.cs`, `Logistics/DivingGear/SuitChoice.cs`, `Logistics/DivingGear/SuitRun.Plan.cs` |
@@ -135,7 +137,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 
 | Tag | Key | Printed in |
 | --- | --- | --- |
-| `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` |
+| `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` and 1 more |
 | `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/StationHands.cs` and 5 more |
 | `[CWP 接線]` |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
 | `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
@@ -158,6 +160,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 查看]` |  | `Duties/Investigation/Investigation.Board.cs`, `Duties/Investigation/Investigation.cs` |
 | `[CWP 自救]` |  | `Navigation/Stuck/AIObjectiveBreach.cs`, `Navigation/Stuck/SelfRescue.cs` |
 | `[CWP 艙門]` |  | `Navigation/Doorways/Doorways.Closing.cs`, `Navigation/Doorways/Doorways.Courtesy.cs`, `Navigation/Doorways/Doorways.Patrol.cs`, `Navigation/Doorways/Doorways.PatrolBoard.cs` |
+| `[CWP 路網]` |  | `Exploration/Routes/RouteMend.OffIsland.cs`, `Exploration/Routes/RouteMend.cs`, `Exploration/Travel/Travel.Leaving.cs`, `Navigation/Idling/IdleRooms.cs` and 3 more |
 | `[CWP 陪同]` |  | `Escort/Order/Escort.cs` |
 
 ## Comms
@@ -169,7 +172,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 感知]` |  | `Crew/Awareness/Awareness.CatchUp.cs`, `Teamwork/SubAlert/SubAlert.Tell.cs` |
 | `[CWP 線索]` |  | `Crew/Awareness/Awareness.Clues.cs` |
 | `[CWP 船況]` |  | `Board/Ship/ShipMode.cs`, `Teamwork/SubAlert/SubAlert.cs` |
-| `[CWP 通報]` |  | `Teamwork/SubAlert/SubAlert.Air.cs` |
+| `[CWP 通報]` |  | `Teamwork/SubAlert/SubAlert.Air.cs`, `Teamwork/SubAlert/SubAlert.AirForecast.cs` |
 
 ## Safety
 

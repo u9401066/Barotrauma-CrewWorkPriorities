@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 2.25.0 (W1): the weapon table without the game. Compiles the mod's own reader and tier rule with Program.cs, so the
+       table is what cwp_weapons shows in a round. Run: tools\inspect.ps1 weapons. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <AssemblyName>cwp-weapons</AssemblyName>
+    <RootNamespace>CrewWorkPriorities</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>10</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>CS1591;CS0649</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Domain\Gear\WeaponTierRules.cs" />
+    <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Foundation\Items\WeaponReader.cs" />
+  </ItemGroup>
+</Project>

@@ -102,6 +102,9 @@ namespace CrewWorkPriorities
             bool melee = info == null || !info.Ranged || info.Ammo.Length == 0;
             if (!melee && Armory.CanFetch(bot) && Armory.Rated(arm, locked, bot, arm.Ammo, canFetch: true) == null) { fails.Add($"{bot.Name}：{locked.Name}#{locked.ID} 沒有彈藥，船上也拿不到"); }
             if (junk.Contains(locked)) { fails.Add($"{bot.Name}：{locked.Name}#{locked.ID} 被排進歸還"); }
+            // 2.25.0: a pistol with rounds in it on the bot, and something heavier locked all the same (the review runs every 10 s).
+            var pistol = Sidearm.Wears(bot, arm, locked) ? null : bot.Inventory.FindAllItems(i => Weapons.Get(i) is { Tier: WeaponTier.Sidearm, IsWeapon: true } p && Weapons.Works(i) && Armory.LoadedAmmo(i, p) > 0f, recursive: true).FirstOrDefault();
+            if (pistol != null) { fails.Add($"{bot.Name}：身上有 {pistol.Name}#{pistol.ID}，鎖定的卻是 {locked.Name}#{locked.ID}（{Weapons.TierWord(info?.Tier ?? WeaponTier.None)}）"); }
         }
 
         /// <summary>

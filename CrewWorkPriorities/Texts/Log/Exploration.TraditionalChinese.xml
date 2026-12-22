@@ -30,10 +30,29 @@
   <cwplog.063318d1>自動危險迴避</cwplog.063318d1>
   <cwplog.91edec44>[0] 碰到會傷人的地方（[1]）→ 往外游</cwplog.91edec44>
   <cwplog.a8561466>[0] 在船外被[1]弄傷[2] → 記下這個位置，[3] 分鐘內大家繞開</cwplog.a8561466>
+  <!-- Exploration/Routes/RouteMend.OffIsland.cs -->
+  <cwplog.0ca74944>這個地點沒有路點</cwplog.0ca74944>
+  <cwplog.559e738e>[0]（[1] [2]、[3] [4] 公尺）</cwplog.559e738e>
+  <cwplog.5c454814>附近沒有路點，最近的在[0]</cwplog.5c454814>
+  <cwplog.75f9c1b5>路點是相連的，中間有門打不開，或被水、火擋住</cwplog.75f9c1b5>
+  <cwplog.c7360201>不在任何船或地點裡</cwplog.c7360201>
+  <cwplog.d9bac6a4>他腳邊的 [0] 個路點和其他路不相連[1]</cwplog.d9bac6a4>
+  <cwplog.e87dd1a2>，最近一個連得到的在[0]</cwplog.e87dd1a2>
+  <!-- Exploration/Routes/RouteMend.cs -->
+  <cwplog.4f18ba75>往下跳</cwplog.4f18ba75>
+  <cwplog.4fadf64d>爬梯子</cwplog.4fadf64d>
+  <cwplog.7847652e>接不上</cwplog.7847652e>
+  <cwplog.8defae15>淹水時游過去</cwplog.8defae15>
+  <cwplog.ad74b2ad>地點路網</cwplog.ad74b2ad>
+  <cwplog.df924f13>[0]：[1] 組路點和其他路不相連 → [2][3]</cwplog.df924f13>
+  <cwplog.ecd6086d>｜[0] 個點懸空（腳下沒有地板、梯子），沒淹水時不用</cwplog.ecd6086d>
+  <cwplog.f32fdba0>走得過去</cwplog.f32fdba0>
   <!-- Exploration/SiteWork/SiteWork.cs -->
   <cwplog.48cc1668>探索工作</cwplog.48cc1668>
   <!-- Exploration/Supplies/Supplies.cs -->
   <cwplog.dd068ecd>補給與撤退</cwplog.dd068ecd>
+  <!-- Exploration/Travel/Travel.Leaving.cs -->
+  <cwplog.5704f87c>[0] 在[1]的[2]試了 [3] 輪，每個出口都走不到：[4] → [5] 秒後再試，之後越隔越久（最多 [6] 秒）</cwplog.5704f87c>
   <!-- Exploration/Travel/Travel.cs -->
   <cwplog.b22aea6b>地點移動</cwplog.b22aea6b>
 </infotexts>

@@ -17,4 +17,10 @@
   <cwpline.combat.alert.holding>[player], [where] пока держится. Терпи, [name] уже в пути.</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>подлодка</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>станция</cwpline.combat.alert.where.station>
+  <cwpline.combat.sidearm.swap>Пока хватит и этого: [item]. В арсенал возвращается: [old].</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>На всякий случай буду носить с собой: [item].</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name], принесу тебе оружие: [item] ([where]).</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name], у тебя кончились патроны. Несу: [item] ([where])!</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>Беру оружие: [item] ([where])!</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>Оружие на месте: [item] ([where]).</cwpline.combat.arm.return>
 </infotexts>

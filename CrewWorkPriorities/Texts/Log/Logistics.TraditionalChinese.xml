@@ -353,6 +353,14 @@
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwplog.03ef5e15>擋路（[0]）</cwplog.03ef5e15>
   <cwplog.98f13960>地板巡查</cwplog.98f13960>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwplog.251a1310>上鎖或要特定的識別卡</cwplog.251a1310>
+  <cwplog.43c7de51>被設成忽略</cwplog.43c7de51>
+  <cwplog.b8a10800> 等 [0] 個</cwplog.b8a10800>
+  <cwplog.e5e2cd63>[0]有空位放 [1] 的櫃子，沒有一個 bot 打得開：[2][3] → 讓船員能開它，或騰出別的櫃子；先不派人收（[4] 分鐘後或打得開時再看）</cwplog.e5e2cd63>
+  <!-- Logistics/Storage/Storage.Assign.cs -->
+  <cwplog.e59d59af>玩家指定：[0] 放[1]（[2]；裡面不是的 [3] 件，有空就搬走）</cwplog.e59d59af>
+  <cwplog.f3aaaebf>玩家取消指定：[0]（[1]）→ 照平常收</cwplog.f3aaaebf>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwplog.e04c731d>待售櫃</cwplog.e04c731d>
   <!-- Logistics/Storage/Storage.Capacity.cs -->
@@ -403,6 +411,8 @@
   <cwplog.f9dcdf54>舊的滿了 [0] 分鐘</cwplog.f9dcdf54>
   <!-- Logistics/Storage/Storage.Plan.cs -->
   <cwplog.7bc8fc04>主櫃：[0]（[1]）有兩個，留 [2]，[3] 不再是主櫃</cwplog.7bc8fc04>
+  <!-- Logistics/Storage/Storage.Reach.cs -->
+  <cwplog.654b5163>[0]的軍械櫃有空位的都上鎖：[1] @ [2] 只有 [3]/[4] 個會用槍的 bot 打得開 → 敵人來時其他人拿不到裡面的武器；讓船員打得開它，或把沒上鎖的櫃子指定成放武器（!櫃子 武器）</cwplog.654b5163>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwplog.62a442f8>騰位：[0] 把充好的 [1] 從 [2] 拿到 [3]（[4]），空出位置給沒電/沒氣的</cwplog.62a442f8>
   <cwplog.72d36e99>歸位：[0] 把 [1]（屬於[2]）從 [3]（[4]）搬到 [5]（[6]，[7]）</cwplog.72d36e99>

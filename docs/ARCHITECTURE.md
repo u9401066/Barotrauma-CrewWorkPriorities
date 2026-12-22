@@ -637,10 +637,14 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits once per alarm, at most 10 s; one still fetching a weapon counts for the first 45 s of a wave; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
 | A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
 | A-23.25 | 2.23.0 | A guard room is at least 4 s of walking from the first intruder and costs it at most 1 s of detour on its way to what is guarded (`StationDefenceRules.OnTheWay`) | code |
+| A-25.1 | 2.25.0 | With enemies inside, a bot that has a pistol goes for a heavy weapon only when the walk (at most 30 s) plus 4 s ends before the nearest intruder's, half of the fighters at most at a time; a sortie sent out at once makes the detour for one within 12 s (`Armory.Draw`). Spare rounds are fetched by the same rule; a gun with no round in it, in the pockets or aboard counts as no weapon | code |
+| A-25.2 | 2.25.0 | A weapon's tier: a blast of 200 px or 100 damage to walls is special; under 10 damage a shot and 20 a second is no weapon to wound with; one-handed without a pistol tag, a combat value of 75 is a submachine gun's and 80 damage a shot a shotgun's; a pistol of 120 a shot isn't worn (`WeaponTierRules`; the table: `inspect.ps1 weapons`) | code |
+| A-25.3 | 2.25.0 | At sea a stock craft leaves 6 of every material aboard (`<StockFixes seakeep>`), except for life-critical stock, welding fuel and fuel rods (`StockTargets.SeaKeep`) | code |
+| A-25.4 | 2.25.0 | A drop after the leader is at most 2.8 m, platform by platform: vanilla hurts who lands faster than 7.5 m/s, a fall of 2.87 m without drag (`Travel.StepDrop`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
-Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` and the
+Switches: `<RuntimeFixes settingsmenu modsettings>`, `<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` and the
 root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes evacuate>` and `suitdeadline` since 2.22.9.
 
 - **Client code.** CWP's first code for the game client is the settings window (`App/Settings`: `SettingsMenu`,
@@ -649,7 +653,26 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   file. `tools/inspect` parses the source twice (SERVER and CLIENT): a patch found on one side only is listed with
   `[client]` or `[server]` in `tools/patchlist.txt` and checked against that side's game, both builds' structure is
   checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side** (2.22.6.1): the dedicated server 90, the game
-  client 91 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
+  client 91 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單); 2.25.0: one more on the client (vanilla's
+  `SettingsService.Save`, module 模組設定分頁).
+- **The game's own Settings menu (2.25.0, `<RuntimeFixes modsettings>`).** The same window is also a page of vanilla's tab
+  Mod Settings. `App/Settings/ModSettingsTab` adds one vanilla `SettingsService` for CWP's package whose `OverrideUI` opens
+  the window in the page's frame (`SettingsWindow.Tab`: no border, two rows of tabs and of buttons); one content builder, two
+  places. The page is built on its first update, that is when the player looks at it, and again whenever vanilla or LuaCs
+  threw its frame away, with the edits kept. The menu's Apply is 套用, the tab's reset button 全部重設 (with its question),
+  closing the menu drops the edits. The service exists from CWP's load to its `Dispose` (a lobby, a round, an editor);
+  every entry from vanilla is caught, so a failure is an empty page and one F3 line.
+- **The main menu (2.25.0).** CWP's code doesn't run there; LuaCs shows what a package declares. `ModConfig.xml` declares
+  `Config/MainMenu.xml` (made from the schema by `tools/mainmenu.py`, `inspect.ps1 docs`: every switch, choice and number
+  except the Advanced tab; words and lists only in the full window) with `AllowChangesWhileExecuting="false"`, so those rows
+  exist in the main menu only. **With a `ModConfig.xml` LuaCs runs only what it names:** it also declares the C# folder and
+  the Lua folder, the same files in the same order as LuaCs's own discovery (R262), and DOCGEN fails when a folder with code
+  is missing there. LuaCs keeps the values in `Data/Mods/<package>/SettingsData.xml`; `settings.xml` stays the one truth and
+  that file its copy (`App/Settings/MainMenuStore`): when CWP starts as the authority, a value that differs from the mark CWP
+  wrote beside it was changed in the main menu, wins for that key and goes into `settings.xml` through `SettingsService`;
+  then, and after every later write, the copy is written from the settings in force. On someone else's server nothing is
+  carried over (it waits for the player's own next game); with an unreadable `settings.xml` or `usersettings="false"`
+  neither.
 - **One writer.** `Foundation/Configuration/SettingsService` is the only writer of the host's `settings.xml` (console
   `cwp_config`, the server's sync, the single-player window) and keeps one revision counter. A write states the revision
   it was based on; a stale one is refused. A value equal to the shipped one removes the override; a write that changes
@@ -1498,9 +1521,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
   method by method (see [TESTING](TESTING.md#checking-a-refactoring)). The split into submodules in 2.15.0 was checked
   this way: 2361 of 2385 methods were identical, and each of the other 24 is a deliberate change.
 - **Deterministic timer offsets, no jitter (D11, 2.22.4).** `Cadence.Due` offsets a timer's first
-  due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
-  period, so the timers that use it stop firing on the same frame. No `Random`: rates stay exact and a round replays the
-  same. Since 2.22.9 (the slicer retired) every `Due` with a step over 1 s gets the offset; steps of 1 s or less and
+  due time within its period, in 1/8 s steps, so the timers that use it stop firing on the same frame. No `Random`: rates
+  stay exact and a round replays the same. 2.23.1: the timers of one period are placed evenly (the golden ratio's sequence,
+  in the order they first run, from a start given by the round's `Level.Seed`; before, a hash of the caller could give several
+  the same 1/8 s), and a timer keeps its phase (the next due time is on its own grid, not `now + step`): module ticks come
+  only about ten times a second, so timers that once met on one stayed together for the round (13 and 14 due at once on 12-22). Since 2.22.9 (the slicer retired) every `Due` with a step over 1 s gets the offset; steps of 1 s or less and
   `Cadence.DueNow` never do. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
   Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) got no offset. 2.22.10 moves the
   module timers onto `Cadence.Due`, or `Cadence.DueNow` (no first-run offset) for life-critical modules; a per-object

@@ -101,6 +101,7 @@
       items         武器 ID 或標籤
       exclude="true" 不要配發；weapon="true" 強制當成武器
       score         改用這個分數排名；ammo 指定彈藥 ID 或標籤
+      tier          （2.25.0）改用這個分級：sidearm（平時帶著）、heavy（留在軍械庫）、special（沒交代就不拿）、melee
 
   <Fallback>  人手不足時的補位清單：當「可行動的 bot」裡沒有人負責某項工作
               （該職業沒人、昏迷、被銬、不在船上），所有有 Profile 的 bot 會接手。
@@ -1383,6 +1384,8 @@
     行李袋裡的東西一件件拿出來收好。彈藥箱交給彈藥庫存（彈藥架都滿了時改收進櫃子，不再一直躺在走道上）、接線中的元件、
     著火或淹水的房間不碰；收不進去的那件越隔越久再試。同一件連續收不起來（放在搆不到的地方、一撿就壞的）時，
     原版自己的清理也不再去撿它（以前那局大家每一兩分鐘就跑去撿同一張 Barracuda Skin，持續一小時）。
+    2.23.1：派工前先看誰打得開能放它的櫃子，只派給打得開的人；沒有一個 bot 打得開時寫一次是哪個櫃子（上鎖、要識別卡或被設成忽略），
+    這種東西先不收，直到打得開或 10 分鐘後。派了卻連續兩次沒得做的雜事隔 1 分鐘以上再派（越隔越久，最多 10 分鐘）。
   貨架上的箱子：原版把買來的貨放在貨架（crate shelf）上的箱子裡；站在貨架前就能打開箱子，所以貨架上的箱子現在也算收納櫃
     （分區依貨架所在的房間，通常是貨艙；以前「放在別的容器裡」被略過）。放錯區的東西照常歸位（等於幫你拆貨）；
     地上的貨箱和潛水服（貨架收 crate、deepdiving）也會被收上貨架。開局「[CWP 收納] 分區：…」的櫃子數包含它們。
@@ -1428,7 +1431,18 @@
   常備武器（新，<Sidearm>）：前哨站的保安平常就帶著槍，我們的船員以前要等入侵者上船才去拿（武器庫在戰場另一頭、
     保險櫃要保安/艦長 ID）。現在平時每個有 <Arm> 的人身上都帶一把：船上打得開的武器裡評分最高的（同上面的彈藥算法），
     放在背包格（手空著工作），上膛並帶 ammo 份備彈；武器不夠時順位前面的人（保安）先拿。收納不會收走它和它的備彈；
-    登艦時配發的那把結束後留著當常備武器，不再放回櫃子。只想讓保安帶：<Sidearm maxrank="1">。
+    登艦時配發的那把結束後留著當常備武器，不再放回櫃子（2.25.0 起只有船上沒有手槍可帶時才這樣）。只想讓保安帶：<Sidearm maxrank="1">。
+    2.25.0 起（peace="sidearm"，預設）武器分級：
+      平時只帶手槍類（隨身）。步槍、霰彈槍、衝鋒槍（重火力）留在軍械庫，上好膛；火箭筒、榴彈發射器、電擊槍這類（特殊）
+      只有 <Arm items> 指名或玩家自己給才會拿。船上沒有空著的手槍時，身上原本的武器照留，主控台說一次。
+      分級照物品自己的定義算（幾隻手拿、放不放得進背包、射速、傷害、爆炸範圍、對牆的傷害），不看模組名稱；cwp_weapons 列出每一把的
+      分級和原因，分錯時用 <Weapon items="id" tier="…">（見 <Armory>），或寫在 Integrations/<模組>/integration.xml。
+      拿重火力的時機（heavyfor，逗號分開）：boarding 敵人登艦、station 哨站遭襲（敵人還在外面就先拿）、escort 陪同和自行出艙、
+      enemy 敵船接近或靠上來；玩家下令迎戰的人一定會拿。敵人已經在船內時：走到櫃子的時間 + 4 秒比敵人到得早、路上不經過敵人的房間、
+      沒在交戰、不在砲位、不是醫官的人才去，而且同時最多一半的人去；來不及的先用手槍，路上變成來不及就放棄。
+      去拿備彈也照這個規矩。槍裡和口袋都沒子彈、船上也沒有能裝的，算沒有武器：先發給他。
+      警報解除 returnafter 秒後連彈藥收回；剛收回又開打，下一次多等（<GearFixes flapquiet>）。
+      guards="true"：保安平時也帶重火力。peace="best"：每個人平時就帶最好的一把（2.23.0 的做法）。
     剩下的武器都在需要 ID 的保險櫃（K-01 Nautilus 有 23 把）時，船上有權限、手邊沒急事的人（保安、艦長）去拿出來交給他，
     一次一把、順位前面的先。
     主控台「[CWP 常備] A 身上沒有武器 → 去拿 X（櫃子 @ 房間，彈藥約 N 份）」「A 打不開放武器的櫃子 → B 有權限，從 保險鋼櫃 拿 X 給他」
@@ -1529,6 +1543,9 @@
     採下就撿，裝滿回船收進櫃子，再出去，採完為止。敵人靠近到 safedistance 公尺內（預設 20）就回船，30 秒後再看（連續 8 次都不安全就
     結束；採到礦就重新算）；氧氣低於 30% 先換備用瓶，沒有就回船換。太深、潛水裝受不了的礦跳過。
     游不到的（直線、照路點都試過，各 12 秒沒前進）連同旁邊的一起跳過。再下一次同樣的指令會接著做，已採的不會忘記。
+    2.23.1：回到船上先把身上的全部收好才再出去（以前卡在艙口進進出出）；身上沒有切割器時先採徒手能採的，採完才回船拿一次。
+    附近沒有礦時只說一句，指令留著、照常做別的事，附近有礦而且船停著才去；做完的指令會真的取消，下一回合不會再出現。
+    「採下 N 個」只算他自己採下的，被別人拿走的另外寫。
     「搬回船上」用在還黏在岩壁上的礦，會一樣先採下來。主控台「[CWP 搬運]」。
   採礦切割（陪同助手也是）：光束是從槍管射出，不是從肩膀到游標，瞄準正中央常常從旁邊擦過。現在量出光束偏了多少再往反方向修正，
     對準了才發射；光束沒開的時間（岩壁擋住、還沒對準、隊友在射線上）不再算成「切不動」。
@@ -3329,6 +3346,9 @@
        主控台「[CWP 手術] … 心跳停止中開刀（<誰> 在做 CPR）…；推定原因 …（近似）」（呼吸停止時寫「呼吸停止中開刀」）。false＝照 arrestfirst：最好的醫官先做 CPR，手術等著。
        makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包；再把一件無主、計畫用不到的東西收進袋子或附近的櫃子；最後才丟下一件
        無主又不重要的東西（不丟武器、潛水裝備、別人或玩家的東西，也絕不丟計畫要用的器械）；拿來的器械把另一件計畫要用的擠掉時，馬上換做法。false＝原版的換手。
+       2.23.1：醫官身上的藥本來全算「有主」，所以一件都騰不出來。現在照「最不需要的先」整格騰：無主的 → 這個病人用不到、身上還有同種的藥 → 用不到的藥 →
+       自己的工具 → 用得到的藥；依序試身上的袋子、伸手可及的每一個櫃子，最後（拿的那一刻）才放地上。止痛藥、玩家給的不動。真的騰不出來，
+       就把帶著的器械放在病人旁邊，從那裡拿來用；會擠掉手上器械的那一次拿取直接不做。
        prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。false＝只在平時整備。
        （原本規劃的 pressure 降高血壓沒有做、也沒有這個開關：Neurotrauma 的血壓是增益型的狀態，medical.xml 的 Treat 列寫不出「高於多少才治」；留到 2.23。2.22.10.2 沒有發布過這個開關。）
        propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol
@@ -3337,7 +3357,8 @@
        風險（近似，照 nt211 讀到的）：每一劑都讓呼吸變慢（afanaesthetic，藥效期間換氣不足）、麻醉讓血壓最多再降 15、每次更新約 6% 擲副作用，
        其中有心室顫動；本來就低血壓或缺氧的病人要小心。鴉片類也一樣會讓呼吸變慢。
        主控台 cwp_medical 的「麻醉藥」一行。false＝只用鴉片類。
-       surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥；手術台的槽位船上沒有能放的，
+       surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥（2.23.1：不急的手術缺的，例如骨釘，
+       排進平時的醫療用品製作，不用 craftincrisis）；手術台的槽位船上沒有能放的，
        交給手術耗材的庫存列（<StockFixes surgical>）；在碼頭另一側的由 bringacross 送過來，不會做。false＝只說出來。
        clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次：
        誰、什麼傷、大約多少錢（用遊戲自己的價格）；你已經在診所排了的傷（看得到時），bot 不開很久又不急的刀。bot 從不花錢，付不付由你。false＝不提診所。 -->
@@ -3438,6 +3459,7 @@
        <Helm enabled="false"> 時完全不碰駕駛台，也不上浮；
        airalert：船況通報加上「X 一帶空氣 N 秒」「Y 將有致命水壓（N 秒）」（5 分鐘內的，只報船員知道的房間；已經發生的寫成「X 一帶空氣不夠了」
        「Y 已經是致命水壓」），每間每次寫一行 [CWP 通報]；有人在的房間剩不到 2 分鐘時上無線電（每間每次一句），其他只上船況通報和 F3；
+       2.23.1：空氣的預報要撐得住才說：連續倒數預報的四分之一時間（最多 20 秒）而且真的在減少；制氧機過載一下子就恢復的不說。已經不夠的照樣馬上說；
        2.22.0.1 hotfix：playersuit：在船上、清醒、身上沒穿也沒帶潛水衣的玩家，所在的房間已經是致命水壓、或照潛水衣路線的時鐘 playersuitahead 秒內（30–600）會變成致命水壓時，
          最近有空的 bot（同伴互助，跟其他差事一樣走名冊和租約，每個玩家一個人）去拿一件潛水衣（附氧氣瓶；沒有裝好氧氣瓶的就拿一件空的再拿一瓶裝進去）交給玩家：
          放進玩家的背包，滿了就放在他腳邊，出發時用無線電說「[玩家]，你沒有潛水衣，我去拿一件給你！」；絕不從別人身上拿。
@@ -3592,8 +3614,11 @@
          F3：[CWP 守站] …；回合報告「守站：…」；[CWP RESULT] station_alerts alert_to_armed_s dwellers_lost crew_lost_station；自檢「守站 (a)(b)」。false＝原版的戰鬥和 2.22 的登艦反應。
        2.23.0（只看不改，預設開）：responseorder="true"：應變順序自檢（I13）：人命 → 入侵者 → 火 → 破洞進水 → 反應爐和氧氣 → 電力 → 可以等的傷患 → 巢穴 →
          故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾；停靠在家時，前面的事等了 30 秒以上，卻有空得出來的 bot 在做後面、工作板自己也算得比較低的事，就用紅字寫出兩件事和那個人（[CWP RESULT] order_inversions）。
-         false＝不檢查。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" />
+         false＝不檢查。
+       2.25.0（新行為，預設開）：outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時，
+         閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。自己的哨站不用這一項（那裡本來就兩邊都做）。
+         F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3638,8 +3663,22 @@
          bot 口袋裡的不收；帶著箱子時有警報、命令或別的急事，箱子放在附近乾燥、不擋門和梯子的地方，記著，有空的人再接手，放完東西還箱子的路上也一樣
          （10 分鐘沒人接、或做不成，就把箱裡的和箱子送回原處一次，之後照平常一件一件搬）。只拿 bot 的識別證打得開的櫃子裡的。
          安全拆解的規則照舊：機器裡只能有這一批的東西，每件啟動前再看一次，有人在用機器就等；玩家碰過的用完空罐不拆。沒有空箱子就照樣一趟一件；留一個空貨箱不拿去拆。
-         F3「[CWP 回收] 大批搬運：…」寫估計和實際每件幾秒；結算行「大批搬運」。false＝2.22.10（一趟一件）。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" />
+         F3「[CWP 回收] 大批搬運：…」寫估計和實際每件幾秒；結算行「大批搬運」。false＝2.22.10（一趟一件）。
+       2.25.0（新行為，預設開）：assign="true"：玩家指定櫃子放什麼。打開櫃子（或站在它旁邊，旁邊只有這一個）打字：
+         「!櫃子 武器」（可以寫幾種：武器、彈藥、炸藥、軍械＝三種都是、藥品、醫療器材、醫療＝兩種都是、潛水、燃料棒、電池、工具、焊接燃料、原料、戰利品、食物、零件、其他；
+         英文 !cabinet weapons ammo）；「!櫃子」看它放什麼、裡面哪些放錯了；「!櫃子 忘掉」取消；「!櫃子 清單」看指定過的；「!櫃子 放錯」看全船放錯的。
+         設定視窗「物流與母港」最上面有同樣的一列。指定的種類先放這個櫃子（同一種可以指定好幾個櫃子），別的種類最後才放、有空時由原來的歸位搬走；
+         已經在自己專用櫃裡的不搬。裡面以前玩家放的、不屬於它的東西也可以搬；之後你再放進去的照舊不動。記號就是 cwp_storage home 的
+         cwphome:<類別> 和 cwphomeset，跟著船存檔。砲彈有自己的架子，不在這裡管。F3：「[CWP 收納] 玩家指定：…」，回合的收納那行有「玩家指定的櫃子 N；還放錯的 N 件」。
+         false＝2.23.0（這個指令只是普通聊天；cwp_storage home 只是指定主櫃）。
+       2.25.0：armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收；3 分鐘沒人來，才讓打得開別的櫃子的人收
+         （10 分鐘，軍械區的優先）。沒有一個 bot 打得開時，無線電說一次是哪個櫃子（每個櫃子每回合一次）。
+         武器和彈藥收進櫃子時，同一級、標籤一樣合的櫃子裡選最多會用槍的人打得開的（平時大家帶手槍，敵人來才去拿步槍）；有空位的軍械櫃
+         一半以上的人都打不開時，無線電說一次是哪個。原版把很多槍的標籤指定給上鎖的櫃子，標籤還是先看；要放別的櫃子就指定（!櫃子 武器）。false＝誰打得開任何一個放得下的櫃子就誰收。
+       2.25.0：seakeep（0–50，預設 6）：在海上照庫存帳自己做東西（電池、你自己加的材料目標…）時，每種材料至少留幾個不用，留給修理、醫官做藥和你自己製作。
+         救命的（潛水衣、縫線…）、焊槍燃料、燃料棒不受限；停在自己家時也不受限。0＝只留醫療包和救命目標要的。
+         回合的庫存那行有「製作用掉材料：…」。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" seakeep="6" />
 
   <!-- 代為採購（2.23.0，設定視窗「你決定」分頁；出廠值 off＝和以前一樣只建議、不買）。
        mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。
@@ -3685,8 +3724,11 @@
        2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。
        2.22.10：dockscope="true"（功能開關，立即生效）：停靠在自家哨站且船上平靜時，船上的保養和雜事先給船上的 bot 競標，站內的 bot 不跟著搶；
          船上的人都做不了（走不到、沒工具、太遠）時站內的人照樣競標，工作不會因此沒人做。F3 每回合一行「停靠在自家哨站且平靜：船上的雜事先給船上的人」，
-         RESULT 的 dock_scoped 是本回合被排除的競標次數。false＝原版（沒有這個行為：不限定誰競標，通過空閒測試的每個 bot 都競標，和 2.22.9 一樣）。 -->
-  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" dockscope="true" />
+         RESULT 的 dock_scoped 是本回合被排除的競標次數。false＝原版（沒有這個行為：不限定誰競標，通過空閒測試的每個 bot 都競標，和 2.22.9 一樣）。
+       2.25.0：idlewalk="true"（功能開關，立即生效）：閒著的 bot 走路不花代價到讓雜事變成不值得：走 3 分鐘以內的保養和雜事都接，
+         更近的人、更值得的事照樣優先，有危險的照樣不去。以前最小的雜事（3 分）走超過 30 秒就沒人做，12-22 那場半數的人閒著、工程艙卻一直沒人掃。
+         false＝2.23.0（走路每秒扣 0.1 分，扣到零就放著）。回合結束那行「閒置」把時間分成：沒有事可做、有事沒人接（原因、放著的是什麼）、刻意待著。 -->
+  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" dockscope="true" idlewalk="true" />
 
   <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：damage；文中它們的說明只是行為說明，「false＝…」已不適用；labels 是功能開關：false＝原版（沒有這個行為）。
@@ -3703,6 +3745,9 @@
        snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。
        settingsmenu（2.22.3）：暫停選單裡的「CWP 設定」按鈕；伺服器（含自己開的房）上這個值也決定所有加入者能不能用設定視窗。
          啟動遊戲或伺服器時讀一次，重開後才生效（在視窗裡關掉不會把房主鎖在外面）；cwp_config 照樣能用。
+       modsettings（2.25.0）：同一個視窗也放在遊戲自己的「設定」裡的「模組設定」分頁（進入大廳或開始遊戲後）；下次進大廳或開始遊戲才生效。
+         主選單裡的「模組設定」是另一份精簡的清單（CWP 的程式在主選單不會執行）：在那裡改的，下次單人遊戲或自己開房時寫進 settings.xml，
+         之後那份清單就照 settings.xml 顯示；同一項兩邊都改過時，以主選單改的為準。
        slicer（2.22.4）：每秒的工作分成八段（物品快照、情勢、損管評估、火警與派工、全船領域、工作板名冊、工作板求解、結果監看），
          一格畫面最多跑一段，每段 phasebudget 毫秒的預算（第 0、5 段 0.75 倍、第 7 段一半）；連續 3 秒超過預算印一行 [CWP 效能]，
          只有「結果監看」會延到每 5 秒跑一次（名單、時鐘、傷亡照樣每秒看），攸關人命和船的段從不延後；結果監看的其他五項每秒輪一項。大的掃描（物品快照、出港前整備、出航檢查、醫療回報、空罐回收）
@@ -3712,7 +3757,7 @@
          false＝照 2.22.3 每秒一次跑完（退回舊路就是它跑的次數）。
        patchclock（2.22.4，預設 false，診斷用，下一回合開始時生效）：那一回合每個 CWP 補丁都不抽樣、完整計時，畫格計時也算進畫格外的補丁
          （會多花一點時間；量完請關掉）。 -->
-  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" modsettings="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
 
   <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
        但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->
@@ -3816,7 +3861,9 @@
   <!-- 熔毀撤離：來得及降溫才去控制台；救不回來時爆炸範圍加 margin（px）內的人撤離，沒人能安全去救時提早 lead 秒；enabled="false" 不撤離 -->
   <Meltdown enabled="true" margin="250" lead="10" />
   <!-- 門口禮讓（courtesy：不把艙口關在別人或自己身上）、隨手關門（closebehind：最後通過的人關）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） -->
-  <Doorways enabled="true" courtesy="true" patrol="true" closebehind="true" delay="20" priority="45" />
+  <!-- idlespread（2.23.1）：閒著的 bot 選房間時，已經有人閒著的房間、掌舵室、反應爐室、砲塔操作室和有梯子的窄通道機會變小；不站在門口和梯子上。
+       原版只看房間寬度和距離，不看有沒有人。每 3 分鐘在細節紀錄寫「閒著的人在哪」。false = 照原版 -->
+  <Doorways enabled="true" courtesy="true" patrol="true" closebehind="true" delay="20" priority="45" idlespread="true" />
   <!-- 向隊友借櫃子裡沒有的東西；askplayers 只有玩家有時用無線電問，wait 等幾秒；不會從玩家身上拿 -->
   <Lending enabled="true" askplayers="true" wait="45" />
   <!-- 潛水裝：撐得住深度的裡面挑最近、有氧氣的；enabled="false" 恢復原版（看物品的 bot 優先值）。
@@ -4169,7 +4216,10 @@
        每格裝填器留 reserve 箱備用、地上的空彈藥箱放上架、空貨箱拿去拆掉；不足時靠港用無線電提醒 -->
   <AmmoStock enabled="true" merge="true" topup="true" make="auto" reserve="1" scrapcrates="true" priority="30" />
   <!-- 卡住自救：反覆卡住時改走別條路、用電漿切割器切開門（艙外可切船殼）進去、或無線電求救 -->
-  <SelfRescue enabled="true" cutdoors="true" cutwalls="true" breachafter="3" blockseconds="90" clearitems="true" nudge="true" />
+  <!-- routes（2.23.1）：自己船上的路線記憶，跨回合。同一段路卡 3 次以上就多算 25 公尺（每多一次再加 25，最多 200），有差不多長的別條路就改走別條；
+       每回合淡掉兩成。推一下就過的地方、去撿東西會出不來的地方也記得。你也可以站在那裡打 cwp_route block（封掉）、link（接起身邊兩個路點）、
+       unblock、clear。記在 ModConfigs/CrewWorkPriorities/routes.xml，船的檔案和存檔不會被改（接的路點存檔前先拿掉）。false = 照 2.23.0 -->
+  <SelfRescue enabled="true" cutdoors="true" cutwalls="true" breachafter="3" blockseconds="90" clearitems="true" nudge="true" routes="true" />
   <!-- 同伴互助：幫倒地缺氧的隊友戴面罩/換氧氣瓶、拿面罩給玩家、從另一側幫求救的人開（或切開）門；船上和自家哨站都算。
        toair（2.20.5）：倒在沒空氣的房間（氧氣低於 30% 或頭在水裡）、自己沒有氧氣的人，急救的人先拖到最近氧氣 breathe% 以上的房間再急救；
        最近的那間超過 far 公尺（直線）就改送面罩。清醒的玩家在沒空氣的房間會被無線電告知往哪裡走 -->
@@ -4229,8 +4279,11 @@
   <FloorSweep enabled="true" priority="35" settle="20" />
   <!-- 常備武器：平時每個有 <Arm> 的人（順位 maxrank 以內）身上帶一把武器（放背包格，照彈藥齊備度挑），ammo = 備幾份彈藥；
        武器不夠時順位前面的先拿；收納不會收走它，登艦時配發的那把留著當常備武器
-       lock（2.20.7）：鎖定一把，只在不見了、壞了、沒彈藥，或另一把連續兩次高出 margin% 時才換；其他武器收回櫃子（false = 2.20.6） -->
-  <Sidearm enabled="true" priority="24" ammo="1" maxrank="9" lock="true" margin="25" />
+       lock（2.20.7）：鎖定一把，只在不見了、壞了、沒彈藥，或另一把連續兩次高出 margin% 時才換；其他武器收回櫃子（false = 2.20.6）
+       peace（2.25.0）：sidearm = 平時只帶手槍，重火力留在軍械庫；best = 平時就帶最好的一把（2.23.0）
+       heavyfor：哪些時候拿重火力（boarding 登艦、station 哨站遭襲、escort 陪同和自行出艙、enemy 敵船接近）；玩家下令迎戰一定拿
+       guards：true = 保安平時也帶重火力 -->
+  <Sidearm enabled="true" priority="24" ammo="1" maxrank="9" lock="true" margin="25" peace="sidearm" heavyfor="boarding,station,escort,enemy" guards="false" />
   <!-- 回航路線：記下每個人在船外游過的路線；bot 回船時岩壁擋住看不到船就照原路游回來。
        report = 回船路上每幾秒用無線電回報位置（0 = 只在卡住、回到船上時說）
        settle（2.20.7）：自動回船進到船裡後，再走到一間正常的房間（乾的、有空氣、不是氣閘或艙口通道）才算到，最多 15 秒；
@@ -4247,7 +4300,15 @@
        outsidedoors 你從地點的門進去又把外面的門關上：陪同的人從外面按門外的開關（或門本身）打開跟進去。只開地點的門（自家的艙口照舊由
                  <Doorways> 管）、門口有人時不按、同一扇門 3 秒內不重按（連動氣閘不會一直開開關關）；門外沒有開關或門焊死會說一次。
                  主控台「[CWP 陪同] X：從外面開 某沉船 的門（手動門）跟進去」 -->
-  <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" />
+  <!-- 2.23.1 路網：很多信標站、沉船的路點分成幾組互不相連（自己裝的 186 個信標站有 46 個、181 個沉船有 56 個）。原版從 2 公尺內第一個看得到的
+       路點開始找路，剛好是孤立的那組時，到哪裡都是「走不到」（12-22：陪同在信標站的船員艙站了六分鐘，旁邊就是梯子）。
+       mend       回合開始後把每組孤立的路點接到其他路點，只接身體真的過得去的：沿著地板走、梯子、往下跳（只能下不能上），再不行就是淹水時才用的
+                  游泳路線；腳踩不到的懸空路點沒淹水時不用。找路還是原版的。只動關卡自己的地點，不動我們的船、哨站和任何會存檔的東西，回合結束還原。
+       offisland  接不起來、還是沒有路的時候：3 秒後這個人找路時跳過腳邊孤立的路點；跟著人時可以爬帶路的人爬過的梯子、從他跳下去的地方跳下去
+                  （一層平台一層平台下，一次最多 2.8 公尺：再高落地會受傷）；
+                  出口都走不到就說一次原因，隔 10、20、40、最多 80 秒再試（以前每 10 秒重試同樣三個出口、每 9 秒報一次卡住）。
+       false = 照 2.23.0。主控台「[CWP 路網]」 -->
+  <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" mend="true" offisland="true" />
   <!-- 環境危害：各種可分開關；memory 記住多久（秒）；depthmargin 離潛水衣上限留多少公尺 -->
   <!-- aboard（2.20.1）：自己船上會放輻射的物品（放在櫃子、背包裡也算）有人被照到後，所有 bot 不靠近、不往那裡收東西，並在無線電上說來源；
        dose：輻射病到這個值的 bot 連滅火、救人、危急損管也不進去（玩家命令和逃生照常）

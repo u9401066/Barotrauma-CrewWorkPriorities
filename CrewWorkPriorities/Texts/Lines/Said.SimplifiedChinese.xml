@@ -195,6 +195,7 @@
   <cwptext.427cd98f>不在船上或在炮位</cwptext.427cd98f>
   <cwptext.67416438>在拿别的东西</cwptext.67416438>
   <cwptext.a36ac8cd>别人在做</cwptext.a36ac8cd>
+  <cwptext.ca27df7f>现在的工作它做不了（柜子或技能）</cwptext.ca27df7f>
   <cwptext.e2cad9ed>弹药库存：整理、补箱、做弹药</cwptext.e2cad9ed>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>靠港了，记得补炮弹：[0]</cwptext.61185f4a>
@@ -203,7 +204,6 @@
   <cwptext.571b19a6>[0]做好了，在[1]。</cwptext.571b19a6>
   <cwptext.b2043b00>弹药库存@[0]</cwptext.b2043b00>
   <!-- Combat/Armory/Armory.Arming.cs -->
-  <cwptext.08e844d0>我去[0]拿[1]！</cwptext.08e844d0>
   <cwptext.219ba898>地上</cwptext.219ba898>
   <cwptext.24030493>武器不足（船上没有可用的武器[0]）</cwptext.24030493>
   <cwptext.323a4149>；[0] 把身上放不下（手上/背包满）</cwptext.323a4149>
@@ -222,18 +222,20 @@
   <cwptext.39d5556c>代领@[0]给[1]</cwptext.39d5556c>
   <cwptext.8909d922>代领[0]</cwptext.8909d922>
   <cwptext.94ea3be1>[0]，你没枪，我去 [1] 拿 [2] 给你！</cwptext.94ea3be1>
-  <!-- Combat/Armory/Armory.Returning.cs -->
-  <cwptext.0e21404f>[0]放回[1]了。</cwptext.0e21404f>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwptext.2fa40dc0>上膛：[0]</cwptext.2fa40dc0>
+  <cwptext.666561b2>打不开那个柜子，或弹药不是船上的</cwptext.666561b2>
+  <cwptext.938c2f9b>上膛[0]</cwptext.938c2f9b>
+  <cwptext.b9a7b568>弹药已经有人用了</cwptext.b9a7b568>
+  <cwptext.f4960ac7>背包没有空位</cwptext.f4960ac7>
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>常备弹药：[0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>拿武器给 [0]：[1]</cwptext.3b5a51c6>
   <cwptext.a4406320>常备武器：[0] 拿 [1]</cwptext.a4406320>
   <cwptext.a803b94f>打不开那个柜子</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
-  <cwptext.39e61e05>[0]，你身上没武器，我去[1]拿把[2]给你。</cwptext.39e61e05>
   <cwptext.3ef7339f>递交[0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>常备弹药[0]</cwptext.5c8fe38b>
-  <cwptext.6c4ef3e5>我去拿把[0]带在身上，以防万一。</cwptext.6c4ef3e5>
   <cwptext.7d743e7c>拿常备武器@[0]</cwptext.7d743e7c>
   <cwptext.967353ed>常备武器[0]</cwptext.967353ed>
   <cwptext.a3b7a3ea>拿常备弹药@[0]</cwptext.a3b7a3ea>
@@ -1129,9 +1131,9 @@
   <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
   <cwptext.ef325924>拿不到能用的潜水服</cwptext.ef325924>
   <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.340a9fd2>[0]矿采完了，采下 [1] 个，收好 [2] 件。[3]</cwptext.340a9fd2>
   <cwptext.3b9a08e0>[0][1]，我先不采了。</cwptext.3b9a08e0>
   <cwptext.574279f1>[0]东西搬完了，收好 [1] 件。</cwptext.574279f1>
-  <cwptext.b9b3e2cf>[0]矿采完了，采下 [1] 个，收好 [2] 件。</cwptext.b9b3e2cf>
   <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
   <cwptext.31c32b25>氧气剩 [0]%</cwptext.31c32b25>
   <cwptext.4cc09660>矿</cwptext.4cc09660>
@@ -1389,6 +1391,9 @@
   <cwptext.4d491ab3>都安全</cwptext.4d491ab3>
   <cwptext.a1cf56e5>出航前检查：都安全，可以出发。[0]</cwptext.a1cf56e5>
   <cwptext.eb60047e>[0]（太少）</cwptext.eb60047e>
+  <!-- Logistics/Departure/OutpostHands.cs -->
+  <cwptext.0d0565f0>回船做事：[0]</cwptext.0d0565f0>
+  <cwptext.20833f8e>已经在船上</cwptext.20833f8e>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>整修：</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0][1]（低于 [2]%）</cwptext.c8f9513c>
@@ -1679,10 +1684,12 @@
   <cwptext.bb26139e>收纳空间</cwptext.bb26139e>
   <cwptext.d903c3bd>收纳空间（[0]）</cwptext.d903c3bd>
   <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.39cd9efb>打不开能放它的柜子</cwptext.39cd9efb>
   <cwptext.566469a4>补[0]：收好[1]</cwptext.566469a4>
   <cwptext.693ab13a>库存→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>已经收好了</cwptext.a9af8a6f>
   <cwptext.bfe0d280>开刀或交接要用</cwptext.bfe0d280>
+  <cwptext.c8fd803b>船上能放它的柜子都满了或打不开：先空出位置或打开柜子才收得进去</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>医护做得出，照 2.22.6 自己做</cwptext.0075e976>
   <cwptext.138f4df5>空的 [0] 个，[1] 有位子</cwptext.138f4df5>
@@ -1705,6 +1712,7 @@
   <cwptext.a3ad3167>在家照计画做</cwptext.a3ad3167>
   <cwptext.a9908520>散落 [0]、哨站可拿 [1]</cwptext.a9908520>
   <cwptext.bc9f8b09>在家把多的搬去哨站</cwptext.bc9f8b09>
+  <cwptext.bfbadd10>散落 [0]，[1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0]（手术台）</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
@@ -1717,6 +1725,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>待售：[0]</cwptext.0523fd31>
   <cwptext.0b104f99>口袋满了</cwptext.0b104f99>
+  <cwptext.616a32e4>打不开或走不到要放的柜子</cwptext.616a32e4>
   <cwptext.80122064>待售</cwptext.80122064>
   <cwptext.8564807c>集中[0]</cwptext.8564807c>
   <cwptext.8b1132fa>不在这个家</cwptext.8b1132fa>
@@ -2428,6 +2437,7 @@
   <cwptext.0e10094f>走不到病人那里</cwptext.0e10094f>
   <cwptext.0f40f0af>[0]；共 [1] 人不行</cwptext.0f40f0af>
   <cwptext.3c559037>已经有人在开刀</cwptext.3c559037>
+  <cwptext.4d34fba7>倒下、不能动或不在船上</cwptext.4d34fba7>
   <cwptext.54ad8aee>缝合 [0]</cwptext.54ad8aee>
   <cwptext.8dbc2de9>开刀 [0]</cwptext.8dbc2de9>
   <cwptext.b1c837bf>不是能开刀的医官</cwptext.b1c837bf>
@@ -2533,11 +2543,12 @@
   <cwptext.8b1cffb2>我卡在[0]，[1]打不开，谁来帮我开一下？</cwptext.8b1cffb2>
   <cwptext.db7ab35d>身上没有能用的切割器</cwptext.db7ab35d>
   <cwptext.e959daf5>切开会淹到干的房间</cwptext.e959daf5>
-  <!-- Navigation/Stuck/Unstuck.cs -->
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwptext.3a65bb9a>好像有东西挡在路上</cwptext.3a65bb9a>
-  <cwptext.4ba7e20b>[0]，我卡在[1]跟不上，等我一下，或回来带路！</cwptext.4ba7e20b>
   <cwptext.6a19e07b>[0]这里一直有人卡住，[1]！</cwptext.6a19e07b>
   <cwptext.df4cc3d9>路好像不通</cwptext.df4cc3d9>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.4ba7e20b>[0]，我卡在[1]跟不上，等我一下，或回来带路！</cwptext.4ba7e20b>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwptext.0548fce6>正在出舱救人</cwptext.0548fce6>
   <cwptext.1541e6fb>拿不到那份医疗用品</cwptext.1541e6fb>
@@ -2663,6 +2674,7 @@
   <cwptext.3bb18acd>用[0]做[1]</cwptext.3bb18acd>
   <cwptext.899e7d11>做出来是空的，要另外充</cwptext.899e7d11>
   <cwptext.98333388>在家没有能做的人</cwptext.98333388>
+  <cwptext.9f7a1e72>（海上每种材料留 [0] 个不用）</cwptext.9f7a1e72>
   <cwptext.f001555d>在家的人</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>把[0]收好补[1]</cwptext.1b174563>

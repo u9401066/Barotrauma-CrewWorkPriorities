@@ -30,10 +30,29 @@
   <cwplog.063318d1>automatic hazard avoidance</cwplog.063318d1>
   <cwplog.91edec44>[0] touched something harmful ([1]) → swims away</cwplog.91edec44>
   <cwplog.a8561466>[0] was hurt by [1] outside[2] → place remembered, everyone goes around it for [3] minutes</cwplog.a8561466>
+  <!-- Exploration/Routes/RouteMend.OffIsland.cs -->
+  <cwplog.0ca74944>this site has no waypoints</cwplog.0ca74944>
+  <cwplog.559e738e>[0] ([1] [2], [3] [4] m)</cwplog.559e738e>
+  <cwplog.5c454814>no waypoint nearby, the nearest is at [0]</cwplog.5c454814>
+  <cwplog.75f9c1b5>the waypoints are joined up; a door between can't be opened, or water or fire is in the way</cwplog.75f9c1b5>
+  <cwplog.c7360201>not in any sub or site</cwplog.c7360201>
+  <cwplog.d9bac6a4>the [0] waypoints at his feet lead nowhere else[1]</cwplog.d9bac6a4>
+  <cwplog.e87dd1a2>, the nearest that does is at [0]</cwplog.e87dd1a2>
+  <!-- Exploration/Routes/RouteMend.cs -->
+  <cwplog.4f18ba75>jump down</cwplog.4f18ba75>
+  <cwplog.4fadf64d>up or down a ladder</cwplog.4fadf64d>
+  <cwplog.7847652e>can't be joined</cwplog.7847652e>
+  <cwplog.8defae15>swim over when flooded</cwplog.8defae15>
+  <cwplog.ad74b2ad>site waypoints</cwplog.ad74b2ad>
+  <cwplog.df924f13>[0]: [1] groups of waypoints lead nowhere else → [2][3]</cwplog.df924f13>
+  <cwplog.ecd6086d> | [0] points hang in the air (no floor or ladder below), not used unless flooded</cwplog.ecd6086d>
+  <cwplog.f32fdba0>can walk there</cwplog.f32fdba0>
   <!-- Exploration/SiteWork/SiteWork.cs -->
   <cwplog.48cc1668>exploration work</cwplog.48cc1668>
   <!-- Exploration/Supplies/Supplies.cs -->
   <cwplog.dd068ecd>resupply and retreat</cwplog.dd068ecd>
+  <!-- Exploration/Travel/Travel.Leaving.cs -->
+  <cwplog.5704f87c>[0] in the [2] of [1] tried [3] rounds and could reach no exit: [4] → again in [5] s, then at longer and longer gaps (at most [6] s)</cwplog.5704f87c>
   <!-- Exploration/Travel/Travel.cs -->
   <cwplog.b22aea6b>moving between sites</cwplog.b22aea6b>
 </infotexts>

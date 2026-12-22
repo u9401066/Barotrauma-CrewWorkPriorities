@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             }
             if (!WorldState.Boarded) { return true; }
             var arm = Config.GetProfile(bot)?.Arm;
-            if (arm == null || Armory.BestHeld(bot, arm, out _) != null) { return true; }
+            if (arm == null || Armory.BestUsable(bot, arm, out _) != null) { return true; }
             // Review fix 2: only a weapon the armory would actually hand to this bot waits (none with the armory off or for a
             // bot under a player's order: it never issues to those), and not one already promised to someone else.
             if (!Armory.WouldIssueTo(bot)) { return true; }

@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The round line 庫存 (§10.2): "庫存：缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉：…｜補回：搬 x、充 y、回收 z、做 w、拾回 v";
+        /// The round line 庫存 (§10.2): "庫存：缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉：…｜補回：搬 x、充 y、回收 z、做 w、拾回 v｜製作用掉材料：…";
         /// "" with the ledger off or nothing to say.
         /// </summary>
         internal static string RoundLine()
@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
             int mv = RestoredBy(RemedyKind.Move), rf = RestoredBy(RemedyKind.Refill), rc = RestoredBy(RemedyKind.Recycle);
             int cr = RestoredBy(RemedyKind.Craft), sv = RestoredBy(RemedyKind.Salvage);
             if (order.Count == 0 && used.Length == 0 && mv + rf + rc + cr + sv == 0) { return ""; }
-            return $"庫存：缺口 {gaps}（工作 {work}、建議購買 {advise}、沒辦法 {none}）｜本趟用掉：{(used.Length > 0 ? used : "沒有")}｜補回：搬 {mv}、充 {rf}、回收 {rc}、做 {cr}、拾回 {sv}";
+            return $"庫存：缺口 {gaps}（工作 {work}、建議購買 {advise}、沒辦法 {none}）｜本趟用掉：{(used.Length > 0 ? used : "沒有")}｜補回：搬 {mv}、充 {rf}、回收 {rc}、做 {cr}、拾回 {sv}{MaterialWords()}";
         }
 
         /// <summary>The RESULT fields (§10.2): open gaps, gaps with work, with advice, with nothing; rows whose rate is this campaign's.</summary>

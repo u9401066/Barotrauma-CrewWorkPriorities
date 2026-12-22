@@ -133,6 +133,10 @@
   <cwplog.f8b9591f>最近 [0] 秒：CWP 用掉伺服器 [1]% 的時間（最多的是「[2]」）；單次最長 [3] 毫秒（「[4]」[5]），超過 [6] 毫秒的有 [7] 次。cwp_perf 看各功能</cwplog.f8b9591f>
   <!-- Foundation/Items/ItemCatalog.cs -->
   <cwplog.922654df>物品目錄：[0] 分類失敗：[1]</cwplog.922654df>
+  <!-- Foundation/Items/Weapons.Tier.cs -->
+  <cwplog.56f4ac39>重火力</cwplog.56f4ac39>
+  <cwplog.dc527c52>隨身</cwplog.dc527c52>
+  <cwplog.f0b7be39>特殊</cwplog.f0b7be39>
   <!-- Foundation/Modules/FrameDriver.cs -->
   <cwplog.343d9f8c>畫格驅動沒在跑，退回舊的每秒一次（第 [0] 次）</cwplog.343d9f8c>
   <cwplog.8c5fb6b0>相位「[0]」（延後時）</cwplog.8c5fb6b0>

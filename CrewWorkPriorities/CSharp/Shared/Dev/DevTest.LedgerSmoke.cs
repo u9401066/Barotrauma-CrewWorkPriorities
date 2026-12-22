@@ -13,8 +13,6 @@ namespace CrewWorkPriorities
     {
         /// <summary>The 2.21.3 board tick measured in the 12-10 round (ms): the ledger must not make the second's decisions dearer than that.</summary>
         private const double LedgerCostBaseline = 0.761;
-        /// <summary>Run-to-run noise allowed on the board tick against the baseline (a 2.21.3 round itself varies by about this much).</summary>
-        private const double LedgerCostNoise = 1.25;
         /// <summary>The ledger is a copy: the same second's values agree within this many seconds (plus the ledger's age).</summary>
         private const float LedgerTolerance = 1f;
         /// <summary>A ledger older than this (seconds) next to the clocks means the host stopped copying.</summary>
@@ -130,24 +128,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The cost of the second's decisions after Perf's warm-up, each part on its own budget (design §3.8): the board's tick
-        /// stays at the 2.21.3 board tick (0.761 ms in the 12-10 round, plus run-to-run noise), and the ship's domains, which
-        /// run once a second on top of it, cost no more than that baseline. Their sum isn't compared: the baseline was the
-        /// board alone, so with a large crew any domain cost turned the sum red without a regression. Not measured during the warm-up.
+        /// The cost of the ship's domains after Perf's warm-up (design §3.8): once a second, no more than the 2.21.3 board tick they
+        /// were added on top of (0.761 ms in the 12-10 round). Not measured during the warm-up. 2.23.1: the board's own tick, which
+        /// was compared with the same figure here, has its check in 工作板 only (BoardPerfCheck).
         /// </summary>
         private static void LedgerCostCheck()
         {
             if (!Perf.Warm) { return; }
             double perTick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            var board = Perf.Of(WorkBoard.PerfTick);
             // DomainHost's own perf part ("全船領域", the name it times itself under).
             var host = Perf.Part("全船領域");
-            double boardMs = board.Calls == 0 ? 0 : board.Ticks * perTick / board.Calls;
             double hostMs = host.Calls == 0 ? 0 : host.Ticks * perTick / host.Calls;
-            double boardLimit = LedgerCostBaseline * LedgerCostNoise;
-            Check($"帳本：工作板每拍 ≤ {boardLimit:0.000} 毫秒（2.21.3 的 {LedgerCostBaseline} 加誤差）、全船領域每秒 ≤ {LedgerCostBaseline} 毫秒",
-                boardMs <= boardLimit && hostMs <= LedgerCostBaseline,
-                $"工作板 {boardMs:0.000}（{board.Calls} 拍）、全船領域 {hostMs:0.000}（{host.Calls} 次）毫秒");
+            Check($"帳本：全船領域每秒 ≤ {LedgerCostBaseline} 毫秒", hostMs <= LedgerCostBaseline, $"平均 {hostMs:0.000} 毫秒（{host.Calls} 次）");
         }
     }
 }

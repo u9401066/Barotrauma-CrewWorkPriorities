@@ -112,6 +112,8 @@ namespace CrewWorkPriorities
                 }
             }
             if (Hazards.Any) { __result += Hazards.Cost(___character, a, b); }
+            // 2.23.1: a stretch of our own sub that keeps catching bots, or that the player blocked.
+            if (RouteBook.Any && Config.IsManagedBot(___character)) { __result += RouteBook.Cost(a, b); }
         }
 
         internal static void Finished(Character character, AIObjectiveBreach breach, bool success, string text)

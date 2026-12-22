@@ -17,4 +17,11 @@
   <cwpline.combat.alert.holding>[player]，[where]穩住了，你撐著，[name]過去了。</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>船上</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>哨站</cwpline.combat.alert.where.station>
+  <!-- 2.25.0 W1: the sidearm and the armory -->
+  <cwpline.combat.sidearm.swap>平時帶[item]就好，[old]我收回軍械庫。</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>我去拿把[item]帶在身上，以防萬一。</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name]，我去[where]拿把[item]給你帶著。</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name]，你的槍沒子彈了，我去[where]拿[item]給你！</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>我去[where]拿[item]！</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>[item]放回[where]了。</cwpline.combat.arm.return>
 </infotexts>

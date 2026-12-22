@@ -16,6 +16,7 @@
   <cwpline.ship.stayinside.back>Вражеская подлодка стреляет, возвращаюсь внутрь!</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player], у тебя нет скафандра, сейчас принесу!</cwpline.ship.playersuit.fetch>
   <cwpline.ship.stuck.edge>Здесь не пройти, зайду с другой стороны!</cwpline.ship.stuck.edge>
+  <cwpline.ship.stuck.noway>Мне не выбраться отсюда: [room]. Пути нет. Вернитесь за мной!</cwpline.ship.stuck.noway>
   <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
   <cwpline.ship.evac.going>[room]: примерно через [n] сек. там будет смертельно, отхожу. Цель: [dest]!</cwpline.ship.evac.going>
   <cwpline.ship.evac.ordered>[player], [room]: примерно через [n] сек. там будет смертельно, а я все еще выполняю твой приказ. Мне уходить?</cwpline.ship.evac.ordered>

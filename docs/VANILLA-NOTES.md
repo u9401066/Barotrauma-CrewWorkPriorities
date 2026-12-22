@@ -118,6 +118,13 @@ flowchart TD
   once failed to reach.
 - **Orders made in code** need `.WithManualPriority(CharacterInfo.HighestManualOrderPriority)`. Otherwise their priority
   is 0, and they never run.
+- **An order the bot finishes itself comes back next round:** `AIObjectiveManager.DismissSelf` takes the order off the
+  manager and tells the clients, but `CharacterInfo.CurrentOrders` keeps it; `SaveOrderData` saves that list and
+  `ApplyOrderData` gives it again at every round start. Only `Character.SetOrder` with the dismissal removes both (what a
+  player's dismissal does; CWP: `Haul.OrderDone`).
+- **A loop keeps a sub-objective for every target it knows** (`AIObjectiveLoop.CreateObjectives`), not only for the one it
+  is on: "some objective of this bot targets the item" doesn't mean the bot is on it. Ask the `CurrentSubObjective` chain
+  of its `CurrentObjective`.
 - **Repeating an order:** `SetOrder` removes the old order *before* it calls `CreateObjective`. Don't look in
   `CurrentOrders` for the objective that's running.
 - **Outside, `FindSafety` gets priority 80.** The exception is a bot with a diving suit (or immune to pressure, with
@@ -851,7 +858,7 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   the operation's key and table prep skips it (2.22.10.2 review medical-2, supply-5). (Ref R158)
 - **Taking an item may drop what is in the hand.** `AIController.TakeItem` with equip moves what is in the hand slot to a
   free Any slot and drops it if there is none; a failed take retries with equip. A surgeon with full pockets can drop the
-  tool it needs next, hence `<CareFixes makeroom>`. (Ref R160)
+  tool it needs next, hence `<CareFixes makeroom>`; 2.23.1 refuses the take that would drop a planned tool. (Ref R160)
 - **The rescuer waits while someone else holds the patient.** `AIObjectiveRescue.Act` returns early, or abandons, while
   the target is selected by another character. A patient being dragged gets no CPR from the medic walking beside them, so
   a carry ends as soon as the patient needs CPR and a medic is within reach (2.22.10.2 review medical-1). CPR itself is

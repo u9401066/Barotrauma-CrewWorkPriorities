@@ -80,6 +80,7 @@ namespace CrewWorkPriorities
             if (any) { sb.Append('）'); }
             sb.Append("｜結束：完成 ").Append(endDone).Append("、失敗 ").Append(endFailed).Append("、被搶 ").Append(endTaken).Append("、卡住 ").Append(endStuck);
             if (endOther > 0) { sb.Append("、不明 ").Append(endOther); }
+            if (EmptyGrants > 0) { sb.Append("、派了沒得做 ").Append(EmptyGrants); }
             sb.Append("；被同類取代 ").Append(Executor.Trips.SilentReplaced);
             if (Executor.Trips.Refused > 0) { sb.Append("、拒絕取代 ").Append(Executor.Trips.Refused); }
             if (LegacyRuns > 0) { sb.Append("；舊路徑派人 ").Append(LegacyRuns); }

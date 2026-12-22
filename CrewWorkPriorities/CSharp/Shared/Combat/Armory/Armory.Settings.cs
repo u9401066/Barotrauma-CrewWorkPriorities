@@ -28,7 +28,8 @@ namespace CrewWorkPriorities
                     var rule = ParseRule(w, r.Warnings);
                     if (rule != null) { rules.Add(rule); }
                 }
-                Weapons.Rules = rules;
+                // The integrations' own rules first: a later rule wins, so the host's do.
+                Weapons.Rules = IntegrationData.WeaponRules().Select(w => ParseRule(w, null)).Where(x => x != null).Concat(rules).ToList();
                 Weapons.Reset();
             }
 
@@ -37,10 +38,11 @@ namespace CrewWorkPriorities
                 var items = Config.SplitIds(w.Attribute("items")?.Value).ToArray();
                 if (items.Length == 0)
                 {
-                    warnings.Add("<Weapon> 缺少 items");
+                    warnings?.Add("<Weapon> 缺少 items");
                     return null;
                 }
-                Config.WarnUnknownItems(items, "Armory", "Weapon", warnings);
+                // No warnings for a shipped rule: its mod may not be loaded.
+                if (warnings != null) { Config.WarnUnknownItems(items, "Armory", "Weapon", warnings); }
                 var rule = new WeaponRule { Items = items };
                 if (Config.GetNullableBool(w, "exclude") == true) { rule.Include = false; }
                 else if (Config.GetNullableBool(w, "weapon") is bool include) { rule.Include = include; }
@@ -49,8 +51,13 @@ namespace CrewWorkPriorities
                 var ammo = Config.SplitIds(w.Attribute("ammo")?.Value).ToArray();
                 if (ammo.Length > 0)
                 {
-                    Config.WarnUnknownItems(ammo, "Armory", "Weapon ammo", warnings);
+                    if (warnings != null) { Config.WarnUnknownItems(ammo, "Armory", "Weapon ammo", warnings); }
                     rule.Ammo = ammo;
+                }
+                if (w.Attribute("tier")?.Value is string tier)
+                {
+                    rule.Tier = Weapons.ParseTier(tier);
+                    if (rule.Tier == null) { warnings?.Add($"<Weapon items=\"{w.Attribute("items")?.Value}\">：tier=\"{tier}\" 無效（可用 sidearm, heavy, special, melee）"); }
                 }
                 return rule;
             }

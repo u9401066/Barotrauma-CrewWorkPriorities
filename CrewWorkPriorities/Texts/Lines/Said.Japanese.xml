@@ -195,6 +195,7 @@
   <cwptext.427cd98f>艦内にいないか、砲座にいる</cwptext.427cd98f>
   <cwptext.67416438>別の物を取りに行っている</cwptext.67416438>
   <cwptext.a36ac8cd>他の人が作業中</cwptext.a36ac8cd>
+  <cwptext.ca27df7f>今の仕事では使えない（棚か技能）</cwptext.ca27df7f>
   <cwptext.e2cad9ed>弾薬の備蓄：整理、補充、製作</cwptext.e2cad9ed>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>港に着きました。弾薬の購入を忘れずに：[0]</cwptext.61185f4a>
@@ -203,7 +204,6 @@
   <cwptext.571b19a6>[0]ができました。[1]にあります。</cwptext.571b19a6>
   <cwptext.b2043b00>弾薬の備蓄@[0]</cwptext.b2043b00>
   <!-- Combat/Armory/Armory.Arming.cs -->
-  <cwptext.08e844d0>[0]に[1]を取りに行きます！</cwptext.08e844d0>
   <cwptext.219ba898>床</cwptext.219ba898>
   <cwptext.24030493>武器が足りない（艦内に使える武器がない[0]）</cwptext.24030493>
   <cwptext.323a4149>、[0]丁は持てない（手も持ち物もいっぱい）</cwptext.323a4149>
@@ -222,18 +222,20 @@
   <cwptext.39d5556c>代理受け取り@[0]を[1]に</cwptext.39d5556c>
   <cwptext.8909d922>[0]の代理受け取り</cwptext.8909d922>
   <cwptext.94ea3be1>[0]、銃を持っていませんね。[1]から[2]を取ってきます！</cwptext.94ea3be1>
-  <!-- Combat/Armory/Armory.Returning.cs -->
-  <cwptext.0e21404f>[0]を[1]に戻しました。</cwptext.0e21404f>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwptext.2fa40dc0>装填：[0]</cwptext.2fa40dc0>
+  <cwptext.666561b2>そのキャビネットを開けられないか、弾薬が艦の物ではない</cwptext.666561b2>
+  <cwptext.938c2f9b>[0] の装填</cwptext.938c2f9b>
+  <cwptext.b9a7b568>弾薬はもう誰かが使っている</cwptext.b9a7b568>
+  <cwptext.f4960ac7>持ち物に空きがない</cwptext.f4960ac7>
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>常備弾薬：[0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>[0]に武器を届ける：[1]</cwptext.3b5a51c6>
   <cwptext.a4406320>常備武器：[0]が[1]を持つ</cwptext.a4406320>
   <cwptext.a803b94f>そのキャビネットが開けられない</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
-  <cwptext.39e61e05>[0]、武器がありませんね。[1]から[2]を取ってきます。</cwptext.39e61e05>
   <cwptext.3ef7339f>[0]を渡す</cwptext.3ef7339f>
   <cwptext.5c8fe38b>常備弾薬[0]</cwptext.5c8fe38b>
-  <cwptext.6c4ef3e5>念のため、[0]を持っておきます。</cwptext.6c4ef3e5>
   <cwptext.7d743e7c>常備武器の受け取り@[0]</cwptext.7d743e7c>
   <cwptext.967353ed>常備武器[0]</cwptext.967353ed>
   <cwptext.a3b7a3ea>常備弾薬の受け取り@[0]</cwptext.a3b7a3ea>
@@ -1129,9 +1131,9 @@
   <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
   <cwptext.ef325924>使える潜水服が手に入りません</cwptext.ef325924>
   <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.340a9fd2>[0] の鉱脈を掘り尽くした。採掘 [1] 個、収納 [2] 個。[3]</cwptext.340a9fd2>
   <cwptext.3b9a08e0>[0][1]。採掘を終わります。</cwptext.3b9a08e0>
   <cwptext.574279f1>[0]運搬が終わりました。[1]個を片付けました。</cwptext.574279f1>
-  <cwptext.b9b3e2cf>[0]採掘が終わりました。[1]個を採り、[2]個を片付けました。</cwptext.b9b3e2cf>
   <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
   <cwptext.31c32b25>酸素が残り[0]%です</cwptext.31c32b25>
   <cwptext.4cc09660>鉱石</cwptext.4cc09660>
@@ -1389,6 +1391,9 @@
   <cwptext.4d491ab3>すべて安全</cwptext.4d491ab3>
   <cwptext.a1cf56e5>出港チェック：すべて安全、出港できます。[0]</cwptext.a1cf56e5>
   <cwptext.eb60047e>[0]（少なすぎる）</cwptext.eb60047e>
+  <!-- Logistics/Departure/OutpostHands.cs -->
+  <cwptext.0d0565f0>艦に戻って作業：[0]</cwptext.0d0565f0>
+  <cwptext.20833f8e>もう艦内にいる</cwptext.20833f8e>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>整備：</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0][1]（[2]%未満）</cwptext.c8f9513c>
@@ -1679,10 +1684,12 @@
   <cwptext.bb26139e>収納スペース</cwptext.bb26139e>
   <cwptext.d903c3bd>収納スペース（[0]）</cwptext.d903c3bd>
   <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.39cd9efb>入るキャビネットを開けられない</cwptext.39cd9efb>
   <cwptext.566469a4>[0]の補充：[1]を片付ける</cwptext.566469a4>
   <cwptext.693ab13a>備蓄→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>もう片付いている</cwptext.a9af8a6f>
   <cwptext.bfe0d280>手術か引き継ぎに必要</cwptext.bfe0d280>
+  <cwptext.c8fd803b>艦内で入るキャビネットはどれも満杯か開けられない：先に空きを作るか開けておくこと</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>医療担当が自分で作れる</cwptext.0075e976>
   <cwptext.138f4df5>空[0]個、[1]に空きあり</cwptext.138f4df5>
@@ -1705,6 +1712,7 @@
   <cwptext.a3ad3167>予定どおり基地で製作</cwptext.a3ad3167>
   <cwptext.a9908520>散らばった物[0]個、基地から[1]個取れる</cwptext.a9908520>
   <cwptext.bc9f8b09>基地にいる間に余剰を基地へ運ぶ</cwptext.bc9f8b09>
+  <cwptext.bfbadd10>散乱 [0]、[1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0]（手術台）</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
@@ -1717,6 +1725,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>売却用：[0]</cwptext.0523fd31>
   <cwptext.0b104f99>ポケットがいっぱい</cwptext.0b104f99>
+  <cwptext.616a32e4>入れるキャビネットを開けられないか、たどり着けない</cwptext.616a32e4>
   <cwptext.80122064>売却用</cwptext.80122064>
   <cwptext.8564807c>[0]を集める</cwptext.8564807c>
   <cwptext.8b1132fa>この拠点にない</cwptext.8b1132fa>
@@ -2428,6 +2437,7 @@
   <cwptext.0e10094f>患者のところまで行けない</cwptext.0e10094f>
   <cwptext.0f40f0af>[0]（計[1]人が不可）</cwptext.0f40f0af>
   <cwptext.3c559037>すでに手術中の人がいる</cwptext.3c559037>
+  <cwptext.4d34fba7>倒れている、動けない、または艦内にいない</cwptext.4d34fba7>
   <cwptext.54ad8aee>[0]の縫合</cwptext.54ad8aee>
   <cwptext.8dbc2de9>[0]の手術</cwptext.8dbc2de9>
   <cwptext.b1c837bf>手術のできる医者ではない</cwptext.b1c837bf>
@@ -2533,11 +2543,12 @@
   <cwptext.8b1cffb2>[0]で引っかかっています。[1]が開きません。誰か開けてくれませんか？</cwptext.8b1cffb2>
   <cwptext.db7ab35d>使えるカッターを持っていない</cwptext.db7ab35d>
   <cwptext.e959daf5>切ると乾いた部屋が浸水する</cwptext.e959daf5>
-  <!-- Navigation/Stuck/Unstuck.cs -->
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwptext.3a65bb9a>何かが道をふさいでいるようです</cwptext.3a65bb9a>
-  <cwptext.4ba7e20b>[0]、[1]で引っかかって、ついて行けません。待つか、戻って案内してください！</cwptext.4ba7e20b>
   <cwptext.6a19e07b>[0]で何度も人が引っかかっています。[1]！</cwptext.6a19e07b>
   <cwptext.df4cc3d9>道が通じていないようです</cwptext.df4cc3d9>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.4ba7e20b>[0]、[1]で引っかかって、ついて行けません。待つか、戻って案内してください！</cwptext.4ba7e20b>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwptext.0548fce6>艦外で救助中</cwptext.0548fce6>
   <cwptext.1541e6fb>その医療用品が手に入らない</cwptext.1541e6fb>
@@ -2663,6 +2674,7 @@
   <cwptext.3bb18acd>[0]で[1]を製作</cwptext.3bb18acd>
   <cwptext.899e7d11>できた時点では空なので、別に補充が必要</cwptext.899e7d11>
   <cwptext.98333388>基地に作れる人がいない</cwptext.98333388>
+  <cwptext.9f7a1e72>（航海中は各素材 [0] 個を残す）</cwptext.9f7a1e72>
   <cwptext.f001555d>基地にいる人</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>[0]を片付けて[1]を補充</cwptext.1b174563>

@@ -1,7 +1,6 @@
 using Barotrauma;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
 
@@ -12,7 +11,7 @@ namespace CrewWorkPriorities
     /// guns work out of the box. Ammo comes from the weapon's "Contained" requirement; when a mod
     /// doesn't declare one, it is inferred from the magazine slot while skipping attachments.
     /// </summary>
-    internal static class Weapons
+    internal static partial class Weapons
     {
         /// <summary>A tag shared by more prefabs than this is too generic to be an ammo type.</summary>
         private const int MaxAmmoTagMatches = 24;
@@ -29,6 +28,7 @@ namespace CrewWorkPriorities
         {
             cache.Clear();
             ammoLike.Clear();
+            definitions = null;
         }
 
         public static WeaponInfo Get(ItemPrefab prefab)
@@ -109,8 +109,7 @@ namespace CrewWorkPriorities
             {
                 // The weapon's own requirements only: one inside a status effect is for that effect (a battery, a muzzle part).
                 var requirements = components
-                    .SelectMany(c => c.Elements())
-                    .Where(e => (Is(e, "RequiredItems") || Is(e, "RequiredItem")) && string.Equals(Attr(e, "type"), "Contained", StringComparison.OrdinalIgnoreCase))
+                    .SelectMany(WeaponReader.Contained)
                     .ToList();
                 var required = requirements.SelectMany(RelatedIds).Distinct().ToArray();
                 // And only what its magazine slot takes: a gun may list another mod's rounds that never fit (in play a bot
@@ -147,6 +146,7 @@ namespace CrewWorkPriorities
             else if (Children(root, "Throwable").Any()) { info.Excluded = "投擲物"; }
             else if (info.Combat < MinCombat) { info.Excluded = $"戰鬥值{info.Combat:0}<{MinCombat:0}"; }
             info.IsWeapon = info.Excluded == null;
+            SetTier(info, root, rules.LastOrDefault(r => r.Tier.HasValue)?.Tier);
             return info;
         }
 
@@ -170,36 +170,13 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        private static IEnumerable<XElement> Children(XElement e, string name) => e.Elements().Where(c => Is(c, name));
+        private static IEnumerable<XElement> Children(XElement e, string name) => WeaponReader.Children(e, name);
 
-        private static bool Is(XElement e, string name) => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase);
+        private static float Float(XElement e, string name) => WeaponReader.Float(e, name);
 
-        private static string Attr(XElement e, string name) =>
-            e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
+        /// <summary>The items a RequiredItem/Containable lists (<see cref="WeaponReader.RelatedIds"/>).</summary>
+        internal static IEnumerable<Identifier> RelatedIds(XElement e) => WeaponReader.RelatedIds(e).Select(s => s.ToIdentifier());
 
-        private static float Float(XElement e, string name) =>
-            float.TryParse(Attr(e, name), NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : 0f;
-
-        /// <summary>
-        /// The items a RequiredItem/Containable lists, read the way vanilla's RelatedItem does: the first attribute present
-        /// of items, item, identifiers, tags, identifier, tag (Enhanced Armaments and others use tags=).
-        /// </summary>
-        internal static IEnumerable<Identifier> RelatedIds(XElement e) => Ids(FirstAttr(e, "items", "item", "identifiers", "tags", "identifier", "tag"));
-
-        private static IEnumerable<Identifier> ExcludedIds(XElement e) =>
-            Ids(FirstAttr(e, "excludeditems", "excludeditem", "excludedidentifiers", "excludedtags", "excludedidentifier", "excludedtag"));
-
-        private static string FirstAttr(XElement e, params string[] names)
-        {
-            foreach (var name in names)
-            {
-                if (Attr(e, name) is string value) { return value; }
-            }
-            return null;
-        }
-
-        private static IEnumerable<Identifier> Ids(string text) =>
-            (text ?? "").Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => s.Trim()).Where(s => s.Length > 0).Select(s => s.ToIdentifier());
+        private static IEnumerable<Identifier> ExcludedIds(XElement e) => WeaponReader.ExcludedIds(e).Select(s => s.ToIdentifier());
     }
 }

@@ -95,6 +95,33 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>
+        /// 2.23.1: where the other one's route leaves the floor the bot stands on: the last place at the bot's height it can get
+        /// to, and the place where the climb or the fall from there ended. False: the route stays level, or none of it is near.
+        /// </summary>
+        internal static bool FloorChange(Character bot, Character lead, float rise, float range, out Vector2 at, out Vector2 after)
+        {
+            at = after = Vector2.Zero;
+            if (!routes.TryGetValue(lead, out var route)) { return false; }
+            var points = route.Points;
+            float level = bot.WorldPosition.Y;
+            int start = -1;
+            for (int i = points.Count - 1; i >= 0 && start < 0; i--)
+            {
+                Vector2 p = points[i];
+                if (points[i].Sub == bot.Submarine && Math.Abs(p.Y - level) <= rise && Math.Abs(p.X - bot.WorldPosition.X) <= range && LocalPath.Clear(bot, p, thin: true)) { start = i; }
+            }
+            if (start < 0) { return false; }
+            int next = start + 1;
+            while (next < points.Count && points[next].Sub == bot.Submarine && Math.Abs(points[next].World.Y - level) <= rise) { next++; }
+            if (next >= points.Count || points[next].Sub != bot.Submarine) { return false; }
+            int way = Math.Sign(points[next].World.Y - level);
+            while (next + 1 < points.Count && points[next + 1].Sub == bot.Submarine && (points[next + 1].World.Y - points[next].World.Y) * way > rise / 4f) { next++; }
+            at = points[start];
+            after = points[next];
+            return true;
+        }
+
         /// <summary>Of the sub the bot is in, or between its rooms: those walls are what it can be told from.</summary>
         private static bool Reachable(Crumb crumb, Character bot) => crumb.Sub == bot.Submarine || crumb.Sub == null || bot.Submarine == null;
 

@@ -159,6 +159,8 @@
   <cwp.setting.runtimefixes.eventhold>一件事的第一个说话者占住多久（秒）</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>暂停菜单的设置窗口</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>暂停菜单里的「CWP 设置」按钮；在服务器上也是所有加入者的设置窗口。下次启动游戏或服务器才生效；cwp_config 照样能用。</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.modsettings>模组设置分页里的设置窗口</cwp.setting.runtimefixes.modsettings>
+  <cwp.setting.runtimefixes.modsettings.desc>同一个窗口也放在游戏自己的「设置」里的「模组设置」分页（进入大厅或开始游戏后）。下次进大厅或开始游戏才生效。</cwp.setting.runtimefixes.modsettings.desc>
   <cwp.setting.safetyfixes.modlist>模组清单比对</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>记下启用的模组；上次有、这次没有的用红字说。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>存档里没载入的物品</cwp.setting.safetyfixes.unknownitems>
@@ -287,6 +289,12 @@
   <cwp.setting.sidearm.lock>锁定一把</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>锁定一把常备武器，只在不见、坏掉、没弹药或明显比较差时才换。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>好多少才换（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>平时带什么</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm：平时只带手枪，步枪、霰弹枪、冲锋枪留在军械库，有状况才拿。best：平时就带最好的一把。</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>哪些时候拿重火力</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>用逗号分开：boarding 敌人登舰、station 哨站遭袭、escort 陪同和自行出舱、enemy 敌船接近。玩家下令迎战时一定会拿。</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>保安平时也带重火力</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>开：保安平时就带步枪等级的武器，其他人照平时带什么。</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>启用</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>战备水密门的总开关。</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>舱口也关</cwp.setting.battledoors.hatches>
@@ -634,6 +642,10 @@
   <cwp.setting.sites.holdsteer.desc>原版找不到路进地点时，CWP 照你游过的路一直带。</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>从外面开门</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>进去路上关着的门从外面打开。</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>接起地点的路网</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>把地点里孤立的路点接到其他路点，只在这一回合有效。</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>走出没有路的地方</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>在地点里没有路时跳过孤立的路点，爬带路的人的梯子或跟着跳下，原因只说一次。</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>修正衣物防护</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>修正其他模组把护甲防护或技能加成写错栏位的定义。</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>修正灭火器效果</cwp.setting.contentfixes.extinguisher>
@@ -968,6 +980,8 @@
   <cwp.setting.doorways.closebehind.desc>最后通过的人关门。</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>开多久去关（秒）</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>优先级</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>闲着的人分散开</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>闲着的 bot 选人少的房间，不站在门口和梯子上。</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>启用</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>你离开驾驶台（船还在动）时，自动驾驶待命并派人掌舵。</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>优先级</cwp.setting.helm.priority>
@@ -994,6 +1008,8 @@
   <cwp.setting.selfrescue.clearitems.desc>挡路的东西搬走。</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>推一下</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>最后手段：靠近时把 bot 放到下一个路径点。</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>记住容易卡的路段</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>自己船上常卡住 bot 的路段跨回合记得，多算路程；cwp_route 可以改。船的文件不会被改。</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>启用</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>bot 游泳抄捷径、弧线过弯，不在游泳和走路间切换。</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>启用</cwp.setting.teamwork.enabled>
@@ -1086,13 +1102,13 @@
   <cwp.setting.carefixes.cutinarrest>有人做 CPR 时照开救命刀</cwp.setting.carefixes.cutinarrest>
   <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止时，只有别人（bot 或玩家）正在做 CPR（或 AutoPulse 在运作）、计划治的正是停止的病因（心包填塞、气胸），而且手边的胸针先插再下刀，才就地继续开刀；下刀之后只有心跳停止会让手术停（开刀中途才发生的呼吸停止不会）；休克中止照旧。关：最好的医官先做 CPR，手术等着。</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>开刀拿器械先腾位置</cwp.setting.carefixes.makeroom>
-  <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把一件无主、计划用不到的东西收进袋子或附近的柜子，最后才丢下一件无主又不重要的东西（不丢武器、潜水装备、别人或玩家的东西，也不丢计划要用的器械）；器械不再来回换。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把手术最用不到的东西（包括这个病人用不到的药）收进袋子或伸手可及的柜子，最后才放地上（不动武器、潜水装备、玩家的东西和计划要用的器械）。真的没得腾，就把器械放在病人旁边用。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>有人等救命刀时整备手术台</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>病人的治疗计划是救命等级时，不是平时也整备手术台，优先派助手。关：只在平时整备。</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.propofol>没鸦片时用 propofol 麻醉开刀</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。风险（Neurotrauma 2.1.1，近似）：每剂药效期间呼吸变慢，麻醉让血压最多降 15，副作用偶尔会吐血、癫痫、心室颤动或精神病；鸦片类也会让呼吸变慢。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>缺手术用品时做</cwp.setting.carefixes.surgerycraft>
-  <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药（不急的手术：排进平时的医疗用品制作）；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
   <cwp.setting.carefixes.clinic>哨站诊所建议</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>停在有医疗诊所的哨站、船上治不了的伤诊所治得好时，医官会告诉你一次：谁、什么伤、大约多少钱。bot 不花钱，付不付由你。关：不提诊所。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>神效剂只在大失血用</cwp.setting.carefixes.deusizine>
@@ -1221,6 +1237,7 @@
   <cwp.choice.auto>自动</cwp.choice.auto>
   <cwp.choice.cabinet>柜子</cwp.choice.cabinet>
   <cwp.choice.care>完整照顾</cwp.choice.care>
+  <cwp.choice.best>最好的武器</cwp.choice.best>
   <cwp.choice.changes>只印变化</cwp.choice.changes>
   <cwp.choice.contact>接触时</cwp.choice.contact>
   <cwp.choice.critical>只在危急时</cwp.choice.critical>
@@ -1240,6 +1257,7 @@
   <cwp.choice.report>只回报</cwp.choice.report>
   <cwp.choice.safe>安全的</cwp.choice.safe>
   <cwp.choice.shadow>只算不做</cwp.choice.shadow>
+  <cwp.choice.sidearm>手枪</cwp.choice.sidearm>
   <cwp.choice.skill>照技能</cwp.choice.skill>
   <cwp.choice.spent>用完的</cwp.choice.spent>
   <cwp.choice.unconscious>昏迷的</cwp.choice.unconscious>
@@ -1264,4 +1282,14 @@
   <cwp.section.consent>开刀同意</cwp.section.consent>
   <cwp.tab.choices>你决定</cwp.tab.choices>
   <cwp.choice.lie>到床边就开</cwp.choice.lie>
+  <cwp.setting.stockfixes.assign>玩家指定柜子放什么</cwp.setting.stockfixes.assign>
+  <cwp.setting.stockfixes.assign.desc>打开柜子，打字“!柜子 武器”（或用这一页最上面那一行）：这些东西先放这里，别的东西最后才放、有空就搬走。“!柜子”看它放什么，“!柜子 忘掉”取消，“!柜子 清单”“!柜子 放错”看指定过的柜子和放错地方的东西。跟着船存档。关：这个指令只是普通聊天。</cwp.setting.stockfixes.assign.desc>
+  <cwp.setting.stockfixes.armorykey>军械先找有钥匙的人收</cwp.setting.stockfixes.armorykey>
+  <cwp.setting.stockfixes.armorykey.desc>地上的武器、弹药、炸药先由打得开军械柜的人收；三分钟没人来，才让打得开别的柜子的人收。武器和弹药在一样合适的柜子里选最多人打得开的。关：谁打得开任何一个放得下的柜子就谁收。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.seakeep>海上每种材料留几个</cwp.setting.stockfixes.seakeep>
+  <cwp.setting.stockfixes.seakeep.desc>在海上自动补库存而制作时，每种材料至少留这么多，给修理、医官和你自己制作用。救命的库存、焊枪燃料、燃料棒不受限，停在自己家时也不受限。0：不另外留。</cwp.setting.stockfixes.seakeep.desc>
+  <cwp.setting.boardfixes.idlewalk>闲着时远的杂事也去做</cwp.setting.boardfixes.idlewalk>
+  <cwp.setting.boardfixes.idlewalk.desc>闲着的 bot 连走三分钟以内的杂事也接；更近的人、更要紧的事还是先。关：走过去的代价比那件事的价值高就放着（最小的杂事约 30 秒）。</cwp.setting.boardfixes.idlewalk.desc>
+  <cwp.setting.homefixes.outposthands>船上有事就从据点派人回去</cwp.setting.homefixes.outposthands>
+  <cwp.setting.homefixes.outposthands.desc>停在别人的据点、船员都在岸上、船上却有事没人做时，最多两个闲着的 bot 回船。关：等出港召回才回来。</cwp.setting.homefixes.outposthands.desc>
 </infotexts>

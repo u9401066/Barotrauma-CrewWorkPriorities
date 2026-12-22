@@ -283,6 +283,8 @@
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwplog.3f1e6ae7>no item [0]</cwplog.3f1e6ae7>
   <cwplog.cd04c376>[0] scrapped [1] but there's no [2] (someone took it, or it doesn't give any) → none of this kind any more on this trip, [3] again in [4] s</cwplog.cd04c376>
+  <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
+  <cwplog.afd22bdc>the surgery is missing [0] ([1]; not enough usable on either side aboard) → there's a recipe, handed to the making of medical supplies</cwplog.afd22bdc>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwplog.035475ac>[0] wasn't made (cancelled or the material was taken), again in [1] s</cwplog.035475ac>
   <cwplog.113dbecb>making medical supplies</cwplog.113dbecb>
@@ -316,10 +318,16 @@
   <cwplog.8119d189>Asking [0] about surgery: [1] (valid for [2] minutes[3])</cwplog.8119d189>
   <cwplog.cc79c369>[0] agrees to surgery: [1] (within [2] minutes, this once)</cwplog.cc79c369>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
+  <cwplog.12c79d09>no surgical kit on them</cwplog.12c79d09>
+  <cwplog.22e8a762>went for [0] [1] times and never came back with it</cwplog.22e8a762>
   <cwplog.53d66342>didn't get [0]</cwplog.53d66342>
   <cwplog.58aae2cf>can't get [0] (changed [1] times)</cwplog.58aae2cf>
-  <cwplog.d993fb18>[0], fetching [1], pushed out the [2] it needs → makes room first and takes the surgery kit first from now on (time [3]; &lt;CareFixes makeroom&gt;)</cwplog.d993fb18>
+  <cwplog.9a1af743> (one more)</cwplog.9a1af743>
+  <cwplog.b6d359fc>[0] still needs before operating on [1]: [2] (all at once; [3])</cwplog.b6d359fc>
+  <cwplog.dc990e68>; making room first: [0]</cwplog.dc990e68>
+  <cwplog.e16c0aad>[0] goes for [1] #[2] ([3][4][5])</cwplog.e16c0aad>
   <cwplog.ed2325a1>[0] went for [1] #[2] and took another one (that one is in [3])</cwplog.ed2325a1>
+  <cwplog.f3ac2f10>surgical kit on them</cwplog.f3ac2f10>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwplog.0390954c>[0] ([1]) didn't give [2] (settings, power or another mod?) → not used for 10 minutes</cwplog.0390954c>
   <cwplog.2f668a10>still not there after [0] s (expected [1] s)</cwplog.2f668a10>
@@ -329,6 +337,12 @@
   <cwplog.d041338b>is doing [0] (nothing to do with [1]), lets go of [2]</cwplog.d041338b>
   <cwplog.da93f7e0>puts down [0]: nobody is dragged away during an operation</cwplog.da93f7e0>
   <cwplog.e82eedf3>[0] left the bed's range ([1] px), dragging them back</cwplog.e82eedf3>
+  <!-- Medical/Surgery/Surgery.Laid.cs -->
+  <cwplog.7f744304>no free slot for [0], and nothing that can be put down</cwplog.7f744304>
+  <cwplog.e20880bc>instruments [0] needs were pushed out [1] times → no more swapping, they go beside [2]</cwplog.e20880bc>
+  <cwplog.f1a0721f>no room to carry the instruments (they pushed each other out [0] times)</cwplog.f1a0721f>
+  <cwplog.fd198626>[0] pushed out [2], still needed, when taking [1] → makes room and takes the surgical kit first from now on (&lt;CareFixes makeroom&gt;)</cwplog.fd198626>
+  <cwplog.fd3ab865>[0] has no free slot → puts [1] beside [2] and uses it from there (&lt;CareFixes makeroom&gt;)</cwplog.fd3ab865>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwplog.5a234d38>the medic is always busy with something else</cwplog.5a234d38>
   <cwplog.af62e11b>Surgery is left to vanilla (the board's jobs are off, in shadow mode or vanilla's this round): [0] is down and no bot will arrange an operation</cwplog.af62e11b>
@@ -353,6 +367,14 @@
   <cwplog.79d3acee>[0] isn't operated on: [1]</cwplog.79d3acee>
   <!-- Medical/Surgery/Surgery.Promise.cs -->
   <cwplog.b599fca1>[0] said "[1]"; [2] was at the bed for [3] s, it neither started nor said why</cwplog.b599fca1>
+  <!-- Medical/Surgery/Surgery.Room.cs -->
+  <cwplog.1b8f5f4c>[0] doesn't take [1]: it would push out [2], still needed ([3]; &lt;CareFixes makeroom&gt;)</cwplog.1b8f5f4c>
+  <cwplog.40a83a3a>puts [0] in a bag</cwplog.40a83a3a>
+  <cwplog.54f4b0a0>the instruments carried go beside the patient first</cwplog.54f4b0a0>
+  <cwplog.963c7bbe>puts [0] in the cabinet beside</cwplog.963c7bbe>
+  <cwplog.96bcfd80>puts [0] down (no room in bags or nearby cabinets)</cwplog.96bcfd80>
+  <cwplog.ce9949d1>nothing carried that can be put down</cwplog.ce9949d1>
+  <cwplog.f993202f>[0] makes room before taking the instruments: [1] (&lt;CareFixes makeroom&gt;)</cwplog.f993202f>
   <!-- Medical/Surgery/Surgery.StationCare.cs -->
   <cwplog.01d31251>[0] is hurt at the station and nobody has seen to them for [1] s: [2][3]</cwplog.01d31251>
   <cwplog.14e81d17> (another reason now)</cwplog.14e81d17>

@@ -64,6 +64,8 @@ namespace CrewWorkPriorities
             SettingsMenu.Reword();
             if (frame == null || owner == null) { return; }
             CloseConfirm();
+            // An answer of the crew was worded in the language before.
+            cabinetAnswer = "";
             string sought = search?.Text;
             frame.RectTransform.Parent = null;
             tabButtons.Clear();

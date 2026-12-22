@@ -61,6 +61,8 @@ namespace CrewWorkPriorities
             }
             if (tab == SettingTab.Advanced) { AddNote(list, Text("cwpmenu.advanced.note", "這一頁是暫留的還原開關（2.23 決定去留）和主機的維運設定；關掉一項還原開關就回到上一版 CWP 的做法。")); }
             var rows = (snapshot.Rows ?? Array.Empty<SettingRow>()).Where(r => r.Tab == tab).ToList();
+            // 2.25.0: what the cabinet at hand is for (not while the server has it switched off).
+            if (tab == SettingTab.Logistics && rows.Exists(r => r.Key == "stockfixes.assign" && Parse(r.Value) == 1f)) { AddCabinet(list); }
             AddSections(list, rows);
             if (tab == SettingTab.Choices) { AddNote(list, Text("cwpmenu.choices.note", ChoicesNote)); }
             if (tab == SettingTab.Overview) { BuildOverview(list); }

@@ -17,4 +17,10 @@
   <cwpline.combat.alert.holding>[player]、[where]は持ちこたえています。頑張って、[name]が向かっています。</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>艦</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>基地</cwpline.combat.alert.where.station>
+  <cwpline.combat.sidearm.swap>今は [item] で十分だ。[old] は武器庫に戻す。</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>念のため [item] を持っておく。</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name]、[where] から [item] を取ってきて渡すよ。</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name]、弾切れだ。[where] から [item] を取ってくる！</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>[where] から [item] を取ってくる！</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>[item] を [where] に戻した。</cwpline.combat.arm.return>
 </infotexts>

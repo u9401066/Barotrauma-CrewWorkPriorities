@@ -11,6 +11,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -64,14 +65,49 @@ namespace CrewWorkPriorities
             if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || due.Count == 0) { return; }
             sweeps.Trim(now);
             if (!ShipMode.Gate(ShipGate.Chores) || BoardJobs.Running(Source) >= MaxJobs) { return; }
+            bool looked = false;
             foreach (var item in due)
             {
                 if (!Eligible(item, now)) { continue; }
+                if (!looked)
+                {
+                    looked = true;
+                    FillCarried();
+                }
+                // 2.23.1: not while somebody else is putting it away, nor when no bot of ours may open a cabinet with room for it.
+                if (carriedNow.Contains(item) || !Storage.AnyoneMayPut(item, now)) { continue; }
                 var s = StateOf(item);
                 var hull = item.CurrentHull ?? item.Container?.CurrentHull;
                 s.Job.Offer = BoardJobs.ChoreOffer(item.ID, Source, s.Label, "FloorSweep", Settings.Priority, WorkClass.Chore, hull);
                 BoardJobs.Publish(s.Job);
             }
+        }
+
+        /// <summary>What some bot is putting away now (<see cref="FillCarried"/>; reused).</summary>
+        private static readonly HashSet<Item> carriedNow = new HashSet<Item>();
+
+        /// <summary>
+        /// What some bot is putting away now: a move or tidying trip on its list, and the attempt it is on. Not what vanilla's
+        /// cleanup merely has on its list: the loop keeps an objective for every target it knows (Ref AIObjectiveLoop
+        /// CreateObjectives), so until 2.23.0 one bot's list made every loose item "already carried" and the sweep's grants
+        /// for them came to nothing.
+        /// </summary>
+        private static void FillCarried()
+        {
+            carriedNow.Clear();
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }
+                foreach (var o in ai.ObjectiveManager.Objectives) { AddCarried(o); }
+                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective) { AddCarried(o); }
+            }
+        }
+
+        /// <summary>The item this one objective puts away, if it is one that does.</summary>
+        private static void AddCarried(AIObjective o)
+        {
+            if (o is AIObjectiveCleanupItem cleanup && cleanup.item != null) { carriedNow.Add(cleanup.item); }
+            else if (o is AIObjectiveMoveItem move && move.TargetItem != null) { carriedNow.Add(move.TargetItem); }
         }
 
         /// <summary>The board key of an item's sweep.</summary>
@@ -92,6 +128,7 @@ namespace CrewWorkPriorities
                 Wanted = () => Settings.Enabled && (state.Bot != null || (ShipMode.Gate(ShipGate.Chores) && Eligible(state.Item, Timing.TotalTime))),
                 Closed = (bot, cause, why) => Closed(state, bot, cause, why),
                 Group = Group,
+                AtOnce = MaxJobs,
             };
             sweeps.Add(item.ID, s.Job, s);
             return s;
@@ -103,6 +140,7 @@ namespace CrewWorkPriorities
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (!BotFits(bot, manager, out var inv)) { return Appraisal.Blocked("手上或身上不方便"); }
             if (!CanCarry(bot, inv, s.Item)) { return Appraisal.Blocked("身上放不下"); }
+            if (s.Bot != bot && !Storage.MayPut(bot, s.Item, Timing.TotalTime)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
             var hull = s.Item.CurrentHull ?? s.Item.Container?.CurrentHull;
             return BoardJobs.ChoreAppraisal(bot, hull, Weights.Default.DefaultWork, WorkClass.Chore, s.Item.ID);
         }

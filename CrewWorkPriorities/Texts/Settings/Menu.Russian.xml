@@ -93,4 +93,12 @@
   <cwpmenu.language.auto>Авто (язык игры: [name])</cwpmenu.language.auto>
   <cwpmenu.language.note>Только для вас, действует сразу</cwpmenu.language.note>
   <cwpmenu.language.tip>Этот язык используется в этом окне, в репликах экипажа для вас, в консоли F3 и файле журнала на вашем компьютере. Игроки без окна CWP могут написать в чат !lang.</cwpmenu.language.tip>
+  <cwpmenu.cabinet>Шкаф, который открыт или рядом с вами</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>Для этого</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>Для чего он?</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>Снять</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>Назначенные</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>Не на месте</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>Действует сразу; ответ придет в чат. Для нескольких видов напишите: !cabinet weapons ammo</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>Действует сразу, нажимать «Применить» не нужно.</cwpmenu.cabinet.now>
 </infotexts>

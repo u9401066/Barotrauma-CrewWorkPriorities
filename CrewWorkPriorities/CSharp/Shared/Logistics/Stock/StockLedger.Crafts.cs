@@ -97,13 +97,16 @@ namespace CrewWorkPriorities
             cj.Row = row;
             cj.Recipe = recipe;
             cj.Final = final;
+            cj.Job.About = recipe; // 2.25.0: the key is the fabricator; the other recipes go on when this one can't be started
             var stake = new Stake(Layer.Rest, 0f, 0f, recipe.RequiredTime, prevented: final ? row.LivesPerUnit * System.Math.Max(1, recipe.Amount) : 0f,
                 points: row.Value, uses: UsesOf(recipe));
             cj.Job.Offer = new WorkOffer(cj.Key, cj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
                 siteHull: fab.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            if (!BoardJobs.Publish(cj.Job)) { return false; }
+            // 2.23.1: heard first (as the moves): Publish asks CraftWanted, which asks heardCrafts; no craft was ever published at sea.
             heardCrafts.Add(id);
-            return true;
+            if (BoardJobs.Publish(cj.Job)) { return true; }
+            heardCrafts.Remove(id);
+            return false;
         }
 
         /// <summary>The materials a run uses (StockUse, up to two: the recipe's first two ingredients, as Material stocks).</summary>
@@ -215,6 +218,7 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             if (objective != null && objective.Started)
             {
+                NoteMaterials(objective);
                 if (cj.Final && cj.Recipe != null)
                 {
                     int units = System.Math.Max(1, cj.Recipe.Amount) * System.Math.Max(1, objective.BatchesStarted);

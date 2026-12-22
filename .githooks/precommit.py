@@ -240,7 +240,9 @@ PATCH_RX = re.compile(r'\.Patch\(|\b\w+(Prefix|Postfix|Finalizer|Transpiler)\s*\
 SETTINGS_RX = re.compile(r'new SettingsSection\(|\bFixes\.Add(Kept|Number)?\(|new SettingInfo\b|\b\w+\.(Bool|Float|Int|Choice|Ids|Text|Priority)\("')
 A8_RULES = [  # check-all.ps1's A8 greps (SPEC-2.22.3), on code lines of the changed files; keep both in step
     ('SettingsService writes', r'SettingsService\.(Apply|Reset|ApplyPreset|Import)\(',
-     ('Foundation/Configuration/ConfigConsole.cs', 'Foundation/Compatibility/Compat.Settings.cs', 'App/Settings/SettingsWindow.Footer.cs')),
+     ('Foundation/Configuration/ConfigConsole.cs', 'Foundation/Compatibility/Compat.Settings.cs', 'App/Settings/SettingsWindow.Footer.cs',
+      # 2.25.0 S1: the main menu's changes, carried over once when CWP starts.
+      'App/Settings/MainMenuStore.cs')),
     ('settings.xml writes', r'(File\.(Write|Replace|Move|Copy|Delete|Append|Create)\w*\(|\.Save\(|WriteText\().*(UserSettings\.FilePath|PrevPath|settings(\.prev)?\.xml)',
      ('Foundation/Configuration/UserSettingsFile.cs',)),
     ('ErrandSource.PressureDoor', r'ErrandSource\.PressureDoor\b', ('DamageControl/Pressure/',)),
@@ -260,7 +262,10 @@ DOCGEN_INPUTS = ('README.md', 'README.zh-TW.md', 'docs/ARCHITECTURE.md', 'docs/A
                  'docs/TESTING.zh-TW.md', 'docs/COMPATIBILITY.md', 'docs/COMPATIBILITY.zh-TW.md', 'docs/REFERENCES.md',
                  'CrewWorkPriorities/priorities.xml', 'CrewWorkPriorities/Lua/Autorun/crewworkpriorities.lua',
                  SHARED + 'Foundation/Diagnostics/LogAreas.cs', 'tools/digest.py', 'tools/docgen.py', 'tools/inspect.ps1',
-                 'tools/inspect/Settings.cs')
+                 'tools/inspect/Settings.cs',
+                 # 2.25.0 S1: the main menu's declared settings (and that ModConfig.xml names all of the mod's code).
+                 'tools/mainmenu.py', 'CrewWorkPriorities/ModConfig.xml', 'CrewWorkPriorities/Config/MainMenu.xml',
+                 'CrewWorkPriorities/filelist.xml')
 
 
 def code_lines(t):
@@ -603,7 +608,7 @@ def select(scope):
     vis = [p for p in files if p in reg or p in (TSV, '.githooks/visual-docs', '.githooks/precommit.py')]
     # 2.22.10 (K4, SPEC-2.22.10 §3.13): the generated docs and what they are made from, the hand docs DOCGEN reads.
     docgen = [p for p in files if p.startswith('docs/generated/') or p.startswith(SHARED + 'Foundation/Configuration/')
-              or p.startswith(SHARED + 'Domain/Machines/') or p.startswith('CrewWorkPriorities/Texts/Settings/')
+              or p.startswith(SHARED + 'Domain/Machines/') or p.startswith(('CrewWorkPriorities/Texts/Settings/', 'CrewWorkPriorities/Texts/MainMenu/'))
               or p.startswith('tools/replay/') or re.match(r'^CrewWorkPriorities/Integrations/[^/]+/integration\.xml$', p)
               or p in DOCGEN_INPUTS]
     # 2.22.10 review (docs-10): docgen also reads every [CWP tag] print, its file and every "Ref Rn" cite in the code, so a

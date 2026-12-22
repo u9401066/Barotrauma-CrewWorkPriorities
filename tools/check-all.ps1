@@ -97,7 +97,7 @@ if ($LASTEXITCODE -ne 0 -or ($labels[-1] -notmatch '^labels: (\d+)/\1/\1, orphan
 # skipped). The SP-only use in App\Settings is K1's rule, not checked here; GUI. outside #if CLIENT is lint R28.
 $a8Rules = @(
     @{ Name = 'SettingsService writes'; Pattern = 'SettingsService\.(Apply|Reset|ApplyPreset|Import)\(';
-       Allowed = '\\Foundation\\Configuration\\ConfigConsole\.cs$|\\Foundation\\Compatibility\\Compat\.Settings\.cs$|\\App\\Settings\\SettingsWindow\.Footer\.cs$' },
+       Allowed = '\\Foundation\\Configuration\\ConfigConsole\.cs$|\\Foundation\\Compatibility\\Compat\.Settings\.cs$|\\App\\Settings\\(SettingsWindow\.Footer|MainMenuStore)\.cs$' },
     @{ Name = 'settings.xml writes'; Pattern = '(File\.(Write|Replace|Move|Copy|Delete|Append|Create)\w*\(|\.Save\(|WriteText\().*(UserSettings\.FilePath|PrevPath|settings(\.prev)?\.xml)';
        Allowed = '\\Foundation\\Configuration\\UserSettingsFile\.cs$' },
     @{ Name = 'ErrandSource.PressureDoor'; Pattern = 'ErrandSource\.PressureDoor\b'; Allowed = '\\DamageControl\\Pressure\\' },

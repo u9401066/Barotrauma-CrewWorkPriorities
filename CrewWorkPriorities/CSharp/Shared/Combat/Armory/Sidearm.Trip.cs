@@ -27,15 +27,16 @@ namespace CrewWorkPriorities
             if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
             var held = Held(character, arm);
-            return ChoreBoard.Ran(held != null ? TopUp(manager, character, held, now) : Fetch(manager, character, arm, inv, now));
+            if (held != null && Wears(character, arm, held)) { return ChoreBoard.Ran(TopUp(manager, character, held, now)); }
+            return ChoreBoard.Ran(Fetch(manager, character, arm, inv, held, now) || (held != null && TopUp(manager, character, held, now)));
         }
 
         /// <summary>
         /// The best loose weapon this bot may fetch itself (not issued, reserved, precious, failed lately or locked to it;
         /// carried in a backpack slot, room for it); <paramref name="pool"/>: the fetchable ones, <paramref name="locked"/>:
-        /// those behind a lock it can't open.
+        /// those behind a lock it can't open; <paramref name="pistol"/>: only what is worn in peace.
         /// </summary>
-        private static Item Choose(Character bot, ArmEntry arm, CharacterInventory inv, double now, out int pool, out int locked)
+        private static Item Choose(Character bot, ArmEntry arm, CharacterInventory inv, double now, bool pistol, out int pool, out int locked)
         {
             Item best = null;
             float bestScore = Useless;
@@ -44,7 +45,7 @@ namespace CrewWorkPriorities
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
                 // Carried in a backpack slot, hands free for work.
-                if (!item.AllowedSlots.Contains(InvSlotType.Any)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Sought(bot, arm, item, pistol)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= 0f) { continue; }
                 if (Armory.IsLocked(item, bot)) { locked++; continue; }
@@ -56,16 +57,16 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>Fetches the best weapon (<see cref="Choose"/>) when none ahead of the bot wants it; or, off the board, has a keyholder bring a locked one.</summary>
-        private static bool Fetch(AIObjectiveManager manager, Character bot, ArmEntry arm, CharacterInventory inv, double now)
+        /// <summary>Fetches the best weapon (<see cref="Seek"/>) when none ahead of the bot wants it; or, off the board, has a keyholder bring a locked one.</summary>
+        private static bool Fetch(AIObjectiveManager manager, Character bot, ArmEntry arm, CharacterInventory inv, Item held, double now)
         {
-            var best = Choose(bot, arm, inv, now, out int pool, out int locked);
+            var best = Seek(bot, arm, inv, held, now, out bool pistol, out int pool, out int locked);
             // Every one of them behind a security lock: a crewmate who can open it brings one over, as in a boarding (2.22.7: on
             // the board the hand-over is its own shared job, Sidearm.Board.cs).
-            if (best == null && grantLease == null && pool == 0 && locked > 0 && Pockets.FreeAnySlots(inv) > 0 && Ahead(bot, arm) == 0 && Handover(bot, arm, now)) { return false; }
+            if (best == null && grantLease == null && pool == 0 && locked > 0 && Pockets.FreeAnySlots(inv) > 0 && Ahead(bot, arm) == 0 && Handover(bot, arm, now, pistol)) { return false; }
             if (best == null)
             {
-                if (short_.Add(bot))
+                if (held == null && short_.Add(bot))
                 {
                     string why = pool > 0 ? "背包沒有空位" : locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡（保安/艦長 ID）" : "船上沒有空著的武器";
                     Log.Line($"[CWP 常備] {bot.Name} 沒有常備武器：{why}", Color.Orange);
@@ -88,13 +89,15 @@ namespace CrewWorkPriorities
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
-            Log.Line($"[CWP 常備] {bot.Name} 身上沒有武器 → 去拿 {best.Name}（{where}，{AmmoText(best, bot)}）", Color.LightBlue);
-            Speech.Say(bot, Talk.Chatter, Topic.Armory, $"我去拿把{best.Name}帶在身上，以防萬一。", "cwpsidearm", 300f);
+            Log.Line($"[CWP 常備] {bot.Name} {(held == null ? "身上沒有武器" : $"平時改帶手槍（{held.Name} 收回軍械庫）")} → 去拿 {best.Name}（{where}，{AmmoText(best, bot)}）", Color.LightBlue);
+            string line = held == null ? Lines.Get("combat.sidearm.fetch", "我去拿把[item]帶在身上，以防萬一。", ("item", best.Name))
+                : Lines.Get("combat.sidearm.swap", "平時帶[item]就好，[old]我收回軍械庫。", ("item", best.Name), ("old", held.Name));
+            Speech.Say(bot, Talk.Chatter, Topic.Armory, line, "cwpsidearm", 300f);
             return true;
         }
 
         /// <summary>The old pick's hand-over (jobswave2 off): the best locked weapon and the nearest free keyholder for it.</summary>
-        private static bool Handover(Character bot, ArmEntry arm, double now)
+        private static bool Handover(Character bot, ArmEntry arm, double now, bool pistol)
         {
             Item weapon = null;
             Character keyholder = null;
@@ -102,7 +105,7 @@ namespace CrewWorkPriorities
             foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
-                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 var who = Keyholder(item, bot);
@@ -130,7 +133,8 @@ namespace CrewWorkPriorities
             Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");
             var root = weapon.RootContainer ?? weapon;
             Log.Line($"[CWP 常備] {bot.Name} 打不開放武器的櫃子 → {keyholder.Name} 有權限，從 {root.Name} @ {Storage.HullName(root.CurrentHull)} 拿 {weapon.Name} 給他（{AmmoText(weapon, bot)}）", Color.LightBlue);
-            Speech.Say(keyholder, Talk.Chatter, Topic.Armory, $"{bot.Name}，你身上沒武器，我去{root.Name}拿把{weapon.Name}給你。", $"cwpsidearmgive{bot.ID}", 300f);
+            string line = Lines.Get("combat.sidearm.bring", "[name]，我去[where]拿把[item]給你帶著。", ("name", bot.Name), ("where", root.Name), ("item", weapon.Name));
+            Speech.Say(keyholder, Talk.Chatter, Topic.Armory, line, $"cwpsidearmgive{bot.ID}", 300f);
             return true;
         }
 
@@ -161,11 +165,14 @@ namespace CrewWorkPriorities
         {
             int ahead = 0;
             float skill = bot.GetSkillLevel("weapons".ToIdentifier());
+            bool armed = Held(bot, arm) != null;
             foreach (var c in Character.CharacterList)
             {
                 if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c) || HasTrip(c)) { continue; }
                 var other = ArmOf(c);
-                if (other == null || Held(c, other) != null) { continue; }
+                if (other == null || Held(c, other) is Item its && (Wears(c, other, its) || !armed)) { continue; }
+                // 2.25.0: whoever has nothing at all comes before one who changes a rifle for a pistol.
+                if (armed && Held(c, other) == null) { ahead++; continue; }
                 if (other.Rank < arm.Rank || (other.Rank == arm.Rank && c.GetSkillLevel("weapons".ToIdentifier()) > skill)) { ahead++; }
             }
             return ahead;

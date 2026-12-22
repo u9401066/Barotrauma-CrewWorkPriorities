@@ -61,6 +61,8 @@ namespace CrewWorkPriorities
                 bool vanillaNamed = VanillaNamed(text, req.Addressee);
                 var named = BotNamed(req.Addressee);
                 if (vanillaNamed && named == null) { return null; }
+                // 2.25.0: with <StockFixes assign> off "!櫃子 …" is ordinary chat.
+                if (req.Verb == RequestVerb.Cabinet && !Fixes.CabinetAssign.On) { return null; }
                 // Without "!" only "OurBot；…" is a command: 「好；要先補氧氣」 (the width fold or NFKC reads "；" as ";") is ordinary chat.
                 if (!req.Bang && named == null) { return null; }
                 Handle(req, sender.Character, sender, named);

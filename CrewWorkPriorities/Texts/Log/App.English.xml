@@ -4,6 +4,7 @@
 <infotexts language="English" nowhitespace="false">
   <!-- App/BoardKinds.Logistics.cs -->
   <cwplog.769ff075>stock</cwplog.769ff075>
+  <cwplog.cf1cf821>sending crew back aboard from an outpost</cwplog.cf1cf821>
   <!-- App/BoardKinds.cs -->
   <cwplog.3dc33d5d>blood typing work</cwplog.3dc33d5d>
   <cwplog.51d4d2e3>shared treatment work</cwplog.51d4d2e3>
@@ -19,7 +20,9 @@
   <!-- App/CrewWorkPrioritiesPlugin.cs -->
   <cwplog.038263aa>CWP is off: none of its behaviour patches this round (the settings menu and the compatibility fixes stay)</cwplog.038263aa>
   <cwplog.0eccd3e5>The compatibility report comes at the start of the first round (Lua mods patch only then); cwp_compat shows it any time</cwplog.0eccd3e5>
+  <cwplog.149ccffa>waypoints put back</cwplog.149ccffa>
   <cwplog.1eaa4c77>writing the usage record</cwplog.1eaa4c77>
+  <cwplog.232e0f97>route memory</cwplog.232e0f97>
   <cwplog.2b8b9671>reading the usage record</cwplog.2b8b9671>
   <cwplog.4696a225>CWP is on: patches applied again ([0])</cwplog.4696a225>
   <cwplog.723583bf>Item catalogue: [0] items scanned (mods included) and sorted by what they do; cwp_catalog writes them out to check</cwplog.723583bf>
@@ -173,6 +176,18 @@
   <cwplog.97b83e50>work tracking</cwplog.97b83e50>
   <!-- App/Settings/LanguageClient.cs -->
   <cwplog.9d6d1bfc>switching language</cwplog.9d6d1bfc>
+  <!-- App/Settings/MainMenuStore.cs -->
+  <cwplog.3957b671>main menu settings</cwplog.3957b671>
+  <cwplog.9e590e2f>the main menu's copy of the settings</cwplog.9e590e2f>
+  <!-- App/Settings/ModSettingsTab.cs -->
+  <cwplog.1c049eee>apply</cwplog.1c049eee>
+  <cwplog.4f3adb88>adding the Mod Settings tab</cwplog.4f3adb88>
+  <cwplog.663d7016>showing the Mod Settings tab</cwplog.663d7016>
+  <cwplog.7ae48f81>closing the Mod Settings tab</cwplog.7ae48f81>
+  <cwplog.8d8b15ec>leaving the Mod Settings tab</cwplog.8d8b15ec>
+  <cwplog.c5c3fc31>building the Mod Settings tab</cwplog.c5c3fc31>
+  <cwplog.cf2d9b5b>reset all</cwplog.cf2d9b5b>
+  <cwplog.facd59a8>Mod Settings tab</cwplog.facd59a8>
   <!-- App/Settings/SettingsClient.Language.cs -->
   <cwplog.5804d376>telling the server the language</cwplog.5804d376>
   <cwplog.ea1a3e59>reading the language</cwplog.ea1a3e59>
@@ -194,8 +209,9 @@
   <cwplog.bfc646c4>settings menu</cwplog.bfc646c4>
   <cwplog.c5f63041>opening the settings window</cwplog.c5f63041>
   <cwplog.dbb2c49e>pause menu button</cwplog.dbb2c49e>
+  <!-- App/Settings/SettingsWindow.Cabinet.cs -->
+  <cwplog.ee88d60c>setting a cabinet</cwplog.ee88d60c>
   <!-- App/Settings/SettingsWindow.Footer.cs -->
-  <cwplog.1c049eee>apply</cwplog.1c049eee>
   <cwplog.56d27bc4>confirmation</cwplog.56d27bc4>
   <cwplog.75009c14>waiting for the result</cwplog.75009c14>
   <cwplog.c88cc34d>presets</cwplog.c88cc34d>
@@ -208,6 +224,8 @@
   <!-- App/Settings/SettingsWindow.cs -->
   <cwplog.30fb8b4b>switching tabs</cwplog.30fb8b4b>
   <cwplog.5317f14a>search</cwplog.5317f14a>
+  <!-- App/ShipSignalSource.cs -->
+  <cwplog.7b7df7f2>enemies aboard</cwplog.7b7df7f2>
   <!-- App/Wiring.cs -->
   <cwplog.06246da9>incident log</cwplog.06246da9>
   <cwplog.40643b82>fire crew work</cwplog.40643b82>

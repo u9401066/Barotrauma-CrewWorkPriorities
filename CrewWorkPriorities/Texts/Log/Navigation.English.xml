@@ -43,6 +43,8 @@
   <cwplog.e5328523>The helm changed hands too fast: [0] → [1], [2] s after the last change, not for a collapse, an order or illness</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>Helm: the board sent nobody for [0] s ([1]) → left to vanilla | [2]</cwplog.f699f91a>
+  <!-- Navigation/Idling/IdleRooms.cs -->
+  <cwplog.67780d6a>where idle crew stay</cwplog.67780d6a>
   <!-- Navigation/Return/StayInside.Breach.cs -->
   <cwplog.92be7315>[0] swam outside the wall while patching a hole in [1] → back into the room first (stayholes; [2])</cwplog.92be7315>
   <!-- Navigation/Return/StayInside.cs -->
@@ -57,6 +59,21 @@
   <cwplog.d5e33def>[0] can't get back the way it came either ([1]) → vanilla finds a way, again in [2] s</cwplog.d5e33def>
   <!-- Navigation/Return/Trail.cs -->
   <cwplog.87b608d4>way back</cwplog.87b608d4>
+  <!-- Navigation/Routes/RouteBook.Console.cs -->
+  <cwplog.176845fb>cleared: [0]</cwplog.176845fb>
+  <cwplog.184164db>remembered: [0]</cwplog.184164db>
+  <cwplog.2b1b8000>[0]: closed by you (used only when there's no other way)</cwplog.2b1b8000>
+  <cwplog.69a71fda>, counted as [0] m longer</cwplog.69a71fda>
+  <cwplog.b9cf7f07>this sub's route memory is empty now ([0] stretches, [1] places)</cwplog.b9cf7f07>
+  <cwplog.baad4fe2>[0]: joined by you (for the round only, not written into the sub's file)</cwplog.baad4fe2>
+  <cwplog.be5b9c89>[0]: caught someone [1] times[2]</cwplog.be5b9c89>
+  <cwplog.f5527c20>, fewer than 3, used as usual</cwplog.f5527c20>
+  <!-- Navigation/Routes/RouteBook.File.cs -->
+  <cwplog.69abd7b2>can't read the route memory ([0]); it starts empty this round and the file isn't overwritten: [1]</cwplog.69abd7b2>
+  <cwplog.da40c284>can't write the route memory ([0]): [1]</cwplog.da40c284>
+  <!-- Navigation/Routes/RouteBook.cs -->
+  <cwplog.36733cc2>the stretch at [1] of [0] (#[2] → #[3]) caught someone [4] times → other ways are taken where there are any, next round too (cwp_route list shows them, unblock clears one)</cwplog.36733cc2>
+  <cwplog.5d47afe4>route memory of the sub</cwplog.5d47afe4>
   <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
   <cwplog.132c3978>the hull is gone</cwplog.132c3978>
   <cwplog.4a41826f>the hull of [0]</cwplog.4a41826f>
@@ -78,20 +95,23 @@
   <cwplog.5bde766b>calling for help on the radio</cwplog.5bde766b>
   <!-- Navigation/Stuck/SelfRescue.cs -->
   <cwplog.c0244020>getting unstuck</cwplog.c0244020>
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
+  <cwplog.1130768e>[0] ([1],[2]): someone got stuck there for the [4]th time in [3] minutes ([5]) → [6]</cwplog.1130768e>
+  <cwplog.58a0db2b>[0] at [2] of [1] has no way (time [3]): [4] (reported again after [5] s at the earliest)</cwplog.58a0db2b>
+  <cwplog.65c20e16>nearby: [0]</cwplog.65c20e16>
+  <cwplog.707f5cda>no items or closed doors to be seen nearby (perhaps the waypoints or a ladder)</cwplog.707f5cda>
+  <cwplog.81e13911>[0] ([1],[2]) is a trap: whoever went there to pick something up couldn't get out for the [3]rd time → nobody is sent to pick things up there for [4] minutes (floor rounds and vanilla's cleaning alike)</cwplog.81e13911>
   <!-- Navigation/Stuck/Unstuck.cs -->
   <cwplog.0a3f78b3>[0] | a new route didn't help → [1]</cwplog.0a3f78b3>
-  <cwplog.1130768e>[0] ([1],[2]): someone got stuck there for the [4]th time in [3] minutes ([5]) → [6]</cwplog.1130768e>
   <cwplog.147734c7>[0] | a new route didn't help → follows the way [1] took</cwplog.147734c7>
   <cwplog.16905c03>[0] | response: [1][2]</cwplog.16905c03>
   <cwplog.62bd17c8>stuck detection</cwplog.62bd17c8>
-  <cwplog.65c20e16>nearby: [0]</cwplog.65c20e16>
   <cwplog.667bf6de>[0] | a new route didn't help → gives up this goal and does something else (important ones are tried again later)</cwplog.667bf6de>
-  <cwplog.707f5cda>no items or closed doors to be seen nearby (perhaps the waypoints or a ladder)</cwplog.707f5cda>
   <cwplog.786d639c>[0] | a new route didn't help (a player's order, not given up; please give another order or move it)</cwplog.786d639c>
   <cwplog.78881b57>following the way [0] took</cwplog.78881b57>
-  <cwplog.81e13911>[0] ([1],[2]) is a trap: whoever went there to pick something up couldn't get out for the [3]rd time → nobody is sent to pick things up there for [4] minutes (floor rounds and vanilla's cleaning alike)</cwplog.81e13911>
   <cwplog.8646e6c3> (time [1] around here within [0] s)</cwplog.8646e6c3>
   <cwplog.9a9f72b0>a new route</cwplog.9a9f72b0>
+  <cwplog.a1084826>[0] | got through here with one push before → [1][2]</cwplog.a1084826>
   <cwplog.aec059bd> (time [1] someone got stuck here within [0] minutes, whole sub)</cwplog.aec059bd>
   <!-- Navigation/Swimming/Swimming.cs -->
   <cwplog.96a74eb8>[0] (swimming fix off)</cwplog.96a74eb8>

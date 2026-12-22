@@ -49,6 +49,65 @@ namespace CrewWorkPriorities
             surgeryMissing.Clear();
         }
 
+        /// <summary>
+        /// 2.23.1 (play 12-22: a player waited 38 minutes for one implant nobody made): until when each item a non-Life patient's
+        /// operation missed is wanted from the normal craft (<see cref="Targets"/>), when the gate last missed it, and (2.25.0) how
+        /// many there must be aboard: as many as there were, usable or not, plus those it lacked. One in a cabinet the surgeon can't
+        /// open, or two sutures where four are needed, counted as enough before, and nothing was made. The number never rises while
+        /// the item is wanted, so what is made and locked away again isn't made without end.
+        /// </summary>
+        private static readonly Dictionary<Identifier, (Character Patient, double At, int Need)> surgeryWanted = new Dictionary<Identifier, (Character, double, int)>();
+        /// <summary>A missed item stays wanted this long after the last gate that missed it (s): longer than the gate's own record, a batch and its walk fit in it.</summary>
+        private const double SurgeryWantFor = 600.0;
+        /// <summary>Scratch: how many more of each of <see cref="surgeryMissing"/> the operation takes.</summary>
+        private static readonly List<int> surgeryMore = new List<int>();
+        /// <summary>Scratch: the wanted items whose time is over.</summary>
+        private static readonly List<Identifier> surgeryOver = new List<Identifier>();
+
+        /// <summary>
+        /// The items an operation that is not urgent waits for (Surgery.MissingFor at its last gate; a Life patient's are the
+        /// crisis craft's, <see cref="SurgeryBlocks"/>), into <paramref name="into"/> as patient targets. Over as soon as a gate passes
+        /// or the operation starts (2.25.0: it stayed wanted for ten minutes, and a second one was made). &lt;CareFixes surgerycraft&gt;.
+        /// </summary>
+        private static void SurgeryTargets(List<Target> into, double now)
+        {
+            if (!Fixes.CareSurgeryCraft.On) { return; }
+            surgeryPlans.Clear();
+            CarePlan.Of(surgeryPlans);
+            foreach (var plan in surgeryPlans)
+            {
+                var p = plan.Patient;
+                if (p == null || p.Removed || p.IsDead || (plan.Life && Fixes.CareCraftInCrisis.On) || Surgery.MissingFor(p, surgeryMissing, surgeryMore) == 0) { continue; }
+                var stock = MedicalKnowledge.StockOf(surgeryMissing);
+                for (int i = 0; i < surgeryMissing.Count; i++)
+                {
+                    var id = surgeryMissing[i];
+                    if (id.IsEmpty || !HasRecipe(id)) { continue; }
+                    int need = stock.GetValueOrDefault(id) + surgeryMore[i];
+                    surgeryWanted[id] = (p, now, surgeryWanted.TryGetValue(id, out var before) ? System.Math.Min(before.Need, need) : need);
+                    if (surgeryFed.Add((p, id))) { Log.Key(LogArea.Medical, $"[CWP 醫藥] 手術缺 {Name(id)}（{p.Name}；船上兩側能用的不夠）→ 有配方，排進醫療用品製作", Color.LightBlue); }
+                }
+            }
+            surgeryPlans.Clear();
+            surgeryMissing.Clear();
+            surgeryMore.Clear();
+            surgeryOver.Clear();
+            foreach (var pair in surgeryWanted)
+            {
+                var p = pair.Value.Patient;
+                if (now - pair.Value.At >= SurgeryWantFor || p.Removed || p.IsDead || Surgery.Supplied(p, pair.Value.At)) { surgeryOver.Add(pair.Key); continue; }
+                var known = into.Find(t => t.Item == pair.Key);
+                if (known != null)
+                {
+                    known.Patient = true;
+                    known.Need = System.Math.Max(known.Need, pair.Value.Need);
+                    continue;
+                }
+                into.Add(new Target { Item = pair.Key, Name = Name(pair.Key), For = $"{p.Name} 的手術", Need = pair.Value.Need, Patient = true });
+            }
+            foreach (var id in surgeryOver) { surgeryWanted.Remove(id); }
+        }
+
         /// <summary>The item has a fabricator recipe that costs no money and isn't a traitor's (whether one batch can start now is LookAt's).</summary>
         private static bool HasRecipe(Identifier id)
         {
@@ -74,6 +133,7 @@ namespace CrewWorkPriorities
             surgeryPlans.Clear();
             surgeryMissing.Clear();
             surgeryFed.Clear();
+            surgeryWanted.Clear();
         }
     }
 }

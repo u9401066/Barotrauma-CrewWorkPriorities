@@ -40,4 +40,5 @@
   <cwpline.request.status>Дом: [mode]; дела: [backlog]; твои просьбы: [n].</cwpline.request.status>
   <cwpline.request.store>На станции есть в продаже: [item].</cwpline.request.store>
   <cwpline.request.unknown>Не нашлось ничего похожего на «[query]».</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>Шкафы: открой шкаф и напиши !cabinet weapons, и он будет только для оружия; !cabinet скажет, для чего он.</cwpline.request.help.cabinet>
 </infotexts>

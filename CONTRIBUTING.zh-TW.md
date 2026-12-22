@@ -88,7 +88,7 @@ Steam、LuaCs 或 SDK 裝在別的位置時，請設定 `BAROTRAUMA_DIR`、`LUAC
 2. 開發途中用 `.\inspect.ps1 check` 檢查（只編譯一次，幾秒完成）。如果是刻意新增或修改補丁、類別，就執行
    `.\inspect.ps1 update`，再查看 `tools/patchlist.txt` 和 `docs/MODULES.md` 的差異。這兩個檔案都不要手動修改。
    改了設定、標籤、主控台標記（`LogAreas`）、狀態機或回合報告，就執行 `.\inspect.ps1 docs`：它會從程式重寫
-   `docs/generated/SETTINGS.md`、`MACHINES.md` 和 `F3-TAGS.md`。**產生的文件從不手改**；hook 的 DOCGEN 檢查（`inspect.ps1 docs -Check`）
+   `docs/generated/SETTINGS.md`、`MACHINES.md` 和 `F3-TAGS.md`，以及主選單顯示的設定（`CrewWorkPriorities/Config/MainMenu.xml`、`Texts/MainMenu/`）。**產生的文件從不手改**；hook 的 DOCGEN 檢查（`inspect.ps1 docs -Check`）
    在它和程式給的內容不同時失敗，手寫文件提到不存在的設定時也會失敗。
 3. 暫存修改（`git add`）後提交。pre-commit hook **只依暫存的檔案**挑檢查，會印出挑了哪些；有一項失敗就擋下提交，
    修好再暫存一次。不要跳過它（`--no-verify`）。hook 通過只代表挑中的檢查通過，不能說成全部通過。

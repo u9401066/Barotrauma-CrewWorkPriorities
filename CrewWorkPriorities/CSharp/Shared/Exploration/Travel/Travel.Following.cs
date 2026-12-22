@@ -120,8 +120,12 @@ namespace CrewWorkPriorities
             {
                 s.NoWaySince = double.NaN;
                 s.Until = 0.0;
+                s.Step = null;
                 return false;
             }
+            if (TakeStep(bot, ai, s, deltaTime, now)) { return true; }
+            // No path at all (none found, or none kept since the stuck detection dropped it).
+            bool none = ai.PathSteering?.CurrentPath?.Unreachable ?? true;
             // Vanilla's way out of here and round to another way in counts as none: with a door welded shut between them
             // a whole team swam off like that and got stuck outside, with cutters on them.
             bool noWay = ai.PathSteering?.CurrentPath?.Unreachable == true || (LeavesSite(ai.PathSteering?.CurrentPath, bot) && FarRound(bot, lead.WorldPosition, out _));
@@ -131,6 +135,7 @@ namespace CrewWorkPriorities
             {
                 // Nothing of it in sight: perhaps just around a corner.
                 if (bot.AnimController.InWater && Trail.Nearest(bot, lead, 600f) is Vector2 near && LocalPath.Plan(bot, near) != null) { return true; }
+                if (!bot.AnimController.InWater && none && StartStep(bot, lead, s, now)) { return true; }
                 Pause(bot, s, now, TrailPause * 2);
                 return false;
             }
@@ -141,9 +146,11 @@ namespace CrewWorkPriorities
             }
             Vector2 to = goal - bot.WorldPosition;
             bool swims = bot.AnimController.InWater;
-            // On dry floors only along them: ladders and stairs are vanilla's.
+            // On dry floors along them; ladders and stairs are vanilla's, but where it has no way at all the leader's own are
+            // taken (2.23.1, Travel.Steps.cs).
             if (!swims && Math.Abs(to.Y) > WalkRise)
             {
+                if (none && StartStep(bot, lead, s, now)) { return true; }
                 Pause(bot, s, now, TrailPause);
                 return false;
             }

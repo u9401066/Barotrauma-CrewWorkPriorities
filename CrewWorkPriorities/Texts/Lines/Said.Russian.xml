@@ -195,6 +195,7 @@
   <cwptext.427cd98f>не на борту или у орудия</cwptext.427cd98f>
   <cwptext.67416438>несет что-то другое</cwptext.67416438>
   <cwptext.a36ac8cd>этим занят кто-то другой</cwptext.a36ac8cd>
+  <cwptext.ca27df7f>для нынешнего дела не подходит (шкаф или навык)</cwptext.ca27df7f>
   <cwptext.e2cad9ed>запас боеприпасов: сортировка, пополнение, изготовление</cwptext.e2cad9ed>
   <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
   <cwptext.61185f4a>Мы в порту, не забудь купить боеприпасы: [0]</cwptext.61185f4a>
@@ -203,7 +204,6 @@
   <cwptext.571b19a6>[0]: готово. Лежит тут: [1].</cwptext.571b19a6>
   <cwptext.b2043b00>запас боеприпасов@[0]</cwptext.b2043b00>
   <!-- Combat/Armory/Armory.Arming.cs -->
-  <cwptext.08e844d0>Иду за оружием: [1]. Место: [0]!</cwptext.08e844d0>
   <cwptext.219ba898>на полу</cwptext.219ba898>
   <cwptext.24030493>оружия не хватает (на борту нет ничего пригодного[0])</cwptext.24030493>
   <cwptext.323a4149>; [0] не унести (руки и сумка полны)</cwptext.323a4149>
@@ -222,18 +222,20 @@
   <cwptext.39d5556c>получение@[0] для [1]</cwptext.39d5556c>
   <cwptext.8909d922>получить: [0]</cwptext.8909d922>
   <cwptext.94ea3be1>[0], у тебя нет оружия, несу: [2]! Лежит тут: [1].</cwptext.94ea3be1>
-  <!-- Combat/Armory/Armory.Returning.cs -->
-  <cwptext.0e21404f>[0]: снова на месте. Место: [1].</cwptext.0e21404f>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwptext.2fa40dc0>зарядка: [0]</cwptext.2fa40dc0>
+  <cwptext.666561b2>шкаф не открыть, или боеприпасы не с подлодки</cwptext.666561b2>
+  <cwptext.938c2f9b>зарядка: [0]</cwptext.938c2f9b>
+  <cwptext.b9a7b568>боеприпасы уже заняты</cwptext.b9a7b568>
+  <cwptext.f4960ac7>нет свободной ячейки</cwptext.f4960ac7>
   <!-- Combat/Armory/Sidearm.Board.cs -->
   <cwptext.0c58beb0>боеприпасы при себе: [0]</cwptext.0c58beb0>
   <cwptext.3b5a51c6>[0]: принести оружие, [1]</cwptext.3b5a51c6>
   <cwptext.a4406320>оружие при себе: [0] берет: [1]</cwptext.a4406320>
   <cwptext.a803b94f>тот шкаф не открыть</cwptext.a803b94f>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
-  <cwptext.39e61e05>[0], у тебя с собой нет оружия, принесу: [2]. Лежит тут: [1].</cwptext.39e61e05>
   <cwptext.3ef7339f>передать: [0]</cwptext.3ef7339f>
   <cwptext.5c8fe38b>боеприпасы при себе: [0]</cwptext.5c8fe38b>
-  <cwptext.6c4ef3e5>Возьму с собой на всякий случай: [0].</cwptext.6c4ef3e5>
   <cwptext.7d743e7c>взять оружие при себе@[0]</cwptext.7d743e7c>
   <cwptext.967353ed>оружие при себе: [0]</cwptext.967353ed>
   <cwptext.a3b7a3ea>взять боеприпасы при себе@[0]</cwptext.a3b7a3ea>
@@ -1129,9 +1131,9 @@
   <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
   <cwptext.ef325924>годный скафандр не достать</cwptext.ef325924>
   <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.340a9fd2>[0]: жила выработана, добыто [1], убрано [2].[3]</cwptext.340a9fd2>
   <cwptext.3b9a08e0>[0][1], прекращаю добычу.</cwptext.3b9a08e0>
   <cwptext.574279f1>[0]все перенесено, убрано вещей: [1].</cwptext.574279f1>
-  <cwptext.b9b3e2cf>[0]минералов больше нет, добыто: [1], убрано: [2].</cwptext.b9b3e2cf>
   <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
   <cwptext.31c32b25>Кислорода осталось [0]%</cwptext.31c32b25>
   <cwptext.4cc09660>минералы</cwptext.4cc09660>
@@ -1389,6 +1391,9 @@
   <cwptext.4d491ab3>все в безопасности</cwptext.4d491ab3>
   <cwptext.a1cf56e5>Проверка перед отплытием: все в порядке, можно отчаливать. [0]</cwptext.a1cf56e5>
   <cwptext.eb60047e>[0] (слишком мало)</cwptext.eb60047e>
+  <!-- Logistics/Departure/OutpostHands.cs -->
+  <cwptext.0d0565f0>назад на борт, есть работа: [0]</cwptext.0d0565f0>
+  <cwptext.20833f8e>уже на борту</cwptext.20833f8e>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>ремонт:</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0] [1] (ниже [2]%)</cwptext.c8f9513c>
@@ -1679,10 +1684,12 @@
   <cwptext.bb26139e>место на складе</cwptext.bb26139e>
   <cwptext.d903c3bd>место на складе ([0])</cwptext.d903c3bd>
   <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.39cd9efb>не открыть шкаф, куда это помещается</cwptext.39cd9efb>
   <cwptext.566469a4>пополнить [0]: убрать на место [1]</cwptext.566469a4>
   <cwptext.693ab13a>запасы→[0]</cwptext.693ab13a>
   <cwptext.a9af8a6f>уже на месте</cwptext.a9af8a6f>
   <cwptext.bfe0d280>нужно для операции или передачи</cwptext.bfe0d280>
+  <cwptext.c8fd803b>все подходящие шкафы на борту заполнены или закрыты: сначала освободите место или откройте шкаф</cwptext.c8fd803b>
   <!-- Logistics/Stock/StockLedger.Needs.cs -->
   <cwptext.0075e976>медики могут изготовить это сами</cwptext.0075e976>
   <cwptext.138f4df5>пустых [0], место есть для [1]</cwptext.138f4df5>
@@ -1705,6 +1712,7 @@
   <cwptext.a3ad3167>изготавливается дома по плану</cwptext.a3ad3167>
   <cwptext.a9908520>лежит где попало [0], на станции можно взять [1]</cwptext.a9908520>
   <cwptext.bc9f8b09>дома отнести излишки на станцию</cwptext.bc9f8b09>
+  <cwptext.bfbadd10>разбросано [0], [1]</cwptext.bfbadd10>
   <!-- Logistics/Stock/SurgicalStock.cs -->
   <cwptext.d9c55dad>[0] (операционный стол)</cwptext.d9c55dad>
   <!-- Logistics/Storage/FloorSweep.Board.cs -->
@@ -1717,6 +1725,7 @@
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwptext.0523fd31>на продажу: [0]</cwptext.0523fd31>
   <cwptext.0b104f99>карманы полны</cwptext.0b104f99>
+  <cwptext.616a32e4>нужный шкаф не открыть, или к нему не пройти</cwptext.616a32e4>
   <cwptext.80122064>на продажу</cwptext.80122064>
   <cwptext.8564807c>собрать вместе: [0]</cwptext.8564807c>
   <cwptext.8b1132fa>не в этом доме</cwptext.8b1132fa>
@@ -2428,6 +2437,7 @@
   <cwptext.0e10094f>до пациента не добраться</cwptext.0e10094f>
   <cwptext.0f40f0af>[0]; не могут, человек: [1]</cwptext.0f40f0af>
   <cwptext.3c559037>кто-то уже оперирует</cwptext.3c559037>
+  <cwptext.4d34fba7>без сознания, без движения или не на борту</cwptext.4d34fba7>
   <cwptext.54ad8aee>зашить: [0]</cwptext.54ad8aee>
   <cwptext.8dbc2de9>операция: [0]</cwptext.8dbc2de9>
   <cwptext.b1c837bf>не медик, который умеет оперировать</cwptext.b1c837bf>
@@ -2533,11 +2543,12 @@
   <cwptext.8b1cffb2>Мне не выйти, я здесь: [0], не открывается [1]. Откроет кто-нибудь?</cwptext.8b1cffb2>
   <cwptext.db7ab35d>нет с собой годного резака</cwptext.db7ab35d>
   <cwptext.e959daf5>если вскрыть, затопит сухой отсек</cwptext.e959daf5>
-  <!-- Navigation/Stuck/Unstuck.cs -->
+  <!-- Navigation/Stuck/Unstuck.Spots.cs -->
   <cwptext.3a65bb9a>похоже, что-то мешает пройти</cwptext.3a65bb9a>
-  <cwptext.4ba7e20b>[0], отстаю, никак не пройти: [1]. Подожди или вернись и покажи дорогу!</cwptext.4ba7e20b>
   <cwptext.6a19e07b>[0]: здесь все время кто-то застревает, [1]!</cwptext.6a19e07b>
   <cwptext.df4cc3d9>похоже, прохода нет</cwptext.df4cc3d9>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.4ba7e20b>[0], отстаю, никак не пройти: [1]. Подожди или вернись и покажи дорогу!</cwptext.4ba7e20b>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwptext.0548fce6>спасает кого-то снаружи</cwptext.0548fce6>
   <cwptext.1541e6fb>эти медикаменты не достать</cwptext.1541e6fb>
@@ -2663,6 +2674,7 @@
   <cwptext.3bb18acd>изготовить: [1], [0]</cwptext.3bb18acd>
   <cwptext.899e7d11>получится пустым, нужно будет заправить</cwptext.899e7d11>
   <cwptext.98333388>дома этого никто не изготовит</cwptext.98333388>
+  <cwptext.9f7a1e72> (в море остается по [0] каждого материала)</cwptext.9f7a1e72>
   <cwptext.f001555d>тот, кто дома</cwptext.f001555d>
   <!-- Work/StockTargets/StockTargets.Jobs.cs -->
   <cwptext.1b174563>убрать на место [0], пополнить [1]</cwptext.1b174563>

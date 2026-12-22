@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             void Put(LogArea area, params string[] list) { foreach (var s in list) { t[s] = area; } }
             // 2.22.4 (C0): 租約 (the lease mirror) and 狀態機 (the machine checks) with the board; 船況 stays in Comms (SubAlert's
             // lines; the ship mode's own lines use it too).
-            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作", "租約", "狀態機");
+            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "閒置", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作", "租約", "狀態機");
             // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis). 2.22.4 (C0): 損管舊路徑 (the old-path meter).
             Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力", "損管舊路徑",
                 // 2.22.5 (C0, SPEC-2.22.5 §4.4): 收尾 (recovery; an enemy vessel's checklist logs under Combat by its explicit area).
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
                 "醫藥", "醫療補丁",
                 // 2.22.8 (C0, FIXPLAN-1218 §3.1 8M-1): 給藥 (the dose log, one line per dose with its checks).
                 "給藥");
-            Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
+            Put(LogArea.Combat, "射界", "常備", "軍械", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
                 // 2.22.8 (C0, FIXPLAN-1218 §3.2): 砲口 (the armed window, the gunner's grace, the stable firing line).
                 "砲口",
                 // 2.22.10 (C0, F-20): 救援 (the extraction from an enemy vessel, Extract.Tag) had no area.
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             // 2.23.0 (K5): 接線 (the wiring help).
             Put(LogArea.Home, "哨站", "母港", "玩家要求", "出港", "清潔", "蟲巢", "接線");
             // 2.22.10 (K4, DOCGEN's tag check): 不出艙 (the stay-inside window, Navigation/Return/StayInside) had no area.
-            Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避", "不出艙");
+            Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避", "不出艙", "路網");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
             // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.
             Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "設定選單", "例外");

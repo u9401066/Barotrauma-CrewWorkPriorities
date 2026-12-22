@@ -133,6 +133,10 @@
   <cwplog.f8b9591f>last [0] s: CWP used [1]% of the server's time (most of it "[2]"); longest single run [3] ms ("[4]"[5]), [7] over [6] ms. cwp_perf shows each feature</cwplog.f8b9591f>
   <!-- Foundation/Items/ItemCatalog.cs -->
   <cwplog.922654df>Item catalogue: can't sort [0]: [1]</cwplog.922654df>
+  <!-- Foundation/Items/Weapons.Tier.cs -->
+  <cwplog.56f4ac39>heavy</cwplog.56f4ac39>
+  <cwplog.dc527c52>sidearm</cwplog.dc527c52>
+  <cwplog.f0b7be39>special</cwplog.f0b7be39>
   <!-- Foundation/Modules/FrameDriver.cs -->
   <cwplog.343d9f8c>The frame driver isn't running, back to once a second (time [0])</cwplog.343d9f8c>
   <cwplog.8c5fb6b0>phase "[0]" (when postponed)</cwplog.8c5fb6b0>

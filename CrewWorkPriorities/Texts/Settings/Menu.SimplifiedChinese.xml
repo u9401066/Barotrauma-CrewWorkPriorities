@@ -93,4 +93,12 @@
   <cwpmenu.language.auto>自动（游戏语言：[name]）</cwpmenu.language.auto>
   <cwpmenu.language.note>只影响你自己，马上生效</cwpmenu.language.note>
   <cwpmenu.language.tip>这个窗口、船员对你说的话、你电脑上的 F3 和日志文件都用这个语言。没有 CWP 窗口的玩家可以在聊天中输入 !lang。</cwpmenu.language.tip>
+  <cwpmenu.cabinet>你打开或站在旁边的柜子</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>放这个</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>它放什么？</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>不指定了</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>指定过的</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>放错的</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>马上生效；回答在聊天里。要放几种就打字：!柜子 武器 弹药。</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>马上生效，不用按“应用”。</cwpmenu.cabinet.now>
 </infotexts>

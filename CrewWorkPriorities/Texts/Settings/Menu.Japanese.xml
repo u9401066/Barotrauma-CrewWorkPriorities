@@ -93,4 +93,12 @@
   <cwpmenu.language.auto>自動（ゲームの言語：[name]）</cwpmenu.language.auto>
   <cwpmenu.language.note>あなただけの設定です。すぐに反映されます</cwpmenu.language.note>
   <cwpmenu.language.tip>このウィンドウ、乗組員があなたに話すセリフ、このPCのF3コンソールとログファイルにこの言語を使います。CWPのウィンドウがないプレイヤーは、チャットで !lang と入力できます。</cwpmenu.language.tip>
+  <cwpmenu.cabinet>開いている、またはそばにあるキャビネット</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>これ用にする</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>何用？</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>指定をやめる</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>指定済み</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>場所違い</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>すぐに反映され、答えはチャットに出ます。複数の種類は次のように入力：!cabinet weapons ammo</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>すぐに反映されます。「適用」は不要です。</cwpmenu.cabinet.now>
 </infotexts>

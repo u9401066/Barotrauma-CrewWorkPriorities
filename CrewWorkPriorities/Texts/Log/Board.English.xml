@@ -97,6 +97,8 @@
   <!-- Board/Roster/BotStates.cs -->
   <cwplog.00e899e0>crew state machine</cwplog.00e899e0>
   <cwplog.36413aed>escaping</cwplog.36413aed>
+  <!-- Board/Roster/IdleWatch.cs -->
+  <cwplog.1be0eb87>idle time count</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->
   <cwplog.000c81eb>work board: roster</cwplog.000c81eb>
   <cwplog.53133d30>A decision step of the work board changed a bot's list of goals (only the apply step may)</cwplog.53133d30>

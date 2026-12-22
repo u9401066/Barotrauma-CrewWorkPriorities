@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
             public Item Weapon;
             public ItemContainer Origin;
             public bool Keep;
+            /// <summary>2.25.0: a heavy weapon for a bot that can fight with what it has (called off when the enemy would be first).</summary>
+            public bool Upgrade;
         }
 
         private sealed class Issue
@@ -62,6 +64,8 @@ namespace CrewWorkPriorities
         private sealed class AmmoState
         {
             public AIObjective Objective;
+            /// <summary>2.25.0: the weapon the rounds are for.</summary>
+            public Item Gun;
             public float UnitsAtStart;
             public double NextTry;
             /// <summary>8C-12: the trip is a sortie's top-up (counted only once it brought rounds: review combat-8).</summary>
@@ -108,6 +112,7 @@ namespace CrewWorkPriorities
             sortieAmmo.Clear();
             handovers.Clear();
             ResetBoard();
+            ResetDraw();
             lockedAnnounced = false;
             supplyCache.Clear();
             ammoLists.Clear();
@@ -127,6 +132,7 @@ namespace CrewWorkPriorities
             if (!Cadence.Due(ref nextPlan, now, PlanInterval)) { return; }
 
             WorldState.Refresh();
+            CallOffLate(now);
             Settle(now);
             bool boarded = WorldState.Boarded;
             if (boarded != wasBoarded)
@@ -150,8 +156,10 @@ namespace CrewWorkPriorities
 
             // 2.22.7 (K4): the board's hand-over wants are found again by each plan (Armory.Board.cs).
             StaleWants();
-            if (boarded) { Distribute(now); }
-            else if (Settings.ReturnAfter >= 0 && now - WorldState.LastBoardedTime >= Settings.ReturnAfter) { ReturnWeapons(now); }
+            NoteCause(CauseNow(boarded), now);
+            if (Drawing) { Distribute(now); }
+            // An order to fight arms the bot that has it; the others' weapons go back meanwhile.
+            if ((!Drawing || cause == DrawCause.Order) && Settings.ReturnAfter >= 0 && now - Math.Max(WorldState.LastBoardedTime, Drawing ? lastAlarm : lastDraw) >= ReturnWait) { ReturnWeapons(now); }
         }
 
         // ---------- bookkeeping ----------
@@ -201,7 +209,7 @@ namespace CrewWorkPriorities
             string spare = WorldState.Boarded
                 ? $"{SpareWeapons}（上鎖 {LockedWeapons}）"
                 : Item.ItemList.Count(IsLoose).ToString();
-            return $"防衛：{state}｜可用備用武器 {spare}｜配發中 {pending.Count}｜待歸還 {issued.Count}" + (SortieTopUps > 0 ? $"｜自行出艙只補彈藥 {SortieTopUps} 次（armoryammo）" : "");
+            return $"防衛：{state}｜可用備用武器 {spare}｜配發中 {pending.Count}｜待歸還 {issued.Count}{DrawSummary()}" + (SortieTopUps > 0 ? $"｜自行出艙只補彈藥 {SortieTopUps} 次（armoryammo）" : "");
         }
 
         public static string DescribeBot(Character bot, ArmEntry arm)

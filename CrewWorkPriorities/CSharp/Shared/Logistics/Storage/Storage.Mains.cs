@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
                 if (box == main || box.Mobile || box.Place != main.Place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (box.Zone != main.Zone && box.Zone != zone) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || box.Item.HasTag(HomeTag(kind)) || MainKinds(box) >= KindCap(box)) { continue; }
-                if (box.Item == left || !Takes(box, item, zone)) { continue; }
+                if (box.Item == left || AssignedFor(box, kind) == Assigned.ForOthers || !Takes(box, item, zone)) { continue; }
                 int room = FreeSlots(box, sample);
                 if (room < needFree) { continue; }
                 // storage-2: gathering brings every stack of the kind here; the new main must not be full again at once.

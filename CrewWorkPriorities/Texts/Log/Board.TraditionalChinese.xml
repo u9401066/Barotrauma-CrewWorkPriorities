@@ -97,6 +97,8 @@
   <!-- Board/Roster/BotStates.cs -->
   <cwplog.00e899e0>船員狀態機</cwplog.00e899e0>
   <cwplog.36413aed>正在逃生</cwplog.36413aed>
+  <!-- Board/Roster/IdleWatch.cs -->
+  <cwplog.1be0eb87>閒置統計</cwplog.1be0eb87>
   <!-- Board/Runtime/WorkBoard.Compute.cs -->
   <cwplog.000c81eb>工作板：名冊</cwplog.000c81eb>
   <cwplog.53133d30>工作板的決策步驟改到了 bot 的工作清單（應該只在套用時改）</cwplog.53133d30>

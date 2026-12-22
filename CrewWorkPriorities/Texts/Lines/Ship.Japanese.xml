@@ -16,6 +16,7 @@
   <cwpline.ship.stayinside.back>敵艦が撃ってきています、艦内に戻ります！</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player]、潜水服がありませんね。持ってきます！</cwpline.ship.playersuit.fetch>
   <cwpline.ship.stuck.edge>ここは通れません、別の道から戻ります！</cwpline.ship.stuck.edge>
+  <cwpline.ship.stuck.noway>[room] から出られない、通れる道がない。迎えに来て！</cwpline.ship.stuck.noway>
   <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
   <cwpline.ship.evac.going>[room]は約[n]秒後に致死的な水圧になります。[dest]へ退避します！</cwpline.ship.evac.going>
   <cwpline.ship.evac.ordered>[player]、[room]は約[n]秒後に致死的な水圧になりますが、まだあなたの指示の途中です。退避してもいいですか？</cwpline.ship.evac.ordered>

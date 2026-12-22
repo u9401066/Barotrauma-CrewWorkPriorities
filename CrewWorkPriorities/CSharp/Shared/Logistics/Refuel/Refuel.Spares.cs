@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             {
                 var item = spare.Item;
                 if (!among(spare) || !Reachable(machine, item) || !Usable(machine, bot, item, level, now, topUp)) { continue; }
-                if (bot != null && (!item.IsInteractable(bot) || Armory.IsLocked(item, bot) || (item.Container != null && !item.Container.HasAccess(bot)))) { continue; }
+                if (bot != null && !MayTake(item, bot)) { continue; }
                 float distance = Vector2.Distance(item.WorldPosition, machine.Item.WorldPosition);
                 float score = useUp ? FuelSpareScore(item.ConditionPercentage, distance) : SpareScore(item.ConditionPercentage, distance);
                 if (score <= bestScore) { continue; }
@@ -112,6 +112,10 @@ namespace CrewWorkPriorities
             }
             return best;
         }
+
+        /// <summary>The bot can get at the spare: allowed to touch it, its cabinet opens for it (the grant's pick and the appraisal ask the same).</summary>
+        private static bool MayTake(Item item, Character bot) =>
+            item.IsInteractable(bot) && !Armory.IsLocked(item, bot) && (item.Container == null || item.Container.HasAccess(bot));
 
         /// <summary>The spare lies on the machine's sub or one joined to it (undocked, the other side is out of reach).</summary>
         private static bool Reachable(Machine machine, Item item)

@@ -280,8 +280,10 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 | `cwp_medreport` | 現在全員的傷勢：每個傷患有什麼、醫護要用什麼或缺什麼 |
 | `cwp_med` | 船上每種藥在哪、為什麼不能用（`cwp_med stock <傷病\|物品>`） |
 | `cwp_items` | `removed [n]`：CWP 拆解或合併了什麼；`unknown`：存檔裡來自沒載入模組的物品 |
+| `cwp_route` | 你的船上容易卡住 bot 的路段；站在那裡用 `block`、`link`、`unblock [編號]`；`clear` 清空 |
 | `cwp_storage` | 每個櫃子屬於哪一區和原因、每種物品的主櫃；`home <種類> <id>`、`decon [<id> \| off <id>]`、`sale [<id> \| off <id>]` |
 | `cwp_home` | 母港：有沒有停靠、誰值班、待辦、母港工作和誰拿著；`cwp_home bring <物品> [數量]` |
+| `cwp_weapons` | 每把武器的分級（平時帶著、留在軍械庫、沒交代不拿、近戰）和原因；`cwp_weapons <關鍵字>` 過濾 |
 | `cwp_carry` | 每個 bot 帶著什麼、誰要；`cwp_carry <名字>` 看一個 bot |
 | `cwp_ready` | 出港前缺什麼：燃料、彈藥、潛水裝備、藥品、維修 |
 | `cwp_perf` | 每個功能花多少伺服器時間 |

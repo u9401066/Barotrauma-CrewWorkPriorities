@@ -47,7 +47,7 @@ from the repository root (Git Bash).
 | --- | --- |
 | `.\inspect.ps1 check` | While you work (one build, a few seconds) |
 | `.\inspect.ps1 update` | When you changed classes or patches on purpose. It rewrites `docs/MODULES.md` and `tools/patchlist.txt`; look at the diff. |
-| `.\inspect.ps1 docs` | When settings, state machines, console tags or `Ref Rn` cites changed. It writes `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md` (`docs -Check` is the hook's DOCGEN); look at the diff. |
+| `.\inspect.ps1 docs` | When settings, state machines, console tags or `Ref Rn` cites changed. It writes `docs/generated/SETTINGS.md`, `MACHINES.md` and `F3-TAGS.md`, and the main menu's settings (`Config/MainMenu.xml`, `Texts/MainMenu/`) (`docs -Check` is the hook's DOCGEN); look at the diff. |
 | `.\inspect.ps1 deadcode [out.md]` | When cleaning up: members with no reference in the server or the client build (a report; a text search cannot prove a shared name unused). |
 | `git add …`, then `sh .githooks/pre-commit` (or `git commit`, which runs it) | **Before saying you're done.** The hook selects its checks from the staged files only and ends with a `PRECOMMIT selected=… results=… ok=… failed=… skipped=…` line; every selected check must pass, and a `skipped` one is reported as skipped. `--dry-run` shows the selection. |
 | `sh .githooks/pre-commit --range <previous tag>..HEAD` | The release gate, after the release commit: the same hook over the version's changed files, e.g. `v2.22.6..HEAD`. It stops when the working tree is not clean and needs `failed=0` and `skipped=0` (in range mode a skipped check counts as failed). |
@@ -109,7 +109,9 @@ a selected run a full pass.
   sort it.
 - **Patches** go through `p.Patch` only. The third argument must be the class that contains the patch methods.
 - **Don't edit generated files by hand:** `docs/MODULES.md`, `tools/patchlist.txt` (`inspect.ps1 update`) and
-  `docs/generated/**` (`inspect.ps1 docs`).
+  `docs/generated/**`, `CrewWorkPriorities/Config/MainMenu.xml` and `Texts/MainMenu/**` (`inspect.ps1 docs`).
+- **`CrewWorkPriorities/ModConfig.xml` names every folder with code** (2.25.0): with that file LuaCs runs only what it names,
+  so a new code folder without its line there never runs (DOCGEN checks it).
 - **Files:** `Type.cs` or `Type.Part.cs`, at most 400 lines. All parts of a class are in one folder, and every class and
   part has a `/// <summary>`.
 - **Languages:** comments and summaries are in English. Console and journal lines are in Traditional Chinese with an

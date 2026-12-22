@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
                 if (!w.Live || w.Bot.Removed || HasTrip(w.Bot)) { continue; }
                 if (n >= ChoreBoard.Cap) { break; }
                 var job = w.Job ??= Made(w);
+                job.About = w.Bot; // 2.25.0: a hand-over's key is the weapon; for whom changes
                 var key = new WorkKey(WorkKind.Job, w.Handover ? w.Gun.ID : w.Bot.ID, (int)ErrandSource.Sidearm);
                 int site = (w.Gun.RootContainer ?? w.Gun).CurrentHull?.ID ?? 0;
                 job.Offer = new WorkOffer(key, w.Label, "Sidearm", LeaseRules.ClassValue(WorkClass.Support), siteHull: w.Ammo ? 0 : site, cls: WorkClass.Support, ttl: 3f,
@@ -96,6 +97,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The look: each armed bot on our sub with no trip under way: its sidearm's ammo to top up, or the best weapon it may
         /// fetch (when nobody ahead of it wants the last ones), or a locked one a crewmate must bring; none at all is said once.
+        /// 2.25.0: one with only a heavier weapon looks for a pistol the same way (<see cref="Seek"/>).
         /// </summary>
         private static void Look(double now)
         {
@@ -106,21 +108,29 @@ namespace CrewWorkPriorities
                 var arm = ArmOf(c);
                 if (arm == null || !ChoreBoard.Able(c) || HasTrip(c) || !Loadout.OnOwnSub(c) || c.Inventory is not CharacterInventory inv) { continue; }
                 var held = Held(c, arm);
-                if (held != null)
+                if (held != null && Wears(c, arm, held))
                 {
+                    noPistol.Remove(c);
                     if (TopUpWanted(c, held, now, out _, out _)) { Mark(ownWants, c, held, ammo: true, handover: false); }
                     continue;
                 }
-                var best = Choose(c, arm, inv, now, out int pool, out int locked);
+                var best = Seek(c, arm, inv, held, now, out bool pistol, out int pool, out int locked);
                 if (best != null && Ahead(c, arm) < pool)
                 {
                     short_.Remove(c);
                     Mark(ownWants, c, best, ammo: false, handover: false);
                     continue;
                 }
-                if (best == null && pool == 0 && locked > 0 && Pockets.FreeAnySlots(inv) > 0 && Ahead(c, arm) == 0 && LockedBest(c, arm, now) is Item weapon)
+                if (best == null && pool == 0 && locked > 0 && Pockets.FreeAnySlots(inv) > 0 && Ahead(c, arm) == 0 && LockedBest(c, arm, now, pistol) is Item weapon)
                 {
                     Mark(handWants, c, weapon, ammo: false, handover: true);
+                    continue;
+                }
+                // 2.25.0: no pistol to be had: what it has is its sidearm.
+                if (held != null)
+                {
+                    if (pool == 0) { NoteNoPistol(c, held, locked); }
+                    if (TopUpWanted(c, held, now, out _, out _)) { Mark(ownWants, c, held, ammo: true, handover: false); }
                     continue;
                 }
                 if (best == null && short_.Add(c))
@@ -149,14 +159,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The best weapon behind a lock this bot can't open (the old hand-over's choice, before its keyholder).</summary>
-        private static Item LockedBest(Character bot, ArmEntry arm, double now)
+        private static Item LockedBest(Character bot, ArmEntry arm, double now, bool pistol)
         {
             Item weapon = null;
             float bestScore = Useless;
             foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
-                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 weapon = item;
@@ -195,8 +205,8 @@ namespace CrewWorkPriorities
             try
             {
                 var held = Held(bot, arm);
-                if (held != null) { TopUp(manager, bot, held, now); }
-                else { Fetch(manager, bot, arm, inv, now); }
+                if (held != null && (w.Ammo || Wears(bot, arm, held))) { TopUp(manager, bot, held, now); }
+                else { Fetch(manager, bot, arm, inv, held, now); }
             }
             finally { grantLease = null; }
             return TripOf(bot) is Job job && job.Lease == lease ? ChoreBoard.Bound(job.Objective, (float)JobTimeout) : null;
@@ -208,7 +218,7 @@ namespace CrewWorkPriorities
             var keyholder = lease.Bot;
             double now = Timing.TotalTime;
             var arm = ArmOf(w.Bot);
-            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !ShipMode.Gate(ShipGate.Sidearm) || Held(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
+            if (keyholder == null || arm == null || HasTrip(w.Bot) || HasTrip(keyholder) || !ShipMode.Gate(ShipGate.Sidearm) || Worn(w.Bot, arm) != null || Armory.IsLocked(w.Gun, keyholder)) { return null; }
             grantLease = lease;
             try { BeginHandover(w.Bot, w.Gun, keyholder, now); }
             finally { grantLease = null; }

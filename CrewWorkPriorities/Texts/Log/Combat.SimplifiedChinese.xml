@@ -11,8 +11,20 @@
   <cwplog.8f4ea616>弹药库存</cwplog.8f4ea616>
   <!-- Combat/Armory/Armory.Arming.cs -->
   <cwplog.b3450fdc>配枪：[0]</cwplog.b3450fdc>
+  <!-- Combat/Armory/Armory.Draw.cs -->
+  <cwplog.2acbf228>开军械库：来得及的人去拿重火力，来不及的先用手枪</cwplog.2acbf228>
+  <cwplog.473602d0>敌船接近</cwplog.473602d0>
+  <cwplog.61e78084>警报解除：[0] 秒没有新状况就把重火力和弹药收回军械库（[1] 把）[2]</cwplog.61e78084>
+  <cwplog.68c402a5>；刚收回又开过，这次多等</cwplog.68c402a5>
+  <cwplog.7f6d3636>哨站遭袭</cwplog.7f6d3636>
+  <cwplog.8498b50b>解除</cwplog.8498b50b>
+  <cwplog.a297af19>只发手枪（&lt;Sidearm heavyfor&gt; 没有这一项）</cwplog.a297af19>
+  <cwplog.a7a76993>[0] → [1]（架上 [2]）</cwplog.a7a76993>
+  <cwplog.c82ace9c>玩家命令迎战</cwplog.c82ace9c>
   <!-- Combat/Armory/Armory.Quartermaster.cs -->
   <cwplog.1ab17c8a>代领：[0] 没能把 [1] 交给 [2]</cwplog.1ab17c8a>
+  <!-- Combat/Armory/Armory.Racks.cs -->
+  <cwplog.c4db23f1>重火力 [0] 把（上膛 [1]）</cwplog.c4db23f1>
   <!-- Combat/Armory/Armory.Returning.cs -->
   <cwplog.080097e9>柜子</cwplog.080097e9>
   <cwplog.a3c55a42>[0] 没有柜子放得下配发的 [1]（[2]）→ 先留在身上，之后收纳再收</cwplog.a3c55a42>
@@ -25,7 +37,6 @@
   <cwplog.26615edf>[0] 没有常备武器：[1]</cwplog.26615edf>
   <cwplog.849242dd>剩下的 [0] 把都在打不开的柜子里（保安/舰长 ID）</cwplog.849242dd>
   <cwplog.d1ad8844>船上没有空着的武器</cwplog.d1ad8844>
-  <cwplog.f4960ac7>背包没有空位</cwplog.f4960ac7>
   <!-- Combat/Armory/Sidearm.Lock.cs -->
   <cwplog.3a49ddcb>坏了</cwplog.3a49ddcb>
   <cwplog.63fe40d3>常备武器</cwplog.63fe40d3>
@@ -33,6 +44,10 @@
   <cwplog.90898cbe>不在身上了</cwplog.90898cbe>
   <cwplog.aa9f276a>不见了</cwplog.aa9f276a>
   <cwplog.e02689ef>船上没有能用的弹药</cwplog.e02689ef>
+  <!-- Combat/Armory/Sidearm.Tier.cs -->
+  <cwplog.1bbefeca>剩下的 [0] 把都在打不开的柜子里</cwplog.1bbefeca>
+  <cwplog.79475372>船上没有空着的手枪</cwplog.79475372>
+  <cwplog.c2e55bef>[0] 平时该带手枪，但[1] → 先留着 [2]（[3]）</cwplog.c2e55bef>
   <!-- Combat/Armory/Sidearm.Trip.cs -->
   <cwplog.b446dea8>[0] 没拿到 [1]（路线不通或被拿走）→ 先找别把</cwplog.b446dea8>
   <!-- Combat/Boarding/BattleDoors.cs -->

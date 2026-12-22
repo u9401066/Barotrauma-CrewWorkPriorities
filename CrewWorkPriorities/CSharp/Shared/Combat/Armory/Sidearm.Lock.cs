@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static float? Usable(Character bot, ArmEntry arm, Item weapon)
         {
-            if (weapon == null || weapon.Removed || weapon.Condition <= 0f || weapon.GetRootInventoryOwner() != bot) { return null; }
+            if (!Weapons.Works(weapon) || weapon.GetRootInventoryOwner() != bot) { return null; }
             bool fetch = Armory.CanFetch(bot);
             if (Armory.Rated(arm, weapon, bot, arm.Ammo, fetch) is float rated && rated > Useless) { return rated; }
             return fetch ? null : Useless;
@@ -54,18 +54,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot's sidearm: the locked one while it serves; else (none yet, or lost, broken, out of ammo) the best usable
-        /// weapon it carries is locked now; null if it carries none.
+        /// weapon it carries is locked now; null if it carries none. 2.25.0: a pistol before anything heavier, so a heavy
+        /// weapon locked for want of one gives way as soon as the bot has a pistol.
         /// </summary>
         private static Item Held(Character bot, ArmEntry arm)
         {
             if (!Settings.Lock)
             {
-                var best = Armory.BestHeld(bot, arm, out float rated);
+                var best = BestWorn(bot, arm, out float rated);
                 return best != null && rated > Useless ? best : null;
             }
             locks.TryGetValue(bot, out var locked);
-            if (locked != null && Usable(bot, arm, locked.Weapon) != null) { return locked.Weapon; }
-            var weapon = Armory.BestHeld(bot, arm, out float score);
+            bool serves = locked != null && Usable(bot, arm, locked.Weapon) != null;
+            if (serves && Wears(bot, arm, locked.Weapon)) { return locked.Weapon; }
+            var weapon = BestWorn(bot, arm, out float score);
+            if (serves && (weapon == null || score <= Useless || !Wears(bot, arm, weapon))) { return locked.Weapon; }
             if (weapon == null || score <= Useless)
             {
                 if (locked != null)
@@ -75,19 +78,21 @@ namespace CrewWorkPriorities
                 }
                 return null;
             }
-            SetLock(bot, weapon, locked == null ? "身上能用的最好一把" : $"{locked.Weapon?.Name} {LostWhy(bot, locked.Weapon)}");
+            SetLock(bot, weapon, locked == null ? "身上能用的最好一把" : serves ? "平時帶手槍" : $"{locked.Weapon?.Name} {LostWhy(bot, locked.Weapon)}");
             return weapon;
         }
 
         private static string LostWhy(Character bot, Item weapon) =>
             weapon == null || weapon.Removed ? "不見了" :
             weapon.GetRootInventoryOwner() != bot ? "不在身上了" :
-            weapon.Condition <= 0f ? "壞了" : "船上沒有能用的彈藥";
+            !Weapons.Works(weapon) ? "壞了" : "船上沒有能用的彈藥";
 
         /// <summary>Locks <paramref name="weapon"/> as the bot's sidearm and claims it on the carry ledger.</summary>
         private static void SetLock(Character bot, Item weapon, string why)
         {
             var old = LockOf(bot);
+            // Never for itself: that counted as a change and let go of the weapon's own claim on the carry ledger.
+            if (old == weapon) { return; }
             locks[bot] = new Locked { Weapon = weapon, Since = Timing.TotalTime };
             if (old != null) { switches++; }
             CarryLedger.Claim(bot, weapon, "常備武器", "鎖定的常備武器", () => LockOf(bot) == weapon && weapon.GetRootInventoryOwner() == bot);
@@ -121,7 +126,7 @@ namespace CrewWorkPriorities
             }
             // Away from the sub the ratings only count what it carries: no change of weapon out there.
             if (!Armory.CanFetch(bot)) { return; }
-            var best = Armory.BestHeld(bot, arm, out float score);
+            var best = BestWorn(bot, arm, out float score);
             if (best == null || best == locked.Weapon || score < lockedScore * (1f + Settings.Margin / 100f))
             {
                 locked.Challenger = null;

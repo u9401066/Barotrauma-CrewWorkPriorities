@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The medicines that are short, the most urgent first: the kit by its counts, and one of anything else a patient
-        /// needs now that a fabricator could make. What a fabricator is making counts as there already.
+        /// needs now that a fabricator could make (2.23.1: what a waiting operation misses too, SurgeryTargets). What a fabricator is making counts as there already.
         /// </summary>
         private static List<Target> Targets(List<Fabricator> fabs)
         {
@@ -243,6 +243,7 @@ namespace CrewWorkPriorities
                 if (list.Any(t => t.Item == id) || !ItemPrefab.Prefabs.TryGet(id, out var prefab) || prefab.FabricationRecipes.Count == 0) { continue; }
                 list.Add(new Target { Item = id, Name = prefab.Name.Value, For = "現在的傷患", Need = 1, Patient = true });
             }
+            SurgeryTargets(list, Timing.TotalTime);
             var stock = MedicalKnowledge.StockOf(list.Select(t => t.Item).ToHashSet());
             foreach (var t in list)
             {

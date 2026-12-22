@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
 #if CLIENT
             // 2.22.3: the pause menu's "CWP 設定" button and window (client only; its patch stays when CWP is disabled).
             SettingsMenu.Register(),
+            // 2.25.0: the same window as a page of the game's own Settings menu, tab Mod Settings.
+            ModSettingsTab.Register(),
 #endif
             // 2.24.0: every player is sent the crew's lines in his own language (the chat's per-receiver hook).
             SpokenLines.Register(),
@@ -47,6 +49,8 @@ namespace CrewWorkPriorities
             // the phase-4 chain, App/Wiring.cs; the mirrors are stepped by their features' writes).
             RecoveryBook.Register(),
             Mirrors.Register(),
+            // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).
+            IdleWatch.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
@@ -106,6 +110,8 @@ namespace CrewWorkPriorities
 
             // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
             Travel.Register(),
+            // 2.23.1: a site's waypoints joined up (for the round only), and off the groups that can't be.
+            RouteMend.Register(),
             Hazards.Register(),
             LevelDangers.Register(),
             Supplies.Register(),
@@ -115,7 +121,11 @@ namespace CrewWorkPriorities
             Unstuck.Register(),
             // 2.22.0.2: an outside edge Unstuck gave up on is avoided by everyone's paths for a while.
             OutsideEdges.Register(),
+            // 2.23.1: our own sub's stretches that keep catching bots, over rounds, and the player's changes (cwp_route).
+            RouteBook.Register(),
             Doorways.Register(),
+            // 2.23.1: where idle bots stand.
+            IdleRooms.Register(),
             // 2.20.6: nothing stored across the sub and our station (its guard runs ahead of storage's by patch priority).
             Ownership.Register(),
             Storage.Register(),
@@ -170,6 +180,7 @@ namespace CrewWorkPriorities
             Passengers.Register(),
             Readiness.Register(),
             Departure.Register(),
+            OutpostHands.Register(),
             HelmWatch.Register(),
             BattleDoors.Register(),
 

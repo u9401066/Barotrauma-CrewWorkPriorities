@@ -159,6 +159,8 @@
   <cwp.setting.runtimefixes.eventhold>出来事の話し手を固定する時間（秒）</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>ポーズメニューの設定ウィンドウ</cwp.setting.runtimefixes.settingsmenu>
   <cwp.setting.runtimefixes.settingsmenu.desc>ポーズメニューの「CWP設定」ボタンと、サーバーでは参加者全員の設定ウィンドウ。次回のゲームまたはサーバーの起動時に有効。cwp_config は引き続き使えます。</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.modsettings>MOD設定タブの設定ウィンドウ</cwp.setting.runtimefixes.modsettings>
+  <cwp.setting.runtimefixes.modsettings.desc>同じウィンドウをゲーム本体の「設定」のMOD設定タブにも出します（ロビーかゲームに入ってから）。次にロビーに入るかゲームを始めたときに有効になります。</cwp.setting.runtimefixes.modsettings.desc>
   <cwp.setting.safetyfixes.modlist>MODリストの確認</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>有効なMODを記録し、前回から見つからなくなったものを赤で知らせます。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>見つからないMODのアイテム</cwp.setting.safetyfixes.unknownitems>
@@ -287,6 +289,12 @@
   <cwp.setting.sidearm.lock>1つの携行武器を持ち続ける</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>ボットは1つの携行武器を持ち続け、なくした、壊れた、弾切れ、または明らかに劣るときだけ替えます。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>替えるのに必要な差（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>平時に持つ武器</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm：拳銃だけ。ライフル、ショットガン、サブマシンガンは必要になるまで武器庫に置きます。best：いつも一番良い武器。</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>重火器を持ち出す場面</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>カンマで区切ります：boarding（敵が艦内に侵入）、station（基地が襲撃された）、escort（同行や艦外への出撃）、enemy（敵艦が接近）。戦闘の指示があれば必ず持ち出します。</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>警備員は平時も重火器</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>オン：警備員は平時もライフル級の武器を持ち、ほかの人は上の設定に従います。</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>有効</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>戦闘時のドア閉鎖のオン・オフ。</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>ハッチも閉める</cwp.setting.battledoors.hatches>
@@ -634,6 +642,10 @@
   <cwp.setting.sites.holdsteer.desc>バニラが探索地点に入る道を見つけられない間、CWPがプレイヤーの通った道に沿って誘導し続けます。</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>探索地点のドアを外から開ける</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>入る途中にある探索地点の閉じたドアを、外から開けます。</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>探索先の経路点をつなぐ</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>探索先で行き止まりになっている経路点を残りの経路点につなぎます。このラウンドの間だけです。</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>道のない場所から抜け出す</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>探索先で道がないとき、ボットは孤立した経路点を使わず、先導者のはしごや飛び降りについて行き、理由は一度だけ言います。</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>衣服の防御を修正</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>他のMODで、間違った項目に書かれた防具の防御やスキルボーナスを直します。</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>消火器の効果を修正</cwp.setting.contentfixes.extinguisher>
@@ -968,6 +980,8 @@
   <cwp.setting.doorways.closebehind.desc>最後に通ったボットが閉めます。</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>閉めるまでの時間（秒）</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>優先度</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>手の空いた乗組員を分散</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>手の空いたボットは、同じく手の空いた仲間が少ない部屋を選び、出入り口やはしごの上に立ちません。</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>有効</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>艦が動いているときにあなたが舵を離れると、自動操縦が位置を維持し、ボットが舵を取ります。</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>優先度</cwp.setting.helm.priority>
@@ -994,6 +1008,8 @@
   <cwp.setting.selfrescue.clearitems.desc>道をふさいでいる物を運び出します。</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>少し動かす</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>最後の手段：近くにいるとき、ボットを次の経路地点に置きます。</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>引っかかりやすい区間を記憶</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>自分の艦でボットがよく引っかかる区間は、ラウンドをまたいで遠回り扱いになります。cwp_route で変更できます。艦のファイルは変更しません。</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>有効</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>ボットは近道をし、曲線を描いて泳ぎます。歩きと泳ぎを何度も切り替えません。</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>有効</cwp.setting.teamwork.enabled>
@@ -1086,13 +1102,13 @@
   <cwp.setting.carefixes.cutinarrest>原因を治す手術なら心肺蘇生中でも行う</cwp.setting.carefixes.cutinarrest>
   <cwp.setting.carefixes.cutinarrest.desc>心停止や呼吸停止のとき、患者がいるその場での緊急手術を続けるのは、別の人（ボットかプレイヤー）が心肺蘇生をしているかAutoPulseが動いていて、その手術が停止の原因（心タンポナーデ、気胸）を治すものである場合だけです。手元に胸腔穿刺針があれば、切開の前に刺します。切開した後は、心停止のときだけ中止します（手術中に始まった呼吸停止では中止しません）。ショックによる中止はそのままです。オフ：一番腕のいい医者が心肺蘇生をし、手術は待ちます。</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>手術器具の場所を空ける</cwp.setting.carefixes.makeroom>
-  <cwp.setting.carefixes.makeroom.desc>空きスロットのない執刀医は、まず手術キットを使います。なければ、持ち主がなく計画に不要な物をポケットか近くのキャビネットにしまい、最後の手段としてだけ、持ち主がなく重要でない物を1つ落とします（武器、潜水装備、他の人やプレイヤーの物、計画に必要な器具は決して落としません）。器具を何度も入れ替えることがなくなります。オフ：バニラの入れ替え。</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.makeroom.desc>空きスロットのない執刀医は、まず手術キットを使います。なければ、手術で最も要らない物（この患者に使わない薬も含む）を袋か手の届くキャビネットにしまい、最後の手段としてだけ床に置きます（武器、潜水装備、プレイヤーの物、計画に必要な器具は決して動かしません）。しまえる物がなければ、器具を患者のそばに置いてそこから使います。オフ：バニラの入れ替え。</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>命に関わるときは手術台を準備</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>治療計画が命に関わる患者がいる間は、平時でなくても、できれば助手が手術台を準備します。オフ：平時だけ。</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.propofol>アヘン系薬物が使えない手術にプロポフォール</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>Neurotraumaがある場合、アヘン系薬物を使えないか、患者がアヘン過剰摂取に近いとき、手術の麻酔にプロポフォールを使います。危険性（Neurotrauma 2.1.1、おおよそ）：効いている間は1回ごとに呼吸が遅くなり、麻酔で血圧が最大15下がり、副作用の判定で吐血、発作、心室細動、精神病が起こることがあります。アヘン系薬物でも呼吸は遅くなります。オフ：アヘン系薬物だけ。</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>不足した手術用品を製作</cwp.setting.carefixes.surgerycraft>
-  <cwp.setting.carefixes.surgerycraft.desc>レシピのある物が足りずに手術を始められないとき、危機中の製作に回します。手術台に入れる物が艦内にないときは、備蓄台帳の手術用品に加えます。ドッキングの向こう側にある物は、作らずに運びます。「危機中に不足薬を製作」が必要。オフ：伝えるだけ。</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.surgerycraft.desc>レシピのある物が足りずに手術を始められないとき、危機中の製作に回します（急がない手術は平時の医療品製作へ）。手術台に入れる物が艦内にないときは、備蓄台帳の手術用品に加えます。ドッキングの向こう側にある物は、作らずに運びます。「危機中に不足薬を製作」が必要。オフ：伝えるだけ。</cwp.setting.carefixes.surgerycraft.desc>
   <cwp.setting.carefixes.clinic>前哨基地の診療所の助言</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>艦内で治療できないけがを治せる診療所のある前哨基地にドッキング中、誰の、どんなけがか、おおよその価格を、医者が1回伝えます。ボットはお金を使いません。支払うかどうかはあなた次第です。オフ：診療所の助言なし。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>デウシジンは大量失血だけに</cwp.setting.carefixes.deusizine>
@@ -1221,6 +1237,7 @@
   <cwp.choice.auto>自動</cwp.choice.auto>
   <cwp.choice.cabinet>キャビネット</cwp.choice.cabinet>
   <cwp.choice.care>完全な手当て</cwp.choice.care>
+  <cwp.choice.best>一番良い武器</cwp.choice.best>
   <cwp.choice.changes>変化のみ</cwp.choice.changes>
   <cwp.choice.contact>接触時</cwp.choice.contact>
   <cwp.choice.critical>危険時のみ</cwp.choice.critical>
@@ -1240,6 +1257,7 @@
   <cwp.choice.report>報告のみ</cwp.choice.report>
   <cwp.choice.safe>安全な物</cwp.choice.safe>
   <cwp.choice.shadow>計算だけ</cwp.choice.shadow>
+  <cwp.choice.sidearm>拳銃</cwp.choice.sidearm>
   <cwp.choice.skill>スキルに従う</cwp.choice.skill>
   <cwp.choice.spent>使い切った物</cwp.choice.spent>
   <cwp.choice.unconscious>意識のない人</cwp.choice.unconscious>
@@ -1264,4 +1282,14 @@
   <cwp.section.consent>手術の同意</cwp.section.consent>
   <cwp.tab.choices>あなたの判断</cwp.tab.choices>
   <cwp.choice.lie>ベッドのそばなら同意</cwp.choice.lie>
+  <cwp.setting.stockfixes.assign>プレイヤーが指定するキャビネット</cwp.setting.stockfixes.assign>
+  <cwp.setting.stockfixes.assign.desc>キャビネットを開いて「!cabinet weapons」と打つ（またはこのタブの一番上の行を使う）と、その種類を優先して入れ、ほかの物は最後に回し、時間があれば運び出します。「!cabinet」で何用かを確認、「!cabinet forget」で取り消し、「!cabinet list」と「!cabinet wrong」で指定したキャビネットと場所違いの物を表示。艦と一緒に保存されます。オフ：このコマンドは普通のチャットになります。</cwp.setting.stockfixes.assign.desc>
+  <cwp.setting.stockfixes.armorykey>武器は鍵を持つ人から</cwp.setting.stockfixes.armorykey>
+  <cwp.setting.stockfixes.armorykey.desc>落ちている武器・弾薬・爆発物は、武器庫のキャビネットを開けられる人が片付けます。3分間誰も来なければ、ほかのキャビネットを開けられる人が行います。条件が同じなら、武装した乗組員が最も多く開けられるキャビネットに入れます。オフ：入るキャビネットをどれか開けられる人なら誰でも。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.stockfixes.seakeep>航海中に残す素材の数</cwp.setting.stockfixes.seakeep>
+  <cwp.setting.stockfixes.seakeep.desc>航海中に備蓄のための製作をするとき、修理・医者・自分の製作のために各素材をこの数だけ残します。命に関わる備蓄、溶接燃料、燃料棒には制限がなく、母港にドッキング中も制限しません。0：制限なし。</cwp.setting.stockfixes.seakeep.desc>
+  <cwp.setting.boardfixes.idlewalk>手が空いていれば遠くの雑務も行う</cwp.setting.boardfixes.idlewalk>
+  <cwp.setting.boardfixes.idlewalk.desc>手の空いたボットは、歩いて3分以内の雑務も引き受けます。より近い人やより大事な仕事が優先です。オフ：歩く手間のほうが大きい雑務は放置します（最も小さい雑務で約30秒）。</cwp.setting.boardfixes.idlewalk.desc>
+  <cwp.setting.homefixes.outposthands>艦に仕事があれば戻る</cwp.setting.homefixes.outposthands>
+  <cwp.setting.homefixes.outposthands.desc>他所の前哨基地にドッキング中、乗組員が上陸していて艦に手つかずの仕事があるとき、手の空いたボットが2人まで艦に戻ります。オフ：出港前の招集まで上陸したまま。</cwp.setting.homefixes.outposthands.desc>
 </infotexts>

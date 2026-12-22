@@ -336,19 +336,8 @@ namespace CrewWorkPriorities
         /// <summary>Another bot is already taking it somewhere (vanilla cleanup, a move, a tidy trip).</summary>
         private static bool Carried(Item item)
         {
-            foreach (var c in Character.CharacterList)
-            {
-                if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }
-                foreach (var o in ai.ObjectiveManager.Objectives)
-                {
-                    foreach (var sub in o.GetSubObjectivesRecursive(includingSelf: true))
-                    {
-                        if (sub is AIObjectiveCleanupItem cleanup && cleanup.item == item) { return true; }
-                        if (sub is AIObjectiveMoveItem move && move.TargetItem == item) { return true; }
-                    }
-                }
-            }
-            return false;
+            FillCarried();
+            return carriedNow.Contains(item);
         }
 
         public static string Summary()

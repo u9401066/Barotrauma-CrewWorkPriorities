@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
             Check("設定選單 每一段設定都有分頁", SchemaLayout.Unmapped.Count == 0, $"沒有分頁：{string.Join("、", SchemaLayout.Unmapped)}");
             var unknown = SettingsPresets.Names.SelectMany(SettingsPresets.UnknownKeys).Select(k => $"設定選單：預設組合 {k}").ToList();
             Sweep("設定選單 預設組合只寫認得的設定", unknown, SettingsPresets.Names.Length, "個預設組合");
+            // 2.25.0 S1: Config/MainMenu.xml (made offline by tools/mainmenu.py) against the schema and the shipped values of this game.
+            Sweep("設定選單 主選單的設定和出廠值一致", MainMenuStore.Stale().Select(k => $"設定選單：主選單 {k}").ToList(), MainMenuStore.Count, "項設定");
             var snapshot = SettingsService.State(true);
             SettingsValuesSmoke(snapshot);
             SettingsAccessSmoke();

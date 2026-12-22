@@ -27,4 +27,47 @@
   <cwpline.storage.zone.airlock>шлюз</cwpline.storage.zone.airlock>
   <cwpline.storage.zone.armory>арсенал</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>грузовой отсек</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>Поблизости руды не видно. Появится — займусь.</cwpline.mine.none>
+  <cwpline.mine.taken>Из них кто-то другой забрал: [n].</cwpline.mine.taken>
+  <cwpline.storage.kind.medicine>лекарства</cwpline.storage.kind.medicine>
+  <cwpline.storage.kind.medicaldevice>медицинские приборы</cwpline.storage.kind.medicaldevice>
+  <cwpline.storage.kind.diving>водолазное снаряжение и кислород</cwpline.storage.kind.diving>
+  <cwpline.storage.kind.reactorfuel>топливные стержни</cwpline.storage.kind.reactorfuel>
+  <cwpline.storage.kind.battery>аккумуляторы</cwpline.storage.kind.battery>
+  <cwpline.storage.kind.weapon>оружие</cwpline.storage.kind.weapon>
+  <cwpline.storage.kind.ammo>боеприпасы</cwpline.storage.kind.ammo>
+  <cwpline.storage.kind.explosive>взрывчатка</cwpline.storage.kind.explosive>
+  <cwpline.storage.kind.tool>инструменты</cwpline.storage.kind.tool>
+  <cwpline.storage.kind.weldingfuel>сварочное топливо</cwpline.storage.kind.weldingfuel>
+  <cwpline.storage.kind.material>материалы</cwpline.storage.kind.material>
+  <cwpline.storage.kind.salvage>трофеи</cwpline.storage.kind.salvage>
+  <cwpline.storage.kind.food>еда и растения</cwpline.storage.kind.food>
+  <cwpline.storage.kind.parts>детали</cwpline.storage.kind.parts>
+  <cwpline.storage.kind.other>прочее</cwpline.storage.kind.other>
+  <cwpline.storage.cab.set>[cabinet] ([room]) теперь для этого: [kinds].</cwpline.storage.cab.set>
+  <cwpline.storage.cab.carryout>Внутри лежит другое, предметов: [n]. Вынесем, когда будет время.</cwpline.storage.cab.carryout>
+  <cwpline.storage.cab.nokey>Никто из нас не может его открыть, так что складывать придется тебе.</cwpline.storage.cab.nokey>
+  <cwpline.storage.cab.cant>[cabinet]: сюда не помещается [kinds].</cwpline.storage.cab.cant>
+  <cwpline.storage.cab.forgot>[cabinet] ([room]): назначение снято, пользуемся как обычно.</cwpline.storage.cab.forgot>
+  <cwpline.storage.cab.notset>[cabinet] ([room]): назначения и не было.</cwpline.storage.cab.notset>
+  <cwpline.storage.cab.free>[cabinet] ([room]): назначения нет.</cwpline.storage.cab.free>
+  <cwpline.storage.cab.yours>[cabinet] ([room]): по вашему указанию для этого: [kinds].</cwpline.storage.cab.yours>
+  <cwpline.storage.cab.ours>[cabinet] ([room]): мы сами выбрали его для этого: [kinds].</cwpline.storage.cab.ours>
+  <cwpline.storage.cab.wrong>Не на месте: [items].</cwpline.storage.cab.wrong>
+  <cwpline.storage.cab.how>Назначить: !cabinet weapons (можно несколько видов); !cabinet forget; !cabinet list; !cabinet wrong. Виды: [kinds].</cwpline.storage.cab.how>
+  <cwpline.storage.cab.unknown>Не знаю, что такое «[word]». Виды: [kinds].</cwpline.storage.cab.unknown>
+  <cwpline.storage.cab.none>Сначала открой этот шкаф или встань рядом с ним.</cwpline.storage.cab.none>
+  <cwpline.storage.cab.two>Здесь не один шкаф. Открой нужный и повтори.</cwpline.storage.cab.two>
+  <cwpline.storage.cab.notours>[cabinet]: это не шкаф нашей подлодки или нашей станции.</cwpline.storage.cab.notours>
+  <cwpline.storage.cab.crate>[cabinet]: это ящик, его переносят с места на место, назначить нельзя.</cwpline.storage.cab.crate>
+  <cwpline.storage.cab.special>[cabinet]: здесь уже вещи на продажу или ящик для разборки.</cwpline.storage.cab.special>
+  <cwpline.storage.cab.off>Хранение по зонам выключено, назначение ничего не даст.</cwpline.storage.cab.off>
+  <cwpline.storage.cab.list>Назначенные шкафы:</cwpline.storage.cab.list>
+  <cwpline.storage.cab.listnone>Назначенных шкафов пока нет. Открой любой и напиши «!cabinet weapons».</cwpline.storage.cab.listnone>
+  <cwpline.storage.cab.row>[cabinet] ([room]): [what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.wrongall>Не на месте (перенесем, когда будет время):</cwpline.storage.cab.wrongall>
+  <cwpline.storage.cab.clean>Все лежит на своих местах.</cwpline.storage.cab.clean>
+  <cwpline.storage.cab.more>И еще шкафов: [n].</cwpline.storage.cab.more>
+  <cwpline.storage.locked>Никто из нас не может открыть [cabinet] ([room]), и некуда положить [item].</cwpline.storage.locked>
+  <cwpline.storage.locked.few>[cabinet] ([room]): открыть может лишь столько наших: [n]. При нападении остальные не достанут оружие. Снимите замок или назначьте для оружия шкаф без замка.</cwpline.storage.locked.few>
 </infotexts>

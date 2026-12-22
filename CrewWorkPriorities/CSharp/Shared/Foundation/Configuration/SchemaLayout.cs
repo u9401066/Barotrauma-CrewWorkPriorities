@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         {
             "safetyfixes.*", "runtimefixes.logtiers", "runtimefixes.logfile", "runtimefixes.speechcaps", "runtimefixes.usersettings",
             "runtimefixes.snapshot", "runtimefixes.settingsmenu", "boardfixes.record", "shipfixes.starvedwhy",
+            // 2.25.0 S1: the settings window in the game's Settings menu, as settingsmenu.
+            "runtimefixes.modsettings",
             // 2.22.4 (SPEC-2.22.4 §8): the unsampled patch timing is a diagnostic.
             "runtimefixes.patchclock",
             // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): the host-side consumption file is upkeep of the host's disk, not an older path.
@@ -113,6 +115,9 @@ namespace CrewWorkPriorities
             // 2.23.0 (K2): the station's defence and the check of the order of answers are new behaviour (false: vanilla's fights, no
             // check). HomeFixes' Logistics tab; both apply at once (read each second).
             "homefixes.stationdefence", "homefixes.responseorder",
+            // 2.25.0 (W2, W3): the cabinets players set, the armory's key holders first, an idle bot's longer walk and the hands sent back
+            // aboard from an outpost are new behaviour (false: none of their code runs). Their sections' tabs; read at use time.
+            "stockfixes.assign", "stockfixes.armorykey", "boardfixes.idlewalk", "homefixes.outposthands",
         };
 
         /// <summary>
@@ -121,7 +126,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly HashSet<string> nextLaunch = new HashSet<string>(StringComparer.Ordinal)
         {
-            "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu",
+            "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu", "runtimefixes.modsettings",
         };
 
         /// <summary>

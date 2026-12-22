@@ -152,7 +152,8 @@ namespace CrewWorkPriorities
                 {
                     if (room <= 0 || open >= Settings.MaxJobs) { break; }
                     claimed ??= Fabrication.ClaimedItems();
-                    if (!Free(item, now, claimed)) { continue; }
+                    // 2.25.0: one nobody of ours can put away (locked cabinets) is no job (as the ledger's moves and the floor sweep).
+                    if (!Free(item, now, claimed) || !Storage.AnyoneMayPut(item, now)) { continue; }
                     if (OfferMove(t, item, value, draw: false)) { room--; open++; }
                 }
                 foreach (var item in row.Spares)
@@ -187,7 +188,8 @@ namespace CrewWorkPriorities
                 Draw = draw,
             };
             string label = draw ? $"從哨站拿{item.Name}補{t.Label}" : $"把{item.Name}收好補{t.Label}";
-            return Offer(job, label, value, item.CurrentHull, draw ? HomePlace.Station : HomePlace.Sub, null, bot => StartMove(job, bot), null,
+            return Offer(job, label, value, item.CurrentHull, draw ? HomePlace.Station : HomePlace.Sub,
+                draw ? null : bot => Storage.MayPut(bot, item, Timing.TotalTime) ? HullChart.Seconds(bot, item.CurrentHull) : float.PositiveInfinity, bot => StartMove(job, bot), null,
                 () => !item.Removed && (job.Bot != null ? item.GetRootInventoryOwner() == job.Bot || Waiting(job) : Waiting(job) && RowOpen(t.Key)));
         }
 

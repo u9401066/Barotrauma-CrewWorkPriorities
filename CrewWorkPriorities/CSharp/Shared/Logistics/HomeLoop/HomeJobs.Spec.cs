@@ -80,6 +80,19 @@ namespace CrewWorkPriorities
             return float.IsNaN(seconds) ? float.PositiveInfinity : Math.Max(0f, seconds) + extra;
         }
 
+        /// <summary>2.25.0 (W3): why <see cref="Cost"/> is infinite for this bot, in words (null: not a home job, or no reason but the walk or the job's own).</summary>
+        internal static string WhyNoCost(Character bot, WorkOffer offer)
+        {
+            var job = Of(offer.Key);
+            if (job == null || bot == null) { return null; }
+            if (job.Place == HomePlace.Station && offer.Key.Kind != WorkKind.Deliver)
+            {
+                if (SubWatch.IsWatch(bot)) { return "留船值班"; }
+                if (HomeScope.Station != null && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) is string gate) { return "哨站先不派：" + gate; }
+            }
+            return OnHomeErrand(bot) ? "在做別的家務" : "做不到或到不了";
+        }
+
         /// <summary>The bot holds a 2.20.7 home errand's lease (rule 3 of the cost).</summary>
         internal static bool OnHomeErrand(Character bot)
         {

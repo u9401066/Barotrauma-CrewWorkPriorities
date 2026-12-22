@@ -251,11 +251,11 @@ namespace CrewWorkPriorities
             return sb.ToString().Replace("encoding=\"utf-16\"", "encoding=\"utf-8\"");
         }
 
-        /// <summary>Writes a file through a temp file and a replace, so a crash never leaves half a file (also schema.json).</summary>
+        /// <summary>Writes a file (its folder made when missing) through a temp file and a replace, so a crash never leaves half a file (also schema.json and, 2.25.0, the main menu's copy).</summary>
         public static void WriteText(string file, string text)
         {
             string temp = file + ".tmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
             File.WriteAllText(temp, text, new UTF8Encoding(false));
             if (File.Exists(file)) { File.Replace(temp, file, null); }
             else { File.Move(temp, file); }

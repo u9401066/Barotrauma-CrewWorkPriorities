@@ -36,5 +36,10 @@ namespace CrewWorkPriorities
         /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch).
         /// </summary>
         public static readonly Switch SettingsMenu = Add("RuntimeFixes", "settingsmenu", true, "暫停選單的設定視窗");
+        /// <summary>
+        /// modsettings (2.25.0 S1): the same window as a page of the game's own Settings menu, tab Mod Settings, on this machine
+        /// (read when LuaCs loads CWP: entering a lobby or starting a game). Off: CWP isn't in that tab's list.
+        /// </summary>
+        public static readonly Switch ModSettings = Add("RuntimeFixes", "modsettings", true, "模組設定分頁的設定視窗");
     }
 }

@@ -27,4 +27,47 @@
   <cwpline.storage.zone.airlock>出入口</cwpline.storage.zone.airlock>
   <cwpline.storage.zone.armory>軍械</cwpline.storage.zone.armory>
   <cwpline.storage.zone.cargo>貨艙</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>附近沒有看到礦，有的話我再去採。</cwpline.mine.none>
+  <cwpline.mine.taken>其中 [n] 個別人拿走了。</cwpline.mine.taken>
+  <cwpline.storage.kind.medicine>藥品</cwpline.storage.kind.medicine>
+  <cwpline.storage.kind.medicaldevice>醫療器材</cwpline.storage.kind.medicaldevice>
+  <cwpline.storage.kind.diving>潛水裝備與氧氣</cwpline.storage.kind.diving>
+  <cwpline.storage.kind.reactorfuel>燃料棒</cwpline.storage.kind.reactorfuel>
+  <cwpline.storage.kind.battery>電池</cwpline.storage.kind.battery>
+  <cwpline.storage.kind.weapon>武器</cwpline.storage.kind.weapon>
+  <cwpline.storage.kind.ammo>彈藥</cwpline.storage.kind.ammo>
+  <cwpline.storage.kind.explosive>炸藥</cwpline.storage.kind.explosive>
+  <cwpline.storage.kind.tool>工具</cwpline.storage.kind.tool>
+  <cwpline.storage.kind.weldingfuel>焊接燃料</cwpline.storage.kind.weldingfuel>
+  <cwpline.storage.kind.material>原料</cwpline.storage.kind.material>
+  <cwpline.storage.kind.salvage>戰利品</cwpline.storage.kind.salvage>
+  <cwpline.storage.kind.food>食物與植物</cwpline.storage.kind.food>
+  <cwpline.storage.kind.parts>零件</cwpline.storage.kind.parts>
+  <cwpline.storage.kind.other>其他</cwpline.storage.kind.other>
+  <cwpline.storage.cab.set>[cabinet]（[room]）現在放[kinds]。</cwpline.storage.cab.set>
+  <cwpline.storage.cab.carryout>裡面有 [n] 件不是，有空會搬走。</cwpline.storage.cab.carryout>
+  <cwpline.storage.cab.nokey>我們沒有人打得開它，東西還是要你自己放。</cwpline.storage.cab.nokey>
+  <cwpline.storage.cab.cant>[cabinet] 放不下[kinds]。</cwpline.storage.cab.cant>
+  <cwpline.storage.cab.forgot>[cabinet]（[room]）不指定了，照平常收。</cwpline.storage.cab.forgot>
+  <cwpline.storage.cab.notset>[cabinet]（[room]）本來就沒有指定。</cwpline.storage.cab.notset>
+  <cwpline.storage.cab.free>[cabinet]（[room]）沒有指定放什麼。</cwpline.storage.cab.free>
+  <cwpline.storage.cab.yours>[cabinet]（[room]）：你們指定放[kinds]。</cwpline.storage.cab.yours>
+  <cwpline.storage.cab.ours>[cabinet]（[room]）：船員自己拿來放[kinds]。</cwpline.storage.cab.ours>
+  <cwpline.storage.cab.wrong>放錯的：[items]。</cwpline.storage.cab.wrong>
+  <cwpline.storage.cab.how>指定：!櫃子 武器（可以寫幾種）；!櫃子 忘掉；!櫃子 清單；!櫃子 放錯。可以放：[kinds]。</cwpline.storage.cab.how>
+  <cwpline.storage.cab.unknown>不認得「[word]」。可以放：[kinds]。</cwpline.storage.cab.unknown>
+  <cwpline.storage.cab.none>先打開那個櫃子，或站到它旁邊再說。</cwpline.storage.cab.none>
+  <cwpline.storage.cab.two>旁邊不只一個櫃子，先打開你要的那一個再說。</cwpline.storage.cab.two>
+  <cwpline.storage.cab.notours>[cabinet] 不是我們船上或自己哨站的櫃子。</cwpline.storage.cab.notours>
+  <cwpline.storage.cab.crate>[cabinet] 是箱子，會被搬來搬去，不能指定。</cwpline.storage.cab.crate>
+  <cwpline.storage.cab.special>[cabinet] 已經是待售櫃或拆解箱了。</cwpline.storage.cab.special>
+  <cwpline.storage.cab.off>分區收納關著，指定了也沒有用。</cwpline.storage.cab.off>
+  <cwpline.storage.cab.list>指定過的櫃子：</cwpline.storage.cab.list>
+  <cwpline.storage.cab.listnone>還沒有指定過櫃子。打開一個櫃子，說「!櫃子 武器」就行。</cwpline.storage.cab.listnone>
+  <cwpline.storage.cab.row>[cabinet]（[room]）：[what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.wrongall>放錯地方的（有空會搬）：</cwpline.storage.cab.wrongall>
+  <cwpline.storage.cab.clean>沒有放錯地方的東西。</cwpline.storage.cab.clean>
+  <cwpline.storage.cab.more>還有 [n] 個櫃子。</cwpline.storage.cab.more>
+  <cwpline.storage.locked>[cabinet]（[room]）我們沒有人打得開，[item]沒地方放。</cwpline.storage.locked>
+  <cwpline.storage.locked.few>[cabinet]（[room]）只有我們 [n] 個人打得開，敵人來時其他人拿不到裡面的武器。把它解鎖，或指定一個沒上鎖的櫃子放武器。</cwpline.storage.locked.few>
 </infotexts>

@@ -353,6 +353,14 @@
   <!-- Logistics/Storage/FloorSweep.cs -->
   <cwplog.03ef5e15>in the way ([0])</cwplog.03ef5e15>
   <cwplog.98f13960>floor patrol</cwplog.98f13960>
+  <!-- Logistics/Storage/Storage.Access.cs -->
+  <cwplog.251a1310>locked or needs a certain ID card</cwplog.251a1310>
+  <cwplog.43c7de51>set to be ignored</cwplog.43c7de51>
+  <cwplog.b8a10800> and others, [0] in all</cwplog.b8a10800>
+  <cwplog.e5e2cd63>[0] has cabinets with room for [1], but no bot can open one: [2][3] → let the crew open it or make room in another; nobody is sent for now (another look in [4] minutes or when one can be opened)</cwplog.e5e2cd63>
+  <!-- Logistics/Storage/Storage.Assign.cs -->
+  <cwplog.e59d59af>a player set [0] for [1] ([2]; [3] things in it are something else and get carried out when there's time)</cwplog.e59d59af>
+  <cwplog.f3aaaebf>a player took back what [0] ([1]) is for → used as usual</cwplog.f3aaaebf>
   <!-- Logistics/Storage/Storage.Board.cs -->
   <cwplog.e04c731d>for-sale cabinet</cwplog.e04c731d>
   <!-- Logistics/Storage/Storage.Capacity.cs -->
@@ -403,6 +411,8 @@
   <cwplog.f9dcdf54>the old one has been full for [0] minutes</cwplog.f9dcdf54>
   <!-- Logistics/Storage/Storage.Plan.cs -->
   <cwplog.7bc8fc04>Main cabinet: there were two for [0] ([1]), keeping [2], [3] is no longer one</cwplog.7bc8fc04>
+  <!-- Logistics/Storage/Storage.Reach.cs -->
+  <cwplog.654b5163>the armory cabinets of [0] with room are all locked: only [3]/[4] bots that can shoot can open [1] @ [2] → in an attack the others can't get the weapons out; let the crew open it, or set an unlocked cabinet for weapons (!cabinet weapons)</cwplog.654b5163>
   <!-- Logistics/Storage/Storage.Reshelving.cs -->
   <cwplog.62a442f8>Making room: [0] takes the full [1] from [2] to [3] ([4]) so an empty one can go there</cwplog.62a442f8>
   <cwplog.72d36e99>Putting back: [0] moves [1] (belongs in [2]) from [3] ([4]) to [5] ([6], [7])</cwplog.72d36e99>

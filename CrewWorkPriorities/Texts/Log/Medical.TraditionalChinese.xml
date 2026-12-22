@@ -283,6 +283,8 @@
   <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
   <cwplog.3f1e6ae7>沒有物品 [0]</cwplog.3f1e6ae7>
   <cwplog.cd04c376>[0] 拆了 [1]，但沒看到 [2]（被拿走了，或拆不出來）→ 這一趟不再拆這種，[3] [4] 秒後再試</cwplog.cd04c376>
+  <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
+  <cwplog.afd22bdc>手術缺 [0]（[1]；船上兩側能用的不夠）→ 有配方，排進醫療用品製作</cwplog.afd22bdc>
   <!-- Medical/Supplies/MedicalCrafting.cs -->
   <cwplog.035475ac>[0] 沒做出來（製造被取消或材料被拿走），[1] 秒後再試</cwplog.035475ac>
   <cwplog.113dbecb>醫療用品製作</cwplog.113dbecb>
@@ -316,10 +318,16 @@
   <cwplog.8119d189>問 [0] 同不同意開刀：[1]（[2] 分鐘內有效[3]）</cwplog.8119d189>
   <cwplog.cc79c369>[0] 同意開刀：[1]（[2] 分鐘內、只算這次）</cwplog.cc79c369>
   <!-- Medical/Surgery/Surgery.Fetch.cs -->
+  <cwplog.12c79d09>沒帶手術包</cwplog.12c79d09>
+  <cwplog.22e8a762>去拿 [0] [1] 次，拿到的都不是它</cwplog.22e8a762>
   <cwplog.53d66342>沒拿到 [0]</cwplog.53d66342>
   <cwplog.58aae2cf>拿不到 [0]（換了 [1] 次）</cwplog.58aae2cf>
-  <cwplog.d993fb18>[0] 拿 [1] 時把要用的 [2] 擠掉了 → 之後先騰位置、先拿手術包（第 [3] 次；&lt;CareFixes makeroom&gt;）</cwplog.d993fb18>
+  <cwplog.9a1af743>（再一個）</cwplog.9a1af743>
+  <cwplog.b6d359fc>[0] 替 [1] 開刀前還缺：[2]（一次列出；[3]）</cwplog.b6d359fc>
+  <cwplog.dc990e68>；先騰位置：[0]</cwplog.dc990e68>
+  <cwplog.e16c0aad>[0] 去拿 [1] #[2]（[3][4][5]）</cwplog.e16c0aad>
   <cwplog.ed2325a1>[0] 去拿 [1] #[2]，拿到的卻不是它（它在 [3]）</cwplog.ed2325a1>
+  <cwplog.f3ac2f10>帶著手術包</cwplog.f3ac2f10>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwplog.0390954c>[0]（[1]）沒有給 [2]（設定、電源或模組不同？）→ 10 分鐘內不用</cwplog.0390954c>
   <cwplog.2f668a10>走了 [0] 秒還沒到（預計 [1] 秒）</cwplog.2f668a10>
@@ -329,6 +337,12 @@
   <cwplog.d041338b>在做[0]（和 [1] 無關），放開 [2]</cwplog.d041338b>
   <cwplog.da93f7e0>放下 [0]：開刀中的病人不能拖走</cwplog.da93f7e0>
   <cwplog.e82eedf3>[0] 離開了病床範圍（[1] px），再拖回去</cwplog.e82eedf3>
+  <!-- Medical/Surgery/Surgery.Laid.cs -->
+  <cwplog.7f744304>身上沒有空位放 [0]，也沒有可以放下的東西</cwplog.7f744304>
+  <cwplog.e20880bc>[0] 要用的器械被擠掉 [1] 次 → 不再換來換去，把器械放到 [2] 旁邊用</cwplog.e20880bc>
+  <cwplog.f1a0721f>身上放不下要用的器械（互相擠掉 [0] 次）</cwplog.f1a0721f>
+  <cwplog.fd198626>[0] 拿 [1] 時把要用的 [2] 擠掉了 → 之後先騰位置、先拿手術包（&lt;CareFixes makeroom&gt;）</cwplog.fd198626>
+  <cwplog.fd3ab865>[0] 身上沒有空位 → 把 [1] 放在 [2] 旁邊，從那裡拿來用（&lt;CareFixes makeroom&gt;）</cwplog.fd3ab865>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwplog.5a234d38>醫官一直在忙別的</cwplog.5a234d38>
   <cwplog.af62e11b>開刀交給原版（工作板的工作沒開：關、影子模式或本回合交給原版）：[0] 倒下了，bot 不會替他排開刀</cwplog.af62e11b>
@@ -353,6 +367,14 @@
   <cwplog.79d3acee>[0] 不開刀：[1]</cwplog.79d3acee>
   <!-- Medical/Surgery/Surgery.Promise.cs -->
   <cwplog.b599fca1>[0] 說了「[1]」，[2] 在病床旁 [3] 秒，沒開始也沒說原因</cwplog.b599fca1>
+  <!-- Medical/Surgery/Surgery.Room.cs -->
+  <cwplog.1b8f5f4c>[0] 不拿 [1]：會把手上要用的 [2] 擠掉（[3]；&lt;CareFixes makeroom&gt;）</cwplog.1b8f5f4c>
+  <cwplog.40a83a3a>把 [0] 收進袋子</cwplog.40a83a3a>
+  <cwplog.54f4b0a0>先把帶著的器械放到病人旁邊</cwplog.54f4b0a0>
+  <cwplog.963c7bbe>把 [0] 放進旁邊的櫃子</cwplog.963c7bbe>
+  <cwplog.96bcfd80>放下 [0]（袋子和附近櫃子都放不下）</cwplog.96bcfd80>
+  <cwplog.ce9949d1>身上沒有可以放下的東西</cwplog.ce9949d1>
+  <cwplog.f993202f>[0] 拿器械前先騰位置：[1]（&lt;CareFixes makeroom&gt;）</cwplog.f993202f>
   <!-- Medical/Surgery/Surgery.StationCare.cs -->
   <cwplog.01d31251>[0] 在哨站受傷 [1] 秒沒人照顧：[2][3]</cwplog.01d31251>
   <cwplog.14e81d17>（原因變了）</cwplog.14e81d17>
