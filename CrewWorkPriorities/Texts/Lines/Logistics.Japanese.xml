@@ -65,6 +65,7 @@
   <cwpline.storage.cab.list>指定したキャビネット：</cwpline.storage.cab.list>
   <cwpline.storage.cab.listnone>指定したキャビネットはまだない。開いてから「!cabinet weapons」と言えばいい。</cwpline.storage.cab.listnone>
   <cwpline.storage.cab.row>[cabinet]（[room]）：[what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.staying>[items] はここに入れる物ではないが、乗組員は動かさない。出すのは自分で頼む。</cwpline.storage.cab.staying>
   <cwpline.storage.cab.wrongall>場所違いの物（手が空いたら運ぶ）：</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>場所違いの物はない。</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>キャビネットはあと [n] 個ある。</cwpline.storage.cab.more>

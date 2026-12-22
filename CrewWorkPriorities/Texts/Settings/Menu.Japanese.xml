@@ -101,4 +101,8 @@
   <cwpmenu.cabinet.wrong>場所違い</cwpmenu.cabinet.wrong>
   <cwpmenu.cabinet.chat>すぐに反映され、答えはチャットに出ます。複数の種類は次のように入力：!cabinet weapons ammo</cwpmenu.cabinet.chat>
   <cwpmenu.cabinet.now>すぐに反映されます。「適用」は不要です。</cwpmenu.cabinet.now>
+  <cwpmenu.main.title>CWP：よく変える設定</cwpmenu.main.title>
+  <cwpmenu.main.full>すべての設定</cwpmenu.main.full>
+  <cwpmenu.main.where>ロビー：MOD設定、ラウンド中：ESC</cwpmenu.main.where>
+  <cwpmenu.main.desc>ここにあるのは、よく変える設定だけです。すべての設定、検索、プリセットがそろった画面は、ロビーやエディターの「設定 › MOD設定」か、ラウンド中の ESC から開けます。ここで変えた内容は、次にゲームを始めたときに反映されます。</cwpmenu.main.desc>
 </infotexts>

@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             {
                 pass.Have[id] = Materials(id).Count(i => !i.Removed && i.ConditionPercentage >= Whole && !pass.Claimed.Contains(i) && !Fabrication.PlayerMade(i) && Fabrication.Usable(i, crafter));
             }
-            if (keep > 0) { foreach (var id in ids) { if (id != product) { w.Floor[id] = keep; } } }
+            if (keep > 0) { foreach (var id in ids) { if (id != product) { w.Floor[id] = SeaFloor(keep, id, pass.Have[id]); } } }
             foreach (var (id, n) in pass.Kit) { if (id != product) { w.Floor[id] = Math.Max(w.Floor.GetValueOrDefault(id), n); } }
             if (floors != null) { foreach (var (id, n) in floors) { if (id != product) { w.Floor[id] = Math.Max(w.Floor.GetValueOrDefault(id), n); } } }
             return w;
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
         {
             var floors = new Dictionary<Identifier, int>();
             if (job.Order != null) { return floors; }
-            if (SeaKeep(job.Target) is int keep and > 0) { foreach (var id in job.Recipe.RequiredItems.SelectMany(r => r.ItemPrefabs)) { floors[id.Identifier] = keep; } }
+            if (SeaKeep(job.Target) is int keep and > 0) { foreach (var id in job.Recipe.RequiredItems.SelectMany(r => r.ItemPrefabs)) { floors[id.Identifier] = SeaFloor(keep, id.Identifier, craftPass?.Have.GetValueOrDefault(id.Identifier) ?? 0); } }
             if (craftPass != null) { foreach (var (id, n) in craftPass.Kit) { floors[id] = Math.Max(floors.GetValueOrDefault(id), n); } }
             if (!job.Target.LifeCritical) { foreach (var (id, n) in lifeReserve) { floors[id] = Math.Max(floors.GetValueOrDefault(id), n); } }
             return floors;

@@ -65,6 +65,7 @@
   <cwpline.storage.cab.list>Cabinets you set:</cwpline.storage.cab.list>
   <cwpline.storage.cab.listnone>No cabinet is set yet. Open one and say "!cabinet weapons".</cwpline.storage.cab.listnone>
   <cwpline.storage.cab.row>[cabinet] ([room]): [what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.staying>Not for this cabinet either, but we don't move such things: [items]. Take them out yourself.</cwpline.storage.cab.staying>
   <cwpline.storage.cab.wrongall>In the wrong place (we'll move them when there's time):</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>Nothing is in the wrong place.</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>And [n] more cabinets.</cwpline.storage.cab.more>

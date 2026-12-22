@@ -1,6 +1,6 @@
-// 2.25.0 W2 (<StockFixes assign>). A player says what a cabinet is for. The choice is the mark cwp_storage home always left on the
-// cabinet (cwphome:<kind> and cwphomeset, saved with the sub); the chat command, the console and the settings window all write it
-// here. What it means for where things go is in Storage.Home.cs (tier 0 for its kinds, last of all for the others).
+// 2.25.0 W2 (<StockFixes assign>). A player says what a cabinet is for. The choice is marked on the cabinet (cwphome:<kind>,
+// cwphomeset and cwphomeonly, saved with the sub); the chat command and the settings window write it here. The console's
+// cwp_storage home, now as before, only names a kind's main cabinet (no cwphomeonly): what else lies there stays. What it means for where things go is in Storage.Home.cs (tier 0 for its kinds, last of all for the others).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -24,10 +24,13 @@ namespace CrewWorkPriorities
             ForOthers,
         }
 
+        /// <summary>The mark of a cabinet set by the command: for its kinds, other things come out (saves of 2.23.0 have only cwphomeset).</summary>
+        private static readonly Identifier OnlyTag = "cwphomeonly".ToIdentifier();
+
         /// <summary>What a cabinet is to a kind, by the players' choices (with the switch off: none was made).</summary>
         private static Assigned AssignedFor(Box box, StoreKind kind)
         {
-            if (!Fixes.CabinetAssign.On || box?.Item == null || !box.Item.HasTag(PlayerHomeTag)) { return Assigned.No; }
+            if (!Fixes.CabinetAssign.On || box?.Item == null || !box.Item.HasTag(OnlyTag)) { return Assigned.No; }
             if (box.Item.HasTag(HomeTag(kind))) { return Assigned.ForThis; }
             // A mark without a kind (its main moved elsewhere in an older version) is no choice.
             return MainKinds(box) > 0 ? Assigned.ForOthers : Assigned.No;
@@ -36,7 +39,7 @@ namespace CrewWorkPriorities
         /// <summary>A player set this cabinet for some kinds of stock (other features leave it to them).</summary>
         internal static bool IsAssigned(Item cabinet)
         {
-            if (!Fixes.CabinetAssign.On || cabinet == null || !cabinet.HasTag(PlayerHomeTag)) { return false; }
+            if (!Fixes.CabinetAssign.On || cabinet == null || !cabinet.HasTag(OnlyTag)) { return false; }
             for (int k = 0; k < KindIds.Length; k++)
             {
                 if (cabinet.HasTag(HomeTag((StoreKind)k))) { return true; }
@@ -58,9 +61,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The cabinet is for exactly these kinds from now on: their marks put on it (and taken off the cabinets the crew chose for
         /// them; another cabinet a player set for the same kind stays one too), its other marks taken off, and what lies in it
-        /// wrongly may be carried out, also what a player once put there. Returns how many things that is.
+        /// wrongly may be carried out, also what a player once put there. Returns how many things that is; <paramref name="stays"/>:
+        /// what isn't for it either, but the crew never moves (<see cref="Stays"/>).
         /// </summary>
-        private static int Assign(Box box, List<StoreKind> kinds, string who)
+        private static int Assign(Box box, List<StoreKind> kinds, string who, out string stays)
         {
             double now = Timing.TotalTime;
             for (int k = 0; k < KindIds.Length; k++)
@@ -82,16 +86,18 @@ namespace CrewWorkPriorities
                 plans.Remove((box.Place, kind));
             }
             if (!box.Item.HasTag(PlayerHomeTag)) { box.Item.AddTag(PlayerHomeTag); }
+            if (!box.Item.HasTag(OnlyTag)) { box.Item.AddTag(OnlyTag); }
             int wrong = 0;
             foreach (var item in box.Container.Inventory.AllItems)
             {
-                if (kinds.Contains(KindOf(item.Prefab))) { continue; }
+                if (kinds.Contains(KindOf(item.Prefab)) || Stays(item)) { continue; }
                 wrong++;
                 placedByPlayer.Remove(item);
                 if (item.HasTag(PlacedTag)) { item.RemoveTag(PlacedTag); }
                 skip.Remove(item);
             }
             LookAgain(now);
+            stays = StayWords(box);
             Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家指定：{Where(box)} 放{string.Join("、", kinds.Select(KindName))}（{who}；裡面不是的 {wrong} 件，有空就搬走）", Color.LightBlue);
             return wrong;
         }
@@ -105,10 +111,17 @@ namespace CrewWorkPriorities
                 box.Item.RemoveTag(HomeTag(kind));
                 plans.Remove((box.Place, kind));
             }
-            box.Item.RemoveTag(PlayerHomeTag);
+            Unmark(box.Item);
             LookAgain(Timing.TotalTime);
             Log.Key(LogArea.Logistics, $"[CWP 收納] 玩家取消指定：{Where(box)}（{who}）→ 照平常收", Color.LightBlue);
             return true;
+        }
+
+        /// <summary>The cabinet is no player's choice any more (its kinds' marks are gone already).</summary>
+        private static void Unmark(Item cabinet)
+        {
+            cabinet.RemoveTag(PlayerHomeTag);
+            cabinet.RemoveTag(OnlyTag);
         }
 
         /// <summary>A choice changed: who may put what away, what had no place and the next look for things to move are asked again.</summary>
@@ -249,9 +262,10 @@ namespace CrewWorkPriorities
             kinds.RemoveAll(cant.Contains);
             string no = cant.Count == 0 ? "" : Lines.Get("storage.cab.cant", "[cabinet] 放不下[kinds]。", ("cabinet", box.Item.Name), ("kinds", SaidList(cant.Select(SaidKind))));
             if (kinds.Count == 0) { return no; }
-            int wrong = Assign(box, kinds, who);
+            int wrong = Assign(box, kinds, who, out string stays);
             string done = Lines.Get("storage.cab.set", "[cabinet]（[room]）現在放[kinds]。", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("kinds", SaidList(kinds.Select(SaidKind))));
             if (wrong > 0) { done = Then(done, Lines.Get("storage.cab.carryout", "裡面有 [n] 件不是，有空會搬走。", ("n", wrong.ToString()))); }
+            done = Then(done, Staying(stays));
             if (!AnyoneOpens(box.Item)) { done = Then(done, Lines.Get("storage.cab.nokey", "我們沒有人打得開它，東西還是要你自己放。")); }
             return Then(done, no);
         }
@@ -266,6 +280,7 @@ namespace CrewWorkPriorities
                 : Lines.Get("storage.cab.ours", "[cabinet]（[room]）：船員自己拿來放[kinds]。", ("cabinet", box.Item.Name), ("room", HullName(box.Item.CurrentHull)), ("kinds", said));
             string wrong = WrongWords(box);
             if (wrong.Length > 0) { line = Then(line, Lines.Get("storage.cab.wrong", "放錯的：[items]。", ("items", wrong))); }
+            if (IsAssigned(box.Item)) { line = Then(line, Staying(StayWords(box))); }
             return line + "\n" + Lines.Get("storage.cab.how", "指定：!櫃子 武器（可以寫幾種）；!櫃子 忘掉；!櫃子 清單；!櫃子 放錯。可以放：[kinds]。", ("kinds", EveryKind()));
         }
 

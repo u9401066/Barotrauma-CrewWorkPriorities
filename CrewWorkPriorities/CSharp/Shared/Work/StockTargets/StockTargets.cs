@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             jobs.Clear();
             skip.Clear();
             lifeReserve.Clear();
+            seaMade.Clear();
             orders.Clear();
             spentRods.Clear();
             nextStep = nextCount = nextPlan = 0;

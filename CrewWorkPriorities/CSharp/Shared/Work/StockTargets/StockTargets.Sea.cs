@@ -21,6 +21,29 @@ namespace CrewWorkPriorities
         private static int SeaKeep(StockTarget t) =>
             !StockLedger.PlansAtSea || t.LifeCritical || t.Kind is StockKind.WeldFuel or StockKind.FuelRods ? 0 : (int)System.Math.Round(Fixes.SeaKeep.Value);
 
+        /// <summary>What the ledger's crafts at sea made as an ingredient for a later step and no run has used yet.</summary>
+        private static readonly Dictionary<Identifier, int> seaMade = new Dictionary<Identifier, int>();
+
+        /// <summary>
+        /// The floor of one material at sea: <paramref name="keep"/>, of what was aboard anyway: what a plan makes for itself on the way,
+        /// now (the planner adds it above the floor) or in an earlier step, is there to be used (a two-step craft made its
+        /// ingredient again and again and never the product).
+        /// </summary>
+        private static int SeaFloor(int keep, Identifier id, int have) => System.Math.Min(keep, System.Math.Max(0, have - seaMade.GetValueOrDefault(id)));
+
+        /// <summary>A craft of the ledger at sea started: the ingredients made for it are used, and an ingredient it makes is for the next step.</summary>
+        internal static void NoteSeaRun(AIObjectiveFabricate craft, bool final)
+        {
+            foreach (var item in craft.Ingredients)
+            {
+                var id = item.Prefab.Identifier;
+                if (seaMade.TryGetValue(id, out int left)) { if (left > 1) { seaMade[id] = left - 1; } else { seaMade.Remove(id); } }
+            }
+            if (final) { return; }
+            var made = craft.Recipe.TargetItem.Identifier;
+            seaMade[made] = seaMade.GetValueOrDefault(made) + System.Math.Max(1, craft.Recipe.Amount) * System.Math.Max(1, craft.BatchesStarted);
+        }
+
         /// <summary>
         /// Plans the ledger's open sub rows at sea (their gaps are the reorder gaps): the life reserve starts over and is filled
         /// by the life-critical rows' batches, as docked. Nothing is published.
@@ -29,6 +52,14 @@ namespace CrewWorkPriorities
         {
             lifeReserve.Clear();
             PlanAll(list, now);
+            if (craftPass == null || seaMade.Count == 0) { return; }
+            // An ingredient made for a step that is gone since (taken, used by hand, its row closed) is no longer waited for.
+            foreach (var (id, n) in new Dictionary<Identifier, int>(seaMade))
+            {
+                if (Fabrication.Making(craftPass.Fabs, id) > 0) { continue; }
+                int left = System.Math.Min(n, craftPass.Have.GetValueOrDefault(id));
+                if (left > 0) { seaMade[id] = left; } else { seaMade.Remove(id); }
+            }
         }
 
         /// <summary>
@@ -55,6 +86,12 @@ namespace CrewWorkPriorities
                 return false;
             }
             final = step.Item == row.Target.MakeId.ToIdentifier();
+            // Started since the plan (every few seconds): not made twice.
+            if (!final && seaMade.GetValueOrDefault(step.Item) > pass.Have.GetValueOrDefault(step.Item))
+            {
+                why = "材料還在做";
+                return false;
+            }
             bool anyFree = false;
             foreach (var f in pass.Fabs)
             {

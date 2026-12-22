@@ -83,17 +83,8 @@ namespace CrewWorkPriorities
                             : sawFailed ? "武器不足（剩下的拿不到，可能門禁或路線不通）"
                             : $"武器不足（船上沒有可用的武器{skipped}）";
                     }
-                    else
-                    {
-                        // 2.25.0: everyone wears a pistol now, so "has nothing" no longer brings the keyholder: before the enemy is
-                        // aboard, whoever can open the cabinet hands out the heavy weapons this bot can't get at.
-                        if (Sidearm.Tiers && sawLocked && HeavyNow && !wasBoarded && (cause is DrawCause.Enemy or DrawCause.Station))
-                        {
-                            var heavy = new HashSet<Item>(locked.Where(w => Weapons.Get(w)?.Tier == WeaponTier.Heavy && IsLocked(w, bot)));
-                            if (heavy.Count > 0) { Quartermaster(bot, arm, heavy, pool, now); }
-                        }
-                        shortfalls.Remove(bot);
-                    }
+                    // A better one behind a lock is not brought to a bot that can fight with what it has (Armory.Draw.cs says why).
+                    else { shortfalls.Remove(bot); }
                 }
             }
 

@@ -65,6 +65,7 @@
   <cwpline.storage.cab.list>指定過的櫃子：</cwpline.storage.cab.list>
   <cwpline.storage.cab.listnone>還沒有指定過櫃子。打開一個櫃子，說「!櫃子 武器」就行。</cwpline.storage.cab.listnone>
   <cwpline.storage.cab.row>[cabinet]（[room]）：[what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.staying>[items]不是放這裡的，但船員不搬，要你自己拿走。</cwpline.storage.cab.staying>
   <cwpline.storage.cab.wrongall>放錯地方的（有空會搬）：</cwpline.storage.cab.wrongall>
   <cwpline.storage.cab.clean>沒有放錯地方的東西。</cwpline.storage.cab.clean>
   <cwpline.storage.cab.more>還有 [n] 個櫃子。</cwpline.storage.cab.more>

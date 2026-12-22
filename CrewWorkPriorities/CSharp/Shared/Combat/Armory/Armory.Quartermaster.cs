@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
                     // 2.21: the common part through the roster, the weapon's room as the site.
                     if (!RosterSweep.Free(c, need, "Armory.Quartermaster")) { continue; }
                     if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || m.CurrentObjective is AIObjectiveCombat) { continue; }
-                    if (IsLocked(weapon, c) || handovers.Values.Any(h => h.Keyholder == c) || pending.ContainsKey(c)) { continue; }
+                    if (IsLocked(weapon, c) || handovers.Values.Any(h => h.Keyholder == c) || pending.ContainsKey(c) || Tied(c) != null || c.IsMedic) { continue; }
                     float d = Vector2.DistanceSquared(c.WorldPosition, weapon.WorldPosition);
                     if (d < best)
                     {
@@ -107,10 +107,9 @@ namespace CrewWorkPriorities
             }
             string where = weapon.Container?.Name ?? weapon.CurrentHull?.DisplayName?.Value ?? "?";
             Log.Line($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}{(lease != null ? "（工作板）" : "")}", Color.LightGreen);
-            // 2.25.0: one with a pistol is not told it has no gun, one with a dry gun is told that.
-            string said = BestHeld(bot, arm, out float has) == null ? $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！"
-                : has <= UselessScore ? Lines.Get("combat.arm.dry", "[name]，你的槍沒子彈了，我去[where]拿[item]給你！", ("name", bot.Name), ("where", where), ("item", weapon.Name))
-                : Lines.Get("combat.sidearm.bring", "[name]，我去[where]拿把[item]給你帶著。", ("name", bot.Name), ("where", where), ("item", weapon.Name));
+            // 2.25.0: one with a dry gun is told that, not that it has none.
+            string said = BestHeld(bot, arm, out _) == null ? $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！"
+                : Lines.Get("combat.arm.dry", "[name]，你的槍沒子彈了，我去[where]拿[item]給你！", ("name", bot.Name), ("where", where), ("item", weapon.Name));
             Speech.Say(keyholder, Talk.Report, Topic.Armory, said, $"cwphandover{bot.ID}", 30f);
             return handover;
         }
@@ -129,7 +128,8 @@ namespace CrewWorkPriorities
                 if (manager != null && manager.Objectives.Contains(h.Objective)) { manager.Objectives.Remove(h.Objective); }
                 if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key)
                 {
-                    // Not returned by the recipient: it can't open the cabinet it came from.
+                    // 2.25.0: issued like one it fetched itself: tidying leaves it alone and it goes back after the alarm.
+                    if (Config.GetProfile(pair.Key)?.Arm?.Keep != true) { NoteIssued(pair.Key, h.Weapon, h.Origin); }
                     Log.Line($"[CWP] 代領：{pair.Key.Name} 拿到 {h.Weapon.Name}（{h.Keyholder.Name} 交給他）", Color.LightGreen);
                 }
                 else

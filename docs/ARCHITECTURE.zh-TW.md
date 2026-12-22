@@ -565,7 +565,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   選單的「套用」就是視窗的「套用」，分頁的重設按鈕就是「全部重設」（會先問），關掉選單就丟掉修改。這個服務從 CWP 載入到 `Dispose` 為止都在
   （大廳、回合、編輯器）；原版呼叫進來的每個入口都接住例外，出錯只會是一頁空白和一行 F3。
 - **主選單（2.25.0）。** CWP 的程式在主選單不會執行，LuaCs 只顯示套件宣告的設定。`ModConfig.xml` 宣告 `Config/MainMenu.xml`（由 `tools/mainmenu.py`
-  從結構描述產生，`inspect.ps1 docs`：進階分頁以外的每個開關、選項和數字；文字和清單只在完整視窗），並設 `AllowChangesWhileExecuting="false"`，
+  從結構描述產生，`inspect.ps1 docs`：最多 100 項、玩家最常改的，列在那支腳本裡；第一列說完整的視窗在哪裡），並設 `AllowChangesWhileExecuting="false"`，
   所以那些列只出現在主選單。**有了 `ModConfig.xml`，LuaCs 只執行它寫到的東西：** 它也宣告 C# 和 Lua 的資料夾，檔案和順序與 LuaCs 自己找的完全相同
   （R262）；有程式的資料夾沒寫進去時 DOCGEN 會失敗。LuaCs 把值存在 `Data/Mods/<套件>/SettingsData.xml`；`settings.xml` 仍是唯一的依據，那個檔只是
   它的副本（`App/Settings/MainMenuStore`）：CWP 以權威端啟動時，值和 CWP 寫在旁邊的記號不同，就是在主選單改過的，那一項以它為準，經

@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// assign (W2, Feature): a player says what the cabinet he has open or stands at is for ("!櫃子 武器" / "!cabinet weapons");
         /// those things go there first, everything else goes there last and is carried out when there is time. Off: the command
-        /// is ordinary chat, and a cabinet set with cwp_storage home is a kind's main cabinet as in 2.23.0 (its label may lose).
+        /// is ordinary chat. A cabinet set with cwp_storage home is a kind's main cabinet and no more, as in 2.23.0, on or off.
         /// </summary>
         public static readonly Switch CabinetAssign = Add("StockFixes", "assign", true, "玩家指定櫃子放什麼");
         /// <summary>
