@@ -1,4 +1,4 @@
-%% card: Home port and outposts | 母港與哨站 | Docked at your Home & Harbor station or any outpost: home jobs, dock watch, residents, the recall. | 停靠自家哨站或任何哨站：家務、留船值班、居民、出港召回，以及誰能拿哪一邊的東西。
+%% card: Home port and outposts | 母港與哨站 | Docked at your Home & Harbor station or any outpost: home jobs, dock watch, residents, the recall, and who may take which side's things. | 停靠自家哨站或任何哨站：家務、留船值班、居民、出港召回，以及誰能拿哪一邊的東西。
 %% source (code at this commit, paths under CrewWorkPriorities/CSharp/Shared/):
 %%   Crew/HomeScope/HomeScope.cs (IsHome, IsLifeHome, Refresh), HomeScope.Rules.cs (Counts, MayDraw, MayStaff,
 %%     StationCap, SubWatchFor), HomeScope.Staffing.cs (the station gate), HomeScope.Harbor.cs (ResidentRepairs,
@@ -14,12 +14,12 @@
 %%   Logistics/Departure/Readiness.cs (checklist docked at any outpost)
 flowchart LR
     DOCK(["Docked<br/>停靠"])
-    DOCK -->|"any outpost<br/>任何哨站"| RL["Readiness list<br/>on the radio<br/>出港前整備清單"]
+    DOCK -->|"any outpost<br/>任何哨站"| RL["Readiness list<br/>on the radio<br/>無線電：出港前整備清單"]
     DOCK -->|"own station<br/>自家哨站"| HOME["Sub + station<br/>are one home<br/>船和哨站同一個家"]
     HOME -->|"undocked,<br/>crew inside<br/>沒接上但有人"| LIFE["Station: air and<br/>machines only<br/>哨站只顧維生"]
 
     subgraph LOOP["Home loop 母港自主 · HomeMode"]
-        JOBS["Work board while docked:<br/>home jobs when calm<br/>停靠的工作看板：<br/>沒狀況才派家務"]
+        JOBS["Work board while docked:<br/>home jobs when calm<br/>停靠時的工作板：<br/>沒狀況才派家務"]
         WATCH["Dock watch<br/>keeps the sub<br/>留船值班"]
         GATE["Station gate:<br/>stationhands, sub first<br/>哨站人數上限，船優先"]
         RES["Residents' repairs,<br/>pens, planters: left alone<br/>居民的事不碰"]

@@ -1,7 +1,7 @@
 ﻿param([string[]]$Only = @(), [string]$Mmdc = "", [string]$Browser = "")
 # Renders the Workshop and README diagrams: every docs\diagrams\<name>.mmd (Mermaid) to docs\images\<name>.png with the
 # one shared theme tools\diagrams\theme.json (a light background baked in, so a PNG reads the same on a white page and on
-# Steam's dark one), then writes the manifest docs\images\diagrams.tsv: name, sha256 of the source, PNG bytes, PNG size.
+# Steam's dark one), then writes the manifest docs\images\diagrams.tsv: name, the render key, PNG bytes, PNG size, scale.
 # The pre-commit hook's DIAGRAMS check compares that manifest with the sources and the PNGs; it never renders.
 #
 #   powershell.exe -NoProfile -File tools\render-diagrams.ps1                 every source
@@ -12,9 +12,12 @@
 # Chrome found in the usual places; its path goes into a temporary copy of tools\diagrams\puppeteer.json, never into
 # the repository. Windows PowerShell 5.1 or later. Each PNG is rendered about 1600-2400 px wide and at most 1 MiB.
 #
-# The source hash is SHA-256 over the .mmd text as UTF-8 without a BOM and with CRLF turned into LF, so it is the same in
-# a Windows checkout and in git's blob (.githooks/doccheck.py computes it the same way). A changed source must be
-# rendered again and its PNG and the manifest committed with it.
+# The render key covers everything the picture is made from: the SHA-256 of each input's text (UTF-8 without a BOM, CRLF
+# turned into LF, so it is the same in a Windows checkout and in git's blob), in this order: the .mmd source,
+# tools\diagrams\theme.json and this script; the key is the SHA-256 of those three hex digests, each followed by LF
+# (.githooks/doccheck.py computes it the same way). A changed source, theme or renderer must be rendered again and its PNG
+# and the manifest committed with it. The scale column is Mermaid's -s for the PNG: tools\make-cards.ps1 reads it to
+# tell how large the diagram's text ends up on a card.
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot
 $Src = Join-Path $Repo 'docs\diagrams'
@@ -25,13 +28,21 @@ $PpBase = Join-Path $PSScriptRoot 'diagrams\puppeteer.json'
 $MaxBytes = 1024 * 1024
 $MinWidth = 1600; $MaxWidth = 2400; $AimWidth = 2000
 
-function Get-SourceHash([string]$Path) {
+function Get-TextHash([string]$Path) {
     $bytes = [IO.File]::ReadAllBytes($Path)
     $text = (New-Object System.Text.UTF8Encoding $false).GetString($bytes)
     if ($text.Length -gt 0 -and $text[0] -eq [char]0xFEFF) { $text = $text.Substring(1) }
     $text = $text.Replace("`r`n", "`n")
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $hash = $sha.ComputeHash((New-Object System.Text.UTF8Encoding $false).GetBytes($text)) } finally { $sha.Dispose() }
+    return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
+}
+
+function Get-RenderKey([string]$Source) {
+    # SHA-256 of the inputs' hex digests, each followed by LF: the source, the theme, this script (doccheck.render_key).
+    $lines = (@($Source, $Theme, $PSCommandPath) | ForEach-Object { (Get-TextHash $_) + "`n" }) -join ''
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $hash = $sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($lines)) } finally { $sha.Dispose() }
     return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
 }
 
@@ -110,7 +121,7 @@ $wanted = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim(
 foreach ($n in $wanted) { if ($names -notcontains $n) { throw "render-diagrams: docs\diagrams\$n.mmd does not exist" } }
 if ($wanted.Count -eq 0) { $wanted = $names }
 
-# Rows of the diagrams not rendered this time are kept as they were (their hash still says what their PNG was made from).
+# Rows of the diagrams not rendered this time are kept as they were (their key still says what their PNG was made from).
 $old = @{}
 if (Test-Path -LiteralPath $Manifest) {
     foreach ($line in [IO.File]::ReadAllLines($Manifest)) {
@@ -151,7 +162,7 @@ try {
         if ($bytes -gt $MaxBytes) { $note = ' OVER 1 MiB: simplify the diagram'; $failed++ }
         elseif ($size[0] -lt $MinWidth -or $size[0] -gt $MaxWidth) { $note = ' (outside 1600-2400 px wide: a very small or very wide diagram)' }
         if ($size[1] -gt 2 * $size[0]) { $note += ' (more than twice as tall as wide: Steam shows it narrow; consider flowchart LR or a split)' }
-        $rows[$name] = "$name`t$(Get-SourceHash $src.FullName)`t$bytes`t$($size[0])x$($size[1])"
+        $rows[$name] = "$name`t$(Get-RenderKey $src.FullName)`t$bytes`t$($size[0])x$($size[1])`t$($scale.ToString('0.###', [Globalization.CultureInfo]::InvariantCulture))"
         "render: docs/images/$name.png $($size[0])x$($size[1]) $([int]($bytes / 1KB)) KB scale $scale$note"
     }
 } finally {
@@ -159,7 +170,8 @@ try {
 }
 
 $lines = @('# docs/images/diagrams.tsv: written by tools/render-diagrams.ps1, checked by the pre-commit hook (DIAGRAMS).',
-    '# name<TAB>sha256 of docs/diagrams/<name>.mmd (UTF-8, no BOM, LF)<TAB>bytes of docs/images/<name>.png<TAB>width x height')
+    '# name<TAB>render key (sha256 over the hashes of docs/diagrams/<name>.mmd, tools/diagrams/theme.json, tools/render-diagrams.ps1)',
+    '#   <TAB>bytes of docs/images/<name>.png<TAB>width x height<TAB>Mermaid scale')
 $lines += @($rows.Keys | Sort-Object | ForEach-Object { $rows[$_] })
 [IO.File]::WriteAllText($Manifest, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
 foreach ($k in $old.Keys) { if ($names -notcontains $k) { "render: dropped the row of $k (docs/diagrams/$k.mmd is gone; delete docs/images/$k.png if nothing uses it)" } }

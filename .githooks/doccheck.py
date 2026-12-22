@@ -22,11 +22,13 @@ tree; None when the file does not exist), and returns (good, summary, details).
            own MaxThumbnailSize); workshop/github-about.txt a description of at most 350 characters and at most 20 valid
            topics. Ref R140 (the game's publish tab sets no length, MaxThumbnailSize, the tag ids), Ref R141 (Steam's 8,000).
   DIAGRAMS every docs/diagrams/<name>.mmd has its row in docs/images/diagrams.tsv (written by tools/render-diagrams.ps1)
-           with the source's SHA-256 (UTF-8 without a BOM, CRLF -> LF) and the bytes and size of docs/images/<name>.png,
-           which exists; every card docs/images/cards/<name>.png (tools/make-cards.ps1) is 1920x1080 and has its row in
-           docs/images/cards/cards.tsv with the hash of the current source; no row without its source or card; every PNG
-           under docs/images is a PNG of at most 1 MiB (Workshop images and the README's). It compares hashes and never
-           renders (no browser in a hook): a changed source is rendered again by hand and committed with its PNG.
+           with the render key (SHA-256 over the hashes of the source, tools/diagrams/theme.json and the renderer, each
+           text UTF-8 without a BOM, CRLF -> LF), the bytes and size of docs/images/<name>.png, which exists, and the
+           Mermaid scale; every card docs/images/cards/<name>.png (tools/make-cards.ps1) is 1920x1080 and has its row in
+           docs/images/cards/cards.tsv with the card key (the same inputs and make-cards.ps1); no row without its source or
+           card; every PNG under docs/images is a PNG of at most 1 MiB (Workshop images and the README's). It compares
+           hashes and never renders (no browser in a hook): a changed source, theme or tool is rendered again by hand and
+           committed with its PNGs.
 """
 import hashlib
 import os
@@ -322,11 +324,20 @@ CARDS = 'docs/images/cards/'
 CARD_MANIFEST = 'docs/images/cards/cards.tsv'
 CARD_SIZE = (1920, 1080)
 IMAGE_BYTES = 1024 * 1024
+DIAGRAM_THEME = 'tools/diagrams/theme.json'
+RENDERER = 'tools/render-diagrams.ps1'
+CARD_MAKER = 'tools/make-cards.ps1'
 
 
 def source_hash(data):
     """The diagram source's hash as tools/render-diagrams.ps1 writes it: SHA-256 of the UTF-8 text without a BOM, CRLF -> LF."""
     return hashlib.sha256(data.decode('utf-8-sig', 'replace').replace('\r\n', '\n').encode('utf-8')).hexdigest()
+
+
+def _key(datas):
+    """The render or card key as the two tools write it: SHA-256 of the inputs' source_hash hex digests, each followed by LF
+    (an input that does not exist counts as empty text)."""
+    return hashlib.sha256(''.join(source_hash(d or b'') + '\n' for d in datas).encode('ascii')).hexdigest()
 
 
 def _png_size(data):
@@ -336,15 +347,17 @@ def _png_size(data):
     return struct.unpack('>II', data[16:24])
 
 
-def _manifest(get, path, problems):
-    """{name: (sha256, bytes, 'WxH')} of a tab-separated manifest; a malformed row is a problem."""
+def _manifest(get, path, problems, scale=False):
+    """{name: (sha256, bytes, 'WxH')} of a tab-separated manifest (diagrams.tsv has a fifth column, the Mermaid scale); a
+    malformed row is a problem."""
     rows = {}
     for n, line in enumerate((_text(get(path)) or '').splitlines(), 1):
         if not line.strip() or line.lstrip().startswith('#'):
             continue
         cols = line.split('\t')
-        if len(cols) != 4 or not re.match(r'^[0-9a-f]{64}$', cols[1]) or not cols[2].isdigit() or not re.match(r'^\d+x\d+$', cols[3]):
-            problems.append(f'{path}:{n}: expected name<TAB>sha256<TAB>bytes<TAB>WxH')
+        if (len(cols) != (5 if scale else 4) or not re.match(r'^[0-9a-f]{64}$', cols[1]) or not cols[2].isdigit()
+                or not re.match(r'^\d+x\d+$', cols[3]) or (scale and not re.match(r'^\d+(\.\d+)?$', cols[4]))):
+            problems.append(f'{path}:{n}: expected name<TAB>sha256<TAB>bytes<TAB>WxH' + ('<TAB>scale' if scale else ''))
             continue
         if cols[0] in rows:
             problems.append(f'{path}:{n}: {cols[0]} is listed twice')
@@ -360,7 +373,8 @@ def check_diagrams(get):
     sources = {p[len(DIAGRAM_SOURCES):-4]: p for p in _tracked(DIAGRAM_SOURCES)
                if p.endswith('.mmd') and '/' not in p[len(DIAGRAM_SOURCES):]}
     images = [p for p in _tracked(IMAGES) if p.lower().endswith('.png')]
-    rows = _manifest(get, DIAGRAM_MANIFEST, problems) if (sources or get(DIAGRAM_MANIFEST) is not None) else {}
+    rows = _manifest(get, DIAGRAM_MANIFEST, problems, scale=True) if (sources or get(DIAGRAM_MANIFEST) is not None) else {}
+    theme, renderer, maker = get(DIAGRAM_THEME), get(RENDERER), get(CARD_MAKER)
     if sources and get(DIAGRAM_MANIFEST) is None:
         problems.append(f'{DIAGRAM_MANIFEST} is missing: run tools/render-diagrams.ps1 and commit what it writes')
     rerender = 'powershell.exe -NoProfile -File tools\\render-diagrams.ps1 -Only '
@@ -369,14 +383,16 @@ def check_diagrams(get):
         src = get(sources[name])
         if src is None:
             continue
-        current[name] = sha = source_hash(src)
+        sha = _key([src, theme, renderer])
+        current[name] = _key([src, theme, renderer, maker])
         png_path = f'{IMAGES}{name}.png'
         row = rows.get(name)
         if row is None:
             problems.append(f'{sources[name]}: not in {DIAGRAM_MANIFEST}: never rendered ({rerender}{name})')
             continue
         if row[0] != sha:
-            problems.append(f'{sources[name]}: changed since its PNG was rendered ({rerender}{name}, commit the PNG and the manifest)')
+            problems.append(f'{sources[name]}: it, {DIAGRAM_THEME} or {RENDERER} changed since its PNG was rendered '
+                            f'({rerender}{name}, commit the PNG and the manifest)')
         png = get(png_path)
         if png is None:
             problems.append(f'{png_path} is missing ({rerender}{name})')
@@ -399,7 +415,7 @@ def check_diagrams(get):
         elif name not in current:
             problems.append(f'{cards[name]}: no docs/diagrams/{name}.mmd (delete the card, or add the source back)')
         elif row[0] != current[name]:
-            problems.append(f'{cards[name]}: made from an older docs/diagrams/{name}.mmd ({remake}{name})')
+            problems.append(f'{cards[name]}: made from an older docs/diagrams/{name}.mmd, theme or tool ({remake}{name})')
         size = _png_size(get(cards[name]))
         if size is not None and size != CARD_SIZE:
             problems.append(f'{cards[name]}: {size[0]}x{size[1]}, a card is {CARD_SIZE[0]}x{CARD_SIZE[1]}')

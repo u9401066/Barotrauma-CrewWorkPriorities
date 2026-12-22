@@ -31,7 +31,7 @@
     "stateBkg": "#DDF1EE",
     "stateBorder": "#1F7A72"
   },
-  "flowchart": { "useMaxWidth": false, "htmlLabels": true, "padding": 12 },
+  "flowchart": { "useMaxWidth": false, "htmlLabels": true, "padding": 8, "nodeSpacing": 28, "rankSpacing": 36, "diagramPadding": 8, "wrappingWidth": 300 },
   "sequence": { "useMaxWidth": false },
   "state": { "useMaxWidth": false },
   "class": { "useMaxWidth": false },

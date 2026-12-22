@@ -117,8 +117,12 @@ Mermaid preview; the reviewer checks that the pictures match the steps.
    Labels give short English, then Traditional Chinese, with names a reader can find (Article 4).
 3. A source change is rendered again and committed with its PNG, its card and both manifests
    (`docs/images/diagrams.tsv`, `docs/images/cards/cards.tsv`) in the same commit, together with the behaviour it shows
-   (Article 5). The pre-commit hook's `DIAGRAMS` check enforces it: every source has a manifest row with its SHA-256 and
-   the PNG's bytes and size, every card was made from the current source, and every PNG under `docs/images/` is at most
-   1 MiB. The check compares hashes only and never renders.
+   (Article 5); so is a change to the theme or to either tool, for every diagram. The pre-commit hook's `DIAGRAMS` check
+   enforces it: every source has a manifest row with its render key (a SHA-256 over the source, the theme and the
+   renderer) and the PNG's bytes and size, every card's key also covers `make-cards.ps1` and matches, and every PNG under
+   `docs/images/` is at most 1 MiB. The check compares hashes only and never renders. The cards are made again at a
+   version bump (their footer names the version; `workshop/README.md`).
+5. Legible: a diagram's text is at least 12 px high on its 1920x1080 card (`make-cards.ps1` prints the size and warns
+   below it). A diagram too dense for that is split into two sources, each with its own card.
 4. Rendered diagrams are not key docs and need no question line; a key doc that shows one still has its own two
    Mermaid diagrams (Article 2).

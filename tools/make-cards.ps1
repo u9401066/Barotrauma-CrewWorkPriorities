@@ -2,8 +2,13 @@
 # Draws the Workshop gallery cards: for each diagram rendered by tools\render-diagrams.ps1, a 1920x1080 PNG under
 # docs\images\cards\<name>.png in the deep-water style of tools\make-preview.ps1, with the diagram's title and one-line
 # caption in English and Traditional Chinese, a "Diagram / 示意圖" mark, the diagram scaled to fit, and the CWP version.
-# Then it writes docs\images\cards\cards.tsv: name, the sha256 of the source the card was made from, bytes, size; the
-# pre-commit hook's DIAGRAMS check fails a card whose source changed since (make the card again).
+# Then it writes docs\images\cards\cards.tsv: name, the card key, bytes, size. The card key is the SHA-256 of the hex
+# digests (each followed by LF) of the source, tools\diagrams\theme.json, tools\render-diagrams.ps1 and this script, so
+# the pre-commit hook's DIAGRAMS check fails a card when any of them changed since (make the card again). The card's
+# footer says the CWP version (filelist.xml): make the cards again at a version bump before uploading them.
+#
+# Legibility: a card says how large the diagram's 16 px theme text ends up on it (the PNG's Mermaid scale from
+# diagrams.tsv times the card's own shrink) and warns below 12 px: split the diagram or lay it out wider.
 #
 #   powershell.exe -NoProfile -File tools\make-cards.ps1                    every rendered diagram with a card header
 #   powershell.exe -NoProfile -File tools\make-cards.ps1 -Only a,b          only those
@@ -29,7 +34,7 @@ if (-not $Version) {
 }
 Add-Type -AssemblyName System.Drawing
 
-function Get-SourceHash([string]$Path) {
+function Get-TextHash([string]$Path) {
     # The same hash as render-diagrams.ps1 and .githooks/doccheck.py: UTF-8 without a BOM, CRLF turned into LF.
     $bytes = [IO.File]::ReadAllBytes($Path)
     $text = (New-Object System.Text.UTF8Encoding $false).GetString($bytes)
@@ -37,6 +42,14 @@ function Get-SourceHash([string]$Path) {
     $text = $text.Replace("`r`n", "`n")
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $hash = $sha.ComputeHash((New-Object System.Text.UTF8Encoding $false).GetBytes($text)) } finally { $sha.Dispose() }
+    return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
+}
+
+function Get-Key([string[]]$Paths) {
+    # SHA-256 of the inputs' hex digests, each followed by LF (doccheck.render_key, doccheck.card_key).
+    $lines = ($Paths | ForEach-Object { (Get-TextHash $_) + "`n" }) -join ''
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $hash = $sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($lines)) } finally { $sha.Dispose() }
     return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
 }
 
@@ -113,18 +126,20 @@ function Save-Card([string]$Out, [string[]]$T, [System.Drawing.Image]$Diagram, [
         $fmt = New-Object System.Drawing.StringFormat
         $fmt.Trimming = 'EllipsisWord'
         if ($wide) {
-            # Text across the top, the diagram below.
-            $title = New-Font 'Segoe UI Semibold' 54
-            $zhTitle = New-Font 'Microsoft JhengHei UI' 38 'Bold'
-            $cap = New-Font 'Segoe UI' 26
-            $zhCap = New-Font 'Microsoft JhengHei UI' 26
-            $g.FillRectangle($accent, 64, 52, 8, 186)
-            $g.DrawString($T[0], $title, $white, (New-Object System.Drawing.RectangleF 88, 40, 1500, 72), $fmt)
-            $g.DrawString($T[1], $zhTitle, $accent, (New-Object System.Drawing.RectangleF 92, 112, 1500, 52), $fmt)
-            $g.DrawString($T[2], $cap, $soft, (New-Object System.Drawing.RectangleF 92, 166, 1740, 36), $fmt)
-            $g.DrawString($T[3], $zhCap, $soft, (New-Object System.Drawing.RectangleF 92, 202, 1740, 38), $fmt)
-            $panel = New-Object System.Drawing.RectangleF 56, 262, 1808, 744
-            $chipX = 1864; $chipY = 52; $footY = 1026; $footX = 60; $footW = 1800
+            # A slim band across the top (both titles on one line, one line per caption), the diagram below as large as
+            # the card allows: its text must stay readable in Steam's gallery.
+            $title = New-Font 'Segoe UI Semibold' 46
+            $zhTitle = New-Font 'Microsoft JhengHei UI' 34 'Bold'
+            $cap = New-Font 'Segoe UI' 24
+            $zhCap = New-Font 'Microsoft JhengHei UI' 24
+            $g.FillRectangle($accent, 40, 24, 8, 126)
+            $g.DrawString($T[0], $title, $white, (New-Object System.Drawing.RectangleF 60, 14, 1500, 62), $fmt)
+            $tw = [Math]::Min(1100.0, [double]$g.MeasureString($T[0], $title).Width)
+            $g.DrawString($T[1], $zhTitle, $accent, (New-Object System.Drawing.RectangleF (60 + $tw + 18), 24, (1560 - $tw), 50), $fmt)
+            $g.DrawString($T[2], $cap, $soft, (New-Object System.Drawing.RectangleF 62, 84, 1800, 34), $fmt)
+            $g.DrawString($T[3], $zhCap, $soft, (New-Object System.Drawing.RectangleF 62, 116, 1800, 36), $fmt)
+            $panel = New-Object System.Drawing.RectangleF 40, 162, 1840, 870
+            $chipX = 1880; $chipY = 22; $footY = 1042; $footX = 44; $footW = 1830
         } else {
             # Text in a column on the left, the diagram on the right.
             $title = New-Font 'Segoe UI Semibold' 50
@@ -156,7 +171,7 @@ function Save-Card([string]$Out, [string[]]$T, [System.Drawing.Image]$Diagram, [
         # The diagram on its own light panel, scaled to fit, never enlarged.
         $pp = New-RoundRect $panel.X $panel.Y $panel.Width $panel.Height 18
         $g.FillPath((New-Object System.Drawing.SolidBrush $PanelColor), $pp)
-        $pad = 22
+        $pad = if ($wide) { 12 } else { 22 }
         $k = [Math]::Min(1.0, [Math]::Min(($panel.Width - 2 * $pad) / $Diagram.Width, ($panel.Height - 2 * $pad) / $Diagram.Height))
         $dw = $Diagram.Width * $k; $dh = $Diagram.Height * $k
         # TileFlipXY keeps the bicubic filter from blending the image's edge with transparency (a faint frame otherwise).
@@ -176,7 +191,7 @@ function Save-Card([string]$Out, [string[]]$T, [System.Drawing.Image]$Diagram, [
             $g.DrawString($footZh, $smallZh, $soft, (New-Object System.Drawing.RectangleF $footX, ($footY + 62), $footW, 60))
         }
         $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
-        return $k
+        return [double]$k
     } finally {
         $g.Dispose(); $bmp.Dispose()
     }
@@ -192,15 +207,22 @@ $rows = @{}
 foreach ($k in $old.Keys) {
     if ((Test-Path -LiteralPath (Join-Path $Cards "$k.png")) -and $diagrams.ContainsKey($k)) { $rows[$k] = ($old[$k] -join "`t") }
 }
-$theme = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'diagrams\theme.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$ThemePath = Join-Path $PSScriptRoot 'diagrams\theme.json'
+$Renderer = Join-Path $PSScriptRoot 'render-diagrams.ps1'
+$theme = Get-Content -LiteralPath $ThemePath -Raw -Encoding UTF8 | ConvertFrom-Json
 $panelColor = [System.Drawing.ColorTranslator]::FromHtml($theme.themeVariables.background)
+$fontPx = [double](($theme.themeVariables.fontSize) -replace '[^0-9.]', '')
+if (-not $fontPx) { $fontPx = 16.0 }
+$MinTextPx = 12
 $made = 0; $skipped = 0; $failed = 0
 foreach ($name in $wanted) {
     $mmd = Join-Path $Src "$name.mmd"
     $png = Join-Path $Img "$name.png"
     if (-not (Test-Path -LiteralPath $mmd) -or -not (Test-Path -LiteralPath $png)) { "card: $name skipped: docs/diagrams/$name.mmd or docs/images/$name.png is missing"; $skipped++; continue }
-    $sha = Get-SourceHash $mmd
-    if ($diagrams[$name][1] -ne $sha) { "card: $name skipped: the source changed since its PNG was rendered (run tools/render-diagrams.ps1 -Only $name)"; $skipped++; continue }
+    if ($diagrams[$name][1] -ne (Get-Key @($mmd, $ThemePath, $Renderer))) { "card: $name skipped: the source, the theme or the renderer changed since its PNG was rendered (run tools/render-diagrams.ps1 -Only $name)"; $skipped++; continue }
+    $sha = Get-Key @($mmd, $ThemePath, $Renderer, $PSCommandPath)
+    $scale = 0.0
+    if ($diagrams[$name].Count -ge 5) { [void][double]::TryParse($diagrams[$name][4], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$scale) }
     $text = Get-CardText $mmd
     if (-not $text) { "card: $name skipped: no '%% card: EN title | ZH title | EN caption | ZH caption' line in its source"; $skipped++; continue }
     $out = Join-Path $Cards "$name.png"
@@ -215,14 +237,20 @@ foreach ($name in $wanted) {
     } finally { $diagram.Dispose() }
     $bytes = (Get-Item -LiteralPath $out).Length
     $note = @('', ' (no sonar rings, to stay under 1 MiB)', ' (flat background, to stay under 1 MiB)')[$plain]
-    if ($k -lt 0.35) { $note += " (the diagram is shown at $([int]($k * 100))%: its text may be too small to read; split it or use flowchart LR)" }
+    if ($scale -gt 0) {
+        # The theme's text size times the PNG's Mermaid scale times the card's shrink: the text's height on the card.
+        $textPx = $fontPx * $scale * $k
+        $note += " text $($textPx.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)) px"
+        if ($textPx -lt $MinTextPx) { $note += " (below $MinTextPx px: too small to read in Steam's gallery; split the diagram or lay it out wider)" }
+    } elseif ($k -lt 0.35) { $note += " (the diagram is shown at $([int]($k * 100))%: its text may be too small to read; split it or use flowchart LR)" }
     if ($bytes -gt $MaxBytes) { $note += ' OVER 1 MiB'; $failed++ }
     $rows[$name] = "$name`t$sha`t$bytes`t${W}x${H}"
     "card: docs/images/cards/$name.png $([int]($bytes / 1KB)) KB$note"
     $made++
 }
 $lines = @('# docs/images/cards/cards.tsv: written by tools/make-cards.ps1, checked by the pre-commit hook (DIAGRAMS).',
-    '# name<TAB>sha256 of docs/diagrams/<name>.mmd the card was made from<TAB>bytes of docs/images/cards/<name>.png<TAB>width x height')
+    '# name<TAB>card key (sha256 over the hashes of the source, theme.json, render-diagrams.ps1, make-cards.ps1)',
+    '#   <TAB>bytes of docs/images/cards/<name>.png<TAB>width x height')
 $lines += @($rows.Keys | Sort-Object | ForEach-Object { $rows[$_] })
 [IO.File]::WriteAllText($CardManifest, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
 "cards: made=$made skipped=$skipped over1MiB=$failed version=$Version manifest=docs/images/cards/cards.tsv rows=$($rows.Count)"

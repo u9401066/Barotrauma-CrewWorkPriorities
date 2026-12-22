@@ -1,4 +1,4 @@
-%% card: How one task reaches one bot | 一件工作怎麼交到一個 bot 手上 | Features publish offers; the board prices them in lives, solves one assignment per layer and grants a watched lease. | 功能發布工作；工作板以人命計價、每層解一次指派，發出受監看的租約。
+%% card: How one task reaches one bot | 一件工作怎麼交到一個船員手上 | Features publish offers; the board prices them in lives, solves one assignment per layer, and every grant passes lease admission. | 功能發布工作；工作板以人命計價、每層解一次指派，每個指派都要通過租約准入。
 %% source (the code this diagram draws, at the commit it is part of):
 %%   CrewWorkPriorities/CSharp/Shared/App/BoardKinds.cs, BoardKinds.Logistics.cs   every kind's KindSpec; BoardJobs.Sources (damage control, medical, logistics, help, power)
 %%   CrewWorkPriorities/CSharp/Shared/DamageControl/{Dispatch,Fire,Doors}/*.Board.cs, Medical/FirstAid/Patients.Appraise.cs, Patients.Board.cs, Medical/Surgery/SurgeryJobs
@@ -10,10 +10,13 @@
 %%   CrewWorkPriorities/CSharp/Shared/Board/Runtime/WorkBoard.Clearing.cs, WorkBoard.Cells.cs, WorkBoard.Budget.cs, WorkBoard.Isolation.cs, WorkBoard.Apply.cs
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/Value.cs (cell = S·q·(P(τ) − P(τ+H)) − R − O − C − κτ lives), Risk.cs (WithinCap)
 %%   CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/ClearingHouse.Layers.cs (SolveLayered: Life, Ship, Rest), ClearingHouse.cs (Hungarian), GrantBudget.cs (greedy, A-9.3)
-%%   CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/LeaseRules.cs (Admit), Board/Leases/Leases.Grant.cs (PlayerRefusal), Leases.Sweep.cs (park, expire, ParkCause.Ordered)
-%%   CrewWorkPriorities/CSharp/Shared/Board/Execution/FailMemory.cs (Holds: cell blocked), Executor.cs (Adjust: below 60, Ceiling, ParkedCap), Actuator.cs
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/LeaseRules.cs (Admit), Board/Leases/Leases.Grant.cs (Award: the solver's grant admitted once more;
+%%     Request/Ask: Blocked = FailMemory.Blocked via App/Wiring.cs; PlayerRefusal), Leases.Sweep.cs (park, expire, ParkCause.Ordered)
+%%   CrewWorkPriorities/CSharp/Shared/Board/Execution/FailMemory.cs (Holds: cell blocked; Blocked: an owner's Request), Executor.cs (Adjust: below 60,
+%%     Ceiling, ParkedCap; called by Work/Priorities/PriorityRules.cs CalculatePriorityPostfix), Actuator.cs
 %%   CrewWorkPriorities/CSharp/Shared/Board/Journal/Journal.cs, BoardConsole.Why.cs; docs/ARCHITECTURE.md (The work board; The broker and the cost model; Off means vanilla)
-flowchart TB
+%% The lease's life after the grant is docs/diagrams/work-board-lease.mmd (split so each card's text stays readable).
+flowchart LR
     subgraph PUB["Publishers 發布者 (features 功能)"]
         direction LR
         P1["Damage control 損管<br/>leaks, fire teams, doors"]
@@ -22,40 +25,29 @@ flowchart TB
         P4["Logistics 後勤<br/>stock, refuel, salvage"]
         P5["Home chores 母港雜務<br/>sub watch, deliver, restock"]
         P6["Departure 出港<br/>recall crew aboard 召回"]
-        P1 ~~~ P2 ~~~ P3 ~~~ P4 ~~~ P5 ~~~ P6
+        P1 ~~~ P2
+        P3 ~~~ P4
+        P5 ~~~ P6
     end
 
     FEED["WorkFeed 工作佈告欄<br/>offer: WorkKey, class,<br/>clock, site, TTL"]
-    ROSTER["Roster 名冊<br/>bots: fitness, place, skills"]
+    ROSTER["Roster 名冊<br/>bots: fitness,<br/>place, skills"]
     PW["PlayerWatch 玩家觀察<br/>players counted as hands,<br/>never assigned 只計不派;<br/>what a player works on<br/>is left to them 不搶玩家的事"]
     CELL["Cell value 每格價值<br/>bot × offer, in expected<br/>lives saved 預期救回人命"]
-    FM["FailMemory 失敗記憶<br/>a lease ended stalled or too<br/>risky: that bot is kept off<br/>that task a while 暫不再派"]
+    FM["FailMemory 失敗記憶<br/>a lease ended stalled or<br/>too risky: that bot is kept<br/>off that task a while<br/>暫不再派"]
     SOLVE["ClearingHouse.SolveLayered<br/>Life → Ship → Rest 分層<br/>one Hungarian assignment<br/>per layer 每層一次指派;<br/>then a greedy budget trim"]
     OWN["Owner-solved 功能自派<br/>turret gunner, watch,<br/>errands: Leases.Request"]
-    ADMIT["LeaseRules.Admit 准入<br/>grant, pause old, refuse"]
-    LEASE["Lease 租約<br/>one holder per task<br/>一件工作一個人"]
-    SWEEP["Leases.Sweep 每秒巡查<br/>absent → park → expire"]
-    APPLY["WorkBoard.Apply 套用<br/>a vanilla objective 原版目標<br/>Executor.Adjust:<br/>priority below 60 低於 60"]
-    BOT["One bot 一個 bot<br/>does the work 去做"]
-    ORDER["Player order 玩家命令<br/>always wins 永遠優先"]
-    OFF["Kind off or isolated<br/>種類關閉或隔離<br/>WorkBoard.IsOn, Isolation"]
-    VAN["Vanilla AI 原版 AI<br/>picks on its own 自己選"]
-    JOUR["Journal 日誌: [CWP 交班] …<br/>cwp_board why"]
+    ADMIT["LeaseRules.Admit 准入<br/>on both paths<br/>兩條路都要過:<br/>grant, pause old, refuse"]
+    LEASE(["Lease 租約<br/>one holder per task<br/>一件工作一個人"])
 
     PUB -->|"WorkFeed.Publish"| FEED
     PW --> ROSTER
     FEED --> CELL
-    ROSTER -->|"free bots bid 空閒 bot 出價"| CELL
-    FM -.->|"blocks the cell"| CELL
+    ROSTER -->|"free bots bid<br/>空閒 bot 出價"| CELL
+    FM -.->|"blocks the cell 擋下"| CELL
     CELL -->|"over the risk cap: blocked<br/>超過風險上限不派"| SOLVE
-    SOLVE -->|"grant 指派"| LEASE
-    PUB -->|"own solver 自己的解法"| OWN
+    SOLVE -->|"grant 指派"| ADMIT
+    PUB -->|"own solver<br/>自己的解法"| OWN
     OWN --> ADMIT
-    ADMIT -->|"grant 指派"| LEASE
-    LEASE --> APPLY
-    APPLY --> BOT
-    LEASE --> SWEEP
-    SWEEP -->|"expired: work reopens<br/>到期：工作重新開放"| FEED
-    ORDER -->|"lease paused, resumes after<br/>租約暫停，命令後恢復"| SWEEP
-    OFF -->|"no bids, no grants<br/>CWP picks nobody 不派人"| VAN
-    LEASE -.-> JOUR
+    FM -.->|"refuses the Request 拒絕"| OWN
+    ADMIT -->|"admitted 准許"| LEASE

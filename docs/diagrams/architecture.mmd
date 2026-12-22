@@ -1,4 +1,4 @@
-%% card: How CWP is built | CWP 的架構 | Six layers of C# on the host: the game calls in through Harmony and LuaCs, settings come from XML. | 主機上的六層 C#：遊戲經由 Harmony 和 LuaCs 呼叫進來，設定來自 XML。
+%% card: How CWP is built | CWP 的架構 | Six layers of C# on the host: a layer may use the ones below it; App wires the calls back up. | 主機上的六層 C#：每層可以用下面的層；往上的呼叫由 App 接線。
 %% source (the code this diagram draws, at the commit it is part of):
 %%   CrewWorkPriorities/CSharp/Shared/App/CrewWorkPrioritiesPlugin.cs   Initialize: Wiring.Connect, Harmony + Modules.PatchAll, cwp.* hooks, roundStart, think -> FrameDriver.Frame (Config.IsAuthority)
 %%   CrewWorkPriorities/CSharp/Shared/App/Heartbeat.cs                  SortObjectives prefix: Config.PollForChanges, WorkBoard.Apply, Modules.Tick
@@ -12,11 +12,13 @@
 %%   CrewWorkPriorities/CSharp/Shared/Medical/Knowledge/MedicalKnowledge.Table.cs (medical.xml), CrewWorkPriorities/Integrations/<Mod>/
 %%   CrewWorkPriorities/Lua/Autorun/crewworkpriorities.lua              cwp_* console commands, client -> server bridge
 %%   docs/ARCHITECTURE.md (Layers; The layers as built; Host files V9), tools/structure.txt
+%%   tools/patchlist.txt: most patch owners are features (layer 5); Crew (Speech, Senses, Awareness), Foundation (ContentFixes,
+%%     Bans) and App (Heartbeat, SettingsMenu) patch too, hence "most Harmony patches" on the layer-5 arrow
+%%   Foundation/Configuration/SettingsWire.cs, SettingsService*.cs (layer 2); the window and SettingsClient are App/Settings (layer 6)
+%% How the game, LuaCs and the settings call in is docs/diagrams/entry-points.mmd (split so each card's text stays readable).
 flowchart TB
-    LUA["cwp_* console commands<br/>主控台指令, Lua bridge"]
-    HOOKS["LuaCs: load, round hooks<br/>LuaCs 載入與回合掛鉤"]
-    VSORT["Vanilla SortObjectives<br/>原版排序目標 (each bot)"]
-    L6["6 App + Dev 組裝與自檢<br/>plugin entry 進入點: Wiring.Connect,<br/>Modules.PatchAll (Harmony); Heartbeat"]
+    ENTRY(["Entry points 進入點<br/>(entry-points)"])
+    L6["6 App + Dev 組裝與自檢<br/>plugin entry 進入點: Wiring.Connect,<br/>Modules.PatchAll (Harmony); Heartbeat;<br/>App/Settings 設定視窗"]
     subgraph L5["5 Ship systems 船上系統: features, may use each other 功能可互用"]
         direction LR
         MED["Medical<br/>醫療"]
@@ -30,31 +32,19 @@ flowchart TB
     end
     MEDX["medical.xml +<br/>Integrations/*/medical.xml"]
     VOBJ["Vanilla AI 原版 AI<br/>objectives, priorities<br/>目標與優先度"]
-    L4["4 Board 工作板<br/>WorkFeed, Roster, Leases, Executor, Journal"]
+    L4["4 Board 工作板<br/>WorkFeed, Roster, Leases, Executor, Journal;<br/>Domains, Machines 船上領域、狀態機"]
     MODS["Other mods 其他模組<br/>Neurotrauma, …"]
-    L3["3 Crew 船員共用<br/>WorldState, Awareness, Speech, Ledger"]
-    THINK["LuaCs think hook<br/>每 tick 掛鉤"]
-    PRI["priorities.xml<br/>shipped settings 內建設定"]
-    USER["ModConfigs/CrewWorkPriorities/<br/>settings.xml 主機覆蓋"]
-    WIN["CWP settings window<br/>設定視窗 (pause menu)"]
-    L2["2 Foundation 基礎<br/>Modules, Config, SettingsService, FrameDriver, Log"]
-    L1["1 Domain 純規則<br/>ClearingHouse, Machines<br/>no game types<br/>不碰遊戲型別"]
-    F3["F3 console 主控台<br/>[CWP 交班] …, logs/cwp_*.log"]
+    L3["3 Crew 船員共用<br/>WorldState, ShipFacts, Awareness,<br/>Speech, Ledger"]
+    L2["2 Foundation 基礎<br/>Modules, Config, SettingsService,<br/>SettingsWire, FrameDriver, Log"]
+    L1["1 Domain 純規則<br/>ClearingHouse, Machines<br/>no game types 不碰遊戲型別"]
 
-    LUA -->|"Hook.Call cwp.*"| L6
-    HOOKS -->|"Initialize, round hooks"| L6
-    VSORT -->|"prefix: Heartbeat"| L6
+    ENTRY --> L6
     L6 -->|"may use 可用"| L5
-    L5 -->|"Harmony patches 修補"| VOBJ
+    L5 -->|"most Harmony patches<br/>多數補丁"| VOBJ
     MEDX -->|"Medical reads 醫療讀取"| L5
     L5 -->|"may use 可用"| L4
     L5 -->|"Integrations: adapters only 只經轉接"| MODS
     L4 -->|"WorkBoard.Apply"| VOBJ
     L4 -->|"may use 可用"| L3
     L3 -->|"may use 可用"| L2
-    THINK -->|"FrameDriver.Frame:<br/>one phase a tick<br/>每 tick 一個相位"| L2
-    PRI -->|"Config.Load"| L2
-    USER <-->|"overrides 覆蓋;<br/>SettingsService writes 寫入"| L2
-    WIN <-->|"settings sync 設定同步<br/>multiplayer: LuaCs net"| L2
     L2 -->|"may use 可用"| L1
-    L2 -->|"Log, LogFile;<br/>Board Journal lines too<br/>含工作板日誌"| F3

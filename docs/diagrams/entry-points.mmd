@@ -1,0 +1,44 @@
+%% card: How the game calls in | 遊戲如何呼叫進來 | LuaCs hooks, a vanilla prefix and Harmony patches call in; settings come from XML and the window; lines go to F3. | LuaCs 掛鉤、原版前置補丁和 Harmony 補丁呼叫進來；設定來自 XML 和設定視窗；紀錄寫到 F3。
+%% source (the code this diagram draws, at the commit it is part of):
+%%   CrewWorkPriorities/CSharp/Shared/App/CrewWorkPrioritiesPlugin.cs   Initialize: Wiring.Connect, Harmony + Modules.PatchAll, cwp.* hooks, roundStart, think -> FrameDriver.Frame (Config.IsAuthority)
+%%   CrewWorkPriorities/CSharp/Shared/App/Heartbeat.cs                  SortObjectives prefix: Config.PollForChanges, WorkBoard.Apply, Modules.Tick
+%%   CrewWorkPriorities/CSharp/Shared/App/Wiring.cs, App/ModuleList.cs  delegates a lower layer declares; the features and their order
+%%   CrewWorkPriorities/CSharp/Shared/App/Settings/SettingsMenu.cs, SettingsClient.cs, SettingsWindow*.cs   #if CLIENT: pause-menu button, window, LuaCs networking
+%%   CrewWorkPriorities/CSharp/Shared/Foundation/Configuration/Config.cs (IsAuthority, Load), SettingsService*.cs, UserSettingsFile.cs
+%%   CrewWorkPriorities/CSharp/Shared/Foundation/Modules/FrameDriver.cs, Modules.cs; Foundation/Diagnostics/Log.cs, LogFile.cs (Board/Journal/Journal.cs prints through Log.As)
+%%   CrewWorkPriorities/CSharp/Shared/Board/** (Feed/WorkFeed, Roster, Leases, Execution/Executor, Runtime/WorkBoard, Journal/Journal)
+%%   CrewWorkPriorities/CSharp/Shared/Crew/**, Domain/** (Scheduling/ClearingHouse, Machines), Dev/** (DevTest, live checks)
+%%   CrewWorkPriorities/CSharp/Shared/{Medical,Combat,DamageControl,Logistics,Teamwork,Work,Navigation,Escort,Hauling,Exploration,Duties,Integrations}
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Knowledge/MedicalKnowledge.Table.cs (medical.xml), CrewWorkPriorities/Integrations/<Mod>/
+%%   CrewWorkPriorities/Lua/Autorun/crewworkpriorities.lua              cwp_* console commands, client -> server bridge
+%%   docs/ARCHITECTURE.md (Layers; The layers as built; Host files V9), tools/structure.txt
+%%   tools/patchlist.txt: most patch owners are features (layer 5); Crew (Speech, Senses, Awareness), Foundation (ContentFixes,
+%%     Bans) and App (Heartbeat, SettingsMenu) patch too, hence "most Harmony patches" on the layer-5 arrow
+%%   Foundation/Configuration/SettingsWire.cs, SettingsService*.cs (layer 2); the window and SettingsClient are App/Settings (layer 6)
+%% The six layers themselves are docs/diagrams/architecture.mmd (split so each card's text stays readable).
+flowchart LR
+    LUA["cwp_* console commands<br/>主控台指令, Lua bridge"]
+    HOOKS["LuaCs: load, round hooks<br/>LuaCs 載入與回合掛鉤"]
+    VSORT["Vanilla SortObjectives<br/>原版排序目標 (each bot)"]
+    VM["Other patched vanilla methods<br/>其他被補丁的原版方法<br/>tools/patchlist.txt"]
+    THINK["LuaCs think hook<br/>每 tick 掛鉤"]
+    PRI["priorities.xml<br/>shipped settings 內建設定"]
+    USER["ModConfigs/CrewWorkPriorities/<br/>settings.xml 主機覆蓋"]
+    WIN["CWP settings window 設定視窗<br/>pause menu; App/Settings,<br/>layer 6 第 6 層"]
+
+    L6["6 App + Dev<br/>plugin, Wiring, Heartbeat<br/>組裝與自檢"]
+    L5["5 Ship systems 船上系統<br/>(most patches 多數補丁)"]
+    L32["3 Crew, 2 Foundation,<br/>6 App: a few patches 少數補丁"]
+    L2["2 Foundation 基礎<br/>Config, SettingsService,<br/>SettingsWire, FrameDriver, Log"]
+    F3["F3 console 主控台<br/>[CWP 交班] …, logs/cwp_*.log"]
+
+    LUA -->|"Hook.Call cwp.*"| L6
+    HOOKS -->|"Initialize, round hooks"| L6
+    VSORT -->|"prefix: Heartbeat<br/>PollForChanges, WorkBoard.Apply,<br/>Modules.Tick"| L6
+    VM -->|"Harmony"| L5
+    VM -->|"Harmony"| L32
+    THINK -->|"FrameDriver.Frame:<br/>one phase a tick<br/>每 tick 一個相位"| L2
+    PRI -->|"Config.Load"| L2
+    USER <-->|"overrides 覆蓋;<br/>SettingsService writes 寫入"| L2
+    WIN <-->|"SettingsWire, SettingsService<br/>設定同步; multiplayer: LuaCs net"| L2
+    L2 -->|"Log, LogFile;<br/>Board Journal lines too<br/>含工作板日誌"| F3

@@ -39,7 +39,7 @@ flowchart TB
 
     %% Enemy vessel 敵船
     S2["Enemy vessel<br/>in range<br/>敵船進入範圍"]
-    IB["Incident book:<br/>vessel, breach, fire<br/>Detected → Working<br/>→ Contained<br/>IncidentBook 事件簿"]
+    IB["Incident book:<br/>vessel, breach, fire<br/>Detected … Working<br/>→ Contained …<br/>IncidentBook 事件簿"]
     G4["Firing turret<br/>first<br/>TurretFirst<br/>先打敵砲"]
     O1["Boarding party<br/>covers a player<br/>Boarding<br/>登艦掩護"]
     O2["Bring the<br/>downed home<br/>Extract<br/>救回倒地者"]
@@ -49,7 +49,7 @@ flowchart TB
     S2 --> IB
     IB -->|"it fired<br/>敵砲開火"| G4
     IB -->|"not while<br/>it fires<br/>開火時不去"| O1
-    IB --> O2
+    IB -->|"not while<br/>it fires<br/>開火時不去"| O2
     IB -->|"Contained<br/>控制住"| RB
     RB --> GT
 
