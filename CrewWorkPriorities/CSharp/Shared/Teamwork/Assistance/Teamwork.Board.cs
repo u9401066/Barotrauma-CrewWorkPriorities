@@ -1,7 +1,7 @@
 // 2.22.6 K3 (SPEC-2.22.6 §3.3 "Carry", §3.5, §4.3, P3; contract C0; 2.22.9 D1: rescueboard retired, its off path deleted). With the board's jobs on, the
 // medic's resupply (醫療補給) is one Support BoardJob per caregiver who has patients waiting and no medicine (Sub =
 // ErrandSource.Teamwork 19, Target = the caregiver; 40 points: the default stake of its class), the spare the nearest one to the
-// caregiver (TrySupply's NearestSpare, a rescue's draw), found again at most every 2 s. Teamwork.PickHelper's rules are the
+// caregiver (2.22.10.2 K1: SupplySource's pick for a delivery, a rescue's draw, claimed by the job), found again at most every 2 s. Teamwork.PickHelper's rules are the
 // appraisal (its blocks, the trip to the spare and on to the caregiver as seconds); the grant runs the existing
 // AIObjectiveHandOver through the actuator, registered as a Teamwork job without the RosterSweep claim. The stretcher is the
 // executor of the plan's Carry offer (K1 publishes it; K1's CarryBoardSpec acts through CarryAct): the bed transfer
@@ -93,13 +93,16 @@ namespace CrewWorkPriorities
             if (!running && now - job.SpareAt >= SpareEvery)
             {
                 job.SpareAt = now;
-                job.Spare = NearestSpare(medic, SupplyMatch, DrawNeed.Rescue, 0);
+                job.Spare = SupplySource.Pick(SupplyMatch, SupplyAsk.Delivery(medic, DrawNeed.Rescue, 0, SupplyKey(medic)), out _);
             }
             if (job.Spare == null || job.Spare.Removed) { return; }
-            job.Job.Offer = new WorkOffer(new WorkKey(WorkKind.Job, medic.ID, (int)ErrandSource.Teamwork), $"醫療補給 → {medic.Name}", "Teamwork",
+            job.Job.Offer = new WorkOffer(SupplyKey(medic), $"醫療補給 → {medic.Name}", "Teamwork",
                 LeaseRules.ClassValue(WorkClass.Support), siteHull: job.Spare.CurrentHull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f);
             BoardJobs.Publish(job.Job);
         }
+
+        /// <summary>The resupply job's key: its offer, and (2.22.10.2 K1) its claim on the spare it brings.</summary>
+        private static WorkKey SupplyKey(Character medic) => new WorkKey(WorkKind.Job, medic.ID, (int)ErrandSource.Teamwork);
 
         /// <summary>Medicine for the usual wounds, usable and not banned (ScanMedic's match).</summary>
         private static bool SupplyMatch(Item i) =>
@@ -161,7 +164,11 @@ namespace CrewWorkPriorities
             return WorldState.HasHands(bot, both: false) ? null : "手上沒空";
         }
 
-        /// <summary>The grant: the existing hand-over made by the actuator, registered as a Teamwork job (no claim); its line and radio as TrySupply's.</summary>
+        /// <summary>
+        /// The grant: the existing hand-over made by the actuator, registered as a Teamwork job (no roster claim); its line and radio
+        /// as TrySupply's. 2.22.10.2 K1: the spare is claimed for the run (another errand's pick passes it by) and the claim
+        /// ends with it; the line names the copy by its id, the one the pick judged.
+        /// </summary>
         private static Actuation ActSupply(SupplyJob job, string key, BoardLease lease)
         {
             var helper = lease?.Bot;
@@ -175,14 +182,21 @@ namespace CrewWorkPriorities
             {
                 Make = (l, manager) =>
                 {
+                    if (!SupplySource.Claim(spare, SupplyKey(medic))) { return null; }
                     var objective = new AIObjectiveHandOver(helper, manager, spare, medic, SupplyPriority);
                     Start(Kind.MedicSupply, key, helper, medic, spare, objective, "醫療用品", MedicCooldown, Timing.TotalTime, board: true);
-                    if (!manager.Objectives.Contains(objective)) { return null; }
-                    Log.Key(LogArea.Medical, $"[CWP 協作] {KindNames[(int)Kind.MedicSupply]}：{medic.Name} {because}（{Room(medic)}）→ {helper.Name} 拿 {spare.Name} 送過去（工作板）", Color.LightBlue);
+                    if (!manager.Objectives.Contains(objective))
+                    {
+                        SupplySource.Unclaim(spare, SupplyKey(medic));
+                        return null;
+                    }
+                    SupplySource.Watch(objective, helper, spare, SupplyKey(medic));
+                    Log.Key(LogArea.Medical, $"[CWP 協作] {KindNames[(int)Kind.MedicSupply]}：{medic.Name} {because}（{Room(medic)}）→ {helper.Name} 拿 {SupplySource.Name(spare)} 送過去（工作板）", Color.LightBlue);
                     Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{medic.DisplayName}，{because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{medic.ID}", 60f, fresh: true);
                     return objective;
                 },
                 Abort = l => medic.Removed || medic.IsDead ? "醫官不在了" : spare.Removed ? "醫療用品沒了" : null,
+                OnStop = (l, o) => SupplySource.Unclaim(spare, SupplyKey(medic)),
             };
         }
 

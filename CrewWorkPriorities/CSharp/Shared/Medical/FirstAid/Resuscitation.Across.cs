@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
             if (f == null)
             {
                 fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient, Across = true, Plan = CprFetch.Runner, Since = now };
-                CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {rescuer.Name}：{patient.Name} 要的 {item.Name} 只在碼頭另一側（{Place(item)}）→ 請人送過來", Color.LightBlue);
+                CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {rescuer.Name}：{patient.Name} 要的 {SupplySource.Name(item)} 只在碼頭另一側（{Place(item)}）→ 請人送過來", Color.LightBlue);
             }
             f.Ids = ids;
             f.Item = item;
@@ -93,7 +93,8 @@ namespace CrewWorkPriorities
         /// own fetch; once it holds the item the rescue gives it (AtHand). A failed one is noted (Fetch.OwnFailed: CPR,
         /// the crisis craft may make one, <see cref="CprAcrossStuck"/>) the moment it is abandoned, and not tried again within
         /// <see cref="OwnRetry"/> s.
-        /// False: not started (CPR then).
+        /// False: not started (CPR then). 2.22.10.2 K1: only while the supply rule still passes that copy for the errand
+        /// (RescueGate.AcrossAsk), fetched through SupplySource.Fetch (that very item, watched for a gate the rule missed).
         /// </summary>
         private static bool CprOwnFetch(AIObjectiveRescue rescue, Fetch f, double now)
         {
@@ -111,12 +112,12 @@ namespace CrewWorkPriorities
             else if (f.OwnRun != null) { SettleOwn(f, now); }
             if (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry) { return false; }
             var item = f.Item;
-            if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !item.IsInteractable(f.Rescuer))
+            var get = Takeable(f, item) ? SupplySource.Fetch(f.Rescuer, item, rescue.objectiveManager, equip: true) : null;
+            if (get == null)
             {
                 f.OwnFailed = now;
                 return false;
             }
-            var get = new AIObjectiveGetItem(f.Rescuer, item, rescue.objectiveManager, equip: true) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             rescue.RemoveSubObjective(ref rescue.getItemObjective);
             if (!rescue.TryAddSubObjective(ref rescue.getItemObjective, () => get,
                 onCompleted: () => rescue.RemoveSubObjective(ref rescue.getItemObjective),
@@ -133,7 +134,7 @@ namespace CrewWorkPriorities
             }
             f.OwnRun = get;
             f.OwnRescue = rescue;
-            CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：{f.Patient.Name} CPR 中，{item.Name} 只在碼頭另一側，沒人能送 → 自己去拿（{Place(item)}）", Color.Orange);
+            CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：{f.Patient.Name} CPR 中，{SupplySource.Name(item)} 只在碼頭另一側，沒人能送 → 自己去拿（{Place(item)}）", Color.Orange);
             return true;
         }
 
@@ -150,10 +151,9 @@ namespace CrewWorkPriorities
             if (!Fixes.CareBringAcross.On || !Settings.Runner || HomeScope.Station == null || !HomeScope.Joined) { return; }
             if (OwnFetching(f) || (!double.IsNaN(f.OwnFailed) && now - f.OwnFailed < OwnRetry)) { return; }
             var item = f.Item;
-            if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || !Config.IsManagedBot(f.Rescuer) ||
-                f.Rescuer.AIController is not HumanAIController ai || !item.IsInteractable(f.Rescuer)) { return; }
-            var get = new AIObjectiveGetItem(f.Rescuer, item, ai.ObjectiveManager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
-            if (!Executor.Trips.Add(ai.ObjectiveManager, get, new TripInfo(GearKind.Carry, $"{item.Name}（救 {f.Patient.Name}）", Teamwork.LifeSaverPriority, Cond.None) { Medical = true }))
+            if (!Config.IsManagedBot(f.Rescuer) || f.Rescuer.AIController is not HumanAIController ai || !Takeable(f, item)) { return; }
+            var get = SupplySource.Fetch(f.Rescuer, item, ai.ObjectiveManager, equip: false);
+            if (get == null || !Executor.Trips.Add(ai.ObjectiveManager, get, new TripInfo(GearKind.Carry, $"{SupplySource.Name(item)}（救 {f.Patient.Name}）", Teamwork.LifeSaverPriority, Cond.None) { Medical = true }))
             {
                 f.OwnFailed = now;
                 return;
@@ -161,8 +161,16 @@ namespace CrewWorkPriorities
             ai.SortTimer = 0f;
             f.OwnRun = get;
             ResolveHelp(f, "自己去拿");
-            CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：沒人能從碼頭另一側送 {item.Name}，自己去拿（{Place(item)}，{f.Patient.Name} 要用）", Color.Orange);
+            CrewWorkPriorities.Log.Key(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：沒人能從碼頭另一側送 {SupplySource.Name(item)}，自己去拿（{Place(item)}，{f.Patient.Name} 要用）", Color.Orange);
         }
+
+        /// <summary>
+        /// The rescuer may fetch the errand's copy itself: there, free, one it can interact with, and (2.22.10.2 K1) still passed by
+        /// the supply rule for the errand (RescueGate.AcrossAsk: not locked or claimed by another errand since it was judged).
+        /// </summary>
+        private static bool Takeable(Fetch f, Item item) =>
+            item != null && !item.Removed && item.GetRootInventoryOwner() is not Character && item.IsInteractable(f.Rescuer) &&
+            SupplySource.Judge(item, RescueGate.AcrossAsk(f.Rescuer, f.Patient)) == SupplyMiss.None;
 
         /// <summary>The rescuer's own fetch over the dock ended without the item in hand: noted, and the board looks for a runner again.</summary>
         private static void SettleOwn(Fetch f, double now)
@@ -174,7 +182,7 @@ namespace CrewWorkPriorities
             if (run.IsCompleted) { return; }
             f.OwnFailed = now;
             // Review round 4: a CPR record decides again at the rescue's next look (a runner, a call, CPR); no Help task from here.
-            CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：自己去碼頭另一側拿 {f.Item?.Name ?? "救命品"} 沒拿到（{f.Patient.Name}）{(f.Across ? "→ 工作板再找人" : "→ 先 CPR")}", Color.Orange);
+            CrewWorkPriorities.Log.Problem(LogArea.Medical, $"[CWP 急救] {f.Rescuer.Name}：自己去碼頭另一側拿 {(f.Item != null ? SupplySource.Name(f.Item) : "救命品")} 沒拿到（{f.Patient.Name}）{(f.Across ? "→ 工作板再找人" : "→ 先 CPR")}", Color.Orange);
             if (f.Across && WorkBoard.IsOn(WorkKind.Help) && !Teamwork.LifeSaverComing(f.Patient)) { PublishHelp(f, now); }
         }
     }

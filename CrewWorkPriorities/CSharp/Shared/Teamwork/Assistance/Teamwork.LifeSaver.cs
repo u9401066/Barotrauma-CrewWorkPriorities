@@ -59,9 +59,11 @@ namespace CrewWorkPriorities
             return HullChart.Seconds(runner, hull) + HullChart.Seconds(hull, rescuer.CurrentHull) + 2f;
         }
 
-        /// <summary>A usable item of these life-savers, not banned.</summary>
-        internal static Func<Item, bool> LifeSaverMatch(IReadOnlyCollection<Identifier> ids) =>
-            i => i != null && !i.Removed && i.Condition > 0f && ids.Contains(i.Prefab.Identifier) && !ItemBans.Banned(i.Prefab);
+        /// <summary>
+        /// A usable item of these life-savers, not banned. 2.22.10.2 K1 adapter: SupplySource.AnyOf (kept for Resuscitation.Help
+        /// until it asks SupplySource itself; the integration deletes it).
+        /// </summary>
+        internal static Func<Item, bool> LifeSaverMatch(IReadOnlyCollection<Identifier> ids) => SupplySource.AnyOf(ids);
 
         /// <summary>
         /// Starts the run (null: it couldn't): <paramref name="runner"/> (the board's pick; 2.22.9 review, spec-14: required, no direct pick) brings one
@@ -71,6 +73,10 @@ namespace CrewWorkPriorities
         /// locked one), goes first while nobody holds it and the runner can take it; <paramref name="across"/>: it is brought
         /// over the dock for a patient who needs no CPR (the console line says so). Returns the hand-over objective; a run
         /// already going for this patient is returned as it is. Called where objectives may be added (a module tick, the board's Apply).
+        /// 2.22.10.2 K1: the preferred copy goes first only while the supply rule passes it for this run, and the fall-back is
+        /// SupplySource's pick for the runner (the patient's side nearest first, over the dock with bringacross) instead of the
+        /// spare search that let a locked copy through: the item judged is the item fetched. The copy is claimed by the
+        /// patient's Help errand until the run ends, and the line names it by its id.
         /// </summary>
         internal static AIObjectiveHandOver RequestLifeSaver(Character runner, Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids,
             Item preferred = null, bool across = false)
@@ -82,7 +88,8 @@ namespace CrewWorkPriorities
             if (jobs.FirstOrDefault(j => j.Key == key && !j.Objective.Abandon && !j.Objective.IsCompleted) is Job running) { return running.Objective as AIObjectiveHandOver; }
             // The board's pick is the Help lease's grant, which the clearing paces: a lease handed on within the first run's 5 s
             // stops that run and starts this one (2.22.9 review, spec-14: the direct path and its cooldown are gone).
-            var match = LifeSaverMatch(ids);
+            var match = SupplySource.AnyOf(ids);
+            var ask = SupplyAsk.Runner(runner, rescuer, patient, Resuscitation.HelpKey(patient));
             Item item = null;
             Character helper = null;
             // Its own pocket, or a crewmate's (asked in a fight too).
@@ -93,25 +100,34 @@ namespace CrewWorkPriorities
                 item = lent;
             }
             else if (preferred != null && !preferred.Removed && preferred.GetRootInventoryOwner() is not Character && match(preferred) &&
-                Usable(runner, rescuer, patient) && preferred.IsInteractable(runner))
+                SupplySource.Judge(preferred, ask) == SupplyMiss.None && Usable(runner, rescuer, patient) && preferred.IsInteractable(runner))
             {
                 helper = runner;
                 item = preferred;
             }
             if (helper == null)
             {
-                item = NearestSpare(rescuer, match, DrawNeed.Rescue, 0);
+                item = SupplySource.PickNearest(ToList(ids), ask, out _, out bool far);
                 if (item == null) { return null; }
+                across |= far;
                 helper = Usable(runner, rescuer, patient) && item.IsInteractable(runner) ? runner : null;
             }
             if (helper?.AIController is not HumanAIController ai) { return null; }
+            var claim = Resuscitation.HelpKey(patient);
+            bool loose = item.GetRootInventoryOwner() is not Character;
+            if (loose && !SupplySource.Claim(item, claim)) { return null; }
             var objective = new AIObjectiveHandOver(helper, ai.ObjectiveManager, item, rescuer, LifeSaverPriority);
-            Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{item.Name}（救 {patient.Name}）", LifeSaverCooldown, now);
-            if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return null; }
+            Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{SupplySource.Name(item)}（救 {patient.Name}）", LifeSaverCooldown, now);
+            if (!ai.ObjectiveManager.Objectives.Contains(objective))
+            {
+                SupplySource.Unclaim(item, claim);
+                return null;
+            }
+            if (loose) { SupplySource.Watch(objective, helper, item, claim); }
             ai.SortTimer = 0f;
             Log.Line(across
-                ? $"[CWP 協作] 醫療補給：{helper.Name} 替 {patient.Name} 從碼頭另一側拿 {item.Name} → 送到 {Room(rescuer)} 給 {rescuer.Name}"
-                : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {item.Name} 送過去", Color.LightBlue);
+                ? $"[CWP 協作] 醫療補給：{helper.Name} 替 {patient.Name} 從碼頭另一側拿 {SupplySource.Name(item)} → 送到 {Room(rescuer)} 給 {rescuer.Name}"
+                : $"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {SupplySource.Name(item)} 送過去", Color.LightBlue);
             return objective;
         }
 
@@ -120,6 +136,9 @@ namespace CrewWorkPriorities
         /// one rule K3 fills with the wait a busy medic's run costs its patient).
         /// </summary>
         private static bool Usable(Character runner, Character rescuer, Character patient) => runner != rescuer && MayRun(runner, patient, out _);
+
+        /// <summary>The identifiers as a list (SupplySource's picks take them in order; a list given is used as it is).</summary>
+        private static IReadOnlyList<Identifier> ToList(IReadOnlyCollection<Identifier> ids) => ids as IReadOnlyList<Identifier> ?? new List<Identifier>(ids);
 
         /// <summary>A life-saver is on its way to someone treating this patient (a live run): the resuscitation watch counts it as acting.</summary>
         internal static bool LifeSaverComing(Character patient)
@@ -151,7 +170,8 @@ namespace CrewWorkPriorities
             {
                 if (j.Objective.IsCompleted || j.Objective.Abandon || (runner != null && j.Helper != runner)) { continue; }
                 j.Objective.Abandon = true;
-                Log.Line($"[CWP 協作] 醫療補給：{j.Helper?.Name} 不用再送 {j.Target?.Name} 給 {j.Client?.Name}（{why}）", Color.LightBlue);
+                SupplySource.Unclaim(j.Target, Resuscitation.HelpKey(patient));
+                Log.Line($"[CWP 協作] 醫療補給：{j.Helper?.Name} 不用再送 {SupplySource.Name(j.Target)} 給 {j.Client?.Name}（{why}）", Color.LightBlue);
             }
         }
     }

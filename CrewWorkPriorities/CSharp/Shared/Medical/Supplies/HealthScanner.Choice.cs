@@ -55,10 +55,13 @@ namespace CrewWorkPriorities
 
         private static bool HasRoom(CharacterInventory inv) => Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null);
 
-        /// <summary>Ours to take: aboard our sub, not in anyone's hands or on anyone, not locked, not cargo.</summary>
+        /// <summary>
+        /// Ours to take: aboard our sub, not in anyone's hands or on anyone, not locked, not cargo, and one we can interact with.
+        /// 2.22.10.2 K1: the one supply rule for an ordinary delivery into <paramref name="c"/>'s hands (SupplySource.Judge with
+        /// SupplyAsk.Delivery: the sub's own; also not next to a source of harm, not in a machine's output, not claimed by an errand).
+        /// </summary>
         private static bool Free(Item i, Character c) =>
-            !i.Removed && i.GetRootInventoryOwner() is not Character && i.ParentInventory?.Locked != true && Loadout.IsRestockSource(i, c) &&
-            WorldState.IsCrewSub(i.Submarine) && i.IsInteractable(c);
+            !i.Removed && SupplySource.Judge(i, SupplyAsk.Delivery(c, DrawNeed.Normal)) == SupplyMiss.None && i.IsInteractable(c);
 
         /// <summary>
         /// The one to take: a charged one before an empty one (2.21.1: the medic took the nearest, often one with no cell, and

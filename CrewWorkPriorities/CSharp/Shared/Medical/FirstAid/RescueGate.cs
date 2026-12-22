@@ -56,15 +56,13 @@ namespace CrewWorkPriorities
             }
         }
 
-        private const double CacheTime = 2.0;
+        /// <summary>How long a verdict holds: the supply index's period (2.22.10.2 K1: SupplySource.IndexSeconds, one clock).</summary>
+        private const double CacheTime = SupplySource.IndexSeconds;
         private const double NoteEvery = 60.0;
         private const string MissingHead = "身上和船上拿得到的地方都沒有能用的東西";
 
         private static readonly Dictionary<(Character, Character), (double At, bool Can)> cache = new Dictionary<(Character, Character), (double, bool)>();
         private static readonly Dictionary<(Character, Character), double> noted = new Dictionary<(Character, Character), double>();
-        /// <summary>Items aboard by identifier, rebuilt every <see cref="CacheTime"/> (one pass instead of one per question).</summary>
-        private static readonly Dictionary<Identifier, List<Item>> aboard = new Dictionary<Identifier, List<Item>>();
-        private static double aboardAt = double.NegativeInfinity;
         private static int skipped, waits, retries;
 
         public static void Reset()
@@ -75,8 +73,7 @@ namespace CrewWorkPriorities
             treatable.Clear();
             noted.Clear();
             notedReason.Clear();
-            aboard.Clear();
-            aboardAt = double.NegativeInfinity;
+            SupplySource.Reset();
             retried.Clear();
             skipped = waits = retries = 0;
             ResetMissing();
@@ -167,7 +164,8 @@ namespace CrewWorkPriorities
             across = "";
             var usable = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
-            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient)))
+            var ask = GateAsk(rescuer, patient);
+            if (usable.Any(p => p.Value > 0f && SupplySource.Has(p.Key, ask)))
             {
                 // 2.22.10.1 review (correct-r1-1): something minor at hand doesn't stand in for the life-saver across the dock.
                 BringAcross(rescuer, patient, usable, lifeOnly: true);
@@ -186,7 +184,8 @@ namespace CrewWorkPriorities
             Resuscitation.Probing++;
             try { MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null); }
             finally { Resuscitation.Probing--; }
-            return usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient));
+            var ask = GateAsk(rescuer, patient);
+            return usable.Any(p => p.Value > 0f && SupplySource.Has(p.Key, ask));
         }
 
         /// <summary>
@@ -197,7 +196,7 @@ namespace CrewWorkPriorities
         private static string Across(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
         {
             if (HomeScope.Station == null || !HomeScope.Joined) { return ""; }
-            bool inStation = Where(rescuer, patient).Side == HomePlace.Station;
+            bool inStation = SupplySource.SideOf(GateAsk(rescuer, patient)) == HomePlace.Station;
             foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
             {
                 if (value <= 0f || ItemBans.Banned(id)) { continue; }
@@ -219,10 +218,10 @@ namespace CrewWorkPriorities
             // 2.22.2 §21.3 (selfloan): a bot treating itself asks too, but not while it fights.
             bool self = rescuer == patient;
             if ((self ? Fighting(rescuer) : !WorldState.IsCaregiver(rescuer)) || usable.Count == 0) { return; }
-            RefreshAboard();
             foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
             {
-                if (value <= 0f || !Aboard(id, out var items)) { continue; }
+                var items = SupplySource.Copies(id);
+                if (value <= 0f || items.Count == 0) { continue; }
                 if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && Patients.IsCrew(holder) && !holder.IsDead)) { continue; }
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 // 2.21.0 g2: a life-saver is asked for in a fight too (Lending's life flag), with the CPR runner on.
@@ -256,109 +255,33 @@ namespace CrewWorkPriorities
                 if (c != patient && !(WorldState.IsCaregiver(c) && HomeScope.IsHome(c.Submarine))) { continue; }
                 var usable = new Dictionary<Identifier, float>();
                 MedicalKnowledge.Lookup(patient.CharacterHealth, usable, c, null);
-                if (usable.Any(p => p.Value > 0f && Reachable(p.Key, c, patient))) { can = true; break; }
+                var ask = GateAsk(c, patient);
+                if (usable.Any(p => p.Value > 0f && SupplySource.Has(p.Key, ask))) { can = true; break; }
             }
             treatable[patient] = (now, can);
             return can;
         }
 
         /// <summary>
-        /// The rescuer carries one, or may take one where the treatment happens (<see cref="MayTake"/>; by the patient when
-        /// known, else where the rescuer is). The medical knowledge asks the same before a first step: a bandage is only
-        /// worth it when the cast after it can be had.
+        /// The rescuer carries one, or may take one where the treatment happens (by the patient when known, else where the
+        /// rescuer is). The medical knowledge asks the same before a first step: a bandage is only worth it when the cast after it
+        /// can be had. 2.22.10.2 K1: an adapter on the one supply rule (SupplySource.Has with <see cref="GateAsk"/>), kept for the
+        /// callers outside the rescue gate until they ask SupplySource themselves (the integration deletes it).
         /// </summary>
-        internal static bool Reachable(Identifier id, Character rescuer, Character patient = null)
-        {
-            if (rescuer == null) { return false; }
-            if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
-            RefreshAboard();
-            if (!Aboard(id, out var items)) { return false; }
-            var (side, consumer) = Where(rescuer, patient);
-            // One of the consumer's own, or else (none of those: a rescue may draw) the other place's: either way one on that side.
-            if (items.Any(i => MayTake(i, rescuer, side, consumer, false))) { return true; }
-            // Next to a source of harm is a last resort: only for a life-critical patient and only when no safe one exists.
-            return LastResort(patient) && items.Any(i => MayTake(i, rescuer, side, consumer, false, risky: true));
-        }
-
-        /// <summary>A patient whose life is at stake now may be treated with medicine kept next to a source of harm (review 12-09).</summary>
-        private static bool LastResort(Character patient) => patient != null && !patient.IsDead && FirstAidRules.LifeCritical(patient);
-
-        /// <summary>How many usable ones the rescuer carries plus those it may take where it stands (an operation's sutures).</summary>
-        internal static int ReachableCount(Identifier id, Character rescuer)
-        {
-            if (rescuer == null) { return 0; }
-            int carried = rescuer.Inventory?.FindAllItems(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true).Count ?? 0;
-            RefreshAboard();
-            if (!Aboard(id, out var items)) { return carried; }
-            var (side, consumer) = Where(rescuer, null);
-            bool own = items.Any(i => MayTake(i, rescuer, side, consumer, true));
-            return carried + items.Count(i => i.GetRootInventoryOwner() != rescuer && MayTake(i, rescuer, side, consumer, own));
-        }
+        internal static bool Reachable(Identifier id, Character rescuer, Character patient = null) => rescuer != null && SupplySource.Has(id, GateAsk(rescuer, patient));
 
         /// <summary>
-        /// Where the treatment's search looks (the patient's side of the dock, else the rescuer's; away counts as the sub, as
-        /// it always did) and whose medicine it is: the station's own for one of its dwellers, the crew's (the sub's) for
-        /// everyone else.
+        /// 2.22.10.2 K1: the rescue gate's supply question: the rescuer takes it for the patient by vanilla's search on the
+        /// treatment's side (never over the dock: that is <see cref="BringAcross"/>'s errand); with a patient, a life is at stake,
+        /// so next to a source of harm is the last resort of a life-critical one (2.22.10.1's LastResort, review 12-09). Without a
+        /// patient, the rescuer's own side and nothing over the dock (2.22.10.1's Reachable(id, rescuer)). On behalf of the
+        /// patient's Help errand, so the copy its runner claimed is no gate for the rescue it is brought to.
         /// </summary>
-        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient) => Where(rescuer, patient, out _);
+        internal static SupplyAsk GateAsk(Character rescuer, Character patient) =>
+            new SupplyAsk(rescuer, rescuer, patient, null, DrawNeed.Rescue, life: patient != null).WithKey(patient != null ? Resuscitation.HelpKey(patient) : default);
 
-        /// <summary>
-        /// <see cref="Where(Character, Character)"/>, and <paramref name="place"/>: the treatment's place as it is, away not
-        /// counted as the sub. Review round 8 (correct-r8-4): what <see cref="HomeScope.RescueAcross"/> is given, so nothing is
-        /// brought over the dock for a treatment away (a connected sub of another team or type).
-        /// </summary>
-        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient, out HomePlace place)
-        {
-            var hull = patient?.CurrentHull ?? rescuer.CurrentHull;
-            place = HomeScope.PlaceOf(hull?.Submarine ?? rescuer.Submarine);
-            return (place == HomePlace.Away ? HomePlace.Sub : place, patient != null && HomeScope.IsDweller(patient) ? HomePlace.Station : HomePlace.Sub);
-        }
-
-        /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
-        internal static void ForgetAboard()
-        {
-            aboardAt = double.NegativeInfinity;
-            if (ItemScan.Snapshot) { ItemScan.Refresh(Timing.TotalTime); }
-        }
-
-        private static void RefreshAboard()
-        {
-            double now = Timing.TotalTime;
-            if (now >= aboardAt && now - aboardAt < CacheTime) { return; }
-            aboardAt = now;
-            aboard.Clear();
-            // 2.22.2 (snapshot): filled per prefab when asked (Aboard), from the per-second snapshot, not by walking every item.
-            if (ItemScan.Snapshot) { return; }
-            foreach (var item in ItemScan.World)
-            {
-                if (item.Removed || item.Condition <= 0f) { continue; }
-                if (!aboard.TryGetValue(item.Prefab.Identifier, out var list)) { aboard[item.Prefab.Identifier] = list = new List<Item>(); }
-                list.Add(item);
-            }
-        }
-
-        /// <summary>
-        /// Ours to take: on the side of the dock where the treatment happens (<paramref name="side"/>) and by the ownership
-        /// boundary for a rescue (<see cref="HomeScope.RescueSource"/>: the <paramref name="consumer"/>'s own, the other
-        /// place's only while <paramref name="consumerHasUsable"/> is false), not stolen goods nor banned, not in someone
-        /// else's hands, not locked away, and not in a container vanilla's search never takes from
-        /// (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's output counted as within
-        /// reach, first aid took the patient, found nothing and gave up, every minute).
-        /// </summary>
-        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable, bool risky = false) =>
-            Loose(item, rescuer, risky) && HomeScope.RescueSource(Lying(item), side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
-
-        /// <summary><see cref="MayTake"/>'s gates but the side of the dock and the ownership: not stolen, banned, locked, in someone else's hands, in a machine's output or (unless <paramref name="risky"/>) next to a source of harm.</summary>
-        private static bool Loose(Item item, Character rescuer, bool risky)
-        {
-            if (item.Removed || item.Illegitimate || item.ParentInventory?.Locked == true || ItemBans.Banned(item.Prefab) || Armory.IsLocked(item, rescuer)) { return false; }
-            var root = item.GetRootInventoryOwner();
-            if (root is Character holder && holder != rescuer) { return false; }
-            return root == rescuer || !(Fabrication.NotForTaking(item) || (!risky && Hazards.Unsafe(item)));
-        }
-
-        /// <summary>The home place the item lies in (the sub or the holder's for one carried).</summary>
-        private static HomePlace Lying(Item item) => HomeScope.PlaceOf(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+        /// <summary>Look through the sub again on the next question (the test harness adds items within the second; SupplySource's index).</summary>
+        internal static void ForgetAboard() => SupplySource.Forget();
 
         private static readonly Dictionary<(Character, string), double> notedReason = new Dictionary<(Character, string), double>();
         private const double ReasonEvery = 300.0;

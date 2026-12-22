@@ -8,7 +8,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Things brought to whoever needs them: tools, tanks, medicine, ammunition; what lies in the way moved. At home (2.20.6)
     /// the one in need may be in our station while it is home; the spare is the sub's, and only for a flagged need with none
-    /// left aboard our station's (<see cref="StationSpare"/>).
+    /// left aboard our station's. 2.22.10.2 K1: the spare is SupplySource's pick for a delivery (SupplyAsk.Delivery): the same
+    /// rule as the rescue gate's, so a locked copy, one next to a source of harm or one in a machine's output is no spare.
     /// </summary>
     internal static partial class Teamwork
     {
@@ -142,44 +143,6 @@ namespace CrewWorkPriorities
 
         private static bool Carries(Character c, Func<Item, bool> match) => c.Inventory.FindItem(i => match(i), recursive: true) != null;
 
-        /// <summary>
-        /// None aboard: our station's spare nearest to the worker, while the station is joined and only for a flagged need
-        /// (<see cref="HomeScope.MayDraw"/>: a rescue even from its reserve, a critical need above <paramref name="reserve"/>).
-        /// The helper fetches that very item, so it walks across the dock for it.
-        /// </summary>
-        private static Item StationSpare(Character worker, Func<Item, bool> match, DrawNeed need, int reserve)
-        {
-            if (need == DrawNeed.Normal || HomeScope.Station == null || !HomeScope.Joined) { return null; }
-            // Stored or loose only: never the tank burning in the station's dispenser, nor one in someone's mask.
-            var spares = Item.ItemList.Where(i => !i.Removed && !i.Illegitimate && i.Submarine == HomeScope.Station && i.CurrentHull != null &&
-                i.GetRootInventoryOwner() is not Character && Storage.HoldsSpares(i.Container) && match(i)).ToList();
-            int left = spares.Count(i => HomeScope.Origin(i, quiet: true) == HomePlace.Station);
-            return spares.Where(i => Loadout.IsRestockSource(i, worker, need, HomePlace.Sub, left, reserve, false))
-                .OrderBy(i => Distance(i.WorldPosition, worker.WorldPosition)).FirstOrDefault();
-        }
-
-        /// <summary>
-        /// The spare nearest to <paramref name="worker"/> that nobody holds (not mission cargo); none aboard: our station's,
-        /// only for a flagged need (<see cref="StationSpare"/>). Also the CPR runner's life-saver (Teamwork.LifeSaver).
-        /// </summary>
-        private static Item NearestSpare(Character worker, Func<Item, bool> match, DrawNeed need, int reserve)
-        {
-            Item spare = null;
-            float best = float.MaxValue;
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || item.Illegitimate || !WorldState.IsCrewSub(item.Submarine) || item.CurrentHull == null || !match(item)) { continue; }
-                if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, worker)) { continue; }
-                float d = Distance(item.WorldPosition, worker.WorldPosition);
-                if (d < best)
-                {
-                    best = d;
-                    spare = item;
-                }
-            }
-            return spare ?? StationSpare(worker, match, need, reserve);
-        }
-
         private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
             Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false, DrawNeed need = DrawNeed.Normal, int reserve = 0)
         {
@@ -187,7 +150,9 @@ namespace CrewWorkPriorities
             // 2.22.9 recheck 2 (r2b-2, D1): medicine to a medic is only the board's MedicSupply job (Teamwork.Board.cs); never
             // a pick here (no caller passes it since ScanMedic went; this keeps it so).
             if (kind == Kind.MedicSupply || Busy(key, now)) { return false; }
-            var spare = NearestSpare(worker, match, need, reserve);
+            // 2.22.10.2 K1: the spare nearest to the worker that nobody holds and the supply rule passes: the sub's first; our station's
+            // (joined) only for a flagged need, stored or loose, a critical need above its reserve (2.22.10.1's NearestSpare/StationSpare).
+            var spare = SupplySource.Pick(match, SupplyAsk.Delivery(worker, need, reserve), out _);
             if (spare == null) { return false; }
             // 2.22.8 (K4, helpboard): a non-medical delivery is a board job (Teamwork.Help.cs); the scan goes on (false).
             if (HelpOnBoard)
