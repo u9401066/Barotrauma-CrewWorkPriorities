@@ -41,9 +41,9 @@
   <cwpline.outside.why.lost>something went wrong out there</cwpline.outside.why.lost>
   <cwpline.evac.carry>[room] won't hold much longer, I'm taking [patient] out with me!</cwpline.evac.carry>
   <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
-  <cwpline.care.bed.surgeonwill>[player], you [reason]. Lie down on the bed in [room], [surgeon] will come and operate.</cwpline.care.bed.surgeonwill>
+  <cwpline.care.bed.surgeonwill>[player], you [reason]. Come to the bed or operating table in [room] (same room, within about 1.8 m; no need to lie down); [surgeon] will come and operate. Don't walk away during the operation.</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player], you are hurt at the station: [why].</cwpline.care.station.reason>
-  <cwpline.care.bed.surgeonme>[player], you [reason]. Lie down on the bed in [room], I'll operate.</cwpline.care.bed.surgeonme>
+  <cwpline.care.bed.surgeonme>[player], you [reason]. Come to the bed or operating table in [room] (same room, within about 1.8 m; no need to lie down) and I'll operate. Don't walk away during the operation.</cwpline.care.bed.surgeonme>
   <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>The [holder] wears off in about [s] seconds, then the [what] gets worse fast.</cwpline.care.bed.deadline>
   <cwpline.care.bed.deadline.min>The [holder] wears off in about [m] minutes, then the [what] gets worse fast.</cwpline.care.bed.deadline.min>
@@ -70,7 +70,7 @@
   <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
   <cwpline.care.need.surgery>need surgery for [what]</cwpline.care.need.surgery>
   <!-- 2.22.10 (K2, NOTES-K2 §1): the bed call (a zh-TW literal before) and the bed reasons outside zh-TW; [what] is the affliction's game name. -->
-  <cwpline.care.bed.call>[player], you [reason]. Lie down on the bed in [room], or stand within two metres of it; it's safer.</cwpline.care.bed.call>
+  <cwpline.care.bed.call>[player], you [reason]. Lie down on the bed in [room], or stand within about 1.8 m of it in the same room; it's safer.</cwpline.care.bed.call>
   <cwpline.care.need.bed>have [what]</cwpline.care.need.bed>
   <cwpline.care.need.rest>need bed rest</cwpline.care.need.rest>
 </infotexts>

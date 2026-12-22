@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.10.2 bot lines (K2: the life-critical operation, makeroom, cutinarrest, table prep (SPEC K2)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.surgery.cutinarrest>继续 CPR，别停！我现在就替[patient]引流，这是让心跳回来的唯一办法。</cwpline.surgery.cutinarrest>
 </infotexts>

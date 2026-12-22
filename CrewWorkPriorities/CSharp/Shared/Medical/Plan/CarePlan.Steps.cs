@@ -25,6 +25,11 @@ namespace CrewWorkPriorities
         {
             /// <summary>The temporary remedy's then ("開刀後縫合"; null: none).</summary>
             public string Then;
+            /// <summary>
+            /// 2.22.10.2 K2 (the 2.22.10.1 leftover): the then of the first temporary remedy that has one, with or without a given=
+            /// marker (the needlerenew rows have none), for a sign a marker holds now (Triage.HeldNow); null: none.
+            /// </summary>
+            public string HeldThen;
             /// <summary>What shows the temporary remedy is on (Remedy.Given, split).</summary>
             public Identifier[] Given = Array.Empty<Identifier>();
             /// <summary>The marker counts on the whole patient (Remedy.GivenAnywhere).</summary>
@@ -100,6 +105,7 @@ namespace CrewWorkPriorities
                 }
                 if (f.Then != null && GivenOn(health, a, f)) { plan.Deferred.Add((a.Identifier, f.Then, f.Surgical)); }
             }
+            HeldSteps(plan, health);
             plan.Blood = MedicalKnowledge.NeedsBlood(p);
         }
 
@@ -113,6 +119,7 @@ namespace CrewWorkPriorities
             {
                 bool surgical = MedicalKnowledge.IsSurgical(r);
                 f.Surgical |= surgical;
+                if (f.HeldThen == null && r.Temporary && !string.IsNullOrEmpty(r.Then)) { f.HeldThen = r.Then; }
                 if (f.Then == null && r.Temporary && !string.IsNullOrEmpty(r.Then) && !string.IsNullOrEmpty(r.Given))
                 {
                     f.Then = r.Then;
@@ -126,6 +133,34 @@ namespace CrewWorkPriorities
             }
             facts[affliction] = f;
             return f;
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K2 (the 2.22.10.1 leftover: CarePlan's operate step for a held sign): a sign a marker holds now (a needle in the
+        /// chest, Triage.HeldNow; false with &lt;CareFixes wearoff&gt; off) is a deferred step whatever its strength (Neurotrauma
+        /// holds a tamponade at about 5, below <see cref="MinStrength"/>) and whether or not its row names the marker (the
+        /// needlerenew rows don't): its then is the surgeon's when the cure is surgical, so the plan shows the Operate step. No LINQ.
+        /// </summary>
+        private static void HeldSteps(Plan plan, CharacterHealth health)
+        {
+            var p = plan.Patient;
+            foreach (var a in health.GetAllAfflictions())
+            {
+                if (a?.Prefab == null || a.Prefab.IsBuff || a.Strength <= 0f || !Triage.HeldNow(p, a.Identifier)) { continue; }
+                var f = FactsOf(a.Identifier);
+                if (f.HeldThen == null || Deferred(plan, a.Identifier)) { continue; }
+                plan.Deferred.Add((a.Identifier, f.HeldThen, f.Surgical));
+            }
+        }
+
+        /// <summary>The affliction has a deferred step already.</summary>
+        private static bool Deferred(Plan plan, Identifier affliction)
+        {
+            for (int i = 0; i < plan.Deferred.Count; i++)
+            {
+                if (plan.Deferred[i].Affliction == affliction) { return true; }
+            }
+            return false;
         }
 
         /// <summary>"medical:40" → 40 (another skill, or none: 0).</summary>

@@ -146,6 +146,12 @@ namespace CrewWorkPriorities
             {
                 how = $"先把 {moved.Name} 收進 {moved.Container?.Name}，{blocker.Name} 放背包格";
             }
+            // 2.22.10.2 K2 (<CareFixes makeroom>): a surgeon's planned tool is never dropped for another one (the 12-21 ping-pong):
+            // an unplanned item goes first (stowed, or last dropped), so vanilla's TakeItem moves the blocker into the freed slot.
+            else if (blocker.AllowedSlots.Contains(InvSlotType.Any) && Surgery.RoomFor(bot, wanted, blocker) is string room)
+            {
+                how = $"{room}，{blocker.Name} 放背包格";
+            }
             double now = Timing.TotalTime;
             var key = (bot, blocker.Prefab);
             bool log = !(freeLogged.TryGetValue(key, out double last) && now - last < FreeLogHold);

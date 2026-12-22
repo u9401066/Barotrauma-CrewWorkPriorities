@@ -100,31 +100,39 @@ namespace CrewWorkPriorities
                 }
                 RemoveSubObjective(ref goTo);
                 walkingSince = double.NaN;
-                // 2.22.10.1 (bringacross): none on this side of the dock, one on the other: fetch that very item (a search by
-                // identifier skips the docked sub or station; a fetch of one item walks across). Looked up only when the fetch
-                // starts (2.22.10.1 review, correct-r1-8: not on every frame of it).
-                TryAddSubObjective(ref getItem,
-                    () =>
+                // 2.22.10.2 K2 (SPEC K2.2): the judged item is the fetched item. The supply source picks one (either side of the
+                // dock when a life is at stake) and that very item is fetched; the "same side by identifier to vanilla" branch is
+                // gone (vanilla's own search picks its own copy). Picked only when a fetch starts, not on every frame of it.
+                // As TryAddSubObjective does: one vanilla removed without a word is gone (a new pick then).
+                if (getItem != null && !subObjectives.Contains(getItem)) { getItem = null; }
+                if (getItem == null)
+                {
+                    var item = Surgery.PickFor(Op, character, fetch.Id, out string why);
+                    var made = item == null ? null : SupplySource.Fetch(character, item, objectiveManager);
+                    if (made == null)
                     {
-                        var ids = new[] { fetch.Id };
-                        var far = RescueGate.NearestTakeable(ids, character, null) != null ? null : RescueGate.NearestAcross(ids, character, null);
-                        return far != null
-                            ? new AIObjectiveGetItem(character, far, objectiveManager, equip: false) { SpeakIfFails = false }
-                            : new AIObjectiveGetItem(character, fetch.Id, objectiveManager, equip: false, checkInventory: !fetch.More) { SpeakIfFails = false };
-                    },
-                    onCompleted: () =>
-                    {
-                        RemoveSubObjective(ref getItem);
-                        // Look again at once: a stale "fetch one more" mustn't start another trip.
                         fetching = null;
-                        nextFetch = 0;
-                    },
-                    onAbandon: () =>
-                    {
-                        RemoveSubObjective(ref getItem);
-                        fetching = null;
-                        Surgery.FetchFailed(Op, fetch.Id, null);
-                    });
+                        Surgery.FetchFailed(Op, fetch.Id, why);
+                        return;
+                    }
+                    Surgery.FetchStart(Op, character, item);
+                    TryAddSubObjective(ref getItem, () => made,
+                        onCompleted: () =>
+                        {
+                            RemoveSubObjective(ref getItem);
+                            Surgery.FetchDone(Op, character);
+                            // Look again at once: a stale "fetch one more" mustn't start another trip.
+                            fetching = null;
+                            nextFetch = 0;
+                        },
+                        onAbandon: () =>
+                        {
+                            RemoveSubObjective(ref getItem);
+                            fetching = null;
+                            nextFetch = 0;
+                            Surgery.FetchAbandoned(Op, fetch.Id);
+                        });
+                }
                 return;
             }
             RemoveSubObjective(ref getItem);

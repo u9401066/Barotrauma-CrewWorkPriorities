@@ -76,13 +76,14 @@ namespace CrewWorkPriorities
             // 2.22.8 review (experience-2/3): both branches are localized lines. 2.22.9 (experience-2): the surgical need has a
             // line id (care.need.surgery, the affliction's game name in [what]); 2.22.10: a medical.xml row's too (NeedWords).
             string spoken = NeedWords(need);
+            // 2.22.10.2 K2 (SPEC K2.6): by the bed or table in the same room, no need to lie down (Ref R164).
             if (Speech.CanSpeak(surgeon))
             {
                 speaker = surgeon;
-                return Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。",
+                return Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去），我來開刀；開刀時別走開。",
                     ("player", p.DisplayName), ("reason", spoken), ("room", Room(bed.Hull)));
             }
-            return Lines.Get("care.bed.surgeonwill", "[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。",
+            return Lines.Get("care.bed.surgeonwill", "[player]，你[reason]，到[room]的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去），[surgeon]會來開刀；開刀時別走開。",
                 ("player", p.DisplayName), ("reason", spoken), ("room", Room(bed.Hull)), ("surgeon", surgeon.DisplayName));
         }
 

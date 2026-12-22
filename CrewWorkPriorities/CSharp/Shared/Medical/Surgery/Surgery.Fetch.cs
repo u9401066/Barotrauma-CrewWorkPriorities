@@ -1,7 +1,9 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 namespace CrewWorkPriorities
 {
@@ -9,12 +11,24 @@ namespace CrewWorkPriorities
     /// What the surgeon goes to get before (or while) operating (moved out of Surgery.Operating.cs in 2.21.1). 2.21.1
     /// (audit 12-09 20:01–20:04, about 480 lines): with two items wanted in turn the fetch's start was set again at each
     /// change and its time limit never came; now the first fetch of a run is kept (<see cref="Op.FetchStarted"/>) and a run
-    /// that goes on for twice the limit gives up, and each item's "去拿" line is said once per operation.
+    /// that goes on for twice the limit gives up, and each item's "去拿" line is said once per operation. 2.22.10.2 K2 (SPEC K2.2):
+    /// everything missing is listed at once; the surgical kit comes first when several of its tools are missing or there is no
+    /// room in the pockets; the item fetched is the one the supply source picked (SupplySource.Pick, then SupplySource.Fetch of
+    /// that very item: vanilla's search by identifier never crosses the dock and picks its own copy, Ref R151), checked when it
+    /// arrives; an abandoned fetch picks again (three times).
     /// </summary>
     internal static partial class Surgery
     {
         /// <summary>Per operation: the items whose fetch was said already.</summary>
         private static readonly Dictionary<Op, HashSet<Identifier>> fetchSaid = new Dictionary<Op, HashSet<Identifier>>();
+        /// <summary>What is missing before the first cut (reused by ToFetch).</summary>
+        private static readonly List<(Identifier Id, bool More)> fetchList = new List<(Identifier, bool)>();
+        /// <summary>One identifier for SupplySource.Pick (reused).</summary>
+        private static readonly List<Identifier> pickIds = new List<Identifier>(1);
+        /// <summary>The list said last per operation (once per change).</summary>
+        private static readonly Dictionary<Op, string> missingSaid = new Dictionary<Op, string>();
+        /// <summary>An abandoned fetch picks again this many times before the operation is off.</summary>
+        private const int MaxRepicks = 3;
 
         /// <summary>
         /// What the surgeon goes to get changed (null: nothing): logged with what it carries (once per item and operation),
@@ -40,7 +54,7 @@ namespace CrewWorkPriorities
             if (!fetchSaid.TryGetValue(op, out var said)) { fetchSaid[op] = said = new HashSet<Identifier>(); }
             if (!said.Add(item)) { return; }
             Log.Line($"[CWP 手術] {m.Name} {(op.Progress.Opened.Count > 0 ? "縫合前" : "開刀前")}去拿 {ItemName(item)}（身上 {Carried(m, item)} 個" +
-                $"{(Settings.Kit && MedicalKnowledge.SurgeryRules?.KitTools.Contains(item) == true ? $"，手術包 {Carried(m, MedicalKnowledge.SurgeryRules.Kit)} 個" : "")}）", Color.LightBlue);
+                $"{(Settings.Kit && MedicalKnowledge.SurgeryRules?.KitTools.Contains(item) == true ? $"，手術包 {(NtBridge.KitCarried(m) ? "有" : "沒有")}" : "")}）", Color.LightBlue);
         }
 
         /// <summary>The fetch of this item has run longer than <paramref name="limit"/> seconds.</summary>
@@ -52,5 +66,168 @@ namespace CrewWorkPriorities
         /// <summary>The items asked for in this run ("縫線、手術包").</summary>
         internal static string FetchIds(Op op) =>
             fetchSaid.TryGetValue(op, out var said) && said.Count > 0 ? string.Join("、", said.Select(ItemName)) : op.FetchId is Identifier id ? ItemName(id) : "?";
+
+        /// <summary>
+        /// What to get before going on (null: nothing): before the first cut everything the plan uses (the kit instead of
+        /// a tool it has, the painkiller when needed, in arrest the needle first); closing, the sutures; never anything once a
+        /// limb is open otherwise. <c>More</c>: one is carried already, fetch another. 2.22.10.2 K2: the whole list is said once
+        /// per change, and the kit comes first when two or more of its tools are missing, or one with no free pocket slot (or
+        /// after a planned tool was evicted: <see cref="Op.RoomFirst"/>).
+        /// </summary>
+        internal static (Identifier Id, bool More)? ToFetch(Op op, Character m)
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null) { return null; }
+            if (op.Progress.CloseOnly || op.Progress.Aborting != null)
+            {
+                var v = ViewOf(op, danger: false);
+                var states = OpenStates(op.Plan, rules);
+                int open = op.Progress.Opened.Count(l => IsOpen(v, l, states));
+                int have = Carried(m, rules.Close);
+                return have >= Math.Max(1, open) || open == 0 ? null : (rules.Close, have > 0);
+            }
+            if (op.Progress.Opened.Count > 0) { return null; }
+            var needle = NeedleOf(op, m);
+            if (!needle.IsEmpty && Carried(m, needle) == 0)
+            {
+                op.Needs.Add(needle);
+                if (SupplySource.Has(needle, op.Ask)) { return (needle, false); }
+                NoNeedle(op, needle);
+            }
+            bool kit = Settings.Kit && NtBridge.KitCarried(m);
+            fetchList.Clear();
+            int kitTools = 0;
+            foreach (var (id, count) in ItemsFor(op.Plan, rules))
+            {
+                int have = Carried(m, id);
+                if (have >= count || (have == 0 && kit && KitFor(m, id))) { continue; }
+                fetchList.Add((id, have > 0));
+                if (have == 0 && rules.KitTools.Contains(id) && NtBridge.HasKitTool(id.Value)) { kitTools++; }
+            }
+            var p = op.Patient;
+            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartBar(p)) && Painkiller(m, p, carriedOnly: true) == null &&
+                Painkiller(m, p, carriedOnly: false) is Identifier pain)
+            {
+                fetchList.Add((pain, false));
+            }
+            if (fetchList.Count == 0) { return null; }
+            SayMissing(op, m);
+            if (Settings.Kit && !kit && !rules.Kit.IsEmpty && kitTools > 0 && SupplySource.Has(rules.Kit, op.Ask))
+            {
+                // Several tools in one trip, or one with no pocket for it (the kit replaces the tools it has).
+                if (kitTools >= 2 || op.RoomFirst || !FreeAnySlot(m)) { return (rules.Kit, false); }
+                // A tool the kit has, not to be found as itself: the kit (2.22.10.1 review medical-r1-5, on either side of the dock).
+                var first = fetchList[0];
+                if (!first.More && rules.KitTools.Contains(first.Id) && !SupplySource.Has(first.Id, op.Ask)) { return (rules.Kit, false); }
+            }
+            return fetchList[0];
+        }
+
+        /// <summary>2.22.10.2 K2: the whole list of what is still missing before the first cut, once per change (Detail).</summary>
+        private static void SayMissing(Op op, Character m)
+        {
+            var text = new StringBuilder();
+            foreach (var (id, more) in fetchList)
+            {
+                if (text.Length > 0) { text.Append('、'); }
+                text.Append(ItemName(id));
+                if (more) { text.Append("（再一個）"); }
+            }
+            string list = text.ToString();
+            if (missingSaid.TryGetValue(op, out var said) && said == list) { return; }
+            if (missingSaid.Count > 32) { missingSaid.Clear(); }
+            missingSaid[op] = list;
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 替 {op.Patient.Name} 開刀前還缺：{list}（一次列出；{(NtBridge.KitCarried(m) ? "帶著手術包" : "沒帶手術包")}）", Color.LightBlue);
+        }
+
+        /// <summary>A backpack slot (Any) of the medic is empty.</summary>
+        private static bool FreeAnySlot(Character m)
+        {
+            if (m?.Inventory is not CharacterInventory inv) { return false; }
+            for (int i = 0; i < inv.Capacity; i++)
+            {
+                if (inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The very item to fetch for <paramref name="id"/> (SupplySource.Pick on the operation's ask; never one the surgeon carries
+        /// already, never the one an abandoned fetch gave up on); null with why.
+        /// </summary>
+        internal static Item PickFor(Op op, Character m, Identifier id, out string why)
+        {
+            why = null;
+            pickIds.Clear();
+            pickIds.Add(id);
+            var item = SupplySource.Pick(pickIds, op.Ask, out var miss);
+            if (item != null && (item.GetRootInventoryOwner() == m || item == op.GaveUp))
+            {
+                var gaveUp = op.GaveUp;
+                item = SupplySource.Pick(i => i.Prefab.Identifier == id && i != gaveUp && i.GetRootInventoryOwner() != m, op.Ask, out miss);
+            }
+            if (item == null) { why = $"拿不到 {ItemName(id)}（{SupplyRules.Words(miss)}）"; }
+            return item;
+        }
+
+        /// <summary>
+        /// A fetch of <paramref name="item"/> starts: it is the operation's picked item (Keeps holds it), what the surgeon carries
+        /// of the plan is counted (the eviction check), room is made for it (&lt;CareFixes makeroom&gt;), and the line names its #ID.
+        /// </summary>
+        internal static void FetchStart(Op op, Character m, Item item)
+        {
+            op.Picked = item;
+            op.CarriedBefore.Clear();
+            foreach (var id in op.Needs) { op.CarriedBefore[id] = Carried(m, id); }
+            string room = MakeRoom(op, m, item);
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 去拿 {item.Name} #{item.ID}（{Storage.HullName(item.CurrentHull)}" +
+                $"{(item.Container != null ? $"的{item.Container.Name}" : "")}{(room != null ? $"；先騰位置：{room}" : "")}）", Color.LightBlue);
+        }
+
+        /// <summary>
+        /// The fetch ended as done: the picked item must be the one now carried (else counted for the self-check); with makeroom on,
+        /// a planned item carried before and gone now was evicted by vanilla's equip (ping-pong): the next fetches make room first.
+        /// </summary>
+        internal static void FetchDone(Op op, Character m)
+        {
+            var item = op.Picked;
+            op.Picked = null;
+            if (item != null && !item.Removed && item.GetRootInventoryOwner() != m)
+            {
+                op.Mismatches++;
+                Log.Problem(LogArea.Medical, $"[CWP 手術] {m.Name} 去拿 {item.Name} #{item.ID}，拿到的卻不是它（它在 {Storage.HullName(item.CurrentHull)}）", Color.Orange);
+            }
+            if (Fixes.CareMakeRoom.On)
+            {
+                foreach (var pair in op.CarriedBefore)
+                {
+                    if (Carried(m, pair.Key) >= pair.Value) { continue; }
+                    op.Evictions++;
+                    op.RoomFirst = true;
+                    Log.Key(LogArea.Medical, $"[CWP 手術] {m.Name} 拿 {item?.Name ?? "?"} 時把要用的 {ItemName(pair.Key)} 擠掉了 → 之後先騰位置、先拿手術包（第 {op.Evictions} 次；<CareFixes makeroom>）", Color.Orange);
+                    break;
+                }
+            }
+            op.CarriedBefore.Clear();
+        }
+
+        /// <summary>
+        /// The fetch was abandoned (vanilla gave up the walk or the take): pick again up to <see cref="MaxRepicks"/> times, then the
+        /// operation is off (before the first cut) or the close-up looks for someone else. True: pick again.
+        /// </summary>
+        internal static bool FetchAbandoned(Op op, Identifier id)
+        {
+            var gaveUp = op.Picked;
+            op.GaveUp = gaveUp;
+            op.CarriedBefore.Clear();
+            if (++op.Repicks <= MaxRepicks)
+            {
+                Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} 沒拿到 {gaveUp?.Name ?? ItemName(id)}{(gaveUp != null ? $" #{gaveUp.ID}" : "")}，換一個再拿（第 {op.Repicks} 次）", Color.Orange);
+                return true;
+            }
+            op.Picked = null;
+            FetchFailed(op, id, $"拿不到 {ItemName(id)}（換了 {MaxRepicks} 次）");
+            return false;
+        }
     }
 }

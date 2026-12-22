@@ -2,8 +2,10 @@
 // at C0; owner after C0: K2 (this file is also where K2 moves the surgeon's supply code: Surgery.Operating.cs and
 // Surgery.Operate.cs are near 400 lines). Callers: HandsOn by the Treat offer, the care plan, the CPR watch, BeingTreated and
 // the 手術 (b) check (wired at C0); Keeps by K3's floor sweep and cleanup filters; MissingFor by K5's surgical crafting.
-// C0 bodies are behaviour-equal to 2.22.10.1 (HandsOn is AtWork; nothing kept, nothing missing).
+// 2.22.10.2 K2 fills them: HandsOn is AtWork without a fetch or an arrest nobody covers (a fix, no switch: SPEC K2.5); Keeps
+// holds a planned or surgery tool by a live operation; MissingFor answers from the surgeon's last refused gate.
 using Barotrauma;
+using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
@@ -11,29 +13,176 @@ namespace CrewWorkPriorities
     /// <summary>The operation's answers to the other packages (2.22.10.2 C0 contract, K2 fills).</summary>
     internal static partial class Surgery
     {
+        /// <summary>2.22.10.2 K2: what the operation knows about its supplies (the rest of the Op is in Surgery.Operate.cs).</summary>
+        internal sealed partial class Op
+        {
+            /// <summary>Every item the plan uses, the kit and a needle put in first (Keeps reads it; set at the start).</summary>
+            public readonly HashSet<Identifier> Needs = new HashSet<Identifier>();
+            /// <summary>The supply question of this operation (the surgeon, the patient, the bed: set at the start).</summary>
+            public SupplyAsk Ask;
+            /// <summary>The very item the surgeon went to get (null: none); the last one an abandoned fetch gave up on.</summary>
+            public Item Picked, GaveUp;
+            /// <summary>How many of each planned item the surgeon carried when the fetch started (the eviction check).</summary>
+            public readonly Dictionary<Identifier, int> CarriedBefore = new Dictionary<Identifier, int>();
+            /// <summary>Re-picks after an abandoned fetch, fetched items that turned out not to be the picked one, planned tools evicted.</summary>
+            public int Repicks, Mismatches, Evictions;
+            /// <summary>&lt;CareFixes makeroom&gt;: a planned tool was evicted, so room is made (and the kit taken) before every fetch.</summary>
+            public bool RoomFirst;
+            /// <summary>&lt;CareFixes urgentonly&gt;: the plan was cut to the urgent operations at the start.</summary>
+            public bool UrgentOnly;
+            /// <summary>&lt;CareFixes cutinarrest&gt;: who covered the arrest last (a name, or AutoPulse).</summary>
+            public string CoverBy;
+            /// <summary>When the arrest was last seen covered (NaN: never).</summary>
+            public double CoverAt = double.NaN;
+            /// <summary>The cut-in-arrest line was said; the needle went in first (or there was none to put in).</summary>
+            public bool ArrestSaid, NeedleDone;
+        }
+
+        /// <summary>Items a refused gate found missing, by patient, with when (MissingFor; forgotten after <see cref="MissingKeep"/> s).</summary>
+        private static readonly Dictionary<Character, (double At, List<Identifier> Ids)> missing = new Dictionary<Character, (double, List<Identifier>)>();
+        /// <summary>A refused gate's missing items count this long (s).</summary>
+        private const double MissingKeep = 60.0;
+        /// <summary>The surgery tools of Neurotrauma's tag (NtBridge.SurgeryTools), copied so Keeps needs no interface enumerator.</summary>
+        private static readonly HashSet<Identifier> surgeryTools = new HashSet<Identifier>();
+        /// <summary>Within this of the operation's hands a planned or surgery tool is kept (px; the kit's own reach is 200).</summary>
+        private const float KeepReach = 300f;
+
         /// <summary>
         /// The operation's hands are at the patient now (cutting, closing, dosing at the table), not away fetching tools: the
         /// Treat offer, the care plan's Treat step, the CPR watch's "nobody at CPR" and BeingTreated ask this (SPEC K2.5).
-        /// <see cref="AtWork"/> itself stays as it is (holdround's Worker reads it). C0: <see cref="AtWork"/>.
+        /// <see cref="AtWork"/> itself stays as it is (holdround's Worker reads it). 2.22.10.2 K2: not while the surgeon is
+        /// fetching (<see cref="Op.FetchId"/>), nor while the patient is in an arrest nobody covers (the CPR call must go out).
         /// </summary>
-        internal static bool HandsOn(Character p) => AtWork(p);
+        internal static bool HandsOn(Character p)
+        {
+            if (!AtWork(p) || OpOf(p) is not Op op || op.FetchId != null) { return false; }
+            return Resuscitation.UncoveredArrest(p) == null || CprCover(p, op.Hands) != null;
+        }
 
         /// <summary>
-        /// A surgery tool (NtBridge.SurgeryTools) no cleanup may take now: it lies in the room of an operation under way or
-        /// within reach of its surgeon, or a live operation plans it (SPEC K3.2; FloorSweep, vanilla's cleanup filter and the
-        /// carry ledger's return ask). C0: none.
+        /// A surgery tool (NtBridge.SurgeryTools) or an item a live operation plans, that no cleanup may take now: the picked one,
+        /// or one lying in the patient's or the hands' room or within <see cref="KeepReach"/> of the hands (SPEC K3.2; FloorSweep,
+        /// vanilla's cleanup filter and the carry ledger's return ask). No allocation.
         /// </summary>
-        internal static bool Keeps(Item item) => false;
+        internal static bool Keeps(Item item)
+        {
+            if (item == null || item.Removed || ops.Count == 0) { return false; }
+            var id = item.Prefab.Identifier;
+            RefreshTools();
+            foreach (var op in ops.Values)
+            {
+                if (op.Finished && !OpenCheap(op)) { continue; }
+                if (item == op.Picked) { return true; }
+                if (!op.Needs.Contains(id) && !surgeryTools.Contains(id)) { continue; }
+                var hands = op.Hands;
+                var hull = item.CurrentHull;
+                if (hull != null && (hull == op.Patient.CurrentHull || hull == hands?.CurrentHull)) { return true; }
+                if (hands != null && Vector2.DistanceSquared(item.WorldPosition, hands.WorldPosition) < KeepReach * KeepReach) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>NtBridge.SurgeryTools copied when its size changed (K4 fills it at load).</summary>
+        private static void RefreshTools()
+        {
+            var tools = NtBridge.SurgeryTools;
+            if (tools.Count == surgeryTools.Count) { return; }
+            surgeryTools.Clear();
+            foreach (var t in tools) { surgeryTools.Add(t); }
+        }
+
+        /// <summary>Something this operation opened is still open, by its own record (no allocation, unlike <see cref="Op.Open"/>).</summary>
+        private static bool OpenCheap(Op op)
+        {
+            foreach (var l in op.Progress.Opened)
+            {
+                if (!op.Progress.Closed.Contains(l)) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>
         /// The items whose lack stopped <paramref name="p"/>'s operation at its last gate (none at all aboard on either side,
         /// not "on the other side"), into <paramref name="into"/> (cleared first); the count. K5's surgical crafting reads it
-        /// (SPEC K5.3). C0: none.
+        /// (SPEC K5.3). 2.22.10.2 K2: from the surgeon's last refused gate within a minute, those SupplySource.Explain finds no copy of.
         /// </summary>
         internal static int MissingFor(Character p, List<Identifier> into)
         {
             into?.Clear();
-            return 0;
+            if (into == null || p == null || !missing.TryGetValue(p, out var record)) { return 0; }
+            if (Timing.TotalTime - record.At > MissingKeep || p.Removed || p.IsDead)
+            {
+                missing.Remove(p);
+                return 0;
+            }
+            var ask = AskFor(null, p, null);
+            foreach (var id in record.Ids)
+            {
+                if (SupplySource.Explain(id, ask, explained) == 0) { into.Add(id); }
+                explained.Clear();
+            }
+            return into.Count;
+        }
+
+        /// <summary>A surgeon's gate answered <paramref name="why"/> (null: it may operate): the items it missed are kept for MissingFor.</summary>
+        private static string Missed(Character p, string why)
+        {
+            if (p == null) { return why; }
+            if (why == null || gateMissing.Count == 0)
+            {
+                if (why == null) { missing.Remove(p); }
+                return why;
+            }
+            if (missing.Count > 32) { missing.Clear(); }
+            var ids = missing.TryGetValue(p, out var record) ? record.Ids : new List<Identifier>();
+            ids.Clear();
+            ids.AddRange(gateMissing);
+            missing[p] = (Timing.TotalTime, ids);
+            return why;
+        }
+
+        /// <summary>
+        /// The supply question of an operation: <paramref name="m"/> takes and uses it, for <paramref name="p"/>, at their bed when they
+        /// are by one (else where they lie); a life is at stake when the plan is urgent, the patient dying or on a deadline (a hold's
+        /// lapse, the round's end): both sides of the dock count then (SPEC §1.2, with &lt;CareFixes bringacross&gt;).
+        /// </summary>
+        internal static SupplyAsk AskFor(Character m, Character p, OpPlan plan)
+        {
+            var site = p != null && InZone(p) ? BedOf(p)?.Item : null;
+            return SupplyAsk.Surgery(m, p, site, LifeAt(p, plan));
+        }
+
+        /// <summary>A life hangs on this operation: an urgent plan, a death forecast or a deadline (Triage.Deadline finite).</summary>
+        internal static bool LifeAt(Character p, OpPlan plan)
+        {
+            if (plan != null && plan.Urgent) { return true; }
+            return p != null && (Dying(p) || Triage.Deadline(p) < double.PositiveInfinity);
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K2 (&lt;CareFixes prepurgent&gt;): a life waits for an operation now: a fresh Life want on the board, or an urgent
+        /// operation under way. No allocation (struct enumerators).
+        /// </summary>
+        internal static bool LifeAwaits(double now)
+        {
+            foreach (var w in wants.Values)
+            {
+                if (w.Life && now - w.At <= WantFresh && !ops.ContainsKey(w.Patient)) { return true; }
+            }
+            foreach (var op in ops.Values)
+            {
+                if (!op.Finished && op.Plan != null && op.Plan.Urgent) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Round start: the supply records (with ResetOps).</summary>
+        private static void ResetSupply()
+        {
+            missing.Clear();
+            surgeryTools.Clear();
+            urgentSaid.Clear();
+            fetchSaid.Clear();
         }
     }
 }

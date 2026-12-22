@@ -41,9 +41,9 @@
   <cwpline.outside.why.lost>救援出了狀況</cwpline.outside.why.lost>
   <cwpline.evac.carry>[room]快撐不住了，我帶著[patient]一起撤！</cwpline.evac.carry>
   <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
-  <cwpline.care.bed.surgeonwill>[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。</cwpline.care.bed.surgeonwill>
+  <cwpline.care.bed.surgeonwill>[player]，你[reason]，到[room]的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去），[surgeon]會來開刀；開刀時別走開。</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player]，你在哨站受傷了：[why]。</cwpline.care.station.reason>
-  <cwpline.care.bed.surgeonme>[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。</cwpline.care.bed.surgeonme>
+  <cwpline.care.bed.surgeonme>[player]，你[reason]，到[room]的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去），我來開刀；開刀時別走開。</cwpline.care.bed.surgeonme>
   <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
   <cwpline.care.bed.deadline>[holder]約 [s] 秒後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline>
   <cwpline.care.bed.deadline.min>[holder]約 [m] 分鐘後失效，之後[what]會很快惡化。</cwpline.care.bed.deadline.min>
@@ -69,7 +69,7 @@
   <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
   <cwpline.care.need.surgery>要開刀：[what]</cwpline.care.need.surgery>
   <!-- 2.22.10 (K2, NOTES-K2 §1)：病床呼叫（原本是寫死的繁中）與非繁中時的上床原因；[what] 是遊戲裡的病名。 -->
-  <cwpline.care.bed.call>[player]，你[reason]，到[room]的病床旁邊躺上去或站在床邊兩公尺內，比較安全。</cwpline.care.bed.call>
+  <cwpline.care.bed.call>[player]，你[reason]，到[room]的病床旁邊躺上去，或站在同一間、床邊約 1.8 公尺內，比較安全。</cwpline.care.bed.call>
   <cwpline.care.need.bed>[what]</cwpline.care.need.bed>
   <cwpline.care.need.rest>需要躺床休息</cwpline.care.need.rest>
 </infotexts>

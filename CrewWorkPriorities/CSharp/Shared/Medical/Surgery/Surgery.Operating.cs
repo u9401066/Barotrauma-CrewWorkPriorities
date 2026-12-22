@@ -31,7 +31,8 @@ namespace CrewWorkPriorities
             }
             float analgesia = v.Get(Analgesia, LimbType.None), unconscious = v.Get(Unconsciousness, LimbType.None);
             v.Numb = NumbOk(analgesia, unconscious, 2f);
-            v.NumbToStart = NumbOk(analgesia, unconscious, StartAnalgesia);
+            // 2.22.10.2 K2 (<CareFixes propofol>): under Neurotrauma's anesthesia the bar is its own analgesia (StartBar).
+            v.NumbToStart = NumbOk(analgesia, unconscious, StartBar(v.Get(Anesthesia, LimbType.None)));
             v.Safe = SafeOk(v.Get(SafeSurgery, LimbType.None), unconscious);
             v.Deep = unconscious >= 0.5f;
             if (danger) { v.Danger = DangerOf(op, v); }
@@ -53,7 +54,8 @@ namespace CrewWorkPriorities
             float shock = v.Get(Shock, LimbType.None);
             op.PeakShock = Math.Max(op.PeakShock, shock);
             if (shock >= Settings.ShockAbort) { return $"創傷性休克 {shock:0}"; }
-            if (v.Get(CardiacArrest, LimbType.None) > 0.5f) { return "心跳停止"; }
+            // 2.22.10.2 K2 (<CareFixes cutinarrest>): an in-place operation on the arrest's cause goes on while someone does CPR.
+            if (v.Get(CardiacArrest, LimbType.None) > 0.5f && ArrestDanger(op, now) is string arrest) { return arrest; }
             var m = op.Hands;
             if (m != null && m == op.Surgeon)
             {
@@ -79,11 +81,14 @@ namespace CrewWorkPriorities
         /// <summary>Carries a usable one (condition above 0).</summary>
         private static int Carried(Character m, Identifier id) => m?.Inventory?.FindAllItems(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true).Count ?? 0;
 
-        /// <summary>This tool comes from a surgical kit the medic carries (real consumables never do).</summary>
+        /// <summary>
+        /// This tool comes from a surgical kit the medic carries (real consumables never do). 2.22.10.2 K2: the kit the way
+        /// Neurotrauma asks for one (NtBridge.KitCarried: its surgerykit, or a mod's kit that answers the same call).
+        /// </summary>
         internal static bool KitFor(Character m, Identifier item)
         {
             var rules = MedicalKnowledge.SurgeryRules;
-            return rules != null && Settings.Kit && rules.KitTools.Contains(item) && Carried(m, rules.Kit) > 0 && NtBridge.HasKitTool(item.Value);
+            return rules != null && Settings.Kit && rules.KitTools.Contains(item) && NtBridge.KitCarried(m) && NtBridge.HasKitTool(item.Value);
         }
 
         /// <summary>Close enough to work on the patient (the kit's own sight check is made when it is used).</summary>
@@ -167,6 +172,8 @@ namespace CrewWorkPriorities
                 if (op.Finished) { return true; }
                 v = ViewOf(op);
             }
+            // 2.22.10.2 K2 (<CareFixes cutinarrest>): in arrest the needle goes in before the first cut.
+            if (v.Danger == null && NeedleStep(op, now)) { return false; }
             return Execute(op, Next(op.Plan, rules, op.Progress, v), v, now);
         }
 
@@ -288,7 +295,8 @@ namespace CrewWorkPriorities
             op.DoseAt = now;
             op.Doses++;
             op.NumbSeen = double.NaN;
-            Log.Line($"[CWP 手術] {m.Name} 先給 {p.Name} 打 {ItemName(id.Value)}（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}，一劑最多 +{rules.Painkillers[id.Value]:0}／上限 {rules.OverdoseLimit:0}）",
+            // 2.22.10.2 K2: an anaesthetic (propofol) has no overdose row (DoseWords).
+            Log.Line($"[CWP 手術] {m.Name} 先給 {p.Name} 打 {ItemName(id.Value)}（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}，{DoseWords(id.Value, rules)}）",
                 Color.LightBlue);
             return false;
         }
@@ -322,43 +330,6 @@ namespace CrewWorkPriorities
             Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 替 {op.Patient.Name} 開刀完成：{string.Join("、", results)}（從下刀 {(double.IsNaN(op.FirstCut) ? 0 : now - op.FirstCut):0} 秒，休克最高 {op.PeakShock:0}，止痛藥 {op.Doses} 劑）", Color.LightGreen);
             if (op.Hands != null) { Speech.Say(op.Hands, Talk.Report, Topic.Medic, $"{op.Patient.DisplayName}的手術做完了。", $"cwpopdone{op.Patient.ID}", 60f); }
             Finish(op, "完成");
-        }
-
-        /// <summary>
-        /// What to get before going on (null: nothing): before the first cut everything the plan uses (the kit instead of
-        /// a tool it has, the painkiller when needed); closing, the sutures; never anything once a limb is open otherwise.
-        /// <c>More</c>: one is carried already, fetch another.
-        /// </summary>
-        internal static (Identifier Id, bool More)? ToFetch(Op op, Character m)
-        {
-            var rules = MedicalKnowledge.SurgeryRules;
-            if (rules == null) { return null; }
-            if (op.Progress.CloseOnly || op.Progress.Aborting != null)
-            {
-                var v = ViewOf(op, danger: false);
-                var states = OpenStates(op.Plan, rules);
-                int open = op.Progress.Opened.Count(l => IsOpen(v, l, states));
-                int have = Carried(m, rules.Close);
-                return have >= Math.Max(1, open) || open == 0 ? null : (rules.Close, have > 0);
-            }
-            if (op.Progress.Opened.Count > 0) { return null; }
-            bool kit = KitFor(m, rules.Open[0].Item) || (Settings.Kit && Carried(m, rules.Kit) > 0);
-            foreach (var (id, count) in ItemsFor(op.Plan, rules))
-            {
-                int have = Carried(m, id);
-                if (have >= count || (have == 0 && kit && KitFor(m, id))) { continue; }
-                // A tool the kit has, not to be found as itself: the kit. 2.22.10.1 review (medical-r1-5): on either side of the
-                // dock, as the operation's gate counts them (Surgery.Operate: ReachableOrAcross), so a kit across is fetched.
-                if (have == 0 && Settings.Kit && rules.KitTools.Contains(id) && !kit && !RescueGate.ReachableOrAcross(id, m) && RescueGate.ReachableOrAcross(rules.Kit, m)) { return (rules.Kit, false); }
-                return (id, have > 0);
-            }
-            var p = op.Patient;
-            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartAnalgesia) && Painkiller(m, p, carriedOnly: true) == null &&
-                Painkiller(m, p, carriedOnly: false) is Identifier pain)
-            {
-                return (pain, false);
-            }
-            return null;
         }
 
         /// <summary>An item couldn't be got: before the first cut the operation is off; closing, the close-up looks for someone else.</summary>
