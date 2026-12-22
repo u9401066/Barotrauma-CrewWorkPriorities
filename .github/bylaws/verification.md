@@ -80,6 +80,7 @@ The selection table is in [tools/README](../../tools/README.md#the-pre-commit-ho
 | `Texts/`, `tools/texts-families.txt`, a `.cs` that calls `Lines.` (2.22.10) | `TEXTS` (three languages, the same ids and placeholders, no unused id) |
 | `CHANGELOG*.md`, `docs/history/` (2.22.10) | `HISTORY` (moved sections byte-identical to their tag; each version once; every version of the newest tag still somewhere) |
 | `workshop/`, the preview image (2.22.10) | `STEAM` (the Workshop texts' size, the preview, the GitHub description) |
+| `docs/diagrams/`, `docs/images/`, `tools/diagrams/`, `render-diagrams.ps1`, `make-cards.ps1` | `DIAGRAMS` (every diagram source rendered: its render key, over the source, the theme and the renderer, in `docs/images/diagrams.tsv`, its PNG and card current; every image at most 1 MiB; hashes only, no rendering) |
 | `tools/digest.py`, `tools/samples/` | `DIGEST` |
 | `lint_cwp.py`, `ratchet.txt`, `hotpaths.txt`, an `Integrations/*/integration.xml` | `LINT` over the whole source |
 | never | `HARMONY`, `PUB`, the builds against the installed game, XML over every file, and lint over everything unless the linter or its lists changed: only `check-all.ps1` |

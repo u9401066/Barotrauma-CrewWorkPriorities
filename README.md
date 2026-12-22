@@ -14,8 +14,8 @@ part is vanilla again.
 ![Preview](CrewWorkPriorities/PreviewImage.png)
 
 **Contents:** [What it is](#what-it-is) · [Requirements and installation](#requirements-and-installation) ·
-[The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Settings](#settings) ·
-[Console commands](#console-commands) · [Reading a round](#reading-a-round) ·
+[The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Diagrams](#diagrams) ·
+[Settings](#settings) · [Console commands](#console-commands) · [Reading a round](#reading-a-round) ·
 [What has been tested](#what-has-been-tested) · [Development](#development)
 
 ## What it is
@@ -274,6 +274,21 @@ runner-up.
 
 A board kind that keeps failing is handed to vanilla for the round by itself, with one red line; `cwp_board off <kind>`
 does the same by hand.
+
+## Diagrams
+
+Drawings of the code at this version, not screenshots; each is also made into a 1920x1080 gallery card for the Workshop
+page (`docs/images/cards/`). The Mermaid sources, with the files each was checked against, are in
+[docs/diagrams](docs/diagrams/README.md).
+
+| | |
+| --- | --- |
+| [![How one task reaches one bot](docs/images/work-board.png)](docs/images/work-board.png)<br/>**How one task reaches one bot:** publish, price in lives, solve per layer; every grant passes lease admission. | [![The life of a lease](docs/images/work-board-lease.png)](docs/images/work-board-lease.png)<br/>**The life of a lease:** a vanilla objective below order priority, the sweep, a player's order, a kind that is off. |
+| [![How CWP is built](docs/images/architecture.png)](docs/images/architecture.png)<br/>**How CWP is built:** the six layers and what each may use. | [![How the game calls in](docs/images/entry-points.png)](docs/images/entry-points.png)<br/>**How the game calls in:** LuaCs hooks, Harmony patches, the think hook, your settings, the F3 lines. |
+| [![Medical care with Neurotrauma](docs/images/medical-care.png)](docs/images/medical-care.png)<br/>**Medical care:** triage, the care plan, the rescue gate and the runners. | [![Carry, surgery and the round clock](docs/images/medical-surgery.png)](docs/images/medical-surgery.png)<br/>**Carry, surgery and the round clock:** bed or in place, always closed; a bot saving you holds the round. |
+| [![The ship's state machines](docs/images/state-machines.png)](docs/images/state-machines.png)<br/>**The ship's state machines:** incidents set the ship mode, which gates recovery and chores. | [![The crew's state machines](docs/images/crew-machines.png)](docs/images/crew-machines.png)<br/>**The crew's state machines:** leases drive each bot; the recall goes back to the board. |
+| [![Combat and damage control](docs/images/combat.png)](docs/images/combat.png)<br/>**Combat and damage control:** what the crew knows starts each response; recovery after containment. | [![Working with other mods](docs/images/compatibility.png)](docs/images/compatibility.png)<br/>**Working with other mods:** adapters declare facts; patches on the same method are reported. |
+| [![Home port and outposts](docs/images/home-port.png)](docs/images/home-port.png)<br/>**Home port and outposts:** home jobs, the dock watch, residents' things, the departure recall. | [![Supplies and equipment](docs/images/logistics.png)](docs/images/logistics.png)<br/>**Supplies and equipment:** one stock ledger, each gap's first possible remedy, storage and gear. |
 
 ## Settings
 

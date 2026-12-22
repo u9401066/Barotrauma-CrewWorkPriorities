@@ -70,6 +70,15 @@ run, so a new dependency shows up in the diff.
 **Why one namespace?** Several classes have the same name as their folder (`Escort`, `Hazards`, `Supplies`…). In C#, a
 namespace with that name would get in the way wherever the class is used. The boundaries are the folders plus the check.
 
+**The same layers as rendered diagrams** (each also made into a Workshop gallery card in `docs/images/cards/`; sources
+and cited files in [docs/diagrams/architecture.mmd](diagrams/architecture.mmd) and
+[docs/diagrams/entry-points.mmd](diagrams/entry-points.mmd)): the six layers and what each may use, then the console
+commands, LuaCs hooks, Harmony patches, the think hook and the settings files that call in.
+
+[![How CWP is built: the six layers](images/architecture.png)](images/architecture.png)
+
+[![How the game calls in: hooks, patches, settings](images/entry-points.png)](images/entry-points.png)
+
 ## What happens when
 
 ### At start-up
@@ -262,6 +271,16 @@ one owner on that question.
   (`KindSpec.OnGrant/OnPark/OnResume/OnEnd`) are queued and run in `WorkBoard.Apply`.
 - **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
   the board start empty every round; `Info.PersonalityTrait` is read, never written.
+
+**The board as rendered diagrams** (each also made into a Workshop gallery card in `docs/images/cards/`; sources and
+cited files in [docs/diagrams/work-board.mmd](diagrams/work-board.mmd) and
+[docs/diagrams/work-board-lease.mmd](diagrams/work-board-lease.mmd)): the publishers, the cell value, the layered
+clearing and the owner-solved path, both through lease admission; then the lease's objective and its sweep, a player's
+order and a kind that is off.
+
+[![How one task reaches one bot](images/work-board.png)](images/work-board.png)
+
+[![The life of a lease](images/work-board-lease.png)](images/work-board-lease.png)
 
 ## The audit and the 2.21.3 fixes
 

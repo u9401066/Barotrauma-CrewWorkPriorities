@@ -1,0 +1,36 @@
+%% card: The crew's state machines | 船員的狀態機 | The other 7 of the 14 machines: leases drive each bot; the departure recall goes back to the work board. | 14 個狀態機中的另外 7 個：租約帶動每個船員；出港召回再回到工作板。
+%% source (code at 2.22.10.1):
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Machines/MachineCatalog.cs (the 14 specs), ShipModeMachine.cs, IncidentMachine.cs,
+%%     RecoveryMachine.cs (RecoverySignals), BotMachine.cs (BotSignals), LeaseMirror.cs, CasualtyMachine.cs, EscortMirror.cs,
+%%     WardenMirror.cs, ClueMachine.cs, RescueRunMachine.cs, DepartureMachine.cs
+%%   CrewWorkPriorities/CSharp/Shared/App/ShipSignalSource.cs (EnemySeen, EnemyEngaged, HazardOpen; Abandon fed false;
+%%     RecoveryQuiet), App/RosterClaims.cs (Roster.Unfit = Casualty.IsWounded || Triage.OffDuty)
+%%   CrewWorkPriorities/CSharp/Shared/Domain/Ship/ShipSignals.cs, ShipGate.cs; Board/Roster/BotStates.cs
+%%   CrewWorkPriorities/CSharp/Shared/Board/Incidents/IncidentBook.cs; Medical/Casualty/Casualty.Feed.cs (casualty incident)
+%%   CrewWorkPriorities/CSharp/Shared/Logistics/Departure/Departure.Machine.cs (recall as pinned board jobs)
+%%   docs/generated/MACHINES.md (states, events, timeouts)
+%% The ship's 7 machines (incidents, ship mode, recovery, casualty incident, outside rescue) are docs/diagrams/state-machines.mmd.
+flowchart LR
+    HURT(["Bot hurt, or off duty<br/>by Neurotrauma signs<br/>受傷或 NT 徵象不宜值勤"])
+    HELM(["Docked + a player<br/>holds the helm<br/>靠港＋玩家在駕駛台"])
+    BOARD(["Work board<br/>工作板"])
+
+    LM["租約 Lease<br/>Travelling → Working<br/>Parked · Relieving → Ended"]
+    BM["船員 Bot<br/>Free · Working · PlayerOrdered<br/>Reflex · OffDuty · Down<br/>Outside · AtOutpost"]
+    CR["傷兵 Casualty retreat<br/>OnDuty → Retreating → InCare<br/>→ Settling · LightDuty"]
+    ES["陪同 Escort<br/>Prepare · Standby · Gather<br/>Follow · Return"]
+    WA["顧爐 Reactor warden<br/>Stage · Near · Recall<br/>Hold · Swapped"]
+    CL["線索 Clue<br/>Unseen → Offered<br/>→ Seen / Expired"]
+    DP["出港 Departure<br/>Idle → Checking → Ready<br/>Recalling → Missing"]
+
+    HELM -->|"HelmHeld"| DP
+    DP -->|"Recalling: pinned<br/>recall jobs 召回工作"| BOARD
+    BOARD -->|"survey job: Offer"| CL
+    BOARD -->|"grant 派工"| LM
+    LM -->|"Leased / LeaseEnded"| BM
+    LM -.->|"held by its lease"| ES
+    LM -.->|"held by its lease"| WA
+    HURT --> CR
+    CR -->|"Unfit → OffDuty"| BM
+
+    LEG["Legend 圖例: rounded = input, not a machine 輸入<br/>box = state machine (F3 name, states) 狀態機<br/>dashed = holds 持有"]

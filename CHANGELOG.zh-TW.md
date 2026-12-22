@@ -155,6 +155,13 @@ clinic>`、`<StockFixes surgical homelist>`；新的 `<HomeStock append>`（fals
   血壓規則；血壓或氧氣低時不用 propofol；`RescueGate.Reachable` 和 `BuddyAid.FetchFilter` 搬到物資規則；收納和整理避開保留的手術器械；
   交東西時走到搆不到的櫃子；開刀中途發生、沒人做 CPR 的呼吸停止時停刀（CWP 只在氧氣低時才為它派 CPR）。
 
+### 文件和圖片
+
+- 文件：十二張依程式碼繪製的示意圖（工作板與租約的一生、分層與進入點、醫療照護與手術、船上與船員的狀態機、戰鬥、相容性、
+  母港、後勤），原始檔在 `docs/diagrams/*.mmd`，另有字至少 12 px 的 1920x1080 工作坊圖庫卡片；放在 README、ARCHITECTURE
+  兩種語言版和工作坊說明裡（每張都連到原尺寸 PNG），上傳順序寫在 `workshop/README.md`。hook 的 `DIAGRAMS` 檢查也會抓到主題或
+  圖表工具的變更。
+
 ### 給開發者
 - `Domain/Supply/SupplyRules`（純的判定順序和字詞，追加 `SupplyMiss.NoneAboard`）在 `Logistics/Supply/SupplySource`（Judge、Pick、
   Count、Has、Explain、Fetch、Claim）之下；lint 棘輪 R40（物資規則以外的物資判斷；基準 73）。手術台整備用 `SupplyAsk.Table`。

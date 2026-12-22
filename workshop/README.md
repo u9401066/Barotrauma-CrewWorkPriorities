@@ -5,10 +5,11 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 
 | File | What it is | Limit |
 | --- | --- | --- |
-| `description.bbcode` | the Workshop page: the README's structure in short form, English first, then Traditional Chinese | at most 7,800 UTF-8 bytes |
+| `description.bbcode` | the Workshop page: the README's structure in short form, each line in English with its Traditional Chinese line under it | at most 7,800 UTF-8 bytes |
 | `changenote.txt` | **this release only** (English, then Traditional Chinese), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
 | `../CrewWorkPriorities/PreviewImage.png` | the preview, drawn by `tools/make-preview.ps1` (1280x720) | a PNG of at most 1 MiB |
+| `../docs/images/cards/*.png` | the gallery images: one card per rendered diagram (see [Gallery images](#gallery-images)) | 1920x1080, at most 1 MiB each |
 
 The pre-commit hook's STEAM check enforces the limits whenever one of these files is staged. Steam keeps at most 8,000
 characters of a description or a change note (Ref R141); 7,800 bytes stays under that whether Steam counts characters
@@ -20,7 +21,9 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    after a game or LuaCs update, or when the owner asks; the [live tests](../docs/TESTING.md#live-tests) only when the
    owner asks. The owner has played the version (`cwp_board check` about 60 s into a round, the `[CWP 回合]` lines at
    its end).
-2. If the features changed, redraw the preview into the repository:
+2. Make the gallery cards again so their footer says this version
+   (`powershell.exe -NoProfile -File tools\make-cards.ps1`, see [Gallery images](#gallery-images)) and commit them. If
+   the features changed, redraw the preview into the repository:
    `powershell.exe -NoProfile -File tools\make-preview.ps1 -Out CrewWorkPriorities\PreviewImage.png` (it never writes
    into the game folder) and commit it. Then run `tools/install-to-game.ps1`: `LocalMods/CrewWorkPriorities` must be the
    version to publish (`filelist.xml` `modversion`), with `PreviewImage.png`, and without `devtest.flag`,
@@ -29,7 +32,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    - Title: `Crew Work Priorities — coordinated AI crew`
    - Description: paste `workshop/description.bbcode`
    - Tags: `gameplay mechanics` and `qol` (the game's tag ids, `Workshop.cs` :42 and :46, Ref R140)
-   - Preview: `PreviewImage.png`; screenshots: see below
+   - Preview: `PreviewImage.png`; the gallery images and screenshots are added on the Workshop page (below)
    - Visibility: **Unlisted / Friends only** for the first upload; test it, then switch to Public on the workshop page.
    - Change notes: paste `workshop/changenote.txt` (this release only)
 4. After the first upload, the game writes the workshop id (`steamworkshopid`) into its copy of `filelist.xml`. Copy that
@@ -39,6 +42,51 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定：…` and `[CWP 相容]`.
 6. The GitHub description: `gh repo edit --description "<the description line of github-about.txt>"` and
    `--add-topic <topic>` for each topic.
+
+## Gallery images
+
+The game's publish tab takes only the preview. The gallery is edited on the Workshop item's page in Steam: **Add/edit
+images & videos**, upload the cards in the order below, then save. Each card is a 1920x1080 PNG
+under 1 MiB, made from a rendered diagram and labelled "Diagram / 示意圖": drawings of the code at that version, never
+screenshots (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-visual.md) Article 8).
+
+| Order | Card | Title | 標題 |
+| --- | --- | --- | --- |
+| 1 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個船員手上 |
+| 2 | `docs/images/cards/work-board-lease.png` | The life of a lease | 租約的一生 |
+| 3 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
+| 4 | `docs/images/cards/entry-points.png` | How the game calls in | 遊戲如何呼叫進來 |
+| 5 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
+| 6 | `docs/images/cards/medical-surgery.png` | Carry, surgery and the round clock | 搬運、手術與回合鐘 |
+| 7 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
+| 8 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
+| 9 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
+| 10 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
+| 11 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
+| 12 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+
+Each card's diagram text is at least 12 px high on the 1920x1080 card (`make-cards.ps1` prints it and warns below 12 px);
+a diagram too dense for that is split in two, as the work board, the architecture, medical care and the state machines
+are. The footer says the CWP version from `filelist.xml`: **at a version bump, make the cards again**
+(`tools\make-cards.ps1`, then commit them) before uploading, and replace the cards in the gallery when they changed.
+
+The description shows two of the rendered diagrams (`docs/images/<name>.png`, not the cards): work-board after the
+introduction and medical-care after the crew list (the diagrams are labelled in both languages; more would push the
+description over 7,800 bytes, so the other diagrams are gallery cards). Steam
+shows a description image about 630 px wide, too small to read a diagram, so each is a link to its full-size PNG:
+`[url=<png>][img]<png>[/img][/url]`, with `<png>` =
+`https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/<name>.png`. Those links read the `main` branch on GitHub, so push the release before pasting the description; a
+diagram that is not on `main` yet shows as a broken image.
+
+**When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
+
+```powershell
+powershell.exe -NoProfile -File tools\render-diagrams.ps1 -Only work-board    # or no -Only for every source
+powershell.exe -NoProfile -File tools\make-cards.ps1 -Only work-board
+```
+
+Commit the source with its PNG, its card and both manifests (the hook's `DIAGRAMS` check); after the release, replace
+that card in the gallery. The source format is in [docs/diagrams/README.md](../docs/diagrams/README.md).
 
 ## Screenshots for the owner to take
 

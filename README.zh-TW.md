@@ -10,7 +10,7 @@
 
 ![預覽圖](CrewWorkPriorities/PreviewImage.png)
 
-**目錄：**[這是什麼](#這是什麼) · [需求與安裝](#需求與安裝) · [各系統的船員](#各系統的船員) · [工作板](#工作板) ·
+**目錄：**[這是什麼](#這是什麼) · [需求與安裝](#需求與安裝) · [各系統的船員](#各系統的船員) · [工作板](#工作板) · [圖解](#圖解) ·
 [設定](#設定) · [主控台指令](#主控台指令) · [怎麼看一回合](#怎麼看一回合) · [測試狀況](#測試狀況) · [開發](#開發)
 
 ## 這是什麼
@@ -226,6 +226,20 @@ CWP 不改任何遊戲內容，模組的武器、藥品、裝備都依它們的�
 第二名是誰。
 
 一直出錯的工作類別，本回合會自動交給原版（一行紅字）；`cwp_board off <類別>` 是手動做同一件事。
+
+## 圖解
+
+依這一版程式碼繪製的示意圖，不是遊戲截圖；每張也做成 1920x1080 的工作坊圖庫卡片（`docs/images/cards/`）。Mermaid 原始檔和每張圖
+對照過的檔案在 [docs/diagrams](docs/diagrams/README.md)。
+
+| | |
+| --- | --- |
+| [![一件工作怎麼交到一個船員手上](docs/images/work-board.png)](docs/images/work-board.png)<br/>**一件工作怎麼交到一個船員手上：**發布、以人命計價、分層求解；每個指派都要通過租約准入。 | [![租約的一生](docs/images/work-board-lease.png)](docs/images/work-board-lease.png)<br/>**租約的一生：**優先度低於命令的原版目標、巡查、玩家的命令、關掉的種類。 |
+| [![CWP 的架構](docs/images/architecture.png)](docs/images/architecture.png)<br/>**CWP 的架構：**六層程式，以及每層可以用什麼。 | [![遊戲如何呼叫進來](docs/images/entry-points.png)](docs/images/entry-points.png)<br/>**遊戲如何呼叫進來：**LuaCs 掛鉤、Harmony 補丁、每 tick 掛鉤、你的設定、F3 紀錄。 |
+| [![Neurotrauma 醫療照護](docs/images/medical-care.png)](docs/images/medical-care.png)<br/>**醫療照護：**傷勢預測、照護計畫、急救不空轉和跑腿。 | [![搬運、手術與回合鐘](docs/images/medical-surgery.png)](docs/images/medical-surgery.png)<br/>**搬運、手術與回合鐘：**病床或就地開刀、一定縫合；有人在救你時回合會撐住。 |
+| [![船上的狀態機](docs/images/state-machines.png)](docs/images/state-machines.png)<br/>**船上的狀態機：**事故決定船況，船況決定收尾與雜務。 | [![船員的狀態機](docs/images/crew-machines.png)](docs/images/crew-machines.png)<br/>**船員的狀態機：**租約帶動每個船員；出港召回再回到工作板。 |
+| [![戰鬥與損管](docs/images/combat.png)](docs/images/combat.png)<br/>**戰鬥與損管：**船員知道的事觸發每個應變；控制住之後收尾。 | [![與其他模組相容](docs/images/compatibility.png)](docs/images/compatibility.png)<br/>**與其他模組相容：**轉接器宣告事實；改到同一個方法的補丁會被回報。 |
+| [![母港與哨站](docs/images/home-port.png)](docs/images/home-port.png)<br/>**母港與哨站：**家務、留船值班、居民的東西、出港召回。 | [![物資與裝備](docs/images/logistics.png)](docs/images/logistics.png)<br/>**物資與裝備：**一本庫存帳、每個缺口第一個做得到的補救、收納與裝備。 |
 
 ## 設定
 

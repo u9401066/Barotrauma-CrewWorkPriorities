@@ -200,6 +200,14 @@ target. 2.23.
   respecting kept surgery items; a hand-over walking to a cabinet out of reach; stopping a running operation on a
   respiratory arrest nobody covers (CWP sends CPR for one only when the oxygen is low).
 
+### Docs and images
+
+- Docs: twelve rendered diagrams of the code (the work board and a lease's life, the layers and the entry points,
+  medical care and surgery, the ship's and the crew's state machines, combat, compatibility, home port, logistics) from
+  `docs/diagrams/*.mmd`, with 1920x1080 Workshop gallery cards whose text is at least 12 px; shown in the README pair,
+  the ARCHITECTURE pair and the Workshop description (each a link to its full-size PNG), with the upload order in
+  `workshop/README.md`. The hook's `DIAGRAMS` check also catches a changed theme or diagram tool.
+
 ### For developers
 - `Domain/Supply/SupplyRules` (pure gate order and words, `SupplyMiss.NoneAboard` appended) under
   `Logistics/Supply/SupplySource` (Judge, Pick, Count, Has, Explain, Fetch, Claim); lint ratchet R40 (supply decisions

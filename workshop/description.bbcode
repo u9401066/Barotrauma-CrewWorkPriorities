@@ -1,83 +1,64 @@
-[h1]Crew Work Priorities: a coordinated AI crew[/h1]
+[h1]Crew Work Priorities — a coordinated AI crew｜會分工的 AI 船員[/h1]
 
-Bots that split the work like a real crew. One work board takes every task on the ship and gives each to one bot, priced in lives: every life weighs the same (player = bot), nobody is sent to become a second casualty, and players are counted but never assigned. [b]Your orders always win.[/b] Switch any feature off and vanilla does that work.
+Bots that split the work like a real crew. One work board takes every task on the ship and gives each to the one bot best placed for it, priced in lives: every life weighs the same (player or bot), and nobody is sent to become a second casualty. Players are counted, never assigned. [b]Your orders always win.[/b] Switch a feature off and vanilla does that work again.
+NPC 像真正的船員一樣分工。一個工作板接下船上每件工作，交給最適合的那個 NPC，用人命計價：每條命一樣重（玩家或 NPC），不派人去變成第二個傷患。玩家算人手但從不被指派。[b]你的命令永遠優先。[/b]任何功能關掉，就交回原版處理。
 
-[h2]Requires[/h2]
+[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/work-board.png[/img][/url]
+
+[h2]Requirements｜需求[/h2]
 [list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, with C# allowed
-[*]Barotrauma 1.15.x. Load LuaCs first. In multiplayer it runs on the host; players download it.
+[*]Barotrauma 1.15.x + [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, [b]with C# allowed[/b]. Load LuaCs first, CWP below it.
+需要 Barotrauma 1.15.x 和 LuaCs（啟用並[b]允許執行 C#[/b]）。LuaCs 放前面，CWP 放在它下面。
+[*]Multiplayer: it runs on the host (or dedicated server); players download it with the mod list. Single player works too.
+多人遊戲在房主或專用伺服器上執行，玩家隨模組清單自動下載；單人也能用。
+[*]Works with: Neurotrauma (full medical support), Enhanced Armaments, HaloWeapons/UNSC, Enhanced Immersion, Home & Harbor, EK mods. It reads other mods' own data instead of copying it.
+相容：Neurotrauma（完整醫療支援）、Enhanced Armaments、HaloWeapons/UNSC、Enhanced Immersion、Home & Harbor、EK 系列。直接讀其他模組自己的資料，不另抄一份。
 [/list]
 
-[h2]The crew, by ship system[/h2]
+[h2]What the crew does｜船員會做什麼[/h2]
 [list]
-[*][b]Damage and pressure[/b]: leaks sealed from the key rooms out, evacuation before a room turns deadly, flooding doors closed (never on a player), a recovery checklist afterwards
-[*][b]Fire[/b]: up to three hands per room, replaced when the fire isn't shrinking
-[*][b]Power and reactor[/b]: one reactor owner, a cause for every unpowered device
-[*][b]Medical[/b]: one care plan per casualty, CPR where the patient lies, surgery, an auditable medication order, blood typing; one supply rule for medical items, assistants stage the table while the medic operates, outpost clinic advice (2.22.10.2)
-[*][b]Combat[/b]: turret watch, battle stations, no fire with crew in the line, a boarding party, backup for a player outside
-[*][b]Outside[/b]: the Escort me outside order, the way back, outside rescue, salvage (off by default)
-[*][b]Logistics[/b]: one stock ledger for suits, oxygen, fuel, extinguishers, rods and cells; zoned storage
-[*][b]Home port[/b]: a watch aboard, restocking and crafting at your outpost, chat requests (!bring steel 5)
-[*][b]Departure[/b] (new in 2.22.10): once you hold the helm in port, bots outside are called back; whoever is missing is named with a reason
-[*][b]Crew[/b]: bots know only what the crew could know; personalities; radio free in calm, limited in a crisis
+[*][b]Damage and pressure｜損管與水壓[/b]: leaks sealed from the key rooms outward, evacuation before a room turns deadly, flooding doors closed (never on a player), a recovery checklist afterwards.
+從關鍵房間往外補漏、房間致命前先撤離、進水時關門（不會關在玩家身上）、事後照清單收尾。
+[*][b]Fire｜火災[/b]: up to three hands per room, swapped out when the fire isn't shrinking.
+每間最多三人，火沒變小就換人。
+[*][b]Power and reactor｜電力與反應爐[/b]: one reactor owner; every unpowered device gets a cause.
+一個反應爐負責人；每個斷電裝置都找出原因。
+[*][b]Medical｜醫療[/b]: one care plan per casualty, CPR where the patient lies, an auditable medication order, blood typing. A dying patient gets the life-saving operation first; assistants fetch the tools and set up the table while the medic operates. One supply rule decides what may be taken and from which side of the dock. Neurotrauma's own data is read, so other mods' medical items work too. Surgical supplies are in the stock ledger, and at an outpost with a clinic the medic tells you what the clinic can heal. A wearing-off chest needle is replaced in time, and the round waits while a bot is still saving you.
+每個傷患一份計畫、就地 CPR、可稽核的給藥順序、驗血型。快死的病人先開救命的刀；醫官開刀時，助手去拿器械、整備手術台。一條物資規則決定能拿什麼、從碼頭哪一側拿。直接讀 Neurotrauma 的資料，其他模組的醫療用品也能用。手術耗材進庫存帳；停在有診所的前哨站時，醫官會告訴你診所治得好什麼。快失效的胸針會及時換，NPC 還在救你時回合會等一等。
+[*][b]Combat｜戰鬥[/b]: turret watch and battle stations, no shooting with crew in the line of fire, a boarding party, backup for a player outside.
+砲塔值班與戰鬥崗位、射線上有自己人就不開火、登艦隊、玩家在船外時派支援。
+[*][b]Outside｜船外[/b]: the "Escort me outside" order, the way back, outside rescue, salvage (off by default).
+「陪同出艙」命令、找路回船、船外救援、搜刮（預設關）。
+[*][b]Logistics｜後勤[/b]: one stock ledger for suits, oxygen, fuel, extinguishers, rods and cells; zoned storage; empties recycled.
+潛水衣、氧氣、燃料、滅火器、燃料棒、電池一本帳；分區收納；空罐回收。
+[*][b]Home port｜母港[/b]: a watch aboard, restocking and crafting at your outpost, chat requests (!bring steel 5).
+留船值班、在你的哨站補貨和製作、聊天要東西（!拿 鋼 5）。
+[*][b]Departure｜出港[/b]: hold the helm in port and the crew outside is called back; anyone missing is named with a reason.
+你在港內握住舵，外面的船員會被叫回船，沒回來的人點名並說明原因。
+[*][b]Crew｜船員[/b]: bots only know what the crew could know; personalities; free radio in calm, only what matters in a fight.
+NPC 只知道船員能知道的事；有個性；平時無線電自由聊天，戰鬥中只講要緊的。
 [/list]
+[url=https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/medical-care.png][img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/medical-care.png[/img][/url]
 
-[h2]Settings[/h2]
-ESC → [b]CWP Settings[/b]: tabs per system, labels in your language, presets (vanilla, balanced, autonomy). Your choices live in ModConfigs/CrewWorkPriorities/settings.xml and survive updates. On a dedicated server: cwp_config.
+[h2]Settings｜設定[/h2]
+ESC → [b]CWP Settings[/b]: tabs per ship system, labels in your language, presets (vanilla, balanced, autonomy). Your choices are saved in ModConfigs/CrewWorkPriorities/settings.xml and survive updates. Dedicated server: cwp_config.
+ESC → [b]CWP 設定[/b]：依船上系統分頁、顯示你的語言、預設組合（原版、平衡、全自動）。設定存在 ModConfigs/CrewWorkPriorities/settings.xml，更新不會蓋掉。專用伺服器請用 cwp_config。
 
-[h2]Commands[/h2]
-cwp_board why <bot | task> (why this bot), cwp_board check, cwp_status, cwp_config, cwp_compat, cwp_medreport, cwp_storage, cwp_home, cwp_ready, cwp_log. Full table on GitHub.
+[h2]Console｜主控台（F3）[/h2]
+cwp_status (what each bot is doing｜每個 NPC 在做什麼), cwp_board why <bot> (why this bot｜為什麼派它), cwp_medreport (the crew's health｜全員傷勢), cwp_ready (what's missing before departure｜出航前缺什麼), cwp_config, cwp_compat. Full list on GitHub｜完整列表在 GitHub。
 
-[h2]Reading a round[/h2]
-Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines appear only when something went wrong. Please paste them with a bug report.
+[h2]Bug reports｜回報問題[/h2]
+Each round ends with [CWP 回合] lines and one [CWP RESULT] line; red lines appear only when something went wrong. Please paste them, with the CWP version, in a GitHub issue or a comment below.
+每回合結束會有 [CWP 回合] 和一行 [CWP RESULT]，只有出問題才有紅字。回報時請連同 CWP 版本貼到 GitHub Issue 或下方留言。
 
-[h2]Tested[/h2]
-Every release passes static checks (both builds, every patched method, lint, settings labels, state machines). The owner plays campaigns with about 78 mods (Neurotrauma, Enhanced Armaments, Home & Harbor...). What has not been seen in a round yet is listed on GitHub.
+[h2]Testing｜測試[/h2]
+Every release passes static checks (both builds, every patched method, settings labels, state machines); the author then plays it in campaigns with about 78 mods. Behaviour not yet seen in a round is marked in the changelog.
+每一版都通過靜態檢查（兩種建置、每個補丁方法、設定標籤、狀態機），之後由作者在約 78 個模組的戰役中實際遊玩。還沒在遊戲裡看過的行為會在更新紀錄裡標明。
 
-[h2]Language[/h2]
-Orders, settings and newer bot lines: English, 繁體中文, 简体中文. Console logs: Traditional Chinese.
+[h2]Languages｜語言[/h2]
+Orders, settings and bot lines: English, 繁體中文, 简体中文. Console logs: Traditional Chinese｜主控台紀錄：繁體中文。
 
-Source, changelog, docs: [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]GitHub[/url] (MIT).
-
-[hr][/hr]
-
-[h1]船員工作優先度：會分工的 AI 船員[/h1]
-
-NPC 像真正的船員一樣分工。一個工作板接下船上每件工作、交給一個 NPC，用人命計價：每條命一樣重（玩家 = NPC），不派人去變成第二個傷患，玩家算人手但從不被指派。[b]你的命令永遠優先。[/b]任何功能關掉就交給原版。
-
-[h2]需求[/h2]
-[list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma（LuaCs）[/url]，啟用並允許執行 C#
-[*]Barotrauma 1.15.x。先載入 LuaCs。多人時在房主上執行，玩家自動下載。
-[/list]
-
-[h2]依船上系統[/h2]
-[list]
-[*][b]損管與水壓[/b]：從關鍵房間往外補漏、房間致命前撤離、進水時關門（不關在玩家身上）、事後收尾
-[*][b]火災[/b]：每間最多三人，火沒變小就換人
-[*][b]電力與反應爐[/b]：一個反應爐負責人、每個斷電裝置都有原因
-[*][b]醫療[/b]：每個傷患一份計畫、就地 CPR、手術、可稽核的給藥順序、驗血型；醫療物資只有一條規則、醫官開刀時助手整備手術台、前哨站診所建議（2.22.10.2）
-[*][b]戰鬥[/b]：砲塔值班、戰鬥崗位、射線上有人不開火、登船隊、玩家在外面時的支援
-[*][b]船外[/b]：陪同出艙、找路回船、出艙救援、搜刮（預設關）
-[*][b]後勤[/b]：潛水衣、氧氣、燃料、滅火器、燃料棒、電池一本帳；分區收納
-[*][b]母港[/b]：留船值班、在你的哨站補貨和製作、聊天要東西（!拿 鋼 5）
-[*][b]出港[/b]（2.22.10 新增）：你在港內握住舵，在外面的 NPC 被叫回船，沒回來的人點名並說明原因
-[*][b]船員[/b]：只知道船員能知道的事、有個性、平靜時無線電自由，危機時才限制
-[/list]
-
-[h2]設定[/h2]
-ESC → [b]CWP 設定[/b]：依系統分頁、你的語言、預設組合（原版、平衡、全自動）。你的選擇存在 ModConfigs/CrewWorkPriorities/settings.xml，更新不會蓋掉。專用伺服器用 cwp_config。
-
-[h2]指令[/h2]
-cwp_board why <NPC | 工作>（為什麼是它）、cwp_board check、cwp_status、cwp_config、cwp_compat、cwp_medreport、cwp_storage、cwp_home、cwp_ready、cwp_log。完整表格在 GitHub。
-
-[h2]看一回合[/h2]
-每回合結束有 [CWP 回合] 和一行 [CWP RESULT]；只有出問題才有紅字。回報問題時請貼上。
-
-[h2]測試[/h2]
-每一版都通過靜態檢查（兩種建置、每個補丁方法、lint、設定標籤、狀態機）。作者用約 78 個模組玩戰役（Neurotrauma、Enhanced Armaments、Home & Harbor…）。還沒在遊戲裡看過的部分列在 GitHub。
-
-[h2]語言[/h2]
-指令、設定、新的 NPC 台詞：English、繁體中文、简体中文。主控台紀錄：繁體中文。
-
-原始碼、更新紀錄、說明：[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]GitHub[/url]（MIT）。
+[h2]Source｜原始碼[/h2]
+[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]github.com/u9401066/Barotrauma-CrewWorkPriorities[/url] — source, changelog, design docs, issues (MIT license).
+原始碼、更新紀錄、設計文件、問題回報（MIT 授權）。
+Developed with AI assistance (Claude Code) and tested by the author in play.｜以 AI 協助開發（Claude Code），由作者實際遊玩測試。

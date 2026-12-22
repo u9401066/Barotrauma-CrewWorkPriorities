@@ -1,0 +1,61 @@
+%% card: Supplies and equipment | 物資與裝備 | One stock ledger: each gap gets its first possible remedy as a board job; storage, empties and gear. | 一本庫存帳：缺口找第一個做得到的補救，變成工作板工作；收納、空罐與裝備。
+%% source (code at this commit, paths under CrewWorkPriorities/CSharp/Shared/):
+%%   Logistics/Stock/StockLedger.cs, StockLedger.Count.cs, StockLedger.Needs.cs (Decide, Possible), StockLedger.Jobs.cs,
+%%     StockLedger.Crafts.cs, StockLedger.Extra.cs, ConsumptionFile.cs, TripLedger.cs, PurchaseList.cs
+%%   Domain/Home/StockTarget.cs (StockRules: Defaults, Remedies, ToCraft), Domain/Ship/Need.cs (RemedyKind)
+%%   Work/StockTargets/StockTargets*.cs, DeconBins*.cs
+%%   Logistics/Empties/Empties.cs (Stow), Empties.Routine.cs, Empties.Recycle.cs
+%%   Combat/AmmoStock/AmmoStock.cs, AmmoStock.Rows.cs, AmmoStock.Keeper.cs; Ship power: PowerFeed (Charge remedy)
+%%   Logistics/Storage/Storage.cs (HomeFor), Storage.Cold.cs (NeedsCold), Storage.Gather.cs, Storage.Reshelving.cs,
+%%     Tidy.cs, FloorSweep.cs
+%%   Work/Loadout/Loadout.cs, Loadout.Stock.cs; Logistics/Outfit/Outfit.cs; Logistics/DivingGear/DivingGear.cs, SuitRun.cs,
+%%     SuitChoice.cs
+flowchart LR
+    RULES["Targets: StockRules<br/>and HomeStock settings<br/>目標：預設表＋設定"]
+    USE["Use per hour: trip<br/>history, else default<br/>消耗率：航程紀錄或預設"]
+    COUNT["Stock ledger:<br/>one count, sea and port<br/>庫存帳：一本帳"]
+    GAP["Gap, calm only:<br/>first possible remedy<br/>in the row's order<br/>缺口：依序找第一個<br/>做得到的補救"]
+    EXTRA["Other owners' rows:<br/>medicine, blood, turret<br/>ammo, storage, battery<br/>其他功能的列"]
+    RULES --> COUNT
+    EXTRA --> COUNT
+    USE --> COUNT
+    COUNT -->|"below target<br/>port: top-up · sea: reorder<br/>低於目標"| GAP
+
+    subgraph REM["Remedies, each through its owner 補救方式與負責的功能"]
+        MOVE["Move loose units; at home<br/>draw the other side's spares<br/>搬回散落的；在家拿<br/>另一邊多的"]
+        EMPT["Refill, recycle empties<br/>充填、回收空罐"]
+        CRAFT["Craft, life reserve kept<br/>製作（保留救命材料）"]
+        LOAD["Load turret ammo,<br/>charge batteries<br/>裝砲彈、充電"]
+        BIN["Decon bin, sale pile<br/>拆解箱、待售櫃"]
+        ADV["Advise: purchase list,<br/>store prices in port<br/>建議購買（港口附價格）"]
+        ANN["Announce: nobody can fill it<br/>說出來：沒人能補"]
+    end
+    GAP --> MOVE
+    GAP --> EMPT
+    GAP --> CRAFT
+    GAP --> LOAD
+    GAP --> BIN
+    GAP -->|"nothing aboard<br/>船上補不到"| ADV
+    GAP --> ANN
+
+    JOB["Board job:<br/>one bot<br/>工作板工作：派一個人"]
+    MOVE --> JOB
+    EMPT --> JOB
+    CRAFT --> JOB
+    LOAD --> JOB
+    BIN --> JOB
+
+    PUT["Put away: main cabinet<br/>per kind and place<br/>收納：每種一個主櫃"]
+    COLD["Needs cold:<br/>refrigerated only<br/>要冷藏：只放冷藏櫃"]
+    TIDY["Tidy, floor sweep,<br/>gather<br/>整理、地板巡查、歸位"]
+    JOB -->|"carried home<br/>送回櫃子"| PUT
+    TIDY -->|"empties 空罐"| STOW["Empties: refill shelf,<br/>recycle, scrap, bin<br/>空罐：充填架、回收、<br/>拆解、空罐箱"]
+    TIDY --> PUT
+    PUT --> COLD
+
+    LO["Loadout by profile:<br/>fetched, kept filled<br/>職務配備：拿齊補滿"]
+    OUT["Outfit: better wear<br/>in peace<br/>平時換更好的衣物"]
+    DIVE["Diving gear: a suit<br/>in time, tank swap<br/>潛水裝：來得及的<br/>潛水衣、換氧氣瓶"]
+    PUT -->|"gear taken from<br/>cabinets 從櫃子拿"| LO
+    PUT --> OUT
+    DIVE -->|"stowed after<br/>用完收好"| PUT

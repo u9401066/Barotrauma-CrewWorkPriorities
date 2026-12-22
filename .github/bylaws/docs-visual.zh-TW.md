@@ -2,7 +2,7 @@
 
 > 上位法：[憲法](../../CONSTITUTION.zh-TW.md)第七章。[English](docs-visual.md)
 
-README 和重點文件怎麼用圖說明 CWP，以及什麼時候可以放截圖當示範。
+README 和重點文件怎麼用圖說明 CWP、圖怎麼算繪成 Steam 工作坊用的圖片，以及什麼時候可以放截圖當示範。
 
 **一份圖解文件由哪些檔案組成？誰檢查什麼？**
 
@@ -13,6 +13,10 @@ flowchart LR
     PNG["真的截圖<br/>PNG，目前還沒有"] -.->|只在有示範標記時| DOC
     HOOK -->|"暫存的版本；--range 或 --all 讀工作目錄"| R["結果：找到的圖、<br/>登記的圖片有沒有被引用"]
     PRE["Mermaid 預覽<br/>GitHub 或編輯器"] --> REV["審閱者：標籤和箭頭<br/>和遊戲一致"]
+    MMD["docs/diagrams/*.mmd<br/>工作坊圖表原始檔"] -->|tools/render-diagrams.ps1| IMG["docs/images/*.png<br/>＋ diagrams.tsv"]
+    IMG -->|tools/make-cards.ps1| CARD["docs/images/cards/*.png<br/>＋ cards.tsv，1920x1080"]
+    IMG --> DG["hook 的 DIAGRAMS 檢查：<br/>雜湊、尺寸、不超過 1 MiB"]
+    CARD --> DG
 ```
 
 **依什麼順序更新文件裡的圖？什麼時候要停？**
@@ -29,6 +33,10 @@ flowchart TD
     S -->|"真的截圖，已去識別化"| P["加入 PNG，登記到 visual-docs.tsv"]
     N --> H["和行為修改一起暫存；<br/>hook 檢查暫存的文件"]
     P --> H
+    B --> W{"工作坊圖表<br/>docs/diagrams/*.mmd 也有畫到嗎？"}
+    W -->|有| RD["改原始檔，跑 render-diagrams.ps1，<br/>再跑 make-cards.ps1"]
+    RD --> H
+    H -->|"DIAGRAMS：原始檔沒重新算繪，<br/>或圖片超過 1 MiB"| X2["停：算繪，把 PNG、卡片<br/>和兩份清單一起暫存"]
 ```
 
 ## 第 1 條：哪些文件
@@ -85,3 +93,20 @@ docs/<doc>.md<TAB>docs/images/<screenshot>.png   （<TAB> 是 Tab 字元；有�
 pre-commit hook 的 `VISUALDOCS` 檢查只讀改過的登記文件（暫存的內容）：每份至少兩個不同的 Mermaid 區塊、每個前面有一行文字
 （問題）、登記的 PNG 存在而且有被引用、示範標記只能搭配登記的 PNG。改了清單或檢查本身時，會檢查清單上的每份文件。
 單獨跑：`sh .githooks/visual-docs [--range A..B | --all]`。提交前在 Mermaid 預覽裡看過圖；審閱者確認圖和步驟一致。
+
+## 第 8 條：工作坊用的算繪圖
+
+1. Steam 工作坊用的圖（說明裡的 `[img]` 和圖庫）是用 `tools/render-diagrams.ps1` 和一份共用主題（`tools/diagrams/theme.json`，
+   底色固定是淺色），從 `docs/diagrams/<名稱>.mmd` 的 Mermaid 原始檔算繪出來的 PNG。PNG 是 `docs/images/<名稱>.png`；
+   `tools/make-cards.ps1` 用它做的圖庫卡片是 `docs/images/cards/<名稱>.png`（1920x1080）。原始檔格式和指令寫在
+   [docs/diagrams/README.md](../../docs/diagrams/README.md)。
+2. 它們是所屬那次提交的程式碼的示意圖，並標明是示意圖（卡片上寫「Diagram / 示意圖」）；每個方塊和箭頭都和那份程式碼一致。
+   絕不當成截圖或示範（第 6 條）。標籤先寫簡短英文，再寫繁體中文，用讀者找得到的名稱（第 4 條）。
+3. 原始檔改了，就重新算繪，把它的 PNG、卡片和兩份清單（`docs/images/diagrams.tsv`、`docs/images/cards/cards.tsv`）和它呈現的
+   行為放在同一個提交（第 5 條）；主題或兩個工具改了，每張圖都一樣要重做。pre-commit hook 的 `DIAGRAMS` 檢查會強制這一點：
+   每個原始檔在清單裡有一列，記著它的算繪鍵（原始檔、主題和算繪工具合起來的 SHA-256）和 PNG 的位元組數與尺寸；卡片的鍵還涵蓋
+   `make-cards.ps1`，必須相符；`docs/images/` 底下每張 PNG 都不超過 1 MiB。這項檢查只比對雜湊，從不算繪。改版本號時要重做卡片
+   （頁尾寫著版本；見 `workshop/README.md`）。
+5. 看得清楚：圖上的字在 1920x1080 卡片上至少 12 px 高（`make-cards.ps1` 會印出字的大小，低於這個值會警告）。太密做不到的圖，
+   拆成兩個原始檔，各有自己的卡片。
+4. 算繪圖不是重點文件，不需要問句；顯示它的重點文件仍然要有自己的兩張 Mermaid 圖（第 2 條）。

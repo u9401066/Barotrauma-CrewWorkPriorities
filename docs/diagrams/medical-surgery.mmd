@@ -1,0 +1,51 @@
+%% card: Carry, surgery and the round clock | 搬運、手術與回合鐘 | A patient goes to a usable bed or is operated on in place; every operation is closed; a bot saving you holds the round. | 病人送到可用的病床或就地開刀；手術一定縫合；有人在救你時回合會撐住。
+%% source (code at 2.22.10.1):
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Triage/Triage.cs, Triage.Forecast.cs, Triage.Neurotrauma.cs, Triage.Signs.cs,
+%%     Triage.Lapse.cs, Triage.Round.cs (HoldKeep 45, HoldMax 300, HoldSavable 10)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Plan/CarePlan.cs, CarePlan.Steps.cs; Domain/Medical/CareStep.cs (CareStep, CareBlock)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/FirstAid/RescueGate.cs, RescueGate.Missing.cs; Crew/HomeScope/HomeScope.Rules.cs
+%%     (RescueSource, RescueAcross)
+%%   CrewWorkPriorities/CSharp/Shared/Medical/FirstAid/Resuscitation.Runner.cs (BoardGrace 3), Resuscitation.Across.cs;
+%%     Teamwork/Assistance/Teamwork.LifeSaver.cs, Teamwork.Stretcher.cs
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Supplies/MedicalCrafting.Crisis.cs
+%%   CrewWorkPriorities/CSharp/Shared/Medical/Surgery/Surgery.cs, Surgery.Needs.cs (Decide), Surgery.InPlace.cs (TreatFirstFor 20),
+%%     Surgery.Operate.cs, Surgery.Steps.cs, Surgery.Players.cs, TablePrep.cs
+%%   CrewWorkPriorities/CSharp/Shared/Integrations/Neurotrauma/NtBridge.cs, NtContract.cs; Medical/Derivation/Derivation.cs
+%%   CrewWorkPriorities/medical.xml, CrewWorkPriorities/Integrations/Neurotrauma/medical.xml (Treat, Bed, Station, Operation)
+%%   CHANGELOG.md 2.22.6 - 2.22.10.1
+%% Triage, the care plan and the rescue gate are docs/diagrams/medical-care.mmd (split so each card's text stays readable).
+flowchart LR
+    CP(["Care plan per patient<br/>照護計畫<br/>(medical-care)"])
+    D2["medical.xml + item XML:<br/>beds, operations<br/>醫療知識表＋物品定義"]
+    CA["Carry<br/>搬運"]
+    OP["Operate<br/>手術"]
+
+    subgraph AST["Helpers 助手"]
+        R2["Stretcher helper<br/>擔架幫手"]
+        R3["Table prep in peace<br/>平時備手術台"]
+    end
+
+    subgraph SUR["Surgery 手術"]
+        BED{"Bed usable,<br/>short safe trip?<br/>病床可用、<br/>路短安全？"}
+        DRAG["Drag a bot to the bed<br/>(a player is told)<br/>把 bot 拖去病床<br/>（玩家則只提醒）"]
+        INP["Out cold, no bed:<br/>operate in place<br/>昏迷沒病床：就地開刀"]
+        STEPS["Open, operate,<br/>always close<br/>切開、手術、一定縫合"]
+    end
+
+    subgraph RND["Round clock 回合鐘"]
+        RC["All players down:<br/>round ends in 120 s<br/>玩家全倒：120 秒後結束"]
+        HOLD["A bot saves you: held at<br/>45 s left, ≤ 300 s a round<br/>有人在救：撐住，<br/>每回合 ≤ 300 秒"]
+    end
+
+    CP --> CA & OP
+    D2 -.-> BED
+    CA --> R2
+    CA --> BED
+    OP --> BED
+    BED -->|"yes 是"| DRAG --> STEPS
+    BED -->|"no 否"| INP --> STEPS
+    R3 -.-> STEPS
+    RC --> HOLD
+    CP -->|"first aid, CPR or<br/>surgery under way<br/>正在急救、CPR 或開刀"| HOLD
+
+    LEG["Legend 圖例: solid = hands over 交給下一步<br/>dashed = data read or work done ahead<br/>虛線：讀取的資料或預先做好的事"]

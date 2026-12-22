@@ -2,7 +2,8 @@
 
 > Parent: [CONSTITUTION](../../CONSTITUTION.md), Chapter 7. [繁體中文](docs-visual.zh-TW.md)
 
-How the READMEs and key docs explain CWP with diagrams, and when a screenshot may be shown as a demo.
+How the READMEs and key docs explain CWP with diagrams, how diagrams are rendered as images for the Steam Workshop, and
+when a screenshot may be shown as a demo.
 
 **Which files make up a visual doc, and who checks what?**
 
@@ -13,6 +14,10 @@ flowchart LR
     PNG["Real screenshots<br/>PNG, none yet"] -.->|only with a demo marker| DOC
     HOOK -->|"staged text, or the working tree with --range / --all"| R["Report: diagrams found,<br/>registered images referenced"]
     PRE["Mermaid preview<br/>GitHub or an editor"] --> REV["Reviewer: labels and arrows<br/>match the game"]
+    MMD["docs/diagrams/*.mmd<br/>Workshop diagram sources"] -->|tools/render-diagrams.ps1| IMG["docs/images/*.png<br/>+ diagrams.tsv"]
+    IMG -->|tools/make-cards.ps1| CARD["docs/images/cards/*.png<br/>+ cards.tsv, 1920x1080"]
+    IMG --> DG["DIAGRAMS check in the hook:<br/>hashes, sizes, at most 1 MiB"]
+    CARD --> DG
 ```
 
 **In what order do I update a doc's diagrams, and when must I stop?**
@@ -29,6 +34,10 @@ flowchart TD
     S -->|"real screenshot, de-identified"| P["Add the PNG, list it in visual-docs.tsv"]
     N --> H["Stage with the behaviour change,<br/>the hook checks the staged docs"]
     P --> H
+    B --> W{"Also in a Workshop diagram,<br/>docs/diagrams/*.mmd?"}
+    W -->|yes| RD["Edit the source, run render-diagrams.ps1,<br/>then make-cards.ps1"]
+    RD --> H
+    H -->|"DIAGRAMS: a source not rendered again,<br/>or an image over 1 MiB"| X2["Stop: render, stage the PNG,<br/>the card and both manifests"]
 ```
 
 ## Article 1: Which docs
@@ -95,3 +104,25 @@ least two different Mermaid blocks with a text line (the question) before each, 
 referenced, and a demo marker only with a registered PNG. A change to the list or to the check itself checks every
 listed doc. Alone: `sh .githooks/visual-docs [--range A..B | --all]`. Before committing, look at the diagrams in a
 Mermaid preview; the reviewer checks that the pictures match the steps.
+
+## Article 8: Rendered diagrams for the Workshop
+
+1. Diagrams for the Steam Workshop (the description's `[img]` and the gallery) are PNGs rendered from Mermaid sources in
+   `docs/diagrams/<name>.mmd` with `tools/render-diagrams.ps1` and one shared theme (`tools/diagrams/theme.json`, a
+   light background baked in). The PNG is `docs/images/<name>.png`; the gallery card made from it by
+   `tools/make-cards.ps1` is `docs/images/cards/<name>.png` (1920x1080). The source format and the commands are in
+   [docs/diagrams/README.md](../../docs/diagrams/README.md).
+2. They are diagrams of the code at the commit they are part of, labelled as diagrams (the card says "Diagram /
+   示意圖"); every box and arrow matches that code. They are never presented as screenshots or demos (Article 6).
+   Labels give short English, then Traditional Chinese, with names a reader can find (Article 4).
+3. A source change is rendered again and committed with its PNG, its card and both manifests
+   (`docs/images/diagrams.tsv`, `docs/images/cards/cards.tsv`) in the same commit, together with the behaviour it shows
+   (Article 5); so is a change to the theme or to either tool, for every diagram. The pre-commit hook's `DIAGRAMS` check
+   enforces it: every source has a manifest row with its render key (a SHA-256 over the source, the theme and the
+   renderer) and the PNG's bytes and size, every card's key also covers `make-cards.ps1` and matches, and every PNG under
+   `docs/images/` is at most 1 MiB. The check compares hashes only and never renders. The cards are made again at a
+   version bump (their footer names the version; `workshop/README.md`).
+5. Legible: a diagram's text is at least 12 px high on its 1920x1080 card (`make-cards.ps1` prints the size and warns
+   below it). A diagram too dense for that is split into two sources, each with its own card.
+4. Rendered diagrams are not key docs and need no question line; a key doc that shows one still has its own two
+   Mermaid diagrams (Article 2).
