@@ -17,6 +17,8 @@ namespace CrewWorkPriorities
     internal static class Config
     {
         private const string PackageName = "Crew Work Priorities";
+        /// <summary>CWP's Steam Workshop item (filelist.xml steamworkshopid).</summary>
+        private const string WorkshopId = "3860369128";
         private const string FileName = "priorities.xml";
         private const double PollInterval = 5.0;
 
@@ -81,14 +83,24 @@ namespace CrewWorkPriorities
         /// <summary>Elements read here (the rest belong to the modules' settings sections).</summary>
         private static readonly string[] CoreElements = { "profile", "job", "character", "default", "fallback", "manualonly", "weapon" };
 
-        public static string ModDir
+        /// <summary>
+        /// 2.23.0.1: this mod's enabled package; null when none is found. The Workshop copy is named after the item's TITLE (vanilla's
+        /// publish tab writes the title into the published filelist.xml), so a retitled item no longer has the name in the repo's
+        /// filelist.xml, and everything read by path (priorities.xml, medical.xml, Integrations, Presets) was missing for every
+        /// subscriber. By the exact name first (a local copy), then the Workshop id, then a title that starts with the name.
+        /// </summary>
+        internal static ContentPackage Package
         {
             get
             {
-                var package = ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName);
-                return package?.Dir ?? Path.Combine("LocalMods", "CrewWorkPriorities");
+                var enabled = ContentPackageManager.EnabledPackages.All;
+                return enabled.FirstOrDefault(p => p.Name == PackageName) ??
+                    enabled.FirstOrDefault(p => p.UgcId.TryUnwrap(out ContentPackageId id) && id.StringRepresentation == WorkshopId) ??
+                    enabled.FirstOrDefault(p => p.Name.StartsWith(PackageName, StringComparison.OrdinalIgnoreCase));
             }
         }
+
+        public static string ModDir => Package?.Dir ?? Path.Combine("LocalMods", "CrewWorkPriorities");
 
         /// <summary>
         /// 2.22.3 C0 (§4.5): the shipped priorities.xml's root as the last successful load read it (never changed; the settings
@@ -100,8 +112,7 @@ namespace CrewWorkPriorities
         internal static XElement Merged { get; private set; }
 
         /// <summary>2.22.3: this package's version (filelist.xml modversion; "?" when the package isn't found).</summary>
-        internal static string ModVersion =>
-            ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName)?.ModVersion ?? "?";
+        internal static string ModVersion => Package?.ModVersion ?? "?";
 
         /// <summary>New settings are in place: whatever was planned by the old ones starts over. Set in App/Wiring.cs.</summary>
         internal static Action Loaded;

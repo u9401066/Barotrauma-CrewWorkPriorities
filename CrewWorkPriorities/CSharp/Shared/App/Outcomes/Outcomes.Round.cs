@@ -15,9 +15,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Outcomes
     {
-        /// <summary>The package's name in filelist.xml.</summary>
-        private const string PackageName = "Crew Work Priorities";
-
         /// <summary>The opening line was printed this round.</summary>
         private static bool startSaid = true;
         /// <summary>The closing report was printed this round.</summary>
@@ -125,8 +122,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>
-        private static string Version() =>
-            ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName)?.ModVersion ?? "?";
+        private static string Version() => Config.ModVersion;
 
         /// <summary>Only the printable ASCII characters of a text ("?" when none are left).</summary>
         private static string Ascii(string text)
