@@ -155,5 +155,10 @@ namespace CrewWorkPriorities
         public const float DepartureChecking = 15f;
         /// <summary>2.22.10 (C0, §3.3, APPROX A-10.6): default &lt;Departure recallwait&gt;: seconds a recall waits before naming who is not back.</summary>
         public const float DepartureRecallWait = 90f;
+
+        /// <summary>2.23.0 (K2): seconds without a known enemy before the station's alarm steps down (they hop between rooms, as Boarded's 10 s).</summary>
+        public const float StationSettle = 10f;
+        /// <summary>2.23.0 (K2, APPROX A-23.22): seconds the station's chores wait at most for the wounded, the fires and the leaks after an attack.</summary>
+        public const float StationClearCeiling = 120f;
     }
 }

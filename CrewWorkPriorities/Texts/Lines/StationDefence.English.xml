@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K2, the station under attack). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.defence.alert>Enemies are coming at the station! Station chores stop. Everyone get ready.</cwpline.defence.alert>
+  <cwpline.defence.defend>Enemies in the station: [who]! Fighters, gather and go. Everyone else, drop what you're doing and keep away.</cwpline.defence.defend>
+  <cwpline.defence.withdraw>We can't hold the station: more enemies than we can fight (fighters: [n])! Everyone back aboard, and bring the wounded. Undocking is your call.</cwpline.defence.withdraw>
+  <cwpline.defence.clear>The station held. You can go back to what you were doing.</cwpline.defence.clear>
+</infotexts>

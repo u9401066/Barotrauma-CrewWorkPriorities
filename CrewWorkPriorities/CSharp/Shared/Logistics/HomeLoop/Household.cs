@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class HouseWeight
     {
+        /// <summary>The station under attack.</summary>
+        public const float Alarm = 100f;
         /// <summary>Water in the rooms.</summary>
         public const float Water = 80f;
         /// <summary>Air.</summary>
@@ -65,7 +67,7 @@ namespace CrewWorkPriorities
 
     /// <summary>
     /// The household list of the sub and our station while docked at home (2.23.0): each feature registers a source, asked
-    /// only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 10 power,
+    /// only when the list is shown or said; a source answers null when it has nothing to report. The list's order: 5 alarm, 10 power,
     /// 20 oxygen, 30 fuel, 35 stock, 40 water, 50 dirt, 60 nests, 70 broken devices, 80 empties, 510 purchase, 520 wiring. The rows of this package are in
     /// Household.Rows.cs, what is said and shown in Household.Say.cs.
     /// </summary>

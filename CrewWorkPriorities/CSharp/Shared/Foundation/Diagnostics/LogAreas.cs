@@ -85,7 +85,9 @@ namespace CrewWorkPriorities
                 // 2.22.8 (C0, FIXPLAN-1218 §3.2): 砲口 (the armed window, the gunner's grace, the stable firing line).
                 "砲口",
                 // 2.22.10 (C0, F-20): 救援 (the extraction from an enemy vessel, Extract.Tag) had no area.
-                "救援");
+                "救援",
+                // 2.23.0 (K2): 守站 (the station under attack).
+                "守站");
             Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",
                 // 2.22.5 (C0, §10.1): 潛水衣 (the suit deadline). 查看 (the survey) is already Movement's (2.20 Investigation).

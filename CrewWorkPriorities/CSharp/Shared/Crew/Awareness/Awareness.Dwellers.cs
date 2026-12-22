@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Dwellers as eyes (2.20.6). Our station has few detectors (Milda: none for smoke), and its own people, Home &amp;
     /// Harbor's dwellers, are not crew: what only they see would stay unknown until a crew member walks by. While the
-    /// station is home, a dweller who sees a fire, a breach or someone down in its own room tells the nearest crew member
+    /// station is home, a dweller who sees a fire, a breach, someone down or (2.23.0) an intruder in its own room tells the nearest crew member
     /// at home (one with a working headset first), who then reports it like any finder: over the radio and with the
     /// vanilla report. Home &amp; Harbor takes the headset off its dwellers and puts them on another team, so they can't
     /// call it in themselves; this stands in for the station's own word of mouth. Dwellers never become knowers: the crew
@@ -34,8 +34,12 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The kinds a dweller reports: what anyone sees in a room (not a worn device, not an overheating reactor).</summary>
-        private static bool Witnessed(Kind kind) => kind == Kind.Fire || kind == Kind.Breach || kind == Kind.Patient;
+        /// <summary>
+        /// The kinds a dweller reports: what anyone sees in a room (not a worn device, not an overheating reactor). 2.23.0
+        /// (&lt;HomeFixes stationdefence&gt;): an intruder too; before, one that only dwellers had met was unknown to the crew.
+        /// </summary>
+        private static bool Witnessed(Kind kind) => kind == Kind.Fire || kind == Kind.Breach || kind == Kind.Patient ||
+            (kind == Kind.Intruder && Fixes.HomeStationDefence.On);
 
         /// <summary>After the crew looked around: what a dweller sees in its own room that no crew member knows yet, it tells one.</summary>
         private static void Witness()

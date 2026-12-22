@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
             BoardJobs.Sources += LogisticsJobs;
             // 2.22.8 (C0, SPEC-2.22.8 §6): Teamwork's help jobs (K4, helpboard) and the battery charge jobs (K3, powerfeed).
             BoardJobs.Sources += HelpAndPowerJobs;
+            // 2.23.0 (K2): leaving a station the crew can't hold (nothing published otherwise).
+            BoardJobs.Sources += StationDefence.Publish;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): the order each CWP objective shows on the client's crew list. 2.22.7 C0: what CWP's own

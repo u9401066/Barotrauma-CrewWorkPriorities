@@ -109,5 +109,9 @@ namespace CrewWorkPriorities
         NestBurn = 48, NestGuard = 49, // 2.23.0 (K3): burning out a vent nest, covering the burner (Nests; BoardJobs); 45-47: the other packages
         /// <summary>2.23.0 (K4): a pile of empties carried in a crate (a BoardJob, BulkHaul).</summary>
         BulkHaul = 50,
+        /// <summary>2.23.0 (K2): going back aboard when the station cannot be held (a BoardJob, StationDefence).</summary>
+        StationRetreat = 52,
+        /// <summary>2.23.0 (K2): dragging the downed aboard in that withdrawal (a BoardJob, StationDefence).</summary>
+        StationWounded = 53,
     }
 }

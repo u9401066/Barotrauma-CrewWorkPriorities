@@ -87,6 +87,8 @@ namespace CrewWorkPriorities
             TurretAmmo.Register(),
             AmmoStock.Register(),
             Husks.Register(),
+            // 2.23.0 (K2): our station under attack (sets StationAlarm, which the home chores ask).
+            StationDefence.Register(),
 
             // Outside: the escort order and what hangs on it, and who has to get home.
             Escort.Register(),

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K2, the station under attack). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.defence.alert>有敌人往哨站过来！哨站的杂事先停，大家准备。</cwpline.defence.alert>
+  <cwpline.defence.defend>哨站里有敌人：[who]！能打的集合过去，其他人放下手上的事、离远一点。</cwpline.defence.defend>
+  <cwpline.defence.withdraw>哨站守不住了：敌人比我们能打的多（能打的 [n] 人）！全部撤回船上，伤员一起带走。要不要离港请你决定。</cwpline.defence.withdraw>
+  <cwpline.defence.clear>哨站守住了，可以回去做原本的事。</cwpline.defence.clear>
+</infotexts>

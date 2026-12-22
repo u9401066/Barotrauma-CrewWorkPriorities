@@ -198,7 +198,8 @@ namespace CrewWorkPriorities
                 {
                     // Not over yet: it is the sub's again aboard (the restock's rule); in the station it stays the station's.
                     if (carry.Reown && HomeScope.PlaceOf(bot.Submarine) == HomePlace.Sub) { HomeScope.Record(item, HomePlace.Sub); }
-                    ai.StoreItem(item);
+                    // 2.23.0: under attack it stays in the pocket (the tidying puts it away after); no walk to a cabinet now.
+                    if (!StationAlarm.On) { ai.StoreItem(item); }
                 }
             }
             if (stored >= carry.Items.Count && carry.Items.Count > 0) { return; }

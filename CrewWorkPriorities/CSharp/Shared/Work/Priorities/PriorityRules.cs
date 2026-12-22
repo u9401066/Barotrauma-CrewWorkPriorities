@@ -261,6 +261,8 @@ namespace CrewWorkPriorities
                 Set(__instance, ref __result, 0f);
                 return;
             }
+            // 2.23.0: nobody tidies while our station is under attack or being cleared.
+            if (StationAlarm.On && __instance is AIObjectiveCleanupItems) { Set(__instance, ref __result, 0f); return; }
             var reactor = (__instance as AIObjectiveOperateItem)?.Component as Reactor;
             var need = reactor == null ? DamageControl.ReactorNeed.None : DamageControl.Need(reactor.Item);
             var hand = need == DamageControl.ReactorNeed.None ? null : DamageControl.ReactorHand(reactor.Item);
@@ -304,6 +306,8 @@ namespace CrewWorkPriorities
             }
             else if (__instance is AIObjectiveFightIntruders defend)
             {
+                // 2.23.0 (<HomeFixes stationdefence>): in our station a fight waits for enough fighters, or for good when it can't be won.
+                if (StationDefence.HoldsBack(defend, character)) { Set(__instance, ref __result, 0f); return; }
                 // A crewmate down by the intruder, or this bot is the armed one that clears a breached room before anyone seals it (SealGuard).
                 if (RescueFight.Urgent(defend, character) || SealGuard.Clears(character)) { priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f)); }
             }

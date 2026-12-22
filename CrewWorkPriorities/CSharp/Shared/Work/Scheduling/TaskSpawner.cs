@@ -261,7 +261,7 @@ namespace CrewWorkPriorities
         {
             var idle = manager.GetObjective<AIObjectiveIdle>();
             if (idle == null) { return; }
-            if ((Roster.TetherHull(character) ?? HomeLoop.RestHull(character)) is Hull tethered)
+            if ((Roster.TetherHull(character) ?? StationDefence.PostOf(character) ?? HomeLoop.RestHull(character)) is Hull tethered)
             {
                 if (state.TetherIdle == null) { state.TetherIdle = (idle.Behavior, idle.TargetHull, tethered); }
                 else if (state.TetherIdle.Value.Pinned != tethered) { state.TetherIdle = (state.TetherIdle.Value.Behavior, state.TetherIdle.Value.Hull, tethered); }

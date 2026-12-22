@@ -21,6 +21,16 @@ namespace CrewWorkPriorities
         private const double AttackMemory = 30.0;
         private static readonly Dictionary<Character, double> attackedAt = new Dictionary<Character, double>();
         private static readonly List<Character> stationIntruders = new List<Character>();
+        /// <summary>
+        /// 2.23.0 (&lt;HomeFixes stationdefence&gt;): creatures seen out of every room for <see cref="WildAfter"/> looks in a row
+        /// this round, and the looks so far: one of them inside the station came in from the water, so it is no creature the
+        /// station keeps (Home &amp; Harbor saves whatever creature is in it when the round ends, Ref R221). Before, a crawler that broke in was nobody's enemy until it had bitten someone.
+        /// </summary>
+        private static readonly Dictionary<Character, int> outsideLooks = new Dictionary<Character, int>();
+        /// <summary>Looks (seconds) out of every room before a creature counts as from the water (one just spawned or loaded has no room yet) (APPROX A-23.24).</summary>
+        private const int WildAfter = 3;
+        /// <summary>No creature is counted this long after the round starts (the station's saved ones are being placed).</summary>
+        private const double WildGrace = 15.0;
 
         /// <summary>
         /// Known hostiles in our station while it is not home (undocked, or &lt;Home enabled="false"&gt;) but counts for life
@@ -41,20 +51,22 @@ namespace CrewWorkPriorities
         {
             attackedAt.Clear();
             stationIntruders.Clear();
+            outsideLooks.Clear();
         }
 
         /// <summary>
         /// The one hostility rule at home, on plain values (checked by cwp:selftest): outside our station's rooms whatever
         /// vanilla's hostility says (true here: the caller asked it first); in them, someone who attacked a crew member or
         /// a dweller in the last <see cref="AttackMemory"/> s (even from a pen: a starving pen creature that bites counts),
-        /// a human who is neither a pet nor penned, or a vent pest. A pet, penned stock and the creatures Home &amp; Harbor
-        /// keeps in the station are no intruders.
+        /// a human who is neither a pet nor penned, a vent pest, or (2.23.0, <paramref name="cameIn"/>) a creature that came in
+        /// from the water and isn't penned. A pet, penned stock and the creatures Home &amp; Harbor keeps in the station are no
+        /// intruders.
         /// </summary>
-        internal static bool HostileHere(bool isHuman, bool isPet, bool penned, bool ventPest, bool attackedRecently, bool inStationHull) =>
-            !inStationHull || attackedRecently || (isHuman && !isPet && !penned) || ventPest;
+        internal static bool HostileHere(bool isHuman, bool isPet, bool penned, bool ventPest, bool attackedRecently, bool inStationHull, bool cameIn = false) =>
+            !inStationHull || attackedRecently || (isHuman && !isPet && !penned) || ventPest || (cameIn && !isPet && !penned);
 
         /// <summary>
-        /// <see cref="WorldState.IsHostile"/>, and in a room of our station (joined or not) also <see cref="HostileHere(bool, bool, bool, bool, bool, bool)"/>.
+        /// <see cref="WorldState.IsHostile"/>, and in a room of our station (joined or not) also <see cref="HostileHere(bool, bool, bool, bool, bool, bool, bool)"/>.
         /// Without a station it is exactly the old rule. Every caller outside the home scope asks this (lint R8).
         /// </summary>
         internal static bool HostileHere(Character c)
@@ -62,7 +74,7 @@ namespace CrewWorkPriorities
             if (!WorldState.IsHostile(c)) { return false; }
             var room = RoomOf(c);
             if (Station == null || room == null || room.Submarine != Station) { return true; }
-            return HostileHere(c.IsHuman, c.IsPet, IsPen(room), IsVentPest(c), AttackedRecently(c), true);
+            return HostileHere(c.IsHuman, c.IsPet, IsPen(room), IsVentPest(c), AttackedRecently(c), true, CameIn(c));
         }
 
         /// <summary>
@@ -89,6 +101,30 @@ namespace CrewWorkPriorities
 
         /// <summary>Hit a crew member or a dweller within <see cref="AttackMemory"/> s (as of the last refresh).</summary>
         private static bool AttackedRecently(Character c) => attackedAt.TryGetValue(c, out double at) && Timing.TotalTime - at < AttackMemory;
+
+        /// <summary>2.23.0: the creature was out in the water this round (<see cref="TrackWild"/>); never with &lt;HomeFixes stationdefence&gt; off.</summary>
+        private static bool CameIn(Character c) => Fixes.HomeStationDefence.On && outsideLooks.TryGetValue(c, out int looks) && looks >= WildAfter;
+
+        /// <summary>2.23.0: once a second while there is a station: which creatures are out in the water (counted up to <see cref="WildAfter"/>, then kept).</summary>
+        private static void TrackWild(double now)
+        {
+            if (Station == null || !Fixes.HomeStationDefence.On)
+            {
+                if (outsideLooks.Count > 0) { outsideLooks.Clear(); }
+                return;
+            }
+            // R20 hold: no creature is counted in the round's first seconds
+            if (now - WorldState.RoundStart < WildGrace) { return; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || c.IsHuman || c.IsPet) { continue; }
+                outsideLooks.TryGetValue(c, out int looks);
+                if (looks >= WildAfter) { continue; }
+                if (c.Submarine == null && RoomOf(c) == null) { outsideLooks[c] = looks + 1; }
+                else if (looks > 0) { outsideLooks.Remove(c); }
+            }
+            if (outsideLooks.Count > 64) { foreach (var gone in outsideLooks.Keys.Where(c => c.Removed || c.IsDead).ToList()) { outsideLooks.Remove(gone); } }
+        }
 
         /// <summary>
         /// A station vent pest, by the pest tags another mod declared (Home &amp; Harbor's adapter, <see cref="HomeFacts.IsPest"/>,

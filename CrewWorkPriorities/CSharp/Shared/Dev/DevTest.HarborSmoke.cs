@@ -124,13 +124,13 @@ namespace CrewWorkPriorities
             var bad = new List<string>();
             foreach (var (name, on, answer) in cells)
             {
-                // 2.22.6.1 (R1, selfcheck-4): 應對 is Partial by design while docked too (HomeDomain.RespondGap: no plan for an
-                // attack on the station, the residents' work not touched), so it is held to Partial with that note.
+                // 2.22.6.1 (R1, selfcheck-4): 應對 is Partial by design while docked too (HomeDomain.RespondGap: the
+                // station's own guns and the residents' work are not the crew's), so it is held to Partial with that note.
                 bool respond = name == "應對";
                 var want = on == false ? StageState.Off : docked && !respond ? StageState.Ran : StageState.Partial;
                 if (!answer.Answered) { bad.Add($"{name} 沒有回答"); }
                 else if (answer.State != want) { bad.Add($"{name} 是 {answer.State}，開關和停靠狀態要 {want}（{answer.Note}）"); }
-                else if (respond && docked && want == StageState.Partial && !(answer.Note ?? "").Contains("哨站被攻擊時沒有專門的對策")) { bad.Add($"應對 是 Partial，但沒說哨站被攻擊時沒有對策（{answer.Note}）"); }
+                else if (respond && docked && want == StageState.Partial && !(answer.Note ?? "").Contains("居民的工作站不碰")) { bad.Add($"應對 是 Partial，但沒說哪些不碰（{answer.Note}）"); }
             }
             Check("哨站：母港領域五格照開關回答", bad.Count == 0, Few(bad));
         }

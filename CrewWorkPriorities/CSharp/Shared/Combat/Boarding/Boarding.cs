@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
         private const float QuietClock = 60f;
         /// <summary>The window (s) of the player's damage rate.</summary>
         private const double RateWindow = 10.0;
+        /// <summary>Vanilla's floor: a monster weaker than this is no threat (EventManager.cs:1085, Ref R48).</summary>
+        private const float MinCombatStrength = 20f;
         /// <summary>A player in the water counts hostiles this close to him (px) as next to him.</summary>
         private const float NearReach = 800f;
 

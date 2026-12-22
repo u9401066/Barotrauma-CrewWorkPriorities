@@ -165,6 +165,7 @@ first-round section that is not here was folded into one of these.
 | 舊路徑, 派工, 手術, 留船, 潛水裝, 設定 | 2.22.9 | Isolation to vanilla, every grant from the solve, surgery on the board, the keepaboard budget, the suit hold, retired keys |
 | 不變式, 出港, 計時器, 文字 | 2.22.10 | V1-V4, the departure recall, `Cadence` timers, spoken reason ids (see the 2.22.10 first-round section) |
 | 物資, NT 契約 (and new 手術 lines) | 2.22.10.2 | The one supply rule (locked, other side, by a hazard, in someone's hands; the runner fetched the very copy that was judged), Neurotrauma's tables as the source (kit tools, `surgerytool` tags, medical.xml ids, skill hints); 手術 adds the table prep two-path check ("物資規則說 X 能拿，整備卻找不到") |
+| 守站 | 2.23.0 | (a) the station's alarm is on exactly while the defence isn't quiet, never with `<HomeFixes stationdefence>` off; (b) five seconds into an alarm nobody holds a home stock job or a chore |
 
 **When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have run
 once, on the test server before the post-run fixes (see [the first run](#the-first-run-game-115381)); run
@@ -251,6 +252,10 @@ Since 2.22.10 also: `recalls`, `recall_back`, `recall_missing`, `recall_left`, `
 without a reason id: must be 0), `invariant_fail` (不變式 failures: must be 0), `dock_scoped` (docked at your station and
 calm, the times a sub chore's bid left the station bots out because someone aboard could do it; `<BoardFixes dockscope>`). `tools/digest.py` reads every one of them; the list it knows is in
 [docs/generated/F3-TAGS.md](generated/F3-TAGS.md).
+
+Since 2.23.0 also: `station_alerts` (alarms at our station), `alert_to_armed_s` (the longest wait from a known intruder to an
+armed fighter; −1: none), `dwellers_lost` and `crew_lost_station` (deaths during an alarm), `order_inversions` (I13: more
+urgent work waiting over 30 s while someone able did less urgent work).
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):

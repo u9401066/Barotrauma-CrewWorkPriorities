@@ -110,6 +110,9 @@ namespace CrewWorkPriorities
             // 2.23.0 (K4, SPEC-2.23.0 §4): hauls by crate and the residents' help are new behaviour; false runs no CWP code for them
             // (one piece per trip; residents as their own mod has them). bulkmin goes with bulkhaul. Both apply at once.
             "stockfixes.bulkhaul", "homefixes.stationhands",
+            // 2.23.0 (K2): the station's defence and the check of the order of answers are new behaviour (false: vanilla's fights, no
+            // check). HomeFixes' Logistics tab; both apply at once (read each second).
+            "homefixes.stationdefence", "homefixes.responseorder",
         };
 
         /// <summary>

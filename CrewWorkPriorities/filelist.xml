@@ -92,6 +92,9 @@
   <Text file="%ModDir%/Texts/Lines/BulkHaul.English.xml" />
   <Text file="%ModDir%/Texts/Lines/BulkHaul.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/BulkHaul.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/StationDefence.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/StationDefence.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/StationDefence.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Options.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />

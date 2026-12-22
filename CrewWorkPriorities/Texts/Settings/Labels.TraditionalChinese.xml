@@ -1052,6 +1052,10 @@
   <cwp.setting.combatfixes.armoryammo.desc>船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛結束後才去補。關：原版（出艙不補彈藥）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
+  <cwp.setting.homefixes.stationdefence>哨站遇襲會防守</cwp.setting.homefixes.stationdefence>
+  <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：雜事和去哨站的差事停下來（敵人還在外面時也停）；能打的先集合再進去，平時守在有人的地方和反應爐旁；醫官和技師留在後面；船上留一個人。打不過就全部撤回船上、傷患一起帶走，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
+  <cwp.setting.homefixes.responseorder>應變順序自檢</cwp.setting.homefixes.responseorder>
+  <cwp.setting.homefixes.responseorder.desc>只看不改：停靠在家時，比較急的事（人命、入侵者、火、進水…）等了 30 秒以上，卻有做得到的 bot 在做比較不急的事，F3 紅字寫出兩件事。關：不檢查。</cwp.setting.homefixes.responseorder.desc>
   <cwp.setting.homefixes.stationpatient>哨站傷患有醫官或理由</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。關：原版（沒有哨站傷患的時限，值班牽繩不讓開）。</cwp.setting.homefixes.stationpatient.desc>
   <cwp.setting.homefixes.powersense>哨站用電夠不夠和怎麼補</cwp.setting.homefixes.powersense>

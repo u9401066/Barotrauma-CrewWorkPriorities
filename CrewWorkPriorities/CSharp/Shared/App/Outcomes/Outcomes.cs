@@ -80,6 +80,8 @@ namespace CrewWorkPriorities
             RegisterOffVanilla();
             // 2.22.10 (integrator): the departure recall's line (Outcomes.Consolidation.cs).
             RegisterConsolidation();
+            // 2.23.0 (K2): the station's defence (Outcomes.StationDefence.cs).
+            Audit.Report("守站", StationDefence.RoundLine);
             return new Module("結果監看")
             {
                 Reset = Reset,

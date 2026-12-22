@@ -150,6 +150,8 @@ namespace CrewWorkPriorities
             BoardJobs.JobBudget = Escort.SortieBudget;
             // 2.22.9 recheck 5 (r5a-1): only a grantee still aboard counts against that budget.
             WorkBoard.AtHome = HomeScope.IsAtHome;
+            // 2.23.0 (K2): the chores stop while our station is under attack or being cleared.
+            BoardJobs.Suspended = StationDefence.Suspends;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run).
             // R36 kept jobswave2 2.22.10
