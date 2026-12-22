@@ -42,7 +42,8 @@ first. A change to the constitution is recorded here before it is made. Newest f
   CHANGELOG/README/ROADMAP/ARCHITECTURE/TESTING/VANILLA-NOTES/MOD-ITEMS pairs, REFERENCES (R156, R158, R165, R167), the
   workshop note and description, the priorities.xml release block and notes, the 2.22 design status. Feature switches
   287 (+10 from 2.22.10.1), values 373, kept restore switches 48.
-- Status: done (pre-commit selected checks only; the range gate follows the commit). Never run in game.
+- Status: done. Pre-commit selected checks per commit; the release gate `--range v2.22.10.1..HEAD` at 7c6a2c3 gave
+  `PRECOMMIT selected=14 results=17 ok=17 failed=0 skipped=0` (those checks only, not a full run). Never run in game.
 
 ## G45 - 2026-12-22 - 2.22.10.2 merges: reference ids, ratchets, the wiring between packages, adapters deleted
 

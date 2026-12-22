@@ -159,7 +159,10 @@ shipped; the owner tests in play.
     new, `pressure` removed, clinic advice said only when spoken, NoneAboard, A-10.12-A-10.14; modversion 2.22.10.2,
     CHANGELOG/README/ROADMAP/ARCHITECTURE/TESTING/VANILLA-NOTES/MOD-ITEMS pairs, workshop note, priorities notes.
     Static checks only; never run in game.
-  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` (failed=0 skipped=0) after the settle commit.
+  - [x] Release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` at 7c6a2c3: VISUALDOCS, XML, SCRIPTS, GREPS
+    A8/A4/A10, LINT (whole source, findings=0), SETTINGS, MACHINES, TEXTS, HISTORY, STEAM, DOCGEN, BUILD server, INSPECT,
+    BINDCHECK, CHECKPATCH: `PRECOMMIT selected=14 results=17 ok=17 failed=0 skipped=0` (only those checks, not a full
+    run). Next: the owner decides on push, tag and install.
 - [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes

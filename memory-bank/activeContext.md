@@ -10,7 +10,8 @@
   behaviour change; G44); the five packages K1-K5 are merged in order K4, K1, K2, K3, K5 and wired (G45); the review
   round (37 findings) and the settle are one commit (G46): table prep finds through its hand, the surgeon's pick is
   claimed, the closer's own ask, the arrest needle optional, `<StockFixes homelist>` new, `pressure` removed, version
-  2.22.10.2 and the docs pairs. Next: the release gate in range mode.
+  2.22.10.2 and the docs pairs. The release gate in range mode passed (failed=0 skipped=0). Next: the owner's
+  push, tag `v2.22.10.2` and install.
 - **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
   Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
   round 120 s after he went down). Three commits plus the release commit:
@@ -128,8 +129,8 @@
 
 ## Next action
 
-- 2.22.10.2: release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` (clean tree, failed=0 skipped=0); then
-  the owner decides on push, tag `v2.22.10.2`, Release and install (game closed).
+- 2.22.10.2: the release gate passed at 7c6a2c3 (range v2.22.10.1..HEAD, failed=0 skipped=0); the owner decides on
+  push, tag `v2.22.10.2`, Release and install (game closed).
 - 2.22.10.1: released as tag `v2.22.10.1`. In the next docked round look for `[CWP 急救] … 請人送過來`,
   `… 從碼頭另一側拿 …`, the deadline call, and `[CWP 急救] 回合鐘：…`.
 - 2.22.10 is released (tag `v2.22.10` = d0dbdfd); its first round produced 2.22.10.1.
