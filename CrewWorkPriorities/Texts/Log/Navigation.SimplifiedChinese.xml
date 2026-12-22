@@ -43,6 +43,8 @@
   <cwplog.e5328523>换手太快：[0] → [1]，距上次换手 [2] 秒，不是因为倒下、命令或不适</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>驾驶：工作板 [0] 秒没派到人（[1]）→ 交给原版｜[2]</cwplog.f699f91a>
+  <!-- Navigation/Helm/HelmWatch.OpenRange.cs -->
+  <cwplog.31d62496>没有人开船、这样打船会先撑不住 → 自动驾驶的待命点往[0]方移 [1] 米，拉开距离</cwplog.31d62496>
   <!-- Navigation/Helm/HelmWatch.cs -->
   <cwplog.24495621>玩家离开驾驶台、船还在动</cwplog.24495621>
   <cwplog.7525ac3c>[0] 在船外</cwplog.7525ac3c>

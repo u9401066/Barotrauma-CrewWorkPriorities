@@ -1068,6 +1068,8 @@
   <cwp.setting.combatfixes.stableline.desc>Пока игрок в тяжелом состоянии или без сознания, в оповещении не говорится, что на подлодке все стабильно; говорится, что она держится и помощь уже в пути. Выкл.: фраза из 2.22.7.</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>Боеприпасы для вылазки команды</cwp.setting.combatfixes.armoryammo>
   <cwp.setting.combatfixes.armoryammo.desc>Перед собственной вылазкой команды (не по приказу игрока) пополняются боеприпасы к оружию в руках, но само оружие не берется; пополнение идет после сопровождения. Выкл.: ванильное поведение (без пополнения).</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.fightback>Отстреливаться во время ремонта</cwp.setting.combatfixes.fightback>
+  <cwp.setting.combatfixes.fightback.desc>Под огнем (стреляет вражеская подлодка, монстры пробивают корпус) руки делятся между орудиями и пробоинами по прогнозу: орудие, которое достает до врага, не остается без стрелка и боеприпасов, если только уход стрелка не спасает подлодку. Сначала завариваются важные пробоины, а если подлодка не выдержит раньше врага, вам скажут, куда уходить. Выкл.: постоянные доли команды для борьбы с повреждениями и в кризис.</cwp.setting.combatfixes.fightback.desc>
   <cwp.setting.homefixes.keepwatch>Постоянная вахта на подлодке</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>Вахтенный считается на посту, пока он на борту и в пределах привязки, чем бы ни занимался; если ванильная игра снимает его задачу, она возвращается; в бою и при затоплении вахта не меняется. Выкл.: вахта из 2.22.7.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>Оборона станции</cwp.setting.homefixes.stationdefence>

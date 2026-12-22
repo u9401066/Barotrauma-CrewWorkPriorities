@@ -24,4 +24,17 @@
   <cwpline.combat.arm.dry>[name]，你的枪没子弹了，我去[where]拿[item]给你！</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>我去[where]拿[item]！</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>[item]放回[where]了。</cwpline.combat.arm.return>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>这样打下去船约 [sec] 秒后就撑不住了！开船的人往[dir]拉开距离，炮位和补洞都别停；真的守不住就准备弃船！</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>这样打下去船约 [sec] 秒后就撑不住了！我先把船往[dir]开远，炮位和补洞都别停；真的守不住就准备弃船！</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>我们的炮打不到它，它打得到我们！把船往[dir]开，那边炮打得到它；不然就拉开距离。</cwpline.fight.spot>
+  <cwpline.fight.noreach>我们的炮打不到它，它打得到我们！把船往[dir]开远，或转个方向让炮对着它。</cwpline.fight.noreach>
+  <cwpline.fight.dir.right>右方</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>右上方</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>上方</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>左上方</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>左方</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>左下方</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>下方</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>右下方</cwpline.fight.dir.downright>
 </infotexts>

@@ -218,6 +218,25 @@
   <cwplog.03b423e9>battle stations: [0] was assigned to [1] ([2]; everyone who could go declined)</cwplog.03b423e9>
   <cwplog.04f3a7c2>can't get to the turret</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>turret watch</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.FireReport.cs -->
+  <cwplog.0451f11a>enemy turrets [0]→[1]</cwplog.0451f11a>
+  <cwplog.05f65957>[0]monsters still take about [1] gun-seconds</cwplog.05f65957>
+  <cwplog.1dc30b19>[0] s without a hit → back to the usual split (posts and damage control each by their own rules)</cwplog.1dc30b19>
+  <cwplog.31f3d62a>the ship is forecast to go first ([0]; broken per second [1], mended [2])</cwplog.31f3d62a>
+  <cwplog.3cb9e5e3>none of our guns reaches the attacker</cwplog.3cb9e5e3>
+  <cwplog.4267db39> (players [0])</cwplog.4267db39>
+  <cwplog.6883e63f>the attacker is silenced in about [0] s</cwplog.6883e63f>
+  <cwplog.6dc2ec15>[0], the ship holds</cwplog.6dc2ec15>
+  <cwplog.7b05db9d>how much of the attacker is left isn't known</cwplog.7b05db9d>
+  <cwplog.9631468b>[0], the ship goes first in about [1] s</cwplog.9631468b>
+  <cwplog.a2d4b44e>[0], the ship is too heavy for a while but holds</cwplog.a2d4b44e>
+  <cwplog.afdd6b97>[0] → the players were told to pull away ([1])[2]</cwplog.afdd6b97>
+  <cwplog.b6eeb390>guns [0][1] (ammunition runners [2]), on the leaks [3] | hull per second: broken [4], mended [5] (inflow [6]/s, pumps [7]/s) | [8] | forecast: [9]</cwplog.b6eeb390>
+  <cwplog.dfa834cb>; nobody is steering, the autopilot moves that way first</cwplog.dfa834cb>
+  <cwplog.ea74f4e9>can't see who is attacking</cwplog.ea74f4e9>
+  <cwplog.eaf4b57c>under fire: [0]</cwplog.eaf4b57c>
+  <cwplog.eb9ee2d3>the attacker can't be silenced within [0] s</cwplog.eb9ee2d3>
+  <cwplog.fe4b0e3a>the attacker is out of our guns' reach</cwplog.fe4b0e3a>
   <!-- Combat/Turrets/Gunnery.Handover.cs -->
   <cwplog.12b87729>[0] [1], [2] stays on watch</cwplog.12b87729>
   <cwplog.212bb38d>can't act</cwplog.212bb38d>

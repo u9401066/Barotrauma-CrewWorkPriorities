@@ -199,6 +199,8 @@ namespace CrewWorkPriorities
             ResetPlan();
             ResetBoard();
             ResetStakes();
+            ResetBalance();
+            FiringSpot.Reset();
             TurretAmmo.Reset();
             AmmoStock.Reset();
         }
@@ -255,6 +257,8 @@ namespace CrewWorkPriorities
             Scan(mainSub, prefab, now);
             Survey(mainSub, now);
             FindLead(mainSub, now);
+            // 2.25.2 (fightback): under fire or not, before the ammunition and the posts read it.
+            WatchFire(mainSub, now);
             TurretAmmo.Update(mainSub, guns, now);
             AmmoStock.Update(mainSub, guns, now);
             bool stations;
@@ -274,6 +278,7 @@ namespace CrewWorkPriorities
                     // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
                     Tally(now);
                     UpdatePosts(mainSub, prefab, now);
+                    ReportFire(mainSub, now);
                 }
                 else
                 {
@@ -304,7 +309,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Battle stations are up: a fight, the alert (a known hostile in range), a boss, or someone outside asked for cover.</summary>
         private static bool Stations(double now) =>
-            WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive || FieldsOfFire.CoverAsked(now);
+            WorldState.InCombat || Balanced || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive || FieldsOfFire.CoverAsked(now);
 
         private static Gun GunOf(AIObjectiveOperateItem objective) =>
             objective == null ? null : guns.FirstOrDefault(g => g.Turret == objective.Component);

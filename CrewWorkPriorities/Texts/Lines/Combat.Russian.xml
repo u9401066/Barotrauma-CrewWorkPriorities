@@ -23,4 +23,17 @@
   <cwpline.combat.arm.dry>[name], у тебя кончились патроны. Несу: [item] ([where])!</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>Беру оружие: [item] ([where])!</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>Оружие на месте: [item] ([where]).</cwpline.combat.arm.return>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>Так мы продержимся не дольше [sec] с! Кто у штурвала, уводите подлодку [dir]! Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>Так мы продержимся не дольше [sec] с! Увожу подлодку [dir], чтобы разорвать дистанцию. Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>Наши орудия до них не достают, а они до нас достают! Ведите подлодку [dir], оттуда орудия достанут; иначе уходите подальше.</cwpline.fight.spot>
+  <cwpline.fight.noreach>Наши орудия до них не достают, а они до нас достают! Уводите подлодку [dir] или разверните ее орудиями к врагу.</cwpline.fight.noreach>
+  <cwpline.fight.dir.right>вправо</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>вправо и вверх</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>вверх</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>влево и вверх</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>влево</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>влево и вниз</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>вниз</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>вправо и вниз</cwpline.fight.dir.downright>
 </infotexts>

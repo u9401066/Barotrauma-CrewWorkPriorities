@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         /// AND-ed in <see cref="BoardFree"/>) exempts a turret task, so a bot its profile already seated at a turret above
         /// the combat priority is still the post's natural holder (a roster threshold dropped it and posted a second bot there).
         /// </summary>
-        private static FreeNeed GunNeed(Hull site) => new FreeNeed(WorkKind.Gun, WorkClass.Station, float.NaN, site, FreeFlags.Aboard,
+        private static FreeNeed GunNeed(Hull site) => new FreeNeed(WorkKind.Gun, Balanced ? WorkClass.Ship : WorkClass.Station, float.NaN, site, FreeFlags.Aboard,
             FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer);
 
         /// <summary>Who may take the watch, as 2.20.7's roster asked it (Rotation.cs Hands): nothing at the watch's priority or above, no claim.</summary>

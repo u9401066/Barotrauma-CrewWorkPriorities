@@ -20,6 +20,8 @@
 . "$PSScriptRoot\env.ps1"
 # 2.22.4 (C0, §3.1): .\inspect.ps1 machines — the static machine checker (tools\replay's machines mode over MachineCatalog.All):
 #   "MACHINES specs=N states=S edges=E ignored=I problems=P", exit 1 on a problem; the pre-commit hook runs it (MACHINES) when Domain\ or tools\replay changes, and check-all runs it.
+# 2.25.2: .\inspect.ps1 fight [facts.tsv] - the guns/leaks balance (Domain/Ship/FightRepair) on tools\samples\fight.tsv, exit 1 on a bad row.
+if ($Command -eq 'fight') { $file = if ($Rest.Count -gt 0) { $Rest[0] } else { Join-Path $PSScriptRoot 'samples\fight.tsv' }; $Command = 'replay'; $Rest = @('fight', $file) }
 if ($Command -eq 'machines') { $Command = 'replay'; $Rest = @('machines') }
 # 2.22.10 (C0, SPEC-2.22.10 §3.13, §4.4): docs runs the three generators in order; each says its own last line.
 if ($Command -eq 'docs') {

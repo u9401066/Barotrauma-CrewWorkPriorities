@@ -804,6 +804,8 @@
   <Crew_x0020_Work_x0020_Priorities.Category.combat.CombatFixes.DisplayName>戦闘 › 戦闘の修正</Crew_x0020_Work_x0020_Priorities.Category.combat.CombatFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.DisplayName>すべての敵から退く</Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.Tooltip>非戦闘員は、武装した敵やハスクだけでなく、すべての敵から退きます。\ncombatfixes.standasideall　初期値 false</Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.DisplayName>修理しながら反撃</Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.Tooltip>攻撃を受けている間（敵艦の砲撃、船体を破るモンスター）、予測にもとづいて人手を砲座と浸水箇所に分けます。敵に届く砲には常に砲手がつき、弾薬も運ばれます。砲手を溶接に回さないと艦が守れない場合だけは例外です。重要な浸水箇所から塞ぎ、艦が先に持たなくなるときは離脱する方向を知らせます。オフ：損傷対応と危機時に決まった割合の乗組員を残します。\ncombatfixes.fightback　初期値 true</Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.DisplayName>敵船を脅威とみなす距離（m）</Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.Tooltip>combatfixes.stayrange　範囲 10～300　初期値 80</Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayhold.DisplayName>最後の兆候から維持する時間（秒）</Crew_x0020_Work_x0020_Priorities.combatfixes.stayhold.DisplayName>

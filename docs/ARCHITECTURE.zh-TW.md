@@ -545,6 +545,9 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-25.2 | 2.25.0 | 武器分級：爆炸 200 px 或對牆 100 以上算特殊；一發不到 10、每秒不到 20 的不算傷人的武器；單手、沒標手槍的，戰鬥值 75 是衝鋒槍等級、一發 80 是霰彈槍等級；一發 120 以上的手槍平時不帶（`WeaponTierRules`；整張表：`inspect.ps1 weapons`） | code |
 | A-25.3 | 2.25.0 | 在海上補庫存的製作，每種材料留 6 個在船上（`<StockFixes seakeep>`）；救命的庫存、焊槍燃料、燃料棒除外（`StockTargets.SeaKeep`） | code |
 | A-25.4 | 2.25.0 | 跟著帶路的人往下跳，一次最多 2.8 公尺、一層平台一層平台下：落地快過 7.5 m/s（不計阻力約落 2.87 公尺）原版就會受傷（`Travel.StepDrop`） | code |
+| A-25.20 | 2.25.2 | 砲位和破洞的預估往前算 240 秒，把乾艙當成一個水箱，超過 480 秒的戰鬥當成打不完，離「過重」還有三成才算浮著；多一人上砲要多出 5 % 的「每秒戰鬥換到的船」，撤一人要多出 50 %（`FightRepair`；情境：`inspect.ps1 fight`） | code |
+| A-25.21 | 2.25.2 | 一座敵船砲塔算一座砲打 60 秒，怪物每 100 生命 8 秒（最多 240），再用砲真的打停了多少來修正（和 90 秒的預期比）；一人補一個洞 12 秒；速率是 30 秒平均；最後一發、一咬或新破洞後 20 秒內算挨打；過重的船在量到以前當成每秒沉 3 公尺（`Gunnery.Balance`、`DamageControl.Attack`） | code |
+| A-25.22 | 2.25.2 | 挨打時：要緊的房間倒數算一半，5 秒內被打中的房間能等就等，空砲的彈藥和讓砲沒電的東西各值船上一半的人（`SealGuard.UnderFire`、`TurretAmmo.Board`、`PowerFeed.Guns`） | code |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -1103,6 +1106,51 @@ stateDiagram-v2
 （`PriorityRules`）、把崗位當成閒置房間（`TaskSpawner.ApplyIdle`）、發布撤回船上的工作；自己不排班。`HomeResponse`（Domain）是寫下來的
 應變順序，不變式 I13 只檢查。盤點、居民自己的行為和限制在設計文件：[2.23-STATION](design/2.23-STATION.zh-TW.md)。
 
+## 邊打邊修（2.25.2）
+
+12-18 敵船第一次攻擊打了 K-01 366 發，我方只還了 70 發。固定比例（`<Gunnery repairshare crisisshare>`）把射得最快的那座砲撤空了，
+工作板把砲手叫去看「撞擊聲」（就是被打中的聲音），船況從戰鬥變成進水時砲位的份量歸零，危急時也沒有人送彈。
+`<CombatFixes fightback>` 在挨打時取代固定比例；關掉，或最後一發、一咬、新破洞過了 20 秒後，一切照舊。
+
+**船挨打時，誰決定什麼？**
+
+```mermaid
+flowchart LR
+    AT["DamageControl.Attack<br/>每秒打壞和補好多少、還能進多少水"] --> BA
+    EV["EnemyVessel、怪物、TurretFirst<br/>誰在打、哪些砲打得到"] --> BA
+    BA["Gunnery.Balance<br/>每 2 秒讀一次"] --> FR["Domain/Ship/FightRepair<br/>每種分法往前推 240 秒"]
+    FR --> BA
+    BA -->|"幾座砲、撤不撤人"| PL["Gunnery.Plan<br/>派誰坐哪裡"]
+    BA -->|"留在砲位"| RO["Roster.WhyNot<br/>（KeptAtPost）"]
+    BA -->|"挨打中"| SG["SealGuard.UnderFire<br/>先補哪些洞"]
+    BA --> AM["TurretAmmo、PowerFeed.Guns<br/>彈藥和電"]
+    BA -->|"船會先撐不住"| WO["Gunnery.WayOut<br/>告訴大家；HelmWatch.OpenRange"]
+```
+
+**什麼時候把人從砲位叫走，什麼時候不叫？**
+
+```mermaid
+flowchart TD
+    A["挨打：每種分法都往前推算"] --> B{"少幾座砲，<br/>船的下場會比較好？"}
+    B -->|"會，而且持續 4 秒"| C["撤下砲手，先補洞"]
+    B -->|不會| D{"有會在打停對方以前<br/>弄沉船的洞沒人補？"}
+    D -->|"有：只留最後一座砲"| E["人先給那個洞"]
+    D -->|沒有| F["選每一秒戰鬥<br/>換到最多秒船的分法"]
+    F --> G{"有 3 人以上，而且<br/>有砲打得到對方？"}
+    G -->|是| H["至少一座砲有人、有彈"]
+    G -->|否| I["照比較好的分法"]
+```
+
+- **照規則不會出現「船在淹水還在打砲」：** 先比船的下場（浮著、過重一陣子、沉沒），再比別的，所以多留人在砲位的分法，只有在沒有任何
+  少留人的分法能讓船下場更好時才會被選。`inspect.ps1 fight` 會在兩萬種混合情況裡找反例。規則不知道的是它被告知錯的事：
+  還沒人發現的破洞，以及 A-25.20 到 A-25.22 的估計值。
+- **砲的效果是量出來的。** 打不停對方的砲份量越來越小；那時會告訴你往哪裡撤，而不是再加砲。
+- **規則不分敵我。** 進去的是人手、打得到的砲、速率和存量，出來的是分法；以後可以用一個選項拿它給別的船的船員用。
+- **玩家**算人手、可以被請求，從不被指派：坐在砲位的玩家算一座有人的砲，在焊的玩家算一雙手；玩家設的航向從不更動，
+  只有沒人開船時自動駕駛的待命點會往外移。
+- **原版的指揮官**（`ShipCommandManager`，敵船用的）按種類給武器、破洞、反應爐、維修一個重要度，不看船還撐多久，而且下的是和玩家
+  同級的命令；CWP 只用它對「開砲位置」的評分，當成給駕駛的建議（`FiringSpot`，R270）。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -1120,6 +1168,7 @@ stateDiagram-v2
 | `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
 | `DomainHost.Use` | `DomainList.Create`（`App/Domains`） | 工作板這一層跑 14 個領域，但不直接叫功能的名字（2.22.0） |
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
+| `Roster.KeptAtPost`（預設：不留任何人） | `App/RosterClaims.cs` 的 `Gunnery.KeptAtPost` | 挨打時，砲打得到對方的砲手不會被叫去做船上別的事（2.25.2） |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 | `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |

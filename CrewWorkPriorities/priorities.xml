@@ -3414,8 +3414,15 @@
        2.22.8：escortammo="true"（12-18 遊戲紀錄 §3.2 8C-7）：護衛丟雜物換彈藥：戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。false＝沒空位就不帶。
        2.22.8：gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。false＝每次重算都可能換。
        2.22.8：stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。false＝2.22.7 的說法。
-       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝原版（沒有這個行為：不補）。2.22.10 起是功能開關（D-10.2）。 -->
-  <CombatFixes standasideall="false" stayrange="80" stayhold="30" lanerange="100" lanewidth="1" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" />
+       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝原版（沒有這個行為：不補）。2.22.10 起是功能開關（D-10.2）。
+       2.25.2：fightback="true"（12-18 遊戲紀錄：敵船打了 366 發、我方只還 70 發，危急時砲手被叫走、送彈停掉）：邊打邊修。只在挨打時作用（敵船 20 秒內開過火，
+         或怪物在船邊而且破洞還在變大）：每 2 秒把每一種分法往前推算 240 秒（對方每秒打壞多少、人手每秒補多少、船還撐多久、砲多久打停對方），選船的下場最好的；
+         下場一樣時，先顧會在打停對方以前弄沉船的洞，再選「每一秒戰鬥換到最多秒的船」的分法。有 3 人以上時，打得到對方的砲至少留一座有人，除非把他叫去補洞才保得住船。
+         砲手不會被叫去看聲響、修別的（救命、滅火、玩家命令照樣）；危急時照樣送彈；砲的電容或斷掉的線路提前修；砲位、反應爐、駕駛台、醫藥所在的房間先補，
+         正在挨打的房間在別處有洞可補時先等一下；敵船在旁邊時照樣從船內焊（不出艙的規則不變）。玩家坐在砲位算一座砲、玩家在焊算一雙手，不會派玩家。
+         預估船會先撐不住（或沒有砲打得到對方）時告訴大家往哪裡撤；沒人開船、只是自動駕駛原地待命時，待命點會往外移，玩家設的航向不動。
+         紀錄 [CWP 攻防]，回合報告「攻防：…」。false＝照 <Gunnery repairshare crisisshare> 的固定比例（2.25.1）。 -->
+  <CombatFixes standasideall="false" stayrange="80" stayhold="30" lanerange="100" lanewidth="1" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" fightback="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）。
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：combatgear、rating、firstpick、fairyield；文中它們的說明只是行為說明，「false＝…」已不適用；approach 是功能開關：false＝原版（沒有這個行為）。

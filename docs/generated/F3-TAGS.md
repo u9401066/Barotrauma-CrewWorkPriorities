@@ -3,7 +3,7 @@
 
 Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open (`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area (every line also goes to the log file). The lines follow the player's language, the tags stay as they are. 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。
 
-141 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
+142 tags; key tags: `RESULT`, `回合`, `效能`, `整合`, `模組安全`, `相容`, `自檢`, `設定`.
 
 Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報告`, `效能`, `自檢`, `手術`, `留船`, `潛水裝`, `駕駛`, `出港`, `庫存`.
 
@@ -93,6 +93,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 常備]` | standing weapon |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Tier.cs`, `Combat/Armory/Sidearm.Trip.cs` and 1 more |
 | `[CWP 拖出]` | dragging out |  | no literal (printed through a variable) |
 | `[CWP 擊殺]` | kills |  | `Combat/Kills/Kills.cs` |
+| `[CWP 攻防]` |  |  | `Combat/Turrets/Gunnery.FireReport.cs` |
 | `[CWP 救援]` | rescue |  | `Combat/Boarding/Extract.cs` |
 | `[CWP 救援戰]` | combat rescue |  | `Combat/Boarding/RescueFight.cs` |
 | `[CWP 敵船]` | enemy vessel |  | no literal (printed through a variable) |
@@ -155,7 +156,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 危害]` | hazards |  | `Exploration/Hazards/Hazards.Aboard.cs`, `Exploration/Hazards/Hazards.Avoidance.cs`, `Exploration/Hazards/Hazards.Detection.cs` |
 | `[CWP 危險迴避]` | hazard avoidance |  | `Exploration/Hazards/LevelDangers.cs` |
 | `[CWP 回船]` | return to the sub |  | `Navigation/Return/AIObjectiveComeAboard.cs`, `Navigation/Return/Stranded.cs`, `Navigation/Return/Trail.Home.cs`, `Navigation/Return/Trail.Recording.cs` |
-| `[CWP 掌舵]` | steering |  | `Navigation/Helm/HelmWatch.Ascend.cs`, `Navigation/Helm/HelmWatch.Board.cs`, `Navigation/Helm/HelmWatch.Churn.cs`, `Navigation/Helm/HelmWatch.cs` |
+| `[CWP 掌舵]` | steering |  | `Navigation/Helm/HelmWatch.Ascend.cs`, `Navigation/Helm/HelmWatch.Board.cs`, `Navigation/Helm/HelmWatch.Churn.cs`, `Navigation/Helm/HelmWatch.OpenRange.cs` and 1 more |
 | `[CWP 探索]` | exploration |  | `Exploration/SiteWork/SiteWork.cs` |
 | `[CWP 查看]` | looking |  | `Duties/Investigation/Investigation.Board.cs`, `Duties/Investigation/Investigation.cs` |
 | `[CWP 自救]` | self-rescue |  | `Navigation/Stuck/AIObjectiveBreach.cs`, `Navigation/Stuck/SelfRescue.cs` |

@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             {
                 // The one place every turret shot goes through on the server, a player's through the periscope's trigger
                 // signal and a bot's through its held Shoot key (Turret.ReceiveSignal "trigger_in" → TryLaunch).
-                p.Patch(typeof(Turret), "TryLaunch", typeof(FiringLanes), prefix: nameof(TryLaunchPrefix));
+                p.Patch(typeof(Turret), "TryLaunch", typeof(FiringLanes), prefix: nameof(TryLaunchPrefix), postfix: nameof(TryLaunchPostfix));
                 // 2.22.2 M4: the lane cost runs second inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
             }
         };

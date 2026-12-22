@@ -43,6 +43,8 @@
   <cwplog.e5328523>The helm changed hands too fast: [0] → [1], [2] s after the last change, not for a collapse, an order or illness</cwplog.e5328523>
   <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
   <cwplog.f699f91a>Helm: the board sent nobody for [0] s ([1]) → left to vanilla | [2]</cwplog.f699f91a>
+  <!-- Navigation/Helm/HelmWatch.OpenRange.cs -->
+  <cwplog.31d62496>nobody is steering and the ship would go first → the autopilot's hold moves [1] m to the [0] to open the range</cwplog.31d62496>
   <!-- Navigation/Helm/HelmWatch.cs -->
   <cwplog.24495621>the player left the helm with the sub still moving</cwplog.24495621>
   <cwplog.7525ac3c>[0] is outside</cwplog.7525ac3c>

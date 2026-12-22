@@ -82,6 +82,8 @@ namespace CrewWorkPriorities
             // or yield, no sortie ammo top-up). keepwatch, stableline, surgerycall and cleanupcrates failed (false runs the older
             // rule) and stay Restore until 2.23 with the other kept keys (Fixes.KeptRows).
             "homefixes.stationadvice", "homefixes.endtags", "homefixes.widthfold", "homefixes.stationpatient", "combatfixes.armoryammo",
+            // 2.25.2 (package F): the split between the guns and the leaks under fire by a forecast (false = the fixed shares).
+            "combatfixes.fightback",
             // 2.22.10 (C0, §3.3, §8.1): the departure recall on the board (false = vanilla: no recall, no missing line). Departure's
             // tab; applies at once (read when the helm dwell starts a departure).
             "departure.recall",

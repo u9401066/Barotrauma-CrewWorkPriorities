@@ -51,7 +51,7 @@ Item|Drop|Character,Boolean,Boolean,Boolean|Escort|prefix=DropPrefix;postfix=Dro
 AIObjectiveManager|HasOrders||Escort|postfix=HasOrdersPostfix
 AIObjectiveManager|SetOrder|Order,Boolean|Escort|prefix=SetOrderPrefix;postfix=SetOrderPostfix
 RepairTool|CrewAIOperate|*|StayInside|postfix=WeldPostfix
-Turret|TryLaunch|*|FiringLanes|prefix=TryLaunchPrefix
+Turret|TryLaunch|*|FiringLanes|prefix=TryLaunchPrefix;postfix=TryLaunchPostfix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveGoTo|Act|Single|Travel|prefix=GoToActPrefix
 AIObjectiveGoTo|SeekGaps|Single|Travel|postfix=SeekGapsPostfix

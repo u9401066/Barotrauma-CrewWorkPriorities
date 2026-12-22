@@ -24,4 +24,17 @@
   <cwpline.combat.arm.dry>[name], your gun is empty. Getting you the [item] from the [where]!</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>Getting the [item] from the [where]!</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>The [item] is back in the [where].</cwpline.combat.arm.return>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>We won't last more than about [sec] seconds like this! Whoever has the helm, pull away, head [dir]! Keep the guns and the welding going; if we can't hold her, get ready to abandon ship!</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>We won't last more than about [sec] seconds like this! I'm taking the sub [dir] to get some distance. Keep the guns and the welding going; if we can't hold her, get ready to abandon ship!</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>Our guns can't reach it, but it can hit us! Take the sub [dir], our guns will reach it from there; otherwise pull away.</cwpline.fight.spot>
+  <cwpline.fight.noreach>Our guns can't reach it, but it can hit us! Take the sub [dir], away from it, or turn so our guns face it.</cwpline.fight.noreach>
+  <cwpline.fight.dir.right>to the right</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>up and to the right</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>up</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>up and to the left</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>to the left</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>down and to the left</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>down</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>down and to the right</cwpline.fight.dir.downright>
 </infotexts>

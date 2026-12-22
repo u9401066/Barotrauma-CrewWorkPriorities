@@ -153,6 +153,21 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>One of the enemy turrets that fired lately is within this turret's round's reach and arc (2.25.2: it can fight back).</summary>
+        internal static bool Reaches(Turret turret)
+        {
+            if (firing.Count == 0 || turret?.Item == null || Timing.TotalTime - refreshedAt > Stale) { return false; }
+            var round = TurretRounds.RoundOf(turret);
+            float reach = round != null ? TurretRounds.ReachOf(turret, round).Reach : 0f;
+            if (reach <= 0f) { reach = MaxReach; }
+            foreach (var f in firing)
+            {
+                if (f.Item.Removed || f.Item.Condition <= 0f) { continue; }
+                if (Vector2.Distance(turret.Item.WorldPosition, f.Item.WorldPosition) <= reach && turret.IsWithinAimingRadius(f.Item.WorldPosition)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>
         /// The firing turret this one takes (null: none): within the round's reach (TurretRounds; vanilla's 100 m when not
         /// known) and vanilla's aiming arc (Turret.IsWithinAimingRadius), no crewmate of ours out in the water in the line;

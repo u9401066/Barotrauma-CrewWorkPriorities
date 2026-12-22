@@ -218,6 +218,25 @@
   <cwplog.03b423e9>战斗岗位：[0] 被指派到 [1]（[2]；能去的人都推辞了）</cwplog.03b423e9>
   <cwplog.04f3a7c2>到不了炮塔</cwplog.04f3a7c2>
   <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.FireReport.cs -->
+  <cwplog.0451f11a>敌船炮塔 [0]→[1]</cwplog.0451f11a>
+  <cwplog.05f65957>[0]怪物还要约 [1] 炮秒</cwplog.05f65957>
+  <cwplog.1dc30b19>[0] 秒没再挨打 → 回到平常的分配（炮位、损管各照原本的规则）</cwplog.1dc30b19>
+  <cwplog.31f3d62a>预估船先撑不住（[0]，每秒掉 [1]、补 [2]）</cwplog.31f3d62a>
+  <cwplog.3cb9e5e3>没有炮打得到对方</cwplog.3cb9e5e3>
+  <cwplog.4267db39>（玩家 [0]）</cwplog.4267db39>
+  <cwplog.6883e63f>约 [0] 秒打停对方</cwplog.6883e63f>
+  <cwplog.6dc2ec15>[0]，船撑得住</cwplog.6dc2ec15>
+  <cwplog.7b05db9d>对方还剩多少不知道</cwplog.7b05db9d>
+  <cwplog.9631468b>[0]，船约 [1] 秒后先撑不住</cwplog.9631468b>
+  <cwplog.a2d4b44e>[0]，船会过重一阵子但撑得住</cwplog.a2d4b44e>
+  <cwplog.afdd6b97>[0] → 已告诉玩家往[1]方拉开[2]</cwplog.afdd6b97>
+  <cwplog.b6eeb390>炮 [0][1]（送弹 [2]）、补洞 [3]｜船壳每秒掉 [4]、补 [5]（进水 [6]/s、泵 [7]/s）｜[8]｜预估 [9]</cwplog.b6eeb390>
+  <cwplog.dfa834cb>，没人开船，自动驾驶先往那边移</cwplog.dfa834cb>
+  <cwplog.ea74f4e9>看不到是谁在打</cwplog.ea74f4e9>
+  <cwplog.eaf4b57c>攻防：[0]</cwplog.eaf4b57c>
+  <cwplog.eb9ee2d3>[0] 秒内打不停对方</cwplog.eb9ee2d3>
+  <cwplog.fe4b0e3a>打不到对方</cwplog.fe4b0e3a>
   <!-- Combat/Turrets/Gunnery.Handover.cs -->
   <cwplog.12b87729>[0] [1]，[2] 继续值班</cwplog.12b87729>
   <cwplog.212bb38d>无法行动</cwplog.212bb38d>

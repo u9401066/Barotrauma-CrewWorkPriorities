@@ -1068,6 +1068,8 @@
   <cwp.setting.combatfixes.stableline.desc>玩家危急或倒下时，船况通报不说「稳定下来了」，改说「船上稳住了，你撑着，有人过去」。关：2.22.7 的说法。</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>船员自行出舱补弹药</cwp.setting.combatfixes.armoryammo>
   <cwp.setting.combatfixes.armoryammo.desc>船员自行出舱（不是玩家命令的）替手上的枪补弹药，从不拿武器；护卫结束后才去补。关：原版（出舱不补弹药）。</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.fightback>边打边修</cwp.setting.combatfixes.fightback>
+  <cwp.setting.combatfixes.fightback.desc>挨打时（敌船开火、怪物打破船壳）照预估把人手分给炮位和破洞：打得到对方的炮一直有人、有人送弹，除非把炮手叫去补洞才保得住船。先补要紧的洞；预估船会先撑不住时会告诉你往哪里撤。关：照固定比例留人损管（危急时更多）。</cwp.setting.combatfixes.fightback.desc>
   <cwp.setting.homefixes.keepwatch>留船值班不乱换人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牵绳范围内就算在岗，不管在做什么；原版清掉的值班目标会补回；战斗或淹水时不换值班。关：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>哨站遇袭会防守</cwp.setting.homefixes.stationdefence>

@@ -1068,6 +1068,8 @@
   <cwp.setting.combatfixes.stableline.desc>プレイヤーが重体か倒れている間、艦の警報は「安定した」とは言わず、「持ちこたえている、助けが向かっている」と伝えます。オフ：2.22.7のセリフ。</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>乗組員の自主的な出動に弾薬を補充</cwp.setting.combatfixes.armoryammo>
   <cwp.setting.combatfixes.armoryammo.desc>乗組員が自分の判断で（プレイヤーの指示なしに）艦外へ出るとき、手にしている銃の弾薬を補充します。武器は取りません。補充は護衛が終わってから行います。オフ：バニラ（出動時の弾薬補充なし）。</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.fightback>修理しながら反撃</cwp.setting.combatfixes.fightback>
+  <cwp.setting.combatfixes.fightback.desc>攻撃を受けている間（敵艦の砲撃、船体を破るモンスター）、予測にもとづいて人手を砲座と浸水箇所に分けます。敵に届く砲には常に砲手がつき、弾薬も運ばれます。砲手を溶接に回さないと艦が守れない場合だけは例外です。重要な浸水箇所から塞ぎ、艦が先に持たなくなるときは離脱する方向を知らせます。オフ：損傷対応と危機時に決まった割合の乗組員を残します。</cwp.setting.combatfixes.fightback.desc>
   <cwp.setting.homefixes.keepwatch>艦の当直を安定させる</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>当直の担当は、艦内で持ち場の範囲にいれば、何をしていても当直中とみなします。バニラが消した当直の目標は元に戻し、戦闘中や浸水中は当直を交代しません。オフ：2.22.7の当直。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>基地を防衛</cwp.setting.homefixes.stationdefence>

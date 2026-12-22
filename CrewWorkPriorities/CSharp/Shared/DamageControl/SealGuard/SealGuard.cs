@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             refused.Clear();
             barredSaid.Clear();
             held = turnedAway = released = 0;
+            vital.Clear();
+            vitalAt = double.NegativeInfinity;
             ResetSinking();
         }
 
@@ -148,8 +150,10 @@ namespace CrewWorkPriorities
                 room.Occupied = Ordered(room);
                 room.Slots = Math.Max(0, Slots(room.Access, room.Cap, plain) - room.Occupied);
             }
+            // 2.25.2 (fightback): a room being hit right now waits while another can use the hand (SealGuard.UnderFire.cs).
+            foreach (var room in rooms.Values.Where(WaitsForSalvo).ToList()) { room.Slots = 0; }
             float horizon = Dispatch.Settings.Horizon;
-            var asks = rooms.Values.OrderBy(r => r.Clock < horizon ? Math.Floor(r.Clock / 5f) : double.MaxValue).ThenBy(r => r.Ballast ? 1 : 0)
+            var asks = rooms.Values.OrderBy(r => OrderClock(r) < horizon ? Math.Floor(OrderClock(r) / 5f) : double.MaxValue).ThenBy(OrderKind).ThenBy(r => r.Ballast ? 1 : 0)
                 .ThenByDescending(r => r.Gaps.Count).ThenBy(r => r.Hull.ID)
                 .Select(r => new Ask { Key = r, Slots = r.Slots, Urgent = r.Clock < Settings.Force }).ToList();
             foreach (var key in refused.Where(p => p.Value <= now || p.Key.Item1.Removed).Select(p => p.Key).ToList()) { refused.Remove(key); }

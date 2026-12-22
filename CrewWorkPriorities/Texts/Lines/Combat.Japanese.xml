@@ -23,4 +23,17 @@
   <cwpline.combat.arm.dry>[name]、弾切れだ。[where] から [item] を取ってくる！</cwpline.combat.arm.dry>
   <cwpline.combat.arm.fetch>[where] から [item] を取ってくる！</cwpline.combat.arm.fetch>
   <cwpline.combat.arm.return>[item] を [where] に戻した。</cwpline.combat.arm.return>
+  <!-- 2.25.2: under fire, the way out ([sec] seconds the ship still has, [dir] one of the directions below) -->
+  <cwpline.fight.losing>このままだと艦はあと約 [sec] 秒しか持たない！操舵している人は[dir]へ離脱して！砲座も溶接も続けて。どうしても守れないときは艦を捨てる準備を！</cwpline.fight.losing>
+  <cwpline.fight.losing.helm>このままだと艦はあと約 [sec] 秒しか持たない！艦を[dir]へ離す。砲座も溶接も続けて。どうしても守れないときは艦を捨てる準備を！</cwpline.fight.losing.helm>
+  <cwpline.fight.spot>こちらの砲は届かないのに、向こうの攻撃は届いている！艦を[dir]へ動かせば砲が届く。無理なら距離を取って！</cwpline.fight.spot>
+  <cwpline.fight.noreach>こちらの砲は届かないのに、向こうの攻撃は届いている！艦を[dir]へ離すか、向きを変えて砲を敵に向けて！</cwpline.fight.noreach>
+  <cwpline.fight.dir.right>右</cwpline.fight.dir.right>
+  <cwpline.fight.dir.upright>右上</cwpline.fight.dir.upright>
+  <cwpline.fight.dir.up>上</cwpline.fight.dir.up>
+  <cwpline.fight.dir.upleft>左上</cwpline.fight.dir.upleft>
+  <cwpline.fight.dir.left>左</cwpline.fight.dir.left>
+  <cwpline.fight.dir.downleft>左下</cwpline.fight.dir.downleft>
+  <cwpline.fight.dir.down>下</cwpline.fight.dir.down>
+  <cwpline.fight.dir.downright>右下</cwpline.fight.dir.downright>
 </infotexts>
