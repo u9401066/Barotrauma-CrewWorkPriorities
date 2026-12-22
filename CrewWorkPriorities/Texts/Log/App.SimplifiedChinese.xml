@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- App/BoardKinds.Logistics.cs -->
+  <cwplog.769ff075>库存</cwplog.769ff075>
+  <!-- App/BoardKinds.cs -->
+  <cwplog.3dc33d5d>验血型工作</cwplog.3dc33d5d>
+  <cwplog.51d4d2e3>协同医疗工作</cwplog.51d4d2e3>
+  <cwplog.5b6e1b4c>医疗用品工作</cwplog.5b6e1b4c>
+  <cwplog.78cd16e8>同伴互助工作</cwplog.78cd16e8>
+  <cwplog.7fef36eb>出舱救援工作</cwplog.7fef36eb>
+  <cwplog.89f17fd7>协作杂务工作</cwplog.89f17fd7>
+  <cwplog.9b7778dc>手术工作</cwplog.9b7778dc>
+  <cwplog.a29c6fc8>延后治疗工作</cwplog.a29c6fc8>
+  <cwplog.bd52a6e9>巡房工作</cwplog.bd52a6e9>
+  <cwplog.e55a6e90>电池充电工作</cwplog.e55a6e90>
+  <cwplog.eba1e76f>血库工作</cwplog.eba1e76f>
+  <!-- App/CrewWorkPrioritiesPlugin.cs -->
+  <cwplog.038263aa>CWP 已停用：本回合不挂 CWP 的行为修补（保留设置选单和相容修正）</cwplog.038263aa>
+  <cwplog.0eccd3e5>相容性报告会在第一回合开始时列出（Lua 模组那时才装好补丁）；cwp_compat 随时可看</cwplog.0eccd3e5>
+  <cwplog.1eaa4c77>消耗纪录写入</cwplog.1eaa4c77>
+  <cwplog.2b8b9671>消耗纪录读取</cwplog.2b8b9671>
+  <cwplog.4696a225>CWP 已启用：修补已重新挂上（[0] 个）</cwplog.4696a225>
+  <cwplog.723583bf>物品目录：扫描 [0] 个物品（含模组），依功能分类；cwp_catalog 可输出检查</cwplog.723583bf>
+  <cwplog.d30660dd>航程帐</cwplog.d30660dd>
+  <cwplog.e9688893>回合结束记原处</cwplog.e9688893>
+  <!-- App/Domains/CombatDomain.cs -->
+  <cwplog.ab8e4237>战斗</cwplog.ab8e4237>
+  <!-- App/Domains/CommsDomain.cs -->
+  <cwplog.548bf16b>通讯与回报</cwplog.548bf16b>
+  <!-- App/Domains/CrewDomain.cs -->
+  <cwplog.80557969>船员管理</cwplog.80557969>
+  <!-- App/Domains/DamageDomain.cs -->
+  <cwplog.a454e45c>损管</cwplog.a454e45c>
+  <!-- App/Domains/EconomyDomain.cs -->
+  <cwplog.313617bb>经济</cwplog.313617bb>
+  <!-- App/Domains/HomeDomain.cs -->
+  <cwplog.af34dc74>母港</cwplog.af34dc74>
+  <!-- App/Domains/LifeSupportDomain.cs -->
+  <cwplog.37ee0c2f>维生</cwplog.37ee0c2f>
+  <!-- App/Domains/LogisticsDomain.cs -->
+  <cwplog.ed7b628e>后勤</cwplog.ed7b628e>
+  <!-- App/Domains/MedicalDomain.cs -->
+  <cwplog.ce9ef5bd>医疗</cwplog.ce9ef5bd>
+  <!-- App/Domains/MissionDomain.cs -->
+  <cwplog.2a423c0b>任务与事件</cwplog.2a423c0b>
+  <!-- App/Domains/NavigationDomain.cs -->
+  <cwplog.a4810d61>航行</cwplog.a4810d61>
+  <!-- App/Domains/PowerDomain.cs -->
+  <cwplog.f34eabad>电力</cwplog.f34eabad>
+  <!-- App/Domains/UpkeepDomain.cs -->
+  <cwplog.08353acc>保养</cwplog.08353acc>
+  <!-- App/Heartbeat.cs -->
+  <cwplog.b985eff0>主回圈</cwplog.b985eff0>
+  <!-- App/Incidents/HazardIncidents.cs -->
+  <cwplog.0449cb4a>事故</cwplog.0449cb4a>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwplog.2f84f2d8>危急</cwplog.2f84f2d8>
+  <cwplog.d0a05735>严重</cwplog.d0a05735>
+  <!-- App/Incidents/Incidents.Crisis.cs -->
+  <cwplog.19a91e04>关闭</cwplog.19a91e04>
+  <cwplog.468f2248>更新</cwplog.468f2248>
+  <cwplog.953077d9>没燃料</cwplog.953077d9>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwplog.03e243de>事件纪录</cwplog.03e243de>
+  <!-- App/Outcomes/Outcomes.Actuator.cs -->
+  <cwplog.0744fc50>[0] 淹过一半（[1]%）：[2] 有空、有损管任务能接却没派（[3]）</cwplog.0744fc50>
+  <cwplog.e202af80>调度</cwplog.e202af80>
+  <cwplog.f5c82f58>工作板</cwplog.f5c82f58>
+  <!-- App/Outcomes/Outcomes.Clocks.cs -->
+  <cwplog.29f4277e>最近的闲人 [0] 走过去要 [1] 秒</cwplog.29f4277e>
+  <cwplog.71bbc47f>[0]（损管未启动）</cwplog.71bbc47f>
+  <cwplog.9c498164>已经 [0] 秒没人（上限 [1] 秒）</cwplog.9c498164>
+  <cwplog.b42f906d>[0]@[1]（剩 [2] 秒；闲着：[3]；[4]）</cwplog.b42f906d>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwplog.1ee4ea83>[0] 还活着在船内，却从每个 bot 的迎战目标里消失（回圈战斗结束时原版清掉）</cwplog.1ee4ea83>
+  <cwplog.2f4ec1f3>[0] 在 [1] 跟 [2] 缠斗时开火</cwplog.2f4ec1f3>
+  <cwplog.339df695>[0] 在 [1] 跟 [2] 缠斗时开火（受伤纪录：误伤时他离敌人 [3] 米）</cwplog.339df695>
+  <cwplog.5ab3c4e7>退开中被打：[0] 被 [1] 近身打了 [2] 秒、无处可退，还没自卫</cwplog.5ab3c4e7>
+  <cwplog.97dcdcc4>退开失效：[0] 对 [1] 还在打（不是撤退）</cwplog.97dcdcc4>
+  <cwplog.a82d7819>[0] 跟有武器的 [1] 近身（[2] 在开枪；受伤纪录）</cwplog.a82d7819>
+  <cwplog.bd3ddb79>退开中挨打没人开火：[0] 被 [1] 打了 [2] 秒，没有人对它开火</cwplog.bd3ddb79>
+  <cwplog.cf620308>退开 [0] 秒就转自卫：[1] 对 [2]（[3]）</cwplog.cf620308>
+  <cwplog.e2d7e647>盖掉伤兵撤退：[0] 撤退中，对 [1] 却是进攻</cwplog.e2d7e647>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwplog.3a882179>有</cwplog.3a882179>
+  <cwplog.775aae96>在 [0]｜原因 [1]｜潜水服 [2]｜在做 [3]｜租约 [4]｜命令 [5]</cwplog.775aae96>
+  <cwplog.ca525bad>[0]（有命令）</cwplog.ca525bad>
+  <cwplog.eb3bd9be>[0]（生前最后一秒）</cwplog.eb3bd9be>
+  <!-- App/Outcomes/Outcomes.Gear.cs -->
+  <cwplog.05cc3339>玩家刚碰过</cwplog.05cc3339>
+  <cwplog.2b96fd4e>战备</cwplog.2b96fd4e>
+  <cwplog.4e426a14>医官技师不换：[0] 穿上了 [1]（[2]）</cwplog.4e426a14>
+  <cwplog.60d4724a>敌船没被追踪到：[0] 在 30 米内、船上 [1] 个敌人都不是已知目标（接近时不会先换装）</cwplog.60d4724a>
+  <cwplog.7a534f2c>潜水服被换掉：[0] 穿上 [1]，换下 [2]</cwplog.7a534f2c>
+  <cwplog.868580d3>动到玩家的东西：[0] 穿上 [1]（[2]）</cwplog.868580d3>
+  <cwplog.bf37dff7>换好的护甲被别的机制换掉：[0] 的 [1]（格子里现在是 [2]）</cwplog.bf37dff7>
+  <cwplog.c97205fc>潜水服被换掉：[0] 换回时格子里是 [1]</cwplog.c97205fc>
+  <cwplog.e9bbe79b>换装掉东西：[0] 的 [1] → [2]</cwplog.e9bbe79b>
+  <!-- App/Outcomes/Outcomes.GearRecords.cs -->
+  <cwplog.016fd567>；倒下中</cwplog.016fd567>
+  <cwplog.0eab071e>换回又被穿上：[0] 换回 [1] 秒后又穿上 [2]（应交给平时换装）</cwplog.0eab071e>
+  <cwplog.1bec35b6>换装掉东西：[0] 的 [1] → 地上 @[2]（[3]）</cwplog.1bec35b6>
+  <cwplog.25ca276d>先拿枪：[0] 还在领武器就去拿 [1]</cwplog.25ca276d>
+  <cwplog.34956721>排了没去：[0] 去拿 [1] 的路程 10 秒没轮到（在做 [2]）</cwplog.34956721>
+  <cwplog.5eb90b86>不明</cwplog.5eb90b86>
+  <cwplog.67255f48>换装途中接敌：[0] 去拿 [1]，[2] 在 [3] 米（估 [4] 秒，实际 [5] 秒）</cwplog.67255f48>
+  <cwplog.7391f677>两人抢同一件：[0] 的 [1] 在 [2] 身上（[3]）</cwplog.7391f677>
+  <cwplog.a593d5f9>更急的事</cwplog.a593d5f9>
+  <cwplog.aaa8777d>[0] 还穿着 [1]（该换回已 [2] 秒：[3][4]）</cwplog.aaa8777d>
+  <cwplog.be78641f>交战中去换装：[0] 去拿 [1]（[2]）</cwplog.be78641f>
+  <cwplog.d35f00ba>医官技师不换：[0] 去拿 [1]（[2]）</cwplog.d35f00ba>
+  <cwplog.efd80010>换装途中在危险房间：[0] 去拿 [1]，人在 [2]（[3]）</cwplog.efd80010>
+  <cwplog.f1372d31>两人抢同一件：[0]（[1]、[2]）</cwplog.f1372d31>
+  <!-- App/Outcomes/Outcomes.HomeLoop.cs -->
+  <cwplog.6b75d12d>I10 停靠 [0] 秒没有人在船上值班（[1]；能做事的 bot [2] 个）</cwplog.6b75d12d>
+  <cwplog.74962002>I9 [0] 在家闲了 [1] 秒，“[2]”（[3]）还没人做</cwplog.74962002>
+  <!-- App/Outcomes/Outcomes.HomeStock.cs -->
+  <cwplog.36fcc905>I6 海上：缺口没有变成工作或说明：[0]</cwplog.36fcc905>
+  <cwplog.6b7018ce>I6 [0] [1]/[2]：缺了 [3] 秒没有人去补（[4]；散落 [5]、哨站可拿 [6]、可做 [7]）</cwplog.6b7018ce>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwplog.a9987060>破洞</cwplog.a9987060>
+  <cwplog.ecf43d69>[0] [1]：没人派也没说原因（有空：[2]；没人管 [3] 秒）</cwplog.ecf43d69>
+  <!-- App/Outcomes/Outcomes.Invariants.cs -->
+  <cwplog.e510b89b>结果监看：不变式 [0]</cwplog.e510b89b>
+  <!-- App/Outcomes/Outcomes.Losses.cs -->
+  <cwplog.3c7c4a24>[0] 倒下：[1]</cwplog.3c7c4a24>
+  <cwplog.70c39862>[0] 死亡（[1]）；当时闲着：[2]</cwplog.70c39862>
+  <cwplog.c53a6518>[0] 燃料烧完 [1] 秒（负载 [2]%）；当时闲着：[3]</cwplog.c53a6518>
+  <cwplog.ed33fe8f>[0] 淹过一半（[1]%）；当时闲着：[2]</cwplog.ed33fe8f>
+  <!-- App/Outcomes/Outcomes.Orders.cs -->
+  <cwplog.1afca33c>照顾 [0]</cwplog.1afca33c>
+  <cwplog.2022a085>焊 [0] 的破洞</cwplog.2022a085>
+  <cwplog.8b954ff4>没有工作</cwplog.8b954ff4>
+  <cwplog.b0f9e0a3>[0] 和玩家 [1] 同时在[2]（[3] 秒）</cwplog.b0f9e0a3>
+  <cwplog.c20a7ccf>[0] 收到命令“[1]”[2] 秒后还在做“[3]”（命令 p=[4]，目前 p=[5]）</cwplog.c20a7ccf>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwplog.3a7ea085>I5 [0]：[1] [2] 秒前动过，[3] 没先说就改了（[4]）</cwplog.3a7ea085>
+  <cwplog.6ad9cfc3>I5 [0]：[1] 正在用，[2] 还是写入了（[3]）</cwplog.6ad9cfc3>
+  <cwplog.b1f2f58f>装置</cwplog.b1f2f58f>
+  <!-- App/Outcomes/Outcomes.Progress.cs -->
+  <cwplog.1740f222>I2 状态机的规格不合法：[0]（这台机器的逾时保证不成立）</cwplog.1740f222>
+  <cwplog.666beecd>I2 [0] [1]：[2] 已 [3] 秒（上限 [4] 秒），没往下走也没交出</cwplog.666beecd>
+  <!-- App/Outcomes/Outcomes.Requests.cs -->
+  <cwplog.5dab328e>I11 #[0] [1] 要 [2]：[3]</cwplog.5dab328e>
+  <cwplog.78fc2c24>[0] 秒才回覆</cwplog.78fc2c24>
+  <cwplog.80f1e395>I11 #[0] [1] 要 [2]：[3] 秒没人接、没送到、也没说原因（工作板上 [4] 件）</cwplog.80f1e395>
+  <cwplog.af0dffd4>I12 [0] 拿了 [1]：[2]（[3]）</cwplog.af0dffd4>
+  <cwplog.b1f2c30d>[0] 秒了还没回覆</cwplog.b1f2c30d>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwplog.0d3adf23>效能</cwplog.0d3adf23>
+  <cwplog.7e19738f>结果监看：回合开始</cwplog.7e19738f>
+  <cwplog.88c33f04>结束</cwplog.88c33f04>
+  <cwplog.9eac1a12>结果监看：回合报告 [0]</cwplog.9eac1a12>
+  <cwplog.cb21e9e6>稽核</cwplog.cb21e9e6>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwplog.e7e2ffe8>杂务</cwplog.e7e2ffe8>
+  <!-- App/Outcomes/Outcomes.SingleWriter.cs -->
+  <cwplog.2c0096ab>I7 [0]#[1] 一秒内被两个写入者改（[2]）：[3] → [4]</cwplog.2c0096ab>
+  <!-- App/Outcomes/Outcomes.StationDefence.cs -->
+  <cwplog.35ed3969>应变顺序：“[0]”（[1] [2]）等了 [3] 秒，[4] 却在做“[5]”（[6] [7]）</cwplog.35ed3969>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwplog.011492a9>结果监看：[0]</cwplog.011492a9>
+  <cwplog.02631612>开放水域</cwplog.02631612>
+  <cwplog.65d54b1c>结果监看</cwplog.65d54b1c>
+  <cwplog.89f3fcc7>查看</cwplog.89f3fcc7>
+  <cwplog.97c53859>执行器</cwplog.97c53859>
+  <cwplog.b724a988>出舱救援</cwplog.b724a988>
+  <cwplog.cf4613d6>收尾</cwplog.cf4613d6>
+  <cwplog.d211761a>命令</cwplog.d211761a>
+  <!-- App/Reports/Reports.cs -->
+  <cwplog.97b83e50>工作追踪</cwplog.97b83e50>
+  <!-- App/Settings/LanguageClient.cs -->
+  <cwplog.9d6d1bfc>切换语言</cwplog.9d6d1bfc>
+  <!-- App/Settings/SettingsClient.Language.cs -->
+  <cwplog.5804d376>告诉服务器语言</cwplog.5804d376>
+  <cwplog.ea1a3e59>读取语言</cwplog.ea1a3e59>
+  <!-- App/Settings/SettingsClient.cs -->
+  <cwplog.17c25784>找不到 Start(string)</cwplog.17c25784>
+  <cwplog.3aa54dba>设置同步无法绑定：[0]</cwplog.3aa54dba>
+  <cwplog.3eba967e>读取套用结果</cwplog.3eba967e>
+  <cwplog.42fe3879>找不到 Receive(string, NetMessageReceived(IReadMessage))</cwplog.42fe3879>
+  <cwplog.435cb2bd>LuaCs 没有 Networking</cwplog.435cb2bd>
+  <cwplog.46a028d8>等待服务器</cwplog.46a028d8>
+  <cwplog.83080233>找不到 SendToServer(IWriteMessage, DeliveryMethod)</cwplog.83080233>
+  <cwplog.8fbc9732>读取服务器设置</cwplog.8fbc9732>
+  <cwplog.b09145a3>服务器没有回应（可能没装 CWP 2.22.3 以上）</cwplog.b09145a3>
+  <cwplog.ee92d0ad>失败：服务器送来的设置看不懂（格式不同？开头“[0]”）</cwplog.ee92d0ad>
+  <!-- App/Settings/SettingsMenu.cs -->
+  <cwplog.27cf77e3>失败：[0]（[1]: [2]）[3]</cwplog.27cf77e3>
+  <cwplog.6b645751>按钮已加入暂停选单（第 [0] 颗，共 [1] 颗）</cwplog.6b645751>
+  <cwplog.7dd4ec8d>找不到暂停选单的按钮栏（原版改了？）</cwplog.7dd4ec8d>
+  <cwplog.bfc646c4>设置选单</cwplog.bfc646c4>
+  <cwplog.c5f63041>开启设置窗口</cwplog.c5f63041>
+  <cwplog.dbb2c49e>暂停选单按钮</cwplog.dbb2c49e>
+  <!-- App/Settings/SettingsWindow.Footer.cs -->
+  <cwplog.1c049eee>套用</cwplog.1c049eee>
+  <cwplog.56d27bc4>确认</cwplog.56d27bc4>
+  <cwplog.75009c14>等待套用结果</cwplog.75009c14>
+  <cwplog.c88cc34d>默认组合</cwplog.c88cc34d>
+  <!-- App/Settings/SettingsWindow.Language.cs -->
+  <cwplog.85051e78>选择语言</cwplog.85051e78>
+  <cwplog.fc652f49>读取文字</cwplog.fc652f49>
+  <!-- App/Settings/SettingsWindow.Rows.cs -->
+  <cwplog.6109397c>单项重设</cwplog.6109397c>
+  <cwplog.ff2db740>修改设置</cwplog.ff2db740>
+  <!-- App/Settings/SettingsWindow.cs -->
+  <cwplog.30fb8b4b>切换分页</cwplog.30fb8b4b>
+  <cwplog.5317f14a>搜寻</cwplog.5317f14a>
+  <!-- App/Wiring.cs -->
+  <cwplog.06246da9>事故簿</cwplog.06246da9>
+  <cwplog.40643b82>灭火队工作</cwplog.40643b82>
+  <cwplog.79333dee>缺电处理</cwplog.79333dee>
+  <cwplog.907aaae5>门的决定</cwplog.907aaae5>
+  <cwplog.e4ddb085>船的模式</cwplog.e4ddb085>
+</infotexts>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.23.1: the lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+<!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
   <!-- App/Domains/OutsideDomain.cs -->
@@ -472,10 +472,14 @@
   <cwptext.a1ac986a>no need to stand by</cwptext.a1ac986a>
   <cwptext.b1ae6a5c>standing by (damage control)</cwptext.b1ae6a5c>
   <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.03f852f9>lower left</cwptext.03f852f9>
+  <cwptext.05fefac0>upper left</cwptext.05fefac0>
   <cwptext.218c774c>bottom</cwptext.218c774c>
   <cwptext.2514b383>right</cwptext.2514b383>
   <cwptext.2ee5650c>left</cwptext.2ee5650c>
   <cwptext.438eeb69>top</cwptext.438eeb69>
+  <cwptext.4e2ca2da>lower right</cwptext.4e2ca2da>
+  <cwptext.5419b907>upper right</cwptext.5419b907>
   <cwptext.81cdb5c2>centre</cwptext.81cdb5c2>
   <!-- Combat/Turrets/Gunnery.Watch.cs -->
   <cwptext.a90e91d7>docked</cwptext.a90e91d7>
@@ -1165,11 +1169,91 @@
   <!-- Hauling/Mining/Mining.cs -->
   <cwptext.db53bf3b>within [1] m of [0]</cwptext.db53bf3b>
   <cwptext.fc132009>within [0] m of the sub</cwptext.fc132009>
+  <!-- Integrations/ArtifactsAndRuins/medical.xml -->
+  <cwptext.2ed2d4c9>sample serum: injecting it causes a sacrifice, an alien infection (coma) or loss of voice (+100 in 10 s); only for making the antidote</cwptext.2ed2d4c9>
+  <cwptext.5356c03e>genetic defect serum: causes genetic defects that never go away (+25 to +100), not a treatment</cwptext.5356c03e>
+  <cwptext.af5b8092>no medicine; teleport sickness: stop teleporting, it goes away very slowly by itself</cwptext.af5b8092>
+  <cwptext.e89096c2>not a treatment: the scanner does nothing to people; the teleporter sends its target back to the sub and causes teleport sickness</cwptext.e89096c2>
+  <!-- Integrations/Barotraumatic/medical.xml -->
+  <cwptext.9fd1a818>nothing removes this parasite; at 50 or less it goes down by 0.1 a second by itself</cwptext.9fd1a818>
+  <!-- Integrations/DeepSeaWarfare/medical.xml -->
+  <cwptext.2b12e771>gunpowder: wrongly marked as usable in the health window, used on someone it explodes at once (burns 80 and stun 6 within 2.5 m)</cwptext.2b12e771>
+  <!-- Integrations/EnhancedArmaments/medical.xml -->
+  <cwptext.e6003bd2>chemical weapon material that burns or infects (marked medical, usable in the health window), not a medicine</cwptext.e6003bd2>
+  <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.487a1388>no medicine; someone has to help push it off the head</cwptext.487a1388>
+  <cwptext.b66d3045>no antidote: unable to move at all after about 3 minutes; above 75 it brings a husk infection (use calyxanide)</cwptext.b66d3045>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotrauma doesn't know this person yet</cwptext.02fb2eab>
   <cwptext.0d38222f>error: [0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>Neurotrauma has no procedure for [0]</cwptext.ac62a0cd>
   <cwptext.c09dae34>a different Neurotrauma version (the surgery kit can't be used from here)</cwptext.c09dae34>
+  <!-- Integrations/Neurotrauma/medical.genes.xml -->
+  <cwptext.50a31147>caused by a tainted gene: take that gene out of the gene splicer</cwptext.50a31147>
+  <!-- Integrations/Neurotrauma/medical.missions.xml -->
+  <cwptext.7d078fb1>clinical trial drug: brings heart, nerve or bleeding side effects during the voyage; the player decides who gets it</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>can only be brought to the destination</cwptext.b2e4d5ab>
+  <!-- Integrations/Neurotrauma/medical.records.xml -->
+  <cwptext.fffed492>the medical records tablet is no treatment: used on a patient it only opens the record for the user (a bot has no screen, nothing happens)</cwptext.fffed492>
+  <!-- Integrations/Neurotrauma/medical.xml -->
+  <cwptext.015a3d7f>at 15 or less it goes down by 0.05 a second by itself; from 15 to 20 it is stuck, above 25 it can cut an artery</cwptext.015a3d7f>
+  <cwptext.0257d35c>stopping the bleeding, then waiting for recovery or a transfusion</cwptext.0257d35c>
+  <cwptext.0711dcc5>the antidote</cwptext.0711dcc5>
+  <cwptext.15df3ee1>skull or neck fixation</cwptext.15df3ee1>
+  <cwptext.17aeea53>burn debridement</cwptext.17aeea53>
+  <cwptext.1af21ae5>at 50 or less it heals by itself; infects fastest (strength/100 a second), above 30 badly infected within minutes</cwptext.1af21ae5>
+  <cwptext.205dbdc3>while the wound is small it goes down by 0.1 a second by itself; above 50 sepsis is possible</cwptext.205dbdc3>
+  <cwptext.28b4a861>at 50 or less it goes down by 0.05 a second by itself, above 50 it doesn't heal</cwptext.28b4a861>
+  <cwptext.2d41f35c>chest drainage</cwptext.2d41f35c>
+  <cwptext.3d95c89d>heals by itself; infects faster than a cut (strength/150 a second)</cwptext.3d95c89d>
+  <cwptext.441bf441>retracting</cwptext.441bf441>
+  <cwptext.4cc33cbe>drawing blood costs the donor blood</cwptext.4cc33cbe>
+  <cwptext.4e1d6587>removing organs: bots don't do it</cwptext.4e1d6587>
+  <cwptext.4efd96cf>transplant</cwptext.4efd96cf>
+  <cwptext.57d44003>deep debridement</cwptext.57d44003>
+  <cwptext.589261c7>amputation</cwptext.589261c7>
+  <cwptext.5ec1f1e6>surgery and suturing from 12 up</cwptext.5ec1f1e6>
+  <cwptext.640617b4>bone fixation</cwptext.640617b4>
+  <cwptext.67766f9b>no medicine: stops by itself after about 10 s; treat the cause (radiation sickness, acidosis or alkalosis, stroke, withdrawal)</cwptext.67766f9b>
+  <cwptext.6f09a24a>foreign body removal</cwptext.6f09a24a>
+  <cwptext.738dd943>surgery and suturing</cwptext.738dd943>
+  <cwptext.7e9d66c2>stopping the bleeding</cwptext.7e9d66c2>
+  <cwptext.7ff04ec9>the organ is gone, only a transplant helps (bots don't do it)</cwptext.7ff04ec9>
+  <cwptext.82f4f157>organ failure, only a transplant helps (bots don't do it)</cwptext.82f4f157>
+  <cwptext.8b6e8dfb>limb bone fixation</cwptext.8b6e8dfb>
+  <cwptext.8d639273>rib fixation</cwptext.8d639273>
+  <cwptext.9085504d>suturing internal bleeding</cwptext.9085504d>
+  <cwptext.98822df0>a wrench to set the joint after a painkiller</cwptext.98822df0>
+  <cwptext.9b05984a>drilling the bone</cwptext.9b05984a>
+  <cwptext.9b3547e2>stops by 0.1 a second by itself; treated when more than 20 blood is lost (in NT 2.1.0 more than 80 on one body part turns into arterial bleeding on every update)</cwptext.9b3547e2>
+  <cwptext.9d716da1>spinal implant</cwptext.9d716da1>
+  <cwptext.abe305c0>surgery and drainage</cwptext.abe305c0>
+  <cwptext.ac73e0ed>causes a transfusion reaction (100) and psychosis (since Neurotrauma 2.0.14 it no longer worsens the blood loss, but the reaction alone is deadly enough)</cwptext.ac73e0ed>
+  <cwptext.ad78c322>at 6 or less it goes away by itself (about 80 s each time), with coma or seizures possible meanwhile; no streptokinase</cwptext.ad78c322>
+  <cwptext.af86b8d2>artery repair</cwptext.af86b8d2>
+  <cwptext.afa4d417>at 15 or less it slowly goes away by itself; treat the cause (sepsis, tourniquet)</cwptext.afa4d417>
+  <cwptext.b5be38eb>goes down by 0.0125 a second by itself, faster with ice</cwptext.b5be38eb>
+  <cwptext.b7ba031b>aorta repair</cwptext.b7ba031b>
+  <cwptext.b901bd8b>a shock (aed)</cwptext.b901bd8b>
+  <cwptext.bc940bc8>no medicine: goes down by 0.5 a second by itself (only 0.2 with acidosis or alkalosis above 20, heart damage above 30, lung damage above 40 or low oxygen); treat the cause, above 40 the heart may stop</cwptext.bc940bc8>
+  <cwptext.bd8701df>at 50 or less it heals by itself; above 20 the wound gets infected over time</cwptext.bd8701df>
+  <cwptext.bdb7b020>the incision</cwptext.bdb7b020>
+  <cwptext.c34780db>drainage</cwptext.c34780db>
+  <cwptext.c399f64a>carotid artery repair</cwptext.c399f64a>
+  <cwptext.c88317cb>washing the abdomen</cwptext.c88317cb>
+  <cwptext.d13ce083>abdominal washout</cwptext.d13ce083>
+  <cwptext.d7d1e109>above 15 it never goes down again, only amputation helps (bots don't do it)</cwptext.d7d1e109>
+  <cwptext.db59c748>craniotomy for a stroke</cwptext.db59c748>
+  <cwptext.ddacd5d2>amputation (it would even saw off a head): bots don't do it</cwptext.ddacd5d2>
+  <cwptext.e18ad9e4>calyxanide</cwptext.e18ad9e4>
+  <cwptext.e36c3762>a place beside a medical bed (−2 a second)</cwptext.e36c3762>
+  <cwptext.e5c6a481>heart sac drainage</cwptext.e5c6a481>
+  <cwptext.e8c286c0>from 6 up the skull has to be opened (retract the head, then suture)</cwptext.e8c286c0>
+  <cwptext.ea0b8296>in a stasis bag: everything is on hold, drugs and shocks are wasted; bring them where they can be treated first</cwptext.ea0b8296>
+  <cwptext.ec1fb92b>a tourniquet on the head kills</cwptext.ec1fb92b>
+  <cwptext.f686a8c1>a tourniquet on the torso does nothing, it is only wasted</cwptext.f686a8c1>
+  <cwptext.f94f4bc7>surgery to pin the bone</cwptext.f94f4bc7>
+  <cwptext.fdc5f94d>debridement</cwptext.fdc5f94d>
   <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
   <cwptext.3f7c9b6c>can't open the cabinet it's in</cwptext.3f7c9b6c>
   <cwptext.4901ccae>hands or body not free for it</cwptext.4901ccae>
@@ -2514,6 +2598,7 @@
   <cwptext.1088325f>the player went too far away, putting it back</cwptext.1088325f>
   <cwptext.e0f55c5d>[0], putting it back</cwptext.e0f55c5d>
   <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.4796e38f>!bring [0]</cwptext.4796e38f>
   <cwptext.76029967>nothing there</cwptext.76029967>
   <cwptext.7dccb822>brought part of it</cwptext.7dccb822>
   <cwptext.bcb94302>can't find what was made</cwptext.bcb94302>
@@ -2593,4 +2678,6 @@
   <cwptext.db1aa080>it uses materials kept for life-saving stock (to be refilled later)</cwptext.db1aa080>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>[0] empties, [1] to recycle</cwptext.76dd5294>
+  <!-- medical.xml -->
+  <cwptext.df33a842>amputation wound: at 10 or less it goes down by 0.5 a second by itself; treat bleeding and pain</cwptext.df33a842>
 </infotexts>

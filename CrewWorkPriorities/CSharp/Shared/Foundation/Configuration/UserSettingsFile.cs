@@ -255,6 +255,7 @@ namespace CrewWorkPriorities
         public static void WriteText(string file, string text)
         {
             string temp = file + ".tmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
             File.WriteAllText(temp, text, new UTF8Encoding(false));
             if (File.Exists(file)) { File.Replace(temp, file, null); }
             else { File.Move(temp, file); }

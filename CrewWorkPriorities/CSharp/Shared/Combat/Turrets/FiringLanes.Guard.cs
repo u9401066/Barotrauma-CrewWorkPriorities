@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
             var client = GameMain.Server?.ConnectedClients?.FirstOrDefault(c => c.Character == player);
             if (client != null)
             {
-                GameMain.Server.SendDirectChatMessage($"[CWP] {PhraseBook.Said(text)}", client, ChatMessageType.Server);
+                GameMain.Server.SendDirectChatMessage($"[CWP] {PhraseBook.Said(text, PlayerLanguages.Of(client))}", client, ChatMessageType.Server);
                 return;
             }
 #endif

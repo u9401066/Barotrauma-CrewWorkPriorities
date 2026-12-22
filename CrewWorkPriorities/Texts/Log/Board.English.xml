@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Board/Chart/HullChart.Keys.cs -->
+  <cwplog.c31b4618>Self-check: rooms with the same chart ID (dock passages): [0] rooms share one with another and are taken for the same room (dockhulls off)</cwplog.c31b4618>
+  <!-- Board/Chart/HullChart.cs -->
+  <cwplog.14276397>The room chart failed, using straight distances this round: [0] [1]</cwplog.14276397>
+  <cwplog.60db3306>sea chart</cwplog.60db3306>
+  <!-- Board/Chart/PathCache.cs -->
+  <cwplog.db4c11e8>path cache</cwplog.db4c11e8>
+  <!-- Board/Domains/DomainHost.Console.cs -->
+  <cwplog.a5cfc292>[0] fault: [2] of "[1]": [3]</cwplog.a5cfc292>
+  <!-- Board/Domains/DomainHost.cs -->
+  <cwplog.2fe9b177>ship domains</cwplog.2fe9b177>
+  <cwplog.5bdb798a>no answer</cwplog.5bdb798a>
+  <cwplog.edaa2de7>ship domain "[0]" [1]</cwplog.edaa2de7>
+  <cwplog.ff4f2257>Ship domain "[0]": [1] failed [2] times in a row ([3]), off for this round</cwplog.ff4f2257>
+  <!-- Board/Domains/Stage.cs -->
+  <cwplog.1260984c>preparing</cwplog.1260984c>
+  <cwplog.313b523c>reporting</cwplog.313b523c>
+  <cwplog.49dff37e>responding</cwplog.49dff37e>
+  <cwplog.562b6e32>noticing</cwplog.562b6e32>
+  <cwplog.7dbbee5f>recovering</cwplog.7dbbee5f>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwplog.810f5df7>they are gone</cwplog.810f5df7>
+  <cwplog.ec9156e8>[0]: watching [1] failed ([2])</cwplog.ec9156e8>
+  <cwplog.f8d50a46>done</cwplog.f8d50a46>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwplog.1fa3a595>[0]: can't build [2] for [1] ([3])</cwplog.1fa3a595>
+  <cwplog.c66149ee>[0]: cleaning up [1] failed ([2])</cwplog.c66149ee>
+  <!-- Board/Execution/Executor.TripGuard.cs -->
+  <cwplog.a6d45e20>[1] of [0] was replaced by a goal of the same kind ([2]) → refused (Outranked)</cwplog.a6d45e20>
+  <!-- Board/Execution/Labels.cs -->
+  <cwplog.199fb7c0>label [0] should have the option [1] but the goal was built with [2] (the crew list's icon may be wrong)</cwplog.199fb7c0>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwplog.0d0bdbfa>More than [0] jobs on the work board; life and ship work is still taken (no chore to drop first)</cwplog.0d0bdbfa>
+  <cwplog.a1502921>WorkFeed subscriber</cwplog.a1502921>
+  <!-- Board/Incidents/IncidentBook.cs -->
+  <cwplog.2f52e278>incident source [0].[1]</cwplog.2f52e278>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwplog.59235259>started again;</cwplog.59235259>
+  <cwplog.851c2700>[0]: waiting for calm → recovery ([1]list: [2][3])</cwplog.851c2700>
+  <cwplog.a77a38bd>[0] → [1] → done (took [2] s)[3]</cwplog.a77a38bd>
+  <cwplog.aa390138>[0] given up after its time limit: [1]</cwplog.aa390138>
+  <cwplog.dfa893bd>not needed</cwplog.dfa893bd>
+  <cwplog.e93315e9>[0] skipped ([1])</cwplog.e93315e9>
+  <!-- Board/Incidents/RecoveryBook.Lists.cs -->
+  <cwplog.12d5f368>State machine not valid: [0] → no recovery work</cwplog.12d5f368>
+  <!-- Board/Jobs/BoardJobs.Legacy.cs -->
+  <cwplog.e53503d0>Ending [0] failed ([1])</cwplog.e53503d0>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwplog.5bff0fa1>Wanted of [0] failed ([1])</cwplog.5bff0fa1>
+  <cwplog.5c28679f>A source of jobs failed ([0])</cwplog.5c28679f>
+  <!-- Board/Journal/Journal.cs -->
+  <cwplog.059ebd32>vanilla first aid</cwplog.059ebd32>
+  <cwplog.23fc4323>mind</cwplog.23fc4323>
+  <cwplog.39ac8cd8>vanilla cleanup</cwplog.39ac8cd8>
+  <cwplog.5aaf5800>vanilla repair</cwplog.5aaf5800>
+  <cwplog.6c28d697>vanilla combat</cwplog.6c28d697>
+  <cwplog.733442f9>vanilla firefighting</cwplog.733442f9>
+  <cwplog.a324de03>idle</cwplog.a324de03>
+  <cwplog.bf270648>vanilla leak fixing</cwplog.bf270648>
+  <cwplog.bf8d0ad7>vanilla find safety</cwplog.bf8d0ad7>
+  <cwplog.c9620c43>operating [0]</cwplog.c9620c43>
+  <cwplog.d557bc7e>walking there</cwplog.d557bc7e>
+  <cwplog.e32a8eb5>goes on</cwplog.e32a8eb5>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwplog.5e23a156>grant</cwplog.5e23a156>
+  <cwplog.8dd6fe5e>to [0] first</cwplog.8dd6fe5e>
+  <cwplog.f8017c4f>nobody</cwplog.f8017c4f>
+  <!-- Board/Leases/Leases.Mirror.cs -->
+  <cwplog.90da8827>Illegal transition: [0] → [1] ([2], [3])</cwplog.90da8827>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwplog.655a6a27>there</cwplog.655a6a27>
+  <cwplog.71a2a8d0>not on it (doing [0])</cwplog.71a2a8d0>
+  <cwplog.9093b335>reflex (escape)</cwplog.9093b335>
+  <cwplog.ef3a96f8>hurt or not fit for duty</cwplog.ef3a96f8>
+  <!-- Board/Leases/Leases.Watch.cs -->
+  <cwplog.1e476765>on the way for [0] s (estimated [1] s, limit [2] s), no closer for [3] s ([4] s of the way left)</cwplog.1e476765>
+  <cwplog.b53bd379>Stuck with nobody to replace them (goes on, not handed over): [0]: [1] [2]</cwplog.b53bd379>
+  <!-- Board/Leases/Leases.cs -->
+  <cwplog.5fe6a6aa>work board reset ([0])</cwplog.5fe6a6aa>
+  <!-- Board/Machines/Mirrors.cs -->
+  <cwplog.68f5133d>Illegal transition in the mirror: [0] [1] → [2] ([3])</cwplog.68f5133d>
+  <cwplog.8b69a504>state mirror</cwplog.8b69a504>
+  <!-- Board/Machines/Tracked.cs -->
+  <cwplog.6cbe7429>Invariant: [0] [1]</cwplog.6cbe7429>
+  <!-- Board/Minds/Minds.Cost.cs -->
+  <cwplog.6caae63e>refused: [0]</cwplog.6caae63e>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwplog.6fd329cf>Minds: every bot able to do [0] has refused for [1] s (someone should have been assigned long ago)</cwplog.6fd329cf>
+  <!-- Board/Risk/HazardMap.Facts.cs -->
+  <cwplog.114d24d4>danger map: burn resistance</cwplog.114d24d4>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwplog.43cd7585>The state machine is laxer than the old test: [0] machine=[1], old=blocked ([2])</cwplog.43cd7585>
+  <!-- Board/Roster/BotStates.cs -->
+  <cwplog.00e899e0>crew state machine</cwplog.00e899e0>
+  <cwplog.36413aed>escaping</cwplog.36413aed>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwplog.000c81eb>work board: roster</cwplog.000c81eb>
+  <cwplog.53133d30>A decision step of the work board changed a bot's list of goals (only the apply step may)</cwplog.53133d30>
+  <cwplog.63de13c5>Mode: [0]</cwplog.63de13c5>
+  <cwplog.b51d2711>work board: solving</cwplog.b51d2711>
+  <cwplog.cbfb9774>Invariant: [0]</cwplog.cbfb9774>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwplog.25252c5d>[1] s left and nobody can go: [2]: [3]</cwplog.25252c5d>
+  <cwplog.5764068d>work board: dead letters</cwplog.5764068d>
+  <cwplog.761d8054>work board: quiet dead letters</cwplog.761d8054>
+  <cwplog.ac8a07f3>[1] s left and nobody can go: [2]: [3] (having a look, not a crisis)</cwplog.ac8a07f3>
+  <cwplog.c4c9bc39>nobody can deal with it: [1]: [2] ([3], not a crisis)</cwplog.c4c9bc39>
+  <!-- Board/Runtime/WorkBoard.Record.cs -->
+  <cwplog.06011fea>Recording the solves: writing to [0]</cwplog.06011fea>
+  <cwplog.0a0d7525>work board: recorded solve</cwplog.0a0d7525>
+  <cwplog.c32602a9>Recording the solves: [0] MB reached this round, stopped ([1] recorded)</cwplog.c32602a9>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwplog.1a7f3847>This round: [0] [1] | [2]</cwplog.1a7f3847>
+  <cwplog.2f6b6b04> | shadow: [0]</cwplog.2f6b6b04>
+  <cwplog.421158b3>work board ([0])</cwplog.421158b3>
+  <cwplog.6450ad29>no kinds</cwplog.6450ad29>
+  <cwplog.763d20c7> | left to vanilla this round: [0]</cwplog.763d20c7>
+  <cwplog.83bce398>This round: [0] (from the next round priorities.xml applies again)</cwplog.83bce398>
+  <cwplog.8c45c59b>off (all left to vanilla)</cwplog.8c45c59b>
+  <cwplog.c98381d9>shadow (computed, not carried out)</cwplog.c98381d9>
+  <cwplog.ccbfee20>off (CWP is off)</cwplog.ccbfee20>
+  <cwplog.d2da121a>off (failed repeatedly, vanilla handles it this round)</cwplog.d2da121a>
+  <cwplog.ffe806b0>shadow</cwplog.ffe806b0>
+  <!-- Board/Ship/ShipMode.cs -->
+  <cwplog.0c0f4f63>ship state</cwplog.0c0f4f63>
+  <cwplog.892aae30>ship state: reading signals</cwplog.892aae30>
+</infotexts>

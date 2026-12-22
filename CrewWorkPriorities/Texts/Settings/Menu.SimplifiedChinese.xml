@@ -90,4 +90,7 @@
   <cwpmenu.bind.nosend>LuaCs 的网络服务找不到发送消息的方法</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>绑定时出错：[why]</cwpmenu.bind.exception>
   <cwpmenu.choices.note>这一页的事要你决定，出厂值都和以前一样。采购：花的是打 !买 的人自己的钱，不够才用船队账户，每次都会先问。开刀：先问比较安心，但没回答就不开，伤势可能恶化。接线：省你的时间，但线是直直拉过去的，而且只接完全没有线的装置。</cwpmenu.choices.note>
+  <cwpmenu.language.auto>自动（游戏语言：[name]）</cwpmenu.language.auto>
+  <cwpmenu.language.note>只影响你自己，马上生效</cwpmenu.language.note>
+  <cwpmenu.language.tip>这个窗口、船员对你说的话、你电脑上的 F3 和日志文件都用这个语言。没有 CWP 窗口的玩家可以在聊天中输入 !lang。</cwpmenu.language.tip>
 </infotexts>

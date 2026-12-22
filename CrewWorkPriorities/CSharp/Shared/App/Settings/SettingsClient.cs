@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     /// The settings window's link to the server (2.22.3 §3.5): asks for the settings on open, puts the state pages of one
     /// revision together, sends the host's writes with a request id and hands their results to the window.
     /// </summary>
-    internal static class SettingsClient
+    internal static partial class SettingsClient
     {
         /// <summary>Seconds to wait for the server's first complete answer, and for a write's result.</summary>
         internal const float Wait = 5f;
@@ -222,6 +222,7 @@ namespace CrewWorkPriorities
             var flags = BindingFlags.Static | BindingFlags.NonPublic;
             receive.Invoke(networking, new object[] { SettingsWire.State, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnState), flags)) });
             receive.Invoke(networking, new object[] { SettingsWire.Result, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnResult), flags)) });
+            receive.Invoke(networking, new object[] { SettingsWire.Language, Delegate.CreateDelegate(type, typeof(SettingsClient).GetMethod(nameof(OnLanguage), flags)) });
             return null;
         }
 

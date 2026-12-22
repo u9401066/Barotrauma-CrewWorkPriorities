@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Escort/Equipment/Lights.cs -->
+  <cwplog.67e4de8a>燈具</cwplog.67e4de8a>
+  <!-- Escort/Equipment/Scooters.Hands.cs -->
+  <cwplog.53da627a>[0]：助推器不到 [1] 秒就[2]（不該發生：有別的地方在搶著拿）</cwplog.53da627a>
+  <cwplog.a014cbe6>收起又拿出來</cwplog.a014cbe6>
+  <cwplog.f57b86f6>拿出又收起來</cwplog.f57b86f6>
+  <!-- Escort/Equipment/Scooters.cs -->
+  <cwplog.c21b9d51>助推器</cwplog.c21b9d51>
+  <!-- Escort/Objective/AIObjectiveEscort.cs -->
+  <cwplog.0ab19386>陪同中的戰鬥</cwplog.0ab19386>
+  <!-- Escort/Order/Escort.Reinforce.cs -->
+  <cwplog.09937a4f>[0] [1]，先不派人：[2]（lanerescue）</cwplog.09937a4f>
+  <cwplog.8cea9c8c>[0] [1] → 派 [2] 帶武器出艙（[3] 公尺，武器 [4]）</cwplog.8cea9c8c>
+  <cwplog.a613b1e2>[0] [1]，但派不出人：[2]</cwplog.a613b1e2>
+  <cwplog.eb4352f3>有人手，但沒有能穿的潛水衣</cwplog.eb4352f3>
+  <cwplog.f4c18467>沒有閒著的人</cwplog.f4c18467>
+  <!-- Escort/Order/Escort.Sortie.cs -->
+  <cwplog.19bd85cf>[0] [1] → 派 [2] 帶武器出艙（[3] 公尺，武器 [4]；工作板）</cwplog.19bd85cf>
+  <!-- Escort/Order/Escort.cs -->
+  <cwplog.d1cee933>陪同出艙</cwplog.d1cee933>
+</infotexts>

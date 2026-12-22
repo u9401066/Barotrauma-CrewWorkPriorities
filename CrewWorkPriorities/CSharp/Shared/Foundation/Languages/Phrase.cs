@@ -46,11 +46,11 @@ namespace CrewWorkPriorities
 
         /// <summary>A line of Texts/Lines: its id, its Traditional Chinese text and its values, as it came out in the speech language.</summary>
         internal static Phrase Line(string id, string zhTw, IReadOnlyList<(string Key, string Value)> vars, string text) =>
-            new Phrase(text, id, zhTw ?? "", Known(vars));
+            new Phrase(text, id, zhTw ?? "", Made(vars));
 
         /// <summary>A literal of the source: the template with "[0]", "[1]"… and the values in order.</summary>
         internal static Phrase Literal(string template, IReadOnlyList<string> values, string text) =>
-            new Phrase(text, null, template, Known(values.Select((v, i) => (i.ToString(), v)).ToList()));
+            new Phrase(text, null, template, Made(values.Select((v, i) => (i.ToString(), v)).ToList()));
 
         /// <summary>Phrases in a row; an empty mark puts them side by side.</summary>
         internal static Phrase Row(IReadOnlyList<Phrase> parts, string cjkMark, string otherMark, string text) =>
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         internal static Phrase Reason(string zhTw, Phrase instead, string text) => new Phrase(text, template: zhTw ?? "", instead: instead);
 
         /// <summary>The values with what each is made of (remembered now: a value is always built before the text it goes into).</summary>
-        private static (string, string, Phrase)[] Known(IReadOnlyList<(string Key, string Value)> vars)
+        private static (string, string, Phrase)[] Made(IReadOnlyList<(string Key, string Value)> vars)
         {
             var known = new (string, string, Phrase)[vars?.Count ?? 0];
             for (int i = 0; i < known.Length; i++) { known[i] = (vars[i].Key ?? "", vars[i].Value ?? "", PhraseBook.Find(vars[i].Value)); }
@@ -81,6 +81,9 @@ namespace CrewWorkPriorities
             try { return Build(language); }
             finally { nesting--; }
         }
+
+        /// <summary>The text in a language when its template has one there; null when only its words could tell.</summary>
+        internal string Known(string language) => template != null && instead == null && Form(language) != null ? In(language) : null;
 
         /// <summary>How deep phrases are inside each other now, on this thread: past <see cref="Deepest"/> the text as built is taken.</summary>
         [ThreadStatic] private static int nesting;

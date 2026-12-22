@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Hauling/Gathering/AIObjectiveHandPick.cs -->
+  <cwplog.b19074eb>超时</cwplog.b19074eb>
+  <!-- Hauling/Gathering/Gathering.cs -->
+  <cwplog.da604a75>采集</cwplog.da604a75>
+  <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwplog.3c4cd2c8>采矿</cwplog.3c4cd2c8>
+</infotexts>

@@ -4,7 +4,7 @@
 Each check takes `get(path)`: the bytes of a file as the hook checks it (the staged text for a staged file, else the working
 tree; None when the file does not exist), and returns (good, summary, details).
 
-  TEXTS    the three languages of every text file have the same keys (Texts/*.xml, Texts/Lines/<Pkg>.<Lang>.xml,
+  TEXTS    the complete languages of Texts/Languages.xml have the same keys in every text file (Texts/*.xml, Texts/Lines/<Pkg>.<Lang>.xml,
            Texts/Settings/<Name>.<Lang>.xml); a bot line's English and Simplified Chinese [placeholders] are among the
            Traditional Chinese ones (the code's own default text names the values it passes, so a placeholder only a
            translation has would be shown raw; a translation may leave one out), unless tools/texts-families.txt lists the
@@ -37,8 +37,9 @@ import struct
 import subprocess
 import xml.etree.ElementTree as ET
 
-LANGS = ('English', 'TraditionalChinese', 'SimplifiedChinese')
 TEXTS = 'CrewWorkPriorities/Texts/'
+LANGUAGES = TEXTS + 'Languages.xml'
+SOURCE = 'TraditionalChinese'
 CODE = 'CrewWorkPriorities/CSharp/'
 FAMILIES = 'tools/texts-families.txt'
 WORK_KEY = 'CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/WorkKey.cs'
@@ -115,24 +116,35 @@ def _work_kind_ids(text):
     return [named.get(m, m.lower()) for m in members], []
 
 
-def check_texts(get):
-    """TEXTS: key parity, placeholders, literal ids defined, defined ids used."""
+def check_texts(get, strict=True):
+    """TEXTS: key parity, placeholders, literal ids defined, defined ids used. Not strict (a commit): what a language with
+    complete="lines" lacks is only counted; the release gate asks for it."""
     problems = []
     fams, unused, literal, fam_problems = _families(_text(get(FAMILIES)))
-    files = [p for p in _tracked(TEXTS) if p.endswith('.xml')]
+    # 2.24.0: the languages are the rows of Texts/Languages.xml. A complete one has every text; one with complete="lines" all but
+    # the console's (Texts/Log); of another one the missing texts are only counted (its players read English). What is there is
+    # held to the same rules.
+    table = ET.fromstring(_text(get(LANGUAGES))).findall('language')
+    langs = [e.get('file') for e in table if e.get('complete') == 'true']
+    partial = [e.get('file') for e in table if e.get('complete') != 'true']
+    lines_only = {e.get('file') for e in table if e.get('complete') == 'lines'}
+    lacking = {l: [0, 0] for l in partial}
+    files = [p for p in _tracked(TEXTS) if p.endswith('.xml') and p != LANGUAGES]
     groups = {}
     for p in files:
-        m = re.match(r'^(.*?)(?:\.)?(' + '|'.join(LANGS) + r')\.xml$', p)
+        m = re.match(r'^(.*?)(?:\.)?(' + '|'.join(langs + partial) + r')\.xml$', p)
         if m:
             groups.setdefault(m.group(1), {})[m.group(2)] = p
+        else:
+            problems.append(f'{p}: no language of {LANGUAGES} is called that')
     line_ids = {}
     for base, by_lang in sorted(groups.items()):
-        missing = [l for l in LANGS if l not in by_lang]
+        missing = [l for l in langs if l not in by_lang]
         if missing:
             problems.append(f'{base}*: no {", ".join(missing)} file')
             continue
         keys = {}
-        for lang in LANGS:
+        for lang in langs:
             data = get(by_lang[lang])
             k = _keys(data) if data is not None else None
             if k is None:
@@ -141,18 +153,35 @@ def check_texts(get):
             keys[lang] = k
         else:
             union = set().union(*(set(k) for k in keys.values()))
-            for lang in LANGS:
+            for lang in partial:
+                k = _keys(get(by_lang[lang])) if lang in by_lang else {}
+                if k is None:
+                    problems.append(f'{by_lang[lang]}: does not parse')
+                    continue
+                gap = sorted(union - set(k))
+                console = '/Texts/Log/' in base
+                lacking[lang][console] += len(gap)
+                if gap and strict and not console and lang in lines_only:
+                    problems.append(f'{base}.{lang}.xml: missing {len(gap)} key(s) the other languages have: {", ".join(gap[:4])}')
+                extra = sorted(set(k) - union)
+                if extra:
+                    problems.append(f'{by_lang[lang]}: {len(extra)} key(s) no other language has: {", ".join(extra[:4])}')
+                for tag in sorted(set(k) & union):
+                    own, theirs = set(re.findall(r'\[[^\]\s]+\]', k[tag])), set(re.findall(r'\[[^\]\s]+\]', keys[SOURCE].get(tag, '')))
+                    if tag.startswith(('cwpline.', 'cwptext.')) and tag[len('cwpline.'):] not in literal and own - theirs:
+                        problems.append(f'{by_lang[lang]}: <{tag}> has [placeholders] the source does not: {", ".join(sorted(own - theirs))}')
+            for lang in langs:
                 gap = sorted(union - set(keys[lang]))
                 if gap:
                     problems.append(f'{by_lang[lang]}: missing {len(gap)} key(s) the other languages have: {", ".join(gap[:4])}')
-            for tag in sorted(t for t in union if t.startswith('cwpline.') and all(t in keys[l] for l in LANGS)):
+            for tag in sorted(t for t in union if t.startswith('cwpline.') and all(t in keys[l] for l in langs)):
                 line_id = tag[len('cwpline.'):]
                 line_ids.setdefault(line_id, base)
                 if line_id in literal:
                     continue
-                holes = {l: set(re.findall(r'\[[^\]\s]+\]', keys[l][tag])) for l in LANGS}
-                for lang in LANGS[0::2]:
-                    extra = sorted(holes[lang] - holes['TraditionalChinese'])
+                holes = {l: set(re.findall(r'\[[^\]\s]+\]', keys[l][tag])) for l in langs}
+                for lang in langs:
+                    extra = sorted(holes[lang] - holes[SOURCE])
                     if extra:
                         problems.append(f'{by_lang[lang]}: <{tag}> has [placeholders] the Traditional Chinese text (the '
                                         f'code\'s default) does not: {", ".join(extra)}; they would show raw')
@@ -186,7 +215,8 @@ def check_texts(get):
                             'delete it or list it there with a reason')
     problems += [f'{FAMILIES}: unused "{i}" is not defined any more: remove the line' for i in sorted(unused) if i not in line_ids]
     summary = (f'TEXTS files={len(files)} groups={len(groups)} line_ids={len(line_ids)} asked={len(asked)} '
-               f'families={len(fams)} unused={len(unused)} literal={len(literal)} problems={len(problems)}')
+               f'families={len(fams)} unused={len(unused)} literal={len(literal)}'
+               + ''.join(f' {l} lacks {n}' + (f' (and {c} of the console)' if c else '') for l, (n, c) in lacking.items()) + f' problems={len(problems)}')
     return not problems, summary, problems
 
 

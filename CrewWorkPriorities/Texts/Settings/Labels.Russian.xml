@@ -245,6 +245,7 @@
   <cwp.setting.root.trace>Записывать каждую смену работы</cwp.setting.root.trace>
   <cwp.setting.root.trace.desc>Каждая смена работы каждого бота пишется в консоль. Для отладки.</cwp.setting.root.trace.desc>
   <cwp.setting.logging.detail>Разделы с подробностями (через запятую)</cwp.setting.logging.detail>
+  <cwp.setting.logging.detail.desc>В консоли F3 показываются и подробные строки этих разделов; в файле журнала они есть всегда.</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>Сила характера</cwp.setting.minds.strength>
   <cwp.setting.minds.refuse>Боты могут отказываться</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>Бот может отказаться от работы, назвав причину, если ее может сделать кто-то другой; но никогда — от спасения жизни или срочной работы.</cwp.setting.minds.refuse.desc>
@@ -434,9 +435,10 @@
   <cwp.setting.speech.crewhold>Удержание таких реплик (с)</cwp.setting.speech.crewhold>
   <cwp.setting.speech.ownlines>Реплики отдельно по пациентам</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>Ванильная реплика «нет средств для лечения» считается отдельно для каждого пациента, а собственные реплики медика не заглушаются чужими.</cwp.setting.speech.ownlines.desc>
+  <cwp.setting.speech.perplayer>Каждому игроку на его языке</cwp.setting.speech.perplayer>
+  <cwp.setting.speech.perplayer.desc>Каждый игрок читает реплики экипажа на выбранном им языке, а если не выбирал, то на языке своей игры. Выкл.: все читают на языке сервера.</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>Пауза шумовых реплик (с)</cwp.setting.speech.quiethold>
   <cwp.setting.speech.quietlines>Шумовые реплики</cwp.setting.speech.quietlines>
-  <cwp.setting.speech.language>Язык реплик</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>Срок затопления (с)</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>Пробоин на сварщика</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>Рук у реактора</cwp.setting.dispatch.reactorhands>
@@ -1224,7 +1226,6 @@
   <cwp.choice.critical>Только в критических случаях</cwp.choice.critical>
   <cwp.choice.downed>Упавшие</cwp.choice.downed>
   <cwp.choice.emergency>Чрезвычайная ситуация</cwp.choice.emergency>
-  <cwp.choice.english>Английский</cwp.choice.english>
   <cwp.choice.full>Полностью</cwp.choice.full>
   <cwp.choice.line>С характером</cwp.choice.line>
   <cwp.choice.never>Никогда</cwp.choice.never>
@@ -1239,10 +1240,8 @@
   <cwp.choice.report>Доклад</cwp.choice.report>
   <cwp.choice.safe>Безопасные</cwp.choice.safe>
   <cwp.choice.shadow>Теневой режим</cwp.choice.shadow>
-  <cwp.choice.simplified_chinese>Китайский (упрощенный)</cwp.choice.simplified_chinese>
   <cwp.choice.skill>По навыку</cwp.choice.skill>
   <cwp.choice.spent>Отработанные</cwp.choice.spent>
-  <cwp.choice.traditional_chinese>Китайский (традиционный)</cwp.choice.traditional_chinese>
   <cwp.choice.unconscious>Без сознания</cwp.choice.unconscious>
   <cwp.choice.vanilla>Ванильный</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>Покупать недостающее</cwp.setting.purchase.mode>

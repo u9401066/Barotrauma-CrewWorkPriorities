@@ -12,6 +12,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class PhraseTexts
     {
+        /// <summary>Which literals a text is cut into: what the crew says, or that and the console's lines.</summary>
+        internal enum Set { Said, Log }
+
         /// <summary>One literal of the source: its fixed parts in order, the values' names between them (none: a plain literal) and its text in the language.</summary>
         private sealed class Pattern
         {
@@ -20,6 +23,8 @@ namespace CrewWorkPriorities
             public string Form;
             /// <summary>Its own Chinese characters: with few of them it is only taken for a whole word.</summary>
             public int Words;
+            /// <summary>The first Chinese character of each fixed part (three at most): a text without them can't be it.</summary>
+            public char[] Probes;
             /// <summary>Hardly any words of its own ("用[0]", "在[0][1]"): only taken for a whole text.</summary>
             public bool Weak;
         }
@@ -46,36 +51,43 @@ namespace CrewWorkPriorities
             public readonly List<Pattern> WithValues = new List<Pattern>();
         }
 
-        private static readonly Dictionary<string, Patterns> matchers = new Dictionary<string, Patterns>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<(string, Set), Patterns> matchers = new Dictionary<(string, Set), Patterns>();
         /// <summary>Texts looked up before: what they became, and how much of them stayed.</summary>
-        private static readonly Dictionary<(string, string), Looked> looked = new Dictionary<(string, string), Looked>();
-        /// <summary>The longest text cut at once (a longer one line by line, or not at all).</summary>
-        private const int Longest = 600;
+        private static readonly Dictionary<(string, Set, string), Looked> looked = new Dictionary<(string, Set, string), Looked>();
+        /// <summary>The longest text cut at once; a longer one is cut at its strongest marks first, part by part.</summary>
+        private const int Longest = 200;
+        private static readonly char[] strong = { '｜', '。', '；', '！', '：', '、' };
+        /// <summary>
+        /// How much one text may cost (characters times the patterns that could be in them, over all its values): past it the
+        /// rest stays as it is. A line is said or logged in the middle of a frame.
+        /// </summary>
+        private const int MostWork = 250000;
+        [ThreadStatic] private static int work;
         /// <summary>Values inside values: at most this deep.</summary>
         private const int Deepest = 4;
-        /// <summary>What an untranslated Chinese character, a sentence inside a value, one more piece and a character outside every literal cost.</summary>
-        private const int RawCost = 100, SentenceCost = 40, PieceCost = 10, LooseCost = 1;
+        /// <summary>What an untranslated Chinese character, a sentence inside a value, one more piece, a character outside every literal and a value with half a pair of brackets cost.</summary>
+        private const int RawCost = 100, SentenceCost = 40, PieceCost = 10, LooseCost = 1, BracketCost = 80;
 
         /// <summary>A text of which more than this part would stay outside every literal is left whole.</summary>
-        private const float MostLoose = 0.5f;
+        private const float MostLoose = 0.5f, MostLooseInLog = 0.2f;
 
         /// <summary>Where a value at the end of a literal may stop, and how many of those places are tried.</summary>
         private static readonly char[] ends = { '。', '！', '？', '；', '｜', '，', '、', '）' };
         private const int EndsTried = 4;
-        /// <summary>The full-width marks and what a language with spaces writes for them (<see cref="Tidy"/>).</summary>
-        private const string Wide = "，、。：；！？（）「」｜【】　～";
-        private static readonly string[] narrow = { ", ", ", ", ". ", ": ", "; ", "! ", "? ", " (", ")", " \"", "\"", " | ", " [", "] ", " ", "~" };
 
         /// <summary>A finished text in a language; itself when nothing of it is known. Never throws.</summary>
         /// <param name="remembered">False when the text is a remembered phrase's own (it would be asked about itself).</param>
-        internal static string Value(string text, string language, bool remembered = true)
+        internal static string Value(string text, string language, bool remembered = true, Set set = Set.Said)
         {
-            if (string.IsNullOrEmpty(text) || !Phrase.HasIdeograph(text) || Languages.IsSource(language)) { return text ?? ""; }
+            if (string.IsNullOrEmpty(text)) { return text ?? ""; }
+            // A name of the game is known in every language it is written in ("Oxygen Tank" on an English server).
+            if (!Phrase.HasIdeograph(text) || Languages.IsSource(language)) { return GameNames.In(text, language) ?? text; }
             try
             {
                 // Mostly unknown: a word or two in another language wouldn't make it readable.
-                var found = Look(text, language, 0, remembered);
-                return found.Loose > text.Count(Phrase.IsIdeograph) * MostLoose ? text : found.Said;
+                work = 0;
+                var found = Look(text, language, set, 0, remembered);
+                return found.Loose > text.Count(Phrase.IsIdeograph) * (set == Set.Log ? MostLooseInLog : MostLoose) ? text : found.Said;
             }
             catch (Exception e)
             {
@@ -85,202 +97,86 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The text in the language and what stayed of it (remembered).</summary>
-        private static Looked Look(string text, string language, int depth, bool remembered = true)
+        private static Looked Look(string text, string language, Set set, int depth, bool remembered = true)
         {
-            if (!Phrase.HasIdeograph(text)) { return new Looked { Said = text }; }
+            if (!Phrase.HasIdeograph(text)) { return new Looked { Said = GameNames.In(text, language) ?? text }; }
             lock (gate)
             {
-                if (looked.TryGetValue((language, text), out var known)) { return known; }
+                if (looked.TryGetValue((language, set, text), out var known)) { return known; }
             }
-            var found = Find(text, language, depth, remembered);
-            // A text cut off by the depth isn't remembered: from the top it can do better.
-            if (depth < Deepest)
+            var found = Find(text, language, set, depth, remembered);
+            // A text cut off by the depth or the work isn't remembered: from the top it can do better.
+            if (depth < Deepest && work < MostWork)
             {
                 lock (gate)
                 {
                     if (looked.Count > 4096) { looked.Clear(); }
-                    looked[(language, text)] = found;
+                    looked[(language, set, text)] = found;
                 }
             }
             return found;
         }
 
         /// <summary>The lookup itself: the tag stays, a whole literal or a remembered phrase, each line by itself, else cut.</summary>
-        private static Looked Find(string text, string language, int depth, bool remembered)
+        private static Looked Find(string text, string language, Set set, int depth, bool remembered)
         {
             int tag = Phrase.TagLength(text);
             if (tag > 0)
             {
-                var rest = Look(text.Substring(tag), language, depth);
+                var rest = Look(text.Substring(tag), language, set, depth);
                 rest.Said = text.Substring(0, tag) + rest.Said;
                 return rest;
             }
             int loose = text.Count(Phrase.IsIdeograph);
             var raw = new Looked { Said = text, Cost = loose * RawCost, Loose = loose };
+            // A name first: it is never words of a sentence, and with no translation it stays as it is.
+            if (GameNames.In(text, language) is string name) { return new Looked { Said = name }; }
             string whole = Template(Phrase.Key(text), language) ?? (remembered ? PhraseBook.Find(text)?.In(language) : null);
             if (whole != null) { return whole == text ? raw : new Looked { Said = whole }; }
-            if (depth >= Deepest) { return raw; }
-            if (text.IndexOf('\n') >= 0)
+            if (depth >= Deepest || work >= MostWork) { return raw; }
+            if (text.IndexOf('\n') >= 0) { return Apart(text, '\n', language, set, depth); }
+            if (text.Length <= Longest) { return Cut(text, language, set, depth); }
+            foreach (char mark in strong)
             {
-                var lines = text.Split('\n').Select(l => Look(l, language, depth)).ToList();
-                return new Looked { Said = string.Join("\n", lines.Select(l => l.Said)), Cost = lines.Sum(l => l.Cost), Loose = lines.Sum(l => l.Loose) };
+                if (text.IndexOf(mark) >= 0) { return Apart(text, mark, language, set, depth); }
             }
-            return text.Length > Longest ? raw : Cut(text, language, depth);
+            return raw;
         }
 
-        /// <summary>
-        /// Cuts a text into literals, literals with values, and characters that stay, from the end to the start: at every place
-        /// the cheapest way to the end is kept.
-        /// </summary>
-        private static Looked Cut(string text, string language, int depth)
+        /// <summary>A text cut at every one of a mark, part by part.</summary>
+        private static Looked Apart(string text, char mark, string language, Set set, int depth)
         {
-            Patterns all;
-            lock (gate) { all = Matcher(language); }
-            var near = all.WithValues.Where(p => InOrder(text, p)).ToList();
-            var best = new Step[text.Length + 1];
-            for (int i = text.Length - 1; i >= 0; i--)
-            {
-                var step = new Step { End = i + 1, Cost = best[i + 1].Cost + (Phrase.IsIdeograph(text[i]) ? RawCost : LooseCost) };
-                if (all.Plain.TryGetValue(text[i], out var plain))
-                {
-                    foreach (var p in plain)
-                    {
-                        int end = i + p.Fixed[0].Length;
-                        if (string.CompareOrdinal(text, i, p.Fixed[0], 0, p.Fixed[0].Length) != 0 || !Stands(text, i, end, p)) { continue; }
-                        if (best[end].Cost + PieceCost < step.Cost) { step = new Step { Said = p.Form, End = end, Cost = best[end].Cost + PieceCost }; }
-                    }
-                }
-                foreach (var p in near) { Try(text, i, p, language, depth, best, ref step); }
-                best[i] = step;
-            }
-            int loose = 0;
             var sb = new StringBuilder(text.Length * 2);
-            bool before = false;
-            for (int i = 0; i < text.Length; i = best[i].End)
+            var all = new Looked();
+            int from = 0;
+            while (from <= text.Length)
             {
-                bool translated = best[i].Said != null;
-                Append(sb, best[i].Said ?? text.Substring(i, 1), translated || before, language);
-                before = translated;
-                if (!translated && Phrase.IsIdeograph(text[i])) { loose++; }
+                int at = text.IndexOf(mark, from);
+                string part = text.Substring(from, (at < 0 ? text.Length : at) - from), core = part.Trim();
+                var found = core.Length == 0 ? default : Look(core, language, set, depth);
+                Append(sb, core.Length == 0 ? part : found.Said, true, language);
+                all.Cost += found.Cost;
+                all.Loose += found.Loose;
+                if (at < 0) { break; }
+                sb.Append(mark);
+                from = at + 1;
             }
-            // Nothing in it was known: its marks stay as they are too.
-            return new Looked { Said = sb.Length == text.Length && sb.ToString() == text ? text : Tidy(sb.ToString(), language), Cost = best[0].Cost, Loose = loose };
+            all.Said = Tidy(sb.ToString(), language);
+            return all;
         }
-
-        /// <summary>Whether the pattern's fixed parts are in the text in their order (most are not: the cheap test first).</summary>
-        private static bool InOrder(string text, Pattern p)
-        {
-            int at = 0;
-            foreach (var part in p.Fixed)
-            {
-                if (part.Length == 0) { continue; }
-                at = text.IndexOf(part, at, StringComparison.Ordinal);
-                if (at < 0) { return false; }
-                at += part.Length;
-            }
-            return true;
-        }
-
-        /// <summary>
-        /// A literal is taken for one only where it stands by itself: between marks, spaces, digits or the text's edges. With four
-        /// Chinese characters or more it may also stand inside a text, with two at its end ("製氧機空了").
-        /// </summary>
-        private static bool Stands(string text, int start, int end, Pattern p)
-        {
-            bool before = start == 0 || !Phrase.IsIdeograph(text[start - 1]) || !Phrase.IsIdeograph(text[start]);
-            bool after = end >= text.Length || !Phrase.IsIdeograph(text[end]) || !Phrase.IsIdeograph(text[end - 1]);
-            return (before && after) || p.Words >= 4 || (after && p.Words >= 2);
-        }
-
-        /// <summary>Tries a literal with values at a place: each value as short as it can be; the last one to the end or to the next mark.</summary>
-        private static void Try(string text, int start, Pattern p, string language, int depth, Step[] best, ref Step step)
-        {
-            if (p.Fixed[0].Length > 0 ? string.CompareOrdinal(text, start, p.Fixed[0], 0, p.Fixed[0].Length) != 0 : start > 0 && Phrase.IsIdeograph(text[start - 1])) { return; }
-            var spans = new (int From, int To)[p.Names.Length];
-            int at = start + p.Fixed[0].Length;
-            for (int i = 1; i < p.Fixed.Length - 1; i++)
-            {
-                // Values side by side: the first has it all.
-                string part = p.Fixed[i], after = p.Fixed[i + 1];
-                int next = part.Length == 0 ? -1 : text.IndexOf(part, at, StringComparison.Ordinal);
-                if (part.Length > 0 && next < 0) { return; }
-                // Only a space between two values ("Oxygen Tank 85 個"): the last one before what follows; a name has spaces too.
-                if (next >= 0 && after.Length > 0 && part.Trim().Length == 0 && text.IndexOf(after, next + part.Length, StringComparison.Ordinal) is int limit && limit > 0)
-                {
-                    next = text.LastIndexOf(part, limit - 1, limit - next, StringComparison.Ordinal);
-                }
-                spans[i - 1] = (at, next < 0 ? -1 : next);
-                if (next >= 0) { at = next + p.Fixed[i].Length; }
-            }
-            string last = p.Fixed[p.Fixed.Length - 1];
-            if (last.Length > 0)
-            {
-                int next = text.IndexOf(last, at, StringComparison.Ordinal);
-                if (next >= 0) { Close(text, start, next, next + last.Length, spans, p, language, depth, best, ref step); }
-                return;
-            }
-            int mark = text.IndexOfAny(ends, at);
-            for (int n = 0; n < EndsTried && mark >= 0; n++, mark = text.IndexOfAny(ends, mark + 1)) { Close(text, start, mark, mark, spans, p, language, depth, best, ref step); }
-            Close(text, start, text.Length, text.Length, spans, p, language, depth, best, ref step);
-        }
-
-        /// <summary>The literal with its last value ending at <paramref name="lastTo"/>: taken when it is the cheapest way so far.</summary>
-        private static void Close(string text, int start, int lastTo, int end, (int From, int To)[] spans, Pattern p, string language, int depth, Step[] best, ref Step step)
-        {
-            if (end <= start || !Stands(text, start, end, p) || (p.Weak && (start > 0 || end < text.Length))) { return; }
-            int cost = best[end].Cost + PieceCost;
-            if (cost >= step.Cost) { return; }
-            var said = new (string, string)[p.Names.Length];
-            int from = start + p.Fixed[0].Length, open = 0;
-            for (int i = 0; i < said.Length; i++)
-            {
-                bool final = i == said.Length - 1;
-                int to = final ? lastTo : spans[i].To;
-                said[i] = (p.Names[i], "");
-                // A run of values side by side: its first takes the text up to the next fixed part.
-                if (to < 0) { continue; }
-                string value = text.Substring(from, to - from), core = value.Trim();
-                if (value == text) { return; }
-                var there = Look(core, language, depth + 1);
-                cost += there.Cost + value.Count(c => c == '。' || c == '！' || c == '？') * SentenceCost;
-                // "3）" of "（船上 3）": a value doesn't close a bracket it didn't open.
-                if (value.Count(c => c == '）') > value.Count(c => c == '（')) { cost += SentenceCost; }
-                if (cost >= step.Cost) { return; }
-                said[open] = (p.Names[open], core.Length == 0 ? value : value.Replace(core, there.Said));
-                open = i + 1;
-                if (!final) { from = to + p.Fixed[i + 1].Length; }
-            }
-            step = new Step { Said = Phrase.Fill(p.Form, said), End = end, Cost = cost };
-        }
-
-        /// <summary>Puts a piece after what is there; <paramref name="apart"/>: in a language with spaces it gets one, and a capital after a sentence.</summary>
-        internal static void Append(StringBuilder sb, string piece, bool apart, string language)
-        {
-            if (piece.Length == 0) { return; }
-            if (apart && sb.Length > 0 && !Languages.IsCjk(language) && char.IsLetterOrDigit(piece[0]))
-            {
-                char before = sb[sb.Length - 1];
-                if (".!?".IndexOf(before) >= 0) { piece = Sentence(piece, language); }
-                if (".!?,;:".IndexOf(before) >= 0 || char.IsLetterOrDigit(before)) { sb.Append(' '); }
-            }
-            sb.Append(piece);
-        }
-
-        /// <summary>The text with a capital, in a language that has them.</summary>
-        internal static string Sentence(string text, string language) =>
-            string.IsNullOrEmpty(text) || Languages.IsCjk(language) || !char.IsLower(text[0]) ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         /// <summary>The literals of a language, made from the source's own texts of the keys that language (or its fallback) has.</summary>
-        private static Patterns Matcher(string language)
+        private static Patterns Matcher(string language, Set set)
         {
-            if (matchers.TryGetValue(language, out var all)) { return all; }
+            if (matchers.TryGetValue((language, set), out var all)) { return all; }
             all = new Patterns();
             foreach (var pair in Table(Languages.Source))
             {
-                if (!pair.Key.StartsWith(TextPrefix, StringComparison.OrdinalIgnoreCase)) { continue; }
+                bool line = pair.Key.StartsWith(LinePrefix, StringComparison.OrdinalIgnoreCase);
+                if (!line && !pair.Key.StartsWith(TextPrefix, StringComparison.OrdinalIgnoreCase) && (set == Set.Said || !pair.Key.StartsWith(LogPrefix, StringComparison.OrdinalIgnoreCase))) { continue; }
                 string form = Chain(language, pair.Key);
                 if (form == null) { continue; }
-                var p = Read(pair.Value, form);
+                var p = Read(pair.Value, form, line);
                 if (p.Names.Length > 0)
                 {
                     p.Weak = p.Words == 1 && p.Fixed.Sum(f => f.Length) < 2;
@@ -290,12 +186,12 @@ namespace CrewWorkPriorities
                 if (!all.Plain.TryGetValue(pair.Value[0], out var list)) { all.Plain[pair.Value[0]] = list = new List<Pattern>(); }
                 list.Add(p);
             }
-            matchers[language] = all;
+            matchers[(language, set)] = all;
             return all;
         }
 
-        /// <summary>A source text cut at its "[0]", "[1]"….</summary>
-        private static Pattern Read(string source, string form)
+        /// <summary>A source text cut at its "[0]", "[1]"… (a line of Texts/Lines: at its "[name]"…).</summary>
+        private static Pattern Read(string source, string form, bool line)
         {
             var parts = new List<string>();
             var names = new List<string>();
@@ -305,44 +201,20 @@ namespace CrewWorkPriorities
                 int close = source.IndexOf(']', at);
                 if (close < 0) { break; }
                 string name = source.Substring(at + 1, close - at - 1);
-                if (name.Length == 0 || !name.All(char.IsDigit)) { continue; }
+                if (name.Length == 0 || !name.All(n => char.IsDigit(n) || (line && n < 128 && char.IsLetter(n)))) { continue; }
                 parts.Add(source.Substring(from, at - from));
                 names.Add(name);
                 from = close + 1;
                 at = close;
             }
             parts.Add(source.Substring(from));
-            return new Pattern { Fixed = parts.ToArray(), Names = names.ToArray(), Form = form, Words = parts.Sum(p => p.Count(Phrase.IsIdeograph)) };
-        }
-
-        /// <summary>
-        /// Marks and spaces as the language writes them: in a language with spaces ordinary commas, colons and brackets for the
-        /// full-width ones, and one space where an empty value left two.
-        /// </summary>
-        internal static string Tidy(string text, string language)
-        {
-            if (string.IsNullOrEmpty(text) || Languages.IsCjk(language) || (text.IndexOfAny(wideMarks) < 0 && text.IndexOf("  ", StringComparison.Ordinal) < 0 && text.IndexOf(" .", StringComparison.Ordinal) < 0)) { return text ?? ""; }
-            var sb = new StringBuilder(text.Length + 8);
-            foreach (char c in text)
+            // The space beside a value goes with a Chinese name (Phrase.Fill): asked for without it, both are found.
+            if (line) { for (int i = 0; i < parts.Count; i++) { parts[i] = i == 0 ? parts[i].TrimEnd(' ') : i == parts.Count - 1 ? parts[i].TrimStart(' ') : parts[i].Trim(' '); } }
+            return new Pattern
             {
-                int at = Wide.IndexOf(c);
-                bool space = sb.Length > 0 && sb[sb.Length - 1] == ' ';
-                if (at < 0)
-                {
-                    // A mark that brought its space doesn't double one.
-                    if (c == ' ' && (space || (sb.Length > 0 && sb[sb.Length - 1] == '('))) { continue; }
-                    if ((c == ',' || c == '.' || c == '!' || c == ')') && space) { sb.Length--; }
-                    sb.Append(c);
-                    continue;
-                }
-                string mark = narrow[at];
-                if (space && mark[0] == ' ') { mark = mark.Substring(1); }
-                else if (space && ",.:;!?)".IndexOf(mark[0]) >= 0) { sb.Length--; }
-                sb.Append(mark);
-            }
-            return sb.ToString().TrimEnd(' ');
+                Fixed = parts.ToArray(), Names = names.ToArray(), Form = form, Words = parts.Sum(p => p.Count(Phrase.IsIdeograph)),
+                Probes = parts.Where(p => p.Any(Phrase.IsIdeograph)).Select(p => p.First(Phrase.IsIdeograph)).Take(3).ToArray(),
+            };
         }
-
-        private static readonly char[] wideMarks = Wide.ToCharArray();
     }
 }

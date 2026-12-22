@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-741 keys: Feature 299, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+741 keys: Feature 300, Ops 16, Value 377, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -717,7 +717,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Speech ownlines>` | Feature | true |  | now / 立即 | Per-patient lines | 每個病人各自算 | ownlines（2.20.7，預設 true）：原版「無法為 X 治療」每個病人各自算 crewhold（原版的識別碼不含名字，說過一次全船 2 分鐘對誰都不再說） |
 | `<Speech quiethold>` | Value | 45 | 1–3600 | now / 立即 | Noise line hold (s) | 雜訊台詞間隔（秒） |  |
 | `<Speech quietlines>` | Value | fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear |  | now / 立即 | Noise lines | 雜訊台詞 |  |
-| `<Speech language>` | Value | auto | auto, english, traditional chinese, simplified chinese | now / 立即 | Line language | 台詞語言 | language（2.21.0，預設 auto）：bot 台詞用的語言（2.23.1 起包括所有台詞）：auto 跟遊戲的語言，或 English、Traditional Chinese、Simplified Chinese |
+| `<Speech perplayer>` | Feature | true |  | now / 立即 | Each player in their own language | 每個人用自己的語言 | perplayer（2.24.0，預設 true）：每個玩家看到的台詞用他自己的語言：他在設定視窗最上面的 Language / 語言 選的（或在聊天打 !lang）， 沒選就跟他的遊戲語言。 |
 | `<Audit enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 稽核（2.21.3）：只讀，不改任何 bot 的行為。 |
 | `<Audit lines>` | Value | problems | problems, all, off | now / 立即 | Audit lines | 稽核印哪些 | lines：problems（只印異常和回合報告）／all（連計數也即時印）／off（只記錄，cwp_status 看得到） |
 
@@ -957,4 +957,5 @@ Always on; a settings file that names one is noted once per start and the key is
 | `<StationFixes sonarhide>` | 2.22.9 | 聲納看不到的不算 |
 | `<StationFixes stowfire>` | 2.22.9 | 燒的時候不收滅火器 |
 | `<Board claims>` | 2.22.9 | 2.20 的工作登記成租約 |
+| `<Speech language>` | own note | &lt;Speech language&gt; 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang） |
 | `<Dispatch margin>` | own note | 設定 Dispatch.margin 已退休（2.22.9 刪除了用它的舊損管派工，沒有作用，可以從設定檔刪掉） |

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.23.1: the lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+<!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <!-- App/Domains/OutsideDomain.cs -->
@@ -472,10 +472,14 @@
   <cwptext.a1ac986a>不用再待命</cwptext.a1ac986a>
   <cwptext.b1ae6a5c>待命（损管）</cwptext.b1ae6a5c>
   <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.03f852f9>下左</cwptext.03f852f9>
+  <cwptext.05fefac0>上左</cwptext.05fefac0>
   <cwptext.218c774c>下</cwptext.218c774c>
   <cwptext.2514b383>右</cwptext.2514b383>
   <cwptext.2ee5650c>左</cwptext.2ee5650c>
   <cwptext.438eeb69>上</cwptext.438eeb69>
+  <cwptext.4e2ca2da>下右</cwptext.4e2ca2da>
+  <cwptext.5419b907>上右</cwptext.5419b907>
   <cwptext.81cdb5c2>中</cwptext.81cdb5c2>
   <!-- Combat/Turrets/Gunnery.Watch.cs -->
   <cwptext.a90e91d7>停靠中</cwptext.a90e91d7>
@@ -1165,11 +1169,91 @@
   <!-- Hauling/Mining/Mining.cs -->
   <cwptext.db53bf3b>[0]附近 [1] 米内</cwptext.db53bf3b>
   <cwptext.fc132009>潜艇周围 [0] 米内</cwptext.fc132009>
+  <!-- Integrations/ArtifactsAndRuins/medical.xml -->
+  <cwptext.2ed2d4c9>样本血清：注射会直接造成献祭、异星感染（昏迷）或失声（10 秒内 +100），只用来做解药</cwptext.2ed2d4c9>
+  <cwptext.5356c03e>基因缺陷血清：造成不会自己退的基因缺陷（+25 到 +100），不是治疗</cwptext.5356c03e>
+  <cwptext.af5b8092>没有药；传送病：别再传送，会非常慢地自己退</cwptext.af5b8092>
+  <cwptext.e89096c2>不是治疗：扫描器对人没有作用；传送装置会把被使用的人传回潜艇并造成传送病</cwptext.e89096c2>
+  <!-- Integrations/Barotraumatic/medical.xml -->
+  <cwptext.9fd1a818>没有任何物品清得掉这种寄生虫；50 以下每秒自己退 0.1</cwptext.9fd1a818>
+  <!-- Integrations/DeepSeaWarfare/medical.xml -->
+  <cwptext.2b12e771>火药：物品误设成可以在健康界面使用，用在人身上会当场爆炸（半径 2.5 米烧伤 80、晕眩 6）</cwptext.2b12e771>
+  <!-- Integrations/EnhancedArmaments/medical.xml -->
+  <cwptext.e6003bd2>会烧人或感染的化学武器材料（标了 medical、可以在健康界面用），不是药</cwptext.e6003bd2>
+  <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.487a1388>没有药；头被附身要有人帮忙推开</cwptext.487a1388>
+  <cwptext.b66d3045>没有解药：约 3 分钟后完全不能动；75 以上会带来皮虫感染（用 calyxanide）</cwptext.b66d3045>
   <!-- Integrations/Neurotrauma/NtBridge.cs -->
   <cwptext.02fb2eab>Neurotrauma 还没登记这个人</cwptext.02fb2eab>
   <cwptext.0d38222f>例外：[0]</cwptext.0d38222f>
   <cwptext.ac62a0cd>Neurotrauma 没有 [0] 的程序</cwptext.ac62a0cd>
   <cwptext.c09dae34>Neurotrauma 的版本不同（找不到手术包的呼叫方式）</cwptext.c09dae34>
+  <!-- Integrations/Neurotrauma/medical.genes.xml -->
+  <cwptext.50a31147>污染的基因造成的：把那个基因从基因拼接器取下</cwptext.50a31147>
+  <!-- Integrations/Neurotrauma/medical.missions.xml -->
+  <cwptext.7d078fb1>临床试验药：注射后会依航程发作心脏、神经或出血副作用，由玩家决定给谁</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>只能送到目的地</cwptext.b2e4d5ab>
+  <!-- Integrations/Neurotrauma/medical.records.xml -->
+  <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
+  <!-- Integrations/Neurotrauma/medical.xml -->
+  <cwptext.015a3d7f>15 以下每秒自己退 0.05；15 到 20 卡住，25 以上会割破动脉</cwptext.015a3d7f>
+  <cwptext.0257d35c>止血，等自然恢复或输血</cwptext.0257d35c>
+  <cwptext.0711dcc5>解毒剂</cwptext.0711dcc5>
+  <cwptext.15df3ee1>颅骨、颈椎内固定</cwptext.15df3ee1>
+  <cwptext.17aeea53>烧伤清创</cwptext.17aeea53>
+  <cwptext.1af21ae5>50 以下自己会好；感染最快（每秒 强度/100），30 以上几分钟内就感染很重</cwptext.1af21ae5>
+  <cwptext.205dbdc3>伤口小时每秒自己退 0.1；50 以上可能败血症</cwptext.205dbdc3>
+  <cwptext.28b4a861>50 以下每秒自己退 0.05，50 以上不会好</cwptext.28b4a861>
+  <cwptext.2d41f35c>胸腔引流</cwptext.2d41f35c>
+  <cwptext.3d95c89d>自己会好；感染比割伤快（每秒 强度/150）</cwptext.3d95c89d>
+  <cwptext.441bf441>撑开</cwptext.441bf441>
+  <cwptext.4cc33cbe>抽血会让被抽的人失血</cwptext.4cc33cbe>
+  <cwptext.4e1d6587>摘除器官：bot 不做</cwptext.4e1d6587>
+  <cwptext.4efd96cf>移植</cwptext.4efd96cf>
+  <cwptext.57d44003>深部清创</cwptext.57d44003>
+  <cwptext.589261c7>截肢</cwptext.589261c7>
+  <cwptext.5ec1f1e6>12 以上开刀缝合</cwptext.5ec1f1e6>
+  <cwptext.640617b4>骨内固定</cwptext.640617b4>
+  <cwptext.67766f9b>没有药：约 10 秒自己停；处理原因（辐射病、酸硷中毒、中风、戒断）</cwptext.67766f9b>
+  <cwptext.6f09a24a>取异物</cwptext.6f09a24a>
+  <cwptext.738dd943>开刀后缝合</cwptext.738dd943>
+  <cwptext.7e9d66c2>止血</cwptext.7e9d66c2>
+  <cwptext.7ff04ec9>器官已经摘除，只能移植（bot 不做）</cwptext.7ff04ec9>
+  <cwptext.82f4f157>器官衰竭，只能开刀移植（bot 不做）</cwptext.82f4f157>
+  <cwptext.8b6e8dfb>四肢骨内固定</cwptext.8b6e8dfb>
+  <cwptext.8d639273>肋骨内固定</cwptext.8d639273>
+  <cwptext.9085504d>内出血缝合</cwptext.9085504d>
+  <cwptext.98822df0>止痛后用扳手复位</cwptext.98822df0>
+  <cwptext.9b05984a>钻骨</cwptext.9b05984a>
+  <cwptext.9b3547e2>每秒自己止 0.1；失血超过 20 就止血（单一部位出血超过 80 时，NT 2.1.0 每次更新都会变成动脉出血）</cwptext.9b3547e2>
+  <cwptext.9d716da1>脊髓植入</cwptext.9d716da1>
+  <cwptext.abe305c0>开刀后引流</cwptext.abe305c0>
+  <cwptext.ac73e0ed>会输血反应（100）与精神病（Neurotrauma 2.0.14 起它不再让失血变重，但反应本身就够致命）</cwptext.ac73e0ed>
+  <cwptext.ad78c322>6 以下自己会退（一次约 80 秒），这段时间可能昏迷、癫痫；不要打链激酶</cwptext.ad78c322>
+  <cwptext.af86b8d2>动脉修补</cwptext.af86b8d2>
+  <cwptext.afa4d417>15 以下会自己慢慢退；要处理的是原因（败血症、止血带）</cwptext.afa4d417>
+  <cwptext.b5be38eb>每秒自己退 0.0125，冰敷加快</cwptext.b5be38eb>
+  <cwptext.b7ba031b>主动脉修补</cwptext.b7ba031b>
+  <cwptext.b901bd8b>电击（aed）</cwptext.b901bd8b>
+  <cwptext.bc940bc8>没有药：每秒自己退 0.5（酸硷中毒 20 以上、心脏 30 或肺 40 以上的损伤、缺氧时只退 0.2）；处理原因，40 以上可能心跳停止</cwptext.bc940bc8>
+  <cwptext.bd8701df>50 以下自己会好；超过 20 时伤口感染会累积</cwptext.bd8701df>
+  <cwptext.bdb7b020>切开</cwptext.bdb7b020>
+  <cwptext.c34780db>引流</cwptext.c34780db>
+  <cwptext.c399f64a>颈动脉修补</cwptext.c399f64a>
+  <cwptext.c88317cb>清洗腹腔</cwptext.c88317cb>
+  <cwptext.d13ce083>腹腔清洗</cwptext.d13ce083>
+  <cwptext.d7d1e109>15 以上不会再退，只能截肢（bot 不做）</cwptext.d7d1e109>
+  <cwptext.db59c748>中风开颅止血</cwptext.db59c748>
+  <cwptext.ddacd5d2>截肢（头部也锯得下去）：bot 不做</cwptext.ddacd5d2>
+  <cwptext.e18ad9e4>皮虫净（calyxanide）</cwptext.e18ad9e4>
+  <cwptext.e36c3762>放到病床旁（每秒 −2）</cwptext.e36c3762>
+  <cwptext.e5c6a481>心包引流</cwptext.e5c6a481>
+  <cwptext.e8c286c0>累积到 6 以上要开颅（头部开刀撑开后缝合）</cwptext.e8c286c0>
+  <cwptext.ea0b8296>在停滞袋里：病情暂停，打药、电击都是浪费，先送到能治疗的地方</cwptext.ea0b8296>
+  <cwptext.ec1fb92b>头部上止血带会致命</cwptext.ec1fb92b>
+  <cwptext.f686a8c1>躯干上止血带没有效果，白白用掉</cwptext.f686a8c1>
+  <cwptext.f94f4bc7>开刀打骨钉</cwptext.f94f4bc7>
+  <cwptext.fdc5f94d>清创</cwptext.fdc5f94d>
   <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
   <cwptext.3f7c9b6c>东西在的柜子打不开</cwptext.3f7c9b6c>
   <cwptext.4901ccae>手上或身上不方便</cwptext.4901ccae>
@@ -1615,7 +1699,7 @@
   <cwptext.7760ae76>没有人能补</cwptext.7760ae76>
   <cwptext.82f5790a>医护做不出：建议购买</cwptext.82f5790a>
   <cwptext.8741c149>材料够做 [0]</cwptext.8741c149>
-  <cwptext.96591e40>收纳满了：卖掉或拆掉多的（见 [CWP 收纳]）</cwptext.96591e40>
+  <cwptext.96591e40>收纳满了：卖掉或拆掉多的（见 [CWP 收納]）</cwptext.96591e40>
   <cwptext.994efa47>船上补不到也做不出：建议购买</cwptext.994efa47>
   <cwptext.a1a2c121>炮弹库存去装</cwptext.a1a2c121>
   <cwptext.a3ad3167>在家照计画做</cwptext.a3ad3167>
@@ -2514,6 +2598,7 @@
   <cwptext.1088325f>玩家走远了，放回去</cwptext.1088325f>
   <cwptext.e0f55c5d>[0]，放回去</cwptext.e0f55c5d>
   <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.4796e38f>!拿 [0]</cwptext.4796e38f>
   <cwptext.76029967>没有东西</cwptext.76029967>
   <cwptext.7dccb822>送了一部分</cwptext.7dccb822>
   <cwptext.bcb94302>做好的找不到</cwptext.bcb94302>
@@ -2593,4 +2678,6 @@
   <cwptext.db1aa080>会用到留给救命库存的材料（之后再补）</cwptext.db1aa080>
   <!-- Work/StockTargets/StockTargets.Sea.cs -->
   <cwptext.76dd5294>空罐 [0] 个，[1] 可回收</cwptext.76dd5294>
+  <!-- medical.xml -->
+  <cwptext.df33a842>截肢的创伤：10 以下每秒自己退 0.5；处理出血与止痛</cwptext.df33a842>
 </infotexts>

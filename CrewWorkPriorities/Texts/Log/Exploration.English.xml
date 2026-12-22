@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwplog.50263e8c>harmful</cwplog.50263e8c>
+  <cwplog.51dcd810>, has radiation sickness [0] already</cwplog.51dcd810>
+  <cwplog.69b2873d>[0] stays out of reach of [1] ([2] isn't urgent[3]) → doesn't go this time</cwplog.69b2873d>
+  <cwplog.6bc1bc84>[0] is within reach of [1] ([2], radiation sickness [3]) → leaves first</cwplog.6bc1bc84>
+  <cwplog.6cd549d9>critical repairs</cwplog.6cd549d9>
+  <cwplog.80ea12a5>Found a source of [0]: [2] in [1] ([3] within [4] m, [5] +[6]/s; the item's effect: within [7] m every second [8] +[9][10])</cwplog.80ea12a5>
+  <cwplog.9e10eaa0>; [0] would shield it</cwplog.9e10eaa0>
+  <cwplog.aa0e1354>[0] reports: [1]</cwplog.aa0e1354>
+  <cwplog.ccb8ab47>rescue</cwplog.ccb8ab47>
+  <cwplog.df2c28ea>escape</cwplog.df2c28ea>
+  <cwplog.e9abac00>[0] gets radiation sickness +[2]/s in [1], no source found → keeping [3] m away from here for [4] s</cwplog.e9abac00>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwplog.0d546367>[0] is in [1] → backs off to [2]</cwplog.0d546367>
+  <cwplog.1044427e>[0] has no other way[1] → goes through ([2])</cwplog.1044427e>
+  <cwplog.7988b519>[0] stops in [1]: [2] [3] ahead</cwplog.7988b519>
+  <cwplog.7f20198b>[0] goes through the reach of [1]: [2]</cwplog.7f20198b>
+  <cwplog.85729598>, nearly out of oxygen</cwplog.85729598>
+  <cwplog.ca22ffd9>[0] stops at depth [1]: the suit only takes [2]</cwplog.ca22ffd9>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwplog.14d3f8b8>[0] found [2] in [1] ([3] m)</cwplog.14d3f8b8>
+  <cwplog.511b195e>[0] got hurt in [1] ([2] +[3], no enemy nearby) → keeping [4] m away from here for [5] s</cwplog.511b195e>
+  <!-- Exploration/Hazards/Hazards.cs -->
+  <cwplog.3ece615c>environmental hazards</cwplog.3ece615c>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwplog.063318d1>automatic hazard avoidance</cwplog.063318d1>
+  <cwplog.91edec44>[0] touched something harmful ([1]) → swims away</cwplog.91edec44>
+  <cwplog.a8561466>[0] was hurt by [1] outside[2] → place remembered, everyone goes around it for [3] minutes</cwplog.a8561466>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwplog.48cc1668>exploration work</cwplog.48cc1668>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwplog.dd068ecd>resupply and retreat</cwplog.dd068ecd>
+  <!-- Exploration/Travel/Travel.cs -->
+  <cwplog.b22aea6b>moving between sites</cwplog.b22aea6b>
+</infotexts>

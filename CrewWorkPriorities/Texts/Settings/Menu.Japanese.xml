@@ -90,4 +90,7 @@
   <cwpmenu.bind.nosend>LuaCsのネットワーク機能に、メッセージを送信するメソッドがありません</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>初期化に失敗しました：[why]</cwpmenu.bind.exception>
   <cwpmenu.choices.note>ここはあなたが決める項目です。初期値ではすべて以前のままです。買い物：!buy と入力した人のお金から先に使い、足りない分は乗組員の銀行口座から出します。毎回確認します。手術：事前に確認される方が安心ですが、返事がなければ手術は行わず、けがが悪化することがあります。配線：手間は省けますが、電線はまっすぐ引かれ、対象は電線が1本もない機器だけです。</cwpmenu.choices.note>
+  <cwpmenu.language.auto>自動（ゲームの言語：[name]）</cwpmenu.language.auto>
+  <cwpmenu.language.note>あなただけの設定です。すぐに反映されます</cwpmenu.language.note>
+  <cwpmenu.language.tip>このウィンドウ、乗組員があなたに話すセリフ、このPCのF3コンソールとログファイルにこの言語を使います。CWPのウィンドウがないプレイヤーは、チャットで !lang と入力できます。</cwpmenu.language.tip>
 </infotexts>

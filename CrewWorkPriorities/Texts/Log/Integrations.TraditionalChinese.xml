@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs -->
+  <cwplog.deff3294>Home &amp; Harbor：找不到研究紀錄（版本不同？），哨站用電的購買建議不檢查研究</cwplog.deff3294>
+  <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Facts.cs -->
+  <cwplog.cfa8dcf8>整合 [0]</cwplog.cfa8dcf8>
+  <!-- Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs -->
+  <cwplog.4c7711c4>Home &amp; Harbor 的通風口蟲巢讀不到（DLC 改版了？）：bot 不清蟲巢，也不為蟲巢打掃</cwplog.4c7711c4>
+  <!-- Integrations/Integrations.cs -->
+  <cwplog.9dbf0c6e>整合</cwplog.9dbf0c6e>
+  <!-- Integrations/Neurotrauma/NeurotraumaCare.cs -->
+  <cwplog.1d6a2c23>Neurotrauma 急救</cwplog.1d6a2c23>
+  <cwplog.d57d5ee0>Neurotrauma 關掉了原版 bot 的急救；CWP 管理的 bot 照常急救（&lt;Neurotrauma bots="false"&gt; 可關）</cwplog.d57d5ee0>
+</infotexts>

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwplog.3b54c445>, foam grenades</cwplog.3b54c445>
+  <cwplog.44d6bfcf>Emergency: [0] → [1][2]</cwplog.44d6bfcf>
+  <cwplog.979fbb69>good tools allowed ([0])</cwplog.979fbb69>
+  <cwplog.f486a158>no good tools set</cwplog.f486a158>
+  <!-- DamageControl/Assessment/DamageControl.Ledger.cs -->
+  <cwplog.0dd7a12d>around [0] air for [1]</cwplog.0dd7a12d>
+  <cwplog.5af1f3a0>the whole sub is too heavy already</cwplog.5af1f3a0>
+  <cwplog.7fbfbb96>the whole sub too heavy in [0]</cwplog.7fbfbb96>
+  <cwplog.8667d2cf>[0] flooded [1]</cwplog.8667d2cf>
+  <cwplog.967e5977>the whole sub at crush depth in [0]</cwplog.967e5977>
+  <cwplog.d1c7d422>not enough air around [0]</cwplog.d1c7d422>
+  <cwplog.fddc0b5d>the whole sub is at crush depth</cwplog.fddc0b5d>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwplog.044c17fe>Power cut: [0] broken, [1] pumps or oxygen generators without power → these boxes first (other broken ones wait)</cwplog.044c17fe>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwplog.0fa440db>the last one</cwplog.0fa440db>
+  <cwplog.7d208294>, keeps the temperature range of [0] (best [1]–[2])</cwplog.7d208294>
+  <cwplog.a0ed08a7>[0][1] and no player at the controls → [2] takes over (clears "used by a player" only[3])</cwplog.a0ed08a7>
+  <!-- DamageControl/Assessment/DamageControl.Starved.cs -->
+  <cwplog.034e7b81>has power</cwplog.034e7b81>
+  <cwplog.1366acd5>the reactor isn't generating</cwplog.1366acd5>
+  <cwplog.31eb2889>no power connector</cwplog.31eb2889>
+  <cwplog.3cdb4bf3>overloaded</cwplog.3cdb4bf3>
+  <cwplog.3e25cede>the source stopped</cwplog.3e25cede>
+  <cwplog.4500b024>the source puts nothing out</cwplog.4500b024>
+  <cwplog.5af077b6>[0], supply [1] kW</cwplog.5af077b6>
+  <cwplog.5f499a58>the wiring is too long, not followed to its end</cwplog.5f499a58>
+  <cwplog.6674795d>load [0] &gt; supply [1] kW</cwplog.6674795d>
+  <cwplog.93b57ae6>connected to no power source</cwplog.93b57ae6>
+  <cwplog.9d439402>load [0], supply [1] kW</cwplog.9d439402>
+  <cwplog.ab0a4c3a>[0] ([1]) without power for [2] s: cause [3][4]</cwplog.ab0a4c3a>
+  <cwplog.bca9a268>no source</cwplog.bca9a268>
+  <cwplog.d2e63b2a>power within reach, nothing broken or open on the way</cwplog.d2e63b2a>
+  <cwplog.d52ceedb>the battery is flat</cwplog.d52ceedb>
+  <cwplog.d9be555a>switched off (on purpose)</cwplog.d9be555a>
+  <cwplog.df4304dc>broken line</cwplog.df4304dc>
+  <cwplog.df439373>relay open</cwplog.df439373>
+  <!-- DamageControl/Assessment/DamageControl.StarvedWalk.cs -->
+  <cwplog.54921618>[0] controlled by [1], in [2]</cwplog.54921618>
+  <cwplog.5eedcebf>[0] broken, in [1]</cwplog.5eedcebf>
+  <cwplog.787af518>[0], in [1]</cwplog.787af518>
+  <cwplog.8909c3ac>[0] tripped, in [1]</cwplog.8909c3ac>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwplog.229e0167> → people in the room, counts as saving lives</cwplog.229e0167>
+  <cwplog.447b5468> → nobody there, ordinary work (the sub first)</cwplog.447b5468>
+  <cwplog.7339a841>Station: [0] ([1] leaks, [2] rooms more than half flooded)[3] | the sub's damage control isn't affected</cwplog.7339a841>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwplog.5ad8f5d4>Flooding ([0] leaks, [1] of [2] rooms more than half full) → everyone suits up first, then repairs go on in the water</cwplog.5ad8f5d4>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwplog.0148e70d>[0], [1] lives</cwplog.0148e70d>
+  <cwplog.1f175065>[0] people run out of air in [1] s</cwplog.1f175065>
+  <cwplog.86b870ce>[0] has no power (broken line: [1] [2]%) → [3] goes to fix it ([4])</cwplog.86b870ce>
+  <cwplog.ee52d725>[0] fixed it ([1]; [2] should have power now)</cwplog.ee52d725>
+  <!-- DamageControl/Dispatch/Dispatch.AirNeed.cs -->
+  <cwplog.137b2f88>The air is running out ([0]), [1] [2]: nobody sent (by: air need)</cwplog.137b2f88>
+  <cwplog.28db9977>broken (0%)</cwplog.28db9977>
+  <cwplog.2c4598a9>no power ([0])</cwplog.2c4598a9>
+  <cwplog.3fa3c80a>broken, but under water and has to be pumped dry first</cwplog.3fa3c80a>
+  <cwplog.5c1ca9a6>[0] has no power ([1] gives none)</cwplog.5c1ca9a6>
+  <cwplog.5f0767ee>The air is running out ([0]), [1] → damage control sends someone (by: air need)</cwplog.5f0767ee>
+  <cwplog.7d1f47c2>worn ([0]%, output about [1]%)</cwplog.7d1f47c2>
+  <cwplog.81d567f5>broken, but not one of the vital devices</cwplog.81d567f5>
+  <cwplog.b1f6a4a7>broken, but nobody has noticed</cwplog.b1f6a4a7>
+  <cwplog.e0f72222>no power (cause not found yet)</cwplog.e0f72222>
+  <!-- DamageControl/Dispatch/Dispatch.PowerFeed.cs -->
+  <cwplog.04e90975>only reported (the reactor is broken, repairs are damage control's)</cwplog.04e90975>
+  <cwplog.1319b962>passed to the reactor keeper to power up</cwplog.1319b962>
+  <cwplog.151cbe9a>only reported (the reactor keeper is off)</cwplog.151cbe9a>
+  <cwplog.183e0c00>battery empty → waits to be charged (when the reactor has some to spare)</cwplog.183e0c00>
+  <cwplog.1aa4e476>only reported (no way to a source, needs wiring)</cwplog.1aa4e476>
+  <cwplog.2200c473>[0] has no fuel → passed to refuelling (from stock)</cwplog.2200c473>
+  <cwplog.29012de8>[0] ([1]) without power ([2][3]) → [4]</cwplog.29012de8>
+  <cwplog.3022e8bf>only reported (the reactor is off or run by a circuit)</cwplog.3022e8bf>
+  <cwplog.47139384>[0] is off → asks a player, isn't switched on</cwplog.47139384>
+  <cwplog.5d2d69bd>sends someone to repair [0] (work board)</cwplog.5d2d69bd>
+  <cwplog.60221bd1>passed to the reactor keeper to set it back to automatic (it follows the load)</cwplog.60221bd1>
+  <cwplog.ac7affeb>only reported (not powered by the reactor)</cwplog.ac7affeb>
+  <cwplog.acbc5193>Self-check: someone tends to missing power (powerfeed) is on but the diagnosis (starvedwhy) is off → broken lines aren't fixed, relays not asked about, stopped sources not passed on; only batteries are charged</cwplog.acbc5193>
+  <cwplog.bc8ef455>only reported (a player set it by hand last, left alone)</cwplog.bc8ef455>
+  <cwplog.c8cf7e1c>only reported (not broken, may have tripped)</cwplog.c8cf7e1c>
+  <cwplog.dbff8392>only reported (players run the station's reactor)</cwplog.dbff8392>
+  <cwplog.dfaa981f>only reported</cwplog.dfaa981f>
+  <cwplog.ee160f65>damage control already sent someone to repair [0]</cwplog.ee160f65>
+  <cwplog.f5273ad7>only reported (the reactor has no fuel and there are no rods aboard)</cwplog.f5273ad7>
+  <cwplog.fd55e13e>only reported (the reactor is on automatic already)</cwplog.fd55e13e>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwplog.59e98379>damage control dispatch</cwplog.59e98379>
+  <cwplog.f2d6c6e2>Assignment: left to vanilla (the work board is off or in shadow mode, or damage control is vanilla's this round)</cwplog.f2d6c6e2>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwplog.16572df8>no way to [0]#[1] ([2])</cwplog.16572df8>
+  <cwplog.5dc6fdf1>the switch is within the fire now</cwplog.5dc6fdf1>
+  <cwplog.ac4ac02b>pressed [0] times and it never closed</cwplog.ac4ac02b>
+  <cwplog.e12406ed>pressed [0] times and it never opened</cwplog.e12406ed>
+  <cwplog.f4f7a55c>the door doesn't take the write: [0]</cwplog.f4f7a55c>
+  <cwplog.fc979758>there, but still can't press it</cwplog.fc979758>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwplog.a281e517>[0] didn't shut [1]: [2] (nobody sent again for [3] s)</cwplog.a281e517>
+  <!-- DamageControl/Doors/DoorControl.Fire.cs -->
+  <cwplog.219ebede>[0] (doing [1])</cwplog.219ebede>
+  <cwplog.3ca53ea0>[0] was opened again after it was shut ([1]) → shut again in [2] s</cwplog.3ca53ea0>
+  <cwplog.5ac38d5e>someone unknown</cwplog.5ac38d5e>
+  <cwplog.d783e1f2>Door shut on the fire: [0] was opened again ([1]) → shut again in [2] s</cwplog.d783e1f2>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwplog.ae49f3c8>Door shut on the fire: the fire in [0] can't be beaten and nobody is in it → [1] goes to shut [2] (button [3])</cwplog.ae49f3c8>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwplog.29eb3ece>have to come through here</cwplog.29eb3ece>
+  <cwplog.3e24e5e6>[0]'s door job is withdrawn: [1] [2] ([3] stays open)</cwplog.3e24e5e6>
+  <cwplog.480dd0c4>are still in the flooding part</cwplog.480dd0c4>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwplog.bf564d0a>Ending the job of [0] failed ([1])</cwplog.bf564d0a>
+  <cwplog.c7835110> ← [0] wants it [1] ([2] [3])</cwplog.c7835110>
+  <!-- DamageControl/Fire/AIObjectiveLeaveFire.cs -->
+  <cwplog.4d6137cc>[0] can't take going back into [1] (out cold in about [2] s, in and out takes [3] s) → stays safe, the order [4] waits</cwplog.4d6137cc>
+  <cwplog.9edb40b3>[0]'s way to [1] stopped in the fire for [2] s (vanilla's walk gives up after 3 s) → another room</cwplog.9edb40b3>
+  <cwplog.e4b9b3fa>[0] can take it now, or the fire is out → back to the order [1]</cwplog.e4b9b3fa>
+  <cwplog.f98c4d9d>[0] finds no way to [1] → vanilla looks for a safe place for [2] s</cwplog.f98c4d9d>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwplog.5903bd3c>[0] didn't put it there ([1][2]) → again in [3] s</cwplog.5903bd3c>
+  <cwplog.5e6b3ddd>every bracket has a good extinguisher</cwplog.5e6b3ddd>
+  <cwplog.96a0393d>, someone else took that one</cwplog.96a0393d>
+  <cwplog.b85c076d>extinguisher upkeep</cwplog.b85c076d>
+  <cwplog.e95ac7fe>, kept doing other things, the lease ran out</cwplog.e95ac7fe>
+  <cwplog.f78befed>Check after the fire: [0]</cwplog.f78befed>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwplog.a2b64e51>[0] person [1]: nobody can go ([2])</cwplog.a2b64e51>
+  <cwplog.b3e9207a>cause unknown</cwplog.b3e9207a>
+  <!-- DamageControl/Fire/FireFighting.Clock.cs -->
+  <cwplog.93b385dd>[0] fire [1] px wide, stand-in clock [2] s ([3])</cwplog.93b385dd>
+  <cwplog.b15c7f43>[0], capped</cwplog.b15c7f43>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwplog.f2942237>Fire: [0] ([1]px) → fire team [2]/[3] ([4] good extinguishers): [5]</cwplog.f2942237>
+  <!-- DamageControl/Fire/FireSafety.Contain.cs -->
+  <cwplog.1d12f650>Containing [0]: [1] leaves the compartment first (to [2])</cwplog.1d12f650>
+  <!-- DamageControl/Fire/FireSafety.Reactor.cs -->
+  <cwplog.14347d8f>[0] just got out of the fire, stays away from the controls until it's smaller</cwplog.14347d8f>
+  <cwplog.1bf407fc>[0] has touched it already, waiting for the automatic control</cwplog.1bf407fc>
+  <cwplog.20572d7d>doesn't go (waits for a smaller fire or someone else)</cwplog.20572d7d>
+  <cwplog.2c4baf1c>The reactor controls are outside the flames; [0] has to go through fire for about [1] s and can take about [2] s → [3]</cwplog.2c4baf1c>
+  <cwplog.3fc91147>melts down in about [0] s, </cwplog.3fc91147>
+  <cwplog.4c2d544c>The reactor controls are in the flames ([0]px) → [1]</cwplog.4c2d544c>
+  <cwplog.5c04ae38>goes through to run it</cwplog.5c04ae38>
+  <cwplog.8ad74cef>runs it when the fire is out</cwplog.8ad74cef>
+  <cwplog.aeb128c7>[0]someone at the controls brings it back in about [1] s, [2] stays there (can take about [3] s, [4] s in and out)</cwplog.aeb128c7>
+  <cwplog.c2f8bc3d>[0][1] is too late or can't take it (about [2] s at the controls, can take about [3] s) → doesn't go</cwplog.c2f8bc3d>
+  <cwplog.f07c99c3>on automatic control already, [0] doesn't have to touch it</cwplog.f07c99c3>
+  <cwplog.fa4c2235>[0][1] sets it to automatic (fire about [2]px by then, can take about [3] s, [4] s in and out)</cwplog.fa4c2235>
+  <!-- DamageControl/Fire/FireSafety.Verdict.cs -->
+  <cwplog.1313d717>not enough left in the extinguishers (about [0] s)</cwplog.1313d717>
+  <cwplog.2c249776>[0]: [1] sprayed for [2] s and it doesn't get smaller ([3]px/s) → up to [4] people ([5] at most)</cwplog.2c249776>
+  <cwplog.8cf389c2>[0]: fire [1]px in [2] patches, [3] → can't be beaten, everyone out of the compartment, then the doors are shut on it</cwplog.8cf389c2>
+  <cwplog.94c22870>nobody can get there safely</cwplog.94c22870>
+  <!-- DamageControl/Fire/FireSafety.Watch.cs -->
+  <cwplog.1801de39>the fire in [0] is growing and gets here within [1] s → pulling back</cwplog.1801de39>
+  <cwplog.d48533d1>vanilla's search for safety was leading them into the fire (in it in [0] s, not through within [1] s) → CWP leads them out</cwplog.d48533d1>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwplog.36115619>[0] in the flames for [1] s ([2], fire [3]px, burns [4]/s, out cold in about [5] s, [6] s to get out) → backs out[7]</cwplog.36115619>
+  <cwplog.9fe51014>[0] is in the flames and still will be in [1] s ([2], fire [3]px) → out now, not in [4] s</cwplog.9fe51014>
+  <cwplog.ced41709>fire scene safety</cwplog.ced41709>
+  <cwplog.fc4b2bd9> (can't take it)</cwplog.fc4b2bd9>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwplog.34c3a234> (getting it first)</cwplog.34c3a234>
+  <cwplog.39c03ecd>Foam grenade: [0][1] → a leak in [2] nobody can reach (neither the welder nor the water)</cwplog.39c03ecd>
+  <cwplog.a76dfd0e>Foam grenade: [0][1] → [3] leaks near [2]</cwplog.a76dfd0e>
+  <cwplog.eeea2fbc>foam grenade</cwplog.eeea2fbc>
+  <!-- DamageControl/Pressure/PressureDoors.Compartments.cs -->
+  <cwplog.0d0bbc22>, doors that keep it dry are only shut on what's flooded already (no doorhorizon forecast)</cwplog.0d0bbc22>
+  <cwplog.51f19af0>The suit routes (&lt;SuitRun enabled&gt;) are off, no pressure forecast → [0]</cwplog.51f19af0>
+  <cwplog.82fed691>nobody gets out early[0]</cwplog.82fed691>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwplog.54429a1d>closing doors on evacuation</cwplog.54429a1d>
+  <cwplog.92206efe>[0] is clear → shut the door to keep it dry: [1] ([2] people on the dry side, [3] lives on the sub) → [4]</cwplog.92206efe>
+  <cwplog.d7bb2186>[0] shut [1] (keeping it dry)</cwplog.d7bb2186>
+  <!-- DamageControl/Pressure/PressureDoors.Players.cs -->
+  <cwplog.e582a993>[0] isn't shut: the player [1] is still on the wet side → only calls out</cwplog.e582a993>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwplog.05642df8>[0] waited over [2] s for [1] to leave the doorway → [3]</cwplog.05642df8>
+  <cwplog.06e95369>[0] stays open: [1] [2]</cwplog.06e95369>
+  <cwplog.0be57690>player [0]</cwplog.0be57690>
+  <cwplog.72009c0e>the compartment rule doesn't shut it now (not enough water), stays open</cwplog.72009c0e>
+  <cwplog.854efe0b>passing</cwplog.854efe0b>
+  <cwplog.aa70501a>[0] isn't shut: the player [1] is in that part, at the door or just used it</cwplog.aa70501a>
+  <cwplog.b5d6ef7b>coming out</cwplog.b5d6ef7b>
+  <cwplog.b8477032>left to the compartment rule</cwplog.b8477032>
+  <!-- DamageControl/Reactor/AIObjectiveFuelWatch.cs -->
+  <cwplog.ecf47b45>called to something else</cwplog.ecf47b45>
+  <!-- DamageControl/Reactor/AIObjectiveLeaveBlast.cs -->
+  <cwplog.74b08e3f>[0] couldn't take going through the fire to [1] and was brought back → not through fire for [2] s</cwplog.74b08e3f>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwplog.2757cdd5>even with someone at the controls it takes about [0] s to come back in range</cwplog.2757cdd5>
+  <cwplog.37ae6ab4>automatic control</cwplog.37ae6ab4>
+  <cwplog.47475887>, getting out</cwplog.47475887>
+  <cwplog.7e3bcb54>[0] [1] (doesn't have to leave),</cwplog.7e3bcb54>
+  <cwplog.821e9a37>[0] is within the blast of [1] ([2]px, [3]), meltdown in about [4] s → gets out[5]</cwplog.821e9a37>
+  <cwplog.8853766f>[0]: [1] for [2] s, fission rate [3]→[4], temperature [5]→[6], [7]</cwplog.8853766f>
+  <cwplog.88a1ef6d>fission rate and temperature don't come down after using the controls</cwplog.88a1ef6d>
+  <cwplog.9a1b0bf4>at the controls</cwplog.9a1b0bf4>
+  <cwplog.af527967>it doesn't come down</cwplog.af527967>
+  <cwplog.b5aa825c> (the way out is through fire, leaving while it's still possible)</cwplog.b5aa825c>
+  <cwplog.b744a449> (automatic control)</cwplog.b744a449>
+  <cwplog.bc5fc8f7>on the way to the controls</cwplog.bc5fc8f7>
+  <cwplog.c84a7056> → looking again at whether it can be saved</cwplog.c84a7056>
+  <cwplog.cf52d697>meltdown evacuation</cwplog.cf52d697>
+  <cwplog.d7394e0e>[0] melts down in about [1] s and nobody can safely save it now ([2] to take over[3]) → those within the blast leave as their way out demands</cwplog.d7394e0e>
+  <cwplog.e08ce5f1>[0] melts down in about [1] s → [2] can bring it back in time (about [3] s by hand); except for [4], everyone in range leaves as their way out demands (not if it comes back)</cwplog.e08ce5f1>
+  <cwplog.e2dce3d3>It came down again[0]</cwplog.e2dce3d3>
+  <cwplog.e37526ad>[0] melts down in about [1] s → [2] brings it back in time (about [3] s, nobody needed); [4]everyone else in range leaves as their way out demands (not if it comes back)</cwplog.e37526ad>
+  <cwplog.f83144fe>[0]@[1] melts down in about [2] s and can't be saved ([3]) → everyone within the blast of [4]px (plus [5]) leaves</cwplog.f83144fe>
+  <!-- DamageControl/Reactor/ReactorFuel.Errand.cs -->
+  <cwplog.6843d9c1>fuel management</cwplog.6843d9c1>
+  <!-- DamageControl/Reactor/ReactorFuel.Job.cs -->
+  <cwplog.46e8430a>over [0] s</cwplog.46e8430a>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerReport.cs -->
+  <cwplog.0ae773c6>; a player set it by hand last, not overridden</cwplog.0ae773c6>
+  <cwplog.29afbbaf>[0]: keeper [1]: [2] → [3] (sub, [4] lives)[5]</cwplog.29afbbaf>
+  <cwplog.cd9582ca>[0]: one keeper: [1] ([2])</cwplog.cd9582ca>
+  <cwplog.e5514a19>[0]: one keeper: [1] ([2]) | [3] → hands over (reactor set to automatic)</cwplog.e5514a19>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwplog.d32d8bce>[0]: the keeper [1] sets it back to automatic (no player set it by hand)</cwplog.d32d8bce>
+  <!-- DamageControl/Recovery/Recovery.cs -->
+  <cwplog.7884b560>finishing [0]</cwplog.7884b560>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwplog.7c8bae94>[0] gives up welding the leak in [1] from outside: [2][3]</cwplog.7c8bae94>
+  <cwplog.837ee2f3> → back to the sub</cwplog.837ee2f3>
+  <cwplog.f877188f>[0] didn't go (the leak in [1]): [2]</cwplog.f877188f>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwplog.702a2b5d>repair rules</cwplog.702a2b5d>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwplog.7c5ffbb8>[0] → the leak in [1] ([2]px off the floor, out of reach from inside): suits up and welds from outside</cwplog.7c5ffbb8>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwplog.060d0e9d>There's [1] by the leak in [0] → nobody goes to patch it while it lasts</cwplog.060d0e9d>
+  <cwplog.0dca5356>out of reach</cwplog.0dca5356>
+  <cwplog.1bc98e36>[0]: the leak in [1] is [2] ([3]px off the floor, aim [4]px high, distance [5]px, beam reach [6]px, vanilla's test [7]px, water [8]px, [9]) → [10][11]</cwplog.1bc98e36>
+  <cwplog.42001da8>sends someone in a suit to weld from outside</cwplog.42001da8>
+  <cwplog.5d6cdb0e>throws a foam grenade (emergency)</cwplog.5d6cdb0e>
+  <cwplog.7525594a>The leak in [0] ([1]px off the floor): [2]</cwplog.7525594a>
+  <cwplog.76224926>waits for the water: at [0]px someone swims up and welds (about [1] s), nobody waits there until then</cwplog.76224926>
+  <cwplog.76f58542>the beam is on it without progress</cwplog.76f58542>
+  <cwplog.b065a4a7>under orders, does it;</cwplog.b065a4a7>
+  <cwplog.cae8e884>can't be fixed from inside, left by everyone ([0])</cwplog.cae8e884>
+  <cwplog.d67f90dd>in the wall</cwplog.d67f90dd>
+  <cwplog.ff7be525>in the floor or ceiling</cwplog.ff7be525>
+  <!-- DamageControl/Repairs/WeldReach.cs -->
+  <cwplog.13403580>weld from the floor</cwplog.13403580>
+  <cwplog.2c5f6a65>wait for the water</cwplog.2c5f6a65>
+  <cwplog.2d81b749>weld reach</cwplog.2d81b749>
+  <cwplog.90e39ac4>at the end of the way and still out of reach</cwplog.90e39ac4>
+  <cwplog.b09ec48a>can't be fixed</cwplog.b09ec48a>
+  <cwplog.fc1a9384>swim up and weld</cwplog.fc1a9384>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwplog.0927df1f>walking there: no path</cwplog.0927df1f>
+  <cwplog.22ad98a6>weld progress</cwplog.22ad98a6>
+  <cwplog.2efdfac6>the second time → not sent there again for 3 minutes</cwplog.2efdfac6>
+  <cwplog.34e51dea>[0]: welded the leak in [1] for [2] s without progress (open [3], distance [4]px, beam reach [5]px, vanilla's test [6]px, [7]px off the floor, [8], doing [9], first in the way: [10]) → [11]</cwplog.34e51dea>
+  <cwplog.57bbd3c0>something else</cwplog.57bbd3c0>
+  <cwplog.5c8f12c4>welding</cwplog.5c8f12c4>
+  <cwplog.68196fcd>under orders, does it</cwplog.68196fcd>
+  <cwplog.7affcdcb>walking there: can't get there</cwplog.7affcdcb>
+  <cwplog.cb677286>[0] (stuck [1]%)</cwplog.cb677286>
+  <cwplog.df0d3e1b>another wall ([0])</cwplog.df0d3e1b>
+  <cwplog.dfacb19b>walking there: end of the path</cwplog.dfacb19b>
+  <cwplog.e7a891b2>out of reach → left by everyone ([0])</cwplog.e7a891b2>
+  <cwplog.ec15e412>leaves it for now</cwplog.ec15e412>
+  <cwplog.f89f8d69>walking there: on the way</cwplog.f89f8d69>
+  <cwplog.fc284ce9>the wall with the leak</cwplog.fc284ce9>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwplog.07661a07>only affects buoyancy, left for now[0]</cwplog.07661a07>
+  <cwplog.182d2384>is armed, but no more people go into that room now</cwplog.182d2384>
+  <cwplog.1b957ec7>waited [0] s already</cwplog.1b957ec7>
+  <cwplog.1e320075>no turret can hit it: [0]</cwplog.1e320075>
+  <cwplog.2a057842>the sub is lost within [0] and nobody armed can go for [1] s → too late to wait, [2] sent anyway</cwplog.2a057842>
+  <cwplog.2b5e807f>[0] isn't sent to [1]: [2] [3] ([4]) → [5]</cwplog.2b5e807f>
+  <cwplog.302a5420>nobody armed can go and clear it, waiting for weapons, for it to leave, or for a player</cwplog.302a5420>
+  <cwplog.35f358b7>inside:</cwplog.35f358b7>
+  <cwplog.4965a991>[0], but nobody armed can go and patch it → the unarmed still don't go, asking for help on the radio | [1]</cwplog.4965a991>
+  <cwplog.74e49c3d>[0] ([1] m from the leak)</cwplog.74e49c3d>
+  <cwplog.7c673b34>only the armed [0] goes to patch it, the others wait until it leaves ([1])</cwplog.7c673b34>
+  <cwplog.9ea33ecd>nobody armed can go and patch it, waiting until it leaves or is killed ([0])</cwplog.9ea33ecd>
+  <cwplog.b92fc12c>turret cover: [0]</cwplog.b92fc12c>
+  <cwplog.ca69e7a7>[0], can't wait, only the armed [1] goes[2][3]</cwplog.ca69e7a7>
+  <cwplog.e841ad65>[0] (leak [1][2][3])</cwplog.e841ad65>
+  <cwplog.e8cba0d8>, lost within [0]</cwplog.e8cba0d8>
+  <cwplog.ea1430ba>outside the leak:</cwplog.ea1430ba>
+  <cwplog.ec16d951>lost within [0]</cwplog.ec16d951>
+  <cwplog.ecf6025f>, [0] clears the enemies</cwplog.ecf6025f>
+  <cwplog.f2d336c1>, only affects buoyancy</cwplog.f2d336c1>
+  <cwplog.f87f9688>[0] ([1]) goes in first to clear it, then it's patched</cwplog.f87f9688>
+  <cwplog.fc99c42b>firing arcs closed</cwplog.fc99c42b>
+  <!-- DamageControl/SealGuard/SealGuard.Sinking.cs -->
+  <cwplog.38ff4355>[0] leaks [1]</cwplog.38ff4355>
+  <cwplog.6b15ee71>; the old rule, looking [0] s ahead, would put it off</cwplog.6b15ee71>
+  <cwplog.db6ae9e7>The sub is overweight and sinking: the ballast leaks are patched anyway (crush clock [0]; [1][2]) (by: seal guard)</cwplog.db6ae9e7>
+  <!-- DamageControl/SealGuard/SealGuard.cs -->
+  <cwplog.b1c557f3>leak fixing safety</cwplog.b1c557f3>
+</infotexts>

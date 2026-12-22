@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwplog.f1e4a7f7>[0]：[1] [2]（[3]）→ [4] 拿 [5] 送过去（工作板）</cwplog.f1e4a7f7>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwplog.36a36c99>技能接手：[0] 在修 [1] → [2] 去接手（工作板）</cwplog.36a36c99>
+  <cwplog.6f6a5300>清路：[0] 卡在 [1]，自己搬不动 [2] → [3] 来搬开（工作板）</cwplog.6f6a5300>
+  <cwplog.a7ae4757>医疗补给：[0] [1]，仍去拿 [2]（救 [3]；没有人更快到）</cwplog.a7ae4757>
+  <!-- Teamwork/Assistance/Teamwork.Runners.cs -->
+  <cwplog.0350a57c>正在开刀</cwplog.0350a57c>
+  <cwplog.3904307a>接了开刀或缝合</cwplog.3904307a>
+  <cwplog.482d03c3>是医官，病人也等着治疗</cwplog.482d03c3>
+  <cwplog.5daa66a6>是病人在等的主刀人选</cwplog.5daa66a6>
+  <cwplog.e1d8c6a7>正在救治伤员</cwplog.e1d8c6a7>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwplog.1f15ee6a>伤员后送：[0] 放下 [1]（[2]）</cwplog.1f15ee6a>
+  <cwplog.f4646705>伤员后送标成完成，但 [0] 还在原地（[1]），不是被拖过去的</cwplog.f4646705>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwplog.568b830d>接手修 [0]</cwplog.568b830d>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwplog.7677d53d>帮手无法行动</cwplog.7677d53d>
+  <cwplog.8a3b2b74>没完成（被更急的事叫走或做不到）</cwplog.8a3b2b74>
+  <cwplog.df243ca5>完成（[0]）</cwplog.df243ca5>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwplog.9233ecb4>[0] 没送到 [1] 给 [2]（[3]）</cwplog.9233ecb4>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwplog.4646dfe0>[0] 没送到 [1] 给 [2]</cwplog.4646dfe0>
+  <cwplog.a489edb9>借用</cwplog.a489edb9>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwplog.4ccdb13f>[0] 没说出口，稍后再试</cwplog.4ccdb13f>
+  <cwplog.635ea3dc>[0]（[1] 人在里面）（机制：船况通报）</cwplog.635ea3dc>
+  <cwplog.8c4d7adf>→ 无线电：[0]（[1]）（机制：船况通报）</cwplog.8c4d7adf>
+  <cwplog.b92c00f6>没有能通话的船员，稍后再试</cwplog.b92c00f6>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwplog.2b2e983d>｜叫回船</cwplog.2b2e983d>
+  <cwplog.55dc87a7>没有能通话的船员</cwplog.55dc87a7>
+  <cwplog.585b73ba>秒前对 [1] 说有人过去，他还倒着，没有人的工作指向他（stableline）</cwplog.585b73ba>
+  <cwplog.e88ce4fe>→ [0]：[1]稳住了，他倒下或命危 → 不说“稳定下来”，说 [2] 过去了（stableline）</cwplog.e88ce4fe>
+</infotexts>

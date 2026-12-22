@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwplog.50263e8c>傷人的</cwplog.50263e8c>
+  <cwplog.51dcd810>、自己已經輻射病 [0]</cwplog.51dcd810>
+  <cwplog.69b2873d>[0] 不進 [1] 的範圍（[2] 不急[3]）→ 這趟不去</cwplog.69b2873d>
+  <cwplog.6bc1bc84>[0] 在 [1] 的範圍裡（[2]，輻射病 [3]）→ 先離開</cwplog.6bc1bc84>
+  <cwplog.6cd549d9>危急搶修</cwplog.6cd549d9>
+  <cwplog.80ea12a5>找到[0]來源：[1]的 [2]（[3] 在 [4] 公尺內，[5] +[6]／秒；物品效果：[7] 公尺內每秒 [8] +[9][10]）</cwplog.80ea12a5>
+  <cwplog.9e10eaa0>；放進 [0] 就擋得住</cwplog.9e10eaa0>
+  <cwplog.aa0e1354>[0] 通報：[1]</cwplog.aa0e1354>
+  <cwplog.ccb8ab47>救人</cwplog.ccb8ab47>
+  <cwplog.df2c28ea>逃生</cwplog.df2c28ea>
+  <cwplog.e9abac00>[0] 在 [1] 輻射病 +[2]／秒，找不到來源 → 這裡 [3] 公尺內 [4] 秒不靠近</cwplog.e9abac00>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwplog.0d546367>[0] 在 [1]裡 → 退到 [2]</cwplog.0d546367>
+  <cwplog.1044427e>[0] 沒有別的路[1] → 穿過去（[2]）</cwplog.1044427e>
+  <cwplog.7988b519>[0] 停在 [1]：前面的 [2] [3]</cwplog.7988b519>
+  <cwplog.7f20198b>[0] 穿過 [1] 的範圍：[2]</cwplog.7f20198b>
+  <cwplog.85729598>、氧氣快沒了</cwplog.85729598>
+  <cwplog.ca22ffd9>[0] 在深度 [1] 停下：潛水衣只撐到 [2]</cwplog.ca22ffd9>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwplog.14d3f8b8>[0] 發現 [1] [2]（[3] 公尺）</cwplog.14d3f8b8>
+  <cwplog.511b195e>[0] 在 [1] 受傷（[2] +[3]，附近沒有敵人）→ 這裡 [4] 公尺內 [5] 秒不靠近</cwplog.511b195e>
+  <!-- Exploration/Hazards/Hazards.cs -->
+  <cwplog.3ece615c>環境危害</cwplog.3ece615c>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwplog.063318d1>自動危險迴避</cwplog.063318d1>
+  <cwplog.91edec44>[0] 碰到會傷人的地方（[1]）→ 往外游</cwplog.91edec44>
+  <cwplog.a8561466>[0] 在船外被[1]弄傷[2] → 記下這個位置，[3] 分鐘內大家繞開</cwplog.a8561466>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwplog.48cc1668>探索工作</cwplog.48cc1668>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwplog.dd068ecd>補給與撤退</cwplog.dd068ecd>
+  <!-- Exploration/Travel/Travel.cs -->
+  <cwplog.b22aea6b>地點移動</cwplog.b22aea6b>
+</infotexts>

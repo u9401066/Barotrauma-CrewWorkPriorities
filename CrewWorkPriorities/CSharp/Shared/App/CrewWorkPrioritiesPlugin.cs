@@ -50,7 +50,8 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.items", "cwp.items", (object[] args) => ItemLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.med", "cwp.med", (object[] args) => MedStock.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
-                args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender ? PlayerRequests.Chat(text, sender) : null);
+                args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender
+                    ? PlayerLanguages.Chat(text, sender) ?? PlayerRequests.Chat(text, sender) : null);
             // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
             // loaded; nil (no such hook) means it failed to compile. The cheapest answer there is, and it changes nothing.
             LuaCsSetup.Instance.Hook.Add("cwp.alive", "cwp.alive", (object[] args) => Bindings.Line());
@@ -62,6 +63,9 @@ namespace CrewWorkPriorities
                 RoundGate();
                 // 2.22.3 C0 (§3.5): the settings sync's receives, again every round (idempotent; Compat.Settings, K2).
                 Compat.BindSettings();
+#if CLIENT
+                LanguageClient.Again();
+#endif
                 Modules.ResetAll();
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the campaign's consumption file (host only, <StockFixes persist>; K1), after the
                 // resets and before the round's first count.
@@ -110,6 +114,11 @@ namespace CrewWorkPriorities
             {
                 try
                 {
+#if CLIENT
+                    // 2.24.0: a client that joined a server tells it which language its player reads.
+                    LanguageClient.Tick();
+#endif
+                    GameNames.Look();
                     if (!Config.IsAuthority) { return null; }
                     ModList.Tick();
                     LogFile.Tick();

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
         private const int SearchCap = 80;
 
         /// <summary>The setting elements the window can't edit (lists of elements, not attributes; §1.2).</summary>
-        private const string ElementsList = "Profile、Job、Character、Default、Fallback、ManualOnly、Weapon";
+        private const string ElementsList = "Profile, Job, Character, Default, Fallback, ManualOnly, Weapon";
 
         /// <summary>2.23.0 K5: what the choices on the Choices tab cost, in plain words.</summary>
         private const string ChoicesNote = "這一頁的事要你決定，出廠值都和以前一樣。採購：花的是打 !買 的人自己的錢，不夠才用船隊帳戶，每次都會先問。" +
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             if (tab == SettingTab.Choices) { AddNote(list, Text("cwpmenu.choices.note", ChoicesNote)); }
             if (tab == SettingTab.Overview) { BuildOverview(list); }
             else if (rows.Count == 0) { AddNote(list, Text("cwpmenu.empty", "這一頁沒有設定。")); }
-            if (tab == SettingTab.Board) { AddNote(list, ElementsList + "：" + Text("cwpmenu.elements", "這一類要在 settings.xml 編輯")); }
+            if (tab == SettingTab.Board) { AddNote(list, ElementsList + PhraseTexts.Tidy("：", Languages.Here) + " " + Text("cwpmenu.elements", "這一類要在 settings.xml 編輯")); }
             return list;
         }
 
@@ -343,12 +343,13 @@ namespace CrewWorkPriorities
             string.IsNullOrEmpty(row.Section) ? "cwp.setting.root." + (row.Attr ?? row.Key ?? "").ToLowerInvariant() : "cwp.setting." + row.Key;
 
         /// <summary>A row's label: its tag, else the schema's words, else the key (§5 K1 task 4).</summary>
-        private static string LabelOf(SettingRow row) => Text(LabelKeyOf(row), string.IsNullOrEmpty(row.Words) ? row.Key : row.Words);
+        private static string LabelOf(SettingRow row) => Text(LabelKeyOf(row), string.IsNullOrEmpty(row.Words) || !Languages.IsSource(Languages.Here) ? row.Key : row.Words);
 
         /// <summary>A row's tooltip: its description (tag ".desc", else the words), then the key, the range and the shipped value.</summary>
         private static string TipOf(SettingRow row)
         {
-            string desc = Text(LabelKeyOf(row) + ".desc", row.Words ?? "");
+            // The schema's own words are Traditional Chinese: a reader of another language gets the key and the range alone.
+            string desc = Text(LabelKeyOf(row) + ".desc", Languages.IsSource(Languages.Here) ? row.Words ?? "" : "");
             string range = float.IsNaN(row.Min) && float.IsNaN(row.Max) ? ""
                 : "　" + Text("cwpmenu.tip.range", "範圍 [min]–[max]", ("min", Bound(row.Min)), ("max", Bound(row.Max)));
             string choices = row.Choices == null || row.Choices.Length == 0 ? "" : "\n" + string.Join(", ", row.Choices);
@@ -368,7 +369,7 @@ namespace CrewWorkPriorities
             bool In(string s) => !string.IsNullOrEmpty(s) && s.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
             if (In(row.Key) || In(row.Section) || In(row.Words) || In(LabelOf(row))) { return true; }
             string tag = LabelKeyOf(row);
-            foreach (var language in Shipped)
+            foreach (var language in Languages.Offered.Select(e => e.Name))
             {
                 if (In(Lookup(tag, language))) { return true; }
             }

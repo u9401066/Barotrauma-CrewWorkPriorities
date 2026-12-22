@@ -179,7 +179,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 整合]` | key | `Integrations/HomeAndHarbor/HomeAndHarbor.Catalog.cs`, `Integrations/HomeAndHarbor/HomeAndHarbor.Infestation.cs`, `Integrations/Integrations.cs` |
 | `[CWP 模組安全]` | key | `Foundation/Safety/ModList.cs`, `Foundation/Safety/SaveGuard.cs` |
 | `[CWP 相容]` | key | `App/Settings/SettingsClient.cs`, `Foundation/Compatibility/Bindings.cs`, `Foundation/Compatibility/Compat.Settings.cs`, `Foundation/Compatibility/Compat.Skips.cs` and 5 more |
-| `[CWP 設定]` | key | `App/CrewWorkPrioritiesPlugin.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Dev/DevTest.SettingsSmoke.cs`, `Foundation/Compatibility/Compat.Settings.cs` and 8 more |
+| `[CWP 設定]` | key | `App/CrewWorkPrioritiesPlugin.cs`, `App/Settings/SettingsWindow.Verdict.cs`, `Crew/Speech/Speech.cs`, `Dev/DevTest.SettingsSmoke.cs` and 9 more |
 | `[CWP 設定選單]` |  | `App/Settings/SettingsClient.cs`, `App/Settings/SettingsMenu.cs` |
 
 ## Report

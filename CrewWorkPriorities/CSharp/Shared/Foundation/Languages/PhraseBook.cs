@@ -51,24 +51,30 @@ namespace CrewWorkPriorities
         internal static Phrase Of(string text) => Find(text) ?? Inside(text ?? "") ?? Phrase.Raw(text);
 
         /// <summary>
-        /// A text about to be said, in the speech language: a line of Texts/Lines as it is, a Traditional Chinese one from its
-        /// parts or its words. In a Traditional Chinese game, and when anything fails, the text as it is: a line is never lost.
+        /// A text about to be said, in a language (none given: the one the lines are made in): from its parts or its words. When
+        /// everyone reads Traditional Chinese, and when anything fails, the text as it is: a line is never lost.
         /// </summary>
-        internal static string Said(string text)
+        internal static string Said(string text, string language = null)
         {
             if (string.IsNullOrEmpty(text) || !Languages.Wanted) { return text; }
             try
             {
-                string said = Of(text).In(Languages.Speech);
-                if (string.IsNullOrWhiteSpace(said)) { return text; }
-                // A line that starts with a name keeps the name as it is written.
-                return said[0] == text[0] ? said : PhraseTexts.Sentence(said, Languages.Speech);
+                return As(Of(text), text, language ?? Languages.Speech);
             }
             catch (Exception e)
             {
                 ModLog.Error("PhraseBook.Said", e);
                 return text;
             }
+        }
+
+        /// <summary>A phrase as a line of its own in a language; <paramref name="text"/>, the text as built, when that gives nothing.</summary>
+        internal static string As(Phrase phrase, string text, string language)
+        {
+            string said = phrase.In(language);
+            if (string.IsNullOrWhiteSpace(said)) { return text; }
+            // A line that starts with a name keeps the name as it is written.
+            return said[0] == text[0] ? said : PhraseTexts.Sentence(said, language);
         }
 
         /// <summary>The text as a row of remembered phrases and the words between them; null when none is in it.</summary>

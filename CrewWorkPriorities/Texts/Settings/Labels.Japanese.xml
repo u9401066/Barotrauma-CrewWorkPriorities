@@ -245,6 +245,7 @@
   <cwp.setting.root.trace>仕事の切り替えをすべて記録</cwp.setting.root.trace>
   <cwp.setting.root.trace.desc>全ボットの仕事の切り替えをすべてコンソールに書き出します。デバッグ用。</cwp.setting.root.trace.desc>
   <cwp.setting.logging.detail>詳細を出す分野（カンマ区切り）</cwp.setting.logging.detail>
+  <cwp.setting.logging.detail.desc>F3コンソールに、これらの分野の詳細行も表示します。ログファイルには常に記録されます。</cwp.setting.logging.detail.desc>
   <cwp.setting.minds.strength>性格の強さ</cwp.setting.minds.strength>
   <cwp.setting.minds.refuse>ボットは断ることができる</cwp.setting.minds.refuse>
   <cwp.setting.minds.refuse.desc>他にできる人がいるとき、ボットは理由を言って仕事を断ることができます。人命に関わる仕事や時間制限のある仕事は断りません。</cwp.setting.minds.refuse.desc>
@@ -434,9 +435,10 @@
   <cwp.setting.speech.crewhold>全体で1回だけのセリフの維持時間（秒）</cwp.setting.speech.crewhold>
   <cwp.setting.speech.ownlines>患者ごとのセリフ</cwp.setting.speech.ownlines>
   <cwp.setting.speech.ownlines.desc>バニラの「治療できない」のセリフを患者ごとに数えます。医者自身のセリフは、他の人が話した直後でも消えません。</cwp.setting.speech.ownlines.desc>
+  <cwp.setting.speech.perplayer>プレイヤーごとの言語</cwp.setting.speech.perplayer>
+  <cwp.setting.speech.perplayer.desc>乗組員のセリフを、各プレイヤーが選んだ言語（選んでいなければゲームの言語）で表示します。オフ：全員がサーバーの言語で読みます。</cwp.setting.speech.perplayer.desc>
   <cwp.setting.speech.quiethold>雑音セリフの間隔（秒）</cwp.setting.speech.quiethold>
   <cwp.setting.speech.quietlines>雑音セリフ</cwp.setting.speech.quietlines>
-  <cwp.setting.speech.language>セリフの言語</cwp.setting.speech.language>
   <cwp.setting.crisis.floodeta>危機とみなす水没までの時間（秒）</cwp.setting.crisis.floodeta>
   <cwp.setting.crisis.breachesperhand>溶接担当1人あたりの浸水箇所</cwp.setting.crisis.breachesperhand>
   <cwp.setting.dispatch.reactorhands>原子炉の人数</cwp.setting.dispatch.reactorhands>
@@ -1224,7 +1226,6 @@
   <cwp.choice.critical>危険時のみ</cwp.choice.critical>
   <cwp.choice.downed>倒れた人</cwp.choice.downed>
   <cwp.choice.emergency>緊急時</cwp.choice.emergency>
-  <cwp.choice.english>英語</cwp.choice.english>
   <cwp.choice.full>完全</cwp.choice.full>
   <cwp.choice.line>性格に合わせて</cwp.choice.line>
   <cwp.choice.never>しない</cwp.choice.never>
@@ -1239,10 +1240,8 @@
   <cwp.choice.report>報告のみ</cwp.choice.report>
   <cwp.choice.safe>安全な物</cwp.choice.safe>
   <cwp.choice.shadow>計算だけ</cwp.choice.shadow>
-  <cwp.choice.simplified_chinese>中国語（簡体字）</cwp.choice.simplified_chinese>
   <cwp.choice.skill>スキルに従う</cwp.choice.skill>
   <cwp.choice.spent>使い切った物</cwp.choice.spent>
-  <cwp.choice.traditional_chinese>中国語（繁体字）</cwp.choice.traditional_chinese>
   <cwp.choice.unconscious>意識のない人</cwp.choice.unconscious>
   <cwp.choice.vanilla>バニラ</cwp.choice.vanilla>
   <cwp.setting.purchase.mode>不足品の購入</cwp.setting.purchase.mode>

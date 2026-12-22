@@ -1,14 +1,14 @@
 """2.22.3 (K4): the settings window's labels against the static key list.
 
-Reads tools/work/settings.tsv (written by `inspect.ps1 settings`) and the three
-CrewWorkPriorities/Texts/Settings/Labels.*.xml files, and checks that:
-  - every key has cwp.setting.<key> (root attributes: cwp.setting.root.<attr>) in all three languages;
+Reads tools/work/settings.tsv (written by `inspect.ps1 settings`) and the
+CrewWorkPriorities/Texts/Settings/Labels.*.xml files (the languages of Texts/Languages.xml), and checks that:
+  - every key has cwp.setting.<key> (root attributes: cwp.setting.root.<attr>) in every complete language;
   - every Bool and every root attribute also has cwp.setting.<key>.desc;
   - every section has cwp.section.<section>, every tab cwp.tab.<tab>, and every Choice value
     cwp.choice.<value> (a space in a value is written as _, which is not allowed in an XML tag);
   - no tag in those namespaces is an orphan (a .desc on a known key is allowed for any type);
   - no tag is empty, doubled, or present in one language and missing in another;
-  - the [placeholder] sets of a tag are the same in all three languages;
+  - the [placeholder] sets of a tag are the same in every language;
   - 2.22.9 (SPEC-2.22.9 §8.5, review spec-4): no live note of priorities.xml (after the release-notes
     block) and no label promises a fallback that no longer exists (cwp_board legacy, 舊路徑, "回到/改回/
     退回/照 2.20.7"); version stamps such as "（2.20.7）" are fine. Self-check 設定 (b) reads the same words.
@@ -27,7 +27,12 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 TSV = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'work', 'settings.tsv')
 DIR = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'CrewWorkPriorities', 'Texts', 'Settings')
-LANGS = [('en', 'Labels.English.xml'), ('zh-TW', 'Labels.TraditionalChinese.xml'), ('zh-CN', 'Labels.SimplifiedChinese.xml')]
+# 2.24.0: the languages are the rows of Texts/Languages.xml: a complete one has every label, of another one's what is missing is
+# only counted here (its players read English; the hook's TEXTS asks a complete="lines" language for them before a release), but
+# what is there is held to the same rules.
+LANGUAGES = ET.parse(os.path.join(HERE, '..', 'CrewWorkPriorities', 'Texts', 'Languages.xml')).getroot().findall('language')
+LANGS = [(e.get('file'), f'Labels.{e.get("file")}.xml') for e in LANGUAGES if e.get('complete') == 'true']
+PARTIAL = [(e.get('file'), f'Labels.{e.get("file")}.xml') for e in LANGUAGES if e.get('complete') != 'true']
 SPACES = ('cwp.setting.', 'cwp.section.', 'cwp.tab.', 'cwp.choice.')
 PLACEHOLDER = re.compile(r'\[[^\]\s]+\]')
 SHOW = 40
@@ -161,11 +166,24 @@ def main():
             if len({tuple(s) for s in sets.values()}) > 1:
                 gaps.append(f'<{tag}> placeholders differ: ' + '; '.join(f'{l} {s}' for l, s in sets.items()))
 
+    partial = []
+    for lang, name in PARTIAL:
+        if not os.path.exists(os.path.join(DIR, name)):
+            continue
+        texts, problems = read_labels(os.path.join(DIR, name))
+        gaps += problems
+        partial.append(f'{lang} {len(required & set(texts))} of {len(required)}')
+        for tag in sorted(texts):
+            if tag.startswith(SPACES) and tag not in required and not (tag.endswith('.desc') and tag[:-5] in known):
+                orphans.append(f'{lang}: orphan <{tag}>')
+            ours = files[LANGS[0][0]].get(tag)
+            if ours is not None and set(PLACEHOLDER.findall(texts[tag])) != set(PLACEHOLDER.findall(ours)):
+                gaps.append(f'<{tag}> placeholders differ: {lang} {PLACEHOLDER.findall(texts[tag])}, {LANGS[0][0]} {PLACEHOLDER.findall(ours)}')
     gaps += stale_notes(PRIORITIES, files)
     gaps += fix_names(rows)
 
     counts = [sum(1 for n in names if n in files[lang] and files[lang][n]) for lang, _ in LANGS]
-    print('labels: ' + '/'.join(str(c) for c in counts) + f', orphans {len(orphans)}')
+    print('labels: ' + '/'.join(str(c) for c in counts) + f', orphans {len(orphans)}' + (' (' + ', '.join(partial) + ')' if partial else ''))
     for line in (gaps + orphans)[:SHOW]:
         print('  ' + line)
     if len(gaps) + len(orphans) > SHOW:

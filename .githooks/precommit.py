@@ -406,7 +406,7 @@ def check_settings():
         return Result('FAILED', 'SETTINGS key list failed', out[-20:])
     code, labels = py('tools/settings_labels.py', 'tools/work/settings.tsv', 'CrewWorkPriorities/Texts/Settings')
     last = labels[-1] if labels else 'no output'
-    return ok_if(code == 0 and re.match(r'^labels: (\d+)/\1/\1, orphans 0$', last), f'{out[-1] if out else ""}; {last}', labels[-40:])
+    return ok_if(code == 0 and re.match(r'^labels: (\d+)/\1/\1, orphans 0( \(.*\))?$', last), f'{out[-1] if out else ""}; {last}', labels[-40:])
 
 
 def check_docgen():
@@ -426,9 +426,9 @@ def check_docgen():
     return Result('ok', last)
 
 
-def check_doccheck(scope_get, fn):
+def check_doccheck(scope_get, fn, **how):
     """A doccheck.py check on the hook's view of the files (staged text when staged, else the working tree)."""
-    good, summary, details = fn(scope_get)
+    good, summary, details = fn(scope_get, **how)
     return ok_if(good, summary, details)
 
 
@@ -655,7 +655,7 @@ def select(scope):
     if machines:
         sel.append(('MACHINES', n(machines), check_machines))
     if lines_files:
-        sel.append(('TEXTS', n(lines_files), lambda: check_doccheck(get, doccheck.check_texts)))
+        sel.append(('TEXTS', n(lines_files), lambda: check_doccheck(get, doccheck.check_texts, strict=not scope.staged)))
     if history:
         sel.append(('HISTORY', n(history), lambda: check_doccheck(get, doccheck.check_history)))
     if steam:
@@ -664,7 +664,9 @@ def select(scope):
         sel.append(('DIAGRAMS', n(diagrams), lambda: check_doccheck(get, doccheck.check_diagrams)))
     if docgen:
         sel.append(('DOCGEN', n(docgen), check_docgen))
-    said = [p for p in files if p == 'tools/texts.py' or p.startswith('CrewWorkPriorities/Texts/Lines/Said.')]
+    # The data files' own words go into lines too (texts.py DATA).
+    said = [p for p in files if p == 'tools/texts.py' or p.startswith('CrewWorkPriorities/Texts/Lines/Said.')
+            or re.search(r'^CrewWorkPriorities/(.+/)?medical[^/]*\.xml$', p)]
     build_why = cs + tools_build + inspect_inputs + said + [p for p in patch_files if p not in cs]
     if build_why:
         client = bool(client_files) or bool(tools_build) or bool(said)

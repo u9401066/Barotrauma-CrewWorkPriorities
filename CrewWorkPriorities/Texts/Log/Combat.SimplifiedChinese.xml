@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Combat/AmmoStock/AIObjectiveStockMove.cs -->
+  <cwplog.ebe07918>[0] 不见了</cwplog.ebe07918>
+  <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwplog.39180c7a>太久没完成</cwplog.39180c7a>
+  <cwplog.7e430fa8>[0]：没完成（[1]）：[2]</cwplog.7e430fa8>
+  <!-- Combat/AmmoStock/AmmoStock.cs -->
+  <cwplog.8f4ea616>弹药库存</cwplog.8f4ea616>
+  <!-- Combat/Armory/Armory.Arming.cs -->
+  <cwplog.b3450fdc>配枪：[0]</cwplog.b3450fdc>
+  <!-- Combat/Armory/Armory.Quartermaster.cs -->
+  <cwplog.1ab17c8a>代领：[0] 没能把 [1] 交给 [2]</cwplog.1ab17c8a>
+  <!-- Combat/Armory/Armory.Returning.cs -->
+  <cwplog.080097e9>柜子</cwplog.080097e9>
+  <cwplog.a3c55a42>[0] 没有柜子放得下配发的 [1]（[2]）→ 先留在身上，之后收纳再收</cwplog.a3c55a42>
+  <cwplog.ee07d0d8>[0] 无法把 [1] 放回 [2]，留在身上（之后收纳再收）</cwplog.ee07d0d8>
+  <!-- Combat/Armory/Armory.cs -->
+  <cwplog.17a8ba1d>[0] 没拿到 [1]（路线不通或被上锁？），改找其他武器</cwplog.17a8ba1d>
+  <cwplog.8b26cf9b>被登舰配枪</cwplog.8b26cf9b>
+  <cwplog.d375ee1c>入侵警报：船内有 [0] 个敌人（[1]），开始配发武器</cwplog.d375ee1c>
+  <!-- Combat/Armory/Sidearm.Board.cs -->
+  <cwplog.26615edf>[0] 没有常备武器：[1]</cwplog.26615edf>
+  <cwplog.849242dd>剩下的 [0] 把都在打不开的柜子里（保安/舰长 ID）</cwplog.849242dd>
+  <cwplog.d1ad8844>船上没有空着的武器</cwplog.d1ad8844>
+  <cwplog.f4960ac7>背包没有空位</cwplog.f4960ac7>
+  <!-- Combat/Armory/Sidearm.Lock.cs -->
+  <cwplog.3a49ddcb>坏了</cwplog.3a49ddcb>
+  <cwplog.63fe40d3>常备武器</cwplog.63fe40d3>
+  <cwplog.7dc240ca>[0] 的常备武器 [1] [2]，身上也没有别把能用</cwplog.7dc240ca>
+  <cwplog.90898cbe>不在身上了</cwplog.90898cbe>
+  <cwplog.aa9f276a>不见了</cwplog.aa9f276a>
+  <cwplog.e02689ef>船上没有能用的弹药</cwplog.e02689ef>
+  <!-- Combat/Armory/Sidearm.Trip.cs -->
+  <cwplog.b446dea8>[0] 没拿到 [1]（路线不通或被拿走）→ 先找别把</cwplog.b446dea8>
+  <!-- Combat/Boarding/BattleDoors.cs -->
+  <cwplog.3fbcdadb>进入战斗（敌人在船外）→ 关上 [0] 扇舱间的门[1]</cwplog.3fbcdadb>
+  <cwplog.7c9e53b2>战备水密门</cwplog.7c9e53b2>
+  <cwplog.92e17253>，[0] 扇有人站在门口，等一下再关</cwplog.92e17253>
+  <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwplog.cba1c131>[0] 在敌船 [1] [2]（敌人 [3]：[4]）→ [5]（[6]；自身风险 [7]）跟进</cwplog.cba1c131>
+  <!-- Combat/Boarding/Boarding.WaterLines.cs -->
+  <cwplog.5ffee19c> 只 </cwplog.5ffee19c>
+  <cwplog.aeecffd8>[0] [1]（敌人：[2]，q [3]）→ [4] 跟出去（自身风险 [5]，上限 [6]）</cwplog.aeecffd8>
+  <cwplog.ed2d0669>[0] [1]，派不出人：[2]</cwplog.ed2d0669>
+  <!-- Combat/Boarding/Boarding.cs -->
+  <cwplog.50bac460>敌船</cwplog.50bac460>
+  <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwplog.1542d4ef>[0] 倒在敌船 [1] [2]（敌人 [3]）→ [4] </cwplog.1542d4ef>
+  <cwplog.40161571>去救</cwplog.40161571>
+  <cwplog.57c01f27>拖出来</cwplog.57c01f27>
+  <cwplog.73bb7a89> 等房间清空或有人掩护</cwplog.73bb7a89>
+  <cwplog.a47b6d38>自身风险 [0]；离我们的船 [1] 秒）</cwplog.a47b6d38>
+  <!-- Combat/Boarding/Extract.cs -->
+  <cwplog.52438d07>[0] 从敌船 [1] 救回来了</cwplog.52438d07>
+  <!-- Combat/Boarding/RescueFight.cs -->
+  <cwplog.649791b0>战斗救援</cwplog.649791b0>
+  <cwplog.bbdedaee>[0]：[1] 在 [2] 身边（[3]）→ 先清除入侵者，再让人进去救</cwplog.bbdedaee>
+  <!-- Combat/CloseCombat/CloseCombat.Discipline.cs -->
+  <cwplog.727ab81a>[0] 先不开火（[1]，[2] 米）：打得中的机会 [3]%（散布 ±[4]°、武器技能 [5]），等牠近一点</cwplog.727ab81a>
+  <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
+  <cwplog.2440fee0>[0] @ [1]：[2] 在射线或落点上（[3]）→ 不开炮（muzzlefrom）</cwplog.2440fee0>
+  <cwplog.74e3f0b2>[0] @ [1]：[2] 离射线或落点不到 [3] 米 → 不开炮</cwplog.74e3f0b2>
+  <cwplog.ab81093a>[0] 暂停开火（[1]）：[2]，打不到就不浪费弹药</cwplog.ab81093a>
+  <cwplog.faae175d>[0] @ [1]：[2]，打不到 [3] → 不开炮（省炮弹）</cwplog.faae175d>
+  <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
+  <cwplog.05eb5c6e>[0] 在射线上或爆炸范围内</cwplog.05eb5c6e>
+  <cwplog.369de573>[0] 的 [1] 没有击发：[2]</cwplog.369de573>
+  <cwplog.d2ce7b3e>扳机还按着，但已经没有在打的目标</cwplog.d2ce7b3e>
+  <!-- Combat/CloseCombat/CloseCombat.GateCache.cs -->
+  <cwplog.8adac245>在爆炸范围内</cwplog.8adac245>
+  <cwplog.b3990b81>在射线上（房间里人多，从严）</cwplog.b3990b81>
+  <cwplog.c2b142a5>在射线上</cwplog.c2b142a5>
+  <!-- Combat/CloseCombat/CloseCombat.Shooters.cs -->
+  <cwplog.a710427c>[0] 暂停开火（[1]）：[2]</cwplog.a710427c>
+  <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
+  <cwplog.d5725f15>有人</cwplog.d5725f15>
+  <!-- Combat/CloseCombat/CloseCombat.cs -->
+  <cwplog.4374c046>开火</cwplog.4374c046>
+  <cwplog.6c252d10>挥击</cwplog.6c252d10>
+  <cwplog.b17ebb02>近身战与射线</cwplog.b17ebb02>
+  <cwplog.bd781f40>[0] 暂停[1]（[2]）：[3] [4]</cwplog.bd781f40>
+  <cwplog.bfa6d574>在挥击范围内</cwplog.bfa6d574>
+  <!-- Combat/Husks/HuskMeds.cs -->
+  <cwplog.084b8dcb>和画皮近身接触的人先打预防</cwplog.084b8dcb>
+  <cwplog.3c4580d2>每人一剂预防</cwplog.3c4580d2>
+  <cwplog.7854c9b0>不做预防</cwplog.7854c9b0>
+  <cwplog.e4c38ec4>[0] 器官损伤已有 [1]（上限 [2]），先不打抗生素（先用止痛药处理）</cwplog.e4c38ec4>
+  <cwplog.f9c26125>画皮威胁：[0]；感染者在拿不到 Calyxanide 时用抗生素压住（每剂约 33 器官损伤）｜船上 [1] 剂</cwplog.f9c26125>
+  <!-- Combat/Husks/Husks.Cures.cs -->
+  <cwplog.1f335a25>[0]：合成 [1] 没完成（[2]）</cwplog.1f335a25>
+  <cwplog.3e90e782>[0]：没拿到 [1]</cwplog.3e90e782>
+  <cwplog.40bbf173>一直在做别的，租约逾时</cwplog.40bbf173>
+  <cwplog.86515ac5>[0] 合成 [1] 中断</cwplog.86515ac5>
+  <cwplog.b2e326b2>被更重要的事打断</cwplog.b2e326b2>
+  <!-- Combat/Husks/Husks.Infections.cs -->
+  <cwplog.3d79ecca>寄生虫：[0]</cwplog.3d79ecca>
+  <cwplog.831c7dd5>寄生虫：[0] [1]%（每秒 +[2]）→ [3]</cwplog.831c7dd5>
+  <!-- Combat/Husks/Husks.cs -->
+  <cwplog.330285eb>画皮登舰（[0]）：已广播应对方式；[1]</cwplog.330285eb>
+  <cwplog.c5793afd>画皮</cwplog.c5793afd>
+  <cwplog.f5df9472>画皮：[0] [1]（[2]），[3] 已警告勿靠近</cwplog.f5df9472>
+  <!-- Combat/Kills/InjuryLog.cs -->
+  <cwplog.0a6bcb8e>伤害 [0]</cwplog.0a6bcb8e>
+  <cwplog.1cfa8d70>[0] [1]，[2] 离射手 [3] 米、[4][5]</cwplog.1cfa8d70>
+  <cwplog.2d433f98>头部</cwplog.2d433f98>
+  <cwplog.52031d61>（没有攻击者）</cwplog.52031d61>
+  <cwplog.58b2d51b>近战</cwplog.58b2d51b>
+  <cwplog.6e88ff01>同一间 [0]</cwplog.6e88ff01>
+  <cwplog.8adac0ec>；这个射手 60 秒内误伤 [0] 次</cwplog.8adac0ec>
+  <cwplog.9cb36b26>受伤纪录</cwplog.9cb36b26>
+  <cwplog.b1a6cf07>[0] 的攻击</cwplog.b1a6cf07>
+  <cwplog.b6cb050c>在做 [0]</cwplog.b6cb050c>
+  <cwplog.be1a73c3>正在打 [0]（离射手 [1] 米）</cwplog.be1a73c3>
+  <cwplog.ca89a198>｜误伤提示：[0]</cwplog.ca89a198>
+  <cwplog.d632faa8>｜[0] 秒内 [1] 次</cwplog.d632faa8>
+  <cwplog.ffac8448>误伤！</cwplog.ffac8448>
+  <!-- Combat/Kills/Kills.cs -->
+  <cwplog.ddb53ea0>击杀欢呼</cwplog.ddb53ea0>
+  <!-- Combat/Roles/CombatRoles.Gear.cs -->
+  <cwplog.08efbaad>保安</cwplog.08efbaad>
+  <cwplog.0f5754f3>这个职务</cwplog.0f5754f3>
+  <cwplog.67a1f72c>没有保安，由[0]顶上</cwplog.67a1f72c>
+  <cwplog.92efc876>不是我们管的 bot</cwplog.92efc876>
+  <cwplog.9ae35616>船员里有保安</cwplog.9ae35616>
+  <cwplog.cda44e42>医官／技师维持轻装</cwplog.cda44e42>
+  <cwplog.e95923cd>不是最先配枪的顺位</cwplog.e95923cd>
+  <!-- Combat/StationDefence/StationDefence.Report.cs -->
+  <cwplog.3f01cdca>打不过：敌人约 [0] 人份，能打的 [1] 人（带着武器 [2]）→ 全部撤回船上，伤员一起带走；船不会自己离港</cwplog.3f01cdca>
+  <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
+  <cwplog.1afc13c3>有玩家在哨站里 → 不撤，回去一起守</cwplog.1afc13c3>
+  <cwplog.282eb503>又打得过了（敌人约 [0] 人份，能打的 [1] 人）→ 回哨站守</cwplog.282eb503>
+  <!-- Combat/StationDefence/StationDefence.cs -->
+  <cwplog.f5e45923>哨站防守</cwplog.f5e45923>
+  <!-- Combat/Turrets/FiringLanes.Crew.cs -->
+  <cwplog.1b83937b>[0] 在船外 [1] 的射线上（离炮塔 [2] 米）→ [3]改走射线外的路[4]</cwplog.1b83937b>
+  <cwplog.a1d70f67>、回船内</cwplog.a1d70f67>
+  <cwplog.ae21e8d7>[0] 要出去救 [1]，[2] → 请炮手先别开炮</cwplog.ae21e8d7>
+  <cwplog.d1e83327>叫玩家先别开炮、</cwplog.d1e83327>
+  <!-- Combat/Turrets/FiringLanes.Guard.cs -->
+  <cwplog.29e4a6b3>算在[0]，但在房间范围外 [1] 米，墙挡不到</cwplog.29e4a6b3>
+  <cwplog.34dfbb7e>前</cwplog.34dfbb7e>
+  <cwplog.49897ca7>[0] 挡住 [1]（[2] [3]在开炮）→ 叫他让开、改走射线外的路[4]（laneshoo）</cwplog.49897ca7>
+  <cwplog.7142f65c>后</cwplog.7142f65c>
+  <cwplog.71df3ef1>在敌船的[0]</cwplog.71df3ef1>
+  <cwplog.884e441f>[0] [1] @ [2]：[3][4] 在炮口[5] [6] 米、偏 [7] 米（[8]）→ 这一炮不发，射线清了就照开（[9]；本回合挡下玩家 [10] 次扳机、bot [11] 次，按一次扳机算一次）</cwplog.884e441f>
+  <cwplog.8a68c0c0>在水中，不在任何房间</cwplog.8a68c0c0>
+  <cwplog.9c576f07>bot 炮手</cwplog.9c576f07>
+  <cwplog.ddd05dbd>（倒着）</cwplog.ddd05dbd>
+  <cwplog.f9d8b6f2>在[0]，那间通海</cwplog.f9d8b6f2>
+  <!-- Combat/Turrets/FiringLanes.Muzzle.cs -->
+  <cwplog.7230d6b7>炮口后 [0] 米</cwplog.7230d6b7>
+  <cwplog.fc3a4ab9>炮口前 [0] 米</cwplog.fc3a4ab9>
+  <!-- Combat/Turrets/FiringLanes.cs -->
+  <cwplog.a214419d>炮口</cwplog.a214419d>
+  <cwplog.f0b89dd0>炮口射线</cwplog.f0b89dd0>
+  <!-- Combat/Turrets/Gunnery.Board.cs -->
+  <cwplog.0096528f>租约结束</cwplog.0096528f>
+  <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwplog.ce9fe8e7>炮塔值班</cwplog.ce9fe8e7>
+  <!-- Combat/Turrets/Gunnery.Leases.cs -->
+  <cwplog.38e756fe>炮位交给原版（工作板的炮位没开）</cwplog.38e756fe>
+  <cwplog.9b1f9cb8>没接（[0]）</cwplog.9b1f9cb8>
+  <cwplog.eb32dc4e>玩家在用 [0]</cwplog.eb32dc4e>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwplog.eb683e70>第二炮手 [0] 从 [1] 下来（[2]）</cwplog.eb683e70>
+  <!-- Combat/Turrets/Gunnery.Standby.cs -->
+  <cwplog.d76ac214>医疗回报</cwplog.d76ac214>
+  <!-- Combat/Turrets/TurretAmmo.cs -->
+  <cwplog.aa011723>炮塔送弹</cwplog.aa011723>
+  <!-- Combat/Turrets/TurretFirst.cs -->
+  <cwplog.17f0b9ba>[0] 操作，</cwplog.17f0b9ba>
+  <cwplog.18704771>优先打敌船炮塔：[0]（[1][2] 秒前开火）→ [3] [4]</cwplog.18704771>
+</infotexts>

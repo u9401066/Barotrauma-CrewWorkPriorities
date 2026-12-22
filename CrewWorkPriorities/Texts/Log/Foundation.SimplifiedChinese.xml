@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Foundation/Compatibility/Bindings.cs -->
+  <cwplog.1a106a7e>（本回合停用：修补已拿掉）</cwplog.1a106a7e>
+  <cwplog.39b61e69>红：[0][1]</cwplog.39b61e69>
+  <cwplog.566238c4>，红 [0]</cwplog.566238c4>
+  <cwplog.67bd4214>绑定 [0]/[1]（[2]）[3][4]</cwplog.67bd4214>
+  <cwplog.b05b78ab>（原因不明）</cwplog.b05b78ab>
+  <!-- Foundation/Compatibility/Compat.Purchase.cs -->
+  <cwplog.c3ddc595>采购报价</cwplog.c3ddc595>
+  <!-- Foundation/Compatibility/Compat.Settings.cs -->
+  <cwplog.0f2d3f2c>设置同步：已绑定 cwp.cfg.get/set（LuaCs Networking）</cwplog.0f2d3f2c>
+  <cwplog.11a55bb7>读取</cwplog.11a55bb7>
+  <cwplog.1894c931>看不懂 [0] 送来的设置[1]请求（格式不是 [2]？之后同类的不再说）</cwplog.1894c931>
+  <cwplog.35721274>修改</cwplog.35721274>
+  <cwplog.b6086e31>[0] 不是房主</cwplog.b6086e31>
+  <!-- Foundation/Compatibility/Compat.Skips.cs -->
+  <cwplog.0d1ef7a2>只会缩小结果，不会把别的模组排除的人加回来</cwplog.0d1ef7a2>
+  <cwplog.3b5d70b3>照旧用结果，只计数</cwplog.3b5d70b3>
+  <cwplog.4ce207ba>原版被跳过：[0]（[1]）；CWP 这一回合[2]</cwplog.4ce207ba>
+  <cwplog.a0c2147b>只记真的放进去的</cwplog.a0c2147b>
+  <cwplog.ad31e0c0>预期：另一个模组换掉了原版的治疗，CWP 的补偿照算</cwplog.ad31e0c0>
+  <!-- Foundation/Compatibility/Compat.Store.cs -->
+  <cwplog.0613457d>商店报价</cwplog.0613457d>
+  <!-- Foundation/Compatibility/CompatReport.cs -->
+  <cwplog.a7153246>检查失败：[0]</cwplog.a7153246>
+  <!-- Foundation/Compatibility/ContentFixes.Extinguisher.cs -->
+  <cwplog.05d92e4d>相容修正（灭火器）</cwplog.05d92e4d>
+  <cwplog.ac7afd2d>[0] 的“[1]”：喷到人时不会扑灭身上的火（定义里少了原版的这项效果）→ 已补上：被喷到的人燃烧每秒减 [2]，和原版一样</cwplog.ac7afd2d>
+  <!-- Foundation/Compatibility/ContentFixes.Modifiers.cs -->
+  <cwplog.53d96d0e>[0] 的[1]：防护写在类型栏的 [2] 其实是病症名称 → 已改成依名称比对（原本这项防护没有作用）</cwplog.53d96d0e>
+  <cwplog.5b784cb5>相容修正（防护）</cwplog.5b784cb5>
+  <cwplog.603def78>[0] 的[1]：防护写在名称栏的 [2] 其实是病症类型 → 已改成依类型比对（原本这项防护没有作用）</cwplog.603def78>
+  <cwplog.e0876d46>角色“[0]”的身体</cwplog.e0876d46>
+  <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
+  <cwplog.710c9048>相容修正（技能）</cwplog.710c9048>
+  <cwplog.e06445da>[0] 的“[1]”：技能加成写成 [2]，游戏里没有这个技能 → 已改成 [3]（[4]，原本这项加成没有作用）</cwplog.e06445da>
+  <!-- Foundation/Compatibility/ContentFixes.cs -->
+  <cwplog.87afd33b>相容修正（扫描）</cwplog.87afd33b>
+  <cwplog.df442e9a>相容修正</cwplog.df442e9a>
+  <!-- Foundation/Compatibility/Facts/Detection.cs -->
+  <cwplog.c8d2dd69>整合侦测</cwplog.c8d2dd69>
+  <!-- Foundation/Compatibility/Facts/IntegrationData.cs -->
+  <cwplog.31158d95>整合资料 [0]</cwplog.31158d95>
+  <!-- Foundation/Configuration/Config.cs -->
+  <cwplog.184a2441>设置档是空的：[0]</cwplog.184a2441>
+  <cwplog.1a12afa0>，CWP 的动作已经停下，修补下一回合拿掉</cwplog.1a12afa0>
+  <cwplog.3abcc85b>&lt;[0]&gt;（[1]）读取失败，这段还没读到的设置沿用旧值：[2]</cwplog.3abcc85b>
+  <cwplog.458befe9>设置档有不认得的 &lt;[0]&gt;（打错字？这段不会生效）[1]</cwplog.458befe9>
+  <cwplog.476720d8>&lt;[0]&gt; 出现 [1] 次，只用最后一个</cwplog.476720d8>
+  <cwplog.5d242c06>已载入设置：[0] 个 profile、[1] 个职业、[2] 个角色、[3][4] 个补位工作、[5]/[6] 段模组设置、[7] 个警告（enabled=[8][9][10]）</cwplog.5d242c06>
+  <cwplog.664e0bed>其他职业用 [0]、</cwplog.664e0bed>
+  <cwplog.66d4e255>，工作追踪开启</cwplog.66d4e255>
+  <cwplog.7b8e2b58>[0]：&lt;[1]&gt; 找不到物品或标签 "[2]"（对应模组没启用？）</cwplog.7b8e2b58>
+  <cwplog.8429daa0>Profile "[0]" 重复定义，使用最后一个</cwplog.8429daa0>
+  <cwplog.86e6fd03>有 &lt;Profile&gt; 缺少 id，已略过</cwplog.86e6fd03>
+  <cwplog.98ae9881>读取设置失败（沿用旧设置）：[0]</cwplog.98ae9881>
+  <cwplog.9b185004>&lt;[0]&gt; 不认得的属性 [1][2][3]</cwplog.9b185004>
+  <cwplog.9db7190f>（打错字？这个设置不会生效）</cwplog.9db7190f>
+  <cwplog.a2431e05>职业 "[0]" 目前未载入（对应的模组没启用？），设置保留但不会生效</cwplog.a2431e05>
+  <cwplog.a61c17b6>Fallback [0] 没有 priority，默认 30</cwplog.a61c17b6>
+  <cwplog.b023ccf4>检查设置档失败：[0]</cwplog.b023ccf4>
+  <cwplog.dab46e97>找不到设置档：[0]</cwplog.dab46e97>
+  <cwplog.e7c777f4>（大小写不对，要写成 [0]；这个设置不会生效）</cwplog.e7c777f4>
+  <!-- Foundation/Configuration/Fixes.Household.cs -->
+  <cwplog.f1555733>家务清单</cwplog.f1555733>
+  <!-- Foundation/Configuration/Fixes.Medication.cs -->
+  <cwplog.d5ce2616>鸦片类药物禁忌</cwplog.d5ce2616>
+  <!-- Foundation/Configuration/Fixes.Retired.cs -->
+  <cwplog.247b5db2>敌船开火不出舱</cwplog.247b5db2>
+  <!-- Foundation/Configuration/Fixes.cs -->
+  <cwplog.027fc36a>2.21.3 修正</cwplog.027fc36a>
+  <!-- Foundation/Configuration/SettingsPresets.cs -->
+  <cwplog.d58479a8>默认组合档 Presets/[0].xml 读不懂：[1]</cwplog.d58479a8>
+  <!-- Foundation/Configuration/SettingsService.Edit.cs -->
+  <cwplog.054e71ba>[0] [1] [2] 项：[3][4][5]</cwplog.054e71ba>
+  <cwplog.28e1368c>（priorities.xml 设了 usersettings="false"：[0] 现在不会被读）</cwplog.28e1368c>
+  <cwplog.4d6659ef>｜设置没有改变</cwplog.4d6659ef>
+  <cwplog.5204bd02>（默认组合：[0][1]）</cwplog.5204bd02>
+  <cwplog.54e4bc3d>｜改了 [0] 项：[1]</cwplog.54e4bc3d>
+  <cwplog.59de0647>（重新载入失败：旧设置照用，原因见上面）</cwplog.59de0647>
+  <cwplog.8c3e9a9b>[0] 套用：没有改变（和现在一样）[1]</cwplog.8c3e9a9b>
+  <cwplog.a8e4126c>（已修改）</cwplog.a8e4126c>
+  <!-- Foundation/Configuration/SettingsService.State.cs -->
+  <cwplog.33bea73d>原版</cwplog.33bea73d>
+  <cwplog.93cd35a5>平衡</cwplog.93cd35a5>
+  <cwplog.961a4158>全自动</cwplog.961a4158>
+  <!-- Foundation/Configuration/SettingsService.cs -->
+  <cwplog.13464331>（settings.prev.xml 没动：刚才的档没有改变，或只是没改过的默认组合）</cwplog.13464331>
+  <cwplog.4f120308>（旧档存为 settings.prev.xml）</cwplog.4f120308>
+  <cwplog.579a8559>换回上一份失败：[0]</cwplog.579a8559>
+  <cwplog.652a8c54>拒绝 [0] 项：[1][2]</cwplog.652a8c54>
+  <cwplog.8c428e9d>[0] 换回上一份设置（刚才的存为 settings.prev.xml）[1][2][3]</cwplog.8c428e9d>
+  <cwplog.9d936aac>｜CWP 的动作立刻停下，下一回合起拿掉修补（其他模组的物品定义修正照常；其他模组的转接仍挂着但不动作）</cwplog.9d936aac>
+  <cwplog.ec082c1f>版本过期（基准 [0]，目前 [1]）</cwplog.ec082c1f>
+  <cwplog.fa55ab76>[0] 套用默认组合“[1]”[2][3][4][5]</cwplog.fa55ab76>
+  <!-- Foundation/Configuration/UserSettings.cs -->
+  <cwplog.a0b815b4>使用者设置 [0] 读不懂，这次全部用模组附的设置（档案没有改动）：[1]</cwplog.a0b815b4>
+  <cwplog.dad6f545>使用者设置 [0]：没有读（&lt;RuntimeFixes usersettings="false"&gt;）</cwplog.dad6f545>
+  <cwplog.fac59eb0>使用者设置 [0]：覆盖 [1] 项[2]</cwplog.fac59eb0>
+  <!-- Foundation/Configuration/UserSettingsFile.cs -->
+  <cwplog.077a257b>[0] 读不懂（[1]），先修好或删掉它；没有写入</cwplog.077a257b>
+  <cwplog.099e4d82>settings.prev.xml 读不懂（[0]）；没有换</cwplog.099e4d82>
+  <cwplog.294a2b94>已存在</cwplog.294a2b94>
+  <cwplog.2d7cd074>settings.prev.xml 已放回原本的上一份</cwplog.2d7cd074>
+  <cwplog.2d8d60fd>还没有上一份设置（settings.prev.xml；套用默认组合时才会留下）</cwplog.2d8d60fd>
+  <cwplog.460a7279>存在</cwplog.460a7279>
+  <cwplog.64ed8c49>已从 [0] 移除 [1] 个退役的设置，原档[2] [3]</cwplog.64ed8c49>
+  <cwplog.82293ca3>settings.prev.xml 现在是目前设置的副本（原本的上一份放不回去）</cwplog.82293ca3>
+  <cwplog.838dd2de>settings.prev.xml 写不进去（[0]）；没有换，两个档都没动</cwplog.838dd2de>
+  <cwplog.964b3071>退役设置的备份写不进 [0]（[1]）→ 先不移除，退役的设置照样不读</cwplog.964b3071>
+  <cwplog.acaf97e5>settings.xml 写不进去（[0]）；没有换：settings.xml 没动，[1]</cwplog.acaf97e5>
+  <cwplog.dd7f95a4>settings.xml 读不到（[0]）；没有换，两个档都没动</cwplog.dd7f95a4>
+  <cwplog.ecafcbff>settings.prev.xml 读不到（[0]）；没有换，两个档都没动</cwplog.ecafcbff>
+  <!-- Foundation/Diagnostics/Audit.Record.cs -->
+  <cwplog.142bae5d>没有细节</cwplog.142bae5d>
+  <cwplog.2677f26d>失去</cwplog.2677f26d>
+  <cwplog.5537cc78>死亡</cwplog.5537cc78>
+  <cwplog.acd2bc17>[0] 的证据：[1]</cwplog.acd2bc17>
+  <cwplog.f43c383b>｜证据：[0]</cwplog.f43c383b>
+  <cwplog.f8061a56>在 [0]</cwplog.f8061a56>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwplog.1bd0e384>船况通报</cwplog.1bd0e384>
+  <cwplog.5f6ade51>工作排程与补货</cwplog.5f6ade51>
+  <cwplog.d9b9b84a>库存目标</cwplog.d9b9b84a>
+  <!-- Foundation/Diagnostics/LogFile.cs -->
+  <cwplog.64e29223>纪录档写不进去，这次开服务器不再写：[0]</cwplog.64e29223>
+  <!-- Foundation/Diagnostics/ModLog.cs -->
+  <cwplog.537c8fb8>[0]（第 [1] 次）：[2] [3][4]</cwplog.537c8fb8>
+  <!-- Foundation/Diagnostics/Perf.Window.cs -->
+  <cwplog.f8b9591f>最近 [0] 秒：CWP 用掉服务器 [1]% 的时间（最多的是“[2]”）；单次最长 [3] 毫秒（“[4]”[5]），超过 [6] 毫秒的有 [7] 次。cwp_perf 看各功能</cwplog.f8b9591f>
+  <!-- Foundation/Items/ItemCatalog.cs -->
+  <cwplog.922654df>物品目录：[0] 分类失败：[1]</cwplog.922654df>
+  <!-- Foundation/Modules/FrameDriver.cs -->
+  <cwplog.343d9f8c>画格驱动没在跑，退回旧的每秒一次（第 [0] 次）</cwplog.343d9f8c>
+  <cwplog.8c5fb6b0>相位“[0]”（延后时）</cwplog.8c5fb6b0>
+  <cwplog.a2ce3e5a>相位“[0]”之后的诊断</cwplog.a2ce3e5a>
+  <cwplog.e99124e8>相位“[0]”</cwplog.e99124e8>
+  <!-- Foundation/Modules/Modules.cs -->
+  <cwplog.154e13a0>重置</cwplog.154e13a0>
+  <cwplog.3d54c148>安装</cwplog.3d54c148>
+  <cwplog.f4bc863d>模组“[0]”[1]</cwplog.f4bc863d>
+  <!-- Foundation/Modules/Patcher.cs -->
+  <cwplog.5e1cd1c8>此</cwplog.5e1cd1c8>
+  <cwplog.71ec173b>找不到 [0].[1]，[2]功能的这部分停用（游戏版本不同？）</cwplog.71ec173b>
+  <!-- Foundation/Modules/Phases.cs -->
+  <cwplog.04d36135>，之后每 [0] 秒跑一次直到回到预算内</cwplog.04d36135>
+  <cwplog.0b9dd0dc>情势</cwplog.0b9dd0dc>
+  <cwplog.6a2ca302>损管评估</cwplog.6a2ca302>
+  <cwplog.8c0a3b83>相位“[0]”连续 [1] 秒超过预算（[2] 毫秒；这次 [3]）[4]</cwplog.8c0a3b83>
+  <cwplog.a3fb9cff>火警与派工</cwplog.a3fb9cff>
+  <cwplog.c41ee7bd>（攸关人命或船，不延后）</cwplog.c41ee7bd>
+  <!-- Foundation/Modules/Spread.cs -->
+  <cwplog.249039bd>分格工作“[0]”</cwplog.249039bd>
+  <!-- Foundation/Profiles/ProfileParser.cs -->
+  <cwplog.0088e30d>[0]：&lt;[1]&gt; 缺少 items（或 treats）</cwplog.0088e30d>
+  <cwplog.0149b79b>[0]：&lt;Wear&gt; 的 slot="[1]" 无效（可用 head, innerclothes, outerclothes, headset, card, bag）</cwplog.0149b79b>
+  <cwplog.128994c2>[0]：&lt;[1]&gt; treats="[2]" 找不到能治的物品</cwplog.128994c2>
+  <cwplog.24f6a052>[0]：&lt;[1]&gt; treats 找不到症状 "[2]"（用症状 ID 或类型，例如 bleeding、burn、damage）</cwplog.24f6a052>
+  <cwplog.4acb1796>[0] 没有指定 profile 也没有任何工作</cwplog.4acb1796>
+  <cwplog.54d4a229>[0]：&lt;[1]&gt; 缺少 items</cwplog.54d4a229>
+  <cwplog.5733f439>[0]：[1] 重复列出，已略过</cwplog.5733f439>
+  <cwplog.6012ee56>[0]：[1] 没有选项 "[2]"（可用：[3]）</cwplog.6012ee56>
+  <cwplog.92617d25>[0]：未知的指令 "[1]"（用 cwp_catalog 查可用指令）</cwplog.92617d25>
+  <cwplog.9d01d951>[0]：&lt;Wear slot="[1]"&gt; 重复（同栏位同条件只能一个），已略过</cwplog.9d01d951>
+  <cwplog.a607cafb>[0]："[1]" 是回报类指令，无法当成工作</cwplog.a607cafb>
+  <cwplog.bd6031d2>profile 继承形成循环：[0] -&gt; [1]</cwplog.bd6031d2>
+  <cwplog.c0d09536>[0]：未知的 idle="[1]"（可用 patrol / passive / stayinhull / active）</cwplog.c0d09536>
+  <cwplog.f0676937>[0]："[1]" 被设为仅限手动（ManualOnly），不会自动执行</cwplog.f0676937>
+  <cwplog.f61dc945>找不到 profile "[0]"</cwplog.f61dc945>
+  <cwplog.fb002c6c>[0]：未知的条件 when="[1]"（可用 combat, peace, docked, undocked, outpost, nonoutpost, home, boarded, notboarded）</cwplog.fb002c6c>
+  <!-- Foundation/Safety/ModList.cs -->
+  <cwplog.e82b840a>上次启用、这次没有的模组：[0]；存档里属于它们的物品载入时会被原版删除</cwplog.e82b840a>
+  <!-- Foundation/Safety/SaveGuard.cs -->
+  <cwplog.0aa59b7a>（备份关闭：&lt;SafetyFixes backups="false"&gt;）</cwplog.0aa59b7a>
+  <cwplog.251cbf0b>读不了角色资料档 [0]（只查了潜艇里的物品）：[1]</cwplog.251cbf0b>
+  <cwplog.43db5d83>存档里有 [0] 件物品的模组没载入（[1]）；原版载入它们后，下次存档就会删掉（目前这艘潜艇的在这回合结束时）。[2]要救回：重新启用模组，再把备份盖回存档后载入。</cwplog.43db5d83>
+  <cwplog.6f1a5b97>存档里还有 [0] 件物品的模组没载入（[1]）；原版载入它们后，下次存档就会删掉（目前这艘潜艇的在这回合结束时）。这个存档还留着它们：重新启用模组再载入它就好。已经被删掉的，在之前的备份里：[2]（盖回存档会失去那之后的回合）。</cwplog.6f1a5b97>
+  <cwplog.bebf570b>[0]：[1] 件</cwplog.bebf570b>
+  <cwplog.d4bee374>已备份到 [0]。</cwplog.d4bee374>
+  <cwplog.dea7ba05>备份文件夹已有 [0] GB：[1]（CWP 不会自己删，请手动清掉旧的）</cwplog.dea7ba05>
+</infotexts>

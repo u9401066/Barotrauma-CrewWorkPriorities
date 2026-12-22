@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Navigation/Doorways/Doorways.Closing.cs -->
+  <cwplog.0e7bcd48>[0] is caught in [1] → gets free by [2]</cwplog.0e7bcd48>
+  <cwplog.8e26abcd>opening it directly, the button is out of reach</cwplog.8e26abcd>
+  <cwplog.bdc483da>pressing [0]#[1]</cwplog.bdc483da>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwplog.0b95ba5a>[0] didn't shut [1] ([2]) → again in [3] s</cwplog.0b95ba5a>
+  <cwplog.49aca246>[0] was open for [1] s with nobody using it[2] → [3] goes to shut it</cwplog.49aca246>
+  <cwplog.cf93fd13> (enemies outside or the sea would come in)</cwplog.cf93fd13>
+  <cwplog.e9f515c3>interrupted by something else</cwplog.e9f515c3>
+  <!-- Navigation/Doorways/Doorways.cs -->
+  <cwplog.4d5d51b5>giving way at doors and hatches</cwplog.4d5d51b5>
+  <!-- Navigation/Helm/HelmWatch.Ascend.cs -->
+  <cwplog.1466d0a1>not in a level</cwplog.1466d0a1>
+  <cwplog.1b544069>The sub is sinking, the autopilot goes up ([0] at the helm; [1]) (by: ascend)</cwplog.1b544069>
+  <cwplog.1ebd6d51>&lt;Helm enabled&gt; is off</cwplog.1ebd6d51>
+  <cwplog.1f1e8232>, [0]% of the dry rooms flooded</cwplog.1f1e8232>
+  <cwplog.34c6c95e>[0], can't go up (crush clock [1]) (by: ascend)</cwplog.34c6c95e>
+  <cwplog.46a97a55>the helm has no power</cwplog.46a97a55>
+  <cwplog.49a3d1ad>&lt;ShipFixes ascend&gt; is off</cwplog.49a3d1ad>
+  <cwplog.55063a14>the helm is broken</cwplog.55063a14>
+  <cwplog.685a6bf6>[0] has orders to steer (orders come first)</cwplog.685a6bf6>
+  <cwplog.6e53a448> → the autopilot holds position again</cwplog.6e53a448>
+  <cwplog.803a8b63>no helm on the sub</cwplog.803a8b63>
+  <cwplog.a59901a0>docked</cwplog.a59901a0>
+  <cwplog.adf1fe3d> (still overweight)</cwplog.adf1fe3d>
+  <cwplog.ae64031c>the ship domains no longer ask for it</cwplog.ae64031c>
+  <cwplog.b377fb50>CWP is off</cwplog.b377fb50>
+  <cwplog.c20d9c97>not sinking for [0] s[1]</cwplog.c20d9c97>
+  <cwplog.d4252dbe>A player took over, handed back ([0]; [1]; went up for [2] s) (by: ascend)</cwplog.d4252dbe>
+  <cwplog.e5ac224e>Stopped going up: [0][1] (went up for [2] s) (by: ascend)</cwplog.e5ac224e>
+  <cwplog.eaef05a0>a player is at the helm</cwplog.eaef05a0>
+  <cwplog.f328aa0e>someone changed the helm's autopilot</cwplog.f328aa0e>
+  <cwplog.f5cfdc3d>crush clock [0][1]</cwplog.f5cfdc3d>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwplog.1761990b>[0] can't get to the helm ([1]), again in a minute; the autopilot still holds position</cwplog.1761990b>
+  <cwplog.20b6ee20>[0] is on another sub</cwplog.20b6ee20>
+  <cwplog.66eb769f>helm watch</cwplog.66eb769f>
+  <!-- Navigation/Helm/HelmWatch.Churn.cs -->
+  <cwplog.e5328523>The helm changed hands too fast: [0] → [1], [2] s after the last change, not for a collapse, an order or illness</cwplog.e5328523>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwplog.f699f91a>Helm: the board sent nobody for [0] s ([1]) → left to vanilla | [2]</cwplog.f699f91a>
+  <!-- Navigation/Return/StayInside.Breach.cs -->
+  <cwplog.92be7315>[0] swam outside the wall while patching a hole in [1] → back into the room first (stayholes; [2])</cwplog.92be7315>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwplog.3ca49653>nothing from the enemy sub for [0] s</cwplog.3ca49653>
+  <cwplog.63d7b00d> (self-check) lifted [0] s ago because the enemy sub was held down, now it's back: [1] (armedwindow)</cwplog.63d7b00d>
+  <cwplog.7831bde0>[0] → lifted (it was on for [1] s; kept [2] from going out, called [3] back)</cwplog.7831bde0>
+  <cwplog.9c306297>[0] → only life-saving work leaves the sub, whoever is outside comes back in (stayinside)</cwplog.9c306297>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwplog.0bf14354>automatic return</cwplog.0bf14354>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwplog.b5236aef>[0] has no way back to the sub ([1]) → stays there until someone leads the way</cwplog.b5236aef>
+  <cwplog.d5e33def>[0] can't get back the way it came either ([1]) → vanilla finds a way, again in [2] s</cwplog.d5e33def>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwplog.87b608d4>way back</cwplog.87b608d4>
+  <!-- Navigation/Stuck/AIObjectiveBreach.cs -->
+  <cwplog.132c3978>the hull is gone</cwplog.132c3978>
+  <cwplog.4a41826f>the hull of [0]</cwplog.4a41826f>
+  <cwplog.4d388460>[0] isn't carried</cwplog.4d388460>
+  <cwplog.5474ba2b>into the sub through the hole at [0] (weld it afterwards)</cwplog.5474ba2b>
+  <cwplog.a0eff743>can't cut it (no progress for [0] s)</cwplog.a0eff743>
+  <cwplog.a63efb82>cut [0] open</cwplog.a63efb82>
+  <cwplog.abc5b926>[0] is broken or its tank empty</cwplog.abc5b926>
+  <cwplog.ac24c720>[0], no way to cut for [1] s</cwplog.ac24c720>
+  <cwplog.d207c5a6>cut open, but no way to swim in</cwplog.d207c5a6>
+  <cwplog.dacac5db>no way back to [0]</cwplog.dacac5db>
+  <cwplog.ebfe808e>[0] is open already</cwplog.ebfe808e>
+  <!-- Navigation/Stuck/OutsideEdges.cs -->
+  <cwplog.091ee26e>, also those dragging someone</cwplog.091ee26e>
+  <cwplog.f34d7603>stuck spots outside</cwplog.f34d7603>
+  <cwplog.fe36953f>[0] can't get past [1]#[2][3] outside ([4] s) → everyone's way outside avoids that stretch for [5] s and takes another way in[6] (outsideedge)</cwplog.fe36953f>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwplog.41409bbe>no usable plasma cutter carried (it needs an oxygen tank), calling for help on the radio</cwplog.41409bbe>
+  <cwplog.5bde766b>calling for help on the radio</cwplog.5bde766b>
+  <!-- Navigation/Stuck/SelfRescue.cs -->
+  <cwplog.c0244020>getting unstuck</cwplog.c0244020>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwplog.0a3f78b3>[0] | a new route didn't help → [1]</cwplog.0a3f78b3>
+  <cwplog.1130768e>[0] ([1],[2]): someone got stuck there for the [4]th time in [3] minutes ([5]) → [6]</cwplog.1130768e>
+  <cwplog.147734c7>[0] | a new route didn't help → follows the way [1] took</cwplog.147734c7>
+  <cwplog.16905c03>[0] | response: [1][2]</cwplog.16905c03>
+  <cwplog.62bd17c8>stuck detection</cwplog.62bd17c8>
+  <cwplog.65c20e16>nearby: [0]</cwplog.65c20e16>
+  <cwplog.667bf6de>[0] | a new route didn't help → gives up this goal and does something else (important ones are tried again later)</cwplog.667bf6de>
+  <cwplog.707f5cda>no items or closed doors to be seen nearby (perhaps the waypoints or a ladder)</cwplog.707f5cda>
+  <cwplog.786d639c>[0] | a new route didn't help (a player's order, not given up; please give another order or move it)</cwplog.786d639c>
+  <cwplog.78881b57>following the way [0] took</cwplog.78881b57>
+  <cwplog.81e13911>[0] ([1],[2]) is a trap: whoever went there to pick something up couldn't get out for the [3]rd time → nobody is sent to pick things up there for [4] minutes (floor rounds and vanilla's cleaning alike)</cwplog.81e13911>
+  <cwplog.8646e6c3> (time [1] around here within [0] s)</cwplog.8646e6c3>
+  <cwplog.9a9f72b0>a new route</cwplog.9a9f72b0>
+  <cwplog.aec059bd> (time [1] someone got stuck here within [0] minutes, whole sub)</cwplog.aec059bd>
+  <!-- Navigation/Swimming/Swimming.cs -->
+  <cwplog.96a74eb8>[0] (swimming fix off)</cwplog.96a74eb8>
+</infotexts>

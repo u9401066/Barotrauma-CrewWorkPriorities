@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             // 2.22.3: the pause menu's "CWP 設定" button and window (client only; its patch stays when CWP is disabled).
             SettingsMenu.Register(),
 #endif
+            // 2.24.0: every player is sent the crew's lines in his own language (the chat's per-receiver hook).
+            SpokenLines.Register(),
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
             WorkBoard.Register(),

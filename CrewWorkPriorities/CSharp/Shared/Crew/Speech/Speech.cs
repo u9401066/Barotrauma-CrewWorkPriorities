@@ -161,14 +161,11 @@ namespace CrewWorkPriorities
                 quiet.Add((parts[0].ToIdentifier(), MathHelper.Clamp(hold, 1f, 3600f)));
             }
             QuietLines = quiet.ToArray();
-            // 2.21.0: the language of the lines; auto = the game's. 2.23.1: the lines without an id follow it too.
-            Languages.SpeechSetting = r.Choice("language", "auto", "auto", "english", "traditional chinese", "simplified chinese") switch
-            {
-                "english" => "English",
-                "traditional chinese" => "Traditional Chinese",
-                "simplified chinese" => "Simplified Chinese",
-                _ => "auto",
-            };
+            // 2.24.0: every player reads the crew in his own language (false: all in the server's). Its language="…" is retired: one
+            // choice, the player's own, rules the lines, the settings window and F3 (Languages); a host's old value is taken over.
+            PlayerLanguages.PerPlayer = r.Bool("perplayer", true);
+            if (UserSettings.FromUser("Speech", "language") && Languages.TakeOver(r.Element?.Attribute("language")?.Value)) { Log.Key(LogArea.Comms, $"[CWP 設定] <Speech language> 已移除，改成你自己的語言選擇：{Languages.NativeName(Languages.Choice)}（設定視窗最上面，或聊天打 !lang）", Color.LightGreen); }
+            r.RetireWith("language", "<Speech language> 已移除，不再讀取：每個人用自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang）");
             Lines.Forget();
         }
 
@@ -268,7 +265,7 @@ namespace CrewWorkPriorities
             {
                 if (string.IsNullOrEmpty(text) || !CanAckNow(bot)) { return false; }
                 sending = true;
-                try { bot.Speak(PhraseBook.Said(text), null, 1f, Identifier.Empty, 0f); }
+                try { bot.Speak(SpokenLines.Out(bot, text), null, 1f, Identifier.Empty, 0f); }
                 finally { sending = false; }
                 said[(int)Talk.Report]++;
                 topicSaid[(int)Topic.Mind]++;
@@ -308,7 +305,7 @@ namespace CrewWorkPriorities
         {
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
             // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
-            string text = PhraseBook.Said(line.Text);
+            string text = SpokenLines.Out(line.Bot, line.Text);
             sending = true;
             try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
             finally { sending = false; }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Domain/Fire/FireClock.cs -->
+  <cwplog.7fd11542>烧到人</cwplog.7fd11542>
+  <cwplog.935a43b8>附近没有要紧的东西</cwplog.935a43b8>
+  <cwplog.b3872303>烧到关键装置</cwplog.b3872303>
+  <cwplog.c66ba002>延烧到</cwplog.c66ba002>
+  <cwplog.d3e87b82>烧到会爆的</cwplog.d3e87b82>
+  <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwplog.92818f9a>整箱搬运中</cwplog.92818f9a>
+  <!-- Domain/Machines/MachineCatalog.cs -->
+  <cwplog.0bea9b2f>状态机：没有规格</cwplog.0bea9b2f>
+  <!-- Domain/Machines/RescueRunMachine.cs -->
+  <cwplog.b22abb0f>出舱</cwplog.b22abb0f>
+</infotexts>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwplog.3f9876ee>无法开始（输出槽满了？）</cwplog.3f9876ee>
+  <cwplog.5a542bda>构不到制造机</cwplog.5a542bda>
+  <cwplog.b0b82bb2>材料不符</cwplog.b0b82bb2>
+  <cwplog.d21ab6bb>制造机坏了</cwplog.d21ab6bb>
+  <cwplog.ee245f08>输出格满了</cwplog.ee245f08>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwplog.1b0259ed>[0]：[1] 的输出格放着 [2] [3] 秒没人拿，挡住要做的东西 → 取出来收好</cwplog.1b0259ed>
+  <cwplog.2262ea08>取出 [0]，等一下收进柜子</cwplog.2262ea08>
+  <cwplog.8d5a828d>没取出 [0]（[1]）</cwplog.8d5a828d>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwplog.20e0077a>制造管理</cwplog.20e0077a>
+  <!-- Work/Loadout/Loadout.Counting.cs -->
+  <cwplog.5d8eeaf1>[0](潜水服)</cwplog.5d8eeaf1>
+  <cwplog.6ad6f7f4>[0]缺</cwplog.6ad6f7f4>
+  <cwplog.702150b7>[0]已穿</cwplog.702150b7>
+  <cwplog.c55de5b1>[0](占用:[1])</cwplog.c55de5b1>
+  <cwplog.f3bb86e7>[0](不适用)</cwplog.f3bb86e7>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwplog.57721fbe>船上没有可用的 [0]（没人拿着的）→ 先不去找，船上有了会自动拿</cwplog.57721fbe>
+  <cwplog.6ad99704>物资吃紧：[0] [1]，[2] 人还没有 → 已有的人先不多拿</cwplog.6ad99704>
+  <cwplog.710169cc>船上只剩 [0] 件</cwplog.710169cc>
+  <cwplog.97e5e161>船上已经没有了（请补货）</cwplog.97e5e161>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwplog.342407cf>[0] 没换 [1]（身上穿着 [2]）[3]</cwplog.342407cf>
+  <cwplog.aa8d384c>，放回原处</cwplog.aa8d384c>
+  <cwplog.ffcc8501>[0] 换不上 [1]（[2]）[3]</cwplog.ffcc8501>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwplog.f286cda5>[0] 无法戴上 [1]（[2]），60 秒后重试</cwplog.f286cda5>
+  <!-- Work/Priorities/PriorityRules.cs -->
+  <cwplog.7e979c05>核心优先度</cwplog.7e979c05>
+  <cwplog.c6f6bb0b>[0]：[1] 秒还回不了船内 → 就地应战</cwplog.c6f6bb0b>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwplog.c9896718>[0]：[1] 的破洞两次都到不了 → [2] 分钟内不再派他去，先做别的</cwplog.c9896718>
+  <!-- Work/Scheduling/TaskSpawner.cs -->
+  <cwplog.5b2bf983>[0]：[1] 与排序较前的 [2] 是同一类工作，游戏限制每个 bot 只能有一个，已略过</cwplog.5b2bf983>
+</infotexts>

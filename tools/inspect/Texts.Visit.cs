@@ -159,6 +159,8 @@ namespace CwpInspect
                 var model = models[i.SyntaxTree];
                 if (!(model.GetSymbolInfo(i).Symbol is IMethodSymbol symbol)) { return; }
                 if (symbol.ContainingType?.Name == "PhraseBook" && symbol.Name == "Said") { Later(i.ArgumentList.Arguments[0].Expression, kind); return; }
+                if (symbol.ContainingType?.Name == "LineText" && i.Expression is MemberAccessExpressionSyntax noted) { Later(noted.Expression, kind); return; }
+                if (symbol.ContainingType?.Name == "SpokenLines" && symbol.Name == "Out") { Later(i.ArgumentList.Arguments[1].Expression, kind); return; }
                 if (symbol.ContainingType?.Name is "Lines" || (symbol.ContainingType?.Name is "Worded" && symbol.Name == "Line")) { return; }
                 var access = i.Expression as MemberAccessExpressionSyntax;
                 if (symbol.MethodKind == MethodKind.DelegateInvoke)

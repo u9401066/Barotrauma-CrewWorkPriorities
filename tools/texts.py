@@ -1,21 +1,26 @@
-"""2.23.1 (L1): the texts of the lines that are written as Traditional Chinese literals at their call.
+"""2.23.1, 2.24.0 (L1): the texts of the lines that are written as Traditional Chinese literals at their call.
 
 The code keeps its literals; their translations are files keyed by the literal's own words. `inspect.ps1 texts` lists every
-literal that reaches a player (tools/inspect/Texts.cs: key, kinds, area, place, template, values), and this script keeps
-CrewWorkPriorities/Texts/Lines/Said.<Language>.xml in step with that list:
+literal that reaches a player (tools/inspect/Texts.cs: key, kinds, area, place, template, values), and this script keeps the
+files in step with that list. The words the mod reads from its own data files (DATA below: an operation's name, a step's label)
+are put into lines too, so they are in the first set as well. Two sets:
 
-  python tools/texts.py update            writes Said.TraditionalChinese.xml anew from the list (the source's own texts), keeps the
-                                          other languages' texts of the keys that are still there, drops the others, and makes
-                                          the missing Simplified Chinese ones (characters and the words that differ). Prints
-                                          what a language has no text for.
+  Texts/Lines/Said.<Language>.xml   what the crew says, and the reasons and conditions inside (kind say)
+  Texts/Log/<Area>.<Language>.xml   what F3 and the log file show as a problem or a key line (kinds problem and key, at most
+                                    LOG_DEPTH steps from the call); detail lines have no files yet and stay as written
+
+  python tools/texts.py update            writes the TraditionalChinese files anew from the list (the source's own texts), keeps
+                                          the other languages' texts of the keys that are still there, drops the others, and
+                                          makes the missing Simplified Chinese ones (characters and the words that differ).
   python tools/texts.py fill <Language> <file.tsv>
                                           takes texts from a file of "key<TAB>text" lines (a translator's work), then updates.
-  python tools/texts.py missing <Language> [all]
-                                          "key<TAB>Traditional Chinese<TAB>place<TAB>values" of what has no text yet (all: of
-                                          everything), to hand to a translator or to fill.
+  python tools/texts.py missing <Language> [said|log] [all]
+                                          "key<TAB>Traditional Chinese<TAB>place<TAB>values<TAB>English" of what has no text yet
+                                          (all: of everything), to hand to a translator or to fill.
   python tools/texts.py check [--server]  the pre-commit hook's SAID: every literal of the list is in the files, no file has one
                                           the code no longer has (not asked with --server: that list lacks the client's), every
-                                          language of COMPLETE has every text, and no text has a [number] its source lacks.
+                                          complete language (Texts/Languages.xml) has every text, and no text has a [number] its
+                                          source lacks. What a language that is not complete lacks is only counted.
 
 A changed literal is a new key: its old translations go, so a text can never say something its line no longer says.
 """
@@ -28,14 +33,12 @@ from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIST = os.path.join(HERE, 'work', 'texts.tsv')
-FOLDER = os.path.join(HERE, '..', 'CrewWorkPriorities', 'Texts', 'Lines')
-SOURCE = 'TraditionalChinese'
-PREFIX = 'cwptext.'
-NAMES = {'TraditionalChinese': 'Traditional Chinese', 'SimplifiedChinese': 'Simplified Chinese'}
-SPACELESS = ('TraditionalChinese', 'SimplifiedChinese', 'Japanese')
-COMPLETE = ('English', 'SimplifiedChinese')
+TEXTS = os.path.join(HERE, '..', 'CrewWorkPriorities', 'Texts')
+FILELIST = os.path.join(HERE, '..', 'CrewWorkPriorities', 'filelist.xml')
+LOG_DEPTH = 2
 HOLE = re.compile(r'\[\d+\]')
 IDEOGRAPH = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
+TAG = re.compile(r'\[CWP[^\]]*\]')
 
 # What Windows's character map leaves, and the words the two write differently (as in the hand-made SimplifiedChinese files).
 CHARS = str.maketrans('後麼麽於乾徵帳著', '后么么于干征账着')
@@ -44,44 +47,113 @@ WORDS = (('公尺', '米'), ('反应炉', '反应堆'), ('潜水衣', '潜水服
          ('氧气瓶', '氧气罐'), ('「', '“'), ('」', '”'))
 
 
-def path_of(language):
-    return os.path.join(FOLDER, f'Said.{language}.xml')
+class Language:
+    def __init__(self, e):
+        self.name, self.file = e.get('name'), e.get('file')
+        self.cjk, self.complete = e.get('cjk') == 'true', e.get('complete') == 'true'
+        self.lines = self.complete or e.get('complete') == 'lines'  # every text but the console's
+
+    def asked(self, s):
+        return self.complete or (self.lines and s.name == 'said')
+
+
+LANGUAGES = {l.file: l for l in (Language(e) for e in ET.parse(os.path.join(TEXTS, 'Languages.xml')).getroot())}
+SOURCE = next(l.file for l in LANGUAGES.values() if l.name == 'Traditional Chinese')
+
+
+# The attributes of the data files (medical.xml of the mod and of its integrations) whose Chinese text can go into a line. The
+# others (Treat/Procedure/Salvage note, Ignore why) are only printed by the cwp_* commands.
+DATA = {('Treat', 'then'), ('Bed', 'reason'), ('SurgeryRules', 'closelabel'), ('Open', 'label'), ('Do', 'label'), ('Never', 'label'),
+        ('Operation', 'name'), ('Hold', 'why'), ('Avoid', 'why'), ('Watch', 'why'), ('Chronic', 'note')}
+
+
+class Set:
+    """One group of files: a name, the keys that belong in it, and which file each key is in."""
+
+    def __init__(self, name, folder, prefix, title):
+        self.name, self.folder, self.prefix, self.title = name, os.path.join(TEXTS, folder), prefix, title
+        self.rows = {}  # key -> (template, place, values)
+
+    def group(self, key):
+        return 'Said' if self.name == 'said' else re.sub(r'\W', '', self.rows[key][1].split('/')[0])
+
+    def path(self, group, language):
+        return os.path.join(self.folder, f'{group}.{language}.xml')
+
+    def files(self, language):
+        end = f'.{language}.xml'
+        names = sorted(f for f in os.listdir(self.folder) if f.endswith(end)) if os.path.isdir(self.folder) else []
+        return [os.path.join(self.folder, f) for f in names if self.name == 'log' or f == 'Said' + end]
+
+    def read(self, language):
+        texts = {}
+        for path in self.files(language):
+            for e in ET.parse(path).getroot():
+                if isinstance(e.tag, str) and e.tag.startswith(self.prefix):
+                    texts[e.tag[len(self.prefix):]] = (e.text or '').replace('\\n', '\n')
+        return texts
+
+    def there(self):
+        return [l for l in LANGUAGES if self.files(l)]
+
+
+def key_of(words):
+    """A literal's key: FNV-1a over its UTF-16 characters, as Phrase.Key and tools/inspect/Texts.cs make it."""
+    h = 2166136261
+    data = words.encode('utf-16-le')
+    for b in data:
+        h = ((h ^ b) * 16777619) & 0xffffffff
+    return f'{h:08x}'
+
+
+def data_rows():
+    """The Chinese texts of the DATA attributes: (key, text, place)."""
+    root = os.path.normpath(os.path.join(TEXTS, '..'))
+    for folder, _, names in sorted(os.walk(root)):
+        for name in sorted(names):
+            if name.startswith('medical') and name.endswith('.xml'):
+                path = os.path.join(folder, name)
+                place = os.path.relpath(path, root).replace(os.sep, '/')
+                for e in ET.parse(path).getroot().iter():
+                    for tag, attribute in DATA:
+                        text = e.get(attribute) if e.tag == tag else None
+                        if text and IDEOGRAPH.search(text):
+                            yield key_of(text), text, f'{place}:<{tag} {attribute}>'
 
 
 def unescape(s):
     return re.sub(r'\\(.)', lambda m: {'t': '\t', 'n': '\n'}.get(m.group(1), m.group(1)), s)
 
 
-def listed():
-    """{key: (template, place, values)} of the lines said by the crew."""
-    rows = {}
+def sets():
+    """The two sets with the literals the list gives them; a text the crew says is in the first only."""
+    said, log = Set('said', 'Lines', 'cwptext.', "the crew's lines"), Set('log', 'Log', 'cwplog.', "F3's problem and key lines")
     with open(LIST, encoding='utf-8') as f:
         for line in f:
             key, kinds, _area, place, template, values = line.rstrip('\n').split('\t')
-            if any(k.startswith('say:') for k in kinds.split(',')):
-                rows[key] = (unescape(template), place, unescape(values))
-    return rows
-
-
-def read(language):
-    """{key: text} of a language's file ({} without one)."""
-    if not os.path.exists(path_of(language)):
-        return {}
-    texts = {}
-    for e in ET.parse(path_of(language)).getroot():
-        if isinstance(e.tag, str) and e.tag.startswith(PREFIX):
-            texts[e.tag[len(PREFIX):]] = (e.text or '').replace('\\n', '\n')
-    return texts
-
-
-def languages():
-    return sorted(m.group(1) for m in (re.match(r'^Said\.(\w+)\.xml$', f) for f in os.listdir(FOLDER)) if m)
+            depth = dict((k.split(':')[0], int(k.split(':')[1])) for k in kinds.split(','))
+            template = unescape(template)
+            if TAG.fullmatch(template):  # a tag alone: searched for in logs, the same in every language
+                continue
+            row = (template, place, unescape(values))
+            if 'say' in depth:
+                said.rows[key] = row
+            elif min(depth.get('problem', 99), depth.get('key', 99)) <= LOG_DEPTH:
+                log.rows[key] = row
+    for key, text, place in data_rows():
+        said.rows.setdefault(key, (text, place, ''))
+        log.rows.pop(key, None)
+    return said, log
 
 
 def simplified(text):
     """Traditional to Simplified Chinese: Windows's character map, the rest by the tables above; None on another system."""
     if not hasattr(ctypes, 'windll'):
         return None
+    parts = TAG.split(text)
+    if len(parts) > 1:  # a [CWP tag] inside stays as it is searched for
+        tags = TAG.findall(text)
+        return ''.join(simplified(p) + t if p else t for p, t in zip(parts, tags + ['']))
     buffer = ctypes.create_unicode_buffer(len(text) * 2 + 4)
     n = ctypes.windll.kernel32.LCMapStringEx('zh-CN', 0x02000000, text, len(text), buffer, len(buffer), None, None, 0)
     text = buffer[:n].translate(CHARS)
@@ -90,97 +162,138 @@ def simplified(text):
     return text
 
 
-def write(language, rows, texts):
-    out = ['<?xml version="1.0" encoding="utf-8"?>',
-           '<!-- 2.23.1: the lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the',
-           f'     literal\'s own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file{"" if language == SOURCE else " and keeps its texts"}. -->',
-           f'<infotexts language="{NAMES.get(language, language)}" nowhitespace="{"true" if language in SPACELESS else "false"}">']
-    place = None
-    for key in sorted((k for k in rows if k in texts), key=lambda k: (rows[k][1].rsplit(':', 1)[0], k)):
-        file = rows[key][1].rsplit(':', 1)[0]
-        if file != place:
-            place = file
-            out.append(f'  <!-- {file} -->')
-        text = escape(texts[key]).replace('\n', '\\n')
-        out.append(f'  <{PREFIX}{key}>{text}</{PREFIX}{key}>')
-    out.append('</infotexts>')
-    with open(path_of(language), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(out) + '\n')
+def write(s, language, texts):
+    """Writes a set's files of one language, and takes away those with nothing left in them."""
+    groups = {}
+    for key in s.rows:
+        if key in texts:
+            groups.setdefault(s.group(key), []).append(key)
+    l = LANGUAGES[language]
+    kept = '' if language == SOURCE else ' and keeps its texts'
+    for group, keys in groups.items():
+        out = ['<?xml version="1.0" encoding="utf-8"?>',
+               f'<!-- 2.24.0: {s.title} written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the',
+               f'     literal\'s own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file{kept}. -->',
+               f'<infotexts language="{l.name}" nowhitespace="{"true" if l.cjk else "false"}">']
+        place = None
+        for key in sorted(keys, key=lambda k: (s.rows[k][1].rsplit(':', 1)[0], k)):
+            file = s.rows[key][1].rsplit(':', 1)[0]
+            if file != place:
+                place = file
+                out.append(f'  <!-- {file} -->')
+            text = escape(texts[key]).replace('\n', '\\n')
+            out.append(f'  <{s.prefix}{key}>{text}</{s.prefix}{key}>')
+        out.append('</infotexts>')
+        os.makedirs(s.folder, exist_ok=True)
+        with open(s.path(group, language), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(out) + '\n')
+    for path in s.files(language):
+        if os.path.basename(path).split('.')[0] not in groups:
+            os.remove(path)
+
+
+def register():
+    """The files this script writes, in filelist.xml: a line for each that is there, none for one that is gone."""
+    with open(FILELIST, encoding='utf-8') as f:
+        text = f.read()
+    lines = text.split('\n')
+    mine = re.compile(r'<Text file="%ModDir%/Texts/(Lines/Said\.|Log/)')
+    keep = [l for l in lines if not mine.search(l)]
+    files = [f'  <Text file="%ModDir%/Texts/Lines/Said.{l}.xml" />' for l in LANGUAGES if os.path.exists(os.path.join(TEXTS, 'Lines', f'Said.{l}.xml'))]
+    log = os.path.join(TEXTS, 'Log')
+    if os.path.isdir(log):
+        files += [f'  <Text file="%ModDir%/Texts/Log/{f}" />' for f in sorted(os.listdir(log)) if f.endswith('.xml')]
+    end = next(i for i, l in enumerate(keep) if '</contentpackage>' in l)
+    out = '\n'.join(keep[:end] + files + keep[end:])
+    if out != text:
+        with open(FILELIST, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(out)
 
 
 def update(filled=None):
-    rows = listed()
-    known = set(languages()) | set(COMPLETE) | set(filled or {})
-    write(SOURCE, rows, {k: v[0] for k, v in rows.items()})
-    for language in sorted(known - {SOURCE}):
-        texts = read(language)
-        texts.update((filled or {}).get(language, {}))
-        if language == 'SimplifiedChinese':
-            for key, (template, _, _) in rows.items():
-                if key not in texts:
-                    made = simplified(template)
-                    if made is not None:
-                        texts[key] = made
-        gone = [k for k in texts if k not in rows]
-        write(language, rows, texts)
-        print(f'TEXTS {language}: {sum(k in texts for k in rows)} of {len(rows)}, dropped {len(gone)}, missing {sum(k not in texts for k in rows)}')
+    filled = filled or {}
+    for s in sets():
+        write(s, SOURCE, {k: v[0] for k, v in s.rows.items()})
+        for language, l in LANGUAGES.items():
+            if language == SOURCE:
+                continue
+            old = s.read(language)
+            texts = dict(old)
+            texts.update((k, t) for k, t in filled.get(language, {}).items() if k in s.rows)
+            if not texts and not l.complete:
+                continue
+            if language == 'SimplifiedChinese':
+                for key, (template, _, _) in s.rows.items():
+                    if key not in texts:
+                        made = simplified(template)
+                        if made is not None:
+                            texts[key] = made
+            write(s, language, texts)
+            print(f'TEXTS {s.name} {language}: {sum(k in texts for k in s.rows)} of {len(s.rows)}, dropped {sum(k not in s.rows for k in old)}')
+    register()
     return 0
 
 
 def fill(language, path):
+    if language not in LANGUAGES:
+        print(f'no language "{language}" in Texts/Languages.xml (its file="..."): {", ".join(LANGUAGES)}')
+        return 2
     texts = {}
     with open(path, encoding='utf-8') as f:
-        for n, line in enumerate(f, 1):
-            if '\t' not in line:
-                continue
-            key, text = line.rstrip('\r\n').split('\t', 1)
-            if key in texts and texts[key] != unescape(text):
-                print(f'{path}:{n}: {key} twice, the later one is taken')
-            texts[key] = unescape(text)
-    rows = listed()
-    for key in [k for k in texts if k not in rows]:
+        for line in f:
+            if '\t' in line:
+                key, text = line.rstrip('\r\n').split('\t')[:2]
+                texts[key] = unescape(text)
+    known = {k for s in sets() for k in s.rows}
+    for key in [k for k in texts if k not in known]:
         print(f'  {key} is no line of the code: left out')
         del texts[key]
     return update({language: texts})
 
 
-def missing(language, everything):
-    have = {} if everything else read(language)
-    for key, (template, place, values) in sorted(listed().items(), key=lambda r: (r[1][1], r[0])):
-        if key not in have:
-            print('\t'.join(x.replace('\\', '\\\\').replace('\n', '\\n').replace('\t', '\\t') for x in (key, template, place, values)))
+def missing(language, which, everything):
+    for s in sets():
+        if which and s.name != which:
+            continue
+        have, english = {} if everything else s.read(language), s.read('English')
+        for key, (template, place, values) in sorted(s.rows.items(), key=lambda r: (r[1][1], r[0])):
+            if key not in have:
+                print('\t'.join(x.replace('\\', '\\\\').replace('\n', '\\n').replace('\t', '\\t') for x in (key, template, place, values, english.get(key, ''))))
     return 0
 
 
 def check(server):
-    rows, problems = listed(), []
-    source = read(SOURCE)
-    lost = [k for k in rows if k not in source]
-    stale = [] if server else [k for k in source if k not in rows]
-    for key in lost[:20]:
-        problems.append(f'{rows[key][1]}: "{rows[key][0][:60]}" is not in Texts/Lines/Said.*.xml')
-    for key in stale[:20]:
-        problems.append(f'Said.{SOURCE}.xml: {PREFIX}{key} "{source[key][:60]}" is no longer in the code')
-    if lost or stale:
-        problems.append(f'{len(lost)} new, {len(stale)} gone: run tools\\inspect.ps1 texts, then python tools/texts.py missing English, translate, fill')
-    counts = []
-    for language in sorted(set(languages()) | set(COMPLETE)):
-        texts = read(language)
-        gap = [k for k in source if k not in texts]
-        counts.append(f'{language}={len(texts)}')
-        if gap and language in COMPLETE:
-            problems.append(f'Said.{language}.xml: {len(gap)} text(s) missing: {", ".join(gap[:6])}')
-        for key, text in texts.items():
-            holes = set(HOLE.findall(text)) - set(HOLE.findall(source.get(key, '')))
-            if key not in source:
-                problems.append(f'Said.{language}.xml: {PREFIX}{key} has no source text')
-            elif holes:
-                problems.append(f'Said.{language}.xml: {PREFIX}{key} has {", ".join(sorted(holes))}, its source does not')
-            elif not text.strip() or (language not in SPACELESS and IDEOGRAPH.search(text) and not IDEOGRAPH.search(''.join(re.findall(r'\[CWP [^\]]*\]', text)))):
-                problems.append(f'Said.{language}.xml: {PREFIX}{key} is empty or still Chinese: "{text[:40]}"')
+    problems, counts = [], []
+    for s in sets():
+        source = s.read(SOURCE)
+        lost = [k for k in s.rows if k not in source]
+        stale = [] if server else [k for k in source if k not in s.rows]
+        for key in lost[:20]:
+            problems.append(f'{s.rows[key][1]}: "{s.rows[key][0][:60]}" is not in the {s.name} files')
+        for key in stale[:20]:
+            problems.append(f'{s.name} files: {s.prefix}{key} "{source[key][:60]}" is no longer in the code')
+        if lost or stale:
+            problems.append(f'{len(lost)} new, {len(stale)} gone ({s.name}): run tools\\inspect.ps1 texts, then python tools/texts.py update, missing English, translate, fill')
+        counts.append(f'{s.name}={len(s.rows)}')
+        for language, l in LANGUAGES.items():
+            texts = s.read(language)
+            if language == SOURCE or (not texts and not l.asked(s)):
+                continue
+            gap = [k for k in source if k not in texts]
+            counts.append(f'{language}={len(texts)}' + (f'(-{len(gap)})' if gap else ''))
+            if gap and l.asked(s):
+                problems.append(f'{s.name} {language}: {len(gap)} text(s) missing: {", ".join(gap[:6])}')
+            for key, text in texts.items():
+                holes = set(HOLE.findall(text)) - set(HOLE.findall(source.get(key, '')))
+                if key not in source:
+                    problems.append(f'{s.name} {language}: {s.prefix}{key} has no source text')
+                elif holes:
+                    problems.append(f'{s.name} {language}: {s.prefix}{key} has {", ".join(sorted(holes))}, its source does not')
+                elif not text.strip() or (not l.cjk and IDEOGRAPH.search(TAG.sub('', text))):
+                    problems.append(f'{s.name} {language}: {s.prefix}{key} is empty or still Chinese: "{text[:40]}"')
     for p in problems[:40]:
         print('  ' + p)
-    print(f'SAID lines={len(rows)} {" ".join(counts)} problems={len(problems)}')
+    print(f'SAID {" ".join(counts)} problems={len(problems)}')
     return 1 if problems else 0
 
 
@@ -191,7 +304,7 @@ def main(argv):
     if argv[:1] == ['fill'] and len(argv) == 3:
         return fill(argv[1], argv[2])
     if argv[:1] == ['missing'] and len(argv) >= 2:
-        return missing(argv[1], 'all' in argv[2:])
+        return missing(argv[1], next((a for a in argv[2:] if a in ('said', 'log')), None), 'all' in argv[2:])
     if argv[:1] == ['check']:
         return check('--server' in argv)
     print(__doc__)

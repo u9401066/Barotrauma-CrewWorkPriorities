@@ -1,27 +1,29 @@
 // 2.21.0 (WP7: the language lookup); every package adds its own tags to its own Texts/Lines/<Package>.<Language>.xml files.
-// The speech language is <Speech language="auto|English|Traditional Chinese|Simplified Chinese"> (auto = the game's).
+// 2.24.0: the languages are the rows of Texts/Languages.xml; which one a line is made in is Languages.Speech, and on a server
+// each player is then sent his own (Crew/Speech/SpokenLines.cs).
 // 2.23.1 (L1): the files are read by Foundation/Languages/PhraseTexts.cs, which also has the texts of the lines still written
 // as Traditional Chinese literals at their call (Texts/Lines/Said.*.xml, keyed by their own words; tools/texts.py), so a line
 // remembers what it is made of while the lines are said in another language.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The localized bot lines of 2.21 (English, Traditional Chinese, Simplified Chinese): a line is an id with its
+    /// The localized bot lines of 2.21 (in every language of <see cref="Shipped"/>): a line is an id with its
     /// Traditional Chinese text written at the call site as the fallback; the text in the speech language comes from the
     /// mod's Texts files ("cwpline.&lt;id&gt;", the same mechanism as the escort order's texts), with [name]-style
     /// placeholders as vanilla's. The lines without an id are literals translated by their own words (<see cref="Phrase"/>).
     /// </summary>
     internal static class Lines
     {
-        /// <summary>The three languages every line ships in.</summary>
-        public static readonly string[] Shipped = { "English", "Traditional Chinese", "Simplified Chinese" };
+        /// <summary>The languages CWP has texts in (Texts/Languages.xml, those whose files are there).</summary>
+        public static string[] Shipped => Languages.Offered.Select(e => e.Name).ToArray();
 
         /// <summary>
-        /// The line <paramref name="id"/> in the speech language; in a language CWP doesn't ship (German, Japanese…) the
+        /// The line <paramref name="id"/> in the speech language; in a language CWP doesn't ship (German…) the
         /// English line; else <paramref name="zhTw"/>. Each (key, value) replaces "[key]". Never null; an empty id gives the fallback.
         /// </summary>
         /// <remarks>2.22.10 K1: an id the speech language lacks (the zh-TW fallback is said) is counted (<see cref="Missing"/>).</remarks>
@@ -66,14 +68,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The speech language is one CWP ships its lines in (otherwise English stands in, and orders get vanilla's own answer).</summary>
-        public static bool LanguageShipped
-        {
-            get
-            {
-                string language = Language;
-                return Array.Exists(Shipped, l => l.Equals(language, StringComparison.OrdinalIgnoreCase));
-            }
-        }
+        public static bool LanguageShipped => Languages.IsOffered(Language);
 
         /// <summary>The line in a given language (one of <see cref="Shipped"/>; the smoke checks), else <paramref name="zhTw"/>.</summary>
         public static string GetIn(string language, string id, string zhTw, params (string Key, string Value)[] vars) =>
@@ -85,13 +80,13 @@ namespace CrewWorkPriorities
         /// <summary>The line exists in CWP's Texts of <paramref name="language"/> (smoke checks: every language shipped).</summary>
         public static bool HasIn(string id, string language) => PhraseTexts.LineIn(id, language) != null;
 
-        /// <summary>The speech language in use ("Traditional Chinese", "English", "Simplified Chinese").</summary>
+        /// <summary>The language lines are made in ("Traditional Chinese", "English"…).</summary>
         public static string Language => Languages.Speech;
 
         /// <summary>Forgets the looked-up texts (settings reloaded, a new round).</summary>
         public static void Forget()
         {
-            PhraseTexts.Forget();
+            Languages.Changed();
             missing.Clear();
             MissingSaid = 0;
         }

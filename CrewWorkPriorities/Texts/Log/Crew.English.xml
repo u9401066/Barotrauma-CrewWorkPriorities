@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwplog.83238ce8>Alert: [0] → everyone on the sub knows</cwplog.83238ce8>
+  <cwplog.b4d6180d>perception</cwplog.b4d6180d>
+  <!-- Crew/Events/ShipEvents.cs -->
+  <cwplog.0c8ece1f>events aboard</cwplog.0c8ece1f>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwplog.61757f86>The round ended docked to [0]: [1] things on the other side are marked on the item (carried ones count as the sub's) and brought back next round</cwplog.61757f86>
+  <cwplog.72282bd3> (marked on the item, brought back on the next visit)</cwplog.72282bd3>
+  <cwplog.810ca778>Origin: not recorded ([0] is carried by [1], counted as the sub's)</cwplog.810ca778>
+  <cwplog.be6c19b5> (origintags="false": not marked on the item, not brought back by itself)</cwplog.be6c19b5>
+  <cwplog.f5fb9ca9> (marked on the item when we leave, brought back on the next visit)</cwplog.f5fb9ca9>
+  <!-- Crew/HomeScope/HomeScope.cs -->
+  <cwplog.13ace66c>home range</cwplog.13ace66c>
+  <!-- Crew/Ledger/ItemScan.cs -->
+  <cwplog.42aaa269>item snapshot</cwplog.42aaa269>
+  <!-- Crew/Senses/Senses.cs -->
+  <cwplog.90f6330c>senses</cwplog.90f6330c>
+  <!-- Crew/Situation/WorldState.cs -->
+  <cwplog.17194ac4>world state</cwplog.17194ac4>
+  <cwplog.4aa28886>Battle: [0]</cwplog.4aa28886>
+  <cwplog.5191e99c>No doctor able to act, [0] (medical [1]) stands in</cwplog.5191e99c>
+  <cwplog.76787ad3>[0] saw enemies outside</cwplog.76787ad3>
+  <cwplog.82ffbcf2>enemies are close ([0]) and the turrets are in use</cwplog.82ffbcf2>
+  <cwplog.bcfb4056>The battle is over (it took [0] s)</cwplog.bcfb4056>
+  <cwplog.d2cd6af9>enemies aboard ([0])</cwplog.d2cd6af9>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwplog.17004d05>&lt;Speech language&gt; is gone, it is your own language choice now: [0] (top of the settings window, or !lang in the chat)</cwplog.17004d05>
+  <cwplog.46a3e755>self-care</cwplog.46a3e755>
+  <cwplog.aa388e11>teamwork</cwplog.aa388e11>
+  <cwplog.e441f177>dialogue</cwplog.e441f177>
+  <!-- Crew/Speech/SpokenLines.cs -->
+  <cwplog.ccd71fbc>each their own language</cwplog.ccd71fbc>
+</infotexts>
