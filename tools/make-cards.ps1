@@ -1,6 +1,6 @@
 ﻿param([string[]]$Only = @(), [string]$Version = "")
 # Draws the Workshop gallery cards: for each diagram rendered by tools\render-diagrams.ps1, a 1920x1080 PNG under
-# docs\images\cards\<name>.png in the deep-water style of tools\make-preview.ps1, with the diagram's title and one-line
+# docs\images\cards\<name>.png in the deep-water style of tools\make-preview.py, with the diagram's title and one-line
 # caption in English and Traditional Chinese, a "Diagram / 示意圖" mark, the diagram scaled to fit, and the CWP version.
 # Then it writes docs\images\cards\cards.tsv: name, the card key, bytes, size. The card key is the SHA-256 of the hex
 # digests (each followed by LF) of the source, tools\diagrams\theme.json, tools\render-diagrams.ps1 and this script, so

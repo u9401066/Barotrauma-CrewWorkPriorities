@@ -297,6 +297,13 @@ def check_steam(get):
             problems.append('CrewWorkPriorities/PreviewImage.png is not a PNG')
         if len(png) > PREVIEW_BYTES:
             problems.append(f'CrewWorkPriorities/PreviewImage.png: {len(png)} bytes, over 1 MiB (the game refuses it)')
+    gif = get('workshop/preview.gif')
+    if gif is not None:
+        parts.append(f'preview.gif {len(gif)} B')
+        if not gif.startswith(b'GIF89a'):
+            problems.append('workshop/preview.gif is not a GIF')
+        if len(gif) > PREVIEW_BYTES:
+            problems.append(f'workshop/preview.gif: {len(gif)} bytes, over 1 MiB (the game refuses it)')
     about = _text(get('workshop/github-about.txt'))
     if about is None:
         problems.append('workshop/github-about.txt is missing')

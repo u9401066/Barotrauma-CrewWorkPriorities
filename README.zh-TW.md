@@ -8,7 +8,7 @@
 [English](README.md) · [更新紀錄](CHANGELOG.zh-TW.md) · [相容性說明](docs/COMPATIBILITY.zh-TW.md) ·
 [設定一覽](docs/generated/SETTINGS.md) · [貢獻指南](CONTRIBUTING.zh-TW.md)
 
-![預覽圖](CrewWorkPriorities/PreviewImage.png)
+![示意動畫，不是遊戲畫面：工作上同一塊板，一件事一個人](workshop/preview.gif)
 
 **目錄：**[這是什麼](#這是什麼) · [需求與安裝](#需求與安裝) · [各系統的船員](#各系統的船員) · [工作板](#工作板) · [圖解](#圖解) ·
 [設定](#設定) · [主控台指令](#主控台指令) · [怎麼看一回合](#怎麼看一回合) · [測試狀況](#測試狀況) · [開發](#開發)

@@ -8,7 +8,8 @@ The owner publishes (Constitution Art. 26); this page is the checklist.
 | `description.bbcode` | the Workshop page: the README's structure in short form, each line in English with its Traditional Chinese line under it | at most 7,800 UTF-8 bytes |
 | `changenote.txt` | **this release only** (English, then Traditional Chinese), with a link to the full changelog on GitHub; the history is `CHANGELOG.md` and `docs/history/`, not this file | at most 7,800 UTF-8 bytes |
 | `github-about.txt` | the GitHub repository's description and topics, applied by the owner with `gh repo edit` | description at most 350 characters, 1-20 topics |
-| `../CrewWorkPriorities/PreviewImage.png` | the preview, drawn by `tools/make-preview.ps1` (1280x720) | a PNG of at most 1 MiB |
+| `preview.gif` | the animated preview, a diagram drawn by `tools/make-preview.py` (640x640), not gameplay | a GIF of at most 1 MiB |
+| `../CrewWorkPriorities/PreviewImage.png` | the still preview in the mod folder, drawn by the same script (1280x720) | a PNG of at most 1 MiB |
 | `../docs/images/cards/*.png` | the gallery images: one card per rendered diagram (see [Gallery images](#gallery-images)) | 1920x1080, at most 1 MiB each |
 
 The pre-commit hook's STEAM check enforces the limits whenever one of these files is staged. Steam keeps at most 8,000
@@ -24,7 +25,7 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
 2. Make the gallery cards again so their footer says this version
    (`powershell.exe -NoProfile -File tools\make-cards.ps1`, see [Gallery images](#gallery-images)) and commit them. If
    the features changed, redraw the preview into the repository:
-   `powershell.exe -NoProfile -File tools\make-preview.ps1 -Out CrewWorkPriorities\PreviewImage.png` (it never writes
+   `python tools\make-preview.py` (Pillow; both files) (it never writes
    into the game folder) and commit it. Then run `tools/install-to-game.ps1`: `LocalMods/CrewWorkPriorities` must be the
    version to publish (`filelist.xml` `modversion`), with `PreviewImage.png`, and without `devtest.flag`,
    `devtest_cmd.txt`, `catalog.txt` (the install leaves those out).
@@ -32,7 +33,8 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    - Title: `Crew Work Priorities — coordinated AI crew`
    - Description: paste `workshop/description.bbcode`
    - Tags: `gameplay mechanics` and `qol` (the game's tag ids, `Workshop.cs` :42 and :46, Ref R140)
-   - Preview: `PreviewImage.png`; the gallery images and screenshots are added on the Workshop page (below)
+   - Preview: Browse, file type *All files*, `workshop/preview.gif` (or `PreviewImage.png`); without choosing one an update
+     keeps the old preview. The gallery images and screenshots are added on the Workshop page (below)
    - Visibility: **Unlisted / Friends only** for the first upload; test it, then switch to Public on the workshop page.
    - Change notes: paste `workshop/changenote.txt` (this release only)
 4. After the first upload, the game writes the workshop id (`steamworkshopid`) into its copy of `filelist.xml`. Copy that

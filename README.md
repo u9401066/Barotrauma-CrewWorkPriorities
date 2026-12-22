@@ -11,7 +11,7 @@ part is vanilla again.
 [繁體中文說明](README.zh-TW.md) · [Changelog](CHANGELOG.md) · [Compatibility](docs/COMPATIBILITY.md) ·
 [Settings reference](docs/generated/SETTINGS.md) · [Contributing](CONTRIBUTING.md)
 
-![Preview](CrewWorkPriorities/PreviewImage.png)
+![A diagram of the mod at work, not gameplay: jobs go on one board and each gets one bot](workshop/preview.gif)
 
 **Contents:** [What it is](#what-it-is) · [Requirements and installation](#requirements-and-installation) ·
 [The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Diagrams](#diagrams) ·
