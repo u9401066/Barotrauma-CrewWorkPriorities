@@ -34,9 +34,10 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
   R10 (2.20.6) The machine upkeep takes a spare only as the ownership boundary allows: Refuel.PickSpare asks
       HomeScope.MayDraw (a station machine's ordinary swap never empties the sub's tanks, nor the other way round).
   R11 (2.20.6) What the crew takes for a rescue goes through one rule, HomeScope.RescueSource (the side of the dock
-      vanilla's search looks on, then the ownership boundary for a rescue): BuddyAid.Fetchable (a mask or tank for the
-      suffocating) and RescueGate.MayTake (medicine for a waiting patient). Asking anything else again counts the sub's
-      stock for a patient in the station (the give-up loop) or the station's cabinet as the sub's.
+      vanilla's search looks on, then the ownership boundary for a rescue). Asking anything else again counts the sub's
+      stock for a patient in the station (the give-up loop) or the station's cabinet as the sub's. 2.22.10.2 K1: the one
+      place is SupplySource.Facts (Logistics/Supply/SupplySource.Judge.cs), which BuddyAid's gear filter (was Fetchable)
+      and the rescue gate (was MayTake) now ask.
   R12 (2.20.7) Who is a patient is Patients' (Medical/FirstAid/Patients*.cs: KindOf, CareOf, InCare, IsUrgent, IsCrew,
       SameTeam): no file in Medical/ and not the first-aid dispatch (the AIObjectiveRescueAll branch of
       TaskSpawner.Targets.cs) asks IsOnPlayerTeam or TeamID itself. 2.20.6 added the station's dwellers to some fifteen such
@@ -129,6 +130,13 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                board is the only broker (V1); owner picks become BoardJobs. Target 0.
   R39 ratchet  a bool member named Calm, Quiet or Crisis outside Board/Ship/ and Domain/Ship/: the ship-wide questions are
                ShipMode.Gate(ShipGate) (2.22.10 §3.6).
+2.22.10.2 (SPEC-2.22.10.2 K1, the scope proposal's WP-A):
+  R40 ratchet  a supply decision of its own: outside Logistics/Supply/ and Domain/Supply/, a line that decides a lock or an
+               ownership (.ParentInventory.Locked / ?.Locked, Armory.IsLocked(, HomeScope.RescueSource( / RescueAcross( /
+               MayDraw(, Loadout.IsRestockSource(, .Illegitimate) in a file that also scans the item list (Item.ItemList,
+               ItemScan.World, ItemScan.ByPrefab(, ItemScan.Tagged(). Comments and strings do not count. The count may only
+               fall; the baseline is set in tools/ratchet.txt by the integrator at K1's merge (PENDING_BASELINE until then:
+               counted, not compared, in a whole-source run).
 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
   error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
   comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
@@ -220,8 +228,8 @@ rules = [
 # R10/R11: file name -> (method, the call it must make, the rule and what is wrong without it).
 MUST_CALL = {
     'Refuel.Spares.cs': ('PickSpare', re.compile(r'\bHomeScope\.MayDraw\('), 'R10', 'takes a spare without asking HomeScope.MayDraw'),
-    'BuddyAid.Gear.cs': ('Fetchable', re.compile(r'\bHomeScope\.RescueSource\('), 'R11', 'takes rescue gear without asking HomeScope.RescueSource'),
-    'RescueGate.cs': ('MayTake', re.compile(r'\bHomeScope\.RescueSource\('), 'R11', 'counts medicine without asking HomeScope.RescueSource'),
+    # 2.22.10.2 K1: BuddyAid.Fetchable and RescueGate.MayTake were merged into the one supply rule's facts.
+    'SupplySource.Judge.cs': ('Facts', re.compile(r'\bHomeScope\.RescueSource\('), 'R11', 'judges rescue supplies without asking HomeScope.RescueSource'),
 }
 
 # R6: file name -> the storage choosers in it that must ask the ownership boundary.
@@ -480,6 +488,12 @@ R37_TAG = '// R37 nt-presence:'
 R38_ADD = re.compile(r'\.AddObjective\(')
 R38_TAGS = ('// V1 reflex:', '// V1 order:', '// V1 grant:')
 R39_MEMBER = re.compile(r'\bbool\s+(?:Calm|Quiet|Crisis)\b\s*(?:\(|=>|\{|$)')  # methods and properties (a data field named Quiet is not a ship question)
+# 2.22.10.2 (K1): R40, a supply decision outside the one supply source (see the header).
+R40_SCAN = re.compile(r'\bItem\.ItemList\b|\bItemScan\.(?:World\b|ByPrefab\(|Tagged\()')
+R40_DECIDE = re.compile(r'\.ParentInventory\??\.Locked\b|\bArmory\.IsLocked\(|\bHomeScope\.(?:RescueSource|RescueAcross|MayDraw)\(|\bLoadout\.IsRestockSource\(|\.Illegitimate\b')
+R40_PATHS = ('Logistics/Supply/', 'Domain/Supply/')
+# A new ratchet whose baseline the integrator sets at the package's merge: counted, not compared, in a whole-source run.
+PENDING_BASELINE = ('R40',)
 
 
 def retired_fields():
@@ -534,7 +548,7 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R38', 'R39')}
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35', 'R36', 'R37', 'R38', 'R39', 'R40')}
     r28_where, errs, hot_found = [], [], set()
     for path, name in file_list:
         text = read(path)
@@ -542,6 +556,7 @@ def scan(file_list, read):
             continue
         r = rel(path)
         lines = text.splitlines()
+        r40_scans = not r.startswith(R40_PATHS) and any(R40_SCAN.search(strip_strings(x)) for x in lines)
         branches = []  # per open #if: is this branch the client's (#if CLIENT, true part)
         for n, line in enumerate(lines, 1):
             code = line.split('//', 1)[0]
@@ -572,6 +587,8 @@ def scan(file_list, read):
                 counts['R38'] += len(R38_ADD.findall(bare))
             if R39_MEMBER.search(code) and not r.startswith(('Board/Ship/', 'Domain/Ship/')):
                 counts['R39'] += 1
+            if r40_scans and R40_DECIDE.search(bare):
+                counts['R40'] += 1
             if not (r.startswith('Crew/Situation/WorldState') or r == 'App/ShipSignalSource.cs'):
                 counts['R29'] += len(R29_FLAGS.findall(bare))
             if R30_LEASE.search(bare) and r != 'Board/Leases/Leases.Mirror.cs':
@@ -666,7 +683,9 @@ if not SCOPED:
     baselines = ratchet_baselines()
     for rule in sorted(r for r in counts if r not in HARD):
         base = baselines.get(rule)
-        if base is None:
+        if base is None and rule in PENDING_BASELINE:
+            print(f'RATCHET {rule} pending: no baseline in tools/ratchet.txt yet (count now {counts[rule]}; the integrator sets it)')
+        elif base is None:
             findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
         elif counts[rule] > base:
             findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')

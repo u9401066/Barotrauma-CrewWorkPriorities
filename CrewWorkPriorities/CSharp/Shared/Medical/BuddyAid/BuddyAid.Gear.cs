@@ -114,25 +114,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Something the helper may fetch for the one in need (in <paramref name="consumer"/>, the place they are in): in
-        /// nobody's hands, not stolen goods nor banned, and by <see cref="HomeScope.RescueSource"/> (on the helper's side of
-        /// the dock, then the ownership boundary for a rescue, by where the item came from). <paramref name="body"/>: a suit
-        /// without a tank too (<see cref="BodyOk"/>).
+        /// The search for gear to fetch for someone in <paramref name="consumer"/> (the place they are in): suitable
+        /// (<paramref name="body"/>: a suit without a tank too, <see cref="BodyOk"/>), in nobody's hands, and passing the one supply
+        /// rule for buddy aid (2.22.10.2 K1: SupplySource.Filter with SupplyAsk.Gear: on the helper's side of the dock, the
+        /// ownership boundary for a rescue, the consumer's own only while it has one there, looked up once; and now also not
+        /// locked away, not next to a source of harm, not in a machine's output, which 2.22.10.1's own walk let through).
         /// </summary>
-        internal static bool Fetchable(Item i, Character helper, Need need, HomePlace consumer, bool consumerHasUsable, bool body = false) =>
-            (Suitable(i, need) || (body && need == Need.Suit && SuitBody(i))) && i.GetRootInventoryOwner() is not Character && !i.Illegitimate && !ItemBans.Banned(i.Prefab) &&
-            HomeScope.RescueSource(HomeScope.PlaceOf(i.Submarine), HomeScope.PlaceOf(helper.Submarine), HomeScope.Origin(i, quiet: true), consumer, consumerHasUsable);
-
-        /// <summary>
-        /// The search for gear to fetch for someone in <paramref name="consumer"/>: whether the helper can get one of that
-        /// place's own on its side is looked up once (the filter runs for every item vanilla's search looks at).
-        /// </summary>
-        internal static Func<Item, bool> FetchFilter(Character helper, Need need, HomePlace consumer, bool body = false)
-        {
-            // With "has usable" the draw rule passes only the consumer's own.
-            bool usable = Item.ItemList.Any(i => Fetchable(i, helper, need, consumer, true, body));
-            return i => Fetchable(i, helper, need, consumer, usable, body);
-        }
+        internal static Func<Item, bool> FetchFilter(Character helper, Need need, HomePlace consumer, bool body = false) =>
+            SupplySource.Filter(i => Suitable(i, need) || (body && need == Need.Suit && SuitBody(i)), SupplyAsk.Gear(helper, consumer));
 
         /// <summary>
         /// Puts the gear on the downed, or into a conscious player's backpack (at their feet if it's full: a player's

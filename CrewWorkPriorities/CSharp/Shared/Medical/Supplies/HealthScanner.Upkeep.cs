@@ -82,12 +82,16 @@ namespace CrewWorkPriorities
             return now - since;
         }
 
-        /// <summary>A spare: at home, carried by nobody (a cabinet, a crate, the floor), not in a fabricator or a locked slot.</summary>
+        /// <summary>
+        /// A spare: at home, carried by nobody (a cabinet, a crate, the floor), not in a fabricator or a locked slot. 2.22.10.2 K1:
+        /// the home, hands, lock and room tests are the one supply rule's for upkeep where it lies (SupplySource.Judge with
+        /// SupplyAsk.Upkeep: nothing leaves, so the sub's and our station's while it is home); the machine test stays (any slot of a
+        /// fabricator or deconstructor, not only an output tagged so).
+        /// </summary>
         private static bool IsSpare(Item s)
         {
-            if (s.Removed || s.Illegitimate || s.GetRootInventoryOwner() is Character || s.ParentInventory?.Locked == true) { return false; }
+            if (s.Removed || SupplySource.Judge(s, SupplyAsk.Upkeep()) != SupplyMiss.None) { return false; }
             var root = s.RootContainer ?? s;
-            if (root.CurrentHull == null || !HomeScope.IsHome(root.Submarine)) { return false; }
             return root.GetComponent<Fabricator>() == null && root.GetComponent<Deconstructor>() == null;
         }
 
