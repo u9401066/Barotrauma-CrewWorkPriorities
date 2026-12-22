@@ -5,6 +5,14 @@ plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has th
 [繁體中文](CHANGELOG.zh-TW.md)
 Releases before 2.22.9 are in [`docs/history/`](docs/history/README.md), moved there verbatim in 2.22.10.
 
+## [Unreleased]
+
+### Added
+
+- Docs: eight rendered diagrams of the code (architecture, work board, medical care, state machines, combat,
+  compatibility, home port, logistics) from `docs/diagrams/*.mmd`, with 1920x1080 Workshop gallery cards; shown in the
+  README pair, the ARCHITECTURE pair and the Workshop description, with the upload order in `workshop/README.md`.
+
 ## The 2.22 line in one page (2.21.3 → 2.22.10)
 
 From 2.21.3 to 2.22.10 CWP moved from many separate helpers to **one work board** that every ship system publishes to.
