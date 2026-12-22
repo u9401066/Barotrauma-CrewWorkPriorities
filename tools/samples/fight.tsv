@@ -1,31 +1,45 @@
 # Situations for the balance between guns and leaks (tools/inspect.ps1 fight; Domain/Ship/FightRepair.cs). Tab separated.
-# min..max: the hands at guns a player would expect. rate: what the guns were measured to do (1: as expected).
-# 12-18 rows: hands, inflow, pumps and holes from the round's F3 log, damage = the 30 s average of what opened; toheavy and tofull from the
-# printed clocks times the net inflow. Not logged, so assumed: two guns reach (both fired in this fight), attack 240 (four of the
-# enemy's seven coilguns firing), rate, sink before it was printed; pumps 10,000/s where the log printed 0 (dry, standing still).
-name	hands	reach	held	players	runners	walk	attack	rate	damage	inflow	pumped	hole	mend	water	toheavy	tofull	sink	min	max
-12-18 21:39:00 chaingun just manned	8	2	2	0	1	8	240	0.5	639	9485	8812	1900	12	50000	149000	583000	400	1	2
-12-18 21:39:05 chaingun left (rule of 2.22.6)	8	2	1	0	1	8	240	0.5	541	3024	10000	1500	12	50000	160000	583000	400	1	2
-12-18 21:39:10 crisis declared	8	2	1	0	1	8	240	0.47	1059	21053	10982	7000	12	60000	161000	584000	400	1	2
-12-18 21:39:15 sinking in 7 s	8	2	1	0	1	8	240	0.45	896	8198	10053	2700	12	60000	140000	570000	400	1	2
-12-18 21:39:22 every hole shut	8	2	1	0	1	8	240	0.45	710	0	10000	4000	12	60000	150000	570000	400	2	2
-12-18 21:39:32 salvo, 4 s to too heavy	8	2	1	0	1	8	240	0.42	1795	38598	14193	9600	12	80000	98000	512000	400	1	2
-12-18 21:39:38 too heavy	8	2	1	0	1	8	240	0.4	3347	94915	8927	15800	12	150000	0	430000	335	1	1
-12-18 21:44:51 second crisis	8	2	2	0	1	8	240	0.3	2090	61031	9292	20000	12	150000	0	467000	1092	1	2
-one bot, crawler at the hull, small hole	1	1	0	0	0	8	10	1	300	3000	0	3000	12	0	150000	600000	300	0	1
-one bot, crawler at the hull, no hole yet	1	1	0	0	0	8	10	1	100	0	0	4000	12	0	150000	600000	300	1	1
-one bot, hole sinks in 40 s, enemy sub	1	2	0	0	0	8	420	1	0	12000	0	6000	12	0	480000	480000	300	0	0
-one bot, player at a gun, enemy sub	1	1	0	1	0	8	420	1	400	6000	10000	6000	12	0	150000	600000	300	0	0
-two bots, crawler at the hull, small hole	2	1	0	0	0	8	10	1	300	3000	0	3000	12	0	150000	600000	300	1	1
-two bots, hole sinks in 40 s, enemy sub	2	2	0	0	0	8	420	1	0	12000	0	6000	12	0	480000	480000	300	0	0
-three bots, crawler at the hull, small hole	3	1	0	0	0	8	10	1	300	3000	0	3000	12	0	150000	600000	300	1	1
-three bots, hole sinks in 40 s, enemy sub	3	2	1	0	0	8	420	1	0	12000	0	6000	12	0	480000	480000	300	1	1
-three bots, sinking whatever they do	3	1	1	0	0	8	420	1	1300	12000	3000	6000	12	0	60000	300000	60	0	1
-three bots, all three welding keeps her afloat	3	1	1	0	0	8	420	1	1400	12000	17500	6000	12	0	150000	600000	60	0	0
-three bots, seven guns, one of ours reaches	3	1	0	0	0	8	420	1	800	6000	10000	6000	12	0	150000	600000	300	1	1
-ten bots, crawler at the hull, small hole	10	1	0	0	0	8	10	1	300	3000	0	3000	12	0	150000	600000	300	1	1
-ten bots, hole sinks in 40 s, enemy sub	10	3	1	0	1	8	420	1	0	12000	0	6000	12	0	480000	480000	300	1	3
-ten bots, seven guns, three of ours reach	10	3	0	0	1	8	420	1	800	6000	10000	6000	12	0	150000	600000	300	3	3
-ten bots, seven guns out of our range	10	0	0	0	0	8	420	1	800	12000	10000	6000	12	0	150000	600000	300	0	0
-ten bots, seven guns, ours do nothing, sinking	10	3	3	0	1	8	420	0.1	3000	60000	10000	15000	12	100000	50000	600000	300	1	3
-ten bots, four fight boarders, seven guns	6	3	1	0	1	8	420	1	800	12000	10000	6000	12	0	150000	600000	300	1	3
+# min..max: the hands at guns a player would expect; not: what the forecast may not say (afloat, heavy, lost; "-": nothing).
+# attack: gun-seconds of the attacker left, "unknown" (nobody sees it) or "silent" (it is over). other: hands something else needs that
+# kills the ship first. toheavy: water she still takes, negative: too heavy by that much. sink: seconds to the crush depth then.
+# rate: what one gun is expected to do (1: as assumed), shown: what the guns have really shown (12-18: nothing).
+# rooms: compartments, water/space/holes/flow/pump/hit[/seep][/tank], joined by ";" ("-": none). A full one has space 0 and keeps its flow.
+# 12-18 rows: hands, inflow, pumps, holes and clocks from the round's F3 log, damage = the 30 s average of what opened, water from
+# the clocks. Not logged, so assumed: two guns reach (both fired in this fight), attack 240 (four of the enemy's coilguns), rate, the
+# other compartments, the sink time before it was printed; 21:39:50: the full room's holes with the flow printed before it was full.
+name	hands	other	reach	held	fixed	runners	attack	rate	shown	damage	toheavy	sink	rooms	min	max	not
+12-18 21:39:00 chaingun just manned	8	0	2	2	0	1	240	0.5	0	639	149000	400	0/583000/5/9485/8812/1;0/900000/0/0/10000/0	1	2	-
+12-18 21:39:05 chaingun left (rule of 2.22.6)	8	0	2	1	0	1	240	0.5	0	541	160000	400	0/583000/2/3024/11000/1;0/900000/0/0/10000/0	1	2	-
+12-18 21:39:10 crisis declared	8	0	2	1	0	1	240	0.47	0	1059	161000	400	10000/573000/3/21053/10982/1;0/900000/0/0/10000/0	1	2	-
+12-18 21:39:15 sinking in 7 s	8	0	2	1	0	1	240	0.45	0	896	140000	400	30000/553000/3/8198/10053/1;0/900000/0/0/10000/0	1	2	-
+12-18 21:39:22 every hole shut	8	0	2	1	0	1	240	0.45	0	710	150000	400	20000/563000/0/0/11000/1;0/900000/0/0/10000/0	2	2	-
+12-18 21:39:32 salvo, 4 s to too heavy	8	0	2	1	0	1	240	0.42	0	1795	98000	400	80000/503000/4/38598/14193/1;0/900000/0/0/10000/0	1	2	-
+12-18 21:39:38 too heavy	8	0	2	1	0	1	240	0.4	0	3347	-100000	335	280000/303000/6/94915/8927/1;0/900000/0/0/10000/0	1	1	afloat
+12-18 21:39:50 engine room full, 7 holes, enemy gone quiet	8	0	2	1	0	1	silent	0.4	0	2243	-400000	359	583000/0/7/95000/11686/1;0/900000/0/0/10000/0	0	1	afloat
+12-18 21:39:50 the same, still shooting, 5 guns reach	8	0	5	1	0	1	240	0.4	0	2243	-400000	359	583000/0/7/95000/11686/1;0/900000/0/0/10000/0	0	1	afloat
+12-18 21:44:51 second crisis	8	0	2	2	0	1	240	0.3	0	2090	-1000	1092	330000/467000/2/61031/9292/1;0/600000/0/0/10000/0	1	2	afloat
+one bot, crawler at the hull, small hole	1	0	1	0	0	0	10	1	0.3	300	150000	300	0/600000/1/3000/0/1;0/500000/0/0/0/0	0	1	-
+one bot, crawler at the hull, no hole yet	1	0	1	0	0	0	10	1	0.3	100	150000	300	0/600000/0/0/0/0	1	1	-
+one bot, hole sinks in 40 s, enemy sub	1	0	2	0	0	0	420	1	0.3	0	480000	300	0/600000/2/12000/0/1;0/500000/0/0/0/0	0	0	-
+one bot, player at a gun, enemy sub	1	0	1	0	1	0	420	1	0.3	400	150000	300	0/600000/1/6000/10000/1;0/500000/0/0/0/0	0	0	-
+one bot, reactor about to melt, a gun reaches	1	1	1	1	0	0	420	1	0.3	100	150000	300	0/600000/0/0/0/1;0/500000/0/0/0/0	0	0	-
+two bots, reactor about to melt, both at guns	2	1	2	2	0	0	420	1	0.3	100	150000	300	0/600000/1/3000/0/1;0/500000/0/0/0/0	0	0	-
+two bots, crawler at the hull, small hole	2	0	1	0	0	0	10	1	0.3	300	150000	300	0/600000/1/3000/0/1;0/500000/0/0/0/0	1	1	-
+two bots, hole sinks in 40 s, enemy sub	2	0	2	0	0	0	420	1	0.3	0	480000	300	0/600000/2/12000/0/1;0/500000/0/0/0/0	0	0	-
+three bots, crawler at the hull, small hole	3	0	1	0	0	0	10	1	0.3	300	150000	300	0/600000/1/3000/0/1;0/500000/0/0/0/0	1	1	-
+three bots, hole sinks in 40 s, enemy sub	3	0	2	1	0	0	420	1	0.3	0	480000	300	0/600000/2/12000/0/1;0/500000/0/0/0/0	1	1	-
+three bots, all three welding keeps her afloat	3	0	1	1	0	0	420	1	0.3	950	150000	60	0/600000/2/12000/17500/1;0/500000/0/0/0/0	0	0	-
+three bots, seven guns, one of ours reaches	3	0	1	0	0	0	420	1	0.3	800	150000	300	0/600000/1/6000/10000/1;0/500000/0/0/0/0	1	1	-
+ten bots, crawler at the hull, small hole	10	0	1	0	0	0	10	1	0.3	300	150000	300	0/600000/1/3000/0/1;0/500000/0/0/0/0	1	1	-
+ten bots, hole sinks in 40 s, enemy sub	10	0	3	1	0	1	420	1	0.3	0	480000	300	0/600000/2/12000/0/1;0/500000/0/0/0/0	1	3	-
+ten bots, seven guns, three of ours reach	10	0	3	0	0	1	420	1	0.3	800	150000	300	0/600000/1/6000/10000/1;0/500000/0/0/0/0	3	3	-
+ten bots, seven guns out of our range	10	0	0	0	0	0	420	1	0.3	800	150000	300	0/600000/2/12000/10000/1;0/500000/0/0/0/0	0	0	-
+ten bots, seven guns, ours do nothing, sinking	10	0	3	3	0	1	420	0.1	0	3000	50000	300	100000/300000/4/60000/10000/1;0/300000/0/0/0/0	1	3	-
+ten bots, four fight boarders, seven guns	6	0	3	1	0	1	420	1	0.3	800	150000	300	0/600000/2/12000/10000/1;0/500000/0/0/0/0	1	3	-
+last turret silent, holes left	8	0	3	3	0	0	silent	1	0.3	2500	150000	300	0/600000/4/24000/10000/1;0/500000/0/0/0/0	0	1	lost
+nobody sees what breaks the hull	5	0	2	1	0	0	unknown	1	0.3	300	150000	300	0/600000/2/8000/9000/1;0/500000/0/0/0/0	1	2	-
+three guns, hole in one room, pumps only in two others	4	0	3	1	0	0	300	1	0.3	200	150000	300	0/90000/2/12000/6000/1;0/300000/0/0/6000/0;0/300000/0/0/6000/0	1	2	-
+small store full, ship light, one hole elsewhere	6	0	3	1	0	0	300	1	0.3	300	150000	300	20000/0/2/9000/0/0;0/500000/1/4000/8000/1	1	3	-
+dry ship below its crush depth, no hole	4	0	2	1	0	0	300	1	0.3	0	150000	0	0/600000/0/0/9000/1	1	3	lost
+too heavy, resting on the bottom, holes open	6	0	3	2	0	0	300	1	0.3	500	-150000	inf	400000/200000/5/40000/9000/1;0/300000/0/0/0/0	0	3	afloat,lost
+no compartment is leaking and none is known	5	0	3	0	0	0	300	1	0.3	0	inf	inf	-	3	4	-

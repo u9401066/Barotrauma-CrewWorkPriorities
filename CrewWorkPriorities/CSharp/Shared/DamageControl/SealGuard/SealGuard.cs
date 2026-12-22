@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
                 room.Slots = Math.Max(0, Slots(room.Access, room.Cap, plain) - room.Occupied);
             }
             // 2.25.2 (fightback): a room being hit right now waits while another can use the hand (SealGuard.UnderFire.cs).
-            foreach (var room in rooms.Values.Where(WaitsForSalvo).ToList()) { room.Slots = 0; }
+            foreach (var room in rooms.Values.Where(WaitsForSalvo).ToList()) { room.Slots = Math.Min(room.Slots, AtWork(room)); }
             float horizon = Dispatch.Settings.Horizon;
             var asks = rooms.Values.OrderBy(r => OrderClock(r) < horizon ? Math.Floor(OrderClock(r) / 5f) : double.MaxValue).ThenBy(OrderKind).ThenBy(r => r.Ballast ? 1 : 0)
                 .ThenByDescending(r => r.Gaps.Count).ThenBy(r => r.Hull.ID)

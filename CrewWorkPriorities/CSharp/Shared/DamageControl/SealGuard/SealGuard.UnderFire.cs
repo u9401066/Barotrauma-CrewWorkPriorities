@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         private static int OrderKind(Room r) => !FightingBack ? 0 : Vital(r.Hull) ? 0 : float.IsInfinity(r.Clock) ? 2 : 1;
 
         /// <summary>
-        /// Under fire: a room being hit gets no welders this second when its clock can wait (<see cref="Settings.Force"/>) and
+        /// Under fire: a room being hit gets no more welders this second (those at work there stay: Refresh) when its clock can wait (<see cref="Settings.Force"/>) and
         /// another room with holes isn't being hit. Never the only room, never one about to be lost.
         /// </summary>
         private static bool WaitsForSalvo(Room room)
@@ -58,6 +58,17 @@ namespace CrewWorkPriorities
             if (!FightingBack || room.Clock < Settings.Force || !DamageControl.BrokenLately(room.Hull, HitLately)) { return false; }
             foreach (var other in rooms.Values) { if (other != room && other.Slots > 0 && !DamageControl.BrokenLately(other.Hull, HitLately)) { return true; } }
             return false;
+        }
+
+        /// <summary>The welders of last second who are on the leaks in this room now: a salvo doesn't pull them out half done.</summary>
+        private static int AtWork(Room room)
+        {
+            int n = 0;
+            foreach (var pair in allotted)
+            {
+                if (pair.Value == room && (pair.Key.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveFixLeaks or AIObjectiveFixLeak) { n++; }
+            }
+            return n;
         }
 
         /// <summary>Welders the vital rooms about to be lost need: the balance keeps that many off the guns (the last gun aside).</summary>

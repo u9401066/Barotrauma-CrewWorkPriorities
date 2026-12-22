@@ -1,9 +1,10 @@
 // 2.25.2 (package F, <CombatFixes fightback>): losing a fight under fire, a helm that only holds the position (our own hold: nobody
-// steers) moves that hold away from the attacker. A player at the helm, a course a player set on the autopilot, a player out in the
-// water and the ascend are never touched: they are told the way instead (Gunnery.WayOut).
+// steers) moves that hold away from the attacker. A player at the helm, a bot he ordered there, a course set on the autopilot, a hold
+// with anyone of ours outside and the ascend are never touched: they are told the way instead (Gunnery.WayOut).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -24,7 +25,9 @@ namespace CrewWorkPriorities
         internal static bool OpenRange(Vector2 away, double now)
         {
             var sub = helm?.ControlledSub ?? Submarine.MainSub;
-            if (!Settings.Enabled || helm == null || sub == null || Level.Loaded == null || ascending || PlayerOutside || PlayerAtHelm()) { return false; }
+            if (!Settings.Enabled || helm == null || sub == null || Level.Loaded == null || ascending || PlayerAtHelm() || OrderedHelmsman() != null) { return false; }
+            // Read again: with an ordered helmsman or a player at the helm the watch doesn't look who is out.
+            if (AnyoneOut(sub)) { return false; }
             if (!holdSet || !helm.AutoPilot || !helm.MaintainPos || helm.Item.Condition <= 0f || !helm.HasPower) { return false; }
             var at = sub.WorldPosition;
             var line = holdPos - at;
@@ -44,6 +47,22 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>One of ours is away from the sub: a player anywhere, a bot in the water. She doesn't leave them.</summary>
+        private static bool AnyoneOut(Submarine sub)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsDead || c.Removed || !Sides.IsCrew(c) || WorldState.Unplaced(c)) { continue; }
+                if (Players.Is(c) ? !WorldState.IsAboard(c, sub) : c.IsHuman && c.Submarine == null && c.CurrentHull == null) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Who is out in the water, players first, for a line ("": nobody); far ones a wreck or station holds aren't meant.</summary>
+        internal static string OutsideNames(Submarine sub) => Party.Names(Character.CharacterList
+            .Where(c => !c.IsDead && !c.Removed && c.IsHuman && Sides.IsCrew(c) && !WorldState.Unplaced(c) && c.Submarine == null && c.CurrentHull == null)
+            .OrderBy(c => c.IsPlayer ? 0 : 1).ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, sub.WorldPosition)).ToList(), c => c.DisplayName);
 
         private static Vector2 Turned(Vector2 v, float angle)
         {

@@ -29,6 +29,10 @@
   <cwpline.fight.losing.helm>We won't last more than about [sec] seconds like this! I'm taking the sub [dir] to get some distance. Keep the guns and the welding going; if we can't hold her, get ready to abandon ship!</cwpline.fight.losing.helm>
   <cwpline.fight.spot>Our guns can't reach it, but it can hit us! Take the sub [dir], our guns will reach it from there; otherwise pull away.</cwpline.fight.spot>
   <cwpline.fight.noreach>Our guns can't reach it, but it can hit us! Take the sub [dir], away from it, or turn so our guns face it.</cwpline.fight.noreach>
+  <!-- no gun shoots back for another reason; [list]: who is outside (added to any of these lines) -->
+  <cwpline.fight.nopower>None of the guns that reach it has power! Take the sub [dir] to get some distance; we fire back as soon as the power is up.</cwpline.fight.nopower>
+  <cwpline.fight.noammo>The guns that reach it are out of ammunition, and there is none left aboard! Take the sub [dir] to get some distance.</cwpline.fight.noammo>
+  <cwpline.fight.outside>[list] still outside: bring them in before you go!</cwpline.fight.outside>
   <cwpline.fight.dir.right>to the right</cwpline.fight.dir.right>
   <cwpline.fight.dir.upright>up and to the right</cwpline.fight.dir.upright>
   <cwpline.fight.dir.up>up</cwpline.fight.dir.up>

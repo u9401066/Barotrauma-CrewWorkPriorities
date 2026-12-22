@@ -28,6 +28,10 @@
   <cwpline.fight.losing.helm>Так мы продержимся не дольше [sec] с! Увожу подлодку [dir], чтобы разорвать дистанцию. Орудия и сварку не бросать; если не удержим, готовьтесь покинуть подлодку!</cwpline.fight.losing.helm>
   <cwpline.fight.spot>Наши орудия до них не достают, а они до нас достают! Ведите подлодку [dir], оттуда орудия достанут; иначе уходите подальше.</cwpline.fight.spot>
   <cwpline.fight.noreach>Наши орудия до них не достают, а они до нас достают! Уводите подлодку [dir] или разверните ее орудиями к врагу.</cwpline.fight.noreach>
+  <!-- no gun shoots back for another reason; [list]: who is outside (added to any of these lines) -->
+  <cwpline.fight.nopower>Орудия, которые достают до врага, без питания! Уводите подлодку [dir]; как только питание вернется, ответим огнем.</cwpline.fight.nopower>
+  <cwpline.fight.noammo>У орудий, которые достают до врага, нет боеприпасов, и запаса на борту тоже нет! Уводите подлодку [dir].</cwpline.fight.noammo>
+  <cwpline.fight.outside>За бортом еще: [list]. Сначала заберите их!</cwpline.fight.outside>
   <cwpline.fight.dir.right>вправо</cwpline.fight.dir.right>
   <cwpline.fight.dir.upright>вправо и вверх</cwpline.fight.dir.upright>
   <cwpline.fight.dir.up>вверх</cwpline.fight.dir.up>

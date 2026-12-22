@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             public float Volume, Water, Inflow, Pumped, Measured, Seconds = float.PositiveInfinity, Unpowered = float.PositiveInfinity;
             /// <summary>A pump here (not run by signals) that vanilla's pumping out would still turn to full (AIObjectivePumpWater.IsReady).</summary>
             public bool HasPump, DarkPump, IdlePump;
+            /// <summary>What its pumps could take out per second (they stand still while it is dry), and the inflow broken into it lately (2.25.2, the balance under fire).</summary>
+            public float Capacity, Hit;
             public bool Full => Water >= Volume * 0.98f;
             public float Net => Math.Max(Inflow - Pumped, Measured);
         }
@@ -222,6 +224,8 @@ namespace CrewWorkPriorities
             // A breached ballast tank its pumps can't keep up with weighs the sub down too, by as much as it still has room for.
             WetBreaches = 0;
             float tankRate = 0f, tankRoom = 0f;
+            fightTanks = new FightRoom { Tank = true };
+            tankGaps.Clear();
             var tanks = new HashSet<Hull>();
             foreach (var gap in breaches)
             {
@@ -231,7 +235,13 @@ namespace CrewWorkPriorities
                 if (hull.WaterVolume >= hull.Volume * 0.98f) { continue; }
                 float drained = pumps.Where(p => p.Item.CurrentHull == hull).Sum(PumpRate);
                 tankRate += Math.Max(0f, Inflow(gap) - drained);
-                if (tanks.Add(hull)) { tankRoom += hull.Volume - hull.WaterVolume; }
+                tankGaps.Add(gap);
+                if (tanks.Add(hull))
+                {
+                    tankRoom += hull.Volume - hull.WaterVolume;
+                    fightTanks.Pump += pumps.Where(p => p.Item.CurrentHull == hull).Sum(PumpCapacity);
+                    fightTanks.Hit += hitIn.TryGetValue(hull, out float hit) ? hit : 0f;
+                }
             }
             DryBreaches = pools.Sum(p => p.Breaches.Count);
             FloodClock = FillSeconds(space, 0f, rate);
@@ -242,7 +252,7 @@ namespace CrewWorkPriorities
             BuoyancyClock = budget <= 0f ? 0f : FillSeconds(budget, 0f, dryRate + TankSinkRate(dryRate, tankRate, tankRoom, budget));
             // 2.25.2: the balance under fire reads the same stocks (DamageControl.Attack.cs).
             heavyBudget = budget;
-            tankInflow = TankSinkRate(dryRate, tankRate, tankRoom, budget);
+            fightTanks.Space = tankRoom;
             var sub = Submarine.MainSub;
             CrushClock = float.PositiveInfinity;
             if (budget <= 0f && sub != null && Barotrauma.Level.Loaded != null && sub.Velocity.Y < -0.05f)
@@ -329,6 +339,7 @@ namespace CrewWorkPriorities
                 pool.HasPump = true;
                 float rate = PumpRate(pump);
                 pool.Pumped += rate;
+                pool.Capacity += PumpCapacity(pump);
                 if (rate <= 0f && pump.Item.Condition > 0f && !pump.HasPower) { pool.DarkPump = true; }
                 if (Idle(pump)) { pool.IdlePump = true; }
             }

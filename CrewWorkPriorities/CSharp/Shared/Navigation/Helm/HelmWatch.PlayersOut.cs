@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void TellPilot(Character pilot, Submarine mainSub, double now)
         {
+            // The crew has just told him to pull away, with the names of who is out: no "don't leave" on top (Gunnery.WayOut).
+            if (Gunnery.NamedOutside) { return; }
             if (!Settings.Outside || mainSub.Velocity.Length() <= Settings.Speed) { return; }
             ReadPlayersOut(mainSub);
             playersOut.Remove(pilot);

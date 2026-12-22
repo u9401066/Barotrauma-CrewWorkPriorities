@@ -21,6 +21,9 @@ namespace CrewWorkPriorities
             return f != null && Hits(f, at, Strength(enemy), true, out _) && Hits(f, soon, Strength(enemy), true, out _);
         }
 
+        /// <summary>The turret can shoot if someone sits at it: whole, with ammunition in it or aboard, and not without power for <see cref="PowerHold"/> s (a salvo empties its capacitor for a moment).</summary>
+        internal static bool CanShoot(Gunnery.Gun gun) => FieldOf(gun) is not { Unusable: not null };
+
         /// <summary>The turret can fire now and no rock is between it and the point (an enemy turret: TurretFirst knows the round's reach and the arc).</summary>
         internal static bool Clear(Gunnery.Gun gun, Vector2 at) =>
             FieldOf(gun) is { Unusable: null } && Submarine.CheckVisibility(ConvertUnits.ToSimUnits(gun.Item.WorldPosition), ConvertUnits.ToSimUnits(at), ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) == null;

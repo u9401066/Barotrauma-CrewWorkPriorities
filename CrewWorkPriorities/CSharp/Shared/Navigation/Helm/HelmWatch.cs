@@ -131,8 +131,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // A bot the player ordered to the helm already steers.
-            var ordered = Character.CharacterList.FirstOrDefault(c => c.IsBot && WorldState.IsAvailable(c) && c.AIController is HumanAIController ai &&
-                ai.ObjectiveManager.CurrentOrders.Any(o => o?.Objective is AIObjectiveOperateItem op && op.Component is Steering));
+            var ordered = OrderedHelmsman();
             if (ordered != null)
             {
                 Unpublish();

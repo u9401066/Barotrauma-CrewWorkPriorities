@@ -656,9 +656,9 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.2 | 2.25.0 | A weapon's tier: a blast of 200 px or 100 damage to walls is special; under 10 damage a shot and 20 a second is no weapon to wound with; one-handed without a pistol tag, a combat value of 75 is a submachine gun's and 80 damage a shot a shotgun's; a pistol of 120 a shot isn't worn (`WeaponTierRules`; the table: `inspect.ps1 weapons`) | code |
 | A-25.3 | 2.25.0 | At sea a stock craft leaves 6 of every material aboard (`<StockFixes seakeep>`), except for life-critical stock, welding fuel and fuel rods (`StockTargets.SeaKeep`) | code |
 | A-25.4 | 2.25.0 | A drop after the leader is at most 2.8 m, platform by platform: vanilla hurts who lands faster than 7.5 m/s, a fall of 2.87 m without drag (`Travel.StepDrop`) | code |
-| A-25.20 | 2.25.2 | The forecast between the guns and the leaks plays 240 s, takes the dry rooms as one tank, calls a fight over 480 s endless, counts 70 % of the way to "too heavy" as afloat, and moves a hand to a gun for 5 % and off one for 50 % more ship per second of fight (`FightRepair`; situations: `inspect.ps1 fight`) | code |
-| A-25.21 | 2.25.2 | An enemy turret is worth 60 seconds of one gun, a monster 8 per 100 vitality (at most 240), corrected by what the guns really silenced against 90 s of expectation; 12 s of one hand per hole; rates are averages over 30 s; under fire until 20 s after the last round, bite or new hole; a sub too heavy sinks at 3 m/s until measured (`Gunnery.Balance`, `DamageControl.Attack`) | code |
-| A-25.22 | 2.25.2 | Under fire: a vital room's clock counts half, a room hit within 5 s waits when it can, an empty gun's ammunition and what cuts a gun off its power are worth half of everyone aboard (`SealGuard.UnderFire`, `TurretAmmo.Board`, `PowerFeed.Guns`) | code |
+| A-25.20 | 2.25.2 | The forecast between the guns and the leaks plays 240 s compartment by compartment, calls a fight over 480 s endless, counts 70 % of the way to "too heavy" as afloat (55 % to be called so again), lets a compartment of up to 5 % of the dry volume be full, and lets the gunners walk back 8 s. A gun more must be worth 5 % more ship per second of fight, stand 1.6 times the damage and be asked for 10 s; a gun fewer must be worth 50 % more or a better outcome, asked for a twelfth of the time the ship has (4 to 20 s); on a ship too heavy already guns count for what they have shown; below 0.41 of what is expected they do nothing (`FightRepair`, `FightSeats`; tried in the closed loop of `inspect.ps1 fight`) | code |
+| A-25.21 | 2.25.2 | An enemy turret is worth 60 seconds of one gun, a monster 8 per 100 vitality (at most 240), corrected by what the guns really silenced against 90 s of expectation; 12 s of one hand per hole, holes under 5 % of their compartment's biggest not counted; rates are averages over 30 s, a hole counts as damage within 5 s of opening; water rising 1,000/s beyond the known holes is a hole nobody found; under fire until 20 s after the last round, bite or new hole, the attacker silent after 8 s of nothing; a sub too heavy sinks at 3 m/s until measured; a mount within 3 m of its hull's near side faces us (`Gunnery.Balance`, `DamageControl.Attack`, `TurretFirst`) | code |
+| A-25.22 | 2.25.2 | Under fire: a vital room's clock counts half, a room hit within 5 s gets no more welders when it can wait, an empty gun's ammunition and what cuts a gun off its power are worth half of everyone aboard (`SealGuard.UnderFire`, `TurretAmmo.Board`, `PowerFeed.Guns`) | code |
 | A-25.30 | 2.25.2 | Words to one player: 15 s apart in a fight and at a gun, 8 s in calm, a life at once; a target must be hit now and 3 s from now, the same kind within 40° is no news for 45 s; a sub is asked to move at most 60 m (`Speech.Private`, `Partners.Spotter`, `Gunnery.Spotting`) | code, the 12-18 and 12-22 logs |
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
@@ -1433,7 +1433,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     A["Under fire: play every split forward"] --> B{"Does one with fewer guns<br/>end better for the ship?"}
-    B -->|"yes, for 4 s"| C["Gunner called off: weld first"]
+    B -->|"yes, for 4 to 20 s"| C["Gunner called off: weld first"]
     B -->|no| D{"A hole that sinks the ship before<br/>the fight ends has nobody?"}
     D -->|"yes: no gun beyond the last"| E["The hole gets the hand"]
     D -->|no| F["The split with the most ship<br/>per second of fight"]
@@ -1444,9 +1444,18 @@ flowchart TD
 
 - **A crew that shoots while the ship floods can't happen by the rule:** outcomes (afloat, too heavy for a while, lost) are
   compared before anything else, so a split that keeps more hands at the guns wins only when no split with fewer ends better
-  for the ship. `inspect.ps1 fight` looks for a counterexample in 20,000 mixed situations. What the rule can't know is what
+  for the ship. `inspect.ps1 fight` looks for a counterexample in 20,000 mixed situations, flooded and overweight ships among them. What the rule can't know is what
   it is told wrong: holes nobody has found yet, and the estimates of A-25.20 to A-25.22.
+- **The ship is played compartment by compartment**, as damage control's clocks see it: a full one takes no more but keeps its
+  holes, a pump empties only its own, the weight margin goes below zero once the ship is too heavy. None, unknown and full
+  are different things in what the rule is told (`FightRepairFacts`): the first version read all three as 0 and called a
+  flooded ship afloat.
 - **The guns' effect is measured.** Guns that silence nothing count less and less; then the way out is said, not more guns.
+  On a ship too heavy already only what they have shown counts. A gun without power or ammunition is no gun: it keeps nobody.
+- **Something else may kill the ship first:** a reactor about to melt, power, pumps or air with less than a minute left take
+  their hand before the split is made.
+- **Few seat changes:** `FightSeats` holds a call-off and a new gun until the forecast has asked for it long enough. The closed
+  loop of `inspect.ps1 fight` counts them under irregular salvos, with the ships lost against the old fixed shares.
 - **The rule knows no side.** Hands, guns that reach, rates and stocks go in, the split comes out. A later optional setting
   can ask it for another ship's crew.
 - **Players** count and are asked, never assigned: a player at a gun is a manned gun, a player welding a pair of hands; a
