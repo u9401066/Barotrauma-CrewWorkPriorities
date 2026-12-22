@@ -9,6 +9,35 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G44 - 2026-12-22 - 2.22.10.2 C0: new behaviour in an X.Y.Z.N version, the contracts and who fills them
+
+- Context: the owner named the next version 2.22.10.2 and asked for new behaviour in it (SPEC-2.22.10.2). Constitution
+  Article 11 keeps X.Y.Z.N for fixes; 2.22.10.1 set the precedent of an owner-ordered exception.
+- Decision:
+  - Article 11 deviation on the owner's explicit instruction, same as 2.22.10.1: every new behaviour is a Feature
+    switch, default on as the spec says (`<CareFixes>` urgentonly, cutinarrest, makeroom, prepurgent, pressure,
+    propofol, surgerycraft, clinic; `<StockFixes surgical>`); false runs 2.22.10.1. `<HomeStock append>` is a value
+    (default false). Fixes of existing design (the assistant runner test, the hand-over and floor-sweep keeps) take
+    no switch (Article 14). D2 unchanged; D10 as the spec states it.
+  - `propofol` stays on: Neurotrauma gives anesthesia +1 a dose (+15 with its talent), the surgery check accepts
+    analgesia from 1, so a dose is checkable after it is given. `pressure` stays on: Neurotrauma blood pressure is an
+    affliction id a Treat row can read ("above X"); K4 confirms the row against the installed data.
+  - One supply rule: `Domain/Supply/SupplyRules` (pure gate order and words) under `Logistics/Supply/SupplySource`
+    (Judge, Pick, Count, Has, Explain, Fetch, Claim). Until K1 fills it, `SupplySource` delegates to `RescueGate`, a
+    temporary Logistics to Medical reference that K1 reverses; the adapters are deleted after K5's merge.
+  - Wiring frozen at C0: the surgery "hands on the patient" test is `Surgery.HandsOn` (today `AtWork`; the round
+    clock's hold keeps `AtWork`); the life-saver runner test is `Teamwork.MayRun` (2.22.10.1's test, wait 0).
+  - Stubs each package fills: K4 `NtBridge` KitTools/SurgeryTools, `SurgeryRulesRow.Anesthetics`, the NT data check;
+    K1 `SupplySource`, the supply check, R11's MUST_CALL and a new ratchet for lock and ownership tests outside the
+    supply rule (baseline counted at its merge); K2 `Surgery.HandsOn`/`Keeps`/`MissingFor`, `TablePrep.Stocked`, the
+    surgery supply check; K3 `Teamwork.MayRun`'s wait; K5 `SurgicalStock.Covers`, `OutpostClinic.Queued`, the
+    `append` rule. Empty Lines families Surgery (K2), Assist (K3), Clinic (K5).
+  - 2.22.10.1's open items go to packages: the station-care reminder and CarePlan's held-sign step to K2, the ward
+    round's wearing-off news and DoseLog's deadline knowledge to K4, the "缺 Suture" side gate to K1 and K2.
+- Effect: one `feat(2.22.10.2)` C0 commit on `dev-2.22`; the switches, labels in three languages and SchemaLayout
+  entries are frozen and integrator-owned; CHANGELOG, ROADMAP, README and the version bump wait for the settle.
+- Status: C0 done (pre-commit selected checks only); packages pending.
+
 ## G43 - 2026-12-22 - 2.22.10.1 review round 9: the held-back end line's wait and a returning leaver, the needle penalty figure
 
 - Context: the ninth review of the 2.22.10.1 hotfix (4 findings, all minor; all taken).

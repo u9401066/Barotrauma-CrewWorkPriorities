@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-714 keys: Feature 277, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+724 keys: Feature 287, Ops 16, Value 373, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -242,6 +242,14 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<CareFixes wearoff>` | Feature | true |  | now / 立即 | Wearing-off holds are life work; surgery call says the deadline | 暫時處置快失效時算救命、開刀提醒說期限 | wearoff="true"（12-21 遊戲紀錄）：暫時處置快失效時算救命、開刀提醒說期限：胸針（Neurotrauma）壓住的心包填塞或氣胸， 用「針效剩多少 ÷ 每秒 0.15，再加上漲到危急要的時間（每秒約 0.5）」算出期限 |
 | `<CareFixes roundclock>` | Feature | true |  | now / 立即 | Price downed players by the round clock | 全員倒下時照回合鐘算急 | roundclock="true"（12-21 遊戲紀錄）：全員倒下時照回合鐘算急：所有連線的玩家都死了或倒下時，原版 120 秒後結束回合 （沒人能重生時聊天室會說 |
 | `<CareFixes holdround>` | Feature | true |  | now / 立即 | Hold the round while a player is being saved | 全員倒下但還在救時延長回合 | holdround="true"：全員倒下但還在救時延長回合：有我們的 bot 正在救倒下的玩家（拿著急救或幫忙拿的工作、在做 CPR、在開刀）、 而且預估不是 10 秒內死亡（有 bot 在替他 CPR 時不看預估）時，回合鐘停在剩 45 秒，一回合最多延長 300 秒 |
+| `<CareFixes urgentonly>` | Feature | true |  | now / 立即 | Only life-saving procedures for the dying | 快死時只做救命的術式 | urgentonly="true"：快死時只做救命的術式：病人倒下或有死亡期限時，開刀先拿掉不急的術式（同一部位的也一樣）再列器械、去拿，縫線跟著剩下的部位算 |
+| `<CareFixes cutinarrest>` | Feature | true |  | now / 立即 | Operate during CPR when it treats the cause | 有人做 CPR 時照開救命刀 | cutinarrest="true"：有人做 CPR 時照開救命刀：心跳或呼吸停止時，就地的急迫手術只有在另一個 bot 正在做 CPR（1.5 秒內）或 AutoPulse 在運作、 計畫治的正是停止的病因（心包填塞、氣胸）、手邊或附近有胸針就先插針再下刀（Neurotrauma 撐開後不能插針）時才繼續 |
+| `<CareFixes makeroom>` | Feature | true |  | now / 立即 | Make room for surgical tools | 開刀拿器械先騰位置 | makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包 |
+| `<CareFixes prepurgent>` | Feature | true |  | now / 立即 | Prepare tables when a life depends on it | 有人等救命刀時整備手術台 | prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。 |
+| `<CareFixes pressure>` | Feature | true |  | now / 立即 | Lower high blood pressure | 降高血壓 | pressure="true"：降高血壓（要 Neurotrauma）：血壓太高時用硝化甘油或降壓藥（medical.xml 裡 fix="pressure" 的列）。 |
+| `<CareFixes propofol>` | Feature | true |  | now / 立即 | Propofol for surgery without opiates | 沒鴉片時用 propofol 麻醉開刀 | propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol （一劑 anesthesia +1，有 ntsp_properfol 天賦 +15 |
+| `<CareFixes surgerycraft>` | Feature | true |  | now / 立即 | Craft missing surgical supplies | 缺手術用品時做 | surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥 |
+| `<CareFixes clinic>` | Feature | true |  | now / 立即 | Outpost clinic advice | 哨站診所建議 | clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次： 誰、什麼傷、大約多少錢（用遊戲自己的價格） |
 | `<Husks enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） |
 | `<Husks meleeguard>` | Feature | true |  | now / 立即 | No melee against husks | 不和畫皮近戰 |  |
 | `<Husks finish>` | Feature | true |  | now / 立即 | Finish husks off | 補槍到死透 |  |
@@ -505,6 +513,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<StockFixes ledger>` | Feature | true |  | now / 立即 | Stock ledger | 庫存帳 | ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買 |
 | `<StockFixes advisebuy>` | Feature | true |  | now / 立即 | Suggest purchases | 建議購買 | advisebuy：船上補不到也做不出時，列出建議購買的清單（在有商店的港口附上價格） |
 | `<StockFixes storage>` | Feature | true |  | now / 立即 | Storage room | 收納容量 | storage：收納有容量：櫃子快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃（cwp_storage sale） |
+| `<StockFixes surgical>` | Feature | true |  | now / 立即 | Surgical supplies in the stock ledger | 手術耗材入庫存帳 | surgical="true"：手術耗材入庫存帳：縫線（醫療加工台一批 16 條）、每張手術台各一個麻醉氣瓶和一個透析器或濾毒濾芯 （照手術台自己的槽位）、引流管 2、針照醫療包的數量、骨釘 1（只報告）加進庫存目標（加在後面，從不取代） |
 | `<StockFixes triphours>` | Value | 1 | 0.25–6 | now / 立即 | Assumed trip length (h) | 假設航程（小時） | triphours（0.25–6，預設 1）：還沒有紀錄時，假設一趟航程幾小時（用來算出港前要帶多少）。 |
 | `<Home enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | enabled="false"：一般工作只照顧船（哨站的維生、拖到有空氣處照舊）。 |
 | `<Home stationhands>` | Value | 2 | 0–50 | now / 立即 | Outpost hands | 哨站最多幾人 | stationhands：船上還有一般的事時，哨站一般的事最多幾個人。 |
@@ -651,6 +660,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Lending wait>` | Value | 45 | 5–300 | now / 立即 | Wait (s) | 等幾秒 |  |
 | `<HomeStock stationkeep>` | Value | 1 | 0–50 | now / 立即 | Outpost keeps | 哨站保留 | stationkeep：哨站沒有自己目標的東西，船上來拿時哨站至少留幾個（預設 1） |
 | `<HomeStock maxjobs>` | Value | 4 | 1–20 | now / 立即 | Jobs at once | 同時幾件工作 | maxjobs：同時排幾件搬東西的工作（預設 4 |
+| `<HomeStock append>` | Feature | false |  | now / 立即 | Your targets add to the defaults | 自訂目標加在預設之後 | append（2.22.10.2，預設 false）：true＝你寫的 &lt;Target&gt; 加在預設之後，不取代它們 |
 
 ## Comms / 通訊
 

@@ -72,6 +72,15 @@
   <Text file="%ModDir%/Texts/Lines/Power.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Power.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Power.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Surgery.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Surgery.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Surgery.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Assist.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Assist.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Assist.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Clinic.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Clinic.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Clinic.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.SimplifiedChinese.xml" />

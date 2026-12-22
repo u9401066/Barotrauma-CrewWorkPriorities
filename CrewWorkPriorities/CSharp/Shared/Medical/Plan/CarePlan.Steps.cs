@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             if (!plan.Life) { plan.LifeSince = double.NaN; }
             else if (double.IsNaN(plan.LifeSince)) { plan.LifeSince = now; }
             // 2.22.9 (§3.8): an offer made advisory for the operation under way isn't a player's (recheck 3, r3b-1: someone at work on it).
-            plan.Advisory = offer.Advisory && !Surgery.AtWork(plan.Patient);
+            plan.Advisory = offer.Advisory && !Surgery.HandsOn(plan.Patient);
             plan.Clock = offer.Clock;
             plan.Stake = offer.Stake.Explicit ? offer.Stake : Stakes.Default(offer, 0);
             SlowFacts(plan, now);
@@ -197,8 +197,8 @@ namespace CrewWorkPriorities
             if (BuddyAid.NeedsDragToAir(p)) { steps.Add(new CareStepRow(CareStep.ToAir, "拖到有空氣的地方", clock)); }
             if (Resuscitation.NeedsCpr(p)) { steps.Add(new CareStepRow(CareStep.Cpr, "心肺復甦", clock)); }
             // 2.22.9 (§3.8): while an operation is under way the step is Operate; the Treat offer is withdrawn (advisory, Patients.BoardOffer).
-            // Recheck 3 (r3b-1): only while someone is at work on it (Surgery.AtWork); an incision left alone keeps its Treat step.
-            if (treatOffer && !Surgery.AtWork(p) && (MedicalKnowledge.NeedsCare(p) || steps.Count == 0)) { steps.Add(new CareStepRow(CareStep.Treat, "治療", clock)); }
+            // Recheck 3 (r3b-1): only while someone is at work on it (2.22.10.2 C0: Surgery.HandsOn); an incision left alone keeps its Treat step.
+            if (treatOffer && !Surgery.HandsOn(p) && (MedicalKnowledge.NeedsCare(p) || steps.Count == 0)) { steps.Add(new CareStepRow(CareStep.Treat, "治療", clock)); }
             if (WorkFeed.TryGet(new WorkKey(WorkKind.Carry, p.ID), out var carry) && carry.IsLive)
             {
                 steps.Add(new CareStepRow(CareStep.Carry, carry.Offer.Label, clock));

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K5: the surgical stock rows and the outpost clinic's advice (SPEC K5)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+</infotexts>

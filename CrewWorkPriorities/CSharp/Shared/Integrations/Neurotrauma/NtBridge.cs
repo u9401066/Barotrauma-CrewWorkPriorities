@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// its own buttons do (the item code run without an item). Most of its item code is opaque; that knowledge is in
     /// medical.xml. Anything missing (another version, renamed members) reads as empty.
     /// </summary>
-    internal static class NtBridge
+    internal static partial class NtBridge
     {
         private const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
         private const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;

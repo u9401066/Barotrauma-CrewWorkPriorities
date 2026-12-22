@@ -73,8 +73,9 @@ namespace CrewWorkPriorities
         /// <summary>Something that keeps them alive happened this second (see the class).</summary>
         private static bool Acting(Character p, List<AIObjectiveRescue> rescues, bool arrest)
         {
-            // 2.22.9 recheck 3 (r3b-1): an operation counts only while someone is at work on it (an incision left alone gets the CPR call).
-            if (CprWithin(p, 1.5) || GivenWithin(p, 2.5, life: arrest) || Surgery.AtWork(p)) { return true; }
+            // 2.22.9 recheck 3 (r3b-1): an operation counts only while someone is at work on it (an incision left alone gets the CPR call;
+            // 2.22.10.2 C0: Surgery.HandsOn, which K2 narrows so a surgeon fetching tools no longer silences the call).
+            if (CprWithin(p, 1.5) || GivenWithin(p, 2.5, life: arrest) || Surgery.HandsOn(p)) { return true; }
             // Only the breathing stopped, and a bed's ventilation keeps the oxygen up: that is the treatment.
             if (arrest && !CardiacArrest(p) && p.Oxygen >= Surgery.AirwayBelow) { return true; }
             // 2.21.0 g2: a crewmate is bringing the life-saver to the one at CPR (Teamwork.LifeSaver).

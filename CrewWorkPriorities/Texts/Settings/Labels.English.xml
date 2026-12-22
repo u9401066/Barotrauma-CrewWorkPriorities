@@ -220,6 +220,8 @@
   <cwp.setting.stockfixes.shelfswap.desc>When every refill shelf is full of refilled units, a bot swaps the empty for a full one in one trip and puts the full one away; each refiller kind keeps one slot free. Off: the empty waits until a slot frees up.</cwp.setting.stockfixes.shelfswap.desc>
   <cwp.setting.stockfixes.cellsuse>Use single-use cells to the end</cwp.setting.stockfixes.cellsuse>
   <cwp.setting.stockfixes.cellsuse.desc>Single-use oxygen sources (no refillableoxygensource tag) are not topped up before leaving; a swapped-out partial is combined with a matching partial nearby. Off: treated like refillable tanks.</cwp.setting.stockfixes.cellsuse.desc>
+  <cwp.setting.stockfixes.surgical>Surgical supplies in the stock ledger</cwp.setting.stockfixes.surgical>
+  <cwp.setting.stockfixes.surgical.desc>Sutures (one batch of 16), each operating table's analgesic tank and dialyzer or tox filter, drainage, needles and implants get stock rows added after the targets; a shortage is moved, drawn, crafted or advised. Needs the stock ledger. Off: no surgical rows.</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>
@@ -1009,6 +1011,8 @@
   <cwp.setting.lending.wait>Wait (s)</cwp.setting.lending.wait>
   <cwp.setting.homestock.stationkeep>Outpost keeps</cwp.setting.homestock.stationkeep>
   <cwp.setting.homestock.maxjobs>Jobs at once</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.append>Your targets add to the defaults</cwp.setting.homestock.append>
+  <cwp.setting.homestock.append.desc>Your &lt;Target&gt; rows are added to the built-in targets instead of replacing them. Off: your rows replace the whole built-in list.</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->
   <cwp.setting.boardfixes.fireboard>Fire team by the work board</cwp.setting.boardfixes.fireboard>
   <cwp.setting.boardfixes.fireboard.desc>Each burning room asks for as many hands as the fire needs (the second and third count half and a quarter); someone who cannot leave a burning room makes it a life task. Off: the old fire team picks its own members. Applies next round.</cwp.setting.boardfixes.fireboard.desc>
@@ -1058,6 +1062,23 @@
   <cwp.setting.carefixes.roundclock.desc>While every player is down and vanilla's 120-second round clock runs, a downed player's first aid, fetch and carry tasks use that clock as life work, and the triage line says when the round ends. Off: only the death forecast.</cwp.setting.carefixes.roundclock.desc>
   <cwp.setting.carefixes.holdround>Hold the round while a player is being saved</cwp.setting.carefixes.holdround>
   <cwp.setting.carefixes.holdround.desc>While a bot of ours works on a downed player who can still be saved, the round clock is held at 45 seconds left, at most 300 seconds a round; the chat says when it starts (once per fall; falling again within 30 seconds of getting up counts as the same fall) and when it ends, but not when the player gets up. Needs the round clock and triage. Off: vanilla ends the round 120 seconds after the last player went down.</cwp.setting.carefixes.holdround.desc>
+  <!-- 2.22.10.2 C0: the life-critical medic, Neurotrauma data, the surgical crafting and the clinic -->
+  <cwp.setting.carefixes.urgentonly>Only life-saving procedures for the dying</cwp.setting.carefixes.urgentonly>
+  <cwp.setting.carefixes.urgentonly.desc>When the patient is down or has a death deadline, the operation drops every procedure that is not urgent (also on the same limb) before it fetches its tools, and needs fewer sutures; the console names what was dropped. Off: every procedure the plan has.</cwp.setting.carefixes.urgentonly.desc>
+  <cwp.setting.carefixes.cutinarrest>Operate during CPR when it treats the cause</cwp.setting.carefixes.cutinarrest>
+  <cwp.setting.carefixes.cutinarrest.desc>In cardiac or respiratory arrest an urgent operation where the patient lies goes on only while another bot does CPR or an AutoPulse runs, its plan treats the arrest's cause (tamponade, pneumothorax), and a chest needle at hand goes in before the incision. The shock abort stays. Off: the best medic does CPR and the operation waits.</cwp.setting.carefixes.cutinarrest.desc>
+  <cwp.setting.carefixes.makeroom>Make room for surgical tools</cwp.setting.carefixes.makeroom>
+  <cwp.setting.carefixes.makeroom.desc>A surgeon with no free slot takes the surgical kit first, else stows an unowned item the plan does not need in a pocket or a nearby cabinet, and only as a last resort drops an unowned non-essential one (never weapons, diving gear, someone else's or a player's item, never a planned tool); tools no longer swap back and forth. Off: vanilla's swap.</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.prepurgent>Prepare tables when a life depends on it</cwp.setting.carefixes.prepurgent>
+  <cwp.setting.carefixes.prepurgent.desc>The operating tables are also made ready outside peace while a patient's care plan is life-critical, preferably by assistants. Off: only in peace.</cwp.setting.carefixes.prepurgent.desc>
+  <cwp.setting.carefixes.pressure>Lower high blood pressure</cwp.setting.carefixes.pressure>
+  <cwp.setting.carefixes.pressure.desc>With Neurotrauma, high blood pressure is lowered with nitroglycerin or pressure medicine. Off: only the rule against saline above 110.</cwp.setting.carefixes.pressure.desc>
+  <cwp.setting.carefixes.propofol>Propofol for surgery without opiates</cwp.setting.carefixes.propofol>
+  <cwp.setting.carefixes.propofol.desc>With Neurotrauma, propofol numbs a patient for surgery when no opiate may be given or the patient is near an opiate overdose. Off: opiates only.</cwp.setting.carefixes.propofol.desc>
+  <cwp.setting.carefixes.surgerycraft>Craft missing surgical supplies</cwp.setting.carefixes.surgerycraft>
+  <cwp.setting.carefixes.surgerycraft.desc>A surgery that cannot start for a missing item with a recipe hands it to the crisis crafting, and a table slot with nothing aboard goes to the surgical stock rows; an item on the other side of the dock is brought, not made. Needs 'Craft missing medicine in a crisis'. Off: only said.</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.clinic>Outpost clinic advice</cwp.setting.carefixes.clinic>
+  <cwp.setting.carefixes.clinic.desc>Docked at an outpost whose medical clinic can heal an injury that cannot be treated aboard, the medic tells you once who, what and roughly the price. Bots never spend money; paying is yours. Off: no clinic advice.</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule.</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>Plain bandage before a cast</cwp.setting.carefixes.castbandage>

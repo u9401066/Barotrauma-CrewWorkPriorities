@@ -53,6 +53,14 @@ namespace CrewWorkPriorities
         /// cwp_storage home); a new main is chosen by usable free slots, not by size. Off: a main cabinet is kept for good.
         /// </summary>
         public static readonly Switch StockMainRepick = Add("StockFixes", "mainrepick", true, "主櫃滿了換櫃");
+        /// <summary>
+        /// surgical (2.22.10.2 C0 contract, K5, SPEC-2.22.10.2 §2 K5; Feature; applies now; needs ledger): the surgical
+        /// consumables get stock rows, appended to the targets (never replacing them): sutures (one fabricator batch, 16), per
+        /// operating table one analgesic tank and one dialyzer or tox filter (the table's own slots), drainage 2, needles as
+        /// the medical kit has them, implants 1 (said only); remedies move, draw, craft, then advise. Off: 2.22.10.1 (no
+        /// surgical rows).
+        /// </summary>
+        public static readonly Switch StockSurgical = Add("StockFixes", "surgical", true, "手術耗材入庫存帳");
         /// <summary>triphours (K1, with ledger): the trip length (hours) assumed until the ledger has recorded trips.</summary>
         public static readonly Number TripHours = AddNumber("StockFixes", "triphours", 1f, 0.25f, 6f);
         /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>

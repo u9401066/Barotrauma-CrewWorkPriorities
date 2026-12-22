@@ -220,6 +220,8 @@
   <cwp.setting.stockfixes.shelfswap.desc>会充的架子都被充好的占满时，一趟把空罐换上、充好的拿去收；每种架子留一格。关：空罐等架子腾出位子。</cwp.setting.stockfixes.shelfswap.desc>
   <cwp.setting.stockfixes.cellsuse>一次性氧气电池用到底</cwp.setting.stockfixes.cellsuse>
   <cwp.setting.stockfixes.cellsuse.desc>一次性的氧气来源（没有 refillableoxygensource）离港前不换下补满；换下的半颗跟附近同一种的半颗合并。关：跟可充的氧气瓶一样。</cwp.setting.stockfixes.cellsuse.desc>
+  <cwp.setting.stockfixes.surgical>手术耗材入库存账</cwp.setting.stockfixes.surgical>
+  <cwp.setting.stockfixes.surgical.desc>缝线（一批 16 条）、每张手术台的麻醉气瓶和透析器或滤毒滤芯、引流管、针、骨钉加进库存目标（加在后面，不取代）；缺了就搬、拿、做或建议买。要开库存账。关：没有手术耗材的列。</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
@@ -1009,6 +1011,8 @@
   <cwp.setting.lending.wait>等几秒</cwp.setting.lending.wait>
   <cwp.setting.homestock.stationkeep>哨站保留</cwp.setting.homestock.stationkeep>
   <cwp.setting.homestock.maxjobs>同时几件工作</cwp.setting.homestock.maxjobs>
+  <cwp.setting.homestock.append>自定目标加在默认之后</cwp.setting.homestock.append>
+  <cwp.setting.homestock.append.desc>你写的 &lt;Target&gt; 加在内置目标之后，不取代它们。关：你写的取代整份内置清单。</cwp.setting.homestock.append.desc>
   <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->
   <cwp.setting.boardfixes.fireboard>救火队由工作板决定</cwp.setting.boardfixes.fireboard>
   <cwp.setting.boardfixes.fireboard.desc>每间着火的房间依火势要几个人，第二、三个人的份量减半、再减半；有人困在火场时算人命等级。关：旧的救火队自己挑人。下一回合生效。</cwp.setting.boardfixes.fireboard.desc>
@@ -1058,6 +1062,23 @@
   <cwp.setting.carefixes.roundclock.desc>所有玩家都倒下、原版 120 秒回合钟在跑时，倒下玩家的急救、帮忙拿、抬人工作改用这个时间，算救命；伤势描述说回合何时结束。关：只看死亡预估。</cwp.setting.carefixes.roundclock.desc>
   <cwp.setting.carefixes.holdround>全员倒下但还在救时延长回合</cwp.setting.carefixes.holdround>
   <cwp.setting.carefixes.holdround.desc>有我们的 bot 正在救还有救的倒下玩家时，回合钟停在剩 45 秒，一回合最多延长 300 秒；开始（每次倒下一次；醒来不到 30 秒又倒下算同一次）和结束在聊天室说，玩家醒来不说。要回合钟和伤势预测开着。关：原版，最后一个玩家倒下 120 秒后结束。</cwp.setting.carefixes.holdround.desc>
+  <!-- 2.22.10.2 C0: the life-critical medic, Neurotrauma data, the surgical crafting and the clinic -->
+  <cwp.setting.carefixes.urgentonly>快死时只做救命的术式</cwp.setting.carefixes.urgentonly>
+  <cwp.setting.carefixes.urgentonly.desc>病人倒下或有死亡期限时，开刀先拿掉不急的术式（同一部位的也一样）再去拿器械，缝线跟着少算；控制台会写拿掉了什么。关：计划里的术式全做。</cwp.setting.carefixes.urgentonly.desc>
+  <cwp.setting.carefixes.cutinarrest>有人做 CPR 时照开救命刀</cwp.setting.carefixes.cutinarrest>
+  <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止时，只有另一个 bot 正在做 CPR（或 AutoPulse 在运作）、计划治的正是停止的病因（心包填塞、气胸），而且手边的胸针先插再下刀，才就地继续开刀；休克中止照旧。关：最好的医官先做 CPR，手术等着。</cwp.setting.carefixes.cutinarrest.desc>
+  <cwp.setting.carefixes.makeroom>开刀拿器械先腾位置</cwp.setting.carefixes.makeroom>
+  <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把一件无主、计划用不到的东西收进袋子或附近的柜子，最后才丢下一件无主又不重要的东西（不丢武器、潜水装备、别人或玩家的东西，也不丢计划要用的器械）；器械不再来回换。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.prepurgent>有人等救命刀时整备手术台</cwp.setting.carefixes.prepurgent>
+  <cwp.setting.carefixes.prepurgent.desc>病人的治疗计划是救命等级时，不是平时也整备手术台，优先派助手。关：只在平时整备。</cwp.setting.carefixes.prepurgent.desc>
+  <cwp.setting.carefixes.pressure>降高血压</cwp.setting.carefixes.pressure>
+  <cwp.setting.carefixes.pressure.desc>有 Neurotrauma 时，血压太高就用硝化甘油或降压药降下来。关：只有血压 110 以上不打盐水这条。</cwp.setting.carefixes.pressure.desc>
+  <cwp.setting.carefixes.propofol>没鸦片时用 propofol 麻醉开刀</cwp.setting.carefixes.propofol>
+  <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
+  <cwp.setting.carefixes.surgerycraft>缺手术用品时做</cwp.setting.carefixes.surgerycraft>
+  <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.clinic>哨站诊所建议</cwp.setting.carefixes.clinic>
+  <cwp.setting.carefixes.clinic.desc>停在有医疗诊所的哨站、船上治不了的伤诊所治得好时，医官会告诉你一次：谁、什么伤、大约多少钱。bot 不花钱，付不付由你。关：不提诊所。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>神效剂只在大失血用</cwp.setting.carefixes.deusizine>
   <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室颤动、心跳停止）才要神效剂，需要医疗技能 72。关：旧规则。</cwp.setting.carefixes.deusizine.desc>
   <cwp.setting.carefixes.castbandage>石膏前先用绷带</cwp.setting.carefixes.castbandage>

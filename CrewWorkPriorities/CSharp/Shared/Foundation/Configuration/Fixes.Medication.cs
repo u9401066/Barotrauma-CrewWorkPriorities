@@ -2,6 +2,7 @@
 // this part; K6 reads every switch (the medical.xml rule edits are gated by K6's fix="<attr>" reader attribute). Each is
 // Restore (false = the 2.22.7 path), applies at once. 8M-1 (the dose log), 8M-2 (the dose
 // checks, self-check only) and 8M-12 (diagnostics) have no switch; 8M-10's speaker rule rides on <CareFixes surgerycall>.
+// contract 2.22.10.2 C0 (SPEC-2.22.10.2 §2): the eight new <CareFixes> keys at the end; frozen, integrator-owned.
 namespace CrewWorkPriorities
 {
     /// <summary>&lt;CareFixes&gt; (2.22.8, K6): the medication order and the surgery checks from the 12-18 rounds.</summary>
@@ -91,5 +92,59 @@ namespace CrewWorkPriorities
         /// round 120 s after the last player went down.
         /// </summary>
         public static readonly Switch CareHoldRound = Add("CareFixes", "holdround", true, "全員倒下但還在救時延長回合");
+
+        // 2.22.10.2 C0 (SPEC-2.22.10.2 §2; play 12-21, the owner's request; decisionLog G44): new keys on <CareFixes>, Features
+        // (false runs no CWP code for the behaviour = 2.22.10.1). Frozen after C0: the integrator owns this part; K2 reads
+        // urgentonly, cutinarrest, makeroom and prepurgent, K4 pressure and propofol (medical.xml rows: fix="<attr>"), K5
+        // surgerycraft and clinic. Kinds, tabs and timing: SchemaLayout.cs.
+        /// <summary>
+        /// urgentonly (2.22.10.2 K2; Feature; applies now): when the patient is down or has a death deadline, the operation drops
+        /// every non-urgent procedure (on the same limb too) before its items are listed and fetched; the sutures follow the limbs
+        /// left; the dropped ones are logged. Off: 2.22.10.1 (every procedure the plan has).
+        /// </summary>
+        public static readonly Switch CareUrgentOnly = Add("CareFixes", "urgentonly", true, "快死時只做救命的術式");
+        /// <summary>
+        /// cutinarrest (2.22.10.2 K2; Feature; applies now): in cardiac or respiratory arrest an urgent in-place operation goes on
+        /// only while another bot does CPR (within 1.5 s) or an AutoPulse runs, its plan treats the arrest's cause (tamponade,
+        /// pneumothorax) and a needle at hand or near is put in before the incision; never at a bed's pull step. The shock abort
+        /// stays. Off: 2.22.10.1 (arrest first: the best medic does CPR, the operation waits).
+        /// </summary>
+        public static readonly Switch CareCutInArrest = Add("CareFixes", "cutinarrest", true, "有人做 CPR 時照開救命刀");
+        /// <summary>
+        /// makeroom (2.22.10.2 K2; Feature; applies now): a surgeon with no free slot for a needed tool takes the surgical kit
+        /// first, else stows one unowned, unplanned item in a pocket or a nearby cabinet, and only as a last resort drops an
+        /// unowned non-essential one (never weapons, diving gear, another's or a player's item, never a planned tool); a fetched
+        /// tool that pushed out another planned one switches the strategy at once. Off: 2.22.10.1 (vanilla's swap).
+        /// </summary>
+        public static readonly Switch CareMakeRoom = Add("CareFixes", "makeroom", true, "開刀拿器械先騰位置");
+        /// <summary>
+        /// prepurgent (2.22.10.2 K2; Feature; applies now): the operating tables are also made ready outside peace while a
+        /// patient's care plan is Life, preferring assistants. Off: 2.22.10.1 (only in peace).
+        /// </summary>
+        public static readonly Switch CarePrepUrgent = Add("CareFixes", "prepurgent", true, "有人等救命刀時整備手術台");
+        /// <summary>
+        /// pressure (2.22.10.2 K4; Feature; applies now; medical.xml rows fix="pressure"): with Neurotrauma, high blood pressure is
+        /// lowered with nitroglycerin or pressure medicine. Off: 2.22.10.1 (only the saline bar at 110).
+        /// </summary>
+        public static readonly Switch CarePressure = Add("CareFixes", "pressure", true, "降高血壓");
+        /// <summary>
+        /// propofol (2.22.10.2 K4; Feature; applies now): with Neurotrauma, propofol numbs a patient for surgery when no opiate
+        /// may be given or the patient is near an opiate overdose (nt211: one dose is anesthesia +1, +15 with the ntsp_properfol
+        /// talent; Neurotrauma's anesthesia below 15 holds analgesia at 5, from 15 it gives safesurgery). Off: 2.22.10.1 (opiates only).
+        /// </summary>
+        public static readonly Switch CarePropofol = Add("CareFixes", "propofol", true, "沒鴉片時用 propofol 麻醉開刀");
+        /// <summary>
+        /// surgerycraft (2.22.10.2 K5; Feature; applies now; needs craftincrisis): a surgery that can't start for a missing item
+        /// with a recipe feeds that item to the crisis crafting, and a table slot with nothing aboard goes to the surgical stock
+        /// rows; an item on the other side of the dock never does (bringacross brings it). Off: 2.22.10.1 (said only).
+        /// </summary>
+        public static readonly Switch CareSurgeryCraft = Add("CareFixes", "surgerycraft", true, "缺手術用品時做");
+        /// <summary>
+        /// clinic (2.22.10.2 K5; Feature; applies now): docked at an outpost whose medical clinic can heal an injury that can't be
+        /// treated aboard (missing supplies or skill, or a long non-urgent operation), the medic tells the player once who, what
+        /// and roughly the clinic's price (the game's own data and price); no long non-urgent surgery on an injury the player has
+        /// queued there when that can be seen. Bots never spend money. Off: 2.22.10.1 (no clinic advice).
+        /// </summary>
+        public static readonly Switch CareClinic = Add("CareFixes", "clinic", true, "哨站診所建議");
     }
 }

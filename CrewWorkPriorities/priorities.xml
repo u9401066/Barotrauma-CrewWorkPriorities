@@ -3275,8 +3275,24 @@
        有人正在被延長時，別人的結束都不說；說過要結束以後又延長（不論是誰），會再說一次開始；過世的說「最多約 N 秒」，因為可能有人重生），主控台看「[CWP 急救] 回合鐘：…」。
        玩家醒來、過世、離線或旁觀、原版鐘停了、10 秒沒人在救、連續 5 秒預估救不回來而且生命還在掉、用完 300 秒或開關（含 CWP 總開關）關掉就停，
        原版約 45 秒後結束回合（醒來、離線、鐘停了不在聊天室說）。停了以後同一個人 30 秒內不再延長。主持人手動結束回合不受影響。
-       要 roundclock 和傷勢預測（<Triage>）開著才有用。false＝原版（最後一個玩家倒下 120 秒後結束）。 -->
-  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" roundclock="true" holdround="true" />
+       要 roundclock 和傷勢預測（<Triage>）開著才有用。false＝原版（最後一個玩家倒下 120 秒後結束）。
+       2.22.10.2（12-21 遊戲紀錄，作者要求；新行為，預設開，false＝2.22.10.1 的做法，該行為不跑任何 CWP 程式）：
+       urgentonly="true"：快死時只做救命的術式：病人倒下或有死亡期限時，開刀先拿掉不急的術式（同一部位的也一樣）再列器械、去拿，縫線跟著剩下的部位算；
+       主控台「[CWP 手術] … 拿掉不急的術式：…」。false＝計畫裡的術式全做。
+       cutinarrest="true"：有人做 CPR 時照開救命刀：心跳或呼吸停止時，就地的急迫手術只有在另一個 bot 正在做 CPR（1.5 秒內）或 AutoPulse 在運作、
+       計畫治的正是停止的病因（心包填塞、氣胸）、手邊或附近有胸針就先插針再下刀（Neurotrauma 撐開後不能插針）時才繼續；只限就地，不用在病床拉人的那一步；
+       休克中止照舊。主控台「[CWP 手術] … 心跳停止中開刀（<bot> 在做 CPR）」。false＝照 arrestfirst：最好的醫官先做 CPR，手術等著。
+       makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包；再把一件無主、計畫用不到的東西收進袋子或附近的櫃子；最後才丟下一件
+       無主又不重要的東西（不丟武器、潛水裝備、別人或玩家的東西，也絕不丟計畫要用的器械）；拿來的器械把另一件計畫要用的擠掉時，馬上換做法。false＝原版的換手。
+       prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。false＝只在平時整備。
+       pressure="true"：降高血壓（要 Neurotrauma）：血壓太高時用硝化甘油或降壓藥（medical.xml 裡 fix="pressure" 的列）。false＝只有血壓 110 以上不打食鹽水這條。
+       propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol
+       （一劑 anesthesia +1，有 ntsp_properfol 天賦 +15；anesthesia 15 以下時止痛維持在 5，15 以上給 safesurgery）。false＝只用鴉片類。
+       surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥；手術台的槽位船上沒有能放的，
+       交給手術耗材的庫存列（<StockFixes surgical>）；在碼頭另一側的由 bringacross 送過來，不會做。false＝只說出來。
+       clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次：
+       誰、什麼傷、大約多少錢（用遊戲自己的價格）；你已經在診所排了的傷（看得到時），bot 不開很久又不急的刀。bot 從不花錢，付不付由你。false＝不提診所。 -->
+  <CareFixes casualtysettle="20" casualtymargin="10" outsideretry="true" coverwait="60" craftincrisis="true" playergates="true" surgerycall="true" prepsafe="true" coldstore="true" opiateguard="true" lifefirst="true" needlerenew="true" deusizine="true" castbandage="true" bloodfit="true" missingnow="true" memokey="true" arrestfirst="true" bringacross="true" wearoff="true" roundclock="true" holdround="true" urgentonly="true" cutinarrest="true" makeroom="true" prepurgent="true" pressure="true" propofol="true" surgerycraft="true" clinic="true" />
 
   <!-- 心智修正（<MindFixes>，2.21.3）：2.22.9 起四項（statescale、coverclass、noguess、cjkspace）都已退役、一律開，這一段不再寫在這裡；舊設定檔裡的值會被忽略，伺服器啟動時說一次。 -->
   <!-- 崗位與後勤修正（2.21.3）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算，潛水衣那邊或沿路快不能走也馬上去；
@@ -3514,8 +3530,11 @@
            （F3：「… 換上 …，充好的 … 拿去 …（架子滿了，一趟換位）」）；每種架子都滿了充好的時，拿一個充好的回它的櫃子、留一格給下一個空罐；
            收納的集中不會把架子最後一格填滿。false＝架子騰出位子前空罐沒有去處。
          cellsuse：一次性的氧氣來源（沒有 refillableoxygensource，例如 EK Oxygen Cell）離港前不換下來補滿，用到該換時才換；換下還有剩的，
-           拿去跟同一種、同一處、還沒滿的那顆合併（原版的合併，記在 cwp_items），合不完的放在旁邊。false＝跟可充的氧氣瓶一樣補滿，換下的單獨收。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" triphours="1" keeptrips="200" />
+           拿去跟同一種、同一處、還沒滿的那顆合併（原版的合併，記在 cwp_items），合不完的放在旁邊。false＝跟可充的氧氣瓶一樣補滿，換下的單獨收。
+       2.22.10.2（新行為，預設開，要 ledger）：surgical="true"：手術耗材入庫存帳：縫線（醫療加工台一批 16 條）、每張手術台各一個麻醉氣瓶和一個透析器或濾毒濾芯
+       （照手術台自己的槽位）、引流管 2、針照醫療包的數量、骨釘 1（只報告）加進庫存目標（加在後面，從不取代）；缺了依序搬、拿、做、建議買。
+       F3 看「[CWP 庫存]」的手術耗材列。false＝2.22.10.1（沒有手術耗材的列）。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" triphours="1" keeptrips="200" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：lives、layers、risk、paths、events、deadletter、damageboard、jobs、shadowappraise、helmhold、poststakes；文中它們的說明只是行為說明，「false＝…」已不適用。
@@ -3643,8 +3662,9 @@
          count：每單位幾個（固定數量時就是數量）；extra：再加幾個；craft="false"：不自己做（做出來不算數的，例如空的氧氣瓶、沒電的電池，不會做）；life="true"：救命的（它要的材料別的不能用）；
          item：只算這個物品 ID 或標籤；make：要做的物品 ID（不寫用原版的：divingsuit、oxygentank、weldingfueltank、extinguisher、fuelrod、batterycell）；label：報告裡的名字。
        例：<Target kind="suits" per="crew" count="1" extra="1" life="true" />　<Target kind="material" item="steel" count="10" craft="false" label="鋼" />
-       stationkeep：哨站沒有自己目標的東西，船上來拿時哨站至少留幾個（預設 1）；maxjobs：同時排幾件搬東西的工作（預設 4；做東西是一台加工台一件）。 -->
-  <HomeStock stationkeep="1" maxjobs="4" />
+       stationkeep：哨站沒有自己目標的東西，船上來拿時哨站至少留幾個（預設 1）；maxjobs：同時排幾件搬東西的工作（預設 4；做東西是一台加工台一件）。
+       append（2.22.10.2，預設 false）：true＝你寫的 <Target> 加在預設之後，不取代它們；false＝寫了 <Target> 就只用寫的那些（照舊）。 -->
+  <HomeStock stationkeep="1" maxjobs="4" append="false" />
 
   <!-- 危急等級：所有還沒滿的乾艙幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />

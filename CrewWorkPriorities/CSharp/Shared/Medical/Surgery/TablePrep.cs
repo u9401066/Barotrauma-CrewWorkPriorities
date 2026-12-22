@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// locks for operations (<c>&lt;SurgeryRules lock&gt;</c>: drainage, needle, shears, antiseptic, implants, stents...), sutures ×4. One job at a time, at a chore's priority, only in peace; what can't be had is
     /// said once in ten minutes. &lt;Surgery prep="false"&gt;: as before.
     /// </summary>
-    internal static class TablePrep
+    internal static partial class TablePrep
     {
         internal static Module Register() => new Module("手術台整備") { Tick = (m, c) => Update(), Reset = Reset };
 

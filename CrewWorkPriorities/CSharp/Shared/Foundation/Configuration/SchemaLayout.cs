@@ -91,6 +91,13 @@ namespace CrewWorkPriorities
             // Medical tab; both apply at once (read per rescue look, per offer, per call). The round clock's pricing and its hold
             // are new too (false: the death forecast only; vanilla ends the round); holdround needs roundclock (no "applies with" link).
             "carefixes.bringacross", "carefixes.wearoff", "carefixes.roundclock", "carefixes.holdround",
+            // 2.22.10.2 (C0, SPEC-2.22.10.2 §2, decisionLog G44): the life-critical operation (urgentonly, cutinarrest, makeroom,
+            // prepurgent), Neurotrauma's blood pressure and propofol, the surgical crafting and the outpost clinic's advice are
+            // new behaviour on CareFixes' Medical tab; the surgical stock rows on StockFixes' Logistics tab. Each runs no CWP code
+            // for its behaviour when false (2.22.10.1) and applies at once (read per plan, per fetch, per row, per docking).
+            // <HomeStock append> is an observed module switch (a Feature on HomeStock's Logistics tab, default false).
+            "carefixes.urgentonly", "carefixes.cutinarrest", "carefixes.makeroom", "carefixes.prepurgent", "carefixes.pressure",
+            "carefixes.propofol", "carefixes.surgerycraft", "carefixes.clinic", "stockfixes.surgical",
         };
 
         /// <summary>

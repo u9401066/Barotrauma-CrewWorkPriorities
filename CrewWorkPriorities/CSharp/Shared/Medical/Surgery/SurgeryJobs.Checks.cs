@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                 var p = rec.Who;
                 if (p.Removed || p.IsDead) { continue; }
                 var op = Surgery.OpOf(p);
-                bool treat = op != null && Surgery.AtWork(p) && Leases.Holder(new WorkKey(WorkKind.Treat, p.ID)) != null;
+                bool treat = op != null && Surgery.HandsOn(p) && Leases.Holder(new WorkKey(WorkKind.Treat, p.ID)) != null;
                 if (!treat) { rec.TreatSince = double.NaN; }
                 else if (double.IsNaN(rec.TreatSince)) { rec.TreatSince = now; }
                 else if (now - rec.TreatSince > TreatGrace) { Add(ref bad, $"(b) {p.Name} 開刀中還有治療租約 {now - rec.TreatSince:0} 秒"); }
@@ -165,6 +165,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 手術 (b), recheck 3 (r3b-1): an incision left open with nobody at work on it (no hands, no surgery or closing lease)
         /// keeps its Treat offer; one still withdrawn (advisory, not for a player) past <see cref="TreatGrace"/> s is a finding.
+        /// 2.22.10.2 C0: (b) asks Surgery.HandsOn, the predicate the Treat offer follows (K2 narrows it to the hands at the patient).
         /// </summary>
         private static void Bare(double now, ref StringBuilder bad)
         {
@@ -173,7 +174,7 @@ namespace CrewWorkPriorities
             foreach (var op in Surgery.OpList)
             {
                 var p = op.Patient;
-                if (p.Removed || p.IsDead || !op.Open || Surgery.AtWork(p) || Patients.PlayerHolds(p, out _)
+                if (p.Removed || p.IsDead || !op.Open || Surgery.HandsOn(p) || Patients.PlayerHolds(p, out _)
                     || !Patients.CareOffer(p, out var offer) || !offer.Advisory) { continue; }
                 bareGone.Remove(op);
                 if (!bareSince.TryGetValue(op, out double since)) { bareSince[op] = now; }

@@ -17,12 +17,18 @@ namespace CrewWorkPriorities
             public static int StationKeep = 1;
             /// <summary>Move and draw jobs offered at once (crafts: one per fabricator).</summary>
             public static int MaxJobs = 4;
+            /// <summary>
+            /// 2.22.10.2 C0 contract (K5 fills, SPEC-2.22.10.2 §2 K5.1): &lt;HomeStock append="true"&gt;, the &lt;Target&gt; children add to
+            /// StockRules.Defaults instead of replacing them (false, the default: they replace them, as before). Read here; K5 applies it.
+            /// </summary>
+            public static bool Append;
 
-            /// <summary>Reads &lt;HomeStock stationkeep maxjobs&gt; and its &lt;Target&gt; children.</summary>
+            /// <summary>Reads &lt;HomeStock stationkeep maxjobs append&gt; and its &lt;Target&gt; children.</summary>
             public static void Load(SectionReader r)
             {
                 StationKeep = r.Int("stationkeep", 1, 0, 50);
                 MaxJobs = r.Int("maxjobs", 4, 1, 20);
+                Append = r.Bool("append", false);
                 var targets = new List<StockTarget>();
                 foreach (var e in r.Children("Target"))
                 {

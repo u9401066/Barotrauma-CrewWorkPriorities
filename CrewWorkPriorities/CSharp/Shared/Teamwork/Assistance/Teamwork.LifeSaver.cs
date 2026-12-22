@@ -115,10 +115,11 @@ namespace CrewWorkPriorities
             return objective;
         }
 
-        /// <summary>The board's pick may run: a managed bot at home, able, not the rescuer or the patient, not badly hurt.</summary>
-        private static bool Usable(Character runner, Character rescuer, Character patient) =>
-            runner != rescuer && runner != patient && Config.IsManagedBot(runner) && WorldState.IsAvailable(runner) && HomeScope.IsAtHome(runner) &&
-            !Casualty.IsWounded(runner) && !Triage.OffDuty(runner) && WorldState.HasHands(runner, both: false);
+        /// <summary>
+        /// The board's pick may run: not the rescuer, and <see cref="MayRun"/> (2.22.10.2 C0: the runner test moved there, the
+        /// one rule K3 fills with the wait a busy medic's run costs its patient).
+        /// </summary>
+        private static bool Usable(Character runner, Character rescuer, Character patient) => runner != rescuer && MayRun(runner, patient, out _);
 
         /// <summary>A life-saver is on its way to someone treating this patient (a live run): the resuscitation watch counts it as acting.</summary>
         internal static bool LifeSaverComing(Character patient)

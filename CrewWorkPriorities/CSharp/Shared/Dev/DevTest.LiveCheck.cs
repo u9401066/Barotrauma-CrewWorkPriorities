@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             // 2.22.9 (integrator, §10.3): off means vanilla (DevTest.OffVanillaSmoke).
             Group("舊路徑", OldPathSmoke, none, failed);
             Group("派工", OriginSmoke, none, failed);
-            Group("手術", SurgeryBoardSmoke, none, failed);
+            Group("手術", () => { SurgeryBoardSmoke(); SurgerySupplySmoke(); }, none, failed); // 2.22.10.2 C0: K2 fills SurgerySupplySmoke (DevTest.SurgerySupply.cs)
             Group("留船", KeepAboardSmoke, none, failed);
             Group("潛水裝", SuitHoldSmoke, none, failed);
             Group("設定", RetiredSettingsSmoke, none, failed);
@@ -134,6 +134,10 @@ namespace CrewWorkPriorities
             Group("計時器", () => Cadence.SelfCheck(Check), none, failed);
             Group("文字", () => WorkBoard.TextCheck(Check), none, failed);
             Group("出港", DepartureSmoke, none, failed);
+            // 2.22.10.2 (C0, SPEC-2.22.10.2 §4): the one supply rule (K1, DevTest.SupplyChecks.cs) and Neurotrauma's data as the
+            // source (K4, DevTest.NtDataChecks.cs). Each package fills its group; a group nobody fills is removed at the settle.
+            Group("物資", SupplySmoke, none, failed);
+            Group("NT 契約", NtDataSmoke, none, failed);
         }
 
         /// <summary>

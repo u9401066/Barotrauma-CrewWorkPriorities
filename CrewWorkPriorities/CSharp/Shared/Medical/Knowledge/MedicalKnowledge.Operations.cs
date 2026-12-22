@@ -71,6 +71,12 @@ namespace CrewWorkPriorities
             public float CloseSkill = 30f, Ready = 99f, OverdoseLimit = 30f;
             /// <summary>Painkiller → the most opiate overdose one dose may add.</summary>
             public Dictionary<Identifier, float> Painkillers = new Dictionary<Identifier, float>();
+            /// <summary>
+            /// 2.22.10.2 C0 contract (SPEC K4.3; K4 fills it under &lt;CareFixes propofol&gt;, K2's painkiller pick reads it): the
+            /// anaesthetics tried after <see cref="Painkillers"/>, when no opiate may be given or the patient is near an overdose
+            /// (propofol). Empty in C0 and with the switch off.
+            /// </summary>
+            public List<Identifier> Anesthetics = new List<Identifier>();
             public HashSet<Identifier> Lock = new HashSet<Identifier>();
             public readonly List<OpStepRow> Open = new List<OpStepRow>();
             public string CloseLabel = "縫合", Note = "";
