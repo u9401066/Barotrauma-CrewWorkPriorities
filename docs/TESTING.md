@@ -402,9 +402,10 @@ trip, with a pet or an oil-stained machine room. The `infestvent` console comman
 | What changed (switch) | Look for |
 | --- | --- |
 | Dirty rooms are cleaned (`<HomeFixes cleaning>`) | `[CWP 清潔] 要打掃 n 間，最髒 …`, then `X 打掃 room：髒度 0.31 → 0.02（…門檻 0.2），24 秒、清潔劑 18%`. Watch the wall: it clears patch by patch, painted walls keep their paint. The sprayer is back in its cabinet. |
-| No sprayer, or no liquid to spare | `沒有噴灑器，…排進製作了` or `…要你買或做一個`; `沒有能用的清潔劑（乙醇：船上 n 瓶、要留 k，…）`: the bottles kept are never used. |
+| No sprayer, or no liquid to spare | `沒有噴灑器，…排進製作了` or `…要你買或做一個`; `沒有能用的清潔劑（乙醇：船上 n 瓶、要留 k，…）`: opened bottles count, the ones kept are never used. Running down to the keep in the middle of a room: `…，剩下的清潔劑要留給別人，先停`. |
+| Stains only on paint, or out of reach | `room 髒的地方夠不到，或在玩家的油漆上（髒度 …），變得更髒才再去` once, and no visit every 10 minutes. |
 | A resident helps | After 20 s with no free crew: `船員都在忙，哨站的 X 幫忙打掃 room`, only with the station's own sprayer and liquid. |
-| Vent nests are burned out (`<HomeFixes nests>`) | `[CWP 蟲巢] … 的通風口有蟲巢`, `X 帶 焊槍 去燒 …`, `Y 去掩護 X`, `… 的蟲巢清掉了`. A full nest takes a skilled welder about 12 s. Nobody fires with a person or a tank in the line. |
+| Vent nests are burned out (`<HomeFixes nests>`) | `[CWP 蟲巢] … 的通風口有蟲巢`, `X 帶 焊槍 去燒 …`, `Y 去掩護 X`, `… 的蟲巢清掉了`. A full nest takes a skilled welder about 12 s. Nobody fires with a person or a tank in the line. Killing the pests must not stop it: no `先不清：船上需要人手` between two pests. `火焰 n 秒` is not 0, and the welder is back in its cabinet. |
 | What only you can solve | `先不清：沒有能噴火的工具…` or `旁邊有會爆炸的 …，請先搬走`, once on the radio. |
 | Round lines | `清潔：打掃 n 間…` and `蟲巢：燒掉 n 個…` in the round report. |
 

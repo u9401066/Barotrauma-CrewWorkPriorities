@@ -87,6 +87,11 @@ namespace CrewWorkPriorities
                 Fail("工具不見了");
                 return;
             }
+            if (Needless())
+            {
+                Finish();
+                return;
+            }
             if (!Loaded() && !FetchLoad()) { return; }
             if (!FetchTool() || !Fill()) { return; }
             if (character.CurrentHull != Room)
@@ -104,6 +109,15 @@ namespace CrewWorkPriorities
         /// <summary>One frame of work in the room, with the loaded tool in hand.</summary>
         protected abstract void Work(float deltaTime);
 
+        /// <summary>The work is no longer needed, wherever the bot is with it (the tool then goes back at once).</summary>
+        protected virtual bool Needless() => false;
+
+        /// <summary>Nothing left to load (null from <see cref="NextLoad"/>): by default the job gives up.</summary>
+        protected virtual void RanOut() => Fail("沒有能裝的了");
+
+        /// <summary>What the bot is still fetching for the tool (null: nothing, or it is in the tool).</summary>
+        internal Item Pending => Load == null || Load.Removed || Load.Container == Tool ? null : Load;
+
         /// <summary>What to load next when the tool is empty (null: nothing left).</summary>
         protected virtual Item NextLoad() => null;
 
@@ -113,7 +127,7 @@ namespace CrewWorkPriorities
             if (Load == null || Load.Removed || Load.Condition <= 0f || Load.Container == Tool) { Load = NextLoad(); }
             if (Load == null)
             {
-                Fail("沒有能裝的了");
+                RanOut();
                 return false;
             }
             if (Load.IsOwnedBy(character)) { return true; }

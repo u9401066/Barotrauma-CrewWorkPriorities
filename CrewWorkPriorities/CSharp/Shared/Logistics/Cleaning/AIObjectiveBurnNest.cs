@@ -49,18 +49,16 @@ namespace CrewWorkPriorities
         /// <summary>The nearest fuel unit the crew may take.</summary>
         protected override Item NextLoad() => flame == null ? null : Nests.FuelFor(flame, character);
 
-        /// <summary>One frame in the room: gone → done; else cover, reach, a clear line, flame.</summary>
+        /// <summary>The nest is gone, burned by this bot or by somebody else meanwhile.</summary>
+        protected override bool Needless() => VentFacts.Read(nest.Vent) is VentState state && !state.Infested;
+
+        /// <summary>One frame in the room: the nest is there (else <see cref="Needless"/>): cover, reach, a clear line, flame.</summary>
         protected override void Work(float deltaTime)
         {
             SteeringManager.Reset();
             if (VentFacts.Read(nest.Vent) is not VentState state)
             {
                 Fail("通風口不在了");
-                return;
-            }
-            if (!state.Infested)
-            {
-                Finish();
                 return;
             }
             if (!Nests.Covered(nest, character) && !AloneOk(deltaTime)) { return; }

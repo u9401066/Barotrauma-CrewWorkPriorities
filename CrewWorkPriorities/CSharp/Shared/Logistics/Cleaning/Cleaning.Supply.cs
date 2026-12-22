@@ -1,8 +1,9 @@
 // 2.23.0 K3 (SPEC-2.23.0 §3): what cleaning needs. A sprayer is recognised by its component, the cleaning liquid by the
 // sprayer's own colour table (vanilla's rule: a liquid whose colour is fully transparent cleans; Ref R232), never by
 // name. The liquid (vanilla: ethanol) is also fuel and medicine: only what lies above the most any of them keeps is taken
-// (the sub: its readiness list with the medic's share, the ledger's targets and the medical kit; the station: its machines'
-// spares target). Whether a copy may be taken at all is SupplySource's rule and the player-first gate's.
+// (the sub: its readiness list with the medic's share, the ledger's targets and the medical kit; the station: its fuel
+// machines' spares), opened bottles counted like full ones, because a generator's swap takes them (2.23.0 review, cleaning-1).
+// Whether a copy may be taken at all is SupplySource's rule and the player-first gate's.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -15,15 +16,17 @@ namespace CrewWorkPriorities
     {
         /// <summary>A bottle with less than this in it (percent) is as good as empty.</summary>
         internal const float LowLiquid = 5f;
-        /// <summary>A bottle at least this full (percent) counts as one of the stock its other users keep.</summary>
-        private const float WholeBottle = 50f;
 
         /// <summary>Whether an item prefab is a sprayer that can clean (looked at once per prefab).</summary>
         private static readonly Dictionary<ItemPrefab, bool> sprayerPrefabs = new Dictionary<ItemPrefab, bool>();
         /// <summary>The cleaning liquids of the sprayers seen.</summary>
         private static readonly HashSet<Identifier> cleaners = new HashSet<Identifier>();
-        /// <summary>The usable sprayers and bottles of the last scan (the bottles: opened ones first, then the ones above the keep).</summary>
+        /// <summary>The usable sprayers of the last scan, and the bottles free for cleaning at the last count (<see cref="CountBottles"/>).</summary>
         private static readonly List<Item> sprayers = new List<Item>(), bottles = new List<Item>();
+        /// <summary>Scratch: the bottles of one side of the dock.</summary>
+        private static readonly List<Item> subBottles = new List<Item>(), stationBottles = new List<Item>();
+        /// <summary>The station's refuelable devices, whatever they burn (<see cref="ReadLayout"/>, once a minute).</summary>
+        private static readonly List<Item> fuelMachines = new List<Item>();
         /// <summary>Scratch of the item scans.</summary>
         private static readonly List<Item> found = new List<Item>();
         /// <summary>The stock row asked for while no sprayer is at home (empty: none asked for).</summary>
@@ -39,6 +42,7 @@ namespace CrewWorkPriorities
         {
             sprayers.Clear();
             bottles.Clear();
+            fuelMachines.Clear();
             Lack = "";
             LackIsQueued = false;
             WantSprayer(false);
@@ -136,36 +140,55 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bottles that may go into cleaning, into <see cref="bottles"/>: opened ones, then of each side of the dock what is
-        /// above the most its other users keep. Returns the counts in words.
+        /// The bottles free for cleaning now, into <see cref="bottles"/>: of each side of the dock, what is above the most its other
+        /// users keep, the emptiest first, so the fullest stay. Every bottle counts, opened or not: a generator's swap takes one
+        /// from about a quarter on, the emptiest first. Only a station bottle no machine there would take
+        /// (<see cref="Refuel.TooLittle"/>) is free whatever the count, and one somebody is already fetching is neither free nor
+        /// kept (<see cref="SpokenFor"/>). Counted again whenever a bottle is picked. Returns the counts in words.
         /// </summary>
         private static string CountBottles()
         {
             ItemScan.Candidates(p => cleaners.Contains(p.Identifier), found);
-            int sub = 0, station = 0, opened = 0;
+            bottles.Clear();
+            subBottles.Clear();
+            stationBottles.Clear();
             Item sample = null;
             foreach (var item in found)
             {
-                if (!cleaners.Contains(item.Prefab.Identifier) || item.Condition <= LowLiquid || !Stored(item) || !MayTake(item)) { continue; }
+                if (!cleaners.Contains(item.Prefab.Identifier) || item.Condition <= LowLiquid || !Stored(item) || !MayTake(item) || SpokenFor(item)) { continue; }
                 sample ??= item;
-                if (item.ConditionPercentage < WholeBottle)
-                {
-                    bottles.Insert(opened++, item);
-                    continue;
-                }
-                if (HomeScope.PlaceOf(item.Submarine) == HomePlace.Station) { station++; } else { sub++; }
-                bottles.Add(item);
+                // Whose it is: where it came from, as the swaps count it (Refuel.RefreshSpares).
+                var origin = HomeScope.Origin(item, quiet: true);
+                bool station = (origin == HomePlace.Away ? HomeScope.PlaceOf(item.Submarine) : origin) == HomePlace.Station;
+                if (station && Refuel.TooLittle(item)) { bottles.Add(item); }
+                else { (station ? stationBottles : subBottles).Add(item); }
             }
             if (sample == null) { return "一瓶都沒有"; }
-            int subKeep = SubKeep(sample), stationKeep = StationKeep();
-            int subFree = DirtRules.Free(sub, subKeep), stationFree = DirtRules.Free(station, stationKeep);
-            for (int i = bottles.Count - 1; i >= opened; i--)
-            {
-                bool there = HomeScope.PlaceOf(bottles[i].Submarine) == HomePlace.Station;
-                if (there ? stationFree-- > 0 : subFree-- > 0) { continue; }
-                bottles.RemoveAt(i);
-            }
-            return $"{sample.Name}：船上 {sub} 瓶、要留 {subKeep}，哨站 {station} 瓶、要留 {stationKeep}";
+            int subKeep = SubKeep(sample), stationKeep = StationKeep(sample.Prefab);
+            AddFree(subBottles, subKeep);
+            AddFree(stationBottles, stationKeep);
+            return $"{sample.Name}：船上 {subBottles.Count} 瓶、要留 {subKeep}，哨站 {stationBottles.Count} 瓶、要留 {stationKeep}";
+        }
+
+        /// <summary>The emptiest of <paramref name="side"/> above <paramref name="keep"/> are free.</summary>
+        private static void AddFree(List<Item> side, int keep)
+        {
+            side.Sort((a, b) => a.Condition.CompareTo(b.Condition));
+            int free = DirtRules.Free(side.Count, keep);
+            for (int i = 0; i < free; i++) { bottles.Add(side[i]); }
+        }
+
+        /// <summary>
+        /// Somebody is about to use it: another cleaning, a machine's swap, a carry over the dock, a stock move, an errand. It is
+        /// left out of the count, so two takers never share the one bottle above the keep.
+        /// </summary>
+        private static bool SpokenFor(Item item)
+        {
+            foreach (var job in jobs.Values) { if (job.Objective?.Pending == item) { return true; } }
+            if (residentWork?.Pending == item || Refuel.SpareTaken(item) || SupplySource.Claimed(item, out _)) { return true; }
+            foreach (var carry in Harbor.Carried) { if (carry.Item == item) { return true; } }
+            foreach (var job in StockTargets.Jobs) { if (job.Item == item) { return true; } }
+            return false;
         }
 
         /// <summary>What the sub keeps of the liquid: the readiness list with the medic's share, the ledger's targets, the medical kit's need.</summary>
@@ -179,10 +202,19 @@ namespace CrewWorkPriorities
             return keep;
         }
 
-        /// <summary>What the station keeps for its fuel machines (the spares target; any fuel's, so rather too much than too little).</summary>
-        private static int StationKeep()
+        /// <summary>
+        /// What the station keeps for the machines that burn this liquid: the spares target for as many as there are, counted
+        /// from the devices themselves, so it holds while &lt;Refuel station&gt; is off and while the harbor's scan rests (a busy
+        /// stay); at least the harbor's own target, which adds this stay's use. 0: nothing there burns it.
+        /// </summary>
+        private static int StationKeep(ItemPrefab liquid)
         {
-            int keep = 0;
+            int machines = 0, known = 0;
+            foreach (var item in fuelMachines) { if (item.Submarine == HomeScope.Station && Refuel.RunsOn(item, liquid)) { machines++; } }
+            foreach (var item in Refuel.StationMachineItems) { if (Refuel.RunsOn(item, liquid)) { known++; } }
+            machines = Math.Max(machines, known);
+            if (machines == 0) { return 0; }
+            int keep = Harbor.SparesTarget(false, machines, HomeScope.Settings.ReserveFuel, 0);
             foreach (var line in Harbor.SpareLines) { if (!line.Oxygen) { keep = Math.Max(keep, line.Target); } }
             return keep;
         }
@@ -212,7 +244,7 @@ namespace CrewWorkPriorities
             return bottle != null;
         }
 
-        /// <summary>The bottle for a worker: an opened one first, then the room's side of the dock, then the nearest (null: none may be used).</summary>
+        /// <summary>The free bottle for a worker: the emptiest first, then the room's side of the dock, then the nearest (null: none may be used).</summary>
         private static Item BottleFor(Hull room, bool resident)
         {
             var side = HomeScope.PlaceOf(room.Submarine);
@@ -222,14 +254,18 @@ namespace CrewWorkPriorities
             {
                 if (item.Removed || item.Condition <= LowLiquid || !Stored(item) || (resident && !StationOwn(item))) { continue; }
                 if (TakeGate.Judge(item) != PlayerFirstVerdict.Free) { continue; }
-                float score = (item.ConditionPercentage < WholeBottle ? 0f : 1000f) + (HomeScope.PlaceOf(item.Submarine) == side ? 0f : 500f) + Walk(item, room);
+                float score = item.ConditionPercentage * 10f + (HomeScope.PlaceOf(item.Submarine) == side ? 0f : 500f) + Walk(item, room);
                 if (score < best) { (bottle, best) = (item, score); }
             }
             return bottle;
         }
 
-        /// <summary>The bottle went empty in the middle of a room: the next one (the last scan's list, so still above everybody's keep).</summary>
-        internal static Item NextBottle(Hull room, bool resident) => BottleFor(room, resident);
+        /// <summary>The bottle went empty in the middle of a room: the next free one, counted now (null: the rest is somebody's keep, the work stops).</summary>
+        internal static Item NextBottle(Hull room, bool resident)
+        {
+            CountBottles();
+            return BottleFor(room, resident);
+        }
 
         /// <summary>The station's own thing, in the station (all a resident may touch).</summary>
         private static bool StationOwn(Item item) =>

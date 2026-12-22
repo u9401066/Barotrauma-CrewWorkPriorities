@@ -1,7 +1,7 @@
 // 2.23.0 K3 (SPEC-2.23.0 §3): a nest's two board jobs (kind Job, ErrandSource.NestBurn and NestGuard), published once a second
 // from App/BoardKinds.Logistics: one bot burns, and once somebody does an armed one covers. Not home jobs (HomeJobs): a nest
 // with pests keeps the home loop busy, and only burning it ends that; the sub's own nests are burned at sea too. The station
-// gate holds as for any station chore, and lets them through while the only intruders are the nest's pests.
+// gate holds as for any station chore, and lets them through while the fight is the nest's pests' alone (Nests.Fight.cs).
 using Barotrauma;
 
 namespace CrewWorkPriorities
@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             if (!BoardJobs.Wave2 || !On) { return; }
+            StepFight(now);
             foreach (var nest in nests)
             {
                 if (!nest.Known || nest.Stuck.Length > 0 || !nest.State.Infested) { continue; }
@@ -48,7 +49,8 @@ namespace CrewWorkPriorities
             Offer = OfferFor(nest, ErrandSource.NestBurn, $"燒蟲巢：{Storage.HullName(nest.Hull)}", WorkNeeds.BothHands),
             Appraise = (bot, offer) => AppraiseBurn(nest, bot),
             ActFor = bot => ActBurn(nest, bot),
-            Wanted = () => nest.State.Infested && (nest.Burner != null || nest.Stuck.Length == 0),
+            // Once somebody burns, until its objective ends: the nest gone, the tool still goes back to its cabinet.
+            Wanted = () => nest.Burner != null || (nest.State.Infested && nest.Stuck.Length == 0),
             Closed = (bot, cause, why) => BurnClosed(nest, bot, cause, why),
             Group = Group,
         };

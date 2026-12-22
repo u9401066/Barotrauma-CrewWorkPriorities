@@ -42,6 +42,9 @@ namespace CrewWorkPriorities
         /// <summary>A room with this much water (percent) counts as flooded this stay, and is not cleaned while it holds it.</summary>
         internal const float FloodWater = 15f;
 
+        /// <summary>A room cleaned as far as it goes is looked at again once it is this much dirtier (less than one stain counts).</summary>
+        private const float Rise = 0.01f;
+
         /// <summary>A room as the last scan weighed it.</summary>
         internal sealed class Room
         {
@@ -58,8 +61,14 @@ namespace CrewWorkPriorities
             /// <summary>The dirt against the threshold.</summary>
             public float Ratio => DirtRules.Ratio(Value, Threshold);
             /// <summary>Dirty enough to be cleaned.</summary>
-            public bool Due => Ratio >= DirtRules.DueAt(Vent, Recurring);
-            /// <summary>Set aside until then (what is left was out of reach, or the last try failed).</summary>
+            public bool Dirty => Ratio >= DirtRules.DueAt(Vent, Recurring);
+            /// <summary>What was left when nothing more could be cleaned (out of reach, or on the players' paint); NaN: never.</summary>
+            public float LeftAt = float.NaN;
+            /// <summary>No dirtier than what was left: there is nothing for a bot to do.</summary>
+            public bool Left => Value <= LeftAt + Rise;
+            /// <summary>To be cleaned: dirty, and dirtier than what was left the last time.</summary>
+            public bool Due => Dirty && !Left;
+            /// <summary>Set aside until then (the last try failed).</summary>
             public double SkipUntil;
             /// <summary>The scan that last weighed it.</summary>
             public int Seen;
@@ -69,6 +78,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
         /// <summary>The rooms due now, the most pressing first.</summary>
         private static readonly List<Room> due = new List<Room>();
+        /// <summary>The dirty rooms where only what a bot can't clean is left.</summary>
+        private static readonly List<Room> left = new List<Room>();
         /// <summary>The rooms with a vent that can be infested, and the furnished ones (every <see cref="LayoutEvery"/> s).</summary>
         private static readonly HashSet<Hull> ventRooms = new HashSet<Hull>(), furnished = new HashSet<Hull>();
         /// <summary>The rooms a pet was in at the last scan.</summary>
@@ -97,6 +108,7 @@ namespace CrewWorkPriorities
             said = "";
             rooms.Clear();
             due.Clear();
+            left.Clear();
             ventRooms.Clear();
             furnished.Clear();
             petRooms.Clear();
@@ -137,30 +149,40 @@ namespace CrewWorkPriorities
         {
             rooms.Clear();
             due.Clear();
+            left.Clear();
             ventRooms.Clear();
             furnished.Clear();
+            fuelMachines.Clear();
             petRooms.Clear();
             flooded.Clear();
             nextLayout = 0;
             said = "";
         }
 
-        /// <summary>Which rooms at home have a vent that can be infested, and which are furnished (one walk of the item list a minute).</summary>
+        /// <summary>
+        /// Which rooms at home have a vent that can be infested, which are furnished, and the station's refuelable devices (one walk
+        /// of the item list a minute).
+        /// </summary>
         private static void ReadLayout()
         {
             ventRooms.Clear();
             furnished.Clear();
+            fuelMachines.Clear();
             var world = ItemScan.World;
             for (int i = 0; i < world.Count; i++)
             {
                 var item = world[i];
                 if (item.Removed || item.CurrentHull == null || !HomeScope.IsHome(item.Submarine)) { continue; }
+                if (item.Submarine == HomeScope.Station && Refuel.Refuelable(item)) { fuelMachines.Add(item); }
                 if (VentFacts.Furnishes(item)) { furnished.Add(item.CurrentHull); }
                 if (VentFacts.Read(item) is VentState vent && (vent.CanBe || vent.Infested)) { ventRooms.Add(item.CurrentHull); }
             }
         }
 
-        /// <summary>The rooms at home the crew has seen, weighed against the infestation rule; the due ones sorted, the most pressing first.</summary>
+        /// <summary>
+        /// The rooms at home the crew has seen, weighed against the infestation rule; the due ones sorted, the most pressing first. A
+        /// room nobody has looked into for a while keeps its last value, and what was left in it stays known.
+        /// </summary>
         private static void Weigh()
         {
             var rule = VentFacts.Rule.Value;
@@ -171,24 +193,42 @@ namespace CrewWorkPriorities
                 if (c.IsPet && !c.IsDead && !c.Removed && c.CurrentHull != null) { petRooms.Add(c.CurrentHull); }
             }
             due.Clear();
+            left.Clear();
             foreach (var hull in Hull.HullList)
             {
                 if (hull.Removed || !HomeScope.IsHome(hull.Submarine)) { continue; }
-                if (hull.IsWetRoom || !Awareness.Seen(hull)) { continue; }
+                if (hull.IsWetRoom) { continue; }
+                bool known = rooms.TryGetValue(hull, out var room);
+                if (!Awareness.Seen(hull))
+                {
+                    if (!known) { continue; }
+                    room.Seen = scans;
+                    List(room);
+                    continue;
+                }
                 if (hull.WaterPercentage >= FloodWater) { flooded.Add(hull); }
-                if (!rooms.TryGetValue(hull, out var room)) { rooms[hull] = room = new Room { Hull = hull }; }
+                if (!known) { rooms[hull] = room = new Room { Hull = hull }; }
                 room.Seen = scans;
                 room.Vent = ventRooms.Contains(hull) && HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station;
                 room.Furnished = furnished.Contains(hull);
                 room.Recurring = petRooms.Contains(hull) || flooded.Contains(hull);
                 room.Threshold = room.Furnished ? rule.Furnished : rule.Open;
                 room.Value = DirtRules.Value(hull.AverageDirtiness, hull.DecalCount, rule.PerStain);
-                if (room.Due) { due.Add(room); }
+                // A stain that faded by itself: what is left is less now, and new dirt counts from there.
+                if (room.Value < room.LeftAt) { room.LeftAt = room.Value; }
+                List(room);
             }
             gone.Clear();
             foreach (var pair in rooms) { if (pair.Value.Seen != scans) { gone.Add(pair.Key); } }
             foreach (var hull in gone) { rooms.Remove(hull); }
             due.Sort(Compare);
+        }
+
+        /// <summary>The room on the list it belongs to: due, or dirty with nothing more for a bot to do.</summary>
+        private static void List(Room room)
+        {
+            if (room.Due) { due.Add(room); }
+            else if (room.Dirty) { left.Add(room); }
         }
 
         /// <summary>Rooms whose vent may be infested before the others, then the higher ratio.</summary>
@@ -220,19 +260,28 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>A room was worked on: counted, said on the console, and what is left out of reach set aside for a while.</summary>
-        internal static void Worked(Character bot, Hull hull, float before, float seconds, float liquid)
+        /// <summary>
+        /// A bot is done with a room. Nothing sprayed: the room isn't counted as cleaned. Everything within reach done
+        /// (<paramref name="all"/>) and the room still dirty: what is left is out of reach or on the players' paint, and the room
+        /// is left alone until it gets dirtier than that. Stopped before (<paramref name="all"/> false: no liquid above the keep, or
+        /// too long): offered again, unless a long try made it no cleaner (<paramref name="dry"/> false).
+        /// </summary>
+        internal static void Worked(Character bot, Hull hull, float before, float seconds, float liquid, int sections, bool all, bool dry = false)
         {
-            cleaned++;
-            workSeconds += seconds;
-            liquidUsed += liquid;
-            if (!rooms.TryGetValue(hull, out var room)) { return; }
             float after = VentFacts.Rule is DirtRule rule ? DirtRules.Value(hull.AverageDirtiness, hull.DecalCount, rule.PerStain) : 0f;
-            room.Value = after;
-            Journal.Note(Tag, $"{bot.Name} 打掃 {Storage.HullName(hull)}：髒度 {before:0.00} → {after:0.00}（{(room.Vent ? "長蟲巢" : "看得出髒")}的門檻 {room.Threshold:0.0}），{seconds:0} 秒、清潔劑 {liquid:0.#}%", always: true);
-            if (!room.Due) { return; }
-            room.SkipUntil = Timing.TotalTime + SkipFor;
-            Journal.Note(Tag, $"{Storage.HullName(hull)} 剩下的夠不到（或在玩家的油漆上），{SkipFor / 60:0} 分鐘內不再去", always: true);
+            bool known = rooms.TryGetValue(hull, out var room);
+            if (known) { room.Value = after; }
+            liquidUsed += liquid;
+            if (sections > 0)
+            {
+                cleaned++;
+                workSeconds += seconds;
+                string against = known ? $"（{(room.Vent ? "長蟲巢" : "看得出髒")}的門檻 {room.Threshold:0.0}）" : "";
+                Journal.Note(Tag, $"{bot.Name} 打掃 {Storage.HullName(hull)}：髒度 {before:0.00} → {after:0.00}{against}，{seconds:0} 秒、清潔劑 {liquid:0.#}%{(all ? "" : dry ? "，剩下的清潔劑要留給別人，先停" : "，沒掃完先停")}", always: true);
+            }
+            if (!known || !room.Dirty || dry || (!all && after < before - Rise)) { return; }
+            room.LeftAt = after;
+            Journal.Note(Tag, $"{Storage.HullName(hull)} {(sections > 0 ? "剩下的" : "髒的地方")}夠不到，或在玩家的油漆上（髒度 {after:0.00}），變得更髒才再去", always: true);
         }
 
         /// <summary>Another room is due that may be cleaned now (the sprayer isn't carried back in between).</summary>
@@ -268,13 +317,14 @@ namespace CrewWorkPriorities
         /// <summary>The household list's row: how many rooms, the dirtiest, who is on it or what the player has to get.</summary>
         private static HouseRow? HouseRowNow()
         {
-            if (!On || due.Count == 0) { return null; }
+            if (!On || (due.Count == 0 && left.Count == 0)) { return null; }
+            if (due.Count == 0) { return new HouseRow($"髒的房間 {left.Count} 間（{Words(left[0])}）：bot 夠得到的都掃了，剩的夠不到或在油漆上，要的話請自己清", HouseBy.Player, HouseWeight.Dirt); }
             string text = $"髒的房間 {due.Count} 間，最髒 {Words(due[0])}";
             const float weight = HouseWeight.Dirt;
             if (Working is string who) { return new HouseRow($"{text}：{who} 在打掃", HouseBy.Crew, weight); }
             if (Lack.Length > 0) { return new HouseRow($"{text}：{Lack}", LackIsQueued ? HouseBy.Queued : HouseBy.Player, weight); }
             double now = Timing.TotalTime;
-            if (due.TrueForAll(r => now < r.SkipUntil)) { return new HouseRow($"{text}：剩下的 bot 夠不到或試過沒成，{SkipFor / 60:0} 分鐘後再試，急的話請自己掃", HouseBy.Player, weight); }
+            if (due.TrueForAll(r => now < r.SkipUntil)) { return new HouseRow($"{text}：剛試過沒成，{SkipFor / 60:0} 分鐘內再試，急的話請自己掃", HouseBy.Player, weight); }
             return new HouseRow($"{text}：有空的人會去", HouseBy.Queued, weight);
         }
 

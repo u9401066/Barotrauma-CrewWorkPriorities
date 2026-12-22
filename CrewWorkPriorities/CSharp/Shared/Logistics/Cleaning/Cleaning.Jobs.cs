@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>Rooms offered at a time at most.</summary>
         private const int MaxJobs = 2;
-        /// <summary>A room whose rest was out of reach, or whose last try failed, is left alone this long (s).</summary>
+        /// <summary>A room whose last try failed is left alone this long (s).</summary>
         private const double SkipFor = 600.0;
         /// <summary>A station room waits this long for a crew member before a resident is asked (s).</summary>
         private const double ResidentsAfter = 20.0;
@@ -141,6 +141,7 @@ namespace CrewWorkPriorities
         private static AIObjective Start(Job job, Character bot)
         {
             if (bot?.AIController is not HumanAIController ai || bot.Inventory == null || StopWhy(job.Hull) != null) { return null; }
+            CountBottles();
             if (!PickKit(bot, job.Hull, false, out var sprayer, out var bottle)) { return null; }
             if ((!sprayer.IsOwnedBy(bot) && !TakeGate.May(sprayer, bot, Tag)) || (bottle != null && !TakeGate.May(bottle, bot, Tag))) { return null; }
             var objective = new AIObjectiveCleanRoom(bot, ai.ObjectiveManager, job.Hull, sprayer, bottle);
@@ -177,7 +178,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AskResident(Room room, Job waiting, double now)
         {
-            if (HomeScope.PlaceOf(room.Hull.Submarine) != HomePlace.Station || !PickKit(null, room.Hull, true, out var sprayer, out var bottle)) { return; }
+            if (HomeScope.PlaceOf(room.Hull.Submarine) != HomePlace.Station) { return; }
+            CountBottles();
+            if (!PickKit(null, room.Hull, true, out var sprayer, out var bottle)) { return; }
             var hull = room.Hull;
             Character who = null;
             AIObjectiveCleanRoom work = null;

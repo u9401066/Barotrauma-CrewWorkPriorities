@@ -1168,7 +1168,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     S["A crew member has seen the room"] --> A{"Alarm, fire, flood or recall?"}
-    A -->|"yes, and not only the nest's pests"| W["Wait: 先不清"]
+    A -->|"yes, and not a fight with pests alone"| W["Wait: 先不清"]
     A -->|no| T{"A flame tool, nothing explosive by the vent?"}
     T -->|no| P["Said on the radio and in the household list"]
     T -->|yes| B["One burns: fetch the tool, a welder first"]
@@ -1187,15 +1187,22 @@ flowchart TD
   DLC's own threshold. From half of it (a quarter where dirt comes back: a pet, a flood this stay), and only for rooms of
   the station with a vent that can be infested; any other room at home from the whole threshold on. The DLC never dirties
   or infests the docked sub itself: vanilla's item search leaves out a connected sub of another type.
-- **Nobody's stock is used up.** The liquid (vanilla: ethanol) is fuel and medicine too. Opened bottles go first; whole
-  ones only above the most any user keeps (the sub's readiness list with the medic's share, the ledger's targets, the
-  medical kit; the station machines' spares target). A sprayer holding paint and painted walls are left alone.
+- **Nobody's stock is used up.** The liquid (vanilla: ethanol) is fuel and medicine too. Every bottle counts, opened ones
+  like full ones (a generator's swap takes them, the emptiest first), and only those above the most any user keeps are used,
+  the emptiest first (the sub's readiness list with the medic's share, the ledger's targets, the medical kit; the spares
+  target for the station devices that burn it, also while `<Refuel station>` is off). Counted again for every bottle: none
+  free in the middle of a room, the work stops there. A sprayer holding paint and painted walls are left alone.
+- **What a bot can't clean is left.** With only stains on paint or out of reach left, the room is left alone until it gets
+  dirtier than that; a visit that sprayed nothing doesn't count as a cleaned room.
 - **No sprayer** becomes one more stock target (`StockTargets.Settings.House`), so the existing planner crafts it or the
   purchase list advises it.
 - **Small steps.** The server's own sprayer code paints nothing, so CWP calls `Hull.CleanSection`: at most 32 sections
   (two network events) every 0.5 s, each losing its share of the sprayer's strength.
 - **Nests are board jobs, not home jobs:** pests keep the home loop busy and come back until the nest is burned, so the
-  jobs run while the only intruders are pests. They rank (40) above refuelling and home jobs, under wounds and repairs.
+  jobs run through a fight that is the pests' alone (`Nests.Fight.cs`: nobody and nothing else known since it began, the 35 s
+  the ship stays in combat after the last pest included). They rank (40) above refuelling and home jobs, under wounds and
+  repairs. A pest is no deadly room for the board's risk (`HazardMap.Facts`). Once somebody burns, the job lasts until the
+  tool is back in its cabinet.
 - **The flame is vanilla's.** The bot holds aim and fire; the vent takes FireDamage x 0.01 per second and grows 1/60 back:
   a welder needs about 12 s for a full nest and starts no fires, a flamer about 4 s and does, so the welder goes first.
 ## What the player decides (2.23.0)

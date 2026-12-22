@@ -98,7 +98,9 @@ namespace CrewWorkPriorities
             hostiles.Clear();
             foreach (var h in WorldState.Intruders)
             {
-                if (h?.CurrentHull is Hull hull && !h.IsDead && !h.IsIncapacitated) { hostiles[hull.ID] = hostiles.TryGetValue(hull.ID, out int n) ? n + 1 : 1; }
+                // 2.23.0 review (nests-3): a vent pest is no deadly room (vitality 12, it runs from people; Ref R231): at a boarder's
+                // risk every pest took the one burning its nest, and the one covering, off the job within 2 s.
+                if (h?.CurrentHull is Hull hull && !h.IsDead && !h.IsIncapacitated && !HomeFacts.IsPest(h)) { hostiles[hull.ID] = hostiles.TryGetValue(hull.ID, out int n) ? n + 1 : 1; }
             }
             // 2.22.2 review fix: the able hostiles aboard an enemy vessel count too (WorldState.Intruders only knows our sub and
             // station), so boarding and extraction see the fight they walk into. Server truth, APPROX A12 (as Sides.AbleHostile).
