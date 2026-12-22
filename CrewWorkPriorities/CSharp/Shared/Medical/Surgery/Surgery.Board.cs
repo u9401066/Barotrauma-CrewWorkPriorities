@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             public bool InPlace;
             /// <summary>The job's class: Life when the plan is urgent or the patient has a death clock (SurgeryNeed's expression).</summary>
             public bool Life;
+            /// <summary>2.22.10.2 K2 (&lt;CareFixes urgentonly&gt;): the plan was cut to its urgent operations.</summary>
+            public bool UrgentOnly;
             /// <summary>When the pass last wanted it.</summary>
             public double At;
         }
@@ -85,12 +87,13 @@ namespace CrewWorkPriorities
                 why = "不需要了";
                 return null;
             }
-            why = PatientGate(p, out bool inPlace);
+            why = PatientGate(p, w.Plan, out bool inPlace);
             if (why != null) { return null; }
             why = SurgeonGate(m, p, w.Plan, rules, out var restricted);
             if (why != null) { return null; }
             wants.Remove(p);
             Start(p, m, restricted, inPlace, now);
+            if (OpOf(p) is Op started) { started.UrgentOnly = w.UrgentOnly; }
             return OpOf(p);
         }
 
@@ -109,7 +112,8 @@ namespace CrewWorkPriorities
                 if (o.Hands == c && !o.Finished) { return "正在替別人開刀"; }
             }
             if (NtBridge.SurgerySkill(c) < System.Math.Max(rules.CloseSkill, Settings.SkillOpen)) { return "技能不足"; }
-            return RescueGate.ReachableOrAcrossCount(rules.Close, c) > 0 ? null : $"拿不到{ItemName(rules.Close)}";
+            // 2.22.10.2 K2: an open patient is a life at stake: the supply source counts both sides of the dock (bringacross).
+            return SupplySource.Count(rules.Close, SupplyAsk.Surgery(c, p, null, life: true)) > 0 ? null : $"拿不到{ItemName(rules.Close)}";
         }
 
         /// <summary>

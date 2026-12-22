@@ -18,11 +18,20 @@ namespace CrewWorkPriorities
         {
             public double Since;
             public bool Told;
+            /// <summary>2.22.10.2 K2 (the 2.22.10.1 leftover): the reason told, when it was looked at again, when the radio said it.</summary>
+            public string Reason;
+            public double CheckedAt, SaidAt = double.NegativeInfinity;
+            /// <summary>How many reasons were told this episode (the radio line's key).</summary>
+            public int Count;
         }
 
         private static readonly Dictionary<Character, StationWait> stationWaits = new Dictionary<Character, StationWait>();
         /// <summary>The acceptance's 30 s: a hurt player at the station without care this long gets the reason.</summary>
         private const double StationReasonAfter = 30.0;
+        /// <summary>2.22.10.2 K2: a told reason is looked at again this often (s); a changed one is told again.</summary>
+        private const double StationRecheck = 10.0;
+        /// <summary>2.22.10.2 K2: the radio says a changed reason at most this often (s; the console line every change).</summary>
+        private const double StationRadioEvery = 60.0;
         /// <summary>Players whose wait ended this pass (reused, no allocation per pass).</summary>
         private static readonly List<Character> stationDone = new List<Character>();
 
@@ -56,9 +65,17 @@ namespace CrewWorkPriorities
                     stationWaits[p] = new StationWait { Since = now };
                     continue;
                 }
-                if (wait.Told || now - wait.Since < StationReasonAfter) { continue; }
+                if (now - wait.Since < StationReasonAfter) { continue; }
+                if (wait.Told)
+                {
+                    // 2.22.10.2 K2 (the 2.22.10.1 leftover): the reminder again when its reason changed (looked at every 10 s).
+                    if (now - wait.CheckedAt < StationRecheck) { continue; }
+                    wait.CheckedAt = now;
+                    if (StationWhy(p, need) == wait.Reason) { continue; }
+                }
                 wait.Told = true;
-                TellStationReason(p, need, now - wait.Since);
+                wait.CheckedAt = now;
+                TellStationReason(p, need, now - wait.Since, wait, now);
             }
             foreach (var p in stationDone) { stationWaits.Remove(p); }
         }
@@ -90,12 +107,21 @@ namespace CrewWorkPriorities
             return "醫護都在做更急的事";
         }
 
-        /// <summary>The console line (Key) and one radio line from the nearest caregiver who can speak (else anyone).</summary>
-        private static void TellStationReason(Character p, Need need, double waited)
+        /// <summary>
+        /// The console line (Key) and one radio line from the nearest caregiver who can speak (else anyone). 2.22.10.2 K2: a changed
+        /// reason is told again (the console every change, the radio at most once a minute).
+        /// </summary>
+        private static void TellStationReason(Character p, Need need, double waited, StationWait wait, double now)
         {
             string why = StationWhy(p, need);
+            bool again = wait.Reason != null;
+            wait.Reason = why;
             StationReasons++;
-            Log.Key(LogArea.Home, $"[CWP 哨站] {p.Name} 在哨站受傷 {waited:0} 秒沒人照顧：{why}", Color.Orange);
+            Log.Key(LogArea.Home, $"[CWP 哨站] {p.Name} 在哨站受傷 {waited:0} 秒沒人照顧：{why}{(again ? "（原因變了）" : "")}", Color.Orange);
+            // R20 instance: one player's radio repeat
+            if (now - wait.SaidAt < StationRadioEvery) { return; }
+            wait.SaidAt = now;
+            wait.Count++;
             Character speaker = null;
             float best = float.MaxValue;
             foreach (var m in Character.CharacterList)
@@ -115,7 +141,7 @@ namespace CrewWorkPriorities
                 _ => FreeWhy.Words(WhyId.None, why, WhyId.None) ?? Lines.Get("care.station.other", "醫護還來不了"),
             };
             string text = Lines.Get("care.station.reason", "[player]，你在哨站受傷了：[why]。", ("player", p.DisplayName), ("why", spoken));
-            Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpstationhurt{p.ID}", 120f);
+            Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpstationhurt{p.ID}.{wait.Count}", 120f);
         }
 
         /// <summary>Round start: the station waits (with ResetOps).</summary>

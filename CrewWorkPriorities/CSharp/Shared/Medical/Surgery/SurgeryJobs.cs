@@ -207,7 +207,8 @@ namespace CrewWorkPriorities
                 if (double.IsNaN(rec.PatientAt) || now - rec.PatientAt >= 1.0)
                 {
                     rec.PatientAt = now;
-                    rec.PatientWhy = Surgery.PatientGate(p, out _);
+                    // 2.22.10.2 K2 (cutinarrest): with the want's plan, which may go on in an arrest someone else covers.
+                    rec.PatientWhy = Surgery.PatientGate(p, w.Plan, out _);
                 }
                 if (rec.PatientWhy != null) { return Block(rec, bot, rec.PatientWhy, now); }
                 // 2.22.9 review (board-6): SurgeonGate allocates (its plan restriction, the tool search): once a second per bot.

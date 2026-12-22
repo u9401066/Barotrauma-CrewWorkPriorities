@@ -16,8 +16,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Surgery
     {
-        /// <summary>One operation (kept while anything it opened is still open).</summary>
-        internal sealed class Op
+        /// <summary>One operation (kept while anything it opened is still open; its supply part is in Surgery.Supply.cs).</summary>
+        internal sealed partial class Op
         {
             public Character Patient, Surgeon, Closer;
             public OpPlan Plan;
@@ -78,6 +78,7 @@ namespace CrewWorkPriorities
             bedPulls.Clear();
             ResetWants();
             SurgeryJobs.Reset();
+            ResetSupply();
             opStarted = opDone = opAborted = opClosedUp = 0;
             nextOperate = 0;
             offBoardSaid = false;
@@ -175,14 +176,31 @@ namespace CrewWorkPriorities
 
         private static bool SettingOn(string key) => NtBridge.Setting(key) is bool on && on;
 
-        /// <summary>Why this patient isn't operated on now (null: they may be), and whether it would be in place.</summary>
-        internal static string PatientGate(Character p, out bool inPlace)
+        /// <summary>Why this patient isn't operated on now (null: they may be), and whether it would be in place (no plan known).</summary>
+        internal static string PatientGate(Character p, out bool inPlace) => PatientGate(p, null, out inPlace);
+
+        /// <summary>
+        /// Why this patient isn't operated on now (null: they may be), and whether it would be in place. 2.22.10.2 K2
+        /// (&lt;CareFixes cutinarrest&gt;): in an arrest, <paramref name="plan"/> may go on in place while someone else does CPR and
+        /// it treats the cause (<see cref="ArrestCover"/>); without a plan, or otherwise, CPR first as before.
+        /// </summary>
+        internal static string PatientGate(Character p, OpPlan plan, out bool inPlace)
         {
             inPlace = false;
             if (!Capabilities.Has(Capability.Surgery)) { return "沒有 Neurotrauma（或其他手術模組）"; }
             if (NotOperable(p) is string notOperable) { return notOperable; }
             // 2.20.7: CPR and the life-savers first in a cardiac arrest (DangerOf stops it at once) or a respiratory one nothing ventilates.
-            if (Settings.ArrestFirst && Resuscitation.UncoveredArrest(p) is string arrest) { return $"{arrest}，先急救"; }
+            string arrest = Settings.ArrestFirst ? Resuscitation.UncoveredArrest(p) : null;
+            if (arrest != null && ArrestCover(p, plan, null) == null) { return $"{arrest}，先急救"; }
+            string why = PlaceGate(p, out inPlace);
+            // The cut in arrest is in place only: a bed's pull would fight the CPR hold (Surgery.BedRange.cs).
+            return why == null && arrest != null && !inPlace ? $"{arrest}，先急救（邊 CPR 邊開刀只在就地開刀）" : why;
+        }
+
+        /// <summary>The rest of the patient's gate: who they are, the room, the fight, the bed or the depth of unconsciousness.</summary>
+        private static string PlaceGate(Character p, out bool inPlace)
+        {
+            inPlace = false;
             if (!MayMove(p) && !OperablePlayer(p)) { return Patients.IsPlayerPatient(p) ? "是玩家（要躺上或站到病床、手術台旁，或已經倒下）" : "停滯袋、船外或不是船員"; }
             if (p.SelectedBy is Character holder && !holder.IsBot) { return $"{holder.Name} 正在處理"; }
             if (JobOf(p) is Job moving && moving.Stage == Stage.Moving) { return "正在送去病床"; }
@@ -213,7 +231,9 @@ namespace CrewWorkPriorities
                 if (plan.Skipped.Count > 0) { Refuse(p, string.Join("；", plan.Skipped), now, 30.0); }
                 return false;
             }
-            string why = PatientGate(p, out bool inPlace);
+            // 2.22.10.2 K2 (<CareFixes urgentonly>): down or on a deadline, only what saves the life (before items are counted).
+            plan = UrgentOnly(p, plan, out bool cut);
+            string why = PatientGate(p, plan, out bool inPlace);
             if (why != null)
             {
                 TellNoOperation(p, plan, why);
@@ -223,6 +243,7 @@ namespace CrewWorkPriorities
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
             // 2.22.9 (§3.8, D-6.16): who operates is the board's grant (SurgeryJobs); PickSurgeon and surgeryroster are deleted.
             Want(p, plan, inPlace, now);
+            if (wants.TryGetValue(p, out var w)) { w.UrgentOnly = cut; }
             return true;
         }
 
@@ -231,58 +252,6 @@ namespace CrewWorkPriorities
             OpNote(p, why);
             opCooldowns[p] = now + wait;
             return false;
-        }
-
-        /// <summary>Why this medic can't operate on this patient now (null: it can; <paramref name="restricted"/> is what it can do).</summary>
-        internal static string SurgeonGate(Character m, Character p, OpPlan plan, MedicalKnowledge.SurgeryRulesRow rules, out OpPlan restricted)
-        {
-            restricted = null;
-            var manager = (m.AIController as HumanAIController)?.ObjectiveManager;
-            if (manager == null) { return "不是 AI"; }
-            if (manager.CurrentOrder != null) { return "有玩家命令"; }
-            if (Casualty.IsWounded(m) || m.IsIncapacitated) { return "自己受傷"; }
-            if (!WorldState.HasHands(m, both: true)) { return "手不能用"; }
-            if (Operates(m)) { return "正在替別人開刀"; }
-            // 2.22.10.1 (bringacross): a tool or suture on the other side of the dock counts: the surgeon fetches that very item (AIObjectiveOperate).
-            bool kit = Settings.Kit && !rules.Kit.IsEmpty && RescueGate.ReachableOrAcross(rules.Kit, m);
-            bool Has(Identifier i) => RescueGate.ReachableOrAcross(i, m) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value));
-            float skill = NtBridge.SurgerySkill(m);
-            restricted = Restrict(plan, rules, skill, Has, Settings.SkillOpen, Settings.SkillDeep);
-            if (restricted.Empty) { return restricted.Skipped.LastOrDefault() ?? "做不了"; }
-            int sutures = RescueGate.ReachableOrAcrossCount(rules.Close, m);
-            if (sutures < restricted.Limbs.Count) { return $"{ItemName(rules.Close)}只有 {sutures} 條／要 {restricted.Limbs.Count} 條"; }
-            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartAnalgesia) && Painkiller(m, p, carriedOnly: false) == null)
-            {
-                string bar = FirstAidRules.AnaesthesiaBar(p.CharacterHealth);
-                return $"病人沒有止痛，也沒有能打的止痛藥（醫療 {m.GetSkillLevel("medical".ToIdentifier()):0}、鴉片類中毒 {MedicalKnowledge.Strongest(p, Overdose):0}／上限 {rules.OverdoseLimit:0}{(bar == null ? "" : $"；{bar}")}）";
-            }
-            return null;
-        }
-
-        /// <summary>Analgesia to open a limb with (the operation then lasts while it wears off: about 0.3 a second).</summary>
-        internal const float StartAnalgesia = 8f;
-
-        /// <summary>
-        /// A painkiller this medic may give the patient now: medical.xml's &lt;SurgeryRules painkillers&gt;, the least
-        /// overdose first, one the medic passes the check of for sure, not ruled out by an opiate overdose (FirstAidRules.AnaesthesiaBar), and whose
-        /// dose keeps the overdose within &lt;SurgeryRules overdose&gt;. Carried (or reachable aboard).
-        /// </summary>
-        internal static Identifier? Painkiller(Character m, Character p, bool carriedOnly)
-        {
-            var rules = MedicalKnowledge.SurgeryRules;
-            if (rules == null || p?.CharacterHealth == null) { return null; }
-            float overdose = MedicalKnowledge.Strongest(p, Overdose);
-            var makers = MedicalKnowledge.ProducersOf(Analgesia);
-            foreach (var (id, dose) in rules.Painkillers.OrderBy(x => x.Value))
-            {
-                // Review medical-1: anaesthesia keeps the 2.22.7 overdose rule only (opiateguard's hypoxemia bar would stop the cure).
-                if (!DoseOk(overdose, dose, rules.OverdoseLimit) || (FirstAidRules.IsOpiate(id) && FirstAidRules.AnaesthesiaBar(p.CharacterHealth) != null)) { continue; }
-                var maker = makers.FirstOrDefault(r => r.Item == id);
-                if (maker == null || !MedicalKnowledge.Sure(maker, m)) { continue; }
-                bool carried = m.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null;
-                if (carried || (!carriedOnly && RescueGate.ReachableOrAcross(id, m))) { return id; }
-            }
-            return null;
         }
 
         private static void Start(Character p, Character m, OpPlan plan, bool inPlace, double now)
@@ -298,12 +267,22 @@ namespace CrewWorkPriorities
             playerNotes.Remove(p);
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
-            // Review round 4 (correct-r4-5): counted as the gate before counts them (over the dock too with bringacross on).
-            bool kit = Settings.Kit && RescueGate.ReachableOrAcross(rules.Kit, m);
+            // 2.22.10.2 K2: the operation's supply question (SupplySource), and what it uses (Keeps, the eviction check).
+            op.Ask = AskFor(m, p, plan);
+            foreach (var id in ItemsFor(plan, rules).Keys) { op.Needs.Add(id); }
+            if (!rules.Kit.IsEmpty) { op.Needs.Add(rules.Kit); }
+            // Review round 4 (correct-r4-5): counted as the gate before counts them (2.22.10.2 K2: by the supply source).
+            bool kit = Settings.Kit && (NtBridge.KitCarried(m) || SupplySource.Has(rules.Kit, op.Ask));
             // 2.22.9 (§9): the start's radio line is care.surgery.go, said by SurgeryJobs for the granted surgeon.
             Log.Line($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
-                $"{ItemName(rules.Close)} {RescueGate.ReachableOrAcrossCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
+                $"{ItemName(rules.Close)} {SupplySource.Count(rules.Close, op.Ask)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
                 $"{(plan.Skipped.Count > 0 ? $"；不做：{string.Join("、", plan.Skipped)}" : "")}）", Color.LightGreen);
+            // 2.22.10.2 K2 (cutinarrest): started in an arrest someone else covers: said once (Surgery.Arrest.cs).
+            if (Resuscitation.UncoveredArrest(p) is string arrest && CprCover(p, m) is string by)
+            {
+                (op.CoverBy, op.CoverAt) = (by, now);
+                SayCutInArrest(op, arrest);
+            }
         }
 
         /// <summary>Every second: a dead patient ends it; one left open without anyone closing gets someone (or the radio).</summary>

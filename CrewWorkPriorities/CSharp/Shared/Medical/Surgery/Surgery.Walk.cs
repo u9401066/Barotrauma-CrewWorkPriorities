@@ -117,9 +117,10 @@ namespace CrewWorkPriorities
                 // 2.22.10 (§3.7; the 2.22.9 "left for later" <Bed reason> ids): the call is a line in three languages, the need said
                 // by NeedWords (a <Bed reason> row by its affliction's game name outside zh-TW); the console keeps need.Why.
                 string reason = need.Why;
+                // 2.22.10.2 K2 (SPEC K2.6): no need to lie down: a bed or table gives safesurgery within 200 px, lying or not (Ref R164).
                 string text = need.Surgical && Settings.Players
-                    ? Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)))
-                    : Lines.Get("care.bed.call", "[player]，你[reason]，到[room]的病床旁邊躺上去或站在床邊兩公尺內，比較安全。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)));
+                    ? Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去），我來開刀；開刀時別走開。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)))
+                    : Lines.Get("care.bed.call", "[player]，你[reason]，到[room]的病床旁邊躺上去，或站在同一間、床邊約 1.8 公尺內，比較安全。", ("player", p.DisplayName), ("reason", NeedWords(need)), ("room", Room(bed.Hull)));
                 // 2.22.8 (8M-10, <CareFixes surgerycall>): the surgeon says it, or the nearest caregiver says the surgeon will come.
                 bool promise = need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On;
                 if (promise) { text = SurgeonCall(p, need, bed, ref speaker) ?? text; }

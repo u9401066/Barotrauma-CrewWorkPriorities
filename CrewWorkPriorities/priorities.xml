@@ -3976,19 +3976,27 @@
          一定先縫合；醫官被帶走或倒下 closeupdelay 秒（6）後由別人縫（closeup="true"），沒有人能縫就用無線電求助。
          開刀前去拿東西、走到病人身邊都寫在主控台；拿 45 秒還沒拿到、走 45 秒還沒到就停下並寫出原因（不會一直站著不動）。
          主控台「[CWP 手術]」：不開刀的原因、去拿什麼、每一步（✓／✗）、中止、縫合、結果。
+       2.22.10.2：器械、縫線、止痛藥都由同一個物資來源判斷，判斷的那一件就是去拿的那一件（主控台「去拿 X #編號」）；
+         一次列出還缺的全部東西，缺兩樣以上手術包裡的器械、或口袋沒有空格時先拿手術包（認得 Neurotrauma 的 surgerykit，
+         也認得照同樣方式被找到的模組手術包）；不開刀的原因每樣東西寫一個（另一側、上鎖、站方、危險源旁、船上沒有…）。
+         有人救命要緊時（術式急、傷勢預測或期限在倒數），碼頭兩側（船和我們的哨站）的器械都算（<CareFixes bringacross>）。
+         <CareFixes> 的 urgentonly、cutinarrest、makeroom、prepurgent、propofol 見那一節的說明。
        enabled="false"：整個關掉。 -->
   <Surgery enabled="true" ventilate="true" shock="true" surgery="downed" walk="true" lie="true" stretcher="true"
            fullphysics="true" tellplayers="true" reach="0.75" keep="0.9" margin="20" wait="180" recall="600" cooldown="60" surgeryeta="60"
            operate="true" inplace="unconscious" skillopen="30" skilldeep="45" procedures="all" kit="true" closeup="true" closeupdelay="6" shockabort="25" maxattempts="2"
            outsiders="true" arrestfirst="true" players="true" prep="true" />
-  <!-- 2.21.2：players（預設 true）：玩家在家裡躺上病床或手術台（Neurotrauma 要躺上去才有 safesurgery，站在旁邊不算），或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家），
+  <!-- 2.21.2：players（預設 true）：玩家在家裡的病床或手術台旁（同一間、約 1.8 公尺內，不用躺上去：Neurotrauma 的床和手術台給 200 px 內的人
+         safesurgery；2.22.10.2 更正舊說明），或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家），
          關卡和船員一樣（技能、器械、止痛或昏迷、戰鬥中不開…）；玩家走開就中止並先縫合。12-10 船長腹腔感染到 100、敗血症 98 都沒人開刀，
          因為以前的規則是「玩家不開刀，只用無線電提醒」。false：照舊只提醒。
-       prep（預設 true，要 Neurotrauma）：平時由醫官或助手把家裡每張手術台（operatingtable）準備好：第一格放有氣的麻醉氣瓶（analgesictank，
-         躺上去自動止痛）、第二格放透析器或解毒濾芯（dialyzer、toxfilter），並在手術台那間的櫃子備齊器械：一個手術包（medical.xml <SurgeryRules kit>，內含手術刀、止血鉗、撐開器、骨鑽、鑷子），
+       prep（預設 true，要 Neurotrauma）：平時由醫官或助手把家裡每張手術台（operatingtable）準備好：放哪幾格照手術台自己的定義
+         （2.22.10.2：讀手術台的子格和能放的東西，只放醫療類的；Neurotrauma 的是第一格有氣的麻醉氣瓶 analgesictank，躺上去自動止痛，
+         不放焊接燃料；第二格透析器或解毒濾芯 dialyzer、toxfilter；第三格器官箱不放），並在手術台那間的櫃子備齊器械：一個手術包（medical.xml <SurgeryRules kit>，內含手術刀、止血鉗、撐開器、骨鑽、鑷子），
          加上 <SurgeryRules lock> 列的其他手術用品各一（引流管、針頭、創傷剪、消毒噴霧、骨釘、脊椎植入物、氣球、支架…），縫線 4 條；
          這些放在手術台那間的東西，整理收納不會再搬走。
-         一次一件、只在平時；船上沒有的東西每 10 分鐘說一次。主控台「[CWP 手術台] …」。false：照舊不準備。
+         一次一件、只在平時（2.22.10.2 <CareFixes prepurgent>：有人等救命刀時不等平時，被登艦除外，先找助手）；
+         船上沒有的東西每 10 分鐘說一次（寫出是手術台的第幾格）。主控台「[CWP 手術台] …」。false：照舊不準備。
        -->
   <!-- 上面 <Surgery> 的 2.20.7 新設定：
        outsiders（預設 true）：倒地的乘客、居民（dwellers="care"；任務的倖存者也是乘客）也開刀，關卡和船員一樣（技能、器械、縫線、止痛、病床、戰鬥…）；

@@ -15,7 +15,10 @@ namespace CrewWorkPriorities
     /// assistant, puts a charged tank and a filter into each table at home that lacks one, and keeps the instruments in
     /// a cabinet of the table's room: one surgical kit (its tools) and one of every other surgical item medical.xml
     /// locks for operations (<c>&lt;SurgeryRules lock&gt;</c>: drainage, needle, shears, antiseptic, implants, stents...), sutures ×4. One job at a time, at a chore's priority, only in peace; what can't be had is
-    /// said once in ten minutes. &lt;Surgery prep="false"&gt;: as before.
+    /// said once in ten minutes. &lt;Surgery prep="false"&gt;: as before. 2.22.10.2 K2 (SPEC K2.7): the slots are the table's own
+    /// (TablePrep.Slots.cs: its SubContainers' Medical items, by vanilla's CanBeContained), the items come from the one supply source
+    /// (SupplySource.Pick and Judge), and with &lt;CareFixes prepurgent&gt; a table is also made ready outside peace (not while
+    /// boarded) while a life waits for an operation, an assistant first (the medic is for the patient).
     /// </summary>
     internal static partial class TablePrep
     {
@@ -29,12 +32,9 @@ namespace CrewWorkPriorities
         private const double SayEvery = 600.0;
         private const float Priority = 20f;
         private static readonly Identifier TableTag = "operatingtable".ToIdentifier();
-        /// <summary>What each slot of the table takes (in order): the gas, the filter.</summary>
-        private static readonly Identifier[][] SlotTags =
-        {
-            new[] { "analgesictank".ToIdentifier() },
-            new[] { "dialyzer".ToIdentifier(), "toxfilter".ToIdentifier() },
-        };
+        private static readonly Identifier AssistantJob = "assistant".ToIdentifier();
+        /// <summary>2.22.10.2 K2 (prepurgent): this pass prepares for a life waiting (outside peace; an assistant first).</summary>
+        private static bool urgent;
 
         private sealed class Job
         {
@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
             tableRoomsAt = double.NegativeInfinity;
             cooldown.Clear();
             said.Clear();
+            ResetSlots();
+            urgent = false;
         }
 
         private static void Update()
@@ -68,7 +70,9 @@ namespace CrewWorkPriorities
             Settle(now);
             if (job != null || now < next) { return; }
             next = now + Interval;
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
+            // 2.22.10.2 K2 (<CareFixes prepurgent>): a life waiting for an operation lifts the peace rule (never while boarded).
+            urgent = Fixes.CarePrepUrgent.On && Surgery.LifeAwaits(now);
+            if (WorldState.Boarded || (!urgent && (!WorldState.Holds(Cond.Peace) || DamageControl.Active))) { return; }
             foreach (var table in Item.ItemList.Where(i => !i.Removed && i.HasTag(TableTag) && AtHome(i.Submarine)).ToList())
             {
                 if (TryStart(table, now)) { return; }
@@ -82,12 +86,16 @@ namespace CrewWorkPriorities
         {
             var box = table.GetComponent<ItemContainer>();
             if (box?.Inventory == null) { return false; }
-            foreach (var tags in SlotTags)
+            // 2.22.10.2 K2: slot by slot as the table's definition has them (TablePrep.Slots.cs), each checked at its own index.
+            foreach (var slot in SlotsOf(table))
             {
-                if (box.Inventory.AllItems.Any(i => tags.Any(i.HasTag) && i.Condition > 0f)) { continue; }
-                var item = Find(table, i => tags.Any(i.HasTag) && i.Condition > 0f && box.CanBeContained(i));
-                if (item == null) { Say(table, $"{table.Name}（{Storage.HullName(table.CurrentHull)}）缺 {string.Join("／", tags.Select(t => t.Value))}，船上沒有可用的", now); continue; }
-                if (Start(table, item, box, $"放 {item.Name} 上 {table.Name}", now)) { return true; }
+                var inSlot = box.Inventory.GetItemAt(slot.Index);
+                if (inSlot != null && inSlot.Condition > 0f && Fills(inSlot, slot.Ids)) { continue; }
+                int index = slot.Index;
+                var item = Find(table, i => Fills(i, slot.Ids) && i.Condition > 0f && box.CanBeContained(i, index));
+                string slotName = $"第 {index - box.MainContainerCapacity + 1} 格（{string.Join("／", slot.Ids.Select(Surgery.ItemName))}）";
+                if (item == null) { Say(table, $"{table.Name}（{Storage.HullName(table.CurrentHull)}）{slotName}是空的，船上沒有可用的", now); continue; }
+                if (Start(table, item, box, $"放 {item.Name} 上 {table.Name} {slotName}", now)) { return true; }
             }
             var rules = MedicalKnowledge.SurgeryRules;
             if (rules == null || table.CurrentHull == null) { return false; }
@@ -110,7 +118,7 @@ namespace CrewWorkPriorities
             if (!Surgery.Settings.Prep || item?.CurrentHull == null || item.GetRootInventoryOwner() is Character) { return false; }
             var rules = MedicalKnowledge.SurgeryRules;
             var id = item.Prefab.Identifier;
-            bool surgical = rules != null && (id == rules.Kit || rules.Lock.Contains(id)) || SlotTags.Any(tags => tags.Any(item.HasTag));
+            bool surgical = rules != null && (id == rules.Kit || rules.Lock.Contains(id)) || stockedIds.Contains(id);
             return surgical && TableRooms().Contains(item.CurrentHull);
         }
 
@@ -126,7 +134,11 @@ namespace CrewWorkPriorities
             tableRooms.Clear();
             foreach (var i in Item.ItemList)
             {
-                if (!i.Removed && i.CurrentHull != null && i.HasTag(TableTag) && AtHome(i.Submarine)) { tableRooms.Add(i.CurrentHull); }
+                if (!i.Removed && i.CurrentHull != null && i.HasTag(TableTag) && AtHome(i.Submarine))
+                {
+                    tableRooms.Add(i.CurrentHull);
+                    SlotsOf(i); // 2.22.10.2 K2: Staged knows every table's slots
+                }
             }
             return tableRooms;
         }
@@ -186,45 +198,50 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;): why a table of <paramref name="place"/> doesn't take
-        /// <paramref name="item"/> (null: it may): it belongs to the other home place or lies there (12-18: the ship's only
-        /// surgical kit went to the station's floor), a player put it where it is, or the players' first claim holds it.
+        /// Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;): why a table doesn't take <paramref name="item"/> (null: it may).
+        /// 2.22.10.2 K2: the one supply rule (SupplySource.Judge on the table's ask: the other home place's or our station's,
+        /// locked, by a source of harm...; both sides of the dock while a life waits), then a player put it where it is, or the
+        /// players' first claim holds it.
         /// </summary>
-        internal static string ItemRefuses(Item item, HomePlace place)
+        internal static string ItemRefuses(Item item, in SupplyAsk ask)
         {
-            var origin = HomeScope.Origin(item, quiet: true);
-            if (origin != HomePlace.Away && origin != place) { return $"是{HomeScope.PlaceName(origin)}的"; }
-            if (HomeScope.PlaceOf((item.RootContainer ?? item).Submarine) != place) { return "在另一處"; }
+            var miss = SupplySource.Judge(item, ask);
+            if (miss != SupplyMiss.None) { return SupplyRules.Words(miss); }
             if (Storage.PlayerPlaced(item)) { return "玩家放的"; }
             return TakeGate.Judge(item) != PlayerFirstVerdict.Free ? "玩家的（先讓玩家）" : null;
         }
+
+        /// <summary>The table's supply question: used at the table, restocking in peace, a rescue draw while a life waits.</summary>
+        private static SupplyAsk AskAt(Item table) => new SupplyAsk(null, null, null, table, urgent ? DrawNeed.Rescue : DrawNeed.Restock, life: urgent);
 
         /// <summary>A failed trip's item or shelf is still cooling down.</summary>
         private static bool Cooling(Item i, double now) => cooldown.TryGetValue(i, out double until) && now < until;
 
         /// <summary>
-        /// The nearest such item at home, not carried, not in another table, not cooling down after a failed try; hotfix
-        /// 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;) only one the table's place may take (<see cref="ItemRefuses"/>).
+        /// The nearest such item the supply source gives for the table (SupplySource.Pick: not carried, not locked, not by a source
+        /// of harm, our side unless a life waits), not in another table, not cooling down after a failed try; hotfix 2.22.6.1 (H2,
+        /// &lt;CareFixes prepsafe&gt;) not one a player placed or holds first (<see cref="ItemRefuses"/>).
         /// </summary>
         internal static Item Find(Item table, Func<Item, bool> wanted)
         {
             double now = Timing.TotalTime;
             bool safe = Fixes.TablePrepSafe.On;
-            var place = HomeScope.PlaceOf(table.Submarine);
-            return Item.ItemList
-                .Where(i => !i.Removed && wanted(i) && AtHome(i.Submarine) && i.GetRootInventoryOwner() is not Character && !i.HiddenInGame &&
-                    !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) && !Hazards.Unsafe(i) && (!safe || ItemRefuses(i, place) == null))
-                .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, table.WorldPosition))
-                .FirstOrDefault();
+            var ask = AskAt(table);
+            return SupplySource.Pick(i => wanted(i) && !i.HiddenInGame && !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) &&
+                (!safe || ItemRefuses(i, ask) == null), ask, out _);
         }
 
-        /// <summary>A caregiver or an assistant who is free for a chore, the nearest to the item.</summary>
+        /// <summary>
+        /// A caregiver or an assistant who is free for a chore, the nearest to the item. 2.22.10.2 K2 (prepurgent): while a life
+        /// waits, an assistant first and never the hands of an operation (the medic concentrates on the patient: SPEC §1.3).
+        /// </summary>
         private static Character Hand(Item item)
         {
             return Character.CharacterList
                 .Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !c.IsIncapacitated && HomeScope.IsAtHome(c) &&
-                    (WorldState.IsCaregiver(c) || c.Info?.Job?.Prefab?.Identifier == "assistant") && Idle(c))
-                .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, item.WorldPosition))
+                    (WorldState.IsCaregiver(c) || c.Info?.Job?.Prefab?.Identifier == AssistantJob) && Idle(c) && !(urgent && Surgery.Operates(c)))
+                .OrderBy(c => urgent && c.Info?.Job?.Prefab?.Identifier != AssistantJob ? 1 : 0)
+                .ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, item.WorldPosition))
                 .FirstOrDefault();
         }
 
@@ -242,10 +259,15 @@ namespace CrewWorkPriorities
             // Hotfix 2.22.6.1 (H2, prepsafe): a failed trip keeps the item in the pocket (tidying puts it away), not on the floor.
             var objective = new AIObjectiveStockMove(bot, manager, item, to) { KeepOnFail = Fixes.TablePrepSafe.On };
             // 2.22.7 S7-11: shown as 手術台整備(…), not 整理彈藥(…); still Stock (damage control defers it).
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace) { Word = TripInfo.TablePrepWord });
+            // 2.22.10.2 K2 (prepurgent): while a life waits the trip holds outside peace (not boarded) and is medical (never deferred).
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, urgent ? Cond.NotBoarded : Cond.Peace)
+            {
+                Word = TripInfo.TablePrepWord,
+                Medical = urgent,
+            });
             if (!manager.Objectives.Contains(objective)) { return false; }
             job = new Job { Bot = bot, Manager = manager, Objective = objective, Item = item, What = what, Since = now };
-            Log.Detail(LogArea.Medical, $"[CWP 手術台] {bot.Name}：{what}（{item.Name} 從 {Where(item)}）", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 手術台] {bot.Name}：{what}（{item.Name} #{item.ID} 從 {Where(item)}{(urgent ? "；有人等救命刀，不等平時" : "")}）", Color.LightBlue);
             return true;
         }
 
