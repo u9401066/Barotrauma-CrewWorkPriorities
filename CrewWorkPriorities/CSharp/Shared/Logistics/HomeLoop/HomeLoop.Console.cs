@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
         /// The host's character: single player's controlled character; on a server the owner client's (GameServer.OwnerConnection);
         /// else the only living human player on our team. Null: none of these.
         /// </summary>
-        private static Character HostCharacter()
+        internal static Character HostCharacter()
         {
             if (GameMain.NetworkMember == null && Character.Controlled is Character controlled && !controlled.IsDead) { return controlled; }
 #if SERVER

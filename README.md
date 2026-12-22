@@ -338,6 +338,7 @@ Every key, its kind, default, range, when it applies and its labels: [docs/gener
 | `cwp_medreport` | The crew's health right now: what each patient has, what the medic will use or what is missing |
 | `cwp_med` | Each medicine aboard, where it is and why it can't be used (`cwp_med stock <affliction\|item>`) |
 | `cwp_items` | `removed [n]`: what CWP deconstructed or merged; `unknown`: items in the save from mods that aren't loaded |
+| `cwp_route` | The stretches of your sub that keep catching bots; where you stand: `block`, `link`, `unblock [n]`; `clear` |
 | `cwp_storage` | Each cabinet's zone and why, each kind's home cabinet; `home <kind> <id>`, `decon [<id> \| off <id>]`, `sale [<id> \| off <id>]` |
 | `cwp_home` | The home port: docked or not, the watch, the backlog, the home jobs and who holds them; `cwp_home bring <item> [n]` |
 | `cwp_carry` | What each bot carries and who wants it; `cwp_carry <name>` for one bot |

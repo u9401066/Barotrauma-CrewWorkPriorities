@@ -3824,7 +3824,9 @@
   <!-- 熔毀撤離：來得及降溫才去控制台；救不回來時爆炸範圍加 margin（px）內的人撤離，沒人能安全去救時提早 lead 秒；enabled="false" 不撤離 -->
   <Meltdown enabled="true" margin="250" lead="10" />
   <!-- 門口禮讓（courtesy：不把艙口關在別人或自己身上）、隨手關門（closebehind：最後通過的人關）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） -->
-  <Doorways enabled="true" courtesy="true" patrol="true" closebehind="true" delay="20" priority="45" />
+  <!-- idlespread（2.23.1）：閒著的 bot 選房間時，已經有人閒著的房間、掌舵室、反應爐室、砲塔操作室和有梯子的窄通道機會變小；不站在門口和梯子上。
+       原版只看房間寬度和距離，不看有沒有人。每 3 分鐘在細節紀錄寫「閒著的人在哪」。false = 照原版 -->
+  <Doorways enabled="true" courtesy="true" patrol="true" closebehind="true" delay="20" priority="45" idlespread="true" />
   <!-- 向隊友借櫃子裡沒有的東西；askplayers 只有玩家有時用無線電問，wait 等幾秒；不會從玩家身上拿 -->
   <Lending enabled="true" askplayers="true" wait="45" />
   <!-- 潛水裝：撐得住深度的裡面挑最近、有氧氣的；enabled="false" 恢復原版（看物品的 bot 優先值）。
@@ -4176,7 +4178,10 @@
        每格裝填器留 reserve 箱備用、地上的空彈藥箱放上架、空貨箱拿去拆掉；不足時靠港用無線電提醒 -->
   <AmmoStock enabled="true" merge="true" topup="true" make="auto" reserve="1" scrapcrates="true" priority="30" />
   <!-- 卡住自救：反覆卡住時改走別條路、用電漿切割器切開門（艙外可切船殼）進去、或無線電求救 -->
-  <SelfRescue enabled="true" cutdoors="true" cutwalls="true" breachafter="3" blockseconds="90" clearitems="true" nudge="true" />
+  <!-- routes（2.23.1）：自己船上的路線記憶，跨回合。同一段路卡 3 次以上就多算 25 公尺（每多一次再加 25，最多 200），有差不多長的別條路就改走別條；
+       每回合淡掉兩成。推一下就過的地方、去撿東西會出不來的地方也記得。你也可以站在那裡打 cwp_route block（封掉）、link（接起身邊兩個路點）、
+       unblock、clear。記在 ModConfigs/CrewWorkPriorities/routes.xml，船的檔案和存檔不會被改（接的路點存檔前先拿掉）。false = 照 2.23.0 -->
+  <SelfRescue enabled="true" cutdoors="true" cutwalls="true" breachafter="3" blockseconds="90" clearitems="true" nudge="true" routes="true" />
   <!-- 同伴互助：幫倒地缺氧的隊友戴面罩/換氧氣瓶、拿面罩給玩家、從另一側幫求救的人開（或切開）門；船上和自家哨站都算。
        toair（2.20.5）：倒在沒空氣的房間（氧氣低於 30% 或頭在水裡）、自己沒有氧氣的人，急救的人先拖到最近氧氣 breathe% 以上的房間再急救；
        最近的那間超過 far 公尺（直線）就改送面罩。清醒的玩家在沒空氣的房間會被無線電告知往哪裡走 -->
@@ -4254,7 +4259,14 @@
        outsidedoors 你從地點的門進去又把外面的門關上：陪同的人從外面按門外的開關（或門本身）打開跟進去。只開地點的門（自家的艙口照舊由
                  <Doorways> 管）、門口有人時不按、同一扇門 3 秒內不重按（連動氣閘不會一直開開關關）；門外沒有開關或門焊死會說一次。
                  主控台「[CWP 陪同] X：從外面開 某沉船 的門（手動門）跟進去」 -->
-  <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" />
+  <!-- 2.23.1 路網：很多信標站、沉船的路點分成幾組互不相連（自己裝的 186 個信標站有 46 個、181 個沉船有 56 個）。原版從 2 公尺內第一個看得到的
+       路點開始找路，剛好是孤立的那組時，到哪裡都是「走不到」（12-22：陪同在信標站的船員艙站了六分鐘，旁邊就是梯子）。
+       mend       回合開始後把每組孤立的路點接到其他路點，只接身體真的過得去的：沿著地板走、梯子、往下跳（只能下不能上），再不行就是淹水時才用的
+                  游泳路線；腳踩不到的懸空路點沒淹水時不用。找路還是原版的。只動關卡自己的地點，不動我們的船、哨站和任何會存檔的東西，回合結束還原。
+       offisland  接不起來、還是沒有路的時候：3 秒後這個人找路時跳過腳邊孤立的路點；跟著人時可以爬帶路的人爬過的梯子、從他跳下去的地方跳下去；
+                  出口都走不到就說一次原因，隔 10、20、40、最多 80 秒再試（以前每 10 秒重試同樣三個出口、每 9 秒報一次卡住）。
+       false = 照 2.23.0。主控台「[CWP 路網]」 -->
+  <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" mend="true" offisland="true" />
   <!-- 環境危害：各種可分開關；memory 記住多久（秒）；depthmargin 離潛水衣上限留多少公尺 -->
   <!-- aboard（2.20.1）：自己船上會放輻射的物品（放在櫃子、背包裡也算）有人被照到後，所有 bot 不靠近、不往那裡收東西，並在無線電上說來源；
        dose：輻射病到這個值的 bot 連滅火、救人、危急損管也不進去（玩家命令和逃生照常）

@@ -82,6 +82,8 @@ namespace CrewWorkPriorities
             RegisterConsolidation();
             // 2.23.0 (K2): the station's defence (Outcomes.StationDefence.cs).
             Audit.Report("守站", StationDefence.RoundLine);
+            // 2.23.1: the sites' joined waypoints.
+            Audit.Report("路網", RouteMend.RoundLine);
             return new Module("結果監看")
             {
                 Reset = Reset,

@@ -632,6 +632,10 @@
   <cwp.setting.sites.holdsteer.desc>While vanilla finds no way into a site, CWP keeps steering along the player's route.</cwp.setting.sites.holdsteer.desc>
   <cwp.setting.sites.outsidedoors>Open site doors from outside</cwp.setting.sites.outsidedoors>
   <cwp.setting.sites.outsidedoors.desc>A closed door of the site on the way in is opened from outside.</cwp.setting.sites.outsidedoors.desc>
+  <cwp.setting.sites.mend>Join up site waypoints</cwp.setting.sites.mend>
+  <cwp.setting.sites.mend.desc>Joins a site's waypoints that lead nowhere to the rest, for the round only.</cwp.setting.sites.mend.desc>
+  <cwp.setting.sites.offisland>Off a dead-end spot</cwp.setting.sites.offisland>
+  <cwp.setting.sites.offisland.desc>With no path at a site, a bot leaves cut-off waypoints out, takes the leader's ladder or drop, and says why once.</cwp.setting.sites.offisland.desc>
   <cwp.setting.contentfixes.wearables>Fix clothing protections</cwp.setting.contentfixes.wearables>
   <cwp.setting.contentfixes.wearables.desc>Fixes other mods' armour protections and skill bonuses written in the wrong field.</cwp.setting.contentfixes.wearables.desc>
   <cwp.setting.contentfixes.extinguisher>Fix extinguisher effect</cwp.setting.contentfixes.extinguisher>
@@ -966,6 +970,8 @@
   <cwp.setting.doorways.closebehind.desc>The last bot through closes it.</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>Close after (s)</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>Priority</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>Spread idle crew</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>Idle bots pick rooms with fewer idle crewmates, and don't stand in doorways or on ladders.</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>Enabled</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>When you leave the helm while moving, the autopilot holds and a bot takes the helm.</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>Priority</cwp.setting.helm.priority>
@@ -992,6 +998,8 @@
   <cwp.setting.selfrescue.clearitems.desc>Something lying in the way is carried off.</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>Nudge</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>Last resort: put the bot on the next path node when close.</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>Remember bad stretches</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>Stretches of your sub that keep catching bots cost more, over rounds; cwp_route changes them. Your sub file is never changed.</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>Enabled</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>Bots swim with shortcuts and curves, without switching back and forth.</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>Enabled</cwp.setting.teamwork.enabled>

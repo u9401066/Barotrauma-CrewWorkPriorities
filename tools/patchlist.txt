@@ -52,10 +52,14 @@ Turret|TryLaunch|*|FiringLanes|prefix=TryLaunchPrefix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveGoTo|Act|Single|Travel|prefix=GoToActPrefix
 AIObjectiveGoTo|SeekGaps|Single|Travel|postfix=SeekGapsPostfix
+IndoorsSteeringManager|CalculateSteeringSeek|*|RouteMend|prefix=SeekPrefix;postfix=SeekPostfix
 ElectricalDischarger|Discharge||Hazards|postfix=DischargePostfix
+Submarine|SaveToXElement|XElement|RouteBook|prefix=SavePrefix;finalizer=SaveFinalizer
 Door|SetState|Boolean,Boolean,Boolean,Boolean|Doorways|prefix=SetStatePrefix;postfix=SetStatePostfix
 Item|TryInteract|Character,Boolean,Boolean,Boolean|Doorways|prefix=InteractPrefix
 IndoorsSteeringManager|CheckDoorsInPath||Doorways|prefix=CheckDoorsPrefix;postfix=CheckDoorsPostfix
+AIObjectiveIdle|FindTargetHulls|*|IdleRooms|postfix=TargetHullsPostfix
+AIObjectiveIdle|Wander|Single|IdleRooms|prefix=WanderPrefix
 Inventory|PutItem|Item,Int32,Character,Boolean,Boolean,Boolean|Ownership|prefix=PutPrefix;postfix=PutPostfix
 HumanAIController|FindSuitableContainer|Character,Item,List`1,Int32&,Item&|Storage|prefix=FindContainerPrefix
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix

@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
             sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}｜{HealthScanner.Summary()}");
             sb.AppendLine($"{FloorSweep.Summary()}｜{Trail.Summary()}");
             sb.AppendLine(Travel.Summary());
+            sb.AppendLine(RouteMend.Summary());
+            sb.AppendLine($"{RouteBook.Summary()}｜{IdleRooms.Summary()}");
             sb.AppendLine(Triage.Summary());
             sb.AppendLine(MedBrief.Summary());
             sb.AppendLine(Rounds.Summary());

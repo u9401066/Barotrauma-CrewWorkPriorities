@@ -33,7 +33,7 @@ namespace CwpInspect
             "Board/Runtime/WorkBoard.Record.cs", "Foundation/Configuration/ConfigConsole.cs", "Foundation/Configuration/SettingsService.cs",
             "Foundation/Configuration/UserSettingsFile.cs", "Foundation/Diagnostics/Log.cs", "Foundation/Diagnostics/LogFile.cs",
             "Foundation/Safety/ModList.cs", "Foundation/Safety/SaveGuard.cs", "Logistics/Stock/ConsumptionFile.cs",
-            "Logistics/Stock/TripLedger.cs", "Medical/Derivation/Derivation.Report.cs", "Medical/Knowledge/BloodTypes.cs",
+            "Logistics/Stock/TripLedger.cs", "Navigation/Routes/RouteBook.File.cs", "Medical/Derivation/Derivation.Report.cs", "Medical/Knowledge/BloodTypes.cs",
             "Medical/Knowledge/MedicalKnowledge.Report.cs",
         };
 

@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
             /// <summary>Open with nobody using it this long: someone goes and closes it.</summary>
             public static float Delay = 20f;
             public static float Priority = 45f;
+            /// <summary>2.23.1: idle bots spread over the rooms and don't stand on ladders or in doorways (IdleRooms).</summary>
+            public static bool IdleSpread = true;
 
             public static void Load(SectionReader r)
             {
@@ -25,6 +27,7 @@ namespace CrewWorkPriorities
                 CloseBehind = r.Bool("closebehind", true);
                 Delay = r.Float("delay", 20f, 3f, 600f);
                 Priority = r.Priority("priority", 45f);
+                IdleSpread = r.Bool("idlespread", true);
             }
         }
     }

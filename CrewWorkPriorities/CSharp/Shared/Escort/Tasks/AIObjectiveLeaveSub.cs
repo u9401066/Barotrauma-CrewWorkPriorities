@@ -75,13 +75,16 @@ namespace CrewWorkPriorities
         public Hull Exit => exitHull;
 
         private readonly Func<bool> needed;
+        /// <summary>The same exits as in a try that just failed: which one it takes and drops is no news.</summary>
+        private readonly bool again;
 
         /// <param name="needed">False once it has no reason to leave any more (the one it follows came back in).</param>
-        public AIObjectiveLeaveSub(Character character, AIObjectiveManager objectiveManager, Func<Vector2> toward, Func<Hull> preferred, string purpose, Func<bool> needed = null)
+        public AIObjectiveLeaveSub(Character character, AIObjectiveManager objectiveManager, Func<Vector2> toward, Func<Hull> preferred, string purpose, Func<bool> needed = null, bool again = false)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             this.needed = needed;
+            this.again = again;
             this.toward = toward;
             this.preferred = preferred;
             this.purpose = purpose;
@@ -161,7 +164,7 @@ namespace CrewWorkPriorities
 
         private void Drop(string why)
         {
-            Escort.Log(character, why, Color.Orange);
+            if (!again) { Escort.Log(character, why, Color.Orange); }
             if (exitHull != null) { bad.Add(exitHull); }
             RemoveSubObjective(ref goTo);
             exitHull = null;
@@ -187,7 +190,7 @@ namespace CrewWorkPriorities
             {
                 if (character.CurrentHull == null || !PickExit())
                 {
-                    Escort.Log(character, $"{Storage.HullName(character.CurrentHull)} 這艘船找不到能出去的出口", Color.Orange);
+                    if (!again) { Escort.Log(character, $"{Storage.HullName(character.CurrentHull)} 這艘船找不到能出去的出口", Color.Orange); }
                     Finish(false);
                     return;
                 }
@@ -195,7 +198,7 @@ namespace CrewWorkPriorities
                 arrived = double.NaN;
                 // Bobbing in and out of a hatch it starts over each time: said once.
                 string text = $"{purpose} → 從 {Storage.HullName(exitHull)}（{Escort.ExitKind(exitHull)}）出去{(exitHull == preferred?.Invoke() ? "，走同一個出口" : "")}";
-                if (!lastLog.TryGetValue(character, out var last) || last.Text != text || now - last.At > LogInterval) { Escort.Log(character, text); }
+                if (!again && (!lastLog.TryGetValue(character, out var last) || last.Text != text || now - last.At > LogInterval)) { Escort.Log(character, text); }
                 lastLog[character] = (text, now);
             }
             // Not in the exit room any more (the inner door opened, or the water pushed it out): that time starts again.

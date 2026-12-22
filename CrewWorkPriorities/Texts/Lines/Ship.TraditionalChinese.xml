@@ -16,6 +16,7 @@
   <cwpline.ship.stayinside.back>敵船在開火，我先回船內！</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player]，你沒有潛水衣，我去拿一件給你！</cwpline.ship.playersuit.fetch>
   <cwpline.ship.stuck.edge>這邊過不去，我換條路回船！</cwpline.ship.stuck.edge>
+  <cwpline.ship.stuck.noway>我在[room]走不出去，找不到路，請回來帶我！</cwpline.ship.stuck.noway>
   <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
   <cwpline.ship.evac.going>[room]大約 [n] 秒後水壓致命，我先撤到[dest]！</cwpline.ship.evac.going>
   <cwpline.ship.evac.ordered>[player]，[room]大約 [n] 秒後水壓致命，我還在照你的命令做，要我撤嗎？</cwpline.ship.evac.ordered>

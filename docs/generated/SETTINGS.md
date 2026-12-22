@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-741 keys: Feature 299, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+745 keys: Feature 303, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -234,6 +234,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Doorways closebehind>` | Feature | true |  | now / 立即 | Close behind | 隨手關門 | closebehind：最後通過的人關）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） |
 | `<Doorways delay>` | Value | 20 | 3–600 | now / 立即 | Close after (s) | 開多久去關（秒） |  |
 | `<Doorways priority>` | Value | 45 | 1–? | now / 立即 | Priority | 優先度 |  |
+| `<Doorways idlespread>` | Feature | true |  | now / 立即 | Spread idle crew | 閒著的人分散開 | idlespread（2.23.1）：閒著的 bot 選房間時，已經有人閒著的房間、掌舵室、反應爐室、砲塔操作室和有梯子的窄通道機會變小 |
 | `<SelfRescue enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 卡住自救：反覆卡住時改走別條路、用電漿切割器切開門（艙外可切船殼）進去、或無線電求救 |
 | `<SelfRescue cutdoors>` | Feature | true |  | now / 立即 | Cut doors | 切門 |  |
 | `<SelfRescue cutwalls>` | Feature | true |  | now / 立即 | Cut walls outside | 切船殼 |  |
@@ -241,6 +242,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<SelfRescue blockseconds>` | Value | 90 | 0–600 | now / 立即 | Block seconds | 擋住幾秒 |  |
 | `<SelfRescue clearitems>` | Feature | true |  | now / 立即 | Clear items | 清走雜物 |  |
 | `<SelfRescue nudge>` | Feature | true |  | now / 立即 | Nudge | 推一下 |  |
+| `<SelfRescue routes>` | Feature | true |  | now / 立即 | Remember bad stretches | 記住容易卡的路段 | routes（2.23.1）：自己船上的路線記憶，跨回合。 |
 | `<Swimming enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換） |
 
 ## Medical / 醫療
@@ -584,13 +586,15 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Supplies notice>` | Value | 90 | 0–600 | now / 立即 | Notice before (s) | 提前幾秒提醒 |  |
 | `<Supplies leave>` | Feature | true |  | now / 立即 | Leave on their own | 自己先回船 | leave 不夠的 NPC 自己先回船 |
 | `<Supplies ammo>` | Feature | true |  | now / 立即 | Say when out of ammo | 沒子彈會說 | ammo 沒子彈會說 |
-| `<Sites watch>` | Feature | true |  | now / 立即 | Watch followers for stuck | 跟隨也偵測卡住 | watch 跟隨中的人也偵測卡住 |
-| `<Sites leave>` | Feature | true |  | now / 立即 | Leave a site first | 先離開地點 | leave 要去外面時先離開 |
-| `<Sites trail>` | Feature | true |  | now / 立即 | Follow the trail | 沿路跟上 | trail 沿對方走過的路跟上 |
-| `<Sites unsnag>` | Feature | true |  | now / 立即 | Unsnag | 繞過卡點 | unsnag 繞過擋住的邊緣 |
+| `<Sites watch>` | Feature | true |  | now / 立即 | Watch followers for stuck | 跟隨也偵測卡住 |  |
+| `<Sites leave>` | Feature | true |  | now / 立即 | Leave a site first | 先離開地點 |  |
+| `<Sites trail>` | Feature | true |  | now / 立即 | Follow the trail | 沿路跟上 |  |
+| `<Sites unsnag>` | Feature | true |  | now / 立即 | Unsnag | 繞過卡點 |  |
 | `<Sites siteidle>` | Value | 9 | 0–600 | now / 立即 | Idle at a site (s) | 在地點閒著幾秒回船 |  |
-| `<Sites holdsteer>` | Feature | true |  | now / 立即 | Keep steering into a site | 進地點時持續帶路 | holdsteer 你進了地點、陪同的人還在外面：原版找不到路時由 CWP 一直帶（照你游過的路線），每 3 秒問一次原版有沒有路， 答案要維持 2 秒才換人帶 |
-| `<Sites outsidedoors>` | Feature | true |  | now / 立即 | Open site doors from outside | 從外面開門 | outsidedoors 你從地點的門進去又把外面的門關上：陪同的人從外面按門外的開關（或門本身）打開跟進去。 |
+| `<Sites holdsteer>` | Feature | true |  | now / 立即 | Keep steering into a site | 進地點時持續帶路 |  |
+| `<Sites outsidedoors>` | Feature | true |  | now / 立即 | Open site doors from outside | 從外面開門 |  |
+| `<Sites mend>` | Feature | true |  | now / 立即 | Join up site waypoints | 接起地點的路網 | mend 回合開始後把每組孤立的路點接到其他路點，只接身體真的過得去的：沿著地板走、梯子、往下跳（只能下不能上），再不行就是淹水時才用的 游泳路線 |
+| `<Sites offisland>` | Feature | true |  | now / 立即 | Off a dead-end spot | 走出沒有路的地方 | offisland 接不起來、還是沒有路的時候：3 秒後這個人找路時跳過腳邊孤立的路點 |
 | `<Mining enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人離出口和採集點（在船外時離自己）多近就算危險、freeslots 出發前空幾格、plants 也採植物（徒手） |
 | `<Mining range>` | Value | 30 | 5–150 | now / 立即 | Near me range (m) | 「我附近」的範圍（公尺） |  |
 | `<Mining subrange>` | Value | 50 | 5–150 | now / 立即 | Around the sub range (m) | 「船周圍」的範圍（公尺） |  |
