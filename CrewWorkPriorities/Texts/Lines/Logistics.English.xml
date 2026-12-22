@@ -29,4 +29,45 @@
   <cwpline.storage.zone.cargo>the cargo hold</cwpline.storage.zone.cargo>
   <cwpline.mine.none>No minerals near here. I'll go once there are some.</cwpline.mine.none>
   <cwpline.mine.taken>Someone else took [n] of them.</cwpline.mine.taken>
+  <cwpline.storage.kind.medicine>medicine</cwpline.storage.kind.medicine>
+  <cwpline.storage.kind.medicaldevice>medical devices</cwpline.storage.kind.medicaldevice>
+  <cwpline.storage.kind.diving>diving gear and oxygen</cwpline.storage.kind.diving>
+  <cwpline.storage.kind.reactorfuel>fuel rods</cwpline.storage.kind.reactorfuel>
+  <cwpline.storage.kind.battery>batteries</cwpline.storage.kind.battery>
+  <cwpline.storage.kind.weapon>weapons</cwpline.storage.kind.weapon>
+  <cwpline.storage.kind.ammo>ammo</cwpline.storage.kind.ammo>
+  <cwpline.storage.kind.explosive>explosives</cwpline.storage.kind.explosive>
+  <cwpline.storage.kind.tool>tools</cwpline.storage.kind.tool>
+  <cwpline.storage.kind.weldingfuel>welding fuel</cwpline.storage.kind.weldingfuel>
+  <cwpline.storage.kind.material>materials</cwpline.storage.kind.material>
+  <cwpline.storage.kind.salvage>salvage</cwpline.storage.kind.salvage>
+  <cwpline.storage.kind.food>food and plants</cwpline.storage.kind.food>
+  <cwpline.storage.kind.parts>parts</cwpline.storage.kind.parts>
+  <cwpline.storage.kind.other>other things</cwpline.storage.kind.other>
+  <cwpline.storage.cab.set>[cabinet] ([room]) is for [kinds] now.</cwpline.storage.cab.set>
+  <cwpline.storage.cab.carryout>[n] things in it are something else; we'll take them out when there's time.</cwpline.storage.cab.carryout>
+  <cwpline.storage.cab.nokey>None of us can open it, so you'll have to put things in yourself.</cwpline.storage.cab.nokey>
+  <cwpline.storage.cab.cant>[cabinet] can't hold [kinds].</cwpline.storage.cab.cant>
+  <cwpline.storage.cab.forgot>[cabinet] ([room]) isn't set for anything any more; we'll use it as we see fit.</cwpline.storage.cab.forgot>
+  <cwpline.storage.cab.notset>[cabinet] ([room]) wasn't set for anything.</cwpline.storage.cab.notset>
+  <cwpline.storage.cab.free>[cabinet] ([room]) isn't set for anything.</cwpline.storage.cab.free>
+  <cwpline.storage.cab.yours>[cabinet] ([room]): you set it for [kinds].</cwpline.storage.cab.yours>
+  <cwpline.storage.cab.ours>[cabinet] ([room]): we picked it for [kinds] ourselves.</cwpline.storage.cab.ours>
+  <cwpline.storage.cab.wrong>In the wrong place: [items].</cwpline.storage.cab.wrong>
+  <cwpline.storage.cab.how>To set it: !cabinet weapons (several kinds are fine); !cabinet forget; !cabinet list; !cabinet wrong. Kinds: [kinds].</cwpline.storage.cab.how>
+  <cwpline.storage.cab.unknown>I don't know "[word]". Kinds: [kinds].</cwpline.storage.cab.unknown>
+  <cwpline.storage.cab.none>Open that cabinet or stand next to it first.</cwpline.storage.cab.none>
+  <cwpline.storage.cab.two>There's more than one cabinet here. Open the one you mean and say it again.</cwpline.storage.cab.two>
+  <cwpline.storage.cab.notours>[cabinet] isn't a cabinet on our sub or our own outpost.</cwpline.storage.cab.notours>
+  <cwpline.storage.cab.crate>[cabinet] is a crate; it gets carried around and can't be set.</cwpline.storage.cab.crate>
+  <cwpline.storage.cab.special>[cabinet] is already the sale pile or the deconstruct bin.</cwpline.storage.cab.special>
+  <cwpline.storage.cab.off>Sorted storage is switched off, so setting a cabinet does nothing.</cwpline.storage.cab.off>
+  <cwpline.storage.cab.list>Cabinets you set:</cwpline.storage.cab.list>
+  <cwpline.storage.cab.listnone>No cabinet is set yet. Open one and say "!cabinet weapons".</cwpline.storage.cab.listnone>
+  <cwpline.storage.cab.row>[cabinet] ([room]): [what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.wrongall>In the wrong place (we'll move them when there's time):</cwpline.storage.cab.wrongall>
+  <cwpline.storage.cab.clean>Nothing is in the wrong place.</cwpline.storage.cab.clean>
+  <cwpline.storage.cab.more>And [n] more cabinets.</cwpline.storage.cab.more>
+  <cwpline.storage.locked>None of us can open [cabinet] in [room], so there's nowhere to put [item].</cwpline.storage.locked>
+  <cwpline.storage.locked.few>Only [n] of us can open [cabinet] in [room], so the others can't get the weapons out when we're attacked. Unlock it, or set a cabinet without a lock for weapons.</cwpline.storage.locked.few>
 </infotexts>

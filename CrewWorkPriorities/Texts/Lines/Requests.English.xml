@@ -40,4 +40,5 @@
   <cwpline.request.status>Home: [mode]; to do: [backlog]; your requests: [n].</cwpline.request.status>
   <cwpline.request.store>The station sells [item].</cwpline.request.store>
   <cwpline.request.unknown>Can't find anything called "[query]".</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>Cabinets: open one and say !cabinet weapons, and it is for weapons only; !cabinet tells you what it is for.</cwpline.request.help.cabinet>
 </infotexts>

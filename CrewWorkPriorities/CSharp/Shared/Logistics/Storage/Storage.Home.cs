@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             /// <summary>
             /// -1 a working refiller (spent tank or cell); 0 the main cabinet; 1 a cabinet labelled for this very item when the
             /// main one isn't; 2 the kind's zone, already holding this item; 3 the kind's zone; 4 a fallback zone or unzoned;
-            /// 5 another zone; 6 a crate already holding this item.
+            /// 5 another zone; 6 a crate already holding this item; 8 a cabinet the players set for other things (<see cref="SetForOthers"/>).
             /// </summary>
             public int Tier;
             /// <summary>The tier by zone and stack alone (2 to 5), what the main cabinet falls back to when the item's own label wins.</summary>
@@ -29,11 +29,16 @@ namespace CrewWorkPriorities
             public int Label;
             /// <summary>How many of this item the cabinet holds (the item itself included when it is in there).</summary>
             public int Same;
+            /// <summary>2.25.0: weapons and ammunition: how many of the armed crew can open it (<see cref="Reach"/>).</summary>
+            public int Reach;
             /// <summary>Distance from the main cabinet (or the zone's device), stretched by at most 10% by the bot's own distance.</summary>
             public float Distance;
             /// <summary>2.20.6's score (&lt;Storage homes="false"&gt;): label × zone × kind × crate × refill × distance from the bot.</summary>
             public float Legacy;
         }
+
+        /// <summary>2.25.0: the tier of a cabinet the players set for other kinds: when nothing else has room.</summary>
+        private const int SetForOthers = 8;
 
         /// <summary>Why the last answer for an item was what it was (or nothing), for the logs.</summary>
         private static readonly Dictionary<Item, string> reasons = new Dictionary<Item, string>();
@@ -108,6 +113,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var best = Best(list);
+                WarnFew(item, place);
                 Reason(item, Explain(best, item));
                 NoteCause(item, NoPlaceCause.None);
                 return best.Box;
@@ -139,7 +145,7 @@ namespace CrewWorkPriorities
         private static Candidate Best(List<Candidate> list)
         {
             if (!Settings.Homes) { return list.OrderByDescending(c => c.Legacy).ThenBy(c => c.Box.Item.ID).First(); }
-            return list.OrderBy(c => c.Tier).ThenByDescending(c => c.Tier is 2 or 6 ? c.Same : c.Label).ThenBy(c => c.Distance).ThenBy(c => c.Box.Item.ID).First();
+            return list.OrderBy(c => c.Tier).ThenByDescending(c => c.Tier is 2 or 6 ? c.Same : c.Label).ThenByDescending(c => c.Reach).ThenBy(c => c.Distance).ThenBy(c => c.Box.Item.ID).First();
         }
 
         /// <summary>
@@ -155,7 +161,8 @@ namespace CrewWorkPriorities
             var from = plan.Main?.Item.WorldPosition ?? plan.Anchor ?? bot.WorldPosition;
             var here = at ?? (item.Container != null && boxes.TryGetValue(item.Container, out var lying) ? lying : null);
             bool spent = NeedsRefill(item, out bool battery);
-            int mainLabel = plan.Main == null ? -1 : LabelClass(plan.Main, item, bot, zone, inside: true);
+            // 2.25.0 (<StockFixes assign>): what the players set comes before the item's own label.
+            int mainLabel = plan.Main == null ? -1 : AssignedFor(plan.Main, kind) == Assigned.ForThis ? 3 : LabelClass(plan.Main, item, bot, zone, inside: true);
             float Stretch(Box b) => Distance(b.Item.WorldPosition, from) * (1f + 0.1f * BotShare(bot, b.Item));
             // Hotfix 2.22.6.1 (H9, <CareFixes coldstore>): what needs cold goes only into a refrigerated container (Storage.Cold.cs);
             // none: no candidate, the bot keeps it (a plain cabinet is where it decays; a pocket or the floor isn't).
@@ -201,12 +208,14 @@ namespace CrewWorkPriorities
                     result.Add(new Candidate { Box = box, Tier = 6, Same = same, Distance = Stretch(box), Legacy = 0.05f * LegacyDistance(bot, box.Item) });
                     continue;
                 }
-                int natural = box.Zone == zone && same > 0 ? 2
+                var set = AssignedFor(box, kind);
+                int natural = set == Assigned.ForOthers ? SetForOthers
+                    : box.Zone == zone && same > 0 ? 2
                     : box.Zone == zone ? 3
                     : box.Zone == Zone.None || Fallback(zone, box.Zone) ? 4
                     : 5;
-                int tier = box == plan.Main ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
-                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Distance = Stretch(box), Legacy = LegacyScore(box, item, bot, inside, label) });
+                int tier = set == Assigned.ForOthers ? SetForOthers : box == plan.Main || set == Assigned.ForThis ? 0 : label >= 2 && mainLabel < 2 ? 1 : natural;
+                result.Add(new Candidate { Box = box, Tier = tier, Natural = natural, Label = label, Same = same, Reach = Reach(box.Item, kind), Distance = Stretch(box), Legacy = LegacyScore(box, item, bot, inside, label) });
             }
             // The item's own label beats a main cabinet not labelled for it (a poison among the medicine goes to the toxin
             // cabinet, a suit to a suit locker): while such a cabinet takes it, the main one is just a cabinet of its zone.
@@ -237,6 +246,7 @@ namespace CrewWorkPriorities
             if (restricted) { return 3; }
             if (item.IsContainerPreferred(c, out bool defined, out bool secondary)) { return defined && !secondary ? 2 : 1; }
             if (box.Item.HasTag(Tags.FallbackLocker)) { return 1; }
+            if (AssignedFor(box, KindOf(item.Prefab)) == Assigned.ForThis) { return 0; }
             var (deviceZone, _) = DeviceZone(box.Item);
             return deviceZone == Zone.None || deviceZone == zone ? 0 : -1;
         }
@@ -276,7 +286,9 @@ namespace CrewWorkPriorities
             {
                 -1 when IsColdBox(c.Box.Item) => $"{where}冷藏容器（要冷藏）",
                 -1 => $"{where}{(IsRefillerKind(c.Box.Item, true) ? "充電座" : "充氣架")}",
+                0 when IsAssigned(c.Box.Item) => $"{where}玩家指定放{KindLabel(item.Prefab)}的櫃子",
                 0 => $"{where}{KindLabel(item.Prefab)}的主櫃",
+                SetForOthers => $"{where}玩家指定放別的東西的櫃子（別處都放不下）",
                 1 => $"{where}它專用的櫃子",
                 2 => $"{where}同種的那一疊（{c.Same} 個）",
                 3 => $"{where}{Name(c.Box.Zone)}的櫃子",

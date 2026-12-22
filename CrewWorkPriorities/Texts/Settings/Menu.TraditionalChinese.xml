@@ -90,4 +90,12 @@
   <cwpmenu.bind.nosend>LuaCs 的網路服務找不到送出訊息的方法</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>綁定時出錯：[why]</cwpmenu.bind.exception>
   <cwpmenu.choices.note>這一頁的事要你決定，出廠值都和以前一樣。採購：花的是打 !買 的人自己的錢，不夠才用船隊帳戶，每次都會先問。開刀：先問比較安心，但沒回答就不開，傷勢可能惡化。接線：省你的時間，但線是直直拉過去的，而且只接完全沒有線的裝置。</cwpmenu.choices.note>
+  <cwpmenu.cabinet>你打開或站在旁邊的櫃子</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>放這個</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>它放什麼？</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>不指定了</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>指定過的</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>放錯的</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>馬上生效；回答在聊天裡。要放幾種就打字：!櫃子 武器 彈藥。</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>馬上生效，不用按「套用」。</cwpmenu.cabinet.now>
 </infotexts>

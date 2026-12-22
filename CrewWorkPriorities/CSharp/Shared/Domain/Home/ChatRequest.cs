@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
         Status,
         /// <summary>"!說明 / !help": the commands, to that player.</summary>
         Help,
+        /// <summary>"!櫃子 / !cabinet [kinds | forget | list | wrong]": what the cabinet the player has open or stands at is for (2.25.0, Storage).</summary>
+        Cabinet,
     }
 
     /// <summary>One parsed chat command: the verb, the item words as typed, the count, and the bot it names (if any).</summary>
@@ -80,7 +82,7 @@ namespace CrewWorkPriorities
             ("制作", RequestVerb.Craft), ("說明", RequestVerb.Help), ("说明", RequestVerb.Help), ("幫助", RequestVerb.Help),
             ("帮助", RequestVerb.Help), ("狀態", RequestVerb.Status), ("状态", RequestVerb.Status), ("家裡", RequestVerb.Status),
             ("家里", RequestVerb.Status), ("取消", RequestVerb.Cancel), ("拿", RequestVerb.Bring), ("送", RequestVerb.Bring),
-            ("要", RequestVerb.Bring), ("做", RequestVerb.Craft), ("缺", RequestVerb.Need), ("?", RequestVerb.Help),
+            ("要", RequestVerb.Bring), ("櫃子", RequestVerb.Cabinet), ("柜子", RequestVerb.Cabinet), ("做", RequestVerb.Craft), ("缺", RequestVerb.Need), ("?", RequestVerb.Help),
         };
 
         /// <summary>The English verbs, matched as a whole word, case ignored.</summary>
@@ -89,6 +91,7 @@ namespace CrewWorkPriorities
             ("bring", RequestVerb.Bring), ("get", RequestVerb.Bring), ("fetch", RequestVerb.Bring), ("give", RequestVerb.Bring),
             ("craft", RequestVerb.Craft), ("make", RequestVerb.Craft), ("need", RequestVerb.Need), ("missing", RequestVerb.Need),
             ("cancel", RequestVerb.Cancel), ("status", RequestVerb.Status), ("home", RequestVerb.Status), ("help", RequestVerb.Help),
+            ("cabinet", RequestVerb.Cabinet), ("locker", RequestVerb.Cabinet),
         };
 
         /// <summary>

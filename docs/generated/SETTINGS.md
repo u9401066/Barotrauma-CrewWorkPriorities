@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-741 keys: Feature 299, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+745 keys: Feature 303, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -42,6 +42,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HandoverFixes leftgap>` | Value | 60 | 10–600 | now / 立即 | Time between "leaving it" lines (s) | 「我先放著」兩句至少隔幾秒 |  |
 | `<KnowingFixes stalehold>` | Value | 300 | 60–1800 | now / 立即 | Keep last seen (s) | 保留最後看到的多久（秒） |  |
 | `<MachineFixes orderask>` | Feature | true |  | now / 立即 | Ask before leaving an order | 照命令時問玩家 | orderask：人命或船的工作快要沒人做，而唯一走得開的 bot 正在照玩家命令時，那個 bot 問下命令的玩家要不要去（只問，絕不改命令 |
+| `<BoardFixes idlewalk>` | Feature | true |  | now / 立即 | Idle crew walk further for chores | 閒著時遠的雜事也去做 | idlewalk="true"（功能開關，立即生效）：閒著的 bot 走路不花代價到讓雜事變成不值得：走 3 分鐘以內的保養和雜事都接， 更近的人、更值得的事照樣優先，有危險的照樣不去。 |
 | `<CrewWorkPriorities disableunlisted>` | Value | true |  | now / 立即 | Turn off unlisted jobs | 沒列出的工作關掉 |  |
 | `<CrewWorkPriorities toppriority>` | Value | 59 | 10–? | now / 立即 | Top job priority | 最高工作優先度 |  |
 | `<CrewWorkPriorities step>` | Value | 3 | 0.5–20 | now / 立即 | Priority step | 工作之間的優先度間隔 |  |
@@ -518,6 +519,9 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes stationpatient>` | Feature | true |  | now / 立即 | Station patients get a medic or a reason | 哨站傷患有醫官或理由 | stationpatient="true"（12-18 遊戲紀錄 §3.1 8S-2）：哨站傷患有醫官或理由：在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因 |
 | `<HomeFixes powersense>` | Feature | true |  | now / 立即 | Station power advice | 哨站用電夠不夠和怎麼補 | powersense="true"（12-21 遊戲紀錄）：哨站用電夠不夠和怎麼補：停靠時每 5 秒讀一次哨站的電網：發電機和反應爐最多能供多少、設備用多少（電池充電另外算）、燃料還能撐多久， 判斷是 沒燃料／不夠／電過不來／充電太快／沒接線／停著／夠，並照順序說怎麼補：燃料（誰去了或缺什麼）、修理、接線、繞過電池，… |
 | `<HomeFixes household>` | Feature | true |  | now / 立即 | Household list | 家務清單 | household="true"：家務清單：「!狀態」（!status）和 cwp_home 最後多一張清單：用電、氧氣、燃料、進水、壞掉的設備、空罐，照要緊的程度排，每件寫誰做：船員在做／排隊／要你決定，和怎麼做 |
+| `<StockFixes assign>` | Feature | true |  | now / 立即 | Cabinets set by players | 玩家指定櫃子放什麼 | assign="true"：玩家指定櫃子放什麼。 |
+| `<StockFixes armorykey>` | Feature | true |  | now / 立即 | Weapons: key holders first | 軍械先找有鑰匙的人收 | armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收 |
+| `<HomeFixes outposthands>` | Feature | true |  | now / 立即 | Back aboard when there is work | 船上有事就從據點派人回去 | outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時， 閒著的 bot 回船去做（最多到兩個人在船上 |
 | `<HomeFixes requests>` | Feature | true |  | now / 立即 | Player item requests | 玩家喊話要東西 | requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他 （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊） |
 | `<HomeFixes fabhelp>` | Feature | true |  | now / 立即 | Bring missing fabricator materials | 加工台缺料送過去 | fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時） |
 | `<HomeFixes widthfold>` | Feature | true |  | now / 立即 | Read full-width chat commands | 聊天指令全形轉半形 | widthfold：聊天指令自己把全形字母、數字、標點（U+FF01–U+FF5E）和全形空白轉成半形。 |

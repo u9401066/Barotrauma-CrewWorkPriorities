@@ -22,6 +22,10 @@ namespace CrewWorkPriorities
             public double Until;
             /// <summary>The bots that may open a cabinet with room for it (entity ids).</summary>
             public readonly HashSet<int> Bots = new HashSet<int>();
+            /// <summary>2.25.0: of them, those that may open one where the kind belongs (<see cref="KeyFirst"/>).</summary>
+            public readonly HashSet<int> Keyed = new HashSet<int>();
+            /// <summary>2.25.0: since when only those are asked (NaN: everybody is).</summary>
+            public double KeyedSince = double.NaN;
             /// <summary>Not a cabinet question (a refill shelf, cold storage, a crate that holds the kind): any bot is asked.</summary>
             public bool Anyone;
         }
@@ -50,14 +54,51 @@ namespace CrewWorkPriorities
             }
             o.Until = now + OpenersFor;
             o.Bots.Clear();
+            o.Keyed.Clear();
             EnsureMap(now);
             foreach (var place in PlacesOf(item, null, HomeScope.Origin(item, quiet: true)))
             {
-                foreach (var cabinet in WithRoom(item, place)) { AddOpeners(cabinet, o.Bots); }
+                foreach (var cabinet in WithRoom(item, place))
+                {
+                    AddOpeners(cabinet, o.Bots);
+                    if (Belongs(cabinet, item)) { AddOpeners(cabinet, o.Keyed); }
+                }
             }
+            KeyFirst(item, o, now);
+            WarnFew(item, HomeScope.PlaceOf(item.Submarine));
             // Nobody by the cabinets: one full search says why (and may know another way: a shelf that refills it, a crate).
             o.Anyone = o.Bots.Count == 0 && SampleBot() is Character sample && ContainerFor(sample, item) != null;
             return o;
+        }
+
+        /// <summary>How long only the key holders are asked, and how long everybody is after that (game seconds).</summary>
+        private const double KeyedFor = 180.0, EverybodyFor = 600.0;
+
+        /// <summary>
+        /// 2.25.0 (&lt;StockFixes armorykey&gt;; play 12-22: guns lay on the floor or went into any open cabinet, the armory's being
+        /// locked for who found them): weapons, ammunition and explosives go to the bots that can open a cabinet where they
+        /// belong. None of them came for three minutes: whoever can open another cabinet that takes them (the weapon zone's
+        /// first, <see cref="HomeFor"/>'s order), for ten; then the key holders again.
+        /// </summary>
+        private static void KeyFirst(Item item, Openers o, double now)
+        {
+            if (!Fixes.ArmoryKey.On || KindZone(KindOf(item.Prefab)) != Zone.Armory || o.Keyed.Count == 0 || o.Keyed.Count == o.Bots.Count)
+            {
+                o.KeyedSince = double.NaN;
+                return;
+            }
+            if (double.IsNaN(o.KeyedSince) || now - o.KeyedSince > KeyedFor + EverybodyFor) { o.KeyedSince = now; }
+            if (now - o.KeyedSince > KeyedFor) { return; }
+            o.Bots.IntersectWith(o.Keyed);
+        }
+
+        /// <summary>The thing belongs in this cabinet: set for it by a player, its kind's main one, or in its kind's zone.</summary>
+        private static bool Belongs(Item cabinet, Item item)
+        {
+            if (!boxes.TryGetValue(cabinet, out var box)) { return false; }
+            var kind = KindOf(item.Prefab);
+            var set = AssignedFor(box, kind);
+            return set == Assigned.ForThis || (set == Assigned.No && (box.Zone == KindZone(kind) || cabinet.HasTag(HomeTag(kind))));
         }
 
         /// <summary>The fixed cabinets of a place that take the thing by their rules and have room for it (as <see cref="CauseOf"/> counts them).</summary>
@@ -82,9 +123,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>One of our bots at home that may open the cabinet.</summary>
+        /// <summary>One of our bots at home (2.25.0: or ashore at the outpost we are docked to) that may open the cabinet.</summary>
         private static bool Opens(Character c, Item cabinet) =>
-            !c.Removed && !c.IsDead && Config.IsManagedBot(c) && HomeScope.IsHome(c.Submarine) && cabinet.HasAccess(c);
+            !c.Removed && !c.IsDead && Config.IsManagedBot(c) && (HomeScope.IsHome(c.Submarine) || (Fixes.OutpostHands.On && c.Submarine != null && WorldState.IsAvailable(c))) &&
+            cabinet.HasAccess(c);
 
         /// <summary>Some bot of ours may open the cabinet.</summary>
         private static bool AnyoneOpens(Item cabinet)
@@ -110,10 +152,27 @@ namespace CrewWorkPriorities
         private static void SayLocked(Item sample, HomePlace place, double hold)
         {
             if (!lockedSaid.Add((sample.Prefab, place))) { return; }
-            var names = WithRoom(sample, place).Select(c => $"{c.Name} @ {HullName(c.CurrentHull)}（{WhyLocked(c)}）").Distinct().ToList();
+            var cabinets = WithRoom(sample, place).ToList();
+            TellLocked(sample, cabinets.OrderByDescending(c => Belongs(c, sample)).FirstOrDefault());
+            var names = cabinets.Select(c => $"{c.Name} @ {HullName(c.CurrentHull)}（{WhyLocked(c)}）").Distinct().ToList();
             Log.Key(LogArea.Logistics, $"[CWP 收納] {HomeScope.PlaceName(place)}有空位放 {sample.Name} 的櫃子，沒有一個 bot 打得開：{string.Join("、", names.Take(3))}{(names.Count > 3 ? $" 等 {names.Count} 個" : "")}" +
                 $" → 讓船員能開它，或騰出別的櫃子；先不派人收（{hold / 60:0} 分鐘後或打得開時再看）", Color.Orange);
         }
+
+        /// <summary>
+        /// 2.25.0: the crew says it too (F3 is not everybody's), once per cabinet and round: which one a player would have to open or
+        /// free up, and what waits for it.
+        /// </summary>
+        private static void TellLocked(Item sample, Item cabinet)
+        {
+            if (cabinet == null || !lockedTold.Add(cabinet)) { return; }
+            Speech.Say(Speech.Anyone(c => HomeScope.SpeaksFor(c, cabinet.Submarine)), Talk.Report, Topic.Tidy,
+                Lines.Get("storage.locked", "[cabinet]（[room]）我們沒有人打得開，[item]沒地方放。", ("cabinet", cabinet.Name), ("room", HullName(cabinet.CurrentHull)), ("item", sample.Name)),
+                $"cwpstoragelocked{cabinet.ID}", 600f, crew: true);
+        }
+
+        /// <summary>The locked cabinets the crew has named this round.</summary>
+        private static readonly HashSet<Item> lockedTold = new HashSet<Item>();
 
         /// <summary>Why a bot may not open it: told to leave it alone, or it asks for a card or can't be used.</summary>
         private static string WhyLocked(Item cabinet) =>
@@ -135,6 +194,8 @@ namespace CrewWorkPriorities
         {
             openers.Clear();
             lockedSaid.Clear();
+            lockedTold.Clear();
+            ResetReach();
         }
     }
 }

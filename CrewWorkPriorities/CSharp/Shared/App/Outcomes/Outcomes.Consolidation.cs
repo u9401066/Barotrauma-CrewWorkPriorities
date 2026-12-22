@@ -42,12 +42,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The 2.22.10 RESULT fields (§10.2): " recalls=n recall_back=n recall_missing=n recall_left=n recall_unknown=n
-        /// timers_peak=n why_none=n invariant_fail=n dock_scoped=n".
+        /// timers_peak=n why_none=n invariant_fail=n dock_scoped=n"; 2.25.0: " idle=n idle_open=n idle_rest=n" (percent of the crew's time).
         /// </summary>
         internal static string ConsolidationResultFields() =>
             string.Format(CultureInfo.InvariantCulture, " recalls={0} recall_back={1} recall_missing={2} recall_left={3} recall_unknown={4}"
-                + " timers_peak={5} why_none={6} invariant_fail={7} dock_scoped={8}",
+                + " timers_peak={5} why_none={6} invariant_fail={7} dock_scoped={8} idle={9} idle_open={10} idle_rest={11}",
                 Departure.Recalls, Departure.RecallBack, Departure.RecallMissing, Departure.RecallLeft, Departure.RecallUnknown,
-                Cadence.Peak, WhyWords.NoneSpoken, WorkBoard.InvariantFailures, WorkBoard.DockScoped);
+                Cadence.Peak, WhyWords.NoneSpoken, WorkBoard.InvariantFailures, WorkBoard.DockScoped,
+                IdleWatch.IdleShare, IdleWatch.OpenShare, IdleWatch.PurposeShare);
     }
 }

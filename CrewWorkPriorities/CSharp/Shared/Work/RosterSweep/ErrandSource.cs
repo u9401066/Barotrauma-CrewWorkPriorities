@@ -113,5 +113,7 @@ namespace CrewWorkPriorities
         StationRetreat = 52,
         /// <summary>2.23.0 (K2): dragging the downed aboard in that withdrawal (a BoardJob, StationDefence).</summary>
         StationWounded = 53,
+        /// <summary>2.25.0 (W3): going back aboard from an outpost because work waits there (OutpostHands; a BoardJob).</summary>
+        BackAboard = 60,
     }
 }

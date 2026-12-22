@@ -1265,4 +1265,12 @@
   <cwp.section.consent>Consent to surgery</cwp.section.consent>
   <cwp.tab.choices>Your call</cwp.tab.choices>
   <cwp.choice.lie>By the bed</cwp.choice.lie>
+  <cwp.setting.stockfixes.assign>Cabinets set by players</cwp.setting.stockfixes.assign>
+  <cwp.setting.stockfixes.assign.desc>Open a cabinet and type "!cabinet weapons" (or use the row at the top of this tab): it is for those kinds first, everything else goes there last and is carried out when there is time. "!cabinet" says what it is for, "!cabinet forget" undoes it, "!cabinet list" and "!cabinet wrong" show the cabinets set and what lies in the wrong place. Kept with the sub. Off: the command is ordinary chat.</cwp.setting.stockfixes.assign.desc>
+  <cwp.setting.stockfixes.armorykey>Weapons: key holders first</cwp.setting.stockfixes.armorykey>
+  <cwp.setting.stockfixes.armorykey.desc>Weapons, ammunition and explosives lying about are put away by someone who can open the armory's cabinets; if nobody comes for three minutes, whoever can open another cabinet does it. Weapons and ammunition go where the most armed crew can open the cabinet, when tier and label are equal. Off: whoever can open any cabinet that takes them.</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.boardfixes.idlewalk>Idle crew walk further for chores</cwp.setting.boardfixes.idlewalk>
+  <cwp.setting.boardfixes.idlewalk.desc>An idle bot takes a chore up to three minutes' walk away; someone nearer or a better job still comes first. Off: a chore is left lying when the walk costs more than it is worth (about 30 seconds for the smallest).</cwp.setting.boardfixes.idlewalk.desc>
+  <cwp.setting.homefixes.outposthands>Back aboard when there is work</cwp.setting.homefixes.outposthands>
+  <cwp.setting.homefixes.outposthands.desc>Docked at someone else's outpost with the crew ashore and work waiting on the sub, up to two idle bots go back aboard. Off: they stay ashore until the departure recall.</cwp.setting.homefixes.outposthands.desc>
 </infotexts>

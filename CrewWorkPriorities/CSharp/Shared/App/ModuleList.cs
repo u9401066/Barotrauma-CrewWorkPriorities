@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
             // the phase-4 chain, App/Wiring.cs; the mirrors are stepped by their features' writes).
             RecoveryBook.Register(),
             Mirrors.Register(),
+            // 2.25.0 (W3): how much of the crew's time is idle, and why (read only).
+            IdleWatch.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
@@ -168,6 +170,7 @@ namespace CrewWorkPriorities
             Passengers.Register(),
             Readiness.Register(),
             Departure.Register(),
+            OutpostHands.Register(),
             HelmWatch.Register(),
             BattleDoors.Register(),
 

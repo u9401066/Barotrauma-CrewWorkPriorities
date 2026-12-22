@@ -68,8 +68,9 @@ namespace CrewWorkPriorities
             bot != null && player != null && bot.CurrentHull != null && bot.CurrentHull == player.CurrentHull;
 
         /// <summary>The help, privately: the commands in both languages, the ways to name a bot.</summary>
-        private static string HelpText() => Lines.Get("request.help",
+        private static string HelpText() => Storage.Then(Lines.Get("request.help",
             "指令（前面加 ! 或 ！）：!拿 <東西> [數量]、!做 <東西> [數量]、!缺 [產品]（站在加工台前）、!取消、!狀態、!說明。" +
-            "指名：!Brady 拿 鋼 5、!拿 鋼 5 @Brady、Brady; 拿 鋼。英文也可以：!bring steel 5、!craft、!need、!cancel、!status、!help。") + DecisionHelp();
+            "指名：!Brady 拿 鋼 5、!拿 鋼 5 @Brady、Brady; 拿 鋼。英文也可以：!bring steel 5、!craft、!need、!cancel、!status、!help。"),
+            Fixes.CabinetAssign.On ? Lines.Get("request.help.cabinet", "櫃子：打開它，說 !櫃子 武器（!cabinet weapons）就只放武器；!櫃子 看它現在放什麼。") : "") + DecisionHelp();
     }
 }

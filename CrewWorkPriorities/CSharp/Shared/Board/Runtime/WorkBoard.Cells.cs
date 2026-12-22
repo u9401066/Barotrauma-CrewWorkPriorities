@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             for (int i = 0; i < pending.Count; i++)
             {
                 var p = pending[i];
-                var cell = offerCells[i];
+                var cell = IdleCell(p.Bot, offer, offerCells[i], p.Appraisal.Seconds);
                 cells[(p.Bot.ID, key)] = cell;
                 if (cell.Block != null || float.IsNegativeInfinity(cell.Total)) { continue; }
                 float personal = 0f;

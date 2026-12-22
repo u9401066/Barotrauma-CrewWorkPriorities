@@ -40,4 +40,5 @@
   <cwpline.request.status>家里：[mode]；待办：[backlog]；你的要求：[n] 件。</cwpline.request.status>
   <cwpline.request.store>站点有卖 [item]。</cwpline.request.store>
   <cwpline.request.unknown>找不到「[query]」这个东西。</cwpline.request.unknown>
+  <cwpline.request.help.cabinet>柜子：打开它，说 !柜子 武器（!cabinet weapons）就只放武器；!柜子 看它现在放什么。</cwpline.request.help.cabinet>
 </infotexts>

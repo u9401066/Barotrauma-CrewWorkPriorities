@@ -90,4 +90,12 @@
   <cwpmenu.bind.nosend>LuaCs networking has no method to send messages</cwpmenu.bind.nosend>
   <cwpmenu.bind.exception>binding failed: [why]</cwpmenu.bind.exception>
   <cwpmenu.choices.note>These are your decisions; as shipped everything stays as it was. Buying: the money of whoever types !buy goes first, then the crew bank, and you are asked every time. Surgery: being asked is safer for you, but no answer means no operation and the injury may get worse. Wiring: saves you time, but the wire runs straight, and only devices without any wire are done.</cwpmenu.choices.note>
+  <cwpmenu.cabinet>The cabinet you have open or stand next to</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>Is for this</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>What is it for?</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>Forget it</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>Cabinets set</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>Misplaced</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>Takes effect at once; the answer comes in chat. For several kinds type it: !cabinet weapons ammo.</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>Takes effect at once; no need to press Apply.</cwpmenu.cabinet.now>
 </infotexts>
