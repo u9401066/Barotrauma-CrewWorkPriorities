@@ -42,7 +42,8 @@ namespace CrewWorkPriorities
             for (int n = 0; n < list.Count && looked < GatherBudget; n++)
             {
                 var from = list[(gatherCursor + n) % list.Count];
-                if (from.Item.HasTag(SecureTag) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
+                // 2.25.0: a locked cabinet is left as it is, unless the players set it (then what isn't meant for it comes out).
+                if ((from.Item.HasTag(SecureTag) && !IsAssigned(from.Item)) || !from.Item.HasAccess(character) || !from.Item.IsInteractable(character)) { continue; }
                 var seen = new HashSet<ItemPrefab>();
                 foreach (var item in from.Container.Inventory.AllItems.ToList())
                 {
@@ -79,6 +80,8 @@ namespace CrewWorkPriorities
             // 2.22.7 (12-18, S7-3, <StockFixes shelfswap>): a shelf's last free slot stays free for the next spent one.
             if (LastShelfSlot(item, target.Box.Item)) { return null; }
             var here = list.FirstOrDefault(c => c.Box == from);
+            // 2.25.0: a player's cabinet gets what is put away from now on; what lies in the cabinet labelled for it stays there.
+            if (here.Box != null && here.Tier != SetForOthers && here.Label >= 2 && AssignedFor(target.Box, KindOf(item.Prefab)) == Assigned.ForThis) { return null; }
             int hereTier = here.Box == null ? 7 : here.Tier;
             int hereSame = here.Box == null ? StackOf(item) : here.Same;
             if (!Worth(hereTier, hereSame, target.Tier, target.Same)) { return null; }
@@ -94,6 +97,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Worth(int hereTier, int hereSame, int toTier, int toSame)
         {
+            // 2.25.0: out of a cabinet the players set for other things, to any cabinet that isn't.
+            if (hereTier == SetForOthers) { return toTier <= 5; }
             if (toTier < hereTier && toTier <= 2) { return true; }
             if (toTier == 3 && hereTier >= 5) { return true; }
             return toTier == 2 && hereTier == 2 && toSame > hereSame;

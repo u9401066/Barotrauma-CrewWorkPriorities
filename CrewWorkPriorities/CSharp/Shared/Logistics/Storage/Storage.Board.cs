@@ -35,13 +35,19 @@ namespace CrewWorkPriorities
             FindSales(now);
             if (moves.Count == 0) { return; }
             DropStale(now);
+            // 2.25.0 (play 12-22: 226 grants, 61 moves done): none beyond the moves at once, nor one that has no room any more.
+            if (Running(null) >= MaxMoves) { return; }
             foreach (var m in moves)
             {
-                if (m.Bot != null || m.Item.Removed) { continue; }
+                if (m.Bot != null || m.Item.Removed || !StillFits(m)) { continue; }
                 m.Job.Offer = BoardJobs.ChoreOffer(m.Item.ID, Source, m.Job.Offer.Label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, m.From.Item.CurrentHull);
                 BoardJobs.Publish(m.Job);
             }
         }
+
+        /// <summary>The move can still be made: the thing where it was found, and room where it goes.</summary>
+        private static bool StillFits(Move m) =>
+            (m.Item.Container == m.From.Item || m.Item.RootContainer == m.From.Item) && !m.To.Item.Removed && m.To.Container?.Inventory?.CanBePut(m.Item) == true;
 
         /// <summary>Moves under way (by <paramref name="bot"/>; null: by anyone).</summary>
         private static int Running(Character bot)
@@ -68,6 +74,7 @@ namespace CrewWorkPriorities
                 Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) && !move.Item.Removed)),
                 Closed = (bot, cause, why) => Closed(move, bot, cause, why),
                 Group = Group,
+                AtOnce = MaxMoves,
             };
             moves.Add(job);
         }
@@ -143,6 +150,8 @@ namespace CrewWorkPriorities
             if (bot.CurrentHull == null || !HomeScope.IsHome(bot.Submarine) || HomeScope.PlaceOf(bot.Submarine) != m.From.Place) { return Appraisal.Blocked("不在這個家"); }
             if (bot.Inventory is not CharacterInventory inv || !HasFreeSlot(inv)) { return Appraisal.Blocked("口袋滿了"); }
             if (!m.From.Item.HasAccess(bot)) { return Appraisal.Blocked("打不開這個櫃子"); }
+            // 2.25.0: found by a bot with the key, granted to one without it (12-22: magazines for the locked cabinet, given up twice).
+            if (!m.To.Item.HasAccess(bot) || Unreachable(bot, m.To.Item)) { return Appraisal.Blocked("打不開或走不到要放的櫃子"); }
             return BoardJobs.ChoreAppraisal(bot, m.From.Item.CurrentHull, Weights.Default.DefaultWork, WorkClass.Chore, m.Item.ID);
         }
 

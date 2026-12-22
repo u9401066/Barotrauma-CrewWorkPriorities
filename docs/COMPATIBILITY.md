@@ -198,7 +198,7 @@ the same way:
 - **Storage zones** come from room names, cabinet labels and the devices in each room (medical, engineering, command,
   ways out, armory, cargo). The console line `[CWP 收納] 分區：…` at round start shows how the sub was zoned;
   `cwp_storage` lists every cabinet. Each kind of stock gets one main cabinet per place (a `cwphome:` tag saved with the
-  sub; `cwp_storage home` changes it), and one plain cabinet by the workshop is the empties bin (`<Empties bin>`).
+  sub; a player's `!cabinet weapons` at the open cabinet or `cwp_storage home` changes it), and one plain cabinet by the workshop is the empties bin (`<Empties bin>`).
 - **Turrets** are scanned with their periscopes or controllers, loaders and firing arcs (re-scanned every 10 s); the
   watch and battle stations use whatever the sub has.
 - **Ways out**: doors and hatches to the sea, docking ports that aren't docked, moonpools and open shafts.

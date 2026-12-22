@@ -3611,8 +3611,11 @@
          F3：[CWP 守站] …；回合報告「守站：…」；[CWP RESULT] station_alerts alert_to_armed_s dwellers_lost crew_lost_station；自檢「守站 (a)(b)」。false＝原版的戰鬥和 2.22 的登艦反應。
        2.23.0（只看不改，預設開）：responseorder="true"：應變順序自檢（I13）：人命 → 入侵者 → 火 → 破洞進水 → 反應爐和氧氣 → 電力 → 可以等的傷患 → 巢穴 →
          故障的裝置 → 庫存和燃料 → 髒污 → 空罐和收拾；停靠在家時，前面的事等了 30 秒以上，卻有空得出來的 bot 在做後面、工作板自己也算得比較低的事，就用紅字寫出兩件事和那個人（[CWP RESULT] order_inversions）。
-         false＝不檢查。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" />
+         false＝不檢查。
+       2.25.0（新行為，預設開）：outposthands="true"：停在別人的據點、船上能做事的不到兩個人、船上有工作超過 20 秒沒人做時，
+         閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。自己的哨站不用這一項（那裡本來就兩邊都做）。
+         F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3657,8 +3660,19 @@
          bot 口袋裡的不收；帶著箱子時有警報、命令或別的急事，箱子放在附近乾燥、不擋門和梯子的地方，記著，有空的人再接手，放完東西還箱子的路上也一樣
          （10 分鐘沒人接、或做不成，就把箱裡的和箱子送回原處一次，之後照平常一件一件搬）。只拿 bot 的識別證打得開的櫃子裡的。
          安全拆解的規則照舊：機器裡只能有這一批的東西，每件啟動前再看一次，有人在用機器就等；玩家碰過的用完空罐不拆。沒有空箱子就照樣一趟一件；留一個空貨箱不拿去拆。
-         F3「[CWP 回收] 大批搬運：…」寫估計和實際每件幾秒；結算行「大批搬運」。false＝2.22.10（一趟一件）。 -->
-  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" />
+         F3「[CWP 回收] 大批搬運：…」寫估計和實際每件幾秒；結算行「大批搬運」。false＝2.22.10（一趟一件）。
+       2.25.0（新行為，預設開）：assign="true"：玩家指定櫃子放什麼。打開櫃子（或站在它旁邊，旁邊只有這一個）打字：
+         「!櫃子 武器」（可以寫幾種：武器、彈藥、炸藥、軍械＝三種都是、藥品、醫療器材、醫療＝兩種都是、潛水、燃料棒、電池、工具、焊接燃料、原料、戰利品、食物、零件、其他；
+         英文 !cabinet weapons ammo）；「!櫃子」看它放什麼、裡面哪些放錯了；「!櫃子 忘掉」取消；「!櫃子 清單」看指定過的；「!櫃子 放錯」看全船放錯的。
+         設定視窗「物流與母港」最上面有同樣的一列。指定的種類先放這個櫃子（同一種可以指定好幾個櫃子），別的種類最後才放、有空時由原來的歸位搬走；
+         已經在自己專用櫃裡的不搬。裡面以前玩家放的、不屬於它的東西也可以搬；之後你再放進去的照舊不動。記號就是 cwp_storage home 的
+         cwphome:<類別> 和 cwphomeset，跟著船存檔。砲彈有自己的架子，不在這裡管。F3：「[CWP 收納] 玩家指定：…」，回合的收納那行有「玩家指定的櫃子 N；還放錯的 N 件」。
+         false＝2.23.0（這個指令只是普通聊天；cwp_storage home 只是指定主櫃）。
+       2.25.0：armorykey="true"：地上的武器、彈藥、炸藥先由打得開該放的櫃子（指定的、主櫃、軍械區的）的 bot 收；3 分鐘沒人來，才讓打得開別的櫃子的人收
+         （10 分鐘，軍械區的優先）。沒有一個 bot 打得開時，無線電說一次是哪個櫃子（每個櫃子每回合一次）。
+         武器和彈藥收進櫃子時，同一級、標籤一樣合的櫃子裡選最多會用槍的人打得開的（平時大家帶手槍，敵人來才去拿步槍）；有空位的軍械櫃
+         一半以上的人都打不開時，無線電說一次是哪個。原版把很多槍的標籤指定給上鎖的櫃子，標籤還是先看；要放別的櫃子就指定（!櫃子 武器）。false＝誰打得開任何一個放得下的櫃子就誰收。 -->
+  <StockFixes ledger="true" persist="true" advisebuy="true" storage="true" noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true" surgical="true" homelist="true" bulkhaul="true" bulkmin="6" triphours="1" keeptrips="200" assign="true" armorykey="true" />
 
   <!-- 代為採購（2.23.0，設定視窗「你決定」分頁；出廠值 off＝和以前一樣只建議、不買）。
        mode="ask"：停靠在有商店的地方（含有商店的自己哨站）時，庫存帳裡家裡補不到、這裡買得到的東西列成清單，每次停靠問一次（船員說一句，完整清單私訊給能花錢的人）。
@@ -3704,8 +3718,11 @@
        2.22.8：dockhulls="true"（12-18 遊戲紀錄 §3.1 8S-3）：港口通道房間不撞號：停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。false＝只用房間號碼分。
        2.22.10：dockscope="true"（功能開關，立即生效）：停靠在自家哨站且船上平靜時，船上的保養和雜事先給船上的 bot 競標，站內的 bot 不跟著搶；
          船上的人都做不了（走不到、沒工具、太遠）時站內的人照樣競標，工作不會因此沒人做。F3 每回合一行「停靠在自家哨站且平靜：船上的雜事先給船上的人」，
-         RESULT 的 dock_scoped 是本回合被排除的競標次數。false＝原版（沒有這個行為：不限定誰競標，通過空閒測試的每個 bot 都競標，和 2.22.9 一樣）。 -->
-  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" dockscope="true" />
+         RESULT 的 dock_scoped 是本回合被排除的競標次數。false＝原版（沒有這個行為：不限定誰競標，通過空閒測試的每個 bot 都競標，和 2.22.9 一樣）。
+       2.25.0：idlewalk="true"（功能開關，立即生效）：閒著的 bot 走路不花代價到讓雜事變成不值得：走 3 分鐘以內的保養和雜事都接，
+         更近的人、更值得的事照樣優先，有危險的照樣不去。以前最小的雜事（3 分）走超過 30 秒就沒人做，12-22 那場半數的人閒著、工程艙卻一直沒人掃。
+         false＝2.23.0（走路每秒扣 0.1 分，扣到零就放著）。回合結束那行「閒置」把時間分成：沒有事可做、有事沒人接（原因、放著的是什麼）、刻意待著。 -->
+  <BoardFixes record="false" jobswave2="true" solvemax="5" pathsperframe="2" fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true" dockscope="true" idlewalk="true" />
 
   <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
        2.22.9：已退役、一律開（設定檔裡的值會被忽略，伺服器啟動時說一次）：damage；文中它們的說明只是行為說明，「false＝…」已不適用；labels 是功能開關：false＝原版（沒有這個行為）。

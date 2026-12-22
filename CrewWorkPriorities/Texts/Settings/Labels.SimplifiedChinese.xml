@@ -1281,4 +1281,12 @@
   <cwp.section.consent>开刀同意</cwp.section.consent>
   <cwp.tab.choices>你决定</cwp.tab.choices>
   <cwp.choice.lie>到床边就开</cwp.choice.lie>
+  <cwp.setting.stockfixes.assign>玩家指定柜子放什么</cwp.setting.stockfixes.assign>
+  <cwp.setting.stockfixes.assign.desc>打开柜子，打字“!柜子 武器”（或用这一页最上面那一行）：这些东西先放这里，别的东西最后才放、有空就搬走。“!柜子”看它放什么，“!柜子 忘掉”取消，“!柜子 清单”“!柜子 放错”看指定过的柜子和放错地方的东西。跟着船存档。关：这个指令只是普通聊天。</cwp.setting.stockfixes.assign.desc>
+  <cwp.setting.stockfixes.armorykey>军械先找有钥匙的人收</cwp.setting.stockfixes.armorykey>
+  <cwp.setting.stockfixes.armorykey.desc>地上的武器、弹药、炸药先由打得开军械柜的人收；三分钟没人来，才让打得开别的柜子的人收。武器和弹药在一样合适的柜子里选最多人打得开的。关：谁打得开任何一个放得下的柜子就谁收。</cwp.setting.stockfixes.armorykey.desc>
+  <cwp.setting.boardfixes.idlewalk>闲着时远的杂事也去做</cwp.setting.boardfixes.idlewalk>
+  <cwp.setting.boardfixes.idlewalk.desc>闲着的 bot 连走三分钟以内的杂事也接；更近的人、更要紧的事还是先。关：走过去的代价比那件事的价值高就放着（最小的杂事约 30 秒）。</cwp.setting.boardfixes.idlewalk.desc>
+  <cwp.setting.homefixes.outposthands>船上有事就从据点派人回去</cwp.setting.homefixes.outposthands>
+  <cwp.setting.homefixes.outposthands.desc>停在别人的据点、船员都在岸上、船上却有事没人做时，最多两个闲着的 bot 回船。关：等出港召回才回来。</cwp.setting.homefixes.outposthands.desc>
 </infotexts>

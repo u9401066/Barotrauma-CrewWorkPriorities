@@ -118,7 +118,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool General(Item cabinet)
         {
-            if (cabinet == null || cabinet.Removed || Restricted.Any(cabinet.HasTag)) { return false; }
+            // 2.25.0: nor one the players set for something.
+            if (cabinet == null || cabinet.Removed || Restricted.Any(cabinet.HasTag) || Storage.IsAssigned(cabinet)) { return false; }
             var c = cabinet.GetComponent<ItemContainer>();
             return c?.Inventory != null && c.Capacity >= 4 && !c.HideItems && (!Fixes.EmptyBinSmall.On || TakesSmall(cabinet));
         }

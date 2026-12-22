@@ -115,5 +115,7 @@ namespace CrewWorkPriorities
         StationWounded = 53,
         /// <summary>2.25.0 (W1): loading a heavy weapon in its cabinet (a BoardJob, Armory).</summary>
         RackLoad = 54,
+        /// <summary>2.25.0 (W3): going back aboard from an outpost because work waits there (OutpostHands; a BoardJob).</summary>
+        BackAboard = 60,
     }
 }

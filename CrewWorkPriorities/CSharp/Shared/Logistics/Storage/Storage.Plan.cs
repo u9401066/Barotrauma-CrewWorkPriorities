@@ -56,14 +56,16 @@ namespace CrewWorkPriorities
             plan = new Plan { Place = place, Kind = kind, Zone = KindZone(kind), RetryAt = now + PlanRetry };
             plan.Anchor = ZoneAnchor(place, plan.Zone);
             var tag = HomeTag(kind);
-            var tagged = boxes.Values.Where(b => b.Place == place && !b.Mobile && b.Item.HasTag(tag)).OrderBy(b => b.Item.ID).ToList();
+            var tagged = boxes.Values.Where(b => b.Place == place && !b.Mobile && b.Item.HasTag(tag))
+                .OrderByDescending(b => AssignedFor(b, kind) == Assigned.ForThis).ThenBy(b => b.Item.ID).ToList();
             if (tagged.Count > 0)
             {
                 plan.Main = tagged[0];
                 plan.Why = "記在櫃子上";
-                // Two cabinets with one kind's tag (a copied sub, an old override): the first keeps it.
+                // Two cabinets with one kind's tag (a copied sub, an old override): the first keeps it. 2.25.0: players may set several.
                 foreach (var extra in tagged.Skip(1))
                 {
+                    if (AssignedFor(extra, kind) == Assigned.ForThis) { continue; }
                     extra.Item.RemoveTag(tag);
                     Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(place)}）有兩個，留 {Where(tagged[0])}，{Where(extra)} 不再是主櫃", Color.Orange);
                 }
@@ -98,7 +100,8 @@ namespace CrewWorkPriorities
                     if (samples.Count < 24 && KindOf(it.Prefab) == kind && samples.All(s => s.Prefab != it.Prefab)) { samples.Add(it); }
                 }
             }
-            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Item.Removed && samples.Any(s => Takes(b, s, zone))).ToList();
+            // 2.25.0: never one the players set for other things.
+            var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Item.Removed && AssignedFor(b, kind) != Assigned.ForOthers && samples.Any(s => Takes(b, s, zone))).ToList();
             if (takes.Count == 0) { return null; }
             int Votes(Box b) => samples.Count(s => s.IsContainerPreferred(b.Container, out bool defined, out bool secondary) && defined && !secondary);
             // 2.22.7 F1 (FIXPLAN-1218 S7-4, <StockFixes mainrepick>): a cabinet under its kind cap first, and the most usable
@@ -107,14 +110,14 @@ namespace CrewWorkPriorities
             int UnderCap(Box b) => repick && MainKinds(b) < KindCap(b) ? 1 : 0;
             int Room(Box b) => repick ? FreeSlots(b, null) : b.Container.Capacity;
             var labelled = takes.Select(b => (Box: b, Votes: Votes(b))).Where(p => p.Votes > 0)
-                .OrderByDescending(p => p.Box.Zone == zone).ThenByDescending(p => UnderCap(p.Box)).ThenByDescending(p => p.Votes).ThenByDescending(p => Room(p.Box))
+                .OrderByDescending(p => p.Box.Zone == zone).ThenByDescending(p => UnderCap(p.Box)).ThenByDescending(p => p.Votes).ThenByDescending(p => Reach(p.Box.Item, kind)).ThenByDescending(p => Room(p.Box))
                 .ThenByDescending(p => p.Box.Container.Capacity).ThenByDescending(p => p.Box.Near).ThenBy(p => p.Box.Item.ID).ToList();
             if (labelled.Count > 0)
             {
                 why = $"標籤：這類東西 {labelled[0].Votes} 種指定放這種櫃子";
                 return labelled[0].Box;
             }
-            var inZone = takes.Where(b => b.Zone == zone).OrderByDescending(UnderCap).ThenByDescending(Room).ThenByDescending(b => b.Container.Capacity)
+            var inZone = takes.Where(b => b.Zone == zone).OrderByDescending(UnderCap).ThenByDescending(b => Reach(b.Item, kind)).ThenByDescending(Room).ThenByDescending(b => b.Container.Capacity)
                 .ThenByDescending(b => b.Near).ThenBy(b => b.Item.ID).FirstOrDefault();
             if (inZone != null)
             {
@@ -146,6 +149,7 @@ namespace CrewWorkPriorities
             var c = box.Container;
             if (c == null || !c.CanBeContained(item) || !c.ShouldBeContained(item, out _)) { return false; }
             if (item.IsContainerPreferred(c, out bool defined, out _) || !defined || box.Item.HasTag(Tags.FallbackLocker)) { return true; }
+            if (AssignedFor(box, KindOf(item.Prefab)) == Assigned.ForThis) { return true; }
             var (deviceZone, _) = DeviceZone(box.Item);
             return deviceZone == Zone.None || deviceZone == zone;
         }
@@ -189,11 +193,17 @@ namespace CrewWorkPriorities
                 return $"[CWP] 找不到編號 {target} 的櫃子（cwp_storage 的清單有每個櫃子的編號；只能選船上或接上的自家哨站的櫃子）";
             }
             if (chosen.Mobile) { return $"[CWP] {chosen.Item.Name}#{id} 是貨箱，不能當主櫃"; }
-            foreach (var box in boxes.Values.Where(b => b.Place == chosen.Place && b != chosen && b.Item.HasTag(tag))) { box.Item.RemoveTag(tag); }
+            foreach (var box in boxes.Values.Where(b => b.Place == chosen.Place && b != chosen && b.Item.HasTag(tag)))
+            {
+                box.Item.RemoveTag(tag);
+                // 2.25.0: with its last kind gone it is no player's choice any more.
+                if (box.Item.HasTag(PlayerHomeTag) && MainKinds(box) == 0) { box.Item.RemoveTag(PlayerHomeTag); }
+            }
             if (!item.HasTag(tag)) { item.AddTag(tag); }
             // 2.22.1: a player's main cabinet: the surplus never takes from it (Harbor), saved with the sub like the kind's tag.
             if (!item.HasTag(PlayerHomeTag)) { item.AddTag(PlayerHomeTag); }
             plans.Remove((chosen.Place, kind));
+            LookAgain(Timing.TotalTime);
             Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）→ {Where(chosen)}（玩家指定）", Color.LightBlue);
             return $"[CWP] {KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）的主櫃改成 {Where(chosen)}";
         }

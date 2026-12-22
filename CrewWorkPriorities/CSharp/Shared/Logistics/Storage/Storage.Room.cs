@@ -315,7 +315,7 @@ namespace CrewWorkPriorities
         internal static string RoundLine()
         {
             // 2.22.7 F1 (FIXPLAN-1218 S7-1, S7-4): the "nowhere" causes, the memory's work and the main cabinets re-chosen.
-            string noPlace = NoPlaceRound() + MainsRound();
+            string noPlace = NoPlaceRound() + MainsRound() + MisplacedRound();
             if (moved == 0 && failedMoves == 0 && zonesFilled == 0 && linesPrinted == 0 && linesQuiet == 0 && noPlace.Length == 0) { return ""; }
             return $"收納：歸位 {moved}（充 {refills}、集中 {gathered}）、沒完成 {failedMoves}；滿了的區 {zonesFilled}（現在 {fullZones.Count}）、待售 {toSalePile}；" +
                 $"[CWP 收納] 行數 {linesPrinted}（重複省略 {linesQuiet}）{noPlace}";

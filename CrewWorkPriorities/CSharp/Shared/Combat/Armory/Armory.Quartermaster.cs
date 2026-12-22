@@ -107,7 +107,10 @@ namespace CrewWorkPriorities
             }
             string where = weapon.Container?.Name ?? weapon.CurrentHull?.DisplayName?.Value ?? "?";
             Log.Line($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}{(lease != null ? "（工作板）" : "")}", Color.LightGreen);
-            Speech.Say(keyholder, Talk.Report, Topic.Armory, $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！", $"cwphandover{bot.ID}", 30f);
+            // 2.25.0: one with a pistol is not told it has no gun.
+            string said = BestHeld(bot, arm, out _) == null ? $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！"
+                : Lines.Get("combat.sidearm.bring", "[name]，我去[where]拿把[item]給你帶著。", ("name", bot.Name), ("where", where), ("item", weapon.Name));
+            Speech.Say(keyholder, Talk.Report, Topic.Armory, said, $"cwphandover{bot.ID}", 30f);
             return handover;
         }
 

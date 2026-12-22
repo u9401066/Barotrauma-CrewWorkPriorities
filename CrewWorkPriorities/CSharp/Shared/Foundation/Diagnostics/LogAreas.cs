@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             void Put(LogArea area, params string[] list) { foreach (var s in list) { t[s] = area; } }
             // 2.22.4 (C0): 租約 (the lease mirror) and 狀態機 (the machine checks) with the board; 船況 stays in Comms (SubAlert's
             // lines; the ship mode's own lines use it too).
-            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作", "租約", "狀態機");
+            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "閒置", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作", "租約", "狀態機");
             // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis). 2.22.4 (C0): 損管舊路徑 (the old-path meter).
             Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力", "損管舊路徑",
                 // 2.22.5 (C0, SPEC-2.22.5 §4.4): 收尾 (recovery; an enemy vessel's checklist logs under Combat by its explicit area).
