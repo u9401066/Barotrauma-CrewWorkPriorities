@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A bot is on the way with this spare (no allocation: called per spare and machine).</summary>
-        private static bool SpareTaken(Barotrauma.Item item)
+        internal static bool SpareTaken(Barotrauma.Item item)
         {
             foreach (var machine in machines)
             {

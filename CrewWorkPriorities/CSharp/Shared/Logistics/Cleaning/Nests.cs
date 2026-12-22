@@ -58,8 +58,12 @@ namespace CrewWorkPriorities
             public AIObjectiveGuardNest Cover;
             /// <summary>Who last burned at it, and the seconds of flame so far (kept when a job ends, for the closing line).</summary>
             public Character By;
-            /// <summary>Seconds of flame.</summary>
+            /// <summary>Seconds of flame of the tries that ended.</summary>
             public float Flame;
+            /// <summary>Seconds of flame so far, the try under way included.</summary>
+            public float FlameNow => Flame + (Burn?.Flame ?? 0f);
+            /// <summary>Gone and said; kept until its burner has put the tool back.</summary>
+            public bool Gone;
             /// <summary>Why nobody burns it now ("" when somebody may).</summary>
             public string Stuck = "";
             /// <summary>Not tried again before (a try failed), how many tries failed, and why the last one did.</summary>
@@ -103,6 +107,7 @@ namespace CrewWorkPriorities
             burned = failed = 0;
             flameSeconds = 0f;
             ResetTools();
+            ResetFight();
             Household.Register("蟲巢", HouseOrder, HouseRowNow);
         }
 
@@ -152,6 +157,8 @@ namespace CrewWorkPriorities
                     nests.Add(nest = new Nest { Vent = vent, Hull = vent.CurrentHull });
                 }
                 nest.State = state;
+                // A new one in the same vent while the last burner still puts its tool away.
+                if (state.Infested) { nest.Gone = false; }
                 if (nest.Known || !Awareness.Seen(nest.Hull)) { continue; }
                 nest.Known = true;
                 nest.KnownAt = now;
@@ -162,8 +169,12 @@ namespace CrewWorkPriorities
                 var nest = nests[i];
                 bool here = !nest.Vent.Removed && HomeScope.IsHome(nest.Vent.Submarine);
                 if (here && nest.State.Infested) { continue; }
-                if (here && nest.Known) { GoneNow(nest); }
-                nests.RemoveAt(i);
+                if (here && nest.Known && !nest.Gone)
+                {
+                    nest.Gone = true;
+                    GoneNow(nest);
+                }
+                if (!here || (nest.Burner == null && nest.Guard == null)) { nests.RemoveAt(i); }
             }
         }
 
@@ -179,10 +190,10 @@ namespace CrewWorkPriorities
         {
             string room = Storage.HullName(nest.Hull);
             var who = nest.By;
-            Journal.Note(Tag, $"{room} 的蟲巢清掉了{(who != null ? $"（{who.Name} 燒的，火焰 {nest.Flame:0} 秒）" : "")}", always: true);
+            Journal.Note(Tag, $"{room} 的蟲巢清掉了{(who != null ? $"（{who.Name} 燒的，火焰 {nest.FlameNow:0} 秒）" : "")}", always: true);
             if (who == null || who.Removed) { return; }
             burned++;
-            flameSeconds += nest.Flame;
+            flameSeconds += nest.FlameNow;
             Speech.Say(who, Talk.Report, Topic.Damage, Lines.Get("nest.done", "[room]的蟲巢燒掉了。", ("room", room)), $"cwpnestdone{nest.Vent.ID}", 30f, crew: true);
         }
 
@@ -192,7 +203,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Judge(Nest nest, double now)
         {
-            if (!nest.Known) { return; }
+            if (!nest.Known || nest.Gone) { return; }
             nest.Stuck = StopWhy(nest) ?? ToolLack(nest) ?? (nest.Tries >= TellAfter && now < nest.SkipUntil ? $"試了 {nest.Tries} 次沒成（{nest.LastFailure}）" : "");
             if (nest.Stuck == nest.Said) { return; }
             nest.Said = nest.Stuck;
@@ -216,7 +227,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why nobody works at the nest now (null: somebody may): the crew called aboard, a fire or a flood in the room, an
-        /// alert, a crisis. The nest's own pests are no such reason: they come back until it is burned.
+        /// alert, a crisis. A fight with the nest's own pests is no such reason (<see cref="PestsOnly"/>): they come back until it is
+        /// burned. A flooding ship is one whatever the pests do.
         /// </summary>
         internal static string StopWhy(Nest nest)
         {
@@ -225,26 +237,9 @@ namespace CrewWorkPriorities
             if (HomeScope.Recall && HomeScope.PlaceOf(nest.Hull.Submarine) == HomePlace.Station) { return "要開船了"; }
             if (nest.Hull.FireSources.Count > 0) { return "房間失火"; }
             if (nest.Hull.WaterPercentage >= Cleaning.FloodWater) { return "房間淹水"; }
-            bool pests = PestsOnly();
-            if (StationAlarm.On && !pests) { return "哨站警戒中"; }
-            return HomeScope.SubNeedsHands() && !pests ? "船上需要人手" : null;
-        }
-
-        /// <summary>There are intruders, and every one of them is a vent pest: burning the nest is the answer to them.</summary>
-        internal static bool PestsOnly()
-        {
-            bool any = false;
-            foreach (var c in WorldState.Intruders)
-            {
-                if (!HomeFacts.IsPest(c)) { return false; }
-                any = true;
-            }
-            foreach (var c in HomeScope.StationIntruders)
-            {
-                if (!HomeFacts.IsPest(c)) { return false; }
-                any = true;
-            }
-            return any;
+            // Pests alone never raise the station's alarm: when it is on, somebody else is there.
+            if (StationAlarm.On) { return "哨站警戒中"; }
+            return HomeScope.SubNeedsHands() && !(PestsOnly() && (ShipMode.Mode == ShipModeState.Combat || !ShipMode.Live)) ? "船上需要人手" : null;
         }
 
         /// <summary>The household list's row: how many nests, where, and who is on it or what stops it.</summary>
@@ -254,7 +249,7 @@ namespace CrewWorkPriorities
             int known = 0;
             foreach (var nest in nests)
             {
-                if (!nest.Known) { continue; }
+                if (!nest.Known || nest.Gone) { continue; }
                 known++;
                 if (worst == null || nest.State.Progress > worst.State.Progress) { worst = nest; }
             }

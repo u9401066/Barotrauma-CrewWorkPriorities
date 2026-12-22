@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
     /// Cleans one room with a sprayer (2.23.0): from where the bot stands the nearest dirty wall section in the sprayer's range
     /// and in sight, with its neighbours in range, a step at a time; out of range it walks along the floor; what it can't
     /// reach is left out. The liquid goes as the item defines (vanilla's own use of the tool); empty, the next bottle is
-    /// fetched. Painted sections are never touched. Done when nothing within reach is dirty.
+    /// fetched, and with none above what its other users keep the work stops there. Painted sections are never touched. Done when
+    /// nothing within reach is dirty.
     /// </summary>
     internal sealed class AIObjectiveCleanRoom : AIObjectiveHouseTool
     {
@@ -47,6 +48,8 @@ namespace CrewWorkPriorities
         /// <summary>The section being worked at (-1: pick the next).</summary>
         private int target = -1;
         private float sprayed, walked, worked, liquid;
+        /// <summary>Sections sprayed so far (a section counts at every step).</summary>
+        private int cleaned;
         private readonly float before;
 
         /// <summary>The cleaning of <paramref name="room"/> with <paramref name="tool"/> (a sprayer) and, when it is empty, <paramref name="bottle"/>.</summary>
@@ -72,13 +75,13 @@ namespace CrewWorkPriorities
             SteeringManager.Reset();
             if ((worked += deltaTime) > RoomLimit)
             {
-                Done();
+                Done(false);
                 return;
             }
             if (target < 0 || !Dirty(Room.BackgroundSections[target])) { Next(); }
             if (target < 0)
             {
-                Done();
+                Done(true);
                 return;
             }
             var at = Center(Room.BackgroundSections[target]);
@@ -133,6 +136,7 @@ namespace CrewWorkPriorities
                     if (Dirty(sections[i]) && (i == target || Near(Center(sections[i])))) { chosen.Add(sections[i]); }
                 }
             }
+            cleaned += chosen.Count;
             float each = DirtRules.PerSection(sprayer.CleanStrength, seconds, chosen.Count);
             foreach (var section in chosen) { Room.CleanSection(section, -each, updateRequired: true); }
             if (Cleaning.LiquidIn(sprayer) is Item bottle)
@@ -189,10 +193,17 @@ namespace CrewWorkPriorities
         /// <summary>How far around an unreachable section the others count as unreachable too (display units).</summary>
         private const float LeaveOutRadius = 64f;
 
-        /// <summary>Nothing left within reach: counted and said, the sprayer goes back.</summary>
-        private void Done()
+        /// <summary>No bottle above the keep: what is done is done, the sprayer goes back; nothing done yet: the job gives up.</summary>
+        protected override void RanOut()
         {
-            Cleaning.Worked(character, Room, before, worked, liquid);
+            if (cleaned > 0) { Done(false, dry: true); }
+            else { Fail("沒有能用的清潔劑"); }
+        }
+
+        /// <summary>The work ends, with everything within reach done (<paramref name="all"/>) or not: counted and said, the sprayer goes back.</summary>
+        private void Done(bool all, bool dry = false)
+        {
+            Cleaning.Worked(character, Room, before, worked, liquid, cleaned, all, dry);
             Finish();
         }
     }

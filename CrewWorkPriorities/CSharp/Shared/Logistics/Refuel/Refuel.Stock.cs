@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -53,6 +54,33 @@ namespace CrewWorkPriorities
             }
             return lines;
         }
+
+        /// <summary>
+        /// 2.23.0 review (cleaning-1): the item burns in a station machine the upkeep knows, but holds too little for any of them
+        /// by the swaps' own measure (<see cref="Counts"/>), so it is nobody's spare. False when no machine is known for it.
+        /// </summary>
+        internal static bool TooLittle(Item item)
+        {
+            bool fits = false;
+            foreach (var m in machines)
+            {
+                if (m.Place != HomePlace.Station || m.Item.Removed || !Fits(m, item.Prefab)) { continue; }
+                if (Counts(m, item.ConditionPercentage)) { return false; }
+                fits = true;
+            }
+            return fits;
+        }
+
+        /// <summary>A device of the kind that is refuelled at all (its tag).</summary>
+        internal static bool Refuelable(Item item) => item != null && item.HasTag(RefuelableTag);
+
+        /// <summary>
+        /// 2.23.0 review (cleaning-1): this device runs on that kind of item as fuel (its own containable rules, not an oxygen
+        /// machine), read from the item itself: true too while &lt;Refuel&gt; is off or leaves the station to its people.
+        /// </summary>
+        internal static bool RunsOn(Item machine, ItemPrefab fuel) =>
+            machine != null && !machine.Removed && machine.HasTag(RefuelableTag) && FuelSlot(machine) is ItemContainer slot && !OxygenRules(slot) &&
+            slot.ContainableItems.Any(r => r.AllowBotRefills && r.MatchesItem(fuel)) && !slot.ContainableItems.Any(r => !r.AllowBotRefills && r.MatchesItem(fuel));
 
         /// <summary>Home's machines in this room, each with its level and whether it is due (the upkeep round's finding).</summary>
         internal static List<(Item Machine, float Level, bool Due)> MachinesIn(Hull room)

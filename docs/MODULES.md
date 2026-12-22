@@ -170,7 +170,7 @@ Used by: App, App/Outcomes, Crew/Ledger, DamageControl/Recovery, Dev, Logistics/
 
 Uses: Domain/Scheduling
 
-Used by: App, App/Domains, App/Incidents, App/Outcomes, Board/Incidents, Board/Leases, Board/Machines, Board/Roster, Board/Ship, Combat/AmmoStock, Combat/Boarding, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, Dev, Domain/Ship, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/Departure, Logistics/HomeLoop, Logistics/Salvage, Logistics/Stock, Logistics/Upkeep, Medical/Casualty, Medical/OutsideRescue, Medical/Plan, Medical/Supplies, Navigation/Doorways, Navigation/Return
+Used by: App, App/Domains, App/Incidents, App/Outcomes, Board/Incidents, Board/Leases, Board/Machines, Board/Roster, Board/Ship, Combat/AmmoStock, Combat/Boarding, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, Dev, Domain/Ship, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/Cleaning, Logistics/Departure, Logistics/HomeLoop, Logistics/Salvage, Logistics/Stock, Logistics/Upkeep, Medical/Casualty, Medical/OutsideRescue, Medical/Plan, Medical/Supplies, Navigation/Doorways, Navigation/Return
 
 ### Domain/Medical
 
@@ -366,7 +366,7 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Combat/Kills, Dev, Explora
 
 Uses: Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App/Outcomes, App/Reports, Combat/Boarding, Combat/StationDefence, Crew/HomeScope, Dev, Exploration/Hazards, Foundation/Items, Integrations, Integrations/EnhancedArmaments, Integrations/HaloWeapons, Integrations/HomeAndHarbor, Integrations/Neurotrauma, Logistics/Cleaning, Logistics/HomeLoop, Logistics/Salvage, Medical/Clinic, Medical/Efficacy, Medical/Knowledge, Medical/Surgery, Medical/Triage
+Used by: App/Outcomes, App/Reports, Board/Risk, Combat/Boarding, Combat/StationDefence, Crew/HomeScope, Dev, Exploration/Hazards, Foundation/Items, Integrations, Integrations/EnhancedArmaments, Integrations/HaloWeapons, Integrations/HomeAndHarbor, Integrations/Neurotrauma, Logistics/Cleaning, Logistics/HomeLoop, Logistics/Salvage, Medical/Clinic, Medical/Efficacy, Medical/Knowledge, Medical/Surgery, Medical/Triage
 
 ### Foundation/Configuration
 
@@ -751,7 +751,7 @@ Used by: App, App/Outcomes, Board/Execution, Board/Journal, Board/Leases, Board/
 |---|---|---|
 | `HazardMap` (2 files) | The hazards a rescuer meets (2.22.2 §4.4): per room on a route and at the site, the risk terms (pressure, drowning, low air, fire, radiation, hostiles, firing lanes), and the hard rules (no outside leg while the stay-inside window is open; no crushing room without protection). The game side of `Risk`; every term APPROX A4. |  |
 
-Uses: Board/Chart, Board/Leases, Board/Roster, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Domain/Scheduling, Domain/Ship, Foundation/Diagnostics
+Uses: Board/Chart, Board/Leases, Board/Roster, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Domain/Scheduling, Domain/Ship, Foundation/Compatibility/Facts, Foundation/Diagnostics
 
 Used by: App, Board/Execution, Board/Jobs, Board/Runtime, Combat/AmmoStock, Combat/Boarding, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, Duties/Investigation, Logistics/DivingGear, Logistics/Equipment, Logistics/Salvage, Logistics/Stock, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Navigation/Doorways, Navigation/Helm
 
@@ -790,7 +790,7 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Execu
 
 Uses: Board/Machines, Domain/Machines, Domain/Ship, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Outcomes, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Turrets, DamageControl/Recovery, Dev, Logistics/BulkHaul, Logistics/HomeLoop, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/Clinic, Medical/Knowledge, Medical/Plan, Medical/Rounds, Medical/Supplies, Work/Fabrication
+Used by: App, App/Outcomes, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Turrets, DamageControl/Recovery, Dev, Logistics/BulkHaul, Logistics/Cleaning, Logistics/HomeLoop, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/Clinic, Medical/Knowledge, Medical/Plan, Medical/Rounds, Medical/Supplies, Work/Fabrication
 
 ## Work
 
@@ -1016,7 +1016,7 @@ Used by: App, App/Outcomes, Dev, Work/Priorities, Work/Scheduling
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Board/Ship, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Gear, Domain/Machines, Domain/Mind, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/Equipment, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/StationDefence, DamageControl/Assessment, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/CombatGear, Logistics/DivingGear, Medical/Briefing, Medical/FirstAid, Medical/OutsideRescue, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/StationDefence, DamageControl/Assessment, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/Cleaning, Logistics/CombatGear, Logistics/DivingGear, Medical/Briefing, Medical/FirstAid, Medical/OutsideRescue, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Work/Priorities
 
 ## Medical
 
@@ -1379,13 +1379,13 @@ Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Logistics/Empties, Lo
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveBurnNest` | Fetches the flame tool (and fuel), walks into the vent's room, waits for the covering crewmate, gets into the flame's reach with a clear line, and holds the flame on the vent until the nest is gone; then the tool goes back. Nobody and nothing explosive is ever in the line: the trigger is let go while something is. |  |
-| `AIObjectiveCleanRoom` | Cleans one room with a sprayer (2.23.0): from where the bot stands the nearest dirty wall section in the sprayer's range and in sight, with its neighbours in range, a step at a time; out of range it walks along the floor; what it can't reach is left out. The liquid goes as the item defines (vanilla's own use of the tool); empty, the next bottle is fetched. Painted sections are never touched. Done when nothing within reach is dirty. |  |
+| `AIObjectiveCleanRoom` | Cleans one room with a sprayer (2.23.0): from where the bot stands the nearest dirty wall section in the sprayer's range and in sight, with its neighbours in range, a step at a time; out of range it walks along the floor; what it can't reach is left out. The liquid goes as the item defines (vanilla's own use of the tool); empty, the next bottle is fetched, and with none above what its other users keep the work stops there. Painted sections are never touched. Done when nothing within reach is dirty. |  |
 | `AIObjectiveGuardNest` | Takes an extinguisher along when the crew may take one (one try, never a reason to stay away), goes to the vent's room and stands a few steps behind the burner, out of the flame, until the nest is gone and nothing burns. |  |
 | `AIObjectiveHouseTool` | A household job done with one two-handed tool in one room: fetches the tool (and what goes into it) by name, walks in, works (`Work`) and brings the tool back to the cabinet it came from. A failure is kept in words (`Failure`) and abandons the objective; the lease's owner says it. |  |
 | `Cleaning` (3 files) | 打掃 (2.23.0, \<HomeFixes cleaning>): docked at our own station, the rooms whose dirt lets a nest grow in their vents are cleaned with a sprayer, the dirtiest against its threshold first: from half the threshold on, from a quarter where it comes back between visits (pets, a flood this stay), and a room without such a vent only when it is plainly dirty. Only rooms the crew has seen, only while nothing is wrong. Without content that declares an infestation rule (`VentFacts`) nothing runs. | 打掃, tick, reset |
-| `Nests` (3 files) | 清蟲巢 (2.23.0, \<HomeFixes nests>): an infested vent of the sub or our station that the crew has seen is burned out by one bot with a flame tool (by its component: fire damage, no damage to walls) while an armed crewmate covers it with an extinguisher. Never during an alert, except for the nest's own pests: they come back until the nest is gone. Without content that declares nests (`VentFacts`) nothing runs. | 清蟲巢, tick, reset |
+| `Nests` (4 files) | 清蟲巢 (2.23.0, \<HomeFixes nests>): an infested vent of the sub or our station that the crew has seen is burned out by one bot with a flame tool (by its component: fire damage, no damage to walls) while an armed crewmate covers it with an extinguisher. Never during an alert, except for the nest's own pests: they come back until the nest is gone. Without content that declares nests (`VentFacts`) nothing runs. | 清蟲巢, tick, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Jobs, Board/Journal, Board/Leases, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, Domain/Home, Domain/Scheduling, Domain/Ship, Domain/Supply, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Mining, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Stock, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Casualty, Work/RosterSweep, Work/StockTargets
+Uses: Board/Chart, Board/Execution, Board/Jobs, Board/Journal, Board/Leases, Board/Ship, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Ledger, Crew/Situation, Crew/Speech, Domain/Home, Domain/Machines, Domain/Scheduling, Domain/Ship, Domain/Supply, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Mining, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Refuel, Logistics/Stock, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Casualty, Work/RosterSweep, Work/StockTargets
 
 Used by: App
 
@@ -1550,7 +1550,7 @@ Used by: App, App/Reports, Dev, Logistics/Equipment, Medical/Supplies, Work/Load
 
 Uses: Board/Execution, Board/Jobs, Board/Leases, Board/Roster, Combat/Armory, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Foundation/Safety, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Storage, Logistics/Upkeep, Medical/Casualty, Work/Loadout, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, DamageControl/Dispatch, Dev, Logistics/Departure, Logistics/Harbor, Logistics/HomeLoop, Logistics/Upkeep, Work/StockTargets
+Used by: App, App/Reports, DamageControl/Dispatch, Dev, Logistics/Cleaning, Logistics/Departure, Logistics/Harbor, Logistics/HomeLoop, Logistics/Upkeep, Work/StockTargets
 
 ### Logistics/Salvage
 
