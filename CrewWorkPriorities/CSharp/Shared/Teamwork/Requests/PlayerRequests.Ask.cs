@@ -35,10 +35,13 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds the reachable counts were made.</summary>
         private static double reachAt = double.NegativeInfinity;
 
+        /// <summary>A living character of ours: only such a player asks for things or answers.</summary>
+        private static bool CanAsk(Character player) => player != null && !player.Removed && !player.IsDead && player.OnOurTeam();
+
         /// <summary>One parsed command from a player (or the host's console): answered at once, or put in the book.</summary>
         private static void Handle(ChatRequest req, Character player, Client client, Character named)
         {
-            if (player == null || player.Removed || player.IsDead || !player.OnOurTeam())
+            if (!CanAsk(player))
             {
                 Tell(client, Lines.Get("request.nochar", "要有角色才能叫人。"));
                 return;
@@ -51,7 +54,6 @@ namespace CrewWorkPriorities
                 case RequestVerb.Bring: Bring(req, player, client, named); break;
                 case RequestVerb.Craft: Craft(req, player, client); break;
                 case RequestVerb.Need: Need(req, player, client, named); break;
-                default: Decide(req, player, client); break;
             }
         }
 

@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Consent (2.23.0, &lt;Consent mode&gt;): "ask": a conscious player is asked before each operation and only his own "!開刀"
     /// lets it start; the answer holds for a few minutes and only for the operations named. "critical": the same, but no
-    /// question while his death clock runs. Someone unconscious can't answer and is operated on as before, and an operation
-    /// already begun is always finished or closed.
+    /// question while his death clock runs. Someone unconscious can't answer and is operated on as before (paralysed but
+    /// awake he is asked), and an operation already begun is always finished or closed.
     /// </summary>
     internal static partial class Surgery
     {
@@ -35,8 +35,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string ConsentGate(Character p, OpPlan plan, double now, bool ask)
         {
-            if (ConsentMode == "lie" || !Patients.IsPlayerPatient(p) || p.IsIncapacitated) { return null; }
+            if (ConsentMode == "lie" || !Patients.IsPlayerPatient(p) || OutCold(p)) { return null; }
             if (ConsentMode == "critical" && !double.IsPositiveInfinity(Triage.Of(p).Death)) { return null; }
+            if (!Fixes.Requests.On)
+            {
+                // His word can't be read, and no word is no yes.
+                if (ask) { TellNoChat(p); }
+                return "要先問他，但聊天要求關著（<HomeFixes requests>），醒著不開";
+            }
             string subject = ConsentSubject(plan);
             consents.TryGetValue(p, out var q);
             if (Covers(q, subject)) { subject = q.Subject; }
@@ -48,6 +54,20 @@ namespace CrewWorkPriorities
             }
             if (ask) { AskConsent(p, plan, subject, now); }
             return "等玩家同意（!開刀）";
+        }
+
+        /// <summary>
+        /// Out cold, so nobody can ask him: vitality 0, or Neurotrauma's unconsciousness as its own surgery gate tests it (from
+        /// 0.1; Ref R252). Not vanilla's IsIncapacitated: a player paralysed by a spinal injury (Neurotrauma's givein) lies
+        /// there awake, is asked, and can still type.
+        /// </summary>
+        private static bool OutCold(Character p) => p.IsUnconscious || MedicalKnowledge.Strongest(p, Unconsciousness) >= 0.1f;
+
+        /// <summary>He is awake and must be asked, but no chat is read: said to him at most every 10 minutes.</summary>
+        private static void TellNoChat(Character p)
+        {
+            if (NearestBot(p) is not Character speaker) { return; }
+            Speech.Say(speaker, Talk.Help, Topic.Medic, Lines.Get("consent.nochat", "[player]，開刀前要先問你，但聊天要求關著、收不到你的回答，所以你醒著時不開刀。", ("player", p.DisplayName)), $"cwpconsentnochat{p.ID}", 600f);
         }
 
         /// <summary>The operations, each with its limb, as one signature: an operation or a limb added asks again.</summary>
@@ -72,7 +92,8 @@ namespace CrewWorkPriorities
             string what = ConsentWords(p, plan);
             string text = Lines.Get("consent.ask", "[player]，要替你開刀處理[what]，可以嗎？會先給止痛藥，開的時候別離開病床旁。同意打 !開刀，不要打 !不開刀。", ("player", p.DisplayName), ("what", what));
             bool said = speaker != null && Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpconsent{p.ID}", 0f);
-            Compat.DirectMessage(Compat.ClientOf(p), text);
+            // Single player has no client to write to: the console, where it is answered too.
+            if (!Compat.DirectMessage(Compat.ClientOf(p), text) && !said) { Journal.Note("手術", text, always: true); }
             Log.Key(LogArea.Medical, $"[CWP 手術] 問 {p.Name} 同不同意開刀：{plan.Names}（{ConsentAsk / 60:0} 分鐘內有效{(said ? $"，{speaker.Name} 問的" : "，私訊")}）", Microsoft.Xna.Framework.Color.LightBlue);
         }
 
@@ -99,7 +120,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string Consent(Character p, bool yes, double now)
         {
-            if (ConsentMode == "lie") { return Lines.Get("consent.lie", "現在不用打指令：到病床或手術台旁就算同意，走開就停（設定選單「你決定」分頁可以改成先問）。"); }
             if (!Settings.Operate || !SurgeryJobs.On || !Capabilities.Has(Capability.Surgery)) { return Lines.Get("consent.nosurgery", "現在 bot 不開刀。"); }
             if (Operating(p)) { return Lines.Get("consent.running", "已經在開刀了。要停就離開病床旁，會先縫好。"); }
             // The same plan the operating pass would want (TryStart), so the answer is about what would really be done.

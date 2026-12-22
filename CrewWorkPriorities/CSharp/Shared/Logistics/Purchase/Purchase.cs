@@ -50,13 +50,15 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The crew asks (the list it asks about needs &lt;StockFixes ledger advisebuy&gt;).</summary>
-        internal static bool On => Settings.Mode == "ask" && PurchaseList.On && Config.IsAuthority;
+        /// <summary>The crew asks (the list it asks about needs &lt;StockFixes ledger advisebuy&gt;; the answer needs chat to be read, &lt;HomeFixes requests&gt;).</summary>
+        internal static bool On => Settings.Mode == "ask" && PurchaseList.On && Fixes.Requests.On && Config.IsAuthority;
 
         /// <summary>The question of this docking.</summary>
         private static readonly PlayerQuestion question = new PlayerQuestion();
         /// <summary>The lines asked about.</summary>
         private static List<PurchaseLine> asked = new List<PurchaseLine>();
+        /// <summary>Who was sent the list asked about, and when: only they can say yes to it (by client; single player: by character).</summary>
+        private static readonly Dictionary<object, double> sent = new Dictionary<object, double>();
         /// <summary>Spent this docking; the players said no.</summary>
         private static int spent;
         private static bool declined;
@@ -121,15 +123,28 @@ namespace CrewWorkPriorities
         private static void Put(List<PurchaseLine> lines, double now)
         {
             asked = lines;
+            sent.Clear();
             question.Ask(PurchaseRules.Signature(lines), now);
             string total = PurchaseRules.Total(lines).ToString();
             Log.Key(LogArea.Logistics, $"[CWP 採購] 問要不要買（{AskFor / 60:0} 分鐘內有效）：{Words(lines)}；共 {total} 馬克，上限 {Settings.Cap}（這次停靠已花 {spent}），至少留 {Settings.Keep}");
             string text = Lines.Get("purchase.ask", "這裡買得到 [n] 樣缺的東西，共 [price] 馬克。要買打 !買，不要打 !不買。", ("n", lines.Count.ToString()), ("price", total));
             if (Speech.Anyone() is Character speaker) { Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwppurchaseask", 0f, crew: true); }
-            string list = Lines.Get("purchase.list", "採購清單：[items]。共 [price] 馬克，由打 !買 的人付：先扣自己的錢包，不夠的扣船隊帳戶。貨在下一回合開始時送到船上貨艙。[min] 分鐘內有效。",
-                ("items", Words(lines)), ("price", total), ("min", $"{AskFor / 60:0}"));
-            foreach (var (_, client) in Compat.Spenders()) { Compat.DirectMessage(client, list); }
+            foreach (var (player, client) in Compat.Spenders()) { Send(player, client, now); }
         }
+
+        /// <summary>The whole list asked about, to one player who may answer (in single player the console).</summary>
+        private static void Send(Character player, Client client, double now)
+        {
+            string list = Lines.Get("purchase.list", "採購清單：[items]。共 [price] 馬克，由打 !買 的人付：先扣自己的錢包，不夠的扣船隊帳戶。貨在下一回合開始時送到船上貨艙。[min] 分鐘內有效。",
+                ("items", Words(asked)), ("price", PurchaseRules.Total(asked).ToString()), ("min", $"{AskFor / 60:0}"));
+            if (client == null) { Journal.Note("採購", list, always: true); }
+            else if (!Compat.DirectMessage(client, list)) { return; }
+            sent[(object)client ?? player] = now;
+        }
+
+        /// <summary>This player has had the list long enough to read it.</summary>
+        private static bool HasRead(Character player, Client client, double now) =>
+            sent.TryGetValue((object)client ?? player, out double at) && now - at >= PlayerQuestion.ReadFor;
 
         /// <summary>"潛水衣 ×1（1200）、氧氣瓶 ×2（80）": the lines with what each costs.</summary>
         private static string Words(IReadOnlyList<PurchaseLine> lines) => string.Join("、", lines.Select(l => $"{NameOf(l.Item)} ×{l.Count}（{l.Cost}）"));
@@ -138,12 +153,12 @@ namespace CrewWorkPriorities
         private static string NameOf(string id) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p) ? p.Name.Value : id;
 
         /// <summary>
-        /// "!買" from <paramref name="player"/>: the answer to say to him. Buys only when he may spend, the question is open and
-        /// the list and prices are still exactly the ones asked about; otherwise it says why, or asks again.
+        /// "!買" from <paramref name="player"/>: the answer to say to him. Buys only when he may spend, the question is open, the
+        /// list and prices are still exactly the ones asked about, and he himself was sent them; otherwise it says why, or
+        /// asks (him) again.
         /// </summary>
         internal static string Confirm(Character player, Client client, double now)
         {
-            if (Settings.Mode != "ask") { return Lines.Get("purchase.off", "代為採購關著（設定選單「你決定」分頁可以改成詢問）。"); }
             if (!On || !(PurchaseList.AtStore || PurchaseList.AtHome)) { return Lines.Get("purchase.nothere", "現在不能買：要停靠在有商店的地方，而且庫存帳要開著。"); }
             if (!Compat.Spenders().Any(s => s.Player == player)) { return Lines.Get("purchase.denied", "你沒有動用船隊資金的權限，請有權限的人打 !買。"); }
             var lines = Plan();
@@ -162,12 +177,18 @@ namespace CrewWorkPriorities
                 return state == QuestionState.Changed ? Lines.Get("purchase.changed", "清單或價格變了，還沒買。看過新的清單再打一次 !買。")
                     : Lines.Get("purchase.again", "這是現在的清單，還沒買。同意的話再打一次 !買。");
             }
+            if (!HasRead(player, client, now))
+            {
+                // Someone who joined or got the permission after the question, or a message too soon after it: he reads first.
+                Send(player, client, now);
+                return Lines.Get("purchase.again", "這是現在的清單，還沒買。同意的話再打一次 !買。");
+            }
             int total = PurchaseRules.Total(lines), balance = Compat.BalanceOf(client);
             if (balance - total < Settings.Keep)
             {
                 return Lines.Get("purchase.poor", "你付得出 [have] 馬克，買完會少於要留的 [keep]，沒買。", ("have", balance.ToString()), ("keep", Settings.Keep.ToString()));
             }
-            question.Answer(true, subject, now, AskFor);
+            if (!question.Answer(true, subject, now, AskFor)) { return Lines.Get("purchase.again", "這是現在的清單，還沒買。同意的話再打一次 !買。"); }
             return Buy(player, client, lines, balance);
         }
 
@@ -214,6 +235,7 @@ namespace CrewWorkPriorities
         private static void Close()
         {
             question.Clear();
+            sent.Clear();
             asked = new List<PurchaseLine>();
         }
 
