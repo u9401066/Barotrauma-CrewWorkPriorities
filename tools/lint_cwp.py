@@ -135,8 +135,7 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                ownership (.ParentInventory.Locked / ?.Locked, Armory.IsLocked(, HomeScope.RescueSource( / RescueAcross( /
                MayDraw(, Loadout.IsRestockSource(, .Illegitimate) in a file that also scans the item list (Item.ItemList,
                ItemScan.World, ItemScan.ByPrefab(, ItemScan.Tagged(). Comments and strings do not count. The count may only
-               fall; the baseline is set in tools/ratchet.txt by the integrator at K1's merge (PENDING_BASELINE until then:
-               counted, not compared, in a whole-source run).
+               fall; baseline in tools/ratchet.txt, set by the integrator at the 2.22.10.2 merges (73).
 2.22.10 settle (SPEC-2.22.10 §3.2, D-10.22, acceptance S2): the ratchets at 0 are hard rules (HARD below): any site is an
   error in a whole-source run and in a scoped run, and they have no baseline in tools/ratchet.txt (kept there as history
   comments): R18 R20 R25 R26 R28 R30 R31 R33 R34 R35 R36 R37 R39. Their exemption tags stay ("// R20 instance:"/"hold:",
@@ -493,7 +492,7 @@ R40_SCAN = re.compile(r'\bItem\.ItemList\b|\bItemScan\.(?:World\b|ByPrefab\(|Tag
 R40_DECIDE = re.compile(r'\.ParentInventory\??\.Locked\b|\bArmory\.IsLocked\(|\bHomeScope\.(?:RescueSource|RescueAcross|MayDraw)\(|\bLoadout\.IsRestockSource\(|\.Illegitimate\b')
 R40_PATHS = ('Logistics/Supply/', 'Domain/Supply/')
 # A new ratchet whose baseline the integrator sets at the package's merge: counted, not compared, in a whole-source run.
-PENDING_BASELINE = ('R40',)
+PENDING_BASELINE = ()  # empty: R40's baseline was set at the 2.22.10.2 merges
 
 
 def retired_fields():

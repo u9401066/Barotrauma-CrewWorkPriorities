@@ -9,6 +9,27 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G45 - 2026-12-22 - 2.22.10.2 merges: reference ids, ratchets, the wiring between packages, adapters deleted
+
+- Context: the five packages were built in parallel on C0 and merged in the spec's order K4, K1, K2, K3, K5.
+- Decision:
+  - REFERENCES ids: K4 keeps R153-R157; K1's row becomes R158; K2 keeps R160-R164 (R159 unused); K3's become
+    R165-R167; K5's become R168-R170. The citations at the use sites follow.
+  - Ratchets: R40 (supply decisions outside Logistics/Supply and Domain/Supply) gets its baseline, 73 (85 at C0);
+    `PENDING_BASELINE` is empty again. R17 falls from 201 to 197. None rose.
+  - Wiring the packages left open: `Surgery.ClinicQueued` (K5's `OutpostClinic.Queued` in TryStart: no non-urgent
+    operation on an affliction the player queued at the clinic, under `<CareFixes clinic>`); TablePrep's empty-slot line
+    names the surgical stock rows when `SurgicalStock.Covers` the slot; `Teamwork.RunnerFor` adds `RunWait` to each
+    trip, as the board's HelpCost does (K3's reported gap on the direct path).
+  - Adapters deleted once no caller was left: `RescueGate.NearestTakeable`, `NearestAcross`, `ReachableOrAcross`,
+    `ReachableOrAcrossCount`, `SurgeonAsk`, `Teamwork.LifeSaverMatch` (callers use `SupplySource.PickOnSide`,
+    `PickAcross`, `AnyOf`). `RescueGate.Reachable` stays (about ten callers outside the packages); `BuddyAid.FetchFilter`
+    stays as a composition over `SupplySource.Filter` (2.23).
+  - `<CareFixes pressure>` is declared but unread (Neurotrauma's blood pressure is a buff; K4 moved it to 2.23); the
+    settle decides whether it stays.
+- Effect: five `chore(2.22.10.2): merge K…` commits and one integration `fix(2.22.10.2)` commit on `dev-2.22`.
+- Status: merged; pre-commit selected checks only; nothing ran in game.
+
 ## G44 - 2026-12-22 - 2.22.10.2 C0: new behaviour in an X.Y.Z.N version, the contracts and who fills them
 
 - Context: the owner named the next version 2.22.10.2 and asked for new behaviour in it (SPEC-2.22.10.2). Constitution

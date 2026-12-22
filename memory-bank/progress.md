@@ -149,8 +149,11 @@ shipped; the owner tests in play.
   - [x] C0: contracts, nine new Feature switches (`<CareFixes>` urgentonly cutinarrest makeroom prepurgent pressure
     propofol surgerycraft clinic, `<StockFixes surgical>`), `<HomeStock append>`, labels, Lines families, wiring
     (`Surgery.HandsOn`, `Teamwork.MayRun`); no behaviour change.
-  - [ ] Packages in merge order K4, K1, K2, K3, K5; K1's interim delegates removed; settle (version, CHANGELOG,
-    ROADMAP 2.23); release gate `--range v2.22.10.1..HEAD`.
+  - [x] Packages merged in order K4, K1, K2, K3, K5 and wired (G45): the clinic's queue reaches the surgery plan, the
+    table prep names the surgical stock rows, the direct life-saver path carries the runner wait; K1's adapters
+    NearestTakeable, NearestAcross, ReachableOrAcross(Count) and LifeSaverMatch deleted (`Reachable` keeps callers);
+    ratchet R40 set at 73, R17 lowered to 197.
+  - [ ] Settle (version, CHANGELOG, ROADMAP 2.23, the `pressure` switch's fate); release gate `--range v2.22.10.1..HEAD`.
 - [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes

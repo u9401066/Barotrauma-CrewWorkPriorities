@@ -7,7 +7,8 @@
 - **2.22.10.2** (2026-12-22) on `dev-2.22`: the life-critical medic, one supply rule (`Logistics/Supply/SupplySource`
   over `Domain/Supply/SupplyRules`), Neurotrauma data as the source, assistants fetch while the medic operates,
   surgical consumables in the stock ledger, outpost-clinic advice. C0 is committed (contracts and switches, no
-  behaviour change; G44); the five packages K1-K5 fill it in merge order K4, K1, K2, K3, K5.
+  behaviour change; G44); the five packages K1-K5 are merged in order K4, K1, K2, K3, K5 and wired (G45). Next: the
+  settle (version, CHANGELOG pair, ROADMAP 2.23 leftovers from the package notes, `pressure`) and the release gate.
 - **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
   Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
   round 120 s after he went down). Three commits plus the release commit:

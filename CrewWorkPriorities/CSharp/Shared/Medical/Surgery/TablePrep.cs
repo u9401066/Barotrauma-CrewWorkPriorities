@@ -94,7 +94,13 @@ namespace CrewWorkPriorities
                 int index = slot.Index;
                 var item = Find(table, i => Fills(i, slot.Ids) && i.Condition > 0f && box.CanBeContained(i, index));
                 string slotName = $"第 {index - box.MainContainerCapacity + 1} 格（{string.Join("／", slot.Ids.Select(Surgery.ItemName))}）";
-                if (item == null) { Say(table, $"{table.Name}（{Storage.HullName(table.CurrentHull)}）{slotName}是空的，船上沒有可用的", now); continue; }
+                // 2.22.10.2 integration (SPEC K5.3): a slot a surgical stock row covers is the ledger's to move, draw, craft or advise.
+                if (item == null)
+                {
+                    Say(table, $"{table.Name}（{Storage.HullName(table.CurrentHull)}）{slotName}是空的，船上沒有可用的" +
+                        (SurgicalStock.Covers(slot.Ids) ? "（交給庫存帳的手術耗材列補）" : ""), now);
+                    continue;
+                }
                 if (Start(table, item, box, $"放 {item.Name} 上 {table.Name} {slotName}", now)) { return true; }
             }
             var rules = MedicalKnowledge.SurgeryRules;

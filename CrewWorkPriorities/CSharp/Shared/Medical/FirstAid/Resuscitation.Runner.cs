@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             float cpr = patient.Oxygen < 0f ? -patient.Oxygen * 100f : 0f;
             var list = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, list, rescuer, null, 10f);
-            // Best first: an item over the dock is the first id that has one (RescueGate.NearestAcross). 2.22.10.1 review round 2
+            // Best first: an item over the dock is the first id that has one (SupplySource.PickAcross). 2.22.10.1 review round 2
             // (correct-r2-1, D1): sorted only with <CareFixes bringacross> on; off, the look-up's order as in 2.22.10.
             var scored = list.Where(p => p.Value > 0f && p.Value > cpr);
             var useful = (Fixes.CareBringAcross.On ? scored.OrderByDescending(p => p.Value) : scored).Select(p => p.Key).ToList();
@@ -95,14 +95,14 @@ namespace CrewWorkPriorities
             var savers = new HashSet<Identifier>();
             foreach (var aff in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(aff)); }
             var ids = useful.Where(savers.Contains).ToArray();
-            var item = RescueGate.NearestTakeable(ids, rescuer, patient);
+            var item = ids.Length == 0 ? null : SupplySource.PickOnSide(ids, RescueGate.GateAsk(rescuer, patient), out _); // 2.22.10.2: the copy judged is fetched
             // 2.22.10.1 (bringacross): none on the patient's side of the dock, one on the other: a runner fetching that very item
             // gets it there (vanilla's own fetch searches by identifier, this side only). Review round 4 (correct-r4-1,
             // medical-r4-1): with nobody to run or the call unanswered, the rescuer fetches that very item itself (the rescue's
             // get-item, CprOwnFetch), as on the same side; it priced no trip of its own before, so CPR went on with nothing coming.
             bool across = false;
-            if (item == null && RescueGate.NearestAcross(ids, rescuer, patient) is Item far) { item = far; across = true; }
-            bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, Teamwork.LifeSaverMatch(ids), out _) is Character;
+            if (item == null && ids.Length > 0 && SupplySource.PickAcross(ids, RescueGate.AcrossAsk(rescuer, patient), out _) is Item far) { item = far; across = true; }
+            bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, SupplySource.AnyOf(ids), out _) is Character;
             if (item == null && !carried)
             {
                 if (f != null) { EndFetch(f, "沒有拿得到的救命品"); }
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
                 if (f.Across)
                 {
                     // Brought over the dock: done once the rescuer holds one; gone when the gate stopped asking (healed, taken on by CPR).
-                    bool held = f.Rescuer.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null;
+                    bool held = f.Rescuer.Inventory?.FindItem(SupplySource.AnyOf(f.Ids), recursive: true) != null;
                     if (held || f.Patient.Removed || f.Patient.IsDead || f.Rescuer.Removed || f.Rescuer.IsDead)
                     {
                         EndFetch(f, held ? "拿到了" : f.Patient.IsDead ? "過世了" : "不用再送了");

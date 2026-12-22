@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             trip = float.PositiveInfinity;
             if (!Settings.Enabled || rescuer == null || patient == null || ids == null) { return null; }
             Character best = null;
-            if (Lending.LifeSaverLender(rescuer, LifeSaverMatch(ids), out var carried) is Character lender && lender != patient && (only == null || only == lender))
+            if (Lending.LifeSaverLender(rescuer, SupplySource.AnyOf(ids), out var carried) is Character lender && lender != patient && (only == null || only == lender))
             {
                 best = lender;
                 trip = HullChart.Seconds(lender, rescuer.CurrentHull) + 2f + RunWait(lender, patient, out _);
@@ -60,12 +60,6 @@ namespace CrewWorkPriorities
             var hull = item.CurrentHull ?? (item.GetRootInventoryOwner() as Character)?.CurrentHull;
             return HullChart.Seconds(runner, hull) + HullChart.Seconds(hull, rescuer.CurrentHull) + 2f;
         }
-
-        /// <summary>
-        /// A usable item of these life-savers, not banned. 2.22.10.2 K1 adapter: SupplySource.AnyOf (kept for Resuscitation.Help
-        /// until it asks SupplySource itself; the integration deletes it).
-        /// </summary>
-        internal static Func<Item, bool> LifeSaverMatch(IReadOnlyCollection<Identifier> ids) => SupplySource.AnyOf(ids);
 
         /// <summary>
         /// Starts the run (null: it couldn't): <paramref name="runner"/> (the board's pick; 2.22.9 review, spec-14: required, no direct pick) brings one

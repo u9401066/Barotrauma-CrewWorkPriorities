@@ -6,27 +6,12 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Where a life-saver is fetched from: the nearest one the rescuer may take, or (2.22.10.1) one to bring over the dock.
-    /// 2.22.10.2 K1: the search is SupplySource's (Pick, PickOnSide, PickAcross, Has, Count); what is left here are the rescue
-    /// gate's errand over the dock (<see cref="BringAcross"/>) and thin adapters for callers that have not moved yet (the
-    /// integration deletes them once K2 asks SupplySource itself).
+    /// 2.22.10.2 K1: the search is SupplySource's (Pick, PickOnSide, PickAcross, Has, Count); what is left here is the rescue
+    /// gate's errand over the dock (<see cref="BringAcross"/>) and its ask (<see cref="AcrossAsk"/>). The 2.22.10.2 integration
+    /// deleted K1's adapters NearestTakeable, NearestAcross and ReachableOrAcross(Count) once no caller was left.
     /// </summary>
     internal static partial class RescueGate
     {
-        /// <summary>
-        /// 2.21.0 g2: the nearest item of <paramref name="ids"/> the rescuer may take where the treatment happens, not in anyone's
-        /// hands (null: none). 2.22.10.2 K1 adapter: SupplySource.PickOnSide with <see cref="GateAsk"/>.
-        /// </summary>
-        internal static Item NearestTakeable(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient) =>
-            rescuer == null || ids == null || ids.Count == 0 ? null : SupplySource.PickOnSide(ids.ToList(), GateAsk(rescuer, patient), out _);
-
-        /// <summary>
-        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): the nearest item of the first of <paramref name="ids"/> (the best remedy first)
-        /// that lies at home on the other side of the dock and may be brought over for a rescue. 2.22.10.2 K1 adapter:
-        /// SupplySource.PickAcross with <see cref="AcrossAsk"/> (a life at stake: the switch, the station joined, not away).
-        /// </summary>
-        internal static Item NearestAcross(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient) =>
-            rescuer == null || ids == null || ids.Count == 0 ? null : SupplySource.PickAcross(ids.ToList(), AcrossAsk(rescuer, patient), out _);
-
         /// <summary>
         /// 2.22.10.2 K1: the ask of an errand over the dock: fetched by name, a life at stake (so with &lt;CareFixes bringacross&gt; on
         /// the other side counts), judged by the rescuer's access, the patient's Help errand's own claim no gate.
@@ -60,21 +45,5 @@ namespace CrewWorkPriorities
             if (ids == null || SupplySource.PickAcross(ids, AcrossAsk(rescuer, patient), out _) is not Item item) { return false; }
             return Resuscitation.AskAcross(rescuer, patient, new[] { item.Prefab.Identifier }, item, Timing.TotalTime);
         }
-
-        /// <summary>
-        /// 2.22.10.1 (&lt;CareFixes bringacross&gt;): one the rescuer may take where it is or, the switch on, one on the other side of
-        /// the dock it can fetch as that very item (an operation's tools and sutures). 2.22.10.2 K1 adapter: SupplySource.Has with
-        /// <see cref="SurgeonAsk"/> (kept until K2's surgery asks SupplySource itself).
-        /// </summary>
-        internal static bool ReachableOrAcross(Identifier id, Character rescuer) => rescuer != null && SupplySource.Has(id, SurgeonAsk(rescuer));
-
-        /// <summary>How many it carries, may take on its side and may bring over the dock (2.22.10.2 K1 adapter: SupplySource.Count with <see cref="SurgeonAsk"/>).</summary>
-        internal static int ReachableOrAcrossCount(Identifier id, Character rescuer) => rescuer == null ? 0 : SupplySource.Count(id, SurgeonAsk(rescuer));
-
-        /// <summary>
-        /// 2.22.10.2 K1: the surgeon's ask as 2.22.10.1's ReachableOrAcross had it: no patient (the surgeon's own side and the crew's
-        /// stock), fetched by name, over the dock with &lt;CareFixes bringacross&gt; on.
-        /// </summary>
-        private static SupplyAsk SurgeonAsk(Character surgeon) => new SupplyAsk(surgeon, surgeon, null, null, DrawNeed.Rescue, life: true);
     }
 }

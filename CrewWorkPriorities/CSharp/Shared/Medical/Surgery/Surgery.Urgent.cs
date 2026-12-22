@@ -76,6 +76,49 @@ namespace CrewWorkPriorities
             return kept;
         }
 
+        /// <summary>
+        /// 2.22.10.2 integration (SPEC-2.22.10.2 K5.4, &lt;CareFixes clinic&gt;): the plan without its non-urgent operations on an
+        /// affliction the player has queued at the outpost's clinic (<see cref="OutpostClinic.Queued"/>; false with the switch off,
+        /// so the plan is as it was). Urgent ones stay: the clinic is the player's choice, a life is not waited for. The dropped ones
+        /// go in <see cref="OpPlan.Skipped"/> ("已在診所排了"). Asked by TryStart only for a plan with a non-urgent operation.
+        /// </summary>
+        internal static OpPlan ClinicQueued(Character p, OpPlan plan)
+        {
+            if (!Fixes.CareClinic.On || p == null || plan == null || !HasNonUrgent(plan)) { return plan; }
+            OpPlan kept = null;
+            foreach (var lp in plan.Limbs)
+            {
+                foreach (var row in lp.Ops)
+                {
+                    if (row.Urgent || !QueuedAny(p, row.Afflictions)) { continue; }
+                    kept ??= new OpPlan();
+                    kept.Skipped.Add($"{row.Name}（{LimbName(lp.Limb)}，已在診所排了，不急的刀不開）");
+                }
+            }
+            if (kept == null) { return plan; }
+            kept.Skipped.AddRange(plan.Skipped);
+            foreach (var lp in plan.Limbs)
+            {
+                var limb = new LimbPlan { Limb = lp.Limb };
+                foreach (var row in lp.Ops)
+                {
+                    if (row.Urgent || !QueuedAny(p, row.Afflictions)) { limb.Ops.Add(row); }
+                }
+                if (limb.Ops.Count > 0) { kept.Limbs.Add(limb); }
+            }
+            return kept;
+        }
+
+        /// <summary>One of <paramref name="afflictions"/> of <paramref name="p"/> is queued at the outpost's clinic.</summary>
+        private static bool QueuedAny(Character p, Identifier[] afflictions)
+        {
+            foreach (var a in afflictions)
+            {
+                if (OutpostClinic.Queued(p, a)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The plan has an operation that isn't urgent (the self-check: none under urgentonly).</summary>
         internal static bool HasNonUrgent(OpPlan plan)
         {

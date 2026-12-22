@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             var f = FetchOf(offer.Key.Target);
             if (f == null || bot == null || bot == f.Rescuer || !Teamwork.MayRun(bot, f.Patient, out float wait)) { return float.PositiveInfinity; }
             if (Busy(bot, offer.Key)) { return float.PositiveInfinity; }
-            if (bot.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f + wait; }
+            if (bot.Inventory?.FindItem(SupplySource.AnyOf(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f + wait; }
             return Teamwork.RunSeconds(bot, f.Item, f.Rescuer) + wait;
         }
 

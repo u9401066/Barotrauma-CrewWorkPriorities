@@ -233,6 +233,9 @@ namespace CrewWorkPriorities
             }
             // 2.22.10.2 K2 (<CareFixes urgentonly>): down or on a deadline, only what saves the life (before items are counted).
             plan = UrgentOnly(p, plan, out bool cut);
+            // 2.22.10.2 integration (<CareFixes clinic>): no non-urgent operation on what the player queued at the clinic.
+            plan = ClinicQueued(p, plan);
+            if (plan.Empty) { return Refuse(p, string.Join("；", plan.Skipped), now, 30.0); }
             string why = PatientGate(p, plan, out bool inPlace);
             if (why != null)
             {
