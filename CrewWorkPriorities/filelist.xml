@@ -177,6 +177,7 @@
   <Text file="%ModDir%/Texts/Lines/Said.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Said.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Said.Japanese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Said.Russian.xml" />
   <Text file="%ModDir%/Texts/Log/App.English.xml" />
   <Text file="%ModDir%/Texts/Log/App.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Log/App.TraditionalChinese.xml" />
