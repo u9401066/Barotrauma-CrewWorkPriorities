@@ -45,6 +45,19 @@ namespace CrewWorkPriorities
         // the running one can't be found among the orders anymore (a second order always started over, the first was lost).
         private static readonly Dictionary<Character, AIObjectiveHaul> hauls = new Dictionary<Character, AIObjectiveHaul>();
         internal static readonly Dictionary<Character, AIObjectiveHaul> Mines = new Dictionary<Character, AIObjectiveHaul>();
+        /// <summary>
+        /// The bot finished this order itself. Vanilla's DismissSelf only takes it off the objective manager (and off the
+        /// clients' crew list); the server's CharacterInfo keeps it, saves it and gives it again at every round start (a mining
+        /// order done two rounds ago came back and ended "採下 0 個" each time). Here it goes as when the player dismisses it.
+        /// Ref: AIObjectiveManager.DismissSelf, Character.SetOrder, CharacterInfo.SaveOrderData/ApplyOrderData.
+        /// </summary>
+        internal static void OrderDone(Character bot, AIObjectiveManager manager, Order order)
+        {
+            manager.DismissSelf(order);
+            if (order.IsDismissal || bot.CurrentOrders?.Any(o => o != null && o.MatchesOrder(order)) != true) { return; }
+            bot.SetOrder(order.GetDismissal(), isNewOrder: false, speak: false, force: true);
+        }
+
         /// <summary>One that was cancelled doesn't update anymore.</summary>
         private const double StillRunning = 3.0;
 

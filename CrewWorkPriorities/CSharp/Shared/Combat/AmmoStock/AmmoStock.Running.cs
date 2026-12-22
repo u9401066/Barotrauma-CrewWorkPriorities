@@ -14,6 +14,7 @@ namespace CrewWorkPriorities
         private static void Start(Character bot, AIObjective objective, string what, Item item, double now, Action done = null, Func<string> fail = null,
             string say = null, Talk talk = Talk.Chatter)
         {
+            if (probing) { return; }
             var manager = ManagerOf(bot);
             // 2.22.2 review (spec-6): a job started after the battle (the combat flag still up) isn't held to peace.
             var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;

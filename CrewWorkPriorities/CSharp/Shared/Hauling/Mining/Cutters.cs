@@ -120,6 +120,20 @@ namespace CrewWorkPriorities
             IsFuel(tool, item) && item.ConditionPercentage >= min && item.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(item, bot) &&
             !Precious.IsPrecious(item) && (item.Container == null || item.Container.GetComponent<Pickable>() == null);
 
+        /// <summary>The spare <see cref="Reload"/> would put in (null: none; the last oxygen tank stays for breathing with <paramref name="keepOne"/>).</summary>
+        private static Item Fresh(Character bot, Item tool, bool keepOne)
+        {
+            var spares = CarriedFuel(bot, tool).OrderByDescending(i => i.ConditionPercentage).ToList();
+            if (spares.Count == 0) { return null; }
+            // The fullest tank is for breathing, too.
+            bool breathes = keepOne && bot.NeedsAir && spares[0].HasTag(Tags.OxygenSource);
+            return !breathes ? spares[0] : spares.Count == 1 ? null : spares[^1];
+        }
+
+        /// <summary>It carries a cutter that cuts now, or one it can reload from what it carries.</summary>
+        internal static bool CanCut(Character bot) =>
+            Carried(bot, ready: true) != null || (Carried(bot, ready: false) is Item empty && Fresh(bot, empty, keepOne: true) != null);
+
         /// <summary>
         /// Swaps in a spare it carries (loose or in a bag). Out there the last spare oxygen tank stays for breathing
         /// (<paramref name="keepOne"/>; aboard there's another one to be had). Null: there is none.
@@ -127,11 +141,7 @@ namespace CrewWorkPriorities
         internal static string Reload(Character bot, Item tool, bool keepOne = true)
         {
             if (!Is(tool) || tool.GetComponent<ItemContainer>()?.Inventory is not ItemInventory inventory) { return null; }
-            var spares = CarriedFuel(bot, tool).OrderByDescending(i => i.ConditionPercentage).ToList();
-            if (keepOne && bot.NeedsAir && spares.Count == 1 && spares[0].HasTag(Tags.OxygenSource)) { return null; }
-            if (spares.Count == 0) { return null; }
-            // The fullest tank is for breathing, too.
-            var fresh = keepOne && bot.NeedsAir && spares[0].HasTag(Tags.OxygenSource) ? spares[^1] : spares[0];
+            if (Fresh(bot, tool, keepOne) is not Item fresh) { return null; }
             foreach (var old in inventory.AllItems.ToList())
             {
                 if (!bot.Inventory.TryPutItem(old, bot, new[] { InvSlotType.Any }) && !Pockets.TryPack(bot, old)) { return null; }

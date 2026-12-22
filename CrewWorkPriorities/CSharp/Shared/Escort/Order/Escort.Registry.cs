@@ -59,6 +59,7 @@ namespace CrewWorkPriorities
             foreach (var order in manager.CurrentOrders)
             {
                 if (order?.Objective is AIObjectiveEscort escort && escort.OnStandby) { continue; }
+                if (order?.Objective is AIObjectiveHaul { Resting: true }) { continue; }
                 if (fightOk && (order?.Objective is AIObjectiveFightIntruders || order?.Identifier == FightOrder || order?.Identifier == DismissOrder)) { continue; }
                 return true;
             }

@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             }
             if (!taken || item.GetRootInventoryOwner() != character) { return false; }
             queue.Remove(item);
-            carried.Add(item);
+            TakeUp(item);
             Haul.Log(character, $"拿起 {item.Name}{(Haul.HandsOnly(item) ? "（要用手拿，先送回船上）" : "")}｜{Status}");
             return true;
         }

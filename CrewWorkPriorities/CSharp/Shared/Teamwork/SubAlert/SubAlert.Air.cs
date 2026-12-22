@@ -79,6 +79,8 @@ namespace CrewWorkPriorities
             foreach (var d in c.Known)
             {
                 if (!News(d, out var hull)) { continue; }
+                // 2.23.1: a forecast is said once it has held (SubAlert.AirForecast.cs).
+                if (d.Stock.Kind == StockKind.Air && !AirHolds(d.Site, d.Seconds, now)) { continue; }
                 shown++;
                 var key = (d.Stock.Kind, d.Site);
                 airSeen[key] = now;
@@ -96,6 +98,7 @@ namespace CrewWorkPriorities
                     else { airRetry[key] = now + AirRetryGap; }
                 }
             }
+            TrimAirWatched(now);
             foreach (var key in airSeen.Where(p => now - p.Value >= AirEpisodeGap).Select(p => p.Key).ToList())
             {
                 airSeen.Remove(key);
@@ -115,7 +118,7 @@ namespace CrewWorkPriorities
                 var items = new List<(Countdown D, Hull Hull)>();
                 foreach (var d in ShipLedger.Known)
                 {
-                    if (d.Stock.Kind == kind && News(d, out var hull)) { items.Add((d, hull)); }
+                    if (d.Stock.Kind == kind && News(d, out var hull) && (kind != StockKind.Air || AirHeld(d.Site, d.Seconds))) { items.Add((d, hull)); }
                 }
                 foreach (var (d, hull) in items.OrderBy(i => i.D.Seconds).Take(AirPartsMax))
                 {
@@ -200,6 +203,7 @@ namespace CrewWorkPriorities
             airRadioed.Clear();
             airRetry.Clear();
             airItems.Clear();
+            airWatched.Clear();
         }
     }
 }

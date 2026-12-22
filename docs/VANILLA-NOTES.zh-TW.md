@@ -95,6 +95,11 @@ flowchart TD
 - **通報**：沒有指令時，迴圈類工作只處理已通報的目標。原版 bot 要等裝置低於維修門檻的一半（通常約 40%）才會通報，
   所以只是磨損的裝置從來沒有人修。失敗過一次的目標也會被略過。
 - **用程式建立的指令**需要加上 `.WithManualPriority(CharacterInfo.HighestManualOrderPriority)`，否則優先度是 0，永遠不會執行。
+- **bot 自己做完的指令下一回合會回來**：`AIObjectiveManager.DismissSelf` 只從工作管理員拿掉指令並通知客戶端，
+  `CharacterInfo.CurrentOrders` 還留著；`SaveOrderData` 存的是那份，`ApplyOrderData` 每回合開始再給一次。只有用取消指令呼叫
+  `Character.SetOrder` 才兩邊都移除（玩家取消指令就是這樣；CWP：`Haul.OrderDone`）。
+- **迴圈對每個已知目標都留著一個子工作**（`AIObjectiveLoop.CreateObjectives`），不只正在做的那個：「這個 bot 有工作指向那件物品」
+  不等於他正在處理它。要看 `CurrentObjective` 往下的 `CurrentSubObjective`。
 - **重複下達指令**：`SetOrder` 會先移除舊指令，**再**呼叫 `CreateObjective`。不要從 `CurrentOrders` 找正在執行的工作。
 - **在船外，`FindSafety` 的優先度是 80**。例外是穿著潛水衣（或不怕水壓且氧氣足夠），而且有前往或返回指令、正在救援、戰鬥或探索的 bot。
   我們自己會在船外執行的指令不在這些例外裡，所以要另外處理（`Escort.KeepsOut`）。

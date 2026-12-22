@@ -87,14 +87,15 @@ namespace CrewWorkPriorities
             carried.AddRange(old.carried.Where(i => !carried.Contains(i)));
             leftBehind.UnionWith(old.leftBehind);
             stowed += old.stowed;
-            mined += old.mined;
+            cutLoose.UnionWith(old.cutLoose);
+            handled.UnionWith(old.handled);
         }
 
         public override float GetPriority()
         {
             LastUpdate = Timing.TotalTime;
-            // Waiting aboard for the danger out there to pass: its usual work meanwhile.
-            if (finished || !Config.Enabled || !Config.IsAuthority || (wait.Waiting(Timing.TotalTime) && Aboard && carried.Count == 0))
+            // Nothing to mine around here, or waiting aboard for the danger out there to pass: its usual work meanwhile.
+            if (finished || StillResting() || !Config.Enabled || !Config.IsAuthority || (wait.Waiting(Timing.TotalTime) && Aboard && carried.Count == 0))
             {
                 Priority = 0f;
                 return Priority;
@@ -138,7 +139,7 @@ namespace CrewWorkPriorities
             foreach (var i in queue.Where(i => i.GetRootInventoryOwner() == character).ToList())
             {
                 queue.Remove(i);
-                carried.Add(i);
+                TakeUp(i);
             }
 
             if (IsMining && MiningStep(now, deltaTime)) { return; }
@@ -159,6 +160,13 @@ namespace CrewWorkPriorities
                 return;
             }
             Fetch(next, deltaTime);
+        }
+
+        /// <summary>It is on the bot now.</summary>
+        private void TakeUp(Item item)
+        {
+            carried.Add(item);
+            handled.Add(item);
         }
 
         private const int MaxRegained = 2;
@@ -196,22 +204,31 @@ namespace CrewWorkPriorities
             {
                 queue.Remove(i);
                 if (carried.Contains(i)) { continue; }
-                carried.Add(i);
+                TakeUp(i);
                 Haul.Log(character, $"{(Gathering.ByHand(i) ? "徒手採到" : "拿到")} {i.Name}｜{Status}");
             }
         }
 
+        /// <summary>The nearest thing on the list; without a cutter that works, a mineral only once nothing is left to take by hand.</summary>
         private Item NextItem(double now)
         {
             Adopt();
-            Item best = null;
-            float bestDistance = float.MaxValue;
+            Item best = null, ore = null;
+            float bestDistance = float.MaxValue, oreDistance = float.MaxValue;
             foreach (var i in queue)
             {
                 if (failed.TryGetValue(i, out double until) && now < until) { continue; }
                 if (!Wanted(i)) { continue; }
                 float d = Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition);
-                if (d < bestDistance)
+                if (NeedsCutter(i))
+                {
+                    if (d < oreDistance)
+                    {
+                        ore = i;
+                        oreDistance = d;
+                    }
+                }
+                else if (d < bestDistance)
                 {
                     best = i;
                     bestDistance = d;
@@ -219,7 +236,8 @@ namespace CrewWorkPriorities
             }
             // Gone from where it lay (picked up by someone, put into a cabinet): off the list.
             queue.RemoveAll(i => !Wanted(i) && i.GetRootInventoryOwner() != character);
-            return best;
+            if (ore == null) { return best; }
+            return best == null || (oreDistance < bestDistance && Cutters.CanCut(character)) ? ore : best;
         }
 
         /// <summary>A free pair of hands (once the tools in them are put away) for a big one; a slot or a bag for a small one.</summary>

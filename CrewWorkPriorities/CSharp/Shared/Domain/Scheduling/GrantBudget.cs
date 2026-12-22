@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
         public const int None = 0;
         /// <summary>2.22.9 (K3, §3.10): bots sent off the ship into the water (boarding water way, escort reinforcement); cap = aboard crew bots − &lt;Escort keepaboard&gt;.</summary>
         public const int WaterFromAboard = 1;
+        /// <summary>2.23.1: a board-job source that runs only so many jobs at once (the sweep, the carry-back): this plus the source's number.</summary>
+        public const int JobSource = 100;
     }
 
     /// <summary>One grant's budget: its group (<see cref="BudgetGroup"/>) and the most grants of that group one solve keeps.</summary>

@@ -118,6 +118,13 @@ flowchart TD
   once failed to reach.
 - **Orders made in code** need `.WithManualPriority(CharacterInfo.HighestManualOrderPriority)`. Otherwise their priority
   is 0, and they never run.
+- **An order the bot finishes itself comes back next round:** `AIObjectiveManager.DismissSelf` takes the order off the
+  manager and tells the clients, but `CharacterInfo.CurrentOrders` keeps it; `SaveOrderData` saves that list and
+  `ApplyOrderData` gives it again at every round start. Only `Character.SetOrder` with the dismissal removes both (what a
+  player's dismissal does; CWP: `Haul.OrderDone`).
+- **A loop keeps a sub-objective for every target it knows** (`AIObjectiveLoop.CreateObjectives`), not only for the one it
+  is on: "some objective of this bot targets the item" doesn't mean the bot is on it. Ask the `CurrentSubObjective` chain
+  of its `CurrentObjective`.
 - **Repeating an order:** `SetOrder` removes the old order *before* it calls `CreateObjective`. Don't look in
   `CurrentOrders` for the objective that's running.
 - **Outside, `FindSafety` gets priority 80.** The exception is a bot with a diving suit (or immune to pressure, with

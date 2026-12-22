@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             public string Label;
             /// <summary>The reason still holds before the grant (the switch, the shortage).</summary>
             public Func<bool> Still;
+            /// <summary>A bot's seconds to it (null: the walk to where it lies; +infinity: it can't).</summary>
+            public Func<Character, float> Cost;
             /// <summary>Spares: true for the oxygen line, false for fuel (unused by the other tasks).</summary>
             public bool Oxygen;
             /// <summary>Surplus: the stock target's key it comes from ("" for the others).</summary>
@@ -107,7 +109,7 @@ namespace CrewWorkPriorities
                 Offer = offer,
                 Owner = Audit.Mechanism.Harbor,
                 Place = HomePlace.Station,
-                Cost = null,
+                Cost = carry.Cost,
                 Start = bot => Start(carry, bot),
                 Wanted = () => Wanted(carry),
                 Ended = (lease, end, why) => Ended(carry, lease, end, why),

@@ -12,18 +12,33 @@ namespace CrewWorkPriorities
         private const float CutCountRange = 500f;
         private readonly HashSet<Item> attached = new HashSet<Item>();
 
+        /// <summary>What came loose this soon after the bot's own cutting or picking is its work (s).</summary>
+        private const double WorkWindow = 1.0;
+        /// <summary>When the bot last had its beam or hands on the rock.</summary>
+        private double workedAt = double.NegativeInfinity;
+        /// <summary>What this bot got off the rock (the report's "採下").</summary>
+        private readonly HashSet<Item> cutLoose = new HashSet<Item>();
+        /// <summary>What this bot has had on it (the rest of <see cref="cutLoose"/> somebody else took, or it still lies out there).</summary>
+        private readonly HashSet<Item> handled = new HashSet<Item>();
+
         /// <summary>
         /// Cut loose next to the bot: counted here, not when the cut reports. Once it's loose it's picked up and the cut
-        /// dropped before that, and the beam cuts those next to each other at the same time.
+        /// dropped before that, and the beam cuts those next to each other at the same time. Only while the bot is at it, and
+        /// not what comes off into someone else's hands (2.23.0 counted the five minerals a player mined next to it: "採下 11
+        /// 個，收好 6 件").
         /// </summary>
         private void CountCut()
         {
+            double now = Timing.TotalTime;
+            if (cut != null) { workedAt = now; }
+            bool working = now - workedAt <= WorkWindow;
             attached.RemoveWhere(i =>
             {
                 if (Escort.IsAttachedMineral(i)) { return false; }
-                if (!i.Removed && Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition) < CutCountRange * CutCountRange)
+                if (working && !i.Removed && !(i.GetRootInventoryOwner() is Character other && other != character) &&
+                    Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition) < CutCountRange * CutCountRange)
                 {
-                    mined++;
+                    cutLoose.Add(i);
                     wait.Progress();
                 }
                 return true;
@@ -32,6 +47,19 @@ namespace CrewWorkPriorities
             if (cutTarget == null || Escort.IsAttachedMineral(cutTarget)) { return; }
             cutTarget = null;
             RemoveSubObjective(ref cut);
+        }
+
+        /// <summary>Where what it cut loose went, other than with this bot: taken by somebody else, and still lying out there.</summary>
+        private (int Taken, int Left) CutElsewhere()
+        {
+            int taken = 0, left = 0;
+            foreach (var i in cutLoose)
+            {
+                if (handled.Contains(i)) { continue; }
+                if (!i.Removed && i.ParentInventory == null && !WorldState.IsCrewSub(i.Submarine)) { left++; }
+                else { taken++; }
+            }
+            return (taken, left);
         }
 
         /// <summary>Loose, or a mineral still stuck to the rock.</summary>

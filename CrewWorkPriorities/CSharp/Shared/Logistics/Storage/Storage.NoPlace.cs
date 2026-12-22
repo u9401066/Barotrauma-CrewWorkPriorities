@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         /// <summary>A cause counted for (kind, place) within the last minute (the round's counts are per kind and minute, not per ask).</summary>
         private static readonly Dictionary<(ItemPrefab, HomePlace, NoPlaceCause), double> causeCounted = new Dictionary<(ItemPrefab, HomePlace, NoPlaceCause), double>();
         /// <summary>The round's counts by cause (index = NoPlaceCause).</summary>
-        private static readonly int[] causeCounts = new int[8];
+        private static readonly int[] causeCounts = new int[9];
         /// <summary>The keys the step drops (reused).</summary>
         private static readonly List<(ItemPrefab, HomePlace)> noPlaceDrop = new List<(ItemPrefab, HomePlace)>();
         /// <summary>The round's memory: entries written, cleared by a put, cleared by room, vanilla's searches answered from it.</summary>
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A fact about the place (any bot would find the same): written into the memory.</summary>
-        private static bool Shared(NoPlaceCause c) => c is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit or NoPlaceCause.Full or NoPlaceCause.Fire;
+        private static bool Shared(NoPlaceCause c) => c is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit or NoPlaceCause.Full or NoPlaceCause.Fire or NoPlaceCause.LockedAll;
 
         /// <summary>
         /// Why no cabinet of <paramref name="place"/> takes <paramref name="item"/> for <paramref name="bot"/>: no cabinet at all;
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             // radiation; a mix names this bot's own cause (locked, no way, another rule), which the memory keeps out.
             if (locked + far + other == 0) { return NoPlaceCause.Fire; }
             int own = Math.Max(locked, Math.Max(far, other));
-            return locked == own ? NoPlaceCause.Locked : far == own ? NoPlaceCause.Unreachable : NoPlaceCause.Other;
+            return locked == own ? LockedForAll(item, place) : far == own ? NoPlaceCause.Unreachable : NoPlaceCause.Other;
         }
 
         /// <summary>
@@ -151,6 +151,7 @@ namespace CrewWorkPriorities
             NoPlaceCause.NoFit => $"{place}沒有櫃子放得下這種東西（標籤不收）",
             NoPlaceCause.Full => $"{place}能放它的櫃子都滿了",
             NoPlaceCause.Locked => $"{place}有空位的櫃子 {bot?.Name} 打不開（上鎖或不能碰）",
+            NoPlaceCause.LockedAll => $"{place}有空位的櫃子沒有一個 bot 打得開（上鎖或不能碰）",
             NoPlaceCause.Unreachable => $"{place}有空位的櫃子 {bot?.Name} 走不到",
             NoPlaceCause.Fire => $"{place}有空位的櫃子在火場或輻射範圍",
             _ => $"{place}有空位的櫃子這次不能用（別人在用、歸屬或搜尋規則）"
@@ -163,6 +164,7 @@ namespace CrewWorkPriorities
             NoPlaceCause.NoFit => "標籤不收",
             NoPlaceCause.Full => "滿",
             NoPlaceCause.Locked => "上鎖",
+            NoPlaceCause.LockedAll => "沒人打得開",
             NoPlaceCause.Unreachable => "走不到",
             NoPlaceCause.Fire => "火場",
             NoPlaceCause.Other => "其他",
@@ -202,12 +204,13 @@ namespace CrewWorkPriorities
 
         private static void WriteNoPlace(ItemPrefab prefab, HomePlace place, NoPlaceCause cause, Item sample, double now)
         {
-            double hold = cause == NoPlaceCause.Fire ? FireHold : cause == NoPlaceCause.Full ? FullHold : NoFitHold;
+            double hold = cause == NoPlaceCause.Fire ? FireHold : cause is NoPlaceCause.Full or NoPlaceCause.LockedAll ? FullHold : NoFitHold;
             var key = (prefab, place);
             bool fresh = !noPlaceMemory.TryGetValue(key, out var old) || now >= old.Until;
-            noPlaceMemory[key] = new NoPlaceEntry { Cause = cause, At = now, Until = now + hold, Sample = sample, Fits = cause == NoPlaceCause.Full ? FitsOf(sample, place) : null };
+            noPlaceMemory[key] = new NoPlaceEntry { Cause = cause, At = now, Until = now + hold, Sample = sample, Fits = cause is NoPlaceCause.Full or NoPlaceCause.LockedAll ? FitsOf(sample, place) : null };
             if (!fresh) { return; }
             remembered++;
+            if (cause == NoPlaceCause.LockedAll) { SayLocked(sample, place, hold); }
             Log.Detail(LogArea.Logistics, $"[CWP 收納] 記住：{HomeScope.PlaceName(place)}沒地方放 {prefab.Name}（{CauseShort(cause)}）→ 大家先不收這種東西，" +
                 $"直到有人放進同種東西{(cause == NoPlaceCause.Full ? "、空出位置" : "")}或 {hold / 60:0} 分鐘後", Color.LightBlue);
         }
@@ -252,7 +255,7 @@ namespace CrewWorkPriorities
             foreach (var pair in noPlaceMemory)
             {
                 var e = pair.Value;
-                bool grew = e.Cause == NoPlaceCause.Full && now < e.Until && KindHasRoom(e, pair.Key.Item1, pair.Key.Item2);
+                bool grew = now < e.Until && (e.Cause == NoPlaceCause.Full ? KindHasRoom(e, pair.Key.Item1, pair.Key.Item2) : e.Cause == NoPlaceCause.LockedAll && OpenedAgain(e));
                 if (now >= e.Until || grew) { noPlaceDrop.Add(pair.Key); }
                 if (grew) { forgotByRoom++; }
             }
@@ -318,7 +321,7 @@ namespace CrewWorkPriorities
                 if (e.Cause == NoPlaceCause.Fire || now >= e.Until || now - e.At < RoomEvery + 5.0 || e.Sample == null || e.Sample.Removed ||
                     e.Sample.Prefab != pair.Key.Item1 || !Rememberable(e.Sample)) { continue; }
                 looked++;
-                if (e.Cause == NoPlaceCause.Full && KindHasRoom(e, pair.Key.Item1, pair.Key.Item2)) { continue; }
+                if (e.Cause == NoPlaceCause.Full ? KindHasRoom(e, pair.Key.Item1, pair.Key.Item2) : e.Cause == NoPlaceCause.LockedAll && OpenedAgain(e)) { continue; }
                 var list = Candidates(e.Sample, bot, pair.Key.Item2, HomeScope.Origin(e.Sample, quiet: true), null, null);
                 if (list.Count > 0) { stale.Add($"{pair.Key.Item1.Name}（{HomeScope.PlaceName(pair.Key.Item2)}，記住的是{CauseShort(e.Cause)}，現在 {Where(Best(list).Box)} 收得下）"); }
             }
@@ -352,7 +355,7 @@ namespace CrewWorkPriorities
                 noPlaceDrop.Clear();
                 foreach (var pair in noPlaceMemory)
                 {
-                    if ((int)pair.Key.Item2 == p && pair.Value.Cause is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit or NoPlaceCause.Full) { noPlaceDrop.Add(pair.Key); }
+                    if ((int)pair.Key.Item2 == p && pair.Value.Cause is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit or NoPlaceCause.Full or NoPlaceCause.LockedAll) { noPlaceDrop.Add(pair.Key); }
                 }
                 foreach (var key in noPlaceDrop) { noPlaceMemory.Remove(key); }
             }
@@ -362,6 +365,7 @@ namespace CrewWorkPriorities
         private static void ResetNoPlace()
         {
             noPlaceMemory.Clear();
+            ResetAccess();
             lastCause.Clear();
             causeCounted.Clear();
             Array.Clear(causeCounts, 0, causeCounts.Length);
