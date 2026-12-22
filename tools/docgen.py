@@ -10,6 +10,7 @@ work/machines.json). Generated docs are never edited by hand (Constitution Art. 
   docs/generated/MACHINES.md   one Mermaid stateDiagram-v2 per MachineCatalog spec, from work/machines.json (MACHINES_JSON).
   docs/generated/F3-TAGS.md    every [CWP <tag>]: its LogArea, key tag or not, the files that print it, and the round-report
                                parts tools/digest.py reads (ROUND_TITLES).
+  the main menu's settings     CrewWorkPriorities/Config/MainMenu.xml and Texts/MainMenu/*.xml (2.25.0 S1; tools/mainmenu.py).
 
 The checks it runs in both modes (each problem is one `DOCGEN PROBLEM` line; any problem exits 1):
   V8   every `<Section attr>` a hand doc names (README, ARCHITECTURE, TESTING, COMPATIBILITY pairs) is a key of the schema or a
@@ -33,6 +34,9 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I leaves the script's folder out
+import mainmenu  # noqa: E402
 
 SHARED = 'CrewWorkPriorities/CSharp/Shared'
 GEN = 'docs/generated'
@@ -651,13 +655,18 @@ def main(argv):
     problems += tag_problems
     machines_text, why = machines_doc(repo)
     outputs = [('SETTINGS.md', settings_text), ('F3-TAGS.md', tags_text)]
+    # 2.25.0 S1: not docs, but made from the same key list and checked the same way; their paths are from the repository's root.
+    tabs, _ = read_tsv(tsv)
+    menu, menu_problems = mainmenu.outputs(repo, tabs, rows, Layout(repo))
+    problems += menu_problems
+    outputs += menu
     if machines_text is None:
         skipped.append(f'MACHINES.md: {why}')
     else:
         outputs.append(('MACHINES.md', machines_text))
     for name, body in outputs:
         docs += 1
-        path = os.path.join(repo, *GEN.split('/'), name)
+        path = os.path.join(repo, *(name if '/' in name else f'{GEN}/{name}').split('/'))
         old = None
         if os.path.exists(path):
             with open(path, encoding='utf-8', newline='') as f:

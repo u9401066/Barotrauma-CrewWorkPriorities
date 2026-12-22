@@ -102,4 +102,7 @@
   <Text file="%ModDir%/Texts/Settings/Menu.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Menu.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Menu.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.English.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/MainMenu/MainMenu.SimplifiedChinese.xml" />
 </contentpackage>

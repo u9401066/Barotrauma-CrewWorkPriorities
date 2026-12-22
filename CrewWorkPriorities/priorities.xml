@@ -3701,6 +3701,9 @@
        snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。
        settingsmenu（2.22.3）：暫停選單裡的「CWP 設定」按鈕；伺服器（含自己開的房）上這個值也決定所有加入者能不能用設定視窗。
          啟動遊戲或伺服器時讀一次，重開後才生效（在視窗裡關掉不會把房主鎖在外面）；cwp_config 照樣能用。
+       modsettings（2.25.0）：同一個視窗也放在遊戲自己的「設定」裡的「模組設定」分頁（進入大廳或開始遊戲後）；下次進大廳或開始遊戲才生效。
+         主選單裡的「模組設定」是另一份精簡的清單（CWP 的程式在主選單不會執行）：在那裡改的，下次單人遊戲或自己開房時寫進 settings.xml，
+         之後那份清單就照 settings.xml 顯示；同一項兩邊都改過時，以主選單改的為準。
        slicer（2.22.4）：每秒的工作分成八段（物品快照、情勢、損管評估、火警與派工、全船領域、工作板名冊、工作板求解、結果監看），
          一格畫面最多跑一段，每段 phasebudget 毫秒的預算（第 0、5 段 0.75 倍、第 7 段一半）；連續 3 秒超過預算印一行 [CWP 效能]，
          只有「結果監看」會延到每 5 秒跑一次（名單、時鐘、傷亡照樣每秒看），攸關人命和船的段從不延後；結果監看的其他五項每秒輪一項。大的掃描（物品快照、出港前整備、出航檢查、醫療回報、空罐回收）
@@ -3710,7 +3713,7 @@
          false＝照 2.22.3 每秒一次跑完（退回舊路就是它跑的次數）。
        patchclock（2.22.4，預設 false，診斷用，下一回合開始時生效）：那一回合每個 CWP 補丁都不抽樣、完整計時，畫格計時也算進畫格外的補丁
          （會多花一點時間；量完請關掉）。 -->
-  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" modsettings="true" patchclock="false" phasebudget="2" framecap="6" slicedms="1" />
 
   <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
        但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->

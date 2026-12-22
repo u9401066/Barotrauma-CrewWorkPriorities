@@ -629,7 +629,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
-Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` and the
+Switches: `<RuntimeFixes settingsmenu modsettings>`, `<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` and the
 root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes evacuate>` and `suitdeadline` since 2.22.9.
 
 - **Client code.** CWP's first code for the game client is the settings window (`App/Settings`: `SettingsMenu`,
@@ -638,7 +638,26 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   file. `tools/inspect` parses the source twice (SERVER and CLIENT): a patch found on one side only is listed with
   `[client]` or `[server]` in `tools/patchlist.txt` and checked against that side's game, both builds' structure is
   checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side** (2.22.6.1): the dedicated server 90, the game
-  client 91 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
+  client 91 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單); 2.25.0: one more on the client (vanilla's
+  `SettingsService.Save`, module 模組設定分頁).
+- **The game's own Settings menu (2.25.0, `<RuntimeFixes modsettings>`).** The same window is also a page of vanilla's tab
+  Mod Settings. `App/Settings/ModSettingsTab` adds one vanilla `SettingsService` for CWP's package whose `OverrideUI` opens
+  the window in the page's frame (`SettingsWindow.Tab`: no border, two rows of tabs and of buttons); one content builder, two
+  places. The page is built on its first update, that is when the player looks at it, and again whenever vanilla or LuaCs
+  threw its frame away, with the edits kept. The menu's Apply is 套用, the tab's reset button 全部重設 (with its question),
+  closing the menu drops the edits. The service exists from CWP's load to its `Dispose` (a lobby, a round, an editor);
+  every entry from vanilla is caught, so a failure is an empty page and one F3 line.
+- **The main menu (2.25.0).** CWP's code doesn't run there; LuaCs shows what a package declares. `ModConfig.xml` declares
+  `Config/MainMenu.xml` (made from the schema by `tools/mainmenu.py`, `inspect.ps1 docs`: every switch, choice and number
+  except the Advanced tab; words and lists only in the full window) with `AllowChangesWhileExecuting="false"`, so those rows
+  exist in the main menu only. **With a `ModConfig.xml` LuaCs runs only what it names:** it also declares the C# folder and
+  the Lua folder, the same files in the same order as LuaCs's own discovery (R262), and DOCGEN fails when a folder with code
+  is missing there. LuaCs keeps the values in `Data/Mods/<package>/SettingsData.xml`; `settings.xml` stays the one truth and
+  that file its copy (`App/Settings/MainMenuStore`): when CWP starts as the authority, a value that differs from the mark CWP
+  wrote beside it was changed in the main menu, wins for that key and goes into `settings.xml` through `SettingsService`;
+  then, and after every later write, the copy is written from the settings in force. On someone else's server nothing is
+  carried over (it waits for the player's own next game); with an unreadable `settings.xml` or `usersettings="false"`
+  neither.
 - **One writer.** `Foundation/Configuration/SettingsService` is the only writer of the host's `settings.xml` (console
   `cwp_config`, the server's sync, the single-player window) and keeps one revision counter. A write states the revision
   it was based on; a stale one is refused. A value equal to the shipped one removes the override; a write that changes

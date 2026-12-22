@@ -526,14 +526,26 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
-開關：`<RuntimeFixes settingsmenu>`、`<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素 `enabled`。
+開關：`<RuntimeFixes settingsmenu modsettings>`、`<ShipFixes evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素 `enabled`。
 已退役（一律開，舊設定檔的鍵會被忽略）：2.22.9 起的 `<ShipFixes evacuate>` 和 `suitdeadline`。
 
 - **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
   每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
   檔案。`tools/inspect` 把原始碼解析兩次（SERVER、CLIENT）：只在一邊找到的補丁在 `tools/patchlist.txt` 標 `[client]` 或 `[server]`，
   只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數（2.22.6.1）：** 專用伺服器 90 個，遊戲本體
-  91 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
+  91 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）；2.25.0 玩家端再多一個（原版的 `SettingsService.Save`，模組「模組設定分頁」）。
+- **遊戲自己的「設定」選單（2.25.0，`<RuntimeFixes modsettings>`）。** 同一個視窗也是原版「模組設定」分頁裡的一頁。`App/Settings/ModSettingsTab`
+  替 CWP 的套件加一個原版的 `SettingsService`，它的 `OverrideUI` 把視窗開在那一頁的框裡（`SettingsWindow.Tab`：沒有外框，分頁和按鈕各排兩列）；
+  內容只有一份程式，放在兩個地方。那一頁在第一次更新時才建，也就是玩家真的看到它的時候；原版或 LuaCs 把框丟掉後再建一次，還沒套用的修改留著。
+  選單的「套用」就是視窗的「套用」，分頁的重設按鈕就是「全部重設」（會先問），關掉選單就丟掉修改。這個服務從 CWP 載入到 `Dispose` 為止都在
+  （大廳、回合、編輯器）；原版呼叫進來的每個入口都接住例外，出錯只會是一頁空白和一行 F3。
+- **主選單（2.25.0）。** CWP 的程式在主選單不會執行，LuaCs 只顯示套件宣告的設定。`ModConfig.xml` 宣告 `Config/MainMenu.xml`（由 `tools/mainmenu.py`
+  從結構描述產生，`inspect.ps1 docs`：進階分頁以外的每個開關、選項和數字；文字和清單只在完整視窗），並設 `AllowChangesWhileExecuting="false"`，
+  所以那些列只出現在主選單。**有了 `ModConfig.xml`，LuaCs 只執行它寫到的東西：** 它也宣告 C# 和 Lua 的資料夾，檔案和順序與 LuaCs 自己找的完全相同
+  （R262）；有程式的資料夾沒寫進去時 DOCGEN 會失敗。LuaCs 把值存在 `Data/Mods/<套件>/SettingsData.xml`；`settings.xml` 仍是唯一的依據，那個檔只是
+  它的副本（`App/Settings/MainMenuStore`）：CWP 以權威端啟動時，值和 CWP 寫在旁邊的記號不同，就是在主選單改過的，那一項以它為準，經
+  `SettingsService` 寫進 `settings.xml`；接著，以及之後每次寫入後，副本照現行的設定重寫。在別人的伺服器上不搬（等玩家自己的下一場遊戲）；
+  `settings.xml` 讀不懂或 `usersettings="false"` 時兩邊都不動。
 - **唯一的寫入者。** `Foundation/Configuration/SettingsService` 是房主 `settings.xml` 唯一的寫入者（主控台 `cwp_config`、伺服器同步、
   單人遊戲的視窗），共用一個版本號。每次寫入都帶著它根據的版本，過期的拒絕。改回出廠值就拿掉覆蓋；沒有改變的寫入不動檔案；讀不懂的
   檔案絕不覆寫。預設組合（`Presets/*.xml`）先拿掉結構描述列出的屬性，再蓋上預設組合，舊檔存成 `settings.prev.xml`（檔案沒變、或原本

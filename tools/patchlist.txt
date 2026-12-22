@@ -1,4 +1,5 @@
 [client] GUI|TogglePauseMenu||SettingsMenu|postfix=PauseMenuPostfix
+[client] SettingsService|Save|*|ModSettingsTab|prefix=SavePrefix
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix
 HumanAIController|CalculateHullSafety|Hull,Character,IEnumerable`1|FireSafety|postfix=HullSafetyPostfix
 AIObjectiveExtinguishFires|IsValidTarget|Hull,Character|FireSafety|postfix=FireTargetPostfix

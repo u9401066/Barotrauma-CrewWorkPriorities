@@ -3,7 +3,7 @@
 // server's (or, in single player, the service's) Traditional Chinese line stays the log's; the window words the result from
 // its codes (SettingsVerdict.Code, Count, Arg; a refused key's reason through SettingsWire.WhyCode) with the cwpmenu.result.*,
 // cwpmenu.why.* and cwpmenu.bind.* texts of Texts/Settings/Menu.*.xml. An unknown code (another CWP version) shows the line
-// as before: its first line without the [CWP 設定] tag. Whole file client only (lint R28). Ref R29: TextManager.cs Get (through
+// as before: its first line without the [CWP 設定] tag. 2.25.0: the tabs' and presets' names too. Whole file client only (lint R28). Ref R29: TextManager.cs Get (through
 // SettingsWindow.Text).
 using Barotrauma;
 using System;
@@ -101,6 +101,31 @@ namespace CrewWorkPriorities
                 _ => why ?? "",
             };
         }
+
+        /// <summary>A tab's name (cwp.tab.&lt;tab&gt;; the Traditional Chinese name of §4.2 when CWP's texts don't have it).</summary>
+        private static string TabName(SettingTab tab) => Text("cwp.tab." + tab.ToString().ToLowerInvariant(), tab switch
+        {
+            SettingTab.Overview => "總覽",
+            SettingTab.Choices => "你決定",
+            SettingTab.Board => "工作板",
+            SettingTab.Damage => "損管與維生",
+            SettingTab.Medical => "醫療",
+            SettingTab.Combat => "戰鬥",
+            SettingTab.Logistics => "物流與母港",
+            SettingTab.Comms => "通訊與紀錄",
+            SettingTab.Compat => "相容與安全",
+            _ => "進階（暫留，2.23 決定）",
+        });
+
+        /// <summary>A preset's name in the player's language ("" or unknown: 「（沒有）」 / the file name).</summary>
+        private static string PresetName(string name) => string.IsNullOrEmpty(name) ? Text("cwpmenu.preset.none", "（沒有）") : name switch
+        {
+            "vanilla" => Text("cwpmenu.preset.vanilla", "原版"),
+            "balanced" => Text("cwpmenu.preset.balanced", "平衡"),
+            "autonomy" => Text("cwpmenu.preset.autonomy", "全自動"),
+            "prev" => Text("cwpmenu.preset.prev", "上一份"),
+            _ => name,
+        };
 
         /// <summary>A key as the window names it (its row's label when the snapshot has it, else the key).</summary>
         private static string KeyLabel(string key)

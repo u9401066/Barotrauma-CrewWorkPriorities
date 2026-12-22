@@ -429,6 +429,20 @@ shipped: with the defaults none of the lines below appears. Turn one on in the s
 | `<HomeFixes wiring>`, put up a lamp or a machine in your station and type `!wire` next to it | `[CWP 接線] … 要幫 … 接電：排進去了`, then `[CWP 接線] B 把 … 接到 …（它要 n kW，…）`. Every client should see the wire, and the panel shows it after a rejoin. |
 | The same on a grid with too little power, on a battery, on something already wired | `[CWP 接線] 不幫 … 接電：接上去會超載（電源最多 …，現在用 …，它要 … kW）`, or the other reasons, and the answer in chat. |
 
+### What to look at in the first 2.25.0 session: the game's Settings menu
+
+Only the pre-commit hook's selected checks ran, and LuaCs's own parser offline on `ModConfig.xml` and `Config/MainMenu.xml`;
+none of this has run in a game.
+
+| Where | What to look at |
+| --- | --- |
+| The mod loads at all | In a lobby: `[CWP] 物品目錄…` on F3 and the CWP button in the pause menu, as before. If neither appears, delete `ModConfig.xml` from the mod's folder (LuaCs then finds the code by itself again) and report the log. |
+| Main menu, Settings > Mod Settings > Crew Work Priorities | The rows by "Tab › Section" with names and tooltips in the game's language; how long the list takes to appear (about 670 rows). |
+| Change one there, Apply, start a single-player or hosted game | `[CWP 設定] 主選單的模組設定 改了 1 項：…`; the full window shows it in orange. Back in the main menu the row shows the same value. |
+| Change one in the full window, go back to the main menu | The row there has the new value. |
+| In a lobby and in a round, the same tab | The full window (tabs in two rows, search, presets); an edit makes the menu's Apply button light up; picking another mod and coming back keeps the edit; Close drops it. |
+| On another host's server | The host's settings, read only, with the notice that says why. |
+
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.
 
