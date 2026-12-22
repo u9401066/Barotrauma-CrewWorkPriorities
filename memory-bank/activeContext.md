@@ -4,6 +4,9 @@
 
 ## Current focus
 
+- **2.23.0.1 hotfix** (2026-12-23) on `dev-2.23`: the published copy is named after the Workshop title, so `Config.ModDir` missed the
+  package and fell back to LocalMods: no priorities.xml, medical.xml, Integrations or Presets for any subscriber. `Config.Package`
+  finds it by name, Workshop id or a title starting with the name. Reported by a subscriber as a preset error.
 - **2.23.0** (2026-12-22) on `dev-2.23`: the station is home. The crew keeps one household list (`Logistics/HomeLoop/Household`),
   reads the station's power (`StationPower` over `Domain/Home/PowerBook`, also the wiring help's overload check), defends the
   station (`Combat/StationDefence`, `StationAlarm`), cleans rooms and burns nests (`Logistics/Cleaning`), hauls piles by crate

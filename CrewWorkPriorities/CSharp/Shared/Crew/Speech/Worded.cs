@@ -1,6 +1,5 @@
 // 2.23.0 (AGENTS "Languages"): one phrase in both places it goes: the F3 console, always Traditional Chinese, and what is said
 // or shown to a player, in the speech language (Lines). Phrases nest: a value may be a phrase itself.
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,15 +28,16 @@ namespace CrewWorkPriorities
 
         /// <summary>The line <paramref name="id"/> (Texts/Lines) with its Traditional Chinese text and its values.</summary>
         public static Worded Line(string id, string zhTw, params (string Key, Worded Value)[] vars) => new Worded(
-            Lines.Fill(zhTw, vars.Select(v => (v.Key, v.Value.Zh ?? "")).ToArray()),
+            Phrase.Fill(zhTw, vars.Select(v => (v.Key, v.Value.Zh ?? "")).ToArray()),
             Lines.Get(id, zhTw, vars.Select(v => (v.Key, v.Value.Said ?? "")).ToArray()));
 
         /// <summary>The phrases that aren't empty, one after the other, with a Chinese mark between them or another language's.</summary>
         public static Worded Join(string zhMark, string otherMark, IEnumerable<Worded> parts)
         {
             var list = parts.Where(p => !p.IsEmpty).ToList();
-            bool chinese = Lines.Language.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) >= 0;
-            return new Worded(string.Join(zhMark, list.Select(p => p.Zh)), string.Join(chinese ? zhMark : otherMark, list.Select(p => p.Said)));
+            string said = string.Join(Languages.IsCjk(Lines.Language) ? zhMark : otherMark, list.Select(p => p.Said));
+            if (Languages.Wanted) { PhraseBook.Note(Phrase.Row(list.Select(p => PhraseBook.Find(p.Said) ?? Phrase.Raw(p.Said)).ToList(), zhMark, otherMark, said)); }
+            return new Worded(string.Join(zhMark, list.Select(p => p.Zh)), said);
         }
 
         /// <inheritdoc/>

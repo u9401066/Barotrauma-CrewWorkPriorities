@@ -161,8 +161,8 @@ namespace CrewWorkPriorities
                 quiet.Add((parts[0].ToIdentifier(), MathHelper.Clamp(hold, 1f, 3600f)));
             }
             QuietLines = quiet.ToArray();
-            // 2.21.0: the language of the new lines (Lines.Get); auto = the game's. The 2.20 lines stay Traditional Chinese.
-            Lines.Setting = r.Choice("language", "auto", "auto", "english", "traditional chinese", "simplified chinese") switch
+            // 2.21.0: the language of the lines; auto = the game's. 2.23.1: the lines without an id follow it too.
+            Languages.SpeechSetting = r.Choice("language", "auto", "auto", "english", "traditional chinese", "simplified chinese") switch
             {
                 "english" => "English",
                 "traditional chinese" => "Traditional Chinese",
@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
             {
                 if (string.IsNullOrEmpty(text) || !CanAckNow(bot)) { return false; }
                 sending = true;
-                try { bot.Speak(text, null, 1f, Identifier.Empty, 0f); }
+                try { bot.Speak(PhraseBook.Said(text), null, 1f, Identifier.Empty, 0f); }
                 finally { sending = false; }
                 said[(int)Talk.Report]++;
                 topicSaid[(int)Topic.Mind]++;
@@ -307,14 +307,16 @@ namespace CrewWorkPriorities
         private static void Send(Line line, double now)
         {
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.
+            // 2.23.1: a line still written in Traditional Chinese at its call is said in the speech language (PhraseBook.Said).
+            string text = PhraseBook.Said(line.Text);
             sending = true;
-            try { line.Bot.Speak(line.Text, line.Type, 0f, line.Key, 0f); }
+            try { line.Bot.Speak(text, line.Type, 0f, line.Key, 0f); }
             finally { sending = false; }
             said[(int)line.Kind]++;
             topicSaid[(int)line.Topic]++;
             if (!LogLines) { return; }
             string late = now - line.Asked >= 0.5 ? $"（等了 {now - line.Asked:0} 秒）" : "";
-            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{line.Text}", Color.LightGray);
+            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{text}", Color.LightGray);
         }
 
         /// <summary>A one-off line about a state that ended: it may be said again as soon as the state comes back.</summary>

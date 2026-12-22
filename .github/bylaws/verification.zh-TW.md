@@ -69,7 +69,7 @@ flowchart TD
 | --- | --- |
 | 登記在 `.githooks/visual-docs.tsv` 的文件 | `VISUALDOCS` |
 | `*.xml`；`tools/` 或 `.githooks/` 裡的腳本 | `XML`；`SCRIPTS` |
-| `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
+| `CrewWorkPriorities/CSharp/Shared` 底下的 `*.cs` | `GREPS`（A4、A8）、對這些檔案跑 `LINT` 和棘輪、`BUILD DedicatedServer` + `INSPECT`、`SAID`（2.23.1；`Texts/Lines/Said.*` 也會選到）、`BINDCHECK`，碰到補丁時加 `CHECKPATCH` |
 | 客戶端程式（`CSharp/Client`、`#if CLIENT`） | 再加 `BUILD Barotrauma` |
 | `CSharp/Shared/Domain/`、`tools/replay/`（重播建置會編譯的部分） | `MACHINES` |
 | 設定相關程式（`Foundation/Configuration/`、`SchemaLayout*.cs`、功能的 `*.Settings.cs`，或含有 `new SettingsSection(`、`Fixes.Add…(`、`new SettingInfo`、`r.Bool("…")` 這類讀取呼叫的 `.cs`）、`Texts/Settings/`、模組的 `medical*.xml` | `SETTINGS`（標籤，以及每個 `fix=` 都指向現存開關） |

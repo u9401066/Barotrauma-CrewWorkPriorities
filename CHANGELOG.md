@@ -93,6 +93,23 @@ patches in 2.22.2 (meleeassist, assistrange, meleestick, callback, callbackhurt,
 flanktime, retarget, holdsee) and `<Dispatch enabled>`. An old file that still names one gets the generic
 unknown-attribute warning, one line per key per load.
 
+## [2.23.0.1] - 2026-12-23
+
+**Hotfix for everyone who subscribed on Steam.** The Workshop copy of 2.23.0 could not find its own files.
+
+### Fixed
+
+- Steam copies did not load `priorities.xml`, `medical.xml`, the mod integrations or the presets ("Could not read the preset file"),
+  so the crew ran without their settings. The mod looked for its folder by the exact name "Crew Work Priorities", but the
+  game names a published copy after the Workshop title, which had been made longer. It now also finds itself by its Workshop id.
+  Local copies were not affected.
+
+### Known
+
+- About 196 crew lines and the F3 lines are still only in Traditional Chinese. Lines in each player's own language are planned for 2.24.0.
+
+Static checks only, not run in a game.
+
 ## [2.23.0] - 2026-12-22
 
 The station is home. The crew runs your Home & Harbor station the way it runs the ship: it knows whether the power is

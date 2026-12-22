@@ -212,6 +212,17 @@ turret: the gunnery planner (`Gunnery.Move` is the only way to reassign). Who is
 **Speech.** Every line goes through `Speech.Say`, with a kind (`Talk`) and a topic (`Topic`). It handles repeats, queues
 and the user's speech level.
 
+**The language of a line (2.23.1).** Lines with an id come from `Lines.Get`; about 260 call sites still pass a Traditional
+Chinese literal, often `$"…"` with a reason or a name from another module inside. They stay as they are. When the lines are
+said in another language (`Languages.Wanted`), a `$"…"` at the call binds to a `LineText` overload of `Speech.Say`, which
+keeps the literal and its values (`Phrase`, remembered in `PhraseBook` by the finished text), and `PhraseBook.Said` puts the
+text into the speech language just before it is spoken. The literal's own words are its key (`cwptext.<hash>` in
+`Texts/Lines/Said.*.xml`). A text that arrives finished (a `?:`, a `+`, a variable) is cut into the literals it is made of
+(`PhraseTexts.Words.cs`). What has no text falls back to English, then to the text as it was built: a line is never lost. In
+a Traditional Chinese game none of this runs. `tools/inspect/Texts.cs` finds the literals by following every spoken text back
+to its source, [`tools/texts.py`](../tools/README.md#the-crews-lines-as-literals-2231) keeps the files, the hook's SAID says
+what is missing.
+
 **Settings.** Each feature's `Settings.Load(SectionReader)` reads its own element. Missing values use defaults, numbers
 stay within their limits, and any attribute nobody reads is reported as a typo. Elements registered by no feature are
 reported too. Saving the file reloads it within a few seconds, and `Config.Loaded` makes the bots' work start over.
@@ -1441,6 +1452,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the journal and `cwp_board` | `Board/Journal` (`Journal*.cs`, `BoardConsole*.cs`); `cwp_board check`: `Dev/DevTest.LiveCheck.cs` and the `DevTest.*Smoke.cs` it calls |
 | personalities: traits, refusals, volunteers, cover, the order answer | `Board/Minds` (`Minds.Orders.cs` for `SetOrder`), `Domain/Mind` (`TraitTable`, `MindRules*`); the lines: `Texts/Lines/Minds.*.xml` |
 | a new bot line in three languages | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
+| the translation of a line written as a literal (2.23.1) | `Texts/Lines/Said.<Language>.xml` through `tools/texts.py`; `Foundation/Languages` |
 | treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
