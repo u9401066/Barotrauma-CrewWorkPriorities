@@ -181,6 +181,7 @@ namespace CrewWorkPriorities
             mj.Job = new BoardJob
             {
                 Appraise = (bot, o) => AppraiseMove(bot, mj),
+                Can = bot => !mj.Item.IgnoreByAI(bot) && Storage.MayPut(bot, mj.Item, Timing.TotalTime),
                 Act = lease => ActMove(lease, mj),
                 Wanted = () => MoveWanted(mj),
                 Ended = (lease, end, why) => MoveEnded(lease, mj, end, why),

@@ -30,12 +30,16 @@ namespace CrewWorkPriorities
             public bool Anyone;
         }
 
-        private const double OpenersFor = 10.0;
+        /// <summary>
+        /// How long a look holds (s): 10 to 14 by the kind and the place (2.25.2: all kinds were first asked in the same second, so
+        /// they ran out together and one tick in ten seconds looked at every cabinet for every kind).
+        /// </summary>
+        private const double OpenersFor = 10.0, OpenersSpread = 4.0;
         private static readonly Dictionary<(ItemPrefab, HomePlace), Openers> openers = new Dictionary<(ItemPrefab, HomePlace), Openers>();
         /// <summary>The kinds whose locked cabinets were named this round.</summary>
         private static readonly HashSet<(ItemPrefab, HomePlace)> lockedSaid = new HashSet<(ItemPrefab, HomePlace)>();
 
-        /// <summary>The bot may open a cabinet with room for this thing (or it isn't a question of a cabinet). A set lookup within ten seconds of the last look.</summary>
+        /// <summary>The bot may open a cabinet with room for this thing (or it isn't a question of a cabinet). A set lookup until the look runs out (<see cref="OpenersFor"/>).</summary>
         internal static bool MayPut(Character bot, Item item, double now) =>
             bot != null && (OpenersOf(item, now) is not Openers o || o.Anyone || o.Bots.Contains(bot.ID));
 
@@ -52,7 +56,7 @@ namespace CrewWorkPriorities
                 if (openers.Count > 256) { openers.Clear(); }
                 openers[key] = o = new Openers();
             }
-            o.Until = now + OpenersFor;
+            o.Until = now + OpenersFor + OpenersSpread * ((item.Prefab.UintIdentifier + (uint)key.Item2 * 7u) % 64u) / 64.0;
             o.Bots.Clear();
             o.Keyed.Clear();
             EnsureMap(now);

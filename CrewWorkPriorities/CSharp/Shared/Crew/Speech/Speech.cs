@@ -195,7 +195,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The checks in order: who can speak, level and mutes, the line's cooldown, then (2.22.2 §9.2, switch speechcaps) the
         /// event's speaker and the caps (<see cref="Admit"/>), then the gaps; a line that passes is said or queued and, with
-        /// the caps on, counted against them (<see cref="Admitted"/>).
+        /// the caps on, counted against them (<see cref="Admitted"/>). A line for one player (<paramref name="to"/>, 2.25.2)
+        /// isn't on the crew's radio: no cap and no gap holds it, it holds no other line back and drops none.
         /// </summary>
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
             ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake, Character to = null)
@@ -215,7 +216,7 @@ namespace CrewWorkPriorities
                     return false;
                 }
             }
-            var gate = Admit(bot, kind, topic, text, id, eventKey, stake, now, out string evKey, out int exempt);
+            var gate = Admit(bot, kind, topic, text, id, eventKey, stake, to != null, now, out string evKey, out int exempt);
             if (gate > Gate.Exempt)
             {
                 // Dropped by the limits: the line waits out its own cooldown, so a caller that asks every tick isn't counted every tick.
@@ -223,7 +224,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             double at = now + Math.Max(0f, delay);
-            if (kind >= Talk.Report)
+            if (to == null && kind >= Talk.Report)
             {
                 double slot = Math.Max(at, crewFree);
                 if (botFree.TryGetValue(bot, out double free)) { slot = Math.Max(slot, free); }
@@ -234,7 +235,7 @@ namespace CrewWorkPriorities
                 botFree[bot] = at + Policy.BotGap;
                 if (kind == Talk.Chatter) { chatterFree = at + Policy.ChatterGap; }
             }
-            else
+            else if (to == null)
             {
                 // "Cover me, I'm going in" mustn't come out after "it's too close, I'm backing off" (one-off status lines stay).
                 queue.RemoveAll(l => l.Bot == bot && l.Topic == topic && l.Fresh);

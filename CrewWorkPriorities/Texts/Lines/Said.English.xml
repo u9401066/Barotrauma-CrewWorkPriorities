@@ -1403,6 +1403,7 @@
   <!-- Logistics/Departure/OutpostHands.cs -->
   <cwptext.0d0565f0>back aboard for work: [0]</cwptext.0d0565f0>
   <cwptext.20833f8e>aboard already</cwptext.20833f8e>
+  <cwptext.21298af5>can't do the work there (key, skill, or it just failed at it)</cwptext.21298af5>
   <!-- Logistics/Departure/Readiness.Devices.cs -->
   <cwptext.5aa4465a>refit:</cwptext.5aa4465a>
   <cwptext.c8f9513c>[0] [1] (below [2]%)</cwptext.c8f9513c>

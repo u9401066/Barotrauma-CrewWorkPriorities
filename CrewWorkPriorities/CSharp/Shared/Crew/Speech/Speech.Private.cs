@@ -1,7 +1,8 @@
 // 2.25.2 (bots as the players' teammates): a crew line for one player's ears. The spotter's call for his gun, what his patient
 // lacks, what the crew asks of him: it goes to him alone, in the bot's name and in his language, so the radio stays free for
-// the others. Every other rule of the crew's speech holds (level, mutes, cooldowns, the crisis caps: SayLine), and two more:
-// in a fight only a life or his gun, and at most one line for him per <Partners gap> seconds.
+// the others. It takes nothing from the others' radio either: the crisis caps and the radio's gaps neither count it nor hold it
+// back (SayLine). Level, mutes and cooldowns hold, and two rules more: in a fight only a life or his gun, and at most one line
+// for him per <Partners gap> seconds; a life waits for no gap.
 using Barotrauma;
 using Barotrauma.Networking;
 using System.Collections.Generic;
@@ -35,8 +36,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Says <paramref name="text"/> (with his name in it) to <paramref name="player"/> alone. True: said; false: it may not
-        /// be now (a fight, his last line too short ago, no radio between them, the crew's own limits), and the caller asks
-        /// again while it is still true. Life lines carry the stake that skips the crisis caps.
+        /// be now (a fight, his last line too short ago, no radio between them, this line on its cooldown), and the caller asks
+        /// again while it is still true.
         /// </summary>
         internal static bool Tell(Character bot, Character player, Word word, Topic topic, string text, string id, float cooldown = 30f)
         {
@@ -44,8 +45,9 @@ namespace CrewWorkPriorities
             if (!MayTell(player, word, now) || !Hears(bot, player)) { return false; }
             var stake = word == Word.Life ? LifeWarning : default;
             bool said;
-            // The event is this player's own line: another player's of the same words is no repetition.
-            try { said = SayLine(bot, word == Word.Other ? Talk.Report : Talk.Alert, topic, text, id, cooldown, 0f, null, false, true, $"{id}|{player.ID}", stake, player); }
+            // The event and the cooldown are this player's own: another player's line of the same words is no repetition.
+            string own = $"{id}|{player.ID}";
+            try { said = SayLine(bot, word == Word.Other ? Talk.Report : Talk.Alert, topic, text, own, cooldown, 0f, null, false, true, own, stake, player); }
             catch (System.Exception e) { ModLog.Error("Speech.Tell", e); return false; }
             if (!said) { return false; }
             toldAt[player] = now;
@@ -55,10 +57,11 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A line about this may go to the player now: nothing but a life or his gun in a fight, and the gap since his last one.</summary>
+        /// <summary>A line about this may go to the player now: a life always; his gun, or in calm anything, after the gap since his last one.</summary>
         internal static bool MayTell(Character player, Word word, double now)
         {
             if (!Players.Present(player)) { return false; }
+            if (word == Word.Life) { return true; }
             bool fight = Policy.InCrisis;
             if (fight && word == Word.Other) { return false; }
             return !toldAt.TryGetValue(player, out double at) || now - at >= (fight || word == Word.Gun ? TellGap : CalmTellGap);

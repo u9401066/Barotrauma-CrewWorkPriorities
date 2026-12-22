@@ -96,6 +96,7 @@ namespace CrewWorkPriorities
             var job = rackJob ??= new BoardJob
             {
                 Appraise = (bot, offer) => AppraiseRack(bot),
+                Can = bot => rackWeapon != null && !IsLocked(rackWeapon, bot),
                 Act = ActRack,
                 Wanted = () => RackTime && rackWeapon != null,
                 Ended = (lease, end, why) => EndRack(lease.Bot, why),

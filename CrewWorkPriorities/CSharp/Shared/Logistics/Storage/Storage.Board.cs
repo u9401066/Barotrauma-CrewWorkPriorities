@@ -70,6 +70,7 @@ namespace CrewWorkPriorities
             {
                 Offer = BoardJobs.ChoreOffer(job.Item.ID, Source, label, "Storage", Settings.ReshelvePriority, WorkClass.Chore, job.From.Item.CurrentHull),
                 Appraise = (bot, offer) => Appraise(bot, move),
+                Can = bot => move.From.Item.HasAccess(bot) && move.To.Item.HasAccess(bot) && !Unreachable(bot, move.To.Item),
                 ActFor = bot => ActFor(bot, move),
                 Wanted = () => moves.Contains(move) && (move.Bot != null || (Settings.Enabled && Settings.Reshelve && ShipMode.Gate(ShipGate.Chores) && !move.Item.Removed)),
                 Closed = (bot, cause, why) => Closed(move, bot, cause, why),

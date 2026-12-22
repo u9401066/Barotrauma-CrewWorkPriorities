@@ -87,6 +87,7 @@ namespace CrewWorkPriorities
         private static BoardJob Made(Want w) => new BoardJob
         {
             Appraise = (bot, offer) => w.Handover ? AppraiseHandover(w, bot) : AppraiseOwn(w, bot),
+            Can = bot => (bot == w.Bot) != w.Handover && !Armory.IsLocked(w.Gun, bot),
             Act = lease => w.Handover ? ActHandover(w, lease) : ActOwn(w, lease),
             Wanted = () => Wanted(w),
             Ended = (lease, end, why) => Ended(w.Bot, lease),

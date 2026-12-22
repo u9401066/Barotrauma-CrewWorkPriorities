@@ -69,6 +69,7 @@ namespace CrewWorkPriorities
                 var job = w.Job ??= new BoardJob
                 {
                     Appraise = (bot, offer) => Appraise(w, bot),
+                    Can = bot => bot != w.Bot && !IsLocked(w.Weapon, bot),
                     Act = lease => Act(w, lease),
                     Wanted = () => Wanted(w),
                     Ended = (lease, end, why) => Ended(w.Bot, lease),

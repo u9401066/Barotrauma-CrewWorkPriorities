@@ -113,6 +113,7 @@ namespace CrewWorkPriorities
         private static BoardJob JobFor(Machine machine) => machine.Job ??= new BoardJob
         {
             Appraise = (bot, offer) => Appraise(machine, bot),
+            Can = bot => machine.Item.IsInteractable(bot) && machine.Item.HasAccess(bot),
             Act = lease => Act(machine, lease),
             Wanted = () => Wanted(machine),
             Ended = (lease, end, why) => Ended(machine, lease, why),
