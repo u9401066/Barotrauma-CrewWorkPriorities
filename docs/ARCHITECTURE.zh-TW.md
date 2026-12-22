@@ -64,6 +64,11 @@ flowchart TB
 **為什麼只用一個命名空間？** 有些類別和資料夾同名（`Escort`、`Hazards`、`Supplies`……）。如果 C# 命名空間也叫這個名字，
 每次使用這些類別都會衝突。所以用資料夾和自動檢查來劃分界線。
 
+**同樣的分層，算繪成圖**（也是工作坊圖庫圖片；原始檔和對照過的檔案在 [docs/diagrams/architecture.mmd](diagrams/architecture.mmd)）：
+六層四周的主控台指令、LuaCs 掛鉤、每 tick 掛鉤和設定檔。
+
+[![CWP 的架構：六層與進入點](images/architecture.png)](images/architecture.png)
+
 ## 執行流程
 
 ### 啟動時
@@ -228,6 +233,11 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   排進佇列，在 `WorkBoard.Apply` 執行。
 - **不存檔**，只有哨站氧氣瓶的原處標籤（`cwporigin_station`／`cwporigin_sub`）。心智、租約、工作板每回合都從空的開始；
   `Info.PersonalityTrait` 只讀不寫。
+
+**工作板算繪成圖**（也是工作坊圖庫圖片；原始檔和對照過的檔案在 [docs/diagrams/work-board.mmd](diagrams/work-board.mmd)）：
+發布者、每格價值、分層求解、功能自派的路徑、租約和它的巡查、玩家的命令，以及關掉的種類。
+
+[![一件工作怎麼交到一個 bot 手上](images/work-board.png)](images/work-board.png)
 
 ## 稽核和 2.21.3 修正
 

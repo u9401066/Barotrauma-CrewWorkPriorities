@@ -70,6 +70,12 @@ run, so a new dependency shows up in the diff.
 **Why one namespace?** Several classes have the same name as their folder (`Escort`, `Hazards`, `Supplies`…). In C#, a
 namespace with that name would get in the way wherever the class is used. The boundaries are the folders plus the check.
 
+**The same layers as a rendered diagram** (also a Workshop gallery image; source and cited files in
+[docs/diagrams/architecture.mmd](diagrams/architecture.mmd)): the console commands, LuaCs hooks, the think hook and the
+settings files around the six layers.
+
+[![How CWP is built: the six layers and the ways in](images/architecture.png)](images/architecture.png)
+
 ## What happens when
 
 ### At start-up
@@ -262,6 +268,12 @@ one owner on that question.
   (`KindSpec.OnGrant/OnPark/OnResume/OnEnd`) are queued and run in `WorkBoard.Apply`.
 - **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
   the board start empty every round; `Info.PersonalityTrait` is read, never written.
+
+**The board as a rendered diagram** (also a Workshop gallery image; source and cited files in
+[docs/diagrams/work-board.mmd](diagrams/work-board.mmd)): the publishers, the cell value, the layered clearing, the
+owner-solved path, the lease and its sweep, a player's order and a kind that is off.
+
+[![How one task reaches one bot](images/work-board.png)](images/work-board.png)
 
 ## The audit and the 2.21.3 fixes
 

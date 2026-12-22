@@ -14,7 +14,7 @@ part is vanilla again.
 ![Preview](CrewWorkPriorities/PreviewImage.png)
 
 **Contents:** [What it is](#what-it-is) · [Requirements and installation](#requirements-and-installation) ·
-[The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Settings](#settings) ·
+[The crew by ship system](#the-crew-by-ship-system) · [The work board](#the-work-board) · [Diagrams](#diagrams) · [Settings](#settings) ·
 [Console commands](#console-commands) · [Reading a round](#reading-a-round) ·
 [What has been tested](#what-has-been-tested) · [Development](#development)
 
@@ -268,6 +268,18 @@ runner-up.
 
 A board kind that keeps failing is handed to vanilla for the round by itself, with one red line; `cwp_board off <kind>`
 does the same by hand.
+
+## Diagrams
+
+Drawings of the code at this version, not screenshots; each is also a 1920x1080 gallery image on the Workshop page.
+The Mermaid sources, with the files each was checked against, are in [docs/diagrams](docs/diagrams/README.md).
+
+| | |
+| --- | --- |
+| [![How CWP is built](docs/images/architecture.png)](docs/images/architecture.png)<br/>**How CWP is built:** the six layers, and where the game, LuaCs and your settings come in. | [![How one task reaches one bot](docs/images/work-board.png)](docs/images/work-board.png)<br/>**How one task reaches one bot:** publish, price in lives, solve per layer, grant a watched lease. |
+| [![Medical care with Neurotrauma](docs/images/medical-care.png)](docs/images/medical-care.png)<br/>**Medical care:** triage, the care plan, the rescue gate, runners, surgery and the round clock. | [![The state machines](docs/images/state-machines.png)](docs/images/state-machines.png)<br/>**The state machines:** incidents set the ship mode, leases drive each bot, the recall goes back to the board. |
+| [![Combat and damage control](docs/images/combat.png)](docs/images/combat.png)<br/>**Combat and damage control:** what the crew knows starts each response; recovery after containment. | [![Working with other mods](docs/images/compatibility.png)](docs/images/compatibility.png)<br/>**Working with other mods:** adapters declare facts; patches on the same method are reported. |
+| [![Home port and outposts](docs/images/home-port.png)](docs/images/home-port.png)<br/>**Home port and outposts:** home jobs, the dock watch, residents' things, the departure recall. | [![Supplies and equipment](docs/images/logistics.png)](docs/images/logistics.png)<br/>**Supplies and equipment:** one stock ledger, each gap's first possible remedy, storage and gear. |
 
 ## Settings
 
