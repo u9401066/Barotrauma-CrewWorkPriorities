@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 // An ordinary station swap the gate no longer allows (the sub needs hands, a recall, the sub's own came up):
                 // put down the way the station's other ordinary work is. A top-up on the recall is life-critical for the gate.
                 if (!critical && !o.Swapped && o.Unneeded == null &&
-                    HomeScope.WhyNotAt(job.Bot, machine.Sub, HomeWork.Refuel, o.Leaving && HomeScope.Recall) is string stop)
+                    HomeScope.WhyNotAt(job.Bot, machine.Sub, HomeWork.Refuel, (o.Leaving && HomeScope.Recall) || PowerDrawDue(machine, o.Leaving, now)) is string stop)
                 {
                     Release(machine, job, stop);
                     machine.CooldownUntil = now + FailCooldown;
@@ -195,7 +195,7 @@ namespace CrewWorkPriorities
                 if (JobOf(c) is Job held && !Preempts(critical, held.Objective.Critical)) { continue; }
                 if (!item.IsInteractable(c) || !item.HasAccess(c)) { continue; }
                 if (Executor.Trips.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Executor.Trips.PriorityFor(busy) >= priority)) { continue; }
-                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate, quiet: true) is string why)
+                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate || PowerDrawDue(machine, false, Timing.TotalTime), quiet: true) is string why)
                 {
                     gate ??= $"{PlaceWord(machine.Place)}一般的換燃料先等：{why}";
                     continue;

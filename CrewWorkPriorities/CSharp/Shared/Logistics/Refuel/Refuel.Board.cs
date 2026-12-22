@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             if (!MayGo(HomeScope.Available(bot), bot.Submarine == sub, bot.Submarine != null && sub != null && bot.Submarine.IsConnectedTo(sub))) { return Appraisal.Blocked("過不去"); }
             if (!item.IsInteractable(bot) || !item.HasAccess(bot)) { return Appraisal.Blocked("用不了這台機器"); }
             if (Executor.Trips.Active(ManagerOf(bot), out var busy) != null && busy.Kind == GearKind.Dive) { return Appraisal.Blocked("在換潛水裝備"); }
-            if (HomeScope.WhyNotAt(bot, sub, HomeWork.Refuel, d.Critical || (d.TopUp && HomeScope.Recall), quiet: true) is string why) { return Appraisal.Blocked(why); }
+            if (HomeScope.WhyNotAt(bot, sub, HomeWork.Refuel, d.Critical || (d.TopUp && HomeScope.Recall) || PowerDrawDue(machine, d.TopUp, Timing.TotalTime), quiet: true) is string why) { return Appraisal.Blocked(why); }
             var spare = held?.Objective.Spare ?? d.Spare;
             var cls = d.Critical ? WorkClass.Life : WorkClass.Upkeep;
             if (spare == null || spare.Removed) { return Appraisal.Blocked("沒有能換的"); }

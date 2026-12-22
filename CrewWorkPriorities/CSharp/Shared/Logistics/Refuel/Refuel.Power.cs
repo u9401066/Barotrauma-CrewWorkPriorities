@@ -36,6 +36,17 @@ namespace CrewWorkPriorities
         private static float OrdinaryPriority(Machine machine, double now) =>
             PowerDrawDue(machine, false, now) ? System.Math.Max(Settings.Priority, PowerPriority) : Settings.Priority;
 
+        /// <summary>
+        /// 2.23.0: this machine's swap keeps important loads alive, so neither the station's alarm nor the station gate for
+        /// ordinary work stops it (StationDefence.Suspends, HomeScope.WhyNotAt as life-critical).
+        /// </summary>
+        internal static bool KeepsPowerOn(int machineId)
+        {
+            double now = Timing.TotalTime;
+            foreach (var machine in machines) { if (machine.Item.ID == machineId) { return PowerDrawDue(machine, false, now); } }
+            return false;
+        }
+
         /// <summary>Round start: no marks.</summary>
         private static void ResetPower() => powerMarks.Clear();
     }

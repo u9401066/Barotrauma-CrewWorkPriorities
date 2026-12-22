@@ -3,7 +3,7 @@
 New (each its own switch, on by default)
 - !status lists what the ship and your Home & Harbor station need and who does it: the crew now, queued, or you (<HomeFixes household>).
 - Station power advice: enough or not, how much is missing, what to add, with price, materials and research (<HomeFixes powersense>).
-- The station under attack: chores stop, fighters gather and guard the people and the reactor, one bot keeps the ship; if it can't be held everyone goes back aboard with the downed (<HomeFixes stationdefence>).
+- The station under attack: chores stop, everyone who can fight does, one bot keeps the ship; only when the fight is really lost and no player is awake in there does everyone go back aboard with the downed (<HomeFixes stationdefence>).
 - Bots clean rooms before pests nest in the vents (<HomeFixes cleaning>) and burn nests out with a covering crewmate (<HomeFixes nests>).
 - Six or more empties with the same way out go in one crate, also what you put in the decon bin (<StockFixes bulkhaul>). Idle residents help (<HomeFixes stationhands>).
 
@@ -33,7 +33,7 @@ Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/m
 新增（每項都有自己的開關，預設開）
 - 「!狀態」列出船上和你的 Home & Harbor 哨站要處理的事，寫誰做：船員在做、排隊、要你決定（<HomeFixes household>）。
 - 哨站用電建議：夠不夠、差多少、該補什麼，附價格、材料和研究（<HomeFixes powersense>）。
-- 哨站遇襲：雜事停下，能打的先集合，守住有人的地方和反應爐，船上留一個人；守不住就帶著倒下的人全部撤回船上（<HomeFixes stationdefence>）。
+- 哨站遇襲：雜事停下，會打的都去打，船上留一個人；真的打不過、而且沒有醒著的玩家在裡面，才帶著倒下的人全部撤回船上（<HomeFixes stationdefence>）。
 - 在通風口長蟲巢前打掃房間（<HomeFixes cleaning>）；蟲巢由兩個人一組燒掉（<HomeFixes nests>）。
 - 去處相同的空罐六件以上裝箱一次搬，你放進拆解箱的也一樣（<StockFixes bulkhaul>）；閒著的居民會幫忙（<HomeFixes stationhands>）。
 

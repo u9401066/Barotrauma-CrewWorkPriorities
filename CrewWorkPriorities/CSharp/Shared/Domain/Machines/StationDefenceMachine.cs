@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         public static MachineSpec<StationDefenceState, StationDefenceEvent> Spec() =>
             MachineSpec<StationDefenceState, StationDefenceEvent>.Define(Name, StationDefenceState.Quiet)
                 .Ground(StationDefenceState.Quiet, "平時")
-                .State(StationDefenceState.Alert, "警戒", Hysteresis.AlertCeiling, StationDefenceState.Clear)
+                .State(StationDefenceState.Alert, "警戒", Hysteresis.StationAlertCeiling, StationDefenceState.Clear)
                 .State(StationDefenceState.Defend, "守站", Hysteresis.CombatCeiling, StationDefenceState.Clear)
                 .State(StationDefenceState.Clear, "清理", Hysteresis.StationClearCeiling, StationDefenceState.Quiet)
                 .Preempts(StationDefenceEvent.IntruderKnown)

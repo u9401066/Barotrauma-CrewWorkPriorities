@@ -3,7 +3,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The rules behind <see cref="StationDefenceMachine"/> on plain values (2.23.0): which event this second's signals raise,
-    /// whether the fighters can hold the station, whether one bot should wait for the others, and which guard post it takes.
+    /// whether the fighters can hold the station, and which guard post a fighter takes.
     /// </summary>
     internal static class StationDefenceRules
     {
@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The event this second raises (null: none). <paramref name="quietSince"/> is when the state's own enemy was last gone
         /// (NaN: still there); the caller forgets it on a change of state. An enemy is gone only after
-        /// <see cref="Hysteresis.StationSettle"/> seconds.
+        /// <see cref="Hysteresis.StationSettle"/> seconds inside, <see cref="Hysteresis.StationAlertSettle"/> outside.
         /// </summary>
         public static StationDefenceEvent? Next(in Signals s, StationDefenceState state, ref double quietSince, double now)
         {
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
                 case StationDefenceState.Defend:
                     if (double.IsNaN(quietSince)) { quietSince = now; }
                     // R20 hold: the enemy counts as gone only after the settle time
-                    if (now - quietSince < Hysteresis.StationSettle) { return null; }
+                    if (now - quietSince < (state == StationDefenceState.Alert ? Hysteresis.StationAlertSettle : Hysteresis.StationSettle)) { return null; }
                     return s.Threat ? StationDefenceEvent.ThreatSeen : StationDefenceEvent.Settled;
                 case StationDefenceState.Clear:
                     return s.Aftermath ? (StationDefenceEvent?)null : StationDefenceEvent.Done;
@@ -65,15 +65,6 @@ namespace CrewWorkPriorities
                     return null;
             }
         }
-
-        /// <summary>
-        /// One fighter waits for the others before it goes in: it is outmatched where it stands
-        /// (<paramref name="outmatched"/>, the reinforcement's rule on the enemies there), more fighters exist than are with
-        /// it, nobody of ours is down next to the enemy and no player is already fighting there; at most
-        /// <paramref name="limit"/> seconds.
-        /// </summary>
-        public static bool WaitsForOthers(bool outmatched, int near, int fighters, bool crewDown, bool playerFights, double waited, double limit) =>
-            outmatched && fighters > near && !crewDown && !playerFights && waited < limit;
 
         /// <summary>
         /// The guard post (an index into the posts, the most valuable first; -1: none) of the <paramref name="index"/>th

@@ -64,6 +64,7 @@ namespace CrewWorkPriorities
                 Alerts++;
                 alarmSince = at;
             }
+            if (now == StationDefenceState.Clear) { IgnoreOutside(); }
             switch (now)
             {
                 case StationDefenceState.Alert when old == StationDefenceState.Quiet:
@@ -77,6 +78,7 @@ namespace CrewWorkPriorities
                 case StationDefenceState.Quiet:
                     if (foughtInside && old == StationDefenceState.Clear) { Say(Talk.Report, Lines.Get("defence.clear", "哨站守住了，可以回去做原本的事。"), "cwpdefenceclear"); }
                     EndAlarm();
+                    raisedBy.Clear();
                     break;
             }
         }

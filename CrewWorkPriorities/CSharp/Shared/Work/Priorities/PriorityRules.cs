@@ -306,10 +306,10 @@ namespace CrewWorkPriorities
             }
             else if (__instance is AIObjectiveFightIntruders defend)
             {
-                // 2.23.0 (<HomeFixes stationdefence>): in our station a fight waits for enough fighters, or for good when it can't be won.
-                if (StationDefence.HoldsBack(defend, character)) { Set(__instance, ref __result, 0f); return; }
                 // A crewmate down by the intruder, or this bot is the armed one that clears a breached room before anyone seals it (SealGuard).
                 if (RescueFight.Urgent(defend, character) || SealGuard.Clears(character)) { priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f)); }
+                // 2.23.0 (<HomeFixes stationdefence>): else, in our station, a fight may wait a moment for the others (StationDefence).
+                else if (StationDefence.HoldsBack(defend, character)) { Set(__instance, ref __result, 0f); return; }
             }
             else if (reactor != null)
             {

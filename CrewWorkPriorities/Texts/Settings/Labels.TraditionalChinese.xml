@@ -1053,7 +1053,7 @@
   <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>哨站遇襲會防守</cwp.setting.homefixes.stationdefence>
-  <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：雜事和去哨站的差事停下來（敵人還在外面時也停）；能打的先集合再進去，平時守在有人的地方和反應爐旁；醫官和技師留在後面；船上留一個人。打不過就全部撤回船上、傷患一起帶走，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
+  <cwp.setting.homefixes.stationdefence.desc>自家哨站被攻擊時有對策：雜事和去哨站的差事停下來（敵人還在外面時也停）；會打登艦者的人都打，沒事時守在有人的地方和反應爐旁；船上留一個人。敵人強時，落單的人先等其他人，只等一次，最多 10 秒。真的打不過才全部撤回船上、倒下的人一起帶走；有醒著的玩家在哨站裡就不撤，船從不自己離港。關：原版的戰鬥，加上登艦時原有的反應。</cwp.setting.homefixes.stationdefence.desc>
   <cwp.setting.homefixes.responseorder>應變順序自檢</cwp.setting.homefixes.responseorder>
   <cwp.setting.homefixes.responseorder.desc>只看不改：停靠在家時，比較急的事（人命、入侵者、火、進水…）等了 30 秒以上，卻有做得到的 bot 在做比較不急的事，F3 紅字寫出兩件事。關：不檢查。</cwp.setting.homefixes.responseorder.desc>
   <cwp.setting.homefixes.stationpatient>哨站傷患有醫官或理由</cwp.setting.homefixes.stationpatient>

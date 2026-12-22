@@ -84,6 +84,7 @@ namespace CrewWorkPriorities
             // switch off is 2.22.6); the memory still notes the ends (SweepLegacy) for the board's own grants.
             if (Busy(key)) { return false; }
             if (job.Wanted != null && !job.Wanted()) { return false; }
+            if (Suspended(job.Offer) != null) { return false; }
             var act = job.ActFor(bot);
             if (act == null) { return false; }
             var objective = Actuator.Run(bot, act, job.Priority ?? NoFixedPriority, job.Group.Length > 0 ? job.Group : WorkKinds.Label(WorkKind.Job), job.Offer.Label);

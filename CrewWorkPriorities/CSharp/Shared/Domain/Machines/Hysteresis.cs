@@ -158,6 +158,10 @@ namespace CrewWorkPriorities
 
         /// <summary>2.23.0 (K2): seconds without a known enemy before the station's alarm steps down (they hop between rooms, as Boarded's 10 s).</summary>
         public const float StationSettle = 10f;
+        /// <summary>2.23.0 (K2, APPROX A-23.21): seconds without an enemy coming or attacking outside before the station's alert steps down (one that circles comes and goes).</summary>
+        public const float StationAlertSettle = 30f;
+        /// <summary>2.23.0 (K2, APPROX A-23.21): the station's alert at most (s): an enemy that hasn't attacked by then is ignored until it does.</summary>
+        public const float StationAlertCeiling = 180f;
         /// <summary>2.23.0 (K2, APPROX A-23.22): seconds the station's chores wait at most for the wounded, the fires and the leaks after an attack.</summary>
         public const float StationClearCeiling = 120f;
     }

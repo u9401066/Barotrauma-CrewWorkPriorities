@@ -225,8 +225,9 @@ switch, with its default and note, is in the [settings reference](docs/generated
   hold, have open, or just put down or made.
 - **The station as a home (2.23.0):** `!status` lists what the ship and the station need and who does it: the crew now,
   queued, or you. The crew says whether the station's power is enough and what to add, cleans rooms before pests nest in
-  their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop,
-  fighters gather and guard the people and the reactor, and if it can't be held everyone goes back aboard with the downed.
+  their vents, burns nests out, and idle residents help with hauling and cleaning. When the station is attacked, chores stop
+  and everyone who can fight does; the rest of the time they guard the people and the reactor. Only when the fight is
+  really lost, and no player is awake in there, does everyone go back aboard with the downed.
 - **Your call (settings tab, off as shipped):** buying the missing list (`!buy`), being asked before surgery while awake
   (`!operate`), and wiring a new device to the nearest junction box (`!wire`).
 - **In F3:** `[CWP 母港]`, `[CWP 玩家要求]`, `[CWP 哨站]`, `[CWP 守站]`, `[CWP 清潔]`, `[CWP 蟲巢]`; `cwp_home` for the docked summary.
