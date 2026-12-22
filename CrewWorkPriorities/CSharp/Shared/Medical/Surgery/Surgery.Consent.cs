@@ -141,6 +141,8 @@ namespace CrewWorkPriorities
                     consents[p].Answer(false, subject, now, ConsentAsk);
                     return ConsentRefused(p, plan);
                 }
+                // Said twice: the yes he gave holds, he isn't asked again.
+                if (q != null && Covers(q, subject) && q.State(q.Subject, now, ConsentAsk, ConsentYes, ConsentNo) == QuestionState.Yes) { return ConsentGiven(p); }
                 AskConsent(p, plan, subject, now);
                 return Lines.Get("consent.again", "先看一下要開什麼刀（剛才問你的那句），同意的話再打一次 !開刀。");
             }
@@ -148,9 +150,13 @@ namespace CrewWorkPriorities
             opCooldowns.Remove(p);
             nextOperate = 0;
             Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 同意開刀：{plan.Names}（{ConsentYes / 60:0} 分鐘內、只算這次）", Microsoft.Xna.Framework.Color.LightGreen);
-            return InZone(p) ? Lines.Get("consent.yes", "收到，留在病床旁，有空的醫官會來開刀。走開就會停。")
-                : Lines.Get("consent.yes.bed", "收到，請在 [min] 分鐘內到病床或手術台旁，醫官會在那裡開刀。", ("min", $"{ConsentYes / 60:0}"));
+            return ConsentGiven(p);
         }
+
+        /// <summary>The answer to a yes: stay, or come to a bed.</summary>
+        private static string ConsentGiven(Character p) =>
+            InZone(p) ? Lines.Get("consent.yes", "收到，留在病床旁，有空的醫官會來開刀。走開就會停。")
+                : Lines.Get("consent.yes.bed", "收到，請在 [min] 分鐘內到病床或手術台旁，醫官會在那裡開刀。", ("min", $"{ConsentYes / 60:0}"));
 
         /// <summary>He said no: said in the console, and the answer to him.</summary>
         private static string ConsentRefused(Character p, OpPlan plan)

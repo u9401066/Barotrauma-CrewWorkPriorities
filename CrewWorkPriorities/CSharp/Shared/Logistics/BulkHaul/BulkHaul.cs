@@ -224,8 +224,8 @@ namespace CrewWorkPriorities
             SetDownIfLeft(h, now);
             if (h.Over || h.Bot != null) { return; }
             string why = !On ? "bulkhaul 關了" : LostCrate(h);
-            // The recall has its own rules for what lies on which side: nothing stays claimed.
-            if (why == null && h.Station && HomeScope.Recall) { why = "要出港了"; }
+            // The recall has its own rules for what lies on which side, and undocked the station is out of reach: nothing stays claimed.
+            if (why == null && h.Station && (HomeScope.Recall || !HomeScope.Joined)) { why = HomeScope.Recall ? "要出港了" : "已經離開哨站"; }
             if (why != null) { End(h, why, now); return; }
             // An alarm or a fight is no lack of takers.
             if (WhyStop(h) != null) { h.IdleSince = now; return; }

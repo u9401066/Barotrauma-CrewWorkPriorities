@@ -98,15 +98,18 @@ namespace CrewWorkPriorities
         private static bool IsWalk(BoardLease lease) => lease.Kind == WorkKind.Job && lease.Key.Sub == (int)ErrandSource.StationRetreat;
 
         /// <summary>
-        /// The bot is out of the lost fight: it carries someone aboard; or nobody of the crew is down in the station and it is
-        /// aboard or walks there. Anyone else (no way out for it, or covering the carry) goes on fighting.
+        /// The bot is out of the lost fight: it carries someone aboard; or it doesn't cover the downed and is aboard or walks
+        /// there. Anyone else (no way out for it, or covering the carry) goes on fighting.
         /// </summary>
-        private static bool Leaving(Character bot)
-        {
-            var lease = Leases.Of(bot);
-            if (lease != null && lease.Kind == WorkKind.Job && lease.Key.Sub == (int)ErrandSource.StationWounded) { return true; }
-            return !crewDown && (WorldState.IsAboard(bot, Submarine.MainSub) || (lease != null && IsWalk(lease)));
-        }
+        private static bool Leaving(Character bot) =>
+            Carries(bot) || (!Covers(bot) && (WorldState.IsAboard(bot, Submarine.MainSub) || (Leases.Of(bot) is BoardLease lease && IsWalk(lease))));
+
+        /// <summary>The bot holds the job of carrying someone out of the lost station (also asked by RescueFight: it doesn't stop to fight).</summary>
+        internal static bool Carries(Character bot) =>
+            Leases.Of(bot) is BoardLease lease && lease.Kind == WorkKind.Job && lease.Key.Sub == (int)ErrandSource.StationWounded;
+
+        /// <summary>Stays to cover the downed until they are out: a fighter with a weapon. Unarmed it can't, so it leaves.</summary>
+        private static bool Covers(Character bot) => crewDown && fighters.Contains(bot) && RescueFight.Armed(bot);
 
         /// <summary>Why a bot isn't sent aboard: it would run through the enemy (it fights where it is instead).</summary>
         private const string EnemyOnTheWay = "回船的路上有敵人";
@@ -138,8 +141,9 @@ namespace CrewWorkPriorities
             if (room == null) { return null; }
             Func<Character, float> rank = bot => Math.Min(Config.TopPriority + 0.2f, AIObjectiveManager.LowestOrderPriority - 0.25f);
             // Its own life is at stake: a Life offer, so the way out may cost the risk a rescue may (the Upkeep cap left it standing there).
-            var stake = new Stake(Layer.Life, 1f, Weights.Default.LifeQ, 0f);
-            Func<bool> on = () => Withdrawing && HomeScope.InStation(c) && !(crewDown && fighters.Contains(c));
+            // Half a life: walking out alone never wins over carrying someone out (a whole one).
+            var stake = new Stake(Layer.Life, 0.5f, Weights.Default.LifeQ, 0f);
+            Func<bool> on = () => Withdrawing && HomeScope.InStation(c) && !Covers(c);
             job = BoardJobs.Pinned(new BoardJob
             {
                 Offer = new WorkOffer(new WorkKey(WorkKind.Job, c.ID, (int)ErrandSource.StationRetreat), "撤回船上", "StationDefence", LeaseRules.ClassValue(WorkClass.Life),
