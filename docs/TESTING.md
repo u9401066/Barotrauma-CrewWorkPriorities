@@ -441,7 +441,7 @@ none of this has run in a game.
 | Where | What to look at |
 | --- | --- |
 | The mod loads at all | In a lobby: `[CWP] 物品目錄…` on F3 and the CWP button in the pause menu, as before. If neither appears, delete `ModConfig.xml` from the mod's folder (LuaCs then finds the code by itself again) and report the log. |
-| Main menu, Settings > Mod Settings > Crew Work Priorities | The rows by "Tab › Section" with names and tooltips in the game's language; how long the list takes to appear (about 670 rows). |
+| Main menu, Settings > Mod Settings > Crew Work Priorities | The rows by "Tab › Section" with names and tooltips in the game's language; how long the list takes to appear (at most 100 rows; the first says where the full window is). |
 | Change one there, Apply, start a single-player or hosted game | `[CWP 設定] 主選單的模組設定 改了 1 項：…`; the full window shows it in orange. Back in the main menu the row shows the same value. |
 | Change one in the full window, go back to the main menu | The row there has the new value. |
 | In a lobby and in a round, the same tab | The full window (tabs in two rows, search, presets); an edit makes the menu's Apply button light up; picking another mod and coming back keeps the edit; Close drops it. |

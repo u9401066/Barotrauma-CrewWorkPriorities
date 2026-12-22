@@ -101,4 +101,8 @@
   <cwpmenu.cabinet.wrong>Misplaced</cwpmenu.cabinet.wrong>
   <cwpmenu.cabinet.chat>Takes effect at once; the answer comes in chat. For several kinds type it: !cabinet weapons ammo.</cwpmenu.cabinet.chat>
   <cwpmenu.cabinet.now>Takes effect at once; no need to press Apply.</cwpmenu.cabinet.now>
+  <cwpmenu.main.title>CWP: the settings changed most</cwpmenu.main.title>
+  <cwpmenu.main.full>All settings</cwpmenu.main.full>
+  <cwpmenu.main.where>Lobby: Mod Settings; round: ESC</cwpmenu.main.where>
+  <cwpmenu.main.desc>Only the settings players change most are here. The full window, with every setting, search and presets, is in a lobby or an editor under Settings > Mod Settings, and in a round behind ESC. What you change here counts in your next game.</cwpmenu.main.desc>
 </infotexts>

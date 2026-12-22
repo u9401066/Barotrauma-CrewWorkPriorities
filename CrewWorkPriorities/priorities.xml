@@ -4191,7 +4191,7 @@
        醫官自己的「我得找到 …（給 X）」不會因為別的 bot 剛說過就被靜音（上一局機械先說了，醫官對同一個病人的那句就被吃掉）。false：照舊全船一起算
        perplayer（2.24.0，預設 true）：每個玩家看到的台詞用他自己的語言：他在設定視窗最上面的 Language / 語言 選的（或在聊天打 !lang），
          沒選就跟他的遊戲語言。false：全部人都用伺服器遊戲的語言（2.23 的做法）。
-         以前的 language="…" 已移除：語言是每個玩家自己的選擇，不在這個檔裡；你以前寫的值會自動變成你的選擇（一次）。
+         以前的 language="…" 已移除：語言是每個玩家自己的選擇，不在這個檔裡；你以前寫的值不再使用（主控台說一次），沒選過就照遊戲的語言。
          mute="mind" 只關掉性格的閒話（拒絕、自願、求掩護…），對玩家命令的回話不會被關掉；mute="board" 關掉「人手不足」那句。 -->
   <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" ownlines="true" perplayer="true" />
   <!-- NPC 心智（2.21.0）：每個 bot 依原版的性格特質（專業、放鬆、粗魯、強硬、諧星、大舌頭、膽小、瘋狂）出價、拒絕、自願、要求掩護，回答玩家命令時也帶性格。

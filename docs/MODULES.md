@@ -461,7 +461,7 @@ Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boar
 | `LineText` | The interpolated string handler of CWP's lines: builds the same text as \<c>$"…"\</c>, and (only while the lines are said in another language) the template with "[0]", "[1]"… in the values' places. `Noted` gives the text and remembers both. |  |
 | `Phrase` | A text as it was built: a template (a line id of Texts/Lines with its Traditional Chinese text, or a literal of the source, whose key is made of its own words) and the values put into it, which may be phrases themselves; or several phrases in a row. `In` gives it in a language; whatever is missing falls back to the text as it was built. |  |
 | `PhraseBook` | What the last texts were made of, by the text itself (2.23.1): written by Lines.Get, Worded.Join and LineText while the lines are said in another language, read when a text is said. Bounded: the oldest are forgotten, and a forgotten text is still looked up by its words. |  |
-| `PhraseTexts` (4 files) | CWP's texts by language (2.23.1): line ids, the source's literals by key, and texts looked up by their words. |  |
+| `PhraseTexts` (5 files) | CWP's texts by language (2.23.1): line ids, the source's literals by key, and texts looked up by their words. |  |
 
 Uses: Foundation/Configuration, Foundation/Diagnostics, Foundation/Safety
 

@@ -1,4 +1,5 @@
-// 2.25.0 S1: the settings the main menu shows. CWP's code doesn't run there (LuaCs runs mods in a lobby, a round or an editor),
+// 2.25.0 S1: the settings the main menu shows, those players change most (tools/mainmenu.py names them; the others are in the
+// full window only). CWP's code doesn't run there (LuaCs runs mods in a lobby, a round or an editor),
 // but LuaCs lists settings a package declares: Config/MainMenu.xml, made from the schema by tools/mainmenu.py, named in
 // ModConfig.xml. LuaCs keeps their values in a file of its own, Data/Mods/<package>/SettingsData.xml. Two files that could
 // disagree, so one rule: settings.xml is the truth and LuaCs's file is only the main menu's copy of it.
@@ -36,6 +37,9 @@ namespace CrewWorkPriorities
 
         /// <summary>The attribute that holds the value as CWP last wrote it.</summary>
         private const string Mark = "Cwp";
+
+        /// <summary>The first row of the main menu's page is no setting: it says where the full menu is (tools/mainmenu.py NOTE).</summary>
+        private const string Note = "fullmenu";
 
         /// <summary>The settings Config/MainMenu.xml declares: key and default (null: not read yet).</summary>
         private static List<(string Key, string Default)> declared;
@@ -144,7 +148,7 @@ namespace CrewWorkPriorities
                 foreach (var e in XDocument.Load(file).Descendants("Setting"))
                 {
                     string key = e.Attribute("Name")?.Value;
-                    if (!string.IsNullOrEmpty(key)) { declared.Add((key, e.Attribute("Value")?.Value ?? "")); }
+                    if (!string.IsNullOrEmpty(key) && key != Note) { declared.Add((key, e.Attribute("Value")?.Value ?? "")); }
                 }
             }
             return declared;

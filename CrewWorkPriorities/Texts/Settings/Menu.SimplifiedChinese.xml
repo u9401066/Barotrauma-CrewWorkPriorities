@@ -101,4 +101,8 @@
   <cwpmenu.cabinet.wrong>放错的</cwpmenu.cabinet.wrong>
   <cwpmenu.cabinet.chat>马上生效；回答在聊天里。要放几种就打字：!柜子 武器 弹药。</cwpmenu.cabinet.chat>
   <cwpmenu.cabinet.now>马上生效，不用按“应用”。</cwpmenu.cabinet.now>
+  <cwpmenu.main.title>CWP：最常改的设置</cwpmenu.main.title>
+  <cwpmenu.main.full>全部设置</cwpmenu.main.full>
+  <cwpmenu.main.where>大厅：模组设置；回合中：ESC</cwpmenu.main.where>
+  <cwpmenu.main.desc>这里只有最常改的设置。完整的窗口（全部设置、搜索、预设组合）在大厅或编辑器的“设置 › 模组设置”，回合中按 ESC 也有。在这里改的，下一次开始游戏时生效。</cwpmenu.main.desc>
 </infotexts>

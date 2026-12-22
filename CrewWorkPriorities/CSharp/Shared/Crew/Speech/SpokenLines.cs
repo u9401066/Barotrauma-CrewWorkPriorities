@@ -88,7 +88,8 @@ namespace CrewWorkPriorities
         public static void DirectPrefix(ref ChatMessage msg, Client recipient)
         {
             var line = current;
-            if (line == null || msg == null || recipient == null) { return; }
+            // A wired radio that hears the line sends its own message from inside vanilla's loop: that one isn't ours.
+            if (line == null || msg == null || recipient == null || !ReferenceEquals(msg.Sender, line.Speaker)) { return; }
             try
             {
                 string language = PlayerLanguages.Of(recipient);

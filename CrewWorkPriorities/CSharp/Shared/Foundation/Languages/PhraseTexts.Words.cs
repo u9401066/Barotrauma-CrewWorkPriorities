@@ -23,8 +23,8 @@ namespace CrewWorkPriorities
             public string Form;
             /// <summary>Its own Chinese characters: with few of them it is only taken for a whole word.</summary>
             public int Words;
-            /// <summary>The first Chinese character of each fixed part (three at most): a text without them can't be it.</summary>
-            public char[] Probes;
+            /// <summary>Its place among the literals (a tie goes to the first).</summary>
+            public int Place;
             /// <summary>Hardly any words of its own ("用[0]", "在[0][1]"): only taken for a whole text.</summary>
             public bool Weak;
         }
@@ -44,11 +44,17 @@ namespace CrewWorkPriorities
             public int Cost;
         }
 
-        /// <summary>The literals a language has: the plain ones by their first character, and those with values.</summary>
+        /// <summary>
+        /// The literals a language has: the plain ones by their first character, and those with values, also by the Chinese character
+        /// of theirs that the fewest others have: thousands of them, a handful of which can be in one text.
+        /// </summary>
         private sealed class Patterns
         {
             public readonly Dictionary<char, List<Pattern>> Plain = new Dictionary<char, List<Pattern>>();
             public readonly List<Pattern> WithValues = new List<Pattern>();
+            public readonly Dictionary<char, List<Pattern>> ByRarest = new Dictionary<char, List<Pattern>>();
+            /// <summary>Those with a number of their own ("5 分鐘內"): a text with one of them is not looked up by its shape (PhraseTexts.Shape.cs).</summary>
+            public readonly List<Pattern> Numbered = new List<Pattern>();
         }
 
         private static readonly Dictionary<(string, Set), Patterns> matchers = new Dictionary<(string, Set), Patterns>();
@@ -86,8 +92,12 @@ namespace CrewWorkPriorities
             {
                 // Mostly unknown: a word or two in another language wouldn't make it readable.
                 work = 0;
-                var found = Look(text, language, set, 0, remembered);
-                return found.Loose > text.Count(Phrase.IsIdeograph) * (set == Set.Log ? MostLooseInLog : MostLoose) ? text : found.Said;
+                exact = false;
+                (numbers ??= new List<string>()).Clear();
+                string shape = remembered ? ShapeOf(text, language, set) : null;
+                var found = Look(shape ?? text, language, set, 0, remembered);
+                if (found.Loose > text.Count(Phrase.IsIdeograph) * (set == Set.Log ? MostLooseInLog : MostLoose)) { return text; }
+                return shape == null ? found.Said : Unshaped(found.Said);
             }
             catch (Exception e)
             {
@@ -106,7 +116,7 @@ namespace CrewWorkPriorities
             }
             var found = Find(text, language, set, depth, remembered);
             // A text cut off by the depth or the work isn't remembered: from the top it can do better.
-            if (depth < Deepest && work < MostWork)
+            if (depth < Deepest && work < MostWork && !exact)
             {
                 lock (gate)
                 {
@@ -131,7 +141,7 @@ namespace CrewWorkPriorities
             var raw = new Looked { Said = text, Cost = loose * RawCost, Loose = loose };
             // A name first: it is never words of a sentence, and with no translation it stays as it is.
             if (GameNames.In(text, language) is string name) { return new Looked { Said = name }; }
-            string whole = Template(Phrase.Key(text), language) ?? (remembered ? PhraseBook.Find(text)?.In(language) : null);
+            string whole = Template(Phrase.Key(text), language) ?? (remembered ? Remembered(text, language) : null);
             if (whole != null) { return whole == text ? raw : new Looked { Said = whole }; }
             if (depth >= Deepest || work >= MostWork) { return raw; }
             if (text.IndexOf('\n') >= 0) { return Apart(text, '\n', language, set, depth); }
@@ -178,17 +188,43 @@ namespace CrewWorkPriorities
                 string form = Chain(language, pair.Key);
                 if (form == null) { continue; }
                 var p = Read(pair.Value, form, line);
+                if (p.Fixed.Any(HasDigit)) { all.Numbered.Add(p); }
                 if (p.Names.Length > 0)
                 {
                     p.Weak = p.Words == 1 && p.Fixed.Sum(f => f.Length) < 2;
+                    p.Place = all.WithValues.Count;
                     if (p.Words > 0) { all.WithValues.Add(p); }
                     continue;
                 }
                 if (!all.Plain.TryGetValue(pair.Value[0], out var list)) { all.Plain[pair.Value[0]] = list = new List<Pattern>(); }
                 list.Add(p);
             }
+            var often = new Dictionary<char, int>();
+            foreach (var p in all.WithValues) { foreach (char c in Own(p)) { often[c] = often.TryGetValue(c, out int n) ? n + 1 : 1; } }
+            foreach (var p in all.WithValues)
+            {
+                char rarest = Own(p).OrderBy(c => often[c]).First();
+                if (!all.ByRarest.TryGetValue(rarest, out var list)) { all.ByRarest[rarest] = list = new List<Pattern>(); }
+                list.Add(p);
+            }
             matchers[(language, set)] = all;
             return all;
+        }
+
+        /// <summary>The Chinese characters of a literal itself, each once.</summary>
+        private static IEnumerable<char> Own(Pattern p) => p.Fixed.SelectMany(f => f).Where(Phrase.IsIdeograph).Distinct();
+
+        /// <summary>The literals with values whose fixed parts are in the text in their order, the first of the source first.</summary>
+        private static List<Pattern> Near(Patterns all, string text)
+        {
+            var near = new List<Pattern>();
+            foreach (char c in new HashSet<char>(text))
+            {
+                if (!all.ByRarest.TryGetValue(c, out var list)) { continue; }
+                foreach (var p in list) { if (InOrder(text, p)) { near.Add(p); } }
+            }
+            near.Sort((a, b) => a.Place.CompareTo(b.Place));
+            return near;
         }
 
         /// <summary>A source text cut at its "[0]", "[1]"… (a line of Texts/Lines: at its "[name]"…).</summary>
@@ -214,7 +250,6 @@ namespace CrewWorkPriorities
             return new Pattern
             {
                 Fixed = parts.ToArray(), Names = names.ToArray(), Form = form, Words = parts.Sum(p => p.Count(Phrase.IsIdeograph)),
-                Probes = parts.Where(p => p.Any(Phrase.IsIdeograph)).Select(p => p.First(Phrase.IsIdeograph)).Take(3).ToArray(),
             };
         }
     }

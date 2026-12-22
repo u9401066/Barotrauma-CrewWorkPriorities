@@ -28,16 +28,17 @@ namespace CrewWorkPriorities
         public static void Report(LineText text, Color? color = null) => Report(text.Noted(), color);
 
         /// <summary>
-        /// The line in the console's language; as written when that is Traditional Chinese, unknown, or anything fails. A problem
-        /// or key line is also looked up by its words; a detail line (thousands a round, no texts of their own yet) only by
-        /// what it was built from.
+        /// The line in the console's language; as written when that is Traditional Chinese, unknown, or anything fails. By what it
+        /// was built from (hundredths of a millisecond); a problem or key line that was put together otherwise also by its words
+        /// (2.25.0: only then, it takes milliseconds), a detail line (thousands a round, no texts of their own yet) not.
         /// </summary>
         private static string InConsoleLanguage(LogLevel level, string text)
         {
             if (!Languages.ConsoleTranslated) { return text; }
             try
             {
-                string language = Languages.Console, said = level == LogLevel.Problem || level == LogLevel.Key ? PhraseTexts.Value(text, language, set: PhraseTexts.Set.Log) : PhraseBook.Find(text)?.Known(language);
+                string language = Languages.Console, said = PhraseBook.Find(text)?.Known(language);
+                if (said == null && level is LogLevel.Problem or LogLevel.Key) { said = PhraseTexts.Value(text, language, set: PhraseTexts.Set.Log); }
                 return string.IsNullOrEmpty(said) ? text : said;
             }
             catch (Exception) { return text; }

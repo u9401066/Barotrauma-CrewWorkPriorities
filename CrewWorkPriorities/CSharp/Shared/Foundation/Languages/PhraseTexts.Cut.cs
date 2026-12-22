@@ -29,14 +29,22 @@ namespace CrewWorkPriorities
         {
             Patterns all;
             lock (gate) { all = Matcher(language, set); }
-            // Thousands of patterns, a handful of which can be in this text: the characters first, then the order.
-            var there = new HashSet<char>(text);
-            var near = all.WithValues.Where(p => p.Probes.All(there.Contains) && InOrder(text, p)).ToList();
+            var near = Near(all, text);
             work += text.Length * (near.Count + 1);
             var c = new Cutting { Text = text, Language = language, Set = set, Depth = depth, Best = new Step[text.Length + 1], Edge = Edges(text) };
             for (int i = text.Length - 1; i >= 0; i--)
             {
                 var step = new Step { End = i + 1, Cost = c.Best[i + 1].Cost + (Phrase.IsIdeograph(text[i]) ? RawCost : LooseCost) };
+                // "（見 [CWP 收納]）": a tag is what a log is searched for, the same in every language: it stays, or a literal has it.
+                if (text[i] == '[' && Phrase.TagEnd(text, i) is int tag && tag > 0)
+                {
+                    step = new Step { Said = text.Substring(i, tag - i), End = tag, Cost = c.Best[tag].Cost + text.Skip(i).Take(tag - i).Sum(x => Phrase.IsIdeograph(x) ? RawCost : LooseCost) };
+                }
+                else if (InTag(text, i))
+                {
+                    c.Best[i] = new Step { End = i + 1, Cost = Never };
+                    continue;
+                }
                 // The names before the words: at the same cost the name stays whole.
                 foreach (string name in GameNames.At(text, i))
                 {
@@ -53,10 +61,17 @@ namespace CrewWorkPriorities
                         if (cost < step.Cost) { step = new Step { Said = p.Form, End = end, Cost = cost }; }
                     }
                 }
-                foreach (var p in near) { Try(c, i, p, ref step); }
+                foreach (var p in near) { if (p.Fixed[0].Length == 0 || p.Fixed[0][0] == text[i]) { Try(c, i, p, ref step); } }
                 c.Best[i] = step;
             }
             return Joined(c);
+        }
+
+        /// <summary>The place is inside a "[CWP tag]", after its first character.</summary>
+        private static bool InTag(string text, int at)
+        {
+            int open = text.LastIndexOf("[CWP", at, StringComparison.Ordinal);
+            return open >= 0 && open < at && at < Phrase.TagEnd(text, open);
         }
 
         /// <summary>The pieces of the cheapest way in a row.</summary>
@@ -71,6 +86,8 @@ namespace CrewWorkPriorities
                 Append(sb, c.Best[i].Said ?? c.Text.Substring(i, 1), translated || before, c.Language);
                 before = translated;
                 if (!translated && Phrase.IsIdeograph(c.Text[i])) { loose++; }
+                // A tag stays by itself: it is none of the words that were found.
+                else if (translated && c.Text[i] == '[' && Phrase.TagEnd(c.Text, i) == c.Best[i].End) { loose += c.Best[i].Said.Count(Phrase.IsIdeograph); }
             }
             // Nothing in it was known: its marks stay as they are too.
             string said = sb.ToString();
