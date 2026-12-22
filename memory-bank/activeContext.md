@@ -10,8 +10,10 @@
   behaviour change; G44); the five packages K1-K5 are merged in order K4, K1, K2, K3, K5 and wired (G45); the review
   round (37 findings) and the settle are one commit (G46): table prep finds through its hand, the surgeon's pick is
   claimed, the closer's own ask, the arrest needle optional, `<StockFixes homelist>` new, `pressure` removed, version
-  2.22.10.2 and the docs pairs. The release gate in range mode passed (failed=0 skipped=0). Next: the owner's
-  push, tag `v2.22.10.2` and install.
+  2.22.10.2 and the docs pairs. The release gate in range mode passed (failed=0 skipped=0). Recheck 2 (G47): the
+  surgeon waits for a claimed copy even when it or a crewmate carries one, fetches a single copy again after an
+  abandon, MissingFor asks as the surgeon, the stock ledger leaves an operation's kept items; a respiratory arrest
+  mid-operation is left for 2.23. Next: the range gate again, then the owner's push, tag `v2.22.10.2` and install.
 - **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
   Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
   round 120 s after he went down). Three commits plus the release commit:

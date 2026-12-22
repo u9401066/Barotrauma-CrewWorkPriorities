@@ -55,6 +55,9 @@ namespace CrewWorkPriorities
             op.PeakShock = Math.Max(op.PeakShock, shock);
             if (shock >= Settings.ShockAbort) { return $"創傷性休克 {shock:0}"; }
             // 2.22.10.2 K2 (<CareFixes cutinarrest>): an in-place operation on the arrest's cause goes on while someone does CPR.
+            // Recheck 2 (r2a-3): only a cardiac arrest is tested here, as in 2.22.10.1; a respiratory arrest is gated at the start
+            // (PatientGate) only. Stopping an open patient on one nobody covers (CWP's CPR waits for low oxygen, Resuscitation.NeedsCpr)
+            // would stop the very drainage that ends it: left for 2.23 (decisionLog).
             if (v.Get(CardiacArrest, LimbType.None) > 0.5f && ArrestDanger(op, now) is string arrest) { return arrest; }
             var m = op.Hands;
             if (m != null && m == op.Surgeon)

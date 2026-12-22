@@ -116,15 +116,18 @@ the release range gate).
   strong enough to count; an approximation) proceeds only while someone other than the surgeon (a bot or a player) does
   CPR, or an AutoPulse runs. A needle at hand is put in before the incision (Neurotrauma forbids it once the torso is
   open); a needle that can't be fetched within 20 seconds is skipped and the operation goes on. The surgeon says "keep
-  up the CPR" (a breathing line in a respiratory arrest).
+  up the CPR" (a breathing line in a respiratory arrest). Once the cut is made, only a cardiac arrest stops it: a
+  respiratory arrest that begins mid-operation does not (as in 2.22.10.1; left for 2.23).
 - **The surgeon makes room before taking a tool** (`<CareFixes makeroom>`): the kit first, then one unplanned item
   stowed, a drop only as the last resort (never weapons, diving gear or anyone else's item); a tool that pushed out
   another planned one switches strategy at once.
 - **The surgeon fetches the item that was judged.** Everything missing is said once; the kit comes first when several
   of its tools are missing; the item picked is claimed for the operation, so no runner, resupply or table prep takes it
   meanwhile. When another errand holds the only copy, the surgeon waits for it (up to the fetch limit) instead of
-  cancelling. Re-picks are counted per item, not over the whole operation. A closer who takes over an open incision
-  fetches with its own access and the life rule (it can use the other side of the dock).
+  cancelling, also when it carries one already or a crewmate holds another. With only one copy aboard, an abandoned
+  fetch tries that copy again (three times) instead of stopping the operation. Re-picks are counted per item, not over
+  the whole operation. A closer who takes over an open incision fetches with its own access and the life rule (it can
+  use the other side of the dock).
 - **Assistants fetch, the medic operates.** A medic who is treating, operating or wanted by a patient is sent on an
   errand only when nobody else can go; an assistant's walk counts half on the board too. A hand-over to a recipient with
   full pockets goes into a cabinet in the recipient's room (any open storage there), else at their feet, set aside from
@@ -147,18 +150,19 @@ the release range gate).
   fibrillation; an opiate is still preferred.
 - **Surgical consumables in the stock ledger** (`<StockFixes surgical>`): sutures (one fabricator batch, 16), one
   analgesic tank and one dialyzer or toxfilter per operating table, two of each urgent operation's consumable; implants
-  are reported only. `<HomeStock append="true">` adds your own `<Target>` rows to the defaults instead of replacing them
+  are reported only. The ledger never moves a suture or drainage a running operation keeps in its room.
+  `<HomeStock append="true">` adds your own `<Target>` rows to the defaults instead of replacing them
   (default false: as before).
 - **Crafting for an operation** (`<CareFixes surgerycraft>`): an item a life operation lacks (too few usable on both
   sides, e.g. one suture for two limbs) goes to crisis crafting. An item on the other side of the dock is brought over
-  instead.
+  instead. A copy the surgeon may not open counts as missing.
 - **Home shopping list** (`<StockFixes homelist>`): docked at your station, once per docking, what home can't make up
   and you should buy at the next port (with prices when home has stores).
 - **Outpost clinic advice** (`<CareFixes clinic>`): docked at an outpost with a clinic, the medic says once per patient
   per docking what the clinic can treat that can't be treated aboard, or would take a long operation, and about what it
   costs (the game's own price). Once you queue it at the clinic, the bots don't start that non-urgent operation.
 - **Single, explicit reasons.** A supply refusal names one reason: 另一側, 上鎖, 站方, 危險源旁, 已有人去拿, and now
-  船上沒有 when there is no copy at all (it said 走不到).
+  船上沒有 when there is no copy at all (it said 走不到); 船上沒有別的 when the only one is in the surgeon's own pocket.
 - **The station-care reminder** is said again only when the reason changes in kind, not when a number in it moves.
 
 ### Switches
@@ -190,7 +194,8 @@ target. 2.23.
   a SupplyNeed enum and a global CheckItem postfix; operation rows generated from Neurotrauma's tables and its ids in
   one adapter; Hardmode aortic rupture; auto-buy; the blood pressure rule; a propofol guard for low blood pressure or
   oxygen; `RescueGate.Reachable` and `BuddyAid.FetchFilter` onto the supply source; storage reshelving and tidy
-  respecting kept surgery items; a hand-over walking to a cabinet out of reach.
+  respecting kept surgery items; a hand-over walking to a cabinet out of reach; stopping a running operation on a
+  respiratory arrest nobody covers (CWP sends CPR for one only when the oxygen is low).
 
 ### For developers
 - `Domain/Supply/SupplyRules` (pure gate order and words, `SupplyMiss.NoneAboard` appended) under

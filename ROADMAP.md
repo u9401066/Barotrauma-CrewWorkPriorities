@@ -203,7 +203,11 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 - **R40 below its baseline (73)** as those callers move.
 - **The runner's wait as the patient's own clock** (A-10.13, A-10.14; review spec-11): today a fixed 30 s / 60 s.
 - **Storage reshelving and Tidy respecting `Surgery.Keeps` and set-aside items; a hand-over walking to a cabinet out of
-  reach:** the floor sweep and the hand-over respect them now; the other storage chores don't yet.
+  reach:** the floor sweep, the hand-over and the stock ledger's moves (recheck 2) respect them now; the other storage
+  chores don't yet.
+- **A running operation stopped by a respiratory arrest nobody covers** (recheck 2, r2a-3): the start gate checks it,
+  a running operation only a cardiac arrest; CWP sends CPR for a respiratory arrest only when the oxygen is low and
+  Neurotrauma's CPR restarts no breathing, so stopping would end the very drainage that cures it. Needs a played round.
 - **A separate `診所` log area;** the R11 mentions in docs/TESTING*.md.
 
 **Left for later by 2.22.10 (packages and review), with reasons.**

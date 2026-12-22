@@ -106,8 +106,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// cutinarrest (2.22.10.2 K2; Feature; applies now): in cardiac or respiratory arrest an urgent in-place operation goes on
         /// only while someone other than the surgeon (a bot or a player) does CPR (within 1.5 s) or an AutoPulse runs, its plan treats the arrest's cause (tamponade,
-        /// pneumothorax) and a needle at hand or near is put in before the incision; never at a bed's pull step. The shock abort
-        /// stays. Off: 2.22.10.1 (arrest first: the best medic does CPR, the operation waits).
+        /// pneumothorax) and a needle at hand or near is put in before the incision; never at a bed's pull step. Once cut, only a
+        /// cardiac arrest stops it (2.22.10.2 recheck 2, r2a-3: a respiratory arrest that begins mid-operation does not, as in
+        /// 2.22.10.1; 2.23). The shock abort stays. Off: 2.22.10.1 (arrest first: the best medic does CPR, the operation waits).
         /// </summary>
         public static readonly Switch CareCutInArrest = Add("CareFixes", "cutinarrest", true, "有人做 CPR 時照開救命刀");
         /// <summary>

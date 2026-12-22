@@ -166,9 +166,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The very item to fetch for <paramref name="id"/> (SupplySource.Pick on the operation's ask; never one the surgeon carries
-        /// already, never the one an abandoned fetch gave up on); null with why. <paramref name="claimed"/>: 2.22.10.2 review
+        /// already; the one an abandoned fetch gave up on only when no other is there); null with why. <paramref name="claimed"/>: 2.22.10.2 review
         /// (supply-2): the only refusal is another errand's claim (Has counts claimed copies, Pick does not): the caller waits for it
-        /// to lapse or arrive (bounded by the fetch's limit) instead of stopping the operation.
+        /// to lapse or arrive (bounded by the fetch's limit) instead of stopping the operation. 2.22.10.2 recheck 2: the copy given
+        /// up on is fetched again when it is the only one (r2b-2; <see cref="MaxRepicks"/> bounds the tries); "claimed" is read
+        /// from the copies themselves (r2a-2: some copy outside the surgeon's pocket is claimed and none is free), not from the one
+        /// best reason, which a pocketed copy outranks.
         /// </summary>
         internal static Item PickFor(Op op, Character m, Identifier id, out string why, out bool claimed)
         {
@@ -176,18 +179,28 @@ namespace CrewWorkPriorities
             claimed = false;
             pickIds.Clear();
             pickIds.Add(id);
-            var item = SupplySource.Pick(pickIds, op.Ask, out var miss);
+            var first = SupplySource.Pick(pickIds, op.Ask, out var miss);
+            var item = first;
             if (item != null && (item.GetRootInventoryOwner() == m || item == op.GaveUp))
             {
                 var gaveUp = op.GaveUp;
                 item = SupplySource.Pick(i => i.Prefab.Identifier == id && i != gaveUp && i.GetRootInventoryOwner() != m, op.Ask, out miss);
+                if (item == null && first == gaveUp) { item = first; }
             }
-            if (item == null)
+            if (item != null) { return item; }
+            bool mine = false, other = false, free = false, held = false;
+            SupplySource.Explain(id, op.Ask, explained);
+            foreach (var (copy, w) in explained)
             {
-                why = $"拿不到 {ItemName(id)}（{SupplyRules.Words(miss)}）";
-                claimed = miss == SupplyMiss.Claimed;
+                if (copy.GetRootInventoryOwner() == m) { mine = true; continue; }
+                other = true;
+                if (w == SupplyMiss.None) { free = true; }
+                else if (w == SupplyMiss.Claimed) { held = true; }
             }
-            return item;
+            explained.Clear();
+            claimed = held && !free;
+            why = $"拿不到 {ItemName(id)}（{(other ? SupplyRules.Words(miss) : mine ? "船上沒有別的" : SupplyRules.Words(SupplyMiss.NoneAboard))}）";
+            return null;
         }
 
         /// <summary>2.22.10.2 review (supply-2): the fetch waits for a claimed copy (said once per item and operation).</summary>
@@ -271,7 +284,7 @@ namespace CrewWorkPriorities
             }
             if (++op.Repicks <= MaxRepicks)
             {
-                Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} 沒拿到 {gaveUp?.Name ?? ItemName(id)}{(gaveUp != null ? $" #{gaveUp.ID}" : "")}，換一個再拿（第 {op.Repicks} 次）", Color.Orange);
+                Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} 沒拿到 {gaveUp?.Name ?? ItemName(id)}{(gaveUp != null ? $" #{gaveUp.ID}" : "")}，重挑再拿（第 {op.Repicks} 次）", Color.Orange);
                 return true;
             }
             FetchFailed(op, id, $"拿不到 {ItemName(id)}（換了 {MaxRepicks} 次）");

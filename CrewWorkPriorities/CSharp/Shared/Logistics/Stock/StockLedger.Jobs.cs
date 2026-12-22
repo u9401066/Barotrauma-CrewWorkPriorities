@@ -113,13 +113,15 @@ namespace CrewWorkPriorities
             return published;
         }
 
-        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, not a player's fresh output, and the players-first rule lets go.</summary>
+        /// <summary>A unit nobody has, still loose, not set aside after a failed move, not another planner's, not a player's fresh output, not kept for an operation or a hand-over (FloorSweep.Kept), and the players-first rule lets go.</summary>
         private static bool Free(Row row, Item item, double now)
         {
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || StockTargets.Skipped(item, now)) { return false; }
             if (StockTargets.SpotOf(row.Count.Target, item) != StockTargets.Spot.SubLoose || Fabrication.PlayerMade(item)) { return false; }
             // 2.22.7 review (jobs-4): a unit the floor sweep carries or holds a job for is the sweep's (one job per physical item).
             if (BoardJobs.Busy(new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.FloorSweep))) { return false; }
+            // 2.22.10.2 recheck 2 (r2b-3, SPEC K3.2): what a running operation keeps (Surgery.Keeps) or a hand-over set down is no move's.
+            if (FloorSweep.Kept(item)) { return false; }
             claimed ??= Fabrication.ClaimedItems();
             return !claimed.Contains(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
         }

@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,28 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G47 - 2026-12-22 - 2.22.10.2 recheck 2: the claimed wait read from the copies, a single copy fetched again, MissingFor as the surgeon, the ledger leaves kept items
+
+- Context: the second recheck of the 2.22.10.2 fixes (r2a-2..6, r2b-2..3, all verified).
+- Decision:
+  - The surgeon's wait for a claimed copy is read from the copies (`SupplySource.Explain`: some copy outside the
+    surgeon's pocket is Claimed and none is free), not from Pick's one best reason, which a pocketed copy (InHands,
+    rank 1) outranked; `Gather` no longer counts a copy in the taker's or user's own pocket as "in someone else's
+    hands" (r2a-2).
+  - The copy an abandoned fetch gave up on is fetched again when it is the only one (r2b-2); `MaxRepicks` bounds it.
+  - `PickMatch` (predicate picks) never says NoneAboard: the caller's filter may leave out copies aboard (r2a-5);
+    PickFor says "船上沒有別的" when the only copy is in the surgeon's own pocket.
+  - `MissingFor` asks as the gate's surgeon (kept in the record), so a copy that surgeon may not open counts as
+    missing and its own pocket as usable (r2a-4).
+  - `StockLedger.Free` and `StockTargets.Free` skip `FloorSweep.Kept` (an operation's kept item, a hand-over's set-down
+    item; SPEC K3.2) (r2b-3).
+  - r2a-3 by the review's second option: a running operation stays gated on a cardiac arrest only (as 2.22.10.1); the
+    labels, note and CHANGELOG now say so. Gating a respiratory arrest mid-operation would stop the drainage that ends
+    it while CWP sends no CPR for it until the oxygen is low (`Resuscitation.NeedsCpr`): 2.23, with a played round.
+  - The cutinarrest note uses "，" inside its parenthesis, so the generated settings summary is whole again (r2a-6).
+- Effect: one `fix(2.22.10.2): recheck 2: …` commit; no new switch, no ratchet change.
+- Status: done. Pre-commit selected checks only; never run in game.
 
 ## G46 - 2026-12-22 - 2.22.10.2 review and settle: table prep's hand, the surgeon's claim, the optional needle, homelist, pressure removed
 

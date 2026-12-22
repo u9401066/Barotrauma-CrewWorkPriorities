@@ -157,9 +157,13 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>An item nobody has, no job holds, no failed job set aside, another planner hasn't claimed, and the players-first rule lets go.</summary>
+        /// <summary>
+        /// An item nobody has, no job holds, no failed job set aside, another planner hasn't claimed, not kept for an operation or a
+        /// hand-over (2.22.10.2 recheck 2, r2b-3: FloorSweep.Kept, SPEC K3.2), and the players-first rule lets go.
+        /// </summary>
         private static bool Free(Item item, double now, HashSet<Item> claimed) =>
             !item.Removed && item.GetRootInventoryOwner() is not Character && !Skipped(item, now) && !claimed.Contains(item) && !Fabrication.PlayerMade(item) &&
+            !FloorSweep.Kept(item) &&
             !jobs.ContainsKey(new WorkKey(WorkKind.Restock, item.ID, (int)HomeTask.Stock)) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
 
         /// <summary>One move (to its storage home on the sub) or draw (from the station's cabinet to the sub's) job for the item.</summary>

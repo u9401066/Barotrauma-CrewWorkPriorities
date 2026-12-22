@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
             var ask = AskFor(m, p, plan);
             gateMissing.Clear();
             gateNeed = 1;
+            gateSurgeon = m; // 2.22.10.2 recheck 2 (r2a-4): MissingFor asks as this surgeon
             // 2.22.10.2 K2: a kit the way Neurotrauma asks for one (NtBridge.KitCarried: a mod's kit too), or one to fetch.
             bool kit = Settings.Kit && !rules.Kit.IsEmpty && (NtBridge.KitCarried(m) || SupplySource.Has(rules.Kit, ask));
             bool Has(Identifier i)

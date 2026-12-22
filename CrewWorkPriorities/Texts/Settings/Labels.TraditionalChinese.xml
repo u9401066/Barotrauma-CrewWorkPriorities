@@ -1068,7 +1068,7 @@
   <cwp.setting.carefixes.urgentonly>快死時只做救命的術式</cwp.setting.carefixes.urgentonly>
   <cwp.setting.carefixes.urgentonly.desc>病人倒下或有死亡期限時，開刀先拿掉不急的術式（同一部位的也一樣）再去拿器械，縫線跟著少算；主控台會寫拿掉了什麼。關：計畫裡的術式全做。</cwp.setting.carefixes.urgentonly.desc>
   <cwp.setting.carefixes.cutinarrest>有人做 CPR 時照開救命刀</cwp.setting.carefixes.cutinarrest>
-  <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止時，只有別人（bot 或玩家）正在做 CPR（或 AutoPulse 在運作）、計畫治的正是停止的病因（心包填塞、氣胸），而且手邊的胸針先插再下刀，才就地繼續開刀；休克中止照舊。關：最好的醫官先做 CPR，手術等著。</cwp.setting.carefixes.cutinarrest.desc>
+  <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止時，只有別人（bot 或玩家）正在做 CPR（或 AutoPulse 在運作）、計畫治的正是停止的病因（心包填塞、氣胸），而且手邊的胸針先插再下刀，才就地繼續開刀；下刀之後只有心跳停止會讓手術停（開刀中途才發生的呼吸停止不會）；休克中止照舊。關：最好的醫官先做 CPR，手術等著。</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>開刀拿器械先騰位置</cwp.setting.carefixes.makeroom>
   <cwp.setting.carefixes.makeroom.desc>主刀背包沒有空位時，先改拿手術包，再把一件無主、計畫用不到的東西收進袋子或附近的櫃子，最後才丟下一件無主又不重要的東西（不丟武器、潛水裝備、別人或玩家的東西，也不丟計畫要用的器械）；器械不再來回換。關：原版的換手。</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>有人等救命刀時整備手術台</cwp.setting.carefixes.prepurgent>

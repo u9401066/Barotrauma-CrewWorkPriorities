@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string ArrestDanger(Op op, double now)
         {
-            // 2.22.10.2 review (experience-9): the arrest as it is (a respiratory arrest is not a stopped heart).
+            // 2.22.10.2 review (experience-9): the arrest as it is. Recheck 2 (r2a-3): DangerOf asks only in a cardiac arrest, so this
+            // is "心跳停止" there; the breathing line is said from the start (Surgery.Operate.cs, SayCutInArrest).
             string arrest = Resuscitation.UncoveredArrest(op.Patient) ?? "心跳停止";
             if (!Fixes.CareCutInArrest.On || !op.InPlace || ArrestCause(op.Patient, op.Plan, op.Progress).IsEmpty) { return arrest; }
             if (CprCover(op.Patient, op.Hands) is string by)

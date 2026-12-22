@@ -165,7 +165,11 @@ namespace CrewWorkPriorities
         private static bool ReserveKeeps(in Slots s, in Frame f) =>
             f.Reserve > 0 && (f.Need == DrawNeed.Critical || f.Need == DrawNeed.Restock) && s.OthersLeft <= f.Reserve;
 
-        /// <summary>The nearest item matching <paramref name="match"/> that passes (the one walk over the item list per pick).</summary>
+        /// <summary>
+        /// The nearest item matching <paramref name="match"/> that passes (the one walk over the item list per pick). 2.22.10.2
+        /// recheck 2 (r2a-5): nothing matching is "走不到" (Unreachable), never "船上沒有": the caller's filter may leave out copies
+        /// that are aboard (the one given up on, a pocketed one); NoneAboard is the identifier picks' word only.
+        /// </summary>
         private static Item PickMatch(Func<Item, bool> match, in SupplyAsk ask, out SupplyMiss why)
         {
             why = SupplyMiss.Unreachable;
@@ -181,20 +185,21 @@ namespace CrewWorkPriorities
             }
             var found = Side(s, f, false, out _) ?? Side(s, f, true, out _) ?? Far(s, f, false) ?? Far(s, f, true);
             why = found != null ? SupplyMiss.None : s.SideOther != null && ReserveKeeps(s, f) ? SupplyMiss.Reserve : s.Any && s.Why != SupplyMiss.None ? s.Why :
-                s.Any ? SupplyMiss.Unreachable : SupplyMiss.NoneAboard;
+                SupplyMiss.Unreachable;
             return found;
         }
 
         /// <summary>
         /// One copy into the slots: a pick is a fetch, so never out of a pocket; a delivery from the station only stored or loose
-        /// (Storage.HoldsSpares: never the tank feeding a dispenser, nor one in someone's mask).
+        /// (Storage.HoldsSpares: never the tank feeding a dispenser, nor one in someone's mask). 2.22.10.2 recheck 2 (r2a-2): a copy
+        /// in the taker's or the user's own pocket is no refusal (it is not "in someone else's hands"; it is aboard).
         /// </summary>
         private static void Gather(Item item, in Frame f, bool cross, ref Slots s)
         {
             s.Any = true;
-            if (item.GetRootInventoryOwner() is Character)
+            if (item.GetRootInventoryOwner() is Character holder)
             {
-                Refused(ref s, SupplyMiss.InHands);
+                if (holder != f.Taker && holder != f.User) { Refused(ref s, SupplyMiss.InHands); }
                 return;
             }
             if (!f.Sided && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station && !Storage.HoldsSpares(item.Container)) { return; }

@@ -163,6 +163,9 @@ shipped; the owner tests in play.
     A8/A4/A10, LINT (whole source, findings=0), SETTINGS, MACHINES, TEXTS, HISTORY, STEAM, DOCGEN, BUILD server, INSPECT,
     BINDCHECK, CHECKPATCH: `PRECOMMIT selected=14 results=17 ok=17 failed=0 skipped=0` (only those checks, not a full
     run). Next: the owner decides on push, tag and install.
+  - [x] Recheck 2 (G47): the claimed-copy wait read from the copies, a single copy fetched again after an abandon,
+    predicate picks never say 船上沒有, MissingFor asks as the gate's surgeon, the stock ledger leaves kept items, the
+    mid-operation respiratory arrest documented as 2.23, the cutinarrest summary whole. Pre-commit selected checks only.
 - [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes
