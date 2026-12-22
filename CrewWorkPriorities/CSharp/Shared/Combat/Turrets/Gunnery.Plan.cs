@@ -104,11 +104,11 @@ namespace CrewWorkPriorities
                 int at = hands[i].Target;
                 // 2.25.2: the reason is what happened (a gunner the board had called away and who was replaced read "危急損管" on 12-18).
                 bool fewer = seats < had && at >= 0 && views[at].Open;
-                if (fewer && Balanced && callOff) { calledOff++; }
+                if (fewer && Balanced && callOff && facts.Attacker != FightAttacker.Silent) { calledOff++; }
                 ReleasePost(bots[i], at < 0 || !views[at].Open ? "砲塔不能用了"
                     : board && posts.TryGetValue(bots[i], out var gone) && Parked(gone.Lease) ? $"被叫去做別的（{Executor.Trips.Describe(ManagerOf(bots[i])?.CurrentObjective)}）"
                     : !fewer ? "換人：別的砲手更近或更強"
-                    : Balanced ? (callOff ? $"先補洞（{ForecastWords()}）" : "這座砲一直打不到對方，先去補洞")
+                    : Balanced ? (facts.Attacker == FightAttacker.Silent ? "對方打停了，去補洞" : callOff ? $"先救船（{ForecastWords()}）" : "這座砲一直打不到對方，先去補洞")
                     : DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低");
             }
             for (int i = 0; i < holders; i++)

@@ -28,6 +28,10 @@
   <cwpline.fight.losing.helm>このままだと艦はあと約 [sec] 秒しか持たない！艦を[dir]へ離す。砲座も溶接も続けて。どうしても守れないときは艦を捨てる準備を！</cwpline.fight.losing.helm>
   <cwpline.fight.spot>こちらの砲は届かないのに、向こうの攻撃は届いている！艦を[dir]へ動かせば砲が届く。無理なら距離を取って！</cwpline.fight.spot>
   <cwpline.fight.noreach>こちらの砲は届かないのに、向こうの攻撃は届いている！艦を[dir]へ離すか、向きを変えて砲を敵に向けて！</cwpline.fight.noreach>
+  <!-- no gun shoots back for another reason; [list]: who is outside (added to any of these lines) -->
+  <cwpline.fight.nopower>敵に届く砲に電力が来ていない！艦を[dir]へ離して。電力が戻り次第、撃ち返す！</cwpline.fight.nopower>
+  <cwpline.fight.noammo>敵に届く砲は弾切れで、艦内に予備もない！艦を[dir]へ離して！</cwpline.fight.noammo>
+  <cwpline.fight.outside>[list]がまだ艦外にいる。先に収容してから離れて！</cwpline.fight.outside>
   <cwpline.fight.dir.right>右</cwpline.fight.dir.right>
   <cwpline.fight.dir.upright>右上</cwpline.fight.dir.upright>
   <cwpline.fight.dir.up>上</cwpline.fight.dir.up>

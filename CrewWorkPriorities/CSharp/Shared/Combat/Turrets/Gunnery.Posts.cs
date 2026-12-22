@@ -41,9 +41,10 @@ namespace CrewWorkPriorities
             }
             var crew = PostCrew();
             int reserve = ReserveFor(crew.Count);
-            bool Manable(Gun g) => OpenGun(g, now);
-            // 2.25.2 (<CombatFixes fightback>): under fire the split comes from the forecast, not from the shares.
+            // 2.25.2 (<CombatFixes fightback>): under fire the split comes from the forecast, not from the shares, and nobody is sent
+            // to a gun that can't shoot (without power for some seconds: PowerFeed.Guns has its line repaired).
             bool balanced = Balanced;
+            bool Manable(Gun g) => OpenGun(g, now) && (!balanced || FieldsOfFire.CanShoot(g));
             if (balanced) { Balance(crew, now); }
             // Battle stations: the turrets with a hostile in range first, then every other one that faces a known
             // hostile (out of range yet, circling): manned before they come in, not after.

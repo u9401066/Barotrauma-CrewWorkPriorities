@@ -84,6 +84,7 @@ namespace CrewWorkPriorities
             firing.Clear();
             picks.Clear();
             said.Clear();
+            facing.Clear();
             Pairings = 0;
             refreshedAt = double.NegativeInfinity;
         }
@@ -156,7 +157,32 @@ namespace CrewWorkPriorities
         /// <summary>One of the enemy turrets that fired lately is within this turret's round's reach and arc (2.25.2: it can fight back).</summary>
         internal static bool Reaches(Turret turret) => Target(turret) != null;
 
-        /// <summary>The enemy turret that fired last of those within this turret's round's reach and arc (null: none); 2.25.2, the spotter's.</summary>
+        /// <summary>A mount this near (m) to where a round first meets its sub's hull is on our side of it (APPROX A-25.21: it stands a little off the wall).</summary>
+        private const float MountDepth = 3f;
+        /// <summary>Per pair (our turret, enemy turret): whether the mount faces us, and when that was looked at (reused for 2 s).</summary>
+        private static readonly Dictionary<(int, int), (double At, bool Faces)> facing = new Dictionary<(int, int), (double, bool)>();
+
+        /// <summary>The line from our turret to the enemy's mount meets the enemy's own hull only at the mount: one on the far side of that hull can't be hit from here.</summary>
+        private static bool Faces(Turret turret, Item mount)
+        {
+            double now = Timing.TotalTime;
+            var key = (turret.Item.ID, mount.ID);
+            // R20 hold: the answer's age per pair
+            if (facing.TryGetValue(key, out var known) && now - known.At < 2.0) { return known.Faces; }
+            bool faces = true;
+            if (mount.Submarine is Submarine sub)
+            {
+                // In the target sub's own frame, as vanilla's shot test looks at it (GoodShot).
+                Vector2 to = ConvertUnits.ToSimUnits(mount.WorldPosition) - sub.SimPosition;
+                var body = turret.CheckLineOfSight(ConvertUnits.ToSimUnits(turret.Item.WorldPosition) - sub.SimPosition, to);
+                faces = body == null || Vector2.Distance(Submarine.LastPickedPosition, to) <= MountDepth;
+            }
+            if (facing.Count > 128) { facing.Clear(); }
+            facing[key] = (now, faces);
+            return faces;
+        }
+
+        /// <summary>The enemy turret that fired last of those within this turret's round's reach and arc and on our side of its hull (null: none); 2.25.2, the spotter's.</summary>
         internal static Item Target(Turret turret)
         {
             if (firing.Count == 0 || turret?.Item == null || Timing.TotalTime - refreshedAt > Stale) { return null; }
@@ -168,7 +194,7 @@ namespace CrewWorkPriorities
             foreach (var f in firing)
             {
                 if (f.Item.Removed || f.Item.Condition <= 0f || f.Since >= since) { continue; }
-                if (Vector2.Distance(turret.Item.WorldPosition, f.Item.WorldPosition) <= reach && turret.IsWithinAimingRadius(f.Item.WorldPosition)) { (best, since) = (f.Item, f.Since); }
+                if (Vector2.Distance(turret.Item.WorldPosition, f.Item.WorldPosition) <= reach && turret.IsWithinAimingRadius(f.Item.WorldPosition) && Faces(turret, f.Item)) { (best, since) = (f.Item, f.Since); }
             }
             return best;
         }

@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             public int TurretsAble;
             /// <summary>The turrets counted able (the live check reads them against vanilla's own state).</summary>
             public readonly List<Item> Able = new List<Item>();
+            /// <summary>When each turret last had the power to shoot (2.25.2).</summary>
+            public readonly Dictionary<Item, double> PoweredAt = new Dictionary<Item, double>();
             /// <summary>Turrets not broken (for the reason line).</summary>
             public int TurretsWhole;
             /// <summary>A turret on it launched within &lt;IncidentFixes silentafter&gt;.</summary>
@@ -140,15 +142,27 @@ namespace CrewWorkPriorities
                 bool recent = since >= 0f && since <= silent;
                 if (recent) { v.Launched = true; }
                 if (since >= 0f && since <= FreshLaunch) { v.Fresh.Add(new TurretFirst.Firing(item, op, since)); }
-                bool powered;
-                try { powered = turret.HasPowerToShoot(); }
-                catch (Exception) { powered = false; }
+                bool powered = Powered(v, item, turret);
                 if (powered && (op != null || recent))
                 {
                     v.TurretsAble++;
                     v.Able.Add(item);
                 }
             }
+        }
+
+        /// <summary>A turret without power for less than this (s) still counts as powered: a salvo empties its capacitor, and that is not our guns' doing (2.25.2; as FieldsOfFire's own).</summary>
+        private const double PowerHold = 5.0;
+
+        /// <summary>Vanilla's own power test, held <see cref="PowerHold"/> s.</summary>
+        private static bool Powered(Vessel v, Item item, Turret turret)
+        {
+            double now = Timing.TotalTime;
+            bool powered;
+            try { powered = turret.HasPowerToShoot(); }
+            catch (Exception) { powered = false; }
+            if (powered) { v.PoweredAt[item] = now; }
+            return powered || (v.PoweredAt.TryGetValue(item, out double at) && now - at < PowerHold);
         }
 
         /// <summary>

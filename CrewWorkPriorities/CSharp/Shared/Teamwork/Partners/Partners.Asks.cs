@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
         {
             // The clock of "nobody hits it" runs whoever steers, so it is read first.
             bool wanted = Gunnery.OutOfReach(now, out var enemy, out var gun, out var move);
+            // The ship is losing, or he was just told to pull away: nobody asks him to go nearer.
+            if (Gunnery.CallingAway) { return; }
             if (!wanted || Asked(enemy, SameThreat, now) || Pilot() is not Character pilot || !MayAsk(pilot, now) || !Speech.MayTell(pilot, Word.Gun, now)) { return; }
             if (Speech.VoiceFor(pilot, Gunnery.Seated(gun)) is not Character voice || Submarine.MainSub is not Submarine main) { return; }
             string text = Lines.Get("partner.ask.pilot", "[pilot]，[dir]的[enemy]我們的砲打不到。船能往[move]開大約 [m] 公尺嗎？這樣[gun]就打得到。",

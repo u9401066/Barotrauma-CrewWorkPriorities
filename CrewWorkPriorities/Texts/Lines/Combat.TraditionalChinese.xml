@@ -29,6 +29,10 @@
   <cwpline.fight.losing.helm>這樣打下去船約 [sec] 秒後就撐不住了！我先把船往[dir]開遠，砲位和補洞都別停；真的守不住就準備棄船！</cwpline.fight.losing.helm>
   <cwpline.fight.spot>我們的砲打不到它，它打得到我們！把船往[dir]開，那邊砲打得到它；不然就拉開距離。</cwpline.fight.spot>
   <cwpline.fight.noreach>我們的砲打不到它，它打得到我們！把船往[dir]開遠，或轉個方向讓砲對著它。</cwpline.fight.noreach>
+  <!-- no gun shoots back for another reason; [list]: who is outside (added to any of these lines) -->
+  <cwpline.fight.nopower>打得到它的砲都沒電了！把船往[dir]拉開距離，電一恢復就還擊。</cwpline.fight.nopower>
+  <cwpline.fight.noammo>打得到它的砲都沒彈藥了，船上也沒有備彈！把船往[dir]拉開距離。</cwpline.fight.noammo>
+  <cwpline.fight.outside>[list]還在船外，先接他們回來再走！</cwpline.fight.outside>
   <cwpline.fight.dir.right>右方</cwpline.fight.dir.right>
   <cwpline.fight.dir.upright>右上方</cwpline.fight.dir.upright>
   <cwpline.fight.dir.up>上方</cwpline.fight.dir.up>
