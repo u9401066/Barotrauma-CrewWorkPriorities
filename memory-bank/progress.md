@@ -153,7 +153,7 @@ shipped; the owner tests in play.
     `gh repo edit` from `workshop/github-about.txt` (main session).
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
-- [x] **Rendered diagrams** (2026-12-22, branch `visual-docs` from 3da5087, not pushed): eight Workshop diagrams of the
+- [x] **Rendered diagrams** (2026-12-22, branch `visual-docs` from 3da5087, not pushed): twelve Workshop diagrams of the
   code in `docs/diagrams/` with PNGs, 1920x1080 gallery cards and the hook's `DIAGRAMS` check; shown in the READMEs,
   ARCHITECTURE, the Workshop description (`[img]` on `main`) and listed for upload in `workshop/README.md`.
 

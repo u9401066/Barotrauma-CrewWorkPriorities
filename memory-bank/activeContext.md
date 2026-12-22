@@ -91,7 +91,7 @@
   - The reports `catalog.txt`, `meditems.txt`, `medical.txt` moved to `ModConfigs/CrewWorkPriorities/reports/`.
   - CHANGELOG holds the 2.22 roll-up, [2.22.10] and [2.22.9]; older sections live verbatim in `docs/history/`.
 - **2.22.9 released** (tag `v2.22.9` = 7186a72): off means vanilla.
-- **Rendered diagrams** (2026-12-22, `visual-docs`): eight diagrams, cards and links done; the Workshop `[img]` links
+- **Rendered diagrams** (2026-12-22, `visual-docs`): twelve diagrams (the dense ones split for 12 px text), cards and links done; the Workshop `[img]` links
   work once the release is on `main`; the owner uploads the cards in the `workshop/README.md` order.
 
 ## Relevant files

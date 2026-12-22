@@ -9,9 +9,11 @@ Releases before 2.22.9 are in [`docs/history/`](docs/history/README.md), moved t
 
 ### Added
 
-- Docs: eight rendered diagrams of the code (architecture, work board, medical care, state machines, combat,
-  compatibility, home port, logistics) from `docs/diagrams/*.mmd`, with 1920x1080 Workshop gallery cards; shown in the
-  README pair, the ARCHITECTURE pair and the Workshop description, with the upload order in `workshop/README.md`.
+- Docs: twelve rendered diagrams of the code (the work board and a lease's life, the layers and the entry points,
+  medical care and surgery, the ship's and the crew's state machines, combat, compatibility, home port, logistics) from
+  `docs/diagrams/*.mmd`, with 1920x1080 Workshop gallery cards whose text is at least 12 px; shown in the README pair,
+  the ARCHITECTURE pair and the Workshop description (each a link to its full-size PNG), with the upload order in
+  `workshop/README.md`. The hook's `DIAGRAMS` check also catches a changed theme or diagram tool.
 
 ## The 2.22 line in one page (2.21.3 → 2.22.10)
 
