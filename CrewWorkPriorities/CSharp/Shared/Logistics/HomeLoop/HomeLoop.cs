@@ -122,6 +122,7 @@ namespace CrewWorkPriorities
             if (HomeScope.SubNeedsHands()) { return "船上需要人手"; }
             if (DamageControl.StationLevelNow >= 2) { return "哨站有人的地方出狀況"; }
             if (HomeScope.StationIntruders.Count > 0) { return "哨站有入侵者"; }
+            if (StationAlarm.On) { return "哨站警報"; }
             foreach (var entry in WorkFeed.Live())
             {
                 if (entry.Offer.Class == WorkClass.Life && !entry.Offer.Advisory) { return $"有救命的事：{entry.Offer.Label}"; }

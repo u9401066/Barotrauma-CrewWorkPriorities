@@ -105,6 +105,13 @@ namespace CrewWorkPriorities
             if (had) { Withdrawn++; }
         }
 
+        /// <summary>2.23.0: stops a job for something more urgent (Preempted: no failure, its publisher offers it again when there is time).</summary>
+        private static void Suspend(WorkKey key, string why)
+        {
+            if (Leases.Holder(key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Preempted, why); }
+            Withdraw(key, why);
+        }
+
         /// <summary>The job with this key (null: none).</summary>
         public static HomeJob Of(WorkKey key) => jobs.TryGetValue(key, out var job) ? job : null;
 
@@ -156,6 +163,10 @@ namespace CrewWorkPriorities
                 }
                 if (key.Kind == WorkKind.Restock && mode == HomeMode.Away) { Withdraw(key, "離港了"); continue; }
                 if (mode == HomeMode.Leaving && job.Place == HomePlace.Station) { Withdraw(key, "要出港了"); continue; }
+                // 2.23.0 (<HomeFixes stationdefence>): a stock job under way stops too while the station is under attack, and a
+                // station one while the sub needs every hand (before, "busy" only stopped new ones).
+                if (key.Kind == WorkKind.Restock && Fixes.HomeStationDefence.On &&
+                    (StationAlarm.On || (job.Place == HomePlace.Station && HomeScope.SubNeedsHands()))) { Suspend(key, StationAlarm.On ? "哨站警報" : "船上需要人手"); continue; }
                 var lease = Leases.Holder(key);
                 if (lease?.Objective is AIObjective o)
                 {

@@ -133,6 +133,7 @@ namespace CrewWorkPriorities
             Group("不變式", () => WorkBoard.InvariantCheck(Check), none, failed);
             Group("計時器", () => Cadence.SelfCheck(Check), none, failed);
             Group("文字", () => WorkBoard.TextCheck(Check), none, failed);
+            Group("守站", StationDefenceSmoke, none, failed); // 2.23.0 K2: the alarm and the chores it stops (DevTest.StationDefenceSmoke)
             Group("出港", DepartureSmoke, none, failed);
             // 2.22.10.2 (C0, SPEC-2.22.10.2 §4): the one supply rule (K1, DevTest.SupplyChecks.cs) and Neurotrauma's data as the
             // source (K4, DevTest.NtDataChecks.cs). Each package fills its group; a group nobody fills is removed at the settle.

@@ -210,6 +210,12 @@ namespace CrewWorkPriorities
         internal static string WhyNotAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool quiet = false, bool capExempt = false)
         {
             if (!Config.Enabled || bot == null || where == null || Station == null || where != Station || !IsHome(where) || !bot.IsBot || !Config.IsManagedBot(bot)) { return null; }
+            // 2.23.0 (<HomeFixes stationdefence>): the station is under attack or being cleared: its ordinary upkeep waits.
+            if (!lifeCritical && StationAlarm.On && kind is HomeWork.Upkeep or HomeWork.Refuel)
+            {
+                if (!quiet) { NoteRefusal(bot, kind, AlarmWords); }
+                return AlarmWords;
+            }
             // 2.21.0: a bot minding something (the reactor warden's tether, Board/Roster) takes no ordinary station work.
             // 2.22.8 stationpatient: the watch's tether gives way for a hurt player's rescue (KeepYielding).
             if (!lifeCritical && Tethered(bot) is string tether && !(kind == HomeWork.Rescue && bot == KeepYielding))
@@ -268,6 +274,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool MustLeaveBehind(HomePlace origin, bool worn, bool stillNeeded) =>
             origin == HomePlace.Station && (!worn || !stillNeeded);
+
+        /// <summary>2.23.0: the refusal's words while the station's alarm is on.</summary>
+        private const string AlarmWords = "哨站警報中";
 
         private static void NoteRefusal(Character bot, HomeWork kind, string why)
         {

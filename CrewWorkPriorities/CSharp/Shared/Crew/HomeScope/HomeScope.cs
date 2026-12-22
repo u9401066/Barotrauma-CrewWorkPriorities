@@ -163,6 +163,7 @@ namespace CrewWorkPriorities
             if (station != null) { bool joined = Joined, was = wasJoined; Safely("TrackDeparture", () => TrackDeparture(joined, was)); }
             wasJoined = Joined;
             TrackAttacks(now);
+            TrackWild(now);
             if (now >= nextPrune)
             {
                 nextPrune = now + PruneInterval;

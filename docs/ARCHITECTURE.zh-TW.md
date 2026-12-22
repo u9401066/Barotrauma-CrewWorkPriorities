@@ -518,6 +518,11 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | A-10.12 | 2.22.10.2 | cutinarrest 的心跳停止「病因」是推定的：胸針壓得住的病症（心包填塞、氣胸）到「嚴重」的強度（5）以上、計畫裡有急迫的術式在治它；Neurotrauma 沒有替心包填塞訂心跳停止的門檻，所以失血之外又有嚴重的心包填塞時仍算它是病因（開刀照樣要有人在做 CPR；F3 寫「推定」）（`Surgery.ArrestCause`） | code |
 | A-10.13 | 2.22.10.2 | 派醫護去跑腿，對現在需要醫官的病人的代價固定 30 秒（A2 的 WorkTreat），不是那個病人自己的期限（`Teamwork.CareWait`；真正的等待留到 2.23） | code |
 | A-10.14 | 2.22.10.2 | 病人的照護已經在他手上的人（治療、開刀、縫合的租約，手術的那雙手，等著的手術可能分到的主刀）去跑腿，代價是 A-10.13 的兩倍（`Teamwork.HoldWait`） | code |
+| A-23.21 | 2.23.0 | 哨站警戒：水裡的敵人離哨站或停靠的船殼 40 公尺內、而且有船員或居民看得到（隔窗也算），或砲手算 60 秒內會到船殼的怪物（`StationDefence.OutsideThreat`） | code |
+| A-23.22 | 2.23.0 | 攻擊後，哨站的雜事最多等 120 秒，讓船員的急傷、火和破洞先處理（`Hysteresis.StationClearCeiling`） | code |
+| A-23.23 | 2.23.0 | 守站的人：人不夠時最多等別人 20 秒；還在拿武器的人在前 45 秒算能打；低於原版危險下限的生物算四分之一個有武裝的人；5 秒都打不過就算守不住，10 秒都打得過就回去（`StationDefence.Force`、`.Withdraw`） | code |
+| A-23.24 | 2.23.0 | 連續 3 次（每秒一次，回合前 15 秒不算）看到不在任何房間裡的生物，就算從海裡來的；進到我們哨站、又不是圈養或寵物，就是入侵者（`HomeScope.TrackWild`） | code |
+| A-23.25 | 2.23.0 | 崗位房間離第一個入侵者至少走 4 秒，而且在牠去目標的路上最多多繞 1 秒（`StationDefenceRules.OnTheWay`） | code |
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -566,7 +571,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
   靠港、附近有敵船；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
-- **目錄和檢查器**：`MachineCatalog` 列出各份規格（2.22.10 加出港後是十四份；圖由程式產生到
+- **目錄和檢查器**：`MachineCatalog` 列出各份規格（2.22.10 加出港後是十四份，2.23.0 加哨站防守後是十五份；圖由程式產生到
   [docs/generated/MACHINES.md](generated/MACHINES.md)）；2.22.4 到 2.22.9 的十三份是：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
   2.22.5 再加收尾清單、線索、陪同鏡像和顧爐鏡像，2.22.6 再加傷患事故（用事故表）和出艙救援行動。check-all 的 `MACHINES specs=13 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
@@ -834,7 +839,7 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 
 ### 狀態機
 
-`Domain/Machines` 有十四份規格（`MachineCatalog.All`），出港是 2.22.10 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
+`Domain/Machines` 有十五份規格（`MachineCatalog.All`），出港是 2.22.10、哨站防守是 2.23.0 新加的。它們的圖（每個狀態的種類、逾時、停留、持有者，以及每條邊）
 從程式碼產生到 [docs/generated/MACHINES.md](generated/MACHINES.md)；這一頁不再手畫。出港：平時（Ground）→ 出港檢查（安全檢查，15 秒）→
 待命出港（玩家在駕駛台時 Held）或召回中（釘住的工作板工作，`ErrandSource.Recall`，每個在船外的船員一件；時限 `<Departure recallwait>`）→
 有人沒回（說一次誰沒回來和原因，A-10.4；2.22.10 複查後由駕駛台的玩家撐住，召回工作繼續）→ 駕駛台 15 秒沒人或離港時回到平時，大家都回船時
@@ -863,6 +868,13 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 - **哨站診所**（`Medical/Clinic/OutpostClinic`）：讀原版的 `MedicalClinic`（治得好的、價格、玩家排的），只給建議；bot 從不花錢。
 
 近似：A-10.12 到 A-10.14 在 [A 清單](#近似清單a-清單)。
+
+## 哨站遇襲（2.23.0）
+
+`Combat/StationDefence` 每秒走一次狀態機（`StationDefenceMachine`：平時、警戒、守站、清理），也是 `StationAlarm`（Crew）唯一的寫入者；
+家裡的雜事都問它：`Cond.Peace`、`HomeJobs`、`BoardJobs.Suspended`、哨站的人手閘門和原版的收拾。它讓人不夠的戰鬥員先等
+（`PriorityRules`）、把崗位當成閒置房間（`TaskSpawner.ApplyIdle`）、發布撤回船上的工作；自己不排班。`HomeResponse`（Domain）是寫下來的
+應變順序，不變式 I13 只檢查。盤點、居民自己的行為和限制在設計文件：[2.23-STATION](design/2.23-STATION.zh-TW.md)。
 
 ## 下層呼叫上層
 
@@ -899,6 +911,8 @@ CWP 不往存檔裡寫任何東西。它寫的每個檔案都在主機的 `ModCo
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | 按鈕只在一邊的關著的門在海圖上是單向的（2.22.8，doorboard；D-8.41） |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts`（`StockLedger.AnnounceLetters`） | 帳本只能宣布的列變成 `cwp_board why` 找得到的安靜死信（2.22.8 審查延後項；D-8.41） |
 | `BoardJobs.Sources`（2.22.8 新增） | `Teamwork.HelpJobs`（含 `Escort.PublishSorties`）、`PowerFeed.Batteries` | 協作工作和電池充電是工作板的工作（2.22.8） |
+| `BoardJobs.Suspended`（2.23.0） | `StationDefence.Suspends` | 哨站遇襲或清理時，工作板上的雜事停；電力、門、彈藥和救治照做 |
+| `BoardJobs.Sources`（2.23.0 新增） | `StationDefence.Publish` | 守不住哨站時，走回船上和把倒下的人拖回去 |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。

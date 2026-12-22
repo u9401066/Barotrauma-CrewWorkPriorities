@@ -1,4 +1,4 @@
-// contract 2.23.0 (C0). Owner after fan-out: K2 (StationDefence sets it). Below the features, so that every home chore can ask it.
+// contract 2.23.0 (C0); K2: Combat/StationDefence sets it, once a second and at the round start. Below the features, so that every home chore can ask it.
 namespace CrewWorkPriorities
 {
     /// <summary>

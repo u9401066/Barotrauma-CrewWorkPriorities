@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             if (WorldState.IsAboard(bot, Submarine.MainSub)) { walk -= Prefer; }
             if (Speech.IsJob(bot, "engineer") || Speech.IsJob(bot, "captain")) { walk -= Prefer; }
+            // 2.23.0: with the station under attack the fighters are needed there; someone else keeps the sub.
+            if (StationAlarm.On && CombatRoles.FrontLine(bot, out _)) { walk += 2f * Prefer; }
             return Math.Max(0f, walk);
         }
 

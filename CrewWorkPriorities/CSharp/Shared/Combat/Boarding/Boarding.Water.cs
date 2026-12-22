@@ -23,8 +23,6 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static partial class Water
         {
-            /// <summary>Vanilla's floor: a monster weaker than this is no threat (EventManager.cs:1085, Ref R48).</summary>
-            private const float MinCombatStrength = 20f;
             /// <summary>Vanilla's outside danger scale: CombatStrength / 5000 ("a Crawler 0.02, a Hammerhead 0.1"; EventManager.cs:1104, Ref R48).</summary>
             private const float OutsideDangerScale = 5000f;
             /// <summary>World pixels per metre (waterrange is in metres).</summary>
@@ -124,20 +122,11 @@ namespace CrewWorkPriorities
                 {
                     if (c == null || c.Removed || !c.Enabled || c.IsDead || c.IsIncapacitated || c.IsHandcuffed || c.IsPet || c.ForceDisableTargetingTimer > 0f) { continue; }
                     if (Vector2.DistanceSquared(c.WorldPosition, centre) > reach2) { continue; }
-                    float wt, dg;
-                    if (c.IsHuman)
-                    {
-                        // APPROX (A31): an armed human outside, BoardThreat as aboard a vessel, WaterHumanDanger outside.
-                        wt = w.BoardThreat;
-                        dg = w.WaterHumanDanger;
-                    }
-                    else if (c.AIController is EnemyAIController ai && ai.CombatStrength >= MinCombatStrength)
-                    {
-                        // APPROX (A34): a monster weighs as min(3, CombatStrength / 100) armed humans; its outside danger is vanilla's.
-                        wt = w.BoardThreat * Math.Min(w.WaterMonsterCap, ai.CombatStrength / w.WaterMonsterScale);
-                        dg = ai.CombatStrength / OutsideDangerScale;
-                    }
-                    else { continue; }
+                    // APPROX (A31, A34): an armed human as aboard a vessel, a monster by its combat strength (ThreatUnits, shared since 2.23.0).
+                    float units = ThreatUnits(c);
+                    if (units <= 0f) { continue; }
+                    float wt = w.BoardThreat * units;
+                    float dg = c.IsHuman ? w.WaterHumanDanger : ((EnemyAIController)c.AIController).CombatStrength / OutsideDangerScale;
                     var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
                     if (hull != null && (WorldState.IsCrewSub(hull.Submarine) || HomeScope.IsHome(hull.Submarine))) { continue; }
                     if (!HomeScope.HostileHere(c)) { continue; }

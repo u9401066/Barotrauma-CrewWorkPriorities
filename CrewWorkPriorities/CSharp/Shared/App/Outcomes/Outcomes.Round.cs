@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
                 InvariantTotal(), Fixes.LogTiers.On ? Perf.ResultFields() : "",
                 FrameResultFields() + MachineResultFields() + IncidentResultFields() + Dispatch.SharedFields()
                 + WaterResultFields() + RecoveryResultFields() + SurveyResultFields() + CareResultFields() + LogisticsResultFields() + SingleWriterResultFields()
-                + DamageWorkResultFields() + OffVanillaResultFields() + ConsolidationResultFields());
+                + DamageWorkResultFields() + OffVanillaResultFields() + ConsolidationResultFields() + StationDefenceResultFields());
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

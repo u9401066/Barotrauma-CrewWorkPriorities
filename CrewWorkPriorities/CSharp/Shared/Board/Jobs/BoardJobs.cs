@@ -87,6 +87,11 @@ namespace CrewWorkPriorities
         private static readonly List<WorkKey> gone = new List<WorkKey>();
         /// <summary>The features' publishers, once a second (App connects them; Board can't name the features).</summary>
         internal static Action<double> Sources;
+        /// <summary>
+        /// 2.23.0: why an offer is not worked now (null: it is); asked at every publish and for every held job once a second: a
+        /// chore while our station is under attack (App/Wiring: StationDefence.Suspends; Board names no feature).
+        /// </summary>
+        internal static Func<WorkOffer, string> Suspended = offer => null;
         /// <summary>Jobs published this round, and withdrawn.</summary>
         internal static int Published { get; private set; }
         /// <summary>Jobs withdrawn this round (no longer wanted).</summary>
@@ -103,6 +108,7 @@ namespace CrewWorkPriorities
         {
             if (job == null || !On || job.Offer.Key.Kind != WorkKind.Job || (job.Act == null && job.ActFor == null)) { return false; }
             if (job.Wanted != null && !job.Wanted()) { return false; }
+            if (Suspended(job.Offer) != null) { return false; }
             var key = job.Offer.Key;
             // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
             if (job.Closed != null && !heard.Contains(key) && !Admit(job.Offer)) { return false; }
@@ -150,6 +156,13 @@ namespace CrewWorkPriorities
                 // its source no longer lists it (the salvage item in the bot's hands, the ammo box the grant reserved): the
                 // source scans for new work, the job's Wanted says whether the granted work is still worth finishing.
                 bool held = !heard.Contains(pair.Key) && Held(pair.Key);
+                // 2.23.0: suspended while under way: taken from its bot for something more urgent (no failure), offered again later.
+                if (held && Suspended(pair.Value.Offer) is string why)
+                {
+                    if (Leases.Holder(pair.Key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Preempted, why); }
+                    gone.Add(pair.Key);
+                    continue;
+                }
                 bool wanted = heard.Contains(pair.Key) || held;
                 if (wanted && pair.Value.Wanted != null)
                 {

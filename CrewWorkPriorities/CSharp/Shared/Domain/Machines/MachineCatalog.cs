@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             yield return Entry(RescueRunMachine.Spec(CoverWait));
             // 2.22.10 (C0, SPEC-2.22.10 §3.3, §4.1): the departure machine (K3's driver), with the default recall wait. 13 → 14.
             yield return Entry(DepartureMachine.Spec(Hysteresis.DepartureRecallWait));
+            // 2.23.0 (K2): the station under attack. 14 → 15.
+            yield return Entry(StationDefenceMachine.Spec());
         }
 
         /// <summary>The spec's problem (null: it holds), by every rule of §3.1 (MachineSpec.Validate).</summary>

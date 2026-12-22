@@ -99,6 +99,9 @@ namespace CrewWorkPriorities
             // <HomeStock append> is an observed module switch (a Feature on HomeStock's Logistics tab, default false).
             "carefixes.urgentonly", "carefixes.cutinarrest", "carefixes.makeroom", "carefixes.prepurgent",
             "carefixes.propofol", "carefixes.surgerycraft", "carefixes.clinic", "stockfixes.surgical", "stockfixes.homelist",
+            // 2.23.0 (K2): the station's defence and the check of the order of answers are new behaviour (false: vanilla's fights, no
+            // check). HomeFixes' Logistics tab; both apply at once (read each second).
+            "homefixes.stationdefence", "homefixes.responseorder",
         };
 
         /// <summary>

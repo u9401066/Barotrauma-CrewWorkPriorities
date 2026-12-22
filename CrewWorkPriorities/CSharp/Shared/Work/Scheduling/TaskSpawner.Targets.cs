@@ -125,13 +125,9 @@ namespace CrewWorkPriorities
             else if (objective is AIObjectiveFightIntruders fight)
             {
                 // Vanilla only goes for intruders the bot saw itself; a radio call or a shout counts too.
-                foreach (var c in WorldState.Intruders)
-                {
-                    if (Awareness.Knows(character, Awareness.Kind.Intruder, c) && AIObjectiveFightIntruders.IsValidTarget(c, character, fight.TargetCharactersInOtherSubs))
-                    {
-                        fight.ReportedTargets.Add(c);
-                    }
-                }
+                RevealIntruders(fight, character, WorldState.Intruders);
+                // 2.23.0: the crew left in our station while the sub is away fights what is in there.
+                if (Fixes.HomeStationDefence.On && HomeScope.InStation(character)) { RevealIntruders(fight, character, HomeScope.StationIntruders); }
             }
             else if (objective is AIObjectiveCleanupItems cleanup)
             {
@@ -139,6 +135,18 @@ namespace CrewWorkPriorities
                 foreach (var item in Item.CleanableItems)
                 {
                     if (AIObjectiveCleanupItems.IsItemInsideValidSubmarine(item, character) && HomeScope.MayTidy(item)) { cleanup.ReportedTargets.Add(item); }
+                }
+            }
+        }
+
+        /// <summary>The known intruders of <paramref name="from"/> this bot knows of, as targets of its fight loop.</summary>
+        private static void RevealIntruders(AIObjectiveFightIntruders fight, Character character, IReadOnlyList<Character> from)
+        {
+            foreach (var c in from)
+            {
+                if (Awareness.Knows(character, Awareness.Kind.Intruder, c) && AIObjectiveFightIntruders.IsValidTarget(c, character, fight.TargetCharactersInOtherSubs))
+                {
+                    fight.ReportedTargets.Add(c);
                 }
             }
         }

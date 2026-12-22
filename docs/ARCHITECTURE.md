@@ -621,6 +621,11 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.12 | 2.22.10.2 | cutinarrest's cause of an arrest is presumed: a sign a needle holds (tamponade, pneumothorax) at its serious strength (5) or more that an urgent row of the plan treats; Neurotrauma gives a tamponade no arrest threshold of its own, so a serious one beside blood loss is still named the cause (the cut still needs someone at CPR; the F3 line says 推定) (`Surgery.ArrestCause`) | code |
 | A-10.13 | 2.22.10.2 | A caregiver sent on an errand costs a patient who needs a medic now a fixed 30 s (A2's WorkTreat), not that patient's own clock (`Teamwork.CareWait`; the real wait is a 2.23 item) | code |
 | A-10.14 | 2.22.10.2 | The hands a patient's care is already in (a Treat, surgery or closing lease, the operation's hands, a surgeon a waiting operation may get) cost twice A-10.13 for an errand (`Teamwork.HoldWait`) | code |
+| A-23.21 | 2.23.0 | The station's alert: a known enemy in the water within 40 m of the station's or the docked sub's hull, seen by a crew member or dweller through windows, or a monster the gunnery expects at the hull within 60 s (`StationDefence.OutsideThreat`) | code |
+| A-23.22 | 2.23.0 | After an attack the station's chores wait at most 120 s for the crew's urgent wounded, fires and breaches (`Hysteresis.StationClearCeiling`) | code |
+| A-23.23 | 2.23.0 | The station's fighters: an outmatched one waits at most 20 s for the others; one still fetching a weapon counts for the first 45 s; a creature below vanilla's danger floor weighs a quarter of an armed human; the fight is lost after 5 s of "can't win" and on again after 10 s of "can" (`StationDefence.Force`, `.Withdraw`) | code |
+| A-23.24 | 2.23.0 | A creature seen out of every room for 3 looks (1 s each, not in the round's first 15 s) came from the water, so inside our station it is an intruder unless penned or a pet (`HomeScope.TrackWild`) | code |
+| A-23.25 | 2.23.0 | A guard room is at least 4 s of walking from the first intruder and costs it at most 1 s of detour on its way to what is guarded (`StationDefenceRules.OnTheWay`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -702,7 +707,7 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen since 2.22.10 with the departure; diagrams
+- **The catalog and its checker.** `MachineCatalog` lists the specs (fourteen since 2.22.10 with the departure, fifteen since 2.23.0 with the station's defence; diagrams
   generated into [docs/generated/MACHINES.md](generated/MACHINES.md)); in 2.22.4-2.22.9 the thirteen were: the casualty, the enemy vessel, the breach, the
   fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), since 2.22.5 the recovery
   checklist, the clue, and the escort and warden mirrors, and since 2.22.6 the casualty incident (on the hazard table)
@@ -1049,7 +1054,7 @@ Where two parts look alike but answer different questions, they stay two, writte
 
 ### The state machines
 
-`Domain/Machines` holds fourteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10. Their diagrams, with
+`Domain/Machines` holds fifteen specs (`MachineCatalog.All`), the departure machine new in 2.22.10, the station's defence in 2.23.0. Their diagrams, with
 every state's kind, timeout, dwell and holder and every edge, are generated from the code into
 [docs/generated/MACHINES.md](generated/MACHINES.md); this page no longer draws them by hand. The departure machine: Idle
 (Ground) → Checking (the safety check, 15 s) → Ready (Held while a player holds the helm) or Recalling (pinned board jobs,
@@ -1088,6 +1093,15 @@ Feature switch (off = 2.22.10.1). Fixes of existing behaviour replaced the old c
 
 Approximations: A-10.12 to A-10.14 are rows of [the A-list](#the-approximations-a-list).
 
+## The station under attack (2.23.0)
+
+`Combat/StationDefence` steps one machine a second (`StationDefenceMachine`: Quiet, Alert, Defend, Clear) and is the only
+writer of `StationAlarm` (Crew), which every home chore asks: `Cond.Peace`, `HomeJobs`, `BoardJobs.Suspended`, the station
+gate and vanilla's cleanup. It holds a fighter's loop back until enough are there (`PriorityRules`), gives the guard rooms as
+idle rooms (`TaskSpawner.ApplyIdle`), and publishes the withdrawal's jobs. It has no solver of its own. `HomeResponse`
+(Domain) is the documented order of answers; invariant I13 only checks it. The audit, the dwellers' own behaviour and the
+limits are in the design doc: [2.23-STATION](design/2.23-STATION.md).
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -1124,6 +1138,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | The chart is one-way where a closed door's buttons are only on one side (2.22.8, doorboard; D-8.41) |
 | `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts` (`StockLedger.AnnounceLetters`) | The ledger's Announce rows as quiet dead letters `cwp_board why` finds (2.22.8 review deferral; D-8.41) |
 | `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
+| `BoardJobs.Suspended` (2.23.0) | `StationDefence.Suspends` | The board's chores stop while our station is under attack or being cleared; power, doors, ammunition and care go on |
+| `BoardJobs.Sources` (2.23.0 addition) | `StationDefence.Publish` | The walks aboard and the carries out of a station the crew can't hold |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.
