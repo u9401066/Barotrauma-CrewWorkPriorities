@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.22.10.2 bot lines (K3: assistants fetch, the hand-over fallback, the carry (SPEC K3)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- 2.22.10.2 K3（SPEC K3.3）：收件人身上放不下時的交件退路。[who] 收件人、[item] 送來的東西、[box] 放進去的櫃子。 -->
+  <cwpline.assist.setdown.cabinet>[who]，你身上放不下，[item]我放進[box]了。</cwpline.assist.setdown.cabinet>
+  <cwpline.assist.setdown.floor>[who]，你身上放不下，[item]放在你腳邊。</cwpline.assist.setdown.floor>
 </infotexts>

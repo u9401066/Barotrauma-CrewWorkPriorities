@@ -18,26 +18,32 @@ namespace CrewWorkPriorities
             return new FreeNeed(WorkKind.Help, WorkClass.Life, float.NaN, site, FreeFlags.Aboard, FreeClaims.Escape | FreeClaims.Unfit);
         }
 
-        /// <summary>A runner's seconds to bring the life-saver (+infinity: the rescuer, the patient, hurt, busy, or no way to it).</summary>
+        /// <summary>
+        /// A runner's seconds to bring the life-saver, plus what its run costs the patients waiting for it (2.22.10.2 K3:
+        /// <see cref="Teamwork.MayRun"/>'s wait, so a medic at work or the surgeon an operation waits for is sent only when
+        /// nobody else gets there sooner). +infinity: the rescuer, the patient, not fit to run (MayRun), busy, or no way to it.
+        /// </summary>
         internal static float HelpCost(Character bot, WorkOffer offer)
         {
             var f = FetchOf(offer.Key.Target);
-            if (f == null || bot == null || bot == f.Rescuer || bot == f.Patient || Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return float.PositiveInfinity; }
+            if (f == null || bot == null || bot == f.Rescuer || !Teamwork.MayRun(bot, f.Patient, out float wait)) { return float.PositiveInfinity; }
             if (Busy(bot, offer.Key)) { return float.PositiveInfinity; }
-            if (bot.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f; }
-            return Teamwork.RunSeconds(bot, f.Item, f.Rescuer);
+            if (bot.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f + wait; }
+            return Teamwork.RunSeconds(bot, f.Item, f.Rescuer) + wait;
         }
 
         /// <summary>
-        /// Busy for a run, as the direct path's Teamwork.PickHelper sees it: treating someone (its first aid is under way),
-        /// holding a Treat or Carry lease, or doing something it ranks at the hand-over's priority or above (a fight, an
-        /// escape, another rescue). Its own run doesn't count.
+        /// Busy for a run, as the direct path's Teamwork.PickHelper saw it: dragging someone (a Carry lease), giving vanilla
+        /// first aid without being a medic or holding a Treat lease, or doing something it ranks at the hand-over's priority or
+        /// above (a fight, an escape, another rescue). Its own run doesn't count. 2.22.10.2 K3: a caregiver at a patient and a
+        /// Treat holder are no longer barred here; their patient's wait is in the cost (<see cref="Teamwork.RunWait"/>).
         /// </summary>
         private static bool Busy(Character bot, WorkKey key)
         {
             if (bot.AIController is not HumanAIController ai) { return true; }
             if (Leases.Holder(key)?.Bot == bot) { return false; }
-            if (MedicDuty.RescueTarget(ai) != null || Leases.Holds(bot, WorkKind.Treat) || Leases.Holds(bot, WorkKind.Carry)) { return true; }
+            if (Leases.Holds(bot, WorkKind.Carry)) { return true; }
+            if (MedicDuty.RescueTarget(ai) != null && !WorldState.IsCaregiver(bot) && !Leases.Holds(bot, WorkKind.Treat)) { return true; }
             var current = ai.ObjectiveManager.CurrentObjective;
             return current != null && current is not AIObjectiveIdle && !Roster.IdleLike(current) && current.Priority >= Teamwork.LifeSaverPriority;
         }
@@ -77,6 +83,8 @@ namespace CrewWorkPriorities
                 return;
             }
             Executor.Bind(lease, run);
+            // 2.22.10.2 K3: a medic at work went because nobody else got there sooner: said once per patient.
+            Teamwork.NoteBusyRunner(lease.Bot, f.Patient, run.Item);
             // An earlier holder's end may have set the plan to calling meanwhile: a runner is on its way again.
             f.Plan = CprFetch.Runner;
             SentRunner(f, lease.Bot);

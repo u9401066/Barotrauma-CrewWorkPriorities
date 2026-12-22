@@ -413,7 +413,7 @@ Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domai
 
 Uses: Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Profiles
 
-Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Kills, Combat/Roles, Crew/Ledger, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Integrations/Neurotrauma, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Outfit, Logistics/Storage, Logistics/Supply, Medical/Bans, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Patches, Medical/Supplies, Medical/Surgery, Teamwork/Assistance, Work/Fabrication, Work/Loadout, Work/StockTargets
+Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Kills, Combat/Roles, Crew/Ledger, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Integrations/Neurotrauma, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Outfit, Logistics/Storage, Logistics/Supply, Medical/Bans, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Patches, Medical/Supplies, Medical/Surgery, Teamwork/Assistance, Work/Fabrication, Work/Loadout, Work/StockTargets
 
 ### Foundation/Modules
 
@@ -907,7 +907,7 @@ Used by: App, App/Outcomes, App/Reports, Combat/Turrets, DamageControl/Recovery,
 
 Uses: Board/Execution, Board/Jobs, Board/Leases, Board/Roster, Board/Ship, Combat/Husks, Crew/HomeScope, Crew/Situation, Crew/Speech, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/RosterSweep
 
-Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Surgery, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Supply, Logistics/Upkeep, Medical/Surgery, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 
@@ -1359,7 +1359,7 @@ Used by: App, App/Domains, App/Outcomes, App/Reports, Combat/AmmoStock, Dev, Log
 
 Uses: Board/Domains, Board/Execution, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Domain/Mind, Domain/Scheduling, Domain/Ship, Escort/Objective, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Helm, Navigation/Return, Navigation/Stuck, Work/Loadout, Work/Scheduling
 
-Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Salvage, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, DamageControl/Fire, DamageControl/Pressure, DamageControl/Recovery, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Salvage, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### Logistics/Empties
 
@@ -1565,10 +1565,10 @@ Used by: App, App/Outcomes, App/Reports, Combat/Armory, Combat/Boarding, Combat/
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveEscortReach` | Goes to a character or an item (inside or out in the water) and does something once there: pick it up, hand over a tank. Vanilla's get-item gives up as soon as the bot is outside the sub, so the escort's errands use this. 2.22.5: one of the go-and-hold objectives on `CwpGoHold` (the go-to and the release test are the base's). |  |
-| `AIObjectiveHandOver` | Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory. |  |
+| `AIObjectiveHandOver` | Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory. 2.22.10.2 K3 (SPEC K3.3): a recipient with no room for it is no failure: the item goes into its cabinet in the room, else down at the recipient's feet, kept for them from the floor sweep and vanilla's cleanup (`SetDown`). |  |
 | `AIObjectiveLeaveSub` (2 files) | Gets out of the sub the bot is in (ours, a wreck, a ruin) into the open water: walks to a way out (the one it is told to prefer, else the nearest to where it is heading), opens the door or hatch (the door itself or a switch next to it) and swims out through it. Vanilla only finds this way when the goal is within 5 m of the hull; farther out it plans a path it never finds and stands there ("沒法到那兒！"). An exit it can't use (no path in 90 s, not out 30 s after arriving, no access to the door) is dropped for the next. Completes once outside. | 出艙, reset |
 
-Uses: Board/Execution, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Travel, Foundation/Modules, Logistics/Storage, Navigation/Doorways, Navigation/Stuck
+Uses: Board/Execution, Combat/Armory, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Travel, Foundation/Items, Foundation/Modules, Logistics/DivingGear, Logistics/Storage, Navigation/Doorways, Navigation/Stuck
 
 Used by: App, Combat/Armory, Combat/Husks, DamageControl/Repairs, Dev, Escort/Objective, Exploration/SiteWork, Exploration/Travel, Hauling/Haul, Medical/FirstAid, Medical/OutsideRescue, Navigation/Return, Teamwork/Assistance, Teamwork/Lending
 

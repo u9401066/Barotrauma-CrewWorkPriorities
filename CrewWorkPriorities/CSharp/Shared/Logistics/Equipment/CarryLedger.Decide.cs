@@ -91,6 +91,9 @@ namespace CrewWorkPriorities
             claim = null;
             if (Tidy.IsGiven(item, bot)) { return "玩家給的"; }
             if (Escort.IsHaul(item, bot)) { return "陪同帶回的（陪同自己收）"; }
+            // 2.22.10.2 K3 (SPEC K3.2): a surgery tool an operation keeps is not carried back to a cabinet mid-operation (12-21:
+            // Drainage and Tweezers went back to the cabinets during the operation, "歸還（沒有人要）" and vanilla's cleanup).
+            if (Surgery.Keeps(item)) { return "開刀要用"; }
             claim = LiveClaim(bot, item, now);
             if (claim != null) { return $"{claim.Owner}：{claim.Reason}"; }
             if (kept.TryGetValue(item, out var why)) { return why; }

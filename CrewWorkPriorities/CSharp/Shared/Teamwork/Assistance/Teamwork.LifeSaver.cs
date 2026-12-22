@@ -27,7 +27,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The best runner for this life-saver (null: nobody) and its trip in seconds (to the item, or none when it carries
         /// one, and on to the rescuer): a crewmate carrying one, else the free crewmate with the shortest trip to
-        /// <paramref name="item"/>. <paramref name="only"/>: just this bot (the board's pick). Read-only.
+        /// <paramref name="item"/>. <paramref name="only"/>: just this bot (the board's pick). Read-only. 2.22.10.2 integration:
+        /// each trip carries <see cref="RunWait"/> as the board's HelpCost does, so the direct path too sends a busy medic only
+        /// when nobody else gets there sooner (SPEC-2.22.10.2 K3.1).
         /// </summary>
         internal static Character RunnerFor(Character rescuer, Character patient, IReadOnlyCollection<Identifier> ids, Item item, out float trip, Character only = null)
         {
@@ -37,12 +39,12 @@ namespace CrewWorkPriorities
             if (Lending.LifeSaverLender(rescuer, LifeSaverMatch(ids), out var carried) is Character lender && lender != patient && (only == null || only == lender))
             {
                 best = lender;
-                trip = HullChart.Seconds(lender, rescuer.CurrentHull) + 2f;
+                trip = HullChart.Seconds(lender, rescuer.CurrentHull) + 2f + RunWait(lender, patient, out _);
             }
             if (item == null) { return best; }
-            var helper = PickHelper(item.WorldPosition, LifeSaverPriority, c => c != patient && (only == null || c == only) && item.IsInteractable(c), c => RunSeconds(c, item, rescuer), except: rescuer,
+            var helper = PickHelper(item.WorldPosition, LifeSaverPriority, c => c != patient && (only == null || c == only) && item.IsInteractable(c), c => RunSeconds(c, item, rescuer) + RunWait(c, patient, out _), except: rescuer,
                 cls: WorkClass.Life, looking: true);
-            if (helper != null && RunSeconds(helper, item, rescuer) is float run && run < trip)
+            if (helper != null && RunSeconds(helper, item, rescuer) + RunWait(helper, patient, out _) is float run && run < trip)
             {
                 best = helper;
                 trip = run;

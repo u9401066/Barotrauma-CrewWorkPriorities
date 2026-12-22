@@ -104,6 +104,47 @@ namespace CrewWorkPriorities
             Character.CharacterList.Any(c => c != except && c != patient && c.IsBot && c.AIController is HumanAIController ai &&
                 MedicDuty.RescueTarget(ai) == patient && Vector2.Distance(c.WorldPosition, patient.WorldPosition) < within);
 
+        /// <summary>
+        /// 2.22.10.2 K3: the bot (not <paramref name="except"/>) treating the patient within <paramref name="within"/> px, as
+        /// <see cref="BeingTreated"/> but without a query (the stretcher asks it every frame from GetPriority); null: none.
+        /// </summary>
+        internal static Character Treater(Character patient, Character except, float within)
+        {
+            if (patient == null) { return null; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == except || c == patient || !c.IsBot || c.AIController is not HumanAIController ai) { continue; }
+                if (MedicDuty.RescueTarget(ai) == patient && Vector2.Distance(c.WorldPosition, patient.WorldPosition) < within) { return c; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K3 (CHALLENGE-2 E7): a stretcher job's end that did not bring the patient (AIObjectiveToBed.NotBrought):
+        /// the settle's words, and its Carry task resolved as no longer needed with them (not done). Null: brought, or failed.
+        /// Self-check: a carry called done whose patient never moved (the 12-21 false complete) is an audit mismatch.
+        /// </summary>
+        private static string CarryHanded(AIObjectiveToBed carry, Character patient, bool ok)
+        {
+            if (carry == null || patient == null) { return null; }
+            if (carry.NotBrought is string words)
+            {
+                string said = $"沒拖到：{words}（{patient.Name} 在 {Room(patient)}）";
+                if (carries.TryGetValue(patient.ID, out var c))
+                {
+                    carries.Remove(patient.ID);
+                    WorkFeed.Resolve(c.Offer.Key, WorkOutcome.Gone, said);
+                }
+                return said;
+            }
+            if (ok && carry.NeverMoved)
+            {
+                Audit.Note(Audit.Category.Mismatch, Audit.Mechanism.Errand, $"carrynotmoved|{patient.ID}",
+                    $"傷患後送標成完成，但 {patient.Name} 還在原地（{Room(patient)}），不是被拖過去的");
+            }
+            return null;
+        }
+
         private static IEnumerable<Character> Caregivers() =>
             Character.CharacterList.Where(c => c.IsBot && WorldState.IsCaregiver(c) && WorldState.IsAvailable(c) && c.AIController is HumanAIController);
 

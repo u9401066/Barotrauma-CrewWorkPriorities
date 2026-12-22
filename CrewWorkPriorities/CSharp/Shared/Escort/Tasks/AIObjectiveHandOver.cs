@@ -3,7 +3,11 @@ using Microsoft.Xna.Framework;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory.</summary>
+    /// <summary>
+    /// Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory. 2.22.10.2 K3 (SPEC
+    /// K3.3): a recipient with no room for it is no failure: the item goes into its cabinet in the room, else down at the
+    /// recipient's feet, kept for them from the floor sweep and vanilla's cleanup (<see cref="SetDown"/>).
+    /// </summary>
     internal sealed class AIObjectiveHandOver : AIObjective
     {
         private const float HandRange = 130f;
@@ -15,6 +19,8 @@ namespace CrewWorkPriorities
         public readonly Item Item;
         public readonly Character Recipient;
         public bool Done { get; private set; }
+        /// <summary>2.22.10.2 K3: where the item went when the recipient had no room for it, in words (null: into their inventory, or not yet).</summary>
+        public string SetDown { get; private set; }
         private readonly float priority;
         private AIObjectiveGetItem get;
         private AIObjectiveEscortReach reach;
@@ -63,10 +69,43 @@ namespace CrewWorkPriorities
                 () => new AIObjectiveEscortReach(character, objectiveManager, Recipient,
                     () => Vector2.DistanceSquared(character.WorldPosition, Recipient.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(Recipient),
                     () => Recipient.Inventory != null &&
-                        (Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) || Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots)),
+                        (Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) || Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots) || PutAside()),
                     45f, HandRange * 0.6f),
                 onCompleted: () => Finish(true),
                 onAbandon: () => Finish(false));
+        }
+
+        /// <summary>
+        /// The recipient has no room (Ref R165: CharacterInventory.TryPutItem refused both ways): into the item's own cabinet
+        /// (Storage.ContainerFor) when it is in the recipient's room and the runner can reach and open it from where it stands
+        /// (Character.CanInteractWith, Item.HasAccess), else dropped where the runner stands, within reach of the recipient
+        /// (Item.Drop puts it at the dropper's position), and marked set aside for them (FloorSweep.SetAside). Not a weapon,
+        /// diving gear or an issued item (nobody's gear is left lying about: that stays a failure), and only inside.
+        /// </summary>
+        private bool PutAside()
+        {
+            var room = Recipient.CurrentHull;
+            if (room == null || character.CurrentHull == null || Item.GetRootInventoryOwner() != character || Weapons.IsWeapon(Item) || DivingGear.IsDivingGear(Item) ||
+                Armory.IsIssued(Item))
+            {
+                return false;
+            }
+            string who = Recipient.DisplayName;
+            if (Storage.ContainerFor(character, Item) is Item box && box.CurrentHull == room && box.OwnInventory != null && box.HasAccess(character) &&
+                character.CanInteractWith(box) && box.OwnInventory.TryPutItem(Item, character))
+            {
+                SetDown = $"放進 {box.Name}";
+                Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.cabinet", "[who]，你身上放不下，[item]我放進[box]了。",
+                    ("who", who), ("item", Item.Name), ("box", box.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);
+                return true;
+            }
+            Item.Drop(character);
+            if (Item.GetRootInventoryOwner() == character) { return false; }
+            FloorSweep.SetAside(Item, Recipient, Timing.TotalTime);
+            SetDown = $"放在 {Recipient.Name} 腳邊";
+            Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.floor", "[who]，你身上放不下，[item]放在你腳邊。",
+                ("who", who), ("item", Item.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);
+            return true;
         }
 
         private void Finish(bool success)

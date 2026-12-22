@@ -113,7 +113,8 @@ namespace CrewWorkPriorities
             }
             noRoom.Clear();
             noPlace.Clear();
-            nextScan = nextReport = 0.0;
+            setAside.Clear();
+            nextScan = nextReport = nextKeepGuard = 0.0;
             swept = failed = 0;
             ResetHarbor();
         }
@@ -123,8 +124,11 @@ namespace CrewWorkPriorities
         /// <summary>From the per-bot tick; scans the floor every few seconds and settles finished trips.</summary>
         public static void Update()
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
+            // 2.22.10.2 K3: whatever <FloorSweep> says, vanilla's cleanup never carries off what an operation keeps.
+            GuardKept(now);
+            if (!Settings.Enabled) { return; }
             SettleClears(now);
             if (!Cadence.Due(ref nextScan, now, ScanInterval)) { return; }
             due.Clear();
@@ -191,6 +195,8 @@ namespace CrewWorkPriorities
             if (item.HasTag(DespawnContainer)) { return false; }
             // Turret ammo has its keeper; a weapon or a treasure with a home goes back through their own modules.
             if (Armory.IsIssued(item) || Precious.HasHome(item)) { return false; }
+            // 2.22.10.2 K3: a surgery tool an operation keeps, or what a hand-over set down for its recipient.
+            if (Kept(item)) { return false; }
             if (Unstuck.IsTrap(item.WorldPosition)) { return false; }
             // 2.21.1: something that hurts whoever is near (an Ignis Latex Canister), or a bag holding one: not carried about.
             if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
@@ -256,7 +262,8 @@ namespace CrewWorkPriorities
         /// AIObjectiveCleanupItems.IsValidTarget postfix: what CWP's floor sweep keeps failing on (an item lying where no
         /// bot can reach it, one that breaks when picked up) is skipped by vanilla's cleanup as well: in one session
         /// the bots set off for the same Barracuda Skin every minute or two for an hour. Whatever &lt;FloorSweep&gt; says, the
-        /// ownership boundary: nothing of the other home place (vanilla would store it where it lies) and no pen's food.
+        /// ownership boundary: nothing of the other home place (vanilla would store it where it lies) and no pen's food. 2.22.10.2
+        /// K3: nor a surgery tool an operation keeps or what a hand-over set down for its recipient (<see cref="Kept"/>).
         /// </summary>
         public static void CleanupTargetPostfix(Item item, Character character, ref bool __result)
         {
@@ -267,6 +274,7 @@ namespace CrewWorkPriorities
                 if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
                 if (__result && Config.Enabled && Hazards.CarriesSource(item)) { __result = false; } // 2.21.1: an Ignis Latex Canister or what holds it
                 if (__result && Config.Enabled && Config.IsAuthority && HarborRefuses(item, character)) { __result = false; } // 2.22.1: the spin, a player's thing (at home)
+                if (__result && Config.Enabled && Config.IsAuthority && Kept(item)) { __result = false; } // 2.22.10.2 K3: an operation's tool, a set-down hand-over (Ref R166)
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }
         }
