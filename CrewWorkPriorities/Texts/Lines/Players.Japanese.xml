@@ -15,7 +15,7 @@
   <cwpline.care.runner.covered>[player]、心肺蘇生を続けてください。[item]は私が取ってきます！</cwpline.care.runner.covered>
   <cwpline.care.carry.ask>[player]、[patient]が[room]で倒れています。[bed]のベッドのそばまで運んでください、そこなら治療できます！</cwpline.care.carry.ask>
   <cwpline.surgery.left.ask>[player]、[patient]の傷口が開いたままです！続けないなら、誰かに縫合させます。</cwpline.surgery.left.ask>
-  <cwpline.surgery.left.self>[player]、傷口が開いたままです。誰かに縫合させます。</cwpline.surgery.left.self>
+  <cwpline.surgery.left.self>[player]、傷口が開いたままです！自分で続けないなら、誰かに縫合させます。</cwpline.surgery.left.self>
   <!-- Escorts and orders. -->
   <cwpline.escort.guessed>[player]、引き続き艦外に同行します。別の人の指示だった場合は、その人がもう一度出してください。</cwpline.escort.guessed>
   <cwpline.order.taken>[first]、[second]から別の指示を受けたので、今はそちらに従います。</cwpline.order.taken>

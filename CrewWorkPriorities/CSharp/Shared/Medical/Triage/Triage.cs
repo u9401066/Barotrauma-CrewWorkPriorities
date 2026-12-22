@@ -87,6 +87,7 @@ namespace CrewWorkPriorities
             tracks.Clear();
             called.Clear();
             parts.Clear();
+            lines.Clear();
             nextUpdate = 0.0;
             urgentCalls = 0;
             ResetVitals();

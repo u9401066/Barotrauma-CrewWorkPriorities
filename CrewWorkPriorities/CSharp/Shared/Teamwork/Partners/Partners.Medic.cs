@@ -105,9 +105,12 @@ namespace CrewWorkPriorities
         /// </summary>
         private static List<Identifier> Needed(Character p, Character patient, out bool life)
         {
-            life = true;
-            var step = Surgery.PlayerStep(patient);
+            // The operation he does: a word only when it can't wait; else the item is brought without one.
+            var step = Surgery.PlayerStep(patient, out life);
             if (!step.IsEmpty) { return Surgery.KitFor(p, step) ? new List<Identifier>() : new List<Identifier> { step }; }
+            // Cut open for something the crew can't name: he knows, the crew doesn't.
+            if (Surgery.SurgeryStatesOn(patient)) { return new List<Identifier>(); }
+            life = true;
             scores.Clear();
             MedicalKnowledge.Lookup(patient.CharacterHealth, scores, p, null, 10f);
             var ranked = scores.Where(s => s.Value > 0f && !ItemBans.Banned(s.Key)).OrderByDescending(s => s.Value).ToList();

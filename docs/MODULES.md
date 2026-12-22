@@ -191,10 +191,12 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, Board/Incidents, Board/L
 | `CareStakes` | The medical stakes (2.22.6 §3.2, C2): S = 1 for every life (player = bot = passenger), q and the clock from Triage, the skill as expected retries, and the crisis craft's share of a life (§3.7, D4). |  |
 | `CareStep` | One step of a patient's care plan (2.22.6 §3.1), in the table's order; each is read from an existing module. |  |
 | `CareStepRow` | One present step of a plan: what it is, the thing it uses or does, and its clock. |  |
+| `LifeLine` | The seconds until the crew's means no longer turn a patient round (2.25.2), pure. |  |
+| `LifeSigns` | What decides how fast a patient goes, by Neurotrauma's strengths (0 where absent). |  |
 
 Uses: Domain/Scheduling
 
-Used by: Medical/Efficacy, Medical/FirstAid, Medical/Plan, Medical/Supplies
+Used by: Medical/Efficacy, Medical/FirstAid, Medical/Plan, Medical/Supplies, Medical/Triage
 
 ### Domain/Mind
 
@@ -876,7 +878,7 @@ Used by: App, App/Outcomes, DamageControl/Repairs
 
 Uses: Board/Execution, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, DamageControl/Doors, DamageControl/Repairs, Domain/Scheduling, Duties/Investigation, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Teamwork/Assistance
 
-Used by: App, App/Outcomes, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Logistics/BulkHaul, Logistics/Cleaning, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Plan, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication
+Used by: App, App/Outcomes, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/StationDefence, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/Recovery, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Logistics/BulkHaul, Logistics/Cleaning, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Salvage, Logistics/Stock, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Plan, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Navigation/Doorways, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication
 
 ### Work/Scheduling
 
@@ -996,7 +998,7 @@ Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Comb
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Risk, Board/Roster, Board/Runtime, Combat/Armory, Combat/StationDefence, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Doors, Domain/Machines, Domain/Scheduling, Domain/Ship, Escort/Objective, Escort/Order, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Logistics/HomeLoop, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Return, Teamwork/Assistance
 
-Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/StationDefence, DamageControl/Recovery, DamageControl/SealGuard, Dev, Escort/Order, Medical/OutsideRescue, Navigation/Return, Work/Priorities
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/StationDefence, DamageControl/Recovery, DamageControl/SealGuard, Dev, Escort/Order, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Work/Priorities
 
 ### Combat/CloseCombat
 
@@ -1264,9 +1266,9 @@ Used by: App, App/Outcomes, App/Reports, Combat/StationDefence, DamageControl/Re
 
 | Class | What it does | Registers |
 |---|---|---|
-| `Triage` (10 files) | 傷勢預測 (triage): how long until a patient passes out or dies if nobody treats them. Vanilla scores a patient by vitality, bleeding, oxygen, poison and the next ten seconds, but the score stops at 0: two people who are down look the same whether they have ten seconds or two minutes left, and the nearer one goes first. Two estimates, the earlier one counts: - vanilla's own rules run ahead second by second on the numbers alone: bleeding into blood loss, hypoxia (also from passing out), every affliction's growth or recovery, what it causes in turn (a poison's hypoxia; not its conditional effects) and the medicine still working; - the vitality really measured over the last seconds, for what those rules don't show (mods, scripted effects): only while it falls three times in a row, so one hit isn't taken for a trend, and only the part of the fall the rules don't explain is added to them (blood loss slows down by itself: carrying the fall on as it is said "70 s" for someone who had 140). The idea of watching the vitality comes from the HealthTimer mod (3842136273); none of its code is used. Passing out: vitality 0. Death: the character's minimum vitality (minus its maximum for anyone with a job). Someone paused in a stasis bag (medical.xml \<Hold>) counts as stable: not urgent, not critical. | 傷勢預測, tick, reset, `<Triage>` |
+| `Triage` (11 files) | 傷勢預測 (triage): how long until a patient passes out or dies if nobody treats them. Vanilla scores a patient by vitality, bleeding, oxygen, poison and the next ten seconds, but the score stops at 0: two people who are down look the same whether they have ten seconds or two minutes left, and the nearer one goes first. Two estimates, the earlier one counts: - vanilla's own rules run ahead second by second on the numbers alone: bleeding into blood loss, hypoxia (also from passing out), every affliction's growth or recovery, what it causes in turn (a poison's hypoxia; not its conditional effects) and the medicine still working; - the vitality really measured over the last seconds, for what those rules don't show (mods, scripted effects): only while it falls three times in a row, so one hit isn't taken for a trend, and only the part of the fall the rules don't explain is added to them (blood loss slows down by itself: carrying the fall on as it is said "70 s" for someone who had 140). The idea of watching the vitality comes from the HealthTimer mod (3842136273); none of its code is used. Passing out: vitality 0. Death: the character's minimum vitality (minus its maximum for anyone with a job). Someone paused in a stasis bag (medical.xml \<Hold>) counts as stable: not urgent, not critical. | 傷勢預測, tick, reset, `<Triage>` |
 
-Uses: Board/Journal, Board/Leases, Crew/HomeScope, Crew/Identity, Crew/Speech, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Teamwork/Partners
+Uses: Board/Journal, Board/Leases, Combat/Boarding, Crew/HomeScope, Crew/Identity, Crew/Speech, Domain/Medical, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Teamwork/Partners, Work/RosterSweep
 
 Used by: App, App/Incidents, App/Reports, Combat/Boarding, Combat/Turrets, DamageControl/Fire, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Integrations/Neurotrauma, Logistics/DivingGear, Logistics/HomeLoop, Medical/Briefing, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Plan, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Watch, Navigation/Helm, Teamwork/Assistance, Teamwork/Partners, Teamwork/SubAlert, Work/Priorities
 

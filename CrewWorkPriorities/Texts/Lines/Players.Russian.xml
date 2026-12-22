@@ -15,7 +15,7 @@
   <cwpline.care.runner.covered>[player], продолжай реанимацию, я за этим: [item]!</cwpline.care.runner.covered>
   <cwpline.care.carry.ask>[player], нужна помощь: [patient], без сознания ([room]). Перетащи к койке ([bed]), там мы сможем лечить!</cwpline.care.carry.ask>
   <cwpline.surgery.left.ask>[player], надрез не зашит: [patient]! Если не продолжишь, его зашьет кто-нибудь из нас.</cwpline.surgery.left.ask>
-  <cwpline.surgery.left.self>[player], твой надрез не зашит. Сейчас кто-нибудь зашьет.</cwpline.surgery.left.self>
+  <cwpline.surgery.left.self>[player], твой надрез не зашит! Если не продолжишь, его зашьет кто-нибудь из нас.</cwpline.surgery.left.self>
   <!-- Escorts and orders. -->
   <cwpline.escort.guessed>[player], я по-прежнему тебя сопровождаю. Если приказ был не твой, пусть его отдадут заново.</cwpline.escort.guessed>
   <cwpline.order.taken>[first], у меня новый приказ от другого игрока: [second]. Сначала выполню его.</cwpline.order.taken>
