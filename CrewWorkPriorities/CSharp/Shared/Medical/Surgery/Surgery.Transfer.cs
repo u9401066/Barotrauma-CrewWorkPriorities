@@ -246,8 +246,8 @@ namespace CrewWorkPriorities
         internal static bool Worsened(Job job, Character carrier, out string why)
         {
             var p = job.Patient;
-            // 2.25.2: a player whose blood or breath runs out before he is there: where he lies.
-            why = TooLateToCarry(p, carrier, Eta(p, job.Station), job.Need);
+            // 2.25.2: whose blood or breath runs out before he is there: where he lies.
+            why = NoTimeForBed(p, carrier, Eta(p, job.Station), job.Need, onTheWay: true);
             if (why != null) { return true; }
             // To ventilation only what makes the bed useless stops the drag (a cardiac arrest now: the row's forbids). The
             // falling oxygen, the rising hypoxemia and the forecast they make are what the bed's ventilation reverses, and in

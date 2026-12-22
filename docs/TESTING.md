@@ -468,6 +468,7 @@ Written from the code, not played. Alone, only the rows marked (alone) can happe
 | A cuts a bot open and walks off | 30 s (60 s when he stays within 10 s): A is asked; 15 s later a bot closes |
 | (alone) Cut yourself open and go on using items | No bot comes. Stop for 60 s: you are asked; 15 s later one closes; an item of yours before the first stitch sends it away |
 | (alone) Go down with a torn aorta or carotid artery, a bed near | `約 … 秒後就難救了，搬過去再開刀要 … 秒，就地處理`, and the operation begins where you lie |
+| (alone) A bot goes down with a torn aorta or internal bleeding from 40, a bed near | The same line, `就地（昏迷 …）` in the operation's line, no stretcher takes it away |
 | A does a transplant or an amputation while a bot stands by | The bot says nothing |
 | (alone) Go down in an outpost or in the water, everyone else a bot | `[CWP 急救] 回合鐘`: the clock is held while the bot is on the way and drags you |
 | A's client leaves while outside | His body is brought in like a downed one |

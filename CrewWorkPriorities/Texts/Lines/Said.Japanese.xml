@@ -2350,7 +2350,6 @@
   <cwptext.3fe45c96>[0]、先に応急処置</cwptext.3fe45c96>
   <cwptext.41fbaa2e>ベッドのそばにいない（意識のある人はベッドのそばでのみ手術する）</cwptext.41fbaa2e>
   <cwptext.438e0bb0>Neurotrauma（または他の手術MOD）がない</cwptext.438e0bb0>
-  <cwptext.43bcd627>敵が乗り込んできている</cwptext.43bcd627>
   <cwptext.55d82327>ベッドへ搬送中</cwptext.55d82327>
   <cwptext.72edd195>ベッドのそばにおらず、意識不明[0]では浅い（0.5必要）</cwptext.72edd195>
   <cwptext.909d3fa1>先にベッドへ（空きあり）</cwptext.909d3fa1>
@@ -2364,6 +2363,7 @@
   <cwptext.0b3c35c2>患者が目を覚ました（切開部が保護されていない）</cwptext.0b3c35c2>
   <cwptext.263c24ea>[0]を待ちすぎた（[1]秒）</cwptext.263c24ea>
   <cwptext.26adbade>使える鎮痛剤がない（鎮痛[0]、アヘン過剰摂取[1]／上限[2]、投与済み[3]回[4]）</cwptext.26adbade>
+  <cwptext.43bcd627>敵が乗り込んできている</cwptext.43bcd627>
   <cwptext.4cec71f2>手術機能がオフ</cwptext.4cec71f2>
   <cwptext.4f54134d>鎮痛剤が切れた、[0]</cwptext.4f54134d>
   <cwptext.5418f574>外傷性ショック[0]</cwptext.5418f574>

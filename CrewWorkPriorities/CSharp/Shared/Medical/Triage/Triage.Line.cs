@@ -9,20 +9,24 @@ namespace CrewWorkPriorities
     /// <summary>How long a patient can still be turned round (2.25.2).</summary>
     internal static partial class Triage
     {
-        private static readonly Dictionary<Character, (double At, double Left)> lines = new Dictionary<Character, (double, double)>();
+        private static readonly Dictionary<(Character, string), (double At, double Left)> lines = new Dictionary<(Character, string), (double, double)>();
 
         /// <summary>
         /// Seconds until Neurotrauma's bleeding, chest, heart, breath or brain numbers pass the point where the crew still turns
         /// them round (LifeLine; at most a second old). +infinity: not within five minutes, no Neurotrauma, or in a stasis bag.
+        /// <paramref name="cured"/>: without what a bed cures by itself (medical.xml &lt;Bed kind&gt;): "ventilate" the missing breath, "shock" the shock.
         /// </summary>
-        internal static double Line(Character p)
+        internal static double Line(Character p, string cured = null)
         {
             if (!VitalsActive || p?.CharacterHealth == null || p.IsDead || p.Removed || !p.IsHuman || Held(p)) { return double.PositiveInfinity; }
             double now = Timing.TotalTime;
-            if (lines.TryGetValue(p, out var known) && now >= known.At && now - known.At < 1.0) { return known.Left; }
+            if (lines.TryGetValue((p, cured), out var known) && now >= known.At && now - known.At < 1.0) { return known.Left; }
             if (lines.Count > 64) { lines.Clear(); }
-            double left = LifeLine.Seconds(SignsOf(p));
-            lines[p] = (now, left);
+            var signs = SignsOf(p);
+            if (cured == "ventilate") { (signs.NoBreath, signs.Hypoxemia) = (false, 0f); }
+            if (cured == "shock") { signs.Shock = 0f; }
+            double left = LifeLine.Seconds(signs);
+            lines[(p, cured)] = (now, left);
             return left;
         }
 

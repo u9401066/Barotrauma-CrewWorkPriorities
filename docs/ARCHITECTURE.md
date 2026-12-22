@@ -662,7 +662,7 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.30 | 2.25.2 | Words to one player: 15 s apart in a fight and at a gun, 8 s in calm, a life at once; a target must be hit now and 3 s from now, the same kind within 40° is no news for 45 s; a sub is asked to move at most 60 m (`Speech.Private`, `Partners.Spotter`, `Gunnery.Spotting`) | code, the 12-18 and 12-22 logs |
 | A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 | A-25.40 | 2.25.2 | How long a patient can still be turned round: Neurotrauma's rates spread over seconds, nobody helping, 300 s ahead; the line is hypoxemia 70, brain damage 100 or a 30 % chance of an arrest (`Domain/Medical/LifeLine`, `Triage.Line`) | code |
-| A-25.41 | 2.25.2 | Carrying a downed player: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for its ventilation), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.CarryPlayers`) | code |
+| A-25.41 | 2.25.2 | Carrying a downed patient to a bed: 10 s for a carrier who isn't chosen yet, 10 s by the bed (2 s for what the bed itself cures), 65 s for an urgent operation, 20 s for a treatment; under 9 s of dragging left he is brought there whatever happens (`Surgery.TimeForBed`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1483,12 +1483,14 @@ flowchart TD
   (`Surgery.Needs.Evaluate`); what is his alone is in `Surgery.CarryPlayers.cs`. Off: the old rule, and a player nearby is asked.
   Whoever carries him, or is on the way to bring him home from a town, a wreck or the water (2.25.2, `Triage.Worker`), counts as
   working on him, so `<CareFixes holdround>` keeps vanilla's 120 s round clock from ending the round on the way, and an arrival makes the operating pass look again at once.
-- **Carrying must never cost a life that treating him on the spot would have saved** (2.25.2). Neurotrauma's fast killers cost no
+- **Carrying must never cost a life that treating him on the spot would have saved** (2.25.2; one rule for a player, a bot, a
+  passenger and a dweller: `Surgery.TimeForBed.cs`). Neurotrauma's fast killers cost no
   vitality, so the death forecast calls them stable. `Triage.Line` (`Domain/Medical/LifeLine`) runs Neurotrauma's own rates ahead
   instead (Ref R135), to the point where the crew no longer turns him round: hypoxemia 70, brain damage 100, or a 30 % chance that the
   heart or the breathing has stopped. The carrier's walk (10 s while nobody is chosen), the trip, 10 s by the bed and then 65 s for an
-  operation that could begin here, or 20 s for a treatment, must fit in (`BeforeCarrying`); it is checked every second, also on
-  the way (`Worsened`). What doesn't fit is treated or operated on where he lies, at once. The seconds are from a model with nobody helping, not measured (A-25.40, A-25.41):
+  operation that could begin here, or 20 s for a treatment, must fit in (`NoTimeForBed`); it is checked every second, also on
+  the way (`Worsened`). What the bed cures by itself doesn't count: its ventilation, and the shock of someone sedated. An operation
+  that can only be done by a bed (not deep enough out, `inplace="never"`) has no limit. What doesn't fit is treated or operated on where he lies, at once. The seconds are from a model with nobody helping, not measured (A-25.40, A-25.41):
 
   | What kills him | How fast (Neurotrauma) | Seconds left | Where |
   | --- | --- | --- | --- |
@@ -1498,17 +1500,19 @@ flowchart TD
   | Open bleeding | blood loss strength / 60 a second | 30: 224; 60: 90; 100: 54 | stopped first where he lies, then carried |
   | Tamponade | +0.5 a second; takes half its strength off the pressure | 30: 188; 50: 147; 80: 104 | carried with a trip up to 103, 62, 19 s; with a needle no hurry |
   | Tension pneumothorax | +0.5 a second; takes half its strength off the oxygen | alone none; 60 with blood loss 40: 112 | carried (a failing needle is renewed first); with blood loss a trip up to 27 s |
-  | Respiratory arrest, opiates over 60 | oxygen -15 a second, then hypoxemia +6 | 16 | carried only to a ventilating bed a few steps away; else the bag, CPR, naloxone where he lies |
+  | Respiratory arrest, opiates over 60 | oxygen -15 a second, then hypoxemia +6 | 16 | the bag first when someone has one (8 s), then to a ventilating bed at most 20 s of dragging away, which works at any hypoxemia; else the bag, CPR, naloxone where he lies |
   | Cardiac arrest | no oxygen, pressure 0 | under 5 | CPR where he lies, always |
   | Fibrillation | the chance of an arrest rises with the fourth power | 20: none; 30: 68; 40: 29; 60: 8 | up to 30 carried (trip up to 28 s); from 40 the defibrillator where he lies |
   | Stroke | brain damage 0.1 x strength a second, falls slowly | up to 10: none; 12: 130; 15: 85; 20: 57 | up to 12 carried; from 15 operated on where he lies |
   | Sepsis | brain damage 0.004 x strength a second | 50: none; 100: over 300 | carried; antibiotics, no operation |
-  | Traumatic shock | from 30 on 20 % every 2 s to stop breathing, from 40 the heart 10 % | 25: none; 35: 4; 45: 3 | over 30 treated where he lies |
+  | Traumatic shock | from 30 on 20 % every 2 s to stop breathing, from 40 the heart 10 % | 25: none; 35: 4; 45: 3 | over 30 sedated where he lies; sedated: to a bed at most 20 s away, where the shock falls four times as fast |
   | Coma over 40 | 3 % every 2 s to stop breathing | 45: 24 | treated where he lies |
   | Blood loss (nothing bleeds any more) | the pressure and the oxygen carried fall with the blood | 30: none; 40: 162; 50: 100; 60: 58; 70: 14 | up to 50 carried; 60 with a trip up to 18 s; else blood where he lies |
   | Acidosis | speeds up the heart | 60: 254 | carried |
 
-  Only a player is judged so. A downed bot still goes to a bed first whenever one can be reached.
+  A player's alone: the round clock, his consent, asking another player to carry, and that he is operated on in place after 20 s
+  without a carrier. A bot or a passenger waits for one as long as there is time. In a fight nobody operates anywhere, so only the
+  trip and the treatment must fit in; with no surgeon the same.
 - **`Players` (`Crew/Identity`)**: `Is` (whose character), `Present` (his client is connected), `Able` (up, with a hand, some input in
   the last 60 s), `Helpless` (down, or his client left: vanilla keeps that body stunned). `WorldState.IsAble` is false for
   a body whose client left. A helpless body outside or in a deadly room is brought to safety like a downed crew member.

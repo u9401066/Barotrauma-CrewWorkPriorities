@@ -166,7 +166,8 @@ namespace CrewWorkPriorities
             bool deadly = !Safe(here);
             var free = Caregivers().Where(m => MedicDuty.RescueTarget((HumanAIController)m.AIController) == null).ToList();
             bool medicComing = free.Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < MedicNear);
-            if (!deadly && medicComing) { return null; }
+            // 2.25.2: no time for a bed and a surgeon who can: cut where they lie, not dragged off to the next medic meanwhile.
+            if (!deadly && (medicComing || Surgery.CutHere(patient))) { return null; }
             if (Surgery.Settings.Stretcher && Surgery.Decide(patient, null, Surgery.Examined(patient), out var plan) == Surgery.Decision.Go)
             {
                 why = plan.Why;
