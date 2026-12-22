@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.2 bot lines to the players as teammates: spotter, second at a patient, requests, who does what. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- Where something is, seen from a gun or the sub (moving somewhere: cwpline.fight.dir.*). -->
+  <cwpline.partner.at.right>右</cwpline.partner.at.right>
+  <cwpline.partner.at.upright>右上</cwpline.partner.at.upright>
+  <cwpline.partner.at.up>上</cwpline.partner.at.up>
+  <cwpline.partner.at.upleft>左上</cwpline.partner.at.upleft>
+  <cwpline.partner.at.left>左</cwpline.partner.at.left>
+  <cwpline.partner.at.downleft>左下</cwpline.partner.at.downleft>
+  <cwpline.partner.at.down>下</cwpline.partner.at.down>
+  <cwpline.partner.at.downright>右下</cwpline.partner.at.downright>
+  <!-- The spotter, to a player at a gun. -->
+  <cwpline.partner.spot.first>[player]、[dir] [m] m に[enemy]。その砲座なら届く！</cwpline.partner.spot.first>
+  <cwpline.partner.spot.next>[player]、次は[dir] [m] m、[enemy]！</cwpline.partner.spot.next>
+  <cwpline.partner.spot.turret>[player]、敵艦の[enemy]が撃ってきてる。[dir] [m] m、そこから届く！</cwpline.partner.spot.turret>
+  <cwpline.partner.spot.theirs>[player]、その砲座は[dir]の[enemy]に向けられない。[gunner]が[gun]で相手をしてる。</cwpline.partner.spot.theirs>
+  <cwpline.partner.spot.empty>[player]、その砲座は[dir]の[enemy]に向けられない。[gun]なら届くけど、今は誰もいない。</cwpline.partner.spot.empty>
+  <cwpline.partner.sonar>[player]、[finder]のソナーに[enemy]、[dir] [m] m！</cwpline.partner.sonar>
+  <!-- The ammunition of a player's gun. -->
+  <cwpline.partner.ammo.low>[player]、[gun]は残り [pct]%。弾は取ってくるから撃ち続けて！</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.empty>[player]、[gun]が空だ。すぐ弾を持っていく！</cwpline.partner.ammo.empty>
+  <cwpline.partner.ammo.none>[player]、[gun]の予備弾はもうない。残りは大事に使って。</cwpline.partner.ammo.none>
+  <cwpline.partner.ammo.dry>[player]、[gun]は撃ち尽くした。艦内に予備もないから、もうそこにいなくていい。</cwpline.partner.ammo.dry>
+  <cwpline.partner.ammo.other>[player]、[gun]の予備弾がない。[other]はまだ弾があって届く。今は誰もいない。</cwpline.partner.ammo.other>
+  <!-- A player's second at a patient. -->
+  <cwpline.partner.care.bring>[player]、[patient]には[item]が要る。取ってくるから、そのまま続けて！</cwpline.partner.care.bring>
+  <cwpline.partner.care.use>[player]、命が先だ。[patient]に[item]を。もう持ってるよ！</cwpline.partner.care.use>
+  <cwpline.partner.care.beside>[player]、[patient]に[item]が要る。すぐ横の[box]にある！</cwpline.partner.care.beside>
+  <cwpline.partner.care.none>[player]、[patient]に要る[item]が艦内にない。ほかの物で持たせて！</cwpline.partner.care.none>
+  <cwpline.partner.care.late>[player]、[patient]はあと約 [sec] 秒しか持たない。急いで！</cwpline.partner.care.late>
+  <!-- What the crew asks of a player (never an order; !busy says no). -->
+  <cwpline.partner.ask.pilot>[pilot]、[dir]の[enemy]に砲が届かない。艦を[move]へ [m] m ほど動かせる？そうすれば[gun]が届く。</cwpline.partner.ask.pilot>
+  <cwpline.partner.ask.gun>[player]、[gun]なら[enemy]に届くけど、誰も手が離せない。座ってもらえる？</cwpline.partner.ask.gun>
+  <cwpline.partner.ask.busy>了解。これから [min] 分間は頼まない。</cwpline.partner.ask.busy>
+  <cwpline.partner.ask.how>頼まれたくないときは !busy とだけ入力。</cwpline.partner.ask.how>
+  <cwpline.partner.ask.help>乗組員が手伝いを頼むことがある（無視してもいい）。!busy でしばらく頼まれなくなる。</cwpline.partner.ask.help>
+  <cwpline.board.ask>[player]、[first]に行ける人がいない。行ってもらえる？</cwpline.board.ask>
+  <!-- A group that splits up outside; how far out someone is. -->
+  <cwpline.escort.split>[first]、二手に分かれたから、自分は[second]につく。[stays]はそっちに残る。</cwpline.escort.split>
+  <cwpline.helm.out.far>[name]（艦から [m] m）</cwpline.helm.out.far>
+  <!-- !status: who does what. -->
+  <cwpline.share.head>いま誰が何をしているか：</cwpline.share.head>
+  <cwpline.share.line>[what]：[who]</cwpline.share.line>
+  <cwpline.share.player>[name]（プレイヤー）</cwpline.share.player>
+  <cwpline.share.helm>操舵</cwpline.share.helm>
+  <cwpline.share.guns>砲座</cwpline.share.guns>
+  <cwpline.share.patients>負傷者の手当て</cwpline.share.patients>
+  <cwpline.share.repairs>修理と原子炉</cwpline.share.repairs>
+  <cwpline.share.outside>艦外</cwpline.share.outside>
+  <cwpline.share.ordered>プレイヤーの指示</cwpline.share.ordered>
+  <cwpline.share.chores>雑務</cwpline.share.chores>
+  <cwpline.share.free>手が空いている</cwpline.share.free>
+  <cwpline.share.down>倒れている</cwpline.share.down>
+</infotexts>

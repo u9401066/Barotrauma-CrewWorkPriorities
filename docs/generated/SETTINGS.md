@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-757 keys: Feature 312, Ops 17, Value 380, Restore 48; 48 kept restore switches, 100 retired keys (both below).
+766 keys: Feature 320, Ops 17, Value 381, Restore 48; 48 kept restore switches, 100 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -98,8 +98,17 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Teamwork clearpath>` | Feature | true |  | now / 立即 | Clear the path | 讓路 |  |
 | `<Teamwork medicsupply>` | Feature | true |  | now / 立即 | Medic supply | 送藥給醫官 |  |
 | `<Teamwork ammoshare>` | Feature | true |  | now / 立即 | Share ammo | 分彈藥 |  |
+| `<Teamwork ashore>` | Feature | true |  | now / 立即 | Fetch the downed from an outpost | 接回倒在據點的人 |  |
 | `<Teamwork skillgap>` | Value | 25 | 5–80 | now / 立即 | Skill gap (%) | 技能差多少（%） |  |
 | `<Teamwork range>` | Value | 30 | 5–100 | now / 立即 | Range (m) | 範圍（公尺） |  |
+| `<Partners medic>` | Feature | true |  | now / 立即 | A second at your patient | 治療時的副手 |  |
+| `<Partners spotter>` | Feature | true |  | now / 立即 | A spotter at your gun | 砲位的觀測手 |  |
+| `<Partners sonar>` | Feature | true |  | now / 立即 | Call a player's sonar contacts | 報出玩家聲納上的敵蹤 |  |
+| `<Partners ammo>` | Feature | true |  | now / 立即 | Ammo for a player's gun | 玩家砲位的彈藥 |  |
+| `<Partners asks>` | Feature | true |  | now / 立即 | The crew asks players | 船員會請玩家幫忙 |  |
+| `<Partners split>` | Feature | true |  | now / 立即 | Escorts split with the group | 隊伍分開時護衛也分開 |  |
+| `<Partners share>` | Feature | true |  | now / 立即 | !status lists who does what | !狀態 列出誰在做什麼 |  |
+| `<Partners gap>` | Value | 15 | 5–120 | now / 立即 | Gap between lines in a fight (s) | 戰鬥中兩句話的間隔（秒） |  |
 
 ## Damage control / 損管
 

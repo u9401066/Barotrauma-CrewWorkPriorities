@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.25.2 bot lines to the players as teammates: spotter, second at a patient, requests, who does what. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Where something is, seen from a gun or the sub (moving somewhere: cwpline.fight.dir.*). -->
+  <cwpline.partner.at.right>右方</cwpline.partner.at.right>
+  <cwpline.partner.at.upright>右上方</cwpline.partner.at.upright>
+  <cwpline.partner.at.up>上方</cwpline.partner.at.up>
+  <cwpline.partner.at.upleft>左上方</cwpline.partner.at.upleft>
+  <cwpline.partner.at.left>左方</cwpline.partner.at.left>
+  <cwpline.partner.at.downleft>左下方</cwpline.partner.at.downleft>
+  <cwpline.partner.at.down>下方</cwpline.partner.at.down>
+  <cwpline.partner.at.downright>右下方</cwpline.partner.at.downright>
+  <!-- The spotter, to a player at a gun. -->
+  <cwpline.partner.spot.first>[player]，[dir] [m] 米，[enemy]，你那座打得到！</cwpline.partner.spot.first>
+  <cwpline.partner.spot.next>[player]，下一个：[dir] [m] 米，[enemy]！</cwpline.partner.spot.next>
+  <cwpline.partner.spot.turret>[player]，敌船的[enemy]在开火，[dir] [m] 米，你打得到！</cwpline.partner.spot.turret>
+  <cwpline.partner.spot.theirs>[player]，[dir]的[enemy]你那座转不过去，[gunner]的[gun]在打。</cwpline.partner.spot.theirs>
+  <cwpline.partner.spot.empty>[player]，[dir]的[enemy]你那座转不过去，[gun]打得到，现在没人坐。</cwpline.partner.spot.empty>
+  <cwpline.partner.sonar>[player]，[finder]在声呐上看到[enemy]，[dir] [m] 米！</cwpline.partner.sonar>
+  <!-- The ammunition of a player's gun. -->
+  <cwpline.partner.ammo.low>[player]，[gun]剩 [pct]%，我去拿弹药，你继续打！</cwpline.partner.ammo.low>
+  <cwpline.partner.ammo.empty>[player]，[gun]空了，我马上拿弹药过去！</cwpline.partner.ammo.empty>
+  <cwpline.partner.ammo.none>[player]，[gun]的备弹用完了，剩下的省着打。</cwpline.partner.ammo.none>
+  <cwpline.partner.ammo.dry>[player]，[gun]打空了，船上也没有备弹，这座不用守了。</cwpline.partner.ammo.dry>
+  <cwpline.partner.ammo.other>[player]，[gun]没有备弹了。[other]还有弹、打得到，现在没人坐。</cwpline.partner.ammo.other>
+  <!-- A player's second at a patient. -->
+  <cwpline.partner.care.bring>[player]，[patient]还缺[item]，我去拿，你继续！</cwpline.partner.care.bring>
+  <cwpline.partner.care.use>[player]，先救命：[patient]要用[item]，你身上就有！</cwpline.partner.care.use>
+  <cwpline.partner.care.beside>[player]，[patient]要用[item]，就在你旁边的[box]里！</cwpline.partner.care.beside>
+  <cwpline.partner.care.none>[player]，[patient]要的[item]船上拿不到了，用别的先撑住！</cwpline.partner.care.none>
+  <cwpline.partner.care.late>[player]，[patient]只剩大约 [sec] 秒，快！</cwpline.partner.care.late>
+  <!-- What the crew asks of a player (never an order; !busy says no). -->
+  <cwpline.partner.ask.pilot>[pilot]，[dir]的[enemy]我们的炮打不到。船能往[move]开大约 [m] 米吗？这样[gun]就打得到。</cwpline.partner.ask.pilot>
+  <cwpline.partner.ask.gun>[player]，[gun]打得到[enemy]，可是我们没人走得开，你能去坐吗？</cwpline.partner.ask.gun>
+  <cwpline.partner.ask.busy>知道了，[min] 分钟内不再找你帮忙。</cwpline.partner.ask.busy>
+  <cwpline.partner.ask.how>不想被找去帮忙：只打 !没空。</cwpline.partner.ask.how>
+  <cwpline.partner.ask.help>船员会请你帮忙（不理也可以）；!没空（!busy）让他们一阵子别找你。</cwpline.partner.ask.help>
+  <cwpline.board.ask>[player]，[first]没人走得开，你能去吗？</cwpline.board.ask>
+  <!-- A group that splits up outside; how far out someone is. -->
+  <cwpline.escort.split>[first]，你们分开了，我跟[second]走，[stays]留在你这边。</cwpline.escort.split>
+  <cwpline.helm.out.far>[name]（离船 [m] 米）</cwpline.helm.out.far>
+  <!-- !status: who does what. -->
+  <cwpline.share.head>谁在做什么：</cwpline.share.head>
+  <cwpline.share.line>[what]：[who]</cwpline.share.line>
+  <cwpline.share.player>[name]（玩家）</cwpline.share.player>
+  <cwpline.share.helm>驾驶</cwpline.share.helm>
+  <cwpline.share.guns>炮位</cwpline.share.guns>
+  <cwpline.share.patients>照顾伤员</cwpline.share.patients>
+  <cwpline.share.repairs>抢修和反应堆</cwpline.share.repairs>
+  <cwpline.share.outside>船外</cwpline.share.outside>
+  <cwpline.share.ordered>照玩家的命令</cwpline.share.ordered>
+  <cwpline.share.chores>杂务</cwpline.share.chores>
+  <cwpline.share.free>有空</cwpline.share.free>
+  <cwpline.share.down>倒下</cwpline.share.down>
+</infotexts>

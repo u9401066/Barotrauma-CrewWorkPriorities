@@ -41,6 +41,11 @@
       <Setting Name="teamwork.enabled" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="teamwork.stretcher" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
     </Category>
+    <Category Name="board.Partners">
+      <Setting Name="partners.medic" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.spotter" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+      <Setting Name="partners.asks" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
+    </Category>
     <Category Name="damage.IncidentFixes">
       <Setting Name="incidentfixes.recovery" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
     </Category>

@@ -1030,8 +1030,26 @@
   <cwp.setting.teamwork.medicsupply.desc>Лекарства приносят медику.</cwp.setting.teamwork.medicsupply.desc>
   <cwp.setting.teamwork.ammoshare>Делиться боеприпасами</cwp.setting.teamwork.ammoshare>
   <cwp.setting.teamwork.ammoshare.desc>Товарищи делятся боеприпасами.</cwp.setting.teamwork.ammoshare.desc>
+  <cwp.setting.teamwork.ashore>Забирать упавших с аванпоста</cwp.setting.teamwork.ashore>
+  <cwp.setting.teamwork.ashore.desc>При стыковке с дружественным аванпостом бот относит на борт игрока или члена экипажа без сознания; если рядом враг, никто не идет. Выкл.: никто не идет.</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>Разница в навыке (%)</cwp.setting.teamwork.skillgap>
   <cwp.setting.teamwork.range>Дальность (м)</cwp.setting.teamwork.range>
+  <cwp.setting.partners.medic>Помощник у пациента</cwp.setting.partners.medic>
+  <cwp.setting.partners.medic.desc>Пока вы лечите, бот приносит недостающее и подсказывает, что спасет жизнь и сколько осталось времени; пациент остается вашим.</cwp.setting.partners.medic.desc>
+  <cwp.setting.partners.spotter>Наводчик у вашего орудия</cwp.setting.partners.spotter>
+  <cwp.setting.partners.spotter.desc>За орудием вы слышите, какую цель оно достает, где она и как далеко, или кто держит ту, что вам не достать.</cwp.setting.partners.spotter.desc>
+  <cwp.setting.partners.sonar>Сообщать о целях с сонара игрока</cwp.setting.partners.sonar>
+  <cwp.setting.partners.sonar.desc>О том, что нашел сонар одного игрока, слышат другие игроки у орудий.</cwp.setting.partners.sonar.desc>
+  <cwp.setting.partners.ammo>Боеприпасы для орудия игрока</cwp.setting.partners.ammo>
+  <cwp.setting.partners.ammo.desc>Подносчик сообщает вам лично, к пустому орудию идет отдельный человек, а когда на борту ничего нет, вы об этом узнаете.</cwp.setting.partners.ammo.desc>
+  <cwp.setting.partners.asks>Экипаж обращается к игрокам</cwp.setting.partners.asks>
+  <cwp.setting.partners.asks.desc>Рулевого просят занять место, откуда достают орудия, и не бросать людей снаружи; свободного игрока просят сесть за пустое орудие или взять дело, на которое никого нет. По одному разу, можно не отвечать; !busy отключает на время.</cwp.setting.partners.asks.desc>
+  <cwp.setting.partners.split>Охрана делится вместе с группой</cwp.setting.partners.split>
+  <cwp.setting.partners.split.desc>Если двое игроков снаружи разошлись и у одного двое или больше сопровождающих, один идет с оставшимся в одиночку и возвращается, когда они снова вместе.</cwp.setting.partners.split.desc>
+  <cwp.setting.partners.share>!status показывает, кто чем занят</cwp.setting.partners.share>
+  <cwp.setting.partners.share.desc>!status также показывает, кто у штурвала, у орудий, с ранеными, на ремонте, снаружи или свободен, включая игроков.</cwp.setting.partners.share.desc>
+  <cwp.setting.partners.gap>Пауза между репликами в бою (с)</cwp.setting.partners.gap>
+  <cwp.setting.partners.gap.desc>В бою одному игроку говорят что-то не чаще этого.</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>Включено</cwp.setting.lending.enabled>
   <cwp.setting.lending.enabled.desc>Боты одалживают у товарищей то, чего нет ни в одном шкафу.</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>Просить у игроков</cwp.setting.lending.askplayers>
@@ -1192,6 +1210,7 @@
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
   <cwp.section.outfit>Экипировка</cwp.section.outfit>
   <cwp.section.outsiderescue>Спасение снаружи</cwp.section.outsiderescue>
+  <cwp.section.partners>Напарники игроков</cwp.section.partners>
   <cwp.section.passengers>Пассажиры</cwp.section.passengers>
   <cwp.section.pockets>Карманы</cwp.section.pockets>
   <cwp.section.reactorfuel>Топливо реактора</cwp.section.reactorfuel>

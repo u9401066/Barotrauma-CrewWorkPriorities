@@ -83,12 +83,7 @@ namespace CrewWorkPriorities
                 // 2.21.1 (6b): a contact within the track horizon leads where to look, from where it was last seen and with
                 // no known velocity once it is out of sight (Tracked is Known with the track fix off).
                 if (aware ? !Tracked(enemy, now) : Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange) { continue; }
-                bool stale = aware && !Known(enemy, now);
-                Vector2 pos = stale ? PosOf(enemy, now) : enemy.WorldPosition;
-                Vector2 velocity = stale ? Vector2.Zero : ConvertUnits.ToDisplayUnits(enemy.AnimController?.Collider?.LinearVelocity ?? Vector2.Zero) - subVelocity;
-                if (!MathUtils.IsValid(velocity)) { velocity = Vector2.Zero; }
-                float arrival = Arrival(Gap(pos, mainSub), pos - mainSub.WorldPosition, velocity);
-                float score = Weight(enemy) / Math.Max(arrival, 1f);
+                float score = Urgency(enemy, mainSub, subVelocity, aware && !Known(enemy, now), now, out Vector2 pos, out Vector2 velocity, out float arrival);
                 if (enemy == previous) { (stillKnown, kept, keptVelocity, keptArrival, keptPos) = (true, score, velocity, arrival, pos); }
                 if (score <= best) { continue; }
                 best = score;
@@ -111,6 +106,19 @@ namespace CrewWorkPriorities
             leadFresh = !aware || Known(lead, now);
             if (leadFresh) { lastLead = now; }
             NoteStaleLead(mainSub, now);
+        }
+
+        /// <summary>
+        /// How much a hostile presses: its weight per second until it reaches the hull. Out of sight (<paramref name="stale"/>) from
+        /// where it was last seen, with no known velocity.
+        /// </summary>
+        private static float Urgency(Character enemy, Submarine mainSub, Vector2 subVelocity, bool stale, double now, out Vector2 pos, out Vector2 velocity, out float arrival)
+        {
+            pos = stale ? PosOf(enemy, now) : enemy.WorldPosition;
+            velocity = stale ? Vector2.Zero : ConvertUnits.ToDisplayUnits(enemy.AnimController?.Collider?.LinearVelocity ?? Vector2.Zero) - subVelocity;
+            if (!MathUtils.IsValid(velocity)) { velocity = Vector2.Zero; }
+            arrival = Arrival(Gap(pos, mainSub), pos - mainSub.WorldPosition, velocity);
+            return Weight(enemy) / Math.Max(arrival, 1f);
         }
 
         /// <summary>

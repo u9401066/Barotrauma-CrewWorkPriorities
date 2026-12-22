@@ -212,7 +212,12 @@ namespace CrewWorkPriorities
             if (!Urgent(patient) || Describe(patient) is not string text) { return; }
             var caregiver = Character.CharacterList.FirstOrDefault(m => m != patient && Config.IsManagedBot(m) && !m.IsIncapacitated &&
                 m.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == patient || Escort.Of(m)?.Treating == patient));
-            if (caregiver == null) { return; }
+            if (caregiver == null)
+            {
+                // 2.25.2: no bot treats them, a player does: he is told himself how long there is.
+                if (Partners.Warn(patient, patient.IsIncapacitated ? Of(patient).Death : Math.Min(Of(patient).Death, Of(patient).Unconscious))) { called[patient] = now; urgentCalls++; }
+                return;
+            }
             called[patient] = now;
             urgentCalls++;
             Log.Line($"[CWP 傷勢] {patient.Name}：{text}{(Of(patient).Trend ? "，依最近的生命變化推算" : "")}｜{caregiver.Name} 正在處理", Color.Orange);

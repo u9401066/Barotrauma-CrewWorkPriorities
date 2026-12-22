@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             return (null, null);
         }
 
-        /// <summary>The sonar operator calls out new contacts: a bot on the radio, a player's only in the log.</summary>
+        /// <summary>The sonar operator calls out new contacts: a bot on the radio; a player's are called to the other players at the guns (2.25.2: Partners), the bots know them anyway.</summary>
         private static void Callout(Submarine mainSub, double now)
         {
             foreach (var group in contacts.Where(kv => kv.Value.Caller != null).GroupBy(kv => kv.Value.Caller).ToList())
@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
                     foreach (var e in list) { reported.Add(e); }
                     sideSaid[Side(list[0], mainSub)] = now;
                 }
+                else if (caller.IsPlayer) { Partners.SonarContact(caller, list[0], list.Count, mainSub); }
             }
         }
 

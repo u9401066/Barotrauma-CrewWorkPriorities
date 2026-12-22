@@ -659,6 +659,8 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.20 | 2.25.2 | The forecast between the guns and the leaks plays 240 s, takes the dry rooms as one tank, calls a fight over 480 s endless, counts 70 % of the way to "too heavy" as afloat, and moves a hand to a gun for 5 % and off one for 50 % more ship per second of fight (`FightRepair`; situations: `inspect.ps1 fight`) | code |
 | A-25.21 | 2.25.2 | An enemy turret is worth 60 seconds of one gun, a monster 8 per 100 vitality (at most 240), corrected by what the guns really silenced against 90 s of expectation; 12 s of one hand per hole; rates are averages over 30 s; under fire until 20 s after the last round, bite or new hole; a sub too heavy sinks at 3 m/s until measured (`Gunnery.Balance`, `DamageControl.Attack`) | code |
 | A-25.22 | 2.25.2 | Under fire: a vital room's clock counts half, a room hit within 5 s waits when it can, an empty gun's ammunition and what cuts a gun off its power are worth half of everyone aboard (`SealGuard.UnderFire`, `TurretAmmo.Board`, `PowerFeed.Guns`) | code |
+| A-25.30 | 2.25.2 | Words to one player: 15 s apart in a fight and at a gun, 8 s in calm; a target must be hit now and 3 s from now, the same kind within 40° is no news for 45 s; a sub is asked to move at most 60 m (`Speech.Private`, `Partners.Spotter`, `Gunnery.Spotting`) | code, the 12-18 and 12-22 logs |
+| A-25.31 | 2.25.2 | A player's second looks after 3 s with hands on the patient; remedies from half the best score are as good; at most 5 trips per patient, 12 s apart; within 4 m he takes it himself (`Partners.Medic`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1485,7 +1487,7 @@ flowchart TD
   offers for it (`Boarding.WaterParty.cs`), the sub alert says its news once with the names (`SubAlert.Groups.cs`).
 - **Down in a wreck or ruin with nobody hostile near**: until 2.25.1 nobody fetched him. Vanilla's first aid stays on its own and
   docked subs, `OutsideRescue` wants open water, and the water party wanted an enemy. Now it sends one bot, who needs no gun
-  (`Boarding.Water.Fetch`). Not covered: a friendly outpost's rooms (`<Escort outposts>` false counts them as not away).
+  (`Boarding.Water.Fetch`). A friendly outpost's rooms are no place to swim to: since 2.25.2 he is carried from there (`Teamwork.Ashore.cs`, below).
 - **A player at the patient.** `PlayerWatch.HandsOn` (held, dragged or the health window open) and `Treating` (an item in the last
   3 s, 15 s with the window open, or CPR). He has a patient who can wait while he treats; an urgent or downed one is treated
   alongside. His CPR counts for the cut in arrest, the watch and the medic's own trip to the cabinet (`Resuscitation.PlayerCpr.cs`).
@@ -1493,6 +1495,63 @@ flowchart TD
   8 s later the closing is on the board as a close-only operation; his hands on the patient again take it back.
 - **The pilot.** In port, a life of the crew in our station passes the recall while the sub is docked (`HomeScope.StationGate`), and
   the pilot hears who is down or still out (`Departure.Pilot.cs`). At sea he hears it when he sails off (`HelmWatch.PlayersOut.cs`).
+
+## Bots as the players' teammates (2.25.2)
+
+The owner's principle: everyone aboard is part of one team, the captain and the players included. The crew asks players, never
+assigns them, never takes a patient, a post or a tool out of their hands, asks once and accepts silence. `Teamwork/Partners`
+decides what is worth a word; the knowledge is the features' own.
+
+**Which module knows what, and how does a word reach one player?**
+
+```mermaid
+flowchart LR
+    G["Gunnery: contacts, track, lead<br/>FieldsOfFire: reach, arc, rock, ammunition"] --> P
+    M["MedicalKnowledge, Resuscitation, Surgery.Next<br/>what the patient needs next"] --> P
+    W["PlayerWatch: what each player does"] --> P
+    B["WorkBoard.Voice: work nobody can take"] -->|"PlayerFor (App/Wiring)"| P
+    P["Teamwork/Partners"] -->|"what he lacks: one help job"| H["Teamwork.Help on the board"]
+    P --> T["Speech.Tell"]
+    A["TurretAmmo, HelmWatch"] --> T
+    T -->|"levels, mutes, crisis caps"| C["Compat.Voice: his client alone,<br/>in his language, in the bot's name"]
+```
+
+**When does the spotter say something to a player at a gun, and when is he silent?**
+
+```mermaid
+flowchart TD
+    S["Battle stations are up, a player has sat at a gun for 2 s"] --> B{"A target this gun hits now<br/>and 3 s from now, seen within 4.5 s?"}
+    B -->|no| L{"The lead threat is where it can't turn to,<br/>and another gun hits it?"}
+    L -->|yes| O["Which gun has it, or stands empty<br/>(once a minute)"]
+    L -->|no| X["Silence"]
+    B -->|yes| V{"The barrel points at it already,<br/>or the same kind on the same side within 45 s?"}
+    V -->|yes| X
+    V -->|no| N{"The first one, or the last one is dead<br/>or lost for 4 s, or this one arrives in 5 s?"}
+    N -->|no| X
+    N -->|yes| D{"15 s since his last line, a voice he hears?"}
+    D -->|no| R["Asked again next second"] --> B
+    D -->|yes| Y["Side and distance from his gun, its name"]
+```
+
+- **The voice is not a bot's job.** Nobody leaves his work to be a spotter: the crew's contacts are the crew's knowledge. The one who
+  goes (what a player at a patient lacks, a box of ammunition) is granted by the board like every errand.
+- **`Speech.Tell`** (`Speech.Private.cs`): a line for one player. `Word.Life` and `Word.Gun` pass in a fight, anything else only in calm; at
+  most one line per `<Partners gap>` (15 s) in a fight or at a gun, 8 s in calm. Refused means asked again while it is still true. In single
+  player it is simply said. The round line `搭檔：…` counts them.
+- **Right before useful.** `FieldsOfFire.Hits` is the test of the cover (condition, ammunition, power, kind, reach, arc) with the rock test
+  always on; `Gunnery.Aimable` asks it for now and for 3 s from now. "Your gun can't turn there" comes only from vanilla's own arc test.
+- **The second at a patient** (`Partners.Medic.cs`): the look-up the medic uses, life-savers first; while a player operates, the next step of the
+  same step machine (`Surgery.PlayerStep`). He has one of the best remedies: nothing. He lacks it: `Teamwork.BringToPlayer`, a help job,
+  Life with the patient's stake when it saves the life, without a clock (no dead letter: the player is with him).
+- **The pilot** (`Partners.AskPilot`): no gun has hit the lead threat for 4 s and it isn't at the hull. `FieldsOfFire.MoveToBear` is the shortest move that
+  puts it 15° inside an arc and within reach (a sub doesn't turn); up to 60 m is asked for. Under fire with no way to hit back,
+  `Gunnery.WayOut` speaks as before. `HelmWatch.PlayersOut` now says how far out each one is, and names bots in the water too.
+- **A free player** (`PlayerWatch`: at nothing the crew needs him for) is asked for a gun no bot can take, and by the board's own "nobody can get
+  away" line instead of everyone. `!busy` (`DecisionAbout.Help`): ten minutes of peace.
+- **Escorts split** (`AIObjectiveEscort.Split.cs`): one of two or more goes with the player who walked off alone, and comes back. The order stays the first player's.
+- **Down in a friendly outpost** (`Teamwork.Ashore.cs`, `<Teamwork ashore>`): a Carry job for whoever is ashore or aboard, to the medbay. Nothing of the outpost is
+  touched; nobody goes with someone hostile within 15 m, or when the sub isn't docked there.
+- **Off:** each switch alone gives 2.25.1's behaviour. The distances in the pilot's line have none.
 
 ## Calls from a lower to an upper layer
 
@@ -1527,6 +1586,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Executor.Trips.Forget`, `Executor.Trips.DamageActive` | `TaskSpawner.Forget`, `() => DamageControl.Active` | The trip table moved into Board (2.22.7 C0) and still tells the spawner a trip is gone and asks whether damage control runs |
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim` (held while the job's holder is the bot; the lapse cancels the run) | With `jobswave2` off, the legacy run of carry-back, upkeep, empties and fabricator clearing holds the 2.22.6 errand claim again (2.22.7 review) |
 | `BoardJobs.JobBudget` (2.22.9) | `Escort.SortieBudget` | The crew sortie's hands count against the keepaboard budget of the board's solve (A-9.3) |
+| `WorkBoard.PlayerFor` (2.25.2; default: nobody) | `Partners.AskedByBoard` | The board's "nobody can get away" asks a free player by name |
 | `SectionReader.Say`, `SectionReader.Language` (2.22.9) | `Lines.Get`, `Lines.Language` | The retired-settings note in the host's language |
 | `Languages.OtherReaders`, `Languages.OfClient`, `Compat.LanguageTold` (2.24.0) | `PlayerLanguages.Others`, `.Of`, `.FromClient` | Whether anyone reads another language, whose is which, and what a client says it chose |
 | `HullChart.DoorSide` | `Doorways.OpenableFrom` | The chart is one-way where a closed door's buttons are only on one side (2.22.8, doorboard; D-8.41) |

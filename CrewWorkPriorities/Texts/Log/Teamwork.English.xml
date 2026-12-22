@@ -2,6 +2,8 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="English" nowhitespace="false">
+  <!-- Teamwork/Assistance/Teamwork.Ashore.cs -->
+  <cwplog.e198a759>[0] is down in the outpost with a hostile near: [1] ([2] m) → nobody is sent yet (bots start no fight in an outpost)</cwplog.e198a759>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwplog.f1e4a7f7>[0]: [1] [2] ([3]) → [4] brings [5] (work board)</cwplog.f1e4a7f7>
   <!-- Teamwork/Assistance/Teamwork.Help.cs -->
@@ -28,6 +30,11 @@
   <!-- Teamwork/Lending/Lending.cs -->
   <cwplog.4646dfe0>[0] didn't bring [1] to [2]</cwplog.4646dfe0>
   <cwplog.a489edb9>borrowing</cwplog.a489edb9>
+  <!-- Teamwork/Partners/Partners.cs -->
+  <cwplog.39ab3d11>players' teammates</cwplog.39ab3d11>
+  <cwplog.6919980d>second</cwplog.6919980d>
+  <cwplog.6aee82be>requests</cwplog.6aee82be>
+  <cwplog.ba5706c5>spotter</cwplog.ba5706c5>
   <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
   <cwplog.4ccdb13f>[0] couldn't say it, trying again later</cwplog.4ccdb13f>
   <cwplog.635ea3dc>[0] ([1] people in there) (by: sub alert)</cwplog.635ea3dc>

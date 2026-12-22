@@ -165,15 +165,15 @@ namespace CrewWorkPriorities
                 : Lines.Get("request.cancelnone", "沒有要取消的要求。"));
         }
 
-        /// <summary>"!狀態": the docked summary (P4's) or the mode and backlog, the player's own open requests, and the household list (2.23.0).</summary>
+        /// <summary>"!狀態": the docked summary (P4's) or the mode and backlog, the player's own open requests, who does what (2.25.2), and the household list (2.23.0).</summary>
         private static string StatusText(Character player)
         {
             int mine = book.Count(r => !r.Closed && r.Player == player);
             string summary = Harbor.Summary();
             string own = Lines.Get("request.status", "家裡：[mode]；待辦：[backlog]；你的要求：[n] 件。",
                 ("mode", HomeModes.Words(HomeLoop.Mode)), ("backlog", HomeBacklog.Words()), ("n", mine.ToString()));
-            string house = Household.Status();
-            return (string.IsNullOrEmpty(summary) ? own : summary + " " + own) + (house.Length > 0 ? "\n" + house : "");
+            string house = Household.Status(), shares = Partners.Shares();
+            return (string.IsNullOrEmpty(summary) ? own : summary + " " + own) + (shares.Length > 0 ? "\n" + shares : "") + (house.Length > 0 ? "\n" + house : "");
         }
 
         /// <summary>The prefab a query names, or null after telling the player why (unknown, or which one of up to four).</summary>

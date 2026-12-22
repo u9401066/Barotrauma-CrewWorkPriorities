@@ -55,12 +55,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The names for a line in the speech language: "A、B", from the fourth on "A、B、C等 5 人".</summary>
-        public static string Names(IReadOnlyList<Character> people)
+        /// <remarks>2.25.2: <paramref name="say"/>: how each is said (null: his name), e.g. with the distance.</remarks>
+        public static string Names(IReadOnlyList<Character> people, Func<Character, string> say = null)
         {
             string list = "";
             for (int i = 0; i < people.Count && i < NamesSaid; i++)
             {
-                list = i == 0 ? people[i].DisplayName : Lines.Get("list.join", "[a]、[b]", ("a", list), ("b", people[i].DisplayName));
+                string one = say?.Invoke(people[i]) ?? people[i].DisplayName;
+                list = i == 0 ? one : Lines.Get("list.join", "[a]、[b]", ("a", list), ("b", one));
             }
             return people.Count <= NamesSaid ? list : Lines.Get("players.more", "[list]等 [n] 人", ("list", list), ("n", people.Count.ToString()));
         }

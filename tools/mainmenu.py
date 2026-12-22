@@ -37,7 +37,8 @@ NOTE, NOTE_VALUE = 'fullmenu', 'where'
 WHOLE_TABS = {'choices'}
 SHOWN = """
 enabled
-minds.refuse minds.orders minds.lines teamwork.enabled teamwork.stretcher awareness.enabled boardfixes.idlewalk
+minds.refuse minds.orders minds.lines teamwork.enabled teamwork.stretcher partners.medic partners.spotter partners.asks
+awareness.enabled boardfixes.idlewalk
 shipfixes.ascend shipfixes.pressuredoors shipfixes.powerfeed incidentfixes.recovery reactorfuel.enabled weldreach.enabled
 sealguard.enabled firesafety.enabled meltdown.enabled hazards.enabled upkeep.enabled outsiderescue.enabled doorways.closebehind
 doorways.idlespread selfrescue.cutdoors selfrescue.cutwalls

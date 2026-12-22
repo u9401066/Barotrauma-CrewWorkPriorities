@@ -44,6 +44,17 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>The runs under way.</summary>
+        private static int Runs()
+        {
+            int n = 0;
+            foreach (var e in turretJobs.Values) { if (e.Job.State is Run) { n++; } }
+            return n;
+        }
+
+        /// <summary>A run to this turret would have to wait: one is on its way there, or another is under way and this is no player's empty gun (2.25.2).</summary>
+        private static bool Waits(Item turret) => RunOf(turret) != null || (AnyRun() && (Runs() >= 2 || !EmptyForPlayer(turret)));
+
         /// <summary>The turret's board job and label, made once (the label names <paramref name="gunName"/>).</summary>
         private static (BoardJob Job, string Label) EntryFor(Item turret, string gunName)
         {
@@ -66,7 +77,7 @@ namespace CrewWorkPriorities
         internal static void Publish(double now)
         {
             var gun = pending;
-            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || AnyRun() || !Needs(gun.Item)) { return; }
+            if (!ChoreBoard.On || !Config.Enabled || !Config.IsAuthority || gun == null || !combat || Waits(gun.Item) || !Needs(gun.Item)) { return; }
             var turret = gun.Item;
             var entry = EntryFor(turret, gun.Name);
             var s = states[turret];
@@ -127,7 +138,7 @@ namespace CrewWorkPriorities
         private static Actuation Act(Item turret, BoardLease lease)
         {
             var gun = pending;
-            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || AnyRun() || !Needs(turret)) { return null; }
+            if (!ChoreBoard.On || lease.Bot == null || gun == null || gun.Item != turret || Waits(turret) || !Needs(turret)) { return null; }
             if (!Begin(lease.Bot, turret, gun.Name, gun.Gunner, states[turret], lease) || RunOf(turret) is not Run run || run.Lease != lease) { return null; }
             pending = null;
             return ChoreBoard.Bound(run.Objective, (float)RunnerWait);
@@ -138,7 +149,7 @@ namespace CrewWorkPriorities
         {
             if (!ChoreBoard.On || !combat || turret.Removed) { return false; }
             if (RunOf(turret) is Run run) { return run.Lease != null; }
-            return pending?.Item == turret && !AnyRun() && Needs(turret);
+            return pending?.Item == turret && !Waits(turret) && Needs(turret);
         }
 
         /// <summary>

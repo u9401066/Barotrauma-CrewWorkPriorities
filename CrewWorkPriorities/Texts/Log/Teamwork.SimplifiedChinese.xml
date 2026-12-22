@@ -2,6 +2,8 @@
 <!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
      literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Teamwork/Assistance/Teamwork.Ashore.cs -->
+  <cwplog.e198a759>[0] 倒在据点里，旁边有敌人 [1]（[2] 米）→ 先不派人去接（bot 不在据点里开打）</cwplog.e198a759>
   <!-- Teamwork/Assistance/Teamwork.Board.cs -->
   <cwplog.f1e4a7f7>[0]：[1] [2]（[3]）→ [4] 拿 [5] 送过去（工作板）</cwplog.f1e4a7f7>
   <!-- Teamwork/Assistance/Teamwork.Help.cs -->
@@ -28,6 +30,11 @@
   <!-- Teamwork/Lending/Lending.cs -->
   <cwplog.4646dfe0>[0] 没送到 [1] 给 [2]</cwplog.4646dfe0>
   <cwplog.a489edb9>借用</cwplog.a489edb9>
+  <!-- Teamwork/Partners/Partners.cs -->
+  <cwplog.39ab3d11>玩家搭档</cwplog.39ab3d11>
+  <cwplog.6919980d>副手</cwplog.6919980d>
+  <cwplog.6aee82be>请求</cwplog.6aee82be>
+  <cwplog.ba5706c5>观测手</cwplog.ba5706c5>
   <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
   <cwplog.4ccdb13f>[0] 没说出口，稍后再试</cwplog.4ccdb13f>
   <cwplog.635ea3dc>[0]（[1] 人在里面）（机制：船况通报）</cwplog.635ea3dc>

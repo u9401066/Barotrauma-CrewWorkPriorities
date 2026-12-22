@@ -14,6 +14,7 @@ namespace CrewWorkPriorities
         {
             ("主控台", LogConsole.RoundLine),
             ("台詞", Speech.CapsRoundLine),
+            ("搭檔", Speech.TellRoundLine), // 2.25.2
             ("物品移除", ItemLedger.RoundLine),
             ("缺藥原因", RescueGate.MissingRoundLine),
             // 2.22.3 (C0): the settings' writes (K2), the evacuation and the pressure doors (K3), the starved loads (K4); null: no line.

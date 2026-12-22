@@ -1030,8 +1030,26 @@
   <cwp.setting.teamwork.medicsupply.desc>医者に医薬品を届けます。</cwp.setting.teamwork.medicsupply.desc>
   <cwp.setting.teamwork.ammoshare>弾薬の分け合い</cwp.setting.teamwork.ammoshare>
   <cwp.setting.teamwork.ammoshare.desc>仲間同士で弾薬を分け合います。</cwp.setting.teamwork.ammoshare.desc>
+  <cwp.setting.teamwork.ashore>前哨基地で倒れた人を連れ戻す</cwp.setting.teamwork.ashore>
+  <cwp.setting.teamwork.ashore.desc>友好的な前哨基地にドッキング中、中で倒れたプレイヤーや乗組員をボットが艦内へ運ぶ。近くに敵がいれば行かない。オフ：誰も行かない。</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>スキルの差（%）</cwp.setting.teamwork.skillgap>
   <cwp.setting.teamwork.range>範囲（m）</cwp.setting.teamwork.range>
+  <cwp.setting.partners.medic>治療中の補佐</cwp.setting.partners.medic>
+  <cwp.setting.partners.medic.desc>負傷者の手当て中、足りない物をボットが持ってきて、命を救う物と残り時間を知らせる。患者はあなたのまま。</cwp.setting.partners.medic.desc>
+  <cwp.setting.partners.spotter>砲座の観測手</cwp.setting.partners.spotter>
+  <cwp.setting.partners.spotter.desc>砲座にいるとき、その砲が届く目標の方向と距離、届かない目標を誰が相手にしているかを知らせる。</cwp.setting.partners.spotter.desc>
+  <cwp.setting.partners.sonar>プレイヤーのソナー反応を伝える</cwp.setting.partners.sonar>
+  <cwp.setting.partners.sonar.desc>あるプレイヤーのソナーに新しい敵が映ると、砲座にいるほかのプレイヤーに伝える。</cwp.setting.partners.sonar.desc>
+  <cwp.setting.partners.ammo>プレイヤーの砲座の弾薬</cwp.setting.partners.ammo>
+  <cwp.setting.partners.ammo.desc>運ぶ人が直接知らせる。あなたの砲が空ならもう一人が運び、艦内に予備がなければ知らせる。</cwp.setting.partners.ammo.desc>
+  <cwp.setting.partners.asks>乗組員がプレイヤーに頼む</cwp.setting.partners.asks>
+  <cwp.setting.partners.asks.desc>操舵中の人には砲が届く位置への移動や艦外の人を置いていかないこと、手の空いた人には無人の砲座や誰も行けない仕事を頼む。一度だけで、無視してもいい。!busy でしばらく止まる。</cwp.setting.partners.asks.desc>
+  <cwp.setting.partners.split>二手に分かれたら護衛も分かれる</cwp.setting.partners.split>
+  <cwp.setting.partners.split.desc>艦外でプレイヤー二人が離れ、片方に護衛が二人以上いると、一人が単独の側につき、合流したら戻る。</cwp.setting.partners.split.desc>
+  <cwp.setting.partners.share>!status で誰が何をしているか表示</cwp.setting.partners.share>
+  <cwp.setting.partners.share.desc>!status に操舵、砲座、手当て、修理、艦外、手の空いた人を表示する。プレイヤーも含む。</cwp.setting.partners.share.desc>
+  <cwp.setting.partners.gap>戦闘中の声かけの間隔（秒）</cwp.setting.partners.gap>
+  <cwp.setting.partners.gap.desc>戦闘中、同じプレイヤーに声をかける間隔の下限。</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>有効</cwp.setting.lending.enabled>
   <cwp.setting.lending.enabled.desc>どのキャビネットにもない物を、ボットが仲間から借ります。</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>プレイヤーに頼む</cwp.setting.lending.askplayers>
@@ -1192,6 +1210,7 @@
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
   <cwp.section.outfit>服装</cwp.section.outfit>
   <cwp.section.outsiderescue>艦外救助</cwp.section.outsiderescue>
+  <cwp.section.partners>プレイヤーの相棒</cwp.section.partners>
   <cwp.section.passengers>乗客</cwp.section.passengers>
   <cwp.section.pockets>持ち物の収納</cwp.section.pockets>
   <cwp.section.reactorfuel>原子炉の燃料</cwp.section.reactorfuel>

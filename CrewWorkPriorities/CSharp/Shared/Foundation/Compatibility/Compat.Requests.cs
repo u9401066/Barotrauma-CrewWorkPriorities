@@ -71,6 +71,27 @@ namespace CrewWorkPriorities
 #endif
         }
 
+        /// <summary>
+        /// 2.25.2: what <paramref name="speaker"/> says for one player's ears: his client alone gets it, in his language, under
+        /// the bot's name as vanilla sends a bot's line. False: there is nobody to send it to alone (single player), so it is
+        /// simply said.
+        /// </summary>
+        public static bool Voice(Character speaker, Character player, string text)
+        {
+#if SERVER
+            try
+            {
+                var client = ClientOf(player);
+                if (client == null || speaker == null || GameMain.Server == null) { return false; }
+                var type = ChatMessage.CanUseRadio(speaker) ? ChatMessageType.Radio : ChatMessageType.Default;
+                GameMain.Server.SendDirectChatMessage(ChatMessage.Create(speaker.Name, PhraseBook.Said(text, Languages.OfClient?.Invoke(client)), type, speaker), client);
+                return true;
+            }
+            catch (Exception e) { ModLog.Error("Compat.Voice", e); }
+#endif
+            return false;
+        }
+
         /// <summary>The client playing this character (null: a bot, single player, or not the server build). 2.23.0 K5.</summary>
         public static Client ClientOf(Character c)
         {

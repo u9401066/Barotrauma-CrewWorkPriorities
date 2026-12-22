@@ -2572,6 +2572,8 @@
   <cwptext.b28eeb7e>запасных медикаментов не нашлось</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0], [1]. Несу тебе: [2], продолжай.</cwptext.c1324e12>
   <cwptext.ed9acb68>медикаменты</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.ForPlayer.cs -->
+  <cwptext.9b12d406>лечит: [0], еще нужно: [1]</cwptext.9b12d406>
   <!-- Teamwork/Assistance/Teamwork.Help.cs -->
   <cwptext.1060a7e2>[0], я лучше разбираюсь, ремонт за мной: [1]. А ты занимайся своим делом.</cwptext.1060a7e2>
   <cwptext.98e2bc01>чинит это не лучше</cwptext.98e2bc01>
@@ -2597,6 +2599,7 @@
   <cwptext.28b885f3>шанс починить всего [1], [0]</cwptext.28b885f3>
   <!-- Teamwork/Assistance/Teamwork.cs -->
   <cwptext.08a681d6>поднести материалы</cwptext.08a681d6>
+  <cwptext.09b70fb6>помощник игрока</cwptext.09b70fb6>
   <cwptext.c3c3bc96>расчистить путь</cwptext.c3c3bc96>
   <cwptext.cbec0ebf>поднести магазины</cwptext.cbec0ebf>
   <cwptext.effee3a9>эвакуация раненых</cwptext.effee3a9>

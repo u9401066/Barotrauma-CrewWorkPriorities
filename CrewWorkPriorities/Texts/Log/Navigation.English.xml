@@ -46,7 +46,7 @@
   <!-- Navigation/Helm/HelmWatch.OpenRange.cs -->
   <cwplog.31d62496>nobody is steering and the ship would go first → the autopilot's hold moves [1] m to the [0] to open the range</cwplog.31d62496>
   <!-- Navigation/Helm/HelmWatch.PlayersOut.cs -->
-  <cwplog.77a0de09>[0] is sailing with players still outside: [1]</cwplog.77a0de09>
+  <cwplog.3bc0b512>[0] sails off with people still outside: [1]</cwplog.3bc0b512>
   <!-- Navigation/Helm/HelmWatch.cs -->
   <cwplog.24495621>the player left the helm with the sub still moving</cwplog.24495621>
   <cwplog.7525ac3c>[0] is outside</cwplog.7525ac3c>

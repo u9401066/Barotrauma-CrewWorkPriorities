@@ -70,6 +70,9 @@ namespace CrewWorkPriorities
             public string Because;
             /// <summary>The scan's own test of a helper (PickHelper's accept; null: any).</summary>
             public Func<Character, bool> Accept;
+            /// <summary>2.25.2: the patient a player needs it for, and whether that is a life (Kind.PlayerCare).</summary>
+            public Character Patient;
+            public bool Life;
             /// <summary>Last seen by a scan.</summary>
             public double Seen;
             /// <summary>A helper has been sent (the job is no longer wanted).</summary>
@@ -140,8 +143,7 @@ namespace CrewWorkPriorities
                 }
                 if (need.Started) { continue; }
                 var hull = need.Target.CurrentHull ?? (need.Target.GetRootInventoryOwner() as Character)?.CurrentHull;
-                need.Job.Offer = new WorkOffer(new WorkKey(WorkKind.Job, need.Target.ID, (int)ErrandSource.Teamwork), $"{KindNames[(int)need.Kind]} → {need.Client.Name}", "Teamwork",
-                    LeaseRules.ClassValue(WorkClass.Support), siteHull: hull?.ID ?? 0, cls: WorkClass.Support, ttl: 3f);
+                need.Job.Offer = HelpOffer(need, hull?.ID ?? 0);
                 BoardJobs.Publish(need.Job);
             }
             foreach (string key in helpGone) { helpNeeds.Remove(key); }
@@ -166,7 +168,7 @@ namespace CrewWorkPriorities
             if (why != null) { return Appraisal.Blocked(why); }
             var hull = target.CurrentHull ?? (target.GetRootInventoryOwner() as Character)?.CurrentHull;
             float seconds = HullChart.Seconds(bot, hull) + HelpWorkSeconds;
-            if (need.Kind is Kind.Supply or Kind.AmmoShare) { seconds += HullChart.Seconds(hull, need.Client.CurrentHull); }
+            if (need.Kind is Kind.Supply or Kind.AmmoShare or Kind.PlayerCare) { seconds += HullChart.Seconds(hull, need.Client.CurrentHull); }
             if (AssistantsFirst(need) && Speech.IsJob(bot, "assistant")) { seconds *= 0.5f; }
             seconds += RunWait(bot, need.Client, out _);
             return float.IsInfinity(seconds) || float.IsNaN(seconds) ? Appraisal.Blocked("走不到") : new Appraisal(seconds, false, 0f, default, 0f, 0f);
@@ -252,7 +254,8 @@ namespace CrewWorkPriorities
                     if (!manager.Objectives.Contains(objective)) { return null; }
                     need.Started = true;
                     Log.Key(LogArea.Board, $"[CWP 協作] {KindNames[(int)need.Kind]}：{client.Name} {need.Because}（{Room(client)}）→ {helper.Name} 拿 {SupplySource.Name(spare)} 送過去（工作板）", Color.LightBlue);
-                    Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{client.DisplayName}，{need.Because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{client.ID}", 60f, fresh: true);
+                    if (need.Kind == Kind.PlayerCare) { SayBrings(need, helper); }
+                    else { Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{client.DisplayName}，{need.Because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{client.ID}", 60f, fresh: true); }
                     return objective;
                 },
                 Abort = l => spare.Removed ? "東西沒了" : client.Removed || client.IsDead ? "要幫的人不在了" : null,

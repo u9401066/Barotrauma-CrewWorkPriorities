@@ -51,6 +51,7 @@ namespace CrewWorkPriorities
                 resolveRetry = now + 5.0;
                 ResolveCharge(now);
             }
+            FollowTheSplit(now);
             var charge = Charge;
             if (!started)
             {
@@ -68,7 +69,7 @@ namespace CrewWorkPriorities
                 resolveRetry = now + 5.0;
                 if (FollowRespawn()) { charge = Charge; }
             }
-            if (Compat.ClientOf(charge) is { } client) { chargeClient = client.Name; }
+            if (lentFrom == null && Compat.ClientOf(charge) is { } client) { chargeClient = client.Name; }
             if (charge == null || charge.Removed || charge.IsDead)
             {
                 if (phase != Phase.Idle && charge != null) { Escort.Log(character, $"陪同對象 {charge.Name} 已經不在了 → 停止陪同，回去工作", Color.Orange); }

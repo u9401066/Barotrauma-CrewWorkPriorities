@@ -200,6 +200,7 @@ namespace CrewWorkPriorities
             ResetBoard();
             ResetStakes();
             ResetBalance();
+            ResetSpotting();
             FiringSpot.Reset();
             TurretAmmo.Reset();
             AmmoStock.Reset();
@@ -298,6 +299,7 @@ namespace CrewWorkPriorities
             }
             // 2.21.0: the seats just decided hold their leases on the work board (Gun / Watch kinds on; nothing otherwise).
             SyncLeases(mainSub, now);
+            atStations = stations;
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
             // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off), and never

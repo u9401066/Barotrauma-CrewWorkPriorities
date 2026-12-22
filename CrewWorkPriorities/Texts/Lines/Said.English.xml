@@ -2572,6 +2572,8 @@
   <cwptext.b28eeb7e>no spare medical supplies found</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0], [1], I'll bring you [2], keep going.</cwptext.c1324e12>
   <cwptext.ed9acb68>medical supplies</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.ForPlayer.cs -->
+  <cwptext.9b12d406>treating [0], still needs [1]</cwptext.9b12d406>
   <!-- Teamwork/Assistance/Teamwork.Help.cs -->
   <cwptext.1060a7e2>[0], I know [1] better, I'll fix it, you go on.</cwptext.1060a7e2>
   <cwptext.98e2bc01>isn't better at repairing this</cwptext.98e2bc01>
@@ -2597,6 +2599,7 @@
   <cwptext.28b885f3>only a [1] chance of fixing [0]</cwptext.28b885f3>
   <!-- Teamwork/Assistance/Teamwork.cs -->
   <cwptext.08a681d6>bring materials</cwptext.08a681d6>
+  <cwptext.09b70fb6>player's second</cwptext.09b70fb6>
   <cwptext.c3c3bc96>clear the way</cwptext.c3c3bc96>
   <cwptext.cbec0ebf>bring magazines</cwptext.cbec0ebf>
   <cwptext.effee3a9>bring the wounded back</cwptext.effee3a9>

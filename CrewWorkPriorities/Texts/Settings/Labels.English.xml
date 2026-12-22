@@ -1030,8 +1030,26 @@
   <cwp.setting.teamwork.medicsupply.desc>Medicine is brought to the medic.</cwp.setting.teamwork.medicsupply.desc>
   <cwp.setting.teamwork.ammoshare>Share ammo</cwp.setting.teamwork.ammoshare>
   <cwp.setting.teamwork.ammoshare.desc>Crewmates share ammunition.</cwp.setting.teamwork.ammoshare.desc>
+  <cwp.setting.teamwork.ashore>Fetch the downed from an outpost</cwp.setting.teamwork.ashore>
+  <cwp.setting.teamwork.ashore.desc>Docked at a friendly outpost, a bot carries a player or crewmate who is down in there back aboard; nobody is sent with someone hostile near. Off: nobody goes.</cwp.setting.teamwork.ashore.desc>
   <cwp.setting.teamwork.skillgap>Skill gap (%)</cwp.setting.teamwork.skillgap>
   <cwp.setting.teamwork.range>Range (m)</cwp.setting.teamwork.range>
+  <cwp.setting.partners.medic>A second at your patient</cwp.setting.partners.medic>
+  <cwp.setting.partners.medic.desc>While you treat someone, a bot brings what you lack and tells you what saves the life and how long is left; the patient stays yours.</cwp.setting.partners.medic.desc>
+  <cwp.setting.partners.spotter>A spotter at your gun</cwp.setting.partners.spotter>
+  <cwp.setting.partners.spotter.desc>At a gun you hear which target that gun can hit, where and how far, or who has the one it can't.</cwp.setting.partners.spotter.desc>
+  <cwp.setting.partners.sonar>Call a player's sonar contacts</cwp.setting.partners.sonar>
+  <cwp.setting.partners.sonar.desc>What one player's sonar finds is called to the other players at the guns.</cwp.setting.partners.sonar.desc>
+  <cwp.setting.partners.ammo>Ammo for a player's gun</cwp.setting.partners.ammo>
+  <cwp.setting.partners.ammo.desc>The runner tells you, an empty gun of yours gets a runner of its own, and you hear when nothing is left aboard.</cwp.setting.partners.ammo.desc>
+  <cwp.setting.partners.asks>The crew asks players</cwp.setting.partners.asks>
+  <cwp.setting.partners.asks.desc>The pilot is asked for a better position for the guns and not to leave people outside; a free player for an empty gun or work nobody can take. Once each, you may ignore it; !busy stops it for a while.</cwp.setting.partners.asks.desc>
+  <cwp.setting.partners.split>Escorts split with the group</cwp.setting.partners.split>
+  <cwp.setting.partners.split.desc>When two players outside walk apart and one has two or more escorts, one goes with the player who is alone and comes back when they meet again.</cwp.setting.partners.split.desc>
+  <cwp.setting.partners.share>!status lists who does what</cwp.setting.partners.share>
+  <cwp.setting.partners.share.desc>!status also lists who is at the helm, the guns, the patients, the repairs, outside or free, players included.</cwp.setting.partners.share.desc>
+  <cwp.setting.partners.gap>Gap between lines in a fight (s)</cwp.setting.partners.gap>
+  <cwp.setting.partners.gap.desc>In a fight the same player is told something at most this often.</cwp.setting.partners.gap.desc>
   <cwp.setting.lending.enabled>Enabled</cwp.setting.lending.enabled>
   <cwp.setting.lending.enabled.desc>Bots borrow from crewmates what no cabinet has.</cwp.setting.lending.enabled.desc>
   <cwp.setting.lending.askplayers>Ask players</cwp.setting.lending.askplayers>
@@ -1192,6 +1210,7 @@
   <cwp.section.neurotrauma>Neurotrauma</cwp.section.neurotrauma>
   <cwp.section.outfit>Outfit</cwp.section.outfit>
   <cwp.section.outsiderescue>Outside rescue</cwp.section.outsiderescue>
+  <cwp.section.partners>Teammates of the players</cwp.section.partners>
   <cwp.section.passengers>Passengers</cwp.section.passengers>
   <cwp.section.pockets>Pockets</cwp.section.pockets>
   <cwp.section.reactorfuel>Reactor fuel</cwp.section.reactorfuel>

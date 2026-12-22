@@ -2572,6 +2572,8 @@
   <cwptext.b28eeb7e>找不到備用的醫療用品</cwptext.b28eeb7e>
   <cwptext.c1324e12>[0]，[1]，我拿[2]過去給你，你繼續做。</cwptext.c1324e12>
   <cwptext.ed9acb68>醫療補給</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.ForPlayer.cs -->
+  <cwptext.9b12d406>在處理 [0]，還缺 [1]</cwptext.9b12d406>
   <!-- Teamwork/Assistance/Teamwork.Help.cs -->
   <cwptext.1060a7e2>[0]，[1]我比較熟，我來修，你去忙別的。</cwptext.1060a7e2>
   <cwptext.98e2bc01>修這個沒比較熟</cwptext.98e2bc01>
@@ -2597,6 +2599,7 @@
   <cwptext.28b885f3>修 [0] 的成功率只有 [1]</cwptext.28b885f3>
   <!-- Teamwork/Assistance/Teamwork.cs -->
   <cwptext.08a681d6>送料</cwptext.08a681d6>
+  <cwptext.09b70fb6>玩家副手</cwptext.09b70fb6>
   <cwptext.c3c3bc96>清路</cwptext.c3c3bc96>
   <cwptext.cbec0ebf>送彈匣</cwptext.cbec0ebf>
   <cwptext.effee3a9>傷患後送</cwptext.effee3a9>

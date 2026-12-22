@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
                 "醫藥", "醫療補丁",
                 // 2.22.8 (C0, FIXPLAN-1218 §3.1 8M-1): 給藥 (the dose log, one line per dose with its checks).
                 "給藥");
-            Put(LogArea.Combat, "射界", "攻防", "常備", "軍械", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
+            Put(LogArea.Combat, "射界", "攻防", "搭檔", "常備", "軍械", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
                 // 2.22.8 (C0, FIXPLAN-1218 §3.2): 砲口 (the armed window, the gunner's grace, the stable firing line).
                 "砲口",
                 // 2.22.10 (C0, F-20): 救援 (the extraction from an enemy vessel, Extract.Tag) had no area.
