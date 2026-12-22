@@ -62,6 +62,7 @@ namespace CrewWorkPriorities
             Wanted = () => !h.Over && (h.Bot != null || (h.Leaving == null && Ready(h))),
             Closed = (bot, cause, why) => Closed(h, bot, !h.TimedOut && BoardJobs.Interrupted(cause), why),
             Group = Group,
+            About = h, // 2.25.0: the key is the crate; the next haul may use the same one
         };
 
         /// <summary>One bot's cell: hands and pockets that let it carry a crate, the station gate, a machine it may use, then the walk to the crate.</summary>

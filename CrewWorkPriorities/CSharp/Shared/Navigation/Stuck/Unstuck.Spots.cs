@@ -133,6 +133,13 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.25.0: a bot gets the early push this often at one spot (<see cref="SpotMemory"/>); then the usual steps again.</summary>
+        private const int EarlyPushes = 2;
+
+        /// <summary>How often this bot got stuck around here lately.</summary>
+        private static int Times(Character character, Vector2 position, double now) =>
+            spots.TryGetValue(character, out var spot) && now - spot.LastAt <= SpotMemory && Vector2.DistanceSquared(position, spot.Position) <= SpotRadius * SpotRadius ? spot.Count : 0;
+
         private static int CountSpot(Character character, Vector2 position, double now, bool record)
         {
             if (!spots.TryGetValue(character, out var spot) || now - spot.LastAt > SpotMemory ||

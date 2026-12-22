@@ -162,7 +162,8 @@ namespace CrewWorkPriorities
             var cls = d.Critical ? WorkClass.Life : WorkClass.Upkeep;
             if (spare == null || spare.Removed) { return Appraisal.Blocked("沒有能換的"); }
             // 2.22.8 (K3, W5): the offer's spare is one this bot couldn't get lately: priced on the bot's own pick (the grant's), else blocked.
-            if (held == null && FailMemory.IsHeld(bot, SpareKey(spare), Timing.TotalTime))
+            // 2.25.0: or one in a cabinet it can't open (the grant came back empty, and two of those rested the whole job).
+            if (held == null && (FailMemory.IsHeld(bot, SpareKey(spare), Timing.TotalTime) || (!spare.IsOwnedBy(bot) && !MayTake(spare, bot))))
             {
                 spare = PickSpare(machine, bot, d.Level, d.Need, Timing.TotalTime, d.TopUp);
                 if (spare == null) { return Appraisal.Blocked("備品拿不到"); }

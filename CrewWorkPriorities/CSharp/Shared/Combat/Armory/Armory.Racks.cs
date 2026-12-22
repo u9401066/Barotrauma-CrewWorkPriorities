@@ -88,6 +88,7 @@ namespace CrewWorkPriorities
             var key = new WorkKey(WorkKind.Job, rackWeapon.ID, (int)ErrandSource.RackLoad);
             job.Offer = new WorkOffer(key, $"上膛：{rackWeapon.Name}", "Armory", LeaseRules.ClassValue(WorkClass.Support), siteHull: (rackWeapon.RootContainer ?? rackWeapon).CurrentHull?.ID ?? 0,
                 cls: WorkClass.Support, ttl: 3f, stake: ChoreBoard.Rest(Sidearm.Settings.Priority));
+            job.About = rackRounds; // 2.25.0: other rounds are another try
             BoardJobs.Publish(job);
         }
 

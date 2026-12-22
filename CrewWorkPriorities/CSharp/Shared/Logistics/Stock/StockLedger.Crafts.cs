@@ -97,6 +97,7 @@ namespace CrewWorkPriorities
             cj.Row = row;
             cj.Recipe = recipe;
             cj.Final = final;
+            cj.Job.About = recipe; // 2.25.0: the key is the fabricator; the other recipes go on when this one can't be started
             var stake = new Stake(Layer.Rest, 0f, 0f, recipe.RequiredTime, prevented: final ? row.LivesPerUnit * System.Math.Max(1, recipe.Amount) : 0f,
                 points: row.Value, uses: UsesOf(recipe));
             cj.Job.Offer = new WorkOffer(cj.Key, cj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),

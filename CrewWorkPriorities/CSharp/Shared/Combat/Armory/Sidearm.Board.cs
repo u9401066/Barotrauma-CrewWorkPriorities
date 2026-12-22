@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
                 if (!w.Live || w.Bot.Removed || HasTrip(w.Bot)) { continue; }
                 if (n >= ChoreBoard.Cap) { break; }
                 var job = w.Job ??= Made(w);
+                job.About = w.Bot; // 2.25.0: a hand-over's key is the weapon; for whom changes
                 var key = new WorkKey(WorkKind.Job, w.Handover ? w.Gun.ID : w.Bot.ID, (int)ErrandSource.Sidearm);
                 int site = (w.Gun.RootContainer ?? w.Gun).CurrentHull?.ID ?? 0;
                 job.Offer = new WorkOffer(key, w.Label, "Sidearm", LeaseRules.ClassValue(WorkClass.Support), siteHull: w.Ammo ? 0 : site, cls: WorkClass.Support, ttl: 3f,

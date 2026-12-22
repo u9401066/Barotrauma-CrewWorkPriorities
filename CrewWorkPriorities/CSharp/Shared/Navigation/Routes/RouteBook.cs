@@ -60,6 +60,8 @@ namespace CrewWorkPriorities
         private static readonly List<Stretch> stretches = new List<Stretch>();
         private static readonly Dictionary<(WayPoint, WayPoint), float> costs = new Dictionary<(WayPoint, WayPoint), float>();
         private static bool resolved, dirty;
+        /// <summary>2.25.0: this round's book holds what the file had. Never written back without it.</summary>
+        private static bool read;
         private static int stripped;
 
         private static bool On => SelfRescue.Settings.Routes && SelfRescue.Settings.Enabled;
@@ -71,7 +73,7 @@ namespace CrewWorkPriorities
             stretches.Clear();
             spots.Clear();
             costs.Clear();
-            resolved = dirty = false;
+            resolved = dirty = read = false;
             stripped = 0;
             if (On && Config.IsAuthority) { Load(); }
         }
@@ -109,9 +111,10 @@ namespace CrewWorkPriorities
 
         private static IEnumerable<Submarine> OurSubs() => Submarine.Loaded.Where(s => s?.Info != null && WorldState.IsCrewSub(s));
 
-        /// <summary>Finds the book's points in the subs that are here, puts the links in and the costs on.</summary>
+        /// <summary>Finds the book's points in the subs that are here, puts the links in and the costs on. Switched on mid-round, it is read first.</summary>
         private static void Resolve()
         {
+            if (!read) { Load(); }
             resolved = true;
             foreach (var sub in OurSubs().ToList())
             {

@@ -9,7 +9,7 @@ using System.Xml.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The book's file (host only, read at the round start, written at its end and by cwp_route): one list for all subs, by their names.</summary>
+    /// <summary>The book's file (host only, read at the round start or when it is switched on, written at its end and by cwp_route): one list for all subs, by their names.</summary>
     internal static partial class RouteBook
     {
         private const string FileName = "routes.xml";
@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
         private static void Load()
         {
             unreadable = false;
+            read = true;
             string path = HostFiles.Path(FileName);
             try
             {
@@ -85,7 +86,7 @@ namespace CrewWorkPriorities
         /// <summary>Writes the book; what went wrong, else null.</summary>
         private static string Save()
         {
-            if (unreadable) { return "這回合開頭讀不到檔案，不覆寫"; }
+            if (!read || unreadable) { return "這回合讀不到檔案，不覆寫"; }
             if (!dirty && stretches.Count == 0 && spots.Count == 0) { return null; }
             try
             {

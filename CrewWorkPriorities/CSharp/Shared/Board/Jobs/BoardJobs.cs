@@ -71,6 +71,13 @@ namespace CrewWorkPriorities
         /// a wounded bot walk aboard. Null: the offer's default (<see cref="FreeNeed.For"/>).
         /// </summary>
         public Func<WorkOffer, FreeNeed> Need;
+        /// <summary>
+        /// 2.25.0: what the job is about now, for a key that stands for many needs (a fabricator's recipe, the crewmate who asks
+        /// for the thing): empty grants rest that need, not the key's others (BoardJobs.Empty.cs). Null: the key says it all.
+        /// </summary>
+        public object About;
+        /// <summary>2.25.0: the source itself waits after a grant that started nothing (and for how long it knows better): the board adds no rest.</summary>
+        public bool OwnWait;
     }
 
     /// <summary>
@@ -115,7 +122,7 @@ namespace CrewWorkPriorities
             if (job.Wanted != null && !job.Wanted()) { return false; }
             if (Suspended(job.Offer) != null) { return false; }
             var key = job.Offer.Key;
-            if (RestsEmpty(key)) { return false; }
+            if (RestsEmpty(job)) { return false; }
             // 2.22.7 (K2, §3.7, §11): a wave-2 job (Closed set) within its source's cap and the wave's total (a held key always).
             if (job.Closed != null && !heard.Contains(key) && !Admit(job.Offer)) { return false; }
             if (!jobs.ContainsKey(key)) { Published++; }
@@ -268,7 +275,7 @@ namespace CrewWorkPriorities
                 if (act == null) { NoteEmpty(job); }
                 else
                 {
-                    emptied.Remove(lease.Key);
+                    NoteStarted(job);
                     NoteGranted(job, lease.Bot);
                 }
             }
