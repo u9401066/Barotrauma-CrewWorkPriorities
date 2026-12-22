@@ -1011,8 +1011,12 @@ stateDiagram-v2
     等機器 --> 等人: 又放得下了
     收齊 --> 等人: 警報、命令、更急的事，箱子放在乾燥的房間
     送去 --> 等人: 警報、命令、更急的事，箱子放在乾燥的房間
-    送去 --> [*]: 全部送到，箱子放回原處
-    等人 --> [*]: 箱子不見、10 分鐘沒人、或失敗 2 次，改回一件一件搬
+    送去 --> 還箱子: 全部送到
+    還箱子 --> [*]: 箱子回到原來的櫃子或房間
+    還箱子 --> 等人: 路上被叫走，箱子先放下，下一個人去拿
+    等人 --> 不做了: 10 分鐘沒人、失敗 2 次，或剩下的沒地方放
+    不做了 --> [*]: 只做一次，箱裡的放回原來的櫃子、箱子放回原處，改回一件一件搬
+    等人 --> [*]: 箱子不見，或出航召回
 ```
 
 - **新的只有搬運。** 一件東西去哪裡還是 `Empties.PlanFor` 決定（先充、先回收）；`BulkHaul.FromSurvey` 把日常的盤點照去處分組。
@@ -1025,8 +1029,15 @@ stateDiagram-v2
 - **一批的安全拆解（S7）。** 輸入格裡每一件都必須是這一批放進去的，放進去前再各判斷一次（自己用完的、不是玩家的、這台拆得出東西），
   沒有別人在用機器，也不是在替別人跑。不合的放在機器旁邊。箱子本身從不放進去：原版會把裡面的東西倒進輸出格、把箱子毀掉。
 - **留住。** 東西和箱子都在 `BulkHaul.Claims`，問它的有 `FloorSweep.Kept`（所以原版的收拾——它會清空每個放著的、有 `allowcleanup`
-  標籤的箱子——和拆解命令都不碰）、`Fabrication.ClaimedItems` 和 `Storage.Movable`。彈藥庫存會留一個空貨箱不拿去拆。
+  標籤的箱子——和拆解命令都不碰）、`Fabrication.ClaimedItems` 和 `Usable`、`Storage.Movable`、
+  帶回原處（`Ownership.Lying`、`Valid`）、`CarryLedger.KeptBy`（自己手上的箱子）、彈藥庫存、哨站補貨、換好裝備，家裡其他會拿東西的都經
+  `TakeGate.Hauled`。不擋的：玩家的要求和命令，以及急需（人或機器的氧氣、藥、打鬥時的武器），那一件就不算在這一批裡。出航召回時，
+  碰到哨站的搬運結束、全部放開。彈藥庫存會留一個空貨箱不拿去拆。
 - **換人不用重來。** 它是工作板的工作（`ErrandSource.BulkHaul`）；目標物件只記自己的走路，下一個 bot 用同一個箱子接著做。
+  還箱子的路上也一樣：先放下的箱子會有人去拿、放回原處（`BulkHaul.CrateBack`）。不做了的一批（`BulkHaul.Return.cs`）再跑一趟還東西和
+  箱子，不管成不成就結束。警報期間不算「沒人接手」。
+- **打不打得開。** `CanInteractWith` 不看櫃子要的識別證，所以挑東西時（至少有一個 bot 全部拿得到）、工作板或居民要接手時、
+  拿每一件之前，都問 `Item.HasAccess`。
 - **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`）：哨站裡閒著的居民接一件工作，
   直接放進他自己的清單，優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix，不管那件工作自己怎麼說）：3.5，高於閒晃（1）和收拾（3）、
   低於任何命令；他自己有別的事（滅火、救人、入侵者、破洞、加燃料、自己的安全）時是 0。沒有命令和工作站、不是商人、手空著才找。有警報、出航召回、或他忙別的 30 秒就收回。`MayTouch` 不讓他們碰船和玩家的東西、藥品、武器和彈藥。
@@ -1057,7 +1068,7 @@ stateDiagram-v2
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、給心智看的 BOSS、紀錄裡 CWP 行程的名稱（legacy 回合 2.22.9 刪了） |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
-| `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds` | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
+| `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`／`Hauled`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds`、`BulkHaul.Claims`（2.23.0） | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
 | `Phases.Set` × 8 | 每秒的連鎖分成第 0–7 段（`ItemScan.Swap` … `Outcomes.Slice`） | `<RuntimeFixes slicer>` 開著時，畫格驅動（think 掛鉤）每格畫面跑一段；`WorldState.Refreshed` 留作 slicer=false 的舊路（2.22.4） |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | 全船狀態（L0）讀事故、交戰、進水和召回，不直接叫功能（2.22.4） |
 | `Speech.ShipCrisis`、`HomeScope.SubNeedsHands` | `ShipMode.Live` 時接 `ShipMode.Crisis`、`ShipMode.NeedsHands` | 無線電的危急和哨站人手照全船狀態；`shipmode` 關時照舊旗標（2.22.4） |

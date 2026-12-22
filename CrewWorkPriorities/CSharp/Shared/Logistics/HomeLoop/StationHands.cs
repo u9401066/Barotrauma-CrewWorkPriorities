@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Idle people of our own station lending a hand with a station chore (2.23.0, &lt;HomeFixes stationhands&gt;): one objective for
     /// one dweller who has no workstation and is idling, below every order and emergency of theirs, withdrawn at any alert. They
-    /// never touch the sub, a player's things, medicine or weapons (<see cref="MayTouch"/>).
+    /// never touch the sub, a player's things, medicine or weapons (<see cref="MayTouch"/>); a cleaner may use the ethanol the station has to spare (Cleaning.Supply).
     /// </summary>
     internal static class StationHands
     {

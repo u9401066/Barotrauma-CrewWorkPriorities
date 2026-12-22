@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
             {
                 if (item.Removed || (restockSkip.TryGetValue(item, out double until) && now < until)) { continue; }
                 // The spare list is a few seconds old: one carried over meanwhile isn't the sub's any more.
-                if (HomeScope.PlaceOf(item.Submarine) != HomePlace.Sub || HomeScope.Origin(item, quiet: true) != HomePlace.Sub || item.GetRootInventoryOwner() is Character) { continue; }
+                if (HomeScope.PlaceOf(item.Submarine) != HomePlace.Sub || HomeScope.Origin(item, quiet: true) != HomePlace.Sub || item.GetRootInventoryOwner() is Character || BulkHaul.Claims(item)) { continue; }
                 // 2.22.7: on the board the carry is a job (the board picks the carrier: Upkeep.RoundJobs.cs).
                 var carry = RestockState(item, line.Oxygen);
                 carry.Note = $"哨站 {line.Have}/{line.Reserve}，船上 {line.SubSpares.Count} 個、留 {(series.TryGetValue(line.Oxygen, out var sr) ? sr.Keep : 0)}";

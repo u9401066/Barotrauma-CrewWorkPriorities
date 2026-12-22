@@ -1063,7 +1063,7 @@
   <cwp.setting.homefixes.household>家務清單</cwp.setting.homefixes.household>
   <cwp.setting.homefixes.household.desc>「!狀態」和 cwp_home 列出船上和哨站要處理的事（用電、氧氣、燃料、進水、壞掉的設備、空罐），每件寫出誰做：船員在做、排隊、要你決定。靠港時說一次最要緊的一件，要你決定的也寫進停靠摘要。關：原版（沒有這張清單）。</cwp.setting.homefixes.household.desc>
   <cwp.setting.homefixes.stationhands>閒著的居民幫忙</cwp.setting.homefixes.stationhands>
-  <cwp.setting.homefixes.stationhands.desc>自己哨站裡沒有工作站、沒有命令、正閒著的居民幫忙做哨站的雜事：整箱搬空罐、打掃。他們自己的事永遠優先，有警報就停。從不碰船、你的東西、藥品和武器。關：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
+  <cwp.setting.homefixes.stationhands.desc>自己哨站裡沒有工作站、沒有命令、正閒著的居民幫忙做哨站的雜事：整箱搬空罐、打掃。他們自己的事永遠優先，有警報就停。從不碰船、你的東西、藥品和武器（打掃可以用多的乙醇）。關：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.carefixes.opiateguard>鴉片類藥物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 時：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片 20 以上）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列；手術麻醉只看過量 25。沒有 Neurotrauma 時不變。關：只在過量 25 以上擋。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急時先救命</cwp.setting.carefixes.lifefirst>

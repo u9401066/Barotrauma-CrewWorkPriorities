@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
             if (now - r.WantAt > 2 * RestockEvery + 2.0 || !Settings.Enabled || !Settings.Restock || HomeScope.Station == null || !HomeScope.Joined || HomeScope.Recall) { return false; }
             if (item.Removed || (restockSkip.TryGetValue(item, out double until) && now < until) || RestockYields) { return false; }
             return HomeScope.PlaceOf(item.Submarine) == HomePlace.Sub && HomeScope.Origin(item, quiet: true) == HomePlace.Sub && item.GetRootInventoryOwner() is not Character &&
-                Busy() == null;
+                !BulkHaul.Claims(item) && Busy() == null;
         }
 
         /// <summary>The bot may carry the spare over (PickCarrier's per-bot rule; the roster's free test is the board's).</summary>

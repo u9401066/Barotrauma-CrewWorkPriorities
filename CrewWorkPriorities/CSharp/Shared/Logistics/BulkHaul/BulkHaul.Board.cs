@@ -70,17 +70,30 @@ namespace CrewWorkPriorities
             if (h.Bot != bot)
             {
                 if (!Empties.HandsForCrate(bot)) { return Appraisal.Blocked("手上或身上不方便"); }
-                if (Storage.Unreachable(bot, h.To.Item) || Storage.Unreachable(bot, h.Crate)) { return Appraisal.Blocked("剛才走不到"); }
-                if (!h.To.Item.HasAccess(bot) || !h.To.Item.IsInteractable(bot)) { return Appraisal.Blocked($"打不開 {h.To.Item.Name}"); }
+                if (WhyNoAccess(h, bot) is string closed) { return Appraisal.Blocked(closed); }
                 if (h.Station && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) is string gate) { return Appraisal.Blocked(gate); }
             }
             return BoardJobs.ChoreAppraisal(bot, RoomOf(h), Weights.Default.DefaultWork, WorkClass.Upkeep, h.Crate.ID);
         }
 
+        /// <summary>
+        /// Why this one can't do the haul as it stands (null: it can): the crate, the exit or a cabinet with a piece is out of its reach
+        /// or asks for an ID card it hasn't. On the way back only the crate counts.
+        /// </summary>
+        private static string WhyNoAccess(Haul h, Character c)
+        {
+            if (Storage.Unreachable(c, h.Crate)) { return "剛才走不到箱子"; }
+            if (!h.Crate.HasAccess(c)) { return $"拿不到 {h.Crate.Name}"; }
+            if (h.Returning || h.Left.Count + h.Load.Count == 0) { return null; }
+            if (Storage.Unreachable(c, h.To.Item)) { return $"剛才走不到 {h.To.Item.Name}"; }
+            if (!h.To.Item.HasAccess(c)) { return $"打不開 {h.To.Item.Name}"; }
+            return AccessTo(h.Left, c) < h.Left.Count ? "東西在的櫃子打不開" : null;
+        }
+
         /// <summary>The grant: this bot goes on with the haul where it stands (null: not now).</summary>
         private static Actuation ActFor(Character bot, Haul h)
         {
-            if (h.Bot != null || h.Leaving != null || !Ready(h) || !Empties.HandsForCrate(bot) || bot.AIController is not HumanAIController ai) { return null; }
+            if (h.Bot != null || h.Leaving != null || !Ready(h) || !Empties.HandsForCrate(bot) || WhyNoAccess(h, bot) != null || bot.AIController is not HumanAIController ai) { return null; }
             var run = new AIObjectiveBulkHaul(bot, ai.ObjectiveManager, h);
             var act = BoardJobs.Carry(bot, run, new TripInfo(GearKind.Stow, $"大批{h.What}", Priority(h), Cond.Peace), lease => AbortRun(h));
             if (act == null || !ai.ObjectiveManager.Objectives.Contains(run)) { return null; }
@@ -155,7 +168,7 @@ namespace CrewWorkPriorities
                 var run = new AIObjectiveBulkHaul(c, manager, h);
                 Began(h, c, run, resident: true);
                 return run;
-            }, c => Empties.HandsForCrate(c, ofCrew: false) && h.To.Item.HasAccess(c) && h.To.Item.IsInteractable(c), RoomOf(h));
+            }, c => Empties.HandsForCrate(c, ofCrew: false) && WhyNoAccess(h, c) == null, RoomOf(h));
         }
 
         /// <summary>A resident's run has no lease: its end is seen here, and its own time limits.</summary>

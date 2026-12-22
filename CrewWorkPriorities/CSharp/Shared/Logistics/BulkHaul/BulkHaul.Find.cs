@@ -36,8 +36,10 @@ namespace CrewWorkPriorities
             public ItemContainer To;
             /// <summary>Onto the other home place's shelf.</summary>
             public bool Cross;
-            /// <summary>The pieces.</summary>
+            /// <summary>The pieces: all of them open to <see cref="Who"/>.</summary>
             public List<Item> Pieces;
+            /// <summary>The one they were chosen for (the board decides who goes; at least this one can).</summary>
+            public Character Who;
         }
 
         /// <summary>Every 5 s in peace: what the players want taken apart (their bin, their marks), while a haul may start.</summary>
@@ -58,10 +60,10 @@ namespace CrewWorkPriorities
             {
                 if (side.Key == HomePlace.Away || Resting(from, side.Key, now)) { continue; }
                 var free = side.Where(i => !taken.Contains(i) && MayTake(i, from)).ToList();
-                if (free.Count < Fixes.BulkMin.Value) { continue; }
-                var machine = MachineFor(free, side.Key);
+                if (free.Count < Fixes.BulkMin.Value || HandFor(free, out var his) is not Character who) { continue; }
+                var machine = MachineFor(his, side.Key, who);
                 if (machine == null) { continue; }
-                Start(new Found { From = from, Side = side.Key, Machine = machine, To = machine.InputContainer, Pieces = free.Where(i => Empties.MachineYields(i, machine.Item)).ToList() }, now);
+                Start(new Found { From = from, Side = side.Key, Machine = machine, To = machine.InputContainer, Who = who, Pieces = his.Where(i => Empties.MachineYields(i, machine.Item)).ToList() }, now);
             }
         }
 
@@ -85,10 +87,16 @@ namespace CrewWorkPriorities
                 if (g.Key.Lies == HomePlace.Away || Resting(Pile.Empties, side, now) || g.Count() < Fixes.BulkMin.Value) { continue; }
                 var pieces = g.Select(x => x.Item).ToList();
                 var bot = Empties.AnyHand(pieces[0]);
-                if (bot == null) { continue; }
+                if (bot != null && AccessTo(pieces, bot) >= Fixes.BulkMin.Value) { pieces.RemoveAll(i => !i.HasAccess(bot)); }
+                else
+                {
+                    bot = HandFor(pieces, out pieces);
+                    if (bot == null || !Config.IsManagedBot(bot)) { continue; }
+                }
                 var found = ByPlan(Empties.PlanFor(pieces[0], bot, g.Key.From, g.Key.Kind), pieces, bot, g.Key.Kind);
                 if (found == null) { continue; }
                 found.Side = side;
+                found.Who = bot;
                 Start(found, now);
             }
         }
@@ -173,7 +181,7 @@ namespace CrewWorkPriorities
             f.Pieces = f.Pieces.Take(MostPieces).ToList();
             int away = f.Pieces.Count(i => i.CurrentHull != exit.CurrentHull || Vector2.Distance(i.WorldPosition, exit.WorldPosition) > Near);
             if (f.Pieces.Count < Fixes.BulkMin.Value || (f.From == Pile.Empties && away < Fixes.BulkMin.Value)) { return; }
-            var crate = PickCrate(f.Pieces, exit, out int capacity);
+            var crate = PickCrate(f.Pieces, exit, f.Who, out int capacity);
             if (crate == null)
             {
                 rest[(f.From, f.Side)] = now + NoCrateFor;
@@ -194,7 +202,7 @@ namespace CrewWorkPriorities
                 second = route.Skip(half).ToList();
             }
             Add(f, first, crate, single / f.Pieces.Count, walk, fetch, capacity, now);
-            if (second != null && PickCrate(second, exit, out capacity) is Item another) { Add(f, second, another, single / f.Pieces.Count, walk, fetch, capacity, now); }
+            if (second != null && PickCrate(second, exit, f.Who, out capacity) is Item another) { Add(f, second, another, single / f.Pieces.Count, walk, fetch, capacity, now); }
         }
 
         /// <summary>One haul on the list: its pieces and its crate claimed, its board job made, one journal line with the estimates.</summary>
@@ -205,6 +213,7 @@ namespace CrewWorkPriorities
             var h = new Haul
             {
                 From = f.From, Machine = f.Machine, To = f.To, Cross = f.Cross, Side = f.Side, Crate = crate, Box = crate.GetComponent<ItemContainer>(),
+                Source = items[0].Container is Item one && items.All(i => i.Container == one) ? one : null,
                 CrateHome = crate.Container, CrateRoom = crate.CurrentHull ?? crate.Container?.CurrentHull, CrateAt = crate.WorldPosition,
                 Station = places.Contains(HomePlace.Station), StationOnly = places.Count == 1 && places[0] == HomePlace.Station,
                 Pieces = items.Count, IdleSince = now, OneByOne = each * items.Count, Expected = BulkRules.WithCrate(items.Count, capacity, walk, fetch),

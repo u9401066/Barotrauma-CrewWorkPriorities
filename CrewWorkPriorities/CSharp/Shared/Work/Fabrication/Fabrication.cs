@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Usable(Item item, Character bot, bool salvage = false)
         {
-            if (item.Removed || item.ParentInventory?.Locked == true || (!salvage && ItemBans.Banned(item.Prefab))) { return false; }
+            if (item.Removed || BulkHaul.Claims(item) || item.ParentInventory?.Locked == true || (!salvage && ItemBans.Banned(item.Prefab))) { return false; }
             // The station's property is never an ingredient nor deconstructed (2.20.6 ownership), even carried aboard.
             if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item))) { return false; }
             if (item.GetRootInventoryOwner() == bot) { return true; }

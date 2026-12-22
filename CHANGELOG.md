@@ -126,7 +126,8 @@ the release range gate).
   bin or marked for deconstruction. The deconstructor works a load off by itself. Called away, the bot puts the crate down
   in a dry room and whoever is free carries on.
 - **Idle residents help** (`<HomeFixes stationhands>`) with hauling empties and cleaning, after everything they have to do
-  themselves, never at an alarm. They never touch the ship, your things, medicine or weapons.
+  themselves, never at an alarm. They never touch the ship, your things, medicine or weapons;
+  for cleaning they may use ethanol the station has to spare.
 - **"Your call", a new settings tab:**
   - Buying what is missing (`<Purchase mode="ask">`, off): docked at a store, the crew lists what it can't get at home and
     the total. `!buy` buys exactly that list, `!skip` doesn't. The wallet of whoever types `!buy` pays first, the crew bank

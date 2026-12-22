@@ -1261,8 +1261,12 @@ stateDiagram-v2
     AwaitsMachine --> Waiting: it takes pieces again
     Filling --> Waiting: alarm, order, better work, crate put down in a dry room
     Delivering --> Waiting: alarm, order, better work, crate put down in a dry room
-    Delivering --> [*]: all delivered, crate back in its place
-    Waiting --> [*]: crate gone, nobody for 10 minutes, or 2 failed runs, pieces go one by one again
+    Delivering --> CrateHome: all delivered
+    CrateHome --> [*]: crate back in its cabinet or room
+    CrateHome --> Waiting: called away on the way back, crate put down, the next one fetches it
+    Waiting --> GivenUp: nobody for 10 minutes, 2 failed runs, or nowhere to put the rest
+    GivenUp --> [*]: once, the load back into its container and the crate home, pieces go one by one again
+    Waiting --> [*]: crate gone, or the departure recall
 ```
 
 - **Only the carrying is new.** Where a piece goes is still `Empties.PlanFor` (refill and recycle first); `BulkHaul.FromSurvey`
@@ -1279,9 +1283,17 @@ stateDiagram-v2
   spill its contents into the output and destroy it.
 - **Claims.** Pieces and crate are in `BulkHaul.Claims`, asked by `FloorSweep.Kept` (so vanilla's cleanup, which empties every
   standing crate tagged `allowcleanup`, and its deconstruct order leave them alone), `Fabrication.ClaimedItems` and
-  `Storage.Movable`. The ammo keeper keeps the last empty crate from the deconstructor.
+  `Usable`, `Storage.Movable`, the carry-back (`Ownership.Lying`, `Valid`), `CarryLedger.KeptBy` (the crate in its own bot's
+  hands), the ammo keeper, the station's restock, the gear upgrades and, for every other home taker, the take gate
+  (`TakeGate.Hauled`). Not refused: a player's request or order, and a need (air for someone or for a machine, medicine, a
+  weapon in a fight); the haul then leaves that piece out. At the departure recall a haul that reaches into the station ends
+  and nothing stays claimed. The ammo keeper keeps the last empty crate from the deconstructor.
 - **The haul outlives its run.** It is a board job (`ErrandSource.BulkHaul`); the objective holds nothing but its walks, so the
-  next bot goes on with the same crate.
+  next bot goes on with the same crate. That holds for the way back too: a crate put down on the way is fetched and brought
+  home (`BulkHaul.CrateBack`). A haul given up (`BulkHaul.Return.cs`) gets one more run for its load and its crate, then it
+  ends however that went. An alarm doesn't count as nobody having time.
+- **Access.** `CanInteractWith` doesn't ask for a cabinet's ID card, so `Item.HasAccess` is asked when the pieces are chosen
+  (at least one bot may take all of them), when the board or a resident offers a pair of hands, and before each piece.
 - **Station hands** (`Logistics/HomeLoop/StationHands.cs`, `<HomeFixes stationhands>`): an idle resident of our station gets the
   caller's objective in its own list, ranked by `StationHands.Rank` (from `PriorityRules`' postfix) whatever the objective says
   itself: 3.5, above idling (1) and tidying (3) and below every order, and 0 while anything else of its own asks for it (fire,
@@ -1318,7 +1330,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
-| `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds` | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
+| `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin`/`Hauled` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds`, `BulkHaul.Claims` (2.23.0) | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
 | `Phases.Set` × 8 | the 1 Hz chain split into phases 0–7 (`ItemScan.Swap` … `Outcomes.Slice`) | The frame driver (think hook) runs one phase per frame while `<RuntimeFixes slicer>` is on; `WorldState.Refreshed` stays the lazy chain for slicer=false (2.22.4) |
 | `ShipMode.Signals` | `ShipSignalSource.Read` | The ship mode (L0) reads incidents, combat, flooding and the recall without naming a feature (2.22.4) |
 | `Speech.ShipCrisis`, `HomeScope.SubNeedsHands` | `ShipMode.Crisis`, `ShipMode.NeedsHands` while `ShipMode.Live` | The radio's crisis and the station's hands follow the ship mode; null/the old flags when `shipmode` is off (2.22.4) |

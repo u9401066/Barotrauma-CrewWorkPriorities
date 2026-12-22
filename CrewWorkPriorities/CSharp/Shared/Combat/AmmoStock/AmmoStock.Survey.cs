@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         private static bool Free(Item item, Character bot = null, bool fromFabricator = false)
         {
             if (item.Removed || Cooling(item) || (item.Container != null && Cooling(item.Container)) || Item.DeconstructItems.Contains(item)) { return false; }
-            if (picked.ContainsValue(item)) { return false; }
+            if (picked.ContainsValue(item) || BulkHaul.Claims(item)) { return false; } // 2.23.0: nor a haul's
             if (!fromFabricator && Fabrication.InFabricator(item)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != bot) { return false; }
