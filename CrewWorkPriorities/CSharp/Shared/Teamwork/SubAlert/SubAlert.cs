@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             var speaker = Speaker(player);
             bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
             string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
-            string line = $"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}";
+            string line = PhraseBook.Text($"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}");
             // alerttell: the news goes out on the speaker's radio whether or not its chat line shows (<Speech mute="船況">, talk
             // off or a gap only hide the words from the player): the crew learns the same as with the line said.
             bool spoken = speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f);

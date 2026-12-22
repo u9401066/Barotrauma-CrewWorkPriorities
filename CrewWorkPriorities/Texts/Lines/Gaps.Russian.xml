@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP10 logistics: g4 scrap and g5 station tanks). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.gaps.lent>Наши вещи остались по ту сторону стыковки ([count]): [items]. Они помечены, заберем, когда снова будем дома.</cwpline.gaps.lent>
+</infotexts>

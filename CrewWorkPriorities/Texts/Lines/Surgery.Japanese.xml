@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K2: the life-critical operation, makeroom, cutinarrest, table prep (SPEC K2)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.surgery.cutinarrest>心肺蘇生を続けて、止めないで！今から[patient]のドレナージをします。心臓を再び動かすにはこれしかありません。</cwpline.surgery.cutinarrest>
+  <cwpline.surgery.cutinarrest.breath>心肺蘇生を続けて、止めないで！今から[patient]のドレナージをします。呼吸を戻すにはこれしかありません。</cwpline.surgery.cutinarrest.breath>
+</infotexts>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Russian" nowhitespace="false">
+  <ordername.cwpescort>Сопровождать меня снаружи</ordername.cwpescort>
+  <orderoptions.cwpescort>По профессии,Охрана,Медик,Помощник</orderoptions.cwpescort>
+  <orderdialog.cwpescort>[name], когда буду выходить наружу, иди со мной!</orderdialog.cwpescort>
+  <orderdialog.cwpescort.auto>[name], когда буду выходить наружу, иди со мной и помогай чем сможешь!</orderdialog.cwpescort.auto>
+  <orderdialog.cwpescort.guard>[name], когда буду выходить наружу, иди со мной и прикрывай!</orderdialog.cwpescort.guard>
+  <orderdialog.cwpescort.medic>[name], когда буду выходить наружу, иди со мной как медик!</orderdialog.cwpescort.medic>
+  <orderdialog.cwpescort.assist>[name], когда буду выходить наружу, иди со мной: поможешь собирать и носить!</orderdialog.cwpescort.assist>
+  <orderdialogself.cwpescort>Я с тобой!</orderdialogself.cwpescort>
+  <orderdialogself.cwpescort.auto>Я с тобой!</orderdialogself.cwpescort.auto>
+  <orderdialogself.cwpescort.guard>Я с тобой, прикрою!</orderdialogself.cwpescort.guard>
+  <orderdialogself.cwpescort.medic>Я с тобой, медик будет рядом!</orderdialogself.cwpescort.medic>
+  <orderdialogself.cwpescort.assist>Я с тобой, помогу!</orderdialogself.cwpescort.assist>
+  <orderdialog.dismissed.cwpescort>[name], сопровождать меня снаружи больше не нужно.</orderdialog.dismissed.cwpescort>
+  <ordername.cwpmine>Добывать минералы</ordername.cwpmine>
+  <orderoptions.cwpmine>Рядом со мной,Вокруг подлодки</orderoptions.cwpmine>
+  <orderdialog.cwpmine>[name], выходи и добывай минералы!</orderdialog.cwpmine>
+  <orderdialog.cwpmine.near>[name], добывай минералы здесь, рядом!</orderdialog.cwpmine.near>
+  <orderdialog.cwpmine.sub>[name], добывай минералы вокруг подлодки!</orderdialog.cwpmine.sub>
+  <orderdialogself.cwpmine>Иду добывать минералы.</orderdialogself.cwpmine>
+  <orderdialogself.cwpmine.near>Соберу минералы здесь, рядом.</orderdialogself.cwpmine.near>
+  <orderdialogself.cwpmine.sub>Соберу минералы вокруг подлодки.</orderdialogself.cwpmine.sub>
+  <orderdialog.dismissed.cwpmine>[name], заканчивай с добычей.</orderdialog.dismissed.cwpmine>
+  <ordername.cwphaul>Отнести на борт</ordername.cwphaul>
+  <orderdialog.cwphaul>[name], отнеси это на борт и убери на место!</orderdialog.cwphaul>
+  <orderdialogself.cwphaul>Отнесу на борт.</orderdialogself.cwphaul>
+  <orderdialog.dismissed.cwphaul>[name], носить больше не нужно.</orderdialog.dismissed.cwphaul>
+  <ordername.cwpsite>Работа на объекте</ordername.cwpsite>
+  <orderoptions.cwpsite>Обыскать помещение,Восстановить радиомаяк</orderoptions.cwpsite>
+  <orderdialog.cwpsite>[name], займись этим местом!</orderdialog.cwpsite>
+  <orderdialog.cwpsite.search>[name], обыщи помещение и забери все ценное!</orderdialog.cwpsite.search>
+  <orderdialog.cwpsite.restore>[name], верни этот радиомаяк в строй!</orderdialog.cwpsite.restore>
+  <orderdialogself.cwpsite>Займусь этим местом.</orderdialogself.cwpsite>
+  <orderdialogself.cwpsite.search>Обыщу это помещение.</orderdialogself.cwpsite.search>
+  <orderdialogself.cwpsite.restore>Восстановлю этот радиомаяк.</orderdialogself.cwpsite.restore>
+  <orderdialog.dismissed.cwpsite>[name], оставь пока это место.</orderdialog.dismissed.cwpsite>
+  <!-- 2.22.2: hidden orders, only labels in the crew list for CWP's own work (never given as orders) -->
+  <ordername.cwpcarry>Несет раненого</ordername.cwpcarry>
+  <ordername.cwpdoor>Занимается дверью</ordername.cwpdoor>
+  <ordername.cwpstandby>В готовности</ordername.cwpstandby>
+  <ordername.cwpretreat>Уходит в безопасное место</ordername.cwpretreat>
+</infotexts>

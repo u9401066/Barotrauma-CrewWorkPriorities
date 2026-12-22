@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: the board-granted fire team K1, the door job K2, the reactor owner K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.fire.team.go>[room]: пожар! Иду тушить!</cwpline.fire.team.go>
+  <cwpline.fire.team.more>[room]: помогу тушить пожар.</cwpline.fire.team.more>
+  <cwpline.fire.team.none>[room]: до огня никто не доберется: [reason].</cwpline.fire.team.none>
+  <cwpline.fire.why.contain>его не потушить, закрываем двери вокруг</cwpline.fire.why.contain>
+  <cwpline.fire.why.noext>нет рабочих огнетушителей</cwpline.fire.why.noext>
+  <cwpline.fire.why.given>все огнетушители на других пожарах</cwpline.fire.why.given>
+  <cwpline.fire.why.danger>слишком опасно, безопасно потушить не сможет никто</cwpline.fire.why.danger>
+  <cwpline.fire.why.profile>ни у кого в списке работ нет тушения пожаров</cwpline.fire.why.profile>
+  <cwpline.fire.why.other>свободных нет</cwpline.fire.why.other>
+  <cwpline.door.close>Сейчас закрою: [door].</cwpline.door.close>
+  <cwpline.door.player>[door]: открыто только что тобой, поэтому не трогаю. Скажи, если нужно закрыть.</cwpline.door.player>
+  <cwpline.reactor.owner>Присмотрю за реактором.</cwpline.reactor.owner>
+  <cwpline.reactor.yield>Реактор остается на автомате, а меня ждет [need].</cwpline.reactor.yield>
+  <cwpline.reactor.yield.need>более срочное дело</cwpline.reactor.yield.need>
+  <cwpline.reactor.auto>Реактор снова на автоматике.</cwpline.reactor.auto>
+</infotexts>

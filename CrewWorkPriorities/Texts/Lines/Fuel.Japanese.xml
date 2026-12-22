@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP8 fuel: the reactor warden). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.fuel.grant>最後の燃料棒は私が見ています。次の分は用意できています。</cwpline.fuel.grant>
+  <cwpline.fuel.far>原子炉を見ているので、遠くへは行けません。</cwpline.fuel.far>
+  <cwpline.fuel.recall>燃料棒がもうすぐ切れます。交換しに戻ります。</cwpline.fuel.recall>
+  <cwpline.fuel.called>呼び出されました。原子炉の燃料棒は約[n]秒後に切れます。誰か見ていてくれませんか？</cwpline.fuel.called>
+  <cwpline.fuel.early>もう行かないといけないので、燃料棒を早めに交換して、残りは戻しておきます。</cwpline.fuel.early>
+  <cwpline.fuel.danger>今は安全ではないので、満タンの燃料棒を入れます。残りは後で使えます。</cwpline.fuel.danger>
+  <cwpline.fuel.relief>[name]、原子炉を任せます。次の燃料棒は[where]。</cwpline.fuel.relief>
+  <cwpline.fuel.nobody>原子炉の燃料棒が約[n]秒後に切れますが、交換できる人がいません！</cwpline.fuel.nobody>
+  <cwpline.fuel.player>[player]、燃料棒は残り[n]秒です。次の分は私が持っています。</cwpline.fuel.player>
+  <cwpline.fuel.where.cabinet>キャビネットの中です</cwpline.fuel.where.cabinet>
+  <cwpline.fuel.where.reactor>原子炉のそばです</cwpline.fuel.where.reactor>
+</infotexts>

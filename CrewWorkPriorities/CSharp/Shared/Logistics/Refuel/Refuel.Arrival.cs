@@ -62,9 +62,8 @@ namespace CrewWorkPriorities
                 var (oxygen, fuel, oxygenName, fuelName) = CountStationSpares(Timing.TotalTime);
                 int oxygenMachines = list.Count(m => m.Oxygen), fuelMachines = list.Count - oxygenMachines;
                 bool shortage = SparesShort(oxygenMachines, oxygen, HomeScope.Settings.ReserveOxygen) || SparesShort(fuelMachines, fuel, HomeScope.Settings.ReserveFuel);
-                lines.Add(($"自家哨站{name}：{string.Join("、", list.Select(MachineText))}｜" +
-                    SpareText("備品", oxygenMachines, oxygen, oxygenName, fuelMachines, fuel, fuelName) +
-                    (shortage ? $"，撐不到下次回來，{Upkeep.RestockNote()}" : ""), shortage));
+                string spares = SpareText("備品", oxygenMachines, oxygen, oxygenName, fuelMachines, fuel, fuelName), late = shortage ? $"，撐不到下次回來，{Upkeep.RestockNote()}" : "";
+                lines.Add((PhraseBook.Text($"自家哨站{name}：{string.Join("、", list.Select(MachineText))}｜{spares}{late}"), shortage));
             }
             var repairs = Item.RepairableItems
                 .Where(i => !i.Removed && i.Submarine == station && !WorldState.IsDecor(i) && i.Repairables.Any(r => r.IsBelowRepairThreshold))

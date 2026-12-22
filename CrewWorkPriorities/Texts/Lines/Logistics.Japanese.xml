@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.stock.advise>[items]が不足しています。ここで買えます（約[price]マルク）。買いますか？</cwpline.stock.advise>
+  <cwpline.stock.advise.noprice>[items]が不足しています。価格が読み取れないので、この港のショップを確認してください。</cwpline.stock.advise.noprice>
+  <cwpline.stock.refill>空の[item]を補充してきます。</cwpline.stock.refill>
+  <cwpline.storage.full>[zone]のロッカーがいっぱいです。余っている物は売るか分解しますか？</cwpline.storage.full>
+  <cwpline.salvage.go>[site]に入って、使える物を持ち帰ります。</cwpline.salvage.go>
+  <cwpline.salvage.back>[site]の使える物は全部回収しました：[summary]。</cwpline.salvage.back>
+  <cwpline.salvage.stop>[site]に[enemy]がいます。全員、退避してください！</cwpline.salvage.stop>
+  <cwpline.list.join>[a]、[b]</cwpline.list.join>
+  <cwpline.salvage.none>なし</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>武器</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>弾薬</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>医薬品</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>潜水服</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>貴重品</cwpline.salvage.role.valuable>
+  <cwpline.salvage.role.other>その他のアイテム</cwpline.salvage.role.other>
+  <cwpline.salvage.kind.wreck>難破船</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>遺跡</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>敵艦</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>未分類の区画</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>医務区画</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>作業場</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>技工区画</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>司令室</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>エアロック</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>武器庫</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>貨物室</cwpline.storage.zone.cargo>
+  <cwpline.mine.none>近くに鉱石は見当たらない。見つかったら採りに行く。</cwpline.mine.none>
+  <cwpline.mine.taken>うち [n] 個は他の人が持っていった。</cwpline.mine.taken>
+  <cwpline.storage.kind.medicine>薬品</cwpline.storage.kind.medicine>
+  <cwpline.storage.kind.medicaldevice>医療器具</cwpline.storage.kind.medicaldevice>
+  <cwpline.storage.kind.diving>潜水装備と酸素</cwpline.storage.kind.diving>
+  <cwpline.storage.kind.reactorfuel>燃料棒</cwpline.storage.kind.reactorfuel>
+  <cwpline.storage.kind.battery>バッテリー</cwpline.storage.kind.battery>
+  <cwpline.storage.kind.weapon>武器</cwpline.storage.kind.weapon>
+  <cwpline.storage.kind.ammo>弾薬</cwpline.storage.kind.ammo>
+  <cwpline.storage.kind.explosive>爆発物</cwpline.storage.kind.explosive>
+  <cwpline.storage.kind.tool>工具</cwpline.storage.kind.tool>
+  <cwpline.storage.kind.weldingfuel>溶接燃料</cwpline.storage.kind.weldingfuel>
+  <cwpline.storage.kind.material>素材</cwpline.storage.kind.material>
+  <cwpline.storage.kind.salvage>回収品</cwpline.storage.kind.salvage>
+  <cwpline.storage.kind.food>食料と植物</cwpline.storage.kind.food>
+  <cwpline.storage.kind.parts>部品</cwpline.storage.kind.parts>
+  <cwpline.storage.kind.other>その他</cwpline.storage.kind.other>
+  <cwpline.storage.cab.set>[cabinet]（[room]）は[kinds]用にした。</cwpline.storage.cab.set>
+  <cwpline.storage.cab.carryout>中に別の物が [n] 個ある。手が空いたら運び出す。</cwpline.storage.cab.carryout>
+  <cwpline.storage.cab.nokey>開けられる乗組員がいない。入れるのは自分で頼む。</cwpline.storage.cab.nokey>
+  <cwpline.storage.cab.cant>[cabinet] に[kinds]は入らない。</cwpline.storage.cab.cant>
+  <cwpline.storage.cab.forgot>[cabinet]（[room]）の指定をやめた。いつもどおりに使う。</cwpline.storage.cab.forgot>
+  <cwpline.storage.cab.notset>[cabinet]（[room]）はもともと指定がない。</cwpline.storage.cab.notset>
+  <cwpline.storage.cab.free>[cabinet]（[room]）は何用とも決まっていない。</cwpline.storage.cab.free>
+  <cwpline.storage.cab.yours>[cabinet]（[room]）：そちらの指定で[kinds]用。</cwpline.storage.cab.yours>
+  <cwpline.storage.cab.ours>[cabinet]（[room]）：乗組員が自分で[kinds]用に決めた。</cwpline.storage.cab.ours>
+  <cwpline.storage.cab.wrong>場所違い：[items]。</cwpline.storage.cab.wrong>
+  <cwpline.storage.cab.how>指定：!cabinet weapons（何種類でもよい）、!cabinet forget、!cabinet list、!cabinet wrong。種類：[kinds]。</cwpline.storage.cab.how>
+  <cwpline.storage.cab.unknown>「[word]」は分からない。種類：[kinds]。</cwpline.storage.cab.unknown>
+  <cwpline.storage.cab.none>先にそのキャビネットを開くか、そばに立ってから言って。</cwpline.storage.cab.none>
+  <cwpline.storage.cab.two>そばにキャビネットが複数ある。使いたいほうを開いてからもう一度言って。</cwpline.storage.cab.two>
+  <cwpline.storage.cab.notours>[cabinet] は自分たちの艦や基地のキャビネットではない。</cwpline.storage.cab.notours>
+  <cwpline.storage.cab.crate>[cabinet] はクレートで、あちこち運ばれるから指定できない。</cwpline.storage.cab.crate>
+  <cwpline.storage.cab.special>[cabinet] はもう売却用か分解箱になっている。</cwpline.storage.cab.special>
+  <cwpline.storage.cab.off>分類収納がオフなので、指定しても意味がない。</cwpline.storage.cab.off>
+  <cwpline.storage.cab.list>指定したキャビネット：</cwpline.storage.cab.list>
+  <cwpline.storage.cab.listnone>指定したキャビネットはまだない。開いてから「!cabinet weapons」と言えばいい。</cwpline.storage.cab.listnone>
+  <cwpline.storage.cab.row>[cabinet]（[room]）：[what]</cwpline.storage.cab.row>
+  <cwpline.storage.cab.wrongall>場所違いの物（手が空いたら運ぶ）：</cwpline.storage.cab.wrongall>
+  <cwpline.storage.cab.clean>場所違いの物はない。</cwpline.storage.cab.clean>
+  <cwpline.storage.cab.more>キャビネットはあと [n] 個ある。</cwpline.storage.cab.more>
+  <cwpline.storage.locked>[cabinet]（[room]）を開けられる乗組員がいなくて、[item] を置く場所がない。</cwpline.storage.locked>
+  <cwpline.storage.locked.few>[cabinet]（[room]）を開けられるのは [n] 人だけ。襲われたとき、ほかの者は中の武器を取れない。鍵を外すか、鍵のないキャビネットを武器用に指定して。</cwpline.storage.locked.few>
+</infotexts>

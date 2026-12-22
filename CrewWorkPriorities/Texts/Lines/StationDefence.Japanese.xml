@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K2, the station under attack). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.defence.alert>敵が基地に向かっています！基地の雑務は中止です。全員、備えてください。</cwpline.defence.alert>
+  <cwpline.defence.defend>基地に敵がいます：[who]！戦える人は集まって向かってください。他の人は作業をやめて離れてください。</cwpline.defence.defend>
+  <cwpline.defence.withdraw>基地を守りきれません。敵が多すぎます（戦える人：[n]人）！負傷者を連れて、全員艦に戻ってください。出港するかどうかの判断は任せます。</cwpline.defence.withdraw>
+  <cwpline.defence.clear>基地を守りきりました。元の仕事に戻って大丈夫です。</cwpline.defence.clear>
+</infotexts>

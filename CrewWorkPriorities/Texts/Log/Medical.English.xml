@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Medical/Bans/Bans.cs -->
+  <cwplog.eabf4436>ban list</cwplog.eabf4436>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwplog.5898fbc5>[0] diagnosed [1]: [2]</cwplog.5898fbc5>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwplog.e7c650f1>Missing medicine: [0]</cwplog.e7c650f1>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwplog.453749b0>took too long (kept being called to more urgent things)</cwplog.453749b0>
+  <cwplog.602257dd>couldn't give [0] to [1]</cwplog.602257dd>
+  <cwplog.6434a1f1>[0] couldn't help [1]: [2]</cwplog.6434a1f1>
+  <cwplog.8322b332>can't get an oxygen tank for [0]</cwplog.8322b332>
+  <cwplog.cd744419>can't get diving gear for themselves</cwplog.cd744419>
+  <cwplog.d589c320>[0] doesn't fit into [1]</cwplog.d589c320>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwplog.0b5bad4b>has no diving gear and is running out of air</cwplog.0b5bad4b>
+  <cwplog.1b58f53a>[0] needs [1], but nothing usable in [2] (it needs an oxygen tank; work board)</cwplog.1b58f53a>
+  <cwplog.ab349a07>is down without air</cwplog.ab349a07>
+  <cwplog.b863f3a7>the places of those who could go ([0])</cwplog.b863f3a7>
+  <cwplog.c184789e>[0] [1] → [2] brings [3][4] (work board)</cwplog.c184789e>
+  <cwplog.ea1b8fbe>has no suit, in [0] ([1])</cwplog.ea1b8fbe>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwplog.68c47e25>[0] is stuck in [1], but opening would let water into a drier room → no help with the door</cwplog.68c47e25>
+  <cwplog.c8750152> (the button did nothing and it can't be cut)</cwplog.c8750152>
+  <cwplog.ccc0c296>[0] couldn't open [2] for [1][3]</cwplog.ccc0c296>
+  <!-- Medical/BuddyAid/BuddyAid.Doors.cs -->
+  <cwplog.d9104862>[0] helps [1]: [2]</cwplog.d9104862>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwplog.1c76c073>[0] is in [1] without air (oxygen [2]%, own oxygen [3]) → called on the radio[4]</cwplog.1c76c073>
+  <cwplog.464c61f0>[0] can't drag [1] there ([2] times) → another room with air, or a mask</cwplog.464c61f0>
+  <!-- Medical/BuddyAid/BuddyAid.cs -->
+  <cwplog.19f9ceb7>crewmate aid</cwplog.19f9ceb7>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwplog.b7a2d8ac>casualty evacuation</cwplog.b7a2d8ac>
+  <!-- Medical/Casualty/Casualty.Machine.cs -->
+  <cwplog.27730ca1>[0] isn't better after [2] s with [1] (vitality [3]%, bleeding [4][5]; aboard: [6] to give) → noted, keeps waiting for treatment (by: casualty machine)</cwplog.27730ca1>
+  <cwplog.38bf3d3d>[0] has done light work for [1] minutes → looked at again (back to the medic if something is still wrong) (by: casualty machine)</cwplog.38bf3d3d>
+  <cwplog.3e054ee9>[0] hasn't reached [2] after [1] s (in [3]) → calls for help, noted as someone to carry (by: casualty machine)</cwplog.3e054ee9>
+  <cwplog.70adbdc8>[0] can't get to the medic</cwplog.70adbdc8>
+  <cwplog.73931da2>State machine not valid: [0] → not used, as in 2.21.3</cwplog.73931da2>
+  <cwplog.dd4bdd20>[0] went back to work for [1] s and fell back again without losing vitality ([2]% → [3]%): the tests for well and wounded contradict each other (by: casualty machine)</cwplog.dd4bdd20>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwplog.082a94be>is badly wounded ([0]; vitality [1]%, Neurotrauma's wounds don't lower vitality</cwplog.082a94be>
+  <cwplog.0ba55427>, nobody on the sub can treat, relies on what they carry</cwplog.0ba55427>
+  <cwplog.27abf205>[0] stops fighting [1] → retreats</cwplog.27abf205>
+  <cwplog.38cfd941>[0] [1], in [2]) → falls back[3]</cwplog.38cfd941>
+  <cwplog.5f8f79d1>is badly hurt (vitality [0]%, bleeding [1][2][3]</cwplog.5f8f79d1>
+  <cwplog.9dc5b40c> to have [0] treat it, the work in hand waits</cwplog.9dc5b40c>
+  <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
+  <cwplog.41ebf43a>Clinic: [0]: [1]; the clinic here can treat it for about [2] marks in all (bots don't spend money, it's up to you)</cwplog.41ebf43a>
+  <cwplog.ba1a6640>[0] ([1], about [2] marks)</cwplog.ba1a6640>
+  <!-- Medical/Derivation/Derivation.Report.cs -->
+  <cwplog.b2d5483e>Medical items of other mods read automatically: [0] kinds (no treatment declared by the author, worked out from the item's own effects; dropped if they don't work): [1][2]</cwplog.b2d5483e>
+  <cwplog.daf63b33> …and [0] more kinds (all: cwp_meditems)</cwplog.daf63b33>
+  <!-- Medical/Derivation/Derivation.cs -->
+  <cwplog.b5f2f45c>automatic reading</cwplog.b5f2f45c>
+  <!-- Medical/Efficacy/DoseLog.Checks.cs -->
+  <cwplog.127aabf8>dose given twice</cwplog.127aabf8>
+  <cwplog.22cf1a75>wrong blood type (patient [0])</cwplog.22cf1a75>
+  <cwplog.375295ea>requirements or order</cwplog.375295ea>
+  <cwplog.3efb8af6>temporary treatment for too long</cwplog.3efb8af6>
+  <cwplog.51424a4a>stitched while the abdomen was still being washed</cwplog.51424a4a>
+  <cwplog.675f35fd>[0], within reach of [1] but treated something else first</cwplog.675f35fd>
+  <cwplog.7ee63c40>transfusion</cwplog.7ee63c40>
+  <cwplog.8a4f3062>blood type not tested, yet it wasn't O-</cwplog.8a4f3062>
+  <cwplog.8d19f5ed>the patient [0]</cwplog.8d19f5ed>
+  <cwplog.8fff617e>needs [0] first</cwplog.8fff617e>
+  <cwplog.9f70f995>neither painkiller nor anaesthesia before [0]</cwplog.9f70f995>
+  <cwplog.a9892650>something not lifesaving first in an emergency</cwplog.a9892650>
+  <cwplog.b47f6707>can't go with [0]</cwplog.b47f6707>
+  <cwplog.c474c7b5>the chief medic busy with something else during a cardiac arrest</cwplog.c474c7b5>
+  <cwplog.c4d2000b>[1] without [0] first</cwplog.c4d2000b>
+  <cwplog.cb5c2136>[0] still there</cwplog.cb5c2136>
+  <cwplog.d19a0957>given with [0]</cwplog.d19a0957>
+  <cwplog.d5caa851>[3] with [0] not at [1] yet ([2])</cwplog.d5caa851>
+  <cwplog.d61e7571>surgery promised but not done</cwplog.d61e7571>
+  <cwplog.f955dcb3> (no doses recorded for this patient)</cwplog.f955dcb3>
+  <cwplog.fbf68e18>check ([0])[1]: [2] ← [3]</cwplog.fbf68e18>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwplog.09fde65b>badge</cwplog.09fde65b>
+  <cwplog.1d87bde6>tourniquet</cwplog.1d87bde6>
+  <cwplog.1e43e317>, [1] critical in about [0] s</cwplog.1e43e317>
+  <cwplog.d32ac367>[0] [1] for [2] s while the best medic [3] (medical [4]) is still on [5]</cwplog.d32ac367>
+  <cwplog.e4300d72>Reminder: the needle in [0]'s chest is nearly used up ([1]) with the tamponade or pneumothorax still there, nobody changed it for [2] s[3] ← [4]</cwplog.e4300d72>
+  <cwplog.fddf0825>the [1] on [0] for [2] minutes, no plan for surgery or follow-up</cwplog.fddf0825>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwplog.1a03b604>[0] → [1] ([2]): [3] for [4] ([5] [6] / needs [7]; [8]health [9]%)</cwplog.1a03b604>
+  <!-- Medical/Efficacy/Efficacy.Origin.cs -->
+  <cwplog.8353501f> …(all: cwp_medreport)</cwplog.8353501f>
+  <cwplog.c8cfe6d5>Medical items of other mods: [0] kinds (not checked with [1], used as they declare, dropped if they don't work): [2][3]</cwplog.c8cfe6d5>
+  <cwplog.ce6948b4>the mod that defines those afflictions</cwplog.ce6948b4>
+  <!-- Medical/Efficacy/Efficacy.cs -->
+  <cwplog.03dd0123>useless treatments</cwplog.03dd0123>
+  <cwplog.1721e757>[0] doesn't work on [1] ([2] doses without effect) → not used against [3] any more this round</cwplog.1721e757>
+  <cwplog.369fb9a4>[0] used [1] for [3] of [2]: [4] → [5] ([6] s, [7][8]) no improvement, time [9]</cwplog.369fb9a4>
+  <cwplog.6c8418eb>, given [0] times</cwplog.6c8418eb>
+  <cwplog.da787786>the trend before is unknown</cwplog.da787786>
+  <cwplog.f8e6dd53>[0] a minute before</cwplog.f8e6dd53>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwplog.47965019>low blood oxygen [0]</cwplog.47965019>
+  <cwplog.9cde0f95>[0] [1] → [2] gives no more morphine or other opiates, uses other medicine</cwplog.9cde0f95>
+  <!-- Medical/FirstAid/FirstAidRules.cs -->
+  <cwplog.98b8431f>first aid rules</cwplog.98b8431f>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwplog.700b90de>[0] isn't critical: only [2] [1] left aboard, kept for the crew (vitality [3]%)</cwplog.700b90de>
+  <!-- Medical/FirstAid/Passengers.Dwellers.cs -->
+  <cwplog.0a49cf60>gets treated</cwplog.0a49cf60>
+  <cwplog.280efed8>Resident [0] [1] @ [2] ([3])</cwplog.280efed8>
+  <cwplog.3db42324>only gets air</cwplog.3db42324>
+  <cwplog.8f2822d5>only gets air, but is in mortal danger: gets saved</cwplog.8f2822d5>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwplog.47b36e88> | no free doctor or medic right now</cwplog.47b36e88>
+  <cwplog.6ceba9de>passenger care</cwplog.6ceba9de>
+  <cwplog.93f992d3>is hurt (vitality [0]%)</cwplog.93f992d3>
+  <cwplog.b0dcb6bc> | critical: [0]</cwplog.b0dcb6bc>
+  <cwplog.d80a5018>Passenger [0] [1] @ [2][3]</cwplog.d80a5018>
+  <!-- Medical/FirstAid/Patients.Duplicates.cs -->
+  <cwplog.6dbfae20>[0] has two caregivers at once: [1] (treatment lease) and [2] ([3]), for [4] s</cwplog.6dbfae20>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwplog.68b43c5b>rear-line care</cwplog.68b43c5b>
+  <cwplog.70e7bc0e>[0]: [1] is coming → stops treating [2], doesn't go back for [3] s</cwplog.70e7bc0e>
+  <!-- Medical/FirstAid/RescueGate.Down.cs -->
+  <cwplog.81a93a2a>down, nothing usable: [0]; again when the medicine is here or things change ([1] s)</cwplog.81a93a2a>
+  <!-- Medical/FirstAid/RescueGate.Pause.cs -->
+  <cwplog.7063d309>gave up, not again for [0] s</cwplog.7063d309>
+  <!-- Medical/FirstAid/RescueGate.cs -->
+  <cwplog.245f546e>watching it first: [0]</cwplog.245f546e>
+  <cwplog.411056cd> (what is across the dock is on its way)</cwplog.411056cd>
+  <cwplog.7b09dd4e> ([0] [1] at the station, out of reach for the patient aboard: has to be brought over)</cwplog.7b09dd4e>
+  <cwplog.8056f56c>nothing usable on them or within reach on the sub</cwplog.8056f56c>
+  <cwplog.9db7ebcd>no empty first aid</cwplog.9db7ebcd>
+  <cwplog.c150afb7>[0] doesn't see to [1] (vitality [2]%): [3]</cwplog.c150afb7>
+  <cwplog.e7cf35f6> ([0] [1] aboard, out of reach for the patient at the station: has to be brought over)</cwplog.e7cf35f6>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwplog.23cabc7b> → the board looks for someone else</cwplog.23cabc7b>
+  <cwplog.3e2872e4>[0]: CPR on [1], [2] is only across the dock and nobody can bring it → goes for it ([3])</cwplog.3e2872e4>
+  <cwplog.509f718a>[0]: went across the dock for [1] and didn't get it ([2])[3]</cwplog.509f718a>
+  <cwplog.5411f95e> → CPR first</cwplog.5411f95e>
+  <cwplog.8498aa13>[0]: nobody can bring [1] across the dock, goes for it ([2], for [3])</cwplog.8498aa13>
+  <cwplog.b19fdb31>[0]: the [2] [1] needs is only across the dock ([3]) → asks someone to bring it</cwplog.b19fdb31>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwplog.d877e9fa>[0] didn't get what [1] needs ([2]): only what they carry for [3] s, CPR the rest of the time</cwplog.d877e9fa>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwplog.01758931>no known first aid supplies</cwplog.01758931>
+  <cwplog.256398fe> | missing: [0]</cwplog.256398fe>
+  <cwplog.29be49de> | [0] says</cwplog.29be49de>
+  <cwplog.5164840c>The mission "[0]" wants people brought back alive[1] → take [2]; treat them where you find them (CPR, bleeding, blood), then drag them to the sub | aboard: [3][4][5]</cwplog.5164840c>
+  <cwplog.ad4e19b1>, [0] went out</cwplog.ad4e19b1>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwplog.274bf0e2>, nobody else on the sub</cwplog.274bf0e2>
+  <cwplog.30553611>, across the dock</cwplog.30553611>
+  <cwplog.31f3d7ec>, called for [0] s and nobody came</cwplog.31f3d7ec>
+  <cwplog.3636fa55>, very close</cwplog.3636fa55>
+  <cwplog.b653c7a0>[0]: nobody can help and fetch [1], goes for it (about [2] s both ways[3])</cwplog.b653c7a0>
+  <cwplog.c0fd015f>[0] brings [1] across the dock to [2] (for [3], about [4] s)</cwplog.c0fd015f>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwplog.6341ca49>anything</cwplog.6341ca49>
+  <cwplog.7d63a39a>life-saving medicine</cwplog.7d63a39a>
+  <cwplog.a57c2bd8>[0] [1] [2]: [3] s without CPR, without [4] and nobody fetching it | [5] | [6] next to them (last minute: [7])</cwplog.a57c2bd8>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwplog.9e58111c>casualties first</cwplog.9e58111c>
+  <!-- Medical/Knowledge/AIObjectiveBloodTest.cs -->
+  <cwplog.30d5a35a>no working blood analyzer to be had</cwplog.30d5a35a>
+  <cwplog.c6b18a83>the analyzer gave no result</cwplog.c6b18a83>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwplog.54dc3ff6>blood typing</cwplog.54dc3ff6>
+  <!-- Medical/Knowledge/BloodTypes.Testing.cs -->
+  <cwplog.9717035c>[0] didn't get [1]'s blood type tested ([2])</cwplog.9717035c>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwplog.258bab1a>The recorded blood type of [0] ([1]) doesn't match their blood now (Neurotrauma draws a new one after a revival, for example) → counts as untested: O- only, tested again later</cwplog.258bab1a>
+  <cwplog.c6fd44f7>blood type</cwplog.c6fd44f7>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwplog.10a7960d>No known treatment: [0] ([1]); medical.xml can have a &lt;Treat&gt; or &lt;Chronic&gt; for it</cwplog.10a7960d>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwplog.40cbe4d1>[0] is done with [1], still there: [2]</cwplog.40cbe4d1>
+  <!-- Medical/Knowledge/MedicalKnowledge.cs -->
+  <cwplog.e3c23bec>medical knowledge</cwplog.e3c23bec>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwplog.400b0acc>swimming</cwplog.400b0acc>
+  <cwplog.bbb409c0>[0] gives up rescuing [1]: [2]</cwplog.bbb409c0>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwplog.2e37af44>Waiting: [1] is still near [0] ([2] m[3])</cwplog.2e37af44>
+  <cwplog.c4bc3184>, the patient is bleeding, only waits for enemies right next to them</cwplog.c4bc3184>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwplog.6a7c8b47>nobody</cwplog.6a7c8b47>
+  <cwplog.b18516cd>[0]'s rescue got [2] in "[1]", the table has no way to giving up, treated as given up</cwplog.b18516cd>
+  <cwplog.d1ef5f69>[0]: [1], this rescue is over</cwplog.d1ef5f69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwplog.2bb80be7>[0] → goes out for [1] ([2] m[3]; work board)</cwplog.2bb80be7>
+  <cwplog.571d692b>was attacked and went to fight</cwplog.571d692b>
+  <cwplog.71fa204d>, from [0]</cwplog.71fa204d>
+  <cwplog.93679edd>[0] was rescuing [1] when [2] ([3] [4] m), someone goes again once there's cover</cwplog.93679edd>
+  <cwplog.d541606b>was called away</cwplog.d541606b>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwplog.163a13af>the way it came</cwplog.163a13af>
+  <cwplog.20fa61ed>[0]: waiting for cover ([1] [2] m[3][4][5])</cwplog.20fa61ed>
+  <cwplog.27fc755d>[0] takes another way: [1] → [2] ([3] ×[4])</cwplog.27fc755d>
+  <cwplog.2b1c78d7>; the water team is looking for them</cwplog.2b1c78d7>
+  <cwplog.39e6358f>[0] went for the way [1] again that failed before (rescuing [2])</cwplog.39e6358f>
+  <cwplog.43157540>[0]: the water team [1] is on its way, going out together ([2] [3] m)</cwplog.43157540>
+  <cwplog.d750c83e>, the patient is bleeding, only waits for enemies within [0] m</cwplog.d750c83e>
+  <cwplog.eebd356b>; nobody from the water team has gone yet</cwplog.eebd356b>
+  <!-- Medical/Patches/MemoSuitable.cs -->
+  <cwplog.19668026> (nobody)</cwplog.19668026>
+  <cwplog.42213c95>the difference: [0];</cwplog.42213c95>
+  <cwplog.9f55e7d8> (with Asked)</cwplog.9f55e7d8>
+  <cwplog.a5edb645>The cached choice of medicine didn't match a spot check (cache off this round, worked out every time as usual): [0]</cwplog.a5edb645>
+  <cwplog.b5c6570a>[0][1] → [2]: cached [3][4], worked out [5][6]</cwplog.b5c6570a>
+  <!-- Medical/Patches/RescuePatches.Methods.cs -->
+  <cwplog.259a7d0a>medical patch GiveTreatment: first aid rules</cwplog.259a7d0a>
+  <cwplog.2dff4e11>after medical patch GetPriority: beds and surgery</cwplog.2dff4e11>
+  <cwplog.2f992f11>medical patch Act: crewmate aid</cwplog.2f992f11>
+  <cwplog.31a17efd>medical patch CheckObjectiveState: first aid rules</cwplog.31a17efd>
+  <cwplog.36259f47>medical patch ApplyTreatment: first aid rules</cwplog.36259f47>
+  <cwplog.50629af6>medical patch Act: beds and surgery</cwplog.50629af6>
+  <cwplog.6d944205>medical patch Act: first aid rules</cwplog.6d944205>
+  <cwplog.874627e5>medical patch OnAbandon: no empty first aid</cwplog.874627e5>
+  <cwplog.96c7f737>medical patch OnAbandon: first aid rules</cwplog.96c7f737>
+  <cwplog.9be3db08>after medical patch Act: first aid rules</cwplog.9be3db08>
+  <cwplog.a51bb414>after medical patch GiveTreatment: beds and surgery</cwplog.a51bb414>
+  <cwplog.ac16467b>after medical patch CheckObjectiveState: medical knowledge</cwplog.ac16467b>
+  <cwplog.be3e656f>medical patch GetPriority: rear-line care</cwplog.be3e656f>
+  <cwplog.ea838f5a>after medical patch GetPriority: first aid rules</cwplog.ea838f5a>
+  <cwplog.f1baf18b>after medical patch GiveTreatment: first aid rules</cwplog.f1baf18b>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwplog.1971d730>Can't find the module "[0]": its part of the merged patches doesn't run (was it renamed?)</cwplog.1971d730>
+  <cwplog.41eba698>beds and surgery</cwplog.41eba698>
+  <cwplog.ff771faa>medical patch</cwplog.ff771faa>
+  <!-- Medical/Patches/TreatPatches.cs -->
+  <cwplog.27397a9b>medical patch ApplyTreatment: Neurotrauma first aid</cwplog.27397a9b>
+  <cwplog.349cb51d>after medical patch ApplyTreatment: blood bank</cwplog.349cb51d>
+  <cwplog.4669b09b>medical patch ApplyTreatment: useless treatments</cwplog.4669b09b>
+  <cwplog.5568ae84>medical patch ApplyTreatment: medication record</cwplog.5568ae84>
+  <cwplog.6becbd92>after medical patch ApplyTreatment: blood type</cwplog.6becbd92>
+  <cwplog.76f1ea9f>medical patch ApplyTreatment: blood type</cwplog.76f1ea9f>
+  <cwplog.bda2a884>medical patch ApplyTreatment: blood bank</cwplog.bda2a884>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwplog.254ee4bb>Put-off treatment of [0]: [1] → [2] goes (rest layer, [3] points)</cwplog.254ee4bb>
+  <cwplog.7bbd77d7>deferred treatment</cwplog.7bbd77d7>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwplog.3c358b1a>[0]; [1] goes ([2] lives, skill [3])</cwplog.3c358b1a>
+  <cwplog.8f2abc08>[0] (health [1]%[2]) → plan: [3]</cwplog.8f2abc08>
+  <cwplog.cb7d4d1e>[0]: [1] (source: the plan)</cwplog.cb7d4d1e>
+  <cwplog.eee550bf>nobody treats [0]: [1] (source: the plan)</cwplog.eee550bf>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwplog.447890dd>, with a working health scanner</cwplog.447890dd>
+  <cwplog.b9bb2ca6>[0] starts a ward round: [1] to see ([2][3])[4] (work board)</cwplog.b9bb2ca6>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwplog.04f9b37b>another look before drawing blood: [0]</cwplog.04f9b37b>
+  <cwplog.7e105046>another look before drawing blood: the medic [0]</cwplog.7e105046>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwplog.697f393f>Emergency: [0] and no crewmate can give blood → borrowing a pack from the passenger [1] ([2])</cwplog.697f393f>
+  <cwplog.d06ce8b1> (tested when it's safe: [0])</cwplog.d06ce8b1>
+  <cwplog.dffd418b>[0] ([1]) needs blood and none aboard fits[2]</cwplog.dffd418b>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwplog.03ec64b6>[0] didn't get [1]'s blood type tested ([2]), again in [3] s</cwplog.03ec64b6>
+  <cwplog.162399f9>[0] drew blood from [1], who is gone since, the result can't be checked</cwplog.162399f9>
+  <cwplog.40ce83db>The blood drawing went wrong: [0] → blood bank off this round</cwplog.40ce83db>
+  <cwplog.6527b803>[0] tested [1]: [2] (remembered this round)</cwplog.6527b803>
+  <cwplog.6adbb47a>no blood pack appeared</cwplog.6adbb47a>
+  <cwplog.727af370>called to something more urgent</cwplog.727af370>
+  <cwplog.7906f91e>[0] used an empty blood pack on [1], [2] (was Neurotrauma changed?)</cwplog.7906f91e>
+  <cwplog.7df63268>[0] didn't draw blood from [1]: [2]</cwplog.7df63268>
+  <cwplog.cbca75bf>the medic went down</cwplog.cbca75bf>
+  <cwplog.df6dd1d4>blood loss only went from [0] to [1] (expected +[2])</cwplog.df6dd1d4>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwplog.3c59d35d>The blood [0] drew from [1] is marked [2] (Neurotrauma: whoever gets it gets the sepsis or the acid-base trouble too) → not counted in the blood bank, don't transfuse it. Known limit: it stacks with clean packs of the same type, bots giving first aid can't tell them apart and may use it; please take it out and keep it elsewhere or drop it</cwplog.3c59d35d>
+  <!-- Medical/Supplies/HealthScanner.Upkeep.cs -->
+  <cwplog.1aa02d52>no working charging dock aboard (none, or no power)</cwplog.1aa02d52>
+  <cwplog.406e2d39>[0] charging docks with [1]/[2] batteries → waiting for them to charge</cwplog.406e2d39>
+  <cwplog.4c655188>no other battery aboard</cwplog.4c655188>
+  <cwplog.5abe7376>No full battery aboard for [0] @ [1]: [2]; [3] (not mentioned again for 10 minutes)</cwplog.5abe7376>
+  <cwplog.d905660e>the fullest is [0] at [1]% @ [2]</cwplog.d905660e>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwplog.a50b1bbf>health scanner</cwplog.a50b1bbf>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwplog.17c7e0d9>making medicine</cwplog.17c7e0d9>
+  <!-- Medical/Supplies/MedicalCrafting.Collect.cs -->
+  <cwplog.0323d5a2>[0] didn't take out [1] (someone else took it, or it's out of reach)</cwplog.0323d5a2>
+  <cwplog.d38f1157>[0] can't carry any more, [1] stays in [2] (again in [3] s; first aid can't get it out of the machine)</cwplog.d38f1157>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwplog.27ce565c>[0]: [1] makes a batch of [2] (it holds up saving [3]; [4]; [5] lives)</cwplog.27ce565c>
+  <cwplog.691a3498>making medicine in a fight</cwplog.691a3498>
+  <cwplog.6c3fd306>making life-saving medicine</cwplog.6c3fd306>
+  <cwplog.7b56e35c>[0] takes [2] out of [1] ([3] is waiting for it)</cwplog.7b56e35c>
+  <cwplog.c6107433>a player used the fabricator within 10 s</cwplog.c6107433>
+  <cwplog.e22f23ab>Crisis medicine against the rules: [0] made [1] for [2] ([3])</cwplog.e22f23ab>
+  <cwplog.ef4f114b>whoever makes it is still busy saving someone or the sub</cwplog.ef4f114b>
+  <cwplog.f4eb7e01>nothing in the plan is held up by it</cwplog.f4eb7e01>
+  <cwplog.fc627692>time unknown</cwplog.fc627692>
+  <!-- Medical/Supplies/MedicalCrafting.Jobs.cs -->
+  <cwplog.25f59d18>was called to something more urgent for [0] s</cwplog.25f59d18>
+  <cwplog.3d1820a7>making</cwplog.3d1820a7>
+  <cwplog.4240d707>[0] didn't [1][2] ([3], again in [4] s)</cwplog.4240d707>
+  <cwplog.659609c1>taking apart</cwplog.659609c1>
+  <cwplog.76854f58> (for [0])</cwplog.76854f58>
+  <cwplog.d3f910f7>taking out</cwplog.d3f910f7>
+  <cwplog.ebc5a896>went down</cwplog.ebc5a896>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwplog.11a34bbf>no usable fabricator</cwplog.11a34bbf>
+  <cwplog.2e7cbbeb>missing [0] (wrong condition, or just taken)</cwplog.2e7cbbeb>
+  <cwplog.8044a021>, needed for the wounded</cwplog.8044a021>
+  <cwplog.9d209f83>Short of [0] ([1]/[2] aboard[3]), can't be made now: [4]</cwplog.9d209f83>
+  <cwplog.e4a80fd1>the medic can't take this now</cwplog.e4a80fd1>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwplog.3f1e6ae7>no item [0]</cwplog.3f1e6ae7>
+  <cwplog.50b08cd3>no deconstructor that takes it apart</cwplog.50b08cd3>
+  <cwplog.cd04c376>[0] scrapped [1] but there's no [2] (someone took it, or it doesn't give any) → none of this kind any more on this trip, [3] again in [4] s</cwplog.cd04c376>
+  <!-- Medical/Supplies/MedicalCrafting.SurgeryCraft.cs -->
+  <cwplog.afd22bdc>the surgery is missing [0] ([1]; not enough usable on either side aboard) → there's a recipe, handed to the making of medical supplies</cwplog.afd22bdc>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwplog.035475ac>[0] wasn't made (cancelled or the material was taken), again in [1] s</cwplog.035475ac>
+  <cwplog.113dbecb>making medical supplies</cwplog.113dbecb>
+  <cwplog.27500551>Made [0] [1] on this trip, yet only [2]/[3] are counted aboard (devices aren't used up; the missing ones may have left the sub or be outside) → no more on this trip</cwplog.27500551>
+  <cwplog.76f63099>[0] wasn't made ([1]), [2] again in [3] s</cwplog.76f63099>
+  <cwplog.c5105c91>cancelled or the material was taken</cwplog.c5105c91>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwplog.17278bb7>[0] was operating on [1] when [2], comes back to close the wound first</cwplog.17278bb7>
+  <cwplog.2ff75c5b>took too long to fetch [0]</cwplog.2ff75c5b>
+  <cwplog.d5e581f9>the instruments can't all be had ([0])</cwplog.d5e581f9>
+  <cwplog.f51223cc>not at the patient after walking [0] s</cwplog.f51223cc>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwplog.3d87be42>let go at once [0] times (a wall or floor between)</cwplog.3d87be42>
+  <cwplog.42d31e8d>took too long to reach the patient ([0] s)</cwplog.42d31e8d>
+  <cwplog.43a65b74>not safe at the bed ([0])</cwplog.43a65b74>
+  <cwplog.5ba23545>got worse on the way: [0]</cwplog.5ba23545>
+  <cwplog.65062acb>couldn't get hold of them [0] times</cwplog.65062acb>
+  <cwplog.6b9d88b1>couldn't be dragged into range</cwplog.6b9d88b1>
+  <cwplog.d37c38a5>[0] got [1] stuck at [2] ([3] px high), lets go and takes hold again from above or the ladder (time [4])</cwplog.d37c38a5>
+  <cwplog.e1bb8425>the patient stuck in a hatch [0] times</cwplog.e1bb8425>
+  <!-- Medical/Surgery/AIObjectiveWalkToBed.cs -->
+  <cwplog.0ad16a1c>can't get there ([0] times)</cwplog.0ad16a1c>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwplog.9d247b0f>Before operating, [0] puts [2] into [1] (in cardiac arrest; Neurotrauma allows no needle once they're open)</cwplog.9d247b0f>
+  <cwplog.baf005b0>; likely cause [0] [1] (approximate)</cwplog.baf005b0>
+  <cwplog.bb963a86>[0] operates on [1] during [2] ([3] is doing CPR): [4][5]; &lt;CareFixes cutinarrest&gt;</cwplog.bb963a86>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwplog.f6b5fc64>[0] stopped operating on [1]: [2] ([3]; [4] s of grace at the bed)</cwplog.f6b5fc64>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwplog.221ffa32>needs medical skill [0] and [1]</cwplog.221ffa32>
+  <cwplog.6f96f4c4>no surgery rules</cwplog.6f96f4c4>
+  <cwplog.99325fd6>[0]'s operation was left half done ([1]) → [2] closes the wound</cwplog.99325fd6>
+  <cwplog.ed79584a>[0]'s operation was left half done and nobody can close the wound ([1]) → calling for help on the radio</cwplog.ed79584a>
+  <!-- Medical/Surgery/Surgery.Consent.cs -->
+  <cwplog.01e7b798>, asked by [0]</cwplog.01e7b798>
+  <cwplog.3bbaae0e>, in private</cwplog.3bbaae0e>
+  <cwplog.72abe634>[0] doesn't want surgery: [1] (not asked again for [2] minutes)</cwplog.72abe634>
+  <cwplog.8119d189>Asking [0] about surgery: [1] (valid for [2] minutes[3])</cwplog.8119d189>
+  <cwplog.cc79c369>[0] agrees to surgery: [1] (within [2] minutes, this once)</cwplog.cc79c369>
+  <!-- Medical/Surgery/Surgery.Fetch.cs -->
+  <cwplog.12c79d09>no surgical kit on them</cwplog.12c79d09>
+  <cwplog.22e8a762>went for [0] [1] times and never came back with it</cwplog.22e8a762>
+  <cwplog.4dbd8da1>can't get [0] ([1])</cwplog.4dbd8da1>
+  <cwplog.53d66342>didn't get [0]</cwplog.53d66342>
+  <cwplog.58aae2cf>can't get [0] (changed [1] times)</cwplog.58aae2cf>
+  <cwplog.949db1ad>nothing else aboard</cwplog.949db1ad>
+  <cwplog.9a1af743> (one more)</cwplog.9a1af743>
+  <cwplog.b6d359fc>[0] still needs before operating on [1]: [2] (all at once; [3])</cwplog.b6d359fc>
+  <cwplog.dc990e68>; making room first: [0]</cwplog.dc990e68>
+  <cwplog.e16c0aad>[0] goes for [1] #[2] ([3][4][5])</cwplog.e16c0aad>
+  <cwplog.ed2325a1>[0] went for [1] #[2] and took another one (that one is in [3])</cwplog.ed2325a1>
+  <cwplog.f3ac2f10>surgical kit on them</cwplog.f3ac2f10>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwplog.0390954c>[0] ([1]) didn't give [2] (settings, power or another mod?) → not used for 10 minutes</cwplog.0390954c>
+  <cwplog.2f668a10>still not there after [0] s (expected [1] s)</cwplog.2f668a10>
+  <cwplog.4703b145>called to [0], puts down [1] first</cwplog.4703b145>
+  <cwplog.7df6f11c>[0] [1] (until off the ladder)</cwplog.7df6f11c>
+  <cwplog.b6961e71>puts down [0]: patients aren't dragged away from the bed</cwplog.b6961e71>
+  <cwplog.d041338b>is doing [0] (nothing to do with [1]), lets go of [2]</cwplog.d041338b>
+  <cwplog.da93f7e0>puts down [0]: nobody is dragged away during an operation</cwplog.da93f7e0>
+  <cwplog.e82eedf3>[0] left the bed's range ([1] px), dragging them back</cwplog.e82eedf3>
+  <!-- Medical/Surgery/Surgery.Laid.cs -->
+  <cwplog.7f744304>no free slot for [0], and nothing that can be put down</cwplog.7f744304>
+  <cwplog.e20880bc>instruments [0] needs were pushed out [1] times → no more swapping, they go beside [2]</cwplog.e20880bc>
+  <cwplog.f1a0721f>no room to carry the instruments (they pushed each other out [0] times)</cwplog.f1a0721f>
+  <cwplog.fd198626>[0] pushed out [2], still needed, when taking [1] → makes room and takes the surgical kit first from now on (&lt;CareFixes makeroom&gt;)</cwplog.fd198626>
+  <cwplog.fd3ab865>[0] has no free slot → puts [1] beside [2] and uses it from there (&lt;CareFixes makeroom&gt;)</cwplog.fd3ab865>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwplog.5a234d38>the medic is always busy with something else</cwplog.5a234d38>
+  <cwplog.af62e11b>Surgery is left to vanilla (the board's jobs are off, in shadow mode or vanilla's this round): [0] is down and no bot will arrange an operation</cwplog.af62e11b>
+  <cwplog.b34a906d>injury forecast about [0] s, first aid first</cwplog.b34a906d>
+  <cwplog.c2384eb1>the medic got an order</cwplog.c2384eb1>
+  <cwplog.d250a4be>[0] didn't operate on [1]: [2] (nothing cut yet)</cwplog.d250a4be>
+  <cwplog.e9fd4dce>the medic is gone</cwplog.e9fd4dce>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwplog.06fc0a00>[0], can't be stitched</cwplog.06fc0a00>
+  <cwplog.16f3e130>[0] gives up [2] on [1]: [3] had no effect [4] times</cwplog.16f3e130>
+  <cwplog.3e225c8f>[0] stops operating on [1]: [2], with a wound still open → waiting for someone to close it</cwplog.3e225c8f>
+  <cwplog.77aaedce> ✗ no effect ([0] → [1], time [2])</cwplog.77aaedce>
+  <cwplog.82d7bbd1>[0] didn't close it [1] times</cwplog.82d7bbd1>
+  <cwplog.876d0433>[0] breaks off operating on [1]: [2] → closes the open wound first ([3])</cwplog.876d0433>
+  <cwplog.87c01bfe>can't get to the patient's side</cwplog.87c01bfe>
+  <cwplog.ab240742>medical.xml has nothing about surgery</cwplog.ab240742>
+  <cwplog.ab894526>[0] gives up [2] on [1]: [3]</cwplog.ab894526>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwplog.292fc973> → all we can do is give blood and fluids</cwplog.292fc973>
+  <cwplog.6a71c705>[0] [1] needs surgery ([2]), but it can't be done: [3][4][5]</cwplog.6a71c705>
+  <cwplog.6c48b77f> | [0] said it on the radio</cwplog.6c48b77f>
+  <cwplog.8ddb857e> → treated on the spot first</cwplog.8ddb857e>
+  <!-- Medical/Surgery/Surgery.Players.cs -->
+  <cwplog.79d3acee>[0] isn't operated on: [1]</cwplog.79d3acee>
+  <!-- Medical/Surgery/Surgery.Promise.cs -->
+  <cwplog.b599fca1>[0] said "[1]"; [2] was at the bed for [3] s, it neither started nor said why</cwplog.b599fca1>
+  <!-- Medical/Surgery/Surgery.Room.cs -->
+  <cwplog.1b8f5f4c>[0] doesn't take [1]: it would push out [2], still needed ([3]; &lt;CareFixes makeroom&gt;)</cwplog.1b8f5f4c>
+  <cwplog.40a83a3a>puts [0] in a bag</cwplog.40a83a3a>
+  <cwplog.54f4b0a0>the instruments carried go beside the patient first</cwplog.54f4b0a0>
+  <cwplog.963c7bbe>puts [0] in the cabinet beside</cwplog.963c7bbe>
+  <cwplog.96bcfd80>puts [0] down (no room in bags or nearby cabinets)</cwplog.96bcfd80>
+  <cwplog.ce9949d1>nothing carried that can be put down</cwplog.ce9949d1>
+  <cwplog.f993202f>[0] makes room before taking the instruments: [1] (&lt;CareFixes makeroom&gt;)</cwplog.f993202f>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwplog.01d31251>[0] is hurt at the station and nobody has seen to them for [1] s: [2][3]</cwplog.01d31251>
+  <cwplog.14e81d17> (another reason now)</cwplog.14e81d17>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwplog.22d2bf1c>stops, isn't dragging [0] any more</cwplog.22d2bf1c>
+  <cwplog.754b8c11>didn't get [0] to the bed</cwplog.754b8c11>
+  <cwplog.9ac2814b>[0]: [1] ([2] s) → not again for [3] s</cwplog.9ac2814b>
+  <cwplog.e563b6fe>[0] didn't get to the bed</cwplog.e563b6fe>
+  <cwplog.f8af3e8e>[0] is at the bed but nobody can operate: [1]</cwplog.f8af3e8e>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwplog.0139068a>[0]: operations that can wait left out: [1] ([2], life-saving ones only: [3]; &lt;CareFixes urgentonly&gt;)</cwplog.0139068a>
+  <cwplog.26946f79>time limit about [0] s</cwplog.26946f79>
+  <cwplog.4ca38464>injury forecast about [0] s</cwplog.4ca38464>
+  <!-- Medical/Surgery/SurgeryJobs.Checks.cs -->
+  <cwplog.63714759>[0]'s wound is still open and the board's jobs are off (off, shadow mode or vanilla's this round) → nobody sent to close it, called for help on the radio ([1])</cwplog.63714759>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwplog.625e26ff>not urgent</cwplog.625e26ff>
+  <cwplog.7221dba0>Operate on [0] → [1] (skill [2] ≥ [3], [4] s away, [5]); someone stands by to close</cwplog.7221dba0>
+  <cwplog.78c8c43f>[0] lives</cwplog.78c8c43f>
+  <cwplog.d24d5a53>Operate on [0] → nobody can ([1])</cwplog.d24d5a53>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwplog.794be882>[0] has no cabinet bots can use for [1]</cwplog.794be882>
+  <cwplog.804235b0>[0] ([1]): [2] is empty and there's no usable [3] aboard</cwplog.804235b0>
+  <cwplog.8871b616>[0] has no cabinet with room for [1]</cwplog.8871b616>
+  <cwplog.b7f37c27>interrupted by something more urgent</cwplog.b7f37c27>
+  <cwplog.e34a69e9> (restocked with the surgery supplies)</cwplog.e34a69e9>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwplog.3c457446> → the medic should look at it, can go on working</cwplog.3c457446>
+  <cwplog.69a80f79> → no work, falls back for treatment</cwplog.69a80f79>
+  <cwplog.7dd57dca> ([0]) → the medic should look at it</cwplog.7dd57dca>
+  <cwplog.84ff44fc>[0]: [1] ([2]; vitality [3]%)[4][5]</cwplog.84ff44fc>
+  <cwplog.90fe5d99>, counts as first aid</cwplog.90fe5d99>
+  <!-- Medical/Triage/Triage.Round.cs -->
+  <cwplog.14854a9d>the switch is off</cwplog.14854a9d>
+  <cwplog.14f28103>woke up</cwplog.14f28103>
+  <cwplog.330a2400>nobody is on it</cwplog.330a2400>
+  <cwplog.3f1d4669>offline or spectating</cwplog.3f1d4669>
+  <cwplog.47cf972f>can't be saved any more</cwplog.47cf972f>
+  <cwplog.674142f5>Round clock: [0], everyone is down and [1] is saving them → the round doesn't end yet ([2] s more at most[3])</cwplog.674142f5>
+  <cwplog.7f9d6d59>vanilla's round clock stopped</cwplog.7f9d6d59>
+  <cwplog.a3c9fa91>the extra time is used up</cwplog.a3c9fa91>
+  <cwplog.a7bcfbea>; said in the chat only if it isn't extended again within [0] s</cwplog.a7bcfbea>
+  <cwplog.b81bd149>; if they go down again within [0] s and it isn't extended, the chat says the round ends</cwplog.b81bd149>
+  <cwplog.b9440de0>; extended again, not said in the chat any more</cwplog.b9440de0>
+  <cwplog.d62fb23c>; not said in the chat when it's extended again within [0] s of vanilla's clock</cwplog.d62fb23c>
+  <cwplog.eb5fbb15>Round clock: [0], not extended any more ([1]; [2] s in all; vanilla has [3] s left)[4]</cwplog.eb5fbb15>
+  <!-- Medical/Triage/Triage.RoundEnds.cs -->
+  <cwplog.09731e35>Round clock: [0] died (was about to say "[1]") → the chat says the round ends (vanilla has [2] s left)</cwplog.09731e35>
+  <cwplog.c2c7042a>Round clock: [0], not extended again within [1] s ([2]) → the chat says the round ends (vanilla has [3] s left)</cwplog.c2c7042a>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwplog.05ba8fa5>, judging by how vitality changed lately</cwplog.05ba8fa5>
+  <cwplog.2785e9d8>injury forecast</cwplog.2785e9d8>
+  <cwplog.a44892e1>[0]: [1][2] | [3] is on it</cwplog.a44892e1>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwplog.b79e75b6>Only [1] [0] left aboard, kept for the critical ones: [2]'s wound heals by itself and isn't critical, not used</cwplog.b79e75b6>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwplog.419725b6>the patient got worse (critical, down or failing vital signs)</cwplog.419725b6>
+  <cwplog.74a18111>hurt again, no trend yet</cwplog.74a18111>
+  <cwplog.a7c50dd0>no better for [0] s</cwplog.a7c50dd0>
+  <cwplog.a9442b8f>rising, [0] a minute</cwplog.a9442b8f>
+  <cwplog.b3a23ed3>at the limit [0]</cwplog.b3a23ed3>
+  <cwplog.ce1f7011>[0]: [1] → treated after all</cwplog.ce1f7011>
+  <cwplog.cfaa2b62>[0] [1] (watching, [2])</cwplog.cfaa2b62>
+  <cwplog.eb401cc6>at [1] within [0] s, or the patient won't last</cwplog.eb401cc6>
+  <!-- Medical/Watch/Watch.cs -->
+  <cwplog.f35e818a>watch before treating</cwplog.f35e818a>
+</infotexts>

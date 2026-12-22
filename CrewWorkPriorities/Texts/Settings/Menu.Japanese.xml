@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.3 (K1): the settings window's own strings, cwpmenu.*; [name]-style placeholders. Setting, tab, section and choice names live in Labels.* (K4). -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpmenu.button>CWP設定</cwpmenu.button>
+  <cwpmenu.title>CWP [version] 設定</cwpmenu.title>
+  <cwpmenu.search>検索</cwpmenu.search>
+  <cwpmenu.readonly>変更できるのはホストだけです。表示しているのはサーバーの現在の設定です</cwpmenu.readonly>
+  <cwpmenu.noserver>サーバーから応答がありません（CWP 2.22.3以降が動いていない可能性があります）</cwpmenu.noserver>
+  <cwpmenu.disabled>サーバーで設定ウィンドウがオフになっています</cwpmenu.disabled>
+  <cwpmenu.noowner>この専用サーバーにはオーナーがいないため、ウィンドウは閲覧専用です。サーバーコンソールの cwp_config を使うか、ファイルを編集してください</cwpmenu.noowner>
+  <cwpmenu.loading>サーバーから設定を読み込み中…</cwpmenu.loading>
+  <cwpmenu.bindfail>設定の同期を初期化できませんでした：[why]</cwpmenu.bindfail>
+  <cwpmenu.versions>サーバーのCWPは[server]、あなたのCWPは[mine]です</cwpmenu.versions>
+  <cwpmenu.apply>適用（[n]）</cwpmenu.apply>
+  <cwpmenu.waiting>サーバーの応答待ち…</cwpmenu.waiting>
+  <cwpmenu.discard>変更を破棄</cwpmenu.discard>
+  <cwpmenu.discardnote>閉じると、適用していない変更は破棄されます</cwpmenu.discardnote>
+  <cwpmenu.resetall>すべてリセット</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>すべての設定を初期値に戻します（settings.xml にある職務やキャラクターなどのリストはそのまま残ります。現在のファイルは settings.prev.xml として保存され、「前回の設定」で元に戻せます。現在の設定が変更なしのプリセットの場合は、以前のバックアップをそのまま残します）。よろしいですか？</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>初期値に戻す（「適用」を押すと有効になります）</cwpmenu.resetone>
+  <cwpmenu.retry>リトライ</cwpmenu.retry>
+  <cwpmenu.close>閉じる</cwpmenu.close>
+  <cwpmenu.confirm.title>CWP設定</cwpmenu.confirm.title>
+  <cwpmenu.preset>プリセット：[name]</cwpmenu.preset>
+  <cwpmenu.modified>（変更あり）</cwpmenu.modified>
+  <cwpmenu.presets>プリセット</cwpmenu.presets>
+  <cwpmenu.preset.pick>プリセット…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>プリセットを適用</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>（なし）</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>バニラ</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>バランス</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>完全自動</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>前回の設定</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>「[name]」を適用すると現在の設定が置き換わります。古いファイルは settings.prev.xml として保存されます（変更なしのプリセットの場合は、以前のバックアップをそのまま残します）。[what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>CWPの作業はすぐに止まります。次のラウンドからCWPの動作パッチはすべて外れ、ボットはバニラのボットになります。他のMODのアイテム定義に対するCWPの修正は残り、他のMOD用のアダプターも接続されたまま何もしません（完全になくなるのはゲームを再起動したときだけです）。</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>CWPの初期設定です。</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>「バランス」に加えて：制圧した敵艦や、乗組員が入ったことのある近くの難破船と遺跡から物資を回収し（潜水服を着たボットが泳いで行きます）、モンスターの警報で戦闘装備に着替えます。</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>前回の設定ファイルに入れ替えます。現在の設定が「前回の設定」になります。</cwpmenu.prev.what>
+  <cwpmenu.nextround>次のラウンドから有効</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>再起動後に有効</cwpmenu.nextlaunch>
+  <cwpmenu.stale>他の人が設定を変更したため、読み込み直しました。もう一度適用してください</cwpmenu.stale>
+  <cwpmenu.elements>この種類は settings.xml で編集してください</cwpmenu.elements>
+  <cwpmenu.section.root>基本</cwpmenu.section.root>
+  <cwpmenu.advanced.note>ここにあるのは、2.23で扱いを決めるまで残す復元スイッチと、ホスト用の管理設定です。復元スイッチをオフにすると、以前のCWPのやり方に戻ります。</cwpmenu.advanced.note>
+  <cwpmenu.empty>このタブに設定はありません。</cwpmenu.empty>
+  <cwpmenu.nomatch>一致する設定はありません。</cwpmenu.nomatch>
+  <cwpmenu.more>ほか[n]件。検索条件を絞ってください。</cwpmenu.more>
+  <cwpmenu.tip.range>範囲 [min]～[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>初期値 [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>初期値と異なる設定：[n]件（オレンジ色で表示）</cwpmenu.overrides>
+  <cwpmenu.lastwrite>最後の適用</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>まだ何も適用していません。</cwpmenu.nowrite>
+  <cwpmenu.done>適用しました。</cwpmenu.done>
+  <cwpmenu.notdone>何も書き込まれませんでした。</cwpmenu.notdone>
+  <cwpmenu.rejected>適用されなかったもの：[list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>送信できませんでした：[why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>この適用にサーバーから応答がありません（CWP 2.22.3以降が動いていない可能性があります）</cwpmenu.noresult>
+  <!-- 2.22.3 review (client-1): results, refused-key reasons and bind failures in the player's language. -->
+  <cwpmenu.result.changed>[n]件の設定を変更しました。</cwpmenu.result.changed>
+  <cwpmenu.result.nochange>変更はありません（現在と同じ）。</cwpmenu.result.nochange>
+  <cwpmenu.result.reset>[n]件の設定を初期値に戻しました。</cwpmenu.result.reset>
+  <cwpmenu.result.preset>プリセット「[name]」を適用しました（[n]件変更）。</cwpmenu.result.preset>
+  <cwpmenu.result.prev>前回の設定に入れ替えました（[n]件変更）。</cwpmenu.result.prev>
+  <cwpmenu.result.notowner>設定を変更できるのはホストだけです。</cwpmenu.result.notowner>
+  <cwpmenu.result.malformed>サーバーがこのリクエストを読み取れませんでした（あなたとサーバーでCWPのバージョンが違いませんか？）</cwpmenu.result.malformed>
+  <cwpmenu.result.badfile>settings.xml を読み取れなかったため、何も書き込みませんでした。先に修正するか削除してください。</cwpmenu.result.badfile>
+  <cwpmenu.result.nothing>適用された設定はありません。</cwpmenu.result.nothing>
+  <cwpmenu.result.nofile>ユーザー設定ファイルがまだないため、リセットするものがありません。</cwpmenu.result.nofile>
+  <cwpmenu.result.noreset>あなたの設定ファイルに、該当する設定はありません。</cwpmenu.result.noreset>
+  <cwpmenu.result.prevfail>入れ替えられる前回の設定がありません（settings.prev.xml がないか、読み取れません）。</cwpmenu.result.prevfail>
+  <cwpmenu.result.previo>入れ替えませんでした。ファイルの読み取りか書き込みに失敗しました（理由はコンソールにあります）。settings.xml はそのままです。</cwpmenu.result.previo>
+  <cwpmenu.result.badpreset>不明なプリセット「[name]」。</cwpmenu.result.badpreset>
+  <cwpmenu.result.presetmissing>プリセットファイル Presets/[name].xml を読み取れませんでした（MODのファイルが欠けていませんか？）</cwpmenu.result.presetmissing>
+  <cwpmenu.result.saved>古いファイルを settings.prev.xml として保存しました。</cwpmenu.result.saved>
+  <cwpmenu.result.keptprev>settings.prev.xml はそのまま残しました（ファイルに変更がなかったか、変更なしのプリセットでした）。</cwpmenu.result.keptprev>
+  <cwpmenu.result.reloadfail>再読み込みに失敗したため、以前の設定を使い続けます（コンソールを確認してください）。</cwpmenu.result.reloadfail>
+  <cwpmenu.result.fileoff>priorities.xml で usersettings="false" になっているため、settings.xml は読み込まれていません。</cwpmenu.result.fileoff>
+  <cwpmenu.why.control>制御文字が含まれています</cwpmenu.why.control>
+  <cwpmenu.why.bool>true か false を指定してください</cwpmenu.why.bool>
+  <cwpmenu.why.number>数値を指定してください</cwpmenu.why.number>
+  <cwpmenu.why.range>範囲外です（[range]）</cwpmenu.why.range>
+  <cwpmenu.why.choice>使える値：[list]</cwpmenu.why.choice>
+  <cwpmenu.why.words>不明：[list]（使える値：[choices]）</cwpmenu.why.words>
+  <cwpmenu.why.unknown>不明な設定です</cwpmenu.why.unknown>
+  <cwpmenu.why.shippedonly>MOD付属の priorities.xml からのみ読み込まれます</cwpmenu.why.shippedonly>
+  <cwpmenu.bind.noclient>未接続</cwpmenu.bind.noclient>
+  <cwpmenu.bind.nonetworking>LuaCsにネットワークサービスがありません</cwpmenu.bind.nonetworking>
+  <cwpmenu.bind.noreceive>LuaCsのネットワーク機能に、メッセージを受信するメソッドがありません</cwpmenu.bind.noreceive>
+  <cwpmenu.bind.nostart>LuaCsのネットワーク機能に、メッセージを作成するメソッドがありません</cwpmenu.bind.nostart>
+  <cwpmenu.bind.nosend>LuaCsのネットワーク機能に、メッセージを送信するメソッドがありません</cwpmenu.bind.nosend>
+  <cwpmenu.bind.exception>初期化に失敗しました：[why]</cwpmenu.bind.exception>
+  <cwpmenu.choices.note>ここはあなたが決める項目です。初期値ではすべて以前のままです。買い物：!buy と入力した人のお金から先に使い、足りない分は乗組員の銀行口座から出します。毎回確認します。手術：事前に確認される方が安心ですが、返事がなければ手術は行わず、けがが悪化することがあります。配線：手間は省けますが、電線はまっすぐ引かれ、対象は電線が1本もない機器だけです。</cwpmenu.choices.note>
+  <cwpmenu.language.auto>自動（ゲームの言語：[name]）</cwpmenu.language.auto>
+  <cwpmenu.language.note>あなただけの設定です。すぐに反映されます</cwpmenu.language.note>
+  <cwpmenu.language.tip>このウィンドウ、乗組員があなたに話すセリフ、このPCのF3コンソールとログファイルにこの言語を使います。CWPのウィンドウがないプレイヤーは、チャットで !lang と入力できます。</cwpmenu.language.tip>
+  <cwpmenu.cabinet>開いている、またはそばにあるキャビネット</cwpmenu.cabinet>
+  <cwpmenu.cabinet.set>これ用にする</cwpmenu.cabinet.set>
+  <cwpmenu.cabinet.what>何用？</cwpmenu.cabinet.what>
+  <cwpmenu.cabinet.forget>指定をやめる</cwpmenu.cabinet.forget>
+  <cwpmenu.cabinet.list>指定済み</cwpmenu.cabinet.list>
+  <cwpmenu.cabinet.wrong>場所違い</cwpmenu.cabinet.wrong>
+  <cwpmenu.cabinet.chat>すぐに反映され、答えはチャットに出ます。複数の種類は次のように入力：!cabinet weapons ammo</cwpmenu.cabinet.chat>
+  <cwpmenu.cabinet.now>すぐに反映されます。「適用」は不要です。</cwpmenu.cabinet.now>
+</infotexts>

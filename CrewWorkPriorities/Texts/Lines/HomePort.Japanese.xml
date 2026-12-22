@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P1 home loop: the rest, the watch). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.home.rest>ここでの仕事は全部片付きました。休んでいるので、用があれば呼んでください。</cwpline.home.rest>
+  <cwpline.home.watch>艦に残って当直をします。用があれば呼んでください。</cwpline.home.watch>
+  <cwpline.home.backaboard>艦にまだ手つかずの仕事がある。先に戻るよ。</cwpline.home.backaboard>
+</infotexts>

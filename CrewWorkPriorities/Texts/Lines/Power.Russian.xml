@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: PowerFeed and the battery charge jobs, K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.power.fix>[load] без питания, иду чинить: [blocker].</cwpline.power.fix>
+  <cwpline.power.relay>[load] без питания, потому что [relay] в положении «выкл.». Включить?</cwpline.power.relay>
+  <cwpline.power.battery>Батареи заряжены на [percent]%, прибавлю зарядку.</cwpline.power.battery>
+</infotexts>

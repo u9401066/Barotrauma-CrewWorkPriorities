@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwplog.3f9876ee>can't start (output slot full?)</cwplog.3f9876ee>
+  <cwplog.5a542bda>the fabricator is out of reach</cwplog.5a542bda>
+  <cwplog.b0b82bb2>wrong materials</cwplog.b0b82bb2>
+  <cwplog.d21ab6bb>the fabricator is broken</cwplog.d21ab6bb>
+  <cwplog.ee245f08>the output slot is full</cwplog.ee245f08>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwplog.1b0259ed>[0]: [2] has sat in the output of [1] for [3] s and blocks what has to be made → taken out and put away</cwplog.1b0259ed>
+  <cwplog.2262ea08>takes out [0], put into a cabinet in a moment</cwplog.2262ea08>
+  <cwplog.8d5a828d>didn't take out [0] ([1])</cwplog.8d5a828d>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwplog.20e0077a>fabrication management</cwplog.20e0077a>
+  <!-- Work/Loadout/Loadout.Counting.cs -->
+  <cwplog.5d8eeaf1>[0] (diving gear)</cwplog.5d8eeaf1>
+  <cwplog.6ad6f7f4>[0] missing</cwplog.6ad6f7f4>
+  <cwplog.702150b7>[0] worn</cwplog.702150b7>
+  <cwplog.c55de5b1>[0] (taken by: [1])</cwplog.c55de5b1>
+  <cwplog.f3bb86e7>[0] (doesn't apply)</cwplog.f3bb86e7>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwplog.57721fbe>No usable [0] aboard (that nobody carries) → not looking for it, taken as soon as there is one</cwplog.57721fbe>
+  <cwplog.6ad99704>Short of supplies: [0] [1], [2] have none yet → those who have it take no more for now</cwplog.6ad99704>
+  <cwplog.710169cc>only [0] left aboard</cwplog.710169cc>
+  <cwplog.97e5e161>none left aboard (please restock)</cwplog.97e5e161>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwplog.342407cf>[0] didn't change [1] (wearing [2])[3]</cwplog.342407cf>
+  <cwplog.aa8d384c>, put back</cwplog.aa8d384c>
+  <cwplog.ffcc8501>[0] can't change into [1] ([2])[3]</cwplog.ffcc8501>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwplog.f286cda5>[0] can't put on [1] ([2]), again in 60 s</cwplog.f286cda5>
+  <!-- Work/Priorities/PriorityRules.cs -->
+  <cwplog.7e979c05>core priorities</cwplog.7e979c05>
+  <cwplog.c6f6bb0b>[0]: [1] s and still not back aboard → fights where it is</cwplog.c6f6bb0b>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwplog.c9896718>[0]: twice couldn't get to the leak in [1] → not sent there for [2] minutes, does something else</cwplog.c9896718>
+  <!-- Work/Scheduling/TaskSpawner.cs -->
+  <cwplog.5b2bf983>[0]: [1] is the same kind of work as [2] higher up, the game allows one per bot, left out</cwplog.5b2bf983>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwplog.aca5dff6>the free fabricators can't do it (output full, recipe or skill)</cwplog.aca5dff6>
+  <cwplog.ebaa75ed>the fabricators are busy or used by a player</cwplog.ebaa75ed>
+  <!-- Work/StockTargets/StockTargets.cs -->
+  <cwplog.233e695b>automatic crafting is off</cwplog.233e695b>
+  <cwplog.5d3c1c46>the station's spares are all taken, or just failed</cwplog.5d3c1c46>
+  <cwplog.7016c747>the work board takes no home jobs now</cwplog.7016c747>
+  <cwplog.b7d242c9>not in the state for work in port</cwplog.b7d242c9>
+  <cwplog.db48ce40>what lies about is all taken, reserved, or just failed</cwplog.db48ce40>
+  <cwplog.f401a8bf>could be made, but no crafting was planned</cwplog.f401a8bf>
+</infotexts>

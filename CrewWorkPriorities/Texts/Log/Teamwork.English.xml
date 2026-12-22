@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwplog.f1e4a7f7>[0]: [1] [2] ([3]) → [4] brings [5] (work board)</cwplog.f1e4a7f7>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwplog.36a36c99>Taking over: [0] is repairing [1] → [2] takes over (work board)</cwplog.36a36c99>
+  <cwplog.6f6a5300>Clearing the way: [0] is stuck in [1] and can't move [2] alone → [3] comes to move it (work board)</cwplog.6f6a5300>
+  <cwplog.a7ae4757>Medical supplies: [0] [1], still goes for [2] (for [3]; nobody else would be faster)</cwplog.a7ae4757>
+  <!-- Teamwork/Assistance/Teamwork.Runners.cs -->
+  <cwplog.0350a57c>is operating</cwplog.0350a57c>
+  <cwplog.3904307a>has an operation or stitches to do</cwplog.3904307a>
+  <cwplog.482d03c3>is a medic and patients are waiting too</cwplog.482d03c3>
+  <cwplog.5daa66a6>is the surgeon a patient is waiting for</cwplog.5daa66a6>
+  <cwplog.e1d8c6a7>is treating someone</cwplog.e1d8c6a7>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwplog.1f15ee6a>Bringing back the wounded: [0] put down [1] ([2])</cwplog.1f15ee6a>
+  <cwplog.f4646705>Bringing back the wounded was marked done, but [0] is still where they were ([1]) and wasn't dragged there</cwplog.f4646705>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwplog.568b830d>take over repairing [0]</cwplog.568b830d>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwplog.7677d53d>the helper can't move</cwplog.7677d53d>
+  <cwplog.8a3b2b74>not finished (called to something more urgent, or can't do it)</cwplog.8a3b2b74>
+  <cwplog.df243ca5>done ([0])</cwplog.df243ca5>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwplog.9233ecb4>[0] didn't bring [1] to [2] ([3])</cwplog.9233ecb4>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwplog.4646dfe0>[0] didn't bring [1] to [2]</cwplog.4646dfe0>
+  <cwplog.a489edb9>borrowing</cwplog.a489edb9>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwplog.4ccdb13f>[0] couldn't say it, trying again later</cwplog.4ccdb13f>
+  <cwplog.635ea3dc>[0] ([1] people in there) (by: sub alert)</cwplog.635ea3dc>
+  <cwplog.8c4d7adf> → radio: [0] ([1]) (by: sub alert)</cwplog.8c4d7adf>
+  <cwplog.b92c00f6>nobody can use a radio, trying again later</cwplog.b92c00f6>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwplog.2b2e983d> | called back to the sub</cwplog.2b2e983d>
+  <cwplog.55dc87a7>nobody can use a radio</cwplog.55dc87a7>
+  <cwplog.585b73ba> s ago told [1] that someone was on the way; they are still down and nobody's job points to them (stableline)</cwplog.585b73ba>
+  <cwplog.e88ce4fe> → [0]: [1] is stable, they went down or are critical → not said to have "settled down", says [2] is on the way (stableline)</cwplog.e88ce4fe>
+</infotexts>

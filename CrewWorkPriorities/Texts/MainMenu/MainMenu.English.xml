@@ -1471,10 +1471,8 @@
   <Crew_x0020_Work_x0020_Priorities.speech.ownlines.Tooltip>Vanilla's "can't treat" line counts per patient, and a medic's own lines aren't muted by others.\nspeech.ownlines　shipped true</Crew_x0020_Work_x0020_Priorities.speech.ownlines.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.speech.quiethold.DisplayName>Noise line hold (s)</Crew_x0020_Work_x0020_Priorities.speech.quiethold.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.speech.quiethold.Tooltip>speech.quiethold　range 1–3600　shipped 45</Crew_x0020_Work_x0020_Priorities.speech.quiethold.Tooltip>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.DisplayName>Line language</Crew_x0020_Work_x0020_Priorities.speech.language.DisplayName>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.Tooltip>speech.language　shipped auto</Crew_x0020_Work_x0020_Priorities.speech.language.Tooltip>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.auto.DisplayName>Auto</Crew_x0020_Work_x0020_Priorities.speech.language.auto.DisplayName>
-  <Crew_x0020_Work_x0020_Priorities.speech.language.english.DisplayName>English</Crew_x0020_Work_x0020_Priorities.speech.language.english.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.speech.perplayer.DisplayName>Each player in their own language</Crew_x0020_Work_x0020_Priorities.speech.perplayer.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.speech.perplayer.Tooltip>Every player reads the crew's lines in the language they chose, or their game's. Off: everyone reads them in the server's language.\nspeech.perplayer　shipped true</Crew_x0020_Work_x0020_Priorities.speech.perplayer.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.Category.comms.Audit.DisplayName>Comms › Audit</Crew_x0020_Work_x0020_Priorities.Category.comms.Audit.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.audit.enabled.DisplayName>Enabled</Crew_x0020_Work_x0020_Priorities.audit.enabled.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.audit.enabled.Tooltip>The audit records anomalies and prints a round report.\naudit.enabled　shipped true</Crew_x0020_Work_x0020_Priorities.audit.enabled.Tooltip>

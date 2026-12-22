@@ -79,8 +79,8 @@ namespace CrewWorkPriorities
             {
                 speaker = Speech.Anyone(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
                 text = stationHasOne
-                    ? $"哨站{room}氧氣只剩 {oxygen:0}%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！"
-                    : $"哨站{room}氧氣只剩 {oxygen:0}%，哨站沒有供氧的機器，大家回船上或戴面罩！";
+                    ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！")
+                    : PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，哨站沒有供氧的機器，大家回船上或戴面罩！");
             }
             else
             {
@@ -89,15 +89,15 @@ namespace CrewWorkPriorities
                 if (TripOf(machine) is Job job)
                 {
                     speaker = job.Bot;
-                    text = $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，我去換氧氣瓶！";
+                    text = PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，我去換氧氣瓶！");
                 }
                 else
                 {
                     speaker = Speech.Anyone(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
-                    text = !Settings.Station ? $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}（設定不管哨站的機器），大家回船上或戴面罩！"
-                        : !AnySpare(machine, level, DrawNeed.Critical, now) ? $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有氧氣瓶了，大家回船上或戴面罩！"
-                        : machine.Note == NoHandNote ? $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有人有空去換氧氣瓶，請派人去換或解除命令，大家先回船上或戴面罩！"
-                        : $"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，供氧跟不上，大家先回船上或戴面罩！";
+                    text = !Settings.Station ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}（設定不管哨站的機器），大家回船上或戴面罩！")
+                        : !AnySpare(machine, level, DrawNeed.Critical, now) ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有氧氣瓶了，大家回船上或戴面罩！")
+                        : machine.Note == NoHandNote ? PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，沒有人有空去換氧氣瓶，請派人去換或解除命令，大家先回船上或戴面罩！")
+                        : PhraseBook.Text($"哨站{room}氧氣只剩 {oxygen:0}%，{machine.Item.Name}{state}，供氧跟不上，大家先回船上或戴面罩！");
                 }
             }
             Log(HomePlace.Station, $"{room} 氧氣 {oxygen:0}%（{people} 人在最差的那間）：{text}", Color.Orange);

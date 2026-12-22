@@ -1910,8 +1910,10 @@
     玩家命令一定立刻照辦、一定回話，只有回話帶性格；說不出來就用原版的回答，不會沉默。原版的性格特質只讀不寫（存檔不變）。
     舊做法：<Minds strength="0" orders="vanilla">。
 
-  說話語言（<Speech language>）：language="auto"（預設）：2.21 新台詞跟遊戲語言（英文、繁中、簡中三份都有），舊台詞仍是繁中。
-    舊做法：language="Traditional Chinese"。
+  語言：每個玩家選自己的語言（設定視窗最上面的 Language / 語言，或聊天打 !lang 日本語、!語言 英文、!lang auto），預設跟他的遊戲語言。
+    選了馬上生效，不用按套用：設定視窗、船員對他說的話，和他電腦上的 F3 與紀錄檔。別人不受影響，也不用是房主。
+    有哪些語言看 Texts/Languages.xml；某句沒有譯文就用英文。選擇存在 ModConfigs/CrewWorkPriorities/language.txt；
+    伺服器把玩家的選擇記在同一個資料夾的 player-languages.txt。舊做法：<Speech perplayer="false">。
 
   CPR 跑腿（g2，<Resuscitation runner fetchwithin callwait>）：只有一個人在救心肺停止的人時，不再停下 CPR 去櫃子拿腎上腺素；
     請有空的隊友送來（隊友身上有就直接拿，戰鬥中也可以），跑腿比自己去慢很多或沒人能跑時，近的自己去、遠的先 CPR 並用無線電請人送，
@@ -4184,10 +4186,11 @@
   <!-- 對話：level off/quiet/normal/chatty；mute 可關掉整個主題（例如 mute="tidy,outfit"）；log 把說出的話也寫進主控台 -->
   <!-- ownlines（2.20.7，預設 true）：原版「無法為 X 治療」每個病人各自算 crewhold（原版的識別碼不含名字，說過一次全船 2 分鐘對誰都不再說）；
        醫官自己的「我得找到 …（給 X）」不會因為別的 bot 剛說過就被靜音（上一局機械先說了，醫官對同一個病人的那句就被吃掉）。false：照舊全船一起算
-       language（2.21.0，預設 auto）：2.21 新台詞（工作板、性格、燃料留守…）用的語言：auto 跟遊戲的語言，或 English、Traditional Chinese、Simplified Chinese；
-         某句在那個語言沒有時用繁體中文。2.20 以前的台詞仍是繁體中文。"Traditional Chinese"：全部繁體中文（2.20.7 的做法）。
+       perplayer（2.24.0，預設 true）：每個玩家看到的台詞用他自己的語言：他在設定視窗最上面的 Language / 語言 選的（或在聊天打 !lang），
+         沒選就跟他的遊戲語言。false：全部人都用伺服器遊戲的語言（2.23 的做法）。
+         以前的 language="…" 已移除：語言是每個玩家自己的選擇，不在這個檔裡；你以前寫的值會自動變成你的選擇（一次）。
          mute="mind" 只關掉性格的閒話（拒絕、自願、求掩護…），對玩家命令的回話不會被關掉；mute="board" 關掉「人手不足」那句。 -->
-  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" ownlines="true" language="auto" />
+  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" ownlines="true" perplayer="true" />
   <!-- NPC 心智（2.21.0）：每個 bot 依原版的性格特質（專業、放鬆、粗魯、強硬、諧星、大舌頭、膽小、瘋狂）出價、拒絕、自願、要求掩護，回答玩家命令時也帶性格。
        strength：性格強度 0-1（0 = 完全中性，等於沒有心智）；實際強度再乘「人少」係數：bot 越少越溫和（3 個 bot ×0.4，預設 0.5 → 0.2，幾乎不會拒絕，
          性格主要表現在台詞、誰先去求醫／穿潛水衣、誰自願；6 個以上 ×1）。refuse：可不可以拒絕（只在有別人能做、不是人命或有時限的船況、

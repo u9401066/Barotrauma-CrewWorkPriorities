@@ -141,6 +141,7 @@ namespace CrewWorkPriorities
                     var flags = BindingFlags.Static | BindingFlags.NonPublic;
                     m.Invoke(networking, new object[] { SettingsWire.Get, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnSettingsGet), flags)) });
                     m.Invoke(networking, new object[] { SettingsWire.Set, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnSettingsSet), flags)) });
+                    m.Invoke(networking, new object[] { SettingsWire.Language, Delegate.CreateDelegate(p[1].ParameterType, typeof(Compat).GetMethod(nameof(OnLanguage), flags)) });
                     return null;
                 }
                 return "找不到 Receive(string, (IReadMessage, Client) 委派)";
@@ -179,6 +180,23 @@ namespace CrewWorkPriorities
                 Answer(sub, now);
             }
             catch (Exception e) { ModLog.Error("Compat.OnSettingsGet", e); }
+        }
+
+        /// <summary>2.24.0: a player's client says which language he reads (App/Wiring.cs: PlayerLanguages.FromClient).</summary>
+        internal static Action<Client, string> LanguageTold;
+
+        /// <summary>The receive of cwp.lang.</summary>
+        private static void OnLanguage(IReadMessage message, Client client)
+        {
+            try { if (client != null) { LanguageTold?.Invoke(client, ReadText(message)); } }
+            catch (Exception e) { ModLog.Error("Compat.OnLanguage", e); }
+        }
+
+        /// <summary>Tells a player's client the language he chose in the chat; only to one that told us its own (it has CWP).</summary>
+        internal static void SendLanguage(Client client, string word)
+        {
+            try { Send(client, SettingsWire.Language, word, ""); }
+            catch (Exception e) { ModLog.Error("Compat.SendLanguage", e); }
         }
 
         /// <summary>A get's answer: the full state to that client (its first contact, or it asked again).</summary>

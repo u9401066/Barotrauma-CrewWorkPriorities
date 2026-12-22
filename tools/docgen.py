@@ -36,6 +36,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I leaves the script's folder out
+import f3tags  # noqa: E402
 import mainmenu  # noqa: E402
 
 SHARED = 'CrewWorkPriorities/CSharp/Shared'
@@ -482,7 +483,8 @@ def tags_doc(repo):
     out = [HEADER, '# F3 console tags / F3 主控台標籤\n\n',
            'Every `[CWP <tag>]` CWP prints, by the log area `cwp_log <area> key|detail|off` and `<Logging detail>` open '
            '(`Foundation/Diagnostics/LogAreas.cs`). **Key** tags print by default; the others are detail lines of their area '
-           '(every line also goes to the log file). 每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出。\n\n',
+           '(every line also goes to the log file). The lines follow the player\'s language, the tags stay as they are. '
+           '每個 `[CWP 標籤]` 屬於哪一區、預設是否顯示、在哪些檔案印出；內容跟著玩家的語言，標籤不變。\n\n',
            f'{len(every)} tags; key tags: ' + ', '.join(f'`{k}`' for k in sorted(keys)) + '.\n\n',
            'Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): ' +
            (', '.join(f'`{t}`' for t in titles) if titles else 'none listed') + '.\n']
@@ -491,10 +493,10 @@ def tags_doc(repo):
         area = areas.get(tag, 'Other')
         if area != current:
             current = area
-            out.append(f'\n## {area}\n\n| Tag | Key | Printed in |\n| --- | --- | --- |\n')
+            out.append(f'\n## {area}\n\n| Tag | In English | Key | Printed in |\n| --- | --- | --- | --- |\n')
         files = sorted(where.get(tag, ()))
         shown = ', '.join(f'`{f}`' for f in files[:4]) + (f' and {len(files) - 4} more' if len(files) > 4 else '')
-        out.append(f'| `[CWP {tag}]` | {"key" if tag in keys else ""} | {shown or "no literal (printed through a variable)"} |\n')
+        out.append(f'| `[CWP {tag}]` | {f3tags.ENGLISH.get(tag, "")} | {"key" if tag in keys else ""} | {shown or "no literal (printed through a variable)"} |\n')
     out.append('\n`[CWP RESULT]` is the round\'s last line (pure ASCII, Report area, key). Fields `tools/digest.py` reads '
                'besides exc/inv: ' + (', '.join(f'`{f}`' for f in fields) if fields else 'none listed') + '.\n')
     return ''.join(out), problems
