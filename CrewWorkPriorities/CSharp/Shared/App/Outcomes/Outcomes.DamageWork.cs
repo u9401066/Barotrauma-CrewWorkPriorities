@@ -18,6 +18,7 @@ namespace CrewWorkPriorities
             Audit.Report("給藥", DoseRoundLine);
             Audit.Report("哨站", StationRoundLine);
             Audit.Report("戰鬥協助", CombatAssistRoundLine);
+            Audit.Report("攻防", Gunnery.FightRoundLine); // 2.25.2
         }
 
         /// <summary>

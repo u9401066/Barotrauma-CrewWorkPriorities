@@ -166,7 +166,9 @@ namespace CrewWorkPriorities
                         return MaySealAt(bot, gap) ? null : "哨站不給焊";
                     }
                     if (WeldReach.Holds(gap)) { return "要從外面焊"; }
-                    return TaskSpawner.LeakDenied(bot, gap) ?? (!gap.IsRoomToRoom && StayInside.Holds is string stay ? stay : null);
+                    // 2.25.2 (fightback): sealing from inside goes on under fire: nobody leaves the ship for it (the welder who would
+                    // drift out is turned back by StayInside.WeldPostfix), and the seal guard lets a room being hit wait.
+                    return TaskSpawner.LeakDenied(bot, gap) ?? (!Fixes.FightBack.On && !gap.IsRoomToRoom && StayInside.Holds is string stay ? stay : null);
                 case Item item when item.GetComponent<Pump>() != null:
                     // Ref R3: vanilla's AIObjectiveOperateItem.GetPriority is 0 for an item in another sub (non-order).
                     return item.Submarine != bot.Submarine ? "泵浦在另一艘船上" : null;
@@ -267,8 +269,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A device job's lives per person aboard (§4.2 DeviceLives[ThreatKind]): meltdown, power, a broken pump, else the generic.</summary>
-        private static float DeviceLivesOf(Job job, Item item, Weights w) => job.Kind switch
+        /// <summary>A device job's lives per person aboard (§4.2 DeviceLives[ThreatKind]): what a fighting gun's power hangs on (2.25.2), meltdown, power, a broken pump, else the generic.</summary>
+        private static float DeviceLivesOf(Job job, Item item, Weights w) => PowerFeed.CutsGun(item) ? PowerFeed.GunShare : job.Kind switch
         {
             DamageControl.ThreatKind.Meltdown => w.DeviceLivesMeltdown,
             DamageControl.ThreatKind.Power => w.DeviceLivesPower,

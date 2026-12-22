@@ -188,6 +188,7 @@ namespace CrewWorkPriorities
             // 2.22.0 (M1): what the ship's ledger copies (DamageControl.Ledger.cs).
             airSeconds.Clear();
             floodSpace = floodRate = 0f;
+            ResetAttack();
             ClocksAt = double.NaN;
         }
 
@@ -239,6 +240,9 @@ namespace CrewWorkPriorities
             floodRate = rate;
             float budget = SinkBudget(volumeAll, waterDry);
             BuoyancyClock = budget <= 0f ? 0f : FillSeconds(budget, 0f, dryRate + TankSinkRate(dryRate, tankRate, tankRoom, budget));
+            // 2.25.2: the balance under fire reads the same stocks (DamageControl.Attack.cs).
+            heavyBudget = budget;
+            tankInflow = TankSinkRate(dryRate, tankRate, tankRoom, budget);
             var sub = Submarine.MainSub;
             CrushClock = float.PositiveInfinity;
             if (budget <= 0f && sub != null && Barotrauma.Level.Loaded != null && sub.Velocity.Y < -0.05f)
@@ -248,6 +252,7 @@ namespace CrewWorkPriorities
             }
             UpdatePower(now, pumps);
             UpdateAir(all, now);
+            TrackAttack(breaches, now);
             ClocksAt = now;
         }
 

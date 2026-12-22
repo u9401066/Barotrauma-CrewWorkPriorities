@@ -88,6 +88,14 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Postfix of Turret.TryLaunch: a round really left (ours or an enemy vessel's): the fight's counts and "under fire" (2.25.2, Gunnery.Launched).</summary>
+        public static void TryLaunchPostfix(Turret __instance, bool __result)
+        {
+            if (!__result || !Config.IsAuthority || !Config.Enabled) { return; }
+            try { Gunnery.Launched(__instance); }
+            catch (Exception e) { ModLog.Error("FiringLanes.Launched", e); }
+        }
+
         /// <summary>
         /// The nearest of ours in the cone the round would leave in now: the turret's centre along the firing direction, the
         /// round's whole travel (a hitscan beam that misses flies on), <see cref="Fixes.LaneWidth"/> plus the round's collider

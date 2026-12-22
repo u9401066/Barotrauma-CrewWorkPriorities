@@ -78,6 +78,7 @@ namespace CrewWorkPriorities
                 }
                 v.SeenTick = tick;
                 Read(v, main, now);
+                if (v.InRange) { Gunnery.VesselSeen(v.Key, v.TurretsAble); }
                 Observe(v, now, present: v.InRange);
             }
             foreach (var v in vessels.Values)

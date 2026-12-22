@@ -379,6 +379,10 @@ namespace CrewWorkPriorities
             return unchecked(Powered.Grids.Count * 31 + xor * 17 + sum);
         }
 
+        /// <summary>The broken link this item is cut off its power by (null: none, or another cause); 2.25.2, a gun's capacitor (PowerFeed.Guns.cs).</summary>
+        internal static Item BrokenLinkOf(Item item, double now) =>
+            Classify(item, GridSignature(), now, out _, out var blocker, out _) == StarvedCause.BrokenLink && blocker != null && !blocker.Removed && Broken(blocker) ? blocker : null;
+
         /// <summary>A power figure for a line, in whole kW.</summary>
         private static string Kw(float kw) => kw.ToString("0", CultureInfo.InvariantCulture);
     }

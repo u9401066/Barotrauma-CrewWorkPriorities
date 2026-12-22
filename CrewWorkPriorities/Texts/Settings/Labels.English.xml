@@ -1066,6 +1066,8 @@
   <cwp.setting.combatfixes.stableline.desc>The sub alert does not say the ship is stable while a player is critical or down; it says the ship is holding and help is on the way. Off: the 2.22.7 line.</cwp.setting.combatfixes.stableline.desc>
   <cwp.setting.combatfixes.armoryammo>Ammo top-up for the crew's own sortie</cwp.setting.combatfixes.armoryammo>
   <cwp.setting.combatfixes.armoryammo.desc>The crew's own sortie (no player order) gets an ammo top-up for the gun it holds, never a weapon; the top-up runs once the escort is done. Off: vanilla (no sortie ammo top-up).</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.fightback>Fight back while repairing</cwp.setting.combatfixes.fightback>
+  <cwp.setting.combatfixes.fightback.desc>Under fire (an enemy vessel shooting, monsters breaking the hull) a forecast splits the hands between the guns and the leaks: a gun that reaches the attacker stays manned and gets ammunition, unless leaving it is what saves the ship. Welders take the holes that matter first, and you are told the way out when the ship would go first. Off: the fixed shares for damage control and a crisis.</cwp.setting.combatfixes.fightback.desc>
   <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationdefence>Defends the station</cwp.setting.homefixes.stationdefence>

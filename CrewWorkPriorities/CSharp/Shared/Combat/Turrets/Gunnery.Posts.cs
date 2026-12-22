@@ -42,10 +42,13 @@ namespace CrewWorkPriorities
             var crew = PostCrew();
             int reserve = ReserveFor(crew.Count);
             bool Manable(Gun g) => OpenGun(g, now);
+            // 2.25.2 (<CombatFixes fightback>): under fire the split comes from the forecast, not from the shares.
+            bool balanced = Balanced;
+            if (balanced) { Balance(crew, now); }
             // Battle stations: the turrets with a hostile in range first, then every other one that faces a known
             // hostile (out of range yet, circling): manned before they come in, not after.
-            var hot = guns.Where(g => g.Threat >= MinThreat && Manable(g)).OrderByDescending(g => g.Threat).ToList();
-            var wanted = hot.Concat(guns.Where(g => g.Threat < MinThreat && g.Facing >= MinFacing && Manable(g)).OrderByDescending(g => g.Facing)).ToList();
+            var hot = guns.Where(g => (g.Threat >= MinThreat || (balanced && ReachesNow(g, now))) && Manable(g)).OrderByDescending(g => g.Threat).ToList();
+            var wanted = hot.Concat(guns.Where(g => !hot.Contains(g) && g.Facing >= MinFacing && Manable(g)).OrderByDescending(g => g.Facing)).ToList();
             // A boss fight: every turret gets a gunner (the boss circles the sub, and every periscope manned sees what else comes).
             if (BossActive) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g))); }
             // Cover asked for someone working outside: the turrets that can reach that hostile, even a lone crawler.
@@ -56,10 +59,16 @@ namespace CrewWorkPriorities
             int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
             // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).
             if (BossActive && DamageControl.Level < 2) { target = Math.Max(target, Math.Min(posts.Count, Math.Max(1, crew.Count - reserve))); }
+            if (balanced)
+            {
+                target = BalancedTarget(target);
+                reserve = Math.Max(0, crew.Count - target);
+            }
             // Fewer posts needed: only once that has lasted a few seconds (or the repairs are critical), no ping-pong.
             if (posts.Count <= target) { excessSince = double.NaN; }
             else if (double.IsNaN(excessSince)) { excessSince = now; }
-            bool release = DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
+            bool release = balanced ? callOff || (!double.IsNaN(excessSince) && now - excessSince >= IdleGunHold)
+                : DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
             // 2.21.0: one Gun offer per wanted turret and the damage-control reserve on the work board (computed, logged; the
             // planner below stays the solver). With the Gun kind on it drafts through the roster and asks for leases.
             // 2.22.4 (§3.7): the Gun offers carry the Combat post stakes (Gunnery.Stakes); one journal line when they start or stop.
@@ -169,7 +178,7 @@ namespace CrewWorkPriorities
             return crew >= 3 ? 1 : 0;
         }
 
-        private static string ReserveWhy() =>
+        private static string ReserveWhy() => Balanced ? BalanceWhy() :
             BossActive ? (DamageControl.Level >= 2 ? "BOSS 戰＋危急損管" : "BOSS 戰，只留一人補洞") :
             DamageControl.Level >= 2 ? "危急損管" : DamageControl.Active ? "損管/急救" : "待命（船沒受損，至少留一人應變）";
 

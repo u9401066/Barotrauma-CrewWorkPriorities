@@ -630,6 +630,9 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-25.2 | 2.25.0 | A weapon's tier: a blast of 200 px or 100 damage to walls is special; under 10 damage a shot and 20 a second is no weapon to wound with; one-handed without a pistol tag, a combat value of 75 is a submachine gun's and 80 damage a shot a shotgun's; a pistol of 120 a shot isn't worn (`WeaponTierRules`; the table: `inspect.ps1 weapons`) | code |
 | A-25.3 | 2.25.0 | At sea a stock craft leaves 6 of every material aboard (`<StockFixes seakeep>`), except for life-critical stock, welding fuel and fuel rods (`StockTargets.SeaKeep`) | code |
 | A-25.4 | 2.25.0 | A drop after the leader is at most 2.8 m, platform by platform: vanilla hurts who lands faster than 7.5 m/s, a fall of 2.87 m without drag (`Travel.StepDrop`) | code |
+| A-25.20 | 2.25.2 | The forecast between the guns and the leaks plays 240 s, takes the dry rooms as one tank, calls a fight over 480 s endless, counts 70 % of the way to "too heavy" as afloat, and moves a hand to a gun for 5 % and off one for 50 % more ship per second of fight (`FightRepair`; situations: `inspect.ps1 fight`) | code |
+| A-25.21 | 2.25.2 | An enemy turret is worth 60 seconds of one gun, a monster 8 per 100 vitality (at most 240), corrected by what the guns really silenced against 90 s of expectation; 12 s of one hand per hole; rates are averages over 30 s; under fire until 20 s after the last round, bite or new hole; a sub too heavy sinks at 3 m/s until measured (`Gunnery.Balance`, `DamageControl.Attack`) | code |
+| A-25.22 | 2.25.2 | Under fire: a vital room's clock counts half, a room hit within 5 s waits when it can, an empty gun's ammunition and what cuts a gun off its power are worth half of everyone aboard (`SealGuard.UnderFire`, `TurretAmmo.Board`, `PowerFeed.Guns`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1363,6 +1366,56 @@ idle rooms (`TaskSpawner.ApplyIdle`), and publishes the withdrawal's jobs. It ha
 (Domain) is the documented order of answers; invariant I13 only checks it. The audit, the dwellers' own behaviour and the
 limits are in the design doc: [2.23-STATION](design/2.23-STATION.md).
 
+## Fighting back while repairing (2.25.2)
+
+On 12-18 an enemy submarine fired 366 rounds at the K-01 in its first attack and the crew fired 70 back. The crew's fixed
+shares (`<Gunnery repairshare crisisshare>`) emptied the gun that fired fastest, the board called gunners away to look at
+the noise of the hits, the posts lost their weight when the ship's mode went from combat to flooding, and nobody carried
+ammunition in a crisis. `<CombatFixes fightback>` replaces the shares while the ship is under fire; off, or 20 s after the
+last round, bite or new hole, everything is as before.
+
+**Who decides what while the ship is shot at?**
+
+```mermaid
+flowchart LR
+    AT["DamageControl.Attack<br/>broken and mended per second, water stocks"] --> BA
+    EV["EnemyVessel, monsters, TurretFirst<br/>who shoots, which guns reach"] --> BA
+    BA["Gunnery.Balance<br/>facts, every 2 s"] --> FR["Domain/Ship/FightRepair<br/>every split played 240 s ahead"]
+    FR --> BA
+    BA -->|"how many guns, call-offs"| PL["Gunnery.Plan<br/>seats people"]
+    BA -->|"kept at the gun"| RO["Roster.WhyNot<br/>(KeptAtPost)"]
+    BA -->|"under fire"| SG["SealGuard.UnderFire<br/>which holes first"]
+    BA --> AM["TurretAmmo, PowerFeed.Guns<br/>rounds and power"]
+    BA -->|"the ship goes first"| WO["Gunnery.WayOut<br/>said to everyone; HelmWatch.OpenRange"]
+```
+
+**When does a hand leave a gun, and when not?**
+
+```mermaid
+flowchart TD
+    A["Under fire: play every split forward"] --> B{"Does one with fewer guns<br/>end better for the ship?"}
+    B -->|"yes, for 4 s"| C["Gunner called off: weld first"]
+    B -->|no| D{"A hole that sinks the ship before<br/>the fight ends has nobody?"}
+    D -->|"yes: no gun beyond the last"| E["The hole gets the hand"]
+    D -->|no| F["The split with the most ship<br/>per second of fight"]
+    F --> G{"3 hands or more and a gun<br/>that reaches the attacker?"}
+    G -->|yes| H["At least one gun stays manned and fed"]
+    G -->|no| I["The better split stands"]
+```
+
+- **A crew that shoots while the ship floods can't happen by the rule:** outcomes (afloat, too heavy for a while, lost) are
+  compared before anything else, so a split that keeps more hands at the guns wins only when no split with fewer ends better
+  for the ship. `inspect.ps1 fight` looks for a counterexample in 20,000 mixed situations. What the rule can't know is what
+  it is told wrong: holes nobody has found yet, and the estimates of A-25.20 to A-25.22.
+- **The guns' effect is measured.** Guns that silence nothing count less and less; then the way out is said, not more guns.
+- **The rule knows no side.** Hands, guns that reach, rates and stocks go in, the split comes out. A later optional setting
+  can ask it for another ship's crew.
+- **Players** count and are asked, never assigned: a player at a gun is a manned gun, a player welding a pair of hands; a
+  player's course is never changed. Only the hold of a helm nobody steers moves away from the attacker.
+- **Vanilla's commander** (`ShipCommandManager`, which runs enemy submarines) weighs weapons, leaks, reactor and repairs by an
+  importance per kind, without the time a ship has left, and gives orders at the players' level; CWP uses only its rating of
+  firing positions, as advice for the helm (`FiringSpot`, R270).
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -1381,6 +1434,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
 | `DomainHost.Use` | `DomainList.Create` (`App/Domains`) | The board's layer runs the 14 domains without naming a feature (2.22.0) |
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the boss for the minds, the names of CWP trips in the journal (the legacy round was deleted in 2.22.9) |
+| `Roster.KeptAtPost` (default: nobody is kept) | `Gunnery.KeptAtPost` in `App/RosterClaims.cs` | A gunner whose gun reaches the attacker isn't called to other work of the ship under fire (2.25.2) |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
 | `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin`/`Hauled` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds`, `BulkHaul.Claims` (2.23.0) | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |

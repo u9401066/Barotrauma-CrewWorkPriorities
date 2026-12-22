@@ -21,6 +21,9 @@ namespace CrewWorkPriorities
         /// <summary>A caregiver is this much farther on the appraisal (s; APPROX: the medic stays for the wounded).</summary>
         private const float CaregiverBias = 20f;
 
+        /// <summary>An empty gun under fire: this share of everyone aboard hangs on its ammunition (APPROX A-25.22).</summary>
+        private const float EmptyGunShare = 0.5f;
+
         /// <summary>The fight is on (read once per Update from the world state).</summary>
         private static bool combat;
         /// <summary>The gun the last Update found needing a run (on the board; null: none).</summary>
@@ -69,9 +72,17 @@ namespace CrewWorkPriorities
             var s = states[turret];
             var key = new WorkKey(WorkKind.Job, turret.ID, (int)ErrandSource.TurretAmmo);
             entry.Job.Offer = new WorkOffer(key, entry.Label, "TurretAmmo", LeaseRules.ClassValue(WorkClass.Ship), siteHull: s.Loader.Item.CurrentHull?.ID ?? 0,
-                cls: WorkClass.Ship, ttl: 3f, stake: ChoreBoard.Ship());
+                cls: WorkClass.Ship, ttl: 3f, stake: StakeOf(turret));
             BoardJobs.Publish(entry.Job);
         }
+
+        /// <summary>
+        /// What the run protects: a post's share of everyone aboard (ChoreBoard.Ship); 2.25.2: under fire the whole ship's when the
+        /// gun is empty (it is manned to end the damage and can't).
+        /// </summary>
+        private static Stake StakeOf(Item turret) => Gunnery.Balanced && IsEmpty(turret)
+            ? new Stake(Layer.Ship, System.Math.Max(1, HazardMap.Aboard()) * EmptyGunShare, Weights.Default.LifeQ, Weights.Default.DefaultWork)
+            : ChoreBoard.Ship();
 
         /// <summary>The turret still needs the run Update chose: a loader slot to fill, fresh ammo aboard, not cooling after a failed run.</summary>
         private static bool Needs(Item turret) =>

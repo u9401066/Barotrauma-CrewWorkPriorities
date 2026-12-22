@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
                 feedBlindSaid = true;
                 Log.Key(LogArea.Damage, "[CWP 電力] 自檢：缺電有人處理（powerfeed）開著，但缺電原因診斷（starvedwhy）關著 → 斷線不修、繼電器不問、電源停不交出去，只剩電池充電", Microsoft.Xna.Framework.Color.Orange);
             }
+            // 2.25.2: the guns that fight back first (PowerFeed.Guns.cs).
+            PowerFeed.FeedGuns(now);
             DamageControl.StarvedFacts(feedFacts);
             for (int i = 0; i < feedFacts.Count; i++)
             {

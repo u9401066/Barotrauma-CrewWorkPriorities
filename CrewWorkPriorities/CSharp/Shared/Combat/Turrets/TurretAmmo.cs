@@ -110,8 +110,9 @@ namespace CrewWorkPriorities
             }
             pending = null;
             if (!Gunnery.Settings.AmmoRunner || !combat || AnyRun()) { return; }
-            // Crisis: every hand to damage control, the gunners reload themselves.
-            if (DamageControl.Level >= 2) { return; }
+            // Crisis: every hand to damage control, the gunners reload themselves. 2.25.2 (fightback): not under fire, a gun
+            // without ammunition ends nothing; the runner is one of the hands the balance counts.
+            if (DamageControl.Level >= 2 && !Gunnery.Balanced) { return; }
             // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
             var gun = guns.Where(g => (g.Gunner != null || g.Busy) && states[g.Item] is State s && s.Refill && s.Loader != null && s.Spare > 0 &&
                     now >= s.NoRunnerUntil && g.Objective?.SubObjectives.Any() != true)
@@ -121,6 +122,9 @@ namespace CrewWorkPriorities
             // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
             else if (gun != null && ChoreBoard.OldPick) { Send(mainSub, gun, states[gun.Item]); }
         }
+
+        /// <summary>A run is under way or one of these guns needs one now (the balance under fire counts its hand).</summary>
+        internal static bool WantsRunner(List<Gunnery.Gun> guns) => AnyRun() || (combat && guns.Any(g => Needs(g.Item)));
 
         /// <summary>Load share, empty, the slot most in need and the spare ammo aboard.</summary>
         private static void Measure(Item turret, State s, double now)

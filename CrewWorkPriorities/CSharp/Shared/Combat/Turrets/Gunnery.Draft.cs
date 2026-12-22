@@ -84,8 +84,11 @@ namespace CrewWorkPriorities
             if (sub == 0 && value == null && g?.Item != null && gunOffers.TryGetValue(g.Item, out var known)) { return known; }
             bool clocked = (WorldState.InCombat || Timing.TotalTime < alertUntil) && FreshLead;
             float clock = clocked ? Math.Max(1f, leadArrival) : float.PositiveInfinity;
-            return new WorkOffer(GunKey(g, sub), g?.Name ?? "砲塔", "砲塔值班", Math.Max(1f, value ?? FacingValue),
-                clock: sub == 0 ? PostClock(clock) : clock, siteHull: SiteOf(g)?.ID ?? 0, cls: WorkClass.Station,
+            // 2.25.2: a gun that reaches the attacker under fire is the ship's own work (its class and worth), so it is manned before
+            // a look at a noise or a worn pump; a hole about to sink the ship still weighs more.
+            var cls = sub == 0 ? PostClass(g) : WorkClass.Station;
+            return new WorkOffer(GunKey(g, sub), g?.Name ?? "砲塔", "砲塔值班", Math.Max(1f, value ?? FacingValue) + (cls == WorkClass.Ship ? FightValue : 0f),
+                clock: sub == 0 ? PostClock(clock) : clock, siteHull: SiteOf(g)?.ID ?? 0, cls: cls,
                 continuity: Continuity.Continuous, ttl: OfferTtl, stake: sub == 0 ? PostStake() : null);
         }
 
@@ -133,10 +136,11 @@ namespace CrewWorkPriorities
             catch (Exception e) { WorkBoard.Strike(WorkKind.Gun, e); return false; }
         }
 
-        /// <summary>What taking a bot off its current lease costs, in the planner's seconds (Life and Ship: never).</summary>
+        /// <summary>What taking a bot off its current lease costs, in the planner's seconds (Life: never; Ship: only under fire, <see cref="ShipLeaseSeconds"/>).</summary>
         private static float LeaseSeconds(BoardLease held) => held == null ? 0f : held.Class switch
         {
-            WorkClass.Life or WorkClass.Ship => float.PositiveInfinity,
+            WorkClass.Life => float.PositiveInfinity,
+            WorkClass.Ship => ShipLeaseSeconds(held),
             WorkClass.Station => StationLeaseSeconds,
             WorkClass.Support => 10f,
             WorkClass.Upkeep => 4f,

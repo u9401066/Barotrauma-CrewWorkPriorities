@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 bots.Add(bot);
                 // 2.21.0: a post the board parked (its gunner called away) pins nothing and costs a draft like anyone's.
                 bool parked = board && Parked(post.Lease);
-                hands.Add(new PlanHand(bot.GetSkillLevel(WeaponsSkill), cand.IndexOf(post.Gun), !parked && Held(bot, post.Gun, Warm(post.Gun, now), now),
+                hands.Add(new PlanHand(bot.GetSkillLevel(WeaponsSkill), cand.IndexOf(post.Gun), !parked && (Balanced && Warm(post.Gun, now) || Held(bot, post.Gun, Warm(post.Gun, now), now)),
                     parked ? DraftBase + LeaseSeconds(Leases.Of(bot)) : 0f, Walks(bot, cand, now, board)));
             }
             int holders = bots.Count;
@@ -102,9 +102,14 @@ namespace CrewWorkPriorities
             {
                 if (plan[i] >= 0) { kept++; continue; }
                 int at = hands[i].Target;
-                ReleasePost(bots[i], DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : at < 0 || !views[at].Open ? "砲塔不能用了"
+                // 2.25.2: the reason is what happened (a gunner the board had called away and who was replaced read "危急損管" on 12-18).
+                bool fewer = seats < had && at >= 0 && views[at].Open;
+                if (fewer && Balanced && callOff) { calledOff++; }
+                ReleasePost(bots[i], at < 0 || !views[at].Open ? "砲塔不能用了"
                     : board && posts.TryGetValue(bots[i], out var gone) && Parked(gone.Lease) ? $"被叫去做別的（{Executor.Trips.Describe(ManagerOf(bots[i])?.CurrentObjective)}）"
-                    : seats < had ? (DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低") : "換人：別的砲手更近或更強");
+                    : !fewer ? "換人：別的砲手更近或更強"
+                    : Balanced ? (callOff ? $"先補洞（{ForecastWords()}）" : "這座砲一直打不到對方，先去補洞")
+                    : DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低");
             }
             for (int i = 0; i < holders; i++)
             {

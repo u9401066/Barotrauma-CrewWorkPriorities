@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             // The suit run when it is urgent (its own room about to crush it: SuitRun.Urgent, priority 96) is a reflex too.
             Roster.InReflex = c => FireSafety.Escaping(c) || Meltdown.Evacuating(c) || SelfRescue.IsBreaching(c) || SuitRun.Urgent(c);
             Roster.Claimed = Claimed;
+            Roster.KeptAtPost = Gunnery.KeptAtPost; // 2.25.2: a gunner under fire stays at the gun
             // 2.22.1: docked at home, vanilla's cleanup spinning on refused items is idle too (HomeLoop.IdleLike).
             // 2.25.0 (W3): idle on purpose, and why a home job costs a bot infinity (for the idle count's reasons).
             IdleWatch.OnPurpose = RestsOnPurpose;

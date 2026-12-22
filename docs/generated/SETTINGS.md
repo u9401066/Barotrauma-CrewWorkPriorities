@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-754 keys: Feature 308, Ops 17, Value 381, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+755 keys: Feature 309, Ops 17, Value 381, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -398,6 +398,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | Key | Kind | Default | Range / choices | Applies | English | 繁體中文 | Note / 說明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<CombatFixes standasideall>` | Feature | false |  | now / 立即 | Stand aside from every enemy | 對所有敵人都退開 | standasideall：true＝對所有敵人（不只有武器的人和屍殼）都退開（預設 false）。 |
+| `<CombatFixes fightback>` | Feature | true |  | now / 立即 | Fight back while repairing | 邊打邊修 | fightback="true"（12-18 遊戲紀錄：敵船打了 366 發、我方只還 70 發，危急時砲手被叫走、送彈停掉）：邊打邊修。 |
 | `<CombatFixes stayrange>` | Value | 80 | 10–300 | now / 立即 | Hostile craft range (m) | 敵船多近算威脅（公尺） |  |
 | `<CombatFixes stayhold>` | Value | 30 | 5–300 | now / 立即 | Hold after last sign (s) | 最後一次看到後維持多久（秒） |  |
 | `<CombatFixes lanerange>` | Value | 100 | 20–500 | now / 立即 | Lane length (m) | 射線長度（公尺） |  |

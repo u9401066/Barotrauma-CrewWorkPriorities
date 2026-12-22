@@ -804,6 +804,8 @@
   <Crew_x0020_Work_x0020_Priorities.Category.combat.CombatFixes.DisplayName>战斗 › 战斗修正</Crew_x0020_Work_x0020_Priorities.Category.combat.CombatFixes.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.DisplayName>对所有敌人都退开</Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.Tooltip>非战斗职务对所有敌人都退开，不只是有武器的和画皮。\ncombatfixes.standasideall　出厂值 false</Crew_x0020_Work_x0020_Priorities.combatfixes.standasideall.Tooltip>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.DisplayName>边打边修</Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.DisplayName>
+  <Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.Tooltip>挨打时（敌船开火、怪物打破船壳）照预估把人手分给炮位和破洞：打得到对方的炮一直有人、有人送弹，除非把炮手叫去补洞才保得住船。先补要紧的洞；预估船会先撑不住时会告诉你往哪里撤。关：照固定比例留人损管（危急时更多）。\ncombatfixes.fightback　出厂值 true</Crew_x0020_Work_x0020_Priorities.combatfixes.fightback.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.DisplayName>敌船多近算威胁（公尺）</Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.DisplayName>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.Tooltip>combatfixes.stayrange　范围 10–300　出厂值 80</Crew_x0020_Work_x0020_Priorities.combatfixes.stayrange.Tooltip>
   <Crew_x0020_Work_x0020_Priorities.combatfixes.stayhold.DisplayName>最后一次看到后维持多久（秒）</Crew_x0020_Work_x0020_Priorities.combatfixes.stayhold.DisplayName>

@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
                 int people = DamageControl.PeopleInPool(load.CurrentHull);
                 if (people > 0) { lives = people; }
             }
+            else if (load.GetComponent<Turret>() != null && CutsGun(fix.Blocker)) { lives = GunShare * aboard; }
             else if (load.GetComponent<Fabricator>() != null || load.GetComponent<Deconstructor>() != null) { cls = WorkClass.Upkeep; }
             bool fresh = fix.PricedAt != now;
             if (!fresh && (cls > fix.Class || (cls == fix.Class && lives <= fix.Lives))) { return; }

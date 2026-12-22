@@ -471,6 +471,7 @@
     </Category>
     <Category Name="combat.CombatFixes">
       <Setting Name="combatfixes.standasideall" Type="bool" Value="false" AllowChangesWhileExecuting="false" />
+      <Setting Name="combatfixes.fightback" Type="bool" Value="true" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.stayrange" Type="rangeFloat" Value="80" Min="10" Max="300" Steps="146" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.stayhold" Type="rangeFloat" Value="30" Min="5" Max="300" Steps="149" AllowChangesWhileExecuting="false" />
       <Setting Name="combatfixes.lanerange" Type="rangeFloat" Value="100" Min="20" Max="500" Steps="97" AllowChangesWhileExecuting="false" />

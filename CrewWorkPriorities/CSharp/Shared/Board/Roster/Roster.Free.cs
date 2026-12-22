@@ -13,6 +13,11 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Roster
     {
+        /// <summary>Why a bot may not be called off its post for work with this need (null: it may).</summary>
+        internal delegate string PostKeeper(Character bot, in FreeNeed need);
+        /// <summary>2.25.2: set in App/RosterClaims (Gunnery.KeptAtPost); null: nobody is kept.</summary>
+        internal static PostKeeper KeptAtPost;
+
         /// <summary>"在做救治"… per kind (a refusal by a more important lease), built once.</summary>
         private static readonly Dictionary<WorkKind, string> leasedWords = new Dictionary<WorkKind, string>();
         /// <summary>"在忙（…）" per objective type (the site's busy-above threshold), built once per type.</summary>
@@ -67,6 +72,8 @@ namespace CrewWorkPriorities
             // then the state (a dwell after the signal ends).
             if (BotStates.Blocks(bot, need, out string blocked)) { return blocked; }
             if (TetherWhyNot(bot, need) is string tether) { return tether; }
+            // 2.25.2: a post that must not be left now (App/RosterClaims: a gunner fighting back while the ship is under fire).
+            if (KeptAtPost?.Invoke(bot, need) is string kept) { return kept; }
             if ((need.Claims & FreeClaims.Leased) != 0 && Leases.Of(bot) is BoardLease held && held.Class < need.Class) { return LeasedWords(held.Kind); }
             var legacy = need.Claims & ~(FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);
             if (legacy != FreeClaims.None && Claimed(bot, legacy) is string claim) { return claim; }

@@ -12,6 +12,13 @@ namespace CrewWorkPriorities
     {
         /// <summary>standasideall (default off): step aside from every enemy, not only armed ones and husks.</summary>
         public static readonly Switch StandAsideAll = Add("CombatFixes", "standasideall", false, "對所有敵人都退開");
+        /// <summary>
+        /// fightback (2.25.2, Feature): under fire (an enemy vessel shooting, monsters breaking the hull) the hands are split between
+        /// the guns and the leaks by a forecast (Domain/Ship/FightRepair): a gun that reaches the attacker stays manned and fed unless
+        /// leaving it saves the ship, gunners aren't called to other work, welders take the holes that matter first, and the
+        /// players are told the way out when the ship would go first. Off: the shares of &lt;Gunnery repairshare crisisshare&gt;.
+        /// </summary>
+        public static readonly Switch FightBack = Add("CombatFixes", "fightback", true, "邊打邊修");
         /// <summary>stayrange: an armed hostile craft whose hull is this close to ours (m, 10-300) holds the crew inside.</summary>
         public static readonly Number StayRange = AddNumber("CombatFixes", "stayrange", 80f, 10f, 300f);
         /// <summary>stayhold: seconds the hold lasts after the last sign of the craft (in range, or a hit on one of us from it).</summary>

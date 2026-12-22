@@ -17,7 +17,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Runner.cs" />
+    <Compile Include="Runner.cs;Fight.cs" />
     <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Domain\**\*.cs" />
   </ItemGroup>
 </Project>
