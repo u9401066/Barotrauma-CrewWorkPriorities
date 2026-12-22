@@ -1413,7 +1413,8 @@ On 12-18 an enemy submarine fired 366 rounds at the K-01 in its first attack and
 shares (`<Gunnery repairshare crisisshare>`) emptied the gun that fired fastest, the board called gunners away to look at
 the noise of the hits, the posts lost their weight when the ship's mode went from combat to flooding, and nobody carried
 ammunition in a crisis. `<CombatFixes fightback>` replaces the shares while the ship is under fire; off, or 20 s after the
-last round, bite or new hole, everything is as before.
+last round, bite or new hole, everything is as before. One hand welds one hole, so a gunner without a hole to go to is never
+called off for the leaks.
 
 **Who decides what while the ship is shot at?**
 

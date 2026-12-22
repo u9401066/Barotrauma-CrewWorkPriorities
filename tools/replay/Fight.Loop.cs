@@ -6,7 +6,8 @@
 // same fights (roughly: 60 % off the guns in a crisis, 40 % with three holes). The pace and size of the salvos are chosen where the
 // split tips. Per 240 s, guns that work / half work / do nothing:
 //   the rule as reviewed (one tank, no seat clock): seat changes 4.9 / 7.5 / 8.7, call-offs 1.7 / 2.8 / 3.4, ships lost 82 / 278 / 280 of 768;
-//   with compartments, proof and the seat clock:    seat changes 2.2 / 2.6 / 2.2, call-offs 0.5 / 0.9 / 0.8, ships lost 85 / 264 / 251.
+//   with compartments, proof and the seat clock:    seat changes 2.2 / 2.6 / 2.2, call-offs 0.5 / 0.9 / 0.8, ships lost 85 / 264 / 251;
+//   the effect counted in whole turrets, as the game does, and no hand without a hole called off its gun: seat changes 2.3 / 2.6 / 2.1, call-offs 0.5 / 1.0 / 0.8, ships lost 112 / 255 / 250.
 // Tried and dropped: no second gun on a ship too heavy already (187 to 228 ships lost with guns that work: the fight never ends).
 using System;
 
@@ -20,6 +21,8 @@ namespace CrewWorkPriorities
         /// <summary>Ships lost: at most this many times what the fixed shares lose.</summary>
         private const float LossesToShares = 1.05f;
         private const int Seeds = 6;
+        /// <summary>Gun-seconds per enemy turret (Gunnery.Balance's TurretWork).</summary>
+        private const float Turret = 60f;
 
         /// <summary>Every crew against every pace and size of salvo on both ships, with guns that work, half work and do nothing; how many times a limit is passed.</summary>
         private static int Loops()
@@ -117,9 +120,11 @@ namespace CrewWorkPriorities
                 if (t % 2 != 0) { continue; }
                 var rooms = new FightRoom[n];
                 for (int i = 0; i < n; i++) { rooms[i] = new FightRoom { Water = water[i], Space = volume[i] - water[i], Holes = MathF.Ceiling(holes[i]), Flow = flow[i], Pump = pumps[i], Hit = hit[i] }; }
+                // As the game sees it: whole turrets, nothing of the one being shot at.
+                float left = MathF.Ceiling(work / Turret) * Turret;
                 var f = new FightRepairFacts
                 {
-                    Hands = hands, GunsReach = reach, GunsHeld = guns, GunWalk = 8f, Attacker = FightAttacker.Known, Attack = work, GunRate = FightRepair.GunRateFrom(300f - work, spent, 90f), GunProven = FightRepair.ProvenFrom(300f - work, spent, 90f),
+                    Hands = hands, GunsReach = reach, GunsHeld = guns, GunWalk = 8f, Attacker = FightAttacker.Known, Attack = left, GunRate = FightRepair.GunRateFrom(300f - left, spent, 90f), GunProven = FightRepair.ProvenFrom(300f - left, spent, 90f),
                     DamageRate = opened / 30f, NewHole = hole, MendSeconds = 12f, Rooms = rooms, ToHeavy = budget - weight, SinkSeconds = 200f - heavy,
                 };
                 int want = fixedShares ? Shares(rooms, hands, reach, t, ref crisis) : seats.Step(ref f, t);

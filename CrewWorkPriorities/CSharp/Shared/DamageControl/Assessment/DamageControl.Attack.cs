@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
 
         /// <summary>A hole that opened longer ago than this was only found now: it leaks, but nobody is hitting its room (s).</summary>
         private const double JustBroken = 5.0;
+        /// <summary>The same for a hole the crew finds for the first time: on 12-18 one in nine was found later than 5 s after the hit (s).</summary>
+        private const double FoundLate = 20.0;
         /// <summary>A hole that lets in less than this part of its compartment's biggest isn't counted as one (it closes nothing to weld it first).</summary>
         private const float CountedHole = 0.05f;
         /// <summary>Water rising beyond what the known holes explain by less than this per second is the measurement's noise (APPROX A-25.21).</summary>
@@ -76,16 +78,17 @@ namespace CrewWorkPriorities
             }
             foreach (var gap in breaches)
             {
-                float flow = Inflow(gap), was = holeFlow.TryGetValue(gap, out float w) ? w : 0f;
+                bool known = holeFlow.TryGetValue(gap, out float w);
+                float flow = Inflow(gap), was = known ? w : 0f;
                 holeFlow[gap] = flow;
                 if (flow <= was) { mended += was - flow; continue; }
                 // Found only now: it leaks (the compartments count it), but it is no damage of this moment.
-                if (!wallOpen.TryGetValue(gap, out var wall) || now - wall.At > JustBroken) { continue; }
+                if (!wallOpen.TryGetValue(gap, out var wall) || now - wall.At > (known ? JustBroken : FoundLate)) { continue; }
                 opened += flow - was;
-                LastBroken = now;
+                LastBroken = Math.Max(LastBroken, wall.At);
                 if (gap.linkedTo.OfType<Hull>().FirstOrDefault() is Hull hull)
                 {
-                    openedIn[hull] = now;
+                    openedIn[hull] = openedIn.TryGetValue(hull, out double hitAt) ? Math.Max(hitAt, wall.At) : wall.At;
                     hitIn[hull] = (hitIn.TryGetValue(hull, out float hit) ? hit : 0f) + flow - was;
                 }
             }

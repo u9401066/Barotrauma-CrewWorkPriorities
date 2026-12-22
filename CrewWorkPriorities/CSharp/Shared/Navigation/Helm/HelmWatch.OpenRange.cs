@@ -48,13 +48,13 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>One of ours is away from the sub: a player anywhere, a bot in the water. She doesn't leave them.</summary>
+        /// <summary>One of ours is away from the sub: a player anywhere, a bot in the water or aboard another vessel (not our own station). She doesn't leave them.</summary>
         private static bool AnyoneOut(Submarine sub)
         {
             foreach (var c in Character.CharacterList)
             {
                 if (c.IsDead || c.Removed || !Sides.IsCrew(c) || WorldState.Unplaced(c)) { continue; }
-                if (Players.Is(c) ? !WorldState.IsAboard(c, sub) : c.IsHuman && c.Submarine == null && c.CurrentHull == null) { return true; }
+                if (!WorldState.IsAboard(c, sub) && (Players.Is(c) || (c.IsHuman && !HomeScope.IsHome(c.Submarine)))) { return true; }
             }
             return false;
         }

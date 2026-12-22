@@ -44,10 +44,27 @@ namespace CrewWorkPriorities
             f.GunsFixed == 0 && f.GunsReach > 0 && f.Hands >= FloorHands && f.Hands - Math.Max(0, f.OtherHands) >= (f.Holes > 0 ? 2 : 1) ? 1 : 0;
 
         /// <summary>
+        /// The guns that hands beyond the holes can man (<paramref name="reach"/>: at most): one hand welds one hole, so a hand without a hole
+        /// closes nothing at the leaks and is never called off a gun for them. 0 against a silent attacker.
+        /// </summary>
+        public static int Spare(in FightRepairFacts f, int reach) => f.Attacker == FightAttacker.Silent ? 0
+            : Math.Max(0, Math.Min(reach, f.Hands - Math.Max(0, f.OtherHands) - Math.Max(0, f.Runners) - f.Holes));
+
+        /// <summary>The forecast's split (<see cref="Forecast"/>), but a hand beyond the holes keeps its gun unless that ends worse for the ship. It keeps, it never sends: sending them too changed seats twice as often and saved no ship more (both closed loops).</summary>
+        public static FightForecast Choose(in FightRepairFacts f)
+        {
+            var chosen = Forecast(f);
+            int spare = Math.Min(Spare(f, Math.Min(f.GunsReach, f.GunsHeld)), MostGuns(f));
+            if (spare <= chosen.Guns) { return chosen; }
+            var more = Play(f, spare);
+            return more.Outcome >= chosen.Outcome ? more : chosen;
+        }
+
+        /// <summary>
         /// The split to go to from <see cref="FightRepairFacts.GunsHeld"/> manned guns. A hand leaves a gun only when that changes the
         /// ship's outcome for the better, when it is needed for something else, or when the guns plainly do nothing.
         /// </summary>
-        public static FightForecast Choose(in FightRepairFacts f)
+        private static FightForecast Forecast(in FightRepairFacts f)
         {
             int most = MostGuns(f), floor = Math.Min(Floor(f), most);
             var held = Play(f, Math.Min(Math.Max(0, f.GunsHeld), most));
@@ -62,6 +79,8 @@ namespace CrewWorkPriorities
             // Lost, and the guns have had their time and shown nothing: more than the last one only takes hands off the leaks. Before
             // they had it they stay: a fight that never ends loses more ships (the closed loop) than hands off the leaks do.
             if (best.Guns > floor && best.Outcome == FightOutcome.Lost && f.Holes > 0 && f.GunRate < Useless) { return Play(f, floor); }
+            // Nobody shoots any more and the ship is lost as things stand: the last gun's hand goes too when there is a hole for it.
+            if (f.Attacker == FightAttacker.Silent && best.Outcome == FightOutcome.Lost && f.Holes > f.Hands - Math.Max(0, f.OtherHands) - floor) { return Play(f, 0); }
             if (best.Guns >= floor) { return best; }
             var one = Play(f, floor);
             return best.Outcome > one.Outcome ? best : one;
