@@ -213,15 +213,15 @@ namespace CrewWorkPriorities
             if (SurgeryStatesOn(p) && !ops.ContainsKey(p)) { return "身上已有開著的切口（不是 bot 開的），不碰"; }
             var hull = p.CurrentHull;
             if (hull == null || !Teamwork.Safe(hull) || hull.WaterPercentage >= 10f) { return $"房間不安全（{(hull == null ? "不在船艙裡" : Danger(hull))}）"; }
-            if (WorldState.Boarded) { return "被登艦"; }
-            if (WorldState.InCombat) { return "戰鬥中"; }
+            if (Fight() is string fight) { return fight; }
             float unconscious = MedicalKnowledge.Strongest(p, Unconsciousness);
             if (InZone(p) && MedicalKnowledge.Strongest(p, SafeSurgery) >= 30f) { return null; }
-            bool unmovablePlayer = Fixes.SurgeryPlayerGates.On && Patients.IsPlayerPatient(p) && !BedFirst(p); // 2.25.1: in place unless he is carried to a bed first
-            if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && (unmovablePlayer || BedFor(p, null, out _) == null))
+            // 2.25.1: a player, 2.25.2: anyone: in place unless there is a bed and time to get to it.
+            bool player = Fixes.SurgeryPlayerGates.On && Patients.IsPlayerPatient(p);
+            if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && !BedFirst(p))
             {
                 inPlace = true;
-                return unconscious >= 0.5f ? null : unmovablePlayer ? $"就地替玩家開刀要昏迷夠深（{unconscious:0.0}，要 0.5）" : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
+                return unconscious >= 0.5f ? null : player ? $"就地替玩家開刀要昏迷夠深（{unconscious:0.0}，要 0.5）" : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
             }
             if (InZone(p)) { return "在病床旁，但還沒有 safesurgery"; }
             return unconscious >= 0.1f ? "先送到病床旁（有可用的病床）" : "不在病床旁（清醒的人只在病床旁開刀）";

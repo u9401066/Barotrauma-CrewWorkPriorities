@@ -3,7 +3,7 @@
 // goes the way a downed bot goes (Surgery.Needs Evaluate, AIObjectiveToBed, the stretcher), so the same rules hold: an arrest,
 // missing breath and heavy bleeding first, a dry way without fire or enemies, a clock that allows the trip, one carrier, the
 // nearest usable bed on his side of the dock else across it. What is his alone is here: what must be seen to before he is
-// picked up, the round's clock, no waiting for a carrier who doesn't come, letting go of a player who wakes up, and asking a
+// picked up (whether there is time for the way is one rule for everyone: Surgery.TimeForBed.cs), the round's clock, no waiting for a carrier who doesn't come, letting go of a player who wakes up, and asking a
 // player nearby when no bot carries him.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -42,95 +42,33 @@ namespace CrewWorkPriorities
         private static string PlayerStays(Character p, bool byPlayer) =>
             !p.IsIncapacitated ? "是醒著的玩家（只用無線電提醒）" : Settings.CarryPlayers || byPlayer ? null : "是玩家（<Surgery carryplayers> 關著，就地處理）";
 
-        /// <summary>From putting him down by the bed until the first cut there (its effect, the board's grant, the surgeon's step over), and until a bed's ventilation works (s) (APPROX A-25.41).</summary>
-        private const double AtTheBed = 10.0, BedBreathes = 2.0;
-        /// <summary>An urgent operation until what kills him is stopped: the surgeon comes and gets his tools (20), the opening and the closing stitch (45) (s) (APPROX A-25.41).</summary>
-        private const double CutFor = 65.0;
-        /// <summary>What needs medicine, blood or a needle and no knife: until it is given by the bed and works (s) (APPROX A-25.41).</summary>
-        private const double TreatFor = 20.0;
-        /// <summary>A helper who isn't chosen yet needs about this long (s) to get to him.</summary>
-        private const double HelperWalks = 10.0;
-
         /// <summary>
-        /// What comes before picking up a downed player (null: nothing). 2.25.2 (review P1): first the time. What Neurotrauma does to
-        /// him (Triage.Line), the death forecast and vanilla's round clock (with what the hold may add; it goes on while someone
-        /// carries him: Triage.Worker) must all outlast the way to him, the trip, and at the bed the operation when he needs an
-        /// urgent one: a torn aorta leaves about 28 s, and 2.25.1 waited up to 45 s for a carrier. Too short: he is treated, and
-        /// operated on, where he lies, at once, as before 2.25.1. The table of what that means for each killer: ARCHITECTURE,
-        /// "Several players". Then nobody carries before the bleeding is stopped, also the stretcher, which brings no medicine, and
-        /// a chest needle that fails is renewed first.
+        /// What comes before picking up a downed patient (null: nothing). First the time (<see cref="NoTimeForBed"/>), for a player also
+        /// vanilla's round clock (with what the hold may add; it goes on while someone carries him: Triage.Worker). Then nobody
+        /// carries before the bleeding is stopped, also the stretcher, which brings no medicine (the board's fallback still takes
+        /// him to the medic who is busy elsewhere), and a chest needle that fails is renewed first.
         /// </summary>
         private static string BeforeCarrying(Character p, Character carrier, Plan plan)
         {
-            if (!Patients.IsPlayerPatient(p)) { return null; }
-            bool urgent = UrgentCut(p, out bool here);
-            double trip = Walk(carrier, p) + plan.Eta, there = trip + (plan.Need.Ventilation ? BedBreathes : AtTheBed);
-            double done = there + (urgent ? CutFor : 0.0), needed = there + ThereFor(plan.Need, urgent, here);
-            double line = Triage.Line(p), death = Triage.Of(p).Death, round = Triage.RoundSpare(p);
-            if (Math.Min(line, death) < needed) { return $"約 {Math.Min(line, death):0} 秒後就難救了，搬過去{(here ? "再開刀" : "")}要 {needed:0} 秒，就地處理"; }
-            if (round < Math.Max(trip + Settings.Margin, done)) { return $"回合只剩 {round:0} 秒，來不及搬"; }
+            if (NoTimeForBed(p, carrier, plan.Eta, plan.Need) is string late) { return late; }
+            if (Patients.IsPlayerPatient(p))
+            {
+                double trip = Walk(carrier, p) + plan.Eta, round = Triage.RoundSpare(p);
+                if (round < Math.Max(trip + Settings.Margin, trip + AtTheBed + (KnifeFor(p) != Knife.None ? CutFor : 0.0))) { return $"回合只剩 {round:0} 秒，來不及搬"; }
+            }
             if (plan.Need.Ventilation) { return null; }
             if (carrier == null && p.Bleeding > Triage.HeavyBleeding) { return "先止血"; }
             return Triage.WearingOff(p) && (carrier == null || TreatsFirst(p, carrier)) ? "胸腔的針快失效，先補針" : null;
         }
 
         /// <summary>
-        /// He needs an operation that can't wait (medical.xml urgent: an artery, the aorta, internal bleeding, the chest, a stroke), as
-        /// far as the crew knows; <paramref name="here"/>: it can begin where he lies now (deep enough out, bots operate, a surgeon has
-        /// what it takes).
-        /// </summary>
-        private static bool UrgentCut(Character p, out bool here)
-        {
-            double now = Timing.TotalTime;
-            if (!urgentCuts.TryGetValue(p, out var known) || now - known.At >= 1.0 || now < known.At)
-            {
-                bool urgent = MedicalKnowledge.SurgeryRules != null && Settings.Operate && PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures).Urgent;
-                known = (now, urgent, urgent && SurgeryJobs.On && Settings.InPlace == "unconscious" && MedicalKnowledge.Strongest(p, Unconsciousness) >= 0.5f && NoSurgeonFor(p) == null);
-                if (urgentCuts.Count > 16) { urgentCuts.Clear(); }
-                urgentCuts[p] = known;
-            }
-            here = known.Here;
-            return known.Urgent;
-        }
-
-        /// <summary><see cref="UrgentCut"/>'s answers, a second old at most (every bot that could carry him asks).</summary>
-        private static readonly Dictionary<Character, (double At, bool Urgent, bool Here)> urgentCuts = new Dictionary<Character, (double, bool, bool)>();
-
-        /// <summary>
-        /// The seconds by the bed that must fit in too: the operation when it could as well be done here now (one that can't begin
-        /// here, awake enough to feel it or no surgeon: none, the bed is his chance), else the treatment; nothing for the bed's ventilation, it works by itself.
-        /// </summary>
-        private static double ThereFor(Need need, bool urgent, bool here) => here ? CutFor : urgent || need?.Ventilation == true ? 0.0 : TreatFor;
-
-        /// <summary>Seconds until the carrier is at him (nobody chosen yet: about <see cref="HelperWalks"/>).</summary>
-        private static double Walk(Character carrier, Character p)
-        {
-            if (carrier == null) { return HelperWalks; }
-            if (carrier.SelectedCharacter == p) { return 0.0; }
-            float seconds = HullChart.Seconds(carrier, p.CurrentHull, running: true, out _);
-            return float.IsInfinity(seconds) || float.IsNaN(seconds) ? HelperWalks : seconds;
-        }
-
-        /// <summary>
-        /// On the way (<see cref="Worsened"/>): the rest of the trip and the operation no longer fit into what he has left. Not on the
-        /// last few steps: by the bed is as good then. Null: they fit.
-        /// </summary>
-        private static string TooLateToCarry(Character p, Character carrier, float eta, Need need)
-        {
-            if (!Patients.IsPlayerPatient(p) || eta < LastSteps) { return null; }
-            double needed = Walk(carrier, p) + eta + ThereFor(need, UrgentCut(p, out bool here), here), line = Triage.Line(p);
-            return line < needed ? $"約 {line:0} 秒後就難救了，還要 {needed:0} 秒" : null;
-        }
-
-        /// <summary>This near the bed (s of dragging, vanilla's 5 s allowance included) he is brought there whatever happens.</summary>
-        private const float LastSteps = 9f;
-
-        /// <summary>
-        /// This downed player goes to a bed first: the way there is fine now (<see cref="Decide"/>), and he hasn't waited for a
-        /// carrier longer than <see cref="CarryWait"/>. False: he is operated on where he lies, as before.
+        /// This downed patient goes to a bed first: there is one and time for it (<see cref="TimeForBed"/>). A player only while the
+        /// way there is fine now (<see cref="Decide"/>) and he hasn't waited for a carrier longer than <see cref="CarryWait"/>.
+        /// False: the operation is done where he lies (a bot or a passenger with a bed: only one that can't wait, <see cref="Knife.Here"/>).
         /// </summary>
         private static bool BedFirst(Character p)
         {
+            if (!Patients.IsPlayerPatient(p)) { return BedFor(p, null, out _) != null && (KnifeFor(p) != Knife.Here || TimeForBed(p)); }
             // Just brought: the bed's own effect (safesurgery) is a moment away, no operation in place now.
             if (JobOf(p) is Job there && Timing.TotalTime - there.Arrived < 5.0) { return true; }
             if (Unmovable(p) != null || Decide(p, null, Examined(p), out _) != Decision.Go) { carryDue.Remove(p); return false; }
@@ -143,13 +81,17 @@ namespace CrewWorkPriorities
         private static bool Coming(Character p) =>
             Leases.Holder(Patients.TreatKey(p)) != null || Leases.Holder(new WorkKey(WorkKind.Carry, p.ID)) != null;
 
-        /// <summary>On the way to a bed. A downed player whose carrier was called away isn't any more after <see cref="CarryWait"/> s (a bot's job keeps waiting for the next one).</summary>
+        /// <summary>
+        /// On the way to a bed. One whose carrier was called away isn't any more when there is no time left for the next one, a
+        /// downed player also after <see cref="CarryWait"/> s (a bot's job keeps waiting).
+        /// </summary>
         private static bool OnTheWay(Character p) =>
-            JobOf(p) is { Stage: Stage.Moving } job && !(Patients.IsPlayerPatient(p) && job.Carrier == null && Timing.TotalTime - job.Unclaimed > CarryWait);
+            JobOf(p) is { Stage: Stage.Moving } job &&
+            !(job.Carrier == null && ((Patients.IsPlayerPatient(p) && Timing.TotalTime - job.Unclaimed > CarryWait) || (p.IsIncapacitated && !TimeForBed(p))));
 
-        /// <summary>Seconds until the operating pass looks at a refused patient again: soon for one just brought to a bed (its effect comes in a moment) and for a downed player.</summary>
+        /// <summary>Seconds until the operating pass looks at a refused patient again: soon for one just brought to a bed (its effect comes in a moment), for a downed player and for whoever is running out of time.</summary>
         private static double LookAgain(Character p, double now) =>
-            (JobOf(p) is Job j && now - j.Arrived < 15.0) || (Patients.IsPlayerPatient(p) && p.IsIncapacitated) ? 2.0 : 10.0;
+            (JobOf(p) is Job j && now - j.Arrived < 15.0) || (p.IsIncapacitated && (Patients.IsPlayerPatient(p) || !double.IsInfinity(Triage.Line(p)))) ? 2.0 : 10.0;
 
         /// <summary>
         /// A player holds the patient of a transfer: he has moved them (true: his call, no bed for a while), or only looks at them
@@ -209,7 +151,7 @@ namespace CrewWorkPriorities
         {
             carryDue.Clear();
             carryAsked.Clear();
-            urgentCuts.Clear();
+            knives.Clear();
         }
     }
 }

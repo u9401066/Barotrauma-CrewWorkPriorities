@@ -2349,7 +2349,6 @@
   <cwptext.3fe45c96>[0], first aid first</cwptext.3fe45c96>
   <cwptext.41fbaa2e>not at a bed (someone awake is only operated on at a bed)</cwptext.41fbaa2e>
   <cwptext.438e0bb0>no Neurotrauma (or another surgery mod)</cwptext.438e0bb0>
-  <cwptext.43bcd627>we're being boarded</cwptext.43bcd627>
   <cwptext.55d82327>on the way to the bed</cwptext.55d82327>
   <cwptext.72edd195>not at a bed, unconscious [0] isn't deep enough (0.5 needed)</cwptext.72edd195>
   <cwptext.909d3fa1>to the bed first (one is free)</cwptext.909d3fa1>
@@ -2363,6 +2362,7 @@
   <cwptext.0b3c35c2>the patient woke up (the open wound isn't protected)</cwptext.0b3c35c2>
   <cwptext.263c24ea>waited too long for [0] ([1] s)</cwptext.263c24ea>
   <cwptext.26adbade>no painkiller I can give (pain relief [0], opiate overdose [1] of [2], [3] doses given[4])</cwptext.26adbade>
+  <cwptext.43bcd627>we're being boarded</cwptext.43bcd627>
   <cwptext.4cec71f2>surgery is switched off</cwptext.4cec71f2>
   <cwptext.4f54134d>the painkiller wore off, [0]</cwptext.4f54134d>
   <cwptext.5418f574>traumatic shock [0]</cwptext.5418f574>
