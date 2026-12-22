@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (SPEC-2.23.0 §1: the household list and the station's power). Tags are "cwpline.<id>" as given to Lines.Get or Worded.Line(id, zh-TW fallback, ...); [name]-style placeholders. Phrases nest: a part may start with its own mark. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.house.dock>帰ってきました。最優先：[item]。</cwpline.house.dock>
+  <cwpline.house.power>基地の[status]。</cwpline.house.power>
+  <cwpline.house.list>家事リスト：</cwpline.house.list>
+  <cwpline.house.none>家事リスト：やることはありません。</cwpline.house.none>
+  <cwpline.house.line>[row]（[by]）</cwpline.house.line>
+  <cwpline.house.by.crew>乗組員が対応中</cwpline.house.by.crew>
+  <cwpline.house.by.queued>順番待ち</cwpline.house.by.queued>
+  <cwpline.house.by.player>あなたの判断待ち</cwpline.house.by.player>
+  <cwpline.house.pw.full>[trouble]。対処：[fix]</cwpline.house.pw.full>
+  <cwpline.house.pw.cut>電力：[what]のある系統がどの電源にもつながっていない（消費[load] kW）[minutes]</cwpline.house.pw.cut>
+  <cwpline.house.pw.behind>電力：電気が届いていない。[battery]（充電率[set]%）を通るのは[through] kWだけで、その先の機器は[load] kWを消費、発電機は[run]まで出せる[minutes]</cwpline.house.pw.behind>
+  <cwpline.house.pw.apart>電力：[what]のある系統が不足（供給[through] kW、消費[load] kW）。発電量は足りているが届いていない[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.heavy>電力：機器の分は足りるが、バッテリーの充電までは賄えない、[numbers]</cwpline.house.pw.heavy>
+  <cwpline.house.pw.short>電力：不足、[numbers][minutes]</cwpline.house.pw.short>
+  <cwpline.house.pw.unclear>電力：計算上は足りているのに[what]に電気が来ていない、[numbers]</cwpline.house.pw.unclear>
+  <cwpline.house.pw.enough>電力：十分、[numbers]</cwpline.house.pw.enough>
+  <cwpline.house.pw.join>その系統の配電盤から、発電機のある系統へ電線を引く</cwpline.house.pw.join>
+  <cwpline.house.pw.unplugged>[what]に電源の電線がない。配電盤まで電線を引く</cwpline.house.pw.unplugged>
+  <cwpline.house.pw.rate>、またはバッテリーの充電率を[pct]%以上にする</cwpline.house.pw.rate>
+  <cwpline.house.pw.direct>発電機をバッテリー経由だけでなく、その先の配電盤にも直接つなぐ[rate]</cwpline.house.pw.direct>
+  <cwpline.house.pw.bridge>基地の別の系統に[kw] kWの余裕がある。そこから電線を引く</cwpline.house.pw.bridge>
+  <cwpline.house.pw.remain>それでもまだ[kw] kW足りない、[buy]</cwpline.house.pw.remain>
+  <cwpline.house.pw.missing>[kw] kW不足、[buy]</cwpline.house.pw.missing>
+  <cwpline.house.pw.lower>[what]の充電率を[pct]%にする</cwpline.house.pw.lower>
+  <cwpline.house.pw.reactorlow>[what]の出力が足りない。自動制御にするか出力を上げる（乗組員は基地の原子炉を操作しない）</cwpline.house.pw.reactorlow>
+  <cwpline.house.pw.look>そこから発電機までの間の配電盤、バッテリー、リレー、電力分配器を確認する</cwpline.house.pw.look>
+  <cwpline.house.pw.fetch>[name]が対応中</cwpline.house.pw.fetch>
+  <cwpline.house.pw.swap>交換待ち、基地にある[fuel]：[n]</cwpline.house.pw.swap>
+  <cwpline.house.pw.nospare>入れる分がない。[fuel]を買うか作って、基地のキャビネットに入れる</cwpline.house.pw.nospare>
+  <cwpline.house.pw.fuel>[what]の燃料切れ、[who]</cwpline.house.pw.fuel>
+  <cwpline.house.pw.rods.player>燃料棒の装填はあなたの担当（乗組員は基地の原子炉を操作しない）</cwpline.house.pw.rods.player>
+  <cwpline.house.pw.rods.crew>原子炉の担当者が燃料棒を入れる</cwpline.house.pw.rods.crew>
+  <cwpline.house.pw.rods.none>艦内にも燃料棒がない</cwpline.house.pw.rods.none>
+  <cwpline.house.pw.broken>[what]が故障、[who]</cwpline.house.pw.broken>
+  <cwpline.house.pw.repairing>[name]が修理中</cwpline.house.pw.repairing>
+  <cwpline.house.pw.waitrepair>修理待ち</cwpline.house.pw.waitrepair>
+  <cwpline.house.pw.off.crew>[what]が停止中、担当者が起動する</cwpline.house.pw.off.crew>
+  <cwpline.house.pw.off.player>[what]が停止中、起動するかはあなた次第</cwpline.house.pw.off.player>
+  <cwpline.house.pw.stopped>[what]に燃料はあるが発電していない。部屋の空気と浸水、電源が切られていないかを確認する</cwpline.house.pw.stopped>
+  <cwpline.house.pw.numbers>供給[run]、消費[load] kW[charge]</cwpline.house.pw.numbers>
+  <cwpline.house.pw.charge>（バッテリーの充電に別途[kw]）</cwpline.house.pw.charge>
+  <cwpline.house.pw.minutes>、バッテリーはあと約[n]分もつ</cwpline.house.pw.minutes>
+  <cwpline.house.pw.some>一部の機器</cwpline.house.pw.some>
+  <cwpline.house.pw.device>[item]（[room]）[more]</cwpline.house.pw.device>
+  <cwpline.house.pw.more>など[n]台</cwpline.house.pw.more>
+  <cwpline.house.pw.buy>[set]を機器カタログから追加できる</cwpline.house.pw.buy>
+  <cwpline.house.pw.research>先に[research]を研究すれば、[set]を追加できる</cwpline.house.pw.research>
+  <cwpline.house.pw.needmore>発電機の追加が必要</cwpline.house.pw.needmore>
+  <cwpline.house.pw.off>ひとまず[off]の電源を切る</cwpline.house.pw.off>
+  <cwpline.house.pw.or>[a]、または[b]</cwpline.house.pw.or>
+  <cwpline.house.pw.marks>[n]マルク</cwpline.house.pw.marks>
+  <cwpline.house.pw.item>[item] ×[n]（[price]）</cwpline.house.pw.item>
+  <cwpline.house.pw.starved>電力：[what]に電気が来ていない、[numbers]</cwpline.house.pw.starved>
+  <cwpline.house.pw.around>ちょうどいい充電率がない。バッテリーの先の機器を発電機側の配電盤につなぎ替える</cwpline.house.pw.around>
+  <cwpline.house.pw.drain>電力：ドッキング中の艦が電力不足で、基地から電気を取っている、[numbers]</cwpline.house.pw.drain>
+  <cwpline.house.pw.undrain>艦の原子炉を動かすか、ハッチと基地の間のリレーを切る</cwpline.house.pw.undrain>
+  <cwpline.house.pw.then>直ってから、まだ足りない物を確認する</cwpline.house.pw.then>
+  <cwpline.house.pw.trace>そこから発電機までの間に、切れた電線、壊れた配電盤、オフのリレーがないか確認する</cwpline.house.pw.trace>
+  <cwpline.house.pw.relay>[what]は[kw] kWまでしか通さない。一部の機器をその手前の配電盤につなぎ替える</cwpline.house.pw.relay>
+  <cwpline.house.row.oxygen>酸素</cwpline.house.row.oxygen>
+  <cwpline.house.row.fuel>燃料</cwpline.house.row.fuel>
+  <cwpline.house.row.left>、予備を含めてあと約[n]分</cwpline.house.row.left>
+  <cwpline.house.row.dispensers>酸素供給機</cwpline.house.row.dispensers>
+  <cwpline.house.row.generators>発電機</cwpline.house.row.generators>
+  <cwpline.house.row.due>[kind]：[machine][n]台に新しい[item]が必要（最低[low]%[left]）</cwpline.house.row.due>
+  <cwpline.house.row.fetch>[name]が対応中</cwpline.house.row.fetch>
+  <cwpline.house.row.nospare>入れる分がない。[item]を買うか作って、基地のキャビネットに入れる</cwpline.house.row.nospare>
+  <cwpline.house.row.spares>[kind]：基地の予備の[item] [have]/[want][left]</cwpline.house.row.spares>
+  <cwpline.house.row.carry>艦から運んでくる</cwpline.house.row.carry>
+  <cwpline.house.row.nonespare>艦にも余りがない</cwpline.house.row.nonespare>
+  <cwpline.house.row.buy>[why]、[item]を買うか作る</cwpline.house.row.buy>
+  <cwpline.house.row.kinds>一部のアイテム（F3コンソールに一覧）</cwpline.house.row.kinds>
+  <cwpline.house.row.stock>備蓄：[what]は基地で補充できない。買うか持ち帰る</cwpline.house.row.stock>
+  <cwpline.house.row.water>浸水：[n]部屋、[rooms]</cwpline.house.row.water>
+  <cwpline.house.row.welding>[name]が浸水箇所を溶接中</cwpline.house.row.welding>
+  <cwpline.house.row.leaks>[n]か所が溶接待ち</cwpline.house.row.leaks>
+  <cwpline.house.row.pumping>ポンプが排水中</cwpline.house.row.pumping>
+  <cwpline.house.row.nopump>基地に動くポンプがない。追加するか、先に電気を通す</cwpline.house.row.nopump>
+  <cwpline.house.row.broken>機器：修理が必要なもの[n]台、最も悪いのは[item]（[room]）[pct]%</cwpline.house.row.broken>
+  <cwpline.house.row.repairing>[name]が修理中</cwpline.house.row.repairing>
+  <cwpline.house.row.residents>住人が修理中</cwpline.house.row.residents>
+</infotexts>

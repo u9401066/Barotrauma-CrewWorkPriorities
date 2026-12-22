@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.4 K3 bot lines (the breach and fire incidents: nobody can get to it). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders (SPEC-2.22.4 §9). -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- The line a bot says once per incident run when it is unstaffed, no reason is declared and nobody is free (or no welding fuel). -->
+  <cwpline.incident.breach.nobody>[room]: пробоина, и добраться до нее некому ([why])!</cwpline.incident.breach.nobody>
+  <cwpline.incident.fire.nobody>[room]: пожар, и добраться до него некому ([why])!</cwpline.incident.fire.nobody>
+  <!-- [why]: the roster's reason nobody is free, or the blocker. -->
+  <cwpline.incident.why.saving>все кого-то спасают</cwpline.incident.why.saving>
+  <cwpline.incident.why.ordered>все выполняют приказы</cwpline.incident.why.ordered>
+  <cwpline.incident.why.busy>все заняты</cwpline.incident.why.busy>
+  <cwpline.incident.why.nobody>никто не может двигаться</cwpline.incident.why.nobody>
+  <cwpline.incident.why.nofuel>нет сварочного топлива</cwpline.incident.why.nofuel>
+</infotexts>

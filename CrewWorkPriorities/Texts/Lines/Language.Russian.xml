@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0 (L1): the answers of !lang (Crew/Speech/PlayerLanguages.cs). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.lang.now>Сейчас экипаж говорит с вами на языке: [name]. Чтобы сменить, напишите !lang и язык: [list], или !lang auto (как в вашей игре).</cwpline.lang.now>
+  <cwpline.lang.set>Хорошо, теперь для вас язык: [name].</cwpline.lang.set>
+  <cwpline.lang.unknown>Языка «[word]» нет. Можно: [list], auto.</cwpline.lang.unknown>
+  <cwpline.lang.help>Язык: !lang русский, !lang auto.</cwpline.lang.help>
+</infotexts>

@@ -14,6 +14,12 @@ namespace CrewWorkPriorities
             // 2.22.9 C0 (SPEC-2.22.9 §3.2, §9): the retired-settings note in the speech language (Foundation cannot see Crew).
             SectionReader.Say = Lines.Get;
             SectionReader.Language = () => Lines.Language;
+            // 2.24.0 (L1): who reads which language (Foundation cannot see Crew).
+            Languages.OtherReaders = PlayerLanguages.Others;
+            Languages.OfClient = PlayerLanguages.Of;
+#if SERVER
+            Compat.LanguageTold = PlayerLanguages.FromClient;
+#endif
 
             // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
             // its next use (derive="false" or a medical.xml change applies now, not a round later).

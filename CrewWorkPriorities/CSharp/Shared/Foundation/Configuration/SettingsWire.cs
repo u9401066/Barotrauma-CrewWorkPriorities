@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>The message ids: c→s get, s→c state, c→s set, s→c result (to the sender only).</summary>
         public const string Get = "cwp.cfg.get", State = "cwp.cfg.state", Set = "cwp.cfg.set", Result = "cwp.cfg.result";
+        /// <summary>2.24.0: a player's own language: one string, "auto" or a language's name (client to server; back when he chose it in the chat).</summary>
+        public const string Language = "cwp.lang";
         /// <summary>The format number every header starts with, and the most UTF-8 bytes of body in one state page.</summary>
         public const int Format = 1, PageBytes = 12000;
 

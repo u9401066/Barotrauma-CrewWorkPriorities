@@ -31,8 +31,11 @@ namespace CrewWorkPriorities
             foreach (var g in guns)
             {
                 Vector2 d = g.Item.WorldPosition - mainSub.WorldPosition;
-                string side = (d.Y > 100f ? "上" : d.Y < -100f ? "下" : "") + (d.X < -100f ? "左" : d.X > 100f ? "右" : "");
-                g.Name = $"{g.Item.Name}（{(side.Length > 0 ? side : "中")}）";
+                // Whole words, not two put together: each has its text in every language.
+                string side = d.X < -100f ? (d.Y > 100f ? "上左" : d.Y < -100f ? "下左" : "左")
+                    : d.X > 100f ? (d.Y > 100f ? "上右" : d.Y < -100f ? "下右" : "右")
+                    : d.Y > 100f ? "上" : d.Y < -100f ? "下" : "中";
+                g.Name = $"{g.Item.Name}（{side}）";
             }
             // Same model on the same side: number them.
             foreach (var group in guns.GroupBy(g => g.Name).Where(x => x.Count() > 1))

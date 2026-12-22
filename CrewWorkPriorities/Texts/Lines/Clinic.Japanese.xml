@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K5: the outpost clinic's advice, SPEC K5.4, and the home stay's shopping line stock.advise.home, SPEC K5.2). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.clinic.advice.item>[patient]の[what]</cwpline.clinic.advice.item>
+  <cwpline.clinic.advice>[items]は艦内では治療できませんが、ここの診療所なら約[price]マルクで治せます。判断はお任せします。ボットはお金を使いません。</cwpline.clinic.advice>
+  <cwpline.stock.advise.home>[items]は基地では補充できません。次の港で忘れずに買ってください。</cwpline.stock.advise.home>
+  <cwpline.clinic.advice.long>[items]は手術だと長くかかります。ここの診療所の方が早く、費用は約[price]マルクです。判断はお任せします。ボットはお金を使いません。</cwpline.clinic.advice.long>
+</infotexts>

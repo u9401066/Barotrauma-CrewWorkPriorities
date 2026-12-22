@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P4 station: the docked summary's radio sentence, the departure's put-down). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <cwpline.harbor.summary>Стоим в порту [min] мин. Дома не достать: [missing].</cwpline.harbor.summary>
+  <cwpline.harbor.putdown>Сначала верну вещи станции, потом на борт.</cwpline.harbor.putdown>
+  <!-- 2.22.10 (C0, SPEC-2.22.10 §3.3, §9): the departure recall (K3 speaks them; the old literal recall lines go). -->
+  <cwpline.departure.recall>Отчаливаем! Все, кто еще здесь: [place], возвращайтесь на борт!</cwpline.departure.recall>
+  <cwpline.departure.missing>Еще не на борту: [list].</cwpline.departure.missing>
+  <cwpline.departure.left>Мы вышли из порта. [place], там остались: [list].</cwpline.departure.left>
+  <cwpline.departure.who>[name] ([why])</cwpline.departure.who>
+  <!-- 2.22.10 (K3, NOTES-K3 §4): more than four names; [list] is the first four, [n] everyone not back. -->
+  <cwpline.departure.more>[list] (всего [n])</cwpline.departure.more>
+  <!-- 2.22.10 review (experience-8): a bot finishing life-critical work in our station before it walks aboard (was a zh-TW literal); [item] is the game's name of the machine or device. -->
+  <cwpline.departure.stay.rescue>Спасаю человека на станции, закончу и приду на борт.</cwpline.departure.stay.rescue>
+  <cwpline.departure.stay.oxygen>Меняю на станции кислородный баллон, закончу и приду на борт.</cwpline.departure.stay.oxygen>
+  <cwpline.departure.stay.topup>Пополняю на станции: [item]. Закончу и приду на борт.</cwpline.departure.stay.topup>
+  <cwpline.departure.stay.fire>Тушу пожар на станции, закончу и приду на борт.</cwpline.departure.stay.fire>
+  <cwpline.departure.stay.leak>Заделываю пробоину на станции, закончу и приду на борт.</cwpline.departure.stay.leak>
+  <cwpline.departure.stay.repair>Чиню на станции: [item]. Закончу и приду на борт.</cwpline.departure.stay.repair>
+</infotexts>

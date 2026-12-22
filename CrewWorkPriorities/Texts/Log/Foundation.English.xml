@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- Foundation/Compatibility/Bindings.cs -->
+  <cwplog.1a106a7e>(off this round: the patches are removed)</cwplog.1a106a7e>
+  <cwplog.39b61e69>red: [0][1]</cwplog.39b61e69>
+  <cwplog.566238c4>, red [0]</cwplog.566238c4>
+  <cwplog.67bd4214>Bound [0]/[1] ([2])[3][4]</cwplog.67bd4214>
+  <cwplog.b05b78ab> (cause unknown)</cwplog.b05b78ab>
+  <!-- Foundation/Compatibility/Compat.Purchase.cs -->
+  <cwplog.c3ddc595>purchase quotes</cwplog.c3ddc595>
+  <!-- Foundation/Compatibility/Compat.Requests.cs -->
+  <cwplog.172f1d40> (not found) → off: the "name; order" line isn't swallowed (vanilla says the player isn't found, the request is taken all the same)</cwplog.172f1d40>
+  <cwplog.abe2b2f8> (not found) → off: the recipe a client reports (!need &lt;product&gt; still works)</cwplog.abe2b2f8>
+  <!-- Foundation/Compatibility/Compat.Settings.cs -->
+  <cwplog.0f2d3f2c>Settings sync: cwp.cfg.get/set bound (LuaCs Networking)</cwplog.0f2d3f2c>
+  <cwplog.102077cd>[0] is not the host and doesn't have every permission</cwplog.102077cd>
+  <cwplog.11a55bb7>read</cwplog.11a55bb7>
+  <cwplog.1894c931>Can't read the settings request ([1]) from [0] (not format [2]? further ones of the kind aren't mentioned)</cwplog.1894c931>
+  <cwplog.35721274>write</cwplog.35721274>
+  <cwplog.cdfebc3e> (settings sync can't bind: [0]) → off: the settings window in multiplayer can only show, not change</cwplog.cdfebc3e>
+  <!-- Foundation/Compatibility/Compat.Skips.cs -->
+  <cwplog.0d1ef7a2>it only narrows the result, never brings back someone another mod ruled out</cwplog.0d1ef7a2>
+  <cwplog.3b5d70b3>uses the result as before, only counted</cwplog.3b5d70b3>
+  <cwplog.4ce207ba>Vanilla skipped: [0] ([1]); this round CWP [2]</cwplog.4ce207ba>
+  <cwplog.a0c2147b>only records what really went in</cwplog.a0c2147b>
+  <cwplog.ad31e0c0>expected: another mod replaced vanilla's treatment, CWP's compensation still counts</cwplog.ad31e0c0>
+  <!-- Foundation/Compatibility/Compat.Store.cs -->
+  <cwplog.0613457d>shop quotes</cwplog.0613457d>
+  <!-- Foundation/Compatibility/Compat.cs -->
+  <cwplog.d6e8664f> (not found, another game version?) → off: the path check for reachability (FindPath returns nothing: trips outside, storing and beds skip it)</cwplog.d6e8664f>
+  <!-- Foundation/Compatibility/CompatReport.cs -->
+  <cwplog.a7153246>The check failed: [0]</cwplog.a7153246>
+  <!-- Foundation/Compatibility/ContentFixes.Extinguisher.cs -->
+  <cwplog.05d92e4d>compatibility fix (extinguishers)</cwplog.05d92e4d>
+  <cwplog.ac7afd2d>"[1]" of [0]: spraying someone doesn't put out the flames on them (the definition lacks vanilla's effect) → added: burning goes down [2] a second, as in vanilla</cwplog.ac7afd2d>
+  <!-- Foundation/Compatibility/ContentFixes.Modifiers.cs -->
+  <cwplog.53d96d0e>[1] of [0]: the protection's type field says [2], which is an affliction's name → now matched by name (it did nothing before)</cwplog.53d96d0e>
+  <cwplog.5b784cb5>compatibility fix (protection)</cwplog.5b784cb5>
+  <cwplog.603def78>[1] of [0]: the protection's name field says [2], which is an affliction type → now matched by type (it did nothing before)</cwplog.603def78>
+  <cwplog.e0876d46>the body of character "[0]"</cwplog.e0876d46>
+  <!-- Foundation/Compatibility/ContentFixes.Skills.cs -->
+  <cwplog.710c9048>compatibility fix (skills)</cwplog.710c9048>
+  <cwplog.e06445da>"[1]" of [0]: a skill bonus for [2], a skill the game doesn't have → changed to [3] ([4], it did nothing before)</cwplog.e06445da>
+  <!-- Foundation/Compatibility/ContentFixes.cs -->
+  <cwplog.87afd33b>compatibility fix (scanner)</cwplog.87afd33b>
+  <cwplog.c4714bbf> (unknown mod)</cwplog.c4714bbf>
+  <cwplog.df442e9a>compatibility fix</cwplog.df442e9a>
+  <!-- Foundation/Compatibility/Facts/Detection.cs -->
+  <cwplog.c8d2dd69>integration detection</cwplog.c8d2dd69>
+  <!-- Foundation/Compatibility/Facts/IntegrationData.cs -->
+  <cwplog.31158d95>integration data [0]</cwplog.31158d95>
+  <!-- Foundation/Configuration/Config.cs -->
+  <cwplog.184a2441>the settings file is empty: [0]</cwplog.184a2441>
+  <cwplog.1a12afa0>, CWP has stopped acting; the patches go next round</cwplog.1a12afa0>
+  <cwplog.3abcc85b>&lt;[0]&gt; ([1]) couldn't be read; what wasn't read yet keeps its old value: [2]</cwplog.3abcc85b>
+  <cwplog.458befe9>the settings file has an unknown &lt;[0]&gt; (a typo? this section has no effect)[1]</cwplog.458befe9>
+  <cwplog.476720d8>&lt;[0]&gt; appears [1] times, only the last one counts</cwplog.476720d8>
+  <cwplog.50e99938> (user settings)</cwplog.50e99938>
+  <cwplog.5d242c06>settings loaded: [0] profiles, [1] jobs, [2] characters, [3][4] fallback tasks, [5]/[6] module sections, [7] warnings (enabled=[8][9][10])</cwplog.5d242c06>
+  <cwplog.664e0bed>the other jobs use [0], </cwplog.664e0bed>
+  <cwplog.66d4e255>, work tracking on</cwplog.66d4e255>
+  <cwplog.7b8e2b58>[0]: &lt;[1]&gt;: no item or tag "[2]" (its mod is off?)</cwplog.7b8e2b58>
+  <cwplog.8429daa0>profile "[0]" is defined twice, the last one counts</cwplog.8429daa0>
+  <cwplog.86e6fd03>a &lt;Profile&gt; has no id, skipped</cwplog.86e6fd03>
+  <cwplog.98ae9881>reading the settings failed (the old ones stay): [0]</cwplog.98ae9881>
+  <cwplog.9b185004>&lt;[0]&gt;: unknown attribute [1][2][3]</cwplog.9b185004>
+  <cwplog.9db7190f> (a typo? this setting has no effect)</cwplog.9db7190f>
+  <cwplog.a2431e05>job "[0]" isn't loaded (its mod is off?): kept, but without effect</cwplog.a2431e05>
+  <cwplog.a61c17b6>Fallback [0] has no priority, using 30</cwplog.a61c17b6>
+  <cwplog.b023ccf4>Checking the settings file failed: [0]</cwplog.b023ccf4>
+  <cwplog.dab46e97>settings file not found: [0]</cwplog.dab46e97>
+  <cwplog.e7c777f4> (wrong case, write it as [0]; this setting has no effect)</cwplog.e7c777f4>
+  <!-- Foundation/Configuration/Fixes.Household.cs -->
+  <cwplog.f1555733>chore list</cwplog.f1555733>
+  <!-- Foundation/Configuration/Fixes.Medication.cs -->
+  <cwplog.d5ce2616>opioid contraindications</cwplog.d5ce2616>
+  <!-- Foundation/Configuration/Fixes.Retired.cs -->
+  <cwplog.247b5db2>staying in while the enemy sub fires</cwplog.247b5db2>
+  <cwplog.e945529b>arrival watchdog</cwplog.e945529b>
+  <!-- Foundation/Configuration/Fixes.Stock.cs -->
+  <cwplog.5ea74404>stock ledger</cwplog.5ea74404>
+  <!-- Foundation/Configuration/Fixes.cs -->
+  <cwplog.027fc36a>2.21.3 fixes</cwplog.027fc36a>
+  <!-- Foundation/Configuration/SectionReader.cs -->
+  <cwplog.5638ee52>&lt;[0] [1]&gt; was removed and isn't read any more (it can be deleted from the settings file)</cwplog.5638ee52>
+  <cwplog.97f43ee4>[0]: [1]="[2]" isn't valid (possible: [3]), using [4]</cwplog.97f43ee4>
+  <!-- Foundation/Configuration/SettingsPresets.cs -->
+  <cwplog.d58479a8>Can't read the preset Presets/[0].xml: [1]</cwplog.d58479a8>
+  <!-- Foundation/Configuration/SettingsService.Edit.cs -->
+  <cwplog.054e71ba>[0] [1] [2] settings: [3][4][5]</cwplog.054e71ba>
+  <cwplog.28e1368c> (priorities.xml has usersettings="false": [0] isn't read now)</cwplog.28e1368c>
+  <cwplog.4d6659ef> | the settings didn't change</cwplog.4d6659ef>
+  <cwplog.5204bd02> (preset: [0][1])</cwplog.5204bd02>
+  <cwplog.54e4bc3d> | changed [0]: [1]</cwplog.54e4bc3d>
+  <cwplog.59de0647> (reload failed: the old settings stay, reason above)</cwplog.59de0647>
+  <cwplog.6f1569b4>… and others, [0] in all</cwplog.6f1569b4>
+  <cwplog.8c3e9a9b>[0] applied: nothing changed (same as now)[1]</cwplog.8c3e9a9b>
+  <cwplog.a8e4126c> (modified)</cwplog.a8e4126c>
+  <!-- Foundation/Configuration/SettingsService.State.cs -->
+  <cwplog.1bb6b6e8> (empty)</cwplog.1bb6b6e8>
+  <cwplog.33bea73d>vanilla</cwplog.33bea73d>
+  <cwplog.93cd35a5>balanced</cwplog.93cd35a5>
+  <cwplog.961a4158>fully automatic</cwplog.961a4158>
+  <!-- Foundation/Configuration/SettingsService.cs -->
+  <cwplog.0d4f330f>only read from the mod's own priorities.xml</cwplog.0d4f330f>
+  <cwplog.13464331> (settings.prev.xml untouched: the file hadn't changed, or was only an unmodified preset)</cwplog.13464331>
+  <cwplog.4f120308> (the old file was kept as settings.prev.xml)</cwplog.4f120308>
+  <cwplog.579a8559>Switching back to the previous settings failed: [0]</cwplog.579a8559>
+  <cwplog.5f3c8c3b>unknown</cwplog.5f3c8c3b>
+  <cwplog.652a8c54>Refused [0]: [1][2]</cwplog.652a8c54>
+  <cwplog.8c428e9d>[0] switched back to the previous settings (the last ones are kept in settings.prev.xml)[1][2][3]</cwplog.8c428e9d>
+  <cwplog.9d936aac> | CWP stops acting at once and its patches go next round (item fixes of other mods stay; their adapters stay attached but do nothing)</cwplog.9d936aac>
+  <cwplog.a47b7fc3>changed</cwplog.a47b7fc3>
+  <cwplog.a63d9f22>imported, changed</cwplog.a63d9f22>
+  <cwplog.cc0d0a13>restored</cwplog.cc0d0a13>
+  <cwplog.ec082c1f>out of date (based on [0], now [1])</cwplog.ec082c1f>
+  <cwplog.fa55ab76>[0] applied the preset "[1]"[2][3][4][5]</cwplog.fa55ab76>
+  <!-- Foundation/Configuration/UserSettings.cs -->
+  <cwplog.29fafc09> | [0] unknown: [1][2]</cwplog.29fafc09>
+  <cwplog.a0b815b4>Can't read the user settings [0], using the mod's own this time (the file is untouched): [1]</cwplog.a0b815b4>
+  <cwplog.dad6f545>user settings [0]: not read (&lt;RuntimeFixes usersettings="false"&gt;)</cwplog.dad6f545>
+  <cwplog.fac59eb0>user settings [0]: override [1] settings[2]</cwplog.fac59eb0>
+  <!-- Foundation/Configuration/UserSettingsFile.cs -->
+  <cwplog.077a257b>[0] can't be read ([1]): repair or delete it first; nothing written</cwplog.077a257b>
+  <cwplog.099e4d82>can't read settings.prev.xml ([0]); not switched</cwplog.099e4d82>
+  <cwplog.294a2b94>exists already</cwplog.294a2b94>
+  <cwplog.2d7cd074>settings.prev.xml put back as it was</cwplog.2d7cd074>
+  <cwplog.2d8d60fd>there are no previous settings yet (settings.prev.xml; kept when a preset is applied)</cwplog.2d8d60fd>
+  <cwplog.460a7279>exists</cwplog.460a7279>
+  <cwplog.64ed8c49>Removed [1] retired settings from [0], original file [2] [3]</cwplog.64ed8c49>
+  <cwplog.82293ca3>settings.prev.xml is now a copy of the current settings (the earlier one couldn't be put back)</cwplog.82293ca3>
+  <cwplog.838dd2de>can't write settings.prev.xml ([0]); not switched, both files untouched</cwplog.838dd2de>
+  <cwplog.964b3071>Can't write the backup of retired settings to [0] ([1]) → not removed for now, still not read</cwplog.964b3071>
+  <cwplog.acaf97e5>can't write settings.xml ([0]); not switched: settings.xml untouched, [1]</cwplog.acaf97e5>
+  <cwplog.dd7f95a4>can't read settings.xml ([0]); not switched, both files untouched</cwplog.dd7f95a4>
+  <cwplog.ecafcbff>can't read settings.prev.xml ([0]); not switched, both files untouched</cwplog.ecafcbff>
+  <!-- Foundation/Diagnostics/Audit.Record.cs -->
+  <cwplog.142bae5d>no details</cwplog.142bae5d>
+  <cwplog.2677f26d>lost</cwplog.2677f26d>
+  <cwplog.5537cc78>died</cwplog.5537cc78>
+  <cwplog.acd2bc17>Evidence for [0]: [1]</cwplog.acd2bc17>
+  <cwplog.f43c383b> | evidence: [0]</cwplog.f43c383b>
+  <cwplog.f8061a56>at [0]</cwplog.f8061a56>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwplog.1bd0e384>ship report</cwplog.1bd0e384>
+  <cwplog.5f6ade51>work scheduling and restocking</cwplog.5f6ade51>
+  <cwplog.d9b9b84a>stock targets</cwplog.d9b9b84a>
+  <cwplog.ee827493>[CWP 稽核] [[0]] [1] (mechanism: [2])</cwplog.ee827493>
+  <!-- Foundation/Diagnostics/LogFile.cs -->
+  <cwplog.64e29223>Can't write the log file, not writing any more until the next server start: [0]</cwplog.64e29223>
+  <!-- Foundation/Diagnostics/ModLog.cs -->
+  <cwplog.537c8fb8>[0] (time [1]): [2] [3][4]</cwplog.537c8fb8>
+  <!-- Foundation/Diagnostics/Perf.Window.cs -->
+  <cwplog.042e7cb1>, slowest part "[0]" [1] ms</cwplog.042e7cb1>
+  <cwplog.f8b9591f>last [0] s: CWP used [1]% of the server's time (most of it "[2]"); longest single run [3] ms ("[4]"[5]), [7] over [6] ms. cwp_perf shows each feature</cwplog.f8b9591f>
+  <!-- Foundation/Items/ItemCatalog.cs -->
+  <cwplog.922654df>Item catalogue: can't sort [0]: [1]</cwplog.922654df>
+  <!-- Foundation/Items/Weapons.Tier.cs -->
+  <cwplog.56f4ac39>heavy</cwplog.56f4ac39>
+  <cwplog.dc527c52>sidearm</cwplog.dc527c52>
+  <cwplog.f0b7be39>special</cwplog.f0b7be39>
+  <!-- Foundation/Modules/FrameDriver.cs -->
+  <cwplog.343d9f8c>The frame driver isn't running, back to once a second (time [0])</cwplog.343d9f8c>
+  <cwplog.8c5fb6b0>phase "[0]" (when postponed)</cwplog.8c5fb6b0>
+  <cwplog.a2ce3e5a>diagnostics after phase "[0]"</cwplog.a2ce3e5a>
+  <cwplog.e99124e8>phase "[0]"</cwplog.e99124e8>
+  <!-- Foundation/Modules/Modules.cs -->
+  <cwplog.154e13a0>reset</cwplog.154e13a0>
+  <cwplog.3d54c148>install</cwplog.3d54c148>
+  <cwplog.f4bc863d>Module "[0]" [1]</cwplog.f4bc863d>
+  <!-- Foundation/Modules/Patcher.cs -->
+  <cwplog.5e1cd1c8>this</cwplog.5e1cd1c8>
+  <cwplog.71ec173b>Can't find [0].[1], that part of [2] is off (another game version?)</cwplog.71ec173b>
+  <!-- Foundation/Modules/Phases.cs -->
+  <cwplog.04d36135>, from now on every [0] s until it is within its budget</cwplog.04d36135>
+  <cwplog.0b9dd0dc>situation</cwplog.0b9dd0dc>
+  <cwplog.6a2ca302>damage assessment</cwplog.6a2ca302>
+  <cwplog.8c0a3b83>Phase "[0]" went over its budget for [1] s ([2] ms; now [3])[4]</cwplog.8c0a3b83>
+  <cwplog.a3fb9cff>fires and dispatch</cwplog.a3fb9cff>
+  <cwplog.c41ee7bd> (lives or the sub depend on it, not put off)</cwplog.c41ee7bd>
+  <!-- Foundation/Modules/Spread.cs -->
+  <cwplog.249039bd>sliced work "[0]"</cwplog.249039bd>
+  <!-- Foundation/Profiles/ProfileParser.cs -->
+  <cwplog.0088e30d>[0]: &lt;[1]&gt; has no items (or treats)</cwplog.0088e30d>
+  <cwplog.0149b79b>[0]: &lt;Wear&gt; slot="[1]" isn't valid (possible: head, innerclothes, outerclothes, headset, card, bag)</cwplog.0149b79b>
+  <cwplog.128994c2>[0]: &lt;[1]&gt; treats="[2]": nothing found that treats it</cwplog.128994c2>
+  <cwplog.24f6a052>[0]: &lt;[1]&gt; treats: no affliction "[2]" (use an affliction id or type, such as bleeding, burn, damage)</cwplog.24f6a052>
+  <cwplog.4acb1796>[0] has neither a profile nor any work</cwplog.4acb1796>
+  <cwplog.54d4a229>[0]: &lt;[1]&gt; has no items</cwplog.54d4a229>
+  <cwplog.5733f439>[0]: [1] is listed twice, skipped</cwplog.5733f439>
+  <cwplog.6012ee56>[0]: [1] has no option "[2]" (possible: [3])</cwplog.6012ee56>
+  <cwplog.92617d25>[0]: unknown order "[1]" (cwp_catalog lists them)</cwplog.92617d25>
+  <cwplog.9d01d951>[0]: &lt;Wear slot="[1]"&gt; twice (one per slot and condition), skipped</cwplog.9d01d951>
+  <cwplog.a607cafb>[0]: "[1]" is a report order and can't be work</cwplog.a607cafb>
+  <cwplog.bd6031d2>profiles inherit in a circle: [0] -&gt; [1]</cwplog.bd6031d2>
+  <cwplog.c0d09536>[0]: unknown idle="[1]" (possible: patrol / passive / stayinhull / active)</cwplog.c0d09536>
+  <cwplog.f0676937>[0]: "[1]" is manual only (ManualOnly) and doesn't run by itself</cwplog.f0676937>
+  <cwplog.f61dc945>profile "[0]" not found</cwplog.f61dc945>
+  <cwplog.fb002c6c>[0]: unknown condition when="[1]" (possible: combat, peace, docked, undocked, outpost, nonoutpost, home, boarded, notboarded)</cwplog.fb002c6c>
+  <!-- Foundation/Safety/ModList.cs -->
+  <cwplog.e82b840a>Mods on last time but not now: [0]; vanilla deletes their items in the save when it loads</cwplog.e82b840a>
+  <!-- Foundation/Safety/SaveGuard.cs -->
+  <cwplog.0aa59b7a> (backups off: &lt;SafetyFixes backups="false"&gt;)</cwplog.0aa59b7a>
+  <cwplog.251cbf0b>Can't read the character file [0] (only the sub's items were checked): [1]</cwplog.251cbf0b>
+  <cwplog.43db5d83>The save has [0] items of mods that aren't loaded ([1]); once vanilla has loaded them, the next save deletes them (this sub's at the end of this round). [2]To get them back: enable the mods, put the backup over the save and load it.</cwplog.43db5d83>
+  <cwplog.6f1a5b97>The save has [0] items of mods that aren't loaded ([1]); once vanilla has loaded them, the next save deletes them (this sub's at the end of this round). This save still has them: enable the mods and load it again. Those already deleted are in the older backups: [2] (putting one back loses the rounds since).</cwplog.6f1a5b97>
+  <cwplog.bebf570b>[0]: [1]</cwplog.bebf570b>
+  <cwplog.d4bee374>backed up to [0].</cwplog.d4bee374>
+  <cwplog.dea7ba05>The backup folder has [0] GB: [1] (CWP deletes nothing by itself, please clear out old ones)</cwplog.dea7ba05>
+</infotexts>

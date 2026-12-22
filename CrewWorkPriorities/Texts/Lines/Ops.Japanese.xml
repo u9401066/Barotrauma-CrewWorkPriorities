@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 (K1) mod safety: server messages to the clients who may manage the server. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- [mods]: the packages enabled last session and missing now. -->
+  <cwpline.safety.modsmissing>[CWP] 前回有効だったのに今回見つからないMOD：[mods]。そのMODのアイテムは、読み込み時にバニラの処理でセーブデータから削除されます。</cwpline.safety.modsmissing>
+  <!-- [count] items, [owners] "mod: n" list, [where] one of the backup lines below. -->
+  <cwpline.safety.unknownitems>[CWP] セーブデータに、MODが読み込まれていないアイテムが[count]個あります（[owners]）。バニラはこれらを読み込んだ後、次のセーブで削除します（現在の潜水艦の分はこのラウンドの終了時）。[where]取り戻すには、MODを再び有効にし、バックアップをセーブデータに上書きコピーしてから読み込んでください。</cwpline.safety.unknownitems>
+  <cwpline.safety.backup.done>[path]にバックアップしました。</cwpline.safety.backup.done>
+  <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
+  <cwpline.safety.unknownitems.kept>[CWP] セーブデータに、MODが読み込まれていないアイテムがまだ[count]個あります（[owners]）。バニラはこれらを読み込んだ後、次のセーブで削除します（現在の潜水艦の分はこのラウンドの終了時）。このセーブデータにはまだ残っているので、MODを再び有効にして読み込めば大丈夫です。すでに削除された分は以前のバックアップにあります：[path]（上書きコピーすると、それ以降のラウンドはすべて失われます）。</cwpline.safety.unknownitems.kept>
+  <cwpline.safety.backup.off>（バックアップはオフです。）</cwpline.safety.backup.off>
+</infotexts>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: the board-granted fire team K1, the door job K2, the reactor owner K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.fire.team.go>[room]で火災、向かいます！</cwpline.fire.team.go>
+  <cwpline.fire.team.more>[room]の消火を手伝います。</cwpline.fire.team.more>
+  <cwpline.fire.team.none>[room]の火災に対応できる人がいません：[reason]。</cwpline.fire.team.none>
+  <cwpline.fire.why.contain>消し止められないので、周りのドアを閉めて封じ込めます</cwpline.fire.why.contain>
+  <cwpline.fire.why.noext>使える消火器がない</cwpline.fire.why.noext>
+  <cwpline.fire.why.given>消火器はすべて別の火災で使用中</cwpline.fire.why.given>
+  <cwpline.fire.why.danger>危険すぎて、誰も安全に消火できない</cwpline.fire.why.danger>
+  <cwpline.fire.why.profile>消火を担当する職務の人がいない</cwpline.fire.why.profile>
+  <cwpline.fire.why.other>手の空いている人がいない</cwpline.fire.why.other>
+  <cwpline.door.close>[door]を閉めてきます。</cwpline.door.close>
+  <cwpline.door.player>[door]は今開けたばかりのようなので、そのままにします。閉める場合は言ってください。</cwpline.door.player>
+  <cwpline.reactor.owner>原子炉は私が見ます。</cwpline.reactor.owner>
+  <cwpline.reactor.yield>原子炉は自動制御に任せて、[need]に対応します。</cwpline.reactor.yield>
+  <cwpline.reactor.yield.need>もっと急ぎの仕事</cwpline.reactor.yield.need>
+  <cwpline.reactor.auto>原子炉を自動制御に戻しました。</cwpline.reactor.auto>
+</infotexts>

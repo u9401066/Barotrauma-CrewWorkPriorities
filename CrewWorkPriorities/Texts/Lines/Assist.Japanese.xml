@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.10.2 bot lines (K3: assistants fetch, the hand-over fallback, the carry (SPEC K3)). Created empty at C0 so each package writes only its own family; tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- 2.22.10.2 K3 (SPEC K3.3): the hand-over fallback when the recipient has no room: [who] the recipient, [item] what was brought, [box] the cabinet it went into. -->
+  <cwpline.assist.setdown.cabinet>[who]、持ち物がいっぱいのようなので、[item]は[box]に入れておきました。</cwpline.assist.setdown.cabinet>
+  <cwpline.assist.setdown.floor>[who]、持ち物がいっぱいのようなので、[item]は足元に置いておきました。</cwpline.assist.setdown.floor>
+</infotexts>

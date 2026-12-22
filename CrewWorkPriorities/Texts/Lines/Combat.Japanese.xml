@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.combat.standaside>下がります、撃ってください！</cwpline.combat.standaside>
+  <cwpline.combat.selfdefence>捕まった、応戦します！</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>[player]、砲の前にいます、撃たないで！</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>射線に入っています、艦内に戻ります！</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>[player]、[name]を助けに出ます、撃たないで！</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>[player]、[name]が砲の前にいます。撃たないで、助けに出ます！</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name]が[turret]の前にいます（約[m] m）。発射を止めました。射線が空けば撃てます。</cwpline.combat.guard.player>
+  <cwpline.combat.lane.move>[player]、砲の前をふさいでいます、すぐどきます！</cwpline.combat.lane.move>
+  <cwpline.combat.guard.player.behind>[name]が[turret]の砲口の後ろにいます（約[m] m、砲弾の爆発範囲内）。発射を止めました。射線が空けば撃てます。</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[who]が負わせた傷で、[name]は失血死しました。</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[who]が負わせた傷で、[name]は死亡しました。</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>私</cwpline.combat.kill.me>
+  <cwpline.combat.alert.holding>[player]、[where]は持ちこたえています。頑張って、[name]が向かっています。</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>艦</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>基地</cwpline.combat.alert.where.station>
+  <cwpline.combat.sidearm.swap>今は [item] で十分だ。[old] は武器庫に戻す。</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>念のため [item] を持っておく。</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name]、[where] から [item] を取ってきて渡すよ。</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.dry>[name]、弾切れだ。[where] から [item] を取ってくる！</cwpline.combat.arm.dry>
+  <cwpline.combat.arm.fetch>[where] から [item] を取ってくる！</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>[item] を [where] に戻した。</cwpline.combat.arm.return>
+</infotexts>

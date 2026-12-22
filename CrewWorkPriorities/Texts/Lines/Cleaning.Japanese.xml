@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.23.0 bot lines (K3: cleaning dirty rooms at home, burning out vent nests). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders; [room] is the game's name of the room. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <cwpline.clean.go>[room]を掃除してきます。</cwpline.clean.go>
+  <cwpline.nest.go>[room]の通気口に巣があります。焼き払います。</cwpline.nest.go>
+  <cwpline.nest.done>[room]の巣を焼き払いました。</cwpline.nest.done>
+  <cwpline.nest.stuck>[room]の通気口に巣がありますが、駆除できません：[why]。</cwpline.nest.stuck>
+</infotexts>

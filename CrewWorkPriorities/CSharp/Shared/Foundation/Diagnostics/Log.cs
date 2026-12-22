@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// colour and the area tag), <see cref="Trace"/> prints only with cwp_trace. What is shown is decided in <see cref="Write"/>;
     /// the counters for the round line are in <see cref="LogConsole"/>.
     /// </summary>
-    internal static class Log
+    internal static partial class Log
     {
         /// <summary>How long an identical printed line is held back (counted as a repeat instead).</summary>
         private const double RepeatWindow = 30.0;
@@ -118,14 +118,16 @@ namespace CrewWorkPriorities
             writing = true;
             try
             {
-                LogFile.Write(level, area, text);
-                if (!Fixes.LogTiers.On) { Print(text, color); LogConsole.CountPrinted(level); return; }
+                // 2.24.0: the repeats below are told by the text as written, whatever language it is shown in.
+                string said = InConsoleLanguage(level, text);
+                LogFile.Write(level, area, said);
+                if (!Fixes.LogTiers.On) { Print(said, color); LogConsole.CountPrinted(level); return; }
                 if (!Shown(area, level)) { LogConsole.CountSkipped(level); return; }
                 double now = Timing.TotalTime;
                 if (Repeated(text, now)) { LogConsole.CountRepeat(); return; }
                 // 2.22.2 review (foundation-6): a problem always prints; it still uses up the second's budget.
                 if (metered && Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }
-                Print(text, color);
+                Print(said, color);
                 LogConsole.CountPrinted(level);
             }
             catch (Exception)

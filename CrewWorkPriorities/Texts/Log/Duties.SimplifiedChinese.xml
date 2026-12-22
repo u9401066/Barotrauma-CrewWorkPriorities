@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- Duties/Investigation/AIObjectiveInvestigate.cs -->
+  <cwplog.170ffbc6>不知道该去哪里看</cwplog.170ffbc6>
+  <cwplog.40c98f00>看到了：[0]</cwplog.40c98f00>
+  <cwplog.b824098d>没看到火，烟可能是从别处飘过来的</cwplog.b824098d>
+  <cwplog.ec030cde>去不了[0]</cwplog.ec030cde>
+  <cwplog.f0403067>看过了，没看到异状</cwplog.f0403067>
+  <!-- Duties/Investigation/Investigation.Board.cs -->
+  <cwplog.4f57f01f>太久</cwplog.4f57f01f>
+  <!-- Duties/Investigation/Investigation.cs -->
+  <cwplog.4c6f1f2f>[0] 没看成 [1]（[2]）</cwplog.4c6f1f2f>
+</infotexts>

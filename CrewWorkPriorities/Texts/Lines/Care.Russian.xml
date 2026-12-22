@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP5 medical: Treat, Carry, SeekCare, the g2 runner). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Russian" nowhitespace="false">
+  <!-- g2, the CPR runner: [p] the patient, [state] the arrest (not used in English), [runner] who runs, [item] the life-saver, [where] the room and cabinet. -->
+  <cwpline.care.runner.ask>[p]: сердце стоит, а мне нельзя прерывать реанимацию. [runner], нужно вот что: [item]. Неси сюда!</cwpline.care.runner.ask>
+  <cwpline.care.runner.ok>Уже иду. Принесу: [item].</cwpline.care.runner.ok>
+  <cwpline.care.runner.call>[p]: сердце стоит! Кто принесет [item]? Лежит тут: [where]. Я провожу реанимацию.</cwpline.care.runner.call>
+  <cwpline.care.runner.self>[item]: принести некому, придется сходить мне. Реанимация ненадолго прервется.</cwpline.care.runner.self>
+  <!-- 2.22.10.1 (bringacross): a remedy brought over the dock for a patient who needs no CPR. -->
+  <cwpline.care.runner.across>[runner], [p] ждет помощи, а [item] лежит по ту сторону стыковки. Неси сюда!</cwpline.care.runner.across>
+  <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
+  <cwpline.care.surgery.handoff>Иду оперировать. За реактором следит [who].</cwpline.care.surgery.handoff>
+  <cwpline.care.surgery.handoff.none>Иду оперировать. Сдаю реактор.</cwpline.care.surgery.handoff.none>
+  <!-- 2.22.6 (SPEC-2.22.6 §9): care on the work board; written by the integrator at C0, said by K1 (care.*), K3 (outside.*), K4 (care.craft.crisis, evac.carry). -->
+  <cwpline.care.nobody>[player], сейчас до тебя никто не доберется ([why]). [advice]</cwpline.care.nobody>
+  <!-- 2.22.6 review: care.nobody's [why], short and in the player's language. -->
+  <cwpline.care.why.missing>на борту нет: [item]</cwpline.care.why.missing>
+  <cwpline.care.why.reach>до лекарств сейчас не добраться</cwpline.care.why.reach>
+  <cwpline.care.why.cover>снаружи [enemy], нужно прикрытие</cwpline.care.why.cover>
+  <cwpline.care.why.outside>сейчас наружу никому нельзя</cwpline.care.why.outside>
+  <cwpline.care.why.rule>не пускают правила</cwpline.care.why.rule>
+  <cwpline.care.why.surgery>ждем очереди на операцию</cwpline.care.why.surgery>
+  <cwpline.care.why.busy>все, кто мог бы пойти, заняты</cwpline.care.why.busy>
+  <cwpline.care.advice.come>Если можешь идти, приходи в медотсек.</cwpline.care.advice.come>
+  <cwpline.care.advice.self>У тебя с собой [item], начни с этого.</cwpline.care.advice.self>
+  <cwpline.care.deferred>[patient]: теперь закончу лечение, которое пришлось отложить.</cwpline.care.deferred>
+  <cwpline.care.craft.crisis>[item]: ничего не осталось, а [patient] ждет помощи. Сейчас сделаю!</cwpline.care.craft.crisis>
+  <cwpline.outside.go>Выхожу наружу, [patient] нужно вернуть на борт!</cwpline.outside.go>
+  <cwpline.outside.wait>[patient]: рядом [enemy], жду прикрытия и выхожу!</cwpline.outside.wait>
+  <cwpline.outside.retry>Здесь не пройти! [patient]: иду другим путем ([exit])!</cwpline.outside.retry>
+  <cwpline.outside.giveup>[patient]: вернуть на борт не получается ([why]), нужна помощь!</cwpline.outside.giveup>
+  <!-- 2.22.6 recheck 3 (r3b-1): outside.giveup's [why], short and in the speech language (the detailed reason stays in the log). -->
+  <cwpline.outside.why.cover>нет прикрытия, [enemy] все еще рядом</cwpline.outside.why.cover>
+  <cwpline.outside.why.lane>туда все еще бьют орудия</cwpline.outside.why.lane>
+  <cwpline.outside.why.noway>не могу найти проход</cwpline.outside.why.noway>
+  <cwpline.outside.why.time>слишком долго</cwpline.outside.why.time>
+  <cwpline.outside.why.nobody>никто не может туда выйти</cwpline.outside.why.nobody>
+  <cwpline.outside.why.gear>мое снаряжение не выдержит</cwpline.outside.why.gear>
+  <cwpline.outside.why.grip>не удается удержать человека</cwpline.outside.why.grip>
+  <cwpline.outside.why.room>на борту нет безопасного отсека</cwpline.outside.why.room>
+  <cwpline.outside.why.lost>снаружи что-то пошло не так</cwpline.outside.why.lost>
+  <cwpline.evac.carry>[room] долго не продержится, ухожу! [patient] со мной!</cwpline.evac.carry>
+  <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
+  <cwpline.care.bed.surgeonwill>[player], [reason]. Подойди к койке или операционному столу: [room] (в том же отсеке, не дальше 1,8 м, ложиться не нужно). Оперирует [surgeon]. Не отходи во время операции.</cwpline.care.bed.surgeonwill>
+  <cwpline.care.station.reason>[player], у тебя ранения, ты на станции: [why].</cwpline.care.station.reason>
+  <cwpline.care.bed.surgeonme>[player], [reason]. Подойди к койке или операционному столу: [room] (в том же отсеке, не дальше 1,8 м, ложиться не нужно), буду оперировать. Не отходи во время операции.</cwpline.care.bed.surgeonme>
+  <!-- 2.22.10.1 (wearoff): said after the surgery call while a hold wears off: [holder] the chest needle, [s] the seconds left (below 90 s), [m] the minutes left (deadline.min, from 90 s), [what] the held sign, [n] its strength. -->
+  <cwpline.care.bed.deadline>[holder] перестанет действовать примерно через [s] сек., потом быстро станет хуже: [what].</cwpline.care.bed.deadline>
+  <cwpline.care.bed.deadline.min>[holder] перестанет действовать примерно через [m] мин., потом быстро станет хуже: [what].</cwpline.care.bed.deadline.min>
+  <cwpline.care.bed.lapsed>[holder] уже не действует, становится хуже: [what] ([n]). Нужно прямо сейчас.</cwpline.care.bed.lapsed>
+  <cwpline.care.bed.renew>[player]: [deadline] Нужна замена.</cwpline.care.bed.renew>
+  <!-- 2.22.10.1 review round 6 (medical-r6-4): the renewal once the hold has worn off, one sentence ([holder], [what], [n] as above). -->
+  <cwpline.care.bed.renew.lapsed>[player], [holder] уже не действует, становится хуже: [what] ([n]). Нужна замена, прямо сейчас.</cwpline.care.bed.renew.lapsed>
+  <!-- 2.22.10.1 (holdround): chat lines to everyone while every player is down: [name] the player, [bot] who treats him, [max] seconds the hold may still add, [left] seconds until vanilla ends the round. -->
+  <cwpline.care.roundhold.start>[name]: еще можно спасти, помощь оказывает [bot]. Раунд пока не закончится (еще до [max] сек.).</cwpline.care.roundhold.start>
+  <cwpline.care.roundhold.end.dead>Раунд больше не продлевается (пациента не спасли), до конца не больше [left] сек.</cwpline.care.roundhold.end.dead>
+  <cwpline.care.roundhold.end.noworker>Раунд больше не продлевается (пациента никто не лечит), до конца примерно [left] сек.</cwpline.care.roundhold.end.noworker>
+  <cwpline.care.roundhold.end.notsavable>Раунд больше не продлевается (пациента уже не спасти), до конца примерно [left] сек.</cwpline.care.roundhold.end.notsavable>
+  <cwpline.care.roundhold.end.cap>Раунд больше не продлевается (дополнительное время вышло), до конца примерно [left] сек.</cwpline.care.roundhold.end.cap>
+  <cwpline.care.roundhold.end.off>Раунд больше не продлевается (настройка выключена), до конца примерно [left] сек.</cwpline.care.roundhold.end.off>
+  <cwpline.care.roundhold.end.gone>Раунд больше не продлевается (пациент вышел из игры), до конца примерно [left] сек.</cwpline.care.roundhold.end.gone>
+  <cwpline.care.bed.need>тебе нужна операция</cwpline.care.bed.need>
+  <cwpline.care.station.nobed>нет свободной койки</cwpline.care.station.nobed>
+  <cwpline.care.station.busy>все медики заняты более срочными делами</cwpline.care.station.busy>
+  <cwpline.care.station.other>медики пока не могут прийти</cwpline.care.station.other>
+  <!-- 2.22.9 C0 (SPEC-2.22.9 §9): new lines said by K1-K4; settings.* and board.* are host-only (F3 / console). -->
+  <cwpline.care.surgery.go>[patient]: нужна операция, берусь.</cwpline.care.surgery.go>
+  <cwpline.care.surgery.close>[patient]: надрез еще открыт, сейчас зашью.</cwpline.care.surgery.close>
+  <cwpline.care.surgery.none>[patient]: нужна операция, но делать ее некому: [reason].</cwpline.care.surgery.none>
+  <!-- 2.22.9 (K2 merge, NOTES-K2 §7): the surgery prompt's need for a non-Chinese speech language; [what] is the affliction's game name. -->
+  <cwpline.care.need.surgery>тебе нужна операция: [what]</cwpline.care.need.surgery>
+  <!-- 2.22.10 (K2, NOTES-K2 §1): the bed call (a zh-TW literal before) and the bed reasons outside zh-TW; [what] is the affliction's game name. -->
+  <cwpline.care.bed.call>[player], [reason]. Ложись на койку: [room], или стой рядом в том же отсеке, не дальше 1,8 м от нее, так безопаснее.</cwpline.care.bed.call>
+  <cwpline.care.need.bed>вот что с тобой: [what]</cwpline.care.need.bed>
+  <cwpline.care.need.rest>тебе нужен постельный режим</cwpline.care.need.rest>
+</infotexts>

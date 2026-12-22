@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: F3's problem and key lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwplog.83238ce8>警報：[0] → 船上的人都知道了</cwplog.83238ce8>
+  <cwplog.b4d6180d>感知</cwplog.b4d6180d>
+  <cwplog.de348239>傷患</cwplog.de348239>
+  <!-- Crew/Events/ShipEvents.cs -->
+  <cwplog.0c8ece1f>船上事件</cwplog.0c8ece1f>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwplog.61757f86>回合結束時還停靠在 [0]：[1] 件放在另一邊的東西記在物品上（帶在身上的算船上），下一回合帶回</cwplog.61757f86>
+  <cwplog.72282bd3>（已記在物品上，下次回家帶回）</cwplog.72282bd3>
+  <cwplog.810ca778>原處：未記錄（[0] 帶在 [1] 身上，當成船上的）</cwplog.810ca778>
+  <cwplog.be6c19b5>（origintags="false"：沒有記在物品上，下次回家不會自動帶回）</cwplog.be6c19b5>
+  <cwplog.f5fb9ca9>（離港時會記在物品上，下次回家帶回）</cwplog.f5fb9ca9>
+  <!-- Crew/HomeScope/HomeScope.cs -->
+  <cwplog.13ace66c>家園範圍</cwplog.13ace66c>
+  <!-- Crew/Ledger/ItemScan.cs -->
+  <cwplog.42aaa269>物品快照</cwplog.42aaa269>
+  <!-- Crew/Senses/Senses.cs -->
+  <cwplog.90f6330c>感官</cwplog.90f6330c>
+  <!-- Crew/Situation/WorldState.cs -->
+  <cwplog.17194ac4>世界狀態</cwplog.17194ac4>
+  <cwplog.4aa28886>進入戰鬥：[0]</cwplog.4aa28886>
+  <cwplog.5191e99c>沒有可行動的醫師，由 [0]（醫療 [1]）代理醫師</cwplog.5191e99c>
+  <cwplog.76787ad3>[0] 在船外發現敵人</cwplog.76787ad3>
+  <cwplog.82ffbcf2>敵人接近（[0]）且砲塔使用中</cwplog.82ffbcf2>
+  <cwplog.bcfb4056>戰鬥結束（歷時 [0] 秒）</cwplog.bcfb4056>
+  <cwplog.d2cd6af9>敵人登艦（[0]）</cwplog.d2cd6af9>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwplog.17004d05>&lt;Speech language&gt; 已移除，改成你自己的語言選擇：[0]（設定視窗最上面，或聊天打 !lang）</cwplog.17004d05>
+  <cwplog.46a3e755>自我照護</cwplog.46a3e755>
+  <cwplog.954d023e>互助</cwplog.954d023e>
+  <cwplog.aa388e11>協作</cwplog.aa388e11>
+  <cwplog.e441f177>對話</cwplog.e441f177>
+  <!-- Crew/Speech/SpokenLines.cs -->
+  <cwplog.ccd71fbc>各自的語言</cwplog.ccd71fbc>
+</infotexts>

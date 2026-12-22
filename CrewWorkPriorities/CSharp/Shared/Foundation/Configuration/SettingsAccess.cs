@@ -27,9 +27,12 @@ namespace CrewWorkPriorities
 #endif
         }
 
-#if SERVER
         /// <summary>The player whose computer runs this server (a listen server's owner; a dedicated server has none).</summary>
-        public static bool IsOwner(Client client) => client?.Connection != null && client.Connection == GameMain.Server?.OwnerConnection;
+        public static bool IsOwner(Client client) =>
+#if SERVER
+            client?.Connection != null && client.Connection == GameMain.Server?.OwnerConnection;
+#else
+            false;
 #endif
 
 #if CLIENT

@@ -149,6 +149,9 @@ namespace CrewWorkPriorities
             finally { Perf.End(Slot, started); }
         }
 
+        /// <summary><see cref="Note(string, string, string, string)"/> for a line given as <c>$"…"</c>: its parts are kept for the console's language (2.24.0).</summary>
+        public static void Note(string category, string mechanism, string key, LineText text) => Note(category, mechanism, key, text.Noted());
+
         /// <summary>Adds <paramref name="n"/> to a round counter of a mechanism ("拒絕：危險", "讓路（影子）"); printed in the round report.</summary>
         public static void Count(string mechanism, string counter, int n = 1)
         {
