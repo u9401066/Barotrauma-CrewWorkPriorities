@@ -181,6 +181,21 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
 - `Modules.Patched`, one binding record per old body: **K1** + **K2**; `Recovery.Tick` into `App/Wiring.cs`: **K3** + the
   integrator; the departure machine and the ledger recount: **K3**.
 
+## After 2.23.0
+
+**Left for later by 2.23.0, with reasons.**
+
+- **The 48 kept restore switches:** still waiting for a played round (D-10.1); 2.23.0 removed none.
+- **The station's own guns by the crew:** vanilla's station commander orders the residents; taking them over needs a rule for
+  who mans them.
+- **Moving the wounded who can walk, and residents, to safety in an attack:** they are told or left to their own objectives.
+- **Household rows for the alarm, dirt, nests, crates, wiring and purchases in English and Simplified Chinese:** power, oxygen,
+  fuel, stock, water and devices already speak all three languages (`Worded`); these rows are Traditional Chinese.
+- **Care beside a live vent pest:** a patient who isn't urgent may wait 20 to 30 s, because vanilla refuses treatment in a room
+  with an enemy after the board granted it.
+- **Tidying against refuelling at sea:** the cap that keeps a granted chore from vanilla's tidying applies at home only.
+- **Automatic buying:** a server always charges a player's own wallet first; it needs a way to charge the crew bank alone.
+
 ## 2.23 and later
 
 **Left for later by 2.22.10.2 (spec §5, the packages and the review), with reasons.**

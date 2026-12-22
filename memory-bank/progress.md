@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正）、2.22.10.2（救命的醫官，複查和收尾做完、等發布）、接下來的 2.23。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正）、2.22.10.2（救命的醫官，已發布）、2.23.0（哨站就是家，等發布）、之後的項目。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -144,7 +144,19 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.22.10.2: the life-critical medic** (`dev-2.22`; SPEC-2.22.10.2, G44; the owner's new behaviour in an
+- [ ] **2.23.0: the station is home** (`dev-2.23`; design [2.23-STATION](../docs/design/2.23-STATION.md), G49; new behaviour,
+  each with a Feature switch).
+  - [x] Contracts (`Household`, `StationHands`, `StationAlarm`), five packages built side by side and merged: the household
+    list and station power advice, the station's defence with the order of answers (I13), cleaning and vent nests, hauls
+    by crate with the residents' help, the player's choices (purchase, consent to surgery, wiring).
+  - [x] Review round 1 (four reviewers, about 15 important findings, all fixed): among them a refusal read as a purchase or as
+    consent, fighters waiting for ever, a withdrawal after a won fight, a battery in series called enough, the generator's
+    spare ethanol used for cleaning, a haul's crate carried off.
+  - [x] Recheck 1 (two reviewers, the fixes only): the carry out of a lost station, unarmed fighters, claims after undocking,
+    the relay direction and two misleading power sentences.
+  - [ ] Release gate, push, tag `v2.23.0`, install; then the owner's first round.
+
+- [x] **2.22.10.2: the life-critical medic** (`dev-2.22`; SPEC-2.22.10.2, G44; the owner's new behaviour in an
   X.Y.Z.N version, Art. 11 deviation recorded).
   - [x] C0: contracts, nine new Feature switches (`<CareFixes>` urgentonly cutinarrest makeroom prepurgent pressure
     propofol surgerycraft clinic, `<StockFixes surgical>`), `<HomeStock append>`, labels, Lines families, wiring
@@ -162,7 +174,7 @@ shipped; the owner tests in play.
   - [x] Release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` at 7c6a2c3: VISUALDOCS, XML, SCRIPTS, GREPS
     A8/A4/A10, LINT (whole source, findings=0), SETTINGS, MACHINES, TEXTS, HISTORY, STEAM, DOCGEN, BUILD server, INSPECT,
     BINDCHECK, CHECKPATCH: `PRECOMMIT selected=14 results=17 ok=17 failed=0 skipped=0` (only those checks, not a full
-    run). Next: the owner decides on push, tag and install.
+    run). Released 2026-12-22 (tag `v2.22.10.2`), installed; not yet played.
   - [x] Recheck 2 (G47): the claimed-copy wait read from the copies, a single copy fetched again after an abandon,
     predicate picks never say 船上沒有, MissingFor asks as the gate's surgeon, the stock ledger leaves kept items, the
     mid-operation respiratory arrest documented as 2.23, the cutinarrest summary whole. Pre-commit selected checks only.
@@ -184,7 +196,7 @@ shipped; the owner tests in play.
 
 ## Next
 
-- [ ] **2.23** The 48 kept switches decided by an owner round, Gun/Watch on the board, S2 (R38/R23), the cuts listed
+- [ ] **After 2.23.0** The 48 kept switches decided by an owner round, Gun/Watch on the board, S2 (R38/R23), the cuts listed
   in ROADMAP 2.23; missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
   localisation (see ROADMAP).
 

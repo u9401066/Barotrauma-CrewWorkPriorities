@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾、2.22.10.2 第二次複查、2.22.10.2 第三次複查、2.23.0 把哨站當家和「要玩家付出代價的事由玩家選」），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,25 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G49 - 2026-12-22 - 2.23.0: the station is home; what costs the player something is the player's choice
+
+- Context: the owner asked that the crew run the ship and the station like a home (cleaning, power, upkeep), know what to do
+  when the station is attacked, move piles of empties by crate, and follow one order of answers; and that spending money and
+  operating on an awake player be settings.
+- Decision:
+  - One version instead of three (2.23.0 to 2.23.2), so the owner plays one round for all of it.
+  - Purchases are off or ask, never automatic: a server charges a player's own wallet first. Consent is `lie` (as before),
+    `ask` or `critical`. Wiring is off. A yes is only the bare word, at least 3 s after the question; anything else is no yes;
+    a server's console gives none.
+  - The station's defence fights when in doubt: one wait of at most 10 s, no withdrawal while a player is awake in there or
+    after a won fight; the armed cover until the downed are out. The sub never undocks by itself.
+  - The order of answers (`HomeResponse`) is a check (I13), not a second arbiter: the board still prices in lives.
+  - `Cond.Peace` stays "no fight"; chores stop on `StationAlarm` in their own places.
+  - Vent pests are no hostiles for the hazard map and never raise the alarm; their nest is burned meanwhile.
+  - Residents may use the station's spare ethanol for cleaning, nothing else medical.
+- Consequences: the 48 kept restore switches stay for the version after an owner round. Leftovers are in ROADMAP. Not run in
+  a game; the first round is the first test.
 
 ## G48 - 2026-12-22 - 2.22.10.2 recheck 3: granted moves of kept items stopped, MissingFor from a passing caregiver, the claimed wait only for a takeable copy
 

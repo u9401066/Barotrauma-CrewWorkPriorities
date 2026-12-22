@@ -1,9 +1,15 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.10.2（救命的醫官：一條物資規則、以 Neurotrauma 資料為準、助手去拿和整備手術台、手術耗材進庫存帳、前哨站診所建議；十個新開關，複查和收尾做完，只做了離線檢查）在 dev-2.22 上，等範圍檢查、作者發布和下一局；2.22.10.1 是 2.22.10 第一局的緊急修正。
+> 中文摘要：目前的焦點：2.23.0（哨站就是家：家務清單、哨站用電建議、守站和應變順序、打掃和燒巢、裝箱搬、居民幫忙，採購、開刀同意、接線由玩家選）在 dev-2.23 上，審查和複查的修正都併入，等範圍檢查、發布和作者的第一局；2.22.10.2 已發布、還沒玩過。
 
 ## Current focus
 
+- **2.23.0** (2026-12-22) on `dev-2.23`: the station is home. The crew keeps one household list (`Logistics/HomeLoop/Household`),
+  reads the station's power (`StationPower` over `Domain/Home/PowerBook`, also the wiring help's overload check), defends the
+  station (`Combat/StationDefence`, `StationAlarm`), cleans rooms and burns nests (`Logistics/Cleaning`), hauls piles by crate
+  (`Logistics/BulkHaul`), and idle residents help (`StationHands`). Purchases, consent to surgery and wiring are the player's
+  choices, as shipped unchanged (`Domain/Home/DecisionGrammar`: a yes is only the bare word). Review round 1 and recheck 1 are
+  fixed (G49). Next: the range gate from `v2.22.10.2`, push, tag, install, then the owner's first round.
 - **2.22.10.2** (2026-12-22) on `dev-2.22`: the life-critical medic, one supply rule (`Logistics/Supply/SupplySource`
   over `Domain/Supply/SupplyRules`), Neurotrauma data as the source, assistants fetch while the medic operates,
   surgical consumables in the stock ledger, outpost-clinic advice. C0 is committed (contracts and switches, no
@@ -131,17 +137,15 @@
 
 ## Branches
 
-- `dev-2.22`: the 2.22 line; 2.22.10 is built there.
-- `main` / `release-2.22.9`: released versions; tags `vX` from `v2.22.6` (latest `v2.22.10`).
+- `dev-2.23`: 2.23.0 is built there; `dev-2.22`: the finished 2.22 line.
+- `main` / `release-X`: released versions; tags `vX` from `v2.22.6`.
 
 ## Next action
 
-- 2.22.10.2: the release gate passed at 7c6a2c3 (range v2.22.10.1..HEAD, failed=0 skipped=0); the owner decides on
-  push, tag `v2.22.10.2`, Release and install (game closed).
-- 2.22.10.1: released as tag `v2.22.10.1`. In the next docked round look for `[CWP 急救] … 請人送過來`,
-  `… 從碼頭另一側拿 …`, the deadline call, and `[CWP 急救] 回合鐘：…`.
-- 2.22.10 is released (tag `v2.22.10` = d0dbdfd); its first round produced 2.22.10.1.
-- 2.23: the kept switches decided by that round, then the ROADMAP 2.23 list.
+- 2.23.0: the range gate from `v2.22.10.2`, push, tag `v2.23.0`, Release, install with the game closed.
+- The owner's first round, docked at the home station with the shipped settings: `!status`, the generator's fuel, a dirty
+  room or a nest, a decon bin with six or more empties; at the end `order_inversions` 0, no red 守站, 不變式 or 物資 line.
+- After that round: the 48 kept switches, then the ROADMAP list after 2.23.0.
 
 ## Context
 
