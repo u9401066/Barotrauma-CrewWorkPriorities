@@ -286,6 +286,12 @@
   <cwp.setting.sidearm.lock>Keep one sidearm</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>A bot keeps one sidearm and swaps only when it is lost, broken, empty or clearly worse.</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>Better by (%) to swap</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>Carried in peace</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm: only a pistol; rifles, shotguns and submachine guns stay in the armory until they are needed. best: always the best weapon.</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>Draw heavy weapons for</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>Separate with commas: boarding (enemies aboard), station (our station attacked), escort (escorts and sorties), enemy (a hostile craft closing). An order to fight always draws them.</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>Guards keep heavy weapons</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>On: security carries rifle-class weapons in peace too; the others follow the setting above.</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>Enabled</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>Turns battle doors on or off.</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>Hatches too</cwp.setting.battledoors.hatches>
@@ -1227,6 +1233,7 @@
   <cwp.choice.auto>Auto</cwp.choice.auto>
   <cwp.choice.cabinet>Cabinet</cwp.choice.cabinet>
   <cwp.choice.care>Full care</cwp.choice.care>
+  <cwp.choice.best>The best weapon</cwp.choice.best>
   <cwp.choice.changes>Changes</cwp.choice.changes>
   <cwp.choice.contact>On contact</cwp.choice.contact>
   <cwp.choice.critical>Critical only</cwp.choice.critical>
@@ -1247,6 +1254,7 @@
   <cwp.choice.report>Report</cwp.choice.report>
   <cwp.choice.safe>Safe</cwp.choice.safe>
   <cwp.choice.shadow>Shadow</cwp.choice.shadow>
+  <cwp.choice.sidearm>A pistol</cwp.choice.sidearm>
   <cwp.choice.simplified_chinese>Simplified Chinese</cwp.choice.simplified_chinese>
   <cwp.choice.skill>By skill</cwp.choice.skill>
   <cwp.choice.spent>Spent</cwp.choice.spent>

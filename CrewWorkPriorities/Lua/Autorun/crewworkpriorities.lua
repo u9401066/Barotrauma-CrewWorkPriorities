@@ -7,6 +7,7 @@ local COMMANDS = {
     { name = "reload", help = "重新載入 priorities.xml" },
     { name = "status", help = "顯示每個 bot 的工作排程、攜帶物品與人手缺口" },
     { name = "catalog", help = "輸出所有指令/職業/profile/衝突檢查到 catalog.txt" },
+    { name = "weapons", args = true, help = "武器分級（2.25.0）：每把武器平時帶著（隨身）、留在軍械庫（重火力）、沒交代不拿（特殊）還是近戰，和原因；可加關鍵字過濾，例如 cwp_weapons Halo" },
     { name = "trace", help = "切換工作追蹤（bot 每次換工作記一行；結束遊戲後存到 ConsoleLogs）" },
     { name = "storage", args = true, help = "列出每個櫃子屬於哪一區、每類東西的主櫃、裡面放了什麼；cwp_storage home 列出主櫃，cwp_storage home <種類> <櫃子編號> 指定主櫃（auto 改回自動）" },
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },

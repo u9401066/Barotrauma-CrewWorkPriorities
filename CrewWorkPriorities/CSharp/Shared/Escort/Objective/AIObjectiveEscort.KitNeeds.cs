@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item)) { continue; }
                 var info = Weapons.Get(item);
                 // Empty with nothing to feed it within reach: not worth taking out.
-                float score = WeaponScore(item, info);
+                float score = Armory.DrawScore(character, item, held, WeaponScore(item, info), threshold - heldScore, Auto);
                 if (score <= bestScore || score <= 0.5f) { continue; }
                 if (Armory.IsLocked(item, character) || !character.Inventory.CanBePut(item)) { continue; }
                 // An unloaded gun with a few rounds about isn't better than the loaded one it has.
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             var old = need.Replaces;
             if (old == null || old == need.Specific || old.Removed || old.GetRootInventoryOwner() != character) { return; }
             if (Armory.IsIssued(old) || Tidy.IsGiven(old, character) || Tidy.IsLoadout(character, old)) { return; }
-            if (Weapons.Get(old)?.Ranged != Weapons.Get(need.Specific)?.Ranged) { return; }
+            if (Weapons.Get(old)?.Ranged != Weapons.Get(need.Specific)?.Ranged || Armory.KeepsBeside(character, old, need.Specific)) { return; }
             haul.Add(old);
             strays.Add(old);
             Escort.Log(character, $"換用 {need.Specific.Name}，{old.Name} 放回去（不帶兩把）");

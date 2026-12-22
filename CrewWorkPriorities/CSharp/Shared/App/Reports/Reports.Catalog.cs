@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
                 {
                     string state = w.IsWeapon ? $"配發 分數={w.Score:0}" : $"排除({w.Excluded})";
                     string ammo = w.Ammo.Length == 0 ? "無" : $"{string.Join(",", w.Ammo)}({w.AmmoSource})";
-                    sb.AppendLine($"    {w.Prefab.Identifier,-28} {state,-16} {(w.Ranged ? "遠程" : "近戰")} 戰鬥值={w.Combat:0} 彈藥={ammo} 名稱={w.Prefab.Name.Value}");
+                    sb.AppendLine($"    {w.Prefab.Identifier,-28} {state,-16} {(w.Ranged ? "遠程" : "近戰")} 分級={Weapons.TierWord(w.Tier)}（{w.TierWhy}）戰鬥值={w.Combat:0} 彈藥={ammo} 名稱={w.Prefab.Name.Value}");
                 }
             }
             sb.AppendLine();

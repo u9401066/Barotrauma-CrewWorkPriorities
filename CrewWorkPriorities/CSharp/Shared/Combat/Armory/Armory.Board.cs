@@ -58,7 +58,9 @@ namespace CrewWorkPriorities
         /// <summary>Once a second (BoardJobs.Sources): the wanted hand-overs while boarded, at most <see cref="ChoreBoard.Cap"/>.</summary>
         internal static void Publish(double now)
         {
-            if (!ChoreBoard.On || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || !wasBoarded) { return; }
+            if (!ChoreBoard.On || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            PublishRacks(now);
+            if (!Drawing) { return; }
             int n = 0;
             foreach (var w in wants.Values)
             {
@@ -113,7 +115,7 @@ namespace CrewWorkPriorities
         /// <summary>Still wanted: the hand-over under way is this lease's, or none is under way and the last plan found it.</summary>
         private static bool Wanted(Want w)
         {
-            if (!ChoreBoard.On || !Settings.Enabled || !wasBoarded || w.Bot.Removed) { return false; }
+            if (!ChoreBoard.On || !Settings.Enabled || !Drawing || w.Bot.Removed) { return false; }
             return handovers.TryGetValue(w.Bot, out var h) ? h.Lease != null : w.Live;
         }
 

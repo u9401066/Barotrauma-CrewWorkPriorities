@@ -341,6 +341,7 @@ Every key, its kind, default, range, when it applies and its labels: [docs/gener
 | `cwp_route` | The stretches of your sub that keep catching bots; where you stand: `block`, `link`, `unblock [n]`; `clear` |
 | `cwp_storage` | Each cabinet's zone and why, each kind's home cabinet; `home <kind> <id>`, `decon [<id> \| off <id>]`, `sale [<id> \| off <id>]` |
 | `cwp_home` | The home port: docked or not, the watch, the backlog, the home jobs and who holds them; `cwp_home bring <item> [n]` |
+| `cwp_weapons` | Every weapon with its tier (worn in peace, kept in the armory, never without being told, melee) and why; `cwp_weapons <words>` filters |
 | `cwp_carry` | What each bot carries and who wants it; `cwp_carry <name>` for one bot |
 | `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
 | `cwp_perf` | How much server time each feature takes |

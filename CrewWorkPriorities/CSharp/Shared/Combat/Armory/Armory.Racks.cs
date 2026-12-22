@@ -1,0 +1,133 @@
+// 2.25.0 (W1): the heavy weapons in the cabinets are kept loaded in the calm, so that one drawn in an alarm shoots at once (the
+// spare rounds are a second trip). One shared board job at a time (ErrandSource.RackLoad): the best unloaded weapon that has
+// rounds aboard; at most one loaded weapon per armed crew member. Rest layer, the sidearm trips' priority. Wiring: published
+// from Armory.Publish (App/BoardKinds.Logistics), no App edit.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The armory's readiness: loaded heavy weapons in the cabinets.</summary>
+    internal static partial class Armory
+    {
+        /// <summary>The cabinets are looked over this often, and a weapon nobody could load is left alone this long (s).</summary>
+        private const double RackEvery = 15.0, RackRetry = 300.0;
+        /// <summary>A loading job's own limit (s).</summary>
+        private const float RackLimit = 90f;
+
+        private static double nextRack;
+        private static Item rackWeapon, rackRounds;
+        private static BoardJob rackJob;
+        private static AIObjectiveLoadRack rackTrip;
+        private static readonly Dictionary<Item, double> rackFailed = new Dictionary<Item, double>();
+        /// <summary>Heavy weapons in the cabinets, those loaded, and those loaded by this job this round.</summary>
+        private static int racked, rackLoaded, rackDone;
+
+        private static void ResetRacks()
+        {
+            nextRack = 0;
+            rackWeapon = rackRounds = null;
+            rackJob = null;
+            rackTrip = null;
+            rackFailed.Clear();
+            racked = rackLoaded = rackDone = 0;
+        }
+
+        private static string RackText() => $"重火力 {racked} 把（上膛 {rackLoaded}）";
+
+        /// <summary>Counts the heavy weapons in the cabinets and picks the best one to load.</summary>
+        private static void LookOverRacks(double now)
+        {
+            racked = rackLoaded = 0;
+            rackWeapon = rackRounds = null;
+            int crew = Character.CharacterList.Count(c => Sidearm.ArmOf(c) != null && !c.IsDead);
+            var empty = new List<(Item Weapon, WeaponInfo Info)>();
+            foreach (var weapon in LooseWeapons(now))
+            {
+                if (!IsLoose(weapon) || Weapons.Get(weapon) is not { Tier: WeaponTier.Heavy } info) { continue; }
+                racked++;
+                if (info.Ammo.Length == 0 || LoadedAmmo(weapon, info) > 0f) { rackLoaded++; }
+                else if (weapon.Container != null && weapon.OwnInventory != null && !(rackFailed.TryGetValue(weapon, out double until) && now < until)) { empty.Add((weapon, info)); }
+            }
+            if (rackLoaded >= crew) { return; }
+            foreach (var (weapon, info) in empty.OrderByDescending(e => e.Info.Score))
+            {
+                Item best = null;
+                foreach (var ammo in AmmoAboard(info, now))
+                {
+                    if (ammo.Removed || ammo.Condition <= 0f || ammo.GetRootInventoryOwner() is Character || !weapon.OwnInventory.CanBePut(ammo)) { continue; }
+                    if (best == null || ammo.ConditionPercentage > best.ConditionPercentage) { best = ammo; }
+                }
+                // Somebody has to be able to open both cabinets.
+                if (best == null || !Character.CharacterList.Any(c => Config.IsManagedBot(c) && !IsLocked(weapon, c) && !IsLocked(best, c))) { continue; }
+                rackWeapon = weapon;
+                rackRounds = best;
+                return;
+            }
+        }
+
+        /// <summary>Once a second (from <see cref="Publish"/>): the loading job, in the calm.</summary>
+        private static void PublishRacks(double now)
+        {
+            if (!Sidearm.Tiers || Drawing || !ShipMode.Gate(ShipGate.Sidearm)) { return; }
+            bool running = rackTrip != null && !rackTrip.IsCompleted && !rackTrip.Abandon;
+            if (!running && Cadence.Due(ref nextRack, now, RackEvery)) { LookOverRacks(now); }
+            if (rackWeapon == null) { return; }
+            var job = rackJob ??= new BoardJob
+            {
+                Appraise = (bot, offer) => AppraiseRack(bot),
+                Act = ActRack,
+                Wanted = () => Sidearm.Tiers && !Drawing && rackWeapon != null && ShipMode.Gate(ShipGate.Sidearm),
+                Ended = (lease, end, why) => EndRack(lease.Bot, why),
+                Group = BoardGroup,
+                Closed = ChoreBoard.Counted,
+            };
+            var key = new WorkKey(WorkKind.Job, rackWeapon.ID, (int)ErrandSource.RackLoad);
+            job.Offer = new WorkOffer(key, $"上膛：{rackWeapon.Name}", "Armory", LeaseRules.ClassValue(WorkClass.Support), siteHull: (rackWeapon.RootContainer ?? rackWeapon).CurrentHull?.ID ?? 0,
+                cls: WorkClass.Support, ttl: 3f, stake: ChoreBoard.Rest(Sidearm.Settings.Priority));
+            BoardJobs.Publish(job);
+        }
+
+        /// <summary>A bot on our sub that can open both cabinets: the walk to the rounds, then to the weapon.</summary>
+        private static Appraisal AppraiseRack(Character bot)
+        {
+            if (rackWeapon == null || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
+            if (IsLocked(rackWeapon, bot) || IsLocked(rackRounds, bot)) { return Appraisal.Blocked("打不開那個櫃子"); }
+            if (bot.Inventory is not CharacterInventory inv || !inv.IsAnySlotAvailable(rackRounds)) { return Appraisal.Blocked("背包沒有空位"); }
+            return ChoreBoard.Trip(bot, (rackRounds.RootContainer ?? rackRounds).CurrentHull, (rackWeapon.RootContainer ?? rackWeapon).CurrentHull, WorkClass.Support, rackRounds.ID);
+        }
+
+        private static Actuation ActRack(BoardLease lease)
+        {
+            var bot = lease.Bot;
+            if (rackWeapon == null || rackWeapon.Removed || ManagerOf(bot) is not AIObjectiveManager manager) { return null; }
+            var trip = new AIObjectiveLoadRack(bot, manager, rackWeapon, rackRounds);
+            if (!Executor.Trips.Add(manager, trip, new TripInfo(GearKind.Stock, $"上膛{rackWeapon.Name}", Sidearm.Settings.Priority, Cond.Peace))) { return null; }
+            rackTrip = trip;
+            Log.Detail(LogArea.Combat, $"[CWP 軍械] {bot.Name} 去把 {rackWeapon.Name} 上膛（{rackRounds.Name}；{RackText()}）", Color.LightBlue);
+            return ChoreBoard.Bound(trip, RackLimit);
+        }
+
+        private static void EndRack(Character bot, string why)
+        {
+            var trip = rackTrip;
+            rackTrip = null;
+            if (trip == null || rackWeapon == null) { return; }
+            if (trip.IsCompleted)
+            {
+                rackDone++;
+                Log.Detail(LogArea.Combat, $"[CWP 軍械] {bot?.Name}：{rackWeapon.Name} 上膛了", Color.LightGreen);
+            }
+            else if (trip.Failure != null)
+            {
+                rackFailed[rackWeapon] = Timing.TotalTime + RackRetry;
+                Log.Detail(LogArea.Combat, $"[CWP 軍械] {bot?.Name}：{rackWeapon.Name} 沒能上膛（{trip.Failure}）", Color.Orange);
+            }
+            rackWeapon = null;
+            nextRack = 0;
+        }
+    }
+}

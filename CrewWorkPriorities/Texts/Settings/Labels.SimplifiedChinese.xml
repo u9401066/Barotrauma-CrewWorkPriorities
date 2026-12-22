@@ -286,6 +286,12 @@
   <cwp.setting.sidearm.lock>锁定一把</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>锁定一把常备武器，只在不见、坏掉、没弹药或明显比较差时才换。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>好多少才换（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>平时带什么</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm：平时只带手枪，步枪、霰弹枪、冲锋枪留在军械库，有状况才拿。best：平时就带最好的一把。</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>哪些时候拿重火力</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>用逗号分开：boarding 敌人登舰、station 哨站遭袭、escort 陪同和自行出舱、enemy 敌船接近。玩家下令迎战时一定会拿。</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>保安平时也带重火力</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>开：保安平时就带步枪等级的武器，其他人照平时带什么。</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>启用</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>战备水密门的总开关。</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>舱口也关</cwp.setting.battledoors.hatches>
@@ -1227,6 +1233,7 @@
   <cwp.choice.auto>自动</cwp.choice.auto>
   <cwp.choice.cabinet>柜子</cwp.choice.cabinet>
   <cwp.choice.care>完整照顾</cwp.choice.care>
+  <cwp.choice.best>最好的武器</cwp.choice.best>
   <cwp.choice.changes>只印变化</cwp.choice.changes>
   <cwp.choice.contact>接触时</cwp.choice.contact>
   <cwp.choice.critical>只在危急时</cwp.choice.critical>
@@ -1247,6 +1254,7 @@
   <cwp.choice.report>只回报</cwp.choice.report>
   <cwp.choice.safe>安全的</cwp.choice.safe>
   <cwp.choice.shadow>只算不做</cwp.choice.shadow>
+  <cwp.choice.sidearm>手枪</cwp.choice.sidearm>
   <cwp.choice.simplified_chinese>简体中文</cwp.choice.simplified_chinese>
   <cwp.choice.skill>照技能</cwp.choice.skill>
   <cwp.choice.spent>用完的</cwp.choice.spent>

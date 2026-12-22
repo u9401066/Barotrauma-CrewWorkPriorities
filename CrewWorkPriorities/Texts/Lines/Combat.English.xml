@@ -17,4 +17,10 @@
   <cwpline.combat.alert.holding>[player], [where] is holding. Hang on, [name] is on the way.</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>the sub</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>the station</cwpline.combat.alert.where.station>
+  <!-- 2.25.0 W1: the sidearm and the armory -->
+  <cwpline.combat.sidearm.swap>The [item] will do for now, the [old] goes back to the armory.</cwpline.combat.sidearm.swap>
+  <cwpline.combat.sidearm.fetch>I'll keep a [item] on me, just in case.</cwpline.combat.sidearm.fetch>
+  <cwpline.combat.sidearm.bring>[name], I'll get you a [item] from the [where].</cwpline.combat.sidearm.bring>
+  <cwpline.combat.arm.fetch>Getting the [item] from the [where]!</cwpline.combat.arm.fetch>
+  <cwpline.combat.arm.return>The [item] is back in the [where].</cwpline.combat.arm.return>
 </infotexts>

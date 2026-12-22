@@ -25,7 +25,10 @@ namespace CrewWorkPriorities
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }
-                if (Escort.HasActiveOrders(manager))
+                // 2.25.0: an order to fight is a reason to be armed; and with nothing but such orders, only those bots.
+                bool ordered = Sidearm.Tiers && CombatRoles.OrderedToFight(c) && !Escort.HasOrdersBesidesFight(manager);
+                if (cause == DrawCause.Order && !ordered) { continue; }
+                if (!ordered && Escort.HasActiveOrders(manager))
                 {
                     // 2.22.6.1 H7: the crew's own sortie is named as such (12-18 S11439: 「執行玩家指令中」 with no order given).
                     bool own = !Escort.HasPlayerOrders(manager);
@@ -59,10 +62,15 @@ namespace CrewWorkPriorities
                     // A more urgent CWP errand (e.g. a medic restocking) finishes first; retried next plan.
                     if (Executor.Trips.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Executor.Trips.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
                     if (handovers.ContainsKey(bot) || handovers.Values.Any(h => h.Keyholder == bot)) { continue; }
-                    var pick = Pick(bot, arm, pool, heldScore, locked, out bool sawLocked, out bool sawFailed, out string skipped);
+                    if (held != null && WhyStay(bot, arm, held) is string stay)
+                    {
+                        if (stay.Length > 0) { NoteStay(bot, held, stay); }
+                        continue;
+                    }
+                    var pick = Pick(bot, arm, pool, held, heldScore, locked, now, out bool sawLocked, out bool sawFailed, out string skipped);
                     if (pick != null)
                     {
-                        Give(bot, arm, manager, pick);
+                        Give(bot, arm, manager, pick, upgrade: held != null);
                         pool.Remove(pick);
                         shortfalls.Remove(bot);
                     }
@@ -182,8 +190,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The bot's best weapon by this profile's ranking and its ammo (in the gun, in its pockets, within reach
         /// aboard). An empty gun with nothing to reload it scores next to nothing, so a usable weapon replaces it.
+        /// <paramref name="pick"/>: only these weapons (null: all).
         /// </summary>
-        public static Item BestHeld(Character bot, ArmEntry arm, out float score)
+        public static Item BestHeld(Character bot, ArmEntry arm, out float score, Func<Item, bool> pick = null)
         {
             Item best = null;
             score = 0f;
@@ -191,6 +200,7 @@ namespace CrewWorkPriorities
             bool fetch = CanFetch(bot);
             foreach (var item in bot.Inventory.FindAllItems(Weapons.IsWeapon, recursive: true))
             {
+                if (!Weapons.Works(item) || (pick != null && !pick(item))) { continue; }
                 if (Rated(arm, item, bot, arm.Ammo, fetch) is not float rated) { rated = UselessScore; }
                 else if (rated <= 0f) { continue; }
                 if (rated > score)
@@ -202,7 +212,7 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, float heldScore, HashSet<Item> locked,
+        private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, Item held, float heldScore, HashSet<Item> locked, double now,
             out bool sawLocked, out bool sawFailed, out string skipped)
         {
             sawLocked = false;
@@ -210,9 +220,10 @@ namespace CrewWorkPriorities
             int noAmmo = 0, noRoom = 0;
             Item best = null;
             float bestScore = heldScore;
+            string late = null;
             foreach (var item in pool)
             {
-                if (BaseScore(arm, item) <= 0f) { continue; }
+                if (BaseScore(arm, item) <= 0f || !MayIssue(bot, arm, item, held)) { continue; }
                 // Empty with nothing that fits within reach (spent magazines don't count): not worth fetching.
                 if (Rated(arm, item, bot, arm.Ammo, canFetch: true) is not float score) { noAmmo++; continue; }
                 if (score <= bestScore) { continue; }
@@ -224,14 +235,21 @@ namespace CrewWorkPriorities
                     locked.Add(item);
                     continue;
                 }
+                // 2.25.0: whoever would come back after the enemy fights with what it has.
+                if (Sidearm.Tiers && held != null && LateFor(bot, item, now) is string why)
+                {
+                    late ??= $"{item.Name}：{why}";
+                    continue;
+                }
                 best = item;
                 bestScore = score;
             }
+            if (best == null && held != null && (late != null || sawLocked)) { NoteStay(bot, held, late ?? "更好的武器在打不開的櫃子裡"); }
             skipped = (noAmmo > 0 ? $"；{noAmmo} 把沒彈藥" : "") + (noRoom > 0 ? $"；{noRoom} 把身上放不下（手上/背包滿）" : "");
             return best;
         }
 
-        private static void Give(Character bot, ArmEntry arm, AIObjectiveManager manager, Item weapon)
+        private static void Give(Character bot, ArmEntry arm, AIObjectiveManager manager, Item weapon, bool upgrade)
         {
             float priority = ArmPriority(arm);
             Executor.Trips.Prune(manager, below: priority);
@@ -241,17 +259,19 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false
             };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, weapon.Name, priority, Cond.Boarded));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, weapon.Name, priority, DrawCond));
             pending[bot] = new Pending
             {
                 Objective = objective,
                 Weapon = weapon,
                 Origin = (weapon.ParentInventory as ItemInventory)?.Container,
-                Keep = arm.Keep
+                Keep = arm.Keep,
+                Upgrade = upgrade && Sidearm.Tiers
             };
+            if (Weapons.Get(weapon)?.Tier == WeaponTier.Heavy) { drawn++; }
             string where = weapon.Container != null ? weapon.Container.Name : weapon.CurrentHull?.DisplayName?.Value ?? "地上";
-            Log.Line($"[CWP] 配槍：{bot.Name}（順位{arm.Rank}）→ {weapon.Name} [{weapon.Prefab.Identifier}]，位於 {where}", Color.LightGreen);
-            Speech.Say(bot, Talk.Report, Topic.Armory, $"我去{where}拿{weapon.Name}！", "cwparm", 60f, fresh: true);
+            Log.Line($"[CWP] 配槍：{bot.Name}（順位{arm.Rank}）→ {weapon.Name} [{weapon.Prefab.Identifier}]，位於 {where}{(Sidearm.Tiers ? $"（{CauseWord(cause)}）" : "")}", Color.LightGreen);
+            Speech.Say(bot, Talk.Report, Topic.Armory, Lines.Get("combat.arm.fetch", "我去[where]拿[item]！", ("where", where), ("item", weapon.Name)), "cwparm", 60f, fresh: true);
         }
     }
 }

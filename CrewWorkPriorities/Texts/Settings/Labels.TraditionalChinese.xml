@@ -286,6 +286,12 @@
   <cwp.setting.sidearm.lock>鎖定一把</cwp.setting.sidearm.lock>
   <cwp.setting.sidearm.lock.desc>鎖定一把常備武器，只在不見、壞掉、沒彈藥或明顯比較差時才換。</cwp.setting.sidearm.lock.desc>
   <cwp.setting.sidearm.margin>好多少才換（%）</cwp.setting.sidearm.margin>
+  <cwp.setting.sidearm.peace>平時帶什麼</cwp.setting.sidearm.peace>
+  <cwp.setting.sidearm.peace.desc>sidearm：平時只帶手槍，步槍、霰彈槍、衝鋒槍留在軍械庫，有狀況才拿。best：平時就帶最好的一把。</cwp.setting.sidearm.peace.desc>
+  <cwp.setting.sidearm.heavyfor>哪些時候拿重火力</cwp.setting.sidearm.heavyfor>
+  <cwp.setting.sidearm.heavyfor.desc>用逗號分開：boarding 敵人登艦、station 哨站遭襲、escort 陪同和自行出艙、enemy 敵船接近。玩家下令迎戰時一定會拿。</cwp.setting.sidearm.heavyfor.desc>
+  <cwp.setting.sidearm.guards>保安平時也帶重火力</cwp.setting.sidearm.guards>
+  <cwp.setting.sidearm.guards.desc>開：保安平時就帶步槍等級的武器，其他人照平時帶什麼。</cwp.setting.sidearm.guards.desc>
   <cwp.setting.battledoors.enabled>啟用</cwp.setting.battledoors.enabled>
   <cwp.setting.battledoors.enabled.desc>戰備水密門的總開關。</cwp.setting.battledoors.enabled.desc>
   <cwp.setting.battledoors.hatches>艙口也關</cwp.setting.battledoors.hatches>
@@ -1227,6 +1233,7 @@
   <cwp.choice.auto>自動</cwp.choice.auto>
   <cwp.choice.cabinet>櫃子</cwp.choice.cabinet>
   <cwp.choice.care>完整照顧</cwp.choice.care>
+  <cwp.choice.best>最好的武器</cwp.choice.best>
   <cwp.choice.changes>只印變化</cwp.choice.changes>
   <cwp.choice.contact>接觸時</cwp.choice.contact>
   <cwp.choice.critical>只在危急時</cwp.choice.critical>
@@ -1247,6 +1254,7 @@
   <cwp.choice.report>只回報</cwp.choice.report>
   <cwp.choice.safe>安全的</cwp.choice.safe>
   <cwp.choice.shadow>只算不做</cwp.choice.shadow>
+  <cwp.choice.sidearm>手槍</cwp.choice.sidearm>
   <cwp.choice.simplified_chinese>簡體中文</cwp.choice.simplified_chinese>
   <cwp.choice.skill>照技能</cwp.choice.skill>
   <cwp.choice.spent>用完的</cwp.choice.spent>

@@ -16,6 +16,7 @@ namespace CrewWorkPriorities
     /// sidearm; an escort's better gun takes its place. 2.20.7: the one weapon arbiter, with hysteresis
     /// (Sidearm.Lock.cs): one weapon is locked as the sidearm and kept until it is lost, broken or has no usable ammo
     /// aboard, or another one it carries rates &lt;Sidearm margin&gt;% better twice in a row; everything else goes back.
+    /// 2.25.0: in peace a pistol, the heavy weapons stay in the armory (Sidearm.Tier.cs).
     /// </summary>
     internal static partial class Sidearm
     {
@@ -42,6 +43,12 @@ namespace CrewWorkPriorities
             public static bool Lock = true;
             /// <summary>How much better (%) another weapon must rate, twice in a row, to take the locked one's place.</summary>
             public static float Margin = 25f;
+            /// <summary>2.25.0: "sidearm": a pistol in peace, heavy weapons in the armory; "best": the best weapon, as 2.23.0.</summary>
+            public static string Peace = "sidearm";
+            /// <summary>What heavy weapons are drawn for (<see cref="HeavyFor"/>): boarding, station, escort, enemy.</summary>
+            public static Identifier[] Heavy = Array.Empty<Identifier>();
+            /// <summary>Security keeps its heavy weapon in peace too.</summary>
+            public static bool Guards;
 
             public static void Load(SectionReader r)
             {
@@ -51,6 +58,10 @@ namespace CrewWorkPriorities
                 MaxRank = r.Int("maxrank", 9, 0, 99);
                 Lock = r.Bool("lock", true);
                 Margin = r.Float("margin", 25f, 0f, 500f);
+                Peace = r.Choice("peace", "sidearm", "sidearm", "best");
+                Heavy = r.Ids("heavyfor", "boarding,station,escort,enemy");
+                foreach (var word in Heavy.Where(h => !DrawWords.Contains(h.Value))) { r.Warn($"<Sidearm heavyfor>：看不懂 {word}（可用 {string.Join(", ", DrawWords)}）"); }
+                Guards = r.Bool("guards", false);
             }
         }
 
@@ -119,6 +130,7 @@ namespace CrewWorkPriorities
             failed.Clear();
             ammoRetry.Clear();
             short_.Clear();
+            noPistol.Clear();
             nextReport = 0.0;
             ResetLocks();
             ResetBoard();
@@ -137,6 +149,7 @@ namespace CrewWorkPriorities
         {
             var arm = ArmOf(bot);
             if (arm == null) { return; }
+            Armory.KeepIssuedAmmo(bot, arm, all, kept);
             var weapon = Held(bot, arm);
             if (weapon == null) { return; }
             kept.TryAdd(weapon, "常備武器");
@@ -151,11 +164,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>After a boarding: the weapon the armory issued is the bot's sidearm now (not taken back to the cabinet).</summary>
+        /// <summary>
+        /// After a boarding: the weapon the armory issued is the bot's sidearm now (not taken back to the cabinet). 2.25.0: a
+        /// heavy weapon only when there is no pistol to have.
+        /// </summary>
         internal static bool Keeps(Character bot, Item weapon)
         {
             var arm = ArmOf(bot);
-            return arm != null && weapon != null && Held(bot, arm) == weapon;
+            return arm != null && weapon != null && Held(bot, arm) == weapon && (Wears(bot, arm, weapon) || !PistolToHave(bot, arm));
         }
 
         private static string AmmoText(Item weapon, Character bot)
@@ -181,7 +197,7 @@ namespace CrewWorkPriorities
                 else { missing.Add(c.Name); }
             }
             return $"常備武器：{armed}/{total} 人身上有武器" + (missing.Count > 0 ? $"（沒有：{string.Join("、", missing.Take(6))}）" : "") + LockSummary() +
-                TripsText();
+                TierSummary() + TripsText();
         }
 
         /// <summary>A line now and then while running (who still has nothing).</summary>

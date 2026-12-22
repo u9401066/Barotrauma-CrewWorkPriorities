@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
                 var weapon = pair.Key;
                 var record = pair.Value;
                 var bot = record.Bot;
+                if (cause == DrawCause.Order && CombatRoles.OrderedToFight(bot)) { continue; }
                 if (weapon.Removed || bot.Removed || bot.IsDead)
                 {
                     issued.Remove(weapon);
@@ -101,8 +102,9 @@ namespace CrewWorkPriorities
                     issued.Remove(weapon);
                     if (record.Objective != null && weapon.Container != null)
                     {
+                        lastReturn = now;
                         Log.Line($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
-                        Speech.Say(bot, Talk.Chatter, Topic.Armory, $"{weapon.Name}放回{weapon.Container.Name}了。", "cwparmreturn", 120f);
+                        Speech.Say(bot, Talk.Chatter, Topic.Armory, Lines.Get("combat.arm.return", "[item]放回[where]了。", ("item", weapon.Name), ("where", weapon.Container.Name)), "cwparmreturn", 120f);
                     }
                     continue;
                 }

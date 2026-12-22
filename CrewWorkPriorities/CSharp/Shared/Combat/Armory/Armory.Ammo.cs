@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 // A spent magazine keeps the ammo tag: only ones that still shoot.
                 ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && Loadout.IsRestockSource(i, bot) && !InsideWeapon(i) && !IsLocked(i, bot)
             };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, Cond.Boarded));
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, string.Join("/", info.Ammo), priority, DrawCond));
             if (state == null)
             {
                 state = new AmmoState();
