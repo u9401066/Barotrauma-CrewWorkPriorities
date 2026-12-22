@@ -1,0 +1,2683 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.24.0: the crew's lines written as Traditional Chinese literals in the code, by the source file they are in. The tag is a key made of the
+     literal's own words; [0], [1]... are its values (any order, each may be left out). tools/texts.py writes this file and keeps its texts. -->
+<infotexts language="Japanese" nowhitespace="true">
+  <!-- App/Domains/OutsideDomain.cs -->
+  <cwptext.e4b7553f>艦外</cwptext.e4b7553f>
+  <!-- App/Incidents/EnemyVessel.cs -->
+  <cwptext.4e083a8e>[0]秒</cwptext.4e083a8e>
+  <!-- App/Incidents/Incidents.Crew.cs -->
+  <cwptext.ecadcc86>意識不明</cwptext.ecadcc86>
+  <!-- App/Incidents/Incidents.Rooms.cs -->
+  <cwptext.5cc2ee27>なし</cwptext.5cc2ee27>
+  <!-- App/Incidents/Incidents.cs -->
+  <cwptext.d41faedf>艦外</cwptext.d41faedf>
+  <!-- App/Outcomes/Outcomes.CloseCombat.cs -->
+  <cwptext.d4a9e75c>誤射</cwptext.d4a9e75c>
+  <!-- App/Outcomes/Outcomes.Crew.cs -->
+  <cwptext.4294ae63>なし</cwptext.4294ae63>
+  <cwptext.d969ec27>など[0]人</cwptext.d969ec27>
+  <!-- App/Outcomes/Outcomes.DamageWork.cs -->
+  <cwptext.133be42e>基地</cwptext.133be42e>
+  <!-- App/Outcomes/Outcomes.Incidents.cs -->
+  <cwptext.9ca241db>火災</cwptext.9ca241db>
+  <!-- App/Outcomes/Outcomes.OffVanilla.cs -->
+  <cwptext.10410dcb>操舵</cwptext.10410dcb>
+  <cwptext.22855262>潜水装備</cwptext.22855262>
+  <!-- App/Outcomes/Outcomes.PlayerFirst.cs -->
+  <cwptext.6c35f026>プレイヤー</cwptext.6c35f026>
+  <!-- App/Outcomes/Outcomes.Round.cs -->
+  <cwptext.facd0e4a>閉める</cwptext.facd0e4a>
+  <cwptext.fb4f088d>開ける</cwptext.fb4f088d>
+  <!-- App/Outcomes/Outcomes.Safety.cs -->
+  <cwptext.1c3bfa49>部屋を守るため閉鎖</cwptext.1c3bfa49>
+  <cwptext.4d11e519>退避</cwptext.4d11e519>
+  <cwptext.9c8c6d51>まとめて運搬</cwptext.9c8c6d51>
+  <cwptext.efcd47e2>収納</cwptext.efcd47e2>
+  <!-- App/Outcomes/Outcomes.cs -->
+  <cwptext.226fd169>戦闘装備への着替え</cwptext.226fd169>
+  <!-- App/ShipSignalSource.cs -->
+  <cwptext.34913757>ダメージコントロール中</cwptext.34913757>
+  <cwptext.3b0d05e0>戦闘中</cwptext.3b0d05e0>
+  <cwptext.417fce43>艦内で火災</cwptext.417fce43>
+  <cwptext.63a854ee>敵が侵入中</cwptext.63a854ee>
+  <cwptext.899af0a9>艦が平穏ではない</cwptext.899af0a9>
+  <!-- App/Wiring.cs -->
+  <cwptext.8f389bc8>原子炉の担当</cwptext.8f389bc8>
+  <cwptext.c917d96d>消火班</cwptext.c917d96d>
+  <!-- Board/Execution/Actuator.Watch.cs -->
+  <cwptext.e34c0fb4>他の人が修理中</cwptext.e34c0fb4>
+  <!-- Board/Execution/Actuator.cs -->
+  <cwptext.30ab38e5>実行器がバニラの目標を[0]回続けて作れなかった（プログラムの例外ではない）：[1]</cwptext.30ab38e5>
+  <cwptext.bb12583b>Makeが目標を返さなかった</cwptext.bb12583b>
+  <!-- Board/Execution/Executor.Trips.cs -->
+  <cwptext.0cd839d7>弾薬の整理</cwptext.0cd839d7>
+  <cwptext.28b34d37>母港の運搬</cwptext.28b34d37>
+  <cwptext.2da629cf>補充</cwptext.2da629cf>
+  <cwptext.515d6c60>補給</cwptext.515d6c60>
+  <cwptext.5a191aa0>手術台の準備</cwptext.5a191aa0>
+  <cwptext.605efc2e>着替え</cwptext.605efc2e>
+  <cwptext.91f27db0>返却</cwptext.91f27db0>
+  <cwptext.948d2287>砲弾の運搬</cwptext.948d2287>
+  <cwptext.ccd84a46>道の片付け</cwptext.ccd84a46>
+  <cwptext.da767dab>薬の製作</cwptext.da767dab>
+  <cwptext.dd83c44c>武器の受け取り</cwptext.dd83c44c>
+  <cwptext.dea36c2b>燃料補給</cwptext.dea36c2b>
+  <cwptext.efd2c602>弾薬の補充</cwptext.efd2c602>
+  <!-- Board/Execution/FailMemory.cs -->
+  <cwptext.33c63bb2>危険すぎる、撤退したばかり</cwptext.33c63bb2>
+  <cwptext.f00c3ec7>[0]（[1]秒後に再試行）</cwptext.f00c3ec7>
+  <!-- Board/Feed/WorkFeed.cs -->
+  <cwptext.180a2882>作業の期限切れ</cwptext.180a2882>
+  <cwptext.29abc513>作業ボードがいっぱいのため、ひとまず取りやめ</cwptext.29abc513>
+  <cwptext.52755b32>完了</cwptext.52755b32>
+  <cwptext.59764735>守りきれなかった</cwptext.59764735>
+  <cwptext.b673c9d6>できない</cwptext.b673c9d6>
+  <cwptext.c8c4327d>もう必要ない</cwptext.c8c4327d>
+  <!-- Board/Incidents/RecoveryBook.Lines.cs -->
+  <cwptext.5e960d25>やることなし</cwptext.5e960d25>
+  <!-- Board/Jobs/BoardJobs.Chores.cs -->
+  <cwptext.8d07c2da>充電</cwptext.8d07c2da>
+  <cwptext.8e233199>燃料の交換</cwptext.8e233199>
+  <cwptext.94a31ed6>砲弾</cwptext.94a31ed6>
+  <cwptext.9d26af1c>その他</cwptext.9d26af1c>
+  <cwptext.dc9fa5c0>空容器</cwptext.dc9fa5c0>
+  <cwptext.f8c262ef>消火器</cwptext.f8c262ef>
+  <!-- Board/Jobs/BoardJobs.Wave2.cs -->
+  <cwptext.3ea8cd4e>艦の部屋の中にいない</cwptext.3ea8cd4e>
+  <cwptext.4647927c>危険すぎる</cwptext.4647927c>
+  <cwptext.f994cc4f>たどり着けない</cwptext.f994cc4f>
+  <!-- Board/Jobs/BoardJobs.cs -->
+  <cwptext.5ed128ef>作業が取り下げられた</cwptext.5ed128ef>
+  <!-- Board/Journal/Journal.People.cs -->
+  <cwptext.1f866da8>人命</cwptext.1f866da8>
+  <cwptext.4941684a>艦外</cwptext.4941684a>
+  <cwptext.bdfe1e02>艦</cwptext.bdfe1e02>
+  <!-- Board/Journal/Journal.cs -->
+  <cwptext.220f71df>燃料</cwptext.220f71df>
+  <cwptext.2af2f917>交代</cwptext.2af2f917>
+  <!-- Board/Leases/Leases.Detour.cs -->
+  <cwptext.861c87d4>テスト：失敗する割り当て</cwptext.861c87d4>
+  <!-- Board/Leases/Leases.Grant.cs -->
+  <cwptext.5a6a2b3c>負傷</cwptext.5a6a2b3c>
+  <cwptext.8048a7f6>（[0]）</cwptext.8048a7f6>
+  <cwptext.f7473df6>作業ボードがオフ</cwptext.f7473df6>
+  <!-- Board/Leases/Leases.Sweep.cs -->
+  <cwptext.71599f1a>が倒れた</cwptext.71599f1a>
+  <cwptext.ddd96dad>プレイヤーの指示</cwptext.ddd96dad>
+  <!-- Board/Minds/Minds.Cover.cs -->
+  <cwptext.378a6292>頼んだ人が倒れたか、いなくなった</cwptext.378a6292>
+  <cwptext.861274a2>60秒を超えた</cwptext.861274a2>
+  <cwptext.a4c87742>頼んだ人がもうその作業をしていない</cwptext.a4c87742>
+  <cwptext.fe3ca57b>[0]の援護（[1]）</cwptext.fe3ca57b>
+  <!-- Board/Minds/Minds.Tick.cs -->
+  <cwptext.69c02f52>心理機能がオフ</cwptext.69c02f52>
+  <!-- Board/Minds/Minds.Voice.cs -->
+  <cwptext.f4cf88a5>手が離せない</cwptext.f4cf88a5>
+  <!-- Board/Risk/HazardMap.cs -->
+  <cwptext.a97574e4>艦外に出るのは禁止：敵艦が発砲中</cwptext.a97574e4>
+  <cwptext.d3f2075d>致死的な水圧で、潜水服がない</cwptext.d3f2075d>
+  <!-- Board/Roster/BotStates.Tick.cs -->
+  <cwptext.5323affe>ダウン中</cwptext.5323affe>
+  <!-- Board/Roster/PlayerWatch.Observe.cs -->
+  <cwptext.309a7276>[0]の修理</cwptext.309a7276>
+  <cwptext.58724136>航法装置</cwptext.58724136>
+  <!-- Board/Roster/Roster.Free.cs -->
+  <cwptext.17958a04>艦内にいない</cwptext.17958a04>
+  <cwptext.8895c903>手がふさがっている</cwptext.8895c903>
+  <cwptext.f3a391b8>動けない</cwptext.f3a391b8>
+  <!-- Board/Runtime/WorkBoard.Budget.cs -->
+  <cwptext.dce64b3c>同じ組の予算を使い切った（第[0]組）、同じ組のより重要な作業に残す</cwptext.dce64b3c>
+  <!-- Board/Runtime/WorkBoard.Compute.cs -->
+  <cwptext.49459039>[0]回、[1] [2]</cwptext.49459039>
+  <cwptext.5c6fc964>作業ボード全体</cwptext.5c6fc964>
+  <!-- Board/Runtime/WorkBoard.DeadLetters.cs -->
+  <cwptext.15416065>本人への危険</cwptext.15416065>
+  <cwptext.2eee7854>作業が妨げられている</cwptext.2eee7854>
+  <cwptext.52af202b>名乗り出る人がいない</cwptext.52af202b>
+  <cwptext.59244285>危険すぎる：[0]（[1]人とも同じ）</cwptext.59244285>
+  <cwptext.5fcc6e4b>対応できる人がいない</cwptext.5fcc6e4b>
+  <cwptext.6c905888>できる人がいない</cwptext.6c905888>
+  <cwptext.87354cc8>間に合わない：到着まで最短[0]秒、作業に[1]秒</cwptext.87354cc8>
+  <cwptext.96b22f31>たどり着けない：道がない</cwptext.96b22f31>
+  <cwptext.cb8d5cfd>致死的な水圧で、誰も潜水服がない</cwptext.cb8d5cfd>
+  <!-- Board/Runtime/WorkBoard.Why.cs -->
+  <cwptext.26ca2f33>行ける人はいるが、割に合わない（本人への危険が一番の理由）</cwptext.26ca2f33>
+  <cwptext.2869afc2>行ける人はいるが、割に合わない（使う物資が一番の理由）</cwptext.2869afc2>
+  <cwptext.7500018f>手の空いている人がいない</cwptext.7500018f>
+  <cwptext.944cc2ee>行ける人はいるが、割に合わない（今行っても後で行っても変わらない）</cwptext.944cc2ee>
+  <cwptext.99eeb6b0>行ける人はいるが、割に合わない（移動に時間がかかりすぎる）</cwptext.99eeb6b0>
+  <cwptext.9fe56057>全員がもっと重要な仕事中：人命[0]、艦[1]</cwptext.9fe56057>
+  <cwptext.b24e894b>行ける人はいるが、割に合わない（持ち場を離れることが一番の理由）</cwptext.b24e894b>
+  <cwptext.bff45ded>行ける人はいるが、割に合わない（本人への危険がなければ行く価値あり）</cwptext.bff45ded>
+  <cwptext.c2648cc3>行ける人がいて価値もあるが、今回は見送り（断ったばかり、まだ別の作業中、または交代の上限）</cwptext.c2648cc3>
+  <!-- Board/Runtime/WorkBoard.cs -->
+  <cwptext.44d0dc97>[0]回</cwptext.44d0dc97>
+  <!-- Combat/AmmoStock/AIObjectiveMergeAmmo.cs -->
+  <cwptext.2ac7d799>[0]まで行けない</cwptext.2ac7d799>
+  <cwptext.d3ffc8ab>[0]を手に入れられない</cwptext.d3ffc8ab>
+  <!-- Combat/AmmoStock/AmmoStock.Board.cs -->
+  <cwptext.31732cc5>[0]に装填</cwptext.31732cc5>
+  <cwptext.77534c73>[0]にある残り[1]%の[2]を[3]%の物に交換</cwptext.77534c73>
+  <cwptext.8d53a245>[0]を[1]の空きに入れる</cwptext.8d53a245>
+  <cwptext.94c17265>弾薬：[0]の箱を交換</cwptext.94c17265>
+  <cwptext.f72c1814>交換できる満タンの箱がない</cwptext.f72c1814>
+  <!-- Combat/AmmoStock/AmmoStock.Jobs.cs -->
+  <cwptext.03880d98>使いかけの[0]を一つにまとめます。</cwptext.03880d98>
+  <cwptext.186c1373>空の弾薬箱を再利用して</cwptext.186c1373>
+  <cwptext.3bedcefb>[0]でできた[1]を片付けます。</cwptext.3bedcefb>
+  <cwptext.3c8e9cf8>床にある[0]を[1]に戻します。</cwptext.3c8e9cf8>
+  <cwptext.43909baf>使いかけの弾薬を、[0]に装填中の弾薬箱にまとめます。</cwptext.43909baf>
+  <cwptext.4d38ae93>[0] [1]、不足：[2]</cwptext.4d38ae93>
+  <cwptext.5c305c65>[0][1]（[2]の予備[3]/[4]箱、材料：[5]）</cwptext.5c305c65>
+  <cwptext.6534451a>[0]から[1]を取り出して[2]に入れる</cwptext.6534451a>
+  <cwptext.6637d414>再利用</cwptext.6637d414>
+  <cwptext.70b94195>艦内に組立機がない</cwptext.70b94195>
+  <cwptext.74139ea8>弾薬棚（バニラが探す）</cwptext.74139ea8>
+  <cwptext.7f16e8ce>材料から新しく</cwptext.7f16e8ce>
+  <cwptext.8087812b>空の弾薬箱を[0]に置いて、再利用に回します。</cwptext.8087812b>
+  <cwptext.94c80f6b>使いかけをまとめる：[0] [1]%を[2]%の箱へ（同じ種類の使いかけ[3]箱）</cwptext.94c80f6b>
+  <cwptext.9f172488>[0]に弾薬箱を入れてきます。</cwptext.9f172488>
+  <cwptext.ac46a9f9>[0]で空の弾薬箱を再利用して[1]を作ってきます。</cwptext.ac46a9f9>
+  <cwptext.b0fa290f>空の[0]を[1]に持って行って分解します。</cwptext.b0fa290f>
+  <cwptext.b3ad03e9>作れる弾薬箱がない</cwptext.b3ad03e9>
+  <cwptext.c79bd07a>空の弾薬箱</cwptext.c79bd07a>
+  <cwptext.d3389db4>新規製作</cwptext.d3389db4>
+  <cwptext.d4b1762e>床の[0]（[1]%）を[2]に置く</cwptext.d4b1762e>
+  <cwptext.d4e4e97c>[0]に満タンの弾薬箱を入れてきます。</cwptext.d4e4e97c>
+  <cwptext.d62723c5>材料不足</cwptext.d62723c5>
+  <cwptext.da5f6123>組立機では作れない（または設計図がない）</cwptext.da5f6123>
+  <cwptext.dc5b01df>[0]で新しい[1]を作ってきます（[2]の予備が不足）。</cwptext.dc5b01df>
+  <cwptext.f2f70d61>床の空の弾薬箱[0]を[1]に置く（再利用待ち）</cwptext.f2f70d61>
+  <cwptext.fa5fc315>[0]に装填中の[1]を補充（[2]% ← 使いかけ[3]%）</cwptext.fa5fc315>
+  <cwptext.facb39b2>空の[0]を[1]で分解（何も得られず、片付けるだけ）</cwptext.facb39b2>
+  <!-- Combat/AmmoStock/AmmoStock.Keeper.cs -->
+  <cwptext.427cd98f>艦内にいないか、砲座にいる</cwptext.427cd98f>
+  <cwptext.67416438>別の物を取りに行っている</cwptext.67416438>
+  <cwptext.a36ac8cd>他の人が作業中</cwptext.a36ac8cd>
+  <cwptext.e2cad9ed>弾薬の備蓄：整理、補充、製作</cwptext.e2cad9ed>
+  <!-- Combat/AmmoStock/AmmoStock.Report.cs -->
+  <cwptext.61185f4a>港に着きました。弾薬の購入を忘れずに：[0]</cwptext.61185f4a>
+  <cwptext.d143b81c>[0]の予備が残り[1]箱（目標[2]、[3]）</cwptext.d143b81c>
+  <!-- Combat/AmmoStock/AmmoStock.Running.cs -->
+  <cwptext.571b19a6>[0]ができました。[1]にあります。</cwptext.571b19a6>
+  <cwptext.b2043b00>弾薬の備蓄@[0]</cwptext.b2043b00>
+  <!-- Combat/Armory/Armory.Arming.cs -->
+  <cwptext.08e844d0>[0]に[1]を取りに行きます！</cwptext.08e844d0>
+  <cwptext.219ba898>床</cwptext.219ba898>
+  <cwptext.24030493>武器が足りない（艦内に使える武器がない[0]）</cwptext.24030493>
+  <cwptext.323a4149>、[0]丁は持てない（手も持ち物もいっぱい）</cwptext.323a4149>
+  <cwptext.4105070d>[0]に銃がありません！[1]にあと[2]丁（[3]）ありますが、私たちには開ける権限がありません。権限のある人（艦長か警備員）が配ってください！</cwptext.4105070d>
+  <cwptext.46e9b507>自主的な同行中（乗組員の判断）のため、装備は護衛が自分で用意。自動では配らない</cwptext.46e9b507>
+  <cwptext.4eb6533c>、[0]丁は弾薬なし</cwptext.4eb6533c>
+  <cwptext.54f0339b>プレイヤーの指示を実行中のため、自動では配らない</cwptext.54f0339b>
+  <cwptext.5d28b0a5>武器が足りない（残りには手が届かない。ドアか経路の問題かも）</cwptext.5d28b0a5>
+  <cwptext.c93f0ce8>武器が足りない（残りは施錠中か権限なし）</cwptext.c93f0ce8>
+  <cwptext.e27e218b>自主的な同行中（乗組員の判断）のため、装備は護衛が自分で用意。手持ちの武器の弾薬だけ補充</cwptext.e27e218b>
+  <!-- Combat/Armory/Armory.Board.cs -->
+  <cwptext.6c19150f>開けられないか、別の作業中</cwptext.6c19150f>
+  <cwptext.d0b5e2d5>行けない</cwptext.d0b5e2d5>
+  <cwptext.d65e31c7>代理の受け取り：[0]を[1]に</cwptext.d65e31c7>
+  <!-- Combat/Armory/Armory.Quartermaster.cs -->
+  <cwptext.39d5556c>代理受け取り@[0]を[1]に</cwptext.39d5556c>
+  <cwptext.8909d922>[0]の代理受け取り</cwptext.8909d922>
+  <cwptext.94ea3be1>[0]、銃を持っていませんね。[1]から[2]を取ってきます！</cwptext.94ea3be1>
+  <!-- Combat/Armory/Armory.Returning.cs -->
+  <cwptext.0e21404f>[0]を[1]に戻しました。</cwptext.0e21404f>
+  <!-- Combat/Armory/Sidearm.Board.cs -->
+  <cwptext.0c58beb0>常備弾薬：[0]</cwptext.0c58beb0>
+  <cwptext.3b5a51c6>[0]に武器を届ける：[1]</cwptext.3b5a51c6>
+  <cwptext.a4406320>常備武器：[0]が[1]を持つ</cwptext.a4406320>
+  <cwptext.a803b94f>そのキャビネットが開けられない</cwptext.a803b94f>
+  <!-- Combat/Armory/Sidearm.Trip.cs -->
+  <cwptext.39e61e05>[0]、武器がありませんね。[1]から[2]を取ってきます。</cwptext.39e61e05>
+  <cwptext.3ef7339f>[0]を渡す</cwptext.3ef7339f>
+  <cwptext.5c8fe38b>常備弾薬[0]</cwptext.5c8fe38b>
+  <cwptext.6c4ef3e5>念のため、[0]を持っておきます。</cwptext.6c4ef3e5>
+  <cwptext.7d743e7c>常備武器の受け取り@[0]</cwptext.7d743e7c>
+  <cwptext.967353ed>常備武器[0]</cwptext.967353ed>
+  <cwptext.a3b7a3ea>常備弾薬の受け取り@[0]</cwptext.a3b7a3ea>
+  <cwptext.d27844b5>[0]の武器の受け取り@[1]</cwptext.d27844b5>
+  <!-- Combat/Boarding/BattleDoors.cs -->
+  <cwptext.56e20fb9>戦闘警報解除、水密ドアを開けました。[0]か所は浸水しているので閉めたままです。</cwptext.56e20fb9>
+  <cwptext.bc354a5a>戦闘警報！水密ドアを閉めます。通ったら必ず閉めてください。</cwptext.bc354a5a>
+  <cwptext.d8bf7c8e>戦闘警報解除、水密ドアを開けました。</cwptext.d8bf7c8e>
+  <!-- Combat/Boarding/Boarding.Board.cs -->
+  <cwptext.12f225af>自分が負傷中</cwptext.12f225af>
+  <cwptext.2804b3cc>水中を通る必要があるが、着られる潜水服がない</cwptext.2804b3cc>
+  <cwptext.2fc49ee9>艦内にも敵艦のそばにもいない</cwptext.2fc49ee9>
+  <cwptext.3130a0d9>すでに乗り込み班にいる</cwptext.3130a0d9>
+  <cwptext.3853cda0>プレイヤーにはもう援護が必要ない</cwptext.3853cda0>
+  <cwptext.895ca39b>弾の入った銃がない</cwptext.895ca39b>
+  <cwptext.a7ea8672>送れない</cwptext.a7ea8672>
+  <cwptext.fa1c0292>本人への危険が大きすぎる</cwptext.fa1c0292>
+  <!-- Combat/Boarding/Boarding.Tenure.cs -->
+  <cwptext.0cc4d267>[0]が引き継いだばかりで準備中（covertenure）</cwptext.0cc4d267>
+  <cwptext.3ef3efcc>[0]が引き継いだばかり（[1]秒間は交代なし、covertenure）</cwptext.3ef3efcc>
+  <!-- Combat/Boarding/Boarding.Water.cs -->
+  <cwptext.a93fdf56>これ以上の人数は不要</cwptext.a93fdf56>
+  <cwptext.ab820972>[0]の艦外支援（[1]）</cwptext.ab820972>
+  <cwptext.e303b911>支援の人数設定が減らされた</cwptext.e303b911>
+  <!-- Combat/Boarding/Boarding.WaterLines.cs -->
+  <cwptext.468f7fe4>遺跡の中</cwptext.468f7fe4>
+  <cwptext.9acf8bab>水中</cwptext.9acf8bab>
+  <cwptext.a5d539fa>別の船の中</cwptext.a5d539fa>
+  <cwptext.af0aa30b>難破船の中</cwptext.af0aa30b>
+  <cwptext.e8eb16ec>前哨基地の中</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterWay.cs -->
+  <cwptext.7b554dbd>艦外への増援がオフ</cwptext.7b554dbd>
+  <cwptext.a8c90130>もう支援は必要ない</cwptext.a8c90130>
+  <cwptext.b3889280>艦内にも近くにもいない</cwptext.b3889280>
+  <cwptext.d94850d9>すでに支援班にいる</cwptext.d94850d9>
+  <cwptext.f201071b>艦内で動けるのは[0]人だけ（最低[1]人は残す）</cwptext.f201071b>
+  <!-- Combat/Boarding/Boarding.cs -->
+  <cwptext.9f7a2700>乗り込みの援護がオフ</cwptext.9f7a2700>
+  <cwptext.b32f628c>乗り込み</cwptext.b32f628c>
+  <cwptext.dd651663>[0]の乗り込み援護（敵艦[1] [2]）</cwptext.dd651663>
+  <cwptext.e13174d4>敵艦の砲台がまだ発砲中</cwptext.e13174d4>
+  <cwptext.e7c33f29>乗り込みの人数設定が減らされた</cwptext.e7c33f29>
+  <!-- Combat/Boarding/Extract.Board.cs -->
+  <cwptext.49d59757>負傷者がいなくなった</cwptext.49d59757>
+  <cwptext.626a4f03>負傷者の部屋に敵がいる。いなくなるか、援護が来るまで待機</cwptext.626a4f03>
+  <cwptext.c8d91da5>弾の入った銃がない（丸腰で行けるのは医者だけで、援護も必要）</cwptext.c8d91da5>
+  <!-- Combat/Boarding/Extract.cs -->
+  <cwptext.05e29e54>負傷者が目を覚ました</cwptext.05e29e54>
+  <cwptext.7a1ff4a9>[0]を引きずり出す（敵艦[1] [2]）</cwptext.7a1ff4a9>
+  <cwptext.a6893eb9>もう艦に戻っている</cwptext.a6893eb9>
+  <cwptext.b51f3e44>負傷者が死亡</cwptext.b51f3e44>
+  <cwptext.d276b0a7>もう敵艦にいない（艦外救助が引き継ぐ）</cwptext.d276b0a7>
+  <cwptext.ea1bda81>引きずり出しがオフ</cwptext.ea1bda81>
+  <!-- Combat/Boarding/RescueFight.cs -->
+  <cwptext.a49b1e0b>[0]が[1]のすぐそば（[2]）にいます。先に片付けてから助けに行きます！</cwptext.a49b1e0b>
+  <!-- Combat/CloseCombat/CloseCombat.FireLine.cs -->
+  <cwptext.256c9310>[0]が前にいる（標的ではない生物）</cwptext.256c9310>
+  <cwptext.49188880>[0]。[1]に当たらないので、発砲を控えます。</cwptext.49188880>
+  <cwptext.566c86f2>[0]から[1]に当たりません：[2]。発砲を控えます。</cwptext.566c86f2>
+  <cwptext.9df51ab5>艦体が邪魔</cwptext.9df51ab5>
+  <cwptext.a0d8c239>前に壊せる岩が残っている</cwptext.a0d8c239>
+  <cwptext.b3857060>障害物が邪魔</cwptext.b3857060>
+  <cwptext.bee70393>岩が邪魔</cwptext.bee70393>
+  <cwptext.cd044a1a>標的</cwptext.cd044a1a>
+  <cwptext.d3e9eb9a>内壁が邪魔</cwptext.d3e9eb9a>
+  <cwptext.f156c065>射線上に壊せる岩が残っている</cwptext.f156c065>
+  <cwptext.fa105952>狙いが合っていない</cwptext.fa105952>
+  <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
+  <cwptext.49d034e6>自分</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
+  <cwptext.513bab98>至近距離から</cwptext.513bab98>
+  <!-- Combat/CloseCombat/CloseCombat.cs -->
+  <cwptext.36b8b617>[0]、射線に入っています！撃てるように横へどいてください。</cwptext.36b8b617>
+  <cwptext.3f010ef3>[0]、[1]から離れて！この弾は爆発します、巻き込まれます。</cwptext.3f010ef3>
+  <cwptext.6ad09fea>[0]、どいて！[1]との間にいます。武器を振ると当たります。</cwptext.6ad09fea>
+  <cwptext.94f44ff1>[0]、しゃがんで！射線に入っています。低くしてくれれば頭越しに撃てます。</cwptext.94f44ff1>
+  <!-- Combat/Husks/HuskMeds.Doses.cs -->
+  <cwptext.5dcac170>寄生体の抑制（[0]%）</cwptext.5dcac170>
+  <cwptext.644d5f4e>ハスクと接触したため予防</cwptext.644d5f4e>
+  <cwptext.769ff8d9>ハスク対策</cwptext.769ff8d9>
+  <cwptext.802b169e>寄生体の抑制</cwptext.802b169e>
+  <cwptext.8b2383f5>[0]、ハスクのすぐ近くにいます。抗生物質があるなら先に打っておくといいです（10分間、感染の速さが半減。臓器が少し傷みます）。</cwptext.8b2383f5>
+  <cwptext.8d1be260>抗生物質（[0]）</cwptext.8d1be260>
+  <cwptext.d3017129>抗生物質（[0]に）</cwptext.d3017129>
+  <cwptext.e22e1b5d>[0]に抗生物質を打ちました（[1]）。</cwptext.e22e1b5d>
+  <cwptext.f0a904b0>[0]、抗生物質を持っていますね。注射して寄生体を抑えてください（[1]%）！</cwptext.f0a904b0>
+  <!-- Combat/Husks/Husks.Combat.cs -->
+  <cwptext.c805cf90>[0]はまだ死んでいません、近づかないで！</cwptext.c805cf90>
+  <!-- Combat/Husks/Husks.CureJobs.cs -->
+  <cwptext.24864c90>ハスクの治療薬を製作（予備）</cwptext.24864c90>
+  <cwptext.3c113b72>もっと急ぎの仕事をしている</cwptext.3c113b72>
+  <cwptext.b18d5d36>医者ではない</cwptext.b18d5d36>
+  <cwptext.c82f3a50>ハスクの治療薬を製作（感染者あり）</cwptext.c82f3a50>
+  <cwptext.f682c1d1>他の人が製作中</cwptext.f682c1d1>
+  <!-- Combat/Husks/Husks.Cures.cs -->
+  <cwptext.0121fe12>[0]ができました。[1]にあります。</cwptext.0121fe12>
+  <cwptext.2b724402>[0]で[1]の製作を始めました。約[2]秒かかります。</cwptext.2b724402>
+  <cwptext.3b0dc7dd>製作@[0]</cwptext.3b0dc7dd>
+  <cwptext.595e835c>[0]（[1]が持っている）</cwptext.595e835c>
+  <cwptext.6cb68050>今は作れません：[0]。</cwptext.6cb68050>
+  <cwptext.7d0a201f>まだ足りない材料：[0]。</cwptext.7d0a201f>
+  <cwptext.d0232286>[0]（[1]の遺体にある）</cwptext.d0232286>
+  <cwptext.dc1aafa9>[0]を取り出す</cwptext.dc1aafa9>
+  <cwptext.f2b4830e>まず[0]で[1]を作れば、[2]を作れます。</cwptext.f2b4830e>
+  <cwptext.f3606b13>[0]（製作可能、[1]が不足）</cwptext.f3606b13>
+  <cwptext.fb6e3c65>材料はそろっています。[0]で作れます。</cwptext.fb6e3c65>
+  <cwptext.fba950e9>艦内に、これを作れる製作機がありません。</cwptext.fba950e9>
+  <cwptext.fc56d8f5>[0]を作れない：[1]</cwptext.fc56d8f5>
+  <!-- Combat/Husks/Husks.Infections.cs -->
+  <cwptext.032f1c98>[0]がハスクの寄生体に感染しました（[1]%）[2]！</cwptext.032f1c98>
+  <cwptext.04288bbe>持って行って打ちます。</cwptext.04288bbe>
+  <cwptext.078d57cd>[0]が死亡、体内にハスクの寄生体がいます（[1]%）。遺体がハスクになるかもしれないので、近づかないでください。</cwptext.078d57cd>
+  <cwptext.07f4c985>[0]の寄生体がいなくなりました。</cwptext.07f4c985>
+  <cwptext.1d203a5f>まず抗生物質で抑えます（75%未満で有効、1分に1回。誰かが打ちに行きます）。</cwptext.1d203a5f>
+  <cwptext.208c6512>[0]を持っていますね。今すぐ自分に打ってください！</cwptext.208c6512>
+  <cwptext.4cbe6bc7>ハスクに引っかかれて、寄生体に感染しました（[0]%）[1]！</cwptext.4cbe6bc7>
+  <cwptext.5f7caeea>艦内に[1]が[0]本あります。[2]</cwptext.5f7caeea>
+  <cwptext.6d9bf97a>私</cwptext.6d9bf97a>
+  <cwptext.72c08165>まず抗生物質で時間を稼いでください（75%未満で有効）。</cwptext.72c08165>
+  <cwptext.80ba9f84>すぐ医者に打ってもらってください。</cwptext.80ba9f84>
+  <cwptext.8428f8e9>艦内に[0]がありません！[1]</cwptext.8428f8e9>
+  <cwptext.874ccc16>戦闘から離れて、近接戦はやめて、すぐ医者のところへ行ってください。</cwptext.874ccc16>
+  <cwptext.8a0a089a>戦闘から離れて、近接戦はやめて、こちらに治療を受けに来てください。</cwptext.8a0a089a>
+  <cwptext.8ff3d9c0>[0]が死亡、寄生体は[1]%、遺体はハスクになります！離れて銃で処理してください。遺体を漁らないで。</cwptext.8ff3d9c0>
+  <cwptext.c087a8cc>、約[0]後に末期</cwptext.c087a8cc>
+  <cwptext.f6e35aab>[0]の寄生体が末期です（[1]%）！今死ぬとハスクになります。すぐに[2]を打ってください！</cwptext.f6e35aab>
+  <cwptext.f74578b9>[0]の寄生体が[1]%まで進みました[2]！</cwptext.f74578b9>
+  <!-- Combat/Husks/Husks.Speech.cs -->
+  <cwptext.9828fd8b>[0]分</cwptext.9828fd8b>
+  <cwptext.b19a82e2>艦内</cwptext.b19a82e2>
+  <!-- Combat/Husks/Husks.cs -->
+  <cwptext.30be7227>死ぬまで銃で撃ちます。</cwptext.30be7227>
+  <cwptext.8ebf4f28>[0]の死亡を確認、近づいて大丈夫です。</cwptext.8ebf4f28>
+  <cwptext.b1391edb>が死んだふりをしています</cwptext.b1391edb>
+  <cwptext.c7940ede>医療報告：艦内に[0]がありません！[1]</cwptext.c7940ede>
+  <cwptext.cf1ed491>[0][1]（[2]）。まだ死んでいません、また起き上がります！近づかないで、漁らないで。[3]</cwptext.cf1ed491>
+  <cwptext.d0682dba>医療報告：艦内に[1]が[0]本あります（寄生体の治療薬）。引っかかれたら来てください。</cwptext.d0682dba>
+  <cwptext.e2db0ffb>注意、艦内に入ってきたのはハスクです！攻撃を受けると寄生体に感染し、数分で死に、死後はハスクになります。近接戦は避け、距離を取って撃ってください。倒れたハスクはまた起き上がるので、死亡を確認するまで近づかないでください。引っかかれた人は、すぐ医者のところへ。</cwptext.e2db0ffb>
+  <cwptext.fbcb5ffb>銃を持っている人は遠くからとどめを刺すか、[0]を打ってください。</cwptext.fbcb5ffb>
+  <!-- Combat/Kills/InjuryLog.cs -->
+  <cwptext.0cbaddce>右腕</cwptext.0cbaddce>
+  <cwptext.26cbad10>地形（[0]）</cwptext.26cbad10>
+  <cwptext.33968370>胴体</cwptext.33968370>
+  <cwptext.71c22d33>地形</cwptext.71c22d33>
+  <cwptext.9c1d6583>右脚</cwptext.9c1d6583>
+  <cwptext.ada753ba>[0]による[1]（[2]）</cwptext.ada753ba>
+  <cwptext.b2725c04>左脚</cwptext.b2725c04>
+  <cwptext.c4e830e5>左腕</cwptext.c4e830e5>
+  <cwptext.e2ef501b>攻撃</cwptext.e2ef501b>
+  <!-- Combat/Kills/Kills.cs -->
+  <cwptext.08fcd527>片付いた！</cwptext.08fcd527>
+  <cwptext.0f47975f>失血</cwptext.0f47975f>
+  <cwptext.1fb6f276>[0][1][2][3]を倒しました！</cwptext.1fb6f276>
+  <cwptext.30fc7ebc>急所に命中！</cwptext.30fc7ebc>
+  <cwptext.4cab6c00>[0]、</cwptext.4cab6c00>
+  <cwptext.7ea82cce>、最長[0] m</cwptext.7ea82cce>
+  <cwptext.87790972>やったぞ！</cwptext.87790972>
+  <cwptext.a06931d4>重傷</cwptext.a06931d4>
+  <cwptext.a1692a49>[0][1][2]連続で仕留めました：[3][4]！</cwptext.a1692a49>
+  <cwptext.a4f3c2f6>よくやった！</cwptext.a4f3c2f6>
+  <cwptext.a56932f5>など</cwptext.a56932f5>
+  <cwptext.b0de81d1>[0] [1] mの距離から</cwptext.b0de81d1>
+  <cwptext.bbe42bca>[0][1][2][3]を仕留めました！</cwptext.bbe42bca>
+  <cwptext.cb09227a>お見事！</cwptext.cb09227a>
+  <cwptext.f62ec113>命中！</cwptext.f62ec113>
+  <!-- Combat/StationDefence/StationDefence.Force.cs -->
+  <cwptext.a535b0d4>艦の当直</cwptext.a535b0d4>
+  <!-- Combat/StationDefence/StationDefence.Report.cs -->
+  <cwptext.0450040a>基地を守りきれません：敵は約[0]人分、戦えるのは[1]人です。全員艦に戻ってください。出港するかどうかの判断は任せます</cwptext.0450040a>
+  <cwptext.3492539a>敵はいなくなりました。まず負傷者、火災、浸水に対応します。雑務は最長であと2分待ちます</cwptext.3492539a>
+  <cwptext.7df2d03d>基地に[0]がいます。戦えるのは[1]人です</cwptext.7df2d03d>
+  <cwptext.b4a86ccc>外に敵がいるため、雑務は中断</cwptext.b4a86ccc>
+  <cwptext.ff67c58d>基地警報：[0]</cwptext.ff67c58d>
+  <!-- Combat/StationDefence/StationDefence.Withdraw.cs -->
+  <cwptext.14c6ee4c>[0]がすでにつかんでいる</cwptext.14c6ee4c>
+  <cwptext.14f8d6c3>負傷者[0]の退避</cwptext.14f8d6c3>
+  <cwptext.4b85f9e5>基地にいない</cwptext.4b85f9e5>
+  <cwptext.60ec1882>艦に撤退</cwptext.60ec1882>
+  <cwptext.67e2dce6>艦へ戻る途中に敵がいる</cwptext.67e2dce6>
+  <cwptext.a135b4ff>本人である</cwptext.a135b4ff>
+  <cwptext.e9a8f65f>呼ばれたのは別の人</cwptext.e9a8f65f>
+  <!-- Combat/StationDefence/StationDefence.cs -->
+  <cwptext.3b358cb0>基地警報</cwptext.3b358cb0>
+  <cwptext.dff699d3>敵</cwptext.dff699d3>
+  <cwptext.fecce5c8>など[0]体</cwptext.fecce5c8>
+  <!-- Combat/Turrets/FieldsOfFire.cs -->
+  <cwptext.811eeb42>射界</cwptext.811eeb42>
+  <!-- Combat/Turrets/FiringLanes.Crew.cs -->
+  <cwptext.ac2c34cf>待機：[0]が[1]の射線上にいる。その砲台には誤射防止がない</cwptext.ac2c34cf>
+  <!-- Combat/Turrets/FiringLanes.cs -->
+  <cwptext.853184fa>[0]（[1]（[2]）が発砲中）</cwptext.853184fa>
+  <cwptext.cf5e5733>砲台</cwptext.cf5e5733>
+  <!-- Combat/Turrets/Gunnery.Board.cs -->
+  <cwptext.201d058e>[0]は別の仕事に行きました。[1]は私が見ます。</cwptext.201d058e>
+  <!-- Combat/Turrets/Gunnery.Boss.cs -->
+  <cwptext.a635aedf>巨大な生物！[0]に[1]がいます。全員戦闘配置、まず潜水服を着てください！</cwptext.a635aedf>
+  <!-- Combat/Turrets/Gunnery.Callouts.cs -->
+  <cwptext.052c0ee0>目視</cwptext.052c0ee0>
+  <cwptext.12ffcb61>[0]で[1]を発見、[2]です！</cwptext.12ffcb61>
+  <cwptext.2e29a963>[0]方向[1] m</cwptext.2e29a963>
+  <cwptext.42503b3b>[0]など[1]体</cwptext.42503b3b>
+  <cwptext.5785ad3e>音</cwptext.5785ad3e>
+  <cwptext.5c697ca8>警戒！</cwptext.5c697ca8>
+  <cwptext.5ebb0509>潜望鏡</cwptext.5ebb0509>
+  <cwptext.793c63b8>、ほかに[0]方向</cwptext.793c63b8>
+  <cwptext.96800f43>[0]体の目標（最も近いのは[1]）</cwptext.96800f43>
+  <cwptext.a36443c1>ソナー</cwptext.a36443c1>
+  <cwptext.aa2bea79>新たな敵：</cwptext.aa2bea79>
+  <cwptext.c81a667b>戦闘配置！</cwptext.c81a667b>
+  <cwptext.eb98d95a>[0]方向に[1]（[2] m）</cwptext.eb98d95a>
+  <cwptext.f67de0e0>[0]で[1]を発見（[2]）</cwptext.f67de0e0>
+  <!-- Combat/Turrets/Gunnery.Draft.cs -->
+  <cwptext.08648311>当直は不要</cwptext.08648311>
+  <cwptext.23223a65>当直</cwptext.23223a65>
+  <cwptext.868a8f17>砲台につく必要がなくなった</cwptext.868a8f17>
+  <cwptext.d237bd51>戦闘配置の解除</cwptext.d237bd51>
+  <cwptext.d8edd41d>当直の交代</cwptext.d8edd41d>
+  <!-- Combat/Turrets/Gunnery.Lead.cs -->
+  <cwptext.88f22a26>[0]、方位[1]</cwptext.88f22a26>
+  <cwptext.9f756282>確認済みの敵はいない</cwptext.9f756282>
+  <!-- Combat/Turrets/Gunnery.Posts.cs -->
+  <cwptext.35ceda0b>活力[0]%</cwptext.35ceda0b>
+  <cwptext.78eed717>、[0]方向に[1]</cwptext.78eed717>
+  <cwptext.f3d3e54d>[0][1]、向かいます！</cwptext.f3d3e54d>
+  <!-- Combat/Turrets/Gunnery.Rotation.cs -->
+  <cwptext.1ae78ac0>敵がいます。[0]は代わります！</cwptext.1ae78ac0>
+  <cwptext.e46d7cb3>当直を代わります。[0]は休んでください。</cwptext.e46d7cb3>
+  <!-- Combat/Turrets/Gunnery.Sector.cs -->
+  <cwptext.2b92bf77>敵がいます。[0]につきます！</cwptext.2b92bf77>
+  <cwptext.51b45ca8>狙える</cwptext.51b45ca8>
+  <cwptext.ce8c31f9>狙えない</cwptext.ce8c31f9>
+  <cwptext.e4919596>敵がいます。[0]の応援に行きます！</cwptext.e4919596>
+  <!-- Combat/Turrets/Gunnery.Standby.cs -->
+  <cwptext.54a88c1b>残る人は不要</cwptext.54a88c1b>
+  <cwptext.85057966>待機（医療、[0]）</cwptext.85057966>
+  <cwptext.a1ac986a>待機は不要になった</cwptext.a1ac986a>
+  <cwptext.b1ae6a5c>待機（ダメージコントロール）</cwptext.b1ae6a5c>
+  <!-- Combat/Turrets/Gunnery.Survey.cs -->
+  <cwptext.03f852f9>左下</cwptext.03f852f9>
+  <cwptext.05fefac0>左上</cwptext.05fefac0>
+  <cwptext.218c774c>下</cwptext.218c774c>
+  <cwptext.2514b383>右</cwptext.2514b383>
+  <cwptext.2ee5650c>左</cwptext.2ee5650c>
+  <cwptext.438eeb69>上</cwptext.438eeb69>
+  <cwptext.4e2ca2da>右下</cwptext.4e2ca2da>
+  <cwptext.5419b907>右上</cwptext.5419b907>
+  <cwptext.81cdb5c2>中央</cwptext.81cdb5c2>
+  <!-- Combat/Turrets/Gunnery.Watch.cs -->
+  <cwptext.a90e91d7>ドッキング中</cwptext.a90e91d7>
+  <cwptext.a9d8c73f>[0]で当直につきます[1]。</cwptext.a9d8c73f>
+  <!-- Combat/Turrets/Gunnery.cs -->
+  <cwptext.0646f674>左上</cwptext.0646f674>
+  <cwptext.0a1f487f>右上</cwptext.0a1f487f>
+  <cwptext.41cf2beb>潜望鏡で遠方監視</cwptext.41cf2beb>
+  <cwptext.a84a3411>左下</cwptext.a84a3411>
+  <cwptext.e81cd462>右下</cwptext.e81cd462>
+  <!-- Combat/Turrets/TurretAmmo.Board.cs -->
+  <cwptext.008d2dad>砲台に補充する物がない</cwptext.008d2dad>
+  <cwptext.3d9c1d76>戦闘中</cwptext.3d9c1d76>
+  <cwptext.5f80a93c>もっと重要な仕事をしている</cwptext.5f80a93c>
+  <cwptext.87fdf4d0>装填口に手が届かない</cwptext.87fdf4d0>
+  <cwptext.d8ba70ee>他の人が運搬中</cwptext.d8ba70ee>
+  <cwptext.f2eec52c>弾運び：[0]</cwptext.f2eec52c>
+  <!-- Combat/Turrets/TurretAmmo.Runner.cs -->
+  <cwptext.767112e7>弾運び@[0]</cwptext.767112e7>
+  <cwptext.b98693f8>[0]に弾薬を届けてきます！</cwptext.b98693f8>
+  <!-- Crew/Awareness/Awareness.Chatter.cs -->
+  <cwptext.7a959a8f>[0]が過熱</cwptext.7a959a8f>
+  <!-- Crew/Awareness/Awareness.Clues.cs -->
+  <cwptext.14614710>煙のにおい</cwptext.14614710>
+  <cwptext.35938683>[0]付近で何かが艦体にぶつかりました！</cwptext.35938683>
+  <cwptext.6863a7f1>煙のにおいがします。[0]の方からのようです。</cwptext.6863a7f1>
+  <cwptext.8df66764>[0]の方で爆発音がしました！</cwptext.8df66764>
+  <cwptext.95c56bcb>爆発音</cwptext.95c56bcb>
+  <cwptext.d6bd0988>[0]で煙のにおいがします。</cwptext.d6bd0988>
+  <cwptext.d70f729b>衝突音</cwptext.d70f729b>
+  <!-- Crew/Awareness/Awareness.Sharing.cs -->
+  <cwptext.c69a3f63>艦外で負傷しました、助けてください！</cwptext.c69a3f63>
+  <cwptext.ce0abda5>[0]が艦外で負傷しました！</cwptext.ce0abda5>
+  <!-- Crew/Awareness/Awareness.VanillaReports.cs -->
+  <cwptext.36ad83b0>乗客</cwptext.36ad83b0>
+  <cwptext.646cbc89>住人</cwptext.646cbc89>
+  <!-- Crew/Awareness/Awareness.cs -->
+  <cwptext.18e9023b>など[0]件</cwptext.18e9023b>
+  <cwptext.93d18371>原子炉の過熱</cwptext.93d18371>
+  <!-- Crew/HomeScope/HomeScope.Origin.cs -->
+  <cwptext.16b1def3>外</cwptext.16b1def3>
+  <cwptext.ec5e73ef>など[0]種類</cwptext.ec5e73ef>
+  <!-- Crew/HomeScope/HomeScope.Staffing.cs -->
+  <cwptext.0a4b6664>艦に人手が必要</cwptext.0a4b6664>
+  <cwptext.1ee7fd20>まもなく出港</cwptext.1ee7fd20>
+  <cwptext.54d77cd2>基地ではすでに[0]人が作業中</cwptext.54d77cd2>
+  <cwptext.7733e64b>基地警報中</cwptext.7733e64b>
+  <cwptext.80ea1a84>艦にも同じ種類の仕事があり、艦が優先</cwptext.80ea1a84>
+  <cwptext.8f43a164>艦に[0]人残す必要がある</cwptext.8f43a164>
+  <cwptext.a73e79a3>当直は一時停止中</cwptext.a73e79a3>
+  <cwptext.dae32b19>消火</cwptext.dae32b19>
+  <cwptext.df24501d>まもなく出港のため、すでに基地にいる人だけが行う</cwptext.df24501d>
+  <!-- Crew/Identity/Sides.cs -->
+  <cwptext.0c6f126a>外</cwptext.0c6f126a>
+  <cwptext.1388f0c2>難破船</cwptext.1388f0c2>
+  <cwptext.523dd285>敵艦</cwptext.523dd285>
+  <cwptext.615092e7>基地</cwptext.615092e7>
+  <cwptext.744aa657>艦内</cwptext.744aa657>
+  <!-- Crew/Speech/Speech.cs -->
+  <cwptext.30715b5d>救護</cwptext.30715b5d>
+  <cwptext.4b56a60a>仕事</cwptext.4b56a60a>
+  <cwptext.9b4dedd2>帰艦</cwptext.9b4dedd2>
+  <cwptext.c4969e73>砲座</cwptext.c4969e73>
+  <!-- DamageControl/Assessment/DamageControl.Clocks.cs -->
+  <cwptext.90174a3d>1時間以上</cwptext.90174a3d>
+  <!-- DamageControl/Assessment/DamageControl.Crisis.cs -->
+  <cwptext.26482943>[1]部屋中[0]部屋が酸素不足で、電力もない</cwptext.26482943>
+  <cwptext.42614ced>乾いた部屋がなく、まだ浸水している</cwptext.42614ced>
+  <cwptext.5881c004>危機は去りました。貴重な工具は少ししたら元の場所に戻します。</cwptext.5881c004>
+  <cwptext.659c1c39>浸水箇所[0]、溶接できる人[1]</cwptext.659c1c39>
+  <cwptext.ac5c4f58>危機は去りました。</cwptext.ac5c4f58>
+  <cwptext.acd3c223>残った部屋も約[0]秒で水没</cwptext.acd3c223>
+  <cwptext.af5e867a>緊急事態：[0]！全員で修理を。[1]。</cwptext.af5e867a>
+  <cwptext.bcdf8c1a>テストで指定</cwptext.bcdf8c1a>
+  <cwptext.c9fc879b>使える物は全部出してください</cwptext.c9fc879b>
+  <cwptext.e30cdc4a>貴重な工具を出して使って大丈夫です</cwptext.e30cdc4a>
+  <!-- DamageControl/Assessment/DamageControl.Power.cs -->
+  <cwptext.9399d6a1>[0]が壊れ、ポンプや酸素発生器[1]台に電気が来ていません。先に配電盤を直してください！</cwptext.9399d6a1>
+  <!-- DamageControl/Assessment/DamageControl.Reactor.cs -->
+  <cwptext.4839b073>過熱（温度[0]）</cwptext.4839b073>
+  <cwptext.85878244>電力供給なし</cwptext.85878244>
+  <cwptext.b3696b34>[0] [1]。私が引き継ぎます！</cwptext.b3696b34>
+  <!-- DamageControl/Assessment/DamageControl.Station.cs -->
+  <cwptext.89a1d8c2>基地の[0]が浸水しています！基地にいる人は、まず潜水服を着てください。</cwptext.89a1d8c2>
+  <!-- DamageControl/Assessment/DamageControl.cs -->
+  <cwptext.571794ab>艦内が浸水</cwptext.571794ab>
+  <cwptext.680c9d76>艦内が浸水しています（浸水箇所[0]、半分以上水没[1]部屋）！まず潜水服を着て、水中でも修理を続けてください。</cwptext.680c9d76>
+  <cwptext.9fad0b5a>巨大な生物が接近</cwptext.9fad0b5a>
+  <!-- DamageControl/Assessment/PowerFeed.Batteries.cs -->
+  <cwptext.648862ca>このバッテリーは使えない</cwptext.648862ca>
+  <cwptext.f9c692a6>バッテリーの充電：[0]</cwptext.f9c692a6>
+  <!-- DamageControl/Assessment/PowerFeed.Repairs.cs -->
+  <cwptext.2f657a22>電力の修理：[0]（[1]が停電）</cwptext.2f657a22>
+  <cwptext.3bf2fa44>スキル不足</cwptext.3bf2fa44>
+  <!-- DamageControl/Dispatch/Dispatch.Actuate.cs -->
+  <cwptext.b8e93ae7>外から溶接する必要がある</cwptext.b8e93ae7>
+  <!-- DamageControl/Dispatch/Dispatch.Board.cs -->
+  <cwptext.0f135969>ダメージコントロール：[0]</cwptext.0f135969>
+  <cwptext.2054cb54>浸水箇所がふさがったか、脅威がなくなった</cwptext.2054cb54>
+  <cwptext.2e4d98f4>停電した機器の修理が先</cwptext.2e4d98f4>
+  <cwptext.47e869c9>基地での溶接は許可されていない</cwptext.47e869c9>
+  <cwptext.53ad9312>ダメージコントロール：排水@[0]</cwptext.53ad9312>
+  <cwptext.7d705b9b>これは修理できない</cwptext.7d705b9b>
+  <cwptext.91b8227d>今はダメージコントロールに送れない</cwptext.91b8227d>
+  <cwptext.c2638ea5>急いで治療が必要な人がいる（医療担当は患者を優先）</cwptext.c2638ea5>
+  <cwptext.d89e425b>浸水箇所はもうふさがっている</cwptext.d89e425b>
+  <cwptext.da956fb2>作業が取り下げられた</cwptext.da956fb2>
+  <cwptext.db3fa60c>ポンプは別の船にある</cwptext.db3fa60c>
+  <cwptext.f96ee50a>ここは溶接できない</cwptext.f96ee50a>
+  <!-- DamageControl/Dispatch/Dispatch.Open.cs -->
+  <cwptext.929be75f>火災@[0][1]</cwptext.929be75f>
+  <cwptext.f8557f1d>誰かが行ったか、脅威がなくなった</cwptext.f8557f1d>
+  <!-- DamageControl/Dispatch/Dispatch.Seal.cs -->
+  <cwptext.9a80e539>ダメージコントロール：浸水箇所をふさぐ@[0]</cwptext.9a80e539>
+  <!-- DamageControl/Dispatch/Dispatch.cs -->
+  <cwptext.30198914>酸素発生器[0]</cwptext.30198914>
+  <cwptext.566e6a91>浸水箇所をふさぐ</cwptext.566e6a91>
+  <cwptext.63cf1c4c>[0]の修理</cwptext.63cf1c4c>
+  <cwptext.71106996>排水</cwptext.71106996>
+  <cwptext.8e175dc8>原子炉（電力）</cwptext.8e175dc8>
+  <!-- DamageControl/Doors/AIObjectiveDoor.cs -->
+  <cwptext.2d83241c>事後の開け直し</cwptext.2d83241c>
+  <cwptext.362d2ab2>ドアが壊れているか、動かない</cwptext.362d2ab2>
+  <cwptext.66b1f8b9>手の届くボタンがない</cwptext.66b1f8b9>
+  <!-- DamageControl/Doors/DoorControl.Board.cs -->
+  <cwptext.1dba6d71>ドアを閉める</cwptext.1dba6d71>
+  <cwptext.27dc6629>ボタンが部屋の中にない</cwptext.27dc6629>
+  <cwptext.aa00e0c7>ドアを閉める@[0]</cwptext.aa00e0c7>
+  <cwptext.b99f78e3>ボタンは火の向こう側にある</cwptext.b99f78e3>
+  <cwptext.cc9ea606>ドアを閉めて火を防ぐ@[0]</cwptext.cc9ea606>
+  <cwptext.cf5e2dae>火の中にある</cwptext.cf5e2dae>
+  <cwptext.fdcd868d>基地のドアは担当外</cwptext.fdcd868d>
+  <!-- DamageControl/Doors/DoorControl.FireDoors.cs -->
+  <cwptext.1a762430>[0]の火が大きすぎます。ドアを閉めて酸素を断ちます。</cwptext.1a762430>
+  <!-- DamageControl/Doors/DoorControl.Leases.cs -->
+  <cwptext.8355d5c0>ドアの作業にはもう割り当てを使わない</cwptext.8355d5c0>
+  <cwptext.c0835e22>ドアの作業が終わった</cwptext.c0835e22>
+  <!-- DamageControl/Doors/DoorControl.ShutLog.cs -->
+  <cwptext.f8767059>ドアがなくなった</cwptext.f8767059>
+  <!-- DamageControl/Doors/DoorControl.cs -->
+  <cwptext.0ae6233d>通る人がいる</cwptext.0ae6233d>
+  <cwptext.5b2e5cfc>[0]が浸水しています。ドアを閉めて水を防ぎます。</cwptext.5b2e5cfc>
+  <!-- DamageControl/Doors/DoorIntents.Board.cs -->
+  <cwptext.d4e89127>ボタンは反対側にしかない</cwptext.d4e89127>
+  <!-- DamageControl/Doors/DoorIntents.cs -->
+  <cwptext.04c29148>ドアの作業ボードがオフ</cwptext.04c29148>
+  <cwptext.14182903>浸水</cwptext.14182903>
+  <cwptext.28a19864>プレイヤーが動かしたばかり（人命には関わらない）</cwptext.28a19864>
+  <cwptext.2a46adb2>決定なし</cwptext.2a46adb2>
+  <cwptext.30e7d4a9>すでに望みどおりの状態</cwptext.30e7d4a9>
+  <cwptext.43933b80>戦闘時のドア</cwptext.43933b80>
+  <cwptext.482e8824>ドアの見回り</cwptext.482e8824>
+  <cwptext.9429a70c>遠隔で設定</cwptext.9429a70c>
+  <cwptext.b249e53d>[0]（[1]、[2] [3]人分の命）</cwptext.b249e53d>
+  <cwptext.c7b76cb7>決定が変わった：[0]</cwptext.c7b76cb7>
+  <cwptext.cdef6301>このドアを動かす人はもういない</cwptext.cdef6301>
+  <cwptext.d6b61c53>引っかかった人の救出</cwptext.d6b61c53>
+  <cwptext.ea22db3a>プレイヤーが動かしたばかり</cwptext.ea22db3a>
+  <!-- DamageControl/Fire/Extinguishers.Board.cs -->
+  <cwptext.07fd4410>取れる消火器がない</cwptext.07fd4410>
+  <cwptext.2037bb31>両手がふさがっている</cwptext.2037bb31>
+  <cwptext.eb8376e0>消火器ホルダーの補充</cwptext.eb8376e0>
+  <cwptext.f5d63718>手が届かないか、艦内にない</cwptext.f5d63718>
+  <cwptext.fe2814f3>他の人が補充中</cwptext.fe2814f3>
+  <!-- DamageControl/Fire/Extinguishers.Start.cs -->
+  <cwptext.301601bd>消火器の補充@[0]</cwptext.301601bd>
+  <cwptext.8c9fe13b>[0]の消火器がなくなりかけています。交換してきます。</cwptext.8c9fe13b>
+  <cwptext.b626d639>消火器[0]</cwptext.b626d639>
+  <cwptext.cd9887d7>[0]の消火器ホルダーが空です。1本入れてきます。</cwptext.cd9887d7>
+  <!-- DamageControl/Fire/Extinguishers.cs -->
+  <cwptext.a188e64c>消火器が足りません：ホルダー[0]個（空き[1]個）に対し、使えるのは[2]本だけ[3]、あと[4]本必要（前哨基地で買うか、組立機で製作：アルミニウム1、ナトリウム2）</cwptext.a188e64c>
+  <cwptext.e4a3c4c3>、ほかに[1]%未満が[0]本</cwptext.e4a3c4c3>
+  <!-- DamageControl/Fire/FireFighting.Appraise.cs -->
+  <cwptext.11ba9e5c>負傷者</cwptext.11ba9e5c>
+  <cwptext.170669b9>手の届く消火器がない（[0]）</cwptext.170669b9>
+  <cwptext.313cd652>患者の血液を取りに行っている</cwptext.313cd652>
+  <cwptext.4ba907a4>火はもう消えている</cwptext.4ba907a4>
+  <cwptext.805b84f2>今はそこへ行けない</cwptext.805b84f2>
+  <cwptext.8b36e830>消し止められないので、ドアを閉めて封じ込める</cwptext.8b36e830>
+  <cwptext.9812b510>当直の範囲外</cwptext.9812b510>
+  <cwptext.ab9b634b>この火災を知らない</cwptext.ab9b634b>
+  <cwptext.ae2a2eb2>手の届く消火器がない</cwptext.ae2a2eb2>
+  <cwptext.cf3a2cc7>行ける[0]人はもっと重要な仕事中</cwptext.cf3a2cc7>
+  <cwptext.d3ede206>今の仕事リストに消火がない</cwptext.d3ede206>
+  <cwptext.d8160910>[0]火災時の安全[1]</cwptext.d8160910>
+  <cwptext.e97d9a4e>安全に近づけない火災</cwptext.e97d9a4e>
+  <cwptext.eda12fa7>消火器なし[0]</cwptext.eda12fa7>
+  <!-- DamageControl/Fire/FireFighting.Board.cs -->
+  <cwptext.43ebc9c4>消火班@[0][1]</cwptext.43ebc9c4>
+  <cwptext.73ad7d72>火が消えたか、人数が足りている</cwptext.73ad7d72>
+  <!-- DamageControl/Fire/FireFighting.BoardTeam.cs -->
+  <cwptext.3b3bffa2>火は消し止められた</cwptext.3b3bffa2>
+  <!-- DamageControl/Fire/FireFighting.Leases.cs -->
+  <cwptext.242558bb>もう消火班ではない</cwptext.242558bb>
+  <cwptext.6c55efdb>消火班は作業ボードが決めるようになった</cwptext.6c55efdb>
+  <cwptext.ae45cef4>消火班にはもう割り当てを使わない</cwptext.ae45cef4>
+  <cwptext.edff8dfb>消火班@[0]</cwptext.edff8dfb>
+  <!-- DamageControl/Fire/FireFighting.Why.cs -->
+  <cwptext.17b8fef2>仕事リストに消火がある人がいない</cwptext.17b8fef2>
+  <cwptext.50fc43ea>危険すぎる：誰も安全に消火できない</cwptext.50fc43ea>
+  <cwptext.5a65cfb1>消火器はすべて別の火災で使用中</cwptext.5a65cfb1>
+  <cwptext.724a2155>使える消火器がない</cwptext.724a2155>
+  <cwptext.a2968dbe>[0]がすでに消火中（自分の消火作業）</cwptext.a2968dbe>
+  <!-- DamageControl/Fire/FireFighting.cs -->
+  <cwptext.186bdb3e>[0]で火災！[1]消火に行きます。他の人は仕事を続けてください！</cwptext.186bdb3e>
+  <cwptext.f1609793>[0]と</cwptext.f1609793>
+  <!-- DamageControl/Fire/FireSafety.Rules.cs -->
+  <cwptext.089fedf9>安全な立ち位置がない</cwptext.089fedf9>
+  <cwptext.153a57a8>酸素がなく、潜水装備もない</cwptext.153a57a8>
+  <cwptext.32eea127>炎の外に立ち位置がなく、活力[0]%では炎の中で作業できない</cwptext.32eea127>
+  <cwptext.63953442>火災から離れたばかり</cwptext.63953442>
+  <cwptext.6486d5d4>火が弱まらず、残る場所は炎の中だけ</cwptext.6486d5d4>
+  <cwptext.f59aa94b>耐えきれずに離れたばかり</cwptext.f59aa94b>
+  <!-- DamageControl/Fire/FireSafety.cs -->
+  <cwptext.a909a4dc>火が大きすぎます、退避します！</cwptext.a909a4dc>
+  <!-- DamageControl/Foam/FoamGrenades.cs -->
+  <cwptext.119eda78>[0]付近に浸水箇所が[1]か所あります。フォームグレネードを投げます！</cwptext.119eda78>
+  <cwptext.668f15fd>[0]の浸水箇所は高すぎて溶接できません。下からフォームグレネードを投げます！</cwptext.668f15fd>
+  <cwptext.fb80feea>フォームグレネード@[0]</cwptext.fb80feea>
+  <!-- DamageControl/Pressure/PressureDoors.Jobs.cs -->
+  <cwptext.46522231>浸水区域を避ける道がまだわからない</cwptext.46522231>
+  <cwptext.815fb948>浸水区域を通る必要がある</cwptext.815fb948>
+  <cwptext.d6d9fd76>もう閉める必要がない</cwptext.d6d9fd76>
+  <cwptext.e447d404>部屋を守るためドアを閉める：[0]</cwptext.e447d404>
+  <cwptext.f8d2ecce>ボタンが浸水区域の中にある</cwptext.f8d2ecce>
+  <cwptext.f9744c09>浸水区域の中にいる</cwptext.f9744c09>
+  <cwptext.fb922b2d>自分がここから出る必要がある</cwptext.fb922b2d>
+  <!-- DamageControl/Pressure/PressureDoors.cs -->
+  <cwptext.3c0ee99a>[0]↔[1]のドア</cwptext.3c0ee99a>
+  <!-- DamageControl/Reactor/AIObjectiveSwapRod.cs -->
+  <cwptext.04255b5e>燃料棒の交換→</cwptext.04255b5e>
+  <cwptext.16396ff6>燃料棒を追加して古い物を使い切る→</cwptext.16396ff6>
+  <cwptext.7d1ee111>余分な燃料棒を抜く←</cwptext.7d1ee111>
+  <cwptext.919942ab>燃え尽きた燃料棒を片付ける←</cwptext.919942ab>
+  <cwptext.c7dd1310>残りの燃料棒を使い切る→</cwptext.c7dd1310>
+  <!-- DamageControl/Reactor/Meltdown.cs -->
+  <cwptext.6c5750aa>原子炉が爆発します、[0]付近から離れてください！</cwptext.6c5750aa>
+  <cwptext.935c2b38>もう艦内にいない</cwptext.935c2b38>
+  <!-- DamageControl/Reactor/ReactorFuel.OwnerStep.cs -->
+  <cwptext.1c8d434a>原子炉が壊れている（修理はダメージコントロールの仕事）</cwptext.1c8d434a>
+  <cwptext.425cd627>冷却</cwptext.425cd627>
+  <cwptext.45be5a32>監視</cwptext.45be5a32>
+  <cwptext.56425809>原子炉の担当がオフ</cwptext.56425809>
+  <cwptext.799e4c2c>プレイヤーが操作している</cwptext.799e4c2c>
+  <cwptext.aa839767>原子炉の担当：[0]（[1]）</cwptext.aa839767>
+  <cwptext.bf0546c0>起動</cwptext.bf0546c0>
+  <cwptext.ecd312d9>自動制御に切り替え</cwptext.ecd312d9>
+  <cwptext.f21c8cda>原子炉の操作を指示された人がいる（指示が優先）</cwptext.f21c8cda>
+  <cwptext.f87a0860>メルトダウンから避難：誰も原子炉に行かない</cwptext.f87a0860>
+  <cwptext.fefcabdc>原子炉がもう艦内にない</cwptext.fefcabdc>
+  <!-- DamageControl/Reactor/ReactorFuel.Spares.cs -->
+  <cwptext.11a7e875>燃料が残り少なくなっています！[0]。</cwptext.11a7e875>
+  <cwptext.18db32d0>燃料：原子炉内に[0]本（残り[1]%）、使える予備[2]本（[3]%）[4][5][6]</cwptext.18db32d0>
+  <cwptext.4ded48f7>現在</cwptext.4ded48f7>
+  <cwptext.60225636>、合計約[0]本</cwptext.60225636>
+  <cwptext.9c5147ec>再利用待ち</cwptext.9c5147ec>
+  <cwptext.9e5dbbfb>、使いかけ[0]本</cwptext.9e5dbbfb>
+  <cwptext.a8375f9f>、使用済み[0]本は[1]</cwptext.a8375f9f>
+  <cwptext.acd8b637>前回の航海</cwptext.acd8b637>
+  <cwptext.b63de147>、[0]のペースで約[1]分</cwptext.b63de147>
+  <cwptext.fb6829c1>場所を取るので、分解して再利用できます</cwptext.fb6829c1>
+  <!-- DamageControl/Reactor/ReactorFuel.Stow.cs -->
+  <cwptext.746fb6c0>[0]を片付ける</cwptext.746fb6c0>
+  <!-- DamageControl/Reactor/ReactorFuel.Warden.cs -->
+  <cwptext.0c67bc44>原子炉の燃料番</cwptext.0c67bc44>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenPlan.cs -->
+  <cwptext.00bb172b>原子炉の燃料番（[0]、最短[1]秒）</cwptext.00bb172b>
+  <cwptext.1c04b287>もう一方の原子炉に番人がいる（一度に1基だけ）</cwptext.1c04b287>
+  <cwptext.1e6c1b55>敵が侵入中</cwptext.1e6c1b55>
+  <cwptext.27993cc6>次の燃料棒のあるキャビネットまで行けない</cwptext.27993cc6>
+  <cwptext.32a82e14>原子炉への道に火災か浸水</cwptext.32a82e14>
+  <cwptext.4aa1f216>緊急修理中</cwptext.4aa1f216>
+  <cwptext.4cf81d37>主艦にない（対象外）</cwptext.4cf81d37>
+  <cwptext.4f69445f>原子炉室で火災</cwptext.4f69445f>
+  <cwptext.52804b86>原子炉室が浸水</cwptext.52804b86>
+  <cwptext.5b3ea375>入れられる燃料棒が艦内にない</cwptext.5b3ea375>
+  <cwptext.687d9e55>緊急修理中（[0]）</cwptext.687d9e55>
+  <cwptext.7b1ccba3>まだ余裕がある（約[0]秒）</cwptext.7b1ccba3>
+  <cwptext.7e8857ad>燃料番がオフ</cwptext.7e8857ad>
+  <cwptext.88747465>作業ボードで燃料番を扱っていない</cwptext.88747465>
+  <cwptext.8947ef09>燃えている燃料棒がない</cwptext.8947ef09>
+  <cwptext.b4346f33>燃料棒が燃えていない</cwptext.b4346f33>
+  <cwptext.ce008123>横に追加して古い物を使い切れる</cwptext.ce008123>
+  <cwptext.d263e27a>手動制御では同じ熱量の物だけ交換するが、艦内にない</cwptext.d263e27a>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenShadow.cs -->
+  <cwptext.45b58711>残り[0]秒</cwptext.45b58711>
+  <!-- DamageControl/Reactor/ReactorFuel.WardenSpec.cs -->
+  <cwptext.da4eaa4d>別の仕事</cwptext.da4eaa4d>
+  <cwptext.ff266223>原子炉を見ている</cwptext.ff266223>
+  <!-- DamageControl/Reactor/ReactorFuel.Watching.cs -->
+  <cwptext.092aeee2>[0]が対応中：[1]（通常の燃料棒交換）</cwptext.092aeee2>
+  <cwptext.a0790ac0>[0]の燃料棒がなくなりかけています。交換してきます。</cwptext.a0790ac0>
+  <cwptext.a1416435>[0]の燃料棒がなくなりかけています。1本追加してきます。</cwptext.a1416435>
+  <cwptext.cbd9adab>[0]の燃料がなくなりかけていますが、艦内に予備の燃料棒がありません！</cwptext.cbd9adab>
+  <cwptext.cfc3bd27>原子炉が停止しているか壊れている</cwptext.cfc3bd27>
+  <cwptext.f1297958>過熱中、先に余分な燃料棒を抜く（通常の燃料棒交換）</cwptext.f1297958>
+  <cwptext.f83c5a3b>[0]の燃料棒が多すぎて過熱しています。抜いてきます！</cwptext.f83c5a3b>
+  <!-- DamageControl/Recovery/Recovery.Doors.cs -->
+  <cwptext.7b048ba9>事後の開け直し：[0]</cwptext.7b048ba9>
+  <cwptext.90b7da05>もう開ける必要がない</cwptext.90b7da05>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.Swim.cs -->
+  <cwptext.c6f7d36d>浸水箇所の外側まで泳ぐ道がない（艦体か岩が邪魔、あと[0] m）</cwptext.c6f7d36d>
+  <!-- DamageControl/Repairs/AIObjectiveOutsideWeld.cs -->
+  <cwptext.005debe9>溶接工具を持っていない</cwptext.005debe9>
+  <cwptext.01fb1f34>潜水服を手に入れられない</cwptext.01fb1f34>
+  <cwptext.0ae1f813>[0]の浸水箇所は外からも溶接できませんでした：[1]。</cwptext.0ae1f813>
+  <cwptext.19e056b7>溶接が進まない（[0]秒溶接しても変化なし、距離[1]px、届く距離[2]px）</cwptext.19e056b7>
+  <cwptext.1f73eea9>[0]の浸水箇所を外から溶接しました。戻りました。</cwptext.1f73eea9>
+  <cwptext.51b716ac>艦が動き出した（[0] m/s）</cwptext.51b716ac>
+  <cwptext.6135768e>溶接工具を手に入れられない</cwptext.6135768e>
+  <cwptext.62527a10>艦外に出られない</cwptext.62527a10>
+  <cwptext.62c44e05>向かった人が動けない</cwptext.62c44e05>
+  <cwptext.6ac6f68a>負傷している（活力[0]）</cwptext.6ac6f68a>
+  <cwptext.7c286ab6>溶接工具の燃料切れ</cwptext.7c286ab6>
+  <cwptext.83d11be6>溶接工具が燃料切れで、燃料も手に入らない</cwptext.83d11be6>
+  <cwptext.8845e4f3>浸水箇所の外側まで泳げない（あと[0] m、[1]）</cwptext.8845e4f3>
+  <cwptext.a2a70115>時間切れ（[0]秒）</cwptext.a2a70115>
+  <cwptext.a3f407c7>経路の[1]区間中[0]番目</cwptext.a3f407c7>
+  <cwptext.a7534424>潜水服がこの深度に耐えられない（[0] m、潜水服[1]）</cwptext.a7534424>
+  <cwptext.a807d6bf>潜水服を着ていない</cwptext.a807d6bf>
+  <cwptext.ad160165>[0]が近い（[1] m）</cwptext.ad160165>
+  <cwptext.afb2d2cc>持ち物欄がない</cwptext.afb2d2cc>
+  <cwptext.c0d08fbf>もうふさがっている</cwptext.c0d08fbf>
+  <cwptext.c2c2b63d>酸素ボンベがなくなりかけている（[0]%）</cwptext.c2c2b63d>
+  <cwptext.c7dce81d>酸素不足</cwptext.c7dce81d>
+  <cwptext.cdf2391a>経路なし</cwptext.cdf2391a>
+  <cwptext.f8afc2d3>[0]を取り出せない</cwptext.f8afc2d3>
+  <!-- DamageControl/Repairs/RepairRules.cs -->
+  <cwptext.321d97ec>持ち場から遠すぎる</cwptext.321d97ec>
+  <cwptext.422d84db>基地での修理は許可されていない</cwptext.422d84db>
+  <cwptext.830750da>水没中、排水待ち</cwptext.830750da>
+  <cwptext.a2625975>機器がない</cwptext.a2625975>
+  <cwptext.f7dff578>火災で区画が閉鎖中</cwptext.f7dff578>
+  <!-- DamageControl/Repairs/WeldReach.Board.cs -->
+  <cwptext.20f531fb>中からは溶接できない</cwptext.20f531fb>
+  <cwptext.412799ef>CWPの管理対象ではない</cwptext.412799ef>
+  <cwptext.4139af63>使えるフォームグレネードがない</cwptext.4139af63>
+  <cwptext.5a1bd63a>水位が上がるのを待って、泳いで溶接</cwptext.5a1bd63a>
+  <cwptext.5dccd652>[0]の浸水箇所に中からは届きません。潜水服を着て外から溶接します。</cwptext.5dccd652>
+  <cwptext.63f6c195>フォームを投げる人がすでに向かっている</cwptext.63f6c195>
+  <cwptext.91648ee6>指示を受けている</cwptext.91648ee6>
+  <cwptext.eda47a0f>別の急ぎの仕事中</cwptext.eda47a0f>
+  <cwptext.f5132f32>すでに外で溶接している人がいる</cwptext.f5132f32>
+  <!-- DamageControl/Repairs/WeldReach.Outside.cs -->
+  <cwptext.2755069f>試したが失敗</cwptext.2755069f>
+  <cwptext.428b45a6>別の浸水箇所を外で溶接している人がいる</cwptext.428b45a6>
+  <cwptext.49fb47d8>この壁は海に面していない</cwptext.49fb47d8>
+  <cwptext.55581463>向かった人がいなくなった</cwptext.55581463>
+  <cwptext.597235d7>ずっと別の仕事をしていた（割り当ての期限切れ）</cwptext.597235d7>
+  <cwptext.9668d0b2>[0]が浸水箇所の外側から[1] mの所にいて、砲台の援護がない</cwptext.9668d0b2>
+  <cwptext.b9171298>外から溶接@[0]</cwptext.b9171298>
+  <cwptext.d08f64d0>溶接できなかった</cwptext.d08f64d0>
+  <cwptext.d3e6b6ad>艦がまだ動いている（[0] m/s）</cwptext.d3e6b6ad>
+  <cwptext.d553b086>設定でオフ</cwptext.d553b086>
+  <cwptext.f18217d3>今は艦外に出られる人がいない</cwptext.f18217d3>
+  <cwptext.f2320ff5>試したばかり、後でもう一度</cwptext.f2320ff5>
+  <!-- DamageControl/Repairs/WeldReach.Verdicts.cs -->
+  <cwptext.20ef1d20>外から溶接する（今は不可：[0]）</cwptext.20ef1d20>
+  <cwptext.2e60782d>フォームグレネードを投げる（使うのは緊急時だけ）</cwptext.2e60782d>
+  <cwptext.3b1f40a7>床から[0] m</cwptext.3b1f40a7>
+  <cwptext.421f677d>フォームグレネードを投げる（艦内にない）</cwptext.421f677d>
+  <cwptext.557c7a5e>水深が[0] mになるのを待って泳いで上がる</cwptext.557c7a5e>
+  <cwptext.6e341f41>外から溶接する</cwptext.6e341f41>
+  <cwptext.7359b591>対処法：[0]</cwptext.7359b591>
+  <cwptext.74bce181>フォームグレネードを投げる</cwptext.74bce181>
+  <cwptext.7d49e836>[0]の浸水箇所のそばに[1]があります。収まってから溶接します。</cwptext.7d49e836>
+  <cwptext.94ee3b8e>壁の反対側から溶接する</cwptext.94ee3b8e>
+  <cwptext.9c2974e4>[0]の浸水箇所は[1]の高さで、床からは届きません。もう少し水位が上がったら（約[2]秒後）泳いで溶接します。それまで下で待たないでください。</cwptext.9c2974e4>
+  <cwptext.c599516c>[0]の浸水箇所は[1]の高さで、中からは直せないので後回しにします。[2]。</cwptext.c599516c>
+  <cwptext.d10cd774>、または</cwptext.d10cd774>
+  <!-- DamageControl/Repairs/WeldWatch.cs -->
+  <cwptext.55e8e9cd>など</cwptext.55e8e9cd>
+  <cwptext.dd36e569>[0]の浸水箇所に届きません。別の仕事をします。誰か溶接に行けますか？</cwptext.dd36e569>
+  <!-- DamageControl/SealGuard/SealGuard.Danger.cs -->
+  <cwptext.0ad5b9c6>武器なし</cwptext.0ad5b9c6>
+  <cwptext.148834e7>中</cwptext.148834e7>
+  <cwptext.1aa71751>艦内に侵入者</cwptext.1aa71751>
+  <cwptext.2d15976d>[0]の浸水箇所はもう待てませんが、[1]にまだ[2]がいます。溶接する人に援護が必要です！</cwptext.2d15976d>
+  <cwptext.8feb11a6>[0]の浸水箇所の[1]に[2]がいて、行ける武装した人がいません。ひとまず後回しにします。応援を頼みます！</cwptext.8feb11a6>
+  <cwptext.bb71c51d>[0]の浸水箇所はもう待てませんが、[1]に[2]がいて、行ける武装した人がいません。応援を頼みます！</cwptext.bb71c51d>
+  <cwptext.ef00dbfa>[0]に[1]がいます。先に入って片付けます。武器のない人はまだ入らないで！</cwptext.ef00dbfa>
+  <!-- Domain/Home/HomeMode.cs -->
+  <cwptext.1be2cd76>問題が発生中</cwptext.1be2cd76>
+  <cwptext.7bee6514>出港準備中</cwptext.7bee6514>
+  <cwptext.8a319394>基地にいない</cwptext.8a319394>
+  <cwptext.f989d978>ドッキングしたばかり</cwptext.f989d978>
+  <!-- Domain/Home/HomeResponse.cs -->
+  <cwptext.573d1a6e>火</cwptext.573d1a6e>
+  <!-- Domain/Home/HomeTask.cs -->
+  <cwptext.03db8091>備蓄の補充</cwptext.03db8091>
+  <cwptext.044908ee>掃除</cwptext.044908ee>
+  <cwptext.168fa14a>プレイヤーに届ける</cwptext.168fa14a>
+  <cwptext.d3b8912d>分解箱</cwptext.d3b8912d>
+  <!-- Domain/Home/PlayerFirstRule.cs -->
+  <cwptext.d0b51215>持って行ける</cwptext.d0b51215>
+  <!-- Domain/Home/StockTarget.cs -->
+  <cwptext.501f37e3>酸素ボンベ</cwptext.501f37e3>
+  <cwptext.67aabcbb>予備の燃料棒</cwptext.67aabcbb>
+  <cwptext.adef1fdc>基地の燃料</cwptext.adef1fdc>
+  <cwptext.b35b12e0>バッテリーの電力</cwptext.b35b12e0>
+  <cwptext.c3613010>基地の酸素ボンベ</cwptext.c3613010>
+  <cwptext.df8c01dc>潜水服</cwptext.df8c01dc>
+  <cwptext.f995f224>溶接燃料</cwptext.f995f224>
+  <!-- Domain/Home/WireRules.cs -->
+  <cwptext.4aa22bb1>壊れているか、まだ固定されていない</cwptext.4aa22bb1>
+  <cwptext.4ca53399>すでに電線があり、他の人の配線には触れない</cwptext.4ca53399>
+  <cwptext.5749ae16>バッテリーと原子炉の配線はあなたが決めること</cwptext.5749ae16>
+  <cwptext.5b42f142>基地に電線かドライバーがない</cwptext.5b42f142>
+  <cwptext.82654d07>つなぐと過負荷になる</cwptext.82654d07>
+  <cwptext.8b951404>配線が必要な自分たちの基地の機器ではない</cwptext.8b951404>
+  <cwptext.a29188b5>近くに、通電していて空きのある配電盤がない</cwptext.a29188b5>
+  <cwptext.b6446641>リレーかバッテリー経由の電力のため、残りを計算できない</cwptext.b6446641>
+  <cwptext.cefda7dc>配線できる</cwptext.cefda7dc>
+  <cwptext.d8380999>パネルがロックされているか、サーバーで再配線が禁止されている</cwptext.d8380999>
+  <cwptext.ea85c77f>電気工学スキルが足りる人がいない</cwptext.ea85c77f>
+  <!-- Domain/Machines/BotMachine.cs -->
+  <cwptext.abb86177>乗組員</cwptext.abb86177>
+  <!-- Domain/Machines/CasualtyMachine.cs -->
+  <cwptext.0a275b6f>経過観察中</cwptext.0a275b6f>
+  <cwptext.c90fa142>そこまで行けない</cwptext.c90fa142>
+  <!-- Domain/Machines/RescueRunMachine.cs -->
+  <cwptext.6f07864f>援護待ち</cwptext.6f07864f>
+  <!-- Domain/Machines/ShipModeMachine.cs -->
+  <cwptext.86936e67>浸水中</cwptext.86936e67>
+  <!-- Domain/Scheduling/EndCause.cs -->
+  <cwptext.0ca4f865>後で行う</cwptext.0ca4f865>
+  <cwptext.178e604a>引き受けたばかりなのに行かなかった</cwptext.178e604a>
+  <cwptext.1b2dd380>断られた</cwptext.1b2dd380>
+  <cwptext.25f003dc>引き継いだ</cwptext.25f003dc>
+  <cwptext.2a64c1e8>出発しなかった</cwptext.2a64c1e8>
+  <cwptext.2c30bd57>規則で許可されていない</cwptext.2c30bd57>
+  <cwptext.36a61a20>倒れたか、適さない状態</cwptext.36a61a20>
+  <cwptext.3dcd2601>置き場所がない</cwptext.3dcd2601>
+  <cwptext.3ec0f10a>この種類は失敗が続いている</cwptext.3ec0f10a>
+  <cwptext.463b2b0a>完了したか、もう必要ない</cwptext.463b2b0a>
+  <cwptext.611e7276>引っかかって進まない</cwptext.611e7276>
+  <cwptext.636a9c9b>この種類の作業は、このラウンドはバニラに任せる</cwptext.636a9c9b>
+  <cwptext.68e48c39>取り消し（危険すぎるか、不適切になった）</cwptext.68e48c39>
+  <cwptext.71cee350>ボタンは反対側にある</cwptext.71cee350>
+  <cwptext.7db1b138>溶接燃料切れ</cwptext.7db1b138>
+  <cwptext.8224ca17>使える物がなく、薬か状況の変化を待つ</cwptext.8224ca17>
+  <cwptext.9be74814>原因未分類</cwptext.9be74814>
+  <cwptext.ab55c766>弾薬は届けたばかり</cwptext.ab55c766>
+  <cwptext.bb5a92d7>消火器が手に入らない</cwptext.bb5a92d7>
+  <cwptext.c36d6d6b>まだ弾薬がない、後で再試行</cwptext.c36d6d6b>
+  <cwptext.c7a23813>とっさの行動（避難、自分の救命）</cwptext.c7a23813>
+  <cwptext.cc6ede4c>予備が使えない</cwptext.cc6ede4c>
+  <cwptext.ce3e6254>他の人が先に取った</cwptext.ce3e6254>
+  <cwptext.d2ff8e73>続けられない</cwptext.d2ff8e73>
+  <cwptext.d5554811>バニラがより急ぎと判断した仕事に行った</cwptext.d5554811>
+  <cwptext.dbcd2ebb>取りに行けず、先に心肺蘇生</cwptext.dbcd2ebb>
+  <cwptext.eaa602d6>ドアを設定できない（プレイヤーが動かしたばかりか、決定がない）</cwptext.eaa602d6>
+  <cwptext.f1849e6c>リレーについてプレイヤーに質問済み</cwptext.f1849e6c>
+  <cwptext.f5b80959>現場に敵か生物がいる</cwptext.f5b80959>
+  <!-- Domain/Scheduling/Risk.cs -->
+  <cwptext.92f0eafc>危険すぎる：本人への危険[0]が上限[1]を超過</cwptext.92f0eafc>
+  <!-- Domain/Scheduling/RiskParts.cs -->
+  <cwptext.1b8b4eb7>放射線</cwptext.1b8b4eb7>
+  <cwptext.6f88de81>溺水</cwptext.6f88de81>
+  <cwptext.7cb9d8d6>水圧</cwptext.7cb9d8d6>
+  <!-- Domain/Scheduling/Value.cs -->
+  <cwptext.499a1e84>たどり着けない</cwptext.499a1e84>
+  <cwptext.83bd4cbe>間に合わない</cwptext.83bd4cbe>
+  <cwptext.8cb781e9>もう助からないため、危険は冒さない</cwptext.8cb781e9>
+  <!-- Domain/Scheduling/WorkKey.cs -->
+  <cwptext.0e2ce697>負傷者の搬送</cwptext.0e2ce697>
+  <cwptext.163ec0ed>潜水服の片付け</cwptext.163ec0ed>
+  <cwptext.1a2fd44d>自分の手当て</cwptext.1a2fd44d>
+  <cwptext.20f472a3>受診</cwptext.20f472a3>
+  <cwptext.43a61641>物の運搬の手伝い</cwptext.43a61641>
+  <cwptext.64349745>潜水服の着用</cwptext.64349745>
+  <cwptext.6701ba29>用事</cwptext.6701ba29>
+  <cwptext.681d78de>ダメージコントロール</cwptext.681d78de>
+  <cwptext.6e94888c>待機</cwptext.6e94888c>
+  <cwptext.88b601a4>手当て</cwptext.88b601a4>
+  <cwptext.99cbeae7>母港の仕事</cwptext.99cbeae7>
+  <cwptext.f4dbb727>援護</cwptext.f4dbb727>
+  <cwptext.fd812fa0>引きずり出し</cwptext.fd812fa0>
+  <!-- Domain/Supply/SupplyRules.cs -->
+  <cwptext.151535da>施錠中</cwptext.151535da>
+  <cwptext.1ae125d8>ドッキングの反対側</cwptext.1ae125d8>
+  <cwptext.2c873f50>使用禁止</cwptext.2c873f50>
+  <cwptext.2e189a7a>他の人が所持</cwptext.2e189a7a>
+  <cwptext.3b2b1ca7>すでに誰かが取りに行っている</cwptext.3b2b1ca7>
+  <cwptext.81ac47e0>艦内にない</cwptext.81ac47e0>
+  <cwptext.919f8172>権限なし</cwptext.919f8172>
+  <cwptext.98e9bbed>危険な物のそば</cwptext.98e9bbed>
+  <cwptext.b57efde4>基地の物</cwptext.b57efde4>
+  <cwptext.bb2cb18c>機械の取り出し口の中</cwptext.bb2cb18c>
+  <cwptext.c3feda0d>壊れているか使い切った</cwptext.c3feda0d>
+  <cwptext.d91cb64a>盗品</cwptext.d91cb64a>
+  <cwptext.e689afdb>取り置き分</cwptext.e689afdb>
+  <!-- Duties/Investigation/Investigation.Board.cs -->
+  <cwptext.26c05b20>同じ船にいない</cwptext.26c05b20>
+  <cwptext.3bd5e6af>自分に治療が必要</cwptext.3bd5e6af>
+  <cwptext.3c794e6f>行ったが確認できなかった</cwptext.3c794e6f>
+  <cwptext.66b8a8f5>この手がかりを知らない</cwptext.66b8a8f5>
+  <cwptext.9749bab1>確認済み</cwptext.9749bab1>
+  <cwptext.9dd806dc>医療担当は物音の確認に行かない</cwptext.9dd806dc>
+  <cwptext.a6d4eade>確認：[0]</cwptext.a6d4eade>
+  <cwptext.e0b76f6f>自分たちの艦にいない</cwptext.e0b76f6f>
+  <!-- Duties/Investigation/Investigation.cs -->
+  <cwptext.8b360e59>[0]に火は見当たりません。煙は別の場所から流れてきたのかもしれません。</cwptext.8b360e59>
+  <cwptext.ab88eac7>[0]を見てきました。異常ありません。</cwptext.ab88eac7>
+  <!-- Escort/Objective/AIObjectiveEscort.Air.cs -->
+  <cwptext.9c901b8a>[0]、酸素ボンベが[1]だったので、新しい物に替えました！</cwptext.9c901b8a>
+  <cwptext.ee0c349c>酸素が残り[0]%で、予備のボンベもありません。長くはもちません！</cwptext.ee0c349c>
+  <!-- Escort/Objective/AIObjectiveEscort.Casualties.cs -->
+  <cwptext.163a098d>[0]が倒れました（[1]）。先に艦まで引きずって戻ります！援護してください！</cwptext.163a098d>
+  <cwptext.852ce91d>敵を抑えられる人がいない</cwptext.852ce91d>
+  <cwptext.8f25a8b3>[0]秒戦っても敵がまだいる</cwptext.8f25a8b3>
+  <cwptext.ae12b959>負傷者が長くもたない</cwptext.ae12b959>
+  <cwptext.b419f061>敵が多すぎる（[0]体）</cwptext.b419f061>
+  <!-- Escort/Objective/AIObjectiveEscort.Evaluate.cs -->
+  <cwptext.3e725f1d>了解！[0]を担当します。先に装備を取ってきます。</cwptext.3e725f1d>
+  <cwptext.55acccab>[0]、一緒に行きます（[1]）。</cwptext.55acccab>
+  <cwptext.6cef4074>艦に戻りました。持ち帰った[0]個を片付けます。</cwptext.6cef4074>
+  <cwptext.9bb4f878>（艦内にないか手が届かない：[0]）</cwptext.9bb4f878>
+  <cwptext.e61caca0>[0]、[1]の準備ができました[2]。外に出るときはついて行きます。</cwptext.e61caca0>
+  <!-- Escort/Objective/AIObjectiveEscort.Field.cs -->
+  <cwptext.11c45078>[0]、[1]に引っかかって出られません。何とかしてみます！</cwptext.11c45078>
+  <!-- Escort/Objective/AIObjectiveEscort.Follow.cs -->
+  <cwptext.f3ca59e6>[0]、使える潜水服が見つからないので、一緒に出られません！</cwptext.f3ca59e6>
+  <!-- Escort/Objective/AIObjectiveEscort.Formation.cs -->
+  <cwptext.1ce98c90>敵[0]体（最も近いのは[1]）</cwptext.1ce98c90>
+  <cwptext.26f942fd>いなくなりました</cwptext.26f942fd>
+  <cwptext.2bcde0d1>[0]に何かいるようですが、暗くて見えないので撃たずにいます。明かりのある人は照らしてください！</cwptext.2bcde0d1>
+  <cwptext.3e5b76e9>周囲は安全です、[0]。</cwptext.3e5b76e9>
+  <cwptext.421e74a1>[0]を倒しました</cwptext.421e74a1>
+  <cwptext.42e5896c>[0]の[1]は任せてください！</cwptext.42e5896c>
+  <cwptext.7432e1e5>[0][1] m</cwptext.7432e1e5>
+  <cwptext.efd18bc7>、こちらに向かってきます</cwptext.efd18bc7>
+  <cwptext.f45af79a>[0]に[1][2]、撃ちます！</cwptext.f45af79a>
+  <!-- Escort/Objective/AIObjectiveEscort.Jobs.cs -->
+  <cwptext.5ba93288>[0]、[1]が倒れました。先に艦まで引きずって戻ります！</cwptext.5ba93288>
+  <cwptext.93ae1c55>[0]が倒れました。艦まで引きずって戻ります！</cwptext.93ae1c55>
+  <!-- Escort/Objective/AIObjectiveEscort.KitNeeds.cs -->
+  <cwptext.1f2063a2>[0]の弾薬</cwptext.1f2063a2>
+  <cwptext.45bb98a6>バッグ（[0]）</cwptext.45bb98a6>
+  <cwptext.730279a2>カッター</cwptext.730279a2>
+  <cwptext.9de8de06>[0]の[1]</cwptext.9de8de06>
+  <cwptext.b40e884c>[0]の予備の[1]</cwptext.b40e884c>
+  <cwptext.b46b080c>水中スクーター</cwptext.b46b080c>
+  <cwptext.bd921015>予備の酸素ボンベ</cwptext.bd921015>
+  <cwptext.f284c782>潜水服用の酸素ボンベ</cwptext.f284c782>
+  <!-- Escort/Objective/AIObjectiveEscort.Lights.cs -->
+  <cwptext.4eadea72>明かり</cwptext.4eadea72>
+  <cwptext.4f912932>フラッシュライト</cwptext.4f912932>
+  <!-- Escort/Objective/AIObjectiveEscort.Loot.cs -->
+  <cwptext.1d27e3f0>[0]、バッグがいっぱいで、もう拾えません。</cwptext.1d27e3f0>
+  <!-- Escort/Objective/AIObjectiveEscort.Space.cs -->
+  <cwptext.80f9023f>持ち物がいっぱいで、ここの鉱石が入りません。艦に運ぶなら、「採掘に行く」の指示を出してください。</cwptext.80f9023f>
+  <cwptext.b5fc8378>カッターがないので鉱石は採れませんが、植物なら手で採れます。</cwptext.b5fc8378>
+  <cwptext.bd6e0d11>[0]の[1]が切れたので、鉱石を採れません。</cwptext.bd6e0d11>
+  <!-- Escort/Objective/AIObjectiveEscort.Threats.cs -->
+  <cwptext.0172b725>[0]が麻痺の毒を受けました。[1]解毒剤は誰も持っておらず、艦まで[2] mあります。今すぐ艦に戻ってください！</cwptext.0172b725>
+  <cwptext.0b79b8d9>気をつけて！[0]に[1]がいます！</cwptext.0b79b8d9>
+  <cwptext.679243b9>注意！[0]が[1] m先にいます。巨大です。近づかず、必要なら艦まで下がってください。</cwptext.679243b9>
+  <cwptext.8de82bc8>容体が悪化</cwptext.8de82bc8>
+  <cwptext.db869662>、約[0]秒後に意識を失う</cwptext.db869662>
+  <cwptext.dc0144fc>約[0]秒後に動けなくなります。</cwptext.dc0144fc>
+  <cwptext.f4d17550>[0]はもう限界です（[1][2]）。ここでは治療できません。艦まで[3] m、今すぐ戻ってください！倒れたら引きずって行きます。</cwptext.f4d17550>
+  <!-- Escort/Order/Escort.Patches.cs -->
+  <cwptext.3d496446>了解、先に艦に戻ります。</cwptext.3d496446>
+  <!-- Escort/Order/Escort.Reinforce.cs -->
+  <cwptext.aac94e54>護衛</cwptext.aac94e54>
+  <cwptext.ff7107cc>増援@[0]</cwptext.ff7107cc>
+  <!-- Escort/Order/Escort.Sortie.cs -->
+  <cwptext.5d6d6c7b>すでに別の人を護衛中</cwptext.5d6d6c7b>
+  <cwptext.62852290>着られる潜水服がない</cwptext.62852290>
+  <cwptext.6f01473d>増援 → [0]</cwptext.6f01473d>
+  <cwptext.92aa966b>艦内に最低[0]人は残す</cwptext.92aa966b>
+  <cwptext.fbd3c93a>この人の護衛ではない</cwptext.fbd3c93a>
+  <!-- Escort/Order/Escort.cs -->
+  <cwptext.6ce2e752>残り[0]%</cwptext.6ce2e752>
+  <cwptext.798cc8cb>助手</cwptext.798cc8cb>
+  <cwptext.aff8ee51>空（または未装着）</cwptext.aff8ee51>
+  <!-- Escort/Tasks/AIObjectiveLeaveSub.cs -->
+  <cwptext.54a8c00b>助けが必要です</cwptext.54a8c00b>
+  <cwptext.8061c35b>[0]の外側のドアが開いているので、内側のドアが開かず、出られません！外から[1]を閉めてください！</cwptext.8061c35b>
+  <cwptext.a85e9f73>[0]の内側のドアが開きません。[1]。まだ[2]にいます！</cwptext.a85e9f73>
+  <cwptext.ec2b393b>切り開いているところです</cwptext.ec2b393b>
+  <!-- Exploration/Hazards/Hazards.Aboard.cs -->
+  <cwptext.051e213d>注意！[0]に不明な放射線源があります。まだ近づかないでください！</cwptext.051e213d>
+  <cwptext.08440b1f>[0]に入れるか、艦外に捨てるか、分解してください！</cwptext.08440b1f>
+  <cwptext.12f7a922>[0]の持ち物</cwptext.12f7a922>
+  <cwptext.3d77bad7>注意！[0]の[1]は、[2] m以内の全員に[3]を与えます（キャビネットや箱の中でも同じ）。[4]</cwptext.3d77bad7>
+  <cwptext.6f50e828>分解するか、艦外に捨ててください！</cwptext.6f50e828>
+  <cwptext.a5b0c88f>不明な放射線源</cwptext.a5b0c88f>
+  <cwptext.b13509ad>[0]の[1]の中</cwptext.b13509ad>
+  <cwptext.b8e67664>注意！[0]の[1]が放射線を出し続けています（[2] m以内に届き、キャビネットの中でも同じ）。私たちは近づかないので、分解するか艦外に捨ててください！</cwptext.b8e67664>
+  <cwptext.c568cbb9>放射線障害</cwptext.c568cbb9>
+  <!-- Exploration/Hazards/Hazards.Avoidance.cs -->
+  <cwptext.81f1ca25>[0]、[1]に[2]があって通れません。ここで待っています！</cwptext.81f1ca25>
+  <cwptext.c1673a51>これ以上深いと潜水服がもちません（最大[0] m）。ここで待っています。</cwptext.c1673a51>
+  <cwptext.dab6c9f5>ここに[0]があります、退避します！</cwptext.dab6c9f5>
+  <!-- Exploration/Hazards/Hazards.Detection.cs -->
+  <cwptext.133382b3>不明な危険（[0]）</cwptext.133382b3>
+  <cwptext.2b50ec4a>火災</cwptext.2b50ec4a>
+  <cwptext.532eeb3c>致死的な水圧</cwptext.532eeb3c>
+  <cwptext.b5ef82e3>放電する[0]</cwptext.b5ef82e3>
+  <cwptext.b758bcb2>気をつけて！[0]に[1]があります、近づかないで！</cwptext.b758bcb2>
+  <cwptext.d28d3d5e>自動で発射する[0]</cwptext.d28d3d5e>
+  <cwptext.d3e49f3f>注意、[0]に[1]があります。長居しないでください。</cwptext.d3e49f3f>
+  <!-- Exploration/Hazards/Hazards.Emitters.cs -->
+  <cwptext.7ddbd3b6>[0]の[1]</cwptext.7ddbd3b6>
+  <cwptext.fa5b2aeb>[0]（[1]による）</cwptext.fa5b2aeb>
+  <!-- Exploration/Hazards/LevelDangers.cs -->
+  <cwptext.641763f9>気をつけて！[0]がここで[1]に傷つけられました[2]。全員、迂回してください。</cwptext.641763f9>
+  <cwptext.853247c4>（艦から[0] m、[1]方向）</cwptext.853247c4>
+  <!-- Exploration/SiteWork/AIObjectiveSiteWork.cs -->
+  <cwptext.1e308b1a>持ち帰る価値のある物はありません</cwptext.1e308b1a>
+  <cwptext.21fe395f>残り：[0]。</cwptext.21fe395f>
+  <cwptext.324a21bc>すべて正常です！</cwptext.324a21bc>
+  <cwptext.5666aa5e>まだそこにいません。先に連れて行ってから、もう一度指示してください</cwptext.5666aa5e>
+  <cwptext.5b46f3e7>、燃料棒を[0]本入れました</cwptext.5b46f3e7>
+  <cwptext.aa703022>難破船、遺跡、ビーコンステーション、前哨基地の中に立って、この指示を出してください</cwptext.aa703022>
+  <cwptext.b3223280>、[0]個は持ち帰れません（[1]）</cwptext.b3223280>
+  <cwptext.b866de81>ここはビーコンステーションではないので、修理する物がありません</cwptext.b866de81>
+  <cwptext.cd0ea834>機器[0]台を修理し、浸水箇所[1]か所を溶接しました[2]。[3]</cwptext.cd0ea834>
+  <cwptext.d264d314>その場所を離れました</cwptext.d264d314>
+  <cwptext.dcc3f80f>[0]個を回収しました（[1][2]、約[3]相当）</cwptext.dcc3f80f>
+  <cwptext.dfbb60da>[0]の捜索が終わりました。[1][2]。</cwptext.dfbb60da>
+  <!-- Exploration/SiteWork/SiteWork.cs -->
+  <cwptext.0839350e>ソナーに電力がない</cwptext.0839350e>
+  <cwptext.0d90061f>原子炉に燃料棒がない</cwptext.0d90061f>
+  <cwptext.1a3e2d68>原子炉がまだ動いていない</cwptext.1a3e2d68>
+  <cwptext.220b0b5a>電線[0]本が未接続</cwptext.220b0b5a>
+  <cwptext.510807d7>機器[0]台がまだ故障中</cwptext.510807d7>
+  <cwptext.8fa3cf61>浸水箇所が残り[0]か所</cwptext.8fa3cf61>
+  <cwptext.e25c0f6f>ソナーをアクティブに切り替える必要がある</cwptext.e25c0f6f>
+  <!-- Exploration/Supplies/Supplies.cs -->
+  <cwptext.2c98cabe>[0]、私の酸素は帰りの分しかありません。先に艦でボンベを替えて、また来ます！</cwptext.2c98cabe>
+  <cwptext.33a28d13>[0]、[1]でここにいられるのは、あと[2]秒です。その後は引き返します。</cwptext.33a28d13>
+  <cwptext.40c53dd8>私の酸素</cwptext.40c53dd8>
+  <cwptext.6e6322ea>あなたの酸素</cwptext.6e6322ea>
+  <cwptext.99096ee6>[0]、二人とも弾切れです。引き揚げましょう！</cwptext.99096ee6>
+  <cwptext.d92c05cf>[0]、弾切れです！</cwptext.d92c05cf>
+  <cwptext.f9cb01ca>[0]、[1]は帰りの分しかありません。今すぐ引き返しましょう！</cwptext.f9cb01ca>
+  <!-- Exploration/Travel/Travel.Doors.cs -->
+  <cwptext.388d78d4>[0]が開きません。[1]。そちら側から開けるか、戻って案内してくれませんか？</cwptext.388d78d4>
+  <!-- Foundation/Diagnostics/Audit.cs -->
+  <cwptext.401b29fa>プレイヤーの依頼</cwptext.401b29fa>
+  <!-- Foundation/Profiles/GearEntry.cs -->
+  <cwptext.8fd0fdb6>[0]など（[1]の治療用）</cwptext.8fd0fdb6>
+  <cwptext.db88e6ca>医薬品</cwptext.db88e6ca>
+  <!-- Hauling/Haul/AIObjectiveHaul.Fetching.cs -->
+  <cwptext.ef325924>使える潜水服が手に入りません</cwptext.ef325924>
+  <!-- Hauling/Haul/AIObjectiveHaul.Home.cs -->
+  <cwptext.3b9a08e0>[0][1]。採掘を終わります。</cwptext.3b9a08e0>
+  <cwptext.574279f1>[0]運搬が終わりました。[1]個を片付けました。</cwptext.574279f1>
+  <cwptext.b9b3e2cf>[0]採掘が終わりました。[1]個を採り、[2]個を片付けました。</cwptext.b9b3e2cf>
+  <!-- Hauling/Haul/AIObjectiveHaul.Mining.cs -->
+  <cwptext.31c32b25>酸素が残り[0]%です</cwptext.31c32b25>
+  <cwptext.4cc09660>鉱石</cwptext.4cc09660>
+  <cwptext.7dfeb971>わかりました。待つのはやめて、今すぐ出ます。</cwptext.7dfeb971>
+  <cwptext.93ae5b11>鉱石と植物</cwptext.93ae5b11>
+  <cwptext.b010e51e>わかりました。[0]の[1]を採ってきます。</cwptext.b010e51e>
+  <cwptext.ef9bf7b6>[0]に鉱石は見当たりません。</cwptext.ef9bf7b6>
+  <cwptext.ff555464>植物</cwptext.ff555464>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningCut.cs -->
+  <cwptext.4e3d71b9>カッターを持っていません</cwptext.4e3d71b9>
+  <cwptext.772b779c>[0]の[1]を使い切りました</cwptext.772b779c>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningPrepare.cs -->
+  <cwptext.7e80988a>カッターは[0]が持っていて、借りられませんでした</cwptext.7e80988a>
+  <cwptext.8652d20f>酸素が残り[0]%で、艦内に満タンのボンベがありません</cwptext.8652d20f>
+  <cwptext.c62f3fa9>[0]。先に、道具のいらない植物を採ります。</cwptext.c62f3fa9>
+  <cwptext.e9d9baf3>艦内に使えるカッターがありません</cwptext.e9d9baf3>
+  <!-- Hauling/Haul/AIObjectiveHaul.MiningSafety.cs -->
+  <cwptext.35c6252b>行って</cwptext.35c6252b>
+  <cwptext.3863d8e2>外の危険が続いています（[0]）。[1]回待ちました</cwptext.3863d8e2>
+  <cwptext.41172010>[0][1]。先に艦に戻ります。</cwptext.41172010>
+  <cwptext.7a573017>採掘に戻って</cwptext.7a573017>
+  <cwptext.a7691a0f>[0]。[1]で待機し、[2]秒ごとに様子を見ます。すぐに[3]ほしいときは、同じ採掘の指示をもう一度出してください。</cwptext.a7691a0f>
+  <cwptext.d6a93e99>、砲台の援護も届きません</cwptext.d6a93e99>
+  <cwptext.f3395cc3>[0]、砲台の援護も届きません</cwptext.f3395cc3>
+  <cwptext.fb48a82e>出口と採掘場所</cwptext.fb48a82e>
+  <cwptext.ffffdf32>艦</cwptext.ffffdf32>
+  <!-- Hauling/Haul/AIObjectiveHaul.Salvage.cs -->
+  <cwptext.2c31bf59>潜水服の酸素が残り[0]%だけ</cwptext.2c31bf59>
+  <!-- Hauling/Haul/AIObjectiveHaul.cs -->
+  <cwptext.311bd697>わかりました。この[1][0]個を艦に運びます。</cwptext.311bd697>
+  <cwptext.58b09386>わかりました。[0]を艦に運びます。</cwptext.58b09386>
+  <cwptext.b5e426d6>運搬</cwptext.b5e426d6>
+  <!-- Hauling/Mining/Mining.Threats.cs -->
+  <cwptext.c78427bd>[0]が[1]から[2] mの所にいます</cwptext.c78427bd>
+  <!-- Hauling/Mining/Mining.cs -->
+  <cwptext.db53bf3b>[0]の周囲[1] m以内</cwptext.db53bf3b>
+  <cwptext.fc132009>潜水艦の周囲[0] m以内</cwptext.fc132009>
+  <!-- Integrations/ArtifactsAndRuins/medical.xml -->
+  <cwptext.2ed2d4c9>サンプル血清：注射すると生贄化、エイリアン感染（昏睡）、失声（10 秒で +100）を直接起こす。解毒剤の材料専用</cwptext.2ed2d4c9>
+  <cwptext.5356c03e>遺伝子欠陥血清：自然に治らない遺伝子欠陥（+25～+100）を起こす。治療ではない</cwptext.5356c03e>
+  <cwptext.af5b8092>薬はない。転送酔い：もう転送しないこと。とてもゆっくり自然に治る</cwptext.af5b8092>
+  <cwptext.e89096c2>治療ではない：スキャナーは人に効果がなく、転送装置は使われた人を潜水艦へ戻して転送酔いを起こす</cwptext.e89096c2>
+  <!-- Integrations/Barotraumatic/medical.xml -->
+  <cwptext.9fd1a818>この寄生虫を取り除ける物はない。50 以下なら毎秒 0.1 ずつ自然に減る</cwptext.9fd1a818>
+  <!-- Integrations/DeepSeaWarfare/medical.xml -->
+  <cwptext.2b12e771>火薬：健康画面で使えるよう誤設定されている。人に使うとその場で爆発する（半径 2.5 m に火傷 80、スタン 6）</cwptext.2b12e771>
+  <!-- Integrations/EnhancedArmaments/medical.xml -->
+  <cwptext.e6003bd2>人を焼いたり感染させたりする化学兵器の材料（medical タグ付きで健康画面で使える）。薬ではない</cwptext.e6003bd2>
+  <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.487a1388>薬はない。頭に取り付かれたら誰かに引きはがしてもらう</cwptext.487a1388>
+  <cwptext.b66d3045>解毒剤はない：約 3 分後に完全に動けなくなる。75 以上でハスク感染を伴う（calyxanide を使う）</cwptext.b66d3045>
+  <!-- Integrations/Neurotrauma/NtBridge.cs -->
+  <cwptext.02fb2eab>Neurotraumaにこの人がまだ登録されていない</cwptext.02fb2eab>
+  <cwptext.0d38222f>エラー：[0]</cwptext.0d38222f>
+  <cwptext.ac62a0cd>Neurotraumaに[0]の処理がない</cwptext.ac62a0cd>
+  <cwptext.c09dae34>Neurotraumaのバージョンが違う（手術キットの呼び出し方が見つからない）</cwptext.c09dae34>
+  <!-- Integrations/Neurotrauma/medical.genes.xml -->
+  <cwptext.50a31147>汚染された遺伝子が原因：その遺伝子を遺伝子スプライサーから外す</cwptext.50a31147>
+  <!-- Integrations/Neurotrauma/medical.missions.xml -->
+  <cwptext.7d078fb1>治験薬：注射後、航海中に心臓・神経・出血の副作用が出る。誰に使うかはプレイヤーが決める</cwptext.7d078fb1>
+  <cwptext.b2e4d5ab>目的地まで運ぶしかない</cwptext.b2e4d5ab>
+  <!-- Integrations/Neurotrauma/medical.records.xml -->
+  <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
+  <!-- Integrations/Neurotrauma/medical.xml -->
+  <cwptext.015a3d7f>15 以下なら毎秒 0.05 ずつ自然に減る。15～20 では減らず、25 以上で動脈を傷つける恐れ</cwptext.015a3d7f>
+  <cwptext.0257d35c>止血して、自然回復か輸血</cwptext.0257d35c>
+  <cwptext.0711dcc5>解毒剤</cwptext.0711dcc5>
+  <cwptext.15df3ee1>頭蓋骨・頸椎の内固定</cwptext.15df3ee1>
+  <cwptext.17aeea53>熱傷デブリードマン</cwptext.17aeea53>
+  <cwptext.1af21ae5>50 以下なら自然に治る。感染が最も速い（毎秒 強度/100）。30 以上は数分で重い感染になる</cwptext.1af21ae5>
+  <cwptext.205dbdc3>傷が小さければ毎秒 0.1 ずつ自然に減る。50 以上で敗血症の恐れ</cwptext.205dbdc3>
+  <cwptext.28b4a861>50 以下なら毎秒 0.05 ずつ自然に減る。50 を超えると治らない</cwptext.28b4a861>
+  <cwptext.2d41f35c>胸腔ドレナージ</cwptext.2d41f35c>
+  <cwptext.3d95c89d>自然に治る。切り傷より感染が速い（毎秒 強度/150）</cwptext.3d95c89d>
+  <cwptext.441bf441>開創</cwptext.441bf441>
+  <cwptext.4cc33cbe>採血すると採られた人が失血する</cwptext.4cc33cbe>
+  <cwptext.4e1d6587>臓器の摘出：ボットは行わない</cwptext.4e1d6587>
+  <cwptext.4efd96cf>移植</cwptext.4efd96cf>
+  <cwptext.57d44003>深部デブリードマン</cwptext.57d44003>
+  <cwptext.589261c7>切断</cwptext.589261c7>
+  <cwptext.5ec1f1e6>12 以上なら手術して縫合</cwptext.5ec1f1e6>
+  <cwptext.640617b4>骨内固定</cwptext.640617b4>
+  <cwptext.67766f9b>薬はない：約 10 秒で自然に止まる。原因を治す（放射線障害、酸・アルカリ血症、脳卒中、離脱症状）</cwptext.67766f9b>
+  <cwptext.6f09a24a>異物除去</cwptext.6f09a24a>
+  <cwptext.738dd943>手術して縫合</cwptext.738dd943>
+  <cwptext.7e9d66c2>止血</cwptext.7e9d66c2>
+  <cwptext.7ff04ec9>臓器は摘出済み。移植しかない（ボットは行わない）</cwptext.7ff04ec9>
+  <cwptext.82f4f157>臓器不全。手術での移植しかない（ボットは行わない）</cwptext.82f4f157>
+  <cwptext.8b6e8dfb>四肢の骨内固定</cwptext.8b6e8dfb>
+  <cwptext.8d639273>肋骨の内固定</cwptext.8d639273>
+  <cwptext.9085504d>内出血の縫合</cwptext.9085504d>
+  <cwptext.98822df0>鎮痛後にレンチで整復</cwptext.98822df0>
+  <cwptext.9b05984a>骨への穿孔</cwptext.9b05984a>
+  <cwptext.9b3547e2>毎秒 0.1 ずつ自然に止まる。失血が 20 を超えたら止血する（NT 2.1.0 では 1 部位の出血が 80 を超えると更新のたびに動脈出血になる）</cwptext.9b3547e2>
+  <cwptext.9d716da1>脊髄インプラント</cwptext.9d716da1>
+  <cwptext.abe305c0>手術してドレナージ</cwptext.abe305c0>
+  <cwptext.ac73e0ed>輸血反応（100）と精神病を起こす（Neurotrauma 2.0.14 以降は失血を悪化させないが、反応だけで十分致命的）</cwptext.ac73e0ed>
+  <cwptext.ad78c322>6 以下なら自然に治る（1 回約 80 秒）。その間、昏睡や痙攣の恐れがある。ストレプトキナーゼは使わない</cwptext.ad78c322>
+  <cwptext.af86b8d2>動脈の修復</cwptext.af86b8d2>
+  <cwptext.afa4d417>15 以下ならゆっくり自然に治る。原因（敗血症、止血帯）に対処する</cwptext.afa4d417>
+  <cwptext.b5be38eb>毎秒 0.0125 ずつ自然に減る。冷やすと速い</cwptext.b5be38eb>
+  <cwptext.b7ba031b>大動脈の修復</cwptext.b7ba031b>
+  <cwptext.b901bd8b>電気ショック（aed）</cwptext.b901bd8b>
+  <cwptext.bc940bc8>薬はない：毎秒 0.5 ずつ自然に減る（酸・アルカリ血症 20 以上、心臓 30・肺 40 以上の損傷、低酸素では 0.2 のみ）。原因を治す。40 以上で心停止の恐れ</cwptext.bc940bc8>
+  <cwptext.bd8701df>50 以下なら自然に治る。20 を超えると傷の感染がたまっていく</cwptext.bd8701df>
+  <cwptext.bdb7b020>切開</cwptext.bdb7b020>
+  <cwptext.c34780db>ドレナージ</cwptext.c34780db>
+  <cwptext.c399f64a>頸動脈の修復</cwptext.c399f64a>
+  <cwptext.c88317cb>腹腔洗浄</cwptext.c88317cb>
+  <cwptext.d13ce083>腹腔洗浄</cwptext.d13ce083>
+  <cwptext.d7d1e109>15 以上になるともう減らず、切断しかない（ボットは行わない）</cwptext.d7d1e109>
+  <cwptext.db59c748>脳卒中の開頭止血</cwptext.db59c748>
+  <cwptext.ddacd5d2>切断（頭でも切れてしまう）：ボットは行わない</cwptext.ddacd5d2>
+  <cwptext.e18ad9e4>カリキサナイド（calyxanide）</cwptext.e18ad9e4>
+  <cwptext.e36c3762>ベッドのそばに置くこと（毎秒 −2）</cwptext.e36c3762>
+  <cwptext.e5c6a481>心嚢ドレナージ</cwptext.e5c6a481>
+  <cwptext.e8c286c0>6 以上たまったら開頭が必要（頭部を切開して開創し、縫合する）</cwptext.e8c286c0>
+  <cwptext.ea0b8296>停滞袋の中：症状は止まっていて、薬も電気ショックも無駄。まず治療できる場所へ運ぶ</cwptext.ea0b8296>
+  <cwptext.ec1fb92b>頭への止血帯は致命的</cwptext.ec1fb92b>
+  <cwptext.f686a8c1>胴体への止血帯は効果がなく、無駄になる</cwptext.f686a8c1>
+  <cwptext.f94f4bc7>手術で骨を固定</cwptext.f94f4bc7>
+  <cwptext.fdc5f94d>デブリードマン</cwptext.fdc5f94d>
+  <!-- Logistics/BulkHaul/BulkHaul.Board.cs -->
+  <cwptext.3f7c9b6c>入っているキャビネットを開けられない</cwptext.3f7c9b6c>
+  <cwptext.4901ccae>手か体がふさがっている</cwptext.4901ccae>
+  <cwptext.6cb72408>さっきはクレートまで行けなかった</cwptext.6cb72408>
+  <cwptext.83549b49>[0]を開けられない</cwptext.83549b49>
+  <cwptext.c2ab79c7>さっきは[0]まで行けなかった</cwptext.c2ab79c7>
+  <cwptext.e1f31dac>まとめて運搬：[0]</cwptext.e1f31dac>
+  <cwptext.e50cc9fc>まとめて運搬[0]</cwptext.e50cc9fc>
+  <!-- Logistics/BulkHaul/BulkHaul.cs -->
+  <cwptext.0c8d32e4>、補充待ち[0]個</cwptext.0c8d32e4>
+  <cwptext.0fc45347>手の空く人を待っている</cwptext.0fc45347>
+  <cwptext.14b4ef20>機械が空くのを待っている</cwptext.14b4ef20>
+  <cwptext.35fd831f>空容器：[0]個（[1]）</cwptext.35fd831f>
+  <cwptext.906632cd>空容器：[0]が[1]で[2]個を運搬中</cwptext.906632cd>
+  <cwptext.a47cad92>空容器：補充待ち[0]個（ここに補充できる棚がない。設置するか、艦に持ち帰って補充）、使用済み燃料棒[1]本。残さない物は分解箱に入れれば、乗組員が箱ごと分解に運ぶ</cwptext.a47cad92>
+  <cwptext.a6b5f1c7>[0]、あとはクレートを戻すだけ</cwptext.a6b5f1c7>
+  <cwptext.ac4085dd>空容器：再利用待ち[0]個[1]</cwptext.ac4085dd>
+  <cwptext.c946ea54>[0]回試して失敗</cwptext.c946ea54>
+  <cwptext.ddca9263>まもなく出港</cwptext.ddca9263>
+  <cwptext.e42f2550>[0]、残り[1]個 → [2]</cwptext.e42f2550>
+  <!-- Logistics/Cleaning/AIObjectiveBurnNest.cs -->
+  <cwptext.36c983fc>[0]がずっと炎の先にいる</cwptext.36c983fc>
+  <cwptext.3c044f3a>援護する人がおらず、この工具は火災を起こす</cwptext.3c044f3a>
+  <cwptext.427207da>[0]秒焼いても巣が小さくならない（[1]）</cwptext.427207da>
+  <cwptext.5fa99acd>援護する人がおらず、部屋に害虫がいる</cwptext.5fa99acd>
+  <cwptext.827b3ed5>[0]が通気口に届かない（あと[1] m、または間に障害物）</cwptext.827b3ed5>
+  <cwptext.92857d5b>通気口がなくなった</cwptext.92857d5b>
+  <!-- Logistics/Cleaning/AIObjectiveCleanRoom.cs -->
+  <cwptext.628b25ce>使える洗浄液がない</cwptext.628b25ce>
+  <!-- Logistics/Cleaning/AIObjectiveHouseTool.cs -->
+  <cwptext.3beb919c>入れる物が手に入らない</cwptext.3beb919c>
+  <cwptext.47061ff7>[0]に入らない</cwptext.47061ff7>
+  <cwptext.5379befd>[0]には入れられない</cwptext.5379befd>
+  <cwptext.5e6ad971>[0]に入れない</cwptext.5e6ad971>
+  <cwptext.8fca1009>プログラムエラー</cwptext.8fca1009>
+  <cwptext.e2a944f9>入れられる物がもうない</cwptext.e2a944f9>
+  <cwptext.e57b1ea8>工具がなくなった</cwptext.e57b1ea8>
+  <cwptext.f7c419ad>[0]を[1]に取られた</cwptext.f7c419ad>
+  <!-- Logistics/Cleaning/Cleaning.Jobs.cs -->
+  <cwptext.9a000833>基地の[0]が掃除に行った</cwptext.9a000833>
+  <cwptext.aeafd107>掃除：[0]</cwptext.aeafd107>
+  <cwptext.e28f84c8>もう基地にいない</cwptext.e28f84c8>
+  <!-- Logistics/Cleaning/Cleaning.Supply.cs -->
+  <cwptext.0e01b361>製作</cwptext.0e01b361>
+  <cwptext.3ef0c682>1本もない</cwptext.3ef0c682>
+  <cwptext.4622bb9b>1つは使用中、施錠中、または塗料入りのため、空くのを待つ</cwptext.4622bb9b>
+  <cwptext.65bda05d>[0]を備蓄目標に追加した</cwptext.65bda05d>
+  <cwptext.6aac1c8d>使える洗浄液がない（[0]）</cwptext.6aac1c8d>
+  <cwptext.7647709d>[0]：艦に[1]本（[2]本残す）、基地に[3]本（[4]本残す）</cwptext.7647709d>
+  <cwptext.77cf58d5>[0]を[1]の予定に入れた</cwptext.77cf58d5>
+  <cwptext.9f0f86d0>1つ買ってもらう必要がある</cwptext.9f0f86d0>
+  <cwptext.a42c296a>[0]（掃除用）</cwptext.a42c296a>
+  <cwptext.c1ce4634>噴霧器に塗料が入っている</cwptext.c1ce4634>
+  <cwptext.d021d747>[0][1]を買うか作ってもらう必要がある</cwptext.d021d747>
+  <cwptext.ea9a82d2>噴霧器がない</cwptext.ea9a82d2>
+  <!-- Logistics/Cleaning/Cleaning.cs -->
+  <cwptext.3385769c>、また汚れる</cwptext.3385769c>
+  <cwptext.42609bd4>汚れた部屋[0]か所（[1]）：届く所は掃除済み。残りは届かないか塗装の上なので、必要なら自分で掃除してください</cwptext.42609bd4>
+  <cwptext.52aaf19b>部屋に敵がいる</cwptext.52aaf19b>
+  <cwptext.6060131a>[0]：手の空いた人が行く</cwptext.6060131a>
+  <cwptext.8e7f79ca>掃除がオフ</cwptext.8e7f79ca>
+  <cwptext.9c075af1>[0]：[1]が掃除中</cwptext.9c075af1>
+  <cwptext.9f0a49a8>、通気口に巣ができる</cwptext.9f0a49a8>
+  <cwptext.a7bb6abd>部屋が火災</cwptext.a7bb6abd>
+  <cwptext.d39e3e4c>[0] [1]（基準[2][3][4]）</cwptext.d39e3e4c>
+  <cwptext.ded470b6>基地が警戒中</cwptext.ded470b6>
+  <cwptext.ebc84bd2>[0]：試したばかりでうまくいかず、[1]分以内に再試行。急ぐなら自分で掃除してください</cwptext.ebc84bd2>
+  <cwptext.f87afdce>部屋がなくなった</cwptext.f87afdce>
+  <cwptext.fa77482a>部屋が浸水</cwptext.fa77482a>
+  <cwptext.faef2a8b>汚れた部屋[0]か所、最も汚いのは[1]</cwptext.faef2a8b>
+  <!-- Logistics/Cleaning/Nests.Board.cs -->
+  <cwptext.1f48c660>巣を焼く人の援護</cwptext.1f48c660>
+  <cwptext.47195c22>援護中</cwptext.47195c22>
+  <cwptext.4b3110fa>自分で焼いている</cwptext.4b3110fa>
+  <cwptext.4b4e0926>巣を焼く</cwptext.4b4e0926>
+  <cwptext.5f3f7ebf>巣を焼く：[0]</cwptext.5f3f7ebf>
+  <cwptext.8cd60f95>他の人が援護中</cwptext.8cd60f95>
+  <cwptext.b14133a2>他の人が焼いている</cwptext.b14133a2>
+  <cwptext.c4ec2a8f>時間がかかりすぎた</cwptext.c4ec2a8f>
+  <cwptext.fbf6a5dd>巣を焼く人の援護：[0]</cwptext.fbf6a5dd>
+  <!-- Logistics/Cleaning/Nests.Tools.cs -->
+  <cwptext.1ffc4adf>すぐそばの[0]が爆発するおそれがあるので、先にどけてください</cwptext.1ffc4adf>
+  <cwptext.4b58e227>炎を出せる工具がない（溶接工具、フレーマー）</cwptext.4b58e227>
+  <cwptext.a446379f>スキル不足で、焼くより早く育つ</cwptext.a446379f>
+  <cwptext.fa111a1c>炎を出せる工具がないので（溶接工具、フレーマー）、買うか作ってください</cwptext.fa111a1c>
+  <!-- Logistics/Cleaning/Nests.cs -->
+  <cwptext.1093f6c0>[0]：[1]が焼きに行った[2]</cwptext.1093f6c0>
+  <cwptext.19106e87>手の空いた武装した人を待っている</cwptext.19106e87>
+  <cwptext.3e512820>巣[0]個、[1]の通気口の巣は[2]まで成長</cwptext.3e512820>
+  <cwptext.40bd7688>巣の駆除がオフ</cwptext.40bd7688>
+  <cwptext.979cd960>、[0]が援護</cwptext.979cd960>
+  <cwptext.e1392175>[0]回失敗（[1]）</cwptext.e1392175>
+  <!-- Logistics/CombatGear/CombatGear.Board.cs -->
+  <cwptext.bc9b0d7c>この人の防具ではない</cwptext.bc9b0d7c>
+  <!-- Logistics/CombatGear/CombatGear.Restore.cs -->
+  <cwptext.2cce6417>[0]が持っている</cwptext.2cce6417>
+  <cwptext.537bae9a>戦闘装備：[0]を着直す</cwptext.537bae9a>
+  <cwptext.5a7ea5d6>倒れている</cwptext.5a7ea5d6>
+  <cwptext.65afa5e9>プレイヤーの指示がある</cwptext.65afa5e9>
+  <cwptext.a6e45eb1>戦闘装備：[0]に戻す</cwptext.a6e45eb1>
+  <cwptext.c31a2d19>戦闘装備：[0]を[1]に戻す</cwptext.c31a2d19>
+  <!-- Logistics/CombatGear/CombatGear.Return.cs -->
+  <cwptext.04650d1d>戦闘装備：[0]→[1]</cwptext.04650d1d>
+  <cwptext.aa0a6e8d>戦闘装備：[0]を[1]に返却</cwptext.aa0a6e8d>
+  <!-- Logistics/CombatGear/CombatGear.Trip.cs -->
+  <cwptext.693ab13b>呼び出された</cwptext.693ab13b>
+  <cwptext.a62e90ce>戦闘装備：[0]を着る</cwptext.a62e90ce>
+  <!-- Logistics/Departure/Departure.Home.cs -->
+  <cwptext.2ea99d55>酸素ボンベの交換</cwptext.2ea99d55>
+  <cwptext.95de8f00>[0]を艦に持ち帰る</cwptext.95de8f00>
+  <cwptext.e5e9da14>[0]を残していく</cwptext.e5e9da14>
+  <!-- Logistics/Departure/Departure.Machine.cs -->
+  <cwptext.1799e4a8>出港した</cwptext.1799e4a8>
+  <!-- Logistics/Departure/Departure.Steps.cs -->
+  <cwptext.0d85b9da>海に通じるドアが開いています（[0]）。閉めに向かわせました</cwptext.0d85b9da>
+  <cwptext.51fe9157>艦体に浸水箇所[0]か所</cwptext.51fe9157>
+  <cwptext.7d114b1f>意識不明：[0]</cwptext.7d114b1f>
+  <cwptext.8d5dae6b>[0]（基地にいて、呼び戻し済み）</cwptext.8d5dae6b>
+  <cwptext.953f9150>基地に浸水箇所か浸水：残る住人に影響が出ます</cwptext.953f9150>
+  <cwptext.aa27f2da>浸水：[0]</cwptext.aa27f2da>
+  <cwptext.b82fd71c>基地で火災：残る住人に影響が出ます</cwptext.b82fd71c>
+  <cwptext.ba284415>負傷：[0]</cwptext.ba284415>
+  <cwptext.cfb7d803>バッテリーが残り[0]%（[1]台）</cwptext.cfb7d803>
+  <cwptext.e03cf301>艦内で火災</cwptext.e03cf301>
+  <cwptext.e682dfb2>まだ乗艦していない：[0][1][2]</cwptext.e682dfb2>
+  <cwptext.f5a0c623>[0]がオフ</cwptext.f5a0c623>
+  <cwptext.f7cd04c7>海に通じるドアが壊れています（[0]）</cwptext.f7cd04c7>
+  <!-- Logistics/Departure/Departure.cs -->
+  <cwptext.2a33dd9b>出港チェック：出港できます。[0]。[1]</cwptext.2a33dd9b>
+  <cwptext.2b02fe10>出港チェック：まだ出港しないでください！[0]。[1]</cwptext.2b02fe10>
+  <cwptext.32cd6092>先に対処：[0]</cwptext.32cd6092>
+  <cwptext.4966b63b>[0]注意：[1]</cwptext.4966b63b>
+  <cwptext.4d491ab3>すべて安全</cwptext.4d491ab3>
+  <cwptext.a1cf56e5>出港チェック：すべて安全、出港できます。[0]</cwptext.a1cf56e5>
+  <cwptext.eb60047e>[0]（少なすぎる）</cwptext.eb60047e>
+  <!-- Logistics/Departure/Readiness.Devices.cs -->
+  <cwptext.5aa4465a>整備：</cwptext.5aa4465a>
+  <cwptext.c8f9513c>[0][1]（[2]%未満）</cwptext.c8f9513c>
+  <!-- Logistics/Departure/Readiness.Home.cs -->
+  <cwptext.3a5c4114>基地の[0] [1]/[2]</cwptext.3a5c4114>
+  <cwptext.599ce29b>（[0]を運搬中）</cwptext.599ce29b>
+  <cwptext.84c4db66>など[0]項目</cwptext.84c4db66>
+  <cwptext.9c3aa020>基地の[0] [1]/[2]（[3]）</cwptext.9c3aa020>
+  <cwptext.a7a851bc>基地で補充できない：[0][1]</cwptext.a7a851bc>
+  <cwptext.bc42bb4b>（[0]を製作中）</cwptext.bc42bb4b>
+  <cwptext.c75be605>補充中：[0][1]</cwptext.c75be605>
+  <!-- Logistics/Departure/Readiness.cs -->
+  <cwptext.0d78efb6>抗生物質（ハスク対策）</cwptext.0d78efb6>
+  <cwptext.2e412404>修理待ち：[0][1]</cwptext.2e412404>
+  <cwptext.58867d67>出港準備：すべてそろっています。[0]。</cwptext.58867d67>
+  <cwptext.5fc9a9f0>[0]の治療薬</cwptext.5fc9a9f0>
+  <cwptext.704fc9ec>鎮痛（モルヒネなど）</cwptext.704fc9ec>
+  <cwptext.76126db2>止血（包帯など）</cwptext.76126db2>
+  <cwptext.8a29a2bb>次の医療用品が1つもない：[0][1]</cwptext.8a29a2bb>
+  <cwptext.a177f412>艦内にない：[0][1]</cwptext.a177f412>
+  <cwptext.bb8ea342>（少なすぎる、[0]分以上必要）</cwptext.bb8ea342>
+  <cwptext.d477e40a>出港準備：[0]。[1]。</cwptext.d477e40a>
+  <cwptext.dca83d4f>弾薬：[0]</cwptext.dca83d4f>
+  <cwptext.e8307dd8>酸素ボンベ（半分以上）</cwptext.e8307dd8>
+  <cwptext.f224bd95>[0]（すべて[1]が着用中）</cwptext.f224bd95>
+  <!-- Logistics/DivingGear/DivingGear.Board.cs -->
+  <cwptext.e956e835>砲座についている</cwptext.e956e835>
+  <cwptext.fc09d7de>潜水マスクの着用</cwptext.fc09d7de>
+  <!-- Logistics/DivingGear/DivingGear.Stowing.cs -->
+  <cwptext.6d2f57ba>潜水服はもう必要ないので、[0]に戻します。</cwptext.6d2f57ba>
+  <cwptext.7cfd8d12>[0]を片付ける</cwptext.7cfd8d12>
+  <!-- Logistics/DivingGear/DivingGear.Suiting.cs -->
+  <cwptext.20dc5926>付近がもうすぐ水没します</cwptext.20dc5926>
+  <cwptext.35e2e39c>[0]。先に[1][2]を着けてきます。</cwptext.35e2e39c>
+  <cwptext.5dcdc557>[0]の酸素が残り[1]%です。[2]。</cwptext.5dcdc557>
+  <cwptext.5ffdf9df>潜水服が足りません（[1]人に[0]着）：[2]、[3]はマスクを着けてください。</cwptext.5ffdf9df>
+  <cwptext.696a98b7>艦内に空いている潜水服がない</cwptext.696a98b7>
+  <cwptext.a7b22163>（潜水服が足りないので、他の人に譲ります）</cwptext.a7b22163>
+  <cwptext.bd471626>で浸水しています</cwptext.bd471626>
+  <cwptext.c1894211>（潜水服が手に入りません）</cwptext.c1894211>
+  <cwptext.c915c324>潜水マスク</cwptext.c915c324>
+  <cwptext.caa702c8>基地で人のいる場所が浸水しています</cwptext.caa702c8>
+  <cwptext.d4c15260>先に酸素ボンベを交換します</cwptext.d4c15260>
+  <cwptext.f62720c1>手持ちの予備を使います</cwptext.f62720c1>
+  <cwptext.fe9518f5>[0]が優先</cwptext.fe9518f5>
+  <!-- Logistics/DivingGear/SuitRun.cs -->
+  <cwptext.89e3eb5d>手が届かない</cwptext.89e3eb5d>
+  <!-- Logistics/Empties/AIObjectiveShelfSwap.cs -->
+  <cwptext.784fbbce>物がなくなった</cwptext.784fbbce>
+  <!-- Logistics/Empties/Empties.Bin.cs -->
+  <cwptext.6bae1a3f>[0]が空容器箱[1]を開けられない</cwptext.6bae1a3f>
+  <cwptext.a79d6d26>[0]に、空容器箱にできる普通のキャビネットがない</cwptext.a79d6d26>
+  <cwptext.c9680e91>空容器箱がもう一方の場所にある</cwptext.c9680e91>
+  <cwptext.d4a5ecc5>すでに空容器箱の中にある</cwptext.d4a5ecc5>
+  <cwptext.ec076067>空容器箱[0]がいっぱいか、入らない</cwptext.ec076067>
+  <cwptext.ef2f0831>さっきは[0]が空容器箱[1]まで行けなかった</cwptext.ef2f0831>
+  <!-- Logistics/Empties/Empties.Board.cs -->
+  <cwptext.43e55ebd>空容器：[0]</cwptext.43e55ebd>
+  <cwptext.5fcfb966>持っている人だけ</cwptext.5fcfb966>
+  <cwptext.8adcc5a0>再利用でできた物</cwptext.8adcc5a0>
+  <!-- Logistics/Empties/Empties.Classify.cs -->
+  <cwptext.e03737b2>空容器ではない</cwptext.e03737b2>
+  <!-- Logistics/Empties/Empties.Plan.cs -->
+  <cwptext.061718b9>まもなく出港のため、もう一方の場所へは運ばない</cwptext.061718b9>
+  <cwptext.0f438589>[0]に補充できる棚があり、片付けのときに運ぶ</cwptext.0f438589>
+  <cwptext.3e5a6ff8>分解しても何も得られない</cwptext.3e5a6ff8>
+  <cwptext.46f011e1>[0]に補充できる棚がない</cwptext.46f011e1>
+  <cwptext.522764bd>、もう一方の棚もいっぱい（または今は行けない）</cwptext.522764bd>
+  <cwptext.54f05c34>まだ足りている（[0]%未満になってから補充）</cwptext.54f05c34>
+  <cwptext.5b26670f>組立機で再利用</cwptext.5b26670f>
+  <cwptext.5c3096de>（cross="false"、もう一方の場所では補充しない）</cwptext.5c3096de>
+  <cwptext.7d37bb68>[0]に[1]できる棚がない</cwptext.7d37bb68>
+  <cwptext.802a5a1d>[0]の棚がいっぱいのため、補充済みの物と入れ替える</cwptext.802a5a1d>
+  <cwptext.80d4087d>[0]の補充棚がいっぱいか、手が届かない</cwptext.80d4087d>
+  <cwptext.84e31b7d>[0]、その場で待機</cwptext.84e31b7d>
+  <cwptext.90ef09e4>酸素の補充</cwptext.90ef09e4>
+  <cwptext.b5524e63>基地の物なので分解しない</cwptext.b5524e63>
+  <cwptext.b6eee4a1>分解機が使用中、停電中、またはない</cwptext.b6eee4a1>
+  <cwptext.c42bc4e4>分解機</cwptext.c42bc4e4>
+  <cwptext.c51aa842>分解機を他の人が使っている</cwptext.c51aa842>
+  <cwptext.dd1c06aa>棚で補充中</cwptext.dd1c06aa>
+  <!-- Logistics/Empties/Empties.Recycle.cs -->
+  <cwptext.23d6b9a9>これはレシピに合わない</cwptext.23d6b9a9>
+  <cwptext.2a95828a>手が届かない（施錠中か、私たちの物ではない）</cwptext.2a95828a>
+  <cwptext.366c681b>組立機：[0]</cwptext.366c681b>
+  <cwptext.3a1cb88a>使い切った物</cwptext.3a1cb88a>
+  <cwptext.3c03e1e7>今は作れない</cwptext.3c03e1e7>
+  <cwptext.5e426a60>基地の物（再利用には使わない）</cwptext.5e426a60>
+  <cwptext.6da50f12>[0]（艦の余り）</cwptext.6da50f12>
+  <cwptext.b56d6062>[0]×[1]（艦の余り）</cwptext.b56d6062>
+  <cwptext.b79366f2>再利用のレシピがない</cwptext.b79366f2>
+  <cwptext.f739f5e0>不足：[0]</cwptext.f739f5e0>
+  <cwptext.fd7d465c>別の作業で予約済み</cwptext.fd7d465c>
+  <!-- Logistics/Empties/Empties.Routine.cs -->
+  <cwptext.b84e23c7>基地：[0]</cwptext.b84e23c7>
+  <!-- Logistics/Empties/Empties.Trips.cs -->
+  <cwptext.049bb935>分解待ち</cwptext.049bb935>
+  <cwptext.124e8f2f>[0]が[1]（[2]）を[3]に置いて[4]</cwptext.124e8f2f>
+  <cwptext.16337d1d>もう一方の場所で補充[0]</cwptext.16337d1d>
+  <cwptext.19486fd1>補充棚の空き待ち</cwptext.19486fd1>
+  <cwptext.4d8bea43>[0]の[1]を[2]の棚で[3]（[4]、[5] → [6]、[7]）</cwptext.4d8bea43>
+  <cwptext.615b126f>[0]の[1]を[3]に戻す：[2]（[4]、[5] → [6]）</cwptext.615b126f>
+  <cwptext.6a11bd6c>再利用待ち</cwptext.6a11bd6c>
+  <cwptext.82d7f7b9>補充済み</cwptext.82d7f7b9>
+  <cwptext.82e9674e>床@[0]</cwptext.82e9674e>
+  <cwptext.82f8942f>[0]を向こう側に持って行って補充します。</cwptext.82f8942f>
+  <cwptext.849dbb93>その棚ではもう補充できない</cwptext.849dbb93>
+  <cwptext.8a1d4be1>[0]が[1]（[2]）を空容器箱[3]に入れる（[4]）</cwptext.8a1d4be1>
+  <cwptext.8d062ba4>補充の済んだ[0]を持ち帰ります。</cwptext.8d062ba4>
+  <cwptext.9ef61ad2>再利用[0]×[1]</cwptext.9ef61ad2>
+  <cwptext.a29c835e>空容器箱[0]</cwptext.a29c835e>
+  <cwptext.c64fcd4f>[0]の分解</cwptext.c64fcd4f>
+  <cwptext.e2291b28>[0]が[1]（[2]）を[3]に片付ける（[4]）</cwptext.e2291b28>
+  <cwptext.ec6ec494>手持ち</cwptext.ec6ec494>
+  <cwptext.f02c2f46>入れ替え[0][1]</cwptext.f02c2f46>
+  <cwptext.fdf3674b>[0]を持ち帰る</cwptext.fdf3674b>
+  <!-- Logistics/Harbor/Harbor.Advice.cs -->
+  <cwptext.0b47416b>。[0]を酸素発生器か吸気口につなげば、基地で自動的に補充できる</cwptext.0b47416b>
+  <cwptext.0d451905>置き場所がない物[0]種類（[1][2]）</cwptext.0d451905>
+  <cwptext.25d2f53f>[0]で満杯の区画：[1]</cwptext.25d2f53f>
+  <cwptext.5c43522d>基地の補充式酸素ボンベが[0]本、目標[1]を大きく超過（補充用に保管。売れるのは満タンだけ。分解するなら分解箱へ）</cwptext.5c43522d>
+  <cwptext.68affe8d>。基地で補充するには、酸素発生器か吸気口につないだ酸素ボンベ棚が必要</cwptext.68affe8d>
+  <cwptext.7a12a180>基地の使用済みの使い捨て酸素セル×[0]（分解するなら分解箱へ：cwp_storage decon）</cwptext.7a12a180>
+  <cwptext.a296e03d>空き：艦[0]、基地[1]</cwptext.a296e03d>
+  <cwptext.be277369>基地の空の[0]（基地の物なので再利用しない。再利用するなら艦に運んでください）</cwptext.be277369>
+  <cwptext.bed6053b>収納：[0]</cwptext.bed6053b>
+  <cwptext.c144ce9e>最多は[0]×[1]（[2]）</cwptext.c144ce9e>
+  <!-- Logistics/Harbor/Harbor.Leaving.cs -->
+  <cwptext.08a8f939>出港：基地の物は基地に戻す</cwptext.08a8f939>
+  <!-- Logistics/Harbor/Harbor.Spares.cs -->
+  <cwptext.821006ad>艦には[0]個だけで、[1]個残す必要がある</cwptext.821006ad>
+  <cwptext.86c9ad59>艦にも使える物がない</cwptext.86c9ad59>
+  <cwptext.be8788af>基地の予備の補充：[0]×[1]</cwptext.be8788af>
+  <!-- Logistics/Harbor/Harbor.Stay.cs -->
+  <cwptext.13261672>ドッキングから[0]分</cwptext.13261672>
+  <cwptext.13b1995f>基地の整頓[0]</cwptext.13b1995f>
+  <cwptext.17fbc349>余剰を基地へ[0]</cwptext.17fbc349>
+  <cwptext.3e355cd7>完了：[0]</cwptext.3e355cd7>
+  <cwptext.4d1b086e>判断をお任せすること：[0]</cwptext.4d1b086e>
+  <cwptext.5494d9a1>基地の燃料 +[0]</cwptext.5494d9a1>
+  <cwptext.7cab6b59>空容器[0]個が補充棚待ち（基地に補充できる棚がない[1]）</cwptext.7cab6b59>
+  <cwptext.86aaa9ab>まだ不足：[0]</cwptext.86aaa9ab>
+  <cwptext.a1fd8f13>残っている仕事：[0]</cwptext.a1fd8f13>
+  <cwptext.a7e2c436>プレイヤーの依頼[0]件に対応中</cwptext.a7e2c436>
+  <cwptext.a8c7237a>購入の提案：[0]</cwptext.a8c7237a>
+  <cwptext.acbbd77c>使用済み燃料棒[0]本（分解箱に入れれば分解します：cwp_storage decon）</cwptext.acbbd77c>
+  <cwptext.d0d44f73>当直[0]</cwptext.d0d44f73>
+  <cwptext.d7c3eedc>プレイヤーへの届け物[0]回</cwptext.d7c3eedc>
+  <cwptext.dd2606f7>まだなし</cwptext.dd2606f7>
+  <cwptext.e46415ad>基地の酸素ボンベ +[0]</cwptext.e46415ad>
+  <cwptext.fbe83097>備蓄の補充[0]回</cwptext.fbe83097>
+  <!-- Logistics/Harbor/Harbor.Surplus.cs -->
+  <cwptext.490fb14a>キャビネットがほぼ満杯</cwptext.490fb14a>
+  <cwptext.f57c4076>余剰を基地へ：[0]×[1]</cwptext.f57c4076>
+  <!-- Logistics/Harbor/Harbor.Tidy.cs -->
+  <cwptext.05e6c0e4>基地の整頓：[0]</cwptext.05e6c0e4>
+  <!-- Logistics/HomeLoop/HomeJobs.cs -->
+  <cwptext.d491ec30>問題が発生中のため、基地の仕事は見合わせ</cwptext.d491ec30>
+  <!-- Logistics/HomeLoop/HomeLoop.cs -->
+  <cwptext.a571c092>基地の仕事</cwptext.a571c092>
+  <!-- Logistics/HomeLoop/SubWatch.Keep.cs -->
+  <cwptext.01ec01bd>艦の当直中（基地でプレイヤーが負傷、救助に行ける）</cwptext.01ec01bd>
+  <cwptext.c990fd71>艦の当直中</cwptext.c990fd71>
+  <!-- Logistics/HomeLoop/SubWatch.cs -->
+  <cwptext.1b9222b0>原子炉を見ている人が当直を兼ねる</cwptext.1b9222b0>
+  <cwptext.7e28caf0>働けるボットが[0]人未満</cwptext.7e28caf0>
+  <cwptext.e1f77bea>作業ボードに当直がない</cwptext.e1f77bea>
+  <!-- Logistics/Outfit/Outfit.Fit.cs -->
+  <cwptext.e3b032e0>医者</cwptext.e3b032e0>
+  <!-- Logistics/Outfit/Outfit.Log.cs -->
+  <cwptext.2e2135df>[0]に着替えました。前の物より良さそうです。</cwptext.2e2135df>
+  <!-- Logistics/Outfit/Outfit.cs -->
+  <cwptext.b3454a44>[0]に着替える</cwptext.b3454a44>
+  <!-- Logistics/Ownership/Ownership.Board.cs -->
+  <cwptext.b2d534f3>[0]へ持ち帰る：[1]</cwptext.b2d534f3>
+  <cwptext.b3babcdc>[0]は[1]の物なので、返してきます。</cwptext.b3babcdc>
+  <cwptext.eb5e842f>艦に手の空いた人がいない</cwptext.eb5e842f>
+  <!-- Logistics/PowerWiring/AIObjectiveWireUp.cs -->
+  <cwptext.2d186320>パネル用の工具がない</cwptext.2d186320>
+  <cwptext.be4dcecb>使える電線がない</cwptext.be4dcecb>
+  <!-- Logistics/PowerWiring/PowerWiring.Connect.cs -->
+  <cwptext.32beb880>手が滑って感電したため、ひとまず中止</cwptext.32beb880>
+  <cwptext.869b0e28>配電盤が別の物に変わり、そこまで行けない</cwptext.869b0e28>
+  <cwptext.a9013a74>電線がつながらない</cwptext.a9013a74>
+  <cwptext.db52b3b3>手元の電線がもう使えない</cwptext.db52b3b3>
+  <!-- Logistics/PowerWiring/PowerWiring.Judge.cs -->
+  <cwptext.fd7688cf>（電源は最大[0]、使用中[1]、必要[2] kW）</cwptext.fd7688cf>
+  <!-- Logistics/PowerWiring/PowerWiring.cs -->
+  <cwptext.0919bcd2>今は配線しない（オフ、離れている、警報、呼び戻し）</cwptext.0919bcd2>
+  <cwptext.0b75b56f>配線→[0]</cwptext.0b75b56f>
+  <cwptext.16878e98>[0]にまだ電気が来ていません：[1]</cwptext.16878e98>
+  <cwptext.1a43e7bf>配線できる人を待っています</cwptext.1a43e7bf>
+  <cwptext.389f888c>何度か試したがうまくいかない</cwptext.389f888c>
+  <cwptext.a92577cb>配線しに向かっています</cwptext.a92577cb>
+  <cwptext.b84a17af>[0]の配線</cwptext.b84a17af>
+  <cwptext.b98e174b>[0]に電気が来ていません：[1]。自分で配線してください</cwptext.b98e174b>
+  <!-- Logistics/Purchase/Purchase.cs -->
+  <cwptext.3c30775f>買う補給品[0]種類、合計[1]マルク：!buy で確定、!skip で見送り</cwptext.3c30775f>
+  <!-- Logistics/Recharge/Recharge.Board.cs -->
+  <cwptext.166d5622>バッテリー交換：[0]の[1]</cwptext.166d5622>
+  <cwptext.407808ec>他の人が持っている</cwptext.407808ec>
+  <cwptext.90fd5bf9>交換が必要な予備のスキャナーがない</cwptext.90fd5bf9>
+  <cwptext.aa550117>バッテリー交換：[0]</cwptext.aa550117>
+  <cwptext.c8e02f36>予備のスキャナーのバッテリー交換</cwptext.c8e02f36>
+  <cwptext.df8ecdcf>手がふさがっているか、基地にいない</cwptext.df8ecdcf>
+  <!-- Logistics/Recharge/Recharge.Start.cs -->
+  <cwptext.1fac34b5>[0]の[1]が残りわずかなので、交換します。</cwptext.1fac34b5>
+  <cwptext.3d187b1e>バッテリー交換</cwptext.3d187b1e>
+  <cwptext.7daaedf1>酸素</cwptext.7daaedf1>
+  <cwptext.b510b809>充電済みのバッテリー</cwptext.b510b809>
+  <!-- Logistics/Refuel/Refuel.AirWarn.cs -->
+  <cwptext.12464a7e>基地の[0]の酸素が残り[1]%で、基地に酸素の供給源がありません。全員、艦に戻るかマスクを着けてください！</cwptext.12464a7e>
+  <cwptext.1717771c>基地の[0]の酸素が残り[1]%です。この部屋には酸素の供給源がなく、隣の空気だけが頼りです。全員、艦に戻るかマスクを着けてください！</cwptext.1717771c>
+  <cwptext.678d895e>基地の[0]の酸素が残り[1]%です（[2][3]）。供給が追いつきません。全員、艦に戻るかマスクを着けてください！</cwptext.678d895e>
+  <cwptext.755dd347>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベももうありません。全員、艦に戻るかマスクを着けてください！</cwptext.755dd347>
+  <cwptext.78fe6059>残り[0]%</cwptext.78fe6059>
+  <cwptext.83153d72>基地の[0]の酸素が残り[1]%です（[2][3]）。酸素ボンベを交換してきます！</cwptext.83153d72>
+  <cwptext.af9e8645>空</cwptext.af9e8645>
+  <cwptext.b25be40a>基地の[0]の酸素が残り[1]%です（[2][3]）。基地の機器には触らない設定です。全員、艦に戻るかマスクを着けてください！</cwptext.b25be40a>
+  <cwptext.dc38e990>基地の[0]の酸素が残り[1]%です（[2][3]）。ボンベを交換できる人がいません。誰かを向かわせるか指示を解除し、全員、艦に戻るかマスクを着けてください！</cwptext.dc38e990>
+  <cwptext.ebb53925>など[0]部屋</cwptext.ebb53925>
+  <!-- Logistics/Refuel/Refuel.Arrival.cs -->
+  <cwptext.117e3719>予備</cwptext.117e3719>
+  <cwptext.2a34c720>基地の予備</cwptext.2a34c720>
+  <cwptext.2fbb1f42>基地[0]：[1][2]。</cwptext.2fbb1f42>
+  <cwptext.3fad7e88>、次に戻るまでもちません、[0]</cwptext.3fad7e88>
+  <cwptext.48fd3a26>基地の修理待ち（出港には影響なし）：[0][1]</cwptext.48fd3a26>
+  <cwptext.5d96d3dc>（[0]必要）</cwptext.5d96d3dc>
+  <cwptext.67efb81f>艦に足りないが基地にある物：[0]（必要なら自分で運んでください。ボットは基地の物を艦に運びません）</cwptext.67efb81f>
+  <cwptext.9ad05d83>[0] [1]個[2]</cwptext.9ad05d83>
+  <cwptext.b93b9938>（[0]個残す）</cwptext.b93b9938>
+  <cwptext.e96ff1c2>燃料が必要な機器はない</cwptext.e96ff1c2>
+  <cwptext.f8e964b6>自分たちの基地[0]：[1]｜[2][3]</cwptext.f8e964b6>
+  <!-- Logistics/Refuel/Refuel.Board.cs -->
+  <cwptext.1c4fc69c>潜水装備の着替え中</cwptext.1c4fc69c>
+  <cwptext.58b8a3c2>入れられる物がない</cwptext.58b8a3c2>
+  <cwptext.7d541549>予備が手に入らない</cwptext.7d541549>
+  <cwptext.9a2dc3b6>この機械は使えない</cwptext.9a2dc3b6>
+  <cwptext.cf2b9c8d>他の人が交換中</cwptext.cf2b9c8d>
+  <cwptext.f0c44bf3>[0]の燃料交換：[1]</cwptext.f0c44bf3>
+  <!-- Logistics/Refuel/Refuel.Home.cs -->
+  <cwptext.c33364df>出発前の補充</cwptext.c33364df>
+  <!-- Logistics/Refuel/Refuel.Jobs.cs -->
+  <cwptext.069aa4cf>違う物（[0]）が入っている</cwptext.069aa4cf>
+  <cwptext.0819d900>全員、艦に戻るかマスクを着けてください！</cwptext.0819d900>
+  <cwptext.0974e5f7>全員マスクを着けてください！</cwptext.0974e5f7>
+  <cwptext.1b0476f1>基地と艦内</cwptext.1b0476f1>
+  <cwptext.43abd264>補充</cwptext.43abd264>
+  <cwptext.60c8ef2e>[0]の[1]を先に満タンにします。次に戻るまでもたせるためです。</cwptext.60c8ef2e>
+  <cwptext.63498391>[0]の[1][2]。全員が指示を実行中か手が離せず、酸素ボンベを交換できる人がいません！誰かを向かわせるか、指示を解除してください。</cwptext.63498391>
+  <cwptext.910ae7b2>[0]の[1]がなくなりかけています。[2]を交換してきます。</cwptext.910ae7b2>
+  <cwptext.920bde02>[0]の[1][2]。艦がドッキングしておらず、基地にボンベを交換できる人がいません！自分で交換するか、マスクを着けてください。</cwptext.920bde02>
+  <cwptext.935fae45>[0]の[1][2]。[3]に交換できる酸素ボンベがありません。[4]</cwptext.935fae45>
+  <cwptext.ac120fb6>残り[0]%[1]</cwptext.ac120fb6>
+  <cwptext.bdece4c5>[0]を使い切った（0%）</cwptext.bdece4c5>
+  <cwptext.c0a50f38>（約[0]秒）</cwptext.c0a50f38>
+  <!-- Logistics/Refuel/Refuel.Machines.cs -->
+  <cwptext.7a99f22b>燃焼していない</cwptext.7a99f22b>
+  <cwptext.901545dd>消費量は未計測</cwptext.901545dd>
+  <cwptext.fd45fb90>約[0]分</cwptext.fd45fb90>
+  <!-- Logistics/Salvage/WreckSalvage.Jobs.cs -->
+  <cwptext.2854505d>バニラでは持ち出せない</cwptext.2854505d>
+  <cwptext.58fd6811>重い潜水服は水中を運ぶ必要がある（バニラでは諦める）</cwptext.58fd6811>
+  <cwptext.6c6d35c4>回収：[0]</cwptext.6c6d35c4>
+  <cwptext.80c48b8a>艦に置き場所がない</cwptext.80c48b8a>
+  <cwptext.b43faf73>持ちきれない</cwptext.b43faf73>
+  <cwptext.d24129e9>確実な道がない</cwptext.d24129e9>
+  <cwptext.d2d7ee1a>私たちの艦にない</cwptext.d2d7ee1a>
+  <!-- Logistics/Salvage/WreckSalvage.Offers.cs -->
+  <cwptext.ab8ea1a3>回収：[0][1]</cwptext.ab8ea1a3>
+  <!-- Logistics/Salvage/WreckSalvage.Sites.cs -->
+  <cwptext.d340a6a8>途中で[0]を通る</cwptext.d340a6a8>
+  <!-- Logistics/Salvage/WreckSalvage.cs -->
+  <cwptext.a5102484>武器</cwptext.a5102484>
+  <!-- Logistics/Stock/PurchaseList.cs -->
+  <cwptext.06c114e7>[0]（[1]マルク、在庫[2]）</cwptext.06c114e7>
+  <cwptext.377aa6fb>[0]（価格不明）</cwptext.377aa6fb>
+  <!-- Logistics/Stock/StockLedger.Crafts.cs -->
+  <cwptext.0c1afbcd>作り方を知らないか、スキル不足</cwptext.0c1afbcd>
+  <cwptext.ae140a1f>組立機が部屋の中にない</cwptext.ae140a1f>
+  <cwptext.b3fbcf7e>[0]の補充：[1]で[2]を製作</cwptext.b3fbcf7e>
+  <cwptext.f828f3f9>[0]の製作</cwptext.f828f3f9>
+  <!-- Logistics/Stock/StockLedger.Extra.cs -->
+  <cwptext.04aae31c>[0]の弾薬</cwptext.04aae31c>
+  <cwptext.55a4fc3f>O-血液パック（取り置き）</cwptext.55a4fc3f>
+  <cwptext.8bfce816>血液パック</cwptext.8bfce816>
+  <cwptext.a4861fcd>バッテリーの充電量</cwptext.a4861fcd>
+  <cwptext.bb26139e>収納スペース</cwptext.bb26139e>
+  <cwptext.d903c3bd>収納スペース（[0]）</cwptext.d903c3bd>
+  <!-- Logistics/Stock/StockLedger.Jobs.cs -->
+  <cwptext.566469a4>[0]の補充：[1]を片付ける</cwptext.566469a4>
+  <cwptext.693ab13a>備蓄→[0]</cwptext.693ab13a>
+  <cwptext.a9af8a6f>もう片付いている</cwptext.a9af8a6f>
+  <cwptext.bfe0d280>手術か引き継ぎに必要</cwptext.bfe0d280>
+  <!-- Logistics/Stock/StockLedger.Needs.cs -->
+  <cwptext.0075e976>医療担当が自分で作れる</cwptext.0075e976>
+  <cwptext.138f4df5>空[0]個、[1]に空きあり</cwptext.138f4df5>
+  <cwptext.1854e1b1>余剰は売却用キャビネットへ</cwptext.1854e1b1>
+  <cwptext.1fcbe644>充電の仕事[0]件</cwptext.1fcbe644>
+  <cwptext.21be1022>散らばった物[0]個</cwptext.21be1022>
+  <cwptext.31eb0122>充電できない（原子炉に余力がない、過負荷、プレイヤーが変更したばかり、または powerfeed がオフ）</cwptext.31eb0122>
+  <cwptext.41162254>血液バンクが自分で採血（不足分は出港準備の報告に出る）</cwptext.41162254>
+  <cwptext.4c510901>手術用品（報告のみ）：購入を提案</cwptext.4c510901>
+  <cwptext.540b5f59>艦の余り[0]個を基地へ運ぶ</cwptext.540b5f59>
+  <cwptext.572f2135>挙げた補充方法は、今はどれもできない</cwptext.572f2135>
+  <cwptext.58bb723f>分解箱に[0]個</cwptext.58bb723f>
+  <cwptext.64020ab0>散らばった物[0]個（手術か引き継ぎに必要、後で片付ける）</cwptext.64020ab0>
+  <cwptext.7760ae76>補充できる人がいない</cwptext.7760ae76>
+  <cwptext.82f5790a>医療担当には作れない：購入を提案</cwptext.82f5790a>
+  <cwptext.8741c149>[0]個分の材料あり</cwptext.8741c149>
+  <cwptext.96591e40>収納が満杯：余剰を売るか分解（[CWP 收納] を参照）</cwptext.96591e40>
+  <cwptext.994efa47>艦内では補充も製作もできない：購入を提案</cwptext.994efa47>
+  <cwptext.a1a2c121>弾薬の備蓄が装填</cwptext.a1a2c121>
+  <cwptext.a3ad3167>予定どおり基地で製作</cwptext.a3ad3167>
+  <cwptext.a9908520>散らばった物[0]個、基地から[1]個取れる</cwptext.a9908520>
+  <cwptext.bc9f8b09>基地にいる間に余剰を基地へ運ぶ</cwptext.bc9f8b09>
+  <!-- Logistics/Stock/SurgicalStock.cs -->
+  <cwptext.d9c55dad>[0]（手術台）</cwptext.d9c55dad>
+  <!-- Logistics/Storage/FloorSweep.Board.cs -->
+  <cwptext.5532c042>[0]の中の[1]を片付けます。</cwptext.5532c042>
+  <cwptext.61a0bdf3>片付け：[0]</cwptext.61a0bdf3>
+  <cwptext.e895596c>床に[0]があるので、片付けます。</cwptext.e895596c>
+  <!-- Logistics/Storage/FloorSweep.cs -->
+  <cwptext.2d6a45fb>[0]をどける</cwptext.2d6a45fb>
+  <cwptext.61c69384>[0]が道をふさいでいるので、先にどけます。</cwptext.61c69384>
+  <!-- Logistics/Storage/Storage.Board.cs -->
+  <cwptext.0523fd31>売却用：[0]</cwptext.0523fd31>
+  <cwptext.0b104f99>ポケットがいっぱい</cwptext.0b104f99>
+  <cwptext.80122064>売却用</cwptext.80122064>
+  <cwptext.8564807c>[0]を集める</cwptext.8564807c>
+  <cwptext.8b1132fa>この拠点にない</cwptext.8b1132fa>
+  <cwptext.92e347ac>元の場所へ</cwptext.92e347ac>
+  <cwptext.b4dfaa09>このキャビネットを開けられない</cwptext.b4dfaa09>
+  <cwptext.c141b09a>集約</cwptext.c141b09a>
+  <cwptext.cd4d865a>[0]を元の場所へ</cwptext.cd4d865a>
+  <cwptext.fcc3d3b2>[0]を売却用へ</cwptext.fcc3d3b2>
+  <!-- Logistics/Storage/Storage.Choosing.cs -->
+  <cwptext.0acf570b>未分類</cwptext.0acf570b>
+  <cwptext.f1008ce8>CWPが管理するボットではない</cwptext.f1008ce8>
+  <!-- Logistics/Storage/Storage.Cold.cs -->
+  <cwptext.9fb65e81>冷蔵保管</cwptext.9fb65e81>
+  <!-- Logistics/Storage/Storage.Map.cs -->
+  <cwptext.2334c0d9>[0]の隣（[1] m）</cwptext.2334c0d9>
+  <cwptext.2d1f575d>部屋：[0]</cwptext.2d1f575d>
+  <cwptext.dd64b779>[0]の近く（[1] m）</cwptext.dd64b779>
+  <cwptext.e6a0e77a>海に通じるドア</cwptext.e6a0e77a>
+  <cwptext.f53f471a>同じ部屋に[0]</cwptext.f53f471a>
+  <!-- Logistics/Storage/Storage.Reshelving.cs -->
+  <cwptext.0f4a7aff>[0]を同じキャビネットにまとめます。</cwptext.0f4a7aff>
+  <cwptext.34bae664>[0]がなくなりかけているので、[1]に回します。</cwptext.34bae664>
+  <cwptext.a499dc25>[0]の場所が違うので、[1]に戻します。</cwptext.a499dc25>
+  <!-- Logistics/Storage/Storage.Room.cs -->
+  <cwptext.361396cb>一部を売るか分解するのがおすすめ（cwp_storage sale &lt;キャビネットID&gt; で売却用、cwp_storage decon &lt;キャビネットID&gt; で分解箱を指定）</cwptext.361396cb>
+  <cwptext.6075500c>、分解する物は分解箱へ</cwptext.6075500c>
+  <cwptext.944c465c>売れる余剰を売却用キャビネット#[0]へ移す（cwp_storage sale #[1]）[2]</cwptext.944c465c>
+  <!-- Logistics/Storage/Storage.cs -->
+  <cwptext.133f1e4f>作業台</cwptext.133f1e4f>
+  <cwptext.1cfa0b34>エアロック</cwptext.1cfa0b34>
+  <cwptext.60972fe7>技工区画</cwptext.60972fe7>
+  <cwptext.b05f589a>武器庫</cwptext.b05f589a>
+  <cwptext.b179d53e>貨物室</cwptext.b179d53e>
+  <cwptext.c767267c>医務区画</cwptext.c767267c>
+  <cwptext.d12376e7>司令室</cwptext.d12376e7>
+  <!-- Logistics/Storage/Tidy.Board.cs -->
+  <cwptext.19602098>本人専用</cwptext.19602098>
+  <cwptext.5842c5fd>ポケットの整理</cwptext.5842c5fd>
+  <!-- Logistics/Storage/Tidy.Trips.cs -->
+  <cwptext.6216f601>[0]を[1]に片付けます。</cwptext.6216f601>
+  <cwptext.c26a2c91>使わない[0]を下ろします。</cwptext.c26a2c91>
+  <!-- Logistics/Storage/Tidy.cs -->
+  <cwptext.61b7b8d8>バッグがいっぱいなので、[0]は後にします。</cwptext.61b7b8d8>
+  <!-- Logistics/Upkeep/Upkeep.Board.cs -->
+  <cwptext.63c5a03c>整備：[0]</cwptext.63c5a03c>
+  <!-- Logistics/Upkeep/Upkeep.Home.cs -->
+  <cwptext.973da20e>基地の補充</cwptext.973da20e>
+  <cwptext.a3d61201>整備</cwptext.a3d61201>
+  <!-- Logistics/Upkeep/Upkeep.Overhaul.cs -->
+  <cwptext.1616646a>その船まで行けない</cwptext.1616646a>
+  <cwptext.5385499a>指示を受けているか、手が離せない</cwptext.5385499a>
+  <cwptext.8f88731a>ボットではない</cwptext.8f88731a>
+  <cwptext.a9d58564>指示を受けた</cwptext.a9d58564>
+  <cwptext.e6d571f7>バニラではこの人に修理できない（使用不可、または部屋に火災か敵）</cwptext.e6d571f7>
+  <!-- Logistics/Upkeep/Upkeep.Round.cs -->
+  <cwptext.10ee3db9>完了</cwptext.10ee3db9>
+  <cwptext.484c70dd>中断（[0]）</cwptext.484c70dd>
+  <!-- Logistics/Upkeep/Upkeep.RoundJobs.cs -->
+  <cwptext.0be254f1>手が離せないか、手に入らない</cwptext.0be254f1>
+  <cwptext.150ffde2>基地の[0]が足りないので、艦から持って行きます。</cwptext.150ffde2>
+  <cwptext.27a2d837>見回り担当だけ</cwptext.27a2d837>
+  <cwptext.281b9bda>保守の見回り</cwptext.281b9bda>
+  <cwptext.30a50ae9>基地へ補充：[0]</cwptext.30a50ae9>
+  <cwptext.a95183cb>見回り担当ではないか、手が離せない</cwptext.a95183cb>
+  <cwptext.b6c4639f>基地へ補充→[0]</cwptext.b6c4639f>
+  <!-- Logistics/Upkeep/Upkeep.Rules.cs -->
+  <cwptext.153f0974>スキル不足（成功率[0]）</cwptext.153f0974>
+  <cwptext.893811cd>基地にいないか、働けない</cwptext.893811cd>
+  <cwptext.bdcf9a33>仕事リストに保守がない</cwptext.bdcf9a33>
+  <cwptext.ee458df7>もっと重要な仕事をしている</cwptext.ee458df7>
+  <!-- Logistics/Upkeep/Upkeep.cs -->
+  <cwptext.244a2d6d>保守で艦の余りを運びます</cwptext.244a2d6d>
+  <cwptext.dcb6f5ff>出港前に艦から少し運んでください（&lt;Upkeep restock&gt; がオフ）</cwptext.dcb6f5ff>
+  <!-- Medical/Briefing/MedBrief.Deaths.cs -->
+  <cwptext.4e906102>医療報告：[0]が死亡[1][2]。最後の状態：[3]</cwptext.4e906102>
+  <cwptext.9ca2bb5c>。任務「[0]」の救助対象</cwptext.9ca2bb5c>
+  <cwptext.f03ed890>医療報告：[0][1]が死亡[2]。最後の状態：[3]。最後の1分間：[4][5]</cwptext.f03ed890>
+  <!-- Medical/Briefing/MedBrief.Exam.cs -->
+  <cwptext.b79a341b>診断：[0] [1]。</cwptext.b79a341b>
+  <!-- Medical/Briefing/MedBrief.cs -->
+  <cwptext.0fa9a14e>[0]が不足（[1]に必要）：[2]。</cwptext.0fa9a14e>
+  <cwptext.123263d1>医療報告：重症の人はいません。</cwptext.123263d1>
+  <cwptext.17de54a1>ダウン中（活力[0]%）</cwptext.17de54a1>
+  <cwptext.333db31d>活力[0]%、[1]</cwptext.333db31d>
+  <cwptext.58555966>艦内に[0]がありません（[1]に必要、最低[2]個）：[3]。</cwptext.58555966>
+  <cwptext.6b601833>[0]のそば</cwptext.6b601833>
+  <cwptext.be61b5af>医療報告：</cwptext.be61b5af>
+  <cwptext.d574d596>これらの症状に使える薬が今はありません。[0]で待機し、薬が届き次第治療します。</cwptext.d574d596>
+  <cwptext.e98b75e6>（続き）</cwptext.e98b75e6>
+  <cwptext.f2462825>、ほかに[0]人も診察が必要</cwptext.f2462825>
+  <cwptext.fbd96988>[0]の[1]のそば</cwptext.fbd96988>
+  <!-- Medical/BuddyAid/AIObjectiveBuddyAir.cs -->
+  <cwptext.63bae760>[0]、[1]です。早く着けてください！</cwptext.63bae760>
+  <cwptext.c52884c7>[0]、動かないで。[1]を着けます。</cwptext.c52884c7>
+  <cwptext.cda7e763>[0]が手に入らない</cwptext.cda7e763>
+  <cwptext.ed6ed99a>[0]のところまで行けない</cwptext.ed6ed99a>
+  <!-- Medical/BuddyAid/BuddyAid.Board.cs -->
+  <cwptext.4f387125>[0]を届ける@[1]</cwptext.4f387125>
+  <cwptext.570f069c>遠すぎる</cwptext.570f069c>
+  <cwptext.6930ebb4>使える装備がない</cwptext.6930ebb4>
+  <cwptext.a7165636>使える[0]がない</cwptext.a7165636>
+  <cwptext.ff5b207f>つながっている船にいない</cwptext.ff5b207f>
+  <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
+  <cwptext.1072cf25>このドアは切れない</cwptext.1072cf25>
+  <cwptext.26c347f6>反対側に行けない</cwptext.26c347f6>
+  <cwptext.4fe810af>代わりにドアを開ける</cwptext.4fe810af>
+  <cwptext.7dc41753>ドアを切る</cwptext.7dc41753>
+  <cwptext.b5b0a3b8>切断する工具がない</cwptext.b5b0a3b8>
+  <cwptext.be16192e>[0]が反応しないので、[1]で切り開きます。後で修理が必要です！</cwptext.be16192e>
+  <cwptext.c3300a99>[0]、待っていてください。回り込んで[1]を開けます！</cwptext.c3300a99>
+  <cwptext.e51557e0>ドアは切らない</cwptext.e51557e0>
+  <!-- Medical/BuddyAid/BuddyAid.DragOut.cs -->
+  <cwptext.bedaca3c>[0]が[1]のそばに倒れています。先に引きずり出します！</cwptext.bedaca3c>
+  <!-- Medical/BuddyAid/BuddyAid.ToAir.cs -->
+  <cwptext.4335f675>近くに空気のある部屋はありません</cwptext.4335f675>
+  <cwptext.6901afab>急いで[0]へ（酸素[1]%、約[2] m）</cwptext.6901afab>
+  <cwptext.9458f984>[0]のいる場所に空気がありません。[1]まで引きずって行きます！</cwptext.9458f984>
+  <cwptext.b0d76330>急いで艦に戻る</cwptext.b0d76330>
+  <cwptext.eb62a13d>[0]、[1]に空気がありません（[2]%）！[3]か、マスクを着けてください！</cwptext.eb62a13d>
+  <!-- Medical/Casualty/Casualty.Board.cs -->
+  <cwptext.3ad983bc>もう医者は必要ない</cwptext.3ad983bc>
+  <cwptext.73a73c55>受診[0]</cwptext.73a73c55>
+  <!-- Medical/Casualty/Casualty.Feed.cs -->
+  <cwptext.854fa221>患者がいなくなった</cwptext.854fa221>
+  <!-- Medical/Casualty/Casualty.cs -->
+  <cwptext.0c4f8d1f>今は艦内で治療できない（[0]）→ 軽い仕事に戻り（操舵、砲台、ダメージコントロールはなし）、薬が入ったら医者のところへ戻る</cwptext.0c4f8d1f>
+  <cwptext.295c6c4f>体の具合がひどくおかしいです（[0]）。いったん下がって[1]に診てもらいます！</cwptext.295c6c4f>
+  <cwptext.3bdeeeba>体の具合がひどくおかしいです（[0]）。いったん下がります！</cwptext.3bdeeeba>
+  <cwptext.4dc3bb97>今は医者のところに使える薬がありません。軽い仕事をしているので、薬が入ったら呼んでください。</cwptext.4dc3bb97>
+  <cwptext.4f34f0fd>容体が安定（活力[0]%、[1]が残るが自然には悪化しない）→ 仕事に戻る</cwptext.4f34f0fd>
+  <cwptext.559804cb>重傷です。いったん下がって[0]に手当てしてもらいます！</cwptext.559804cb>
+  <cwptext.67bfa871>容体が安定（活力[0]%）→ 仕事に戻る</cwptext.67bfa871>
+  <cwptext.d9e23188>重傷です。いったん下がります！</cwptext.d9e23188>
+  <!-- Medical/Derivation/Derivation.Rules.cs -->
+  <cwptext.0c4a48d3>プログラムで判断できない条件でだけ効く</cwptext.0c4a48d3>
+  <cwptext.37e5a1d4>爆発物</cwptext.37e5a1d4>
+  <cwptext.37eee4eb>Neurotraumaがコードで処理するアイテムのため、定義から効果がわからない</cwptext.37eee4eb>
+  <cwptext.3ba7c1ef>医療用品ではない（medical、chem、syringeタグがなく、医療の分類でもない：食べ物、植物、種）</cwptext.3ba7c1ef>
+  <cwptext.415f152e>健康画面で使えない（ボットは健康画面で使える物だけで治療する）</cwptext.415f152e>
+  <cwptext.45dabae1>アイテム自体の状態を変えるだけで、人には効果がない</cwptext.45dabae1>
+  <cwptext.4a77bf00>乗組員に起こりうる症状を何も減らさない</cwptext.4a77bf00>
+  <cwptext.4fe23a2f>アイテム自体の効果から推定</cwptext.4fe23a2f>
+  <cwptext.6cfa40d5>自然に消えない状態が残る（[0]）</cwptext.6cfa40d5>
+  <cwptext.8416e926>使った本人にだけ効く（患者には効果がない）</cwptext.8416e926>
+  <cwptext.850b0335>副作用が、治す症状と同じかそれ以上</cwptext.850b0335>
+  <cwptext.98514f8c>毒物の指定あり</cwptext.98514f8c>
+  <cwptext.b4541c73>主に強化用（興奮剤など）で、治療用ではない</cwptext.b4541c73>
+  <cwptext.f6e5e6bc>何かを装填しないと効果がない</cwptext.f6e5e6bc>
+  <cwptext.fe8d71d1>複数のスキルが必要（バニラの判定は平均なので、1つのスキルでは成功を保証できず、失敗すると害がある）</cwptext.fe8d71d1>
+  <!-- Medical/Efficacy/DoseLog.Watch.cs -->
+  <cwptext.9d1b5bcc>心停止</cwptext.9d1b5bcc>
+  <!-- Medical/Efficacy/DoseLog.cs -->
+  <cwptext.abcdf7e0>頭</cwptext.abcdf7e0>
+  <!-- Medical/FirstAid/FirstAidRules.Held.cs -->
+  <cwptext.0972c447>[0]、そのままつかんでいて大丈夫です。[1]の応急処置をします。床に寝かせてもらえると、やりやすいです。</cwptext.0972c447>
+  <!-- Medical/FirstAid/FirstAidRules.Opiates.cs -->
+  <cwptext.5ce36156>アヘン過剰摂取[0]%</cwptext.5ce36156>
+  <cwptext.fb34ff2a>呼吸停止</cwptext.fb34ff2a>
+  <!-- Medical/FirstAid/Passengers.Care.cs -->
+  <cwptext.4b40fed0>[0][1]に新しい症状があります：[2]。[3]</cwptext.4b40fed0>
+  <cwptext.56d78ecb>治療の必要な症状なし</cwptext.56d78ecb>
+  <cwptext.91f4ef54>[0][1]を診ました（活力[2]%）：[3]。[4][5][6]</cwptext.91f4ef54>
+  <cwptext.9adfc392>このままでは約[0]秒以内に命が危険です。</cwptext.9adfc392>
+  <cwptext.ef951750>すぐに救命を始めます。</cwptext.ef951750>
+  <cwptext.f21bb872>、次に[0]</cwptext.f21bb872>
+  <cwptext.f7c38289>[0][1]で治療、艦内に[2]個</cwptext.f7c38289>
+  <cwptext.fff5db6e>危険でない間は、艦に余っている薬だけを使います（各[0]個は乗組員用）。危険になれば全力で救命します。</cwptext.fff5db6e>
+  <!-- Medical/FirstAid/Passengers.cs -->
+  <cwptext.1783152e>[0][1]が負傷しています。手当てしてきます。</cwptext.1783152e>
+  <!-- Medical/FirstAid/Patients.Appraise.cs -->
+  <cwptext.3c248358>医療の仕事ではない</cwptext.3c248358>
+  <cwptext.d2ba9a06>医者は患者のために残す</cwptext.d2ba9a06>
+  <!-- Medical/FirstAid/Patients.Kinds.cs -->
+  <cwptext.b5056c59>患者ではない</cwptext.b5056c59>
+  <!-- Medical/FirstAid/Patients.Offers.cs -->
+  <cwptext.63506d46>処置済み</cwptext.63506d46>
+  <cwptext.778e6fa3>死亡</cwptext.778e6fa3>
+  <cwptext.d6bb4b7b>いなくなった</cwptext.d6bb4b7b>
+  <!-- Medical/FirstAid/Patients.Publish.cs -->
+  <cwptext.9776cc72>[0]の手当て</cwptext.9776cc72>
+  <!-- Medical/FirstAid/RearAid.cs -->
+  <cwptext.1ad8b651>[0]が迫っています。いったん下がって、後で[1]を助けに行きます！</cwptext.1ad8b651>
+  <cwptext.643bf9dd>援護してください、[0]の治療に行きます！</cwptext.643bf9dd>
+  <!-- Medical/FirstAid/RescueGate.Missing.cs -->
+  <cwptext.27182cae>製作機か分解機の取り出し口の中</cwptext.27182cae>
+  <cwptext.4c341592>艦内</cwptext.4c341592>
+  <cwptext.58819df8>[0]に合う血液パックがない</cwptext.58819df8>
+  <cwptext.60d3b12e>MOD対応の情報：ボットはこの使い方をしない</cwptext.60d3b12e>
+  <cwptext.6d559a52>ドッキングの反対側にあり、運搬中</cwptext.6d559a52>
+  <cwptext.78050e03>基地の物</cwptext.78050e03>
+  <cwptext.7d566c19>手持ちにも艦内の手の届く所にも使える物がない：[0]</cwptext.7d566c19>
+  <cwptext.7db2c39f>この症状には効かない</cwptext.7db2c39f>
+  <cwptext.c43630a6>血液型が未検査でO-しか使えないが、艦内で手に入らない</cwptext.c43630a6>
+  <cwptext.c448fcf3>危険な物のそばに落ちている</cwptext.c448fcf3>
+  <cwptext.d3019fae>治療法が不明[0]</cwptext.d3019fae>
+  <cwptext.d7f4829c>このラウンドで効果なしと判明</cwptext.d7f4829c>
+  <cwptext.daed7069>危険な人のために取り置き</cwptext.daed7069>
+  <cwptext.e90e747f>艦の物で、基地では使わない</cwptext.e90e747f>
+  <cwptext.ee812e5e>他の人</cwptext.ee812e5e>
+  <cwptext.f6889054>ドッキングの反対側</cwptext.f6889054>
+  <cwptext.fe50e41f>今は使い道がない</cwptext.fe50e41f>
+  <!-- Medical/FirstAid/Resuscitation.Across.cs -->
+  <cwptext.154cd727>救命用品</cwptext.154cd727>
+  <cwptext.299e0f83>[0]（[1]の救命用）</cwptext.299e0f83>
+  <cwptext.95f2c9a1>自分で取りに行っている</cwptext.95f2c9a1>
+  <cwptext.e8e7d86b>救助を[0]に交代</cwptext.e8e7d86b>
+  <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
+  <cwptext.422db601>心肺蘇生[0]秒（[1]）</cwptext.422db601>
+  <cwptext.95692d2a>誰も処置していない</cwptext.95692d2a>
+  <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
+  <cwptext.1550fcac>今回は人を生きて連れ帰る必要があります。救助に出るときは[0]を持ち、見つけたらまずその場で心肺蘇生、止血、輸血をして、それから艦まで引きずってください。[1]</cwptext.1550fcac>
+  <cwptext.29f670a6>艦内に[0]があります。</cwptext.29f670a6>
+  <cwptext.6df97ce4>艦内に[0]がありません。</cwptext.6df97ce4>
+  <cwptext.a79a129c>応急処置用品</cwptext.a79a129c>
+  <cwptext.c0c92eaf>[0]、救助に出るなら[1]を持って行ってください。見つけたらまずその場で処置し、それから引きずって戻ってください。[2]</cwptext.c0c92eaf>
+  <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
+  <cwptext.6c547cb1>の[0]</cwptext.6c547cb1>
+  <cwptext.7025698c>ボードの手伝いの仕事はバニラに任せる</cwptext.7025698c>
+  <cwptext.70ca8805>bringacross がオフ</cwptext.70ca8805>
+  <cwptext.7901a13c>もう心肺蘇生は必要ない</cwptext.7901a13c>
+  <cwptext.7bca3bc3>亡くなった</cwptext.7bca3bc3>
+  <cwptext.914e6256>仲間の持ち物</cwptext.914e6256>
+  <cwptext.a3a093fc>ドッキング解除</cwptext.a3a093fc>
+  <cwptext.bed353a4>手伝い：[0]を[1]に届ける（[2]）</cwptext.bed353a4>
+  <cwptext.eb19f5be>[0]に必要な物はドッキングの反対側にある</cwptext.eb19f5be>
+  <cwptext.ebd08819>心肺蘇生の運び役がオフ</cwptext.ebd08819>
+  <cwptext.f686f121>救助者が離れた</cwptext.f686f121>
+  <cwptext.f84d2b72>もう届ける必要がない</cwptext.f84d2b72>
+  <cwptext.fd21b549>[0]が心肺蘇生中</cwptext.fd21b549>
+  <cwptext.ff2fcade>受け取った</cwptext.ff2fcade>
+  <cwptext.ff7afb3e>手の届く救命用品がない</cwptext.ff7afb3e>
+  <!-- Medical/FirstAid/Resuscitation.Watch.cs -->
+  <cwptext.173faa69>[0]が患者をつかんでいる</cwptext.173faa69>
+  <cwptext.1bf7aa4d>[0]がそばにいない</cwptext.1bf7aa4d>
+  <cwptext.1e016061>（[0][1]）</cwptext.1e016061>
+  <cwptext.4c806a9b>[0]が[1]個ある[2]</cwptext.4c806a9b>
+  <cwptext.53017d2c>手持ちにも艦内の手の届く所にも使える物がない</cwptext.53017d2c>
+  <cwptext.5e5e968e>心肺蘇生が設定でオフ（&lt;Resuscitation cpr&gt;）</cwptext.5e5e968e>
+  <cwptext.73337b27>[0]は艦内に[1]個あるが、手が届かない</cwptext.73337b27>
+  <cwptext.7f2c3661>患者にはまだ意識がある</cwptext.7f2c3661>
+  <cwptext.8af77fd3>[0]は残り[1]個だけ[2]</cwptext.8af77fd3>
+  <cwptext.8c5d8361>ここには空気がなく、心肺蘇生は効かない</cwptext.8c5d8361>
+  <cwptext.8ebf8d6c>まず心肺蘇生をします</cwptext.8ebf8d6c>
+  <cwptext.947c8b4e>使える物があるのに使っていない（最後に使った物：[0]）</cwptext.947c8b4e>
+  <cwptext.98fcee56>艦内に[0]がない</cwptext.98fcee56>
+  <cwptext.bb96e1a3>心肺蘇生なし：[0]</cwptext.bb96e1a3>
+  <cwptext.c5620e5f>使える物がない</cwptext.c5620e5f>
+  <cwptext.d3205f02>まずここで持ちこたえさせます</cwptext.d3205f02>
+  <cwptext.d38abeb8>[0]は私が持っている</cwptext.d38abeb8>
+  <cwptext.d3bc1dc6>最後に使ったのは[0]（救命用ではない）</cwptext.d3bc1dc6>
+  <cwptext.f126f983>心肺蘇生ができません（[0]）</cwptext.f126f983>
+  <!-- Medical/FirstAid/SelfAid.cs -->
+  <cwptext.a262fd61>酸素が切れそうです。[0]でしのぎます！</cwptext.a262fd61>
+  <cwptext.f0048a98>重傷です。[0]で自分を手当てします！</cwptext.f0048a98>
+  <!-- Medical/FirstAid/SelfCare.Board.cs -->
+  <cwptext.0eb1ed93>自分の傷の手当て中</cwptext.0eb1ed93>
+  <cwptext.1d67257a>[0]の自己治療（先に[1]）</cwptext.1d67257a>
+  <cwptext.220d18df>ダメージコントロールの仕事</cwptext.220d18df>
+  <!-- Medical/Knowledge/BloodTypes.Board.cs -->
+  <cwptext.31cbd224>[0]、血液型を調べさせてください。輸血のときに必要です。</cwptext.31cbd224>
+  <cwptext.ab3a6f5d>艦内にいないか、動けない</cwptext.ab3a6f5d>
+  <cwptext.bcd6c3fa>先に自分の血液型を調べます。</cwptext.bcd6c3fa>
+  <cwptext.f939326f>血液型検査：[0]</cwptext.f939326f>
+  <!-- Medical/Knowledge/BloodTypes.cs -->
+  <cwptext.3505cc92>不明</cwptext.3505cc92>
+  <!-- Medical/Knowledge/MedicalKnowledge.Assess.cs -->
+  <cwptext.14087ec4>[0]を超え、[1]はもう効かない[2]</cwptext.14087ec4>
+  <cwptext.294201b0>不足：[0]</cwptext.294201b0>
+  <cwptext.409d05a1>[0]は残り[1]個、危険な人のために取り置き</cwptext.409d05a1>
+  <cwptext.4646e56b>艦内に[0]×[1]があります。もたないときは、進行を止められます。</cwptext.4646e56b>
+  <cwptext.5fbbdde4>[0]があるため[1]は使えない</cwptext.5fbbdde4>
+  <cwptext.6750f56c>、手術が必要</cwptext.6750f56c>
+  <cwptext.a12ff663>[0]に手が届かない</cwptext.a12ff663>
+  <cwptext.a2921618>応急処置済み、後で[0]が必要</cwptext.a2921618>
+  <cwptext.f16432bd>処置済み、効果待ち</cwptext.f16432bd>
+  <cwptext.f4f5e239>手術が必要</cwptext.f4f5e239>
+  <!-- Medical/Knowledge/MedicalKnowledge.Bans.cs -->
+  <cwptext.2c0d91f1>治せるのは使用禁止の[0]だけ</cwptext.2c0d91f1>
+  <!-- Medical/Knowledge/MedicalKnowledge.Brief.cs -->
+  <cwptext.00666c68>[0]（医者の手が空いたら作ります）</cwptext.00666c68>
+  <cwptext.0ea5b3be>。前哨基地でも売っています</cwptext.0ea5b3be>
+  <cwptext.46db745c>先に[0]、次に[1]</cwptext.46db745c>
+  <cwptext.5fc05263>作れないので、前哨基地で買う必要があります</cwptext.5fc05263>
+  <cwptext.606a0913>[0]分間に[1]回意識を失った</cwptext.606a0913>
+  <cwptext.79f9e9f5>[0]×[1]（艦内に[2]）</cwptext.79f9e9f5>
+  <cwptext.7e40c948>製薬機</cwptext.7e40c948>
+  <cwptext.cb083fdb>[0]で製作可能：[1][2]</cwptext.cb083fdb>
+  <cwptext.dc5d4c9a>作ることも買うこともできず、見つけるしかありません</cwptext.dc5d4c9a>
+  <cwptext.f222d9b5>組立機</cwptext.f222d9b5>
+  <cwptext.fa5eb385>（[0]でまだ補充中、先に離す）</cwptext.fa5eb385>
+  <!-- Medical/Knowledge/MedicalKnowledge.Derived.cs -->
+  <cwptext.0354ff71>medical.xml の &lt;Ban&gt;：[0]</cwptext.0354ff71>
+  <cwptext.06ff48bd>追加しない（効果から記載以外の症状が見つからない）</cwptext.06ff48bd>
+  <cwptext.0a421137>自動判定：記載が読み込み済みの症状と合わないため、アイテム自体の効果から補った</cwptext.0a421137>
+  <cwptext.257286f4>追加しない（[0]）</cwptext.257286f4>
+  <cwptext.3dea4ee9>medical.xml の &lt;Avoid&gt;：[0]</cwptext.3dea4ee9>
+  <cwptext.5172a69d>medical.xml が推定をすべて取り消した</cwptext.5172a69d>
+  <cwptext.644a0635>自動判定がオフ（&lt;Medical derive="false"&gt;）</cwptext.644a0635>
+  <cwptext.bc450b05>medical.xml でオフ（[0]）</cwptext.bc450b05>
+  <cwptext.dbcc9839>自動判定：アイテム自体の効果から推定</cwptext.dbcc9839>
+  <!-- Medical/Knowledge/MedicalKnowledge.DoseAudit.cs -->
+  <cwptext.499d8a9d>[0]が[1]未満</cwptext.499d8a9d>
+  <cwptext.511922cc>今は使わない（[0]）</cwptext.511922cc>
+  <cwptext.c0ca0ef4>[0]が[1]を超過</cwptext.c0ca0ef4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Kit.cs -->
+  <cwptext.73a9315c>購入が必要</cwptext.73a9315c>
+  <cwptext.aaa3663e>組立機で製作可能（[0]）</cwptext.aaa3663e>
+  <cwptext.ddea1b31>見つけるしかない</cwptext.ddea1b31>
+  <!-- Medical/Knowledge/MedicalKnowledge.Limits.cs -->
+  <cwptext.34f92c7c>[0]が[1]未満</cwptext.34f92c7c>
+  <cwptext.47e2e6d6>艦内では治療できない</cwptext.47e2e6d6>
+  <cwptext.910a9a6c>[0]が[1]を超過</cwptext.910a9a6c>
+  <!-- Medical/Knowledge/MedicalKnowledge.NtData.cs -->
+  <cwptext.4de5c2be>手術で開いた後の縫合で消える（普通の傷はアイテム側に記載あり）</cwptext.4de5c2be>
+  <cwptext.89a4bf71>血液型の適合が必要。失血40以上（または心室細動、心停止）でのみ使用、30～40ではまず生理食塩水</cwptext.89a4bf71>
+  <cwptext.c04c8102>[0]の治療の記載を引き継いでいるが、NeurotraumaのコードはID[1]しか認識しないため、使っても何も起こらない（引き継ぎのみで根拠なし、[2]を使用）</cwptext.c04c8102>
+  <cwptext.c5f5cb3e>ドレナージ：胴体を切開した後</cwptext.c5f5cb3e>
+  <!-- Medical/Knowledge/MedicalKnowledge.Obtain.cs -->
+  <cwptext.34c95601>艦内に治療できる物が見当たりません。先に別の作業をします。何を使えばいいか教えてください</cwptext.34c95601>
+  <!-- Medical/Knowledge/MedicalKnowledge.Operations.cs -->
+  <cwptext.dc8b9bf1>ボットが行わない手術</cwptext.dc8b9bf1>
+  <cwptext.f0712198>縫合</cwptext.f0712198>
+  <!-- Medical/Knowledge/MedicalKnowledge.Producers.cs -->
+  <cwptext.06f67c81>または</cwptext.06f67c81>
+  <cwptext.226a1e3d>次の手順：先に[0]（[1]）、次に[2]</cwptext.226a1e3d>
+  <cwptext.263c1517>先に[0]が必要（[1]が不足）</cwptext.263c1517>
+  <cwptext.3ec9f88c>[1]は[0]がないと使えない</cwptext.3ec9f88c>
+  <cwptext.4be01f05>先に[0]が必要（[1]にはスキル[2]が必要）</cwptext.4be01f05>
+  <cwptext.781a655e>先に[0]が必要</cwptext.781a655e>
+  <cwptext.85abcf61>[0]にはスキル[1][2]が必要</cwptext.85abcf61>
+  <cwptext.a265e68c>[2]は[0]がないと使えない（[1]が艦内にないか手が届かない）</cwptext.a265e68c>
+  <cwptext.b8326401>[3]は[0]がないと使えない（[1]にはスキル[2]が必要）</cwptext.b8326401>
+  <cwptext.c30019c8>アヘン過剰摂取のため、今は[0]（[1]）を使えず、[2]はその後</cwptext.c30019c8>
+  <cwptext.d2051647>アヘン過剰摂取のため、今は[0]を使えない</cwptext.d2051647>
+  <cwptext.e78fe179>（[0]があれば[1]）</cwptext.e78fe179>
+  <cwptext.eb8e7f41>先に[0]、次に[1]</cwptext.eb8e7f41>
+  <cwptext.fab86839>[0]にはスキル[1][2]が必要</cwptext.fab86839>
+  <!-- Medical/Knowledge/MedicalKnowledge.Vanilla.cs -->
+  <cwptext.122a90ae>、なければ手術が必要</cwptext.122a90ae>
+  <cwptext.1c586bef>[0]にできる処置はすべて行いました。残っているのは[1]です。</cwptext.1c586bef>
+  <cwptext.28e8e9b6>治療法がわからない</cwptext.28e8e9b6>
+  <cwptext.3a7b948b>[0]は他の人が所持、施錠中、または機械の中で、手が届かない</cwptext.3a7b948b>
+  <cwptext.5a336b6b>[0]を使用済み、効果待ち</cwptext.5a336b6b>
+  <cwptext.6810063c>[0]を超え、[1]はもう効かない[2]</cwptext.6810063c>
+  <cwptext.6be04561>艦内にない：[0][1]</cwptext.6be04561>
+  <cwptext.83673e83>[0]で応急処置済み、後で[1]が必要</cwptext.83673e83>
+  <cwptext.9cd9ed03>先に別の処置が必要</cwptext.9cd9ed03>
+  <cwptext.9f969d8b>[0]（基地に[1]個）</cwptext.9f969d8b>
+  <cwptext.f2b550c4>[0]があるため[1]は使えない</cwptext.f2b550c4>
+  <!-- Medical/Knowledge/MedicalKnowledge.Verify.cs -->
+  <cwptext.9a29020c>アイテム自体の効果ではこの症状が減らない</cwptext.9a29020c>
+  <cwptext.decdeeee>使った本人にしか効かない</cwptext.decdeeee>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.Run.cs -->
+  <cwptext.c2937bbb>[0]から入れない</cwptext.c2937bbb>
+  <cwptext.da6b880b>[0]から出られない</cwptext.da6b880b>
+  <!-- Medical/OutsideRescue/AIObjectiveOutsideRescue.cs -->
+  <cwptext.11b38f71>負傷者をつかめない</cwptext.11b38f71>
+  <cwptext.1624b4f0>負傷者が死亡したか、いなくなった</cwptext.1624b4f0>
+  <cwptext.2c6b6186>[0]を艦内に連れ戻しました（[1]）。治療が必要です！</cwptext.2c6b6186>
+  <cwptext.4935554e>艦内に入れない（道がない）</cwptext.4935554e>
+  <cwptext.c3fa2fe2>艦内に、負傷者を寝かせる安全な部屋がない</cwptext.c3fa2fe2>
+  <cwptext.c8ac05f3>救助者が酸素不足</cwptext.c8ac05f3>
+  <cwptext.de9ec28b>救助者が動けない</cwptext.de9ec28b>
+  <cwptext.f7fbca69>部屋まで引きずって入れない</cwptext.f7fbca69>
+  <!-- Medical/OutsideRescue/OutsideRescue.Board.cs -->
+  <cwptext.07b0060d>範囲外に流された</cwptext.07b0060d>
+  <cwptext.145aba58>[0]がすでにつかんでいる</cwptext.145aba58>
+  <cwptext.1aa81181>負傷者が死亡</cwptext.1aa81181>
+  <cwptext.2c549ec0>（行ける人がいない：[0]）</cwptext.2c549ec0>
+  <cwptext.37128dc3>着ている潜水服では不十分</cwptext.37128dc3>
+  <cwptext.493d558a>外に出て[0]秒たっても負傷者をつかめない[1]</cwptext.493d558a>
+  <cwptext.4b32f44e>艦外救助で別の道を試す設定が変わった</cwptext.4b32f44e>
+  <cwptext.6b11f8e9>同行の指示がある</cwptext.6b11f8e9>
+  <cwptext.8462ca1a>作業ボードで艦外救助を扱わなくなった</cwptext.8462ca1a>
+  <cwptext.b4462192>連れ戻し始めて[0]秒たっても艦に入れない[1]</cwptext.b4462192>
+  <cwptext.b87e60f1>負傷者がまた動けるようになった</cwptext.b87e60f1>
+  <cwptext.ba76ee08>艦外にいて、潜水服の酸素が足りない</cwptext.ba76ee08>
+  <cwptext.c066bb16>潜水服がない</cwptext.c066bb16>
+  <cwptext.cb698b02>外の同行者が対応中</cwptext.cb698b02>
+  <cwptext.dd1489c4>艦内にも艦外にもいない</cwptext.dd1489c4>
+  <cwptext.df144c1e>両手が使えない</cwptext.df144c1e>
+  <cwptext.dff245f9>連れ戻す途中で援護を[0]秒待った（[1] [2] m[3]）</cwptext.dff245f9>
+  <cwptext.e3e9b5aa>すでに艦内にいる</cwptext.e3e9b5aa>
+  <cwptext.f456e6e5>艦内に戻った</cwptext.f456e6e5>
+  <!-- Medical/OutsideRescue/OutsideRescue.Ends.cs -->
+  <cwptext.ff8f5106>艦外で[0]秒たっても行ける人がいない[1]</cwptext.ff8f5106>
+  <!-- Medical/OutsideRescue/OutsideRescue.Grant.cs -->
+  <cwptext.28b95121>[0]が艦外で救助中</cwptext.28b95121>
+  <cwptext.306e8aa5>援護待ち：[0]にまだ[1]</cwptext.306e8aa5>
+  <cwptext.428c6bd4>前回手を離した場所</cwptext.428c6bd4>
+  <cwptext.7804b3df>付近</cwptext.7804b3df>
+  <cwptext.a7cbd3a6>艦外救助：引き継ぐ人を待っている</cwptext.a7cbd3a6>
+  <cwptext.c5381efd>艦外救助：行ける人がいない（[0]）</cwptext.c5381efd>
+  <cwptext.cf962733>[0]に連れ戻す</cwptext.cf962733>
+  <cwptext.f18019ea>艦内</cwptext.f18019ea>
+  <!-- Medical/OutsideRescue/OutsideRescue.Hold.cs -->
+  <cwptext.a30e9d58>、前回手を離した場所</cwptext.a30e9d58>
+  <!-- Medical/OutsideRescue/OutsideRescue.Run.cs -->
+  <cwptext.636584b7>援護が来なかった（[0] [1] m[2]）</cwptext.636584b7>
+  <cwptext.818bfff9>別の道を[0]回試しても通れない（[1]）</cwptext.818bfff9>
+  <cwptext.98d64866>ほかに出口がない（[0]）</cwptext.98d64866>
+  <cwptext.c2037b95>発砲がやまなかった（[0]）</cwptext.c2037b95>
+  <cwptext.eb90ca1e>艦外救助@[0]</cwptext.eb90ca1e>
+  <!-- Medical/OutsideRescue/OutsideRescue.cs -->
+  <cwptext.11d7f00c>艦外救助に失敗（[0]）、後で再試行</cwptext.11d7f00c>
+  <cwptext.925a2983>艦外救助はバニラに任せる</cwptext.925a2983>
+  <!-- Medical/Patches/RescuePatches.cs -->
+  <cwptext.fdade9ac>血液バンク</cwptext.fdade9ac>
+  <!-- Medical/Plan/CarePlan.Deferred.cs -->
+  <cwptext.0107ee36>確認済み、バニラの応急処置でできることはない（変化があるまで）</cwptext.0107ee36>
+  <cwptext.195f65ce>バニラの応急処置では、何をすべきかわからない</cwptext.195f65ce>
+  <cwptext.383443a9>落ち着いてから行う</cwptext.383443a9>
+  <cwptext.87416cd8>処置したばかり、後でもう一度確認</cwptext.87416cd8>
+  <cwptext.b9be555b>まだ誰も引き受けていない</cwptext.b9be555b>
+  <cwptext.c18023ed>[0]の治療を後回し：[1]</cwptext.c18023ed>
+  <!-- Medical/Plan/CarePlan.Explain.cs -->
+  <cwptext.03ff2084>医療担当ではない</cwptext.03ff2084>
+  <cwptext.14b3e8d1>手術待ち（Surgeryの予定に入っている）</cwptext.14b3e8d1>
+  <cwptext.1fe1a22d>自分が重傷</cwptext.1fe1a22d>
+  <cwptext.2de3ecc2>手持ちにも手の届く所にも使える物がない</cwptext.2de3ecc2>
+  <cwptext.381937ba>援護待ち（[0] [1] m[2]）</cwptext.381937ba>
+  <cwptext.3a281ba5>仕事リストに応急処置がない</cwptext.3a281ba5>
+  <cwptext.421a8c62>プレイヤーが対応中</cwptext.421a8c62>
+  <cwptext.43392a5b>[0]が対応中</cwptext.43392a5b>
+  <cwptext.69ffc02e>任務に就ける状態ではない</cwptext.69ffc02e>
+  <cwptext.6ef8c62a>基地の規則で行けない</cwptext.6ef8c62a>
+  <cwptext.77b49a53>行ける人がいない（[0]）</cwptext.77b49a53>
+  <cwptext.901ac3fd>行ける人がいるが、より急ぎの仕事が先</cwptext.901ac3fd>
+  <cwptext.ae061a38>行ける人がいない</cwptext.ae061a38>
+  <cwptext.b9212dae>艦外に出られる人がいない</cwptext.b9212dae>
+  <cwptext.bb2d54d4>名簿で許可されていない</cwptext.bb2d54d4>
+  <cwptext.dd7f3519>乗客に関する規則</cwptext.dd7f3519>
+  <cwptext.f17fd2d0>負傷者がいることを知らない</cwptext.f17fd2d0>
+  <cwptext.f7a37421>医者も医務室もない</cwptext.f7a37421>
+  <!-- Medical/Rounds/Rounds.Board.cs -->
+  <cwptext.0829262e>医者が抜けた：倒れた</cwptext.0829262e>
+  <cwptext.17561745>先に手元の雑務を済ませる</cwptext.17561745>
+  <cwptext.1c9cb676>医者が別の仕事に呼ばれた</cwptext.1c9cb676>
+  <cwptext.363bd3aa>すでに回診中の人がいる</cwptext.363bd3aa>
+  <cwptext.4440b769>、使えるヘルススキャナーがなく、見た目だけで判断</cwptext.4440b769>
+  <cwptext.463bda2c>バニラが医者の仕事を組み直したため、回診をやり直し</cwptext.463bda2c>
+  <cwptext.6a95fbd1>スキャナーが空なので先に充電</cwptext.6a95fbd1>
+  <cwptext.6ff456ab>対象の人がいない</cwptext.6ff456ab>
+  <cwptext.9e420809>次の回診はまだ先</cwptext.9e420809>
+  <cwptext.abdf1682>回診</cwptext.abdf1682>
+  <cwptext.e0def3ef>医者が別の仕事に呼ばれた：[0]</cwptext.e0def3ef>
+  <!-- Medical/Rounds/Rounds.Rules.cs -->
+  <cwptext.151d6f45>、うち[0]人はスキャンできず見た目だけ</cwptext.151d6f45>
+  <cwptext.16689c93>医者自身が負傷しているか、艦内にいない</cwptext.16689c93>
+  <cwptext.1c503440>、[0]人は会えず</cwptext.1c503440>
+  <cwptext.23960ed4>ここまで</cwptext.23960ed4>
+  <cwptext.2f4e7e25>医者が薬の製作、採血、または検査中</cwptext.2f4e7e25>
+  <cwptext.4be5749a>医者がプレイヤーの指示を受けている</cwptext.4be5749a>
+  <cwptext.51ad80a0>｜見つかった症状：[0]</cwptext.51ad80a0>
+  <cwptext.5914a443>｜診察できず：[0]</cwptext.5914a443>
+  <cwptext.5a0d3e47>｜残り[0]人は次の回診で</cwptext.5a0d3e47>
+  <cwptext.5ff994e3>（前回と同じ）</cwptext.5ff994e3>
+  <cwptext.7473aeb0>[0]の回診[1]：[2][3][4][5]</cwptext.7473aeb0>
+  <cwptext.757c0f32>治療できる負傷者が[0]人いる</cwptext.757c0f32>
+  <cwptext.75e63782>誰にも会えなかった</cwptext.75e63782>
+  <cwptext.7d8ed7b0>｜全員異常なし</cwptext.7d8ed7b0>
+  <cwptext.a37285f1>、ほかの[0]人は異常なし</cwptext.a37285f1>
+  <cwptext.b34b1a68>新しい</cwptext.b34b1a68>
+  <cwptext.b7ab9473>[0]人を診察（[1][2]）</cwptext.b7ab9473>
+  <cwptext.b856b36d>、[0]人は前回と同じ</cwptext.b856b36d>
+  <cwptext.caec84cc>患者のそばで待機を始めたばかり</cwptext.caec84cc>
+  <cwptext.cedf6cc1>、ヘルススキャナー使用</cwptext.cedf6cc1>
+  <cwptext.dbe98aea>（スキャナーのない分は見た目だけ）</cwptext.dbe98aea>
+  <cwptext.edba791f>など[0]人</cwptext.edba791f>
+  <cwptext.f7ed19b8>回診[0]：[1][2]に[3]症状があります[4][5][6][7]。</cwptext.f7ed19b8>
+  <!-- Medical/Rounds/Rounds.Visits.cs -->
+  <cwptext.36ae76c7>は停滞バッグの中</cwptext.36ae76c7>
+  <cwptext.4ca9166f>[0]、回診です。スキャンでは特に問題ありません。</cwptext.4ca9166f>
+  <cwptext.5f0293e7>たどり着けない（道がないか、安全ではない）</cwptext.5f0293e7>
+  <cwptext.6278bfcd>[0]の応急処置は約[1]分後に効果が切れるので、交換が必要</cwptext.6278bfcd>
+  <cwptext.67d16181>[0]、回診です。状態は前回と同じです。</cwptext.67d16181>
+  <cwptext.9178727d>[0]、[1]分後に再試行</cwptext.9178727d>
+  <cwptext.bea80bc1>[0]、回診です。気になる症状があるので、無線で全員に伝えます。</cwptext.bea80bc1>
+  <cwptext.f3c7a449>[0]、回診です。見た目では問題なさそうです（使えるスキャナーがありません）。</cwptext.f3c7a449>
+  <cwptext.fd92727c>[0]の応急処置は効果が切れた（[1]）。すぐに交換が必要</cwptext.fd92727c>
+  <!-- Medical/Rounds/Rounds.cs -->
+  <cwptext.37fadb4e>医者が続けられない</cwptext.37fadb4e>
+  <cwptext.6249c979>医者が別の仕事中：[0]</cwptext.6249c979>
+  <cwptext.67d46595>回診に時間がかかりすぎた</cwptext.67d46595>
+  <cwptext.cded4e0f>追いつけなかった</cwptext.cded4e0f>
+  <!-- Medical/Supplies/AIObjectiveDrawBlood.cs -->
+  <cwptext.2244a0ee>空の血液パックが手に入らない</cwptext.2244a0ee>
+  <!-- Medical/Supplies/BloodBank.Board.cs -->
+  <cwptext.0aa2f537>自分からは採血できない</cwptext.0aa2f537>
+  <cwptext.44b7323e>採血</cwptext.44b7323e>
+  <cwptext.d3657023>（[0]用）</cwptext.d3657023>
+  <cwptext.eb277c5a>血液バンク：[0] [1][2]</cwptext.eb277c5a>
+  <cwptext.f4f75ba4>検査</cwptext.f4f75ba4>
+  <!-- Medical/Supplies/BloodBank.Donors.cs -->
+  <cwptext.03dd3802>[0]失う（失血耐性が不均一、[1]を超えると危険）</cwptext.03dd3802>
+  <cwptext.06077db9>[0]秒前に献血したばかり</cwptext.06077db9>
+  <cwptext.14e1cef7>血圧[0]（[1]以上必要）</cwptext.14e1cef7>
+  <cwptext.19500db1>水中にいる</cwptext.19500db1>
+  <cwptext.2f0ddde4>血液型が未検査</cwptext.2f0ddde4>
+  <cwptext.47b6ce75>手が使えない</cwptext.47b6ce75>
+  <cwptext.7ad49b53>このラウンドで献血済み</cwptext.7ad49b53>
+  <cwptext.9dd3d3d9>活力[0]%（[1]%以上必要）</cwptext.9dd3d3d9>
+  <cwptext.a4978f08>プレイヤーである（頼むことしかできない）</cwptext.a4978f08>
+  <cwptext.a5ca67d1>採血できない（失血耐性）</cwptext.a5ca67d1>
+  <cwptext.c49abf92>出血中</cwptext.c49abf92>
+  <cwptext.c4f55fe7>[0]がある</cwptext.c4f55fe7>
+  <cwptext.c82f2b5f>艦内の乗客ではない</cwptext.c82f2b5f>
+  <cwptext.d178a4c0>今は[0]のところまで行けない（部屋か道が安全ではない）</cwptext.d178a4c0>
+  <cwptext.f4f59a3d>治療が必要</cwptext.f4f59a3d>
+  <cwptext.fcf22182>医療スキル[0]（[1]必要、足りないと40採ってしまう）</cwptext.fcf22182>
+  <cwptext.ff9411e2>失血[0]（完全な回復が必要）</cwptext.ff9411e2>
+  <!-- Medical/Supplies/BloodBank.Drawing.cs -->
+  <cwptext.19fd69e7>[0]、[1]にすぐ輸血が必要ですが、使える血液が艦内にありません。1パック分けてください。</cwptext.19fd69e7>
+  <cwptext.3c89714a>緊急です：[0]にすぐ輸血が必要ですが、使える血液が艦内にありません。乗客の[1]、1パック分けてください。採血後は少し体が重くなりますが、危険はありません。</cwptext.3c89714a>
+  <cwptext.3f9cd5f7>あなたの医療スキルは[0]未満です。自分で採ると最大40失うことがあり、危険です。よければ、[1]に空の血液パックで1パック採血してもらい、渡してください。</cwptext.3f9cd5f7>
+  <cwptext.5b9e6c58>[0]、[1]の血液が足りません。1パック分けてください。数分間は体が重くなりますが、普通のことです。</cwptext.5b9e6c58>
+  <cwptext.75d108eb>[0]にすぐ輸血が必要で、</cwptext.75d108eb>
+  <cwptext.a2dff84d>よければ、空の血液パックで自分から1パック採血して、渡してください。</cwptext.a2dff84d>
+  <cwptext.b41e410f>[0]、[1][2]の血液が足りません。[3]</cwptext.b41e410f>
+  <!-- Medical/Supplies/BloodBank.Follow.cs -->
+  <cwptext.0356be55>[0]を採血しました。すぐに[1]へ輸血します。</cwptext.0356be55>
+  <cwptext.0daf0a18>[0]を1パック保管しました。今は[1]パックあります。</cwptext.0daf0a18>
+  <cwptext.65c8c3f7>は献血したばかりです</cwptext.65c8c3f7>
+  <cwptext.7bee8b8e>[0][1]。今回は採血しません。</cwptext.7bee8b8e>
+  <cwptext.8e6f2dd7>は今は献血できません（[0]）</cwptext.8e6f2dd7>
+  <!-- Medical/Supplies/BloodBank.Stock.cs -->
+  <cwptext.06dd6e28>[0]/[1]パック</cwptext.06dd6e28>
+  <cwptext.0f40fe39>（O-のみ）</cwptext.0f40fe39>
+  <cwptext.316782ec>[0]（[1]）が使えるのは[2]パックだけ[3]</cwptext.316782ec>
+  <cwptext.b75f5dd9>血液バンク：[0]</cwptext.b75f5dd9>
+  <!-- Medical/Supplies/BloodBank.cs -->
+  <cwptext.12e07ffe>アシドーシス</cwptext.12e07ffe>
+  <cwptext.3ed7aa13>[0]から採ったばかりのパックに[1]の印があります。輸血せず、医薬品キャビネットにも入れないでください。</cwptext.3ed7aa13>
+  <cwptext.5cd7acdf>アルカローシス</cwptext.5cd7acdf>
+  <cwptext.f0c0d79d>敗血症</cwptext.f0c0d79d>
+  <!-- Medical/Supplies/CraftPlanner.cs -->
+  <cwptext.333842a2>[0]（レシピ自体に必要）</cwptext.333842a2>
+  <cwptext.4c5865f7>材料はそろっている</cwptext.4c5865f7>
+  <cwptext.4f25dc02>艦内の組立機では作れない（その種類の機械がないか、レシピを知らないか、[0]のスキルが低すぎる）</cwptext.4f25dc02>
+  <cwptext.5c2aee58>[0]（艦内の分は残す）</cwptext.5c2aee58>
+  <cwptext.8aa8e556>材料不足</cwptext.8aa8e556>
+  <cwptext.de7b338e>先に[0]を製作</cwptext.de7b338e>
+  <cwptext.e2b67ee2>[0]、その後で製作</cwptext.e2b67ee2>
+  <cwptext.e923694a>[0]を分解して[1]を取り出す</cwptext.e923694a>
+  <!-- Medical/Supplies/HealthScanner.cs -->
+  <cwptext.05445b07>ヘルメットを着用、スキャナーはバッグの中</cwptext.05445b07>
+  <cwptext.17767b9d>変更なし</cwptext.17767b9d>
+  <cwptext.1c0e6586>ヘルススキャナーHUDはバッグの中</cwptext.1c0e6586>
+  <cwptext.3bd12d10>ヘルススキャナーHUDを着用</cwptext.3bd12d10>
+  <cwptext.5f34f2da>艦内にスキャナーがない</cwptext.5f34f2da>
+  <cwptext.99d994d2>ヘルススキャナーを携帯</cwptext.99d994d2>
+  <!-- Medical/Supplies/MedicalCrafting.Board.cs -->
+  <cwptext.12e951b7>患者の対応中か回診中（患者に今必要な物ではない）</cwptext.12e951b7>
+  <cwptext.5304213c>医療用品：製作か取り出し</cwptext.5304213c>
+  <cwptext.e241ea02>艦内にいる医者ではない</cwptext.e241ea02>
+  <cwptext.e9ad30cf>組立機まで行けない</cwptext.e9ad30cf>
+  <cwptext.f56b42f3>組立機がない</cwptext.f56b42f3>
+  <cwptext.fe7e242a>材料は別の医者が持っている</cwptext.fe7e242a>
+  <!-- Medical/Supplies/MedicalCrafting.CrisisJob.cs -->
+  <cwptext.1a219e33>組立機が使用中か、10秒以内にプレイヤーが使った</cwptext.1a219e33>
+  <cwptext.298b3fc3>持ち場を守っている</cwptext.298b3fc3>
+  <cwptext.2f1e5282>治療できる人が取る必要がある</cwptext.2f1e5282>
+  <cwptext.4957c500>救命薬を取りに行く：[0] → [1]</cwptext.4957c500>
+  <cwptext.8ba41105>救命薬を製作：[0] → [1]</cwptext.8ba41105>
+  <cwptext.8ea393e9>約[0]秒</cwptext.8ea393e9>
+  <cwptext.971777d9>ダメージコントロール中</cwptext.971777d9>
+  <cwptext.b3dc5172>この人では時間がかかりすぎる</cwptext.b3dc5172>
+  <cwptext.b7490b67>本人が患者</cwptext.b7490b67>
+  <cwptext.c97f5c30>持ち場にいる</cwptext.c97f5c30>
+  <cwptext.dfe14edb>人命か艦を救う仕事中</cwptext.dfe14edb>
+  <!-- Medical/Supplies/MedicalCrafting.Plans.cs -->
+  <cwptext.05706983>組立機の取り出し口がいっぱい（取り出しを待つ）</cwptext.05706983>
+  <cwptext.431d669a>[0]が不足しています。1つ作ってきます。</cwptext.431d669a>
+  <cwptext.7793edee>[0]には[1]が必要なので、先に[2]を作ります。</cwptext.7793edee>
+  <cwptext.8977b27a>（作り方を計算中）</cwptext.8977b27a>
+  <!-- Medical/Supplies/MedicalCrafting.Salvage.cs -->
+  <cwptext.1ab17c14>[0]には[1]が必要なので、[2]を分解します。</cwptext.1ab17c14>
+  <!-- Medical/Supplies/MedicalCrafting.cs -->
+  <cwptext.a2b925d7>待ちすぎた</cwptext.a2b925d7>
+  <!-- Medical/Surgery/AIObjectiveOperate.cs -->
+  <cwptext.9d11cdf4>[0]に呼ばれた</cwptext.9d11cdf4>
+  <!-- Medical/Surgery/AIObjectiveToBed.Room.cs -->
+  <cwptext.4431f23f>患者が自分で起き上がった</cwptext.4431f23f>
+  <cwptext.5be0b617>[0]に任せてその場で治療</cwptext.5be0b617>
+  <cwptext.64523fef>[0]に任せてその場で心肺蘇生</cwptext.64523fef>
+  <cwptext.bb460603>[0]が患者をつかんでいる</cwptext.bb460603>
+  <!-- Medical/Surgery/AIObjectiveToBed.cs -->
+  <cwptext.b5c35660>患者がいなくなった</cwptext.b5c35660>
+  <!-- Medical/Surgery/Surgery.Arrest.cs -->
+  <cwptext.78376e46>[0]（心肺蘇生をする人がいない）</cwptext.78376e46>
+  <!-- Medical/Surgery/Surgery.BedRange.cs -->
+  <cwptext.46b0480c>患者がベッドを離れた（[0]、[1]秒、切開部が保護されていない）</cwptext.46b0480c>
+  <cwptext.588a5941>ベッドから[0] px／範囲[1] px</cwptext.588a5941>
+  <cwptext.6ce1e39b>近くにベッドがない</cwptext.6ce1e39b>
+  <!-- Medical/Surgery/Surgery.Board.cs -->
+  <cwptext.0521c011>スキル不足</cwptext.0521c011>
+  <cwptext.0696ca60>[0]が手術の途中で、縫合する人がいません。誰か[1]を持って行ってください！</cwptext.0696ca60>
+  <cwptext.0c6cf87b>最初の医者がいなくなった</cwptext.0c6cf87b>
+  <cwptext.4da783ca>別の人を手術中</cwptext.4da783ca>
+  <cwptext.573caa6b>[0]がいなくなった（[1]）</cwptext.573caa6b>
+  <cwptext.e60bca37>縫合できる仲間ではない</cwptext.e60bca37>
+  <!-- Medical/Surgery/Surgery.Guard.cs -->
+  <cwptext.9851edea>手術を[0]分待ちましたが誰も来ないので、仕事に戻ります。</cwptext.9851edea>
+  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <cwptext.15fb6a93>要手術：[0][1]</cwptext.15fb6a93>
+  <!-- Medical/Surgery/Surgery.Operate.cs -->
+  <cwptext.33388bb0>停滞バッグの中、艦外、または乗組員ではない</cwptext.33388bb0>
+  <cwptext.398a41a4>ベッドのそばにいるが、まだ safesurgery がない</cwptext.398a41a4>
+  <cwptext.3ada593d>[0]が対応中</cwptext.3ada593d>
+  <cwptext.3fe45c96>[0]、先に応急処置</cwptext.3fe45c96>
+  <cwptext.41fbaa2e>ベッドのそばにいない（意識のある人はベッドのそばでのみ手術する）</cwptext.41fbaa2e>
+  <cwptext.438e0bb0>Neurotrauma（または他の手術MOD）がない</cwptext.438e0bb0>
+  <cwptext.43bcd627>敵が乗り込んできている</cwptext.43bcd627>
+  <cwptext.55d82327>ベッドへ搬送中</cwptext.55d82327>
+  <cwptext.72edd195>ベッドのそばにおらず、意識不明[0]では浅い（0.5必要）</cwptext.72edd195>
+  <cwptext.909d3fa1>先にベッドへ（空きあり）</cwptext.909d3fa1>
+  <cwptext.98bfeeb8>[0]、先に応急処置（心肺蘇生中の手術はその場でのみ）</cwptext.98bfeeb8>
+  <cwptext.a34f2118>プレイヤーである（ベッドか手術台で横になるか、そばに立つか、倒れている必要がある）</cwptext.a34f2118>
+  <cwptext.b7eaa96e>プレイヤーは動かさない。その場での手術には十分深い意識不明が必要（[0]、0.5必要）</cwptext.b7eaa96e>
+  <cwptext.bdc33be7>部屋が安全ではない（[0]）</cwptext.bdc33be7>
+  <cwptext.f5c6d4a5>すでに切開部がある（ボットによるものではない）ため、触れない</cwptext.f5c6d4a5>
+  <!-- Medical/Surgery/Surgery.Operating.cs -->
+  <cwptext.0223f272>医者が負傷</cwptext.0223f272>
+  <cwptext.0b3c35c2>患者が目を覚ました（切開部が保護されていない）</cwptext.0b3c35c2>
+  <cwptext.263c24ea>[0]を待ちすぎた（[1]秒）</cwptext.263c24ea>
+  <cwptext.26adbade>使える鎮痛剤がない（鎮痛[0]、アヘン過剰摂取[1]／上限[2]、投与済み[3]回[4]）</cwptext.26adbade>
+  <cwptext.4cec71f2>手術機能がオフ</cwptext.4cec71f2>
+  <cwptext.4f54134d>鎮痛剤が切れた、[0]</cwptext.4f54134d>
+  <cwptext.5418f574>外傷性ショック[0]</cwptext.5418f574>
+  <cwptext.65fb9b78>[1]に入れる[0]がない</cwptext.65fb9b78>
+  <cwptext.9469e192>（手術キット）</cwptext.9469e192>
+  <cwptext.95c07add>[0]がない</cwptext.95c07add>
+  <cwptext.a980dbd6>[0]の手術が終わりました。</cwptext.a980dbd6>
+  <cwptext.ae9db400>プレイヤーがベッドを離れた</cwptext.ae9db400>
+  <cwptext.b4fbcc06>手術キットは患者から2 m以内でしか使えない</cwptext.b4fbcc06>
+  <cwptext.b93ea92d>[0]の効果がなかった（[1]回）</cwptext.b93ea92d>
+  <cwptext.bc01481f>中断された</cwptext.bc01481f>
+  <cwptext.cf4a9e00>[0]は[1]に入らない</cwptext.cf4a9e00>
+  <cwptext.d295eda7>手術に時間がかかりすぎた（[0]秒）</cwptext.d295eda7>
+  <cwptext.f67ea64a>[0]に[1]は入らない</cwptext.f67ea64a>
+  <cwptext.fc44ca98>[0]の手術を中止します（[1]）。先に傷を縫合します。</cwptext.fc44ca98>
+  <!-- Medical/Surgery/Surgery.Outsiders.cs -->
+  <cwptext.0612fcda>プレイヤーである（ベッドか手術台で横になるか、倒れている必要がある。基地や艦から離れているとき、停滞バッグの中、乗組員以外は対象外）</cwptext.0612fcda>
+  <cwptext.3c9a119e>輸血でもたせることしかできません</cwptext.3c9a119e>
+  <cwptext.5ee8b1c8>medical.xml に手術のルールがない</cwptext.5ee8b1c8>
+  <cwptext.6ae351a0>ボットは手術しない（&lt;Surgery operate="false"&gt;）。プレイヤーが行う必要がある</cwptext.6ae351a0>
+  <cwptext.6d7a6022>私たちのボットでも、乗組員が面倒を見る人でもない</cwptext.6d7a6022>
+  <cwptext.7da7c36f>プレイヤーである（プレイヤーは手術せず、無線で伝えるだけ）</cwptext.7da7c36f>
+  <cwptext.a9d10079>患者がいない</cwptext.a9d10079>
+  <cwptext.b6a54632>[0]には空気の供給と救命だけを行い（dwellers）、手術はしない</cwptext.b6a54632>
+  <cwptext.bdea70ba>[0]は[1]の手術が必要ですが、[2]。[3]。</cwptext.bdea70ba>
+  <cwptext.d93b3a09>ボットにできる手術がない</cwptext.d93b3a09>
+  <cwptext.e23bbe16>医者がいない</cwptext.e23bbe16>
+  <cwptext.ee8df85d>CWPは[0]を手術しない（&lt;Surgery outsiders="false"&gt;）</cwptext.ee8df85d>
+  <cwptext.fd2319e5>その場で手当てすることしかできません</cwptext.fd2319e5>
+  <!-- Medical/Surgery/Surgery.Planner.cs -->
+  <cwptext.07b197eb>医療スキル[0]／切開と縫合には[1]必要</cwptext.07b197eb>
+  <cwptext.1d12116d>[0]（Neurotraumaの設定[1]がオンで、別の方法が必要）</cwptext.1d12116d>
+  <cwptext.33db35d0>[0]（&lt;Surgery procedures&gt; で許可されていない）</cwptext.33db35d0>
+  <cwptext.7b92ee2a>[0]（[1]が不足）</cwptext.7b92ee2a>
+  <cwptext.8909b000>[0]：[1]が必要だが、ボットは行わない</cwptext.8909b000>
+  <cwptext.a608f1e9>[0]（医療スキル[1]／[2]必要）</cwptext.a608f1e9>
+  <cwptext.d7bf9adb>[0]（切断、臓器摘出、移植が必要で、ボットは行わない）</cwptext.d7bf9adb>
+  <cwptext.ed41ea0a>[0]（体のどの部位か不明）</cwptext.ed41ea0a>
+  <!-- Medical/Surgery/Surgery.StationCare.cs -->
+  <cwptext.52a3c7f9>医者は全員もっと急ぎの仕事中</cwptext.52a3c7f9>
+  <cwptext.b3a1e89d>使える治療用ベッドがない</cwptext.b3a1e89d>
+  <!-- Medical/Surgery/Surgery.Stations.cs -->
+  <cwptext.07059d35>ベッドまで行けない</cwptext.07059d35>
+  <cwptext.2b5d30e6>艦内に治療用ベッドがない</cwptext.2b5d30e6>
+  <cwptext.56bdb805>ベッドのある[0]が浸水している</cwptext.56bdb805>
+  <cwptext.614851ab>住人は基地の中でしか移動させない：このベッドは基地にない</cwptext.614851ab>
+  <cwptext.9df2368a>ベッドのそばにすでに[0]がいる</cwptext.9df2368a>
+  <cwptext.afe4d46d>ベッドが safesurgery を与えない（当面使わない）</cwptext.afe4d46d>
+  <cwptext.b37f7802>ベッドを他の人に取られた</cwptext.b37f7802>
+  <cwptext.f26790e1>ベッドのある[0]が安全ではない（[1]）</cwptext.f26790e1>
+  <cwptext.fd78e49f>敵がいる</cwptext.fd78e49f>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwptext.5701743e>ベッドのそばにおらず、患者に意識がある：切開すると外傷性ショックになる</cwptext.5701743e>
+  <cwptext.6b505ce6>鎮痛剤が切れた</cwptext.6b505ce6>
+  <cwptext.7fe658b0>もう安全ではない（患者がベッドを離れたか、目を覚ました）</cwptext.7fe658b0>
+  <cwptext.98cc8fe2>手術の前に鎮痛が必要</cwptext.98cc8fe2>
+  <cwptext.dec90a23>縫合がすべて終わった</cwptext.dec90a23>
+  <cwptext.f255ec29>ベッドのそばにおらず、患者の意識不明が浅い</cwptext.f255ec29>
+  <!-- Medical/Surgery/Surgery.Surgeon.cs -->
+  <cwptext.1f1eadde>患者に鎮痛が効いておらず、使える鎮痛剤もない（医療スキル[0]、アヘン過剰摂取[1]／上限[2][3]）</cwptext.1f1eadde>
+  <cwptext.622340f4>自分が心肺蘇生中（別の人が手術する必要がある）</cwptext.622340f4>
+  <cwptext.75cd1c76>[0]が[1]個だけ（[2]個必要）[3]</cwptext.75cd1c76>
+  <cwptext.b436c3e4>できない</cwptext.b436c3e4>
+  <cwptext.ed13d8db>AIではない</cwptext.ed13d8db>
+  <!-- Medical/Surgery/Surgery.Transfer.cs -->
+  <cwptext.1912db81>[0]が倒れました。[1]のベッドまで引きずって行きます。</cwptext.1912db81>
+  <cwptext.1d82f46f>[0]の容体が悪化しています。先にここで手当てします。</cwptext.1d82f46f>
+  <cwptext.3372fad4>[0]には手術が必要です。ベッドまで引きずって行きます。</cwptext.3372fad4>
+  <cwptext.6ea869d2>負傷</cwptext.6ea869d2>
+  <cwptext.a48c83bf>[0]は[1]の手術が必要で、もう[2]のベッドのそばにいます。</cwptext.a48c83bf>
+  <cwptext.daa2f5df>[0]のベッドに行きます。</cwptext.daa2f5df>
+  <cwptext.db5caca1>[0]の呼吸が止まりました。ベッドが近いので、人工呼吸のために引きずって行きます。</cwptext.db5caca1>
+  <cwptext.ddc07e6a>[0]は[1]の手術が必要で、ベッドのそばにいますが、今は手術できる人がいません：[2]。</cwptext.ddc07e6a>
+  <cwptext.ea06b880>[0]がショック状態です。ベッドまで引きずって行きます。</cwptext.ea06b880>
+  <!-- Medical/Surgery/Surgery.Urgent.cs -->
+  <cwptext.9db83839>[0]（[1]、診療所の予定に入っている、急ぎではない）</cwptext.9db83839>
+  <cwptext.b65b2981>[0]（急ぎではない、救命が先）</cwptext.b65b2981>
+  <!-- Medical/Surgery/Surgery.Walk.cs -->
+  <cwptext.7221e894>要手術：[0]</cwptext.7221e894>
+  <cwptext.aa17aa47>今は手術できる人がいない（[0]）</cwptext.aa17aa47>
+  <cwptext.c6d77d80>活力0%で動けません</cwptext.c6d77d80>
+  <!-- Medical/Surgery/SurgeryJobs.cs -->
+  <cwptext.0e10094f>患者のところまで行けない</cwptext.0e10094f>
+  <cwptext.0f40f0af>[0]（計[1]人が不可）</cwptext.0f40f0af>
+  <cwptext.3c559037>すでに手術中の人がいる</cwptext.3c559037>
+  <cwptext.54ad8aee>[0]の縫合</cwptext.54ad8aee>
+  <cwptext.8dbc2de9>[0]の手術</cwptext.8dbc2de9>
+  <cwptext.b1c837bf>手術のできる医者ではない</cwptext.b1c837bf>
+  <cwptext.fedc5d94>手の空いた医者がいない</cwptext.fedc5d94>
+  <!-- Medical/Surgery/TablePrep.cs -->
+  <cwptext.2e87ddf9>[0]を[1]の[2]に置く</cwptext.2e87ddf9>
+  <cwptext.2fce58fd>[0]を[1]の[2]に入れる（手術台のそばに[3]/[4]）</cwptext.2fce58fd>
+  <cwptext.b1691890>スロット[0]（[1]）</cwptext.b1691890>
+  <!-- Medical/Triage/Triage.Neurotrauma.cs -->
+  <cwptext.136a645b>（手術のみ）</cwptext.136a645b>
+  <cwptext.49a85f5b>（急速に悪化）</cwptext.49a85f5b>
+  <cwptext.5d1287f1>（危険）</cwptext.5d1287f1>
+  <cwptext.8cd04ffc>（一時的に抑制中）</cwptext.8cd04ffc>
+  <cwptext.9fc14075>（悪化中）</cwptext.9fc14075>
+  <cwptext.a2d78ba2>（薬は効かない、手術が必要）</cwptext.a2d78ba2>
+  <!-- Medical/Triage/Triage.Signs.cs -->
+  <cwptext.0a7820b8>動脈出血</cwptext.0a7820b8>
+  <cwptext.159d3003>サフォリン中毒</cwptext.159d3003>
+  <cwptext.15c19d5d>心臓損傷</cwptext.15c19d5d>
+  <cwptext.184e26c2>外傷性ショック</cwptext.184e26c2>
+  <cwptext.235f7fe5>壊疽</cwptext.235f7fe5>
+  <cwptext.2bef81f2>（発作と昏睡を起こし、肺を傷め続ける）</cwptext.2bef81f2>
+  <cwptext.31f54a46>肝臓損傷</cwptext.31f54a46>
+  <cwptext.3c166376>腹腔感染</cwptext.3c166376>
+  <cwptext.45fde52d>シアン化物中毒</cwptext.45fde52d>
+  <cwptext.5045aebb>繰り返す意識喪失</cwptext.5045aebb>
+  <cwptext.5ae0a6f5>（昏睡と発作を起こす）</cwptext.5ae0a6f5>
+  <cwptext.5b50f0f2>気胸</cwptext.5b50f0f2>
+  <cwptext.614030aa>心筋梗塞</cwptext.614030aa>
+  <cwptext.864edbd0>頸動脈出血</cwptext.864edbd0>
+  <cwptext.8a3a9c21>低酸素血症</cwptext.8a3a9c21>
+  <cwptext.8d6441b1>モルブシン中毒</cwptext.8d6441b1>
+  <cwptext.90e9b42e>心室細動</cwptext.90e9b42e>
+  <cwptext.95cc535d>回</cwptext.95cc535d>
+  <cwptext.b8cd27f6>脳損傷</cwptext.b8cd27f6>
+  <cwptext.d4a6fd32>脳卒中</cwptext.d4a6fd32>
+  <cwptext.d7ddedec>内出血</cwptext.d7ddedec>
+  <cwptext.dc98015e>大動脈破裂</cwptext.dc98015e>
+  <cwptext.e2f120ce>腎臓損傷</cwptext.e2f120ce>
+  <cwptext.efac824a>心タンポナーデ</cwptext.efac824a>
+  <cwptext.f43454d0>臓器損傷</cwptext.f43454d0>
+  <cwptext.f8033e49>（発作と昏睡を起こす。先に過換気の原因を治療）</cwptext.f8033e49>
+  <cwptext.faf87da1>肺損傷</cwptext.faf87da1>
+  <!-- Medical/Triage/Triage.cs -->
+  <cwptext.2574af27>約[0]後に死亡[1]</cwptext.2574af27>
+  <cwptext.93b9ded0>約[0]後にラウンド終了（プレイヤー全員がダウン[1]）</cwptext.93b9ded0>
+  <cwptext.c6d09c14>[0]は長くもちません（[1]）。先に対応します！</cwptext.c6d09c14>
+  <cwptext.c7ebc829>約[0]後に意識を失う[1]</cwptext.c7ebc829>
+  <cwptext.e966b93c>、約[0]後に死亡の見込み</cwptext.e966b93c>
+  <!-- Medical/Watch/Watch.Reserve.cs -->
+  <cwptext.4fb057d8>[0]は残り[1]個なので、危険な人のために残します。[2]の傷は急がず、自然に治ります。</cwptext.4fb057d8>
+  <!-- Medical/Watch/Watch.Say.cs -->
+  <cwptext.0e7ca054>経過観察中、[0]</cwptext.0e7ca054>
+  <cwptext.18a078e5>[0]、[1]は軽いもので、[2]自然に治るため、薬は使いません。今すぐ治療してほしい場合は、「治療と救助」の指示を出してください。</cwptext.18a078e5>
+  <cwptext.2da0a94c>負傷したばかりで、様子を見ている</cwptext.2da0a94c>
+  <cwptext.aea7926a>[0]、[1]後に完治</cwptext.aea7926a>
+  <cwptext.c78a3041>毎分[0]</cwptext.c78a3041>
+  <cwptext.f1ca8c75>数分で</cwptext.f1ca8c75>
+  <!-- Navigation/Doorways/Doorways.Patrol.cs -->
+  <cwptext.496cc619>[0]の[1]#[2]</cwptext.496cc619>
+  <cwptext.8418a8aa>[0]の[1]が開けっ放しなので、閉めてきます。</cwptext.8418a8aa>
+  <!-- Navigation/Doorways/Doorways.PatrolBoard.cs -->
+  <cwptext.3c252ee9>艦内にいないか負傷中</cwptext.3c252ee9>
+  <cwptext.521f01ef>、外に敵がいるか海水が入ってくる</cwptext.521f01ef>
+  <cwptext.60c780c6>ドアを閉める@[0]（[1]秒開いたままで誰も使っていない[2]）</cwptext.60c780c6>
+  <cwptext.b6aadf19>ドアを閉める@[0]（緊急時に乗組員が開けたまま）</cwptext.b6aadf19>
+  <!-- Navigation/Helm/HelmWatch.Board.cs -->
+  <cwptext.17de6b49>艦外に人がいます。私が舵を取って艦を安定させておきます。</cwptext.17de6b49>
+  <cwptext.28d21927>操舵の必要なし</cwptext.28d21927>
+  <cwptext.c21e574a>舵に誰もいません。私が艦を停止させます。</cwptext.c21e574a>
+  <!-- Navigation/Helm/HelmWatch.NoGrant.cs -->
+  <cwptext.48ac5b84>[0] [1]人</cwptext.48ac5b84>
+  <cwptext.ec015579>艦内にボットがいない</cwptext.ec015579>
+  <!-- Navigation/Helm/HelmWatch.cs -->
+  <cwptext.8bf12d61>[0]が舵につきました。仕事に戻ります。</cwptext.8bf12d61>
+  <!-- Navigation/Return/StayInside.cs -->
+  <cwptext.23583cfb>[0]が[1]から乗組員を撃った</cwptext.23583cfb>
+  <cwptext.3eab8176>敵艦[0]</cwptext.3eab8176>
+  <cwptext.4abf07ff>[0] m以内</cwptext.4abf07ff>
+  <cwptext.94b213dc>敵艦が射程内にいる（[0]）</cwptext.94b213dc>
+  <cwptext.d92e4942>艦にドッキング中</cwptext.d92e4942>
+  <cwptext.f5141c83>[0]に砲台あり、[1]</cwptext.f5141c83>
+  <!-- Navigation/Return/Stranded.cs -->
+  <cwptext.08c2bf67>ここでやることはもうありません。先に艦に戻ります。</cwptext.08c2bf67>
+  <cwptext.fb2b5288>外に長くいすぎました。先に艦に戻ります。</cwptext.fb2b5288>
+  <!-- Navigation/Return/Trail.Home.cs -->
+  <cwptext.43e1f024>今は[0]にいますが、帰り道がわかりません！迎えに来るか、艦を近づけてください。</cwptext.43e1f024>
+  <cwptext.4b2fdea0>艦外で動けず、戻れません。場所は[0]です。誰か案内してください！</cwptext.4b2fdea0>
+  <cwptext.5e1ab457>まだ艦に戻る途中です。今は[0]にいます。</cwptext.5e1ab457>
+  <cwptext.f0aec745>今は[0]にいます。来た道を泳いで艦に戻ります。</cwptext.f0aec745>
+  <!-- Navigation/Return/Trail.Recording.cs -->
+  <cwptext.184973c5>艦に戻りました。</cwptext.184973c5>
+  <!-- Navigation/Return/Trail.cs -->
+  <cwptext.909942ea>艦の[0]方向[1] m</cwptext.909942ea>
+  <!-- Navigation/Stuck/SelfRescue.Cutting.cs -->
+  <cwptext.062e0d19>ドアを切る機能がオフ</cwptext.062e0d19>
+  <cwptext.13d26ae3>[0]が溶接されているので、[1]で切り開きます！</cwptext.13d26ae3>
+  <cwptext.2c4148f4>このドアは切れない</cwptext.2c4148f4>
+  <cwptext.2ef16222>締め出されました！[0]から艦体を切って入ります。後で穴をふさぐ必要があります！</cwptext.2ef16222>
+  <cwptext.3687fece>切ろうとしたばかりだが、うまくいかなかった</cwptext.3687fece>
+  <cwptext.579bd514>[0]が開かないので、[1]で切り開きます。後で修理が必要です！</cwptext.579bd514>
+  <cwptext.777c03c5>[0]で引っかかって通れません。助けてください！</cwptext.777c03c5>
+  <cwptext.8b1cffb2>[0]で引っかかっています。[1]が開きません。誰か開けてくれませんか？</cwptext.8b1cffb2>
+  <cwptext.db7ab35d>使えるカッターを持っていない</cwptext.db7ab35d>
+  <cwptext.e959daf5>切ると乾いた部屋が浸水する</cwptext.e959daf5>
+  <!-- Navigation/Stuck/Unstuck.cs -->
+  <cwptext.3a65bb9a>何かが道をふさいでいるようです</cwptext.3a65bb9a>
+  <cwptext.4ba7e20b>[0]、[1]で引っかかって、ついて行けません。待つか、戻って案内してください！</cwptext.4ba7e20b>
+  <cwptext.6a19e07b>[0]で何度も人が引っかかっています。[1]！</cwptext.6a19e07b>
+  <cwptext.df4cc3d9>道が通じていないようです</cwptext.df4cc3d9>
+  <!-- Teamwork/Assistance/Teamwork.Board.cs -->
+  <cwptext.0548fce6>艦外で救助中</cwptext.0548fce6>
+  <cwptext.1541e6fb>その医療用品が手に入らない</cwptext.1541e6fb>
+  <cwptext.23248258>薬がなくなって、患者が待っています</cwptext.23248258>
+  <cwptext.26d71b2b>医療物資の補給 → [0]</cwptext.26d71b2b>
+  <cwptext.77ad003d>医療用品[0]</cwptext.77ad003d>
+  <cwptext.8b40398a>手がふさがっている</cwptext.8b40398a>
+  <cwptext.8dc7c974>別の人を手伝っている</cwptext.8dc7c974>
+  <cwptext.ad7f0695>補給を受ける本人</cwptext.ad7f0695>
+  <cwptext.b28eeb7e>予備の医療用品が見つからない</cwptext.b28eeb7e>
+  <cwptext.c1324e12>[0]、[1]ね。[2]を持って行くので、そのまま続けてください。</cwptext.c1324e12>
+  <cwptext.ed9acb68>医療物資の補給</cwptext.ed9acb68>
+  <!-- Teamwork/Assistance/Teamwork.Help.cs -->
+  <cwptext.1060a7e2>[0]、[1]は私の方が詳しいので、修理しておきます。別の仕事に行ってください。</cwptext.1060a7e2>
+  <cwptext.98e2bc01>この修理が特に得意なわけではない</cwptext.98e2bc01>
+  <cwptext.c4883dcd>手伝いを受ける本人</cwptext.c4883dcd>
+  <cwptext.f0e46f9b>その物が手に入らない</cwptext.f0e46f9b>
+  <cwptext.fbc24a62>[0]、道をふさいでいる[1]をどかします。</cwptext.fbc24a62>
+  <!-- Teamwork/Assistance/Teamwork.Stretcher.cs -->
+  <cwptext.3e06c0b6>搬送終了</cwptext.3e06c0b6>
+  <cwptext.55741a27>搬送[0] → [1]</cwptext.55741a27>
+  <cwptext.5b548e09>[0] → [1]のベッド</cwptext.5b548e09>
+  <cwptext.c5e3c9f9>[0]が倒れました。[1]まで引きずって行きます。</cwptext.c5e3c9f9>
+  <cwptext.d2b14847>搬送できず：[0]（[1]は[2]にいる）</cwptext.d2b14847>
+  <!-- Teamwork/Assistance/Teamwork.Supplies.cs -->
+  <cwptext.1ae7dbc8>[0]がバッテリー切れです</cwptext.1ae7dbc8>
+  <cwptext.40f5471d>酸素が残りわずかです</cwptext.40f5471d>
+  <cwptext.5b528c97>[0]で動けず、[1]を一人では運べない</cwptext.5b528c97>
+  <cwptext.abfae9a8>溶接工具の燃料が残りわずかです</cwptext.abfae9a8>
+  <cwptext.ce50b1e6>[0]が弾切れです</cwptext.ce50b1e6>
+  <cwptext.d319a3fa>酸素ボンベ（残り[0]%）</cwptext.d319a3fa>
+  <cwptext.f25bb631>溶接燃料（残り[0]%）</cwptext.f25bb631>
+  <!-- Teamwork/Assistance/Teamwork.TakeOver.cs -->
+  <cwptext.0cd28153>スキルによる交代</cwptext.0cd28153>
+  <cwptext.28b885f3>[0]の修理成功率は[1]しかない</cwptext.28b885f3>
+  <!-- Teamwork/Assistance/Teamwork.cs -->
+  <cwptext.08a681d6>材料の運搬</cwptext.08a681d6>
+  <cwptext.c3c3bc96>道を空ける</cwptext.c3c3bc96>
+  <cwptext.cbec0ebf>弾倉の運搬</cwptext.cbec0ebf>
+  <cwptext.effee3a9>負傷者の搬送</cwptext.effee3a9>
+  <!-- Teamwork/Lending/Lending.Board.cs -->
+  <cwptext.1fb99777>[0]、艦内に[1]の余りがありません。あなたのを貸してください。</cwptext.1fb99777>
+  <cwptext.2af5e51a>貸せる物がないか、手が離せない</cwptext.2af5e51a>
+  <cwptext.8969d95a>わかりました、[0]。[1]を持って行きます。</cwptext.8969d95a>
+  <cwptext.e870bc81>[0]に貸す：[1]</cwptext.e870bc81>
+  <!-- Teamwork/Lending/Lending.cs -->
+  <cwptext.dcad6e0f>[0]、艦内で[1]を持っているのはあなただけです。貸してくれませんか？直接渡すか、床に置くか、キャビネットに入れてください。</cwptext.dcad6e0f>
+  <!-- Teamwork/Requests/AIObjectiveDeliver.cs -->
+  <cwptext.021538a5>プレイヤーが遠くへ行きすぎた</cwptext.021538a5>
+  <cwptext.0d490c5c>プレイヤーがいなくなった</cwptext.0d490c5c>
+  <cwptext.3a6a7e3e>プレイヤーのところまで行けない</cwptext.3a6a7e3e>
+  <cwptext.84b46561>中止された</cwptext.84b46561>
+  <!-- Teamwork/Requests/PlayerRequests.Ask.cs -->
+  <cwptext.efe5c74a>プレイヤーが取り消した</cwptext.efe5c74a>
+  <!-- Teamwork/Requests/PlayerRequests.FabHelp.cs -->
+  <cwptext.bfab1565>プレイヤーがレシピを変えたか、組立機を離れた</cwptext.bfab1565>
+  <!-- Teamwork/Requests/PlayerRequests.Route.cs -->
+  <cwptext.1088325f>プレイヤーが遠くへ行きすぎたので、元に戻す</cwptext.1088325f>
+  <cwptext.e0f55c5d>[0]、元に戻す</cwptext.e0f55c5d>
+  <!-- Teamwork/Requests/PlayerRequests.cs -->
+  <cwptext.4796e38f>!bring [0]</cwptext.4796e38f>
+  <cwptext.76029967>何もない</cwptext.76029967>
+  <cwptext.7dccb822>一部を届けた</cwptext.7dccb822>
+  <cwptext.bcb94302>作った物が見つからない</cwptext.bcb94302>
+  <cwptext.d362ee6e>届けた</cwptext.d362ee6e>
+  <!-- Teamwork/SubAlert/SubAlert.Air.cs -->
+  <cwptext.1193cf5a>[0]付近の空気がなくなりかけています</cwptext.1193cf5a>
+  <cwptext.82698de5>[0]付近の空気があと[1]</cwptext.82698de5>
+  <cwptext.9138ff1e>[0]の水圧がもう致死的です</cwptext.9138ff1e>
+  <cwptext.c0125a73>[0]の水圧が致死的になります（[1]）</cwptext.c0125a73>
+  <!-- Teamwork/SubAlert/SubAlert.cs -->
+  <cwptext.01fcb8e8>敵が[0]体（[1]）</cwptext.01fcb8e8>
+  <cwptext.0873867a>浸水箇所が[0]か所[1]</cwptext.0873867a>
+  <cwptext.09a15a99>電力なし</cwptext.09a15a99>
+  <cwptext.0fb9a888>基地の[0]</cwptext.0fb9a888>
+  <cwptext.1feb831c>人がいるので、助けに行ってください！</cwptext.1feb831c>
+  <cwptext.41c28124>急いで艦に戻ってください！</cwptext.41c28124>
+  <cwptext.496ec03b>[0]人がハスクの寄生体に感染</cwptext.496ec03b>
+  <cwptext.49cd2524>[0]がダウン</cwptext.49cd2524>
+  <cwptext.66f13718>[0]、[1]の状況は落ち着きました。</cwptext.66f13718>
+  <cwptext.7d84d211>敵が[0]体侵入（[1]）</cwptext.7d84d211>
+  <cwptext.83576edb>人のいる場所が浸水（浸水箇所[0]、水没[1]部屋）</cwptext.83576edb>
+  <cwptext.a2717e33>緊急事態（[0]）</cwptext.a2717e33>
+  <cwptext.bc55e8d2>急いで艦に戻りましょう！</cwptext.bc55e8d2>
+  <cwptext.c88b65a4>、水没[0]部屋</cwptext.c88b65a4>
+  <cwptext.e346cc58>これまでに[0]人が死亡</cwptext.e346cc58>
+  <!-- Work/Fabrication/AIObjectiveFabricate.cs -->
+  <cwptext.a5016931>組立機が別の物を製作中</cwptext.a5016931>
+  <!-- Work/Fabrication/Fabrication.Board.cs -->
+  <cwptext.138133e7>組立機から取り出す：[0]</cwptext.138133e7>
+  <cwptext.836bfab5>ここにいないか、持てない</cwptext.836bfab5>
+  <!-- Work/Fabrication/Fabrication.cs -->
+  <cwptext.cf802c98>組立機が使えない</cwptext.cf802c98>
+  <cwptext.d5f4780d>艦内に、これを作れる組立機がない</cwptext.d5f4780d>
+  <cwptext.f8590028>誰もレシピを知らない</cwptext.f8590028>
+  <!-- Work/Loadout/Loadout.Home.cs -->
+  <cwptext.1e87c9a5>艦に乗って[0]を取る</cwptext.1e87c9a5>
+  <!-- Work/Loadout/Loadout.Stock.cs -->
+  <cwptext.42f57b14>艦内に使える[0]がありません。機会があれば補充してください。</cwptext.42f57b14>
+  <!-- Work/Loadout/Loadout.Upgrades.cs -->
+  <cwptext.52f5ace0>より良い[0]を身につけます。</cwptext.52f5ace0>
+  <cwptext.7a1b2d9f>より良い[0]に替えます。</cwptext.7a1b2d9f>
+  <!-- Work/Loadout/Loadout.cs -->
+  <cwptext.1d5ce7a2>着替える</cwptext.1d5ce7a2>
+  <cwptext.1fe3ec74>替える</cwptext.1fe3ec74>
+  <!-- Work/Scheduling/TaskSpawner.Leaks.cs -->
+  <cwptext.23f6e819>溶接できないか危険</cwptext.23f6e819>
+  <cwptext.502e5cab>2回とも着けなかったので、ひとまず保留</cwptext.502e5cab>
+  <cwptext.61d6f292>[0]の浸水箇所まで行けません。別の仕事をします。誰か溶接に行けますか？</cwptext.61d6f292>
+  <cwptext.62df3a52>浸水箇所なし</cwptext.62df3a52>
+  <cwptext.69d9c5c7>浸水箇所が火の中にある</cwptext.69d9c5c7>
+  <cwptext.e95f3689>溶接の割り当てからこの部屋が外れている</cwptext.e95f3689>
+  <!-- Work/Scheduling/TaskSpawner.Targets.cs -->
+  <cwptext.12558754>機械</cwptext.12558754>
+  <cwptext.83b1e17b>修理が必要な[0]設備がないので、[1]設備の修理を手伝います。</cwptext.83b1e17b>
+  <cwptext.aad1c605>電気</cwptext.aad1c605>
+  <!-- Work/StockTargets/DeconBins.Jobs.cs -->
+  <cwptext.9df9bc58>分解箱：[0]の分解</cwptext.9df9bc58>
+  <cwptext.fa161943>分解箱に戻す→[0]</cwptext.fa161943>
+  <!-- Work/StockTargets/StockTargets.Count.cs -->
+  <cwptext.cbeb24fe>使用済み燃料棒[0]本（分解箱に入れれば分解します）</cwptext.cbeb24fe>
+  <!-- Work/StockTargets/StockTargets.Craft.cs -->
+  <cwptext.3bb18acd>[0]で[1]を製作</cwptext.3bb18acd>
+  <cwptext.899e7d11>できた時点では空なので、別に補充が必要</cwptext.899e7d11>
+  <cwptext.98333388>基地に作れる人がいない</cwptext.98333388>
+  <cwptext.f001555d>基地にいる人</cwptext.f001555d>
+  <!-- Work/StockTargets/StockTargets.Jobs.cs -->
+  <cwptext.1b174563>[0]を片付けて[1]を補充</cwptext.1b174563>
+  <cwptext.236cda39>基地から補充</cwptext.236cda39>
+  <cwptext.331df561>基地から[0]を取って[1]を補充</cwptext.331df561>
+  <!-- Work/StockTargets/StockTargets.Orders.cs -->
+  <cwptext.112c09be>[0]に組立機のレシピがない</cwptext.112c09be>
+  <cwptext.1ee53590>自動製作がオフ（&lt;HomeFixes craft="false"&gt;）</cwptext.1ee53590>
+  <cwptext.32497a34>組立機が使用中なので、空き次第始めます</cwptext.32497a34>
+  <cwptext.37cc8360>一度に作れるのは最大[0]個</cwptext.37cc8360>
+  <cwptext.649600e9>作る物がない</cwptext.649600e9>
+  <cwptext.91c4cf88>乗組員が作るのは、基地にドッキング中だけです（作業ボードがオンのとき）</cwptext.91c4cf88>
+  <cwptext.db1aa080>救命用の備蓄に残す材料を使います（後で補充します）</cwptext.db1aa080>
+  <!-- Work/StockTargets/StockTargets.Sea.cs -->
+  <cwptext.76dd5294>空容器[0]個、[1]個は再利用可能</cwptext.76dd5294>
+  <!-- medical.xml -->
+  <cwptext.df33a842>切断の傷：10 以下なら毎秒 0.5 ずつ自然に減る。出血と痛みに対処する</cwptext.df33a842>
+</infotexts>
