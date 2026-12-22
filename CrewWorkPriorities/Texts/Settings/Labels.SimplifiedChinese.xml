@@ -222,6 +222,8 @@
   <cwp.setting.stockfixes.cellsuse.desc>一次性的氧气来源（没有 refillableoxygensource）离港前不换下补满；换下的半颗跟附近同一种的半颗合并。关：跟可充的氧气瓶一样。</cwp.setting.stockfixes.cellsuse.desc>
   <cwp.setting.stockfixes.surgical>手术耗材入库存账</cwp.setting.stockfixes.surgical>
   <cwp.setting.stockfixes.surgical.desc>缝线（一批 16 条）、每张手术台的麻醉气瓶和透析器或滤毒滤芯、引流管、针、骨钉加进库存目标（加在后面，不取代）；缺了就搬、拿、做或建议买。要开库存账。关：没有手术耗材的列。</cwp.setting.stockfixes.surgical.desc>
+  <cwp.setting.stockfixes.homelist>在家说下个港口要买什么</cwp.setting.stockfixes.homelist>
+  <cwp.setting.stockfixes.homelist.desc>停在自己的站点时，每次停靠说一次下个港口要买什么（站点有商店时附价格）。需要“建议购买”和“库存账”。CWP 从不替你买。关：只在有商店的港口说。</cwp.setting.stockfixes.homelist.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
@@ -1066,15 +1068,13 @@
   <cwp.setting.carefixes.urgentonly>快死时只做救命的术式</cwp.setting.carefixes.urgentonly>
   <cwp.setting.carefixes.urgentonly.desc>病人倒下或有死亡期限时，开刀先拿掉不急的术式（同一部位的也一样）再去拿器械，缝线跟着少算；控制台会写拿掉了什么。关：计划里的术式全做。</cwp.setting.carefixes.urgentonly.desc>
   <cwp.setting.carefixes.cutinarrest>有人做 CPR 时照开救命刀</cwp.setting.carefixes.cutinarrest>
-  <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止时，只有另一个 bot 正在做 CPR（或 AutoPulse 在运作）、计划治的正是停止的病因（心包填塞、气胸），而且手边的胸针先插再下刀，才就地继续开刀；休克中止照旧。关：最好的医官先做 CPR，手术等着。</cwp.setting.carefixes.cutinarrest.desc>
+  <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止时，只有别人（bot 或玩家）正在做 CPR（或 AutoPulse 在运作）、计划治的正是停止的病因（心包填塞、气胸），而且手边的胸针先插再下刀，才就地继续开刀；休克中止照旧。关：最好的医官先做 CPR，手术等着。</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>开刀拿器械先腾位置</cwp.setting.carefixes.makeroom>
   <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把一件无主、计划用不到的东西收进袋子或附近的柜子，最后才丢下一件无主又不重要的东西（不丢武器、潜水装备、别人或玩家的东西，也不丢计划要用的器械）；器械不再来回换。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>有人等救命刀时整备手术台</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>病人的治疗计划是救命等级时，不是平时也整备手术台，优先派助手。关：只在平时整备。</cwp.setting.carefixes.prepurgent.desc>
-  <cwp.setting.carefixes.pressure>降高血压</cwp.setting.carefixes.pressure>
-  <cwp.setting.carefixes.pressure.desc>还没做（留到 2.23）：Neurotrauma 的血压是增益型的状态，medical.xml 的行对不上它，所以开或关都只有血压 110 以上不打盐水这条。</cwp.setting.carefixes.pressure.desc>
   <cwp.setting.carefixes.propofol>没鸦片时用 propofol 麻醉开刀</cwp.setting.carefixes.propofol>
-  <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
+  <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。风险（Neurotrauma 2.1.1，近似）：每剂药效期间呼吸变慢，麻醉让血压最多降 15，副作用偶尔会吐血、癫痫、心室颤动或精神病；鸦片类也会让呼吸变慢。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>缺手术用品时做</cwp.setting.carefixes.surgerycraft>
   <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
   <cwp.setting.carefixes.clinic>哨站诊所建议</cwp.setting.carefixes.clinic>

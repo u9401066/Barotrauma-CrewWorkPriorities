@@ -36,10 +36,19 @@ namespace CrewWorkPriorities
             public double CoverAt = double.NaN;
             /// <summary>The cut-in-arrest line was said; the needle went in first (or there was none to put in).</summary>
             public bool ArrestSaid, NeedleDone;
+            /// <summary>2.22.10.2 review (medical-3): the arrest needle ToFetch asked for (empty: none); its failed fetch goes on without it.</summary>
+            public Identifier Needle = Identifier.Empty;
+            /// <summary>2.22.10.2 review (supply-2): the fetch waits for a copy another errand claimed (said once per item).</summary>
+            public Identifier WaitSaid = Identifier.Empty;
         }
 
-        /// <summary>Items a refused gate found missing, by patient, with when (MissingFor; forgotten after <see cref="MissingKeep"/> s).</summary>
-        private static readonly Dictionary<Character, (double At, List<Identifier> Ids)> missing = new Dictionary<Character, (double, List<Identifier>)>();
+        /// <summary>
+        /// Items a refused gate found missing, by patient, with when and (2.22.10.2 review supply-4) how many of the closing item the
+        /// gate wanted (MissingFor; forgotten after <see cref="MissingKeep"/> s).
+        /// </summary>
+        private static readonly Dictionary<Character, (double At, List<Identifier> Ids, int CloseNeed)> missing = new Dictionary<Character, (double, List<Identifier>, int)>();
+        /// <summary>The sutures the gate being asked wanted (1 for every other item); SurgeonGate sets it with gateMissing.</summary>
+        private static int gateNeed = 1;
         /// <summary>A refused gate's missing items count this long (s).</summary>
         private const double MissingKeep = 60.0;
         /// <summary>The surgery tools of Neurotrauma's tag (NtBridge.SurgeryTools), copied so Keeps needs no interface enumerator.</summary>
@@ -102,9 +111,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The items whose lack stopped <paramref name="p"/>'s operation at its last gate (none at all aboard on either side,
-        /// not "on the other side"), into <paramref name="into"/> (cleared first); the count. K5's surgical crafting reads it
-        /// (SPEC K5.3). 2.22.10.2 K2: from the surgeon's last refused gate within a minute, those SupplySource.Explain finds no copy of.
+        /// The items whose lack stopped <paramref name="p"/>'s operation at its last gate, into <paramref name="into"/> (cleared first);
+        /// the count. K5's surgical crafting reads it (SPEC K5.3). 2.22.10.2 K2: from the surgeon's last refused gate within a
+        /// minute. 2.22.10.2 review (supply-4): an item is listed when fewer copies pass the supply rule (SupplySource.Explain, None)
+        /// than the gate wanted (the sutures for the limbs left, else one): locked, banned, pocketed or not ours count as missing,
+        /// as RescueGate.HardGatedOnly counts a remedy; never one on the other side of the dock (bringacross brings that).
         /// </summary>
         internal static int MissingFor(Character p, List<Identifier> into)
         {
@@ -116,10 +127,19 @@ namespace CrewWorkPriorities
                 return 0;
             }
             var ask = AskFor(null, p, null);
+            var close = MedicalKnowledge.SurgeryRules?.Close ?? Identifier.Empty;
             foreach (var id in record.Ids)
             {
-                if (SupplySource.Explain(id, ask, explained) == 0) { into.Add(id); }
+                int need = id == close ? System.Math.Max(1, record.CloseNeed) : 1, usable = 0;
+                bool across = false;
+                SupplySource.Explain(id, ask, explained);
+                foreach (var (_, why) in explained)
+                {
+                    if (why == SupplyMiss.None) { usable++; }
+                    else if (why == SupplyMiss.OtherSide) { across = true; }
+                }
                 explained.Clear();
+                if (usable < need && !across) { into.Add(id); }
             }
             return into.Count;
         }
@@ -137,7 +157,7 @@ namespace CrewWorkPriorities
             var ids = missing.TryGetValue(p, out var record) ? record.Ids : new List<Identifier>();
             ids.Clear();
             ids.AddRange(gateMissing);
-            missing[p] = (Timing.TotalTime, ids);
+            missing[p] = (Timing.TotalTime, ids, gateNeed);
             return why;
         }
 

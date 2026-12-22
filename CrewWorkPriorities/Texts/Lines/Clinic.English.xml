@@ -4,4 +4,5 @@
   <cwpline.clinic.advice.item>[patient]'s [what]</cwpline.clinic.advice.item>
   <cwpline.clinic.advice>We can't treat [items] aboard, but the clinic here can, for about [price] mk. Your call: we bots don't spend money.</cwpline.clinic.advice>
   <cwpline.stock.advise.home>Home can't make up [items]. Remember to buy them at the next port.</cwpline.stock.advise.home>
+  <cwpline.clinic.advice.long>[items] would take a long operation; the clinic here is quicker, for about [price] mk. Your call: we bots don't spend money.</cwpline.clinic.advice.long>
 </infotexts>

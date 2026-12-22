@@ -18,8 +18,11 @@ namespace CrewWorkPriorities
         {
             public double Since;
             public bool Told;
-            /// <summary>2.22.10.2 K2 (the 2.22.10.1 leftover): the reason told, when it was looked at again, when the radio said it.</summary>
-            public string Reason;
+            /// <summary>
+            /// 2.22.10.2 K2 (the 2.22.10.1 leftover): the reason told (its <see cref="ReasonKey"/>: live numbers left out, review
+            /// experience-4), when it was looked at again, when the radio said it; the spoken words' key last said.
+            /// </summary>
+            public string Reason, Spoken;
             public double CheckedAt, SaidAt = double.NegativeInfinity;
             /// <summary>How many reasons were told this episode (the radio line's key).</summary>
             public int Count;
@@ -71,7 +74,7 @@ namespace CrewWorkPriorities
                     // 2.22.10.2 K2 (the 2.22.10.1 leftover): the reminder again when its reason changed (looked at every 10 s).
                     if (now - wait.CheckedAt < StationRecheck) { continue; }
                     wait.CheckedAt = now;
-                    if (StationWhy(p, need) == wait.Reason) { continue; }
+                    if (ReasonKey(StationWhy(p, need)) == wait.Reason) { continue; }
                 }
                 wait.Told = true;
                 wait.CheckedAt = now;
@@ -115,12 +118,21 @@ namespace CrewWorkPriorities
         {
             string why = StationWhy(p, need);
             bool again = wait.Reason != null;
-            wait.Reason = why;
+            wait.Reason = ReasonKey(why);
             StationReasons++;
             Log.Key(LogArea.Home, $"[CWP 哨站] {p.Name} 在哨站受傷 {waited:0} 秒沒人照顧：{why}{(again ? "（原因變了）" : "")}", Color.Orange);
-            // R20 instance: one player's radio repeat
-            if (now - wait.SaidAt < StationRadioEvery) { return; }
+            // 2.22.8 review (experience-2): the fixed reasons are line ids; 2.22.10 (§3.7): another module's free text (the care
+            // plan's reason, a bed's) is said as written in zh-TW, else by its WhyId (FreeWhy), else "the medics can't come yet".
+            string spoken = why switch
+            {
+                "沒有能用的病床" => Lines.Get("care.station.nobed", why),
+                "醫護都在做更急的事" => Lines.Get("care.station.busy", why),
+                _ => FreeWhy.Words(WhyId.None, why, WhyId.None) ?? Lines.Get("care.station.other", "醫護還來不了"),
+            };
+            // R20 instance: one player's radio repeat. 2.22.10.2 review (experience-4): only when the spoken words changed.
+            if (now - wait.SaidAt < StationRadioEvery || ReasonKey(spoken) == wait.Spoken) { return; }
             wait.SaidAt = now;
+            wait.Spoken = ReasonKey(spoken);
             wait.Count++;
             Character speaker = null;
             float best = float.MaxValue;
@@ -132,16 +144,27 @@ namespace CrewWorkPriorities
             }
             speaker ??= Speech.Anyone();
             if (speaker == null) { return; }
-            // 2.22.8 review (experience-2): the fixed reasons are line ids; 2.22.10 (§3.7): another module's free text (the care
-            // plan's reason, a bed's) is said as written in zh-TW, else by its WhyId (FreeWhy), else "the medics can't come yet".
-            string spoken = why switch
-            {
-                "沒有能用的病床" => Lines.Get("care.station.nobed", why),
-                "醫護都在做更急的事" => Lines.Get("care.station.busy", why),
-                _ => FreeWhy.Words(WhyId.None, why, WhyId.None) ?? Lines.Get("care.station.other", "醫護還來不了"),
-            };
             string text = Lines.Get("care.station.reason", "[player]，你在哨站受傷了：[why]。", ("player", p.DisplayName), ("why", spoken));
             Speech.Say(speaker, Talk.Help, Topic.Medic, text, $"cwpstationhurt{p.ID}.{wait.Count}", 120f);
+        }
+
+        /// <summary>
+        /// 2.22.10.2 review (experience-4): a reason without its live numbers (an overdose count, a distance, seconds), so a reason
+        /// that only ticks is not told again every 10 s; the console and the radio speak only when this changes.
+        /// </summary>
+        private static string ReasonKey(string why)
+        {
+            if (string.IsNullOrEmpty(why)) { return why; }
+            var key = new System.Text.StringBuilder(why.Length);
+            bool inNumber = false;
+            foreach (char ch in why)
+            {
+                bool digit = char.IsDigit(ch) || (inNumber && (ch == '.' || ch == ','));
+                if (digit) { if (!inNumber) { key.Append('#'); } }
+                else { key.Append(ch); }
+                inNumber = digit;
+            }
+            return key.ToString();
         }
 
         /// <summary>Round start: the station waits (with ResetOps).</summary>

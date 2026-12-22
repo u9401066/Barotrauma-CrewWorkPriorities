@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正，已做好、等發布）、接下來的 2.23。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.10 已發布）、2.22.10.1（2.22.10 第一局的緊急修正）、2.22.10.2（救命的醫官，複查和收尾做完、等發布）、接下來的 2.23。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -148,12 +148,18 @@ shipped; the owner tests in play.
   X.Y.Z.N version, Art. 11 deviation recorded).
   - [x] C0: contracts, nine new Feature switches (`<CareFixes>` urgentonly cutinarrest makeroom prepurgent pressure
     propofol surgerycraft clinic, `<StockFixes surgical>`), `<HomeStock append>`, labels, Lines families, wiring
-    (`Surgery.HandsOn`, `Teamwork.MayRun`); no behaviour change.
+    (`Surgery.HandsOn`, `Teamwork.MayRun`); no behaviour change. (`pressure` removed at the settle, G46.)
   - [x] Packages merged in order K4, K1, K2, K3, K5 and wired (G45): the clinic's queue reaches the surgery plan, the
     table prep names the surgical stock rows, the direct life-saver path carries the runner wait; K1's adapters
     NearestTakeable, NearestAcross, ReachableOrAcross(Count) and LifeSaverMatch deleted (`Reachable` keeps callers);
     ratchet R40 set at 73, R17 lowered to 197.
-  - [ ] Settle (version, CHANGELOG, ROADMAP 2.23, the `pressure` switch's fate); release gate `--range v2.22.10.1..HEAD`.
+  - [x] Review round (37 verified findings) and settle `fix(2.22.10.2): review fixes, version and docs` (G46): table
+    prep's ask has its hand (it found nothing), the surgeon claims its pick and waits for a claimed copy, the closer's
+    own ask, the arrest needle optional, re-picks per item, the carry hands a CPR patient over, `<StockFixes homelist>`
+    new, `pressure` removed, clinic advice said only when spoken, NoneAboard, A-10.12-A-10.14; modversion 2.22.10.2,
+    CHANGELOG/README/ROADMAP/ARCHITECTURE/TESTING/VANILLA-NOTES/MOD-ITEMS pairs, workshop note, priorities notes.
+    Static checks only; never run in game.
+  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` (failed=0 skipped=0) after the settle commit.
 - [ ] **2.22.10: consolidation** (`dev-2.22`; SPEC-2.22.10, D-10.1 "none by settle").
   - [x] C0, packages K3, K2, K1, K4 merged and wired (cf16299); constitution v1.0.2 (G24).
   - [x] Review round (53 verified findings) and settle `fix(2.22.10): review fixes, version and docs`: departure fixes

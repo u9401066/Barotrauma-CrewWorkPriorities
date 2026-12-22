@@ -105,7 +105,8 @@ namespace CrewWorkPriorities
                 for (int k = 0; k < ids.Count && item == null; k++) { item = Far(picked[k], f, risky: true); }
                 across = item != null;
             }
-            why = item != null ? SupplyMiss.None : any && best != SupplyMiss.None ? best : SupplyMiss.Unreachable;
+            // 2.22.10.2 review (spec-10): no copy at all is said as such, not as "走不到".
+            why = item != null ? SupplyMiss.None : any && best != SupplyMiss.None ? best : any ? SupplyMiss.Unreachable : SupplyMiss.NoneAboard;
             return item;
         }
 
@@ -179,7 +180,8 @@ namespace CrewWorkPriorities
                 Gather(item, f, f.Cross, ref s);
             }
             var found = Side(s, f, false, out _) ?? Side(s, f, true, out _) ?? Far(s, f, false) ?? Far(s, f, true);
-            why = found != null ? SupplyMiss.None : s.SideOther != null && ReserveKeeps(s, f) ? SupplyMiss.Reserve : s.Any && s.Why != SupplyMiss.None ? s.Why : SupplyMiss.Unreachable;
+            why = found != null ? SupplyMiss.None : s.SideOther != null && ReserveKeeps(s, f) ? SupplyMiss.Reserve : s.Any && s.Why != SupplyMiss.None ? s.Why :
+                s.Any ? SupplyMiss.Unreachable : SupplyMiss.NoneAboard;
             return found;
         }
 

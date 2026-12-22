@@ -31,12 +31,14 @@ assigning them. Your orders always win. Since 2.22.9, **switching a feature off 
 ### The switches that remain
 
 The full list with defaults, ranges and notes is [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md). At
-2.22.10: 273 Feature switches (false = vanilla for that behaviour), 373 values, 16 operations settings and **48 kept
+2.22.10.2: 287 Feature switches (false = vanilla for that behaviour), 373 values, 16 operations settings and **48 kept
 restore switches** on the tab 進階（暫留，2.23 決定）, whose false branch still runs the 2.22.8 behaviour. They are kept
 because the owner has not played a round on 2.22.8 or 2.22.9 (D-10.1); 2.23 decides them. Five former restore switches
 became Features in 2.22.10 (D-10.2): `<HomeFixes stationadvice endtags widthfold stationpatient>` and
 `<CombatFixes armoryammo>`. New in 2.22.10: `<Departure recall="true" recallwait="90">` and `<BoardFixes dockscope="true">`.
 New in 2.22.10.1: four Features, `<CareFixes bringacross wearoff roundclock holdround>` (all true).
+New in 2.22.10.2: ten Features, `<CareFixes urgentonly cutinarrest makeroom prepurgent propofol surgerycraft clinic>`,
+`<StockFixes surgical homelist>` (true) and `<HomeStock append>` (false).
 
 ### The commands that matter
 
@@ -90,6 +92,113 @@ Dropped from the retire table in 2.22.10 (D-10.23): the twelve `<CombatFixes>` k
 patches in 2.22.2 (meleeassist, assistrange, meleestick, callback, callbackhurt, standoff, standoffrange, backoff, flank,
 flanktime, retarget, holdsee) and `<Dispatch enabled>`. An old file that still names one gets the generic
 unknown-attribute warning, one line per key per load.
+
+## [2.22.10.2] - 2026-12-22
+
+The life-critical medic. The 12-21 round showed a medic who knew what to do but could not get the tools: the needles
+were on the docked sub, the kit was being moved by an assistant, and the operation waited for a non-urgent rib fix.
+2.22.10.2 gives medical work **one supply rule** (what may be taken, from where, and why not, judged once and fetched
+as that very item), reads Neurotrauma's own data instead of a second copy, lets assistants fetch and stage the table
+while the medic operates, puts surgical consumables in the stock ledger, and has the medic advise the outpost clinic.
+The owner named this version 2.22.10.2 and asked for new behaviour in it (a recorded Constitution Art. 11 deviation,
+as for 2.22.10.1). Every new behaviour is a Feature switch, on by default; off is 2.22.10.1. **Players are counted
+but never assigned. Your orders always win. Bots never spend your money.**
+
+**Tested: static checks only, never run in game** (the pre-commit hook's selected checks per commit, both builds, and
+the release range gate).
+
+### What you notice
+- **A dying patient gets only the life-saving operation** (`<CareFixes urgentonly>`). When the patient is down or on
+  a death clock, the non-urgent operations (a bone fixation, the skull) are left for later, also on the same limb, and
+  the sutures needed follow the limbs that are left.
+- **The operation goes on in an arrest while someone does CPR** (`<CareFixes cutinarrest>`). In a cardiac or
+  respiratory arrest, an urgent in-place operation whose plan drains the presumed cause (a tamponade or pneumothorax
+  strong enough to count; an approximation) proceeds only while someone other than the surgeon (a bot or a player) does
+  CPR, or an AutoPulse runs. A needle at hand is put in before the incision (Neurotrauma forbids it once the torso is
+  open); a needle that can't be fetched within 20 seconds is skipped and the operation goes on. The surgeon says "keep
+  up the CPR" (a breathing line in a respiratory arrest).
+- **The surgeon makes room before taking a tool** (`<CareFixes makeroom>`): the kit first, then one unplanned item
+  stowed, a drop only as the last resort (never weapons, diving gear or anyone else's item); a tool that pushed out
+  another planned one switches strategy at once.
+- **The surgeon fetches the item that was judged.** Everything missing is said once; the kit comes first when several
+  of its tools are missing; the item picked is claimed for the operation, so no runner, resupply or table prep takes it
+  meanwhile. When another errand holds the only copy, the surgeon waits for it (up to the fetch limit) instead of
+  cancelling. Re-picks are counted per item, not over the whole operation. A closer who takes over an open incision
+  fetches with its own access and the life rule (it can use the other side of the dock).
+- **Assistants fetch, the medic operates.** A medic who is treating, operating or wanted by a patient is sent on an
+  errand only when nobody else can go; an assistant's walk counts half on the board too. A hand-over to a recipient with
+  full pockets goes into a cabinet in the recipient's room (any open storage there), else at their feet, set aside from
+  the floor sweep. The floor sweep never collects a surgery tool in use.
+- **A carried patient reaches the table.** A stretcher for a patient on a clock goes above vanilla's rescue and drags
+  to a ventilated table in the room; a medic's arrival ends it only when the medic has something to treat with, or at
+  once when the patient needs CPR (CPR needs no item, and vanilla's medic waits while someone else holds the patient).
+  A carry that ends without moving the patient says "沒拖到", never "完成".
+- **The operating table is staged** (`prep`, and `<CareFixes prepurgent>` while a life waits). The table's slots
+  (analgesic tank, dialyzer or toxfilter) come from its own definition, the kit, sutures, drainage and needle are put in
+  the table room's cabinet, and the item comes through the supply rule (the hand the job goes to is chosen first). Prep
+  never moves the kit, needle or suture a surgeon is fetching. With `prepsafe` off, the 2.22.6 rule (any free item at
+  home, nearest first) runs as before.
+- **Neurotrauma's data is the source.** Kit tools come from Neurotrauma's button table, the surgery tools from its
+  `surgerytool` tag, a treatment's skill from the item's own hint (gelipack now needs medical 40, as Neurotrauma says;
+  CWP keeps only its stricter values). Mod surgical kits work the way Neurotrauma sees them. A declaration that matches no
+  loaded affliction (Enhanced Armaments' kits) is read from the item's effects. Transplant and amputation are named as
+  "bots don't do it".
+- **Propofol when there is no opiate** (`<CareFixes propofol>`). It lowers breathing and blood pressure and can cause
+  fibrillation; an opiate is still preferred.
+- **Surgical consumables in the stock ledger** (`<StockFixes surgical>`): sutures (one fabricator batch, 16), one
+  analgesic tank and one dialyzer or toxfilter per operating table, two of each urgent operation's consumable; implants
+  are reported only. `<HomeStock append="true">` adds your own `<Target>` rows to the defaults instead of replacing them
+  (default false: as before).
+- **Crafting for an operation** (`<CareFixes surgerycraft>`): an item a life operation lacks (too few usable on both
+  sides, e.g. one suture for two limbs) goes to crisis crafting. An item on the other side of the dock is brought over
+  instead.
+- **Home shopping list** (`<StockFixes homelist>`): docked at your station, once per docking, what home can't make up
+  and you should buy at the next port (with prices when home has stores).
+- **Outpost clinic advice** (`<CareFixes clinic>`): docked at an outpost with a clinic, the medic says once per patient
+  per docking what the clinic can treat that can't be treated aboard, or would take a long operation, and about what it
+  costs (the game's own price). Once you queue it at the clinic, the bots don't start that non-urgent operation.
+- **Single, explicit reasons.** A supply refusal names one reason: 另一側, 上鎖, 站方, 危險源旁, 已有人去拿, and now
+  船上沒有 when there is no copy at all (it said 走不到).
+- **The station-care reminder** is said again only when the reason changes in kind, not when a number in it moves.
+
+### Switches
+New Features (all true; false = 2.22.10.1): `<CareFixes urgentonly cutinarrest makeroom prepurgent propofol
+surgerycraft clinic>`, `<StockFixes surgical homelist>`; new value-like Feature `<HomeStock append>` (false). Feature
+switches now 287 (+10), values 373, operations 16, kept restore switches 48. `<CareFixes pressure>` (lower high blood
+pressure) was planned but is not built and has no switch: Neurotrauma's blood pressure is a buff no treatment row can
+target. 2.23.
+
+### What to watch in F3
+- `[CWP 手術] X 拿掉不急的術式：…（…，只做救命的：…；<CareFixes urgentonly>）`
+- `[CWP 手術] M 替 P 心跳停止中開刀（C 在做 CPR）：…；推定原因 …（近似）`, `… 開刀前先替 P 插 …`, `… 不先插針，直接替 P 開刀`
+- `[CWP 手術] M 拿 X 時把要用的 Y 擠掉了 → 之後先騰位置…` (should stay at one per operation)
+- `[CWP 手術] M 去拿 X #id（…）`, `要的 X 已有人去拿，先等（最多 n 秒，不取消手術）`, `拿不到 X（船上沒有）`
+- `[CWP 手術台] B：…（item #id 從 …）`, `完成`; `第 n 格（…）是空的，船上沒有可用的（交給庫存帳的手術耗材列補）` every 10 min
+  only when the item is really missing
+- `[CWP 協作] 傷患後送：… 交給 M 就地做 CPR`; `[CWP 協作] 醫療補給：A → B（醫療用品 X #id）完成`
+- `[CWP 醫藥] 手術缺 X（P；船上兩側能用的不夠），交給危機做藥`; `[CWP 醫藥] 診所：P：…；這裡的診所治得好，合計約 n 馬克`
+- `[CWP 採購] 家裡補不到，下一個港口要買：…`; the 庫存 line's `手術耗材列：…`
+- `cwp_board check`: new groups 物資 and NT 契約; 手術 adds the table prep check.
+
+### Known issues and approximations
+- A-10.12: the arrest's cause is presumed from a needle-held sign above its serious threshold; it is not a diagnosis.
+- A-10.13, A-10.14: a busy medic's runner cost is a fixed wait (30 s caring, 60 s holding an operation), not the
+  patient's own clock.
+- A player's CPR counts as cover for an operation in an arrest; if the player stops, the operation stops after 1.5 s.
+- Left for 2.23: the full MedFetch board job; placing patients on the table for dialysis, toxfilter or anaesthetic gas;
+  the stasis bag; transplant and amputation by bots; loading antiseptic spray; the supply rule for non-medical callers,
+  a SupplyNeed enum and a global CheckItem postfix; operation rows generated from Neurotrauma's tables and its ids in
+  one adapter; Hardmode aortic rupture; auto-buy; the blood pressure rule; a propofol guard for low blood pressure or
+  oxygen; `RescueGate.Reachable` and `BuddyAid.FetchFilter` onto the supply source; storage reshelving and tidy
+  respecting kept surgery items; a hand-over walking to a cabinet out of reach.
+
+### For developers
+- `Domain/Supply/SupplyRules` (pure gate order and words, `SupplyMiss.NoneAboard` appended) under
+  `Logistics/Supply/SupplySource` (Judge, Pick, Count, Has, Explain, Fetch, Claim); lint ratchet R40 (supply decisions
+  outside the supply rule; baseline 73). `SupplyAsk.Table` for table prep.
+- Surgery: `op.Ask` carries `SurgeryJobs.OperateKey`; `FetchStart` claims, `ReleasePick` unclaims; `FetchWaits`,
+  `NeedleFailed`, `CloseGranted` rebuilds the closer's ask. `Surgery.ClinicQueued` reads `OutpostClinic.Queued`.
+- REFERENCES R153-R158, R160-R170. Review fixes: decisionLog G46.
 
 ## [2.22.10.1] - 2026-12-21
 

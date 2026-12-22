@@ -16,13 +16,14 @@ namespace CrewWorkPriorities
         private static readonly List<BoardLease> runnerLeases = new List<BoardLease>();
 
         /// <summary>
-        /// APPROX (A2's WorkTreat, 30 s): what a caregiver's errand costs a patient who needs a medic now: the treatment it puts
-        /// off by that much (2.22.10.2 K3; in the 12-21 round the one medic who could operate was sent for an AutoPulse).
+        /// APPROX A-10.13 (A2's WorkTreat, 30 s): what a caregiver's errand costs a patient who needs a medic now: the treatment it
+        /// puts off by that much (2.22.10.2 K3; in the 12-21 round the one medic who could operate was sent for an AutoPulse). A
+        /// constant, not the patient's own clock (2.22.10.2 review spec-11; the real wait is a 2.23 item).
         /// </summary>
         private static float CareWait => Weights.Default.WorkTreat;
 
         /// <summary>
-        /// APPROX: twice <see cref="CareWait"/> for the hands a patient's care is already in (a Treat, surgery or closing lease,
+        /// APPROX A-10.14: twice <see cref="CareWait"/> for the hands a patient's care is already in (a Treat, surgery or closing lease,
         /// the operation's hands, a surgeon a waiting operation may get): the work broken off, walked away from and taken up again.
         /// </summary>
         private static float HoldWait => 2f * Weights.Default.WorkTreat;

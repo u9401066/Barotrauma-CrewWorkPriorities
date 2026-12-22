@@ -54,6 +54,7 @@ namespace CrewWorkPriorities
             if (CprOnlyBy(p, m)) { return "自己正在做 CPR（要別人開刀）"; }
             var ask = AskFor(m, p, plan);
             gateMissing.Clear();
+            gateNeed = 1;
             // 2.22.10.2 K2: a kit the way Neurotrauma asks for one (NtBridge.KitCarried: a mod's kit too), or one to fetch.
             bool kit = Settings.Kit && !rules.Kit.IsEmpty && (NtBridge.KitCarried(m) || SupplySource.Has(rules.Kit, ask));
             bool Has(Identifier i)
@@ -69,6 +70,7 @@ namespace CrewWorkPriorities
             if (sutures < restricted.Limbs.Count)
             {
                 if (!gateMissing.Contains(rules.Close)) { gateMissing.Add(rules.Close); }
+                gateNeed = restricted.Limbs.Count; // 2.22.10.2 review (supply-4): the sutures the gate wanted
                 return Missed(p, $"{ItemName(rules.Close)}只有 {sutures} 條／要 {restricted.Limbs.Count} 條{MissWords(ask)}");
             }
             if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartBar(p)) && Painkiller(m, p, carriedOnly: false) == null)

@@ -95,8 +95,8 @@ namespace CrewWorkPriorities
 
         // 2.22.10.2 C0 (SPEC-2.22.10.2 §2; play 12-21, the owner's request; decisionLog G44): new keys on <CareFixes>, Features
         // (false runs no CWP code for the behaviour = 2.22.10.1). Frozen after C0: the integrator owns this part; K2 reads
-        // urgentonly, cutinarrest, makeroom and prepurgent, K4 pressure and propofol (medical.xml rows: fix="<attr>"), K5
-        // surgerycraft and clinic. Kinds, tabs and timing: SchemaLayout.cs.
+        // urgentonly, cutinarrest, makeroom and prepurgent, K4 propofol, K5 surgerycraft and clinic. Kinds, tabs and timing:
+        // SchemaLayout.cs. The planned "pressure" key was not built and is not declared (2.22.10.2 review, decisionLog G46; 2.23).
         /// <summary>
         /// urgentonly (2.22.10.2 K2; Feature; applies now): when the patient is down or has a death deadline, the operation drops
         /// every non-urgent procedure (on the same limb too) before its items are listed and fetched; the sutures follow the limbs
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         public static readonly Switch CareUrgentOnly = Add("CareFixes", "urgentonly", true, "快死時只做救命的術式");
         /// <summary>
         /// cutinarrest (2.22.10.2 K2; Feature; applies now): in cardiac or respiratory arrest an urgent in-place operation goes on
-        /// only while another bot does CPR (within 1.5 s) or an AutoPulse runs, its plan treats the arrest's cause (tamponade,
+        /// only while someone other than the surgeon (a bot or a player) does CPR (within 1.5 s) or an AutoPulse runs, its plan treats the arrest's cause (tamponade,
         /// pneumothorax) and a needle at hand or near is put in before the incision; never at a bed's pull step. The shock abort
         /// stays. Off: 2.22.10.1 (arrest first: the best medic does CPR, the operation waits).
         /// </summary>
@@ -123,14 +123,12 @@ namespace CrewWorkPriorities
         /// </summary>
         public static readonly Switch CarePrepUrgent = Add("CareFixes", "prepurgent", true, "有人等救命刀時整備手術台");
         /// <summary>
-        /// pressure (2.22.10.2 K4; Feature; applies now; medical.xml rows fix="pressure"): with Neurotrauma, high blood pressure is
-        /// lowered with nitroglycerin or pressure medicine. Off: 2.22.10.1 (only the saline bar at 110).
-        /// </summary>
-        public static readonly Switch CarePressure = Add("CareFixes", "pressure", true, "降高血壓");
-        /// <summary>
         /// propofol (2.22.10.2 K4; Feature; applies now): with Neurotrauma, propofol numbs a patient for surgery when no opiate
         /// may be given or the patient is near an opiate overdose (nt211: one dose is anesthesia +1, +15 with the ntsp_properfol
-        /// talent; Neurotrauma's anesthesia below 15 holds analgesia at 5, from 15 it gives safesurgery). Off: 2.22.10.1 (opiates only).
+        /// talent; Neurotrauma's anesthesia below 15 holds analgesia at 5, from 15 it gives safesurgery). Risks (Ref R156, APPROX as
+        /// read in Neurotrauma CS 2.1.1): every dose adds afanaesthetic 100, hypoventilation while it lasts; anesthesia lowers the
+        /// blood pressure by up to 15; a 6 % side-effect roll per update can fibrillate the heart. Opiates hypoventilate too
+        /// (afopioid). Off: 2.22.10.1 (opiates only).
         /// </summary>
         public static readonly Switch CarePropofol = Add("CareFixes", "propofol", true, "沒鴉片時用 propofol 麻醉開刀");
         /// <summary>

@@ -4,4 +4,5 @@
   <cwpline.clinic.advice.item>[patient]的[what]</cwpline.clinic.advice.item>
   <cwpline.clinic.advice>[items]船上治不了，這裡的診所治得好，約 [price] 馬克。付不付由你，我們不花錢。</cwpline.clinic.advice>
   <cwpline.stock.advise.home>家裡補不到[items]，下一個港口記得買。</cwpline.stock.advise.home>
+  <cwpline.clinic.advice.long>[items]要開很久的刀，這裡的診所比較快，約 [price] 馬克。付不付由你，我們不花錢。</cwpline.clinic.advice.long>
 </infotexts>

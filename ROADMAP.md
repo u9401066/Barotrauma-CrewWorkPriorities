@@ -4,9 +4,10 @@ What comes after 2.22.10, in order, and what each step changes for the crew. Wha
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-21):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner
-played the first 2.22.10 round on 12-21 (docked at the station, Neurotrauma); its hotfix is 2.22.10.1. The kept restore
-switches still wait for rounds on their own paths; the next step is more rounds, then 2.23.
+**Status (2026-12-22):** 2.22.8, 2.22.9 and 2.22.10 are released (2026-12-21); 2.22.10 closes the 2.22 line. The owner
+played the first 2.22.10 round on 12-21 (docked at the station, Neurotrauma); its hotfix is 2.22.10.1, and 2.22.10.2
+(the owner's request, new behaviour) is the life-critical medic. The kept restore switches still wait for rounds on
+their own paths; the next step is more rounds, then 2.23.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -79,6 +80,7 @@ flowchart TD
 | 2.22.9 | 2026-12-21 | Off means vanilla (D1): P1/P2 and `cwp_board legacy` deleted, 97 evidenced switches retired; surgeon and closer on the board |
 | 2.22.10 | 2026-12-21 | Consolidation: the departure recall at any outpost, invariants as checks, reasons as ids, generated docs, the CHANGELOG split; batch B kept to 2.23 |
 | 2.22.10.1 | 2026-12-21 | Hotfix from the first 2.22.10 round: life-savers brought over the dock, the wearing-off needle as life work with a deadline, the 120 s round clock and its hold (4 switches) |
+| 2.22.10.2 | 2026-12-22 | The life-critical medic: one supply rule, Neurotrauma's data as the source, assistants fetch while the medic operates, surgical stock rows, outpost clinic advice (10 switches) |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
@@ -179,6 +181,30 @@ Packages of SPEC-2.22.10: K1 board core, K2 medical/combat stations/navigation, 
   integrator; the departure machine and the ledger recount: **K3**.
 
 ## 2.23 and later
+
+**Left for later by 2.22.10.2 (spec §5, the packages and the review), with reasons.**
+
+- **The full MedFetch board job:** the surgeon's fetch and the runners share one supply rule and claims now; a board
+  job of its own would move the operation's timing, which needs a played round first.
+- **Patients on the table for dialysis, toxfilter or anaesthetic gas; the stasis bag; transplant and amputation by
+  bots; loading antiseptic spray; Hardmode aortic rupture:** new medical behaviour with no round on the 2.22.10.2
+  surgeon yet.
+- **The supply rule for non-medical callers, a SupplyNeed enum and a global CheckItem postfix:** the rule is medical only
+  in 2.22.10.2; widening it touches every logistics chore.
+- **Operation rows generated from Neurotrauma's tables, its ids gathered in one adapter, `NtContract.Tested` re-checked
+  against Neurotrauma 2.1.1:** K4 reads kit tools, tool tags and skills; the operation rows are still medical.xml.
+- **Auto-buy:** bots never spend money (owner decision); the home list and the clinic advice only advise.
+- **The blood pressure rule (`<CareFixes pressure>`):** Neurotrauma's blood pressure is a buff no treatment row can
+  target; the switch was removed before release (review spec-3).
+- **A propofol guard** (no propofol when blood pressure or oxygen is already low; review medical-5): needs Neurotrauma's
+  blood pressure read as a number first, the same work as the pressure rule.
+- **`RescueGate.Reachable`'s ten callers and `BuddyAid.FetchFilter`, `AIObjectiveBuddyAir` onto `SupplySource`:** kept
+  as compositions over the supply rule; moving them is a refactor with no behaviour gain.
+- **R40 below its baseline (73)** as those callers move.
+- **The runner's wait as the patient's own clock** (A-10.13, A-10.14; review spec-11): today a fixed 30 s / 60 s.
+- **Storage reshelving and Tidy respecting `Surgery.Keeps` and set-aside items; a hand-over walking to a cabinet out of
+  reach:** the floor sweep and the hand-over respect them now; the other storage chores don't yet.
+- **A separate `診所` log area;** the R11 mentions in docs/TESTING*.md.
 
 **Left for later by 2.22.10 (packages and review), with reasons.**
 

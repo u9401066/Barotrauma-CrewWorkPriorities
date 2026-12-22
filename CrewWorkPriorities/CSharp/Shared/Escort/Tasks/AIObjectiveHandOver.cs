@@ -78,7 +78,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The recipient has no room (Ref R165: CharacterInventory.TryPutItem refused both ways): into the item's own cabinet
         /// (Storage.ContainerFor) when it is in the recipient's room and the runner can reach and open it from where it stands
-        /// (Character.CanInteractWith, Item.HasAccess), else dropped where the runner stands, within reach of the recipient
+        /// (Character.CanInteractWith, Item.HasAccess), else (2.22.10.2 review spec-7, SPEC K3.3) into any other cabinet of that
+        /// room the runner can reach and open and the item may go into (<see cref="RoomShelf"/>), else dropped where the runner stands, within reach of the recipient
         /// (Item.Drop puts it at the dropper's position), and marked set aside for them (FloorSweep.SetAside). Not a weapon,
         /// diving gear or an issued item (nobody's gear is left lying about: that stays a failure), and only inside.
         /// </summary>
@@ -91,8 +92,9 @@ namespace CrewWorkPriorities
                 return false;
             }
             string who = Recipient.DisplayName;
-            if (Storage.ContainerFor(character, Item) is Item box && box.CurrentHull == room && box.OwnInventory != null && box.HasAccess(character) &&
-                character.CanInteractWith(box) && box.OwnInventory.TryPutItem(Item, character))
+            var home = Storage.ContainerFor(character, Item);
+            if ((home is Item own && own.CurrentHull == room && own.OwnInventory != null && own.HasAccess(character) && character.CanInteractWith(own) &&
+                own.OwnInventory.TryPutItem(Item, character) ? own : RoomShelf(room, home)) is Item box)
             {
                 SetDown = $"放進 {box.Name}";
                 Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.cabinet", "[who]，你身上放不下，[item]我放進[box]了。",
@@ -107,6 +109,14 @@ namespace CrewWorkPriorities
                 ("who", who), ("item", Item.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);
             return true;
         }
+
+        /// <summary>
+        /// 2.22.10.2 review (spec-7): another cabinet in <paramref name="room"/> (not <paramref name="skip"/>, the item's own) the
+        /// supply rule gives the runner (SupplySource.ShelfIn: reachable, open for it, the item's place, takes it), the nearest to the
+        /// recipient, the item put in. Null: none (then the floor).
+        /// </summary>
+        private Item RoomShelf(Hull room, Item skip) =>
+            SupplySource.ShelfIn(room, Item, character, skip, Recipient.WorldPosition) is Item box && box.OwnInventory.TryPutItem(Item, character) ? box : null;
 
         private void Finish(bool success)
         {

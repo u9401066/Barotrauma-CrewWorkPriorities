@@ -141,7 +141,7 @@ those never run in `cwp_board check`.
 | Combat loadout (`GearSmoke`, 2.21.3, `戰備換裝`) | S-GE 1: the gear trip's priority sits between the fight loop, the guns and cover below and the recall, the life-saver, diving gear and orders above; S-GE 2: the route rule agrees with the sub's own doors; S-GE 3: every armour aboard has a home (locked ones listed); S-GE 4: a recorded slot is held for the everyday swaps; S-GE 5: each live record is complete; S-GE 6: who may armour, with the planner's verdict and top pick per slot; S-GE 7: no combat armour on a bot without its record, several-slot armour listed; S-GE 8: a bot whose order outranks the trip is refused ("命令迎戰中") |
 | Armour ratings (`WearRatingSmoke`, 2.21.3, `裝備評分`) | Every item prefab with a `<Wearable>` classified (everyday slot, combat candidate, diving gear, not Outfit's, blocked) with its reason; its protection per threat mix finite and within [−300, 100]; Outfit's everyday protection through the shared table equals the 2.21.2 formula on the live item; cursed or worn-out armour never a combat pick; Enhanced Armaments' outer-only armour a combat candidate, blocked, or a diving suit whose own definition gives pressure protection (its four suits; vanilla drops deep-diving gear indoors in a fight); the fighters with reasons; a legacy round rates as 2.21.2. One `[CWP 裝備]` summary line per round |
 
-### The self-check groups as they are (2.22.10)
+### The self-check groups as they are (2.22.10.2)
 
 `cwp_board check` (and the automatic run about 60 s in) runs these groups in order; each prints only its failures, and
 the summary line counts passes, groups with nothing to check (沒對象) and failures. A group named in an older version's
@@ -163,6 +163,7 @@ first-round section that is not here was folded into one of these.
 | 火場, 門, 反應爐, 焊補, 認領, 戰鬥協助 | 2.22.8 | One owner per device, the seal per gap, claims, the second gunner |
 | 舊路徑, 派工, 手術, 留船, 潛水裝, 設定 | 2.22.9 | Isolation to vanilla, every grant from the solve, surgery on the board, the keepaboard budget, the suit hold, retired keys |
 | 不變式, 出港, 計時器, 文字 | 2.22.10 | V1-V4, the departure recall, `Cadence` timers, spoken reason ids (see the 2.22.10 first-round section) |
+| 物資, NT 契約 (and new 手術 lines) | 2.22.10.2 | The one supply rule (locked, other side, by a hazard, in someone's hands; the runner fetched the very copy that was judged), Neurotrauma's tables as the source (kit tools, `surgerytool` tags, medical.xml ids, skill hints); 手術 adds the table prep two-path check ("物資規則說 X 能拿，整備卻找不到") |
 
 **When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have run
 once, on the test server before the post-run fixes (see [the first run](#the-first-run-game-115381)); run
@@ -336,6 +337,33 @@ holds the helm, (d) the machine never past its timeout in Checking (Missing is h
 letter spoken to a player without a reason id, (b) the speech language's table has every id spoken this round. 設定 gains
 (c): every `fix=` in the loaded `medical.xml` names a live fix switch (the static SETTINGS check reads them too). The
 round-start line's keys need no part: it is built from the switches themselves.
+
+### Lines to look for in the first 2.22.10.2 rounds
+
+2.22.10.2 has only been through the pre-commit hook's selected checks; it has never run in the game. It needs a round
+with Neurotrauma where someone is badly hurt (a tamponade or a pneumothorax is the case that matters), a round docked at
+an outpost with a clinic while a bot is hurt, and a docking at your station. Send the 手術, 手術台, 協作, 醫藥 and 庫存
+lines, the `cwp_board check` result and the `[CWP RESULT]` line.
+
+| What changed (switch) | Look for |
+| --- | --- |
+| Only life-saving operations on a dying patient (`<CareFixes urgentonly>`) | `[CWP 手術] X 拿掉不急的術式：…（…，只做救命的：…；<CareFixes urgentonly>）`; the bone or skull work waits until the patient is stable. |
+| Operating in an arrest while someone does CPR (`<CareFixes cutinarrest>`) | `[CWP 手術] M 替 P 心跳停止中開刀（C 在做 CPR）：…；推定原因 …（近似）`; the presumed cause is an approximation (A-10.12). If no needle is fetched within 20 s: `不先插針，直接替 P 開刀`, and the operation goes on. With nobody doing CPR the refusal stays `心跳停止，先急救`. |
+| Make room before taking tools (`<CareFixes makeroom>`) | `[CWP 手術] M 拿 X 時把要用的 Y 擠掉了 → 之後先騰位置…`; the count should stay at 1 per operation. |
+| Table prep while a life waits (`<CareFixes prepurgent>`) and every day (`prep`, `prepsafe`) | `[CWP 手術台] B：…（item #id 從 …）` and `完成`. A slot that stays empty: `第 n 格（…）是空的，船上沒有可用的` once per 10 min, with `（交給庫存帳的手術耗材列補）` when the ledger row covers it. If the medbay has the item and you still see that line, send it: it was the 2.22.10.2 review's main bug. Prep never moves the kit, needle or suture a surgeon is fetching. |
+| Propofol when there is no opiate (`<CareFixes propofol>`) | The painkiller step names propofol. It can lower breathing and blood pressure and can cause fibrillation; watch the patient's oxygen during the operation. |
+| Crafting for surgery (`<CareFixes surgerycraft>`) | `[CWP 醫藥] 手術缺 X（P；船上兩側能用的不夠），交給危機做藥`. |
+| Outpost clinic advice (`<CareFixes clinic>`) | `[CWP 醫藥] 診所：P：…；這裡的診所治得好，合計約 n 馬克`; the medic says it once per docking per patient. A non-urgent long operation uses the line "would take a long operation; the clinic here is quicker". After you queue the treatment at the clinic: `（…，已在診所排了，不急的刀不開）`. |
+| Surgical rows in the stock ledger (`<StockFixes surgical>`) | The 庫存 line `手術耗材列：縫線 16、…`. |
+| Home shopping list (`<StockFixes homelist>`) | Docked at your station: `[CWP 採購] 家裡補不到，下一個港口要買：…` once per docking. |
+| The surgeon's fetch | `去拿 X #id` with the same #id the supply rule judged; `要的 X 已有人去拿，先等（最多 n 秒，不取消手術）` instead of a cancel; `拿不到 X（船上沒有）` when there is none aboard (no longer 走不到). |
+| A carried patient who needs CPR | `[CWP 協作] 傷患後送：… 交給 M 就地做 CPR`: the carry stops and CPR starts. |
+| The runner's completion line | `[CWP 協作] 醫療補給：A → B（醫療用品 X #id）完成`, the same #id as its start line. |
+
+`cwp_board check` adds (only failures print): 物資 (the supply rule on the live ship: locked, the other side, by a hazard,
+in someone's hands; every runner took the very copy that was judged), NT 契約 (kit tools, `surgerytool` tags, medical.xml ids
+and skill hints read from Neurotrauma), and 手術 gains the table prep check `物資規則說 B 能拿，整備卻找不到`.
+`[CWP 自檢] 手術耗材列…` right after a settings reload is not printed any more: the check waits for the next count.
 
 The first-round sections of 2.21.3 to 2.22.8 moved to [docs/history/TESTING-first-rounds.md](history/TESTING-first-rounds.md)
 in 2.22.10.

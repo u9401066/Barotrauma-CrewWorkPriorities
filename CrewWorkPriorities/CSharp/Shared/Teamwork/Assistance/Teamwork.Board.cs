@@ -184,7 +184,8 @@ namespace CrewWorkPriorities
                 {
                     if (!SupplySource.Claim(spare, SupplyKey(medic))) { return null; }
                     var objective = new AIObjectiveHandOver(helper, manager, spare, medic, SupplyPriority);
-                    Start(Kind.MedicSupply, key, helper, medic, spare, objective, "醫療用品", MedicCooldown, Timing.TotalTime, board: true);
+                    // 2.22.10.2 review (spec-9): the end line names the same #id as this start line (SPEC §4).
+                    Start(Kind.MedicSupply, key, helper, medic, spare, objective, $"醫療用品 {SupplySource.Name(spare)}", MedicCooldown, Timing.TotalTime, board: true);
                     if (!manager.Objectives.Contains(objective))
                     {
                         SupplySource.Unclaim(spare, SupplyKey(medic));

@@ -77,22 +77,34 @@ namespace CrewWorkPriorities
             {
                 count++;
                 var place = HomeScope.PlaceOf(table.Submarine);
-                var item = TablePrep.Find(table, i => i.Prefab.Identifier == rules.Kit && i.Condition > 0f && i.CurrentHull != table.CurrentHull);
-                if (item == null) { continue; }
+                // 2.22.10.2 review (correctness-1): the prep judges for its hand (chosen first); the check takes the nearest bot at home.
+                var bot = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && HomeScope.IsAtHome(c))
+                    .OrderBy(c => Microsoft.Xna.Framework.Vector2.DistanceSquared(c.WorldPosition, table.WorldPosition)).FirstOrDefault();
+                if (bot == null) { continue; }
                 string label = $"{table.Name}#{table.ID}（{HomeScope.PlaceName(place)}）";
+                bool wanted(Item i) => i.Prefab.Identifier == rules.Kit && i.Condition > 0f && i.CurrentHull != table.CurrentHull;
+                var item = TablePrep.Find(table, bot, wanted);
+                if (item == null)
+                {
+                    // Two paths: the supply rule's own judgement of each kit against the prep's pick (an ask that can find nothing
+                    // left every table bare in 2.22.10.2 before the review).
+                    var ask = TablePrep.AskAt(table, bot);
+                    var free = ItemScan.World.FirstOrDefault(i => !i.Removed && wanted(i) && i.CurrentHull != null && !i.HiddenInGame &&
+                        i.GetRootInventoryOwner() is not Character && !(i.Container?.HasTag("operatingtable".ToIdentifier()) ?? false) &&
+                        !TablePrep.Cooling(i, now) && !Surgery.Keeps(i) && TablePrep.ItemRefuses(i, ask) == null);
+                    if (free != null) { failures.Add($"{label}：{free.Name}#{free.ID} 物資規則說 {bot.Name} 能拿，整備卻找不到"); }
+                    continue;
+                }
                 var lies = HomeScope.PlaceOf((item.RootContainer ?? item).Submarine);
                 if (lies != place) { failures.Add($"{label}：會拿 {item.Name}#{item.ID}，但它在{HomeScope.PlaceName(lies)}"); }
                 if (item.HasTag(placed)) { failures.Add($"{label}：會拿玩家放的 {item.Name}#{item.ID}"); }
-                var bot = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && HomeScope.IsAtHome(c))
-                    .OrderBy(c => Microsoft.Xna.Framework.Vector2.DistanceSquared(c.WorldPosition, item.WorldPosition)).FirstOrDefault();
-                if (bot == null) { continue; }
                 var shelf = TablePrep.ShelfFor(item, table.CurrentHull, bot, now)?.Item;
                 if (shelf != null && (shelf.NonInteractable || !shelf.IsInteractable(bot) || !shelf.HasAccess(bot)))
                 {
                     failures.Add($"{label}：會放進 {shelf.Name}#{shelf.ID}，{bot.Name} 打不開（NonInteractable {shelf.NonInteractable}）");
                 }
             }
-            if (count > 0) { Sweep("手術台整備：只用自己那一處的器械、不拿玩家放的、架子 bot 用得到", failures, count, "張手術台"); }
+            if (count > 0) { Sweep("手術台整備：只用自己那一處的器械、不拿玩家放的、架子 bot 用得到、物資規則准的找得到", failures, count, "張手術台"); }
         }
 
         /// <summary>

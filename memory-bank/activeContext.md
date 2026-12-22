@@ -1,14 +1,16 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.10.1（2.22.10 第一局的緊急修正：救命藥從碼頭另一側送過來、胸針快失效算救命並說期限、全員倒下的 120 秒回合鐘和延長；四個新開關，只做了離線檢查）在 dev-2.22 上做好，等作者發布和下一局；2.22.10 已發布。
+> 中文摘要：目前的焦點：2.22.10.2（救命的醫官：一條物資規則、以 Neurotrauma 資料為準、助手去拿和整備手術台、手術耗材進庫存帳、前哨站診所建議；十個新開關，複查和收尾做完，只做了離線檢查）在 dev-2.22 上，等範圍檢查、作者發布和下一局；2.22.10.1 是 2.22.10 第一局的緊急修正。
 
 ## Current focus
 
 - **2.22.10.2** (2026-12-22) on `dev-2.22`: the life-critical medic, one supply rule (`Logistics/Supply/SupplySource`
   over `Domain/Supply/SupplyRules`), Neurotrauma data as the source, assistants fetch while the medic operates,
   surgical consumables in the stock ledger, outpost-clinic advice. C0 is committed (contracts and switches, no
-  behaviour change; G44); the five packages K1-K5 are merged in order K4, K1, K2, K3, K5 and wired (G45). Next: the
-  settle (version, CHANGELOG pair, ROADMAP 2.23 leftovers from the package notes, `pressure`) and the release gate.
+  behaviour change; G44); the five packages K1-K5 are merged in order K4, K1, K2, K3, K5 and wired (G45); the review
+  round (37 findings) and the settle are one commit (G46): table prep finds through its hand, the surgeon's pick is
+  claimed, the closer's own ask, the arrest needle optional, `<StockFixes homelist>` new, `pressure` removed, version
+  2.22.10.2 and the docs pairs. Next: the release gate in range mode.
 - **2.22.10.1 hotfix** (2026-12-21) on `dev-2.22`, from the owner's first 2.22.10 round (docked at the home station,
   Neurotrauma; the player waited 10 min with a chest needle while the needles were on the sub, then vanilla ended the
   round 120 s after he went down). Three commits plus the release commit:
@@ -99,7 +101,11 @@
 
 ## Relevant files
 
-- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the roll-up and [2.22.10] (review fixes, T1-T9 table, known issues).
+- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the roll-up, [2.22.10.2] (what you notice, switches, F3 lines, A-10.12-14,
+  2.23 leftovers), [2.22.10.1], [2.22.10].
+- `CrewWorkPriorities/CSharp/Shared/Logistics/Supply/SupplySource*.cs`, `Domain/Supply/SupplyRules.cs` (the one supply
+  rule), `Medical/Surgery/Surgery.Fetch.cs`, `Surgery.Arrest.cs`, `TablePrep.cs`, `Medical/Clinic/OutpostClinic*.cs`,
+  `Logistics/Stock/SurgicalStock.cs`, `PurchaseList.cs`.
 - `ROADMAP.md` / `ROADMAP.zh-TW.md`: 2.22 line closed; 2.23 "Left for later by 2.22.10" and the R38/R23 site table.
 - `docs/TESTING.md`: the 2.22.10 RESULT fields (`recalls`, `timers_peak`, `dock_scoped`, …) and check groups 不變式,
   計時器, 文字, 出港.
@@ -111,6 +117,9 @@
 - [ ] The first 2.22.10 rounds: a recall at an outpost walks everyone back (`recall_back`), `recall_unknown` 0, no red
   出港, 計時器 or 不變式 line; `timers_peak` ≤ 12; `dock_scoped` when docked at home.
 - [ ] Still unplayed: 2.22.8 and 2.22.9 (the evidence for the 48 kept switches in 2.23).
+- [ ] The first 2.22.10.2 rounds (Neurotrauma, a tamponade or pneumothorax, an outpost with a clinic, a home docking):
+  `[CWP 手術台]` really stages the table (no false 「船上沒有可用的」), `心跳停止中開刀（… 在做 CPR）`, `先等` instead of a
+  cancel, `擠掉了` at most once per operation, `診所：` once per patient per docking, no red 物資 or NT 契約 line.
 
 ## Branches
 
@@ -119,8 +128,9 @@
 
 ## Next action
 
-- 2.22.10.1: release gate `sh .githooks/pre-commit --range v2.22.10..HEAD` (clean tree); then the owner decides on
-  push, tag `v2.22.10.1`, Release and install (game closed). In the next docked round look for `[CWP 急救] … 請人送過來`,
+- 2.22.10.2: release gate `sh .githooks/pre-commit --range v2.22.10.1..HEAD` (clean tree, failed=0 skipped=0); then
+  the owner decides on push, tag `v2.22.10.2`, Release and install (game closed).
+- 2.22.10.1: released as tag `v2.22.10.1`. In the next docked round look for `[CWP 急救] … 請人送過來`,
   `… 從碼頭另一側拿 …`, the deadline call, and `[CWP 急救] 回合鐘：…`.
 - 2.22.10 is released (tag `v2.22.10` = d0dbdfd); its first round produced 2.22.10.1.
 - 2.23: the kept switches decided by that round, then the ROADMAP 2.23 list.
@@ -135,4 +145,4 @@
 
 ## Updated
 
-2026-12-21
+2026-12-22

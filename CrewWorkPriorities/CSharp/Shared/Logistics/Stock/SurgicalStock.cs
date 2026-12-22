@@ -92,6 +92,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Refresh(double now)
         {
+            countedOn = Fixes.StockSurgical.On;
             if (!Fixes.StockSurgical.On || MedicalKnowledge.SurgeryRules == null)
             {
                 if (rows.Count > 0 || reports.Count > 0)
@@ -115,6 +116,12 @@ namespace CrewWorkPriorities
             Apply();
             if (changed) { Journal.Note("庫存", Words()); }
         }
+
+        /// <summary>
+        /// 2.22.10.2 review (correctness-8): the switch as the last stock count saw it; a switch turned off since (a settings reload)
+        /// leaves its rows until the next count, so the self-check waits for that count before calling them wrong.
+        /// </summary>
+        private static bool countedOn = true;
 
         /// <summary>The targets in force become the configured ones plus <see cref="rows"/> (StockTargets.Settings.WithExtra).</summary>
         private static void Apply()
@@ -263,12 +270,12 @@ namespace CrewWorkPriorities
             var configured = StockTargets.Settings.Configured;
             foreach (var row in StockLedger.All)
             {
-                if (row.Count == null || row.Count.Target.Kind != StockKind.Material || Fixes.StockSurgical.On) { continue; }
+                if (row.Count == null || row.Count.Target.Kind != StockKind.Material || Fixes.StockSurgical.On || countedOn) { continue; }
                 string key = row.Count.Target.Key;
                 if (configured.FindIndex(c => c.Key == key) < 0) { problems.Add($"手術耗材列關著，庫存帳還在數 {row.Label}（關掉要等於 2.22.10.1）"); }
             }
             var rules = MedicalKnowledge.SurgeryRules;
-            if (!Fixes.StockSurgical.On || rules == null || !ItemPrefab.Prefabs.ContainsKey(rules.Close) || ItemBans.Banned(rules.Close)) { return; }
+            if (!Fixes.StockSurgical.On || !countedOn || rules == null || !ItemPrefab.Prefabs.ContainsKey(rules.Close) || ItemBans.Banned(rules.Close)) { return; }
             if (StockLedger.Of(new StockId(StockKind.Material, 0, rules.Close.Value)) == null)
             {
                 problems.Add($"手術耗材列開著，庫存帳沒有 {NameOf(rules.Close)} 的列");
@@ -276,6 +283,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Round start: the rows are looked for again at the first count (the targets in force stay until then).</summary>
-        internal static void Reset() => next = 0;
+        internal static void Reset()
+        {
+            next = 0;
+            countedOn = true;
+        }
     }
 }

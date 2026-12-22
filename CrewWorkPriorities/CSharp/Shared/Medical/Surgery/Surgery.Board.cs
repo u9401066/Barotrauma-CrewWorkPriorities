@@ -136,6 +136,12 @@ namespace CrewWorkPriorities
             op.NotPresentSince = op.CloseSince = double.NaN;
             op.LastActed = double.NaN;
             (op.FetchId, op.FetchSince, op.FetchStarted, op.FetchHave, op.WalkSaid) = (null, double.NaN, double.NaN, 0, false);
+            // 2.22.10.2 review (correctness-2, supply-3): the closer fetches with the ask its gate counted with (its access, a life at
+            // stake: over the dock with bringacross), and its own re-picks; the first surgeon's pick is let go.
+            ReleasePick(op);
+            (op.GaveUp, op.Repicks, op.WaitSaid) = (null, 0, Identifier.Empty);
+            op.CarriedBefore.Clear();
+            op.Ask = SupplyAsk.Surgery(closer, p, null, life: true).WithKey(SurgeryJobs.OperateKey(p));
             op.Objective = new AIObjectiveOperate(closer, manager, op);
             // V1 grant: the closer the board granted (2.22.9)
             manager.AddObjective(op.Objective);

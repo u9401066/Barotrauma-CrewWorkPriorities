@@ -271,7 +271,8 @@ namespace CrewWorkPriorities
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             // 2.22.10.2 K2: the operation's supply question (SupplySource), and what it uses (Keeps, the eviction check).
-            op.Ask = AskFor(m, p, plan);
+            // 2.22.10.2 review (supply-5): on behalf of the operation (its own claim on a picked item is no gate to it).
+            op.Ask = AskFor(m, p, plan).WithKey(SurgeryJobs.OperateKey(p));
             foreach (var id in ItemsFor(plan, rules).Keys) { op.Needs.Add(id); }
             if (!rules.Kit.IsEmpty) { op.Needs.Add(rules.Kit); }
             // Review round 4 (correct-r4-5): counted as the gate before counts them (2.22.10.2 K2: by the supply source).
@@ -350,6 +351,7 @@ namespace CrewWorkPriorities
             op.Finished = true;
             op.Result = result;
             op.Pending = null;
+            ReleasePick(op);
             // 2.21.1 (C-09): a surgeon pulling the patient back to the bed lets go (its objective no longer runs PullStep).
             EndPull(op);
             // Not again right away (a stop before the first cut would otherwise start over every 2 s).

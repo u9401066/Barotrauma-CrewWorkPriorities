@@ -246,10 +246,11 @@ namespace CrewWorkPriorities
                 Make = (l, manager) =>
                 {
                     var objective = new AIObjectiveHandOver(helper, manager, spare, client, need.Priority);
-                    Start(need.Kind, need.Key, helper, client, spare, objective, need.What, need.Hold, Timing.TotalTime, board: true);
+                    // 2.22.10.2 review (spec-9): the start and the end lines name the same item #id.
+                    Start(need.Kind, need.Key, helper, client, spare, objective, $"{need.What} {SupplySource.Name(spare)}", need.Hold, Timing.TotalTime, board: true);
                     if (!manager.Objectives.Contains(objective)) { return null; }
                     need.Started = true;
-                    Log.Key(LogArea.Board, $"[CWP 協作] {KindNames[(int)need.Kind]}：{client.Name} {need.Because}（{Room(client)}）→ {helper.Name} 拿 {spare.Name} 送過去（工作板）", Color.LightBlue);
+                    Log.Key(LogArea.Board, $"[CWP 協作] {KindNames[(int)need.Kind]}：{client.Name} {need.Because}（{Room(client)}）→ {helper.Name} 拿 {SupplySource.Name(spare)} 送過去（工作板）", Color.LightBlue);
                     Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{client.DisplayName}，{need.Because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{client.ID}", 60f, fresh: true);
                     return objective;
                 },

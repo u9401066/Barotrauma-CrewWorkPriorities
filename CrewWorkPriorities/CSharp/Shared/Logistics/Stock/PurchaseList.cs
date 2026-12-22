@@ -36,8 +36,11 @@ namespace CrewWorkPriorities
         /// <summary>Docked at an outpost with stores that is not our own station (the prices are read there).</summary>
         internal static bool AtStore => WorldState.Docked && WorldState.AtOutpost && HomeScope.Station == null && HereStores;
 
-        /// <summary>2.22.10.2 K5: docked at our own station with it joined (the home stay's list: what to buy at the next port).</summary>
-        internal static bool AtHome => WorldState.Docked && HomeScope.Station != null && HomeScope.Joined;
+        /// <summary>
+        /// 2.22.10.2 K5: docked at our own station with it joined (the home stay's list: what to buy at the next port), with
+        /// &lt;StockFixes homelist&gt; on (review correctness-7; off: 2.22.10.1, nothing said at home and no prices there).
+        /// </summary>
+        internal static bool AtHome => Fixes.StockHomeList.On && WorldState.Docked && HomeScope.Station != null && HomeScope.Joined;
 
         /// <summary>The current location has stores of its own (Location.Stores: null or empty where it has none).</summary>
         private static bool HereStores

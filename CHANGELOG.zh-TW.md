@@ -27,11 +27,13 @@
 
 ### 還剩下的開關
 
-完整清單、預設值、範圍和說明在 [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)。2.22.10：273 個功能開關（false = 那個行為用原版）、
+完整清單、預設值、範圍和說明在 [docs/generated/SETTINGS.md](docs/generated/SETTINGS.md)。2.22.10.2：287 個功能開關（false = 那個行為用原版）、
 373 個數值、16 個維運設定，以及分頁「進階（暫留，2.23 決定）」上 **48 個暫留的還原開關**，它們的 false 仍跑 2.22.8 的行為。
 留著是因為擁有者還沒在 2.22.8 或 2.22.9 玩過一回合（D-10.1），由 2.23 決定。2.22.10 有五個舊還原開關改成功能開關（D-10.2）：
 `<HomeFixes stationadvice endtags widthfold stationpatient>` 和 `<CombatFixes armoryammo>`。2.22.10 新增：`<Departure recall="true" recallwait="90">` 和 `<BoardFixes dockscope="true">`。
 2.22.10.1 新增四個功能開關：`<CareFixes bringacross wearoff roundclock holdround>`（都是 true）。
+2.22.10.2 新增十個功能開關：`<CareFixes urgentonly cutinarrest makeroom prepurgent propofol surgerycraft clinic>`、
+`<StockFixes surgical homelist>`（true）和 `<HomeStock append>`（false）。
 
 ### 重要指令
 
@@ -83,6 +85,80 @@
 2.22.10 從退役表拿掉（D-10.23）：2.22.2 隨 2.21.3 戰鬥補丁一起退役的十二個 `<CombatFixes>` 設定（meleeassist、assistrange、meleestick、callback、
 callbackhurt、standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee）和 `<Dispatch enabled>`。舊檔還寫著的，改成一般的「不認得的屬性」
 警告，每次載入每個設定一行。
+
+## [2.22.10.2] - 2026-12-22
+
+救命的醫官。12-21 那局的醫官知道要做什麼，卻拿不到器械：針在停靠的船上、手術包正被助手搬走、手術還在等不急的肋骨。2.22.10.2 讓醫療
+工作只有**一條物資規則**（能拿什麼、從哪裡拿、為什麼不能拿，判定一次，拿的就是判定的那一件）；讀 Neurotrauma 自己的資料，不留第二份；
+醫官開刀時由助手去拿東西、整備手術台；手術耗材進庫存帳；醫官會建議前哨站的診所。這個版本由作者命名為 2.22.10.2 並要求加入新行為（記錄
+在案的憲章第 11 條例外，和 2.22.10.1 一樣）。每個新行為都有功能開關，預設開；關掉就是 2.22.10.1。**玩家算人手但從不被指派。你的命令永遠
+優先。bot 從不花你的錢。**
+
+**測試：只有靜態檢查，從沒在遊戲裡跑過**（每次提交的 pre-commit 選定檢查、兩邊組建、發布前的範圍檢查）。
+
+### 你會注意到
+- **快死的病人只開救命的刀**（`<CareFixes urgentonly>`）。病人倒下或有死亡倒數時，不急的術式（固定骨頭、頭骨）留到以後，同一肢的也
+  一樣；縫線數量照剩下的肢算。
+- **有人做 CPR 時，心跳停止也照開救命刀**（`<CareFixes cutinarrest>`）。心跳或呼吸停止時，就地的緊急手術，只要計畫處理推定的原因
+  （夠強的心包填塞或氣胸；這是近似），而且有別人（bot 或玩家，不是主刀）在做 CPR 或 AutoPulse 在跑，就繼續。手邊有針就先插再切
+  （胸腔撐開後 Neurotrauma 不准插針）；20 秒內拿不到針就不插，手術照開。主刀會說「繼續 CPR」（呼吸停止時是另一句）。
+- **拿器械前先騰位置**（`<CareFixes makeroom>`）：先拿手術包，再收起一件不在計畫裡的東西，最後才丟（從不丟武器、潛水裝或別人的東西）；
+  拿一件把另一件計畫要用的擠掉，馬上換方法。
+- **醫官拿的就是判定的那一件。** 缺什麼一次說完；缺好幾件手術包的工具時先拿手術包；挑好的那件為這次手術認領，跑腿、補給和整備都不會
+  拿走它。唯一的一件正被別的差事拿著時，醫官等它（最多到拿東西的時限），不取消手術。重挑次數每一件分開算，不是整台手術一起算。接手縫合
+  的人用自己的權限和救命規則去拿（可以用碼頭另一側的）。
+- **助手去拿，醫官開刀。** 正在治療、開刀或有病人在等的醫官，只有沒別人能去時才被派去跑腿；助手的路程在工作板上也只算一半。收件人口袋
+  滿了，東西放進他那間的櫃子（那間任何能放的收納），不然放在他腳邊，掃地不會收走。掃地也不收正在用的手術器械。
+- **拖著的病人真的到手術台。** 有死亡倒數的病人，擔架的優先度高過原版急救，拖到那間有通氣的手術台；醫官到了，只有手上有能治的東西
+  才接手，病人需要 CPR 時馬上接手（CPR 不用物品，而別人抓著病人時原版的醫官會等）。沒拖動病人就結束的，寫「沒拖到」，不寫「完成」。
+- **手術台整備好**（`prep`，有人等救命刀時還有 `<CareFixes prepurgent>`）。手術台的格子（麻醉氣瓶、透析器或解毒濾芯）照它自己的定義，
+  手術包、縫線、引流管和針放在手術台那間的櫃子，東西照物資規則拿（先選好誰去）。整備從不搬醫官正要去拿的手術包、針、縫線。`prepsafe`
+  關掉時照舊跑 2.22.6 的規則（家裡任何沒人拿的，最近的先）。
+- **以 Neurotrauma 的資料為準。** 手術包工具讀自 Neurotrauma 的按鈕表，手術器械讀自 `surgerytool` 標籤，治療要的技能讀自物品自己的提示
+  （gelipack 現在照 Neurotrauma 要醫療 40；CWP 只留比較嚴的值）。模組的手術包照 Neurotrauma 的認法也能用。對不上已載入病症的宣告
+  （Enhanced Armaments 的醫療包）改從物品效果推。移植、截肢會寫「bot 不做」。
+- **沒鴉片時用 propofol**（`<CareFixes propofol>`）。它會讓呼吸變淺、血壓下降，也可能引起心室顫動；有鴉片仍先用鴉片。
+- **手術耗材進庫存帳**（`<StockFixes surgical>`）：縫線（一次加工 16 條）、每張手術台一個麻醉氣瓶和一個透析器或解毒濾芯、每種緊急術式的
+  耗材各 2；骨內固定只報告。`<HomeStock append="true">` 讓你寫的 `<Target>` 加在預設之後，不取代（預設 false：照舊）。
+- **缺手術用品時做**（`<CareFixes surgerycraft>`）：救命手術缺的東西（兩側能用的不夠，例如兩肢只有一條縫線）交給危機做藥。碼頭另一側
+  有的改成送過來。
+- **在家說下個港口要買什麼**（`<StockFixes homelist>`）：停在你的哨站時，每次停靠一次，說家裡補不到、下個港口要買的（家裡有商店時附價格）。
+- **前哨站診所建議**（`<CareFixes clinic>`）：停在有診所的前哨站，醫官對每個病人每次停靠說一次：船上治不了、或要開很久的刀，這裡的診所
+  治得好，大約多少錢（遊戲自己的價格）。你在診所排了之後，bot 不開那台不急的刀。
+- **原因只寫一個、寫清楚。** 物資被拒只寫一個原因：另一側、上鎖、站方、危險源旁、已有人去拿，船上一件都沒有時寫「船上沒有」（以前寫「走不到」）。
+- **哨站照護提醒**只在原因種類變了才再說，不會因為裡面的數字變了就再說。
+
+### 開關
+新的功能開關（都是 true；false = 2.22.10.1）：`<CareFixes urgentonly cutinarrest makeroom prepurgent propofol surgerycraft
+clinic>`、`<StockFixes surgical homelist>`；新的 `<HomeStock append>`（false）。功能開關現在 287 個（+10），數值 373、維運 16、
+暫留還原開關 48。`<CareFixes pressure>`（降高血壓）原本計畫有，但沒做也沒有開關：Neurotrauma 的血壓是增益效果，沒有治療列能對準它。留到 2.23。
+
+### F3 要看什麼
+- `[CWP 手術] X 拿掉不急的術式：…（…，只做救命的：…；<CareFixes urgentonly>）`
+- `[CWP 手術] M 替 P 心跳停止中開刀（C 在做 CPR）：…；推定原因 …（近似）`、`… 開刀前先替 P 插 …`、`… 不先插針，直接替 P 開刀`
+- `[CWP 手術] M 拿 X 時把要用的 Y 擠掉了 → 之後先騰位置…`（每台手術應該最多一次）
+- `[CWP 手術] M 去拿 X #id（…）`、`要的 X 已有人去拿，先等（最多 n 秒，不取消手術）`、`拿不到 X（船上沒有）`
+- `[CWP 手術台] B：…（物品 #id 從 …）`、「完成」；`第 n 格（…）是空的，船上沒有可用的（交給庫存帳的手術耗材列補）` 每 10 分鐘，只在真的沒有時
+- `[CWP 協作] 傷患後送：… 交給 M 就地做 CPR`；`[CWP 協作] 醫療補給：A → B（醫療用品 X #id）完成`
+- `[CWP 醫藥] 手術缺 X（P；船上兩側能用的不夠），交給危機做藥`；`[CWP 醫藥] 診所：P：…；這裡的診所治得好，合計約 n 馬克`
+- `[CWP 採購] 家裡補不到，下一個港口要買：…`；「庫存」行的 `手術耗材列：…`
+- `cwp_board check`：新群組「物資」「NT 契約」；「手術」多了手術台整備的檢查。
+
+### 已知問題和近似
+- A-10.12：停止的原因是從針壓著、超過嚴重門檻的徵象推定的，不是診斷。
+- A-10.13、A-10.14：忙碌醫官的跑腿成本是固定的等待（照護中 30 秒、正在開刀 60 秒），不是病人自己的時鐘。
+- 玩家做的 CPR 也算掩護；玩家停手，1.5 秒後手術停。
+- 留到 2.23：完整的 MedFetch 工作板差事；把病人放上手術台做透析、解毒濾芯或麻醉氣；靜滯袋；bot 做移植和截肢；裝填消毒噴霧；非醫療的
+  物資規則、SupplyNeed 列舉和全域 CheckItem 後置；從 Neurotrauma 的表產生術式列、把它的 ID 集中到轉接；Hardmode 主動脈破裂；自動購買；
+  血壓規則；血壓或氧氣低時不用 propofol；`RescueGate.Reachable` 和 `BuddyAid.FetchFilter` 搬到物資規則；收納和整理避開保留的手術器械；
+  交東西時走到搆不到的櫃子。
+
+### 給開發者
+- `Domain/Supply/SupplyRules`（純的判定順序和字詞，追加 `SupplyMiss.NoneAboard`）在 `Logistics/Supply/SupplySource`（Judge、Pick、
+  Count、Has、Explain、Fetch、Claim）之下；lint 棘輪 R40（物資規則以外的物資判斷；基準 73）。手術台整備用 `SupplyAsk.Table`。
+- 手術：`op.Ask` 帶 `SurgeryJobs.OperateKey`；`FetchStart` 認領、`ReleasePick` 放開；`FetchWaits`、`NeedleFailed`；`CloseGranted`
+  重建接手者的問法。`Surgery.ClinicQueued` 讀 `OutpostClinic.Queued`。
+- REFERENCES R153–R158、R160–R170。複查修正：decisionLog G46。
 
 ## [2.22.10.1] - 2026-12-21
 

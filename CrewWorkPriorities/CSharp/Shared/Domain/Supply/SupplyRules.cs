@@ -53,6 +53,7 @@ namespace CrewWorkPriorities
             SupplyMiss.OtherSide => "另一側",
             SupplyMiss.NotOurs => "站方",
             SupplyMiss.Reserve => "留作備量",
+            SupplyMiss.NoneAboard => "船上沒有",
             _ => "走不到",
         };
 
@@ -76,7 +77,8 @@ namespace CrewWorkPriorities
             SupplyMiss.NoAccess => 10,
             SupplyMiss.Stolen => 11,
             SupplyMiss.Banned => 12,
-            _ => 13,
+            SupplyMiss.NoneAboard => 13,
+            _ => 14,
         };
     }
 
@@ -111,6 +113,8 @@ namespace CrewWorkPriorities
         Reserve,
         /// <summary>No way to it, or not judged (C0's stubs).</summary>
         Unreachable,
+        /// <summary>2.22.10.2 review (spec-10): no copy at all (a pick found none to judge; not "copies, none reachable").</summary>
+        NoneAboard,
     }
 
     /// <summary>

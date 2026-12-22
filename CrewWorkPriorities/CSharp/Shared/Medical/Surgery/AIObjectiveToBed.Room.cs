@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
         private bool tableLooked;
         /// <summary>The patient is down on a clock (<see cref="Critical"/>, read once a second), and the carrier stands somewhere safe.</summary>
         private bool onClock, carrierSafe;
+        /// <summary>2.22.10.2 review (medical-1): the patient needs CPR now (Resuscitation.NeedsCpr, read with <see cref="onClock"/>).</summary>
+        private bool needsCpr;
         /// <summary>When <see cref="Critical"/> reads the patient again; the medic whose kit was looked at, when again, and what it found.</summary>
         private double nextCritical, nextKitLook;
         private Character medicSeen;
@@ -81,7 +83,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The patient is down on a clock (Triage's deadline, a downed player's round clock included), read once a second. The
         /// stretcher's priority rises above vanilla's rescue only while the carrier also stands somewhere safe (it never outranks
-        /// leaving a hazard). The room mode's ventilated table is looked for the first time it is true.
+        /// leaving a hazard). The room mode's ventilated table is looked for the first time it is true. 2.22.10.2 review (medical-1):
+        /// never while the patient needs CPR (a cardiac arrest, or a respiratory one without air): CPR needs no item and no table, so
+        /// the carry falls back to its own priority and the carrier's, or a medic's, vanilla rescue does CPR where they lie (Ref R167:
+        /// a rescuer waits while someone else holds the patient, so a held patient in arrest got no CPR).
         /// </summary>
         private bool Critical()
         {
@@ -91,13 +96,14 @@ namespace CrewWorkPriorities
                 nextCritical = now + 1.0;
                 onClock = Patient != null && !Patient.Removed && !Patient.IsDead && Patient.IsIncapacitated && !double.IsInfinity(Triage.Deadline(Patient));
                 carrierSafe = Teamwork.Safe(character.CurrentHull);
+                needsCpr = onClock && Resuscitation.NeedsCpr(Patient);
                 if (onClock && Mode == Modes.Room && !tableLooked)
                 {
                     tableLooked = true;
                     table = VentilatedTable();
                 }
             }
-            return onClock && carrierSafe;
+            return onClock && carrierSafe && !needsCpr;
         }
 
         /// <summary>A usable station in the room that ventilates (Neurotrauma's operating table), nearest the room's middle (null: none).</summary>
@@ -122,6 +128,7 @@ namespace CrewWorkPriorities
         /// within 300 px whose rescue is this patient, unless the patient is on a clock and the medic carries nothing vanilla's
         /// rescuer would give them now (Surgery.AtHand, looked at once a second): then the carry goes on to the bed or the room,
         /// where the cabinets and the table are, and vanilla's rescuer waits while someone else holds the patient (Ref R167).
+        /// 2.22.10.2 review (medical-1): a patient who needs CPR is handed to that medic whatever it carries (CPR needs no item).
         /// </summary>
         private string HandOver()
         {
@@ -135,9 +142,9 @@ namespace CrewWorkPriorities
                     (medicSeen, nextKitLook) = (medic, now + 1.0);
                     medicEquipped = Surgery.AtHand(Patient, medic);
                 }
-                if (!medicEquipped) { return null; }
+                if (!medicEquipped && !needsCpr) { return null; }
             }
-            return $"交給 {medic.Name} 就地治療";
+            return needsCpr ? $"交給 {medic.Name} 就地做 CPR" : $"交給 {medic.Name} 就地治療";
         }
 
         /// <summary>

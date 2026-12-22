@@ -624,6 +624,24 @@ flowchart TD
   `DockingPort` 把兩邊艙門的 waypoint 接起來，所以走得過去。原版急救先走到病人旁邊，再從那裡找。2.22.10.1（`<CareFixes bringacross>`）
   改成把那一件救命品送過來，不放寬側別規則。（Ref R151）
 
+## 拿東西、急救、交東西和診所（2.22.10.2）
+
+- **指定一件東西去拿，被別人拿走就放棄。** 為一件物品建的 `AIObjectiveGetItem` 把它記成 `originalTarget`；別人一拿著它，目標就放棄，
+  不會找另一件。兩趟跑腿挑到同一件時，慢的那個整趟白走，所以醫官挑好的那件現在用手術的鍵認領，手術台整備也會跳過它
+  （2.22.10.2 複查 medical-2、supply-5）。（Ref R158）
+- **拿東西可能把手上的擠掉。** `AIController.TakeItem` 帶 equip 時，把手上那格的東西移到空的 Any 格，沒有空格就丟在地上；拿失敗會改用
+  equip 再試。口袋滿的醫官可能丟掉下一步要用的器械，所以有 `<CareFixes makeroom>`。（Ref R160）
+- **別人抓著病人時，急救的人會等。** 病人被別人選取時，`AIObjectiveRescue.Act` 直接回傳或放棄。被拖著走的病人，走在旁邊的醫官不會替他
+  做 CPR，所以病人需要 CPR、醫官又在旁邊時，拖運馬上結束（2.22.10.2 複查 medical-1）。CPR 本身就是急救的人選取病人並播 CPR 動作，
+  不用任何物品。（Ref R162、R167）
+- **交東西兩邊都可能失敗。** `CharacterInventory.TryPutItem` 沒有格子放得下時回傳 false，`Item.Drop` 把東西留在丟的人腳邊。交東西
+  現在先放進收件人那間的櫃子。（Ref R165）
+- **已經開始的清理不會再檢查一次。** 目標篩選變成 false 後，`AIObjectiveCleanupItems` 仍保留已開始的那次；`AIObjectiveCleanupItem`
+  只在 `IgnoreByAI`、要拆解或別人拿著時才放棄：要保留的手術器械得從外面擋。（Ref R166）
+- **診所的清單和價格在伺服器上。** `MedicalClinic.PendingHeals` 是伺服器的；價格是第一個實例在無條件進位後的強度下的價格，再經
+  `Location.GetAdjustedHealCost`（聲望和價格倍數）調整；沒有前哨站的地點是 `int.MaxValue`。CWP 只讀：從不治療也不付錢。
+  （Ref R168、R169）
+
 ## 伺服器
 
 - **所有玩家都倒下、也沒有人能重生時，回合會在 120 秒後結束。** 「倒下」是原版的 `IsIncapacitated`（昏迷也算，不只死亡）；

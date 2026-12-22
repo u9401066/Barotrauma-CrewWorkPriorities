@@ -61,6 +61,12 @@ namespace CrewWorkPriorities
         /// surgical rows).
         /// </summary>
         public static readonly Switch StockSurgical = Add("StockFixes", "surgical", true, "手術耗材入庫存帳");
+        /// <summary>
+        /// homelist (2.22.10.2 K5.2, review correctness-7; Feature; applies now; needs advisebuy and ledger): docked at our own
+        /// station, the purchase list is said once per docking too, as what to buy at the next port (with the prices when the home
+        /// location has stores). Off: 2.22.10.1 (the list is said only at a port with stores that is not our own station).
+        /// </summary>
+        public static readonly Switch StockHomeList = Add("StockFixes", "homelist", true, "在家說下個港口要買什麼");
         /// <summary>triphours (K1, with ledger): the trip length (hours) assumed until the ledger has recorded trips.</summary>
         public static readonly Number TripHours = AddNumber("StockFixes", "triphours", 1f, 0.25f, 6f);
         /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>

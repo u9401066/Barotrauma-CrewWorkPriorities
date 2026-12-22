@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Who keeps <paramref name="p"/>'s heart going now: "AutoPulse", or the name of someone other than <paramref name="surgeon"/>
         /// holding them with vanilla's CPR animation (a bot or a player: every life is equal; players are never assigned, only
-        /// counted); null: nobody. No allocation.
+        /// counted; the spec's "another bot" widened on purpose, decisionLog G46: a player who stops ends the cover after
+        /// <see cref="CoverGrace"/> exactly as a bot pulled away does); null: nobody. No allocation.
         /// </summary>
         internal static string CprCover(Character p, Character surgeon)
         {
@@ -43,19 +44,25 @@ namespace CrewWorkPriorities
             Fixes.CareCutInArrest.On && m != null && m.SelectedCharacter == p && m.AnimController?.Anim == AnimController.Animation.CPR &&
             Resuscitation.UncoveredArrest(p) != null && CprCover(p, m) == null;
 
-        /// <summary>True when the affliction is a sign a needle holds below its critical strength (Triage.Rows: HeldBy set, not Stops).</summary>
-        private static bool NeedleSign(Identifier affliction)
+        /// <summary>
+        /// The strength from which an affliction counts as the cause of an arrest: a sign a needle holds below its critical strength
+        /// (Triage.Rows: HeldBy set, not Stops) at its serious strength or more (APPROX A-10.12); +infinity: not such a sign.
+        /// </summary>
+        private static float NeedleSignFrom(Identifier affliction)
         {
             foreach (var s in Triage.Rows)
             {
-                if (!s.Stops && s.HeldBy.Length > 0 && affliction == s.Id) { return true; }
+                if (!s.Stops && s.HeldBy.Length > 0 && affliction == s.Id) { return System.Math.Max(s.Serious, float.Epsilon); }
             }
-            return false;
+            return float.PositiveInfinity;
         }
 
         /// <summary>
-        /// The arrest's cause this plan treats: an urgent operation not given up whose affliction is a needle-held sign on the patient
-        /// now (the tamponade's or the pneumothorax's drainage); empty: none.
+        /// The arrest's presumed cause this plan treats: an urgent operation not given up whose affliction is a needle-held sign on
+        /// the patient now at its serious strength or more (the tamponade's or the pneumothorax's drainage); empty: none. APPROX
+        /// A-10.12 (2.22.10.2 review medical-6): a presumption, not a diagnosis. Neurotrauma gives a tamponade no arrest threshold of
+        /// its own (it lowers the blood pressure by strength/2), so a serious one beside blood loss is still named the cause; the
+        /// cut needs someone at CPR all the same, and the F3 line says "推定".
         /// </summary>
         internal static Identifier ArrestCause(Character p, OpPlan plan, OpProgress progress = null)
         {
@@ -67,7 +74,7 @@ namespace CrewWorkPriorities
                     if (!row.Urgent || (progress != null && progress.Failed.Contains(row.Id))) { continue; }
                     foreach (var a in row.Afflictions)
                     {
-                        if (NeedleSign(a) && MedicalKnowledge.Strongest(p, a) > 0f) { return a; }
+                        if (MedicalKnowledge.Strongest(p, a) >= NeedleSignFrom(a)) { return a; }
                     }
                 }
             }
@@ -90,15 +97,17 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string ArrestDanger(Op op, double now)
         {
-            if (!Fixes.CareCutInArrest.On || !op.InPlace || ArrestCause(op.Patient, op.Plan, op.Progress).IsEmpty) { return "心跳停止"; }
+            // 2.22.10.2 review (experience-9): the arrest as it is (a respiratory arrest is not a stopped heart).
+            string arrest = Resuscitation.UncoveredArrest(op.Patient) ?? "心跳停止";
+            if (!Fixes.CareCutInArrest.On || !op.InPlace || ArrestCause(op.Patient, op.Plan, op.Progress).IsEmpty) { return arrest; }
             if (CprCover(op.Patient, op.Hands) is string by)
             {
                 (op.CoverBy, op.CoverAt) = (by, now);
-                SayCutInArrest(op, "心跳停止");
+                SayCutInArrest(op, arrest);
                 return null;
             }
             if (!double.IsNaN(op.CoverAt) && now - op.CoverAt <= CoverGrace) { return null; }
-            return "心跳停止（沒有人在做 CPR）";
+            return $"{arrest}（沒有人在做 CPR）";
         }
 
         /// <summary>The cut-in-arrest lines, once per operation: the Key line and the surgeon's word to whoever does CPR.</summary>
@@ -107,9 +116,14 @@ namespace CrewWorkPriorities
             if (op.ArrestSaid || op.CoverBy == null) { return; }
             op.ArrestSaid = true;
             var m = op.Hands;
-            Log.Key(LogArea.Medical, $"[CWP 手術] {m?.Name ?? "?"} 替 {op.Patient.Name} {arrest}中開刀（{op.CoverBy} 在做 CPR）：{op.Plan.Names}；<CareFixes cutinarrest>", Color.Orange);
+            var cause = ArrestCause(op.Patient, op.Plan, op.Progress);
+            string causeText = cause.IsEmpty ? "" : $"；推定原因 {AfflictionName(cause)} {MedicalKnowledge.Strongest(op.Patient, cause):0}（近似）";
+            Log.Key(LogArea.Medical, $"[CWP 手術] {m?.Name ?? "?"} 替 {op.Patient.Name} {arrest}中開刀（{op.CoverBy} 在做 CPR）：{op.Plan.Names}{causeText}；<CareFixes cutinarrest>", Color.Orange);
             if (m == null) { return; }
-            string text = Lines.Get("surgery.cutinarrest", "繼續 CPR，別停！我現在就替[patient]引流，這是讓心跳回來的唯一辦法。", ("patient", op.Patient.DisplayName));
+            // 2.22.10.2 review (experience-9): a respiratory arrest has its own line (the heart still beats).
+            string text = arrest == "呼吸停止"
+                ? Lines.Get("surgery.cutinarrest.breath", "繼續 CPR，別停！我現在就替[patient]引流，這是讓呼吸回來的唯一辦法。", ("patient", op.Patient.DisplayName))
+                : Lines.Get("surgery.cutinarrest", "繼續 CPR，別停！我現在就替[patient]引流，這是讓心跳回來的唯一辦法。", ("patient", op.Patient.DisplayName));
             Speech.Say(m, Talk.Report, Topic.Medic, text, $"cwpcutinarrest{op.Patient.ID}", 60f);
         }
 
@@ -154,12 +168,26 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>No needle can be had for an operation in arrest: it goes on without one (said once).</summary>
-        private static void NoNeedle(Op op, Identifier id)
+        /// <summary>No needle can be had for an operation in arrest: it goes on without one (said once; <paramref name="why"/>: the failed fetch).</summary>
+        private static void NoNeedle(Op op, Identifier id, string why = null)
         {
             if (op.NeedleDone) { return; }
             op.NeedleDone = true;
-            Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} 找不到能用的 {ItemName(id)}，不先插針，直接替 {op.Patient.Name} 開刀", Color.Orange);
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} {(why != null ? $"{why}，" : $"找不到能用的 {ItemName(id)}，")}不先插針，直接替 {op.Patient.Name} 開刀", Color.Orange);
+        }
+
+        /// <summary>
+        /// 2.22.10.2 review (correctness-3, medical-3): a failed fetch of the arrest needle (overdue at its own limit, abandoned, not
+        /// picked) is not the operation's failure: the fetch is cleared and the operation goes on without the needle. False: not the needle.
+        /// </summary>
+        private static bool NeedleFailed(Op op, Identifier id, string why)
+        {
+            if (op.NeedleDone || op.Needle.IsEmpty || id != op.Needle) { return false; }
+            ReleasePick(op);
+            (op.GaveUp, op.Repicks) = (null, 0);
+            (op.FetchId, op.FetchSince, op.FetchStarted, op.FetchHave) = (null, double.NaN, double.NaN, 0);
+            NoNeedle(op, id, why);
+            return true;
         }
     }
 }

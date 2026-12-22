@@ -86,13 +86,17 @@ namespace CrewWorkPriorities
         {
             var box = table.GetComponent<ItemContainer>();
             if (box?.Inventory == null) { return false; }
+            // 2.22.10.2 review (correctness-1): with prepsafe the hand comes first and the supply source judges for it (an ask with
+            // no taker found nothing, so no table was ever made ready); no free hand: nothing to do now, nothing said.
+            Character hand = null;
+            if (Fixes.TablePrepSafe.On && (hand = Hand(table)) == null) { return false; }
             // 2.22.10.2 K2: slot by slot as the table's definition has them (TablePrep.Slots.cs), each checked at its own index.
             foreach (var slot in SlotsOf(table))
             {
                 var inSlot = box.Inventory.GetItemAt(slot.Index);
                 if (inSlot != null && inSlot.Condition > 0f && Fills(inSlot, slot.Ids)) { continue; }
                 int index = slot.Index;
-                var item = Find(table, i => Fills(i, slot.Ids) && i.Condition > 0f && box.CanBeContained(i, index));
+                var item = Find(table, hand, i => Fills(i, slot.Ids) && i.Condition > 0f && box.CanBeContained(i, index));
                 string slotName = $"第 {index - box.MainContainerCapacity + 1} 格（{string.Join("／", slot.Ids.Select(Surgery.ItemName))}）";
                 // 2.22.10.2 integration (SPEC K5.3): a slot a surgical stock row covers is the ledger's to move, draw, craft or advise.
                 if (item == null)
@@ -101,16 +105,16 @@ namespace CrewWorkPriorities
                         (SurgicalStock.Covers(slot.Ids) ? "（交給庫存帳的手術耗材列補）" : ""), now);
                     continue;
                 }
-                if (Start(table, item, box, $"放 {item.Name} 上 {table.Name} {slotName}", now)) { return true; }
+                if (Start(table, item, box, $"放 {item.Name} 上 {table.Name} {slotName}", now, hand)) { return true; }
             }
             var rules = MedicalKnowledge.SurgeryRules;
             if (rules == null || table.CurrentHull == null) { return false; }
             // The kit (its tools: scalpel, hemostat, retractors, drill, tweezers), then every other surgical item of
             // <SurgeryRules lock> that isn't one of the kit's tools: sutures, drainage, needle, shears, antiseptic, implants, stents...
-            if (!rules.Kit.IsEmpty && InRoom(table, rules.Kit, 1, now)) { return true; }
+            if (!rules.Kit.IsEmpty && InRoom(table, hand, rules.Kit, 1, now)) { return true; }
             foreach (var id in rules.Lock.Where(id => !rules.KitTools.Contains(id) && id != rules.Kit).OrderBy(id => id == rules.Close ? 0 : 1).ThenBy(id => id.Value))
             {
-                if (InRoom(table, id, id == rules.Close ? Sutures : 1, now)) { return true; }
+                if (InRoom(table, hand, id, id == rules.Close ? Sutures : 1, now)) { return true; }
             }
             return false;
         }
@@ -155,20 +159,20 @@ namespace CrewWorkPriorities
         /// <summary>
         /// At least <paramref name="want"/> of this item in the table's room, not carried; else the nearest one from
         /// elsewhere at home goes into a cabinet there. True when a job started. Nothing aboard: quiet (it's a list).
+        /// <paramref name="hand"/>: prepsafe's hand, chosen first (null with prepsafe off: the nearest hand to the item, as 2.22.6).
         /// </summary>
-        private static bool InRoom(Item table, Identifier id, int want, double now)
+        private static bool InRoom(Item table, Character hand, Identifier id, int want, double now)
         {
             var hull = table.CurrentHull;
             if (!ItemPrefab.Prefabs.ContainsKey(id)) { return false; }
             int have = Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == id && i.CurrentHull == hull && i.Condition > 0f && i.GetRootInventoryOwner() is not Character);
             if (have >= want) { return false; }
-            var item = Find(table, i => i.Prefab.Identifier == id && i.Condition > 0f && i.CurrentHull != hull);
+            var item = Find(table, hand, i => i.Prefab.Identifier == id && i.Condition > 0f && i.CurrentHull != hull);
             if (item == null) { return false; }
             if (Fixes.TablePrepSafe.On)
             {
                 // Hotfix 2.22.6.1 (H2): the hand first, then a shelf that hand can really open (12-18: the decorative
                 // NonInteractable medbay compartment was picked, "放不進" every 10-30 s for half an hour).
-                var hand = Hand(item);
                 if (hand == null) { return false; }
                 var usable = ShelfFor(item, hull, hand, now);
                 if (usable == null) { Say(table, $"{Storage.HullName(hull)} 沒有 bot 能用的櫃子放 {item.Name}", now); return false; }
@@ -217,31 +221,52 @@ namespace CrewWorkPriorities
             return TakeGate.Judge(item) != PlayerFirstVerdict.Free ? "玩家的（先讓玩家）" : null;
         }
 
-        /// <summary>The table's supply question: used at the table, restocking in peace, a rescue draw while a life waits.</summary>
-        private static SupplyAsk AskAt(Item table) => new SupplyAsk(null, null, null, table, urgent ? DrawNeed.Rescue : DrawNeed.Restock, life: urgent);
+        /// <summary>
+        /// The table's supply question for <paramref name="hand"/> (SupplyAsk.Table): its access counts, the table's side of the dock
+        /// and place; in peace only the table's own place's (2.22.6.1's rule), a rescue draw over the dock while a life waits.
+        /// </summary>
+        internal static SupplyAsk AskAt(Item table, Character hand) => SupplyAsk.Table(hand, table, urgent);
 
         /// <summary>A failed trip's item or shelf is still cooling down.</summary>
-        private static bool Cooling(Item i, double now) => cooldown.TryGetValue(i, out double until) && now < until;
+        internal static bool Cooling(Item i, double now) => cooldown.TryGetValue(i, out double until) && now < until;
 
         /// <summary>
-        /// The nearest such item the supply source gives for the table (SupplySource.Pick: not carried, not locked, not by a source
-        /// of harm, our side unless a life waits), not in another table, not cooling down after a failed try; hotfix 2.22.6.1 (H2,
-        /// &lt;CareFixes prepsafe&gt;) not one a player placed or holds first (<see cref="ItemRefuses"/>).
+        /// 2.22.10.2 review (medical-2): with prepsafe on, or while a life waits, never an item a live operation keeps (its picked
+        /// item, a planned tool by the patient or the hands: Surgery.Keeps) nor one another errand has claimed (the surgeon's fetch
+        /// claims its item). prepsafe off in peace keeps 2.22.6's rule.
         /// </summary>
-        internal static Item Find(Item table, Func<Item, bool> wanted)
+        private static bool Busy(Item i) => (urgent || Fixes.TablePrepSafe.On) && (Surgery.Keeps(i) || SupplySource.Claimed(i, out _));
+
+        /// <summary>
+        /// The nearest such item, not in another table, not cooling down after a failed try, not one a live operation keeps (with
+        /// prepsafe on or while a life waits). Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;, a kept restore switch): the one the supply source gives for
+        /// the table and <paramref name="hand"/> (SupplySource.Pick: not carried, not locked for the hand, not by a source of harm,
+        /// the table's place and side unless a life waits) and not one a player placed or holds first (<see cref="ItemRefuses"/>).
+        /// prepsafe off (or no hand): 2.22.6's walk (2.22.10.2 review experience-5).
+        /// </summary>
+        internal static Item Find(Item table, Character hand, Func<Item, bool> wanted)
         {
             double now = Timing.TotalTime;
-            bool safe = Fixes.TablePrepSafe.On;
-            var ask = AskAt(table);
-            return SupplySource.Pick(i => wanted(i) && !i.HiddenInGame && !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) &&
-                (!safe || ItemRefuses(i, ask) == null), ask, out _);
+            if (!Fixes.TablePrepSafe.On || hand == null) { return FindAnyAtHome(table, wanted, now); } // R36 kept prepsafe 2.22.10
+            var ask = AskAt(table, hand);
+            return SupplySource.Pick(i => wanted(i) && !i.HiddenInGame && !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) && !Busy(i) &&
+                ItemRefuses(i, ask) == null, ask, out _);
         }
+
+        /// <summary>2.22.6's search (prepsafe off): the nearest such item at home, not carried, not hidden, not cooling, not by a source of harm.</summary>
+        private static Item FindAnyAtHome(Item table, Func<Item, bool> wanted, double now) =>
+            ItemScan.World
+                .Where(i => !i.Removed && wanted(i) && AtHome(i.Submarine) && i.GetRootInventoryOwner() is not Character && !i.HiddenInGame &&
+                    !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) && !Hazards.Unsafe(i) && !Busy(i))
+                .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, table.WorldPosition))
+                .FirstOrDefault();
 
         /// <summary>
         /// A caregiver or an assistant who is free for a chore, the nearest to the item. 2.22.10.2 K2 (prepurgent): while a life
         /// waits, an assistant first and never the hands of an operation (the medic concentrates on the patient: SPEC §1.3).
+        /// <paramref name="item"/>: the item, or the table when the hand is chosen first (prepsafe).
         /// </summary>
-        private static Character Hand(Item item)
+        internal static Character Hand(Item item)
         {
             return Character.CharacterList
                 .Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !c.IsIncapacitated && HomeScope.IsAtHome(c) &&

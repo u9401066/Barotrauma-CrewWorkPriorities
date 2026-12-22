@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定、2.22.9 C0 的證據表與重新分類、憲法 v1.0.1 修訂、2.22.9 審查和整理的決定、憲法 v1.0.2 修訂、2.22.10 複查和整理的決定、2.22.10 再複查的決定、2.22.10 第三次複查的決定、2.22.10 第四次複查的決定、2.22.10 第五次複查的決定、2.22.10.2 的合併與複查收尾），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,41 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G46 - 2026-12-22 - 2.22.10.2 review and settle: table prep's hand, the surgeon's claim, the optional needle, homelist, pressure removed
+
+- Context: the review of the merged 2.22.10.2 (37 verified findings, several duplicates; all severities taken).
+- Decision:
+  - Table prep picks its hand first and asks the supply rule for it (`SupplyAsk.Table`): an ask with no taker or user
+    gets nothing from `PickMatch`, so the prep found nothing at all. prepsafe off runs the 2.22.6 walk again (the kept
+    switch's false branch). With prepsafe on or a life waiting, it never takes an item `Surgery.Keeps` or a claim holds.
+  - The surgeon's pick is claimed under `SurgeryJobs.OperateKey` (`op.Ask` carries the key, so its own claim is no
+    gate) and released when the fetch ends. A pick refused only because another errand claimed it waits, bounded by
+    the fetch limit, instead of failing the operation. Re-picks count per item. The closer gets its own ask
+    (`SupplyAsk.Surgery(closer, p, null, life: true)`), the ask CloserGate counted with.
+  - The arrest needle is optional: a 20 s limit, a failed or abandoned needle fetch goes on without it (`NeedleFailed`
+    → `NoNeedle`), and its trip is outside FetchStuck.
+  - `ArrestCause` needs the sign at its Serious threshold (APPROX A-10.12) and the line says the cause is presumed.
+    A player's CPR counts as cover (a deviation from SPEC K2.4's "another bot", on purpose: every life is equal and
+    players are counted, never assigned; nobody is asked to keep it up). The labels and note say "a bot or a player".
+  - The carry with `CriticalCarryPriority` never holds a patient who needs CPR and hands such a patient to a medic in
+    reach (CPR needs no item). The priority raise keeps no switch (SPEC K3.4: K3 fixes have none).
+  - `<StockFixes homelist>` (new Feature, default true): the home shopping line was new behaviour under existing
+    switches; false runs 2.22.10.1 (only at a store).
+  - `<CareFixes pressure>` removed (the spec's default "skip"): Neurotrauma's blood pressure is a buff no Treat row can
+    target. G44's "pressure stays on" is corrected here; the rule and a propofol guard for low blood pressure go to
+    2.23. Never released, so no retire-table row.
+  - `SupplyMiss.NoneAboard` appended ("船上沒有"); `MissingFor` lists an item whose usable copies are below the need
+    (sutures per limb) unless a copy is on the other side; clinic advice is marked said only when Speech.Say spoke it,
+    a long non-urgent operation has its own line, the price sums the named patients; the station-care reminder compares
+    the reason with its numbers masked; SurgicalStock's self-check waits for the next count after a settings change.
+  - The busy medic's runner cost stays a fixed wait, recorded as APPROX A-10.13 (30 s) and A-10.14 (60 s); the
+    patient's own clock is 2.23.
+- Effect: one `fix(2.22.10.2): review fixes, version and docs` commit on `dev-2.22`: modversion and CITATION 2.22.10.2,
+  CHANGELOG/README/ROADMAP/ARCHITECTURE/TESTING/VANILLA-NOTES/MOD-ITEMS pairs, REFERENCES (R156, R158, R165, R167), the
+  workshop note and description, the priorities.xml release block and notes, the 2.22 design status. Feature switches
+  287 (+10 from 2.22.10.1), values 373, kept restore switches 48.
+- Status: done (pre-commit selected checks only; the range gate follows the commit). Never run in game.
 
 ## G45 - 2026-12-22 - 2.22.10.2 merges: reference ids, ratchets, the wiring between packages, adapters deleted
 

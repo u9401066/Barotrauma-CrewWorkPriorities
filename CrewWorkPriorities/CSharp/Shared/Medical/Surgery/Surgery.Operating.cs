@@ -336,6 +336,8 @@ namespace CrewWorkPriorities
         internal static void FetchFailed(Op op, Identifier id, string why)
         {
             why ??= $"拿不到 {ItemName(id)}";
+            // 2.22.10.2 review (correctness-3, medical-3): the arrest needle is optional: its failed fetch goes on without it.
+            if (op.Progress.Opened.Count == 0 && NeedleFailed(op, id, why)) { return; }
             if (op.Progress.Opened.Count == 0) { opCooldowns[op.Patient] = Timing.TotalTime + Settings.Cooldown; }
             Stopped(op, why);
         }

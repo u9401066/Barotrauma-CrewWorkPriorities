@@ -72,6 +72,8 @@ derived item whose component has a `RequiredSkill` is strict the same way: only 
 sure uses it. One whose component checks several skills is not derived at all: vanilla's roll averages them, so passing
 one doesn't make it sure. A step before a treatment (the bandage before a cast) is only taken by someone sure of that item's own
 skill check. Items with only a declaration have no extra gate; vanilla's own roll applies.
+Since 2.22.10.2 a `<Treat>` row's skill comes from the item's own `SkillRequirementHint` when the row gives none;
+`medical.xml` keeps only stricter or other-skill values (`cwp_medical` prints the old and new table).
 
 **Learning that a treatment does nothing** (`<Medical learn="true">`). Every item a CWP bot applies is judged `settle`
 seconds later (8 by default; longer for an item that acts over a duration, up to 30). It worked if the affliction fell
@@ -152,6 +154,14 @@ used only by CWP's own bots, are never in the kit, never crafted and never named
 from every list as soon as the settings reload. `<Carry treats>` and
 `<Need treats>` find substitutes only among items that declare their treatment. Surgery, beds and multi-step
 procedures come only from `medical.xml` rows (shipped for Neurotrauma).
+
+**Surgical kits and tools of other mods (2.22.10.2).** With Neurotrauma, a surgeon counts a kit the way Neurotrauma
+does (`NtBridge.KitCarried`: its own `surgerykit`, and a mod kit Neurotrauma accepts, such as Medkits Assorted's,
+Ref R157). The kit's tools come from Neurotrauma's button table, the surgery tools from its `surgerytool` tag
+(`<SurgeryRules lockalso>` adds untagged ones). A mod declaration whose key matches no loaded affliction (Enhanced
+Armaments' comma-joined keys) is derived from the item's effects instead. Every copy is taken through one supply rule
+(locked, the other side of the dock, the station's, by a hazard, in someone's hands), so a mod's locked cabinet is
+respected the same way as vanilla's.
 
 ## 2. Weapons and ammunition
 

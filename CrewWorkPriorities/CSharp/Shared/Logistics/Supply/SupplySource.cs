@@ -95,6 +95,18 @@ namespace CrewWorkPriorities
         public static SupplyAsk Gear(Character helper, HomePlace consumer) =>
             new SupplyAsk(helper, helper, null, null, DrawNeed.Rescue, false, 0, false, true, consumer, default);
 
+        /// <summary>
+        /// 2.22.10.2 review (correctness-1): an operating table made ready by <paramref name="hand"/> (its access counts), for the
+        /// table's own place on the table's side of the dock: in peace only that place's (DrawNeed.Normal, hotfix 2.22.6.1's rule);
+        /// <paramref name="life"/> (prepurgent, a life waits): a rescue draw, over the dock with bringacross.
+        /// </summary>
+        public static SupplyAsk Table(Character hand, Item table, bool life)
+        {
+            var place = HomeScope.PlaceOf(table?.Submarine);
+            return new SupplyAsk(hand, hand, null, table, life ? DrawNeed.Rescue : DrawNeed.Normal, life, 0, true, false,
+                place != HomePlace.Away ? place : (HomePlace?)null, default);
+        }
+
         /// <summary>K1: a spare looked after where it lies (a cell put into a scanner): nothing leaves, so either home place's counts.</summary>
         public static SupplyAsk Upkeep() => new SupplyAsk(null, null, null, null, DrawNeed.Restock, false, 0, true, false, null, default);
     }
@@ -174,6 +186,33 @@ namespace CrewWorkPriorities
             var get = new AIObjectiveGetItem(runner, item, manager, equip: equip) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             Watch(get, runner, item);
             return get;
+        }
+
+        /// <summary>
+        /// 2.22.10.2 review (spec-7): a cabinet in <paramref name="room"/> (not <paramref name="skip"/>) that <paramref name="runner"/>
+        /// can reach and open from where it stands, not locked for it, of the place <paramref name="item"/> may be stored in, that
+        /// takes the item: the nearest to <paramref name="near"/>; null: none. The lock and place test lives here, with the rest of
+        /// the supply rule (R40). Not hot: a refused hand-over only (Ref R165).
+        /// </summary>
+        internal static Item ShelfIn(Hull room, Item item, Character runner, Item skip, Microsoft.Xna.Framework.Vector2 near)
+        {
+            if (room == null || item == null || runner == null) { return null; }
+            Item best = null;
+            float bestD = float.MaxValue;
+            var world = ItemScan.World;
+            for (int k = 0; k < world.Count; k++)
+            {
+                var i = world[k];
+                if (i == skip || i == item || i.Removed || i.CurrentHull != room || i.NonInteractable || i.OwnInventory == null || !Storage.IsStorageLike(i) ||
+                    i.GetRootInventoryOwner() is Character || !i.HasAccess(runner) || Armory.IsLocked(i, runner) || !runner.CanInteractWith(i) ||
+                    !HomeScope.MayStore(item, i) || !i.OwnInventory.CanBePut(item))
+                {
+                    continue;
+                }
+                float d = Microsoft.Xna.Framework.Vector2.DistanceSquared(i.WorldPosition, near);
+                if (d < bestD) { (best, bestD) = (i, d); }
+            }
+            return best;
         }
     }
 }

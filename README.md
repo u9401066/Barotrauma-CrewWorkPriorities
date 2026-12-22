@@ -168,11 +168,17 @@ switch, with its default and note, is in the [settings reference](docs/generated
   order you can audit, with one `[CWP 給藥]` line per dose and a red line only when a rule is broken. With Neurotrauma
   there is no opiate in arrest. A treatment put off is done in the next calm. In a crisis the one missing life-saver is
   made. Blood is drawn, typed and given to a fitting donor.
-- **In F3:** `[CWP 急救]`, `[CWP 醫療]`, `[CWP 給藥]`, `[CWP 手術]`; `cwp_medreport` for the crew right now.
+- **The surgeon (2.22.10.2):** on a dying patient only the life-saving operations; the operation goes on in an arrest
+  while someone else does CPR; tools are fetched through one supply rule (locked, other side of the dock, by a hazard,
+  in someone's hands), assistants stage the table while the surgeon operates, surgical consumables are rows in the stock
+  ledger, and at an outpost with a clinic the medic says once what the clinic can treat and about what it costs.
+- **In F3:** `[CWP 急救]`, `[CWP 醫療]`, `[CWP 給藥]`, `[CWP 手術]`, `[CWP 手術台]`; `cwp_medreport` for the crew
+  right now.
 - **Off:** `<Medical enabled>`, `<Surgery enabled>`, `<Resuscitation cpr>`, `<BloodBank enabled>`,
   `<CareFixes craftincrisis>`. These also turn the Neurotrauma-aware care off: `<Integrations neurotrauma>` turns off
   only the adapter's affliction name aliases (Neurotrauma's surgery, blood types, fractures, organs and consciousness are
-  known whenever it is loaded).
+  known whenever it is loaded). The 2.22.10.2 surgeon parts go off one by one: `<CareFixes urgentonly cutinarrest
+  makeroom prepurgent propofol surgerycraft clinic>`, `<StockFixes surgical homelist>`.
 
 ### Combat
 
@@ -332,10 +338,10 @@ summary per round.
   the game, lints the source, and checks the state machines, settings labels, texts and generated docs that the staged
   files touch ([how](docs/TESTING.md#offline-checks)). There is no CI.
 - **The owner's rounds:** 2.22.6 was played in three rounds (12-18); those rounds drove 2.22.6.1 to 2.22.8. 2.21.0, 2.21.3,
-  2.22.0 to 2.22.5 and 2.22.7 to 2.22.10 have **not** been run in a played round, only through the static checks. The
+  2.22.0 to 2.22.5 and 2.22.7 to 2.22.10.2 have **not** been run in a played round, only through the static checks. The
   self-check lines and the round report are how the first rounds of a version are read.
-- **Never seen in game:** the 2.22.10 departure recall, hostile outposts, Thalamus and automatic turrets, and exploring with
-  real players. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
+- **Never seen in game:** the 2.22.10 departure recall, the 2.22.10.2 surgeon (operating in an arrest, the clinic
+  advice), hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 
 Found a problem? Please [open an issue](https://github.com/u9401066/Barotrauma-CrewWorkPriorities/issues/new/choose) and
 attach the console log, or the file from `ModConfigs/CrewWorkPriorities/logs`.

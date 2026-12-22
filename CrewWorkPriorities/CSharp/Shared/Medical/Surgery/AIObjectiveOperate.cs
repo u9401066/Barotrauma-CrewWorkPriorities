@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
         private AIObjectiveGetItem getItem;
         private double nextThink, nextFetch, walkingSince = double.NaN;
+        /// <summary>2.22.10.2 review (supply-2): while a claimed copy is awaited, the next pick (once a second).</summary>
+        private double nextPick;
         private (Identifier Id, bool More)? fetching;
         private int goToFailures;
 
@@ -88,13 +90,16 @@ namespace CrewWorkPriorities
                 if (Surgery.FetchOverdue(Op, fetch.Id, now, FetchLimit))
                 {
                     RemoveSubObjective(ref getItem);
-                    Surgery.FetchFailed(Op, fetch.Id, $"去拿 {Surgery.ItemName(fetch.Id)} {FetchLimit:0} 秒還沒拿到");
+                    // 2.22.10.2 review (medical-3): a failed arrest needle lets the operation go on, so look again at once.
+                    (fetching, nextFetch) = (null, 0);
+                    Surgery.FetchFailed(Op, fetch.Id, $"去拿 {Surgery.ItemName(fetch.Id)} 太久還沒拿到");
                     return;
                 }
                 // 2.21.1: two items wanted in turn reset each other's clock; the whole run has a limit too.
                 if (Surgery.FetchStuck(Op, now, FetchLimit))
                 {
                     RemoveSubObjective(ref getItem);
+                    (fetching, nextFetch) = (null, 0);
                     Surgery.FetchFailed(Op, fetch.Id, $"器械拿不齊（{Surgery.FetchIds(Op)}）");
                     return;
                 }
@@ -107,11 +112,19 @@ namespace CrewWorkPriorities
                 if (getItem != null && !subObjectives.Contains(getItem)) { getItem = null; }
                 if (getItem == null)
                 {
-                    var item = Surgery.PickFor(Op, character, fetch.Id, out string why);
+                    if (now < nextPick) { return; } // R20 instance: this objective's own wait for a claimed copy
+                    var item = Surgery.PickFor(Op, character, fetch.Id, out string why, out bool claimed);
                     var made = item == null ? null : SupplySource.Fetch(character, item, objectiveManager);
                     if (made == null)
                     {
-                        fetching = null;
+                        // 2.22.10.2 review (supply-2): only another errand's claim refuses: wait for it (FetchOverdue bounds the wait).
+                        if (item == null && claimed)
+                        {
+                            nextPick = now + 1.0;
+                            Surgery.FetchWaits(Op, character, fetch.Id, FetchLimit);
+                            return;
+                        }
+                        (fetching, nextFetch) = (null, 0);
                         Surgery.FetchFailed(Op, fetch.Id, why);
                         return;
                     }

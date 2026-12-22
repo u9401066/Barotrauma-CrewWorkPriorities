@@ -843,6 +843,30 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   rescue walks to the patient first and searches from there. 2.22.10.1 (`<CareFixes bringacross>`) brings a life-saver
   over as that one item instead of loosening the side rule. (Ref R151)
 
+## Fetching, rescue, hand-overs and the clinic (2.22.10.2)
+
+- **A fetch of one given item gives up when someone else takes it.** `AIObjectiveGetItem` built for one item keeps it as
+  `originalTarget`; once another character holds it, the objective abandons and does not look for another copy. Two
+  errands that pick the same copy therefore cost the slower one its whole trip, so the surgeon's pick is now claimed under
+  the operation's key and table prep skips it (2.22.10.2 review medical-2, supply-5). (Ref R158)
+- **Taking an item may drop what is in the hand.** `AIController.TakeItem` with equip moves what is in the hand slot to a
+  free Any slot and drops it if there is none; a failed take retries with equip. A surgeon with full pockets can drop the
+  tool it needs next, hence `<CareFixes makeroom>`. (Ref R160)
+- **The rescuer waits while someone else holds the patient.** `AIObjectiveRescue.Act` returns early, or abandons, while
+  the target is selected by another character. A patient being dragged gets no CPR from the medic walking beside them, so
+  a carry ends as soon as the patient needs CPR and a medic is within reach (2.22.10.2 review medical-1). CPR itself is
+  the rescuer selecting the patient with the CPR animation; no item is needed. (Ref R162, R167)
+- **A hand-over can fail both ways.** `CharacterInventory.TryPutItem` returns false when no slot takes the item, and
+  `Item.Drop` leaves the item at the dropper's position. The hand-over puts it into a cabinet in the recipient's room
+  first. (Ref R165)
+- **A started clean-up attempt is not re-checked.** `AIObjectiveCleanupItems` keeps an attempt after its target filter
+  turns false, and `AIObjectiveCleanupItem` abandons only on `IgnoreByAI`, deconstruction or another holder: a kept
+  surgery tool must be stopped from outside. (Ref R166)
+- **The clinic's list and prices are the server's.** `MedicalClinic.PendingHeals` lives on the server; a price is the
+  first instance's at the rounded-up strength, adjusted by `Location.GetAdjustedHealCost` (reputation and the price
+  multiplier), and `int.MaxValue` where the location has no outpost. CWP only reads it: it never heals or pays.
+  (Ref R168, R169)
+
 ## Server
 
 - **When every player is down and nobody can respawn, the round ends after 120 seconds.** "Down" is vanilla's

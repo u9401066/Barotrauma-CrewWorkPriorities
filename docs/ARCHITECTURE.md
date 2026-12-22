@@ -599,6 +599,9 @@ list (2.22.10 consolidated the 2.22.2-2.22.9 prose lists and added A-10.n). The 
 | A-10.9 | 2.22.10 | A free-text reason (another module's zh-TW words, or a dead letter's) gets the `WhyId` of the first fragment it contains in a fixed table; "too late" and "no way" both read as Unreachable (2.22.10 review: also 走不到 → Unreachable, 走不開 → Busy, 自己受傷 → Hurt, no loaded gun → NoTool, no wearable suit → NoGear; a dead letter whose feasible cells got no grant, with no bot on life or ship work: Danger when some cell would have been worth doing without the bot's own risk, or when the bot's own risk is the largest (non-zero) cost of the closest cell; else by the closest cell: no gain now → NotNow ("not urgent yet"), worth doing (total ≥ 0) but held in the matrix (a declined bid not yet due, the churn pin, busy or tenure) → Busy, naming no cost, else the largest cost: the time term → Unreachable, the absence → Busy, the stock → Costly (2.22.10 rechecks 3-5); a line left with Other falls back to its old generic words, never "unknown reason"; but `FreeWhy.Words` given a dead letter typed Other whose text holds no known fragment says "unknown reason" rather than guess the caller's fallback, release audit 2). zh-TW keeps the sentence as written; other languages hear `WhyWords` (`FreeWhy`, `WorkBoard.DeadLetters`) | code |
 | A-10.10 | 2.22.10 | Docked to our station and calm, station bots are left out of a crew sub's Upkeep and Chore offers only when a bot outside the station passed the free test too; Keep, Deliver, Restock and pinned offers are never scoped; when the scoped bid yields no row (nobody aboard passes appraisal), it reruns with the station bots (2.22.10 review); `<BoardFixes dockscope>` turns it off (`WorkBoard.DockScope`) | code |
 | A-10.11 | 2.22.10 | The path cache compares the cached and the fresh walk from the start room's anchor (the bot's straight leg to it is not compared); three misses in a row (over 25 % and 2 s) drop the pair's route; the audit compares one leased bot's route every 30 s (`PathCache.Verify`), with the class representative's node penalties, the ones the cache searched with (2.22.10 recheck 4) | code |
+| A-10.12 | 2.22.10.2 | cutinarrest's cause of an arrest is presumed: a sign a needle holds (tamponade, pneumothorax) at its serious strength (5) or more that an urgent row of the plan treats; Neurotrauma gives a tamponade no arrest threshold of its own, so a serious one beside blood loss is still named the cause (the cut still needs someone at CPR; the F3 line says 推定) (`Surgery.ArrestCause`) | code |
+| A-10.13 | 2.22.10.2 | A caregiver sent on an errand costs a patient who needs a medic now a fixed 30 s (A2's WorkTreat), not that patient's own clock (`Teamwork.CareWait`; the real wait is a 2.23 item) | code |
+| A-10.14 | 2.22.10.2 | The hands a patient's care is already in (a Treat, surgery or closing lease, the operation's hands, a surgeon a waiting operation may get) cost twice A-10.13 for an errand (`Teamwork.HoldWait`) | code |
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -1037,6 +1040,34 @@ held the helm for 15 s or the sub undocks, Ready when everyone is aboard. The he
 undock with crew outside names them once, also from Idle. A bot under a player's order is named, never recalled.
 `<Departure recall="false">` is vanilla: no recall and no missing line; with the board's job kind off or isolated the
 machine stays Idle and says so once (decisionLog G25).
+
+## The medic and one supply rule (2.22.10.2)
+
+A hotfix the owner asked to carry new behaviour (decisionLog G44, Constitution Art. 11 deviation), each behind its own
+Feature switch (off = 2.22.10.1). Fixes of existing behaviour replaced the old code (Art. 14).
+
+- **One supply rule.** `Domain/Supply/SupplyRules` is the pure rule (may this copy be taken for this ask, else the one
+  reason: `SupplyMiss`, append only; 2.22.10.2 review added `NoneAboard`, "船上沒有"). `Logistics/Supply/SupplySource` is
+  the only place that gathers an item's facts (lock, access, ban, hands, machine output, harm, claim, dock side, ownership,
+  reserve) and answers `Judge`, `Pick`, `Count`, `Has`, `Explain`, `Fetch` and `Claim`. The judged item is the fetched item:
+  `Pick` names one copy and `Fetch` fetches that very copy. Lint R40 (ratchet): outside `Logistics/Supply`, code that walks
+  the item list and decides locks or ownership itself may only become rarer. In an emergency (an ask with `Life`) both sides
+  of the dock count with `<CareFixes bringacross>`.
+- **Asks.** Every ask names who takes the item (its access counts), who uses it, for whom and where. An ask with no taker is
+  a delivery (judged by ownership only). Since the review an operating table's prep asks for its hand, chosen first
+  (`SupplyAsk.Table`: the table's place in peace, a rescue draw while a life waits).
+- **Claims.** An errand claims the copy it walks to (`SupplySource.Claim`, 90 s at most, gone once in someone's hands). Since
+  the review the surgeon's fetch claims its pick under `SurgeryJobs.OperateKey`, so no CPR runner, resupply or table prep
+  takes it; a fetch whose only refusal is another errand's claim waits for it (within the fetch's limit) instead of
+  stopping the operation.
+- **The medic operates, assistants fetch.** `Teamwork.MayRun`/`RunWait` charge a caregiver's errand to the patient waiting
+  for it (A-10.13, A-10.14); hand-overs set an item down in a cabinet of the recipient's room or at their feet; the floor
+  sweep and cleanup leave what a live operation keeps (`Surgery.Keeps`).
+- **Neurotrauma's data is the source** (`Integrations/Neurotrauma/NtBridge`: kit tools, the surgerytool tag, skill hints).
+- **Outpost clinic** (`Medical/Clinic/OutpostClinic`): reads vanilla's `MedicalClinic` (healable, price, the player's queue)
+  and only advises; bots never spend money.
+
+Approximations: A-10.12 to A-10.14 are rows of [the A-list](#the-approximations-a-list).
 
 ## Calls from a lower to an upper layer
 

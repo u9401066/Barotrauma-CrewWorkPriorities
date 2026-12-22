@@ -4,7 +4,7 @@
 // the crew knows of (MedicalKnowledge.Known) and that can't be treated aboard is named once per docking, with why and the
 // clinic's price (OutpostClinic.Price): an operation that isn't urgent (a long one the bots would otherwise do in peace), an
 // urgent one no bot aboard has the skill for (Surgery.Restrict at the best bot's NtBridge.SurgerySkill), an urgent one whose
-// last gate missed an item none aboard has (Surgery.MissingFor), or a remedy none aboard has (MedicalKnowledge.Assess's
+// last gate missed an item too few usable copies of are aboard (Surgery.MissingFor), or a remedy none aboard has (MedicalKnowledge.Assess's
 // Missing). What the player has already queued at the clinic (Queued) is not named. One "[CWP 醫藥] 診所：" key line per patient and
 // one bot line (clinic.advice) by the best medic who can speak. Bots never spend money: the player pays or not.
 // Ticked from MedicalCrafting's module (a medical supplies module; no module of its own, so the module list stays as it is).
@@ -25,8 +25,10 @@ namespace CrewWorkPriorities
         /// <summary>At most this many patients in one bot line.</summary>
         private const int SpokenPatients = 3;
 
-        /// <summary>The (patient, affliction) pairs named this docking (each once).</summary>
+        /// <summary>The (patient, affliction) pairs spoken this docking (each once; 2.22.10.2 review experience-2: only once really said).</summary>
         private static readonly HashSet<(Character, Identifier)> said = new HashSet<(Character, Identifier)>();
+        /// <summary>The (patient, affliction) pairs the console has named this docking (each once; the radio may need another look).</summary>
+        private static readonly HashSet<(Character, Identifier)> logged = new HashSet<(Character, Identifier)>();
         /// <summary>The (patient, affliction) pairs the log has called queued this docking (each once).</summary>
         private static readonly HashSet<(Character, Identifier)> queuedSaid = new HashSet<(Character, Identifier)>();
         /// <summary>Game seconds of the next look (Cadence).</summary>
@@ -43,14 +45,17 @@ namespace CrewWorkPriorities
             public readonly string Why;
             /// <summary>The clinic's price for it (all its instances).</summary>
             public readonly int Price;
+            /// <summary>2.22.10.2 review (experience-3): the reason is a long operation the bots could do (not "can't be treated aboard").</summary>
+            public readonly bool Long;
 
             /// <summary>Builds one.</summary>
-            public Advice(Identifier id, string name, string why, int price)
+            public Advice(Identifier id, string name, string why, int price, bool isLong)
             {
                 Id = id;
                 Name = name;
                 Why = why;
                 Price = price;
+                Long = isLong;
             }
         }
 
@@ -77,15 +82,21 @@ namespace CrewWorkPriorities
             if (lines.Count == 0) { return; }
             foreach (var (p, items) in lines)
             {
-                string what = string.Join("、", items.Select(a => $"{a.Name}（{a.Why}，約 {a.Price} 馬克）"));
-                Log.Key(LogArea.Medical, $"[CWP 醫藥] 診所：{p.Name}：{what}；這裡的診所治得好，合計約 {items.Sum(a => a.Price)} 馬克（bot 不花錢，付不付由你）", Color.LightGreen);
+                // The console names a pair once per docking; the radio (below) retries a pair it could not say at the next look.
+                var fresh = items.Where(a => logged.Add((p, a.Id))).ToList();
+                if (fresh.Count == 0) { continue; }
+                string what = string.Join("、", fresh.Select(a => $"{a.Name}（{a.Why}，約 {a.Price} 馬克）"));
+                Log.Key(LogArea.Medical, $"[CWP 醫藥] 診所：{p.Name}：{what}；這裡的診所治得好，合計約 {fresh.Sum(a => a.Price)} 馬克（bot 不花錢，付不付由你）", Color.LightGreen);
             }
-            Say(medic, lines);
+            // 2.22.10.2 review (experience-3): what the bots can't treat aboard and the long operations they could do are said apart.
+            Say(medic, lines, longOps: false);
+            Say(medic, lines, longOps: true);
         }
 
         /// <summary>
         /// The afflictions of <paramref name="p"/> to name now: healed by the clinic, known to the crew, not treatable aboard,
-        /// not queued, not named this docking (each then marked named), grouped by affliction with the summed price.
+        /// not queued, not said this docking (marked said only once the radio line went out: <see cref="Say"/>), grouped by
+        /// affliction with the summed price.
         /// </summary>
         private static List<Advice> Consider(Character p, Character medic, float skill, Location location)
         {
@@ -111,8 +122,7 @@ namespace CrewWorkPriorities
                     if (queuedSaid.Add((p, id))) { Log.Detail(LogArea.Medical, $"[CWP 醫藥] 診所：{p.Name} 的 {a.Prefab.Name.Value} 已在診所排了，不再建議", Color.LightBlue); }
                     continue;
                 }
-                said.Add((p, id));
-                list.Add(new Advice(id, a.Prefab.Name.Value, reason, price));
+                list.Add(new Advice(id, a.Prefab.Name.Value, reason, price, reason.StartsWith(LongWhy, StringComparison.Ordinal)));
             }
             return list;
         }
@@ -134,9 +144,9 @@ namespace CrewWorkPriorities
                 Surgery.MissingFor(p, missing);
                 foreach (var op in plan.Ops)
                 {
-                    string why = !op.Urgent ? $"要開不急又很久的刀：{op.Name}"
+                    string why = !op.Urgent ? $"{LongWhy}{op.Name}"
                         : !able.Ops.Contains(op) ? $"{op.Name}，船上 bot 的手術技能不夠"
-                        : missing.Count > 0 ? $"{op.Name}，船上兩側都沒有 {string.Join("、", missing.Select(Surgery.ItemName))}" : null;
+                        : missing.Count > 0 ? $"{op.Name}，船上兩側能用的 {string.Join("、", missing.Select(Surgery.ItemName))} 不夠" : null;
                     if (why == null) { continue; }
                     foreach (var id in op.Afflictions)
                     {
@@ -153,6 +163,9 @@ namespace CrewWorkPriorities
             }
             return reasons;
         }
+
+        /// <summary>The reason's words for a long non-urgent operation (the bots could do it in peace; the clinic is faster).</summary>
+        private const string LongWhy = "要開不急又很久的刀：";
 
         /// <summary>A Neurotrauma setting is on (an operation with unless="…" isn't done then; as the operation planner asks).</summary>
         private static bool SettingOn(string key) => NtBridge.Setting(key) is bool on && on;
@@ -178,32 +191,44 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot line clinic.advice (Report, the medic's topic): up to 3 patients "[patient]：[what]" and the total price,
-        /// by <paramref name="medic"/> (else whoever can speak). Never more than advice.
+        /// One bot line (Report, the medic's topic) by <paramref name="medic"/> (else whoever can speak): up to 3 patients
+        /// "[patient]的[what]" and the price of those named (2.22.10.2 review experience-8); <paramref name="longOps"/>: the long
+        /// non-urgent operations (clinic.advice.long: the bots could do them, the clinic is quicker), else what can't be treated
+        /// aboard (clinic.advice). The pairs named are marked said only when the line went out (review experience-2: a line the
+        /// radio refused, by its cooldown, a busy gap or a muted topic, is tried again at the next look). Never more than advice.
         /// </summary>
-        private static void Say(Character medic, List<(Character Patient, List<Advice> Items)> lines)
+        private static void Say(Character medic, List<(Character Patient, List<Advice> Items)> lines, bool longOps)
         {
-            string items = "";
+            string items = "", key = "cwpclinic" + (longOps ? "long" : "");
             int total = 0, shown = 0;
+            var named = new List<(Character, Identifier)>();
             foreach (var (p, advice) in lines)
             {
-                total += advice.Sum(a => a.Price);
-                if (shown >= SpokenPatients) { continue; }
-                string what = string.Join("/", advice.Select(a => a.Name));
+                if (shown >= SpokenPatients) { break; }
+                var mine = advice.Where(a => a.Long == longOps).ToList();
+                if (mine.Count == 0) { continue; }
+                total += mine.Sum(a => a.Price);
+                string what = string.Join("/", mine.Select(a => a.Name));
                 string piece = Lines.Get("clinic.advice.item", "[patient]的[what]", ("patient", p.Name), ("what", what));
                 items = shown == 0 ? piece : Lines.Get("list.join", "[a]、[b]", ("a", items), ("b", piece));
                 shown++;
+                key += $".{p.ID}";
+                foreach (var a in mine) { named.Add((p, a.Id)); }
             }
             var speaker = medic ?? Speech.Anyone();
             if (speaker == null || shown == 0) { return; }
-            string text = Lines.Get("clinic.advice", "[items]船上治不了，這裡的診所治得好，約 [price] 馬克。付不付由你，我們不花錢。", ("items", items), ("price", total.ToString()));
-            Speech.Say(speaker, Talk.Report, Topic.Medic, text, "cwpclinic", 60f, crew: true);
+            string text = longOps
+                ? Lines.Get("clinic.advice.long", "[items]要開很久的刀，這裡的診所比較快，約 [price] 馬克。付不付由你，我們不花錢。", ("items", items), ("price", total.ToString()))
+                : Lines.Get("clinic.advice", "[items]船上治不了，這裡的診所治得好，約 [price] 馬克。付不付由你，我們不花錢。", ("items", items), ("price", total.ToString()));
+            if (!Speech.Say(speaker, Talk.Report, Topic.Medic, text, key, 60f, crew: true)) { return; }
+            foreach (var pair in named) { said.Add(pair); }
         }
 
         /// <summary>Left the clinic (or switched off): the next docking names everything again.</summary>
         private static void Forget()
         {
             if (said.Count > 0) { said.Clear(); }
+            if (logged.Count > 0) { logged.Clear(); }
             if (queuedSaid.Count > 0) { queuedSaid.Clear(); }
         }
 
@@ -211,6 +236,7 @@ namespace CrewWorkPriorities
         internal static void Reset()
         {
             said.Clear();
+            logged.Clear();
             queuedSaid.Clear();
             next = 0;
         }

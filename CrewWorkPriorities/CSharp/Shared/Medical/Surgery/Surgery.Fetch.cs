@@ -27,8 +27,10 @@ namespace CrewWorkPriorities
         private static readonly List<Identifier> pickIds = new List<Identifier>(1);
         /// <summary>The list said last per operation (once per change).</summary>
         private static readonly Dictionary<Op, string> missingSaid = new Dictionary<Op, string>();
-        /// <summary>An abandoned fetch picks again this many times before the operation is off.</summary>
+        /// <summary>An abandoned fetch picks again this many times before the operation is off (per item: reset when the item changes or arrives).</summary>
         private const int MaxRepicks = 3;
+        /// <summary>2.22.10.2 review (medical-3): the arrest needle's fetch gives up after this (s), and the operation goes on without it.</summary>
+        private const double NeedleLimit = 20.0;
 
         /// <summary>
         /// What the surgeon goes to get changed (null: nothing): logged with what it carries (once per item and operation),
@@ -44,12 +46,15 @@ namespace CrewWorkPriorities
                 return;
             }
             (op.FetchId, op.FetchSince, op.FetchHave) = (id, now, have);
+            // 2.22.10.2 review (correctness-4): the re-picks count per item, not over the whole operation.
+            (op.Repicks, op.GaveUp) = (0, null);
             if (id is not Identifier item)
             {
                 op.FetchStarted = double.NaN;
                 return;
             }
-            if (double.IsNaN(op.FetchStarted)) { op.FetchStarted = now; }
+            // 2.22.10.2 review (medical-3): the optional arrest needle has its own limit and doesn't use up the run's (FetchStuck).
+            if (double.IsNaN(op.FetchStarted) && !IsNeedle(op, item)) { op.FetchStarted = now; }
             if (fetchSaid.Count > 64) { fetchSaid.Clear(); }
             if (!fetchSaid.TryGetValue(op, out var said)) { fetchSaid[op] = said = new HashSet<Identifier>(); }
             if (!said.Add(item)) { return; }
@@ -57,8 +62,15 @@ namespace CrewWorkPriorities
                 $"{(Settings.Kit && MedicalKnowledge.SurgeryRules?.KitTools.Contains(item) == true ? $"，手術包 {(NtBridge.KitCarried(m) ? "有" : "沒有")}" : "")}）", Color.LightBlue);
         }
 
-        /// <summary>The fetch of this item has run longer than <paramref name="limit"/> seconds.</summary>
-        internal static bool FetchOverdue(Op op, Identifier id, double now, double limit) => op.FetchId == id && now - op.FetchSince > limit;
+        /// <summary>
+        /// The fetch of this item has run longer than <paramref name="limit"/> seconds (the arrest needle: <see cref="NeedleLimit"/> at
+        /// most, 2.22.10.2 review medical-3).
+        /// </summary>
+        internal static bool FetchOverdue(Op op, Identifier id, double now, double limit) =>
+            op.FetchId == id && now - op.FetchSince > (IsNeedle(op, id) ? System.Math.Min(limit, NeedleLimit) : limit);
+
+        /// <summary>2.22.10.2 review (medical-3): <paramref name="id"/> is the arrest needle ToFetch asked for and it isn't in yet.</summary>
+        private static bool IsNeedle(Op op, Identifier id) => !op.NeedleDone && !op.Needle.IsEmpty && id == op.Needle;
 
         /// <summary>The run of fetches (whatever items, in turn) has gone on for twice <paramref name="limit"/> seconds.</summary>
         internal static bool FetchStuck(Op op, double now, double limit) => !double.IsNaN(op.FetchStarted) && now - op.FetchStarted > limit * 2.0;
@@ -91,6 +103,7 @@ namespace CrewWorkPriorities
             if (!needle.IsEmpty && Carried(m, needle) == 0)
             {
                 op.Needs.Add(needle);
+                op.Needle = needle;
                 if (SupplySource.Has(needle, op.Ask)) { return (needle, false); }
                 NoNeedle(op, needle);
             }
@@ -153,11 +166,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The very item to fetch for <paramref name="id"/> (SupplySource.Pick on the operation's ask; never one the surgeon carries
-        /// already, never the one an abandoned fetch gave up on); null with why.
+        /// already, never the one an abandoned fetch gave up on); null with why. <paramref name="claimed"/>: 2.22.10.2 review
+        /// (supply-2): the only refusal is another errand's claim (Has counts claimed copies, Pick does not): the caller waits for it
+        /// to lapse or arrive (bounded by the fetch's limit) instead of stopping the operation.
         /// </summary>
-        internal static Item PickFor(Op op, Character m, Identifier id, out string why)
+        internal static Item PickFor(Op op, Character m, Identifier id, out string why, out bool claimed)
         {
             why = null;
+            claimed = false;
             pickIds.Clear();
             pickIds.Add(id);
             var item = SupplySource.Pick(pickIds, op.Ask, out var miss);
@@ -166,8 +182,29 @@ namespace CrewWorkPriorities
                 var gaveUp = op.GaveUp;
                 item = SupplySource.Pick(i => i.Prefab.Identifier == id && i != gaveUp && i.GetRootInventoryOwner() != m, op.Ask, out miss);
             }
-            if (item == null) { why = $"拿不到 {ItemName(id)}（{SupplyRules.Words(miss)}）"; }
+            if (item == null)
+            {
+                why = $"拿不到 {ItemName(id)}（{SupplyRules.Words(miss)}）";
+                claimed = miss == SupplyMiss.Claimed;
+            }
             return item;
+        }
+
+        /// <summary>2.22.10.2 review (supply-2): the fetch waits for a claimed copy (said once per item and operation).</summary>
+        internal static void FetchWaits(Op op, Character m, Identifier id, double limit)
+        {
+            if (op.WaitSaid == id) { return; }
+            op.WaitSaid = id;
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 要的 {ItemName(id)} 已有人去拿，先等（最多 {(IsNeedle(op, id) ? System.Math.Min(limit, NeedleLimit) : limit):0} 秒，不取消手術）", Color.LightBlue);
+        }
+
+        /// <summary>
+        /// 2.22.10.2 review (supply-5): the operation lets go of its picked item (the claim of SurgeryJobs.OperateKey) and forgets it.
+        /// </summary>
+        internal static void ReleasePick(Op op)
+        {
+            if (op.Picked != null) { SupplySource.Unclaim(op.Picked, SurgeryJobs.OperateKey(op.Patient)); }
+            op.Picked = null;
         }
 
         /// <summary>
@@ -176,7 +213,11 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void FetchStart(Op op, Character m, Item item)
         {
+            ReleasePick(op);
             op.Picked = item;
+            // 2.22.10.2 review (supply-5, medical-2): claimed for this operation, so no runner, resupply or table prep takes it meanwhile
+            // (vanilla's one-item fetch gives up once someone else holds it, Ref R158).
+            SupplySource.Claim(item, SurgeryJobs.OperateKey(op.Patient));
             op.CarriedBefore.Clear();
             foreach (var id in op.Needs) { op.CarriedBefore[id] = Carried(m, id); }
             string room = MakeRoom(op, m, item);
@@ -191,7 +232,8 @@ namespace CrewWorkPriorities
         internal static void FetchDone(Op op, Character m)
         {
             var item = op.Picked;
-            op.Picked = null;
+            ReleasePick(op);
+            (op.Repicks, op.GaveUp) = (0, null);
             if (item != null && !item.Removed && item.GetRootInventoryOwner() != m)
             {
                 op.Mismatches++;
@@ -218,14 +260,20 @@ namespace CrewWorkPriorities
         internal static bool FetchAbandoned(Op op, Identifier id)
         {
             var gaveUp = op.Picked;
+            ReleasePick(op);
             op.GaveUp = gaveUp;
             op.CarriedBefore.Clear();
+            // 2.22.10.2 review (medical-3): the optional arrest needle is not fetched again: the operation goes on without it.
+            if (IsNeedle(op, id))
+            {
+                FetchFailed(op, id, $"沒拿到 {gaveUp?.Name ?? ItemName(id)}");
+                return false;
+            }
             if (++op.Repicks <= MaxRepicks)
             {
                 Log.Detail(LogArea.Medical, $"[CWP 手術] {op.Hands?.Name ?? "?"} 沒拿到 {gaveUp?.Name ?? ItemName(id)}{(gaveUp != null ? $" #{gaveUp.ID}" : "")}，換一個再拿（第 {op.Repicks} 次）", Color.Orange);
                 return true;
             }
-            op.Picked = null;
             FetchFailed(op, id, $"拿不到 {ItemName(id)}（換了 {MaxRepicks} 次）");
             return false;
         }
