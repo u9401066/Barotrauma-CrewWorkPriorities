@@ -12,7 +12,7 @@
   <cwpline.house.pw.full>[trouble]：[fix]</cwpline.house.pw.full>
   <cwpline.house.pw.cut>用电：[what]那一路没有接到任何电源，要用电 [load] kW[minutes]</cwpline.house.pw.cut>
   <cwpline.house.pw.behind>用电：电过不来，隔着[battery]（充电率 [set]%）只送得到 [through] kW，后面用电 [load] kW，发电的能给 [run][minutes]</cwpline.house.pw.behind>
-  <cwpline.house.pw.apart>用电：[what]那一路不够，只有 [through] kW、用电 [load] kW，别路的电过不来[minutes]</cwpline.house.pw.apart>
+  <cwpline.house.pw.apart>用电：[what]那一路不够，只有 [through] kW、用电 [load] kW，发电的够但过不来[minutes]</cwpline.house.pw.apart>
   <cwpline.house.pw.heavy>用电：设备够用，加上电池充电就不够，[numbers]</cwpline.house.pw.heavy>
   <cwpline.house.pw.short>用电：供电不够，[numbers][minutes]</cwpline.house.pw.short>
   <cwpline.house.pw.unclear>用电：算起来够，[what]却缺电，[numbers]</cwpline.house.pw.unclear>
@@ -21,13 +21,12 @@
   <cwpline.house.pw.unplugged>[what]没有接电线，从它的电源接头接一条到接线盒</cwpline.house.pw.unplugged>
   <cwpline.house.pw.rate>，或把电池的充电率调到 [pct]% 以上</cwpline.house.pw.rate>
   <cwpline.house.pw.direct>把发电机直接接到后面的接线盒，不要只隔着电池[rate]</cwpline.house.pw.direct>
-  <cwpline.house.pw.bridge>从有余电的那一路接一条电线过去</cwpline.house.pw.bridge>
+  <cwpline.house.pw.bridge>哨站另一路还多 [kw] kW，接一条电线过来</cwpline.house.pw.bridge>
   <cwpline.house.pw.remain>这样也还差 [kw] kW，[buy]</cwpline.house.pw.remain>
   <cwpline.house.pw.missing>差 [kw] kW，[buy]</cwpline.house.pw.missing>
-  <cwpline.house.pw.floor>，但不要低于 [kw] kW，后面的设备靠它</cwpline.house.pw.floor>
-  <cwpline.house.pw.lower>把那一路电池的充电率调到合计 [kw] kW 以下[floor]</cwpline.house.pw.lower>
+  <cwpline.house.pw.lower>把[what]的充电率调到 [pct]%</cwpline.house.pw.lower>
   <cwpline.house.pw.reactorlow>[what]给得不够，把它改成自动或调高输出（船员不管哨站的反应堆）</cwpline.house.pw.reactorlow>
-  <cwpline.house.pw.look>看它到发电机中间的接线盒、电池和继电器</cwpline.house.pw.look>
+  <cwpline.house.pw.look>看它到发电机中间的接线盒、电池、继电器和配电器</cwpline.house.pw.look>
   <cwpline.house.pw.fetch>[name] 去换了</cwpline.house.pw.fetch>
   <cwpline.house.pw.swap>等着换，哨站备用[fuel] [n]</cwpline.house.pw.swap>
   <cwpline.house.pw.nospare>没有能换的，买或做[fuel]放进哨站的柜子</cwpline.house.pw.nospare>
@@ -54,6 +53,13 @@
   <cwpline.house.pw.or>[a]，或[b]</cwpline.house.pw.or>
   <cwpline.house.pw.marks>[n] 马克</cwpline.house.pw.marks>
   <cwpline.house.pw.item>[item] ×[n]（[price]）</cwpline.house.pw.item>
+  <cwpline.house.pw.starved>用电：[what]缺电，[numbers]</cwpline.house.pw.starved>
+  <cwpline.house.pw.around>没有刚好的充电率，把电池后面的设备改接到发电机的接线盒</cwpline.house.pw.around>
+  <cwpline.house.pw.drain>用电：靠在这里的船缺电，正从哨站抽电，[numbers]</cwpline.house.pw.drain>
+  <cwpline.house.pw.undrain>先把船的反应堆弄好，或关掉舱口和哨站中间的继电器</cwpline.house.pw.undrain>
+  <cwpline.house.pw.then>修好再看还缺什么</cwpline.house.pw.then>
+  <cwpline.house.pw.trace>看那一路到发电机中间：有没有断的线、坏的接线盒、关着的继电器</cwpline.house.pw.trace>
+  <cwpline.house.pw.relay>[what]最多只过 [kw] kW，把一些设备改接到它前面的接线盒</cwpline.house.pw.relay>
   <cwpline.house.row.oxygen>氧气</cwpline.house.row.oxygen>
   <cwpline.house.row.fuel>燃料</cwpline.house.row.fuel>
   <cwpline.house.row.left>，连备用的还能用约 [n] 分钟</cwpline.house.row.left>
