@@ -12,7 +12,9 @@ namespace CrewWorkPriorities
     internal static partial class Household
     {
         /// <summary>The names asked for elsewhere.</summary>
-        private const string PowerName = "用電", StockName = "庫存", EmptiesName = "空罐";
+        private const string PowerName = "用電", StockName = "庫存";
+        /// <summary>The empties' row (BulkHaul's).</summary>
+        internal const string EmptiesName = "空罐";
         /// <summary>A room with less water than this (%) is a puddle, not a row.</summary>
         private const float WetRoom = 5f;
 
@@ -25,7 +27,6 @@ namespace CrewWorkPriorities
             Register(StockName, 35, Stock);
             Register("進水", 40, Water);
             Register("設備", 70, Broken);
-            Register(EmptiesName, 80, EmptyTanks);
         }
 
         /// <summary>
@@ -97,14 +98,6 @@ namespace CrewWorkPriorities
             var hand = HandAt<AIObjectiveRepairItem>(o => low.Contains(o.Item));
             if (hand != null) { return new HouseRow($"{words}，{hand.Name} 在修", HouseBy.Crew, weight); }
             return low.Any(HomeScope.ResidentRepairs) ? new HouseRow($"{words}，哨站居民在修", HouseBy.Crew, weight) : new HouseRow(words, HouseBy.Queued, weight);
-        }
-
-        /// <summary>Empties on their way out, or waiting for a shelf the station doesn't have.</summary>
-        private static HouseRow? EmptyTanks()
-        {
-            int due = Empties.DueCount, waiting = Empties.WaitingInPlace;
-            if (due > 0) { return new HouseRow($"空罐：{due} 件要回收{(waiting > 0 ? $"，{waiting} 件等充" : "")}", HouseBy.Queued, HouseWeight.Empties); }
-            return waiting > 0 ? new HouseRow($"空罐：{waiting} 件等充，這裡沒有會充的架子：裝一個，或帶回船上充", HouseBy.Player, HouseWeight.Empties) : null;
         }
 
         /// <summary>A crew bot whose objective of this type (with its steps) is the one asked for (null: nobody).</summary>

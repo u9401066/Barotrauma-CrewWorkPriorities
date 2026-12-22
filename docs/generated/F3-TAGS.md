@@ -107,7 +107,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 充電]` |  | `Logistics/Equipment/AIObjectiveSwap.cs`, `Logistics/Recharge/Recharge.Start.cs`, `Logistics/Recharge/Recharge.cs` |
 | `[CWP 出航檢查]` |  | `Logistics/Departure/Departure.cs` |
 | `[CWP 口袋]` |  | `Logistics/Equipment/Pockets.cs` |
-| `[CWP 回收]` |  | `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/Departure/Departure.Home.cs`, `Logistics/Empties/AIObjectiveShelfSwap.cs`, `Logistics/Empties/Empties.Bin.cs` and 5 more |
+| `[CWP 回收]` |  | `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/BulkHaul/AIObjectiveBulkHaul.cs`, `Logistics/BulkHaul/BulkHaul.cs`, `Logistics/Departure/Departure.Home.cs` and 7 more |
 | `[CWP 地板]` |  | `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/FloorSweep.Trips.cs`, `Logistics/Storage/FloorSweep.cs` |
 | `[CWP 庫存]` |  | `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs`, `Logistics/Stock/TripLedger.cs` and 3 more |
 | `[CWP 彈藥庫存]` |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Report.cs` and 1 more |
@@ -135,7 +135,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | Key | Printed in |
 | --- | --- | --- |
 | `[CWP 出港]` |  | `Logistics/Departure/Departure.Home.cs`, `Logistics/Departure/Departure.Machine.cs`, `Logistics/Departure/Departure.Missing.cs`, `Logistics/Departure/Departure.Recall.cs` |
-| `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/SubWatch.Keep.cs` and 4 more |
+| `[CWP 哨站]` |  | `Crew/HomeScope/HomeScope.Staffing.cs`, `Crew/HomeScope/HomeScope.cs`, `Logistics/Harbor/Harbor.Carries.cs`, `Logistics/HomeLoop/StationHands.cs` and 5 more |
 | `[CWP 接線]` |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
 | `[CWP 母港]` |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
 | `[CWP 清潔]` |  | `Logistics/Cleaning/Cleaning.cs` |

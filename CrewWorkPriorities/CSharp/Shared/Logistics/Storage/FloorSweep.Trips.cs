@@ -50,13 +50,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.10.2 K3 (SPEC K3.2): no cleanup takes it now: a surgery tool an operation keeps (Surgery.Keeps: in the room of an
-        /// operation under way, within its surgeon's reach, or planned), or a hand-over's set-down item (<see cref="IsSetAside"/>).
+        /// operation under way, within its surgeon's reach, or planned), a hand-over's set-down item (<see cref="IsSetAside"/>), or
+        /// (2.23.0 K4) a piece or the crate of a haul: vanilla would empty a standing crate tagged allowcleanup again.
         /// </summary>
-        internal static bool Kept(Item item) => item != null && (IsSetAside(item) || Surgery.Keeps(item));
+        internal static bool Kept(Item item) => item != null && (IsSetAside(item) || Surgery.Keeps(item) || BulkHaul.Claims(item));
 
         /// <summary>Why <see cref="Kept"/>, in words.</summary>
         private static string KeptWords(Item item) =>
-            IsSetAside(item) && setAside.TryGetValue(item, out var s) ? $"放在 {s.For.Name} 旁邊給他用" : "開刀要用";
+            IsSetAside(item) && setAside.TryGetValue(item, out var s) ? $"放在 {s.For.Name} 旁邊給他用" : BulkHaul.Claims(item) ? "整箱搬運中" : "開刀要用";
 
         /// <summary>
         /// Vanilla's cleanup keeps an attempt it already started after its target turns invalid (the loop's IsValidTarget,

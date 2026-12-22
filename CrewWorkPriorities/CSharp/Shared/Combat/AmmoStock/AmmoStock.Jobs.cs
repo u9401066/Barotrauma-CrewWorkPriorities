@@ -267,7 +267,8 @@ namespace CrewWorkPriorities
             var crate = Item.ItemList.FirstOrDefault(i =>
                 !i.Removed && !i.Illegitimate && i.HasTag(CrateTag) && i.HasTag(Tags.AllowCleanup) && i.ParentInventory == null &&
                 i.OwnInventory != null && i.OwnInventory.IsEmpty() && WorldState.IsCrewSub(i.Submarine) && Free(i) &&
-                i.GetComponent<Holdable>() is Holdable h && !h.IsAttached && Settled(i, now));
+                i.GetComponent<Holdable>() is Holdable h && !h.IsAttached && Settled(i, now) &&
+                !BulkHaul.KeepsCrate(i)); // 2.23.0 K4: the crate of a haul, or the last empty one at home
             if (crate == null) { return false; }
             var deconstructor = Item.ItemList
                 .Where(i => !i.Removed && i.Condition > 0f && WorldState.IsCrewSub(i.Submarine) && !Cooling(i))

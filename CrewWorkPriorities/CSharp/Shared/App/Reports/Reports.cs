@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
             sb.AppendLine($"{Refuel.Summary()}｜{BuddyAid.AirSummary()}");
             sb.AppendLine(Upkeep.Summary());
             sb.AppendLine(Empties.Summary());
+            sb.AppendLine($"{BulkHaul.Summary()}｜{StationHands.Summary()}"); // 2.23.0 K4
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
             // 2.21.1: the audit's round so far (also with <Audit lines="off">, which only stops its console lines).

@@ -41,6 +41,16 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.23.0 (K4): what waits in the bins at home (BulkHaul: a full bin goes to the machine by crate).</summary>
+        internal static IReadOnlyList<Item> Items
+        {
+            get
+            {
+                Look(Timing.TotalTime);
+                return waiting;
+            }
+        }
+
         /// <summary>The bins at home as of the last look (the live check).</summary>
         internal static IReadOnlyList<Item> Bins
         {

@@ -182,7 +182,7 @@ namespace CrewWorkPriorities
         {
             foreach (var (item, at) in made.ToList())
             {
-                if (item.Removed || !Fabrication.InFabricator(item)) { made.Remove(item); continue; }
+                if (item.Removed || !(Fabrication.InFabricator(item) || Fabrication.Salvaged(item))) { made.Remove(item); continue; }
                 if (now - at < MadeSettle || Busy(item)) { continue; }
                 var bot = PickBot(item, null);
                 if (bot == null) { return false; }

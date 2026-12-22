@@ -985,6 +985,43 @@ flowchart TD
   打 `!接線`，或這一回合裝上 60 秒後自動。不接的理由在 `Domain/Home/WireRules`。一個兩邊面板技能都夠的 bot 帶一條新電線，
   在接線盒旁一次接好兩端，用的是原版改線的呼叫和網路事件，所以中途被叫走什麼都沒改。電網的加總是一個只讀的小檢查
   （運轉中的反應爐和發電機，對上現在的負載，充電也算）；哨站完整的帳是 `StationPower` 的。`StationAlarm.On` 時停手。
+## 整箱搬運和哨站的幫手（2.23.0）
+
+原版的拆解命令、空罐日常和拆解箱都是一趟一件；四十個空氧氣瓶要搬大半個小時。`<StockFixes bulkhaul bulkmin>` 把去處相同的一大批
+用箱子搬。
+
+**一批東西怎麼到它的去處？bot 被叫走時怎麼辦？**
+
+```mermaid
+stateDiagram-v2
+    [*] --> 等人: 找到一批、用箱子划算，東西和箱子先留著
+    等人 --> 收齊: 工作板派人，或閒著的居民接手
+    收齊 --> 送去: 箱子滿了，或沒有剩的
+    送去 --> 收齊: 箱子空了，還有剩
+    送去 --> 等機器: 拆解機滿了或在忙超過 20 秒，箱子放在旁邊
+    等機器 --> 等人: 又放得下了
+    收齊 --> 等人: 警報、命令、更急的事，箱子放在乾燥的房間
+    送去 --> 等人: 警報、命令、更急的事，箱子放在乾燥的房間
+    送去 --> [*]: 全部送到，箱子放回原處
+    等人 --> [*]: 箱子不見、10 分鐘沒人、或失敗 2 次，改回一件一件搬
+```
+
+- **新的只有搬運。** 一件東西去哪裡還是 `Empties.PlanFor` 決定（先充、先回收）；`BulkHaul.FromSurvey` 把日常的盤點照去處分組。
+  玩家的拆解箱和玩家標記要拆的（`Item.DeconstructItems`）也算一批。要回收的放到合成機旁邊的空罐箱，之後的批次就近拿：
+  放進合成機的輸入格會擋住別的配方。
+- **划不划算**是 `Domain/Home/BulkRules.cs` 的算術：至少 `bulkmin` 件、有放得下的箱子、比一件一件搬少秒數。第二個 bot 要能讓結束提早 60 秒
+  才加入；拆解機慢的時候就不會有第二個。
+- **放得下多少看內容。** 箱子是手提物品，氧氣瓶在手提物品裡一格只能疊 1 個：金屬箱一趟 20 個，不是 160 個。原版拆解機的輸入放得下 24 個
+  （3 格各 8 個），放好就自己拆，不用有人在。
+- **一批的安全拆解（S7）。** 輸入格裡每一件都必須是這一批放進去的，放進去前再各判斷一次（自己用完的、不是玩家的、這台拆得出東西），
+  沒有別人在用機器，也不是在替別人跑。不合的放在機器旁邊。箱子本身從不放進去：原版會把裡面的東西倒進輸出格、把箱子毀掉。
+- **留住。** 東西和箱子都在 `BulkHaul.Claims`，問它的有 `FloorSweep.Kept`（所以原版的收拾——它會清空每個放著的、有 `allowcleanup`
+  標籤的箱子——和拆解命令都不碰）、`Fabrication.ClaimedItems` 和 `Storage.Movable`。彈藥庫存會留一個空貨箱不拿去拆。
+- **換人不用重來。** 它是工作板的工作（`ErrandSource.BulkHaul`）；目標物件只記自己的走路，下一個 bot 用同一個箱子接著做。
+- **哨站的幫手**（`Logistics/HomeLoop/StationHands.cs`，`<HomeFixes stationhands>`）：哨站裡閒著的居民接一件工作，
+  直接放進他自己的清單，優先度由 `StationHands.Rank` 決定（`PriorityRules` 的 postfix，不管那件工作自己怎麼說）：3.5，高於閒晃（1）和收拾（3）、
+  低於任何命令；他自己有別的事（滅火、救人、入侵者、破洞、加燃料、自己的安全）時是 0。沒有命令和工作站、不是商人、手空著才找。有警報、出航召回、或他忙別的 30 秒就收回。`MayTouch` 不讓他們碰船和玩家的東西、藥品、武器和彈藥。
+  整批都在哨站裡的先問居民，再上工作板；打掃是沒有船員有空時才問。
 
 ## 下層呼叫上層
 
@@ -1067,6 +1104,7 @@ flowchart TD
 | 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
 | bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
 | 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
+| 大批空罐用箱子搬；幫忙的居民（2.23.0） | `Logistics/BulkHaul`，算術在 `Domain/Home/BulkRules.cs`；`Logistics/HomeLoop/StationHands.cs` |
 | 家裡的保養：停靠整修、保養巡檢、哨站補貨 | `Logistics/Upkeep`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |

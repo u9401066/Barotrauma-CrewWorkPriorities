@@ -107,6 +107,9 @@ namespace CrewWorkPriorities
             "homefixes.cleaning", "homefixes.nests",
             // 2.23.0 K5 (SPEC-2.23.0 §5): the wiring help (default false: nothing is wired; tab Choices, applies at once).
             "homefixes.wiring",
+            // 2.23.0 (K4, SPEC-2.23.0 §4): hauls by crate and the residents' help are new behaviour; false runs no CWP code for them
+            // (one piece per trip; residents as their own mod has them). bulkmin goes with bulkhaul. Both apply at once.
+            "stockfixes.bulkhaul", "homefixes.stationhands",
         };
 
         /// <summary>

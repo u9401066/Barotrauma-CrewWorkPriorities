@@ -901,6 +901,21 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   the item, a wire event), then `Connection.TryAddLink`, per end, and one event per panel. With both ends on, the wire
   leaves the inventory by itself. A junction box's power pin is declared as an output, and takes either direction. A bot
   that has the panel's skill can't be shocked: `DegreeOfSuccess` is then at least 0.5. (Ref R253)
+## Crates, the deconstructor and residents (2.23.0)
+
+- **A crate holds far fewer tanks than its slots suggest.** `ItemPrefab.GetMaxStackSize(Inventory)` uses
+  `maxstacksizeholdableorwearableinventory` for a container that is a (not attachable) holdable or a wearable; an oxygen tank has 1
+  there, so a metal crate (20 slots of up to 32) takes 20. In a cabinet or a machine it is 8. (Ref R241)
+- **A deconstructor works its whole input off by itself:** one piece at a time from the last slot, the rest moves up
+  (`MoveInputQueue`). While it runs its input is `Locked`, which only `Character.CanAccessInventory` asks: a player can't add
+  pieces, code that calls `TryPutItem` can. (Ref R240, R242)
+- **Deconstructing a container doesn't scrap what is in it:** the contents go to the output (or the floor), the container is
+  removed. (Ref R240)
+- **Vanilla's cleanup empties every standing crate tagged `allowcleanup`** (metal, explosive, chemical and medic crates), one item
+  per trip; `AIObjectiveCleanupItems.IsValidTarget` is also what the deconstruct order's own target test calls. (Ref R240)
+- **Both hands full doesn't stop a character from climbing or opening doors:** `BothHandsDisabled` is locked or lost hands. (Ref R243)
+- **An idle Home & Harbor resident ranks idling at 1** and its weakest autonomous objective at about 1.5 (59 × 49.5 % × 0.05); an
+  assigned workstation is an order on top. (Ref R244)
 
 ## Server
 

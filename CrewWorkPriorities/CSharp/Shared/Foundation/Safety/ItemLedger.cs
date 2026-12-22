@@ -50,6 +50,14 @@ namespace CrewWorkPriorities
             machine.SetActive(true, by, createNetworkEvent: true);
         }
 
+        /// <summary>2.23.0 (K4): <paramref name="item"/> joined a load <paramref name="machine"/> is already working off (started through <see cref="Deconstruct"/>): recorded.</summary>
+        public static void Fed(Deconstructor machine, Item item, Character by, string why)
+        {
+            if (machine == null || item == null || !Fixes.SafetyRemovals.On) { return; }
+            deconstructed++;
+            Record("拆解", item, item.Condition, by, why, machine.Item);
+        }
+
         /// <summary>
         /// Combines <paramref name="source"/> into <paramref name="target"/> (vanilla's Item.Combine), recording the source when
         /// it was removed or emptied (ItemComponent.Combine removes a combined-away item whose condition reaches 0; Ref R15:

@@ -107,5 +107,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.10 (C0, §4.2): the departure recall — one bot sent back aboard before the sub leaves port (a BoardJob, K3).</summary>
         Recall = 44,
         NestBurn = 48, NestGuard = 49, // 2.23.0 (K3): burning out a vent nest, covering the burner (Nests; BoardJobs); 45-47: the other packages
+        /// <summary>2.23.0 (K4): a pile of empties carried in a crate (a BoardJob, BulkHaul).</summary>
+        BulkHaul = 50,
     }
 }

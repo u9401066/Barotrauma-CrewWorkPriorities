@@ -224,6 +224,10 @@
   <cwp.setting.stockfixes.surgical.desc>缝线（一批 16 条）、每张手术台的麻醉气瓶和透析器或滤毒滤芯、引流管、针、骨钉加进库存目标（加在后面，不取代）；缺了就搬、拿、做或建议买。要开库存账。关：没有手术耗材的列。</cwp.setting.stockfixes.surgical.desc>
   <cwp.setting.stockfixes.homelist>在家说下个港口要买什么</cwp.setting.stockfixes.homelist>
   <cwp.setting.stockfixes.homelist.desc>停在自己的站点时，每次停靠说一次下个港口要买什么（站点有商店时附价格）。需要“建议购买”和“库存账”。CWP 从不替你买。关：只在有商店的港口说。</cwp.setting.stockfixes.homelist.desc>
+  <cwp.setting.stockfixes.bulkhaul>大批空罐用箱子搬</cwp.setting.stockfixes.bulkhaul>
+  <cwp.setting.stockfixes.bulkhaul.desc>去处相同（拆解机、会充的架子、空罐箱）的一大批空罐，或你标记要拆、放进拆解箱的东西，用空箱子收齐、一次搬过去、一件一件放进去，箱子放回原处。机器装满后自己拆，不用人等。关：一趟一件。</cwp.setting.stockfixes.bulkhaul.desc>
+  <cwp.setting.stockfixes.bulkmin>几件以上用箱子</cwp.setting.stockfixes.bulkmin>
+  <cwp.setting.stockfixes.bulkmin.desc>去处相同的东西至少这么多件才用箱子搬。跟着“大批空罐用箱子搬”。</cwp.setting.stockfixes.bulkmin.desc>
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放进拆解箱（cwp_storage decon）的东西送去解构仪。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整个开关</cwp.setting.root.enabled>
@@ -1054,6 +1058,8 @@
   <cwp.setting.homefixes.powersense.desc>停靠自家哨站时每 5 秒比较哨站发电能供多少、设备用多少（电池充电另外算），说出哪里不对、怎么补：加燃料、修理、接电线、把充电率调低，或从设备目录买最便宜的发电机（写出价格、材料和要先做的研究；设备目录要有 Home &amp; Harbor）。玩家打开哨站的发电机、电池、接线盒时也会听到，最多每分钟一次。不会替你买、接线或开关任何东西。关：原版（没有这个行为）。</cwp.setting.homefixes.powersense.desc>
   <cwp.setting.homefixes.household>家务清单</cwp.setting.homefixes.household>
   <cwp.setting.homefixes.household.desc>「!状态」和 cwp_home 列出船上和哨站要处理的事（用电、氧气、燃料、进水、坏掉的设备、空罐），每件写出谁做：船员在做、排队、要你决定。靠港时说一次最要紧的一件，要你决定的也写进停靠摘要。关：原版（没有这张清单）。</cwp.setting.homefixes.household.desc>
+  <cwp.setting.homefixes.stationhands>闲着的居民帮忙</cwp.setting.homefixes.stationhands>
+  <cwp.setting.homefixes.stationhands.desc>自己哨站里没有工作站、没有命令、正闲着的居民帮忙做哨站的杂事：整箱搬空罐、打扫。他们自己的事永远优先，有警报就停。从不碰船、你的东西、药品和武器。关：居民只做自己的事。</cwp.setting.homefixes.stationhands.desc>
   <cwp.setting.carefixes.opiateguard>鸦片类药物禁忌</cwp.setting.carefixes.opiateguard>
   <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 时：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的强效鸦片 20 以上）或鸦片过量 10 以上的病人不给鸦片类药物，缺药清单和制作目标也不列；手术麻醉只看过量 25。没有 Neurotrauma 时不变。关：只在过量 25 以上挡。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急时先救命</cwp.setting.carefixes.lifefirst>
