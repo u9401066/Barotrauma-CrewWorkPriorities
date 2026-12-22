@@ -82,6 +82,12 @@ namespace CrewWorkPriorities
             public bool Station;
             /// <summary>All of it is in our station: a resident may do it.</summary>
             public bool StationOnly;
+            /// <summary>The one container every piece came from (null: several, or the floor): a given-up haul's load goes back there.</summary>
+            public Item Source;
+            /// <summary>Given up, and why: only the load and the crate are brought back, once (BulkHaul.Return.cs).</summary>
+            public bool Returning;
+            /// <summary>Why it was given up (null: it wasn't).</summary>
+            public string GaveUp;
             /// <summary>The crate is on its way to the exit (else it is being filled).</summary>
             public bool Delivering;
             /// <summary>Who is on it (null: nobody).</summary>
@@ -209,7 +215,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// One haul's second: a run that left its bot's list without the board or the residents saying so is closed, a crate still in
-        /// the hands of a bot that turned to something else is put down, and a haul that lost its crate or its takers is given up.
+        /// the hands of a bot that turned to something else is put down, and a haul that lost its takers is given up (its crate still
+        /// goes home, once); one that lost its crate, or reaches into the station we are leaving, ends.
         /// </summary>
         private static void Follow(Haul h, double now)
         {
@@ -217,10 +224,15 @@ namespace CrewWorkPriorities
             SetDownIfLeft(h, now);
             if (h.Over || h.Bot != null) { return; }
             string why = !On ? "bulkhaul 關了" : LostCrate(h);
-            if (why == null && h.AwaitsMachine) { AwaitMachine(h, now); }
-            if (why == null && !h.AwaitsMachine && now - h.IdleSince > GiveUpAfter) { why = h.Machine != null && WhyBusy(h.Machine) is string busy ? $"等了 {GiveUpAfter / 60:0} 分鐘，{busy}" : $"{GiveUpAfter / 60:0} 分鐘沒有人接手"; }
-            if (why == null && h.Failures >= MaxFailures) { why = $"試了 {h.Failures} 次都沒做成"; }
-            if (why != null) { End(h, why, now); }
+            // The recall has its own rules for what lies on which side: nothing stays claimed.
+            if (why == null && h.Station && HomeScope.Recall) { why = "要出港了"; }
+            if (why != null) { End(h, why, now); return; }
+            // An alarm or a fight is no lack of takers.
+            if (WhyStop(h) != null) { h.IdleSince = now; return; }
+            if (h.AwaitsMachine) { AwaitMachine(h, now); }
+            if (!h.AwaitsMachine && now - h.IdleSince > GiveUpAfter) { why = h.Machine != null && WhyBusy(h.Machine) is string busy ? $"等了 {GiveUpAfter / 60:0} 分鐘，{busy}" : $"{GiveUpAfter / 60:0} 分鐘沒有人接手"; }
+            if (why == null && h.Failures >= (h.Returning ? 1 : MaxFailures)) { why = $"試了 {h.Failures} 次都沒做成"; }
+            if (why != null) { GiveUp(h, why, now); }
         }
 
         /// <summary>The crate is gone or someone else has it (null: it is still ours to use).</summary>
@@ -236,6 +248,13 @@ namespace CrewWorkPriorities
         {
             if (h.Over) { return; }
             h.Over = true;
+            // Everything delivered, only the crate didn't get home: the haul is done, the crate is named.
+            string crate = "";
+            if (failed != null && h.GaveUp == null && h.Done > 0 && h.Left.Count + h.Load.Count == 0)
+            {
+                if (h.Crate == null || h.Crate.Removed || !CrateBack(h)) { crate = $"；{h.Crate?.Name}沒放回原處（{failed}）"; }
+                failed = null;
+            }
             if (h.Done > 0)
             {
                 finished++;
@@ -244,9 +263,9 @@ namespace CrewWorkPriorities
                 estimated += h.OneByOne * h.Done / Math.Max(1, h.Pieces);
             }
             string per = h.Done > 0 ? $"{h.Done}/{h.Pieces} 件，{h.Worked:0} 秒，每件 {h.Worked / h.Done:0.#} 秒（估計一件一件搬每件 {h.OneByOne / Math.Max(1, h.Pieces):0.#} 秒）" : $"一件都沒搬到（{h.Pieces} 件）";
-            if (failed != null) { rest[(h.From, h.Side)] = now + GiveUpAfter; }
+            if (failed != null && !HomeScope.Recall) { rest[(h.From, h.Side)] = now + GiveUpAfter; }
             Journal.Note(Tag, $"大批搬運{(failed == null ? "做完了" : $"停下：{failed}")}：{h.What} → {Where(h)}，{per}{(h.Out > 0 ? $"；{h.Out} 件拿不到或不能處理" : "")}" +
-                $"{(h.Load.Count > 0 ? $"；{h.Load.Count} 件還在箱子裡，照平常收" : "")}", always: true);
+                $"{(h.Load.Count > 0 ? $"；{h.Load.Count} 件還在箱子裡，照平常收" : "")}{crate}", always: true);
         }
 
         /// <summary>Takes an ended haul off the list and rebuilds the claims.</summary>
@@ -272,6 +291,7 @@ namespace CrewWorkPriorities
             if (h != null)
             {
                 string left = $"{h.What}，還有 {h.Left.Count + h.Load.Count} 件 → {Where(h)}";
+                if (h.Left.Count + h.Load.Count == 0) { left = $"{h.What}，剩把箱子放回去"; }
                 if (h.Bot != null) { return new HouseRow($"空罐：{h.Bot.Name} 用{h.Crate.Name}搬 {left}", HouseBy.Crew, HouseWeight.Empties); }
                 return new HouseRow($"空罐：{left}（{(h.AwaitsMachine ? "等機器空出來" : "等有空的人")}）", HouseBy.Queued, HouseWeight.Empties);
             }

@@ -372,7 +372,8 @@ lines, the `cwp_board check` result and the `[CWP RESULT]` line.
 | --- | --- |
 | A pile goes by crate (`<StockFixes bulkhaul>`) | `[CWP 回收] 大批搬運：氧氣罐 ×40（拆解箱）→ 解構儀 @ …，用 金屬箱 @ …（一趟 20 件）；估計 … 秒，一件一件搬 … 秒`; the bot says it takes a crate. No line but `家裡沒有空的箱子` in the log file: no empty crate at home. |
 | The deconstructor works alone | `… 啟動 解構儀：20 件，約 … 秒（放著自己拆，不用等）`, later `… 拆好了：鋁 ×20 → 收進櫃子`. |
-| Called away | `… 先把金屬箱放在 …（箱裡 n 件），等一下再搬`, then another bot (or the same) goes on with the same crate; the pieces must not be taken out by anyone meanwhile. |
+| Called away | `… 先把金屬箱放在 …（箱裡 n 件），等一下再搬`, then another bot (or the same) goes on with the same crate; the pieces must not be taken out by anyone meanwhile, and no `帶回船上：金屬箱` for that crate. On the way back too: the crate ends up where it came from. |
+| Given up | `大批搬運不做了（…）：…，把金屬箱和裡面的東西放回原處`, one more run, then `大批搬運停下：…`. |
 | The end | `大批搬運做完了：…，40/40 件，… 秒，每件 … 秒（估計一件一件搬每件 … 秒）`, and the crate stands where it came from. The round line 大批搬運 and RESULT `bulk_hauls`, `bulk_pieces`, `bulk_s`, `bulk_single_s`. |
 | A resident helps (`<HomeFixes stationhands>`) | `[CWP 哨站] 居民 … 閒著，幫忙：整箱搬空罐`, `… 的幫忙結束（…）`. Never at an alarm; never one who stands at a workstation or a counter. |
 

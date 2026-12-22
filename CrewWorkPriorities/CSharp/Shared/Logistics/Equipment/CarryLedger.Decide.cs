@@ -94,6 +94,8 @@ namespace CrewWorkPriorities
             // 2.22.10.2 K3 (SPEC K3.2): a surgery tool an operation keeps is not carried back to a cabinet mid-operation (12-21:
             // Drainage and Tweezers went back to the cabinets during the operation, "歸還（沒有人要）" and vanilla's cleanup).
             if (Surgery.Keeps(item)) { return "開刀要用"; }
+            // 2.23.0: the crate in its hands and what is in it are the haul's (no tidying, no carry-back in between).
+            if (BulkHaul.Claims(item)) { return "整箱搬運中"; }
             claim = LiveClaim(bot, item, now);
             if (claim != null) { return $"{claim.Owner}：{claim.Reason}"; }
             if (kept.TryGetValue(item, out var why)) { return why; }

@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             public string By;
             /// <summary>It was started.</summary>
             public bool Started;
+            /// <summary>Said that it lies there not started (once).</summary>
+            public bool Said;
             /// <summary>When it stopped with pieces still in it (NaN: it hasn't).</summary>
             public double StoppedAt = double.NaN;
         }
@@ -50,13 +52,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The deconstructor at home for these pieces (null: none): working, powered, never a resident's, one that gives something for
-        /// them; a free one first, then one on the pieces' own side, then the nearest. A busy one is waited for beside it.
+        /// The deconstructor at home for these pieces (null: none): working, powered, open to <paramref name="who"/>, never a
+        /// resident's, one that gives something for them; a free one first, then one on the pieces' own side, then the nearest. A busy one is waited for beside it.
         /// </summary>
-        private static Deconstructor MachineFor(List<Item> items, HomePlace side) =>
+        private static Deconstructor MachineFor(List<Item> items, HomePlace side, Character who) =>
             ItemScan.Of(ScanBucket.Deconstructor).Select(i => i.GetComponent<Deconstructor>())
                 .Where(d => d != null && !d.Item.Removed && HomeScope.IsHome(d.Item.Submarine) && !HomeScope.IsHarborMachine(d.Item) &&
-                    d.Item.Condition > 0f && d.HasPower && d.InputContainer != null && d.OutputContainer != null && items.Any(i => Empties.MachineYields(i, d.Item)))
+                    d.Item.Condition > 0f && d.HasPower && d.InputContainer != null && d.OutputContainer != null && d.Item.HasAccess(who) && items.Any(i => Empties.MachineYields(i, d.Item)))
                 .OrderBy(d => WhyBusy(d) == null ? 0 : 1)
                 .ThenBy(d => HomeScope.PlaceOf(d.Item.Submarine) == side ? 0 : 1)
                 .ThenBy(d => Vector2.DistanceSquared(d.Item.WorldPosition, items[0].WorldPosition)).FirstOrDefault();
@@ -176,11 +178,16 @@ namespace CrewWorkPriorities
         /// At the machine with everything in: started, once nobody else stands at it and nothing foreign lies in it (without power it
         /// waits switched on, as vanilla's does).
         /// </summary>
-        internal static void StartWhole(Haul h, Character bot)
+        /// <returns>What it waits for (null: it runs, or nothing is left to start).</returns>
+        internal static string StartWhole(Haul h, Character bot)
         {
             var d = h.Machine;
-            if (RunOf(d) is not MachineRun r || Empties.AtMachine(d.Item, bot) != null || d.InputContainer.Inventory.AllItems.Any(i => !r.Pieces.ContainsKey(i))) { return; }
-            if (StartLoad(r, bot)) { h.ProgressAt = Timing.TotalTime; }
+            if (RunOf(d) is not MachineRun r) { return null; }
+            if (Empties.AtMachine(d.Item, bot) is Character user) { return $"{user.Name} 在用拆解機"; }
+            if (d.InputContainer.Inventory.AllItems.Any(i => !r.Pieces.ContainsKey(i))) { return "拆解機裡有別人的東西"; }
+            StartLoad(r, bot);
+            h.ProgressAt = Timing.TotalTime;
+            return d.IsActive || d.InputContainer.Inventory.IsEmpty() ? null : "拆解機啟動不了";
         }
 
         /// <summary>Called away in the middle of loading: what is in already is started, if the machine is still within reach.</summary>
@@ -251,8 +258,10 @@ namespace CrewWorkPriorities
                 if (left)
                 {
                     if (double.IsNaN(r.StoppedAt)) { r.StoppedAt = now; }
-                    if (now - r.StoppedAt < StoppedFor) { continue; }
-                    Journal.Note(Tag, $"{d.Item.Name} {(r.Started ? "被關掉了" : "還沒啟動")}，裡面還有 {d.InputContainer.Inventory.AllItems.Count(r.Pieces.ContainsKey)} 件（{r.By} 放的）：先留在裡面，要拆請再按啟動", always: true);
+                    if (r.Said || now - r.StoppedAt < StoppedFor) { continue; }
+                    Journal.Note(Tag, $"{d.Item.Name} {(d.Item.Condition <= 0f ? "壞了" : r.Started ? "被關掉了" : "還沒啟動")}，裡面還有 {d.InputContainer.Inventory.AllItems.Count(r.Pieces.ContainsKey)} 件（{r.By} 放的）：先留在裡面，{(r.Started ? "要拆請再按啟動" : "下一批一起拆")}", always: true);
+                    // Never started: still ours, so the next load for this machine goes in beside it and starts both.
+                    if (!r.Started) { r.Said = true; continue; }
                 }
                 runs.RemoveAt(i);
                 var fresh = d.OutputContainer.Inventory.AllItems.Where(o => !r.Before.Contains(o)).ToList();

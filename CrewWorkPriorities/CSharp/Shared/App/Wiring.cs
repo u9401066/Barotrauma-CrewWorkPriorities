@@ -88,6 +88,7 @@ namespace CrewWorkPriorities
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
             TakeGate.MovedBy = Ownership.PlayerToucher;
             TakeGate.InDeconBin = DeconBins.Holds;
+            TakeGate.Hauled = BulkHaul.Claims; // 2.23.0
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
             HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);
             // 2.22.2: the failure memory keeps a bot off a task it just failed (K4); the enemy vessel's signals (K3).

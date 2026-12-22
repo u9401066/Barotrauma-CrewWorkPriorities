@@ -36,6 +36,9 @@ namespace CrewWorkPriorities
         /// <summary>The item lies in the designated deconstruct bin (wired by P3: DeconBins.Holds).</summary>
         public static Func<Item, bool> InDeconBin = item => false;
 
+        /// <summary>2.23.0: the item is a piece or the crate of a haul under way (wired: BulkHaul.Claims).</summary>
+        public static Func<Item, bool> Hauled = item => false;
+
         /// <summary>A refusal's journal line (set by PlayerRequests' module: "[CWP 玩家要求] …"; Crew can't write the board's journal).</summary>
         public static Action<string> Journaled = text => { };
 
@@ -62,13 +65,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Whether a bot may take the item now, and why not. <paramref name="forPlayer"/>: the player the item is being
-        /// brought to (their own request lifts the time hold only). <paramref name="forDeconBin"/>: the bin's own job.
+        /// brought to (their own request lifts the time hold only). <paramref name="forDeconBin"/>: the bin's own job. 2.23.0: what
+        /// a haul by crate counts on is refused as well, except to a player's request (the player comes first).
         /// </summary>
         public static PlayerFirstVerdict Judge(Item item, Character forPlayer = null, bool forDeconBin = false)
         {
             if (item == null || item.Removed || !On) { return PlayerFirstVerdict.Free; }
             var facts = Facts(item, AtHome);
-            return PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, ForThatPlayer(item, in facts, forPlayer), forDeconBin);
+            var verdict = PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, ForThatPlayer(item, in facts, forPlayer), forDeconBin);
+            return verdict == PlayerFirstVerdict.Free && forPlayer == null && !forDeconBin && Hauled(item) ? PlayerFirstVerdict.Hauled : verdict;
         }
 
         /// <summary>
@@ -90,6 +95,7 @@ namespace CrewWorkPriorities
         {
             var verdict = Judge(item, forPlayer, forDeconBin: false);
             if (verdict == PlayerFirstVerdict.Free) { return true; }
+            if (verdict == PlayerFirstVerdict.Hauled) { return false; } // nobody's grievance: the haul says what it carries
             Refused++;
             string taker = string.IsNullOrEmpty(mechanism) ? "?" : mechanism;
             if (told.Count > ToldMax) { told.Clear(); }

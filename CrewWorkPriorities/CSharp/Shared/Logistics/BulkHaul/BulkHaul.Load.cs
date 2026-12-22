@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             for (int i = h.Left.Count - 1; i >= 0; i--)
             {
                 var item = h.Left[i];
-                if (!StillThere(h, item)) { Leave(h, item, "已經不在那裡，或現在不能拿"); }
+                if (!StillThere(h, item, bot)) { Leave(h, item, "已經不在那裡，或現在不能拿"); }
                 else if (h.Load.Count == 0 && h.Box.Inventory.IsEmpty() && !h.Box.Inventory.CanBePut(item)) { Leave(h, item, "放不進箱子"); }
             }
             route.Clear();
@@ -33,11 +33,11 @@ namespace CrewWorkPriorities
             return next < 0 ? null : h.Left[next];
         }
 
-        /// <summary>The piece may still be taken (it is claimed by us: asked without the claim).</summary>
-        private static bool StillThere(Haul h, Item item)
+        /// <summary>The piece may still be taken, by this one (it is claimed by us: asked without the claim).</summary>
+        private static bool StillThere(Haul h, Item item, Character bot)
         {
             claims.Remove(item);
-            bool ok = MayTake(item, h.From) && (h.From != Pile.Marked || Item.DeconstructItems.Contains(item));
+            bool ok = MayTake(item, h.From) && item.HasAccess(bot) && (h.From != Pile.Marked || Item.DeconstructItems.Contains(item));
             if (ok) { claims.Add(item); }
             return ok;
         }

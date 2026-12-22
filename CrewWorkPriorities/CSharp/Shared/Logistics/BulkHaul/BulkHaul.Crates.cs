@@ -20,18 +20,21 @@ namespace CrewWorkPriorities
         private static readonly Identifier PlacedTag = "cwpplayerplaced".ToIdentifier();
 
         /// <summary>
-        /// The empty crate that takes the most of these pieces, then the nearest (null: none takes enough): not secure, nobody's, on
-        /// a side the haul touches anyway; without one, any other empty portable container the content lets them into.
+        /// The empty crate that takes the most of these pieces, then the nearest (null: none takes enough): not secure, nobody's, open
+        /// to <paramref name="who"/>, on a side the haul touches anyway; without one, any other empty portable container the content lets them into.
         /// </summary>
-        private static Item PickCrate(List<Item> items, Item exit, out int capacity)
+        private static Item PickCrate(List<Item> items, Item exit, Character who, out int capacity)
         {
             capacity = 0;
             Item best = null;
+            HashSet<Item> taken = null;
             var sides = new HashSet<HomePlace> { HomeScope.PlaceOf(items[0].Submarine), HomeScope.PlaceOf(exit.Submarine) };
             float bestScore = float.NegativeInfinity;
             foreach (var item in ItemScan.World)
             {
-                if (item.OwnInventory == null || !Usable(item) || !sides.Contains(HomeScope.PlaceOf(item.Submarine))) { continue; }
+                if (item.OwnInventory == null || !Usable(item) || !item.HasAccess(who) || !sides.Contains(HomeScope.PlaceOf(item.Submarine))) { continue; }
+                // Somebody is on the way with it or for it already (a cleanup, the carry-back).
+                if ((taken ??= Empties.TakenNow()).Contains(item)) { continue; }
                 int takes = Capacity(item.GetComponent<ItemContainer>(), items);
                 if (takes < Math.Min(items.Count, (int)Fixes.BulkMin.Value)) { continue; }
                 float score = (item.HasTag(CrateTag) ? 1000f : 0f) + takes * 10f - Vector2.Distance(item.WorldPosition, items[0].WorldPosition) / 1000f;

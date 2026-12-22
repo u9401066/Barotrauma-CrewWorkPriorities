@@ -69,14 +69,14 @@ namespace CrewWorkPriorities
         {
             var h = Haul;
             if (h.Over || h.Crate == null || h.Crate.Removed) { Finish("箱子不見了"); return; }
-            if (BulkHaul.NeedsStart(h))
+            if (!h.Returning && BulkHaul.NeedsStart(h))
             {
-                if (Reach(h.Machine.Item, h.Machine.Item)) { BulkHaul.StartWhole(h, character); }
+                if (Reach(h.Machine.Item, h.Machine.Item) && BulkHaul.StartWhole(h, character) is string wait) { AwaitMachine(wait); }
                 return;
             }
             bool held = character.HeldItems.Contains(h.Crate);
             var next = Next();
-            if (next == null && h.Load.Count == 0 && !BulkHaul.More(h))
+            if (h.Returning ? BulkHaul.PutsBackInto(h) == null : next == null && h.Load.Count == 0 && !BulkHaul.More(h))
             {
                 Back(held);
                 return;
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         /// <summary>The piece it goes for (asked again once a second and after each piece, not every frame); null while it delivers.</summary>
         private Item Next()
         {
-            if (Haul.Delivering) { return null; }
+            if (Haul.Delivering || Haul.Returning) { return null; }
             // R20 instance: this run's look at what is left
             if (Timing.TotalTime < nextLook && (piece == null || Haul.Left.Contains(piece))) { return piece; }
             nextLook = Timing.TotalTime + 1.0;
@@ -118,7 +118,9 @@ namespace CrewWorkPriorities
             var at = piece.RootContainer ?? piece;
             if (!Reach(at, at)) { return; }
             if (!Pace()) { return; }
-            if (Haul.Box.Inventory.TryPutItem(piece, character)) { BulkHaul.Loaded(Haul, piece); }
+            // Reach alone doesn't ask for a cabinet's ID card.
+            if (!piece.HasAccess(character)) { BulkHaul.Leave(Haul, piece, "櫃子打不開"); }
+            else if (Haul.Box.Inventory.TryPutItem(piece, character)) { BulkHaul.Loaded(Haul, piece); }
             else { BulkHaul.Leave(Haul, piece, "放不進箱子"); }
             nextLook = 0;
         }
@@ -126,8 +128,13 @@ namespace CrewWorkPriorities
         /// <summary>To the exit, then piece by piece out of the crate.</summary>
         private void Unload()
         {
-            Haul.Delivering = true;
             nextLook = 0;
+            if (Haul.Returning)
+            {
+                if (Reach(Haul.Source, Haul.Source) && Pace()) { BulkHaul.PutBackOne(Haul, character, BulkHaul.PutsBackInto(Haul)); }
+                return;
+            }
+            Haul.Delivering = true;
             var to = Haul.To?.Item;
             if (to == null || to.Removed) { Fail("要放的地方不見了", null); return; }
             if (!BulkHaul.Holds(Haul))
@@ -139,7 +146,7 @@ namespace CrewWorkPriorities
             if (!Reach(to, to)) { return; }
             if (!Pace()) { return; }
             if (Haul.Machine != null) { FeedMachine(); }
-            else if (!BulkHaul.PutOne(Haul, character)) { Finish("剩下的沒有地方放"); }
+            else if (!BulkHaul.PutOne(Haul, character)) { BulkHaul.GiveUp(Haul, "剩下的沒有地方放", Timing.TotalTime); }
         }
 
         /// <summary>One step at the deconstructor; while it needs longer the crate is put down beside it and somebody comes back.</summary>
@@ -151,10 +158,7 @@ namespace CrewWorkPriorities
                     BulkHaul.Emptied(Haul);
                     break;
                 case BulkHaul.Fed.Later:
-                    Haul.AwaitsMachine = true;
-                    BulkHaul.PutDown(Haul, character);
-                    Journal.Note("回收", $"{character.Name} 把箱子放在 {Haul.Machine.Item.Name} 旁邊（{why}；箱裡還有 {Haul.Load.Count} 件），可以放的時候再回來");
-                    IsCompleted = true;
+                    AwaitMachine(why);
                     break;
                 case BulkHaul.Fed.Stay:
                     Haul.ProgressAt = Timing.TotalTime;
@@ -162,16 +166,33 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Everything delivered: the crate back into what it stood in, else down where it lay.</summary>
+        /// <summary>The crate down beside the machine, this run over; the haul goes on once the machine can.</summary>
+        private void AwaitMachine(string why)
+        {
+            Haul.AwaitsMachine = true;
+            if (Haul.Crate.GetRootInventoryOwner() == character) { BulkHaul.PutDown(Haul, character); }
+            Journal.Note("回收", $"{character.Name} 把箱子放在 {Haul.Machine.Item.Name} 旁邊（{why}；箱裡還有 {Haul.Load.Count} 件），可以放的時候再回來");
+            IsCompleted = true;
+        }
+
+        /// <summary>
+        /// Nothing left to carry (or given up): the crate back into what it stood in, else down where it lay; one that somebody put
+        /// down on the way is fetched again first, unless it is back already.
+        /// </summary>
         private void Back(bool held)
         {
-            if (!held || Haul.Crate.GetRootInventoryOwner() != character) { Finish(null); return; }
+            if (!held)
+            {
+                if (BulkHaul.CrateBack(Haul)) { Finish(Haul.GaveUp); }
+                else { FetchCrate(); }
+                return;
+            }
             RemoveSubObjective(ref getCrate);
-            if (Haul.CrateHome is Item home && !home.Removed && home.OwnInventory?.CanBePut(Haul.Crate) == true)
+            if (BulkHaul.HomeShelf(Haul) is Item home)
             {
                 if (!Reach(home, home)) { return; }
                 if (!home.OwnInventory.TryPutItem(Haul.Crate, character)) { BulkHaul.PutDown(Haul, character); }
-                Finish(null);
+                Finish(Haul.GaveUp);
                 return;
             }
             goal ??= BulkHaul.SpotNear(Haul.CrateRoom ?? character.CurrentHull, Haul.CrateAt);
@@ -180,7 +201,7 @@ namespace CrewWorkPriorities
                 if (!Reach(goal, null)) { return; }
             }
             BulkHaul.PutDown(Haul, character);
-            Finish(null);
+            Finish(Haul.GaveUp);
         }
 
         /// <summary>
@@ -218,6 +239,7 @@ namespace CrewWorkPriorities
         {
             approaches = 0;
             if (thing == null) { return; }
+            if (Haul.Returning && thing == Haul.Source && Haul.Delivering) { Haul.Delivering = false; return; }
             if (thing == Haul.To?.Item || thing == Haul.CrateHome)
             {
                 if (thing == Haul.CrateHome) { Haul.CrateHome = null; return; }

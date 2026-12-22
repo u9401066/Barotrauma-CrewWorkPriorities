@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
                 bool forBin = lease != null && lease.Key.Kind == WorkKind.Restock && lease.Key.Sub == (int)HomeTask.Decon;
                 var forPlayer = DeliveringFor(taker);
                 var verdict = TakeGate.Judge(item, forPlayer, forBin);
-                if (verdict == PlayerFirstVerdict.Free) { return; }
+                if (verdict is PlayerFirstVerdict.Free or PlayerFirstVerdict.Hauled) { return; }
                 RefusedPickUps++;
                 if (grabs.Count >= GrabsMax) { grabs.RemoveAt(0); }
                 grabs.Add(new RefusedPickUp(taker, item.ID, item.Name, verdict, MechanismOf(taker, lease, forPlayer)));
