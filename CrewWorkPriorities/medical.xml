@@ -20,7 +20,8 @@
          givenanywhere="true：given 看整個病人（任何部位有就算），例如 Neurotrauma 的肋骨、頸椎骨折只要身上任何一處有繃帶就不再惡化"
          ifany="病症ID,…：那個部位（加上不在部位上的病症）至少有其中一個時才用，否則算「那裡不需要」，不治療也不回報；
            例如髒繃帶只在有傷口或感染的部位才換。和 requires 不同：不會為了它先做別的步驟"
-         skill="技能檢定，例如 medical:40、surgery:30（失敗可能傷到病人）"
+         skill="技能檢定，例如 medical:40、surgery:30（失敗可能傷到病人）。2.22.10.2 起沒寫時用物品自己的 SkillRequirementHint；
+           寫了同一種技能時取兩者較高的（只寫比提示更嚴的），寫別的技能（surgery:）時照寫的"
          strict="true：技能不到就不用（失敗會白白用掉或傷到人，例如石膏、扳手復位）"
          eased="病症ID,…" easedskill="數字"：病人身上有其中一個（強度至少 1）時，技能只要 easedskill
            （例如扳手復位：醫療 60，有止痛 analgesia 或腎上腺素 afadrenaline 時 30）。strict 的條目對技能介於兩者之間的人，
@@ -147,9 +148,12 @@
     「要開刀」（只有開刀治得好的傷）不用寫在這裡：由 <Treat> 裡要先開刀的條目判斷，<Surgery surgery> 決定送不送。
     只算船員知道的：看不到的傷（例如肋骨骨折 90 以下）要有帶健康掃描器的醫官看過才算。
   bot 開刀（<Surgery operate="true"> 時，2.19.1 起）：
-  <SurgeryRules kit="手術包ID" kittools="手術包提供的工具ID,…" close="縫合的物品ID" closeskill="技能" closelabel="名稱" ready="狀態要到多少才算好"
-                painkillers="止痛藥ID:一劑最多加的鴉片類中毒,…" overdose="鴉片類中毒上限" lock="開刀中別人不能用的物品ID,…" note="說明" />
-    kittools 的工具可以用手術包代替（照手術包按鈕在伺服器上的做法：要帶著手術包、2 公尺內看得到病人）；縫線、骨釘、引流管、
+  <SurgeryRules kit="手術包ID" close="縫合的物品ID" closeskill="技能" closelabel="名稱" ready="狀態要到多少才算好"
+                painkillers="止痛藥ID:一劑最多加的鴉片類中毒,…" overdose="鴉片類中毒上限" lockalso="沒有 surgerytool 標籤、開刀中也要鎖的物品ID,…" note="說明">
+    <Anesthetic item="麻醉藥ID" fix="開關" />（沒有能給的鴉片或快中毒時改用）  <Never affliction="病症ID,…" from="強度" label="移植|截肢" />（bot 不做的手術）
+  </SurgeryRules>
+    2.22.10.2 起手術包代替的工具讀 Neurotrauma 的按鈕表（ButtonDefinitions），lock 是所有帶 surgerytool 標籤的物品加上 lockalso。
+    手術包的工具可以用手術包代替（照手術包按鈕在伺服器上的做法：要帶著手術包、2 公尺內看得到病人）；縫線、骨釘、引流管、
     脊髓植入物一定要實體物品。painkillers 以外的止痛藥 bot 不拿來讓病人「可以開刀」；打之前算「現在的中毒 + 一劑最多加的量」
     不能超過 overdose，醫官的醫療技能要確定打得成功（物品自己的 RequiredSkill）。lock：病人身上有切口、止血鉗、撐開或鑽骨時，
     任何人的急救都不用這些物品（例如原版會拿縫線在開刀途中把人縫起來）；開刀的醫官自己直接用，不受影響。

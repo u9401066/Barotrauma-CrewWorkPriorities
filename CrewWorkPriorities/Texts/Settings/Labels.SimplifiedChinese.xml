@@ -1072,7 +1072,7 @@
   <cwp.setting.carefixes.prepurgent>有人等救命刀时整备手术台</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>病人的治疗计划是救命等级时，不是平时也整备手术台，优先派助手。关：只在平时整备。</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.pressure>降高血压</cwp.setting.carefixes.pressure>
-  <cwp.setting.carefixes.pressure.desc>有 Neurotrauma 时，血压太高就用硝化甘油或降压药降下来。关：只有血压 110 以上不打盐水这条。</cwp.setting.carefixes.pressure.desc>
+  <cwp.setting.carefixes.pressure.desc>还没做（留到 2.23）：Neurotrauma 的血压是增益型的状态，medical.xml 的行对不上它，所以开或关都只有血压 110 以上不打盐水这条。</cwp.setting.carefixes.pressure.desc>
   <cwp.setting.carefixes.propofol>没鸦片时用 propofol 麻醉开刀</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>缺手术用品时做</cwp.setting.carefixes.surgerycraft>

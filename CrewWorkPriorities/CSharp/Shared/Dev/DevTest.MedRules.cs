@@ -129,6 +129,7 @@ namespace CrewWorkPriorities
                 Step(RepeatRules);
                 Step(SwingRules);
                 Step(ChestRules);
+                Step(PropofolRules); // 2.22.10.2 K4: DevTest.MedPropofol.cs
                 Step(HoldRules);
                 Step(BloodRules);
                 Step(ReportRules);

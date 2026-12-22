@@ -3285,9 +3285,12 @@
        makeroom="true"：開刀拿器械先騰位置：主刀沒有空位放要用的器械時，先改拿手術包；再把一件無主、計畫用不到的東西收進袋子或附近的櫃子；最後才丟下一件
        無主又不重要的東西（不丟武器、潛水裝備、別人或玩家的東西，也絕不丟計畫要用的器械）；拿來的器械把另一件計畫要用的擠掉時，馬上換做法。false＝原版的換手。
        prepurgent="true"：有人等救命刀時整備手術台：病人的治療計畫是救命等級時，不是平時也整備手術台，優先派助手。false＝只在平時整備。
-       pressure="true"：降高血壓（要 Neurotrauma）：血壓太高時用硝化甘油或降壓藥（medical.xml 裡 fix="pressure" 的列）。false＝只有血壓 110 以上不打食鹽水這條。
+       pressure="true"：降高血壓（要 Neurotrauma）：2.22.10.2 沒有做，目前沒有作用：Neurotrauma 的血壓（bloodpressure）是增益型的狀態，
+       medical.xml 的 Treat 列對不上它，「高於多少才治」寫不出來；留到 2.23。false＝只有血壓 110 以上不打食鹽水這條（現在開或關都一樣）。
        propofol="true"：沒鴉片時用 propofol 麻醉開刀（要 Neurotrauma）：不能打鴉片類、或病人快要鴉片過量時，開刀改用 propofol
-       （一劑 anesthesia +1，有 ntsp_properfol 天賦 +15；anesthesia 15 以下時止痛維持在 5，15 以上給 safesurgery）。false＝只用鴉片類。
+       （Neurotrauma CS 2.1.1 的程式：一劑 anesthesia +1，有 ntsp_properfol 天賦 +15，之後每秒 +0.3，約 47 秒到 15、約 5.5 分鐘清掉；15 以下時止痛維持在 5，
+       開刀的門檻 1 就夠；15 以上給 safesurgery、清疼痛、創傷性休克每秒 −2；副作用：偶爾吐血、癲癇、心室顫動或精神病）。急救不會拿它用。
+       主控台 cwp_medical 的「麻醉藥」一行。false＝只用鴉片類。
        surgerycraft="true"：缺手術用品時做（要 craftincrisis）：手術因為缺一樣有配方的東西開不了時，把它交給危機做藥；手術台的槽位船上沒有能放的，
        交給手術耗材的庫存列（<StockFixes surgical>）；在碼頭另一側的由 bringacross 送過來，不會做。false＝只說出來。
        clinic="true"：哨站診所建議：停在有醫療診所的哨站、船上治不了的傷（缺東西、技能不夠、或是很久又不急的手術）診所治得好時，醫官告訴你一次：

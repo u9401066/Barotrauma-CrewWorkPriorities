@@ -80,6 +80,11 @@ namespace CrewWorkPriorities
             public HashSet<Identifier> Lock = new HashSet<Identifier>();
             public readonly List<OpStepRow> Open = new List<OpStepRow>();
             public string CloseLabel = "縫合", Note = "";
+            /// <summary>
+            /// 2.22.10.2 K4 (WP-C item 6): &lt;Never affliction from label&gt; inside &lt;SurgeryRules&gt;: what only an operation
+            /// bots never do cures (a transplant, an amputation); the planner says so instead of skipping it silently.
+            /// </summary>
+            public readonly List<(Identifier Affliction, float From, string Label)> Never = new List<(Identifier, float, string)>();
         }
 
         /// <summary>Never by a bot, whatever medical.xml says: amputation, organ removal, transplants, the multiscalpel.</summary>
@@ -120,25 +125,82 @@ namespace CrewWorkPriorities
 
         private static SurgeryRulesRow Rules() => surgeryRules ??= new SurgeryRulesRow();
 
-        /// <summary>&lt;SurgeryRules kit kittools close closeskill ready painkillers overdose lock note /&gt;</summary>
+        /// <summary>
+        /// &lt;SurgeryRules kit close closeskill ready painkillers overdose lockalso note&gt; with &lt;Anesthetic&gt; and
+        /// &lt;Never&gt; inside. 2.22.10.2 K4 (WP-C item 1): the kit's tools are Neurotrauma's buttons that require the kit
+        /// (NtBridge.KitTools; Ref R155), the lock is every "surgerytool" item (NtBridge.SurgeryTools) plus lockalso (the cast and
+        /// the antiseptic carry no tag), both without what bots never use (<see cref="NeverOperate"/>).
+        /// </summary>
         private static void SurgeryRulesElement(XElement e)
         {
             var r = Rules();
             r.Kit = ((string)e.Attribute("kit") ?? "").Trim().ToIdentifier();
-            r.KitTools = Ids(e, "kittools").Where(i => !NeverOperate(i)).ToHashSet();
+            r.KitTools = NtBridge.KitTools.Where(i => !NeverOperate(i)).ToHashSet();
             r.Close = ((string)e.Attribute("close") ?? "").Trim().ToIdentifier();
             r.CloseSkill = Number(e, "closeskill", 30f);
             r.CloseLabel = (string)e.Attribute("closelabel") ?? "縫合";
             r.Ready = Number(e, "ready", 99f);
             r.OverdoseLimit = Number(e, "overdose", 30f);
-            r.Lock = Ids(e, "lock").ToHashSet();
+            r.Lock = NtBridge.SurgeryTools.Concat(Ids(e, "lockalso")).Where(i => !NeverOperate(i)).ToHashSet();
             r.Note = (string)e.Attribute("note") ?? "";
             r.Painkillers.Clear();
             foreach (var (id, dose) in Entries(e, "painkillers")) { r.Painkillers[id] = dose; }
-            foreach (var id in new[] { r.Kit, r.Close }.Concat(r.KitTools).Concat(r.Painkillers.Keys).Where(i => !i.IsEmpty && !ItemPrefab.Prefabs.ContainsKey(i)))
+            SurgeryRulesChildren(e, r);
+            foreach (var id in new[] { r.Kit, r.Close }.Concat(r.Painkillers.Keys).Concat(r.Anesthetics).Where(i => !i.IsEmpty && !ItemPrefab.Prefabs.ContainsKey(i)))
             {
                 tableWarnings.Add($"medical.xml：<SurgeryRules> 沒有物品 {id}（模組版本不同？）");
             }
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K4: &lt;SurgeryRules&gt;'s children. &lt;Anesthetic item fix note&gt; (SPEC K4.3, &lt;CareFixes propofol&gt;): an
+        /// anaesthetic K2's painkiller pick tries after the opiates (<see cref="SurgeryRulesRow.Anesthetics"/>), each read only
+        /// while its fix switch allows it. &lt;Never affliction from label&gt; (WP-C item 6): what only a transplant or an
+        /// amputation cures (<see cref="SurgeryRulesRow.Never"/>).
+        /// </summary>
+        private static void SurgeryRulesChildren(XElement e, SurgeryRulesRow r)
+        {
+            r.Anesthetics.Clear();
+            r.Never.Clear();
+            foreach (var child in e.Elements())
+            {
+                if (!FixAllows(child)) { continue; }
+                switch (child.Name.LocalName)
+                {
+                    case "Anesthetic":
+                        foreach (var id in Ids(child, "item"))
+                        {
+                            if (!ItemPrefab.Prefabs.ContainsKey(id)) { tableWarnings.Add($"medical.xml：<Anesthetic> 沒有物品 {id}（模組版本不同？）"); }
+                            else if (!r.Anesthetics.Contains(id)) { r.Anesthetics.Add(id); }
+                        }
+                        break;
+                    case "Never":
+                        string label = (string)child.Attribute("label") ?? "";
+                        float from = Number(child, "from", 1f);
+                        foreach (var id in Afflictions(child)) { r.Never.Add((id, from, label.Length > 0 ? label : "bot 不做的手術")); }
+                        break;
+                    default:
+                        tableWarnings.Add($"medical.xml：<SurgeryRules> 裡不認得 <{child.Name.LocalName}>");
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K4 (WP-C item 6): the operation bots never do that this affliction at this strength needs (&lt;SurgeryRules&gt;'s
+        /// &lt;Never&gt;: "移植", "截肢"), the highest from reached; null: none.
+        /// </summary>
+        internal static string NeverNeed(Identifier affliction, float strength)
+        {
+            var rules = SurgeryRules;
+            if (rules == null || rules.Never.Count == 0) { return null; }
+            string best = null;
+            float reached = 0f;
+            foreach (var (id, from, label) in rules.Never)
+            {
+                if (id == affliction && strength >= from && from >= reached) { (best, reached) = (label, from); }
+            }
+            return best;
         }
 
         /// <summary>&lt;Open item state skill safe label /&gt;: the next step that opens a limb.</summary>

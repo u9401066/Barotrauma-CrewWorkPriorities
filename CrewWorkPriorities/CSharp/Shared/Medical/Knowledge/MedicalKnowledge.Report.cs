@@ -129,6 +129,7 @@ namespace CrewWorkPriorities
             WriteSteps(sb);
             WriteSalvage(sb);
             WriteVerify(sb);
+            WriteNtData(sb);
             if (tableWarnings.Count > 0)
             {
                 sb.AppendLine();

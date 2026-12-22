@@ -290,10 +290,14 @@ namespace CrewWorkPriorities
             string Setting(string key) => NtBridge.Setting(key)?.ToString() ?? "?";
             lines.Add($"  Neurotrauma 設定：NT_UpdateInterval_High={Setting("NT_UpdateInterval_High")}、NT_SurgeryTableHealsMore={Setting("NT_SurgeryTableHealsMore")}、" +
                 $"NT_vanillaSkillCheck={Setting("NT_vanillaSkillCheck")}、NT_HardmodeAorticRupture={Setting("NT_HardmodeAorticRupture")}、NT_OpenCloseTamponade={Setting("NT_OpenCloseTamponade")}");
+            // 2.22.10.2 K4 (WP-C item 1): the kit, the closing item, the opening steps' tools and the kit's tools come from
+            // <SurgeryRules> and Neurotrauma's own buttons (NtBridge.KitTools), not a list written here.
+            var rules = MedicalKnowledge.SurgeryRules;
+            var ruleItems = rules == null ? Enumerable.Empty<Identifier>() : new[] { rules.Close, rules.Kit }.Concat(rules.Open.Select(step => step.Item)).Concat(rules.KitTools);
             var tools = MedicalKnowledge.Conditions.Values.SelectMany(c => c.Remedies).Where(r => r.Requires.Contains("retractedskin") || r.Requires.Contains("drilledbones") ||
                     r.Skill.StartsWith("surgery", StringComparison.OrdinalIgnoreCase)).Select(r => r.Item)
-                .Concat(new[] { "suture", "surgerykit", "advscalpel", "advhemostat", "advretractors", "surgicaldrill" }.Select(i => i.ToIdentifier()))
-                .Where(i => ItemPrefab.Prefabs.ContainsKey(i)).Distinct();
+                .Concat(ruleItems)
+                .Where(i => !i.IsEmpty && ItemPrefab.Prefabs.ContainsKey(i)).Distinct();
             lines.AddRange(OpsReport());
             lines.Add($"  船上的手術用品：{string.Join("、", tools.Select(i => $"{(ItemPrefab.Prefabs.TryGet(i, out var p) ? p.Name.Value : i.Value)} {MedicalKnowledge.CountAboard(i)}"))}");
             return string.Join("\n", lines);

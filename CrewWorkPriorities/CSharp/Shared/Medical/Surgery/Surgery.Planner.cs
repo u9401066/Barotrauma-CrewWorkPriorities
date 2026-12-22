@@ -97,7 +97,12 @@ namespace CrewWorkPriorities
                     plan.Skipped.Add($"{row.Name}（Neurotrauma 設定 {row.Unless} 開著，要用別的方法）");
                     continue;
                 }
-                if (row.Steps.Any(s => MedicalKnowledge.NeverOperate(s.Item))) { continue; }
+                // 2.22.10.2 K4 (WP-C item 6): said, not skipped silently (medical.xml's loader drops such a row already).
+                if (row.Steps.Any(s => MedicalKnowledge.NeverOperate(s.Item)))
+                {
+                    plan.Skipped.Add($"{row.Name}（要截肢、摘器官或移植，bot 不做）");
+                    continue;
+                }
                 foreach (var hit in hits)
                 {
                     var limb = row.Limb == "torso" ? LimbType.Torso : row.Limb == "head" ? LimbType.Head : Normalise(hit.Limb);
@@ -123,6 +128,16 @@ namespace CrewWorkPriorities
             foreach (var (row, limb) in deferred ?? Enumerable.Empty<(MedicalKnowledge.OperationRow, LimbType)>())
             {
                 if (plan.Limbs.FirstOrDefault(l => l.Limb == limb) is LimbPlan opened && !opened.Ops.Contains(row)) { opened.Ops.Add(row); }
+            }
+            // 2.22.10.2 K4 (WP-C item 6): what only an operation bots never do cures (<SurgeryRules><Never>: an organ at 99, gangrene
+            // from 15) is named with the operations that are done (the start line's "不做：…"). Not on an otherwise empty plan:
+            // TryStart would hold every operation back 30 s for it, and medical.xml's <Chronic> says it in the diagnosis there.
+            foreach (var f in list)
+            {
+                if (plan.Limbs.Count == 0) { break; }
+                if (MedicalKnowledge.NeverNeed(f.Id, f.Strength) is not string never) { continue; }
+                string line = $"{AfflictionName(f.Id)}：要{never}，bot 不做";
+                if (!plan.Skipped.Contains(line)) { plan.Skipped.Add(line); }
             }
             foreach (var lp in plan.Limbs) { lp.Ops.Sort((a, b) => a.Rank.CompareTo(b.Rank)); }
             plan.Limbs.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Limb.CompareTo(b.Limb));
@@ -191,6 +206,9 @@ namespace CrewWorkPriorities
 
         /// <summary>A painkiller dose may be given: the most it adds keeps the opiate overdose within the limit.</summary>
         internal static bool DoseOk(float overdose, float doseMax, float limit) => overdose + doseMax <= limit;
+
+        /// <summary>An affliction's game name (its id when it isn't loaded).</summary>
+        private static string AfflictionName(Identifier id) => AfflictionPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;
 
         internal static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;
     }

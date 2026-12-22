@@ -58,8 +58,16 @@ namespace CrewWorkPriorities
         /// </summary>
         private static readonly HashSet<Identifier> everDerived = new HashSet<Identifier>();
 
+        /// <summary>
+        /// 2.22.10.2 K4 (WP-C item 4): items whose declaration names something no loaded affliction is (an id or type that
+        /// matches nothing: Enhanced Armaments' comma-joined "lacerations, gunshotwound, …"), with those dead keys and the
+        /// afflictions their own effects were derived for in its place, for cwp_medical and the NT contract check.
+        /// </summary>
+        private static readonly List<(Identifier Item, string Dead, string Filled)> deadDeclared = new List<(Identifier, string, string)>();
+
         private static void ResetDerived()
         {
+            deadDeclared.Clear();
             deriveOff.Clear();
             deriveFix.Clear();
             derivedItems.Clear();
@@ -105,22 +113,36 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// From Build, after the table and Neurotrauma: every item with no declaration and no row of its own is judged,
-        /// corrected by medical.xml and, when used, added to the afflictions it treats.
+        /// corrected by medical.xml and, when used, added to the afflictions it treats. 2.22.10.2 K4 (WP-C item 4): per item
+        /// and affliction, an item whose declaration has a key no loaded affliction matches (<see cref="DeadKeys"/>) is
+        /// judged too, and added only to the afflictions its live declaration doesn't cover.
         /// </summary>
         private static void AddDerived()
         {
             var (table, nt) = Vouched();
             Derivation.Refresh();
             var heals = new Dictionary<AfflictionPrefab, float>();
+            var liveKeys = new HashSet<Identifier>();
+            foreach (var p in AfflictionPrefab.Prefabs)
+            {
+                liveKeys.Add(p.Identifier);
+                liveKeys.Add(p.AfflictionType);
+            }
             foreach (var prefab in ItemPrefab.Prefabs)
             {
                 var id = prefab.Identifier;
-                if ((ItemCatalog.Of(prefab)?.Treats.Count ?? 0) > 0 || table.Contains(id) || nt.Contains(id)) { continue; }
+                var declared = ItemCatalog.Of(prefab)?.Treats;
+                string dead = declared != null && declared.Count > 0 ? DeadKeys(declared, liveKeys) : null;
+                if ((declared != null && declared.Count > 0 && dead == null) || table.Contains(id) || nt.Contains(id)) { continue; }
                 var result = Derivation.Of(prefab);
                 if (!result.Used && !Derivation.LooksMedical(prefab)) { continue; }
                 var d = new DerivedItem { Prefab = prefab, Result = result, Why = result.Why };
                 derivedItems[id] = d;
-                if (!result.Used) { continue; }
+                if (!result.Used)
+                {
+                    if (dead != null) { deadDeclared.Add((id, dead, $"沒有補（{result.Why}）")); }
+                    continue;
+                }
                 foreach (var (key, value) in result.Treats) { d.Treats[key] = value; }
                 foreach (var ((item, key), value) in deriveFix)
                 {
@@ -135,13 +157,21 @@ namespace CrewWorkPriorities
                     : !Settings.Derive ? "自動判讀關著（<Medical derive=\"false\">）"
                     : result.Why;
                 d.Used = d.Why == result.Why;
-                if (!d.Used) { continue; }
+                if (!d.Used)
+                {
+                    if (dead != null) { deadDeclared.Add((id, dead, $"沒有補（{d.Why}）")); }
+                    continue;
+                }
                 derivedUsed.Add(id);
+                List<string> filled = dead != null ? new List<string>() : null;
                 foreach (var c in conditions.Values)
                 {
                     float effect = DerivedPart(d, c.Prefab, c.Prefab.Identifier) +
                         (c.Prefab.AfflictionType != c.Prefab.Identifier ? DerivedPart(d, c.Prefab, c.Prefab.AfflictionType) : 0f);
                     if (effect == 0f) { continue; }
+                    // A live declaration for this affliction stays the item's word on it (only the dead keys are filled).
+                    if (filled != null && (effect < 0f || c.Remedies.Exists(r => r.Item == id && r.Source == Source.Declared))) { continue; }
+                    filled?.Add(c.Prefab.Identifier.Value);
                     // Not for what heals by itself (only above where it stops doing so; never when it always does).
                     float from = 0f;
                     if (effect > 0f)
@@ -150,8 +180,34 @@ namespace CrewWorkPriorities
                         from = Derivation.DerivedFrom(below, c.Prefab.TreatmentThreshold, c.Prefab.MaxStrength);
                         if (float.IsNaN(from)) { continue; }
                     }
-                    Add(c, new Remedy { Item = id, Effect = effect, From = from, Source = Source.Derived, Skill = result.Skill, Strict = result.Skill.Length > 0, Kit = false, Note = "自動判讀：依物品自己的效果推得" });
+                    Add(c, new Remedy { Item = id, Effect = effect, From = from, Source = Source.Derived, Skill = result.Skill, Strict = result.Skill.Length > 0, Kit = false,
+                        Note = filled != null ? "自動判讀：宣告對不上載入的病症，依物品自己的效果補上" : "自動判讀：依物品自己的效果推得" });
                 }
+                if (filled != null) { deadDeclared.Add((id, dead, filled.Count > 0 ? string.Join("、", filled) : "沒有補（效果推不出宣告以外的病症）")); }
+            }
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K4: the declared keys (vanilla's SuitableTreatment identifier or type, one Identifier each: Ref R153,
+        /// ItemPrefab.cs "suitabletreatment") that no loaded affliction has as its id or type (<paramref name="live"/>), joined; null: none.
+        /// </summary>
+        private static string DeadKeys(Dictionary<Identifier, float> declared, HashSet<Identifier> live)
+        {
+            string dead = null;
+            foreach (var key in declared.Keys)
+            {
+                if (!live.Contains(key)) { dead = dead == null ? key.Value : $"{dead}｜{key.Value}"; }
+            }
+            return dead;
+        }
+
+        /// <summary>Items whose declaration matches no loaded affliction, what was dead and what was derived in its place.</summary>
+        internal static IReadOnlyList<(Identifier Item, string Dead, string Filled)> DeadDeclared
+        {
+            get
+            {
+                Build();
+                return deadDeclared;
             }
         }
 
