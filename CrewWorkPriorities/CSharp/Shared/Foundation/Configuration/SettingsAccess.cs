@@ -14,20 +14,22 @@ namespace CrewWorkPriorities
     internal static class SettingsAccess
     {
         /// <summary>
-        /// Single player: true. Server: the sender is the owner (OwnerConnection set and the sender's connection) or has every
-        /// permission. A client never asks (false there: the client process never writes the file in multiplayer, R4).
+        /// Single player: true. Server: the sender is the owner or has every permission. A client never asks (false there: the client process never writes the file in multiplayer, R4).
         /// </summary>
         public static bool MayEdit(Client sender)
         {
             if (GameMain.NetworkMember == null) { return true; }
 #if SERVER
-            var owner = GameMain.Server?.OwnerConnection;
-            if (sender?.Connection == null) { return false; }
-            return sender.Connection == owner || sender.HasPermission(ClientPermissions.All);
+            return sender != null && (IsOwner(sender) || sender.HasPermission(ClientPermissions.All));
 #else
             return false;
 #endif
         }
+
+#if SERVER
+        /// <summary>The player whose computer runs this server (a listen server's owner; a dedicated server has none).</summary>
+        public static bool IsOwner(Client client) => client?.Connection != null && client.Connection == GameMain.Server?.OwnerConnection;
+#endif
 
 #if CLIENT
         /// <summary>What the window shows before the server answers (it then waits for mayEdit in the state header).</summary>

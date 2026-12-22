@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
                     SendResult(client, SettingsService.Refuse($"{client.Name} 不是房主，也沒有全部權限", "[CWP 設定] 只有房主和有全部權限的玩家可以修改設定", "notowner"), req.RequestId);
                     return;
                 }
-                string who = client.Connection == GameMain.Server?.OwnerConnection ? $"房主 {client.Name}" : $"管理者 {client.Name}";
+                string who = SettingsAccess.IsOwner(client) ? $"房主 {client.Name}" : $"管理者 {client.Name}";
                 SettingsVerdict verdict;
                 inSet = true;
                 dirty = false;
