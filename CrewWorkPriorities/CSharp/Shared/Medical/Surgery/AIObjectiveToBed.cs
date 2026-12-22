@@ -46,6 +46,9 @@ namespace CrewWorkPriorities
         private bool ladderWaiting;
         private string pending;
         private bool pendingShort;
+        /// <summary>Where the patient lay when the carry began (the settle's self-check: a carry called done whose patient never moved).</summary>
+        private readonly Hull startHull;
+        private readonly Vector2 startAt;
 
         public AIObjectiveToBed(Character character, AIObjectiveManager objectiveManager, Character patient, Surgery.Station bed, float priority, bool keepHold)
             : base(character, objectiveManager, 1f)
@@ -55,13 +58,20 @@ namespace CrewWorkPriorities
             this.bed = bed;
             this.priority = priority;
             this.keepHold = keepHold;
+            startHull = patient?.CurrentHull;
+            startAt = patient?.WorldPosition ?? Vector2.Zero;
         }
 
-        /// <summary>Only polled as a top-level objective (the stretcher); under a rescue the rescue's priority counts.</summary>
+        /// <summary>
+        /// Only polled as a top-level objective (the stretcher); under a rescue the rescue's priority counts. 2.22.10.2 K3
+        /// (CHALLENGE-2 E7): a stretcher whose patient is on a clock goes at <see cref="Teamwork.CriticalCarryPriority"/>, above
+        /// vanilla's rescue of the downed (Ref R165: in the 12-21 round the carrier's own rescue at 59.8 outbid the carry at 59.4,
+        /// and the carry was called done with the patient still at the dock).
+        /// </summary>
         public override float GetPriority()
         {
             if (Mode == Modes.Room) { RoomChecks(); }
-            Priority = finished ? 0f : priority;
+            Priority = finished ? 0f : !keepHold && Critical() ? Math.Max(priority, Teamwork.CriticalCarryPriority) : priority;
             return Priority;
         }
 
@@ -219,15 +229,26 @@ namespace CrewWorkPriorities
         /// <summary>The reasons to stop on the way. True: stopped (or the stop waits for the ladder).</summary>
         private bool Check(Surgery.Job job, bool holding, double now)
         {
-            if (Patient.Removed || Patient.IsDead) { Finish(false, null, false); return true; }
-            if (!Patient.IsIncapacitated) { Finish(false, null, false); return true; }
+            // 2.22.10.2 K3: a stretcher's end without the patient brought is not a "done" (the settle says why).
+            if (Patient.Removed || Patient.IsDead || !Patient.IsIncapacitated)
+            {
+                if (!keepHold) { MarkHanded(Patient.Removed || Patient.IsDead ? "病人已經不在了" : "病人自己起來了"); }
+                Finish(false, null, false);
+                return true;
+            }
             if (Patient.SelectedBy != null && Patient.SelectedBy != character)
             {
                 Fail($"{Patient.SelectedBy.Name} 抓著病人", false);
                 return pending != null || finished;
             }
-            // A stretcher helper hands over to a medic who is on the patient.
-            if (!keepHold && Teamwork.BeingTreated(Patient, character, 300f)) { Finish(false, null, false); return true; }
+            // A stretcher helper hands over to a medic who is on the patient (2.22.10.2 K3: not a "done", and not while a patient
+            // on a clock has to reach the bed and the medic has nothing to treat them with here).
+            if (!keepHold && HandOver() is string handed)
+            {
+                MarkHanded(handed);
+                Finish(false, null, false);
+                return true;
+            }
             if (!Surgery.StationUsable(bed, Patient, character.AIController as HumanAIController, out string why, capacity: false))
             {
                 Fail($"床那裡不安全（{why}）", false);

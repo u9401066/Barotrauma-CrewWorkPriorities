@@ -97,6 +97,13 @@ namespace CrewWorkPriorities
         /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
         internal static float SupplyPriority => Config.TopPriority - Config.Step * 0.5f;
         internal static float StretcherPriority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.3f);
+
+        /// <summary>
+        /// 2.22.10.2 K3 (CHALLENGE-2 E7): the stretcher of a patient on a clock (AIObjectiveToBed.Critical): just above vanilla's
+        /// rescue of the downed (PriorityRules: TopPriority + 0.75), Bands.BuddyAid's value at the default, below the executor's
+        /// ceiling and the orders.
+        /// </summary>
+        internal static float CriticalCarryPriority => Math.Min(Config.TopPriority + 0.8f, AIObjectiveManager.LowestOrderPriority - 0.1f);
         internal static float TakeOverPriority => Config.TopPriority - Config.Step * 0.3f;
 
         internal static bool IsHelper(Character c) => jobs.Any(j => j.Helper == c);
@@ -134,13 +141,18 @@ namespace CrewWorkPriorities
                 if (running) { job.Objective.Abandon = true; manager.Objectives.Remove(job.Objective); }
                 jobs.Remove(job);
                 bool ok = job.Objective.IsCompleted && !job.Objective.Abandon;
+                // 2.22.10.2 K3 (CHALLENGE-2 E7): a carry that ended without bringing the patient is not done (CarryHanded).
+                string notBrought = job.Kind == Kind.Stretcher ? CarryHanded(job.Objective as AIObjectiveToBed, job.Client, ok) : null;
+                if (notBrought != null) { ok = false; }
                 if (ok) { done[(int)job.Kind]++; } else { failed[(int)job.Kind]++; }
                 if (ok && job.Kind is Kind.Supply or Kind.MedicSupply or Kind.AmmoShare && job.Target != null)
                 {
                     if (delivered.Count > 128) { delivered.Clear(); }
                     delivered[job.Target] = (job.Client, now);
                 }
-                string why = ok ? "完成" : !running && now - job.Started >= JobTimeout ? "超時" : manager == null || !WorldState.IsAvailable(job.Helper) ? "幫手無法行動" : "沒完成（被更急的事叫走或做不到）";
+                // 2.22.10.2 K3: a hand-over whose recipient had no room put it in a cabinet there or at their feet (done, said so).
+                string why = ok ? (job.Objective is AIObjectiveHandOver { SetDown: string setDown } ? $"完成（{setDown}）" : "完成") : notBrought != null ? notBrought : !running && now - job.Started >= JobTimeout ? "超時" :
+                    manager == null || !WorldState.IsAvailable(job.Helper) ? "幫手無法行動" : "沒完成（被更急的事叫走或做不到）";
                 Log.Line($"[CWP 協作] {KindNames[(int)job.Kind]}：{job.Helper?.Name} → {job.Client?.Name}（{job.What}）{why}", ok ? Color.LightGreen : Color.Orange);
             }
         }

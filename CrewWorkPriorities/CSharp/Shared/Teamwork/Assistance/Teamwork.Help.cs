@@ -149,7 +149,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// PickHelper's rules for one bot as blocks (HelperUnfit, not the one in need, the need's accept, the range), the walk
-        /// to the item (and for a delivery on to the one in need) as seconds.
+        /// to the item (and for a delivery on to the one in need) as seconds. 2.22.10.2 K3: plus what the errand costs a patient
+        /// waiting for this bot (<see cref="RunWait"/>: a medic at work, a surgeon an operation waits for), and the scanner
+        /// cell's "assistants first" (TrySupply's half distance on the direct path) as half the walk for an assistant.
         /// </summary>
         private static Appraisal AppraiseHelp(HelpNeed need, Character bot)
         {
@@ -164,8 +166,31 @@ namespace CrewWorkPriorities
             var hull = target.CurrentHull ?? (target.GetRootInventoryOwner() as Character)?.CurrentHull;
             float seconds = HullChart.Seconds(bot, hull) + HelpWorkSeconds;
             if (need.Kind is Kind.Supply or Kind.AmmoShare) { seconds += HullChart.Seconds(hull, need.Client.CurrentHull); }
+            if (AssistantsFirst(need) && Speech.IsJob(bot, "assistant")) { seconds *= 0.5f; }
+            seconds += RunWait(bot, need.Client, out _);
             return float.IsInfinity(seconds) || float.IsNaN(seconds) ? Appraisal.Blocked("走不到") : new Appraisal(seconds, false, 0f, default, 0f, 0f);
         }
+
+        /// <summary>Patients whose busy runner was said (<see cref="NoteBusyRunner"/>): once per patient a round.</summary>
+        private static readonly HashSet<Character> busyRunnerSaid = new HashSet<Character>();
+
+        /// <summary>
+        /// 2.22.10.2 K3 (F3): a runner the patient's wait was charged for (<see cref="RunWait"/>: a medic at work, a surgeon an
+        /// operation waits for) was still the board's pick for this patient's life-saver: nobody else got there sooner. Once per
+        /// patient a round; nothing when the runner was free.
+        /// </summary>
+        internal static void NoteBusyRunner(Character runner, Character patient, Item item)
+        {
+            if (runner == null || patient == null || RunWait(runner, patient, out string why) <= 0f || !busyRunnerSaid.Add(patient)) { return; }
+            if (busyRunnerSaid.Count > 64) { busyRunnerSaid.Clear(); }
+            Log.Key(LogArea.Medical, $"[CWP 協作] 醫療補給：{runner.Name} {why}，仍去拿 {item?.Name}（救 {patient.Name}；沒有人更快到）", Color.Orange);
+        }
+
+        /// <summary>
+        /// The need is one TrySupply asks with assistants first (RequestBattery's scanner cell, key "battery:…"): a chore a medic
+        /// shouldn't walk for.
+        /// </summary>
+        private static bool AssistantsFirst(HelpNeed need) => need.Kind == Kind.Supply && need.Key.StartsWith("battery:", StringComparison.Ordinal);
 
         /// <summary>Why the need's own test refused a helper, in words.</summary>
         private static string AcceptWords(Kind kind) => kind switch
@@ -259,6 +284,7 @@ namespace CrewWorkPriorities
             helpNeeds.Clear();
             helpGone.Clear();
             helpSwitch = null;
+            busyRunnerSaid.Clear();
         }
     }
 }

@@ -2,6 +2,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -15,6 +16,70 @@ namespace CrewWorkPriorities
     {
         /// <summary>Within this of the cabinet (pixels) the bot got there.</summary>
         private const float AtCabinet = 250f;
+        /// <summary>APPROX: how long a hand-over's set-down item stays its recipient's (about an operation, 5 minutes).</summary>
+        private const double SetAsideHold = 300.0;
+        /// <summary>How often vanilla's running cleanup attempts are checked against what is kept.</summary>
+        private const double KeepGuardEvery = 2.0;
+        /// <summary>2.22.10.2 K3: items a hand-over put down for their recipient (AIObjectiveHandOver's fallback), and until when.</summary>
+        private static readonly Dictionary<Item, (Character For, double Until)> setAside = new Dictionary<Item, (Character, double)>();
+        /// <summary>When <see cref="GuardKept"/> looks next.</summary>
+        private static double nextKeepGuard;
+
+        /// <summary>
+        /// 2.22.10.2 K3 (SPEC K3.3): a hand-over put <paramref name="item"/> down for <paramref name="recipient"/> (it had no
+        /// room): neither this sweep nor vanilla's cleanup takes it for <see cref="SetAsideHold"/>, while it lies there.
+        /// </summary>
+        internal static void SetAside(Item item, Character recipient, double now)
+        {
+            if (item == null || recipient == null) { return; }
+            if (setAside.Count > 256) { setAside.Clear(); }
+            setAside[item] = (recipient, now + SetAsideHold);
+        }
+
+        /// <summary>The item lies set aside for its recipient: not picked up since, the recipient alive, within the hold. No allocation.</summary>
+        internal static bool IsSetAside(Item item)
+        {
+            if (setAside.Count == 0 || item == null || !setAside.TryGetValue(item, out var s)) { return false; }
+            if (item.Removed || s.For == null || s.For.Removed || s.For.IsDead || Timing.TotalTime > s.Until || item.GetRootInventoryOwner() is Character)
+            {
+                setAside.Remove(item);
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 2.22.10.2 K3 (SPEC K3.2): no cleanup takes it now: a surgery tool an operation keeps (Surgery.Keeps: in the room of an
+        /// operation under way, within its surgeon's reach, or planned), or a hand-over's set-down item (<see cref="IsSetAside"/>).
+        /// </summary>
+        internal static bool Kept(Item item) => item != null && (IsSetAside(item) || Surgery.Keeps(item));
+
+        /// <summary>Why <see cref="Kept"/>, in words.</summary>
+        private static string KeptWords(Item item) =>
+            IsSetAside(item) && setAside.TryGetValue(item, out var s) ? $"放在 {s.For.Name} 旁邊給他用" : "開刀要用";
+
+        /// <summary>
+        /// Vanilla's cleanup keeps an attempt it already started after its target turns invalid (the loop's IsValidTarget,
+        /// Ref R164): every <see cref="KeepGuardEvery"/> s a managed bot's running attempt on a <see cref="Kept"/> item not yet
+        /// picked up is stopped (one picked up is the carry ledger's: it keeps an operation's tool, CarryLedger.KeptBy).
+        /// </summary>
+        private static void GuardKept(double now)
+        {
+            if (!Cadence.Due(ref nextKeepGuard, now, KeepGuardEvery)) { return; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                for (var o = ai.ObjectiveManager.CurrentObjective; o != null; o = o.CurrentSubObjective)
+                {
+                    if (o is not AIObjectiveCleanupItem attempt) { continue; }
+                    var item = attempt.item;
+                    if (attempt.Abandon || attempt.IsCompleted || item == null || item.GetRootInventoryOwner() is Character || !Kept(item)) { break; }
+                    attempt.Abandon = true;
+                    Log.Key(LogArea.Logistics, $"[CWP 地板] {c.Name} 不收 {item.Name}（{KeptWords(item)}）：停下原版的收拾", Color.Orange);
+                    break;
+                }
+            }
+        }
 
         /// <summary>The run of an item's sweep ended (leased or legacy) with <paramref name="cause"/>.</summary>
         private static void Closed(Sweep s, Character bot, EndCause cause, string why)

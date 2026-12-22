@@ -78,7 +78,16 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (__result is not AIObjectiveCleanupItem attempt || item == null || !Config.Enabled || !Config.IsAuthority || !Watching()) { return; }
+                if (__result is not AIObjectiveCleanupItem attempt || item == null || !Config.Enabled || !Config.IsAuthority) { return; }
+                // 2.22.10.2 K3 self-check: the target filter (CleanupTargetPostfix) should have refused it; stopped before it starts.
+                if (Kept(item))
+                {
+                    attempt.Abandon = true;
+                    Audit.Note(Audit.Category.Mismatch, Audit.Mechanism.Vanilla, $"keptcleanup|{item.ID}",
+                        $"原版的收拾開始拿 {item.Name}（{KeptWords(item)}），清理篩選沒擋到：已停下");
+                    return;
+                }
+                if (!Watching()) { return; }
                 attempts.Remove(attempt);
                 attempts.Add(attempt, new Attempt { Started = Timing.TotalTime, Container = item.Container, At = item.WorldPosition });
             }
