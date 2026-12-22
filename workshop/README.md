@@ -21,7 +21,9 @@ or bytes (A-10.3). The game's publish tab sets no length of its own but refuses 
    after a game or LuaCs update, or when the owner asks; the [live tests](../docs/TESTING.md#live-tests) only when the
    owner asks. The owner has played the version (`cwp_board check` about 60 s into a round, the `[CWP 回合]` lines at
    its end).
-2. If the features changed, redraw the preview into the repository:
+2. Make the gallery cards again so their footer says this version
+   (`powershell.exe -NoProfile -File tools\make-cards.ps1`, see [Gallery images](#gallery-images)) and commit them. If
+   the features changed, redraw the preview into the repository:
    `powershell.exe -NoProfile -File tools\make-preview.ps1 -Out CrewWorkPriorities\PreviewImage.png` (it never writes
    into the game folder) and commit it. Then run `tools/install-to-game.ps1`: `LocalMods/CrewWorkPriorities` must be the
    version to publish (`filelist.xml` `modversion`), with `PreviewImage.png`, and without `devtest.flag`,
@@ -50,19 +52,31 @@ screenshots (Constitution Art. 24, [bylaw docs-visual](../.github/bylaws/docs-vi
 
 | Order | Card | Title | 標題 |
 | --- | --- | --- | --- |
-| 1 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個 bot 手上 |
-| 2 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
-| 3 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
-| 4 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
-| 5 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
-| 6 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
-| 7 | `docs/images/cards/state-machines.png` | The state machines and their hand-overs | 狀態機與交接 |
-| 8 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
+| 1 | `docs/images/cards/work-board.png` | How one task reaches one bot | 一件工作怎麼交到一個船員手上 |
+| 2 | `docs/images/cards/work-board-lease.png` | The life of a lease | 租約的一生 |
+| 3 | `docs/images/cards/architecture.png` | How CWP is built | CWP 的架構 |
+| 4 | `docs/images/cards/entry-points.png` | How the game calls in | 遊戲如何呼叫進來 |
+| 5 | `docs/images/cards/medical-care.png` | Medical care with Neurotrauma | Neurotrauma 醫療照護 |
+| 6 | `docs/images/cards/medical-surgery.png` | Carry, surgery and the round clock | 搬運、手術與回合鐘 |
+| 7 | `docs/images/cards/combat.png` | Combat and damage control | 戰鬥與損管 |
+| 8 | `docs/images/cards/home-port.png` | Home port and outposts | 母港與哨站 |
+| 9 | `docs/images/cards/logistics.png` | Supplies and equipment | 物資與裝備 |
+| 10 | `docs/images/cards/state-machines.png` | The ship's state machines | 船上的狀態機 |
+| 11 | `docs/images/cards/crew-machines.png` | The crew's state machines | 船員的狀態機 |
+| 12 | `docs/images/cards/compatibility.png` | Working with other mods | 與其他模組相容 |
 
-The description shows four of the rendered diagrams (`docs/images/<name>.png`, not the cards) through
-`[img]https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/<name>.png[/img]`: work-board,
-medical-care, combat, home-port. Those links read the `main` branch on GitHub, so push the release before pasting the
-description; a diagram that is not on `main` yet shows as a broken image.
+Each card's diagram text is at least 12 px high on the 1920x1080 card (`make-cards.ps1` prints it and warns below 12 px);
+a diagram too dense for that is split in two, as the work board, the architecture, medical care and the state machines
+are. The footer says the CWP version from `filelist.xml`: **at a version bump, make the cards again**
+(`tools\make-cards.ps1`, then commit them) before uploading, and replace the cards in the gallery when they changed.
+
+The description shows four of the rendered diagrams (`docs/images/<name>.png`, not the cards): work-board in both
+halves, medical-care, combat and home-port once in the English half with a bilingual caption each (the diagrams are
+labelled in both languages; the Chinese half points to them, which keeps the description under 7,800 bytes). Steam
+shows a description image about 630 px wide, too small to read a diagram, so each is a link to its full-size PNG:
+`[url=<png>][img]<png>[/img][/url]`, with `<png>` =
+`https://raw.githubusercontent.com/u9401066/Barotrauma-CrewWorkPriorities/main/docs/images/<name>.png`. Those links read the `main` branch on GitHub, so push the release before pasting the description; a
+diagram that is not on `main` yet shows as a broken image.
 
 **When a diagram changes** (its source in `docs/diagrams/`, from the repository root, Windows PowerShell):
 
