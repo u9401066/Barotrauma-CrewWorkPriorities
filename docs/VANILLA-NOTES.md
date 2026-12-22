@@ -932,6 +932,13 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
 - **A single-player round can end without `EndRound`.** Save & Quit and Quit go through `GameMain.QuitToMainMenu(bool)`,
   which saves and drops the session; no `roundEnd`. A lost round fires it twice: `EndRound` at the game over, then
   `LoadPreviousSave`.
+- **When the campaign is saved.** After `EndRound` on the way to the next level with someone alive, by single player's Save &
+  Quit, and by the server's `SaveAndQuitRound` (the pause menu's "Save & Quit to lobby", friendly outpost only). Never by
+  the menu's plain End Round, a lost round, Quit, or closing the game. The server also saves while a round starts
+  (`StartGame`, when it has just made the crew's bots), and loading a campaign writes it once (`isSavingOnLoading`).
+- **A hosting player who quits or closes the game ends no round.** `GameClient.OnClientPeerDisconnect` asks the server
+  process to shut down (`ChildServerRelay.AttemptGracefulShutDown`), waits 2 s and kills it; the server's next update calls
+  `GameMain.CloseServer` → `GameServer.Quit`, without `EndRound` and without a save. "exit" and "restart" go the same way.
 - **`GameSession.StartRound` refreshes every affliction's treatment list** (`AfflictionPrefab.
   LoadAllEffectsAndTreatmentSuitabilities`) and places the items; what a patch adds there stays for the whole round, so a
   round without CWP has to be decided before it.

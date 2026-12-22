@@ -40,7 +40,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Before anything of the round exists: what is placed, worn and known in it is made with CWP's patches or without.</summary>
-        public static void StartRoundPrefix() => Check();
+        public static void StartRoundPrefix()
+        {
+            CampaignSave.Forget();
+            Check();
+        }
 
         /// <summary>
         /// Puts the patches on or takes them off for the round. The settings are looked at now (the heartbeat that polls them may be

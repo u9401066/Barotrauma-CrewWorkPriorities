@@ -112,7 +112,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 口袋]` |  | `Logistics/Equipment/Pockets.cs` |
 | `[CWP 回收]` |  | `Crew/HomeScope/HomeScope.Origin.cs`, `Logistics/BulkHaul/AIObjectiveBulkHaul.cs`, `Logistics/BulkHaul/BulkHaul.cs`, `Logistics/Departure/Departure.Home.cs` and 7 more |
 | `[CWP 地板]` |  | `Logistics/Storage/FloorSweep.Board.cs`, `Logistics/Storage/FloorSweep.Trips.cs`, `Logistics/Storage/FloorSweep.cs` |
-| `[CWP 庫存]` |  | `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs`, `Logistics/Stock/TripLedger.cs` and 3 more |
+| `[CWP 庫存]` |  | `Logistics/Stock/CampaignSave.cs`, `Logistics/Stock/ConsumptionFile.cs`, `Logistics/Stock/StockLedger.cs`, `Logistics/Stock/SurgicalStock.cs` and 4 more |
 | `[CWP 彈藥庫存]` |  | `Combat/AmmoStock/AmmoStock.Board.cs`, `Combat/AmmoStock/AmmoStock.Jobs.cs`, `Combat/AmmoStock/AmmoStock.Keeper.cs`, `Combat/AmmoStock/AmmoStock.Report.cs` and 1 more |
 | `[CWP 戰備]` |  | `Logistics/CombatGear/CombatGear.Guards.cs`, `Logistics/CombatGear/CombatGear.Log.cs`, `Logistics/CombatGear/CombatGear.Plan.cs` |
 | `[CWP 戰後]` |  | `Logistics/Salvage/PostBattle.cs` |
@@ -190,7 +190,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | Tag | Key | Printed in |
 | --- | --- | --- |
 | `[CWP 事件]` |  | `App/Incidents/Incidents.cs` |
-| `[CWP 回合]` | key | `App/Outcomes/Outcomes.Round.cs`, `Crew/Speech/Speech.Events.cs`, `DamageControl/Assessment/DamageControl.Starved.cs`, `Foundation/Configuration/SettingsService.State.cs` and 4 more |
+| `[CWP 回合]` | key | `App/Outcomes/Outcomes.Round.cs`, `App/RoundClose.cs`, `Crew/Speech/Speech.Events.cs`, `DamageControl/Assessment/DamageControl.Starved.cs` and 5 more |
 | `[CWP 效能]` | key | `Dev/DevTest.PerfSmoke.cs`, `Foundation/Diagnostics/Perf.Window.cs`, `Foundation/Diagnostics/Perf.cs`, `Foundation/Modules/FrameDriver.cs` and 1 more |
 | `[CWP 測試]` |  | `Dev/DevTest.OpsSmoke.cs`, `Dev/DevTest.cs` |
 | `[CWP 稽核]` |  | `App/Outcomes/Outcomes.Actuator.cs`, `Foundation/Diagnostics/Audit.Record.cs`, `Foundation/Diagnostics/Audit.cs` |

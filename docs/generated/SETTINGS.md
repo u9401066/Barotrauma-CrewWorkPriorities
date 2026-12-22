@@ -803,7 +803,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<ShipFixes switchrelay>` | Restore (kept to 2.23) | true |  | now / 立即 | Switched-off relay is no blackout | 開關關著的繼電器不算缺電 | switchrelay：負載缺電、擋在路上的繼電器的 set_state／toggle 直接接著開關、拉桿或按鈕時，原因是「開關關著（設計）」： 只在 F3 寫一行說明（「[CWP 電力] 聲納監控器（…）沒電：開關關著（設計）（繼電器 由 開關 控制，在 …），不算缺電」）， 不算缺電、不進回合的缺電行，事故收尾清… |
 | `<ShipFixes fuelgens>` | Restore (kept to 2.23) | true |  | now / 立即 | Don't charge fuel generators | 不給燃料發電機充電 | fuelgens：原版「給電池充電」不再把酒精發電機這類燃料發電機（定義裡 maxrechargespeed 是 0 的電源）當電池一直去充 |
 | `<ShipFixes refilltag>` | Restore (kept to 2.23) | true |  | now / 立即 | Only tagged tanks count as refillable | 只有標成可充的才算可充 | refilltag：安全拆解判斷「有容器能把它充回來」時，照充氣架自己的條件（HasTag="refillableoxygensource"）： 只有標成可充的氧氣瓶算可充 |
-| `<StockFixes persist>` | Ops | true |  | next round / 下回合 | Record consumption | 記錄消耗 | persist：把每趟用掉多少記在房主電腦上的檔案（不進存檔），讓目標量照這團的實際用量調整 |
+| `<StockFixes persist>` | Ops | true |  | next round / 下回合 | Record consumption | 記錄消耗 | persist：把每趟用掉多少記在房主電腦上的檔案（不進存檔 |
 | `<StockFixes noplace>` | Restore (kept to 2.23) | true |  | now / 立即 | Shared 'nowhere to put it' | 沒地方放的記憶共用 | noplace：沒地方放的記憶全船共用：一種東西在一處（船或哨站）沒地方放、原因是那裡的事實（滿、沒有櫃子收這種東西、沒有櫃子、火場）時記下來， 整理口袋、掃地、原版的收拾（不再一直走去撿）都先跳過 |
 | `<StockFixes mainrepick>` | Restore (kept to 2.23) | true |  | now / 立即 | Move a full main locker | 主櫃滿了換櫃 | mainrepick：主櫃滿了 5 分鐘，或一個櫃子當的主櫃類數超過它的大小（每 4 格一類），就把一類交給同區、收得下這類、空格多很多（至少 3 格、且是舊的兩倍加 2）的櫃子 |
 | `<StockFixes keeptrips>` | Value | 200 | 50–1000 | now / 立即 | Trips kept | 保留幾趟紀錄 | keeptrips（50–1000，預設 200）：每趟帳最多留幾趟，超過就刪最舊的。 |

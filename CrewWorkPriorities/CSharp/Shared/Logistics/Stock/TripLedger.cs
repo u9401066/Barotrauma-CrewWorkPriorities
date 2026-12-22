@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 航程帳 (2.22.7 §3.5, &lt;StockFixes persist&gt;): one JSON line per round at sea (times, places, hours, units used per
-    /// stock, incidents by kind, salvage by role, advice count), written at the round end.
+    /// stock, incidents by kind, salvage by role, advice count), made at the round end, written with the campaign's save.
     /// </summary>
     internal static class TripLedger
     {
@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         /// <summary>A round shorter than this at sea (hours) writes no line (2.22.7 review experience-11: the rates' own line).</summary>
         private const double MinHours = ConsumptionFile.MinHours;
 
-        /// <summary>Round end (App, after the round report and before ConsumptionFile.Save): appends the round's line, prunes the file.</summary>
+        /// <summary>Round end (App, after the round report): the round's line, for the campaign's next save (<see cref="CampaignSave"/>).</summary>
         internal static void Close()
         {
             if (!ConsumptionFile.Active || !StockLedger.On || !Config.IsAuthority) { return; }
@@ -33,11 +33,18 @@ namespace CrewWorkPriorities
             if (hours < MinHours) { return; }
             string folder = ConsumptionFile.Folder();
             if (folder == null) { return; }
+            string line = Line(hours);
+            CampaignSave.OnSave(() => Append(folder, line, hours));
+        }
+
+        /// <summary>The campaign was saved: appends the line, prunes the file.</summary>
+        private static void Append(string folder, string line, double hours)
+        {
             string path = Path.Combine(folder, FileName);
             try
             {
                 Directory.CreateDirectory(folder);
-                File.AppendAllText(path, Line(hours) + "\n", new UTF8Encoding(false));
+                File.AppendAllText(path, line + "\n", new UTF8Encoding(false));
                 Prune(path, (int)Math.Round(Fixes.KeepTrips.Value));
                 ConsumptionFile.NoteTrip(hours);
             }

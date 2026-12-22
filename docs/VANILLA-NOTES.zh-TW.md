@@ -689,6 +689,11 @@ flowchart TD
   所以模組收不到那一回合的 `roundStart`；單人戰役（新開或讀檔）在回合之前就啟動模組。
 - **單人遊戲的回合可以不經過 `EndRound` 就結束。** 「儲存並離開」和「離開」走 `GameMain.QuitToMainMenu(bool)`，存檔後丟掉整個 session，沒有
   `roundEnd`。輸掉的回合則會觸發兩次：全滅時的 `EndRound`，接著是 `LoadPreviousSave`。
+- **戰役什麼時候存檔。** 有人活著、前往下一個關卡時，在 `EndRound` 之後；單人遊戲的「儲存並離開」；伺服器的 `SaveAndQuitRound`（暫停選單的「儲存並回大廳」，
+  只有在友善前哨站）。選單單純的「結束回合」、輸掉的回合、「離開」、關掉遊戲都不存。伺服器在回合開始途中也會存一次（`StartGame`，第一次生成船員 bot 時），
+  載入戰役時也會寫一次（`isSavingOnLoading`）。
+- **自己開房的玩家離開或關掉遊戲，不會結束回合。** `GameClient.OnClientPeerDisconnect` 請伺服器程式關閉（`ChildServerRelay.AttemptGracefulShutDown`），
+  等 2 秒後強制結束；伺服器下一次更新時呼叫 `GameMain.CloseServer` → `GameServer.Quit`，沒有 `EndRound`、也不存檔。「exit」和「restart」也是同一條路。
 - **`GameSession.StartRound` 會重算每種病症的治療清單**（`AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities`），也在這時擺放物品；補丁在這裡加的東西
   整個回合都在，所以「這一回合沒有 CWP」要在它之前決定。
 

@@ -14,7 +14,8 @@ namespace CrewWorkPriorities
     internal static class SettingsAccess
     {
         /// <summary>
-        /// Single player: true. Server: the sender is the owner or has every permission. A client never asks (false there: the client process never writes the file in multiplayer, R4).
+        /// Single player: true. Server: the sender is the owner or has every permission. A client never asks (false there: the
+        /// client process never writes the file in multiplayer, R4).
         /// </summary>
         public static bool MayEdit(Client sender)
         {

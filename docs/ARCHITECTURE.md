@@ -692,7 +692,11 @@ root `enabled`. Retired (always on, an old file's key is ignored): `<ShipFixes e
   false at once (SPEC §2.6: the board releases every lease, every rule goes quiet); only the unpatching waits for the next
   round start (recheck 5 dropped recheck 4's hold until the round's end).
 - **The round's end** (`App/RoundClose`, 2.25.1), once per round: LuaCs's `roundEnd` (before `EndRound` and before
-  `LoadPreviousSave`), and in single player vanilla's Save & Quit and Quit, which call neither.
+  `LoadPreviousSave`), and where a round is left without either: single player's Save & Quit and Quit, closing the game,
+  and `GameServer.Quit` in mid-round (what a hosting player's Quit does to his server; without the live check, since his
+  game kills the process after two seconds). The routes are kept in every case. The trip's line and the use per hour wait
+  for vanilla's save (`Logistics/Stock/CampaignSave`, postfix of `SaveUtil.SaveGame`): a round vanilla did not save is not
+  recorded.
 - **Evacuation** (`Logistics/DivingGear/SuitRun.Evac`): each second, after the suit run's plan, a bot without a suit is
   due when its room's crew-known time to lethal pressure is less than the walk out plus `evacmargin` (or the pressure
   already runs). A due bot's pinned SuitUp offer carries a Life stake (`DivingGear.Board`), every other lease but its own

@@ -56,15 +56,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The round ended (LuaCs "roundEnd", before the game clears the round): the live check once more (guarded for an end
-        /// without a sub), then the report lines and the [CWP RESULT] line, once per round. Each part in its own try.
+        /// without a sub), then the report lines and the [CWP RESULT] line, once per round. Each part in its own try. In a
+        /// <paramref name="hurry"/> (2.25.1: the server is being shut down) without the live check, most of the report's time.
         /// </summary>
-        public static void RoundEnded()
+        public static void RoundEnded(bool hurry)
         {
             if (endSaid || !Audit.On || !Config.IsAuthority) { return; }
             endSaid = true;
             SayStart(force: true);
             var lines = new List<string>();
-            string live = Part("自檢", () => Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
+            string live = Part("自檢", () => hurry ? "自檢：伺服器正在關，沒有跑" : Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
             double seconds = Timing.TotalTime - startedAt;
             lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}"));
             lines.Add(live);

@@ -569,8 +569,10 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   `Config.Enabled` 一直是 false，直到之後某個回合開始時重新掛上補丁，所以 Lua 掛鉤的入口（聊天請求）不會收下修補沒掛上的回合永遠
   不會執行的工作。載入時綁好的 Integrations 仍掛著但不動作。停用時 `Bindings` 和 `cwp_compat` 會註明補丁已拿掉。回合中關掉：`Config.Enabled` 立刻變成 false
   （SPEC §2.6：工作板放掉所有租約，各規則停下），只有拿掉補丁要等下一回合開始（複查 5 取消了複查 4 的「撐到回合結束」）。
-- **回合結束**（`App/RoundClose`，2.25.1），每回合一次：LuaCs 的 `roundEnd`（在 `EndRound` 和 `LoadPreviousSave` 之前），單人遊戲再加上
-  原版的「儲存並離開」和「離開」（那兩個都不經過前面兩個）。
+- **回合結束**（`App/RoundClose`，2.25.1），每回合一次：LuaCs 的 `roundEnd`（在 `EndRound` 和 `LoadPreviousSave` 之前），再加上
+  兩個都不經過就離開的情況：單人遊戲的「儲存並離開」「離開」、關掉遊戲，和回合中的 `GameServer.Quit`（自己開房的玩家按「離開」時，他的伺服器
+  就是這樣關的；不跑自檢，因為他的遊戲兩秒後會強制結束伺服器）。路線記憶每種情況都記。航程那一行和每小時用量要等原版存檔才寫
+  （`Logistics/Stock/CampaignSave`，`SaveUtil.SaveGame` 的後置補丁）：原版沒存的回合就不記。
 - **撤離**（`Logistics/DivingGear/SuitRun.Evac`）：每秒在潛水衣計畫之後，沒穿潛水衣的 bot 在它房間船員知道的「離致命水壓的時間」
   小於「走出去的時間 + `evacmargin`」（或已經在受水壓）時該撤。該撤的 bot 釘住的 SuitUp 工作帶人命層的利害（`DivingGear.Board`），
   除了它自己需要的以外，其他租約都以 Preempted 撤離 放掉，用逃生優先度去做。玩家的命令讓它留著（只問一次）。撤離會持續到 bot 走出

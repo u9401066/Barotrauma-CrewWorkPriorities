@@ -1,12 +1,17 @@
 using Barotrauma;
+#if SERVER
+using Barotrauma.Networking;
+#endif
+using System;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// What CWP does when a round ends, once per round: the origin tags, the report, the routes, the trip and the campaign's
-    /// consumption. LuaCs's "roundEnd" fires at GameSession.EndRound and again at LoadPreviousSave (the retry after a lost
-    /// single-player round); 2.25.1: vanilla's Save &amp; Quit and Quit leave a single-player round without either, so they end
-    /// it here first (before the save is written).
+    /// What CWP does when a round ends, once per round: the origin tags, the routes, the report, and the trip and the
+    /// campaign's consumption for the save that may follow (<see cref="CampaignSave"/>). LuaCs's "roundEnd" fires at
+    /// GameSession.EndRound and again at LoadPreviousSave (the retry after a lost single-player round). 2.25.1: a round that is
+    /// left ends here too, where vanilla calls neither: single player's Save &amp; Quit and Quit, closing the game, and a server
+    /// that shuts down in mid-round. A hosting player who quits or closes his game does that to the server beside it.
     /// </summary>
     internal static class RoundClose
     {
@@ -16,44 +21,71 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("回合收尾")
         {
             Reset = () => closed = false,
+            Patches = p =>
+            {
 #if CLIENT
-            Patches = p => p.Patch(typeof(GameMain), nameof(GameMain.QuitToMainMenu), typeof(RoundClose), prefix: nameof(QuitPrefix), args: new[] { typeof(bool) }),
+                p.Patch(typeof(GameMain), nameof(GameMain.QuitToMainMenu), typeof(RoundClose), prefix: nameof(QuitPrefix), args: new[] { typeof(bool) });
+                p.Patch(typeof(GameMain), nameof(GameMain.OnExiting), typeof(RoundClose), prefix: nameof(ExitPrefix));
+#elif SERVER
+                p.Patch(typeof(GameServer), nameof(GameServer.Quit), typeof(RoundClose), prefix: nameof(ShutdownPrefix));
 #endif
+            },
         };
 
 #if CLIENT
-        /// <summary>Single player only: a multiplayer client's round is the server's to end.</summary>
-        public static void QuitPrefix()
-        {
-            try { if (Config.IsAuthority && GameMain.GameSession?.IsRunning == true) { Run(); } }
-            catch (System.Exception e) { ModLog.Error("RoundClose.Quit", e); }
-        }
+        /// <summary>Single player (a multiplayer client's round is the server's): before the save, if there is one.</summary>
+        public static void QuitPrefix(bool save) => Left(save, hurry: false);
+
+        /// <summary>Single player: the game is closed in mid-round. Vanilla saves nothing.</summary>
+        public static void ExitPrefix() => Left(saves: false, hurry: false);
+#elif SERVER
+        /// <summary>
+        /// The server shuts down (its host left or closed the game, "exit", "restart"): vanilla ends no round and saves nothing. The
+        /// host's game waits two seconds, then kills the process (ChildServerRelay.AttemptGracefulShutDown).
+        /// </summary>
+        public static void ShutdownPrefix() => Left(saves: false, hurry: true);
 #endif
 
-        /// <summary>The round's end, before the game clears (or saves) it.</summary>
-        internal static void Run()
+        /// <summary>A round is left in the middle.</summary>
+        private static void Left(bool saves, bool hurry)
+        {
+            try
+            {
+                if (closed || PlayMode.LeftAlone || !Config.IsAuthority || GameMain.GameSession?.IsRunning != true) { return; }
+                if (!saves && GameMain.GameSession.Campaign != null) { Log.Key(LogArea.Report, "[CWP 回合] 沒有結束回合就離開，遊戲沒有存檔：路線記憶照記，這一趟的航程和用量不記"); }
+                Run(hurry);
+            }
+            catch (Exception e) { ModLog.Error("RoundClose.Left", e); }
+        }
+
+        /// <summary>
+        /// The round's end, before the game clears (or saves) it. The routes are what the crew knows about the sub, true whether
+        /// the campaign is saved or not. What must be written goes before the report.
+        /// </summary>
+        internal static void Run(bool hurry = false)
         {
             if (closed || PlayMode.LeftAlone) { return; }
             closed = true;
             // 2.22.7 cold-3 (<HomeFixes endtags>): a round ending docked writes the origin tags before the save and before
             // the end's live check reads them.
-            try { HomeScope.RoundEnding(); }
-            catch (System.Exception e) { ModLog.Error("回合結束記原處", e); }
-            Outcomes.RoundEnded();
+            Step("回合結束記原處", HomeScope.RoundEnding);
+            Step("路線記憶", RouteBook.RoundEnding);
+            Outcomes.RoundEnded(hurry);
             // 2.23.1: the sites' waypoints as the level made them, after the report has read the counts.
-            try { RouteMend.RoundEnding(); }
-            catch (System.Exception e) { ModLog.Error("路網還原", e); }
-            try { RouteBook.RoundEnding(); }
-            catch (System.Exception e) { ModLog.Error("路線記憶", e); }
+            Step("路網還原", RouteMend.RoundEnding);
             // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
             Executor.Trips.RoundEnded();
-            // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).
-            try { TripLedger.Close(); }
-            catch (System.Exception e) { ModLog.Error("航程帳", e); }
-            try { ConsumptionFile.Save(); }
-            catch (System.Exception e) { ModLog.Error("消耗紀錄寫入", e); }
+            // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates (host only; K1).
+            Step("航程帳", TripLedger.Close);
+            Step("消耗紀錄", ConsumptionFile.Close);
             // 2.22.2 review (runtime-4): the round's report lines reach the log file now, not at the next round's first bot.
             LogFile.Flush();
+        }
+
+        private static void Step(string what, Action run)
+        {
+            try { run(); }
+            catch (Exception e) { ModLog.Error(what, e); }
         }
     }
 }
