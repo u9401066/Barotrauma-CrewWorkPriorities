@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
             public string PatientWhy;
             /// <summary>When <see cref="PatientWhy"/> was read (NaN: never).</summary>
             public double PatientAt = double.NaN;
+            /// <summary>Why the last granted start was refused, as written (once per change, 2.23.1).</summary>
+            public string RefusedSaid;
         }
 
         /// <summary>The patients' records by id.</summary>
@@ -201,7 +203,8 @@ namespace CrewWorkPriorities
                 var w = Surgery.WantOf(p, now);
                 var rules = MedicalKnowledge.SurgeryRules;
                 if (w == null || rules == null) { return Appraisal.Blocked("不需要了"); }
-                if (bot == p || !Config.IsManagedBot(bot) || !WorldState.IsCaregiver(bot) || !WorldState.IsAvailable(bot)) { return Appraisal.Blocked("不是能開刀的醫官"); }
+                if (bot == p || !Config.IsManagedBot(bot) || !WorldState.IsCaregiver(bot)) { return Appraisal.Blocked("不是能開刀的醫官"); }
+                if (!WorldState.IsAvailable(bot)) { return Block(rec, bot, "倒下、不能動或不在船上", now); }
                 // 2.22.9 review (board-4): the patient's own gate first (StartGranted checks it again; a grant it then refuses would
                 // already have dropped a reactor tether). Read once a second per patient.
                 if (double.IsNaN(rec.PatientAt) || now - rec.PatientAt >= 1.0)
@@ -284,13 +287,15 @@ namespace CrewWorkPriorities
             var op = Surgery.StartGranted(p, bot, now, out string why);
             if (op == null)
             {
-                Log.Detail(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → {bot.Name} 不成（{why}）", Color.LightGray);
+                if (rec.RefusedSaid != why) { Log.Detail(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → {bot.Name} 不成（{why}）", Color.LightGray); }
+                rec.RefusedSaid = why;
                 // 2.22.9 review (board-4): the patient's gate is read again at once; the tether snapshot goes (nothing was handed over).
                 rec.PatientAt = double.NaN;
                 tethers.Remove(bot);
                 return null;
             }
             RoundLeases++;
+            rec.RefusedSaid = null;
             rec.OfferedSince = double.NaN;
             bool life = op.Plan.Urgent || Surgery.Dying(p);
             string stake = life ? $"{rec.Lives:0.#} 條命" : "不急";
@@ -359,6 +364,8 @@ namespace CrewWorkPriorities
                     if (first) { CountNone(rec.CloseWhy); }
                 }
                 if (double.IsNaN(rec.OfferedSince) || now - rec.OfferedSince < NoneAfter || Leases.Holder(OperateKey(p)) != null) { continue; }
+                // 2.23.1 (play 12-22 21:46, 22:06): the want is gone (the player left the bed): no job nobody took, so no "沒有空的醫官".
+                if (Surgery.WantOf(p, now) == null) { rec.OfferedSince = double.NaN; continue; }
                 string why = now - rec.BlockAt < 3.0 && rec.Block != null ? (rec.Blocked > 1 ? $"{rec.Block}；共 {rec.Blocked} 人不行" : rec.Block) : "沒有空的醫官";
                 if (now - rec.NoteAt >= NoteEvery)
                 {
@@ -369,9 +376,7 @@ namespace CrewWorkPriorities
                 rec.NoneAt = now;
                 CountNone(why);
                 Log.Key(LogArea.Medical, $"[CWP 手術] 開刀 {p.Name} → 沒人能做（{why}）", Color.Orange);
-                // The gate's words are zh free text (experience-2): 2.22.10 (§3.7) says them as written in zh-TW and by their WhyId
-                // in any other language (FreeWhy; an unknown gate reads as Busy), the detail stays in the line above.
-                // 2.22.9 review (experience-7): an outsider already told on the radio (Surgery.TellNoOperation) is not said twice.
+                // The gate's zh words are said as written in zh-TW, by their WhyId elsewhere (FreeWhy). An outsider already told is not told twice.
                 if (!Surgery.ToldNoOperation(p) && Surgery.NearestBot(p) is Character speaker)
                 {
                     Speech.Say(speaker, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.none", "[patient]需要開刀，可是沒人能做：[reason]。", ("patient", p.DisplayName), ("reason", FreeWhy.Words(WhyId.None, why, WhyId.Busy))),

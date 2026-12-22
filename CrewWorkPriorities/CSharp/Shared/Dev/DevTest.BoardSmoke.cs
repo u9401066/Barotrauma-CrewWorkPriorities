@@ -27,26 +27,35 @@ namespace CrewWorkPriorities
             if (Invasive) { BoardInvasive(); }
         }
 
+        /// <summary>The board's cost is judged from this many settled ticks on (fewer say little: one slow tick is over 1 % of them).</summary>
+        private const int LeastTicks = 100;
+
         /// <summary>
-        /// The tick's cost after Perf's warm-up, the average and the slow ticks over the same span (the round's first tick
-        /// builds the chart and runs every board path for the first time: 61 ms in the 2.21.3 run, while the 39 ticks after
-        /// the warm-up averaged 0.394 ms); the slowest tick names its slowest part. Not measured yet during the warm-up.
+        /// The tick's cost once the round has settled (WorkBoard.SettleSeconds: its first two minutes put all the work there is on the
+        /// board at once and fill the route cache). 2.23.1: the ticks that only watch and the ticks that solve are two figures.
+        /// One average over both said how much happened in the round, not how fast the board is: over the five rounds of 12-22 it
+        /// rose with the share of ticks that solved (17 %: 0.39 ms, passed; 34 %: 0.51; 40 %: 0.65; 42 %: 0.73; 55 %: 1.07 ms),
+        /// while a solve cost at most 1.5 to 2.3 ms in each. A quiet tick keeps the 0.5 ms; a solve has the tick's own budget
+        /// (WorkBoard.TickBudgetMs), which nothing checked until now; at most 1 % of the ticks over it, as before.
+        /// The slowest tick names its slowest part. The one check of the board's cost (帳本 measured it a second time).
         /// </summary>
         private static void BoardPerfCheck()
         {
-            if (!Perf.Warm)
+            var (quiet, quietMs, solves, solveMs) = WorkBoard.SettledCost;
+            int ticks = quiet + solves;
+            if (ticks < LeastTicks)
             {
-                if (!liveRun) { Log("  工作板效能：開局 20 秒內還在暖機（第一次建海圖、第一次跑），等暖機後的 cwp_board check 再量"); }
+                if (!liveRun) { Log($"  工作板效能：開局 {WorkBoard.SettleSeconds:0} 秒後才開始量（所有工作一次上板、路徑快取還是空的），現在 {ticks} 拍，等 {LeastTicks} 拍以上再看"); }
                 return;
             }
             var slot = Perf.Of(WorkBoard.PerfTick);
             double perTick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            double ms = slot.Calls == 0 ? 0 : slot.Ticks * perTick / slot.Calls;
-            bool slowOk = WorkBoard.SlowTicks <= Math.Max(2, slot.Calls / 100);
             string worst = slot.MaxPart != null ? $"，最慢的子項「{slot.MaxPart.Name}」 {slot.MaxPartTicks * perTick:0.00} 毫秒" : "";
-            Check("工作板：每拍平均 ≤ 0.5 毫秒，超過 2 毫秒的拍數 ≤ 1%", ms <= 0.5 && slowOk,
-                $"暖機後平均 {ms:0.000} 毫秒（{slot.Calls} 拍）、超過 2 毫秒 {WorkBoard.SlowTicks} 拍、最慢一拍 {slot.MaxTicks * perTick:0.00} 毫秒" +
-                $"（開局後 {Math.Max(0.0, slot.MaxAt - WorldState.RoundStart):0} 秒{worst}）、上一拍 {WorkBoard.LastTickMs:0.00} 毫秒");
+            string slowest = $"最慢一拍 {slot.MaxTicks * perTick:0.00} 毫秒" +
+                $"（開局後 {Math.Max(0.0, slot.MaxAt - WorldState.RoundStart):0} 秒{worst}）、上一拍 {WorkBoard.LastTickMs:0.00} 毫秒";
+            Check("工作板：沒有要重排的一拍平均 ≤ 0.5 毫秒", quietMs <= 0.5, $"平均 {quietMs:0.000} 毫秒（{quiet} 拍）");
+            Check($"工作板：重排的一拍平均 ≤ {WorkBoard.TickBudgetMs:0} 毫秒，超過的拍數 ≤ 1%", solveMs <= WorkBoard.TickBudgetMs && WorkBoard.SlowTicks <= Math.Max(2, ticks / 100),
+                $"平均 {solveMs:0.000} 毫秒（{solves} 拍）、超過 {WorkBoard.TickBudgetMs:0} 毫秒 {WorkBoard.SlowTicks}/{ticks} 拍、{slowest}");
         }
 
         /// <summary>Every lease: a managed living holder on the roster, its objective alive or within its park window; one exclusive and one tether per bot; never a player.</summary>

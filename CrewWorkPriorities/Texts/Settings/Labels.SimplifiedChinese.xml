@@ -1084,13 +1084,13 @@
   <cwp.setting.carefixes.cutinarrest>有人做 CPR 时照开救命刀</cwp.setting.carefixes.cutinarrest>
   <cwp.setting.carefixes.cutinarrest.desc>心跳或呼吸停止时，只有别人（bot 或玩家）正在做 CPR（或 AutoPulse 在运作）、计划治的正是停止的病因（心包填塞、气胸），而且手边的胸针先插再下刀，才就地继续开刀；下刀之后只有心跳停止会让手术停（开刀中途才发生的呼吸停止不会）；休克中止照旧。关：最好的医官先做 CPR，手术等着。</cwp.setting.carefixes.cutinarrest.desc>
   <cwp.setting.carefixes.makeroom>开刀拿器械先腾位置</cwp.setting.carefixes.makeroom>
-  <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把一件无主、计划用不到的东西收进袋子或附近的柜子，最后才丢下一件无主又不重要的东西（不丢武器、潜水装备、别人或玩家的东西，也不丢计划要用的器械）；器械不再来回换。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
+  <cwp.setting.carefixes.makeroom.desc>主刀背包没有空位时，先改拿手术包，再把手术最用不到的东西（包括这个病人用不到的药）收进袋子或伸手可及的柜子，最后才放地上（不动武器、潜水装备、玩家的东西和计划要用的器械）。真的没得腾，就把器械放在病人旁边用。关：原版的换手。</cwp.setting.carefixes.makeroom.desc>
   <cwp.setting.carefixes.prepurgent>有人等救命刀时整备手术台</cwp.setting.carefixes.prepurgent>
   <cwp.setting.carefixes.prepurgent.desc>病人的治疗计划是救命等级时，不是平时也整备手术台，优先派助手。关：只在平时整备。</cwp.setting.carefixes.prepurgent.desc>
   <cwp.setting.carefixes.propofol>没鸦片时用 propofol 麻醉开刀</cwp.setting.carefixes.propofol>
   <cwp.setting.carefixes.propofol.desc>有 Neurotrauma 时，不能打鸦片类、或病人快要鸦片过量时，开刀改用 propofol 麻醉。风险（Neurotrauma 2.1.1，近似）：每剂药效期间呼吸变慢，麻醉让血压最多降 15，副作用偶尔会吐血、癫痫、心室颤动或精神病；鸦片类也会让呼吸变慢。关：只用鸦片类。</cwp.setting.carefixes.propofol.desc>
   <cwp.setting.carefixes.surgerycraft>缺手术用品时做</cwp.setting.carefixes.surgerycraft>
-  <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
+  <cwp.setting.carefixes.surgerycraft.desc>手术因为缺一样有配方的东西开不了时，把它交给危机做药（不急的手术：排进平时的医疗用品制作）；手术台的槽位船上没有能放的，交给手术耗材的库存列；在码头另一侧的会送过来，不会做。要开“危机做药”。关：只说出来。</cwp.setting.carefixes.surgerycraft.desc>
   <cwp.setting.carefixes.clinic>哨站诊所建议</cwp.setting.carefixes.clinic>
   <cwp.setting.carefixes.clinic.desc>停在有医疗诊所的哨站、船上治不了的伤诊所治得好时，医官会告诉你一次：谁、什么伤、大约多少钱。bot 不花钱，付不付由你。关：不提诊所。</cwp.setting.carefixes.clinic.desc>
   <cwp.setting.carefixes.deusizine>神效剂只在大失血用</cwp.setting.carefixes.deusizine>

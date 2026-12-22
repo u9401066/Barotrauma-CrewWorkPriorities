@@ -50,11 +50,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The Detect stage (Logistics domain, once a second, the authority): counts at most every 5 s (Cadence), then writes each
-        /// row's level and target into the ledger (one writer per StockId, I7). Nothing with the ledger off.
+        /// row's level and target into the ledger (one writer per StockId, I7). Nothing with the ledger off. Returns the stocks
+        /// written (2.23.1: the domain said the row count, and the battery's row, whose level is DamageControl's, made it one more).
         /// </summary>
-        internal static void Count(DetectContext c)
+        internal static int Count(DetectContext c)
         {
-            if (!On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            if (!On || !Config.IsAuthority || Submarine.MainSub == null) { return 0; }
+            int written = 0;
             double now = c.Now;
             bool fuel = WritesWeldFuel(now);
             WatchMode(now);
@@ -67,10 +69,19 @@ namespace CrewWorkPriorities
             for (int i = 0; i < order.Count; i++)
             {
                 var row = order[i];
-                if (row.WriteStock) { c.Stock(row.Level); }
+                if (row.WriteStock)
+                {
+                    c.Stock(row.Level);
+                    written++;
+                }
                 c.Want(row.Target);
             }
-            if (fuel) { c.Stock(DamageControl.WeldFuelLevel(now)); }
+            if (fuel)
+            {
+                c.Stock(DamageControl.WeldFuelLevel(now));
+                written++;
+            }
+            return written;
         }
 
         /// <summary>

@@ -851,7 +851,7 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   the operation's key and table prep skips it (2.22.10.2 review medical-2, supply-5). (Ref R158)
 - **Taking an item may drop what is in the hand.** `AIController.TakeItem` with equip moves what is in the hand slot to a
   free Any slot and drops it if there is none; a failed take retries with equip. A surgeon with full pockets can drop the
-  tool it needs next, hence `<CareFixes makeroom>`. (Ref R160)
+  tool it needs next, hence `<CareFixes makeroom>`; 2.23.1 refuses the take that would drop a planned tool. (Ref R160)
 - **The rescuer waits while someone else holds the patient.** `AIObjectiveRescue.Act` returns early, or abandons, while
   the target is selected by another character. A patient being dragged gets no CPR from the medic walking beside them, so
   a carry ends as soon as the patient needs CPR and a medic is within reach (2.22.10.2 review medical-1). CPR itself is

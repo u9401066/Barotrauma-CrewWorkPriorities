@@ -98,8 +98,8 @@ namespace CrewWorkPriorities
         internal static bool Near(Character m, Character p) => Vector2.Distance(m.WorldPosition, p.WorldPosition) < 120f;
 
         /// <summary>
-        /// Uses the item on the limb: a real one if carried (with <paramref name="loaded"/> put into it first when the step
-        /// says so), else the kit's tool. False with why when it couldn't.
+        /// Uses the item on the limb: a real one if carried or laid by the patient (2.23.1, Surgery.Laid.cs), with
+        /// <paramref name="loaded"/> put into it first when the step says so, else the kit's tool. False with why when it couldn't.
         /// </summary>
         internal static bool Apply(Op op, Identifier item, LimbType limbType, out string how, Identifier loaded = default)
         {
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             var p = op.Patient;
             var limb = p.AnimController?.GetLimb(limbType);
             if (limb == null || limb.IsSevered) { how = $"沒有{LimbName(limbType)}"; return false; }
-            var physical = m.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true);
+            var physical = m.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) ?? LaidItem(op, item);
             if (physical != null)
             {
                 if (!loaded.IsEmpty && !Load(m, physical, loaded, out how)) { return false; }

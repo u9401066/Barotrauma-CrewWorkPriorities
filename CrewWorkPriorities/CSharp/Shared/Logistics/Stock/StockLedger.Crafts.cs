@@ -101,9 +101,11 @@ namespace CrewWorkPriorities
                 points: row.Value, uses: UsesOf(recipe));
             cj.Job.Offer = new WorkOffer(cj.Key, cj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
                 siteHull: fab.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            if (!BoardJobs.Publish(cj.Job)) { return false; }
+            // 2.23.1: heard first (as the moves): Publish asks CraftWanted, which asks heardCrafts; no craft was ever published at sea.
             heardCrafts.Add(id);
-            return true;
+            if (BoardJobs.Publish(cj.Job)) { return true; }
+            heardCrafts.Remove(id);
+            return false;
         }
 
         /// <summary>The materials a run uses (StockUse, up to two: the recipe's first two ingredients, as Material stocks).</summary>

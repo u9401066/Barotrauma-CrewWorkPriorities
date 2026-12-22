@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
             public readonly bool Cross;
             /// <summary>Has, Count, Explain and Judge count one over the dock (<see cref="Cross"/> and fetched by name).</summary>
             public readonly bool CountCross;
+            /// <summary>2.23.1: a rescue's item fetched as that very item may come out of a machine's output (12-22: the implants lay finished in the fabricator, "成品槽", and no surgeon could be given them).</summary>
+            public readonly bool FromOutput;
             /// <summary>A life-critical patient: next to a source of harm is a last resort (2.22.10.1's RescueGate.LastResort).</summary>
             public readonly bool LastResort;
             /// <summary>The ownership boundary's need.</summary>
@@ -60,6 +62,7 @@ namespace CrewWorkPriorities
                 Sided = sided;
                 Cross = cross;
                 CountCross = cross && byName;
+                FromOutput = byName && need == DrawNeed.Rescue;
                 LastResort = lastResort;
                 Need = need;
                 Reserve = reserve;
@@ -135,7 +138,7 @@ namespace CrewWorkPriorities
                 banned: ItemBans.Banned(item.Prefab),
                 heldByOther: held,
                 carried: carried,
-                machineOutput: free && Fabrication.NotForTaking(item),
+                machineOutput: free && Fabrication.NotForTaking(item) && !(f.FromOutput && Fabrication.InOutput(item)),
                 nearHazard: free && Hazards.Unsafe(item),
                 hazardAllowed: hazardOk,
                 claimedByOther: free && claims && ClaimedByOther(item, f.Key),

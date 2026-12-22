@@ -97,19 +97,27 @@ namespace CrewWorkPriorities
         /// Prefix of vanilla's AIController.TakeItem: a managed bot about to equip <paramref name="item"/> (into the hands, or
         /// worn) whose slot holds something vanilla can't move to a free backpack slot. That thing goes into a bag now, or a
         /// loose thing from the backpack slots does to make room; otherwise vanilla goes on as it would (drops it, or gives up).
+        /// 2.23.1 (<see cref="Surgery.BeforeTake"/>): a surgeon's take that would drop one of the operation's tools for another
+        /// is refused (false: vanilla's body is skipped, the take failed).
         /// </summary>
-        public static void TakeItemPrefix(AIController __instance, Item item, CharacterInventory targetInventory, bool equip, bool wear, bool allowSwapping)
+        public static bool TakeItemPrefix(AIController __instance, Item item, CharacterInventory targetInventory, bool equip, bool wear, bool allowSwapping, ref bool __result)
         {
             try
             {
-                if (!Settings.Free || !equip || item == null || item.Removed || targetInventory == null || !Config.Enabled || !Config.IsAuthority) { return; }
-                // Already in one of its slots and allowed to swap: the old one takes its place (an outfit change of carried clothes).
-                if (allowSwapping && item.ParentInventory == targetInventory) { return; }
+                if (item == null || item.Removed || targetInventory == null || !Config.Enabled || !Config.IsAuthority) { return true; }
                 var bot = __instance?.Character;
-                if (bot == null || targetInventory.Owner != bot || bot.LockHands || !Config.IsManagedBot(bot)) { return; }
+                if (bot == null || targetInventory.Owner != bot || !Config.IsManagedBot(bot)) { return true; }
+                if (!Surgery.BeforeTake(bot, item, targetInventory))
+                {
+                    __result = false;
+                    return false;
+                }
+                if (!Settings.Free || !equip || bot.LockHands) { return true; }
+                // Already in one of its slots and allowed to swap: the old one takes its place (an outfit change of carried clothes).
+                if (allowSwapping && item.ParentInventory == targetInventory) { return true; }
                 // The same component vanilla picks (TakeItem): worn as clothing, or held.
                 Pickable pickable = wear ? (Pickable)item.GetComponent<Wearable>() ?? item.GetComponent<Pickable>() : item.GetComponent<Holdable>();
-                if (pickable == null) { return; }
+                if (pickable == null) { return true; }
                 foreach (var allowed in pickable.AllowedSlots)
                 {
                     if (allowed.HasFlag(InvSlotType.Any)) { continue; }
@@ -128,6 +136,7 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error("CarryLedger.TakeItem", e); }
+            return true;
         }
 
         /// <summary>
