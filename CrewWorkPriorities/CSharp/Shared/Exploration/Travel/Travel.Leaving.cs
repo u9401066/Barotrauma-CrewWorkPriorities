@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, NoExit> noExits = new Dictionary<Character, NoExit>();
         /// <summary>The second failure is said with its reason; from then on each wait is twice the last one, up to this.</summary>
         private const int NoExitSay = 2;
-        private const double NoExitLongest = 160.0;
+        private const double NoExitLongest = 80.0;
         /// <summary>This far from where it failed (px) it is another try.</summary>
         private const float NoExitMoved = 400f;
 

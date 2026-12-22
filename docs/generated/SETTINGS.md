@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation). **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句。功能開關關掉＝原版。
 
-743 keys: Feature 301, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
+745 keys: Feature 303, Ops 16, Value 378, Restore 48; 48 kept restore switches, 99 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -234,6 +234,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Doorways closebehind>` | Feature | true |  | now / 立即 | Close behind | 隨手關門 | closebehind：最後通過的人關）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） |
 | `<Doorways delay>` | Value | 20 | 3–600 | now / 立即 | Close after (s) | 開多久去關（秒） |  |
 | `<Doorways priority>` | Value | 45 | 1–? | now / 立即 | Priority | 優先度 |  |
+| `<Doorways idlespread>` | Feature | true |  | now / 立即 | Spread idle crew | 閒著的人分散開 | idlespread（2.23.1）：閒著的 bot 選房間時，已經有人閒著的房間、掌舵室、反應爐室、砲塔操作室和有梯子的窄通道機會變小 |
 | `<SelfRescue enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 卡住自救：反覆卡住時改走別條路、用電漿切割器切開門（艙外可切船殼）進去、或無線電求救 |
 | `<SelfRescue cutdoors>` | Feature | true |  | now / 立即 | Cut doors | 切門 |  |
 | `<SelfRescue cutwalls>` | Feature | true |  | now / 立即 | Cut walls outside | 切船殼 |  |
@@ -241,6 +242,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<SelfRescue blockseconds>` | Value | 90 | 0–600 | now / 立即 | Block seconds | 擋住幾秒 |  |
 | `<SelfRescue clearitems>` | Feature | true |  | now / 立即 | Clear items | 清走雜物 |  |
 | `<SelfRescue nudge>` | Feature | true |  | now / 立即 | Nudge | 推一下 |  |
+| `<SelfRescue routes>` | Feature | true |  | now / 立即 | Remember bad stretches | 記住容易卡的路段 | routes（2.23.1）：自己船上的路線記憶，跨回合。 |
 | `<Swimming enabled>` | Feature | true |  | now / 立即 | Enabled | 啟用 | 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換） |
 
 ## Medical / 醫療

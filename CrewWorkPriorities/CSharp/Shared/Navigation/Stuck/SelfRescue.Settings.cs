@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
             public static bool ClearItems = true;
             /// <summary>Last resort for a spot that keeps catching bots: put the bot on the next path node when it's close and no wall is between.</summary>
             public static bool Nudge = true;
+            /// <summary>2.23.1: stretches of our own sub that keep catching bots are remembered over rounds and cost more; cwp_route blocks and links them.</summary>
+            public static bool Routes = true;
 
             public static void Load(SectionReader r)
             {
@@ -28,6 +30,7 @@ namespace CrewWorkPriorities
                 BlockSeconds = r.Float("blockseconds", 90f, 0f, 600f);
                 ClearItems = r.Bool("clearitems", true);
                 Nudge = r.Bool("nudge", true);
+                Routes = r.Bool("routes", true);
             }
         }
     }

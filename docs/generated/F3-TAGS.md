@@ -158,7 +158,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 查看]` |  | `Duties/Investigation/Investigation.Board.cs`, `Duties/Investigation/Investigation.cs` |
 | `[CWP 自救]` |  | `Navigation/Stuck/AIObjectiveBreach.cs`, `Navigation/Stuck/SelfRescue.cs` |
 | `[CWP 艙門]` |  | `Navigation/Doorways/Doorways.Closing.cs`, `Navigation/Doorways/Doorways.Courtesy.cs`, `Navigation/Doorways/Doorways.Patrol.cs`, `Navigation/Doorways/Doorways.PatrolBoard.cs` |
-| `[CWP 路網]` |  | `Exploration/Routes/RouteMend.OffIsland.cs`, `Exploration/Routes/RouteMend.cs`, `Exploration/Travel/Travel.Leaving.cs` |
+| `[CWP 路網]` |  | `Exploration/Routes/RouteMend.OffIsland.cs`, `Exploration/Routes/RouteMend.cs`, `Exploration/Travel/Travel.Leaving.cs`, `Navigation/Idling/IdleRooms.cs` and 3 more |
 | `[CWP 陪同]` |  | `Escort/Order/Escort.cs` |
 
 ## Comms

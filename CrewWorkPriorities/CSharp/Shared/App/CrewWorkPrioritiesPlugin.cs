@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.config", "cwp.config", (object[] args) => ConfigConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.items", "cwp.items", (object[] args) => ItemLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.med", "cwp.med", (object[] args) => MedStock.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            // 2.23.1: our own sub's routes, read and changed in play.
+            LuaCsSetup.Instance.Hook.Add("cwp.route", "cwp.route", (object[] args) => RouteBook.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
                 args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender ? PlayerRequests.Chat(text, sender) : null);
             // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
@@ -86,6 +88,8 @@ namespace CrewWorkPriorities
                 // 2.23.1: the sites' waypoints as the level made them, after the report has read the counts.
                 try { RouteMend.RoundEnding(); }
                 catch (System.Exception e) { ModLog.Error("路網還原", e); }
+                try { RouteBook.RoundEnding(); }
+                catch (System.Exception e) { ModLog.Error("路線記憶", e); }
                 // 2.22.7 recheck 2 (r2a-4): the round's length for the executor's placing baseline, taken at the end.
                 Executor.Trips.RoundEnded();
                 // 2.22.7 (C0, SPEC-2.22.7 §3.5): the trip's line and the rates, after the round's report (host only; K1).

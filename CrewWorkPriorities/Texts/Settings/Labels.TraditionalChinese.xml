@@ -970,6 +970,8 @@
   <cwp.setting.doorways.closebehind.desc>最後通過的人關門。</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>開多久去關（秒）</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>優先度</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>閒著的人分散開</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>閒著的 bot 選人少的房間，不站在門口和梯子上。</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>啟用</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>你離開駕駛台（船還在動）時，自動駕駛待命並派人掌舵。</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>優先度</cwp.setting.helm.priority>
@@ -996,6 +998,8 @@
   <cwp.setting.selfrescue.clearitems.desc>擋路的東西搬走。</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>推一下</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>最後手段：靠近時把 bot 放到下一個路徑點。</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>記住容易卡的路段</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>自己船上常卡住 bot 的路段跨回合記得，多算路程；cwp_route 可以改。船的檔案不會被改。</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>啟用</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>bot 游泳抄捷徑、弧線過彎，不在游泳和走路間切換。</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>啟用</cwp.setting.teamwork.enabled>

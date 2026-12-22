@@ -115,7 +115,11 @@ namespace CrewWorkPriorities
             Unstuck.Register(),
             // 2.22.0.2: an outside edge Unstuck gave up on is avoided by everyone's paths for a while.
             OutsideEdges.Register(),
+            // 2.23.1: our own sub's stretches that keep catching bots, over rounds, and the player's changes (cwp_route).
+            RouteBook.Register(),
             Doorways.Register(),
+            // 2.23.1: where idle bots stand.
+            IdleRooms.Register(),
             // 2.20.6: nothing stored across the sub and our station (its guard runs ahead of storage's by patch priority).
             Ownership.Register(),
             Storage.Register(),

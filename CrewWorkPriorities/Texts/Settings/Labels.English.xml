@@ -970,6 +970,8 @@
   <cwp.setting.doorways.closebehind.desc>The last bot through closes it.</cwp.setting.doorways.closebehind.desc>
   <cwp.setting.doorways.delay>Close after (s)</cwp.setting.doorways.delay>
   <cwp.setting.doorways.priority>Priority</cwp.setting.doorways.priority>
+  <cwp.setting.doorways.idlespread>Spread idle crew</cwp.setting.doorways.idlespread>
+  <cwp.setting.doorways.idlespread.desc>Idle bots pick rooms with fewer idle crewmates, and don't stand in doorways or on ladders.</cwp.setting.doorways.idlespread.desc>
   <cwp.setting.helm.enabled>Enabled</cwp.setting.helm.enabled>
   <cwp.setting.helm.enabled.desc>When you leave the helm while moving, the autopilot holds and a bot takes the helm.</cwp.setting.helm.enabled.desc>
   <cwp.setting.helm.priority>Priority</cwp.setting.helm.priority>
@@ -996,6 +998,8 @@
   <cwp.setting.selfrescue.clearitems.desc>Something lying in the way is carried off.</cwp.setting.selfrescue.clearitems.desc>
   <cwp.setting.selfrescue.nudge>Nudge</cwp.setting.selfrescue.nudge>
   <cwp.setting.selfrescue.nudge.desc>Last resort: put the bot on the next path node when close.</cwp.setting.selfrescue.nudge.desc>
+  <cwp.setting.selfrescue.routes>Remember bad stretches</cwp.setting.selfrescue.routes>
+  <cwp.setting.selfrescue.routes.desc>Stretches of your sub that keep catching bots cost more, over rounds; cwp_route changes them. Your sub file is never changed.</cwp.setting.selfrescue.routes.desc>
   <cwp.setting.swimming.enabled>Enabled</cwp.setting.swimming.enabled>
   <cwp.setting.swimming.enabled.desc>Bots swim with shortcuts and curves, without switching back and forth.</cwp.setting.swimming.enabled.desc>
   <cwp.setting.teamwork.enabled>Enabled</cwp.setting.teamwork.enabled>
