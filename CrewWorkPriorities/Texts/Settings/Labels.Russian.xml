@@ -135,6 +135,8 @@
   <cwp.setting.homefixes.requests.desc>На просьбу игрока в чате, например «!bring steel 5», бот приносит предмет.</cwp.setting.homefixes.requests.desc>
   <cwp.setting.homefixes.fabhelp>Подносить материалы к фабрикатору</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>По команде «!need» или когда рецепт выбран и ждет у фабрикатора, бот приносит то, чего не хватает.</cwp.setting.homefixes.fabhelp.desc>
+  <cwp.setting.homefixes.fabwhole>Только полный рецепт</cwp.setting.homefixes.fabwhole>
+  <cwp.setting.homefixes.fabwhole.desc>Если на борту не хватает материалов для выбранного рецепта, экипаж только говорит, чего нет и продается ли это в здешнем магазине. По команде «!need» приносят то, что есть. Выкл.: всегда приносят то, что есть.</cwp.setting.homefixes.fabwhole.desc>
   <cwp.setting.homefixes.widthfold>Понимать полноширинные команды чата</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>Команды чата сами превращают полноширинные буквы, цифры и знаки (так пишут в азиатских раскладках) в обычные: выделенный сервер пропускает это преобразование. Выкл.: ванильное поведение (без преобразования: выделенный сервер не понимает полноширинных команд).</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>Приоритет доставки</cwp.setting.homefixes.deliverpriority>

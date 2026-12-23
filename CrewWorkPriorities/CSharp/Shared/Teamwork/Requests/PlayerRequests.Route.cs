@@ -26,8 +26,10 @@ namespace CrewWorkPriorities
                 int inFlight = LoadsOf(r).Where(l => l.Part == part).Sum(l => l.Count);
                 int need = part.Want - part.Delivered - inFlight;
                 if (need <= 0) { continue; }
-                var sources = Sources(part, r.Player);
-                if (sources.Count < need) { Short(r, part, sources.Count, inFlight); }
+                var locked = new List<Item>();
+                var hands = Hands();
+                var sources = Sources(part.Prefab, part.Takes, r.Player, locked);
+                if (sources.Count < need) { Short(r, part, sources.Count, inFlight, locked); }
                 int take = Math.Min(need, sources.Count);
                 int at = 0;
                 while (at < take)
@@ -45,7 +47,7 @@ namespace CrewWorkPriorities
                         Key = new WorkKey(WorkKind.Deliver, r.Serial * LoadSlots + slot, (int)r.Task),
                         BothHands = both,
                     };
-                    for (int n = 0; n < cap && at < take; n++) { load.Items.Add(sources[at++]); }
+                    for (int n = 0; n < cap && at < take && (n == 0 || SameKeys(sources[at - 1], sources[at], hands)); n++) { load.Items.Add(sources[at++]); }
                     load.Place = PlaceOfLoad(load);
                     load.Job = JobOf(load);
                     loads.Add(load);
@@ -55,10 +57,12 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Fewer stacks than wanted: none at all is "nothing here" (with the craft or shop hint); some while an earlier request
-        /// holds the rest is "只剩 N 個，先給了 X"; otherwise "只找到 N 個". The part then wants only what it can get.
+        /// Fewer stacks than wanted. None at all: an earlier request has them, they are locked away from all of us
+        /// (<paramref name="locked"/>), they lie where nobody got at them, or there is "nothing here" (with the craft or shop hint).
+        /// Some while an earlier request holds the rest is "只剩 N 個，先給了 X"; otherwise "只找到 N 個". The part then wants only
+        /// what it can get.
         /// </summary>
-        private static void Short(Request r, Part part, int found, int inFlight)
+        private static void Short(Request r, Part part, int found, int inFlight, List<Item> locked)
         {
             // A "!做" order's output still in a running machine: wait for it (the request expires like any other).
             if (r.Order != null) { return; }
@@ -66,7 +70,9 @@ namespace CrewWorkPriorities
             var other = loads.Where(l => !l.Finished && l.Request != r && l.Part.Prefab == part.Prefab).Select(l => l.Request).OrderBy(q => q.AskedAt).ThenBy(q => q.Serial).FirstOrDefault();
             if (found == 0 && inFlight == 0 && part.Delivered == 0)
             {
-                if (other != null) { SayTo(r, null, "request.scarce", "只剩 [n] 個，先給了 [other]。", ("n", "0"), ("other", other.Player?.Name ?? "")); }
+                if (other != null) { SayTo(r, null, "request.taken", "[item]都先給[other]了。", ("item", part.Name), ("other", other.Player?.Name ?? "")); }
+                else if (locked.Count > 0) { SayTo(r, null, "request.locked", "[item]鎖在[container]裡，我們沒有人打得開。", ("item", part.Name), ("container", LockedIn(locked[0]))); }
+                else if (part.Skip.Any(Lies)) { SayTo(r, null, "request.noreach", "[item]還在，但我們拿不到。", ("item", part.Name)); }
                 else { SayTo(r, null, NoneId(), NoneText(), ("item", part.Name)); Hint(r, part.Prefab); }
             }
             else if (other != null) { SayTo(r, null, "request.scarce", "只剩 [n] 個，先給了 [other]。", ("n", (found + inFlight + part.Delivered).ToString()), ("other", other.Player?.Name ?? "")); }
@@ -81,11 +87,24 @@ namespace CrewWorkPriorities
         /// <summary>The "nothing here" line's Traditional Chinese text.</summary>
         private static string NoneText() => TakeGate.AtHome ? "船上和哨站都沒有 [item]。" : "船上沒有 [item]。";
 
-        /// <summary>After "nothing here": the craft command when a recipe exists, else "the station sells it" when its store lists it.</summary>
+        /// <summary>After "nothing here": that the store here sells it, else the craft command when the crew could make it now.</summary>
         private static void Hint(Request r, ItemPrefab prefab)
         {
-            if (prefab.FabricationRecipes.Count > 0) { Tell(r, Lines.Get("request.craft", "可以做：!做 [item]", ("item", prefab.Name.Value))); }
-            else if (GameMain.GameSession?.Map?.CurrentLocation is Location here && prefab.CanBeBoughtFrom(here)) { Tell(r, Lines.Get("request.store", "站點有賣 [item]。", ("item", prefab.Name.Value))); }
+            if (SoldHere(prefab, 1)) { Tell(r, Lines.Get("request.store", "站點有賣 [item]。", ("item", prefab.Name.Value))); }
+            else if (CanMake(prefab, r.Player)) { Tell(r, Lines.Get("request.craft", "可以做：!做 [item]", ("item", prefab.Name.Value))); }
+        }
+
+        /// <summary>A store of the outpost we are docked at sells us this many now (vanilla's store menu's own tests).</summary>
+        private static bool SoldHere(ItemPrefab prefab, int count) =>
+            WorldState.Docked && WorldState.AtOutpost && Compat.BuyOffer(prefab, out _, out _, out int left) && left >= count;
+
+        /// <summary>"!做" would do it now: a stay at home, a fabricator of ours for the recipe, and all it needs aboard (nothing out of the player's own pockets).</summary>
+        private static bool CanMake(ItemPrefab prefab, Character player)
+        {
+            if (!Fixes.HomeCraft.On || HomeLoop.Mode != HomeMode.Docked || Speaker(player) is not Character bot) { return false; }
+            var fabs = StockTargets.OurFabs();
+            return prefab.FabricationRecipes.Values.Any(recipe =>
+                Fabrication.Makers(fabs, recipe, bot).Count > 0 && Whole(Lacks(recipe, new List<Item>(), player)));
         }
 
         /// <summary>The prefab scan's candidates with the snapshot off (reused: read before the next call).</summary>
@@ -103,20 +122,35 @@ namespace CrewWorkPriorities
             return prefabScratch;
         }
 
-        /// <summary>The stacks a bot may bring the player now, the good ones first, then the nearest.</summary>
-        private static List<Item> Sources(Part part, Character player)
+        /// <summary>
+        /// The stacks of one kind a bot may bring the player now (those that fit): the good ones first, then those at least half of
+        /// the crew can get at, then the nearest. What nobody at home can open is left out (into <paramref name="locked"/>).
+        /// </summary>
+        private static List<Item> Sources(ItemPrefab prefab, Func<Item, bool> fits, Character player, List<Item> locked = null)
         {
-            var prefab = part.Prefab;
-            var found = new List<(Item Item, bool Worse, float Seconds)>();
+            var found = new List<(Item Item, bool Worse, bool Few, float Seconds)>();
+            var hands = Hands();
+            // The stacks of one container share its lock and the way to it.
+            var boxes = new Dictionary<Item, (int Openers, float Seconds)>();
             // 2.22.4 (K1, cut item 3): the snapshot's own list of the prefab (the same items the index's candidates kept).
             var pool = OfPrefab(prefab);
             foreach (var item in pool)
             {
                 if (item.Prefab != prefab || item.Removed || Reserved(item) || !SourceOk(item, player)) { continue; }
-                if (part.Fits != null && !part.Fits(item)) { continue; }
-                found.Add((item, item.ConditionPercentage < GoodCondition, HullChart.Seconds(item.WorldPosition, player.WorldPosition, false)));
+                if (fits != null && !fits(item)) { continue; }
+                if (item.Container == null || !boxes.TryGetValue(item.Container, out var at))
+                {
+                    at = (Openers(item, hands), HullChart.Seconds(item.WorldPosition, player.WorldPosition, false));
+                    if (item.Container != null) { boxes[item.Container] = at; }
+                }
+                if (at.Openers == 0 && hands.Count > 0)
+                {
+                    if (item.Container != null) { locked?.Add(item); }
+                    continue;
+                }
+                found.Add((item, item.ConditionPercentage < GoodCondition, at.Openers * 2 < hands.Count, at.Seconds));
             }
-            return found.OrderBy(f => f.Worse).ThenBy(f => f.Seconds).Select(f => f.Item).ToList();
+            return found.OrderBy(f => f.Worse).ThenBy(f => f.Few).ThenBy(f => f.Seconds).Select(f => f.Item).ToList();
         }
 
         /// <summary>
@@ -199,10 +233,10 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>A bot's seconds for the load: to the stacks, then to the player (+60 for everyone but the bot the player named; +infinity without the hands for it).</summary>
+        /// <summary>A bot's seconds for the load: to the stacks, then to the player (+60 for everyone but the bot the player named; +infinity without the hands for it, or a key to where it lies).</summary>
         private static float CostOf(Load load, Character bot)
         {
-            if (load.Finished || bot == null || (load.BothHands && bot.LockHands)) { return float.PositiveInfinity; }
+            if (load.Finished || bot == null || (load.BothHands && bot.LockHands) || LockedFor(load, bot)) { return float.PositiveInfinity; }
             var first = load.Items.FirstOrDefault(i => !i.Removed);
             var player = load.Request.Player;
             if (first == null || player == null) { return float.PositiveInfinity; }
@@ -217,6 +251,8 @@ namespace CrewWorkPriorities
         {
             var r = load.Request;
             if (load.Finished || r.Closed || !Here(r.Player) || (bot?.AIController as HumanAIController)?.ObjectiveManager is not AIObjectiveManager manager) { return null; }
+            // 2.26.0 (F4): the last run's result is read within the second (Track): what it missed or took back must not be fetched once more before that.
+            if (load.Objective is AIObjectiveDeliver last && last.Finished && (last.Missed.Count > 0 || last.WentBack)) { return null; }
             if (load.Objective != null && !load.Objective.Finished && load.Bot == bot) { return load.Objective; }
             var player = r.Player;
             var objective = new AIObjectiveDeliver(bot, manager, load.Items, player, r.Task == HomeTask.FabHelp ? r.Fabricator : null,
@@ -231,7 +267,7 @@ namespace CrewWorkPriorities
             {
                 r.GrantSaid = true;
                 string dip = r.Dips ? Lines.Get("request.dip", "（這是出港要用的，之後會補）") : "";
-                if (r.Task == HomeTask.FabHelp) { SayTo(r, bot, "request.fabgo", "我去拿 [lack]。", ("lack", r.Words)); }
+                if (r.Task == HomeTask.FabHelp) { SayTo(r, bot, "request.fabgo", "我去拿 [lack]。", ("lack", r.Spoken)); }
                 else { SayText(r, bot, Lines.Get("request.ok", "[player]，[item] ×[n] 我去拿，馬上送到。", ("player", player.Name), ("item", load.Part.Name), ("n", load.Part.Want.ToString())) + dip); }
             }
             return objective;
@@ -277,8 +313,18 @@ namespace CrewWorkPriorities
                 Close(r, $"{o.Failure}，放回去");
                 return;
             }
-            if (o.Lost > 0 && o.Given + o.HadAlready < load.Count)
+            if (o.WentBack && o.Given + o.HadAlready == 0)
             {
+                // Nowhere to put it back (it lay on the floor, or its cabinet is full or gone): the tidying has it now. Planned again,
+                // the next bot would take the next stack to the same end, and so on.
+                r.Reasoned = true;
+                SayTo(r, load.Bot, "request.undelivered", "[item]送不過去（[why]），需要的話再叫一次。", ("item", part.Name), ("why", o.Failure));
+                Close(r, o.Failure);
+                return;
+            }
+            if (o.Missed.Count > 0 && o.Given + o.HadAlready < load.Count)
+            {
+                part.Skip.UnionWith(o.Missed);
                 if (part.Replans < 1)
                 {
                     part.Replans++;
@@ -287,7 +333,8 @@ namespace CrewWorkPriorities
                 else
                 {
                     part.Want = part.Delivered + LoadsOf(r).Where(l => l.Part == part).Sum(l => l.Count);
-                    SayTo(r, load.Bot, "request.gone", "[item] 不見了。", ("item", part.Name));
+                    if (o.Missed.Any(Lies)) { SayTo(r, load.Bot, "request.noreach", "[item]還在，但我們拿不到。", ("item", part.Name)); }
+                    else { SayTo(r, load.Bot, "request.gone", "[item] 不見了。", ("item", part.Name)); }
                     r.Reasoned = true;
                 }
             }

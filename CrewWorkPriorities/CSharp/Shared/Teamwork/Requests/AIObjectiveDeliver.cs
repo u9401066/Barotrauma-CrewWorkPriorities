@@ -3,7 +3,6 @@
 // machine the player has open, the feet), or put it back when the player can't be reached for a minute.
 using Barotrauma;
 using Barotrauma.Items.Components;
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
@@ -28,9 +27,9 @@ namespace CrewWorkPriorities
     /// walk never goes outside. A player outside or out of reach is waited for <see cref="WaitFor"/> seconds, then the load
     /// goes back where it came from. The results stay on the objective for the request book to read.
     /// </summary>
-    internal sealed class AIObjectiveDeliver : AIObjective
+    internal sealed partial class AIObjectiveDeliver : AIObjective, ICarryRun
     {
-        /// <summary>Within this distance (px) the bot hands over.</summary>
+        /// <summary>Within this distance (px) the bot hands over to a person (<see cref="Near"/>).</summary>
         private const float HandRange = 130f;
         /// <summary>Seconds a player out of reach is waited for before the load goes back.</summary>
         private const double WaitFor = 60.0;
@@ -52,8 +51,8 @@ namespace CrewWorkPriorities
         public readonly Item Machine;
         /// <summary>How many were handed over (or found already with the player).</summary>
         public int Given { get; private set; }
-        /// <summary>How many went missing (taken by someone else, gone, or refused by the take gate at pick-up).</summary>
-        public int Lost { get; private set; }
+        /// <summary>The stacks that weren't had: taken by someone else, gone, refused by the take gate at pick-up, or given up on where they lie.</summary>
+        public readonly List<Item> Missed = new List<Item>();
         /// <summary>How many the player already had before the bot came (picked up by the player first).</summary>
         public int HadAlready { get; private set; }
         /// <summary>Where the last stack went.</summary>
@@ -62,6 +61,12 @@ namespace CrewWorkPriorities
         public Item IntoMachine { get; private set; }
         /// <summary>The container the load went back into (the player out of reach); null: none.</summary>
         public Item ReturnedTo { get; private set; }
+        /// <summary>It was given up on the way and went back (<see cref="ReturnedTo"/>: into a container again; null: nothing was, or it had none).</summary>
+        internal bool WentBack => returning;
+        /// <summary>Stacks on the bot now.</summary>
+        internal int Holding => carried.Count;
+        /// <summary>Seconds on the way with everything in hand (not while the player is out of reach): a hand-over that never comes shows here.</summary>
+        internal double HeldFor { get; private set; }
         /// <summary>Done one way or the other (the book reads the results).</summary>
         public bool Finished { get; private set; }
         /// <summary>Why it stopped early ("" while going or after a delivery).</summary>
@@ -75,13 +80,13 @@ namespace CrewWorkPriorities
         private readonly List<Item> pending;
         /// <summary>Stacks on the bot for this load.</summary>
         private readonly List<Item> carried = new List<Item>();
-        /// <summary>Where each stack lay before it was taken (its container), for putting it back.</summary>
-        private readonly Dictionary<Item, Item> origins = new Dictionary<Item, Item>();
+        /// <summary>Where each stack lay before it was taken (null: loose), for putting it back.</summary>
+        private readonly Dictionary<Item, Inventory> origins = new Dictionary<Item, Inventory>();
         /// <summary>The fetch under way.</summary>
         private AIObjectiveGetItem get;
         /// <summary>The walk under way.</summary>
         private AIObjectiveGoTo goTo;
-        /// <summary>Seconds the bot has acted on it (Act's delta time: not while parked, pre-empted or behind another objective).</summary>
+        /// <summary>Seconds the bot has worked on it, its fetches and walks included (<see cref="Update"/>: not while parked, pre-empted or behind another objective).</summary>
         private double acted;
         /// <summary>Since when the player has been out of reach (NaN: reachable).</summary>
         private double waitSince = double.NaN;
@@ -136,12 +141,6 @@ namespace CrewWorkPriorities
                 PutBack();
                 return;
             }
-            acted += deltaTime;
-            if (acted > GiveUpAfter)
-            {
-                StartReturn("太久了");
-                return;
-            }
             if (pending.Count > 0)
             {
                 Fetch();
@@ -177,7 +176,7 @@ namespace CrewWorkPriorities
                 if (root == character) { continue; }
                 if (item.Removed || root is Character)
                 {
-                    if (root == Recipient) { HadAlready++; } else { Lost++; }
+                    if (root == Recipient) { HadAlready++; } else { Missed.Add(item); }
                     pending.RemoveAt(i);
                 }
             }
@@ -185,7 +184,7 @@ namespace CrewWorkPriorities
             {
                 var item = carried[i];
                 if (!item.Removed && item.GetRootInventoryOwner() == character) { continue; }
-                if (!item.Removed && item.GetRootInventoryOwner() == Recipient) { HadAlready++; } else { Lost++; }
+                if (!item.Removed && item.GetRootInventoryOwner() == Recipient) { HadAlready++; } else { Missed.Add(item); }
                 carried.RemoveAt(i);
             }
         }
@@ -207,10 +206,10 @@ namespace CrewWorkPriorities
                 if (!mayTake(next))
                 {
                     pending.RemoveAt(0);
-                    Lost++;
+                    Missed.Add(next);
                     return;
                 }
-                origins[next] = next.Container;
+                origins[next] = next.ParentInventory;
             }
             TryAddSubObjective(ref get,
                 () => new AIObjectiveGetItem(character, next, objectiveManager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false },
@@ -218,7 +217,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref get);
-                    if (pending.Remove(next)) { Lost++; }
+                    if (pending.Remove(next)) { Missed.Add(next); }
                 });
         }
 
@@ -238,7 +237,7 @@ namespace CrewWorkPriorities
             if (outside || now < nextWalk)
             {
                 if (double.IsNaN(waitSince)) { waitSince = now; }
-                if (now - waitSince > WaitFor) { StartReturn("玩家走遠了"); }
+                if (now - waitSince > WaitFor) { StartReturn(outside ? "玩家走遠了" : "走不到玩家那裡"); }
                 return;
             }
             TryAddSubObjective(ref goTo,
@@ -249,28 +248,11 @@ namespace CrewWorkPriorities
                     SpeakIfFails = false,
                     DebugLogWhenFails = false,
                 },
-                onCompleted: () =>
-                {
-                    RemoveSubObjective(ref goTo);
-                    // A walk that got there clears an earlier failed one: only a run of failures for WaitFor sends the load back.
-                    waitSince = double.NaN;
-                },
-                onAbandon: () =>
-                {
-                    RemoveSubObjective(ref goTo);
-                    nextWalk = GameClock.Now + RetryWalk;
-                    if (double.IsNaN(waitSince)) { waitSince = GameClock.Now; }
-                });
+                // A walk that got there clears an earlier failed one: only a run of failures for WaitFor sends the load back.
+                onCompleted: () => Arrived(target),
+                onAbandon: WalkFailed);
             if (!double.IsNaN(waitSince) && now - waitSince > WaitFor) { StartReturn("走不到玩家那裡"); }
         }
-
-        /// <summary>The fabricator being helped is the place to go: it is still there and idle, and the player is at it or near it.</summary>
-        private bool UseMachine() => Machine != null && !Machine.Removed && IdleInput(Machine) != null &&
-            Vector2.DistanceSquared(Machine.WorldPosition, Recipient.WorldPosition) < 4f * HandRange * HandRange;
-
-        /// <summary>Within hand-over reach of the target (same sub or connected).</summary>
-        private bool Near(ISpatialEntity target) =>
-            target != null && Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) < HandRange * HandRange;
 
         /// <summary>Puts every carried stack where it helps, then finishes.</summary>
         private void HandOver()
@@ -290,10 +272,10 @@ namespace CrewWorkPriorities
             if (carried.Count == 0 && pending.Count == 0) { Finish(""); }
         }
 
-        /// <summary>One stack: the helped fabricator's input, the inventory, an idle machine the player has open, the feet.</summary>
+        /// <summary>One stack: the helped fabricator's input (while that is the place to go: never from beside a player who walked off), the inventory, an idle machine the player has open, the feet.</summary>
         private DeliverWhere Put(Item item)
         {
-            if (Machine != null && IdleInput(Machine) is ItemContainer help && help.Inventory.TryPutItem(item, character))
+            if (UseMachine() && IdleInput(Machine).Inventory.TryPutItem(item, character))
             {
                 IntoMachine = Machine;
                 return DeliverWhere.Input;
@@ -310,58 +292,6 @@ namespace CrewWorkPriorities
             }
             item.Drop(character);
             return DeliverWhere.Feet;
-        }
-
-        /// <summary>The input of a fabricator or deconstructor that isn't running (null: not one, or busy).</summary>
-        internal static ItemContainer IdleInput(Item machine)
-        {
-            if (machine?.GetComponent<Fabricator>() is Fabricator fab) { return fab.IsActive || fab.InputContainer?.Inventory == null || fab.InputContainer.Inventory.Locked ? null : fab.InputContainer; }
-            if (machine?.GetComponent<Deconstructor>() is Deconstructor de) { return de.IsActive || de.InputContainer?.Inventory == null || de.InputContainer.Inventory.Locked ? null : de.InputContainer; }
-            return null;
-        }
-
-        /// <summary>The player can't be reached: carry the load back where it came from.</summary>
-        private void StartReturn(string why)
-        {
-            RemoveSubObjective(ref goTo);
-            RemoveSubObjective(ref get);
-            pending.Clear();
-            Failure = why;
-            returning = true;
-            if (carried.Count == 0) { Finish(why); }
-        }
-
-        /// <summary>Walks to the first carried stack's old container and puts what fits back; what doesn't goes with the ledger's tidying.</summary>
-        private void PutBack()
-        {
-            var home = carried.Count > 0 && origins.TryGetValue(carried[0], out var o) && o != null && !o.Removed && o.OwnInventory != null ? o : null;
-            if (home == null)
-            {
-                Finish(Failure);
-                return;
-            }
-            if (!Near(home))
-            {
-                TryAddSubObjective(ref goTo,
-                    () => new AIObjectiveGoTo(home, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f,
-                        minimumCloseEnoughDistance: HandRange * 0.6f) { AllowGoingOutside = false, SpeakIfFails = false, DebugLogWhenFails = false },
-                    onCompleted: () => RemoveSubObjective(ref goTo),
-                    onAbandon: () =>
-                    {
-                        RemoveSubObjective(ref goTo);
-                        Finish(Failure);
-                    });
-                return;
-            }
-            foreach (var item in carried.ToArray())
-            {
-                if (origins.TryGetValue(item, out var from) && from == home && home.OwnInventory.TryPutItem(item, character))
-                {
-                    carried.Remove(item);
-                    ReturnedTo = home;
-                }
-            }
-            Finish(Failure);
         }
 
         /// <summary>Ends the load: the claims on what is still carried lapse (the ledger's tidying puts it away).</summary>

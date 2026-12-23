@@ -135,6 +135,8 @@
   <cwp.setting.homefixes.requests.desc>玩家在聊天打「!拿 鋼 5」，由 bot 拿過去。</cwp.setting.homefixes.requests.desc>
   <cwp.setting.homefixes.fabhelp>加工台缺料送過去</cwp.setting.homefixes.fabhelp>
   <cwp.setting.homefixes.fabhelp.desc>「!缺」或加工台上缺料的配方：bot 把缺的東西送過去。</cwp.setting.homefixes.fabhelp.desc>
+  <cwp.setting.homefixes.fabwhole>湊不齊就不送</cwp.setting.homefixes.fabwhole>
+  <cwp.setting.homefixes.fabwhole.desc>你選好配方、船上的材料湊不齊時，只說缺什麼、這裡的商店有沒有賣，不先送一部分。打「!缺」照樣有多少送多少。關：有多少送多少。</cwp.setting.homefixes.fabwhole.desc>
   <cwp.setting.homefixes.widthfold>聊天指令全形轉半形</cwp.setting.homefixes.widthfold>
   <cwp.setting.homefixes.widthfold.desc>聊天指令自己把全形字母、數字和標點（！拿 鋼 ５、Brady；拿 鋼）轉成半形：專用伺服器不做一般的轉換。關：原版（不轉換：專用伺服器讀不懂全形指令）。</cwp.setting.homefixes.widthfold.desc>
   <cwp.setting.homefixes.deliverpriority>送東西給玩家的優先度</cwp.setting.homefixes.deliverpriority>

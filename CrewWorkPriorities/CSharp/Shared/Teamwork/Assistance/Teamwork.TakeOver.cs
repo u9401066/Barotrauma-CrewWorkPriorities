@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
                 {
                     if (r.CurrentFixer is not Character fixer || !fixer.IsBot || !fixer.OnOurTeam() || r.CurrentFixerAction != Repairable.FixActions.Repair) { continue; }
                     float mine = r.DegreeOfSuccess(fixer);
-                    if (mine >= GoodEnough) { continue; }
+                    if (mine >= GoodEnough || !StillHelps(item, fixer)) { continue; }
                     string key = $"takeover:{item.ID}";
                     if (Busy(key, now)) { continue; }
                     // Damage control: the reactor only changes hands with its power job; nobody is pulled off a job of theirs.
@@ -49,6 +49,14 @@ namespace CrewWorkPriorities
                 }
             }
         }
+
+        /// <summary>
+        /// 2.26.0 (F5): a better hand at <paramref name="fixer"/>'s repair still changes something: he is at it, and the device is
+        /// below vanilla's repair threshold (above it is an overhaul: done in seconds, and nothing hangs on the skill). On 12-23
+        /// "I know the supercapacitor better, I'll do it" came a second after it was finished, by a bot 29 s away.
+        /// </summary>
+        private static bool StillHelps(Item item, Character fixer) =>
+            !Upkeep.OnlyOverhaul(item) && item.Repairables.Any(r => r.CurrentFixer == fixer && r.CurrentFixerAction == Repairable.FixActions.Repair);
 
         /// <summary>The crew-list label of a take-over (vanilla's repair order).</summary>
         private static readonly Identifier RepairLabel = "repairsystems".ToIdentifier();

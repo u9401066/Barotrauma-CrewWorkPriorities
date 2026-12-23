@@ -1225,6 +1225,7 @@
   協作（<Teamwork>）：一個 bot 看到隊友的困難就去幫，每件事一個幫手（離得近、手上的事沒那麼急的人；被更急的事叫走就換人）：
     takeover 技能接手：隊友在修自己不擅長的設備（成功率 < 60%：很慢，失敗還會觸電或弄壞），有人成功率高 skillgap
              （預設 25 個百分點）以上又有空 → 他去接手（原版同時只能一人修，較差的會自己讓開）；
+             設備還在原版的維修門檻以上（停靠整修之類，幾秒就好，跟技能無關）或已經修好時不接手，也不說（2.26.0）；
     supply   送料：焊破洞的人焊槍燃料剩 25% 以下、身上沒備用；或在水裡工作的人氧氣剩 30% 以下、沒備用瓶
              → 有空的人拿一罐/一瓶送到他手上，他不用跑回櫃子；
     stretcher 傷患後送：有人倒地（含乘客），醫師正在別處治療別人、都在忙、離太遠，或倒的地方會要命（淹水、火、缺氧）
@@ -3563,6 +3564,7 @@
          值班的人在崗位上），有新工作再起來（不說話）；10 分鐘內不再說第二次；
        requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」（中英文、全形半形都行，「!拿鋼5」「x5」「×5」也可以），有空的 bot 拿去給他
          （放進背包，放不下就放進他正在用、沒在跑的加工台，再不行放腳邊）；東西從船上或哨站拿，最近的先；動到出港要用的會說一聲；
+         鎖著的櫃子只派打得開的人去；都打不開時說鎖在哪個櫃子裡，不說「不見了」（2.26.0）；
          指名：「!Brady 拿 鋼」「!拿 鋼 @Brady」「Brady; 拿 鋼」（最後這種原版會說找不到玩家，CWP 收下不顯示）；
          沒有「!」時只有分號前面是我們的 bot 名字才算指令，平常聊天的「好；要先補氧氣」不會被當成指令；
          「!做 X」交給加工排程，做好了由 bot 送過去（動到救命材料、一次最多 5 個、加工台都在忙時回覆裡會說；工作板沒開就放在加工台）、
@@ -3572,6 +3574,8 @@
        fabhelp：玩家站在加工台前打「!缺」（或「!缺 潛水衣」），bot 把那個配方缺的材料拿來、放進加工台（沒在跑時）；
          有裝 CWP 客戶端腳本的玩家選好配方 fabdwell 秒（預設 6）後自動送（同一個配方 5 分鐘一次；伺服器會再核對玩家真的在那台）；
          玩家換了配方或離開加工台，自動送的就撤掉，不會把瀏覽過的配方材料塞給他；
+       fabwhole（2.26.0）：自動送之前先算船上湊不湊得齊（加工台裡、連著的櫃子裡、他身上的都算他已經有的）。湊不齊就沒人出發，只說一次還差什麼，
+         這裡的商店全都有賣時一起說；同一樣東西 5 分鐘內不再說。false＝2.25.2（有多少送多少）。打「!缺」不受影響，照樣有多少送多少；
        playerfirst：bot 不拿玩家手上、玩家正打開的櫃子或機器裡、玩家 playerhold 秒內（預設 120）動過或做好的東西，也不拿居民的
          （居民身上、哨站工作站、圈養區和種植區裡的）；不在家時只管玩家手上和正打開的；
          玩家自己要東西時，只有他自己剛放、剛做好的不受 playerhold 限制，別的玩家剛做好的照樣不拿；
@@ -3672,7 +3676,7 @@
          閒著的 bot 回船去做（最多到兩個人在船上；照玩家命令的、受傷的不叫；出港召回開始後照召回）。
          只叫做得了那裡工作的人（有鑰匙、有技能）；回船 45 秒還沒接到工作，那個房間休息 5 分鐘（人命和船的事不等）。自己的哨站不用這一項（那裡本來就兩邊都做）。
          F3：「[CWP 出港] A 從據點回船做事」。false＝2.23.0（在岸上待到出港召回）。 -->
-  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" keepwatch="true" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationdefence="true" responseorder="true" outposthands="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。

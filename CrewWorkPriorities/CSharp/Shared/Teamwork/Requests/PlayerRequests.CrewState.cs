@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
             public int serial;
             public readonly Dictionary<object, Selection> selections = new Dictionary<object, Selection>();
             public readonly Dictionary<(Character, uint), double> helped = new Dictionary<(Character, uint), double>();
+            public readonly Dictionary<(Character, ItemPrefab), double> lackSaid = new Dictionary<(Character, ItemPrefab), double>();
             public int FabSelReceived;
             public int FabSelRefused;
             public readonly List<Item> prefabScratch = new List<Item>();

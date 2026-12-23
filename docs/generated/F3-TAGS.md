@@ -144,7 +144,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 接線]` | wiring |  | `Logistics/PowerWiring/PowerWiring.Connect.cs`, `Logistics/PowerWiring/PowerWiring.cs` |
 | `[CWP 母港]` | home port |  | `Dev/DevTest.HarborSmoke.cs`, `Logistics/Harbor/Harbor.Stay.cs`, `Logistics/HomeLoop/HomeLoop.Console.cs`, `Logistics/HomeLoop/Household.Say.cs` and 1 more |
 | `[CWP 清潔]` | cleaning |  | `Logistics/Cleaning/Cleaning.cs` |
-| `[CWP 玩家要求]` | player requests |  | `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
+| `[CWP 玩家要求]` | player requests |  | `Teamwork/Requests/PlayerRequests.Book.cs`, `Teamwork/Requests/PlayerRequests.Reply.cs`, `Teamwork/Requests/PlayerRequests.cs` |
 | `[CWP 蟲巢]` | nests |  | `Logistics/Cleaning/Nests.cs` |
 
 ## Movement

@@ -548,10 +548,15 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   (`Ownership.PlayerToucher`, `Fabrication.MadeFor`). I12 watches pick-ups by a running home job.
 - **Player requests** (`Teamwork/Requests`): chat (LuaCs `chatMessage`) → `ChatGrammar` (pure) → `ItemMatch` (pure) →
   the request book → one Deliver job per load → `AIObjectiveDeliver` (inventory, else the idle fabricator input, else the
-  feet; what it leaves outside the inventory counts as the player's move). A `!做` order goes to
+  feet; what it leaves outside the inventory counts as the player's move). A machine or a cabinet is reached where vanilla's
+  own walk ends (`CanInteractWith`), a person within 130 px (2.26.0). A stack in a locked cabinet is a source only while
+  somebody at home can open it, after the open ones, and its load goes to one who can (2.26.0). A `!做` order goes to
   `StockTargets.TryCraftFor`; `Fabrication.Made` opens its delivery when the output comes out. The optional client Lua
   sends `cwp.fabsel` (the selected recipe), re-checked on the server; an automatic help is withdrawn when the selection
-  changes.
+  changes, and (`fabwhole`, 2.26.0) only begun for a recipe the crew can complete: otherwise it says what is missing. What
+  lies in the fabricator, in the cabinets linked to it and on the player is there already, never something to fetch; what
+  he has just made and left in its output isn't called missing. A `!need` typed for what the automatic help is bringing
+  already is that same request: no second set, and it isn't withdrawn any more.
 - **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s by the stock ledger (2.22.7; `ItemScan`, `ItemIndex` was deleted);
   gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs

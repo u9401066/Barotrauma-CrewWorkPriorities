@@ -21,12 +21,22 @@ namespace CrewWorkPriorities
         private static void SayText(Request r, Character bot, string text)
         {
             if (string.IsNullOrEmpty(text)) { return; }
-            var speaker = bot != null && Speech.CanSpeak(bot) ? bot : Speaker(r.Player);
-            bool said = speaker != null && Speech.Say(speaker, Talk.Report, Topic.Teamwork, text, $"cwp.request.{r.Serial}", 0f, 0f,
-                SameRoom(speaker, r.Player) ? ChatMessageType.Default : ChatMessageType.Radio);
-            if (!said) { Tell(r.Client, text); }
+            var speaker = Voice(r.Player, r.Client, bot, $"cwp.request.{r.Serial}", text);
             Replied(r);
-            Journal.Note(Tag, $"#{r.Serial} {(said ? speaker.Name : "（私訊）")} → {r.Player?.Name}：{text}");
+            Journal.Note(Tag, $"#{r.Serial} {(speaker != null ? speaker.Name : "（私訊）")} → {r.Player?.Name}：{text}");
+        }
+
+        /// <summary>
+        /// Says it to the player: <paramref name="bot"/>, or the nearest bot that can speak. Who said it (null: it was sent to him
+        /// privately). <paramref name="fresh"/>: only worth saying now, so it doesn't wait long for its turn.
+        /// </summary>
+        private static Character Voice(Character player, Client client, Character bot, string id, string text, bool fresh = false)
+        {
+            var speaker = bot != null && Speech.CanSpeak(bot) ? bot : Speaker(player);
+            if (speaker != null && Speech.Say(speaker, Talk.Report, Topic.Teamwork, text, id, 0f, 0f,
+                SameRoom(speaker, player) ? ChatMessageType.Default : ChatMessageType.Radio, fresh: fresh)) { return speaker; }
+            Tell(client, text);
+            return null;
         }
 
         /// <summary>A private answer about a request.</summary>

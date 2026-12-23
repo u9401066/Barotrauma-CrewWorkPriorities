@@ -11,6 +11,12 @@ namespace CrewWorkPriorities
         /// <summary>fabhelp (P2): "!缺 / !need" and, for players running the CWP client script, a recipe left waiting at a fabricator: a bot brings what it lacks.</summary>
         public static readonly Switch FabHelp = Add("HomeFixes", "fabhelp", true, "加工台缺料送過去");
         /// <summary>
+        /// fabwhole (2.26.0, F2): the automatic help only runs for a recipe that can be finished with what the crew can bring; for
+        /// another one it says what is missing, and whether the store here sells it. Off: 2.25.2 (it brings what there is).
+        /// "!缺 / !need" brings what there is either way.
+        /// </summary>
+        public static readonly Switch FabWhole = Add("HomeFixes", "fabwhole", true, "湊不齊就不送");
+        /// <summary>
         /// widthfold (2.22.7, FIXPLAN-1218 S7-13): the chat grammar turns full-width letters, digits and punctuation
         /// (U+FF01-U+FF5E) and the ideographic space into ASCII itself (ChatGrammar.FoldWidth): the dedicated server runs with
         /// invariant globalization, where NFKC changes nothing. Off: 2.22.6 (NFKC only; on the dedicated server 「！拿」,

@@ -36,7 +36,14 @@
   <cwpline.request.returned>[player] 走远了，[item] 放回 [container] 了。</cwpline.request.returned>
   <cwpline.request.retry>[item] 这趟没送成（[why]），先放回 [container]，等一下再送。</cwpline.request.retry>
   <cwpline.request.failed>[item] 送不过去（[why]），放回 [container] 了；需要再叫一次。</cwpline.request.failed>
+  <cwpline.request.undelivered>[item]送不过去（[why]），需要的话再叫一次。</cwpline.request.undelivered>
   <cwpline.request.scarce>只剩 [n] 个，先给了 [other]。</cwpline.request.scarce>
+  <cwpline.request.taken>[item]都先给[other]了。</cwpline.request.taken>
+  <cwpline.request.noreach>[item]还在，但我们拿不到。</cwpline.request.noreach>
+  <cwpline.request.locked>[item]锁在[container]里，我们没有人打得开。</cwpline.request.locked>
+  <cwpline.request.short>[product]的料不够，还差[lack]，其他的先不拿。</cwpline.request.short>
+  <cwpline.request.short.only>[product]的料不够，还差[lack]。</cwpline.request.short.only>
+  <cwpline.request.short.store>[product]的料不够，还差[lack]，这里的商店有卖。</cwpline.request.short.store>
   <cwpline.request.status>家里：[mode]；待办：[backlog]；你的要求：[n] 件。</cwpline.request.status>
   <cwpline.request.store>站点有卖 [item]。</cwpline.request.store>
   <cwpline.request.unknown>找不到「[query]」这个东西。</cwpline.request.unknown>

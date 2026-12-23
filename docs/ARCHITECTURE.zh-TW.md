@@ -444,9 +444,11 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   玩家 `playerhold` 秒內動過或做好的。玩家自己的要求只放寬「他自己」動過或做好的（`Ownership.PlayerToucher`、`Fabrication.MadeFor`）。
   I12 看家裡的工作本身拿了什麼。
 - **玩家要求**（`Teamwork/Requests`）：聊天（LuaCs `chatMessage`）→ `ChatGrammar`（純）→ `ItemMatch`（純）→ 要求簿 → 每一趟一件
-  Deliver 工作 → `AIObjectiveDeliver`（背包，不行就沒在跑的加工台輸入格，再不行放腳邊；放在背包以外的算玩家動過）。`!做` 交給
+  Deliver 工作 → `AIObjectiveDeliver`（背包，不行就沒在跑的加工台輸入格，再不行放腳邊；放在背包以外的算玩家動過）。機器和櫃子以原版自己走到的地方為準（`CanInteractWith`），人是 130 px 內（2.26.0）。鎖著的櫃子裡的東西，
+  要在家的人有人打得開才算拿得到，排在沒鎖的後面，也只派給打得開的人（2.26.0）。`!做` 交給
   `StockTargets.TryCraftFor`，做好時 `Fabrication.Made` 開一件送過去的要求。玩家端可選的 Lua 傳 `cwp.fabsel`（選中的配方），伺服器再核對；
-  選的配方換了，自動送的就撤掉。
+  選的配方換了，自動送的就撤掉；而且（`fabwhole`，2.26.0）船員湊得齊的配方才自動送，湊不齊就只說缺什麼。加工台裡、連著的櫃子裡、玩家身上的
+  算已經有了，不會再去拿那些；剛做好、還在成品格裡的不會說成「還差」。自動送的正在送，玩家又打「!缺」要同一樣，就是同一件要求：不送第二份，也不再撤掉。
 - **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒由庫存帳數一次（2.22.7；`ItemScan`，`ItemIndex` 已刪除）；缺口照順序補：收好散落的、
   從哨站拿它保留量以上的、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
 - **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
