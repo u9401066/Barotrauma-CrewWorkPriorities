@@ -132,13 +132,13 @@ namespace CrewWorkPriorities
             SettleHandovers(GameClock.Now);
         }
 
-        /// <summary>A hand-over's board lease, if still live, is let go (out of the table first, so its Ended finds nothing).</summary>
-        private static void LetGoHandover(Handover h)
+        /// <summary>A hand-over's board lease, if still live, is let go (out of the table first, so its Ended finds nothing); <paramref name="done"/>: the weapon was handed over, so the round line counts it as done and not as snatched away.</summary>
+        private static void LetGoHandover(Handover h, bool done)
         {
             var lease = h?.Lease;
             if (lease == null || !lease.Live) { return; }
             h.Lease = null;
-            Leases.Release(lease, LeaseEnd.Released, "代領結束");
+            Leases.Release(lease, done ? LeaseEnd.Done : LeaseEnd.Released, "代領結束");
         }
     }
 }

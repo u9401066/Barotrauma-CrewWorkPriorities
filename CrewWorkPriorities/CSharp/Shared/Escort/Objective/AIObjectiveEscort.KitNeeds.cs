@@ -104,6 +104,18 @@ namespace CrewWorkPriorities
         private bool IsSpareTank(Item i) =>
             i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= SpareTankMin && (i.Container == null || i.Container.HasTag("mobilecontainer".ToIdentifier()));
 
+        /// <summary>B14 (2.26.0): the weapons other escorts are out to fetch. On 12-23 two guards went for one rifle, and the second found it gone and lost 10 s.</summary>
+        private HashSet<Item> SpokenFor()
+        {
+            var taken = new HashSet<Item>();
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == character || !Config.IsManagedBot(c) || Escort.Of(c) is not AIObjectiveEscort other || other.Abandon) { continue; }
+                foreach (var need in other.lastNeeds) { if (need.Specific != null && need.Have() < need.Count) { taken.Add(need.Specific); } }
+            }
+            return taken;
+        }
+
         /// <summary>
         /// Out in the water a gun beats a club, but only a gun it can feed: ranged weapons that are loaded or have
         /// ammo in the bot's pockets or within its reach aboard first (more ammo to go, more points), then by combat
@@ -129,9 +141,10 @@ namespace CrewWorkPriorities
             float threshold = heldUsable ? heldScore + Math.Max(5f, 0.25f * Math.Max(1f, Weapons.Get(held).Score)) : heldScore;
             Item best = null;
             float bestScore = threshold;
+            var spoken = SpokenFor();
             foreach (var item in Item.ItemList)
             {
-                if (!Armory.IsLoose(item) || Armory.IsIssued(item)) { continue; }
+                if (!Armory.IsLoose(item) || Armory.IsIssued(item) || spoken.Contains(item) || Armory.Promised(item) || Sidearm.Reserved(item)) { continue; }
                 var info = Weapons.Get(item);
                 // Empty with nothing to feed it within reach: not worth taking out.
                 float score = Armory.DrawScore(character, item, held, WeaponScore(item, info), threshold - heldScore, Auto);

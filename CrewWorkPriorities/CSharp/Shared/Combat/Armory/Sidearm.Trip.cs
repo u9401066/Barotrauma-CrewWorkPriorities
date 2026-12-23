@@ -41,11 +41,12 @@ namespace CrewWorkPriorities
             Item best = null;
             float bestScore = Useless;
             pool = locked = 0;
+            bool armed = pistol && HasLoaded(bot, arm);
             foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
                 // Carried in a backpack slot, hands free for work.
-                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Sought(bot, arm, item, pistol)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Sought(bot, arm, item, pistol, armed)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= 0f) { continue; }
                 if (Armory.IsLocked(item, bot)) { locked++; continue; }
@@ -102,10 +103,11 @@ namespace CrewWorkPriorities
             Item weapon = null;
             Character keyholder = null;
             float bestScore = Useless;
+            bool armed = pistol && HasLoaded(bot, arm);
             foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || Reserved(item) || Precious.IsPrecious(item)) { continue; }
-                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol)) { continue; }
+                if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot) || !Sought(bot, arm, item, pistol, armed)) { continue; }
                 if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 var who = Keyholder(item, bot);
@@ -253,7 +255,7 @@ namespace CrewWorkPriorities
             bool timedOut = running && !lapsed;
             if (running) { Executor.Trips.Drop(manager, job.Objective, lapsed ? TripEnd.Preempted : TripEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
             ClearTrip(bot);
-            LetGo(job, "常備武器結束");
+            LetGo(job, "常備武器結束", done: job.Gun != null ? job.Gun.GetRootInventoryOwner() == bot : Armory.SpareAmmo(bot, job.Info) > job.UnitsAtStart);
             if (job.Gun != null)
             {
                 if (job.Gun.GetRootInventoryOwner() == bot)

@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Another trip under way fetches this weapon.</summary>
-        private static bool Reserved(Item item) => Reserved(ownWants, item) || Reserved(handWants, item);
+        internal static bool Reserved(Item item) => Reserved(ownWants, item) || Reserved(handWants, item);
 
         /// <summary><see cref="Reserved(Item)"/> in one wants table.</summary>
         private static bool Reserved(Dictionary<Character, Want> table, Item item)
