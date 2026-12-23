@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             // 2.22.7 (K3): a salvaged item in a cabinet or on a body is reached at its holder (its own position may be stale).
             ISpatialEntity at = IsSalvage && it.GetRootInventoryOwner() is ISpatialEntity holder ? holder : it;
             TryAddSubObjective(ref fetch,
-                () => new AIObjectiveEscortReach(character, objectiveManager, at, () => character.CanInteractWith(it), () => Take(it), FetchTimeout) { PathOutside = otherSteering },
+                () => new AIObjectiveEscortReach(character, objectiveManager, at, () => character.CanInteractWith(it), () => Take(it), !IsSalvage && Vector2.DistanceSquared(character.WorldPosition, it.WorldPosition) < StallRange * StallRange ? NearTimeout : FetchTimeout) { PathOutside = otherSteering },
                 onCompleted: () => RemoveSubObjective(ref fetch),
                 onAbandon: () =>
                 {

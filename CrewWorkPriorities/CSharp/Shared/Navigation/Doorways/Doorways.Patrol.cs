@@ -103,6 +103,8 @@ namespace CrewWorkPriorities
             if (door.BotsShouldKeepOpen && !wayOut) { return "設定成保持打開"; }
             if (!wayOut && !IsInnerDoor(door)) { return "一般的門"; }
             if (IsDocked(door)) { return "對接中"; }
+            // An outer door that only follows the inner one (Royal Honk 2): nobody can shut it, so nobody is asked to, every other second.
+            if (wayOut && DoorControl.Buttons(door).Count == 0) { return "沒有開關"; }
             foreach (var c in Character.CharacterList)
             {
                 if (!Counts(c) || c == closer) { continue; }

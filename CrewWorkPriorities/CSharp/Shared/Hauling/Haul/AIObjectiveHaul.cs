@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
     {
         private const double ItemCooldown = 120.0;
         private const float FetchTimeout = 90f;
+        /// <summary>Something loose right beside the bot: ore that fell into a crack of the rock is left sooner (90 s on the K-01, 12-24).</summary>
+        private const float NearTimeout = 25f;
 
         public override Identifier Identifier { get; set; } = Haul.OrderId;
         public override bool AllowOutsideSubmarine => true;

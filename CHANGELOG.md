@@ -28,6 +28,7 @@ and when it did, never got home. Then what a review of these repairs found, in t
   two minutes. It now goes to the side that faces the water.
 - When it finds no way to one piece from afar, it takes those beside it first and comes back to that one, instead of leaving it. The same when it
   got stuck on the way: before, it gave up the whole deposit after half a minute and went home with nothing. Now it tries three times.
+- A loose piece that fell into a crack is left after 25 seconds, not 90.
 - "The deposit is mined out" is only said when it is. With pieces left the miner says how many it couldn't get.
 - A bot in a wreck that is low on air or has a hostile near really leaves the wreck. It chose its way out anew all the time and never set off.
 - Once outside it goes on, and doesn't turn back to the button of the door that has just shut behind it.
@@ -55,9 +56,10 @@ and when it did, never got home. Then what a review of these repairs found, in t
 - Mining, from the order to the last piece in the cabinet: under two minutes, four pieces of four, 45 m from the boat. Before: none.
 - A crewmate went down in engineering; the nearest one carried them up to the medbay and treated them, and they stood up 24 seconds later.
 - Two guards went out with the player, with suits, guns and lamps they fetched themselves. When crawlers came, the turret and a guard fired.
-- **Not tested:** other boats, other mods, a round with a player who plays. The numbers in the rules are estimates. What the review added after these
-  rounds (the Dugong's airlock, the three tries, leaving a wreck, everything under "The crew aboard" and "The F3 console") was checked against the
-  game's code and the boats' files only and has not run in the game.
+- After the review, mining again on three boats: K-01 Nautilus (7 pieces of 8, out and in by the hatch with levers), Dugong (8 of 8, by the airlock)
+  and Royal Honk 2 (4 of 4, by the airlock whose doors work against each other; no water came in). No exception.
+- **Not tested:** the game with other gameplay mods, Neurotrauma among them, and a round with a player who plays. The three tries, leaving a wreck, and
+  most of "The crew aboard" and "The F3 console" were checked against the game's code only. The numbers in the rules are estimates.
 
 ## [2.26.0.1] - 2026-12-24
 
