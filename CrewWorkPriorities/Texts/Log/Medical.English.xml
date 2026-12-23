@@ -144,11 +144,9 @@
   <!-- Medical/FirstAid/Resuscitation.Cpr.cs -->
   <cwplog.d877e9fa>[0] didn't get what [1] needs ([2]): only what they carry for [3] s, CPR the rest of the time</cwplog.d877e9fa>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
-  <cwplog.01758931>no known first aid supplies</cwplog.01758931>
   <cwplog.256398fe> | missing: [0]</cwplog.256398fe>
-  <cwplog.29be49de> | [0] says</cwplog.29be49de>
-  <cwplog.5164840c>The mission "[0]" wants people brought back alive[1] → take [2]; treat them where you find them (CPR, bleeding, blood), then drag them to the sub | aboard: [3][4][5]</cwplog.5164840c>
   <cwplog.ad4e19b1>, [0] went out</cwplog.ad4e19b1>
+  <cwplog.e3a447c7>The mission "[0]" wants people brought back alive[1] → take [2]; treat them where you find them (CPR, bleeding, blood), then drag them to the sub[3] | [4] says</cwplog.e3a447c7>
   <!-- Medical/FirstAid/Resuscitation.Runner.cs -->
   <cwplog.274bf0e2>, nobody else on the sub</cwplog.274bf0e2>
   <cwplog.30553611>, across the dock</cwplog.30553611>

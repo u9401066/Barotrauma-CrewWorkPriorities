@@ -50,8 +50,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.26.0: by how much is watched on a player, not by when a watch began (play 12-23: he heard that a bite of 1.3 was
         /// nothing, was shot five seconds later and heard nothing more all round). For his ears alone, by a caregiver he hears;
-        /// what can't be said now (a fight, his last line too short ago) is asked again next second with the wounds he has then,
-        /// but not when he has muted such lines. What heals meanwhile is taken off what he knows of, so it hides no new wound.
+        /// what can't be said now (a fight, his last line too short ago, nobody near) is asked again next second with the wounds
+        /// he has then. What heals meanwhile is taken off what he knows of, so it hides no new wound.
         /// </summary>
         private static void TellPlayers(double now)
         {
@@ -63,10 +63,12 @@ namespace CrewWorkPriorities
                 float sum = mine.Sum(p => p.A.Strength);
                 bool again = told.TryGetValue(patient, out var knows);
                 if (again) { told[patient] = knows = (System.Math.Min(knows.Sum, sum), now); }
-                if (sum < (again ? knows.Sum + ToldAgain : ToldFrom) || Speaker(patient) is not Character medic) { continue; }
+                if (sum < (again ? knows.Sum + ToldAgain : ToldFrom)) { continue; }
                 var word = AIObjectiveRescueAll.GetVitalityFactor(patient) < Patients.PlayerUrgentVitality ? Word.Life : Word.Other;
-                string text = again ? WorseText(patient, mine) : FirstText(patient, mine);
-                if (Speech.Tell(medic, patient, word, Topic.Medic, text, "cwpwatch", 0f) || Speech.MayTell(patient, word, now)) { told[patient] = (sum, now); }
+                if (!Speech.MayTell(patient, word, now) || Speaker(patient) is not Character medic) { continue; }
+                // Left unsaid now only when he has muted such lines: then he isn't asked every second either.
+                Speech.Tell(medic, patient, word, Topic.Medic, again ? WorseText(patient, mine) : FirstText(patient, mine), "cwpwatch", 0f);
+                told[patient] = (sum, now);
             }
         }
 

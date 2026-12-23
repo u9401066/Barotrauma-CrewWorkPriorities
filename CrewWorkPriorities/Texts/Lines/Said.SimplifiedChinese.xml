@@ -1948,7 +1948,6 @@
   <cwptext.95692d2a>没有人处理</cwptext.95692d2a>
   <!-- Medical/FirstAid/Resuscitation.Mission.cs -->
   <cwptext.1550fcac>这趟要把人活着带回来：出去救人带[0]，找到人先就地 CPR、止血、输血，再拖回船。[1]</cwptext.1550fcac>
-  <cwptext.29f670a6>船上有[0]。</cwptext.29f670a6>
   <cwptext.6df97ce4>船上没有[0]。</cwptext.6df97ce4>
   <cwptext.a79a129c>急救用品</cwptext.a79a129c>
   <cwptext.c0c92eaf>[0]，出去救人的话带[1]，找到人先就地处理再拖回来。[2]</cwptext.c0c92eaf>
@@ -2169,6 +2168,7 @@
   <cwptext.ae061a38>没有人能去</cwptext.ae061a38>
   <cwptext.b9212dae>没有能出舱的人</cwptext.b9212dae>
   <cwptext.bb2d54d4>名册不让</cwptext.bb2d54d4>
+  <cwptext.ce774768>伤口在观察，先不用药</cwptext.ce774768>
   <cwptext.dd7f3519>乘客规则</cwptext.dd7f3519>
   <cwptext.f17fd2d0>不知道有人受伤</cwptext.f17fd2d0>
   <cwptext.f7a37421>没有照护者也没有医务室</cwptext.f7a37421>

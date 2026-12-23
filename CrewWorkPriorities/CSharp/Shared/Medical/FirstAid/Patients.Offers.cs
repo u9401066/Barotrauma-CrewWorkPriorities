@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         internal static void PublishTreat(Character p, in WorkOffer offer)
         {
             WorkFeed.Publish(offer);
-            bool waits = offer.Advisory && Leases.Holder(offer.Key) == null && OnlyWatched(p);
+            bool waits = offer.Advisory && Leases.Holder(offer.Key) == null && !PlayerHolds(p, out _) && OnlyWatched(p);
             WorkFeed.Block(offer.Key, waits ? CarePlan.BarWords(TreatBar.Watching) : null, WhyId.Rule);
             careOffers[p.ID] = (p, offer);
         }
