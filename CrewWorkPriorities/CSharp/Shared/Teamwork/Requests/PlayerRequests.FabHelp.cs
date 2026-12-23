@@ -308,7 +308,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The recipe can't be finished with what is aboard: one line that names what is missing, and the store when it sells all of
-        /// it here; or that the one kind missing is aboard, in a container nobody of us can open. Not said again for <see cref="AutoAgain"/> when every kind in it was named to him already (the journal has it).
+        /// it here; or that the one kind missing is aboard, in a container nobody of us can open. Not said again for
+        /// <see cref="AutoAgain"/> when every kind in it was named to him already (the journal has it).
         /// </summary>
         private static void SayShort(Selection sel, Client client, List<Part> lacks, double now)
         {
